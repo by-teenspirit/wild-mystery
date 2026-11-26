@@ -338,3 +338,170 @@ essai("le contrôle voit une mesure orpheline", async (url) => {
   );
   assertEquals(vu, "{zones_visitees}");
 });
+
+// ── la porte du staff ───────────────────────────────────────────────
+//
+//  Une administratrice se connecte avec le MÊME compte que tout le
+//  monde : son carnet. C'est donc sa session qui autorise, et
+//  `est_staff()` lit la table — pas le jeton. On simule la session en
+//  posant `request.jwt.claims`, exactement ce que PostgREST écrit.
+
+/** Le compte d'authentification d'une administratrice, et celui d'une
+ *  joueuse ordinaire. */
+const AUTH_ADMIN = "11111111-0000-0000-0000-00000000c001";
+const AUTH_SIMPLE = "22222222-0000-0000-0000-00000000c002";
+/** `/u4` est au seed du staff ; ce numéro-ci n'y est pas. */
+const COMPTE_ADMIN = 4;
+const COMPTE_SIMPLE = 97703;
+
+/** Ce que PostgREST pose avant chaque requête. */
+function commeSession(auth: string | null): string {
+  return auth === null
+    ? `reset request.jwt.claims;`
+    : `set request.jwt.claims = '{"sub":"${auth}"}';`;
+}
+
+async function decorDuStaff(url: string): Promise<void> {
+  await semer(url, "staff");
+  await psql(
+    url,
+    `delete from medaille_obtenue
+       where joueur_id in (select id from joueur
+         where forum_user_id in (${COMPTE_ADMIN}, ${COMPTE_SIMPLE}));
+     delete from joueur
+       where forum_user_id in (${COMPTE_ADMIN}, ${COMPTE_SIMPLE});
+
+     insert into joueur (forum_user_id, pseudo, groupe, auth_id, pokedollars)
+       values (${COMPTE_ADMIN}, 'Jake du contrat', 'hardi', '${AUTH_ADMIN}', 0),
+              (${COMPTE_SIMPLE}, 'Simple du contrat', 'doux', '${AUTH_SIMPLE}', 500);`,
+  );
+}
+
+function essaiStaff(nom: string, corps: (url: string) => Promise<void>): void {
+  if (CIBLE !== "postgres" || PGURL === undefined) {
+    Deno.test({
+      name: `staff · ${nom} — IGNORÉ faute de base`,
+      ignore: true,
+      fn: () => {},
+    });
+    return;
+  }
+  const url = PGURL;
+  Deno.test(`staff · ${nom}`, async () => {
+    await decor(url);
+    await decorDuStaff(url);
+    await corps(url);
+  });
+}
+
+essaiStaff("sans session, personne n'est staff", async (url) => {
+  assertEquals(
+    await psql(url, `${commeSession(null)} select est_staff()`),
+    "f",
+  );
+});
+
+essaiStaff("la session d'une administratrice la reconnaît", async (url) => {
+  assertEquals(
+    await psql(url, `${commeSession(AUTH_ADMIN)} select est_staff()`),
+    "t",
+  );
+  assertEquals(
+    await psql(url, `${commeSession(AUTH_SIMPLE)} select est_staff()`),
+    "f",
+  );
+});
+
+essaiStaff("la signature vient de la session, pas de la page", async (url) => {
+  //  Laisser `par` passer par l'appel permettrait de signer au nom
+  //  d'une autre, et l'historique ne servirait plus à rien.
+  await psql(
+    url,
+    `${commeSession(AUTH_ADMIN)}
+     select decerner_depuis_le_staff('{"forumUserId": ${COMPTE_SIMPLE},
+       "medaille": "la-legende-de-rhode", "par": "staff:QuelquUnDAutre"}'::jsonb)`,
+  );
+  assertEquals(
+    await psql(
+      url,
+      `select o.decernee_par from medaille_obtenue o
+         join joueur j on j.id = o.joueur_id
+        where o.medaille = 'la-legende-de-rhode'
+          and j.forum_user_id = ${COMPTE_SIMPLE}`,
+    ),
+    "staff:teenspirit",
+  );
+});
+
+essaiStaff("une joueuse ordinaire est refusée, et ça lève", async (url) => {
+  //  Rendre un objet d'échec se confondrait avec « déjà obtenue », et
+  //  on passerait la soirée à chercher pourquoi le bouton ne fait rien.
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `${commeSession(AUTH_SIMPLE)}
+       select decerner_depuis_le_staff('{"forumUserId": ${COMPTE_SIMPLE},
+         "medaille": "la-legende-de-rhode"}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("PAS_STAFF"), leve);
+});
+
+essaiStaff("le staff ne décerne pas ce que la relève sait compter", async (url) => {
+  //  Sinon la date devient celle du clic plutôt que celle où la
+  //  condition a été remplie, et la relève et le staff se disputent la
+  //  même médaille.
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `${commeSession(AUTH_ADMIN)}
+       select decerner_depuis_le_staff('{"forumUserId": ${COMPTE_SIMPLE},
+         "medaille": "petit-collectionneur"}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("MEDAILLE_AUTOMATIQUE"), leve);
+});
+
+essaiStaff("le formulaire ne propose que les manuelles pas encore obtenues", async (url) => {
+  const avant = await psql(
+    url,
+    `${commeSession(AUTH_ADMIN)}
+     select jsonb_array_length(
+       medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb))`,
+  );
+  assertEquals(avant, "13");
+
+  await psql(
+    url,
+    `${commeSession(AUTH_ADMIN)}
+     select decerner_depuis_le_staff('{"forumUserId": ${COMPTE_SIMPLE},
+       "medaille": "la-legende-de-rhode"}'::jsonb)`,
+  );
+  const apres = await psql(
+    url,
+    `${commeSession(AUTH_ADMIN)}
+     select jsonb_array_length(
+       medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb))`,
+  );
+  assertEquals(apres, "12");
+});
+
+essaiStaff("la liste n'est pas lisible hors du staff", async (url) => {
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `${commeSession(AUTH_SIMPLE)}
+       select medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("PAS_STAFF"), leve);
+});

@@ -421,6 +421,17 @@ elif ! python3 outils/medailles.py --verifier; then
   gronde "les médailles et leur seed ne correspondent pas"
 fi
 
+# Et pour le staff. Ici l'enjeu n'est plus un prix faux mais un DROIT :
+# une administratrice retirée de l'annexe mais laissée au seed garderait
+# le pouvoir de décerner et de valider, et personne ne le verrait.
+if [ ! -f data/staff.json ]; then
+  echo "   pas d'équipe à vérifier"
+elif ! command -v python3 >/dev/null 2>&1; then
+  echo "   python3 absent du PATH — vérification sautée"
+elif ! python3 outils/staff.py --verifier; then
+  gronde "l'équipe et son seed ne correspondent pas"
+fi
+
 echo "── 12. les bornes du panier ────────────────────────────────────"
 # Les bornes du panier sont écrites DEUX FOIS, et il n'y a pas moyen de
 # faire autrement : `src/domaine/panier.ts` les applique au navigateur,
