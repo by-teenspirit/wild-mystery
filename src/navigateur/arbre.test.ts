@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "@std/assert";
 import {
   type Arbre,
+  type Branche,
   ilManque,
   lireUnEtage,
   type Objectif,
@@ -15,7 +16,7 @@ function o(clef: string, p: Partial<Objectif> = {}): Objectif {
   return { clef, titre: clef, genre: "commun", mesure: clef, seuil: 1, ...p };
 }
 
-function maison(clef: string, mission: Objectif) {
+function maison(clef: string, mission: Objectif): Branche {
   return {
     clef,
     nom: clef,

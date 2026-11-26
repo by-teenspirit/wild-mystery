@@ -87,8 +87,15 @@ def familles_du_schema() -> set[str]:
 
 
 def charger() -> list[dict]:
+    #  DEUX LISTES, UNE SEULE TABLE. `objets` est la boutique ;
+    #  `horsBoutique` est ce que la table `objet` doit connaître sans
+    #  qu'on puisse l'acheter — les récompenses de médailles les
+    #  versent dans un sac, et un `sac` référence un `objet`. Les
+    #  séparer dans le fichier évite qu'un objet sans prix se retrouve
+    #  dans le message du sujet de boutique avec un trou à la place.
     donnees = json.loads(CATALOGUE.read_text(encoding="utf-8"))
-    objets = donnees["objets"]
+    objets = [dict(o, enBoutique=True) for o in donnees["objets"]]
+    objets += [dict(o, enBoutique=False) for o in donnees.get("horsBoutique", [])]
     familles = set(donnees["familles"])
 
     #  Déclarées dans le catalogue ET acceptées par la base. Les deux,
@@ -116,8 +123,15 @@ def charger() -> list[dict]:
             raise CatalogueIncoherent(f"{o['nom']} : famille « {o['famille']} » non déclarée")
         #  `prix` entre dans `quantite::int * prix` côté PostgreSQL, un
         #  entier 32 bits. Un prix absurde déborde avant d'être refusé.
-        if not isinstance(o["prix"], int) or not (0 < o["prix"] <= 1_000_000):
-            raise CatalogueIncoherent(f"{o['nom']} : prix hors bornes ({o['prix']})")
+        if o["enBoutique"]:
+            if not isinstance(o["prix"], int) or not (0 < o["prix"] <= 1_000_000):
+                raise CatalogueIncoherent(f"{o['nom']} : prix hors bornes ({o['prix']})")
+        #  HORS BOUTIQUE, LE PRIX EST NUL ET LE RESTE. Un prix posé ici
+        #  ne serait affiché nulle part et débiterait quand même le jour
+        #  où quelqu'un mettrait l'objet en vente sans le relire.
+        elif o["prix"] is not None or o["enVente"]:
+            raise CatalogueIncoherent(
+                f"{o['nom']} : hors boutique, donc prix nul et enVente faux")
         vus_id[o["id"]] = o["nom"]
         vus_slug[o["slug"]] = o["id"]
     return objets
@@ -156,7 +170,7 @@ def en_sql(objets: list[dict]) -> str:
             guillemets(o["slug"]),
             guillemets(o["nom"]),
             guillemets(o["famille"]),
-            o["prix"],
+            "null" if o["prix"] is None else o["prix"],
             "true" if o["enVente"] else "false",
         )
         for o in objets
@@ -171,7 +185,7 @@ def en_sql(objets: list[dict]) -> str:
     return "\n".join(lignes) + "\n"
 
 
-def en_forum(objets: list[dict]) -> str:
+def en_forum(tous: list[dict]) -> str:
     """Le premier message du sujet de boutique, en BBCode.
 
     LE CATALOGUE EST ÉCRIT EN DUR DEDANS, et c'est la planche 30 :
@@ -183,6 +197,11 @@ def en_forum(objets: list[dict]) -> str:
     lit — pas dans le texte visible, qui doit rester un catalogue
     lisible par un humain.
     """
+    #  LE MESSAGE NE MONTRE QUE CE QUI S'ACHÈTE. Un objet hors
+    #  boutique n'a pas de prix : il laisserait un trou dans une ligne
+    #  de catalogue, et il se commanderait pour zéro pokédollar.
+    objets = [o for o in tous if o["enBoutique"]]
+
     #  EN HTML, ET PAS EN BBCODE INVENTÉ. Une balise `[wm-objet=…]` que
     #  Forumactif ne connaît pas s'afficherait telle quelle au milieu du
     #  catalogue. Le HTML passe dans les messages de ce forum — les

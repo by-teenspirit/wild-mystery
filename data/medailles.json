@@ -1,0 +1,1001 @@
+{
+  "lisezMoi": "Les 64 médailles, relevées mot pour mot sur t1012 le 26 novembre 2026. SOURCE UNIQUE : la table `medaille` de Supabase en est dérivée. `condition` et `recompense` sont le texte de Callista et ne se réécrivent pas ici. `pokedollars` et `objets` sont la même récompense, lue par la machine : c'est ce que `decerner()` verse.",
+  "commentCaTombe": "`mesure` nomme ce que la base doit savoir compter, et `seuil` la valeur à atteindre. Quand `mesure` est nulle, la base ne sait pas voir la médaille : elle est décernée à la main par le staff. Les deux passent par la même fonction `decerner()`.",
+  "categories": [
+    {
+      "clef": "capture",
+      "nom": "Liées à la capture de Pokémon",
+      "note": ""
+    },
+    {
+      "clef": "progression",
+      "nom": "Liées à la progression",
+      "note": ""
+    },
+    {
+      "clef": "rp",
+      "nom": "Liées aux RPs",
+      "note": "ne concernent pas les RPs solos et des réponses de plus de 300 mots"
+    },
+    {
+      "clef": "speciale",
+      "nom": "MÉDAILLES SPÉCIALES",
+      "note": ""
+    }
+  ],
+  "medailles": [
+    {
+      "slug": "petit-collectionneur",
+      "nom": "Petit collectionneur",
+      "categorie": "capture",
+      "condition": "Posséder 5 Pokémon",
+      "recompense": "100 Pokédollars",
+      "pokedollars": 100,
+      "objets": [],
+      "mesure": "pokemon_possedes",
+      "seuil": 5
+    },
+    {
+      "slug": "collectionneur-en-herbe",
+      "nom": "Collectionneur en herbe",
+      "categorie": "capture",
+      "condition": "Posséder 10 Pokémon",
+      "recompense": "200 Pokédollars + 2 Poké Balls",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_possedes",
+      "seuil": 10
+    },
+    {
+      "slug": "dresseur-confirme",
+      "nom": "Dresseur confirmé",
+      "categorie": "capture",
+      "condition": "Posséder 20 Pokémon",
+      "recompense": "300 Pokédollars + 2 Super Balls",
+      "pokedollars": 300,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_possedes",
+      "seuil": 20
+    },
+    {
+      "slug": "grand-collectionneur",
+      "nom": "Grand collectionneur",
+      "categorie": "capture",
+      "condition": "Posséder 50 Pokémon",
+      "recompense": "500 Pokédollars + 3 Super Balls",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 3
+        }
+      ],
+      "mesure": "pokemon_possedes",
+      "seuil": 50
+    },
+    {
+      "slug": "dresseur-aguerri",
+      "nom": "Dresseur aguerri",
+      "categorie": "capture",
+      "condition": "Posséder 100 Pokémon",
+      "recompense": "750 Pokédollars + 2 Hyper Balls",
+      "pokedollars": 750,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_possedes",
+      "seuil": 100
+    },
+    {
+      "slug": "encyclopedie-vivante",
+      "nom": "Encyclopédie vivante",
+      "categorie": "capture",
+      "condition": "Posséder 150 Pokémon",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "pokemon_possedes",
+      "seuil": 150
+    },
+    {
+      "slug": "maitre-collectionneur",
+      "nom": "Maître collectionneur",
+      "categorie": "capture",
+      "condition": "Posséder 200 Pokémon",
+      "recompense": "1500 000 Pokédollars + 2 Master Ball",
+      "pokedollars": 1500000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_possedes",
+      "seuil": 200
+    },
+    {
+      "slug": "famille-nombreuse",
+      "nom": "Famille nombreuse",
+      "categorie": "capture",
+      "condition": "Avoir son équipe au complet",
+      "recompense": "200 Pokédollars + 2 Potions",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "potion",
+          "quantite": 2
+        }
+      ],
+      "mesure": "equipe_complete",
+      "seuil": 1
+    },
+    {
+      "slug": "favoritisme",
+      "nom": "Favoritisme",
+      "categorie": "capture",
+      "condition": "Avoir une équipe composée uniquement de Pokémon du même type (les doubles types sont acceptés)",
+      "recompense": "300 Pokédollars + 1 pierre d’évolution du type concerné",
+      "pokedollars": 300,
+      "objets": [
+        {
+          "slug": "bon-pierre-evolution",
+          "quantite": 1
+        }
+      ],
+      "mesure": "equipe_mono_type",
+      "seuil": 1
+    },
+    {
+      "slug": "la-diversite-fait-la-force",
+      "nom": "La diversité fait la force",
+      "categorie": "capture",
+      "condition": "Avoir attrapé au moins un Pokémon de chaque type connu",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "types_attrapes",
+      "seuil": 18
+    },
+    {
+      "slug": "eleve",
+      "nom": "Élève",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Normal",
+      "recompense": "150 Pokédollars + 1 Pierre Ovale",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "oval-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_normal",
+      "seuil": 10
+    },
+    {
+      "slug": "karateka",
+      "nom": "Karatéka",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Combat",
+      "recompense": "150 Pokédollars + 1 Poing Chance",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "poing-chance",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_combat",
+      "seuil": 10
+    },
+    {
+      "slug": "ornithologue",
+      "nom": "Ornithologue",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Vol",
+      "recompense": "150 Pokédollars + 1 Bec Pointu",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "sharp-beak",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_vol",
+      "seuil": 10
+    },
+    {
+      "slug": "vaurienne",
+      "nom": "Vaurienne",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Poison",
+      "recompense": "150 Pokédollars + 1 Tissu Fauche",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "spell-tag",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_poison",
+      "seuil": 10
+    },
+    {
+      "slug": "archeologue",
+      "nom": "Archéologue",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Sol",
+      "recompense": "150 Pokédollars + 1 Pierre Soleil",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "sun-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_sol",
+      "seuil": 10
+    },
+    {
+      "slug": "montagnard",
+      "nom": "Montagnard",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Roche",
+      "recompense": "150 Pokédollars + 1 Pierre Dure",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "hard-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_roche",
+      "seuil": 10
+    },
+    {
+      "slug": "scout",
+      "nom": "Scout",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Insecte",
+      "recompense": "150 Pokédollars + 1 Pierre Stase",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "pierre-stase",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_insecte",
+      "seuil": 10
+    },
+    {
+      "slug": "mystimaniac",
+      "nom": "Mystimaniac",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Spectre",
+      "recompense": "150 Pokédollars + 1 Tissu Fauche",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "spell-tag",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_spectre",
+      "seuil": 10
+    },
+    {
+      "slug": "controleur",
+      "nom": "Contrôleur",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Acier",
+      "recompense": "150 Pokédollars + 1 Peau Métal",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "metal-coat",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_acier",
+      "seuil": 10
+    },
+    {
+      "slug": "saltimbanque",
+      "nom": "Saltimbanque",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Feu",
+      "recompense": "150 Pokédollars + 1 Pierre Feu",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "fire-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_feu",
+      "seuil": 10
+    },
+    {
+      "slug": "nageur",
+      "nom": "Nageur",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Eau",
+      "recompense": "150 Pokédollars + 1 Pierre Eau",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "water-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_eau",
+      "seuil": 10
+    },
+    {
+      "slug": "jardinier",
+      "nom": "Jardinier",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Plante",
+      "recompense": "150 Pokédollars + 1 Pierre Plante",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "leaf-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_plante",
+      "seuil": 10
+    },
+    {
+      "slug": "rockeur",
+      "nom": "Rockeur",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Électrik",
+      "recompense": "150 Pokédollars + 1 Pierre Foudre",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "thunder-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_electrik",
+      "seuil": 10
+    },
+    {
+      "slug": "kinesiste",
+      "nom": "Kinésiste",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Psy",
+      "recompense": "150 Pokédollars + 1 Pierre Éclat",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "shiny-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_psy",
+      "seuil": 10
+    },
+    {
+      "slug": "dracologue",
+      "nom": "Dracologue",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Dragon",
+      "recompense": "150 Pokédollars + 1 Écaille Draco",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "dragon-scale",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_dragon",
+      "seuil": 10
+    },
+    {
+      "slug": "fillette",
+      "nom": "Fillette",
+      "categorie": "capture",
+      "condition": "Avoir attrapé 10 Pokémon de type Fée",
+      "recompense": "150 Pokédollars + 1 Pierre Lune",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "moon-stone",
+          "quantite": 1
+        }
+      ],
+      "mesure": "type_fee",
+      "seuil": 10
+    },
+    {
+      "slug": "premiers-pas",
+      "nom": "Premiers pas",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 15 ou plus",
+      "recompense": "150 Pokédollars + 2 Potions",
+      "pokedollars": 150,
+      "objets": [
+        {
+          "slug": "potion",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_15",
+      "seuil": 3
+    },
+    {
+      "slug": "ca-va-chauffer",
+      "nom": "Ça va chauffer",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 20 ou plus",
+      "recompense": "200 Pokédollars + 2 Super Potions",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "super-potion",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_20",
+      "seuil": 3
+    },
+    {
+      "slug": "dresseur-experimente",
+      "nom": "Dresseur expérimenté",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 30 ou plus",
+      "recompense": "300 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 300,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "pokemon_niveau_30",
+      "seuil": 3
+    },
+    {
+      "slug": "la-force-tranquille",
+      "nom": "La force tranquille",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 40 ou plus",
+      "recompense": "400 Pokédollars + 2 Hyper Potions",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "hyper-potion",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_40",
+      "seuil": 3
+    },
+    {
+      "slug": "au-sommet",
+      "nom": "Au sommet",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 50 ou plus",
+      "recompense": "500 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_50",
+      "seuil": 3
+    },
+    {
+      "slug": "equipe-de-choc",
+      "nom": "Équipe de choc",
+      "categorie": "progression",
+      "condition": "Posséder 6 Pokémon de niveau 40 ou plus",
+      "recompense": "750 Pokédollars + 2 Supers Bonbons",
+      "pokedollars": 750,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_40",
+      "seuil": 6
+    },
+    {
+      "slug": "ascension-fulgurante",
+      "nom": "Ascension fulgurante",
+      "categorie": "progression",
+      "condition": "Avoir fait gagner plus de 10 niveaux à un seul et même Pokémon",
+      "recompense": "500 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "le-maitre-des-evolutions",
+      "nom": "Le maître des évolutions",
+      "categorie": "progression",
+      "condition": "Posséder toutes les évolutions d'Évoli",
+      "recompense": "1 000 Pokédollars + 1 Pierre évolutive au choix",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "bon-pierre-evolution",
+          "quantite": 1
+        }
+      ],
+      "mesure": "evolutions_evoli",
+      "seuil": 8
+    },
+    {
+      "slug": "le-plein-potentiel",
+      "nom": "Le plein potentiel",
+      "categorie": "progression",
+      "condition": "Faire évoluer un Pokémon jusqu'à son dernier stade évolutif (ne compte que jusqu'au troisième stade)",
+      "recompense": "300 Pokédollars + 1 Pierre évolutive au choix",
+      "pokedollars": 300,
+      "objets": [
+        {
+          "slug": "bon-pierre-evolution",
+          "quantite": 1
+        }
+      ],
+      "mesure": "dernier_stade",
+      "seuil": 1
+    },
+    {
+      "slug": "l-amour-nous-guidera",
+      "nom": "L'amour nous guidera",
+      "categorie": "progression",
+      "condition": "Faire évoluer un Pokémon grâce au bonheur",
+      "recompense": "500 Pokédollars",
+      "pokedollars": 500,
+      "objets": [],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "premiere-victoire",
+      "nom": "Première victoire",
+      "categorie": "progression",
+      "condition": "Obtenir son premier badge d'arène",
+      "recompense": "200 Pokédollars + 1 Rappel",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "revive",
+          "quantite": 1
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 1
+    },
+    {
+      "slug": "combattant-aguerri",
+      "nom": "Combattant aguerri",
+      "categorie": "progression",
+      "condition": "Avoir obtenu son troisième badge d'arène",
+      "recompense": "400 Pokédollars + 1 Super Bonbon + 1 Super Potion",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        },
+        {
+          "slug": "super-potion",
+          "quantite": 1
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 3
+    },
+    {
+      "slug": "esprit-competitif",
+      "nom": "Esprit compétitif",
+      "categorie": "progression",
+      "condition": "Avoir obtenu son cinquième badge d'arène",
+      "recompense": "600 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 5
+    },
+    {
+      "slug": "top-dresseur",
+      "nom": "Top dresseur",
+      "categorie": "progression",
+      "condition": "Avoir obtenu tous les badges d'arène",
+      "recompense": "1 500 Pokédollars + 1 CT au choix",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "bon-ct",
+          "quantite": 1
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 8
+    },
+    {
+      "slug": "champion-de-rhode",
+      "nom": "Champion de Rhode",
+      "categorie": "progression",
+      "condition": "Avoir vaincu la Ligue",
+      "recompense": "2 500 Pokédollars + 1 objet rare au choix",
+      "pokedollars": 2500,
+      "objets": [
+        {
+          "slug": "bon-objet-rare",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "voyageur-en-herbe",
+      "nom": "Voyageur en herbe",
+      "categorie": "progression",
+      "condition": "Avoir visité toutes les zones faciles de la région",
+      "recompense": "200 Pokédollars + 5 Poké Balls",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "voyageur-aguerri",
+      "nom": "Voyageur aguerri",
+      "categorie": "progression",
+      "condition": "Avoir visité toutes les zones moyennes de la région",
+      "recompense": "400 Pokédollars + 5 Super Balls",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "grand-explorateur",
+      "nom": "Grand explorateur",
+      "categorie": "progression",
+      "condition": "Avoir visité toutes les zones sauvages de la région",
+      "recompense": "750 Pokédollars + 2 Hyper Ball",
+      "pokedollars": 750,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "rhode-n-a-plus-de-secrets",
+      "nom": "Rhode n'a plus de secrets",
+      "categorie": "progression",
+      "condition": "Avoir visité toutes les villes de la région en RP",
+      "recompense": "1 000 Pokédollars",
+      "pokedollars": 1000,
+      "objets": [],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "premiers-mots",
+      "nom": "Premiers mots",
+      "categorie": "rp",
+      "condition": "Avoir posté 10 RP",
+      "recompense": "200 Pokédollars",
+      "pokedollars": 200,
+      "objets": [],
+      "mesure": "rp_clotures",
+      "seuil": 10
+    },
+    {
+      "slug": "plume-debutante",
+      "nom": "Plume débutante",
+      "categorie": "rp",
+      "condition": "Avoir posté 20 RP",
+      "recompense": "400 Pokédollars",
+      "pokedollars": 400,
+      "objets": [],
+      "mesure": "rp_clotures",
+      "seuil": 20
+    },
+    {
+      "slug": "plume-confirmee",
+      "nom": "Plume confirmée",
+      "categorie": "rp",
+      "condition": "Avoir posté 50 RP",
+      "recompense": "600 Pokédollars",
+      "pokedollars": 600,
+      "objets": [],
+      "mesure": "rp_clotures",
+      "seuil": 50
+    },
+    {
+      "slug": "ecrivain-passionne",
+      "nom": "Écrivain passionné",
+      "categorie": "rp",
+      "condition": "Avoir posté 100 RP",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "rp_clotures",
+      "seuil": 100
+    },
+    {
+      "slug": "toujours-inspire",
+      "nom": "Toujours inspiré",
+      "categorie": "rp",
+      "condition": "Participer à 5 RPs en même temps",
+      "recompense": "250 Pokédollars",
+      "pokedollars": 250,
+      "objets": [],
+      "mesure": "rp_en_cours",
+      "seuil": 5
+    },
+    {
+      "slug": "plus-rapide-que-l-eclair",
+      "nom": "Plus rapide que l'éclair",
+      "categorie": "rp",
+      "condition": "Répondre à un RP en moins de 30 minutes",
+      "recompense": "200 Pokédollars + 1 Poké Ball",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "infatigable",
+      "nom": "Infatigable",
+      "categorie": "rp",
+      "condition": "Poster 5 RPs de plus de 500 mots dans la même journée",
+      "recompense": "500 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "premieres-rencontres",
+      "nom": "Premières rencontres",
+      "categorie": "rp",
+      "condition": "Avoir fait un RP avec cinq membres différents",
+      "recompense": "250 Pokédollars",
+      "pokedollars": 250,
+      "objets": [],
+      "mesure": "partenaires",
+      "seuil": 5
+    },
+    {
+      "slug": "toujours-plus-d-amis",
+      "nom": "Toujours plus d'amis",
+      "categorie": "rp",
+      "condition": "Avoir fait un RP avec dix membres différents",
+      "recompense": "500 Pokédollars + 2 Super Balls",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "partenaires",
+      "seuil": 10
+    },
+    {
+      "slug": "engage-dans-la-vie-active",
+      "nom": "Engagé dans la vie active",
+      "categorie": "rp",
+      "condition": "Participer à son premier événement officiel du forum",
+      "recompense": "300 Pokédollars",
+      "pokedollars": 300,
+      "objets": [],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "toujours-de-la-partie",
+      "nom": "Toujours de la partie",
+      "categorie": "rp",
+      "condition": "Avoir participé à trois événements officiels du forum",
+      "recompense": "600 Pokédollars + 1 objet exclusif d'événement",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "bon-objet-evenement",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "fidele-au-rendez-vous",
+      "nom": "Fidèle au rendez-vous",
+      "categorie": "rp",
+      "condition": "Avoir participé à dix événements officiels du forum",
+      "recompense": "1 500 Pokédollars + 1 pierre d’évolution au choix",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "bon-pierre-evolution",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "chance-insolente",
+      "nom": "Chance insolente",
+      "categorie": "speciale",
+      "condition": "Capturer son tout premier Pokémon chromatique",
+      "recompense": "500 Pokédollars + 5 Poké Balls",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": "chromatiques",
+      "seuil": 1
+    },
+    {
+      "slug": "equipe-atypique",
+      "nom": "Équipe atypique",
+      "categorie": "speciale",
+      "condition": "Avoir une équipe composée de six types différents",
+      "recompense": "500 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "equipe_six_types",
+      "seuil": 1
+    },
+    {
+      "slug": "la-legende-de-rhode",
+      "nom": "La Légende de Rhode",
+      "categorie": "speciale",
+      "condition": "Avoir vu un Pokémon légendaire au cours d'un événement",
+      "recompense": "300 Pokédollars",
+      "pokedollars": 300,
+      "objets": [],
+      "mesure": null,
+      "seuil": null
+    },
+    {
+      "slug": "legende-vivante",
+      "nom": "Légende vivante",
+      "categorie": "speciale",
+      "condition": "Avoir obtenu plus de 20 médailles",
+      "recompense": "1 000 Pokédollars + 1 Rappel",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "revive",
+          "quantite": 1
+        }
+      ],
+      "mesure": "medailles",
+      "seuil": 21
+    },
+    {
+      "slug": "pipelette",
+      "nom": "Pipelette",
+      "categorie": "speciale",
+      "condition": "Avoir posté plus de 300 messages sur le forum",
+      "recompense": "200 Pokédollars",
+      "pokedollars": 200,
+      "objets": [],
+      "mesure": "messages_forum",
+      "seuil": 301
+    },
+    {
+      "slug": "accro-du-clavier",
+      "nom": "Accro du clavier",
+      "categorie": "speciale",
+      "condition": "Avoir posté plus de 500 messages sur le forum",
+      "recompense": "400 Pokédollars + 5 Poké Balls",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 501
+    },
+    {
+      "slug": "veteran-de-rhode",
+      "nom": "Vétéran de Rhode",
+      "categorie": "speciale",
+      "condition": "Avoir posté plus de 1 000 messages sur le forum",
+      "recompense": "1 000 Pokédollars + 1 objet au choix de la boutique pokemon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "bon-boutique",
+          "quantite": 1
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 1001
+    }
+  ]
+}

@@ -409,6 +409,18 @@ elif ! python3 outils/objets.py --verifier; then
   gronde "le catalogue et son seed ne correspondent pas"
 fi
 
+# Même règle pour les médailles, et pour une raison plus dure encore :
+# une récompense qui nomme un objet absent du catalogue fait lever
+# `decerner()`, qui annule TOUT. La médaille ne tombe pas, et ça se
+# découvre en production, sur le dos d'un joueur.
+if [ ! -f data/medailles.json ]; then
+  echo "   pas de médailles à vérifier"
+elif ! command -v python3 >/dev/null 2>&1; then
+  echo "   python3 absent du PATH — vérification sautée"
+elif ! python3 outils/medailles.py --verifier; then
+  gronde "les médailles et leur seed ne correspondent pas"
+fi
+
 echo "── 12. les bornes du panier ────────────────────────────────────"
 # Les bornes du panier sont écrites DEUX FOIS, et il n'y a pas moyen de
 # faire autrement : `src/domaine/panier.ts` les applique au navigateur,

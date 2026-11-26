@@ -1,0 +1,22 @@
+-- ════════════════════════════════════════════════════════════════════
+--  0071 · Le journal connaît les médailles
+--
+--  « écrit l'événement dans le journal, donc ça s'affiche dans la vie
+--  de Rhode. » — 26 novembre 2026.
+--
+--  ── POURQUOI UNE MIGRATION POUR UNE SEULE LIGNE ─────────────────────
+--
+--  `alter type ... add value` ne peut pas être SUIVI, dans la même
+--  transaction, d'une utilisation de la valeur ajoutée. PostgreSQL le
+--  refuse, et il a raison : l'enum n'est visible qu'une fois le COMMIT
+--  passé. La 0072 crée `decerner()`, dont le corps écrit
+--  `'medaille'::evenement_de_rhode`.
+--
+--  Le corps d'une fonction n'est pas exécuté à sa création, donc la
+--  0072 PASSERAIT. Mais elle passerait par chance, pas par
+--  construction, et la première personne qui déplacerait un `insert`
+--  de test dans le même fichier découvrirait l'erreur en production.
+--  Une migration qui tient toute seule coûte un fichier.
+-- ════════════════════════════════════════════════════════════════════
+
+alter type evenement_de_rhode add value if not exists 'medaille';

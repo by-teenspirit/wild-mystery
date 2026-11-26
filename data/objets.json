@@ -7,47 +7,396 @@
     "statut": "Soigner un statut.",
     "rappel": "Ranimer un pokémon K.O.",
     "evolution": "Pierres et objets d'évolution. L'annexe combat les place à la boutique SPÉCIALE de la Station Service.",
-    "tenu": "Objets qu'un pokémon tient."
+    "tenu": "Objets qu'un pokémon tient.",
+    "divers": "Le reste : bonbons, bons à échanger auprès du staff."
   },
   "objets": [
-    { "id": 990001, "slug": "poke-ball", "nom": "Poké Ball", "famille": "ball", "prix": 200, "enVente": true },
-    { "id": 990002, "slug": "great-ball", "nom": "Super Ball", "famille": "ball", "prix": 600, "enVente": true },
-    { "id": 990003, "slug": "ultra-ball", "nom": "Hyper Ball", "famille": "ball", "prix": 1200, "enVente": true },
-    { "id": 990004, "slug": "net-ball", "nom": "Filet Ball", "famille": "ball", "prix": 1000, "enVente": true },
-    { "id": 990005, "slug": "dive-ball", "nom": "Scuba Ball", "famille": "ball", "prix": 1000, "enVente": true },
-    { "id": 990006, "slug": "nest-ball", "nom": "Faiblo Ball", "famille": "ball", "prix": 1000, "enVente": true },
-    { "id": 990007, "slug": "dusk-ball", "nom": "Sombre Ball", "famille": "ball", "prix": 1000, "enVente": true },
-    { "id": 990008, "slug": "quick-ball", "nom": "Rapide Ball", "famille": "ball", "prix": 1000, "enVente": true },
-
-    { "id": 990020, "slug": "potion", "nom": "Potion", "famille": "soin", "prix": 300, "enVente": true },
-    { "id": 990021, "slug": "super-potion", "nom": "Super Potion", "famille": "soin", "prix": 700, "enVente": true },
-    { "id": 990022, "slug": "hyper-potion", "nom": "Hyper Potion", "famille": "soin", "prix": 1200, "enVente": true },
-    { "id": 990023, "slug": "max-potion", "nom": "Potion Max", "famille": "soin", "prix": 2500, "enVente": true },
-
-    { "id": 990040, "slug": "antidote", "nom": "Antidote", "famille": "statut", "prix": 100, "enVente": true },
-    { "id": 990041, "slug": "burn-heal", "nom": "Anti-Brûle", "famille": "statut", "prix": 250, "enVente": true },
-    { "id": 990042, "slug": "ice-heal", "nom": "Antigel", "famille": "statut", "prix": 250, "enVente": true },
-    { "id": 990043, "slug": "awakening", "nom": "Réveil", "famille": "statut", "prix": 250, "enVente": true },
-    { "id": 990044, "slug": "paralyze-heal", "nom": "Anti-Para", "famille": "statut", "prix": 200, "enVente": true },
-    { "id": 990045, "slug": "full-heal", "nom": "Total Soin", "famille": "statut", "prix": 600, "enVente": true },
-
-    { "id": 990060, "slug": "revive", "nom": "Rappel", "famille": "rappel", "prix": 1500, "enVente": true },
-    { "id": 990061, "slug": "max-revive", "nom": "Rappel Max", "famille": "rappel", "prix": 4000, "enVente": true },
-
-    { "id": 990080, "slug": "fire-stone", "nom": "Pierre Feu", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990081, "slug": "water-stone", "nom": "Pierre Eau", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990082, "slug": "thunder-stone", "nom": "Pierre Foudre", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990083, "slug": "leaf-stone", "nom": "Pierre Plante", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990084, "slug": "ice-stone", "nom": "Pierre Glace", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990085, "slug": "moon-stone", "nom": "Pierre Lune", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990086, "slug": "sun-stone", "nom": "Pierre Soleil", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990087, "slug": "shiny-stone", "nom": "Pierre Éclat", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990088, "slug": "dusk-stone", "nom": "Pierre Nuit", "famille": "evolution", "prix": 3000, "enVente": true },
-    { "id": 990089, "slug": "dawn-stone", "nom": "Pierre Aube", "famille": "evolution", "prix": 3000, "enVente": true },
-
-    { "id": 990100, "slug": "metal-coat", "nom": "Peau Métal", "famille": "tenu", "prix": 3000, "enVente": true },
-    { "id": 990101, "slug": "prism-scale", "nom": "Bel'Écaille", "famille": "tenu", "prix": 3000, "enVente": true },
-    { "id": 990102, "slug": "sweet-apple", "nom": "Fleur Sucrée", "famille": "tenu", "prix": 3000, "enVente": true },
-    { "id": 990103, "slug": "kings-rock", "nom": "Roche Royale", "famille": "tenu", "prix": 3000, "enVente": true }
-  ]
+    {
+      "id": 990001,
+      "slug": "poke-ball",
+      "nom": "Poké Ball",
+      "famille": "ball",
+      "prix": 200,
+      "enVente": true
+    },
+    {
+      "id": 990002,
+      "slug": "great-ball",
+      "nom": "Super Ball",
+      "famille": "ball",
+      "prix": 600,
+      "enVente": true
+    },
+    {
+      "id": 990003,
+      "slug": "ultra-ball",
+      "nom": "Hyper Ball",
+      "famille": "ball",
+      "prix": 1200,
+      "enVente": true
+    },
+    {
+      "id": 990004,
+      "slug": "net-ball",
+      "nom": "Filet Ball",
+      "famille": "ball",
+      "prix": 1000,
+      "enVente": true
+    },
+    {
+      "id": 990005,
+      "slug": "dive-ball",
+      "nom": "Scuba Ball",
+      "famille": "ball",
+      "prix": 1000,
+      "enVente": true
+    },
+    {
+      "id": 990006,
+      "slug": "nest-ball",
+      "nom": "Faiblo Ball",
+      "famille": "ball",
+      "prix": 1000,
+      "enVente": true
+    },
+    {
+      "id": 990007,
+      "slug": "dusk-ball",
+      "nom": "Sombre Ball",
+      "famille": "ball",
+      "prix": 1000,
+      "enVente": true
+    },
+    {
+      "id": 990008,
+      "slug": "quick-ball",
+      "nom": "Rapide Ball",
+      "famille": "ball",
+      "prix": 1000,
+      "enVente": true
+    },
+    {
+      "id": 990020,
+      "slug": "potion",
+      "nom": "Potion",
+      "famille": "soin",
+      "prix": 300,
+      "enVente": true
+    },
+    {
+      "id": 990021,
+      "slug": "super-potion",
+      "nom": "Super Potion",
+      "famille": "soin",
+      "prix": 700,
+      "enVente": true
+    },
+    {
+      "id": 990022,
+      "slug": "hyper-potion",
+      "nom": "Hyper Potion",
+      "famille": "soin",
+      "prix": 1200,
+      "enVente": true
+    },
+    {
+      "id": 990023,
+      "slug": "max-potion",
+      "nom": "Potion Max",
+      "famille": "soin",
+      "prix": 2500,
+      "enVente": true
+    },
+    {
+      "id": 990040,
+      "slug": "antidote",
+      "nom": "Antidote",
+      "famille": "statut",
+      "prix": 100,
+      "enVente": true
+    },
+    {
+      "id": 990041,
+      "slug": "burn-heal",
+      "nom": "Anti-Brûle",
+      "famille": "statut",
+      "prix": 250,
+      "enVente": true
+    },
+    {
+      "id": 990042,
+      "slug": "ice-heal",
+      "nom": "Antigel",
+      "famille": "statut",
+      "prix": 250,
+      "enVente": true
+    },
+    {
+      "id": 990043,
+      "slug": "awakening",
+      "nom": "Réveil",
+      "famille": "statut",
+      "prix": 250,
+      "enVente": true
+    },
+    {
+      "id": 990044,
+      "slug": "paralyze-heal",
+      "nom": "Anti-Para",
+      "famille": "statut",
+      "prix": 200,
+      "enVente": true
+    },
+    {
+      "id": 990045,
+      "slug": "full-heal",
+      "nom": "Total Soin",
+      "famille": "statut",
+      "prix": 600,
+      "enVente": true
+    },
+    {
+      "id": 990060,
+      "slug": "revive",
+      "nom": "Rappel",
+      "famille": "rappel",
+      "prix": 1500,
+      "enVente": true
+    },
+    {
+      "id": 990061,
+      "slug": "max-revive",
+      "nom": "Rappel Max",
+      "famille": "rappel",
+      "prix": 4000,
+      "enVente": true
+    },
+    {
+      "id": 990080,
+      "slug": "fire-stone",
+      "nom": "Pierre Feu",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990081,
+      "slug": "water-stone",
+      "nom": "Pierre Eau",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990082,
+      "slug": "thunder-stone",
+      "nom": "Pierre Foudre",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990083,
+      "slug": "leaf-stone",
+      "nom": "Pierre Plante",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990084,
+      "slug": "ice-stone",
+      "nom": "Pierre Glace",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990085,
+      "slug": "moon-stone",
+      "nom": "Pierre Lune",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990086,
+      "slug": "sun-stone",
+      "nom": "Pierre Soleil",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990087,
+      "slug": "shiny-stone",
+      "nom": "Pierre Éclat",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990088,
+      "slug": "dusk-stone",
+      "nom": "Pierre Nuit",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990089,
+      "slug": "dawn-stone",
+      "nom": "Pierre Aube",
+      "famille": "evolution",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990100,
+      "slug": "metal-coat",
+      "nom": "Peau Métal",
+      "famille": "tenu",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990101,
+      "slug": "prism-scale",
+      "nom": "Bel'Écaille",
+      "famille": "tenu",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990102,
+      "slug": "sweet-apple",
+      "nom": "Fleur Sucrée",
+      "famille": "tenu",
+      "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990103,
+      "slug": "kings-rock",
+      "nom": "Roche Royale",
+      "famille": "tenu",
+      "prix": 3000,
+      "enVente": true
+    }
+  ],
+  "horsBoutique": [
+    {
+      "id": 990104,
+      "slug": "master-ball",
+      "nom": "Master Ball",
+      "famille": "ball",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990105,
+      "slug": "rare-candy",
+      "nom": "Super Bonbon",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990106,
+      "slug": "oval-stone",
+      "nom": "Pierre Ovale",
+      "famille": "evolution",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990107,
+      "slug": "pierre-stase",
+      "nom": "Pierre Stase",
+      "famille": "evolution",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990108,
+      "slug": "dragon-scale",
+      "nom": "Écaille Draco",
+      "famille": "evolution",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990109,
+      "slug": "poing-chance",
+      "nom": "Poing Chance",
+      "famille": "tenu",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990110,
+      "slug": "sharp-beak",
+      "nom": "Bec Pointu",
+      "famille": "tenu",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990111,
+      "slug": "spell-tag",
+      "nom": "Tissu Fauche",
+      "famille": "tenu",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990112,
+      "slug": "hard-stone",
+      "nom": "Pierre Dure",
+      "famille": "tenu",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990113,
+      "slug": "bon-pierre-evolution",
+      "nom": "Bon pour une pierre d'évolution",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990114,
+      "slug": "bon-ct",
+      "nom": "Bon pour une CT",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990115,
+      "slug": "bon-objet-rare",
+      "nom": "Bon pour un objet rare",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990116,
+      "slug": "bon-objet-evenement",
+      "nom": "Bon pour un objet d'événement",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
+    },
+    {
+      "id": 990117,
+      "slug": "bon-boutique",
+      "nom": "Bon pour un objet de la boutique",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
+    }
+  ],
+  "horsBoutiqueLisezMoi": "Des objets que la table `objet` doit connaître parce qu'une récompense de médaille les verse dans un sac, mais qui ne sont PAS en vente : ils n'ont donc pas de prix, et le message du sujet de boutique ne les montre pas. Les cinq « bons » existent parce qu'une récompense comme « 1 objet rare au choix » ne se crédite pas toute seule : le bon tombe dans le sac, et il s'échange auprès du staff. `decerner()` n'a jamais à s'arrêter pour attendre un choix humain."
 }

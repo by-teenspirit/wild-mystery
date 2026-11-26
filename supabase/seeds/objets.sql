@@ -51,7 +51,21 @@ overriding system value values
   (990100, 'metal-coat', 'Peau Métal', 'tenu', 3000, true),
   (990101, 'prism-scale', 'Bel''Écaille', 'tenu', 3000, true),
   (990102, 'sweet-apple', 'Fleur Sucrée', 'tenu', 3000, true),
-  (990103, 'kings-rock', 'Roche Royale', 'tenu', 3000, true)
+  (990103, 'kings-rock', 'Roche Royale', 'tenu', 3000, true),
+  (990104, 'master-ball', 'Master Ball', 'ball', null, false),
+  (990105, 'rare-candy', 'Super Bonbon', 'divers', null, false),
+  (990106, 'oval-stone', 'Pierre Ovale', 'evolution', null, false),
+  (990107, 'pierre-stase', 'Pierre Stase', 'evolution', null, false),
+  (990108, 'dragon-scale', 'Écaille Draco', 'evolution', null, false),
+  (990109, 'poing-chance', 'Poing Chance', 'tenu', null, false),
+  (990110, 'sharp-beak', 'Bec Pointu', 'tenu', null, false),
+  (990111, 'spell-tag', 'Tissu Fauche', 'tenu', null, false),
+  (990112, 'hard-stone', 'Pierre Dure', 'tenu', null, false),
+  (990113, 'bon-pierre-evolution', 'Bon pour une pierre d''évolution', 'divers', null, false),
+  (990114, 'bon-ct', 'Bon pour une CT', 'divers', null, false),
+  (990115, 'bon-objet-rare', 'Bon pour un objet rare', 'divers', null, false),
+  (990116, 'bon-objet-evenement', 'Bon pour un objet d''événement', 'divers', null, false),
+  (990117, 'bon-boutique', 'Bon pour un objet de la boutique', 'divers', null, false)
 on conflict (id) do update set
   slug = excluded.slug,
   nom = excluded.nom,
