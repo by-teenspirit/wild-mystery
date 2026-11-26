@@ -1031,6 +1031,31 @@ export interface Paliers {
   appliquer(): Promise<readonly ChangementDePalier[]>;
 }
 
+/** Une médaille tombée pendant un balayage. */
+export type MedailleDecernee = {
+  readonly joueurId: string;
+  readonly medaille: string;
+};
+
+/** Les médailles, côté relève.
+ *
+ *  ── LA PANNE QUI NE FAIT PAS DE BRUIT ───────────────────────────────
+ *
+ *  Une médaille dont la mesure n'est calculée nulle part ne tombera
+ *  jamais, et RIEN ne le dira : le balayage passe, ne trouve pas la
+ *  clef, continue. D'où `sansCompteur`, qui est la seule façon de
+ *  l'apprendre autrement qu'en lisant une plainte de joueur trois mois
+ *  plus tard. */
+export interface Medailles {
+  /** Compte, décerne, et rend ce qui est tombé. La liste vide est la
+   *  réponse ordinaire — une médaille ne tombe pas toutes les cinq
+   *  minutes. */
+  balayer(): Promise<readonly MedailleDecernee[]>;
+  /** Les mesures que le catalogue réclame et que la base ne sait pas
+   *  calculer. Vide est la réponse attendue. */
+  sansCompteur(): Promise<readonly string[]>;
+}
+
 /** Ce qu'un passage de ménage a effacé. */
 export type MenageFait = {
   /** Le nombre de SUJETS oubliés — le chiffre qui se lit. */

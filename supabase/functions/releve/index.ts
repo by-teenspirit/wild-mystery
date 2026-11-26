@@ -60,6 +60,7 @@ import { PublierLesCartes } from "../../../src/application/publier-les-cartes.ts
 import { BoutiqueSupabase } from "../../../src/adaptateurs/supabase/boutique.ts";
 import { FossilesSupabase } from "../../../src/adaptateurs/supabase/fossile.ts";
 import {
+  MedaillesSupabase,
   MenageSupabase,
   PaliersSupabase,
   PseudosSupabase,
@@ -75,6 +76,7 @@ import { PosterLesTours } from "../../../src/application/poster-les-tours.ts";
 import { ServirUneCommande } from "../../../src/application/servir-une-commande.ts";
 import { RangerLePokedex } from "../../../src/application/ranger-le-pokedex.ts";
 import { RendreLesFossiles } from "../../../src/application/rendre-les-fossiles.ts";
+import { DecernerLesMedailles } from "../../../src/application/decerner-les-medailles.ts";
 import { SynchroniserLePalier } from "../../../src/application/synchroniser-le-palier.ts";
 import { OublierLesAbandons } from "../../../src/application/oublier-les-abandons.ts";
 import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
@@ -180,6 +182,11 @@ type Montage = {
    *  relève n'entre pas. Ce qu'elle tient est la règle, pas l'affichage :
    *  `joueur.palier` est ce qui ouvre les zones. */
   readonly palier: SynchroniserLePalier;
+  /** Tâche 10 : les médailles tombent toutes seules. **Elle ne crédite
+   *  rien** — `decerner()` (migration 0072) verse les pokédollars, le
+   *  sac et la ligne de journal, pour les trois portes. Ici on compte
+   *  et on appelle. */
+  readonly medailles: DecernerLesMedailles;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -395,6 +402,13 @@ function assembler(reglages: Reglages): Montage {
     //  à chaque passage — elle se limite elle-même à une fois par
     //  semaine, en lisant la date de son dernier passage dans le
     //  journal. Un sujet mort depuis soixante jours n'est pas pressé.
+    //  Tâche 10 : les médailles. Comme le palier, elle n'écrit rien sur
+    //  le forum : `decerner()` pose déjà la ligne de la vie de Rhode, et
+    //  personne n'a dit qu'il fallait l'annoncer ailleurs.
+    medailles: new DecernerLesMedailles(
+      new MedaillesSupabase(appeler),
+      new JournalSupabase(appeler),
+    ),
     menage: new OublierLesAbandons(
       new MenageSupabase(appeler),
       new JournalSupabase(appeler),
@@ -457,6 +471,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     fossilesARendre,
     pokedex,
     palier,
+    medailles,
     menage,
     rp,
     verrou,
@@ -554,6 +569,17 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  jamais.
     const paliers = await palier.executer();
 
+    //  ── LES MÉDAILLES APRÈS LE PALIER ────────────────────────────────
+    //
+    //  Après TOUT ce qui écrit : captures, clôtures, évolutions,
+    //  pokédex. Une médaille se compte sur un état, et la compter avant
+    //  la fin du passage la ferait tomber un passage plus tard — pour
+    //  « Chance insolente », ça veut dire cinq minutes après la capture
+    //  du chromatique, au lieu de tout de suite.
+    //
+    //  Elle ne lève jamais, et elle n'écrit rien sur le forum.
+    const succes = await medailles.executer();
+
     //  ── L'OUVERTURE DES CARNETS, AVEC LES TÂCHES QUI N'ÉCRIVENT PAS ──
     //
     //  Elle lit un sujet et dépose des liens en base. Elle ne dépend
@@ -638,6 +664,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  pas toutes les cinq minutes.
       paliers_changes: paliers.changements,
       palier_en_echec: paliers.erreurs,
+      //  La liste vide est la réponse ordinaire : une médaille ne tombe
+      //  pas toutes les cinq minutes.
+      medailles_decernees: succes.decernees,
+      medailles_en_echec: succes.erreurs,
       //  `false` est la réponse ordinaire : le ménage ne tourne qu'une
       //  fois par semaine, donc 287 passages sur 288 le sautent.
       menage_tourne: nettoyage.tourne,

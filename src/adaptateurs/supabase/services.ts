@@ -2,7 +2,8 @@
 //  src/adaptateurs/supabase/services.ts
 //
 //  Le palier (tâche 6) et le ménage (tâche 8), branchés sur les deux
-//  fonctions de la migration `0018`.
+//  fonctions de la migration `0018` ; les médailles (tâche 10) sur
+//  celles de la `0073`.
 //
 //  ── POURQUOI CHAQUE CHAMP EST RELU ──────────────────────────────────
 //
@@ -21,6 +22,8 @@
 import type {
   ChangementDePalier,
   JoueurARelever,
+  MedailleDecernee,
+  Medailles,
   Menage,
   MenageFait,
   Paliers,
@@ -243,5 +246,72 @@ export class PseudosSupabase implements RegistreDesPseudos {
       );
     }
     return recu;
+  }
+}
+
+// ── les médailles ───────────────────────────────────────────────────
+
+/** `balayer_les_medailles` et `medailles_sans_compteur` (migration
+ *  `0073`).
+ *
+ *  Le balayage rend `{ joueurs, decernees, detail }`. **On relit
+ *  `decernees` et `detail` et on exige qu'ils s'accordent** : une liste
+ *  tronquée journaliserait trois médailles pour deux noms, et la
+ *  prochaine personne qui cherche à qui la troisième est tombée ne
+ *  trouverait rien. */
+export class MedaillesSupabase implements Medailles {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async balayer(): Promise<readonly MedailleDecernee[]> {
+    const nom = "balayer_les_medailles";
+    const recu = await this.appeler(nom, { p: {} });
+    if (typeof recu !== "object" || recu === null) {
+      throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    const { decernees, detail } = recu as Record<string, unknown>;
+    if (!Array.isArray(detail)) {
+      throw new AppelEchoue(
+        nom,
+        `detail doit être une liste, reçu ${JSON.stringify(detail)}`,
+      );
+    }
+    if (!entierPositif(decernees) || decernees !== detail.length) {
+      throw new AppelEchoue(
+        nom,
+        `decernees et detail ne s'accordent pas : ${
+          JSON.stringify(decernees)
+        } contre ${detail.length}`,
+      );
+    }
+
+    return detail.map((brut, rang) => {
+      const d = brut as Record<string, unknown>;
+      const { joueurId, medaille } = d;
+      if (typeof joueurId !== "string" || joueurId === "") {
+        throw new AppelEchoue(nom, `médaille ${rang} : joueurId illisible`);
+      }
+      if (typeof medaille !== "string" || medaille === "") {
+        throw new AppelEchoue(nom, `médaille ${rang} : clef illisible`);
+      }
+      return { joueurId, medaille };
+    });
+  }
+
+  async sansCompteur(): Promise<readonly string[]> {
+    const nom = "medailles_sans_compteur";
+    const recu = await this.appeler(nom, {});
+    //  UN TABLEAU VIDE EST LA RÉPONSE ATTENDUE, et PostgreSQL le rend
+    //  tel quel. Null n'en est pas une : ce serait « je n'ai pas
+    //  regardé », ce qui est exactement ce que ce contrôle sert à
+    //  éviter.
+    if (!Array.isArray(recu)) {
+      throw new AppelEchoue(nom, `liste attendue, reçu ${JSON.stringify(recu)}`);
+    }
+    return recu.map((m, rang) => {
+      if (typeof m !== "string" || m === "") {
+        throw new AppelEchoue(nom, `mesure ${rang} : nom illisible`);
+      }
+      return m;
+    });
   }
 }

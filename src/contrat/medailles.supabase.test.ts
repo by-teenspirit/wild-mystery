@@ -1,0 +1,340 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/contrat/medailles.supabase.test.ts
+//
+//  `decerner`, `mesures_du_joueur` et `balayer_les_medailles` contre
+//  une VRAIE base (migrations 0072 et 0073).
+//
+//  ── CE QUE CE FICHIER PROTÈGE ───────────────────────────────────────
+//
+//  **Qu'une médaille ne tombe qu'une fois.** L'idempotence est dans la
+//  clef primaire, pas dans un `if`, et c'est précisément le genre de
+//  garantie qu'un test en TypeScript ne peut pas montrer : il faut
+//  deux appels contre un vrai PostgreSQL pour voir que le solde ne
+//  bouge pas la seconde fois.
+//
+//  **Qu'un objet inconnu annule TOUT.** Si la récompense nomme un
+//  objet absent du catalogue, la médaille ne doit pas être posée et
+//  l'argent ne doit pas être versé. La moitié du geste serait pire que
+//  rien : un joueur décoré sans son dû, et personne pour s'en
+//  apercevoir.
+//
+//  **Que la relève ne décerne pas ce que la base ne voit pas.** Une
+//  mesure absente vaut ABSENTE, pas zéro.
+//
+//  Comme les autres contrats, il ne tourne que si on le lui demande :
+//      CONTRAT_CIBLE=postgres CONTRAT_PGURL=postgres://…
+//  Sans ça il s'annonce ignoré, à voix haute.
+// ════════════════════════════════════════════════════════════════════
+
+import { assert, assertEquals } from "@std/assert";
+
+const CIBLE = Deno.env.get("CONTRAT_CIBLE");
+const PGURL = Deno.env.get("CONTRAT_PGURL");
+
+const NOE = "eeee1111-0000-0000-0000-00000000b001";
+const COMPTE = 97701;
+/** Une espèce de type Vol, inventée pour ce fichier. */
+const OISEAU = 97702;
+
+function psql(url: string, sql: string): Promise<string> {
+  return new Deno.Command("psql", {
+    args: [
+      url,
+      "--no-psqlrc",
+      "--quiet",
+      "--no-align",
+      "--tuples-only",
+      "--set=ON_ERROR_STOP=1",
+      "--command",
+      sql,
+    ],
+    stdout: "piped",
+    stderr: "piped",
+  }).output().then(({ code, stdout, stderr }) => {
+    if (code !== 0) throw new Error(new TextDecoder().decode(stderr).trim());
+    return new TextDecoder().decode(stdout).trim();
+  });
+}
+
+/** Rejoue un fichier de seed.
+ *
+ *  LA CI NE SÈME PAS. Elle monte les migrations et lance les contrats,
+ *  et c'est tout — la table `medaille` y serait vide, et neuf de ces
+ *  dix essais passeraient au vert en ne vérifiant rien. Les deux seeds
+ *  sont idempotents (`on conflict do update`), donc on les rejoue. */
+function semer(url: string, nom: string): Promise<string> {
+  return new Deno.Command("psql", {
+    args: [
+      url,
+      "--no-psqlrc",
+      "--quiet",
+      "--set=ON_ERROR_STOP=1",
+      "--file",
+      new URL(`../../supabase/seeds/${nom}.sql`, import.meta.url).pathname,
+    ],
+    stdout: "piped",
+    stderr: "piped",
+  }).output().then(({ code, stdout, stderr }) => {
+    if (code !== 0) throw new Error(new TextDecoder().decode(stderr).trim());
+    return new TextDecoder().decode(stdout).trim();
+  });
+}
+
+/** Le décor : un dresseur validé, sans rien, et le catalogue des
+ *  médailles tel que le seed le pose. */
+async function decor(url: string): Promise<void> {
+  await semer(url, "objets");
+  await semer(url, "medailles");
+  await psql(
+    url,
+    `delete from journal;
+     delete from medaille_obtenue where joueur_id = '${NOE}';
+     delete from pokemon where joueur_id = '${NOE}';
+     delete from sac where joueur_id = '${NOE}';
+     delete from joueur where id = '${NOE}' or forum_user_id = ${COMPTE};
+
+     insert into joueur (id, forum_user_id, pseudo, groupe, pokedollars)
+       values ('${NOE}', ${COMPTE}, 'Noé du contrat', 'hardi', 1000);
+
+     --  UNE ESPÈCE À NOUS, et pas une du Pokédex : la CI ne sème pas
+     --  les espèces non plus, et douze pokémon d'une seule espèce
+     --  inventée suffisent à faire tomber les médailles qui comptent
+     --  des INDIVIDUS.
+     insert into espece (id, nom_fr, types, stade)
+       values (${OISEAU}, 'Oiseau du contrat', array['vol'], 1)
+       on conflict (id) do nothing;`,
+  );
+}
+
+function solde(url: string): Promise<string> {
+  return psql(url, `select pokedollars from joueur where id = '${NOE}'`);
+}
+
+function essai(nom: string, corps: (url: string) => Promise<void>): void {
+  if (CIBLE !== "postgres" || PGURL === undefined) {
+    Deno.test({
+      name: `médailles · ${nom} — IGNORÉ faute de base`,
+      ignore: true,
+      fn: () => {},
+    });
+    return;
+  }
+  const url = PGURL;
+  Deno.test(`médailles · ${nom}`, async () => {
+    await decor(url);
+    await corps(url);
+  });
+}
+
+// ── décerner verse tout, d'un coup ──────────────────────────────────
+
+essai("la ligne, les pokédollars, le sac et le journal, ensemble", async (url) => {
+  //  « Collectionneur en herbe » : 200 Pokédollars + 2 Poké Balls.
+  const verdict = await psql(
+    url,
+    `select decerner('{"forumUserId": ${COMPTE},
+       "medaille": "collectionneur-en-herbe"}'::jsonb)::text`,
+  );
+  assert(verdict.includes('"decernee": true'), verdict);
+
+  assertEquals(await solde(url), "1200");
+  assertEquals(
+    await psql(
+      url,
+      `select o.slug || ' x' || s.quantite from sac s
+         join objet o on o.id = s.objet_id where s.joueur_id = '${NOE}'`,
+    ),
+    "poke-ball x2",
+  );
+  assertEquals(
+    await psql(url, `select type || ' | ' || pseudo from journal`),
+    "medaille | Noé du contrat",
+  );
+});
+
+essai("une médaille ne tombe qu'une fois, et la seconde ne verse rien", async (url) => {
+  //  L'IDEMPOTENCE EST DANS LA CLEF PRIMAIRE. Deux balayages la même
+  //  nuit, ou un staff qui clique deux fois, ne doivent pas doubler la
+  //  récompense.
+  const p = `'{"forumUserId": ${COMPTE}, "medaille": "premiers-mots"}'::jsonb`;
+  await psql(url, `select decerner(${p})`);
+  const deux = await psql(url, `select decerner(${p})->>'raison'`);
+
+  assertEquals(deux, "DEJA_OBTENUE");
+  assertEquals(await solde(url), "1200");
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from medaille_obtenue
+        where joueur_id = '${NOE}' and medaille = 'premiers-mots'`,
+    ),
+    "1",
+  );
+});
+
+essai("le staff pose la date qu'il veut", async (url) => {
+  await psql(
+    url,
+    `select decerner('{"forumUserId": ${COMPTE}, "medaille": "premiers-mots",
+       "le": "2026-11-20T18:00:00Z", "par": "staff:Callista"}'::jsonb)`,
+  );
+  assertEquals(
+    await psql(
+      url,
+      `select to_char(obtenue_le at time zone 'UTC', 'YYYY-MM-DD') || ' ' ||
+              decernee_par from medaille_obtenue where joueur_id = '${NOE}'`,
+    ),
+    "2026-11-20 staff:Callista",
+  );
+});
+
+// ── et ce qu'elle refuse ────────────────────────────────────────────
+
+essai("un objet inconnu annule TOUT", async (url) => {
+  //  La moitié du geste serait pire que rien : un joueur décoré sans
+  //  son dû, et personne pour s'en apercevoir.
+  await psql(
+    url,
+    `update medaille set objets = '[{"slug":"objet-fantome","quantite":1}]'::jsonb
+      where slug = 'pipelette'`,
+  );
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `select decerner('{"forumUserId": ${COMPTE}, "medaille": "pipelette"}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  } finally {
+    await psql(
+      url,
+      `update medaille set objets = '[]'::jsonb where slug = 'pipelette'`,
+    );
+  }
+
+  assert(leve.includes("OBJET_INCONNU"), leve);
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from medaille_obtenue
+        where joueur_id = '${NOE}' and medaille = 'pipelette'`,
+    ),
+    "0",
+  );
+  assertEquals(await solde(url), "1000");
+});
+
+essai("une médaille inconnue lève plutôt que de ne rien faire", async (url) => {
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `select decerner('{"forumUserId": ${COMPTE}, "medaille": "inventee"}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("MEDAILLE_INCONNUE"), leve);
+});
+
+// ── le balayage ─────────────────────────────────────────────────────
+
+essai("le balayage décerne ce que la base voit, et rien d'autre", async (url) => {
+  //  Douze pokémon de type Vol au niveau 20 : « Petit collectionneur »,
+  //  « Collectionneur en herbe », « Ornithologue », « Premiers pas » et
+  //  « Ça va chauffer » tombent. « Pipelette » non — la base ne connaît
+  //  pas le nombre de messages du forum.
+  await psql(
+    url,
+    `insert into pokemon (joueur_id, espece_id, niveau, emplacement)
+       select '${NOE}', ${OISEAU}, 20, 'boite' from generate_series(1, 12)`,
+  );
+  const passage = await psql(
+    url,
+    `select balayer_les_medailles(jsonb_build_object('joueurId','${NOE}'))->>'decernees'`,
+  );
+  assertEquals(passage, "5");
+
+  const tombees = await psql(
+    url,
+    `select string_agg(medaille, ',' order by medaille)
+       from medaille_obtenue where joueur_id = '${NOE}'`,
+  );
+  assertEquals(
+    tombees,
+    "ca-va-chauffer,collectionneur-en-herbe,ornithologue,petit-collectionneur,premiers-pas",
+  );
+});
+
+essai("une mesure absente vaut ABSENTE, pas zéro", async (url) => {
+  //  Le nombre de messages du forum n'est pas en base. Dans un
+  //  balayage général il n'est pas posé, et « Pipelette » ne doit donc
+  //  pas tomber — ni être tenue pour ratée à zéro message.
+  await psql(url, `select balayer_les_medailles('{}'::jsonb)`);
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from medaille_obtenue
+        where joueur_id = '${NOE}' and medaille = 'pipelette'`,
+    ),
+    "0",
+  );
+  //  Fournie par la relève, elle tombe.
+  await psql(
+    url,
+    `select balayer_les_medailles(jsonb_build_object(
+       'joueurId','${NOE}', 'messagesForum', 320))`,
+  );
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from medaille_obtenue
+        where joueur_id = '${NOE}' and medaille = 'pipelette'`,
+    ),
+    "1",
+  );
+});
+
+essai("un joueur sans groupe ne gagne rien", async (url) => {
+  //  Lui décerner « Petit collectionneur » le jour de sa dotation
+  //  serait une médaille offerte par le starter.
+  await psql(url, `update joueur set groupe = null where id = '${NOE}'`);
+  await psql(
+    url,
+    `insert into pokemon (joueur_id, espece_id, niveau, emplacement)
+       select '${NOE}', ${OISEAU}, 20, 'boite' from generate_series(1, 12)`,
+  );
+  await psql(url, `select balayer_les_medailles('{}'::jsonb)`);
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from medaille_obtenue where joueur_id = '${NOE}'`,
+    ),
+    "0",
+  );
+});
+
+// ── le contrôle qui évite le silence ────────────────────────────────
+
+essai("toute mesure du catalogue est calculée quelque part", async (url) => {
+  //  LA PANNE QUI NE FAIT PAS DE BRUIT. Une médaille dont la mesure
+  //  n'existe nulle part ne tombe jamais, et le balayage n'en dit
+  //  rien. C'est le seul contrôle qui l'attrape.
+  assertEquals(await psql(url, `select medailles_sans_compteur()::text`), "{}");
+});
+
+essai("le contrôle voit une mesure orpheline", async (url) => {
+  await psql(
+    url,
+    `update medaille set mesure = 'zones_visitees', seuil = 4
+      where slug = 'voyageur-en-herbe'`,
+  );
+  const vu = await psql(url, `select medailles_sans_compteur()::text`);
+  await psql(
+    url,
+    `update medaille set mesure = null, seuil = null
+      where slug = 'voyageur-en-herbe'`,
+  );
+  assertEquals(vu, "{zones_visitees}");
+});
