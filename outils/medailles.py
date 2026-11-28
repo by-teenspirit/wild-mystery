@@ -66,6 +66,31 @@ def charger() -> list[dict]:
             f"{dict(sorted(compte.items()))} au lieu de {ATTENDU}"
         )
 
+    #  LES SÉRIES : chaque médaille en nomme au plus une, et le rang va
+    #  avec. Une médaille rangée dans une série qui n'existe pas ne
+    #  s'afficherait nulle part — ni dans sa série, ni seule.
+    series = {s["clef"]: s["combien"] for s in donnees.get("series", [])}
+    comptes: dict[str, set[int]] = {c: set() for c in series}
+    for m in medailles:
+        clef = m.get("serie")
+        if clef is None:
+            if m.get("rangDansLaSerie") is not None:
+                raise CatalogueIncoherent(f"{m['nom']} : un rang sans série")
+            continue
+        if clef not in series:
+            raise CatalogueIncoherent(f"{m['nom']} : série « {clef} » inconnue")
+        rang = m.get("rangDansLaSerie")
+        if not isinstance(rang, int) or rang < 1:
+            raise CatalogueIncoherent(f"{m['nom']} : rang absurde dans « {clef} »")
+        if rang in comptes[clef]:
+            raise CatalogueIncoherent(f"série « {clef} » : deux fois le rang {rang}")
+        comptes[clef].add(rang)
+    for clef, combien in series.items():
+        if comptes[clef] != set(range(1, combien + 1)):
+            raise CatalogueIncoherent(
+                f"série « {clef} » : les rangs ne vont pas de 1 à {combien}"
+            )
+
     vus: set[str] = set()
     for m in medailles:
         if m["slug"] in vus:

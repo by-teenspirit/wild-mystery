@@ -41191,7 +41191,94 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-medailles__rayon {
   display: flex;
   flex-direction: column;
+  gap: var(--wm-espace-16, 16px);
+}
+
+/*  ── UNE SÉRIE EST UNE ÉCHELLE ─────────────────────────────────────
+    « J'aimerais bien montrer que ça ressemble à des niveaux, par
+    exemple entre petit collectionneur et maître collectionneur. »
+    Soixante-quatre lignes à plat cachaient que sept d'entre elles sont
+    la même médaille, sept fois plus haut. */
+#modernbb .wm-medailles__serie {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-12, 12px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-medailles__serie-titre {
+  display: flex;
   gap: var(--wm-espace-10, 10px);
+  align-items: baseline;
+  margin: 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-medailles__serie-titre > span {
+  margin-left: auto;
+  color: var(--wm-texte-pale, #69564c);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+/*  LE RANG, et c'est tout ce qui dit « niveau ». Une barre de
+    progression mentirait : cette page n'a pas d'état, elle ne sait pas
+    où en est la lectrice. */
+#modernbb .wm-medailles__rang {
+  display: flex;
+  flex: 0 0 22px;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  UNE FAMILLE SE RANGE EN GRILLE : les seize types sont parallèles,
+    pas empilés, et seize lignes pleine largeur pour « type Normal »
+    puis « type Combat » est une liste qu'on saute. */
+#modernbb .wm-medailles__serie[data-wm-forme="famille"] .wm-medailles__liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16em, 1fr));
+  gap: var(--wm-espace-2, 2px);
+}
+
+/*  DANS UNE CELLULE DE GRILLE, LA LIGNE SE MET DEBOUT. Couchée, ses
+    trois parts — un nom de dix ems et demi, une condition, la
+    récompense poussée à droite — font ensemble plus large que la
+    cellule, et une cellule de grille ne rétrécit pas son contenu :
+    elle déborde sur sa voisine. */
+#modernbb .wm-medailles__serie[data-wm-forme="famille"] .wm-medailles__ligne {
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+#modernbb .wm-medailles__serie[data-wm-forme="famille"] .wm-medailles__nom,
+#modernbb .wm-medailles__serie[data-wm-forme="famille"] .wm-medailles__quoi {
+  flex: 0 0 auto;
+}
+
+#modernbb .wm-medailles__serie[data-wm-forme="famille"] .wm-medailles__quoi {
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-medailles__serie[data-wm-forme="famille"] .wm-medailles__gain {
+  justify-content: flex-start;
+  margin-left: 0;
 }
 
 #modernbb .wm-medailles__tete {
@@ -41252,7 +41339,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-medailles__nom {
-  flex: 0 0 11em;
+  flex: 0 0 10.5em;
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-normal, 13.5px);
@@ -41269,15 +41356,61 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-normal, 13.5px);
 }
 
+/*  ── LA RÉCOMPENSE ────────────────────────────────────────────────
+    Les pokédollars en chiffres, les objets en images. Les sprites
+    viennent de PokeAPI, au même commit épinglé que les rendus de
+    pokémon des annexes : rien de nouveau à héberger. */
 #modernbb .wm-medailles__gain {
-  /*  ASSEZ LARGE POUR « 1 000 Pokédollars + 1 Pierre évolutive au
-      choix » : à treize ems, la moitié des récompenses se coupaient
-      après « 2 Poké », et une récompense coupée en deux se lit mal
-      juste là où il faut qu'elle soit exacte. */
-  flex: 0 0 17em;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+#modernbb .wm-medailles__sous {
+  padding: 2px var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-accent-terre, #8b4725);
   font-size: var(--wm-taille-petit, 11.5px);
-  text-align: right;
+  font-weight: var(--wm-graisse-demi, 600);
+  white-space: nowrap;
+}
+
+#modernbb .wm-medailles__objet {
+  display: flex;
+  align-items: center;
+}
+
+/*  LE SPRITE EST MINUSCULE À LA SOURCE (30 px) : l'agrandir le rendrait
+    flou, et `image-rendering: pixelated` garde ses bords nets au cas où
+    un thème du forum lui impose une largeur. */
+#modernbb .wm-medailles__objet > img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+
+#modernbb .wm-medailles__fois {
+  margin-left: -4px;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  UN BON N'A PAS DE SPRITE, et n'en aura pas : « 1 objet rare au
+    choix » n'est pas un objet, c'est une promesse qu'on échange auprès
+    du staff. Le dire en toutes lettres le distingue au premier coup
+    d'œil d'une récompense qui tombe toute seule. */
+#modernbb .wm-medailles__bon {
+  padding: 2px var(--wm-espace-8, 8px);
+  border: 1px dashed var(--wm-accent-terre, #8b4725);
+  border-radius: 999px;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
 }
 
 /*  ── SOUS 760 PX ───────────────────────────────────────────────────  */

@@ -33,7 +33,9 @@
       "pokedollars": 100,
       "objets": [],
       "mesure": "pokemon_possedes",
-      "seuil": 5
+      "seuil": 5,
+      "serie": "collection",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "collectionneur-en-herbe",
@@ -49,7 +51,9 @@
         }
       ],
       "mesure": "pokemon_possedes",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "collection",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "dresseur-confirme",
@@ -65,7 +69,9 @@
         }
       ],
       "mesure": "pokemon_possedes",
-      "seuil": 20
+      "seuil": 20,
+      "serie": "collection",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "grand-collectionneur",
@@ -81,7 +87,9 @@
         }
       ],
       "mesure": "pokemon_possedes",
-      "seuil": 50
+      "seuil": 50,
+      "serie": "collection",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "dresseur-aguerri",
@@ -97,7 +105,9 @@
         }
       ],
       "mesure": "pokemon_possedes",
-      "seuil": 100
+      "seuil": 100,
+      "serie": "collection",
+      "rangDansLaSerie": 5
     },
     {
       "slug": "encyclopedie-vivante",
@@ -113,7 +123,9 @@
         }
       ],
       "mesure": "pokemon_possedes",
-      "seuil": 150
+      "seuil": 150,
+      "serie": "collection",
+      "rangDansLaSerie": 6
     },
     {
       "slug": "maitre-collectionneur",
@@ -129,7 +141,9 @@
         }
       ],
       "mesure": "pokemon_possedes",
-      "seuil": 200
+      "seuil": 200,
+      "serie": "collection",
+      "rangDansLaSerie": 7
     },
     {
       "slug": "famille-nombreuse",
@@ -145,7 +159,9 @@
         }
       ],
       "mesure": "equipe_complete",
-      "seuil": 1
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "favoritisme",
@@ -161,7 +177,9 @@
         }
       ],
       "mesure": "equipe_mono_type",
-      "seuil": 1
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "la-diversite-fait-la-force",
@@ -177,7 +195,9 @@
         }
       ],
       "mesure": "types_attrapes",
-      "seuil": 18
+      "seuil": 18,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "eleve",
@@ -193,7 +213,9 @@
         }
       ],
       "mesure": "type_normal",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "karateka",
@@ -204,12 +226,14 @@
       "pokedollars": 150,
       "objets": [
         {
-          "slug": "poing-chance",
+          "slug": "lucky-punch",
           "quantite": 1
         }
       ],
       "mesure": "type_combat",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "ornithologue",
@@ -225,7 +249,9 @@
         }
       ],
       "mesure": "type_vol",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "vaurienne",
@@ -241,7 +267,9 @@
         }
       ],
       "mesure": "type_poison",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "archeologue",
@@ -257,7 +285,9 @@
         }
       ],
       "mesure": "type_sol",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 5
     },
     {
       "slug": "montagnard",
@@ -273,7 +303,9 @@
         }
       ],
       "mesure": "type_roche",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 6
     },
     {
       "slug": "scout",
@@ -284,12 +316,14 @@
       "pokedollars": 150,
       "objets": [
         {
-          "slug": "pierre-stase",
+          "slug": "everstone",
           "quantite": 1
         }
       ],
       "mesure": "type_insecte",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 7
     },
     {
       "slug": "mystimaniac",
@@ -305,7 +339,9 @@
         }
       ],
       "mesure": "type_spectre",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 8
     },
     {
       "slug": "controleur",
@@ -321,7 +357,9 @@
         }
       ],
       "mesure": "type_acier",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 9
     },
     {
       "slug": "saltimbanque",
@@ -337,7 +375,9 @@
         }
       ],
       "mesure": "type_feu",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 10
     },
     {
       "slug": "nageur",
@@ -353,7 +393,9 @@
         }
       ],
       "mesure": "type_eau",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 11
     },
     {
       "slug": "jardinier",
@@ -369,7 +411,9 @@
         }
       ],
       "mesure": "type_plante",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 12
     },
     {
       "slug": "rockeur",
@@ -385,7 +429,9 @@
         }
       ],
       "mesure": "type_electrik",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 13
     },
     {
       "slug": "kinesiste",
@@ -401,7 +447,9 @@
         }
       ],
       "mesure": "type_psy",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 14
     },
     {
       "slug": "dracologue",
@@ -417,7 +465,9 @@
         }
       ],
       "mesure": "type_dragon",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 15
     },
     {
       "slug": "fillette",
@@ -433,7 +483,9 @@
         }
       ],
       "mesure": "type_fee",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "types",
+      "rangDansLaSerie": 16
     },
     {
       "slug": "premiers-pas",
@@ -449,7 +501,9 @@
         }
       ],
       "mesure": "pokemon_niveau_15",
-      "seuil": 3
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "ca-va-chauffer",
@@ -465,7 +519,9 @@
         }
       ],
       "mesure": "pokemon_niveau_20",
-      "seuil": 3
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "dresseur-experimente",
@@ -481,7 +537,9 @@
         }
       ],
       "mesure": "pokemon_niveau_30",
-      "seuil": 3
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "la-force-tranquille",
@@ -497,7 +555,9 @@
         }
       ],
       "mesure": "pokemon_niveau_40",
-      "seuil": 3
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "au-sommet",
@@ -513,7 +573,9 @@
         }
       ],
       "mesure": "pokemon_niveau_50",
-      "seuil": 3
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 5
     },
     {
       "slug": "equipe-de-choc",
@@ -529,7 +591,9 @@
         }
       ],
       "mesure": "pokemon_niveau_40",
-      "seuil": 6
+      "seuil": 6,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "ascension-fulgurante",
@@ -545,7 +609,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "le-maitre-des-evolutions",
@@ -561,7 +627,9 @@
         }
       ],
       "mesure": "evolutions_evoli",
-      "seuil": 8
+      "seuil": 8,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "le-plein-potentiel",
@@ -577,7 +645,9 @@
         }
       ],
       "mesure": "dernier_stade",
-      "seuil": 1
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "l-amour-nous-guidera",
@@ -588,7 +658,9 @@
       "pokedollars": 500,
       "objets": [],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "premiere-victoire",
@@ -604,7 +676,9 @@
         }
       ],
       "mesure": "badges",
-      "seuil": 1
+      "seuil": 1,
+      "serie": "arenes",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "combattant-aguerri",
@@ -624,7 +698,9 @@
         }
       ],
       "mesure": "badges",
-      "seuil": 3
+      "seuil": 3,
+      "serie": "arenes",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "esprit-competitif",
@@ -640,7 +716,9 @@
         }
       ],
       "mesure": "badges",
-      "seuil": 5
+      "seuil": 5,
+      "serie": "arenes",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "top-dresseur",
@@ -656,7 +734,9 @@
         }
       ],
       "mesure": "badges",
-      "seuil": 8
+      "seuil": 8,
+      "serie": "arenes",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "champion-de-rhode",
@@ -672,7 +752,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "arenes",
+      "rangDansLaSerie": 5
     },
     {
       "slug": "voyageur-en-herbe",
@@ -688,7 +770,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "voyage",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "voyageur-aguerri",
@@ -704,7 +788,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "voyage",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "grand-explorateur",
@@ -720,7 +806,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "voyage",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "rhode-n-a-plus-de-secrets",
@@ -731,7 +819,9 @@
       "pokedollars": 1000,
       "objets": [],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "voyage",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "premiers-mots",
@@ -742,7 +832,9 @@
       "pokedollars": 200,
       "objets": [],
       "mesure": "rp_clotures",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "ecriture",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "plume-debutante",
@@ -753,7 +845,9 @@
       "pokedollars": 400,
       "objets": [],
       "mesure": "rp_clotures",
-      "seuil": 20
+      "seuil": 20,
+      "serie": "ecriture",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "plume-confirmee",
@@ -764,7 +858,9 @@
       "pokedollars": 600,
       "objets": [],
       "mesure": "rp_clotures",
-      "seuil": 50
+      "seuil": 50,
+      "serie": "ecriture",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "ecrivain-passionne",
@@ -780,7 +876,9 @@
         }
       ],
       "mesure": "rp_clotures",
-      "seuil": 100
+      "seuil": 100,
+      "serie": "ecriture",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "toujours-inspire",
@@ -791,7 +889,9 @@
       "pokedollars": 250,
       "objets": [],
       "mesure": "rp_en_cours",
-      "seuil": 5
+      "seuil": 5,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "plus-rapide-que-l-eclair",
@@ -807,7 +907,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "infatigable",
@@ -823,7 +925,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "premieres-rencontres",
@@ -834,7 +938,9 @@
       "pokedollars": 250,
       "objets": [],
       "mesure": "partenaires",
-      "seuil": 5
+      "seuil": 5,
+      "serie": "rencontres",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "toujours-plus-d-amis",
@@ -850,7 +956,9 @@
         }
       ],
       "mesure": "partenaires",
-      "seuil": 10
+      "seuil": 10,
+      "serie": "rencontres",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "engage-dans-la-vie-active",
@@ -861,7 +969,9 @@
       "pokedollars": 300,
       "objets": [],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "evenements",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "toujours-de-la-partie",
@@ -877,7 +987,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "evenements",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "fidele-au-rendez-vous",
@@ -893,7 +1005,9 @@
         }
       ],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": "evenements",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "chance-insolente",
@@ -909,7 +1023,9 @@
         }
       ],
       "mesure": "chromatiques",
-      "seuil": 1
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "equipe-atypique",
@@ -925,7 +1041,9 @@
         }
       ],
       "mesure": "equipe_six_types",
-      "seuil": 1
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "la-legende-de-rhode",
@@ -936,7 +1054,9 @@
       "pokedollars": 300,
       "objets": [],
       "mesure": null,
-      "seuil": null
+      "seuil": null,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "legende-vivante",
@@ -952,7 +1072,9 @@
         }
       ],
       "mesure": "medailles",
-      "seuil": 21
+      "seuil": 21,
+      "serie": null,
+      "rangDansLaSerie": null
     },
     {
       "slug": "pipelette",
@@ -963,7 +1085,9 @@
       "pokedollars": 200,
       "objets": [],
       "mesure": "messages_forum",
-      "seuil": 301
+      "seuil": 301,
+      "serie": "messages",
+      "rangDansLaSerie": 1
     },
     {
       "slug": "accro-du-clavier",
@@ -979,7 +1103,9 @@
         }
       ],
       "mesure": "messages_forum",
-      "seuil": 501
+      "seuil": 501,
+      "serie": "messages",
+      "rangDansLaSerie": 2
     },
     {
       "slug": "veteran-de-rhode",
@@ -995,7 +1121,66 @@
         }
       ],
       "mesure": "messages_forum",
-      "seuil": 1001
+      "seuil": 1001,
+      "serie": "messages",
+      "rangDansLaSerie": 3
     }
-  ]
+  ],
+  "series": [
+    {
+      "clef": "collection",
+      "nom": "Collectionner",
+      "forme": "echelle",
+      "combien": 7
+    },
+    {
+      "clef": "types",
+      "nom": "Un de chaque type",
+      "forme": "famille",
+      "combien": 16
+    },
+    {
+      "clef": "entrainement",
+      "nom": "Entraîner son équipe",
+      "forme": "echelle",
+      "combien": 5
+    },
+    {
+      "clef": "arenes",
+      "nom": "Les arènes, puis la Ligue",
+      "forme": "echelle",
+      "combien": 5
+    },
+    {
+      "clef": "voyage",
+      "nom": "Parcourir Rhode",
+      "forme": "echelle",
+      "combien": 4
+    },
+    {
+      "clef": "ecriture",
+      "nom": "Écrire",
+      "forme": "echelle",
+      "combien": 4
+    },
+    {
+      "clef": "rencontres",
+      "nom": "Écrire avec les autres",
+      "forme": "echelle",
+      "combien": 2
+    },
+    {
+      "clef": "evenements",
+      "nom": "Les événements du forum",
+      "forme": "echelle",
+      "combien": 3
+    },
+    {
+      "clef": "messages",
+      "nom": "Parler sur le forum",
+      "forme": "echelle",
+      "combien": 3
+    }
+  ],
+  "serieLisezMoi": "Ce qui se lit comme une échelle (« petit collectionneur » jusqu'à « maître collectionneur ») et ce qui se lit comme une collection (un type après l'autre). Relevé sur t1012, et pas déduit d'une mesure : deux de ces séries — les zones, les événements — n'en ont aucune, et deux médailles de la même mesure ne forment pas forcément une échelle."
 }

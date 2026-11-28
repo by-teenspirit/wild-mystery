@@ -315,30 +315,136 @@ def onglet_des_missions(arbre):
     )
 
 
-def onglet_des_medailles(med):
-    rayons = "".join(
-        '<section class="wm-medailles__rayon">'
-        '<header class="wm-medailles__tete">'
-        '<h3 class="wm-medailles__titre">{nom}</h3>'
-        '<span class="wm-medailles__combien">{n}</span></header>{note}'
-        '<ul class="wm-medailles__liste">{lignes}</ul></section>'.format(
-            nom=E(cat["nom"]),
-            n=len([m for m in med["medailles"] if m["categorie"] == cat["clef"]]),
-            note="" if cat["note"] == ""
-            else '<p class="wm-medailles__note">{}</p>'.format(E(cat["note"])),
-            lignes="".join(
-                '<li class="wm-medailles__ligne">'
-                '<span class="wm-medailles__nom">{nom}</span>'
-                '<span class="wm-medailles__quoi">{quoi}</span>'
-                '<span class="wm-medailles__gain">{gain}</span></li>'.format(
-                    nom=E(m["nom"]), quoi=E(m["condition"]),
-                    gain=E(m["recompense"]))
-                for m in med["medailles"] if m["categorie"] == cat["clef"]
-            ),
+#  ── LES SPRITES DES RÉCOMPENSES ─────────────────────────────────────
+#
+#  Les slugs de `data/objets.json` sont « l'anglais de PokeAPI » depuis
+#  le premier jour, et c'est exactement ce qui rend ceci possible sans
+#  rien héberger : la même source, et le même commit épinglé, que les
+#  rendus de pokémon des quatorze annexes.
+#
+#  Deux slugs étaient des traductions à moi et n'allaient donc nulle
+#  part : « Poing Chance » est le Lucky Punch et « Pierre Stase » est
+#  l'Everstone. Corrigés dans le catalogue, ils ont leur image comme
+#  les autres.
+SPRITES = (
+    "https://raw.githubusercontent.com/PokeAPI/sprites"
+    "/bfb75391935310368065096fa08c51e8970bc43e/sprites/items"
+)
+
+
+def noms_des_objets():
+    d = json.loads((RACINE / "data" / "objets.json").read_text(encoding="utf-8"))
+    return {o["slug"]: o["nom"] for o in d["objets"] + d.get("horsBoutique", [])}
+
+
+def recompense(med, noms):
+    """Les pokédollars, puis les objets en images.
+
+    UN BON N'A PAS DE SPRITE, et n'en aura pas : « 1 objet rare au
+    choix » n'est pas un objet, c'est une promesse qu'on échange auprès
+    du staff. Il s'affiche donc en toutes lettres, et c'est ce qui le
+    distingue au premier coup d'œil d'une récompense qui tombe toute
+    seule."""
+    bouts = []
+    if med["pokedollars"] > 0:
+        bouts.append(
+            '<span class="wm-medailles__sous">{}</span>'.format(
+                "{:,}".format(med["pokedollars"]).replace(",", "\u202f"))
         )
-        for cat in med["categories"]
+    for o in med["objets"]:
+        nom = noms.get(o["slug"], o["slug"])
+        if o["slug"].startswith("bon-"):
+            bouts.append('<span class="wm-medailles__bon">{}</span>'.format(E(nom)))
+            continue
+        bouts.append(
+            '<span class="wm-medailles__objet">'
+            '<img src="{}/{}.png" alt="{}" width="30" height="30" loading="lazy">'
+            "{}</span>".format(
+                SPRITES, o["slug"], E(nom),
+                "" if o["quantite"] == 1
+                else '<b class="wm-medailles__fois">{}</b>'.format(o["quantite"]))
+        )
+    return '<span class="wm-medailles__gain">{}</span>'.format("".join(bouts))
+
+
+def palier_de_medaille(med, noms, rang=None):
+    return (
+        '<li class="wm-medailles__ligne">{rang}'
+        '<span class="wm-medailles__nom">{nom}</span>'
+        '<span class="wm-medailles__quoi">{quoi}</span>{gain}</li>'
+    ).format(
+        rang="" if rang is None
+        else '<span class="wm-medailles__rang">{}</span>'.format(rang),
+        nom=E(med["nom"]), quoi=E(med["condition"]), gain=recompense(med, noms),
     )
-    return '<div class="wm-medailles">' + rayons + "</div>"
+
+
+def onglet_des_medailles(med):
+    """Les séries d'abord, les isolées ensuite, catégorie par catégorie.
+
+    ── POURQUOI LES SÉRIES ──────────────────────────────────────────
+
+    « J'aimerais bien montrer que ça ressemble à des niveaux, par
+    exemple entre petit collectionneur et maître collectionneur. »
+    Soixante-quatre lignes à plat cachaient que sept d'entre elles sont
+    la même médaille, sept fois plus haut. Une série porte donc un
+    rang, et les rangs se lisent d'un coup."""
+    noms = noms_des_objets()
+    series = {s["clef"]: s for s in med.get("series", [])}
+    rayons = []
+    for cat in med["categories"]:
+        dedans = [m for m in med["medailles"] if m["categorie"] == cat["clef"]]
+        blocs = []
+        vues = set()
+        for m in dedans:
+            clef = m.get("serie")
+            if clef is None or clef in vues:
+                continue
+            vues.add(clef)
+            membres = sorted(
+                (x for x in dedans if x.get("serie") == clef),
+                key=lambda x: x["rangDansLaSerie"],
+            )
+            #  UNE FAMILLE N'A PAS DE RANG : les seize types sont
+            #  parallèles, pas empilés. Leur coller un numéro dirait
+            #  qu'il faut faire « Normal » avant « Combat ».
+            echelle = series[clef]["forme"] == "echelle"
+            blocs.append(
+                '<div class="wm-medailles__serie" data-wm-forme="{forme}">'
+                '<p class="wm-medailles__serie-titre">{nom} '
+                '<span>{n} {quoi}</span></p>'
+                '<ul class="wm-medailles__liste">{lignes}</ul></div>'.format(
+                    forme=series[clef]["forme"], nom=E(series[clef]["nom"]),
+                    n=len(membres),
+                    #  UNE FAMILLE N'A PAS DE PALIERS : « 16 paliers »
+                    #  pour les seize types promettrait un ordre.
+                    quoi="paliers" if echelle else "médailles",
+                    lignes="".join(
+                        palier_de_medaille(
+                            x, noms, x["rangDansLaSerie"] if echelle else None)
+                        for x in membres
+                    ),
+                )
+            )
+        seules = [m for m in dedans if m.get("serie") is None]
+        if seules:
+            blocs.append(
+                '<ul class="wm-medailles__liste">{}</ul>'.format(
+                    "".join(palier_de_medaille(x, noms) for x in seules))
+            )
+        rayons.append(
+            '<section class="wm-medailles__rayon">'
+            '<header class="wm-medailles__tete">'
+            '<h3 class="wm-medailles__titre">{nom}</h3>'
+            '<span class="wm-medailles__combien">{n}</span></header>{note}'
+            "{blocs}</section>".format(
+                nom=E(cat["nom"]), n=len(dedans),
+                note="" if cat["note"] == ""
+                else '<p class="wm-medailles__note">{}</p>'.format(E(cat["note"])),
+                blocs="".join(blocs),
+            )
+        )
+    return '<div class="wm-medailles">' + "".join(rayons) + "</div>"
 
 
 # ── LA PAGE ─────────────────────────────────────────────────────────
