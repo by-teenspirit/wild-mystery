@@ -46,6 +46,7 @@ import {
   VerrouSupabase,
 } from "../../../src/adaptateurs/supabase/releve.ts";
 import { ForumactifEnLecture } from "../../../src/adaptateurs/forumactif/lecture.ts";
+import { AdministrateursForumactif } from "../../../src/adaptateurs/forumactif/membres.ts";
 import {
   ForumactifEnPublication,
   transportFetch,
@@ -65,6 +66,7 @@ import {
   PaliersSupabase,
   PseudosSupabase,
   RpSupabase,
+  StaffSupabase,
 } from "../../../src/adaptateurs/supabase/services.ts";
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
@@ -77,6 +79,7 @@ import { ServirUneCommande } from "../../../src/application/servir-une-commande.
 import { RangerLePokedex } from "../../../src/application/ranger-le-pokedex.ts";
 import { RendreLesFossiles } from "../../../src/application/rendre-les-fossiles.ts";
 import { DecernerLesMedailles } from "../../../src/application/decerner-les-medailles.ts";
+import { SuivreLeStaff } from "../../../src/application/suivre-le-staff.ts";
 import { SynchroniserLePalier } from "../../../src/application/synchroniser-le-palier.ts";
 import { OublierLesAbandons } from "../../../src/application/oublier-les-abandons.ts";
 import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
@@ -187,6 +190,10 @@ type Montage = {
    *  sac et la ligne de journal, pour les trois portes. Ici on compte
    *  et on appelle. */
   readonly medailles: DecernerLesMedailles;
+  /** Tâche 11 : qui est administratrice, d'après le forum. C'est la
+   *  seule tâche du passage qui DONNE ET RETIRE des droits — d'où le
+   *  refus d'appliquer une liste vide, des deux côtés. */
+  readonly staff: SuivreLeStaff;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -405,6 +412,14 @@ function assembler(reglages: Reglages): Montage {
     //  Tâche 10 : les médailles. Comme le palier, elle n'écrit rien sur
     //  le forum : `decerner()` pose déjà la ligne de la vie de Rhode, et
     //  personne n'a dit qu'il fallait l'annoncer ailleurs.
+    //  Tâche 11 : le staff. Lue AVEC la session du compte de
+    //  publication — en invité, la page du groupe ne nomme personne et
+    //  ne s'en plaint pas (voir `AdministrateursForumactif`).
+    staff: new SuivreLeStaff(
+      new AdministrateursForumactif((chemin) => forumEnEcriture.lireConnectee(chemin)),
+      new StaffSupabase(appeler),
+      new JournalSupabase(appeler),
+    ),
     medailles: new DecernerLesMedailles(
       new MedaillesSupabase(appeler),
       new JournalSupabase(appeler),
@@ -472,6 +487,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     pokedex,
     palier,
     medailles,
+    staff,
     menage,
     rp,
     verrou,
@@ -580,6 +596,14 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  Elle ne lève jamais, et elle n'écrit rien sur le forum.
     const succes = await medailles.executer();
 
+    //  ── QUI EST ADMINISTRATRICE ──────────────────────────────────────
+    //
+    //  En dernier, parce qu'elle ne sert à aucune des autres : son
+    //  résultat est lu par le panneau du staff, au clic, pas par le
+    //  passage. La mettre en tête ferait attendre tout le reste
+    //  derrière une page du forum.
+    const equipe = await staff.executer();
+
     //  ── L'OUVERTURE DES CARNETS, AVEC LES TÂCHES QUI N'ÉCRIVENT PAS ──
     //
     //  Elle lit un sujet et dépose des liens en base. Elle ne dépend
@@ -668,6 +692,12 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  pas toutes les cinq minutes.
       medailles_decernees: succes.decernees,
       medailles_en_echec: succes.erreurs,
+      //  Les mouvements de droits, nommément. Un droit qui apparaît ou
+      //  disparaît sans trace est un droit qu'on ne peut pas auditer.
+      staff_entres: equipe.entres,
+      staff_sortis: equipe.sortis,
+      staff_total: equipe.total,
+      staff_en_echec: equipe.erreurs,
       //  `false` est la réponse ordinaire : le ménage ne tourne qu'une
       //  fois par semaine, donc 287 passages sur 288 le sautent.
       menage_tourne: nettoyage.tourne,

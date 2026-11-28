@@ -30,6 +30,8 @@ import type {
   RegistreDesPseudos,
   RegistreDesRp,
   Renommage,
+  Staff,
+  StaffSynchronise,
   SujetDUnJoueur,
 } from "../../application/ports.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
@@ -313,5 +315,55 @@ export class MedaillesSupabase implements Medailles {
       }
       return m;
     });
+  }
+}
+
+// ── le staff ────────────────────────────────────────────────────────
+
+/** `synchroniser_le_staff` (migration `0075`).
+ *
+ *  LA LISTE VIDE EST REFUSÉE DES DEUX CÔTÉS : ici parce qu'un appel
+ *  inutile est un appel de trop, et dans la fonction SQL parce qu'une
+ *  garde qui n'existe qu'en TypeScript ne protège pas la ligne de SQL
+ *  tapée à la main. */
+export class StaffSupabase implements Staff {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async remplacer(
+    gens: ReadonlyMap<number, string>,
+  ): Promise<StaffSynchronise> {
+    const nom = "synchroniser_le_staff";
+    if (gens.size === 0) throw new AppelEchoue(nom, "liste vide");
+
+    const recu = await this.appeler(nom, {
+      p: {
+        membres: [...gens].map(([forumUserId, pseudo]) => ({
+          forumUserId,
+          pseudo,
+        })),
+      },
+    });
+    if (typeof recu !== "object" || recu === null) {
+      throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    const { entres, sortis, total } = recu as Record<string, unknown>;
+    const liste = (quoi: string, v: unknown): readonly string[] => {
+      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) {
+        throw new AppelEchoue(nom, `${quoi} illisible : ${JSON.stringify(v)}`);
+      }
+      return v as string[];
+    };
+    if (!entierPositif(total)) {
+      throw new AppelEchoue(nom, `total illisible : ${JSON.stringify(total)}`);
+    }
+    //  UN TOTAL À ZÉRO NE PEUT PAS ARRIVER : la fonction refuse la
+    //  liste vide. S'il arrive quand même, quelque chose a vidé la
+    //  table entre-temps, et il vaut mieux le crier.
+    if (total === 0) throw new AppelEchoue(nom, "la table du staff est vide");
+    return {
+      entres: liste("entres", entres),
+      sortis: liste("sortis", sortis),
+      total,
+    };
   }
 }

@@ -54,7 +54,7 @@ cd "$(dirname "$0")/.."
 #                  donc aucune clôture n'aboutit.
 #  3 · fossiles  — besoin des deux premiers.
 #  4 · capacites — besoin des espèces.
-ORDRE=(objets especes fossiles capacites medailles staff)
+ORDRE=(objets especes fossiles capacites medailles)
 
 #  DEUX FAÇONS DE DIRE OÙ EST LA BASE, ET LA SECONDE EST LA BONNE.
 #

@@ -1148,6 +1148,40 @@ export interface LecteurDesPseudos {
   pseudosDuForum(): Promise<ReadonlyMap<number, string>>;
 }
 
+/** Qui est administratrice, AUJOURD'HUI.
+ *
+ *  « Ça fonctionne en principe pour toutes les personnes qui font
+ *  partie du groupe "administrateur". » — 28 novembre 2026.
+ *
+ *  PORT SÉPARÉ DE `LecteurDesPseudos`, pour la raison que celui-ci
+ *  donne déjà : c'est une autre page, un autre format, et une autre
+ *  raison de tomber en panne. Et surtout une autre conséquence —
+ *  `pseudosDuForum` corrige des noms, celui-ci DONNE DES DROITS.
+ *
+ *  LA TABLE VIDE N'EST PAS UNE RÉPONSE ACCEPTABLE, et c'est la
+ *  différence avec l'annuaire. Un annuaire partiel laisse un nom
+ *  vieux d'une heure ; une liste d'administratrices partielle retire
+ *  leurs droits à celles qui manquent. L'appelant refuse donc le vide
+ *  plutôt que de l'appliquer. */
+export interface LecteurDesAdministrateurs {
+  administrateursDuForum(): Promise<ReadonlyMap<number, string>>;
+}
+
+/** Ce qu'une synchronisation du staff a changé. */
+export type StaffSynchronise = {
+  readonly entres: readonly string[];
+  readonly sortis: readonly string[];
+  readonly total: number;
+};
+
+/** La table des droits, côté base. */
+export interface Staff {
+  /** Remplace la liste par celle-ci. Rend ce qui a bougé. */
+  remplacer(
+    gens: ReadonlyMap<number, string>,
+  ): Promise<StaffSynchronise>;
+}
+
 /** Un personnage dont le pseudo a changé côté forum. */
 export type Renommage = {
   readonly forumUserId: number;

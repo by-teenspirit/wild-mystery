@@ -537,6 +537,29 @@ export class ForumactifEnPublication implements PosteurSurForum {
     return reponse;
   }
 
+  /**
+   * Une page du forum, lue AVEC la session du compte de publication.
+   *
+   * ── POURQUOI PAS `ForumactifEnLecture` ──────────────────────────
+   *
+   * Parce que certaines pages ne disent rien aux invités. Relevé le
+   * 28 novembre sur `/g1-administrateurs` : connectée, la page nomme
+   * ses six membres ; en invité, elle fait 54 Ko et **n'en nomme
+   * aucun**. Elle ne répond pas 403, elle ne redirige pas — elle rend
+   * la même page, vide de ce qui compte.
+   *
+   * Une tâche branchée sur le lecteur invité aurait donc lu zéro
+   * administratrice à chaque passage, sans la moindre erreur.
+   */
+  async lireConnectee(chemin: string): Promise<string> {
+    await this.assurerLaSession();
+    const reponse = await this.lirePage(chemin);
+    if (reponse.statut >= 400) {
+      throw new Error(`${chemin} : HTTP ${reponse.statut}`);
+    }
+    return reponse.corps;
+  }
+
   /** Cherche dans le sujet un message portant ce code de marqueur, et
    *  rend son identifiant. C'est le filet contre le double envoi. */
   /**

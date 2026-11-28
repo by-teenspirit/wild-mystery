@@ -104,3 +104,80 @@ export function pagesDeLaListe(code: string): string[] {
   }
   return [...vues];
 }
+
+// ── le groupe Administrateurs ───────────────────────────────────────
+//
+//  « Ça fonctionne en principe pour toutes les personnes qui font
+//  partie du groupe "administrateur". » — 28 novembre 2026.
+//
+//  La page d'un groupe (`/g1-administrateurs`) liste ses membres, et
+//  son gabarit est DANS CE DÉPÔT : `templates/groupcp_info_body`
+//  écrit, pour chacun,
+//
+//      <a class="wm-groupe__nom" href="{member_row.U_VIEWPROFILE}">…</a>
+//
+//  et la même classe pour le modérateur du groupe. On s'accroche donc
+//  à `wm-groupe__nom`, qui est à nous et versionné ici.
+//
+//  CE N'EST PAS UN DÉTAIL : relevé le 28 novembre, « tous les liens
+//  vers /u quelque part dans la page » rendait SEPT entrées sur la
+//  page du groupe, dont `/u4 · Voir mon profil` — le lien de la barre
+//  latérale, c'est-à-dire la personne connectée. La relève se serait
+//  donnée les droits elle-même.
+//
+//  ── LA LISTE DES MEMBRES NE SAIT PAS FILTRER ────────────────────────
+//
+//  Essayé le même jour : `/memberlist?mode=group&g=1` ignore le `g` et
+//  rend tout le monde — huit membres au lieu de six, dont un qui n'est
+//  pas administrateur. La page du groupe est la seule source juste.
+
+/** `<a class="wm-groupe__nom" href="/u5">…</a>`, bornée à la balise. */
+const MEMBRE_DU_GROUPE =
+  /<a[^>]*\bclass="[^"]*\bwm-groupe__nom\b[^"]*"[^>]*\bhref="\/u(\d+)"[^>]*>([\s\S]*?)<\/a>/gi;
+
+/** Qui est dans ce groupe, d'après sa page.
+ *
+ *  Même nettoyage que `pseudosDeLaListe` : `{USERNAME}` arrive dans une
+ *  enveloppe de couleur de groupe, donc on retire les balises avant de
+ *  lire le nom. */
+export function membresDuGroupe(code: string): Map<number, string> {
+  const gens = new Map<number, string>();
+  for (const trouve of code.matchAll(MEMBRE_DU_GROUPE)) {
+    const id = Number(trouve[1]);
+    const nom = decoderLesEntites(trouve[2].replace(/<[^>]*>/g, "")).trim();
+    if (Number.isInteger(id) && id > 0 && nom !== "") gens.set(id, nom);
+  }
+  return gens;
+}
+
+/** Le groupe Administrateurs. `/g1-` suffit : le forum complète le
+ *  nom lui-même, donc un groupe renommé ne casse rien. */
+export const GROUPE_ADMINISTRATEURS = 1;
+
+/** `LecteurDesAdministrateurs`, branché sur une lecture CONNECTÉE.
+ *
+ *  ── IL LUI FAUT UNE SESSION ─────────────────────────────────────────
+ *
+ *  Relevé le 28 novembre : en invité, `/g1-administrateurs` répond 200,
+ *  fait 54 Ko, et ne nomme **personne**. Elle ne refuse pas, elle ne
+ *  redirige pas — elle rend la page vide de ce qui compte. Branchée sur
+ *  le lecteur invité, la tâche aurait lu zéro administratrice à chaque
+ *  passage, sans la moindre erreur.
+ *
+ *  D'où `lireConnectee`, qui passe par le compte de publication. Le
+ *  Maître du Jeu est lui-même dans le groupe, donc il le voit. */
+export class AdministrateursForumactif {
+  constructor(
+    private readonly lireConnectee: (chemin: string) => Promise<string>,
+  ) {}
+
+  async administrateursDuForum(): Promise<ReadonlyMap<number, string>> {
+    //  UNE SEULE PAGE, PAS DE PAGINATION : la liste d'un groupe tient
+    //  sur une page tant qu'il ne compte pas des centaines de membres,
+    //  et un groupe d'administratrices qui en compterait des centaines
+    //  serait un problème plus grave que celui-là.
+    return membresDuGroupe(
+      await this.lireConnectee(`/g${GROUPE_ADMINISTRATEURS}-`),
+    );
+  }
+}

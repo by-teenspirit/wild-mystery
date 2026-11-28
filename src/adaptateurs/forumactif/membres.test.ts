@@ -5,7 +5,12 @@
 //  a payée avant celle-ci.
 // ════════════════════════════════════════════════════════════════════
 import { assertEquals } from "@std/assert";
-import { pagesDeLaListe, pseudosDeLaListe } from "./membres.ts";
+import {
+  AdministrateursForumactif,
+  membresDuGroupe,
+  pagesDeLaListe,
+  pseudosDeLaListe,
+} from "./membres.ts";
 
 /** Une ligne, telle que le gabarit l'écrit avec sa couleur de groupe. */
 const ligne = (id: number, nom: string, couleur = "#4C8A52") =>
@@ -86,4 +91,72 @@ Deno.test("et la page courante n'est pas rendue comme suivante", () => {
   //  Sinon la relève se relit elle-même en boucle.
   assertEquals(pagesDeLaListe(`<a href="/memberlist?start=0">1</a>`), []);
   assertEquals(pagesDeLaListe("pas de pagination du tout"), []);
+});
+
+// ── le groupe Administrateurs ───────────────────────────────────────
+
+Deno.test("membresDuGroupe lit la page d'un groupe", () => {
+  const page = `
+    <ul class="wm-groupe__grille">
+      <li class="wm-groupe__carte wm-groupe__carte--mod">
+        <a class="wm-groupe__nom" href="/u4"><span class="group-1"
+          style="color:#8c2157"><strong>Jake Dalziel</strong></span></a>
+      </li>
+    </ul>
+    <ul class="wm-groupe__grille">
+      <li class="wm-groupe__carte"><a class="wm-groupe__nom" href="/u5">Erin Kavanagh</a></li>
+      <li class="wm-groupe__carte"><a class="wm-groupe__nom" href="/u7">Winifred Sainclair</a></li>
+    </ul>`;
+  assertEquals(
+    [...membresDuGroupe(page)],
+    [[4, "Jake Dalziel"], [5, "Erin Kavanagh"], [7, "Winifred Sainclair"]],
+  );
+});
+
+Deno.test("membresDuGroupe ignore les liens /u hors du gabarit", () => {
+  //  RELEVÉ LE 28 NOVEMBRE : la page du groupe porte un `/u4 · Voir mon
+  //  profil` dans la barre latérale — la personne CONNECTÉE. Sans la
+  //  classe, la relève se serait donnée les droits elle-même.
+  const page = `
+    <a href="/u4" class="mon-profil">Voir mon profil</a>
+    <a href="/u99">Un lien de signature</a>
+    <li><a class="wm-groupe__nom" href="/u5">Erin Kavanagh</a></li>`;
+  assertEquals([...membresDuGroupe(page)], [[5, "Erin Kavanagh"]]);
+});
+
+Deno.test("membresDuGroupe décode les entités du nom", () => {
+  const page = `<a class="wm-groupe__nom" href="/u3">Ma&icirc;tre du Jeu</a>`;
+  assertEquals(membresDuGroupe(page).get(3), "Maître du Jeu");
+});
+
+Deno.test("une page sans personne rend une table vide", () => {
+  //  Vide est une réponse LISIBLE ici ; c'est l'appelant qui décide
+  //  qu'elle est suspecte, pas le lecteur de page.
+  assertEquals(membresDuGroupe("<p>Ce groupe n'a aucun membre.</p>").size, 0);
+});
+
+Deno.test("AdministrateursForumactif lit la page du groupe, connectée", async () => {
+  const vus: string[] = [];
+  const lecteur = new AdministrateursForumactif((chemin) => {
+    vus.push(chemin);
+    return Promise.resolve(
+      `<li><a class="wm-groupe__nom" href="/u3">Maître du Jeu</a></li>`,
+    );
+  });
+
+  assertEquals([...await lecteur.administrateursDuForum()], [[3, "Maître du Jeu"]]);
+  assertEquals(vus, ["/g1-"]);
+});
+
+Deno.test("une page du groupe en panne remonte, elle ne rend pas une liste courte", async () => {
+  //  Une table partielle RETIRE des droits. L'appelant doit savoir que
+  //  la lecture a échoué, pas recevoir une liste vide.
+  const lecteur = new AdministrateursForumactif(() => Promise.reject(new Error("HTTP 503")));
+  let leve = "";
+  try {
+    await lecteur.administrateursDuForum();
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assertEquals(leve, "HTTP 503");
 });

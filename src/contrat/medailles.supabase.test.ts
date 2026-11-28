@@ -362,14 +362,28 @@ function commeSession(auth: string | null): string {
 }
 
 async function decorDuStaff(url: string): Promise<void> {
-  await semer(url, "staff");
+  //  PLUS DE SEED DE STAFF : depuis la 0075 la table est remplie par la
+  //  relève, depuis le groupe Administrateurs du forum. Le décor pose
+  //  donc sa propre ligne, comme il pose ses joueurs.
+  await psql(
+    url,
+    `insert into staff (forum_user_id, pseudo) values (${COMPTE_ADMIN}, 'teenspirit')
+       on conflict (forum_user_id) do update set pseudo = excluded.pseudo;`,
+  );
   await psql(
     url,
     `delete from medaille_obtenue
        where joueur_id in (select id from joueur
          where forum_user_id in (${COMPTE_ADMIN}, ${COMPTE_SIMPLE}));
+     --  PAR LE COMPTE D'AUTHENTIFICATION AUSSI, et pas seulement par
+     --  le numéro de membre : joueur_courant() cherche le joueur par
+     --  son auth_id, et deux personnages qui le partagent lui en
+     --  font rendre un au hasard. Un essai laissé en plan ailleurs
+     --  ferait alors échouer celui-ci, et on chercherait la panne dans
+     --  le mauvais fichier.
      delete from joueur
-       where forum_user_id in (${COMPTE_ADMIN}, ${COMPTE_SIMPLE});
+       where forum_user_id in (${COMPTE_ADMIN}, ${COMPTE_SIMPLE})
+          or auth_id in ('${AUTH_ADMIN}', '${AUTH_SIMPLE}');
 
      insert into joueur (forum_user_id, pseudo, groupe, auth_id, pokedollars)
        values (${COMPTE_ADMIN}, 'Jake du contrat', 'hardi', '${AUTH_ADMIN}', 0),
@@ -504,4 +518,122 @@ essaiStaff("la liste n'est pas lisible hors du staff", async (url) => {
     leve = (e as Error).message;
   }
   assert(leve.includes("PAS_STAFF"), leve);
+});
+
+// ── le staff vient du groupe du forum ───────────────────────────────
+
+function essaiSynchro(nom: string, corps: (url: string) => Promise<void>): void {
+  if (CIBLE !== "postgres" || PGURL === undefined) {
+    Deno.test({
+      name: `staff · ${nom} — IGNORÉ faute de base`,
+      ignore: true,
+      fn: () => {},
+    });
+    return;
+  }
+  const url = PGURL;
+  Deno.test(`staff · ${nom}`, async () => {
+    await psql(
+      url,
+      `delete from staff;
+       insert into staff (forum_user_id, pseudo)
+         values (4, 'teenspirit'), (5, 'Plumyts');`,
+    );
+    await corps(url);
+  });
+}
+
+essaiSynchro("la liste du forum remplace la table, et dit ce qui bouge", async (url) => {
+  const vu = await psql(
+    url,
+    `select synchroniser_le_staff('{"membres": [
+       {"forumUserId": 4, "pseudo": "teenspirit"},
+       {"forumUserId": 9, "pseudo": "Ozias"}]}'::jsonb)::text`,
+  );
+  assert(vu.includes('"entres": ["Ozias"]'), vu);
+  assert(vu.includes('"sortis": ["Plumyts"]'), vu);
+  assert(vu.includes('"total": 2'), vu);
+  assertEquals(
+    await psql(
+      url,
+      `select string_agg(pseudo, ',' order by forum_user_id) from staff`,
+    ),
+    "teenspirit,Ozias",
+  );
+});
+
+essaiSynchro("un pseudo changé se met à jour sans compter comme une entrée", async (url) => {
+  const vu = await psql(
+    url,
+    `select synchroniser_le_staff('{"membres": [
+       {"forumUserId": 4, "pseudo": "TWOSTARS"},
+       {"forumUserId": 5, "pseudo": "Plumyts"}]}'::jsonb)::text`,
+  );
+  assert(vu.includes('"entres": []'), vu);
+  assert(vu.includes('"sortis": []'), vu);
+  assertEquals(
+    await psql(url, `select pseudo from staff where forum_user_id = 4`),
+    "TWOSTARS",
+  );
+});
+
+essaiSynchro("une liste vide est REFUSÉE, et personne ne perd ses droits", async (url) => {
+  //  Le forum tombe, le gabarit change, la page répond 200 avec un
+  //  corps vide : sans cette garde, plus personne ne pourrait rien
+  //  valider le lendemain matin.
+  let leve = "";
+  try {
+    await psql(url, `select synchroniser_le_staff('{"membres": []}'::jsonb)`);
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("LISTE_VIDE"), leve);
+  assertEquals(await psql(url, `select count(*) from staff`), "2");
+});
+
+essaiSynchro("une liste illisible est refusée aussi", async (url) => {
+  //  Des entrées présentes mais toutes inexploitables : même danger,
+  //  et `jsonb_array_length` ne l'aurait pas vu.
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `select synchroniser_le_staff('{"membres": [
+         {"forumUserId": 0, "pseudo": ""}, {"pseudo": "sans numéro"}]}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("LISTE_ILLISIBLE"), leve);
+  assertEquals(await psql(url, `select count(*) from staff`), "2");
+});
+
+/** Une session à ce seul essai : `joueur_courant()` cherche le joueur
+ *  PAR son `auth_id`, et deux personnages partageant le même compte
+ *  d'authentification lui en feraient rendre un au hasard. */
+const AUTH_PARTANTE = "33333333-0000-0000-0000-00000000c003";
+
+essaiSynchro("retirer quelqu'un du groupe lui retire ses droits", async (url) => {
+  //  C'est tout l'intérêt de la 0075 : on ajoute au groupe sur le
+  //  forum, on retire du groupe sur le forum, rien à redéployer.
+  await psql(
+    url,
+    `delete from joueur where forum_user_id = 5 or auth_id = '${AUTH_PARTANTE}';
+     insert into joueur (forum_user_id, pseudo, groupe, auth_id)
+       values (5, 'Plumyts', 'doux', '${AUTH_PARTANTE}');`,
+  );
+  assertEquals(
+    await psql(url, `${commeSession(AUTH_PARTANTE)} select est_staff()`),
+    "t",
+  );
+
+  await psql(
+    url,
+    `select synchroniser_le_staff('{"membres": [
+       {"forumUserId": 4, "pseudo": "teenspirit"}]}'::jsonb)`,
+  );
+  assertEquals(
+    await psql(url, `${commeSession(AUTH_PARTANTE)} select est_staff()`),
+    "f",
+  );
 });
