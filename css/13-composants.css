@@ -92,6 +92,39 @@
   color: var(--wm-accent-fort, #1f5470);
 }
 
+/*  ── UN BOUTON DANS UN MESSAGE GARDE SA COULEUR ───────────────────
+
+    Mesuré le 28 novembre sur le sujet t50 : le bouton « Créer ma
+    présentation » sortait BLEU SUR BLEU, texte et fond à la même
+    couleur, illisible. Pas d'erreur, pas de trace : la carte avait
+    l'air d'avoir un rectangle vide au milieu.
+
+    `02-socle.css` colore tout lien d'un corps de message :
+
+        #modernbb .postbody a { color: var(--wm-accent-primaire) }
+
+    Un identifiant, UNE classe et UN TYPE. Les trois règles du dessus
+    n'ont qu'un identifiant et une classe : elles perdaient. Ajouter
+    le type `a` suffit à égaliser, et l'ordre des feuilles — 13 après
+    02 — donne la main à celle-ci.
+
+    POURQUOI PAS `:not(.wm-btn)` DANS `02-socle.css` : la règle des
+    liens de message n'a volontairement pas de `:not([class])`, parce
+    qu'un lien écrit par un joueur peut porter n'importe quelle
+    classe et doit garder l'accent. Lui ajouter des exceptions, c'est
+    la liste qui oublie toujours le cas suivant. */
+#modernbb a.wm-btn {
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb a.wm-btn--sec {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb a.wm-btn--discret {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
 #modernbb a.wm-btn:hover,
 #modernbb a.wm-btn:focus-visible,
 #modernbb button.wm-btn:hover,
@@ -3428,4 +3461,96 @@
   font-size: var(--wm-taille-petit, 11.5px);
   font-style: italic;
   line-height: 1.5;
+}
+
+/*  ══════════════════════════════════════════════════════════════════
+    TROIS AJOUTS À L'ANNONCE — 28 novembre
+
+    « Y'a plein d'endroits où il faut rajouter les liens, mettre un
+    bouton etc. » Demandé sur le sujet t50, et ce sont trois besoins
+    qui reviendront : une liste de points, le nom d'un bouton du
+    forum cité dans une phrase, et une action à portée de clic.
+    ══════════════════════════════════════════════════════════════════ */
+
+/*  ── UNE LISTE DE POINTS ───────────────────────────────────────────
+
+    PAS DE FILET À GAUCHE, une puce. « Ne mets pas un border à
+    gauche, ne mets ça nulle part » (14 novembre) : un trait vertical
+    transforme une liste en citation.
+
+    La puce est posée en `::before` et non par `list-style`, parce que
+    la marque d'un `<li>` ne se colore pas séparément du texte, et
+    qu'on la veut à l'accent. */
+#modernbb .wm-annonce__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  margin: var(--wm-espace-16, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-annonce__point {
+  position: relative;
+  box-sizing: border-box;
+  padding-left: var(--wm-espace-20, 20px);
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  text-align: justify;
+}
+
+/*  LA PUCE S'ALIGNE SUR LA PREMIÈRE LIGNE, pas sur le bloc : un point
+    de quatre lignes verrait sinon sa puce glisser vers le milieu.
+    D'où le calage en `em` sur l'interligne plutôt qu'un centrage. */
+#modernbb .wm-annonce__point::before {
+  position: absolute;
+  top: calc(var(--wm-interligne-courant, 1.5) * 0.5em - 2px);
+  left: var(--wm-espace-6, 6px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wm-accent-primaire, #275e7a);
+  content: "";
+}
+
+/*  ── LE NOM D'UN BOUTON DU FORUM ───────────────────────────────────
+
+    Quand une consigne dit « cliquez sur Poster un nouveau sujet », le
+    nom cité est le texte EXACT d'un bouton qu'on va chercher des yeux
+    ailleurs sur la page. En relief, il se retrouve du premier coup
+    d'œil ; entre guillemets, il se lit comme une tournure.
+
+    CE N'EST PAS UN LIEN et il ne doit pas en avoir l'air : le bouton
+    qu'il nomme est ailleurs, et un faux lien qui ne mène nulle part
+    use la confiance dans tous les autres. */
+#modernbb .wm-annonce__touche {
+  display: inline-block;
+  padding: 1px var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+  font-size: 0.92em;
+  font-weight: var(--wm-graisse-demi, 600);
+  white-space: nowrap;
+}
+
+#modernbb .wm-annonce--sable .wm-annonce__touche {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  ── LA RANGÉE D'ACTIONS ───────────────────────────────────────────
+
+    Centrée même dans une annonce alignée à gauche : un bouton est une
+    cible, pas une ligne de texte, et il se cherche au milieu.
+    `flex-wrap` pour que deux boutons passent l'un sous l'autre sur un
+    téléphone au lieu de rétrécir jusqu'à l'illisible. */
+#modernbb .wm-annonce__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+  justify-content: center;
+  margin-top: var(--wm-espace-20, 20px);
 }

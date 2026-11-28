@@ -40,6 +40,7 @@
      · css/32-la-fiche-de-presentation.css
      · css/33-arbre.css
      · css/34-medailles.css
+     · css/35-panneau-staff.css
    ════════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════════════
@@ -17668,6 +17669,39 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   color: var(--wm-accent-fort, #1f5470);
 }
 
+/*  ── UN BOUTON DANS UN MESSAGE GARDE SA COULEUR ───────────────────
+
+    Mesuré le 28 novembre sur le sujet t50 : le bouton « Créer ma
+    présentation » sortait BLEU SUR BLEU, texte et fond à la même
+    couleur, illisible. Pas d'erreur, pas de trace : la carte avait
+    l'air d'avoir un rectangle vide au milieu.
+
+    `02-socle.css` colore tout lien d'un corps de message :
+
+        #modernbb .postbody a { color: var(--wm-accent-primaire) }
+
+    Un identifiant, UNE classe et UN TYPE. Les trois règles du dessus
+    n'ont qu'un identifiant et une classe : elles perdaient. Ajouter
+    le type `a` suffit à égaliser, et l'ordre des feuilles — 13 après
+    02 — donne la main à celle-ci.
+
+    POURQUOI PAS `:not(.wm-btn)` DANS `02-socle.css` : la règle des
+    liens de message n'a volontairement pas de `:not([class])`, parce
+    qu'un lien écrit par un joueur peut porter n'importe quelle
+    classe et doit garder l'accent. Lui ajouter des exceptions, c'est
+    la liste qui oublie toujours le cas suivant. */
+#modernbb a.wm-btn {
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb a.wm-btn--sec {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb a.wm-btn--discret {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
 #modernbb a.wm-btn:hover,
 #modernbb a.wm-btn:focus-visible,
 #modernbb button.wm-btn:hover,
@@ -21004,6 +21038,98 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-petit, 11.5px);
   font-style: italic;
   line-height: 1.5;
+}
+
+/*  ══════════════════════════════════════════════════════════════════
+    TROIS AJOUTS À L'ANNONCE — 28 novembre
+
+    « Y'a plein d'endroits où il faut rajouter les liens, mettre un
+    bouton etc. » Demandé sur le sujet t50, et ce sont trois besoins
+    qui reviendront : une liste de points, le nom d'un bouton du
+    forum cité dans une phrase, et une action à portée de clic.
+    ══════════════════════════════════════════════════════════════════ */
+
+/*  ── UNE LISTE DE POINTS ───────────────────────────────────────────
+
+    PAS DE FILET À GAUCHE, une puce. « Ne mets pas un border à
+    gauche, ne mets ça nulle part » (14 novembre) : un trait vertical
+    transforme une liste en citation.
+
+    La puce est posée en `::before` et non par `list-style`, parce que
+    la marque d'un `<li>` ne se colore pas séparément du texte, et
+    qu'on la veut à l'accent. */
+#modernbb .wm-annonce__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  margin: var(--wm-espace-16, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-annonce__point {
+  position: relative;
+  box-sizing: border-box;
+  padding-left: var(--wm-espace-20, 20px);
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  text-align: justify;
+}
+
+/*  LA PUCE S'ALIGNE SUR LA PREMIÈRE LIGNE, pas sur le bloc : un point
+    de quatre lignes verrait sinon sa puce glisser vers le milieu.
+    D'où le calage en `em` sur l'interligne plutôt qu'un centrage. */
+#modernbb .wm-annonce__point::before {
+  position: absolute;
+  top: calc(var(--wm-interligne-courant, 1.5) * 0.5em - 2px);
+  left: var(--wm-espace-6, 6px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wm-accent-primaire, #275e7a);
+  content: "";
+}
+
+/*  ── LE NOM D'UN BOUTON DU FORUM ───────────────────────────────────
+
+    Quand une consigne dit « cliquez sur Poster un nouveau sujet », le
+    nom cité est le texte EXACT d'un bouton qu'on va chercher des yeux
+    ailleurs sur la page. En relief, il se retrouve du premier coup
+    d'œil ; entre guillemets, il se lit comme une tournure.
+
+    CE N'EST PAS UN LIEN et il ne doit pas en avoir l'air : le bouton
+    qu'il nomme est ailleurs, et un faux lien qui ne mène nulle part
+    use la confiance dans tous les autres. */
+#modernbb .wm-annonce__touche {
+  display: inline-block;
+  padding: 1px var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+  font-size: 0.92em;
+  font-weight: var(--wm-graisse-demi, 600);
+  white-space: nowrap;
+}
+
+#modernbb .wm-annonce--sable .wm-annonce__touche {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  ── LA RANGÉE D'ACTIONS ───────────────────────────────────────────
+
+    Centrée même dans une annonce alignée à gauche : un bouton est une
+    cible, pas une ligne de texte, et il se cherche au milieu.
+    `flex-wrap` pour que deux boutons passent l'un sous l'autre sur un
+    téléphone au lieu de rétrécir jusqu'à l'illisible. */
+#modernbb .wm-annonce__action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+  justify-content: center;
+  margin-top: var(--wm-espace-20, 20px);
 }
 
 /*  ── PLUS AUCUN `@media` DANS CETTE FEUILLE, ET C'EST VOULU ────────
@@ -40520,6 +40646,44 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   text-transform: none;
 }
 
+/*  ── LE TEXTE D'UNE FICHE EST JUSTIFIÉ ─────────────────────────────
+
+    « Dans la présentation, les textes doivent être en justify. »
+    — 28 novembre, sur le sujet 1016.
+
+    SEULEMENT LES BLOCS DE PROSE. Une étiquette, une date de moment,
+    un nom de Pokémon tiennent sur une ligne, et la dernière ligne
+    d'un paragraphe justifié reste alignée à gauche : les justifier
+    ne changerait rien, sauf le jour où l'un d'eux déborde, où il
+    s'étirerait d'un bord à l'autre sans qu'on comprenne pourquoi.
+
+    `hyphens: auto` VA AVEC. Le français a des mots longs et les
+    colonnes de la fiche sont étroites ; sans césure, une ligne
+    justifiée qui attend « allégeance » s'ouvre en lacunes. Le
+    navigateur coupe selon la langue déclarée par la page.
+
+    L'ÉDITEUR SUIT LA FICHE, volontairement : ce qu'on tape doit
+    ressembler à ce qui sera posté, sinon on recompose en découvrant
+    le résultat. */
+#modernbb .wmf__champ > y + *,
+#modernbb .wmf__histoire-corps,
+#modernbb .wmf__moment-texte,
+#modernbb .wmf__question,
+#modernbb .wmf__rencontre > wmf-s-rencontre,
+#modernbb .wmf__rencontre > [data-wmf-zone],
+#modernbb .wmf__ancienne > wmf-ancienne,
+#modernbb .wmf__ancienne > [data-wmf-zone] {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  text-align: justify;
+}
+
+/*  LA DATE D'UN MOMENT RESTE À GAUCHE. Elle est dans le bloc
+    justifié ; une date qui passerait sur deux lignes s'étirerait. */
+#modernbb .wmf__moment-date {
+  text-align: left;
+}
+
 /*  ══════════════════════════════════════════════════════════════════
     33 · LES PALIERS
 
@@ -41510,5 +41674,217 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     flex: 0 0 auto;
     text-align: left;
   }
+}
+
+/*  ══════════════════════════════════════════════════════════════════
+    35 · LE PANNEAU DU STAFF
+
+    « Le panneau, faut le mettre dans la zone staff. » — 28 novembre.
+
+    ── CE QU'IL EST, ET CE QU'IL N'EST PAS ───────────────────────────
+
+    C'est un outil, pas une page de lecture. Il se regarde vite, on y
+    tape un numéro, on y clique une fois, et on referme. D'où une mise
+    en page serrée, des champs visibles, et aucune décoration.
+
+    ── IL VIT DANS UN SUJET ──────────────────────────────────────────
+
+    Donc dans un message, donc sous `#modernbb`, et il hérite de la
+    feuille du forum. Rien n'y est spécifique à la zone de gestion :
+    la section cachée évite de le montrer à tout le monde, mais ce qui
+    protège est `est_staff()`, côté base.
+    ══════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-staff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-14, 14px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-staff__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-staff__mot {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+/*  UN REFUS SE VOIT. Le panneau verse de l'argent : un message d'échec
+    en gris doux se confond avec une note, et un refus qu'on ne voit
+    pas se retente. */
+#modernbb .wm-staff__mot--refus {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-danger-interdite, #a64430);
+  border-radius: var(--wm-espace-8, 8px);
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb .wm-staff__barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__champ {
+  flex: 1 1 14em;
+  min-width: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-8, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-staff__chercher,
+#modernbb .wm-staff__donner {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-fond-nuit, #3a2a22);
+  border-radius: var(--wm-espace-8, 8px);
+  background: var(--wm-fond-nuit, #3a2a22);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  UN BOUTON DÉSACTIVÉ LE MONTRE. Pendant l'appel il l'est, et sans
+    marque on recliquerait — la base refuserait la seconde fois, mais
+    on aurait eu peur pour rien. */
+#modernbb .wm-staff__donner:disabled {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+#modernbb .wm-staff__tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+  align-items: baseline;
+  padding-bottom: var(--wm-espace-8, 8px);
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-staff__pseudo {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__compte,
+#modernbb .wm-staff__score {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__score {
+  margin-left: auto;
+}
+
+#modernbb .wm-staff__vue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-staff__rayon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-staff__rayon-titre {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-demi, 600);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-staff__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-staff__ligne,
+#modernbb .wm-staff__deja {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-espace-8, 8px);
+  background: var(--wm-fond-terre, #f8eae1);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-staff__nom {
+  flex: 0 0 11em;
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  `min-width: 0` sur la part qui porte le texte long : sans lui, une
+    exigence d'une seule ligne pousse la ligne au-delà du message et
+    c'est la page entière qui défile de côté. */
+#modernbb .wm-staff__exigence {
+  flex: 1 1 16em;
+  min-width: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__gain {
+  flex: 0 0 auto;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+#modernbb .wm-staff__date-champ {
+  flex: 0 0 auto;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-6, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  ── CE QUI EST DÉJÀ TOMBÉ ─────────────────────────────────────────
+    Plus discret : on le consulte, on n'y agit pas. */
+#modernbb .wm-staff__deja {
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__date,
+#modernbb .wm-staff__par {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+#modernbb .wm-staff__par {
+  margin-left: auto;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 

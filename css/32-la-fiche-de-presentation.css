@@ -2022,3 +2022,41 @@
   letter-spacing: normal;
   text-transform: none;
 }
+
+/*  ── LE TEXTE D'UNE FICHE EST JUSTIFIÉ ─────────────────────────────
+
+    « Dans la présentation, les textes doivent être en justify. »
+    — 28 novembre, sur le sujet 1016.
+
+    SEULEMENT LES BLOCS DE PROSE. Une étiquette, une date de moment,
+    un nom de Pokémon tiennent sur une ligne, et la dernière ligne
+    d'un paragraphe justifié reste alignée à gauche : les justifier
+    ne changerait rien, sauf le jour où l'un d'eux déborde, où il
+    s'étirerait d'un bord à l'autre sans qu'on comprenne pourquoi.
+
+    `hyphens: auto` VA AVEC. Le français a des mots longs et les
+    colonnes de la fiche sont étroites ; sans césure, une ligne
+    justifiée qui attend « allégeance » s'ouvre en lacunes. Le
+    navigateur coupe selon la langue déclarée par la page.
+
+    L'ÉDITEUR SUIT LA FICHE, volontairement : ce qu'on tape doit
+    ressembler à ce qui sera posté, sinon on recompose en découvrant
+    le résultat. */
+#modernbb .wmf__champ > y + *,
+#modernbb .wmf__histoire-corps,
+#modernbb .wmf__moment-texte,
+#modernbb .wmf__question,
+#modernbb .wmf__rencontre > wmf-s-rencontre,
+#modernbb .wmf__rencontre > [data-wmf-zone],
+#modernbb .wmf__ancienne > wmf-ancienne,
+#modernbb .wmf__ancienne > [data-wmf-zone] {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  text-align: justify;
+}
+
+/*  LA DATE D'UN MOMENT RESTE À GAUCHE. Elle est dans le bloc
+    justifié ; une date qui passerait sur deux lignes s'étirerait. */
+#modernbb .wmf__moment-date {
+  text-align: left;
+}
