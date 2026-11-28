@@ -149,28 +149,38 @@
   font-style: italic;
 }
 
+/*  UNE LISTE SANS SÉRIE A LE MÊME CADRE QU'UNE SÉRIE. Sans lui, les
+    médailles isolées tombaient à même le fond de la page : la rayure
+    d'une ligne sur deux y mélangeait deux beiges presque identiques,
+    et ça faisait de la boue plutôt qu'un rythme. */
 #modernbb .wm-medailles__liste {
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-2, 2px);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+#modernbb .wm-medailles__rayon > .wm-medailles__liste {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-12, 12px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
 #modernbb .wm-medailles__ligne {
   display: flex;
   gap: var(--wm-espace-14, 14px);
-  align-items: baseline;
-  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  border-radius: var(--wm-espace-8, 8px);
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
   line-height: var(--wm-interligne-normal, 1.65);
 }
 
 /*  UNE LIGNE SUR DEUX EST TEINTÉE. À soixante-quatre lignes, c'est ce
     qui garde l'œil sur la bonne ; un filet entre chacune ferait une
     grille, c'est-à-dire un tableau. */
-#modernbb .wm-medailles__ligne:nth-child(odd) {
+#modernbb .wm-medailles__ligne:nth-child(even) {
   background: var(--wm-fond-terre, #f8eae1);
 }
 
@@ -213,10 +223,15 @@
   opacity: 0.6;
 }
 
+/*  LA PASTILLE ÉTAIT EN `--wm-fond-douce`, QUI EST LE FOND DE LA PAGE :
+    sur une ligne claire elle ne se voyait pas, et sur une ligne teintée
+    elle se confondait. Un filet et un fond plus franc la détachent des
+    deux. */
 #modernbb .wm-medailles__sous {
-  padding: 2px var(--wm-espace-8, 8px);
+  padding: 1px var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-accent-terre, #8b4725);
   border-radius: 999px;
-  background: var(--wm-fond-douce, #f3e1d2);
+  background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-accent-terre, #8b4725);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-demi, 600);
