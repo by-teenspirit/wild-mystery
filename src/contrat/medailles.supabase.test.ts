@@ -637,3 +637,75 @@ essaiSynchro("retirer quelqu'un du groupe lui retire ses droits", async (url) =>
     "f",
   );
 });
+
+// ── les comptes de service ──────────────────────────────────────────
+
+/** Deux personnages sur la même session, un seul au staff. */
+const AUTH_DEUX = "44444444-0000-0000-0000-00000000c004";
+
+essaiSynchro("les droits sont à la personne, pas au personnage", async (url) => {
+  //  Depuis la 0029 une connexion porte plusieurs personnages, et
+  //  `joueur_courant()` en rend UN — lequel ne se décide pas. Les
+  //  droits d'une administratrice ne peuvent pas dépendre d'un tirage.
+  await psql(
+    url,
+    `delete from joueur
+       where auth_id = '${AUTH_DEUX}' or forum_user_id in (4, 92);
+     insert into joueur (forum_user_id, pseudo, groupe, auth_id) values
+       (4,  'Jake Dalziel', 'hardi', '${AUTH_DEUX}'),
+       (92, 'Second perso', 'doux',  '${AUTH_DEUX}');`,
+  );
+  assertEquals(
+    await psql(url, `${commeSession(AUTH_DEUX)} select est_staff()`),
+    "t",
+  );
+});
+
+essaiSynchro("un compte de service n'a pas de maison, et en ouvre quand même", async (url) => {
+  await psql(url, `delete from joueur where forum_user_id = 3;`);
+  const vu = await psql(
+    url,
+    `select inscrire_un_compte_de_service('{"forumUserId": 3,
+       "pseudo": "Maître du Jeu", "courriel": "staff@example.org"}'::jsonb)::text`,
+  );
+  assert(vu.includes('"nouveau": true'), vu);
+
+  //  PAS DE MAISON : sinon il entrerait dans le répertoire des
+  //  personnages et dans le balayage des médailles.
+  assertEquals(
+    await psql(url, `select groupe is null from joueur where forum_user_id = 3`),
+    "t",
+  );
+
+  //  Réclamé par sa boîte, il ouvre les droits.
+  await psql(
+    url,
+    `update joueur set auth_id = '55555555-0000-0000-0000-00000000c005'
+      where forum_user_id = 3;
+     insert into staff (forum_user_id, pseudo) values (3, 'Maître du Jeu')
+       on conflict (forum_user_id) do nothing;`,
+  );
+  assertEquals(
+    await psql(
+      url,
+      `${commeSession("55555555-0000-0000-0000-00000000c005")} select est_staff()`,
+    ),
+    "t",
+  );
+});
+
+essaiSynchro("un compte de service sans adresse est refusé", async (url) => {
+  //  `lier_mon_personnage()` rassemble les personnages par boîte mail :
+  //  sans adresse, la ligne serait inatteignable.
+  let leve = "";
+  try {
+    await psql(
+      url,
+      `select inscrire_un_compte_de_service('{"forumUserId": 3,
+         "pseudo": "Maître du Jeu"}'::jsonb)`,
+    );
+  } catch (e) {
+    leve = (e as Error).message;
+  }
+  assert(leve.includes("COURRIEL_MANQUANT"), leve);
+});
