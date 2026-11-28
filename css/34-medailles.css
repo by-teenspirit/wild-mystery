@@ -206,6 +206,13 @@
   margin-left: auto;
 }
 
+/*  LE SIGNE EST PLUS PÂLE QUE LE NOMBRE : c'est le nombre qu'on lit,
+    le signe ne fait que dire de quoi il s'agit. */
+#modernbb .wm-medailles__sous > b {
+  font-weight: var(--wm-graisse-normale, 400);
+  opacity: 0.6;
+}
+
 #modernbb .wm-medailles__sous {
   padding: 2px var(--wm-espace-8, 8px);
   border-radius: 999px;

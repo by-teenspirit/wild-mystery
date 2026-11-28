@@ -347,8 +347,13 @@ def recompense(med, noms):
     seule."""
     bouts = []
     if med["pokedollars"] > 0:
+        #  `₽` POUR LE POKÉDOLLAR, et pas une image : c'est un caractère,
+        #  il suit la taille du texte, il se copie-colle, et il ne
+        #  demande rien au réseau. Le nombre est séparé du signe par une
+        #  espace fine insécable — celle des milliers — pour que les
+        #  deux ne se détachent jamais en fin de ligne.
         bouts.append(
-            '<span class="wm-medailles__sous">{}</span>'.format(
+            '<span class="wm-medailles__sous">{}\u202f<b>₽</b></span>'.format(
                 "{:,}".format(med["pokedollars"]).replace(",", "\u202f"))
         )
     for o in med["objets"]:
