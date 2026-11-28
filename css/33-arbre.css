@@ -83,12 +83,37 @@
   fill-opacity: 0.72;
 }
 
+/*  CENTRÉE SOUS LE COLLIER depuis le 28 novembre : elle nomme les
+    quatre perles, donc elle se place sous elles et pas à côté.
+
+    ET ELLE PORTE UN HALO, parce que « dessous » veut dire « sur le
+    tronc » : centrée sur l'axe, elle est traversée par les quarante
+    pixels de bois. `paint-order` fait tracer le contour AVANT le
+    remplissage, donc le halo ne mange pas la lettre — l'ordre inverse
+    l'épaissirait. La couleur du halo est celle de la bande d'étage,
+    posée par la règle du dessous pour chacune des deux. */
 #modernbb .wm-paliers__collier-texte {
   fill: var(--wm-texte-doux, #6e5749);
+  paint-order: stroke fill;
+  stroke: var(--wm-fond-surface, #fffbf7);
+  stroke-linejoin: round;
+  stroke-width: 5;
   dominant-baseline: central;
+  text-anchor: middle;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: 9.5px;
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+}
+
+/*  LE HALO SUIT SA BANDE. Celle du palier 3 est claire, celle du
+    palier 2 est sable : un halo unique ferait une tache sur l'une des
+    deux. L'étiquette porte donc son étage, comme la bande. */
+#modernbb .wm-paliers__collier-texte[data-wm-palier="2"] {
+  stroke: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-paliers__collier-texte[data-wm-palier="3"] {
+  stroke: var(--wm-fond-surface, #fffbf7);
 }
 
 /*  ── LES BRANCHES ──────────────────────────────────────────────────
@@ -107,18 +132,10 @@
 
 /*  ── LES FEUILLES ──────────────────────────────────────────────────
     Un aplat très pâle de la couleur de la maison, et son filet. C'est
-    ce qui fait que les six objectifs se lisent comme un paquet.
-
-    LE FOND EST OPAQUE, ET LA TEINTE SE POSE DESSUS. Avec une seule
-    forme translucide, la branche tracée juste avant se voyait au
-    travers : on lisait un trait qui passe sur un nom de maison. */
-#modernbb .wm-paliers__fond {
-  fill: var(--wm-fond-surface, #fffbf7);
-}
-
+    ce qui fait que les six objectifs se lisent comme un paquet. */
 #modernbb .wm-paliers__feuille {
-  fill-opacity: 0.09;
-  stroke-opacity: 0.4;
+  fill-opacity: 0.07;
+  stroke-opacity: 0.28;
   stroke-width: 1;
 }
 
@@ -172,7 +189,8 @@
 }
 
 #modernbb .wm-paliers__feuille[data-wm-maison="hardi"],
-#modernbb .wm-paliers__maison[data-wm-maison="hardi"] {
+#modernbb .wm-paliers__maison[data-wm-maison="hardi"],
+#modernbb .wm-paliers__nom[data-wm-maison="hardi"] {
   fill: var(--wm-groupe-hardi-texte, #21658c);
   stroke: var(--wm-groupe-hardi-texte, #21658c);
 }
@@ -255,21 +273,24 @@
   text-anchor: middle;
 }
 
-/*  LE SEUIL SE LIT DE LOIN. À dix pixels et en gris doux, « palier 2 »
-    passait pour une note de bas de page au milieu du dessin — alors
-    que c'est la seule chose que le dessin raconte. */
 #modernbb .wm-paliers__porte-texte {
-  fill: var(--wm-encre, #2e2018);
+  fill: var(--wm-texte-doux, #6e5749);
   dominant-baseline: central;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: 15px;
-  font-weight: var(--wm-graisse-demi, 600);
+  font-size: var(--wm-taille-etiquette, 10px);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
 }
 
 /*  ── LE PIED DE L'ARBRE ────────────────────────────────────────────
     Le personnage, d'où tout part. C'est lui qui fait qu'on lit un
-    arbre et pas une constellation. */
+    arbre et pas une constellation.
+
+    PLUS D'OMBRE AU SOL : « tout en bas, tu as fait une ellipse, ça ne
+    rend pas bien » — 28 novembre. Elle voulait poser l'arbre sur
+    quelque chose ; en fait elle posait un disque pâle derrière une
+    pastille sombre, et les deux se disputaient le regard. Le moyeu
+    seul tient très bien.  */
+
 #modernbb .wm-paliers__moyeu {
   fill: var(--wm-fond-nuit, #3a2a22);
   stroke: var(--wm-accent-terre, #8b4725);
@@ -397,13 +418,14 @@
   outline-offset: 4px;
 }
 
-/*  ── UN PALIER, UNE CARTE ──────────────────────────────────────────
-    « Il faut bien faire comprendre qu'il faut faire ET les objectifs
-    communs ET les objectifs de groupe. » Les trois couches sont donc
-    dans la même carte, séparées par un « et », et la carte se referme
-    sur « = 10 ». Deux cartes éloignées ne disaient pas qu'elles
-    comptent pour le même palier. */
-#modernbb .wm-paliers__palier {
+/*  ── LES LISTES ────────────────────────────────────────────────────
+    Elles ne sont pas un repli de secours : c'est là qu'est le texte,
+    et c'est la seule façon de lire un objectif.
+
+    LE NOM DE LA MESURE N'Y EST PAS. `cloture 3`, `pokedex 20` : c'est
+    le vocabulaire de la base, utile dans le dépôt et dans le panneau
+    du staff, illisible pour une joueuse. */
+#modernbb .wm-paliers__etage-liste {
   overflow: hidden;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-espace-14, 14px);
@@ -414,18 +436,18 @@
   display: flex;
   gap: var(--wm-espace-12, 12px);
   align-items: center;
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px);
   border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
   background: var(--wm-fond-terre, #f8eae1);
 }
 
 #modernbb .wm-paliers__pastille {
   display: flex;
-  flex: 0 0 28px;
+  flex: 0 0 26px;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);
@@ -436,91 +458,74 @@
 #modernbb .wm-paliers__titre {
   margin: 0;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-paliers__combien {
+  margin-left: auto;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-paliers__branche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+  padding-top: var(--wm-espace-16, 16px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-paliers__nom {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-section, 19px);
   font-weight: var(--wm-graisse-demi, 600);
 }
 
-#modernbb .wm-paliers__couche {
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
+#modernbb .wm-paliers__embleme {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
 }
 
-#modernbb .wm-paliers__couche[data-wm-genre="commun"] {
-  background: var(--wm-fond-terre, #f8eae1);
+/*  LES DEUX PALIERS D'UNE MAISON CÔTE À CÔTE tant que la place le
+    permet : c'est la comparaison qu'on vient faire. */
+#modernbb .wm-paliers__branche > .wm-paliers__etage-maison {
+  flex: 1 1 18em;
+  min-width: 0;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-12, 12px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-paliers__couche-titre {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-8, 8px);
-  align-items: baseline;
-  margin: 0 0 var(--wm-espace-10, 10px);
+#modernbb .wm-paliers__etage-titre {
+  margin: 0 0 var(--wm-espace-8, 8px);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-normal, 13.5px);
+  font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-demi, 600);
 }
 
-#modernbb .wm-paliers__couche-titre > em {
-  color: var(--wm-texte-pale, #69564c);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-style: normal;
-  font-weight: var(--wm-graisse-normale, 400);
+#modernbb .wm-paliers__bloc {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-18, 18px) var(--wm-espace-12, 12px);
 }
 
-/*  LE « ET » EST LE MOT QUI MANQUAIT. Il tient toute la règle : ce
-    n'est pas « quatre communs OU quatre de ta maison ». */
-#modernbb .wm-paliers__et {
-  display: flex;
-  gap: var(--wm-espace-10, 10px);
-  align-items: center;
-  margin: 0;
-  padding: 0 var(--wm-espace-18, 18px);
-  color: var(--wm-accent-terre, #8b4725);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-style: italic;
+#modernbb .wm-paliers__etage-maison > .wm-paliers__bloc {
+  padding: 0 0 var(--wm-espace-10, 10px);
 }
 
-#modernbb .wm-paliers__et::before,
-#modernbb .wm-paliers__et::after {
-  flex: 1;
-  height: 1px;
-  background: var(--wm-bord-net, #d9c3b1);
-  content: "";
-}
-
-#modernbb .wm-paliers__somme {
-  margin: 0;
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px);
-  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
-  background: var(--wm-fond-nuit, #3a2a22);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-normal, 13.5px);
-  font-weight: var(--wm-graisse-demi, 600);
-  text-align: center;
-}
-
-/*  LES SIX MAISONS EN COLONNES : on voit d'un coup que chacune a les
-    siens, et on trouve la sienne sans défiler six fois. */
-#modernbb .wm-paliers__colonnes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13em, 1fr));
-  gap: var(--wm-espace-12, 12px);
-}
-
-#modernbb .wm-paliers__colonne {
-  min-width: 0;
-}
-
-#modernbb .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__bloc-titre {
   margin: 0 0 var(--wm-espace-6, 6px);
-  padding-bottom: var(--wm-espace-4, 4px);
-  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
 }
 
 #modernbb .wm-paliers__liste {
@@ -532,18 +537,14 @@
   list-style: none;
 }
 
-/*  ── UN OBJECTIF, ET SON INFOBULLE ─────────────────────────────────
-    « Pour chaque objectif, une infobulle et l'information de
-    l'action. » Il n'y a que deux réponses possibles — la base le voit
-    toute seule, ou quelqu'un le constate — et c'est justement ce qu'on
-    ne devinait pas en lisant la ligne. */
+/*  LA PUCE EST UN `::before`, et pas une balise : cent vingt `<i>`
+    dans la page, c'est trois mille caractères pour un rond — et la
+    page a une limite. */
 #modernbb .wm-paliers__objectif {
-  position: relative;
   display: flex;
   gap: var(--wm-espace-10, 10px);
   align-items: baseline;
   color: var(--wm-texte-corps, #4e3b30);
-  cursor: help;
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: var(--wm-interligne-normal, 1.65);
 }
@@ -561,39 +562,13 @@
   content: "";
 }
 
-#modernbb .wm-paliers__objectif[data-wm-genre="commun"]::before {
+#modernbb .wm-paliers__bloc[data-wm-genre="commun"] .wm-paliers__objectif::before {
   border-color: var(--wm-accent-terre, #8b4725);
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
-#modernbb .wm-paliers__quoi {
-  flex: 1;
-  min-width: 0;
-}
-
-/*  ELLE S'OUVRE AU SURVOL ET AU FOCUS. Au survol seul, elle n'existe
-    pas sur un téléphone ; l'objectif porte donc un `tabindex`, et un
-    doigt qui le touche lui donne le focus. */
-#modernbb .wm-paliers__bulle {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 0;
-  z-index: 3;
-  max-width: 22em;
-  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
-  border-radius: var(--wm-espace-8, 8px);
-  opacity: 0;
-  background: var(--wm-fond-nuit, #3a2a22);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-normal, 1.65);
-  pointer-events: none;
-  transition: opacity 0.12s ease;
-}
-
-#modernbb .wm-paliers__objectif:hover > .wm-paliers__bulle,
-#modernbb .wm-paliers__objectif:focus > .wm-paliers__bulle {
-  opacity: 1;
+#modernbb .wm-paliers__chapo:empty {
+  display: none;
 }
 
 #modernbb .wm-paliers__chapo {
@@ -604,81 +579,81 @@
 }
 
 /*  Les six couleurs, côté listes. */
-#modernbb .wm-paliers__colonne[data-wm-maison="hardi"] > .wm-paliers__colonne-titre,
-#modernbb .wm-paliers__colonne[data-wm-maison="hardi"] .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__branche[data-wm-maison="hardi"] > .wm-paliers__nom,
+#modernbb .wm-paliers__branche[data-wm-maison="hardi"] .wm-paliers__bloc-titre {
   color: var(--wm-groupe-hardi-texte, #21658c);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="hardi"] .wm-paliers__objectif::before {
+#modernbb .wm-paliers__branche[data-wm-maison="hardi"] .wm-paliers__objectif::before {
   border-color: var(--wm-groupe-hardi-texte, #21658c);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="hardi"] .wm-paliers__objectif[data-wm-genre="mission"]::before {
+#modernbb .wm-paliers__branche[data-wm-maison="hardi"] .wm-paliers__bloc[data-wm-genre="mission"] .wm-paliers__objectif::before {
   background: var(--wm-groupe-hardi-texte, #21658c);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="serieux"] > .wm-paliers__colonne-titre,
-#modernbb .wm-paliers__colonne[data-wm-maison="serieux"] .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__branche[data-wm-maison="serieux"] > .wm-paliers__nom,
+#modernbb .wm-paliers__branche[data-wm-maison="serieux"] .wm-paliers__bloc-titre {
   color: var(--wm-groupe-serieux-texte, #7c611d);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="serieux"] .wm-paliers__objectif::before {
+#modernbb .wm-paliers__branche[data-wm-maison="serieux"] .wm-paliers__objectif::before {
   border-color: var(--wm-groupe-serieux-texte, #7c611d);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="serieux"] .wm-paliers__objectif[data-wm-genre="mission"]::before {
+#modernbb .wm-paliers__branche[data-wm-maison="serieux"] .wm-paliers__bloc[data-wm-genre="mission"] .wm-paliers__objectif::before {
   background: var(--wm-groupe-serieux-texte, #7c611d);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="malin"] > .wm-paliers__colonne-titre,
-#modernbb .wm-paliers__colonne[data-wm-maison="malin"] .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__branche[data-wm-maison="malin"] > .wm-paliers__nom,
+#modernbb .wm-paliers__branche[data-wm-maison="malin"] .wm-paliers__bloc-titre {
   color: var(--wm-groupe-malin-texte, #5a218c);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="malin"] .wm-paliers__objectif::before {
+#modernbb .wm-paliers__branche[data-wm-maison="malin"] .wm-paliers__objectif::before {
   border-color: var(--wm-groupe-malin-texte, #5a218c);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="malin"] .wm-paliers__objectif[data-wm-genre="mission"]::before {
+#modernbb .wm-paliers__branche[data-wm-maison="malin"] .wm-paliers__bloc[data-wm-genre="mission"] .wm-paliers__objectif::before {
   background: var(--wm-groupe-malin-texte, #5a218c);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="doux"] > .wm-paliers__colonne-titre,
-#modernbb .wm-paliers__colonne[data-wm-maison="doux"] .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__branche[data-wm-maison="doux"] > .wm-paliers__nom,
+#modernbb .wm-paliers__branche[data-wm-maison="doux"] .wm-paliers__bloc-titre {
   color: var(--wm-groupe-doux-texte, #1b741b);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="doux"] .wm-paliers__objectif::before {
+#modernbb .wm-paliers__branche[data-wm-maison="doux"] .wm-paliers__objectif::before {
   border-color: var(--wm-groupe-doux-texte, #1b741b);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="doux"] .wm-paliers__objectif[data-wm-genre="mission"]::before {
+#modernbb .wm-paliers__branche[data-wm-maison="doux"] .wm-paliers__bloc[data-wm-genre="mission"] .wm-paliers__objectif::before {
   background: var(--wm-groupe-doux-texte, #1b741b);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="brave"] > .wm-paliers__colonne-titre,
-#modernbb .wm-paliers__colonne[data-wm-maison="brave"] .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__branche[data-wm-maison="brave"] > .wm-paliers__nom,
+#modernbb .wm-paliers__branche[data-wm-maison="brave"] .wm-paliers__bloc-titre {
   color: var(--wm-groupe-brave-texte, #8c2157);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="brave"] .wm-paliers__objectif::before {
+#modernbb .wm-paliers__branche[data-wm-maison="brave"] .wm-paliers__objectif::before {
   border-color: var(--wm-groupe-brave-texte, #8c2157);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="brave"] .wm-paliers__objectif[data-wm-genre="mission"]::before {
+#modernbb .wm-paliers__branche[data-wm-maison="brave"] .wm-paliers__bloc[data-wm-genre="mission"] .wm-paliers__objectif::before {
   background: var(--wm-groupe-brave-texte, #8c2157);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="jovial"] > .wm-paliers__colonne-titre,
-#modernbb .wm-paliers__colonne[data-wm-maison="jovial"] .wm-paliers__colonne-titre {
+#modernbb .wm-paliers__branche[data-wm-maison="jovial"] > .wm-paliers__nom,
+#modernbb .wm-paliers__branche[data-wm-maison="jovial"] .wm-paliers__bloc-titre {
   color: var(--wm-groupe-jovial-texte, #1a705e);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="jovial"] .wm-paliers__objectif::before {
+#modernbb .wm-paliers__branche[data-wm-maison="jovial"] .wm-paliers__objectif::before {
   border-color: var(--wm-groupe-jovial-texte, #1a705e);
 }
 
-#modernbb .wm-paliers__colonne[data-wm-maison="jovial"] .wm-paliers__objectif[data-wm-genre="mission"]::before {
+#modernbb .wm-paliers__branche[data-wm-maison="jovial"] .wm-paliers__bloc[data-wm-genre="mission"] .wm-paliers__objectif::before {
   background: var(--wm-groupe-jovial-texte, #1a705e);
 }
 
@@ -687,18 +662,34 @@
     dit la forme. Les perles y deviennent minuscules, et c'est
     exactement pour ça que les listes existent. */
 @media (max-width: 760px) {
-  #modernbb .wm-paliers__couche,
-  #modernbb .wm-paliers__et,
-  #modernbb .wm-paliers__somme {
+  #modernbb .wm-paliers__bloc {
     padding-right: var(--wm-espace-12, 12px);
     padding-left: var(--wm-espace-12, 12px);
   }
+}
 
-  /*  L'INFOBULLE S'ÉTALE PLUTÔT QUE DE DÉBORDER : à 390 px, vingt-deux
-      ems partent hors de l'écran, et l'infobulle d'un objectif de
-      droite devenait illisible. */
-  #modernbb .wm-paliers__bulle {
-    right: 0;
-    max-width: none;
-  }
+/*  ── UNE PERLE SE SURVOLE ──────────────────────────────────────────
+
+    « L'infobulle doit être sur ces cercles » — 28 novembre. Elle y
+    est, par un `<title>` SVG : le navigateur la montre au survol.
+    Reste à dire qu'il y a quelque chose à survoler, sinon personne
+    n'essaie — d'où le curseur et le léger grossissement. */
+#modernbb .wm-paliers__perle {
+  cursor: help;
+  transition: r 120ms ease-out;
+}
+
+#modernbb .wm-paliers__perle:hover {
+  r: 9.5;
+}
+
+/*  ── UNE MISSION PAS ENCORE ÉCRITE ─────────────────────────────────
+
+    L'onglet des missions est un gabarit : les lignes vides disent ce
+    qui reste à écrire. Sans marque, elles ne diraient rien du tout —
+    une liste vide ressemble à une liste. */
+#modernbb .wm-paliers__objectif[data-wm-vide]::after {
+  color: var(--wm-texte-pale, #69564c);
+  content: "à écrire";
+  font-style: italic;
 }

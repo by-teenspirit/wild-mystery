@@ -1060,9 +1060,24 @@
       ce qui le met EN FACE DE LA DATE sans qu'on ait à deviner la
       hauteur de la barre d'outils au-dessus. « Affiche le point face
       à la date » — 24 novembre. */
-  /*  TROIS COLONNES UTILES ET LA CROIX : l'image n'a plus la sienne
-      depuis qu'elle flotte DANS le corps du texte. */
-  grid-template-columns: 14px 120px minmax(0, 1fr) 28px;
+  /*  TROIS COLONNES : le rail, la date, le texte. L'image n'a plus la
+      sienne depuis qu'elle flotte DANS le corps du texte.
+
+      ── LA QUATRIÈME N'EXISTE QUE DANS L'ÉDITEUR ──────────────────
+
+      « Dans le bloc de chrono, le padding à droite est trop élevé, on
+      n'a pas le même à droite et à gauche. » — 28 novembre, sur le
+      sujet 1016.
+
+      Ce n'était pas un rembourrage : c'était la colonne de la CROIX,
+      celle qui supprime un moment. Elle n'a de sens que dans le
+      formulaire, mais elle était déclarée ici pour tout le monde, et
+      la fiche publiée réservait 28 px plus 14 px d'écart — mesuré,
+      42 px — à un bouton qui n'existait pas. Le texte s'arrêtait donc
+      42 px avant son bord droit, et 0 avant le gauche.
+
+      Elle est rendue à l'éditeur juste en dessous. */
+  grid-template-columns: 14px 120px minmax(0, 1fr);
   /*  LES DEUX RANGÉES SONT DÉCLARÉES, et pas laissées implicites :
       `grid-row: 1 / -1` ne compte QUE les rangées explicites. Sans
       cette ligne, la bande de la croix ne couvrait que la première,
@@ -1079,6 +1094,14 @@
 
     Lui retirer une colonne coûtait 140 px du temps où la croix
     occupait celle de l'image ; la sienne n'en fait que 28. */
+/*  LA COLONNE DE LA CROIX, rendue à l'éditeur seul. Elle est déclarée
+    APRÈS la règle de base pour la même raison que partout ailleurs
+    dans cette feuille : l'éditeur est le cas particulier, la fiche
+    publiée est le cas normal. */
+#modernbb .wmf-form__fiche .wmf__moment {
+  grid-template-columns: 14px 120px minmax(0, 1fr) 28px;
+}
+
 #modernbb .wmf__moment > .wmf-form__balises {
   grid-row: 1;
   grid-column: 1 / -2;

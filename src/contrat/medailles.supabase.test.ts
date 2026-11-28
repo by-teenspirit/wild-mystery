@@ -487,7 +487,7 @@ essaiStaff("le formulaire ne propose que les manuelles pas encore obtenues", asy
     url,
     `${commeSession(AUTH_ADMIN)}
      select jsonb_array_length(
-       medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb))`,
+       medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb) -> 'aDecerner')`,
   );
   assertEquals(avant, "13");
 
@@ -501,9 +501,86 @@ essaiStaff("le formulaire ne propose que les manuelles pas encore obtenues", asy
     url,
     `${commeSession(AUTH_ADMIN)}
      select jsonb_array_length(
-       medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb))`,
+       medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb) -> 'aDecerner')`,
   );
   assertEquals(apres, "12");
+});
+
+//  ── LE PANNEAU DEMANDE UN SEUL APPEL (0077) ───────────────────────
+//
+//  Le panneau affiche le pseudo, le compte et les deux listes. S'il
+//  lui fallait trois appels, il pourrait en voir arriver deux et
+//  afficher un nom sans son compte. Ce contrôle dit que la réponse
+//  porte les cinq champs — et qu'ils disent la vérité, pas qu'ils
+//  existent.
+essaiStaff("la réponse porte tout ce que le panneau affiche", async (url) => {
+  const vu = JSON.parse(
+    await psql(
+      url,
+      `${commeSession(AUTH_ADMIN)}
+       select medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb)`,
+    ),
+  );
+  assertEquals(vu.forumUserId, COMPTE_SIMPLE);
+  //  LE PSEUDO VIENT DE LA BASE. Un numéro mal tapé doit donner un
+  //  autre nom sous les yeux, pas un écran plausible.
+  assertEquals(typeof vu.pseudo, "string");
+  assert(vu.pseudo.length > 0, vu.pseudo);
+  const total = await psql(url, "select count(*) from medaille");
+  assertEquals(String(vu.total), total);
+  const obtenues = await psql(
+    url,
+    `select count(*) from medaille_obtenue o
+      join joueur j on j.id = o.joueur_id
+     where j.forum_user_id = ${COMPTE_SIMPLE}`,
+  );
+  assertEquals(String(vu.obtenues), obtenues);
+  //  AUCUNE AUTOMATIQUE DANS LA LISTE À COCHER : la relève les pose,
+  //  et à la date où la condition a été remplie.
+  assertEquals(vu.aDecerner.every((m: { slug: string }) => m.slug !== undefined), true);
+  const auto = await psql(
+    url,
+    `select count(*) from medaille where mesure is not null
+      and slug = any(array[${
+      vu.aDecerner.map((m: { slug: string }) => `'${m.slug}'`).join(",") || "''"
+    }])`,
+  );
+  assertEquals(auto, "0");
+  assertEquals(Array.isArray(vu.obtenuesListe), true);
+});
+
+essaiStaff("ce qui vient d'être décerné passe dans les obtenues", async (url) => {
+  //  LE PANNEAU RELIT APRÈS CHAQUE DÉCERNEMENT plutôt que de masquer
+  //  la ligne. Ce contrôle dit que la relecture lui donne de quoi :
+  //  la médaille a changé de liste, le compte a bougé, et la date et
+  //  l'auteur sont là.
+  const avant = JSON.parse(
+    await psql(
+      url,
+      `${commeSession(AUTH_ADMIN)}
+       select medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb)`,
+    ),
+  );
+  const cible = avant.aDecerner[0].slug;
+  await psql(
+    url,
+    `${commeSession(AUTH_ADMIN)}
+     select decerner_depuis_le_staff('{"forumUserId": ${COMPTE_SIMPLE},
+       "medaille": "${cible}", "le": "2026-11-20"}'::jsonb)`,
+  );
+  const apres = JSON.parse(
+    await psql(
+      url,
+      `${commeSession(AUTH_ADMIN)}
+       select medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb)`,
+    ),
+  );
+  assertEquals(apres.obtenues, avant.obtenues + 1);
+  assertEquals(apres.aDecerner.some((m: { slug: string }) => m.slug === cible), false);
+  const posee = apres.obtenuesListe.find((m: { slug: string }) => m.slug === cible);
+  assert(posee !== undefined, JSON.stringify(apres.obtenuesListe));
+  assert(String(posee.obtenueLe).startsWith("2026-11-20"), posee.obtenueLe);
+  assert(String(posee.par).length > 0, posee.par);
 });
 
 essaiStaff("la liste n'est pas lisible hors du staff", async (url) => {

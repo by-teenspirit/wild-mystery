@@ -89,23 +89,45 @@ def annexes():
 #  niveau, vu qu'on ne débloque pas un objectif pour passer à
 #  l'autre » — 26 novembre. Des perles en file diraient le contraire.
 
-L, H = 1160, 1100
+L, H = 1160, 880
 CX = L / 2
-PL_L, PL_H = 146, 92
+PL_L = 142
+#  La feuille, répartie autour de `py` : 34 au-dessus, 40 en dessous.
+#  Sa hauteur en DÉCOULE, pour que les trois ne puissent pas se
+#  contredire le jour où l'une des deux bouge.
+PL_HAUT, PL_BAS = 34, 40
+PL_H = PL_HAUT + PL_BAS
 #  Les branches basses vont plus loin que les hautes : c'est ce qui
 #  donne la silhouette d'un arbre sans dessiner de feuillage.
 PORTEE = (392, 344, 294)
-#  LES DEUX ÉTAGES SE SONT ÉCARTÉS. À quatre-vingt-quatre pixels
-#  d'écart pour des feuilles de quatre-vingt-douze, elles se
-#  chevauchaient ; et l'étiquette du collier, passée sous les perles
-#  comme demandé, tombait sur la pastille du palier d'en dessous. Les
-#  deux se règlent en donnant de la place, pas en rapetissant.
 ETAGES = [
-    {"p": "2", "bas": 1008, "porte": 560, "collier": 938, "large": (14, 9),
-     "g": [870, 755, 640], "d": [850, 735, 620]},
-    {"p": "3", "bas": 560, "porte": 120, "collier": 490, "large": (9, 5),
-     "g": [422, 307, 192], "d": [402, 287, 172]},
+    {"p": "2", "bas": 788, "porte": 452, "collier": 748, "large": (10, 8),
+     "g": [690, 606, 522], "d": [672, 588, 504]},
+    #  LE COLLIER DU HAUT EST REMONTÉ (28 novembre) : son étiquette
+    #  est passée SOUS lui, et à 412 elle tombait en plein sur la
+    #  pastille du palier 2. Mesuré : étiquette à 439, halo de la
+    #  pastille de 425 à 479.
+    {"p": "3", "bas": 452, "porte": 116, "collier": 384, "large": (8, 6),
+     "g": [354, 270, 186], "d": [336, 252, 168]},
 ]
+
+
+def bulle(ob, genre):
+    """Ce que dit l'infobulle d'une perle.
+
+    ELLE DIT CE QU'IL FAUT FAIRE, pas le nom de la case. Une perle est
+    un rond de huit pixels : si son infobulle répète « Mission », elle
+    n'apprend rien à personne. Et une mission pas encore écrite le dit
+    plutôt que de s'annoncer vide — le dessin, lui, ne change pas de
+    forme ce jour-là."""
+    titre = ob["titre"].strip()
+    if titre == "":
+        return {
+            "commun": "Objectif commun — à écrire",
+            "maison": "Objectif de maison — à écrire",
+        }.get(genre, "Mission — à écrire")
+    quoi = {"commun": "Objectif commun", "maison": "Objectif de maison"}
+    return "{} · {}".format(quoi.get(genre, "Mission"), titre)
 
 
 def tronc(y0, y1, w0, w1):
@@ -151,34 +173,46 @@ def dessin(arbre):
                 .format(clef, CX + cote * 7, y0, CX + cote * reach * 0.45, y0 + 2,
                         CX + cote * reach * 0.62, py, xp - cote * PL_L / 2, py)
             )
-            #  DEUX RECTANGLES, ET PAS UN SEUL TEINTÉ. Le premier est
-            #  OPAQUE : sans lui, la branche qu'on vient de tracer se
-            #  voit au travers de la feuille, et on lit un trait qui
-            #  passe sur un nom de maison. Le second porte la couleur,
-            #  pâle, mais il la pose sur l'opaque — plus rien derrière.
-            o.append(
-                '<rect class="wm-paliers__fond" x="{:.0f}" y="{:.0f}"'
-                ' width="{}" height="{}" rx="18"/>'.format(
-                    xp - PL_L / 2, py - PL_H / 2, PL_L, PL_H)
-            )
+            #  LA FEUILLE N'EST PAS CENTRÉE SUR `py`, ET C'EST EXPRÈS.
+            #
+            #  « Ici, il manque un padding bottom » — 28 novembre, sur
+            #  la feuille de Malin. Mesuré : la seconde rangée de
+            #  perles finissait à 2,5 px du bord bas, contre 23 px de
+            #  vide au-dessus du nom. Les perles étaient posées
+            #  CONTRE le bord.
+            #
+            #  Grandir la feuille n'était pas la solution : les étages
+            #  sont espacés de 84 px et elle en fait déjà 74, donc dix
+            #  de plus et deux feuilles voisines se touchent. On la
+            #  DÉCALE : 34 px au-dessus de `py`, 40 en dessous. Même
+            #  hauteur, mêmes écarts entre feuilles, et le vide passe
+            #  de 2,5 px à 9,5 — à peu près celui du haut.
             o.append(
                 '<rect class="wm-paliers__feuille" data-wm-maison="{}" x="{:.0f}"'
                 ' y="{:.0f}" width="{}" height="{}" rx="18"/>'.format(
-                    clef, xp - PL_L / 2, py - PL_H / 2, PL_L, PL_H)
+                    clef, xp - PL_L / 2, py - PL_HAUT, PL_L, PL_H)
             )
             o.append(
                 '<text class="wm-paliers__maison" data-wm-maison="{}" x="{:.0f}"'
-                ' y="{:.0f}">{}</text>'.format(clef, xp, py - 24, E(maison["nom"]))
+                ' y="{:.0f}">{}</text>'.format(clef, xp, py - 16, E(maison["nom"]))
             )
             for k, ob in enumerate(maison["paliers"][e["p"]]):
                 #  UNE MISSION PAS ENCORE ÉCRITE SE DESSINE COMME UNE
                 #  MISSION : elle le sera, et le dessin ne doit pas
                 #  changer de forme ce jour-là.
                 genre = "mission" if ob["genre"] in ("mission", "a-ecrire") else "maison"
+                #  L'INFOBULLE EST SUR LA PERLE, pas sur la ligne de
+                #  la liste : « l'infobulle doit être sur ces cercles »
+                #  — 28 novembre. Un `<title>` dans la forme est ce que
+                #  SVG prévoit pour ça ; le navigateur l'affiche au
+                #  survol, sans une ligne de CSS, et il survit à
+                #  n'importe quel habillage de Forumactif.
                 o.append(
                     '<circle class="wm-paliers__perle" data-wm-genre="{}"'
-                    ' data-wm-maison="{}" cx="{:.0f}" cy="{:.0f}" r="7.5"/>'.format(
-                        genre, clef, xp + (k % 3 - 1) * 28, py + (2 if k < 3 else 26))
+                    ' data-wm-maison="{}" cx="{:.0f}" cy="{:.0f}" r="7.5">'
+                    "<title>{}</title></circle>".format(
+                        genre, clef, xp + (k % 3 - 1) * 28, py + (4 if k < 3 else 23),
+                        E(bulle(ob, genre)))
                 )
 
     for e in ETAGES:
@@ -187,17 +221,21 @@ def dessin(arbre):
             '<rect class="wm-paliers__collier" x="{:.0f}" y="{:.0f}" width="142"'
             ' height="30" rx="15"/>'.format(CX - 71, yc - 15)
         )
-        for k in range(len(arbre["communs"][e["p"]])):
+        for k, ob in enumerate(arbre["communs"][e["p"]]):
             o.append(
                 '<circle class="wm-paliers__perle" data-wm-genre="commun"'
-                ' cx="{:.0f}" cy="{:.0f}" r="8"/>'.format(CX - 48 + k * 32, yc)
+                ' cx="{:.0f}" cy="{:.0f}" r="8"><title>{}</title></circle>'.format(
+                    CX - 48 + k * 32, yc, E(bulle(ob, "commun")))
             )
-        #  SOUS LE COLLIER, ET CENTRÉ. À droite, l'étiquette avait l'air
-        #  de nommer le vide plutôt que les quatre perles.
+        #  L'ÉTIQUETTE PASSE SOUS LE COLLIER, et elle se nomme en
+        #  entier : « 4 communs : mets plutôt 4 objectifs de paliers
+        #  communs, et écris ça en dessous » — 28 novembre. À droite,
+        #  elle se lisait comme la légende d'autre chose ; dessous,
+        #  elle appartient aux quatre perles qu'elle nomme.
         o.append(
             '<text class="wm-paliers__collier-texte" data-wm-palier="{}"'
-            ' x="{:.0f}" y="{:.0f}">4 OBJECTIFS DE PALIERS COMMUNS</text>'.format(
-                e["p"], CX, yc + 32)
+            ' x="{:.0f}" y="{:.0f}">4 OBJECTIFS DE PALIERS COMMUNS'
+            "</text>".format(e["p"], CX, yc + 27)
         )
 
     for e in ETAGES:
@@ -218,145 +256,137 @@ def dessin(arbre):
         o.append('<text class="wm-paliers__porte-texte" x="{:.0f}" y="{}">'
                  "PALIER {} · les zones s'ouvrent</text>".format(CX + 32, y, e["p"]))
 
-    o.append('<circle class="wm-paliers__moyeu" cx="{:.0f}" cy="1040" r="33"/>'
+    o.append('<circle class="wm-paliers__moyeu" cx="{:.0f}" cy="820" r="33"/>'
              .format(CX))
-    o.append('<text class="wm-paliers__moyeu-texte" x="{:.0f}" y="1033">PALIER</text>'
+    o.append('<text class="wm-paliers__moyeu-texte" x="{:.0f}" y="813">PALIER</text>'
              .format(CX))
-    o.append('<text class="wm-paliers__moyeu-chiffre" x="{:.0f}" y="1056">1</text>'
+    o.append('<text class="wm-paliers__moyeu-chiffre" x="{:.0f}" y="836">1</text>'
              .format(CX))
 
     #  LE DESSIN EST DÉCORATIF : à 390 px une perle de huit pixels ne se
     #  lit pas, et un lecteur d'écran n'a rien à faire de cent cercles.
     #  Les listes portent le texte, et elles ne sont pas un repli.
-    return ('<svg class="wm-paliers__dessin" viewBox="0 84 {} {}" aria-hidden="true">'
-            "{}</svg>").format(L, H - 84, "".join(o))
+    return ('<svg class="wm-paliers__dessin" viewBox="0 80 {} {}" aria-hidden="true">'
+            "{}</svg>").format(L, H - 80, "".join(o))
 
 
 # ── LES LISTES ──────────────────────────────────────────────────────
 
 
-#  Ce que l'infobulle dit, et pourquoi elle existe : « pour chaque
-#  objectif, une infobulle et l'information de l'action ». Deux
-#  phrases possibles, parce qu'il n'y a que deux façons de remplir un
-#  objectif — la base le voit toute seule, ou quelqu'un le constate.
-def comment(ob):
-    if ob.get("mesure") is None:
-        return "Le staff le note quand c'est fait."
-    return "Compté tout seul, dès que c'est fait sur le forum."
-
-
-def ligne(ob, genre):
-    """Un objectif, avec son infobulle.
-
-    `tabindex` ET `:hover` : une infobulle qui n'apparaît qu'au survol
-    n'existe pas sur un téléphone. Au doigt, l'objectif prend le focus
-    et l'infobulle s'ouvre."""
+def ligne(ob):
+    """Un objectif. Vide si la mission n'est pas encore écrite : la page
+    montre ce qui existe, pas le trou — « enlève le reste à écrire »."""
     if ob["titre"].strip() == "":
         return ""
+    return '<li class="wm-paliers__objectif">{}</li>'.format(E(ob["titre"]))
+
+
+def liste(titre, objets, genre):
+    lignes = "".join(ligne(o) for o in objets)
+    if lignes == "":
+        return ""
     return (
-        '<li class="wm-paliers__objectif" data-wm-genre="{genre}" tabindex="0">'
-        '<span class="wm-paliers__quoi">{titre}</span>'
-        '<span class="wm-paliers__bulle" role="note">{info}</span></li>'
-    ).format(genre=genre, titre=E(ob["titre"]), info=E(comment(ob)))
-
-
-def colonne_de_maison(maison, palier):
-    """Les quatre objectifs d'une maison, pour un palier."""
-    return (
-        '<div class="wm-paliers__colonne" data-wm-maison="{clef}">'
-        '<p class="wm-paliers__colonne-titre">{nom}</p>'
-        '<ul class="wm-paliers__liste">{lignes}</ul></div>'
-    ).format(
-        clef=maison["clef"], nom=E(maison["nom"]),
-        lignes="".join(
-            ligne(o, "maison")
-            for o in maison["paliers"][palier] if o["genre"] == "maison"
-        ),
-    )
-
-
-def carte_de_palier(arbre, palier):
-    """UN PALIER, UNE CARTE, ET LES TROIS COUCHES DEDANS.
-
-    « Il faut bien faire comprendre qu'il faut faire ET les objectifs
-    communs ET les objectifs de groupe. Pour le moment ce n'est pas
-    clair. » — 28 novembre.
-
-    Avant, les communs étaient dans une carte et les maisons dans une
-    autre, plus bas : rien ne disait que les deux comptent pour le même
-    palier. Ici les trois couches sont dans la même carte, séparées par
-    un « + », et la carte se referme sur « = 10 »."""
-    return (
-        '<section class="wm-paliers__palier">'
-        '<header class="wm-paliers__tete">'
-        '<span class="wm-paliers__pastille">{p}</span>'
-        '<h3 class="wm-paliers__titre">Pour passer au palier {p}</h3>'
-        "</header>"
-        '<div class="wm-paliers__couche" data-wm-genre="commun">'
-        '<p class="wm-paliers__couche-titre">Les 4 objectifs de paliers communs'
-        "<em>les mêmes pour les six maisons</em></p>"
-        '<ul class="wm-paliers__liste">{communs}</ul></div>'
-        '<p class="wm-paliers__et">et</p>'
-        '<div class="wm-paliers__couche" data-wm-genre="maison">'
-        '<p class="wm-paliers__couche-titre">Les 4 objectifs de ta maison'
-        "<em>chaque maison a les siens</em></p>"
-        '<div class="wm-paliers__colonnes">{maisons}</div></div>'
-        '<p class="wm-paliers__et">et</p>'
-        '<div class="wm-paliers__couche" data-wm-genre="mission">'
-        '<p class="wm-paliers__couche-titre">2 missions'
-        "<em>écrites pour toi par le staff, et pas les mêmes pour deux "
-        "personnes</em></p></div>"
-        '<p class="wm-paliers__somme">= {n} objectifs, et il les faut tous</p>'
-        "</section>"
-    ).format(
-        p=palier, n=arbre["parPalier"],
-        communs="".join(ligne(o, "commun") for o in arbre["communs"][palier]),
-        maisons="".join(
-            colonne_de_maison(m, palier) for m in arbre["branches"]
-        ),
-    )
+        '<div class="wm-paliers__bloc" data-wm-genre="{}">'
+        '<p class="wm-paliers__bloc-titre">{}</p>'
+        '<ul class="wm-paliers__liste">{}</ul></div>'
+    ).format(genre, E(titre), lignes)
 
 
 def onglet_des_paliers(arbre):
+    #  LES COMMUNS UNE SEULE FOIS PAR PALIER. Six fois le même texte,
+    #  c'est six fois l'occasion de les corriger à cinq endroits sur
+    #  six — et c'est aussi ce qui faisait dépasser la page.
+    communs = "".join(
+        '<section class="wm-paliers__etage-liste">'
+        '<header class="wm-paliers__tete">'
+        '<span class="wm-paliers__pastille">{p}</span>'
+        '<h3 class="wm-paliers__titre">Pour passer au palier {p}</h3>'
+        '<span class="wm-paliers__combien">{n} objectifs en tout</span>'
+        "</header>{liste}</section>".format(
+            p=p, n=arbre["parPalier"],
+            liste=liste("LES QUATRE OBJECTIFS COMMUNS, LES MÊMES POUR TOUS",
+                        list(arbre["communs"][p]), "commun"),
+        )
+        for p in ("2", "3")
+    )
+    maisons = "".join(
+        '<section class="wm-paliers__branche" data-wm-maison="{clef}">'
+        '<h3 class="wm-paliers__nom">{nom}</h3>'
+        '<p class="wm-paliers__embleme">{emb}</p>{etages}</section>'.format(
+            clef=m["clef"], nom=E(m["nom"]), emb=E(m["embleme"]),
+            etages="".join(
+                '<div class="wm-paliers__etage-maison">'
+                '<p class="wm-paliers__etage-titre">Palier {p}</p>{q}{x}</div>'.format(
+                    p=p,
+                    q=liste("QUATRE OBJECTIFS",
+                            [o for o in m["paliers"][p] if o["genre"] == "maison"],
+                            "maison"),
+                    x=liste("DEUX MISSIONS",
+                            [o for o in m["paliers"][p]
+                             if o["genre"] in ("mission", "a-ecrire")], "mission"),
+                )
+                for p in ("2", "3")
+            ),
+        )
+        for m in arbre["branches"]
+    )
     return (
         '<div class="wm-paliers">'
-        '<p class="wm-paliers__chapo">Ton personnage commence au palier 1. '
-        "Chaque palier ouvre de nouvelles zones de Rhode, et il se prend en "
-        "entier : <b>dix objectifs, pas neuf</b>. Quatre sont les mêmes pour "
-        "tout le monde, quatre dépendent de ta maison, et les deux derniers "
-        "sont des missions que le staff écrit pour ton personnage.</p>"
         + dessin(arbre)
         + '<p class="wm-paliers__legende">'
         '<span data-wm-genre="commun"><i></i>4 objectifs communs, sur le tronc</span>'
         '<span data-wm-genre="maison"><i></i>4 objectifs de ta maison</span>'
         '<span data-wm-genre="mission"><i></i>2 missions</span></p>'
-        + "".join(carte_de_palier(arbre, p) for p in ("2", "3"))
-        + "</div>"
+        + communs + maisons + "</div>"
     )
 
 
 def onglet_des_missions(arbre):
-    """L'ONGLET N'EN LISTE AUCUNE, ET C'EST LE POINT.
+    """L'onglet des missions : SIX BLOCS VIDES, et c'est tout.
 
     « Pour chaque groupe, les missions on les écrira nous-mêmes et
-    elles changeront pour chaque personne. » — 28 novembre. Une liste
-    figée ferait croire à un catalogue où chacun viendrait choisir, et
-    la première personne à qui le staff en donne une autre aurait
-    raison de le faire remarquer."""
+    elles changeront pour chaque personne. Le fonctionnement est écrit
+    ailleurs, garde simplement des blocs de base qu'on remplira. »
+    — 28 novembre.
+
+    DEUX CHOSES NE SONT DONC PAS ICI, et leur absence est le contenu :
+
+    · le mode d'emploi des missions, qui vit déjà dans une autre
+      annexe — le recopier ici en ferait deux textes à tenir d'accord,
+      c'est-à-dire un texte qui dérive ;
+    · les douze missions de la V1, qui n'ont plus cours : elles
+      changent d'une personne à l'autre, donc une liste figée dans une
+      annexe serait fausse pour presque tout le monde.
+
+    Ce qui reste est le GABARIT : une section par maison, deux paliers
+    chacune, et des cases à remplir. Elles sont marquées, pour qu'on
+    voie d'un coup d'œil ce qui reste à écrire plutôt que de lire une
+    page qui a l'air finie."""
     return (
-        '<div class="wm-paliers wm-paliers--missions">'
-        '<p class="wm-paliers__chapo">Une mission est un objectif écrit '
-        "<b>pour ton personnage</b>. Deux par palier, et elles ne sont pas les "
-        "mêmes d'une personne à l'autre : c'est le staff qui les écrit, à "
-        "partir de ce que ton personnage est en train de vivre.</p>"
+        '<div class="wm-paliers">'
         "<!-- ═══════════════════════════════════════════════════════\n"
-        "     TON TEXTE ICI. Ce qui est écrit au-dessus ne tient que sur\n"
-        "     ce que tu as dit le 28 novembre : deux par palier, écrites\n"
-        "     par le staff, différentes pour chacun. Le reste — qui les\n"
-        "     donne, quand, comment on les rend, ce qui se passe si on\n"
-        "     bloque — est à toi.\n"
+        "     VOS MISSIONS ICI. Une par ligne, dans le bloc du palier\n"
+        "     et de la maison qui va bien. Les lignes vides se voient\n"
+        "     sur la page : elles disent ce qui reste à écrire.\n"
         "     ═══════════════════════════════════════════════════════ -->"
-        "</div>"
+        + "".join(
+            '<section class="wm-paliers__branche" data-wm-maison="{clef}">'
+            '<h3 class="wm-paliers__nom" data-wm-maison="{clef}">{nom}</h3>'
+            "{blocs}</section>".format(
+                clef=m["clef"], nom=E(m["nom"]),
+                blocs="".join(
+                    '<div class="wm-paliers__bloc" data-wm-genre="mission">'
+                    '<p class="wm-paliers__bloc-titre">PALIER {p}</p>'
+                    '<ul class="wm-paliers__liste">'
+                    '<li class="wm-paliers__objectif" data-wm-vide></li>'
+                    '<li class="wm-paliers__objectif" data-wm-vide></li>'
+                    "</ul></div>".format(p=p)
+                    for p in ("2", "3")
+                ),
+            )
+            for m in arbre["branches"]
+        )
+        + "</div>"
     )
 
 

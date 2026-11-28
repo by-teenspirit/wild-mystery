@@ -59,6 +59,7 @@ import { configDepuis, RegistreDistant } from "../src/adaptateurs/navigateur/reg
 import { reveillerLaReleve } from "../src/adaptateurs/navigateur/module-reveil.ts";
 import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { poserLaBoutique } from "../src/adaptateurs/navigateur/module-boutique.ts";
+import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
 import { JournalDistant } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
@@ -870,6 +871,18 @@ desQueLeCorpsEstLa(() => {
     doc: document,
     brouillon: BrouillonForumactif.surLaPage(document),
   });
+  //  LE PANNEAU DU STAFF ne se pose que là où le balisage l'appelle —
+  //  un sujet de la zone de gestion — et il demande la configuration
+  //  Supabase, donc il part à part. Il ne fait rien ailleurs, et sa
+  //  panne ne doit rien coûter au reste de la page : ce qu'il sert est
+  //  réservé à quatre personnes.
+  if (document.querySelector("[data-wm-staff]") !== null) {
+    configSupabase()
+      .then((c) => {
+        if (c !== null) poserLePanneauDuStaff(c);
+      })
+      .catch(() => {});
+  }
   //  La barre attend deux fichiers : elle arrive donc après le reste, et
   //  c'est voulu. Une panne de réseau ne doit priver que d'elle — d'où le
   //  `catch` qui ne fait rien de plus que l'empêcher de remonter.

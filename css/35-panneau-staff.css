@@ -68,8 +68,14 @@
   font-size: var(--wm-taille-normal, 13.5px);
 }
 
+/*  QUARANTE-QUATRE PIXELS, comme partout dans le dépôt. Mesuré à 38
+    au premier passage : la petite taille de texte suffisait à passer
+    sous la cible au doigt, et « Décerner » n'est pas l'endroit où se
+    tromper de ligne. */
 #modernbb .wm-staff__chercher,
 #modernbb .wm-staff__donner {
+  box-sizing: border-box;
+  min-height: 44px;
   padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
   border: 1px solid var(--wm-fond-nuit, #3a2a22);
   border-radius: var(--wm-espace-8, 8px);
