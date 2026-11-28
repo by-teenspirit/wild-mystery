@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
 # ════════════════════════════════════════════════════════════════════
-#  outils/annexe-progression.py — les trois pages de la progression
+#  outils/annexe-progression.py — le corps de l'annexe 08
 #
 #  USAGE :  python3 outils/annexe-progression.py
 #
-#  Écrit trois messages à coller, un par onglet d'annexe :
+#  Écrit le corps de `pages/annexe-guide-du-dresseur.html`, entre les
+#  deux bornes que `outils/annexes.py` respecte. L'enveloppe — la tête,
+#  le sommaire, le pied — reste à `annexes.py` ; ici on ne remplit que
+#  ce qui se rédige.
 #
-#      templates/paliers.a-coller.html
-#      templates/missions.a-coller.html
-#      templates/medailles.a-coller.html
+#  ── TROIS ONGLETS DANS UNE SEULE PAGE ───────────────────────────────
 #
-#  ── POURQUOI TROIS FICHIERS ET PAS UN ───────────────────────────────
+#  « Un onglet pour les paliers, un onglet d'explication pour les
+#  missions, un onglet concernant les médailles » — et c'est bien UNE
+#  annexe, « Progresser dans Rhode », pas trois.
 #
-#  Parce que ce sont trois onglets — « un onglet pour les paliers, un
-#  onglet d'explication pour les missions, un onglet concernant les
-#  médailles », 26 novembre — et parce qu'un message Forumactif est
-#  borné à 65 535 caractères. Le dessin de l'arbre, cent vingt
-#  objectifs et soixante-quatre médailles dans le même message, c'est
-#  la limite qu'on va chercher sans raison.
+#  Les onglets sont en CSS pur : trois boutons radio, trois étiquettes,
+#  trois panneaux. Pas une ligne de JavaScript pour montrer et cacher
+#  trois blocs, et la page reste utilisable si le script du forum tombe.
+#
+#  ── DEUX COUPES, QUI SE TROUVENT ÊTRE LES BONNES ────────────────────
+#
+#  Les trois onglets réunis faisaient soixante-dix mille caractères.
+#  La page tient de toute façon sous la limite, mais les deux coupes
+#  valaient d'être faites pour elles-mêmes :
+#
+#  · **les quatre communs ne sont écrits qu'une fois par palier**, pas
+#    une fois par maison. Six fois le même texte, c'est six fois
+#    l'occasion de les corriger à cinq endroits sur six ;
+#  · **le nom de la mesure ne figure pas.** `cloture 3`, `pokedex 20` :
+#    c'est le vocabulaire de la base, utile dans le dépôt et dans le
+#    panneau du staff, illisible pour une joueuse.
 #
 #  ── LE TEXTE N'EST PAS ÉCRIT ICI ────────────────────────────────────
 #
@@ -25,50 +38,62 @@
 #  `data/medailles.json` — relevées mot pour mot sur t1012. Ce fichier
 #  ne compose aucune phrase de jeu : il met en page ce qui existe.
 #
-#  L'onglet des missions est donc une page À TROU. Callista a dit « je
-#  veux pas que le texte soit fait par IA » : la page porte sa
-#  structure et ses douze missions héritées de la V1, et le paragraphe
-#  d'explication est un emplacement marqué, pas une invention.
-#
-#  ── PAS DE STYLE EN LIGNE ───────────────────────────────────────────
-#
-#  Les couleurs des six maisons existent en jetons
-#  (`--wm-groupe-<clef>-texte`). Le gabarit pose donc
-#  `data-wm-maison="hardi"` et la feuille 33 fait le reste. Un
-#  `style="color:#21658c"` recopié douze fois serait la même couleur
-#  écrite à treize endroits.
+#  L'onglet des missions est donc À TROU. « Je veux pas que le texte
+#  soit fait par IA » : il porte sa structure et les douze missions
+#  héritées de la V1, et le paragraphe d'explication est un emplacement
+#  marqué, pas une invention.
 # ════════════════════════════════════════════════════════════════════
 
 import html
+import importlib.util
 import json
 import pathlib
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 ARBRE = RACINE / "data" / "arbre.json"
 MEDAILLES = RACINE / "data" / "medailles.json"
-SORTIE = RACINE / "templates"
+PAGE = RACINE / "pages" / "annexe-guide-du-dresseur.html"
+SLUG = "guide-du-dresseur"
+
+#  LA BORNE DE FORUMACTIF POUR UNE PAGE HTML. Une page plus longue est
+#  enregistrée tronquée, sans un mot : ce qui suit disparaît.
+#  C'est le même nombre que celui qu'annonce `outils/annexes.py` à la
+#  fin de son passage — un message de forum s'arrête bien plus tôt, à
+#  65 535, mais une annexe n'est pas un message.
+PLAFOND = 128000
 
 E = html.escape
 
+
+def annexes():
+    """`outils/annexes.py`, pour son pied de page et ses bornes.
+
+    IMPORTÉ PLUTÔT QUE RECOPIÉ : le pied porte l'annexe suivante et
+    l'adresse du staff, et il change dès qu'on touche au sommaire. En
+    avoir une seconde copie ici, c'est se promettre de l'oublier."""
+    chemin = RACINE / "outils" / "annexes.py"
+    spec = importlib.util.spec_from_file_location("annexes", chemin)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 # ── LE DESSIN ───────────────────────────────────────────────────────
 #
-#  Un tronc CONTINU du palier 1 au palier 3, et les maisons en
-#  branches latérales. La version à fourche se coupait à chaque étage,
-#  et c'est là que la pastille du palier se faisait manger par le
-#  tronc.
+#  Un tronc CONTINU du palier 1 au palier 3, et les maisons en branches
+#  latérales. La version à fourche se coupait à chaque étage, et c'est
+#  là que la pastille du palier se faisait manger par le tronc.
 #
-#  Les quatre communs sont un COLLIER EN TRAVERS du tronc, et les six
-#  objectifs d'une maison tiennent dans une même feuille : « les
-#  objectifs de groupes + les missions, je les vois au même niveau, vu
-#  qu'on ne débloque pas un objectif pour passer à l'autre » —
-#  26 novembre. Des perles en file diraient le contraire.
+#  Les six objectifs d'une maison tiennent dans UNE MÊME FEUILLE :
+#  « les objectifs de groupes + les missions, je les vois au même
+#  niveau, vu qu'on ne débloque pas un objectif pour passer à
+#  l'autre » — 26 novembre. Des perles en file diraient le contraire.
 
 L, H = 1160, 880
 CX = L / 2
 PL_L, PL_H = 142, 74
 #  Les branches basses vont plus loin que les hautes : c'est ce qui
-#  donne la silhouette d'un arbre sans qu'on ait à dessiner un
-#  feuillage.
+#  donne la silhouette d'un arbre sans dessiner de feuillage.
 PORTEE = (392, 344, 294)
 ETAGES = [
     {"p": "2", "bas": 788, "porte": 452, "collier": 748, "large": (10, 8),
@@ -78,13 +103,13 @@ ETAGES = [
 ]
 
 
-def tronc(y0: float, y1: float, w0: float, w1: float) -> str:
+def tronc(y0, y1, w0, w1):
     """Un tronc qui s'affine en montant. Deux droites et deux courbes :
     une barre d'épaisseur constante fait un tuyau, pas un arbre."""
     return (
-        '<path class="wm-paliers__tronc" d="M {:.1f} {:.1f} '
-        "C {:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f} L {:.1f} {:.1f} "
-        'C {:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f} Z"/>'
+        '<path class="wm-paliers__tronc" d="M {:.0f} {:.0f} '
+        "C {:.0f} {:.0f} {:.0f} {:.0f} {:.0f} {:.0f} L {:.0f} {:.0f} "
+        'C {:.0f} {:.0f} {:.0f} {:.0f} {:.0f} {:.0f} Z"/>'
     ).format(
         CX - w0, y0, CX - w0, y0 - (y0 - y1) * 0.5,
         CX - w1, y1 + (y0 - y1) * 0.3, CX - w1, y1,
@@ -93,10 +118,9 @@ def tronc(y0: float, y1: float, w0: float, w1: float) -> str:
     )
 
 
-def dessin(arbre: dict) -> str:
+def dessin(arbre):
     b = arbre["branches"]
     o = []
-
     #  LES BANDES D'ÉTAGE D'ABORD, sous tout le reste : en SVG l'ordre
     #  du document est l'ordre d'empilement.
     for e in ETAGES:
@@ -114,14 +138,13 @@ def dessin(arbre: dict) -> str:
             py = (e["g"] if cote < 0 else e["d"])[rang]
             reach = PORTEE[rang]
             xp = CX + cote * reach
-            bord = xp - cote * PL_L / 2
             clef = maison["clef"]
             y0 = py + 40
             o.append(
                 '<path class="wm-paliers__rameau" data-wm-maison="{}"'
                 ' d="M {:.0f} {:.0f} C {:.0f} {:.0f} {:.0f} {:.0f} {:.0f} {:.0f}"/>'
                 .format(clef, CX + cote * 7, y0, CX + cote * reach * 0.45, y0 + 2,
-                        CX + cote * reach * 0.62, py, bord, py)
+                        CX + cote * reach * 0.62, py, xp - cote * PL_L / 2, py)
             )
             o.append(
                 '<rect class="wm-paliers__feuille" data-wm-maison="{}" x="{:.0f}"'
@@ -130,11 +153,9 @@ def dessin(arbre: dict) -> str:
             )
             o.append(
                 '<text class="wm-paliers__maison" data-wm-maison="{}" x="{:.0f}"'
-                ' y="{:.0f}">{}</text>'.format(clef, xp, py - 16, E(maison["nom"]))
+                ' y="{:.0f}">{}</text>'.format(clef, xp, py - 14, E(maison["nom"]))
             )
             for k, ob in enumerate(maison["paliers"][e["p"]]):
-                dx = (k % 3 - 1) * 28
-                dy = 7 if k < 3 else 29
                 #  UNE MISSION PAS ENCORE ÉCRITE SE DESSINE COMME UNE
                 #  MISSION : elle le sera, et le dessin ne doit pas
                 #  changer de forme ce jour-là.
@@ -142,7 +163,7 @@ def dessin(arbre: dict) -> str:
                 o.append(
                     '<circle class="wm-paliers__perle" data-wm-genre="{}"'
                     ' data-wm-maison="{}" cx="{:.0f}" cy="{:.0f}" r="7.5"/>'.format(
-                        genre, clef, xp + dx, py + dy)
+                        genre, clef, xp + (k % 3 - 1) * 28, py + (6 if k < 3 else 27))
                 )
 
     for e in ETAGES:
@@ -170,104 +191,88 @@ def dessin(arbre: dict) -> str:
         o.append('<line class="wm-paliers__seuil" x1="{a:.0f}" y1="{y}" x2="{L}"'
                  ' y2="{y}"/>'.format(y=y, a=CX + 210, L=L))
         #  LE HALO est ce qui empêche le tronc de manger la pastille.
-        o.append('<circle class="wm-paliers__halo" cx="{:.0f}" cy="{:.0f}"'
-                 ' r="27"/>'.format(CX, y))
-        o.append('<circle class="wm-paliers__porte" cx="{:.0f}" cy="{:.0f}"'
-                 ' r="21"/>'.format(CX, y))
-        o.append('<text class="wm-paliers__porte-chiffre" x="{:.0f}" y="{:.0f}">{}'
+        o.append('<circle class="wm-paliers__halo" cx="{:.0f}" cy="{}" r="27"/>'
+                 .format(CX, y))
+        o.append('<circle class="wm-paliers__porte" cx="{:.0f}" cy="{}" r="21"/>'
+                 .format(CX, y))
+        o.append('<text class="wm-paliers__porte-chiffre" x="{:.0f}" y="{}">{}'
                  "</text>".format(CX, y, e["p"]))
-        o.append('<text class="wm-paliers__porte-texte" x="{:.0f}" y="{:.0f}">'
+        o.append('<text class="wm-paliers__porte-texte" x="{:.0f}" y="{}">'
                  "PALIER {} · les zones s'ouvrent</text>".format(CX + 32, y, e["p"]))
 
     o.append('<ellipse class="wm-paliers__sol" cx="{:.0f}" cy="806" rx="140"'
              ' ry="12"/>'.format(CX))
-    o.append('<circle class="wm-paliers__moyeu" cx="{:.0f}" cy="820" r="33"/>'.format(CX))
-    o.append('<text class="wm-paliers__moyeu-texte" x="{:.0f}" y="813">PALIER'
-             "</text>".format(CX))
-    o.append('<text class="wm-paliers__moyeu-chiffre" x="{:.0f}" y="836">1'
-             "</text>".format(CX))
+    o.append('<circle class="wm-paliers__moyeu" cx="{:.0f}" cy="820" r="33"/>'
+             .format(CX))
+    o.append('<text class="wm-paliers__moyeu-texte" x="{:.0f}" y="813">PALIER</text>'
+             .format(CX))
+    o.append('<text class="wm-paliers__moyeu-chiffre" x="{:.0f}" y="836">1</text>'
+             .format(CX))
 
     #  LE DESSIN EST DÉCORATIF : à 390 px une perle de huit pixels ne se
     #  lit pas, et un lecteur d'écran n'a rien à faire de cent cercles.
-    #  Les listes en dessous portent le texte, et elles ne sont pas un
-    #  repli de secours.
-    return (
-        '<svg class="wm-paliers__dessin" viewBox="0 80 {} {}" aria-hidden="true">'
-        "{}</svg>".format(L, H - 80, "".join(o))
-    )
+    #  Les listes portent le texte, et elles ne sont pas un repli.
+    return ('<svg class="wm-paliers__dessin" viewBox="0 80 {} {}" aria-hidden="true">'
+            "{}</svg>").format(L, H - 80, "".join(o))
 
 
 # ── LES LISTES ──────────────────────────────────────────────────────
 
 
-def mesure(ob: dict) -> str:
-    if ob.get("mesure") is None:
-        return ""
-    return '<span class="wm-paliers__mesure">{} {}</span>'.format(
-        E(ob["mesure"]), ob.get("seuil", "")
-    )
-
-
-def ligne(ob: dict, maison: str | None = None) -> str:
+def ligne(ob):
     """Un objectif. Vide si la mission n'est pas encore écrite : la page
-    montre ce qui existe, pas le trou — « enlève le reste à écrire »,
-    26 novembre."""
+    montre ce qui existe, pas le trou — « enlève le reste à écrire »."""
     if ob["titre"].strip() == "":
         return ""
-    genre = "mission" if ob["genre"] in ("mission", "a-ecrire") else ob["genre"]
-    attr = "" if maison is None else ' data-wm-maison="{}"'.format(maison)
-    return (
-        '<li class="wm-paliers__objectif" data-wm-genre="{}"{}>'
-        '<i class="wm-paliers__puce"></i>'
-        '<span class="wm-paliers__quoi">{}</span>{}</li>'
-    ).format(genre, attr, E(ob["titre"]), mesure(ob))
+    return '<li class="wm-paliers__objectif">{}</li>'.format(E(ob["titre"]))
 
 
-def bloc(titre: str, note: str, objets: list, maison: str | None,
-         creux: bool = False) -> str:
-    lignes = "".join(ligne(o, maison) for o in objets)
+def liste(titre, objets, genre):
+    lignes = "".join(ligne(o) for o in objets)
     if lignes == "":
         return ""
     return (
-        '<div class="wm-paliers__bloc{}">'
-        '<p class="wm-paliers__bloc-titre"{}>{} <em>{}</em></p>'
+        '<div class="wm-paliers__bloc" data-wm-genre="{}">'
+        '<p class="wm-paliers__bloc-titre">{}</p>'
         '<ul class="wm-paliers__liste">{}</ul></div>'
-    ).format(
-        " wm-paliers__bloc--tronc" if creux else "",
-        "" if maison is None else ' data-wm-maison="{}"'.format(maison),
-        E(titre), E(note), lignes,
-    )
+    ).format(genre, E(titre), lignes)
 
 
-def etage(arbre: dict, maison: dict, palier: str) -> str:
-    objs = maison["paliers"][palier]
-    return (
+def onglet_des_paliers(arbre):
+    #  LES COMMUNS UNE SEULE FOIS PAR PALIER. Six fois le même texte,
+    #  c'est six fois l'occasion de les corriger à cinq endroits sur
+    #  six — et c'est aussi ce qui faisait dépasser la page.
+    communs = "".join(
         '<section class="wm-paliers__etage-liste">'
         '<header class="wm-paliers__tete">'
-        '<span class="wm-paliers__pastille" data-wm-maison="{clef}">{p}</span>'
-        '<h4 class="wm-paliers__titre">Palier {p}</h4>'
-        '<span class="wm-paliers__combien">{n} objectifs</span>'
-        "</header>{tronc}{quetes}{missions}</section>"
-    ).format(
-        clef=maison["clef"], p=palier, n=arbre["parPalier"],
-        tronc=bloc("LES OBJECTIFS COMMUNS", "— les mêmes pour les six maisons",
-                   list(arbre["communs"][palier]), None, creux=True),
-        quetes=bloc("LES OBJECTIFS DE TA MAISON",
-                    "— {} · {}".format(maison["nom"], maison["embleme"]),
-                    [o for o in objs if o["genre"] == "maison"], maison["clef"]),
-        missions=bloc("TES MISSIONS", "— deux par palier",
-                      [o for o in objs if o["genre"] in ("mission", "a-ecrire")],
-                      maison["clef"]),
+        '<span class="wm-paliers__pastille">{p}</span>'
+        '<h3 class="wm-paliers__titre">Pour passer au palier {p}</h3>'
+        '<span class="wm-paliers__combien">{n} objectifs en tout</span>'
+        "</header>{liste}</section>".format(
+            p=p, n=arbre["parPalier"],
+            liste=liste("LES QUATRE OBJECTIFS COMMUNS, LES MÊMES POUR TOUS",
+                        list(arbre["communs"][p]), "commun"),
+        )
+        for p in ("2", "3")
     )
-
-
-def page_des_paliers(arbre: dict) -> str:
     maisons = "".join(
         '<section class="wm-paliers__branche" data-wm-maison="{clef}">'
         '<h3 class="wm-paliers__nom">{nom}</h3>'
-        '<p class="wm-paliers__embleme">{emb}</p>{e2}{e3}</section>'.format(
+        '<p class="wm-paliers__embleme">{emb}</p>{etages}</section>'.format(
             clef=m["clef"], nom=E(m["nom"]), emb=E(m["embleme"]),
-            e2=etage(arbre, m, "2"), e3=etage(arbre, m, "3"),
+            etages="".join(
+                '<div class="wm-paliers__etage-maison">'
+                '<p class="wm-paliers__etage-titre">Palier {p}</p>{q}{x}</div>'.format(
+                    p=p,
+                    q=liste("QUATRE OBJECTIFS",
+                            [o for o in m["paliers"][p] if o["genre"] == "maison"],
+                            "maison"),
+                    x=liste("DEUX MISSIONS",
+                            [o for o in m["paliers"][p]
+                             if o["genre"] in ("mission", "a-ecrire")], "mission"),
+                )
+                for p in ("2", "3")
+            ),
         )
         for m in arbre["branches"]
     )
@@ -278,88 +283,151 @@ def page_des_paliers(arbre: dict) -> str:
         '<span data-wm-genre="commun"><i></i>4 objectifs communs, sur le tronc</span>'
         '<span data-wm-genre="maison"><i></i>4 objectifs de ta maison</span>'
         '<span data-wm-genre="mission"><i></i>2 missions</span></p>'
-        + maisons
-        + "</div>"
+        + communs + maisons + "</div>"
     )
 
 
-def page_des_missions(arbre: dict) -> str:
-    #  ── PAGE À TROU, ET C'EST VOULU ──────────────────────────────────
-    #  « Je veux pas que le texte soit fait par IA pour ce qu'on va
-    #  faire. » L'explication est un emplacement marqué ; les douze
-    #  missions ci-dessous sont celles de la V1, mot pour mot.
-    par_maison = "".join(
-        '<section class="wm-paliers__branche" data-wm-maison="{clef}">'
-        '<h3 class="wm-paliers__nom">{nom}</h3>{listes}</section>'.format(
-            clef=m["clef"], nom=E(m["nom"]),
-            listes="".join(
-                bloc("PALIER {}".format(p), "",
-                     [o for o in m["paliers"][p]
-                      if o["genre"] in ("mission", "a-ecrire")],
-                     m["clef"])
-                for p in ("2", "3")
-            ),
-        )
-        for m in arbre["branches"]
-    )
+def onglet_des_missions(arbre):
+    #  PAGE À TROU, ET C'EST VOULU. Les douze missions ci-dessous sont
+    #  celles de la V1, mot pour mot.
     return (
-        '<div class="wm-paliers wm-paliers--missions">'
+        '<div class="wm-paliers">'
         "<!-- ═══════════════════════════════════════════════════════\n"
         "     TON TEXTE ICI : ce que sont les missions, qui les donne,\n"
         "     comment on les rend, ce qu'elles rapportent.\n"
         "     Laissé vide exprès — ce paragraphe n'est pas à moi.\n"
         "     ═══════════════════════════════════════════════════════ -->"
         '<p class="wm-paliers__chapo"></p>'
-        + par_maison
+        + "".join(
+            '<section class="wm-paliers__branche" data-wm-maison="{clef}">'
+            '<h3 class="wm-paliers__nom">{nom}</h3>{listes}</section>'.format(
+                clef=m["clef"], nom=E(m["nom"]),
+                listes="".join(
+                    liste("PALIER {}".format(p),
+                          [o for o in m["paliers"][p]
+                           if o["genre"] in ("mission", "a-ecrire")], "mission")
+                    for p in ("2", "3")
+                ),
+            )
+            for m in arbre["branches"]
+        )
         + "</div>"
     )
 
 
-def page_des_medailles(med: dict) -> str:
-    rayons = []
-    for cat in med["categories"]:
-        dedans = [m for m in med["medailles"] if m["categorie"] == cat["clef"]]
-        lignes = "".join(
-            '<li class="wm-medailles__ligne">'
-            '<span class="wm-medailles__nom">{nom}</span>'
-            '<span class="wm-medailles__quoi">{quoi}</span>'
-            '<span class="wm-medailles__gain">{gain}</span></li>'.format(
-                nom=E(m["nom"]), quoi=E(m["condition"]), gain=E(m["recompense"]))
-            for m in dedans
+def onglet_des_medailles(med):
+    rayons = "".join(
+        '<section class="wm-medailles__rayon">'
+        '<header class="wm-medailles__tete">'
+        '<h3 class="wm-medailles__titre">{nom}</h3>'
+        '<span class="wm-medailles__combien">{n}</span></header>{note}'
+        '<ul class="wm-medailles__liste">{lignes}</ul></section>'.format(
+            nom=E(cat["nom"]),
+            n=len([m for m in med["medailles"] if m["categorie"] == cat["clef"]]),
+            note="" if cat["note"] == ""
+            else '<p class="wm-medailles__note">{}</p>'.format(E(cat["note"])),
+            lignes="".join(
+                '<li class="wm-medailles__ligne">'
+                '<span class="wm-medailles__nom">{nom}</span>'
+                '<span class="wm-medailles__quoi">{quoi}</span>'
+                '<span class="wm-medailles__gain">{gain}</span></li>'.format(
+                    nom=E(m["nom"]), quoi=E(m["condition"]),
+                    gain=E(m["recompense"]))
+                for m in med["medailles"] if m["categorie"] == cat["clef"]
+            ),
         )
-        rayons.append(
-            '<section class="wm-medailles__rayon" data-wm-categorie="{clef}">'
-            '<header class="wm-medailles__tete">'
-            '<h3 class="wm-medailles__titre">{nom}</h3>'
-            '<span class="wm-medailles__combien">{n}</span></header>'
-            "{note}"
-            '<ul class="wm-medailles__liste">{lignes}</ul></section>'.format(
-                clef=cat["clef"], nom=E(cat["nom"]), n=len(dedans),
-                note="" if cat["note"] == ""
-                else '<p class="wm-medailles__note">{}</p>'.format(E(cat["note"])),
-                lignes=lignes,
-            )
-        )
-    return '<div class="wm-medailles">' + "".join(rayons) + "</div>"
+        for cat in med["categories"]
+    )
+    return '<div class="wm-medailles">' + rayons + "</div>"
 
 
-def main() -> None:
+# ── LA PAGE ─────────────────────────────────────────────────────────
+
+ONGLETS = (
+    ("paliers", "Les paliers"),
+    ("missions", "Les missions"),
+    ("medailles", "Les médailles"),
+)
+
+
+def corps(arbre, med, pied):
+    panneaux = {
+        "paliers": onglet_des_paliers(arbre),
+        "missions": onglet_des_missions(arbre),
+        "medailles": onglet_des_medailles(med),
+    }
+    #  ── TROIS BOUTONS RADIO, ET PAS UNE LIGNE DE SCRIPT ──────────────
+    #
+    #  Les trois `input` viennent EN PREMIER parce que CSS ne sait
+    #  regarder qu'en avant : `#x:checked ~ …` n'atteint que les frères
+    #  qui suivent. Ils sont cachés par la feuille, et ce sont les
+    #  étiquettes qu'on voit.
+    boutons = "".join(
+        '<input class="wm-progression__radio" type="radio" name="wm-progression"'
+        ' id="wm-progression-{clef}"{coche}>'.format(
+            clef=clef, coche=" checked" if i == 0 else "")
+        for i, (clef, _) in enumerate(ONGLETS)
+    )
+    etiquettes = "".join(
+        '<label class="wm-progression__onglet" for="wm-progression-{}">{}</label>'
+        .format(clef, E(nom)) for clef, nom in ONGLETS
+    )
+    panneau = "".join(
+        '<div class="wm-progression__panneau" data-wm-onglet="{}">{}</div>'.format(
+            clef, panneaux[clef]) for clef, _ in ONGLETS
+    )
+    return """<!-- ▼▼▼ DÉBUT DU CORPS — c'est la seule partie qu'on rédige ▼▼▼ -->
+<div class="wm-annexe" style="--annexe-fond: url('{fond}'); --annexe-rendu: url('{rendu}')">
+
+  <nav class="wm-annexe__sommaire" data-wm-sommaire aria-label="Les annexes"></nav>
+
+  <div class="wm-annexe__corps">
+    <div class="wm-annexe__colonne">
+
+      <p class="wm-annexe__surtitre">Annexe 08</p>
+      <h1 class="wm-annexe__titre">Progresser dans <em>Rhode</em></h1>
+
+      <div class="wm-annexe__blocs">
+
+        <div class="wm-progression">{boutons}<div class="wm-progression__onglets">\
+{etiquettes}</div>{panneau}</div>
+
+{pied}
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ▲▲▲ FIN DU CORPS ▲▲▲ -->""".format(
+        fond="{}/assets/zones/lande-broussailleuse.jpg".format(
+            "https://by-teenspirit.github.io/wild-mystery"),
+        rendu="https://raw.githubusercontent.com/PokeAPI/sprites/"
+              "bfb75391935310368065096fa08c51e8970bc43e/sprites/pokemon/other/"
+              "official-artwork/448.png",
+        boutons=boutons, etiquettes=etiquettes, panneau=panneau, pied=pied,
+    )
+
+
+def main():
+    mod = annexes()
     arbre = json.loads(ARBRE.read_text(encoding="utf-8"))
     med = json.loads(MEDAILLES.read_text(encoding="utf-8"))
 
-    pages = {
-        "paliers": page_des_paliers(arbre),
-        "missions": page_des_missions(arbre),
-        "medailles": page_des_medailles(med),
-    }
-    for nom, corps in pages.items():
-        chemin = SORTIE / "{}.a-coller.html".format(nom)
-        chemin.write_text(corps + "\n", encoding="utf-8")
-        #  LA BORNE DE FORUMACTIF EST À 65 535 CARACTÈRES PAR MESSAGE.
-        #  La dire ici évite de la découvrir au collage, quand la fin
-        #  de la page disparaît sans un mot.
-        print("{:<10} {:>6} caractères{}".format(
-            nom, len(corps), "  ⚠ TROP LONG" if len(corps) > 65535 else ""))
+    nouveau = corps(arbre, med, mod.pied_de_page(SLUG))
+    page = PAGE.read_text(encoding="utf-8")
+    if mod.entre_les_bornes(page) is None:
+        raise SystemExit("{} n'a plus ses bornes de corps".format(PAGE.name))
+    page = mod.remplacer_le_corps(page, nouveau)
+
+    #  LA BORNE DE FORUMACTIF SE VÉRIFIE ICI, pas au collage : une page
+    #  trop longue est enregistrée tronquée, sans un mot.
+    if len(page) > PLAFOND:
+        raise SystemExit(
+            "{} ferait {} caractères, la limite est {}".format(
+                PAGE.name, len(page), PLAFOND)
+        )
+    PAGE.write_text(page, encoding="utf-8")
+    print("   {} — {} caractères sur {} ({} %)".format(
+        PAGE.name, len(page), PLAFOND, round(100 * len(page) / PLAFOND)))
 
 
 if __name__ == "__main__":
