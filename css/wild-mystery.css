@@ -39,6 +39,7 @@
      · css/31-qui-est-en-ligne.css
      · css/32-la-fiche-de-presentation.css
      · css/33-arbre.css
+     · css/34-medailles.css
    ════════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════════════
@@ -40520,27 +40521,36 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 /*  ══════════════════════════════════════════════════════════════════
-    33 · L'ARBRE DES PALIERS
+    33 · LES PALIERS
 
-    « Je trouve que ça ne ressemble pas à un arbre de compétences. On
-    n'est pas sur des succès, on est vraiment sur des choses à faire
-    pour atteindre le palier 2 puis le palier 3. » — 26 novembre.
+    « J'aimerais vraiment qu'on remarque le tronc commun. » — et « les
+    objectifs de groupes + les missions, je les vois au même niveau, vu
+    qu'on ne débloque pas un objectif pour passer à l'autre : il faut
+    surtout tous les remplir. » 26 novembre.
 
-    ── CE QUI MANQUAIT À LA PREMIÈRE VERSION ─────────────────────────
+    ── CE QUE LE DESSIN DOIT DIRE, ET CE QU'IL NE DOIT PAS ───────────
 
-    Des cartes alignées, même reliées par un filet de deux pixels, se
-    lisent comme un tableau. CE QUI FAIT L'ARBRE EST LE TRAIT, et un
-    trait entre deux cases de grille est un bricolage : il ne sait pas
-    tourner, il ne sait pas partir d'un centre. Le dessin est donc un
-    SVG, où une arête est une arête.
+    Un tronc CONTINU du palier 1 au palier 3, et les maisons en
+    branches latérales. La version à fourche se coupait à chaque étage,
+    et c'est exactement là que la pastille du palier se faisait manger
+    par le tronc.
 
-    ── LE DESSIN ET LA LISTE DISENT LA MÊME CHOSE ────────────────────
+    Les six objectifs d'une maison tiennent dans UNE MÊME FEUILLE, pas
+    en file le long d'une branche : des perles à la queue leu leu
+    diraient « celui-ci, puis celui-là », ce qui est faux.
 
-    Le SVG porte la forme — le chemin, l'ordre, les deux portes. La
-    liste porte le texte. Elle n'est pas un repli de secours : à 390 px
-    un rayon de sept perles est illisible, et le SVG est marqué
-    décoratif pour qu'un lecteur d'écran lise la liste et pas une
-    centaine de cercles.
+    ── LES COULEURS DES MAISONS SONT DES JETONS ──────────────────────
+
+    `--wm-groupe-<clef>-texte` existait déjà et ne servait nulle part
+    ici. Le gabarit pose `data-wm-maison`, la feuille fait le reste :
+    aucun style en ligne, et une couleur écrite à un seul endroit.
+
+    ── LE DESSIN ET LES LISTES DISENT LA MÊME CHOSE ──────────────────
+
+    Le SVG porte la forme, les listes portent le texte. À 390 px une
+    perle de huit pixels ne se lit pas, et le dessin est marqué
+    décoratif pour qu'un lecteur d'écran lise les listes plutôt que
+    cent vingt cercles.
     ══════════════════════════════════════════════════════════════════ */
 
 #modernbb .wm-paliers {
@@ -40549,164 +40559,394 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   gap: var(--wm-espace-24, 24px);
 }
 
-/*  LE DESSIN SUIT LA LARGEUR DE LA COLONNE. Un `viewBox` carré et une
+/*  LE DESSIN SUIT LA LARGEUR DE LA COLONNE. Un `viewBox` et une
     largeur en pour cent : il rétrécit sans jamais déborder, et sans
-    qu'aucun nombre de pixels soit écrit nulle part. */
+    qu'aucun nombre de pixels soit écrit ici. */
 #modernbb .wm-paliers__dessin {
   display: block;
   width: 100%;
   max-width: 100%;
   height: auto;
   margin: 0 auto;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-16, 16px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-/*  ── LE MOYEU ──────────────────────────────────────────────────────
-    Le personnage, d'où tout part. Les huit captures de jeux en ont
-    un ; c'est lui qui fait qu'on lit un arbre et pas une constellation. */
-#modernbb .wm-paliers__moyeu {
-  fill: var(--wm-fond-nuit, #3a2a22);
-  stroke: var(--wm-accent-primaire, #275e7a);
-  stroke-width: 2;
+/*  ── LES DEUX ÉTAGES ───────────────────────────────────────────────
+    Le bas est un peu plus chaud que le haut. C'est tout ce qu'il faut
+    pour qu'on voie deux étages : un filet plein milieu de dessin
+    couperait l'arbre en deux. */
+#modernbb .wm-paliers__etage {
+  fill: var(--wm-fond-terre, #f8eae1);
 }
 
-#modernbb .wm-paliers__moyeu-texte,
-#modernbb .wm-paliers__moyeu-chiffre {
-  fill: var(--wm-texte-sur-nuit, #fffbf7);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  text-anchor: middle;
-}
-
-#modernbb .wm-paliers__moyeu-texte {
-  font-size: 18px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-#modernbb .wm-paliers__moyeu-chiffre {
-  font-size: 36px;
-  font-weight: 600;
-}
-
-/*  ── LES ARÊTES ────────────────────────────────────────────────────
-    Elles sont tracées AVANT les perles dans le document : en SVG,
-    l'ordre du document est l'ordre d'empilement, et une arête tracée
-    après passerait par-dessus les perles qu'elle relie. */
-#modernbb .wm-paliers__trait {
-  fill: none;
-  stroke: var(--wm-bord-net, #d9c3b1);
-  stroke-width: 2;
-}
-
-/*  LE RAYON DES COMMUNS EST PLUS ÉPAIS. C'est le tronc : six objectifs
-    que les six maisons partagent, et le seul rayon droit du dessin.
-    `fill: none` n'est pas une coquetterie — un `path` fermé sans lui
-    se remplit, et la lentille d'un étage deviendrait un aplat. */
-#modernbb .wm-paliers__trait--commun {
-  stroke: var(--wm-bord-net, #d9c3b1);
-  stroke-width: 4;
-}
-
-#modernbb .wm-paliers__perle > circle {
+#modernbb .wm-paliers__etage[data-wm-palier="3"] {
   fill: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-paliers__seuil {
   stroke: var(--wm-bord-net, #d9c3b1);
-  stroke-width: 2;
+  stroke-width: 1;
 }
 
-#modernbb .wm-paliers__perle[data-wm-genre="commun"] > circle {
-  fill: var(--wm-fond-douce, #f3e1d2);
-}
-
-/*  UN OBJECTIF DE MAISON SE DISTINGUE D'UN COMMUN — c'est le seul
-    endroit où la maison se sent, et il n'y a que deux perles par
-    étage pour le dire. */
-#modernbb .wm-paliers__perle[data-wm-genre="maison"] > circle {
-  stroke: var(--wm-accent-terre, #8b4725);
-}
-
-#modernbb .wm-paliers__perle[data-wm-genre="mission"] > circle {
+/*  ── LE TRONC ──────────────────────────────────────────────────────
+    Et le collier : les quatre communs EN TRAVERS, à la même hauteur.
+    Quatre perles empilées diraient « dans cet ordre », ce qui est
+    faux — rien ne se débloque. */
+#modernbb .wm-paliers__tronc,
+#modernbb .wm-paliers__collier {
+  /*  L'ACCENT TERRE À PLEINE FORCE FAIT UNE PLANCHE. Il est fait pour
+      des filets et des étiquettes, pas pour un aplat de trente pixels
+      de large : à pleine opacité le tronc écrase les six feuilles,
+      qui sont pourtant ce qu'on vient lire. Adouci, il redevient du
+      bois. */
   fill: var(--wm-accent-terre, #8b4725);
-  stroke: var(--wm-accent-terre, #8b4725);
+  fill-opacity: 0.72;
 }
 
-#modernbb .wm-paliers__perle > text {
+#modernbb .wm-paliers__collier-texte {
   fill: var(--wm-texte-doux, #6e5749);
   dominant-baseline: central;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: 17px;
-  text-anchor: middle;
+  font-size: 9.5px;
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
 }
 
-/*  UNE PORTE DE PALIER SE VOIT DE LOIN : plus grande, pleine, et son
-    chiffre est celui du palier, pas le rang de l'étape. C'est le seul
-    endroit du dessin où un nombre change de sens, et c'est pour ça
-    qu'il change aussi de couleur et de taille. */
-#modernbb .wm-paliers__perle[data-wm-genre="palier"] > circle {
-  fill: var(--wm-accent-primaire, #275e7a);
-  stroke: var(--wm-accent-primaire, #275e7a);
-}
-
-#modernbb .wm-paliers__perle[data-wm-genre="palier"] > text {
-  fill: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: 22px;
-  font-weight: 600;
-}
-
-/*  UNE ÉTAPE À ÉCRIRE EST EN POINTILLÉS, et vide. Vingt-quatre des
-    quarante-huit le sont : la page montre le trou plutôt que de le
-    combler avec du texte que Callista n'a pas écrit. */
-#modernbb .wm-paliers__perle[data-wm-genre="a-ecrire"] > circle {
+/*  ── LES BRANCHES ──────────────────────────────────────────────────
+    Elles quittent le tronc dans son axe puis s'ouvrent : une droite
+    depuis la fourche donnerait une étoile, pas un arbre. */
+/*  `__rameau` ET PAS `__branche` : la section de liste d'une maison
+    porte `wm-paliers__branche`, et une règle `opacity: .5` écrite ici
+    passait toute sa liste à moitié transparente. Deux choses qui ne se
+    ressemblent pas ne partagent pas un nom. */
+#modernbb .wm-paliers__rameau {
   fill: none;
-  stroke-dasharray: 4 4;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: 0.5;
 }
 
-#modernbb .wm-paliers__perle[data-wm-genre="a-ecrire"] > text {
-  fill: var(--wm-texte-pale, #69564c);
+/*  ── LES FEUILLES ──────────────────────────────────────────────────
+    Un aplat très pâle de la couleur de la maison, et son filet. C'est
+    ce qui fait que les six objectifs se lisent comme un paquet. */
+#modernbb .wm-paliers__feuille {
+  fill-opacity: 0.07;
+  stroke-opacity: 0.28;
+  stroke-width: 1;
 }
 
 #modernbb .wm-paliers__maison {
-  fill: var(--wm-encre, #2e2018);
-  dominant-baseline: central;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: 21px;
+  font-size: 16px;
   text-anchor: middle;
 }
 
-/*  ── LES SIX LISTES ────────────────────────────────────────────────
-    Deux colonnes tant que la place le permet. Une seule liste de
-    quarante-huit lignes ferait une page de défilement pour un contenu
-    qui tient en six paquets de huit. */
-#modernbb .wm-paliers > .wm-paliers__branche {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-6, 6px);
+#modernbb .wm-paliers__perle {
+  fill: var(--wm-fond-surface, #fffbf7);
+  stroke-width: 2.6;
 }
 
-#modernbb .wm-paliers__titre {
+#modernbb .wm-paliers__perle[data-wm-genre="commun"] {
+  fill: var(--wm-fond-douce, #f3e1d2);
+  stroke: var(--wm-accent-terre, #8b4725);
+}
+
+/*  ── LES SIX MAISONS ───────────────────────────────────────────────
+    Une couleur par maison, écrite une fois. Le gabarit ne porte que
+    `data-wm-maison` : pas un seul `style=` dans le message collé. */
+#modernbb .wm-paliers__rameau[data-wm-maison="hardi"],
+#modernbb .wm-paliers__perle[data-wm-maison="hardi"] {
+  stroke: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb .wm-paliers__rameau[data-wm-maison="serieux"],
+#modernbb .wm-paliers__perle[data-wm-maison="serieux"] {
+  stroke: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-paliers__rameau[data-wm-maison="malin"],
+#modernbb .wm-paliers__perle[data-wm-maison="malin"] {
+  stroke: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-paliers__rameau[data-wm-maison="doux"],
+#modernbb .wm-paliers__perle[data-wm-maison="doux"] {
+  stroke: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-paliers__rameau[data-wm-maison="brave"],
+#modernbb .wm-paliers__perle[data-wm-maison="brave"] {
+  stroke: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-paliers__rameau[data-wm-maison="jovial"],
+#modernbb .wm-paliers__perle[data-wm-maison="jovial"] {
+  stroke: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+#modernbb .wm-paliers__feuille[data-wm-maison="hardi"],
+#modernbb .wm-paliers__maison[data-wm-maison="hardi"],
+#modernbb .wm-paliers__nom[data-wm-maison="hardi"] {
+  fill: var(--wm-groupe-hardi-texte, #21658c);
+  stroke: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb .wm-paliers__feuille[data-wm-maison="serieux"],
+#modernbb .wm-paliers__maison[data-wm-maison="serieux"] {
+  fill: var(--wm-groupe-serieux-texte, #7c611d);
+  stroke: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-paliers__feuille[data-wm-maison="malin"],
+#modernbb .wm-paliers__maison[data-wm-maison="malin"] {
+  fill: var(--wm-groupe-malin-texte, #5a218c);
+  stroke: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-paliers__feuille[data-wm-maison="doux"],
+#modernbb .wm-paliers__maison[data-wm-maison="doux"] {
+  fill: var(--wm-groupe-doux-texte, #1b741b);
+  stroke: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-paliers__feuille[data-wm-maison="brave"],
+#modernbb .wm-paliers__maison[data-wm-maison="brave"] {
+  fill: var(--wm-groupe-brave-texte, #8c2157);
+  stroke: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-paliers__feuille[data-wm-maison="jovial"],
+#modernbb .wm-paliers__maison[data-wm-maison="jovial"] {
+  fill: var(--wm-groupe-jovial-texte, #1a705e);
+  stroke: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+/*  UNE MISSION EST PLEINE, un objectif de maison est creux. C'est la
+    seule différence du dessin, et elle suffit : la liste en dessous
+    les sépare en blocs nommés. */
+#modernbb .wm-paliers__perle[data-wm-genre="mission"][data-wm-maison="hardi"] {
+  fill: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb .wm-paliers__perle[data-wm-genre="mission"][data-wm-maison="serieux"] {
+  fill: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-paliers__perle[data-wm-genre="mission"][data-wm-maison="malin"] {
+  fill: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-paliers__perle[data-wm-genre="mission"][data-wm-maison="doux"] {
+  fill: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-paliers__perle[data-wm-genre="mission"][data-wm-maison="brave"] {
+  fill: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-paliers__perle[data-wm-genre="mission"][data-wm-maison="jovial"] {
+  fill: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+/*  ── LES DEUX PORTES ───────────────────────────────────────────────
+    La pastille est un NŒUD SUR LE TRONC. Le halo est de la couleur du
+    fond : c'est lui, et rien d'autre, qui empêche le tronc de la
+    manger à la jonction des deux étages. */
+#modernbb .wm-paliers__halo {
+  fill: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-paliers__porte {
+  fill: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-paliers__porte-chiffre {
+  fill: var(--wm-texte-sur-nuit, #fffbf7);
+  dominant-baseline: central;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 18px;
+  font-weight: var(--wm-graisse-demi, 600);
+  text-anchor: middle;
+}
+
+#modernbb .wm-paliers__porte-texte {
+  fill: var(--wm-texte-doux, #6e5749);
+  dominant-baseline: central;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+}
+
+/*  ── LE PIED DE L'ARBRE ────────────────────────────────────────────
+    Le personnage, d'où tout part. C'est lui qui fait qu'on lit un
+    arbre et pas une constellation. */
+#modernbb .wm-paliers__sol {
+  fill: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-paliers__moyeu {
+  fill: var(--wm-fond-nuit, #3a2a22);
+  stroke: var(--wm-accent-terre, #8b4725);
+  stroke-opacity: 0.72;
+  stroke-width: 3;
+}
+
+#modernbb .wm-paliers__moyeu-texte {
+  fill: var(--wm-bord-net, #d9c3b1);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 9px;
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-anchor: middle;
+}
+
+#modernbb .wm-paliers__moyeu-chiffre {
+  fill: var(--wm-texte-sur-nuit, #fffbf7);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 23px;
+  font-weight: var(--wm-graisse-demi, 600);
+  text-anchor: middle;
+}
+
+/*  ── LA LÉGENDE ────────────────────────────────────────────────────  */
+#modernbb .wm-paliers__legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-24, 24px);
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-paliers__legende > span {
+  display: flex;
+  gap: var(--wm-espace-8, 8px);
+  align-items: center;
+}
+
+#modernbb .wm-paliers__legende i {
+  display: block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-paliers__legende > span[data-wm-genre="maison"] i {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-paliers__legende > span[data-wm-genre="mission"] i {
+  background: var(--wm-accent-terre, #8b4725);
+}
+
+/*  ── LES SIX LISTES ────────────────────────────────────────────────
+    Elles ne sont pas un repli de secours : c'est là qu'est le texte,
+    et c'est la seule façon de lire un objectif. */
+#modernbb .wm-paliers__branche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  padding-top: var(--wm-espace-16, 16px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-paliers__nom {
   margin: 0;
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-section, 19px);
-  font-weight: 600;
+  font-weight: var(--wm-graisse-demi, 600);
 }
 
 #modernbb .wm-paliers__embleme {
+  margin: 0;
   color: var(--wm-texte-pale, #69564c);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-legende, 10.5px);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
   text-transform: uppercase;
 }
 
-#modernbb .wm-paliers__etapes {
+#modernbb .wm-paliers__etage-liste {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-14, 14px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-paliers__tete {
+  display: flex;
+  gap: var(--wm-espace-12, 12px);
+  align-items: center;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px);
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-paliers__pastille {
+  display: flex;
+  flex: 0 0 26px;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wm-fond-nuit, #3a2a22);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-paliers__titre {
+  margin: 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-paliers__combien {
+  margin-left: auto;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-paliers__bloc {
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px) var(--wm-espace-14, 14px);
+}
+
+/*  LE TRONC COMMUN SE DISTINGUE PAR SON FOND, pas par un filet à
+    gauche : un filet vertical au bord d'un bloc n'est pas beau, et il
+    se répète douze fois sur cette page. */
+#modernbb .wm-paliers__bloc--tronc {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-paliers__bloc-titre {
+  margin: 0 0 var(--wm-espace-8, 8px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+}
+
+#modernbb .wm-paliers__bloc-titre > em {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+#modernbb .wm-paliers__liste {
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
+  gap: var(--wm-espace-6, 6px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#modernbb .wm-paliers__etape {
+#modernbb .wm-paliers__objectif {
   display: flex;
   gap: var(--wm-espace-10, 10px);
   align-items: baseline;
@@ -40715,67 +40955,275 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: var(--wm-interligne-normal, 1.65);
 }
 
-/*  LE RANG EST UNE PASTILLE DE LARGEUR FIXE, et c'est ce qui aligne
-    les textes entre eux : un simple numéro suivi d'un point décale
-    chaque ligne de la largeur de son chiffre. */
-#modernbb .wm-paliers__rang {
-  flex: 0 0 74px;
+#modernbb .wm-paliers__puce {
+  display: block;
+  flex: 0 0 13px;
   box-sizing: border-box;
-  height: 20px;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: 10px;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-legende, 10.5px);
-  line-height: 20px;
-  text-align: center;
+  align-self: center;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-paliers__etape[data-wm-genre="maison"] > .wm-paliers__rang,
-#modernbb .wm-paliers__etape[data-wm-genre="mission"] > .wm-paliers__rang {
+#modernbb .wm-paliers__objectif[data-wm-genre="commun"] > .wm-paliers__puce {
   border-color: var(--wm-accent-terre, #8b4725);
-  color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-fond-douce, #f3e1d2);
 }
 
-#modernbb .wm-paliers__etape[data-wm-genre="mission"] > .wm-paliers__rang {
-  background: var(--wm-accent-terre, #8b4725);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
+#modernbb .wm-paliers__quoi {
+  flex: 1;
 }
 
-/*  LA MESURE EST DITE EN PETIT À CÔTÉ DE L'OBJECTIF. C'est le nom que
-    la base devra savoir compter : l'écrire ici évite qu'on découvre à
-    la migration que « visiter 4 zones » et « les six zones de palier
-    2 » comptaient deux choses différentes. */
-#modernbb .wm-paliers__seuil {
+/*  LA MESURE EST DITE EN PETIT, EN MONOSPACE. C'est le nom que la base
+    devra savoir compter : l'écrire ici évite qu'on découvre à la
+    migration que « visiter 4 zones » et « les six zones du palier 2 »
+    comptaient deux choses différentes. */
+#modernbb .wm-paliers__mesure {
   color: var(--wm-texte-pale, #69564c);
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: var(--wm-taille-etiquette, 10px);
+  white-space: nowrap;
 }
 
-#modernbb .wm-paliers__porte {
-  margin: var(--wm-espace-10, 10px) 0 var(--wm-espace-2, 2px);
-  color: var(--wm-accent-primaire, #275e7a);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-legende, 10.5px);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+/*  Les six couleurs, côté listes. */
+#modernbb .wm-paliers__bloc-titre[data-wm-maison="hardi"],
+#modernbb .wm-paliers__branche[data-wm-maison="hardi"] > .wm-paliers__nom {
+  color: var(--wm-groupe-hardi-texte, #21658c);
 }
 
-#modernbb .wm-paliers__etape[data-wm-genre="a-ecrire"] > .wm-paliers__rang {
-  border-style: dashed;
+#modernbb .wm-paliers__bloc-titre[data-wm-maison="serieux"],
+#modernbb .wm-paliers__branche[data-wm-maison="serieux"] > .wm-paliers__nom {
+  color: var(--wm-groupe-serieux-texte, #7c611d);
 }
 
-#modernbb .wm-paliers__etape[data-wm-genre="a-ecrire"] > .wm-paliers__quoi {
-  color: var(--wm-texte-pale, #69564c);
-  font-style: italic;
+#modernbb .wm-paliers__bloc-titre[data-wm-maison="malin"],
+#modernbb .wm-paliers__branche[data-wm-maison="malin"] > .wm-paliers__nom {
+  color: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-paliers__bloc-titre[data-wm-maison="doux"],
+#modernbb .wm-paliers__branche[data-wm-maison="doux"] > .wm-paliers__nom {
+  color: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-paliers__bloc-titre[data-wm-maison="brave"],
+#modernbb .wm-paliers__branche[data-wm-maison="brave"] > .wm-paliers__nom {
+  color: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-paliers__bloc-titre[data-wm-maison="jovial"],
+#modernbb .wm-paliers__branche[data-wm-maison="jovial"] > .wm-paliers__nom {
+  color: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-maison="hardi"] > .wm-paliers__puce {
+  border-color: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-maison="serieux"] > .wm-paliers__puce {
+  border-color: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-maison="malin"] > .wm-paliers__puce {
+  border-color: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-maison="doux"] > .wm-paliers__puce {
+  border-color: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-maison="brave"] > .wm-paliers__puce {
+  border-color: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-maison="jovial"] > .wm-paliers__puce {
+  border-color: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-genre="mission"][data-wm-maison="hardi"] > .wm-paliers__puce {
+  background: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-genre="mission"][data-wm-maison="serieux"] > .wm-paliers__puce {
+  background: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-genre="mission"][data-wm-maison="malin"] > .wm-paliers__puce {
+  background: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-genre="mission"][data-wm-maison="doux"] > .wm-paliers__puce {
+  background: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-genre="mission"][data-wm-maison="brave"] > .wm-paliers__puce {
+  background: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-paliers__objectif[data-wm-genre="mission"][data-wm-maison="jovial"] > .wm-paliers__puce {
+  background: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+/*  ── L'ONGLET DES MISSIONS ─────────────────────────────────────────
+    Le chapô est VIDE dans le gabarit, et c'est voulu : le texte n'est
+    pas à nous. S'il reste vide, il ne laisse pas de trou. */
+#modernbb .wm-paliers__chapo:empty {
+  display: none;
+}
+
+#modernbb .wm-paliers__chapo {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
 }
 
 /*  ── SOUS 760 PX ───────────────────────────────────────────────────
     Le dessin reste : il rétrécit proportionnellement et c'est lui qui
-    dit la forme. Les perles y deviennent petites, et c'est pour ça que
-    la liste existe. */
+    dit la forme. Les perles y deviennent minuscules, et c'est
+    exactement pour ça que les listes existent. */
 @media (max-width: 760px) {
-  #modernbb .wm-paliers__dessin {
-    max-width: 100%;
+  #modernbb .wm-paliers__bloc {
+    padding-right: var(--wm-espace-12, 12px);
+    padding-left: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .wm-paliers__mesure {
+    display: none;
+  }
+}
+
+/*  ══════════════════════════════════════════════════════════════════
+    34 · LES MÉDAILLES
+
+    « Dans l'annexe, c'est la liste des médailles. » — 27 novembre.
+
+    ── CETTE PAGE N'A PAS D'ÉTAT ─────────────────────────────────────
+
+    Pas de « obtenue le », pas de compteur, pas de sceau éteint : ça,
+    c'est la carte dresseur et le carnet. Ici c'est le règlement, le
+    même pour tout le monde, et il se lit sans être connecté.
+
+    ── TROIS COLONNES DE TEXTE, ET PAS UN TABLEAU ────────────────────
+
+    « Je veux pas de tableau, que du flexbox. » Une ligne est donc un
+    `flex` de trois parts : le nom, la condition, la récompense. Sous
+    760 px elles s'empilent — un tableau de soixante-quatre lignes à
+    trois colonnes sur un téléphone ne se lit pas, et ne se replie pas
+    non plus.
+    ══════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-medailles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-medailles__rayon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-medailles__tete {
+  display: flex;
+  gap: var(--wm-espace-12, 12px);
+  align-items: baseline;
+  padding-bottom: var(--wm-espace-6, 6px);
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-medailles__titre {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  LE COMPTE EST DIT, parce que c'est la première question qu'on se
+    pose devant une liste de succès : combien il y en a. */
+#modernbb .wm-medailles__combien {
+  margin-left: auto;
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+}
+
+#modernbb .wm-medailles__note {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: italic;
+}
+
+#modernbb .wm-medailles__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-medailles__ligne {
+  display: flex;
+  gap: var(--wm-espace-14, 14px);
+  align-items: baseline;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-espace-8, 8px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+/*  UNE LIGNE SUR DEUX EST TEINTÉE. À soixante-quatre lignes, c'est ce
+    qui garde l'œil sur la bonne ; un filet entre chacune ferait une
+    grille, c'est-à-dire un tableau. */
+#modernbb .wm-medailles__ligne:nth-child(odd) {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-medailles__nom {
+  flex: 0 0 11em;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  `min-width: 0` sur la part qui porte le texte long : sans lui, une
+    condition d'une seule ligne pousse la ligne au-delà de la colonne
+    et c'est la page entière qui défile de côté. */
+#modernbb .wm-medailles__quoi {
+  flex: 1;
+  min-width: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-medailles__gain {
+  /*  ASSEZ LARGE POUR « 1 000 Pokédollars + 1 Pierre évolutive au
+      choix » : à treize ems, la moitié des récompenses se coupaient
+      après « 2 Poké », et une récompense coupée en deux se lit mal
+      juste là où il faut qu'elle soit exacte. */
+  flex: 0 0 17em;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: right;
+}
+
+/*  ── SOUS 760 PX ───────────────────────────────────────────────────  */
+@media (max-width: 760px) {
+  #modernbb .wm-medailles__ligne {
+    flex-direction: column;
+    gap: var(--wm-espace-2, 2px);
+  }
+
+  #modernbb .wm-medailles__nom,
+  #modernbb .wm-medailles__gain {
+    flex: 0 0 auto;
+    text-align: left;
   }
 }
 
