@@ -668,17 +668,47 @@
   }
 }
 
-/*  ── UNE PERLE SE SURVOLE ──────────────────────────────────────────
+/*  ── UNE PERLE SE SURVOLE, ET SE CLIQUE ────────────────────────────
 
-    « L'infobulle doit être sur ces cercles » — 28 novembre. Elle y
-    est, par un `<title>` SVG : le navigateur la montre au survol.
-    Reste à dire qu'il y a quelque chose à survoler, sinon personne
-    n'essaie — d'où le curseur et le léger grossissement. */
+    « Au clic ici, c'est censé afficher une infobulle. » — 30 novembre.
+    Le `<title>` SVG ne venait qu'au survol, après une seconde, et
+    jamais sur un téléphone. La bulle est dessinée maintenant, et
+    c'est `:hover` qui la montre — ce que le navigateur tactile
+    déclenche à la première touche. Donc : survol, clic, doigt.
+
+    LE BLOC ENTIER EST LA CIBLE, pas seulement le rond : une fois la
+    bulle ouverte, le pointeur y entre forcément, et si elle ne
+    comptait pas comme survol elle se refermerait sous le curseur. */
 #modernbb .wm-paliers__perle {
   cursor: help;
   transition: r 120ms ease-out;
 }
 
-#modernbb .wm-paliers__perle:hover {
+#modernbb .wm-paliers__perle-bloc:hover .wm-paliers__perle {
   r: 9.5;
+}
+
+/*  LA BULLE EST TRANSPARENTE AU POINTEUR tant qu'elle est cachée :
+    posée au-dessus de toutes les autres perles, elle leur volerait
+    leur survol sur deux cents pixels de large. */
+#modernbb .wm-paliers__bulle {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+
+#modernbb .wm-paliers__perle-bloc:hover .wm-paliers__bulle {
+  opacity: 1;
+}
+
+#modernbb .wm-paliers__bulle-fond {
+  fill: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-paliers__bulle-texte {
+  fill: var(--wm-texte-sur-nuit, #fffbf7);
+  dominant-baseline: central;
+  text-anchor: middle;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 10px;
 }

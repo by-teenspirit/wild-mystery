@@ -36,13 +36,18 @@ import { type ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { laissezUtilisable } from "./laissez-utilisable.ts";
 import {
+  ancreDuMessage,
+  autresPages,
   dateAcceptable,
   dateDuJour,
   enClair,
   type JoueurVu,
   type MedailleACocher,
   numeroDeMembre,
+  numeroDeProfil,
   parCategorie,
+  SUJETS_SUIVIS,
+  type SujetSuivi,
 } from "../../navigateur/panneau-staff.ts";
 
 const CATEGORIES: Record<string, string> = {
@@ -72,6 +77,55 @@ async function appel(
     : "";
   const code = dit.match(/[A-Z_]{4,}/);
   throw new Error(enClair(code === null ? `HTTP_${reponse.status}` : code[0]));
+}
+
+/** Où, dans un sujet, telle personne a écrit — et le lien vers son
+ *  message.
+ *
+ *  ── POURQUOI ON LIT LE SUJET ET PAS LA RECHERCHE ───────────────────
+ *
+ *  La recherche de Forumactif par auteur répondrait en un appel, mais
+ *  elle est limitée dans le temps (« vous ne pouvez pas faire une
+ *  nouvelle recherche si tôt ») : deux membres cherchés d'affilée et
+ *  le panneau ne répond plus, sans qu'on comprenne pourquoi. Les
+ *  trois sujets suivis sont courts, et les lire ne coûte rien.
+ *
+ *  ── LE BLOC DE PROFIL, PAS LE MESSAGE ──────────────────────────────
+ *
+ *  L'auteur se lit dans `.postprofile-name`, jamais dans le corps :
+ *  un message qui cite quelqu'un porte son lien de profil, et on
+ *  attribuerait le message à la personne citée. */
+async function ouAEcrit(
+  sujet: SujetSuivi,
+  qui: number,
+): Promise<{ sujet: SujetSuivi; vu: boolean; lien: string | null }> {
+  const pages = [sujet.chemin];
+  for (let i = 0; i < pages.length; i += 1) {
+    const reponse = await fetch(pages[i], { credentials: "same-origin" });
+    if (!reponse.ok) throw new Error(`HTTP_${reponse.status}`);
+    const doc = new DOMParser().parseFromString(await reponse.text(), "text/html");
+
+    for (const bloc of doc.querySelectorAll(".post")) {
+      const lien = bloc.querySelector('.postprofile-name a[href*="/u"]');
+      if (lien === null) continue;
+      if (numeroDeProfil(lien.getAttribute("href") ?? "") !== qui) continue;
+      const ancre = ancreDuMessage(bloc.id);
+      return {
+        sujet,
+        vu: true,
+        lien: ancre === null ? sujet.chemin : `${sujet.chemin}#${ancre}`,
+      };
+    }
+
+    if (i === 0) {
+      pages.push(...autresPages(
+        [...doc.querySelectorAll(".pagination a")]
+          .map((a) => a.getAttribute("href") ?? ""),
+        sujet.chemin,
+      ));
+    }
+  }
+  return { sujet, vu: false, lien: null };
 }
 
 function elem(nom: string, classe: string, texte = ""): HTMLElement {
@@ -143,6 +197,7 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       elem("span", "wm-staff__score", `${vu.obtenues} / ${vu.total} médailles`),
     );
     panneau.append(tete);
+    panneau.append(surLeForum(vu.forumUserId));
 
     if (vu.aDecerner.length === 0) {
       panneau.append(
@@ -187,6 +242,48 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       deja.append(liste);
       panneau.append(deja);
     }
+  }
+
+  /** Les trois sujets du staff, et si la personne y a écrit.
+   *
+   *  LA SECTION SE DESSINE AVANT DE SAVOIR, avec trois lignes « on
+   *  regarde… » qui se remplacent une à une. Attendre les trois
+   *  lectures avant d'afficher quoi que ce soit ferait un panneau qui
+   *  semble figé juste après une recherche réussie.
+   *
+   *  UNE LECTURE QUI ÉCHOUE LE DIT, et ne touche pas au reste : le
+   *  forum répond parfois 503, et « on ne sait pas » n'est pas « non
+   *  » — surtout pour « a signalé sa présentation », qui décide de
+   *  valider quelqu'un ou de le laisser attendre. */
+  function surLeForum(qui: number): HTMLElement {
+    const bloc = elem("section", "wm-staff__rayon");
+    bloc.append(elem("h4", "wm-staff__rayon-titre", "Sur le forum"));
+    const liste = elem("ul", "wm-staff__liste");
+    for (const sujet of SUJETS_SUIVIS) {
+      const li = elem("li", "wm-staff__passage");
+      li.append(elem("span", "wm-staff__nom", sujet.nom));
+      const dit = elem("span", "wm-staff__dit", "on regarde…");
+      li.append(dit);
+      liste.append(li);
+      ouAEcrit(sujet, qui)
+        .then(({ vu, lien }) => {
+          li.dataset.wmVu = vu ? "oui" : "non";
+          dit.textContent = vu ? "oui" : "non";
+          if (vu && lien !== null) {
+            const a = document.createElement("a");
+            a.className = "wm-staff__vers";
+            a.href = lien;
+            a.textContent = "voir le message";
+            li.append(a);
+          }
+        })
+        .catch(() => {
+          li.dataset.wmVu = "inconnu";
+          dit.textContent = "lecture impossible";
+        });
+    }
+    bloc.append(liste);
+    return bloc;
   }
 
   function ligne(vu: JoueurVu, med: MedailleACocher): HTMLElement {

@@ -1,11 +1,15 @@
 import { assertEquals } from "@std/assert";
 import {
+  ancreDuMessage,
+  autresPages,
   dateAcceptable,
   dateDuJour,
   enClair,
   type MedailleACocher,
   numeroDeMembre,
+  numeroDeProfil,
   parCategorie,
+  SUJETS_SUIVIS,
 } from "./panneau-staff.ts";
 
 function m(slug: string, categorie: string): MedailleACocher {
@@ -95,4 +99,81 @@ Deno.test("une date mal formée est refusée", () => {
   assertEquals(dateAcceptable("", aujourdhui), false);
   assertEquals(dateAcceptable("28/11/2026", aujourdhui), false);
   assertEquals(dateAcceptable("2026-11", aujourdhui), false);
+});
+
+Deno.test("un lien de profil donne son numéro de membre", () => {
+  assertEquals(numeroDeProfil("/u4"), 4);
+  assertEquals(numeroDeProfil("/u12-jake-dalziel"), 12);
+  assertEquals(
+    numeroDeProfil("https://mysteryinrhode.forumactif.com/u7-winifred"),
+    7,
+  );
+});
+
+Deno.test("la fiche RPG n'est pas un lien de profil", () => {
+  //  `/u1rpgsheet` est dans le MÊME bloc que le profil. Un `^/u(\d+)`
+  //  y lit « 1 » et attribue le message au compte 1, quel que soit
+  //  l'auteur — le panneau dirait alors qu'Arceus a écrit partout.
+  assertEquals(numeroDeProfil("/u1rpgsheet"), null);
+  assertEquals(numeroDeProfil("/t995-demandes"), null);
+  assertEquals(numeroDeProfil(""), null);
+});
+
+Deno.test("l'ancre d'un message n'est pas l'identifiant de son bloc", () => {
+  //  Forumactif pose id="p15569" et répond à #15569. Un lien vers
+  //  #p15569 tombe en haut du sujet, sans rien dire.
+  assertEquals(ancreDuMessage("p15569"), "15569");
+  assertEquals(ancreDuMessage("p1"), "1");
+  assertEquals(ancreDuMessage("post-15569"), null);
+  assertEquals(ancreDuMessage(""), null);
+});
+
+Deno.test("les autres pages d'un sujet viennent de sa pagination", () => {
+  const vus = autresPages([
+    "/t50-x",
+    "/t50-x?start=15",
+    "/t50-x?start=30",
+    "/t50-x?start=15#90",
+    "/t50-x?start=15",
+  ], "/t50-x");
+  assertEquals(vus, ["/t50-x?start=15", "/t50-x?start=30"]);
+});
+
+Deno.test("un lien de pagination sans chemin est résolu contre le sujet", () => {
+  //  Forumactif écrit « ?start=15 ». Relu tel quel depuis la page du
+  //  panneau, qui vit dans /f106-gestion, ça demande la seconde page
+  //  de la zone de gestion : 200, personne dedans, et le panneau dit
+  //  « non » à quelqu'un qui a bien écrit.
+  assertEquals(
+    autresPages(["?start=15", "?start=30"], "/t995-demandes"),
+    ["/t995-demandes?start=15", "/t995-demandes?start=30"],
+  );
+});
+
+Deno.test("une pagination qui pointe ailleurs est ignorée", () => {
+  //  Le panneau ne va pas lire un autre site parce qu'un lien de la
+  //  page le lui demande.
+  assertEquals(
+    autresPages(["https://example.com/x?start=15"], "/t995-demandes"),
+    [],
+  );
+});
+
+Deno.test("la lecture d'un sujet s'arrête à vingt pages", () => {
+  //  Une boucle de lecture sur un sujet géant bloquerait le panneau
+  //  sans rien dire à personne.
+  const beaucoup = Array.from({ length: 50 }, (_, i) => `/t1-x?start=${i * 15 + 15}`);
+  assertEquals(autresPages(beaucoup, "/t1-x").length, 20);
+});
+
+Deno.test("les trois sujets suivis sont ceux du staff", () => {
+  assertEquals(SUJETS_SUIVIS.map((s) => s.clef), [
+    "demandes",
+    "faq",
+    "presentation",
+  ]);
+  //  CHAQUE CHEMIN EST UN SUJET, pas une section : une faute de frappe
+  //  ici ferait lire une liste de sujets et n'y trouverait jamais
+  //  personne, en silence.
+  assertEquals(SUJETS_SUIVIS.every((s) => /^\/t\d+-/.test(s.chemin)), true);
 });

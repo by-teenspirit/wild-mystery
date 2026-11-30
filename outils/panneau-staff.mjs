@@ -72,6 +72,39 @@ const vuDeBase = () => ({
   ],
 });
 
+//  UN SUJET DU FORUM, DANS LA FORME QUE LE PANNEAU LIT VRAIMENT.
+//
+//  `auteurs` est la liste des numéros de membre, un par message. Le
+//  bloc de profil porte AUSSI `/u1rpgsheet`, la fiche RPG, parce que
+//  c'est le cas qui fait attribuer tous les messages au compte 1 si
+//  la lecture est trop permissive — relevé sur le vrai forum.
+const sujetDuForum = (auteurs, { pages = 0, numeroDeDepart = 15500 } = {}) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Sujet</title></head>
+<body id="modernbb">
+${
+    auteurs.map((u, i) =>
+      `<div class="post" id="p${numeroDeDepart + i}">
+  <div class="postprofile">
+    <div class="postprofile-avatar"><a href="/u${u}"><img alt=""></a></div>
+    <div class="postprofile-name"><a href="/u${u}-membre-${u}">Membre ${u}</a></div>
+    <dd class="postprofile-dossier"><a href="/u1rpgsheet">fiche</a></dd>
+  </div>
+  <div class="postbody"><div class="content">
+    Un message. <a href="/u999-quelqu-un-de-cite">quelqu'un de cité</a>
+  </div></div>
+</div>`
+    ).join("")
+  }
+${
+    pages > 0
+      ? `<div class="pagination">${
+        Array.from({ length: pages }, (_, k) => `<a href="?start=${(k + 1) * 15}">${k + 2}</a>`)
+          .join("")
+      }</div>`
+      : ""
+  }
+</body></html>`;
+
 const page = (avecHote) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <title>Gestion</title>
@@ -81,7 +114,11 @@ const page = (avecHote) =>
 .essai{max-width:586px;margin:0 auto}</style>
 </head><body id="modernbb"><div id="page-body"><div class="post"><div class="postbody">
 <div class="content"><div class="essai">
-${avecHote ? `<div class="wm-staff" data-wm-staff><p class="wm-staff__mot">Le panneau se charge…</p></div>` : `<p>Rien à voir ici.</p>`}
+${
+    avecHote
+      ? `<div class="wm-staff" data-wm-staff><p class="wm-staff__mot">Le panneau se charge…</p></div>`
+      : `<p>Rien à voir ici.</p>`
+  }
 </div></div></div></div></div></body></html>`;
 
 /** Monte le panneau dans un navigateur, avec une base simulée.
@@ -91,7 +128,10 @@ ${avecHote ? `<div class="wm-staff" data-wm-staff><p class="wm-staff__mot">Le pa
  *  (réponse 400 dans la forme de PostgREST), soit une FONCTION qui
  *  reçoit le numéro d'appel — c'est ainsi qu'on fait répondre
  *  autrement à la relecture qu'au premier coup. */
-async function monter(nav, { laissez = true, hote = true, reponses = {} } = {}) {
+async function monter(
+  nav,
+  { laissez = true, hote = true, reponses = {}, sujets = {} } = {},
+) {
   const p = await nav.newPage({ viewport: { width: 1000, height: 1000 } });
   const erreurs = [];
   const envois = [];
@@ -138,6 +178,24 @@ async function monter(nav, { laissez = true, hote = true, reponses = {} } = {}) 
       return r.fulfill({
         contentType: "text/javascript",
         body: lire("js/wild-mystery.js"),
+      });
+    }
+    //  LES TROIS SUJETS SUIVIS. Une entrée absente répond 404 : le
+    //  panneau doit dire « lecture impossible », pas « non ».
+    const sujet = sujets[u.pathname];
+    if (u.pathname.startsWith("/t")) {
+      if (sujet === undefined) return r.fulfill({ status: 404, body: "" });
+      if (sujet.statut !== undefined) {
+        return r.fulfill({ status: sujet.statut, body: "" });
+      }
+      const debut = Number(u.searchParams.get("start") ?? 0);
+      const tranche = (sujet.auteurs ?? []).slice(debut, debut + 15);
+      return r.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: sujetDuForum(tranche, {
+          pages: debut === 0 ? Math.ceil((sujet.auteurs ?? []).length / 15) - 1 : 0,
+          numeroDeDepart: 15500 + debut,
+        }),
       });
     }
     //  TOUT AUTRE SCRIPT EST SERVI VIDE. Le paquet va chercher le
@@ -280,8 +338,9 @@ console.log("\n── une recherche montre ce que la base a répondu ──");
   ok("le compte affiché est celui cherché", vu.compte === "/u7", vu);
   ok("le compte des médailles vient de la base", vu.score === "2 / 64 médailles", vu);
   //  LES CATÉGORIES SONT TRADUITES : « rp » dans la base, « Écriture »
-  //  pour la personne, comme dans l'annexe 08.
-  ok("les catégories sont écrites en clair", vu.rayons[0] === "Capture", vu.rayons);
+  //  pour la personne, comme dans l'annexe 08. Le premier rayon est
+  //  « Sur le forum » depuis le 30 novembre, il ne compte pas ici.
+  ok("les catégories sont écrites en clair", vu.rayons.includes("Capture"), vu.rayons);
   ok("« rp » devient « Écriture »", vu.rayons.includes("Écriture"), vu.rayons);
   ok("les deux médailles à décerner sont là", vu.lignes.length === 2, vu.lignes);
   ok("et celles déjà obtenues aussi", vu.deja.length === 1, vu.deja);
@@ -411,7 +470,10 @@ console.log("\n── décerner, et relire ──");
     },
   });
   await chercher(p, "7");
-  await p.click(".wm-staff__rayon:nth-of-type(2) .wm-staff__donner");
+  //  LA LIGNE D'ÉCRITURE, nommée plutôt que comptée : l'ordre des
+  //  rayons a déjà bougé une fois, et un `nth-of-type` s'est tu.
+  await p.locator(".wm-staff__ligne", { hasText: "Plume d'or" })
+    .locator(".wm-staff__donner").click();
   await p.waitForTimeout(300);
   const envoi = envois.find((e) => e.fonction === "decerner_depuis_le_staff");
   ok("cliquer la seconde ligne envoie SON slug", envoi?.p?.medaille === "plume-d-or", envoi);
@@ -453,6 +515,159 @@ for (const [code, attendu] of REFUS) {
     document.querySelector(".wm-staff__mot--refus:not([hidden])")?.textContent ?? ""
   );
   ok("un code inconnu est montré tel quel", dit.includes("CECI_EST_NOUVEAU"), dit);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── ce que la personne a déjà fait sur le forum ──");
+// ════════════════════════════════════════════════════════════════════
+const DEMANDES = "/t995-demandes";
+const FAQ = "/t997-faq-suggestions";
+const PRESENTATIONS = "/t50-informations-sur-les-presentations";
+
+{
+  const { p, erreurs } = await monter(nav, {
+    reponses: { medailles_a_decerner: vuDeBase() },
+    sujets: {
+      //  Le 7 a écrit dans les Demandes (second message) et a signalé
+      //  sa présentation. Pas un mot dans la FAQ.
+      [DEMANDES]: { auteurs: [1, 7, 1] },
+      [FAQ]: { auteurs: [1, 1] },
+      [PRESENTATIONS]: { auteurs: [1, 7] },
+    },
+  });
+  await chercher(p, "7");
+  await p.waitForTimeout(400);
+  const vu = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__passage")].map((li) => ({
+      nom: li.querySelector(".wm-staff__nom")?.textContent,
+      dit: li.dataset.wmVu,
+      lien: li.querySelector(".wm-staff__vers")?.getAttribute("href") ?? null,
+    }))
+  );
+  ok("les trois sujets sont listés", vu.length === 3, vu);
+  ok("Demandes : oui", vu[0]?.dit === "oui", vu[0]);
+  ok("FAQ : non", vu[1]?.dit === "non", vu[1]);
+  ok("Présentation : oui", vu[2]?.dit === "oui", vu[2]);
+  //  LE LIEN MÈNE AU MESSAGE DE LA PERSONNE, pas en haut du sujet :
+  //  Forumactif pose id="pNNNN" et répond à "#NNNN".
+  ok("le lien mène au bon message", vu[0]?.lien === DEMANDES + "#15501", vu[0]);
+  ok("un « non » n'a pas de lien", vu[1]?.lien === null, vu[1]);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  //  LE PIÈGE DU VRAI FORUM : `/u1rpgsheet` est dans le bloc de
+  //  profil, et le corps du message cite `/u999`. Une lecture trop
+  //  permissive dirait que le 1 et le 999 ont écrit partout.
+  const { p } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: { ...vuDeBase(), forumUserId: 999, pseudo: "Quelqu'un" },
+    },
+    sujets: {
+      [DEMANDES]: { auteurs: [7] },
+      [FAQ]: { auteurs: [7] },
+      [PRESENTATIONS]: { auteurs: [7] },
+    },
+  });
+  await chercher(p, "999");
+  await p.waitForTimeout(400);
+  const dits = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__passage")].map((li) => li.dataset.wmVu)
+  );
+  ok("une personne seulement citée n'a pas écrit", dits.every((d) => d === "non"), dits);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    reponses: { medailles_a_decerner: { ...vuDeBase(), forumUserId: 1, pseudo: "Arceus" } },
+    sujets: {
+      [DEMANDES]: { auteurs: [7] },
+      [FAQ]: { auteurs: [7] },
+      [PRESENTATIONS]: { auteurs: [7] },
+    },
+  });
+  await chercher(p, "1");
+  await p.waitForTimeout(400);
+  const dits = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__passage")].map((li) => li.dataset.wmVu)
+  );
+  ok("la fiche RPG /u1rpgsheet ne compte pas pour le 1", dits.every((d) => d === "non"), dits);
+  await p.close();
+}
+
+{
+  //  LA PERSONNE EST SUR LA SECONDE PAGE. Sans pagination suivie, le
+  //  panneau dirait « non » à quelqu'un qui a bien écrit — et c'est
+  //  celui-là qu'on ferait attendre.
+  const { p } = await monter(nav, {
+    reponses: { medailles_a_decerner: vuDeBase() },
+    sujets: {
+      [DEMANDES]: { auteurs: [...Array.from({ length: 15 }, () => 1), 7] },
+      [FAQ]: { auteurs: [1] },
+      [PRESENTATIONS]: { auteurs: [1] },
+    },
+  });
+  await chercher(p, "7");
+  await p.waitForTimeout(600);
+  const vu = await p.evaluate(() => {
+    const li = document.querySelector(".wm-staff__passage");
+    return {
+      dit: li?.dataset.wmVu,
+      lien: li?.querySelector(".wm-staff__vers")?.getAttribute("href"),
+    };
+  });
+  ok("la seconde page du sujet est lue aussi", vu.dit === "oui", vu);
+  await p.close();
+}
+
+{
+  //  « LECTURE IMPOSSIBLE » N'EST PAS « NON ». Confondre les deux
+  //  ferait attendre quelqu'un qui a bien signalé sa présentation.
+  const { p, erreurs } = await monter(nav, {
+    reponses: { medailles_a_decerner: vuDeBase() },
+    sujets: {
+      [DEMANDES]: { statut: 503 },
+      [FAQ]: { auteurs: [1] },
+      [PRESENTATIONS]: { auteurs: [1] },
+    },
+  });
+  await chercher(p, "7");
+  await p.waitForTimeout(400);
+  const vu = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__passage")].map((li) => ({
+      dit: li.dataset.wmVu,
+      texte: li.querySelector(".wm-staff__dit")?.textContent,
+    }))
+  );
+  ok("un sujet illisible le dit", vu[0]?.dit === "inconnu", vu[0]);
+  ok("et ne se confond pas avec « non »", vu[0]?.texte !== "non", vu[0]);
+  ok("les deux autres répondent quand même", vu[1]?.dit === "non", vu);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  //  LA SECTION EXISTE AVANT LES RÉPONSES : attendre trois lectures
+  //  avant d'afficher ferait un panneau figé juste après une
+  //  recherche réussie.
+  const { p } = await monter(nav, {
+    reponses: { medailles_a_decerner: vuDeBase() },
+    sujets: {
+      [DEMANDES]: { auteurs: [1] },
+      [FAQ]: { auteurs: [1] },
+      [PRESENTATIONS]: { auteurs: [1] },
+    },
+  });
+  await chercher(p, "7");
+  const tot = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__passage")].map((li) =>
+      li.dataset.wmVu ?? "attente"
+    )
+  );
+  ok("les trois lignes sont là tout de suite", tot.length === 3, tot);
   await p.close();
 }
 
@@ -503,6 +718,55 @@ console.log("\n── la mise en page tient ──");
     inconnues.length === 0 ? `${classes.length} classes` : inconnues,
   );
 
+  //  LE CONTRASTE DES BOUTONS, AU REPOS ET AU SURVOL.
+  //
+  //  Deux fois en trois jours, une règle de `02-socle.css` plus
+  //  spécifique a repeint un bouton du dépôt : `.wm-btn` sorti bleu
+  //  sur bleu dans un message le 28, « Chercher » sorti blanc sur
+  //  sable au survol le 30. Le second ne se voit sur AUCUNE capture —
+  //  il faut poser la souris. D'où la mesure.
+  const contraste = await p.evaluate(async () => {
+    const lum = (c) => {
+      const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
+        x /= 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+    const ct = (a, b) => {
+      const [x, y] = [lum(a), lum(b)];
+      return Math.round(100 * ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))) / 100;
+    };
+    const vus = [];
+    for (const sel of [".wm-staff__chercher", ".wm-staff__donner"]) {
+      const el = document.querySelector(sel);
+      const cs = getComputedStyle(el);
+      vus.push({ sel, etat: "repos", c: ct(cs.color, cs.backgroundColor) });
+    }
+    return vus;
+  });
+  for (const c of contraste) {
+    ok(`${c.sel} au repos : contraste ${c.c}`, c.c >= 4.5, c);
+  }
+  for (const sel of [".wm-staff__chercher", ".wm-staff__donner"]) {
+    await p.hover(sel);
+    await p.waitForTimeout(80);
+    const c = await p.evaluate((s) => {
+      const lum = (x) => {
+        const [r, v, b] = x.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((y) => {
+          y /= 255;
+          return y <= 0.03928 ? y / 12.92 : Math.pow((y + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+      };
+      const cs = getComputedStyle(document.querySelector(s));
+      const [a, b] = [lum(cs.color), lum(cs.backgroundColor)];
+      return Math.round(100 * ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))) / 100;
+    }, sel);
+    ok(`${sel} au survol : contraste ${c}`, c >= 4.5, c);
+  }
+  await p.mouse.move(2, 2);
+
   //  LA CIBLE DOIT SE CLIQUER AU DOIGT. 44 px est la règle du dépôt, et
   //  un bouton qui verse de l'argent n'est pas l'endroit où se tromper
   //  de ligne.
@@ -532,6 +796,7 @@ console.log("\n── la mise en page tient ──");
 await nav.close();
 
 console.log(
-  "\n" + (fautes === 0 ? "panneau-staff : tout va bien." : `panneau-staff : ${fautes} faute(s).`),
+  "\n" +
+    (fautes === 0 ? "panneau-staff : tout va bien." : `panneau-staff : ${fautes} faute(s).`),
 );
 if (fautes > 0) Deno.exit(1);

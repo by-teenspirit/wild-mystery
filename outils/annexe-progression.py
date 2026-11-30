@@ -89,7 +89,7 @@ def annexes():
 #  niveau, vu qu'on ne débloque pas un objectif pour passer à
 #  l'autre » — 26 novembre. Des perles en file diraient le contraire.
 
-L, H = 1160, 880
+L = 1160
 CX = L / 2
 PL_L = 142
 #  La feuille, répartie autour de `py` : 34 au-dessus, 40 en dessous.
@@ -100,16 +100,64 @@ PL_H = PL_HAUT + PL_BAS
 #  Les branches basses vont plus loin que les hautes : c'est ce qui
 #  donne la silhouette d'un arbre sans dessiner de feuillage.
 PORTEE = (392, 344, 294)
-ETAGES = [
-    {"p": "2", "bas": 788, "porte": 452, "collier": 748, "large": (10, 8),
-     "g": [690, 606, 522], "d": [672, 588, 504]},
-    #  LE COLLIER DU HAUT EST REMONTÉ (28 novembre) : son étiquette
-    #  est passée SOUS lui, et à 412 elle tombait en plein sur la
-    #  pastille du palier 2. Mesuré : étiquette à 439, halo de la
-    #  pastille de 425 à 479.
-    {"p": "3", "bas": 452, "porte": 116, "collier": 384, "large": (8, 6),
-     "g": [354, 270, 186], "d": [336, 252, 168]},
-]
+
+#  ── L'ÉTAGE SE CALCULE, IL NE S'ÉCRIT PLUS À LA MAIN ───────────────
+#
+#  « Ajoute davantage d'espace entre les 4 objectifs de troncs communs
+#  et les objectifs de maison » — 30 novembre. Mesuré avant : la
+#  feuille la plus basse finissait à 3 px du collier, et son rameau
+#  passait dessus. Les deux se touchaient.
+#
+#  Les onze nombres de chaque étage étaient posés un par un, et c'est
+#  pour ça qu'on en était là : corriger un écart demandait d'en
+#  recalculer dix, et le dixième était toujours oublié. Ils découlent
+#  maintenant de six écarts nommés. Changer l'air sous les feuilles,
+#  c'est changer ÉCART_COLLIER, et tout le reste suit.
+MARGE_HAUT = 20       # du seuil de l'étage à la feuille la plus haute
+PAS = 84              # d'un rang au suivant, du même côté
+DECAL = 18            # le côté gauche descend d'autant sur le droit
+ECART_COLLIER = 30    # de la feuille la plus basse au collier
+SOUS_COLLIER = 27     # du collier à son étiquette
+PIED = 26             # de l'étiquette au bas de l'étage
+
+
+def etage(p, porte, large):
+    """Les onze nombres d'un étage, à partir de son seuil."""
+    haut = porte + MARGE_HAUT + PL_HAUT
+    #  Rang 0 est le plus BAS : c'est lui qui porte la plus longue
+    #  branche, donc la silhouette la plus large, donc le pied.
+    d = [haut + 2 * PAS, haut + PAS, haut]
+    g = [y + DECAL for y in d]
+    collier = g[0] + PL_BAS + ECART_COLLIER + 15
+    return {
+        "p": p, "porte": porte, "large": large, "g": g, "d": d,
+        "collier": collier,
+        "bas": collier + 15 + SOUS_COLLIER + PIED,
+    }
+
+
+#  LE PREMIER SEUIL EST À 120, pas plus haut : le `viewBox` commence à
+#  80, et le halo de la pastille déborde de 27 px au-dessus d'elle.
+ETAGES = [None, etage("3", 120, (8, 6))]
+ETAGES[0] = etage("2", ETAGES[1]["bas"], (10, 8))
+MOYEU = ETAGES[0]["bas"] + 40
+H = MOYEU + 33 + 15
+
+
+#  ── CE QUE DIT UNE MISSION, POUR TOUT LE MONDE ────────────────────
+#
+#  « Intitulé de mission écrit par le staff en fonction de votre
+#  personnage — ce sera ça le nouveau texte. » — 30 novembre.
+#
+#  LA MÊME PHRASE PARTOUT, ET C'EST LE PROPOS. Une mission n'est pas
+#  la même d'une personne à l'autre : afficher celles d'un autre
+#  personnage dans une annexe que tout le monde lit ferait croire à
+#  une liste à cocher. La case existe, son contenu se reçoit.
+#
+#  Les titres de mission de `data/arbre.json` ne sont donc PLUS LUS
+#  par cette page. Ils restent pour `outils/arbre.py`, qui dessine la
+#  maquette de travail et n'est pas lu par les joueuses.
+MISSION = "Intitulé de mission écrit par le staff en fonction de votre personnage."
 
 
 def bulle(ob, genre):
@@ -117,17 +165,61 @@ def bulle(ob, genre):
 
     ELLE DIT CE QU'IL FAUT FAIRE, pas le nom de la case. Une perle est
     un rond de huit pixels : si son infobulle répète « Mission », elle
-    n'apprend rien à personne. Et une mission pas encore écrite le dit
-    plutôt que de s'annoncer vide — le dessin, lui, ne change pas de
-    forme ce jour-là."""
+    n'apprend rien à personne."""
+    if genre == "mission":
+        return MISSION
     titre = ob["titre"].strip()
-    if titre == "":
-        return {
-            "commun": "Objectif commun — à écrire",
-            "maison": "Objectif de maison — à écrire",
-        }.get(genre, "Mission — à écrire")
     quoi = {"commun": "Objectif commun", "maison": "Objectif de maison"}
-    return "{} · {}".format(quoi.get(genre, "Mission"), titre)
+    if titre == "":
+        return "{} — à écrire".format(quoi.get(genre, "Objectif"))
+    return "{} · {}".format(quoi.get(genre, "Objectif"), titre)
+
+
+def perle(genre, clef, cx, cy, r, texte):
+    """Une perle et sa bulle.
+
+    ── POURQUOI PLUS DE `<title>` ─────────────────────────────────────
+
+    « Au clic ici, c'est censé afficher une infobulle. » — 30 novembre.
+    Le `<title>` SVG est l'infobulle du NAVIGATEUR : elle attend une
+    seconde de survol, elle ne vient jamais au clic, et sur un
+    téléphone elle n'existe pas du tout. Posée sur un rond de huit
+    pixels, elle était donc invisible pour la moitié des gens.
+
+    La bulle est maintenant dessinée. Elle apparaît au `:hover`, qui
+    est aussi ce qu'un navigateur tactile déclenche à la première
+    touche — donc au clic, et au doigt.
+
+    ── LA LARGEUR EST ESTIMÉE, ET C'EST ASSUMÉ ────────────────────────
+
+    SVG ne met pas un texte à la ligne et ne mesure rien avant le
+    rendu. La boîte est donc taillée sur le nombre de caractères, à
+    5,15 px l'un — relevé sur la police du dépôt à 10 px. Deux pixels
+    d'erreur sur une bulle de deux cents n'ont aucune conséquence ;
+    une bulle trop COURTE en aurait, d'où la marge de 11 px de chaque
+    côté.
+
+    ── ET ELLE RESTE DANS LE CADRE ────────────────────────────────────
+
+    Une perle du bord gauche a sa bulle qui sortirait du `viewBox` :
+    SVG ne coupe pas, il laisse dépasser, et la phrase part hors de
+    l'image sans prévenir. Le centre est donc ramené dans les bords."""
+    largeur = len(texte) * 5.15 + 22
+    bx = min(max(cx, largeur / 2 + 8), L - largeur / 2 - 8)
+    return (
+        '<g class="wm-paliers__perle-bloc">'
+        '<circle class="wm-paliers__perle" data-wm-genre="{genre}"'
+        ' data-wm-maison="{clef}" cx="{cx:.0f}" cy="{cy:.0f}" r="{r}"/>'
+        '<g class="wm-paliers__bulle" data-wm-maison="{clef}">'
+        '<rect class="wm-paliers__bulle-fond" x="{rx:.1f}" y="{ry:.0f}"'
+        ' width="{w:.1f}" height="22" rx="11"/>'
+        '<text class="wm-paliers__bulle-texte" x="{bx:.1f}" y="{ty:.0f}">{t}</text>'
+        "</g></g>"
+    ).format(
+        genre=genre, clef=clef, cx=cx, cy=cy, r=r,
+        rx=bx - largeur / 2, ry=cy - r - 28, w=largeur,
+        bx=bx, ty=cy - r - 17, t=E(texte),
+    )
 
 
 def tronc(y0, y1, w0, w1):
@@ -148,6 +240,9 @@ def tronc(y0, y1, w0, w1):
 def dessin(arbre):
     b = arbre["branches"]
     o = []
+    #  Toutes les perles, gardées pour la fin : leurs bulles doivent
+    #  se dessiner par-dessus tout le reste.
+    perles = []
     #  LES BANDES D'ÉTAGE D'ABORD, sous tout le reste : en SVG l'ordre
     #  du document est l'ordre d'empilement.
     for e in ETAGES:
@@ -201,19 +296,15 @@ def dessin(arbre):
                 #  MISSION : elle le sera, et le dessin ne doit pas
                 #  changer de forme ce jour-là.
                 genre = "mission" if ob["genre"] in ("mission", "a-ecrire") else "maison"
-                #  L'INFOBULLE EST SUR LA PERLE, pas sur la ligne de
-                #  la liste : « l'infobulle doit être sur ces cercles »
-                #  — 28 novembre. Un `<title>` dans la forme est ce que
-                #  SVG prévoit pour ça ; le navigateur l'affiche au
-                #  survol, sans une ligne de CSS, et il survit à
-                #  n'importe quel habillage de Forumactif.
-                o.append(
-                    '<circle class="wm-paliers__perle" data-wm-genre="{}"'
-                    ' data-wm-maison="{}" cx="{:.0f}" cy="{:.0f}" r="7.5">'
-                    "<title>{}</title></circle>".format(
-                        genre, clef, xp + (k % 3 - 1) * 28, py + (4 if k < 3 else 23),
-                        E(bulle(ob, genre)))
-                )
+                #  LES PERLES SONT MISES DE CÔTÉ ET DESSINÉES EN
+                #  DERNIER. SVG n'a pas de `z-index` : l'ordre du
+                #  document EST l'ordre d'empilement. Posée ici, la
+                #  bulle d'une maison passerait sous la feuille de la
+                #  maison suivante, et on ne verrait qu'un bout de
+                #  phrase dépasser.
+                perles.append(perle(
+                    genre, clef, xp + (k % 3 - 1) * 28,
+                    py + (4 if k < 3 else 23), 7.5, bulle(ob, genre)))
 
     for e in ETAGES:
         yc = e["collier"]
@@ -222,11 +313,8 @@ def dessin(arbre):
             ' height="30" rx="15"/>'.format(CX - 71, yc - 15)
         )
         for k, ob in enumerate(arbre["communs"][e["p"]]):
-            o.append(
-                '<circle class="wm-paliers__perle" data-wm-genre="commun"'
-                ' cx="{:.0f}" cy="{:.0f}" r="8"><title>{}</title></circle>'.format(
-                    CX - 48 + k * 32, yc, E(bulle(ob, "commun")))
-            )
+            perles.append(perle(
+                "commun", "", CX - 48 + k * 32, yc, 8, bulle(ob, "commun")))
         #  L'ÉTIQUETTE PASSE SOUS LE COLLIER, et elle se nomme en
         #  entier : « 4 communs : mets plutôt 4 objectifs de paliers
         #  communs, et écris ça en dessous » — 28 novembre. À droite,
@@ -256,16 +344,21 @@ def dessin(arbre):
         o.append('<text class="wm-paliers__porte-texte" x="{:.0f}" y="{}">'
                  "PALIER {} · les zones s'ouvrent</text>".format(CX + 32, y, e["p"]))
 
-    o.append('<circle class="wm-paliers__moyeu" cx="{:.0f}" cy="820" r="33"/>'
-             .format(CX))
-    o.append('<text class="wm-paliers__moyeu-texte" x="{:.0f}" y="813">PALIER</text>'
-             .format(CX))
-    o.append('<text class="wm-paliers__moyeu-chiffre" x="{:.0f}" y="836">1</text>'
-             .format(CX))
+    o.append('<circle class="wm-paliers__moyeu" cx="{:.0f}" cy="{}" r="33"/>'
+             .format(CX, MOYEU))
+    o.append('<text class="wm-paliers__moyeu-texte" x="{:.0f}" y="{}">PALIER</text>'
+             .format(CX, MOYEU - 7))
+    o.append('<text class="wm-paliers__moyeu-chiffre" x="{:.0f}" y="{}">1</text>'
+             .format(CX, MOYEU + 16))
+
+    o.extend(perles)
 
     #  LE DESSIN EST DÉCORATIF : à 390 px une perle de huit pixels ne se
     #  lit pas, et un lecteur d'écran n'a rien à faire de cent cercles.
-    #  Les listes portent le texte, et elles ne sont pas un repli.
+    #  Les listes portent le texte, et elles ne sont pas un repli — et
+    #  c'est aussi pourquoi les perles ne prennent pas le focus : un
+    #  élément focalisable dans un `aria-hidden` est un piège à
+    #  tabulation qui ne dit rien une fois atteint.
     return ('<svg class="wm-paliers__dessin" viewBox="0 80 {} {}" aria-hidden="true">'
             "{}</svg>").format(L, H - 80, "".join(o))
 
@@ -274,8 +367,15 @@ def dessin(arbre):
 
 
 def ligne(ob):
-    """Un objectif. Vide si la mission n'est pas encore écrite : la page
-    montre ce qui existe, pas le trou — « enlève le reste à écrire »."""
+    """Un objectif dans la liste sous le dessin.
+
+    UNE MISSION DIT TOUJOURS LA MÊME PHRASE (voir MISSION plus haut) :
+    son intitulé dépend du personnage, il ne s'écrit pas dans une
+    annexe. Un objectif commun ou de maison, lui, est le même pour
+    tout le monde ; s'il n'est pas encore écrit, la ligne disparaît
+    plutôt que d'afficher un trou — « enlève le reste à écrire »."""
+    if ob["genre"] in ("mission", "a-ecrire"):
+        return '<li class="wm-paliers__objectif">{}</li>'.format(E(MISSION))
     if ob["titre"].strip() == "":
         return ""
     return '<li class="wm-paliers__objectif">{}</li>'.format(E(ob["titre"]))

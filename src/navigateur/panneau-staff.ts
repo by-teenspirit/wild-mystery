@@ -139,3 +139,104 @@ export function dateAcceptable(saisie: string, maintenant: Date): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(saisie)) return false;
   return saisie <= dateDuJour(maintenant);
 }
+
+// ════════════════════════════════════════════════════════════════════
+//  CE QU'UNE PERSONNE A DÉJÀ FAIT SUR LE FORUM
+//
+//  « Dans le panneau staff, tu dois aussi afficher si une personne a
+//  écrit dans les demandes ou dans la FAQ / suggestions, et si elle a
+//  signalé sa présentation. » — 30 novembre.
+//
+//  ── POURQUOI ÇA NE PASSE PAS PAR LA BASE ───────────────────────────
+//
+//  La réponse est sur le forum, pas dans Supabase, et elle change à
+//  chaque message. La faire passer par la relève voudrait dire trois
+//  tables, une tâche de plus, et une réponse vieille d'une nuit — le
+//  jour où quelqu'un signale sa présentation à 9 h, le panneau dirait
+//  non jusqu'au lendemain, c'est-à-dire exactement quand on le
+//  regarde. Le panneau lit donc les trois sujets lui-même, à la
+//  demande.
+//
+//  Les trois sont courts (neuf, deux et un messages au 30 novembre),
+//  et la lecture n'a lieu qu'au moment où le staff cherche quelqu'un.
+// ════════════════════════════════════════════════════════════════════
+
+export type SujetSuivi = {
+  readonly clef: string;
+  readonly nom: string;
+  readonly chemin: string;
+};
+
+export const SUJETS_SUIVIS: readonly SujetSuivi[] = [
+  { clef: "demandes", nom: "Demandes", chemin: "/t995-demandes" },
+  { clef: "faq", nom: "FAQ & suggestions", chemin: "/t997-faq-suggestions" },
+  {
+    clef: "presentation",
+    nom: "Présentation signalée",
+    chemin: "/t50-informations-sur-les-presentations",
+  },
+];
+
+/** Le numéro de membre derrière un lien de profil.
+ *
+ *  STRICT, PARCE QUE LE DOM NE L'EST PAS. Un bloc de profil contient
+ *  aussi `/u1rpgsheet`, la fiche RPG : un `^/u(\d+)` naïf y lit « 1 »
+ *  et attribue le message au mauvais compte. Il faut donc qu'un tiret
+ *  ou la fin de la chaîne suive le nombre. */
+export function numeroDeProfil(href: string): number | null {
+  const t = href.trim().match(/\/u(\d+)(?:-|$)/);
+  if (t === null) return null;
+  const n = Number(t[1]);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/** Le numéro d'ancre d'un message, depuis l'identifiant de son bloc.
+ *
+ *  Forumactif pose `id="p15569"` sur le bloc et répond à `#15569` :
+ *  les deux ne s'écrivent pas pareil, et un lien vers `#p15569` tombe
+ *  en haut du sujet sans rien dire. */
+export function ancreDuMessage(id: string): string | null {
+  const t = id.trim().match(/^p(\d+)$/);
+  return t === null ? null : t[1];
+}
+
+/** Les autres pages d'un sujet, depuis les liens de sa pagination.
+ *
+ *  ON NE DEVINE PAS LE NOMBRE DE PAGES. Forumactif change de pas
+ *  selon les réglages ; les liens, eux, sont justes. On les garde dans
+ *  l'ordre vu, sans doublon, et on s'arrête à vingt — une boucle de
+ *  lecture sur un sujet géant bloquerait le panneau sans rien dire.
+ *
+ *  ── CHAQUE LIEN EST RÉSOLU CONTRE LE SUJET ─────────────────────────
+ *
+ *  La pagination écrit `?start=15`, sans chemin. Relu tel quel depuis
+ *  la page du panneau, qui vit dans `/f106-gestion`, ça demande la
+ *  seconde page de la ZONE DE GESTION — qui répond 200, qui ne
+ *  contient évidemment pas la personne cherchée, et le panneau dit
+ *  « non » à quelqu'un qui a bien écrit. Pris dans le harnais le
+ *  30 novembre, après avoir cherché dans la mauvaise direction. */
+export function autresPages(
+  hrefs: readonly string[],
+  sujet: string,
+): string[] {
+  const socle = "https://wild-mystery.invalid";
+  const base = new URL(sujet, socle);
+  const vues = new Set([base.pathname + base.search]);
+  const suite: string[] = [];
+  for (const h of hrefs) {
+    if (!h.includes("start=")) continue;
+    let u: URL;
+    try {
+      u = new URL(h.split("#")[0], base);
+    } catch {
+      continue;
+    }
+    if (u.origin !== socle) continue;
+    const propre = u.pathname + u.search;
+    if (vues.has(propre)) continue;
+    vues.add(propre);
+    suite.push(propre);
+    if (suite.length === 20) break;
+  }
+  return suite;
+}
