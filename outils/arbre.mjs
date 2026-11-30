@@ -247,6 +247,70 @@ const petit = await onglet.evaluate(() => ({
 dire("rien ne déborde", !petit.deborde);
 dire("le dessin suit la colonne", petit.largeur <= 390, `${petit.largeur}px`);
 
+console.log("\n── les infobulles de l'annexe 08 ──");
+
+//  LA BOÎTE D'UNE BULLE EST TAILLÉE À L'AVEUGLE. SVG ne met pas un
+//  texte à la ligne et ne mesure rien avant le rendu, donc
+//  `outils/annexe-progression.py` calcule la largeur sur le NOMBRE DE
+//  CARACTÈRES. Deux valeurs doivent donc rester d'accord sans jamais
+//  se voir : les 6,5 px par caractère du script, et la taille du
+//  texte dans `css/33-arbre.css`. Changer l'une sans l'autre donne
+//  une phrase qui dépasse de sa boîte — sur une page qu'on ne regarde
+//  qu'au survol d'un rond de huit pixels.
+//
+//  C'est le seul endroit du dépôt où un navigateur peut le mesurer :
+//  `getComputedTextLength()` donne la largeur rendue.
+{
+  const annexe = await nav.newPage({ viewport: { width: 1200, height: 1400 } });
+  await annexe.setContent(
+    lire("pages/annexe-guide-du-dresseur.html")
+      .replace(
+        /<link rel="stylesheet" href="[^"]*jetons\.css"[^>]*>/,
+        `<style>${lire("panneau-admin/jetons.css")}</style>`,
+      )
+      .replace(
+        /<link rel="stylesheet" href="[^"]*wild-mystery\.css"[^>]*>/,
+        `<style>${lire("css/wild-mystery.css")}</style>`,
+      )
+      .replace(/<script src="[^"]*"><\/script>/g, ""),
+    { waitUntil: "load" },
+  );
+  const bulles = await annexe.evaluate(() => {
+    const vues = [];
+    for (const g of document.querySelectorAll(".wm-paliers__bulle")) {
+      const t = g.querySelector("text"), r = g.querySelector("rect");
+      if (t === null || r === null) continue;
+      vues.push({
+        marge: Math.round((+r.getAttribute("width") - t.getComputedTextLength()) * 10) / 10,
+        gauche: +r.getAttribute("x"),
+        droite: +r.getAttribute("x") + +r.getAttribute("width"),
+        texte: t.textContent.slice(0, 30),
+      });
+    }
+    return vues;
+  });
+  dire("il y a des bulles à mesurer", bulles.length > 0, `${bulles.length}`);
+  //  HUIT PIXELS DE CHAQUE CÔTÉ AU MINIMUM : en dessous, le texte
+  //  touche le bord arrondi et la bulle a l'air cassée.
+  const serrees = bulles.filter((b) => b.marge < 16);
+  dire(
+    "aucun texte ne déborde de sa bulle",
+    serrees.length === 0,
+    serrees.length === 0
+      ? `marge minimale ${Math.min(...bulles.map((b) => b.marge))} px`
+      : JSON.stringify(serrees.slice(0, 2)),
+  );
+  //  ET AUCUNE NE SORT DU CADRE : SVG ne coupe pas, il laisse
+  //  dépasser, et la phrase part hors de l'image sans prévenir.
+  const dehors = bulles.filter((b) => b.gauche < 0 || b.droite > 1160);
+  dire(
+    "aucune bulle ne sort du cadre",
+    dehors.length === 0,
+    JSON.stringify(dehors.slice(0, 2)),
+  );
+  await annexe.close();
+}
+
 if (Deno.args.includes("--photo")) {
   for (const [nom, sombre] of [["clair", false], ["sombre", true]]) {
     await onglet.setViewportSize({ width: 1100, height: 1400 });

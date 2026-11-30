@@ -40781,15 +40781,20 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     Et le collier : les quatre communs EN TRAVERS, à la même hauteur.
     Quatre perles empilées diraient « dans cet ordre », ce qui est
     faux — rien ne se débloque. */
+/*  ── LE BOIS EST OPAQUE ────────────────────────────────────────────
+
+    « Enlève la transparence des couleurs ici » — 30 novembre, sur le
+    collier.
+
+    Le tronc et le collier étaient à 72 % pour ne pas écraser les six
+    feuilles. Mais les six rameaux PARTENT du tronc et passent
+    derrière : à 72 %, on les voyait au travers, et le collier portait
+    six traits fantômes qui n'avaient rien à y faire. Une transparence
+    qui laisse voir ce qu'on a justement caché n'adoucit rien, elle
+    salit. */
 #modernbb .wm-paliers__tronc,
 #modernbb .wm-paliers__collier {
-  /*  L'ACCENT TERRE À PLEINE FORCE FAIT UNE PLANCHE. Il est fait pour
-      des filets et des étiquettes, pas pour un aplat de trente pixels
-      de large : à pleine opacité le tronc écrase les six feuilles,
-      qui sont pourtant ce qu'on vient lire. Adouci, il redevient du
-      bois. */
   fill: var(--wm-accent-terre, #8b4725);
-  fill-opacity: 0.72;
 }
 
 /*  CENTRÉE SOUS LE COLLIER depuis le 28 novembre : elle nomme les
@@ -41414,12 +41419,17 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   fill: var(--wm-fond-nuit, #3a2a22);
 }
 
+/*  TREIZE PIXELS, PAS DIX. « Le texte des infobulles est trop petit »
+    — 30 novembre. Dix pixels, c'était la taille d'une étiquette, pas
+    d'une phrase qu'on vient lire exprès. La boîte suit : sa largeur
+    est taillée dans `outils/annexe-progression.py`, sur la même
+    valeur. */
 #modernbb .wm-paliers__bulle-texte {
   fill: var(--wm-texte-sur-nuit, #fffbf7);
   dominant-baseline: central;
   text-anchor: middle;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: 10px;
+  font-size: 13px;
 }
 
 /*  ══════════════════════════════════════════════════════════════════
