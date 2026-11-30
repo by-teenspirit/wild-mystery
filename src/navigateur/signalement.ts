@@ -91,19 +91,66 @@ export function coupeLeNom(nom: string): { prenom: string; famille: string } {
   return { prenom: mots[0], famille: mots.slice(1).join(" ") };
 }
 
-/** Le message à poser dans la réponse de t53. */
-export function messageDeSignalement(s: Signalement): string {
+/** Une ligne du message : son étiquette, et ce qu'elle contient. */
+export type ChampDuSignalement = {
+  /** L'étiquette, sans sa ponctuation finale. */
+  readonly etiquette: string;
+  /** Ce qui sépare l'étiquette de la valeur — « : » partout, sauf la
+   *  question du poste-vacant, qui se termine par « ? ». */
+  readonly fin: string;
+  readonly valeur: string;
+  /** Vrai quand la valeur est une adresse du forum, et pas du texte :
+   *  la mise en forme en fait un lien, le texte brut la laisse telle
+   *  quelle. */
+  readonly lien?: true;
+};
+
+/** Les huit lignes du signalement, décidées le 25 novembre.
+ *
+ *  LA LISTE EST LA SOURCE, et les deux rendus en découlent — le texte
+ *  brut ci-dessous, la mise en forme dans `signalement-bouton.ts`.
+ *  Première écriture : une seule fonction rendait la chaîne finale,
+ *  et la mettre en forme demandait de la RELIRE pour la redécouper.
+ *  Un reparsage qui marche presque : la septième ligne se termine par
+ *  « ? » et pas par « : », et c'est exactement celle qu'il aurait
+ *  fallu penser à excepter. */
+export function champsDuSignalement(s: Signalement): ChampDuSignalement[] {
   const { prenom, famille } = coupeLeNom(s.fiche.nom);
   const ou = (valeur: string, invite: string) => valeur === "" ? invite : valeur;
+  const deuxPoints = (etiquette: string, valeur: string): ChampDuSignalement => ({
+    etiquette,
+    fin: ":",
+    valeur,
+  });
 
   return [
-    `LIEN DE LA PRÉSENTATION : ${s.presentation}`,
-    `PRÉNOM : ${ou(prenom, INVITES.prenom)}`,
-    `NOM DE FAMILLE : ${ou(famille, INVITES.famille)}`,
-    `RÉGION D'ORIGINE : ${INVITES.reponse}`,
-    `STATUT MARITAL : ${INVITES.reponse}`,
-    `LIEU DE VIE : ${INVITES.reponse}`,
-    `ES-TU UN POSTE-VACANT OU SCÉNARIO ? ${INVITES.scenario}`,
-    `AUTRES COMPTES SUR LE FORUM : ${INVITES.comptes}`,
-  ].join("\n");
+    {
+      etiquette: "LIEN DE LA PRÉSENTATION",
+      fin: ":",
+      valeur: s.presentation,
+      lien: true,
+    },
+    deuxPoints("PRÉNOM", ou(prenom, INVITES.prenom)),
+    deuxPoints("NOM DE FAMILLE", ou(famille, INVITES.famille)),
+    deuxPoints("RÉGION D'ORIGINE", INVITES.reponse),
+    deuxPoints("STATUT MARITAL", INVITES.reponse),
+    deuxPoints("LIEU DE VIE", INVITES.reponse),
+    {
+      etiquette: "ES-TU UN POSTE-VACANT OU SCÉNARIO",
+      fin: "?",
+      valeur: INVITES.scenario,
+    },
+    deuxPoints("AUTRES COMPTES SUR LE FORUM", INVITES.comptes),
+  ];
+}
+
+/** Le message à poser dans la réponse, en texte brut.
+ *
+ *  GARDÉ TEL QUEL : c'est le repli quand la mise en forme ne peut pas
+ *  s'appliquer, et c'est ce que la personne copie à la main si
+ *  l'éditeur ne répond pas. */
+export function messageDeSignalement(s: Signalement): string {
+  return champsDuSignalement(s)
+    .map((c) => `${c.etiquette} ${c.fin} ${c.valeur}`)
+    .join("\n");
 }

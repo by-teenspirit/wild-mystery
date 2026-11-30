@@ -35,51 +35,63 @@ export const FORUM_PRESENTATIONS = 7;
 /** Le sujet où l'on signale. */
 export const SUJET_SIGNALEMENT = 50;
 
-/** La première ligne de tout message de signalement.
- *
- *  Elle vient de `messageDeSignalement`, et sert ici de SCEAU : c'est
- *  ce qui distingue notre message d'un texte quelconque glissé dans
- *  l'adresse. */
-export const PREMIERE_LIGNE = "LIEN DE LA PRÉSENTATION :";
-
 const MARQUE = "#wm-signalement=";
 
-/** L'adresse du formulaire, avec le message en bagage.
+/** Ce que le bouton emporte d'une page à l'autre. */
+export type Bagage = {
+  /** Le chemin du sujet de présentation. */
+  readonly fiche: string;
+  /** Le nom du personnage, tel que la fiche le porte. */
+  readonly nom: string;
+};
+
+/** L'adresse du formulaire, avec de quoi réécrire le message.
+ *
+ *  ── ON N'EMPORTE PAS LE MESSAGE, MAIS SA MATIÈRE ────────────────────
+ *
+ *  Première écriture : le message entier voyageait dans le fragment.
+ *  Ça marchait tant qu'il était en texte brut ; mis en forme, il
+ *  emporte des balises, et le fragment devient un endroit d'où l'on
+ *  peut faire écrire du HTML dans un message signé par quelqu'un
+ *  d'autre. Deux lignes suffisent à le reconstruire à l'arrivée — un
+ *  chemin de sujet et un nom — et ces deux-là se vérifient.
  *
  *  LE FRAGMENT, ET PAS AUTRE CHOSE : il part avec la navigation, ne
  *  quitte jamais le navigateur, n'est pas envoyé au serveur, et se
- *  lit sans rien stocker. C'est le plus petit moyen qui marche entre
- *  deux pages. */
-export function adresseDeLaReponse(message: string): string {
-  return `/post?t=${SUJET_SIGNALEMENT}&mode=reply${MARQUE}${encodeURIComponent(message)}`;
+ *  lit sans rien stocker. */
+export function adresseDeLaReponse(b: Bagage): string {
+  const charge = JSON.stringify({ f: b.fiche, n: b.nom });
+  return `/post?t=${SUJET_SIGNALEMENT}&mode=reply${MARQUE}${encodeURIComponent(charge)}`;
 }
 
-/** Le message que le fragment transportait, ou `null`.
+/** Ce que le fragment transportait, ou `null`.
  *
  *  TOUT EST VÉRIFIÉ, parce que le fragment vient de la barre
  *  d'adresse : n'importe qui peut en fabriquer un, l'envoyer à
  *  quelqu'un, et ce qu'il contient finirait dans un message signé par
- *  cette personne. Trois gardes :
+ *  cette personne.
  *
- *  · le sceau — le message commence comme les nôtres commencent ;
- *  · pas de `<` — un message du forum n'en a pas besoin, et c'est la
- *    porte d'entrée de tout le reste ;
- *  · une longueur bornée — le nôtre fait huit lignes.
+ *  · le chemin doit être un SUJET du forum — pas une adresse absolue,
+ *    pas un `javascript:`, pas un `//autre-site` ;
+ *  · le nom est du texte court, sans `<` : il est posé dans du HTML,
+ *    et l'échappement à l'écriture ne dispense pas de le borner ici.
  *
- *  Aucune des trois ne remplace la dernière garde, qui est humaine :
+ *  Aucune des deux ne remplace la dernière garde, qui est humaine :
  *  la personne relit et clique sur « Envoyer ». */
-export function lireLeFragment(hash: string): string | null {
+export function lireLeFragment(hash: string): Bagage | null {
   if (!hash.startsWith(MARQUE)) return null;
-  let message: string;
+  let brut: unknown;
   try {
-    message = decodeURIComponent(hash.slice(MARQUE.length));
+    brut = JSON.parse(decodeURIComponent(hash.slice(MARQUE.length)));
   } catch {
     return null;
   }
-  if (!message.startsWith(PREMIERE_LIGNE)) return null;
-  if (message.includes("<")) return null;
-  if (message.length > 1200) return null;
-  return message;
+  if (typeof brut !== "object" || brut === null) return null;
+  const d = brut as { f?: unknown; n?: unknown };
+  if (typeof d.f !== "string" || typeof d.n !== "string") return null;
+  if (!/^\/t\d+-[\w-]*$/.test(d.f)) return null;
+  if (d.n.includes("<") || d.n.length > 80) return null;
+  return { fiche: d.f, nom: d.n };
 }
 
 /** Le numéro de section d'un chemin de forum, ou `null`. */
@@ -148,4 +160,62 @@ export function doitMontrerLeBouton(
 export function ficheOuvreLeMessage(html: string): boolean {
   const sansEnveloppe = html.trim().replace(/^(?:<div>\s*)*/i, "");
   return /^<div class="wmf"[\s>]/i.test(sansEnveloppe);
+}
+
+/** Le message, mis en forme avec le code des fiches.
+ *
+ *  « Est-ce que tu peux utiliser le code des fiches pour mettre en
+ *  forme, et que ce soit joli quand je poste ? » — 30 novembre.
+ *
+ *  ── RIEN DE NOUVEAU N'EST DESSINÉ ───────────────────────────────────
+ *
+ *  `.wmf` est la carte d'une fiche — fond terre, cadre fin, rayon —,
+ *  `.wmf__champ` une ligne étiquette/valeur, et `<y>` l'étiquette en
+ *  petites capitales à l'accent. Les trois sont déjà dans la feuille,
+ *  déjà testées, déjà vues par les joueuses sur chaque présentation.
+ *  Un signalement qui s'habille autrement aurait l'air d'un message
+ *  d'un autre forum.
+ *
+ *  ── POURQUOI UN `<span>` AUTOUR DE LA VALEUR ────────────────────────
+ *
+ *  La règle de la feuille est `.wmf__champ > y + *` : elle vise
+ *  l'ÉLÉMENT qui suit l'étiquette. Une valeur posée en texte nu n'est
+ *  pas un élément, la règle ne s'applique pas, et la valeur se colle
+ *  à son étiquette sur la même ligne. Sur la fiche, c'est
+ *  `<wmf-nom>` qui joue ce rôle.
+ *
+ *  ── ET L'ÉCHAPPEMENT ────────────────────────────────────────────────
+ *
+ *  Le nom vient de la fiche, donc d'une joueuse. Il est posé dans du
+ *  HTML qui part dans un message : il s'échappe, même après la garde
+ *  de `lireLeFragment`. Deux filets valent mieux qu'un quand le coût
+ *  du second est quatre remplacements. */
+export function messageEnForme(champs: readonly ChampPret[]): string {
+  const lignes = champs.map((c) => {
+    const valeur = c.lien === true
+      ? `<a href="${echapper(c.valeur)}">${echapper(c.valeur)}</a>`
+      : echapper(c.valeur);
+    return `<div class="wmf__champ"><y>${echapper(c.etiquette)} ${
+      echapper(c.fin)
+    }</y><span>${valeur}</span></div>`;
+  });
+  return `<div class="wmf">${lignes.join("")}</div>`;
+}
+
+/** Une ligne prête à mettre en forme. La même forme que
+ *  `ChampDuSignalement`, recopiée pour que ce fichier ne dépende pas
+ *  de `fiche.ts` — il est chargé sur toutes les pages. */
+export type ChampPret = {
+  readonly etiquette: string;
+  readonly fin: string;
+  readonly valeur: string;
+  readonly lien?: true;
+};
+
+function echapper(t: string): string {
+  return t
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }

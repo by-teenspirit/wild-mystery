@@ -33,10 +33,11 @@ import {
   doitMontrerLeBouton,
   ficheOuvreLeMessage,
   lireLeFragment,
+  messageEnForme,
   SUJET_SIGNALEMENT,
 } from "../../navigateur/signalement-bouton.ts";
-import { messageDeSignalement } from "../../navigateur/signalement.ts";
-import { lireUneFiche } from "../../navigateur/fiche.ts";
+import { champsDuSignalement, messageDeSignalement } from "../../navigateur/signalement.ts";
+import { ficheVide, lireUneFiche } from "../../navigateur/fiche.ts";
 
 const ETIQUETTE = "Signaler ma présentation comme terminée";
 
@@ -69,7 +70,7 @@ function numeroDuProfil(href: string | null): number | null {
  *  ne porte pas le formulaire du dépôt — une vieille fiche de la V1,
  *  un message écrit à la main — ne donnerait qu'un message à trous,
  *  et le staff recevrait un signalement vide. */
-function messageDeLaPage(): string | null {
+function nomDeLaPage(): string | null {
   const chemin = location.pathname;
   if (!/^\/t\d+-/.test(chemin)) return null;
   const corps = document.querySelector(".post .content");
@@ -80,14 +81,7 @@ function messageDeLaPage(): string | null {
   //  enveloppe dans un `<div>` de plus. Voir `ficheOuvreLeMessage`.
   if (!ficheOuvreLeMessage(html)) return null;
   try {
-    return messageDeSignalement({
-      fiche: lireUneFiche(html),
-      compte: String(
-        // deno-lint-ignore no-explicit-any
-        (globalThis as any)._userdata?.username ?? "",
-      ),
-      presentation: chemin,
-    });
+    return lireUneFiche(html).nom;
   } catch {
     return null;
   }
@@ -115,14 +109,15 @@ function poserLeBouton(): void {
   });
   if (!vu) return;
 
-  const message = messageDeLaPage();
-  if (message === null) return;
+  const nom = nomDeLaPage();
+  if (nom === null) return;
+  const bagage = { fiche: location.pathname, nom };
 
   const faire = (place: string) => {
     const a = document.createElement("a");
     a.className = "wm-signaler";
     a.dataset.wmSignaler = place;
-    a.href = adresseDeLaReponse(message);
+    a.href = adresseDeLaReponse(bagage);
     a.textContent = ETIQUETTE;
     return a;
   };
@@ -231,8 +226,8 @@ function direLeResultat(pose: boolean, texte: string): void {
 }
 
 function remplirLeFormulaire(): void {
-  const texte = lireLeFragment(location.hash);
-  if (texte === null) return;
+  const bagage = lireLeFragment(location.hash);
+  if (bagage === null) return;
   const p = new URLSearchParams(location.search);
   //  ON NE REMPLIT QUE LE BON FORMULAIRE. Un fragment collé sur une
   //  autre page de réponse écrirait dans un message qui n'a rien à
@@ -258,15 +253,34 @@ function remplirLeFormulaire(): void {
   //  On réessaie donc, dix fois par seconde pendant huit secondes.
   //  Pas un `setTimeout` unique : la durée dépend du réseau de la
   //  personne, et un chiffre fixe est juste chez moi.
+  //  LE MESSAGE EST RECONSTRUIT ICI, à partir des deux lignes que le
+  //  fragment a portées. Les huit champs et leur contenu viennent de
+  //  `signalement.ts`, décidés le 25 novembre ; la mise en forme leur
+  //  met le costume d'une fiche.
+  const champs = champsDuSignalement({
+    fiche: { ...ficheVide(), nom: bagage.nom },
+    compte: "",
+    presentation: bagage.fiche,
+  });
+  const enForme = messageEnForme(champs);
+  //  LE TEXTE BRUT EST LE REPLI : c'est lui qu'on donne à copier si
+  //  l'éditeur ne répond pas, parce qu'un bloc de HTML collé à la
+  //  main dans une fenêtre d'écriture s'affiche balises comprises.
+  const brut = messageDeSignalement({
+    fiche: { ...ficheVide(), nom: bagage.nom },
+    compte: "",
+    presentation: bagage.fiche,
+  });
+
   const depart = Date.now();
   const essayer = () => {
     const ed = editeur();
     if (ed !== null) {
-      direLeResultat(ecrire(ed, texte), texte);
+      direLeResultat(ecrire(ed, enForme), brut);
       return;
     }
     if (Date.now() - depart > 8000) {
-      direLeResultat(false, texte);
+      direLeResultat(false, brut);
       return;
     }
     setTimeout(essayer, 100);

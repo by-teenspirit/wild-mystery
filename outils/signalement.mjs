@@ -28,18 +28,24 @@ import { chromium } from "npm:playwright@1.56.0";
 import { readFileSync } from "node:fs";
 import { ouvrirChromium } from "./chromium.mjs";
 import { ficheVide, publier } from "../src/navigateur/fiche.ts";
-import { messageDeSignalement } from "../src/navigateur/signalement.ts";
+import { champsDuSignalement, messageDeSignalement } from "../src/navigateur/signalement.ts";
+import { messageEnForme } from "../src/navigateur/signalement-bouton.ts";
 
 //  LA FAUSSE FICHE VIENT DU VRAI GÉNÉRATEUR. Écrire à la main un
 //  balisage qui « ressemble » à une fiche ferait passer le harnais
 //  le jour où le format change et où le bouton, lui, ne saurait plus
 //  la lire.
 const FICHE_HTML = publier({ ...ficheVide(), nom: "Erin Kavanagh" });
-const MESSAGE_ATTENDU = messageDeSignalement({
+const POUR = {
   fiche: { ...ficheVide(), nom: "Erin Kavanagh" },
-  compte: "Erin Kavanagh",
+  compte: "",
   presentation: "/t1016-if-the-world-was-ending-i-d-wanna-be-next-to-you-erin",
-});
+};
+//  CE QUI DOIT ARRIVER DANS L'ÉDITEUR : le message habillé du code
+//  des fiches. Le texte brut reste le repli, donné à copier quand
+//  l'éditeur ne répond pas.
+const MESSAGE_ATTENDU = messageEnForme(champsDuSignalement(POUR));
+const BRUT_ATTENDU = messageDeSignalement(POUR);
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (f) => readFileSync(R + f, "utf8");
@@ -363,13 +369,25 @@ const fragment = await (async () => {
     recu: (vu.ecrit ?? "").slice(0, 80),
   });
   ok("il porte le lien de la présentation", (vu.ecrit ?? "").includes(FICHE), vu.ecrit);
+  //  LE CODE DES FICHES, ET PAS UN HABILLAGE DE PLUS : `.wmf`,
+  //  `.wmf__champ` et `<y>` sont déjà dans la feuille.
+  ok(
+    "il est habillé comme une fiche",
+    (vu.ecrit ?? "").startsWith('<div class="wmf">') &&
+      (vu.ecrit ?? "").includes('<div class="wmf__champ"><y>'),
+    (vu.ecrit ?? "").slice(0, 70),
+  );
   //  LE PRÉNOM ET LE NOM SONT PRÉ-REMPLIS, le reste reste à répondre :
   //  « au clic, ça remplit juste les champs nom et prénom ».
-  ok("le prénom est pré-rempli", (vu.ecrit ?? "").includes("PRÉNOM : Erin"), vu.ecrit);
+  ok(
+    "le prénom est pré-rempli",
+    (vu.ecrit ?? "").includes("<y>PRÉNOM :</y><span>Erin</span>"),
+    (vu.ecrit ?? "").slice(0, 120),
+  );
   ok(
     "le nom de famille aussi",
-    (vu.ecrit ?? "").includes("NOM DE FAMILLE : Kavanagh"),
-    vu.ecrit,
+    (vu.ecrit ?? "").includes("<y>NOM DE FAMILLE :</y><span>Kavanagh</span>"),
+    (vu.ecrit ?? "").slice(0, 120),
   );
   //  RIEN N'EST ENVOYÉ. « Aucun robot ne poste la fiche de son
   //  personnage » : le joueur clique, notre JavaScript écrit, le
