@@ -3554,3 +3554,19 @@
   justify-content: center;
   margin-top: var(--wm-espace-20, 20px);
 }
+
+/*  ── UNE PUCE DANS UN CADRE NE SE JUSTIFIE PAS ─────────────────────
+
+    `.wm-annonce__point` est justifié, et c'est juste dans une carte
+    pleine largeur : les points y font deux ou trois lignes, et le bord
+    droit net les tient ensemble.
+
+    DANS UN `__bloc`, LA COLONNE FAIT 240 PX. Une ligne de quatre mots
+    justifiée sur 240 px écarte les espaces jusqu'à la caricature —
+    relevé sur la fiche de navigation le 30 novembre : « 02 · Le
+    contexte & la chronologie » sortait avec des trous de la largeur
+    d'un mot. La justification a besoin de mots à répartir ; dans une
+    colonne étroite il n'y en a pas assez.  */
+#modernbb .wm-annonce__bloc .wm-annonce__point {
+  text-align: left;
+}
