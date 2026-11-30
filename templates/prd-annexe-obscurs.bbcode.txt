@@ -1,0 +1,115 @@
+┌──────────────────────────────────────────────────────────────────┐
+│  MISE À JOUR PRD — l'annexe « Pokémon Obscurs »                  │
+│                                                                  │
+│  Le texte vient de /h7-organisations-pokemons-obscurs, relevé    │
+│  le 30 novembre. Il est RECOPIÉ TEL QUEL, phrase par phrase :    │
+│  rien n'a été réécrit, résumé ni reformulé.                      │
+│                                                                  │
+│  Seul ce qui est entre ⟨ ⟩ est à écrire — et c'est tout ce qui   │
+│  s'adresse à PRD plutôt qu'à tes joueuses.                       │
+│                                                                  │
+│  TROIS CHOSES À SAVOIR AVANT DE COLLER                           │
+│                                                                  │
+│  1. Tes quatre titres de l'annexe sont gardés. Les paragraphes   │
+│     sur la purification et sur l'obscurisation vivent sous       │
+│     « Obtenir un Pokémon Obscur » — c'est ainsi dans l'annexe,   │
+│     je ne t'ai pas inventé de titres. L'ancienne ébauche en      │
+│     avait deux de plus (« Purifier… », « Obscuriser… ») ; si     │
+│     tu les remets dans l'annexe, dis-le-moi et je les remets     │
+│     ici aussi.                                                   │
+│                                                                  │
+│  2. Quatre phrases sont SOUDÉES dans l'annexe — un point sans    │
+│     espace, là où un paragraphe commence :                       │
+│        « …un Pokémon pur.Toutefois, l'étouffement… »             │
+│        « …pas encore abouti.Sur le forum, les Pokémon… »         │
+│        « …son propre dresseur.En contrepartie, certaines… »      │
+│        « …du Groupe Ombre.Si vous êtes un dresseur… »            │
+│     Je les ai séparées en deux paragraphes ici. À corriger dans  │
+│     l'annexe aussi : ça se voit en ligne.                        │
+│                                                                  │
+│  3. BBCode, jamais de HTML (règle PRD), et un UP tous les        │
+│     4 jours au maximum.                                          │
+└──────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════
+  À COPIER À PARTIR D'ICI
+═══════════════════════════════════════════════════════════════════
+
+⟨une ou deux phrases à toi : ce que tu dévoiles aujourd'hui⟩
+
+[hr]
+
+[size=18][b]LES POKÉMON OBSCURS[/b][/size]
+
+Un Pokémon Obscur est un Pokémon dont la conscience a été artificiellement refermée par les membres du Groupe Ombre. Ces expérimentations visent à supprimer ses émotions et ses sentiments afin d'en faire une véritable machine de combat, incapable de reconnaître son propre dresseur. Cette altération lui confère une puissance accrue au combat, avec des dégâts augmentés de 20 % par rapport à un Pokémon pur.
+
+Toutefois, l'étouffement de ses émotions rend le Pokémon Obscur particulièrement instable. Privé de ses repères et de ses sentiments, il peut notamment se montrer agressif et aller jusqu'à s'en prendre à un humain s'il en ressent le besoin.
+
+[hr]
+
+[b]Comment les reconnaître ?[/b]
+
+Il est quasiment impossible de reconnaître un Pokémon Obscur à l'œil nu. D'un point de vue visuel, il ressemble en tout point à un Pokémon pur et rien ne permet de le distinguer. Il est toutefois arrivé qu'Emily, une jeune fille dotée d'un don de clairvoyance, parvienne à les identifier simplement en les observant. Ce don particulier n'est cependant pas jouable sur le forum. De son côté, le Professeur Syrus tente actuellement de mettre au point un détecteur d'aura plus performant que celui conçu en 2010. Pour le moment, ses recherches n'ont toutefois pas encore abouti.
+
+Sur le forum, les Pokémon Obscurs sont facilement identifiables grâce à la couleur de leur infobulle : un fond violet pour les Pokémon Obscurs et un fond vert pour les Pokémon purs. Attention cependant : cette distinction est uniquement destinée aux joueurs. En jeu, votre personnage ne dispose d'aucun moyen de les différencier à première vue.
+
+⟨LA COMPARAISON DES DEUX INFOBULLES est un visuel dans l'annexe —
+le Malosse pur à 100 % et le Malosse obscur à 120 %. Mets-en une
+capture ici : c'est le genre d'image qui fait cliquer sur le lien
+de l'annexe. [img]adresse de ta capture[/img]⟩
+
+[hr]
+
+[b]Particularités et restrictions[/b]
+
+Comme expliqué précédemment, un Pokémon Obscur voit ses dégâts d'attaque augmentés de 20 % par rapport à un Pokémon normal, afin de se rapprocher du mode Hyper/Retour présent dans les jeux. Cette puissance accrue a toutefois un prix : l'obscurisation rend le Pokémon instable et peut le pousser à adopter un comportement agressif, voire à s'en prendre à son propre dresseur.
+
+En contrepartie, certaines restrictions s'appliquent : il est impossible de faire évoluer, reproduire, vendre ou échanger un Pokémon Obscur. Il n'est pas non plus possible de lui attribuer un surnom ou de lui apprendre de nouvelles attaques par le biais de CT.
+
+[hr]
+
+[b]Obtenir un Pokémon Obscur[/b]
+
+En tant que membre du Groupe Ombre, obtenir un Pokémon Obscur peut constituer une récompense lorsque vous avez accompli suffisamment de missions pour prouver votre implication au sein de l'organisation. Ce Pokémon est généralement de type Ténèbres, mais ce n'est pas une obligation. Plus rarement, il est possible de rencontrer des Pokémon Obscurs dans les zones sauvages de Rhode. Ces rencontres restent toutefois exceptionnelles, la grande majorité de ces Pokémon étant conservée dans les laboratoires du Groupe Ombre.
+
+Si vous êtes un dresseur opposé à l'organisation, vous aurez également la possibilité de récupérer des Pokémon Obscurs en participant à des missions contre le Groupe Ombre. Votre objectif sera alors de les soustraire à son emprise et de parvenir à les purifier.
+
+Ouvrir la conscience d'un Pokémon Obscur demande du temps et de la patience. Sur le forum, sa jauge de conscience est représentée par cinq étoiles vides, visibles sur son infobulle. Votre objectif sera de gagner progressivement sa confiance afin de l'aider à retrouver ses émotions. Pour faire progresser cette jauge, deux méthodes sont possibles.
+
+La première consiste à garder votre Pokémon Obscur dans votre équipe et à le faire combattre. Après chaque combat, il gagnera une étoile supplémentaire, à condition que vous ne soyez pas membre du Groupe Ombre. La seconde méthode repose sur l'utilisation de parfums disponibles dans la boutique spéciale. Plus coûteux, ils permettent d'ouvrir la conscience de votre Pokémon de moitié ou même entièrement, selon le parfum choisi. Un RP d'au moins une page devra toutefois être rédigé pour raconter le massage et valider son utilisation.
+
+Une fois les cinq étoiles remplies, il vous suffira de signaler votre Pokémon dans le sujet dédié à la purification, au laboratoire du Professeur Syrus. Sa purification sera alors officiellement validée !
+
+En tant que membre du Groupe Ombre, certaines de vos missions consisteront à voler des Pokémon, que ce soit à d'autres joueurs ou à des PNJ. Ces Pokémon, initialement purs et parfaitement conscients, devront ensuite être confiés au laboratoire du Groupe Ombre afin d'y subir le processus d'obscurisation. Cette opération permet de refermer artificiellement leur conscience et de supprimer progressivement leurs émotions, les transformant ainsi en Pokémon Obscurs.
+
+Une fois l'opération terminée, vous obtiendrez un Pokémon Obscur dont la jauge de conscience comportera quatre étoiles pleines et une étoile vide. Vous pourrez alors poursuivre son obscurisation en le faisant combattre. Chaque combat fera perdre une étoile supplémentaire à sa jauge, rendant ainsi sa purification de plus en plus difficile. Plus la conscience du Pokémon sera refermée, plus son ancien dresseur devra fournir d'efforts pour espérer lui rendre ses émotions et le purifier.
+
+Gardez toutefois à l'esprit que le vol d'un Pokémon ne signifie pas que son histoire est terminée : son ancien dresseur pourra tenter de le retrouver et de le récupérer...
+
+[hr]
+
+[b]L'annexe en entier[/b] : ⟨lien vers /h7-organisations-pokemons-obscurs⟩
+
+[hr]
+
+[b]OÙ ON EN EST[/b]
+
+⟨l'avancement, en chiffres si possible — c'est le deuxième levier de
+réponses d'après le relevé des quinze sujets⟩
+
+[hr]
+
+[b]ON EN PARLE ?[/b]
+
+⟨une question ouverte. Il y en a une toute trouvée dans ce que tu
+viens de dévoiler : obscurcir le Pokémon volé à quelqu'un d'autre
+engage deux joueuses, et tu écris que « son ancien dresseur pourra
+tenter de le retrouver ». C'est le genre d'arbitrage dont PRD
+discute volontiers — mais pose-la avec tes mots.⟩
+
+[b]Les prévenu·es[/b] : ⟨@pseudo, @pseudo, …⟩
+⟨la phrase qui invite à s'ajouter à la liste⟩
+
+[hr]
+
+⟨crédits : PRD exige que toute création soit créditée nommément⟩

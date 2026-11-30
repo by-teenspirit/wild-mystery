@@ -162,19 +162,40 @@ export function ficheOuvreLeMessage(html: string): boolean {
   return /^<div class="wmf"[\s>]/i.test(sansEnveloppe);
 }
 
+/** Le titre et le sous-titre du message, dictés le 30 novembre :
+ *  « Titre : ma présentation est terminée. Sous-titre : informations
+ *  importantes sur mon personnage & moi. » */
+export const TITRE_DU_MESSAGE = "Ma présentation est terminée";
+export const SOUSTITRE_DU_MESSAGE = "Informations importantes sur mon personnage & moi.";
+
 /** Le message, mis en forme avec le code des fiches.
  *
  *  « Est-ce que tu peux utiliser le code des fiches pour mettre en
- *  forme, et que ce soit joli quand je poste ? » — 30 novembre.
+ *  forme, et que ce soit joli quand je poste ? » — 30 novembre, puis
+ *  « le lien = fait en un bouton joli ; ajoute un titre, sous-titre et
+ *  un contour/fond. »
  *
  *  ── RIEN DE NOUVEAU N'EST DESSINÉ ───────────────────────────────────
  *
  *  `.wmf` est la carte d'une fiche — fond terre, cadre fin, rayon —,
- *  `.wmf__champ` une ligne étiquette/valeur, et `<y>` l'étiquette en
- *  petites capitales à l'accent. Les trois sont déjà dans la feuille,
- *  déjà testées, déjà vues par les joueuses sur chaque présentation.
- *  Un signalement qui s'habille autrement aurait l'air d'un message
- *  d'un autre forum.
+ *  `.wmf__tete` la tête titre + sous-titre, `.wmf__champ` une ligne
+ *  étiquette/valeur, `<y>` l'étiquette en petites capitales à l'accent,
+ *  et `.wm-btn` le bouton du forum. Tous sont déjà dans la feuille,
+ *  déjà testés, déjà vus par les joueuses. Un signalement qui
+ *  s'habille autrement aurait l'air d'un message d'un autre forum.
+ *
+ *  `wmf--signalement` ne redessine rien non plus : elle réaffirme le
+ *  cadre et le fond de `.wmf` avec un sélecteur plus fort, parce que
+ *  le message est le seul endroit où la carte est posée dans un
+ *  `.postbody`, dont les règles du socle sont à (1,1,1).
+ *
+ *  ── LE LIEN EST UN BOUTON, ET SON TEXTE EST L'ÉTIQUETTE ─────────────
+ *
+ *  Pas une étiquette inventée : celle de `champsDuSignalement`. Si
+ *  elle change là-bas, le bouton suit, et il n'y a pas deux endroits
+ *  où lire le même mot. Le bouton reste en tête, à la place que la
+ *  liste donne au lien : c'est la seule chose sur quoi le staff
+ *  clique.
  *
  *  ── POURQUOI UN `<span>` AUTOUR DE LA VALEUR ────────────────────────
  *
@@ -191,15 +212,19 @@ export function ficheOuvreLeMessage(html: string): boolean {
  *  de `lireLeFragment`. Deux filets valent mieux qu'un quand le coût
  *  du second est quatre remplacements. */
 export function messageEnForme(champs: readonly ChampPret[]): string {
-  const lignes = champs.map((c) => {
-    const valeur = c.lien === true
-      ? `<a href="${echapper(c.valeur)}">${echapper(c.valeur)}</a>`
-      : echapper(c.valeur);
-    return `<div class="wmf__champ"><y>${echapper(c.etiquette)} ${
-      echapper(c.fin)
-    }</y><span>${valeur}</span></div>`;
-  });
-  return `<div class="wmf">${lignes.join("")}</div>`;
+  const morceaux = champs.map((c) =>
+    c.lien === true
+      ? `<div class="wm-signaler__lien"><a class="wm-btn" href="${echapper(c.valeur)}">${
+        echapper(c.etiquette)
+      }</a></div>`
+      : `<div class="wmf__champ"><y>${echapper(c.etiquette)} ${echapper(c.fin)}</y><span>${
+        echapper(c.valeur)
+      }</span></div>`
+  );
+  const tete = `<div class="wmf__tete"><div class="wmf__titre">${
+    echapper(TITRE_DU_MESSAGE)
+  }</div><div class="wmf__soustitre">${echapper(SOUSTITRE_DU_MESSAGE)}</div></div>`;
+  return `<div class="wmf wmf--signalement">${tete}${morceaux.join("")}</div>`;
 }
 
 /** Une ligne prête à mettre en forme. La même forme que

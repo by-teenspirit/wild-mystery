@@ -42172,3 +42172,35 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   }
 }
 
+/*  ── LE MESSAGE POSTÉ : TÊTE, BOUTON, CADRE ────────────────────────
+
+    « Le lien = fait en un bouton joli. Ajoute un titre, sous-titre et
+    un contour/fond. » — 30 novembre.
+
+    LA CARTE EST CELLE DES FICHES, et la tête aussi : `.wmf`,
+    `.wmf__tete`, `.wmf__titre`, `.wmf__soustitre`. Rien n'est
+    redessiné ici. Les deux règles ci-dessous ne font que deux choses
+    que la feuille des fiches ne peut pas faire pour nous.
+
+    LA PREMIÈRE RÉAFFIRME LE CADRE ET LE FOND. Le message est le seul
+    endroit où la carte est posée dans un `.postbody`, et le socle y
+    tient des règles à (1,1,1) — `#modernbb .postbody a` nous l'a déjà
+    appris deux fois cette semaine. `#modernbb .wmf.wmf--signalement`
+    est à (1,2,0) : la carte garde son cadre et son fond quelle que
+    soit la page. Les valeurs sont CELLES de `.wmf`, pas d'autres. */
+#modernbb .wmf.wmf--signalement {
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  LA SECONDE DONNE SA RANGÉE AU BOUTON. Sans elle, le `<a>` d'un
+    `.wmf` en colonne s'étire sur toute la largeur : un bouton de
+    800px de large n'est pas un bouton. La rangée le laisse à sa
+    taille, et passe à la ligne sur un téléphone. */
+#modernbb .wm-signaler__lien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+

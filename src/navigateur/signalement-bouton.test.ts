@@ -57,23 +57,69 @@ Deno.test("un fragment ne peut pas faire écrire n'importe quel lien", () => {
 });
 
 Deno.test("le message mis en forme porte le code des fiches", () => {
-  //  RIEN DE NOUVEAU N'EST DESSINÉ : `.wmf`, `.wmf__champ` et `<y>`
-  //  sont déjà dans la feuille, et les joueuses les voient sur chaque
-  //  présentation. Un signalement habillé autrement aurait l'air de
-  //  venir d'un autre forum.
+  //  RIEN DE NOUVEAU N'EST DESSINÉ : `.wmf`, `.wmf__tete`,
+  //  `.wmf__champ`, `<y>` et `.wm-btn` sont déjà dans la feuille, et
+  //  les joueuses les voient sur chaque présentation. Un signalement
+  //  habillé autrement aurait l'air de venir d'un autre forum.
   const html = messageEnForme([
     { etiquette: "LIEN DE LA PRÉSENTATION", fin: ":", valeur: "/t12-x", lien: true },
     { etiquette: "PRÉNOM", fin: ":", valeur: "Erin" },
   ]);
-  assertEquals(html.startsWith('<div class="wmf">'), true, html);
+  assertEquals(html.startsWith('<div class="wmf wmf--signalement">'), true, html);
   assertEquals(html.includes('<div class="wmf__champ"><y>PRÉNOM :</y>'), true, html);
   //  LA VALEUR EST DANS UN ÉLÉMENT : la règle de la feuille est
   //  `.wmf__champ > y + *`, elle vise l'élément qui suit l'étiquette.
   //  En texte nu, la valeur se collerait à son étiquette.
   assertEquals(html.includes("<span>Erin</span>"), true, html);
-  //  LE LIEN EST UN LIEN : c'est la seule chose qu'on attend du staff
-  //  qu'il clique.
-  assertEquals(html.includes('<a href="/t12-x">/t12-x</a>'), true, html);
+});
+
+Deno.test("le message porte le titre et le sous-titre demandés", () => {
+  //  « Ajoute un titre, sous-titre et un contour/fond. » — 30
+  //  novembre. Le contour et le fond viennent de `.wmf`, réaffirmés
+  //  par `wmf--signalement` parce que le socle tient des règles à
+  //  (1,1,1) dans un `.postbody`.
+  const html = messageEnForme([{ etiquette: "PRÉNOM", fin: ":", valeur: "Erin" }]);
+  assertEquals(
+    html.includes(
+      '<div class="wmf__tete"><div class="wmf__titre">Ma présentation est terminée</div>',
+    ),
+    true,
+    html,
+  );
+  assertEquals(
+    html.includes(
+      '<div class="wmf__soustitre">Informations importantes sur mon personnage &amp; moi.</div>',
+    ),
+    true,
+    html,
+  );
+  //  LA TÊTE EST EN PREMIER : un titre après les champs n'en est plus
+  //  un.
+  assertEquals(html.indexOf("wmf__tete") < html.indexOf("wmf__champ"), true, html);
+});
+
+Deno.test("le lien de la présentation est un bouton", () => {
+  //  « Le lien = fait en un bouton joli. » — 30 novembre. `.wm-btn`
+  //  est le bouton du forum, et `a.wm-btn` est la forme qui gagne
+  //  contre `#modernbb .postbody a` du socle.
+  const html = messageEnForme([
+    { etiquette: "LIEN DE LA PRÉSENTATION", fin: ":", valeur: "/t12-x", lien: true },
+    { etiquette: "PRÉNOM", fin: ":", valeur: "Erin" },
+  ]);
+  assertEquals(
+    html.includes(
+      '<div class="wm-signaler__lien"><a class="wm-btn" href="/t12-x">LIEN DE LA PRÉSENTATION</a></div>',
+    ),
+    true,
+    html,
+  );
+  //  LE TEXTE DU BOUTON EST L'ÉTIQUETTE DE LA LISTE, pas une
+  //  étiquette écrite ici : si elle change dans
+  //  `champsDuSignalement`, le bouton suit.
+  assertEquals(html.includes("/t12-x</a>"), false, html);
+  //  ET LE BOUTON EST EN TÊTE DES CHAMPS, à la place que la liste
+  //  donne au lien.
+  assertEquals(html.indexOf("wm-signaler__lien") < html.indexOf("wmf__champ"), true, html);
 });
 
 Deno.test("un nom ne peut pas faire sortir du balisage", () => {

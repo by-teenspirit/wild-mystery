@@ -370,12 +370,27 @@ const fragment = await (async () => {
   });
   ok("il porte le lien de la présentation", (vu.ecrit ?? "").includes(FICHE), vu.ecrit);
   //  LE CODE DES FICHES, ET PAS UN HABILLAGE DE PLUS : `.wmf`,
-  //  `.wmf__champ` et `<y>` sont déjà dans la feuille.
+  //  `.wmf__tete`, `.wmf__champ` et `<y>` sont déjà dans la feuille.
   ok(
     "il est habillé comme une fiche",
-    (vu.ecrit ?? "").startsWith('<div class="wmf">') &&
+    (vu.ecrit ?? "").startsWith('<div class="wmf wmf--signalement">') &&
       (vu.ecrit ?? "").includes('<div class="wmf__champ"><y>'),
     (vu.ecrit ?? "").slice(0, 70),
+  );
+  //  LE TITRE ET LE SOUS-TITRE, DICTÉS LE 30 NOVEMBRE.
+  ok(
+    "il porte son titre et son sous-titre",
+    (vu.ecrit ?? "").includes('<div class="wmf__titre">Ma présentation est terminée</div>') &&
+      (vu.ecrit ?? "").includes('class="wmf__soustitre">Informations importantes'),
+    (vu.ecrit ?? "").slice(0, 220),
+  );
+  //  LE LIEN EST UN BOUTON, et son texte est l'étiquette de la liste.
+  ok(
+    "le lien est un bouton",
+    (vu.ecrit ?? "").includes(
+      `<div class="wm-signaler__lien"><a class="wm-btn" href="${FICHE}">LIEN DE LA PRÉSENTATION</a></div>`,
+    ),
+    (vu.ecrit ?? "").slice(0, 320),
   );
   //  LE PRÉNOM ET LE NOM SONT PRÉ-REMPLIS, le reste reste à répondre :
   //  « au clic, ça remplit juste les champs nom et prénom ».
@@ -459,10 +474,13 @@ const fragment = await (async () => {
     textarea: document.querySelector("#text_editor_textarea").value,
   }));
   ok("l'échec est dit", vu.mot === "echec", vu);
+  //  C'EST LE TEXTE BRUT, PAS LE MESSAGE HABILLÉ : la personne va le
+  //  coller à la main dans un éditeur qui n'a pas répondu, et des
+  //  balises y arriveraient en toutes lettres.
   ok(
-    "le message est donné dans une zone à copier",
-    vu.copie.includes(FICHE),
-    vu.copie.slice(0, 80),
+    "le message brut est donné dans une zone à copier",
+    vu.copie === BRUT_ATTENDU,
+    { attendu: BRUT_ATTENDU.slice(0, 60), recu: vu.copie.slice(0, 60) },
   );
   ok("le textarea masqué n'est pas touché", vu.textarea === "", vu);
   await p.close();
@@ -599,6 +617,107 @@ console.log("\n── la mise en page tient ──");
       document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
     );
     ok(`rien ne déborde à ${largeur}`, !deborde);
+  }
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── le message posté, tel qu'on le voit ──");
+// ════════════════════════════════════════════════════════════════════
+//  ON NE REGARDE PAS LA FEUILLE, ON MESURE LA PAGE. Le message est le
+//  seul endroit où la carte des fiches est posée dans un `.postbody`,
+//  et c'est là que le socle a battu nos règles deux fois cette
+//  semaine. L'enveloppe `<div>` de Forumactif est là aussi, puisque
+//  c'est ainsi que le message arrive rendu.
+{
+  const p = await nav.newPage();
+  await p.setViewportSize({ width: 1100, height: 900 });
+  await p.setContent(`<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<title>message posté</title>
+<style>${lire("panneau-admin/jetons.css")}</style>
+<style>${lire("css/wild-mystery.css")}</style>
+<style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}</style>
+</head><body id="modernbb">
+<div class="post" id="p15740">
+  <div class="postbody"><div class="content"><div>${MESSAGE_ATTENDU}</div></div></div>
+</div>
+</body></html>`);
+
+  const lu = await p.evaluate(() => {
+    const lum = (c) => {
+      const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
+        x /= 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+    const contraste = (a, b) =>
+      Math.round(100 * ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))) / 100;
+    const carte = document.querySelector(".wmf--signalement");
+    const cc = getComputedStyle(carte);
+    const bouton = carte.querySelector("a.wm-btn");
+    const cb = getComputedStyle(bouton);
+    const titre = getComputedStyle(carte.querySelector(".wmf__titre"));
+    const soustitre = getComputedStyle(carte.querySelector(".wmf__soustitre"));
+    return {
+      cadre: cc.borderTopWidth,
+      cadreCouleur: cc.borderTopColor,
+      fond: cc.backgroundColor,
+      fondDuMessage: getComputedStyle(carte.parentElement).backgroundColor,
+      bouton: {
+        largeur: Math.round(bouton.getBoundingClientRect().width),
+        hauteur: Math.round(bouton.getBoundingClientRect().height),
+        contraste: contraste(lum(cb.color), lum(cb.backgroundColor)),
+        texte: bouton.textContent,
+      },
+      titre: {
+        taille: Math.round(parseFloat(titre.fontSize) * 10) / 10,
+        contraste: contraste(lum(titre.color), lum(cc.backgroundColor)),
+      },
+      soustitre: {
+        taille: Math.round(parseFloat(soustitre.fontSize) * 10) / 10,
+        contraste: contraste(lum(soustitre.color), lum(cc.backgroundColor)),
+      },
+      largeurDeLaCarte: Math.round(carte.getBoundingClientRect().width),
+    };
+  });
+
+  //  LE CONTOUR ET LE FOND : « ajoute un titre, sous-titre et un
+  //  contour/fond ». Un cadre de 0px ou un fond transparent veut dire
+  //  qu'une règle du socle est passée devant.
+  ok("la carte a un contour", parseFloat(lu.cadre) >= 1, lu.cadre);
+  ok(
+    "la carte a un fond, différent de celui du message",
+    lu.fond !== "rgba(0, 0, 0, 0)" && lu.fond !== lu.fondDuMessage,
+    { fond: lu.fond, message: lu.fondDuMessage },
+  );
+  //  LE BOUTON EST UN BOUTON, pas une barre de 1000px : c'est à ça que
+  //  sert `wm-signaler__lien`.
+  ok("le bouton fait 44 px de haut", lu.bouton.hauteur >= 44, lu.bouton);
+  ok(
+    "le bouton ne prend pas toute la largeur",
+    lu.bouton.largeur < lu.largeurDeLaCarte - 40,
+    lu.bouton,
+  );
+  ok(`le bouton se lit : ${lu.bouton.contraste}`, lu.bouton.contraste >= 4.5, lu.bouton);
+  ok(
+    "le bouton porte l'étiquette du lien",
+    lu.bouton.texte === "LIEN DE LA PRÉSENTATION",
+    lu.bouton.texte,
+  );
+  //  LA TÊTE : le titre est plus gros que le sous-titre, et les deux se
+  //  lisent sur le fond terre de la carte.
+  ok("le titre est plus gros que le sous-titre", lu.titre.taille > lu.soustitre.taille, lu);
+  ok(`le titre se lit : ${lu.titre.contraste}`, lu.titre.contraste >= 4.5, lu.titre);
+  ok(`le sous-titre se lit : ${lu.soustitre.contraste}`, lu.soustitre.contraste >= 4.5, lu.soustitre);
+
+  for (const largeur of [1100, 390]) {
+    await p.setViewportSize({ width: largeur, height: 900 });
+    await p.waitForTimeout(80);
+    const deborde = await p.evaluate(() =>
+      document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    );
+    ok(`le message ne déborde pas à ${largeur}`, !deborde);
   }
   await p.close();
 }
