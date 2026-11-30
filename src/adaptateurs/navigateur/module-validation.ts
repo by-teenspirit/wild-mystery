@@ -159,7 +159,7 @@ function ecrire(ed: any, texte: string): boolean {
 /** Le panneau : un champ, un mot, un bouton. */
 function panneau(
   lignes: readonly LigneDeValidation[],
-  ecrit: (lieu: string, mot: string) => void,
+  ecrit: (mot: string) => void,
 ): HTMLElement {
   const bloc = document.createElement("div");
   bloc.className = "wm-valider__panneau";
@@ -170,22 +170,11 @@ function panneau(
   //  CE QUI MANQUE EST DIT AVANT, pas après l'envoi. Un trou qu'on voit
   //  se répare ; un trou qu'on découvre dans le répertoire trois
   //  semaines plus tard ne se répare pas tout seul.
-  const manque = ceQuiManque(lignes).filter((e) => e !== "LIEU DE VIE");
+  const manque = ceQuiManque(lignes);
   dire.textContent = manque.length === 0
     ? "La fiche dit tout ce qu'il faut."
     : `La fiche ne dit pas : ${manque.join(", ").toLowerCase()}.`;
   bloc.append(dire);
-
-  const champ = document.createElement("label");
-  champ.className = "wm-valider__champ";
-  champ.textContent = "Où vit le personnage ?";
-  const lieu = document.createElement("input");
-  lieu.type = "text";
-  lieu.className = "inputbox";
-  lieu.setAttribute("data-wm-valider-lieu", "");
-  lieu.placeholder = "la fiche ne le demande nulle part";
-  champ.append(lieu);
-  bloc.append(champ);
 
   const motChamp = document.createElement("label");
   motChamp.className = "wm-valider__champ";
@@ -203,7 +192,7 @@ function panneau(
   faire.className = "wm-carnet__bouton wm-carnet__bouton--plein";
   faire.setAttribute("data-wm-valider-ecrire", "");
   faire.textContent = "Écrire le message";
-  faire.addEventListener("click", () => ecrit(lieu.value, mot.value));
+  faire.addEventListener("click", () => ecrit(mot.value));
   bloc.append(faire);
 
   return bloc;
@@ -249,24 +238,27 @@ export function poserLaValidation(doc: Document = document): void {
   const rangee = doc.createElement("div");
   rangee.className = "wm-valider";
 
+  const lignes = lignesDeValidation(fiche);
   const corps = panneau(
-    lignesDeValidation(fiche, { lieuDeVie: "" }),
-    (lieu, mot) => {
-      const lignes = lignesDeValidation(fiche, { lieuDeVie: lieu });
+    lignes,
+    (mot) => {
       const ed = editeur();
       if (ed === null) {
         dit.textContent =
           "L'éditeur n'a pas répondu. Recharge la page, ou écris le message à la main.";
         return;
       }
-      if (!ecrire(ed, messageDeValidation(lignes, mot))) {
+      if (!ecrire(ed, messageDeValidation(mot))) {
         dit.textContent = "Le message n'a pas pu être écrit.";
         return;
       }
+      //  CE QUI MANQUE DANS LA FICHE EST REDIT APRÈS L'ÉCRITURE, parce
+      //  que c'est le dernier moment où on peut encore aller demander
+      //  au joueur avant que la relève recense un trou.
       const reste = ceQuiManque(lignes);
       dit.textContent = reste.length === 0
         ? "Message écrit. Relis-le et envoie."
-        : `Message écrit, mais il reste à compléter : ${reste.join(", ").toLowerCase()}.`;
+        : `Message écrit. La fiche ne dit toujours pas : ${reste.join(", ").toLowerCase()}.`;
     },
   );
   corps.hidden = true;

@@ -206,7 +206,6 @@ console.log("\n── le message écrit ──");
 {
   const p = await monter(pageDuSujet({ niveau: 1 }));
   await p.click("[data-wm-valider]");
-  await p.fill("[data-wm-valider-lieu]", "Pyrite");
   await p.fill("[data-wm-valider-mot]", "Bienvenue parmi nous !");
   await p.click("[data-wm-valider-ecrire]");
   await p.waitForTimeout(200);
@@ -218,23 +217,12 @@ console.log("\n── le message écrit ──");
   }));
   const e = vu.ecrit ?? "";
   ok("l'éditeur est rempli", e.length > 0, e.slice(0, 60));
-  //  LA FICHE A BIEN ÉTÉ RELUE : ces valeurs ne sont écrites nulle
-  //  part dans le module, elles viennent du message posté.
-  ok("le nom vient de la fiche", e.includes("Jake Dalziel"), e.slice(0, 200));
-  ok("le métier aussi", e.includes("Pêcheur"), e.slice(0, 400));
-  ok("l'origine aussi", e.includes("Port-Amarée, Rhode"), e.slice(0, 400));
-  ok("le groupe aussi", e.includes("doux"), e.slice(0, 400));
-  //  LE STARTER EN ENTIER : espèce, surnom ET talent. C'est
-  //  exactement ce que `valider_le_personnage` ne sait pas encore
-  //  prendre, et ce qu'elle devra prendre.
-  ok(
-    "le starter arrive entier",
-    e.includes("Malosse") && e.includes("Suie") && e.includes("Flamme"),
-    e.slice(0, 500),
-  );
-  //  LE LIEU DE VIE EST LA SEULE CHOSE QUE LE STAFF A TAPÉE.
-  ok("le lieu de vie est celui qu'on a tapé", e.includes("Pyrite"), e.slice(0, 500));
-  ok("le mot du staff y est", e.includes("Bienvenue parmi nous !"), e.slice(0, 300));
+  //  LE MESSAGE EST COURT, ET C'EST LE POINT. Le récapitulatif a été
+  //  retiré le 30 novembre : il ne servait à aucune machine, et le
+  //  staff ne recape pas. Ce contrôle garde cette brièveté, qui est
+  //  exactement ce qui se reperd tout seul.
+  ok("le message ne recense pas", !e.includes("Pêcheur") && !e.includes("Malosse"), e);
+  ok("le mot du staff y est", e.includes("Bienvenue parmi nous !"), e);
   //  LE BLOC, EN TOUTES LETTRES : c'est lui que la relève lira.
   ok("le bloc est écrit en clair", e.includes("[[WM-ACTION:valider]]"), e.slice(-80));
   //  ET RIEN N'EST PARTI. « Aucun robot ne poste » : le staff relit et
@@ -262,13 +250,16 @@ console.log("\n── le message écrit ──");
     resultat: document.querySelector("[data-wm-valider-resultat]")?.textContent ?? "",
   }));
   ok(
-    "le message s'écrit même incomplet",
-    vu.ecrit.includes("Jake Dalziel"),
-    vu.ecrit.slice(0, 80),
+    "le message s'écrit sans qu'on tape quoi que ce soit",
+    vu.ecrit.includes("[[WM-ACTION:valider]]"),
+    vu.ecrit,
   );
+  //  LA FICHE DE CE HARNAIS EST COMPLÈTE, donc le panneau doit dire
+  //  que tout va bien. Un panneau qui crie au trou sur une fiche
+  //  pleine serait pire qu'un silence : on cesserait de le lire.
   ok(
-    "et ce qui reste à compléter est nommé",
-    /lieu de vie/i.test(vu.resultat),
+    "et l'état de la fiche est annoncé",
+    /relis/i.test(vu.resultat),
     vu.resultat,
   );
   await p.close();
@@ -296,7 +287,7 @@ console.log("\n── la mise en page tient ──");
       return 0.2126 * r + 0.7152 * v + 0.0722 * b;
     };
     const b = document.querySelector("[data-wm-valider]");
-    const champ = document.querySelector("[data-wm-valider-lieu]");
+    const champ = document.querySelector("[data-wm-valider-mot]");
     const cs = getComputedStyle(b);
     const [x, y] = [lum(cs.color), lum(cs.backgroundColor)];
     return {

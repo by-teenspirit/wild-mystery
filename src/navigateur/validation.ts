@@ -39,14 +39,35 @@
 //  forum » (doc 96). Une décision humaine ne s'automatise pas, elle se
 //  place au bon endroit.
 //
+//  ── ET PAS DE RÉCAPITULATIF NON PLUS ────────────────────────────────
+//
+//  « On ne recap pas les informations du joueur normalement quand on
+//  valide sa fiche. Est-ce que, si on fait ça, ça permet de remplir le
+//  répertoire, la trainer card, son carnet ? » — 30 novembre.
+//
+//  NON, ET C'ÉTAIT LA BONNE QUESTION. Vérifié fonction par fonction :
+//  `carte_dresseur()` ne lit rien de la fiche — pseudo, groupe, palier,
+//  pokédollars, badges et équipe viennent tous de la base. Le pokédex
+//  et l'équipe sont déjà branchés par le `starter` de la 0043. Le
+//  carnet dépend du courriel, que personne d'autre qu'elle ne peut
+//  certifier. Seul le répertoire a besoin des champs de la fiche — et
+//  la relève ira les lire dans la fiche, pas dans une copie.
+//
+//  Le récapitulatif ne servait donc qu'à faire relire un humain, et ce
+//  n'est pas l'habitude du staff. Il est retiré du message. CE QU'IL
+//  APPORTAIT DE VRAIMENT UTILE RESTE : le panneau dit ce que la fiche
+//  ne dit pas, AVANT d'écrire, là où ça se répare.
+//
+//  ── ET LE LIEU DE VIE RESTE DANS LE SIGNALEMENT ─────────────────────
+//
+//  Il y est déjà : le formulaire de t50 le demande au joueur, qui est
+//  le mieux placé pour le savoir. Le demander une seconde fois au staff
+//  serait lui faire recopier une réponse qu'il a sous les yeux.
+//
 //  ── CE QU'IL PORTE DONC ─────────────────────────────────────────────
 //
-//  Trois choses, et c'est tout :
-//
-//  · le verbe, pour que la relève sache qu'il s'agit d'une validation ;
-//  · le LIEU DE VIE, parce que la fiche ne le demande nulle part — et
-//    c'est celui du personnage, pas de la joueuse : public sans gêne ;
-//  · ce que le staff veut dire, en toutes lettres.
+//  Deux choses, et c'est tout : le verbe, pour que la relève sache
+//  qu'il y a quelqu'un à recenser, et ce que le staff veut dire.
 // ════════════════════════════════════════════════════════════════════
 
 import type { Fiche } from "./fiche.ts";
@@ -68,14 +89,6 @@ export const VERBE = "valider";
 export function blocDeValidation(): string {
   return `[[WM-ACTION:${VERBE}]]`;
 }
-
-/** Ce que le staff ajoute de sa main, parce que la fiche ne le dit pas. */
-export type ComplementDuStaff = {
-  /** Où vit le personnage. La fiche demande la ville d'ORIGINE, jamais
-   *  où il habite aujourd'hui — et le répertoire a une colonne pour
-   *  ça. C'est la seule donnée du recensement qui n'a aucune source. */
-  readonly lieuDeVie: string;
-};
 
 /** Une ligne du message : son étiquette, et ce qu'elle contient. */
 export type LigneDeValidation = {
@@ -103,10 +116,7 @@ const A_REMPLIR = "à compléter";
  *
  *  C'est le même raisonnement que le signalement : on montre pour faire
  *  relire, pas pour faire joli. */
-export function lignesDeValidation(
-  f: Fiche,
-  c: ComplementDuStaff,
-): LigneDeValidation[] {
+export function lignesDeValidation(f: Fiche): LigneDeValidation[] {
   const dit = (v: string | undefined): string => {
     const t = (v ?? "").trim();
     return t === "" ? A_REMPLIR : t;
@@ -121,7 +131,6 @@ export function lignesDeValidation(
     ligne("GROUPE", f.joueur["j-groupe"]),
     ligne("ÂGE", f.identite.naissance),
     ligne("ORIGINE", f.identite.origine),
-    ligne("LIEU DE VIE", c.lieuDeVie),
     ligne("STATUT", f.identite.statut),
     ligne("MÉTIER", f.identite.metier),
     ligne("AVATAR", f.avatar),
@@ -157,47 +166,33 @@ export function ceQuiManque(lignes: readonly LigneDeValidation[]): string[] {
  *  écrit déjà à la main. */
 export const TITRE = "Présentation validée";
 
-/** Le message, habillé du code des fiches.
- *
- *  ── LES MÊMES BRIQUES QUE LE SIGNALEMENT ────────────────────────────
- *
- *  `.wmf`, `.wmf__tete`, `.wmf__champ` et `<y>`. Elles sont dans la
- *  feuille, vues sur chaque présentation, et le signalement les emploie
- *  déjà pour la même raison : un message du staff qui s'habille
- *  autrement aurait l'air de venir d'ailleurs.
- *
- *  ── LE BLOC EST EN DERNIER, ET EN TEXTE ─────────────────────────────
- *
- *  Pas caché, pas dans un attribut : en toutes lettres, à la fin. C'est
- *  ce qui le rend relisable dans dix ans, et c'est la règle qu'on tient
- *  depuis `[cloture]` — « Forumactif ne connaît pas cette balise, donc
- *  elle traverse l'éditeur sans être transformée ».
- *
- *  ── CE QUI MANQUE EST ÉCRIT COMME MANQUANT ──────────────────────────
- *
- *  Une ligne « à compléter » part dans le message si le staff l'envoie
- *  sans la remplir. C'est voulu : un trou qu'on voit se répare, un trou
- *  qu'on masque se découvre dans le répertoire trois semaines plus
- *  tard. Le bouton le dit avant d'envoyer, et le message le dit après.
- */
-export function messageDeValidation(
-  lignes: readonly LigneDeValidation[],
-  mot = "",
-): string {
-  const tete = `<div class="wmf__tete"><div class="wmf__titre">${echapper(TITRE)}</div></div>`;
-  const champs = lignes.map((l) =>
-    `<div class="wmf__champ"><y>${echapper(l.etiquette)} :</y><span>${
-      echapper(l.valeur)
-    }</span></div>`
-  ).join("");
-  const phrase = mot.trim() === "" ? "" : `<p class="wmf__mot">${echapper(mot.trim())}</p>`;
-  return `<div class="wmf wmf--validation">${tete}${phrase}${champs}<p class="wmf__bloc">${blocDeValidation()}</p></div>`;
-}
-
 function echapper(t: string): string {
   return t
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/** Le message, tel que le bouton l'écrit.
+ *
+ *  ── CE QU'IL N'Y A PAS DEDANS ───────────────────────────────────────
+ *
+ *  Pas de récapitulatif : il ne servait à aucune machine (voir
+ *  l'en-tête), et le staff ne recape pas. Pas de lieu de vie : il est
+ *  déjà dans le signalement du joueur. Pas de courriel : le sujet est
+ *  public.
+ *
+ *  Reste le mot du staff, s'il en a un, et le bloc. C'est peu, et
+ *  c'est exactement ce qui sert.
+ *
+ *  ── LE BLOC EST EN TEXTE, EN DERNIER ────────────────────────────────
+ *
+ *  Pas caché, pas dans un attribut. C'est la règle tenue depuis
+ *  `[cloture]` : « Forumactif ne connaît pas cette balise, donc elle
+ *  traverse l'éditeur sans être transformée », et elle reste lisible
+ *  dans l'archive dix ans plus tard. */
+export function messageDeValidation(mot = ""): string {
+  const phrase = mot.trim();
+  return phrase === "" ? blocDeValidation() : `${phrase}\n\n${blocDeValidation()}`;
 }
