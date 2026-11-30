@@ -1,3 +1,27 @@
+<!-- ══════════════════════════════════════════════════════════════════
+     LE PANNEAU DU STAFF — à coller dans un sujet de /f106-gestion.
+
+     LE TITRE ET L'EXPLICATION SONT ICI, PAS DANS LE CODE. Le module
+     remplace tout le contenu de <div data-wm-staff> quand il se pose ;
+     ce qui est écrit AUTOUR lui survit, et reste modifiable depuis
+     l'éditeur du forum sans toucher au dépôt.
+
+     Posé le 30 novembre : le panneau seul n'était qu'un champ de
+     recherche posé sur une page vide, sans un mot disant à quoi il
+     sert ni ce qu'on est censé y taper.
+
+     LA SECTION CACHÉE N'EST PAS LA SÉCURITÉ. /f106-gestion ne montre
+     rien aux invités, et c'est bien ; mais ce qui protège vraiment est
+     est_staff(), côté base, qui refuse l'appel quelle que soit la page
+     d'où il part.
+     ══════════════════════════════════════════════════════════════════ -->
+
+
+<div class="wm-annonce wm-annonce--sable">
+<h2 class="wm-annonce__titre">Panneau du staff</h2>
+<p class="wm-annonce__texte">Pour décerner une médaille à la main. Tape le numéro de membre de la personne — <span class="wm-annonce__touche">4</span>, <span class="wm-annonce__touche">/u4</span> ou l'adresse entière de son profil — et le panneau liste ce qu'elle a déjà, et ce qui lui reste à recevoir.</p>
+<p class="wm-annonce__texte">Seules les médailles <strong>sans compteur</strong> apparaissent : les autres tombent toutes seules à la relève, à la date où la condition a été remplie. Décerner verse les pokédollars et les objets dans la foulée, et ne se défait pas.</p>
 <div class="wm-staff" data-wm-staff>
-  <p class="wm-staff__mot">Le panneau se charge…</p>
+<p class="wm-staff__mot">Le panneau se charge…</p>
+</div>
 </div>

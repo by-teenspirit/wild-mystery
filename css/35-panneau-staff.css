@@ -215,3 +215,16 @@
   margin-left: auto;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
+
+/*  ── DANS UNE ANNONCE, LE PANNEAU PERD SON CADRE ───────────────────
+
+    Depuis le 30 novembre, le gabarit à coller enveloppe le panneau
+    dans une annonce qui porte son titre et son mode d'emploi. Les
+    deux ont un cadre et un fond : empilés, ça fait une carte dans une
+    carte, et le regard cherche ce que signifie la seconde. Celle du
+    dedans s'efface ; celle du dehors tient tout. */
+#modernbb .wm-annonce .wm-staff {
+  padding: 0;
+  border: 0;
+  background: none;
+}

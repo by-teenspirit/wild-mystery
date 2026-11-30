@@ -41392,17 +41392,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   r: 9.5;
 }
 
-/*  ── UNE MISSION PAS ENCORE ÉCRITE ─────────────────────────────────
-
-    L'onglet des missions est un gabarit : les lignes vides disent ce
-    qui reste à écrire. Sans marque, elles ne diraient rien du tout —
-    une liste vide ressemble à une liste. */
-#modernbb .wm-paliers__objectif[data-wm-vide]::after {
-  color: var(--wm-texte-pale, #69564c);
-  content: "à écrire";
-  font-style: italic;
-}
-
 /*  ══════════════════════════════════════════════════════════════════
     34 · LES MÉDAILLES
 
@@ -41906,5 +41895,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-staff__par {
   margin-left: auto;
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/*  ── DANS UNE ANNONCE, LE PANNEAU PERD SON CADRE ───────────────────
+
+    Depuis le 30 novembre, le gabarit à coller enveloppe le panneau
+    dans une annonce qui porte son titre et son mode d'emploi. Les
+    deux ont un cadre et un fond : empilés, ça fait une carte dans une
+    carte, et le regard cherche ce que signifie la seconde. Celle du
+    dedans s'efface ; celle du dehors tient tout. */
+#modernbb .wm-annonce .wm-staff {
+  padding: 0;
+  border: 0;
+  background: none;
 }
 

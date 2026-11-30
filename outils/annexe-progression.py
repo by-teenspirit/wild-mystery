@@ -341,52 +341,48 @@ def onglet_des_paliers(arbre):
     )
 
 
-def onglet_des_missions(arbre):
-    """L'onglet des missions : SIX BLOCS VIDES, et c'est tout.
+def onglet_des_missions(_arbre):
+    """L'onglet des missions : UN GABARIT DE TEXTE, rien d'autre.
 
-    « Pour chaque groupe, les missions on les écrira nous-mêmes et
-    elles changeront pour chaque personne. Le fonctionnement est écrit
-    ailleurs, garde simplement des blocs de base qu'on remplira. »
-    — 28 novembre.
+    « On explique seulement à quoi servent les missions. Donc pas de
+    cases "à écrire". Pas de maisons, pas de paliers. Juste un gabarit
+    de texte habituel. » — 30 novembre.
 
-    DEUX CHOSES NE SONT DONC PAS ICI, et leur absence est le contenu :
+    TROIS CHOSES NE SONT DONC PAS ICI :
 
-    · le mode d'emploi des missions, qui vit déjà dans une autre
-      annexe — le recopier ici en ferait deux textes à tenir d'accord,
-      c'est-à-dire un texte qui dérive ;
-    · les douze missions de la V1, qui n'ont plus cours : elles
-      changent d'une personne à l'autre, donc une liste figée dans une
-      annexe serait fausse pour presque tout le monde.
+    · les douze missions de la V1 — elles changent d'une personne à
+      l'autre, donc une liste figée serait fausse pour presque tout
+      le monde ;
+    · le découpage par maison et par palier — c'est le sujet de
+      l'onglet d'à côté, pas de celui-ci ;
+    · le texte lui-même, qui s'écrit à la main dans l'éditeur du
+      forum.
 
-    Ce qui reste est le GABARIT : une section par maison, deux paliers
-    chacune, et des cases à remplir. Elles sont marquées, pour qu'on
-    voie d'un coup d'œil ce qui reste à écrire plutôt que de lire une
-    page qui a l'air finie."""
+    Ce qui reste est la BRIQUE ORDINAIRE des annexes : des cartes,
+    leur titre, leurs paragraphes. Les deux titres posés sont une
+    charpente, pas une proposition de contenu — à renommer.
+
+    L'ARGUMENT N'EST PLUS LU, et c'est voulu : cet onglet ne dépend
+    plus de `data/arbre.json`. Il est gardé dans la signature parce
+    que `corps()` appelle les trois onglets de la même façon."""
     return (
         '<div class="wm-paliers">'
         "<!-- ═══════════════════════════════════════════════════════\n"
-        "     VOS MISSIONS ICI. Une par ligne, dans le bloc du palier\n"
-        "     et de la maison qui va bien. Les lignes vides se voient\n"
-        "     sur la page : elles disent ce qui reste à écrire.\n"
+        "     LE TEXTE DES MISSIONS S'ÉCRIT ICI.\n"
+        "     Une carte par idée. Renommer les titres, remplacer les\n"
+        "     paragraphes. Pour une liste, <ul class=\"wm-tirets\"> :\n"
+        "     le tiret est posé par la feuille, ne pas le réécrire.\n"
         "     ═══════════════════════════════════════════════════════ -->"
-        + "".join(
-            '<section class="wm-paliers__branche" data-wm-maison="{clef}">'
-            '<h3 class="wm-paliers__nom" data-wm-maison="{clef}">{nom}</h3>'
-            "{blocs}</section>".format(
-                clef=m["clef"], nom=E(m["nom"]),
-                blocs="".join(
-                    '<div class="wm-paliers__bloc" data-wm-genre="mission">'
-                    '<p class="wm-paliers__bloc-titre">PALIER {p}</p>'
-                    '<ul class="wm-paliers__liste">'
-                    '<li class="wm-paliers__objectif" data-wm-vide></li>'
-                    '<li class="wm-paliers__objectif" data-wm-vide></li>'
-                    "</ul></div>".format(p=p)
-                    for p in ("2", "3")
-                ),
-            )
-            for m in arbre["branches"]
-        )
-        + "</div>"
+        '<div class="wm-annexe__blocs">'
+        '<div class="wm-annexe__carte">'
+        '<h2 class="wm-annexe__carte-titre">À quoi sert une mission</h2>'
+        '<div class="wm-paras"><p>À compléter.</p></div>'
+        "</div>"
+        '<div class="wm-annexe__carte">'
+        '<h2 class="wm-annexe__carte-titre">Comment on en reçoit une</h2>'
+        '<div class="wm-paras"><p>À compléter.</p></div>'
+        "</div>"
+        "</div></div>"
     )
 
 

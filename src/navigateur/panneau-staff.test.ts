@@ -40,10 +40,13 @@ Deno.test("ce qui n'est pas un numéro de membre est refusé", () => {
 Deno.test("un refus de la base devient une phrase", () => {
   //  Un refus qu'on ne comprend pas se retente, ce qui est exactement
   //  ce qu'il ne faut pas faire avec un bouton qui verse de l'argent.
-  assertEquals(
-    enClair("PAS_STAFF"),
-    "Ce compte n'est pas dans le groupe Administrateurs du forum.",
-  );
+  //  PAS_STAFF A DEUX CAUSES et la phrase doit nommer les deux : un
+  //  compte hors du groupe, ou un groupe pas encore recopié par la
+  //  relève. Le 30 novembre, la seconde a envoyé chercher la panne
+  //  du mauvais côté pendant un moment.
+  const refus = enClair("PAS_STAFF");
+  assertEquals(refus.includes("Administrateurs"), true, refus);
+  assertEquals(refus.includes("relève"), true, refus);
   assertEquals(
     enClair("JOUEUR_INCONNU"),
     "Aucun personnage validé ne porte ce numéro de membre.",

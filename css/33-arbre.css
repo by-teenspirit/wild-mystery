@@ -682,14 +682,3 @@
 #modernbb .wm-paliers__perle:hover {
   r: 9.5;
 }
-
-/*  ── UNE MISSION PAS ENCORE ÉCRITE ─────────────────────────────────
-
-    L'onglet des missions est un gabarit : les lignes vides disent ce
-    qui reste à écrire. Sans marque, elles ne diraient rien du tout —
-    une liste vide ressemble à une liste. */
-#modernbb .wm-paliers__objectif[data-wm-vide]::after {
-  color: var(--wm-texte-pale, #69564c);
-  content: "à écrire";
-  font-style: italic;
-}

@@ -77,7 +77,15 @@ export function numeroDeMembre(saisi: string): number | null {
 export function enClair(code: string): string {
   switch (code) {
     case "PAS_STAFF":
-      return "Ce compte n'est pas dans le groupe Administrateurs du forum.";
+      //  DEUX CAUSES, ET LA SECONDE EST LA PLUS FRÉQUENTE AU DÉBUT.
+      //  Vu le 30 novembre : le panneau refusait un compte qui EST
+      //  dans le groupe Administrateurs, parce que la relève n'avait
+      //  pas encore recopié le groupe dans la base. La phrase
+      //  n'accusait que la première cause, et envoyait chercher la
+      //  panne du mauvais côté.
+      return "Ce compte n'est pas reconnu comme staff. Soit il n'est pas " +
+        "dans le groupe Administrateurs du forum, soit la relève n'a pas " +
+        "encore recopié le groupe — elle le fait chaque nuit.";
     case "JOUEUR_INCONNU":
       return "Aucun personnage validé ne porte ce numéro de membre.";
     case "FORUM_USER_ID_MANQUANT":

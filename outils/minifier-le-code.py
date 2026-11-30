@@ -92,6 +92,7 @@ GABARITS = (
     "valider-un-membre.*.html",
     "obscurs-deux-infobulles.*.html",
     "informations-sur-les-presentations.*.html",
+    "panneau-staff.*.html",
 )
 
 
