@@ -3625,3 +3625,18 @@
 #modernbb .wm-annonce--sable .wm-annonce__copie {
   background: var(--wm-fond-surface, #fffbf7);
 }
+
+/*  ── UNE FICHE MONTRÉE DANS UNE ANNONCE ────────────────────────────
+
+    L'aperçu d'un gabarit — « voilà ce que ça donne une fois posté » —
+    pose une `.wmf` À L'INTÉRIEUR d'une annonce. Les deux prennent
+    `fond-terre` : même couleur, et on retombe sur la carte creuse
+    qu'on vient de corriger, un étage plus bas.
+
+    ELLE REDESCEND DONC D'UN CRAN, comme `__bloc` le fait déjà. Le
+    message en `fond-surface`, l'annonce en `fond-terre`, la fiche
+    dedans en `fond-surface` : chaque niveau se détache du précédent,
+    et l'alternance se poursuit aussi loin qu'on imbrique. */
+#modernbb .wm-annonce .wmf {
+  background: var(--wm-fond-surface, #fffbf7);
+}

@@ -714,6 +714,16 @@ const notif = await p.evaluate(() => {
     //  tombe à 238. Le libellé le plus long fait 56 caractères : il
     //  lui faut de quoi tenir sur deux lignes, pas quatre.
     colonneLibelle: Math.round(premiere.cells[0].getBoundingClientRect().width),
+    largeurTable: Math.round(t.getBoundingClientRect().width),
+    //  LA BOÎTE DE CONTENU DU CADRE, pas sa boîte de bordure : le
+    //  `<fieldset>` a un rembourrage, et une table à 100 % s'arrête
+    //  dedans. Comparer aux deux bords ferait échouer un plein qui
+    //  est plein.
+    largeurDuCadre: Math.round(t.parentElement.clientWidth) -
+      Math.round(
+        parseFloat(getComputedStyle(t.parentElement).paddingLeft) +
+          parseFloat(getComputedStyle(t.parentElement).paddingRight),
+      ),
     lignesDuPlusLong: (() => {
       const c = [...t.querySelectorAll("tbody td:first-child")]
         .sort((a, b) => b.textContent.trim().length - a.textContent.trim().length)[0];
@@ -755,16 +765,63 @@ dire(
   notif.colonneLibelle >= 360,
   `${notif.colonneLibelle} px`,
 );
+//  ── ET LA LISTE PREND TOUTE LA LARGEUR ──────────────────────────
+//
+//  « Fais en sorte que le tableau prenne toute la largeur » — 30
+//  novembre. La borne de 640 px saute ; on mesure qu'elle ne revient
+//  pas par une autre porte.
+dire(
+  "LA LISTE PREND TOUTE LA LARGEUR DE SON CADRE",
+  notif.largeurTable >= notif.largeurDuCadre - 2,
+  `${notif.largeurTable} px dans ${notif.largeurDuCadre} px`,
+);
+//  CE QUI REMPLACE LA BORNE : la rangée s'éclaire au survol, sinon
+//  la case est trop loin de son libellé pour qu'on tienne la ligne.
+//  LE SURVOL SE MESURE AVEC UN VRAI POINTEUR, pas dans un
+//  `evaluate` : `:hover` ne s'applique pas à un élément qu'on n'a pas
+//  survolé. C'est la leçon du bouton « Chercher » du panneau staff,
+//  sorti blanc sur sable au survol seulement, et qu'aucune capture ne
+//  montrait.
+{
+  const auRepos = await p.evaluate(() =>
+    getComputedStyle(document.querySelector("#checkboxes tbody tr td")).backgroundColor
+  );
+  await p.hover("#checkboxes tbody tr td");
+  await p.waitForTimeout(80);
+  const survol = await p.evaluate(() =>
+    getComputedStyle(document.querySelector("#checkboxes tbody tr td")).backgroundColor
+  );
+  dire(
+    "et la rangée s'éclaire au survol, pour tenir la ligne",
+    survol !== auRepos,
+    `${auRepos} → ${survol}`,
+  );
+}
 dire(
   "et le libellé le plus long tient sur deux lignes au plus",
   notif.lignesDuPlusLong <= 2,
   `${notif.lignesDuPlusLong} lignes`,
 );
 
+//  ── CE CONTRÔLE A CHANGÉ DE FORME LE 30 NOVEMBRE ────────────────
+//
+//  Il exigeait moins de 440 px entre le libellé et sa case, et c'est
+//  ce qui justifiait la borne de largeur posée le 9 novembre — 924 px
+//  mesurés ce jour-là, et l'œil qui ne faisait pas le trajet.
+//
+//  « Fais en sorte que le tableau prenne toute la largeur. » La borne
+//  saute, donc l'écart revient : 933 px mesurés. Ce n'est pas une
+//  régression, c'est son choix, et un contrôle qui contredirait la
+//  consigne serait un contrôle à supprimer tous les mois.
+//
+//  CE QUI RESTE GARDÉ, C'EST LE BUT, pas le moyen : on doit pouvoir
+//  tenir la ligne du libellé jusqu'à sa case. Le survol le fait, et
+//  c'est lui qu'on mesure maintenant, juste au-dessus. On garde
+//  quand même l'écart sous les yeux, pour savoir ce qu'il vaut.
 dire(
-  "LA CASE EST PRÈS DE CE QU'ELLE DÉCIDE — 924 px sur la page servie",
-  notif.ecart < 440,
-  `${notif.ecart} px entre le libellé et la case`,
+  `l'écart libellé → case vaut ${notif.ecart} px, et c'est le survol qui le couvre`,
+  true,
+  `${notif.ecart} px`,
 );
 dire(
   "LA CIBLE FAIT 44 PX DE HAUT — 13 × 13 au départ",

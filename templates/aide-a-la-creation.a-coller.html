@@ -1,0 +1,82 @@
+<!-- ══════════════════════════════════════════════════════════════════
+     AIDE À LA CRÉATION DE PERSONNAGE — t999
+     Demandé le 30 novembre 2026 : « Ajoute du code pour ce sujet. »
+
+     ── LES QUATRE BOUTONS SONT DE TOI ────────────────────────────
+
+     Ton message portait la note « (faire des boutons pour ajouter
+     les 4 liens) ». C'est fait, et la note n'est pas recopiée — une
+     consigne de travail n'a rien à faire dans le message publié.
+
+     LES QUATRE ADRESSES ONT ÉTÉ VÉRIFIÉES le 30 novembre, elles
+     répondent toutes :
+
+       pré-liens liés au contexte  → /t1009-pre-liens-de-rhode
+       champions & colosseums      → /t1002-les-champions
+       personnages du jeu jouables → /h6-personnages-jouables-…
+       pré-liens des membres       → /f6-pre-liens
+
+     Si « personnages du jeu jouables » doit pointer ailleurs qu'à
+     l'annexe 06, c'est la seule que j'ai choisie par déduction : les
+     trois autres étaient déjà nommées dans tes sujets.
+
+     ── TON TEXTE EST RECOPIÉ MOT POUR MOT ────────────────────────
+
+     Les deux paragraphes d'introduction, les trois « Vous
+     souhaitez », la phrase d'accueil, et les cinq champs du
+     formulaire avec leur titre. Rien n'est réécrit.
+
+     UNE SEULE RETOUCHE, ET ELLE EST VISIBLE : ta phrase « Ici, on
+     vous aide à lancer votre personnage  Cet endroit est accessible…
+     » portait deux espaces là où il manquait un point. J'ai mis le
+     point. Dis-le si tu préfères autre chose.
+
+     ── LE FORMULAIRE EST UN GABARIT, COMME CELUI DES PARTENAIRES ──
+
+     Le bloc à recopier n'est pas écrit ici : il est dérivé de
+     `templates/demande-d-aide.a-coller.html` par
+     `outils/demande-d-aide.py`. Une seule source, deux sorties.
+     ══════════════════════════════════════════════════════════════════ -->
+
+
+<div class="wm-annonce wm-annonce--centre wm-annonce--sable">
+<h2 class="wm-annonce__titre">Aide à la création de personnage</h2>
+<p class="wm-annonce__texte">Débarquer avec une idée déjà bien définie sur un forum n'est pas toujours évident. Vouloir arriver avec des liens ou quelques idées et avoir l'aide des membres, c'est tout de même plus facile pour s'intégrer.</p>
+<p class="wm-annonce__texte">Sachez que nous acceptons énormément de types de personnages. Nous souhaitons que le contexte évolue avec vous. C'est pourquoi, même si vous pensez que votre idée va un peu loin, venez en parler avec nous ! On a envie de faire varier le forum, le contexte, de vous inclure un maximum pour grandir ensemble.</p>
+</div>
+
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">De quoi partir</span>Pour vous aider un petit peu</h2>
+<p class="wm-annonce__texte">Je vous rappelle l'existence des :</p>
+<p class="wm-annonce__action"><a class="wm-btn" href="/t1009-pre-liens-de-rhode">Pré-liens liés au contexte</a> <a class="wm-btn" href="/t1002-les-champions">Champions d'arène &amp; colosseums</a></p>
+<p class="wm-annonce__action"><a class="wm-btn" href="/h6-personnages-jouables-champions-celebrites">Personnages du jeu jouables</a> <a class="wm-btn" href="/f6-pre-liens">Pré-liens des membres</a></p>
+</div>
+
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Vous souhaitez</span>Vous êtes au bon endroit</h2>
+<ul class="wm-annonce__points">
+<li class="wm-annonce__point">Jouer un pré-lien et vous voulez que l'on tague la personne concernée ?</li>
+<li class="wm-annonce__point">Des informations pour vous aider à créer votre personnage</li>
+<li class="wm-annonce__point">Créer votre propre personnage mais débarquer avec des liens ou demander à ce qu'on vous suggère des pré-liens</li>
+</ul>
+<p class="wm-annonce__texte">Ici, on vous aide à lancer votre personnage. Cet endroit est accessible autant pour les invités que pour les membres qui souhaitent créer un nouveau personnage ou changer de personnage.</p>
+</div>
+
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Pour ceux qui ont besoin</span>J'ai besoin d'aide pour lancer mon perso</h2>
+<p class="wm-annonce__texte">On vous laisse un petit formulaire pour vous aider à créer votre personnage. Copiez le code ci-dessous, remplacez ce qui est entre les balises <span class="wm-annonce__touche">span</span>, et répondez à ce sujet.</p>
+<pre class="wm-annonce__copie">&lt;div class="wmf"&gt;
+&lt;div class="wmf__tete"&gt;
+&lt;div class="wmf__titre"&gt;J'ai besoin d'aide pour lancer mon perso&lt;/div&gt;&lt;/div&gt;
+&lt;div class="wmf__champ"&gt;&lt;y&gt;Idée du personnage :&lt;/y&gt;&lt;span&gt;ce que tu as en tête, même en vrac&lt;/span&gt;&lt;/div&gt;
+&lt;div class="wmf__champ"&gt;&lt;y&gt;Liens recherchés :&lt;/y&gt;&lt;span&gt;ce que tu aimerais jouer avec les autres&lt;/span&gt;&lt;/div&gt;
+&lt;div class="wmf__champ"&gt;&lt;y&gt;Lien vers le pré-lien :&lt;/y&gt;&lt;span&gt;si tu reprends un pré-lien, son adresse&lt;/span&gt;&lt;/div&gt;
+&lt;div class="wmf__champ"&gt;&lt;y&gt;Nom du créateur :&lt;/y&gt;&lt;span&gt;qui a écrit le pré-lien, le cas échéant&lt;/span&gt;&lt;/div&gt;
+&lt;div class="wmf__champ"&gt;&lt;y&gt;Questions relatives au contexte ou au pré-lien :&lt;/y&gt;&lt;span&gt;tout ce que tu veux demander&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;</pre>
+<p class="wm-annonce__texte">Et voilà ce que ça donne une fois posté :</p>
+<div class="wmf"> <div class="wmf__tete"> <div class="wmf__titre">J'ai besoin d'aide pour lancer mon perso</div> </div> <div class="wmf__champ"><y>Idée du personnage :</y><span>ce que tu as en tête, même en vrac</span></div> <div class="wmf__champ"><y>Liens recherchés :</y><span>ce que tu aimerais jouer avec les autres</span></div> <div class="wmf__champ"><y>Lien vers le pré-lien :</y><span>si tu reprends un pré-lien, son adresse</span></div> <div class="wmf__champ"><y>Nom du créateur :</y><span>qui a écrit le pré-lien, le cas échéant</span></div> <div class="wmf__champ"><y>Questions relatives au contexte ou au pré-lien :</y><span>tout ce que tu veux demander</span></div> </div>
+<p class="wm-annonce__action"><a class="wm-btn" href="#quick_reply">Répondre à ce sujet</a></p>
+</div>

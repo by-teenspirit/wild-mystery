@@ -21204,6 +21204,21 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+/*  ── UNE FICHE MONTRÉE DANS UNE ANNONCE ────────────────────────────
+
+    L'aperçu d'un gabarit — « voilà ce que ça donne une fois posté » —
+    pose une `.wmf` À L'INTÉRIEUR d'une annonce. Les deux prennent
+    `fond-terre` : même couleur, et on retombe sur la carte creuse
+    qu'on vient de corriger, un étage plus bas.
+
+    ELLE REDESCEND DONC D'UN CRAN, comme `__bloc` le fait déjà. Le
+    message en `fond-surface`, l'annonce en `fond-terre`, la fiche
+    dedans en `fond-surface` : chaque niveau se détache du précédent,
+    et l'alternance se poursuit aussi loin qu'on imbrique. */
+#modernbb .wm-annonce .wmf {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
 /*  ── PLUS AUCUN `@media` DANS CETTE FEUILLE, ET C'EST VOULU ────────
 
     Il y en avait cinq : les sept blocs passaient en colonne sous
@@ -37299,6 +37314,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     Forumactif, et la racine de Forumactif n'est pas la nôtre. Un
     `rem` y est une unité qui ment.
 
+    ── ET PLUS DE BORNE DU TOUT ─────────────────────────────────────
+
+    « Fais en sorte que le tableau prenne toute la largeur » — 30
+    novembre. La borne partait d'un vrai constat du 9 novembre : sur
+    1 168 px, la case restait à 924 px du mot qu'elle décide. Mais
+    c'est sa page et c'est son choix ; la borne saute.
+
+    CE QUI REMPLACE LA BORNE, c'est le survol : la rangée entière
+    s'éclaire, et l'œil tient la ligne du libellé jusqu'à sa case.
+    C'est ce que fait n'importe quel tableau large bien tenu, et ça
+    ne coûte pas la largeur.
+
     ── ET UN FOND, SINON C'EST L'ARDOISE QUI SE VOIT ────────────────
 
     `#cp-main table.table1{background-color:#2c353b}` — ModernBB, sa
@@ -37312,7 +37339,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .ucp-main #checkboxes {
   display: grid;
   width: 100%;
-  max-width: 640px;
   border-collapse: collapse;
   background: var(--wm-fond-surface, #fffbf7);
   grid-template-columns: minmax(0, 1fr) minmax(88px, 128px) minmax(88px, 128px);
@@ -37399,6 +37425,43 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .ucp-main #checkboxes input[type="checkbox"]:focus-visible {
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
   outline-offset: -3px;
+}
+
+/*  ── LA RANGÉE S'ÉCLAIRE AU SURVOL ────────────────────────────────
+
+    La liste prend toute la largeur depuis le 30 novembre, à sa
+    demande. Sans borne, la case peut se retrouver à mille pixels de
+    son libellé — c'était la raison de la borne, et il faut la
+    remplacer plutôt que la perdre.
+
+    LE SURVOL TIENT LA LIGNE. Avec `display: contents` sur le `<tr>`,
+    c'est aux CELLULES qu'il faut l'appliquer : la ligne ne peint
+    plus rien. `:hover` sur le `<tr>` fonctionne quand même — il
+    reste la cible du pointeur — et il peint ses cellules. */
+#modernbb .ucp-main #checkboxes > tbody > tr:hover > td {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  ── LE BLEU DES NOTIFICATIONS NON LUES ───────────────────────────
+
+    « Quand j'ai de nouvelles notif, y'a aussi un fond bleu : change
+    ça » — 30 novembre.
+
+    CE BLEU N'EST DANS AUCUNE FEUILLE. Les quatre notifications de la
+    page étaient lues au moment du relevé, et aucune règle de
+    `16-ltr.css` ne pose de fond sur `.notif_row` : Forumactif écrit
+    donc la couleur EN LIGNE, sur la rangée non lue. C'est pour ça
+    qu'on ne peut pas la nommer, et c'est pour ça qu'il faut
+    `!important` — la règle du projet l'autorise contre un style en
+    ligne, et c'est exactement ce cas.
+
+    ON NE PERD PAS LE SIGNAL, ON LE RHABILLE : la rangée qui porte un
+    style en ligne est la rangée non lue. Elle prend `fond-terre`,
+    qui est notre façon de dire « celle-ci se distingue », et le
+    reste de la page garde sa gamme. */
+#modernbb .ucp-main .cp_notifs .notif_row[style] > td,
+#modernbb .ucp-main .cp_notifs .notif_row > td[style] {
+  background: var(--wm-fond-terre, #f8eae1) !important;
 }
 
 /* ════════════════════════════════════════════════════════════════════
