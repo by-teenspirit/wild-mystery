@@ -212,15 +212,30 @@ export const SOUSTITRE_DU_MESSAGE = "Informations importantes sur mon personnage
  *  de `lireLeFragment`. Deux filets valent mieux qu'un quand le coût
  *  du second est quatre remplacements. */
 export function messageEnForme(champs: readonly ChampPret[]): string {
-  const morceaux = champs.map((c) =>
-    c.lien === true
-      ? `<div class="wm-signaler__lien"><a class="wm-btn" href="${echapper(c.valeur)}">${
+  const morceaux = champs.map((c) => {
+    if (c.lien === true) {
+      return `<div class="wm-signaler__lien"><a class="wm-btn" href="${echapper(c.valeur)}">${
         echapper(c.etiquette)
-      }</a></div>`
-      : `<div class="wmf__champ"><y>${echapper(c.etiquette)} ${echapper(c.fin)}</y><span>${
-        echapper(c.valeur)
-      }</span></div>`
-  );
+      }</a></div>`;
+    }
+    //  ── LA VALEUR PART DANS UNE BALISE QUI PORTE SA CLÉ ───────────
+    //
+    //  `<wmf-v-metier>` plutôt que `<span>`, et la seconde raison est
+    //  celle qui compte :
+    //
+    //  · la règle de la feuille est `.wmf__champ > y + *` — elle vise
+    //    l'ÉLÉMENT qui suit l'étiquette, quel qu'il soit. Une balise
+    //    propre y répond exactement comme un `<span>` ;
+    //  · LA RELÈVE DOIT RETROUVER CHAQUE CHAMP dans un message posté.
+    //    Chercher « MÉTIER : » dans du texte tient jusqu'au jour où
+    //    l'on corrige un accent. Mesuré le 30 novembre sur t1016 :
+    //    Forumactif CONSERVE les noms de balises propres — c'est
+    //    exactement comme ça que la fiche se relit elle-même.
+    const balise = `wmf-v-${c.clef}`;
+    return `<div class="wmf__champ"><y>${echapper(c.etiquette)} ${
+      echapper(c.fin)
+    }</y><${balise}>${echapper(c.valeur)}</${balise}></div>`;
+  });
   const tete = `<div class="wmf__tete"><div class="wmf__titre">${
     echapper(TITRE_DU_MESSAGE)
   }</div><div class="wmf__soustitre">${echapper(SOUSTITRE_DU_MESSAGE)}</div></div>`;
@@ -231,6 +246,7 @@ export function messageEnForme(champs: readonly ChampPret[]): string {
  *  `ChampDuSignalement`, recopiée pour que ce fichier ne dépende pas
  *  de `fiche.ts` — il est chargé sur toutes les pages. */
 export type ChampPret = {
+  readonly clef: string;
   readonly etiquette: string;
   readonly fin: string;
   readonly valeur: string;

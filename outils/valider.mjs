@@ -39,6 +39,34 @@ const lisible = lire("templates/valider-un-membre.a-coller.html");
 const serre = lire("templates/valider-un-membre.a-coller.min.html");
 const migration = lire("supabase/migrations/0041_valider_enregistre_l_adresse.sql");
 
+//  ── ET LA DERNIÈRE DÉFINITION DE LA FONCTION, QUELLE QU'ELLE SOIT ──
+//
+//  La 0041 reste lue pour ce qu'elle raconte — les six maisons, la
+//  clé, l'adresse. Mais elle n'est plus la dernière à définir
+//  `valider_le_personnage` : la 0043 y a ajouté le starter, la 0044
+//  les capacités, la 0079 le surnom, le talent et les six colonnes du
+//  répertoire.
+//
+//  UN CONTRÔLE QUI LIT UNE MIGRATION FIGÉE VIEILLIT AVEC ELLE. Celui
+//  des champs lisait quatre champs dans la 0041 et validait un message
+//  qui en montre treize — il passait au vert sur une commande qui
+//  n'existait plus. On cherche donc la DERNIÈRE définition, par son
+//  numéro.
+const derniereDefinition = (() => {
+  const dossier = R + "supabase/migrations/";
+  const fichiers = [...Deno.readDirSync(dossier)]
+    .map((e) => e.name)
+    .filter((n) => n.endsWith(".sql"))
+    .sort();
+  let trouvee = null;
+  for (const n of fichiers) {
+    const t = readFileSync(dossier + n, "utf8");
+    if (t.includes("create or replace function valider_le_personnage")) trouvee = t;
+  }
+  if (trouvee === null) throw new Error("aucune migration ne définit valider_le_personnage");
+  return trouvee;
+})();
+
 //  ── LES RÈGLES DE MODERNBB, RELEVÉES SUR LE FORUM ─────────────────
 //
 //  Identiques à celles de `champions.mjs` : mesurées le 10 novembre
@@ -198,23 +226,72 @@ dire(
 //  défaut qu'on vient de réparer.
 const lus = [
   ...new Set(
-    [...migration.matchAll(/p->>'([A-Za-z]+)'/g)].map((m) => m[1]),
+    [...derniereDefinition.matchAll(/p->>'([A-Za-z]+)'/g)].map((m) => m[1]),
   ),
 ].sort();
-const commande = await p.evaluate(() => {
-  const bloc = [...document.querySelectorAll('[data-m="serre"] .wm-annonce__bloc')]
-    .find((b) => b.textContent.includes("valider_le_personnage"));
-  return bloc.querySelector(".wm-annonce__texte").textContent;
-});
+//  TOUTES LES COMMANDES, PAS LA PREMIÈRE. Le message en porte deux
+//  depuis le 30 novembre — la courte et la complète —, et un `.find()`
+//  ne regardait que la courte : la longue, celle qui porte les neuf
+//  champs neufs, n'était gardée par rien.
+const commande = await p.evaluate(() =>
+  [...document.querySelectorAll('[data-m="serre"] .wm-annonce__bloc')]
+    .filter((b) => b.textContent.includes("valider_le_personnage"))
+    .map((b) => b.textContent)
+    .join("\n")
+);
 const ecrits = [
   ...new Set(
     [...commande.matchAll(/"([A-Za-z]+)":/g)].map((m) => m[1]),
   ),
 ].sort();
+//  ── CE QUE LE MESSAGE MONTRE EST UN SOUS-ENSEMBLE DE CE QU'ELLE LIT
+//
+//  Et plus l'égalité stricte d'avant. Le message a maintenant DEUX
+//  commandes : la courte, pour valider et lier, et la complète, qui
+//  remplit aussi le répertoire. La courte ne montre pas tous les
+//  champs, et c'est le but — on ne demande pas au staff de taper
+//  treize lignes pour ouvrir un carnet.
+//
+//  CE QUI RESTE GARDÉ, c'est le sens : aucun champ écrit dans le
+//  message n'est ignoré par la fonction, et c'est ce défaut-là qui
+//  coûte trois jours à quelqu'un.
+const inventes = ecrits.filter((c) => !lus.includes(c));
 dire(
-  "LA COMMANDE PORTE LES QUATRE CHAMPS QUE LA FONCTION LIT",
-  lus.length === 4 && JSON.stringify(lus) === JSON.stringify(ecrits),
-  JSON.stringify({ migration: lus, message: ecrits }),
+  `LES ${ecrits.length} CHAMPS DU MESSAGE SONT LUS PAR LA FONCTION`,
+  inventes.length === 0,
+  JSON.stringify({ inventes, migration: lus, message: ecrits }),
+);
+
+//  ET LE COURRIEL EST ÉCRIT. C'est le champ dont l'absence a coûté
+//  trois jours le 16 novembre.
+dire(
+  "LE COURRIEL EST DANS LE MESSAGE",
+  ecrits.includes("courriel"),
+  JSON.stringify(ecrits),
+);
+
+//  ── ET LES NEUF CHAMPS DE LA 0079 SONT MONTRÉS QUELQUE PART ───────
+//
+//  Sans ce contrôle, on pourrait étendre la fonction sans jamais le
+//  dire au staff : la commande resterait celle d'avant, et le
+//  répertoire se remplirait à la main pour toujours sans que personne
+//  sache que ce n'est plus nécessaire.
+const neufs = [
+  "starter",
+  "surnom",
+  "talentId",
+  "avatar",
+  "origine",
+  "metier",
+  "statut",
+  "lieuDeVie",
+  "naissance",
+];
+const oublies = neufs.filter((c) => !ecrits.includes(c));
+dire(
+  "LA COMMANDE COMPLÈTE MONTRE CE QUE LA FONCTION SAIT POSER",
+  oublies.length === 0,
+  JSON.stringify({ oublies }),
 );
 
 // ── 7 · LES CLÉS DE RÉPONSE SONT CELLES QU'ELLE REND ────────────────

@@ -396,12 +396,12 @@ const fragment = await (async () => {
   //  « au clic, ça remplit juste les champs nom et prénom ».
   ok(
     "le prénom est pré-rempli",
-    (vu.ecrit ?? "").includes("<y>PRÉNOM :</y><span>Erin</span>"),
+    (vu.ecrit ?? "").includes("<y>PRÉNOM :</y><wmf-v-prenom>Erin</wmf-v-prenom>"),
     (vu.ecrit ?? "").slice(0, 120),
   );
   ok(
     "le nom de famille aussi",
-    (vu.ecrit ?? "").includes("<y>NOM DE FAMILLE :</y><span>Kavanagh</span>"),
+    (vu.ecrit ?? "").includes("<y>NOM DE FAMILLE :</y><wmf-v-famille>Kavanagh</wmf-v-famille>"),
     (vu.ecrit ?? "").slice(0, 120),
   );
   //  RIEN N'EST ENVOYÉ. « Aucun robot ne poste la fiche de son
@@ -709,7 +709,11 @@ console.log("\n── le message posté, tel qu'on le voit ──");
   //  lisent sur le fond terre de la carte.
   ok("le titre est plus gros que le sous-titre", lu.titre.taille > lu.soustitre.taille, lu);
   ok(`le titre se lit : ${lu.titre.contraste}`, lu.titre.contraste >= 4.5, lu.titre);
-  ok(`le sous-titre se lit : ${lu.soustitre.contraste}`, lu.soustitre.contraste >= 4.5, lu.soustitre);
+  ok(
+    `le sous-titre se lit : ${lu.soustitre.contraste}`,
+    lu.soustitre.contraste >= 4.5,
+    lu.soustitre,
+  );
 
   for (const largeur of [1100, 390]) {
     await p.setViewportSize({ width: largeur, height: 900 });

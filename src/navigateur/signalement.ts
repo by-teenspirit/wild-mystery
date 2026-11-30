@@ -93,6 +93,16 @@ export function coupeLeNom(nom: string): { prenom: string; famille: string } {
 
 /** Une ligne du message : son étiquette, et ce qu'elle contient. */
 export type ChampDuSignalement = {
+  /** La clé, pour la machine. Elle ne s'affiche pas : elle devient le
+   *  nom de balise qui entoure la valeur dans le message mis en forme,
+   *  `<wmf-v-metier>` par exemple.
+   *
+   *  POURQUOI UNE CLÉ ET PAS L'ÉTIQUETTE. La relève doit retrouver le
+   *  métier dans un message posté. Chercher « MÉTIER : » marche jusqu'au
+   *  jour où l'on corrige une majuscule ou un accent. Mesuré le 30
+   *  novembre : un message posté CONSERVE les noms de balises propres —
+   *  c'est comme ça que la fiche elle-même se relit. */
+  readonly clef: string;
   /** L'étiquette, sans sa ponctuation finale. */
   readonly etiquette: string;
   /** Ce qui sépare l'étiquette de la valeur — « : » partout, sauf la
@@ -117,30 +127,61 @@ export type ChampDuSignalement = {
 export function champsDuSignalement(s: Signalement): ChampDuSignalement[] {
   const { prenom, famille } = coupeLeNom(s.fiche.nom);
   const ou = (valeur: string, invite: string) => valeur === "" ? invite : valeur;
-  const deuxPoints = (etiquette: string, valeur: string): ChampDuSignalement => ({
-    etiquette,
-    fin: ":",
-    valeur,
-  });
+  const deuxPoints = (
+    clef: string,
+    etiquette: string,
+    valeur: string,
+  ): ChampDuSignalement => ({ clef, etiquette, fin: ":", valeur });
 
   return [
     {
+      clef: "presentation",
       etiquette: "LIEN DE LA PRÉSENTATION",
       fin: ":",
       valeur: s.presentation,
       lien: true,
     },
-    deuxPoints("PRÉNOM", ou(prenom, INVITES.prenom)),
-    deuxPoints("NOM DE FAMILLE", ou(famille, INVITES.famille)),
-    deuxPoints("RÉGION D'ORIGINE", INVITES.reponse),
-    deuxPoints("STATUT MARITAL", INVITES.reponse),
-    deuxPoints("LIEU DE VIE", INVITES.reponse),
+    deuxPoints("prenom", "PRÉNOM", ou(prenom, INVITES.prenom)),
+    deuxPoints("famille", "NOM DE FAMILLE", ou(famille, INVITES.famille)),
+    deuxPoints("origine", "RÉGION D'ORIGINE", INVITES.reponse),
+    deuxPoints("statut", "STATUT MARITAL", INVITES.reponse),
+    deuxPoints("lieu", "LIEU DE VIE", INVITES.reponse),
+    //  ── LE MÉTIER, AJOUTÉ LE 30 NOVEMBRE ────────────────────────
+    //
+    //  « Le joueur, dans le signalement. » C'est la quatrième colonne
+    //  du répertoire, et la seule qui n'avait aucune source courte :
+    //  le champ `métier` de la fiche est de la PROSE — 201 caractères
+    //  chez Erin, « chercheuse pokémon, comme ses parents avant
+    //  elle… ». En tirer un mot serait réécrire son texte.
+    //
+    //  IL PASSE LE FORMULAIRE DE HUIT À NEUF LIGNES, et le contrôle
+    //  d'à côté disait « huit, pas une de plus » pour une bonne
+    //  raison — « une question ajoutée ici se paie en abandons ». La
+    //  neuvième a été pesée contre ça et acceptée : sans elle, le
+    //  métier se tape à la main à chaque validation, pour toujours.
+    deuxPoints("metier", "MÉTIER", INVITES.reponse),
+    //  ── ET LA NAISSANCE ET LE GROUPE, LE 30 NOVEMBRE AUSSI ──────
+    //
+    //  « Rajoute l'âge et la date de naissance aussi, et le groupe.
+    //  Ce sont des champs libres où les joueurs peuvent faire de
+    //  longues lignes. Contrairement à l'avatar, au nom etc. »
+    //
+    //  C'EST EXACT, ET LA MESURE M'AVAIT TROMPÉ : sur la fiche
+    //  d'Erin, `naissance` valait « 13 novembre 1988 (38 ans) » et
+    //  `j-groupe` valait « doux » — courts tous les deux, donc je les
+    //  avais rangés avec le nom et l'avatar. Mais ce sont des champs
+    //  LIBRES : Erin les a remplis proprement, rien ne l'y obligeait.
+    //  Un champ qui peut être long doit être demandé court ici, sans
+    //  quoi la règle dépend de qui écrit.
+    deuxPoints("naissance", "DATE DE NAISSANCE ET ÂGE", INVITES.reponse),
+    deuxPoints("groupe", "GROUPE", INVITES.reponse),
     {
+      clef: "poste",
       etiquette: "ES-TU UN POSTE-VACANT OU SCÉNARIO",
       fin: "?",
       valeur: INVITES.scenario,
     },
-    deuxPoints("AUTRES COMPTES SUR LE FORUM", INVITES.comptes),
+    deuxPoints("comptes", "AUTRES COMPTES SUR LE FORUM", INVITES.comptes),
   ];
 }
 

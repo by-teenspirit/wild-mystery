@@ -60,12 +60,21 @@ Deno.test("les invites restent, mot pour mot", () => {
     m.includes("ES-TU UN POSTE-VACANT OU SCÉNARIO ? mettre le nom du créateur le cas échéant."),
   );
   assert(m.includes("AUTRES COMPTES SUR LE FORUM : le nom du compte"));
-  assertEquals(m.match(/réponse ici\./g)?.length, 3);
+  assertEquals(m.match(/réponse ici\./g)?.length, 6);
 });
 
-Deno.test("les trois questions du répertoire sont posées, et vides", () => {
+Deno.test("les six questions du répertoire sont posées, et vides", () => {
   const m = message();
-  for (const q of ["RÉGION D'ORIGINE", "STATUT MARITAL", "LIEU DE VIE"]) {
+  for (
+    const q of [
+      "RÉGION D'ORIGINE",
+      "STATUT MARITAL",
+      "LIEU DE VIE",
+      "MÉTIER",
+      "DATE DE NAISSANCE ET ÂGE",
+      "GROUPE",
+    ]
+  ) {
     assert(m.includes(`${q} : réponse ici.`), q);
   }
 });
@@ -91,9 +100,25 @@ Deno.test("un personnage sans nom de famille garde l'invite", () => {
   assert(m.includes("NOM DE FAMILLE : nom de famille"));
 });
 
-Deno.test("huit lignes, pas une de plus", () => {
+Deno.test("onze lignes, pas une de plus", () => {
   //  Le formulaire tient dans un écran. Une question ajoutée ici se
   //  paie en abandons : c'est la dernière chose entre une joueuse qui
   //  a fini sa fiche et le staff.
-  assertEquals(message({ nom: "Erin Kavanagh" }).split("\n").length, 8);
+  //
+  //  ── LA NEUVIÈME, LE 30 NOVEMBRE ─────────────────────────────────
+  //
+  //  Le MÉTIER. Il est la quatrième colonne du répertoire et la seule
+  //  qui n'avait aucune source courte : le champ `métier` de la fiche
+  //  est de la prose — 201 caractères chez Erin. En tirer un mot
+  //  serait réécrire son texte.
+  //
+  //  PUIS LA DIXIÈME ET LA ONZIÈME, le même jour : la date de
+  //  naissance avec l'âge, et le groupe. Ce sont des champs LIBRES de
+  //  la fiche — courts chez Erin, mais rien ne les y oblige, et une
+  //  règle qui dépend de qui écrit n'est pas une règle.
+  //
+  //  LA LIMITE N'A PAS DISPARU : chaque ligne s'échange contre une
+  //  saisie manuelle du staff à CHAQUE validation, pour toujours.
+  //  C'est ce calcul-là qu'il faut refaire pour la douzième.
+  assertEquals(message({ nom: "Erin Kavanagh" }).split("\n").length, 11);
 });

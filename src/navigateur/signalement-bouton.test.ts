@@ -62,15 +62,23 @@ Deno.test("le message mis en forme porte le code des fiches", () => {
   //  les joueuses les voient sur chaque présentation. Un signalement
   //  habillé autrement aurait l'air de venir d'un autre forum.
   const html = messageEnForme([
-    { etiquette: "LIEN DE LA PRÉSENTATION", fin: ":", valeur: "/t12-x", lien: true },
-    { etiquette: "PRÉNOM", fin: ":", valeur: "Erin" },
+    {
+      clef: "presentation",
+      etiquette: "LIEN DE LA PRÉSENTATION",
+      fin: ":",
+      valeur: "/t12-x",
+      lien: true,
+    },
+    { clef: "prenom", etiquette: "PRÉNOM", fin: ":", valeur: "Erin" },
   ]);
   assertEquals(html.startsWith('<div class="wmf wmf--signalement">'), true, html);
   assertEquals(html.includes('<div class="wmf__champ"><y>PRÉNOM :</y>'), true, html);
-  //  LA VALEUR EST DANS UN ÉLÉMENT : la règle de la feuille est
-  //  `.wmf__champ > y + *`, elle vise l'élément qui suit l'étiquette.
-  //  En texte nu, la valeur se collerait à son étiquette.
-  assertEquals(html.includes("<span>Erin</span>"), true, html);
+  //  LA VALEUR EST DANS UN ÉLÉMENT QUI PORTE SA CLÉ. La règle de la
+  //  feuille est `.wmf__champ > y + *` : elle vise l'élément qui suit
+  //  l'étiquette, quel qu'il soit. Et la clé est ce par quoi la
+  //  relève retrouvera le champ dans un message posté — chercher
+  //  « PRÉNOM : » tiendrait jusqu'au premier accent corrigé.
+  assertEquals(html.includes("<wmf-v-prenom>Erin</wmf-v-prenom>"), true, html);
 });
 
 Deno.test("le message porte le titre et le sous-titre demandés", () => {
@@ -78,7 +86,12 @@ Deno.test("le message porte le titre et le sous-titre demandés", () => {
   //  novembre. Le contour et le fond viennent de `.wmf`, réaffirmés
   //  par `wmf--signalement` parce que le socle tient des règles à
   //  (1,1,1) dans un `.postbody`.
-  const html = messageEnForme([{ etiquette: "PRÉNOM", fin: ":", valeur: "Erin" }]);
+  const html = messageEnForme([{
+    clef: "prenom",
+    etiquette: "PRÉNOM",
+    fin: ":",
+    valeur: "Erin",
+  }]);
   assertEquals(
     html.includes(
       '<div class="wmf__tete"><div class="wmf__titre">Ma présentation est terminée</div>',
@@ -103,8 +116,14 @@ Deno.test("le lien de la présentation est un bouton", () => {
   //  est le bouton du forum, et `a.wm-btn` est la forme qui gagne
   //  contre `#modernbb .postbody a` du socle.
   const html = messageEnForme([
-    { etiquette: "LIEN DE LA PRÉSENTATION", fin: ":", valeur: "/t12-x", lien: true },
-    { etiquette: "PRÉNOM", fin: ":", valeur: "Erin" },
+    {
+      clef: "presentation",
+      etiquette: "LIEN DE LA PRÉSENTATION",
+      fin: ":",
+      valeur: "/t12-x",
+      lien: true,
+    },
+    { clef: "prenom", etiquette: "PRÉNOM", fin: ":", valeur: "Erin" },
   ]);
   assertEquals(
     html.includes(
@@ -127,7 +146,7 @@ Deno.test("un nom ne peut pas faire sortir du balisage", () => {
   //  message. `lireLeFragment` le borne déjà ; l'échappement est le
   //  second filet, et il coûte quatre remplacements.
   const html = messageEnForme([
-    { etiquette: "PRÉNOM", fin: ":", valeur: '<b>gras</b> & "guillemets"' },
+    { clef: "prenom", etiquette: "PRÉNOM", fin: ":", valeur: '<b>gras</b> & "guillemets"' },
   ]);
   assertEquals(html.includes("<b>"), false, html);
   assertEquals(html.includes("&lt;b&gt;gras&lt;/b&gt; &amp; &quot;"), true, html);
