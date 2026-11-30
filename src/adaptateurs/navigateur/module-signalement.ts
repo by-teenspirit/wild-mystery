@@ -31,11 +31,12 @@
 import {
   adresseDeLaReponse,
   doitMontrerLeBouton,
+  ficheOuvreLeMessage,
   lireLeFragment,
   SUJET_SIGNALEMENT,
 } from "../../navigateur/signalement-bouton.ts";
 import { messageDeSignalement } from "../../navigateur/signalement.ts";
-import { estUneFicheEntiere, lireUneFiche } from "../../navigateur/fiche.ts";
+import { lireUneFiche } from "../../navigateur/fiche.ts";
 
 const ETIQUETTE = "Signaler ma présentation comme terminée";
 
@@ -74,11 +75,10 @@ function messageDeLaPage(): string | null {
   const corps = document.querySelector(".post .content");
   if (corps === null) return null;
   const html = corps.innerHTML;
-  //  `estUneFicheEntiere` ET PAS `ressembleAUneFiche` : la seconde
-  //  dit oui à une fiche CITÉE, et le premier message d'un sujet peut
-  //  en citer une. `fiche.ts` a déjà tranché ce point le 23 novembre,
-  //  on s'aligne.
-  if (!estUneFicheEntiere(html)) return null;
+  //  PAS `estUneFicheEntiere` : elle est écrite pour la page
+  //  d'édition et répond non sur toute fiche POSTÉE, que Forumactif
+  //  enveloppe dans un `<div>` de plus. Voir `ficheOuvreLeMessage`.
+  if (!ficheOuvreLeMessage(html)) return null;
   try {
     return messageDeSignalement({
       fiche: lireUneFiche(html),

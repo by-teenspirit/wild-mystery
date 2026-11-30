@@ -123,3 +123,29 @@ export function doitMontrerLeBouton(
   if (auteurDuPremierMessage !== moi) return false;
   return ariane.some((c) => numeroDeSection(c) === FORUM_PRESENTATIONS);
 }
+
+/** La fiche ouvre-t-elle ce message ?
+ *
+ *  ── POURQUOI PAS `estUneFicheEntiere` ──────────────────────────────
+ *
+ *  Parce qu'elle répond NON sur toutes les fiches en ligne, et j'ai
+ *  mis une journée à le voir : elle exige que le message COMMENCE par
+ *  `<div class="wmf">`, ce qui est vrai dans l'éditeur — sceditor
+ *  rend le HTML au caractère près — et faux une fois posté. Mesuré
+ *  sur t1017 le 30 novembre : Forumactif enveloppe le message rendu
+ *  dans un `<div>` de plus. Le bouton ne pouvait donc apparaître
+ *  nulle part, sans la moindre erreur. `estUneFicheEntiere` reste
+ *  juste pour ce qu'elle garde — la page d'édition.
+ *
+ *  ── ET POURQUOI PAS SIMPLEMENT CHERCHER `<wmf-nom>` ─────────────────
+ *
+ *  Parce qu'un message qui CITE une présentation en contient un. Le
+ *  bouton lirait alors la fiche de quelqu'un d'autre et signalerait
+ *  son personnage. On exige donc que la fiche soit la première chose
+ *  du message, et on ne traverse que les `<div>` NUS : une citation
+ *  de Forumactif est un `<blockquote>` ou un `<div class="quote">`,
+ *  qui portent tous deux quelque chose et ne passent pas. */
+export function ficheOuvreLeMessage(html: string): boolean {
+  const sansEnveloppe = html.trim().replace(/^(?:<div>\s*)*/i, "");
+  return /^<div class="wmf"[\s>]/i.test(sansEnveloppe);
+}

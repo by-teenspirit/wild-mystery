@@ -74,7 +74,11 @@ ${
 </ul></div>
 <div class="post" id="p15735">
   <div class="postprofile"><div class="postprofile-name"><a href="/u${auteur}-membre">Membre</a></div></div>
-  <div class="postbody"><div class="content">${FICHE_HTML}</div></div>
+  <!--  L'ENVELOPPE EST VOLONTAIRE. Forumactif entoure le message
+        RENDU d'un <div> de plus — relevé sur t1017 le 30 novembre.
+        Sans elle ici, le harnais validait un code qui ne trouvait
+        aucune fiche sur le vrai forum.  -->
+  <div class="postbody"><div class="content"><div>${FICHE_HTML}</div></div></div>
 </div>
 </body></html>`;
 
@@ -393,6 +397,25 @@ const fragment = await (async () => {
     );
     await p.close();
   }
+}
+
+{
+  //  UNE FICHE CITÉE N'EST PAS LA SIENNE. Le premier message d'un
+  //  sujet peut citer la présentation de quelqu'un d'autre : le
+  //  bouton lirait alors sa fiche et signalerait son personnage.
+  const { p } = await monter(nav, {
+    url: FICHE,
+    html: pageDuSujet({ auteur: 5 }).replace(
+      FICHE_HTML,
+      `<div class="quote">${FICHE_HTML}</div>`,
+    ),
+    moi: 5,
+  });
+  ok(
+    "une fiche citée ne donne pas de bouton",
+    !(await p.evaluate(() => document.querySelector("[data-wm-signaler]") !== null)),
+  );
+  await p.close();
 }
 
 {

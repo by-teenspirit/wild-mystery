@@ -2,6 +2,7 @@ import { assertEquals } from "@std/assert";
 import {
   adresseDeLaReponse,
   doitMontrerLeBouton,
+  ficheOuvreLeMessage,
   lireLeFragment,
   numeroDeSection,
   PREMIERE_LIGNE,
@@ -100,4 +101,53 @@ Deno.test("le bouton n'apparaît que sur SA fiche, dans les présentations", () 
     doitMontrerLeBouton({ moi: 0, auteurDuPremierMessage: 0, ariane }),
     false,
   );
+});
+
+Deno.test("une fiche POSTÉE ouvre bien son message", () => {
+  //  RELEVÉ SUR t1017 LE 30 NOVEMBRE. Forumactif enveloppe le message
+  //  rendu dans un <div> de plus : `estUneFicheEntiere`, qui exige
+  //  que le message COMMENCE par <div class="wmf">, répondait non sur
+  //  toutes les fiches en ligne, et le bouton n'apparaissait nulle
+  //  part — sans la moindre erreur.
+  assertEquals(
+    ficheOuvreLeMessage('<div><div class="wmf"><wmf-nom>Jake</wmf-nom></div></div>'),
+    true,
+  );
+  //  Et dans l'éditeur, où il n'y a pas d'enveloppe.
+  assertEquals(
+    ficheOuvreLeMessage('<div class="wmf"><wmf-nom>Jake</wmf-nom></div>'),
+    true,
+  );
+  //  Plusieurs enveloppes, parce qu'un gabarit peut en ajouter.
+  assertEquals(
+    ficheOuvreLeMessage(
+      '<div>  <div>\n<div class="wmf"><wmf-nom>J</wmf-nom></div></div></div>',
+    ),
+    true,
+  );
+});
+
+Deno.test("une fiche CITÉE n'ouvre pas le message", () => {
+  //  Sinon le bouton lirait la fiche de quelqu'un d'autre et
+  //  signalerait son personnage.
+  assertEquals(
+    ficheOuvreLeMessage(
+      '<div><div class="quote"><div class="wmf"><wmf-nom>X</wmf-nom></div></div></div>',
+    ),
+    false,
+  );
+  assertEquals(
+    ficheOuvreLeMessage(
+      '<div><blockquote><div class="wmf"><wmf-nom>X</wmf-nom></div></blockquote></div>',
+    ),
+    false,
+  );
+  //  Un mot avant la fiche, et ce n'est plus une fiche : c'est un
+  //  message qui en montre une.
+  assertEquals(
+    ficheOuvreLeMessage('<div>Regardez : <div class="wmf"><wmf-nom>X</wmf-nom></div></div>'),
+    false,
+  );
+  assertEquals(ficheOuvreLeMessage("<p>Ma présentation.</p>"), false);
+  assertEquals(ficheOuvreLeMessage(""), false);
 });
