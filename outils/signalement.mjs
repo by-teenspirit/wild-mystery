@@ -1,0 +1,479 @@
+// ════════════════════════════════════════════════════════════════════
+//  outils/signalement.mjs — signaler sa présentation, dans un vrai
+//  navigateur.
+//
+//  COUVRE : src/adaptateurs/navigateur/module-signalement.ts
+//  (la décision est dans `src/navigateur/signalement.ts`, testée à
+//   part ; ici on regarde ce que le module FAIT sur deux pages.)
+//
+//  ── CE QU'AUCUN TEST SANS NAVIGATEUR NE VERRAIT ────────────────────
+//
+//    · LE BOUTON N'APPARAÎT QUE SUR SA PROPRE FICHE. Sur celle de
+//      quelqu'un d'autre, le staff irait valider une personne qui
+//      n'a rien demandé ;
+//    · L'ÉDITEUR N'EST PAS LE TEXTAREA. Forumactif masque le
+//      `<textarea name="message">` sous un SCEditor et écrase sa
+//      valeur à l'envoi : écrire dedans donne un message VIDE, sans
+//      la moindre erreur. Le harnais monte un faux SCEditor et
+//      vérifie que c'est LUI qu'on remplit ;
+//    · RIEN N'EST ENVOYÉ. Le `submit` du formulaire est écouté, et
+//      le contrôle échoue s'il part tout seul ;
+//    · LE FRAGMENT VIENT DE LA BARRE D'ADRESSE. Un lien étranger
+//      glissé dedans finirait dans un message signé par la personne.
+//
+//  Lancé par `deno task signalement`.
+// ════════════════════════════════════════════════════════════════════
+
+import { chromium } from "npm:playwright@1.56.0";
+import { readFileSync } from "node:fs";
+import { ouvrirChromium } from "./chromium.mjs";
+import { ficheVide, publier } from "../src/navigateur/fiche.ts";
+import { messageDeSignalement } from "../src/navigateur/signalement.ts";
+
+//  LA FAUSSE FICHE VIENT DU VRAI GÉNÉRATEUR. Écrire à la main un
+//  balisage qui « ressemble » à une fiche ferait passer le harnais
+//  le jour où le format change et où le bouton, lui, ne saurait plus
+//  la lire.
+const FICHE_HTML = publier({ ...ficheVide(), nom: "Erin Kavanagh" });
+const MESSAGE_ATTENDU = messageDeSignalement({
+  fiche: { ...ficheVide(), nom: "Erin Kavanagh" },
+  compte: "Erin Kavanagh",
+  presentation: "/t1016-if-the-world-was-ending-i-d-wanna-be-next-to-you-erin",
+});
+
+const R = new URL("..", import.meta.url).pathname;
+const lire = (f) => readFileSync(R + f, "utf8");
+
+const FICHE = "/t1016-if-the-world-was-ending-i-d-wanna-be-next-to-you-erin";
+const TITRE = "if the world was ending, i'd wanna be next to you - erin";
+
+/** Une page de sujet, dans la forme que le module lit. */
+const pageDuSujet = ({ auteur = 5, section = "/f7-presentations", barre = true }) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<title>(87) ${TITRE}</title>
+<style>${lire("panneau-admin/jetons.css")}</style>
+<style>${lire("css/wild-mystery.css")}</style>
+<style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}</style>
+</head><body id="modernbb">
+<h1>${TITRE}</h1>
+<div class="wm-sujet__tete"><div class="topic-actions wm-sujet__actions">
+<nav class="wm-sujet__ariane"><a href="/">WILD MYSTERY</a><a href="/c2-premiers-pas">Premiers pas</a><a href="${section}">Section</a></nav>
+${
+    barre
+      ? '<div class="wm-sujet__boutons"><a class="button1 wm-sujet__repondre" href="/post">Répondre</a></div>'
+      : ""
+  }
+</div></div>
+<!--  LE MENU LATÉRAL LISTE TOUTES LES SECTIONS, SUR CHAQUE PAGE.
+      C'est le piège que la première version n'a pas vu : en cherchant
+      un « /f7- » parmi tous les liens, la condition était vraie
+      partout. Il est donc ici, sur TOUTES les fausses pages.  -->
+<div class="wm-panneau" id="wm-panneau"><ul class="wm-panneau__liste">
+  <li class="wm-panneau__entree"><a href="/f7-presentations">Présentations</a></li>
+  <li class="wm-panneau__entree"><a href="/f99-missions">Missions</a></li>
+</ul></div>
+<div class="post" id="p15735">
+  <div class="postprofile"><div class="postprofile-name"><a href="/u${auteur}-membre">Membre</a></div></div>
+  <div class="postbody"><div class="content">${FICHE_HTML}</div></div>
+</div>
+</body></html>`;
+
+/** Le formulaire de réponse, avec son SCEditor masqué.
+ *
+ *  LE FAUX ÉDITEUR EST LA PIÈCE UTILE. Il expose `val()` et `focus()`
+ *  comme le vrai, garde sa valeur à part du textarea, et note sur
+ *  `window` ce qu'on lui a écrit — c'est ce qui distingue « rempli »
+ *  de « rempli au mauvais endroit ». */
+const pageDuFormulaire = ({ avecEditeur = true, brouillon = "" }) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Poster une réponse</title>
+<style>${lire("panneau-admin/jetons.css")}</style>
+<style>${lire("css/wild-mystery.css")}</style>
+<style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}</style>
+</head><body id="modernbb">
+<form id="postingbox" action="/post" method="post">
+  <textarea name="message" id="text_editor_textarea" style="display:none">${brouillon}</textarea>
+  <div class="sceditor-container"><iframe title="éditeur"></iframe></div>
+  <input type="submit" name="post" value="Envoyer">
+</form>
+<script>
+  window.__envoye = false;
+  document.getElementById("postingbox").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__envoye = true;
+  });
+  ${
+    avecEditeur
+      ? `window.__editeur = {
+    valeur: ${JSON.stringify(brouillon)},
+    focus: function () { window.__focus = true; },
+    val: function (v) {
+      if (v === undefined) return this.valeur;
+      this.valeur = v;
+      window.__ecritDansEditeur = v;
+      return this;
+    }
+  };
+  window.jQuery = function () { return { sceditor: function () { return window.__editeur; } }; };`
+      : `window.jQuery = function () { return { sceditor: function () { return undefined; } }; };`
+  }
+</script>
+</body></html>`;
+
+let fautes = 0;
+const ok = (quoi, bon, detail = "") => {
+  if (bon) console.log("  ok   " + quoi + (detail === "" ? "" : " — " + detail));
+  else {
+    fautes += 1;
+    console.log("   ✗ " + quoi + (detail === "" ? "" : " — " + JSON.stringify(detail)));
+  }
+};
+
+const nav = await ouvrirChromium(chromium);
+
+/** Monte une page, avec `_userdata` posé avant le script du dépôt. */
+async function monter(nav, { url, html, moi = 5 }) {
+  const p = await nav.newPage({ viewport: { width: 1100, height: 900 } });
+  const erreurs = [];
+  p.on("pageerror", (e) => erreurs.push(e.message));
+  await p.route("**/*", (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/js/wild-mystery.js") {
+      return r.fulfill({ contentType: "text/javascript", body: lire("js/wild-mystery.js") });
+    }
+    if (u.pathname.endsWith(".js")) {
+      return r.fulfill({ contentType: "text/javascript", body: "" });
+    }
+    if (u.pathname.startsWith("/data/")) {
+      try {
+        return r.fulfill({ contentType: "application/json", body: lire(u.pathname.slice(1)) });
+      } catch {
+        return r.fulfill({ status: 404, body: "{}" });
+      }
+    }
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: html });
+  });
+  //  `_userdata` EST POSÉ AVANT LE PAQUET, comme sur le forum : c'est
+  //  Forumactif qui l'écrit dans le `<head>`, bien avant nos scripts.
+  await p.addInitScript((id) => {
+    globalThis._userdata = { user_id: id, tpl_used: "modernbb" };
+  }, moi);
+  await p.goto("http://wild-mystery.test" + url);
+  await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
+  await p.waitForTimeout(200);
+  return { p, erreurs };
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── le bouton, et seulement où il doit être ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const { p, erreurs } = await monter(nav, {
+    url: FICHE,
+    html: pageDuSujet({ auteur: 5 }),
+    moi: 5,
+  });
+  const vu = await p.evaluate(() => {
+    const b = document.querySelector("[data-wm-signaler]");
+    return {
+      present: b !== null,
+      texte: b?.textContent ?? null,
+      href: b?.getAttribute("href") ?? null,
+      aCoteDeRepondre: b?.parentElement?.className ?? null,
+    };
+  });
+  ok("sur MA fiche, le bouton est là", vu.present, vu);
+  ok("il dit ce qu'il fait", /terminée/i.test(vu.texte ?? ""), vu.texte);
+  ok("il mène au formulaire de t50", /^\/post\?t=50&mode=reply#/.test(vu.href ?? ""), vu.href);
+  ok("et il se range avec « Répondre »", vu.aCoteDeRepondre === "wm-sujet__boutons", vu);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    url: FICHE,
+    html: pageDuSujet({ auteur: 5 }),
+    moi: 4,
+  });
+  //  LA FICHE DE QUELQU'UN D'AUTRE. Le staff irait valider une
+  //  personne qui n'a rien demandé.
+  const present = await p.evaluate(() => document.querySelector("[data-wm-signaler]") !== null);
+  ok("sur la fiche d'un autre, pas de bouton", !present);
+  await p.close();
+}
+
+{
+  //  LE CONTRÔLE QUI COMPTE LE PLUS. La fausse page porte le menu
+  //  latéral, donc un lien « /f7-presentations », comme toutes les
+  //  pages du forum. Si le module lit « les liens de la page » plutôt
+  //  que le fil d'Ariane du sujet, ce RP devient signalable — et le
+  //  staff reçoit des fiches qui n'en sont pas.
+  const { p } = await monter(nav, {
+    url: "/t99-un-rp-ordinaire",
+    html: pageDuSujet({ auteur: 5, section: "/f99-missions" }),
+    moi: 5,
+  });
+  ok(
+    "un RP ordinaire n'est pas signalable, malgré le menu latéral",
+    !(await p.evaluate(() => document.querySelector("[data-wm-signaler]") !== null)),
+  );
+  await p.close();
+}
+
+{
+  //  LES PRÉSENTATIONS VALIDÉES : la fiche y est déplacée APRÈS
+  //  validation, la signaler une seconde fois n'a pas de sens.
+  const { p } = await monter(nav, {
+    url: FICHE,
+    html: pageDuSujet({ auteur: 5, section: "/f49-presentations-validees" }),
+    moi: 5,
+  });
+  ok(
+    "une fiche déjà validée n'est plus signalable",
+    !(await p.evaluate(() => document.querySelector("[data-wm-signaler]") !== null)),
+  );
+  await p.close();
+}
+
+{
+  //  `_userdata.user_id` VAUT -1 POUR UN INVITÉ, pas `null` : c'est
+  //  cette valeur-là qu'il faut reconnaître.
+  const { p } = await monter(nav, { url: FICHE, html: pageDuSujet({ auteur: 5 }), moi: -1 });
+  ok(
+    "un invité ne voit pas le bouton",
+    !(await p.evaluate(() => document.querySelector("[data-wm-signaler]") !== null)),
+  );
+  await p.close();
+}
+
+{
+  //  SANS LA BARRE D'ACTIONS, le bouton doit rester visible : un
+  //  bouton qui disparaît le jour où le gabarit change, c'est une
+  //  consigne d'annexe qui ne mène plus nulle part.
+  const { p } = await monter(nav, {
+    url: FICHE,
+    html: pageDuSujet({ auteur: 5, barre: false }),
+    moi: 5,
+  });
+  const vu = await p.evaluate(() => {
+    const b = document.querySelector("[data-wm-signaler]");
+    return { present: b !== null, parent: b?.parentElement?.className ?? null };
+  });
+  ok("sans barre d'actions, le bouton est quand même posé", vu.present, vu);
+  ok("dans son bloc de repli", vu.parent === "wm-signaler__repli", vu);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── le voyage jusqu'au formulaire ──");
+// ════════════════════════════════════════════════════════════════════
+
+/** Le fragment que le bouton fabrique, lu une seule fois. */
+const fragment = await (async () => {
+  const { p } = await monter(nav, { url: FICHE, html: pageDuSujet({ auteur: 5 }), moi: 5 });
+  const h = await p.evaluate(() =>
+    document.querySelector("[data-wm-signaler]").getAttribute("href")
+  );
+  await p.close();
+  return h.slice(h.indexOf("#"));
+})();
+
+{
+  const { p, erreurs } = await monter(nav, {
+    url: "/post?t=50&mode=reply" + fragment,
+    html: pageDuFormulaire({}),
+    moi: 5,
+  });
+  const vu = await p.evaluate(() => ({
+    //  CE QUI COMPTE : ce qui est allé dans l'ÉDITEUR, pas dans le
+    //  textarea masqué — que SCEditor écrase à l'envoi.
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    textarea: document.querySelector("#text_editor_textarea").value,
+    envoye: globalThis.__envoye,
+    mot: document.querySelector("[data-wm-signaler-mot]")?.dataset.wmSignalerMot ?? null,
+    hash: location.hash,
+  }));
+  ok("l'éditeur est rempli", typeof vu.ecrit === "string" && vu.ecrit.length > 0, vu);
+  //  LE MESSAGE EST CELUI DE `signalement.ts`, au caractère près :
+  //  son contenu a été décidé le 25 novembre, et ce harnais n'est pas
+  //  l'endroit où le réécrire.
+  ok("c'est le message du dépôt, mot pour mot", vu.ecrit === MESSAGE_ATTENDU, {
+    attendu: MESSAGE_ATTENDU.slice(0, 80),
+    recu: (vu.ecrit ?? "").slice(0, 80),
+  });
+  ok("il porte le lien de la présentation", (vu.ecrit ?? "").includes(FICHE), vu.ecrit);
+  //  LE PRÉNOM ET LE NOM SONT PRÉ-REMPLIS, le reste reste à répondre :
+  //  « au clic, ça remplit juste les champs nom et prénom ».
+  ok("le prénom est pré-rempli", (vu.ecrit ?? "").includes("PRÉNOM : Erin"), vu.ecrit);
+  ok(
+    "le nom de famille aussi",
+    (vu.ecrit ?? "").includes("NOM DE FAMILLE : Kavanagh"),
+    vu.ecrit,
+  );
+  //  RIEN N'EST ENVOYÉ. « Aucun robot ne poste la fiche de son
+  //  personnage » : le joueur clique, notre JavaScript écrit, le
+  //  joueur envoie.
+  ok("rien n'est envoyé", vu.envoye === false, vu);
+  ok("un mot explique ce qui vient d'être écrit", vu.mot === "pose", vu);
+  //  LE FRAGMENT PART UNE FOIS LU : rechargée, la page le rejouerait
+  //  et doublerait le message.
+  ok("le fragment est retiré de l'adresse", vu.hash === "", vu.hash);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  //  UN BROUILLON NE SE PERD PAS. Forumactif rouvre parfois le
+  //  formulaire avec un message commencé.
+  const { p } = await monter(nav, {
+    url: "/post?t=50&mode=reply" + fragment,
+    html: pageDuFormulaire({ brouillon: "j'avais déjà commencé" }),
+    moi: 5,
+  });
+  const ecrit = await p.evaluate(() => globalThis.__ecritDansEditeur ?? "");
+  ok("le brouillon est gardé", ecrit.startsWith("j'avais déjà commencé"), ecrit.slice(0, 60));
+  ok("et le signalement vient après", ecrit.includes(FICHE), ecrit.slice(-60));
+  await p.close();
+}
+
+{
+  //  SANS ÉDITEUR, ON NE FAIT PAS SEMBLANT : écrire dans le textarea
+  //  masqué donnerait un message vide à l'envoi, sans une erreur.
+  const { p } = await monter(nav, {
+    url: "/post?t=50&mode=reply" + fragment,
+    html: pageDuFormulaire({ avecEditeur: false }),
+    moi: 5,
+  });
+  const vu = await p.evaluate(() => ({
+    mot: document.querySelector("[data-wm-signaler-mot]")?.dataset.wmSignalerMot ?? null,
+    texte: document.querySelector("[data-wm-signaler-mot]")?.textContent ?? "",
+    textarea: document.querySelector("#text_editor_textarea").value,
+  }));
+  ok("l'échec est dit", vu.mot === "echec", vu);
+  ok("et le message est donné à coller", vu.texte.includes(FICHE), vu.texte.slice(0, 80));
+  ok("le textarea masqué n'est pas touché", vu.textarea === "", vu);
+  await p.close();
+}
+
+{
+  //  LE BON FORMULAIRE SEULEMENT. Un fragment collé sur une autre
+  //  page de réponse écrirait dans un message qui n'a rien à voir.
+  const { p } = await monter(nav, {
+    url: "/post?t=777&mode=reply" + fragment,
+    html: pageDuFormulaire({}),
+    moi: 5,
+  });
+  ok(
+    "sur un autre sujet, rien n'est écrit",
+    await p.evaluate(() => globalThis.__ecritDansEditeur === undefined),
+  );
+  await p.close();
+}
+
+{
+  //  LE FRAGMENT VIENT DE LA BARRE D'ADRESSE : n'importe qui peut en
+  //  fabriquer un, l'envoyer à quelqu'un, et son contenu finirait
+  //  dans un message signé par cette personne.
+  const SCEAU = "LIEN DE LA PRÉSENTATION :";
+  for (
+    const [quoi, faux] of [
+      ["sans le sceau", "Venez tous sur mon-site.example"],
+      ["avec du balisage", `${SCEAU} /t1-x\n<img src=x onerror=alert(1)>`],
+      ["trop long", `${SCEAU} ` + "a".repeat(1300)],
+    ]
+  ) {
+    const { p } = await monter(nav, {
+      url: "/post?t=50&mode=reply#wm-signalement=" + encodeURIComponent(faux),
+      html: pageDuFormulaire({}),
+      moi: 5,
+    });
+    ok(
+      `un message ${quoi} est refusé`,
+      await p.evaluate(() => globalThis.__ecritDansEditeur === undefined),
+    );
+    await p.close();
+  }
+}
+
+{
+  //  UN SUJET DES PRÉSENTATIONS SANS FICHE LISIBLE — une vieille
+  //  fiche de la V1, un message écrit à la main — ne donnerait qu'un
+  //  signalement à trous.
+  const { p } = await monter(nav, {
+    url: FICHE,
+    html: pageDuSujet({ auteur: 5 }).replace(FICHE_HTML, "<p>Ma présentation.</p>"),
+    moi: 5,
+  });
+  ok(
+    "sans fiche lisible, pas de bouton",
+    !(await p.evaluate(() => document.querySelector("[data-wm-signaler]") !== null)),
+  );
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── la mise en page tient ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const { p } = await monter(nav, { url: FICHE, html: pageDuSujet({ auteur: 5 }), moi: 5 });
+
+  const feuille = lire("css/wild-mystery.css");
+  const classes = await p.evaluate(
+    () => [...document.querySelector("[data-wm-signaler]").classList],
+  );
+  const inconnues = classes.filter((c) => !feuille.includes("." + c));
+  ok("la classe du bouton existe dans la feuille", inconnues.length === 0, inconnues);
+
+  const mesure = await p.evaluate(() => {
+    const lum = (c) => {
+      const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
+        x /= 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+    const el = document.querySelector("[data-wm-signaler]");
+    const cs = getComputedStyle(el);
+    const [a, b] = [lum(cs.color), lum(cs.backgroundColor)];
+    return {
+      hauteur: Math.round(el.getBoundingClientRect().height),
+      contraste: Math.round(100 * ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))) / 100,
+    };
+  });
+  ok("le bouton fait 44 px de haut", mesure.hauteur >= 44, mesure);
+  //  UN BOUTON DU DÉPÔT EST SORTI DE LA MAUVAISE COULEUR DEUX FOIS EN
+  //  TROIS JOURS, par une règle plus spécifique du socle. On mesure.
+  ok(`contraste au repos : ${mesure.contraste}`, mesure.contraste >= 4.5, mesure);
+  await p.hover("[data-wm-signaler]");
+  await p.waitForTimeout(80);
+  const surv = await p.evaluate(() => {
+    const lum = (c) => {
+      const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
+        x /= 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+    const cs = getComputedStyle(document.querySelector("[data-wm-signaler]"));
+    const [a, b] = [lum(cs.color), lum(cs.backgroundColor)];
+    return Math.round(100 * ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))) / 100;
+  });
+  ok(`contraste au survol : ${surv}`, surv >= 4.5, surv);
+
+  for (const largeur of [1100, 390]) {
+    await p.setViewportSize({ width: largeur, height: 900 });
+    await p.waitForTimeout(80);
+    const deborde = await p.evaluate(() =>
+      document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    );
+    ok(`rien ne déborde à ${largeur}`, !deborde);
+  }
+  await p.close();
+}
+
+await nav.close();
+
+console.log(
+  "\n" + (fautes === 0 ? "signalement : tout va bien." : `signalement : ${fautes} faute(s).`),
+);
+if (fautes > 0) Deno.exit(1);

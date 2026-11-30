@@ -60,6 +60,7 @@ import { reveillerLaReleve } from "../src/adaptateurs/navigateur/module-reveil.t
 import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { poserLaBoutique } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
+import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { JournalDistant } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
@@ -882,6 +883,17 @@ desQueLeCorpsEstLa(() => {
         if (c !== null) poserLePanneauDuStaff(c);
       })
       .catch(() => {});
+  }
+  //  SIGNALER SA PRÉSENTATION : deux moitiés d'un même geste, sur
+  //  deux pages — un bouton sur sa propre fiche, le message déjà
+  //  écrit sur le formulaire de réponse de t50. Synchrone, sans
+  //  réseau, et il ne fait rien partout ailleurs. Son `catch` est là
+  //  pour la même raison que les autres : une fiche de présentation
+  //  doit s'afficher même si ce bouton tombe.
+  try {
+    poserLeSignalement();
+  } catch (_e) {
+    _e;
   }
   //  La barre attend deux fichiers : elle arrive donc après le reste, et
   //  c'est voulu. Une panne de réseau ne doit priver que d'elle — d'où le

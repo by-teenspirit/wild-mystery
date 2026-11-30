@@ -1,0 +1,97 @@
+/*  ══════════════════════════════════════════════════════════════════
+    36 · SIGNALER SA PRÉSENTATION
+
+    « Tu as rajouté le bouton "signaler sa présentation comme
+    terminée" ? » — 30 novembre. Non : son nom était dans le texte de
+    t50 depuis deux jours, et il n'existait nulle part.
+
+    Deux objets, sur deux pages : le bouton sur sa propre fiche, et le
+    mot qui explique ce qui vient d'être écrit dans le formulaire.
+    ══════════════════════════════════════════════════════════════════ */
+
+/*  LE BOUTON SE RANGE À CÔTÉ DE « RÉPONDRE », donc il lui ressemble —
+    même hauteur, même rayon — sans lui être identique : c'est une
+    action de plus, pas l'action principale du sujet. D'où le fond
+    plein et l'accent, là où « Répondre » est bordé. */
+#modernbb a.wm-signaler {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: var(--wm-cible-tactile, 44px);
+  padding: 10px 18px;
+  border: 1.5px solid transparent;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: center;
+  text-decoration: none;
+}
+
+/*  `a.` ET PAS LA CLASSE SEULE : `#modernbb .postbody a` et les
+    règles de bouton du socle portent toutes un type en plus, et la
+    classe nue perd d'un cran. Deux fois en trois jours un bouton du
+    dépôt est sorti de la mauvaise couleur par ce chemin — ici on
+    nomme le type dès le départ. */
+#modernbb a.wm-signaler:hover,
+#modernbb a.wm-signaler:focus-visible {
+  background: var(--wm-accent-fort, #1f5470);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  ── IL DOIT TENIR DANS UN TÉLÉPHONE ───────────────────────────────
+
+    Son libellé fait quarante caractères, et la barre d'actions du
+    sujet ne passe pas à la ligne : mesuré à 390 px, le bouton
+    dépassait de 63 px et c'est toute la page qui défilait de côté.
+
+    `:has()` plutôt que toucher `.wm-sujet__boutons` : la barre est à
+    elle, elle sert ailleurs, et elle n'a pas à changer de
+    comportement parce qu'un bouton s'y ajoute un jour. La règle ne
+    s'applique que là où notre bouton est posé. */
+#modernbb .wm-sujet__boutons:has(> .wm-signaler) {
+  /*  `flex: 0 0 auto` DANS `05-sujet.css` : la barre ne rétrécit
+      jamais. Elle restait donc large de 429 px dans un écran de 390
+      et `flex-wrap` ne servait à rien — une boîte plus large que son
+      contenu n'a aucune raison de passer à la ligne. Les trois vont
+      ensemble, et `min-width: 0` est celle qu'on oublie : sans elle,
+      un enfant flex refuse de descendre sous sa taille de contenu. */
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/*  LE REPLI, quand la barre d'actions du gabarit n'est pas là. Il
+    doit rester visible : un bouton qui disparaît en silence, c'est
+    une consigne d'annexe qui ne mène plus nulle part. */
+#modernbb .wm-signaler__repli {
+  display: flex;
+  justify-content: flex-end;
+  margin: var(--wm-espace-14, 14px) 0;
+}
+
+/*  ── LE MOT SUR LE FORMULAIRE ──────────────────────────────────────
+
+    Il annonce que le message a été écrit tout seul. Sans lui, on
+    découvre trois lignes dans l'éditeur sans savoir d'où elles
+    viennent, et le premier réflexe est de les effacer. */
+#modernbb .wm-signaler__mot {
+  margin: 0 0 var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-10, 10px);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+/*  UN ÉCHEC SE VOIT. Si l'éditeur n'a pas pu être rempli, la
+    personne doit coller le lien elle-même : une note de la même
+    couleur que la réussite la ferait passer pour une confirmation. */
+#modernbb .wm-signaler__mot[data-wm-signaler-mot="echec"] {
+  border-color: var(--wm-danger-interdite, #a64430);
+  color: var(--wm-danger-interdite, #a64430);
+}
