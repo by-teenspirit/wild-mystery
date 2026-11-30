@@ -63,7 +63,12 @@ for gabarit, sujet in PAIRES:
         raise SystemExit(f"   {src.name} manque — lance d'abord le minifieur")
 
     rendu = src.read_text(encoding="utf-8").strip()
+    #  LES RETOURS À LA LIGNE DEVIENNENT DES `<br>` : le bloc est un
+    #  `div`, pas un `pre` — `pre` n'est pas dans la liste blanche de
+    #  Forumactif (doc 03 § 9.6), et un `div` ne garde pas les
+    #  retours du source.
     echappe = html.escape(une_ligne_par_champ(rendu), quote=False)
+    echappe = echappe.replace("\n", "<br />")
 
     texte = dst.read_text(encoding="utf-8")
 
@@ -71,7 +76,7 @@ for gabarit, sujet in PAIRES:
     #  changé ? » : quand le bloc est DÉJÀ à jour, le remplacement
     #  rend la même chaîne, et comparer ferait croire qu'il manque.
     #  Défaut attrapé au premier lancement.
-    motif = re.compile(r'(<pre class="wm-annonce__copie">)[\s\S]*?(</pre>)')
+    motif = re.compile(r'(<div class="wm-annonce__copie">)[\s\S]*?(</div>)')
     if motif.search(texte) is None:
         raise SystemExit(f"   {dst.name} n'a pas de bloc à recopier")
     texte = motif.sub(lambda m: m.group(1) + echappe + m.group(2), texte, count=1)

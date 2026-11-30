@@ -3605,7 +3605,20 @@
 
     `user-select: all` NON : il sélectionne tout au premier clic, ce
     qui empêche de ne prendre qu'une ligne — et quelqu'un qui veut
-    corriger un champ avant de copier se retrouve coincé. */
+    corriger un champ avant de copier se retrouve coincé.
+
+    ── ET C'EST UN `div`, PAS UN `pre` ──────────────────────────────
+
+    Première écriture : un `<pre>`, qui est l'élément juste. Sauf que
+    le HTML des messages de Forumactif passe par une liste blanche —
+    `a, abbr, b, blockquote, br, div, em, h1-h6, i, img, li, ol, p,
+    span, strong, table, u, ul` (doc 03 § 9.6) — et **`pre` n'y est
+    pas**. Le bloc serait sorti nu, et la règle que voici n'aurait
+    visé personne.
+
+    `valider-un-membre` avait déjà buté là-dessus le 16 novembre et
+    écrit ses commandes SQL en texte dans un cadre. On s'y range : un
+    `div`, et les retours à la ligne en `<br>`. */
 #modernbb .wm-annonce__copie {
   box-sizing: border-box;
   margin: var(--wm-espace-16, 16px) 0 0;
@@ -3618,7 +3631,6 @@
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-courant, 1.5);
-  white-space: pre-wrap;
   tab-size: 2;
 }
 
@@ -3639,4 +3651,55 @@
     et l'alternance se poursuit aussi loin qu'on imbrique. */
 #modernbb .wm-annonce .wmf {
   background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  ── DEUX COLONNES, UN NOM ET UN NUMÉRO ────────────────────────────
+
+    « Un tableau avec la liste des talents + l'ID, et la liste des
+    pokémons + l'ID » — 30 novembre, pour valider à la main tant que
+    le bouton n'est pas là.
+
+    EN FLEX, PAS EN `<table>` : « je veux pas de tableau, que du
+    flexbox ». Deux colonnes disent la même chose, et se replient
+    toutes seules quand la fenêtre serre.
+
+    LES LIGNES SE RANGENT EN COLONNES DE 220 PX, parce qu'une liste de
+    trois cents noms sur une seule colonne fait trois écrans de haut.
+    `column-width` laisse le navigateur décider combien il en tient. */
+#modernbb .wm-ids {
+  margin: var(--wm-espace-16, 16px) 0 0;
+  column-width: 220px;
+  column-gap: var(--wm-espace-24, 24px);
+}
+
+/*  ── UNE LIGNE NE SE COUPE PAS EN DEUX COLONNES ────────────────────
+
+    Sans `break-inside`, le nom finit en bas d'une colonne et son
+    numéro en haut de la suivante. C'est la première chose qu'on voit,
+    et c'est faux — on lirait un numéro en face du mauvais nom. */
+#modernbb .wm-ids__ligne {
+  display: flex;
+  gap: var(--wm-espace-8, 8px);
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  break-inside: avoid;
+}
+
+#modernbb .wm-ids__nom {
+  min-width: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/*  LE NUMÉRO EST EN CHIFFRES TABULAIRES et ne se coupe pas : c'est ce
+    qu'on vient chercher, et il se copie d'un double-clic. */
+#modernbb .wm-ids__num {
+  flex: 0 0 auto;
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
