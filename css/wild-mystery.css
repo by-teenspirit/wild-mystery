@@ -41419,17 +41419,34 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   fill: var(--wm-fond-nuit, #3a2a22);
 }
 
-/*  TREIZE PIXELS, PAS DIX. « Le texte des infobulles est trop petit »
-    — 30 novembre. Dix pixels, c'était la taille d'une étiquette, pas
-    d'une phrase qu'on vient lire exprès. La boîte suit : sa largeur
-    est taillée dans `outils/annexe-progression.py`, sur la même
-    valeur. */
+/*  ── DIX-HUIT, ET PAS TREIZE : LE SVG EST MIS À L'ÉCHELLE ──────────
+
+    « Le texte des infobulles est trop petit » — dit une première
+    fois le 30 novembre, et je suis passé de 10 à 13. Toujours trop
+    petit, et c'était la bonne réponse à la mauvaise question.
+
+    UN PIXEL DE SVG N'EST PAS UN PIXEL D'ÉCRAN. Le `viewBox` fait
+    1160 de large et le dessin est rendu dans une colonne de 882 :
+    tout est réduit d'un facteur 0,76, mesuré sur la page en ligne.
+    13 unités ne faisaient donc que 9,9 px sous les yeux, contre
+    13,5 px pour le texte courant de la page juste à côté.
+
+    18 × 0,76 ≈ 13,7 : l'infobulle se lit enfin comme le reste.
+
+    POURQUOI PAS UNE UNITÉ QUI NE SE RÉDUIT PAS : il n'y en a pas.
+    `vector-effect` ne joue que sur les traits, et un `foreignObject`
+    subit la même transformation. La seule parade est de compenser au
+    chiffre, et d'écrire ici d'où il vient.
+
+    LA LARGEUR DE LA BOÎTE SUIT, dans `outils/annexe-progression.py`.
+    `outils/arbre.mjs` mesure les quatre-vingts bulles rendues et
+    refuse celles où le texte dépasse. */
 #modernbb .wm-paliers__bulle-texte {
   fill: var(--wm-texte-sur-nuit, #fffbf7);
   dominant-baseline: central;
   text-anchor: middle;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: 13px;
+  font-size: 18px;
 }
 
 /*  ══════════════════════════════════════════════════════════════════

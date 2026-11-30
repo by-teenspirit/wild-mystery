@@ -194,7 +194,7 @@ def perle(genre, clef, cx, cy, r, texte):
 
     SVG ne met pas un texte à la ligne et ne mesure rien avant le
     rendu. La boîte est donc taillée sur le nombre de caractères, à
-    6,5 px l'un — relevé dans un navigateur sur la police du dépôt à
+    9 unités l'un — relevé dans un navigateur sur la police du dépôt à
     13 px, la taille passée de 10 à 13 le 30 novembre (« le texte des
     infobulles est trop petit »). Deux pixels d'erreur sur une bulle
     de trois cents n'ont aucune conséquence ; une bulle trop COURTE en
@@ -210,7 +210,7 @@ def perle(genre, clef, cx, cy, r, texte):
     Une perle du bord gauche a sa bulle qui sortirait du `viewBox` :
     SVG ne coupe pas, il laisse dépasser, et la phrase part hors de
     l'image sans prévenir. Le centre est donc ramené dans les bords."""
-    largeur = len(texte) * 6.5 + 28
+    largeur = len(texte) * 9.0 + 38
     bx = min(max(cx, largeur / 2 + 8), L - largeur / 2 - 8)
     return (
         '<g class="wm-paliers__perle-bloc">'
@@ -218,13 +218,13 @@ def perle(genre, clef, cx, cy, r, texte):
         ' data-wm-maison="{clef}" cx="{cx:.0f}" cy="{cy:.0f}" r="{r}"/>'
         '<g class="wm-paliers__bulle" data-wm-maison="{clef}">'
         '<rect class="wm-paliers__bulle-fond" x="{rx:.1f}" y="{ry:.0f}"'
-        ' width="{w:.1f}" height="26" rx="13"/>'
+        ' width="{w:.1f}" height="34" rx="17"/>'
         '<text class="wm-paliers__bulle-texte" x="{bx:.1f}" y="{ty:.0f}">{t}</text>'
         "</g></g>"
     ).format(
         genre=genre, clef=clef, cx=cx, cy=cy, r=r,
-        rx=bx - largeur / 2, ry=cy - r - 32, w=largeur,
-        bx=bx, ty=cy - r - 19, t=E(texte),
+        rx=bx - largeur / 2, ry=cy - r - 40, w=largeur,
+        bx=bx, ty=cy - r - 23, t=E(texte),
     )
 
 
