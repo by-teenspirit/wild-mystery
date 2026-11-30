@@ -1,0 +1,78 @@
+<!-- ══════════════════════════════════════════════════════════════════
+     LES PETITES ANNONCES — t813
+     Demandé le 30 novembre 2026 : « Ajoute le code d'une fiche sur ce
+     sujet. »
+
+     CE QU'IL Y AVAIT : le message de tête est encore habillé en V1,
+     avec les `div.bk1 / bkt / bki / bkc` de l'ancien forum — relevé
+     sur la page le 30 novembre. Ces classes n'existent dans aucune
+     feuille de la V2 : le bloc se pose sur le fond du sujet, sans
+     cadre et sans titre dessiné.
+
+     IL Y A DEUX BLOCS ICI, ET ILS NE SE COLLENT PAS AU MÊME ENDROIT :
+
+     · LE PREMIER remplace le message de tête d'Arceus. À éditer une
+       fois, en mode HTML.
+     · LE SECOND est le modèle d'UNE annonce. À copier à chaque fois
+       qu'il y a quelque chose à dire, en réponse au sujet.
+
+     LE TEXTE DU PREMIER BLOC EST LE TIEN, MOT POUR MOT. Relevé sur la
+     page, recopié sans une virgule de changée. Les seules choses
+     ajoutées sont le cadre, le titre dessiné, et le relief sur le nom
+     du bouton « Surveiller les messages de ce sujet » — c'est un
+     bouton qu'on va chercher des yeux ailleurs sur la page, et en
+     relief il se trouve du premier coup.
+
+     RIEN À INSTALLER : la feuille du dépôt est déjà servie sur toutes
+     les pages du forum. Ne colle pas de <style> avec, et n'écris
+     aucune couleur en dur — les deux thèmes sont déjà prévus.
+     ══════════════════════════════════════════════════════════════════ -->
+
+
+<!-- ── LE MESSAGE DE TÊTE ────────────────────────────────────────────
+     À coller à la place du bloc `bk1` du premier message. -->
+
+<div class="wm-annonce wm-annonce--centre wm-annonce--sable">
+<h2 class="wm-annonce__titre">Petites Annonces</h2>
+<p class="wm-annonce__texte">Il arrive parfois qu'il y ait des changements mineurs sur le forum ou ne nécessitant pas de faire une mise à jour complète du forum. C'est pourquoi nous avons décidé de rajouter ce petit sujet afin de vous tenir au courant de ce qu'il se passe sur le forum.</p>
+<p class="wm-annonce__texte">N'hésitez pas à cliquer sur <span class="wm-annonce__touche">Surveiller les messages de ce sujet</span> si vous voulez être sûrs de ne rien rater.</p>
+</div>
+
+
+<!-- ── UNE PETITE ANNONCE ────────────────────────────────────────────
+     Le modèle à copier pour chaque nouvelle annonce.
+
+     LA DATE EST LE SUR-TITRE, et c'est le point du sujet : on le
+     parcourt à rebours pour savoir ce qui a changé depuis la dernière
+     visite. Forumactif date déjà le message, mais la date du message
+     est en petit, en haut, loin du texte — celle-ci est dans le titre.
+
+     LA LISTE EST FACULTATIVE. Une annonce d'une seule phrase se passe
+     des points : garder le <ul> vide laisserait un blanc. Une annonce
+     qui liste trois changements les sépare mieux en trois points
+     qu'en un paragraphe où ils se suivent. -->
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">30 novembre 2026</span>Ce qui a changé</h2>
+<p class="wm-annonce__texte">Une ou deux phrases pour dire de quoi il s'agit. Si l'annonce tient en une phrase, supprime la liste qui suit : elle n'est là que lorsqu'il y a plusieurs petites choses à séparer.</p>
+<ul class="wm-annonce__points">
+<li class="wm-annonce__point">Le premier changement, en une phrase.</li>
+<li class="wm-annonce__point">Le deuxième, s'il y en a un.</li>
+<li class="wm-annonce__point">Le troisième. Autant de <code>&lt;li&gt;</code> que nécessaire, la liste s'arrange seule.</li>
+</ul>
+</div>
+
+
+<!-- ── UNE PETITE ANNONCE QUI RENVOIE QUELQUE PART ───────────────────
+     La même, avec un bouton au bas. Pour les annonces qui demandent
+     d'aller lire ou faire quelque chose : une annexe mise à jour, un
+     sujet à remplir, un formulaire ouvert.
+
+     UN SEUL BOUTON PAR ANNONCE. Deux actions de même poids dans une
+     carte, et on ne sait plus laquelle est la bonne. -->
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">30 novembre 2026</span>Le titre de l'annonce</h2>
+<p class="wm-annonce__texte">Ce qui a changé, et pourquoi ça vaut le déplacement.</p>
+<p class="wm-annonce__action"><a class="wm-btn" href="/h7-organisations-pokemons-obscurs">Lire l'annexe</a></p>
+</div>

@@ -1184,6 +1184,28 @@ export function poserLesRp(r: ReglagesRp): boolean {
     }
   };
 
+  /** Le choix des colonnes ne vit que dans le tableau.
+   *
+   *  « Les colonnes ne doivent s'afficher que pour le tableau, pas la
+   *  liste. » — 30 novembre.
+   *
+   *  C'EST LA MÊME RAISON QUE LES FILTRES, retournée. La liste n'a pas
+   *  de colonnes : elle range les RP les uns sous les autres et se
+   *  trie par les filtres. Un panneau qui propose de cacher « solo »
+   *  ou « en pause » n'y change rien de visible — on coche, et il ne
+   *  se passe rien. Un contrôle qui ne commande rien est pire qu'un
+   *  contrôle absent : on cherche ce qu'on a mal fait.
+   *
+   *  ON FERME LE `<details>` EN PARTANT. `hidden` sur un panneau resté
+   *  ouvert le rouvre tel quel au retour, sous la rangée, et il
+   *  recouvre la première carte du tableau. */
+  const montrerLesColonnes = (): void => {
+    const panneau = doc.querySelector<HTMLDetailsElement>("details.wm-rp__colonnes");
+    if (panneau === null) return;
+    panneau.hidden = vue !== "tableau";
+    if (panneau.hidden) panneau.open = false;
+  };
+
   for (const b of doc.querySelectorAll("[data-wm-rp-vue]")) {
     b.addEventListener("click", () => {
       vue = b.getAttribute("data-wm-rp-vue") ?? "tableau";
@@ -1195,11 +1217,13 @@ export function poserLesRp(r: ReglagesRp): boolean {
       //  colonnes à moitié vides sans qu'on comprenne pourquoi.
       const filtres = doc.querySelector<HTMLElement>("[data-wm-rp-filtres]");
       if (filtres !== null) filtres.hidden = vue === "tableau";
+      montrerLesColonnes();
       peindre();
     });
   }
   const filtresAuDepart = doc.querySelector<HTMLElement>("[data-wm-rp-filtres]");
   if (filtresAuDepart !== null) filtresAuDepart.hidden = true;
+  montrerLesColonnes();
 
   for (const b of doc.querySelectorAll("[data-wm-rp-filtre]")) {
     b.addEventListener("click", () => {

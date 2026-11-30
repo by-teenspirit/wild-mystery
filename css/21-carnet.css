@@ -3680,3 +3680,102 @@
   border: 1px solid var(--wm-bord-fin);
   border-radius: var(--wm-rayon-md, 8px);
 }
+
+/*  ════════════════════════════════════════════════════════════════
+    LE BOUTON DU CARNET
+    ════════════════════════════════════════════════════════════════
+
+    « Améliore visuellement le bouton "ajouter". » — 30 novembre.
+
+    ── CE QU'IL AVAIT : RIEN ───────────────────────────────────────
+
+    Mesuré sur la page servie, pas déduit de la feuille :
+
+        fond rgb(239,239,239) · bord 2px rgb(0,0,0) · rayon 0
+        hauteur 24px · police 13.3px
+
+    C'est le bouton par défaut du navigateur, au pixel près. La classe
+    `wm-carnet__bouton` est posée ONZE FOIS dans la page et n'existait
+    dans aucune feuille — sauf sous un sélecteur d'un seul endroit,
+    `#modernbb .wm-carnet__lier a.wm-carnet__bouton--plein`, écrit le
+    jour où le même défaut avait été vu sur l'accueil et réparé là où
+    il se voyait plutôt que là où il était.
+
+    Le voisin immédiat d'« Ajouter » dans la même rangée, le panneau
+    des colonnes, est une pastille de 32px à rayon 999px sur
+    `fond-surface-haute`. Deux contrôles côte à côte, l'un dessiné et
+    l'autre nu : c'est ça qu'on voyait.
+
+    ── IL PREND LA PASTILLE DE SES VOISINS ─────────────────────────
+
+    Pas une forme de plus : celle que la rangée emploie déjà. Un
+    troisième dessin sur la même ligne nous ramènerait au problème que
+    le sélecteur de vues a résolu le 23 novembre — « trois contrôles
+    qui ne font pas la même chose, dessinés pareil » a une réciproque,
+    et c'est trois contrôles qui font la même chose dessinés
+    différemment.
+
+    LA RÈGLE DE L'ACCUEIL N'EST PAS TOUCHÉE : elle est plus précise,
+    elle gagne, et « Me connecter » garde la taille d'une action
+    principale. Ce qui est réparé ici, c'est tout le reste. */
+#modernbb .wm-carnet__bouton {
+  display: inline-flex;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 7px 15px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+}
+
+/*  `a.` EST DÉLIBÉRÉ, et c'est la troisième fois cette semaine : le
+    socle tient `#modernbb .postbody a` à (1,1,1), et une règle de
+    classe seule est à (1,1,0). Elle perd, et le bouton ressort en
+    bleu de lien sur son fond. */
+#modernbb a.wm-carnet__bouton {
+  color: var(--wm-texte-corps, #4e3b30);
+  text-decoration: none;
+}
+
+/*  `--wm-encre` ET PAS `--wm-texte-titre` : le second est employé plus
+    haut dans cette feuille mais n'est déclaré nulle part dans
+    `jetons.css`. Son repli est donc la seule valeur qui s'applique, et
+    le contrôle des jetons l'attrape. */
+#modernbb .wm-carnet__bouton:hover,
+#modernbb .wm-carnet__bouton:focus-visible {
+  color: var(--wm-encre, #2e2018);
+  border-color: var(--wm-accent-fort, #1f5470);
+}
+
+/*  LE BOUTON PLEIN EST L'ACTION QU'ON ATTEND de la rangée — « Ajouter »
+    en est une, « Garder ce texte » aussi. Un seul par groupe, sinon
+    aucun ne l'est. */
+#modernbb .wm-carnet__bouton--plein {
+  color: var(--wm-texte-inverse, #fffbf7);
+  background: var(--wm-accent-primaire, #275e7a);
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb a.wm-carnet__bouton--plein {
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-carnet__bouton--plein:hover,
+#modernbb .wm-carnet__bouton--plein:focus-visible {
+  color: var(--wm-texte-inverse, #fffbf7);
+  background: var(--wm-accent-fort, #1f5470);
+  border-color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-carnet__bouton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

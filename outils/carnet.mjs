@@ -2462,6 +2462,74 @@ const RP = [
       vu.filtresCaches === true && vu.cartes === 3,
     JSON.stringify(vu),
   );
+
+  //  ── LE CHOIX DES COLONNES SUIT LE TABLEAU, ET LUI SEUL ──────────
+  //
+  //  « Les colonnes ne doivent s'afficher que pour le tableau, pas la
+  //  liste. » — 30 novembre. On mesure les deux sens : visible ici,
+  //  caché après la bascule, et revenu au retour. Un contrôle qu'on
+  //  cache sans savoir le remontrer est une panne de plus.
+  const enTableau = await q.evaluate(() =>
+    document.querySelector("details.wm-rp__colonnes")?.hidden
+  );
+  dire("LE PANNEAU DES COLONNES EST LÀ DANS LE TABLEAU", enTableau === false, enTableau);
+
+  //  ON L'OUVRE AVANT DE PARTIR : un `<details>` laissé ouvert revient
+  //  ouvert, par-dessus la première carte.
+  await q.evaluate(() => {
+    document.querySelector("details.wm-rp__colonnes").open = true;
+  });
+  await q.click('[data-wm-rp-vue="liste"]');
+  await q.waitForTimeout(200);
+  const enListe = await q.evaluate(() => {
+    const d = document.querySelector("details.wm-rp__colonnes");
+    return { cache: d?.hidden, ouvert: d?.open, filtres: document.querySelector("[data-wm-rp-filtres]")?.hidden };
+  });
+  dire(
+    "ET IL DISPARAÎT EN LISTE, REFERMÉ, PENDANT QUE LES FILTRES ARRIVENT",
+    enListe.cache === true && enListe.ouvert === false && enListe.filtres === false,
+    JSON.stringify(enListe),
+  );
+
+  await q.click('[data-wm-rp-vue="tableau"]');
+  await q.waitForTimeout(200);
+  const auRetour = await q.evaluate(() =>
+    document.querySelector("details.wm-rp__colonnes")?.hidden
+  );
+  dire("ET IL REVIENT AVEC LE TABLEAU", auRetour === false, auRetour);
+
+  //  ── « AJOUTER » EST DESSINÉ ─────────────────────────────────────
+  //
+  //  Relevé sur le forum le 30 novembre : fond rgb(239,239,239), bord
+  //  2px noir, rayon 0, hauteur 24 — le bouton par défaut du
+  //  navigateur, parce que `wm-carnet__bouton` n'était dans aucune
+  //  feuille. On mesure la page, pas la feuille.
+  const bouton = await q.evaluate(() => {
+    const b = [...document.querySelectorAll(".wm-carnet__bouton")]
+      .find((e) => e.getBoundingClientRect().height > 0);
+    if (b === undefined) return null;
+    const cs = getComputedStyle(b);
+    const lum = (c) => {
+      const [r, v, bl] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
+        x /= 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * bl;
+    };
+    const [a, c] = [lum(cs.color), lum(cs.backgroundColor)];
+    return {
+      hauteur: Math.round(b.getBoundingClientRect().height),
+      rayon: cs.borderTopLeftRadius,
+      fond: cs.backgroundColor,
+      contraste: Math.round(100 * ((Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05))) / 100,
+    };
+  });
+  dire(
+    `« AJOUTER » N'EST PLUS LE BOUTON DU NAVIGATEUR (contraste ${bouton?.contraste})`,
+    bouton !== null && bouton.hauteur >= 32 && bouton.rayon !== "0px" &&
+      bouton.fond !== "rgb(239, 239, 239)" && bouton.contraste >= 4.5,
+    JSON.stringify(bouton),
+  );
   await q.close();
 }
 
