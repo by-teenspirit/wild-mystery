@@ -114,31 +114,59 @@ function poserLeBouton(): void {
     ariane,
   });
   if (!vu) return;
-  if (document.querySelector("[data-wm-signaler]") !== null) return;
 
   const message = messageDeLaPage();
   if (message === null) return;
 
-  const bouton = document.createElement("a");
-  bouton.className = "wm-signaler";
-  bouton.dataset.wmSignaler = "";
-  bouton.href = adresseDeLaReponse(message);
-  bouton.textContent = ETIQUETTE;
+  const faire = (place: string) => {
+    const a = document.createElement("a");
+    a.className = "wm-signaler";
+    a.dataset.wmSignaler = place;
+    a.href = adresseDeLaReponse(message);
+    a.textContent = ETIQUETTE;
+    return a;
+  };
+  const dejaLa = (place: string) =>
+    document.querySelector(`[data-wm-signaler="${place}"]`) !== null;
 
-  //  À CÔTÉ DE « RÉPONDRE » quand la barre d'actions existe, sous le
-  //  premier message sinon. Le repli compte : la barre dépend d'un
-  //  gabarit, et un bouton qui disparaît le jour où le gabarit change
-  //  ne se remarque pas — c'est une consigne de l'annexe qui ne mène
-  //  plus nulle part.
-  const barre = document.querySelector(".wm-sujet__boutons");
-  if (barre !== null) {
-    barre.append(bouton);
-    return;
+  //  EN HAUT, à côté de « Répondre » quand la barre d'actions existe,
+  //  sous le premier message sinon. Le repli compte : la barre dépend
+  //  d'un gabarit, et un bouton qui disparaît le jour où le gabarit
+  //  change ne se remarque pas — c'est une consigne de l'annexe qui
+  //  ne mène plus nulle part.
+  if (!dejaLa("haut")) {
+    const barre = document.querySelector(".wm-sujet__boutons");
+    if (barre !== null) {
+      barre.append(faire("haut"));
+    } else {
+      const repli = document.createElement("div");
+      repli.className = "wm-signaler__repli";
+      repli.append(faire("haut"));
+      premier.after(repli);
+    }
   }
-  const repli = document.createElement("div");
-  repli.className = "wm-signaler__repli";
-  repli.append(bouton);
-  premier.after(repli);
+
+  //  ET EN BAS, à côté d'« Envoyer ». « Mets-le aussi à côté ou en
+  //  dessous d'Envoyer » — 30 novembre. C'est là qu'on arrive après
+  //  avoir relu sa fiche, et le bouton du haut est à un écran de
+  //  défilement de distance.
+  //
+  //  IL EST POSÉ APRÈS LE BOUTON D'ENVOI, DANS LA MÊME RANGÉE, mais
+  //  c'est un `<a>` : il ne peut pas soumettre le formulaire de
+  //  réponse rapide, même posé dedans. Un `<button>` sans `type`
+  //  l'aurait fait, et la personne aurait posté une réponse vide en
+  //  croyant signaler.
+  if (!dejaLa("bas")) {
+    const envoi = document.querySelector<HTMLElement>(
+      '#quick_reply input[type="submit"]',
+    );
+    if (envoi !== null && envoi.parentElement !== null) {
+      const rangee = document.createElement("span");
+      rangee.className = "wm-signaler__apres-envoi";
+      rangee.append(faire("bas"));
+      envoi.after(rangee);
+    }
+  }
 }
 
 /** L'instance SCEditor du formulaire, ou `null`. */
@@ -157,6 +185,51 @@ function editeur(): any {
   }
 }
 
+/** Écrit dans l'éditeur, et dit si ça a marché. */
+// deno-lint-ignore no-explicit-any
+function ecrire(ed: any, texte: string): boolean {
+  try {
+    //  ON N'ÉCRASE PAS UN BROUILLON. Forumactif rouvre parfois le
+    //  formulaire avec un message déjà commencé ; le perdre pour huit
+    //  lignes générées serait pire que de ne rien faire.
+    const dedans = String(ed.val() ?? "").trim();
+    ed.val(dedans === "" ? texte : `${dedans}\n\n${texte}`);
+    ed.focus();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Le mot posé au-dessus du formulaire.
+ *
+ *  EN CAS D'ÉCHEC, LE MESSAGE EST DONNÉ DANS UNE ZONE DE TEXTE et pas
+ *  dans la phrase : huit lignes au milieu d'un paragraphe ne se
+ *  sélectionnent pas proprement, et c'est précisément le moment où la
+ *  personne a besoin de les copier. */
+function direLeResultat(pose: boolean, texte: string): void {
+  const mot = document.createElement("div");
+  mot.className = "wm-signaler__mot";
+  mot.dataset.wmSignalerMot = pose ? "pose" : "echec";
+  const phrase = document.createElement("p");
+  phrase.className = "wm-signaler__phrase";
+  phrase.textContent = pose
+    ? "Le signalement est écrit ci-dessous. Complète les réponses, relis, " +
+      "puis envoie."
+    : "Le message n'a pas pu être écrit tout seul — copie-le d'ici :";
+  mot.append(phrase);
+  if (!pose) {
+    const zone = document.createElement("textarea");
+    zone.className = "wm-signaler__copie";
+    zone.readOnly = true;
+    zone.rows = 8;
+    zone.value = texte;
+    mot.append(zone);
+  }
+  const forme = document.querySelector("form") ?? document.body;
+  forme.prepend(mot);
+}
+
 function remplirLeFormulaire(): void {
   const texte = lireLeFragment(location.hash);
   if (texte === null) return;
@@ -168,36 +241,37 @@ function remplirLeFormulaire(): void {
     return;
   }
 
-  let pose = false;
-  const ed = editeur();
-  if (ed !== null) {
-    try {
-      //  ON N'ÉCRASE PAS UN BROUILLON. Forumactif rouvre parfois le
-      //  formulaire avec un message déjà commencé ; le perdre pour
-      //  trois lignes générées serait pire que de ne rien faire.
-      const dedans = String(ed.val() ?? "").trim();
-      ed.val(dedans === "" ? texte : `${dedans}\n\n${texte}`);
-      ed.focus();
-      pose = true;
-    } catch {
-      pose = false;
-    }
-  }
-
-  //  LE FRAGMENT PART UNE FOIS LU : rechargée, la page le rejouerait
-  //  et doublerait le message.
+  //  LE FRAGMENT PART TOUT DE SUITE : rechargée, la page le rejouerait
+  //  et doublerait le message. On le retire avant d'attendre, pas
+  //  après, parce que l'attente peut être interrompue.
   history.replaceState(null, "", location.pathname + location.search);
 
-  const mot = document.createElement("p");
-  mot.className = "wm-signaler__mot";
-  mot.dataset.wmSignalerMot = pose ? "pose" : "echec";
-  mot.textContent = pose
-    ? "Le signalement est écrit ci-dessous. Complète les réponses, relis, " +
-      "puis envoie."
-    : "Le message n'a pas pu être écrit tout seul. Le voici à coller : " +
-      texte;
-  const forme = document.querySelector("form") ?? document.body;
-  forme.prepend(mot);
+  //  ── ON ATTEND SCEDITOR ──────────────────────────────────────────
+  //
+  //  « Quand je signale ma présentation comme terminée, y'a rien
+  //  dedans » — 30 novembre. Le message était pourtant juste dans le
+  //  lien, au caractère près. C'est une COURSE : Forumactif construit
+  //  son éditeur après nos scripts, et au moment où nous passions
+  //  `jQuery(…).sceditor("instance")` rendait `undefined`. Une
+  //  seconde et demie plus tard, dans la console, elle répondait.
+  //
+  //  On réessaie donc, dix fois par seconde pendant huit secondes.
+  //  Pas un `setTimeout` unique : la durée dépend du réseau de la
+  //  personne, et un chiffre fixe est juste chez moi.
+  const depart = Date.now();
+  const essayer = () => {
+    const ed = editeur();
+    if (ed !== null) {
+      direLeResultat(ecrire(ed, texte), texte);
+      return;
+    }
+    if (Date.now() - depart > 8000) {
+      direLeResultat(false, texte);
+      return;
+    }
+    setTimeout(essayer, 100);
+  };
+  essayer();
 }
 
 export function poserLeSignalement(): void {

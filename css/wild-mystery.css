@@ -42127,3 +42127,48 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   color: var(--wm-danger-interdite, #a64430);
 }
 
+/*  LA PHRASE ET LA ZONE DE COPIE. En cas d'échec, le message est
+    donné dans une zone de texte plutôt que dans la phrase : huit
+    lignes au milieu d'un paragraphe ne se sélectionnent pas
+    proprement, et c'est le moment précis où il faut les copier. */
+#modernbb .wm-signaler__phrase {
+  margin: 0;
+}
+
+#modernbb .wm-signaler__copie {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-espace-8, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  ── LE SECOND BOUTON, À CÔTÉ D'« ENVOYER » ────────────────────────
+
+    « Mets-le aussi à côté ou en dessous d'Envoyer » — 30 novembre.
+    C'est là qu'on arrive après avoir relu sa fiche, et le bouton du
+    haut est à un écran de défilement de distance.
+
+    L'ENVELOPPE EST EN LIGNE et porte la marge : posée dans la rangée
+    du bouton d'envoi, elle suit son alignement, et sur un téléphone
+    elle passe à la ligne au lieu de pousser « Envoyer » hors du
+    cadre. */
+#modernbb .wm-signaler__apres-envoi {
+  display: inline-block;
+  margin-left: var(--wm-espace-10, 10px);
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-signaler__apres-envoi {
+    display: block;
+    margin-top: var(--wm-espace-10, 10px);
+    margin-left: 0;
+  }
+}
+

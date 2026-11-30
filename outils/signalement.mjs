@@ -80,6 +80,20 @@ ${
         aucune fiche sur le vrai forum.  -->
   <div class="postbody"><div class="content"><div>${FICHE_HTML}</div></div></div>
 </div>
+<!--  LA RÉPONSE RAPIDE, en bas du sujet : c'est le seul « Envoyer »
+      d'une page de sujet, et c'est là que va le second bouton.  -->
+<div class="wm-sujet__section wm-sujet__reponse">
+  <form id="quick_reply" action="/post" method="post">
+    <div><input class="button2" type="submit" name="post" value="Envoyer"></div>
+  </form>
+</div>
+<script>
+  window.__reponseEnvoyee = false;
+  document.getElementById("quick_reply").addEventListener("submit", function (e) {
+    e.preventDefault();
+    window.__reponseEnvoyee = true;
+  });
+</script>
 </body></html>`;
 
 /** Le formulaire de réponse, avec son SCEditor masqué.
@@ -88,7 +102,7 @@ ${
  *  comme le vrai, garde sa valeur à part du textarea, et note sur
  *  `window` ce qu'on lui a écrit — c'est ce qui distingue « rempli »
  *  de « rempli au mauvais endroit ». */
-const pageDuFormulaire = ({ avecEditeur = true, brouillon = "" }) =>
+const pageDuFormulaire = ({ avecEditeur = true, brouillon = "", retard = 0 }) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Poster une réponse</title>
 <style>${lire("panneau-admin/jetons.css")}</style>
 <style>${lire("css/wild-mystery.css")}</style>
@@ -107,7 +121,7 @@ const pageDuFormulaire = ({ avecEditeur = true, brouillon = "" }) =>
   });
   ${
     avecEditeur
-      ? `window.__editeur = {
+      ? `window.__poserLEditeur = function () { window.__editeur = {
     valeur: ${JSON.stringify(brouillon)},
     focus: function () { window.__focus = true; },
     val: function (v) {
@@ -116,7 +130,12 @@ const pageDuFormulaire = ({ avecEditeur = true, brouillon = "" }) =>
       window.__ecritDansEditeur = v;
       return this;
     }
-  };
+  }; };
+  //  L'ÉDITEUR PEUT ARRIVER EN RETARD, et c'est le cas qui a fait
+  //  livrer un formulaire vide le 30 novembre : Forumactif construit
+  //  son SCEditor APRÈS nos scripts. Tant qu'il n'est pas là,
+  //  « instance » rend undefined.
+  ${retard > 0 ? `setTimeout(window.__poserLEditeur, ${retard});` : "window.__poserLEditeur();"}
   window.jQuery = function () { return { sceditor: function () { return window.__editeur; } }; };`
       : `window.jQuery = function () { return { sceditor: function () { return undefined; } }; };`
   }
@@ -189,7 +208,45 @@ console.log("\n── le bouton, et seulement où il doit être ──");
   ok("il dit ce qu'il fait", /terminée/i.test(vu.texte ?? ""), vu.texte);
   ok("il mène au formulaire de t50", /^\/post\?t=50&mode=reply#/.test(vu.href ?? ""), vu.href);
   ok("et il se range avec « Répondre »", vu.aCoteDeRepondre === "wm-sujet__boutons", vu);
+  //  LE SECOND, À CÔTÉ D'« ENVOYER ». « Mets-le aussi à côté ou en
+  //  dessous d'Envoyer » : c'est là qu'on arrive après avoir relu sa
+  //  fiche.
+  const bas = await p.evaluate(() => {
+    const b = document.querySelector('[data-wm-signaler="bas"]');
+    return {
+      present: b !== null,
+      dansLaReponseRapide: b?.closest("#quick_reply") !== null,
+      memeHref: b?.getAttribute("href") ===
+        document.querySelector('[data-wm-signaler="haut"]')?.getAttribute("href"),
+      envoyee: globalThis.__reponseEnvoyee,
+    };
+  });
+  ok("le second bouton est à côté d'« Envoyer »", bas.present && bas.dansLaReponseRapide, bas);
+  ok("et il mène au même endroit", bas.memeHref, bas);
+  //  C'EST UN `<a>`, PAS UN `<button>` : posé dans le formulaire de
+  //  réponse rapide, un bouton sans `type` l'aurait soumis, et la
+  //  personne aurait posté une réponse vide en croyant signaler.
+  ok("il ne soumet pas la réponse rapide", bas.envoyee === false, bas);
   ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  //  DEUX BOUTONS, PAS TROIS. Chaque place a sa marque
+  //  (`data-wm-signaler="haut"` / `"bas"`) et le module refuse d'en
+  //  reposer une déjà occupée : un second passage ne doit pas les
+  //  doubler, parce que deux boutons côte à côte feraient douter de
+  //  celui qu'il faut cliquer.
+  const { p } = await monter(nav, { url: FICHE, html: pageDuSujet({ auteur: 5 }), moi: 5 });
+  //  Le paquet est rejoué : c'est le plus proche d'un second passage
+  //  qu'on puisse provoquer de l'extérieur.
+  await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
+  await p.waitForTimeout(200);
+  const places = await p.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-signaler]")].map((b) => b.dataset.wmSignaler)
+  );
+  ok("deux boutons, un par place, même après un second passage", places.length === 2, places);
+  ok("et ce sont bien le haut et le bas", places.join(",") === "haut,bas", places);
   await p.close();
 }
 
@@ -327,6 +384,33 @@ const fragment = await (async () => {
 }
 
 {
+  //  L'ÉDITEUR ARRIVE EN RETARD — le bug du 30 novembre. Le message
+  //  était juste dans le lien, au caractère près, et le formulaire
+  //  s'ouvrait vide : au moment où nous passions, SCEditor n'existait
+  //  pas encore.
+  const { p, erreurs } = await monter(nav, {
+    url: "/post?t=50&mode=reply" + fragment,
+    html: pageDuFormulaire({ retard: 900 }),
+    moi: 5,
+  });
+  //  Juste après le chargement, rien n'est encore écrit : c'est
+  //  normal, et c'est l'état qui a été livré.
+  const tot = await p.evaluate(() => globalThis.__ecritDansEditeur ?? null);
+  await p.waitForTimeout(1600);
+  const tard = await p.evaluate(() => ({
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    mot: document.querySelector("[data-wm-signaler-mot]")?.dataset.wmSignalerMot ?? null,
+  }));
+  ok("au départ l'éditeur n'est pas là", tot === null, tot);
+  ok("on l'attend, et on écrit quand il arrive", tard.ecrit === MESSAGE_ATTENDU, {
+    recu: (tard.ecrit ?? "").slice(0, 60),
+  });
+  ok("et le mot dit que c'est posé", tard.mot === "pose", tard);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
   //  UN BROUILLON NE SE PERD PAS. Forumactif rouvre parfois le
   //  formulaire avec un message commencé.
   const { p } = await monter(nav, {
@@ -348,13 +432,20 @@ const fragment = await (async () => {
     html: pageDuFormulaire({ avecEditeur: false }),
     moi: 5,
   });
+  //  HUIT SECONDES D'ATTENTE AVANT DE RENONCER : on les laisse
+  //  passer, sinon ce contrôle mesure l'attente et pas l'échec.
+  await p.waitForTimeout(8600);
   const vu = await p.evaluate(() => ({
     mot: document.querySelector("[data-wm-signaler-mot]")?.dataset.wmSignalerMot ?? null,
-    texte: document.querySelector("[data-wm-signaler-mot]")?.textContent ?? "",
+    copie: document.querySelector(".wm-signaler__copie")?.value ?? "",
     textarea: document.querySelector("#text_editor_textarea").value,
   }));
   ok("l'échec est dit", vu.mot === "echec", vu);
-  ok("et le message est donné à coller", vu.texte.includes(FICHE), vu.texte.slice(0, 80));
+  ok(
+    "le message est donné dans une zone à copier",
+    vu.copie.includes(FICHE),
+    vu.copie.slice(0, 80),
+  );
   ok("le textarea masqué n'est pas touché", vu.textarea === "", vu);
   await p.close();
 }
