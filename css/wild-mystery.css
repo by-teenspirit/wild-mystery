@@ -19419,7 +19419,29 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   padding: var(--wm-espace-24, 24px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  /*  ── `terre` ET PAS `surface` ──────────────────────────────────
+
+      « Ça fait bizarre quand y'a juste le contour et pas de fond. »
+      — 30 novembre, sur t1019.
+
+      Elle a raison, et le fond était là : il valait `fond-surface`,
+      #fffbf7. Mesuré sur la page servie, un message de forum vaut
+      #fffbf7 lui aussi. Trois niveaux de la même couleur — le
+      message, la carte, et le `__bloc` dedans — ne laissaient que le
+      trait de 1px pour les distinguer. D'où la carte creuse.
+
+      C'EST SA RÈGLE DU 25 NOVEMBRE, appliquée là où elle manquait :
+      « Je préfèrerais avoir un léger fond de couleur, différent du
+      fond blanc de l'affichage des sujets. » La fiche de
+      présentation l'a suivie ce jour-là et prend `fond-terre` ;
+      l'annonce ne l'a jamais suivie.
+
+      ET L'ÉCHELLE RESTE DANS LE BON ORDRE : le message en
+      `fond-surface`, la carte en `fond-terre` au-dessus, le `__bloc`
+      qui revient à `fond-surface` et ressort donc en relief,
+      `--sable` un cran plus loin pour les cartes qui doivent
+      trancher. Quatre niveaux, quatre valeurs. */
+  background: var(--wm-fond-terre, #f8eae1);
   color: var(--wm-texte-corps, #4e3b30);
   /*  `hidden` POUR QUE LE BANDEAU SUIVE L'ARRONDI. Une image collée
       aux bords d'une carte arrondie en dépasse les quatre coins si
@@ -21147,6 +21169,39 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     colonne étroite il n'y en a pas assez.  */
 #modernbb .wm-annonce__bloc .wm-annonce__point {
   text-align: left;
+}
+
+/*  ── UN BLOC À RECOPIER ────────────────────────────────────────────
+
+    Pour les sujets qui demandent de remplir un formulaire : la
+    demande de partenariat, une candidature, un signalement. On
+    sélectionne, on copie, on colle dans sa réponse.
+
+    MONOSPACE, ET CE N'EST PAS DÉCORATIF : c'est ce qui dit « ceci se
+    recopie tel quel » sans avoir à l'écrire. Le reste de la carte est
+    en texte courant ; le changement de fonte est la consigne.
+
+    `user-select: all` NON : il sélectionne tout au premier clic, ce
+    qui empêche de ne prendre qu'une ligne — et quelqu'un qui veut
+    corriger un champ avant de copier se retrouve coincé. */
+#modernbb .wm-annonce__copie {
+  box-sizing: border-box;
+  margin: var(--wm-espace-16, 16px) 0 0;
+  padding: var(--wm-espace-16, 16px);
+  overflow-x: auto;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+
+#modernbb .wm-annonce--sable .wm-annonce__copie {
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
 /*  ── PLUS AUCUN `@media` DANS CETTE FEUILLE, ET C'EST VOULU ────────
@@ -37222,12 +37277,45 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     borne à 40 rem, la case revient à environ 400 px du libellé, et
     l'œil fait le trajet d'un coup. Le panneau, lui, garde sa
     largeur. */
+/*  ── EN PIXELS, PARCE QUE LA RACINE DU FORUM VAUT DIX ─────────────
+
+    « Tu n'as pas fait l'amélioration de cette page » — 30 novembre.
+    Elle avait été faite, et elle ne se voyait pas.
+
+    MODERNBB POSE `html{font-size:10px}`. Mesuré sur la page servie :
+    un `div` de `40rem` y fait QUATRE CENTS pixels, pas six cent
+    quarante. Les trois valeurs ci-dessous valaient donc 62,5 % de ce
+    qu'elles disaient — la liste tombait à 400 px, et la colonne des
+    libellés à 238 px pour des libellés de 56 caractères (« Un nouvel
+    achat participatif d'un membre (don de crédits) »), sur quatre
+    lignes.
+
+    LE HARNAIS NE POUVAIT PAS LE VOIR : il servait la page sans les
+    feuilles de ModernBB, donc avec une racine à 16 px, donc avec les
+    640 px voulus. C'est corrigé dans `outils/formulaires.mjs`, qui
+    pose maintenant les deux règles de `16-ltr.css` qui comptent ici.
+
+    EN PIXELS PLUTÔT QU'EN `rem` : ce bloc habille une page de
+    Forumactif, et la racine de Forumactif n'est pas la nôtre. Un
+    `rem` y est une unité qui ment.
+
+    ── ET UN FOND, SINON C'EST L'ARDOISE QUI SE VOIT ────────────────
+
+    `#cp-main table.table1{background-color:#2c353b}` — ModernBB, sa
+    feuille `16-ltr.css`. Nos cellules `row2` le couvrent, les `row1`
+    sont transparentes : une ligne sur deux montrait du texte brun sur
+    de l'ardoise sombre. Illisible, et c'est ce qu'on voyait sur la
+    capture du 30 novembre.
+
+    `#modernbb .ucp-main #checkboxes` est à (2,1,0) contre (1,1,1) :
+    il gagne. */
 #modernbb .ucp-main #checkboxes {
   display: grid;
   width: 100%;
-  max-width: 40rem;
+  max-width: 640px;
   border-collapse: collapse;
-  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem) minmax(5.5rem, 8rem);
+  background: var(--wm-fond-surface, #fffbf7);
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 128px) minmax(88px, 128px);
 }
 
 /*  L'EN-TÊTE RESTE VISIBLE PENDANT QU'ON DESCEND. Quinze lignes et

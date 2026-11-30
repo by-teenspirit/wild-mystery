@@ -175,7 +175,6 @@ const feuilleEditee = (id, aGauche) =>
   }</div></div>
 </div>`;
 
-
 /*  ── LA PAGE DES NOTIFICATIONS, RELEVÉE LE 19 NOVEMBRE ────────────
 
     `/profile?mode=editprofile&page_profil=notifications`, lue dans le
@@ -229,8 +228,35 @@ const tableDesNotifications = `<table id="checkboxes" class="table1">
   }).join("")
 }</tbody></table>`;
 
+//  ── CE QUE MODERNBB SERT, ET QUE CE HARNAIS IGNORAIT ──────────────
+//
+//  Deux règles de sa feuille `16-ltr.css`, relevées sur la page servie
+//  le 30 novembre. Sans elles le harnais mesurait une page qui
+//  n'existe pas, et il a laissé passer DEUX défauts d'un coup — alors
+//  qu'il a quinze contrôles sur cette table.
+//
+//  1 · `html{font-size:10px}`. La racine du forum vaut DIX pixels. Un
+//      `rem` y vaut donc 62,5 % de ce qu'on croit écrire, et
+//      `max-width:40rem` sur la liste faisait 400 px au lieu des 640
+//      voulus. La colonne des libellés tombait à 238 px pour des
+//      libellés de 56 caractères — « Un nouvel achat participatif d'un
+//      membre (don de crédits) » sur quatre lignes.
+//
+//  2 · `#cp-main table.table1{background-color:#2c353b}`. Un fond
+//      ARDOISE SOMBRE sur la table. Nos `row2` le couvrent, nos `row1`
+//      sont transparentes : une ligne sur deux montrait du texte brun
+//      sur de l'ardoise, illisible. Le contrôle du zébrage passait,
+//      puisqu'il demande seulement que les deux diffèrent.
+//
+//  LES DEUX SONT POSÉES AVANT NOS FEUILLES, comme sur le forum : ce
+//  sont celles de Forumactif, et nos règles doivent gagner contre
+//  elles, pas être écrites en leur absence.
+const MODERNBB = `<style>html{font-size:10px}
+#cp-main table.table1{background-color:#2c353b;margin-bottom:18px}</style>`;
+
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>html,body{margin:0;min-height:100%}</style>
+${MODERNBB}
 <style>${lire("panneau-admin/jetons.css")}</style>
 <style>${lire("css/wild-mystery.css")}</style>
 <style>${lire("data/fam-base.css")}</style>
@@ -622,7 +648,6 @@ if (Deno.args.includes("--photo")) {
   });
 }
 
-
 // ── LA PAGE DES NOTIFICATIONS ───────────────────────────────────────
 //
 //  Les cinq défauts relevés sur la page servie, et ce qu'on en fait.
@@ -676,8 +701,65 @@ const notif = await p.evaluate(() => {
     lignes: lignes.length,
     //  RIEN NE DÉBORDE : la table était à 100 % et le reste tient.
     deborde: document.documentElement.scrollWidth > window.innerWidth,
+    //  ── CE QUE LE FOND ARDOISE DE MODERNBB LAISSE VOIR ───────────
+    //
+    //  `row1` est transparente : c'est le fond de la TABLE qu'on voit
+    //  à travers, et ModernBB l'a mis à #2c353b. On ne regarde donc
+    //  pas la couleur déclarée sur la cellule, mais ce qui est peint
+    //  DERRIÈRE elle — la table — et on le compare au texte.
+    fondDeLaTable: getComputedStyle(t).backgroundColor,
+    //  ── ET LA LARGEUR RÉELLE DE LA COLONNE DES LIBELLÉS ──────────
+    //
+    //  Avec la racine à 10 px, `40rem` vaut 400 px et la colonne
+    //  tombe à 238. Le libellé le plus long fait 56 caractères : il
+    //  lui faut de quoi tenir sur deux lignes, pas quatre.
+    colonneLibelle: Math.round(premiere.cells[0].getBoundingClientRect().width),
+    lignesDuPlusLong: (() => {
+      const c = [...t.querySelectorAll("tbody td:first-child")]
+        .sort((a, b) => b.textContent.trim().length - a.textContent.trim().length)[0];
+      const hauteur = c.getBoundingClientRect().height;
+      const interligne = parseFloat(getComputedStyle(c).lineHeight) || 16;
+      return Math.round(hauteur / interligne);
+    })(),
   };
 });
+
+//  ── LE FOND DE LA TABLE NE DOIT PAS SE VOIR ──────────────────────
+//
+//  « Ça fait bizarre quand y'a juste le contour et pas de fond » était
+//  pour les annonces ; ici c'est l'inverse et c'est pire — un fond
+//  qu'on ne voulait pas, sous une ligne sur deux.
+{
+  const lum = (c) => {
+    const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
+      x /= 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+  };
+  const ardoise = lum("rgb(44, 53, 59)");
+  const vu = lum(notif.fondDeLaTable);
+  //  ON EXIGE UNE COULEUR, PAS SEULEMENT « PAS L'ARDOISE ». Une table
+  //  transparente laisse voir ce qu'il y a dessous, et ce qu'il y a
+  //  dessous est justement l'ardoise de ModernBB sur la page servie.
+  //  Un contrôle qui accepte « transparent » ne garde rien.
+  dire(
+    "LA TABLE PEINT SON FOND, DONC L'ARDOISE DE MODERNBB NE TRAVERSE PAS",
+    notif.fondDeLaTable !== "rgba(0, 0, 0, 0)" && Math.abs(vu - ardoise) > 0.2,
+    notif.fondDeLaTable,
+  );
+}
+
+dire(
+  "LA COLONNE DES LIBELLÉS A DE QUOI LIRE — 238 px avec la racine à 10 px",
+  notif.colonneLibelle >= 360,
+  `${notif.colonneLibelle} px`,
+);
+dire(
+  "et le libellé le plus long tient sur deux lignes au plus",
+  notif.lignesDuPlusLong <= 2,
+  `${notif.lignesDuPlusLong} lignes`,
+);
 
 dire(
   "LA CASE EST PRÈS DE CE QU'ELLE DÉCIDE — 924 px sur la page servie",
@@ -732,9 +814,11 @@ const sombreNotif = await p.evaluate(() => {
     return 0.2126 * f(r) + 0.7152 * f(v) + 0.0722 * f(b);
   };
   const a = lum(getComputedStyle(vide).backgroundColor);
-  const b = lum(getComputedStyle(vide.closest("td")).backgroundColor === "rgba(0, 0, 0, 0)"
-    ? getComputedStyle(document.querySelector(".ucp-main .panel .inner")).backgroundColor
-    : getComputedStyle(vide.closest("td")).backgroundColor);
+  const b = lum(
+    getComputedStyle(vide.closest("td")).backgroundColor === "rgba(0, 0, 0, 0)"
+      ? getComputedStyle(document.querySelector(".ucp-main .panel .inner")).backgroundColor
+      : getComputedStyle(vide.closest("td")).backgroundColor,
+  );
   const [haut, bas] = a > b ? [a, b] : [b, a];
   document.body.classList.remove("wm-sombre");
   return Math.round(((haut + 0.05) / (bas + 0.05)) * 100) / 100;

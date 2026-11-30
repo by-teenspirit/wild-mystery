@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
@@ -71,7 +72,13 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <div class="essai" data-m="lexique">${lexique}</div>
 </div></div></div></div></body></html>`;
 
-const nav = await chromium.launch();
+//  `ouvrirChromium` ET PAS `chromium.launch()` : le chemin du
+//  navigateur préinstallé change de version en version, et un
+//  lancement raté ici rendait le code 0 — le CI lisait « réussi »
+//  sur un harnais qui n'avait pas ouvert une page. Relevé le 30
+//  novembre : ces deux-là étaient les derniers à ne pas être
+//  passés au helper du 23.
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1000, height: 1200 } });
 const soucis = [];
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));

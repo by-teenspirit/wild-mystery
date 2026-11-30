@@ -53,7 +53,30 @@ def degraisser(html: str) -> str:
     #
     #  On réduit donc tout blanc à UNE espace. Le gros du poids était
     #  dans les commentaires de toute façon.
-    return re.sub(r"\s+", " ", sans).strip()
+    #
+    #  ── SAUF DANS UN <pre>, OÙ LE BLANC EST LE CONTENU ──────────
+    #
+    #  Relevé le 30 novembre sur `devenir-partenaires` : le bloc à
+    #  recopier porte cinq lignes — « Nom du forum : », « Lien du
+    #  forum : »… — et il est sorti en UNE ligne, les cinq champs
+    #  collés bout à bout. Le rendu le montrait net.
+    #
+    #  Un `<pre>` est précisément l'élément dont les retours à la
+    #  ligne sont du rendu, pas de la mise en forme de source. On les
+    #  met donc de côté avant de dégraisser, et on les remet après.
+    #  Le marqueur ne peut pas apparaître dans du HTML écrit à la
+    #  main : il porte un caractère qu'on ne tape pas.
+    gardes: list[str] = []
+
+    def mettre_de_cote(m: "re.Match[str]") -> str:
+        gardes.append(m.group(0))
+        return f"\x00pre{len(gardes) - 1}\x00"
+
+    sans = re.sub(r"<pre\b[\s\S]*?</pre>", mettre_de_cote, sans)
+    serre = re.sub(r"\s+", " ", sans).strip()
+    for i, garde in enumerate(gardes):
+        serre = serre.replace(f"\x00pre{i}\x00", garde)
+    return serre
 
 
 #  ── UN FICHIER QUI PORTE PLUSIEURS MODÈLES ─────────────────────────

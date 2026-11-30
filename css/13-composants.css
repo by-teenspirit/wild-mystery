@@ -1841,7 +1841,29 @@
   padding: var(--wm-espace-24, 24px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  /*  ── `terre` ET PAS `surface` ──────────────────────────────────
+
+      « Ça fait bizarre quand y'a juste le contour et pas de fond. »
+      — 30 novembre, sur t1019.
+
+      Elle a raison, et le fond était là : il valait `fond-surface`,
+      #fffbf7. Mesuré sur la page servie, un message de forum vaut
+      #fffbf7 lui aussi. Trois niveaux de la même couleur — le
+      message, la carte, et le `__bloc` dedans — ne laissaient que le
+      trait de 1px pour les distinguer. D'où la carte creuse.
+
+      C'EST SA RÈGLE DU 25 NOVEMBRE, appliquée là où elle manquait :
+      « Je préfèrerais avoir un léger fond de couleur, différent du
+      fond blanc de l'affichage des sujets. » La fiche de
+      présentation l'a suivie ce jour-là et prend `fond-terre` ;
+      l'annonce ne l'a jamais suivie.
+
+      ET L'ÉCHELLE RESTE DANS LE BON ORDRE : le message en
+      `fond-surface`, la carte en `fond-terre` au-dessus, le `__bloc`
+      qui revient à `fond-surface` et ressort donc en relief,
+      `--sable` un cran plus loin pour les cartes qui doivent
+      trancher. Quatre niveaux, quatre valeurs. */
+  background: var(--wm-fond-terre, #f8eae1);
   color: var(--wm-texte-corps, #4e3b30);
   /*  `hidden` POUR QUE LE BANDEAU SUIVE L'ARRONDI. Une image collée
       aux bords d'une carte arrondie en dépasse les quatre coins si
@@ -3569,4 +3591,37 @@
     colonne étroite il n'y en a pas assez.  */
 #modernbb .wm-annonce__bloc .wm-annonce__point {
   text-align: left;
+}
+
+/*  ── UN BLOC À RECOPIER ────────────────────────────────────────────
+
+    Pour les sujets qui demandent de remplir un formulaire : la
+    demande de partenariat, une candidature, un signalement. On
+    sélectionne, on copie, on colle dans sa réponse.
+
+    MONOSPACE, ET CE N'EST PAS DÉCORATIF : c'est ce qui dit « ceci se
+    recopie tel quel » sans avoir à l'écrire. Le reste de la carte est
+    en texte courant ; le changement de fonte est la consigne.
+
+    `user-select: all` NON : il sélectionne tout au premier clic, ce
+    qui empêche de ne prendre qu'une ligne — et quelqu'un qui veut
+    corriger un champ avant de copier se retrouve coincé. */
+#modernbb .wm-annonce__copie {
+  box-sizing: border-box;
+  margin: var(--wm-espace-16, 16px) 0 0;
+  padding: var(--wm-espace-16, 16px);
+  overflow-x: auto;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  white-space: pre-wrap;
+  tab-size: 2;
+}
+
+#modernbb .wm-annonce--sable .wm-annonce__copie {
+  background: var(--wm-fond-surface, #fffbf7);
 }

@@ -859,12 +859,45 @@
     borne à 40 rem, la case revient à environ 400 px du libellé, et
     l'œil fait le trajet d'un coup. Le panneau, lui, garde sa
     largeur. */
+/*  ── EN PIXELS, PARCE QUE LA RACINE DU FORUM VAUT DIX ─────────────
+
+    « Tu n'as pas fait l'amélioration de cette page » — 30 novembre.
+    Elle avait été faite, et elle ne se voyait pas.
+
+    MODERNBB POSE `html{font-size:10px}`. Mesuré sur la page servie :
+    un `div` de `40rem` y fait QUATRE CENTS pixels, pas six cent
+    quarante. Les trois valeurs ci-dessous valaient donc 62,5 % de ce
+    qu'elles disaient — la liste tombait à 400 px, et la colonne des
+    libellés à 238 px pour des libellés de 56 caractères (« Un nouvel
+    achat participatif d'un membre (don de crédits) »), sur quatre
+    lignes.
+
+    LE HARNAIS NE POUVAIT PAS LE VOIR : il servait la page sans les
+    feuilles de ModernBB, donc avec une racine à 16 px, donc avec les
+    640 px voulus. C'est corrigé dans `outils/formulaires.mjs`, qui
+    pose maintenant les deux règles de `16-ltr.css` qui comptent ici.
+
+    EN PIXELS PLUTÔT QU'EN `rem` : ce bloc habille une page de
+    Forumactif, et la racine de Forumactif n'est pas la nôtre. Un
+    `rem` y est une unité qui ment.
+
+    ── ET UN FOND, SINON C'EST L'ARDOISE QUI SE VOIT ────────────────
+
+    `#cp-main table.table1{background-color:#2c353b}` — ModernBB, sa
+    feuille `16-ltr.css`. Nos cellules `row2` le couvrent, les `row1`
+    sont transparentes : une ligne sur deux montrait du texte brun sur
+    de l'ardoise sombre. Illisible, et c'est ce qu'on voyait sur la
+    capture du 30 novembre.
+
+    `#modernbb .ucp-main #checkboxes` est à (2,1,0) contre (1,1,1) :
+    il gagne. */
 #modernbb .ucp-main #checkboxes {
   display: grid;
   width: 100%;
-  max-width: 40rem;
+  max-width: 640px;
   border-collapse: collapse;
-  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 8rem) minmax(5.5rem, 8rem);
+  background: var(--wm-fond-surface, #fffbf7);
+  grid-template-columns: minmax(0, 1fr) minmax(88px, 128px) minmax(88px, 128px);
 }
 
 /*  L'EN-TÊTE RESTE VISIBLE PENDANT QU'ON DESCEND. Quinze lignes et
