@@ -61,6 +61,7 @@ import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { poserLaBoutique } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
+import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
 import { JournalDistant } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
@@ -892,6 +893,16 @@ desQueLeCorpsEstLa(() => {
   //  doit s'afficher même si ce bouton tombe.
   try {
     poserLeSignalement();
+  } catch (_e) {
+    _e;
+  }
+  //  VALIDER UNE PRÉSENTATION : le pendant côté staff. Il lit la fiche
+  //  du premier message et écrit le recensement dans la réponse
+  //  rapide. Tout tient sur une page — pas de fragment, rien à
+  //  transporter. Même `catch` et même raison : la fiche doit
+  //  s'afficher même si le bouton tombe.
+  try {
+    poserLaValidation();
   } catch (_e) {
     _e;
   }

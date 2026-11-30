@@ -42470,3 +42470,100 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   gap: var(--wm-espace-8, 8px);
 }
 
+/*  ════════════════════════════════════════════════════════════════
+    VALIDER UNE PRÉSENTATION
+    ════════════════════════════════════════════════════════════════
+
+    Le pendant du signalement, côté staff : le joueur dit « j'ai
+    fini », le staff répond « c'est validé ». Les deux vivent dans la
+    même feuille parce qu'ils sont les deux moitiés du même passage,
+    et qu'une feuille par bouton ferait trente feuilles. */
+#modernbb .wm-valider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  align-items: flex-start;
+  margin: var(--wm-espace-16, 16px) 0;
+}
+
+#modernbb .wm-valider__panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  CE QUE LA FICHE NE DIT PAS, DIT AVANT D'ÉCRIRE. Un trou qu'on voit
+    se répare ; un trou qu'on découvre dans le répertoire trois
+    semaines plus tard, non. */
+#modernbb .wm-valider__dit {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-valider__champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LA CIBLE FAIT 44 PX, comme partout ailleurs. Un champ de saisie de
+    vingt pixels se rate au doigt. */
+#modernbb .wm-valider__panneau .inputbox {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-valider__resultat {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  ── LE MESSAGE UNE FOIS POSTÉ ─────────────────────────────────────
+
+    `wmf--validation` réaffirme le cadre et le fond de `.wmf` avec un
+    sélecteur plus fort, pour la même raison que `wmf--signalement` :
+    c'est dans un `.postbody` que la carte atterrit, et le socle y
+    tient des règles à (1,1,1). */
+#modernbb .wmf.wmf--validation {
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wmf__mot {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LE BLOC EST DISCRET MAIS LISIBLE. Il ne se cache pas — c'est la
+    trace de ce que le staff a demandé, et elle doit rester lisible
+    dans dix ans — mais il ne se lit pas avant le recensement. */
+#modernbb .wmf__bloc {
+  margin: 0;
+  color: var(--wm-texte-pale, #69564c);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
