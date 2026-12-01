@@ -82,6 +82,38 @@
        <div class="wm-tcard" data-wm-tcard data-wm-nature="brave">
 
      Sans cet attribut le bandeau garde son dégradé d'origine.
+
+     ── MON POKÉDEX ────────────────────────────────────────────────
+
+     Le bloc du Pokédex ne porte que les trois chiffres et une liste
+     vide. Les neuf cent cinquante-cinq cases sont posées par le
+     script, et seulement si quelqu'un OUVRE le bloc : un sujet de RP
+     peut porter vingt-cinq cartes, et vingt-cinq fois 955 cases
+     feraient vingt-quatre mille éléments dans la page.
+
+     Le bouton qui déplie est ajouté par le script, et pas écrit ici :
+     la liste blanche du HTML protégé de Forumactif ne contient ni
+     `button` ni `details` (doc 03 §9.6), et ce code est collé par des
+     JOUEURS. Il ne porte donc que `div`, `span`, `p`, `h4`, `ul`,
+     `li`, `img` et `section`.
+
+     Une carte sans ce bloc reste une carte juste : le script sort sans
+     rien faire. C'est le cas de toutes celles collées avant le
+     1er décembre.
+
+     ── CE FICHIER EST DÉRIVÉ, DEPUIS LE 1er DÉCEMBRE ──────────────
+
+     Le bloc entre les deux marqueurs ci-dessous est ÉCRIT PAR
+     `deno task carte-a-coller`, depuis
+     `src/navigateur/carte-a-coller.ts` — la même fonction que le
+     bouton de `/f45` utilise pour écrire le message d'un joueur. Deux
+     copies du même HTML finissent par diverger, et ce dépôt l'a déjà
+     payé trois fois.
+
+     Le modifier à la main ne sert donc à rien : le contrôle du CI
+     (`deno task carte-a-coller --verifier`) le remettrait en faute.
+     Ce commentaire-ci, en revanche, est écrit à la main : c'est de la
+     prose, pas du code.
      ══════════════════════════════════════════════════════════════════ -->
 
 <!-- ▼▼▼ DÉBUT DU CODE À COPIER ▼▼▼ -->
@@ -119,29 +151,29 @@
       <h4 class="wm-tcard__titre">Mon équipe</h4>
       <ul class="wm-tcard__equipe" data-wm-tcard-equipe>
         <li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
-          <span class="wm-tcard__sprite"></span>
-          <p class="wm-tcard__libre">Place libre</p>
-        </li>
+        <span class="wm-tcard__sprite"></span>
+        <p class="wm-tcard__libre">Place libre</p>
+      </li>
         <li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
-          <span class="wm-tcard__sprite"></span>
-          <p class="wm-tcard__libre">Place libre</p>
-        </li>
+        <span class="wm-tcard__sprite"></span>
+        <p class="wm-tcard__libre">Place libre</p>
+      </li>
         <li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
-          <span class="wm-tcard__sprite"></span>
-          <p class="wm-tcard__libre">Place libre</p>
-        </li>
+        <span class="wm-tcard__sprite"></span>
+        <p class="wm-tcard__libre">Place libre</p>
+      </li>
         <li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
-          <span class="wm-tcard__sprite"></span>
-          <p class="wm-tcard__libre">Place libre</p>
-        </li>
+        <span class="wm-tcard__sprite"></span>
+        <p class="wm-tcard__libre">Place libre</p>
+      </li>
         <li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
-          <span class="wm-tcard__sprite"></span>
-          <p class="wm-tcard__libre">Place libre</p>
-        </li>
+        <span class="wm-tcard__sprite"></span>
+        <p class="wm-tcard__libre">Place libre</p>
+      </li>
         <li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
-          <span class="wm-tcard__sprite"></span>
-          <p class="wm-tcard__libre">Place libre</p>
-        </li>
+        <span class="wm-tcard__sprite"></span>
+        <p class="wm-tcard__libre">Place libre</p>
+      </li>
       </ul>
     </section>
 
@@ -227,24 +259,6 @@
       </div>
     </section>
 
-    <!--  ── MON POKÉDEX ──────────────────────────────────────────────
-
-          LE CODE COLLÉ NE PORTE QUE LES TROIS CHIFFRES ET UNE LISTE
-          VIDE. Les neuf cent cinquante-cinq cases sont posées par le
-          script, et seulement si quelqu'un ouvre le bloc : un sujet de
-          RP peut porter vingt-cinq cartes, et vingt-cinq fois 955
-          cases feraient vingt-quatre mille éléments dans la page.
-
-          PAS DE `details`, PAS DE BOUTON ICI : c'est un code que les
-          JOUEURS collent, et il ne porte que des balises que tout le
-          monde a le droit d'écrire dans un message (`div`, `span`,
-          `b`, `ul`). Le bouton qui déplie est ajouté par le script,
-          donc il ne traverse jamais le filtre HTML de Forumactif.
-
-          Une carte sans ce bloc reste une carte juste : le script sort
-          sans rien faire, et c'est le cas de toutes celles collées
-          avant le 1er décembre.
-          ───────────────────────────────────────────────────────── -->
     <section class="wm-tcard__bloc">
       <div class="wm-tcard__dex" data-wm-tcard-dex>
         <h4 class="wm-tcard__titre">Mon Pokédex</h4>

@@ -1449,3 +1449,45 @@
 #modernbb .wm-tcard__dex-case--inconnu {
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
+
+/* ── 8 · le bouton qui écrit sa carte, sur /f45 ───────────────────────
+
+    « Au lieu que le staff poste la Trainer Card des joueurs, c'est
+    possible que la personne peut poster elle-même sa trainer card ?
+    avec un bouton ? » — 1er décembre.
+
+    IL N'Y A PAS DE BOUTON « ACTUALISER », et ce bloc porte la phrase
+    qui le dit : la carte se remplit à chaque affichage. Sans elle, la
+    première question est « et comment je la mets à jour ? ». */
+
+#modernbb .wm-carte-bouton {
+  box-sizing: border-box;
+  margin-bottom: var(--wm-espace-16, 16px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-carte-bouton__dit {
+  margin: 0 0 var(--wm-espace-10, 10px);
+  max-width: 62ch;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+/*  LE RÉSULTAT NAÎT VIDE et ne prend donc pas de place : un bloc vide
+    avec sa marge laisserait un trou sous le bouton tant qu'on n'a pas
+    cliqué. */
+#modernbb .wm-carte-bouton__resultat:empty {
+  display: none;
+}
+
+#modernbb .wm-carte-bouton__resultat {
+  margin: var(--wm-espace-10, 10px) 0 0;
+  max-width: 62ch;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
