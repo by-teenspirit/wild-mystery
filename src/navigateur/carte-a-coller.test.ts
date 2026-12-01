@@ -13,6 +13,7 @@ import {
   type ArenePourLaCarte,
   arenesPourLaCarte,
   codeDeLaCarte,
+  degraisser,
   numeroDeDresseur,
   titreDuSujet,
 } from "./carte-a-coller.ts";
@@ -219,4 +220,40 @@ Deno.test("LE TITRE DU SUJET PORTE SES MOTS", () => {
   for (const rien of ["", "   "]) {
     assertEquals(titreDuSujet(rien), "Trainer Card", JSON.stringify(rien));
   }
+});
+
+Deno.test("DÉGRAISSÉ, LE CODE EST EXACTEMENT LE GABARIT `.min`", async () => {
+  //  « Le code doit être en .min sinon ça donne trop d'espaces » —
+  //  1er décembre, mesuré sur `/t1021` : 121 rafales d'espaces.
+  //
+  //  CE TEST MESURE L'ACCORD DE DEUX DÉGRAISSEURS, et c'est son
+  //  intérêt. Le gabarit `.min` est produit par
+  //  `outils/minifier-le-code.py` ; le bouton, lui, dégraisse en
+  //  TypeScript dans le navigateur. Deux mises en œuvre de la même
+  //  règle finissent par diverger — et le jour où elles divergent, la
+  //  carte collée à la main et la carte écrite par le bouton ne sont
+  //  plus le même objet.
+  const brut = await Deno.readTextFile(
+    new URL("../../templates/carte-dresseur.a-coller.min.html", import.meta.url),
+  );
+  const arenes = arenesPourLaCarte(
+    JSON.parse(await Deno.readTextFile(new URL("../../data/arenes.json", import.meta.url))),
+  );
+  assertEquals(degraisser(codeDeLaCarte(A_REMPLIR, arenes)), brut.trim());
+});
+
+Deno.test("LE DÉGRAISSAGE GARDE UNE ESPACE ENTRE DEUX ÉLÉMENTS EN LIGNE", () => {
+  //  Le mot de l'outil Python, et la raison est la même : « entre deux
+  //  éléments EN LIGNE, l'espace qui les sépare est du rendu ». Tout
+  //  réduire à rien recollait « TON PERSONNAGE » et « Dresseur nº
+  //  0000 » en un seul mot.
+  assertEquals(
+    degraisser("<span>a</span>\n   <span>b</span>"),
+    "<span>a</span> <span>b</span>",
+  );
+  //  LES COMMENTAIRES PARTENT, AVEC LES BALISES D'EXEMPLE QU'ILS
+  //  PORTENT : les retirer après aurait fait sortir ces exemples.
+  assertEquals(degraisser("<p>a</p><!-- <b>pas ça</b> --><p>b</p>"), "<p>a</p><p>b</p>");
+  //  ET LE TEXTE N'EST PAS TOUCHÉ DANS SON MOT.
+  assertEquals(degraisser("<p>deux  mots</p>"), "<p>deux mots</p>");
 });

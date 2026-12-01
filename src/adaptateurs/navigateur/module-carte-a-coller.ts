@@ -64,6 +64,7 @@ import {
   type ArenePourLaCarte,
   arenesPourLaCarte,
   codeDeLaCarte,
+  degraisser,
   titreDuSujet,
 } from "../../navigateur/carte-a-coller.ts";
 import { forumDeLAdresse } from "../../navigateur/tableau-des-rp.ts";
@@ -261,11 +262,18 @@ export function poserLeBoutonDeLaCarte(
         ? null
         : await avatar(`/u${qui.numero}`).catch(() => null);
 
-      const code = codeDeLaCarte({
+      //  DÉGRAISSÉ AVANT D'ÊTRE ÉCRIT. « Le code doit être en .min
+      //  sinon ça donne trop d'espaces » — 1er décembre, mesuré sur
+      //  `/t1021` : 121 rafales d'espaces. `codeDeLaCarte` met en
+      //  forme pour que le gabarit se RELISE dans le dépôt ; l'éditeur
+      //  de Forumactif, lui, transforme une partie de ces retours à la
+      //  ligne en `<br />`. Le gabarit à coller passait déjà par
+      //  `outils/minifier-le-code.py` ; le bouton ne passait par rien.
+      const code = degraisser(codeDeLaCarte({
         pseudo: qui.pseudo,
         numero: qui.numero,
         avatar: sonAvatar ?? "",
-      }, liste);
+      }, liste));
 
       if (!ecrire(ed, code)) {
         resultat.textContent = "Le code n'a pas pu être écrit.";

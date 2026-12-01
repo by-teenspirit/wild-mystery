@@ -323,6 +323,10 @@ async function monter(
     //  où elle ne vient pas du tout (sujet supprimé, forum en panne).
     sujetLent = 0,
     titreMuet = false,
+    //  Les cartes déjà postées dans `/f45`, chacune `{compte, sujet,
+    //  titre}`. `null` fait répondre 404 — section absente ou forum
+    //  qui ne répond pas.
+    cartesPostees = [],
     //  `true` fait refuser l'écriture de l'avatar par la base : c'est
     //  le cas où le champ doit le DIRE au lieu de laisser croire que
     //  c'est gardé.
@@ -801,6 +805,32 @@ async function monter(
       return route.fulfill({
         contentType: "text/html; charset=utf-8",
         body: readFileSync(R + "pages/carnet.html", "utf8"),
+      });
+    }
+
+    //  ── LA SECTION DES CARTES DRESSEUR ───────────────────────────────
+    //
+    //  « Quand la Trainer card est postée : changer le bouton pour
+    //  "Accéder à ma Trainer Card" » — 1er décembre. Le carnet va lire
+    //  `/f45` et apparie par le compte de l'auteur.
+    //
+    //  DEUX LIENS `/uN` PAR LIGNE, COMME SUR LE VRAI FORUM : l'auteur
+    //  dans `.topic-author`, le dernier qui a répondu dans `.lastpost`.
+    //  C'est ce décor-là qui rend le contrôle utile : un harnais qui ne
+    //  servirait qu'un seul lien par ligne laisserait passer la faute
+    //  que `sujetsParCompte` est écrite pour éviter.
+    if (u.pathname.startsWith("/f45")) {
+      demandes.push(u.pathname);
+      if (cartesPostees === null) return route.fulfill({ status: 404, body: "" });
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: `<html><body><ul>${
+          cartesPostees.map((c) =>
+            `<li class="row"><a class="topictitle" href="${c.sujet}">${c.titre}</a>` +
+            `<span class="topic-author"><a href="/u${c.compte}">lui</a></span>` +
+            `<span class="lastpost"><a href="/u3">Maître du Jeu</a></span></li>`
+          ).join("")
+        }</ul></body></html>`,
       });
     }
 
@@ -3141,6 +3171,86 @@ const { q: p, appels } = await monter();
     vu.pas === undefined && Math.abs(vu.milieuGauche - vu.milieuDroite) <= 2 && vu.cote,
     JSON.stringify(vu),
   );
+}
+
+/*  ── LE BOUTON DE LA TRAINER CARD ──────────────────────────────────
+
+    « Quand la Trainer card est postée : changer le bouton pour
+    "Accéder à ma Trainer Card" » — 1er décembre.
+
+    TROIS CAS, ET LE TROISIÈME EST CELUI QUI COMPTE : sa carte est là,
+    la carte de quelqu'un d'autre est là, ou la section ne répond pas.
+    Le décor sert DEUX liens `/uN` par ligne — l'auteur et le dernier
+    qui a répondu — parce que c'est ce que fait le vrai forum, et que
+    prendre le premier des deux donnerait un sur deux de travers.  */
+{
+  const { q } = await monter({
+    cartesPostees: [
+      //  La carte d'un autre, d'abord : elle ne doit rien changer.
+      { compte: 9, sujet: "/t999-trainer-card-de-quelqu-un", titre: "Trainer Card de Mo" },
+      {
+        compte: MEMBRE.id,
+        sujet: "/t1021-trainer-card-de-eliott-vanner",
+        titre: "Trainer Card de Eliott Vanner",
+      },
+    ],
+  });
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(500);
+  const vu = await q.evaluate(() => {
+    const b = document.querySelector("[data-wm-carnet-poster-carte]");
+    return {
+      mot: b?.textContent?.trim() ?? "",
+      vers: (b?.getAttribute("href") ?? "").split("?")[0],
+      dit: b?.parentElement?.querySelector(".wm-carnet__bloc-dit")?.textContent?.trim() ?? "",
+    };
+  });
+  dire(
+    "sa carte postée : le bouton y mène, et la phrase ne parle plus d'un geste à venir",
+    vu.mot === "Accéder à ma Trainer Card" &&
+      vu.vers === "/t1021-trainer-card-de-eliott-vanner" &&
+      /rien à reposter/.test(vu.dit),
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  SEULE LA CARTE D'UN AUTRE : on ne la lui propose pas.
+  const { q } = await monter({
+    cartesPostees: [{ compte: 9, sujet: "/t999-ailleurs", titre: "Trainer Card de Mo" }],
+  });
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(500);
+  const vu = await q.evaluate(() => {
+    const b = document.querySelector("[data-wm-carnet-poster-carte]");
+    return { mot: b?.textContent?.trim() ?? "", vers: b?.getAttribute("href") ?? "" };
+  });
+  dire(
+    "la carte d'un autre ne devient pas la sienne",
+    vu.mot === "Poster ma Trainer Card" && vu.vers.includes("mode=newtopic"),
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  LA SECTION NE RÉPOND PAS : on ne touche à rien. Le bouton mène à
+  //  un éditeur vide, ce qui est réparable ; annoncer une carte qui
+  //  n'existe pas mène à une page d'erreur.
+  const { q } = await monter({ cartesPostees: null });
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(500);
+  const vu = await q.evaluate(() => {
+    const b = document.querySelector("[data-wm-carnet-poster-carte]");
+    return { mot: b?.textContent?.trim() ?? "", vers: b?.getAttribute("href") ?? "" };
+  });
+  dire(
+    "section muette : le bouton garde son état « poster »",
+    vu.mot === "Poster ma Trainer Card" && vu.vers.includes("mode=newtopic"),
+    JSON.stringify(vu),
+  );
+  await q.close();
 }
 
 /*  ── LE CHAMP QUI CHANGE L'IMAGE (0085) ────────────────────────────

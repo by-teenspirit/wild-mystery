@@ -31,6 +31,7 @@
 //  l'ancienne, c'est la seule façon de révoquer.
 // ════════════════════════════════════════════════════════════════════
 import { adresseDuSprite } from "./module-faune.ts";
+import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
@@ -376,6 +377,59 @@ function poserLeChampDAvatar(
         : "C'est gardé. L'image est à jour ici, dans la barre et sur ta fiche.";
     })();
   });
+}
+
+/** La section où vivent les cartes dresseur. Le même chemin que le
+ *  bouton du carnet ouvre en `?f=45&mode=newtopic`, et que
+ *  `module-carte-a-coller` connaît par son numéro. */
+const SECTION_DES_CARTES = "/f45-cartes-dresseur";
+
+/*  ── LE BOUTON DE LA TRAINER CARD, SELON QU'ELLE EXISTE ────────────
+
+    « Quand la Trainer card est postée : changer le bouton pour
+    "Accéder à ma Trainer Card" » — 1er décembre.
+
+    ON VA VOIR DANS LA SECTION, et on ne garde rien en base. C'est la
+    décision du 1er décembre pour le répertoire, et elle vaut ici pour
+    la même raison : l'adresse du sujet n'est pas une donnée de jeu,
+    c'est une page du forum. Une colonne `sujet_de_la_carte` serait à
+    remplir, à corriger quand le sujet est déplacé, et à vider quand il
+    est supprimé.
+
+    `sujetsParCompte` EST LE MÊME APPARIEMENT QUE LES PRÉSENTATIONS :
+    une ligne de sujet porte deux liens `/uN`, et c'est celui de
+    `.topic-author` qui dit l'auteur.
+
+    SANS RÉPONSE, ON NE TOUCHE À RIEN. Un forum lent, une section
+    renommée : le bouton garde « Poster ma Trainer Card », qui mène à
+    un éditeur vide — désagréable mais réparable. L'inverse, annoncer
+    une carte qui n'existe pas, mène à une page d'erreur.
+
+    LA PREMIÈRE PAGE SEULEMENT, et c'est assez : une section est rangée
+    par date de dernier message, donc sa carte y remonte dès qu'elle
+    bouge. Le répertoire lit ses sections de la même façon.  */
+export async function reglerLeBoutonDeLaCarte(
+  doc: Document,
+  compte: number | null,
+  sujets?: (chemin: string) => Promise<Document | null>,
+): Promise<boolean> {
+  const bouton = doc.querySelector<HTMLAnchorElement>("[data-wm-carnet-poster-carte]");
+  if (bouton === null || sujets === undefined) return false;
+  if (compte === null || !Number.isInteger(compte) || compte <= 0) return false;
+  const page = await sujets(SECTION_DES_CARTES).catch(() => null);
+  if (page === null) return false;
+  const sien = sujetsParCompte(page).get(compte);
+  if (sien === undefined) return false;
+  bouton.textContent = "Accéder à ma Trainer Card";
+  bouton.setAttribute("href", sien);
+  //  ET LA PHRASE CHANGE AVEC LUI : « elle se remplit toute seule
+  //  ensuite » parlait d'un geste à venir.
+  const dit = bouton.parentElement?.querySelector(".wm-carnet__bloc-dit") ?? null;
+  if (dit !== null) {
+    dit.textContent = "Elle se remplit toute seule : équipe, badges, pokédollars, " +
+      "Pokédex. Rien à actualiser, rien à reposter.";
+  }
+  return true;
 }
 
 export function poserMonJeu(

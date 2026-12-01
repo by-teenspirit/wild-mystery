@@ -1934,10 +1934,11 @@ else
   echo "   chaque .panel.row3 dit de quel panneau il parle"
 fi
 
-echo "── 39. les évolutions et les talents désignent ce qui existe ───"
+echo "── 39. évolutions, talents et genres désignent ce qui existe ──"
 
-# `data/evolutions.json` et `data/talents.json` sont DÉRIVÉS des tables
-# de PokéAPI par leurs deux outils, et ils ne se tiennent pas à la main.
+# `data/evolutions.json`, `data/talents.json` et `data/genres.json` sont
+# DÉRIVÉS des tables de PokéAPI par leurs trois outils, et ils ne se
+# tiennent pas à la main.
 #
 # POURQUOI PAS UN `--verifier` COMME LES AUTRES DÉRIVÉS : la source est
 # sur GitHub, pas dans le dépôt — un million de caractères de CSV
@@ -1955,6 +1956,7 @@ especes = set(json.load(open("data/especes.json", encoding="utf-8"))["especes"])
 catalogue = {str(o["id"]) for o in json.load(open("data/objets.json", encoding="utf-8"))["objets"]}
 evo = json.load(open("data/evolutions.json", encoding="utf-8"))
 tal = json.load(open("data/talents.json", encoding="utf-8"))
+gen = json.load(open("data/genres.json", encoding="utf-8"))
 fautes = []
 
 PAR = {"niveau", "bonheur", "objet", "attaque", "special"}
@@ -1995,6 +1997,23 @@ for espece, liste in tal["talents"].items():
     if not liste:
         fautes.append(f"talents : l'espèce {espece} a une liste vide")
 
+#  LE TAUX DE GENRE AUSSI, et pour la même raison : la rencontre tire un
+#  sexe pour n'importe quelle espèce, et une espèce sans taux la ferait
+#  tirer à pile ou face — faux pour Métamorph, qui n'en a pas, comme
+#  pour Nidoran♀, qui est toujours femelle.
+#
+#  LES HUIT HUITIÈMES ET LE -1, ET RIEN D'AUTRE. Un chiffre hors bornes
+#  viendrait d'une table de PokéAPI qui a changé de forme, et il ferait
+#  un tirage silencieusement faux.
+for espece in especes:
+    if espece not in gen["genres"]:
+        fautes.append(f"genres : l'espèce {espece} n'a pas de taux")
+for espece, taux in gen["genres"].items():
+    if espece not in especes:
+        fautes.append(f"genres : l'espèce {espece} n'est pas dans especes.json")
+    if not isinstance(taux, int) or taux < -1 or taux > 8:
+        fautes.append(f"genres : l'espèce {espece} a un taux hors bornes ({taux})")
+
 for f in fautes[:12]:
     print("   " + f)
 if len(fautes) > 12:
@@ -2003,10 +2022,10 @@ EVO
 )
   if [ -n "$casse" ]; then
     echo "$casse"
-    echo "   ↳ refabriquez : python3 outils/evolutions.py && python3 outils/talents.py"
+    echo "   ↳ refabriquez : python3 outils/evolutions.py && python3 outils/talents.py && python3 outils/genres.py"
     fautes=$((fautes + 1))
   else
-    echo "   chaque évolution et chaque talent désigne une espèce et un objet connus"
+    echo "   chaque évolution, chaque talent et chaque taux de genre désigne une espèce connue"
   fi
 fi
 

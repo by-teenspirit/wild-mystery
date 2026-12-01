@@ -109,6 +109,38 @@ export function numeroDeDresseur(numero: number | null): string {
   return String(numero).padStart(4, "0");
 }
 
+/** Dégraisse un code avant de l'écrire dans un message.
+ *
+ *  « Le code doit être en .min sinon ça donne trop d'espaces » —
+ *  1er décembre, en regardant `/t1021`. Relevé sur le message posté :
+ *  121 rafales d'espaces pour 7 436 caractères.
+ *
+ *  ── LA MÊME RÈGLE QUE `outils/minifier-le-code.py` ─────────────────
+ *
+ *  Et elle y est expliquée : « un joueur qui copie du HTML indenté
+ *  dans l'éditeur Forumactif voit l'éditeur transformer une partie des
+ *  retours à la ligne en `<br />`, et la carte sort trouée d'espaces.
+ *  Une seule ligne ne lui laisse rien à transformer. » Le gabarit à
+ *  coller passait par cet outil ; le bouton, lui, écrivait le code
+ *  tel que `codeDeLaCarte` le met en forme — c'est-à-dire indenté,
+ *  parce qu'il doit aussi se relire dans le dépôt.
+ *
+ *  UNE ESPACE, PAS ZÉRO. C'est le mot de l'outil Python, et la raison
+ *  est la même : « entre deux éléments EN LIGNE, l'espace qui les
+ *  sépare est du rendu ». Tout réduire à rien recollait « TON
+ *  PERSONNAGE » et « Dresseur nº 0000 » en un seul mot.
+ *
+ *  PAS DE GARDE POUR `<pre>` ICI. L'outil Python en a une, parce qu'il
+ *  dégraisse n'importe quel gabarit ; ce code-ci est écrit par un
+ *  JOUEUR dans un message, et `pre` n'est pas dans la liste blanche du
+ *  HTML protégé de Forumactif (doc 03 §9.6) — un test l'interdit déjà
+ *  dans ce fichier. */
+export function degraisser(html: string): string {
+  //  LES COMMENTAIRES D'ABORD : ils contiennent des balises d'exemple,
+  //  et les traiter après ferait sortir ces exemples.
+  return html.replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, " ").trim();
+}
+
 /** Le titre du sujet, quand c'est LE JOUEUR qui poste sa carte.
  *
  *  « Il faudrait aussi pré-remplir le titre : Trainer Card de Jake

@@ -97,6 +97,52 @@ export interface CarteDresseur {
    *  montre. Absent des cartes lues avant cette migration : la carte
    *  garde alors son bloc replié sur ses compteurs d'attente. */
   pokedex?: LignePokedex[];
+  /** La clé de sa nature — « hardi », « serieux »… C'est elle qui
+   *  habille le bandeau. `carte_dresseur` la rend depuis la 0020 ;
+   *  c'est la carte qui ne la lisait pas. */
+  groupe?: string | null;
+}
+
+/** Les natures que la feuille sait habiller.
+ *
+ *  « Ce serait possible d'avoir le fond du groupe aussi ? » —
+ *  1er décembre. Le fond EXISTE depuis le 18 novembre : `18-carte-
+ *  dresseur.css` dessine la mascotte et la teinte de chaque groupe sur
+ *  `[data-wm-nature]`. Son commentaire disait ce qui manquait : « en
+ *  attendant, une joueuse peut l'écrire à la main ». Personne ne
+ *  l'écrivait, voilà tout.
+ *
+ *  ── POURQUOI UNE LISTE EN DUR, ET PAS `decor.groupes` ──────────────
+ *
+ *  Parce que ce qui compte n'est pas la liste des groupes du JEU, mais
+ *  celle des groupes que la FEUILLE habille. Les deux doivent
+ *  coïncider, et un test les compare — mais le jour où un septième
+ *  groupe naît dans `data/groupes.json` sans son image, écrire son nom
+ *  dans l'attribut EFFACERAIT le bandeau : `--tcard-mascotte` serait
+ *  vide, un `var()` vide rend le `background-image` invalide, et le
+ *  dégradé d'origine partirait avec. Le commentaire de la feuille
+ *  raconte ce défaut, mesuré le 18 novembre sur un jeton manquant.
+ *
+ *  MIEUX VAUT UN BANDEAU D'ORIGINE QU'UN BANDEAU ABSENT. */
+export const NATURES_HABILLEES: readonly string[] = [
+  "hardi",
+  "serieux",
+  "malin",
+  "doux",
+  "brave",
+  "jovial",
+];
+
+/** Pose la nature sur la carte, si la feuille sait l'habiller. */
+export function poserLaNature(carte: Element, groupe: string | null | undefined): boolean {
+  const cle = (groupe ?? "").trim().toLowerCase();
+  //  ON N'EFFACE PAS CE QUI EST ÉCRIT À LA MAIN. Des cartes portent
+  //  déjà l'attribut, posé par une joueuse avant que le script sache
+  //  le faire : une carte dont la base ne connaît pas le groupe ne doit
+  //  pas perdre son bandeau pour autant.
+  if (!NATURES_HABILLEES.includes(cle)) return false;
+  carte.setAttribute("data-wm-nature", cle);
+  return true;
 }
 
 /** L'identifiant de forum à qui cette carte appartient.
@@ -486,6 +532,7 @@ export function remplirUneCarte(
   texte(carte, "data-wm-tcard-palier", donnees.palier === null ? "—" : String(donnees.palier));
   texte(carte, "data-wm-tcard-argent", chiffre(donnees.pokedollars));
   texte(carte, "data-wm-tcard-compte", compteDeLaCarte(donnees.badges, contexte.arenes));
+  poserLaNature(carte, donnees.groupe);
   poserLEquipe(carte, donnees, contexte.especes, contexte.types, contexte.decor);
   poserLesBadges(carte, donnees, contexte.arenes);
   //  LE POKÉDEX N'EST PAS SUR TOUTES LES CARTES : celles collées avant

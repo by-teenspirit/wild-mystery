@@ -58,6 +58,7 @@ import {
   poserMonJeu,
   poserMonPokedex,
   poserMonSac,
+  reglerLeBoutonDeLaCarte,
 } from "../src/adaptateurs/navigateur/module-carnet.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLeLienDEvitement } from "../src/adaptateurs/navigateur/module-navigation.ts";
@@ -740,6 +741,30 @@ async function ouvrirLeCarnet(): Promise<void> {
     //  d'image », et le script ne montre un cadre que pour une chaîne
     //  non vide. Deux façons d'écrire « rien » dans la même colonne
     //  finissent par se traiter différemment quelque part.
+    //  ── LE BOUTON DE LA CARTE, SELON QU'ELLE EXISTE ─────────────
+    //
+    //  « Quand la Trainer card est postée : changer le bouton pour
+    //  "Accéder à ma Trainer Card" » — 1er décembre.
+    //
+    //  SANS `await` : la section du forum est une page de plus à
+    //  charger, et « Mon jeu » ne doit pas l'attendre pour s'afficher.
+    //  Le bouton part dans son état « poster » et change tout seul
+    //  quand la réponse arrive. Un échec ne dit rien — le bouton reste
+    //  utilisable, il mène juste à un éditeur vide.
+    //
+    //  `same-origin` PARCE QUE C'EST UNE PAGE DU FORUM : sans les
+    //  cookies, une section fermée aux invités rendrait la page de
+    //  connexion. C'est le mot de `js/annexes.ts`, pour le répertoire.
+    void reglerLeBoutonDeLaCarte(
+      document,
+      carnet.dresseur?.forumUserId ?? null,
+      async (chemin) => {
+        const r = await fetch(chemin, { credentials: "same-origin" });
+        if (!r.ok) return null;
+        return new DOMParser().parseFromString(await r.text(), "text/html");
+      },
+    ).catch(() => false);
+
     poserMonJeu(document, carnet, decor, async (adresse) => {
       const id = carnet.dresseur?.joueurId ?? "";
       if (id === "") return false;
