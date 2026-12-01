@@ -12,7 +12,11 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assertEquals } from "@std/assert";
-import { adresseDeLien, lireLesStarters, memeFiche } from "./module-fiche.ts";
+//  `adresseDeLien` A DÉMÉNAGÉ le 1er décembre, avec la barre de
+//  balises : les deux écrans qui écrivent s'en servent maintenant.
+//  Le cas reste ici, parce que c'est la fiche qui l'a fait naître.
+import { adresseDeLien } from "./barre-de-balises.ts";
+import { lireLesStarters, memeFiche } from "./module-fiche.ts";
 import { type Fiche, ficheVide } from "../../navigateur/fiche.ts";
 
 // ── le catalogue des espèces ────────────────────────────────────────

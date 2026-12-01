@@ -30,6 +30,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { ConfigSupabase } from "./registre.ts";
+import { poserLaBarreDeBalises, zoneSimple } from "./barre-de-balises.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import {
   adresseDuFormulaire,
@@ -38,8 +39,6 @@ import {
   direLeTemps,
   DUREES,
   motsDeLaSession,
-  OUTILS,
-  poserLOutil,
   restantEnSecondes,
   type Session,
   sessionFinie,
@@ -371,29 +370,24 @@ export function poserEcrire(r: Reglages): boolean {
     minuteur = setTimeout(() => void enregistrer(), ATTENTE_MS);
   });
 
-  // ── la barre d'outils ────────────────────────────────────────────
-
-  for (const outil of OUTILS) {
-    const bouton = r.doc.createElement("button");
-    bouton.type = "button";
-    bouton.className = "wm-ecrire__outil";
-    bouton.textContent = outil.mot;
-    bouton.title = outil.nom;
-    bouton.setAttribute("aria-label", outil.nom);
-    bouton.addEventListener("click", () => {
-      const fait = poserLOutil(
-        p.corps.value,
-        outil,
-        p.corps.selectionStart ?? 0,
-        p.corps.selectionEnd ?? 0,
-      );
-      p.corps.value = fait.texte;
-      p.corps.setSelectionRange(fait.de, fait.a);
-      p.corps.focus();
-      p.corps.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    p.outils.append(bouton);
-  }
+  // ── la barre de mise en forme ────────────────────────────────────
+  //
+  //  « Est-ce que pour le bloc d'édition, tu peux faire le même que tu
+  //  as fait dans le formulaire de présentation ? Il était super. »
+  //  — 1er décembre.
+  //
+  //  C'EST LA MÊME BARRE, littéralement : `barre-de-balises.ts`, celle
+  //  de la fiche. Sept boutons BBCode en toutes lettres (G, I, S, B,
+  //  «», ≡, ⚯) laissaient la place à vingt boutons en icônes, les
+  //  trois menus et le sélecteur de couleur.
+  //
+  //  ET ELLE ÉCRIT DU HTML, LÀ OÙ CELLE-CI ÉCRIVAIT DU BBCODE. Les
+  //  deux marchent dans un message de ce forum — la carte dresseur et
+  //  la fiche de présentation sont du HTML, et elles s'affichent. En
+  //  garder deux dialectes aurait voulu dire écrire chaque balise deux
+  //  fois, et la première oubliée aurait donné un bouton qui pose un
+  //  code mort.
+  p.outils.replaceChildren(poserLaBarreDeBalises(r.doc, zoneSimple(p.corps)));
 
   // ── le focus : la même page, moins le reste ──────────────────────
 
@@ -559,7 +553,8 @@ export function poserEcrire(r: Reglages): boolean {
   peindreLaTete();
   //  LES MODÈLES SE BRANCHENT À PART, ET NE PEUVENT PAS FAIRE TOMBER
   //  L'ÉDITEUR : voir `brancherLesModeles`.
-  brancherLesModeles(r, p);
+  const montrerLeVolet = brancherLesVolets(r);
+  brancherLesModeles(r, p, montrerLeVolet);
   for (const lien of r.doc.querySelectorAll('[data-wm-carnet-onglet="ecrire"]')) {
     lien.addEventListener("click", charger);
   }
@@ -617,20 +612,80 @@ export function lireLesModeles(brut: unknown): Modele[] {
   );
 }
 
-function brancherLesModeles(r: Reglages, p: Pieces): void {
+/*  ── LES TROIS VOLETS ──────────────────────────────────────────────
+
+    « Peut-être faire un onglet "Modèles" […] Il faudrait aussi un
+    onglet pour les Brouillons, ce serait mieux. » — 1er décembre.
+
+    DE VRAIS ONGLETS ARIA, donc les flèches déplacent le focus et un
+    seul bouton est atteignable au clavier à la fois (`tabindex="-1"`
+    sur les autres) : c'est le motif du W3C, et c'est ce que les
+    lecteurs d'écran annoncent comme « onglet 2 sur 3 ».
+
+    ILS NE TOUCHENT PAS À L'ADRESSE. Les onglets du carnet, eux, sont
+    dans le `#hash` — on partage « mon carnet, onglet Écrire ». Mais
+    « Écrire, volet Modèles » n'est pas un endroit où l'on envoie
+    quelqu'un, et le mettre dans l'adresse casserait le retour arrière
+    du navigateur pour un gain nul.  */
+function brancherLesVolets(r: Reglages): (lequel: string) => void {
+  const doc = r.doc;
+  const onglets = [...doc.querySelectorAll<HTMLButtonElement>("[data-wm-ecrire-onglet]")];
+  const volets = [...doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-volet]")];
+  if (onglets.length === 0 || volets.length === 0) return () => {};
+
+  const montrer = (lequel: string): void => {
+    for (const o of onglets) {
+      const sien = o.dataset.wmEcrireOnglet === lequel;
+      o.setAttribute("aria-selected", String(sien));
+      o.tabIndex = sien ? 0 : -1;
+    }
+    for (const v of volets) v.hidden = v.dataset.wmEcrireVolet !== lequel;
+  };
+
+  onglets.forEach((o, i) => {
+    o.addEventListener("click", () => montrer(o.dataset.wmEcrireOnglet ?? "texte"));
+    o.addEventListener("keydown", (e) => {
+      const pas = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (pas === 0) return;
+      e.preventDefault();
+      const suivant = onglets[(i + pas + onglets.length) % onglets.length];
+      montrer(suivant.dataset.wmEcrireOnglet ?? "texte");
+      suivant.focus();
+    });
+  });
+
+  montrer("texte");
+  return montrer;
+}
+
+/*  ── LES MODÈLES, EN LISTE ET PLUS EN MENU ─────────────────────────
+
+    « Pour les modèles, en terme d'UX, c'est pas fou. » — 1er décembre.
+
+    CE QUI N'ALLAIT PAS : un `<select>` de noms dans un `<details>`
+    fermé, au-dessus du texte. On choisissait un nom sans voir ce
+    qu'il y avait dedans, on insérait pour découvrir, et on annulait
+    à la main. Un modèle de RP fait vingt lignes — c'est précisément
+    la chose qu'on veut lire avant de la poser.
+
+    MAINTENANT : un volet à soi, un modèle par ligne, son texte
+    visible, et deux gestes par modèle — le poser dans le brouillon,
+    ou le copier pour s'en servir ailleurs.  */
+function brancherLesModeles(
+  r: Reglages,
+  p: Pieces,
+  montrerLeVolet: (lequel: string) => void,
+): void {
   const doc = r.doc;
   const q = <T extends HTMLElement>(s: string) => doc.querySelector<T>(s);
-  const menu = q<HTMLSelectElement>("[data-wm-ecrire-modele]");
-  const inserer = q("[data-wm-ecrire-inserer]");
-  const oter = q<HTMLButtonElement>("[data-wm-ecrire-oter-modele]");
+  const liste = q("[data-wm-ecrire-modeles-liste]");
+  const vide = q("[data-wm-ecrire-modeles-vide]");
   const nom = q<HTMLInputElement>("[data-wm-ecrire-modele-nom]");
   const garder = q("[data-wm-ecrire-garder-modele]");
   const dit = q("[data-wm-ecrire-modele-dit]");
-  const bloc = q("[data-wm-ecrire-modeles]");
-  if (
-    menu === null || inserer === null || oter === null || nom === null ||
-    garder === null || dit === null || bloc === null
-  ) {
+  const versModeles = q("[data-wm-ecrire-vers-modeles]");
+  const ongletModeles = q('[data-wm-ecrire-onglet="modeles"]');
+  if (liste === null || vide === null || nom === null || garder === null || dit === null) {
     return;
   }
 
@@ -641,15 +696,11 @@ function brancherLesModeles(r: Reglages, p: Pieces): void {
   //
   //  LE GARDE-FOU N° 38 M'A ATTRAPÉ : il relève tous les
   //  `appeler("<nom>")` du dépôt et vérifie que `<nom>` est bien une
-  //  fonction déclarée dans une migration. C'est la garde qui a trouvé
-  //  `fermer_un_defi(p_id uuid, p_etat text)` le 23 novembre.
-  //
-  //  Mon aide appelait une TABLE par son chemin REST, pas une fonction
-  //  par son nom — et sous le nom `appeler`, elle disait au garde-fou
-  //  que `rp_modele` était une fonction SQL manquante. Le nom `rest`
-  //  est celui que `rp.ts` emploie déjà pour exactement ce geste : une
-  //  convention tenue par un outil est une convention qu'on ne contourne
-  //  pas, on s'y range.
+  //  fonction déclarée dans une migration. Mon aide appelait une TABLE
+  //  par son chemin REST, pas une fonction par son nom — et sous le nom
+  //  `appeler`, elle disait au garde-fou que `rp_modele` était une
+  //  fonction SQL manquante. Le nom `rest` est celui que `rp.ts`
+  //  emploie déjà pour exactement ce geste.
   const rest = (chemin: string, options: RequestInit = {}) =>
     fetch(`${r.acces.url}/rest/v1/${chemin}`, {
       ...options,
@@ -662,68 +713,127 @@ function brancherLesModeles(r: Reglages, p: Pieces): void {
       },
     }).catch(() => null);
 
-  const peindre = (): void => {
-    const choisi = menu.value;
-    menu.textContent = "";
-    if (modeles.length === 0) {
-      const vide = doc.createElement("option");
-      vide.value = "";
-      //  UN MOT PLUTÔT QU'UN MENU VIDE : une liste déroulante sans
-      //  option est un contrôle qui ment, et c'est la règle qu'on tient
-      //  déjà dans la barre d'actions.
-      vide.textContent = "Aucun modèle pour l'instant";
-      menu.append(vide);
-      menu.disabled = true;
-      oter.hidden = true;
-      return;
-    }
-    menu.disabled = false;
-    for (const m of modeles) {
-      const o = doc.createElement("option");
-      o.value = m.id;
-      //  LE MODÈLE DU FORUM EST MARQUÉ : sinon on ne sait pas pourquoi
-      //  la moitié de la liste ne se supprime pas.
-      o.textContent = m.duForum ? `${m.nom} (du forum)` : m.nom;
-      o.selected = m.id === choisi;
-      menu.append(o);
-    }
-    direLeBoutonDOter();
+  const bouton = (texte: string, clic: () => void): HTMLButtonElement => {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "wm-carnet__bouton";
+    b.textContent = texte;
+    b.addEventListener("click", clic);
+    return b;
   };
 
-  const choisi = (): Modele | undefined => modeles.find((m) => m.id === menu.value);
-
-  //  LE BOUTON DE SUPPRESSION NE PARAÎT QUE SUR LES SIENS. Le montrer
-  //  grisé sur un modèle du forum apprendrait à se méfier de l'écran,
-  //  et la base le refuserait de toute façon.
-  const direLeBoutonDOter = (): void => {
-    const m = choisi();
-    oter.hidden = m === undefined || m.duForum;
-  };
-  menu.addEventListener("change", direLeBoutonDOter);
-
-  inserer.addEventListener("click", () => {
-    const m = choisi();
-    if (m === undefined) return;
-    //  ── À L'ENDROIT DU CURSEUR, ET ON N'EFFACE RIEN ────────────────
-    //
-    //  Remplacer le texte serait le geste le plus simple à écrire et le
-    //  pire à subir : on insère un modèle APRÈS avoir commencé, pour
-    //  ajouter une fiche de présentation ou un en-tête, et un
-    //  remplacement effacerait ce qu'on venait d'écrire sans retour
-    //  possible.
+  // ── poser un modèle dans le brouillon ────────────────────────────
+  //
+  //  À L'ENDROIT DU CURSEUR, ET ON N'EFFACE RIEN. Remplacer le texte
+  //  serait le geste le plus simple à écrire et le pire à subir : on
+  //  insère un modèle APRÈS avoir commencé, pour ajouter un en-tête,
+  //  et un remplacement effacerait ce qu'on venait d'écrire.
+  const poser = (m: Modele): void => {
     const champ = p.corps;
     const debut = champ.selectionStart ?? champ.value.length;
     const fin = champ.selectionEnd ?? debut;
     champ.value = champ.value.slice(0, debut) + m.corps + champ.value.slice(fin);
-    //  LE CURSEUR SE POSE APRÈS CE QU'ON VIENT D'INSÉRER, pour qu'on
-    //  continue à écrire là où on en était.
+    //  LE CURSEUR SE POSE APRÈS CE QU'ON VIENT D'INSÉRER.
     champ.selectionStart = champ.selectionEnd = debut + m.corps.length;
-    champ.focus();
     //  `input` À LA MAIN : une écriture par script n'en émet pas, et
     //  c'est lui qui déclenche le compteur de mots et l'enregistrement.
     champ.dispatchEvent(new Event("input", { bubbles: true }));
-    dit.textContent = `« ${m.nom} » inséré.`;
-  });
+    dit.textContent = `« ${m.nom} » posé dans ton brouillon.`;
+    //  ON RAMÈNE AU TEXTE : poser un modèle, c'est vouloir écrire
+    //  dessus. Rester sur la liste obligerait à revenir à la main.
+    montrerLeVolet("texte");
+    champ.focus();
+  };
+
+  const copier = (m: Modele, b: HTMLButtonElement): void => {
+    //  LE PRESSE-PAPIERS PEUT REFUSER — il demande un contexte sûr et
+    //  un geste de l'utilisateur, et certains navigateurs le bloquent
+    //  quand même. Le repli sélectionne le texte : le joueur fait
+    //  Ctrl-C, ce qui marche partout.
+    const fini = (mot: string): void => {
+      b.textContent = mot;
+      setTimeout(() => (b.textContent = "Copier"), 1500);
+    };
+    navigator.clipboard?.writeText(m.corps)
+      .then(() => fini("Copié"))
+      .catch(() => {
+        const zone = doc.querySelector<HTMLElement>(
+          `[data-wm-modele-corps="${CSS.escape(m.id)}"]`,
+        );
+        if (zone === null) {
+          fini("Refusé");
+          return;
+        }
+        const r2 = doc.createRange();
+        r2.selectNodeContents(zone);
+        const sel = doc.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(r2);
+        fini("À copier");
+      });
+  };
+
+  const oter = (m: Modele): void => {
+    void (async () => {
+      const reponse = await rest(`rp_modele?id=eq.${encodeURIComponent(m.id)}`, {
+        method: "DELETE",
+        headers: { Prefer: "return=minimal" },
+      });
+      if (reponse === null || !reponse.ok) {
+        dit.textContent = "Ce modèle n'a pas pu être supprimé.";
+        return;
+      }
+      modeles = modeles.filter((x) => x.id !== m.id);
+      dit.textContent = `« ${m.nom} » supprimé.`;
+      peindre();
+    })();
+  };
+
+  const peindre = (): void => {
+    liste.textContent = "";
+    vide.hidden = modeles.length !== 0;
+    for (const m of modeles) {
+      const li = doc.createElement("li");
+      li.className = "wm-ecrire__modele";
+
+      const tete = doc.createElement("div");
+      tete.className = "wm-ecrire__modele-tete";
+      const titre = doc.createElement("p");
+      titre.className = "wm-ecrire__modele-nom";
+      titre.textContent = m.nom;
+      tete.append(titre);
+      //  LE MODÈLE DU FORUM EST MARQUÉ : sinon on ne sait pas pourquoi
+      //  la moitié de la liste ne se supprime pas.
+      if (m.duForum) {
+        const marque = doc.createElement("span");
+        marque.className = "wm-ecrire__modele-marque";
+        marque.textContent = "du forum";
+        tete.append(marque);
+      }
+
+      //  LE CORPS EN `textContent`, JAMAIS EN `innerHTML` : c'est du
+      //  texte que des joueurs ont écrit, et la base ne le regarde
+      //  pas. La 0067 le dit déjà pour l'éditeur ; ça vaut pour
+      //  l'aperçu.
+      const corps = doc.createElement("pre");
+      corps.className = "wm-ecrire__modele-corps";
+      corps.dataset.wmModeleCorps = m.id;
+      corps.textContent = m.corps;
+
+      const gestes = doc.createElement("div");
+      gestes.className = "wm-ecrire__modele-gestes";
+      gestes.append(bouton("Poser dans mon brouillon", () => poser(m)));
+      const bCopier = bouton("Copier", () => copier(m, bCopier));
+      gestes.append(bCopier);
+      //  LE BOUTON DE SUPPRESSION N'EXISTE QUE SUR LES SIENS. Le
+      //  montrer grisé sur un modèle du forum apprendrait à se méfier
+      //  de l'écran, et la base le refuserait de toute façon.
+      if (!m.duForum) gestes.append(bouton("Supprimer", () => oter(m)));
+
+      li.append(tete, corps, gestes);
+      liste.append(li);
+    }
+  };
 
   garder.addEventListener("click", () => {
     const titre = nom.value.trim().slice(0, 60);
@@ -732,46 +842,34 @@ function brancherLesModeles(r: Reglages, p: Pieces): void {
       dit.textContent = "Il me faut un nom pour ce modèle.";
       return;
     }
-    //  LA BORNE EST CELLE DE LA BASE (8 000 signes, contrainte de la
-    //  0067) : couper ici donnerait un modèle tronqué sans le dire, et
-    //  refuser est plus honnête — c'est au joueur de choisir ce qu'il
-    //  garde.
     if (corps.trim() === "") {
       dit.textContent = "Ton texte est vide : il n'y a rien à garder.";
       return;
     }
+    //  LA BORNE EST CELLE DE LA BASE (8 000 signes, contrainte de la
+    //  0067) : couper ici donnerait un modèle tronqué sans le dire, et
+    //  refuser est plus honnête.
     if (corps.length > 8000) {
       dit.textContent = "Ce texte est trop long pour un modèle (8 000 signes au plus).";
       return;
     }
     void (async () => {
-      //  ── `on_conflict` EST OBLIGATOIRE, ET C'EST CE QUI MANQUAIT ────
+      //  ── `on_conflict` EST OBLIGATOIRE, ET C'EST CE QUI MANQUAIT ──
       //
-      //  `merge-duplicates` SUR (joueur_id, nom) : garder deux fois sous
-      //  le même nom REMPLACE, et c'est ce qu'on attend d'un modèle
-      //  qu'on retouche.
-      //
-      //  MAIS `?on_conflict=joueur_id,nom` DOIT ÊTRE ÉCRIT. Sans lui,
-      //  PostgREST résout sur la clé PRIMAIRE — `id`, un
-      //  `gen_random_uuid()` qui ne collisionne jamais — donc l'upsert se
-      //  comporte comme un insert et la seconde sauvegarde lève sur
-      //  l'unicité. Et la 0068 a dû remplacer les deux index PARTIELS de
-      //  la 0067 par une vraie contrainte : un index partiel ne sert pas
-      //  à un `ON CONFLICT`, et PostgreSQL refusait net.
-      //
-      //  **LES DEUX DÉFAUTS ENSEMBLE ONT RENDU CE BOUTON INOPÉRANT**, et
-      //  le message « ça n'a pas pu être gardé » était tout ce que le
-      //  joueur en voyait.
+      //  `merge-duplicates` SUR (joueur_id, nom) : garder deux fois
+      //  sous le même nom REMPLACE. Sans `?on_conflict=joueur_id,nom`,
+      //  PostgREST résout sur la clé primaire — un `gen_random_uuid()`
+      //  qui ne collisionne jamais —, donc l'upsert se comporte comme
+      //  un insert et la seconde sauvegarde lève sur l'unicité.
       const reponse = await rest("rp_modele?on_conflict=joueur_id,nom", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify({ joueur_id: r.joueurId, nom: titre, corps }),
       });
       if (reponse === null || !reponse.ok) {
-        //  CE QUE LA BASE A DIT, ET PAS SEULEMENT « ça n'a pas marché » :
-        //  une table absente (migration pas encore montée) et un texte
-        //  refusé ne se réparent pas du même geste, et sans le motif le
-        //  joueur ne peut rien faire de l'erreur.
+        //  CE QUE LA BASE A DIT, ET PAS SEULEMENT « ça n'a pas
+        //  marché » : une table absente (migration pas encore montée)
+        //  et un texte refusé ne se réparent pas du même geste.
         const motif = await reponse?.json().then(
           (e) => (typeof e?.message === "string" ? e.message : null),
         ).catch(() => null) ?? null;
@@ -780,11 +878,11 @@ function brancherLesModeles(r: Reglages, p: Pieces): void {
           : `Ce modèle n'a pas pu être gardé : ${motif}`;
         return;
       }
-      const rendus = lireLesModeles(await reponse.json().catch(() => null));
       //  ON RELIT CE QUE LA BASE A RENDU plutôt que de reconstruire la
       //  ligne : c'est elle qui tient l'identifiant, et un identifiant
-      //  inventé rendrait le bouton « Supprimer » inopérant jusqu'au
+      //  inventé rendrait « Supprimer » inopérant jusqu'au
       //  rechargement.
+      const rendus = lireLesModeles(await reponse.json().catch(() => null));
       modeles = [
         ...modeles.filter((m) => m.duForum || m.nom !== titre),
         ...rendus.map((m) => ({ ...m, duForum: false })),
@@ -801,33 +899,19 @@ function brancherLesModeles(r: Reglages, p: Pieces): void {
     })();
   });
 
-  oter.addEventListener("click", () => {
-    const m = choisi();
-    if (m === undefined || m.duForum) return;
-    void (async () => {
-      const reponse = await rest(`rp_modele?id=eq.${encodeURIComponent(m.id)}`, {
-        method: "DELETE",
-        headers: { Prefer: "return=minimal" },
-      });
-      if (reponse === null || !reponse.ok) {
-        dit.textContent = "Ce modèle n'a pas pu être supprimé.";
-        return;
-      }
-      modeles = modeles.filter((x) => x.id !== m.id);
-      dit.textContent = `« ${m.nom} » supprimé.`;
-      peindre();
-    })();
+  versModeles?.addEventListener("click", () => {
+    montrerLeVolet("modeles");
+    ongletModeles?.focus();
   });
 
-  //  ── ON NE LIT QU'À LA PREMIÈRE OUVERTURE DU TIROIR ────────────────
+  //  ── ON NE LIT QU'À LA PREMIÈRE OUVERTURE DU VOLET ────────────────
   //
-  //  Un joueur sur dix s'en sert, et la liste n'est pas visible tant
-  //  que le `<details>` est fermé : la charger au montage de l'onglet
-  //  ajouterait une requête à chaque visite pour un menu que personne
-  //  ne regarde.
+  //  Un joueur sur dix s'en sert : charger la liste à chaque visite de
+  //  l'onglet Écrire ajouterait une requête pour un volet que personne
+  //  n'ouvre.
   let charge = false;
-  bloc.addEventListener("toggle", () => {
-    if (charge || !(bloc as HTMLDetailsElement).open) return;
+  const lire = (): void => {
+    if (charge) return;
     charge = true;
     void (async () => {
       const reponse = await rest("rp_modele?select=id,nom,corps,joueur_id&order=nom");
@@ -838,7 +922,9 @@ function brancherLesModeles(r: Reglages, p: Pieces): void {
       modeles = lireLesModeles(await reponse.json().catch(() => null));
       peindre();
     })();
-  });
+  };
+  ongletModeles?.addEventListener("click", lire);
+  versModeles?.addEventListener("click", lire);
 
   peindre();
 }

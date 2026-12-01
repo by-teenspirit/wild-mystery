@@ -757,6 +757,24 @@
           </p>
             </header>
 
+            <div class="wm-ecrire__onglets" role="tablist"
+              aria-label="Les trois volets de l'écriture">
+              <button type="button" class="wm-ecrire__onglet" role="tab"
+                id="wm-ecrire-tab-texte" aria-controls="wm-ecrire-volet-texte"
+                aria-selected="true" data-wm-ecrire-onglet="texte">Le texte</button>
+              <button type="button" class="wm-ecrire__onglet" role="tab"
+                id="wm-ecrire-tab-modeles" aria-controls="wm-ecrire-volet-modeles"
+                aria-selected="false" tabindex="-1"
+                data-wm-ecrire-onglet="modeles">Modèles</button>
+              <button type="button" class="wm-ecrire__onglet" role="tab"
+                id="wm-ecrire-tab-brouillons" aria-controls="wm-ecrire-volet-brouillons"
+                aria-selected="false" tabindex="-1"
+                data-wm-ecrire-onglet="brouillons">Brouillons</button>
+            </div>
+
+            <div class="wm-ecrire__volet" id="wm-ecrire-volet-texte" role="tabpanel"
+              aria-labelledby="wm-ecrire-tab-texte" data-wm-ecrire-volet="texte">
+
             <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
               <div class="wm-ecrire__tete">
                 <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
@@ -765,33 +783,6 @@
 
               <div class="wm-ecrire__outils" role="toolbar"
                 aria-label="Mise en forme" data-wm-ecrire-outils></div>
-
-              <details class="wm-ecrire__modeles" data-wm-ecrire-modeles>
-                <summary class="wm-ecrire__modeles-bouton">Modèles</summary>
-                <div class="wm-ecrire__modeles-corps">
-                  <div class="wm-ecrire__modeles-rangee">
-                    <label class="wm-ecrire__invisible" for="wm-modele">Un modèle</label>
-                    <select id="wm-modele" data-wm-ecrire-modele></select>
-                    <button type="button" class="wm-carnet__bouton"
-                      data-wm-ecrire-inserer>Insérer</button>
-                    <button type="button" class="wm-carnet__bouton"
-                      data-wm-ecrire-oter-modele hidden>Supprimer</button>
-                  </div>
-                  <p class="wm-histoire__aide">
-                Insérer ajoute le modèle à l'endroit du curseur. Il n'efface rien.
-              </p>
-                  <div class="wm-ecrire__modeles-rangee">
-                    <label class="wm-ecrire__invisible" for="wm-modele-nom">
-                  Le nom du modèle à garder
-                </label>
-                    <input id="wm-modele-nom" data-wm-ecrire-modele-nom type="text"
-                      maxlength="60" placeholder="Nom du modèle" autocomplete="off">
-                    <button type="button" class="wm-carnet__bouton"
-                      data-wm-ecrire-garder-modele>Garder ce texte</button>
-                  </div>
-                  <p class="wm-histoire__aide" data-wm-ecrire-modele-dit role="status"></p>
-                </div>
-              </details>
 
               <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
               <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
@@ -809,6 +800,11 @@
               <span class="wm-ecrire__estimation">estimation : la relève fait foi</span>
             </p>
                 <div class="wm-ecrire__boutons">
+
+                  <button type="button" class="wm-carnet__bouton"
+                    data-wm-ecrire-vers-modeles>
+                Ajouter un modèle
+              </button>
                   <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
                 Mode focus
               </button>
@@ -836,16 +832,59 @@
                 aria-label="Durée de la session"></div>
               <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
             </div>
+            </div>
 
-            <div class="wm-carnet__bloc">
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Mes brouillons</h2>
+            <div class="wm-ecrire__volet" id="wm-ecrire-volet-modeles" role="tabpanel"
+              aria-labelledby="wm-ecrire-tab-modeles" data-wm-ecrire-volet="modeles" hidden>
+              <div class="wm-carnet__bloc">
+                <div class="wm-carnet__bloc-tete">
+                  <h2 class="wm-carnet__bloc-titre">Les modèles</h2>
+                </div>
+                <p class="wm-carnet__bloc-dit">
+              Ceux du forum sont pour tout le monde ; les tiens ne sont qu'à toi.
+              « Poser » les ajoute à l'endroit du curseur dans ton brouillon, sans
+              rien effacer.
+            </p>
+                <ul class="wm-ecrire__modeles-liste" data-wm-ecrire-modeles-liste></ul>
+                <p class="wm-histoire__aide" data-wm-ecrire-modeles-vide hidden>
+              Aucun modèle pour l'instant.
+            </p>
               </div>
-              <p class="wm-carnet__bloc-dit">
-            Trois au maximum, et c'est la base qui tient le compte. Un brouillon
-            sans modification depuis trente jours s'efface tout seul.
-          </p>
-              <ul class="wm-ecrire__places" data-wm-ecrire-places></ul>
+
+              <div class="wm-carnet__bloc">
+                <div class="wm-carnet__bloc-tete">
+                  <h2 class="wm-carnet__bloc-titre">Garder le texte en cours</h2>
+                </div>
+                <p class="wm-carnet__bloc-dit">
+              Ce qui est dans ton brouillon ouvert devient un modèle à toi, que
+              tu retrouveras dans cette liste.
+            </p>
+                <div class="wm-ecrire__modeles-rangee">
+                  <label class="wm-ecrire__invisible" for="wm-modele-nom">
+                Le nom du modèle à garder
+              </label>
+                  <input id="wm-modele-nom" data-wm-ecrire-modele-nom type="text"
+                    maxlength="60" placeholder="Nom du modèle" autocomplete="off">
+                  <button type="button" class="wm-carnet__bouton"
+                    data-wm-ecrire-garder-modele>Garder ce texte</button>
+                </div>
+                <p class="wm-histoire__aide" data-wm-ecrire-modele-dit role="status"></p>
+              </div>
+            </div>
+
+            <div class="wm-ecrire__volet" id="wm-ecrire-volet-brouillons" role="tabpanel"
+              aria-labelledby="wm-ecrire-tab-brouillons"
+              data-wm-ecrire-volet="brouillons" hidden>
+              <div class="wm-carnet__bloc">
+                <div class="wm-carnet__bloc-tete">
+                  <h2 class="wm-carnet__bloc-titre">Mes brouillons</h2>
+                </div>
+                <p class="wm-carnet__bloc-dit">
+              Trois au maximum, et c'est la base qui tient le compte. Un brouillon
+              sans modification depuis trente jours s'efface tout seul.
+            </p>
+                <ul class="wm-ecrire__places" data-wm-ecrire-places></ul>
+              </div>
             </div>
 
           </section>

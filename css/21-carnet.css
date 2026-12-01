@@ -1607,27 +1607,150 @@
   color: var(--wm-texte-corps);
 }
 
+/*  ── LES TROIS VOLETS DE L'ÉCRITURE ────────────────────────────────
+
+    « Un onglet Modèles […] un onglet pour les Brouillons » —
+    1er décembre.
+
+    LA MÊME BARRE QUE LES ONGLETS DU CARNET, en plus discret : ceux-ci
+    sont DANS une page, pas la navigation de la page. Un second jeu
+    d'onglets aussi fort que le premier ferait deux niveaux qui se
+    disputent l'œil. */
+#modernbb .wm-ecrire__onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: var(--wm-espace-16, 16px);
+  border-bottom: 1px solid var(--wm-bord-fin);
+}
+
+#modernbb .wm-ecrire__onglet {
+  padding: 8px 14px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wm-texte-doux);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  /*  LE TRAIT DESCEND SOUS L'ONGLET PRIS, et il couvre celui du
+      conteneur : c'est ce qui rattache le volet à son onglet. */
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+#modernbb .wm-ecrire__onglet:hover {
+  color: var(--wm-texte-corps);
+}
+
+#modernbb .wm-ecrire__onglet[aria-selected="true"] {
+  color: var(--wm-texte-titre);
+  border-bottom-color: var(--wm-accent-terre);
+}
+
+/*  ── UN MODÈLE DANS LA LISTE ───────────────────────────────────────
+
+    « Pour les modèles, en terme d'UX, c'est pas fou. » Le menu
+    déroulant ne montrait qu'un nom ; ici le texte est là, et c'est
+    lui qu'on veut lire avant de poser vingt lignes dans son
+    brouillon. */
+#modernbb .wm-ecrire__modeles-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-ecrire__modele {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .wm-ecrire__modele-tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+#modernbb .wm-ecrire__modele-nom {
+  margin: 0;
+  font-family: var(--wm-police-titre);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-ecrire__modele-marque {
+  padding: 2px 8px;
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wm-texte-doux);
+  background: var(--wm-fond-douce);
+  border-radius: 999px;
+}
+
+/*  L'APERÇU SE BORNE EN HAUTEUR ET DÉFILE. Un modèle de quarante
+    lignes pousserait les boutons hors de l'écran, et la liste ne se
+    parcourrait plus. */
+#modernbb .wm-ecrire__modele-corps {
+  max-height: 11em;
+  margin: 0;
+  overflow: auto;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.6;
+  color: var(--wm-texte-corps);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+#modernbb .wm-ecrire__modele-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-ecrire__modeles-rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+#modernbb .wm-ecrire__modeles-rangee input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/*  LA BARRE DE L'ÉDITEUR EST CELLE DE LA FICHE, depuis le
+    1er décembre : « est-ce que pour le bloc d'édition, tu peux faire
+    le même que tu as fait dans le formulaire de présentation ? Il
+    était super. »
+
+    ELLE S'HABILLE DONC DANS `32-la-fiche-de-presentation.css`, avec
+    ses vingt boutons, ses trois menus et son sélecteur de couleur.
+    Rien à recopier ici : ses règles sont posées sur `#modernbb` et
+    pas sur la fiche, donc elles s'appliquent telles quelles dans le
+    carnet.
+
+    Les trois règles de `.wm-ecrire__outil` qui tenaient les sept
+    boutons BBCode sont parties avec eux. Ce conteneur ne garde qu'un
+    rôle : laisser respirer la barre au-dessus du texte. */
 #modernbb .wm-ecrire__outils {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-}
-
-#modernbb .wm-ecrire__outil {
-  min-width: 30px;
-  padding: 5px 8px;
-  font: inherit;
-  font-size: var(--wm-taille-petit, 11.5px);
-  color: var(--wm-texte-corps);
-  cursor: pointer;
-  background: var(--wm-fond-surface-haute);
-  border: 1px solid var(--wm-fond-douce);
-  border-radius: var(--wm-rayon-xs, 4px);
-}
-
-#modernbb .wm-ecrire__outil:hover,
-#modernbb .wm-ecrire__outil:focus-visible {
-  background: var(--wm-fond-douce);
 }
 
 #modernbb .wm-ecrire__corps {

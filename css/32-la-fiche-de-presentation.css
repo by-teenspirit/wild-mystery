@@ -321,6 +321,19 @@
     Elle est posée sur une bande à elle, plus claire que la zone qu'elle
     sert, pour qu'on voie d'un coup d'œil où finit la barre et où
     commence le texte. */
+/*  ── CETTE BARRE SERT AUSSI À L'ONGLET ÉCRIRE ──────────────────────
+
+    Depuis le 1er décembre : « est-ce que pour le bloc d'édition, tu
+    peux faire le même que tu as fait dans le formulaire de
+    présentation ? » Le code est parti dans
+    `src/adaptateurs/navigateur/barre-de-balises.ts`, et les deux
+    écrans s'en servent.
+
+    LES RÈGLES RESTENT ICI, et ce n'est pas de la paresse : elles sont
+    posées sur `#modernbb`, pas sur `.wmf-form`, donc elles habillent
+    la barre partout où elle se pose. Les déplacer dans une autre
+    feuille changerait leur rang dans le paquet concaténé pour un gain
+    de rangement nul. */
 #modernbb .wmf-form__balises {
   display: flex;
   flex-wrap: wrap;

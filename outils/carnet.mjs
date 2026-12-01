@@ -1530,14 +1530,20 @@ const TROIS = [
     places: [...document.querySelectorAll(".wm-ecrire__place-nom")].map((e) =>
       e.textContent.trim()
     ),
-    outils: document.querySelectorAll(".wm-ecrire__outil").length,
+    //  LA BARRE EST CELLE DE LA FICHE DEPUIS LE 1er DÉCEMBRE : vingt
+    //  boutons en icônes plus le nettoyage, trois menus, un
+    //  sélecteur de couleur. Les sept boutons BBCode sont partis.
+    outils: document.querySelectorAll(".wm-ecrire__outils .wmf-form__balise").length,
+    menus: document.querySelectorAll(".wm-ecrire__outils .wmf-form__outil-menu").length,
+    couleur: document.querySelectorAll(".wm-ecrire__outils .wmf-form__couleur").length,
     corps: document.querySelector("[data-wm-ecrire-corps]")?.value ?? "",
     mots: document.querySelector("[data-wm-ecrire-mots]")?.textContent ?? "",
   }));
   dire(
-    "TROIS PLACES DESSINÉES, LA PREMIÈRE OUVERTE, SEPT OUTILS",
+    "TROIS PLACES DESSINÉES, LA PREMIÈRE OUVERTE, LA BARRE DE LA FICHE",
     vu.places.length === 3 && vu.places[2] === "Place libre" &&
-      vu.places[0] === "La brume ne lève pas" && vu.outils === 7 &&
+      vu.places[0] === "La brume ne lève pas" &&
+      vu.outils === 19 && vu.menus === 2 && vu.couleur === 1 &&
       vu.corps === "[b]Elle[/b] sortit la main" && vu.mots === "4",
     JSON.stringify(vu),
   );
@@ -1670,15 +1676,15 @@ const TROIS = [
     c.setSelectionRange(3, 6);
     c.focus();
   });
-  await q.click('.wm-ecrire__outil[aria-label="gras"]');
+  await q.click('.wm-ecrire__outils .wmf-form__balise[aria-label="Gras"]');
   await q.waitForTimeout(100);
   const vu = await q.evaluate(() => {
     const c = document.querySelector("[data-wm-ecrire-corps]");
     return { texte: c.value, choisi: c.value.slice(c.selectionStart, c.selectionEnd) };
   });
   dire(
-    "UN OUTIL ÉCRIT DU BBCODE AUTOUR DE LA SÉLECTION, ET LA GARDE",
-    vu.texte === "le [b]mot[/b] juste" && vu.choisi === "mot",
+    "UN OUTIL ÉCRIT SA BALISE AUTOUR DE LA SÉLECTION, ET LA GARDE",
+    vu.texte === "le <b>mot</b> juste" && vu.choisi === "mot",
     JSON.stringify(vu),
   );
   await q.close();
@@ -5881,55 +5887,115 @@ const DEUX_MODELES = [
   await q.click('[data-wm-carnet-onglet="ecrire"]');
   await q.waitForTimeout(200);
 
-  //  ── RIEN N'EST LU TANT QUE LE TIROIR EST FERMÉ ──────────────────
+  //  ── RIEN N'EST LU TANT QUE LE VOLET N'EST PAS OUVERT ────────────
   dire(
-    "LE TIROIR FERMÉ NE LIT RIEN",
+    "LE VOLET FERMÉ NE LIT RIEN",
     appels.filter((a) => a.ou === "modeles").length === 0,
     JSON.stringify(appels.filter((a) => a.ou === "modeles")),
   );
 
-  await q.evaluate(() => {
-    document.querySelector("[data-wm-ecrire-modeles]").open = true;
+  //  ── LES TROIS VOLETS, ET UN SEUL À LA FOIS ──────────────────────
+  const volets = await q.evaluate(() => ({
+    onglets: [...document.querySelectorAll("[data-wm-ecrire-onglet]")].map((o) =>
+      o.textContent.trim()
+    ),
+    vus: [...document.querySelectorAll("[data-wm-ecrire-volet]")]
+      .filter((v) => !v.hidden).map((v) => v.dataset.wmEcrireVolet),
+    pris: document.querySelector('[aria-selected="true"][data-wm-ecrire-onglet]')
+      ?.dataset.wmEcrireOnglet,
+  }));
+  dire(
+    "TROIS VOLETS, ET LE TEXTE EST CELUI QUI S'OUVRE",
+    volets.onglets.join("|") === "Le texte|Modèles|Brouillons" &&
+      volets.vus.join("|") === "texte" && volets.pris === "texte",
+    JSON.stringify(volets),
+  );
+
+  //  LES FLÈCHES DÉPLACENT LE FOCUS : c'est ce qu'un `tablist`
+  //  promet, et sans ça le motif ARIA est une décoration.
+  const auClavier = await q.evaluate(async () => {
+    const premier = document.querySelector('[data-wm-ecrire-onglet="texte"]');
+    premier.focus();
+    premier.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    await new Promise((r) => setTimeout(r, 80));
+    return {
+      focus: document.activeElement?.dataset?.wmEcrireOnglet,
+      vus: [...document.querySelectorAll("[data-wm-ecrire-volet]")]
+        .filter((v) => !v.hidden).map((v) => v.dataset.wmEcrireVolet),
+    };
   });
+  dire(
+    "   et la flèche droite passe au volet suivant",
+    auClavier.focus === "modeles" && auClavier.vus.join("|") === "modeles",
+    JSON.stringify(auClavier),
+  );
+
+  //  ── LE BOUTON DU PIED EMMÈNE AUX MODÈLES, ET LIT ────────────────
+  await q.evaluate(() => {
+    document.querySelector('[data-wm-ecrire-onglet="texte"]').click();
+  });
+  await q.click("[data-wm-ecrire-vers-modeles]");
   await q.waitForTimeout(300);
 
   const liste = await q.evaluate(() => ({
-    options: [...document.querySelectorAll("[data-wm-ecrire-modele] option")].map((o) =>
-      o.textContent
+    noms: [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
+      e.textContent
     ),
-    oteCache: document.querySelector("[data-wm-ecrire-oter-modele]").hidden,
+    marques: [...document.querySelectorAll(".wm-ecrire__modele")].map((li) =>
+      li.querySelector(".wm-ecrire__modele-marque")?.textContent ?? ""
+    ),
+    //  LE TEXTE EST LÀ, et c'est tout l'objet du volet : on lit avant
+    //  de poser vingt lignes dans son brouillon.
+    corps: [...document.querySelectorAll(".wm-ecrire__modele-corps")].map((e) =>
+      e.textContent
+    ),
+    gestes: [...document.querySelectorAll(".wm-ecrire__modele")].map((li) =>
+      [...li.querySelectorAll("button")].map((b) => b.textContent).join(",")
+    ),
+    vu: !document.querySelector('[data-wm-ecrire-volet="modeles"]').hidden,
   }));
-  //  CEUX DU FORUM D'ABORD ET MARQUÉS : sinon on ne comprend pas
-  //  pourquoi la moitié de la liste ne se supprime pas.
   dire(
-    "LE TIROIR OUVERT LIT, LE FORUM D'ABORD ET MARQUÉ",
-    liste.options.length === 2 &&
-      liste.options[0] === "Fiche de présentation (du forum)" &&
-      liste.options[1] === "Mon intro" && liste.oteCache === true,
-    JSON.stringify(liste),
+    "LE VOLET OUVERT LIT, MONTRE LE TEXTE, ET MARQUE CEUX DU FORUM",
+    liste.vu === true && liste.noms.join("|") === "Fiche de présentation|Mon intro" &&
+      liste.marques.join("|") === "du forum|" &&
+      liste.corps[1] === "Le vent se lève.",
+    JSON.stringify({ noms: liste.noms, marques: liste.marques, vu: liste.vu }),
+  );
+  //  « SUPPRIMER » N'EXISTE QUE SUR LES SIENS. Le montrer grisé sur un
+  //  modèle du forum apprendrait à se méfier de l'écran.
+  dire(
+    "   et « Supprimer » n'existe que sur les siens",
+    liste.gestes[0] === "Poser dans mon brouillon,Copier" &&
+      liste.gestes[1] === "Poser dans mon brouillon,Copier,Supprimer",
+    JSON.stringify(liste.gestes),
   );
 
-  //  ── L'INSERTION SE FAIT AU CURSEUR ET N'EFFACE RIEN ─────────────
+  //  ── POSER SE FAIT AU CURSEUR, SANS RIEN EFFACER ─────────────────
   const insere = await q.evaluate(async () => {
     const champ = document.querySelector("[data-wm-ecrire-corps]");
     champ.value = "AVANT|APRÈS";
     champ.selectionStart = champ.selectionEnd = 6;
-    document.querySelector("[data-wm-ecrire-modele]").value = "forum-1";
-    document.querySelector("[data-wm-ecrire-modele]").dispatchEvent(
-      new Event("change", { bubbles: true }),
-    );
-    document.querySelector("[data-wm-ecrire-inserer]").click();
-    await new Promise((r) => setTimeout(r, 150));
+    //  le premier modèle de la liste : celui du forum
+    document.querySelectorAll(".wm-ecrire__modele")[0]
+      .querySelectorAll("button")[0].click();
+    await new Promise((r) => setTimeout(r, 200));
     return {
       corps: champ.value,
       curseur: champ.selectionStart,
       mots: document.querySelector("[data-wm-ecrire-mots]").textContent,
+      //  ON REVIENT AU TEXTE : poser un modèle, c'est vouloir écrire
+      //  dessus. Rester sur la liste obligerait à revenir à la main.
+      vus: [...document.querySelectorAll("[data-wm-ecrire-volet]")]
+        .filter((v) => !v.hidden).map((v) => v.dataset.wmEcrireVolet),
     };
   });
   dire(
-    "LE MODÈLE S'INSÈRE AU CURSEUR, SANS RIEN EFFACER",
+    "POSER MET LE MODÈLE AU CURSEUR, SANS RIEN EFFACER, ET REVIENT AU TEXTE",
     insere.corps === "AVANT|[b]Nom :[/b]\n[b]Âge :[/b]APRÈS" &&
-      insere.curseur === 6 + "[b]Nom :[/b]\n[b]Âge :[/b]".length,
+      insere.curseur === 6 + "[b]Nom :[/b]\n[b]Âge :[/b]".length &&
+      insere.vus.join("|") === "texte",
     JSON.stringify(insere),
   );
   //  LE COMPTEUR A BOUGÉ : c'est la preuve que l'`input` posé à la main
@@ -5942,13 +6008,14 @@ const DEUX_MODELES = [
 
   //  ── CE QUI NE MARCHAIT PAS : GARDER ─────────────────────────────
   const garde = await q.evaluate(async () => {
+    document.querySelector('[data-wm-ecrire-onglet="modeles"]').click();
     document.querySelector("[data-wm-ecrire-modele-nom]").value = "Mon ouverture";
     document.querySelector("[data-wm-ecrire-garder-modele]").click();
     await new Promise((r) => setTimeout(r, 300));
     return {
       dit: document.querySelector("[data-wm-ecrire-modele-dit]").textContent,
-      options: [...document.querySelectorAll("[data-wm-ecrire-modele] option")].map((o) =>
-        o.textContent
+      noms: [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
+        e.textContent
       ),
       nomVide: document.querySelector("[data-wm-ecrire-modele-nom]").value === "",
     };
@@ -5962,22 +6029,22 @@ const DEUX_MODELES = [
   dire(
     "   et le modèle est gardé, le champ vidé, la liste à jour",
     garde.dit === "« Mon ouverture » gardé." && garde.nomVide === true &&
-      garde.options.length === 3 && garde.options.includes("Mon ouverture"),
+      garde.noms.length === 3 && garde.noms.includes("Mon ouverture"),
     JSON.stringify(garde),
   );
 
   //  ── GARDER DEUX FOIS SOUS LE MÊME NOM REMPLACE ──────────────────
   //
-  //  C'est le geste réel : on retouche son modèle et on le regarde. Sans
-  //  l'`upsert`, on obtiendrait deux « Mon intro » indistinguables dans
-  //  un menu — ou un refus.
+  //  C'est le geste réel : on retouche son modèle et on le regarde.
+  //  Sans l'`upsert`, on obtiendrait deux « Mon ouverture »
+  //  indistinguables — ou un refus.
   const deuxFois = await q.evaluate(async () => {
     document.querySelector("[data-wm-ecrire-corps]").value = "Le vent est tombé.";
     document.querySelector("[data-wm-ecrire-modele-nom]").value = "Mon ouverture";
     document.querySelector("[data-wm-ecrire-garder-modele]").click();
     await new Promise((r) => setTimeout(r, 300));
-    return [...document.querySelectorAll("[data-wm-ecrire-modele] option")].map((o) =>
-      o.textContent
+    return [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
+      e.textContent
     );
   });
   dire(
@@ -6005,34 +6072,21 @@ const DEUX_MODELES = [
     }),
   );
 
-  //  ── ET LA CROIX NE PARAÎT QUE SUR LES SIENS ─────────────────────
-  const propre = await q.evaluate(async () => {
-    const menu = document.querySelector("[data-wm-ecrire-modele]");
-    const etat = {};
-    for (const v of ["forum-1", "mien-1"]) {
-      menu.value = v;
-      menu.dispatchEvent(new Event("change", { bubbles: true }));
-      await new Promise((r) => setTimeout(r, 80));
-      etat[v] = document.querySelector("[data-wm-ecrire-oter-modele]").hidden;
-    }
-    return etat;
-  });
-  dire(
-    "   et « Supprimer » ne paraît que sur les siens",
-    propre["forum-1"] === true && propre["mien-1"] === false,
-    JSON.stringify(propre),
-  );
-
   const ote = await q.evaluate(async () => {
-    document.querySelector("[data-wm-ecrire-oter-modele]").click();
+    //  « Mon intro » est le deuxième : on prend SON bouton Supprimer.
+    const sien = [...document.querySelectorAll(".wm-ecrire__modele")].find((li) =>
+      li.querySelector(".wm-ecrire__modele-nom").textContent === "Mon intro"
+    );
+    [...sien.querySelectorAll("button")].find((b) => b.textContent === "Supprimer")
+      .click();
     await new Promise((r) => setTimeout(r, 300));
-    return [...document.querySelectorAll("[data-wm-ecrire-modele] option")].map((o) =>
-      o.textContent
+    return [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
+      e.textContent
     );
   });
   dire(
     "LA SUPPRESSION ÔTE CELUI QU'ON VISE",
-    !ote.includes("Mon intro") && ote.includes("Fiche de présentation (du forum)"),
+    !ote.includes("Mon intro") && ote.includes("Fiche de présentation"),
     JSON.stringify(ote),
   );
   await q.close();
