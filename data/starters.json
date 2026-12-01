@@ -21,12 +21,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/23.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 127,
           "nom": "Tension",
           "cache": true
         }
@@ -41,12 +44,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/63.gif",
       "talents": [
         {
+          "id": 28,
           "nom": "Synchro"
         },
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 98,
           "nom": "Garde Magik",
           "cache": true
         }
@@ -61,12 +67,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/359.gif",
       "talents": [
         {
+          "id": 46,
           "nom": "Pression"
         },
         {
+          "id": 105,
           "nom": "Chanceux"
         },
         {
+          "id": 154,
           "nom": "Cœur Noble",
           "cache": true
         }
@@ -81,12 +90,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/631.gif",
       "talents": [
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 73,
           "nom": "Écran Fumée",
           "cache": true
         }
@@ -102,12 +114,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/227.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 133,
           "nom": "Armurouillée",
           "cache": true
         }
@@ -122,6 +137,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/602.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -136,9 +152,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/415.gif",
       "talents": [
         {
+          "id": 118,
           "nom": "Cherche Miel"
         },
         {
+          "id": 55,
           "nom": "Agitation",
           "cache": true
         }
@@ -154,9 +172,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/283.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 44,
           "nom": "Cuvette",
           "cache": true
         }
@@ -172,9 +192,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/751.gif",
       "talents": [
         {
+          "id": 199,
           "nom": "Aquabulle"
         },
         {
+          "id": 11,
           "nom": "Absorbe-Eau",
           "cache": true
         }
@@ -190,12 +212,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/436.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         },
         {
+          "id": 85,
           "nom": "Ignifugé"
         },
         {
+          "id": 134,
           "nom": "Heavy Metal",
           "cache": true
         }
@@ -210,9 +235,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/252.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 84,
           "nom": "Délestage",
           "cache": true
         }
@@ -228,9 +255,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/13.gif",
       "talents": [
         {
+          "id": 19,
           "nom": "Écran Poudre"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -246,12 +275,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/194.gif",
       "talents": [
         {
+          "id": 6,
           "nom": "Moiteur"
         },
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 109,
           "nom": "Inconscient",
           "cache": true
         }
@@ -267,12 +299,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/298.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 37,
           "nom": "Coloforce"
         },
         {
+          "id": 157,
           "nom": "Herbivore",
           "cache": true
         }
@@ -288,12 +323,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/458.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 41,
           "nom": "Ignifu-Voile",
           "cache": true
         }
@@ -309,9 +347,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/769.gif",
       "talents": [
         {
+          "id": 195,
           "nom": "Sable Humide"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -327,12 +367,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/559.gif",
       "talents": [
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 153,
           "nom": "Impudence"
         },
         {
+          "id": 22,
           "nom": "Intimidation",
           "cache": true
         }
@@ -348,6 +391,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/343.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -361,12 +405,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/285.gif",
       "talents": [
         {
+          "id": 27,
           "nom": "Pose Spore"
         },
         {
+          "id": 90,
           "nom": "Soin Poison"
         },
         {
+          "id": 95,
           "nom": "Pied Véloce",
           "cache": true
         }
@@ -381,12 +428,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/550.gif",
       "talents": [
         {
+          "id": 120,
           "nom": "Téméraire"
         },
         {
+          "id": 91,
           "nom": "Adaptabilité"
         },
         {
+          "id": 104,
           "nom": "Brise Moule",
           "cache": true
         }
@@ -402,12 +452,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/339.gif",
       "talents": [
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 107,
           "nom": "Anticipation"
         },
         {
+          "id": 93,
           "nom": "Hydratation",
           "cache": true
         }
@@ -422,12 +475,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/349.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 91,
           "nom": "Adaptabilité",
           "cache": true
         }
@@ -443,12 +499,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/425.gif",
       "talents": [
         {
+          "id": 106,
           "nom": "Boom Final"
         },
         {
+          "id": 84,
           "nom": "Délestage"
         },
         {
+          "id": 138,
           "nom": "Rage Brûlure",
           "cache": true
         }
@@ -463,6 +522,7 @@
       "sprite": "other/showdown/875.gif",
       "talents": [
         {
+          "id": 248,
           "nom": "Tête de Gel"
         }
       ]
@@ -476,12 +536,15 @@
       "sprite": "other/showdown/856.gif",
       "talents": [
         {
+          "id": 131,
           "nom": "Cœur Soin"
         },
         {
+          "id": 107,
           "nom": "Anticipation"
         },
         {
+          "id": 156,
           "nom": "Miroir Magik",
           "cache": true
         }
@@ -497,9 +560,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/459.gif",
       "talents": [
         {
+          "id": 117,
           "nom": "Alerte Neige"
         },
         {
+          "id": 43,
           "nom": "Anti-Bruit",
           "cache": true
         }
@@ -515,12 +580,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/742.gif",
       "talents": [
         {
+          "id": 118,
           "nom": "Cherche Miel"
         },
         {
+          "id": 19,
           "nom": "Écran Poudre"
         },
         {
+          "id": 175,
           "nom": "Gluco-Voile",
           "cache": true
         }
@@ -536,6 +604,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/776.gif",
       "talents": [
         {
+          "id": 75,
           "nom": "Coque Armure"
         }
       ]
@@ -550,9 +619,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/722.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 203,
           "nom": "Longue Portée",
           "cache": true
         }
@@ -568,12 +639,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/708.gif",
       "talents": [
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 139,
           "nom": "Récolte",
           "cache": true
         }
@@ -589,12 +663,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/701.gif",
       "talents": [
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 84,
           "nom": "Délestage"
         },
         {
+          "id": 104,
           "nom": "Brise Moule",
           "cache": true
         }
@@ -610,9 +687,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/1.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 34,
           "nom": "Chlorophylle",
           "cache": true
         }
@@ -627,12 +706,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/782.gif",
       "talents": [
         {
+          "id": 171,
           "nom": "Pare-Balles"
         },
         {
+          "id": 43,
           "nom": "Anti-Bruit"
         },
         {
+          "id": 142,
           "nom": "Envelocape",
           "cache": true
         }
@@ -647,9 +729,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/672.gif",
       "talents": [
         {
+          "id": 157,
           "nom": "Herbivore"
         },
         {
+          "id": 179,
           "nom": "Toison Herbue",
           "cache": true
         }
@@ -664,9 +748,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/331.gif",
       "talents": [
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 11,
           "nom": "Absorbe-Eau",
           "cache": true
         }
@@ -682,12 +768,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/225.gif",
       "talents": [
         {
+          "id": 72,
           "nom": "Esprit Vital"
         },
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 15,
           "nom": "Insomnia",
           "cache": true
         }
@@ -703,12 +792,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/83.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 128,
           "nom": "Acharné",
           "cache": true
         }
@@ -723,9 +815,11 @@
       "sprite": "other/showdown/10166.gif",
       "talents": [
         {
+          "id": 80,
           "nom": "Impassible"
         },
         {
+          "id": 113,
           "nom": "Querelleur",
           "cache": true
         }
@@ -740,12 +834,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/58.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 154,
           "nom": "Cœur Noble",
           "cache": true
         }
@@ -761,12 +858,15 @@
       "sprite": "other/showdown/10229.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 69,
           "nom": "Tête de Roc",
           "cache": true
         }
@@ -781,12 +881,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/190.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 92,
           "nom": "Multi-Coups",
           "cache": true
         }
@@ -801,12 +904,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/588.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 99,
           "nom": "Annule Garde",
           "cache": true
         }
@@ -821,9 +927,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/7.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 44,
           "nom": "Cuvette",
           "cache": true
         }
@@ -839,12 +947,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/213.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 126,
           "nom": "Contestation",
           "cache": true
         }
@@ -860,9 +971,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/318.gif",
       "talents": [
         {
+          "id": 24,
           "nom": "Peau Dure"
         },
         {
+          "id": 3,
           "nom": "Turbo",
           "cache": true
         }
@@ -877,12 +990,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/234.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 157,
           "nom": "Herbivore",
           "cache": true
         }
@@ -897,6 +1013,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/420.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         }
       ]
@@ -910,12 +1027,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/509.gif",
       "talents": [
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 84,
           "nom": "Délestage"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -930,12 +1050,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/431.gif",
       "talents": [
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 51,
           "nom": "Regard Vif",
           "cache": true
         }
@@ -951,12 +1074,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/322.gif",
       "talents": [
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 86,
           "nom": "Simple"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso",
           "cache": true
         }
@@ -971,9 +1097,11 @@
       "sprite": "other/showdown/935.gif",
       "talents": [
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 49,
           "nom": "Corps Ardent",
           "cache": true
         }
@@ -988,12 +1116,15 @@
       "sprite": "other/showdown/837.gif",
       "talents": [
         {
+          "id": 243,
           "nom": "Turbine"
         },
         {
+          "id": 85,
           "nom": "Ignifugé"
         },
         {
+          "id": 18,
           "nom": "Torche",
           "cache": true
         }
@@ -1008,9 +1139,11 @@
       "sprite": "other/showdown/878.gif",
       "talents": [
         {
+          "id": 125,
           "nom": "Sans Limite"
         },
         {
+          "id": 134,
           "nom": "Heavy Metal",
           "cache": true
         }
@@ -1025,12 +1158,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/532.gif",
       "talents": [
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 125,
           "nom": "Sans Limite"
         },
         {
+          "id": 89,
           "nom": "Poing de Fer",
           "cache": true
         }
@@ -1045,12 +1181,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/324.gif",
       "talents": [
         {
+          "id": 73,
           "nom": "Écran Fumée"
         },
         {
+          "id": 70,
           "nom": "Sécheresse"
         },
         {
+          "id": 75,
           "nom": "Coque Armure",
           "cache": true
         }
@@ -1065,9 +1204,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10.gif",
       "talents": [
         {
+          "id": 19,
           "nom": "Écran Poudre"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -1082,9 +1223,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/265.gif",
       "talents": [
         {
+          "id": 19,
           "nom": "Écran Poudre"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -1099,9 +1242,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/412.gif",
       "talents": [
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 142,
           "nom": "Envelocape",
           "cache": true
         }
@@ -1116,12 +1261,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/572.gif",
       "talents": [
         {
+          "id": 56,
           "nom": "Joli Sourire"
         },
         {
+          "id": 101,
           "nom": "Technicien"
         },
         {
+          "id": 92,
           "nom": "Multi-Coups",
           "cache": true
         }
@@ -1136,12 +1284,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/548.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 102,
           "nom": "Feuille Garde",
           "cache": true
         }
@@ -1156,9 +1307,11 @@
       "sprite": "other/showdown/909.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 109,
           "nom": "Inconscient",
           "cache": true
         }
@@ -1174,12 +1327,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/527.gif",
       "talents": [
         {
+          "id": 109,
           "nom": "Inconscient"
         },
         {
+          "id": 103,
           "nom": "Maladresse"
         },
         {
+          "id": 86,
           "nom": "Simple",
           "cache": true
         }
@@ -1194,9 +1350,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/293.gif",
       "talents": [
         {
+          "id": 43,
           "nom": "Anti-Bruit"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -1212,9 +1370,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/69.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie",
           "cache": true
         }
@@ -1229,9 +1389,11 @@
       "sprite": "other/showdown/912.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 153,
           "nom": "Impudence",
           "cache": true
         }
@@ -1246,12 +1408,15 @@
       "sprite": "other/showdown/924.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso",
           "cache": true
         }
@@ -1266,9 +1431,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/771.gif",
       "talents": [
         {
+          "id": 215,
           "nom": "Expuls'Organes"
         },
         {
+          "id": 109,
           "nom": "Inconscient",
           "cache": true
         }
@@ -1283,9 +1450,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/366.gif",
       "talents": [
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -1301,12 +1470,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/222.gif",
       "talents": [
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -1321,9 +1493,11 @@
       "sprite": "other/showdown/10173.gif",
       "talents": [
         {
+          "id": 133,
           "nom": "Armurouillée"
         },
         {
+          "id": 130,
           "nom": "Corps Maudit",
           "cache": true
         }
@@ -1339,12 +1513,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/198.gif",
       "talents": [
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 105,
           "nom": "Chanceux"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -1359,6 +1536,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/676.gif",
       "talents": [
         {
+          "id": 169,
           "nom": "Toison Épaisse"
         }
       ]
@@ -1373,12 +1551,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/580.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 145,
           "nom": "Cœur de Coq"
         },
         {
+          "id": 93,
           "nom": "Hydratation",
           "cache": true
         }
@@ -1393,12 +1574,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/610.gif",
       "talents": [
         {
+          "id": 79,
           "nom": "Rivalité"
         },
         {
+          "id": 104,
           "nom": "Brise Moule"
         },
         {
+          "id": 127,
           "nom": "Tension",
           "cache": true
         }
@@ -1414,12 +1598,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/165.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -1434,12 +1621,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/739.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 89,
           "nom": "Poing de Fer"
         },
         {
+          "id": 83,
           "nom": "Colérique",
           "cache": true
         }
@@ -1455,12 +1645,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/557.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 133,
           "nom": "Armurouillée",
           "cache": true
         }
@@ -1476,12 +1669,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/453.gif",
       "talents": [
         {
+          "id": 107,
           "nom": "Anticipation"
         },
         {
+          "id": 87,
           "nom": "Peau Sèche"
         },
         {
+          "id": 143,
           "nom": "Toxitouche",
           "cache": true
         }
@@ -1496,12 +1692,15 @@
       "sprite": "other/showdown/950.gif",
       "talents": [
         {
+          "id": 271,
           "nom": "Courroupace"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -1516,9 +1715,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/401.gif",
       "talents": [
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -1533,12 +1734,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/761.gif",
       "talents": [
         {
+          "id": 102,
           "nom": "Feuille Garde"
         },
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 175,
           "nom": "Gluco-Voile",
           "cache": true
         }
@@ -1554,12 +1758,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/561.gif",
       "talents": [
         {
+          "id": 147,
           "nom": "Peau Miracle"
         },
         {
+          "id": 98,
           "nom": "Garde Magik"
         },
         {
+          "id": 110,
           "nom": "Lentiteintée",
           "cache": true
         }
@@ -1574,9 +1781,11 @@
       "sprite": "other/showdown/868.gif",
       "talents": [
         {
+          "id": 175,
           "nom": "Gluco-Voile"
         },
         {
+          "id": 165,
           "nom": "Aroma-Voile",
           "cache": true
         }
@@ -1591,9 +1800,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/554.gif",
       "talents": [
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 39,
           "nom": "Attention",
           "cache": true
         }
@@ -1608,9 +1819,11 @@
       "sprite": "other/showdown/10176.gif",
       "talents": [
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 39,
           "nom": "Attention",
           "cache": true
         }
@@ -1625,12 +1838,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/236.gif",
       "talents": [
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 80,
           "nom": "Impassible"
         },
         {
+          "id": 72,
           "nom": "Esprit Vital",
           "cache": true
         }
@@ -1646,12 +1862,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/702.gif",
       "talents": [
         {
+          "id": 167,
           "nom": "Bajoues"
         },
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 57,
           "nom": "Plus",
           "cache": true
         }
@@ -1667,12 +1886,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/779.gif",
       "talents": [
         {
+          "id": 219,
           "nom": "Corps Coloré"
         },
         {
+          "id": 173,
           "nom": "Prognathe"
         },
         {
+          "id": 147,
           "nom": "Peau Miracle",
           "cache": true
         }
@@ -1687,6 +1909,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/775.gif",
       "talents": [
         {
+          "id": 213,
           "nom": "Hypersommeil"
         }
       ]
@@ -1701,12 +1924,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/84.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 77,
           "nom": "Pieds Confus",
           "cache": true
         }
@@ -1721,6 +1947,7 @@
       "sprite": "other/showdown/963.gif",
       "talents": [
         {
+          "id": 41,
           "nom": "Ignifu-Voile"
         }
       ]
@@ -1734,6 +1961,7 @@
       "sprite": "other/showdown/874.gif",
       "talents": [
         {
+          "id": 249,
           "nom": "Cercle d'Énergie"
         }
       ]
@@ -1748,12 +1976,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/546.gif",
       "talents": [
         {
+          "id": 158,
           "nom": "Farceur"
         },
         {
+          "id": 151,
           "nom": "Infiltration"
         },
         {
+          "id": 34,
           "nom": "Chlorophylle",
           "cache": true
         }
@@ -1768,9 +1999,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/371.gif",
       "talents": [
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -1785,12 +2018,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/621.gif",
       "talents": [
         {
+          "id": 24,
           "nom": "Peau Dure"
         },
         {
+          "id": 125,
           "nom": "Sans Limite"
         },
         {
+          "id": 104,
           "nom": "Brise Moule",
           "cache": true
         }
@@ -1806,12 +2042,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/780.gif",
       "talents": [
         {
+          "id": 201,
           "nom": "Folle Furie"
         },
         {
+          "id": 157,
           "nom": "Herbivore"
         },
         {
+          "id": 13,
           "nom": "Ciel Gris",
           "cache": true
         }
@@ -1826,12 +2065,15 @@
       "sprite": "other/showdown/843.gif",
       "talents": [
         {
+          "id": 245,
           "nom": "Expul'Sable"
         },
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -1847,12 +2089,15 @@
       "sprite": "other/showdown/884.gif",
       "talents": [
         {
+          "id": 135,
           "nom": "Light Metal"
         },
         {
+          "id": 134,
           "nom": "Heavy Metal"
         },
         {
+          "id": 242,
           "nom": "Nerfs d'Acier",
           "cache": true
         }
@@ -1867,12 +2112,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/309.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 31,
           "nom": "Paratonnerre"
         },
         {
+          "id": 58,
           "nom": "Moins",
           "cache": true
         }
@@ -1888,9 +2136,11 @@
       "sprite": "other/showdown/976.gif",
       "talents": [
         {
+          "id": 104,
           "nom": "Brise Moule"
         },
         {
+          "id": 292,
           "nom": "Incisif",
           "cache": true
         }
@@ -1905,9 +2155,11 @@
       "sprite": "other/showdown/846.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 239,
           "nom": "Propulseur",
           "cache": true
         }
@@ -1923,9 +2175,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/246.gif",
       "talents": [
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -1941,9 +2195,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/587.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 78,
           "nom": "Motorisé",
           "cache": true
         }
@@ -1958,12 +2214,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/616.gif",
       "talents": [
         {
+          "id": 93,
           "nom": "Hydratation"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 142,
           "nom": "Envelocape",
           "cache": true
         }
@@ -1978,12 +2237,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/108.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 13,
           "nom": "Ciel Gris",
           "cache": true
         }
@@ -1999,6 +2261,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/92.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -2013,12 +2276,15 @@
       "sprite": "other/showdown/885.gif",
       "talents": [
         {
+          "id": 29,
           "nom": "Corps Sain"
         },
         {
+          "id": 151,
           "nom": "Infiltration"
         },
         {
+          "id": 130,
           "nom": "Corps Maudit",
           "cache": true
         }
@@ -2034,12 +2300,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/215.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 124,
           "nom": "Pickpocket",
           "cache": true
         }
@@ -2055,12 +2324,15 @@
       "sprite": "other/showdown/10235.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 124,
           "nom": "Pickpocket",
           "cache": true
         }
@@ -2075,9 +2347,11 @@
       "sprite": "other/showdown/968.gif",
       "talents": [
         {
+          "id": 297,
           "nom": "Absorbe-Terre"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -2093,12 +2367,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/632.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 54,
           "nom": "Absentéisme",
           "cache": true
         }
@@ -2113,6 +2390,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/200.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -2126,9 +2404,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/511.gif",
       "talents": [
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 65,
           "nom": "Engrais",
           "cache": true
         }
@@ -2143,9 +2423,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/653.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 170,
           "nom": "Magicien",
           "cache": true
         }
@@ -2160,9 +2442,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/669.gif",
       "talents": [
         {
+          "id": 166,
           "nom": "Flora-Voile"
         },
         {
+          "id": 180,
           "nom": "Symbiose",
           "cache": true
         }
@@ -2177,9 +2461,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/513.gif",
       "talents": [
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 66,
           "nom": "Brasier",
           "cache": true
         }
@@ -2194,9 +2480,11 @@
       "sprite": "other/showdown/813.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 236,
           "nom": "Libéro",
           "cache": true
         }
@@ -2212,12 +2500,15 @@
       "sprite": "other/showdown/973.gif",
       "talents": [
         {
+          "id": 113,
           "nom": "Querelleur"
         },
         {
+          "id": 77,
           "nom": "Pieds Confus"
         },
         {
+          "id": 294,
           "nom": "Collab",
           "cache": true
         }
@@ -2232,9 +2523,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/725.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 22,
           "nom": "Intimidation",
           "cache": true
         }
@@ -2249,6 +2542,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/692.gif",
       "talents": [
         {
+          "id": 178,
           "nom": "Méga Blaster"
         }
       ]
@@ -2262,9 +2556,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/515.gif",
       "talents": [
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 67,
           "nom": "Torrent",
           "cache": true
         }
@@ -2279,12 +2575,15 @@
       "sprite": "other/showdown/955.gif",
       "talents": [
         {
+          "id": 107,
           "nom": "Anticipation"
         },
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 3,
           "nom": "Turbo",
           "cache": true
         }
@@ -2299,9 +2598,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/682.gif",
       "talents": [
         {
+          "id": 131,
           "nom": "Cœur Soin"
         },
         {
+          "id": 165,
           "nom": "Aroma-Voile",
           "cache": true
         }
@@ -2317,12 +2618,15 @@
       "sprite": "other/showdown/957.gif",
       "talents": [
         {
+          "id": 104,
           "nom": "Brise Moule"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 124,
           "nom": "Pickpocket",
           "cache": true
         }
@@ -2337,12 +2641,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/161.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 119,
           "nom": "Fouille",
           "cache": true
         }
@@ -2358,9 +2665,11 @@
       "sprite": "other/showdown/996.gif",
       "talents": [
         {
+          "id": 270,
           "nom": "Thermodynamique"
         },
         {
+          "id": 115,
           "nom": "Corps Gel",
           "cache": true
         }
@@ -2375,12 +2684,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/626.gif",
       "talents": [
         {
+          "id": 120,
           "nom": "Téméraire"
         },
         {
+          "id": 157,
           "nom": "Herbivore"
         },
         {
+          "id": 43,
           "nom": "Anti-Bruit",
           "cache": true
         }
@@ -2396,9 +2708,11 @@
       "sprite": "other/showdown/872.gif",
       "talents": [
         {
+          "id": 19,
           "nom": "Écran Poudre"
         },
         {
+          "id": 246,
           "nom": "Écailles Glacées",
           "cache": true
         }
@@ -2413,6 +2727,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/746.gif",
       "talents": [
         {
+          "id": 208,
           "nom": "Banc"
         }
       ]
@@ -2427,12 +2742,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/607.gif",
       "talents": [
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 49,
           "nom": "Corps Ardent"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -2448,12 +2766,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/627.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 125,
           "nom": "Sans Limite"
         },
         {
+          "id": 55,
           "nom": "Agitation",
           "cache": true
         }
@@ -2468,12 +2789,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/56.gif",
       "talents": [
         {
+          "id": 72,
           "nom": "Esprit Vital"
         },
         {
+          "id": 83,
           "nom": "Colérique"
         },
         {
+          "id": 128,
           "nom": "Acharné",
           "cache": true
         }
@@ -2489,12 +2813,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/304.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 134,
           "nom": "Heavy Metal",
           "cache": true
         }
@@ -2510,12 +2837,15 @@
       "sprite": "other/showdown/881.gif",
       "talents": [
         {
+          "id": 10,
           "nom": "Absorbe-Volt"
         },
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 202,
           "nom": "Chasse-Neige",
           "cache": true
         }
@@ -2531,12 +2861,15 @@
       "sprite": "other/showdown/880.gif",
       "talents": [
         {
+          "id": 10,
           "nom": "Absorbe-Volt"
         },
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 146,
           "nom": "Baigne Sable",
           "cache": true
         }
@@ -2552,12 +2885,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/694.gif",
       "talents": [
         {
+          "id": 87,
           "nom": "Peau Sèche"
         },
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 94,
           "nom": "Force Soleil",
           "cache": true
         }
@@ -2572,9 +2908,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/152.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 102,
           "nom": "Feuille Garde",
           "cache": true
         }
@@ -2590,9 +2928,11 @@
       "sprite": "other/showdown/969.gif",
       "talents": [
         {
+          "id": 295,
           "nom": "Dépôt Toxique"
         },
         {
+          "id": 212,
           "nom": "Corrosion",
           "cache": true
         }
@@ -2608,12 +2948,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/203.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 157,
           "nom": "Herbivore",
           "cache": true
         }
@@ -2628,12 +2971,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/316.gif",
       "talents": [
         {
+          "id": 64,
           "nom": "Suintement"
         },
         {
+          "id": 60,
           "nom": "Glu"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie",
           "cache": true
         }
@@ -2648,9 +2994,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/258.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 6,
           "nom": "Moiteur",
           "cache": true
         }
@@ -2665,12 +3013,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/446.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie",
           "cache": true
         }
@@ -2685,12 +3036,15 @@
       "sprite": "other/showdown/827.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 84,
           "nom": "Délestage"
         },
         {
+          "id": 198,
           "nom": "Filature",
           "cache": true
         }
@@ -2705,9 +3059,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/37.gif",
       "talents": [
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 70,
           "nom": "Sécheresse",
           "cache": true
         }
@@ -2722,9 +3078,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10103.gif",
       "talents": [
         {
+          "id": 81,
           "nom": "Rideau Neige"
         },
         {
+          "id": 117,
           "nom": "Alerte Neige",
           "cache": true
         }
@@ -2739,12 +3097,15 @@
       "sprite": "other/showdown/915.gif",
       "talents": [
         {
+          "id": 165,
           "nom": "Aroma-Voile"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 47,
           "nom": "Isograisse",
           "cache": true
         }
@@ -2760,12 +3121,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/765.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 140,
           "nom": "Télépathe"
         },
         {
+          "id": 180,
           "nom": "Symbiose",
           "cache": true
         }
@@ -2781,12 +3145,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/278.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 93,
           "nom": "Hydratation"
         },
         {
+          "id": 44,
           "nom": "Cuvette",
           "cache": true
         }
@@ -2801,12 +3168,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/273.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 124,
           "nom": "Pickpocket",
           "cache": true
         }
@@ -2822,12 +3192,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/187.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 102,
           "nom": "Feuille Garde"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -2842,12 +3215,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/712.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 115,
           "nom": "Corps Gel"
         },
         {
+          "id": 5,
           "nom": "Fermeté",
           "cache": true
         }
@@ -2862,9 +3238,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/656.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 168,
           "nom": "Protéen",
           "cache": true
         }
@@ -2880,12 +3258,15 @@
       "sprite": "other/showdown/944.gif",
       "talents": [
         {
+          "id": 84,
           "nom": "Délestage"
         },
         {
+          "id": 124,
           "nom": "Pickpocket"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -2901,9 +3282,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/443.gif",
       "talents": [
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 24,
           "nom": "Peau Dure",
           "cache": true
         }
@@ -2919,12 +3302,15 @@
       "sprite": "other/showdown/850.gif",
       "talents": [
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 73,
           "nom": "Écran Fumée"
         },
         {
+          "id": 49,
           "nom": "Corps Ardent",
           "cache": true
         }
@@ -2940,12 +3326,15 @@
       "sprite": "other/showdown/859.gif",
       "talents": [
         {
+          "id": 158,
           "nom": "Farceur"
         },
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 124,
           "nom": "Pickpocket",
           "cache": true
         }
@@ -2961,6 +3350,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/597.gif",
       "talents": [
         {
+          "id": 160,
           "nom": "Épine de Fer"
         }
       ]
@@ -2975,12 +3365,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/622.gif",
       "talents": [
         {
+          "id": 89,
           "nom": "Poing de Fer"
         },
         {
+          "id": 103,
           "nom": "Maladresse"
         },
         {
+          "id": 99,
           "nom": "Annule Garde",
           "cache": true
         }
@@ -2995,12 +3388,15 @@
       "sprite": "other/showdown/942.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 198,
           "nom": "Filature",
           "cache": true
         }
@@ -3015,9 +3411,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/498.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 47,
           "nom": "Isograisse",
           "cache": true
         }
@@ -3032,12 +3430,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/764.gif",
       "talents": [
         {
+          "id": 166,
           "nom": "Flora-Voile"
         },
         {
+          "id": 205,
           "nom": "Prioguérison"
         },
         {
+          "id": 30,
           "nom": "Médic Nature",
           "cache": true
         }
@@ -3052,9 +3453,11 @@
       "sprite": "other/showdown/870.gif",
       "talents": [
         {
+          "id": 4,
           "nom": "Armurbaston"
         },
         {
+          "id": 128,
           "nom": "Acharné",
           "cache": true
         }
@@ -3069,6 +3472,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/615.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -3082,9 +3486,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/449.gif",
       "talents": [
         {
+          "id": 45,
           "nom": "Sable Volant"
         },
         {
+          "id": 159,
           "nom": "Force Sable",
           "cache": true
         }
@@ -3100,12 +3506,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/163.gif",
       "talents": [
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 110,
           "nom": "Lentiteintée",
           "cache": true
         }
@@ -3121,12 +3530,15 @@
       "sprite": "other/showdown/883.gif",
       "talents": [
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 115,
           "nom": "Corps Gel"
         },
         {
+          "id": 202,
           "nom": "Chasse-Neige",
           "cache": true
         }
@@ -3142,12 +3554,15 @@
       "sprite": "other/showdown/882.gif",
       "talents": [
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 173,
           "nom": "Prognathe"
         },
         {
+          "id": 146,
           "nom": "Baigne Sable",
           "cache": true
         }
@@ -3162,12 +3577,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/116.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 97,
           "nom": "Sniper"
         },
         {
+          "id": 6,
           "nom": "Moiteur",
           "cache": true
         }
@@ -3183,12 +3601,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/667.gif",
       "talents": [
         {
+          "id": 79,
           "nom": "Rivalité"
         },
         {
+          "id": 127,
           "nom": "Tension"
         },
         {
+          "id": 153,
           "nom": "Impudence",
           "cache": true
         }
@@ -3203,9 +3624,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/155.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 18,
           "nom": "Torche",
           "cache": true
         }
@@ -3220,12 +3643,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/206.gif",
       "talents": [
         {
+          "id": 32,
           "nom": "Sérénité"
         },
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -3241,12 +3667,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/123.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 101,
           "nom": "Technicien"
         },
         {
+          "id": 80,
           "nom": "Impassible",
           "cache": true
         }
@@ -3261,12 +3690,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/538.gif",
       "talents": [
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 104,
           "nom": "Brise Moule",
           "cache": true
         }
@@ -3281,9 +3713,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/158.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -3298,12 +3732,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/115.gif",
       "talents": [
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 113,
           "nom": "Querelleur"
         },
         {
+          "id": 39,
           "nom": "Attention",
           "cache": true
         }
@@ -3318,12 +3755,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/539.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 104,
           "nom": "Brise Moule",
           "cache": true
         }
@@ -3338,9 +3778,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/352.gif",
       "talents": [
         {
+          "id": 16,
           "nom": "Homochromie"
         },
         {
+          "id": 168,
           "nom": "Protéen",
           "cache": true
         }
@@ -3355,12 +3797,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/399.gif",
       "talents": [
         {
+          "id": 86,
           "nom": "Simple"
         },
         {
+          "id": 109,
           "nom": "Inconscient"
         },
         {
+          "id": 141,
           "nom": "Lunatique",
           "cache": true
         }
@@ -3375,12 +3820,15 @@
       "sprite": "other/showdown/833.gif",
       "talents": [
         {
+          "id": 173,
           "nom": "Prognathe"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 33,
           "nom": "Glissade",
           "cache": true
         }
@@ -3395,12 +3843,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/90.gif",
       "talents": [
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 92,
           "nom": "Multi-Coups"
         },
         {
+          "id": 142,
           "nom": "Envelocape",
           "cache": true
         }
@@ -3415,6 +3866,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/433.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -3428,12 +3880,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/98.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -3448,12 +3903,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/328.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 71,
           "nom": "Piège Sable"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -3468,12 +3926,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/619.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 144,
           "nom": "Régé-Force"
         },
         {
+          "id": 120,
           "nom": "Téméraire",
           "cache": true
         }
@@ -3488,12 +3949,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/427.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 103,
           "nom": "Maladresse"
         },
         {
+          "id": 7,
           "nom": "Échauffement",
           "cache": true
         }
@@ -3508,9 +3972,11 @@
       "sprite": "other/showdown/816.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 97,
           "nom": "Sniper",
           "cache": true
         }
@@ -3525,12 +3991,15 @@
       "sprite": "other/showdown/824.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 140,
           "nom": "Télépathe",
           "cache": true
         }
@@ -3546,12 +4015,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/540.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 142,
           "nom": "Envelocape",
           "cache": true
         }
@@ -3566,6 +4038,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/736.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         }
       ]
@@ -3580,12 +4053,15 @@
       "sprite": "other/showdown/962.gif",
       "talents": [
         {
+          "id": 145,
           "nom": "Cœur de Coq"
         },
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 276,
           "nom": "Porte-Roche",
           "cache": true
         }
@@ -3600,12 +4076,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/605.gif",
       "talents": [
         {
+          "id": 140,
           "nom": "Télépathe"
         },
         {
+          "id": 28,
           "nom": "Synchro"
         },
         {
+          "id": 148,
           "nom": "Analyste",
           "cache": true
         }
@@ -3620,9 +4099,11 @@
       "sprite": "other/showdown/919.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 110,
           "nom": "Lentiteintée",
           "cache": true
         }
@@ -3637,12 +4118,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/218.gif",
       "talents": [
         {
+          "id": 40,
           "nom": "Armumagma"
         },
         {
+          "id": 49,
           "nom": "Corps Ardent"
         },
         {
+          "id": 133,
           "nom": "Armurouillée",
           "cache": true
         }
@@ -3658,12 +4142,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/618.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -3679,6 +4166,7 @@
       "sprite": "other/showdown/10180.gif",
       "talents": [
         {
+          "id": 250,
           "nom": "Mimétisme"
         }
       ]
@@ -3693,12 +4181,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/238.gif",
       "talents": [
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 108,
           "nom": "Prédiction"
         },
         {
+          "id": 93,
           "nom": "Hydratation",
           "cache": true
         }
@@ -3713,12 +4204,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/403.gif",
       "talents": [
         {
+          "id": 79,
           "nom": "Rivalité"
         },
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 62,
           "nom": "Cran",
           "cache": true
         }
@@ -3734,12 +4228,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/131.gif",
       "talents": [
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 93,
           "nom": "Hydratation",
           "cache": true
         }
@@ -3755,12 +4252,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/170.gif",
       "talents": [
         {
+          "id": 10,
           "nom": "Absorbe-Volt"
         },
         {
+          "id": 35,
           "nom": "Lumiattirance"
         },
         {
+          "id": 11,
           "nom": "Absorbe-Eau",
           "cache": true
         }
@@ -3775,9 +4275,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/370.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 93,
           "nom": "Hydratation",
           "cache": true
         }
@@ -3792,12 +4294,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/314.gif",
       "talents": [
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 110,
           "nom": "Lentiteintée"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -3812,9 +4317,11 @@
       "sprite": "other/showdown/953.gif",
       "talents": [
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 61,
           "nom": "Mue",
           "cache": true
         }
@@ -3829,12 +4336,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/664.gif",
       "talents": [
         {
+          "id": 19,
           "nom": "Écran Poudre"
         },
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 132,
           "nom": "Garde-Ami",
           "cache": true
         }
@@ -3849,12 +4359,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/66.gif",
       "talents": [
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 99,
           "nom": "Annule Garde"
         },
         {
+          "id": 80,
           "nom": "Impassible",
           "cache": true
         }
@@ -3869,9 +4382,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/240.gif",
       "talents": [
         {
+          "id": 49,
           "nom": "Corps Ardent"
         },
         {
+          "id": 72,
           "nom": "Esprit Vital",
           "cache": true
         }
@@ -3886,9 +4401,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/129.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -3904,12 +4421,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/81.gif",
       "talents": [
         {
+          "id": 42,
           "nom": "Magnépiège"
         },
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 148,
           "nom": "Analyste",
           "cache": true
         }
@@ -3924,12 +4444,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/296.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -3945,12 +4468,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/228.gif",
       "talents": [
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 127,
           "nom": "Tension",
           "cache": true
         }
@@ -3965,12 +4491,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/594.gif",
       "talents": [
         {
+          "id": 131,
           "nom": "Cœur Soin"
         },
         {
+          "id": 93,
           "nom": "Hydratation"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -3985,12 +4514,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/734.gif",
       "talents": [
         {
+          "id": 198,
           "nom": "Filature"
         },
         {
+          "id": 173,
           "nom": "Prognathe"
         },
         {
+          "id": 91,
           "nom": "Adaptabilité",
           "cache": true
         }
@@ -4005,9 +4537,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/335.gif",
       "talents": [
         {
+          "id": 17,
           "nom": "Vaccin"
         },
         {
+          "id": 137,
           "nom": "Rage Poison",
           "cache": true
         }
@@ -4022,12 +4556,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/438.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -4042,12 +4579,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/556.gif",
       "talents": [
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 114,
           "nom": "Lavabo",
           "cache": true
         }
@@ -4063,12 +4603,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/220.gif",
       "talents": [
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 81,
           "nom": "Rideau Neige"
         },
         {
+          "id": 47,
           "nom": "Isograisse",
           "cache": true
         }
@@ -4083,9 +4626,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/650.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 171,
           "nom": "Pare-Balles",
           "cache": true
         }
@@ -4101,12 +4646,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/551.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 153,
           "nom": "Impudence"
         },
         {
+          "id": 83,
           "nom": "Colérique",
           "cache": true
         }
@@ -4121,12 +4669,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/261.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 95,
           "nom": "Pied Véloce"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -4141,12 +4692,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/568.gif",
       "talents": [
         {
+          "id": 1,
           "nom": "Puanteur"
         },
         {
+          "id": 60,
           "nom": "Glu"
         },
         {
+          "id": 106,
           "nom": "Boom Final",
           "cache": true
         }
@@ -4161,12 +4715,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/52.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 101,
           "nom": "Technicien"
         },
         {
+          "id": 127,
           "nom": "Tension",
           "cache": true
         }
@@ -4181,12 +4738,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10107.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 101,
           "nom": "Technicien"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -4201,12 +4761,15 @@
       "sprite": "other/showdown/10161.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 181,
           "nom": "Griffe Dure"
         },
         {
+          "id": 127,
           "nom": "Tension",
           "cache": true
         }
@@ -4221,9 +4784,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/753.gif",
       "talents": [
         {
+          "id": 102,
           "nom": "Feuille Garde"
         },
         {
+          "id": 126,
           "nom": "Contestation",
           "cache": true
         }
@@ -4239,12 +4804,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/439.gif",
       "talents": [
         {
+          "id": 43,
           "nom": "Anti-Bruit"
         },
         {
+          "id": 111,
           "nom": "Filtre"
         },
         {
+          "id": 101,
           "nom": "Technicien",
           "cache": true
         }
@@ -4260,12 +4828,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/167.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 97,
           "nom": "Sniper",
           "cache": true
         }
@@ -4281,6 +4852,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/778.gif",
       "talents": [
         {
+          "id": 209,
           "nom": "Fantômasque"
         }
       ]
@@ -4295,12 +4867,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/48.gif",
       "talents": [
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 110,
           "nom": "Lentiteintée"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -4315,9 +4890,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/147.gif",
       "talents": [
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 63,
           "nom": "Écaille Spéciale",
           "cache": true
         }
@@ -4332,12 +4909,15 @@
       "sprite": "other/showdown/821.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 127,
           "nom": "Tension"
         },
         {
+          "id": 145,
           "nom": "Cœur de Coq",
           "cache": true
         }
@@ -4353,6 +4933,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/679.gif",
       "talents": [
         {
+          "id": 99,
           "nom": "Annule Garde"
         }
       ]
@@ -4366,6 +4947,7 @@
       "sprite": "other/showdown/999.gif",
       "talents": [
         {
+          "id": 155,
           "nom": "Phobique"
         }
       ]
@@ -4380,6 +4962,7 @@
       "sprite": "other/showdown/877.gif",
       "talents": [
         {
+          "id": 258,
           "nom": "Déclic Fringale"
         }
       ]
@@ -4393,6 +4976,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/351.gif",
       "talents": [
         {
+          "id": 59,
           "nom": "Météo"
         }
       ]
@@ -4407,6 +4991,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/479.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -4421,9 +5006,11 @@
       "sprite": "other/showdown/967.gif",
       "talents": [
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -4439,12 +5026,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/434.gif",
       "talents": [
         {
+          "id": 1,
           "nom": "Puanteur"
         },
         {
+          "id": 106,
           "nom": "Boom Final"
         },
         {
+          "id": 51,
           "nom": "Regard Vif",
           "cache": true
         }
@@ -4459,12 +5049,15 @@
       "sprite": "other/showdown/831.gif",
       "talents": [
         {
+          "id": 218,
           "nom": "Boule de Poils"
         },
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 171,
           "nom": "Pare-Balles",
           "cache": true
         }
@@ -4479,9 +5072,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/501.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 75,
           "nom": "Coque Armure",
           "cache": true
         }
@@ -4496,12 +5091,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/313.gif",
       "talents": [
         {
+          "id": 35,
           "nom": "Lumiattirance"
         },
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -4516,12 +5114,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/704.gif",
       "talents": [
         {
+          "id": 157,
           "nom": "Herbivore"
         },
         {
+          "id": 93,
           "nom": "Hydratation"
         },
         {
+          "id": 183,
           "nom": "Poisseux",
           "cache": true
         }
@@ -4536,12 +5137,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/517.gif",
       "talents": [
         {
+          "id": 108,
           "nom": "Prédiction"
         },
         {
+          "id": 28,
           "nom": "Synchro"
         },
         {
+          "id": 140,
           "nom": "Télépathe",
           "cache": true
         }
@@ -4556,9 +5160,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/418.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 41,
           "nom": "Ignifu-Voile",
           "cache": true
         }
@@ -4574,12 +5180,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/303.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -4595,9 +5204,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/43.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -4613,9 +5224,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/307.gif",
       "talents": [
         {
+          "id": 74,
           "nom": "Force Pure"
         },
         {
+          "id": 140,
           "nom": "Télépathe",
           "cache": true
         }
@@ -4630,12 +5243,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/173.gif",
       "talents": [
         {
+          "id": 56,
           "nom": "Joli Sourire"
         },
         {
+          "id": 98,
           "nom": "Garde Magik"
         },
         {
+          "id": 132,
           "nom": "Garde-Ami",
           "cache": true
         }
@@ -4650,9 +5266,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/132.gif",
       "talents": [
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 150,
           "nom": "Imposteur",
           "cache": true
         }
@@ -4668,6 +5286,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/774.gif",
       "talents": [
         {
+          "id": 197,
           "nom": "Bouclier-Carcan"
         }
       ]
@@ -4681,12 +5300,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/531.gif",
       "talents": [
         {
+          "id": 131,
           "nom": "Cœur Soin"
         },
         {
+          "id": 144,
           "nom": "Régé-Force"
         },
         {
+          "id": 103,
           "nom": "Maladresse",
           "cache": true
         }
@@ -4702,12 +5324,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/177.gif",
       "talents": [
         {
+          "id": 28,
           "nom": "Synchro"
         },
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 156,
           "nom": "Miroir Magik",
           "cache": true
         }
@@ -4722,12 +5347,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/29.gif",
       "talents": [
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 79,
           "nom": "Rivalité"
         },
         {
+          "id": 55,
           "nom": "Agitation",
           "cache": true
         }
@@ -4742,12 +5370,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/32.gif",
       "talents": [
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 79,
           "nom": "Rivalité"
         },
         {
+          "id": 55,
           "nom": "Agitation",
           "cache": true
         }
@@ -4763,9 +5394,11 @@
       "sprite": "other/showdown/978.gif",
       "talents": [
         {
+          "id": 279,
           "nom": "Commandant"
         },
         {
+          "id": 114,
           "nom": "Lavabo",
           "cache": true
         }
@@ -4781,6 +5414,7 @@
       "sprite": "other/showdown/845.gif",
       "talents": [
         {
+          "id": 241,
           "nom": "Dégobage"
         }
       ]
@@ -4795,9 +5429,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/290.gif",
       "talents": [
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -4813,9 +5449,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/276.gif",
       "talents": [
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 113,
           "nom": "Querelleur",
           "cache": true
         }
@@ -4830,12 +5468,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/524.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 133,
           "nom": "Armurouillée"
         },
         {
+          "id": 159,
           "nom": "Force Sable",
           "cache": true
         }
@@ -4851,9 +5492,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/102.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 139,
           "nom": "Récolte",
           "cache": true
         }
@@ -4869,9 +5512,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/41.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -4887,12 +5532,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/759.gif",
       "talents": [
         {
+          "id": 218,
           "nom": "Boule de Poils"
         },
         {
+          "id": 103,
           "nom": "Maladresse"
         },
         {
+          "id": 56,
           "nom": "Joli Sourire",
           "cache": true
         }
@@ -4907,12 +5555,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/577.gif",
       "talents": [
         {
+          "id": 142,
           "nom": "Envelocape"
         },
         {
+          "id": 98,
           "nom": "Garde Magik"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -4927,9 +5578,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/312.gif",
       "talents": [
         {
+          "id": 58,
           "nom": "Moins"
         },
         {
+          "id": 10,
           "nom": "Absorbe-Volt",
           "cache": true
         }
@@ -4945,12 +5598,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/270.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 44,
           "nom": "Cuvette"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso",
           "cache": true
         }
@@ -4966,12 +5622,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/363.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 115,
           "nom": "Corps Gel"
         },
         {
+          "id": 12,
           "nom": "Benêt",
           "cache": true
         }
@@ -4986,9 +5645,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/360.gif",
       "talents": [
         {
+          "id": 23,
           "nom": "Marque Ombre"
         },
         {
+          "id": 140,
           "nom": "Télépathe",
           "cache": true
         }
@@ -5004,9 +5665,11 @@
       "sprite": "other/showdown/928.gif",
       "talents": [
         {
+          "id": 48,
           "nom": "Matinal"
         },
         {
+          "id": 139,
           "nom": "Récolte",
           "cache": true
         }
@@ -5022,12 +5685,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/95.gif",
       "talents": [
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 133,
           "nom": "Armurouillée",
           "cache": true
         }
@@ -5043,12 +5709,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/688.gif",
       "talents": [
         {
+          "id": 181,
           "nom": "Griffe Dure"
         },
         {
+          "id": 97,
           "nom": "Sniper"
         },
         {
+          "id": 124,
           "nom": "Pickpocket",
           "cache": true
         }
@@ -5063,12 +5732,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/104.gif",
       "talents": [
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 31,
           "nom": "Paratonnerre"
         },
         {
+          "id": 4,
           "nom": "Armurbaston",
           "cache": true
         }
@@ -5083,9 +5755,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/728.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 204,
           "nom": "Hydrata-Son",
           "cache": true
         }
@@ -5100,12 +5774,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/86.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 93,
           "nom": "Hydratation"
         },
         {
+          "id": 115,
           "nom": "Corps Gel",
           "cache": true
         }
@@ -5120,9 +5797,11 @@
       "sprite": "other/showdown/810.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 229,
           "nom": "Créa-Herbe",
           "cache": true
         }
@@ -5137,9 +5816,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/390.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 89,
           "nom": "Poing de Fer",
           "cache": true
         }
@@ -5154,12 +5835,15 @@
       "sprite": "other/showdown/977.gif",
       "talents": [
         {
+          "id": 109,
           "nom": "Inconscient"
         },
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 41,
           "nom": "Ignifu-Voile",
           "cache": true
         }
@@ -5174,12 +5858,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/417.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 10,
           "nom": "Absorbe-Volt",
           "cache": true
         }
@@ -5194,12 +5881,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/674.gif",
       "talents": [
         {
+          "id": 89,
           "nom": "Poing de Fer"
         },
         {
+          "id": 104,
           "nom": "Brise Moule"
         },
         {
+          "id": 113,
           "nom": "Querelleur",
           "cache": true
         }
@@ -5215,12 +5905,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/46.gif",
       "talents": [
         {
+          "id": 27,
           "nom": "Pose Spore"
         },
         {
+          "id": 87,
           "nom": "Peau Sèche"
         },
         {
+          "id": 6,
           "nom": "Moiteur",
           "cache": true
         }
@@ -5235,6 +5928,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/287.gif",
       "talents": [
         {
+          "id": 54,
           "nom": "Absentéisme"
         }
       ]
@@ -5249,9 +5943,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/661.gif",
       "talents": [
         {
+          "id": 145,
           "nom": "Cœur de Coq"
         },
         {
+          "id": 177,
           "nom": "Ailes Bourrasque",
           "cache": true
         }
@@ -5266,9 +5962,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/231.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -5284,9 +5982,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/21.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 97,
           "nom": "Sniper",
           "cache": true
         }
@@ -5302,12 +6002,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/731.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 92,
           "nom": "Multi-Coups"
         },
         {
+          "id": 53,
           "nom": "Ramassage",
           "cache": true
         }
@@ -5322,9 +6025,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/172.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 31,
           "nom": "Paratonnerre",
           "cache": true
         }
@@ -5340,12 +6045,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/441.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 77,
           "nom": "Pieds Confus"
         },
         {
+          "id": 145,
           "nom": "Cœur de Coq",
           "cache": true
         }
@@ -5360,12 +6068,15 @@
       "sprite": "other/showdown/951.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 103,
           "nom": "Maladresse",
           "cache": true
         }
@@ -5381,12 +6092,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/710.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 15,
           "nom": "Insomnia",
           "cache": true
         }
@@ -5401,12 +6115,15 @@
       "sprite": "other/showdown/974.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 81,
           "nom": "Rideau Neige"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -5422,6 +6139,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10125.gif",
       "talents": [
         {
+          "id": 216,
           "nom": "Danseuse"
         }
       ]
@@ -5436,6 +6154,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/741.gif",
       "talents": [
         {
+          "id": 216,
           "nom": "Danseuse"
         }
       ]
@@ -5450,6 +6169,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10124.gif",
       "talents": [
         {
+          "id": 216,
           "nom": "Danseuse"
         }
       ]
@@ -5464,6 +6184,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10123.gif",
       "talents": [
         {
+          "id": 216,
           "nom": "Danseuse"
         }
       ]
@@ -5477,12 +6198,15 @@
       "sprite": "other/showdown/921.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 89,
           "nom": "Poing de Fer",
           "cache": true
         }
@@ -5498,12 +6222,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/519.gif",
       "talents": [
         {
+          "id": 145,
           "nom": "Cœur de Coq"
         },
         {
+          "id": 105,
           "nom": "Chanceux"
         },
         {
+          "id": 79,
           "nom": "Rivalité",
           "cache": true
         }
@@ -5518,12 +6245,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/118.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 41,
           "nom": "Ignifu-Voile"
         },
         {
+          "id": 31,
           "nom": "Paratonnerre",
           "cache": true
         }
@@ -5538,12 +6268,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/613.gif",
       "talents": [
         {
+          "id": 81,
           "nom": "Rideau Neige"
         },
         {
+          "id": 202,
           "nom": "Chasse-Neige"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -5558,12 +6291,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/353.gif",
       "talents": [
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 130,
           "nom": "Corps Maudit",
           "cache": true
         }
@@ -5579,9 +6315,11 @@
       "sprite": "other/showdown/1012.gif",
       "talents": [
         {
+          "id": 301,
           "nom": "Aux Petits Soins"
         },
         {
+          "id": 85,
           "nom": "Ignifugé",
           "cache": true
         }
@@ -5596,9 +6334,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/204.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 142,
           "nom": "Envelocape",
           "cache": true
         }
@@ -5613,12 +6353,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/506.gif",
       "talents": [
         {
+          "id": 72,
           "nom": "Esprit Vital"
         },
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 50,
           "nom": "Fuite",
           "cache": true
         }
@@ -5633,12 +6376,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/77.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 18,
           "nom": "Torche"
         },
         {
+          "id": 49,
           "nom": "Corps Ardent",
           "cache": true
         }
@@ -5653,12 +6399,15 @@
       "sprite": "other/showdown/10162.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 257,
           "nom": "Voile Pastel"
         },
         {
+          "id": 107,
           "nom": "Anticipation",
           "cache": true
         }
@@ -5673,12 +6422,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/137.gif",
       "talents": [
         {
+          "id": 36,
           "nom": "Calque"
         },
         {
+          "id": 88,
           "nom": "Télécharge"
         },
         {
+          "id": 148,
           "nom": "Analyste",
           "cache": true
         }
@@ -5693,9 +6445,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/311.gif",
       "talents": [
         {
+          "id": 57,
           "nom": "Plus"
         },
         {
+          "id": 31,
           "nom": "Paratonnerre",
           "cache": true
         }
@@ -5710,9 +6464,11 @@
       "sprite": "other/showdown/852.gif",
       "talents": [
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 101,
           "nom": "Technicien",
           "cache": true
         }
@@ -5727,9 +6483,11 @@
       "sprite": "other/showdown/906.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 168,
           "nom": "Protéen",
           "cache": true
         }
@@ -5744,9 +6502,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/255.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 3,
           "nom": "Turbo",
           "cache": true
         }
@@ -5761,12 +6521,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/54.gif",
       "talents": [
         {
+          "id": 6,
           "nom": "Moiteur"
         },
         {
+          "id": 13,
           "nom": "Ciel Gris"
         },
         {
+          "id": 33,
           "nom": "Glissade",
           "cache": true
         }
@@ -5781,12 +6544,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/677.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 151,
           "nom": "Infiltration"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso",
           "cache": true
         }
@@ -5801,12 +6567,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/440.gif",
       "talents": [
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 32,
           "nom": "Sérénité"
         },
         {
+          "id": 132,
           "nom": "Garde-Ami",
           "cache": true
         }
@@ -5821,12 +6590,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/60.gif",
       "talents": [
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 6,
           "nom": "Moiteur"
         },
         {
+          "id": 33,
           "nom": "Glissade",
           "cache": true
         }
@@ -5842,9 +6614,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/636.gif",
       "talents": [
         {
+          "id": 49,
           "nom": "Corps Ardent"
         },
         {
+          "id": 68,
           "nom": "Essaim",
           "cache": true
         }
@@ -5859,9 +6633,11 @@
       "sprite": "other/showdown/926.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 103,
           "nom": "Maladresse",
           "cache": true
         }
@@ -5876,9 +6652,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/766.gif",
       "talents": [
         {
+          "id": 222,
           "nom": "Receveur"
         },
         {
+          "id": 128,
           "nom": "Acharné",
           "cache": true
         }
@@ -5893,12 +6671,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/235.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 101,
           "nom": "Technicien"
         },
         {
+          "id": 141,
           "nom": "Lunatique",
           "cache": true
         }
@@ -5914,12 +6695,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/211.gif",
       "talents": [
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 22,
           "nom": "Intimidation",
           "cache": true
         }
@@ -5935,12 +6719,15 @@
       "sprite": "other/showdown/10234.gif",
       "talents": [
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 22,
           "nom": "Intimidation",
           "cache": true
         }
@@ -5956,12 +6743,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/74.gif",
       "talents": [
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -5977,12 +6767,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10109.gif",
       "talents": [
         {
+          "id": 42,
           "nom": "Magnépiège"
         },
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 206,
           "nom": "Peau Électrique",
           "cache": true
         }
@@ -5998,12 +6791,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/79.gif",
       "talents": [
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -6018,12 +6814,15 @@
       "sprite": "other/showdown/10164.gif",
       "talents": [
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -6039,12 +6838,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/451.gif",
       "talents": [
         {
+          "id": 4,
           "nom": "Armurbaston"
         },
         {
+          "id": 97,
           "nom": "Sniper"
         },
         {
+          "id": 51,
           "nom": "Regard Vif",
           "cache": true
         }
@@ -6059,12 +6861,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/504.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 148,
           "nom": "Analyste",
           "cache": true
         }
@@ -6079,12 +6884,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/19.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 55,
           "nom": "Agitation",
           "cache": true
         }
@@ -6100,12 +6908,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10091.gif",
       "talents": [
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 47,
           "nom": "Isograisse",
           "cache": true
         }
@@ -6121,12 +6932,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/369.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 5,
           "nom": "Fermeté",
           "cache": true
         }
@@ -6142,12 +6956,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/111.gif",
       "talents": [
         {
+          "id": 31,
           "nom": "Paratonnerre"
         },
         {
+          "id": 69,
           "nom": "Tête de Roc"
         },
         {
+          "id": 120,
           "nom": "Téméraire",
           "cache": true
         }
@@ -6162,12 +6979,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/447.gif",
       "talents": [
         {
+          "id": 80,
           "nom": "Impassible"
         },
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -6182,12 +7002,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/744.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 72,
           "nom": "Esprit Vital"
         },
         {
+          "id": 80,
           "nom": "Impassible",
           "cache": true
         }
@@ -6202,9 +7025,11 @@
       "sprite": "other/showdown/819.gif",
       "talents": [
         {
+          "id": 167,
           "nom": "Bajoues"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie",
           "cache": true
         }
@@ -6219,12 +7044,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/529.gif",
       "talents": [
         {
+          "id": 146,
           "nom": "Baigne Sable"
         },
         {
+          "id": 159,
           "nom": "Force Sable"
         },
         {
+          "id": 104,
           "nom": "Brise Moule",
           "cache": true
         }
@@ -6240,12 +7068,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/16.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 77,
           "nom": "Pieds Confus"
         },
         {
+          "id": 145,
           "nom": "Cœur de Coq",
           "cache": true
         }
@@ -6261,12 +7092,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/406.gif",
       "talents": [
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 102,
           "nom": "Feuille Garde",
           "cache": true
         }
@@ -6281,12 +7115,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/223.gif",
       "talents": [
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 97,
           "nom": "Sniper"
         },
         {
+          "id": 141,
           "nom": "Lunatique",
           "cache": true
         }
@@ -6301,9 +7138,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/27.gif",
       "talents": [
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 146,
           "nom": "Baigne Sable",
           "cache": true
         }
@@ -6319,9 +7158,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10101.gif",
       "talents": [
         {
+          "id": 81,
           "nom": "Rideau Neige"
         },
         {
+          "id": 202,
           "nom": "Chasse-Neige",
           "cache": true
         }
@@ -6336,9 +7177,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/4.gif",
       "talents": [
         {
+          "id": 66,
           "nom": "Brasier"
         },
         {
+          "id": 94,
           "nom": "Force Soleil",
           "cache": true
         }
@@ -6353,12 +7196,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/422.gif",
       "talents": [
         {
+          "id": 60,
           "nom": "Glu"
         },
         {
+          "id": 114,
           "nom": "Lavabo"
         },
         {
+          "id": 159,
           "nom": "Force Sable",
           "cache": true
         }
@@ -6373,12 +7219,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/659.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 167,
           "nom": "Bajoues"
         },
         {
+          "id": 37,
           "nom": "Coloforce",
           "cache": true
         }
@@ -6393,12 +7242,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/114.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 102,
           "nom": "Feuille Garde"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -6414,12 +7266,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/624.gif",
       "talents": [
         {
+          "id": 128,
           "nom": "Acharné"
         },
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 46,
           "nom": "Pression",
           "cache": true
         }
@@ -6434,12 +7289,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/127.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 104,
           "nom": "Brise Moule"
         },
         {
+          "id": 153,
           "nom": "Impudence",
           "cache": true
         }
@@ -6455,12 +7313,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/214.gif",
       "talents": [
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 62,
           "nom": "Cran"
         },
         {
+          "id": 153,
           "nom": "Impudence",
           "cache": true
         }
@@ -6476,12 +7337,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/207.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 17,
           "nom": "Vaccin",
           "cache": true
         }
@@ -6496,12 +7360,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/574.gif",
       "talents": [
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 172,
           "nom": "Battant"
         },
         {
+          "id": 23,
           "nom": "Marque Ombre",
           "cache": true
         }
@@ -6516,12 +7383,15 @@
       "sprite": "other/showdown/932.gif",
       "talents": [
         {
+          "id": 272,
           "nom": "Sel Purificateur"
         },
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 29,
           "nom": "Corps Sain",
           "cache": true
         }
@@ -6537,12 +7407,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/686.gif",
       "talents": [
         {
+          "id": 126,
           "nom": "Contestation"
         },
         {
+          "id": 21,
           "nom": "Ventouse"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -6558,6 +7431,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/781.gif",
       "talents": [
         {
+          "id": 200,
           "nom": "Expert Acier"
         }
       ]
@@ -6571,9 +7445,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/355.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         },
         {
+          "id": 119,
           "nom": "Fouille",
           "cache": true
         }
@@ -6588,12 +7464,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/300.gif",
       "talents": [
         {
+          "id": 56,
           "nom": "Joli Sourire"
         },
         {
+          "id": 96,
           "nom": "Normalise"
         },
         {
+          "id": 147,
           "nom": "Peau Miracle",
           "cache": true
         }
@@ -6608,12 +7487,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/109.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         },
         {
+          "id": 256,
           "nom": "Gaz Inhibiteur"
         },
         {
+          "id": 1,
           "nom": "Puanteur",
           "cache": true
         }
@@ -6628,12 +7510,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/209.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -6649,6 +7534,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/338.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -6663,6 +7549,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/633.gif",
       "talents": [
         {
+          "id": 55,
           "nom": "Agitation"
         }
       ]
@@ -6677,12 +7564,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/714.gif",
       "talents": [
         {
+          "id": 119,
           "nom": "Fouille"
         },
         {
+          "id": 151,
           "nom": "Infiltration"
         },
         {
+          "id": 140,
           "nom": "Télépathe",
           "cache": true
         }
@@ -6697,12 +7587,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/96.gif",
       "talents": [
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 108,
           "nom": "Prédiction"
         },
         {
+          "id": 39,
           "nom": "Attention",
           "cache": true
         }
@@ -6717,12 +7610,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/582.gif",
       "talents": [
         {
+          "id": 115,
           "nom": "Corps Gel"
         },
         {
+          "id": 81,
           "nom": "Rideau Neige"
         },
         {
+          "id": 133,
           "nom": "Armurouillée",
           "cache": true
         }
@@ -6738,6 +7634,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/767.gif",
       "talents": [
         {
+          "id": 193,
           "nom": "Escampette"
         }
       ]
@@ -6751,12 +7648,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/327.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 77,
           "nom": "Pieds Confus"
         },
         {
+          "id": 126,
           "nom": "Contestation",
           "cache": true
         }
@@ -6772,9 +7672,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/442.gif",
       "talents": [
         {
+          "id": 46,
           "nom": "Pression"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -6790,12 +7692,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/755.gif",
       "talents": [
         {
+          "id": 35,
           "nom": "Lumiattirance"
         },
         {
+          "id": 27,
           "nom": "Pose Spore"
         },
         {
+          "id": 44,
           "nom": "Cuvette",
           "cache": true
         }
@@ -6810,12 +7715,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/325.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie",
           "cache": true
         }
@@ -6830,12 +7738,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/361.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 115,
           "nom": "Corps Gel"
         },
         {
+          "id": 141,
           "nom": "Lunatique",
           "cache": true
         }
@@ -6850,12 +7761,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/120.gif",
       "talents": [
         {
+          "id": 35,
           "nom": "Lumiattirance"
         },
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 148,
           "nom": "Analyste",
           "cache": true
         }
@@ -6871,12 +7785,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/595.gif",
       "talents": [
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 127,
           "nom": "Tension"
         },
         {
+          "id": 68,
           "nom": "Essaim",
           "cache": true
         }
@@ -6892,9 +7809,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/703.gif",
       "talents": [
         {
+          "id": 29,
           "nom": "Corps Sain"
         },
         {
+          "id": 5,
           "nom": "Fermeté",
           "cache": true
         }
@@ -6909,9 +7828,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/684.gif",
       "talents": [
         {
+          "id": 175,
           "nom": "Gluco-Voile"
         },
         {
+          "id": 84,
           "nom": "Délestage",
           "cache": true
         }
@@ -6927,6 +7848,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/337.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -6940,9 +7862,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/336.gif",
       "talents": [
         {
+          "id": 61,
           "nom": "Mue"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -6957,12 +7881,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/88.gif",
       "talents": [
         {
+          "id": 1,
           "nom": "Puanteur"
         },
         {
+          "id": 60,
           "nom": "Glu"
         },
         {
+          "id": 143,
           "nom": "Toxitouche",
           "cache": true
         }
@@ -6978,12 +7905,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10112.gif",
       "talents": [
         {
+          "id": 143,
           "nom": "Toxitouche"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 223,
           "nom": "Osmose",
           "cache": true
         }
@@ -6999,12 +7929,15 @@
       "sprite": "other/showdown/931.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 62,
           "nom": "Cran",
           "cache": true
         }
@@ -7019,12 +7952,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/299.gif",
       "talents": [
         {
+          "id": 5,
           "nom": "Fermeté"
         },
         {
+          "id": 42,
           "nom": "Magnépiège"
         },
         {
+          "id": 159,
           "nom": "Force Sable",
           "cache": true
         }
@@ -7040,12 +7976,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/280.gif",
       "talents": [
         {
+          "id": 28,
           "nom": "Synchro"
         },
         {
+          "id": 36,
           "nom": "Calque"
         },
         {
+          "id": 140,
           "nom": "Télépathe",
           "cache": true
         }
@@ -7060,12 +7999,15 @@
       "sprite": "other/showdown/960.gif",
       "talents": [
         {
+          "id": 183,
           "nom": "Poisseux"
         },
         {
+          "id": 155,
           "nom": "Phobique"
         },
         {
+          "id": 8,
           "nom": "Voile Sable",
           "cache": true
         }
@@ -7080,12 +8022,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/50.gif",
       "talents": [
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 71,
           "nom": "Piège Sable"
         },
         {
+          "id": 159,
           "nom": "Force Sable",
           "cache": true
         }
@@ -7101,12 +8046,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10105.gif",
       "talents": [
         {
+          "id": 8,
           "nom": "Voile Sable"
         },
         {
+          "id": 221,
           "nom": "Mèche Rebelle"
         },
         {
+          "id": 159,
           "nom": "Force Sable",
           "cache": true
         }
@@ -7121,12 +8069,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/128.gif",
       "talents": [
         {
+          "id": 22,
           "nom": "Intimidation"
         },
         {
+          "id": 83,
           "nom": "Colérique"
         },
         {
+          "id": 125,
           "nom": "Sans Limite",
           "cache": true
         }
@@ -7141,12 +8092,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/216.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 95,
           "nom": "Pied Véloce"
         },
         {
+          "id": 118,
           "nom": "Cherche Miel",
           "cache": true
         }
@@ -7162,12 +8116,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/72.gif",
       "talents": [
         {
+          "id": 29,
           "nom": "Corps Sain"
         },
         {
+          "id": 64,
           "nom": "Suintement"
         },
         {
+          "id": 44,
           "nom": "Cuvette",
           "cache": true
         }
@@ -7183,9 +8140,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/374.gif",
       "talents": [
         {
+          "id": 29,
           "nom": "Corps Sain"
         },
         {
+          "id": 135,
           "nom": "Light Metal",
           "cache": true
         }
@@ -7201,6 +8160,7 @@
       "sprite": "other/showdown/948.gif",
       "talents": [
         {
+          "id": 298,
           "nom": "Force Fongique"
         }
       ]
@@ -7214,9 +8174,11 @@
       "sprite": "other/showdown/854.gif",
       "talents": [
         {
+          "id": 133,
           "nom": "Armurouillée"
         },
         {
+          "id": 130,
           "nom": "Corps Maudit",
           "cache": true
         }
@@ -7231,12 +8193,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/749.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 192,
           "nom": "Endurance"
         },
         {
+          "id": 39,
           "nom": "Attention",
           "cache": true
         }
@@ -7251,12 +8216,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/599.gif",
       "talents": [
         {
+          "id": 57,
           "nom": "Plus"
         },
         {
+          "id": 58,
           "nom": "Moins"
         },
         {
+          "id": 29,
           "nom": "Corps Sain",
           "cache": true
         }
@@ -7271,9 +8239,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/393.gif",
       "talents": [
         {
+          "id": 67,
           "nom": "Torrent"
         },
         {
+          "id": 172,
           "nom": "Battant",
           "cache": true
         }
@@ -7288,9 +8258,11 @@
       "sprite": "other/showdown/917.gif",
       "talents": [
         {
+          "id": 15,
           "nom": "Insomnia"
         },
         {
+          "id": 198,
           "nom": "Filature",
           "cache": true
         }
@@ -7306,12 +8278,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/777.gif",
       "talents": [
         {
+          "id": 160,
           "nom": "Épine de Fer"
         },
         {
+          "id": 31,
           "nom": "Paratonnerre"
         },
         {
+          "id": 5,
           "nom": "Fermeté",
           "cache": true
         }
@@ -7326,12 +8301,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/175.gif",
       "talents": [
         {
+          "id": 55,
           "nom": "Agitation"
         },
         {
+          "id": 32,
           "nom": "Sérénité"
         },
         {
+          "id": 105,
           "nom": "Chanceux",
           "cache": true
         }
@@ -7346,9 +8324,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/387.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 75,
           "nom": "Coque Armure",
           "cache": true
         }
@@ -7364,12 +8344,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/174.gif",
       "talents": [
         {
+          "id": 56,
           "nom": "Joli Sourire"
         },
         {
+          "id": 172,
           "nom": "Battant"
         },
         {
+          "id": 132,
           "nom": "Garde-Ami",
           "cache": true
         }
@@ -7384,12 +8367,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/191.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 94,
           "nom": "Force Soleil"
         },
         {
+          "id": 48,
           "nom": "Matinal",
           "cache": true
         }
@@ -7404,12 +8390,15 @@
       "sprite": "other/showdown/829.gif",
       "talents": [
         {
+          "id": 238,
           "nom": "Effilochage"
         },
         {
+          "id": 144,
           "nom": "Régé-Force"
         },
         {
+          "id": 27,
           "nom": "Pose Spore",
           "cache": true
         }
@@ -7424,9 +8413,11 @@
       "sprite": "other/showdown/971.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 218,
           "nom": "Boule de Poils",
           "cache": true
         }
@@ -7442,12 +8433,15 @@
       "sprite": "other/showdown/848.gif",
       "talents": [
         {
+          "id": 155,
           "nom": "Phobique"
         },
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 103,
           "nom": "Maladresse",
           "cache": true
         }
@@ -7462,12 +8456,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/535.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 93,
           "nom": "Hydratation"
         },
         {
+          "id": 11,
           "nom": "Absorbe-Eau",
           "cache": true
         }
@@ -7483,9 +8480,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/757.gif",
       "talents": [
         {
+          "id": 212,
           "nom": "Corrosion"
         },
         {
+          "id": 12,
           "nom": "Benêt",
           "cache": true
         }
@@ -7501,9 +8500,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/590.gif",
       "talents": [
         {
+          "id": 27,
           "nom": "Pose Spore"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -7519,12 +8520,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/357.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 94,
           "nom": "Force Soleil"
         },
         {
+          "id": 139,
           "nom": "Récolte",
           "cache": true
         }
@@ -7540,9 +8544,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/707.gif",
       "talents": [
         {
+          "id": 158,
           "nom": "Farceur"
         },
         {
+          "id": 170,
           "nom": "Magicien",
           "cache": true
         }
@@ -7557,6 +8563,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/562.gif",
       "talents": [
         {
+          "id": 152,
           "nom": "Momie"
         }
       ]
@@ -7571,6 +8578,7 @@
       "sprite": "other/showdown/10179.gif",
       "talents": [
         {
+          "id": 254,
           "nom": "Âme Vagabonde"
         }
       ]
@@ -7585,9 +8593,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/333.gif",
       "talents": [
         {
+          "id": 30,
           "nom": "Médic Nature"
         },
         {
+          "id": 13,
           "nom": "Ciel Gris",
           "cache": true
         }
@@ -7603,12 +8613,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/302.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 100,
           "nom": "Frein"
         },
         {
+          "id": 158,
           "nom": "Farceur",
           "cache": true
         }
@@ -7623,12 +8636,15 @@
       "sprite": "other/showdown/938.gif",
       "talents": [
         {
+          "id": 20,
           "nom": "Tempo Perso"
         },
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 6,
           "nom": "Moiteur",
           "cache": true
         }
@@ -7644,12 +8660,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/690.gif",
       "talents": [
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 143,
           "nom": "Toxitouche"
         },
         {
+          "id": 91,
           "nom": "Adaptabilité",
           "cache": true
         }
@@ -7665,12 +8684,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/543.gif",
       "talents": [
         {
+          "id": 38,
           "nom": "Point Poison"
         },
         {
+          "id": 68,
           "nom": "Essaim"
         },
         {
+          "id": 3,
           "nom": "Turbo",
           "cache": true
         }
@@ -7686,12 +8708,15 @@
       "sprite": "other/showdown/840.gif",
       "talents": [
         {
+          "id": 247,
           "nom": "Mûrissement"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 171,
           "nom": "Pare-Balles",
           "cache": true
         }
@@ -7706,9 +8731,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/495.gif",
       "talents": [
         {
+          "id": 65,
           "nom": "Engrais"
         },
         {
+          "id": 126,
           "nom": "Contestation",
           "cache": true
         }
@@ -7724,9 +8751,11 @@
       "sprite": "other/showdown/946.gif",
       "talents": [
         {
+          "id": 274,
           "nom": "Aéroporté"
         },
         {
+          "id": 151,
           "nom": "Infiltration",
           "cache": true
         }
@@ -7742,12 +8771,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/592.gif",
       "talents": [
         {
+          "id": 11,
           "nom": "Absorbe-Eau"
         },
         {
+          "id": 130,
           "nom": "Corps Maudit"
         },
         {
+          "id": 6,
           "nom": "Moiteur",
           "cache": true
         }
@@ -7763,12 +8795,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/585.gif",
       "talents": [
         {
+          "id": 34,
           "nom": "Chlorophylle"
         },
         {
+          "id": 157,
           "nom": "Herbivore"
         },
         {
+          "id": 32,
           "nom": "Sérénité",
           "cache": true
         }
@@ -7783,12 +8818,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/100.gif",
       "talents": [
         {
+          "id": 43,
           "nom": "Anti-Bruit"
         },
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 106,
           "nom": "Boom Final",
           "cache": true
         }
@@ -7804,12 +8842,15 @@
       "sprite": "other/showdown/10231.gif",
       "talents": [
         {
+          "id": 43,
           "nom": "Anti-Bruit"
         },
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 106,
           "nom": "Boom Final",
           "cache": true
         }
@@ -7824,9 +8865,11 @@
       "sprite": "other/showdown/835.gif",
       "talents": [
         {
+          "id": 237,
           "nom": "Ramasse Ball"
         },
         {
+          "id": 155,
           "nom": "Phobique",
           "cache": true
         }
@@ -7842,12 +8885,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/747.gif",
       "talents": [
         {
+          "id": 196,
           "nom": "Cruauté"
         },
         {
+          "id": 7,
           "nom": "Échauffement"
         },
         {
+          "id": 144,
           "nom": "Régé-Force",
           "cache": true
         }
@@ -7862,6 +8908,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/455.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -7876,12 +8923,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/629.gif",
       "talents": [
         {
+          "id": 145,
           "nom": "Cœur de Coq"
         },
         {
+          "id": 142,
           "nom": "Envelocape"
         },
         {
+          "id": 133,
           "nom": "Armurouillée",
           "cache": true
         }
@@ -7897,9 +8947,11 @@
       "sprite": "other/showdown/965.gif",
       "talents": [
         {
+          "id": 142,
           "nom": "Envelocape"
         },
         {
+          "id": 112,
           "nom": "Début Calme",
           "cache": true
         }
@@ -7914,12 +8966,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/320.gif",
       "talents": [
         {
+          "id": 41,
           "nom": "Ignifu-Voile"
         },
         {
+          "id": 12,
           "nom": "Benêt"
         },
         {
+          "id": 46,
           "nom": "Pression",
           "cache": true
         }
@@ -7934,9 +8989,11 @@
       "sprite": "other/showdown/871.gif",
       "talents": [
         {
+          "id": 31,
           "nom": "Paratonnerre"
         },
         {
+          "id": 226,
           "nom": "Créa-Élec",
           "cache": true
         }
@@ -7951,9 +9008,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/179.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 57,
           "nom": "Plus",
           "cache": true
         }
@@ -7969,12 +9028,15 @@
       "sprite": "other/showdown/876.gif",
       "talents": [
         {
+          "id": 39,
           "nom": "Attention"
         },
         {
+          "id": 28,
           "nom": "Synchro"
         },
         {
+          "id": 227,
           "nom": "Créa-Psy",
           "cache": true
         }
@@ -7990,12 +9052,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/193.gif",
       "talents": [
         {
+          "id": 3,
           "nom": "Turbo"
         },
         {
+          "id": 14,
           "nom": "Œil Composé"
         },
         {
+          "id": 119,
           "nom": "Fouille",
           "cache": true
         }
@@ -8011,12 +9076,15 @@
       "sprite": "other/showdown/940.gif",
       "talents": [
         {
+          "id": 277,
           "nom": "Turbine Éolienne"
         },
         {
+          "id": 10,
           "nom": "Absorbe-Volt"
         },
         {
+          "id": 172,
           "nom": "Battant",
           "cache": true
         }
@@ -8031,6 +9099,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/201.gif",
       "talents": [
         {
+          "id": 26,
           "nom": "Lévitation"
         }
       ]
@@ -8044,12 +9113,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/263.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 95,
           "nom": "Pied Véloce",
           "cache": true
         }
@@ -8065,12 +9137,15 @@
       "sprite": "other/showdown/10174.gif",
       "talents": [
         {
+          "id": 53,
           "nom": "Ramassage"
         },
         {
+          "id": 82,
           "nom": "Gloutonnerie"
         },
         {
+          "id": 95,
           "nom": "Pied Véloce",
           "cache": true
         }
@@ -8085,6 +9160,7 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/570.gif",
       "talents": [
         {
+          "id": 149,
           "nom": "Illusion"
         }
       ]
@@ -8099,6 +9175,7 @@
       "sprite": "other/showdown/10238.gif",
       "talents": [
         {
+          "id": 149,
           "nom": "Illusion"
         }
       ]
@@ -8112,12 +9189,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/522.gif",
       "talents": [
         {
+          "id": 31,
           "nom": "Paratonnerre"
         },
         {
+          "id": 78,
           "nom": "Motorisé"
         },
         {
+          "id": 157,
           "nom": "Herbivore",
           "cache": true
         }
@@ -8132,12 +9212,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/456.gif",
       "talents": [
         {
+          "id": 33,
           "nom": "Glissade"
         },
         {
+          "id": 114,
           "nom": "Lavabo"
         },
         {
+          "id": 41,
           "nom": "Ignifu-Voile",
           "cache": true
         }
@@ -8152,12 +9235,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/341.gif",
       "talents": [
         {
+          "id": 52,
           "nom": "Hyper Cutter"
         },
         {
+          "id": 75,
           "nom": "Coque Armure"
         },
         {
+          "id": 91,
           "nom": "Adaptabilité",
           "cache": true
         }
@@ -8172,12 +9258,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/241.gif",
       "talents": [
         {
+          "id": 47,
           "nom": "Isograisse"
         },
         {
+          "id": 113,
           "nom": "Querelleur"
         },
         {
+          "id": 157,
           "nom": "Herbivore",
           "cache": true
         }
@@ -8192,9 +9281,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/239.gif",
       "talents": [
         {
+          "id": 9,
           "nom": "Statik"
         },
         {
+          "id": 72,
           "nom": "Esprit Vital",
           "cache": true
         }
@@ -8210,9 +9301,11 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/396.gif",
       "talents": [
         {
+          "id": 51,
           "nom": "Regard Vif"
         },
         {
+          "id": 120,
           "nom": "Téméraire",
           "cache": true
         }
@@ -8227,12 +9320,15 @@
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/133.gif",
       "talents": [
         {
+          "id": 50,
           "nom": "Fuite"
         },
         {
+          "id": 91,
           "nom": "Adaptabilité"
         },
         {
+          "id": 107,
           "nom": "Anticipation",
           "cache": true
         }

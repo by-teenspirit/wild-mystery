@@ -166,13 +166,12 @@ export function ceQuiManque(lignes: readonly LigneDeValidation[]): string[] {
  *  écrit déjà à la main. */
 export const TITRE = "Présentation validée";
 
-function echapper(t: string): string {
-  return t
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+/*  `echapper` EST PARTI AVEC LE RÉCAPITULATIF, et c'est la bonne
+    nouvelle : « on ne recap pas les informations du joueur quand on
+    valide sa fiche » a retiré le seul endroit qui écrivait du HTML
+    ici. Le message ne pose plus que du texte et un bloc. Il n'y a
+    donc plus rien à échapper, et une fonction qui ne sert plus est
+    une porte ouverte sur le prochain qui croira qu'elle protège. */
 
 /** Le message, tel que le bouton l'écrit.
  *

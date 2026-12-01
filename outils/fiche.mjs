@@ -77,6 +77,7 @@ const REMPLIE = {
     espece: "Évoli",
     surnom: "Noisette",
     talent: "Échauffement",
+    talentId: 27,
     rencontre: "Dans une grange, un soir de pluie, pendant qu'elle se cachait de son père.",
   },
   ancienneEquipe: "Un Caninos, laissé chez sa mère.",
@@ -88,6 +89,87 @@ const REMPLIE = {
     "j-credit-avatar": "@quelquun",
   },
 };
+
+/*  ── « NomduPokemon (#ID) » SE MESURE SUR LA PAGE ──────────────────
+
+    « Dans la fiche de présentation, est-ce que tu peux écrire les
+    pokémon et les talents sous la forme "NomduPokemon (#ID)" »
+    — 1er décembre.
+
+    POURQUOI ICI ET PAS DANS UN TEST DE `fiche.ts` : le message ne
+    porte que le nombre. Les parenthèses, le dièse et le fait que le
+    numéro reste SUR LA MÊME LIGNE que le nom sont l'affaire de la
+    feuille de style, et une feuille de style ne se vérifie qu'en
+    regardant la page. Le piège est précis : `<wmf-s-espece>` était en
+    `display: block`, donc le numéro partait à la ligne suivante — et
+    « Évoli » puis « (#133) » l'un sous l'autre n'est pas ce qui a été
+    demandé.
+
+    Ce harnais ne faisait que des captures jusqu'ici : il ne pouvait
+    donc rien dire. */
+async function lesDeuxNumeros(p) {
+  const vu = await p.evaluate(() => {
+    const mesure = (selNom, selNum) => {
+      const nom = document.querySelector(selNom);
+      const num = document.querySelector(selNum);
+      if (nom === null || num === null) return { absent: selNum };
+      const a = nom.getBoundingClientRect();
+      const b = num.getBoundingClientRect();
+      const s = getComputedStyle(num);
+      return {
+        texte: num.textContent,
+        avant: getComputedStyle(num, "::before").content,
+        apres: getComputedStyle(num, "::after").content,
+        montre: s.display !== "none" && b.width > 0 && b.height > 0,
+        //  MÊME LIGNE : les deux boîtes se chevauchent verticalement,
+        //  et le numéro commence après la fin du nom.
+        memeLigne: b.top < a.bottom && b.bottom > a.top,
+        apres_le_nom: b.left >= a.right - 1,
+      };
+    };
+    return {
+      espece: mesure(".wmf__espece > wmf-s-espece", ".wmf__espece > wmf-s-id"),
+      talent: mesure(".wmf__talent wmf-s-talent", ".wmf__talent wmf-s-tid"),
+    };
+  });
+
+  let rate = 0;
+  for (const [quoi, m, nombre] of [["l'espèce", vu.espece, "133"], ["le talent", vu.talent, "27"]]) {
+    if (m.absent !== undefined) {
+      console.log(`  ✗ ${quoi} : ${m.absent} n'est pas dans la page`);
+      rate++;
+      continue;
+    }
+    if (m.texte !== nombre) {
+      console.log(`  ✗ ${quoi} : la balise porte « ${m.texte} » et pas « ${nombre} »`);
+      rate++;
+    }
+    if (!m.montre) {
+      console.log(`  ✗ ${quoi} : le numéro ne s'affiche pas`);
+      rate++;
+    }
+    //  LES PARENTHÈSES VIENNENT DE LA FEUILLE, et il faut qu'elles en
+    //  viennent vraiment : sans elles on lirait « Évoli 133 ».
+    if (!m.avant.includes("(#") || !m.apres.includes(")")) {
+      console.log(`  ✗ ${quoi} : pas de « (# » ni de « ) » — ${m.avant} / ${m.apres}`);
+      rate++;
+    }
+    if (!m.memeLigne || !m.apres_le_nom) {
+      console.log(
+        `  ✗ ${quoi} : le numéro n'est pas derrière le nom sur la même ligne ` +
+          `(même ligne : ${m.memeLigne}, après : ${m.apres_le_nom})`,
+      );
+      rate++;
+    }
+  }
+  if (rate > 0) {
+    console.log("\n  « Écris les pokémon et les talents sous la forme NomduPokemon (#ID) ».");
+    await p.close();
+    await nav.close();
+    Deno.exit(1);
+  }
+  console.log("  ✓ Évoli (#133) et Échauffement (#27) : numéro derrière le nom, même ligne");
+}
 
 function page(fiche, large) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -127,6 +209,7 @@ for (const [nom, fiche, large] of CAS) {
   await p.screenshot({ path: chemin, fullPage: true });
   const taille = (await Deno.stat(chemin)).size;
   console.log(`  apercu-fiche-${nom}.png — ${Math.round(taille / 1024)} Ko`);
+  if (nom === "remplie") await lesDeuxNumeros(p);
   await p.close();
 }
 await nav.close();

@@ -64,6 +64,7 @@ const FICHE = publier({
     espece: "Malosse",
     surnom: "Suie",
     talent: "Flamme",
+    talentId: 66,
     rencontre: "",
   },
 });

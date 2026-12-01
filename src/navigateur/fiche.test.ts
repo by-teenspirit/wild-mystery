@@ -43,6 +43,7 @@ const COMPLETE: Fiche = {
     espece: "Pikachu",
     surnom: "Spark",
     talent: "Statik",
+    talentId: 9,
     rencontre: "On s'est rencontrés un soir de pluie.",
   },
   ancienneEquipe: "Un Onix, un Roucool, et un troisième dont il ne parle pas.",
@@ -245,9 +246,9 @@ Deno.test("LE TEXTE PAR DÉFAUT NE SE RELIT PAS COMME UNE RÉPONSE", () => {
 });
 
 Deno.test("LES BALISES MUETTES N'ONT PAS DE TEXTE PAR DÉFAUT", () => {
-  //  L'adresse de l'avatar, celle de la carte et le numéro d'espèce
-  //  ne se lisent pas dans le message : elles le portent. Une invite
-  //  dessus ne serait vue que si la feuille de style manquait.
+  //  L'adresse de l'avatar et celle de la carte ne se lisent pas dans
+  //  le message : elles le portent. Une invite dessus ne serait vue
+  //  que si la feuille de style manquait.
   const html = publier(ficheVide());
   assertEquals(html.includes("<wmf-avatar></wmf-avatar>"), true);
   assertEquals(html.includes("<wmf-j-tcard></wmf-j-tcard>"), true);
@@ -335,6 +336,91 @@ Deno.test("LE STARTER NE DEMANDE NI NIVEAU NI ATTAQUES", () => {
   //  Mais l'espèce et son identifiant y sont, pour que la fiche se
   //  relie à nos données.
   assertEquals(html.includes("<wmf-s-id>25</wmf-s-id>"), true);
+});
+
+// ── « NomduPokemon (#ID) » ───────────────────────────────────────────
+
+/*  « Dans la fiche de présentation, est-ce que tu peux écrire les
+    pokémon et les talents sous la forme "NomduPokemon (#ID)" »
+    — 1er décembre.
+
+    Le message ne porte que le nombre ; les parenthèses et le dièse
+    sont posés par `32-la-fiche-de-presentation.css`. Ce qui se teste
+    ici est donc la seule chose qui puisse casser côté message : où le
+    nombre est écrit, et qu'il ne salisse pas le nom. */
+
+Deno.test("LES DEUX NUMÉROS SE RANGENT DERRIÈRE LEUR NOM", () => {
+  const html = publier(COMPLETE);
+  //  L'ESPÈCE : le numéro est DANS la ligne de l'espèce, après le nom.
+  //  Posé ailleurs, la feuille de style l'afficherait tout seul.
+  assert(
+    html.includes("<wmf-s-espece>Pikachu</wmf-s-espece><wmf-s-id>25</wmf-s-id></div>"),
+    html,
+  );
+  //  LE TALENT : dans `<ifi>`, après le nom, pour la même raison.
+  assert(
+    html.includes("<wmf-s-talent>Statik</wmf-s-talent><wmf-s-tid>9</wmf-s-tid></ifi>"),
+    html,
+  );
+});
+
+Deno.test("LE NOM RESTE LE NOM — le numéro n'entre pas dedans", () => {
+  //  LE PIÈGE QU'ON ÉVITE : « Absol (#359) » écrit DANS
+  //  `<wmf-s-espece>` serait relu comme le nom de l'espèce, puis
+  //  republié tel quel. Une fiche rouverte deux fois finirait par
+  //  s'appeler « Absol (#359) (#359) », et le menu de l'éditeur ne
+  //  retrouverait plus son espèce.
+  const relue = lireUneFiche(publier(COMPLETE));
+  assertEquals(relue.starter?.espece, "Pikachu");
+  assertEquals(relue.starter?.talent, "Statik");
+  //  Et la deuxième tournée ne change rien non plus.
+  assertEquals(lireUneFiche(publier({ ...COMPLETE, starter: relue.starter })).starter, {
+    especeId: 25,
+    espece: "Pikachu",
+    surnom: "Spark",
+    talent: "Statik",
+    talentId: 9,
+    rencontre: "On s'est rencontrés un soir de pluie.",
+  });
+});
+
+Deno.test("UNE FICHE D'AVANT LE 1ER DÉCEMBRE N'A PAS DE NUMÉRO DE TALENT", () => {
+  //  Celles de Jake et d'Erin sont dans ce cas. Elles doivent se
+  //  relire entières, talent compris ; seul le numéro manque, et
+  //  l'éditeur le retrouve depuis le nom quand le catalogue arrive.
+  const ancienne = publier(COMPLETE).replace("<wmf-s-tid>9</wmf-s-tid>", "");
+  const relue = lireUneFiche(ancienne);
+  assertEquals(relue.starter?.talent, "Statik");
+  assertEquals(relue.starter?.talentId, 0);
+  assertEquals(relue.starter?.especeId, 25);
+});
+
+Deno.test("UN NUMÉRO INCONNU N'ÉCRIT PAS DE BALISE — pas « (#0) »", () => {
+  //  La feuille pose les parenthèses sans pouvoir regarder dedans :
+  //  une balise vide donnerait « (#) », un zéro donnerait « (#0) ».
+  //  L'absence est la seule réponse juste.
+  const html = publier({
+    ...COMPLETE,
+    starter: { ...COMPLETE.starter!, talentId: 0 },
+  });
+  assertEquals(/<wmf-s-tid>/.test(html), false);
+  const sansEspece = publier(ficheVide());
+  assertEquals(/<wmf-s-id>/.test(sansEspece), false);
+  assertEquals(/<wmf-s-tid>/.test(sansEspece), false);
+});
+
+Deno.test("LES DEUX NUMÉROS NE SE LISENT PAS L'UN POUR L'AUTRE", () => {
+  //  `<wmf-s-tid>` contient-il `<wmf-s-id>` ? Non — mais le motif de
+  //  lecture est écrit à la main, et c'est le genre de chose qu'on
+  //  croit sûre jusqu'au jour où elle ne l'est plus.
+  const relue = lireUneFiche(
+    publier({
+      ...COMPLETE,
+      starter: { ...COMPLETE.starter!, especeId: 359, talentId: 154 },
+    }),
+  );
+  assertEquals(relue.starter?.especeId, 359);
+  assertEquals(relue.starter?.talentId, 154);
 });
 
 Deno.test("CHAQUE CLÉ EST UNIQUE — sinon un champ en écrase un autre", () => {

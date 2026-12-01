@@ -23,9 +23,9 @@ const BRUT = {
       id: 172,
       nom: "Pichu",
       types: ["electrik"],
-      talents: [{ nom: "Statik" }, { nom: "Paratonnerre", cache: true }],
+      talents: [{ id: 9, nom: "Statik" }, { id: 31, nom: "Paratonnerre", cache: true }],
     },
-    { id: 133, nom: "Évoli", types: ["normal"], talents: [{ nom: "Échauffement" }] },
+    { id: 133, nom: "Évoli", types: ["normal"], talents: [{ id: 27, nom: "Échauffement" }] },
   ],
 };
 
@@ -35,9 +35,9 @@ Deno.test("le catalogue se lit, talent caché compris", () => {
       id: 172,
       nom: "Pichu",
       types: ["electrik"],
-      talents: [{ nom: "Statik" }, { nom: "Paratonnerre", cache: true }],
+      talents: [{ id: 9, nom: "Statik" }, { id: 31, nom: "Paratonnerre", cache: true }],
     },
-    { id: 133, nom: "Évoli", types: ["normal"], talents: [{ nom: "Échauffement" }] },
+    { id: 133, nom: "Évoli", types: ["normal"], talents: [{ id: 27, nom: "Échauffement" }] },
   ]);
 });
 
@@ -108,10 +108,16 @@ Deno.test("un talent sans nom ne devient pas une option vide", () => {
     especes: [{
       id: 1,
       nom: "Bulbizarre",
-      talents: [{ nom: "Engrais" }, {}, { nom: "" }, null],
+      talents: [{ nom: "Engrais" }, { id: 65, nom: "Herbivore" }, {}, { nom: "" }, null],
     }],
   });
-  assertEquals(sortie.especes[0].talents, [{ nom: "Engrais" }]);
+  assertEquals(sortie.especes[0].talents, [
+    //  UN TALENT SANS NUMÉRO RESTE CHOISISSABLE, à zéro : perdre un
+    //  talent parce qu'une ligne du catalogue est mal formée serait
+    //  plus grave que de le poser à la validation.
+    { id: 0, nom: "Engrais" },
+    { id: 65, nom: "Herbivore" },
+  ]);
 });
 
 // ── a-t-on retouché le message à la main ? ──────────────────────────
@@ -136,7 +142,14 @@ Deno.test("UNE VALEUR CHANGÉE SE VOIT", () => {
 Deno.test("le starter qui apparaît ou disparaît se voit", () => {
   const avec: Fiche = {
     ...UNE,
-    starter: { especeId: 172, espece: "Pichu", surnom: "", talent: "Statik", rencontre: "" },
+    starter: {
+      especeId: 172,
+      espece: "Pichu",
+      surnom: "",
+      talent: "Statik",
+      talentId: 9,
+      rencontre: "",
+    },
   };
   assertEquals(memeFiche(UNE, avec), false);
   assertEquals(memeFiche(avec, avec), true);

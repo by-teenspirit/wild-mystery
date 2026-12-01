@@ -40328,11 +40328,49 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-petit, 11.5px);
 }
 
-/*  L'IDENTIFIANT D'ESPÈCE EST UNE DONNÉE, PAS UN TEXTE. Il relie la
-    fiche à nos données ; l'afficher mettrait « 25 » au milieu de la
-    carte du Pokémon. */
-#modernbb .wmf wmf-s-id {
-  display: none;
+/*  ── LES DEUX NUMÉROS SE LISENT, ENTRE PARENTHÈSES ─────────────────
+
+    « Dans la fiche de présentation, est-ce que tu peux écrire les
+    pokémon et les talents sous la forme "NomduPokemon (#ID)" » —
+    1er décembre.
+
+    ILS ÉTAIENT EN `display: none` jusque-là, et le commentaire qui
+    les cachait disait vrai à sa façon : « l'afficher mettrait 25 au
+    milieu de la carte du Pokémon ». Il y était en effet — la balise
+    se posait à côté du sprite, toute seule. Elle est maintenant
+    DERRIÈRE le nom, dans sa ligne, et « 25 » devient « (#25) » collé
+    à « Pikachu ». Ce n'est plus un nombre perdu, c'est une légende.
+
+    POURQUOI C'EST LA FEUILLE QUI ÉCRIT LES PARENTHÈSES : le message
+    ne doit porter que la donnée. Un « (#359) » tapé dans le message
+    se retrouverait à relire, à recopier, et à dédoubler le jour où
+    quelqu'un rouvre sa fiche. */
+#modernbb .wmf wmf-s-id,
+#modernbb .wmf wmf-s-tid {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#modernbb .wmf wmf-s-id::before,
+#modernbb .wmf wmf-s-tid::before {
+  content: " (#";
+}
+
+#modernbb .wmf wmf-s-id::after,
+#modernbb .wmf wmf-s-tid::after {
+  content: ")";
+}
+
+/*  LES FICHES POSTÉES AVANT LE 1er DÉCEMBRE portent `<wmf-s-id>` à
+    côté du sprite et pas dans la ligne de l'espèce. Là, le numéro
+    tient sa propre ligne sous l'image plutôt que de disparaître : la
+    règle sert justement à lire un numéro qu'on n'avait pas, et une
+    fiche déjà postée est exactement le cas où on en a besoin. */
+#modernbb .wmf__pokemon > wmf-s-id {
+  display: block;
 }
 
 #modernbb .wmf__rencontre {
@@ -40631,6 +40669,25 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   min-height: 1.65em;
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: var(--wm-interligne-normal, 1.65);
+}
+
+/*  LE NOM LAISSE SON NUMÉRO À CÔTÉ DE LUI, 1er décembre.
+
+    `block` le mettait sur toute la largeur, donc poussait « (#359) »
+    à la ligne suivante — et « Absol » puis « (#359) » l'un sous
+    l'autre n'est pas ce qui a été demandé. `inline-block` garde tout
+    ce que `block` apportait ici (le `min-height` qui réserve la ligne
+    d'une valeur encore vide, l'interligne) et laisse la place à ce
+    qui suit. Les deux lignes restent centrées sur la fiche publiée,
+    alignées à gauche dans l'éditeur : c'est `text-align` du parent
+    qui en décide, et il ne change pas.
+
+    SEULE L'ESPÈCE EN A BESOIN. Le numéro du talent est DANS `<ifi>`,
+    aux côtés de `<wmf-s-talent>` qui est en ligne : il s'y range tout
+    seul. Le surnom, lui, n'a pas de numéro. */
+#modernbb .wmf__espece > wmf-s-espece {
+  display: inline-block;
+  vertical-align: baseline;
 }
 
 /*  ── L'ESPÈCE N'A PAS D'ÉTIQUETTE SUR LA FICHE PUBLIÉE ─────────────

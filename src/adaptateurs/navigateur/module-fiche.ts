@@ -119,7 +119,14 @@ export type EspeceDeDepart = {
   readonly id: number;
   readonly nom: string;
   readonly types: readonly string[];
-  readonly talents: readonly { readonly nom: string; readonly cache?: boolean }[];
+  readonly talents: readonly {
+    /** Son numéro dans `data/talents.json`. C'est lui que
+     *  `valider_le_personnage` attend, et il voyage avec le nom
+     *  depuis le 1er décembre. */
+    readonly id: number;
+    readonly nom: string;
+    readonly cache?: boolean;
+  }[];
   /** Le chemin de son sprite animé, à recoller derrière la base du
    *  catalogue. `outils/starters.py` les recopie de la couverture. */
   readonly sprite?: string;
@@ -499,6 +506,7 @@ const SANS_STARTER: Starter = {
   espece: "",
   surnom: "",
   talent: "",
+  talentId: 0,
   rencontre: "",
 };
 
@@ -792,12 +800,18 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     if (clef === "s-espece") {
       const id = Number(v);
       const bon = Number.isInteger(id) && id > 0;
+      //  CHANGER D'ESPÈCE CHANGE LE NUMÉRO DU TALENT, même quand le
+      //  nom survit : deux espèces qui partagent « Intimidation » ne
+      //  partagent pas sa ligne dans `talents.json`. Le menu repose
+      //  le talent juste après, mais on ne laisse pas un numéro
+      //  périmé en attendant.
       vue = {
         ...vue,
         starter: {
           ...s,
           especeId: bon ? id : 0,
           espece: bon ? catalogue.find((x) => x.id === id)?.nom ?? "" : "",
+          talentId: bon ? numeroDuTalent(s, id, s.talent) : 0,
         },
       };
       return;
@@ -807,10 +821,35 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
       starter: clef === "s-surnom"
         ? { ...s, surnom: v }
         : clef === "s-talent"
-        ? { ...s, talent: v }
+        ? { ...s, talent: v, talentId: numeroDuTalent(s, s.especeId, v) }
         : { ...s, rencontre: v },
     };
   };
+
+  /*  LE NUMÉRO SE RETROUVE DEPUIS LE NOM, et pas l'inverse.
+      Le menu garde le NOM en valeur : c'est lui qui est dans les
+      fiches déjà postées, et le relire par numéro en perdrait le
+      choix de ceux qui ont écrit avant aujourd'hui. Le numéro se
+      déduit du catalogue, qui est déjà chargé pour le menu.
+
+      ── UN NUMÉRO DÉJÀ LÀ NE SE PERD PAS ──────────────────────────
+
+      Le piège, mesuré par `outils/poster.mjs` le 1er décembre : le
+      catalogue peut ne pas savoir répondre — il n'est pas encore
+      arrivé, ou l'espèce a changé de talents depuis. La première
+      version rendait zéro dans ce cas, donc ROUVRIR une fiche pour y
+      corriger un mot EFFAÇAIT le numéro qu'elle portait.
+
+      Tant que le NOM n'a pas changé, c'est donc le numéro de la
+      fiche qui vaut. Dès qu'il change, le vieux numéro désignerait
+      un autre talent : il part. */
+  function numeroDuTalent(s: Starter, especeId: number, nom: string): number {
+    if (nom === "") return 0;
+    const e = catalogue.find((x) => x.id === especeId);
+    const trouve = e?.talents.find((t) => t.nom === nom)?.id ?? 0;
+    if (trouve > 0) return trouve;
+    return nom === s.talent ? s.talentId : 0;
+  }
 
   const poser = (clef: string, rang: number, v: string): void => {
     if (clef === "nom") {
@@ -1476,7 +1515,15 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     peindreTalents();
     //  ON REPOSE LE TALENT RELU : le menu vient d'être rempli, et la
     //  valeur d'une fiche rouverte n'y était pas une seconde plus tôt.
-    if ((vue.starter?.especeId ?? 0) > 0) talentMenu.value = vue.starter?.talent ?? "";
+    //
+    //  ET ON LE REPOSE DANS LA VUE, pas seulement dans le menu : une
+    //  fiche écrite avant le 1er décembre porte le NOM du talent et
+    //  pas son numéro. Le catalogue vient d'arriver, c'est le seul
+    //  moment où on sait le retrouver.
+    if ((vue.starter?.especeId ?? 0) > 0) {
+      talentMenu.value = vue.starter?.talent ?? "";
+      poserLeStarter("s-talent", talentMenu.value);
+    }
   }).catch(() => {
     especeMenu.textContent = "";
     const raté = el<HTMLOptionElement>(doc, "option", "", "La liste n'a pas pu être lue");
@@ -1519,11 +1566,18 @@ export function lireLesStarters(brut: unknown): CatalogueDesStarters {
       types: Array.isArray(x.types) ? x.types.filter((t) => typeof t === "string") : [],
       talents: Array.isArray(x.talents)
         ? x.talents.flatMap((t) => {
-          const n = (t as Record<string, unknown>)?.nom;
+          const y = t as Record<string, unknown>;
+          const n = y?.nom;
           if (typeof n !== "string" || n === "") return [];
+          //  UN TALENT SANS NUMÉRO RESTE CHOISISSABLE, à zéro : le
+          //  joueur n'a pas à perdre un talent parce qu'une ligne du
+          //  catalogue est mal formée. C'est la validation qui le
+          //  verra manquer, pas la fiche qui le cachera.
+          const id = typeof y.id === "number" && Number.isInteger(y.id) && y.id > 0 ? y.id : 0;
           return [{
+            id,
             nom: n,
-            ...((t as Record<string, unknown>).cache === true ? { cache: true } : {}),
+            ...(y.cache === true ? { cache: true } : {}),
           }];
         })
         : [],

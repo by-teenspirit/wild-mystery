@@ -193,6 +193,15 @@ export type Starter = {
   readonly espece: string;
   readonly surnom: string;
   readonly talent: string;
+  /** Le numéro du talent dans `data/talents.json`.
+   *
+   *  LE NOM NE SUFFIT PAS À LA VALIDATION : `valider_le_personnage`
+   *  ne connaît que `talent_id`, et les 260 talents vivent dans le
+   *  dépôt, pas en base (0063). Zéro quand on ne l'a pas — une fiche
+   *  écrite avant le 1er décembre, ou un talent absent du catalogue.
+   *  Mieux vaut un numéro à poser plus tard qu'une fiche qu'on refuse
+   *  de lire. */
+  readonly talentId: number;
   /** « Compagnon d'une vie » — comment le personnage l'a rencontré.
    *  C'est ce paragraphe qui permet au staff d'évaluer le niveau. */
   readonly rencontre: string;
@@ -356,11 +365,15 @@ export const INVITES: Readonly<Record<string, string>> = Object.fromEntries([
   ...JOUEUR.map((c) => [c.clef, c.exemple ?? c.etiquette.toLowerCase()] as const),
 ]);
 
-/*  LES TROIS BALISES QUI NE SONT PAS DU TEXTE À LIRE : deux adresses
-    d'image et un numéro d'espèce. Le message les porte mais ne les
-    montre pas, donc un texte par défaut n'y serait lu par personne —
-    et s'afficherait si une feuille de style venait à manquer. */
-const MUETTES = new Set(["avatar", "j-tcard", "s-id", "m-image"]);
+/*  LES TROIS BALISES QUI NE SONT PAS DU TEXTE À LIRE : trois adresses
+    d'image. Le message les porte mais ne les montre pas, donc un
+    texte par défaut n'y serait lu par personne — et s'afficherait si
+    une feuille de style venait à manquer.
+
+    `s-id` EN SORT LE 1er DÉCEMBRE : les deux numéros passent
+    maintenant par `numero()`, qui n'écrit la balise que quand il y a
+    un nombre. Rien à rendre muet là où rien n'est écrit. */
+const MUETTES = new Set(["avatar", "j-tcard", "m-image"]);
 
 function balise(clef: string, valeur: string, brut = false): string {
   const dedans = brut ? echappe(valeur) : sur(valeur);
@@ -370,6 +383,18 @@ function balise(clef: string, valeur: string, brut = false): string {
     ? ` data-vide="${echappe(INVITES[clef] ?? "")}"`
     : "";
   return `<wmf-${clef}${vide}>${dedans}</wmf-${clef}>`;
+}
+
+/*  UN NUMÉRO, OU RIEN DU TOUT.
+
+    Zéro n'est pas un identifiant : c'est « on ne sait pas encore ».
+    Une balise `<wmf-s-tid>0</wmf-s-tid>` afficherait « (#0) » sur la
+    carte, et une balise vide afficherait « (#) » — la feuille de
+    style pose les parenthèses, elle ne peut pas deviner qu'il n'y a
+    rien dedans. On n'écrit donc la balise que quand il y a un
+    nombre, et son absence est la bonne réponse. */
+function numero(clef: string, valeur: number): string {
+  return Number.isInteger(valeur) && valeur > 0 ? `<wmf-${clef}>${valeur}</wmf-${clef}>` : "";
 }
 
 function bloc(
@@ -496,6 +521,7 @@ const STARTER_VIDE: Starter = {
   espece: "",
   surnom: "",
   talent: "",
+  talentId: 0,
   rencontre: "",
 };
 
@@ -741,20 +767,31 @@ export function publier(f: Fiche, r: Rendu = {}): string {
     morceaux.push(
       `<div class="wmf__pokemon">` +
         (sprite === null ? "" : `<img class="wmf__sprite" src="${sprite}" alt="" />`) +
-        `<wmf-s-id>${s.especeId}</wmf-s-id>` +
         //  LES TROIS LIGNES PORTENT LEUR ÉTIQUETTE, et elles sont de
         //  même largeur : « qu'ils soient bien alignés et fassent la
         //  même largeur ». Sans étiquette, un surnom et un talent se
         //  lisaient l'un sous l'autre sans qu'on sache lequel était
         //  lequel.
-        `<div class="wmf__espece"><y>CHOISIS TON COMPAGNON</y> ${
-          b("s-espece", s.espece)
+        //
+        //  LES DEUX NUMÉROS SE RANGENT DERRIÈRE LEUR NOM, 1er
+        //  décembre : « écris les pokémon et les talents sous la
+        //  forme NomduPokemon (#ID) ». Ils sont DEHORS de
+        //  `<wmf-s-espece>` et de `<wmf-s-talent>`, pas dedans : ces
+        //  deux balises sont relues telles quelles par `lireUneFiche`
+        //  et le menu de l'éditeur s'y branche. Un numéro mis dedans
+        //  reviendrait collé au nom à la relecture suivante, et
+        //  « Absol (#359) » finirait par être le nom de l'espèce.
+        //
+        //  Les parenthèses et le dièse sont posés par la feuille de
+        //  style : le message ne porte que le nombre.
+        `<div class="wmf__espece"><y>CHOISIS TON COMPAGNON</y> ${b("s-espece", s.espece)}${
+          numero("s-id", s.especeId)
         }</div>` +
         `<div class="wmf__surnom"><y>SON SURNOM</y> <ifn>${
           b("s-surnom", s.surnom)
         }</ifn></div>` +
-        `<div class="wmf__talent"><y>SON TALENT</y> <ifi>${
-          b("s-talent", s.talent)
+        `<div class="wmf__talent"><y>SON TALENT</y> <ifi>${b("s-talent", s.talent)}${
+          numero("s-tid", s.talentId)
         }</ifi></div>` +
         `</div>`,
     );
@@ -955,12 +992,17 @@ export function lireUneFiche(html: string): Fiche {
     : { mode: "pave", texte: dedans(html, "histoire") };
 
   const especeId = Number(/<wmf-s-id>(\d+)<\/wmf-s-id>/i.exec(html)?.[1] ?? "");
+  //  LE NUMÉRO DU TALENT PEUT MANQUER, et la fiche reste lisible :
+  //  toutes celles postées avant le 1er décembre sont dans ce cas.
+  //  Zéro, et l'éditeur le retrouvera depuis le nom.
+  const talentId = Number(/<wmf-s-tid>(\d+)<\/wmf-s-tid>/i.exec(html)?.[1] ?? "");
   const starter: Starter | null = Number.isInteger(especeId) && especeId > 0
     ? {
       especeId,
       espece: dedans(html, "s-espece"),
       surnom: dedans(html, "s-surnom"),
       talent: dedans(html, "s-talent"),
+      talentId: Number.isInteger(talentId) && talentId > 0 ? talentId : 0,
       rencontre: dedans(html, "s-rencontre"),
     }
     : null;

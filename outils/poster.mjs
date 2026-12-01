@@ -520,16 +520,21 @@ const STARTERS = {
       nom: "Pichu",
       sprite: "ultra-sun-ultra-moon/172.gif",
       types: ["electrik"],
-      talents: [{ nom: "Statik" }, { nom: "Paratonnerre", cache: true }],
+      talents: [{ id: 9, nom: "Statik" }, { id: 31, nom: "Paratonnerre", cache: true }],
     },
     {
       id: 133,
       nom: "Évoli",
       sprite: "ultra-sun-ultra-moon/133.gif",
       types: ["normal"],
-      talents: [{ nom: "Échauffement" }],
+      talents: [{ id: 27, nom: "Échauffement" }],
     },
-    { id: 1, nom: "Bulbizarre", types: ["plante", "poison"], talents: [{ nom: "Engrais" }] },
+    {
+      id: 1,
+      nom: "Bulbizarre",
+      types: ["plante", "poison"],
+      talents: [{ id: 65, nom: "Engrais" }],
+    },
   ],
 };
 
@@ -966,7 +971,12 @@ const OUTILS = () => {
     const m = globalThis.wmMessage();
     return {
       carte: m.includes('class="wmf__starter"'),
-      sansEspece: /<wmf-s-id>0?<\/wmf-s-id>/.test(m),
+      //  PAS D'ESPÈCE, PAS DE BALISE DU TOUT — 1er décembre.
+      //  Elle portait « 0 » jusque-là ; maintenant que la feuille
+      //  de style l'affiche, un zéro se lirait « (#0) » sur la
+      //  carte. Son absence est la seule réponse juste, et c'est
+      //  ce que `lireUneFiche` lit comme « pas de starter ».
+      sansEspece: !/<wmf-s-id>/.test(m),
       sansSprite: !m.includes("wmf__sprite"),
       aLEcran: globalThis.wmTexte("s-rencontre"),
     };
@@ -1445,6 +1455,7 @@ const OUTILS = () => {
       espece: "Évoli",
       surnom: "Noisette",
       talent: "Échauffement",
+      talentId: 27,
       rencontre: "Dans une grange.",
     },
     joueur: { ...ficheVide().joueur, "j-pseudo": "Callista" },
@@ -1526,6 +1537,63 @@ const OUTILS = () => {
     "   et la seule chose qu'elle gagne, c'est le sprite de son starter",
     !inchange.avant.includes("wmf__sprite") && inchange.apres.includes("wmf__sprite"),
     "",
+  );
+  await q.close();
+}
+
+{
+  //  ── UNE FICHE D'AVANT LE 1er DÉCEMBRE RETROUVE SON NUMÉRO ──────
+  //
+  //  « J'ai pas toujours l'ID du starter ou du talent, comme je
+  //  récupère ça ? » — et la réponse ne vaut que si elle vaut AUSSI
+  //  pour les fiches déjà postées. Celles de Jake et d'Erin portent le
+  //  NOM du talent et pas son numéro : il n'existait pas le jour où
+  //  elles ont été écrites.
+  //
+  //  Le numéro se retrouve depuis le nom, dans le catalogue — qui
+  //  arrive une requête APRÈS la pose de l'éditeur. C'est le piège
+  //  exact : résoudre trop tôt ne trouve rien.
+  const { ficheVide, publier } = await import("../src/navigateur/fiche.ts");
+  const ancienne = publier({
+    ...ficheVide(),
+    nom: "Erin Kavanagh",
+    starter: {
+      especeId: 133,
+      espece: "Évoli",
+      surnom: "Noisette",
+      talent: "Échauffement",
+      talentId: 27,
+      rencontre: "Dans une grange.",
+    },
+  }).replace("<wmf-s-tid>27</wmf-s-tid>", "");
+  dire(
+    "LA FICHE DE DÉPART N'A PAS DE NUMÉRO DE TALENT",
+    !ancienne.includes("wmf-s-tid"),
+    "",
+  );
+  const q = await monterLaFiche(ancienne);
+  await q.evaluate(OUTILS);
+  const repris = await q.evaluate(async () => {
+    //  LE CATALOGUE EST ARRIVÉ À LA POSE ; on touche un champ pour que
+    //  l'éditeur réécrive le message, comme le ferait n'importe quelle
+    //  correction.
+    globalThis.wmTaper("metier", "Infirmière");
+    await globalThis.wmPause(250);
+    return {
+      message: globalThis.wmMessage(),
+      talent: document.getElementById("wmf-talent").value,
+    };
+  });
+  dire(
+    "   et la rouvrir le retrouve depuis le nom du talent",
+    repris.message.includes("<wmf-s-tid>27</wmf-s-tid>"),
+    JSON.stringify({ talent: repris.talent }),
+  );
+  dire(
+    "   sans toucher au nom, qui reste celui du menu",
+    repris.message.includes("<wmf-s-talent>Échauffement</wmf-s-talent>") &&
+      repris.talent === "Échauffement",
+    JSON.stringify({ talent: repris.talent }),
   );
   await q.close();
 }

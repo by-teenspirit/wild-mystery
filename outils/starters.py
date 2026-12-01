@@ -234,8 +234,20 @@ def main():
                 #  LE TALENT CACHÉ EST MARQUÉ, pas retiré : « il peut
                 #  choisir le talent », et le staff tranchera si un
                 #  talent caché demande une justification.
+                #
+                #  LE NUMÉRO DU TALENT VOYAGE AVEC SON NOM, 1er décembre.
+                #  `valider_le_personnage` ne connaît que `talent_id`, et
+                #  les 260 talents vivent ici, pas en base (0063). Sans ce
+                #  numéro, il fallait ouvrir `talents.json` à la main pour
+                #  chaque validation — « j'ai pas toujours l'ID du starter
+                #  ou du talent, comme je récupère ça ? ». Il est donc
+                #  recopié là où la fiche le lira.
                 "talents": [
-                    {"nom": plat(t["nom"]), **({"cache": True} if t.get("cache") else {})}
+                    {
+                        "id": int(t["id"]),
+                        "nom": plat(t["nom"]),
+                        **({"cache": True} if t.get("cache") else {}),
+                    }
                     for t in siens
                 ],
             }
