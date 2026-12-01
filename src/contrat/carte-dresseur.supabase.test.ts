@@ -175,7 +175,26 @@ essai("ELLE NE LAISSE SORTIR NI UUID, NI CLÉ, NI JETON", async (url) => {
   assert(!brut.includes("jeton"), "un jeton est dans la réponse");
 });
 
-essai("ELLE NE REND NI LE SAC, NI LE POKÉDEX, NI LE DERNIER JET", async (url) => {
+/*  ── LE POKÉDEX EST SORTI LE 1er DÉCEMBRE, ET PAS LE RESTE ─────────
+
+    Ce contrôle s'appelait « ELLE NE REND NI LE SAC, NI LE POKÉDEX, NI
+    LE DERNIER JET », et il gardait la précaution 1 de la 0020 telle
+    qu'elle avait été écrite le 2 novembre.
+
+    « Afficher aussi le pokédex et les boîtes de la personne pour que
+    tout le monde puisse aussi voir ce qu'il a » — 1er décembre. La
+    précaution a été reposée avec son coût sur la table : cette
+    fonction est publique et ne demande qu'un `forum_user_id`, qui
+    s'énumère. Décision : LE POKÉDEX SEULEMENT (0081).
+
+    Un Pokédex est une COLLECTION, c'est fait pour se montrer. Une
+    boîte est un STOCK. Le contrôle des boîtes est juste en dessous et
+    il n'a pas bougé d'une ligne.
+
+    CE QUI RESTE GARDÉ ICI, ET QUI EST L'ESSENTIEL : la liste des clés
+    est COMPLÈTE et EXACTE. Un champ de plus qu'on n'a pas décidé fait
+    tomber ce test, et c'est tout l'objet d'une fonction publique. */
+essai("ELLE REND LE POKÉDEX, ET RIEN QUE CE QU'ON A DÉCIDÉ", async (url) => {
   await psql(
     url,
     `insert into sac (joueur_id, objet_id, quantite)
@@ -193,11 +212,24 @@ essai("ELLE NE REND NI LE SAC, NI LE POKÉDEX, NI LE DERNIER JET", async (url) =
     "forumUserId",
     "groupe",
     "palier",
+    "pokedex",
     "pokedollars",
     "pseudo",
   ]);
+  //  ET IL EST DANS LA FORME DE `carnet()`, au champ près : c'est ce
+  //  qui permet au navigateur de n'avoir qu'un seul lecteur pour les
+  //  deux écrans.
+  assertEquals(Object.keys(lu.pokedex[0]).sort(), [
+    "attrapeLe",
+    "croiseLe",
+    "especeId",
+    "fois",
+  ]);
   const brut = await lireLaCarte(url, COMPTE_ELIOTT);
   assert(!brut.includes("WM-CODE-DE-CARTE"), "le code du dernier jet est sorti");
+  //  LE SAC NE SORT TOUJOURS PAS. L'objet a été posé juste au-dessus
+  //  pour que son absence veuille dire quelque chose.
+  assert(!brut.includes("objet-de-carte"), "le sac est sorti sur la carte");
 });
 
 essai("LES POKÉMON DES BOÎTES RESTENT PRIVÉS", async (url) => {

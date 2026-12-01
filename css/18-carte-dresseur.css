@@ -1343,3 +1343,109 @@
   left: auto;
   translate: none;
 }
+
+/* ── 7 · le Pokédex ───────────────────────────────────────────────────
+
+    « Afficher aussi le pokédex […] pour que tout le monde puisse aussi
+    voir ce qu'il a » — 1er décembre, et la 0081 ouvre la fonction.
+
+    TROIS CHIFFRES TOUJOURS VISIBLES, LA GRILLE AU CLIC. C'est ce qui
+    répond d'un coup d'œil, et ce qui garde une page de RP légère : un
+    sujet peut porter vingt-cinq cartes, et vingt-cinq grilles de 955
+    cases feraient vingt-quatre mille éléments. Le bouton est posé par
+    `module-tcard`, jamais par le code collé. */
+
+#modernbb .wm-tcard__dex-chiffres {
+  margin: 0 0 var(--wm-espace-10, 10px);
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+#modernbb .wm-tcard__dex-chiffres b {
+  color: var(--wm-encre, #2e2018);
+  font-variant-numeric: tabular-nums;
+}
+
+/*  LE BOUTON NOMME LE TYPE, comme partout dans ce dépôt : un
+    `#modernbb .wm-xxx` fait (1,1,0) et perd contre le
+    `#modernbb button[type="submit"]` du socle, qui fait (1,2,1). La
+    leçon a coûté trois réparations — les boutons du carnet, ceux du
+    staff, ceux du signalement. */
+#modernbb button.wm-tcard__dex-plier {
+  display: inline-block;
+  margin: 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  /*  999px en dur, comme les boutons du carnet : la charte n'a pas de
+      jeton de pilule, et en inventer un ici le mettrait à un seul
+      endroit. */
+  border-radius: 999px;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+#modernbb button.wm-tcard__dex-plier:hover,
+#modernbb button.wm-tcard__dex-plier:focus-visible {
+  border-color: var(--wm-encre, #2e2018);
+  color: var(--wm-encre, #2e2018);
+}
+
+/*  LA GRILLE SE REMPLIT TOUTE SEULE EN LARGEUR. `auto-fill` et pas un
+    nombre de colonnes : la carte fait 320 px dans un message et toute
+    la largeur sur un écran large, et une grille à colonnes fixes
+    laisserait un vide à droite ou déborderait à gauche. */
+#modernbb .wm-tcard__dex-grille {
+  display: grid;
+  margin: var(--wm-espace-10, 10px) 0 0;
+  padding: 0;
+  gap: var(--wm-espace-4, 4px);
+  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
+  /*  NEUF CENT CINQUANTE-CINQ CASES NE TIENNENT PAS DANS UN MESSAGE
+      sans borne : à 24 px et quarante par rangée, ça ferait six cents
+      pixels de haut, et la carte pousserait le reste du sujet hors de
+      l'écran. Le bloc défile, comme les champs longs de la fiche. */
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+#modernbb .wm-tcard__dex-case {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-terre, #f8eae1);
+  aspect-ratio: 1;
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-tcard__dex-case img {
+  width: 88%;
+  height: 88%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+/*  LA SILHOUETTE EST LE MÊME SPRITE, ÉTEINT PAR UN FILTRE. Repris du
+    carnet au pourcentage près (note 389:1146) : « pas de deuxième
+    image à produire, et ça marche sur les neuf cent cinquante-cinq
+    d'un coup ». Deux silhouettes différentes dans le même forum se
+    liraient comme deux états différents. */
+#modernbb .wm-tcard__dex-case--croise img {
+  filter: brightness(0) opacity(0.28);
+}
+
+/*  UNE ESPÈCE JAMAIS CROISÉE NE MONTRE PAS SON SPRITE, même éteint :
+    une silhouette reconnaissable dirait à tout le forum ce qui reste à
+    trouver dans Rhode. Elle montre un point, et son numéro est dans
+    son `aria-label`. */
+#modernbb .wm-tcard__dex-case--inconnu {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}

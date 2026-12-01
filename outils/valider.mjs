@@ -282,11 +282,18 @@ dire(
 //  nous-mêmes ». Il était dans la règle du 23 novembre et pas dans la
 //  fonction, qui posait le défaut de la table — Absol est entré à 5
 //  dans l'équipe de Jake sans que personne le voie.
+//
+//  ET `faceclaim` LE ONZIÈME, le même jour. « Y'a pas le lien de
+//  l'avatar ? » — non : j'avais mis le nom du faceclaim dans la
+//  colonne de l'image. Le répertoire a toujours eu DEUX champs, et
+//  `data/repertoire.json` le dit en majuscules ; la 0079 n'en a créé
+//  qu'un. Ce contrôle est là pour que le gabarit montre les deux.
 const neufs = [
   "starter",
   "surnom",
   "talentId",
   "avatar",
+  "faceclaim",
   "origine",
   "metier",
   "statut",

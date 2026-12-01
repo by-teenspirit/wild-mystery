@@ -227,6 +227,36 @@
       </div>
     </section>
 
+    <!--  ── MON POKÉDEX ──────────────────────────────────────────────
+
+          LE CODE COLLÉ NE PORTE QUE LES TROIS CHIFFRES ET UNE LISTE
+          VIDE. Les neuf cent cinquante-cinq cases sont posées par le
+          script, et seulement si quelqu'un ouvre le bloc : un sujet de
+          RP peut porter vingt-cinq cartes, et vingt-cinq fois 955
+          cases feraient vingt-quatre mille éléments dans la page.
+
+          PAS DE `details`, PAS DE BOUTON ICI : c'est un code que les
+          JOUEURS collent, et il ne porte que des balises que tout le
+          monde a le droit d'écrire dans un message (`div`, `span`,
+          `b`, `ul`). Le bouton qui déplie est ajouté par le script,
+          donc il ne traverse jamais le filtre HTML de Forumactif.
+
+          Une carte sans ce bloc reste une carte juste : le script sort
+          sans rien faire, et c'est le cas de toutes celles collées
+          avant le 1er décembre.
+          ───────────────────────────────────────────────────────── -->
+    <section class="wm-tcard__bloc">
+      <div class="wm-tcard__dex" data-wm-tcard-dex>
+        <h4 class="wm-tcard__titre">Mon Pokédex</h4>
+        <p class="wm-tcard__dex-chiffres">
+          <b data-wm-tcard-dex-attrapees>0</b> attrapées
+          &middot; <b data-wm-tcard-dex-croisees>0</b> croisées
+          sur <b data-wm-tcard-dex-total>955</b>
+        </p>
+        <ul class="wm-tcard__dex-grille" data-wm-tcard-dex-grille></ul>
+      </div>
+    </section>
+
   </div>
 </div>
 <!-- ▲▲▲ FIN DU CODE À COPIER ▲▲▲ -->

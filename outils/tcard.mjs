@@ -32,18 +32,27 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
-const CHROME = [
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
+/*  ── CE HARNAIS NE TROUVAIT PLUS CHROMIUM, ET NE LE DISAIT QU'À LUI
+    ───────────────────────────────────────────────────────────────────
+
+    Il portait sa PROPRE liste de chemins en dur :
+
+        /opt/pw-browsers/chromium-1194/chrome-linux/chrome
+        /opt/pw-browsers/chromium/chrome-linux64/chrome
+
+    Chromium est passé à `chromium-1243`, et ce fichier a cessé de
+    tourner. Relevé le 1er décembre en y ajoutant un contrôle : « Aucun
+    Chromium trouvé ».
+
+    `ouvrirChromium` est la seule fonction qui sache où il est, et les
+    quarante autres harnais l'importent déjà. Celui-ci était le dernier
+    à chercher tout seul — c'est la même faute que `champions.mjs` et
+    `valider.mjs` le 30 novembre, qui appelaient `chromium.launch()`
+    sans chemin et sortaient en 0 sans jamais ouvrir de page. Un
+    harnais qui ne peut pas démarrer ne garde rien, et personne ne s'en
+    aperçoit jusqu'à ce qu'on vienne y ajouter un contrôle. */
 
 const R = new URL("..", import.meta.url).pathname;
 const PIXEL =
@@ -315,12 +324,7 @@ const dansUnMessage = (cartes, auteur = 4, nom = "Compte de test") =>
 
 // ════════════════════════════════════════════════════════════════════
 
-if (CHROME === undefined) {
-  console.error("Aucun Chromium trouvé. `deno task test:navigateur` en installe un.");
-  Deno.exit(1);
-}
-
-const nav = await chromium.launch({ executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const soucis = [];
 
 function dire(nom, ok, detail = "") {
@@ -1728,6 +1732,26 @@ const REPONSE_CARTE = {
     { arene: "Arène Plante", obtenuLe: "2026-09-03T10:00:00Z" },
     { arene: "Colosseum de Rhode", obtenuLe: "2026-09-20T10:00:00Z" },
   ],
+  //  ── LE POKÉDEX, 0081 ─────────────────────────────────────────────
+  //
+  //  Trois lignes, et les trois états : une attrapée, une seulement
+  //  croisée, et les 952 autres inconnues par absence. C'est ce qui
+  //  distingue les trois dessins — sprite, silhouette, point.
+  pokedex: [
+    {
+      especeId: 1,
+      croiseLe: "2026-08-01T10:00:00Z",
+      attrapeLe: "2026-08-01T10:00:00Z",
+      fois: 2,
+    },
+    { especeId: 4, croiseLe: "2026-08-02T10:00:00Z", attrapeLe: null, fois: 1 },
+    {
+      especeId: 7,
+      croiseLe: "2026-08-03T10:00:00Z",
+      attrapeLe: "2026-08-03T10:00:00Z",
+      fois: 5,
+    },
+  ],
   equipe: [
     {
       especeId: 95,
@@ -1854,6 +1878,29 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       sprites: [...c.querySelectorAll("img.wm-tcard__sprite")].map((i) =>
         i.getAttribute("src")
       ),
+      //  ── LE POKÉDEX, 0081 ──────────────────────────────────────
+      dex: (() => {
+        const bloc = c.querySelector("[data-wm-tcard-dex]");
+        if (bloc === null) return null;
+        const grille = bloc.querySelector("[data-wm-tcard-dex-grille]");
+        const bouton = bloc.querySelector("button.wm-tcard__dex-plier");
+        return {
+          attrapees: bloc.querySelector("[data-wm-tcard-dex-attrapees]")?.textContent?.trim(),
+          croisees: bloc.querySelector("[data-wm-tcard-dex-croisees]")?.textContent?.trim(),
+          total: bloc.querySelector("[data-wm-tcard-dex-total]")?.textContent?.trim(),
+          //  AVANT LE CLIC : rien n'est dessiné, et c'est le point. Une
+          //  grille construite d'avance ferait vingt-quatre mille
+          //  éléments sur un sujet de vingt-cinq cartes.
+          casesAvant: grille?.children.length ?? -1,
+          cacheeAvant: grille?.hidden ?? null,
+          bouton: bouton?.textContent?.trim() ?? null,
+          //  `aria-controls` DOIT DÉSIGNER QUELQUE CHOSE : un attribut
+          //  qui pointe dans le vide ne promet rien.
+          viseLaGrille: bouton?.getAttribute("aria-controls") !== null &&
+            bouton?.getAttribute("aria-controls") === grille?.id,
+          deplieAvant: bouton?.getAttribute("aria-expanded"),
+        };
+      })(),
     };
   });
 
@@ -1921,6 +1968,107 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
     releve !== null && releve.sprites.length === 3 &&
       releve.sprites.every(surLeDisque),
     JSON.stringify(releve && releve.sprites),
+  );
+
+  //  ══════════════════════════════════════════════════════════════════
+  //  LE POKÉDEX SUR LA CARTE
+  //
+  //  « Afficher aussi le pokédex […] pour que tout le monde puisse
+  //  aussi voir ce qu'il a » — 1er décembre, et la 0081 ouvre la
+  //  fonction publique. Les boîtes, elles, restent à chacun.
+  //
+  //  CE QUI SE MESURE ICI, ET QU'AUCUN TEST DENO NE PEUT DIRE : que la
+  //  grille n'existe PAS avant le clic. C'est la décision qui tient la
+  //  page debout — un sujet de RP peut porter vingt-cinq cartes, et
+  //  vingt-cinq grilles de 955 cases feraient vingt-quatre mille
+  //  éléments. Un harnais qui ne vérifierait que « la grille est
+  //  remplie » laisserait passer exactement la version lente.
+  //  ══════════════════════════════════════════════════════════════════
+  dire(
+    "LES TROIS CHIFFRES DU POKÉDEX SONT LÀ SANS RIEN OUVRIR",
+    releve?.dex?.attrapees === "2" && releve?.dex?.croisees === "3" &&
+      releve?.dex?.total === "955",
+    JSON.stringify(releve?.dex),
+  );
+  dire(
+    "   et la grille N'EST PAS dessinée tant que personne ne l'ouvre",
+    releve?.dex?.casesAvant === 0 && releve?.dex?.cacheeAvant === true,
+    JSON.stringify({ cases: releve?.dex?.casesAvant, cachee: releve?.dex?.cacheeAvant }),
+  );
+  dire(
+    "   le bouton dit combien d'espèces, et il désigne vraiment sa grille",
+    releve?.dex?.bouton === "Voir les 955 espèces" &&
+      releve?.dex?.viseLaGrille === true && releve?.dex?.deplieAvant === "false",
+    JSON.stringify({
+      bouton: releve?.dex?.bouton,
+      vise: releve?.dex?.viseLaGrille,
+      deplie: releve?.dex?.deplieAvant,
+    }),
+  );
+
+  //  ── ET ON CLIQUE POUR DE VRAI ───────────────────────────────────
+  await q.click("[data-wm-tcard] button.wm-tcard__dex-plier");
+  const ouvert = await q.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-tcard] [data-wm-tcard-dex]");
+    const grille = bloc.querySelector("[data-wm-tcard-dex-grille]");
+    const cases = [...grille.children];
+    const etat = (i) => cases[i]?.getAttribute("data-wm-etat") ?? null;
+    const img = (i) => cases[i]?.querySelector("img");
+    return {
+      cases: cases.length,
+      cachee: grille.hidden,
+      bouton: bloc.querySelector("button.wm-tcard__dex-plier")?.textContent?.trim(),
+      deplie: bloc.querySelector("button.wm-tcard__dex-plier")?.getAttribute("aria-expanded"),
+      //  LES TROIS ÉTATS, DANS L'ORDRE RÉGIONAL : Bulbizarre attrapé,
+      //  Salamèche croisé, Carapuce attrapé, puis l'inconnu.
+      etats: [etat(0), etat(3), etat(6), etat(1)],
+      //  L'ESPÈCE CROISÉE MONTRE SON SPRITE, éteint par la feuille ;
+      //  l'inconnue ne le montre PAS DU TOUT, même éteint — une
+      //  silhouette reconnaissable dirait au forum ce qui reste à
+      //  trouver dans Rhode.
+      croiseeAUneImage: img(3) !== null && img(3).alt === "Salamèche, croisée",
+      inconnueSansImage: img(1) === null,
+      //  ET SON NUMÉRO EST LISIBLE AILLEURS QUE DANS L'IMAGE.
+      inconnueDit: cases[1]?.getAttribute("aria-label"),
+      attrapeeDit: img(0)?.alt,
+      //  LA GRILLE DÉFILE au lieu de pousser le sujet hors de l'écran.
+      defile: (() => {
+        const st = getComputedStyle(grille);
+        return st.overflowY === "auto" && grille.scrollHeight > grille.clientHeight;
+      })(),
+    };
+  });
+  dire(
+    "AU CLIC, LES 955 CASES ARRIVENT, DANS LEURS TROIS ÉTATS",
+    ouvert.cases === 955 && ouvert.cachee === false &&
+      ouvert.etats[0] === "attrape" && ouvert.etats[1] === "croise" &&
+      ouvert.etats[2] === "attrape" && ouvert.etats[3] === "inconnu",
+    JSON.stringify({ cases: ouvert.cases, etats: ouvert.etats }),
+  );
+  dire(
+    "   une croisée montre sa silhouette, une inconnue ne montre rien",
+    ouvert.croiseeAUneImage === true && ouvert.inconnueSansImage === true &&
+      ouvert.inconnueDit === "Espèce n° 2, pas encore croisée",
+    JSON.stringify({
+      croisee: ouvert.croiseeAUneImage,
+      inconnueSansImage: ouvert.inconnueSansImage,
+      inconnueDit: ouvert.inconnueDit,
+    }),
+  );
+  dire(
+    "   chaque case dit son nom et son état sans la souris",
+    ouvert.attrapeeDit === "Bulbizarre, attrapée",
+    JSON.stringify({ attrapee: ouvert.attrapeeDit }),
+  );
+  dire(
+    "   la grille défile, et le bouton sait replier",
+    ouvert.defile === true && ouvert.bouton === "Replier le Pokédex" &&
+      ouvert.deplie === "true",
+    JSON.stringify({
+      defile: ouvert.defile,
+      bouton: ouvert.bouton,
+      deplie: ouvert.deplie,
+    }),
   );
 
   dire(

@@ -45,7 +45,15 @@
 // ════════════════════════════════════════════════════════════════════
 import { type Acces, appeler } from "./supabase.ts";
 import { especesDepuis } from "./catalogue.ts";
-import { type Arene, type Badge, chiffre } from "../../navigateur/carnet.ts";
+import {
+  type Arene,
+  type Badge,
+  chiffre,
+  compteDuPokedex,
+  type EspeceDeRhode,
+  type LignePokedex,
+  pokedexAffiche,
+} from "../../navigateur/carnet.ts";
 import { adresseDuSprite } from "./module-faune.ts";
 import {
   type CarteDeCouverture,
@@ -85,6 +93,10 @@ export interface CarteDresseur {
   pokedollars: number;
   badges: Badge[];
   equipe: PokemonDeLaCarte[];
+  /** Ce qu'il a croisé et attrapé. Depuis la 0081 — une collection se
+   *  montre. Absent des cartes lues avant cette migration : la carte
+   *  garde alors son bloc replié sur ses compteurs d'attente. */
+  pokedex?: LignePokedex[];
 }
 
 /** L'identifiant de forum à qui cette carte appartient.
@@ -256,6 +268,154 @@ export function poserLEquipe(
   );
 }
 
+/*  ── LE POKÉDEX DE LA CARTE ────────────────────────────────────────
+
+    « Afficher aussi le pokédex […] pour que tout le monde puisse aussi
+    voir ce qu'il a » — 1er décembre, et la 0081 ouvre la fonction.
+
+    ── NEUF CENT CINQUANTE-CINQ CASES, REPLIÉES ──────────────────────
+
+    La grille entière, « vus et attrapés, les 955 » : c'est ce qui a été
+    demandé, et c'est ce que le carnet montre déjà à son propriétaire.
+
+    MAIS UNE CARTE N'EST PAS UNE PAGE. Le carnet en porte UNE ; un sujet
+    de RP peut porter vingt-cinq cartes, et vingt-cinq fois 955 cases
+    font vingt-quatre mille éléments dans un message. Le bloc est donc
+    REPLIÉ, et sa grille n'est construite qu'à la première ouverture.
+
+    Ce qui reste visible sans rien ouvrir, ce sont les trois chiffres —
+    attrapées, croisées, en tout. C'est ce qui répond d'un coup d'œil à
+    « voir ce qu'il a » ; la grille répond au détail.
+
+    ── LES RÈGLES VIENNENT DU CARNET, PAS D'ICI ──────────────────────
+
+    `pokedexAffiche` et `compteDuPokedex`, de `src/navigateur/carnet.ts`.
+    Quelles espèces, dans quel ordre, dans quel état, et comment on les
+    compte : tout ça est déjà décidé et déjà testé. Seul le DESSIN est
+    d'ici, parce qu'une case de 24 px dans une carte n'est pas une case
+    cliquable de 44 px avec sa fiche à côté.
+
+    C'est le même partage que pour l'équipe, et pour la même raison :
+    deux jeux de règles pour la même donnée divergent, et c'est toujours
+    le second qu'on oublie de corriger. */
+export function poserLePokedex(
+  carte: Element,
+  donnees: CarteDresseur,
+  catalogue: readonly EspeceDeRhode[],
+  decor: DecorDesSprites,
+): number {
+  const bloc = carte.querySelector<HTMLElement>("[data-wm-tcard-dex]");
+  if (bloc === null) return 0;
+  const doc = carte.ownerDocument;
+
+  const cases = pokedexAffiche([...catalogue], [...(donnees.pokedex ?? [])]);
+  const compte = compteDuPokedex(cases);
+
+  texte(bloc, "data-wm-tcard-dex-attrapees", String(compte.attrapees));
+  texte(bloc, "data-wm-tcard-dex-croisees", String(compte.croisees));
+  texte(bloc, "data-wm-tcard-dex-total", String(compte.enTout));
+
+  const grille = bloc.querySelector<HTMLElement>("[data-wm-tcard-dex-grille]");
+  if (grille === null) return compte.attrapees;
+
+  //  LA GRILLE SE CONSTRUIT UNE FOIS, À LA PREMIÈRE OUVERTURE. Un
+  //  second passage la refait à l'identique pour rien, et un bloc
+  //  déplié puis replié puis redéplié arrive ici trois fois.
+  let faite = false;
+  const dessiner = (): void => {
+    if (faite) return;
+    faite = true;
+    grille.replaceChildren(...cases.map((k) => {
+      const li = doc.createElement("li");
+      li.className = `wm-tcard__dex-case wm-tcard__dex-case--${k.etat}`;
+      li.setAttribute("data-wm-etat", k.etat);
+      if (k.etat === "inconnu") {
+        //  ON NE NOMME PAS CE QUI N'A PAS ÉTÉ CROISÉ. C'est la règle de
+        //  la grille du carnet, et elle vaut encore plus ici : cette
+        //  carte est lue par les autres, et leur montrer le nom d'une
+        //  espèce que le dresseur n'a jamais vue révélerait le Pokédex
+        //  de Rhode à qui ne l'a pas exploré.
+        li.append(doc.createTextNode("·"));
+        li.setAttribute("aria-label", `Espèce n° ${k.espece.no}, pas encore croisée`);
+        return li;
+      }
+      const adresse = decor.depot === null || decor.sprites === null ? null : adresseDuSprite(
+        decor.sprites,
+        decor.depot,
+        k.espece.id,
+        decor.style,
+        //  FIGÉ, comme la grille du carnet : neuf cent cinquante-cinq
+        //  GIF animés font ramer la page avant qu'on l'ait lue, et une
+        //  silhouette éteinte n'a aucune raison de s'agiter.
+        "pokedex",
+      );
+      const mot = `${k.espece.nom}, ${k.etat === "attrape" ? "attrapée" : "croisée"}`;
+      if (adresse !== null) {
+        const img = doc.createElement("img");
+        img.src = adresse;
+        img.alt = mot;
+        img.title = mot;
+        img.loading = "lazy";
+        li.append(img);
+      } else {
+        li.append(doc.createTextNode(String(k.espece.no)));
+        li.setAttribute("aria-label", mot);
+      }
+      return li;
+    }));
+  };
+
+  //  ── LE BOUTON EST POSÉ ICI, PAS DANS LE CODE COLLÉ ─────────────
+  //
+  //  Le code collé ne porte que `div`, `span`, `b` et `ul` : des
+  //  balises que tout le monde a le droit d'écrire dans un message.
+  //  Un `<details>` ou un `<button>` collé par un JOUEUR passerait par
+  //  le filtre HTML de Forumactif, dont la liste blanche ne les
+  //  contient pas (doc 03 §9.6). Posé par le script, il ne traverse
+  //  rien.
+  //
+  //  ET C'EST AUSSI LA RÈGLE DU PROJET : « le joueur colle un
+  //  MARQUEUR » (0020). Moins le marqueur porte de machinerie, moins
+  //  il y a à recoller le jour où la machinerie change.
+  const bouton = doc.createElement("button");
+  bouton.type = "button";
+  bouton.className = "wm-tcard__dex-plier";
+  bouton.setAttribute("aria-expanded", "false");
+  bouton.setAttribute("aria-controls", idDeLaGrille(grille));
+  const motDuBouton = (ouvert: boolean): string =>
+    ouvert ? "Replier le Pokédex" : `Voir les ${compte.enTout} espèces`;
+  bouton.textContent = motDuBouton(false);
+  grille.hidden = true;
+  bouton.addEventListener("click", () => {
+    //  `hidden` N'EST PLUS UN BOOLÉEN TOUT SEUL : le DOM moderne y
+    //  admet aussi `"until-found"`. On compare donc à `false` plutôt
+    //  que de le lire comme un vrai — `deno check` l'a attrapé.
+    const ouvert = grille.hidden !== false;
+    //  ON DESSINE AVANT DE MONTRER : une grille montrée vide puis
+    //  remplie fait sauter la hauteur de la carte sous les yeux.
+    if (ouvert) dessiner();
+    grille.hidden = !ouvert;
+    bouton.setAttribute("aria-expanded", ouvert ? "true" : "false");
+    bouton.textContent = motDuBouton(ouvert);
+  });
+  //  UN SEUL BOUTON, même si ce module repasse : une carte repeinte
+  //  deux fois en portait deux, et le second ne pliait rien.
+  bloc.querySelector(".wm-tcard__dex-plier")?.remove();
+  grille.before(bouton);
+
+  return compte.attrapees;
+}
+
+/*  `aria-controls` A BESOIN D'UN `id`, et le code collé n'en porte
+    pas : plusieurs cartes dans une page auraient le même, et un `id`
+    en double casse justement ce que `aria-controls` promet. On en pose
+    un, unique, et seulement s'il en manque un. */
+let compteurDeGrilles = 0;
+function idDeLaGrille(grille: HTMLElement): string {
+  if (grille.id === "") grille.id = `wm-tcard-dex-${++compteurDeGrilles}`;
+  return grille.id;
+}
+
 function poserLesBadges(carte: Element, donnees: CarteDresseur, arenes: Arene[]): void {
   //  LES CASES SONT DÉJÀ DANS LE CODE COLLÉ, dans le bon ordre, avec
   //  leur `data-wm-badge`. On ne les reconstruit pas : on allume celles
@@ -317,6 +477,10 @@ export function remplirUneCarte(
     types: ReadonlyMap<number, string[]>;
     arenes: Arene[];
     decor: DecorDesSprites;
+    /** Les 955 espèces de Rhode, pour le bloc Pokédex. Vide quand la
+     *  page n'a aucune carte qui le porte : le fichier pèse 161 Ko et
+     *  on ne le lit pas pour rien. */
+    pokedex?: readonly EspeceDeRhode[];
   },
 ): void {
   texte(carte, "data-wm-tcard-palier", donnees.palier === null ? "—" : String(donnees.palier));
@@ -324,6 +488,12 @@ export function remplirUneCarte(
   texte(carte, "data-wm-tcard-compte", compteDeLaCarte(donnees.badges, contexte.arenes));
   poserLEquipe(carte, donnees, contexte.especes, contexte.types, contexte.decor);
   poserLesBadges(carte, donnees, contexte.arenes);
+  //  LE POKÉDEX N'EST PAS SUR TOUTES LES CARTES : celles collées avant
+  //  le 1er décembre n'ont pas le bloc, et `poserLePokedex` sort alors
+  //  sans rien faire. Une carte sans Pokédex reste une carte juste.
+  if (contexte.pokedex !== undefined) {
+    poserLePokedex(carte, donnees, contexte.pokedex, contexte.decor);
+  }
   //  LA CARTE DIT QU'ELLE EST À JOUR. Sans ce marqueur, rien ne
   //  distingue à l'œil une carte remplie d'une carte restée sur ses
   //  valeurs d'attente — et le harnais ne saurait pas non plus.
@@ -349,6 +519,41 @@ export function typesDepuis(donnees: unknown): ReadonlyMap<number, string[]> {
     }
   }
   return index;
+}
+
+/** Les 955 espèces de Rhode, depuis `pokedex-carnet.json`.
+ *
+ *  ON NE FAIT PAS CONFIANCE À LA FORME, comme pour `typesDepuis` : la
+ *  réponse traverse un `fetch` et un `JSON.parse`, et une carte qui
+ *  planterait sur un champ manquant emporterait l'équipe et les badges
+ *  avec elle. Un fichier illisible rend une liste vide, donc un bloc
+ *  Pokédex à zéro — faux, mais pas cassé.
+ *
+ *  CE QU'ON VÉRIFIE : `id` et `no`, les deux seuls champs dont le bloc
+ *  se sert. `nom` est nécessaire pour une case croisée ; sans lui on
+ *  garderait quand même l'espèce, et la case dirait son numéro. */
+export function especesDeRhodeDepuis(donnees: unknown): EspeceDeRhode[] {
+  if (typeof donnees !== "object" || donnees === null) return [];
+  const liste = (donnees as { especes?: unknown }).especes;
+  if (!Array.isArray(liste)) return [];
+  const propres: EspeceDeRhode[] = [];
+  for (const e of liste) {
+    if (typeof e !== "object" || e === null) continue;
+    const x = e as Record<string, unknown>;
+    if (typeof x.id !== "number" || !Number.isInteger(x.id) || x.id <= 0) continue;
+    if (typeof x.no !== "number" || !Number.isInteger(x.no)) continue;
+    propres.push({
+      no: x.no,
+      id: x.id,
+      nom: typeof x.nom === "string" ? x.nom : `N° ${x.no}`,
+      types: Array.isArray(x.types) ? x.types.filter((t) => typeof t === "string") : [],
+      zone: typeof x.zone === "number" ? x.zone : null,
+      min: typeof x.min === "number" ? x.min : null,
+      max: typeof x.max === "number" ? x.max : null,
+      quand: typeof x.quand === "string" ? x.quand : null,
+    });
+  }
+  return propres;
 }
 
 function arenesDepuis(donnees: unknown): Arene[] {
@@ -422,10 +627,18 @@ export async function poserLesCartes(
   //  celle-ci ne retienne, vérifié en la retirant le 2 novembre.
   if (parDresseur.size === 0) return 0;
 
-  const [especesBrut, typesBrut, arenesBrut, decor] = await Promise.all([
+  //  `pokedex-carnet.json` PÈSE 161 Ko, et il ne sert qu'aux cartes qui
+  //  portent le bloc Pokédex. Celles d'avant le 1er décembre ne l'ont
+  //  pas : on ne demande donc le fichier que si une carte de la page
+  //  l'attend. La carte charge déjà trois cents kilo-octets de données,
+  //  ce n'est pas le moment d'en ajouter pour rien.
+  const unDex = cartes.some((c) => c.querySelector("[data-wm-tcard-dex]") !== null);
+
+  const [especesBrut, typesBrut, arenesBrut, dexBrut, decor] = await Promise.all([
     lire(racineDesDonnees, "especes.json"),
     lire(racineDesDonnees, "especes-fiches.json"),
     lire(racineDesDonnees, "arenes.json"),
+    unDex ? lire(racineDesDonnees, "pokedex-carnet.json") : Promise.resolve(null),
     decorDesSprites(racineDesDonnees, depot, style),
   ]);
   const contexte = {
@@ -433,6 +646,7 @@ export async function poserLesCartes(
     types: typesDepuis(typesBrut),
     arenes: arenesDepuis(arenesBrut),
     decor,
+    ...(unDex ? { pokedex: especesDeRhodeDepuis(dexBrut) } : {}),
   };
 
   let remplies = 0;
