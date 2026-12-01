@@ -1304,8 +1304,18 @@ dire(
 //  Le décor sert six cases vides : c'est le cas décidé le 28 octobre,
 //  et il est déjà testé. Mais la maquette `305:142` dessine QUATRE
 //  pokémon, et son quatrième est centré sous le deuxième — la dernière
-//  rangée incomplète se centre. On pose donc quatre sprites à la main,
-//  comme `mod-sujet` le fera, et on mesure ce que le dessin promet.
+//  rangée incomplète se centre.
+//
+//  LES QUATRE SPRITES SONT POSÉS À LA MAIN, ET C'EST VOULU : ce bloc
+//  mesure la MISE EN PAGE à un nombre donné, sur une page sans script.
+//  Le module, lui, est mesuré plus bas (« L'ÉQUIPE DANS LA COLONNE DE
+//  GAUCHE »), avec le vrai paquet et une vraie réponse.
+//
+//  Le commentaire disait « comme `mod-sujet` le fera » et c'est resté
+//  vrai cinq semaines de trop : personne ne lisait `data-wm-equipe`, et
+//  ce harnais simulait exactement la partie qui manquait. Un harnais
+//  qui bouche le trou qu'il devrait montrer mesure parfaitement une
+//  mise en page que personne ne voit.
 
 const equipe = await p.evaluate(() => {
   const cases = [...document.querySelectorAll(".post .wm-profil__case")].slice(0, 6);
@@ -2709,6 +2719,15 @@ async function monterAvecScript(
     //  message du décor : c'est lui qu'on joue quand on veut une
     //  colonne de bilan à soi.
     compte = null,
+    //  ── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ──────────────────────
+    //
+    //  `carte_dresseur` telle que Supabase la rend, ou `null` pour un
+    //  compte de jeu qui n'existe pas — les deux cas se mesurent. Le
+    //  harnais COMPTE les appels : les deux messages du décor ont le
+    //  même auteur (`POSTER_ID` vaut 3 partout), et un module qui
+    //  demanderait une fois par message ferait vingt-cinq requêtes sur
+    //  une vraie page de sujet.
+    equipes,
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: largeur, height: 900 } });
@@ -2757,6 +2776,13 @@ async function monterAvecScript(
         compteur.corps.push(route.request().postData() ?? "");
       }
       return route.fulfill({ contentType: "application/json", body: "{}" });
+    }
+    if (chemin.endsWith("/rpc/carte_dresseur")) {
+      if (equipes !== undefined) equipes.appels += 1;
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(equipes?.carte ?? null),
+      });
     }
     if (chemin.endsWith("/rpc/mon_sujet")) {
       return route.fulfill({
@@ -3226,6 +3252,150 @@ dire(
   JSON.stringify(rien),
 );
 await horsZone.close();
+
+//  ══════════════════════════════════════════════════════════════════
+//  LES SPRITES DE L'ÉQUIPE, DANS LA COLONNE DE GAUCHE
+//
+//  « Ici, on ne voit pas les pokémons de son équipe (notamment le
+//  Absol) » — 1er décembre, sur /t1000.
+//
+//  Les six carrés étaient là depuis le 28 octobre et PERSONNE ne les
+//  remplissait : rien, dans le dépôt, ne lisait `data-wm-equipe`. La
+//  feuille de style l'annonçait pourtant — « Aucun JavaScript pour ça
+//  — `mod-sujet` n'aura qu'à poser les sprites ». Et ce harnais a posé
+//  les quatre sprites de la mesure du centrage À LA MAIN, « comme
+//  `mod-sujet` le fera », pendant cinq semaines.
+//
+//  C'est la leçon du jour : un harnais qui simule la partie qui manque
+//  mesure parfaitement une mise en page que personne ne voit. Ici on
+//  monte le VRAI paquet, Supabase rend une VRAIE réponse, et ce sont
+//  les sprites du module qu'on compte.
+//  ══════════════════════════════════════════════════════════════════
+
+console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ────────────────");
+
+{
+  //  TROIS POKÉMON ET UN TROU : les places 1, 2 et 4 sont prises, la 3
+  //  est vide. C'est le cas qui distingue « ranger par place » de
+  //  « ranger à la suite », et celui qu'un joueur obtient dès qu'il
+  //  sort un pokémon de son équipe.
+  const equipes = {
+    appels: 0,
+    carte: {
+      forumUserId: 3,
+      pseudo: "Maître du Jeu",
+      palier: 2,
+      pokedollars: 1500,
+      badges: [],
+      equipe: [
+        { especeId: 359, surnom: null, niveau: 25, obscur: false, place: 1, enPension: false },
+        {
+          especeId: 37,
+          surnom: "Braise",
+          niveau: 12,
+          obscur: false,
+          place: 2,
+          enPension: false,
+        },
+        { especeId: 25, surnom: null, niveau: 30, obscur: true, place: 4, enPension: false },
+      ],
+    },
+  };
+  const q = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+    equipes,
+  });
+  const vu = await q.evaluate(() => {
+    const bloc = document.querySelector(".post .wm-profil__equipe");
+    if (bloc === null) return null;
+    const cases = [...bloc.querySelectorAll(".wm-profil__case")];
+    return {
+      blocs: document.querySelectorAll("[data-wm-equipe]").length,
+      //  LE CONTENU DE CHAQUE CARRÉ, dans l'ordre. Une image, ou rien.
+      cases: cases.map((c) => {
+        const img = c.querySelector("img");
+        return {
+          //  L'ADRESSE EST CELLE DU DÉPÔT, et c'est tout ce qu'on en
+          //  regarde : savoir d'où elle vient, pas laquelle c'est.
+          image: img === null ? null : { alt: img.alt, titre: img.title, src: img.src },
+          obscur: c.hasAttribute("data-wm-obscur"),
+          //  UNE CASE VIDE DISPARAÎT dès qu'une autre est occupée :
+          //  c'est `:has(img)` dans `05-sujet.css`, et c'est la règle
+          //  du 28 octobre (« des cases vides quand il n'en a AUCUN »).
+          vue: c.getBoundingClientRect().width > 0,
+        };
+      }),
+      sansCompte: bloc.hasAttribute("data-wm-equipe-sans-compte"),
+      sansSprite: bloc.hasAttribute("data-wm-equipe-sans-sprite"),
+    };
+  });
+
+  const images = vu?.cases.map((c) => c.image) ?? [];
+  dire(
+    "LES TROIS POKÉMON SONT DANS LEURS CARRÉS, À LEUR PLACE",
+    images[0] !== null && images[1] !== null && images[2] === null && images[3] !== null &&
+      images[4] === null && images[5] === null,
+    JSON.stringify(vu?.cases.map((c) => (c.image === null ? "—" : c.image.alt))),
+  );
+  dire(
+    "   et un seul appel pour les deux messages du même auteur",
+    equipes.appels === 1 && vu?.blocs === 2,
+    JSON.stringify({ appels: equipes.appels, blocs: vu?.blocs }),
+  );
+  dire(
+    "   leurs sprites viennent du dépôt, pas d'un CDN d'ailleurs",
+    images.filter((i) => i !== null).every((i) => /^https?:\/\//.test(i.src)) &&
+      vu?.sansSprite === false,
+    JSON.stringify(images.filter((i) => i !== null).map((i) => i.src.slice(0, 60))),
+  );
+  dire(
+    "   le nom ET le niveau sont dans le `alt`, pas seulement dans le `title`",
+    images[0]?.alt === "Absol, niv. 25" && images[0]?.titre === "Absol, niv. 25" &&
+      images[1]?.alt === "Braise (Goupix), niv. 12",
+    JSON.stringify([images[0]?.alt, images[1]?.alt]),
+  );
+  dire(
+    "   l'obscur le dit dans son `alt` ET par la teinte de sa case",
+    images[3]?.alt === "Pikachu, niv. 30, obscur" && vu?.cases[3].obscur === true &&
+      vu?.cases[0].obscur === false,
+    JSON.stringify({ alt: images[3]?.alt, teintes: vu?.cases.map((c) => c.obscur) }),
+  );
+  dire(
+    "   les carrés vides disparaissent, et pas les occupés",
+    vu?.cases[0].vue === true && vu?.cases[3].vue === true &&
+      vu?.cases[2].vue === false && vu?.cases[5].vue === false,
+    JSON.stringify(vu?.cases.map((c) => c.vue)),
+  );
+  await q.close();
+}
+
+{
+  //  ── PAS DE COMPTE DE JEU : LES SIX CARRÉS RESTENT, ET ON LE DIT ──
+  //
+  //  Le marqueur est tout l'objet du 1er décembre : une équipe vide
+  //  parce que le joueur n'a pas de compte était INDISCERNABLE d'une
+  //  équipe vide parce qu'aucun module ne tournait. C'est ce qui a
+  //  coûté une demi-heure à chercher dans les données ce qui n'était
+  //  pas dans les données.
+  const equipes = { appels: 0, carte: null };
+  const q = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+    equipes,
+  });
+  const vu = await q.evaluate(() => {
+    const bloc = document.querySelector(".post .wm-profil__equipe");
+    return bloc === null ? null : {
+      images: bloc.querySelectorAll("img").length,
+      vues: [...bloc.querySelectorAll(".wm-profil__case")]
+        .filter((c) => c.getBoundingClientRect().width > 0).length,
+      sansCompte: bloc.hasAttribute("data-wm-equipe-sans-compte"),
+    };
+  });
+  dire(
+    "SANS COMPTE DE JEU, LES SIX CARRÉS RESTENT — ET LE DISENT",
+    vu !== null && vu.images === 0 && vu.vues === 6 && vu.sansCompte === true,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
 
 //  ══════════════════════════════════════════════════════════════════
 //  LE RÉCAPITULATIF LATÉRAL

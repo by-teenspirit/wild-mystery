@@ -869,6 +869,22 @@
   border-color: transparent;
 }
 
+/*  ── UN POKÉMON OBSCUR SE VOIT, ICI AUSSI ──────────────────────────
+
+    La carte dresseur le dit par la teinte ET par le mot « Obscur » :
+    « ne jamais coder un état par la couleur seule ». Un carré de 56 px
+    ne porte pas de mot, alors l'état est dans le `alt` de l'image —
+    « …, obscur » — que `module-profil-equipe` écrit en entier. La
+    teinte vient en plus, pour qui le voit d'un coup d'œil.
+
+    Le mélange est celui de `.wm-tcard__pkmn--obscur`, au mot près :
+    le même jeton, le même pourcentage. Deux violets voisins mais
+    différents dans la même page se lisent comme deux états. */
+#modernbb .wm-profil__case[data-wm-obscur] {
+  background: color-mix(in srgb, var(--wm-pokemon-obscur-fond, #4a3a63) 10%,
+    var(--wm-fond-surface, #fffbf7));
+}
+
 /* ── 10 · la colonne du corps et son bandeau ───────────────────────── */
 
 /*  « Continue aussi sur l'affichage d'un sujet », 28 octobre.

@@ -270,12 +270,18 @@ dire(
   JSON.stringify(ecrits),
 );
 
-//  ── ET LES NEUF CHAMPS DE LA 0079 SONT MONTRÉS QUELQUE PART ───────
+//  ── ET LES DIX CHAMPS DE LA 0079 ET DE LA 0080 SONT MONTRÉS ───────
 //
 //  Sans ce contrôle, on pourrait étendre la fonction sans jamais le
 //  dire au staff : la commande resterait celle d'avant, et le
 //  répertoire se remplirait à la main pour toujours sans que personne
 //  sache que ce n'est plus nécessaire.
+//
+//  `niveau` A RAJOUTÉ LE DIXIÈME, le 1er décembre : « il faut que tu
+//  demandes aussi le niveau du pokémon parce qu'on le définit
+//  nous-mêmes ». Il était dans la règle du 23 novembre et pas dans la
+//  fonction, qui posait le défaut de la table — Absol est entré à 5
+//  dans l'équipe de Jake sans que personne le voie.
 const neufs = [
   "starter",
   "surnom",
@@ -286,6 +292,7 @@ const neufs = [
   "statut",
   "lieuDeVie",
   "naissance",
+  "niveau",
 ];
 const oublies = neufs.filter((c) => !ecrits.includes(c));
 dire(
@@ -295,9 +302,23 @@ dire(
 );
 
 // ── 7 · LES CLÉS DE RÉPONSE SONT CELLES QU'ELLE REND ────────────────
+//
+//  `derniereDefinition` ET PLUS `migration`, 1er décembre.
+//
+//  Ce contrôle lisait la 0041 FIGÉE, et il est tombé dans le piège que
+//  son propre voisin de dix lignes plus haut annonce : « un contrôle
+//  qui lit une migration figée vieillit avec elle ». Il voyait cinq
+//  clés — celles de novembre 2026 — et en ignorait six : `dote`,
+//  `dejaDote`, `capacites`, `manque`, et les deux du jour. Il
+//  répondait « TOUTES les clés sont expliquées » en n'en regardant pas
+//  la moitié.
+//
+//  Trouvé en ajoutant `niveau` : la réponse passait au vert sans que
+//  rien n'explique les deux clés nouvelles. Un contrôle qui ne peut
+//  plus échouer est pire qu'un contrôle absent, parce qu'il rassure.
 const rendues = [
   ...new Set(
-    [...(migration.match(/jsonb_build_object\(([\s\S]*?)\n  \);/) ?? [, ""])[1]
+    [...(derniereDefinition.match(/jsonb_build_object\(([\s\S]*?)\n  \);/) ?? [, ""])[1]
       .matchAll(/'([A-Za-z]+)',/g)].map((m) => m[1]),
   ),
 ];
@@ -310,9 +331,20 @@ const expliquees = await p.evaluate(() =>
 //  exception s'en autorisera une deuxième. Il est expliqué, en une
 //  ligne qui dit justement qu'il ne sert à rien.
 const manquantes = rendues.filter((c) => !expliquees.includes(c));
+//  ET PLUS `rendues.length === 5`, 1er décembre. Le nombre était figé
+//  en même temps que la migration, et il aurait fallu le relever à
+//  chaque clé nouvelle — c'est-à-dire ne jamais le relever.
+//
+//  CE QUI REMPLACE LE NOMBRE : deux clés qu'on sait être là. Elles
+//  prouvent que le motif a bien attrapé le bon `jsonb_build_object`,
+//  et c'est tout ce que le compte garantissait. Une capture vide
+//  rendrait zéro clé, donc zéro manquante, donc un vert imméritée —
+//  c'est contre ÇA que le compte servait, et ces deux-là le disent
+//  mieux en ne vieillissant pas.
+const socle = ["cle", "peutSeLier"];
 dire(
   "TOUTES les clés de la réponse sont expliquées une par une",
-  rendues.length === 5 && manquantes.length === 0,
+  socle.every((c) => rendues.includes(c)) && manquantes.length === 0,
   JSON.stringify({ rendues, manquantes }),
 );
 

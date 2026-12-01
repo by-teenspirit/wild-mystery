@@ -120,6 +120,7 @@ import { type CarteDeCouverture, Sprites } from "../src/navigateur/sprites.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
+import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 
 const prefs = new Preferences(new StockageLocal());
 const coin = new CoinOutils(document, prefs);
@@ -841,6 +842,31 @@ async function poserLaCarteDresseur(): Promise<void> {
   );
 }
 
+/** Les équipes dans la colonne de gauche des messages.
+ *
+ *  ELLE NE COÛTE RIEN HORS D'UN SUJET : pas de bloc `data-wm-equipe`,
+ *  pas de configuration lue, pas de `especes.json` demandé.
+ *
+ *  ELLE NE DEMANDE PAS LA CLÉ DU CARNET, comme la carte dresseur :
+ *  `carte_dresseur()` est publique et étroite (migration 0020), là où
+ *  `carnet()` exige le secret du joueur. Une équipe est lue par les
+ *  AUTRES, c'est tout l'objet de ces six carrés. */
+async function poserLesEquipesDesMessages(): Promise<void> {
+  if (RACINE === null) return;
+  if (document.querySelector("[data-wm-equipe]") === null) return;
+  const config = await configSupabase();
+  if (config === null) return;
+  await poserLesEquipes(
+    document,
+    config,
+    RACINE,
+    //  LE STYLE EST CELUI DU LECTEUR, comme la carte dresseur et le
+    //  carnet : les trois jeux de sprites existent et le choix est
+    //  rangé dans ses préférences.
+    await decorDesSprites(RACINE, DEPOT, prefs.styleDeSprite()),
+  );
+}
+
 async function poserLesPresents(): Promise<void> {
   if (RACINE === null) return;
   if (!estLIndex(location.pathname)) return;
@@ -1016,6 +1042,7 @@ desQueLeCorpsEstLa(() => {
   //  collées — donc elles passent après tout ce qui manquerait sans
   //  nous, et une panne ne les vide pas, elle les laisse vieilles.
   poserLaCarteDresseur().catch(() => {});
+  poserLesEquipesDesMessages().catch(() => {});
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
   //  FAM l'a posé. Sans réseau de notre côté : on guette un nœud, on le
   //  nomme, on s'arrête. L'allure, elle, est en CSS.
