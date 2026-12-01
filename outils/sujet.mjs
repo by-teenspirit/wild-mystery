@@ -3465,11 +3465,38 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
       //  ET ELLE NE PREND PAS LA SOURIS : sans ça, la case perd le
       //  survol dès que la bulle passe dessous, et ça clignote.
       souris: st.pointerEvents,
+      //  ── ET PERSONNE NE LA ROGNE ───────────────────────────────
+      //
+      //  AJOUTÉ LE 1er DÉCEMBRE, APRÈS COUP. Ce cas passait, et la
+      //  bulle ne se voyait pas sur le forum : « je vois toujours
+      //  pas l'infobulle de l'équipe ». Elle était bien ouverte,
+      //  bien placée, `opacity: 1` — et COUPÉE PAR SA PROPRE CASE,
+      //  qui portait `overflow: hidden`. Une bulle de 133 px dans
+      //  une boîte de 56 px qui coupe ce qui dépasse ne montre
+      //  rien.
+      //
+      //  Mesurer le style ne suffit donc pas : il faut mesurer si
+      //  quelque chose la coupe. On remonte les ancêtres, et on
+      //  s'arrête au premier qui coupe et dont la boîte ne contient
+      //  pas la bulle.
+      rogneePar: (() => {
+        for (let n = b.parentElement; n && n !== document.body; n = n.parentElement) {
+          const sn = getComputedStyle(n);
+          if (sn.overflowX === "visible" && sn.overflowY === "visible") continue;
+          const rn = n.getBoundingClientRect();
+          if (r.left < rn.left - 0.5 || r.right > rn.right + 0.5 ||
+              r.top < rn.top - 0.5 || r.bottom > rn.bottom + 0.5) {
+            return (n.className || n.tagName).toString().slice(0, 50);
+          }
+        }
+        return null;
+      })(),
     };
   });
   dire(
     "   au survol elle s'ouvre, au-dessus de sa case, sans prendre la souris",
-    ouverte?.vue === true && ouverte.auDessus === true && ouverte.souris === "none",
+    ouverte?.vue === true && ouverte.auDessus === true && ouverte.souris === "none" &&
+      ouverte.rogneePar === null,
     JSON.stringify(ouverte),
   );
   await q.close();

@@ -5801,9 +5801,20 @@ html:has(body.wm-sombre) {
   margin-top: var(--wm-espace-6, 6px);
 }
 
+/*  PAS D'`overflow: hidden` SUR LA CASE, ET C'EST UNE CORRECTION.
+    Relevé le 1er décembre sur `/t1021`, avec les outils du navigateur :
+    « je vois toujours pas l'infobulle de l'équipe ». L'infobulle était
+    bien là, bien peinte, `opacity: 1` et `visibility: visible` au
+    survol — et ROGNÉE PAR SA PROPRE CASE, qui la contenait. Une boîte
+    de 56 px ne peut pas porter une bulle de 133 px si elle coupe ce
+    qui dépasse.
+
+    La coupe ne servait qu'à retenir le sprite. Elle ne sert plus à
+    rien depuis que l'image porte `box-sizing: border-box`, `width` et
+    `height` à 100 % et `object-fit: contain` (juste en dessous) : elle
+    ne peut plus déborder, quelle que soit sa taille d'origine. */
 #modernbb .wm-profil__case {
   display: flex;
-  overflow: hidden;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
@@ -30842,6 +30853,113 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   margin: 6px 0;
   font-family: var(--wm-police-titre);
   font-size: var(--wm-taille-titre-carte, 16px);
+  color: var(--wm-texte-titre);
+}
+
+/*  ── LES ATTAQUES, DANS LE DÉTAIL D'UN POKÉMON ──────────────────────
+
+    « Ajoute les attaques dans le carnet » — 1er décembre.
+
+    QUATRE CASES TOUJOURS VISIBLES, remplies ou non : une liste qui
+    n'affiche que ce qui existe ne dit pas combien il reste de place,
+    et c'est la question qu'on se pose devant une CT.
+
+    PAS DE TABLEAU, DU FLEXBOX. « Je veux pas de tableau, que du
+    flexbox » : chaque attaque est une ligne qui empile son nom et ses
+    chiffres dès que la colonne se resserre. Le panneau fait 15 rem au
+    plus étroit, donc ça arrive tout le temps. */
+#modernbb .wm-boites__attaques-titre {
+  margin: 14px 0 6px;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wm-texte-doux);
+  text-align: left;
+}
+
+#modernbb .wm-boites__attaques {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+#modernbb .wm-boites__attaque {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: var(--wm-rayon-sm, 6px);
+  /*  LA TEINTE DU TYPE, comme les pastilles de 13-composants.css. Le
+      repli est le fond doux : un type inconnu ne doit pas effacer la
+      ligne. */
+  background: var(--wm-fond-douce);
+  color: var(--wm-texte-corps);
+}
+
+#modernbb .wm-boites__attaque[data-wm-type="normal"] { background: var(--wm-type-normal-fond); color: var(--wm-type-normal-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="combat"] { background: var(--wm-type-combat-fond); color: var(--wm-type-combat-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="vol"] { background: var(--wm-type-vol-fond); color: var(--wm-type-vol-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="poison"] { background: var(--wm-type-poison-fond); color: var(--wm-type-poison-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="sol"] { background: var(--wm-type-sol-fond); color: var(--wm-type-sol-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="roche"] { background: var(--wm-type-roche-fond); color: var(--wm-type-roche-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="insecte"] { background: var(--wm-type-insecte-fond); color: var(--wm-type-insecte-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="spectre"] { background: var(--wm-type-spectre-fond); color: var(--wm-type-spectre-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="acier"] { background: var(--wm-type-acier-fond); color: var(--wm-type-acier-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="feu"] { background: var(--wm-type-feu-fond); color: var(--wm-type-feu-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="eau"] { background: var(--wm-type-eau-fond); color: var(--wm-type-eau-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="plante"] { background: var(--wm-type-plante-fond); color: var(--wm-type-plante-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="electrik"] { background: var(--wm-type-electrik-fond); color: var(--wm-type-electrik-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="psy"] { background: var(--wm-type-psy-fond); color: var(--wm-type-psy-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="glace"] { background: var(--wm-type-glace-fond); color: var(--wm-type-glace-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="dragon"] { background: var(--wm-type-dragon-fond); color: var(--wm-type-dragon-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="tenebres"] { background: var(--wm-type-tenebres-fond); color: var(--wm-type-tenebres-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="fee"] { background: var(--wm-type-fee-fond); color: var(--wm-type-fee-texte); }
+
+/*  UNE CASE LIBRE N'EST PAS UNE ATTAQUE : pas de teinte, un trait
+    discontinu, et le mot. C'est une invitation, pas une donnée. */
+#modernbb .wm-boites__attaque--vide {
+  background: none;
+  border: 1px dashed var(--wm-bord-net);
+  color: var(--wm-texte-doux);
+  font-style: italic;
+}
+
+#modernbb .wm-boites__attaque-nom {
+  font-weight: 700;
+}
+
+#modernbb .wm-boites__attaque-chiffres {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/*  LES BOUTONS DE REMPLACEMENT ET LES CT : une rangée qui passe à la
+    ligne. Chacun porte le nom de ce qu'il fait — « Remplacer
+    Charge » —, donc ils sont larges et il en faut peu par ligne. */
+#modernbb .wm-boites__remplacer,
+#modernbb .wm-boites__ct {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+#modernbb .wm-boites__remplacer .wm-carnet__bouton,
+#modernbb .wm-boites__ct .wm-carnet__bouton {
+  flex: 1 1 auto;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-boites__dit--fort {
+  font-weight: 700;
   color: var(--wm-texte-titre);
 }
 

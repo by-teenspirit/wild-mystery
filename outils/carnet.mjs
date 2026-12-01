@@ -132,6 +132,25 @@ const CARNET = {
       captureLe: "2026-06-14T10:00:00Z",
       captureDans: 34,
       enPension: false,
+      //  ── LES TROIS LISTES DE LA 0091 ─────────────────────────────
+      //
+      //  CELUI-CI A SES QUATRE CASES PRISES et une capacité qui
+      //  attend : c'est le cas qui compte, parce que c'est le seul
+      //  où l'écran doit faire choisir plutôt que poser. Les CT du
+      //  sac sont là aussi, pour que le bloc entier se mesure.
+      capacites: [
+        { position: 1, id: 33, nom: "Charge", type: "normal", puissance: 40, pp: 35, precision: 100, categorie: "physique" },
+        { position: 2, id: 84, nom: "Éclair", type: "electrik", puissance: 40, pp: 30, precision: 100, categorie: "speciale" },
+        { position: 3, id: 98, nom: "Vive-Attaque", type: "normal", puissance: 40, pp: 30, precision: 100, categorie: "physique" },
+        { position: 4, id: 182, nom: "Abri", type: "normal", puissance: 0, pp: 10, precision: 0, categorie: "statut" },
+      ],
+      enAttente: [
+        { id: 87, nom: "Fatal-Foudre", type: "electrik", puissance: 110, pp: 10, precision: 70, categorie: "speciale", niveau: 36, proposeLe: "2026-11-30T10:00:00Z" },
+      ],
+      ctPossibles: [
+        { numero: 2, capaciteId: 6, nom: "Jackpot", type: "normal", puissance: 40 },
+        { numero: 24, capaciteId: 173, nom: "Ronflement", type: "normal", puissance: 50 },
+      ],
     },
     {
       id: "p2",
@@ -164,6 +183,14 @@ const CARNET = {
       captureLe: "2026-08-02T10:00:00Z",
       captureDans: 32,
       enPension: false,
+      //  DEUX CASES SEULEMENT, et aucune CT : l'écran doit montrer
+      //  deux cases libres et NE PAS afficher le rayon des CT.
+      capacites: [
+        { position: 1, id: 52, nom: "Flammèche", type: "feu", puissance: 40, pp: 25, precision: 100, categorie: "speciale" },
+        { position: 3, id: 10, nom: "Griffe", type: "normal", puissance: 40, pp: 35, precision: 100, categorie: "physique" },
+      ],
+      enAttente: [],
+      ctPossibles: [],
     },
     {
       id: "p4",
@@ -458,6 +485,29 @@ async function monter(
       return route.fulfill({
         contentType: "application/json",
         body: JSON.stringify({ range: true, echange: false }),
+      });
+    }
+
+    //  ── LES CT ET L'APPRENTISSAGE (0090, 0091) ───────────────────
+    //
+    //  DEUX FONCTIONS, PAS UNE ÉCRITURE SUR LA TABLE : le navigateur
+    //  n'a aucun droit sur `pokemon_capacite`. Le décor rend ce que la
+    //  base rendrait, et le harnais vérifie que la page passe par là.
+    if (u.pathname.endsWith("/rest/v1/rpc/utiliser_une_ct")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "utiliser_une_ct", corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ apprise: false, raison: "A_CHOISIR", capacite: "Jackpot" }),
+      });
+    }
+
+    if (u.pathname.endsWith("/rest/v1/rpc/apprendre_une_capacite")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "apprendre_une_capacite", corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ appris: true, position: corps.p?.position, oubliee: 33 }),
       });
     }
 
@@ -2194,6 +2244,108 @@ const PUBLIEE_ET_CHANGEE = {
     vu.nom === "EnBoite" && vu.bouton === "Mettre dans l'équipe →" &&
       vu.scene === "/t36-" && /place est libre/.test(vu.dit ?? ""),
     JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  ── LES ATTAQUES DANS LE DÉTAIL (0091) ─────────────────────────
+  //
+  //  QUATRE CASES TOUJOURS, remplies ou non. Celui-ci a les quatre
+  //  prises et une capacité qui attend : l'écran doit proposer de
+  //  remplacer, jamais remplacer tout seul — c'est la règle de la
+  //  0087, et elle ne vaut que si l'écran la tient aussi.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__equipe .wm-boites__place:not(.wm-boites__place--vide)");
+  await q.waitForTimeout(150);
+  const vu = await q.evaluate(() => {
+    const lignes = [...document.querySelectorAll(".wm-boites__attaque")];
+    return {
+      cases: lignes.length,
+      noms: lignes.map((l) => l.querySelector(".wm-boites__attaque-nom")?.textContent),
+      types: lignes.map((l) => l.getAttribute("data-wm-type")),
+      chiffres: lignes.map((l) =>
+        l.querySelector(".wm-boites__attaque-chiffres")?.textContent ?? ""
+      ),
+      remplacer: [...document.querySelectorAll(".wm-boites__remplacer button")]
+        .map((b) => b.textContent),
+      ct: [...document.querySelectorAll(".wm-boites__ct button")].map((b) => b.textContent),
+    };
+  });
+  dire(
+    "LES QUATRE CASES SONT LÀ, AVEC LEUR TYPE ET LEURS CHIFFRES",
+    vu.cases === 4 &&
+      vu.noms.join("|") === "Charge|Éclair|Vive-Attaque|Abri" &&
+      vu.types.join("|") === "normal|electrik|normal|normal",
+    JSON.stringify({ cases: vu.cases, noms: vu.noms, types: vu.types }),
+  );
+  //  ZÉRO DE PUISSANCE N'EST PAS « Puissance 0 » : depuis la 0090 il
+  //  veut dire « le combat ne sait pas la résoudre ». Abri est le cas.
+  dire(
+    "UNE CAPACITÉ SANS DÉGÂTS LE DIT, ELLE N'ANNONCE PAS « Puissance 0 »",
+    vu.chiffres[3].startsWith("Sans dégâts") && vu.chiffres[0].startsWith("Puissance 40"),
+    JSON.stringify(vu.chiffres),
+  );
+  dire(
+    "CE QUI ATTEND PROPOSE LES QUATRE CASES, EN NOMMANT CE QU'ON PERD",
+    vu.remplacer.join("|") ===
+      "Remplacer Charge|Remplacer Éclair|Remplacer Vive-Attaque|Remplacer Abri",
+    JSON.stringify(vu.remplacer),
+  );
+  dire(
+    "ET LES CT DU SAC SONT PROPOSÉES AVEC LEUR NUMÉRO",
+    vu.ct.join("|") === "CT02 — Jackpot|CT24 — Ronflement",
+    JSON.stringify(vu.ct),
+  );
+  await q.close();
+}
+
+{
+  //  UN POKÉMON À DEUX CAPACITÉS MONTRE DEUX CASES LIBRES, et aucun
+  //  rayon de CT : il n'y en a pas dans le sac pour lui. Un bloc vide
+  //  ferait chercher des boutons qui n'existent pas.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(150);
+  //  La troisième place de l'équipe est vide, la quatrième porte p3.
+  //  LA QUATRIÈME PLACE EST CELLE DE p3 : les places sont posées de 1
+  //  à 6 dans l'ordre, et le décor met p3 en place 4.
+  await q.evaluate(() => {
+    document.querySelectorAll(".wm-boites__equipe .wm-boites__place")[3]?.click();
+  });
+  await q.waitForTimeout(150);
+  const vu = await q.evaluate(() => ({
+    nom: document.querySelector(".wm-boites__detail-nom")?.textContent?.trim(),
+    vides: document.querySelectorAll(".wm-boites__attaque--vide").length,
+    cases: document.querySelectorAll(".wm-boites__attaque").length,
+    ct: document.querySelectorAll(".wm-boites__ct").length,
+  }));
+  dire(
+    "DEUX CAPACITÉS, DEUX CASES LIBRES, ET PAS DE RAYON DE CT",
+    vu.cases === 4 && vu.vides === 2 && vu.ct === 0,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  UNE CT CLIQUÉE PASSE PAR `utiliser_une_ct`, avec son numéro —
+  //  jamais par une écriture sur `pokemon_capacite`, que le navigateur
+  //  n'a pas le droit de toucher.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__equipe .wm-boites__place:not(.wm-boites__place--vide)");
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__ct button");
+  await q.waitForTimeout(400);
+  const appel = appels.find((a) => a.ou === "utiliser_une_ct");
+  dire(
+    "CLIQUER UNE CT APPELLE LA FONCTION AVEC SON NUMÉRO",
+    appel?.corps?.p?.numero === 2 && appel?.corps?.p?.pokemonId === "p1",
+    JSON.stringify(appel?.corps?.p ?? null),
   );
   await q.close();
 }

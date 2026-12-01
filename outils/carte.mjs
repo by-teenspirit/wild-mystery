@@ -26,18 +26,14 @@
 
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
-const CHROME = [
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
+//  LE CHROMIUM SE CHERCHE DANS `chromium.mjs`, COMME PARTOUT AILLEURS.
+//  Ce harnais gardait sa propre liste, figée sur `chromium-1194` : le
+//  jour où Playwright a installé `chromium-1243` à côté, il a affiché
+//  la bannière « npx playwright install » et s'est arrêté, alors que
+//  le navigateur était là. Les autres harnais ne l'ont pas vu —
+//  `ouvrirChromium` prend le plus récent.
 
 const R = new URL("..", import.meta.url).pathname;
 
@@ -121,7 +117,7 @@ const PALIER2 = palier([
   ligne(39, "Volcan Nuageux", "Un cône de vapeur.", 0, 0),
 ]);
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1440, height: 900 } });
 const soucis = [];
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));

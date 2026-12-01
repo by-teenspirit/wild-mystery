@@ -920,7 +920,7 @@ else
                minifier-le-code annexe-contexte annexe-carte annexe-arenes annexe-groupes \
                annexe-personnages \
                annexe-credits \
-               ct \
+               ct carte-zones \
                equipes-de-champions hors-nature; do
     if ! python3 "outils/$outil.py" --verifier; then
       gronde "outils/$outil.py --verifier refuse : un fichier dérivé a été modifié à la main"

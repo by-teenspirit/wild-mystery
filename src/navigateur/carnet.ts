@@ -50,6 +50,47 @@ export interface PokemonDuCarnet {
   captureLe: string | null;
   captureDans: number | null;
   enPension: boolean;
+  /** Les quatre cases, dans leur ordre. Vide tant que la 0091 n'est
+   *  pas passée — le script n'affiche alors aucun bloc d'attaques,
+   *  comme pour l'avatar de la 0084. */
+  capacites?: CapaciteApprise[];
+  /** Ce qui attend une place : la montée de niveau (0087) et les CT
+   *  grillées sur quatre cases pleines (0090). */
+  enAttente?: CapaciteEnAttente[];
+  /** Les CT DU SAC que CE pokémon sait apprendre, moins ce qu'il
+   *  connaît déjà. Chaque entrée est un geste qui marche. */
+  ctPossibles?: CtPossible[];
+}
+
+/** Une capacité telle que le carnet la rend : son nom et ses chiffres
+ *  voyagent avec, parce que `data/capacites.json` ne porte que les
+ *  OFFENSIVES — une capacité de statut apprise par CT n'y serait pas,
+ *  et la case resterait vide sans qu'on sache pourquoi. */
+export interface CapaciteApprise {
+  position: number;
+  id: number;
+  nom: string;
+  type: string;
+  /** Zéro veut dire « le combat ne sait pas la résoudre » (0090). */
+  puissance: number;
+  pp: number;
+  precision: number;
+  categorie: string;
+}
+
+export interface CapaciteEnAttente extends Omit<CapaciteApprise, "position"> {
+  /** Le niveau auquel elle s'est présentée. 1 quand elle vient d'une
+   *  CT : une machine n'a jamais demandé de niveau. */
+  niveau: number;
+  proposeLe: string;
+}
+
+export interface CtPossible {
+  numero: number;
+  capaciteId: number;
+  nom: string;
+  type: string;
+  puissance: number;
 }
 
 export interface LigneDePension {

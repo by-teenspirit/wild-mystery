@@ -813,9 +813,20 @@
   margin-top: var(--wm-espace-6, 6px);
 }
 
+/*  PAS D'`overflow: hidden` SUR LA CASE, ET C'EST UNE CORRECTION.
+    Relevé le 1er décembre sur `/t1021`, avec les outils du navigateur :
+    « je vois toujours pas l'infobulle de l'équipe ». L'infobulle était
+    bien là, bien peinte, `opacity: 1` et `visibility: visible` au
+    survol — et ROGNÉE PAR SA PROPRE CASE, qui la contenait. Une boîte
+    de 56 px ne peut pas porter une bulle de 133 px si elle coupe ce
+    qui dépasse.
+
+    La coupe ne servait qu'à retenir le sprite. Elle ne sert plus à
+    rien depuis que l'image porte `box-sizing: border-box`, `width` et
+    `height` à 100 % et `object-fit: contain` (juste en dessous) : elle
+    ne peut plus déborder, quelle que soit sa taille d'origine. */
 #modernbb .wm-profil__case {
   display: flex;
-  overflow: hidden;
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;

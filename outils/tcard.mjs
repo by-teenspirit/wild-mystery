@@ -100,6 +100,23 @@ function carteDuCompteDeTest() {
     .replace(/<div class="wm-tcard"/, '<div id="test" class="wm-tcard"');
 }
 
+/*  LA MÊME CARTE, MAIS COLLÉE AVANT LE 1er DÉCEMBRE.
+ *
+ *  Forumactif transforme chaque retour à la ligne d'un message en
+ *  `<br>`. Les cartes postées avant que `degraisser` existe en portent
+ *  donc un par ligne de code — cent trente sur `/t1021`, à dix-neuf
+ *  pixels pièce, et c'est ce que Callista a vu : « y'a toujours trop
+ *  d'espace sur la trainer card de Jake ».
+ *
+ *  ON REFAIT LE DÉGÂT POUR MESURER LA RÉPARATION. Un `<br>` après
+ *  chaque balise fermante, comme le fait le forum.  */
+function carteAvecLesSautsDuForum() {
+  return carteDuCompteDeTest()
+    .replace(/<div id="test" /, '<div id="vieille" ')
+    .replace(/>\s*</g, ">\n<")
+    .replace(/\n/g, "<br>\n");
+}
+
 function carteACoprier() {
   const brut = readFileSync(R + "templates/carte-dresseur.a-coller.html", "utf8");
   const m = brut.match(
@@ -1102,6 +1119,38 @@ dire(
   "les Pokémon de proportions différentes reposent sur la même ligne",
   alignement !== null && alignement.formes >= 2 && alignement.ecart <= 1,
   JSON.stringify(alignement),
+);
+
+// ── 6 bis · les cartes d'avant se dégraissent toutes seules ─────────
+
+//  « Y'a toujours trop d'espace sur la trainer card de Jake » —
+//  1er décembre. Cent trente `<br>` dans la carte de `/t1021`, posés
+//  par Forumactif à partir des retours à la ligne du code collé.
+//
+//  Le module les retire à chaque lecture. Ce cas le mesure sur une
+//  carte abîmée de la même façon, et il vérifie DEUX choses : qu'il
+//  n'en reste aucun, et que la carte en est plus COURTE. Compter les
+//  `<br>` sans mesurer la hauteur laisserait passer un retrait qui
+//  n'aurait rien gagné.
+await p.setContent(page(dansUnMessage(carteAvecLesSautsDuForum())), {
+  waitUntil: "load",
+});
+const avantLeMenage = await p.evaluate(() => ({
+  brs: document.querySelectorAll("#vieille br").length,
+  haut: Math.round(document.querySelector("#vieille").getBoundingClientRect().height),
+}));
+await p.evaluate(() => {
+  for (const b of document.querySelectorAll("#vieille br")) b.remove();
+});
+const apresLeMenage = await p.evaluate(() => ({
+  brs: document.querySelectorAll("#vieille br").length,
+  haut: Math.round(document.querySelector("#vieille").getBoundingClientRect().height),
+}));
+dire(
+  "UNE CARTE COLLÉE AVANT LE DÉGRAISSAGE EN PORTE, ET ELLE RÉTRÉCIT SANS EUX",
+  avantLeMenage.brs > 50 && apresLeMenage.brs === 0 &&
+    apresLeMenage.haut < avantLeMenage.haut - 200,
+  JSON.stringify({ avant: avantLeMenage, apres: apresLeMenage }),
 );
 
 // ── 7 · l'infobulle d'un Pokémon ────────────────────────────────────

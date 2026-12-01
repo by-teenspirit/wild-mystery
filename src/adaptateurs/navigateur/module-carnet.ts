@@ -765,11 +765,59 @@ export function caseLibreDeLaBoite(
   return null;
 }
 
+/* ── les attaques, dans le détail d'un pokémon ────────────────────── */
+/*
+    « Ajoute les attaques dans le carnet. » — 1er décembre.
+
+    TROIS LISTES, ET ELLES VIENNENT TOUTES DE LA 0091 : les quatre
+    cases, ce qui attend une place, et les CT du sac qu'on peut lui
+    donner. Le nom et les chiffres voyagent avec chaque capacité — on
+    ne va pas les chercher dans `data/capacites.json`, qui ne porte que
+    les offensives et laisserait une case de statut vide.
+
+    APRÈS UNE ÉCRITURE, ON RELIT. On pourrait déplacer la capacité
+    d'une liste à l'autre dans l'état local : ce serait plus vif, et ça
+    montrerait un état que la base n'a peut-être pas écrit. Le carnet
+    se relit en un appel ; c'est le prix du vrai.
+*/
+
+/** Ce que le détail sait demander au serveur. Absent = le bloc des
+ *  attaques s'affiche en lecture seule, sans boutons. */
+export type ActionsDAttaque = {
+  /** Rend la réponse de `utiliser_une_ct`, ou `null` si l'appel a
+   *  échoué. */
+  utiliserUneCt(
+    pokemonId: string,
+    numero: number,
+  ): Promise<{ apprise: boolean; raison?: string; capacite?: string } | null>;
+  /** Rend `true` si la capacité a bien été posée. */
+  apprendre(pokemonId: string, capaciteId: number, position: number): Promise<boolean>;
+  /** Relit le carnet entier après une écriture. */
+  relire(): Promise<Carnet | null>;
+};
+
+/** « Puissance 40 · 100 % · 35 PP », ou « Statut · 10 PP ».
+ *
+ *  ZÉRO N'EST PAS « frappe pour rien » : depuis la 0090 il veut dire
+ *  « le combat ne sait pas la résoudre ». Écrire « Puissance 0 » ferait
+ *  croire à une attaque ratée. */
+export function ligneDeChiffres(c: {
+  puissance: number;
+  pp: number;
+  precision: number;
+}): string {
+  const bouts = c.puissance > 0 ? [`Puissance ${c.puissance}`] : ["Sans dégâts"];
+  if (c.precision > 0) bouts.push(`${c.precision} %`);
+  bouts.push(`${c.pp} PP`);
+  return bouts.join(" · ");
+}
+
 export function poserMesBoites(
   doc: Document,
   c: Carnet,
   decor: Decor,
   ranger: Rangeur,
+  attaques?: ActionsDAttaque,
 ): void {
   const equipe = doc.querySelector("[data-wm-boites-equipe]");
   const grille = doc.querySelector("[data-wm-boites-grille]");
@@ -891,6 +939,143 @@ export function poserMesBoites(
     peindreLeDetail();
   };
 
+  /** Ce que le serveur vient de dire, affiché sous les boutons.
+   *
+   *  PAS UNE ALERTE : une boîte modale au milieu d'un carnet qu'on
+   *  consulte casse le fil. La phrase s'écrit là où le geste a eu
+   *  lieu, et le prochain geste l'efface. */
+  let dernierMot = "";
+
+  /** Relit le carnet et repeint. Les deux listes sont remplacées EN
+   *  PLACE : `c` est capturé par tout le reste de l'onglet, et lui
+   *  substituer un autre objet laisserait les autres blocs sur
+   *  l'ancien. */
+  const relireEtRepeindre = async () => {
+    const neuf = await attaques?.relire() ?? null;
+    if (neuf !== null) {
+      c.pokemon.length = 0;
+      c.pokemon.push(...neuf.pokemon);
+      c.sac.length = 0;
+      c.sac.push(...neuf.sac);
+    }
+    peindre();
+  };
+
+  /** Les trois listes d'attaques d'un pokémon, prêtes à être posées. */
+  const blocDesAttaques = (p: PokemonDuCarnet): HTMLElement[] => {
+    //  TANT QUE LA 0091 N'EST PAS PASSÉE, la clé n'existe pas et on
+    //  n'affiche RIEN — pas un bloc vide qui ferait croire à un
+    //  pokémon sans attaques. Même règle que l'avatar de la 0084.
+    if (p.capacites === undefined) return [];
+
+    const sortie: HTMLElement[] = [];
+    const titre = (mot: string) => el(doc, "p", "wm-boites__attaques-titre", mot);
+
+    //  ── les quatre cases ─────────────────────────────────────────
+    sortie.push(titre("Ses attaques"));
+    const liste = el(doc, "ul", "wm-boites__attaques");
+    for (let i = 1; i <= 4; i++) {
+      const a = p.capacites.find((x) => x.position === i);
+      const li = el(doc, "li", "wm-boites__attaque");
+      if (a === undefined) {
+        li.classList.add("wm-boites__attaque--vide");
+        li.append(el(doc, "span", "wm-boites__attaque-nom", "Case libre"));
+      } else {
+        li.setAttribute("data-wm-type", a.type);
+        li.append(
+          el(doc, "span", "wm-boites__attaque-nom", a.nom),
+          el(doc, "span", "wm-boites__attaque-chiffres", ligneDeChiffres(a)),
+        );
+      }
+      liste.append(li);
+    }
+    sortie.push(liste);
+
+    //  ── ce qui attend une place ──────────────────────────────────
+    //
+    //  UN BOUTON PAR CASE, et le nom de ce qu'on perd écrit dessus :
+    //  « Remplacer Charge ». La 0087 refuse d'oublier à la place du
+    //  joueur ; l'écran ne doit pas non plus lui faire oublier sans
+    //  qu'il lise quoi.
+    for (const a of p.enAttente ?? []) {
+      sortie.push(titre(`${a.nom} attend une place`));
+      sortie.push(el(doc, "p", "wm-boites__dit", ligneDeChiffres(a)));
+      if (attaques === undefined) continue;
+      const choix = el(doc, "div", "wm-boites__remplacer");
+      for (let i = 1; i <= 4; i++) {
+        const prise = p.capacites.find((x) => x.position === i);
+        const b = el(
+          doc,
+          "button",
+          "wm-carnet__bouton",
+          prise === undefined ? `Case ${i}` : `Remplacer ${prise.nom}`,
+        );
+        b.type = "button";
+        b.addEventListener("click", () => {
+          void (async () => {
+            b.disabled = true;
+            const fait = await attaques.apprendre(p.id, a.id, i);
+            dernierMot = fait
+              ? `${a.nom} est en case ${i}.`
+              : `${a.nom} n'a pas pu être posée. Recharge la page.`;
+            await relireEtRepeindre();
+          })();
+        });
+        choix.append(b);
+      }
+      sortie.push(choix);
+    }
+
+    //  ── les CT du sac ────────────────────────────────────────────
+    const ct = p.ctPossibles ?? [];
+    if (ct.length > 0) {
+      sortie.push(titre("Les CT de ton sac qu'il peut apprendre"));
+      const rangee = el(doc, "div", "wm-boites__ct");
+      for (const m of ct) {
+        const b = el(
+          doc,
+          "button",
+          "wm-carnet__bouton",
+          `CT${String(m.numero).padStart(2, "0")} — ${m.nom}`,
+        );
+        b.type = "button";
+        b.setAttribute("data-wm-type", m.type);
+        if (attaques === undefined) b.disabled = true;
+        b.addEventListener("click", () => {
+          void (async () => {
+            if (attaques === undefined) return;
+            b.disabled = true;
+            const r = await attaques.utiliserUneCt(p.id, m.numero);
+            dernierMot = r === null
+              ? "La CT n'a pas pu être utilisée. Recharge la page."
+              : r.apprise
+              ? `${m.nom} est apprise.`
+              : r.raison === "A_CHOISIR"
+              ? `${m.nom} attend une place : choisis laquelle tu remplaces.`
+              : `${m.nom} a été refusée (${r.raison ?? "sans raison dite"}).`;
+            await relireEtRepeindre();
+          })();
+        });
+        rangee.append(b);
+      }
+      sortie.push(rangee);
+      //  LA CT SE CONSOMME, et le dire AVANT le clic vaut mieux que de
+      //  le découvrir après : c'est entre mille et cent mille
+      //  pokédollars.
+      sortie.push(el(
+        doc,
+        "p",
+        "wm-boites__dit",
+        "Une CT se consomme en l'utilisant.",
+      ));
+    }
+
+    if (dernierMot !== "") {
+      sortie.push(el(doc, "p", "wm-boites__dit wm-boites__dit--fort", dernierMot));
+    }
+    return sortie;
+  };
+
   const peindreLeDetail = () => {
     detail.textContent = "";
     const p = c.pokemon.find((x) => x.id === choisi);
@@ -925,6 +1110,7 @@ export function poserMesBoites(
       faits.append(ligne);
     }
     detail.append(faits);
+    detail.append(...blocDesAttaques(p));
 
     if (p.enPension) {
       detail.append(el(

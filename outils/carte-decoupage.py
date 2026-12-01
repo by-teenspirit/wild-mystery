@@ -35,6 +35,31 @@
 import json
 import sys
 
+#  ════════════════════════════════════════════════════════════════════
+#   CET OUTIL NE SERT PLUS, ET IL REFUSE DE TOURNER.
+#
+#   Le 1er décembre, Callista a repassé les dix-sept zones à la main
+#   dans Figma : « voilà les zones reposés pour la map ». Un découpage
+#   calculé à partir des couleurs qui écrase un tracé choisi n'est plus
+#   un outil, c'est un obstacle — et il le ferait en silence, parce que
+#   son travail est justement de réécrire `forme` dans `data/carte.json`.
+#
+#   La suite est à `outils/carte-zones.py`, qui part de son tracé.
+#
+#   ON LE GARDE plutôt que de l'effacer : la méthode — classer les
+#   pixels en sept terrains, partager le continent entre des graines,
+#   lisser, tracer — reste la bonne si la peinture change du tout au
+#   tout et qu'il faut repartir de zéro. L'en-tête ci-dessus raconte
+#   pourquoi chaque étape est là, et ça ne se retrouve pas.
+#  ════════════════════════════════════════════════════════════════════
+if "--je-sais-ce-que-je-fais" not in sys.argv:
+    raise SystemExit(
+        "outils/carte-decoupage.py est remplacé par outils/carte-zones.py "
+        "depuis le 1er décembre : les zones viennent du tracé de Figma, pas "
+        "des couleurs de la peinture. Relancer celui-ci ÉCRASERAIT ce tracé. "
+        "Si c'est vraiment ce que tu veux : --je-sais-ce-que-je-fais"
+    )
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage

@@ -794,21 +794,69 @@ async function ouvrirLeCarnet(): Promise<void> {
     //  n'a de droit d'écriture ni sur `position` ni sur `boite_no`
     //  (0008, 0035). Ce qui est grisé dans l'écran est une politesse,
     //  ce qui refuse est dans la base.
-    poserMesBoites(document, carnet, decor, async (pokemonId, vers) => {
-      const r = await appelerAvecLeJeton(config, laissez.jeton, "ranger", {
-        pokemonId,
-        ...vers,
-      }).catch(() => null);
-      if (r === null || !r.ok) {
-        console.error("wm/carnet : le rangement a été refusé —", r?.status);
-        direLeSouci(
-          document,
-          "Ce rangement a été refusé. Recharge la page : ton carnet n'est peut-être plus à jour.",
-        );
-        return false;
-      }
-      return true;
-    });
+    poserMesBoites(
+      document,
+      carnet,
+      decor,
+      async (pokemonId, vers) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "ranger", {
+          pokemonId,
+          ...vers,
+        }).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : le rangement a été refusé —", r?.status);
+          direLeSouci(
+            document,
+            "Ce rangement a été refusé. Recharge la page : ton carnet n'est peut-être plus à jour.",
+          );
+          return false;
+        }
+        return true;
+      },
+      //  ── LES ATTAQUES (0090, 0091) ───────────────────────────────
+      //
+      //  TROIS APPELS, ET ILS PASSENT TOUS PAR LE JETON : `ranger` est
+      //  déjà comme ça, et `utiliser_une_ct` comme `apprendre_une_
+      //  capacite` sont ouvertes à `authenticated`, pas à la clé
+      //  publiable. Un carnet ouvert sans session ne peut donc rien
+      //  écrire, et c'est la base qui le dit, pas l'écran.
+      {
+        utiliserUneCt: async (pokemonId, numero) => {
+          const r = await appelerAvecLeJeton(config, laissez.jeton, "utiliser_une_ct", {
+            pokemonId,
+            numero,
+          }).catch(() => null);
+          if (r === null || !r.ok) {
+            console.error("wm/carnet : la CT a été refusée —", r?.status);
+            return null;
+          }
+          return await r.json().catch(() => null);
+        },
+        apprendre: async (pokemonId, capaciteId, position) => {
+          const r = await appelerAvecLeJeton(
+            config,
+            laissez.jeton,
+            "apprendre_une_capacite",
+            { pokemonId, capaciteId, position },
+          ).catch(() => null);
+          if (r === null || !r.ok) {
+            console.error("wm/carnet : l'apprentissage a été refusé —", r?.status);
+            return false;
+          }
+          const dit = await r.json().catch(() => null);
+          return dit !== null && dit.appris === true;
+        },
+        //  ON RELIT LE CARNET ENTIER après une écriture : la CT a
+        //  quitté le sac, la capacité a changé de liste, et peut-être
+        //  qu'une autre case s'est libérée. Reconstituer tout ça dans
+        //  l'écran, c'est réécrire la base de tête.
+        relire: async () => {
+          const neuf = await lireLeCarnet(config, laissez.jeton, compte.id);
+          if (neuf === null || neuf === "panne") return null;
+          return avecLePseudoDuForum(neuf, compte);
+        },
+      },
+    );
     //  ÉCRIRE SE MONTE APRÈS LE DESSIN, et son échec ne doit pas
     //  emporter le carnet : un onglet qui ne se branche pas est un
     //  onglet vide, pas une page morte. Il le dit dans la console.

@@ -709,6 +709,30 @@ export async function poserLesCartes(
   //  celle-ci ne retienne, vérifié en la retirant le 2 novembre.
   if (parDresseur.size === 0) return 0;
 
+  //  ── ON DÉGRAISSE LES CARTES DÉJÀ COLLÉES ────────────────────────
+  //
+  //  « Y'a toujours trop d'espace sur la trainer card de Jake » —
+  //  1er décembre, et c'était vrai : CENT TRENTE `<br>` dans la carte
+  //  de `/t1021`, à dix-neuf pixels pièce.
+  //
+  //  Ils ne viennent pas de nous. Forumactif transforme chaque retour
+  //  à la ligne d'un message en `<br>`, et le code de la carte était
+  //  posé à la ligne. `degraisser` (`src/navigateur/carte-a-coller.ts`)
+  //  a réglé le cas des cartes POSTÉES DEPUIS ; celles d'avant gardent
+  //  leurs retours, et un message posté ne se repeint pas tout seul.
+  //
+  //  POURQUOI TOUS LES RETIRER SANS REGARDER : le code de la carte
+  //  n'en contient aucun. Il est fait de `div`, de `p`, de `ul` et de
+  //  `span`, et `degraisser` écrase de toute façon tout blanc en une
+  //  espace. Un `<br>` dans une carte est donc, sans exception, un
+  //  retour à la ligne du message — jamais un morceau de la carte.
+  //
+  //  Même raison que l'avatar de la 0088 : les cartes d'il y a six
+  //  mois se corrigent toutes seules, sans que personne réédite rien.
+  for (const c of cartes) {
+    for (const saut of c.querySelectorAll("br")) saut.remove();
+  }
+
   //  `pokedex-carnet.json` PÈSE 161 Ko, et il ne sert qu'aux cartes qui
   //  portent le bloc Pokédex. Celles d'avant le 1er décembre ne l'ont
   //  pas : on ne demande donc le fichier que si une carte de la page
