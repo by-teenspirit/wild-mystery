@@ -109,6 +109,29 @@ export function numeroDeDresseur(numero: number | null): string {
   return String(numero).padStart(4, "0");
 }
 
+/** Le titre du sujet, quand c'est LE JOUEUR qui poste sa carte.
+ *
+ *  « Il faudrait aussi pré-remplir le titre : Trainer Card de Jake
+ *  Dalziel » — 1er décembre, et ce sont ses mots.
+ *
+ *  ── POURQUOI CE N'EST PAS `titreDeLaCarte` DE L'APPLICATION ────────
+ *
+ *  `src/application/publier-les-cartes.ts` en a un autre — « Carte
+ *  dresseur — <pseudo> » — et son commentaire dit pourquoi on n'y
+ *  touche pas : « il sert aussi de filet anti-doublon, donc il doit
+ *  être STABLE : changer sa forme ferait recréer un sujet à chacun ».
+ *  C'est le chemin où la relève postait les cartes elle-même, et la
+ *  règle du projet l'a retiré : « aucun robot ne poste la fiche de son
+ *  personnage ». Le renommer casserait l'anti-doublon de l'ancien
+ *  chemin pour embellir le nouveau.
+ *
+ *  SANS PSEUDO, PAS DE « de » TOUT SEUL : un titre « Trainer Card
+ *  de » serait pire qu'un titre court. */
+export function titreDuSujet(pseudo: string): string {
+  const nom = pseudo.trim();
+  return nom === "" ? "Trainer Card" : `Trainer Card de ${nom}`;
+}
+
 function uneCaseLibre(): string {
   return `<li class="wm-tcard__pkmn wm-tcard__pkmn--libre">
         <span class="wm-tcard__sprite"></span>

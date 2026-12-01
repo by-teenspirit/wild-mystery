@@ -121,7 +121,7 @@ import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
-import { poserLeBoutonDeLaCarte } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
+import { guetterLeBoutonDeLaCarte } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
 
 const prefs = new Preferences(new StockageLocal());
 const coin = new CoinOutils(document, prefs);
@@ -877,7 +877,11 @@ async function poserLesEquipesDesMessages(): Promise<void> {
  *  joueur envoie. Aucun robot ne poste à sa place. */
 function poserLaCarteAEcrire(): void {
   if (RACINE === null) return;
-  poserLeBoutonDeLaCarte({
+  //  ON GUETTE L'ÉDITEUR. Il est monté par le script de Forumactif,
+  //  APRÈS nous : un seul essai au chargement ne trouvait rien et le
+  //  bouton n'arrivait jamais — « le message qui s'ouvre est vide »,
+  //  1er décembre. Même raison et même borne que `guetterLEditeur`.
+  guetterLeBoutonDeLaCarte({
     doc: document,
     arenes: async () => {
       const r = await fetch(`${RACINE}arenes.json`, { credentials: "omit" });

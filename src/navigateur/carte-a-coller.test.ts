@@ -14,6 +14,7 @@ import {
   arenesPourLaCarte,
   codeDeLaCarte,
   numeroDeDresseur,
+  titreDuSujet,
 } from "./carte-a-coller.ts";
 
 const ONZE: ArenePourLaCarte[] = [
@@ -205,5 +206,17 @@ Deno.test("UN FICHIER ILLISIBLE NE DONNE PAS UNE DEMI-CARTE", () => {
   //  script les allume, il ne les crée pas.
   for (const faux of [null, undefined, "", 42, {}, { arenes: "pas une liste" }]) {
     assertEquals(arenesPourLaCarte(faux), [], JSON.stringify(faux));
+  }
+});
+
+Deno.test("LE TITRE DU SUJET PORTE SES MOTS", () => {
+  //  « Il faudrait aussi pré-remplir le titre : Trainer Card de Jake
+  //  Dalziel » — 1er décembre. Le module posait le pseudo tout seul.
+  assertEquals(titreDuSujet("Jake Dalziel"), "Trainer Card de Jake Dalziel");
+  assertEquals(titreDuSujet("  Erin Kavanagh  "), "Trainer Card de Erin Kavanagh");
+  //  SANS PSEUDO, PAS DE « de » ORPHELIN : « Trainer Card de » se
+  //  lirait comme un titre coupé.
+  for (const rien of ["", "   "]) {
+    assertEquals(titreDuSujet(rien), "Trainer Card", JSON.stringify(rien));
   }
 });

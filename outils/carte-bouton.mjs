@@ -255,7 +255,11 @@ console.log("\n── ce qu'un clic écrit ──");
       places: (vu.code ?? "").split("wm-tcard__pkmn--libre").length - 1,
     },
   );
-  ok("le titre du sujet prend son pseudo", vu.titre === "Jake Dalziel", vu.titre);
+  ok(
+    "le titre du sujet est « Trainer Card de » plus son pseudo",
+    vu.titre === "Trainer Card de Jake Dalziel",
+    vu.titre,
+  );
   ok("le curseur part dans l'éditeur", vu.focus, "");
   //  AUCUN ROBOT NE POSTE : « le joueur clique, notre JavaScript écrit,
   //  le joueur envoie ». Le formulaire ne doit PAS être parti.
@@ -362,7 +366,11 @@ console.log("\n── venu du carnet : un seul clic ──");
     (vu.code ?? "").includes("data-wm-tcard") && (vu.code ?? "").includes(">Jake Dalziel<"),
     { debut: (vu.code ?? "").slice(0, 50) },
   );
-  ok("et le titre est posé", vu.titre === "Jake Dalziel", vu.titre);
+  ok(
+    "et le titre est posé en entier — « Trainer Card de Jake Dalziel »",
+    vu.titre === "Trainer Card de Jake Dalziel",
+    vu.titre,
+  );
   //  ET TOUJOURS RIEN D'ENVOYÉ. « Le joueur clique, notre JavaScript
   //  écrit, le joueur envoie » : un lien qui postait tout seul serait
   //  un robot qui poste à la place de quelqu'un.
@@ -389,6 +397,93 @@ console.log("\n── venu du carnet : un seul clic ──");
     vu.code === null && vu.bouton === true,
     vu,
   );
+  await p.close();
+}
+
+/*  ── L'ÉDITEUR ARRIVE APRÈS NOUS ───────────────────────────────────
+
+    « Le bouton s'affiche dans le carnet. Par contre, quand je clique
+    dessus, le message qui s'ouvre est vide. » — 1er décembre.
+
+    ET CE HARNAIS NE POUVAIT PAS LE VOIR. Sa page de rédaction définit
+    `window.jQuery` ET son faux SCEditor dans le HTML, donc AVANT que
+    le paquet soit injecté : l'éditeur était toujours là au premier
+    essai du module. Sur le vrai `/post`, SCEditor est monté par le
+    script de Forumactif, après nous — `editeurDeLaPage` rendait `null`,
+    le module sortait proprement, et personne ne repassait.
+
+    C'est la leçon des sprites, encore : un harnais qui sert d'avance la
+    pièce qui manque mesure parfaitement un chemin que personne ne
+    prend. Ici l'éditeur arrive en retard, comme sur le forum, et avec
+    une mutation du DOM — c'est elle que le guetteur attend.  */
+{
+  const sansEditeur = pageDeRedaction({ avecEditeur: false })
+    //  ON RETIRE AUSSI LE CONTENEUR : sur le vrai forum c'est son
+    //  arrivée qui mute le DOM, et le guetteur se réveille là-dessus.
+    .replace('<div class="sceditor-container"><iframe title="éditeur"></iframe></div>', "");
+  const { p, erreurs } = await monter({
+    url: "/post?f=45&mode=newtopic#wm-carte",
+    html: sansEditeur,
+  });
+
+  //  AVANT : RIEN. C'est l'état que Callista a vu.
+  const avant = await p.evaluate(() => ({
+    bouton: document.querySelector("[data-wm-carte-ecrire]") !== null,
+    code: globalThis.__ecritDansEditeur ?? null,
+  }));
+  ok(
+    "tant que l'éditeur n'est pas monté, le module ne pose rien",
+    avant.bouton === false && avant.code === null,
+    avant,
+  );
+
+  //  PUIS FORUMACTIF MONTE SON ÉDITEUR.
+  await p.evaluate(() => {
+    globalThis.__editeur = {
+      valeur: "",
+      focus: function () {
+        globalThis.__focus = true;
+      },
+      val: function (v) {
+        if (v === undefined) return this.valeur;
+        this.valeur = v;
+        globalThis.__ecritDansEditeur = v;
+        return this;
+      },
+    };
+    globalThis.jQuery = function () {
+      return {
+        sceditor: function () {
+          return globalThis.__editeur;
+        },
+      };
+    };
+    const bac = document.createElement("div");
+    bac.className = "sceditor-container";
+    bac.append(document.createElement("iframe"));
+    document.querySelector("#postingbox").append(bac);
+  });
+  await p.waitForTimeout(600);
+
+  const apres = await p.evaluate(() => ({
+    bouton: document.querySelector("[data-wm-carte-ecrire]") !== null,
+    code: globalThis.__ecritDansEditeur ?? null,
+    titre: document.querySelector('input[name="subject"]').value,
+    envoye: globalThis.__envoye,
+  }));
+  ok(
+    "dès qu'il est là, le bouton se pose et le code du carnet s'écrit",
+    apres.bouton === true && (apres.code ?? "").includes("data-wm-tcard") &&
+      (apres.code ?? "").includes(">Jake Dalziel<"),
+    { bouton: apres.bouton, debut: (apres.code ?? "").slice(0, 50) },
+  );
+  ok(
+    "et le titre arrive avec",
+    apres.titre === "Trainer Card de Jake Dalziel",
+    apres.titre,
+  );
+  ok("et rien n'a été envoyé", apres.envoye === false, String(apres.envoye));
+  ok("rien n'a crié", erreurs.length === 0, erreurs.join(" | "));
   await p.close();
 }
 
