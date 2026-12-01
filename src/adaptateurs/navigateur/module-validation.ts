@@ -47,7 +47,6 @@
 import { lireUneFiche } from "../../navigateur/fiche.ts";
 import {
   ceQuiManque,
-  type LigneDeValidation,
   lignesDeValidation,
   messageDeValidation,
 } from "../../navigateur/validation.ts";

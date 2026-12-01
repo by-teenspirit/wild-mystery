@@ -529,6 +529,15 @@ essai("`paliers_appliquer` passe au palier 3 à sept badges", async (url) => {
 essai("`menage_oublier_les_abandons` oublie l'abandon et garde le reste", async (url) => {
   const menage = new MenageSupabase(appelPsql({ url }));
 
+  //  `resultat` EST UN TABLEAU, et la clôture écrite ici doit lui
+  //  ressembler. Cette garniture portait `'{}'` depuis `0018`, quand
+  //  `resultat` était encore l'objet compté par `jsonb_object_agg`
+  //  (`0001`). Depuis `0086`, `appliquer_cloture` y met
+  //  `p->'versements'` — un tableau —, et le déclencheur `etoiler_a_la
+  //  _cloture` (`0063`) le parcourt avec `jsonb_array_elements`, qui
+  //  refuse un objet. Le cas tombait donc sur « cannot extract elements
+  //  from an object », pour une garniture fausse et pas pour le ménage.
+  //
   //  Trois sujets : un vieux jamais clos, un vieux CLOS, un récent.
   //  Le registre d'un sujet clos est FIGÉ par un déclencheur, donc on
   //  écrit d'abord et on clôt ensuite — l'ordre inverse est refusé, et
@@ -541,7 +550,7 @@ essai("`menage_oublier_les_abandons` oublie l'abandon et garde le reste", async 
        ('${ANNA}', 9102, 91021, 'croise', '{"especeId":27}', 'm3', now() - interval '95 days'),
        ('${ANNA}', 9103, 91031, 'croise', '{"especeId":28}', 'm4', now() - interval '2 days');
      insert into cloture (sujet_id, clos_le, resultat, code)
-       values (9102, now() - interval '94 days', '{}', 'k-menage');`,
+       values (9102, now() - interval '94 days', '[]'::jsonb, 'k-menage');`,
   );
 
   const fait = await menage.oublierLesAbandons();

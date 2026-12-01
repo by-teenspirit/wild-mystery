@@ -3194,6 +3194,7 @@ html:has(body.wm-sombre) {
   margin: 0 0 var(--wm-espace-24, 24px);
 }
 
+
 /*  ════════════════════════════════════════════════════════════════
     LES DEUX BARRES DE LIENS DE L'INDEX
 
@@ -9347,20 +9348,14 @@ html:has(body.wm-sombre) {
     sont la MÊME action, menée au même moment. Les trois modes ne sont
     pas un réglage de la recherche, ce sont trois pages. Les coller à
     la recherche laissait croire qu'ils la filtraient. */
-#modernbb .wm-membres__recherche {
-  order: 0;
-}
+#modernbb .wm-membres__recherche { order: 0; }
 
 /*  LE TRI COLLE À LA RECHERCHE. Il avait `margin-left: auto`, donc il
     partait au bord droit et les deux listes se retrouvaient loin du
     champ auquel elles s'appliquent. « Dernière visite et décroissant
     doivent être rapprochés de la recherche, à la même hauteur »,
     30 octobre. */
-#modernbb .wm-membres__tri {
-  order: 1;
-  flex: 3 1 0;
-  min-width: 0;
-}
+#modernbb .wm-membres__tri { order: 1; flex: 3 1 0; min-width: 0; }
 
 #modernbb .wm-membres__modes {
   order: 2;
@@ -9740,25 +9735,15 @@ html:has(body.wm-sombre) {
 
 /*  Les parts viennent de la maquette : 376 · 170 · 100 · 144 · 166 sur
     les 956 utiles d'une ligne de 998. */
-#modernbb .wm-membres__col--qui {
-  flex: 376 1 0;
-}
-#modernbb .wm-membres__col--rang {
-  flex: 170 1 0;
-}
-#modernbb .wm-membres__col--chiffre {
-  flex: 100 1 0;
-}
-#modernbb .wm-membres__col--date {
-  flex: 144 1 0;
-}
+#modernbb .wm-membres__col--qui     { flex: 376 1 0; }
+#modernbb .wm-membres__col--rang    { flex: 170 1 0; }
+#modernbb .wm-membres__col--chiffre { flex: 100 1 0; }
+#modernbb .wm-membres__col--date    { flex: 144 1 0; }
 /*  « Dernière visite » fait 166 et pas 144 : c'est le titre le plus
     long. Une CLASSE et pas `:last-of-type` — ce pseudo vise le dernier
     SPAN de la rangée, donc la colonne des liens, et les deux colonnes
     de date restaient à égalité sans que rien ne le dise. */
-#modernbb .wm-membres__col--vue {
-  flex: 166 1 0;
-}
+#modernbb .wm-membres__col--vue { flex: 166 1 0; }
 
 /*  ── LA COLONNE DES LIENS A UNE LARGEUR, ET C'EST OBLIGATOIRE ───────
 
@@ -9782,9 +9767,7 @@ html:has(body.wm-sombre) {
     capitales, coupé s'il dépasse. Les deux formes tiennent dans la
     même colonne, et la largeur reste FIXE — c'est elle qui garantit
     que l'en-tête tombe en face des valeurs. */
-#modernbb .wm-membres__col--liens {
-  flex: 0 0 92px;
-}
+#modernbb .wm-membres__col--liens { flex: 0 0 92px; }
 
 #modernbb .wm-membres__col--liens a {
   overflow: hidden;
@@ -10236,10 +10219,7 @@ html:has(body.wm-sombre) {
   border-bottom: 1px dotted var(--wm-bord-fin, #eadacd);
 }
 
-#modernbb .wm-groupe__ligne > .wm-groupe__cle {
-  order: 0;
-  flex: none;
-}
+#modernbb .wm-groupe__ligne > .wm-groupe__cle { order: 0; flex: none; }
 
 #modernbb .wm-groupe__ligne > .wm-groupe__valeur {
   order: 2;
@@ -12522,7 +12502,8 @@ body:has(#modernbb .wm-carnet) {
     `wm-defi__sous-titre` ouvre avec 24 px au-dessus, ce qui creusait
     un trou entre la barre du second niveau et son contenu — alors que
     le titre, lui, est masqué : il est devenu le bouton. */
-#modernbb .wm-sous-onglets--posee .wm-sous-onglets--imbriques [data-wm-sous-onglet] > .wm-paras:first-of-type {
+#modernbb .wm-sous-onglets--posee .wm-sous-onglets--imbriques
+  [data-wm-sous-onglet] > .wm-paras:first-of-type {
   margin-top: 0;
 }
 
@@ -22710,6 +22691,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 14%,
     var(--wm-fond-douce, #f3e1d2));
 }
+
 
 /* ── 8 · les actualités ───────────────────────────────────────────── */
 
@@ -37398,7 +37380,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     dans n'importe quel ordre. Le `:is()` à l'intérieur du `:has()`
     tire la spécificité à (1,3,3) — au-dessus du `width: 100%
     !important` écrit plus haut, et c'est voulu : il faut le battre. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
+#modernbb :is(.ucp-main, form[name="searchform"])
+  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
   /*  ── L'ÉTIQUETTE AU-DESSUS DE SON CHAMP, SANS UNE LIGNE DE JS ───
 
       « Il manque un écart entre la flèche qui va vers le bas et
@@ -37462,7 +37445,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     ne tienne plus, et un menu dont on ne lit pas l'option est pire
     qu'un menu trop long. Avec lui, ils passent à la ligne suivante
     avant de se serrer. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) :is(select, input[type="text"]) {
+#modernbb :is(.ucp-main, form[name="searchform"])
+  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"]))
+  :is(select, input[type="text"]) {
   /*  LE CHAMP REPREND SA VOIX : le `dd` porte maintenant le style
       d'étiquette pour que les nœuds de texte l'héritent, et il
       déteindrait sur les menus sans ça. */
@@ -42019,9 +42004,12 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 /*  `~` NE REGARDE QU'EN AVANT, et c'est pourquoi les trois radios sont
     les premiers enfants du bloc. */
-#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets > [for="wm-progression-paliers"],
-#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets > [for="wm-progression-missions"],
-#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets > [for="wm-progression-medailles"] {
+#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets
+  > [for="wm-progression-paliers"],
+#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets
+  > [for="wm-progression-missions"],
+#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets
+  > [for="wm-progression-medailles"] {
   border-color: var(--wm-fond-nuit, #3a2a22);
   background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);

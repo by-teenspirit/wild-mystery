@@ -207,6 +207,12 @@ essai("ELLE REND LE POKÉDEX, ET RIEN QUE CE QU'ON A DÉCIDÉ", async (url) => {
   );
   const lu = JSON.parse(await lireLaCarte(url, COMPTE_ELIOTT));
   assertEquals(Object.keys(lu).sort(), [
+    //  `avatar` S'AJOUTE LE 1er DÉCEMBRE (`0088`). L'image de la carte
+    //  est écrite dans le message au moment où on le poste, donc elle
+    //  ne suivait pas le changement d'avatar du carnet (`0085`). La
+    //  rendre ici la fait reposer à chaque lecture, y compris sur les
+    //  cartes collées il y a six mois.
+    "avatar",
     "badges",
     "equipe",
     "forumUserId",
@@ -339,12 +345,50 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
   //  Elle ne montre rien de personne : elle rend les personnages
   //  derrière le JETON de l'appelant, donc rien du tout pour `anon`,
   //  ce qui est vérifié juste en dessous.
+  //  ── LE RELEVÉ DU 1er DÉCEMBRE : DE CINQ À DOUZE ───────────────────
+  //
+  //  Ce compteur a sauté en montant les quatre-vingt-huit migrations :
+  //  QUINZE fonctions ouvertes au lieu de cinq. Dix nouvelles, dont
+  //  sept voulues et TROIS laissées ouvertes par le défaut de
+  //  PostgreSQL. `0089` referme les trois ; les sept qui restent sont
+  //  justifiées une par une ci-dessous, parce que la liste n'a de
+  //  valeur que si chaque nom a dû être défendu.
+  //
+  //  `combat_du_sujet` (0046), `defi_du_sujet` (0060) et
+  //  `pension_du_sujet` (0065) : la barre d'actions les appelle à
+  //  CHAQUE sujet, avec la clé publiable, pour savoir quels boutons
+  //  montrer. Elles ne rendent que l'état d'un sujet que l'appelant
+  //  est déjà en train de lire, et la part « à moi » qu'elles
+  //  contiennent se calcule depuis `auth_courant()` — donc vide pour
+  //  un invité.
+  //
+  //  `mon_combat` (0051) et `mon_sujet` (0054) : « mon » est la
+  //  garantie. Elles partent de la session, pas d'un identifiant
+  //  passé, et un invité n'a pas de session.
+  //
+  //  `medailles_du_joueur` (0072) et `repertoire` (0083) : elles
+  //  servent des pages que le forum montre déjà à tout le monde — le
+  //  profil et le bottin. Les fermer à `anon` cacherait le répertoire
+  //  aux invités, ce qui est le contraire de ce qu'on veut.
+  //
+  //  Celles que `0089` a refermées, et pourquoi elles n'ont rien à
+  //  faire ici : `ouvrir_une_pension` et `fermer_une_pension` CROIENT
+  //  le `joueurId` qu'on leur passe — ouvertes, n'importe qui ouvrait
+  //  une pension au nom d'un autre ou fermait la sienne ; `est_staff`
+  //  demande un jeton par nature, et le panneau le lui donne.
   assertEquals(vu.split("\n").map((l) => l.trim()).filter((l) => l !== ""), [
     "carnet",
     "carnet_reclamer",
     "carte_dresseur",
+    "combat_du_sujet",
+    "defi_du_sujet",
     "joueur_courant",
+    "medailles_du_joueur",
     "mes_joueurs",
+    "mon_combat",
+    "mon_sujet",
+    "pension_du_sujet",
+    "repertoire",
   ]);
 
   const pourAnon = await psql(
