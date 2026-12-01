@@ -2,8 +2,8 @@
   "lisezMoi": "Les CT d'Épée/Bouclier : leur numéro, la capacité qu'elles enseignent, ce qu'elles font et leur prix. DÉRIVÉ des tables de PokéAPI par outils/ct.py — le prix vient de items.csv sans retouche. Les capacités de STATUT y sont, contrairement à data/capacites.json : une liste de CT à trous serait illisible. « estOffensive » dit lesquelles le combat sait résoudre. NE PAS MODIFIER À LA MAIN.",
   "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv, version_group 20",
   "compte": 100,
-  "offensives": 71,
-  "statut": 29,
+  "offensives": 69,
+  "sansPuissance": 31,
   "prixMin": 1000,
   "prixMax": 100000,
   "ct": [
@@ -499,7 +499,7 @@
       "precision": 100,
       "pp": 10,
       "prix": 1000,
-      "estOffensive": true
+      "estOffensive": false
     },
     {
       "numero": 38,
@@ -785,7 +785,7 @@
       "precision": 100,
       "pp": 10,
       "prix": 100000,
-      "estOffensive": true
+      "estOffensive": false
     },
     {
       "numero": 60,

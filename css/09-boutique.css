@@ -86,6 +86,22 @@
   white-space: nowrap;
 }
 
+/*  LA MENTION DES CT INERTES, ajoutée le 1er décembre. Trente et une
+    des cent machines enseignent une capacité que le combat ne sait pas
+    encore résoudre : la ligne le dit plutôt que de les cacher, sinon
+    la numérotation aurait des trous que personne ne saurait expliquer.
+
+    Elle passe APRÈS le prix et à la ligne quand la place manque : le
+    prix doit rester collé au bord droit, c'est lui qu'on compare d'une
+    ligne à l'autre. */
+#modernbb .wm-boutique__inerte {
+  flex: 1 0 100%;
+  order: 9;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 0.82em;
+  font-style: italic;
+}
+
 /*  Un article pris se voit par son BORD GAUCHE, pas par un fond : le
     fond porte déjà la zébrure, et empiler les deux rendrait une ligne
     paire prise indiscernable d'une ligne impaire ordinaire. */

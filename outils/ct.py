@@ -39,6 +39,11 @@ Elles sortent donc toutes, avec leur catégorie. `estOffensive` dit
 lesquelles le combat sait résoudre aujourd'hui : c'est au jeu de décider
 s'il vend les autres, et ce fichier ne tranche pas à sa place.
 
+Et la mesure est LA PUISSANCE, pas la catégorie. Deux CT rangées en
+« physique » n'en ont aucune — Baston, dont la puissance dépend du
+nombre de pokémon de l'équipe, et Dégommage, dont elle dépend de
+l'objet tenu. Rhode ne modélise ni l'un ni l'autre.
+
 PAS DE SPRITE D'OBJET ICI
 ──────────────────────────
 Dans les jeux, une CT est un disque de la couleur de son type — il n'y
@@ -121,6 +126,11 @@ def construire():
             sans_nom.append(int(capacite["id"]))
             continue
         categorie = CATEGORIES[classes[int(capacite["damage_class_id"])]]
+        #  `null` ET PAS `0` : zéro de puissance se lit comme « frappe
+        #  pour rien », et une capacité sans puissance ne frappe pas du
+        #  tout — soit elle ne fait pas de dégâts, soit sa puissance se
+        #  calcule à partir d'une chose que Rhode n'a pas.
+        puissance = int(capacite["power"]) if capacite["power"] else None
         editions = phrases.get(int(capacite["id"]), {})
         effet = next((editions[e] for e in EDITIONS_DU_TEXTE if e in editions), None)
         if effet is None:
@@ -137,16 +147,21 @@ def construire():
             "type": types[int(capacite["type_id"])],
             "categorie": categorie,
             "effet": effet,
-            #  `null` ET PAS `0` POUR UNE CAPACITÉ DE STATUT : zéro de
-            #  puissance se lit comme « frappe pour rien », et une
-            #  capacité de statut ne frappe pas du tout.
-            "puissance": int(capacite["power"]) if capacite["power"] else None,
+            "puissance": puissance,
             "precision": int(capacite["accuracy"]) if capacite["accuracy"] else None,
             "pp": int(capacite["pp"]) if capacite["pp"] else None,
             "prix": int(objet["cost"]),
-            #  CE QUE LE COMBAT SAIT RÉSOUDRE AUJOURD'HUI. Voir
-            #  l'en-tête : le fichier ne décide pas de ce qu'on vend.
-            "estOffensive": categorie != "statut",
+            #  CE QUE LE COMBAT SAIT RÉSOUDRE AUJOURD'HUI, et la
+            #  mesure n'est PAS la catégorie : c'est la puissance.
+            #
+            #  Baston (CT37) et Dégommage (CT59) sont rangées en
+            #  « physique » et n'ont pourtant aucune puissance chez
+            #  PokéAPI, parce qu'elle dépend d'une chose que Rhode ne
+            #  modélise pas — le nombre de pokémon de l'équipe pour
+            #  l'une, l'objet tenu pour l'autre. Les compter comme
+            #  offensives aurait mis en rayon deux attaques qui
+            #  frappent pour zéro.
+            "estOffensive": puissance is not None and puissance > 0,
         })
 
     sortie.sort(key=lambda c: c["numero"])
@@ -169,29 +184,172 @@ def construire():
         "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv, version_group 20",
         "compte": len(sortie),
         "offensives": offensives,
-        "statut": len(sortie) - offensives,
+        "sansPuissance": len(sortie) - offensives,
         "prixMin": min(c["prix"] for c in sortie),
         "prixMax": max(c["prix"] for c in sortie),
         "ct": sortie,
     }
 
 
+#  ── QUI PEUT APPRENDRE QUOI ─────────────────────────────────────────
+#
+#  « Donner à son pokémon s'il est apte ou non » — l'aptitude est donc
+#  une donnée, pas une permission qu'on accorde au clic.
+#
+#  ON LA PREND DANS TOUTES LES ÉDITIONS, et pas seulement dans
+#  Épée/Bouclier d'où sortent les cent CT. Épée/Bouclier ne connaît que
+#  606 des 955 espèces de Rhode : s'en tenir à cette édition dirait à
+#  trois cent cinquante joueurs « ton pokémon n'apprend aucune CT »,
+#  pour une raison qui ne tient qu'au Pokédex d'un jeu de 2019.
+#
+#  La question posée est donc : CETTE ESPÈCE A-T-ELLE DÉJÀ APPRIS CETTE
+#  CAPACITÉ PAR MACHINE, dans un jeu, un jour. 947 espèces sur 955
+#  répondent oui au moins une fois, avec une vingtaine de CT chacune en
+#  médiane. Les huit qui n'en apprennent aucune sont celles qui n'en
+#  apprennent vraiment aucune — Métamorph, Zarbi, Queulorior, les
+#  cocons —, et c'est une règle de jeu, pas un trou de données.
+PAR_MACHINE = "4"
+
+#  Les identifiants des objets-CT. 991000 + le numéro : la plage 990xxx
+#  est celle du catalogue (`data/objets.json`), et les deux ne doivent
+#  jamais se croiser — `outils/fossiles.py` dit déjà pourquoi.
+OBJET_BASE = 991000
+
+
+def aptitudes(cartes):
+    """espèce -> les numéros de CT qu'elle sait apprendre, triés."""
+    fiches = json.loads((R / "data/especes-fiches.json").read_text())["fiches"]
+    nos = {int(k) for k in fiches}
+    numero_de = {c["capaciteId"]: c["numero"] for c in cartes}
+
+    par_espece: dict[int, set[int]] = {}
+    for ligne in lire("pokemon_moves"):
+        if ligne["pokemon_move_method_id"] != PAR_MACHINE:
+            continue
+        espece = int(ligne["pokemon_id"])
+        if espece not in nos:
+            continue
+        numero = numero_de.get(int(ligne["move_id"]))
+        if numero is not None:
+            par_espece.setdefault(espece, set()).add(numero)
+    return {str(e): sorted(par_espece[e]) for e in sorted(par_espece)}
+
+
+def sql(cartes, apprend):
+    """Le seed : les capacités, les objets, le lien, et l'aptitude."""
+    def texte(s):
+        return "'" + s.replace("'", "''") + "'"
+
+    capacites = ",\n".join(
+        f"  ({c['capaciteId']}, {texte(c['nom'])}, {texte(c['type'])}, "
+        f"{c['puissance'] or 0}, {c['pp'] or 0}, {c['precision'] or 100}, "
+        f"{texte(c['categorie'])})"
+        for c in cartes
+    )
+    def nom_dobjet(c):
+        #  « CT17 — Abri » et pas « Abri » seul : dans un sac, dans un
+        #  message de boutique et dans une ligne de registre, c'est le
+        #  NUMÉRO que les joueurs se disent entre eux.
+        return texte(f"CT{c['numero']:02d} — {c['nom']}")
+
+    objets = ",\n".join(
+        f"  ({OBJET_BASE + c['numero']}, 'tm{c['numero']:02d}', {nom_dobjet(c)}, "
+        f"'ct', {c['prix']}, true)"
+        for c in cartes
+    )
+    liens = ",\n".join(
+        f"  ({OBJET_BASE + c['numero']}, {c['numero']}, {c['capaciteId']})" for c in cartes
+    )
+    couples = [(e, n) for e, ns in apprend.items() for n in ns]
+    aptitude = ",\n".join(f"  ({e}, {n})" for e, n in couples)
+
+    return f"""--  DÉRIVÉ DE data/ct.json ET data/ct-par-espece.json — NE PAS
+--  MODIFIER À LA MAIN. Régénérer avec : python3 outils/ct.py
+--
+--  Quatre tables, dans l'ordre où elles se tiennent : les capacités
+--  que les CT enseignent, les cent objets, le lien objet → capacité,
+--  puis qui peut apprendre quoi.
+--
+--  `on conflict do update` partout : ce fichier se rejoue à chaque
+--  déploiement et ne doit rien vider — un sac qui contient une CT
+--  pointe sur ces lignes.
+--
+--  `overriding system value` : `objet.id` est
+--  `generated always as identity`. Même raison que le catalogue, et
+--  la séquence n'est pas déplacée (migration 0010).
+
+insert into capacite (id, nom, type, puissance, pp, "precision", categorie)
+values
+{capacites}
+on conflict (id) do update set
+  nom = excluded.nom, type = excluded.type, puissance = excluded.puissance,
+  pp = excluded.pp, "precision" = excluded."precision",
+  categorie = excluded.categorie;
+
+insert into objet (id, slug, nom, famille, prix, en_vente)
+overriding system value values
+{objets}
+on conflict (id) do update set
+  slug = excluded.slug, nom = excluded.nom, famille = excluded.famille,
+  prix = excluded.prix, en_vente = excluded.en_vente;
+
+insert into ct (objet_id, numero, capacite_id)
+values
+{liens}
+on conflict (objet_id) do update set
+  numero = excluded.numero, capacite_id = excluded.capacite_id;
+
+--  L'APTITUDE SE REMPLACE EN ENTIER. Une ligne retirée en amont doit
+--  disparaître ici : garder une aptitude périmée laisserait une CT
+--  apprenable par une espèce qui ne l'apprend plus.
+delete from ct_espece;
+insert into ct_espece (espece_id, numero)
+values
+{aptitude}
+on conflict do nothing;
+"""
+
+
 def main() -> None:
     attendu = construire()
-    f = R / "data/ct.json"
-    texte = json.dumps(attendu, ensure_ascii=False, indent=2) + "\n"
+    apprend = aptitudes(attendu["ct"])
+    par_espece = {
+        "lisezMoi": (
+            "Les numéros de CT que chaque espèce sait apprendre. DÉRIVÉ des "
+            "tables de PokéAPI par outils/ct.py : « apprise par machine dans "
+            "au moins une édition ». Les espèces absentes n'en apprennent "
+            "aucune — c'est une règle de jeu, pas un trou. NE PAS MODIFIER À "
+            "LA MAIN."
+        ),
+        "_cle": "L'identifiant d'espèce de data/especes-fiches.json.",
+        "especes": len(apprend),
+        "apprend": apprend,
+    }
+
+    fichiers = {
+        R / "data/ct.json": json.dumps(attendu, ensure_ascii=False, indent=2) + "\n",
+        R / "data/ct-par-espece.json": json.dumps(par_espece, ensure_ascii=False, indent=1)
+        + "\n",
+        R / "supabase/seeds/ct.sql": sql(attendu["ct"], apprend),
+    }
+
     if "--verifier" in sys.argv:
-        if not f.exists() or f.read_text() != texte:
-            print("data/ct.json n'est pas à jour : python3 outils/ct.py")
+        faux = [f.name for f, t in fichiers.items() if not f.exists() or f.read_text() != t]
+        if faux:
+            print(f"pas à jour ({', '.join(faux)}) : python3 outils/ct.py")
             raise SystemExit(1)
         print(f"   CT : {attendu['compte']} machines, d'accord avec PokéAPI")
         return
-    f.write_text(texte)
+
+    for f, t in fichiers.items():
+        f.write_text(t)
+    couples = sum(len(v) for v in apprend.values())
     print(
         f"   CT : {attendu['compte']} écrites dans data/ct.json "
-        f"({attendu['offensives']} offensives, {attendu['statut']} de statut, "
+        f"({attendu['offensives']} offensives, {attendu['sansPuissance']} sans puissance, "
         f"de {attendu['prixMin']} à {attendu['prixMax']} ₽)"
     )
+    print(f"   CT : {len(apprend)} espèces aptes, {couples} couples espèce/CT")
 
 
 if __name__ == "__main__":

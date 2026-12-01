@@ -192,11 +192,15 @@ const pose = await p.evaluate(() => {
 });
 dire("le bloc est équipé", pose !== null);
 dire(
-  "TRENTE-QUATRE LIGNES, SOIXANTE-HUIT BOUTONS",
-  pose?.lignes === 34 && pose?.paires === 68,
+  //  CENT TRENTE-QUATRE DEPUIS LE 1er DÉCEMBRE : les trente-quatre du
+  //  catalogue, plus les cent CT. Le chiffre est écrit en toutes
+  //  lettres pour qu'on le relise quand il change — c'est le seul
+  //  endroit qui dit combien de lignes le message doit porter.
+  "CENT TRENTE-QUATRE LIGNES, DEUX CENT SOIXANTE-HUIT BOUTONS",
+  pose?.lignes === 134 && pose?.paires === 268,
   JSON.stringify({ lignes: pose?.lignes, boutons: pose?.paires }),
 );
-dire("un compteur par ligne", pose?.comptes === 34, `${pose?.comptes}`);
+dire("un compteur par ligne", pose?.comptes === 134, `${pose?.comptes}`);
 dire("la barre de validation est à la fin du bloc", pose?.barreALaFin === true);
 dire(
   "et la note dit que rien ne part sans le joueur",
@@ -341,7 +345,7 @@ const sans = await seul.evaluate(() => ({
 }));
 dire(
   "PAS DE FORMULAIRE, PAS DE BOUTONS — et le catalogue est entier",
-  sans.boutons === 0 && sans.barre === false && sans.lignes === 34 && sans.prix === "200 ₽",
+  sans.boutons === 0 && sans.barre === false && sans.lignes === 134 && sans.prix === "200 ₽",
   JSON.stringify(sans),
 );
 await seul.close();
@@ -421,6 +425,13 @@ const oeil = await p.evaluate(() => {
           fond(document.querySelector(".wm-boutique__note")),
         ),
       ],
+      [
+        "inerte",
+        rapport(
+          getComputedStyle(document.querySelector(".wm-boutique__inerte")).color,
+          fond(document.querySelector(".wm-boutique__inerte")),
+        ),
+      ],
     ],
   };
 });
@@ -484,6 +495,7 @@ const sombre = await p.evaluate(() => {
     ".wm-boutique__prix",
     ".wm-boutique__valider",
     ".wm-boutique__note",
+    ".wm-boutique__inerte",
   ].map((s) => {
     const e = document.querySelector(s);
     return [s.replace(".wm-boutique__", ""), rapport(getComputedStyle(e).color, fond(e))];

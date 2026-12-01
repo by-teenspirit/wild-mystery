@@ -912,10 +912,15 @@ else
   # qui bouge sans que la page suive, et la page ment — sans casser.
   # C'est exactement le cas que la règle 9 décrit pour l'index des
   # espèces, appliqué à du HTML.
+  #
+  # `ct.py` écrit TROIS fichiers d'un coup — data/ct.json,
+  # data/ct-par-espece.json et supabase/seeds/ct.sql — et un seed
+  # retouché à la main se verrait au prochain déploiement, pas avant.
   for outil in pokedex-de-rhode pokedex-ids faune-par-zone butin zones pokedex-carnet \
                minifier-le-code annexe-contexte annexe-carte annexe-arenes annexe-groupes \
                annexe-personnages \
                annexe-credits \
+               ct \
                equipes-de-champions hors-nature; do
     if ! python3 "outils/$outil.py" --verifier; then
       gronde "outils/$outil.py --verifier refuse : un fichier dérivé a été modifié à la main"

@@ -99,6 +99,7 @@ def carte(ct):
     return (
         f'<article class="ct" data-type="{ct["type"]}" '
         f'data-categorie="{ct["categorie"]}" data-prix="{ct["prix"]}" '
+        f'data-offensive="{"oui" if ct["estOffensive"] else "non"}" '
         f'data-numero="{ct["numero"]}" '
         f'data-cherche="{html.escape(ct["nom"].lower())} ct{ct["numero"]:02d}">'
         f"{disque(ct)}"
@@ -145,7 +146,7 @@ def construire():
         "grille": grille,
         "compte": str(donnees["compte"]),
         "offensives": str(offensives),
-        "statut": str(donnees["compte"] - offensives),
+        "inertes": str(donnees["compte"] - offensives),
         "prix_min": chiffre(donnees["prixMin"]),
         "prix_max": chiffre(donnees["prixMax"]),
     }
@@ -402,7 +403,7 @@ body {
     <ul class="repere">
       <li><b>@@compte@@</b> machines</li>
       <li><b>@@offensives@@</b> offensives</li>
-      <li><b>@@statut@@</b> de statut</li>
+      <li><b>@@inertes@@</b> que le combat ne résout pas encore</li>
       <li>de <b>@@prix_min@@ ₽</b> à <b>@@prix_max@@ ₽</b></li>
     </ul>
   </header>
@@ -420,7 +421,7 @@ body {
     </select>
     <div class="filtres">
       <button type="button" class="filtre filtre--tous" data-filtre="tous" aria-pressed="true">Tous</button>
-      <button type="button" class="filtre filtre--tous" data-filtre="statut">Statut seulement</button>
+      <button type="button" class="filtre filtre--tous" data-filtre="inertes">Inertes en combat</button>
       @@filtres@@
     </div>
   </div>
@@ -470,7 +471,7 @@ body {
     var vus = 0;
     cartes.forEach(function (c) {
       var passeType = choix === 'tous'
-        || (choix === 'statut' ? c.dataset.categorie === 'statut' : c.dataset.type === choix);
+        || (choix === 'inertes' ? c.dataset.offensive === 'non' : c.dataset.type === choix);
       var passeMot = mot === '' || c.dataset.cherche.replace(/\\s+/g, '').indexOf(mot) !== -1;
       c.hidden = !(passeType && passeMot);
       if (!c.hidden) vus++;

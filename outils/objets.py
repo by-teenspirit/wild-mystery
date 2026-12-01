@@ -33,6 +33,11 @@ SEED = RACINE / "supabase" / "seeds" / "objets.sql"
 
 ORDRE_DES_FAMILLES = ["ball", "soin", "statut", "rappel", "evolution", "tenu"]
 
+#  La base des identifiants d'objet-CT. La même constante est nommée
+#  `OBJET_BASE` dans `outils/ct.py`, qui sème les lignes : les deux
+#  doivent dire 991000, et le contrat des CT le vérifie en base.
+OBJET_CT = 991000
+
 TITRES = {
     "ball": "Les Balls",
     "soin": "Les soins",
@@ -240,12 +245,59 @@ def en_forum(tous: list[dict]) -> str:
                 f'<span class="wm-boutique__prix">{o["prix"]} ₽</span></li>'
             )
         out.append("</ul>")
+    out.extend(rayon_des_ct())
     out.append(
         "<p><i>Les prix sont relus par le serveur au moment de facturer : "
         "ce qui est écrit ici est indicatif, c'est la base qui fait foi.</i></p>",
     )
     out.append("</div>")
     return "\n".join(out) + "\n"
+
+
+def rayon_des_ct():
+    """Le rayon des cent CT, pour le même message.
+
+    POURQUOI ICI, ET PAS DANS UN SECOND MESSAGE : « faut pouvoir aussi
+    acheter les CT dans la boutique », et la boutique est un sujet. Deux
+    messages voudraient dire deux paniers, deux boutons « Commander » et
+    deux totaux — le module lit UN bloc `.wm-boutique`.
+
+    LES IDENTIFIANTS VIENNENT DE `data/ct.json`, par la même règle que
+    le reste du catalogue : 991000 + le numéro, et `outils/ct.py` sème
+    les mêmes. Deux calculs du même identifiant, c'est déjà un de trop —
+    celui-ci est le seul endroit où il se recalcule, et la constante est
+    nommée des deux côtés.
+    """
+    fichier = RACINE / "data" / "ct.json"
+    if not fichier.exists():
+        return []
+    cartes = json.loads(fichier.read_text(encoding="utf-8"))["ct"]
+    out = [
+        '<h3 class="wm-boutique__famille">Les CT</h3>',
+        "<p>Une CT enseigne une capacité à un Pokémon qui sait l'apprendre, "
+        "et elle se consomme. Toutes les espèces n'apprennent pas tout : "
+        "votre carnet vous dit lesquelles passent sur lequel de vos Pokémon.</p>",
+        '<ul class="wm-boutique__liste">',
+    ]
+    for c in cartes:
+        #  LE MOT « inerte » EST ÉCRIT, et c'est volontaire. Trente et
+        #  une de ces machines enseignent une capacité que le combat de
+        #  Rhode ne sait pas encore résoudre. Les vendre sans le dire
+        #  serait vendre un bouton qui n'agit pas ; le dire, c'est
+        #  vendre une capacité qui agira.
+        note = (
+            ""
+            if c["estOffensive"]
+            else ' <span class="wm-boutique__inerte">(sans effet en combat '
+            "pour l'instant)</span>"
+        )
+        out.append(
+            f'<li data-wm-objet="{OBJET_CT + c["numero"]}">'
+            f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span> '
+            f'<span class="wm-boutique__prix">{c["prix"]} ₽</span>{note}</li>'
+        )
+    out.append("</ul>")
+    return out
 
 
 def main() -> int:

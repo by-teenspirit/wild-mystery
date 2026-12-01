@@ -39,7 +39,21 @@ const PGURL = Deno.env.get("CONTRAT_PGURL");
 const MOI = "eeee8787-0000-0000-0000-000000000001";
 const AUTH = "eeee8787-0000-0000-0000-0000000000a1";
 const COMPTE = 98701;
-const ABSOL = 359;
+/** UNE ESPÈCE À NOUS, numérotée au-delà de 90 000, pour la même raison
+ *  que les capacités juste en dessous.
+ *
+ *  Elle a d'abord été le vrai Absol (359). Ça tenait tant que le CI
+ *  montait les migrations sans semer le catalogue : la table
+ *  `espece_capacite` était vide, et l'Absol d'ici n'apprenait QUE les
+ *  cinq capacités d'essai. Depuis que le CI sème (1er décembre, pour
+ *  l'aptitude aux CT), le vrai Absol en apprend quarante de plus, et
+ *  `apprendre_en_montant` les posait dans les cases avant d'arriver
+ *  aux nôtres — case 4 occupée par Danse-Lames.
+ *
+ *  Un décor qui dépend de ce qu'une VRAIE espèce apprend n'éprouve
+ *  plus la règle qu'il vise. Celle-ci n'apprend que ce qu'on lui
+ *  donne. */
+const ABSOL = 98700;
 /** L'Absol de l'essai, identifiant fixe pour que le décor se nettoie. */
 const SIEN = "eeee8787-0000-0000-0000-0000000000f1";
 /** Cinq capacités à cinq niveaux : 1, 5, 9, 13 et 24. La cinquième est
@@ -90,7 +104,7 @@ async function decor(url: string): Promise<void> {
      delete from espece_capacite where capacite_id in (${CAPS.join(",")});
 
      insert into espece (id, nom_fr, types, stade, pv_base, att_base, def_base, capture_base)
-       values (${ABSOL}, 'Absol', array['tenebres'], 1, 65, 130, 60, 30)
+       values (${ABSOL}, 'Absol d''essai', array['tenebres'], 1, 65, 130, 60, 30)
        on conflict (id) do nothing;
      ${caps}
 
