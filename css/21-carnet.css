@@ -1228,6 +1228,23 @@
   margin-bottom: var(--wm-espace-4, 4px);
 }
 
+/*  ── LES PRÉCISIONS, SOUS « BON À SAVOIR » ─────────────────────────
+
+    « La partie "ce que le compteur compte", mets dans le "?" sinon.
+    Enlève-le de la page. » — 1er décembre.
+
+    MÊME FORME QUE LES GESTES, EN PLUS DOUX : ce ne sont pas des choses
+    à faire, et la couleur le dit sans qu'on ait à l'écrire. */
+#modernbb .wm-aide__precisions {
+  margin: 0;
+  padding-left: var(--wm-espace-18, 18px);
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-aide__precisions li {
+  margin-bottom: var(--wm-espace-4, 4px);
+}
+
 /*  LA CAPTURE EST UN BONUS. Elle arrive en différé, elle ne dépasse
     jamais la colonne, et si elle manque le texte au-dessus dit tout —
     une aide qui dépend d'une image est une aide qui tombe en panne. */
@@ -1769,22 +1786,9 @@
   color: var(--wm-texte-pale);
 }
 
-#modernbb .wm-ecrire__regles {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding: 0;
-  font-size: var(--wm-taille-normal, 13.5px);
-  line-height: 1.55;
-  color: var(--wm-texte-doux);
-  list-style: none;
-}
-
-#modernbb .wm-ecrire__regles b {
-  display: block;
-  color: var(--wm-texte-corps);
-}
+/*  `wm-ecrire__regles` EST PARTIE LE 1er DÉCEMBRE avec son bloc : les
+    quatre règles du compteur vivent maintenant dans l'aide, sous
+    « Bon à savoir » (`wm-aide__precisions`, plus haut). */
 
 #modernbb .wm-ecrire__invisible {
   position: absolute;

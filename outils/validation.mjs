@@ -161,16 +161,22 @@ console.log("\n── le bouton se montre, et à qui ──");
   const p = await monter(pageDuSujet({ niveau: 1 }));
   const vu = await p.evaluate(() => ({
     bouton: document.querySelector("[data-wm-valider]") !== null,
-    panneauCache: document.querySelector("[data-wm-valider-panneau]")?.hidden,
-    dit: document.querySelector(".wm-valider__dit")?.textContent?.trim(),
+    //  ── LE PANNEAU A ÉTÉ RETIRÉ LE 1er DÉCEMBRE ──────────────────
+    //
+    //  « Enlève aussi le bloc que tu as fait. Le texte est directement
+    //  dans le bloc d'édition, c'est mieux. » Deux clics et un champ
+    //  pour une phrase qu'on tape mieux dans l'éditeur. Ce contrôle
+    //  garde son absence : un panneau qui reviendrait « pour montrer
+    //  ce qui manque » referait le détour qu'on vient de supprimer.
+    panneau: document.querySelectorAll("[data-wm-valider-panneau]").length,
+    champ: document.querySelectorAll("[data-wm-valider-mot]").length,
+    second: document.querySelectorAll("[data-wm-valider-ecrire]").length,
   }));
   ok("le staff voit le bouton", vu.bouton, vu);
-  ok("et le panneau est replié au départ", vu.panneauCache === true, vu);
-  //  CE QUE LA FICHE NE DIT PAS EST ANNONCÉ AVANT D'ÉCRIRE.
   ok(
-    "ce qui manque est dit d'avance",
-    typeof vu.dit === "string" && vu.dit.length > 0,
-    vu.dit,
+    "et il n'y a plus ni panneau, ni champ, ni second bouton",
+    vu.panneau === 0 && vu.champ === 0 && vu.second === 0,
+    JSON.stringify(vu),
   );
   await p.close();
 }
@@ -206,9 +212,8 @@ console.log("\n── le bouton se montre, et à qui ──");
 console.log("\n── le message écrit ──");
 {
   const p = await monter(pageDuSujet({ niveau: 1 }));
+  //  UN SEUL CLIC, DEPUIS LE 1er DÉCEMBRE.
   await p.click("[data-wm-valider]");
-  await p.fill("[data-wm-valider-mot]", "Bienvenue parmi nous !");
-  await p.click("[data-wm-valider-ecrire]");
   await p.waitForTimeout(200);
   const vu = await p.evaluate(() => ({
     ecrit: globalThis.__ecritDansEditeur,
@@ -223,7 +228,9 @@ console.log("\n── le message écrit ──");
   //  staff ne recape pas. Ce contrôle garde cette brièveté, qui est
   //  exactement ce qui se reperd tout seul.
   ok("le message ne recense pas", !e.includes("Pêcheur") && !e.includes("Malosse"), e);
-  ok("le mot du staff y est", e.includes("Bienvenue parmi nous !"), e);
+  //  PLUS DE MOT DU STAFF DANS LE CODE ÉCRIT : il se tape dans
+  //  l'éditeur, à côté, où il se relit en contexte.
+  ok("et rien n'a été inventé à la place du mot du staff", !e.includes("undefined"), e);
   //  LE BLOC, EN TOUTES LETTRES : c'est lui que la relève lira.
   ok("le bloc est écrit en clair", e.includes("[[WM-ACTION:valider]]"), e.slice(-80));
   //  ET RIEN N'EST PARTI. « Aucun robot ne poste » : le staff relit et
@@ -244,7 +251,6 @@ console.log("\n── le message écrit ──");
   //  choix.
   const p = await monter(pageDuSujet({ niveau: 1 }));
   await p.click("[data-wm-valider]");
-  await p.click("[data-wm-valider-ecrire]");
   await p.waitForTimeout(200);
   const vu = await p.evaluate(() => ({
     ecrit: globalThis.__ecritDansEditeur ?? "",
@@ -255,9 +261,9 @@ console.log("\n── le message écrit ──");
     vu.ecrit.includes("[[WM-ACTION:valider]]"),
     vu.ecrit,
   );
-  //  LA FICHE DE CE HARNAIS EST COMPLÈTE, donc le panneau doit dire
-  //  que tout va bien. Un panneau qui crie au trou sur une fiche
-  //  pleine serait pire qu'un silence : on cesserait de le lire.
+  //  LA FICHE DE CE HARNAIS EST COMPLÈTE, donc la ligne de résultat
+  //  doit dire que tout va bien. Un message qui crie au trou sur une
+  //  fiche pleine serait pire qu'un silence : on cesserait de le lire.
   ok(
     "et l'état de la fiche est annoncé",
     /relis/i.test(vu.resultat),
@@ -288,17 +294,14 @@ console.log("\n── la mise en page tient ──");
       return 0.2126 * r + 0.7152 * v + 0.0722 * b;
     };
     const b = document.querySelector("[data-wm-valider]");
-    const champ = document.querySelector("[data-wm-valider-mot]");
     const cs = getComputedStyle(b);
     const [x, y] = [lum(cs.color), lum(cs.backgroundColor)];
     return {
       bouton: Math.round(b.getBoundingClientRect().height),
-      champ: Math.round(champ.getBoundingClientRect().height),
       contraste: Math.round(100 * ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))) / 100,
     };
   });
   ok("le bouton fait 44 px de haut", mesure.bouton >= 32, mesure);
-  ok("le champ aussi", mesure.champ >= 44, mesure);
   ok(`le bouton se lit : ${mesure.contraste}`, mesure.contraste >= 4.5, mesure);
 
   for (const largeur of [1100, 390]) {

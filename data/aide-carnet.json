@@ -24,7 +24,13 @@
         "Lance une session quand tu veux écrire d'affilée : tu choisis la durée, le carnet compte.",
         "Le mode sans distraction vide l'écran autour du texte. On en sort par Échap."
       ],
-      "capture": "img/aide/ecrire.png"
+      "capture": "img/aide/ecrire.png",
+      "precisions": [
+        "Le compteur compte les mots de ton texte, et eux seuls : ni les balises, ni les liens, ni les images.",
+        "Les citations ne comptent pas. Reprendre le message de quelqu'un d'autre n'est pas l'écrire.",
+        "Le compteur ne donne aucune expérience : elle vient des dégâts que tes Pokémon infligent, selon leur niveau.",
+        "Le chiffre n'est lu par personne d'autre. Aucun calcul de jeu ne s'en sert, et la relève recompte le message publié — un message édité après coup est recompté avec."
+      ]
     },
     "mon-histoire": {
       "titre": "Mon histoire",
@@ -92,5 +98,6 @@
       ],
       "capture": "img/aide/mon-pokedex.png"
     }
-  }
+  },
+  "_precisions": "Ce qui n'est pas un geste mais qu'il faut savoir, et qui vivait avant en bloc sur la page. « La partie \"ce que le compteur compte\", mets dans le \"?\" sinon. Enlève-le de la page. » — 1er décembre. Facultatif : une page sans précision n'en montre pas."
 }

@@ -39,6 +39,18 @@ export type AideDUnePage = {
   readonly titre: string;
   readonly aQuoi: string;
   readonly gestes: readonly string[];
+  /** Ce qui n'est pas un geste mais qu'il faut savoir.
+   *
+   *  « La partie "ce que le compteur compte", mets dans le "?" sinon.
+   *  Enlève-le de la page. » — 1er décembre. Ces quatre lignes étaient
+   *  un bloc à part dans « Écrire » : elles prenaient la place de ce
+   *  qu'on vient faire là, et elles ne se lisent qu'une fois.
+   *
+   *  UNE CLÉ À PART, ET PAS DES GESTES DE PLUS. Les gestes sont « ce
+   *  qu'on fait, dans l'ordre où on le fait » — le fichier le dit. Une
+   *  règle déguisée en geste se lirait comme une consigne : « les
+   *  citations ne comptent pas » n'est pas quelque chose à faire. */
+  readonly precisions: readonly string[];
   readonly capture: string | null;
 };
 
@@ -64,6 +76,12 @@ export function aidesDepuis(brut: unknown): ReadonlyMap<string, AideDUnePage> {
       titre: v.titre,
       aQuoi: v.aQuoi,
       gestes,
+      //  FACULTATIVES : une page sans précision n'en affiche pas, et
+      //  l'absence ne refuse pas l'aide entière — contrairement aux
+      //  gestes, sans lesquels il n'y a rien à apprendre.
+      precisions: Array.isArray(v.precisions)
+        ? v.precisions.filter((x): x is string => typeof x === "string" && x.trim() !== "")
+        : [],
       capture: typeof v.capture === "string" && v.capture.trim() !== "" ? v.capture : null,
     });
   }
@@ -159,6 +177,16 @@ function panneau(
   const liste = element(doc, "ul", "wm-aide__gestes");
   for (const g of a.gestes) liste.appendChild(element(doc, "li", "", g));
   corps.appendChild(liste);
+
+  //  LES PRÉCISIONS APRÈS LES GESTES, et sous leur propre titre : on
+  //  vient ici pour savoir quoi faire, et on reste pour savoir
+  //  comment ça marche.
+  if (a.precisions.length > 0) {
+    corps.appendChild(element(doc, "p", "wm-aide__titre", "Bon à savoir"));
+    const notes = element(doc, "ul", "wm-aide__precisions");
+    for (const x of a.precisions) notes.appendChild(element(doc, "li", "", x));
+    corps.appendChild(notes);
+  }
 
   p.appendChild(corps);
   const pour = corps;

@@ -156,49 +156,28 @@ function ecrire(ed: any, texte: string): boolean {
   }
 }
 
-/** Le panneau : un champ, un mot, un bouton. */
-function panneau(
-  lignes: readonly LigneDeValidation[],
-  ecrit: (mot: string) => void,
-): HTMLElement {
-  const bloc = document.createElement("div");
-  bloc.className = "wm-valider__panneau";
-  bloc.setAttribute("data-wm-valider-panneau", "");
+/*  ── UN BOUTON, ET RIEN AUTOUR ─────────────────────────────────────
 
-  const dire = document.createElement("p");
-  dire.className = "wm-valider__dit";
-  //  CE QUI MANQUE EST DIT AVANT, pas après l'envoi. Un trou qu'on voit
-  //  se répare ; un trou qu'on découvre dans le répertoire trois
-  //  semaines plus tard ne se répare pas tout seul.
-  const manque = ceQuiManque(lignes);
-  dire.textContent = manque.length === 0
-    ? "La fiche dit tout ce qu'il faut."
-    : `La fiche ne dit pas : ${manque.join(", ").toLowerCase()}.`;
-  bloc.append(dire);
+    « Enlève aussi le bloc que tu as fait. Le texte est directement
+    dans le bloc d'édition, c'est mieux. Par contre, au lieu de
+    "Envoyer", si on clique sur "Valider cette présentation", tu mets
+    le code de validation pour que ce que j'envoie soit joli. » —
+    1er décembre.
 
-  const motChamp = document.createElement("label");
-  motChamp.className = "wm-valider__champ";
-  motChamp.textContent = "Un mot, si tu veux";
-  const mot = document.createElement("input");
-  mot.type = "text";
-  mot.className = "inputbox";
-  mot.setAttribute("data-wm-valider-mot", "");
-  mot.placeholder = "bienvenue parmi nous !";
-  motChamp.append(mot);
-  bloc.append(motChamp);
+    IL Y AVAIT UN PANNEAU : ce qui manque dans la fiche, un champ « un
+    mot, si tu veux », et un second bouton pour écrire. Deux clics et
+    un champ pour une phrase qu'on tape mieux dans l'éditeur, où on la
+    relit en contexte et où la mise en forme est à portée.
 
-  const faire = document.createElement("button");
-  faire.type = "button";
-  faire.className = "wm-carnet__bouton wm-carnet__bouton--plein";
-  faire.setAttribute("data-wm-valider-ecrire", "");
-  faire.textContent = "Écrire le message";
-  faire.addEventListener("click", () => ecrit(mot.value));
-  bloc.append(faire);
+    LE BOUTON ÉCRIT, IL N'ENVOIE PAS. C'est la règle du projet depuis
+    le premier jour — « aucun robot ne poste la fiche de son
+    personnage », et ici : rien n'est posté par la machine. Le staff
+    relit, complète, envoie. C'est ce qui fait qu'il reste responsable
+    de ce qu'il signe.
 
-  return bloc;
-}
-
-/** Pose le bouton et son panneau sur la page. */
+    ET CE QUI MANQUE SE DIT QUAND MÊME, après l'écriture : c'est le
+    dernier moment où on peut aller demander au joueur avant que la
+    relève recense un trou.  */
 export function poserLaValidation(doc: Document = document): void {
   const f = ficheDuSujet(doc);
   if (
@@ -239,35 +218,26 @@ export function poserLaValidation(doc: Document = document): void {
   rangee.className = "wm-valider";
 
   const lignes = lignesDeValidation(fiche);
-  const corps = panneau(
-    lignes,
-    (mot) => {
-      const ed = editeur();
-      if (ed === null) {
-        dit.textContent =
-          "L'éditeur n'a pas répondu. Recharge la page, ou écris le message à la main.";
-        return;
-      }
-      if (!ecrire(ed, messageDeValidation(mot))) {
-        dit.textContent = "Le message n'a pas pu être écrit.";
-        return;
-      }
-      //  CE QUI MANQUE DANS LA FICHE EST REDIT APRÈS L'ÉCRITURE, parce
-      //  que c'est le dernier moment où on peut encore aller demander
-      //  au joueur avant que la relève recense un trou.
-      const reste = ceQuiManque(lignes);
-      dit.textContent = reste.length === 0
-        ? "Message écrit. Relis-le et envoie."
-        : `Message écrit. La fiche ne dit toujours pas : ${reste.join(", ").toLowerCase()}.`;
-    },
-  );
-  corps.hidden = true;
   ouvrir.addEventListener("click", () => {
-    corps.hidden = !corps.hidden;
-    ouvrir.setAttribute("aria-expanded", corps.hidden ? "false" : "true");
+    const ed = editeur();
+    if (ed === null) {
+      dit.textContent =
+        "L'éditeur n'a pas répondu. Recharge la page, ou écris le message à la main.";
+      return;
+    }
+    //  SANS MOT : la phrase de bienvenue se tape dans l'éditeur, où
+    //  elle se relit en contexte. `messageDeValidation` garde le petit
+    //  code de vérification, qui est tout l'objet du bouton.
+    if (!ecrire(ed, messageDeValidation(""))) {
+      dit.textContent = "Le message n'a pas pu être écrit.";
+      return;
+    }
+    const reste = ceQuiManque(lignes);
+    dit.textContent = reste.length === 0
+      ? "Message écrit. Ajoute ton mot si tu veux, relis et envoie."
+      : `Message écrit. La fiche ne dit toujours pas : ${reste.join(", ").toLowerCase()}.`;
   });
-  ouvrir.setAttribute("aria-expanded", "false");
 
-  rangee.append(ouvrir, corps, dit);
+  rangee.append(ouvrir, dit);
   envoi.closest("form")?.before(rangee) ?? envoi.after(rangee);
 }

@@ -9,7 +9,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assertEquals } from "@std/assert";
-import { NATURES_HABILLEES, poserLaNature } from "./module-tcard.ts";
+import { NATURES_HABILLEES, poserLaNature, poserLAvatar } from "./module-tcard.ts";
 
 /** Juste assez d'élément pour la décision qu'on teste.
  *
@@ -17,6 +17,22 @@ import { NATURES_HABILLEES, poserLaNature } from "./module-tcard.ts";
  *  et les harnais de navigateur sont là pour ça. `poserLaNature` ne
  *  touche qu'à trois méthodes d'attribut : les voici, et rien de plus.
  *  Un faux plus gros laisserait croire qu'on mesure le rendu. */
+/** Une carte avec son image, juste assez pour `poserLAvatar`. */
+function fausseCarteAvecAvatar(src: string): Element {
+  const attributs = new Map<string, string>([["src", src]]);
+  const img = {
+    getAttribute: (n: string) => attributs.get(n) ?? null,
+    setAttribute: (n: string, v: string) => void attributs.set(n, v),
+  };
+  return {
+    querySelector: (s: string) => (s === ".wm-dresseur__avatar" ? img : null),
+  } as unknown as Element;
+}
+
+function srcDe(carte: Element): string | null {
+  return carte.querySelector(".wm-dresseur__avatar")?.getAttribute("src") ?? null;
+}
+
 function fausseCarte(nature?: string): Element {
   const attributs = new Map<string, string>();
   if (nature !== undefined) attributs.set("data-wm-nature", nature);
@@ -77,5 +93,28 @@ Deno.test("LES SIX NATURES PASSENT", () => {
     const carte = fausseCarte();
     assertEquals(poserLaNature(carte, cle), true, cle);
     assertEquals(carte.getAttribute("data-wm-nature"), cle);
+  }
+});
+
+Deno.test("L'AVATAR DE LA BASE REMPLACE CELUI DU MESSAGE", () => {
+  //  « Est-ce que tu peux actualiser la trainer card de Jake ? » —
+  //  1er décembre. L'image était la seule chose fausse sur `/t1021`,
+  //  parce qu'elle est écrite dans le message au moment où on le poste.
+  const carte = fausseCarteAvecAvatar("https://exemple.test/vieille.gif");
+  assertEquals(poserLAvatar(carte, "https://exemple.test/neuve.png"), true);
+  assertEquals(srcDe(carte), "https://exemple.test/neuve.png");
+  //  DEUX FOIS NE REFAIT RIEN : le module repasse, et réécrire la même
+  //  adresse relancerait une requête d'image à chaque peinture.
+  assertEquals(poserLAvatar(carte, "https://exemple.test/neuve.png"), false);
+});
+
+Deno.test("SANS AVATAR EN BASE, CELUI DU MESSAGE RESTE", () => {
+  //  Un joueur a pu coller une bonne adresse à la main sans jamais
+  //  remplir « Mon jeu ». La remplacer par du vide lui retirerait son
+  //  image pour une colonne qu'il ne sait pas exister.
+  for (const rien of [null, undefined, "", "   "]) {
+    const carte = fausseCarteAvecAvatar("https://exemple.test/la-sienne.png");
+    assertEquals(poserLAvatar(carte, rien), false, JSON.stringify(rien));
+    assertEquals(srcDe(carte), "https://exemple.test/la-sienne.png");
   }
 });

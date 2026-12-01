@@ -101,6 +101,40 @@ export interface CarteDresseur {
    *  habille le bandeau. `carte_dresseur` la rend depuis la 0020 ;
    *  c'est la carte qui ne la lisait pas. */
   groupe?: string | null;
+  /** L'adresse de son image (0088). Elle est aussi écrite dans le
+   *  message au moment où on le poste ; celle-ci la remplace à chaque
+   *  lecture, pour que la carte suive « Mon jeu ». */
+  avatar?: string | null;
+}
+
+/** Repose l'avatar du dresseur, si la base en a un.
+ *
+ *  ── POURQUOI UNE CARTE POSTÉE A UN AVATAR PÉRIMÉ ──────────────────
+ *
+ *  « Est-ce que tu peux actualiser la trainer card de Jake pour
+ *  qu'elle soit bonne ? » — 1er décembre. Tout y était juste sauf
+ *  l'image : `codeDeLaCarte` écrit son adresse dans le `src` au
+ *  moment où le joueur poste, et un message posté ne se repeint pas
+ *  tout seul. Le reste de la carte, lui, est posé par le script à
+ *  chaque lecture — d'où l'écart.
+ *
+ *  ON N'EFFACE PAS CE QUI EST DANS LE MESSAGE quand la base n'a rien.
+ *  Un joueur a pu coller une bonne adresse à la main dans son message
+ *  sans jamais remplir « Mon jeu » ; la remplacer par du vide lui
+ *  retirerait son image pour une colonne qu'il ne sait pas exister. */
+export function poserLAvatar(carte: Element, avatar: string | null | undefined): boolean {
+  const adresse = typeof avatar === "string" ? avatar.trim() : "";
+  if (adresse === "") return false;
+  //  PAS DE `instanceof HTMLImageElement` : il n'existe pas hors du
+  //  navigateur, et les tests unitaires du projet tournent sans DOM —
+  //  la ligne levait un `ReferenceError` au premier essai. Le sélecteur
+  //  suffit : `.wm-dresseur__avatar` est une image dans notre propre
+  //  code, et le seul cas à craindre est qu'il n'y en ait pas.
+  const img = carte.querySelector(".wm-dresseur__avatar");
+  if (img === null) return false;
+  if (img.getAttribute("src") === adresse) return false;
+  img.setAttribute("src", adresse);
+  return true;
 }
 
 /** Les natures que la feuille sait habiller.
@@ -533,6 +567,7 @@ export function remplirUneCarte(
   texte(carte, "data-wm-tcard-argent", chiffre(donnees.pokedollars));
   texte(carte, "data-wm-tcard-compte", compteDeLaCarte(donnees.badges, contexte.arenes));
   poserLaNature(carte, donnees.groupe);
+  poserLAvatar(carte, donnees.avatar);
   poserLEquipe(carte, donnees, contexte.especes, contexte.types, contexte.decor);
   poserLesBadges(carte, donnees, contexte.arenes);
   //  LE POKÉDEX N'EST PAS SUR TOUTES LES CARTES : celles collées avant
