@@ -2,94 +2,96 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mon carnet — Wild Mystery</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Nunito+Sans:opsz,wght@6..12,300..800&amp;family=Cormorant+Garamond:wght@400;600&amp;display=swap"
-  />
-  <link rel="stylesheet" href="https://by-teenspirit.github.io/wild-mystery/panneau-admin/jetons.css" />
-  <link rel="stylesheet" href="https://by-teenspirit.github.io/wild-mystery/css/wild-mystery.css" />
-</head>
-<body>
-<div id="modernbb">
-
-  <nav class="wm-retour" aria-label="Retour au forum">
-    <a class="wm-retour__nom" href="/">Wild Mystery</a>
-    <a class="wm-retour__lien" href="/search">Rechercher</a>
-    <a class="wm-retour__lien" href="/memberlist">Personnages</a>
-    <a class="wm-retour__lien" href="/privmsg?folder=inbox">Messagerie</a>
-  </nav>
-
-  <div class="wm-carnet" data-wm-etat="charge"
-       style="--carnet-fond: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/montagnes-embrumees.jpg')">
-
-    <aside class="wm-carnet__barre" id="wm-carnet-barre" data-wm-carnet-barre>
-
-      <div class="wm-carnet__moi">
-        <p class="wm-carnet__embleme" data-wm-carnet-embleme hidden></p>
-        <p class="wm-carnet__nom" data-wm-carnet-nom>Mon carnet</p>
-        <p class="wm-carnet__etat" data-wm-carnet-etat></p>
-      </div>
-
-      <div class="wm-carnet__filet"></div>
-
-      <button type="button" class="wm-carnet__replier" data-wm-carnet-replier
-              aria-expanded="true" aria-controls="wm-carnet-barre">
-        <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true"
-             focusable="false" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M11.6 6.2 7.8 10l3.8 3.8" stroke-linecap="round"
-                stroke-linejoin="round" />
-        </svg>
-        <span class="wm-carnet__onglet-mot">Replier la barre</span>
-      </button>
-
-      <nav aria-label="Les onglets du carnet" class="wm-carnet__onglets-pages">
-        <ul class="wm-carnet__onglets">
-          <li><a class="wm-carnet__onglet" href="#mes-rp" data-wm-carnet-onglet="mes-rp">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 3.2h11v13.6H4.5Z"/><path d="M7.4 7h5.2M7.4 10h5.2M7.4 13h3.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes RP</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#ecrire" data-wm-carnet-onglet="ecrire">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 16.6l1-3.4 8.1-8.1 2.4 2.4-8.1 8.1Z" stroke-linejoin="round"/><path d="M12.5 5.1l1.6-1.6 2.4 2.4-1.6 1.6"/></svg>
-            <span class="wm-carnet__onglet-mot">Écrire</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-histoire" data-wm-carnet-onglet="mon-histoire">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4.6C8.6 3.4 6.6 3.1 4 3.4v12.2c2.6-.3 4.6 0 6 1.2 1.4-1.2 3.4-1.5 6-1.2V3.4c-2.6-.3-4.6 0-6 1.2Z" stroke-linejoin="round"/><path d="M10 4.6v12.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon histoire</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mes-liens" data-wm-carnet-onglet="mes-liens">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.3 11.7 11.7 8.3"/><path d="M7.2 8.8 5.6 10.4a2.6 2.6 0 0 0 3.7 3.7l1.6-1.6" stroke-linecap="round"/><path d="M12.8 11.2l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.1 7.5" stroke-linecap="round"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes liens</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-jeu" data-wm-carnet-onglet="mon-jeu">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.4"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon jeu</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mes-boites" data-wm-carnet-onglet="mes-boites">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.2 6.4h13.6v10.2H3.2Z"/><path d="M3.2 6.4 5.4 3.4h9.2l2.2 3"/><path d="M8.2 9.6h3.6"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes boîtes</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-sac" data-wm-carnet-onglet="mon-sac">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.4 7.4h11.2v9.2H4.4Z" stroke-linejoin="round"/><path d="M7.4 7.4V5.9a2.6 2.6 0 0 1 5.2 0v1.5"/><path d="M4.4 11h11.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon sac</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-pokedex" data-wm-carnet-onglet="mon-pokedex">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 4.2h13.2v11.6H3.4Z"/><circle cx="7.1" cy="7.6" r="1.8"/><path d="M11 6.6h3.6M11 9.2h3.6M6 12.4h8.6"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon Pokédex</span></a></li>
-        </ul>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mon carnet — Wild Mystery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Nunito+Sans:opsz,wght@6..12,300..800&amp;family=Cormorant+Garamond:wght@400;600&amp;display=swap"
+    />
+    <link rel="stylesheet"
+      href="https://by-teenspirit.github.io/wild-mystery/panneau-admin/jetons.css" />
+    <link rel="stylesheet"
+      href="https://by-teenspirit.github.io/wild-mystery/css/wild-mystery.css" />
+  </head>
+  <body>
+    <div id="modernbb">
+      <nav class="wm-retour" aria-label="Retour au forum">
+        <a class="wm-retour__nom" href="/">Wild Mystery</a>
+        <a class="wm-retour__lien" href="/search">Rechercher</a>
+        <a class="wm-retour__lien" href="/memberlist">Personnages</a>
+        <a class="wm-retour__lien" href="/privmsg?folder=inbox">Messagerie</a>
       </nav>
 
-      <p class="wm-carnet__titre-groupe">Ailleurs sur le forum</p>
-      <ul class="wm-carnet__onglets">
-        <li><a class="wm-carnet__onglet" href="/h1-par-ou-commencer"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3.4h7l3 3v10.2H5Z" stroke-linejoin="round"/><path d="M11.8 3.4v3.2H15"/><path d="M7.6 11h4.8M7.6 13.6h3.2"/></svg><span class="wm-carnet__onglet-mot">Les annexes</span></a></li>
-      </ul>
-    </aside>
+      <div class="wm-carnet" data-wm-etat="charge"
+        style="--carnet-fond: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/montagnes-embrumees.jpg')">
+        <aside class="wm-carnet__barre" id="wm-carnet-barre" data-wm-carnet-barre>
 
-    <div class="wm-carnet__corps" id="wm-carnet-corps">
+          <div class="wm-carnet__moi">
+            <p class="wm-carnet__portrait wm-carnet__portrait--barre"
+              data-wm-carnet-portrait hidden></p>
+            <p class="wm-carnet__embleme" data-wm-carnet-embleme hidden></p>
+            <p class="wm-carnet__nom" data-wm-carnet-nom>Mon carnet</p>
+            <p class="wm-carnet__etat" data-wm-carnet-etat></p>
+          </div>
 
-      <div class="wm-carnet__dehors">
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Ton <b>carnet</b></h1>
-          <p class="wm-carnet__chapo">
+          <div class="wm-carnet__filet"></div>
+
+          <button type="button" class="wm-carnet__replier" data-wm-carnet-replier
+            aria-expanded="true" aria-controls="wm-carnet-barre">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true"
+              focusable="false" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M11.6 6.2 7.8 10l3.8 3.8" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            <span class="wm-carnet__onglet-mot">Replier la barre</span>
+          </button>
+
+          <nav aria-label="Les onglets du carnet" class="wm-carnet__onglets-pages">
+            <ul class="wm-carnet__onglets">
+              <li><a class="wm-carnet__onglet" href="#mes-rp" data-wm-carnet-onglet="mes-rp">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 3.2h11v13.6H4.5Z"/><path d="M7.4 7h5.2M7.4 10h5.2M7.4 13h3.2"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes RP</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#ecrire" data-wm-carnet-onglet="ecrire">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 16.6l1-3.4 8.1-8.1 2.4 2.4-8.1 8.1Z" stroke-linejoin="round"/><path d="M12.5 5.1l1.6-1.6 2.4 2.4-1.6 1.6"/></svg>
+            <span class="wm-carnet__onglet-mot">Écrire</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-histoire" data-wm-carnet-onglet="mon-histoire">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4.6C8.6 3.4 6.6 3.1 4 3.4v12.2c2.6-.3 4.6 0 6 1.2 1.4-1.2 3.4-1.5 6-1.2V3.4c-2.6-.3-4.6 0-6 1.2Z" stroke-linejoin="round"/><path d="M10 4.6v12.2"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon histoire</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mes-liens" data-wm-carnet-onglet="mes-liens">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.3 11.7 11.7 8.3"/><path d="M7.2 8.8 5.6 10.4a2.6 2.6 0 0 0 3.7 3.7l1.6-1.6" stroke-linecap="round"/><path d="M12.8 11.2l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.1 7.5" stroke-linecap="round"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes liens</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-jeu" data-wm-carnet-onglet="mon-jeu">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.4"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon jeu</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mes-boites" data-wm-carnet-onglet="mes-boites">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.2 6.4h13.6v10.2H3.2Z"/><path d="M3.2 6.4 5.4 3.4h9.2l2.2 3"/><path d="M8.2 9.6h3.6"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes boîtes</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-sac" data-wm-carnet-onglet="mon-sac">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.4 7.4h11.2v9.2H4.4Z" stroke-linejoin="round"/><path d="M7.4 7.4V5.9a2.6 2.6 0 0 1 5.2 0v1.5"/><path d="M4.4 11h11.2"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon sac</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-pokedex" data-wm-carnet-onglet="mon-pokedex">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 4.2h13.2v11.6H3.4Z"/><circle cx="7.1" cy="7.6" r="1.8"/><path d="M11 6.6h3.6M11 9.2h3.6M6 12.4h8.6"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon Pokédex</span></a></li>
+            </ul>
+          </nav>
+
+          <p class="wm-carnet__titre-groupe">Ailleurs sur le forum</p>
+          <ul class="wm-carnet__onglets">
+            <li><a class="wm-carnet__onglet" href="/h1-par-ou-commencer"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3.4h7l3 3v10.2H5Z" stroke-linejoin="round"/><path d="M11.8 3.4v3.2H15"/><path d="M7.6 11h4.8M7.6 13.6h3.2"/></svg><span class="wm-carnet__onglet-mot">Les annexes</span></a></li>
+          </ul>
+        </aside>
+
+        <div class="wm-carnet__corps" id="wm-carnet-corps">
+
+          <div class="wm-carnet__dehors">
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Ton <b>carnet</b></h1>
+              <p class="wm-carnet__chapo">
             Le carnet de bord est un outil codé pour Wild Mystery. Il suit
             tes RP, il te sert d'éditeur de texte, et il te montre ce que
             le jeu sait de toi — ton équipe, ton sac, ton Pokédex. Il
@@ -97,83 +99,85 @@
             il s'appuie sur ton compte : c'est pour ça qu'il faut le relier
             une fois.
           </p>
-        </header>
-        <p class="wm-carnet__souci" data-wm-carnet-souci role="status"></p>
+            </header>
+            <p class="wm-carnet__souci" data-wm-carnet-souci role="status"></p>
 
-        <div class="wm-carnet__porte">
+            <div class="wm-carnet__porte">
 
-          <div class="wm-carnet__geste">
+              <div class="wm-carnet__geste">
 
-          <div class="wm-carnet__lier" data-wm-carnet-connexion hidden>
-            <div class="wm-carnet__lier-forme">
-              <h2 class="wm-carnet__bloc-titre">Connecte-toi d'abord</h2>
-              <p>
+                <div class="wm-carnet__lier" data-wm-carnet-connexion hidden>
+                  <div class="wm-carnet__lier-forme">
+                    <h2 class="wm-carnet__bloc-titre">Connecte-toi d'abord</h2>
+                    <p>
                 Le carnet s'appuie sur ton compte du forum : il a besoin de
                 savoir qui tu es avant de pouvoir s'ouvrir.
               </p>
-              <p>
+                    <p>
 
-                <a class="wm-carnet__bouton wm-carnet__bouton--plein"
-                   href="/login" data-wm-carnet-connexion-lien>Me connecter</a>
-              </p>
-              <p class="wm-carnet__aide-champ">
+                      <a class="wm-carnet__bouton wm-carnet__bouton--plein"
+                        href="/login" data-wm-carnet-connexion-lien>Me connecter</a>
+                    </p>
+                    <p class="wm-carnet__aide-champ">
                 Tu reviendras ici tout de suite après.
               </p>
-            </div>
-          </div>
+                  </div>
+                </div>
 
-          <div class="wm-carnet__lier" data-wm-carnet-lier hidden>
-            <div class="wm-carnet__lier-forme">
-              <h2 class="wm-carnet__bloc-titre">Relier ton carnet</h2>
-              <p class="wm-carnet__lier-sous">
+                <div class="wm-carnet__lier" data-wm-carnet-lier hidden>
+                  <div class="wm-carnet__lier-forme">
+                    <h2 class="wm-carnet__bloc-titre">Relier ton carnet</h2>
+                    <p class="wm-carnet__lier-sous">
                 Une seule fois, et il s'ouvrira tout seul ensuite — sur tous
                 tes personnages, sur tous tes navigateurs.
               </p>
 
-              <ol class="wm-carnet__etapes">
-                <li class="wm-carnet__etape">
-                  <b class="wm-carnet__etape-titre">Attends ta validation.</b>
-                  <p>
+                    <ol class="wm-carnet__etapes">
+                      <li class="wm-carnet__etape">
+                        <b class="wm-carnet__etape-titre">Attends ta validation.</b>
+                        <p>
                     Le staff fait une manipulation de son côté : il autorise
                     le carnet à lire ton pseudo et ton adresse e-mail. Tant
                     que ce n'est pas fait, le lien ne partira pas.
                   </p>
-                </li>
-                <li class="wm-carnet__etape">
-                  <b class="wm-carnet__etape-titre">Renseigne ton adresse e-mail.</b>
+                      </li>
+                      <li class="wm-carnet__etape">
+                        <b class="wm-carnet__etape-titre">Renseigne ton adresse e-mail.</b>
 
-                  <p id="wm-courriel-aide">
+                        <p id="wm-courriel-aide">
                     Celle de ton inscription. Tu recevras un lien à cliquer :
                     c'est lui qui confirme que c'est bien toi.
                   </p>
-                </li>
-              </ol>
+                      </li>
+                    </ol>
 
-              <form data-wm-carnet-liaison>
-                <div class="wm-carnet__champ">
-                  <label for="wm-courriel">Adresse e-mail</label>
-                  <input id="wm-courriel" type="email" name="courriel" autocomplete="email"
-                         spellcheck="false" required aria-describedby="wm-courriel-aide" />
+                    <form data-wm-carnet-liaison>
+                      <div class="wm-carnet__champ">
+                        <label for="wm-courriel">Adresse e-mail</label>
+                        <input id="wm-courriel" type="email" name="courriel"
+                          autocomplete="email"
+                          spellcheck="false" required aria-describedby="wm-courriel-aide" />
+                      </div>
+                      <button type="submit">Recevoir mon lien</button>
+                    </form>
+
+                    <div data-wm-carnet-parti hidden>
+                      <p class="wm-carnet__parti-adresse" data-wm-carnet-parti-adresse></p>
+                    </div>
+
+                    <p class="wm-carnet__bloc-dit" data-wm-carnet-lier-dit role="status"></p>
+
+                    <p class="wm-carnet__renvoi" data-wm-carnet-renvoi hidden>
+                      <button type="button" class="wm-carnet__renvoyer"
+                        data-wm-carnet-renvoyer>Changer d'adresse ou redemander un lien</button>
+                    </p>
+                  </div>
                 </div>
-                <button type="submit">Recevoir mon lien</button>
-              </form>
 
-              <div data-wm-carnet-parti hidden>
-                <p class="wm-carnet__parti-adresse" data-wm-carnet-parti-adresse></p>
-              </div>
+                <div class="wm-carnet__secours" data-wm-carnet-secours hidden>
 
-              <p class="wm-carnet__bloc-dit" data-wm-carnet-lier-dit role="status"></p>
-
-              <p class="wm-carnet__renvoi" data-wm-carnet-renvoi hidden>
-                <button type="button" class="wm-carnet__renvoyer" data-wm-carnet-renvoyer>Changer d'adresse ou redemander un lien</button>
-              </p>
-            </div>
-          </div>
-
-          <div class="wm-carnet__secours" data-wm-carnet-secours hidden>
-
-            <aside class="wm-info" data-wm-carnet-lier-info>
-              <h3 class="wm-info__titre">
+                  <aside class="wm-info" data-wm-carnet-lier-info>
+                    <h3 class="wm-info__titre">
                 <svg class="wm-info__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                   <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6" />
                   <circle cx="10" cy="5.9" r="1.15" fill="currentColor" />
@@ -182,27 +186,27 @@
                 </svg>
                 Pourquoi ton adresse&nbsp;?
               </h3>
-              <p>
+                    <p>
                 À ta validation, le staff relie ton adresse à une
                 <b>clé de liaison</b> — un petit code qui prouve que c'est
                 bien toi, et qui empêche quelqu'un d'autre d'ouvrir ton
                 carnet.
               </p>
-              <p>
+                    <p>
                 <b>Si tu changes d'adresse ensuite, préviens-nous.</b> Nous
                 mettrons la nouvelle à jour&nbsp;; sans ça, ton carnet ne
                 s'ouvrira plus.
               </p>
-              <p>
+                    <p>
                 Plusieurs personnages&nbsp;? La même adresse les ouvre
                 <b>tous d'un coup</b>. Le format
                 <code>mail+perso@gmail.com</code> marche aussi, si tu
                 préfères les séparer.
               </p>
-            </aside>
+                  </aside>
 
-            <aside class="wm-info wm-info--attention" data-wm-carnet-lier-spam>
-              <h3 class="wm-info__titre">
+                  <aside class="wm-info wm-info--attention" data-wm-carnet-lier-spam>
+                    <h3 class="wm-info__titre">
                 <svg class="wm-info__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                   <path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor"
                         stroke-width="1.6" stroke-linejoin="round" />
@@ -212,258 +216,260 @@
                 </svg>
                 Le lien n'arrive pas&nbsp;?
               </h3>
-              <p>
+                    <p>
                 <b>Regarde dans tes spams.</b> C'est là qu'il tombe le plus
                 souvent — le courrier vient d'un service automatique, et les
                 messageries s'en méfient. Pense à le marquer comme
                 «&nbsp;non indésirable&nbsp;» pour les fois suivantes.
               </p>
-              <p>
+                    <p>
                 Rien non plus au bout de quelques minutes&nbsp;?
                 <b>Écris au staff</b>, on regarde avec toi. C'est en général
                 que l'adresse notée à ta validation n'est pas celle que tu
                 viens de taper, ou que la manipulation reste à faire. Il n'y
                 a rien à réparer de ton côté.
               </p>
-            </aside>
-          </div>
-          </div>
+                  </aside>
+                </div>
+              </div>
 
-          <section class="wm-carnet__presentation" data-wm-carnet-presentation hidden>
-            <h2 class="wm-carnet__bloc-titre">Ce que tu y trouveras</h2>
-            <ul class="wm-carnet__atouts">
-              <li class="wm-carnet__atout">
-                <b>Le suivi de tes RP</b>
-                <span>Tes sujets en cours, ceux qui sont prévus, tes solos — et
+              <section class="wm-carnet__presentation" data-wm-carnet-presentation hidden>
+                <h2 class="wm-carnet__bloc-titre">Ce que tu y trouveras</h2>
+                <ul class="wm-carnet__atouts">
+                  <li class="wm-carnet__atout">
+                    <b>Le suivi de tes RP</b>
+                    <span>Tes sujets en cours, ceux qui sont prévus, tes solos — et
                   surtout, à qui c'est de répondre.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Un éditeur qui sauvegarde tout seul</b>
-                <span>Tu écris tes RP dedans. Il enregistre tout le temps, sans
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Un éditeur qui sauvegarde tout seul</b>
+                    <span>Tu écris tes RP dedans. Il enregistre tout le temps, sans
                   que tu aies à y penser, et garde tes brouillons.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Des sprints d'écriture</b>
-                <span>Pour s'y mettre à plusieurs, ou se donner un temps à soi.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Un mode focus</b>
-                <span>L'écran se vide, il ne reste que le texte.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Ton histoire et ta chronologie</b>
-                <span>Les informations de ton personnage, rangées là où tu
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Des sprints d'écriture</b>
+                    <span>Pour s'y mettre à plusieurs, ou se donner un temps à soi.</span>
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Un mode focus</b>
+                    <span>L'écran se vide, il ne reste que le texte.</span>
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Ton histoire et ta chronologie</b>
+                    <span>Les informations de ton personnage, rangées là où tu
                   écris, et ta fiche de liens tenue depuis la même
                   interface.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Ton jeu, à l'instant</b>
-                <span>Ton équipe, tes boîtes, ton sac, et ton Pokédex — ce que
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Ton jeu, à l'instant</b>
+                    <span>Ton équipe, tes boîtes, ton sac, et ton Pokédex — ce que
                   tu as vu, ce que tu as attrapé.</span>
-              </li>
-            </ul>
-          </section>
-        </div>
-      </div>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
 
-      <div class="wm-carnet__charge">
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Un <b>instant</b></h1>
-          <p class="wm-carnet__chapo">On va chercher ta partie.</p>
-        </header>
-      </div>
+          <div class="wm-carnet__charge">
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Un <b>instant</b></h1>
+              <p class="wm-carnet__chapo">On va chercher ta partie.</p>
+            </header>
+          </div>
 
-      <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-jeu" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>jeu</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-jeu" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>jeu</b></h1>
+              <p class="wm-carnet__chapo">
             Tout ce que le serveur sait de toi, au même endroit, en lecture
             seule. Rien ne se modifie ici : ça bouge quand tu écris, quand tu
             clôtures une scène, quand tu passes à la boutique ou à la pension.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre" data-wm-carnet-jeu-nom>—</h2>
-            <div class="wm-carnet__chiffres">
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-argent>—</b><span>pokédollars</span></span>
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-palier>—</b><span>palier</span></span>
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
-            </div>
-          </div>
+            <div class="wm-carnet__bloc">
 
-          <div class="wm-carnet__poster-carte">
-            <a class="wm-carnet__bouton wm-carnet__bouton--plein"
-               href="/post?f=45&amp;mode=newtopic#wm-carte"
-               target="_blank" rel="noopener"
-               data-wm-carnet-poster-carte>Poster ma Trainer Card</a>
-            <p class="wm-carnet__bloc-dit">Elle se remplit toute seule
+              <div class="wm-carnet__bloc-tete">
+                <div class="wm-carnet__dresseur">
+                  <p class="wm-carnet__portrait" data-wm-carnet-portrait hidden></p>
+                  <div class="wm-carnet__dresseur-mots">
+                    <h2 class="wm-carnet__bloc-titre" data-wm-carnet-jeu-nom>—</h2>
+                    <p class="wm-carnet__dresseur-groupe" data-wm-carnet-jeu-groupe hidden></p>
+                  </div>
+                </div>
+                <div class="wm-carnet__chiffres">
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-argent>—</b><span>pokédollars</span></span>
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-palier>—</b><span>palier</span></span>
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
+                </div>
+              </div>
+
+              <div class="wm-carnet__poster-carte">
+                <a class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  href="/post?f=45&amp;mode=newtopic#wm-carte"
+                  target="_blank" rel="noopener"
+                  data-wm-carnet-poster-carte>Poster ma Trainer Card</a>
+                <p class="wm-carnet__bloc-dit">Elle se remplit toute seule
             ensuite : équipe, badges, pokédollars, Pokédex. Rien à
             actualiser.</p>
-          </div>
-        </div>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mon équipe</h2>
-            <a class="wm-carnet__ailleurs" href="#mes-boites">Mes boîtes →</a>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mon équipe</h2>
+                <a class="wm-carnet__ailleurs" href="#mes-boites">Mes boîtes →</a>
+                <p class="wm-carnet__bloc-dit">
               <span data-wm-carnet-equipe-compte>—</span> places prises sur six.
               Un pokémon en pension garde la sienne.
             </p>
-          </div>
-          <ul class="wm-carnet__equipe" data-wm-carnet-equipe></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__equipe" data-wm-carnet-equipe></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-pension-bloc hidden>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">En pension</h2>
-            <a class="wm-carnet__ailleurs" href="/f18-station-service">Le sujet de la pension →</a>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc" data-wm-carnet-pension-bloc hidden>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">En pension</h2>
+                <a class="wm-carnet__ailleurs"
+                  href="/f18-station-service">Le sujet de la pension →</a>
+                <p class="wm-carnet__bloc-dit">
               Ils gagnent un niveau tous les dix jours. Tu les récupères quand
               tu veux, en répondant au sujet de la pension.
             </p>
-          </div>
-          <ul class="wm-carnet__pension" data-wm-carnet-pension></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__pension" data-wm-carnet-pension></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes badges d'arène</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes badges d'arène</h2>
+                <p class="wm-carnet__bloc-dit">
               Les sept badges d'arène ouvrent la Ligue. L'ordre est imposé :
               on ne peut pas les affronter dans le désordre.
             </p>
-          </div>
-          <ul class="wm-carnet__badges" data-wm-carnet-badges="arene"></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__badges" data-wm-carnet-badges="arene"></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes colosseums</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes colosseums</h2>
+                <p class="wm-carnet__bloc-dit">
               On y combat en deux contre deux. Ils ne comptent pas dans les
               sept badges de la Ligue.
             </p>
-          </div>
-          <ul class="wm-carnet__badges" data-wm-carnet-badges="colosseum"></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__badges" data-wm-carnet-badges="colosseum"></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-jet-bloc hidden>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Le dernier jet</h2>
-            <p class="wm-carnet__bloc-dit">
-              Chaque tirage du serveur laisse une trace vérifiable. Si un
-              résultat te paraît étrange, colle son code dans « vérifier un
-              jet » et le serveur rejoue le calcul devant toi.
-            </p>
-          </div>
-          <dl class="wm-carnet__jet" data-wm-carnet-jet></dl>
-        </div>
-      </section>
+          </section>
 
-      <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-sac" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>sac</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-sac" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>sac</b></h1>
+              <p class="wm-carnet__chapo">
             Ce que tu transportes. On n'utilise rien depuis ici : un objet se
             sort en RP, dans le message où tu t'en sers.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">L'inventaire</h2>
-            <a class="wm-carnet__ailleurs" href="/f3-la-boutique">La boutique →</a>
-            <p class="wm-carnet__bloc-dit" data-wm-carnet-sac-dit></p>
-          </div>
-          <div data-wm-carnet-sac></div>
-        </div>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">L'inventaire</h2>
+                <a class="wm-carnet__ailleurs" href="/f3-la-boutique">La boutique →</a>
+                <p class="wm-carnet__bloc-dit" data-wm-carnet-sac-dit></p>
+              </div>
+              <div data-wm-carnet-sac></div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Comment on s'en sert</h2>
-          </div>
-          <ul class="wm-tirets">
-            <li><b>Tu l'écris dans ton message.</b> « Elle décrocha une Super Ball
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Comment on s'en sert</h2>
+              </div>
+              <ul class="wm-tirets">
+                <li><b>Tu l'écris dans ton message.</b> « Elle décrocha une Super Ball
               de sa ceinture et la lança. » Le serveur lit la scène et retire l'objet.</li>
-            <li><b>Rien ne se clique ici.</b> Un bouton « utiliser » ferait du jeu
+                <li><b>Rien ne se clique ici.</b> Un bouton « utiliser » ferait du jeu
               une feuille de calcul. Le sac montre ce que tu as, la scène décide
               de ce que tu en fais.</li>
-            <li><b>Ce qui est retiré est tracé.</b> Chaque objet consommé laisse une
+                <li><b>Ce qui est retiré est tracé.</b> Chaque objet consommé laisse une
               ligne avec le message qui l'a sorti. En cas de doute, ça se relit.</li>
-            <li><b>Les fossiles ne s'utilisent pas.</b> Ils se portent au laboratoire
+                <li><b>Les fossiles ne s'utilisent pas.</b> Ils se portent au laboratoire
               de Samaragd, dans son sujet.</li>
-          </ul>
-        </div>
-      </section>
+              </ul>
+            </div>
+          </section>
 
-      <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-pokedex" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>Pokédex</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-pokedex" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>Pokédex</b></h1>
+              <p class="wm-carnet__chapo">
             Ce que tu as croisé et ce que tu as attrapé, sur les espèces de
             Rhode. Il se remplit tout seul : croiser suffit à débloquer une
             silhouette.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">
               <span data-wm-carnet-dex-compte>—</span> espèces attrapées
             </h2>
-            <div class="wm-carnet__chiffres">
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-dex-croisees>—</b><span>croisées</span></span>
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-dex-total>—</b><span>en tout</span></span>
-            </div>
-            <p class="wm-carnet__bloc-dit">
+                <div class="wm-carnet__chiffres">
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-dex-croisees>—</b><span>croisées</span></span>
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-dex-total>—</b><span>en tout</span></span>
+                </div>
+                <p class="wm-carnet__bloc-dit">
               La barre foncée, ce sont les captures ; la barre pâle, ce que tu
               as seulement croisé.
             </p>
-          </div>
-          <div class="wm-carnet__jauge">
-            <span class="wm-carnet__jauge-piste">
-              <i data-wm-carnet-dex-barre="croisees" style="width: 0; opacity: .45"></i>
-            </span>
-          </div>
-          <div class="wm-carnet__jauge" style="margin-top: 6px">
-            <span class="wm-carnet__jauge-piste">
-              <i data-wm-carnet-dex-barre="attrapees" style="width: 0"></i>
-            </span>
-          </div>
-        </div>
+              </div>
+              <div class="wm-carnet__jauge">
+                <span class="wm-carnet__jauge-piste">
+                  <i data-wm-carnet-dex-barre="croisees" style="width: 0; opacity: .45"></i>
+                </span>
+              </div>
+              <div class="wm-carnet__jauge" style="margin-top: 6px">
+                <span class="wm-carnet__jauge-piste">
+                  <i data-wm-carnet-dex-barre="attrapees" style="width: 0"></i>
+                </span>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Les espèces de Rhode</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Les espèces de Rhode</h2>
+                <p class="wm-carnet__bloc-dit">
               Dans l'ordre du Pokédex régional. Une silhouette grise veut dire
               « croisé, pas attrapé ». Clique une case pour sa fiche.
             </p>
-          </div>
-          <div class="wm-carnet__filtres" data-wm-carnet-filtres></div>
-          <div class="wm-carnet__dex">
-            <ul class="wm-carnet__grille" data-wm-carnet-grille></ul>
-            <aside class="wm-carnet__fiche" data-wm-carnet-fiche hidden></aside>
-          </div>
-        </div>
+              </div>
+              <div class="wm-carnet__filtres" data-wm-carnet-filtres></div>
+              <div class="wm-carnet__dex">
+                <ul class="wm-carnet__grille" data-wm-carnet-grille></ul>
+                <aside class="wm-carnet__fiche" data-wm-carnet-fiche hidden></aside>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">La région de Rhode</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">La région de Rhode</h2>
+                <p class="wm-carnet__bloc-dit">
               Pourquoi il n'y avait aucun pokémon sauvage ici il y a dix ans, et
               pourquoi il y en a aujourd'hui de toutes les régions.
             </p>
-          </div>
-          <div class="wm-paras">
-            <p>
+              </div>
+              <div class="wm-paras">
+                <p>
               La région de Rhode est connue pour être peu accueillante en terme de
               climat. Particulièrement aride du fait de son immense désert, elle est
               cependant vallonnée au Nord-Ouest grâce aux montagnes et à la forêt,
@@ -475,7 +481,7 @@
               été oubliée du président, certainement du fait de sa dangerosité, mais
               les choses peuvent toujours changer.
             </p>
-            <p>
+                <p>
               Il y a dix ans, un navire du nom de S.S Libra était censé accoster à
               Port-Amarée, contenant des pokémons importés par la Team Ombre afin de
               pouvoir les obscuriser. Cependant suite à un naufrage causé par le
@@ -489,630 +495,643 @@
               région si souvent oubliée. Aujourd'hui la région compte de nombreuses
               zones sauvages, et des pokémons de tous les horizons.
             </p>
-          </div>
-          <p class="wm-perso__liens">
-            <a class="wm-perso__lien" href="/h4-la-region-et-ses-zones#la-region">
+              </div>
+              <p class="wm-perso__liens">
+                <a class="wm-perso__lien" href="/h4-la-region-et-ses-zones#la-region">
               Toute la région, et ses évènements →</a>
-          </p>
-        </div>
-      </section>
+              </p>
+            </div>
+          </section>
 
-      <section class="wm-carnet__onglet-page wm-rp" data-wm-carnet-page="mes-rp" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mes <b>RP</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page wm-rp" data-wm-carnet-page="mes-rp" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mes <b>RP</b></h1>
+              <p class="wm-carnet__chapo">
             Ton tableau. Il se remplit tout seul depuis le forum : le titre, le
             lieu, qui joue avec toi et à qui c'est d'écrire. Tu peux ajouter un
             RP convenu qui n'a pas encore commencé, et dire où en est chacun.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <p class="wm-histoire__etiquette">Ajouter un RP prévu</p>
-          <div class="wm-liens__ajout">
-            <label class="wm-liens__champ">
-              <span>L'adresse du sujet</span>
-              <input type="text" data-wm-rp-neuf-adresse
-                     placeholder="https://mysteryinrhode.forumactif.com/t996-…">
-            </label>
-            <label class="wm-liens__champ">
-              <span>Ou juste un titre</span>
-              <input type="text" data-wm-rp-neuf-titre placeholder="Un café, deux silences">
-            </label>
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-rp-ajouter>
+            <div class="wm-carnet__bloc">
+              <p class="wm-histoire__etiquette">Ajouter un RP prévu</p>
+              <div class="wm-liens__ajout">
+                <label class="wm-liens__champ">
+                  <span>L'adresse du sujet</span>
+                  <input type="text" data-wm-rp-neuf-adresse
+                    placeholder="https://mysteryinrhode.forumactif.com/t996-…">
+                </label>
+                <label class="wm-liens__champ">
+                  <span>Ou juste un titre</span>
+                  <input type="text" data-wm-rp-neuf-titre placeholder="Un café, deux silences">
+                </label>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-rp-ajouter>
               Ajouter
             </button>
-          </div>
-          <p class="wm-histoire__aide" data-wm-rp-dit role="status"></p>
-        </div>
+              </div>
+              <p class="wm-histoire__aide" data-wm-rp-dit role="status"></p>
+            </div>
 
-        <button type="button" class="wm-tuto__bouton" data-wm-tuto-ouvrir
-                aria-expanded="false" aria-controls="wm-tuto-rp">
-          <span aria-hidden="true">?</span>
-          <span class="wm-carnet__hors-ecran">Comment ça marche</span>
-        </button>
-
-        <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche"
-               hidden>
-          <div class="wm-tuto__tete">
-            <h2 class="wm-tuto__titre">Comment ça marche</h2>
-            <button type="button" class="wm-tuto__fermer" data-wm-tuto-fermer>
-              <span aria-hidden="true">×</span>
-              <span class="wm-carnet__hors-ecran">Fermer l'aide</span>
+            <button type="button" class="wm-tuto__bouton" data-wm-tuto-ouvrir
+              aria-expanded="false" aria-controls="wm-tuto-rp">
+              <span aria-hidden="true">?</span>
+              <span class="wm-carnet__hors-ecran">Comment ça marche</span>
             </button>
-          </div>
-          <div class="wm-tuto__corps">
-            <h3>Le tableau se remplit tout seul</h3>
-            <p>
+
+            <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche"
+              hidden>
+              <div class="wm-tuto__tete">
+                <h2 class="wm-tuto__titre">Comment ça marche</h2>
+                <button type="button" class="wm-tuto__fermer" data-wm-tuto-fermer>
+                  <span aria-hidden="true">×</span>
+                  <span class="wm-carnet__hors-ecran">Fermer l'aide</span>
+                </button>
+              </div>
+              <div class="wm-tuto__corps">
+                <h3>Le tableau se remplit tout seul</h3>
+                <p>
               La relève passe sur le forum et range chaque sujet où tu as écrit :
               le titre, le lieu, qui joue avec toi, et qui a posté en dernier.
               Tu n'as rien à recopier.
             </p>
-            <h3>Les cinq colonnes</h3>
-            <p>
+                <h3>Les cinq colonnes</h3>
+                <p>
               <b>Prévu</b> : convenu, pas commencé. <b>En cours</b> : ça tourne.
               <b>Solo</b> : tu écris seul, personne n'est attendu — même si le jeu
               poste dans le sujet. <b>En pause</b> : mis de côté sans le clore.
               <b>Clôturé</b> : fini. Tu peux replier cette dernière colonne.
             </p>
-            <h3>Changer une carte de colonne</h3>
-            <p>
+                <h3>Changer une carte de colonne</h3>
+                <p>
               Attrape-la et dépose-la ailleurs. Au clavier, passe en vue
               <b>Liste</b> : chaque ligne y porte le même menu d'état.
             </p>
-            <h3>Ajouter un RP prévu</h3>
-            <p>
+                <h3>Ajouter un RP prévu</h3>
+                <p>
               Colle l'adresse du sujet. Une carte ajoutée là est « prévue » : un
               RP convenu où tu n'as pas encore écrit. Dès que tu y postes, la
               relève la remplit avec le vrai titre et le dernier message.
             </p>
-            <h3>Les étiquettes de lieu</h3>
-            <p>
+                <h3>Les étiquettes de lieu</h3>
+                <p>
               Elles se déduisent du forum où vit le sujet, donc elles ne peuvent
               pas se désaccorder. Un forum que le carnet ne connaît pas s'affiche
               sans étiquette plutôt qu'avec une fausse.
             </p>
-          </div>
-        </aside>
+              </div>
+            </aside>
 
-        <div class="wm-carnet__bloc">
+            <div class="wm-carnet__bloc">
 
-          <div class="wm-carnet__bloc-tete wm-rp__tete">
-            <h2 class="wm-carnet__bloc-titre">Mes RP</h2>
-            <div class="wm-rp__reglages">
+              <div class="wm-carnet__bloc-tete wm-rp__tete">
+                <h2 class="wm-carnet__bloc-titre">Mes RP</h2>
+                <div class="wm-rp__reglages">
 
-              <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
+                  <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
 
-                <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau"
-                        aria-pressed="true">
-                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                       focusable="false" fill="none" stroke="currentColor"
-                       stroke-width="1.5"><path d="M3.4 4.2h3.6v11.6H3.4Z"/><path
-                       d="M8.2 4.2h3.6v8.2H8.2Z"/><path d="M13 4.2h3.6v5.4H13Z"/></svg>
-                  <span class="wm-rp__vue-mot">Tableau</span>
-                </button>
-                <button type="button" class="wm-rp__vue" data-wm-rp-vue="liste"
-                        aria-pressed="false">
-                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                       focusable="false" fill="none" stroke="currentColor"
-                       stroke-width="1.5" stroke-linecap="round"><path
-                       d="M4 5.6h12M4 10h12M4 14.4h8"/></svg>
-                  <span class="wm-rp__vue-mot">Liste</span>
+                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau"
+                      aria-pressed="true">
+                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
+                        focusable="false" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
+                        <path
+                          d="M8.2 4.2h3.6v8.2H8.2Z" />
+                        <path d="M13 4.2h3.6v5.4H13Z" />
+                      </svg>
+                      <span class="wm-rp__vue-mot">Tableau</span>
+                    </button>
+                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="liste"
+                      aria-pressed="false">
+                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
+                        focusable="false" fill="none" stroke="currentColor"
+                        stroke-width="1.5" stroke-linecap="round">
+                        <path
+                          d="M4 5.6h12M4 10h12M4 14.4h8" />
+                      </svg>
+                      <span class="wm-rp__vue-mot">Liste</span>
+                    </button>
+                  </div>
+
+                  <details class="wm-rp__colonnes">
+                    <summary class="wm-rp__colonnes-bouton">
+                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
+                        focusable="false" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
+                        <path
+                          d="M8.2 4.2h3.6v11.6H8.2Z" />
+                        <path
+                          d="M13 4.2h3.6v11.6H13Z" stroke-dasharray="2 2" />
+                      </svg>
+                      <span>Colonnes</span>
+                    </summary>
+                    <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
+                  </details>
+                </div>
+              </div>
+              <p class="wm-carnet__bloc-dit" data-wm-rp-compte></p>
+
+              <div class="wm-rp__tableau" data-wm-rp-tableau></div>
+
+              <div class="wm-boites__onglets wm-rp__filtres" role="group"
+                aria-label="Quels RP montrer" data-wm-rp-filtres hidden>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="tous"
+                  aria-pressed="true">Tous</button>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="a-moi"
+                  aria-pressed="false">À moi d'écrire</button>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="prevu"
+                  aria-pressed="false">Prévus</button>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="cloture"
+                  aria-pressed="false">Clôturés</button>
+              </div>
+              <ul class="wm-rp__liste" data-wm-rp-liste hidden></ul>
+            </div>
+
+            <div class="wm-carnet__bloc wm-rp__sms-bloc" data-wm-rp-sms-bloc hidden>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes SMS</h2>
+                <p class="wm-carnet__bloc-dit" data-wm-rp-sms-compte></p>
+              </div>
+              <ul class="wm-rp__sms" data-wm-rp-sms></ul>
+            </div>
+
+            <dialog class="wm-rp__grand" data-wm-rp-grand aria-labelledby="wm-rp-grand-titre">
+              <div class="wm-rp__grand-tete">
+                <a class="wm-rp__grand-titre" id="wm-rp-grand-titre" data-wm-rp-grand-titre
+                  href="#">—</a>
+                <button type="button" class="wm-tuto__fermer" data-wm-rp-grand-fermer>
+                  <span aria-hidden="true">×</span>
+                  <span class="wm-carnet__hors-ecran">Fermer</span>
                 </button>
               </div>
+              <p class="wm-rp__carte-lieu" data-wm-rp-grand-lieu></p>
+              <p class="wm-rp__carte-avec" data-wm-rp-grand-avec></p>
+              <p class="wm-rp__grand-extrait" data-wm-rp-grand-extrait></p>
 
-              <details class="wm-rp__colonnes">
-                <summary class="wm-rp__colonnes-bouton">
-                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                       focusable="false" fill="none" stroke="currentColor"
-                       stroke-width="1.5"><path d="M3.4 4.2h3.6v11.6H3.4Z"/><path
-                       d="M8.2 4.2h3.6v11.6H8.2Z"/><path
-                       d="M13 4.2h3.6v11.6H13Z" stroke-dasharray="2 2"/></svg>
-                  <span>Colonnes</span>
-                </summary>
-                <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
-              </details>
-            </div>
-          </div>
-          <p class="wm-carnet__bloc-dit" data-wm-rp-compte></p>
-
-          <div class="wm-rp__tableau" data-wm-rp-tableau></div>
-
-          <div class="wm-boites__onglets wm-rp__filtres" role="group"
-               aria-label="Quels RP montrer" data-wm-rp-filtres hidden>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="tous"
-                    aria-pressed="true">Tous</button>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="a-moi"
-                    aria-pressed="false">À moi d'écrire</button>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="prevu"
-                    aria-pressed="false">Prévus</button>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="cloture"
-                    aria-pressed="false">Clôturés</button>
-          </div>
-          <ul class="wm-rp__liste" data-wm-rp-liste hidden></ul>
-        </div>
-
-        <div class="wm-carnet__bloc wm-rp__sms-bloc" data-wm-rp-sms-bloc hidden>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes SMS</h2>
-            <p class="wm-carnet__bloc-dit" data-wm-rp-sms-compte></p>
-          </div>
-          <ul class="wm-rp__sms" data-wm-rp-sms></ul>
-        </div>
-
-        <dialog class="wm-rp__grand" data-wm-rp-grand aria-labelledby="wm-rp-grand-titre">
-          <div class="wm-rp__grand-tete">
-            <a class="wm-rp__grand-titre" id="wm-rp-grand-titre" data-wm-rp-grand-titre
-               href="#">—</a>
-            <button type="button" class="wm-tuto__fermer" data-wm-rp-grand-fermer>
-              <span aria-hidden="true">×</span>
-              <span class="wm-carnet__hors-ecran">Fermer</span>
-            </button>
-          </div>
-          <p class="wm-rp__carte-lieu" data-wm-rp-grand-lieu></p>
-          <p class="wm-rp__carte-avec" data-wm-rp-grand-avec></p>
-          <p class="wm-rp__grand-extrait" data-wm-rp-grand-extrait></p>
-
-          <div class="wm-rp__invites">
-            <p class="wm-histoire__etiquette">Avec qui tu écris</p>
-            <ul class="wm-rp__invites-liste" data-wm-rp-grand-invites></ul>
-            <div class="wm-rp__invites-ajout">
-              <label class="wm-carnet__hors-ecran" for="wm-rp-invite">
+              <div class="wm-rp__invites">
+                <p class="wm-histoire__etiquette">Avec qui tu écris</p>
+                <ul class="wm-rp__invites-liste" data-wm-rp-grand-invites></ul>
+                <div class="wm-rp__invites-ajout">
+                  <label class="wm-carnet__hors-ecran" for="wm-rp-invite">
                 Le pseudo de quelqu'un que tu attends
               </label>
-              <input id="wm-rp-invite" data-wm-rp-grand-invite type="text"
-                     maxlength="40" placeholder="Un pseudo" autocomplete="off">
-              <button type="button" class="wm-carnet__bouton"
-                      data-wm-rp-grand-inviter>Ajouter</button>
-            </div>
-            <p class="wm-histoire__aide">
+                  <input id="wm-rp-invite" data-wm-rp-grand-invite type="text"
+                    maxlength="40" placeholder="Un pseudo" autocomplete="off">
+                  <button type="button" class="wm-carnet__bouton"
+                    data-wm-rp-grand-inviter>Ajouter</button>
+                </div>
+                <p class="wm-histoire__aide">
               C'est pour toi : ça ne prévient personne et ça ne les met pas dans
               le sujet. Dès qu'ils y écriront, la relève les ajoutera d'elle-même.
             </p>
-          </div>
+              </div>
 
-          <div class="wm-rp__butin" data-wm-rp-grand-butin hidden>
-            <p class="wm-histoire__etiquette">Si tu clôtures ce sujet</p>
-            <ul class="wm-rp__butin-liste" data-wm-rp-grand-butin-liste></ul>
-            <p class="wm-histoire__aide">
+              <div class="wm-rp__butin" data-wm-rp-grand-butin hidden>
+                <p class="wm-histoire__etiquette">Si tu clôtures ce sujet</p>
+                <ul class="wm-rp__butin-liste" data-wm-rp-grand-butin-liste></ul>
+                <p class="wm-histoire__aide">
               C'est ce que le registre a noté jusqu'ici, pas une promesse : rien
               n'est acquis avant la clôture, et la clôture se demande dans le
               sujet.
             </p>
-          </div>
-          <label class="wm-rp__grand-champ">
-            <span>Ta description</span>
-            <textarea data-wm-rp-grand-description rows="4" maxlength="600"></textarea>
-          </label>
-          <p class="wm-histoire__aide">
+              </div>
+              <label class="wm-rp__grand-champ">
+                <span>Ta description</span>
+                <textarea data-wm-rp-grand-description rows="4" maxlength="600"></textarea>
+              </label>
+              <p class="wm-histoire__aide">
             Elle n'est qu'à toi : le forum ne la voit pas, et la relève n'y
             touche pas. 600 signes au plus.
           </p>
-          <div class="wm-rp__grand-pied">
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-rp-grand-garder>Enregistrer</button>
-            <span class="wm-histoire__aide" data-wm-rp-grand-dit role="status"></span>
-          </div>
-        </dialog>
+              <div class="wm-rp__grand-pied">
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-rp-grand-garder>Enregistrer</button>
+                <span class="wm-histoire__aide" data-wm-rp-grand-dit role="status"></span>
+              </div>
+            </dialog>
 
-        <dialog class="wm-rp__confirme" data-wm-rp-confirme
-                aria-labelledby="wm-rp-confirme-titre">
-          <p class="wm-rp__confirme-titre" id="wm-rp-confirme-titre">Retirer ce RP ?</p>
-          <p class="wm-rp__confirme-quoi" data-wm-rp-confirme-quoi></p>
-          <p class="wm-histoire__aide">
+            <dialog class="wm-rp__confirme" data-wm-rp-confirme
+              aria-labelledby="wm-rp-confirme-titre">
+              <p class="wm-rp__confirme-titre" id="wm-rp-confirme-titre">Retirer ce RP ?</p>
+              <p class="wm-rp__confirme-quoi" data-wm-rp-confirme-quoi></p>
+              <p class="wm-histoire__aide">
             La carte s'en va de ton carnet. Le sujet, lui, reste sur le forum avec
             tous ses messages — et si tu y écris encore, la relève le remettra.
           </p>
-          <div class="wm-rp__confirme-pied">
-            <button type="button" class="wm-carnet__bouton"
-                    data-wm-rp-confirme-non>Annuler</button>
-            <button type="button" class="wm-carnet__bouton wm-rp__confirme-oui"
-                    data-wm-rp-confirme-oui>Retirer</button>
-          </div>
-        </dialog>
-      </section>
+              <div class="wm-rp__confirme-pied">
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-rp-confirme-non>Annuler</button>
+                <button type="button" class="wm-carnet__bouton wm-rp__confirme-oui"
+                  data-wm-rp-confirme-oui>Retirer</button>
+              </div>
+            </dialog>
+          </section>
 
-      <section class="wm-carnet__onglet-page wm-ecrire" data-wm-carnet-page="ecrire" hidden>
-        <header class="wm-carnet__entete wm-ecrire__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre"><b>Écrire</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page wm-ecrire" data-wm-carnet-page="ecrire" hidden>
+            <header class="wm-carnet__entete wm-ecrire__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre"><b>Écrire</b></h1>
+              <p class="wm-carnet__chapo">
             Un endroit pour garder un brouillon sans le perdre, un compteur de
             mots pour te repérer, et de quoi lancer une session quand tu veux
             écrire d'affilée.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
-          <div class="wm-ecrire__tete">
-            <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
-            <p class="wm-ecrire__sujet" data-wm-ecrire-sujet>Sans sujet</p>
-          </div>
-
-          <div class="wm-ecrire__outils" role="toolbar"
-               aria-label="Mise en forme" data-wm-ecrire-outils></div>
-
-          <details class="wm-ecrire__modeles" data-wm-ecrire-modeles>
-            <summary class="wm-ecrire__modeles-bouton">Modèles</summary>
-            <div class="wm-ecrire__modeles-corps">
-              <div class="wm-ecrire__modeles-rangee">
-                <label class="wm-ecrire__invisible" for="wm-modele">Un modèle</label>
-                <select id="wm-modele" data-wm-ecrire-modele></select>
-                <button type="button" class="wm-carnet__bouton"
-                        data-wm-ecrire-inserer>Insérer</button>
-                <button type="button" class="wm-carnet__bouton"
-                        data-wm-ecrire-oter-modele hidden>Supprimer</button>
+            <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
+              <div class="wm-ecrire__tete">
+                <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
+                <p class="wm-ecrire__sujet" data-wm-ecrire-sujet>Sans sujet</p>
               </div>
-              <p class="wm-histoire__aide">
+
+              <div class="wm-ecrire__outils" role="toolbar"
+                aria-label="Mise en forme" data-wm-ecrire-outils></div>
+
+              <details class="wm-ecrire__modeles" data-wm-ecrire-modeles>
+                <summary class="wm-ecrire__modeles-bouton">Modèles</summary>
+                <div class="wm-ecrire__modeles-corps">
+                  <div class="wm-ecrire__modeles-rangee">
+                    <label class="wm-ecrire__invisible" for="wm-modele">Un modèle</label>
+                    <select id="wm-modele" data-wm-ecrire-modele></select>
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-inserer>Insérer</button>
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-oter-modele hidden>Supprimer</button>
+                  </div>
+                  <p class="wm-histoire__aide">
                 Insérer ajoute le modèle à l'endroit du curseur. Il n'efface rien.
               </p>
-              <div class="wm-ecrire__modeles-rangee">
-                <label class="wm-ecrire__invisible" for="wm-modele-nom">
+                  <div class="wm-ecrire__modeles-rangee">
+                    <label class="wm-ecrire__invisible" for="wm-modele-nom">
                   Le nom du modèle à garder
                 </label>
-                <input id="wm-modele-nom" data-wm-ecrire-modele-nom type="text"
-                       maxlength="60" placeholder="Nom du modèle" autocomplete="off">
-                <button type="button" class="wm-carnet__bouton"
-                        data-wm-ecrire-garder-modele>Garder ce texte</button>
+                    <input id="wm-modele-nom" data-wm-ecrire-modele-nom type="text"
+                      maxlength="60" placeholder="Nom du modèle" autocomplete="off">
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-garder-modele>Garder ce texte</button>
+                  </div>
+                  <p class="wm-histoire__aide" data-wm-ecrire-modele-dit role="status"></p>
+                </div>
+              </details>
+
+              <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
+              <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
+                spellcheck="true" rows="14"
+                placeholder="Écris ici. Ça s'enregistre tout seul."></textarea>
+
+              <div class="wm-ecrire__tiroir" data-wm-ecrire-tiroir hidden>
+                <p class="wm-ecrire__tiroir-tete" data-wm-ecrire-tiroir-tete></p>
+                <div class="wm-ecrire__tiroir-corps" data-wm-ecrire-tiroir-corps></div>
               </div>
-              <p class="wm-histoire__aide" data-wm-ecrire-modele-dit role="status"></p>
-            </div>
-          </details>
 
-          <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
-          <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
-                    spellcheck="true" rows="14"
-                    placeholder="Écris ici. Ça s'enregistre tout seul."></textarea>
-
-          <div class="wm-ecrire__tiroir" data-wm-ecrire-tiroir hidden>
-            <p class="wm-ecrire__tiroir-tete" data-wm-ecrire-tiroir-tete></p>
-            <div class="wm-ecrire__tiroir-corps" data-wm-ecrire-tiroir-corps></div>
-          </div>
-
-          <div class="wm-ecrire__pied">
-            <p class="wm-ecrire__compte">
+              <div class="wm-ecrire__pied">
+                <p class="wm-ecrire__compte">
               <b data-wm-ecrire-mots>0</b> mots
               <span class="wm-ecrire__estimation">estimation : la relève fait foi</span>
             </p>
-            <div class="wm-ecrire__boutons">
-              <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
+                <div class="wm-ecrire__boutons">
+                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
                 Mode focus
               </button>
-              <button type="button" class="wm-carnet__bouton" data-wm-ecrire-relire hidden>
+                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-relire hidden>
                 Relire le dernier message
               </button>
-              <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                      data-wm-ecrire-envoyer>
+                  <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                    data-wm-ecrire-envoyer>
                 Envoyer dans le sujet →
               </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Tu choisis la durée, et le temps restant s'affiche dans l'éditeur.
             Rien n'est envoyé au serveur, rien ne sonne, et aucune session ne
             rapporte quoi que ce soit : c'est un outil pour toi.
           </p>
-          <div class="wm-ecrire__durees" data-wm-ecrire-durees role="group"
-               aria-label="Durée de la session"></div>
-          <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
-        </div>
+              <div class="wm-ecrire__durees" data-wm-ecrire-durees role="group"
+                aria-label="Durée de la session"></div>
+              <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes brouillons</h2>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes brouillons</h2>
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Trois au maximum, et c'est la base qui tient le compte. Un brouillon
             sans modification depuis trente jours s'efface tout seul.
           </p>
-          <ul class="wm-ecrire__places" data-wm-ecrire-places></ul>
-        </div>
+              <ul class="wm-ecrire__places" data-wm-ecrire-places></ul>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Ce que le compteur compte</h2>
-          </div>
-          <ul class="wm-ecrire__regles">
-            <li>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Ce que le compteur compte</h2>
+              </div>
+              <ul class="wm-ecrire__regles">
+                <li>
               <b>Les mots de ton texte, et eux seuls.</b>
               Les balises, les liens et les images ne comptent pas.
             </li>
-            <li>
+                <li>
               <b>Les citations ne comptent pas.</b>
               Reprendre le message de quelqu'un d'autre n'est pas l'écrire.
             </li>
-            <li>
+                <li>
               <b>Le compteur ne donne aucune expérience.</b>
               Elle vient des dégâts que tes Pokémon infligent, selon leur niveau.
             </li>
-            <li>
+                <li>
               <b>Le chiffre n'est lu par personne d'autre.</b>
               Aucun calcul de jeu ne s'en sert, et la relève recompte le message
               publié — un message édité après coup est recompté avec.
             </li>
-          </ul>
-        </div>
-      </section>
+              </ul>
+            </div>
+          </section>
 
-      <section class="wm-carnet__onglet-page wm-histoire"
-               data-wm-carnet-page="mon-histoire" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>histoire</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page wm-histoire"
+            data-wm-carnet-page="mon-histoire" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>histoire</b></h1>
+              <p class="wm-carnet__chapo">
             Qui est ton personnage, et ce que tu veux bien en dire. Tout ce qui
             est marqué « affiché » part dans la fiche de liens ; le reste ne
             sort jamais du carnet.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc wm-histoire__identite">
-          <div class="wm-histoire__image-cote">
-            <p class="wm-histoire__etiquette">Ton image</p>
-            <img class="wm-histoire__image" data-wm-histoire-image alt="" src="" hidden>
-            <p class="wm-histoire__image-vide" data-wm-histoire-image-vide>
+            <div class="wm-carnet__bloc wm-histoire__identite">
+              <div class="wm-histoire__image-cote">
+                <p class="wm-histoire__etiquette">Ton image</p>
+                <img class="wm-histoire__image" data-wm-histoire-image alt="" src="" hidden>
+                <p class="wm-histoire__image-vide" data-wm-histoire-image-vide>
               Pas encore d'image.
             </p>
-            <div class="wm-histoire__modes" role="group" aria-label="Quelle image">
-              <button type="button" class="wm-histoire__mode"
-                      data-wm-histoire-mode="avatar" aria-pressed="false">
+                <div class="wm-histoire__modes" role="group" aria-label="Quelle image">
+                  <button type="button" class="wm-histoire__mode"
+                    data-wm-histoire-mode="avatar" aria-pressed="false">
                 Mon avatar
               </button>
-              <button type="button" class="wm-histoire__mode"
-                      data-wm-histoire-mode="lien" aria-pressed="false">
+                  <button type="button" class="wm-histoire__mode"
+                    data-wm-histoire-mode="lien" aria-pressed="false">
                 Un gif
               </button>
-            </div>
-            <p class="wm-histoire__aide" data-wm-histoire-aide-image>
+                </div>
+                <p class="wm-histoire__aide" data-wm-histoire-aide-image>
               L'avatar suit ton profil : si tu le changes là-bas, il change ici.
             </p>
-            <label class="wm-ecrire__invisible" for="wm-histoire-lien">
+                <label class="wm-ecrire__invisible" for="wm-histoire-lien">
               Adresse du gif
             </label>
-            <input class="wm-histoire__lien" id="wm-histoire-lien" type="url"
-                   data-wm-histoire-lien placeholder="https://…" hidden>
-          </div>
+                <input class="wm-histoire__lien" id="wm-histoire-lien" type="url"
+                  data-wm-histoire-lien placeholder="https://…" hidden>
+              </div>
 
-          <div class="wm-histoire__identite-corps">
-            <h2 class="wm-histoire__nom" data-wm-histoire-nom></h2>
-            <p class="wm-histoire__aide">
+              <div class="wm-histoire__identite-corps">
+                <h2 class="wm-histoire__nom" data-wm-histoire-nom></h2>
+                <p class="wm-histoire__aide">
               Ton pseudo sur le forum. Pour le changer, c'est au staff qu'il
               faut demander.
             </p>
 
-            <div class="wm-histoire__presentation" data-wm-histoire-presentation>
-              <p class="wm-histoire__etiquette">La fiche de présentation</p>
-              <p class="wm-histoire__presentation-dit"
-                 data-wm-histoire-presentation-dit></p>
-            </div>
+                <div class="wm-histoire__presentation" data-wm-histoire-presentation>
+                  <p class="wm-histoire__etiquette">La fiche de présentation</p>
+                  <p class="wm-histoire__presentation-dit"
+                    data-wm-histoire-presentation-dit></p>
+                </div>
 
-            <p class="wm-histoire__etiquette">Ce que tu affiches</p>
-            <ul class="wm-histoire__champs" data-wm-histoire-champs></ul>
-            <button type="button" class="wm-carnet__bouton"
-                    data-wm-histoire-ajouter-champ>
+                <p class="wm-histoire__etiquette">Ce que tu affiches</p>
+                <ul class="wm-histoire__champs" data-wm-histoire-champs></ul>
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-histoire-ajouter-champ>
               Ajouter un champ
             </button>
-          </div>
-        </div>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Ta description</h2>
-            <span class="wm-histoire__bascule-place"
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Ta description</h2>
+                <span class="wm-histoire__bascule-place"
                   data-wm-histoire-description-bascule></span>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Le texte qui ouvre la fiche. Personne ne le lira en entier, alors
             commence par le meilleur.
           </p>
-          <label class="wm-ecrire__invisible" for="wm-histoire-texte">
+              <label class="wm-ecrire__invisible" for="wm-histoire-texte">
             Ta description
           </label>
-          <textarea class="wm-histoire__texte" id="wm-histoire-texte"
-                    data-wm-histoire-texte rows="8"
-                    placeholder="Qui est-elle, en quelques lignes."></textarea>
+              <textarea class="wm-histoire__texte" id="wm-histoire-texte"
+                data-wm-histoire-texte rows="8"
+                placeholder="Qui est-elle, en quelques lignes."></textarea>
 
-          <p class="wm-histoire__etiquette">Mes traits</p>
-          <ul class="wm-histoire__traits" data-wm-histoire-traits></ul>
-          <button type="button" class="wm-carnet__bouton"
-                  data-wm-histoire-ajouter-trait>
+              <p class="wm-histoire__etiquette">Mes traits</p>
+              <ul class="wm-histoire__traits" data-wm-histoire-traits></ul>
+              <button type="button" class="wm-carnet__bouton"
+                data-wm-histoire-ajouter-trait>
             + un trait
           </button>
-        </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Ta trainer card</h2>
-            <span class="wm-histoire__bascule-place"
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Ta trainer card</h2>
+                <span class="wm-histoire__bascule-place"
                   data-wm-histoire-carte-bascule></span>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Ça, c'est le jeu qui la remplit. Toi, tu choisis seulement de la
             montrer ou non.
           </p>
-          <ul class="wm-histoire__carte" data-wm-histoire-carte></ul>
-        </div>
+              <ul class="wm-histoire__carte" data-wm-histoire-carte></ul>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre" data-wm-histoire-depuis>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre" data-wm-histoire-depuis>
               Ta chronologie
             </h2>
-            <button type="button" class="wm-carnet__bouton"
-                    data-wm-histoire-ajouter-moment>
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-histoire-ajouter-moment>
               Ajouter un moment
             </button>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Les moments à point plein viennent du jeu : tu peux les masquer,
             pas les réécrire. Les autres, tu les as écrits.
           </p>
-          <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
-        </div>
-      </section>
+              <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
+            </div>
+          </section>
 
-      <section class="wm-carnet__onglet-page wm-liens" data-wm-carnet-page="mes-liens" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mes <b>liens</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page wm-liens" data-wm-carnet-page="mes-liens"
+            hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mes <b>liens</b></h1>
+              <p class="wm-carnet__chapo">
             Qui compte pour ton personnage, et pourquoi. Ce que tu remplis ici
             fabrique ta fiche de liens — le sujet où les autres viennent te
             proposer les leurs.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-liens__bandeau" data-wm-liens-bandeau>
-          <div class="wm-liens__bandeau-mot">
-            <p class="wm-liens__bandeau-titre" data-wm-liens-etat>
+            <div class="wm-liens__bandeau" data-wm-liens-bandeau>
+              <div class="wm-liens__bandeau-mot">
+                <p class="wm-liens__bandeau-titre" data-wm-liens-etat>
               Ta fiche n'est pas encore publiée.
             </p>
-            <p class="wm-liens__bandeau-dit" data-wm-liens-etat-dit></p>
-          </div>
-          <div class="wm-liens__bandeau-boutons">
-            <a class="wm-carnet__bouton" data-wm-liens-voir href="#" hidden>
+                <p class="wm-liens__bandeau-dit" data-wm-liens-etat-dit></p>
+              </div>
+              <div class="wm-liens__bandeau-boutons">
+                <a class="wm-carnet__bouton" data-wm-liens-voir href="#" hidden>
               Voir le sujet
             </a>
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-liens-publier>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-liens-publier>
               Publier ma fiche
             </button>
-          </div>
-        </div>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <p class="wm-histoire__etiquette">Ajouter un lien</p>
-          <div class="wm-liens__ajout">
-            <label class="wm-liens__champ">
-              <span>La personne</span>
-              <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
-            </label>
-            <label class="wm-liens__champ">
-              <span>Son numéro de membre</span>
-              <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
-            </label>
-            <label class="wm-liens__champ">
-              <span>En quelques mots</span>
-              <input type="text" data-wm-liens-neuf-court placeholder="sœur adoptive, tendu">
-            </label>
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-liens-ajouter>
+            <div class="wm-carnet__bloc">
+              <p class="wm-histoire__etiquette">Ajouter un lien</p>
+              <div class="wm-liens__ajout">
+                <label class="wm-liens__champ">
+                  <span>La personne</span>
+                  <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
+                </label>
+                <label class="wm-liens__champ">
+                  <span>Son numéro de membre</span>
+                  <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
+                </label>
+                <label class="wm-liens__champ">
+                  <span>En quelques mots</span>
+                  <input type="text" data-wm-liens-neuf-court
+                    placeholder="sœur adoptive, tendu">
+                </label>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-liens-ajouter>
               Ajouter le lien
             </button>
-          </div>
-          <p class="wm-histoire__aide">
+              </div>
+              <p class="wm-histoire__aide">
             La description longue s'ajoute après, sur la carte. Le numéro de
             membre est celui de son profil — il tient le lien même si la
             personne change de pseudo.
           </p>
-        </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Mes liens</h2>
-            <span class="wm-liens__compte" data-wm-liens-compte></span>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Mes liens</h2>
+                <span class="wm-liens__compte" data-wm-liens-compte></span>
+              </div>
+              <p class="wm-carnet__bloc-dit">
             L'ordre de cette liste est celui de la fiche. Les flèches le
             changent.
           </p>
-          <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
-        </div>
+              <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">On te propose des liens</h2>
-          </div>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">On te propose des liens</h2>
+              </div>
 
-          <p class="wm-carnet__bloc-dit">
+              <p class="wm-carnet__bloc-dit">
             Les réponses à ta fiche remonteront ici, avec les RP que tu as
             joués avec chaque personne. Ça demande la relève des sujets, qui
             n'est pas encore en place.
           </p>
-        </div>
-      </section>
+            </div>
+          </section>
 
-      <section class="wm-carnet__onglet-page wm-boites" data-wm-carnet-page="mes-boites" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mes <b>boîtes</b></h1>
-          <p class="wm-carnet__chapo">
+          <section class="wm-carnet__onglet-page wm-boites" data-wm-carnet-page="mes-boites"
+            hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mes <b>boîtes</b></h1>
+              <p class="wm-carnet__chapo">
             Tout ce que tu as attrapé et que tu n'emmènes pas. Trois boîtes de
             trente places — c'est ici, et nulle part ailleurs, que tu changes
             ton équipe.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">L'équipe du moment</h2>
-            <span class="wm-liens__compte" data-wm-boites-compte></span>
-          </div>
-          <p class="wm-carnet__bloc-dit" data-wm-boites-equipe-dit></p>
-          <ul class="wm-boites__equipe" data-wm-boites-equipe></ul>
-        </div>
-
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
-            <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte">
-              <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="1"
-                      aria-pressed="true">Boîte 1</button>
-              <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="2"
-                      aria-pressed="false">Boîte 2</button>
-              <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="3"
-                      aria-pressed="false">Boîte 3</button>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">L'équipe du moment</h2>
+                <span class="wm-liens__compte" data-wm-boites-compte></span>
+              </div>
+              <p class="wm-carnet__bloc-dit" data-wm-boites-equipe-dit></p>
+              <ul class="wm-boites__equipe" data-wm-boites-equipe></ul>
             </div>
-          </div>
-          <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
 
-          <div class="wm-boites__plan">
-            <ul class="wm-boites__grille" data-wm-boites-grille></ul>
-            <aside class="wm-boites__detail" data-wm-boites-detail aria-live="polite"></aside>
-          </div>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
+                <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte">
+                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="1"
+                    aria-pressed="true">Boîte 1</button>
+                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="2"
+                    aria-pressed="false">Boîte 2</button>
+                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="3"
+                    aria-pressed="false">Boîte 3</button>
+                </div>
+              </div>
+              <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
+
+              <div class="wm-boites__plan">
+                <ul class="wm-boites__grille" data-wm-boites-grille></ul>
+                <aside class="wm-boites__detail" data-wm-boites-detail
+                  aria-live="polite"></aside>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
 
-    </div>
-  </div>
-
-  <footer class="wm-pied-annexe">
+      <footer class="wm-pied-annexe">
     Wild Mystery — forum créé avec
     <a href="https://www.forumactif.com/">Forumactif</a>
   </footer>
-</div>
-<script src="https://by-teenspirit.github.io/wild-mystery/js/carnet.js"></script>
+    </div>
+    <script src="https://by-teenspirit.github.io/wild-mystery/js/carnet.js"></script>
 
-<script>
-  (function () {
-    var attendu = 6;
-    var vu = window.wmCarnetVersion;
-    if (vu === attendu) return;
+    <script>
+    (function () {
+      var attendu = 6;
+      var vu = window.wmCarnetVersion;
+      if (vu === attendu) return;
 
-    var carnet = document.querySelector("[data-wm-etat]");
-    var dit = document.querySelector("[data-wm-carnet-souci]");
-    //  SORTIR DE « ça charge » OU LE MOT RESTE CACHÉ DESSOUS. Sans ça
-    //  on remplace un écran vide par un écran vide qui tourne.
-    if (carnet) carnet.setAttribute("data-wm-etat", "dehors");
-    if (dit) {
-      dit.textContent = vu === undefined
-        ? "Le carnet n'a pas pu démarrer : son script ne s'est pas chargé. " +
-          "Recharge la page, et si ça recommence, préviens le staff."
-        : "Cette page et le script du carnet ne sont pas de la même version. " +
-          "Préviens le staff : il doit republier l'un des deux.";
-    }
-    if (window.console && console.error) {
-      console.error("wm/carnet : contrat attendu " + attendu + ", script " + vu);
-    }
-  })();
-</script>
-</body>
+      var carnet = document.querySelector("[data-wm-etat]");
+      var dit = document.querySelector("[data-wm-carnet-souci]");
+      //  SORTIR DE « ça charge » OU LE MOT RESTE CACHÉ DESSOUS. Sans ça
+      //  on remplace un écran vide par un écran vide qui tourne.
+      if (carnet) carnet.setAttribute("data-wm-etat", "dehors");
+      if (dit) {
+        dit.textContent = vu === undefined
+          ? "Le carnet n'a pas pu démarrer : son script ne s'est pas chargé. " +
+            "Recharge la page, et si ça recommence, préviens le staff."
+          : "Cette page et le script du carnet ne sont pas de la même version. " +
+            "Préviens le staff : il doit republier l'un des deux.";
+      }
+      if (window.console && console.error) {
+        console.error("wm/carnet : contrat attendu " + attendu + ", script " + vu);
+      }
+    })();
+    </script>
+  </body>
 </html>

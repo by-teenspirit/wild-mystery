@@ -3194,7 +3194,6 @@ html:has(body.wm-sombre) {
   margin: 0 0 var(--wm-espace-24, 24px);
 }
 
-
 /*  ════════════════════════════════════════════════════════════════
     LES DEUX BARRES DE LIENS DE L'INDEX
 
@@ -5820,34 +5819,36 @@ html:has(body.wm-sombre) {
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
-/*  Un sprite posé par le JS remplit sa case sans la déformer. */
+/*  ── UN SPRITE NE TOUCHE PAS LES BORDS DE SA CASE ──────────────────
+
+    « Ne colle pas trop le sprite aux bords de la zone » — 1er
+    décembre. Mesuré sur `/t1020` : Absol fait 59 × 92 pixels, et une
+    case de 56 px le ramenait à 36 × 56 — pile la hauteur du carré,
+    donc collé en haut comme en bas.
+
+    `box-sizing` AVEC LA MARGE, ET PAS SEULEMENT LA MARGE : une image
+    est en `content-box` par défaut, donc 56 px plus 6 px de marge
+    auraient fait une case de 68 px au lieu d'un dessin de 44. */
 #modernbb .wm-profil__case img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
+  padding: 6px;
   object-fit: contain;
   image-rendering: pixelated;
 }
 
-/*  ── LES CASES EN TROP DISPARAISSENT DÈS QU'IL Y A UNE ÉQUIPE ──────
+/*  ── LES SIX CASES RESTENT, MÊME VIDES ─────────────────────────────
 
-    « Des cases vides quand il n'en a AUCUN », 28 octobre. La maquette
-    `305:142` montre un joueur à quatre pokémon : quatre cases, la
-    dernière centrée sous la deuxième — pas quatre sprites suivis de
-    deux trous.
+    « Affiche les 6 cases de l'équipe mais laisse celles qui sont vides
+    en vide » — 1er décembre, et ça remplace la règle du 28 octobre qui
+    refermait la grille sur l'équipe réelle dès le premier sprite.
 
-    Les deux tiennent ensemble avec `:has` : tant qu'aucune case n'a de
-    sprite, les six restent et disent la place à prendre ; dès qu'une
-    seule est occupée, les vides s'effacent et la grille se referme sur
-    l'équipe réelle. Aucun JavaScript pour ça — `mod-sujet` n'aura qu'à
-    poser les sprites.
-
-    Le gabarit sert donc six cases en dur, et c'est voulu : une page
-    sans JavaScript montre une équipe vide, ce qui est vrai, plutôt
-    qu'un bloc absent. */
-#modernbb .wm-profil__cases:has(img) .wm-profil__case:not(:has(img)) {
-  display: none;
-}
+    LES SIX PLACES SONT UNE INFORMATION. Un dresseur à un pokémon et un
+    dresseur à six ne se lisent plus pareil d'un coup d'œil, et les
+    pointillés disent où il en est. Le gabarit en servait déjà six : il
+    n'y a plus rien à cacher.  */
 
 /*  UNE CASE OCCUPÉE N'A PLUS DE BORDURE DU TOUT. La maquette ne
     dessine aucun filet autour des sprites : le carré de couleur suffit
@@ -9265,14 +9266,20 @@ html:has(body.wm-sombre) {
     sont la MÊME action, menée au même moment. Les trois modes ne sont
     pas un réglage de la recherche, ce sont trois pages. Les coller à
     la recherche laissait croire qu'ils la filtraient. */
-#modernbb .wm-membres__recherche { order: 0; }
+#modernbb .wm-membres__recherche {
+  order: 0;
+}
 
 /*  LE TRI COLLE À LA RECHERCHE. Il avait `margin-left: auto`, donc il
     partait au bord droit et les deux listes se retrouvaient loin du
     champ auquel elles s'appliquent. « Dernière visite et décroissant
     doivent être rapprochés de la recherche, à la même hauteur »,
     30 octobre. */
-#modernbb .wm-membres__tri { order: 1; flex: 3 1 0; min-width: 0; }
+#modernbb .wm-membres__tri {
+  order: 1;
+  flex: 3 1 0;
+  min-width: 0;
+}
 
 #modernbb .wm-membres__modes {
   order: 2;
@@ -9652,15 +9659,25 @@ html:has(body.wm-sombre) {
 
 /*  Les parts viennent de la maquette : 376 · 170 · 100 · 144 · 166 sur
     les 956 utiles d'une ligne de 998. */
-#modernbb .wm-membres__col--qui     { flex: 376 1 0; }
-#modernbb .wm-membres__col--rang    { flex: 170 1 0; }
-#modernbb .wm-membres__col--chiffre { flex: 100 1 0; }
-#modernbb .wm-membres__col--date    { flex: 144 1 0; }
+#modernbb .wm-membres__col--qui {
+  flex: 376 1 0;
+}
+#modernbb .wm-membres__col--rang {
+  flex: 170 1 0;
+}
+#modernbb .wm-membres__col--chiffre {
+  flex: 100 1 0;
+}
+#modernbb .wm-membres__col--date {
+  flex: 144 1 0;
+}
 /*  « Dernière visite » fait 166 et pas 144 : c'est le titre le plus
     long. Une CLASSE et pas `:last-of-type` — ce pseudo vise le dernier
     SPAN de la rangée, donc la colonne des liens, et les deux colonnes
     de date restaient à égalité sans que rien ne le dise. */
-#modernbb .wm-membres__col--vue { flex: 166 1 0; }
+#modernbb .wm-membres__col--vue {
+  flex: 166 1 0;
+}
 
 /*  ── LA COLONNE DES LIENS A UNE LARGEUR, ET C'EST OBLIGATOIRE ───────
 
@@ -9684,7 +9701,9 @@ html:has(body.wm-sombre) {
     capitales, coupé s'il dépasse. Les deux formes tiennent dans la
     même colonne, et la largeur reste FIXE — c'est elle qui garantit
     que l'en-tête tombe en face des valeurs. */
-#modernbb .wm-membres__col--liens { flex: 0 0 92px; }
+#modernbb .wm-membres__col--liens {
+  flex: 0 0 92px;
+}
 
 #modernbb .wm-membres__col--liens a {
   overflow: hidden;
@@ -10136,7 +10155,10 @@ html:has(body.wm-sombre) {
   border-bottom: 1px dotted var(--wm-bord-fin, #eadacd);
 }
 
-#modernbb .wm-groupe__ligne > .wm-groupe__cle { order: 0; flex: none; }
+#modernbb .wm-groupe__ligne > .wm-groupe__cle {
+  order: 0;
+  flex: none;
+}
 
 #modernbb .wm-groupe__ligne > .wm-groupe__valeur {
   order: 2;
@@ -12419,8 +12441,7 @@ body:has(#modernbb .wm-carnet) {
     `wm-defi__sous-titre` ouvre avec 24 px au-dessus, ce qui creusait
     un trou entre la barre du second niveau et son contenu — alors que
     le titre, lui, est masqué : il est devenu le bouton. */
-#modernbb .wm-sous-onglets--posee .wm-sous-onglets--imbriques
-  [data-wm-sous-onglet] > .wm-paras:first-of-type {
+#modernbb .wm-sous-onglets--posee .wm-sous-onglets--imbriques [data-wm-sous-onglet] > .wm-paras:first-of-type {
   margin-top: 0;
 }
 
@@ -14450,6 +14471,23 @@ body:has(#modernbb .wm-carnet) {
   font-weight: 700;
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
   text-transform: uppercase;
+}
+
+/*  ── POURQUOI « FOUILLER » N'EST PLUS LÀ ───────────────────────────
+
+    « La fouille ne semble pas fonctionner non plus » — 1er décembre.
+    Elle fonctionnait : un combat était ouvert, et les boutons de zone
+    avaient cédé la place aux cinq du combat sans qu'un mot le dise.
+
+    PAS EN GRAS, PAS EN ROUGE : ce n'est pas une erreur, c'est l'état
+    du jeu. Une phrase calme sous l'en-tête, dans le ton des annonces
+    que la barre écrit déjà en dessous des boutons. */
+#modernbb .wm-barre__pourquoi {
+  margin: 0;
+  padding: 8px 14px 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.45;
 }
 
 #modernbb .wm-barre__rangee {
@@ -22548,7 +22586,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     var(--wm-fond-douce, #f3e1d2));
 }
 
-
 /* ── 8 · les actualités ───────────────────────────────────────────── */
 
 /*  RIEN ICI NE MET EN PAGE LA LISTE. Elle porte `.wm-news`, et c'est le
@@ -28691,8 +28728,14 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-carnet__sprite {
   display: block;
+  box-sizing: border-box;
   width: 56px;
   height: 56px;
+  /*  « Le sprite colle les bords de sa case » — 1er décembre. Absol
+      fait 92 px de haut : `scale-down` le posait pile aux 56 px du
+      carré, haut et bas compris. `box-sizing` avec, sinon la marge
+      s'ajoute à la case au lieu de rentrer dedans. */
+  padding: 6px;
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-terre, #f8eae1);
   /*  `scale-down`, pas `contain` : les sprites sont rognés au plus
@@ -28789,37 +28832,79 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   opacity: 0.35;
 }
 
-/* ── 7 · le dernier jet ───────────────────────────────────────────── */
+/* ── 7 · le dresseur : son portrait, son nom, son groupe ──────────── */
+/*
+    « Ajoute l'avatar de la personne à gauche du nom. Affichage : en
+    rond, avec un contour beige et un padding entre le rond de l'avatar
+    et le contour. Sous son nom, en sous-titre majuscule : son
+    groupe. » — 1er décembre. La section du dernier jet était ici ;
+    elle est partie le même jour.
 
-#modernbb .wm-carnet__jet {
-  display: grid;
-  gap: var(--wm-espace-8, 8px) var(--wm-espace-20, 20px);
-  grid-template-columns: max-content 1fr;
-  padding: var(--wm-espace-16, 16px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-terre, #f8eae1);
+    LE CONTOUR EST SUR LE CADRE, LE ROND SUR L'IMAGE. Deux éléments
+    plutôt qu'un seul, parce que c'est l'écart entre les deux qu'elle
+    demande : un `border` posé sur l'image l'aurait touchée.
+*/
+
+#modernbb .wm-carnet__dresseur {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-14, 14px);
+  align-items: center;
 }
 
-#modernbb .wm-carnet__jet dt {
+#modernbb .wm-carnet__dresseur-mots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  /*  SANS ÇA, UN LONG PSEUDO POUSSE LE BLOC. Un enfant de flex refuse
+      de passer sous sa largeur de contenu si on ne le lui dit pas. */
+  min-width: 0;
+}
+
+#modernbb .wm-carnet__dresseur-groupe {
+  margin: 0;
   color: var(--wm-accent-terre, #8b4725);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  /*  LES MAJUSCULES SONT ICI ET PAS DANS LE TEXTE : « Les sérieux »
+      reste « Les sérieux » dans le document, donc un lecteur d'écran
+      le dit comme un mot et pas lettre par lettre. */
   text-transform: uppercase;
 }
 
-#modernbb .wm-carnet__jet dd {
+#modernbb .wm-carnet__portrait {
+  display: flex;
+  flex: 0 0 auto;
   margin: 0;
-  font-size: var(--wm-taille-petit, 11.5px);
+  /*  L'ÉCART ENTRE LE ROND ET LE CONTOUR. C'est le `padding` qu'elle
+      demande ; le fond du bloc le traverse, ce qui fait un anneau
+      clair plutôt qu'un second disque. */
+  padding: var(--wm-espace-4, 4px);
+  border: 2px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 50%;
 }
 
-/*  LE CODE DE VÉRIFICATION EN CHASSE FIXE : il se recopie dans un
-    message pour être rejoué, donc chaque caractère doit se distinguer
-    — un l d'un 1, un O d'un 0. */
-#modernbb .wm-carnet__code {
-  font-family: ui-monospace, "SFMono-Regular", "Menlo", monospace;
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: 0.04em;
+#modernbb .wm-carnet__portrait-image {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  /*  `cover` : un avatar de forum n'est pas carré, et `contain`
+      laisserait deux bandes vides dans le rond. */
+  object-fit: cover;
+}
+
+/*  DANS LA BARRE, IL EST PLUS PETIT ET CENTRÉ. La barre fait 18 px de
+    marge de chaque côté : un portrait de 64 px y prendrait toute la
+    largeur, et il n'y a rien à côté de lui pour l'équilibrer. */
+#modernbb .wm-carnet__portrait--barre {
+  margin: 0 auto var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-carnet__portrait--barre .wm-carnet__portrait-image {
+  width: 48px;
+  height: 48px;
 }
 
 /* ── 8 · Mon sac ──────────────────────────────────────────────────── */
@@ -29511,7 +29596,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   cursor: pointer;
 }
 
-
 #modernbb .wm-carnet__souci {
   margin-top: var(--wm-espace-12, 12px);
   color: var(--wm-accent-terre, #8b4725);
@@ -29584,7 +29668,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 /* ── 12 · ouvrir son carnet en postant ────────────────────────────── */
-
 
 /* ── 13 · Écrire ──────────────────────────────────────────────────── */
 /*
@@ -30452,10 +30535,26 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   opacity: 0.55;
 }
 
+/*  ── LA PLACE D'ÉQUIPE DÉFORMAIT SON SPRITE ────────────────────────
+
+    « Tu pourrais afficher correctement les sprites de l'équipe ? » —
+    1er décembre. Mesuré sur la page : l'image était bien à 56 × 56,
+    mais SANS `object-fit`, donc à `fill` — la valeur par défaut. Absol
+    fait 59 × 92 : il était écrasé de 92 à 56 de haut et étiré de 59 à
+    56 de large. La case de boîte juste en dessous avait `contain`
+    depuis le début ; c'est cette règle-ci qui l'avait oublié.
+
+    `scale-down` ET PAS `contain`, comme `.wm-carnet__sprite` : les
+    sprites sont rognés au plus près de la bête, et `contain`
+    agrandirait les petits jusqu'à les rendre flous. */
 #modernbb .wm-boites__place img {
+  box-sizing: border-box;
   width: 56px;
   height: 56px;
+  padding: 6px;
   image-rendering: pixelated;
+  object-fit: scale-down;
+  object-position: bottom;
 }
 
 #modernbb .wm-boites__nom {
@@ -37096,8 +37195,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     dans n'importe quel ordre. Le `:is()` à l'intérieur du `:has()`
     tire la spécificité à (1,3,3) — au-dessus du `width: 100%
     !important` écrit plus haut, et c'est voulu : il faut le battre. */
-#modernbb :is(.ucp-main, form[name="searchform"])
-  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
+#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
   /*  ── L'ÉTIQUETTE AU-DESSUS DE SON CHAMP, SANS UNE LIGNE DE JS ───
 
       « Il manque un écart entre la flèche qui va vers le bas et
@@ -37161,9 +37259,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     ne tienne plus, et un menu dont on ne lit pas l'option est pire
     qu'un menu trop long. Avec lui, ils passent à la ligne suivante
     avant de se serrer. */
-#modernbb :is(.ucp-main, form[name="searchform"])
-  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"]))
-  :is(select, input[type="text"]) {
+#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) :is(select, input[type="text"]) {
   /*  LE CHAMP REPREND SA VOIX : le `dd` porte maintenant le style
       d'étiquette pour que les nœuds de texte l'héritent, et il
       déteindrait sur les menus sans ça. */
@@ -41720,12 +41816,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 /*  `~` NE REGARDE QU'EN AVANT, et c'est pourquoi les trois radios sont
     les premiers enfants du bloc. */
-#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets
-  > [for="wm-progression-paliers"],
-#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets
-  > [for="wm-progression-missions"],
-#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets
-  > [for="wm-progression-medailles"] {
+#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets > [for="wm-progression-paliers"],
+#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets > [for="wm-progression-missions"],
+#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets > [for="wm-progression-medailles"] {
   border-color: var(--wm-fond-nuit, #3a2a22);
   background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);

@@ -167,6 +167,23 @@
   text-transform: uppercase;
 }
 
+/*  ── POURQUOI « FOUILLER » N'EST PLUS LÀ ───────────────────────────
+
+    « La fouille ne semble pas fonctionner non plus » — 1er décembre.
+    Elle fonctionnait : un combat était ouvert, et les boutons de zone
+    avaient cédé la place aux cinq du combat sans qu'un mot le dise.
+
+    PAS EN GRAS, PAS EN ROUGE : ce n'est pas une erreur, c'est l'état
+    du jeu. Une phrase calme sous l'en-tête, dans le ton des annonces
+    que la barre écrit déjà en dessous des boutons. */
+#modernbb .wm-barre__pourquoi {
+  margin: 0;
+  padding: 8px 14px 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.45;
+}
+
 #modernbb .wm-barre__rangee {
   display: flex;
   flex-wrap: wrap;

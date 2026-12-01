@@ -107,6 +107,11 @@ const CARNET = {
     forumUserId: 42,
     pseudo: "Eliott Vanner",
     groupe: "hardi",
+    //  L'AVATAR DE LA 0084, et c'est une adresse du dépôt plutôt qu'un
+    //  `https://exemple.test/` : le harnais vérifie que l'image est
+    //  posée, et une adresse morte ferait passer le contrôle tout en
+    //  laissant un cadre vide à l'écran.
+    avatar: `${BASE}assets/sprites-figes/forum/359.png`,
     palier: 2,
     pokedollars: 1240,
     lieLe: "2026-06-12T09:00:00Z",
@@ -2043,6 +2048,45 @@ const PUBLIEE_ET_CHANGEE = {
   await q.close();
 }
 
+/*  ── LE SPRITE D'UNE PLACE D'ÉQUIPE N'EST NI ÉCRASÉ NI COLLÉ ───────
+
+    « Tu pourrais afficher correctement les sprites de l'équipe ? » —
+    1er décembre. Relevé sur la vraie page : l'image était bien à
+    56 × 56 mais SANS `object-fit`, donc à `fill`. Absol fait 59 × 92 :
+    écrasé de 92 à 56 de haut, étiré de 59 à 56 de large.
+
+    ON MESURE LA BOÎTE DE CONTENU, pas la déclaration : `offsetHeight`
+    moins les deux marges donne la place réellement laissée au dessin,
+    et c'est ce chiffre qui doit être plus petit que la case. Vérifier
+    `padding: 6px` dans la feuille ne dirait rien — une image en
+    `content-box` grandirait de 56 à 68 et le dessin toucherait quand
+    même ses bords.  */
+{
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const img = document.querySelector(".wm-boites__place img");
+    if (img === null) return { pas: "aucune image dans une place d'équipe" };
+    const s = getComputedStyle(img);
+    const h = parseFloat(s.paddingTop) + parseFloat(s.paddingBottom);
+    const l = parseFloat(s.paddingLeft) + parseFloat(s.paddingRight);
+    return {
+      fit: s.objectFit,
+      boite: [img.offsetWidth, img.offsetHeight],
+      dessin: [img.offsetWidth - l, img.offsetHeight - h],
+      nat: [img.naturalWidth, img.naturalHeight],
+    };
+  });
+  dire(
+    "le sprite d'une place d'équipe garde ses proportions et respire dans sa case",
+    vu.pas === undefined && vu.fit !== "fill" && vu.nat[0] > 0 &&
+      vu.dessin[0] <= vu.boite[0] - 8 && vu.dessin[1] <= vu.boite[1] - 8,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
 {
   //  TRENTE CASES PAR BOÎTE, TROIS BOÎTES, et c'est la boîte 2 qui
   //  porte le Pokémon rangé — changer d'onglet le montre.
@@ -2483,7 +2527,11 @@ const RP = [
   await q.waitForTimeout(200);
   const enListe = await q.evaluate(() => {
     const d = document.querySelector("details.wm-rp__colonnes");
-    return { cache: d?.hidden, ouvert: d?.open, filtres: document.querySelector("[data-wm-rp-filtres]")?.hidden };
+    return {
+      cache: d?.hidden,
+      ouvert: d?.open,
+      filtres: document.querySelector("[data-wm-rp-filtres]")?.hidden,
+    };
   });
   dire(
     "ET IL DISPARAÎT EN LISTE, REFERMÉ, PENDANT QUE LES FILTRES ARRIVENT",
@@ -2904,22 +2952,162 @@ const { q: p, appels } = await monter();
   );
 }
 
+/*  ── LE DERNIER JET N'EST PLUS AFFICHÉ ─────────────────────────────
+
+    « Retire ceci : Le dernier jet » — 1er décembre. Le contrôle qui
+    vérifiait son code en chasse fixe est remplacé par celui-ci : le
+    bloc ne doit plus être dans la page DU TOUT, pas seulement caché.
+    Un `hidden` laissé là reviendrait au premier jet enregistré.
+
+    LA DONNÉE, ELLE, EST TOUJOURS LÀ : `CARNET.dernierJet` n'a pas
+    bougé, et c'est voulu — on retire l'affichage, pas la preuve.  */
 {
+  const vu = await p.evaluate(() => ({
+    bloc: document.querySelectorAll("[data-wm-carnet-jet-bloc]").length,
+    liste: document.querySelectorAll("[data-wm-carnet-jet]").length,
+    motDansLaPage: /Le dernier jet/.test(document.body.textContent),
+  }));
+  dire(
+    "le dernier jet a quitté la page, bloc et titre compris",
+    vu.bloc === 0 && vu.liste === 0 && vu.motDansLaPage === false,
+    JSON.stringify(vu),
+  );
+}
+
+/*  ── LE PORTRAIT, SON ANNEAU, ET SON GROUPE EN CAPITALES ───────────
+
+    « Affichage : en rond, avec un contour beige et un padding entre le
+    rond de l'avatar et le contour. Sous son nom, en sous-titre
+    majuscule : son groupe. » — 1er décembre.
+
+    ON MESURE LES QUATRE CHOSES SÉPARÉMENT, parce que trois d'entre
+    elles peuvent tomber sans que la quatrième bronche : l'adresse
+    (la 0084 est-elle lue ?), le rond, l'écart au contour, et le nom du
+    groupe plutôt que sa clé.  */
+{
+  await p.click("[data-wm-carnet-onglet='mon-jeu']");
+  await p.waitForTimeout(80);
   const vu = await p.evaluate(() => {
-    const dl = document.querySelector("[data-wm-carnet-jet]");
+    const page = document.querySelector("[data-wm-carnet-page='mon-jeu']");
+    const cadre = page?.querySelector("[data-wm-carnet-portrait]") ?? null;
+    const img = cadre?.querySelector("img") ?? null;
+    const groupe = page?.querySelector("[data-wm-carnet-jeu-groupe]") ?? null;
+    const c = cadre === null ? null : getComputedStyle(cadre);
+    const i = img === null ? null : getComputedStyle(img);
+    const dres = page?.querySelector(".wm-carnet__dresseur") ?? null;
+    const nom = page?.querySelector("[data-wm-carnet-jeu-nom]") ?? null;
     return {
-      visible: document.querySelector("[data-wm-carnet-jet-bloc]")?.hidden === false,
-      code: dl?.querySelector(".wm-carnet__code")?.textContent?.trim() ?? "",
-      chasseFixe: dl === null
-        ? ""
-        : getComputedStyle(dl.querySelector(".wm-carnet__code")).fontFamily,
+      src: img?.getAttribute("src") ?? "",
+      chargee: img === null ? 0 : img.naturalWidth,
+      rond: i?.borderTopLeftRadius ?? "",
+      bord: c?.borderTopWidth ?? "",
+      ecart: c?.paddingTop ?? "",
+      groupe: groupe?.textContent?.trim() ?? "",
+      capitales: groupe === null ? "" : getComputedStyle(groupe).textTransform,
+      //  L'AVATAR EST À GAUCHE DU NOM, et c'est une mesure, pas une
+      //  classe : `flex-direction: row-reverse` passerait un contrôle
+      //  qui ne regarderait que le balisage.
+      aGauche: cadre === null || nom === null
+        ? false
+        : cadre.getBoundingClientRect().right <= nom.getBoundingClientRect().left + 1,
+      enLigne: dres === null ? "" : getComputedStyle(dres).flexDirection,
     };
   });
   dire(
-    "le dernier jet montre son code de vérification, en chasse fixe",
-    vu.visible && vu.code === "7F3A-9C21-B4E8-05D7" && /mono|Menlo|SFMono/i.test(vu.chasseFixe),
+    "le portrait est rond, cerné d'un filet à distance, et le groupe est écrit en entier",
+    vu.chargee > 0 && vu.src.endsWith("359.png") && /50%|32px/.test(vu.rond) &&
+      parseFloat(vu.bord) >= 1 && parseFloat(vu.ecart) >= 3 &&
+      vu.groupe === "Hardi" && vu.capitales === "uppercase" &&
+      vu.aGauche && vu.enLigne === "row",
     JSON.stringify(vu),
   );
+}
+
+/*  ── ET LE SPRITE DE « MON JEU » RESPIRE AUSSI ─────────────────────
+
+    « Pareil : le sprite colle les bords de sa case » — 1er décembre.
+    C'est la même mesure que pour les places d'équipe des boîtes, sur
+    l'autre feuille : la place laissée au dessin doit être plus petite
+    que la case.  */
+{
+  const vu = await p.evaluate(() => {
+    const img = document.querySelector("[data-wm-carnet-equipe] img.wm-carnet__sprite");
+    if (img === null) return { pas: "aucun sprite dans l'équipe de Mon jeu" };
+    const s = getComputedStyle(img);
+    return {
+      fit: s.objectFit,
+      boite: [img.offsetWidth, img.offsetHeight],
+      dessin: [
+        img.offsetWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        img.offsetHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom),
+      ],
+    };
+  });
+  dire(
+    "dans « Mon jeu » aussi, le sprite ne touche pas les bords de sa case",
+    vu.pas === undefined && vu.fit !== "fill" &&
+      vu.dessin[0] <= vu.boite[0] - 8 && vu.dessin[1] <= vu.boite[1] - 8,
+    JSON.stringify(vu),
+  );
+}
+
+/*  ── LA BARRE MONTRE LE MÊME AVATAR ────────────────────────────────
+
+    « Dans la barre latérale : l'image doit correspondre à celle de
+    l'avatar qu'on met dans Mon Jeu. » — 1er décembre. Donc on compare
+    les DEUX adresses entre elles, et pas chacune à une constante du
+    harnais : c'est exactement l'erreur que le contrôle des sprites
+    avait faite — comparer ce que le module écrit à ce que le module
+    écrit.  */
+{
+  const vu = await p.evaluate(() => {
+    const barre = document.querySelector(".wm-carnet__barre [data-wm-carnet-portrait] img");
+    const jeu = document.querySelector(
+      "[data-wm-carnet-page='mon-jeu'] [data-wm-carnet-portrait] img",
+    );
+    return {
+      barre: barre?.getAttribute("src") ?? "",
+      jeu: jeu?.getAttribute("src") ?? "",
+      visible: barre === null
+        ? false
+        : barre.closest("[data-wm-carnet-portrait]").hidden === false,
+    };
+  });
+  dire(
+    "la barre latérale porte le même avatar que « Mon jeu »",
+    vu.barre !== "" && vu.barre === vu.jeu && vu.visible,
+    JSON.stringify(vu),
+  );
+}
+
+/*  ── SANS AVATAR, AUCUN CADRE ──────────────────────────────────────
+
+    La colonne est nulle pour tout personnage validé avant la 0079, et
+    la clé est carrément ABSENTE de la réponse tant que la 0084 n'est
+    pas posée. Les deux doivent se taire pareil : un anneau beige vide
+    serait pire que rien.  */
+{
+  const sansRien = { ...CARNET, dresseur: { ...CARNET.dresseur } };
+  delete sansRien.dresseur.avatar;
+  const { q } = await monter({ reponse: sansRien });
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => ({
+    cadres: document.querySelectorAll("[data-wm-carnet-portrait]").length,
+    montres: [...document.querySelectorAll("[data-wm-carnet-portrait]")]
+      .filter((e) => e.hidden === false).length,
+    images: document.querySelectorAll("[data-wm-carnet-portrait] img").length,
+    //  ET LE RESTE DE LA PAGE TIENT : un `undefined` lu sans garde
+    //  aurait pu casser la peinture enti\u00e8re, et le nom serait rest\u00e9 \u00e0
+    //  son tiret.
+    nom: document.querySelector("[data-wm-carnet-jeu-nom]")?.textContent?.trim() ?? "",
+  }));
+  dire(
+    "sans avatar, pas d'anneau vide \u2014 et le reste de \u00ab Mon jeu \u00bb se peint quand m\u00eame",
+    vu.cadres === 2 && vu.montres === 0 && vu.images === 0 && vu.nom === "Eliott Vanner",
+    JSON.stringify(vu),
+  );
+  await q.close();
 }
 
 {

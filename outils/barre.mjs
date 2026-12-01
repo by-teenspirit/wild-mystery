@@ -1133,6 +1133,36 @@ dire(
   enCombat.coche === "Attaquer",
   String(enCombat.coche),
 );
+
+/*  ── ET LA BARRE DIT POURQUOI LA ZONE A DISPARU ────────────────────
+
+    « La fouille ne semble pas fonctionner non plus » — 1er décembre.
+    Elle fonctionnait : la fouille avait ouvert un combat, et « fouiller
+    la zone » comme « faire apparaître un Pokémon » avaient cédé la
+    place aux cinq boutons ci-dessus. Sans un mot, ça se lit comme une
+    panne.
+
+    ON VÉRIFIE LES DEUX MOITIÉS : que la phrase soit là, et que les
+    deux boutons de zone n'y soient PLUS — une phrase qui expliquerait
+    une absence qui n'a pas lieu serait pire que rien.  */
+{
+  const vu = await p.evaluate(() => {
+    const e = document.querySelector(".wm-barre__pourquoi");
+    return {
+      phrase: e?.textContent?.trim() ?? "",
+      vue: e === null ? false : e.getBoundingClientRect().height > 0,
+      zone: [...document.querySelectorAll(".wm-barre__bouton")]
+        .map((b) => b.textContent.trim())
+        .filter((m) => /fouille|apparaître/i.test(m)),
+    };
+  });
+  dire(
+    "LA BARRE DIT POURQUOI « FOUILLER » N'EST PLUS LÀ",
+    vu.vue && /combat est ouvert/.test(vu.phrase) && /fouille pas la zone/.test(vu.phrase) &&
+      vu.zone.length === 0,
+    JSON.stringify(vu),
+  );
+}
 dire(
   "QUATRE MENUS POSÉS, UN SEUL VISIBLE — trois menus de plus parleraient d'actions qu'on n'a pas demandées",
   enCombat.menus === 4 && enCombat.visibles === 1,
@@ -1351,10 +1381,12 @@ dire(
   "LE BLOC D'ERREUR EST VISIBLE, AVEC SON TITRE",
   sourd.alerte !== null && sourd.alerte.visible &&
     sourd.alerte.titre.includes("carnet n'est pas relié"),
-  JSON.stringify(sourd.alerte && {
-    visible: sourd.alerte.visible,
-    titre: sourd.alerte.titre,
-  }),
+  JSON.stringify(
+    sourd.alerte && {
+      visible: sourd.alerte.visible,
+      titre: sourd.alerte.titre,
+    },
+  ),
 );
 //  LE FILET DU HAUT EST PARTI LE 18 NOVEMBRE — « enlève la border
 //  top » — et une pastille le remplace. L'essai demandait sa
@@ -1366,12 +1398,14 @@ dire(
   "il se détache du fond de la barre, sans aucun filet",
   sourd.alerte !== null && sourd.alerte.fond !== sourd.alerte.fondDeLaBarre &&
     sourd.alerte.filet === "0px" && sourd.alerte.filetGauche === "0px",
-  JSON.stringify(sourd.alerte && {
-    fond: sourd.alerte.fond,
-    barre: sourd.alerte.fondDeLaBarre,
-    haut: sourd.alerte.filet,
-    gauche: sourd.alerte.filetGauche,
-  }),
+  JSON.stringify(
+    sourd.alerte && {
+      fond: sourd.alerte.fond,
+      barre: sourd.alerte.fondDeLaBarre,
+      haut: sourd.alerte.filet,
+      gauche: sourd.alerte.filetGauche,
+    },
+  ),
 );
 dire(
   "LA PASTILLE EST RONDE, À GAUCHE DU TITRE, ET ELLE NE S'ÉCRASE PAS",
@@ -1389,10 +1423,12 @@ dire(
   "il dit quoi faire ET où, avec une cible qu'un doigt peut viser",
   sourd.alerte !== null && sourd.alerte.lien === "/h17-mon-carnet" &&
     sourd.alerte.hauteurDuLien >= 44,
-  JSON.stringify(sourd.alerte && {
-    lien: sourd.alerte.lien,
-    hauteur: sourd.alerte.hauteurDuLien,
-  }),
+  JSON.stringify(
+    sourd.alerte && {
+      lien: sourd.alerte.lien,
+      hauteur: sourd.alerte.hauteurDuLien,
+    },
+  ),
 );
 dire(
   "et le texte nomme les quatre choix hors de portée, sans mentir sur le sac",
@@ -1663,7 +1699,12 @@ await p.close();
 //  elles disent « le sauvage attaquera quand même ». Ici personne ne
 //  riposte automatiquement, et c'est la main qui passe.
 p = await monter({ combat: DUEL, ouvert: { combatId: DUEL.combatId, genre: "duel" } });
-for (const [mot, bloc] of [["Utiliser un objet", "objet:990020"], ["Changer de Pokémon", "changer:2"]]) {
+for (
+  const [mot, bloc] of [["Utiliser un objet", "objet:990020"], [
+    "Changer de Pokémon",
+    "changer:2",
+  ]]
+) {
   const dit = await p.evaluate((m) => {
     [...document.querySelectorAll(".wm-barre__bouton")]
       .find((x) => x.textContent.trim() === m).click();

@@ -1,0 +1,522 @@
+# ════════════════════════════════════════════════════════════════════
+#  Wild Mystery · intégration continue
+#
+#  Rien ne part en production sans cette chaîne. L'ordre des travaux
+#  est celui d'ARCHITECTURE.md §5 : on vérifie la forme, puis les
+#  règles, puis l'orchestration, puis le vrai Postgres.
+# ════════════════════════════════════════════════════════════════════
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  #  Épinglé au patch, et pas en "2.x" : `deno bundle` est annoncé
+  #  expérimental par Deno lui-même. Une version flottante ferait changer
+  #  le fichier livré aux joueurs sans qu'on touche à une ligne de code.
+  DENO_VERSION: "2.9.6"
+  PGTAP_VERSION: "v1.3.3"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ── 1 · la forme ──────────────────────────────────────────────────
+  forme:
+    name: Forme et garde-fou
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno check src/
+      - name: Garde-fou
+        run: bash outils/garde-fou.sh
+
+  # ── 2 · les règles ────────────────────────────────────────────────
+  domaine:
+    name: Domaine (100 % exigés)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Tests du domaine
+        run: deno test src/domaine/
+      - name: Couverture du domaine
+        run: bash outils/couverture.sh
+
+  # ── 3 · l'orchestration ───────────────────────────────────────────
+  usage:
+    name: Cas d'usage et adaptateurs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Tests de cas d'usage
+        if: hashFiles('src/application/**/*.test.ts') != ''
+        run: deno test --allow-env src/application/
+      - name: Aucun cas d'usage encore écrit
+        if: hashFiles('src/application/**/*.test.ts') == ''
+        run: |
+          echo "::warning::src/application/ ne contient aucun test — étape sans effet."
+      # Les adaptateurs se testent sur des pages enregistrées sur le vrai
+      # forum : d'où la lecture de fichiers, et aucun accès réseau.
+      - name: Tests d'adaptateurs
+        if: hashFiles('src/adaptateurs/**/*.test.ts') != ''
+        run: deno test --allow-read src/adaptateurs/
+
+  # ── 4 · le faux ne doit pas mentir au vrai ────────────────────────
+  # La même suite tourne deux fois : contre l'adaptateur en mémoire,
+  # puis contre l'adaptateur Supabase branché sur un vrai Postgres.
+  # Si les deux divergent, c'est ici que ça casse.
+  contrat:
+    name: Contrat (${{ matrix.cible }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        cible: [memoire, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: wild_mystery
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      CONTRAT_CIBLE: ${{ matrix.cible }}
+      CONTRAT_PGURL: postgres://postgres:ci@localhost:5432/wild_mystery
+      DATABASE_URL: postgres://postgres:ci@localhost:5432/wild_mystery
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+      - name: Monter les migrations
+        if: matrix.cible == 'postgres'
+        run: |
+          # Les migrations, dans l'ordre. C'est le même chemin que
+          # `supabase db push` : si l'une ne passe pas ici, elle ne passera
+          # pas en production non plus.
+          for m in supabase/migrations/*.sql; do
+            echo "── $m"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$m"
+          done
+      # --allow-run : la suite de contrat appelle les fonctions SQL par
+      # psql, pour n'ajouter aucune dépendance au dépôt (contrat §8).
+      - name: Tests de contrat
+        if: hashFiles('src/contrat/**/*.ts') != ''
+        run: |
+          set -o pipefail
+          deno test --allow-env --allow-net --allow-read --allow-run src/contrat/ 2>&1 \
+            | tee /tmp/contrat.txt
+      # Un test qui se saute en silence laisserait croire à une couverture
+      # qu'on n'a pas. Sur la cible postgres, on exige de le voir tourner.
+      - name: Le contrat Supabase a vraiment tourné
+        if: matrix.cible == 'postgres' && hashFiles('src/contrat/**/*.ts') != ''
+        run: |
+          grep -q "Supabase · " /tmp/contrat.txt
+          grep -q "clôture réelle · " /tmp/contrat.txt
+          # La boutique, ajoutée le 5 octobre. Ses onze cas sont les seuls
+          # qui exécutent le SQL de facturation : sans eux, `boutique_servir`
+          # peut à nouveau ne servir AUCUNE commande sans que rien ne crie,
+          # ce qui est exactement ce qui est arrivé pendant trois jours.
+          grep -q "boutique réelle · " /tmp/contrat.txt
+          # Le pokédex, ajouté le 6 octobre. `ranger_pokedex` a été écrite
+          # deux fois et cassée deux fois ; ces huit cas sont les seuls qui
+          # exécutent le vrai SQL de rangement, et le seul endroit où le
+          # désaccord de dates entre la clôture et le rangement se voit.
+          grep -q "pokédex réel · " /tmp/contrat.txt
+          # Les services, ajoutés le 6 octobre. Huit fonctions de 0001 et
+          # 0002 qui n avaient JAMAIS ete executees par un test : quatre de
+          # celles qu on a regardees etaient cassees. Ces treize cas sont le
+          # seul endroit ou leur SQL tourne.
+          grep -q "services réels · " /tmp/contrat.txt
+          # La vie de Rhode, ajoutee le 6 octobre. Ses huit cas verifient
+          # que la ligne de journal est ecrite DANS la transaction du debit,
+          # et surtout qu elle ne dit ni le prix ni la liste des objets : le
+          # journal est public.
+          grep -q "vie de Rhode · " /tmp/contrat.txt
+          # La concurrence, ajoutee le 6 octobre. Ses six cas sont les seuls
+          # qui ouvrent DEUX connexions : pgTAP tourne dans une seule
+          # session et ne peut pas voir deux appels se croiser. Sans eux,
+          # `boutique_servir` peut a nouveau lever au lieu de rendre
+          # « deja servie », et la releve boucle sur un message deja servi.
+          grep -q "concurrence · " /tmp/contrat.txt
+          # Le carnet, ajoute le 15 octobre. Ses onze cas eprouvent la SEULE
+          # fonction du depot ouverte a `anon` : `carnet()`. Quatre d entre
+          # eux ne testent pas une fonctionnalite mais une propriete — la
+          # cle ne fuit pas dans la reponse, les trois mauvais usages
+          # donnent le MEME refus (sinon la fonction dit si une cle
+          # existe), `anon` ne peut appeler qu elle, et renouveler une cle
+          # invalide l ancienne. Une exception a une regle de fermeture
+          # doit etre eprouvee plus que la regle ; se sauter en silence
+          # serait exactement le defaut qu on cherche a eviter.
+          grep -q "carnet réel · " /tmp/contrat.txt
+          ! grep -q "IGNORÉ faute de base" /tmp/contrat.txt
+      - name: Aucun test de contrat encore écrit
+        if: hashFiles('src/contrat/**/*.ts') == ''
+        run: |
+          echo "::warning::src/contrat/ est vide — l'adaptateur en mémoire n'est pas encore confronté au vrai."
+
+  # ── 5 · les garanties qui vivent dans la base ─────────────────────
+  base:
+    name: Garanties SQL (pgTAP)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: wild_mystery
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGURL: postgres://postgres:ci@localhost:5432/wild_mystery
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: pg_prove
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            postgresql-client libtap-parser-sourcehandler-pgtap-perl
+
+      - name: Installer pgTAP dans la base de CI
+        run: |
+          curl -fsSL -o /tmp/pgtap.sql.in \
+            "https://raw.githubusercontent.com/theory/pgtap/${PGTAP_VERSION}/sql/pgtap.sql.in"
+          sed 's/MODULE_PATHNAME/pgtap/g; s/__OS__/linux/g; s/__VERSION__/1.03/g' \
+            /tmp/pgtap.sql.in > /tmp/pgtap.sql
+          psql "$PGURL" -q -v ON_ERROR_STOP=1 -f /tmp/pgtap.sql
+
+      - name: Monter les migrations
+        run: |
+          for m in supabase/migrations/*.sql; do
+            echo "── $m"
+            psql "$PGURL" -v ON_ERROR_STOP=1 -f "$m"
+          done
+
+      - name: Lancer la suite
+        run: pg_prove --ext .sql -d "$PGURL" supabase/tests/
+
+      #  LE REJEU. Monte tout, remonte tout, puis relance pgTAP : une
+      #  migration qui ne se rejoue pas bloque le jour où la table des
+      #  migrations est en retard sur la base — et c'est le seul jour
+      #  où on la rejoue. Arrivé le 17 novembre, à la neuvième
+      #  instruction de la 0029.
+      - name: Les migrations se rejouent
+        run: bash outils/migrations-rejouables.sh
+
+  # ── 5 bis · le navigateur ─────────────────────────────────────────
+  navigateur:
+    name: Navigateur et fichier livré
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+
+      #  `deno bundle` télécharge esbuild au tout premier passage, puis
+      #  tourne hors réseau. C'est la seule entorse à la règle « zéro
+      #  dépendance réseau » (ARCHITECTURE §8), et le cache la referme :
+      #  après un passage, plus rien ne sort.
+      #  LE CACHE PORTE AUSSI LE BINAIRE DU NAVIGATEUR, comme celui du
+      #  travail « Contraste des pages ». Sans ça Chromium se
+      #  retélécharge à chaque passage. Le préfixe de clé passe de
+      #  `deno-` à `navigateur-` exprès : sous l'ancienne clé, le cache
+      #  du navigateur devenait invisible dès que `deno.json` bougeait —
+      #  ce qui est arrivé au passage v2.6.2.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/deno
+            ~/.cache/ms-playwright
+          key: navigateur-${{ runner.os }}-${{ env.DENO_VERSION }}-${{ hashFiles('deno.json') }}
+          restore-keys: navigateur-${{ runner.os }}-${{ env.DENO_VERSION }}-
+
+      - run: deno task test:navigateur
+
+      #  LA MÊME COMMANDE QUE « Contraste des pages », et pas
+      #  `deno run -A npm:playwright install`.
+      #
+      #  Celle-là a tourné SIX HEURES PILE au passage v2.6.2 — de
+      #  14:03:31 à 20:03:56, tuée par la limite de GitHub, sans une
+      #  ligne d'erreur. Sous Deno, l'installateur de Playwright délègue
+      #  le téléchargement à un processus fils
+      #  (`oopDownloadBrowserMain.js`) qui peut rester pendu sans que le
+      #  parent s'en aperçoive : aucun progrès, aucun délai de garde.
+      #  `npx` ne passe pas par la couche de compatibilité node de Deno.
+      #
+      #  Et le harnais tourne bien sous Deno malgré une installation par
+      #  npx : le navigateur va dans `~/.cache/ms-playwright`, où le
+      #  Playwright de Deno le trouve. C'est exactement ce que fait
+      #  « Contraste des pages » depuis toujours, en 42 secondes.
+      - name: Chromium pour le harnais
+        run: npx --yes playwright@1.56.0 install --with-deps chromium
+
+      - name: La navigation, dans un navigateur
+        run: deno task navigation
+      #  ── LES SIX AUTRES HARNAIS, QUI NE TOURNAIENT NULLE PART ───────
+      #
+      #  Le 15 octobre, le garde-fou n° 22 a trouvé ça : sept harnais
+      #  dans `outils/`, UN SEUL lancé par ce travail (`navigation`) et
+      #  un autre par « Contraste des pages ». Les cinq autres ne
+      #  tournaient que sur ma machine — donc ils ne gardaient rien :
+      #  un harnais qu'on lance à la main est un harnais qu'on oublie de
+      #  lancer le jour où il aurait trouvé quelque chose.
+      #
+      #  Ils sont en étapes SÉPARÉES et pas dans une boucle : quand l'un
+      #  tombe, le nom de l'étape dit lequel, sans ouvrir le journal.
+      #  Chacun coûte une dizaine de secondes, le navigateur est déjà
+      #  installé et mis en cache.
+      - name: L'accueil
+        run: deno task accueil
+      - name: La carte
+        run: deno task carte
+      - name: Le confort et le coin d'outils
+        run: deno task confort
+      - name: Les membres en ligne
+        run: deno task enligne
+      - name: Les categories
+        run: deno task categories
+      - name: Le messenger
+        run: deno task messenger
+      - name: La barre d'actions
+        run: deno task barre
+      - name: La boutique
+        run: deno task boutique
+      - name: La page d'une zone
+        run: deno task zone
+
+      - name: La page d'un sujet
+        run: deno task sujet
+
+      - name: Le carnet de bord
+        run: deno task carnet
+
+      - name: La liste des membres
+        run: deno task membres
+
+      #  LES GABARITS NETTOYÉS SONT DÉRIVÉS, ET IGNORÉS PAR GIT.
+      #
+      #  `poster.mjs` lit templates/confirm_body.a-publier.html depuis
+      #  le 30 octobre ; ce CI lance `poster` depuis le 2 novembre. Le
+      #  fichier est produit par `deno task a-publier` et ignoré par
+      #  git, donc dans un clone neuf il n'existe pas : le harnais
+      #  cassait au démarrage **en rendant le code 0**, et ce travail
+      #  passait au vert sans avoir mesuré une seule page.
+      - name: Les gabarits nettoyés
+        run: deno task a-publier templates/confirm_body.nouveau.html
+
+      - name: Le bloc de réponse
+        run: deno task poster
+
+      - name: La carte dresseur
+        run: deno task tcard
+
+      #  Ajoutés le 8 novembre. Le garde-fou n° 22 refuse un harnais
+      #  que le CI ne lance pas : un harnais qu'on lance à la main ne
+      #  garde rien.
+      - name: Les arènes, les colosseums et la ligue
+        run: deno task arenes
+
+      - name: Les fiches d'annonce et les trigger warnings
+        run: deno task annonces
+
+      - name: Le profil d'un membre
+        run: deno task profil
+
+      #  Ajoutés le 17 novembre. Garde-fou n° 22 : un harnais que le CI
+      #  ne lance pas ne garde rien, et ces trois-là tournaient à la
+      #  main depuis qu'ils existent.
+      - name: Les formulaires de Forumactif
+        run: deno task formulaires
+
+      - name: La messagerie
+        run: deno task messagerie
+
+      - name: Le répertoire des personnages
+        run: deno task repertoire
+
+      - name: La fiche de combat
+        run: deno task combat
+
+      - name: Les six natures et leur questionnaire
+        run: deno task groupes
+
+      #  Ajoutés le 4 novembre, avec l'annexe de la carte et celle des
+      #  célébrités. Le garde-fou n° 22 refuse un harnais que le CI ne
+      #  lance pas : un harnais qu'on lance à la main ne garde rien.
+      - name: La faune, zone par zone
+        run: deno task faune
+
+      - name: Les célébrités et leurs filtres
+        run: deno task personnages
+
+      - name: Le message de validation et ses contrôles
+        run: deno task valider
+
+      #  LA VÉRIFICATION QUI COMPTE. jsDelivr sert `js/wild-mystery.js`
+      #  depuis le dépôt, pas depuis une étape de construction : si le
+      #  fichier commité ne correspond pas aux sources, les joueurs
+      #  reçoivent du code que personne n'a relu.
+      - name: Les fichiers livrés sont bien ceux des sources
+        run: |
+          deno task construire
+          paquets="js/wild-mystery.js js/annexes.js js/carnet.js js/carte.js"
+          if ! git diff --quiet -- $paquets; then
+            echo "::error::un paquet de js/ ne correspond pas aux sources."
+            echo "::error::Relance « deno task construire » et commite le résultat."
+            git --no-pager diff --stat -- $paquets
+            exit 1
+          fi
+
+  # ── 5 bis · le contraste des pages collees ────────────────────────
+  #
+  #  POURQUOI UN TRAVAIL A PART. « Ce texte me parait pale » n'est pas une
+  #  mesure, et un jeton de texte doux sur un pave teinte peut tomber a
+  #  4,49 contre 4,5 exiges — un cheveu qu'aucun oeil ne voit et qu'un
+  #  lecteur mal-voyant paie. Le harnais monte chaque page avec les jetons
+  #  et la feuille assemblee, pose le VRAI sommaire par le module, et
+  #  mesure chaque texte sur son fond reel, dans les deux themes et a
+  #  quatre largeurs.
+  #
+  #  Il a trouve deux defauts le jour ou il a ete ecrit, et il s'est
+  #  trompe deux fois avant de servir. Les deux fois c'etait lui qui avait
+  #  tort — d'ou l'essai a blanc ci-dessous, qui refuse un harnais muet.
+  contraste:
+    name: Contraste des pages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: ${{ env.DENO_VERSION }}
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/deno
+            ~/.cache/ms-playwright
+          key: contraste-${{ runner.os }}-${{ env.DENO_VERSION }}-${{ hashFiles('outils/contraste.mjs') }}
+          restore-keys: contraste-${{ runner.os }}-${{ env.DENO_VERSION }}-
+
+      #  Le binaire de Chromium ne vient pas avec le paquet npm : il
+      #  s'installe a part, et c'est la seule dependance reseau de ce
+      #  travail.
+      - name: Installer Chromium
+        run: npx --yes playwright@1.56.0 install --with-deps chromium
+
+      #  La feuille servie est un fichier derive : on la reconstruit
+      #  avant de la mesurer, sinon on mesurerait une version perimee et
+      #  on dirait « zero defaut » sans rien avoir verifie.
+      - run: bash outils/css.sh
+      - run: deno task harnais
+
+      - name: Chaque page collee, dans les deux themes
+        run: |
+          echec=0
+          for page in pages/*.html; do
+            echo "── $page"
+            deno task contraste "$page" || echec=1
+          done
+          exit $echec
+
+      #  L'ESSAI A BLANC. Un harnais qui ne mesure rien passe en vert, et
+      #  c'est exactement comme ca qu'un test de contraste devient un
+      #  decor. On casse donc une page expres, et on exige qu'il crie.
+      #
+      #  LA FEUILLE D'ESSAI EST EN 99, ET C'EST LE POINT. Ecrite d'abord
+      #  dans `02`, la regle etait ecrasee par celle de `08` — meme
+      #  specificite, la derniere gagne — et l'essai passait en vert sans
+      #  rien avoir casse. Un essai a blanc qui ne casse rien n'essaie
+      #  rien ; celui-la a failli entrer tel quel.
+      - name: Le harnais attrape vraiment quelque chose
+        run: |
+          printf '#modernbb .wm-annexe__carte-titre { color: #f6efe7; }\n' > css/99-essai-contraste.css
+          bash outils/css.sh
+          vu=1
+          deno task contraste pages/annexe-03-reglement.html || vu=0
+          rm -f css/99-essai-contraste.css
+          bash outils/css.sh
+          if [ "$vu" = "1" ]; then
+            echo "::error::Le harnais n'a RIEN vu sur un titre illisible — il ne mesure plus."
+            exit 1
+          fi
+          echo "Le harnais a bien crie."
+
+  # ── 6 · le déploiement, seulement sur un tag v* ───────────────────
+  deploiement:
+    name: Déploiement
+    needs: [forme, domaine, usage, contrat, base, navigateur, contraste]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # 1. les migrations SQL d'abord : les fonctions Edge en dépendent
+      - name: Migrations SQL
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          supabase db push
+
+      # 2. puis les fonctions Edge. Les trois secrets du compte de
+      #    publication ne passent pas par ici : ils sont posés à la
+      #    main dans Supabase › Edge Functions › Secrets.
+      - name: Fonctions Edge
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy releve --no-verify-jwt
+
+      # 3. enfin la bascule du navigateur. jsDelivr sert le tag, donc
+      #    l'URL est immuable : il n'y a rien à purger, mais les deux
+      #    lignes du template Forumactif sont à remplacer à la main
+      #    (templates réservés au fondateur, aucune API).
+      - name: Les deux lignes à coller dans Forumactif
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          BASE="https://cdn.jsdelivr.net/gh/by-teenspirit/wild-mystery@${TAG}"
+          {
+            echo "## Bascule du navigateur vers \`${TAG}\`"
+            echo
+            echo "À coller dans **Affichage › Templates › overall_header**, en remplacement des deux lignes de la version précédente :"
+            echo
+            echo '```html'
+            echo "<link rel=\"stylesheet\" href=\"${BASE}/css/wild-mystery.css\">"
+            echo "<script defer src=\"${BASE}/js/wild-mystery.js\"></script>"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

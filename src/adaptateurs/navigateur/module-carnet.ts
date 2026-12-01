@@ -158,6 +158,11 @@ export function poserLaBarre(
     }
   }
 
+  //  LE PORTRAIT EST POSÉ D'ICI, et pas seulement depuis « Mon jeu » :
+  //  la barre est la seule fonction qui repasse à chaque onglet, et
+  //  l'avatar doit être là même quand on regarde ses boîtes.
+  poserLePortrait(doc, c);
+
   for (const o of doc.querySelectorAll<HTMLAnchorElement>("[data-wm-carnet-onglet]")) {
     const clef = o.getAttribute("data-wm-carnet-onglet");
     if (clef === actif) o.setAttribute("aria-current", "page");
@@ -267,30 +272,62 @@ function poserLesBadges(doc: Document, c: Carnet, decor: Decor): void {
   if (compte !== null) compte.textContent = compteDeBadges(c.badges, decor.arenes);
 }
 
-function poserLeJet(doc: Document, c: Carnet): void {
-  const bloc = doc.querySelector("[data-wm-carnet-jet-bloc]");
-  if (bloc instanceof HTMLElement) bloc.hidden = c.dernierJet === null;
-  const liste = doc.querySelector("[data-wm-carnet-jet]");
-  if (liste === null || c.dernierJet === null) return;
-  const j = c.dernierJet;
+/*  ── LE PORTRAIT, AUX DEUX ENDROITS À LA FOIS ──────────────────────
 
-  const lignes: [string, string, boolean][] = [
-    ["Quand", jour(j.creeLe), false],
-    ["Quoi", j.type.replace(/_/g, " "), false],
-    ["Dans quel message", `n° ${j.messageId}`, false],
-    ["Code de vérification", j.code, true],
-  ];
-  liste.replaceChildren(...lignes.flatMap(([mot, valeur, code]) => {
-    const dt = el(doc, "dt", "", mot);
-    const dd = el(doc, "dd", code ? "wm-carnet__code" : "", valeur);
-    return [dt, dd];
-  }));
+    « Dans la barre latérale : l'image doit correspondre à celle de
+    l'avatar qu'on met dans Mon Jeu » — 1er décembre. Donc une seule
+    fonction, un seul marqueur, et `querySelectorAll` : deux lectures
+    du même champ pourraient se contredire, deux marqueurs
+    différents finiraient par dériver.
+
+    `typeof === "string"` ET PAS `?? null` : tant que la 0084 n'est pas
+    posée, la réponse n'a PAS la clé `avatar`, et elle vaut `undefined`
+    et non `null`. Les deux doivent se taire pareil.  */
+function poserLePortrait(doc: Document, c: Carnet): void {
+  const brut = c.dresseur?.avatar;
+  const adresse = typeof brut === "string" ? brut.trim() : "";
+  for (const cadre of doc.querySelectorAll("[data-wm-carnet-portrait]")) {
+    if (!(cadre instanceof HTMLElement)) continue;
+    if (adresse === "") {
+      cadre.replaceChildren();
+      cadre.hidden = true;
+      continue;
+    }
+    //  DÉJÀ POSÉE, ON N'Y TOUCHE PAS. `poserLaBarre` repasse à chaque
+    //  changement d'onglet : refabriquer l'image huit fois relancerait
+    //  huit requêtes pour la même adresse.
+    const deja = cadre.firstElementChild;
+    if (deja instanceof HTMLImageElement && deja.getAttribute("src") === adresse) {
+      cadre.hidden = false;
+      continue;
+    }
+    const img = el(doc, "img", "wm-carnet__portrait-image");
+    img.src = adresse;
+    //  UN `alt` VIDE, ET C'EST LE BON CHOIX : le nom du personnage est
+    //  écrit juste à côté, en gros. Le répéter dans l'image le ferait
+    //  dire deux fois de suite par un lecteur d'écran.
+    img.alt = "";
+    img.loading = "lazy";
+    cadre.replaceChildren(img);
+    cadre.hidden = false;
+  }
 }
 
 export function poserMonJeu(doc: Document, c: Carnet, decor: Decor): void {
   const d = c.dresseur;
   const nom = doc.querySelector("[data-wm-carnet-jeu-nom]");
   if (nom !== null) nom.textContent = d?.pseudo ?? "—";
+
+  //  LE GROUPE PAR SON NOM, PAS PAR SA CLÉ. `d.groupe` vaut
+  //  « serieux » ; `decor.groupes` donne « Les sérieux ». C'est la même
+  //  paire que le répertoire a failli confondre le 30 novembre : la
+  //  clé sert aux couleurs, le nom s'affiche.
+  const groupe = doc.querySelector("[data-wm-carnet-jeu-groupe]");
+  if (groupe instanceof HTMLElement) {
+    const connu = decor.groupes.find((g) => g.cle === (d?.groupe ?? "")) ?? null;
+    groupe.textContent = connu?.nom ?? "";
+    groupe.hidden = connu === null;
+  }
 
   const argent = doc.querySelector("[data-wm-carnet-argent]");
   if (argent !== null) argent.textContent = d === null ? "—" : chiffre(d.pokedollars);
@@ -306,10 +343,10 @@ export function poserMonJeu(doc: Document, c: Carnet, decor: Decor): void {
     compte.textContent = `${dans} / 6`;
   }
 
+  poserLePortrait(doc, c);
   poserLEquipe(doc, c, decor);
   poserLaPension(doc, c, decor);
   poserLesBadges(doc, c, decor);
-  poserLeJet(doc, c);
 }
 
 /* ── Mon sac ──────────────────────────────────────────────────────── */

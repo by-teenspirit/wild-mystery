@@ -344,6 +344,7 @@ const DRESSEUR = {
   forumUserId: 42,
   pseudo: "Ancien Pseudo",
   groupe: null,
+  avatar: null,
   palier: null,
   pokedollars: 0,
   lieLe: null,

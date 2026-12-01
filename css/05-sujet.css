@@ -832,34 +832,36 @@
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
-/*  Un sprite posé par le JS remplit sa case sans la déformer. */
+/*  ── UN SPRITE NE TOUCHE PAS LES BORDS DE SA CASE ──────────────────
+
+    « Ne colle pas trop le sprite aux bords de la zone » — 1er
+    décembre. Mesuré sur `/t1020` : Absol fait 59 × 92 pixels, et une
+    case de 56 px le ramenait à 36 × 56 — pile la hauteur du carré,
+    donc collé en haut comme en bas.
+
+    `box-sizing` AVEC LA MARGE, ET PAS SEULEMENT LA MARGE : une image
+    est en `content-box` par défaut, donc 56 px plus 6 px de marge
+    auraient fait une case de 68 px au lieu d'un dessin de 44. */
 #modernbb .wm-profil__case img {
   display: block;
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
+  padding: 6px;
   object-fit: contain;
   image-rendering: pixelated;
 }
 
-/*  ── LES CASES EN TROP DISPARAISSENT DÈS QU'IL Y A UNE ÉQUIPE ──────
+/*  ── LES SIX CASES RESTENT, MÊME VIDES ─────────────────────────────
 
-    « Des cases vides quand il n'en a AUCUN », 28 octobre. La maquette
-    `305:142` montre un joueur à quatre pokémon : quatre cases, la
-    dernière centrée sous la deuxième — pas quatre sprites suivis de
-    deux trous.
+    « Affiche les 6 cases de l'équipe mais laisse celles qui sont vides
+    en vide » — 1er décembre, et ça remplace la règle du 28 octobre qui
+    refermait la grille sur l'équipe réelle dès le premier sprite.
 
-    Les deux tiennent ensemble avec `:has` : tant qu'aucune case n'a de
-    sprite, les six restent et disent la place à prendre ; dès qu'une
-    seule est occupée, les vides s'effacent et la grille se referme sur
-    l'équipe réelle. Aucun JavaScript pour ça — `mod-sujet` n'aura qu'à
-    poser les sprites.
-
-    Le gabarit sert donc six cases en dur, et c'est voulu : une page
-    sans JavaScript montre une équipe vide, ce qui est vrai, plutôt
-    qu'un bloc absent. */
-#modernbb .wm-profil__cases:has(img) .wm-profil__case:not(:has(img)) {
-  display: none;
-}
+    LES SIX PLACES SONT UNE INFORMATION. Un dresseur à un pokémon et un
+    dresseur à six ne se lisent plus pareil d'un coup d'œil, et les
+    pointillés disent où il en est. Le gabarit en servait déjà six : il
+    n'y a plus rien à cacher.  */
 
 /*  UNE CASE OCCUPÉE N'A PLUS DE BORDURE DU TOUT. La maquette ne
     dessine aucun filet autour des sprites : le carré de couleur suffit

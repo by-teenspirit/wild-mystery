@@ -323,6 +323,17 @@ jobs:
       - name: La liste des membres
         run: deno task membres
 
+      #  LES GABARITS NETTOYÉS SONT DÉRIVÉS, ET IGNORÉS PAR GIT.
+      #
+      #  `poster.mjs` lit templates/confirm_body.a-publier.html depuis
+      #  le 30 octobre ; ce CI lance `poster` depuis le 2 novembre. Le
+      #  fichier est produit par `deno task a-publier` et ignoré par
+      #  git, donc dans un clone neuf il n'existe pas : le harnais
+      #  cassait au démarrage **en rendant le code 0**, et ce travail
+      #  passait au vert sans avoir mesuré une seule page.
+      - name: Les gabarits nettoyés
+        run: deno task a-publier templates/confirm_body.nouveau.html
+
       - name: Le bloc de réponse
         run: deno task poster
 
@@ -370,6 +381,15 @@ jobs:
 
       - name: Le message de validation et ses contrôles
         run: deno task valider
+
+      - name: Signaler sa présentation
+        run: deno task signalement
+
+      - name: Le panneau du staff
+        run: deno task panneau-staff
+
+      - name: Valider une présentation
+        run: deno task validation
 
       #  LA VÉRIFICATION QUI COMPTE. jsDelivr sert `js/wild-mystery.js`
       #  depuis le dépôt, pas depuis une étape de construction : si le

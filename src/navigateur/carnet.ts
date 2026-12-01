@@ -23,6 +23,12 @@ export interface Dresseur {
   forumUserId: number;
   pseudo: string;
   groupe: string | null;
+  /** L'adresse de l'image du personnage, celle du répertoire — PAS un
+   *  nom de faceclaim (la 0082 a séparé les deux). Nulle tant que le
+   *  staff ne l'a pas posée à la validation, et absente de la réponse
+   *  tant que la 0084 n'est pas passée : le script traite les deux cas
+   *  de la même façon, en ne montrant rien. */
+  avatar: string | null;
   palier: number | null;
   pokedollars: number;
   lieLe: string | null;

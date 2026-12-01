@@ -731,6 +731,9 @@ export class BarreDActions {
   readonly #boutons = new Map<Cle, HTMLButtonElement>();
   readonly #menus = new Map<Cle, HTMLSelectElement>();
   #note: HTMLParagraphElement | null = null;
+  /** La phrase qui dit pourquoi les boutons de zone ont disparu —
+   *  elle ne paraît qu'en combat, et `#rafraichir` l'allume. */
+  #pourquoi: HTMLParagraphElement | null = null;
   #attente: HTMLParagraphElement | null = null;
   #action: Action | null = null;
   #jeu: Jeu;
@@ -868,6 +871,31 @@ export class BarreDActions {
       //  Ball », ou le bloc d'erreur du carnet non relié.
       const menu = this.#menus.get(choix.cle);
       if (menu !== undefined) menu.hidden = !coche || menu.options.length === 0;
+    }
+
+    //  ── POURQUOI « FOUILLER » N'EST PLUS LÀ ──────────────────────
+    //
+    //  « La fouille ne semble pas fonctionner non plus » — 1er
+    //  décembre, sur `/t1020`. Elle fonctionnait : la fouille avait
+    //  rendu une RENCONTRE, le combat était ouvert, et les deux boutons
+    //  de zone avaient cédé la place aux cinq du combat.
+    //
+    //  SAUF QUE LA PAGE NE LE DISAIT NULLE PART. Des boutons qui
+    //  changent sans un mot se lisent comme une panne, et c'est la même
+    //  faute que la note vide du 18 novembre : « un joueur qui tapait
+    //  le mot pendant un combat voyait tous les boutons décochés et pas
+    //  un mot d'explication ».
+    if (this.#pourquoi !== null) {
+      const enCombat = this.#jeu === "combat" || this.#jeu === "duel" ||
+        this.#jeu === "attente";
+      this.#pourquoi.hidden = !enCombat;
+      this.#pourquoi.textContent = !enCombat
+        ? ""
+        : this.#jeu === "duel"
+        ? "Un duel est en cours : on ne fouille pas la zone et on ne fait " +
+          "apparaître personne avant qu'il soit fini."
+        : "Un combat est ouvert : on ne fouille pas la zone et on ne fait " +
+          "apparaître personne avant de l'avoir fini — ou d'avoir fui.";
     }
 
     if (this.#note !== null) {
@@ -1034,6 +1062,32 @@ export class BarreDActions {
     entete.className = "wm-barre__entete";
     entete.textContent = "Ton tour";
     barre.appendChild(entete);
+
+    //  ── POURQUOI « FOUILLER » A DISPARU ──────────────────────────
+    //
+    //  « La fouille ne semble pas fonctionner non plus » — 1er
+    //  décembre, sur `/t1020`. Elle fonctionnait : la fouille avait
+    //  rendu une RENCONTRE, le combat était ouvert, et les deux
+    //  boutons de zone avaient cédé la place aux cinq du combat.
+    //
+    //  SAUF QUE LA PAGE NE LE DISAIT NULLE PART. Des boutons qui
+    //  changent sans un mot se lisent comme une panne, et c'est la même
+    //  faute que la note vide du 18 novembre : « un joueur qui tapait
+    //  le mot pendant un combat voyait tous les boutons décochés et pas
+    //  un mot d'explication ».
+    //
+    //  ELLE NAÎT CACHÉE ET C'EST `#rafraichir` QUI L'ALLUME. La
+    //  première version la posait ici, une fois pour toutes, selon
+    //  `this.#jeu` — et le harnais l'a attrapée en une passe : `#jeu`
+    //  CHANGE en cours de route. `basculerEnCombat` le remplace quand
+    //  `mon_combat` répond, `basculerHorsCombat` le remet à sa valeur
+    //  de départ quand le combat se termine. Un test écrit à la
+    //  construction regardait donc toujours « hors ».
+    const pourquoi = this.#doc.createElement("p");
+    pourquoi.className = "wm-barre__pourquoi";
+    pourquoi.hidden = true;
+    barre.appendChild(pourquoi);
+    this.#pourquoi = pourquoi;
 
     //  ── L'ALERTE DU CARNET NON RELIÉ ──────────────────────────────
     //

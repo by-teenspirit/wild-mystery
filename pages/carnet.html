@@ -37,128 +37,136 @@
 
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mon carnet — Wild Mystery</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Nunito+Sans:opsz,wght@6..12,300..800&amp;family=Cormorant+Garamond:wght@400;600&amp;display=swap"
-  />
-  <link rel="stylesheet" href="https://by-teenspirit.github.io/wild-mystery/panneau-admin/jetons.css" />
-  <link rel="stylesheet" href="https://by-teenspirit.github.io/wild-mystery/css/wild-mystery.css" />
-</head>
-<body>
-<div id="modernbb">
-
-  <nav class="wm-retour" aria-label="Retour au forum">
-    <a class="wm-retour__nom" href="/">Wild Mystery</a>
-    <a class="wm-retour__lien" href="/search">Rechercher</a>
-    <a class="wm-retour__lien" href="/memberlist">Personnages</a>
-    <a class="wm-retour__lien" href="/privmsg?folder=inbox">Messagerie</a>
-  </nav>
-
-  <div class="wm-carnet" data-wm-etat="charge"
-       style="--carnet-fond: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/montagnes-embrumees.jpg')">
-
-    <aside class="wm-carnet__barre" id="wm-carnet-barre" data-wm-carnet-barre>
-      <!--  PAS D'AVATAR ICI, ET C'EST UNE ABSENCE RAISONNÉE. La
-            maquette en dessine un ; une page créée sans l'en-tête du
-            forum n'a pas `_userdata`, donc aucun moyen de savoir quel
-            avatar porte la personne qui regarde, et `joueur` n'a pas
-            de colonne pour ça. Un disque vide vaut moins que rien.  -->
-      <div class="wm-carnet__moi">
-        <p class="wm-carnet__embleme" data-wm-carnet-embleme hidden></p>
-        <p class="wm-carnet__nom" data-wm-carnet-nom>Mon carnet</p>
-        <p class="wm-carnet__etat" data-wm-carnet-etat></p>
-      </div>
-
-      <div class="wm-carnet__filet"></div>
-
-      <!--  ── LA BARRE SE REPLIE ────────────────────────────────────
-
-            « La barre latérale : on doit pouvoir la fermer. Ajoute
-            aussi des icônes à côté de chaque onglet. Quand on ferme la
-            barre latérale, on a que les icônes d'affichées. » —
-            20 novembre.
-
-            REPLIER ET NON CACHER : les onglets restent là, cliquables,
-            et seulement leurs mots s'en vont. Une barre qui
-            disparaîtrait obligerait à la rouvrir pour changer d'onglet,
-            ce qui coûte un clic de plus à chaque fois.
-
-            LE BOUTON PORTE `aria-expanded` ET PAS UN LIBELLÉ QUI
-            CHANGE : son nom accessible reste le même d'un état à
-            l'autre, et c'est l'attribut qui dit où on en est.  -->
-      <button type="button" class="wm-carnet__replier" data-wm-carnet-replier
-              aria-expanded="true" aria-controls="wm-carnet-barre">
-        <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true"
-             focusable="false" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M11.6 6.2 7.8 10l3.8 3.8" stroke-linecap="round"
-                stroke-linejoin="round" />
-        </svg>
-        <span class="wm-carnet__onglet-mot">Replier la barre</span>
-      </button>
-
-      <!--  ── CES ONGLETS N'EXISTENT QUE CARNET OUVERT ───────────────
-
-            Huit liens, zéro page derrière tant que rien n'est relié —
-            relevé le 19 novembre. La feuille les retire sur
-            `data-wm-etat`, et la classe ci-dessous est la poignée.  -->
-      <nav aria-label="Les onglets du carnet" class="wm-carnet__onglets-pages">
-        <ul class="wm-carnet__onglets">
-          <li><a class="wm-carnet__onglet" href="#mes-rp" data-wm-carnet-onglet="mes-rp">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 3.2h11v13.6H4.5Z"/><path d="M7.4 7h5.2M7.4 10h5.2M7.4 13h3.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes RP</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#ecrire" data-wm-carnet-onglet="ecrire">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 16.6l1-3.4 8.1-8.1 2.4 2.4-8.1 8.1Z" stroke-linejoin="round"/><path d="M12.5 5.1l1.6-1.6 2.4 2.4-1.6 1.6"/></svg>
-            <span class="wm-carnet__onglet-mot">Écrire</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-histoire" data-wm-carnet-onglet="mon-histoire">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4.6C8.6 3.4 6.6 3.1 4 3.4v12.2c2.6-.3 4.6 0 6 1.2 1.4-1.2 3.4-1.5 6-1.2V3.4c-2.6-.3-4.6 0-6 1.2Z" stroke-linejoin="round"/><path d="M10 4.6v12.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon histoire</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mes-liens" data-wm-carnet-onglet="mes-liens">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.3 11.7 11.7 8.3"/><path d="M7.2 8.8 5.6 10.4a2.6 2.6 0 0 0 3.7 3.7l1.6-1.6" stroke-linecap="round"/><path d="M12.8 11.2l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.1 7.5" stroke-linecap="round"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes liens</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-jeu" data-wm-carnet-onglet="mon-jeu">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.4"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon jeu</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mes-boites" data-wm-carnet-onglet="mes-boites">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.2 6.4h13.6v10.2H3.2Z"/><path d="M3.2 6.4 5.4 3.4h9.2l2.2 3"/><path d="M8.2 9.6h3.6"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes boîtes</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-sac" data-wm-carnet-onglet="mon-sac">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.4 7.4h11.2v9.2H4.4Z" stroke-linejoin="round"/><path d="M7.4 7.4V5.9a2.6 2.6 0 0 1 5.2 0v1.5"/><path d="M4.4 11h11.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon sac</span></a></li>
-          <li><a class="wm-carnet__onglet" href="#mon-pokedex" data-wm-carnet-onglet="mon-pokedex">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 4.2h13.2v11.6H3.4Z"/><circle cx="7.1" cy="7.6" r="1.8"/><path d="M11 6.6h3.6M11 9.2h3.6M6 12.4h8.6"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon Pokédex</span></a></li>
-        </ul>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mon carnet — Wild Mystery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Nunito+Sans:opsz,wght@6..12,300..800&amp;family=Cormorant+Garamond:wght@400;600&amp;display=swap"
+    />
+    <link rel="stylesheet"
+      href="https://by-teenspirit.github.io/wild-mystery/panneau-admin/jetons.css" />
+    <link rel="stylesheet"
+      href="https://by-teenspirit.github.io/wild-mystery/css/wild-mystery.css" />
+  </head>
+  <body>
+    <div id="modernbb">
+      <nav class="wm-retour" aria-label="Retour au forum">
+        <a class="wm-retour__nom" href="/">Wild Mystery</a>
+        <a class="wm-retour__lien" href="/search">Rechercher</a>
+        <a class="wm-retour__lien" href="/memberlist">Personnages</a>
+        <a class="wm-retour__lien" href="/privmsg?folder=inbox">Messagerie</a>
       </nav>
 
-      <p class="wm-carnet__titre-groupe">Ailleurs sur le forum</p>
-      <ul class="wm-carnet__onglets">
-        <li><a class="wm-carnet__onglet" href="/h1-par-ou-commencer"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3.4h7l3 3v10.2H5Z" stroke-linejoin="round"/><path d="M11.8 3.4v3.2H15"/><path d="M7.6 11h4.8M7.6 13.6h3.2"/></svg><span class="wm-carnet__onglet-mot">Les annexes</span></a></li>
-      </ul>
-    </aside>
+      <div class="wm-carnet" data-wm-etat="charge"
+        style="--carnet-fond: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/montagnes-embrumees.jpg')">
+        <aside class="wm-carnet__barre" id="wm-carnet-barre" data-wm-carnet-barre>
+          <!--  L'AVATAR EST REVENU, PARCE QUE LA BASE LE PORTE MAINTENANT.
+                Il manquait pour une raison tenue six semaines : une page
+                créée sans l'en-tête du forum n'a pas `_userdata`, et
+                `joueur` n'avait pas de colonne pour ça. La 0079 l'a créée,
+                la 0082 a dit ce qu'elle contient, et la 0084 la rend au
+                carnet. « Dans la barre latérale : l'image doit
+                correspondre à celle de l'avatar qu'on met dans Mon Jeu » —
+                c'est le même `data-wm-carnet-portrait`, lu une fois et
+                posé aux deux endroits.
 
-    <!--  L'IDENTIFIANT SERT AU LIEN D'ÉVITEMENT : `module-navigation.ts`
-          cherche `wm-carnet-corps` dans sa liste de cibles. Sans lui, la
-          page du carnet n'avait pas de lien « Aller au contenu », parce
-          qu'elle ne porte aucun des identifiants de ModernBB.  -->
-    <div class="wm-carnet__corps" id="wm-carnet-corps">
+                TANT QU'IL N'Y EN A PAS, IL N'Y A RIEN : un disque vide
+                vaut moins que rien, et le script laisse le `hidden`.  -->
+          <div class="wm-carnet__moi">
+            <p class="wm-carnet__portrait wm-carnet__portrait--barre"
+              data-wm-carnet-portrait hidden></p>
+            <p class="wm-carnet__embleme" data-wm-carnet-embleme hidden></p>
+            <p class="wm-carnet__nom" data-wm-carnet-nom>Mon carnet</p>
+            <p class="wm-carnet__etat" data-wm-carnet-etat></p>
+          </div>
 
-      <!-- ── le carnet n'est pas ouvert, et on dit pourquoi ──────── -->
-      <!--  IL N'Y A PLUS RIEN À FAIRE ICI. Ni code à poster, ni clé à
-            coller : la page lit le membre connecté sur le forum. Ce
-            bloc ne sert donc plus qu'à dire pourquoi ça n'a pas
-            marché — pas connecté, personnage pas encore validé, ou
-            forum muet. Le mot vient du script.  -->
-      <div class="wm-carnet__dehors">
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Ton <b>carnet</b></h1>
-          <p class="wm-carnet__chapo">
+          <div class="wm-carnet__filet"></div>
+
+          <!--  ── LA BARRE SE REPLIE ────────────────────────────────────
+
+                « La barre latérale : on doit pouvoir la fermer. Ajoute
+                aussi des icônes à côté de chaque onglet. Quand on ferme la
+                barre latérale, on a que les icônes d'affichées. » —
+                20 novembre.
+
+                REPLIER ET NON CACHER : les onglets restent là, cliquables,
+                et seulement leurs mots s'en vont. Une barre qui
+                disparaîtrait obligerait à la rouvrir pour changer d'onglet,
+                ce qui coûte un clic de plus à chaque fois.
+
+                LE BOUTON PORTE `aria-expanded` ET PAS UN LIBELLÉ QUI
+                CHANGE : son nom accessible reste le même d'un état à
+                l'autre, et c'est l'attribut qui dit où on en est.  -->
+          <button type="button" class="wm-carnet__replier" data-wm-carnet-replier
+            aria-expanded="true" aria-controls="wm-carnet-barre">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true"
+              focusable="false" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M11.6 6.2 7.8 10l3.8 3.8" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+            <span class="wm-carnet__onglet-mot">Replier la barre</span>
+          </button>
+
+          <!--  ── CES ONGLETS N'EXISTENT QUE CARNET OUVERT ───────────────
+
+                Huit liens, zéro page derrière tant que rien n'est relié —
+                relevé le 19 novembre. La feuille les retire sur
+                `data-wm-etat`, et la classe ci-dessous est la poignée.  -->
+          <nav aria-label="Les onglets du carnet" class="wm-carnet__onglets-pages">
+            <ul class="wm-carnet__onglets">
+              <li><a class="wm-carnet__onglet" href="#mes-rp" data-wm-carnet-onglet="mes-rp">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 3.2h11v13.6H4.5Z"/><path d="M7.4 7h5.2M7.4 10h5.2M7.4 13h3.2"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes RP</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#ecrire" data-wm-carnet-onglet="ecrire">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 16.6l1-3.4 8.1-8.1 2.4 2.4-8.1 8.1Z" stroke-linejoin="round"/><path d="M12.5 5.1l1.6-1.6 2.4 2.4-1.6 1.6"/></svg>
+            <span class="wm-carnet__onglet-mot">Écrire</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-histoire" data-wm-carnet-onglet="mon-histoire">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4.6C8.6 3.4 6.6 3.1 4 3.4v12.2c2.6-.3 4.6 0 6 1.2 1.4-1.2 3.4-1.5 6-1.2V3.4c-2.6-.3-4.6 0-6 1.2Z" stroke-linejoin="round"/><path d="M10 4.6v12.2"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon histoire</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mes-liens" data-wm-carnet-onglet="mes-liens">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.3 11.7 11.7 8.3"/><path d="M7.2 8.8 5.6 10.4a2.6 2.6 0 0 0 3.7 3.7l1.6-1.6" stroke-linecap="round"/><path d="M12.8 11.2l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.1 7.5" stroke-linecap="round"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes liens</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-jeu" data-wm-carnet-onglet="mon-jeu">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.4"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon jeu</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mes-boites" data-wm-carnet-onglet="mes-boites">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.2 6.4h13.6v10.2H3.2Z"/><path d="M3.2 6.4 5.4 3.4h9.2l2.2 3"/><path d="M8.2 9.6h3.6"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes boîtes</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-sac" data-wm-carnet-onglet="mon-sac">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.4 7.4h11.2v9.2H4.4Z" stroke-linejoin="round"/><path d="M7.4 7.4V5.9a2.6 2.6 0 0 1 5.2 0v1.5"/><path d="M4.4 11h11.2"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon sac</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mon-pokedex" data-wm-carnet-onglet="mon-pokedex">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 4.2h13.2v11.6H3.4Z"/><circle cx="7.1" cy="7.6" r="1.8"/><path d="M11 6.6h3.6M11 9.2h3.6M6 12.4h8.6"/></svg>
+            <span class="wm-carnet__onglet-mot">Mon Pokédex</span></a></li>
+            </ul>
+          </nav>
+
+          <p class="wm-carnet__titre-groupe">Ailleurs sur le forum</p>
+          <ul class="wm-carnet__onglets">
+            <li><a class="wm-carnet__onglet" href="/h1-par-ou-commencer"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3.4h7l3 3v10.2H5Z" stroke-linejoin="round"/><path d="M11.8 3.4v3.2H15"/><path d="M7.6 11h4.8M7.6 13.6h3.2"/></svg><span class="wm-carnet__onglet-mot">Les annexes</span></a></li>
+          </ul>
+        </aside>
+
+        <!--  L'IDENTIFIANT SERT AU LIEN D'ÉVITEMENT : `module-navigation.ts`
+              cherche `wm-carnet-corps` dans sa liste de cibles. Sans lui, la
+              page du carnet n'avait pas de lien « Aller au contenu », parce
+              qu'elle ne porte aucun des identifiants de ModernBB.  -->
+        <div class="wm-carnet__corps" id="wm-carnet-corps">
+          <!-- ── le carnet n'est pas ouvert, et on dit pourquoi ──────── -->
+          <!--  IL N'Y A PLUS RIEN À FAIRE ICI. Ni code à poster, ni clé à
+                coller : la page lit le membre connecté sur le forum. Ce
+                bloc ne sert donc plus qu'à dire pourquoi ça n'a pas
+                marché — pas connecté, personnage pas encore validé, ou
+                forum muet. Le mot vient du script.  -->
+          <div class="wm-carnet__dehors">
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Ton <b>carnet</b></h1>
+              <p class="wm-carnet__chapo">
             Le carnet de bord est un outil codé pour Wild Mystery. Il suit
             tes RP, il te sert d'éditeur de texte, et il te montre ce que
             le jeu sait de toi — ton équipe, ton sac, ton Pokédex. Il
@@ -166,181 +174,182 @@
             il s'appuie sur ton compte : c'est pour ça qu'il faut le relier
             une fois.
           </p>
-        </header>
-        <p class="wm-carnet__souci" data-wm-carnet-souci role="status"></p>
+            </header>
+            <p class="wm-carnet__souci" data-wm-carnet-souci role="status"></p>
 
-        <!--  ── DEUX COLONNES : LE GESTE, PUIS LA RAISON ─────────────
+            <!--  ── DEUX COLONNES : LE GESTE, PUIS LA RAISON ─────────────
 
-              « Je pense que tu peux mettre les informations à droite,
-              et en gros avoir l'action de lier son compte à gauche, et
-              à droite comprendre à quoi ça sert. Comme quand on arrive
-              sur la connexion d'un nouveau site. » — 18 novembre.
+                  « Je pense que tu peux mettre les informations à droite,
+                  et en gros avoir l'action de lier son compte à gauche, et
+                  à droite comprendre à quoi ça sert. Comme quand on arrive
+                  sur la connexion d'un nouveau site. » — 18 novembre.
 
-              L'ACTION EST LA PREMIÈRE DANS LE BALISAGE, pas seulement
-              à gauche. Au téléphone les deux colonnes s'empilent, et
-              c'est le formulaire qu'on veut voir en premier : on est
-              venu relier son carnet, pas lire une brochure. Un lecteur
-              d'écran suit le même ordre.
+                  L'ACTION EST LA PREMIÈRE DANS LE BALISAGE, pas seulement
+                  à gauche. Au téléphone les deux colonnes s'empilent, et
+                  c'est le formulaire qu'on veut voir en premier : on est
+                  venu relier son carnet, pas lire une brochure. Un lecteur
+                  d'écran suit le même ordre.
 
-              Les deux blocs s'affichent et se cachent ENSEMBLE —
-              `montrerLaLiaison` les tient par la même fonction — donc
-              la grille n'a jamais une seule colonne remplie.  -->
-        <div class="wm-carnet__porte">
-          <!--  ── LA COLONNE DU GESTE ──────────────────────────────
+                  Les deux blocs s'affichent et se cachent ENSEMBLE —
+                  `montrerLaLiaison` les tient par la même fonction — donc
+                  la grille n'a jamais une seule colonne remplie.  -->
+            <div class="wm-carnet__porte">
+              <!--  ── LA COLONNE DU GESTE ──────────────────────────────
 
-                Elle tient le panneau ET les deux encadrés de secours,
-                qui étaient jusqu'ici DANS le panneau. Il fallait un
-                parent commun pour que les encadrés se posent sous la
-                carte et prennent ensemble la hauteur qui reste : sans
-                lui, la colonne de gauche s'arrêtait plus haut que
-                celle de droite et la page finissait en escalier.  -->
-          <div class="wm-carnet__geste">
-          <!--  LIER SON COMPTE, UNE SEULE FOIS DANS LA VIE DU
-                PERSONNAGE. Le bloc est caché par défaut : il ne s'ouvre
-                que si la page n'a pas de laissez-passer valable. Le
-                script remplit tout le reste.  -->
-          <!--  ── L'ÉTAT QU'ON N'AVAIT PAS DESSINÉ ────────────────────
+                    Elle tient le panneau ET les deux encadrés de secours,
+                    qui étaient jusqu'ici DANS le panneau. Il fallait un
+                    parent commun pour que les encadrés se posent sous la
+                    carte et prennent ensemble la hauteur qui reste : sans
+                    lui, la colonne de gauche s'arrêtait plus haut que
+                    celle de droite et la page finissait en escalier.  -->
+              <div class="wm-carnet__geste">
+                <!--  LIER SON COMPTE, UNE SEULE FOIS DANS LA VIE DU
+                      PERSONNAGE. Le bloc est caché par défaut : il ne s'ouvre
+                      que si la page n'a pas de laissez-passer valable. Le
+                      script remplit tout le reste.  -->
+                <!--  ── L'ÉTAT QU'ON N'AVAIT PAS DESSINÉ ────────────────────
 
-                Quatre états sur cette page, et un seul avait été fait :
+                      Quatre états sur cette page, et un seul avait été fait :
 
-                  1 · pas connectée au forum
-                  2 · connectée, carnet pas encore relié  ← le seul
-                  3 · lien parti, en attente du clic
-                  4 · carnet relié
+                        1 · pas connectée au forum
+                        2 · connectée, carnet pas encore relié  ← le seul
+                        3 · lien parti, en attente du clic
+                        4 · carnet relié
 
-                L'état 1 est celui où arrive la plupart des gens, parce
-                qu'on vient ici par un lien d'annexe avant de s'être
-                connectée. On y voyait un formulaire qui ne pouvait pas
-                aboutir, sous une ligne grise de 11,5 px qui disait
-                pourquoi.
+                      L'état 1 est celui où arrive la plupart des gens, parce
+                      qu'on vient ici par un lien d'annexe avant de s'être
+                      connectée. On y voyait un formulaire qui ne pouvait pas
+                      aboutir, sous une ligne grise de 11,5 px qui disait
+                      pourquoi.
 
-                On ne demande donc plus une adresse à quelqu'un dont on
-                ne sait pas encore le nom : on demande la connexion, et
-                on laisse la colonne de droite expliquer pourquoi ça
-                vaut la peine.  -->
-          <div class="wm-carnet__lier" data-wm-carnet-connexion hidden>
-            <div class="wm-carnet__lier-forme">
-              <h2 class="wm-carnet__bloc-titre">Connecte-toi d'abord</h2>
-              <p>
+                      On ne demande donc plus une adresse à quelqu'un dont on
+                      ne sait pas encore le nom : on demande la connexion, et
+                      on laisse la colonne de droite expliquer pourquoi ça
+                      vaut la peine.  -->
+                <div class="wm-carnet__lier" data-wm-carnet-connexion hidden>
+                  <div class="wm-carnet__lier-forme">
+                    <h2 class="wm-carnet__bloc-titre">Connecte-toi d'abord</h2>
+                    <p>
                 Le carnet s'appuie sur ton compte du forum : il a besoin de
                 savoir qui tu es avant de pouvoir s'ouvrir.
               </p>
-              <p>
-                <!--  L'ADRESSE DE RETOUR EST POSÉE PAR LE SCRIPT, qui
-                      seul connaît la page courante. Sans lui, le lien
-                      reste bon : il ramène à la connexion, et le
-                      forum ramène à l'accueil.  -->
-                <a class="wm-carnet__bouton wm-carnet__bouton--plein"
-                   href="/login" data-wm-carnet-connexion-lien>Me connecter</a>
-              </p>
-              <p class="wm-carnet__aide-champ">
+                    <p>
+                      <!--  L'ADRESSE DE RETOUR EST POSÉE PAR LE SCRIPT, qui
+                            seul connaît la page courante. Sans lui, le lien
+                            reste bon : il ramène à la connexion, et le
+                            forum ramène à l'accueil.  -->
+                      <a class="wm-carnet__bouton wm-carnet__bouton--plein"
+                        href="/login" data-wm-carnet-connexion-lien>Me connecter</a>
+                    </p>
+                    <p class="wm-carnet__aide-champ">
                 Tu reviendras ici tout de suite après.
               </p>
-            </div>
-          </div>
+                  </div>
+                </div>
 
-          <div class="wm-carnet__lier" data-wm-carnet-lier hidden>
-            <div class="wm-carnet__lier-forme">
-              <h2 class="wm-carnet__bloc-titre">Relier ton carnet</h2>
-              <p class="wm-carnet__lier-sous">
+                <div class="wm-carnet__lier" data-wm-carnet-lier hidden>
+                  <div class="wm-carnet__lier-forme">
+                    <h2 class="wm-carnet__bloc-titre">Relier ton carnet</h2>
+                    <p class="wm-carnet__lier-sous">
                 Une seule fois, et il s'ouvrira tout seul ensuite — sur tous
                 tes personnages, sur tous tes navigateurs.
               </p>
 
-              <!--  ── LA CONDITION D'ABORD, LE GESTE ENSUITE ───────────
+                    <!--  ── LA CONDITION D'ABORD, LE GESTE ENSUITE ───────────
 
-                    « Cela ne peut être fait qu'une fois validée : le staff
-                    effectue une manipulation pour permettre l'accès à
-                    votre pseudo et votre email au carnet de bord. »
+                          « Cela ne peut être fait qu'une fois validée : le staff
+                          effectue une manipulation pour permettre l'accès à
+                          votre pseudo et votre email au carnet de bord. »
 
-                    ELLE EST ÉCRITE AVANT LE CHAMP. Quelqu'un qui n'est pas
-                    encore validé tapait son adresse, ne recevait rien, et
-                    n'avait aucun moyen de savoir que c'était normal.
+                          ELLE EST ÉCRITE AVANT LE CHAMP. Quelqu'un qui n'est pas
+                          encore validé tapait son adresse, ne recevait rien, et
+                          n'avait aucun moyen de savoir que c'était normal.
 
-                    LES DEUX PARAGRAPHES SONT DEVENUS DEUX ÉTAPES NUMÉROTÉES
-                    le 19 novembre : ce sont deux conditions qui se
-                    franchissent dans un ordre, et deux blocs de prose ne
-                    disaient pas lequel venait en premier.  -->
-              <ol class="wm-carnet__etapes">
-                <li class="wm-carnet__etape">
-                  <b class="wm-carnet__etape-titre">Attends ta validation.</b>
-                  <p>
+                          LES DEUX PARAGRAPHES SONT DEVENUS DEUX ÉTAPES NUMÉROTÉES
+                          le 19 novembre : ce sont deux conditions qui se
+                          franchissent dans un ordre, et deux blocs de prose ne
+                          disaient pas lequel venait en premier.  -->
+                    <ol class="wm-carnet__etapes">
+                      <li class="wm-carnet__etape">
+                        <b class="wm-carnet__etape-titre">Attends ta validation.</b>
+                        <p>
                     Le staff fait une manipulation de son côté : il autorise
                     le carnet à lire ton pseudo et ton adresse e-mail. Tant
                     que ce n'est pas fait, le lien ne partira pas.
                   </p>
-                </li>
-                <li class="wm-carnet__etape">
-                  <b class="wm-carnet__etape-titre">Renseigne ton adresse e-mail.</b>
-                  <!--  « celle de ton inscription » vivait dans le
-                        `placeholder` : elle disparaissait au premier
-                        caractère, et c'était le seul endroit qui disait
-                        QUELLE adresse taper. Elle a d'abord été une
-                        ligne d'aide sous l'étiquette, puis cette
-                        phrase-ci — et c'est toujours elle que le champ
-                        désigne en `aria-describedby`.  -->
-                  <p id="wm-courriel-aide">
+                      </li>
+                      <li class="wm-carnet__etape">
+                        <b class="wm-carnet__etape-titre">Renseigne ton adresse e-mail.</b>
+                        <!--  « celle de ton inscription » vivait dans le
+                              `placeholder` : elle disparaissait au premier
+                              caractère, et c'était le seul endroit qui disait
+                              QUELLE adresse taper. Elle a d'abord été une
+                              ligne d'aide sous l'étiquette, puis cette
+                              phrase-ci — et c'est toujours elle que le champ
+                              désigne en `aria-describedby`.  -->
+                        <p id="wm-courriel-aide">
                     Celle de ton inscription. Tu recevras un lien à cliquer :
                     c'est lui qui confirme que c'est bien toi.
                   </p>
-                </li>
-              </ol>
+                      </li>
+                    </ol>
 
-              <!--  LE CHAMP ET SON BOUTON SUR UNE LIGNE, et l'étiquette
-                    au-dessus du champ seul : le bouton n'est pas une
-                    partie du champ, il en est la suite.  -->
-              <form data-wm-carnet-liaison>
-                <div class="wm-carnet__champ">
-                  <label for="wm-courriel">Adresse e-mail</label>
-                  <input id="wm-courriel" type="email" name="courriel" autocomplete="email"
-                         spellcheck="false" required aria-describedby="wm-courriel-aide" />
+                    <!--  LE CHAMP ET SON BOUTON SUR UNE LIGNE, et l'étiquette
+                          au-dessus du champ seul : le bouton n'est pas une
+                          partie du champ, il en est la suite.  -->
+                    <form data-wm-carnet-liaison>
+                      <div class="wm-carnet__champ">
+                        <label for="wm-courriel">Adresse e-mail</label>
+                        <input id="wm-courriel" type="email" name="courriel"
+                          autocomplete="email"
+                          spellcheck="false" required aria-describedby="wm-courriel-aide" />
+                      </div>
+                      <button type="submit">Recevoir mon lien</button>
+                    </form>
+
+                    <!--  ── APRÈS L'ENVOI, LE FORMULAIRE S'EFFACE ──────────
+
+                          La chose à faire n'est plus de taper une adresse,
+                          c'est d'aller voir ses mails. Laisser le champ et
+                          le bouton en place invitait à redemander, et le
+                          deuxième clic répond « trop de demandes d'un
+                          coup » — ce qui se lit comme une panne du jeu
+                          alors que le premier lien est déjà arrivé.  -->
+                    <div data-wm-carnet-parti hidden>
+                      <p class="wm-carnet__parti-adresse" data-wm-carnet-parti-adresse></p>
+                    </div>
+
+                    <p class="wm-carnet__bloc-dit" data-wm-carnet-lier-dit role="status"></p>
+
+                    <!--  LE RENVOI EST APRÈS LE MESSAGE, et c'est pour ça qu'il
+                          a son propre bloc caché plutôt que de vivre dans
+                          `__parti`. L'ordre compte : on lit l'adresse, puis ce
+                          qu'il faut faire — aller voir ses mails —, et le
+                          renvoi seulement ensuite. Placé avant, il se lisait
+                          comme l'étape suivante, et le deuxième clic répond
+                          « trop de demandes d'un coup ».  -->
+                    <p class="wm-carnet__renvoi" data-wm-carnet-renvoi hidden>
+                      <button type="button" class="wm-carnet__renvoyer"
+                        data-wm-carnet-renvoyer>Changer d'adresse ou redemander un lien</button>
+                    </p>
+                  </div>
                 </div>
-                <button type="submit">Recevoir mon lien</button>
-              </form>
 
-              <!--  ── APRÈS L'ENVOI, LE FORMULAIRE S'EFFACE ──────────
+                <!--  ── LES DEUX ENCADRÉS DE SECOURS, SOUS LA CARTE ──────────
 
-                    La chose à faire n'est plus de taper une adresse,
-                    c'est d'aller voir ses mails. Laisser le champ et
-                    le bouton en place invitait à redemander, et le
-                    deuxième clic répond « trop de demandes d'un
-                    coup » — ce qui se lit comme une panne du jeu
-                    alors que le premier lien est déjà arrivé.  -->
-              <div data-wm-carnet-parti hidden>
-                <p class="wm-carnet__parti-adresse" data-wm-carnet-parti-adresse></p>
-              </div>
-
-              <p class="wm-carnet__bloc-dit" data-wm-carnet-lier-dit role="status"></p>
-
-              <!--  LE RENVOI EST APRÈS LE MESSAGE, et c'est pour ça qu'il
-                    a son propre bloc caché plutôt que de vivre dans
-                    `__parti`. L'ordre compte : on lit l'adresse, puis ce
-                    qu'il faut faire — aller voir ses mails —, et le
-                    renvoi seulement ensuite. Placé avant, il se lisait
-                    comme l'étape suivante, et le deuxième clic répond
-                    « trop de demandes d'un coup ».  -->
-              <p class="wm-carnet__renvoi" data-wm-carnet-renvoi hidden>
-                <button type="button" class="wm-carnet__renvoyer" data-wm-carnet-renvoyer>Changer d'adresse ou redemander un lien</button>
-              </p>
-            </div>
-          </div>
-
-          <!--  ── LES DEUX ENCADRÉS DE SECOURS, SOUS LA CARTE ──────────
-
-                Ils étaient DANS le panneau, et ils en héritaient donc
-                l'affichage. Posés dessous et côte à côte, ils ont leur
-                propre état caché : `montrerLAccueil` les tient avec la
-                liaison, et rien ne les montre quand on n'est pas encore
-                connectée au forum.  -->
-          <div class="wm-carnet__secours" data-wm-carnet-secours hidden>
-
-            <!--  L'ENCADRÉ D'INFORMATION. Il répond aux trois questions
-                  que les joueuses posent avant de taper quoi que ce soit —
-                  pourquoi une adresse, et si j'en change, et si j'ai
-                  plusieurs personnages. Demandé le 16 novembre, après
-                  qu'une joueuse est restée bloquée trois jours.  -->
-            <aside class="wm-info" data-wm-carnet-lier-info>
-              <h3 class="wm-info__titre">
+                      Ils étaient DANS le panneau, et ils en héritaient donc
+                      l'affichage. Posés dessous et côte à côte, ils ont leur
+                      propre état caché : `montrerLAccueil` les tient avec la
+                      liaison, et rien ne les montre quand on n'est pas encore
+                      connectée au forum.  -->
+                <div class="wm-carnet__secours" data-wm-carnet-secours hidden>
+                  <!--  L'ENCADRÉ D'INFORMATION. Il répond aux trois questions
+                        que les joueuses posent avant de taper quoi que ce soit —
+                        pourquoi une adresse, et si j'en change, et si j'ai
+                        plusieurs personnages. Demandé le 16 novembre, après
+                        qu'une joueuse est restée bloquée trois jours.  -->
+                  <aside class="wm-info" data-wm-carnet-lier-info>
+                    <h3 class="wm-info__titre">
                 <svg class="wm-info__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                   <circle cx="10" cy="10" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6" />
                   <circle cx="10" cy="5.9" r="1.15" fill="currentColor" />
@@ -349,37 +358,37 @@
                 </svg>
                 Pourquoi ton adresse&nbsp;?
               </h3>
-              <p>
+                    <p>
                 À ta validation, le staff relie ton adresse à une
                 <b>clé de liaison</b> — un petit code qui prouve que c'est
                 bien toi, et qui empêche quelqu'un d'autre d'ouvrir ton
                 carnet.
               </p>
-              <p>
+                    <p>
                 <b>Si tu changes d'adresse ensuite, préviens-nous.</b> Nous
                 mettrons la nouvelle à jour&nbsp;; sans ça, ton carnet ne
                 s'ouvrira plus.
               </p>
-              <p>
+                    <p>
                 Plusieurs personnages&nbsp;? La même adresse les ouvre
                 <b>tous d'un coup</b>. Le format
                 <code>mail+perso@gmail.com</code> marche aussi, si tu
                 préfères les séparer.
               </p>
-            </aside>
+                  </aside>
 
-            <!--  ── LES DEUX CHOSES QUI BLOQUENT POUR DE VRAI ──────────
+                  <!--  ── LES DEUX CHOSES QUI BLOQUENT POUR DE VRAI ──────────
 
-                  « Attention, l'email peut tomber dans les spams ! Si il
-                  y a un problème, il ne faut pas hésiter à demander au
-                  staff. » — 18 novembre.
+                        « Attention, l'email peut tomber dans les spams ! Si il
+                        y a un problème, il ne faut pas hésiter à demander au
+                        staff. » — 18 novembre.
 
-                  ELLES SONT DANS UN ENCART À PART, après le formulaire et
-                  non avant : on les lit au moment où elles servent,
-                  c'est-à-dire quand le lien n'arrive pas. Les mettre plus
-                  haut, c'était annoncer une panne avant d'avoir essayé.  -->
-            <aside class="wm-info wm-info--attention" data-wm-carnet-lier-spam>
-              <h3 class="wm-info__titre">
+                        ELLES SONT DANS UN ENCART À PART, après le formulaire et
+                        non avant : on les lit au moment où elles servent,
+                        c'est-à-dire quand le lien n'arrive pas. Les mettre plus
+                        haut, c'était annoncer une panne avant d'avoir essayé.  -->
+                  <aside class="wm-info wm-info--attention" data-wm-carnet-lier-spam>
+                    <h3 class="wm-info__titre">
                 <svg class="wm-info__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
                   <path d="M10 2.6 18.4 17H1.6Z" fill="none" stroke="currentColor"
                         stroke-width="1.6" stroke-linejoin="round" />
@@ -389,313 +398,331 @@
                 </svg>
                 Le lien n'arrive pas&nbsp;?
               </h3>
-              <p>
+                    <p>
                 <b>Regarde dans tes spams.</b> C'est là qu'il tombe le plus
                 souvent — le courrier vient d'un service automatique, et les
                 messageries s'en méfient. Pense à le marquer comme
                 «&nbsp;non indésirable&nbsp;» pour les fois suivantes.
               </p>
-              <p>
+                    <p>
                 Rien non plus au bout de quelques minutes&nbsp;?
                 <b>Écris au staff</b>, on regarde avec toi. C'est en général
                 que l'adresse notée à ta validation n'est pas celle que tu
                 viens de taper, ou que la manipulation reste à faire. Il n'y
                 a rien à réparer de ton côté.
               </p>
-            </aside>
-          </div>
-          </div>
-          <!--  ── À QUOI IL SERT, AVANT DE DEMANDER QUOI QUE CE SOIT ────
+                  </aside>
+                </div>
+              </div>
+              <!--  ── À QUOI IL SERT, AVANT DE DEMANDER QUOI QUE CE SOIT ────
 
-                « Il faut vraiment que l'onboarding serve à expliquer à
-                quoi il sert, comment on lie son compte » — 18 novembre.
+                    « Il faut vraiment que l'onboarding serve à expliquer à
+                    quoi il sert, comment on lie son compte » — 18 novembre.
 
-                LA PAGE DEMANDAIT UNE ADRESSE E-MAIL SANS AVOIR DIT CE
-                QU'ELLE OUVRAIT. On arrivait sur « Lier mon compte » et un
-                champ. Personne ne donne son adresse à un formulaire qui
-                ne s'est pas présenté.
+                    LA PAGE DEMANDAIT UNE ADRESSE E-MAIL SANS AVOIR DIT CE
+                    QU'ELLE OUVRAIT. On arrivait sur « Lier mon compte » et un
+                    champ. Personne ne donne son adresse à un formulaire qui
+                    ne s'est pas présenté.
 
-                Les sept cartes viennent de la liste que Callista a
-                dictée, dans son ordre. Elles sont AVANT le formulaire, et
-                c'est tout l'objet du changement.  -->
-          <section class="wm-carnet__presentation" data-wm-carnet-presentation hidden>
-            <h2 class="wm-carnet__bloc-titre">Ce que tu y trouveras</h2>
-            <ul class="wm-carnet__atouts">
-              <li class="wm-carnet__atout">
-                <b>Le suivi de tes RP</b>
-                <span>Tes sujets en cours, ceux qui sont prévus, tes solos — et
+                    Les sept cartes viennent de la liste que Callista a
+                    dictée, dans son ordre. Elles sont AVANT le formulaire, et
+                    c'est tout l'objet du changement.  -->
+              <section class="wm-carnet__presentation" data-wm-carnet-presentation hidden>
+                <h2 class="wm-carnet__bloc-titre">Ce que tu y trouveras</h2>
+                <ul class="wm-carnet__atouts">
+                  <li class="wm-carnet__atout">
+                    <b>Le suivi de tes RP</b>
+                    <span>Tes sujets en cours, ceux qui sont prévus, tes solos — et
                   surtout, à qui c'est de répondre.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Un éditeur qui sauvegarde tout seul</b>
-                <span>Tu écris tes RP dedans. Il enregistre tout le temps, sans
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Un éditeur qui sauvegarde tout seul</b>
+                    <span>Tu écris tes RP dedans. Il enregistre tout le temps, sans
                   que tu aies à y penser, et garde tes brouillons.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Des sprints d'écriture</b>
-                <span>Pour s'y mettre à plusieurs, ou se donner un temps à soi.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Un mode focus</b>
-                <span>L'écran se vide, il ne reste que le texte.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Ton histoire et ta chronologie</b>
-                <span>Les informations de ton personnage, rangées là où tu
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Des sprints d'écriture</b>
+                    <span>Pour s'y mettre à plusieurs, ou se donner un temps à soi.</span>
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Un mode focus</b>
+                    <span>L'écran se vide, il ne reste que le texte.</span>
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Ton histoire et ta chronologie</b>
+                    <span>Les informations de ton personnage, rangées là où tu
                   écris, et ta fiche de liens tenue depuis la même
                   interface.</span>
-              </li>
-              <li class="wm-carnet__atout">
-                <b>Ton jeu, à l'instant</b>
-                <span>Ton équipe, tes boîtes, ton sac, et ton Pokédex — ce que
+                  </li>
+                  <li class="wm-carnet__atout">
+                    <b>Ton jeu, à l'instant</b>
+                    <span>Ton équipe, tes boîtes, ton sac, et ton Pokédex — ce que
                   tu as vu, ce que tu as attrapé.</span>
-              </li>
-            </ul>
-          </section>
-        </div>
-      </div>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
 
-      <!-- ── ça charge ───────────────────────────────────────────── -->
-      <div class="wm-carnet__charge">
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Un <b>instant</b></h1>
-          <p class="wm-carnet__chapo">On va chercher ta partie.</p>
-        </header>
-      </div>
+          <!-- ── ça charge ───────────────────────────────────────────── -->
+          <div class="wm-carnet__charge">
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Un <b>instant</b></h1>
+              <p class="wm-carnet__chapo">On va chercher ta partie.</p>
+            </header>
+          </div>
 
-      <!-- ══ MON JEU ═══════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-jeu" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>jeu</b></h1>
-          <p class="wm-carnet__chapo">
+          <!-- ══ MON JEU ═══════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-jeu" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>jeu</b></h1>
+              <p class="wm-carnet__chapo">
             Tout ce que le serveur sait de toi, au même endroit, en lecture
             seule. Rien ne se modifie ici : ça bouge quand tu écris, quand tu
             clôtures une scène, quand tu passes à la boutique ou à la pension.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre" data-wm-carnet-jeu-nom>—</h2>
-            <div class="wm-carnet__chiffres">
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-argent>—</b><span>pokédollars</span></span>
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-palier>—</b><span>palier</span></span>
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
-            </div>
-          </div>
+            <div class="wm-carnet__bloc">
+              <!--  ── L'AVATAR, LE NOM, LE GROUPE ─────────────────────────
 
-          <!--  ── POSTER SA TRAINER CARD ───────────────────────────────
+                    « Ajoute l'avatar de la personne à gauche du nom. Sous
+                    son nom, en sous-titre majuscule : son groupe. » —
+                    1er décembre.
 
-                « On peut pas plutôt avoir le bouton ici : "Poster ma
-                Trainer Card" » — 1er décembre.
+                    LE TITRE RESTE LE TITRE. Le `h2` ne bouge pas de place
+                    dans le balisage : il est juste enveloppé avec son
+                    sous-titre, pour que l'avatar soit à côté des deux et
+                    pas à côté du seul nom. Les majuscules sont dans la
+                    feuille et pas dans le texte — un groupe écrit en
+                    capitales en dur serait lu lettre par lettre.
+                    ──────────────────────────────────────────────────── -->
+              <div class="wm-carnet__bloc-tete">
+                <div class="wm-carnet__dresseur">
+                  <p class="wm-carnet__portrait" data-wm-carnet-portrait hidden></p>
+                  <div class="wm-carnet__dresseur-mots">
+                    <h2 class="wm-carnet__bloc-titre" data-wm-carnet-jeu-nom>—</h2>
+                    <p class="wm-carnet__dresseur-groupe" data-wm-carnet-jeu-groupe hidden></p>
+                  </div>
+                </div>
+                <div class="wm-carnet__chiffres">
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-argent>—</b><span>pokédollars</span></span>
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-palier>—</b><span>palier</span></span>
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
+                </div>
+              </div>
 
-                UN LIEN, ET PAS UN BOUTON À NOUS. Le carnet est une page
-                HTML : il n'y a pas d'éditeur dedans, donc rien à
-                remplir ici. Un bouton n'aurait su que copier dans le
-                presse-papier, et il aurait fallu aller coller ailleurs.
+              <!--  ── POSTER SA TRAINER CARD ───────────────────────────────
 
-                ET ÇA RESTE UN SEUL CLIC. Le `#wm-carte` dit à
-                `module-carte-a-coller` d'écrire le code dès l'arrivée :
-                on part du carnet, on atterrit sur un éditeur déjà
-                rempli, on relit, on envoie. Le joueur clique, le script
-                écrit, le joueur envoie — la règle ne bouge pas.
+                    « On peut pas plutôt avoir le bouton ici : "Poster ma
+                    Trainer Card" » — 1er décembre.
 
-                `target` ET `rel` : le carnet reste ouvert derrière, et
-                `noopener` parce qu'une page ouverte garderait sinon une
-                poignée sur celle-ci.
-                ───────────────────────────────────────────────────── -->
-          <div class="wm-carnet__poster-carte">
-            <a class="wm-carnet__bouton wm-carnet__bouton--plein"
-               href="/post?f=45&amp;mode=newtopic#wm-carte"
-               target="_blank" rel="noopener"
-               data-wm-carnet-poster-carte>Poster ma Trainer Card</a>
-            <p class="wm-carnet__bloc-dit">Elle se remplit toute seule
+                    UN LIEN, ET PAS UN BOUTON À NOUS. Le carnet est une page
+                    HTML : il n'y a pas d'éditeur dedans, donc rien à
+                    remplir ici. Un bouton n'aurait su que copier dans le
+                    presse-papier, et il aurait fallu aller coller ailleurs.
+
+                    ET ÇA RESTE UN SEUL CLIC. Le `#wm-carte` dit à
+                    `module-carte-a-coller` d'écrire le code dès l'arrivée :
+                    on part du carnet, on atterrit sur un éditeur déjà
+                    rempli, on relit, on envoie. Le joueur clique, le script
+                    écrit, le joueur envoie — la règle ne bouge pas.
+
+                    `target` ET `rel` : le carnet reste ouvert derrière, et
+                    `noopener` parce qu'une page ouverte garderait sinon une
+                    poignée sur celle-ci.
+                    ───────────────────────────────────────────────────── -->
+              <div class="wm-carnet__poster-carte">
+                <a class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  href="/post?f=45&amp;mode=newtopic#wm-carte"
+                  target="_blank" rel="noopener"
+                  data-wm-carnet-poster-carte>Poster ma Trainer Card</a>
+                <p class="wm-carnet__bloc-dit">Elle se remplit toute seule
             ensuite : équipe, badges, pokédollars, Pokédex. Rien à
             actualiser.</p>
-          </div>
-        </div>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mon équipe</h2>
-            <a class="wm-carnet__ailleurs" href="#mes-boites">Mes boîtes →</a>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mon équipe</h2>
+                <a class="wm-carnet__ailleurs" href="#mes-boites">Mes boîtes →</a>
+                <p class="wm-carnet__bloc-dit">
               <span data-wm-carnet-equipe-compte>—</span> places prises sur six.
               Un pokémon en pension garde la sienne.
             </p>
-          </div>
-          <ul class="wm-carnet__equipe" data-wm-carnet-equipe></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__equipe" data-wm-carnet-equipe></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-pension-bloc hidden>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">En pension</h2>
-            <a class="wm-carnet__ailleurs" href="/f18-station-service">Le sujet de la pension →</a>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc" data-wm-carnet-pension-bloc hidden>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">En pension</h2>
+                <a class="wm-carnet__ailleurs"
+                  href="/f18-station-service">Le sujet de la pension →</a>
+                <p class="wm-carnet__bloc-dit">
               Ils gagnent un niveau tous les dix jours. Tu les récupères quand
               tu veux, en répondant au sujet de la pension.
             </p>
-          </div>
-          <ul class="wm-carnet__pension" data-wm-carnet-pension></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__pension" data-wm-carnet-pension></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes badges d'arène</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes badges d'arène</h2>
+                <p class="wm-carnet__bloc-dit">
               Les sept badges d'arène ouvrent la Ligue. L'ordre est imposé :
               on ne peut pas les affronter dans le désordre.
             </p>
-          </div>
-          <ul class="wm-carnet__badges" data-wm-carnet-badges="arene"></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__badges" data-wm-carnet-badges="arene"></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes colosseums</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes colosseums</h2>
+                <p class="wm-carnet__bloc-dit">
               On y combat en deux contre deux. Ils ne comptent pas dans les
               sept badges de la Ligue.
             </p>
-          </div>
-          <ul class="wm-carnet__badges" data-wm-carnet-badges="colosseum"></ul>
-        </div>
+              </div>
+              <ul class="wm-carnet__badges" data-wm-carnet-badges="colosseum"></ul>
+            </div>
 
-        <div class="wm-carnet__bloc" data-wm-carnet-jet-bloc hidden>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Le dernier jet</h2>
-            <p class="wm-carnet__bloc-dit">
-              Chaque tirage du serveur laisse une trace vérifiable. Si un
-              résultat te paraît étrange, colle son code dans « vérifier un
-              jet » et le serveur rejoue le calcul devant toi.
-            </p>
-          </div>
-          <dl class="wm-carnet__jet" data-wm-carnet-jet></dl>
-        </div>
-      </section>
+            <!--  « Retire ceci : Le dernier jet » — 1er décembre. Le bloc
+                  est parti d'ici ; le registre, lui, reste entier côté
+                  serveur, et « vérifier un jet » rejoue toujours n'importe
+                  quel code. On a retiré l'affichage, pas la preuve.  -->
+          </section>
 
-      <!-- ══ MON SAC ═══════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-sac" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>sac</b></h1>
-          <p class="wm-carnet__chapo">
+          <!-- ══ MON SAC ═══════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-sac" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>sac</b></h1>
+              <p class="wm-carnet__chapo">
             Ce que tu transportes. On n'utilise rien depuis ici : un objet se
             sort en RP, dans le message où tu t'en sers.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">L'inventaire</h2>
-            <a class="wm-carnet__ailleurs" href="/f3-la-boutique">La boutique →</a>
-            <p class="wm-carnet__bloc-dit" data-wm-carnet-sac-dit></p>
-          </div>
-          <div data-wm-carnet-sac></div>
-        </div>
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">L'inventaire</h2>
+                <a class="wm-carnet__ailleurs" href="/f3-la-boutique">La boutique →</a>
+                <p class="wm-carnet__bloc-dit" data-wm-carnet-sac-dit></p>
+              </div>
+              <div data-wm-carnet-sac></div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Comment on s'en sert</h2>
-          </div>
-          <ul class="wm-tirets">
-            <li><b>Tu l'écris dans ton message.</b> « Elle décrocha une Super Ball
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Comment on s'en sert</h2>
+              </div>
+              <ul class="wm-tirets">
+                <li><b>Tu l'écris dans ton message.</b> « Elle décrocha une Super Ball
               de sa ceinture et la lança. » Le serveur lit la scène et retire l'objet.</li>
-            <li><b>Rien ne se clique ici.</b> Un bouton « utiliser » ferait du jeu
+                <li><b>Rien ne se clique ici.</b> Un bouton « utiliser » ferait du jeu
               une feuille de calcul. Le sac montre ce que tu as, la scène décide
               de ce que tu en fais.</li>
-            <li><b>Ce qui est retiré est tracé.</b> Chaque objet consommé laisse une
+                <li><b>Ce qui est retiré est tracé.</b> Chaque objet consommé laisse une
               ligne avec le message qui l'a sorti. En cas de doute, ça se relit.</li>
-            <li><b>Les fossiles ne s'utilisent pas.</b> Ils se portent au laboratoire
+                <li><b>Les fossiles ne s'utilisent pas.</b> Ils se portent au laboratoire
               de Samaragd, dans son sujet.</li>
-          </ul>
-        </div>
-      </section>
+              </ul>
+            </div>
+          </section>
 
-      <!-- ══ MON POKÉDEX ═══════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-pokedex" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>Pokédex</b></h1>
-          <p class="wm-carnet__chapo">
+          <!-- ══ MON POKÉDEX ═══════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-pokedex" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>Pokédex</b></h1>
+              <p class="wm-carnet__chapo">
             Ce que tu as croisé et ce que tu as attrapé, sur les espèces de
             Rhode. Il se remplit tout seul : croiser suffit à débloquer une
             silhouette.
           </p>
-        </header>
+            </header>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">
               <span data-wm-carnet-dex-compte>—</span> espèces attrapées
             </h2>
-            <div class="wm-carnet__chiffres">
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-dex-croisees>—</b><span>croisées</span></span>
-              <span class="wm-carnet__chiffre"><b data-wm-carnet-dex-total>—</b><span>en tout</span></span>
-            </div>
-            <p class="wm-carnet__bloc-dit">
+                <div class="wm-carnet__chiffres">
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-dex-croisees>—</b><span>croisées</span></span>
+                  <span
+                    class="wm-carnet__chiffre"><b data-wm-carnet-dex-total>—</b><span>en tout</span></span>
+                </div>
+                <p class="wm-carnet__bloc-dit">
               La barre foncée, ce sont les captures ; la barre pâle, ce que tu
               as seulement croisé.
             </p>
-          </div>
-          <div class="wm-carnet__jauge">
-            <span class="wm-carnet__jauge-piste">
-              <i data-wm-carnet-dex-barre="croisees" style="width: 0; opacity: .45"></i>
-            </span>
-          </div>
-          <div class="wm-carnet__jauge" style="margin-top: 6px">
-            <span class="wm-carnet__jauge-piste">
-              <i data-wm-carnet-dex-barre="attrapees" style="width: 0"></i>
-            </span>
-          </div>
-        </div>
+              </div>
+              <div class="wm-carnet__jauge">
+                <span class="wm-carnet__jauge-piste">
+                  <i data-wm-carnet-dex-barre="croisees" style="width: 0; opacity: .45"></i>
+                </span>
+              </div>
+              <div class="wm-carnet__jauge" style="margin-top: 6px">
+                <span class="wm-carnet__jauge-piste">
+                  <i data-wm-carnet-dex-barre="attrapees" style="width: 0"></i>
+                </span>
+              </div>
+            </div>
 
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Les espèces de Rhode</h2>
-            <p class="wm-carnet__bloc-dit">
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Les espèces de Rhode</h2>
+                <p class="wm-carnet__bloc-dit">
               Dans l'ordre du Pokédex régional. Une silhouette grise veut dire
               « croisé, pas attrapé ». Clique une case pour sa fiche.
             </p>
-          </div>
-          <div class="wm-carnet__filtres" data-wm-carnet-filtres></div>
-          <div class="wm-carnet__dex">
-            <ul class="wm-carnet__grille" data-wm-carnet-grille></ul>
-            <aside class="wm-carnet__fiche" data-wm-carnet-fiche hidden></aside>
-          </div>
-        </div>
+              </div>
+              <div class="wm-carnet__filtres" data-wm-carnet-filtres></div>
+              <div class="wm-carnet__dex">
+                <ul class="wm-carnet__grille" data-wm-carnet-grille></ul>
+                <aside class="wm-carnet__fiche" data-wm-carnet-fiche hidden></aside>
+              </div>
+            </div>
 
-        <!-- ══ LA RÉGION DE RHODE ═══════════════════════════════════
+            <!-- ══ LA RÉGION DE RHODE ═══════════════════════════════════
 
-             « Dans la carte et le pokédex, on présente aussi la région
-             de Rhode. » (4 novembre)
+                 « Dans la carte et le pokédex, on présente aussi la région
+                 de Rhode. » (4 novembre)
 
-             DEUX PARAGRAPHES SUR CINQ, ET PAS LE TEXTE ENTIER. Celui-ci
-             est un écran de collection : on y vient compter ses
-             espèces, pas lire l'histoire de la région. Les deux
-             paragraphes gardés sont ceux qui expliquent CE POKÉDEX —
-             le climat, et le naufrage du S.S Libra d'où viennent les
-             pokémon sauvages de Rhode. Le reste (les courses, le
-             Festival du Soleil, le Clan de la Nuit, le Parti de
-             Soutien) est à un lien d'ici, dans l'annexe de la carte.
+                 DEUX PARAGRAPHES SUR CINQ, ET PAS LE TEXTE ENTIER. Celui-ci
+                 est un écran de collection : on y vient compter ses
+                 espèces, pas lire l'histoire de la région. Les deux
+                 paragraphes gardés sont ceux qui expliquent CE POKÉDEX —
+                 le climat, et le naufrage du S.S Libra d'où viennent les
+                 pokémon sauvages de Rhode. Le reste (les courses, le
+                 Festival du Soleil, le Clan de la Nuit, le Parti de
+                 Soutien) est à un lien d'ici, dans l'annexe de la carte.
 
-             LE TEXTE EST RECOPIÉ À LA MAIN, parce que cette page n'est
-             pas générée. La source est `data/region.json`,
-             `presentation[0]` et `presentation[2]` : si elle change, ce
-             bloc-ci est à reprendre. C'est la seule copie du dépôt, et
-             elle est signalée là et dans `data/region.json`. -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">La région de Rhode</h2>
-            <p class="wm-carnet__bloc-dit">
+                 LE TEXTE EST RECOPIÉ À LA MAIN, parce que cette page n'est
+                 pas générée. La source est `data/region.json`,
+                 `presentation[0]` et `presentation[2]` : si elle change, ce
+                 bloc-ci est à reprendre. C'est la seule copie du dépôt, et
+                 elle est signalée là et dans `data/region.json`. -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">La région de Rhode</h2>
+                <p class="wm-carnet__bloc-dit">
               Pourquoi il n'y avait aucun pokémon sauvage ici il y a dix ans, et
               pourquoi il y en a aujourd'hui de toutes les régions.
             </p>
-          </div>
-          <div class="wm-paras">
-            <p>
+              </div>
+              <div class="wm-paras">
+                <p>
               La région de Rhode est connue pour être peu accueillante en terme de
               climat. Particulièrement aride du fait de son immense désert, elle est
               cependant vallonnée au Nord-Ouest grâce aux montagnes et à la forêt,
@@ -707,7 +734,7 @@
               été oubliée du président, certainement du fait de sa dangerosité, mais
               les choses peuvent toujours changer.
             </p>
-            <p>
+                <p>
               Il y a dix ans, un navire du nom de S.S Libra était censé accoster à
               Port-Amarée, contenant des pokémons importés par la Team Ombre afin de
               pouvoir les obscuriser. Cependant suite à un naufrage causé par le
@@ -721,910 +748,923 @@
               région si souvent oubliée. Aujourd'hui la région compte de nombreuses
               zones sauvages, et des pokémons de tous les horizons.
             </p>
-          </div>
-          <p class="wm-perso__liens">
-            <a class="wm-perso__lien" href="/h4-la-region-et-ses-zones#la-region">
+              </div>
+              <p class="wm-perso__liens">
+                <a class="wm-perso__lien" href="/h4-la-region-et-ses-zones#la-region">
               Toute la région, et ses évènements →</a>
-          </p>
-        </div>
-      </section>
+              </p>
+            </div>
+          </section>
 
-      <!-- ══ LES CINQ ONGLETS QUI RESTENT À ÉCRIRE ═════════════════ -->
-      <!-- ══ MES RP ═══════════════════════════════════════════════════
+          <!-- ══ LES CINQ ONGLETS QUI RESTENT À ÉCRIRE ═════════════════ -->
+          <!-- ══ MES RP ═══════════════════════════════════════════════════
 
-           LE TABLEAU EST REMPLI PAR LA RELÈVE, pas par le joueur : il
-           vient de la recherche native du forum (tâche 9). Ce qu'il
-           contrôle ici tient en deux colonnes — l'état et l'ordre — et
-           c'est le DROIT PostgreSQL qui le tient, pas cette page
-           (0036, 0037).
+               LE TABLEAU EST REMPLI PAR LA RELÈVE, pas par le joueur : il
+               vient de la recherche native du forum (tâche 9). Ce qu'il
+               contrôle ici tient en deux colonnes — l'état et l'ordre — et
+               c'est le DROIT PostgreSQL qui le tient, pas cette page
+               (0036, 0037).
 
-           « À toi » et « à moi » ne sont écrits nulle part : ils se
-           calculent depuis le dernier auteur. Deux sources pour une
-           même vérité en font toujours une fausse.
-           ════════════════════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page wm-rp" data-wm-carnet-page="mes-rp" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mes <b>RP</b></h1>
-          <p class="wm-carnet__chapo">
+               « À toi » et « à moi » ne sont écrits nulle part : ils se
+               calculent depuis le dernier auteur. Deux sources pour une
+               même vérité en font toujours une fausse.
+               ════════════════════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page wm-rp" data-wm-carnet-page="mes-rp" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mes <b>RP</b></h1>
+              <p class="wm-carnet__chapo">
             Ton tableau. Il se remplit tout seul depuis le forum : le titre, le
             lieu, qui joue avec toi et à qui c'est d'écrire. Tu peux ajouter un
             RP convenu qui n'a pas encore commencé, et dire où en est chacun.
           </p>
-        </header>
+            </header>
 
-        <!-- ── ajouter un RP prévu ────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <p class="wm-histoire__etiquette">Ajouter un RP prévu</p>
-          <div class="wm-liens__ajout">
-            <label class="wm-liens__champ">
-              <span>L'adresse du sujet</span>
-              <input type="text" data-wm-rp-neuf-adresse
-                     placeholder="https://mysteryinrhode.forumactif.com/t996-…">
-            </label>
-            <label class="wm-liens__champ">
-              <span>Ou juste un titre</span>
-              <input type="text" data-wm-rp-neuf-titre placeholder="Un café, deux silences">
-            </label>
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-rp-ajouter>
+            <!-- ── ajouter un RP prévu ────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <p class="wm-histoire__etiquette">Ajouter un RP prévu</p>
+              <div class="wm-liens__ajout">
+                <label class="wm-liens__champ">
+                  <span>L'adresse du sujet</span>
+                  <input type="text" data-wm-rp-neuf-adresse
+                    placeholder="https://mysteryinrhode.forumactif.com/t996-…">
+                </label>
+                <label class="wm-liens__champ">
+                  <span>Ou juste un titre</span>
+                  <input type="text" data-wm-rp-neuf-titre placeholder="Un café, deux silences">
+                </label>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-rp-ajouter>
               Ajouter
             </button>
-          </div>
-          <p class="wm-histoire__aide" data-wm-rp-dit role="status"></p>
-        </div>
+              </div>
+              <p class="wm-histoire__aide" data-wm-rp-dit role="status"></p>
+            </div>
 
-        <!--  ── L'AIDE SORT DU TEXTE ──────────────────────────────────
+            <!--  ── L'AIDE SORT DU TEXTE ──────────────────────────────────
 
-              « Tous les boutons, tu les mets en bas à droite, pour pas
-              que ça gêne la lecture. Et au clic, ça ouvre un panneau à
-              droite. » — 20 novembre.
+                  « Tous les boutons, tu les mets en bas à droite, pour pas
+                  que ça gêne la lecture. Et au clic, ça ouvre un panneau à
+                  droite. » — 20 novembre.
 
-              Ce qui était trois paragraphes d'explication au milieu de
-              la page tient maintenant derrière un « ? ». Le bouton est
-              en position fixe : il suit la lecture au lieu de la
-              couper. Il vit DANS la page « Mes RP », donc il disparaît
-              avec elle — un bouton fixe dans un onglet caché ne se
-              dessine pas, et il n'y a rien à éteindre à la main.  -->
-        <button type="button" class="wm-tuto__bouton" data-wm-tuto-ouvrir
-                aria-expanded="false" aria-controls="wm-tuto-rp">
-          <span aria-hidden="true">?</span>
-          <span class="wm-carnet__hors-ecran">Comment ça marche</span>
-        </button>
-
-        <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche"
-               hidden>
-          <div class="wm-tuto__tete">
-            <h2 class="wm-tuto__titre">Comment ça marche</h2>
-            <button type="button" class="wm-tuto__fermer" data-wm-tuto-fermer>
-              <span aria-hidden="true">×</span>
-              <span class="wm-carnet__hors-ecran">Fermer l'aide</span>
+                  Ce qui était trois paragraphes d'explication au milieu de
+                  la page tient maintenant derrière un « ? ». Le bouton est
+                  en position fixe : il suit la lecture au lieu de la
+                  couper. Il vit DANS la page « Mes RP », donc il disparaît
+                  avec elle — un bouton fixe dans un onglet caché ne se
+                  dessine pas, et il n'y a rien à éteindre à la main.  -->
+            <button type="button" class="wm-tuto__bouton" data-wm-tuto-ouvrir
+              aria-expanded="false" aria-controls="wm-tuto-rp">
+              <span aria-hidden="true">?</span>
+              <span class="wm-carnet__hors-ecran">Comment ça marche</span>
             </button>
-          </div>
-          <div class="wm-tuto__corps">
-            <h3>Le tableau se remplit tout seul</h3>
-            <p>
+
+            <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche"
+              hidden>
+              <div class="wm-tuto__tete">
+                <h2 class="wm-tuto__titre">Comment ça marche</h2>
+                <button type="button" class="wm-tuto__fermer" data-wm-tuto-fermer>
+                  <span aria-hidden="true">×</span>
+                  <span class="wm-carnet__hors-ecran">Fermer l'aide</span>
+                </button>
+              </div>
+              <div class="wm-tuto__corps">
+                <h3>Le tableau se remplit tout seul</h3>
+                <p>
               La relève passe sur le forum et range chaque sujet où tu as écrit :
               le titre, le lieu, qui joue avec toi, et qui a posté en dernier.
               Tu n'as rien à recopier.
             </p>
-            <h3>Les cinq colonnes</h3>
-            <p>
+                <h3>Les cinq colonnes</h3>
+                <p>
               <b>Prévu</b> : convenu, pas commencé. <b>En cours</b> : ça tourne.
               <b>Solo</b> : tu écris seul, personne n'est attendu — même si le jeu
               poste dans le sujet. <b>En pause</b> : mis de côté sans le clore.
               <b>Clôturé</b> : fini. Tu peux replier cette dernière colonne.
             </p>
-            <h3>Changer une carte de colonne</h3>
-            <p>
+                <h3>Changer une carte de colonne</h3>
+                <p>
               Attrape-la et dépose-la ailleurs. Au clavier, passe en vue
               <b>Liste</b> : chaque ligne y porte le même menu d'état.
             </p>
-            <h3>Ajouter un RP prévu</h3>
-            <p>
+                <h3>Ajouter un RP prévu</h3>
+                <p>
               Colle l'adresse du sujet. Une carte ajoutée là est « prévue » : un
               RP convenu où tu n'as pas encore écrit. Dès que tu y postes, la
               relève la remplit avec le vrai titre et le dernier message.
             </p>
-            <h3>Les étiquettes de lieu</h3>
-            <p>
+                <h3>Les étiquettes de lieu</h3>
+                <p>
               Elles se déduisent du forum où vit le sujet, donc elles ne peuvent
               pas se désaccorder. Un forum que le carnet ne connaît pas s'affiche
               sans étiquette plutôt qu'avec une fausse.
             </p>
-          </div>
-        </aside>
+              </div>
+            </aside>
 
-        <!-- ── le tableau ─────────────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <!--  ── LE TITRE SUR SA LIGNE, LES CHOIX EN DESSOUS ───────
+            <!-- ── le tableau ─────────────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <!--  ── LE TITRE SUR SA LIGNE, LES CHOIX EN DESSOUS ───────
 
-                « Tu peux mettre les options tableau et liste en dessous
-                de "RPs" » — 20 novembre.
+                    « Tu peux mettre les options tableau et liste en dessous
+                    de "RPs" » — 20 novembre.
 
-                Le titre et les trois groupes de boutons se partageaient
-                une seule rangée : à 1184 px le titre se retrouvait
-                coincé entre deux séries d'onglets, et on ne savait plus
-                lequel commandait quoi. Le titre prend sa ligne ; les
-                choix prennent la leur.  -->
-          <div class="wm-carnet__bloc-tete wm-rp__tete">
-            <h2 class="wm-carnet__bloc-titre">Mes RP</h2>
-            <div class="wm-rp__reglages">
-              <!--  ── TROIS CONTRÔLES QUI SE RESSEMBLAIENT TROP, PUIS
-                        DEUX ────────────────────────────────────────────
+                    Le titre et les trois groupes de boutons se partageaient
+                    une seule rangée : à 1184 px le titre se retrouvait
+                    coincé entre deux séries d'onglets, et on ne savait plus
+                    lequel commandait quoi. Le titre prend sa ligne ; les
+                    choix prennent la leur.  -->
+              <div class="wm-carnet__bloc-tete wm-rp__tete">
+                <h2 class="wm-carnet__bloc-titre">Mes RP</h2>
+                <div class="wm-rp__reglages">
+                  <!--  ── TROIS CONTRÔLES QUI SE RESSEMBLAIENT TROP, PUIS
+                            DEUX ────────────────────────────────────────────
 
-                    « Il me faut une vraie différence visuelle entre les
-                    onglets tableau & liste (ajoute une icône d'ailleurs).
-                    "Montrer les clôturés" : fais un switch. Et les
-                    filtres dans la liste. » — 23 novembre. Puis, une
-                    heure plus tard : « si on peut choisir quelles
-                    colonnes afficher, tu n'es plus obligé de mettre
-                    celui qui est tout à droite. »
+                        « Il me faut une vraie différence visuelle entre les
+                        onglets tableau & liste (ajoute une icône d'ailleurs).
+                        "Montrer les clôturés" : fais un switch. Et les
+                        filtres dans la liste. » — 23 novembre. Puis, une
+                        heure plus tard : « si on peut choisir quelles
+                        colonnes afficher, tu n'es plus obligé de mettre
+                        celui qui est tout à droite. »
 
-                    LE PREMIER DÉFAUT N'ÉTAIT PAS LA COULEUR : les trois
-                    groupes portaient la MÊME classe
-                    `.wm-boites__onglet`, donc la même pastille, le même
-                    remplissage à l'état coché. Sur une seule rangée, on
-                    ne pouvait pas savoir lequel commandait quoi —
-                    « Liste » et « Clôturés » étaient deux pastilles
-                    identiques qui ne font pas du tout la même chose.
+                        LE PREMIER DÉFAUT N'ÉTAIT PAS LA COULEUR : les trois
+                        groupes portaient la MÊME classe
+                        `.wm-boites__onglet`, donc la même pastille, le même
+                        remplissage à l'état coché. Sur une seule rangée, on
+                        ne pouvait pas savoir lequel commandait quoi —
+                        « Liste » et « Clôturés » étaient deux pastilles
+                        identiques qui ne font pas du tout la même chose.
 
-                    LE SECOND, C'EST QU'IL Y AVAIT UN CONTRÔLE DE TROP.
-                    J'avais défendu l'interrupteur des clôturés à côté du
-                    panneau : « deux gestes pour deux besoins ». Faux dès
-                    que le panneau existe — les clôturés sont une colonne
-                    comme les cinq autres, et deux chemins vers le même
-                    état finissent toujours par se contredire.
+                        LE SECOND, C'EST QU'IL Y AVAIT UN CONTRÔLE DE TROP.
+                        J'avais défendu l'interrupteur des clôturés à côté du
+                        panneau : « deux gestes pour deux besoins ». Faux dès
+                        que le panneau existe — les clôturés sont une colonne
+                        comme les cinq autres, et deux chemins vers le même
+                        état finissent toujours par se contredire.
 
-                    DEUX QUESTIONS, DEUX FORMES :
+                        DEUX QUESTIONS, DEUX FORMES :
 
-                      · COMMENT montrer → un sélecteur segmenté : une
-                        piste unique, le segment actif en relief. On voit
-                        qu'il y a deux états d'une même chose ;
-                      · QUELLES COLONNES, et QUELS RP → un panneau de
-                        cases pour les six colonnes, et les pastilles de
-                        filtre descendues AVEC la liste. Dans la rangée
-                        du titre, elles parlaient d'un contenu qui
-                        n'était pas en face.  -->
-              <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
-                <!--  L'ICÔNE DIT LA FORME, PAS LE MOT : trois colonnes
-                      pour le tableau, trois rangées pour la liste. C'est
-                      ce qu'on voit à l'écran, en petit.  -->
-                <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau"
-                        aria-pressed="true">
-                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                       focusable="false" fill="none" stroke="currentColor"
-                       stroke-width="1.5"><path d="M3.4 4.2h3.6v11.6H3.4Z"/><path
-                       d="M8.2 4.2h3.6v8.2H8.2Z"/><path d="M13 4.2h3.6v5.4H13Z"/></svg>
-                  <span class="wm-rp__vue-mot">Tableau</span>
-                </button>
-                <button type="button" class="wm-rp__vue" data-wm-rp-vue="liste"
-                        aria-pressed="false">
-                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                       focusable="false" fill="none" stroke="currentColor"
-                       stroke-width="1.5" stroke-linecap="round"><path
-                       d="M4 5.6h12M4 10h12M4 14.4h8"/></svg>
-                  <span class="wm-rp__vue-mot">Liste</span>
+                          · COMMENT montrer → un sélecteur segmenté : une
+                            piste unique, le segment actif en relief. On voit
+                            qu'il y a deux états d'une même chose ;
+                          · QUELLES COLONNES, et QUELS RP → un panneau de
+                            cases pour les six colonnes, et les pastilles de
+                            filtre descendues AVEC la liste. Dans la rangée
+                            du titre, elles parlaient d'un contenu qui
+                            n'était pas en face.  -->
+                  <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
+                    <!--  L'ICÔNE DIT LA FORME, PAS LE MOT : trois colonnes
+                          pour le tableau, trois rangées pour la liste. C'est
+                          ce qu'on voit à l'écran, en petit.  -->
+                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau"
+                      aria-pressed="true">
+                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
+                        focusable="false" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
+                        <path
+                          d="M8.2 4.2h3.6v8.2H8.2Z" />
+                        <path d="M13 4.2h3.6v5.4H13Z" />
+                      </svg>
+                      <span class="wm-rp__vue-mot">Tableau</span>
+                    </button>
+                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="liste"
+                      aria-pressed="false">
+                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
+                        focusable="false" fill="none" stroke="currentColor"
+                        stroke-width="1.5" stroke-linecap="round">
+                        <path
+                          d="M4 5.6h12M4 10h12M4 14.4h8" />
+                      </svg>
+                      <span class="wm-rp__vue-mot">Liste</span>
+                    </button>
+                  </div>
+                  <!--  ── CHOISIR SES COLONNES ──────────────────────────
+
+                        « La personne peut afficher les colonnes qu'elle
+                        souhaite. » Et, une heure après : « si on peut
+                        choisir quelles colonnes afficher, tu n'es plus
+                        obligé de mettre celui qui est tout à droite. »
+
+                        LES SIX SONT ICI, CLÔTURÉS COMPRIS. Ils avaient leur
+                        interrupteur à part, et c'était un contrôle de trop
+                        dès que ce panneau a existé — deux chemins vers le
+                        même état finissent toujours par se contredire.
+
+                        LE PANNEAU EST UN `<details>` : il s'ouvre et se
+                        ferme sans une ligne de JavaScript, il se navigue au
+                        clavier tout seul, et Échap n'a rien à y faire.  -->
+                  <details class="wm-rp__colonnes">
+                    <summary class="wm-rp__colonnes-bouton">
+                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
+                        focusable="false" fill="none" stroke="currentColor"
+                        stroke-width="1.5">
+                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
+                        <path
+                          d="M8.2 4.2h3.6v11.6H8.2Z" />
+                        <path
+                          d="M13 4.2h3.6v11.6H13Z" stroke-dasharray="2 2" />
+                      </svg>
+                      <span>Colonnes</span>
+                    </summary>
+                    <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
+                  </details>
+                </div>
+              </div>
+              <p class="wm-carnet__bloc-dit" data-wm-rp-compte></p>
+              <!--  DEUX VUES, UNE SEULE SOURCE. Le tableau sert à CHANGER
+                    l'état — on dépose une carte dans une colonne — et la
+                    liste à LIRE : elle montre l'extrait, la date et le
+                    lieu, qu'une colonne étroite ne tient pas. Les deux
+                    écrivent la même chose, et la liste marche au clavier
+                    sans rien apprendre.  -->
+              <div class="wm-rp__tableau" data-wm-rp-tableau></div>
+              <!--  ── LES FILTRES VIVENT AVEC LA LISTE ──────────────────
+
+                    « Et les filtres dans la liste. » — 23 novembre.
+
+                    Ils ne servent QUE dans la vue liste — le tableau range
+                    déjà par colonnes, c'est son métier — et le JavaScript
+                    les cachait déjà en vue tableau. Mais ils étaient posés
+                    dans la rangée du TITRE : quatre pastilles qui
+                    apparaissaient en haut pour filtrer quelque chose qui se
+                    trouve en bas, à côté de deux autres groupes de
+                    pastilles identiques.
+
+                    Ici, ils touchent la liste qu'ils filtrent. Et les
+                    pastilles redeviennent lisibles : elles sont le seul
+                    groupe de pastilles de leur rangée.  -->
+              <div class="wm-boites__onglets wm-rp__filtres" role="group"
+                aria-label="Quels RP montrer" data-wm-rp-filtres hidden>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="tous"
+                  aria-pressed="true">Tous</button>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="a-moi"
+                  aria-pressed="false">À moi d'écrire</button>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="prevu"
+                  aria-pressed="false">Prévus</button>
+                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="cloture"
+                  aria-pressed="false">Clôturés</button>
+              </div>
+              <ul class="wm-rp__liste" data-wm-rp-liste hidden></ul>
+            </div>
+
+            <!--  ── LES SMS NE SONT PAS UNE TROISIÈME VUE ─────────────────
+
+                  « Tableau et liste c'est un style d'affichage des rps.
+                  Alors que les sms ça pourrait faire partie des deux
+                  onglets. Mais faudrait les afficher autrement. » —
+                  20 novembre.
+
+                  ELLE A RAISON, ET MON PREMIER JET AVAIT TORT : Tableau et
+                  Liste répondent à « comment les montrer », les SMS à
+                  « montrer quoi ». Les mettre sur la même rangée de boutons
+                  mélangeait deux questions, et choisir SMS faisait
+                  disparaître les RP — alors que ce sont deux choses qu'on
+                  regarde ensemble.
+
+                  LEUR BLOC EST DONC À PART, et il est là dans les DEUX
+                  vues. Et il s'affiche AUTREMENT : une rangée qui défile,
+                  des vignettes larges, aucune colonne et aucun menu d'état.
+                  Une conversation ne se range pas, elle se reprend.  -->
+            <div class="wm-carnet__bloc wm-rp__sms-bloc" data-wm-rp-sms-bloc hidden>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes SMS</h2>
+                <p class="wm-carnet__bloc-dit" data-wm-rp-sms-compte></p>
+              </div>
+              <ul class="wm-rp__sms" data-wm-rp-sms></ul>
+            </div>
+
+            <!--  ── LA CARTE EN GRAND ─────────────────────────────────────
+
+                  « Dans chaque card, pouvoir l'afficher en grand et mettre
+                  une description. » — 20 novembre.
+
+                  C'est un `<dialog>` et pas un div : la touche Échap le
+                  ferme, le reste de la page devient inerte, et le focus y
+                  entre sans qu'on ait à le pousser. Trois comportements
+                  qu'on écrirait mal à la main.
+
+                  IL EST VIDE DANS LA PAGE : son contenu change à chaque
+                  ouverture, donc il est rempli par le script. Ce qui est
+                  écrit ici, c'est la CHARPENTE — et les textes fixes, qui
+                  restent dans la page et pas dans le code.  -->
+            <dialog class="wm-rp__grand" data-wm-rp-grand aria-labelledby="wm-rp-grand-titre">
+              <div class="wm-rp__grand-tete">
+                <a class="wm-rp__grand-titre" id="wm-rp-grand-titre" data-wm-rp-grand-titre
+                  href="#">—</a>
+                <button type="button" class="wm-tuto__fermer" data-wm-rp-grand-fermer>
+                  <span aria-hidden="true">×</span>
+                  <span class="wm-carnet__hors-ecran">Fermer</span>
                 </button>
               </div>
-              <!--  ── CHOISIR SES COLONNES ──────────────────────────
+              <p class="wm-rp__carte-lieu" data-wm-rp-grand-lieu></p>
+              <p class="wm-rp__carte-avec" data-wm-rp-grand-avec></p>
+              <p class="wm-rp__grand-extrait" data-wm-rp-grand-extrait></p>
 
-                    « La personne peut afficher les colonnes qu'elle
-                    souhaite. » Et, une heure après : « si on peut
-                    choisir quelles colonnes afficher, tu n'es plus
-                    obligé de mettre celui qui est tout à droite. »
+              <!--  ── LES GENS QU'ON ATTEND ─────────────────────────────
 
-                    LES SIX SONT ICI, CLÔTURÉS COMPRIS. Ils avaient leur
-                    interrupteur à part, et c'était un contrôle de trop
-                    dès que ce panneau a existé — deux chemins vers le
-                    même état finissent toujours par se contredire.
+                    « Si la personne n'a pas encore répondu, faudrait
+                    pouvoir les rajouter manuellement. » — 23 novembre.
 
-                    LE PANNEAU EST UN `<details>` : il s'ouvre et se
-                    ferme sans une ligne de JavaScript, il se navigue au
-                    clavier tout seul, et Échap n'a rien à y faire.  -->
-              <details class="wm-rp__colonnes">
-                <summary class="wm-rp__colonnes-bouton">
-                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                       focusable="false" fill="none" stroke="currentColor"
-                       stroke-width="1.5"><path d="M3.4 4.2h3.6v11.6H3.4Z"/><path
-                       d="M8.2 4.2h3.6v11.6H8.2Z"/><path
-                       d="M13 4.2h3.6v11.6H13Z" stroke-dasharray="2 2"/></svg>
-                  <span>Colonnes</span>
-                </summary>
-                <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
-              </details>
-            </div>
-          </div>
-          <p class="wm-carnet__bloc-dit" data-wm-rp-compte></p>
-          <!--  DEUX VUES, UNE SEULE SOURCE. Le tableau sert à CHANGER
-                l'état — on dépose une carte dans une colonne — et la
-                liste à LIRE : elle montre l'extrait, la date et le
-                lieu, qu'une colonne étroite ne tient pas. Les deux
-                écrivent la même chose, et la liste marche au clavier
-                sans rien apprendre.  -->
-          <div class="wm-rp__tableau" data-wm-rp-tableau></div>
-          <!--  ── LES FILTRES VIVENT AVEC LA LISTE ──────────────────
+                    UNE CARTE PRÉVUE N'A AUCUN PARTICIPANT RELEVÉ, et
+                    c'est normal : personne n'a posté. Elle affichait donc
+                    un vide alors que le joueur SAIT avec qui il va
+                    écrire. Ici il le dit.
 
-                « Et les filtres dans la liste. » — 23 novembre.
-
-                Ils ne servent QUE dans la vue liste — le tableau range
-                déjà par colonnes, c'est son métier — et le JavaScript
-                les cachait déjà en vue tableau. Mais ils étaient posés
-                dans la rangée du TITRE : quatre pastilles qui
-                apparaissaient en haut pour filtrer quelque chose qui se
-                trouve en bas, à côté de deux autres groupes de
-                pastilles identiques.
-
-                Ici, ils touchent la liste qu'ils filtrent. Et les
-                pastilles redeviennent lisibles : elles sont le seul
-                groupe de pastilles de leur rangée.  -->
-          <div class="wm-boites__onglets wm-rp__filtres" role="group"
-               aria-label="Quels RP montrer" data-wm-rp-filtres hidden>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="tous"
-                    aria-pressed="true">Tous</button>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="a-moi"
-                    aria-pressed="false">À moi d'écrire</button>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="prevu"
-                    aria-pressed="false">Prévus</button>
-            <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="cloture"
-                    aria-pressed="false">Clôturés</button>
-          </div>
-          <ul class="wm-rp__liste" data-wm-rp-liste hidden></ul>
-        </div>
-
-        <!--  ── LES SMS NE SONT PAS UNE TROISIÈME VUE ─────────────────
-
-              « Tableau et liste c'est un style d'affichage des rps.
-              Alors que les sms ça pourrait faire partie des deux
-              onglets. Mais faudrait les afficher autrement. » —
-              20 novembre.
-
-              ELLE A RAISON, ET MON PREMIER JET AVAIT TORT : Tableau et
-              Liste répondent à « comment les montrer », les SMS à
-              « montrer quoi ». Les mettre sur la même rangée de boutons
-              mélangeait deux questions, et choisir SMS faisait
-              disparaître les RP — alors que ce sont deux choses qu'on
-              regarde ensemble.
-
-              LEUR BLOC EST DONC À PART, et il est là dans les DEUX
-              vues. Et il s'affiche AUTREMENT : une rangée qui défile,
-              des vignettes larges, aucune colonne et aucun menu d'état.
-              Une conversation ne se range pas, elle se reprend.  -->
-        <div class="wm-carnet__bloc wm-rp__sms-bloc" data-wm-rp-sms-bloc hidden>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes SMS</h2>
-            <p class="wm-carnet__bloc-dit" data-wm-rp-sms-compte></p>
-          </div>
-          <ul class="wm-rp__sms" data-wm-rp-sms></ul>
-        </div>
-
-        <!--  ── LA CARTE EN GRAND ─────────────────────────────────────
-
-              « Dans chaque card, pouvoir l'afficher en grand et mettre
-              une description. » — 20 novembre.
-
-              C'est un `<dialog>` et pas un div : la touche Échap le
-              ferme, le reste de la page devient inerte, et le focus y
-              entre sans qu'on ait à le pousser. Trois comportements
-              qu'on écrirait mal à la main.
-
-              IL EST VIDE DANS LA PAGE : son contenu change à chaque
-              ouverture, donc il est rempli par le script. Ce qui est
-              écrit ici, c'est la CHARPENTE — et les textes fixes, qui
-              restent dans la page et pas dans le code.  -->
-        <dialog class="wm-rp__grand" data-wm-rp-grand aria-labelledby="wm-rp-grand-titre">
-          <div class="wm-rp__grand-tete">
-            <a class="wm-rp__grand-titre" id="wm-rp-grand-titre" data-wm-rp-grand-titre
-               href="#">—</a>
-            <button type="button" class="wm-tuto__fermer" data-wm-rp-grand-fermer>
-              <span aria-hidden="true">×</span>
-              <span class="wm-carnet__hors-ecran">Fermer</span>
-            </button>
-          </div>
-          <p class="wm-rp__carte-lieu" data-wm-rp-grand-lieu></p>
-          <p class="wm-rp__carte-avec" data-wm-rp-grand-avec></p>
-          <p class="wm-rp__grand-extrait" data-wm-rp-grand-extrait></p>
-
-          <!--  ── LES GENS QU'ON ATTEND ─────────────────────────────
-
-                « Si la personne n'a pas encore répondu, faudrait
-                pouvoir les rajouter manuellement. » — 23 novembre.
-
-                UNE CARTE PRÉVUE N'A AUCUN PARTICIPANT RELEVÉ, et
-                c'est normal : personne n'a posté. Elle affichait donc
-                un vide alors que le joueur SAIT avec qui il va
-                écrire. Ici il le dit.
-
-                CE N'EST PAS LA MÊME VÉRITÉ QUE « qui a posté », et la
-                base le tient dans deux tables pour ça : l'une est un
-                fait du forum, l'autre une annotation qui peut être
-                fausse. Le texte sous le champ le dit, parce qu'un
-                joueur qui ne le saurait pas croirait avoir invité
-                quelqu'un.  -->
-          <div class="wm-rp__invites">
-            <p class="wm-histoire__etiquette">Avec qui tu écris</p>
-            <ul class="wm-rp__invites-liste" data-wm-rp-grand-invites></ul>
-            <div class="wm-rp__invites-ajout">
-              <label class="wm-carnet__hors-ecran" for="wm-rp-invite">
+                    CE N'EST PAS LA MÊME VÉRITÉ QUE « qui a posté », et la
+                    base le tient dans deux tables pour ça : l'une est un
+                    fait du forum, l'autre une annotation qui peut être
+                    fausse. Le texte sous le champ le dit, parce qu'un
+                    joueur qui ne le saurait pas croirait avoir invité
+                    quelqu'un.  -->
+              <div class="wm-rp__invites">
+                <p class="wm-histoire__etiquette">Avec qui tu écris</p>
+                <ul class="wm-rp__invites-liste" data-wm-rp-grand-invites></ul>
+                <div class="wm-rp__invites-ajout">
+                  <label class="wm-carnet__hors-ecran" for="wm-rp-invite">
                 Le pseudo de quelqu'un que tu attends
               </label>
-              <input id="wm-rp-invite" data-wm-rp-grand-invite type="text"
-                     maxlength="40" placeholder="Un pseudo" autocomplete="off">
-              <button type="button" class="wm-carnet__bouton"
-                      data-wm-rp-grand-inviter>Ajouter</button>
-            </div>
-            <p class="wm-histoire__aide">
+                  <input id="wm-rp-invite" data-wm-rp-grand-invite type="text"
+                    maxlength="40" placeholder="Un pseudo" autocomplete="off">
+                  <button type="button" class="wm-carnet__bouton"
+                    data-wm-rp-grand-inviter>Ajouter</button>
+                </div>
+                <p class="wm-histoire__aide">
               C'est pour toi : ça ne prévient personne et ça ne les met pas dans
               le sujet. Dès qu'ils y écriront, la relève les ajoutera d'elle-même.
             </p>
-          </div>
+              </div>
 
-          <!--  ── CE QUE LA CLÔTURE VERSERAIT ───────────────────────
+              <!--  ── CE QUE LA CLÔTURE VERSERAIT ───────────────────────
 
-                « Ce serait cool aussi d'avoir un récap pour les rps
-                des zones sauvages de ce qu'on va récupérer si on
-                clôture le sujet (rp solo et à plusieurs). » —
-                20 novembre.
+                    « Ce serait cool aussi d'avoir un récap pour les rps
+                    des zones sauvages de ce qu'on va récupérer si on
+                    clôture le sujet (rp solo et à plusieurs). » —
+                    20 novembre.
 
-                IL NE S'AFFICHE QUE POUR UNE ZONE SAUVAGE, et
-                seulement si le registre a noté quelque chose à ton
-                nom dans ce sujet : ailleurs, il n'y a rien à verser,
-                et un bloc vide qui dit « rien » ferait croire à une
-                perte.
+                    IL NE S'AFFICHE QUE POUR UNE ZONE SAUVAGE, et
+                    seulement si le registre a noté quelque chose à ton
+                    nom dans ce sujet : ailleurs, il n'y a rien à verser,
+                    et un bloc vide qui dit « rien » ferait croire à une
+                    perte.
 
-                LE TEXTE DIT « SI » ET PAS « TU GAGNES ». Rien n'est
-                acquis avant la clôture : c'est la règle 1 du jeu, et
-                c'est le même mot que le module posé dans le sujet. -->
-          <div class="wm-rp__butin" data-wm-rp-grand-butin hidden>
-            <p class="wm-histoire__etiquette">Si tu clôtures ce sujet</p>
-            <ul class="wm-rp__butin-liste" data-wm-rp-grand-butin-liste></ul>
-            <p class="wm-histoire__aide">
+                    LE TEXTE DIT « SI » ET PAS « TU GAGNES ». Rien n'est
+                    acquis avant la clôture : c'est la règle 1 du jeu, et
+                    c'est le même mot que le module posé dans le sujet. -->
+              <div class="wm-rp__butin" data-wm-rp-grand-butin hidden>
+                <p class="wm-histoire__etiquette">Si tu clôtures ce sujet</p>
+                <ul class="wm-rp__butin-liste" data-wm-rp-grand-butin-liste></ul>
+                <p class="wm-histoire__aide">
               C'est ce que le registre a noté jusqu'ici, pas une promesse : rien
               n'est acquis avant la clôture, et la clôture se demande dans le
               sujet.
             </p>
-          </div>
-          <label class="wm-rp__grand-champ">
-            <span>Ta description</span>
-            <textarea data-wm-rp-grand-description rows="4" maxlength="600"></textarea>
-          </label>
-          <p class="wm-histoire__aide">
+              </div>
+              <label class="wm-rp__grand-champ">
+                <span>Ta description</span>
+                <textarea data-wm-rp-grand-description rows="4" maxlength="600"></textarea>
+              </label>
+              <p class="wm-histoire__aide">
             Elle n'est qu'à toi : le forum ne la voit pas, et la relève n'y
             touche pas. 600 signes au plus.
           </p>
-          <div class="wm-rp__grand-pied">
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-rp-grand-garder>Enregistrer</button>
-            <span class="wm-histoire__aide" data-wm-rp-grand-dit role="status"></span>
-          </div>
-        </dialog>
+              <div class="wm-rp__grand-pied">
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-rp-grand-garder>Enregistrer</button>
+                <span class="wm-histoire__aide" data-wm-rp-grand-dit role="status"></span>
+              </div>
+            </dialog>
 
-        <!--  ── ON DEMANDE AVANT D'EFFACER ──────────────────────────
+            <!--  ── ON DEMANDE AVANT D'EFFACER ──────────────────────────
 
-              « Si on veut supprimer une carte, tu mets un "X", peu
-              importe si c'est prévu ou dans une autre colonne. Et
-              avoir une boîte de dialogue qui demande si on veut
-              vraiment supprimer ce rp. » — 23 novembre.
+                  « Si on veut supprimer une carte, tu mets un "X", peu
+                  importe si c'est prévu ou dans une autre colonne. Et
+                  avoir une boîte de dialogue qui demande si on veut
+                  vraiment supprimer ce rp. » — 23 novembre.
 
-              UN `<dialog>` ET PAS `confirm()` : la fenêtre du
-              navigateur sort du cadre, n'a pas notre typographie, et
-              se fait bloquer par certains réglages. Celle-ci est dans
-              la page, elle se ferme à Échap, et le bouton qui efface
-              est celui qui PORTE le danger — pas celui qui a le focus
-              au départ.
+                  UN `<dialog>` ET PAS `confirm()` : la fenêtre du
+                  navigateur sort du cadre, n'a pas notre typographie, et
+                  se fait bloquer par certains réglages. Celle-ci est dans
+                  la page, elle se ferme à Échap, et le bouton qui efface
+                  est celui qui PORTE le danger — pas celui qui a le focus
+                  au départ.
 
-              LE TITRE DU RP EST ÉCRIT DANS LA QUESTION. « Supprimer
-              cette carte ? » ne dit pas laquelle quand on vient de
-              cliquer sur la mauvaise.  -->
-        <dialog class="wm-rp__confirme" data-wm-rp-confirme
-                aria-labelledby="wm-rp-confirme-titre">
-          <p class="wm-rp__confirme-titre" id="wm-rp-confirme-titre">Retirer ce RP ?</p>
-          <p class="wm-rp__confirme-quoi" data-wm-rp-confirme-quoi></p>
-          <p class="wm-histoire__aide">
+                  LE TITRE DU RP EST ÉCRIT DANS LA QUESTION. « Supprimer
+                  cette carte ? » ne dit pas laquelle quand on vient de
+                  cliquer sur la mauvaise.  -->
+            <dialog class="wm-rp__confirme" data-wm-rp-confirme
+              aria-labelledby="wm-rp-confirme-titre">
+              <p class="wm-rp__confirme-titre" id="wm-rp-confirme-titre">Retirer ce RP ?</p>
+              <p class="wm-rp__confirme-quoi" data-wm-rp-confirme-quoi></p>
+              <p class="wm-histoire__aide">
             La carte s'en va de ton carnet. Le sujet, lui, reste sur le forum avec
             tous ses messages — et si tu y écris encore, la relève le remettra.
           </p>
-          <div class="wm-rp__confirme-pied">
-            <button type="button" class="wm-carnet__bouton"
-                    data-wm-rp-confirme-non>Annuler</button>
-            <button type="button" class="wm-carnet__bouton wm-rp__confirme-oui"
-                    data-wm-rp-confirme-oui>Retirer</button>
-          </div>
-        </dialog>
-      </section>
+              <div class="wm-rp__confirme-pied">
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-rp-confirme-non>Annuler</button>
+                <button type="button" class="wm-carnet__bouton wm-rp__confirme-oui"
+                  data-wm-rp-confirme-oui>Retirer</button>
+              </div>
+            </dialog>
+          </section>
 
-      <!-- ══ ÉCRIRE ═══════════════════════════════════════════════════
+          <!-- ══ ÉCRIRE ═══════════════════════════════════════════════════
 
-           Trois places, pas une liste : c'est la base qui tient la
-           limite (`unique (joueur_id, place)` depuis la 0032), et
-           l'écran le montre tel quel.
+               Trois places, pas une liste : c'est la base qui tient la
+               limite (`unique (joueur_id, place)` depuis la 0032), et
+               l'écran le montre tel quel.
 
-           LE MODE FOCUS N'EST PAS UNE PAGE : c'est `data-wm-focus` sur
-           cette section. Le plein écran passe par l'API du navigateur,
-           l'adresse ne bouge pas, et le brouillon reste le même objet —
-           sortir du focus ne recharge rien.
-           ════════════════════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page wm-ecrire" data-wm-carnet-page="ecrire" hidden>
-        <header class="wm-carnet__entete wm-ecrire__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre"><b>Écrire</b></h1>
-          <p class="wm-carnet__chapo">
+               LE MODE FOCUS N'EST PAS UNE PAGE : c'est `data-wm-focus` sur
+               cette section. Le plein écran passe par l'API du navigateur,
+               l'adresse ne bouge pas, et le brouillon reste le même objet —
+               sortir du focus ne recharge rien.
+               ════════════════════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page wm-ecrire" data-wm-carnet-page="ecrire" hidden>
+            <header class="wm-carnet__entete wm-ecrire__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre"><b>Écrire</b></h1>
+              <p class="wm-carnet__chapo">
             Un endroit pour garder un brouillon sans le perdre, un compteur de
             mots pour te repérer, et de quoi lancer une session quand tu veux
             écrire d'affilée.
           </p>
-        </header>
+            </header>
 
-        <!-- ── l'éditeur ──────────────────────────────────────────── -->
-        <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
-          <div class="wm-ecrire__tete">
-            <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
-            <p class="wm-ecrire__sujet" data-wm-ecrire-sujet>Sans sujet</p>
-          </div>
-
-          <div class="wm-ecrire__outils" role="toolbar"
-               aria-label="Mise en forme" data-wm-ecrire-outils></div>
-
-          <!--  ── LES MODÈLES DE RP ─────────────────────────────────
-
-                « Quand on écrit, faudrait des modèles de rp. Et aussi,
-                permettre aux gens de sauvegarder leurs propres modèles
-                de rp. » — 23 novembre.
-
-                UN `<details>` FERMÉ : on écrit la plupart du temps
-                sans modèle, et une rangée de réglages ouverte en
-                permanence au-dessus du texte prendrait la place de ce
-                qu'on vient écrire.
-
-                ET IL EST HORS DE LA BARRE D'OUTILS, qui porte
-                `role="toolbar"` : les flèches y déplacent le focus
-                entre les sept boutons de mise en forme, et y glisser un
-                menu déroulant le ferait attraper par ce déplacement.
-
-                CE BLOC EST FACULTATIF POUR LE SCRIPT. L'onglet Écrire
-                s'arrête net si une pièce lui manque — c'est la leçon du
-                3 novembre, une page plus vieille que le script laissait
-                un écran muet. Les modèles, eux, se branchent à part :
-                une page pas encore recollée garde son éditeur, sans
-                modèles.  -->
-          <details class="wm-ecrire__modeles" data-wm-ecrire-modeles>
-            <summary class="wm-ecrire__modeles-bouton">Modèles</summary>
-            <div class="wm-ecrire__modeles-corps">
-              <div class="wm-ecrire__modeles-rangee">
-                <label class="wm-ecrire__invisible" for="wm-modele">Un modèle</label>
-                <select id="wm-modele" data-wm-ecrire-modele></select>
-                <button type="button" class="wm-carnet__bouton"
-                        data-wm-ecrire-inserer>Insérer</button>
-                <button type="button" class="wm-carnet__bouton"
-                        data-wm-ecrire-oter-modele hidden>Supprimer</button>
+            <!-- ── l'éditeur ──────────────────────────────────────────── -->
+            <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
+              <div class="wm-ecrire__tete">
+                <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
+                <p class="wm-ecrire__sujet" data-wm-ecrire-sujet>Sans sujet</p>
               </div>
-              <p class="wm-histoire__aide">
+
+              <div class="wm-ecrire__outils" role="toolbar"
+                aria-label="Mise en forme" data-wm-ecrire-outils></div>
+
+              <!--  ── LES MODÈLES DE RP ─────────────────────────────────
+
+                    « Quand on écrit, faudrait des modèles de rp. Et aussi,
+                    permettre aux gens de sauvegarder leurs propres modèles
+                    de rp. » — 23 novembre.
+
+                    UN `<details>` FERMÉ : on écrit la plupart du temps
+                    sans modèle, et une rangée de réglages ouverte en
+                    permanence au-dessus du texte prendrait la place de ce
+                    qu'on vient écrire.
+
+                    ET IL EST HORS DE LA BARRE D'OUTILS, qui porte
+                    `role="toolbar"` : les flèches y déplacent le focus
+                    entre les sept boutons de mise en forme, et y glisser un
+                    menu déroulant le ferait attraper par ce déplacement.
+
+                    CE BLOC EST FACULTATIF POUR LE SCRIPT. L'onglet Écrire
+                    s'arrête net si une pièce lui manque — c'est la leçon du
+                    3 novembre, une page plus vieille que le script laissait
+                    un écran muet. Les modèles, eux, se branchent à part :
+                    une page pas encore recollée garde son éditeur, sans
+                    modèles.  -->
+              <details class="wm-ecrire__modeles" data-wm-ecrire-modeles>
+                <summary class="wm-ecrire__modeles-bouton">Modèles</summary>
+                <div class="wm-ecrire__modeles-corps">
+                  <div class="wm-ecrire__modeles-rangee">
+                    <label class="wm-ecrire__invisible" for="wm-modele">Un modèle</label>
+                    <select id="wm-modele" data-wm-ecrire-modele></select>
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-inserer>Insérer</button>
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-oter-modele hidden>Supprimer</button>
+                  </div>
+                  <p class="wm-histoire__aide">
                 Insérer ajoute le modèle à l'endroit du curseur. Il n'efface rien.
               </p>
-              <div class="wm-ecrire__modeles-rangee">
-                <label class="wm-ecrire__invisible" for="wm-modele-nom">
+                  <div class="wm-ecrire__modeles-rangee">
+                    <label class="wm-ecrire__invisible" for="wm-modele-nom">
                   Le nom du modèle à garder
                 </label>
-                <input id="wm-modele-nom" data-wm-ecrire-modele-nom type="text"
-                       maxlength="60" placeholder="Nom du modèle" autocomplete="off">
-                <button type="button" class="wm-carnet__bouton"
-                        data-wm-ecrire-garder-modele>Garder ce texte</button>
+                    <input id="wm-modele-nom" data-wm-ecrire-modele-nom type="text"
+                      maxlength="60" placeholder="Nom du modèle" autocomplete="off">
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-garder-modele>Garder ce texte</button>
+                  </div>
+                  <p class="wm-histoire__aide" data-wm-ecrire-modele-dit role="status"></p>
+                </div>
+              </details>
+
+              <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
+              <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
+                spellcheck="true" rows="14"
+                placeholder="Écris ici. Ça s'enregistre tout seul."></textarea>
+
+              <!--  LE TIROIR DE RELECTURE : le dernier message du sujet,
+                    chargé en entrant en focus. « Répondre sans pouvoir
+                    relire est le premier motif de sortie. »  -->
+              <div class="wm-ecrire__tiroir" data-wm-ecrire-tiroir hidden>
+                <p class="wm-ecrire__tiroir-tete" data-wm-ecrire-tiroir-tete></p>
+                <div class="wm-ecrire__tiroir-corps" data-wm-ecrire-tiroir-corps></div>
               </div>
-              <p class="wm-histoire__aide" data-wm-ecrire-modele-dit role="status"></p>
-            </div>
-          </details>
 
-          <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
-          <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
-                    spellcheck="true" rows="14"
-                    placeholder="Écris ici. Ça s'enregistre tout seul."></textarea>
-
-          <!--  LE TIROIR DE RELECTURE : le dernier message du sujet,
-                chargé en entrant en focus. « Répondre sans pouvoir
-                relire est le premier motif de sortie. »  -->
-          <div class="wm-ecrire__tiroir" data-wm-ecrire-tiroir hidden>
-            <p class="wm-ecrire__tiroir-tete" data-wm-ecrire-tiroir-tete></p>
-            <div class="wm-ecrire__tiroir-corps" data-wm-ecrire-tiroir-corps></div>
-          </div>
-
-          <div class="wm-ecrire__pied">
-            <p class="wm-ecrire__compte">
+              <div class="wm-ecrire__pied">
+                <p class="wm-ecrire__compte">
               <b data-wm-ecrire-mots>0</b> mots
               <span class="wm-ecrire__estimation">estimation : la relève fait foi</span>
             </p>
-            <div class="wm-ecrire__boutons">
-              <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
+                <div class="wm-ecrire__boutons">
+                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
                 Mode focus
               </button>
-              <button type="button" class="wm-carnet__bouton" data-wm-ecrire-relire hidden>
+                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-relire hidden>
                 Relire le dernier message
               </button>
-              <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                      data-wm-ecrire-envoyer>
+                  <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                    data-wm-ecrire-envoyer>
                 Envoyer dans le sujet →
               </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
 
-        <!-- ── la session, qui ne sort pas du navigateur ──────────── -->
-        <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+            <!-- ── la session, qui ne sort pas du navigateur ──────────── -->
+            <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Tu choisis la durée, et le temps restant s'affiche dans l'éditeur.
             Rien n'est envoyé au serveur, rien ne sonne, et aucune session ne
             rapporte quoi que ce soit : c'est un outil pour toi.
           </p>
-          <div class="wm-ecrire__durees" data-wm-ecrire-durees role="group"
-               aria-label="Durée de la session"></div>
-          <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
-        </div>
+              <div class="wm-ecrire__durees" data-wm-ecrire-durees role="group"
+                aria-label="Durée de la session"></div>
+              <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
+            </div>
 
-        <!-- ── les trois places ───────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Mes brouillons</h2>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+            <!-- ── les trois places ───────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Mes brouillons</h2>
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Trois au maximum, et c'est la base qui tient le compte. Un brouillon
             sans modification depuis trente jours s'efface tout seul.
           </p>
-          <ul class="wm-ecrire__places" data-wm-ecrire-places></ul>
-        </div>
+              <ul class="wm-ecrire__places" data-wm-ecrire-places></ul>
+            </div>
 
-        <!-- ── ce que le compteur compte ──────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">Ce que le compteur compte</h2>
-          </div>
-          <ul class="wm-ecrire__regles">
-            <li>
+            <!-- ── ce que le compteur compte ──────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">Ce que le compteur compte</h2>
+              </div>
+              <ul class="wm-ecrire__regles">
+                <li>
               <b>Les mots de ton texte, et eux seuls.</b>
               Les balises, les liens et les images ne comptent pas.
             </li>
-            <li>
+                <li>
               <b>Les citations ne comptent pas.</b>
               Reprendre le message de quelqu'un d'autre n'est pas l'écrire.
             </li>
-            <li>
+                <li>
               <b>Le compteur ne donne aucune expérience.</b>
               Elle vient des dégâts que tes Pokémon infligent, selon leur niveau.
             </li>
-            <li>
+                <li>
               <b>Le chiffre n'est lu par personne d'autre.</b>
               Aucun calcul de jeu ne s'en sert, et la relève recompte le message
               publié — un message édité après coup est recompté avec.
             </li>
-          </ul>
-        </div>
-      </section>
+              </ul>
+            </div>
+          </section>
 
-      <!-- ══ MON HISTOIRE ═════════════════════════════════════════════
+          <!-- ══ MON HISTOIRE ═════════════════════════════════════════════
 
-           « Chaque champ a son interrupteur, et rien ne fuit par
-           défaut. » L'interrupteur n'est pas du CSS : il écrit
-           `affiche` dans la base, et c'est la fabrique de la fiche qui
-           ne lira que les lignes vraies. Ici le joueur voit TOUT, y
-           compris ce qu'il masque — ce sont ses propres interrupteurs.
-           ════════════════════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page wm-histoire"
-               data-wm-carnet-page="mon-histoire" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mon <b>histoire</b></h1>
-          <p class="wm-carnet__chapo">
+               « Chaque champ a son interrupteur, et rien ne fuit par
+               défaut. » L'interrupteur n'est pas du CSS : il écrit
+               `affiche` dans la base, et c'est la fabrique de la fiche qui
+               ne lira que les lignes vraies. Ici le joueur voit TOUT, y
+               compris ce qu'il masque — ce sont ses propres interrupteurs.
+               ════════════════════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page wm-histoire"
+            data-wm-carnet-page="mon-histoire" hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mon <b>histoire</b></h1>
+              <p class="wm-carnet__chapo">
             Qui est ton personnage, et ce que tu veux bien en dire. Tout ce qui
             est marqué « affiché » part dans la fiche de liens ; le reste ne
             sort jamais du carnet.
           </p>
-        </header>
+            </header>
 
-        <!-- ── l'identité ─────────────────────────────────────────── -->
-        <div class="wm-carnet__bloc wm-histoire__identite">
-          <div class="wm-histoire__image-cote">
-            <p class="wm-histoire__etiquette">Ton image</p>
-            <img class="wm-histoire__image" data-wm-histoire-image alt="" src="" hidden>
-            <p class="wm-histoire__image-vide" data-wm-histoire-image-vide>
+            <!-- ── l'identité ─────────────────────────────────────────── -->
+            <div class="wm-carnet__bloc wm-histoire__identite">
+              <div class="wm-histoire__image-cote">
+                <p class="wm-histoire__etiquette">Ton image</p>
+                <img class="wm-histoire__image" data-wm-histoire-image alt="" src="" hidden>
+                <p class="wm-histoire__image-vide" data-wm-histoire-image-vide>
               Pas encore d'image.
             </p>
-            <div class="wm-histoire__modes" role="group" aria-label="Quelle image">
-              <button type="button" class="wm-histoire__mode"
-                      data-wm-histoire-mode="avatar" aria-pressed="false">
+                <div class="wm-histoire__modes" role="group" aria-label="Quelle image">
+                  <button type="button" class="wm-histoire__mode"
+                    data-wm-histoire-mode="avatar" aria-pressed="false">
                 Mon avatar
               </button>
-              <button type="button" class="wm-histoire__mode"
-                      data-wm-histoire-mode="lien" aria-pressed="false">
+                  <button type="button" class="wm-histoire__mode"
+                    data-wm-histoire-mode="lien" aria-pressed="false">
                 Un gif
               </button>
-            </div>
-            <p class="wm-histoire__aide" data-wm-histoire-aide-image>
+                </div>
+                <p class="wm-histoire__aide" data-wm-histoire-aide-image>
               L'avatar suit ton profil : si tu le changes là-bas, il change ici.
             </p>
-            <label class="wm-ecrire__invisible" for="wm-histoire-lien">
+                <label class="wm-ecrire__invisible" for="wm-histoire-lien">
               Adresse du gif
             </label>
-            <input class="wm-histoire__lien" id="wm-histoire-lien" type="url"
-                   data-wm-histoire-lien placeholder="https://…" hidden>
-          </div>
+                <input class="wm-histoire__lien" id="wm-histoire-lien" type="url"
+                  data-wm-histoire-lien placeholder="https://…" hidden>
+              </div>
 
-          <div class="wm-histoire__identite-corps">
-            <h2 class="wm-histoire__nom" data-wm-histoire-nom></h2>
-            <p class="wm-histoire__aide">
+              <div class="wm-histoire__identite-corps">
+                <h2 class="wm-histoire__nom" data-wm-histoire-nom></h2>
+                <p class="wm-histoire__aide">
               Ton pseudo sur le forum. Pour le changer, c'est au staff qu'il
               faut demander.
             </p>
 
-            <div class="wm-histoire__presentation" data-wm-histoire-presentation>
-              <p class="wm-histoire__etiquette">La fiche de présentation</p>
-              <p class="wm-histoire__presentation-dit"
-                 data-wm-histoire-presentation-dit></p>
-            </div>
+                <div class="wm-histoire__presentation" data-wm-histoire-presentation>
+                  <p class="wm-histoire__etiquette">La fiche de présentation</p>
+                  <p class="wm-histoire__presentation-dit"
+                    data-wm-histoire-presentation-dit></p>
+                </div>
 
-            <p class="wm-histoire__etiquette">Ce que tu affiches</p>
-            <ul class="wm-histoire__champs" data-wm-histoire-champs></ul>
-            <button type="button" class="wm-carnet__bouton"
-                    data-wm-histoire-ajouter-champ>
+                <p class="wm-histoire__etiquette">Ce que tu affiches</p>
+                <ul class="wm-histoire__champs" data-wm-histoire-champs></ul>
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-histoire-ajouter-champ>
               Ajouter un champ
             </button>
-          </div>
-        </div>
+              </div>
+            </div>
 
-        <!-- ── la description et les traits ───────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Ta description</h2>
-            <span class="wm-histoire__bascule-place"
+            <!-- ── la description et les traits ───────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Ta description</h2>
+                <span class="wm-histoire__bascule-place"
                   data-wm-histoire-description-bascule></span>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Le texte qui ouvre la fiche. Personne ne le lira en entier, alors
             commence par le meilleur.
           </p>
-          <label class="wm-ecrire__invisible" for="wm-histoire-texte">
+              <label class="wm-ecrire__invisible" for="wm-histoire-texte">
             Ta description
           </label>
-          <textarea class="wm-histoire__texte" id="wm-histoire-texte"
-                    data-wm-histoire-texte rows="8"
-                    placeholder="Qui est-elle, en quelques lignes."></textarea>
+              <textarea class="wm-histoire__texte" id="wm-histoire-texte"
+                data-wm-histoire-texte rows="8"
+                placeholder="Qui est-elle, en quelques lignes."></textarea>
 
-          <p class="wm-histoire__etiquette">Mes traits</p>
-          <ul class="wm-histoire__traits" data-wm-histoire-traits></ul>
-          <button type="button" class="wm-carnet__bouton"
-                  data-wm-histoire-ajouter-trait>
+              <p class="wm-histoire__etiquette">Mes traits</p>
+              <ul class="wm-histoire__traits" data-wm-histoire-traits></ul>
+              <button type="button" class="wm-carnet__bouton"
+                data-wm-histoire-ajouter-trait>
             + un trait
           </button>
-        </div>
+            </div>
 
-        <!-- ── la trainer card : un seul interrupteur ──────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Ta trainer card</h2>
-            <span class="wm-histoire__bascule-place"
+            <!-- ── la trainer card : un seul interrupteur ──────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Ta trainer card</h2>
+                <span class="wm-histoire__bascule-place"
                   data-wm-histoire-carte-bascule></span>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Ça, c'est le jeu qui la remplit. Toi, tu choisis seulement de la
             montrer ou non.
           </p>
-          <ul class="wm-histoire__carte" data-wm-histoire-carte></ul>
-        </div>
+              <ul class="wm-histoire__carte" data-wm-histoire-carte></ul>
+            </div>
 
-        <!-- ── la chronologie ─────────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre" data-wm-histoire-depuis>
+            <!-- ── la chronologie ─────────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre" data-wm-histoire-depuis>
               Ta chronologie
             </h2>
-            <button type="button" class="wm-carnet__bouton"
-                    data-wm-histoire-ajouter-moment>
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-histoire-ajouter-moment>
               Ajouter un moment
             </button>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+              </div>
+              <p class="wm-carnet__bloc-dit">
             Les moments à point plein viennent du jeu : tu peux les masquer,
             pas les réécrire. Les autres, tu les as écrits.
           </p>
-          <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
-        </div>
-      </section>
+              <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
+            </div>
+          </section>
 
-      <!-- ══ MES LIENS ════════════════════════════════════════════════
+          <!-- ══ MES LIENS ════════════════════════════════════════════════
 
-           « Le carnet écrit la fiche, le joueur la publie. » Le bouton
-           n'envoie rien : il copie le BBCode et ouvre le formulaire
-           natif — en création la première fois, en édition ensuite.
-           Le sujet appartient au joueur, il peut le retoucher à la
-           main, et personne ne poste à sa place.
-           ════════════════════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page wm-liens" data-wm-carnet-page="mes-liens" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mes <b>liens</b></h1>
-          <p class="wm-carnet__chapo">
+               « Le carnet écrit la fiche, le joueur la publie. » Le bouton
+               n'envoie rien : il copie le BBCode et ouvre le formulaire
+               natif — en création la première fois, en édition ensuite.
+               Le sujet appartient au joueur, il peut le retoucher à la
+               main, et personne ne poste à sa place.
+               ════════════════════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page wm-liens" data-wm-carnet-page="mes-liens"
+            hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mes <b>liens</b></h1>
+              <p class="wm-carnet__chapo">
             Qui compte pour ton personnage, et pourquoi. Ce que tu remplis ici
             fabrique ta fiche de liens — le sujet où les autres viennent te
             proposer les leurs.
           </p>
-        </header>
+            </header>
 
-        <!-- ── l'état de la fiche ─────────────────────────────────── -->
-        <div class="wm-liens__bandeau" data-wm-liens-bandeau>
-          <div class="wm-liens__bandeau-mot">
-            <p class="wm-liens__bandeau-titre" data-wm-liens-etat>
+            <!-- ── l'état de la fiche ─────────────────────────────────── -->
+            <div class="wm-liens__bandeau" data-wm-liens-bandeau>
+              <div class="wm-liens__bandeau-mot">
+                <p class="wm-liens__bandeau-titre" data-wm-liens-etat>
               Ta fiche n'est pas encore publiée.
             </p>
-            <p class="wm-liens__bandeau-dit" data-wm-liens-etat-dit></p>
-          </div>
-          <div class="wm-liens__bandeau-boutons">
-            <a class="wm-carnet__bouton" data-wm-liens-voir href="#" hidden>
+                <p class="wm-liens__bandeau-dit" data-wm-liens-etat-dit></p>
+              </div>
+              <div class="wm-liens__bandeau-boutons">
+                <a class="wm-carnet__bouton" data-wm-liens-voir href="#" hidden>
               Voir le sujet
             </a>
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-liens-publier>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-liens-publier>
               Publier ma fiche
             </button>
-          </div>
-        </div>
+              </div>
+            </div>
 
-        <!-- ── ajouter un lien ────────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <p class="wm-histoire__etiquette">Ajouter un lien</p>
-          <div class="wm-liens__ajout">
-            <label class="wm-liens__champ">
-              <span>La personne</span>
-              <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
-            </label>
-            <label class="wm-liens__champ">
-              <span>Son numéro de membre</span>
-              <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
-            </label>
-            <label class="wm-liens__champ">
-              <span>En quelques mots</span>
-              <input type="text" data-wm-liens-neuf-court placeholder="sœur adoptive, tendu">
-            </label>
-            <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-liens-ajouter>
+            <!-- ── ajouter un lien ────────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <p class="wm-histoire__etiquette">Ajouter un lien</p>
+              <div class="wm-liens__ajout">
+                <label class="wm-liens__champ">
+                  <span>La personne</span>
+                  <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
+                </label>
+                <label class="wm-liens__champ">
+                  <span>Son numéro de membre</span>
+                  <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
+                </label>
+                <label class="wm-liens__champ">
+                  <span>En quelques mots</span>
+                  <input type="text" data-wm-liens-neuf-court
+                    placeholder="sœur adoptive, tendu">
+                </label>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-liens-ajouter>
               Ajouter le lien
             </button>
-          </div>
-          <p class="wm-histoire__aide">
+              </div>
+              <p class="wm-histoire__aide">
             La description longue s'ajoute après, sur la carte. Le numéro de
             membre est celui de son profil — il tient le lien même si la
             personne change de pseudo.
           </p>
-        </div>
+            </div>
 
-        <!-- ── les liens ──────────────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Mes liens</h2>
-            <span class="wm-liens__compte" data-wm-liens-compte></span>
-          </div>
-          <p class="wm-carnet__bloc-dit">
+            <!-- ── les liens ──────────────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Mes liens</h2>
+                <span class="wm-liens__compte" data-wm-liens-compte></span>
+              </div>
+              <p class="wm-carnet__bloc-dit">
             L'ordre de cette liste est celui de la fiche. Les flèches le
             changent.
           </p>
-          <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
-        </div>
+              <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
+            </div>
 
-        <!-- ── ce que la relève apportera ─────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete">
-            <h2 class="wm-carnet__bloc-titre">On te propose des liens</h2>
-          </div>
-          <!--  HONNÊTETÉ PLUTÔT QU'UN BLOC VIDE : les réponses à la fiche
-                et les RP communs viennent tous les deux de la table que
-                la relève doit remplir (tâche 9). Un bloc « deux en
-                attente » toujours à zéro ferait croire à une panne. -->
-          <p class="wm-carnet__bloc-dit">
+            <!-- ── ce que la relève apportera ─────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">On te propose des liens</h2>
+              </div>
+              <!--  HONNÊTETÉ PLUTÔT QU'UN BLOC VIDE : les réponses à la fiche
+                    et les RP communs viennent tous les deux de la table que
+                    la relève doit remplir (tâche 9). Un bloc « deux en
+                    attente » toujours à zéro ferait croire à une panne. -->
+              <p class="wm-carnet__bloc-dit">
             Les réponses à ta fiche remonteront ici, avec les RP que tu as
             joués avec chaque personne. Ça demande la relève des sujets, qui
             n'est pas encore en place.
           </p>
-        </div>
-      </section>
+            </div>
+          </section>
 
-      <!-- ══ MES BOÎTES ═══════════════════════════════════════════════
+          <!-- ══ MES BOÎTES ═══════════════════════════════════════════════
 
-           Le seul onglet qui écrit dans le jeu. Et il n'écrit pas
-           directement : `ranger()` est le seul chemin, parce que le
-           navigateur n'a de droit d'écriture ni sur `position` ni sur
-           `boite_no` (0008 et 0035). Ce qui est grisé ici est une
-           politesse ; ce qui refuse vraiment est dans la base.
-           ════════════════════════════════════════════════════════════ -->
-      <section class="wm-carnet__onglet-page wm-boites" data-wm-carnet-page="mes-boites" hidden>
-        <header class="wm-carnet__entete">
-          <p class="wm-carnet__surtitre">Le carnet de bord</p>
-          <h1 class="wm-carnet__titre">Mes <b>boîtes</b></h1>
-          <p class="wm-carnet__chapo">
+               Le seul onglet qui écrit dans le jeu. Et il n'écrit pas
+               directement : `ranger()` est le seul chemin, parce que le
+               navigateur n'a de droit d'écriture ni sur `position` ni sur
+               `boite_no` (0008 et 0035). Ce qui est grisé ici est une
+               politesse ; ce qui refuse vraiment est dans la base.
+               ════════════════════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page wm-boites" data-wm-carnet-page="mes-boites"
+            hidden>
+            <header class="wm-carnet__entete">
+              <p class="wm-carnet__surtitre">Le carnet de bord</p>
+              <h1 class="wm-carnet__titre">Mes <b>boîtes</b></h1>
+              <p class="wm-carnet__chapo">
             Tout ce que tu as attrapé et que tu n'emmènes pas. Trois boîtes de
             trente places — c'est ici, et nulle part ailleurs, que tu changes
             ton équipe.
           </p>
-        </header>
+            </header>
 
-        <!-- ── l'équipe ───────────────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">L'équipe du moment</h2>
-            <span class="wm-liens__compte" data-wm-boites-compte></span>
-          </div>
-          <p class="wm-carnet__bloc-dit" data-wm-boites-equipe-dit></p>
-          <ul class="wm-boites__equipe" data-wm-boites-equipe></ul>
-        </div>
-
-        <!-- ── les boîtes ─────────────────────────────────────────── -->
-        <div class="wm-carnet__bloc">
-          <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-            <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
-            <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte">
-              <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="1"
-                      aria-pressed="true">Boîte 1</button>
-              <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="2"
-                      aria-pressed="false">Boîte 2</button>
-              <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="3"
-                      aria-pressed="false">Boîte 3</button>
+            <!-- ── l'équipe ───────────────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">L'équipe du moment</h2>
+                <span class="wm-liens__compte" data-wm-boites-compte></span>
+              </div>
+              <p class="wm-carnet__bloc-dit" data-wm-boites-equipe-dit></p>
+              <ul class="wm-boites__equipe" data-wm-boites-equipe></ul>
             </div>
-          </div>
-          <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
 
-          <div class="wm-boites__plan">
-            <ul class="wm-boites__grille" data-wm-boites-grille></ul>
-            <aside class="wm-boites__detail" data-wm-boites-detail aria-live="polite"></aside>
-          </div>
+            <!-- ── les boîtes ─────────────────────────────────────────── -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
+                <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
+                <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte">
+                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="1"
+                    aria-pressed="true">Boîte 1</button>
+                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="2"
+                    aria-pressed="false">Boîte 2</button>
+                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="3"
+                    aria-pressed="false">Boîte 3</button>
+                </div>
+              </div>
+              <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
+
+              <div class="wm-boites__plan">
+                <ul class="wm-boites__grille" data-wm-boites-grille></ul>
+                <aside class="wm-boites__detail" data-wm-boites-detail
+                  aria-live="polite"></aside>
+              </div>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
 
-    </div>
-  </div>
-
-  <footer class="wm-pied-annexe">
+      <footer class="wm-pied-annexe">
     Wild Mystery — forum créé avec
     <a href="https://www.forumactif.com/">Forumactif</a>
   </footer>
-</div>
-<script src="https://by-teenspirit.github.io/wild-mystery/js/carnet.js"></script>
+    </div>
+    <script src="https://by-teenspirit.github.io/wild-mystery/js/carnet.js"></script>
 
-<!--  LE FILET DE DÉSACCORD.
+    <!--  LE FILET DE DÉSACCORD.
 
-      Cette page et `js/carnet.js` sont publiés séparément : la page se
-      recolle à la main dans le panneau d'administration, le script part
-      par GitHub Pages. Le 3 novembre ils ne sont pas arrivés ensemble —
-      page neuve, script de la veille. Le script cherchait un bloc que la
-      page avait, la page attendait un script qui ne savait pas le
-      remplir : écran vide, pas une phrase, aucune trace.
+          Cette page et `js/carnet.js` sont publiés séparément : la page se
+          recolle à la main dans le panneau d'administration, le script part
+          par GitHub Pages. Le 3 novembre ils ne sont pas arrivés ensemble —
+          page neuve, script de la veille. Le script cherchait un bloc que la
+          page avait, la page attendait un script qui ne savait pas le
+          remplir : écran vide, pas une phrase, aucune trace.
 
-      Le filet est ICI et pas dans le script, exprès : un script trop
-      vieux ne peut pas se plaindre lui-même. La page, elle, est toujours
-      la dernière collée.
+          Le filet est ICI et pas dans le script, exprès : un script trop
+          vieux ne peut pas se plaindre lui-même. La page, elle, est toujours
+          la dernière collée.
 
-      Il tourne tout de suite après le script, sans attente : la balise
-      au-dessus est bloquante, donc le haut de `carnet.js` a déjà tourné —
-      c'est là qu'il annonce son numéro, avant le moindre `fetch`.  -->
-<script>
-  (function () {
-    var attendu = 6;
-    var vu = window.wmCarnetVersion;
-    if (vu === attendu) return;
+          Il tourne tout de suite après le script, sans attente : la balise
+          au-dessus est bloquante, donc le haut de `carnet.js` a déjà tourné —
+          c'est là qu'il annonce son numéro, avant le moindre `fetch`.  -->
+    <script>
+    (function () {
+      var attendu = 6;
+      var vu = window.wmCarnetVersion;
+      if (vu === attendu) return;
 
-    var carnet = document.querySelector("[data-wm-etat]");
-    var dit = document.querySelector("[data-wm-carnet-souci]");
-    //  SORTIR DE « ça charge » OU LE MOT RESTE CACHÉ DESSOUS. Sans ça
-    //  on remplace un écran vide par un écran vide qui tourne.
-    if (carnet) carnet.setAttribute("data-wm-etat", "dehors");
-    if (dit) {
-      dit.textContent = vu === undefined
-        ? "Le carnet n'a pas pu démarrer : son script ne s'est pas chargé. " +
-          "Recharge la page, et si ça recommence, préviens le staff."
-        : "Cette page et le script du carnet ne sont pas de la même version. " +
-          "Préviens le staff : il doit republier l'un des deux.";
-    }
-    if (window.console && console.error) {
-      console.error("wm/carnet : contrat attendu " + attendu + ", script " + vu);
-    }
-  })();
-</script>
-</body>
+      var carnet = document.querySelector("[data-wm-etat]");
+      var dit = document.querySelector("[data-wm-carnet-souci]");
+      //  SORTIR DE « ça charge » OU LE MOT RESTE CACHÉ DESSOUS. Sans ça
+      //  on remplace un écran vide par un écran vide qui tourne.
+      if (carnet) carnet.setAttribute("data-wm-etat", "dehors");
+      if (dit) {
+        dit.textContent = vu === undefined
+          ? "Le carnet n'a pas pu démarrer : son script ne s'est pas chargé. " +
+            "Recharge la page, et si ça recommence, préviens le staff."
+          : "Cette page et le script du carnet ne sont pas de la même version. " +
+            "Préviens le staff : il doit republier l'un des deux.";
+      }
+      if (window.console && console.error) {
+        console.error("wm/carnet : contrat attendu " + attendu + ", script " + vu);
+      }
+    })();
+    </script>
+  </body>
 </html>

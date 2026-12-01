@@ -527,8 +527,14 @@
 
 #modernbb .wm-carnet__sprite {
   display: block;
+  box-sizing: border-box;
   width: 56px;
   height: 56px;
+  /*  « Le sprite colle les bords de sa case » — 1er décembre. Absol
+      fait 92 px de haut : `scale-down` le posait pile aux 56 px du
+      carré, haut et bas compris. `box-sizing` avec, sinon la marge
+      s'ajoute à la case au lieu de rentrer dedans. */
+  padding: 6px;
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-terre, #f8eae1);
   /*  `scale-down`, pas `contain` : les sprites sont rognés au plus
@@ -625,37 +631,79 @@
   opacity: 0.35;
 }
 
-/* ── 7 · le dernier jet ───────────────────────────────────────────── */
+/* ── 7 · le dresseur : son portrait, son nom, son groupe ──────────── */
+/*
+    « Ajoute l'avatar de la personne à gauche du nom. Affichage : en
+    rond, avec un contour beige et un padding entre le rond de l'avatar
+    et le contour. Sous son nom, en sous-titre majuscule : son
+    groupe. » — 1er décembre. La section du dernier jet était ici ;
+    elle est partie le même jour.
 
-#modernbb .wm-carnet__jet {
-  display: grid;
-  gap: var(--wm-espace-8, 8px) var(--wm-espace-20, 20px);
-  grid-template-columns: max-content 1fr;
-  padding: var(--wm-espace-16, 16px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-terre, #f8eae1);
+    LE CONTOUR EST SUR LE CADRE, LE ROND SUR L'IMAGE. Deux éléments
+    plutôt qu'un seul, parce que c'est l'écart entre les deux qu'elle
+    demande : un `border` posé sur l'image l'aurait touchée.
+*/
+
+#modernbb .wm-carnet__dresseur {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-14, 14px);
+  align-items: center;
 }
 
-#modernbb .wm-carnet__jet dt {
+#modernbb .wm-carnet__dresseur-mots {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  /*  SANS ÇA, UN LONG PSEUDO POUSSE LE BLOC. Un enfant de flex refuse
+      de passer sous sa largeur de contenu si on ne le lui dit pas. */
+  min-width: 0;
+}
+
+#modernbb .wm-carnet__dresseur-groupe {
+  margin: 0;
   color: var(--wm-accent-terre, #8b4725);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  /*  LES MAJUSCULES SONT ICI ET PAS DANS LE TEXTE : « Les sérieux »
+      reste « Les sérieux » dans le document, donc un lecteur d'écran
+      le dit comme un mot et pas lettre par lettre. */
   text-transform: uppercase;
 }
 
-#modernbb .wm-carnet__jet dd {
+#modernbb .wm-carnet__portrait {
+  display: flex;
+  flex: 0 0 auto;
   margin: 0;
-  font-size: var(--wm-taille-petit, 11.5px);
+  /*  L'ÉCART ENTRE LE ROND ET LE CONTOUR. C'est le `padding` qu'elle
+      demande ; le fond du bloc le traverse, ce qui fait un anneau
+      clair plutôt qu'un second disque. */
+  padding: var(--wm-espace-4, 4px);
+  border: 2px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 50%;
 }
 
-/*  LE CODE DE VÉRIFICATION EN CHASSE FIXE : il se recopie dans un
-    message pour être rejoué, donc chaque caractère doit se distinguer
-    — un l d'un 1, un O d'un 0. */
-#modernbb .wm-carnet__code {
-  font-family: ui-monospace, "SFMono-Regular", "Menlo", monospace;
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: 0.04em;
+#modernbb .wm-carnet__portrait-image {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  /*  `cover` : un avatar de forum n'est pas carré, et `contain`
+      laisserait deux bandes vides dans le rond. */
+  object-fit: cover;
+}
+
+/*  DANS LA BARRE, IL EST PLUS PETIT ET CENTRÉ. La barre fait 18 px de
+    marge de chaque côté : un portrait de 64 px y prendrait toute la
+    largeur, et il n'y a rien à côté de lui pour l'équilibrer. */
+#modernbb .wm-carnet__portrait--barre {
+  margin: 0 auto var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-carnet__portrait--barre .wm-carnet__portrait-image {
+  width: 48px;
+  height: 48px;
 }
 
 /* ── 8 · Mon sac ──────────────────────────────────────────────────── */
@@ -1347,7 +1395,6 @@
   cursor: pointer;
 }
 
-
 #modernbb .wm-carnet__souci {
   margin-top: var(--wm-espace-12, 12px);
   color: var(--wm-accent-terre, #8b4725);
@@ -1420,7 +1467,6 @@
 }
 
 /* ── 12 · ouvrir son carnet en postant ────────────────────────────── */
-
 
 /* ── 13 · Écrire ──────────────────────────────────────────────────── */
 /*
@@ -2288,10 +2334,26 @@
   opacity: 0.55;
 }
 
+/*  ── LA PLACE D'ÉQUIPE DÉFORMAIT SON SPRITE ────────────────────────
+
+    « Tu pourrais afficher correctement les sprites de l'équipe ? » —
+    1er décembre. Mesuré sur la page : l'image était bien à 56 × 56,
+    mais SANS `object-fit`, donc à `fill` — la valeur par défaut. Absol
+    fait 59 × 92 : il était écrasé de 92 à 56 de haut et étiré de 59 à
+    56 de large. La case de boîte juste en dessous avait `contain`
+    depuis le début ; c'est cette règle-ci qui l'avait oublié.
+
+    `scale-down` ET PAS `contain`, comme `.wm-carnet__sprite` : les
+    sprites sont rognés au plus près de la bête, et `contain`
+    agrandirait les petits jusqu'à les rendre flous. */
 #modernbb .wm-boites__place img {
+  box-sizing: border-box;
   width: 56px;
   height: 56px;
+  padding: 6px;
   image-rendering: pixelated;
+  object-fit: scale-down;
+  object-position: bottom;
 }
 
 #modernbb .wm-boites__nom {

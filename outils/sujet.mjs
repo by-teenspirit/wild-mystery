@@ -1299,12 +1299,14 @@ dire(
   JSON.stringify(bandeau),
 );
 
-//  ── UNE ÉQUIPE DE QUATRE, COMME LA MAQUETTE ───────────────────────
+//  ── UNE ÉQUIPE DE QUATRE, ET SIX CASES QUAND MÊME ─────────────────
 //
-//  Le décor sert six cases vides : c'est le cas décidé le 28 octobre,
-//  et il est déjà testé. Mais la maquette `305:142` dessine QUATRE
-//  pokémon, et son quatrième est centré sous le deuxième — la dernière
-//  rangée incomplète se centre.
+//  « Affiche les 6 cases de l'équipe mais laisse celles qui sont vides
+//  en vide » — 1er décembre. La règle du 28 octobre refermait la
+//  grille sur l'équipe réelle dès le premier sprite : quatre cases
+//  pour quatre pokémon, la dernière centrée. Elle est partie, et ce
+//  contrôle mesure maintenant l'inverse — les six places restent, et
+//  les deux dernières gardent leur pointillé.
 //
 //  LES QUATRE SPRITES SONT POSÉS À LA MAIN, ET C'EST VOULU : ce bloc
 //  mesure la MISE EN PAGE à un nombre donné, sur une page sans script.
@@ -1333,9 +1335,9 @@ const equipe = await p.evaluate(() => {
     const r = e.getBoundingClientRect();
     return { x: Math.round(r.x), y: Math.round(r.y), l: Math.round(r.width) };
   };
-  //  SEULEMENT CE QUI SE VOIT. Les cases vides en trop passent en
-  //  `display: none` dès qu'une case est occupée : les compter
-  //  donnerait trois rangées là où l'œil en voit deux.
+  //  SEULEMENT CE QUI SE VOIT, et depuis le 1er décembre tout se voit :
+  //  le filtre reste parce qu'une colonne repliée mettrait encore tout
+  //  à zéro, et c'est ce cas-là qu'il attrape.
   const b = cases.map(boite).filter((e) => e.l > 0);
   const rangs = [...new Set(b.map((e) => e.y))];
   const parRang = rangs.map((y) => b.filter((e) => e.y === y));
@@ -1360,30 +1362,61 @@ const equipe = await p.evaluate(() => {
       const st = getComputedStyle(c);
       return { bordure: st.borderTopColor, fond: st.backgroundColor };
     })(),
-    //  Pour la case vide, on regarde un message SANS équipe : dans
-    //  celui-ci, les vides ont disparu, c'est tout l'objet de la règle.
+    //  LA CASE VIDE SE REGARDE DANS LE MÊME MESSAGE, maintenant : la
+    //  cinquième place de ce dresseur-ci. C'est tout l'objet du
+    //  changement — avant, il fallait aller chercher un message sans
+    //  équipe pour trouver une case vide encore affichée.
     vide: (() => {
-      const c = document.querySelectorAll(".post")[1]
-        ?.querySelector(".wm-profil__case") ?? cases[5];
-      const st = getComputedStyle(c);
-      return { style: st.borderTopStyle, visible: st.borderTopColor !== "rgba(0, 0, 0, 0)" };
+      const st = getComputedStyle(cases[5]);
+      return {
+        style: st.borderTopStyle,
+        visible: st.borderTopColor !== "rgba(0, 0, 0, 0)",
+        affichee: cases[5].getBoundingClientRect().width > 0,
+      };
+    })(),
+    //  ET LE SPRITE NE TOUCHE PAS LES BORDS. « Ne colle pas trop le
+    //  sprite aux bords de la zone » : on mesure la place laissée au
+    //  dessin — la boîte moins ses deux marges — et elle doit être
+    //  plus petite que la case. Lire `padding: 6px` dans la feuille ne
+    //  prouverait rien : une image en `content-box` grandirait la case
+    //  de 56 à 68 et le dessin toucherait quand même.
+    sprite: (() => {
+      const img = cases[0].querySelector("img");
+      if (img === null) return null;
+      const st = getComputedStyle(img);
+      return {
+        fit: st.objectFit,
+        boite: [img.offsetWidth, img.offsetHeight],
+        dessin: [
+          img.offsetWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight),
+          img.offsetHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom),
+        ],
+      };
     })(),
   };
 });
 
 dire(
-  "UNE ÉQUIPE DE QUATRE CENTRE SA DERNIÈRE RANGÉE",
-  equipe !== null && equipe.affichees === 4 && equipe.rangs === 2 &&
-    equipe.tailles[0] === 3 && equipe.tailles[1] === 1 &&
-    equipe.ecartAuCentre <= 2,
+  "LES SIX CASES RESTENT AFFICHÉES, MÊME AVEC QUATRE POKÉMON",
+  equipe !== null && equipe.affichees === 6 && equipe.rangs === 2 &&
+    equipe.tailles[0] === 3 && equipe.tailles[1] === 3,
   JSON.stringify(equipe),
 );
 
 dire(
-  "UNE CASE OCCUPÉE N'A PLUS DE FILET, UNE CASE VIDE GARDE SON POINTILLÉ",
+  "UNE CASE OCCUPÉE N'A PLUS DE FILET, UNE CASE VIDE GARDE SON POINTILLÉ ET SA PLACE",
   equipe?.occupee?.bordure === "rgba(0, 0, 0, 0)" &&
-    equipe?.vide?.style === "dashed" && equipe?.vide?.visible === true,
+    equipe?.vide?.style === "dashed" && equipe?.vide?.visible === true &&
+    equipe?.vide?.affichee === true,
   JSON.stringify({ occupee: equipe?.occupee, vide: equipe?.vide }),
+);
+
+dire(
+  "LE SPRITE NE COLLE PAS LES BORDS DE SA CASE",
+  equipe?.sprite != null && equipe.sprite.fit !== "fill" &&
+    equipe.sprite.dessin[0] <= equipe.sprite.boite[0] - 8 &&
+    equipe.sprite.dessin[1] <= equipe.sprite.boite[1] - 8,
+  JSON.stringify(equipe?.sprite),
 );
 
 //  ── LE BAS DU SUJET ───────────────────────────────────────────────
@@ -3318,9 +3351,10 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
           //  regarde : savoir d'où elle vient, pas laquelle c'est.
           image: img === null ? null : { alt: img.alt, titre: img.title, src: img.src },
           obscur: c.hasAttribute("data-wm-obscur"),
-          //  UNE CASE VIDE DISPARAÎT dès qu'une autre est occupée :
-          //  c'est `:has(img)` dans `05-sujet.css`, et c'est la règle
-          //  du 28 octobre (« des cases vides quand il n'en a AUCUN »).
+          //  UNE CASE VIDE RESTE AFFICHÉE, depuis le 1er décembre :
+          //  « affiche les 6 cases mais laisse celles qui sont vides en
+          //  vide ». La règle `:has(img)` du 28 octobre les faisait
+          //  disparaître ; elle est partie de `05-sujet.css`.
           vue: c.getBoundingClientRect().width > 0,
         };
       }),
@@ -3360,9 +3394,8 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
     JSON.stringify({ alt: images[3]?.alt, teintes: vu?.cases.map((c) => c.obscur) }),
   );
   dire(
-    "   les carrés vides disparaissent, et pas les occupés",
-    vu?.cases[0].vue === true && vu?.cases[3].vue === true &&
-      vu?.cases[2].vue === false && vu?.cases[5].vue === false,
+    "   les six carrés restent, le trou de la place 3 compris",
+    vu?.cases.length === 6 && vu.cases.every((c) => c.vue === true),
     JSON.stringify(vu?.cases.map((c) => c.vue)),
   );
   await q.close();
