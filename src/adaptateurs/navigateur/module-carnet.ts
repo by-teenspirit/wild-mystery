@@ -130,32 +130,22 @@ export function poserLaBarre(
   const nom = doc.querySelector("[data-wm-carnet-nom]");
   if (nom !== null) nom.textContent = d?.pseudo ?? "—";
 
+  //  ── LE SOUS-TITRE PORTE LE GROUPE ───────────────────────────────
+  //
+  //  « Dans le sous-titre, ajoute le groupe » — 1er décembre, en même
+  //  temps que le retrait de l'emblème.
+  //
+  //  SON NOM, PAS SA CLÉ, et seulement si le décor est là pour le
+  //  traduire : `poserLaBarre` est appelée sans décor sur la première
+  //  passe, et écrire « serieux » serait pire que ne rien écrire.
   const etat = doc.querySelector("[data-wm-carnet-etat]");
   if (etat !== null) {
-    etat.textContent = d === null
-      ? ""
-      : `Palier ${d.palier ?? "—"} · ${chiffre(d.pokedollars)} pokédollars`;
-  }
-
-  //  L'EMBLÈME DE SA NATURE, et c'est la seule image qu'on puisse
-  //  poser ici. L'avatar du forum est hors de portée — une page sans
-  //  en-tête n'a pas `_userdata` — mais le groupe est dans la réponse
-  //  et son image est dans le dépôt. Un joueur qui n'a pas encore
-  //  choisi n'a pas d'emblème : on ne met rien, pas un trou gris.
-  const embleme = doc.querySelector("[data-wm-carnet-embleme]");
-  if (embleme instanceof HTMLElement) {
-    const cle = d?.groupe ?? "";
-    const connu = decor?.groupes.find((g) => g.cle === cle) ?? null;
-    if (connu === null || decor === undefined || decor.images === null) {
-      embleme.replaceChildren();
-      embleme.hidden = true;
-    } else {
-      embleme.hidden = false;
-      const img = el(doc, "img", "wm-carnet__embleme-image");
-      img.src = `${decor.images}groupes/${connu.cle}.png`;
-      img.alt = "";
-      embleme.replaceChildren(img, el(doc, "span", "", connu.nom));
-    }
+    const nomDuGroupe = decor?.groupes.find((g) => g.cle === (d?.groupe ?? ""))?.nom ?? "";
+    etat.textContent = d === null ? "" : [
+      nomDuGroupe,
+      `Palier ${d.palier ?? "—"}`,
+      `${chiffre(d.pokedollars)} pokédollars`,
+    ].filter((m) => m !== "").join(" · ");
   }
 
   //  LE PORTRAIT EST POSÉ D'ICI, et pas seulement depuis « Mon jeu » :
@@ -313,7 +303,87 @@ function poserLePortrait(doc: Document, c: Carnet): void {
   }
 }
 
-export function poserMonJeu(doc: Document, c: Carnet, decor: Decor): void {
+/** Ce que le champ d'avatar demande au serveur. Il rend `true` si
+ *  l'écriture a été acceptée.
+ *
+ *  UNE FONCTION PASSÉE, PAS UN `fetch` ICI : c'est le motif de
+ *  `Rangeur` juste en dessous, et la raison est la même — la racine de
+ *  composition connaît les accès et le jeton, ce module connaît le
+ *  DOM. */
+export type GardeurDAvatar = (adresse: string) => Promise<boolean>;
+
+/*  ── LE CHAMP QUI CHANGE L'IMAGE ───────────────────────────────────
+
+    « Dans "Mon jeu", pourquoi je peux pas modifier mon image ? » —
+    1er décembre.
+
+    IL NE PARAÎT QUE S'IL PEUT ÉCRIRE. Sans `garder` — un carnet ouvert
+    par la clé, par exemple, où l'on n'a pas de jeton — le formulaire
+    reste caché : un champ qu'on remplit pour rien est pire qu'un champ
+    absent.
+
+    ON POSE CE QUI EST EN BASE, puis on laisse la personne. Pas de
+    `input` qui écrit à chaque frappe : une adresse se colle en un
+    geste, et enregistrer à la lettre ferait une écriture par
+    caractère.  */
+function poserLeChampDAvatar(
+  doc: Document,
+  c: Carnet,
+  garder?: GardeurDAvatar,
+): void {
+  const forme = doc.querySelector<HTMLFormElement>("[data-wm-carnet-avatar-forme]");
+  const champ = doc.querySelector<HTMLInputElement>("[data-wm-carnet-avatar-champ]");
+  const bouton = doc.querySelector<HTMLButtonElement>("[data-wm-carnet-avatar-garder]");
+  const dit = doc.querySelector("[data-wm-carnet-avatar-dit]");
+  if (forme === null || champ === null || bouton === null || dit === null) return;
+  if (garder === undefined || c.dresseur === null) {
+    forme.hidden = true;
+    return;
+  }
+  forme.hidden = false;
+
+  //  DEUX FOIS NE DONNE PAS DEUX ÉCOUTEURS. `poserMonJeu` repasse à
+  //  chaque lecture du carnet, et un second `submit` branché écrirait
+  //  deux fois à chaque clic.
+  if (forme.dataset.wmBranche === "oui") {
+    if (doc.activeElement !== champ) champ.value = c.dresseur.avatar ?? "";
+    return;
+  }
+  forme.dataset.wmBranche = "oui";
+  champ.value = c.dresseur.avatar ?? "";
+
+  forme.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const adresse = champ.value.trim();
+    //  VIDER LE CHAMP RETIRE L'IMAGE, et c'est voulu : c'est le seul
+    //  geste par lequel on revient en arrière sans passer par le staff.
+    bouton.disabled = true;
+    dit.textContent = adresse === "" ? "On retire l'image…" : "On garde l'adresse…";
+    void (async () => {
+      const fait = await garder(adresse).catch(() => false);
+      bouton.disabled = false;
+      if (!fait) {
+        dit.textContent = "L'adresse n'a pas pu être gardée. Recharge la page et réessaie.";
+        return;
+      }
+      //  ON REPEINT DEPUIS CE QU'ON VIENT D'ÉCRIRE, sans relire le
+      //  carnet entier : une seconde lecture pour un champ serait une
+      //  requête de plus pour la même information.
+      if (c.dresseur !== null) c.dresseur.avatar = adresse === "" ? null : adresse;
+      poserLePortrait(doc, c);
+      dit.textContent = adresse === ""
+        ? "C'est retiré. Ta fiche du répertoire n'a plus d'image."
+        : "C'est gardé. L'image est à jour ici, dans la barre et sur ta fiche.";
+    })();
+  });
+}
+
+export function poserMonJeu(
+  doc: Document,
+  c: Carnet,
+  decor: Decor,
+  garderLAvatar?: GardeurDAvatar,
+): void {
   const d = c.dresseur;
   const nom = doc.querySelector("[data-wm-carnet-jeu-nom]");
   if (nom !== null) nom.textContent = d?.pseudo ?? "—";
@@ -344,6 +414,7 @@ export function poserMonJeu(doc: Document, c: Carnet, decor: Decor): void {
   }
 
   poserLePortrait(doc, c);
+  poserLeChampDAvatar(doc, c, garderLAvatar);
   poserLEquipe(doc, c, decor);
   poserLaPension(doc, c, decor);
   poserLesBadges(doc, c, decor);

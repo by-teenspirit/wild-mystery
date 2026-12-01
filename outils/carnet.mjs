@@ -323,6 +323,10 @@ async function monter(
     //  où elle ne vient pas du tout (sujet supprimé, forum en panne).
     sujetLent = 0,
     titreMuet = false,
+    //  `true` fait refuser l'écriture de l'avatar par la base : c'est
+    //  le cas où le champ doit le DIRE au lieu de laisser croire que
+    //  c'est gardé.
+    avatarRefuse = false,
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -451,6 +455,32 @@ async function monter(
         contentType: "application/json",
         body: JSON.stringify({ range: true, echange: false }),
       });
+    }
+
+    //  ── L'AVATAR QU'ON CHANGE SOI-MÊME (0085) ────────────────────
+    //
+    //  PostgREST, pas une fonction : `grant update (avatar) on joueur`
+    //  et une politique sur `mes_joueurs()`. On garde l'adresse ET LE
+    //  FILTRE, parce que le filtre est ce qui empêche de donner la
+    //  même image à tous ses personnages d'un seul clic.
+    if (u.pathname.endsWith("/rest/v1/joueur")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({
+        ou: "garder-avatar",
+        methode: route.request().method(),
+        corps,
+        //  LA RECHERCHE EN ENTIER SERAIT UNE CHAÎNE DE REQUÊTE : on ne
+        //  garde que la présence du filtre, c'est tout ce qu'on teste.
+        filtre: u.search.includes("id=eq."),
+      });
+      if (avatarRefuse) {
+        return route.fulfill({
+          status: 403,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "42501", message: "permission denied" }),
+        });
+      }
+      return route.fulfill({ status: 204, body: "" });
     }
 
     //  ── LES COMPAGNONS ───────────────────────────────────────────
@@ -2811,18 +2841,21 @@ const { q: p, appels } = await monter();
     barre: document.querySelector("[data-wm-carnet-etat]")?.textContent?.trim() ?? "",
     actif: document.querySelector("[aria-current='page']")?.textContent?.trim() ?? null,
   }));
-  const vuEmbleme = await p.evaluate(() => {
-    const e = document.querySelector("[data-wm-carnet-embleme]");
-    return {
-      visible: e !== null && e.hidden === false,
-      image: e?.querySelector("img")?.getAttribute("src") ?? null,
-      mot: e?.querySelector("span")?.textContent?.trim() ?? null,
-    };
-  });
+  //  L'EMBLÈME DE NATURE A QUITTÉ LA BARRE. « Pourquoi dans la barre
+  //  latérale, tu affiches encore la photo du groupe ? » — 1er
+  //  décembre. Il y était pour une bonne raison, qui a cessé d'être
+  //  vraie : c'était la seule image qu'on pouvait poser, faute
+  //  d'avatar. Le contrôle qui vérifiait sa présence vérifie
+  //  maintenant son absence — et le groupe est dans le sous-titre, un
+  //  peu plus bas.
+  const vuEmbleme = await p.evaluate(() => ({
+    marqueurs: document.querySelectorAll("[data-wm-carnet-embleme]").length,
+    imagesDeGroupe: [...document.querySelectorAll(".wm-carnet__barre img")]
+      .filter((i) => /\/assets\/groupes\//.test(i.getAttribute("src") ?? "")).length,
+  }));
   dire(
-    "la barre porte l'emblème de la nature du joueur, nommé",
-    vuEmbleme.visible && /\/assets\/groupes\/hardi\.png$/.test(vuEmbleme.image ?? "") &&
-      vuEmbleme.mot === "Hardi",
+    "la barre n'a plus d'emblème de nature, ni son image",
+    vuEmbleme.marqueurs === 0 && vuEmbleme.imagesDeGroupe === 0,
     JSON.stringify(vuEmbleme),
   );
 
@@ -3049,6 +3082,162 @@ const { q: p, appels } = await monter();
       vu.dessin[0] <= vu.boite[0] - 8 && vu.dessin[1] <= vu.boite[1] - 8,
     JSON.stringify(vu),
   );
+}
+
+/*  ── LE SOUS-TITRE DE LA BARRE, ET PLUS D'EMBLÈME ──────────────────
+
+    « Pourquoi dans la barre latérale, tu affiches encore la photo du
+    groupe ? Dans le sous-titre, ajoute le groupe » — 1er décembre.
+
+    SON NOM ET PAS SA CLÉ : la base porte « hardi », le lecteur doit
+    lire « Hardi ». C'est la paire que le répertoire a failli confondre
+    le 30 novembre, et le capital de la première lettre est ce qui les
+    distingue.  */
+{
+  const vu = await p.evaluate(() => {
+    const barre = document.querySelector(".wm-carnet__barre");
+    return {
+      etat: barre?.querySelector("[data-wm-carnet-etat]")?.textContent?.trim() ?? "",
+      embleme: document.querySelectorAll("[data-wm-carnet-embleme]").length,
+      imagesDeGroupe: [...(barre?.querySelectorAll("img") ?? [])]
+        .filter((i) => /groupes\//.test(i.getAttribute("src") ?? "")).length,
+    };
+  });
+  dire(
+    "le sous-titre dit le groupe, le palier et les pokédollars — et l'emblème a quitté la barre",
+    /^Hardi · Palier 2 · /.test(vu.etat) && /pokédollars$/.test(vu.etat) &&
+      vu.embleme === 0 && vu.imagesDeGroupe === 0,
+    JSON.stringify(vu),
+  );
+}
+
+/*  ── LES CHIFFRES S'ALIGNENT SUR LE PORTRAIT ───────────────────────
+
+    « Pourquoi les infos à droite ne sont pas alignées avec les infos à
+    gauche ? » — 1er décembre. `align-items: baseline` collait les
+    pokédollars sur la ligne de base du NOM, donc en haut du portrait.
+
+    ON MESURE LES DEUX MILIEUX, pas la propriété : c'est le décalage
+    qu'elle voit, et une valeur de `align-items` juste n'empêche pas un
+    décalage venu d'ailleurs.  */
+{
+  const vu = await p.evaluate(() => {
+    const tete = document.querySelector(
+      "[data-wm-carnet-page='mon-jeu'] .wm-carnet__bloc-tete",
+    );
+    const gauche = tete?.querySelector(".wm-carnet__dresseur");
+    const droite = tete?.querySelector(".wm-carnet__chiffres");
+    if (!gauche || !droite) return { pas: "tête incomplète" };
+    const g = gauche.getBoundingClientRect(), d = droite.getBoundingClientRect();
+    return {
+      milieuGauche: Math.round(g.top + g.height / 2),
+      milieuDroite: Math.round(d.top + d.height / 2),
+      //  ET ILS SONT BIEN L'UN À GAUCHE, L'AUTRE À DROITE.
+      cote: Math.round(d.left - g.right) >= 0,
+    };
+  });
+  dire(
+    "les chiffres de droite sont alignés au milieu du portrait de gauche",
+    vu.pas === undefined && Math.abs(vu.milieuGauche - vu.milieuDroite) <= 2 && vu.cote,
+    JSON.stringify(vu),
+  );
+}
+
+/*  ── LE CHAMP QUI CHANGE L'IMAGE (0085) ────────────────────────────
+
+    « Dans "Mon jeu", pourquoi je peux pas modifier mon image ? » —
+    1er décembre.
+
+    QUATRE CHOSES, ET ELLES TOMBENT SÉPARÉMENT : le champ part rempli
+    de ce qui est en base ; l'écriture part en `PATCH` AVEC son filtre
+    de ligne ; le portrait se repeint sans relire le carnet ; et la
+    phrase le dit.  */
+{
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(200);
+  const depart = await q.evaluate(() => ({
+    montre: document.querySelector("[data-wm-carnet-avatar-forme]")?.hidden === false,
+    valeur: document.querySelector("[data-wm-carnet-avatar-champ]")?.value ?? null,
+  }));
+  dire(
+    "le champ est là, rempli de l'adresse qui est en base",
+    depart.montre && (depart.valeur ?? "").endsWith("359.png"),
+    JSON.stringify(depart),
+  );
+
+  await q.fill("[data-wm-carnet-avatar-champ]", "https://exemple.test/neuve.png");
+  await q.click("[data-wm-carnet-avatar-garder]");
+  await q.waitForTimeout(400);
+  const apres = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-carnet-avatar-dit]")?.textContent?.trim() ?? "",
+    portraits: [...document.querySelectorAll("[data-wm-carnet-portrait] img")]
+      .map((i) => i.getAttribute("src")),
+  }));
+  const ecrits = appels.filter((a) => a.ou === "garder-avatar");
+  dire(
+    "garder écrit la colonne en PATCH, avec le filtre de ligne",
+    ecrits.length === 1 && ecrits[0].methode === "PATCH" && ecrits[0].filtre === true &&
+      ecrits[0].corps.avatar === "https://exemple.test/neuve.png",
+    JSON.stringify(ecrits),
+  );
+  dire(
+    "et les deux portraits suivent, sans relire le carnet",
+    apres.portraits.length === 2 &&
+      apres.portraits.every((s) => s === "https://exemple.test/neuve.png") &&
+      /gardé/.test(apres.dit),
+    JSON.stringify(apres),
+  );
+  await q.close();
+}
+
+{
+  //  VIDER LE CHAMP RETIRE L'IMAGE, et la colonne reçoit `null` — pas
+  //  une chaîne vide. Deux façons d'écrire « rien » dans la même
+  //  colonne finissent par se traiter différemment quelque part.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(200);
+  await q.fill("[data-wm-carnet-avatar-champ]", "");
+  await q.click("[data-wm-carnet-avatar-garder]");
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    cadresMontres: [...document.querySelectorAll("[data-wm-carnet-portrait]")]
+      .filter((e) => e.hidden === false).length,
+    dit: document.querySelector("[data-wm-carnet-avatar-dit]")?.textContent?.trim() ?? "",
+  }));
+  const ecrits = appels.filter((a) => a.ou === "garder-avatar");
+  dire(
+    "vider le champ écrit `null` et retire les deux cadres",
+    ecrits.length === 1 && ecrits[0].corps.avatar === null &&
+      vu.cadresMontres === 0 && /retiré/.test(vu.dit),
+    JSON.stringify({ ecrits, vu }),
+  );
+  await q.close();
+}
+
+{
+  //  UN REFUS DE LA BASE SE DIT. Sans ça, le champ laisse croire que
+  //  c'est gardé et l'image revient à l'ancienne au rechargement —
+  //  exactement la panne de `rp_modele`, en silencieux.
+  const { q } = await monter({ avatarRefuse: true });
+  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
+  await q.waitForTimeout(200);
+  await q.fill("[data-wm-carnet-avatar-champ]", "https://exemple.test/refusee.png");
+  await q.click("[data-wm-carnet-avatar-garder]");
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-carnet-avatar-dit]")?.textContent?.trim() ?? "",
+    rendu: document.querySelector("[data-wm-carnet-avatar-garder]")?.disabled === false,
+    portrait: document.querySelector("[data-wm-carnet-portrait] img")?.getAttribute("src") ??
+      "",
+  }));
+  dire(
+    "un refus de la base se dit, le bouton revient, et l'ancienne image reste",
+    /n'a pas pu être gardée/.test(vu.dit) && vu.rendu && vu.portrait.endsWith("359.png"),
+    JSON.stringify(vu),
+  );
+  await q.close();
 }
 
 /*  ── LA BARRE MONTRE LE MÊME AVATAR ────────────────────────────────
@@ -3330,17 +3519,22 @@ const { q: p, appels } = await monter();
     dresseur: { ...CARNET.dresseur, groupe: null },
   };
   const { q } = await monter({ reponse: sansNature });
-  const vu = await q.evaluate(() => {
-    const e = document.querySelector("[data-wm-carnet-embleme]");
-    return {
-      cache: e?.hidden ?? null,
-      images: e?.querySelectorAll("img").length ?? null,
-      nom: document.querySelector("[data-wm-carnet-nom]")?.textContent?.trim() ?? "",
-    };
-  });
+  const vu = await q.evaluate(() => ({
+    //  PLUS D'EMBLÈME DU TOUT depuis le 1er décembre. Ce qui reste à
+    //  vérifier, c'est que le SOUS-TITRE ne pose pas de séparateur
+    //  orphelin : « · Palier 2 · … » se lirait comme un mot manquant.
+    etat: document.querySelector("[data-wm-carnet-etat]")?.textContent?.trim() ?? "",
+    images: [...document.querySelectorAll(".wm-carnet__barre img")]
+      .filter((i) => /\/assets\/groupes\//.test(i.getAttribute("src") ?? "")).length,
+    nom: document.querySelector("[data-wm-carnet-nom]")?.textContent?.trim() ?? "",
+  }));
   dire(
-    "sans nature choisie, la barre ne pose pas d'emblème cassé",
-    vu.cache === true && vu.images === 0 && vu.nom === "Eliott Vanner",
+    "sans nature choisie, le sous-titre tombe le groupe sans laisser de séparateur",
+    //  EN EXPRESSION ET PAS EN CHAÎNE ENTIÈRE : `chiffre()` sépare les
+    //  milliers par une espace fine insécable, pas par une espace. Une
+    //  comparaison littérale échoue sur un caractère qu'on ne voit pas.
+    vu.images === 0 && /^Palier 2 · /.test(vu.etat) && /pokédollars$/.test(vu.etat) &&
+      !vu.etat.includes("Hardi") && vu.nom === "Eliott Vanner",
     JSON.stringify(vu),
   );
   await q.close();
@@ -3382,16 +3576,27 @@ const { q: p, appels } = await monter();
     //  une fois dans la vie d'un personnage. Un second champ qui
     //  apparaîtrait ici serait le signe qu'un des chemins écartés est
     //  revenu : la clé à coller, ou le code à poster.
+    //  DEUX FORMULAIRES DEPUIS LE 1er DÉCEMBRE : la liaison, et le
+    //  champ qui change son image. Le second est nommé ici plutôt que
+    //  toléré en bloc — c'est la clé à coller et le code à poster que
+    //  ce contrôle guette, et il doit continuer à les attraper.
     formulaires: [...document.querySelectorAll("form")]
-      .map((f) => f.hasAttribute("data-wm-carnet-liaison") ? "liaison" : "AUTRE"),
+      .map((f) =>
+        f.hasAttribute("data-wm-carnet-liaison")
+          ? "liaison"
+          : f.hasAttribute("data-wm-carnet-avatar-forme")
+          ? "avatar"
+          : "AUTRE"
+      ),
     //  ET IL EST CACHÉ quand le carnet est ouvert : la liaison ne se
     //  montre que si la page n'a pas de session.
     liaisonCachee: document.querySelector("[data-wm-carnet-lier]")?.hidden === true,
   }));
   dire(
-    "AUCUN TABLEAU, ET LE SEUL FORMULAIRE EST CELUI DE LA LIAISON, CACHÉ",
-    vu.tableaux === 0 && vu.formulaires.length === 1 &&
-      vu.formulaires[0] === "liaison" && vu.liaisonCachee,
+    "AUCUN TABLEAU, ET DEUX FORMULAIRES NOMMÉS : LA LIAISON (CACHÉE) ET L'AVATAR",
+    vu.tableaux === 0 && vu.formulaires.length === 2 &&
+      vu.formulaires.includes("liaison") && vu.formulaires.includes("avatar") &&
+      vu.liaisonCachee,
     JSON.stringify(vu),
   );
 }

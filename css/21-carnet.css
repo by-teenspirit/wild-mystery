@@ -379,6 +379,25 @@
   margin-bottom: var(--wm-espace-16, 16px);
 }
 
+/*  ── LA TÊTE DU DRESSEUR S'ALIGNE AU MILIEU, PAS SUR UNE LIGNE ─────
+
+    « Pourquoi les infos à droite ne sont pas alignées avec les infos à
+    gauche ? » — 1er décembre.
+
+    PARCE QUE `baseline`. Partout ailleurs la tête d'un bloc est un
+    titre d'une ligne et trois chiffres : aligner les lignes de texte
+    entre elles est exactement ce qu'il faut. Ici la gauche est devenue
+    un portrait de 76 px avec deux lignes dedans, et `baseline` colle
+    les pokédollars sur la ligne de base du NOM — donc haut, et
+    décalé de tout ce que l'avatar dépasse.
+
+    `:has` ET PAS UNE CLASSE EN PLUS : c'est la présence du portrait
+    qui change la règle, et elle est dans le document. Une classe
+    `--dresseur` à poser à la main se serait oubliée au prochain bloc. */
+#modernbb .wm-carnet__bloc-tete:has(.wm-carnet__dresseur) {
+  align-items: center;
+}
+
 #modernbb .wm-carnet__bloc-titre {
   margin: 0;
   color: var(--wm-accent-fort, #1f5470);
@@ -704,6 +723,61 @@
 #modernbb .wm-carnet__portrait--barre .wm-carnet__portrait-image {
   width: 48px;
   height: 48px;
+}
+
+/*  ── LE CHAMP QUI CHANGE L'IMAGE ───────────────────────────────────
+
+    « Dans "Mon jeu", pourquoi je peux pas modifier mon image ? » —
+    1er décembre. Il naît caché et le script le montre : sans jeton, il
+    n'y a rien à écrire, et un champ qu'on remplit pour rien est pire
+    qu'un champ absent.
+
+    PAS DE BORDURE À GAUCHE, PAS DE BLOC DANS LE BLOC : trois lignes
+    posées sous la tête, dans le ton du reste de l'onglet. */
+#modernbb .wm-carnet__avatar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin-bottom: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-carnet__avatar-mot {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__avatar-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+  align-items: center;
+}
+
+/*  `flex: 1 1 18rem` ET `min-width: 0` : l'adresse d'une image est
+    longue, le champ prend la place qu'il y a, et au téléphone le
+    bouton passe dessous au lieu de pousser la page. */
+#modernbb .wm-carnet__avatar-champ {
+  box-sizing: border-box;
+  flex: 1 1 18rem;
+  min-width: 0;
+  min-height: 32px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+/*  `button.` EST DÉLIBÉRÉ : ModernBB tient ses propres règles de
+    bouton à une spécificité que la classe seule ne passe pas. C'est la
+    même précaution que `a.wm-carnet__bouton` plus bas. */
+#modernbb button.wm-carnet__bouton[data-wm-carnet-avatar-garder] {
+  flex: 0 0 auto;
 }
 
 /* ── 8 · Mon sac ──────────────────────────────────────────────────── */

@@ -75,11 +75,20 @@
                 posé aux deux endroits.
 
                 TANT QU'IL N'Y EN A PAS, IL N'Y A RIEN : un disque vide
-                vaut moins que rien, et le script laisse le `hidden`.  -->
+                vaut moins que rien, et le script laisse le `hidden`.
+
+                ET L'EMBLÈME DE NATURE A QUITTÉ LA BARRE. « Pourquoi
+                dans la barre latérale, tu affiches encore la photo du
+                groupe ? Dans le sous-titre, ajoute le groupe » —
+                1er décembre. Il était là pour une bonne raison, qui a
+                cessé d'être vraie : c'était la SEULE image qu'on
+                pouvait poser ici, faute d'avatar. Deux images l'une
+                au-dessus de l'autre pour la même personne, ça fait une
+                de trop ; le groupe passe dans le sous-titre, avec le
+                palier et les pokédollars.  -->
           <div class="wm-carnet__moi">
             <p class="wm-carnet__portrait wm-carnet__portrait--barre"
               data-wm-carnet-portrait hidden></p>
-            <p class="wm-carnet__embleme" data-wm-carnet-embleme hidden></p>
             <p class="wm-carnet__nom" data-wm-carnet-nom>Mon carnet</p>
             <p class="wm-carnet__etat" data-wm-carnet-etat></p>
           </div>
@@ -517,26 +526,58 @@
                 </div>
               </div>
 
+              <!--  ── CHANGER SON IMAGE ────────────────────────────────────
+
+                « Dans "Mon jeu", pourquoi je peux pas modifier mon
+                image ? » — 1er décembre. La 0084 l'avait rendue
+                lisible, la 0085 l'ouvre à l'écriture : droit sur cette
+                seule colonne, RLS sur sa seule ligne.
+
+                UN CHAMP `url` ET PAS `text` : le téléphone sort son
+                clavier d'adresse, et le navigateur refuse tout seul ce
+                qui n'en est pas une avant qu'on parte au réseau.
+
+                LE BOUTON EST DANS UN FORMULAIRE À LUI pour que la
+                touche Entrée le déclenche — un champ seul dans une
+                page n'a pas de touche de validation.
+                ───────────────────────────────────────────────────── -->
+              <form class="wm-carnet__avatar" data-wm-carnet-avatar-forme hidden>
+                <label class="wm-carnet__avatar-mot" for="wm-carnet-avatar">
+              L'adresse de mon image
+            </label>
+                <div class="wm-carnet__avatar-ligne">
+                  <input class="wm-carnet__avatar-champ" id="wm-carnet-avatar"
+                    type="url" inputmode="url" spellcheck="false"
+                    placeholder="https://…" data-wm-carnet-avatar-champ>
+                  <button type="submit" class="wm-carnet__bouton"
+                    data-wm-carnet-avatar-garder>Garder</button>
+                </div>
+                <p class="wm-carnet__bloc-dit" data-wm-carnet-avatar-dit role="status">
+              Colle l'adresse d'une image. Elle s'affiche ici, dans la barre de
+              gauche et sur ta fiche du répertoire.
+            </p>
+              </form>
+
               <!--  ── POSTER SA TRAINER CARD ───────────────────────────────
 
-                    « On peut pas plutôt avoir le bouton ici : "Poster ma
-                    Trainer Card" » — 1er décembre.
+                        « On peut pas plutôt avoir le bouton ici : "Poster ma
+                        Trainer Card" » — 1er décembre.
 
-                    UN LIEN, ET PAS UN BOUTON À NOUS. Le carnet est une page
-                    HTML : il n'y a pas d'éditeur dedans, donc rien à
-                    remplir ici. Un bouton n'aurait su que copier dans le
-                    presse-papier, et il aurait fallu aller coller ailleurs.
+                        UN LIEN, ET PAS UN BOUTON À NOUS. Le carnet est une page
+                        HTML : il n'y a pas d'éditeur dedans, donc rien à
+                        remplir ici. Un bouton n'aurait su que copier dans le
+                        presse-papier, et il aurait fallu aller coller ailleurs.
 
-                    ET ÇA RESTE UN SEUL CLIC. Le `#wm-carte` dit à
-                    `module-carte-a-coller` d'écrire le code dès l'arrivée :
-                    on part du carnet, on atterrit sur un éditeur déjà
-                    rempli, on relit, on envoie. Le joueur clique, le script
-                    écrit, le joueur envoie — la règle ne bouge pas.
+                        ET ÇA RESTE UN SEUL CLIC. Le `#wm-carte` dit à
+                        `module-carte-a-coller` d'écrire le code dès l'arrivée :
+                        on part du carnet, on atterrit sur un éditeur déjà
+                        rempli, on relit, on envoie. Le joueur clique, le script
+                        écrit, le joueur envoie — la règle ne bouge pas.
 
-                    `target` ET `rel` : le carnet reste ouvert derrière, et
-                    `noopener` parce qu'une page ouverte garderait sinon une
-                    poignée sur celle-ci.
-                    ───────────────────────────────────────────────────── -->
+                        `target` ET `rel` : le carnet reste ouvert derrière, et
+                        `noopener` parce qu'une page ouverte garderait sinon une
+                        poignée sur celle-ci.
+                        ───────────────────────────────────────────────────── -->
               <div class="wm-carnet__poster-carte">
                 <a class="wm-carnet__bouton wm-carnet__bouton--plein"
                   href="/post?f=45&amp;mode=newtopic#wm-carte"

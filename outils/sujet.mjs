@@ -3398,6 +3398,80 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
     vu?.cases.length === 6 && vu.cases.every((c) => c.vue === true),
     JSON.stringify(vu?.cases.map((c) => c.vue)),
   );
+
+  /*  ── L'INFOBULLE D'UNE CASE ──────────────────────────────────────
+
+      « Sur l'équipe dans un sujet, quand on passe la souris sur un
+      pokémon, peut-on avoir une infobulle avec son nom, son surnom et
+      son niveau ? » — 1er décembre.
+
+      ON SURVOLE VRAIMENT, et on lit la visibilité calculée : la bulle
+      est en `visibility: hidden` au repos, et vérifier seulement sa
+      présence dans le document ne dirait pas si elle s'ouvre.  */
+  const bulles = await q.evaluate(() => {
+    const cases = [...document.querySelectorAll(".post .wm-profil__case")].slice(0, 6);
+    const lire = (c) => {
+      const b = c.querySelector(".wm-infobulle");
+      if (b === null) return null;
+      const st = getComputedStyle(b);
+      return {
+        nom: b.querySelector(".wm-infobulle__nom")?.textContent?.trim() ?? "",
+        niveau: b.querySelector(".wm-infobulle__niveau")?.textContent?.trim() ?? "",
+        espece: b.querySelector(".wm-infobulle__espece")?.textContent?.trim() ?? null,
+        etat: b.querySelector(".wm-infobulle__etat")?.textContent?.trim() ?? null,
+        vue: st.visibility === "visible" && Number(st.opacity) > 0.5,
+        focalisable: c.tabIndex === 0,
+      };
+    };
+    return {
+      //  LA CASE VIDE N'EN A PAS : une bulle sur une place libre
+      //  n'aurait rien à dire.
+      vide: cases[2].querySelector(".wm-infobulle") === null,
+      sansSurnom: lire(cases[0]),
+      avecSurnom: lire(cases[1]),
+      obscur: lire(cases[3]),
+    };
+  });
+  dire(
+    "   chaque Pokémon porte sa bulle : son nom, son surnom, son niveau",
+    bulles.vide === true &&
+      bulles.sansSurnom?.nom === "Absol" && bulles.sansSurnom.niveau === "Niv. 25" &&
+      //  SANS SURNOM, PAS DE SECONDE LIGNE : « Absol » sous « Absol »
+      //  serait un doublon.
+      bulles.sansSurnom.espece === null &&
+      bulles.avecSurnom?.nom === "Braise" && bulles.avecSurnom.espece === "Goupix" &&
+      bulles.avecSurnom.niveau === "Niv. 12" &&
+      bulles.obscur?.etat === "Obscur",
+    JSON.stringify(bulles),
+  );
+  dire(
+    "   elle est fermée au repos, et la case se prend au clavier",
+    bulles.sansSurnom?.vue === false && bulles.sansSurnom?.focalisable === true,
+    JSON.stringify({ vue: bulles.sansSurnom?.vue, tab: bulles.sansSurnom?.focalisable }),
+  );
+
+  await q.hover(".post .wm-profil__case");
+  await q.waitForTimeout(220);
+  const ouverte = await q.evaluate(() => {
+    const b = document.querySelector(".post .wm-profil__case .wm-infobulle");
+    const st = b === null ? null : getComputedStyle(b);
+    const r = b?.getBoundingClientRect();
+    const c = document.querySelector(".post .wm-profil__case")?.getBoundingClientRect();
+    return st === null ? null : {
+      vue: st.visibility === "visible" && Number(st.opacity) > 0.5,
+      //  AU-DESSUS DE SA CASE, et pas par-dessus : une bulle qui
+      //  couvre le sprite cache ce qu'on est en train de regarder.
+      auDessus: r && c ? Math.round(r.bottom) <= Math.round(c.top) : null,
+      //  ET ELLE NE PREND PAS LA SOURIS : sans ça, la case perd le
+      //  survol dès que la bulle passe dessous, et ça clignote.
+      souris: st.pointerEvents,
+    };
+  });
+  dire(
+    "   au survol elle s'ouvre, au-dessus de sa case, sans prendre la souris",
+    ouverte?.vue === true && ouverte.auDessus === true && ouverte.souris === "none",
+    JSON.stringify(ouverte),
+  );
   await q.close();
 }
 

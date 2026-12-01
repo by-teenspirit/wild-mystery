@@ -719,7 +719,50 @@ async function ouvrirLeCarnet(): Promise<void> {
   try {
     const decor = await decorDuCarnet();
     poserLaBarre(document, carnet, "mon-jeu", decor);
-    poserMonJeu(document, carnet, decor);
+    //  ── LE CHAMP QUI CHANGE SON IMAGE ───────────────────────────
+    //
+    //  « Dans "Mon jeu", pourquoi je peux pas modifier mon image ? »
+    //  — 1er décembre.
+    //
+    //  POSTGREST ET PAS UNE FONCTION, comme les brouillons et les
+    //  modèles : la 0085 ouvre `grant update (avatar) on joueur` et
+    //  une politique sur `mes_joueurs()`. Une onzième fonction
+    //  `security definer` ouverte à `anon` pour écrire un champ de
+    //  texte aurait été la plus facile à éviter de toutes.
+    //
+    //  ON NE MET PAS `id=eq.<le sien>` PAR SÉCURITÉ — la RLS le fait —
+    //  mais parce qu'un `PATCH` sans filtre toucherait TOUTES les
+    //  lignes que la politique laisse passer. Il y en a plusieurs : un
+    //  joueur peut avoir plusieurs personnages (0029), et sans filtre
+    //  il leur donnerait tous la même image d'un seul clic.
+    //
+    //  VIDE DEVIENT `null` ET PAS `""` : la colonne dit « pas
+    //  d'image », et le script ne montre un cadre que pour une chaîne
+    //  non vide. Deux façons d'écrire « rien » dans la même colonne
+    //  finissent par se traiter différemment quelque part.
+    poserMonJeu(document, carnet, decor, async (adresse) => {
+      const id = carnet.dresseur?.joueurId ?? "";
+      if (id === "") return false;
+      const r = await fetch(
+        `${config.url}/rest/v1/joueur?id=eq.${encodeURIComponent(id)}`,
+        {
+          method: "PATCH",
+          credentials: "omit",
+          headers: {
+            apikey: config.clePubliable,
+            Authorization: `Bearer ${laissez.jeton}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({ avatar: adresse === "" ? null : adresse }),
+        },
+      ).catch(() => null);
+      if (r === null || !r.ok) {
+        console.error("wm/carnet : l'avatar n'a pas pu être gardé —", r?.status);
+        return false;
+      }
+      return true;
+    });
     poserMonSac(document, carnet, decor);
     poserMonPokedex(document, carnet, decor);
     //  RANGER PASSE PAR LA FONCTION, pas par la table : le navigateur

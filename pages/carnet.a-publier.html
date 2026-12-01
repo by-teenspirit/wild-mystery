@@ -33,7 +33,6 @@
           <div class="wm-carnet__moi">
             <p class="wm-carnet__portrait wm-carnet__portrait--barre"
               data-wm-carnet-portrait hidden></p>
-            <p class="wm-carnet__embleme" data-wm-carnet-embleme hidden></p>
             <p class="wm-carnet__nom" data-wm-carnet-nom>Mon carnet</p>
             <p class="wm-carnet__etat" data-wm-carnet-etat></p>
           </div>
@@ -308,6 +307,23 @@
                     class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
                 </div>
               </div>
+
+              <form class="wm-carnet__avatar" data-wm-carnet-avatar-forme hidden>
+                <label class="wm-carnet__avatar-mot" for="wm-carnet-avatar">
+              L'adresse de mon image
+            </label>
+                <div class="wm-carnet__avatar-ligne">
+                  <input class="wm-carnet__avatar-champ" id="wm-carnet-avatar"
+                    type="url" inputmode="url" spellcheck="false"
+                    placeholder="https://…" data-wm-carnet-avatar-champ>
+                  <button type="submit" class="wm-carnet__bouton"
+                    data-wm-carnet-avatar-garder>Garder</button>
+                </div>
+                <p class="wm-carnet__bloc-dit" data-wm-carnet-avatar-dit role="status">
+              Colle l'adresse d'une image. Elle s'affiche ici, dans la barre de
+              gauche et sur ta fiche du répertoire.
+            </p>
+              </form>
 
               <div class="wm-carnet__poster-carte">
                 <a class="wm-carnet__bouton wm-carnet__bouton--plein"

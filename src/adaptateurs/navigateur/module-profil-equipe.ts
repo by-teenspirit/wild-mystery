@@ -119,12 +119,84 @@ export function nomDuSprite(
   return `${qui}, niv. ${p.niveau}${etat}`;
 }
 
+/** L'infobulle d'une case : son nom, son surnom, son niveau.
+ *
+ *  « Sur l'équipe dans un sujet, quand on passe la souris sur un
+ *  pokémon, peut-on avoir une infobulle avec son nom, son surnom et
+ *  son niveau ? » — 1er décembre.
+ *
+ *  ── IL Y AVAIT DÉJÀ UN `title`, ET IL NE SUFFIT PAS ────────────────
+ *
+ *  Le sprite porte « Braise (Goupix), niv. 12 » dans son `title`
+ *  depuis le premier jour. Mais l'infobulle du navigateur met une
+ *  seconde à venir, s'affiche en police système, ne se montre pas au
+ *  doigt, et ne ressemble à rien du forum. Le `title` reste —
+ *  c'est lui que lisent les outils qui n'ont pas de CSS — et la bulle
+ *  vient par-dessus.
+ *
+ *  ── LA MÊME BULLE QUE PARTOUT, `.wm-infobulle` DE LA PLANCHE 39 ────
+ *
+ *  Celle des annexes et celle des fiches de combat. Trois bulles
+ *  différentes pour la même chose dans le même forum, c'est trois
+ *  choses à retenir pour le lecteur.
+ *
+ *  LE SURNOM ET L'ESPÈCE SONT SÉPARÉS ICI, là où `nomDuSprite` les
+ *  colle : la bulle a de la place, et « Braise » au-dessus de
+ *  « Goupix » se lit mieux que la parenthèse. Sans surnom, une seule
+ *  ligne — pas un vide.
+ *
+ *  `aria-hidden` : tout ce qu'elle dit est déjà dans le `alt` de
+ *  l'image, et le faire entendre deux fois de suite est un défaut
+ *  d'accessibilité, pas une aide. */
+export function bulleDuPokemon(
+  doc: Document,
+  p: PokemonDeLaCarte,
+  especes: ReadonlyMap<number, string>,
+): HTMLElement {
+  const espece = especes.get(p.especeId) ?? `N° ${p.especeId}`;
+  const surnom = p.surnom?.trim() ?? "";
+  const bulle = doc.createElement("span");
+  bulle.className = "wm-infobulle wm-infobulle--case";
+  bulle.setAttribute("aria-hidden", "true");
+
+  const tete = doc.createElement("span");
+  tete.className = "wm-infobulle__tete";
+  const nom = doc.createElement("span");
+  nom.className = "wm-infobulle__nom";
+  nom.textContent = surnom === "" ? espece : surnom;
+  tete.append(nom);
+  const niveau = doc.createElement("span");
+  niveau.className = "wm-infobulle__niveau";
+  niveau.textContent = `Niv. ${p.niveau}`;
+  tete.append(niveau);
+  bulle.append(tete);
+
+  if (surnom !== "") {
+    const dessous = doc.createElement("span");
+    dessous.className = "wm-infobulle__espece";
+    dessous.textContent = espece;
+    bulle.append(dessous);
+  }
+
+  //  L'ÉTAT, QUAND IL Y EN A UN. « Obscur » et « en pension » sont
+  //  déjà dans le `alt` ; la bulle les répète parce qu'elle est ce
+  //  qu'on regarde, et qu'un Pokémon en pension qui occupe une case
+  //  sans pouvoir se battre doit le dire là où on le voit.
+  const etat = p.enPension ? "En pension" : p.obscur ? "Obscur" : "";
+  if (etat !== "") {
+    const mot = doc.createElement("span");
+    mot.className = "wm-infobulle__etat";
+    mot.textContent = etat;
+    bulle.append(mot);
+  }
+  return bulle;
+}
+
 /** Remplit les six carrés d'UN bloc.
  *
- *  UNE CASE SANS POKÉMON RESTE VIDE, et surtout sans `<img>` : c'est
- *  `:has(img)` qui décide, dans `05-sujet.css`, de replier la grille
- *  sur l'équipe réelle. Une image transparente dans les places libres
- *  laisserait six carrés à qui n'a qu'un Pokémon. */
+ *  UNE CASE SANS POKÉMON RESTE VIDE, et surtout sans `<img>` : elle
+ *  garde son pointillé et dit la place à prendre — « affiche les 6
+ *  cases mais laisse celles qui sont vides en vide », 1er décembre. */
 export function poserUnBloc(
   bloc: Element,
   equipe: readonly PokemonDeLaCarte[],
@@ -180,6 +252,13 @@ export function poserUnBloc(
     if (p.obscur) c.setAttribute("data-wm-obscur", "");
     else c.removeAttribute("data-wm-obscur");
     c.appendChild(img);
+    //  LA CASE DEVIENT FOCALISABLE POUR QUE LA BULLE S'OUVRE AU DOIGT
+    //  ET AU CLAVIER : `:focus-within` n'attrape rien sur un élément
+    //  qui ne peut pas recevoir le focus. C'est ce que fait déjà la
+    //  grille des annexes, et pour la même raison — « un `:hover` seul
+    //  n'existe pas au doigt ».
+    if (c instanceof HTMLElement) c.tabIndex = 0;
+    c.appendChild(bulleDuPokemon(doc, p, especes));
     poses++;
   }
   return poses;

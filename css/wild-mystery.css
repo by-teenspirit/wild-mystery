@@ -5874,6 +5874,87 @@ html:has(body.wm-sombre) {
     var(--wm-fond-surface, #fffbf7));
 }
 
+/*  ── L'INFOBULLE D'UNE CASE ────────────────────────────────────────
+
+    « Sur l'équipe dans un sujet, quand on passe la souris sur un
+    pokémon, peut-on avoir une infobulle avec son nom, son surnom et
+    son niveau ? » — 1er décembre.
+
+    C'EST `.wm-infobulle` DE LA PLANCHE 39, celle des annexes et des
+    fiches de combat : son allure est dans `13-composants.css`, et il
+    n'y a ici que son PLACEMENT. Une troisième bulle dessinée à part,
+    c'est une chose de plus à retenir pour qui lit le forum.
+
+    LE `title` DU SPRITE RESTE. L'infobulle du navigateur met une
+    seconde à venir et ne se montre pas au doigt, mais c'est elle que
+    lisent les outils qui n'ont pas notre CSS.
+
+    CENTRÉE SUR SA CASE, ET ELLE DÉPASSE LA COLONNE. La colonne de
+    profil fait 236 px, la bulle 200 : sur les cases de bord elle
+    sortirait de la colonne, et c'est très bien — une bulle est faite
+    pour passer par-dessus. On ne la coince pas dans 56 px.  */
+#modernbb .wm-profil__case {
+  position: relative;
+}
+
+#modernbb .wm-profil__case .wm-infobulle {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + var(--wm-espace-6, 6px));
+  left: 50%;
+  width: max-content;
+  max-width: 200px;
+  /*  ELLE NE PREND PAS LE SURVOL : sans ça la bulle passe sous la
+      souris, la case perd le survol, la bulle se ferme, la case le
+      regagne — un clignotement sans fin. C'est le mot de la grille des
+      annexes, et la même cause. */
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 20px rgb(46 32 24 / 18%);
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition: opacity 120ms ease-out, visibility 0s linear 120ms;
+}
+
+/*  AU SURVOL, AU DOIGT ET AU CLAVIER. `:focus-within` sur une case que
+    le module rend focalisable : on touche, elle s'ouvre ; on touche
+    ailleurs, elle se ferme. Un `:hover` seul n'existe pas au doigt. */
+#modernbb .wm-profil__case:hover .wm-infobulle,
+#modernbb .wm-profil__case:focus-within .wm-infobulle {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms ease-out;
+}
+
+#modernbb .wm-profil__case:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  L'ESPÈCE SOUS LE SURNOM, et l'état en dessous. `nomDuSprite` les
+    colle sur une ligne pour le `alt` ; la bulle a de la place. */
+#modernbb .wm-infobulle__espece {
+  display: block;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-infobulle__etat {
+  display: block;
+  margin-top: var(--wm-espace-4, 4px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-profil__case .wm-infobulle {
+    transition: none;
+  }
+}
+
 /* ── 10 · la colonne du corps et son bandeau ───────────────────────── */
 
 /*  « Continue aussi sur l'affichage d'un sujet », 28 octobre.
@@ -28580,6 +28661,25 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   margin-bottom: var(--wm-espace-16, 16px);
 }
 
+/*  ── LA TÊTE DU DRESSEUR S'ALIGNE AU MILIEU, PAS SUR UNE LIGNE ─────
+
+    « Pourquoi les infos à droite ne sont pas alignées avec les infos à
+    gauche ? » — 1er décembre.
+
+    PARCE QUE `baseline`. Partout ailleurs la tête d'un bloc est un
+    titre d'une ligne et trois chiffres : aligner les lignes de texte
+    entre elles est exactement ce qu'il faut. Ici la gauche est devenue
+    un portrait de 76 px avec deux lignes dedans, et `baseline` colle
+    les pokédollars sur la ligne de base du NOM — donc haut, et
+    décalé de tout ce que l'avatar dépasse.
+
+    `:has` ET PAS UNE CLASSE EN PLUS : c'est la présence du portrait
+    qui change la règle, et elle est dans le document. Une classe
+    `--dresseur` à poser à la main se serait oubliée au prochain bloc. */
+#modernbb .wm-carnet__bloc-tete:has(.wm-carnet__dresseur) {
+  align-items: center;
+}
+
 #modernbb .wm-carnet__bloc-titre {
   margin: 0;
   color: var(--wm-accent-fort, #1f5470);
@@ -28905,6 +29005,61 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-carnet__portrait--barre .wm-carnet__portrait-image {
   width: 48px;
   height: 48px;
+}
+
+/*  ── LE CHAMP QUI CHANGE L'IMAGE ───────────────────────────────────
+
+    « Dans "Mon jeu", pourquoi je peux pas modifier mon image ? » —
+    1er décembre. Il naît caché et le script le montre : sans jeton, il
+    n'y a rien à écrire, et un champ qu'on remplit pour rien est pire
+    qu'un champ absent.
+
+    PAS DE BORDURE À GAUCHE, PAS DE BLOC DANS LE BLOC : trois lignes
+    posées sous la tête, dans le ton du reste de l'onglet. */
+#modernbb .wm-carnet__avatar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin-bottom: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-carnet__avatar-mot {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__avatar-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+  align-items: center;
+}
+
+/*  `flex: 1 1 18rem` ET `min-width: 0` : l'adresse d'une image est
+    longue, le champ prend la place qu'il y a, et au téléphone le
+    bouton passe dessous au lieu de pousser la page. */
+#modernbb .wm-carnet__avatar-champ {
+  box-sizing: border-box;
+  flex: 1 1 18rem;
+  min-width: 0;
+  min-height: 32px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+/*  `button.` EST DÉLIBÉRÉ : ModernBB tient ses propres règles de
+    bouton à une spécificité que la classe seule ne passe pas. C'est la
+    même précaution que `a.wm-carnet__bouton` plus bas. */
+#modernbb button.wm-carnet__bouton[data-wm-carnet-avatar-garder] {
+  flex: 0 0 auto;
 }
 
 /* ── 8 · Mon sac ──────────────────────────────────────────────────── */

@@ -887,6 +887,87 @@
     var(--wm-fond-surface, #fffbf7));
 }
 
+/*  ── L'INFOBULLE D'UNE CASE ────────────────────────────────────────
+
+    « Sur l'équipe dans un sujet, quand on passe la souris sur un
+    pokémon, peut-on avoir une infobulle avec son nom, son surnom et
+    son niveau ? » — 1er décembre.
+
+    C'EST `.wm-infobulle` DE LA PLANCHE 39, celle des annexes et des
+    fiches de combat : son allure est dans `13-composants.css`, et il
+    n'y a ici que son PLACEMENT. Une troisième bulle dessinée à part,
+    c'est une chose de plus à retenir pour qui lit le forum.
+
+    LE `title` DU SPRITE RESTE. L'infobulle du navigateur met une
+    seconde à venir et ne se montre pas au doigt, mais c'est elle que
+    lisent les outils qui n'ont pas notre CSS.
+
+    CENTRÉE SUR SA CASE, ET ELLE DÉPASSE LA COLONNE. La colonne de
+    profil fait 236 px, la bulle 200 : sur les cases de bord elle
+    sortirait de la colonne, et c'est très bien — une bulle est faite
+    pour passer par-dessus. On ne la coince pas dans 56 px.  */
+#modernbb .wm-profil__case {
+  position: relative;
+}
+
+#modernbb .wm-profil__case .wm-infobulle {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + var(--wm-espace-6, 6px));
+  left: 50%;
+  width: max-content;
+  max-width: 200px;
+  /*  ELLE NE PREND PAS LE SURVOL : sans ça la bulle passe sous la
+      souris, la case perd le survol, la bulle se ferme, la case le
+      regagne — un clignotement sans fin. C'est le mot de la grille des
+      annexes, et la même cause. */
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 20px rgb(46 32 24 / 18%);
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition: opacity 120ms ease-out, visibility 0s linear 120ms;
+}
+
+/*  AU SURVOL, AU DOIGT ET AU CLAVIER. `:focus-within` sur une case que
+    le module rend focalisable : on touche, elle s'ouvre ; on touche
+    ailleurs, elle se ferme. Un `:hover` seul n'existe pas au doigt. */
+#modernbb .wm-profil__case:hover .wm-infobulle,
+#modernbb .wm-profil__case:focus-within .wm-infobulle {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms ease-out;
+}
+
+#modernbb .wm-profil__case:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  L'ESPÈCE SOUS LE SURNOM, et l'état en dessous. `nomDuSprite` les
+    colle sur une ligne pour le `alt` ; la bulle a de la place. */
+#modernbb .wm-infobulle__espece {
+  display: block;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-infobulle__etat {
+  display: block;
+  margin-top: var(--wm-espace-4, 4px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-profil__case .wm-infobulle {
+    transition: none;
+  }
+}
+
 /* ── 10 · la colonne du corps et son bandeau ───────────────────────── */
 
 /*  « Continue aussi sur l'affichage d'un sujet », 28 octobre.
