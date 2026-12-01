@@ -522,6 +522,17 @@ export class JouerUnTour {
         //  l'ordinaire. Et `vie.ts` attend exactement cette clé pour
         //  écrire « a capturé Vivaldaim chromatique ».
         ...(etat.sauvage.chromatique === true ? { chromatique: true } : {}),
+        //  LE SEXE ET LE TALENT SUIVENT LE MÊME CHEMIN (0086). Le sexe
+        //  compte double : `cloturer_le_sujet` lit `charge->>'sexe'`
+        //  DEPUIS LA 0001, et personne ne posait cette clé — donc tous
+        //  les Pokémon capturés avaient un sexe nul. La colonne
+        //  attendait depuis le premier jour qu'on la remplisse.
+        ...(etat.sauvage.sexe !== undefined && etat.sauvage.sexe !== "inconnu"
+          ? { sexe: etat.sauvage.sexe }
+          : {}),
+        ...(typeof etat.sauvage.talentId === "number" && etat.sauvage.talentId > 0
+          ? { talentId: etat.sauvage.talentId }
+          : {}),
       });
       return { evenements, tour: { ...tour, fin: null } };
     }

@@ -56,7 +56,7 @@ import { fouiller } from "../domaine/fouille.ts";
 import { conditionDeLaZone, estLaNuit, tempsDuJour } from "../domaine/meteo.ts";
 import { tirerUneRencontre } from "../domaine/rencontre.ts";
 import { estUneDemandeDeCombat, type JouerUnTour } from "./jouer-un-tour.ts";
-import type { Defis } from "./ports.ts";
+import type { Defis, TraitsDesEspeces } from "./ports.ts";
 import type {
   ActionLue,
   Combats,
@@ -125,6 +125,15 @@ export class LireLesNouveauxMessages {
     //  « accepter » sont notés dans le journal et rien ne se passe —
     //  ce qui est le comportement d'avant la 0060.
     private readonly defis: Defis | null = null,
+    //  ── LES TRAITS D'ESPÈCE, FACULTATIFS POUR LA MÊME RAISON ───────
+    //
+    //  Même motif que `defis` juste au-dessus : une dizaine de tests
+    //  construisent cette classe, et rendre le port obligatoire les
+    //  aurait tous fait échouer sur une dépendance dont ils n'ont que
+    //  faire. Sans lui, le sexe sort « inconnu » et le talent `0` —
+    //  c'est-à-dire le comportement d'avant le 1er décembre, où la
+    //  colonne `pokemon.sexe` existait sans que rien ne l'écrive.
+    private readonly traits: TraitsDesEspeces | null = null,
   ) {}
 
   /**
@@ -399,7 +408,12 @@ export class LireLesNouveauxMessages {
     //  valeur de la suite ; sans second tirage, le suffixe n'a plus
     //  d'objet. **Fixée à la seconde où le joueur poste, elle rend la
     //  rencontre rejouable à l'identique des années plus tard.**
-    const rencontre = tirerUneRencontre(table, String(lue.messageId));
+    //  LES TRAITS SONT CHARGÉS AVANT LE TIRAGE, parce que le domaine ne
+    //  fait pas d'attente : `tirerUneRencontre` appelle une fonction
+    //  synchrone. Les deux fichiers ne sont lus qu'une fois par passage.
+    const lesTraits = this.traits === null ? undefined : await this.traits.pourLeTirage()
+      .catch(() => undefined);
+    const rencontre = tirerUneRencontre(table, String(lue.messageId), lesTraits);
 
     //  ── ET LE COMBAT S'OUVRE ICI, PAS AILLEURS ───────────────────────
     //
@@ -431,6 +445,13 @@ export class LireLesNouveauxMessages {
       //  L'ÉCLAT VIENT DU TIRAGE, et il descend jusqu'à la ligne du
       //  combat. La base ne le recalcule pas : elle constate.
       chromatique: rencontre.chromatique,
+      //  LE SEXE ET LE TALENT DESCENDENT PAR LE MÊME CHEMIN (0086), et
+      //  pour la même raison : ils sont décidés une fois, à la
+      //  rencontre, et tout le reste les constate. C'est ce qui fait
+      //  qu'un Pokémon capturé garde le sexe et le talent qu'il avait
+      //  en face — et pas un second tirage qui en ferait un autre.
+      sexe: rencontre.sexe,
+      ...(rencontre.talentId > 0 ? { talentId: rencontre.talentId } : {}),
     });
     //  `COMBAT_EN_COURS` : le joueur a cliqué pendant qu'un combat
     //  tournait dans le même sujet. Ce n'est pas une panne, et la

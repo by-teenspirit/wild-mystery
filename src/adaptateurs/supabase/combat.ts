@@ -137,6 +137,18 @@ export function lireUneCarte(brut: unknown): RencontreEnAttente {
       pvMax: typeof sv.pvMax === "number" ? sv.pvMax : null,
       attaque: nombre(sv, "attaque", "sauvage"),
       defense: nombre(sv, "defense", "sauvage"),
+      //  ── LE SEXE ET LE TALENT, LUS SANS EXIGENCE (0086) ──────────
+      //
+      //  Les cartes mises en file avant la 0086 ne les portent pas, et
+      //  une carte à moitié lue ne doit pas partir sur le forum — mais
+      //  une carte REFUSÉE pour un sexe absent ne partirait pas du
+      //  tout. Entre « une infobulle sans sa ligne » et « pas de carte
+      //  de rencontre », le choix est vite fait.
+      sexe: sv.sexe === "m" || sv.sexe === "f" ? sv.sexe : null,
+      talentId: typeof sv.talentId === "number" && Number.isInteger(sv.talentId) &&
+          sv.talentId > 0
+        ? sv.talentId
+        : null,
     },
     combattant,
   };
@@ -330,6 +342,18 @@ export class CombatsSupabase implements Combats {
         //  pendant ce laps de temps, pour une information dont
         //  l'absence veut simplement dire « non ».
         chromatique: (o.sauvage as Record<string, unknown>).chromatique === true,
+        //  ── LE SEXE ET LE TALENT, LUS AVEC LA MÊME INDULGENCE ──────
+        //
+        //  Même raison, mot pour mot : la clé manque tant que la base
+        //  n'a pas la 0086. Une lecture exigeante arrêterait toutes
+        //  les captures pendant le déploiement, pour une information
+        //  dont l'absence veut dire « on ne sait pas ».
+        sexe: ((v) => v === "m" || v === "f" ? v : "inconnu")(
+          (o.sauvage as Record<string, unknown>).sexe,
+        ),
+        talentId: ((v) => typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null)(
+          (o.sauvage as Record<string, unknown>).talentId,
+        ),
       },
       combattant: o.combattant === null || o.combattant === undefined ? null : {
         ...lireUnCombattant(o.combattant, "combattant"),
@@ -370,6 +394,8 @@ export class CombatsSupabase implements Combats {
     readonly especeId: number;
     readonly niveau: number;
     readonly chromatique?: boolean;
+    readonly sexe?: "m" | "f" | "inconnu";
+    readonly talentId?: number;
   }): Promise<OuvertureDeCombat> {
     const nom = "ouvrir_un_combat";
     const recu = await this.appeler(nom, c);

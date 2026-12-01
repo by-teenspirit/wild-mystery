@@ -423,6 +423,30 @@ export type CapaciteEnJeu = {
   readonly precision: number;
 };
 
+/** De quoi tirer le sexe et le talent d'un Pokémon sauvage.
+ *
+ *  ── POURQUOI UN PORT, POUR DEUX FICHIERS QUI NE CHANGENT JAMAIS ────
+ *
+ *  Parce que le domaine ne lit pas de fichier, et que la fonction Edge
+ *  les lit par le réseau tandis que les tests les lisent sur le disque
+ *  — ou pas du tout. C'est exactement ce que fait déjà
+ *  `TableDesTypesEnJeu` pour la table d'efficacité.
+ *
+ *  `pourLeTirage` REND UNE FONCTION SYNCHRONE, et c'est l'essentiel de
+ *  sa forme : `tirerUneRencontre` n'attend rien, donc le chargement se
+ *  fait avant, une fois par passage. */
+export type TraitsDesEspeces = {
+  pourLeTirage(): Promise<
+    (especeId: number) => {
+      readonly tauxDeGenre: number;
+      readonly talents: readonly number[];
+    } | null
+  >;
+  /** Le nom d'un talent, pour l'infobulle. Chaîne vide quand on ne l'a
+   *  pas : la base ne garde que l'identifiant. */
+  nomDuTalent(id: number): Promise<string>;
+};
+
 export type CombattantEnJeu = {
   readonly nom: string;
   readonly niveau: number;
@@ -492,6 +516,18 @@ export type CombatEnCours = {
      *  pour que la ligne `capture` du registre puisse le porter : un
      *  chromatique capturé reste chromatique dans la boîte. */
     readonly chromatique?: boolean;
+    /** Son sexe, tiré au même moment (0086), et il remonte pour la
+     *  même raison : `cloturer_le_sujet` lit `charge->>'sexe'` depuis
+     *  la 0001, et personne ne posait cette clé. */
+    readonly sexe?: "m" | "f" | "inconnu";
+    /** Son talent, par son identifiant. Il remonte aussi jusqu'à la
+     *  ligne `capture` : un Pokémon capturé garde le talent qu'il
+     *  avait en face. */
+    readonly talentId?: number | null;
+    /** Le NOM du talent, retrouvé dans `data/talents.json` par la
+     *  relève. La base ne garde que l'identifiant ; c'est ce nom que
+     *  l'infobulle montre. */
+    readonly talent?: string | null;
   };
   readonly combattant:
     | (CombattantEnJeu & {
@@ -564,6 +600,12 @@ export interface Combats {
      *  Facultatif : la base a un défaut à `false`, parce que la relève
      *  et la base ne se déploient pas à la même seconde. */
     readonly chromatique?: boolean;
+    /** Son sexe, tiré à la rencontre (0086). Même raison d'être
+     *  facultatif que `chromatique` : la base a un défaut. */
+    readonly sexe?: "m" | "f" | "inconnu";
+    /** Son talent, par son identifiant PokéAPI. `0` ou absent quand on
+     *  ne sait pas — et alors la base garde `null`. */
+    readonly talentId?: number;
   }): Promise<OuvertureDeCombat>;
 
   /** Remet la carte du combat ouvert de ce sujet dans la file.
@@ -704,6 +746,12 @@ export type RencontreEnAttente = {
     readonly pvMax: number | null;
     readonly attaque: number;
     readonly defense: number;
+    /** Son sexe, tiré à la rencontre (0086). Absent sur les cartes
+     *  mises en file avant cette migration. */
+    readonly sexe?: "m" | "f" | "inconnu" | null;
+    /** Son talent, par son identifiant. La relève en retrouve le nom
+     *  dans `data/talents.json` avant d'écrire la carte. */
+    readonly talentId?: number | null;
   };
   /** `null` quand l'équipe est vide — planche 99 §5.3. */
   readonly combattant: {

@@ -28,7 +28,9 @@ import type {
   CartesDeRencontreEnAttente,
   JournalDeReleve,
   PosteurSurForum,
+  RencontreEnAttente,
   Signataire,
+  TraitsDesEspeces,
 } from "./ports.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { redigerLaCarte } from "./carte-de-rencontre.ts";
@@ -70,7 +72,26 @@ export class PosterLesRencontres {
      *  qui la tient, du réglage `WM_RACINE_DONNEES`. */
     private readonly racine: string,
     private readonly combien = 10,
+    /** De quoi nommer le talent du sauvage (0086).
+     *
+     *  FACULTATIF, comme partout ailleurs où ce port entre : une
+     *  dizaine de tests construisent cette classe. Sans lui, la bulle
+     *  n'a pas sa ligne de talent — elle n'a pas de ligne fausse. */
+    private readonly traits: TraitsDesEspeces | null = null,
   ) {}
+
+  /** Le nom du talent du sauvage, ou rien.
+   *
+   *  ON NE LAISSE PAS UNE LECTURE DE FICHIER ARRÊTER UNE CARTE. Si
+   *  `data/talents.json` est injoignable, la carte part sans sa ligne
+   *  de talent : c'est une information de moins, pas une rencontre
+   *  perdue. */
+  private async nomDuTalent(carte: RencontreEnAttente): Promise<string | null> {
+    const id = carte.sauvage.talentId;
+    if (this.traits === null || typeof id !== "number" || id <= 0) return null;
+    const nom = await this.traits.nomDuTalent(id).catch(() => "");
+    return nom === "" ? null : nom;
+  }
 
   async executer(): Promise<RencontresDuPassage> {
     const publiees: CartePubliee[] = [];
@@ -89,7 +110,7 @@ export class PosterLesRencontres {
         const messageId = await this.forum.repondre(
           carte.sujetId,
           carte.mentionne,
-          redigerLaCarte(carte, this.racine),
+          redigerLaCarte(carte, this.racine, await this.nomDuTalent(carte)),
           code,
         );
         await this.file.postee(carte.combatId, messageId);

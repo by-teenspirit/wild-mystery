@@ -19,6 +19,14 @@ export type Evenement =
     /** Décidé à la rencontre. Absent sur l'immense majorité des
      *  lignes — on ne l'écrit que quand il est vrai. */
     readonly chromatique?: boolean;
+    /** Son sexe, décidé à la rencontre aussi (0086). Absent quand
+     *  l'espèce n'en a pas — `cloturer_le_sujet` lit cette clé depuis
+     *  la 0001, et la base garde alors `null`, ce qui est juste pour
+     *  Métamorph. */
+    readonly sexe?: "m" | "f";
+    /** Son talent, par son identifiant PokéAPI. Absent quand on ne le
+     *  sait pas, et la colonne reste nulle. */
+    readonly talentId?: number;
   }
   | { readonly type: "xp"; readonly pokemonId: string; readonly gain: number }
   | { readonly type: "objet_utilise"; readonly objetId: number; readonly quantite: number }
@@ -52,6 +60,12 @@ export type Effets = {
     readonly especeId: number;
     readonly niveau: number;
     readonly chromatique?: boolean;
+    /** Son sexe, décidé à la rencontre (0086). Absent quand l'espèce
+     *  n'en a pas, et la colonne reste nulle — ce qui est juste pour
+     *  Métamorph. */
+    readonly sexe?: "m" | "f";
+    /** Son talent, par son identifiant PokéAPI. */
+    readonly talentId?: number;
   }[];
   readonly xpParPokemon: ReadonlyMap<string, number>;
   readonly objetsConsommes: ReadonlyMap<number, number>;
@@ -135,7 +149,13 @@ function rejouer(
   const ajoutes = new Map<number, number>();
   const xp = new Map<string, number>();
   const croisees: number[] = [];
-  const captures: { especeId: number; niveau: number; chromatique?: boolean }[] = [];
+  const captures: {
+    especeId: number;
+    niveau: number;
+    chromatique?: boolean;
+    sexe?: "m" | "f";
+    talentId?: number;
+  }[] = [];
   const manques: Manque[] = [];
   let pokedollars = 0;
 
@@ -152,6 +172,11 @@ function rejouer(
           especeId: e.especeId,
           niveau: e.niveau,
           ...(e.chromatique === true ? { chromatique: true } : {}),
+          //  LE SEXE ET LE TALENT SUIVENT POUR LA MÊME RAISON : un
+          //  Pokémon capturé est un individu. Son sexe ne se retire pas
+          //  au sort dans la boîte, il se recopie de la rencontre.
+          ...(e.sexe !== undefined ? { sexe: e.sexe } : {}),
+          ...(e.talentId !== undefined && e.talentId > 0 ? { talentId: e.talentId } : {}),
         });
         break;
 

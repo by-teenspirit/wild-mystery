@@ -26,7 +26,12 @@ export class LigneIllisible extends Error {
 
 export type Colonnes = {
   readonly type: Evenement["type"];
-  readonly charge: Record<string, number | string>;
+  //  `boolean` EST ENTRÉ AVEC `chromatique` (1er décembre) : la colonne
+  //  est du `jsonb`, et un vrai booléen s'y range comme un nombre. Le
+  //  noter `1` aurait marché côté SQL — `('1')::boolean` est vrai —
+  //  mais `charge->>'chromatique'` aurait rendu « 1 » à qui le relit à
+  //  la main dans un litige.
+  readonly charge: Record<string, number | string | boolean>;
 };
 
 /** L'événement, découpé en ses deux colonnes. Le `switch` est exhaustif
@@ -37,9 +42,30 @@ export function versColonnes(evenement: Evenement): Colonnes {
     case "croise":
       return { type: "croise", charge: { especeId: evenement.especeId } };
     case "capture":
+      //  ── LES CLÉS FACULTATIVES SONT LE PIÈGE DE CE FICHIER ────────
+      //
+      //  Son en-tête le dit : « une clé mal orthographiée ici ne casse
+      //  rien, elle fait juste disparaître une capture ». Et il y a
+      //  pire qu'une faute de frappe — une clé QU'ON OUBLIE D'ÉCRIRE.
+      //  `chromatique` était dans l'événement du domaine depuis la
+      //  0070 et n'était pas recopié ici : la charge sortait sans lui,
+      //  donc un chromatique capturé perdait son éclat entre le combat
+      //  et la boîte.
+      //
+      //  Les trois sont donc écrites, et SEULEMENT quand elles valent
+      //  quelque chose : une clé `null` sur chaque capture alourdirait
+      //  le registre pour dire l'ordinaire.
       return {
         type: "capture",
-        charge: { especeId: evenement.especeId, niveau: evenement.niveau },
+        charge: {
+          especeId: evenement.especeId,
+          niveau: evenement.niveau,
+          ...(evenement.chromatique === true ? { chromatique: true } : {}),
+          ...(evenement.sexe !== undefined ? { sexe: evenement.sexe } : {}),
+          ...(evenement.talentId !== undefined && evenement.talentId > 0
+            ? { talentId: evenement.talentId }
+            : {}),
+        },
       };
     case "xp":
       return { type: "xp", charge: { pokemonId: evenement.pokemonId, gain: evenement.gain } };
@@ -85,6 +111,24 @@ export function depuisColonnes(type: string, charge: unknown): Evenement {
         type,
         especeId: nombre(c, "especeId", type),
         niveau: nombre(c, "niveau", type),
+        //  ── CE QUI MANQUAIT AU RETOUR ────────────────────────────
+        //
+        //  `chromatique` partait dans la charge depuis… aujourd'hui, et
+        //  ne revenait pas : l'aller ne l'écrivait pas non plus. Donc
+        //  depuis la 0070, le 23 novembre, AUCUN chromatique capturé
+        //  n'arrivait chromatique dans la boîte — la clôture lit
+        //  `effets->'captures'`, et les effets se calculent sur ce que
+        //  CE fichier rend. L'éclat se perdait entre le combat et la
+        //  boîte, sans un mot.
+        //
+        //  LES TROIS SONT FACULTATIVES ET LUES AVEC PRÉCAUTION : une
+        //  ligne écrite avant aujourd'hui ne les porte pas, et une
+        //  ligne illisible ne doit pas faire perdre la capture entière.
+        ...(c.chromatique === true || c.chromatique === 1 ? { chromatique: true } : {}),
+        ...(c.sexe === "m" || c.sexe === "f" ? { sexe: c.sexe } : {}),
+        ...(typeof c.talentId === "number" && Number.isInteger(c.talentId) && c.talentId > 0
+          ? { talentId: c.talentId }
+          : {}),
       };
     case "xp":
       return { type, pokemonId: texte(c, "pokemonId", type), gain: nombre(c, "gain", type) };

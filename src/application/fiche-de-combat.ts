@@ -108,6 +108,12 @@ export type Combattant = {
   readonly pvMax?: number | null;
   readonly attaque?: number | null;
   readonly defense?: number | null;
+  /** Son sexe (0086). « inconnu » ou absent pour les espèces qui n'en
+   *  ont pas, et la bulle ne montre alors rien. */
+  readonly sexe?: "m" | "f" | "inconnu" | null;
+  /** Le NOM de son talent, déjà retrouvé par la relève dans
+   *  `data/talents.json` : la base ne garde que l'identifiant. */
+  readonly talent?: string | null;
 };
 
 /** Le nom affiché : le surnom s'il y en a un, l'espèce entre
@@ -266,6 +272,42 @@ function infobulle(c: Combattant, nom: string): string | null {
     morceaux.push(`<span class="wm-infobulle__niveau">Niv. ${c.niveau}</span>`);
   }
   morceaux.push("</span>");
+
+  //  ── LE SEXE ET LE TALENT (1er décembre) ─────────────────────────
+  //
+  //  « Dans l'infobulle générale des pokémons, notamment quand tu
+  //  affiches une rencontre : il faut afficher aussi le talent du
+  //  pokémon, son sexe. »
+  //
+  //  SOUS LE NOM ET AU-DESSUS DES TYPES, parce que c'est de l'identité
+  //  et pas de la statistique : on lit « Absol · ♀ · Pression » comme
+  //  une seule phrase, puis les types, puis les chiffres.
+  //
+  //  CE QU'ON NE SAIT PAS NE S'ÉCRIT PAS. Un « ? » à la place du sexe
+  //  d'un Métamorph dirait qu'il en a un qu'on ignore ; il n'en a pas.
+  //  Une ligne absente dit la même chose sans se tromper.
+  const signes: string[] = [];
+  if (c.sexe === "m" || c.sexe === "f") {
+    //  LE SIGNE SE VOIT, LE MOT S'ENTEND. Un lecteur d'écran dit
+    //  « ordinal masculin » pour ♂ ; `aria-label` le remplace par le
+    //  mot. Un `<span>` caché aurait fait la même chose au prix d'une
+    //  classe utilitaire de plus dans la feuille — `role="tooltip"`
+    //  est déjà là deux lignes plus haut, donc les attributs ARIA
+    //  passent dans un message.
+    signes.push(
+      `<span class="wm-infobulle__sexe" data-wm-sexe="${c.sexe}"` +
+        ` role="img" aria-label="${c.sexe === "f" ? "Femelle" : "Mâle"}">` +
+        `${c.sexe === "f" ? "♀" : "♂"}</span>`,
+    );
+  }
+  if (typeof c.talent === "string" && c.talent.trim() !== "") {
+    signes.push(
+      `<span class="wm-infobulle__talent">${echapper(c.talent.trim())}</span>`,
+    );
+  }
+  if (signes.length > 0) {
+    morceaux.push('<span class="wm-infobulle__signes">', ...signes, "</span>");
+  }
 
   if (c.types !== undefined && c.types.length > 0) {
     morceaux.push('<span class="wm-infobulle__types">');

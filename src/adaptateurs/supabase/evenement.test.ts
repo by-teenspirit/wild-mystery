@@ -100,3 +100,56 @@ Deno.test("le message d'erreur nomme le type et la charge", () => {
   assertEquals(e.message.includes("capture"), true, e.message);
   assertEquals(e.message.includes("215"), true, e.message);
 });
+
+Deno.test("UNE CAPTURE GARDE SON ÉCLAT, SON SEXE ET SON TALENT — ALLER ET RETOUR", () => {
+  //  ── LE DÉFAUT QUE CE TEST AURAIT ATTRAPÉ ──────────────────────────
+  //
+  //  `chromatique` est dans l'événement du domaine depuis la 0070, le
+  //  23 novembre. `versColonnes` ne l'écrivait pas et `depuisColonnes`
+  //  ne le lisait pas : la charge sortait sans lui, et comme la clôture
+  //  calcule ses effets sur ce que `depuisColonnes` rend, AUCUN
+  //  chromatique capturé n'arrivait chromatique dans la boîte.
+  //
+  //  L'en-tête du fichier promettait « le trajet est vérifié dans les
+  //  DEUX sens, pour les six variantes » — et c'était vrai des clés
+  //  obligatoires seulement. Les facultatives passaient à travers.
+  const complet: Evenement = {
+    type: "capture",
+    especeId: 359,
+    niveau: 20,
+    chromatique: true,
+    sexe: "f",
+    talentId: 46,
+  };
+  assertEquals(depuisColonnes("capture", versColonnes(complet).charge), complet);
+
+  //  ET UNE CAPTURE ORDINAIRE NE PORTE AUCUNE DES TROIS : une clé
+  //  `false` ou `null` sur chaque ligne alourdirait le registre pour
+  //  dire l'ordinaire.
+  const simple: Evenement = { type: "capture", especeId: 25, niveau: 7 };
+  assertEquals(Object.keys(versColonnes(simple).charge).sort(), ["especeId", "niveau"]);
+  assertEquals(depuisColonnes("capture", versColonnes(simple).charge), simple);
+});
+
+Deno.test("UNE LIGNE ÉCRITE AVANT AUJOURD'HUI SE RELIT SANS PERDRE LA CAPTURE", () => {
+  //  Les lignes déjà en base ne portent ni sexe ni talent, et certaines
+  //  portent peut-être un `chromatique` noté `1`. Aucune ne doit faire
+  //  perdre la capture entière.
+  assertEquals(depuisColonnes("capture", { especeId: 43, niveau: 8 }), {
+    type: "capture",
+    especeId: 43,
+    niveau: 8,
+  });
+  assertEquals(depuisColonnes("capture", { especeId: 43, niveau: 8, chromatique: 1 }), {
+    type: "capture",
+    especeId: 43,
+    niveau: 8,
+    chromatique: true,
+  });
+  //  ET CE QU'ON NE COMPREND PAS EST ÉCARTÉ, pas deviné : un sexe
+  //  « oui » ou un talent `-3` ne devient pas un individu bancal.
+  assertEquals(
+    depuisColonnes("capture", { especeId: 43, niveau: 8, sexe: "oui", talentId: -3 }),
+    { type: "capture", especeId: 43, niveau: 8 },
+  );
+});

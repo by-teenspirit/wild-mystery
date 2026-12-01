@@ -185,6 +185,23 @@
   --wm-pokemon-obscur-fond:    #4a3a63;
   --wm-pokemon-obscur-texte:   #fffbf7;
 
+  /*  ── LE SEXE, DANS UNE INFOBULLE ─────────────────────────────────
+
+      « Il faut afficher aussi le talent du pokémon, son sexe » —
+      1er décembre. Deux teintes, et PAS celles des jeux : le rose et
+      le bleu de Pokémon sont posés sur du blanc, et l'infobulle a un
+      fond sombre. On garde l'écart entre les deux sans leur
+      saturation, pour qu'ils tiennent le contraste sur ce fond-là.
+
+      `infobulle-doux` EST LE GRIS DE SON TEXTE SECONDAIRE, celui du
+      nom du talent : il était écrit en dur dans la feuille, et un
+      jeton manquant au milieu d'une déclaration la rend invalide —
+      c'est ce qui avait effacé le bandeau des cartes dresseur le
+      18 novembre.  */
+  --wm-sexe-femelle:           #e9a0bd;
+  --wm-sexe-male:              #8fc4e8;
+  --wm-infobulle-doux:         #d8cabd;
+
   /*  ── LES SIX GROUPES ─────────────────────────────────────────────
 
       Callista a donné cinq teintes le 9 octobre : Reshiram C9902F,
@@ -379,6 +396,15 @@ body.wm-sombre {
   --wm-pokemon-pur-texte:      #f2e4d8;
   --wm-pokemon-obscur-fond:    #605080;
   --wm-pokemon-obscur-texte:   #f2e4d8;
+
+  /*  L'INFOBULLE EST DÉJÀ SOMBRE DANS LES DEUX THÈMES, donc les trois
+      teintes ne bougent pas. Elles sont reprises ici quand même : le
+      garde-fou n° 15 veut chaque jeton dans les deux blocs, et un
+      jeton présent d'un seul côté se perd le jour où le thème sombre
+      redéfinit son voisin.  */
+  --wm-sexe-femelle:           #e9a0bd;
+  --wm-sexe-male:              #8fc4e8;
+  --wm-infobulle-doux:         #d8cabd;
 
   --wm-groupe-hardi-fond:       #1e2f38;
   --wm-groupe-hardi-texte:      #59a4cf;

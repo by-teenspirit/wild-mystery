@@ -1504,6 +1504,50 @@
     Ici le type n'a donc pas sa couleur : il a son NOM, sur une
     pastille translucide comme le niveau. La planche les dessine
     exactement ainsi. Le nom reste écrit, ce qui est la règle. */
+/*  ── LE SEXE ET LE TALENT ──────────────────────────────────────────
+
+    « Dans l'infobulle générale des pokémons […] il faut afficher aussi
+    le talent du pokémon, son sexe » — 1er décembre.
+
+    AU-DESSUS DES TYPES ET SOUS LE NOM, parce que c'est de l'identité
+    et pas de la statistique : « Absol · ♀ · Pression » se lit comme
+    une seule phrase.
+
+    LE SIGNE PORTE SA COULEUR, ET ELLE N'EST PAS CELLE DES JEUX. Le
+    bleu et le rose de Pokémon ne tiennent pas sur le fond sombre de la
+    bulle ; on garde l'écart entre les deux sans leur saturation. */
+#modernbb .wm-infobulle__signes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+  align-items: center;
+}
+
+#modernbb .wm-infobulle__sexe {
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  /*  `line-height: 1` : ♀ et ♂ portent un jambage très différent, et
+      sans ça les deux signes ne s'alignent pas sur la même ligne que
+      le talent à côté. */
+  line-height: 1;
+}
+
+#modernbb .wm-infobulle__sexe[data-wm-sexe="f"] {
+  color: var(--wm-sexe-femelle, #e9a0bd);
+}
+
+#modernbb .wm-infobulle__sexe[data-wm-sexe="m"] {
+  color: var(--wm-sexe-male, #8fc4e8);
+}
+
+#modernbb .wm-infobulle__talent {
+  color: var(--wm-infobulle-doux, #d8cabd);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
 #modernbb .wm-infobulle__types {
   display: flex;
   flex-wrap: wrap;

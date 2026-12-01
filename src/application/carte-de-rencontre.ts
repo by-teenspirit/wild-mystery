@@ -100,6 +100,11 @@ export const APPEL_DUEL = "À toi de frapper, ou de déclarer forfait.";
 export function redigerLaCarte(
   r: RencontreAAnnoncer,
   racine: string,
+  /** Le NOM du talent du sauvage, déjà retrouvé par la relève dans
+   *  `data/talents.json` (0086). Absent quand on ne l'a pas, et la
+   *  bulle ne montre alors pas la ligne — mieux qu'une ligne qui
+   *  dirait « talent n° 46 ». */
+  talent?: string | null,
 ): string {
   const s = r.sauvage;
   //  ── UN DUEL N'EST PAS UNE APPARITION NON PLUS ────────────────────
@@ -156,6 +161,11 @@ export function redigerLaCarte(
       //  le maximum que dans ce cas-là.
       pv: s.pv,
       pvMax: s.pvMax,
+      //  LE SEXE ET LE TALENT (0086). Le nom du talent est résolu par
+      //  la relève avant d'arriver ici : la base ne garde que son
+      //  identifiant, et `data/talents.json` n'est pas une table.
+      sexe: s.sexe ?? null,
+      talent: talent ?? null,
       attaque: s.attaque,
       defense: s.defense,
     },

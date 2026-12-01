@@ -13,6 +13,10 @@
 //  porte DEUX liens `/uN` — l'auteur dans `.topic-author`, le dernier
 //  qui a répondu dans `.lastpost`. Prendre le premier `/uN` de la
 //  ligne donne un sur deux de travers.
+//
+//  COUVERT PAR : outils/repertoire.mjs
+//  Et aussi par `outils/carnet.mjs`, qui l'éprouve sur le décor de
+//  `/f45` — deux liens `/uN` par ligne, comme sur le vrai forum.
 // ════════════════════════════════════════════════════════════════════
 
 /** Les adresses de présentation, par compte de forum.
