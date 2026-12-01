@@ -59,18 +59,17 @@ RENDU = 133
 #  grise, qu'on voit arriver et sur laquelle on ne clique pas.
 SORTIE = R / "pages/repertoire-des-personnages.html"
 
-#  ── LES TROIS FAITS DE LA CARTE ────────────────────────────────────
+#  ── LES CINQ FAITS SONT PASSÉS DANS LE MODULE ──────────────────────
 #
-#  Clé du fichier → intitulé affiché, dans l'ordre de la carte.
+#  `FAITS` vivait ici, et son ordre portait une décision du 12
+#  novembre : le métier était le surtitre, en capitales au-dessus du
+#  nom, et c'est le FACECLAIM qui y est monté — « dans un répertoire de
+#  RPG la question qui vient avant toutes les autres est : avec quel
+#  avatar ? ». Le métier est redescendu parmi les cinq faits.
 #
-#  LE MÉTIER EST DESCENDU ICI le 12 novembre : il était le surtitre, en
-#  capitales au-dessus du nom, et c'est le FACECLAIM qui y monte. Un
-#  surtitre est l'étiquette la plus lue d'une carte après son titre, et
-#  dans un répertoire de RPG la question qui vient avant toutes les
-#  autres est « avec quel avatar ? ». Le métier reste un fait parmi les
-#  cinq, à sa place : on le lit quand on lit la fiche.
-FAITS = [("metier", "Métier"), ("age", "Âge"), ("statut", "Statut"),
-         ("lieu", "Vit à"), ("origine", "De")]
+#  Cette décision est maintenant dans `faitsDuPersonnage`, dans
+#  `src/navigateur/repertoire.ts`, avec le même ordre et les mêmes
+#  intitulés — et son test la garde.
 
 
 def e(s):
@@ -110,6 +109,31 @@ def adresse(u):
     return ""
 
 
+def verifier_les_groupes(personnages, groupes):
+    """Les plaintes sur les groupes inconnus, et rien d'autre.
+
+    ELLE VIENT DE `carte()`, QUI EST PARTIE. La plainte, elle, sert
+    toujours : « on le dit ici et pas dans la page — une pastille sans
+    couleur se croirait cassée ; une plainte à la génération se voit
+    tout de suite et se corrige d'une ligne ».
+
+    Le MODULE applique la même règle sur la carte vivante — clé
+    inconnue, pas de pastille, carte quand même affichée. Mais lui ne
+    peut rien dire à personne : une phrase d'avertissement sur une page
+    de jeu ne sert qu'au développeur. C'est donc ici qu'on la dit.
+    """
+    plaintes = []
+    for p in personnages:
+        nom = (p.get("nom") or "").strip()
+        if nom == "":
+            plaintes.append("un personnage sans nom — il ne sera pas affiché")
+            continue
+        cle = (p.get("groupe") or "").strip().lower()
+        if cle != "" and groupes.get(cle, "") == "":
+            plaintes.append(f"{nom} : groupe « {cle} » inconnu — pas de pastille")
+    return plaintes
+
+
 def lire_les_groupes():
     """Les six clés de groupe et leurs noms, depuis leur seule source.
 
@@ -121,116 +145,28 @@ def lire_les_groupes():
     return {g["cle"]: g["nom"] for g in d["groupes"]}
 
 
-def carte(p, groupes, plaintes):
-    """Le HTML d'une carte. Rend `None` pour un personnage sans nom."""
-    nom = (p.get("nom") or "").strip()
-    if nom == "":
-        #  SANS NOM, RIEN À MONTRER. Une carte muette dans une grille
-        #  se lit comme une erreur de la page, pas comme une donnée
-        #  qui manque.
-        plaintes.append("un personnage sans nom — il ne sera pas affiché")
-        return None
-
-    cle = (p.get("groupe") or "").strip().lower()
-    groupe = groupes.get(cle, "")
-    if cle != "" and groupe == "":
-        #  ON LE DIT ICI ET PAS DANS LA PAGE. Une pastille sans
-        #  couleur se croirait cassée ; une plainte à la génération se
-        #  voit tout de suite et se corrige d'une ligne.
-        plaintes.append(f"{nom} : groupe « {cle} » inconnu — pas de pastille")
-
-    #  LE CARACTÈRE N'EST PLUS AFFICHÉ SUR LA CARTE — « la description
-    #  que tu rajoutes en dessous, elle est inutile », 13 novembre. Il
-    #  RESTE dans le fichier et dans le texte cherchable juste en
-    #  dessous : chercher « têtue » doit continuer de trouver qui l'est,
-    #  et le jour où on veut le remontrer, la donnée est là.
-    #
-    #  LE TEXTE CHERCHABLE EST PRÉPARÉ UNE FOIS. Sur cent cartes, le
-    #  recomposer à chaque frappe se sent ; et l'ordre des champs n'a
-    #  aucune importance puisqu'on y cherche des mots.
-    cherche = sans_accent(" ".join(
-        str(p.get(k) or "") for k in
-        ("nom", "metier", "caractere", "faceclaim", "lieu", "origine", "statut")
-    ))
-
-    faits = "".join(
-        f'\n            <li class="wm-repertoire__fait">'
-        f'<span class="wm-repertoire__cle">{e(mot)}</span>'
-        f"<span>{e(p[k])}</span></li>"
-        for k, mot in FAITS if (p.get(k) or "").strip() != ""
-    )
-    #  LE FILET APPARTIENT AU PIED, PAS AU FACECLAIM. Il séparait les
-    #  faits du bas de carte en vivant sur la ligne « Avatar · … » —
-    #  donc une carte sans faceclaim perdait le filet avec lui, et ses
-    #  deux boutons se collaient aux trois faits. La classe se pose
-    #  sur le PREMIER des deux blocs, quel qu'il soit.
-    liens = "".join(
-        f'\n            <li><a class="wm-repertoire__lien" href="{e(adresse(p[k]))}">'
-        f"{mot}</a></li>"
-        for k, mot in (("presentation", "Présentation"), ("liens", "Liens"))
-        if adresse(p.get(k)) != ""
-    )
-
-    #  LE PORTRAIT MANQUANT LAISSE UN CADRE VIDE, pas une silhouette
-    #  inventée : on voit ce qui manque. `loading="lazy"` parce qu'un
-    #  répertoire de cent personnages, c'est cent images.
-    image = (
-        f'<img class="wm-repertoire__portrait" src="{e(adresse(p.get("avatar")))}"'
-        f' alt="" loading="lazy" />'
-        if adresse(p.get("avatar")) != ""
-        else '<span class="wm-repertoire__portrait wm-repertoire__portrait--vide"'
-             ' aria-hidden="true"></span>'
-    )
-    #  LA PASTILLE EST DANS LE CADRE, pas à côté : elle se pose en
-    #  `absolute`, et son coin haut-droit est celui de l'IMAGE. Sœur du
-    #  cadre, elle se serait accrochée au premier parent positionné —
-    #  la colonne d'annexe — et serait partie en haut de la page.
-    pastille = (
-        f'<p class="wm-repertoire__groupe wm-groupe--{e(cle)}">{e(groupe)}</p>'
-        if groupe != "" else ""
-    )
-
-    #  LE FACECLAIM EST MONTÉ EN SURTITRE, à la place du métier. Il
-    #  n'est donc plus au pied de la carte, et le filet du pied revient
-    #  aux boutons — seuls occupants de cette zone désormais.
-    #  ── LE NOM MÈNE AU COMPTE ────────────────────────────────────
-    #
-    #  « Et si je clique sur le pseudo / le nom du perso, je peux voir
-    #  son compte » — 13 novembre. Le profil du forum est la page qui
-    #  dit tout le reste : les messages, la date d'inscription, les
-    #  champs qu'on n'a pas recopiés ici.
-    #
-    #  LE TITRE RESTE UN TITRE quand l'adresse manque. Un `h2` qui
-    #  devient un lien vide, ou qui pointe sur « # », promet un clic
-    #  qui ne mène nulle part — et sur une carte, c'est le mot qu'on
-    #  vise en premier.
-    profil = adresse(p.get("profil"))
-    titre = (
-        f'<a class="wm-repertoire__vers-compte" href="{e(profil)}">{e(nom)}</a>'
-        if profil != "" else e(nom)
-    )
-
-    a_un_fc = (p.get("faceclaim") or "").strip() != ""
-
-    #  LES QUATRE ATTRIBUTS QUE LE MODULE RELIT. `data-wm-cherche` est
-    #  le dernier parce qu'il est le plus long : les trois autres
-    #  restent lisibles à l'inspecteur.
-    return f"""
-        <li class="wm-repertoire__carte"
-            data-wm-groupe="{e(groupe)}"
-            data-wm-lieu="{e(p.get('lieu'))}"
-            data-wm-origine="{e(p.get('origine'))}"
-            data-wm-statut="{e(p.get('statut'))}"
-            data-wm-cherche="{e(cherche)}">
-          <div class="wm-repertoire__cadre">{image}{pastille}</div>
-          <div class="wm-repertoire__dedans">
-            {f'<p class="wm-repertoire__fc">{e(p["faceclaim"])}</p>' if a_un_fc else ''}
-            <h2 class="wm-repertoire__nom">{titre}</h2>
-            {f'<ul class="wm-repertoire__faits">{faits}</ul>' if faits else ''}
-            {f'<ul class="wm-repertoire__liens wm-repertoire__pied">{liens}</ul>'
-             if liens else ''}
-          </div>
-        </li>"""
+#  ── `carte()` EST PARTIE LE 1er DÉCEMBRE ─────────────────────────────
+#
+#  « Pourquoi quand j'ajoute un personnage dans "Valider un personnage"
+#  dans la DB, le répertoire ne s'actualise pas ? »
+#
+#  Parce que les cartes venaient d'ici. Depuis la 0083, la fonction
+#  publique `repertoire()` rend les personnages validés et
+#  `module-repertoire` construit les cartes dans la page. Cet outil ne
+#  sert plus qu'à l'ENVELOPPE et aux BOTTINS — la colonne de gauche, qui
+#  liste aussi les faceclaims des personnages du jeu et les
+#  réservations, et qui n'est donc pas dans `joueur`.
+#
+#  GARDER `carte()` « pour le contrôle de non-divergence » aurait été un
+#  mensonge : les deux cartes DIFFÈRENT maintenant par décision. La
+#  recherche par caractère est partie avec elle — « on s'en passe »,
+#  1er décembre : la base ne porte pas le caractère, et la fiche de
+#  présentation ne le donne qu'en prose longue, où chercher « têtue »
+#  trouverait tout et n'importe quoi.
+#
+#  La carte vivante est dans `carteDuPersonnage`, dans
+#  `src/adaptateurs/navigateur/module-repertoire.ts`, et c'est
+#  `outils/repertoire.mjs` qui la mesure sur une vraie page.
 
 
 GABARIT = """<!-- ═══════════════════════════════════════════════════════════════════
@@ -292,11 +228,15 @@ GABARIT = """<!-- ════════════════════�
 </html>
 """
 
-RIEN = """      <p class="wm-repertoire__rien">
-        Le répertoire attend ses premières fiches. Les personnages validés
-        s'écrivent dans <code>data/repertoire.json</code>, et cette page se
-        refait d'une commande.
-      </p>"""
+#  `RIEN` EST PARTI AVEC LES CARTES, 1er décembre. Il disait « les
+#  personnages validés s'écrivent dans data/repertoire.json », ce qui
+#  n'est plus vrai : ils s'écrivent dans la base, par
+#  `valider_le_personnage`. Et ce texte-là parlait au DÉVELOPPEUR, sur
+#  une page que lisent les joueurs.
+#
+#  Ce que la grille porte maintenant est un mot pour le LECTEUR — « les
+#  personnages se chargent… » —, remplacé par `direLEtat` dès que le
+#  script sait où il en est : chargé, en panne, ou vraiment vide.
 
 
 def empreinte(fragment):
@@ -479,16 +419,43 @@ def main(source=None, sortie=None):
     groupes = lire_les_groupes()
     plaintes = []
 
-    cartes = [c for c in (carte(p, groupes, plaintes) for p in d["personnages"])
-              if c is not None]
+    #  ── LES CARTES NE SONT PLUS ÉCRITES ICI, 1er décembre ──────────
+    #
+    #  « Pourquoi quand j'ajoute un personnage dans "Valider un
+    #  personnage" dans la DB, le répertoire ne s'actualise pas ? »
+    #
+    #  Parce qu'elles venaient d'ici. La page se mettait bien à jour
+    #  toute seule, mais depuis `repertoire-contenu.json` — un fichier
+    #  du dépôt, qui ne change qu'avec un passage de cet outil et un
+    #  push. La boucle était donc « un commit par validation », et
+    #  c'est exactement ce qui avait été écarté le 30 novembre.
+    #
+    #  Depuis la 0083, la fonction publique `repertoire()` rend les
+    #  personnages validés, et `module-repertoire` construit les cartes
+    #  dans la page. Cet outil ne sert plus qu'à l'enveloppe et aux
+    #  BOTTINS — la colonne de gauche, qui liste aussi les faceclaims
+    #  des personnages du jeu et les réservations, et qui n'est donc
+    #  pas dans `joueur`.
+    #
+    #  LA PAGE PART DONC AVEC UNE GRILLE VIDE. Décision du 1er
+    #  décembre, et son coût est accepté : sans JavaScript, ou si
+    #  Supabase ne répond pas, il n'y a pas de personnages à montrer.
+    #  Ce que la grille porte alors est un MOT, pas le vide — c'est
+    #  `direLEtat` qui le remplace, et la page collée en porte déjà un
+    #  pour le cas où le script lui-même n'arrive pas.
+    #
+    #  `groupes` SERT ENCORE, aux bottins : ils rangent les faceclaims
+    #  par clan, et une clé inconnue s'y signale comme avant.
+    plaintes += verifier_les_groupes(d["personnages"], groupes)
 
     #  LA GRILLE EST UNE LISTE, pas une suite de `div` : c'en est une,
     #  et un lecteur d'écran annonce alors « liste de douze éléments »
     #  avant de les parcourir.
     contenu = (
-        f'      <ul class="wm-repertoire__grille" data-wm-repertoire>'
-        f'{"".join(cartes)}\n      </ul>'
-        if cartes else RIEN
+        '      <ul class="wm-repertoire__grille" data-wm-repertoire>'
+        '<li class="wm-repertoire__etat" data-wm-repertoire-etat="charge"'
+        ' aria-live="polite">Les personnages se chargent\u2026</li>'
+        '\n      </ul>'
     )
 
     colonne = bottins(d["personnages"])
@@ -499,12 +466,9 @@ def main(source=None, sortie=None):
         f'<nav data-wm-empreinte="{empreinte(colonne)}" class="wm-annexe__sommaire wm-bottins"',
         1,
     ) if colonne != "" else ""
-    contenu = contenu.replace(
-        "<ul class=\"wm-repertoire__grille\" data-wm-repertoire>",
-        f'<ul data-wm-empreinte="{empreinte(contenu)}" '
-        'class="wm-repertoire__grille" data-wm-repertoire>',
-        1,
-    )
+    #  PAS D'EMPREINTE SUR LA GRILLE : elle servait à ne pas remplacer
+    #  une grille identique, et plus rien ne la remplace. Les bottins
+    #  gardent la leur, pour la même raison qu'avant.
     page = GABARIT.format(
         tete=(METAS + f"\n  <title>{e(d['titre'])} — Wild Mystery</title>\n"
               + FEUILLES).format(pages=PAGES),
@@ -552,15 +516,29 @@ def main(source=None, sortie=None):
     #  chaque passage — un outil de vérification qui abîme ce qu'il
     #  vérifie.
     ou = (pathlib.Path(sortie).parent if contenu_a_cote else R / "data")
+    #  ── PLUS DE `grille` DANS CE FICHIER, 1er décembre ─────────────
+    #
+    #  Il en portait une, et c'est par elle que la page se mettait à
+    #  jour sans être recollée. Mais une grille servie par Pages ne
+    #  change qu'avec un passage de cet outil et un push : la boucle
+    #  était « un commit par validation ».
+    #
+    #  Les cartes viennent de la base (0083). Ce fichier ne porte donc
+    #  plus que les BOTTINS — qui, eux, ne sont pas dans `joueur` :
+    #  ils listent aussi les faceclaims des personnages du jeu et les
+    #  réservations.
+    #
+    #  `remplacerLeRepertoire` cherche les deux clés et saute celle qui
+    #  manque : rien à changer de son côté.
     (ou / "repertoire-contenu.json").write_text(
-        json.dumps({"bottins": colonne, "grille": contenu}, ensure_ascii=False),
+        json.dumps({"bottins": colonne}, ensure_ascii=False),
         encoding="utf-8",
     )
     for p in plaintes:
         print(f"  ⚠ {p}")
-    print(f"  {pathlib.Path(sortie).name} — {len(cartes)} personnage(s), {len(page)} caractères")
-    if len(cartes) == 0:
-        print("     (la liste est vide : la page le dit, plutôt qu'une grille blanche)")
+    print(f"  {pathlib.Path(sortie).name} — {len(page)} caractères, grille vide")
+    print(f"     les cartes viennent de la base (0083) ; {len(d['personnages'])} "
+          "personnage(s) dans data/ ne servent plus qu'aux bottins")
     #  LE MUR DE FORUMACTIF. L'éditeur s'arrête à 128 000 caractères et
     #  refuse EN SILENCE : on alerte à 120 000, comme le garde-fou 33.
     if len(page) > 120_000:

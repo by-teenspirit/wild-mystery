@@ -485,6 +485,36 @@
               <span class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
             </div>
           </div>
+
+          <!--  ── POSTER SA TRAINER CARD ───────────────────────────────
+
+                « On peut pas plutôt avoir le bouton ici : "Poster ma
+                Trainer Card" » — 1er décembre.
+
+                UN LIEN, ET PAS UN BOUTON À NOUS. Le carnet est une page
+                HTML : il n'y a pas d'éditeur dedans, donc rien à
+                remplir ici. Un bouton n'aurait su que copier dans le
+                presse-papier, et il aurait fallu aller coller ailleurs.
+
+                ET ÇA RESTE UN SEUL CLIC. Le `#wm-carte` dit à
+                `module-carte-a-coller` d'écrire le code dès l'arrivée :
+                on part du carnet, on atterrit sur un éditeur déjà
+                rempli, on relit, on envoie. Le joueur clique, le script
+                écrit, le joueur envoie — la règle ne bouge pas.
+
+                `target` ET `rel` : le carnet reste ouvert derrière, et
+                `noopener` parce qu'une page ouverte garderait sinon une
+                poignée sur celle-ci.
+                ───────────────────────────────────────────────────── -->
+          <div class="wm-carnet__poster-carte">
+            <a class="wm-carnet__bouton wm-carnet__bouton--plein"
+               href="/post?f=45&amp;mode=newtopic#wm-carte"
+               target="_blank" rel="noopener"
+               data-wm-carnet-poster-carte>Poster ma Trainer Card</a>
+            <p class="wm-carnet__bloc-dit">Elle se remplit toute seule
+            ensuite : équipe, badges, pokédollars, Pokédex. Rien à
+            actualiser.</p>
+          </div>
         </div>
 
         <div class="wm-carnet__bloc">

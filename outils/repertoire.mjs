@@ -425,6 +425,61 @@ const CONTENU_COLLE = JSON.parse(
   readFileSync(`${DOSSIER}/repertoire-contenu.json`, "utf8"),
 );
 
+/*  ── CE QUE `repertoire()` REND, DEPUIS LES MÊMES DONNÉES ──────────
+
+    Les cartes ne sont plus dans la page collée : depuis la 0083 elles
+    viennent de la base, et `module-repertoire` les construit.
+
+    LA RÉPONSE EST DÉRIVÉE DE `ESSAI`, et c'est tout l'intérêt : les
+    contrôles qui suivent mesuraient les cartes du GÉNÉRATEUR, ils
+    mesurent maintenant celles du MODULE — sur les mêmes quarante
+    personnages. Si les deux cartes divergent, ce fichier le dit.
+
+    `age` DEVIENT `naissance` et `lieu` devient `lieuDeVie` : ce sont
+    les noms des colonnes de `joueur`, pas ceux de l'ancien fichier. */
+const REPONSE_REPERTOIRE = ESSAI.personnages.map((p) => ({
+  forumUserId: Number(/^\/u(\d+)/.exec(p.profil ?? "")?.[1] ?? 0),
+  nom: p.nom,
+  groupe: p.groupe ?? "",
+  avatar: p.avatar ?? "",
+  faceclaim: p.faceclaim ?? "",
+  metier: p.metier ?? "",
+  statut: p.statut ?? "",
+  lieuDeVie: p.lieu ?? "",
+  origine: p.origine ?? "",
+  naissance: p.age ?? "",
+}));
+
+/*  LA SECTION DES PRÉSENTATIONS VALIDÉES, telle que Forumactif la
+    rend. DEUX LIENS `/uN` PAR LIGNE, et c'est le piège mesuré sur
+    `/f49` le 1er décembre : celui qui a OUVERT le sujet est dans
+    `.topic-author`, celui du dernier message dans `.lastpost`. Ici le
+    dernier message est d'un AUTRE compte, exprès — prendre « le
+    premier lien de la ligne » ferait mener la carte à la fiche de
+    celui qui a répondu. */
+const sectionDuForum = (clef) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body>
+<ul class="topiclist topics">
+${
+    ESSAI.personnages.filter((p) => (p[clef] ?? "") !== "").map((p) => `
+  <li class="row row2"><dl class="icon"><dd class="dterm">
+    <div class="topic-title-container"><h2 class="topic-title">
+      <a class="topictitle" href="${p[clef]}?x=1#15000">${p.nom}</a>
+    </h2></div>
+    <span class="topic-author"><a href="${p.profil}">${p.nom}</a></span>
+  </dd><dd class="lastpost"><span class="lastpost-infos">
+    <strong><a class="gensmall" href="/u999">Quelqu'un d'autre</a></strong>
+  </span></dd></dl></li>`).join("")
+  }
+</ul></body></html>`;
+
+/*  LES DEUX SECTIONS : les présentations validées, et les pré-liens.
+    AUCUN DES DEUX BOUTONS N'EST EN BASE — ni la présentation, ni la
+    fiche de liens —, et le script les apparie par le compte qui a
+    OUVERT le sujet, dans `.topic-author`. */
+const SECTION_F49 = sectionDuForum("presentation");
+const SECTION_F6 = sectionDuForum("liens");
+
 let passes = 0;
 const soucis = [];
 function ok(quoi, vrai, detail) {
@@ -439,7 +494,17 @@ function ok(quoi, vrai, detail) {
 
 async function ouvrir(
   nav,
-  { avecScript = true, largeur = 1440, theme = undefined, servi = undefined } = {},
+  {
+    avecScript = true,
+    largeur = 1440,
+    theme = undefined,
+    servi = undefined,
+    //  `base` : ce que `repertoire()` rend. `undefined` = la liste
+    //  dérivée d'ESSAI, `null` = un refus, `[]` = personne.
+    base = undefined,
+    //  `f49` : la section des présentations répond, ou non.
+    f49 = true,
+  } = {},
 ) {
   const p = await nav.newPage({
     viewport: { width: largeur, height: 1000 },
@@ -467,7 +532,40 @@ async function ouvrir(
   await p.route("**/*", (r) => {
     const u = r.request().url();
     const rendre = (type, corps) => r.fulfill({ contentType: type, body: corps });
-    if (/\/repertoire$/.test(u)) return rendre("text/html; charset=utf-8", PAGE);
+    //  ── LA PAGE, ET PAS L'APPEL À LA BASE ──────────────────────
+    //
+    //  Ce motif était `/\/repertoire$/`, et il attrapait AUSSI
+    //  `…/rest/v1/rpc/repertoire` — qui finit par les mêmes lettres.
+    //  L'appel recevait donc la page HTML, `reponse.json()` échouait,
+    //  et le module concluait « aucun personnage validé ». Une heure
+    //  pour un motif trop large.
+    if (u === "https://exemple.test/repertoire") {
+      return rendre("text/html; charset=utf-8", PAGE);
+    }
+    //  ── LA BASE, ET LA SECTION DES PRÉSENTATIONS ───────────────
+    //
+    //  `base` est ce que `repertoire()` rend : la liste, une liste
+    //  vide, ou un refus quand on veut éprouver la page sans réseau.
+    if (/\/rpc\/repertoire$/.test(u)) {
+      if (base === null) return r.fulfill({ status: 503, body: "" });
+      return rendre("application/json", JSON.stringify(base ?? REPONSE_REPERTOIRE));
+    }
+    if (/\/data\/supabase\.json$/.test(u)) {
+      return rendre("application/json", lire("data/supabase.json"));
+    }
+    if (/\/data\/groupes\.json$/.test(u)) {
+      return rendre("application/json", lire("data/groupes.json"));
+    }
+    if (/presentations-validees$/.test(u)) {
+      return f49
+        ? rendre("text/html; charset=utf-8", SECTION_F49)
+        : r.fulfill({ status: 503, body: "" });
+    }
+    if (/pre-liens$/.test(u)) {
+      return f49
+        ? rendre("text/html; charset=utf-8", SECTION_F6)
+        : r.fulfill({ status: 503, body: "" });
+    }
     if (/jetons\.css$/.test(u)) return rendre("text/css", lire("panneau-admin/jetons.css"));
     if (/wild-mystery\.css$/.test(u)) return rendre("text/css", lire("css/wild-mystery.css"));
     if (/\/js\/annexes\.js$/.test(u)) {
@@ -509,6 +607,22 @@ async function ouvrir(
   });
 
   await p.goto("https://exemple.test/repertoire", { waitUntil: "domcontentloaded" });
+  //  ── ON ATTEND LES CARTES, ET PLUS SEULEMENT LA PAGE ─────────────
+  //
+  //  Elles arrivent par le réseau depuis la 0083. Sans cette attente,
+  //  tous les contrôles ci-dessous mesureraient la grille d'attente —
+  //  et passeraient au vert en comptant zéro carte si on les écrivait
+  //  à l'envers.
+  if (avecScript) {
+    await p.waitForFunction(
+      () =>
+        document.querySelector("[data-wm-repertoire] .wm-repertoire__carte") !== null ||
+        document.querySelector("[data-wm-repertoire-etat]")?.getAttribute(
+            "data-wm-repertoire-etat",
+          ) !== "charge",
+      { timeout: 6000 },
+    ).catch(() => {});
+  }
   return p;
 }
 
@@ -668,22 +782,49 @@ ok(
   DIT.trim(),
 );
 ok(
-  `et il annonce les ${TOUS.length} personnages`,
-  new RegExp(`${TOUS.length} personnage\\(s\\)`).test(DIT),
+  "et il dit que la grille part vide, les cartes venant de la base",
+  /grille vide/.test(DIT) &&
+    new RegExp(`${TOUS.length} personnage\\(s\\) dans data/`).test(DIT),
   DIT.trim(),
 );
 
 // ════════════════════════════════════════════════════════════════════
 //  1 · SANS LE SCRIPT
 // ════════════════════════════════════════════════════════════════════
-console.log("\n── sans JavaScript : tout le monde est là ──");
+//  ── CE CONTRÔLE A CHANGÉ DE VÉRITÉ LE 1er DÉCEMBRE ──────────────
+//
+//  Il s'appelait « sans JavaScript : tout le monde est là », et c'était
+//  vrai : les quarante cartes étaient écrites dans la page.
+//
+//  Décision du 1er décembre : LA PAGE PART VIDE. Les cartes viennent de
+//  la base (0083), parce que l'alternative était un commit et un
+//  collage par validation. Sans JavaScript, il n'y a donc plus de
+//  personnages — et ce coût a été pesé et accepté.
+//
+//  CE QUI RESTE GARDÉ ICI, ET QUI COMPTE PLUS QU'AVANT : la page n'est
+//  JAMAIS BLANCHE. Une grille vide sans un mot se lit comme « il n'y a
+//  personne sur ce forum », ce qui est faux et décourageant pour qui
+//  arrive. Et les bottins, eux, sont toujours dans la page : la colonne
+//  de gauche ne vient pas de `joueur`.
+console.log("\n── sans JavaScript : la page dit où elle en est ──");
 {
   const p = await ouvrir(nav, { avecScript: false });
   const vu = await p.evaluate(regarder);
+  const etat = await p.evaluate(() => {
+    const e = document.querySelector("[data-wm-repertoire-etat]");
+    return e === null ? null : {
+      etat: e.getAttribute("data-wm-repertoire-etat"),
+      mot: (e.textContent ?? "").trim(),
+      vu: e.getBoundingClientRect().height > 0,
+      poli: e.getAttribute("aria-live"),
+    };
+  });
+  ok("la grille est vide de cartes", vu.cartes.length === 0, vu.cartes.length);
   ok(
-    `les ${TOUS.length} cartes sont dans la page et visibles`,
-    vu.cartes.length === TOUS.length && vu.cartes.every((c) => c.vue),
-    vu.cartes.map((c) => [c.nom, c.vue]),
+    "mais elle DIT qu'elle charge, et ça se voit",
+    etat !== null && etat.etat === "charge" && etat.vu === true &&
+      /se chargent/i.test(etat.mot) && etat.poli === "polite",
+    etat,
   );
   //  LA BARRE EST POSÉE PAR LE SCRIPT, JAMAIS ÉCRITE DANS LA PAGE.
   //  Écrite, un filtre cacherait des personnages que rien ne pourrait
@@ -710,6 +851,38 @@ console.log("\n── sans JavaScript : tout le monde est là ──");
 console.log("\n── avec le script ──");
 const p = await ouvrir(nav);
 await p.waitForTimeout(300);
+
+//  ── PAS DE CARTES : ON LE DIT, ON NE PLANTE PAS ───────────────────
+//
+//  Tout ce qui suit mesure des cartes. Sans elles, le premier contrôle
+//  tombe et le deuxième lève un `TypeError` sur `menus[0].choix` — la
+//  tâche échoue, mais sur un message qui ne dit pas ce qui manque.
+//
+//  Depuis le 1er décembre les cartes viennent du RÉSEAU (0083), donc
+//  « zéro carte » n'est plus un cas absurde : un module débranché, une
+//  route oubliée, une réponse mal formée. Autant le nommer.
+{
+  const combien = await p.evaluate(() =>
+    document.querySelectorAll(".wm-repertoire__carte").length
+  );
+  if (combien === 0) {
+    const etat = await p.evaluate(() =>
+      document.querySelector("[data-wm-repertoire-etat]")?.getAttribute(
+        "data-wm-repertoire-etat",
+      ) ?? "aucun"
+    );
+    console.log(
+      `\n   ✗ AUCUNE CARTE DANS LA GRILLE (état « ${etat} »).\n` +
+        "     Les cartes viennent de `repertoire()` depuis la 0083 :\n" +
+        "     vérifie que `poserLesPersonnages` est bien appelée dans\n" +
+        "     `js/annexes.ts`, et que le paquet a été reconstruit.\n" +
+        "     Rien de ce qui suit ne peut être mesuré.",
+    );
+    await nav.close();
+    Deno.exit(1);
+  }
+}
+
 {
   const vu = await p.evaluate(regarder);
   ok("la barre se pose : un champ, des menus, un bouton", vu.champ && vu.vider, vu);
@@ -830,12 +1003,27 @@ await p.fill(".wm-repertoire__saisie", "lumirande");
   );
 }
 
+//  ── LA RECHERCHE PAR CARACTÈRE EST PARTIE, 1er décembre ───────────
+//
+//  Elle trouvait « bourru » et rendait Bo Ferrand : le texte cherchable
+//  du générateur portait le CARACTÈRE du personnage, même s'il n'était
+//  plus affiché depuis le 13 novembre — « chercher têtue doit continuer
+//  de trouver qui l'est ».
+//
+//  Les cartes viennent de la base, et la base ne porte pas le
+//  caractère. Trois sorties ont été posées : une colonne de plus à
+//  remplir à chaque validation, lire la prose de la fiche (où chercher
+//  « têtue » trouverait tout et n'importe quoi), ou s'en passer.
+//
+//  « ON S'EN PASSE. » C'est le choix, et ce contrôle le garde : il
+//  vérifie maintenant que la recherche ne trouve RIEN sur un mot de
+//  caractère, pour que personne ne croie plus tard que ça marche.
 await p.fill(".wm-repertoire__saisie", "bourru");
 {
   const vu = await vuesApres("recherche par caractère");
   ok(
-    "la recherche trouve encore par description, qui n'est plus affichée",
-    JSON.stringify(vu.noms) === JSON.stringify(["Bo Ferrand"]),
+    "la recherche par caractère ne trouve plus rien — la base ne le porte pas",
+    vu.noms.length === 0 && vu.annonce === "Aucun personnage ne correspond",
     vu,
   );
 }
@@ -973,35 +1161,136 @@ console.log("\n── les bottins ──");
 //  3 ter · LA PAGE SE MET À JOUR SANS ÊTRE RECOLLÉE
 // ════════════════════════════════════════════════════════════════════
 //
-//  « On pourrait avoir plusieurs personnes à valider par semaine. » Le
-//  même contenu est servi par Pages, et le script le pose au
-//  chargement. Ce qu'on éprouve ici, c'est les TROIS cas — le contenu
-//  frais arrive, le réseau se tait, le fichier est abîmé — parce que
-//  les deux derniers sont ceux qui transforment une commodité en page
-//  blanche.
+//  « On pourrait avoir plusieurs personnes à valider par semaine. »
+//
+//  ── CE BLOC A CHANGÉ DE SOURCE LE 1er DÉCEMBRE ───────────────────
+//
+//  Il éprouvait la mise à jour depuis `repertoire-contenu.json`, servi
+//  par Pages. Elle marchait — mais ce fichier ne change qu'avec un
+//  `python3 outils/repertoire.py` et un push, donc la boucle était
+//  « un commit par validation ». C'est exactement la question du jour :
+//  « pourquoi quand j'ajoute un personnage dans la DB, le répertoire ne
+//  s'actualise pas ? »
+//
+//  Les cartes viennent maintenant de `repertoire()` (0083). Ce qui
+//  s'éprouve ici est donc la MÊME promesse depuis la base : un
+//  personnage validé apparaît sans que personne recolle rien. Et les
+//  trois cas qui comptent restent les trois mêmes — la réponse arrive,
+//  le réseau se tait, la réponse est abîmée —, parce que les deux
+//  derniers sont ceux qui transforment une commodité en page blanche.
+//
+//  LES BOTTINS, EUX, VIENNENT TOUJOURS DU FICHIER : ils listent aussi
+//  les faceclaims des personnages du jeu et les réservations, qui ne
+//  sont pas dans `joueur`. Leur mise à jour est éprouvée plus bas.
 console.log("\n── la mise à jour sans recollage ──");
 {
-  //  Un personnage de plus, généré par le MÊME outil : c'est ce que
-  //  Pages servirait le lendemain d'une validation.
-  const demain = {
-    ...ESSAI,
-    personnages: [...ESSAI.personnages, {
-      nom: "Nouvelle Venue",
-      groupe: "doux",
-      metier: "Apicultrice",
-      caractere: "Arrivée hier.",
-      lieu: "Lumirandé",
-      age: "22 ans",
-      origine: "Hoenn",
-      faceclaim: "Zendaya",
-      liens: "",
-      presentation: "",
-      avatar: "",
-      statut: "Célibataire",
-      profil: "/u999",
-    }],
-  };
-  writeFileSync(`${DOSSIER}/demain.json`, JSON.stringify(demain), "utf8");
+  //  UN PERSONNAGE DE PLUS, comme la base le rendrait le lendemain
+  //  d'une validation.
+  const demain = [...REPONSE_REPERTOIRE, {
+    forumUserId: 999,
+    nom: "Nouvelle Venue",
+    groupe: "doux",
+    avatar: "",
+    faceclaim: "Zendaya",
+    metier: "Apicultrice",
+    statut: "Célibataire",
+    lieuDeVie: "Lumirandé",
+    origine: "Hoenn",
+    naissance: "22 ans",
+  }];
+
+  const q = await ouvrir(nav, { base: demain });
+  const vu = await q.evaluate(regarder);
+  ok(
+    "un personnage validé depuis apparaît sans qu'on recolle la page",
+    vu.cartes.some((c) => c.nom === "Nouvelle Venue") &&
+      vu.cartes.length === TOUS.length + 1,
+    { cartes: vu.cartes.length, attendu: TOUS.length + 1 },
+  );
+  //  LA BARRE EST POSÉE APRÈS LES CARTES, pas avant : posée avant,
+  //  « Hoenn » ne serait pas au menu et le compteur annoncerait un
+  //  personnage de moins.
+  ok(
+    "ses valeurs entrent dans les menus et dans le compte",
+    vu.menus[2].choix.includes("Hoenn") &&
+      vu.annonce === `${TOUS.length + 1} personnages`,
+    { origines: vu.menus[2].choix, annonce: vu.annonce },
+  );
+  await q.close();
+}
+{
+  //  LE RÉSEAU SE TAIT. Il n'y a plus de cartes collées derrière :
+  //  la page le DIT, et c'est tout ce qu'elle peut faire d'honnête.
+  //  Une grille vide muette se lirait « il n'y a personne ici ».
+  const q = await ouvrir(nav, { base: null });
+  const vu = await q.evaluate(regarder);
+  const etat = await q.evaluate(() => {
+    const e = document.querySelector("[data-wm-repertoire-etat]");
+    return e === null ? null : {
+      etat: e.getAttribute("data-wm-repertoire-etat"),
+      mot: (e.textContent ?? "").trim(),
+      vu: e.getBoundingClientRect().height > 0,
+    };
+  });
+  ok(
+    "si la base ne répond pas, la page le dit au lieu de rester blanche",
+    vu.cartes.length === 0 && etat !== null && etat.etat === "panne" &&
+      etat.vu === true && /pas pu être chargée/i.test(etat.mot),
+    { cartes: vu.cartes.length, etat },
+  );
+  //  ET PAS DE BARRE AU-DESSUS DE RIEN : « un bouton n'a le droit de
+  //  cacher que ce qu'il peut remontrer », et il n'y a rien à cacher.
+  ok("et elle ne pose pas de barre sur une grille vide", !vu.champ, vu);
+  await q.close();
+}
+{
+  //  UNE RÉPONSE ABÎMÉE N'EST PAS UNE PANNE, et les deux ne se disent
+  //  pas pareil. Ce qui n'est pas une liste de personnages lisibles
+  //  revient à « personne », pas à « réessaie ».
+  const q = await ouvrir(nav, { base: [{ nom: "" }, 42, null] });
+  const vu = await q.evaluate(regarder);
+  const etat = await q.evaluate(() =>
+    document.querySelector("[data-wm-repertoire-etat]")?.getAttribute(
+      "data-wm-repertoire-etat",
+    ) ?? null
+  );
+  ok(
+    "une réponse abîmée ne met pas de carte vide dans la grille",
+    vu.cartes.length === 0 && etat === "vide",
+    { cartes: vu.cartes.length, etat },
+  );
+  await q.close();
+}
+{
+  //  ── LES BOTTINS, EUX, VIENNENT TOUJOURS DU FICHIER ─────────────
+  //
+  //  Et la garde de `poserLesSousOnglets` sert encore : une colonne
+  //  remplacée perd ses onglets, et sans la garde qui saute les
+  //  groupes déjà posés elle en prendrait une seconde barre.
+  //  LE FICHIER DU LENDEMAIN, pour les bottins : un prénom de plus,
+  //  qui doit apparaître dans la colonne de gauche.
+  writeFileSync(
+    `${DOSSIER}/demain.json`,
+    JSON.stringify({
+      ...ESSAI,
+      personnages: [...ESSAI.personnages, {
+        nom: "Nouvelle Venue",
+        groupe: "doux",
+        metier: "Apicultrice",
+        caractere: "Arrivée hier.",
+        lieu: "Lumirandé",
+        age: "22 ans",
+        origine: "Hoenn",
+        faceclaim: "Zendaya",
+        liens: "",
+        presentation: "",
+        avatar: "",
+        statut: "Célibataire",
+        profil: "/u999",
+      }],
+    }),
+    "utf8",
+  );
   const g = await new Deno.Command("python3", {
     args: [
       `${R}outils/repertoire.py`,
@@ -1015,33 +1304,17 @@ console.log("\n── la mise à jour sans recollage ──");
   }).output();
   ok("l'outil écrit le contenu à servir à côté de la page", g.success);
   const frais = JSON.parse(readFileSync(`${DOSSIER}/repertoire-contenu.json`, "utf8"));
+  //  IL NE PORTE PLUS DE GRILLE DU TOUT : c'est ce qui dit que les
+  //  cartes ne passent plus par là.
   ok(
-    "et ce contenu est bien celui du lendemain, pas celui qu'on a collé",
-    frais.grille !== CONTENU_COLLE.grille && frais.bottins !== CONTENU_COLLE.bottins,
+    "et il ne porte que les bottins, plus aucune grille",
+    frais.grille === undefined && typeof frais.bottins === "string" &&
+      frais.bottins !== CONTENU_COLLE.bottins,
+    { clefs: Object.keys(frais) },
   );
 
   const q = await ouvrir(nav, { servi: frais });
-  await q.waitForTimeout(400);
-  const vu = await q.evaluate(regarder);
   const b2 = await q.evaluate(regarderLesBottins);
-  ok(
-    "la page collée affiche le personnage validé depuis, sans avoir été recollée",
-    vu.cartes.some((c) => c.nom === "Nouvelle Venue") &&
-      vu.cartes.length === TOUS.length + 1,
-    { cartes: vu.cartes.length, attendu: TOUS.length + 1 },
-  );
-  //  LA BARRE EST POSÉE SUR LE CONTENU FRAIS, pas sur l'ancien : si
-  //  elle arrivait avant, « Hoenn » ne serait pas au menu et le
-  //  compteur annoncerait un personnage de moins.
-  ok(
-    "ses valeurs entrent dans les menus et dans le compte",
-    vu.menus[2].choix.includes("Hoenn") &&
-      vu.annonce === `${TOUS.length + 1} personnages`,
-    { origines: vu.menus[2].choix, annonce: vu.annonce },
-  );
-  //  ET LES BOTTINS SUIVENT, avec leurs onglets reposés : une colonne
-  //  remplacée les perd, et sans la garde de `poserLesSousOnglets`
-  //  elle en prendrait deux.
   ok(
     "les bottins sont refaits, et n'ont qu'une seule barre d'onglets",
     b2.listes.prenoms.some(([x]) => x === "Nouvelle") &&
@@ -1051,69 +1324,24 @@ console.log("\n── la mise à jour sans recollage ──");
         ) === 1,
     { onglets: b2.onglets.map((o) => o.mot) },
   );
-  await q.close();
-}
-{
-  //  ── LE CAS QUI JUSTIFIE LA GARDE ─────────────────────────────
-  //
-  //  Seule la GRILLE change ; les bottins servis sont ceux déjà
-  //  collés. `remplacerLeRepertoire` rend donc vrai — il a remplacé
-  //  quelque chose — et `poserLesSousOnglets` est rappelé sur une
-  //  colonne qui porte DÉJÀ sa barre. Sans la garde qui saute les
-  //  groupes posés, elle en prend une seconde par-dessus.
-  //  La grille change ET son empreinte avec, comme le ferait le vrai
-  //  générateur ; les bottins gardent la leur, donc ils ne bougent pas.
-  const q = await ouvrir(nav, {
-    servi: {
-      grille: CONTENU_COLLE.grille
-        .replace("Ana Vasquez", "Ana Renommée")
-        .replace(/data-wm-empreinte="[a-f0-9]+"/, 'data-wm-empreinte="000000000000"'),
-      bottins: CONTENU_COLLE.bottins,
-    },
-  });
-  await q.waitForTimeout(400);
-  const combien = await q.evaluate(() =>
-    document.querySelectorAll(".wm-bottins .wm-sous-onglets__barre").length
-  );
-  const nom = await q.evaluate(() =>
-    document.querySelector(".wm-repertoire__nom")?.textContent?.trim()
-  );
+  //  ET LA GRILLE N'EST PLUS REMPLACÉE : seuls les bottins le sont.
   ok(
-    "et les bottins inchangés ne sont pas refaits pour rien",
+    "et la grille, elle, n'est pas remplacée par ce fichier",
     JSON.stringify(await q.evaluate(() => globalThis.__remplaces)) ===
-      JSON.stringify(["grille"]),
+      JSON.stringify(["bottins"]),
     await q.evaluate(() => globalThis.__remplaces),
   );
-  ok(
-    "quand seule la grille change, les bottins ne prennent pas une seconde barre",
-    combien === 1 && nom === "Ana Renommée",
-    { barres: combien, premierNom: nom },
-  );
   await q.close();
 }
 {
-  //  LE RÉSEAU SE TAIT : on garde ce qui est collé. C'est le cas qui
-  //  justifie d'avoir gardé les cartes en dur, et il doit rester vrai.
-  const q = await ouvrir(nav, { servi: null });
-  await q.waitForTimeout(400);
-  const vu = await q.evaluate(regarder);
+  //  UN FICHIER ABÎMÉ NE DOIT RIEN EFFACER. Des bottins remplacés par
+  //  « undefined » seraient pires que pas de mise à jour du tout.
+  const q = await ouvrir(nav, { servi: { bottins: null } });
+  const b = await q.evaluate(regarderLesBottins);
   ok(
-    "si Pages ne répond pas, la page collée reste entière et filtrable",
-    vu.cartes.length === TOUS.length && vu.cartes.every((c) => c.vue) && vu.champ,
-    { cartes: vu.cartes.length, champ: vu.champ },
-  );
-  await q.close();
-}
-{
-  //  UN FICHIER ABÎMÉ NE DOIT RIEN EFFACER. Une grille remplacée par
-  //  « undefined » serait pire que pas de mise à jour du tout.
-  const q = await ouvrir(nav, { servi: { grille: 42, bottins: null } });
-  await q.waitForTimeout(400);
-  const vu = await q.evaluate(regarder);
-  ok(
-    "et un contenu abîmé laisse la page tranquille",
-    vu.cartes.length === TOUS.length && vu.champ,
-    { cartes: vu.cartes.length },
+    "et des bottins abîmés laissent la colonne tranquille",
+    b.sections.length === 4,
+    { sections: b.sections.length },
   );
   await q.close();
 }
@@ -1151,15 +1379,30 @@ console.log("\n── la carte ──");
   );
 
   //  LE PIED, C'EST LES BOUTONS, depuis que le faceclaim est monté en
-  //  surtitre : le filet les sépare des faits, sur toutes les cartes.
+  //  surtitre : le filet les sépare des faits.
+  //
+  //  SAUF SUR UNE CARTE SANS BOUTON, et il y en a une : Hana Toriyama
+  //  n'a pas de compte de forum dans le décor d'essai (`profil` vide).
+  //  Les deux boutons sont APPARIÉS par le compte qui a ouvert le sujet
+  //  — décision du 1er décembre —, donc sans compte, rien à apparier.
+  //
+  //  CE CAS N'EXISTE PAS EN BASE : `joueur.forum_user_id` est `not
+  //  null`, et `repertoire()` le rend toujours. Mais le décor le porte
+  //  depuis le 12 novembre pour éprouver le groupe inconnu, et c'est
+  //  bien qu'il montre aussi ce que l'appariement ne peut pas faire.
+  const avecCompte = vu.cartes.filter((c) => c.nom !== "Hana Toriyama");
   ok(
-    "le filet ouvre le pied de chaque carte",
-    vu.cartes.every((c) =>
-      c.filet !== null && c.filet.epais === "1px" &&
-      c.filet.sur === "liens"
+    "le filet ouvre le pied de chaque carte qui a des boutons",
+    avecCompte.every((c) =>
+      c.filet !== null && c.filet.epais === "1px" && c.filet.sur === "liens"
     ),
-    vu.cartes.filter((c) => c.filet === null || c.filet.sur !== "liens")
+    avecCompte.filter((c) => c.filet === null || c.filet.sur !== "liens")
       .map((c) => [c.nom, c.filet]),
+  );
+  ok(
+    "et une carte sans compte n'a ni bouton ni filet — rien à apparier",
+    vu.cartes.find((c) => c.nom === "Hana Toriyama")?.filet === null,
+    vu.cartes.find((c) => c.nom === "Hana Toriyama"),
   );
 
   //  ── CE QUE LA CARTE MET EN AVANT ─────────────────────────────
@@ -1320,8 +1563,33 @@ console.log("\n── la page sans personne ──");
   }).output();
   ok("l'outil accepte une liste vide", g.success);
   const vide = readFileSync(`${DOSSIER}/vide.html`, "utf8");
-  ok("elle dit ce qu'elle attend", /wm-repertoire__rien/.test(vide));
-  ok("et elle n'a pas de grille à filtrer", !/data-wm-repertoire/.test(vide));
+  //  ── CE CONTRÔLE A CHANGÉ DE SENS LE 1er DÉCEMBRE ──────────────
+  //
+  //  La page collée n'a PLUS de cartes du tout : elles viennent de la
+  //  base (0083). Une liste de données vide ne change donc plus rien à
+  //  la page — et le `wm-repertoire__rien` qu'elle portait est parti
+  //  avec `carte()`. Il disait « les personnages validés s'écrivent
+  //  dans data/repertoire.json », ce qui n'est plus vrai, et il
+  //  parlait au développeur sur une page que lisent les joueurs.
+  //
+  //  CE QUI SE GARDE, ET C'EST PLUS FORT : la page porte TOUJOURS sa
+  //  grille et son mot d'attente, même avec zéro personnage dans
+  //  `data/`. C'est ce qui fait qu'elle n'est jamais blanche, et c'est
+  //  le seul garde-fou qui reste contre une page muette.
+  ok(
+    "la page porte sa grille même sans personne dans data/",
+    /data-wm-repertoire\b/.test(vide),
+  );
+  ok(
+    "et elle dit qu'elle charge, plutôt que de rester vide",
+    /data-wm-repertoire-etat="charge"/.test(vide) && /se chargent/.test(vide),
+  );
+  //  ET PLUS AUCUNE CARTE ÉCRITE EN DUR : c'est ce qui dirait que le
+  //  générateur s'est remis à en poser.
+  ok(
+    "et plus aucune carte n'est écrite dans la page",
+    !/wm-repertoire__carte/.test(vide),
+  );
 }
 
 // ── photo ───────────────────────────────────────────────────────────

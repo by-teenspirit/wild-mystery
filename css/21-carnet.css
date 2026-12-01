@@ -3779,3 +3779,33 @@
   cursor: not-allowed;
   opacity: 0.55;
 }
+
+/*  ── POSTER SA TRAINER CARD, DEPUIS « MON JEU » ────────────────────
+
+    « On peut pas plutôt avoir le bouton ici : "Poster ma Trainer
+    Card" » — 1er décembre.
+
+    LE BOUTON D'ABORD, LA PHRASE SOUS LUI. L'inverse se lisait comme
+    une explication dont le bouton serait la conclusion ; ici c'est une
+    action, et ce qu'on en dit vient après.
+
+    LA PHRASE EST LA RÉPONSE À « ET POUR L'ACTUALISER ? ». Sans elle,
+    c'est la première question de qui vient de poster sa carte. */
+#modernbb .wm-carnet__poster-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LA PHRASE PREND CE QUI RESTE, et passe sous le bouton quand il n'y
+    a plus la place — `min-width` pour qu'elle ne se réduise pas à une
+    colonne de deux mots avant de passer à la ligne. */
+#modernbb .wm-carnet__poster-carte > .wm-carnet__bloc-dit {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0;
+}

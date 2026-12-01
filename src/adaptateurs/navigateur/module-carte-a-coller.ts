@@ -30,16 +30,23 @@
 //  finirait par le cliquer tous les lundis pour rien. Même raison pour
 //  une repasse régulière — il n'y a rien à repasser.
 //
-//  ── POURQUOI PAS DEPUIS LE CARNET ───────────────────────────────────
+//  ── ET LE DÉPART EST DANS LE CARNET, 1er décembre ───────────────────
 //
-//  La question posée était « à partir du carnet de bord ». Mais le
-//  carnet est une page HTML : il n'y a pas d'éditeur dedans. Un bouton
-//  là-bas ne pourrait que copier le code dans le presse-papier, et il
-//  faudrait ensuite aller dans `/f45`, cliquer « Nouveau », coller.
-//  Trois gestes au lieu d'un.
+//  « On peut pas plutôt avoir le bouton ici : "Poster ma Trainer Card"
+//  [sur /h17-mon-carnet] ».
 //
-//  Le bouton est donc là où l'on poste, et c'est aussi là qu'on est
-//  quand on a décidé de poster.
+//  Le carnet est une page HTML : il n'y a pas d'éditeur dedans, donc
+//  rien à remplir là-bas. Ce qu'il porte est un LIEN vers
+//  `/post?f=45&mode=newtopic#wm-carte`.
+//
+//  `#wm-carte` EST CE QUI GARDE LE SEUL CLIC. Avec lui, ce module
+//  n'attend pas qu'on appuie : il écrit le code dès l'arrivée. On part
+//  du carnet, on atterrit sur un éditeur déjà rempli, on relit, on
+//  envoie.
+//
+//  SANS LUI, LE BOUTON RESTE UN BOUTON. Quelqu'un qui arrive sur `/f45`
+//  par ses propres moyens n'a pas demandé qu'on lui écrive un message :
+//  il voit le bouton et décide.
 //
 //  ── CE QU'IL SAIT TOUT SEUL, ET CE QU'IL NE DEVINE PAS ──────────────
 //
@@ -62,6 +69,12 @@ import { forumDeLAdresse } from "../../navigateur/tableau-des-rp.ts";
 
 /** La section où les cartes se postent. */
 export const SECTION = 45;
+
+/** Le fragment que le lien du carnet ajoute à l'adresse.
+ *
+ *  C'est lui qui garde le SEUL CLIC : venu du carnet, le code s'écrit
+ *  à l'arrivée. */
+export const DEPUIS_LE_CARNET = "#wm-carte";
 
 /** Le bouton doit-il se montrer ?
  *
@@ -199,7 +212,7 @@ export function poserLeBoutonDeLaCarte(
   resultat.setAttribute("data-wm-carte-resultat", "");
   rangee.append(resultat);
 
-  faire.addEventListener("click", () => {
+  const ecrireLaCarte = (): void => {
     faire.disabled = true;
     void (async () => {
       let liste: ArenePourLaCarte[] = [];
@@ -249,11 +262,23 @@ export function poserLeBoutonDeLaCarte(
           "l'adresse vide de la première image, puis envoie."
         : "Code écrit. Relis-le et envoie.";
     })();
-  });
+  };
+  faire.addEventListener("click", ecrireLaCarte);
 
   const envoi = doc.querySelector<HTMLElement>('input[type="submit"][name="post"]');
   const forme = envoi?.closest("form") ?? doc.querySelector("form");
   if (forme === null) return false;
   forme.before(rangee);
+
+  //  ── VENU DU CARNET : ON ÉCRIT SANS ATTENDRE ─────────────────────
+  //
+  //  Le lien du carnet porte `#wm-carte`. Il dit « j'ai déjà cliqué,
+  //  là-bas » — demander un second clic ici serait exactement le geste
+  //  de trop que ce lien existe pour éviter.
+  //
+  //  `#wm-carte` ET PAS N'IMPORTE QUEL FRAGMENT : Forumactif en pose
+  //  lui-même (`#quick_reply`, `#15739`), et écrire un message parce
+  //  que quelqu'un a suivi une ancre serait une surprise désagréable.
+  if (doc.defaultView?.location.hash === DEPUIS_LE_CARNET) ecrireLaCarte();
   return true;
 }

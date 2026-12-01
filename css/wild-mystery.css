@@ -31944,6 +31944,36 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   opacity: 0.55;
 }
 
+/*  ── POSTER SA TRAINER CARD, DEPUIS « MON JEU » ────────────────────
+
+    « On peut pas plutôt avoir le bouton ici : "Poster ma Trainer
+    Card" » — 1er décembre.
+
+    LE BOUTON D'ABORD, LA PHRASE SOUS LUI. L'inverse se lisait comme
+    une explication dont le bouton serait la conclusion ; ici c'est une
+    action, et ce qu'on en dit vient après.
+
+    LA PHRASE EST LA RÉPONSE À « ET POUR L'ACTUALISER ? ». Sans elle,
+    c'est la première question de qui vient de poster sa carte. */
+#modernbb .wm-carnet__poster-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LA PHRASE PREND CE QUI RESTE, et passe sous le bouton quand il n'y
+    a plus la place — `min-width` pour qu'elle ne se réduise pas à une
+    colonne de deux mots avant de passer à la ligne. */
+#modernbb .wm-carnet__poster-carte > .wm-carnet__bloc-dit {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin: 0;
+}
+
 /* ════════════════════════════════════════════════════════════════════
    22-faune.css — l'annexe de la carte
 
@@ -38149,6 +38179,38 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     blanche qu'on prendrait pour une panne. */
 /*  Même poids à trouver que pour le caractère, et pour la même
     raison : `#modernbb .wm-annexe p` justifierait ce message. */
+/*  ── CE QUE LA GRILLE DIT D'ELLE-MÊME, 1er décembre ───────────────
+
+    Les cartes viennent de la base depuis la 0083, et la page part avec
+    une grille VIDE. Une grille blanche sans un mot se lit comme « il
+    n'y a personne sur ce forum » — ce qui est faux, et décourageant
+    pour qui arrive.
+
+    `li` ET PAS `p` : la grille est une `ul`, et un `p` dedans n'est
+    pas du HTML valide. Il prend donc toute la largeur de la grille
+    plutôt qu'une colonne de carte. */
+#modernbb .wm-annexe li.wm-repertoire__etat {
+  grid-column: 1 / -1;
+  padding: var(--wm-espace-24, 24px);
+  border: 1px dashed var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  list-style: none;
+  text-align: center;
+}
+
+/*  UNE PANNE SE VOIT PLUS QU'UN CHARGEMENT. Les trois états ne
+    s'habillent pas pareil : « ça charge » est une attente, « ça n'a
+    pas chargé » est une information à laquelle on réagit. */
+#modernbb .wm-annexe li.wm-repertoire__etat[data-wm-repertoire-etat="panne"] {
+  border-style: solid;
+  border-color: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
 #modernbb .wm-annexe p.wm-repertoire__rien {
   padding: var(--wm-espace-24, 24px);
   border: 1px dashed var(--wm-bord-fin, #eadacd);

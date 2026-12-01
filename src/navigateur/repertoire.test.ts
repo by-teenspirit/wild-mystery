@@ -11,11 +11,19 @@
 import { assertEquals } from "@std/assert";
 import {
   compte,
+  faitsDuPersonnage,
   type Fiche,
+  ficheDuPersonnage,
   filtrer,
+  groupesDepuis,
   menusAProposer,
+  nomDuGroupe,
+  type PersonnageDuRepertoire,
+  personnagesDepuis,
+  profilDe,
   retenue,
   SANS_FILTRE,
+  texteCherchable,
   valeur,
 } from "./repertoire.ts";
 
@@ -179,4 +187,173 @@ Deno.test("le compte se lit, singulier compris", () => {
   //  Filtrer et ne rien voir doit se distinguer d'une page qui n'a
   //  pas compris la demande.
   assertEquals(compte(0, 12), "Aucun personnage ne correspond");
+});
+
+// ── le répertoire vivant, 1er décembre ──────────────────────────────
+
+const JAKE: PersonnageDuRepertoire = {
+  forumUserId: 4,
+  nom: "Jake Dalziel",
+  groupe: "hardi",
+  avatar: "https://exemple.test/jake.jpg",
+  faceclaim: "Boyd Holbrook",
+  metier: "ranger",
+  statut: "célibataire",
+  lieuDeVie: "Samaragd",
+  origine: "Rhode",
+  naissance: "12 mars 1986 (40 ans)",
+};
+
+const BRUT_JAKE = {
+  forumUserId: 4,
+  nom: "Jake Dalziel",
+  groupe: "hardi",
+  avatar: "https://exemple.test/jake.jpg",
+  faceclaim: "Boyd Holbrook",
+  metier: "ranger",
+  statut: "célibataire",
+  lieuDeVie: "Samaragd",
+  origine: "Rhode",
+  naissance: "12 mars 1986 (40 ans)",
+};
+
+Deno.test("LA RÉPONSE DE repertoire() SE LIT, ET SE MÉFIE DE SA FORME", () => {
+  assertEquals(personnagesDepuis([BRUT_JAKE]), [JAKE]);
+  //  LES CHAMPS ABSENTS DEVIENNENT DES CHAÎNES VIDES, pas `undefined` :
+  //  « tous les autres peuvent manquer, et la carte tient quand même ».
+  assertEquals(personnagesDepuis([{ forumUserId: 5, nom: "Erin" }]), [{
+    forumUserId: 5,
+    nom: "Erin",
+    groupe: "",
+    avatar: "",
+    faceclaim: "",
+    metier: "",
+    statut: "",
+    lieuDeVie: "",
+    origine: "",
+    naissance: "",
+  }]);
+});
+
+Deno.test("UN PERSONNAGE SANS NOM NE S'AFFICHE PAS", () => {
+  //  « Il n'y a rien à montrer » — `data/repertoire.json`. La 0083
+  //  l'écarte déjà en SQL ; on ne s'en remet pas à elle, parce que
+  //  c'est la seule absence qui donnerait une carte vide au milieu de
+  //  la grille.
+  assertEquals(
+    personnagesDepuis([{ nom: "" }, { nom: "   " }, {}, { nom: 42 }, null, "x"]),
+    [],
+  );
+});
+
+Deno.test("UNE RÉPONSE QUI N'EST PAS UNE LISTE NE CASSE RIEN", () => {
+  //  Il n'y a plus de cartes collées derrière pour amortir : une page
+  //  qui planterait ici perdrait TOUT le répertoire.
+  for (const faux of [null, undefined, "", 0, {}, { personnages: [] }]) {
+    assertEquals(personnagesDepuis(faux), [], JSON.stringify(faux));
+  }
+});
+
+Deno.test("LE TEXTE CHERCHABLE EST SANS ACCENT, et porte les six champs", () => {
+  //  « Lumirande » doit trouver « Lumirandé » : personne ne tape les
+  //  accents dans un champ de recherche.
+  const t = texteCherchable(JAKE);
+  assertEquals(t, t.toLowerCase());
+  for (const mot of ["jake", "ranger", "boyd", "samaragd", "rhode", "celibataire"]) {
+    assertEquals(t.includes(mot), true, `« ${mot} » manque dans « ${t} »`);
+  }
+  //  ET L'ACCENT EST BIEN TOMBÉ : « célibataire » s'y cherche sans.
+  assertEquals(t.includes("célibataire"), false, t);
+});
+
+//  LES SIX GROUPES, comme `data/groupes.json` les porte : une CLÉ, et
+//  un NOM. Le menu affiche le nom ; la classe de la pastille prend la
+//  clé.
+const GROUPES = new Map([
+  ["hardi", "Hardi"],
+  ["serieux", "Sérieux"],
+  ["malin", "Malin"],
+  ["doux", "Doux"],
+  ["brave", "Brave"],
+  ["jovial", "Jovial"],
+]);
+
+Deno.test("LE MENU AFFICHE LE NOM DU GROUPE, PAS SA CLÉ", () => {
+  //  Ma première version mettait la clé des deux côtés : le menu
+  //  « Groupe » listait « serieux », sans accent et sans majuscule, et
+  //  la pastille prenait la classe `wm-groupe--Sérieux`, donc aucune
+  //  couleur. Attrapé par `outils/repertoire.mjs`, qui compare les deux
+  //  cartes.
+  assertEquals(nomDuGroupe("serieux", GROUPES), "Sérieux");
+  //  LA CLÉ EST NETTOYÉE : la base peut porter « Hardi » ou « hardi ».
+  assertEquals(nomDuGroupe("  HARDI ", GROUPES), "Hardi");
+  //  UNE CLÉ INCONNUE NE DONNE PAS DE PASTILLE, et la carte reste
+  //  affichée — la règle du générateur. `valider_le_personnage` refuse
+  //  déjà tout groupe hors des six, mais une ligne écrite avant cette
+  //  règle peut encore être en base.
+  assertEquals(nomDuGroupe("fantaisiste", GROUPES), "");
+  assertEquals(nomDuGroupe("", GROUPES), "");
+});
+
+Deno.test("LES SIX GROUPES SE LISENT, ET SE MÉFIENT DE LEUR FORME", () => {
+  assertEquals(groupesDepuis({ groupes: [{ cle: "doux", nom: "Doux" }] }).get("doux"), "Doux");
+  //  Un fichier illisible rend une table vide : pas de pastille, et la
+  //  colonne « Groupe » reste hors des menus. Pas de carte perdue.
+  for (
+    const faux of [null, "", 42, {}, { groupes: "x" }, { groupes: [null, {}, { cle: "a" }] }]
+  ) {
+    assertEquals(groupesDepuis(faux).size, 0, JSON.stringify(faux));
+  }
+});
+
+Deno.test("LES QUATRE CLÉS DU FILTRE SONT DANS LE BON SENS", () => {
+  //  `lieu` EST LE LIEU DE VIE, pas l'origine. Les inverser aurait
+  //  donné deux menus qui marchent et deux qui filtrent de travers, ce
+  //  qui ne se voit qu'en essayant.
+  const f = ficheDuPersonnage(JAKE, GROUPES);
+  assertEquals(f.groupe, "Hardi");
+  assertEquals(f.lieu, "Samaragd");
+  assertEquals(f.origine, "Rhode");
+  assertEquals(f.statut, "célibataire");
+  //  ET ELLE SE FILTRE VRAIMENT, par la fonction qui filtre déjà les
+  //  cartes collées : c'est tout l'objet de passer par `Fiche`.
+  const surLeLieu = (v: string) => ({ ...SANS_FILTRE, menus: new Map([["lieu", v]] as const) });
+  assertEquals(retenue(f, surLeLieu("Samaragd")), true);
+  //  « Rhode » EST SON ORIGINE, PAS SON LIEU DE VIE : le menu du lieu
+  //  ne doit donc pas la retenir. C'est précisément ce que deux clés
+  //  inversées auraient laissé passer.
+  assertEquals(retenue(f, surLeLieu("Rhode")), false);
+  assertEquals(retenue(f, { ...SANS_FILTRE, recherche: "lumirande" }), false);
+  assertEquals(retenue(f, { ...SANS_FILTRE, recherche: "boyd" }), true);
+});
+
+Deno.test("LE NOM MÈNE AU COMPTE, et reste un titre sans numéro", () => {
+  assertEquals(profilDe(JAKE), "/u4");
+  //  « Un lien qui ne mène nulle part est pire que pas de lien » —
+  //  13 novembre.
+  assertEquals(profilDe({ ...JAKE, forumUserId: 0 }), "");
+});
+
+Deno.test("LES FAITS DE LA CARTE, DANS L'ORDRE, ET SANS LES VIDES", () => {
+  assertEquals(faitsDuPersonnage(JAKE).map((f) => f.mot), [
+    "Métier",
+    "Âge",
+    "Statut",
+    "Vit à",
+    "De",
+  ]);
+  //  `naissance` PREND LA PLACE DE `age` : la base porte le texte
+  //  entier, et l'étiquette reste « Âge » parce que c'est ce qu'on
+  //  vient y lire.
+  assertEquals(
+    faitsDuPersonnage(JAKE).find((f) => f.mot === "Âge")?.valeur,
+    "12 mars 1986 (40 ans)",
+  );
+  //  UN RÉPERTOIRE QU'ON REMPLIT PEU À PEU : une carte presque vide
+  //  tient, et n'affiche pas cinq étiquettes sans valeur.
+  assertEquals(
+    faitsDuPersonnage({ ...JAKE, metier: "", naissance: "", statut: "", origine: "" })
+      .map((f) => f.mot),
+    ["Vit à"],
+  );
 });

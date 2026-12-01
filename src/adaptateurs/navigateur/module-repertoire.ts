@@ -37,8 +37,13 @@ import {
   type Colonne,
   compte,
   estUneColonne,
+  faitsDuPersonnage,
   type Fiche,
+  ficheDuPersonnage,
   menusAProposer,
+  type PersonnageDuRepertoire,
+  personnagesDepuis,
+  profilDe,
   retenue,
 } from "../../navigateur/repertoire.ts";
 
@@ -287,4 +292,294 @@ export function rattraperLesPortraits(doc: Document): number {
     else img.addEventListener("error", retomber, { once: true });
   }
   return images.length;
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  LES CARTES VIENNENT DE LA BASE, 1er décembre
+//
+//  « Pourquoi quand j'ajoute un personnage dans "Valider un
+//  personnage" dans la DB, le répertoire des personnages ne
+//  s'actualise pas ? »
+//
+//  Parce que les cartes étaient écrites par `outils/repertoire.py` et
+//  collées. La 0083 ouvre `repertoire()` ; ce qui suit construit les
+//  cartes, et `poserLeRepertoire` pose ensuite sa barre dessus sans
+//  savoir d'où elles viennent.
+//
+//  ── LA PAGE PART VIDE, ET C'EST UN CHOIX ───────────────────────────
+//
+//  Décision du 1er décembre : plus de cartes collées en repli. Le coût
+//  est réel et il est accepté — sans JavaScript, ou si Supabase ne
+//  répond pas, il n'y a pas de personnages à montrer.
+//
+//  CE QUI N'EST PAS ACCEPTABLE, EN REVANCHE, C'EST UNE PAGE BLANCHE
+//  MUETTE. Une grille vide sans un mot se lit comme « il n'y a
+//  personne sur ce forum », ce qui est faux et décourageant pour qui
+//  arrive. La page dit donc toujours où elle en est : elle charge,
+//  elle n'a pas pu charger, ou elle est vraiment vide.
+// ════════════════════════════════════════════════════════════════════
+
+/** Les trois mots que la grille peut dire d'elle-même. */
+const MOTS_DE_LETAT = {
+  charge: "Les personnages se chargent…",
+  panne: "La liste des personnages n'a pas pu être chargée. " +
+    "Recharge la page dans un moment.",
+  vide: "Aucun personnage n'est encore validé.",
+} as const;
+
+export type EtatDuRepertoire = keyof typeof MOTS_DE_LETAT;
+
+/** Les deux sections où les sujets d'un personnage vivent.
+ *
+ *  AUCUNE DES DEUX ADRESSES N'EST EN BASE, et ce n'est pas un oubli :
+ *  `valider_le_personnage` ne les demande pas, et les écrire à la main
+ *  ferait deux champs de plus par validation. Le script les apparie par
+ *  le compte qui a ouvert le sujet. */
+export const SECTION_DES_PRESENTATIONS = "/f49-presentations-validees";
+export const SECTION_DES_PRE_LIENS = "/f6-pre-liens";
+
+/** Dit où en est la grille, à la place des cartes.
+ *
+ *  LE MOT REMPLACE LES CARTES, il ne s'ajoute pas : une grille qui
+ *  dirait « ça charge » au-dessus de cartes déjà là mentirait. */
+export function direLEtat(doc: Document, etat: EtatDuRepertoire): number {
+  let dits = 0;
+  for (const grille of Array.from(doc.querySelectorAll("[data-wm-repertoire]"))) {
+    const mot = elt(doc, "li", "wm-repertoire__etat", MOTS_DE_LETAT[etat]);
+    mot.setAttribute("data-wm-repertoire-etat", etat);
+    //  `polite` ET PAS `assertive` : c'est une information, pas une
+    //  alerte. Un lecteur d'écran l'annonce quand il a fini sa phrase.
+    mot.setAttribute("aria-live", "polite");
+    grille.replaceChildren(mot);
+    dits += 1;
+  }
+  return dits;
+}
+
+/** Les adresses de présentation, par compte de forum.
+ *
+ *  ── LE SCRIPT LES CHERCHE, ET IL NE DEVINE PAS ─────────────────────
+ *
+ *  Décision du 1er décembre : pas de colonne en base, le script
+ *  apparie depuis la section des présentations validées.
+ *
+ *  `.topic-author` EST LE SÉLECTEUR, ET IL A ÉTÉ MESURÉ. Une ligne de
+ *  liste de sujets porte DEUX liens `/uN` : celui qui a ouvert le
+ *  sujet, dans `.topic-author`, et celui du dernier message, dans
+ *  `.lastpost`. Relevé sur `/f49` le 1er décembre — prendre « le
+ *  premier lien de la ligne » aurait marché jusqu'au jour où quelqu'un
+ *  répond à la présentation d'un autre, et la carte aurait alors mené
+ *  à la fiche de celui qui a répondu.
+ *
+ *  DEUX SUJETS POUR UN MÊME COMPTE : AUCUN LIEN. Un compte qui a
+ *  ouvert deux présentations validées ne dit pas laquelle est la
+ *  bonne, et un lien faux est pire que pas de lien — c'est la règle du
+ *  titre de la carte depuis le 13 novembre. */
+export function presentationsParCompte(doc: Document): Map<number, string> {
+  const vues = new Map<number, string | null>();
+  for (const lien of Array.from(doc.querySelectorAll<HTMLAnchorElement>("a.topictitle"))) {
+    const ligne = lien.closest("li.row, tr.row, .row");
+    if (ligne === null) continue;
+    const auteur = ligne.querySelector<HTMLAnchorElement>('.topic-author a[href^="/u"]');
+    if (auteur === null) continue;
+    const n = Number(/^\/u(\d+)/.exec(auteur.getAttribute("href") ?? "")?.[1] ?? "");
+    if (!Number.isInteger(n) || n <= 0) continue;
+    //  LA QUERY EST RETIRÉE : une adresse de sujet peut traîner un
+    //  jeton de session, et il n'a rien à faire dans un lien publié.
+    const sujet = (lien.getAttribute("href") ?? "").split("?")[0].split("#")[0];
+    if (sujet === "") continue;
+    //  DÉJÀ VU : on marque l'ambiguïté plutôt que de choisir.
+    vues.set(n, vues.has(n) ? null : sujet);
+  }
+  const sortie = new Map<number, string>();
+  for (const [n, sujet] of vues) if (sujet !== null) sortie.set(n, sujet);
+  return sortie;
+}
+
+/** Une carte, dans la forme que `outils/repertoire.py` écrivait.
+ *
+ *  LES MÊMES CLASSES ET LES MÊMES ATTRIBUTS, au nom près : c'est ce qui
+ *  fait que ni le CSS ni la barre de filtres n'ont bougé d'une ligne.
+ *  `ficheDe` relit `data-wm-groupe`, `data-wm-lieu`, `data-wm-origine`,
+ *  `data-wm-statut` et `data-wm-cherche` — ils sont tous là. */
+export function carteDuPersonnage(
+  doc: Document,
+  p: PersonnageDuRepertoire,
+  presentation: string | undefined,
+  liens: string | undefined,
+  groupes: ReadonlyMap<string, string> = new Map(),
+): HTMLElement {
+  const f = ficheDuPersonnage(p, groupes);
+  const li = elt(doc, "li", "wm-repertoire__carte");
+  li.dataset.wmGroupe = f.groupe;
+  li.dataset.wmLieu = f.lieu;
+  li.dataset.wmOrigine = f.origine;
+  li.dataset.wmStatut = f.statut;
+  li.dataset.wmCherche = f.cherche;
+
+  const cadre = elt(doc, "div", "wm-repertoire__cadre");
+  //  LE PORTRAIT MANQUANT LAISSE UN CADRE VIDE, pas une silhouette
+  //  inventée : on voit ce qui manque. `lazy` parce qu'un répertoire
+  //  de cent personnages, c'est cent images.
+  if (p.avatar !== "") {
+    const img = doc.createElement("img");
+    img.className = "wm-repertoire__portrait";
+    img.src = p.avatar;
+    img.alt = "";
+    img.loading = "lazy";
+    cadre.append(img);
+  } else {
+    const vide = elt(doc, "span", "wm-repertoire__portrait wm-repertoire__portrait--vide");
+    vide.setAttribute("aria-hidden", "true");
+    cadre.append(vide);
+  }
+  //  LA PASTILLE EST DANS LE CADRE, pas à côté : elle se pose en
+  //  `absolute` et son coin est celui de l'IMAGE.
+  //  LA CLASSE PORTE LA CLÉ, LE TEXTE PORTE LE NOM. `wm-groupe--doux`
+  //  est ce que la charte colore ; « Doux » est ce qu'on lit. Les deux
+  //  confondus donnaient `wm-groupe--Doux`, donc aucune couleur.
+  if (f.groupe !== "") {
+    const cle = p.groupe.trim().toLowerCase();
+    cadre.append(
+      elt(doc, "p", `wm-repertoire__groupe wm-groupe--${cle}`, f.groupe),
+    );
+  }
+  li.append(cadre);
+
+  const dedans = elt(doc, "div", "wm-repertoire__dedans");
+  if (p.faceclaim !== "") {
+    dedans.append(elt(doc, "p", "wm-repertoire__fc", p.faceclaim));
+  }
+
+  //  LE NOM MÈNE AU COMPTE — « si je clique sur le pseudo, je peux voir
+  //  son compte », 13 novembre. LE TITRE RESTE UN TITRE quand l'adresse
+  //  manque : un `h2` qui pointe nulle part promet un clic qui ne mène
+  //  nulle part, et sur une carte c'est le mot qu'on vise en premier.
+  const titre = elt(doc, "h2", "wm-repertoire__nom");
+  const profil = profilDe(p);
+  if (profil !== "") {
+    const a = doc.createElement("a");
+    a.className = "wm-repertoire__vers-compte";
+    a.href = profil;
+    a.textContent = p.nom;
+    titre.append(a);
+  } else {
+    titre.textContent = p.nom;
+  }
+  dedans.append(titre);
+
+  const faits = faitsDuPersonnage(p);
+  if (faits.length > 0) {
+    const liste = elt(doc, "ul", "wm-repertoire__faits");
+    for (const { mot, valeur } of faits) {
+      const ligne = elt(doc, "li", "wm-repertoire__fait");
+      ligne.append(
+        elt(doc, "span", "wm-repertoire__cle", mot),
+        elt(doc, "span", "", valeur),
+      );
+      liste.append(ligne);
+    }
+    dedans.append(liste);
+  }
+
+  //  LES DEUX BOUTONS DU PIED, dans l'ordre du générateur. Aucun des
+  //  deux n'est en base : le script les apparie depuis les sections
+  //  (`/f49` pour la présentation, `/f6` pour les liens), par le compte
+  //  qui a ouvert le sujet.
+  const boutons = ([
+    ["Présentation", presentation],
+    ["Liens", liens],
+  ] as const).filter(([, adresse]) => adresse !== undefined && adresse !== "");
+  if (boutons.length > 0) {
+    const pied = elt(doc, "ul", "wm-repertoire__liens wm-repertoire__pied");
+    for (const [mot, adresse] of boutons) {
+      const item = doc.createElement("li");
+      const a = doc.createElement("a");
+      a.className = "wm-repertoire__lien";
+      a.href = adresse as string;
+      a.textContent = mot;
+      item.append(a);
+      pied.append(item);
+    }
+    dedans.append(pied);
+  }
+
+  li.append(dedans);
+  return li;
+}
+
+/** Remplit la grille depuis la base, puis pose la barre.
+ *
+ *  L'ORDRE COMPTE : `poserLeRepertoire` lit les cartes pour en déduire
+ *  ses menus — « les valeurs présentes ». Posée avant, elle ferait ses
+ *  menus sur une grille vide et n'aurait rien à filtrer.
+ *
+ *  RIEN À FAIRE HORS DE LA PAGE : pas de `[data-wm-repertoire]`, pas
+ *  d'appel. Ce module tourne sur tout le forum. */
+export async function poserLesPersonnages(
+  { doc = document, lire, sujets, groupes }: {
+    doc?: Document;
+    /** `repertoire()`, tel que Supabase le rend. */
+    lire: () => Promise<unknown>;
+    /** Une section du forum, en page lue, ou `null`. Appelée pour les
+     *  présentations validées et pour les pré-liens. */
+    sujets: (chemin: string) => Promise<Document | null>;
+    /** Les six groupes, clé → nom. Vide : pas de pastille, et la
+     *  colonne « Groupe » reste hors des menus. */
+    groupes?: ReadonlyMap<string, string>;
+  },
+): Promise<number> {
+  if (doc.querySelector("[data-wm-repertoire]") === null) return 0;
+
+  direLEtat(doc, "charge");
+
+  let liste: PersonnageDuRepertoire[];
+  try {
+    liste = personnagesDepuis(await lire());
+  } catch {
+    direLEtat(doc, "panne");
+    return 0;
+  }
+  if (liste.length === 0) {
+    //  VIDE N'EST PAS UNE PANNE, et les deux ne se disent pas pareil :
+    //  l'un invite à recharger, l'autre dit qu'il n'y a personne.
+    direLEtat(doc, "vide");
+    return 0;
+  }
+
+  //  LES DEUX SECTIONS SONT UN BONUS, PAS UNE CONDITION. Si l'une ne
+  //  répond pas, les cartes sortent sans ce bouton-là — on ne perd pas
+  //  tout le répertoire pour un lien. ET LES DEUX SONT DEMANDÉES EN
+  //  PARALLÈLE : l'une après l'autre ajouterait deux allers-retours au
+  //  temps d'affichage de la page.
+  const parCompte = async (chemin: string): Promise<Map<number, string>> => {
+    try {
+      const page = await sujets(chemin);
+      return page === null ? new Map() : presentationsParCompte(page);
+    } catch {
+      return new Map();
+    }
+  };
+  const [presentations, fichesDeLiens] = await Promise.all([
+    parCompte(SECTION_DES_PRESENTATIONS),
+    parCompte(SECTION_DES_PRE_LIENS),
+  ]);
+
+  let posees = 0;
+  for (const grille of Array.from(doc.querySelectorAll("[data-wm-repertoire]"))) {
+    grille.replaceChildren(
+      ...liste.map((p) =>
+        carteDuPersonnage(
+          doc,
+          p,
+          presentations.get(p.forumUserId),
+          fichesDeLiens.get(p.forumUserId),
+          groupes ?? new Map(),
+        )
+      ),
+    );
+    posees += liste.length;
+  }
+  poserLeRepertoire(doc);
+  return posees;
 }

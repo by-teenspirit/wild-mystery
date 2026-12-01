@@ -37,13 +37,18 @@ import { poserLesInfobulles } from "../src/adaptateurs/navigateur/module-equipe.
 import { poserLesFiltres } from "../src/adaptateurs/navigateur/module-personnages.ts";
 import { poserLeQuestionnaire } from "../src/adaptateurs/navigateur/module-questionnaire.ts";
 import {
+  direLEtat,
   poserLeRepertoire,
+  poserLesPersonnages,
   remplacerLeRepertoire,
 } from "../src/adaptateurs/navigateur/module-repertoire.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { adresseDuScript, racineDesDonnees } from "../src/adaptateurs/navigateur/catalogue.ts";
+import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
+import { configDepuis } from "../src/adaptateurs/navigateur/registre.ts";
+import { groupesDepuis } from "../src/navigateur/repertoire.ts";
 
 const RACINE = racineDesDonnees(adresseDuScript(document));
 
@@ -138,19 +143,75 @@ poserLeQuestionnaire(document);
 //  millisecondes — et si elle échoue, on pose sur ce qui est collé,
 //  qui est juste au jour du collage.
 async function poserLeRepertoireAJour(): Promise<void> {
-  if (document.querySelector("[data-wm-repertoire]") !== null && RACINE !== null) {
-    const contenu = await fetch(`${RACINE}repertoire-contenu.json`, {
-      credentials: "omit",
-    }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    //  La colonne des bottins porte ses propres onglets : remplacée,
-    //  elle les a perdus, et il faut les reposer. `poserLesSousOnglets`
-    //  saute les groupes déjà posés, donc les autres n'en prennent pas
-    //  une seconde barre.
-    if (remplacerLeRepertoire(document, contenu)) poserLesSousOnglets(document);
+  if (document.querySelector("[data-wm-repertoire]") === null) {
+    poserLeRepertoire(document);
+    return;
   }
-  poserLeRepertoire(document);
+  if (RACINE === null) {
+    direLEtat(document, "panne");
+    return;
+  }
+
+  //  ── LES BOTTINS VIENNENT TOUJOURS DU DÉPÔT ────────────────────────
+  //
+  //  La colonne de gauche — « est-ce que ce faceclaim est pris ? » —
+  //  n'est pas dans `joueur` : elle liste aussi les faceclaims des
+  //  personnages du jeu et des réservations. Elle garde donc son
+  //  fichier servi, et seules les CARTES passent par la base.
+  //
+  //  Remplacée, elle perd ses onglets : `poserLesSousOnglets` les
+  //  repose, et il saute les groupes déjà posés.
+  const contenu = await fetch(`${RACINE}repertoire-contenu.json`, {
+    credentials: "omit",
+  }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (remplacerLeRepertoire(document, contenu)) poserLesSousOnglets(document);
+
+  //  ── ET LES CARTES VIENNENT DE LA BASE, 1er décembre ───────────────
+  //
+  //  « Pourquoi quand j'ajoute un personnage dans "Valider un
+  //  personnage" dans la DB, le répertoire ne s'actualise pas ? »
+  //
+  //  Parce que ce qui précède lit un FICHIER DU DÉPÔT. La page se
+  //  mettait bien à jour toute seule — mais depuis
+  //  `repertoire-contenu.json`, qui ne change qu'avec un
+  //  `python3 outils/repertoire.py` et un push. La boucle était donc
+  //  « un commit par validation », ce qui avait justement été écarté
+  //  le 30 novembre.
+  const config = await fetch(`${RACINE}supabase.json`, { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  const acces = configDepuis(config);
+  if (acces === null) {
+    direLEtat(document, "panne");
+    return;
+  }
+
+  //  LES SIX GROUPES VIENNENT DE LEUR SEULE SOURCE, comme en Python :
+  //  la pastille porte la clé en classe et le NOM en texte, et une
+  //  seconde liste finirait par ne plus dire « Sérieux » pareil.
+  const groupes = groupesDepuis(
+    await fetch(`${RACINE}groupes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  );
+
+  await poserLesPersonnages({
+    doc: document,
+    groupes,
+    lire: () => appeler(acces, "repertoire", {}),
+    //  LES SECTIONS DU FORUM, lues pour apparier les deux boutons du
+    //  pied de chaque carte — sa présentation et sa fiche de liens.
+    //  `same-origin` parce que ce sont des pages du forum : sans les
+    //  cookies, un forum fermé aux invités rendrait la page de
+    //  connexion.
+    sujets: async (chemin: string) => {
+      const r = await fetch(chemin, { credentials: "same-origin" });
+      if (!r.ok) return null;
+      return new DOMParser().parseFromString(await r.text(), "text/html");
+    },
+  });
 }
-poserLeRepertoireAJour();
+poserLeRepertoireAJour().catch(() => direLEtat(document, "panne"));
 
 //  LA PAGE RESTE LISIBLE SANS CE SCRIPT. Le texte est dans la page, en
 //  vrai HTML ; sans sommaire il manque une navigation, pas le contenu.

@@ -456,6 +456,38 @@
     blanche qu'on prendrait pour une panne. */
 /*  Même poids à trouver que pour le caractère, et pour la même
     raison : `#modernbb .wm-annexe p` justifierait ce message. */
+/*  ── CE QUE LA GRILLE DIT D'ELLE-MÊME, 1er décembre ───────────────
+
+    Les cartes viennent de la base depuis la 0083, et la page part avec
+    une grille VIDE. Une grille blanche sans un mot se lit comme « il
+    n'y a personne sur ce forum » — ce qui est faux, et décourageant
+    pour qui arrive.
+
+    `li` ET PAS `p` : la grille est une `ul`, et un `p` dedans n'est
+    pas du HTML valide. Il prend donc toute la largeur de la grille
+    plutôt qu'une colonne de carte. */
+#modernbb .wm-annexe li.wm-repertoire__etat {
+  grid-column: 1 / -1;
+  padding: var(--wm-espace-24, 24px);
+  border: 1px dashed var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  list-style: none;
+  text-align: center;
+}
+
+/*  UNE PANNE SE VOIT PLUS QU'UN CHARGEMENT. Les trois états ne
+    s'habillent pas pareil : « ça charge » est une attente, « ça n'a
+    pas chargé » est une information à laquelle on réagit. */
+#modernbb .wm-annexe li.wm-repertoire__etat[data-wm-repertoire-etat="panne"] {
+  border-style: solid;
+  border-color: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
 #modernbb .wm-annexe p.wm-repertoire__rien {
   padding: var(--wm-espace-24, 24px);
   border: 1px dashed var(--wm-bord-fin, #eadacd);

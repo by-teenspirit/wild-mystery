@@ -164,3 +164,186 @@ export function compte(visibles: number, total: number): string {
   const n = visibles === 1 ? "1 personnage" : `${visibles} personnages`;
   return visibles === total ? n : `${n} sur ${total}`;
 }
+
+// ════════════════════════════════════════════════════════════════════
+//  LE RÉPERTOIRE VIVANT, 1er décembre
+//
+//  « Pourquoi quand j'ajoute un personnage dans "Valider un
+//  personnage" dans la DB, le répertoire des personnages ne
+//  s'actualise pas ? »
+//
+//  Parce que la moitié qui LIT n'existait pas. `valider_le_personnage`
+//  remplissait sept colonnes, et la page était du HTML statique écrit
+//  par `outils/repertoire.py`. Depuis la 0083, la fonction publique
+//  `repertoire()` les rend, et le module construit les cartes.
+//
+//  ── LE COMMENTAIRE DU HAUT DE CE FICHIER DISAIT VRAI ──────────────
+//
+//  « Le jour où les fiches Supabase se rempliront, c'est le GÉNÉRATEUR
+//  qui changera de source ; ni cette logique ni le CSS ne bougeront. »
+//
+//  C'est presque ce qui arrive : ce n'est pas le générateur qui change
+//  de source, c'est le MODULE qui devient la source. Mais la promesse
+//  tient — `Fiche`, les quatre menus, la recherche, le compte : rien
+//  de tout ça ne bouge. Ce qui suit ne fait que fabriquer des `Fiche`
+//  à partir de la base au lieu de les relire dans des attributs.
+// ════════════════════════════════════════════════════════════════════
+
+/** Un personnage tel que `repertoire()` le rend. */
+export type PersonnageDuRepertoire = {
+  readonly forumUserId: number;
+  readonly nom: string;
+  readonly groupe: string;
+  readonly avatar: string;
+  readonly faceclaim: string;
+  readonly metier: string;
+  readonly statut: string;
+  readonly lieuDeVie: string;
+  readonly origine: string;
+  readonly naissance: string;
+};
+
+/** La liste rendue par `repertoire()`, vérifiée.
+ *
+ *  ON NE FAIT PAS CONFIANCE À LA FORME : la réponse traverse PostgREST
+ *  et un `JSON.parse`, et une page qui planterait sur un champ
+ *  manquant perdrait TOUT le répertoire — il n'y a plus de cartes
+ *  collées derrière pour amortir.
+ *
+ *  UN PERSONNAGE SANS NOM EST ÉCARTÉ, comme le générateur l'écartait :
+ *  « il n'y a rien à montrer ». La 0083 le fait déjà en SQL ; on ne
+ *  s'en remet pas à elle, parce que c'est la seule chose qui, absente,
+ *  donnerait une carte vide au milieu de la grille. */
+export function personnagesDepuis(brut: unknown): PersonnageDuRepertoire[] {
+  if (!Array.isArray(brut)) return [];
+  const mot = (x: unknown): string => (typeof x === "string" ? x.trim() : "");
+  const sortie: PersonnageDuRepertoire[] = [];
+  for (const p of brut) {
+    if (typeof p !== "object" || p === null) continue;
+    const o = p as Record<string, unknown>;
+    const nom = mot(o.nom);
+    if (nom === "") continue;
+    const id = typeof o.forumUserId === "number" && Number.isInteger(o.forumUserId)
+      ? o.forumUserId
+      : 0;
+    sortie.push({
+      forumUserId: id > 0 ? id : 0,
+      nom,
+      groupe: mot(o.groupe),
+      avatar: mot(o.avatar),
+      faceclaim: mot(o.faceclaim),
+      metier: mot(o.metier),
+      statut: mot(o.statut),
+      lieuDeVie: mot(o.lieuDeVie),
+      origine: mot(o.origine),
+      naissance: mot(o.naissance),
+    });
+  }
+  return sortie;
+}
+
+/** Le texte cherchable d'un personnage.
+ *
+ *  JUMEAU DE `sans_accent` + de la liste de `outils/repertoire.py` :
+ *  nom, métier, faceclaim, lieu, origine, statut. Le caractère n'y est
+ *  pas, parce que la base ne le porte pas — et il n'était affiché
+ *  nulle part depuis le 13 novembre.
+ *
+ *  PRÉPARÉ UNE FOIS, pas à chaque frappe : sur cent cartes, le
+ *  recomposer à chaque lettre se sent. */
+export function texteCherchable(p: PersonnageDuRepertoire): string {
+  return sansAccent(
+    [p.nom, p.metier, p.faceclaim, p.lieuDeVie, p.origine, p.statut]
+      .filter((x) => x !== "")
+      .join(" "),
+  );
+}
+
+/** Le NOM d'un groupe depuis sa clé, ou `""` si la clé est inconnue.
+ *
+ *  ── LE MENU AFFICHE « Sérieux », PAS « serieux » ───────────────────
+ *
+ *  Le générateur met le NOM du groupe dans `data-wm-groupe` et la CLÉ
+ *  dans la classe `wm-groupe--…`. Ma première version du module mettait
+ *  la clé des deux côtés : le menu « Groupe » listait alors « serieux »
+ *  sans accent et sans majuscule. Attrapé par `outils/repertoire.mjs`,
+ *  qui compare les deux cartes.
+ *
+ *  UNE CLÉ INCONNUE NE DONNE PAS DE PASTILLE, et la carte reste
+ *  affichée : c'est la règle du générateur, et elle a du sens même si
+ *  `valider_le_personnage` refuse déjà tout groupe hors des six — une
+ *  ligne écrite avant cette règle peut encore être en base. */
+export function nomDuGroupe(
+  cle: string,
+  groupes: ReadonlyMap<string, string>,
+): string {
+  return groupes.get(cle.trim().toLowerCase()) ?? "";
+}
+
+/** Les six groupes, depuis `data/groupes.json`.
+ *
+ *  JUMEAU DE `lire_les_groupes()` en Python, et pour la même raison :
+ *  « pas une table écrite ici — une seconde liste finirait par ne plus
+ *  dire Sérieux de la même façon ». */
+export function groupesDepuis(donnees: unknown): Map<string, string> {
+  const sortie = new Map<string, string>();
+  if (typeof donnees !== "object" || donnees === null) return sortie;
+  const liste = (donnees as { groupes?: unknown }).groupes;
+  if (!Array.isArray(liste)) return sortie;
+  for (const g of liste) {
+    if (typeof g !== "object" || g === null) continue;
+    const o = g as Record<string, unknown>;
+    if (typeof o.cle !== "string" || typeof o.nom !== "string") continue;
+    if (o.cle === "" || o.nom === "") continue;
+    sortie.set(o.cle, o.nom);
+  }
+  return sortie;
+}
+
+/** Ce qu'une carte vivante porte pour être filtrée.
+ *
+ *  LES MÊMES QUATRE CLÉS QUE LES ATTRIBUTS DU GÉNÉRATEUR, et dans le
+ *  même sens : `lieu` est le lieu de VIE, pas l'origine. L'inverse
+ *  aurait donné deux menus qui marchent et deux qui filtrent de
+ *  travers, ce qui ne se voit qu'en essayant. */
+export function ficheDuPersonnage(
+  p: PersonnageDuRepertoire,
+  groupes: ReadonlyMap<string, string> = new Map(),
+): Fiche {
+  return {
+    groupe: nomDuGroupe(p.groupe, groupes),
+    lieu: p.lieuDeVie,
+    origine: p.origine,
+    statut: p.statut,
+    cherche: texteCherchable(p),
+  };
+}
+
+/** L'adresse du compte de forum d'un personnage, ou `""`.
+ *
+ *  LE NOM DE LA CARTE Y MÈNE — « si je clique sur le pseudo, je peux
+ *  voir son compte », 13 novembre. Sans numéro, le titre reste un
+ *  titre : « un lien qui ne mène nulle part est pire que pas de
+ *  lien ». */
+export function profilDe(p: PersonnageDuRepertoire): string {
+  return p.forumUserId > 0 ? `/u${p.forumUserId}` : "";
+}
+
+/** Les faits affichés sur la carte, dans l'ordre du générateur.
+ *
+ *  `naissance` PREND LA PLACE DE `age` : la base porte « 12 mars 1986
+ *  (40 ans) » et la carte l'affiche tel quel. L'étiquette reste
+ *  « Âge », parce que c'est ce qu'on vient y lire. */
+export function faitsDuPersonnage(
+  p: PersonnageDuRepertoire,
+): readonly { readonly mot: string; readonly valeur: string }[] {
+  return ([
+    ["Métier", p.metier],
+    ["Âge", p.naissance],
+    ["Statut", p.statut],
+    ["Vit à", p.lieuDeVie],
+    ["De", p.origine],
+  ] as const)
+    .filter(([, v]) => v !== "")
+    .map(([mot, valeur]) => ({ mot, valeur }));
+}

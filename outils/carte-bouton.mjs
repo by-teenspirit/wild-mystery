@@ -338,6 +338,60 @@ console.log("\n── ce qu'un clic écrit ──");
   await p.close();
 }
 
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── venu du carnet : un seul clic ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  //  « On peut pas plutôt avoir le bouton ici : "Poster ma Trainer
+  //  Card" [sur le carnet] » — 1er décembre. Le lien du carnet porte
+  //  `#wm-carte`, et ce module écrit alors SANS attendre un second
+  //  clic : c'est tout l'objet du lien.
+  const { p, erreurs } = await monter({
+    url: "/post?f=45&mode=newtopic#wm-carte",
+    html: pageDeRedaction({}),
+  });
+  await p.waitForTimeout(500);
+  const vu = await p.evaluate(() => ({
+    code: globalThis.__ecritDansEditeur ?? null,
+    titre: document.querySelector('input[name="subject"]').value,
+    dit: document.querySelector("[data-wm-carte-resultat]")?.textContent ?? null,
+    envoye: globalThis.__envoye,
+  }));
+  ok(
+    "venu du carnet, le code est écrit SANS second clic",
+    (vu.code ?? "").includes("data-wm-tcard") && (vu.code ?? "").includes(">Jake Dalziel<"),
+    { debut: (vu.code ?? "").slice(0, 50) },
+  );
+  ok("et le titre est posé", vu.titre === "Jake Dalziel", vu.titre);
+  //  ET TOUJOURS RIEN D'ENVOYÉ. « Le joueur clique, notre JavaScript
+  //  écrit, le joueur envoie » : un lien qui postait tout seul serait
+  //  un robot qui poste à la place de quelqu'un.
+  ok("et RIEN n'a été envoyé pour autant", vu.envoye === false, vu);
+  ok("rien n'a crié", erreurs.length === 0, erreurs.join(" | "));
+  await p.close();
+}
+
+{
+  //  UN AUTRE FRAGMENT N'ÉCRIT RIEN. Forumactif en pose lui-même —
+  //  `#quick_reply`, `#15739` — et écrire un message parce que
+  //  quelqu'un a suivi une ancre serait une surprise désagréable.
+  const { p } = await monter({
+    url: "/post?f=45&mode=newtopic#quick_reply",
+    html: pageDeRedaction({}),
+  });
+  await p.waitForTimeout(500);
+  const vu = await p.evaluate(() => ({
+    code: globalThis.__ecritDansEditeur ?? null,
+    bouton: document.querySelector("[data-wm-carte-ecrire]") !== null,
+  }));
+  ok(
+    "un autre fragment n'écrit rien, et laisse le bouton",
+    vu.code === null && vu.bouton === true,
+    vu,
+  );
+  await p.close();
+}
+
 await nav.close();
 console.log(fautes === 0 ? "\nTOUT PASSE." : `\n${fautes} DÉFAUT(S).`);
 if (fautes > 0) Deno.exit(1);
