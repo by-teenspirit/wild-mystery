@@ -30,7 +30,86 @@ export type Rencontre = {
    *  serait bien qu'il se tire à chaque rencontre aussi »
    *  — 23 novembre. */
   readonly chromatique: boolean;
+  /** Son sexe, tiré à la rencontre (1er décembre). `inconnu` pour les
+   *  espèces qui n'en ont pas — Métamorph, Magnéti, les légendaires —
+   *  et pour une espèce dont on n'a pas le taux. */
+  readonly sexe: Sexe;
+  /** Son talent, tiré parmi ceux que son espèce peut porter.
+   *  `0` quand on ne sait pas : une espèce absente de `talents.json`,
+   *  ou des traits qu'on n'a pas pu lire. */
+  readonly talentId: number;
 };
+
+export type Sexe = "m" | "f" | "inconnu";
+
+/** Ce qu'il faut savoir d'une espèce pour tirer son sexe et son talent.
+ *
+ *  LE DOMAINE NE LIT PAS DE FICHIER. `data/genres.json` et
+ *  `data/talents.json` sont dérivés des tables de PokéAPI ; les lire
+ *  ici attacherait le tirage à un format de fichier, et les tests à un
+ *  disque. L'appelant les apporte. */
+export type TraitsDEspece = {
+  /** Le taux de genre, EN HUITIÈMES DE CHANCE D'ÊTRE FEMELLE, tel que
+   *  `data/genres.json` le porte : -1 = pas de sexe, 0 = toujours mâle,
+   *  4 = moitié-moitié, 8 = toujours femelle. */
+  readonly tauxDeGenre: number;
+  /** Les talents que l'espèce peut porter, par leur identifiant, dans
+   *  l'ordre des emplacements. Les talents CACHÉS n'y sont pas : voir
+   *  `tirerLeTalent`. */
+  readonly talents: readonly number[];
+};
+
+/** Ce que l'appelant fournit : les traits d'une espèce, ou rien. */
+export type LesTraits = (especeId: number) => TraitsDEspece | null;
+
+/*  ── LE SEXE, EN HUITIÈMES ─────────────────────────────────────────
+
+    « Il faut afficher aussi le talent du pokémon, son sexe » —
+    1er décembre. Relevé ce jour-là : `pokemon.sexe` existe depuis la
+    0001 et RIEN NE L'ÉCRIT JAMAIS. La capture lit `charge->>'sexe'`,
+    et aucune fonction ne posait cette clé.
+
+    PILE OU FACE AURAIT ÉTÉ FAUX POUR UNE ESPÈCE SUR NEUF. Sur les 955
+    de Rhode : 47 n'ont pas de sexe, 20 sont toujours mâles, 34
+    toujours femelles, 666 moitié-moitié, et le reste entre les deux.
+
+    LE SEUIL SE COMPARE EN HUITIÈMES, sans diviser : `tirage * 8 <
+    taux`. Un `taux / 8` introduirait un flottant de plus pour rien, et
+    les bornes 0 et 8 doivent être EXACTES — un Nidoran♀ mâle une fois
+    sur dix mille serait un défaut qu'on ne verrait jamais en test. */
+export function tirerLeSexe(tauxDeGenre: number, tirage: number): Sexe {
+  if (!Number.isInteger(tauxDeGenre) || tauxDeGenre < 0 || tauxDeGenre > 8) {
+    //  `-1` PASSE PAR ICI, et tout ce qui n'est pas un huitième avec
+    //  lui : une donnée qu'on ne comprend pas ne doit pas devenir un
+    //  sexe inventé.
+    return "inconnu";
+  }
+  if (tauxDeGenre === 0) return "m";
+  if (tauxDeGenre === 8) return "f";
+  return tirage * 8 < tauxDeGenre ? "f" : "m";
+}
+
+/*  ── LE TALENT, PARMI LES VISIBLES ─────────────────────────────────
+
+    UN TALENT CACHÉ NE SE TIRE PAS, et c'est une décision qui attend la
+    tienne. `outils/talents.py` le dit déjà : « dans les jeux il demande
+    un Pokémon trouvé d'une certaine façon ; ici rien ne l'impose
+    encore, et Callista n'a rien tranché là-dessus ». Lui donner une
+    chance ici serait inventer un chiffre ; l'écarter garde la porte
+    ouverte, et `cache: true` est dans la donnée pour le jour où la
+    règle s'écrira.
+
+    Les 955 espèces de Rhode ont une ou deux possibilités visibles —
+    aucune n'a QUE des talents cachés, donc écarter les cachés ne laisse
+    personne sans talent. C'est mesuré, pas supposé. */
+export function tirerLeTalent(talents: readonly number[], tirage: number): number {
+  const choix = talents.filter((t) => Number.isInteger(t) && t > 0);
+  if (choix.length === 0) return 0;
+  //  `Math.min` BORNE LE CAS `tirage === 1`, que la suite ne devrait
+  //  pas rendre mais que rien n'interdit : sans lui, l'index sortirait
+  //  du tableau et le talent serait `undefined`.
+  return choix[Math.min(choix.length - 1, Math.floor(tirage * choix.length))];
+}
 
 /*  ── LA CHANCE D'UN CHROMATIQUE ────────────────────────────────────
 
@@ -115,6 +194,7 @@ export function verifieTable(table: readonly EntreeDeTable[]): void {
 export function tirerUneRencontre(
   table: readonly EntreeDeTable[],
   graine: string,
+  traits: LesTraits = () => null,
 ): Rencontre {
   verifieTable(table);
 
@@ -144,11 +224,34 @@ export function tirerUneRencontre(
   //  C'est la même discipline que `tourSansFrappe` au combat, qui ne
   //  consomme aucun tirage pour ne rien décaler.
   const niveau = entreBornes(tirage(), choisie.niveauMin, choisie.niveauMax);
+  const chromatique = tirage() < CHANCE_CHROMATIQUE;
+
+  //  ── LE SEXE ET LE TALENT SONT LES DEUX DERNIERS, ET C'EST LA MÊME
+  //  DISCIPLINE QUE LE CHROMATIQUE ─────────────────────────────────
+  //
+  //  « Le chromatique est DERNIER, et pas par hasard : glisser un
+  //  tirage AVANT les deux autres changerait l'espèce et le niveau de
+  //  toutes les rencontres déjà jouées. » Ces deux-ci se mettent donc
+  //  derrière lui, dans cet ordre, et plus jamais ailleurs. Un
+  //  tirage contesté d'avant aujourd'hui se rejoue à l'identique :
+  //  l'espèce, le niveau et l'éclat ne bougent pas d'un pouce.
+  //
+  //  ET ILS SE TIRENT MÊME SANS TRAITS. Ne pas consommer ces deux
+  //  valeurs quand on ne connaît pas l'espèce rendrait le tirage
+  //  dépendant de ce qu'on sait d'elle : la même graine donnerait deux
+  //  suites différentes selon que `genres.json` est à jour ou pas.
+  //  Comme ils sont en queue, les consommer ne décale rien.
+  const pourLeSexe = tirage();
+  const pourLeTalent = tirage();
+  const siens = traits(choisie.especeId);
+
   return {
     especeId: choisie.especeId,
     niveau,
     rarete: choisie.rarete,
-    chromatique: tirage() < CHANCE_CHROMATIQUE,
+    chromatique,
+    sexe: siens === null ? "inconnu" : tirerLeSexe(siens.tauxDeGenre, pourLeSexe),
+    talentId: siens === null ? 0 : tirerLeTalent(siens.talents, pourLeTalent),
   };
 }
 

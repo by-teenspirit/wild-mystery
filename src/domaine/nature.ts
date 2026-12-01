@@ -227,12 +227,16 @@ export function tirerUneRencontreSelonLaNature(
   table: Parameters<typeof tirerUneRencontre>[0],
   graine: string,
   nature: Nature,
+  //  LES TRAITS PASSENT AU TRAVERS, ils ne se décident pas ici : le
+  //  sexe et le talent d'un Pokémon ne dépendent pas de la nature de
+  //  celui qui le croise.
+  traits?: Parameters<typeof tirerUneRencontre>[2],
 ): Rencontre {
   if (!estUneNature(nature)) throw new NatureInconnue(nature);
-  const premiere = tirerUneRencontre(table, graine);
+  const premiere = tirerUneRencontre(table, graine, traits);
   if (nature !== "serieux") return premiere;
 
-  const seconde = tirerUneRencontre(table, graineDuSecondTirage(graine));
+  const seconde = tirerUneRencontre(table, graineDuSecondTirage(graine), traits);
   return RANG_DE_RARETE[seconde.rarete] > RANG_DE_RARETE[premiere.rarete] ? seconde : premiere;
 }
 

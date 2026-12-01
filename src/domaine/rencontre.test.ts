@@ -13,6 +13,8 @@ import {
   type EntreeDeTable,
   TableInvalide,
   tirerEtTracer,
+  tirerLeSexe,
+  tirerLeTalent,
   tirerUneRencontre,
 } from "./rencontre.ts";
 
@@ -42,11 +44,19 @@ Deno.test("le tirage est figé dans le temps", () => {
   //  donc il ne décale pas les deux premiers. C'est ce que cette
   //  valeur gelée prouve, et c'est la raison pour laquelle on l'a mis
   //  en queue plutôt qu'en tête.
+  //
+  //  ET ILS N'ONT PAS BOUGÉ EN AJOUTANT LE SEXE ET LE TALENT, le
+  //  1er décembre : ils sont QUATRIÈME et CINQUIÈME. Sans traits
+  //  fournis, ils sortent `inconnu` et `0` — mais les deux tirages
+  //  sont tout de même consommés, pour que la suite ne dépende pas de
+  //  ce qu'on sait de l'espèce.
   assertEquals(tirerUneRencontre(FORET, "message:8001"), {
     especeId: 43,
     niveau: 8,
     rarete: "peu commun",
     chromatique: false,
+    sexe: "inconnu",
+    talentId: 0,
   });
 });
 
@@ -64,6 +74,8 @@ Deno.test("une table à une seule espèce rend toujours cette espèce", () => {
       niveau: 7,
       rarete: "rare",
       chromatique: false,
+      sexe: "inconnu",
+      talentId: 0,
     });
   }
 });
@@ -200,4 +212,115 @@ Deno.test("le même message rend toujours le même chromatique", () => {
     const b = tirerUneRencontre(FORET, graine).chromatique;
     assertEquals(a, b, graine);
   }
+});
+
+// ── le sexe et le talent (1er décembre) ─────────────────────────────
+
+Deno.test("LES BORNES DU SEXE SONT EXACTES, pas probables", () => {
+  //  Un Nidoran♀ mâle une fois sur dix mille serait un défaut qu'on ne
+  //  verrait jamais en test. On vérifie donc les bornes sur TOUTE
+  //  l'étendue du tirage, pas sur un échantillon.
+  for (const t of [0, 0.001, 0.5, 0.999]) {
+    assertEquals(tirerLeSexe(0, t), "m", `taux 0, tirage ${t}`);
+    assertEquals(tirerLeSexe(8, t), "f", `taux 8, tirage ${t}`);
+    //  -1 : PAS DE SEXE. Métamorph, Magnéti, les légendaires.
+    assertEquals(tirerLeSexe(-1, t), "inconnu", `taux -1, tirage ${t}`);
+  }
+  //  ET CE QU'ON NE COMPREND PAS NE DEVIENT PAS UN SEXE INVENTÉ.
+  for (const faux of [-2, 9, 1.5, NaN]) {
+    assertEquals(tirerLeSexe(faux, 0.5), "inconnu", String(faux));
+  }
+});
+
+Deno.test("LE SEUIL SE COMPARE EN HUITIÈMES", () => {
+  //  Taux 1 = une chance sur huit d'être femelle. La frontière est à
+  //  0.125, et elle doit être exactement là.
+  assertEquals(tirerLeSexe(1, 0.124), "f");
+  assertEquals(tirerLeSexe(1, 0.125), "m");
+  //  Taux 4 = moitié-moitié.
+  assertEquals(tirerLeSexe(4, 0.499), "f");
+  assertEquals(tirerLeSexe(4, 0.5), "m");
+  //  Taux 7 = sept chances sur huit — celui d'Hélionceau, qui a
+  //  corrigé ma liste de taux « attendus » le 1er décembre.
+  assertEquals(tirerLeSexe(7, 0.874), "f");
+  assertEquals(tirerLeSexe(7, 0.875), "m");
+});
+
+Deno.test("LE TALENT SORT DE LA LISTE, ET JAMAIS DE RIEN", () => {
+  assertEquals(tirerLeTalent([65, 34], 0), 65);
+  assertEquals(tirerLeTalent([65, 34], 0.499), 65);
+  assertEquals(tirerLeTalent([65, 34], 0.5), 34);
+  //  `tirage === 1` NE DOIT PAS SORTIR DU TABLEAU : la suite ne devrait
+  //  pas le rendre, mais rien ne l'interdit, et un talent `undefined`
+  //  se verrait trois écrans plus loin.
+  assertEquals(tirerLeTalent([65, 34], 1), 34);
+  //  UNE SEULE POSSIBILITÉ : toujours celle-là.
+  for (const t of [0, 0.5, 0.999, 1]) assertEquals(tirerLeTalent([12], t), 12);
+  //  RIEN À TIRER REND `0`, et pas une valeur inventée.
+  assertEquals(tirerLeTalent([], 0.5), 0);
+  assertEquals(tirerLeTalent([0, -3, 1.5], 0.5), 0);
+});
+
+Deno.test("AVEC DES TRAITS, LA RENCONTRE LES PORTE — ET LE RESTE NE BOUGE PAS", () => {
+  const traits = () => ({ tauxDeGenre: 4, talents: [65, 34] });
+  const avec = tirerUneRencontre(FORET, "message:8001", traits);
+  const sans = tirerUneRencontre(FORET, "message:8001");
+  //  LA PREUVE DE L'ORDRE : l'espèce, le niveau et l'éclat sont les
+  //  mêmes avec et sans traits. Si les deux nouveaux tirages n'étaient
+  //  pas en queue, ils ne le seraient pas.
+  assertEquals(avec.especeId, sans.especeId);
+  assertEquals(avec.niveau, sans.niveau);
+  assertEquals(avec.chromatique, sans.chromatique);
+  assert(avec.sexe === "m" || avec.sexe === "f");
+  assert([65, 34].includes(avec.talentId));
+  //  ET C'EST REPRODUCTIBLE.
+  assertEquals(tirerUneRencontre(FORET, "message:8001", traits), avec);
+});
+
+Deno.test("LES VRAIES DONNÉES DE RHODE DONNENT UN SEXE ET UN TALENT À CHACUN", async () => {
+  //  LES FICHIERS, PAS UN FAUX. Les tests du dessus prouvent la règle ;
+  //  celui-ci prouve qu'elle s'applique aux 955 espèces du forum — et
+  //  c'est exactement ce qui manquait au sexe depuis la 0001, où la
+  //  colonne existait sans que rien ne l'écrive.
+  const genres = JSON.parse(
+    await Deno.readTextFile(new URL("../../data/genres.json", import.meta.url)),
+  ).genres as Record<string, number>;
+  const talents = JSON.parse(
+    await Deno.readTextFile(new URL("../../data/talents.json", import.meta.url)),
+  ).talents as Record<string, { id: number; cache?: boolean }[]>;
+
+  const ids = Object.keys(genres).map(Number);
+  assertEquals(ids.length, 955);
+
+  let sansSexe = 0;
+  for (const espece of ids) {
+    const visibles = (talents[String(espece)] ?? []).filter((t) => t.cache !== true)
+      .map((t) => t.id);
+    //  AUCUNE ESPÈCE N'A QUE DES TALENTS CACHÉS — mesuré, pas supposé :
+    //  c'est ce qui rend l'écart des cachés sans conséquence.
+    assert(visibles.length > 0, `espèce ${espece} sans talent visible`);
+    const tires = new Set<string>();
+    for (let i = 0; i < 8; i++) {
+      const r = tirerUneRencontre(
+        [{ especeId: espece, pourcentage: 100, niveauMin: 5, niveauMax: 5, rarete: "commun" }],
+        `m${espece}:${i}`,
+        () => ({ tauxDeGenre: genres[String(espece)], talents: visibles }),
+      );
+      assert(
+        visibles.includes(r.talentId),
+        `espèce ${espece} : talent ${r.talentId} hors liste`,
+      );
+      tires.add(r.sexe);
+    }
+    //  UNE ESPÈCE SANS SEXE N'EN REÇOIT JAMAIS UN.
+    if (genres[String(espece)] === -1) {
+      assertEquals([...tires], ["inconnu"], `espèce ${espece}`);
+      sansSexe++;
+    } else {
+      assert(!tires.has("inconnu"), `espèce ${espece} a tiré « inconnu »`);
+    }
+  }
+  //  LES QUARANTE-SEPT SANS SEXE DE `genres.json`, retrouvées par le
+  //  tirage et pas recopiées du fichier.
+  assertEquals(sansSexe, 47);
 });
