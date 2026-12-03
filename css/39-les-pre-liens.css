@@ -26,8 +26,27 @@
 
 /* ── 1 · le pré-lien publié ───────────────────────────────────────── */
 
+/*  ── IL A SON CADRE, DIFFÉRENT DU FOND D'UN SUJET ──────────────────
+
+    « Il manque aussi un contour/fond à toute la fiche différent de la
+    couleur de fond d'un sujet. » — 3 décembre.
+
+    Le pré-lien flottait directement sur la surface du message : ses
+    blocs intérieurs avaient chacun leur carte, et l'ensemble n'en
+    avait pas. On ne voyait donc pas où le pré-lien commençait et où
+    il finissait — un sujet qui en porte trois se lisait comme une
+    suite de boîtes sans parent.
+
+    `fond-surface-haute` ET PAS `fond-surface` : la surface du message
+    est déjà `fond-surface`, et poser le même fond dessus n'aurait
+    rien séparé du tout. C'est le même couple que la boîte de
+    rédaction (§ 9 de `06`), pour la même raison. */
 #modernbb .wmp {
   box-sizing: border-box;
+  padding: var(--wm-espace-20, 20px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-normal, 13.5px);
@@ -38,8 +57,19 @@
     sœurs portent la valeur pour la relecture ; sans cette règle, le
     navigateur en fait des éléments en ligne de taille nulle dans
     certains contextes, et le texte se replie mal dans les blocs qui
-    défilent. */
-#modernbb .wmp [class^="wmp__"] > [class^="wmp-"],
+    défilent.
+
+    ── UNE LIGNE A ÉTÉ RETIRÉE D'ICI, ET ELLE FAISAIT DU MAL ────────
+
+    `[class^="wmp__"] > [class^="wmp-"]` visait « toutes les balises
+    de champ ». Elle n'en visait AUCUNE : `[class^=…]` lit l'attribut
+    `class`, et `<wmp-titre>` n'en a pas. Elle attrapait en revanche
+    les boutons du formulaire — `.wmp-form__ajouter`,
+    `.wmp-form__croix` — qui sont, eux, des enfants de `.wmp__liens`
+    avec une classe en `wmp-`. En (1,2,0) elle battait leur propre
+    règle en (1,1,1), et « Ajouter un lien » se dessinait en bloc :
+    le plus à gauche, le mot au centre, cinq cents pixels entre les
+    deux. Mesuré sur le harnais après l'avoir vu sur la photo. */
 #modernbb .wmp wmp-titre,
 #modernbb .wmp wmp-soustitre,
 #modernbb .wmp wmp-caractere,
@@ -56,9 +86,7 @@
     pas celui du gabarit. */
 #modernbb .wmp wmp-modele,
 #modernbb .wmp wmp-h-mode,
-#modernbb .wmp .wmp__avatar-adresse,
-#modernbb .wmp .wmp__lien-adresse,
-#modernbb .wmp .wmp__moment-adresse {
+#modernbb .wmp .wmp__adresse {
   display: none;
 }
 
@@ -83,7 +111,88 @@
   font-size: var(--wm-taille-petit, 11.5px);
 }
 
-/* ── 3 · l'avatar et la carte d'identité ──────────────────────────── */
+/* ── 3 · le cadre d'une image ─────────────────────────────────────── */
+
+/*  « Afficher comme la présentation : même quand y'a pas encore
+    d'image, un vrai cadre et l'adresse de l'image à mettre s'affiche
+    en bas. […] Afficher le champ du crédit aussi. » — 3 décembre.
+
+    C'EST LE CADRE DE LA FICHE, AU NOM PRÈS (§ `32-…`). Un cadre qui
+    porte son rayon, l'image dedans, le crédit en tag par-dessus,
+    l'adresse en bas. Les deux encarts sont EN POSITION ABSOLUE : ils
+    se posent SUR l'image au lieu d'allonger le bloc, et c'est ce qui
+    permet au bloc de lien de garder exactement la même hauteur en
+    écriture et une fois publié.
+
+    LE CADRE VIDE SE VOIT. Sans image, un `::before` dessine la boîte
+    et son pointillé : c'est ce qui dit qu'on peut en mettre une. */
+#modernbb .wmp__cadre {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .wmp__cadre-image {
+  display: block;
+  width: 100%;
+  /*  `!important` CONTRE MODERNBB, qui pose `height: auto !important`
+      sur les images d'un message (planche 102). Sans lui l'image
+      garde ses proportions et laisse du vide sous elle dans un cadre
+      à hauteur fixe — le défaut payé le 3 décembre sur la trainer
+      card d'une fiche. */
+  height: 100% !important;
+  object-fit: cover;
+}
+
+#modernbb .wmp__cadre:not(:has(img))::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: inherit;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+/*  LE CRÉDIT EST UN TAG, posé sur l'image. Il porte son propre fond
+    parce qu'il tombe sur une image qu'on ne choisit pas : sans fond,
+    un crédit clair sur un ciel clair disparaît. */
+#modernbb .wmp__credit-tag {
+  position: absolute;
+  top: var(--wm-espace-6, 6px);
+  right: var(--wm-espace-6, 6px);
+  z-index: 1;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  padding: 2px var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-fond-nuit, #3a2a22) 78%, transparent);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*  UN CRÉDIT VIDE NE LAISSE PAS DE PASTILLE VIDE sur le message
+    publié : une gélule sombre posée sur une image, sans un mot
+    dedans, se lit comme une tache.
+
+    `:has(> :empty)` SUFFIT : la pastille ne contient qu'une balise de
+    champ, et une balise sans texte est `:empty`. Le premier jet
+    énumérait les trois noms de balise dans trois `:not()` imbriqués —
+    illisible, et faux le jour où une quatrième image arrive. */
+#modernbb .wmp__credit-tag:has(> :empty) {
+  display: none;
+}
+
+/*  DANS LE FORMULAIRE, ELLE RESTE : c'est là qu'on tape le crédit, et
+    une pastille cachée ne se clique pas. */
+#modernbb .wmp-form .wmp__credit-tag {
+  display: block;
+}
+
+/* ── 4 · l'avatar et la carte d'identité ──────────────────────────── */
 
 /*  DEUX COLONNES DE MÊME HAUTEUR, comme la fiche de présentation : la
     droite s'aligne sur l'image, pas l'inverse. */
@@ -100,14 +209,9 @@
   max-width: 40%;
 }
 
-#modernbb .wmp__avatar-image {
-  display: block;
+#modernbb .wmp__cadre--avatar {
   width: 100%;
-  /*  `!important` CONTRE MODERNBB, qui pose `height: auto` sur les
-      images d'un message (planche 102). */
-  height: 320px !important;
-  border-radius: var(--wm-rayon-md, 8px);
-  object-fit: cover;
+  height: 320px;
 }
 
 #modernbb .wmp__infos {
@@ -115,7 +219,6 @@
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--wm-espace-8, 8px);
-  justify-content: center;
   min-width: 0;
   box-sizing: border-box;
   padding: var(--wm-espace-18, 18px);
@@ -134,7 +237,6 @@
 }
 
 #modernbb .wmp__info > y,
-#modernbb .wmp__caractere > y,
 #modernbb .wmp__attentes > y,
 #modernbb .wmp__bandeau {
   color: var(--wm-texte-pale, #69564c);
@@ -148,29 +250,43 @@
   margin-right: var(--wm-espace-8, 8px);
 }
 
-/* ── 4 · le caractère et les attentes ─────────────────────────────── */
+/*  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ────────────────
 
-#modernbb .wmp__caractere,
+    « Caractère : propose un champ plus haut. Comme dans la
+    présentation. Le caractère va avec le reste des infos par contre.
+    Donc ce n'est pas un bloc solitaire. » — 3 décembre.
+
+    Il rejoint la carte d'identité, en dernier, mais il ne se range
+    pas comme les six autres : une étiquette à gauche et deux lignes à
+    droite feraient une colonne de texte de six mots de large. Son
+    étiquette passe donc AU-DESSUS, et il prend la largeur. */
+#modernbb .wmp__info--large {
+  margin-top: var(--wm-espace-6, 6px);
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wmp__info--large > y {
+  display: block;
+  margin: 0 0 var(--wm-espace-4, 4px);
+}
+
+/* ── 5 · les attentes ─────────────────────────────────────────────── */
+
 #modernbb .wmp__attentes {
   box-sizing: border-box;
-  margin: 0 0 var(--wm-espace-18, 18px);
+  margin: 0;
   padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
-#modernbb .wmp__caractere > y,
 #modernbb .wmp__attentes > y {
   display: block;
   margin-bottom: var(--wm-espace-6, 6px);
 }
 
-/*  LES ATTENTES FERMENT LE PRÉ-LIEN, donc pas de marge sous elles. */
-#modernbb .wmp__attentes {
-  margin-bottom: 0;
-}
-
-/* ── 5 · l'histoire ───────────────────────────────────────────────── */
+/* ── 6 · l'histoire ───────────────────────────────────────────────── */
 
 #modernbb .wmp__histoire {
   margin: 0 0 var(--wm-espace-18, 18px);
@@ -184,8 +300,16 @@
   max-width: 72ch;
 }
 
+/*  ── LE MOMENT SE RANGE COMME CELUI DE LA PRÉSENTATION ────────────
+
+    « Est-ce que tu peux aussi l'affichage exactement comme dans la
+    présentation pour ce bloc ? » La date à gauche, le texte à droite,
+    l'image sous le texte et non à côté : c'est la grammaire de
+    `.wmf__moment`, et deux chronologies différentes dans le même
+    forum se liraient comme deux choses différentes. */
 #modernbb .wmp__moment {
   display: flex;
+  position: relative;
   gap: var(--wm-espace-14, 14px);
   align-items: flex-start;
   padding: var(--wm-espace-12, 12px) 0;
@@ -196,47 +320,59 @@
   border-top: 0;
 }
 
-#modernbb .wmp__moment-image {
-  flex: 0 0 auto;
-  width: 90px;
-  height: 90px !important;
-  border-radius: var(--wm-rayon-sm, 6px);
-  object-fit: cover;
-}
-
 #modernbb .wmp__moment-date {
+  flex: 0 0 110px;
   color: var(--wm-accent-terre, #8b4725);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-demi, 600);
 }
 
-#modernbb .wmp__moment-credit {
-  color: var(--wm-texte-pale, #69564c);
-  font-size: var(--wm-taille-etiquette, 10px);
+#modernbb .wmp__moment-corps {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-/* ── 6 · les blocs de lien ────────────────────────────────────────── */
+#modernbb .wmp__cadre--moment {
+  width: 150px;
+  max-width: 100%;
+  height: 150px;
+  margin-top: var(--wm-espace-8, 8px);
+}
+
+/* ── 7 · les blocs de lien ────────────────────────────────────────── */
 
 /*  « Ensuite, il faut un endroit pour y décrire ses liens avec
     plusieurs joueurs du forum. »
 
-    UNE GRILLE QUI SE REMPLIT TOUTE SEULE : deux par ligne quand il y a
-    la place, une quand il n'y en a plus. Pas de requête de média pour
-    ça — `auto-fill` connaît la largeur disponible mieux qu'un seuil
-    écrit à la main. */
+    ── UNE COLONNE, PAS DEUX ────────────────────────────────────────
+
+    « Pour mieux lire le texte, ce serait mieux d'afficher les liens
+    les uns sous les autres je pense. Ou alors, seulement 2 par
+    colonne car les descriptions sont généralement longues. »
+    — 3 décembre.
+
+    La grille était en `auto-fill` à 320 px : sur un message large,
+    trois blocs par rangée, chacun avec une description de quatre
+    lignes dans une boîte qui défile. Elle a raison, c'est illisible.
+
+    DEUX AU MAXIMUM, ET UN SEUL EN DESSOUS DE 900 PX de message. Le
+    `minmax(420px, …)` donne les deux colonnes quand elles sont
+    confortables et une seule sinon ; `max-width` empêche une
+    troisième de se glisser sur un très large écran. */
 #modernbb .wmp__liens {
+  display: grid;
+  /*  `min(420px, 100%)` ET PAS `420px` : une colonne minimale plus
+      large que la page déborde, et c'est ce qui se passait à 390. Le
+      `min()` rend la colonne aussi large que la page quand la page
+      est plus étroite que la colonne voulue. */
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  gap: var(--wm-espace-14, 14px);
   margin: 0 0 var(--wm-espace-18, 18px);
 }
 
 #modernbb .wmp__bandeau {
   margin-bottom: var(--wm-espace-12, 12px);
-}
-
-#modernbb .wmp__liens {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--wm-espace-14, 14px);
 }
 
 #modernbb .wmp__liens > .wmp__bandeau {
@@ -255,6 +391,7 @@
     dire quelque chose, et qu'une image de 140 reste une vignette. */
 #modernbb .wmp__lien {
   display: flex;
+  position: relative;
   gap: var(--wm-espace-14, 14px);
   align-items: stretch;
   box-sizing: border-box;
@@ -265,17 +402,15 @@
   background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wmp__lien-image {
+#modernbb .wmp__cadre--lien {
   flex: 0 0 auto;
   width: 116px;
-  height: 116px !important;
-  border-radius: var(--wm-rayon-sm, 6px);
-  object-fit: cover;
+  height: 116px;
 }
 
 /*  « Carrée ou ronde », et c'est la seule différence entre les deux
     formes : rien d'autre ne bouge. */
-#modernbb .wmp__lien--rond .wmp__lien-image {
+#modernbb .wmp__lien--rond .wmp__cadre--lien {
   border-radius: 999px;
 }
 
@@ -332,9 +467,13 @@
   line-height: 1.5;
 }
 
-/* ── 7 · au téléphone ─────────────────────────────────────────────── */
+/* ── 8 · au téléphone ─────────────────────────────────────────────── */
 
 @media (max-width: 760px) {
+  #modernbb .wmp {
+    padding: var(--wm-espace-14, 14px);
+  }
+
   /*  L'avatar et l'identité se mettent l'un sous l'autre, et l'avatar
       cesse de prendre 40 % d'un écran de 390. */
   #modernbb .wmp__haut {
@@ -346,8 +485,8 @@
     max-width: none;
   }
 
-  #modernbb .wmp__avatar-image {
-    height: 260px !important;
+  #modernbb .wmp__cadre--avatar {
+    height: 260px;
   }
 
   /*  LE BLOC DE LIEN GARDE SA RÈGLE — il n'est pas plus haut que son
@@ -356,13 +495,24 @@
     height: 116px;
   }
 
-  #modernbb .wmp__lien-image {
+  #modernbb .wmp__cadre--lien {
     width: 92px;
-    height: 92px !important;
+    height: 92px;
+  }
+
+  /*  LA DATE D'UN MOMENT PASSE AU-DESSUS : 110 px de date plus un
+      texte ne laissent rien au texte sur 390. */
+  #modernbb .wmp__moment {
+    flex-direction: column;
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wmp__moment-date {
+    flex: 0 0 auto;
   }
 }
 
-/* ── 8 · le formulaire ────────────────────────────────────────────── */
+/* ── 9 · le formulaire ────────────────────────────────────────────── */
 
 /*  « Pouvoir avoir un formulaire et l'éditer comme on veut. »
 
@@ -400,6 +550,86 @@
   font-weight: var(--wm-graisse-demi, 600);
 }
 
+/*  ── LES DEUX ONGLETS, ET CELUI QUI EST CHOISI ────────────────────
+
+    « Mieux voir les onglets "Pré-lien classique" et "pré-lien de
+    groupe". Soit lequel est sélectionné et avoir une meilleure
+    couleur de bouton. » — 3 décembre.
+
+    C'ÉTAIENT DEUX BOUTONS PLATS IDENTIQUES. Rien ne disait lequel
+    était en cours : il fallait descendre voir si la carte d'identité
+    était là pour le savoir.
+
+    Ils deviennent une vraie paire d'onglets — une gouttière, un fond
+    creux, et celui qui est choisi remonte à la surface avec l'accent.
+    C'est le dessin des sous-onglets du carnet, parce que c'est la
+    même question posée au même endroit.
+
+    `[aria-pressed="true"]` ET PAS UNE CLASSE : l'attribut dit déjà
+    « ce bouton est enfoncé », un lecteur d'écran l'annonce, et la
+    feuille s'y accroche. Une classe aurait demandé les deux. */
+#modernbb .wmp-form__onglets {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb button.wmp-form__onglet {
+  margin: 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-14, 14px);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1.4;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+#modernbb button.wmp-form__onglet[aria-pressed="true"] {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb button.wmp-form__onglet:not([aria-pressed="true"]):hover,
+#modernbb button.wmp-form__onglet:not([aria-pressed="true"]):focus-visible {
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+/*  ── LE TITRE DU SUJET ────────────────────────────────────────────
+
+    « Je voulais poster mon pré-lien mais je dois préciser un titre :
+    remets ça. » Le champ natif est dans `#postingbox`, que le module
+    masque ; celui-ci le relaie, et c'est sans lui que l'envoi ET le
+    brouillon étaient refusés sans rien dire. */
+#modernbb .wmp-form__sujet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  align-items: center;
+  margin-bottom: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wmp-form__sujet-mot {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wmp-form__sujet input {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
 /*  CE QUE LE FORMULAIRE DIT QUAND IL S'ARRÊTE. Vide, il ne prend pas
     de place : `:empty` plutôt qu'un attribut, parce que c'est le
     script qui écrit le texte et qu'il n'a rien d'autre à poser. */
@@ -423,7 +653,18 @@
   margin-bottom: var(--wm-espace-8, 8px);
 }
 
+/*  LES OUTILS D'UN BLOC DE LIEN SONT EN BAS, pas en tête : en tête
+    ils poussaient l'image et le bloc n'avait plus la hauteur de son
+    image. */
+#modernbb .wmp-form__outils--lien {
+  position: absolute;
+  bottom: var(--wm-espace-6, 6px);
+  left: var(--wm-espace-12, 12px);
+  margin-bottom: 0;
+}
+
 #modernbb .wmp-form__bouton {
+  margin: 0;
   padding: 5px var(--wm-espace-10, 10px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-sm, 6px);
@@ -441,6 +682,143 @@
 #modernbb .wmp-form__bouton:focus-visible {
   border-color: var(--wm-accent-primaire, #275e7a);
   color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wmp-form__bouton--danger {
+  border-color: transparent;
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wmp-form__bouton--danger:hover,
+#modernbb .wmp-form__bouton--danger:focus-visible {
+  border-color: transparent;
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  ── AJOUTER : UN VRAI BOUTON, AVEC SON SIGNE ─────────────────────
+
+    « Le bouton ajouter un lien : fais un vrai bouton avec une
+    icône. » C'était un bouton plat de plus, dans la même rangée grise
+    que « image ronde » : rien ne disait que celui-là ajoutait
+    quelque chose.
+
+    IL PREND LA LARGEUR DE LA GRILLE et se pose en dernier, là où le
+    bloc suivant va apparaître. Le pointillé dit « ici, il n'y a rien
+    encore » — c'est la grammaire d'une case vide, pas celle d'une
+    action dangereuse. */
+#modernbb button.wmp-form__ajouter {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--wm-espace-8, 8px);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: var(--wm-espace-12, 12px);
+  border: 1px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+#modernbb button.wmp-form__ajouter:hover,
+#modernbb button.wmp-form__ajouter:focus-visible {
+  border-style: solid;
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb button.wmp-form__ajouter svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+}
+
+/*  ── RETIRER : UNE CROIX, EN HAUT À DROITE ────────────────────────
+
+    « Le bouton retirer : fais un vrai bouton avec une croix en haut à
+    droite et enlève le mot "supprimer". »
+
+    LE MOT PART DE L'ÉCRAN, PAS DE L'ÉTIQUETTE : `aria-label` le
+    garde, parce qu'une croix sans nom ne se lit pas à voix haute.
+
+    ELLE EST AU-DESSUS DU CADRE (`z-index`), sinon l'image du bloc lui
+    passerait dessus — un cadre en `overflow: hidden` posé après elle
+    dans le flux la recouvrirait. */
+#modernbb button.wmp-form__croix {
+  display: flex;
+  position: absolute;
+  top: var(--wm-espace-6, 6px);
+  right: var(--wm-espace-6, 6px);
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+}
+
+#modernbb button.wmp-form__croix:hover,
+#modernbb button.wmp-form__croix:focus-visible {
+  border-color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb button.wmp-form__croix svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+}
+
+/*  ── LA CONFIRMATION ──────────────────────────────────────────────
+
+    « Une pop-up de confirmation : êtes-vous sûr de vouloir supprimer
+    ce lien ? » C'est un `<dialog>`, donc le navigateur fait le fond,
+    le piège du clavier et la touche Échap ; la feuille ne fait que
+    l'habiller comme le reste du forum. */
+#modernbb .wmp-form__confirme {
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 32px));
+  padding: var(--wm-espace-20, 20px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+#modernbb .wmp-form__confirme::backdrop {
+  background: color-mix(in srgb, var(--wm-fond-nuit, #3a2a22) 55%, transparent);
+}
+
+#modernbb .wmp-form__confirme-dit {
+  margin: 0 0 var(--wm-espace-16, 16px);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wmp-form__confirme-boutons {
+  display: flex;
+  gap: var(--wm-espace-8, 8px);
+  justify-content: flex-end;
 }
 
 /*  ── LES ZONES OÙ L'ON ÉCRIT ──────────────────────────────────────
@@ -463,37 +841,119 @@
   box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
 }
 
-/*  L'INVITE SE LIT DANS LA ZONE VIDE. Elle n'est pas publiée : c'est
-    un `::before` sur une zone vide, donc rien n'entre dans le
-    message. */
+/*  ── L'INVITE NE RESSEMBLE PLUS À UNE RÉPONSE ─────────────────────
+
+    « Les champs à remplir ("âge", etc.) sont pré-remplis : mais quand
+    on veut cliquer dedans, on se rend pas compte qu'il faut les
+    modifier, on dirait que c'est déjà écrit et verrouillé. Baisse
+    l'opacité et ne pré-remplis pas avec de vraies infos. »
+    — 3 décembre.
+
+    DEUX MOITIÉS, ET LES DEUX COMPTENT. Les textes ont changé dans
+    `pre-lien.ts` — « son âge » et non « 26 ans ». L'opacité est
+    ici : `texte-pale` en italique faisait encore une phrase posée, et
+    sur `fond-douce` le contraste était celui d'un texte à lire.
+
+    `opacity` ET PAS UNE COULEUR PLUS CLAIRE : l'invite tombe sur
+    trois fonds différents selon l'endroit, et une couleur fixe
+    disparaîtrait sur l'un ou crierait sur l'autre. */
 #modernbb .wmp-form [data-wmp-zone]:empty::before {
   content: attr(data-wmp-vide);
   color: var(--wm-texte-pale, #69564c);
   font-style: italic;
+  font-weight: var(--wm-graisse-normale, 400);
+  opacity: 0.55;
 }
 
-/*  DANS LE FORMULAIRE, LES ADRESSES SE VOIENT. Elles sont cachées sur
-    le message publié — elles n'ont rien à y montrer — mais ici c'est
-    par elles qu'on pose une image. */
-#modernbb .wmp-form .wmp__avatar-adresse,
-#modernbb .wmp-form .wmp__lien-adresse,
-#modernbb .wmp-form .wmp__moment-adresse {
+/*  ── DANS LE FORMULAIRE, L'ADRESSE SE VOIT ────────────────────────
+
+    Elle est cachée sur le message publié — elle n'a rien à y montrer
+    — mais ici c'est par elle qu'on pose une image.
+
+    ELLE EST POSÉE SUR LE CADRE, EN BAS, et elle DÉFILE : « j'aimerais
+    que le champ soit en overflow, comme la présentation. Sinon ça
+    s'étend sur plusieurs lignes, c'est moche. » Une adresse d'image
+    fait cent cinquante caractères, et sur trois lignes elle poussait
+    le bloc. */
+#modernbb .wmp-form .wmp__adresse {
   display: block;
-  margin-top: var(--wm-espace-6, 6px);
+  position: absolute;
+  right: var(--wm-espace-6, 6px);
+  bottom: var(--wm-espace-6, 6px);
+  left: var(--wm-espace-6, 6px);
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: color-mix(in srgb, var(--wm-fond-nuit, #3a2a22) 78%, transparent);
   font-size: var(--wm-taille-etiquette, 10px);
 }
 
-/*  ET LE BLOC DE LIEN RESPIRE PENDANT QU'ON ÉCRIT. Sa hauteur fixe
-    est une règle de LECTURE : en écriture, une description de quatre
-    lignes dans une boîte qui défile se tape très mal. Le message
-    publié, lui, garde la règle — c'est la feuille du § 6 qui la
-    tient, et elle ne s'applique pas ici. */
-#modernbb .wmp-form .wmp__lien {
+#modernbb .wmp-form .wmp__adresse [data-wmp-zone] {
+  /*  `display: block` D'ABORD. `<wmp-avatar>` et `<wmp-p-image>` sont
+      des éléments EN LIGNE : `overflow` ne s'applique pas à eux, et
+      leur `scrollWidth` vaut leur `clientWidth` quoi qu'on y mette.
+      La règle de défilement était donc écrite dans le vide — mesuré,
+      une adresse de trois cents caractères ne débordait « pas ». */
   display: block;
-  height: auto;
+  overflow-x: auto;
+  background: none;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  line-height: 1.6;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wmp-form .wmp__adresse [data-wmp-zone]:empty::before,
+#modernbb .wmp-form .wmp__credit-tag [data-wmp-zone]:empty::before {
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .wmp-form .wmp__credit-tag [data-wmp-zone] {
+  background: none;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+/*  ── ON ÉDITE LE LIEN TEL QU'IL S'AFFICHERA ───────────────────────
+
+    « Les liens, j'aimerais les éditer de la même manière qu'ils vont
+    s'afficher. » — 3 décembre.
+
+    Le formulaire dépliait le bloc : `display: block`, hauteur
+    automatique, description sans défilement. C'était un confort de
+    saisie, et il coûtait la seule chose qui compte ici — savoir ce
+    que ça donnera. Un joueur écrivait quatre paragraphes dans une
+    boîte qui s'allongeait, puis découvrait trois lignes et un
+    ascenseur une fois posté.
+
+    LE DÉPLIAGE EST DONC RETIRÉ. Les deux règles qui restent sont ce
+    qu'il faut pour que la saisie reste possible dans la boîte de
+    lecture : un peu de place sous le texte pour la rangée d'outils,
+    et le défilement qui reste. */
+#modernbb .wmp-form .wmp__lien {
+  padding-bottom: var(--wm-espace-24, 24px);
+  height: 164px;
 }
 
 #modernbb .wmp-form .wmp__lien-description {
-  overflow: visible;
-  min-height: 4em;
+  min-height: 0;
+}
+
+/*  LES DEUX GRANDS CHAMPS SONT PLUS HAUTS, et c'est demandé pour les
+    deux : « Caractère : propose un champ plus haut » et « Ce que
+    j'attends : faut que le bloc d'édition soit plus long par contre.
+    Comme dans la présentation aussi. » Quatre lignes chacun, parce
+    qu'au-dessous on écrit dans une fente. */
+#modernbb .wmp-form .wmp__info--large [data-wmp-zone],
+#modernbb .wmp-form .wmp__attentes [data-wmp-zone] {
+  min-height: 6.5em;
+}
+
+#modernbb .wmp-form .wmp__pave [data-wmp-zone] {
+  min-height: 10em;
+}
+
+/*  LE MOMENT GARDE SA CROIX DANS LE COIN, donc il a besoin de place à
+    droite pour ne pas écrire dessous. */
+#modernbb .wmp-form .wmp__moment {
+  padding-right: var(--wm-espace-32, 32px);
 }

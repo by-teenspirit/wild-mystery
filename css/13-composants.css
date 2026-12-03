@@ -2922,12 +2922,24 @@
   line-height: var(--wm-interligne-normal, 1.65);
 }
 
-/*  LA MENTION ELLE-MÊME GARDE SON FOND, et c'est l'autre moitié de sa
-    phrase : « si tu as un fond, mets une couleur qui va avec le thème
-    et où le texte est lisible ». Forumactif peint `a.mentiontag` en
-    bleu de thème par défaut — le même bleu que le trait sous les
-    `.h3`. On le remet sur `fond-douce`, qui tient dans les deux
-    thèmes puisque c'est un jeton, avec le texte du corps dessus. */
+/*  ── LA MENTION, PARTOUT ET PAS SEULEMENT ICI ─────────────────────
+
+    « Si tu as un fond, mets une couleur qui va avec le thème et où le
+    texte est lisible » — 3 décembre, puis, quelques heures plus
+    tard : « le tag ici s'affiche toujours en bleu », sur la fiche de
+    présentation de Xaden.
+
+    LA PREMIÈRE RÈGLE ÉTAIT TROP ÉTROITE. Elle ne visait que la
+    phrase du Maître du Jeu et l'ancien tag. Or une mention
+    s'écrit DANS N'IMPORTE QUEL MESSAGE — celle de Xaden est dans un
+    champ de sa fiche —, et Forumactif peint `a.mentiontag` en
+    `#3793ff`, le même bleu que le trait sous les `.h3`. Mesuré sur
+    `/t1023` : `rgb(55, 147, 255)`.
+
+    ON VISE DONC TOUTE MENTION D'UN MESSAGE. `fond-douce` et
+    `texte-corps` sont des jetons, donc la pastille suit le thème
+    clair comme le sombre. */
+#modernbb .postbody a.mentiontag,
 #modernbb .wm-mj__dit a.mentiontag,
 #modernbb .wm-tag a.mentiontag {
   padding: 1px var(--wm-espace-6, 6px);

@@ -79,16 +79,32 @@ export type Champ = {
  *  SIX CHAMPS, DANS SON ORDRE. Ce sont ses mots et son ordre ; les
  *  reclasser par goût ferait un formulaire qui ne répond plus à ce
  *  qu'elle a demandé. */
+/*  ── LES INVITES NE RESSEMBLENT PLUS À DES RÉPONSES ────────────────
+
+    « Les champs à remplir (âge, etc.) sont pré-remplis : mais quand on
+    veut cliquer dedans, on se rend pas compte qu'il faut les modifier,
+    on dirait que c'est déjà écrit et verrouillé. Baisse l'opacité et
+    ne pré-remplis pas avec de vraies infos. » — 3 décembre.
+
+    Elles disaient « 26 ans », « Rhode, Port-Amarée », « célibataire » :
+    des réponses plausibles, dans la police et la couleur du texte
+    voisin. Rien ne distinguait un champ à remplir d'un champ déjà
+    rempli, et un pré-lien parti avec « 26 ans » dedans était à peu
+    près garanti.
+
+    ELLES DISENT MAINTENANT CE QU'ON ATTEND, pas un exemple : « son
+    âge » ne peut pas se confondre avec une réponse. L'opacité est
+    l'autre moitié, et elle est dans la feuille. */
 export const IDENTITE: readonly Champ[] = [
-  { clef: "i-age", etiquette: "Âge", invite: "26 ans" },
-  { clef: "i-origine", etiquette: "Région d'origine", invite: "Rhode, Port-Amarée" },
-  { clef: "i-orientation", etiquette: "Orientation", invite: "à définir avec le joueur" },
-  { clef: "i-statut", etiquette: "Statut civil", invite: "célibataire" },
-  { clef: "i-metier", etiquette: "Métier", invite: "garde-pêche" },
+  { clef: "i-age", etiquette: "Âge", invite: "son âge" },
+  { clef: "i-origine", etiquette: "Région d'origine", invite: "d'où il ou elle vient" },
+  { clef: "i-orientation", etiquette: "Orientation", invite: "son orientation" },
+  { clef: "i-statut", etiquette: "Statut civil", invite: "son statut civil" },
+  { clef: "i-metier", etiquette: "Métier", invite: "son métier" },
   //  « Les suggestions d'avatar possibles » : des NOMS de personnes,
   //  pas des images. C'est à qui prend le pré-lien de trouver les
   //  siennes.
-  { clef: "i-avatars", etiquette: "Suggestions d'avatar", invite: "deux ou trois noms" },
+  { clef: "i-avatars", etiquette: "Suggestions d'avatar", invite: "quelques noms" },
 ];
 
 /** Le bloc d'un lien : une image, un nom, un intitulé, une description.
@@ -113,10 +129,14 @@ export type Personne = {
    *  que de l'allonger : « ce bloc ne doit pas être plus haut que
    *  l'image. La description est en overflow auto. » */
   readonly description: string;
+  /** Qui a fait l'image. « Le lien de l'avatar, pareil, un crédit + un
+   *  overflow » — 3 décembre. Même règle que la fiche de présentation :
+   *  une image qu'on n'a pas faite se crédite. */
+  readonly credit: string;
 };
 
 export function personneVide(): Personne {
-  return { image: "", ronde: false, nom: "", intitule: "", description: "" };
+  return { image: "", ronde: false, nom: "", intitule: "", description: "", credit: "" };
 }
 
 export type Modele = "classique" | "groupe";
@@ -128,6 +148,8 @@ export type PreLien = {
   readonly sousTitre: string;
   /** « On peut ajouter un avatar. » Classique seulement. */
   readonly avatar: string;
+  /** Qui a fait l'avatar. « Afficher le champ du crédit aussi. » */
+  readonly avatarCredit: string;
   readonly identite: Readonly<Record<string, string>>;
   /** « On y ajoute aussi son caractère. » Classique seulement. */
   readonly caractere: string;
@@ -149,6 +171,7 @@ export function preLienVide(modele: Modele = "classique"): PreLien {
     titre: "",
     sousTitre: "",
     avatar: "",
+    avatarCredit: "",
     identite: Object.fromEntries(IDENTITE.map((c) => [c.clef, ""])),
     caractere: "",
     histoire: { mode: "pave", texte: "" },
@@ -173,18 +196,20 @@ export function preLienVide(modele: Modele = "classique"): PreLien {
 export const INVITES: Readonly<Record<string, string>> = {
   titre: "le titre du pré-lien",
   soustitre: "une phrase, une accroche",
-  avatar: "l'adresse d'une image",
-  caractere: "en quelques lignes",
+  avatar: "l'adresse de l'image",
+  "avatar-credit": "qui l'a faite",
+  caractere: "son caractère, en quelques lignes",
   attentes: "ce que tu attends de qui le prendra",
   "h-texte": "son histoire, d'un seul tenant",
-  "m-date": "2021",
+  "m-date": "la date",
   "m-texte": "ce qui s'est passé",
-  "m-image": "l'adresse d'une image",
+  "m-image": "l'adresse de l'image",
   "m-credit": "qui l'a faite",
-  "p-image": "l'adresse d'une image",
+  "p-image": "l'adresse de l'image",
+  "p-credit": "qui l'a faite",
   "p-nom": "le nom du personnage",
-  "p-intitule": "sa sœur, son ancien coéquipier…",
-  "p-description": "ce qui les lie",
+  "p-intitule": "ce qui les lie, en deux mots",
+  "p-description": "ce qui les lie, en détail",
   ...Object.fromEntries(IDENTITE.map((c) => [c.clef, c.invite])),
 };
 
@@ -258,18 +283,60 @@ function blocsDePersonne(html: string): readonly string[] {
   return out;
 }
 
-function personneEnHtml(p: Personne, pourEcrire: boolean): string {
-  const forme = p.ronde ? " wmp__lien--rond" : "";
-  const img = p.image.trim() === ""
+/*  ── LE CADRE D'UNE IMAGE, COMME DANS LA PRÉSENTATION ──────────────
+
+    « L'image en haut : afficher comme la présentation : même quand y'a
+    pas encore d'image, un vrai cadre et l'adresse de l'image à mettre
+    s'affiche en bas. Quand je rajoute le lien, ça n'affiche pas
+    l'image + j'aimerais que le champ soit en overflow, comme la
+    présentation. » et « Afficher le champ du crédit aussi. »
+    — 3 décembre.
+
+    TROIS CHOSES MANQUAIENT, ET LA DEUXIÈME ÉTAIT UN VRAI DÉFAUT.
+
+    1. SANS IMAGE, IL N'Y AVAIT PAS DE CADRE. L'avatar était un `div`
+       vide de zéro pixel de haut : rien ne disait qu'on pouvait en
+       mettre une, et l'adresse flottait sous le vide.
+
+    2. AVEC UNE ADRESSE, L'IMAGE N'APPARAISSAIT PAS. Le `src` n'est
+       écrit qu'au moment de PUBLIER : dans le formulaire, taper une
+       adresse remplissait la balise et le `<img>` restait absent
+       jusqu'au rechargement de la page. C'est le module qui le
+       repose maintenant, à la frappe.
+
+    3. PAS DE CRÉDIT, et une image qu'on n'a pas faite se crédite.
+
+    LA FORME EST CELLE DE `cadreImage` DANS `fiche.ts`, au nom près :
+    un cadre qui porte son rayon, l'image dedans, le crédit en tag par
+    dessus, l'adresse en bas qui défile. Deux dessins pour la même
+    chose dans le même forum, c'est deux choses à réapprendre. */
+function cadre(
+  classe: string,
+  adresse: string,
+  clefAdresse: string,
+  clefCredit: string,
+  credit: string,
+  pourEcrire: boolean,
+): string {
+  const propre = adresse.trim();
+  const img = propre === ""
     ? ""
-    : `<img class="wmp__lien-image" src="${echappe(p.image)}" alt="" />`;
-  return `<div class="wmp__lien${forme}">` +
+    : `<img class="wmp__cadre-image" src="${echappe(propre)}" alt="" />`;
+  return `<div class="${classe}">` +
     img +
+    `<div class="wmp__credit-tag">${balise(clefCredit, credit, pourEcrire)}</div>` +
     //  L'ADRESSE PART AUSSI EN BALISE, et pas seulement dans le `src` :
     //  c'est elle que la relecture retrouve. Sans elle, rouvrir un
     //  pré-lien perdait toutes les images — le défaut que la fiche de
     //  présentation a payé une fois.
-    `<div class="wmp__lien-adresse">${balise("p-image", p.image, pourEcrire)}</div>` +
+    `<div class="wmp__adresse">${balise(clefAdresse, adresse, pourEcrire)}</div>` +
+    `</div>`;
+}
+
+function personneEnHtml(p: Personne, pourEcrire: boolean): string {
+  const forme = p.ronde ? " wmp__lien--rond" : "";
+  return `<div class="wmp__lien${forme}">` +
+    cadre("wmp__cadre wmp__cadre--lien", p.image, "p-image", "p-credit", p.credit, pourEcrire) +
     `<div class="wmp__lien-texte">` +
     `<div class="wmp__lien-nom">${balise("p-nom", p.nom, pourEcrire)}</div>` +
     `<div class="wmp__lien-intitule">${balise("p-intitule", p.intitule, pourEcrire)}</div>` +
@@ -285,24 +352,37 @@ function histoireEnHtml(h: Histoire, pourEcrire: boolean): string {
   //  ressemble à un pavé, et un pavé qui commence par une date
   //  ressemble à une chronologie : deviner ferait changer de forme un
   //  pré-lien qu'on rouvre.
+  //  LE BANDEAU MANQUAIT. « L'histoire : il manque le titre. Est-ce
+  //  que tu peux aussi l'affichage exactement comme dans la
+  //  présentation pour ce bloc ? » — 3 décembre. Les liens avaient le
+  //  leur, les attentes aussi ; l'histoire commençait par du texte nu
+  //  entre deux blocs titrés, et on ne savait pas ce qu'on lisait.
+  const bandeau = `<div class="wmp__bandeau">SON HISTOIRE</div>`;
   if (h.mode === "pave") {
     return `<div class="wmp__histoire wmp__histoire--pave">` +
+      bandeau +
       `<wmp-h-mode>pave</wmp-h-mode>` +
       `<div class="wmp__pave">${balise("h-texte", h.texte, pourEcrire)}</div>` +
       `</div>`;
   }
   const moments = h.moments.map((m) =>
     `<div class="wmp__moment">` +
-    (m.image.trim() === ""
-      ? ""
-      : `<img class="wmp__moment-image" src="${echappe(m.image)}" alt="" />`) +
-    `<div class="wmp__moment-adresse">${balise("m-image", m.image, pourEcrire)}</div>` +
-    `<div class="wmp__moment-credit">${balise("m-credit", m.credit, pourEcrire)}</div>` +
     `<div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div>` +
+    `<div class="wmp__moment-corps">` +
     `<div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div>` +
+    cadre(
+      "wmp__cadre wmp__cadre--moment",
+      m.image,
+      "m-image",
+      "m-credit",
+      m.credit,
+      pourEcrire,
+    ) +
+    `</div>` +
     `</div><!--/moment-->`
   ).join("");
   return `<div class="wmp__histoire wmp__histoire--chrono">` +
+    bandeau +
     `<wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
 }
 
@@ -338,23 +418,39 @@ export function publier(p: PreLien, r: Rendu = {}): string {
   //  encadré « Âge » vide en tête d'un pré-lien de famille serait une
   //  question sans réponse.
   if (p.modele === "classique") {
-    const img = p.avatar.trim() === ""
-      ? ""
-      : `<img class="wmp__avatar-image" src="${echappe(p.avatar)}" alt="" />`;
     bouts.push(
       `<div class="wmp__haut">` +
-        `<div class="wmp__avatar">${img}` +
-        `<div class="wmp__avatar-adresse">${b("avatar", p.avatar)}</div></div>` +
+        `<div class="wmp__avatar">` +
+        cadre(
+          "wmp__cadre wmp__cadre--avatar",
+          p.avatar,
+          "avatar",
+          "avatar-credit",
+          p.avatarCredit,
+          ecrire,
+        ) +
+        `</div>` +
         `<div class="wmp__infos">` +
+        `<div class="wmp__bandeau">SES INFORMATIONS</div>` +
         IDENTITE.map((c) =>
           `<div class="wmp__info"><y>${c.etiquette}</y> ` +
           `${b(c.clef, p.identite[c.clef] ?? "")}</div>`
         ).join("") +
+        //  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ──────────
+        //
+        //  « Caractère : propose un champ plus haut. Comme dans la
+        //  présentation. Le caractère va avec le reste des infos par
+        //  contre. Donc ce n'est pas un bloc solitaire. » — 3
+        //  décembre. Il était seul entre l'identité et l'histoire,
+        //  avec son propre encadré : trois blocs là où il y a deux
+        //  idées. Il rentre dans la carte d'identité, en dernier et
+        //  sur toute sa largeur, parce qu'il se lit en lignes et pas
+        //  en mots.
+        `<div class="wmp__info wmp__info--large"><y>${"Caractère"}</y> ${
+          b("caractere", p.caractere)
+        }</div>` +
         `</div>` +
         `</div>`,
-    );
-    bouts.push(
-      `<div class="wmp__caractere"><y>CARACTÈRE</y> ${b("caractere", p.caractere)}</div>`,
     );
   }
 
@@ -429,12 +525,17 @@ export function lirePreLien(html: string): PreLien {
     nom: lire(bloc, "p-nom"),
     intitule: lire(bloc, "p-intitule"),
     description: lire(bloc, "p-description"),
+    credit: lire(bloc, "p-credit"),
   }));
   return {
     modele,
     titre: lire(html, "titre"),
     sousTitre: lire(html, "soustitre"),
     avatar: lire(html, "avatar"),
+    //  `avatar-credit` ET PAS `avatar` : `lire` n'est pas gourmand et
+    //  les deux balises sont distinctes, donc aucune des deux ne
+    //  mange l'autre.
+    avatarCredit: lire(html, "avatar-credit"),
     identite,
     caractere: lire(html, "caractere"),
     histoire: lireHistoire(html),

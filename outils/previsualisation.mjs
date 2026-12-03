@@ -123,7 +123,7 @@ const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 </div></div>
 <div class="post row1"><a name="15759"></a><div class="postbody"><h3></h3>
   <p class="author">par <span class="group-4 usr_grp_clr" style="color:#46849C"><strong>Jake Dalziel</strong></span> le Jeu 3 Déc 2026 - 9:03</p>
-  <div class="content">Je fouille les alentours.</div>
+  <div class="content">Je fouille les alentours, <a href="/u5" class="mentiontag">@Erin Kavanagh</a>.</div>
 </div></div>
 </div></body></html>`;
 
@@ -155,8 +155,7 @@ for (const [ou, largeur] of [["sur un écran", 1100], ["à 390 px", 390]]) {
   const vu = await p.evaluate(() => {
     const g = (s) => getComputedStyle(document.querySelector(s));
     const r = (s) => document.querySelector(s).getBoundingClientRect();
-    const jeton = (n) =>
-      getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const jeton = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const titres = [...document.querySelectorAll("#preview .h3, #main-content > .h3")]
       .filter((e) => !e.classList.contains("forum-hideable"))
       .map((e) => {
@@ -195,9 +194,16 @@ for (const [ou, largeur] of [["sur un écran", 1100], ["à 390 px", 390]]) {
       coins: getComputedStyle(document.querySelector("#preview .corners-top")).display,
       h3Vide: getComputedStyle(document.querySelector(".post.row1 .postbody > h3")).display,
       //  LA MENTION : fond du thème, et pas le bleu de Forumactif.
+      //  TOUTE MENTION D'UN MESSAGE, et pas seulement celle du Maître
+      //  du Jeu : « le tag ici s'affiche toujours en bleu », sur une
+      //  fiche de présentation où la mention est dans un champ.
       mention: (() => {
         const s = g(".wm-mj__dit a.mentiontag");
         return { fond: s.backgroundColor, couleur: s.color, rayon: s.borderTopLeftRadius };
+      })(),
+      mentionOrdinaire: (() => {
+        const s = g(".post.row1:last-of-type .content a.mentiontag");
+        return { fond: s.backgroundColor, couleur: s.color };
       })(),
       //  LA PHRASE EST À LA TAILLE DU CORPS, et le titre au-dessus
       //  d'elle est en police d'accent.
@@ -298,12 +304,12 @@ for (const [ou, largeur] of [["sur un écran", 1100], ["à 390 px", 390]]) {
     JSON.stringify(vu.phrase),
   );
   dire(
-    "et la mention n'est plus sur le bleu de Forumactif",
-    (() => {
-      const f = enTrois(vu.mention.fond);
+    "et AUCUNE mention n'est plus sur le bleu de Forumactif, pas même dans un message ordinaire",
+    [vu.mention, vu.mentionOrdinaire].every((m) => {
+      const f = enTrois(m.fond);
       return f !== null && !(f[0] === 55 && f[1] === 147 && f[2] === 255);
-    })(),
-    JSON.stringify(vu.mention),
+    }),
+    JSON.stringify([vu.mention, vu.mentionOrdinaire]),
   );
   dire(
     "le titre de l'annonce, lui, est en police d'accent au-dessus d'elle",

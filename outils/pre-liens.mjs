@@ -61,14 +61,36 @@ const CLASSIQUE = publier({
   titre: "L'enfant de 2021",
   sousTitre: "huit ans à l'époque, vingt-deux aujourd'hui",
   avatar: PIXEL,
+  avatarCredit: "@moonlightsdream",
   identite: Object.fromEntries(IDENTITE.map((c) => [c.clef, c.invite])),
   caractere: "Méfiant, poli, et tenace.",
   histoire: { mode: "pave", texte: "Un pavé.\n\nAvec un blanc au milieu." },
   personnes: [
-    { image: PIXEL, ronde: false, nom: "Laetitia", intitule: "sa sœur", description: LONGUE },
-    { image: PIXEL, ronde: true, nom: "James", intitule: "le flic", description: "Court." },
+    {
+      image: PIXEL,
+      ronde: false,
+      nom: "Laetitia",
+      intitule: "sa sœur",
+      description: LONGUE,
+      credit: "@oshiruko",
+    },
+    {
+      image: PIXEL,
+      ronde: true,
+      nom: "James",
+      intitule: "le flic",
+      description: "Court.",
+      credit: "",
+    },
     //  Un bloc sans image : il ne doit pas s'effondrer.
-    { image: "", ronde: false, nom: "Quelqu'un", intitule: "plus tard", description: "" },
+    {
+      image: "",
+      ronde: false,
+      nom: "Quelqu'un",
+      intitule: "plus tard",
+      description: "",
+      credit: "",
+    },
   ],
   attentes: "Quelqu'un qui n'a pas d'avis tranché sur l'affaire.",
 });
@@ -85,8 +107,22 @@ const GROUPE = publier({
     ],
   },
   personnes: [
-    { image: PIXEL, ronde: true, nom: "Winifred", intitule: "la mère", description: LONGUE },
-    { image: PIXEL, ronde: true, nom: "Iseult", intitule: "la fille", description: LONGUE },
+    {
+      image: PIXEL,
+      ronde: true,
+      nom: "Winifred",
+      intitule: "la mère",
+      description: LONGUE,
+      credit: "",
+    },
+    {
+      image: PIXEL,
+      ronde: true,
+      nom: "Iseult",
+      intitule: "la fille",
+      description: LONGUE,
+      credit: "",
+    },
   ],
   attentes: "Deux joueurs, pas plus.",
 });
@@ -106,7 +142,11 @@ const PAGE = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
      l'efface. Le bouton d'envoi vit dans un AUTRE panneau, donc il
      survit — c'est ce qui permet au joueur d'envoyer lui-même. -->
 <div id="reponse">
-  <div id="postingbox"><textarea id="faux-editeur"></textarea></div>
+  <div id="postingbox">
+    <dl><dt><label for="faux-sujet">Titre du message</label></dt>
+    <dd><input id="faux-sujet" type="text" name="subject" value=""></dd></dl>
+    <textarea id="faux-editeur"></textarea>
+  </div>
   <div id="faux-envoi"><input type="submit" value="Envoyer"></div>
 </div>
 </body></html>`;
@@ -146,7 +186,7 @@ await p.waitForTimeout(150);
 console.log("\n── le bloc de lien ──");
 const liens = await p.evaluate(() =>
   [...document.querySelectorAll(".wmp__lien")].map((b) => {
-    const img = b.querySelector(".wmp__lien-image");
+    const img = b.querySelector(".wmp__cadre--lien");
     const d = b.querySelector(".wmp__lien-description");
     const r = (e) => (e === null ? null : Math.round(e.getBoundingClientRect().height));
     return {
@@ -168,7 +208,11 @@ const liens = await p.evaluate(() =>
     };
   })
 );
-ok("les blocs ont tous la même hauteur", new Set(liens.map((l) => l.bloc)).size === 1, liens.map((l) => l.bloc));
+ok(
+  "les blocs ont tous la même hauteur",
+  new Set(liens.map((l) => l.bloc)).size === 1,
+  liens.map((l) => l.bloc),
+);
 //  « Ce bloc ne doit pas être plus haut que l'image. »
 ok(
   "aucun bloc n'est plus haut que son image, rembourrage compris",
@@ -177,7 +221,11 @@ ok(
 );
 ok("et aucun ne déborde de lui-même", liens.every((l) => !l.blocDeborde), liens);
 //  « La description est en overflow auto. »
-ok("la description défile", liens.every((l) => l.defile === "auto"), liens.map((l) => l.defile));
+ok(
+  "la description défile",
+  liens.every((l) => l.defile === "auto"),
+  liens.map((l) => l.defile),
+);
 //  LE CAS QUI COMPTE : une description longue doit DÉBORDER, sinon on
 //  ne mesure rien. Un gabarit d'essai écrit court passerait sans rien
 //  prouver.
@@ -194,7 +242,11 @@ ok(
   liens.map((l) => [l.rond, l.rayon]),
 );
 //  Un bloc sans image ne doit pas s'effondrer : il garde sa hauteur.
-ok("un bloc sans image garde sa hauteur", liens.every((l) => l.bloc > 100), liens.map((l) => l.bloc));
+ok(
+  "un bloc sans image garde sa hauteur",
+  liens.every((l) => l.bloc > 100),
+  liens.map((l) => l.bloc),
+);
 ok(
   "le nom et l'intitulé ne sont pas écrasés par une longue description",
   liens.every((l) => l.nom >= 14 && l.intitule >= 12),
@@ -206,19 +258,30 @@ console.log("\n── les deux modèles ──");
 const modeles = await p.evaluate(() => ({
   classique: {
     infos: document.querySelectorAll("#classique .wmp__info").length,
-    avatar: document.querySelectorAll("#classique .wmp__avatar-image").length,
-    caractere: document.querySelectorAll("#classique .wmp__caractere").length,
-    bandeau: document.querySelector("#classique .wmp__bandeau").textContent.trim(),
+    avatar: document.querySelectorAll("#classique .wmp__cadre--avatar img").length,
+    bandeau: document.querySelector("#classique .wmp__liens > .wmp__bandeau").textContent
+      .trim(),
   },
   groupe: {
     infos: document.querySelectorAll("#groupe .wmp__info").length,
-    avatar: document.querySelectorAll("#groupe .wmp__avatar-image").length,
+    avatar: document.querySelectorAll("#groupe .wmp__cadre--avatar").length,
     moments: document.querySelectorAll("#groupe .wmp__moment").length,
-    bandeau: document.querySelector("#groupe .wmp__bandeau").textContent.trim(),
+    bandeau: document.querySelector("#groupe .wmp__liens > .wmp__bandeau").textContent.trim(),
   },
 }));
-ok("le classique porte ses six informations", modeles.classique.infos === 6, modeles.classique);
-ok("le groupe n'en porte aucune, ni avatar", modeles.groupe.infos === 0 && modeles.groupe.avatar === 0, modeles.groupe);
+//  SEPT, ET PAS SIX : le caractère a rejoint la carte d'identité le
+//  3 décembre — « le caractère va avec le reste des infos, donc ce
+//  n'est pas un bloc solitaire ».
+ok(
+  "le classique porte ses six informations et son caractère",
+  modeles.classique.infos === 7,
+  modeles.classique,
+);
+ok(
+  "le groupe n'en porte aucune, ni avatar",
+  modeles.groupe.infos === 0 && modeles.groupe.avatar === 0,
+  modeles.groupe,
+);
 ok("et il porte sa chronologie", modeles.groupe.moments === 2, modeles.groupe);
 ok(
   "le bandeau des blocs change de mot",
@@ -230,7 +293,7 @@ ok(
 console.log("\n── ce qui ne se voit pas ──");
 const caches = await p.evaluate(() => {
   const vus = [];
-  for (const s of ["wmp-modele", "wmp-h-mode", ".wmp__lien-adresse", ".wmp__avatar-adresse"]) {
+  for (const s of ["wmp-modele", "wmp-h-mode", ".wmp__adresse"]) {
     for (const e of document.querySelectorAll(s)) {
       if (e.getBoundingClientRect().height > 0) vus.push(s);
     }
@@ -239,7 +302,7 @@ const caches = await p.evaluate(() => {
   //  formulaire se rouvre.
   return {
     vus: [...new Set(vus)],
-    presents: document.querySelectorAll("wmp-modele, .wmp__lien-adresse").length,
+    presents: document.querySelectorAll("wmp-modele, .wmp__adresse").length,
   };
 });
 ok("le modèle et les adresses ne s'affichent pas", caches.vus.length === 0, caches.vus);
@@ -270,6 +333,16 @@ if (Deno.args.includes("--photo")) {
   await p.waitForTimeout(120);
   await p.screenshot({ path: R + "pre-liens.png", fullPage: true });
   console.log("\nphoto : pre-liens.png");
+}
+//  LA PHOTO DU FORMULAIRE SE PREND À LA FIN, une fois qu'il est monté
+//  et rempli par les essais : c'est l'écran que la joueuse a sous les
+//  yeux, et c'est celui qu'on juge à l'œil.
+async function photographierLeFormulaire() {
+  if (!Deno.args.includes("--photo")) return;
+  const f = await p.$("#wm-prelien");
+  if (f === null) return;
+  await f.screenshot({ path: R + "pre-liens-formulaire.png" });
+  console.log("photo : pre-liens-formulaire.png");
 }
 
 // ── 5 · LE FORMULAIRE ───────────────────────────────────────────────
@@ -306,7 +379,11 @@ const ouverture = await p.evaluate(() => {
   };
 });
 ok("il se pose sur la page de réponse", ouverture.pose === true, ouverture);
-ok("il efface le bloc d'édition et garde le bouton d'envoi", ouverture.boiteCachee && ouverture.envoiLa, ouverture);
+ok(
+  "il efface le bloc d'édition et garde le bouton d'envoi",
+  ouverture.boiteCachee && ouverture.envoiLa,
+  ouverture,
+);
 ok("il n'écrit rien tant qu'on n'a pas tapé", ouverture.brouillonVide, ouverture);
 ok("et chaque valeur est une zone où l'on écrit", ouverture.zones >= 14, ouverture.zones);
 
@@ -328,7 +405,7 @@ ok("et il y part en balise, donc il se relira", frappe.balise, frappe);
 console.log("\n── on change de modèle sans rien perdre ──");
 const bascule = await p.evaluate(async () => {
   const bouton = (mot) =>
-    [...document.querySelectorAll("#wm-prelien .wmp-form__bouton")]
+    [...document.querySelectorAll("#wm-prelien .wmp-form__onglet")]
       .find((b) => b.textContent.toLowerCase().includes(mot));
   //  On remplit un champ du classique…
   const age = document.querySelector('#wm-prelien [data-wmp-zone="i-age"]');
@@ -340,7 +417,8 @@ const bascule = await p.evaluate(async () => {
   await new Promise((r) => setTimeout(r, 20));
   const enGroupe = {
     identiteALEcran: document.querySelectorAll("#wm-prelien .wmp__info").length,
-    bandeau: document.querySelector("#wm-prelien .wmp__bandeau").textContent.trim(),
+    bandeau: document.querySelector("#wm-prelien .wmp__liens > .wmp__bandeau").textContent
+      .trim(),
     dansLeMessage: globalThis.etatDuBrouillon.texte.includes("26 ans"),
   };
   //  …et on revient.
@@ -351,36 +429,290 @@ const bascule = await p.evaluate(async () => {
     deRetour: document.querySelector('#wm-prelien [data-wmp-zone="i-age"]').textContent,
   };
 });
-ok("le groupe n'affiche pas l'identité", bascule.enGroupe.identiteALEcran === 0, bascule.enGroupe);
-ok("et son bandeau change de mot", bascule.enGroupe.bandeau === "LES PERSONNAGES", bascule.enGroupe);
-ok("ce que le groupe n'affiche pas ne part pas dans le message", !bascule.enGroupe.dansLeMessage, bascule.enGroupe);
+ok(
+  "le groupe n'affiche pas l'identité",
+  bascule.enGroupe.identiteALEcran === 0,
+  bascule.enGroupe,
+);
+ok(
+  "et son bandeau change de mot",
+  bascule.enGroupe.bandeau === "LES PERSONNAGES",
+  bascule.enGroupe,
+);
+ok(
+  "ce que le groupe n'affiche pas ne part pas dans le message",
+  !bascule.enGroupe.dansLeMessage,
+  bascule.enGroupe,
+);
 //  C'EST LA RAISON DU TYPE UNIQUE : on change d'avis, et on ne perd
 //  pas ce qu'on a tapé.
 ok("mais on le retrouve en revenant au classique", bascule.deRetour === "26 ans", bascule);
 
 console.log("\n── les blocs s'ajoutent et se retirent ──");
 const blocs = await p.evaluate(async () => {
-  const bouton = (mot) =>
-    [...document.querySelectorAll("#wm-prelien .wmp-form__bouton")]
-      .find((b) => b.textContent.toLowerCase().includes(mot));
+  const pause = () => new Promise((r) => setTimeout(r, 20));
   const avant = document.querySelectorAll("#wm-prelien .wmp__lien").length;
-  bouton("ajouter un lien").click();
-  await new Promise((r) => setTimeout(r, 20));
+  document.querySelector("#wm-prelien .wmp-form__ajouter").click();
+  await pause();
   const apres = document.querySelectorAll("#wm-prelien .wmp__lien").length;
-  //  On retire les deux : il doit en rester un.
-  for (let i = 0; i < 4; i++) {
-    const b = [...document.querySelectorAll("#wm-prelien .wmp-form__bouton")]
-      .find((x) => x.textContent === "retirer");
-    if (b === undefined) break;
-    b.click();
-    await new Promise((r) => setTimeout(r, 20));
+
+  //  ── LA CROIX NE SUPPRIME PAS TOUTE SEULE ──────────────────────
+  //
+  //  « Une pop-up de confirmation : êtes-vous sûr de vouloir
+  //  supprimer ce lien ? » On clique la croix, on vérifie que RIEN
+  //  n'a bougé, puis on annule, puis on recommence et on confirme.
+  const croix = () => document.querySelector("#wm-prelien .wmp__lien .wmp-form__croix");
+  const boite = () => document.querySelector("#wm-prelien .wmp-form__confirme");
+  croix().click();
+  await pause();
+  const pendant = {
+    ouverte: boite().hasAttribute("open"),
+    question: boite().querySelector(".wmp-form__confirme-dit").textContent,
+    toujoursLa: document.querySelectorAll("#wm-prelien .wmp__lien").length,
+  };
+  //  ON ANNULE : rien ne doit partir.
+  [...boite().querySelectorAll("button")].find((b) => b.textContent === "Annuler").click();
+  await pause();
+  const apresAnnulation = document.querySelectorAll("#wm-prelien .wmp__lien").length;
+
+  //  ON RECOMMENCE, ET ON CONFIRME, jusqu'à ce qu'il n'en reste qu'un.
+  for (let i = 0; i < 5; i++) {
+    const c = croix();
+    if (c === null) break;
+    c.click();
+    await pause();
+    const oui = [...boite().querySelectorAll("button")].find((b) =>
+      b.textContent === "Supprimer"
+    );
+    if (oui === undefined) break;
+    oui.click();
+    await pause();
   }
-  return { avant, apres, reste: document.querySelectorAll("#wm-prelien .wmp__lien").length };
+  return {
+    avant,
+    apres,
+    pendant,
+    apresAnnulation,
+    reste: document.querySelectorAll("#wm-prelien .wmp__lien").length,
+  };
 });
 ok("un bloc s'ajoute", blocs.apres === blocs.avant + 1, blocs);
+ok(
+  "LA CROIX DEMANDE AVANT DE SUPPRIMER, et le bloc est toujours là pendant la question",
+  blocs.pendant.ouverte && blocs.pendant.toujoursLa === blocs.apres &&
+    blocs.pendant.question.toLowerCase().includes("supprimer ce lien"),
+  blocs.pendant,
+);
+ok("annuler ne supprime rien", blocs.apresAnnulation === blocs.apres, blocs);
 //  Un pré-lien sans lien n'a pas de raison d'être, et une liste vide
 //  ne se remplit plus.
 ok("et il en reste toujours au moins un", blocs.reste === 1, blocs);
+
+// ── 6 · LES SEPT DEMANDES DU 3 DÉCEMBRE AU SOIR ────────────────────
+
+console.log("\n── les onglets, le titre, le cadre, le crédit ──");
+const soir = await p.evaluate(async () => {
+  const pause = () => new Promise((r) => setTimeout(r, 30));
+  const q = (s) => document.querySelector("#wm-prelien " + s);
+  const onglets = [...document.querySelectorAll("#wm-prelien .wmp-form__onglet")].map((b) => ({
+    mot: b.textContent,
+    choisi: b.getAttribute("aria-pressed"),
+    fond: getComputedStyle(b).backgroundColor,
+  }));
+
+  //  LE TITRE DU SUJET : on tape dans le titre du pré-lien, le champ
+  //  natif de Forumactif doit suivre. C'est lui qui manquait, et sans
+  //  lui l'envoi comme le brouillon étaient refusés.
+  const t = q('[data-wmp-zone="titre"]');
+  t.textContent = "L'enfant de 2021";
+  t.dispatchEvent(new Event("input", { bubbles: true }));
+  await pause();
+  const natif = document.querySelector('input[name="subject"]');
+
+  //  L'IMAGE APPARAÎT À LA FRAPPE : on tape une adresse dans le champ
+  //  de l'avatar, et le cadre doit porter une image tout de suite.
+  const cadreAvatar = q(".wmp__cadre--avatar");
+  const avantImage = cadreAvatar.querySelector("img") !== null;
+  const a = q('[data-wmp-zone="avatar"]');
+  a.textContent =
+    "data:image/gif;base64,R0lGODlhAQABAIAAAMzMzAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
+  a.dispatchEvent(new Event("input", { bubbles: true }));
+  await pause();
+  const apresImage = cadreAvatar.querySelector("img");
+  //  ON MESURE AVANT DE VIDER : un nœud retiré du document mesure
+  //  zéro, et c'est ce que le premier jet de ce contrôle a mesuré.
+  const hauteurDeLImage = apresImage === null
+    ? null
+    : Math.round(apresImage.getBoundingClientRect().height);
+  const hauteurDuCadre = Math.round(cadreAvatar.getBoundingClientRect().height);
+
+  //  …ET ELLE DISPARAÎT QUAND ON VIDE L'ADRESSE.
+  a.textContent = "";
+  a.dispatchEvent(new Event("input", { bubbles: true }));
+  await pause();
+  const videe = cadreAvatar.querySelector("img") === null;
+
+  const creditAvatar = q('[data-wmp-zone="avatar-credit"]');
+  const creditLien = q('[data-wmp-zone="p-credit"]');
+  const adresse = q(".wmp__adresse");
+  //  UNE ZONE RESTÉE VIDE : `i-age` a été remplie par l'essai de
+  //  bascule plus haut, et un `::before` qui n'existe pas rend une
+  //  opacité de 1. C'est ce qu'a mesuré le premier jet.
+  const invite = q('[data-wmp-zone="i-metier"]');
+
+  return {
+    onglets,
+    titreRelaye: natif === null ? null : natif.value,
+    champDuSujet: q("#wmp-titre-du-sujet") !== null,
+    avantImage,
+    apresImage: apresImage !== null,
+    hauteurDeLImage,
+    hauteurDuCadre,
+    videe,
+    creditAvatar: creditAvatar !== null,
+    creditLien: creditLien !== null,
+    //  ── L'ADRESSE DÉFILE AU LIEU DE S'ÉTENDRE ──────────────────
+    //
+    //  ON MESURE LE DÉFILEMENT, PAS LE NOM DE LA PROPRIÉTÉ. Chrome
+    //  impose `white-space: pre` à toute zone en
+    //  `contenteditable="plaintext-only"`, et `pre` ne replie pas :
+    //  l'effet voulu est déjà là. Un contrôle qui exigeait `nowrap`
+    //  mesurait l'orthographe de la règle, pas son résultat.
+    adresseDefile: adresse === null
+      ? null
+      : getComputedStyle(adresse.querySelector("[data-wmp-zone]")).overflowX,
+    adresseHauteur: adresse === null
+      ? null
+      : Math.round(adresse.getBoundingClientRect().height),
+    adresseDeborde: adresse === null ? null : (() => {
+      const z = adresse.querySelector("[data-wmp-zone]");
+      z.textContent = "https://exemple.test/" + "x".repeat(300) + ".png";
+      return z.scrollWidth > z.clientWidth + 1;
+    })(),
+    //  L'INVITE EST ATTÉNUÉE, et elle ne dit plus une réponse.
+    inviteOpacite: invite === null ? null : getComputedStyle(invite, "::before").opacity,
+    inviteTexte: invite === null ? null : invite.dataset.wmpVide,
+  };
+});
+
+ok(
+  "LES DEUX ONGLETS DISENT LEQUEL EST CHOISI, et leurs fonds diffèrent",
+  soir.onglets.length === 2 &&
+    soir.onglets.filter((o) => o.choisi === "true").length === 1 &&
+    new Set(soir.onglets.map((o) => o.fond)).size === 2,
+  soir.onglets,
+);
+ok(
+  "LE TITRE DU SUJET EXISTE, et il suit le titre du pré-lien",
+  soir.champDuSujet && soir.titreRelaye === "L'enfant de 2021",
+  { champ: soir.champDuSujet, relaye: soir.titreRelaye },
+);
+ok(
+  "UN CADRE EXISTE SANS IMAGE, et l'image apparaît dès qu'on tape l'adresse",
+  soir.avantImage === false && soir.apresImage === true,
+  soir,
+);
+ok(
+  "   elle remplit le cadre, malgré le « height: auto » de ModernBB",
+  soir.hauteurDeLImage !== null && Math.abs(soir.hauteurDeLImage - soir.hauteurDuCadre) <= 1,
+  { image: soir.hauteurDeLImage, cadre: soir.hauteurDuCadre },
+);
+ok("   et elle repart quand on vide l'adresse", soir.videe, soir.videe);
+ok(
+  "LE CRÉDIT SE SAISIT, sur l'avatar comme sur un lien",
+  soir.creditAvatar && soir.creditLien,
+  soir,
+);
+ok(
+  "L'ADRESSE DÉFILE au lieu de s'étendre sur trois lignes",
+  soir.adresseDefile === "auto" && soir.adresseDeborde === true &&
+    soir.adresseHauteur !== null && soir.adresseHauteur < 36,
+  { defile: soir.adresseDefile, deborde: soir.adresseDeborde, haut: soir.adresseHauteur },
+);
+ok(
+  "L'INVITE EST ATTÉNUÉE et ne ressemble plus à une réponse",
+  Number(soir.inviteOpacite) < 0.7 && soir.inviteTexte === "son métier",
+  { opacite: soir.inviteOpacite, texte: soir.inviteTexte },
+);
+
+//  ── ON ÉDITE LE LIEN TEL QU'IL S'AFFICHERA ────────────────────────
+//
+//  « Les liens, j'aimerais les éditer de la même manière qu'ils vont
+//  s'afficher. » Le formulaire dépliait le bloc en hauteur
+//  automatique : on écrivait dans une boîte qui s'allonge et on
+//  découvrait trois lignes et un ascenseur une fois posté.
+const commeAffiche = await p.evaluate(() => {
+  const dansLeForm = document.querySelector("#wm-prelien .wmp__lien");
+  const publie = document.querySelector("#classique .wmp__lien");
+  const d = (e) => getComputedStyle(e).display;
+  return {
+    formDisplay: d(dansLeForm),
+    publieDisplay: d(publie),
+    formDefile: getComputedStyle(dansLeForm.querySelector(".wmp__lien-description")).overflowY,
+    hauteurFixe: getComputedStyle(dansLeForm).height,
+    deborde: dansLeForm.scrollHeight > dansLeForm.clientHeight + 1,
+  };
+});
+ok(
+  "le bloc s'édite dans la même mise en page qu'il s'affiche",
+  commeAffiche.formDisplay === "flex" && commeAffiche.publieDisplay === "flex" &&
+    commeAffiche.formDefile === "auto" && commeAffiche.hauteurFixe !== "auto",
+  commeAffiche,
+);
+//  ET RIEN N'EN SORT. Une barre d'outils dans un bloc de cent seize
+//  pixels poussait la description hors de la boîte : la photo du
+//  harnais l'a montrée coupée avant qu'on la mesure.
+ok(
+  "   et rien ne dépasse du bloc pendant qu'on écrit dedans",
+  commeAffiche.deborde === false,
+  commeAffiche,
+);
+
+const bouton = await p.evaluate(() => {
+  const b = document.querySelector("#wm-prelien .wmp-form__ajouter");
+  const s = getComputedStyle(b);
+  const r = b.getBoundingClientRect();
+  const svg = b.querySelector("svg").getBoundingClientRect();
+  return {
+    display: s.display,
+    justify: s.justifyContent,
+    gap: s.gap,
+    bouton: [Math.round(r.left), Math.round(r.right)],
+    svg: [Math.round(svg.left), Math.round(svg.right)],
+  };
+});
+//  ── LE BOUTON EST UN BOUTON, PAS UN BLOC ──────────────────────────
+//
+//  Mesure ajoutée après l'avoir vu sur la photo : le plus à gauche, le
+//  mot au centre, cinq cents pixels entre les deux. La cause était une
+//  règle de `39-…` qui croyait viser les balises de champ et visait en
+//  fait les boutons du formulaire, en (1,2,0) contre (1,1,1).
+//
+//  ON MESURE L'ÉCART ENTRE L'ICÔNE ET LE MOT, parce que c'est ce qui
+//  se voyait. `display: flex` seul ne l'aurait pas dit.
+ok(
+  "le bouton d'ajout est un bouton : son signe est collé à son mot",
+  bouton.display === "flex" &&
+    bouton.svg[0] - bouton.bouton[0] > 100 &&
+    bouton.bouton[1] - bouton.svg[1] > 100,
+  bouton,
+);
+//  ── LE BOUTON EST UN BOUTON, PAS UN BLOC ──────────────────────────
+//
+//  Mesure ajoutée après l'avoir vu sur la photo : le plus à gauche, le
+//  mot au centre, cinq cents pixels entre les deux. La cause était une
+//  règle de `39-…` qui croyait viser les balises de champ et visait en
+//  fait les boutons du formulaire, en (1,2,0) contre (1,1,1).
+//
+//  ON MESURE L'ÉCART ENTRE L'ICÔNE ET LE MOT, parce que c'est ce qui
+//  se voyait. `display: flex` seul ne l'aurait pas dit.
+ok(
+  "le bouton d'ajout est un bouton : son signe est collé à son mot",
+  bouton.display === "flex" &&
+    bouton.svg[0] - bouton.bouton[0] > 100 &&
+    bouton.bouton[1] - bouton.svg[1] > 100,
+  bouton,
+);
 
 console.log("\n── et il s'arrête si on retouche à la main ──");
 const garde = await p.evaluate(async () => {
@@ -403,7 +735,10 @@ ok("il n'écrase pas la retouche", garde.garde, garde);
 ok("il le dit", garde.dit.includes("modifié à la main"), garde.dit);
 ok("et il rend le bloc d'édition", garde.boiteRendue, garde);
 
+await photographierLeFormulaire();
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 for (const s of soucis) console.log("  · " + s);
 if (soucis.length > 0) Deno.exit(1);

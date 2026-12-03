@@ -72,7 +72,27 @@ const ID = "wm-prelien";
 /** Les zones qui acceptent des balises de mise en forme, et reçoivent
  *  donc la barre d'outils. Les autres sont des lignes : un nom en gras
  *  dans une liste de liens ferait une liste qui crie. */
-const BALISEES = new Set(["h-texte", "m-texte", "p-description", "caractere", "attentes"]);
+/*  ── LA DESCRIPTION D'UN LIEN N'EN A PLUS ─────────────────────────
+
+    « Les liens, j'aimerais les éditer de la même manière qu'ils vont
+    s'afficher. » — 3 décembre, et c'est incompatible avec une barre
+    d'outils.
+
+    Le bloc de lien ne fait pas plus que son image : c'est la toute
+    première contrainte qu'elle a posée dessus. Une barre de vingt
+    boutons dedans prend soixante pixels sur cent seize, et la
+    description se retrouve dans une fente de trois lignes — mesuré
+    sur la photo du harnais. Des deux règles, celle qu'on garde est la
+    sienne.
+
+    LE TEXTE RESTE RICHE : les balises de mise en forme s'écrivent à
+    la main, comme dans n'importe quel message du forum. C'est la
+    barre qui part, pas la possibilité. */
+const BALISEES = new Set(["h-texte", "m-texte", "caractere", "attentes"]);
+
+/** Les zones qui portent une adresse d'image. Taper dedans doit
+ *  montrer l'image tout de suite — c'est ce qui manquait. */
+const ADRESSES = new Set(["avatar", "p-image", "m-image"]);
 
 /** Deux pré-liens portent-ils les mêmes valeurs ?
  *
@@ -132,6 +152,138 @@ function boutonPlat(doc: Document, texte: string, quoi: () => void): HTMLButtonE
   b.type = "button";
   b.addEventListener("click", quoi);
   return b;
+}
+
+/*  ── UN VRAI BOUTON, AVEC UNE ICÔNE ────────────────────────────────
+
+    « Le bouton ajouter un lien : fais un vrai bouton avec une icône. »
+    — 3 décembre. C'était un `boutonPlat` de plus, dans la même rangée
+    grise que « image ronde » et « retirer » : rien ne disait que
+    celui-là ajoutait quelque chose.
+
+    L'ICÔNE EST DESSINÉE, pas une police d'icônes ni une image. Deux
+    traits pour un plus, une croix pour une suppression : c'est tout
+    ce qu'il faut, ça suit la couleur du texte, et ça ne demande
+    aucune requête. Même raison que les chevrons de la FAQ. */
+function plusDessine(doc: Document): SVGSVGElement {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const d of ["M8 3.5v9", "M3.5 8h9"]) {
+    const t = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+    t.setAttribute("d", d);
+    t.setAttribute("stroke", "currentColor");
+    t.setAttribute("stroke-width", "1.6");
+    t.setAttribute("stroke-linecap", "round");
+    svg.append(t);
+  }
+  return svg;
+}
+
+function croixDessinee(doc: Document): SVGSVGElement {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  for (const d of ["M4.5 4.5l7 7", "M11.5 4.5l-7 7"]) {
+    const t = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+    t.setAttribute("d", d);
+    t.setAttribute("stroke", "currentColor");
+    t.setAttribute("stroke-width", "1.6");
+    t.setAttribute("stroke-linecap", "round");
+    svg.append(t);
+  }
+  return svg;
+}
+
+function boutonAjouter(doc: Document, texte: string, quoi: () => void): HTMLButtonElement {
+  const b = el<HTMLButtonElement>(doc, "button", "wmp-form__ajouter");
+  b.type = "button";
+  b.append(plusDessine(doc), doc.createTextNode(texte));
+  b.addEventListener("click", quoi);
+  return b;
+}
+
+/** La croix en haut à droite d'un bloc.
+ *
+ *  « Le bouton retirer : fais un vrai bouton avec une croix en haut à
+ *  droite et enlève le mot "supprimer". » Le mot part de l'écran, pas
+ *  de l'étiquette accessible : une croix sans nom ne se lit pas à
+ *  voix haute. */
+function boutonCroix(doc: Document, titre: string, quoi: () => void): HTMLButtonElement {
+  const b = el<HTMLButtonElement>(doc, "button", "wmp-form__croix");
+  b.type = "button";
+  b.title = titre;
+  b.setAttribute("aria-label", titre);
+  b.append(croixDessinee(doc));
+  b.addEventListener("click", quoi);
+  return b;
+}
+
+/*  ── LA CONFIRMATION, ET POURQUOI PAS `confirm()` ──────────────────
+
+    « Une pop-up de confirmation : êtes-vous sûr de vouloir supprimer
+    ce lien ? » — 3 décembre.
+
+    `window.confirm` aurait fait l'affaire en une ligne. On ne s'en
+    sert pas : il bloque la page entière, il sort dans la langue et la
+    police du navigateur au milieu d'un forum habillé, et sur
+    téléphone il s'affiche tout en haut de l'écran, loin du bloc qu'on
+    supprime.
+
+    `<dialog>` AVEC `showModal` EST LA MÊME CHOSE, EN MIEUX : le
+    navigateur gère le fond, le piège du clavier et la touche Échap,
+    la feuille gère le reste. Il est créé une fois et réutilisé —
+    un `<dialog>` par bloc de lien ferait six nœuds pour un seul clic
+    possible à la fois. */
+export function poserLaConfirmation(doc: Document): {
+  readonly nœud: HTMLElement;
+  demander(question: string, oui: () => void): void;
+} {
+  const boite = el<HTMLElement>(doc, "dialog", "wmp-form__confirme");
+  const texte = el(doc, "p", "wmp-form__confirme-dit");
+  const rangee = el(doc, "div", "wmp-form__confirme-boutons");
+  const non = el<HTMLButtonElement>(doc, "button", "wmp-form__bouton", "Annuler");
+  non.type = "button";
+  const oui = el<HTMLButtonElement>(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
+  oui.type = "button";
+  oui.textContent = "Supprimer";
+  rangee.append(non, oui);
+  boite.append(texte, rangee);
+
+  let fait: (() => void) | null = null;
+  const fermer = (): void => {
+    fait = null;
+    //  `close` N'EXISTE PAS PARTOUT : le harnais monte un vrai
+    //  Chromium, mais un navigateur sans `<dialog>` rendrait un
+    //  `HTMLUnknownElement`, et l'appel jetterait au milieu d'une
+    //  suppression. On retombe alors sur l'attribut.
+    const b = boite as HTMLElement & { close?: () => void };
+    if (typeof b.close === "function") b.close();
+    else boite.removeAttribute("open");
+  };
+  non.addEventListener("click", fermer);
+  oui.addEventListener("click", () => {
+    const quoi = fait;
+    fermer();
+    quoi?.();
+  });
+  boite.addEventListener("cancel", () => {
+    fait = null;
+  });
+
+  return {
+    nœud: boite,
+    demander(question: string, quoi: () => void): void {
+      fait = quoi;
+      texte.textContent = question;
+      const b = boite as HTMLElement & { showModal?: () => void };
+      if (typeof b.showModal === "function") b.showModal();
+      else boite.setAttribute("open", "");
+      non.focus();
+    },
+  };
 }
 
 export function poserLePreLien(d: DependancesDuPreLien): boolean {
@@ -205,8 +357,10 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
   /** Pose une valeur dans l'état, puis écrit. `rang` sert aux champs
    *  qui existent plusieurs fois : les blocs de lien, les moments. */
   const poser = (clef: string, rang: number, valeur: string): void => {
-    if (clef === "titre") vue = { ...vue, titre: valeur };
-    else if (clef === "soustitre") vue = { ...vue, sousTitre: valeur };
+    if (clef === "titre") {
+      vue = { ...vue, titre: valeur };
+      suivreLeTitre(valeur);
+    } else if (clef === "soustitre") vue = { ...vue, sousTitre: valeur };
     else if (clef === "avatar") vue = { ...vue, avatar: valeur };
     else if (clef === "caractere") vue = { ...vue, caractere: valeur };
     else if (clef === "attentes") vue = { ...vue, attentes: valeur };
@@ -221,12 +375,14 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
       );
       garde.moments = moments;
       vue = { ...vue, histoire: { mode: "chronologie", moments } };
-    } else if (clef.startsWith("p-")) {
+    } else if (clef === "avatar-credit") vue = { ...vue, avatarCredit: valeur };
+    else if (clef.startsWith("p-")) {
       const champ = {
         "p-image": "image",
         "p-nom": "nom",
         "p-intitule": "intitule",
         "p-description": "description",
+        "p-credit": "credit",
       }[clef];
       if (champ === undefined) return;
       vue = {
@@ -259,8 +415,44 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
       //  frappe effacée.
       if (lu(z) === "") z.replaceChildren();
       poser(clef, rang, lu(z));
+      if (ADRESSES.has(clef)) montrerLImage(z, lu(z));
       ecrire();
     });
+  };
+
+  /*  ── L'IMAGE APPARAÎT À LA FRAPPE ────────────────────────────────
+
+      « Quand je rajoute le lien, ça n'affiche pas l'image. » — 3
+      décembre, et c'était un vrai défaut.
+
+      Le `<img>` n'est écrit QUE SI l'adresse n'est pas vide, et il
+      est écrit par `publier`, qui ne repeint pas le formulaire à la
+      frappe — repeindre ferait sauter le curseur au début de la zone
+      à chaque caractère. Taper une adresse remplissait donc la
+      balise, écrivait bien le message, et ne montrait rien jusqu'au
+      rechargement de la page.
+
+      On pose donc l'image À LA MAIN, dans le cadre qui porte la zone,
+      sans toucher au reste. Une adresse vidée retire l'image : sinon
+      la dernière tentative resterait affichée. */
+  const montrerLImage = (z: HTMLElement, adresse: string): void => {
+    const leCadre = z.closest<HTMLElement>(".wmp__cadre");
+    if (leCadre === null) return;
+    const deja = leCadre.querySelector<HTMLImageElement>("img.wmp__cadre-image");
+    const propre = adresse.trim();
+    if (propre === "") {
+      deja?.remove();
+      return;
+    }
+    if (deja !== null) {
+      if (deja.getAttribute("src") !== propre) deja.src = propre;
+      return;
+    }
+    const img = doc.createElement("img");
+    img.className = "wmp__cadre-image";
+    img.alt = "";
+    img.src = propre;
+    leCadre.prepend(img);
   };
 
   // ── les commandes qui changent la STRUCTURE ──────────────────────
@@ -268,6 +460,7 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
   const choisirLeModele = (m: Modele): void => {
     if (vue.modele === m) return;
     vue = { ...vue, modele: m };
+    marquerLOnglet();
     peindre();
     ecrire();
   };
@@ -344,19 +537,28 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
 
   const equiperLesBlocs = (): void => {
     leBloc.querySelectorAll<HTMLElement>(".wmp__lien").forEach((bloc, rang) => {
-      const barre = el(doc, "div", "wmp-form__outils");
+      //  LA FORME RESTE UN BOUTON PLAT, EN BAS : c'est un réglage,
+      //  pas une action. La suppression, elle, monte en croix dans le
+      //  coin — « un vrai bouton avec une croix en haut à droite ».
+      const barre = el(doc, "div", "wmp-form__outils wmp-form__outils--lien");
       barre.append(
         boutonPlat(
           doc,
           (vue.personnes[rang]?.ronde ?? false) ? "image carrée" : "image ronde",
           () => changerLaForme(rang),
         ),
-        boutonPlat(doc, "retirer", () => retirerUnLien(rang)),
       );
-      bloc.prepend(barre);
+      bloc.append(barre);
+      bloc.prepend(
+        boutonCroix(doc, "Retirer ce lien", () =>
+          confirmation.demander(
+            "Es-tu sûre de vouloir supprimer ce lien ?",
+            () => retirerUnLien(rang),
+          )),
+      );
     });
     const liens = leBloc.querySelector(".wmp__liens");
-    liens?.append(boutonPlat(doc, "ajouter un lien", ajouterUnLien));
+    liens?.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
   };
 
   const equiperLHistoire = (): void => {
@@ -370,9 +572,15 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
     bloc.prepend(barre);
     if (vue.histoire.mode !== "chronologie") return;
     bloc.querySelectorAll<HTMLElement>(".wmp__moment").forEach((m, rang) => {
-      m.append(boutonPlat(doc, "retirer ce moment", () => retirerUnMoment(rang)));
+      m.prepend(
+        boutonCroix(doc, "Retirer ce moment", () =>
+          confirmation.demander(
+            "Es-tu sûre de vouloir supprimer ce moment ?",
+            () => retirerUnMoment(rang),
+          )),
+      );
     });
-    bloc.append(boutonPlat(doc, "ajouter un moment", ajouterUnMoment));
+    bloc.append(boutonAjouter(doc, "Ajouter un moment", ajouterUnMoment));
   };
 
   const equiper = (): void => {
@@ -383,6 +591,26 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
     }
     equiperLHistoire();
     equiperLesBlocs();
+  };
+
+  /*  ── L'ONGLET CHOISI SE VOIT ─────────────────────────────────────
+
+      « Mieux voir les onglets "Pré-lien classique" et "pré-lien de
+      groupe". Soit lequel est sélectionné et avoir une meilleure
+      couleur de bouton. » — 3 décembre.
+
+      Les deux étaient des boutons plats identiques : rien ne disait
+      lequel était en cours, et il fallait descendre voir si la carte
+      d'identité était là pour le savoir.
+
+      `aria-pressed` ET PAS UNE CLASSE : c'est l'attribut qui dit
+      « ce bouton est enfoncé », un lecteur d'écran l'annonce, et la
+      feuille s'y accroche. Une classe aurait demandé les deux. */
+  const onglets: HTMLButtonElement[] = [];
+  const marquerLOnglet = (): void => {
+    for (const b of onglets) {
+      b.setAttribute("aria-pressed", String(b.dataset.wmpModele === vue.modele));
+    }
   };
 
   //  ── LE REDESSIN NE SE FAIT QUE SUR UN CHANGEMENT DE STRUCTURE ───
@@ -401,19 +629,73 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
 
   const tete = el(doc, "div", "wmp-form__tete");
   tete.appendChild(el(doc, "div", "wmp-form__titre", "Ton pré-lien"));
-  const choix = el(doc, "div", "wmp-form__outils");
-  choix.append(
-    boutonPlat(doc, "pré-lien classique", () => choisirLeModele("classique")),
-    boutonPlat(doc, "pré-lien de groupe", () => choisirLeModele("groupe")),
-  );
+  const choix = el(doc, "div", "wmp-form__onglets");
+  choix.setAttribute("role", "group");
+  choix.setAttribute("aria-label", "Le modèle du pré-lien");
+  for (
+    const [m, mot] of [["classique", "Pré-lien classique"], [
+      "groupe",
+      "Pré-lien de groupe",
+    ]] as const
+  ) {
+    const b = el<HTMLButtonElement>(doc, "button", "wmp-form__onglet", mot);
+    b.type = "button";
+    b.dataset.wmpModele = m;
+    b.addEventListener("click", () => choisirLeModele(m));
+    onglets.push(b);
+    choix.append(b);
+  }
   tete.appendChild(choix);
 
-  cadre.append(tete, dit, leBloc);
+  //  ── LE TITRE DU SUJET VIENT ICI ────────────────────────────────
+  //
+  //  « Je voulais poster mon pré-lien mais je dois préciser un titre :
+  //  remets ça. » et « Je voulais mettre ce que j'avais fait en
+  //  brouillon mais je crois que ça fonctionne pas justement parce
+  //  que je dois mettre un titre. » — 3 décembre.
+  //
+  //  Le champ « Sujet » de Forumactif est DANS `#postingbox`, qu'on
+  //  masque. Sans ce relais il n'existait plus, et Forumactif refusait
+  //  l'envoi ET le brouillon sans dire pourquoi : le joueur voyait un
+  //  formulaire complet et un envoi qui ne partait pas.
+  //
+  //  C'EST EXACTEMENT LE RELAIS DE `module-fiche.ts`, et il aurait dû
+  //  être là dès le premier jour : la fiche l'a, parce que la fiche a
+  //  déjà payé cette erreur.
+  //
+  //  IL SUIT LE TITRE DU PRÉ-LIEN tant que personne n'y a touché : un
+  //  sujet de pré-lien s'appelle comme le pré-lien, et c'est une chose
+  //  de moins à taper.
+  const sujetNatif = doc.querySelector<HTMLInputElement>('input[name="subject"]');
+  let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
+  const ligneDuTitre = el(doc, "div", "wmp-form__sujet");
+  const etiquette = el<HTMLLabelElement>(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+  etiquette.htmlFor = "wmp-titre-du-sujet";
+  const champDuTitre = el<HTMLInputElement>(doc, "input", "inputbox");
+  champDuTitre.id = "wmp-titre-du-sujet";
+  champDuTitre.type = "text";
+  champDuTitre.value = sujetNatif?.value ?? "";
+  champDuTitre.placeholder = "le titre du sujet, tel qu'il apparaîtra dans la liste";
+  champDuTitre.addEventListener("input", () => {
+    titreSuitLeNom = false;
+    if (sujetNatif !== null) sujetNatif.value = champDuTitre.value;
+  });
+  ligneDuTitre.append(etiquette, champDuTitre);
+  const suivreLeTitre = (titre: string): void => {
+    if (!titreSuitLeNom) return;
+    champDuTitre.value = titre;
+    if (sujetNatif !== null) sujetNatif.value = titre;
+  };
+
+  const confirmation = poserLaConfirmation(doc);
+
+  cadre.append(tete, ligneDuTitre, dit, leBloc, confirmation.nœud);
   boite.before(cadre);
   //  LE BLOC D'ÉDITION S'EFFACE. Le bouton d'envoi vit dans un AUTRE
   //  panneau, donc il survit — c'est ce qui permet au joueur de
   //  relire et d'envoyer lui-même.
   boite.hidden = true;
+  marquerLOnglet();
 
   peindre();
   //  ON N'ÉCRIT PAS À L'OUVERTURE D'UN MESSAGE VIDE. Écrire tout de

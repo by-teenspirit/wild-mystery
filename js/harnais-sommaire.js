@@ -1506,27 +1506,27 @@
     {
       clef: "i-age",
       etiquette: "\xC2ge",
-      invite: "26 ans"
+      invite: "son \xE2ge"
     },
     {
       clef: "i-origine",
       etiquette: "R\xE9gion d'origine",
-      invite: "Rhode, Port-Amar\xE9e"
+      invite: "d'o\xF9 il ou elle vient"
     },
     {
       clef: "i-orientation",
       etiquette: "Orientation",
-      invite: "\xE0 d\xE9finir avec le joueur"
+      invite: "son orientation"
     },
     {
       clef: "i-statut",
       etiquette: "Statut civil",
-      invite: "c\xE9libataire"
+      invite: "son statut civil"
     },
     {
       clef: "i-metier",
       etiquette: "M\xE9tier",
-      invite: "garde-p\xEAche"
+      invite: "son m\xE9tier"
     },
     //  « Les suggestions d'avatar possibles » : des NOMS de personnes,
     //  pas des images. C'est à qui prend le pré-lien de trouver les
@@ -1534,7 +1534,7 @@
     {
       clef: "i-avatars",
       etiquette: "Suggestions d'avatar",
-      invite: "deux ou trois noms"
+      invite: "quelques noms"
     }
   ];
   function personneVide() {
@@ -1543,7 +1543,8 @@
       ronde: false,
       nom: "",
       intitule: "",
-      description: ""
+      description: "",
+      credit: ""
     };
   }
   function preLienVide(modele = "classique") {
@@ -1552,6 +1553,7 @@
       titre: "",
       sousTitre: "",
       avatar: "",
+      avatarCredit: "",
       identite: Object.fromEntries(IDENTITE.map((c) => [
         c.clef,
         ""
@@ -1574,18 +1576,20 @@
   var INVITES = {
     titre: "le titre du pr\xE9-lien",
     soustitre: "une phrase, une accroche",
-    avatar: "l'adresse d'une image",
-    caractere: "en quelques lignes",
+    avatar: "l'adresse de l'image",
+    "avatar-credit": "qui l'a faite",
+    caractere: "son caract\xE8re, en quelques lignes",
     attentes: "ce que tu attends de qui le prendra",
     "h-texte": "son histoire, d'un seul tenant",
-    "m-date": "2021",
+    "m-date": "la date",
     "m-texte": "ce qui s'est pass\xE9",
-    "m-image": "l'adresse d'une image",
+    "m-image": "l'adresse de l'image",
     "m-credit": "qui l'a faite",
-    "p-image": "l'adresse d'une image",
+    "p-image": "l'adresse de l'image",
+    "p-credit": "qui l'a faite",
     "p-nom": "le nom du personnage",
-    "p-intitule": "sa s\u0153ur, son ancien co\xE9quipier\u2026",
-    "p-description": "ce qui les lie",
+    "p-intitule": "ce qui les lie, en deux mots",
+    "p-description": "ce qui les lie, en d\xE9tail",
     ...Object.fromEntries(IDENTITE.map((c) => [
       c.clef,
       c.invite
@@ -1615,21 +1619,22 @@
     }
     return out;
   }
+  function cadre(classe, adresse2, clefAdresse, clefCredit, credit, pourEcrire) {
+    const propre = adresse2.trim();
+    const img = propre === "" ? "" : `<img class="wmp__cadre-image" src="${echappe(propre)}" alt="" />`;
+    return `<div class="${classe}">` + img + `<div class="wmp__credit-tag">${balise(clefCredit, credit, pourEcrire)}</div><div class="wmp__adresse">${balise(clefAdresse, adresse2, pourEcrire)}</div></div>`;
+  }
   function personneEnHtml(p, pourEcrire) {
     const forme = p.ronde ? " wmp__lien--rond" : "";
-    const img = p.image.trim() === "" ? "" : `<img class="wmp__lien-image" src="${echappe(p.image)}" alt="" />`;
-    return `<div class="wmp__lien${forme}">` + img + //  L'ADRESSE PART AUSSI EN BALISE, et pas seulement dans le `src` :
-    //  c'est elle que la relecture retrouve. Sans elle, rouvrir un
-    //  pré-lien perdait toutes les images — le défaut que la fiche de
-    //  présentation a payé une fois.
-    `<div class="wmp__lien-adresse">${balise("p-image", p.image, pourEcrire)}</div><div class="wmp__lien-texte"><div class="wmp__lien-nom">${balise("p-nom", p.nom, pourEcrire)}</div><div class="wmp__lien-intitule">${balise("p-intitule", p.intitule, pourEcrire)}</div><div class="wmp__lien-description">${balise("p-description", p.description, pourEcrire)}</div></div></div><!--/lien-->`;
+    return `<div class="wmp__lien${forme}">` + cadre("wmp__cadre wmp__cadre--lien", p.image, "p-image", "p-credit", p.credit, pourEcrire) + `<div class="wmp__lien-texte"><div class="wmp__lien-nom">${balise("p-nom", p.nom, pourEcrire)}</div><div class="wmp__lien-intitule">${balise("p-intitule", p.intitule, pourEcrire)}</div><div class="wmp__lien-description">${balise("p-description", p.description, pourEcrire)}</div></div></div><!--/lien-->`;
   }
   function histoireEnHtml(h, pourEcrire) {
+    const bandeau = `<div class="wmp__bandeau">SON HISTOIRE</div>`;
     if (h.mode === "pave") {
-      return `<div class="wmp__histoire wmp__histoire--pave"><wmp-h-mode>pave</wmp-h-mode><div class="wmp__pave">${balise("h-texte", h.texte, pourEcrire)}</div></div>`;
+      return `<div class="wmp__histoire wmp__histoire--pave">` + bandeau + `<wmp-h-mode>pave</wmp-h-mode><div class="wmp__pave">${balise("h-texte", h.texte, pourEcrire)}</div></div>`;
     }
-    const moments = h.moments.map((m) => `<div class="wmp__moment">` + (m.image.trim() === "" ? "" : `<img class="wmp__moment-image" src="${echappe(m.image)}" alt="" />`) + `<div class="wmp__moment-adresse">${balise("m-image", m.image, pourEcrire)}</div><div class="wmp__moment-credit">${balise("m-credit", m.credit, pourEcrire)}</div><div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div><div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div></div><!--/moment-->`).join("");
-    return `<div class="wmp__histoire wmp__histoire--chrono"><wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
+    const moments = h.moments.map((m) => `<div class="wmp__moment"><div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div><div class="wmp__moment-corps"><div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div>` + cadre("wmp__cadre wmp__cadre--moment", m.image, "m-image", "m-credit", m.credit, pourEcrire) + `</div></div><!--/moment-->`).join("");
+    return `<div class="wmp__histoire wmp__histoire--chrono">` + bandeau + `<wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
   }
   function publier(p, r = {}) {
     const ecrire = r.pourEcrire === true;
@@ -1639,9 +1644,17 @@
     bouts.push(`<wmp-modele>${p.modele}</wmp-modele>`);
     bouts.push(`<div class="wmp__tete"><div class="wmp__titre">${b("titre", p.titre)}</div><div class="wmp__soustitre">${b("soustitre", p.sousTitre)}</div></div>`);
     if (p.modele === "classique") {
-      const img = p.avatar.trim() === "" ? "" : `<img class="wmp__avatar-image" src="${echappe(p.avatar)}" alt="" />`;
-      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">${img}<div class="wmp__avatar-adresse">${b("avatar", p.avatar)}</div></div><div class="wmp__infos">` + IDENTITE.map((c) => `<div class="wmp__info"><y>${c.etiquette}</y> ${b(c.clef, p.identite[c.clef] ?? "")}</div>`).join("") + `</div></div>`);
-      bouts.push(`<div class="wmp__caractere"><y>CARACT\xC8RE</y> ${b("caractere", p.caractere)}</div>`);
+      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + IDENTITE.map((c) => `<div class="wmp__info"><y>${c.etiquette}</y> ${b(c.clef, p.identite[c.clef] ?? "")}</div>`).join("") + //  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ──────────
+      //
+      //  « Caractère : propose un champ plus haut. Comme dans la
+      //  présentation. Le caractère va avec le reste des infos par
+      //  contre. Donc ce n'est pas un bloc solitaire. » — 3
+      //  décembre. Il était seul entre l'identité et l'histoire,
+      //  avec son propre encadré : trois blocs là où il y a deux
+      //  idées. Il rentre dans la carte d'identité, en dernier et
+      //  sur toute sa largeur, parce qu'il se lit en lignes et pas
+      //  en mots.
+      `<div class="wmp__info wmp__info--large"><y>${"Caract\xE8re"}</y> ${b("caractere", p.caractere)}</div></div></div>`);
     }
     bouts.push(histoireEnHtml(p.histoire, ecrire));
     bouts.push(`<div class="wmp__liens"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire)).join("") + `</div>`);
@@ -1687,13 +1700,18 @@
       image: lire3(bloc, "p-image"),
       nom: lire3(bloc, "p-nom"),
       intitule: lire3(bloc, "p-intitule"),
-      description: lire3(bloc, "p-description")
+      description: lire3(bloc, "p-description"),
+      credit: lire3(bloc, "p-credit")
     }));
     return {
       modele,
       titre: lire3(html, "titre"),
       sousTitre: lire3(html, "soustitre"),
       avatar: lire3(html, "avatar"),
+      //  `avatar-credit` ET PAS `avatar` : `lire` n'est pas gourmand et
+      //  les deux balises sont distinctes, donc aucune des deux ne
+      //  mange l'autre.
+      avatarCredit: lire3(html, "avatar-credit"),
       identite,
       caractere: lire3(html, "caractere"),
       histoire: lireHistoire(html),
@@ -1718,9 +1736,13 @@
   var BALISEES = /* @__PURE__ */ new Set([
     "h-texte",
     "m-texte",
-    "p-description",
     "caractere",
     "attentes"
+  ]);
+  var ADRESSES = /* @__PURE__ */ new Set([
+    "avatar",
+    "p-image",
+    "m-image"
   ]);
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
@@ -1754,6 +1776,97 @@
     b.addEventListener("click", quoi);
     return b;
   }
+  function plusDessine(doc) {
+    const svg2 = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg2.setAttribute("viewBox", "0 0 16 16");
+    svg2.setAttribute("aria-hidden", "true");
+    svg2.setAttribute("focusable", "false");
+    for (const d of [
+      "M8 3.5v9",
+      "M3.5 8h9"
+    ]) {
+      const t = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+      t.setAttribute("d", d);
+      t.setAttribute("stroke", "currentColor");
+      t.setAttribute("stroke-width", "1.6");
+      t.setAttribute("stroke-linecap", "round");
+      svg2.append(t);
+    }
+    return svg2;
+  }
+  function croixDessinee(doc) {
+    const svg2 = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg2.setAttribute("viewBox", "0 0 16 16");
+    svg2.setAttribute("aria-hidden", "true");
+    svg2.setAttribute("focusable", "false");
+    for (const d of [
+      "M4.5 4.5l7 7",
+      "M11.5 4.5l-7 7"
+    ]) {
+      const t = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+      t.setAttribute("d", d);
+      t.setAttribute("stroke", "currentColor");
+      t.setAttribute("stroke-width", "1.6");
+      t.setAttribute("stroke-linecap", "round");
+      svg2.append(t);
+    }
+    return svg2;
+  }
+  function boutonAjouter(doc, texte2, quoi) {
+    const b = el2(doc, "button", "wmp-form__ajouter");
+    b.type = "button";
+    b.append(plusDessine(doc), doc.createTextNode(texte2));
+    b.addEventListener("click", quoi);
+    return b;
+  }
+  function boutonCroix(doc, titre, quoi) {
+    const b = el2(doc, "button", "wmp-form__croix");
+    b.type = "button";
+    b.title = titre;
+    b.setAttribute("aria-label", titre);
+    b.append(croixDessinee(doc));
+    b.addEventListener("click", quoi);
+    return b;
+  }
+  function poserLaConfirmation(doc) {
+    const boite = el2(doc, "dialog", "wmp-form__confirme");
+    const texte2 = el2(doc, "p", "wmp-form__confirme-dit");
+    const rangee = el2(doc, "div", "wmp-form__confirme-boutons");
+    const non = el2(doc, "button", "wmp-form__bouton", "Annuler");
+    non.type = "button";
+    const oui = el2(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
+    oui.type = "button";
+    oui.textContent = "Supprimer";
+    rangee.append(non, oui);
+    boite.append(texte2, rangee);
+    let fait = null;
+    const fermer = () => {
+      fait = null;
+      const b = boite;
+      if (typeof b.close === "function") b.close();
+      else boite.removeAttribute("open");
+    };
+    non.addEventListener("click", fermer);
+    oui.addEventListener("click", () => {
+      const quoi = fait;
+      fermer();
+      quoi?.();
+    });
+    boite.addEventListener("cancel", () => {
+      fait = null;
+    });
+    return {
+      n\u0153ud: boite,
+      demander(question, quoi) {
+        fait = quoi;
+        texte2.textContent = question;
+        const b = boite;
+        if (typeof b.showModal === "function") b.showModal();
+        else boite.setAttribute("open", "");
+        non.focus();
+      }
+    };
+  }
   function poserLePreLien(d) {
     const { doc, brouillon } = d;
     const boite = doc.querySelector("#postingbox");
@@ -1768,8 +1881,8 @@
     };
     let dernier = "";
     let arrete = false;
-    const cadre = el2(doc, "div", "wmp-form");
-    cadre.id = ID;
+    const cadre2 = el2(doc, "div", "wmp-form");
+    cadre2.id = ID;
     const dit = el2(doc, "p", "wmp-form__dit");
     dit.setAttribute("role", "status");
     const leBloc = el2(doc, "div", "wmp-form__bloc");
@@ -1788,11 +1901,13 @@
       brouillon.ecrire(html);
     };
     const poser = (clef, rang, valeur) => {
-      if (clef === "titre") vue = {
-        ...vue,
-        titre: valeur
-      };
-      else if (clef === "soustitre") vue = {
+      if (clef === "titre") {
+        vue = {
+          ...vue,
+          titre: valeur
+        };
+        suivreLeTitre(valeur);
+      } else if (clef === "soustitre") vue = {
         ...vue,
         sousTitre: valeur
       };
@@ -1832,12 +1947,17 @@
             moments
           }
         };
-      } else if (clef.startsWith("p-")) {
+      } else if (clef === "avatar-credit") vue = {
+        ...vue,
+        avatarCredit: valeur
+      };
+      else if (clef.startsWith("p-")) {
         const champ2 = {
           "p-image": "image",
           "p-nom": "nom",
           "p-intitule": "intitule",
-          "p-description": "description"
+          "p-description": "description",
+          "p-credit": "credit"
         }[clef];
         if (champ2 === void 0) return;
         vue = {
@@ -1872,8 +1992,28 @@
       z.addEventListener("input", () => {
         if (lu2(z) === "") z.replaceChildren();
         poser(clef, rang, lu2(z));
+        if (ADRESSES.has(clef)) montrerLImage(z, lu2(z));
         ecrire();
       });
+    };
+    const montrerLImage = (z, adresse2) => {
+      const leCadre = z.closest(".wmp__cadre");
+      if (leCadre === null) return;
+      const deja = leCadre.querySelector("img.wmp__cadre-image");
+      const propre = adresse2.trim();
+      if (propre === "") {
+        deja?.remove();
+        return;
+      }
+      if (deja !== null) {
+        if (deja.getAttribute("src") !== propre) deja.src = propre;
+        return;
+      }
+      const img = doc.createElement("img");
+      img.className = "wmp__cadre-image";
+      img.alt = "";
+      img.src = propre;
+      leCadre.prepend(img);
     };
     const choisirLeModele = (m) => {
       if (vue.modele === m) return;
@@ -1881,6 +2021,7 @@
         ...vue,
         modele: m
       };
+      marquerLOnglet();
       peindre();
       ecrire();
     };
@@ -1987,12 +2128,13 @@
     };
     const equiperLesBlocs = () => {
       leBloc.querySelectorAll(".wmp__lien").forEach((bloc, rang) => {
-        const barre = el2(doc, "div", "wmp-form__outils");
-        barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)), boutonPlat(doc, "retirer", () => retirerUnLien(rang)));
-        bloc.prepend(barre);
+        const barre = el2(doc, "div", "wmp-form__outils wmp-form__outils--lien");
+        barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)));
+        bloc.append(barre);
+        bloc.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
       });
       const liens = leBloc.querySelector(".wmp__liens");
-      liens?.append(boutonPlat(doc, "ajouter un lien", ajouterUnLien));
+      liens?.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
     };
     const equiperLHistoire = () => {
       const bloc = leBloc.querySelector(".wmp__histoire");
@@ -2002,9 +2144,9 @@
       bloc.prepend(barre);
       if (vue.histoire.mode !== "chronologie") return;
       bloc.querySelectorAll(".wmp__moment").forEach((m, rang) => {
-        m.append(boutonPlat(doc, "retirer ce moment", () => retirerUnMoment(rang)));
+        m.prepend(boutonCroix(doc, "Retirer ce moment", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce moment ?", () => retirerUnMoment(rang))));
       });
-      bloc.append(boutonPlat(doc, "ajouter un moment", ajouterUnMoment));
+      bloc.append(boutonAjouter(doc, "Ajouter un moment", ajouterUnMoment));
     };
     const equiper = () => {
       for (const [clef, invite] of Object.entries(INVITES)) {
@@ -2012,6 +2154,12 @@
       }
       equiperLHistoire();
       equiperLesBlocs();
+    };
+    const onglets = [];
+    const marquerLOnglet = () => {
+      for (const b of onglets) {
+        b.setAttribute("aria-pressed", String(b.dataset.wmpModele === vue.modele));
+      }
     };
     function peindre() {
       leBloc.textContent = "";
@@ -2022,12 +2170,52 @@
     }
     const tete = el2(doc, "div", "wmp-form__tete");
     tete.appendChild(el2(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
-    const choix = el2(doc, "div", "wmp-form__outils");
-    choix.append(boutonPlat(doc, "pr\xE9-lien classique", () => choisirLeModele("classique")), boutonPlat(doc, "pr\xE9-lien de groupe", () => choisirLeModele("groupe")));
+    const choix = el2(doc, "div", "wmp-form__onglets");
+    choix.setAttribute("role", "group");
+    choix.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
+    for (const [m, mot] of [
+      [
+        "classique",
+        "Pr\xE9-lien classique"
+      ],
+      [
+        "groupe",
+        "Pr\xE9-lien de groupe"
+      ]
+    ]) {
+      const b = el2(doc, "button", "wmp-form__onglet", mot);
+      b.type = "button";
+      b.dataset.wmpModele = m;
+      b.addEventListener("click", () => choisirLeModele(m));
+      onglets.push(b);
+      choix.append(b);
+    }
     tete.appendChild(choix);
-    cadre.append(tete, dit, leBloc);
-    boite.before(cadre);
+    const sujetNatif = doc.querySelector('input[name="subject"]');
+    let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
+    const ligneDuTitre = el2(doc, "div", "wmp-form__sujet");
+    const etiquette = el2(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    etiquette.htmlFor = "wmp-titre-du-sujet";
+    const champDuTitre = el2(doc, "input", "inputbox");
+    champDuTitre.id = "wmp-titre-du-sujet";
+    champDuTitre.type = "text";
+    champDuTitre.value = sujetNatif?.value ?? "";
+    champDuTitre.placeholder = "le titre du sujet, tel qu'il appara\xEEtra dans la liste";
+    champDuTitre.addEventListener("input", () => {
+      titreSuitLeNom = false;
+      if (sujetNatif !== null) sujetNatif.value = champDuTitre.value;
+    });
+    ligneDuTitre.append(etiquette, champDuTitre);
+    const suivreLeTitre = (titre) => {
+      if (!titreSuitLeNom) return;
+      champDuTitre.value = titre;
+      if (sujetNatif !== null) sujetNatif.value = titre;
+    };
+    const confirmation = poserLaConfirmation(doc);
+    cadre2.append(tete, ligneDuTitre, dit, leBloc, confirmation.n\u0153ud);
+    boite.before(cadre2);
     boite.hidden = true;
+    marquerLOnglet();
     peindre();
     if (avant !== "") dernier = publier(vue);
     return true;

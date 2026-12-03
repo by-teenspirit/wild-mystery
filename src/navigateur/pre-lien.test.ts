@@ -27,6 +27,7 @@ function unLien(n: number): Personne {
     nom: `Personne ${n}`,
     intitule: "sa sœur",
     description: "Elles ne se parlent plus depuis le procès.\nDeux paragraphes.",
+    credit: "@quelquun",
   };
 }
 
@@ -222,12 +223,66 @@ Deno.test("ET UN MESSAGE ORDINAIRE N'EN EST PAS UN", () => {
 Deno.test("UN MESSAGE RETOUCHÉ À LA MAIN RESTE LISIBLE", () => {
   //  Le pré-lien appartient à qui l'écrit : il a le droit d'y toucher.
   //  Ce qu'on ne trouve pas est vide, jamais une erreur.
+  //  LE CARACTÈRE A REJOINT LA CARTE D'IDENTITÉ le 3 décembre — « le
+  //  caractère va avec le reste des infos, donc ce n'est pas un bloc
+  //  solitaire » —, donc on efface sa balise plutôt que son ancien
+  //  encadré.
   const html = publier(unClassique()).replace(
-    /<div class="wmp__caractere">[\s\S]*?<\/div>/,
-    "<p>j'ai tout réécrit ici</p>",
+    /<wmp-caractere>[\s\S]*?<\/wmp-caractere>/,
+    "j'ai tout réécrit ici",
   );
   const relu = lirePreLien(html);
   assertEquals(relu.caractere, "");
   assertEquals(relu.titre, "L'enfant de 2021");
   assertEquals(relu.personnes.length, 2);
+});
+
+// ── 5 · LES CADRES D'IMAGE, 3 DÉCEMBRE ─────────────────────────────
+//
+//  « L'image en haut : afficher comme la présentation : même quand y'a
+//  pas encore d'image, un vrai cadre et l'adresse de l'image à mettre
+//  s'affiche en bas. […] Afficher le champ du crédit aussi. »
+
+Deno.test("UN CADRE EXISTE MÊME SANS IMAGE, ET IL PORTE SON ADRESSE", () => {
+  //  C'était le défaut : sans image, il n'y avait rien du tout — ni
+  //  cadre, ni endroit où mettre l'adresse. Le joueur ne pouvait pas
+  //  deviner qu'on pouvait en mettre une.
+  const html = publier(preLienVide("classique"), { pourEcrire: true });
+  assertStringIncludes(html, 'class="wmp__cadre wmp__cadre--avatar"');
+  assertStringIncludes(html, "<wmp-avatar></wmp-avatar>");
+  assertStringIncludes(html, "<wmp-avatar-credit></wmp-avatar-credit>");
+});
+
+Deno.test("LE CRÉDIT DE L'AVATAR ET CELUI D'UN LIEN TRAVERSENT", () => {
+  const p: PreLien = {
+    ...preLienVide(),
+    avatar: "https://exemple.test/a.png",
+    avatarCredit: "@oshiruko",
+    personnes: [{ ...personneVide(), image: "https://exemple.test/b.png", credit: "@moon" }],
+  };
+  const relu = lirePreLien(publier(p));
+  assertEquals(relu.avatarCredit, "@oshiruko");
+  assertEquals(relu.personnes[0].credit, "@moon");
+  //  ET `avatar` NE MANGE PAS `avatar-credit` : les deux balises se
+  //  ressemblent, et un lecteur gourmand rendrait l'une pour l'autre.
+  assertEquals(relu.avatar, "https://exemple.test/a.png");
+});
+
+Deno.test("L'HISTOIRE PORTE SON TITRE, DANS LES DEUX FORMES", () => {
+  //  « L'histoire : il manque le titre. » Elle commençait par du texte
+  //  nu entre deux blocs titrés.
+  for (const p of [unClassique(), unGroupe()]) {
+    assertStringIncludes(publier(p), '<div class="wmp__bandeau">SON HISTOIRE</div>');
+  }
+});
+
+Deno.test("LE CARACTÈRE EST DANS LA CARTE D'IDENTITÉ, PLUS UN BLOC À PART", () => {
+  //  « Le caractère va avec le reste des infos. Donc ce n'est pas un
+  //  bloc solitaire. »
+  const html = publier(unClassique());
+  assertEquals(html.includes('class="wmp__caractere"'), false);
+  const infos = html.indexOf('class="wmp__infos"');
+  const caractere = html.indexOf("<wmp-caractere>");
+  const finDuHaut = html.indexOf('class="wmp__histoire');
+  assert(infos !== -1 && caractere > infos && caractere < finDuHaut, html.slice(0, 400));
 });
