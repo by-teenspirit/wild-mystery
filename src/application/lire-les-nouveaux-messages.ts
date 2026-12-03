@@ -62,6 +62,8 @@ import type {
   Combats,
   EtatDuJeu,
   Faune,
+  FouilleResolue,
+  FouillesDuJeu,
   Horloge,
   LecteurDActions,
   Registre,
@@ -103,6 +105,18 @@ function raison(e: unknown): string {
   return e instanceof Error ? `${e.name} : ${e.message}` : String(e);
 }
 
+/** Ce qu'une action produit : des lignes de registre, et — pour une
+ *  fouille — ce qu'il faudra en dire.
+ *
+ *  LES DEUX NE SE DÉDUISENT PAS L'UN DE L'AUTRE. Une bredouille n'a
+ *  aucune ligne de registre et a quelque chose à dire ; un tour de
+ *  combat a des lignes et ne passe pas par cette file, parce qu'il a la
+ *  sienne (`tours_a_poster`, 0057). */
+type Resolution = {
+  readonly evenements: readonly Evenement[];
+  readonly fouille: FouilleResolue | null;
+};
+
 export class LireLesNouveauxMessages {
   constructor(
     private readonly faune: Faune,
@@ -134,6 +148,14 @@ export class LireLesNouveauxMessages {
     //  c'est-à-dire le comportement d'avant le 1er décembre, où la
     //  colonne `pokemon.sexe` existait sans que rien ne l'écrive.
     private readonly traits: TraitsDesEspeces | null = null,
+    //  ── CE QUI FAIT PARLER LA FOUILLE, FACULTATIF POUR LA MÊME RAISON ─
+    //
+    //  Sans lui, une fouille s'inscrit au registre et ne dit rien : le
+    //  comportement d'avant le 3 décembre, c'est-à-dire le défaut
+    //  qu'on répare. Il est facultatif pour ne pas casser la dizaine
+    //  de tests qui construisent cette classe, pas parce qu'il serait
+    //  optionnel en production — la fonction Edge le passe.
+    private readonly fouilles: FouillesDuJeu | null = null,
   ) {}
 
   /**
@@ -201,8 +223,10 @@ export class LireLesNouveauxMessages {
     //  absurde.
     await this.jeu.renommer(joueurId, lue.auteurPseudo).catch(() => {});
 
+    const resolution = await this.resoudre(zone, lue, joueurId, erreurs);
+
     const ecrites: LigneEcrite[] = [];
-    for (const evenement of await this.resoudre(zone, lue, joueurId, erreurs)) {
+    for (const evenement of resolution.evenements) {
       //  LE CODE EST PROPRE À L'ÉVÉNEMENT, pas au message : deux lignes
       //  d'une même fouille portent deux codes, sinon le code du fossile
       //  vérifierait les Pokédollars et réciproquement.
@@ -214,17 +238,44 @@ export class LireLesNouveauxMessages {
       await this.registre.inscrire(sujetId, joueurId, lue.messageId, evenement, code);
       ecrites.push({ sujetId, messageId: lue.messageId, joueurId, type: evenement.type });
     }
+
+    //  ── LA FOUILLE SE MET EN FILE APRÈS LE REGISTRE, JAMAIS AVANT ───
+    //
+    //  L'ordre n'est pas indifférent. En file d'abord, un registre qui
+    //  échoue ensuite ferait poster « tu trouves 60 ₽ » pour un gain
+    //  que personne ne créditera jamais. Dans cet ordre-là, une mise en
+    //  file qui échoue laisse le gain acquis et le joueur sans message
+    //  — c'est-à-dire le comportement d'avant, qu'on sait survivable.
+    //
+    //  ET ELLE N'EMPORTE PAS L'ACTION : la file sert à parler, le
+    //  registre à payer.
+    if (resolution.fouille !== null && this.fouilles !== null) {
+      await this.fouilles.inscrire(resolution.fouille).catch((e: unknown) => {
+        erreurs.push(
+          `message ${lue.messageId} : fouille inscrite au registre mais pas ` +
+            `mise en file, donc rien ne sera posté (${raison(e)})`,
+        );
+      });
+    }
+
     return ecrites;
   }
 
-  /** Ce que l'action produit. Tout le hasard est ici, et il est entièrement
-   *  déterminé par l'identifiant du message. */
+  /** Ce que l'action produit : les lignes de registre, et — pour une
+   *  fouille — ce qu'il faudra en dire au joueur.
+   *
+   *  LES DEUX SONT RENDUS SÉPARÉMENT parce qu'ils ne sont pas de la même
+   *  nature : une bredouille n'a pas de ligne de registre et a quand
+   *  même quelque chose à dire. C'est tout l'objet du 3 décembre.
+   *
+   *  Tout le hasard est ici, et il est entièrement déterminé par
+   *  l'identifiant du message. */
   private async resoudre(
     zone: ZoneSauvage,
     lue: ActionLue,
     joueurId: string,
     erreurs: string[],
-  ): Promise<readonly Evenement[]> {
+  ): Promise<Resolution> {
     //  ── LE COMBAT PASSE EN PREMIER, et c'est volontaire ─────────────
     //
     //  Les cinq verbes du combat ne tirent dans aucune table de faune
@@ -234,7 +285,7 @@ export class LireLesNouveauxMessages {
     //  les sort du chemin où « une zone sans faune » est une erreur.
     if (estUneDemandeDeCombat(lue.action)) {
       const r = await this.tours.executer(lue, lue.action, joueurId, erreurs);
-      return r.evenements;
+      return { evenements: r.evenements, fouille: null };
     }
 
     //  ── LE DÉFI ET SON ACCEPTATION ─────────────────────────────────
@@ -245,15 +296,17 @@ export class LireLesNouveauxMessages {
     //  sujet. Ce qui se voit, c'est le message du Maître du Jeu.
     if (lue.action.type === "defier" || lue.action.type === "accepter") {
       await this.resoudreUnDefi(lue, joueurId, erreurs);
-      return [];
+      return { evenements: [], fouille: null };
     }
 
-    if (lue.action.type === "fouiller") return await this.resoudreUneFouille(lue, zone);
+    if (lue.action.type === "fouiller") {
+      return await this.resoudreUneFouille(lue, zone, joueurId, erreurs);
+    }
 
     //  `lue.action` n'est plus passée : une recherche n'a plus d'argument
     //  à lire. Le type suffit, et il est déjà testé juste au-dessus.
     const un = await this.resoudreUneRecherche(zone, lue, joueurId, erreurs);
-    return un === null ? [] : [un];
+    return { evenements: un === null ? [] : [un], fouille: null };
   }
 
   /** Le défi, ou son acceptation.
@@ -317,7 +370,9 @@ export class LireLesNouveauxMessages {
   private async resoudreUneFouille(
     lue: ActionLue,
     zone: ZoneSauvage,
-  ): Promise<readonly Evenement[]> {
+    joueurId: string,
+    erreurs: string[],
+  ): Promise<Resolution> {
     //  UN SEUL TIRAGE, CINQ ISSUES. Avant le 15 octobre, les Pokédollars
     //  et le fossile se tiraient séparément, donc une fouille pouvait
     //  donner les deux. La table de butin porte maintenant les cinq
@@ -329,20 +384,38 @@ export class LireLesNouveauxMessages {
       await this.butin.butinDe(zone.forumId),
     );
 
+    //  CE QUI IDENTIFIE LA FOUILLE, quelle qu'en soit l'issue. La zone
+    //  est désignée par son forum, parce que `zone.id` EST l'identifiant
+    //  du forum (0001) — comme pour `registre.zone_id`.
+    const quoi = {
+      messageId: lue.messageId,
+      sujetId: lue.sujetId,
+      joueurId,
+      zoneId: zone.forumId,
+    };
+
     switch (trouvaille.genre) {
-      //  Bredouille : on n'inscrit RIEN. Une ligne à zéro ne dirait rien
-      //  au joueur et encombrerait le registre et le module.
+      //  BREDOUILLE : AUCUNE LIGNE DE REGISTRE, ET POURTANT QUELQUE CHOSE
+      //  À DIRE. Une ligne de registre à zéro n'aurait rien à verser à la
+      //  clôture ; mais le silence, lui, se lit comme une panne — une
+      //  fouille sur cinq ne trouve rien. Elle part donc en file.
       case "bredouille":
-        return [];
+        return { evenements: [], fouille: { ...quoi, issue: "bredouille" } };
 
       case "pokedollars":
-        return [{ type: "pokedollars", montant: trouvaille.montant }];
+        return {
+          evenements: [{ type: "pokedollars", montant: trouvaille.montant }],
+          fouille: { ...quoi, issue: "pokedollars", montant: trouvaille.montant },
+        };
 
       //  `objet_trouve` et pas un type nouveau : la clôture sait déjà
       //  verser un objet dans un sac, et un objet de fouille n'est pas
       //  d'une autre nature qu'un morceau de fossile.
       case "objet":
-        return [{ type: "objet_trouve", objetId: trouvaille.objetId, quantite: 1 }];
+        return {
+          evenements: [{ type: "objet_trouve", objetId: trouvaille.objetId, quantite: 1 }],
+          fouille: { ...quoi, issue: "objet", objetId: trouvaille.objetId },
+        };
 
       case "fossile": {
         const quel = quelFossile(
@@ -358,11 +431,32 @@ export class LireLesNouveauxMessages {
         //  `adaptateurs/faune/fossiles.ts`). La fouille est donc
         //  bredouille, et le symptôme se voit : plus personne ne trouve
         //  de fossile.
-        if (quel === null) return [];
+        if (quel === null) {
+          //  LE JOUEUR N'A RIEN, ET ON LE LUI DIT COMME D'UNE BREDOUILLE
+          //  — c'est vrai, il n'a rien trouvé. Mais la CAUSE est dite au
+          //  journal : sans cette ligne, plus personne ne trouve de
+          //  fossile et rien ne le signale, ce qui est précisément
+          //  comment un défaut reste trois semaines en place.
+          erreurs.push(
+            `message ${lue.messageId} : le tirage a dit « fossile » et la ` +
+              `table des fossiles est vide, la fouille est donc bredouille`,
+          );
+          return { evenements: [], fouille: { ...quoi, issue: "bredouille" } };
+        }
         //  Le reste — trois morceaux font un fossile — se passe en base,
         //  sur `sac`, et vaut donc aussi pour un cadeau du staff ou un
         //  échange entre joueurs.
-        return [{ type: "objet_trouve", objetId: quel.objetId, quantite: 1 }];
+        return {
+          evenements: [{ type: "objet_trouve", objetId: quel.objetId, quantite: 1 }],
+          fouille: {
+            ...quoi,
+            //  ENTIER OU MORCEAU : c'est le tirage qui l'a décidé, et le
+            //  message ne dit pas la même chose des deux — un morceau
+            //  rappelle que trois en font un.
+            issue: trouvaille.entier ? "fossile" : "morceau",
+            objetId: quel.objetId,
+          },
+        };
       }
     }
   }

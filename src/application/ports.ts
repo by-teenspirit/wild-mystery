@@ -847,6 +847,60 @@ export interface CartesDeRencontreEnAttente {
   echouee(combatId: string, erreur: string): Promise<number>;
 }
 
+// ── la fouille ──────────────────────────────────────────────────────
+
+/** Ce qu'une fouille a donné, tel que la base le rend (0095).
+ *
+ *  ── POURQUOI UNE FILE DE PLUS, ET PAS LE REGISTRE ───────────────────
+ *
+ *  Parce qu'une BREDOUILLE n'a pas de ligne de registre : il n'y a rien
+ *  à créditer à la clôture. Et c'est elle, justement, qu'il faut
+ *  pouvoir dire — « la fouille ne fonctionne pas », 3 décembre, sur une
+ *  fouille qui avait parfaitement fonctionné et n'avait rien dit. */
+export type FouilleEnAttente = {
+  /** Le message du joueur sous lequel la réponse se pose, et la graine
+   *  du code : un reposté après incident porte le même. */
+  readonly messageId: number;
+  readonly sujetId: number;
+  readonly mentionne: string;
+  readonly essais: number;
+  /** Le nom de la zone, pour la phrase. */
+  readonly zone: string;
+  readonly issue: "bredouille" | "pokedollars" | "objet" | "morceau" | "fossile";
+  /** Pour `pokedollars`, et pour elle seule. */
+  readonly montant?: number | null;
+  /** Le nom de l'objet trouvé, pour les trois issues qui en donnent un. */
+  readonly objet?: string | null;
+  /** L'espèce qu'un fossile entier ressuscite, quand la base la
+   *  connaît. Sans elle, le message n'a pas cette phrase — il n'en a
+   *  pas une fausse. */
+  readonly espece?: string | null;
+};
+
+export interface FouillesEnAttente {
+  aPoster(combien: number): Promise<readonly FouilleEnAttente[]>;
+  postee(messageId: number, posteMessageId: number): Promise<void>;
+  echouee(messageId: number, erreur: string): Promise<number>;
+}
+
+/** Ce que la relève inscrit quand elle résout une fouille.
+ *
+ *  LA BREDOUILLE EN FAIT PARTIE : c'est une ligne comme les autres, et
+ *  c'est la seule façon de la dire au joueur. */
+export type FouilleResolue = {
+  readonly messageId: number;
+  readonly sujetId: number;
+  readonly joueurId: string;
+  readonly zoneId: number;
+  readonly issue: FouilleEnAttente["issue"];
+  readonly montant?: number | null;
+  readonly objetId?: number | null;
+};
+
+export interface FouillesDuJeu {
+  inscrire(f: FouilleResolue): Promise<void>;
+}
+
 // ── la boutique ─────────────────────────────────────────────────────
 
 /** Un panier posé par un joueur, tel qu'on le lit dans son message.

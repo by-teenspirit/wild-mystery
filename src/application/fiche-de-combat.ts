@@ -367,7 +367,11 @@ export function enveloppe(
   //  `duel` DEPUIS LA 0060. Il ne se pose pas autrement aujourd'hui,
   //  et c'est bien : la classe existe pour que le jour où il faut le
   //  distinguer, il n'y ait rien à changer dans ce fichier.
-  variante: "rencontre" | "tour" | "duel",
+  //  `fouille` DEPUIS LA 0095 : le message d'une fouille se pose dans
+  //  le même cadre que celui d'une rencontre, et il n'y a aucune raison
+  //  qu'un joueur voie deux encadrés différents pour deux réponses du
+  //  même Maître du Jeu.
+  variante: "rencontre" | "tour" | "duel" | "fouille",
   dedans: readonly string[],
 ): string {
   return joindre([

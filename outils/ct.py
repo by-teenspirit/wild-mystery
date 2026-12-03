@@ -210,10 +210,31 @@ def construire():
 #  cocons —, et c'est une règle de jeu, pas un trou de données.
 PAR_MACHINE = "4"
 
-#  Les identifiants des objets-CT. 991000 + le numéro : la plage 990xxx
-#  est celle du catalogue (`data/objets.json`), et les deux ne doivent
-#  jamais se croiser — `outils/fossiles.py` dit déjà pourquoi.
-OBJET_BASE = 991000
+#  Les identifiants des objets-CT. 992000 + le numéro.
+#
+#  ── POURQUOI 992 ET PLUS 991 : UNE COLLISION, MESURÉE ───────────────
+#
+#  991000 écrasait LES FOSSILES. `outils/fossiles.py` pose les onze
+#  fossiles entiers en 991001…991011 et leurs morceaux en 991101…991111 ;
+#  les cent CT en 991000…991099 recouvraient donc les onze premiers.
+#  Vu en base le 3 décembre, après avoir semé : l'objet 991008 ne
+#  s'appelait plus « Fossile Plaque » mais « CT08 — Ultralaser ».
+#
+#  CE QUE ÇA CASSAIT, et c'est pire qu'un nom faux : une fouille qui
+#  trouve un fossile entier donnait une CT, et `data/fossiles.json`
+#  pointait sur des objets qui n'étaient plus les siens.
+#
+#  Le commentaire d'avant disait pourtant la règle — « la plage 990xxx
+#  est celle du catalogue, et les deux ne doivent jamais se croiser ».
+#  Il regardait le catalogue et oubliait les fossiles, qui sont dans un
+#  troisième fichier. Les trois plages sont donc écrites ici, ensemble,
+#  pour que la prochaine se pose en les lisant :
+#
+#      990 001 … 990 999   le catalogue      (data/objets.json)
+#      991 001 … 991 011   les fossiles      (data/fossiles.json)
+#      991 101 … 991 111   leurs morceaux    (idem)
+#      992 000 … 992 099   les CT            (ici)
+OBJET_BASE = 992000
 
 
 def aptitudes(cartes):

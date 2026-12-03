@@ -124,6 +124,31 @@ else:
 """)
     fait.append("les seeds avant les tests de contrat")
 
+#  ── 3 · LE CONTRAT DE LA FOUILLE DOIT AVOIR TOURNÉ ─────────────────
+#
+#  Le CI exige de VOIR chaque suite de contrat tourner : « un test qui
+#  se saute en silence laisserait croire à une couverture qu'on n'a
+#  pas ». La fouille est la dernière arrivée, et elle a la meilleure
+#  raison d'y être — son défaut a tenu parce que personne ne le voyait.
+if 'grep -q "fouille · "' in s:
+    print("   le contrat de la fouille : déjà là")
+else:
+    ancre = '          grep -q "carnet réel · " /tmp/contrat.txt\n'
+    assert s.count(ancre) == 1, "ancre « carnet réel » introuvable ou en double"
+    s = s.replace(
+        ancre,
+        ancre + """          # La fouille, ajoutée le 3 décembre. « La fouille ne fonctionne
+          # pas » : elle fonctionnait, elle ne disait rien, et ça a tenu
+          # parce qu'une fouille sur cinq est bredouille — « muet » et
+          # « cassé » se ressemblent beaucoup. Ses douze cas éprouvent les
+          # deux contraintes croisées de `fouille`, les quatre jointures de
+          # `fouilles_a_poster`, le compteur d'essais qui FAIT crier la
+          # tâche, et la plage des CT qui écrasait les fossiles (0094).
+          grep -q "fouille · " /tmp/contrat.txt
+""",
+    )
+    fait.append("le garde du contrat de la fouille")
+
 if fait:
     f.write_text(s)
     for quoi in fait:

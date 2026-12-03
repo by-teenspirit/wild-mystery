@@ -1,0 +1,146 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/application/message-de-fouille.ts
+//
+//  Le message que le Maître du Jeu poste sous celui du joueur quand
+//  une fouille est résolue.
+//
+//  « La fouille ne fonctionne pas » — 3 décembre, sur /t1020.
+//
+//  ── ELLE FONCTIONNAIT, ET ELLE NE DISAIT RIEN ───────────────────────
+//
+//  Le message 15756 a bien été lu. Son tirage, rejoué à l'identique —
+//  la graine est le numéro du message —, rend « un morceau de Fossile
+//  Plaque ». Mais rien n'était posté : le gain partait en ligne de
+//  registre, et une ligne de registre ne se voit qu'au bilan, à la
+//  clôture du sujet. Entre les deux, le joueur clique, poste, et
+//  l'écran reste muet.
+//
+//  La recherche poste sa carte tout de suite, le combat aussi. La
+//  fouille était la seule des trois à se taire — et comme une fouille
+//  sur cinq est bredouille, « muet » et « cassé » se ressemblaient
+//  beaucoup. Elle l'a lu comme une panne, et elle avait raison de le
+//  lire comme ça.
+//
+//  ── CE QUE LE MESSAGE DIT, ET CE QU'IL NE PROMET PAS ────────────────
+//
+//  Il dit ce qui a été trouvé. Il NE DIT PAS que c'est déjà dans le
+//  sac, parce que ça ne l'est pas : le registre est appliqué à la
+//  clôture, et c'est le bilan qui crédite. Une phrase le rappelle, une
+//  seule, en pied de message — la même pour les quatre issues qui
+//  donnent quelque chose.
+//
+//  ── LA BREDOUILLE EST UN RÉSULTAT, PAS UNE PANNE ────────────────────
+//
+//  Elle a son message, comme les autres. C'est tout l'objet de ce
+//  fichier : vingt pour cent des fouilles ne trouvent rien, et il faut
+//  que ça se voie, sinon on ne distingue plus « rien trouvé » de
+//  « rien n'a marché ».
+//
+//  ── LE MARQUEUR N'EST PAS ICI ───────────────────────────────────────
+//
+//  L'adaptateur Forumactif le pose. Ce fichier ne connaît pas le
+//  forum : il ne sait pas qu'il existe un marqueur, et c'est ce qui
+//  permet de le tester sans réseau.
+// ════════════════════════════════════════════════════════════════════
+
+import type { FouilleEnAttente } from "./ports.ts";
+import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
+
+/** Les Pokédollars, écrits comme partout ailleurs : espace insécable
+ *  fine avant le symbole, et pas de séparateur de milliers en dessous
+ *  de dix mille — c'est `bilan.ts` qui a fixé la forme. */
+function pokedollars(n: number): string {
+  return `${n.toLocaleString("fr-FR").replace(/ | /g, " ")} ₽`;
+}
+
+/** « un » ou « une », pour un nom d'objet.
+ *
+ *  ON NE DEVINE PAS LE GENRE D'UN NOM FRANÇAIS, et on n'en a pas
+ *  besoin : les quatre familles qu'une fouille donne sont nommées dans
+ *  `data/objets.json` et `data/fossiles.json`, et le message dit
+ *  « Tu trouves : <nom> ». Deux-points plutôt qu'un article, c'est la
+ *  seule façon honnête de ne pas écrire « un Potion ». */
+function trouvaille(nom: string): string {
+  return `Tu trouves : ${echapper(nom)}.`;
+}
+
+const RAPPEL =
+  "Le gain est inscrit au registre ; il arrive dans ton sac à la clôture du sujet.";
+
+/** Le message d'une fouille. */
+export function redigerLaFouille(f: FouilleEnAttente): string {
+  const zone = echapper(f.zone);
+  const dedans: string[] = [
+    '<p class="wm-combat__surtitre">Fouille</p>',
+  ];
+
+  switch (f.issue) {
+    case "bredouille":
+      dedans.push(
+        `<p class="wm-combat__titre">Tu fouilles ${zone} et ne trouves rien.</p>`,
+        '<p class="wm-combat__appel">Rien de perdu : la zone se refouille au ' +
+          "message suivant.</p>",
+      );
+      return enveloppe("fouille", dedans);
+
+    case "pokedollars":
+      dedans.push(
+        `<p class="wm-combat__titre">Tu fouilles ${zone} et trouves ` +
+          `${pokedollars(f.montant ?? 0)}.</p>`,
+      );
+      break;
+
+    case "objet":
+      dedans.push(
+        `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+        `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un objet")}</p>`,
+      );
+      break;
+
+    case "morceau":
+      dedans.push(
+        `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+        `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un morceau de fossile")}</p>`,
+        //  TROIS MORCEAUX FONT UN FOSSILE, et c'est une règle du jeu
+        //  qu'on ne peut pas deviner en regardant l'objet.
+        '<p class="wm-combat__recit">Trois morceaux d\'un même fossile en font ' +
+          "un entier.</p>",
+      );
+      break;
+
+    case "fossile":
+      dedans.push(
+        `<p class="wm-combat__titre">Tu fouilles ${zone} et déterres un ` +
+          "fossile entier.</p>",
+        `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un fossile")}</p>`,
+      );
+      //  L'ESPÈCE, QUAND LA BASE LA CONNAÎT. Elle vient de
+      //  `fossile_espece` ; sans elle, pas de phrase inventée.
+      if (f.espece !== null && f.espece !== undefined && f.espece !== "") {
+        dedans.push(
+          `<p class="wm-combat__recit">Le laboratoire peut en tirer un ` +
+            `${echapper(f.espece)}.</p>`,
+        );
+      }
+      break;
+  }
+
+  dedans.push(`<p class="wm-combat__appel">${RAPPEL}</p>`);
+  return enveloppe("fouille", dedans);
+}
+
+/** Exporté pour le harnais et les tests : la liste des issues que ce
+ *  fichier sait écrire. Si la base en rend une autre, l'adaptateur
+ *  lève — mieux vaut une fouille qui reste en file qu'un message vide
+ *  posté dans un sujet. */
+export const ISSUES = [
+  "bredouille",
+  "pokedollars",
+  "objet",
+  "morceau",
+  "fossile",
+] as const;
+
+export type Issue = typeof ISSUES[number];
+
+export { joindre };

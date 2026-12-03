@@ -11,6 +11,8 @@ import type {
   EtatDuJeu,
   EtatDuJoueur,
   Faune,
+  FouilleResolue,
+  FouillesDuJeu,
   Horloge,
   LecteurDActions,
   OuvertureDeDefi,
@@ -168,7 +170,24 @@ type Decor = {
   butin?: TableDeButin;
   combats?: Combats;
   defis?: Defis | null;
+  fouilles?: FouillesEspion;
 };
+
+/** La file qui fait parler la fouille.
+ *
+ *  ELLE N'EST PAS DANS LE DÉCOR PAR DÉFAUT : sans elle, la tâche
+ *  inscrit au registre et ne dit rien — le comportement d'avant le
+ *  3 décembre. Les tests qui mesurent ce qui est DIT la montent. */
+class FouillesEspion implements FouillesDuJeu {
+  readonly inscrites: FouilleResolue[] = [];
+  constructor(private readonly leve: Error | null = null) {}
+
+  inscrire(f: FouilleResolue): Promise<void> {
+    if (this.leve !== null) return Promise.reject(this.leve);
+    this.inscrites.push(f);
+    return Promise.resolve();
+  }
+}
 
 /** AUCUN FOSSILE, par défaut — et c'est le décor HONNÊTE : la table
  *  rend `null` dans plus de quatre-vingt-dix pour cent des fouilles, et
@@ -257,6 +276,10 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     //  décor doit pouvoir dire les deux : « cette relève ne sert pas
     //  les défis » est un cas qu'on mesure.
     d.defis,
+    //  `null` POUR LES TRAITS : le décor n'en sert pas, et sauter un
+    //  paramètre positionnel n'est pas possible.
+    null,
+    d.fouilles,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -304,6 +327,124 @@ Deno.test("une fouille bredouille n'écrit aucune ligne, et ce n'est pas une err
   const bilan = await c.tache.executerSur(c.zone, 976, 0);
   assertEquals(bilan.traitees, 0);
   assertEquals(bilan.erreurs, []);
+});
+
+// ── ce que la fouille DIT, et c'est le défaut du 3 décembre ─────────
+//
+//  « La fouille ne fonctionne pas ». Elle fonctionnait : rien n'était
+//  jamais posté, et le gain n'apparaissait qu'au bilan, à la clôture du
+//  sujet. Les contrôles qui suivent tiennent l'autre moitié du geste.
+
+Deno.test("UNE BREDOUILLE PART QUAND MÊME EN FILE, SANS LIGNE DE REGISTRE", async () => {
+  const fouilles = new FouillesEspion();
+  const c = monter([action(15600, { type: "fouiller" })], {
+    butin: butinCertain("bredouille"),
+    fouilles,
+  });
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+
+  //  RIEN À VERSER À LA CLÔTURE…
+  assertEquals(c.registre.ecrites.length, 0);
+  assertEquals(bilan.erreurs, []);
+  //  …ET POURTANT QUELQUE CHOSE À DIRE. C'est tout l'objet de la 0095.
+  assertEquals(fouilles.inscrites.length, 1);
+  assertEquals(fouilles.inscrites[0].issue, "bredouille");
+  assertEquals(fouilles.inscrites[0].messageId, 15600);
+  assertEquals(fouilles.inscrites[0].sujetId, 976);
+  assertEquals(fouilles.inscrites[0].joueurId, JOUEUR);
+  //  LA ZONE EST DÉSIGNÉE PAR SON FORUM : `zone.id` est l'identifiant du
+  //  forum, comme pour `registre.zone_id`.
+  assertEquals(fouilles.inscrites[0].zoneId, ZONE.forumId);
+  assertEquals(fouilles.inscrites[0].montant, undefined);
+  assertEquals(fouilles.inscrites[0].objetId, undefined);
+});
+
+Deno.test("CHAQUE ISSUE PART EN FILE AVEC CE QU'ELLE A DONNÉ", async () => {
+  const dollars = new FouillesEspion();
+  const a = monter([action(15600, { type: "fouiller" })], { fouilles: dollars });
+  await a.tache.executerSur(a.zone, 976, 0);
+  assertEquals(dollars.inscrites[0].issue, "pokedollars");
+  //  LE MÊME MONTANT QUE LA LIGNE DE REGISTRE : deux chiffres différents
+  //  pour une même fouille, et le joueur compte sur le mauvais.
+  const ligne = a.registre.ecrites[0].evenement;
+  assert(ligne.type === "pokedollars");
+  assertEquals(dollars.inscrites[0].montant, ligne.montant);
+
+  const objets = new FouillesEspion();
+  const b = monter([action(15600, { type: "fouiller" })], {
+    butin: butinCertain("objet"),
+    fouilles: objets,
+  });
+  await b.tache.executerSur(b.zone, 976, 0);
+  assertEquals(objets.inscrites[0].issue, "objet");
+  assertEquals(objets.inscrites[0].objetId, UN_OBJET);
+});
+
+Deno.test("UN MORCEAU ET UN FOSSILE ENTIER NE SE DISENT PAS PAREIL", async () => {
+  //  Le message d'un morceau rappelle que trois en font un ; celui d'un
+  //  fossile entier nomme l'espèce. L'issue doit donc les distinguer.
+  const morceaux = new FouillesEspion();
+  const a = monter([action(15600, { type: "fouiller" })], {
+    butin: butinCertain("morceau"),
+    fossiles: UN_SEUL_FOSSILE,
+    fouilles: morceaux,
+  });
+  await a.tache.executerSur(a.zone, 976, 0);
+  assertEquals(morceaux.inscrites[0].issue, "morceau");
+
+  const entiers = new FouillesEspion();
+  const b = monter([action(15600, { type: "fouiller" })], {
+    butin: butinCertain("entier"),
+    fossiles: UN_SEUL_FOSSILE,
+    fouilles: entiers,
+  });
+  await b.tache.executerSur(b.zone, 976, 0);
+  assertEquals(entiers.inscrites[0].issue, "fossile");
+  //  ET LES DEUX NE DÉSIGNENT PAS LE MÊME OBJET.
+  assert(entiers.inscrites[0].objetId !== morceaux.inscrites[0].objetId);
+});
+
+Deno.test("UNE TABLE DE FOSSILES VIDE SE DIT AU JOURNAL, ET LA FOUILLE EST BREDOUILLE", async () => {
+  //  Sans cette ligne, plus personne ne trouve de fossile et rien ne le
+  //  signale — c'est ainsi qu'un défaut reste trois semaines en place.
+  const fouilles = new FouillesEspion();
+  const c = monter([action(15600, { type: "fouiller" })], {
+    butin: butinCertain("entier"),
+    fossiles: SANS_FOSSILES,
+    fouilles,
+  });
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+
+  assertEquals(c.registre.ecrites.length, 0);
+  assertEquals(bilan.erreurs.length, 1);
+  assert(bilan.erreurs[0].includes("table des fossiles est vide"));
+  //  LE JOUEUR, LUI, N'A RIEN TROUVÉ — et c'est vrai, donc on le dit.
+  assertEquals(fouilles.inscrites[0].issue, "bredouille");
+});
+
+Deno.test("UNE MISE EN FILE QUI ÉCHOUE N'EMPORTE PAS LE GAIN", async () => {
+  //  L'ordre compte : le registre d'abord, la file ensuite. Dans l'autre
+  //  sens, un registre qui échoue ferait poster « tu trouves 60 ₽ » pour
+  //  un gain que personne ne créditera jamais.
+  const c = monter([action(15600, { type: "fouiller" })], {
+    fouilles: new FouillesEspion(new Error("file injoignable")),
+  });
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+
+  assertEquals(bilan.traitees, 1);
+  assertEquals(c.registre.ecrites.length, 1);
+  assertEquals(bilan.erreurs.length, 1);
+  assert(bilan.erreurs[0].includes("rien ne sera posté"));
+});
+
+Deno.test("UNE RECHERCHE ET UN TOUR NE PASSENT PAS PAR LA FILE DES FOUILLES", async () => {
+  //  Ils ont la leur : `cartes_a_poster` (0047) et `tours_a_poster`
+  //  (0057). Une rencontre qui partirait aussi en fouille se dirait deux
+  //  fois dans le sujet.
+  const fouilles = new FouillesEspion();
+  const c = monter([action(15601, { type: "chercher" })], { fouilles });
+  await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals(fouilles.inscrites, []);
 });
 
 Deno.test("UNE FOUILLE NE DONNE QU'UNE LIGNE", async () => {
@@ -390,15 +531,22 @@ Deno.test("SANS TABLE DE FOSSILES, LA FOUILLE EST BREDOUILLE — ELLE NE SE REPL
   //  Le tirage a dit « fossile » et il n'y en a aucun à donner : le
   //  fichier est injoignable. On ne remplace PAS par des Pokédollars —
   //  ce serait inventer une issue que la table n'a pas tirée — et on ne
-  //  lève pas : la relève continue. Le symptôme se voit tout seul,
-  //  plus personne ne trouve de fossile.
+  //  lève pas : la relève continue.
+  //
+  //  CE TEST ATTENDAIT UN JOURNAL VIDE, JUSQU'AU 3 DÉCEMBRE, en disant
+  //  que « le symptôme se voit tout seul : plus personne ne trouve de
+  //  fossile ». Il ne se voyait pas. C'est exactement ce qui s'est passé
+  //  avec la fouille elle-même : un défaut silencieux qu'on a découvert
+  //  parce qu'une joueuse a écrit « ça ne fonctionne pas ». La cause est
+  //  donc dite au journal, maintenant.
   const c = monter([action(15600, { type: "fouiller" })], {
     butin: butinCertain("entier"),
     fossiles: SANS_FOSSILES,
   });
   const bilan = await c.tache.executerSur(c.zone, 976, 0);
 
-  assertEquals(bilan.erreurs, []);
+  assertEquals(bilan.erreurs.length, 1);
+  assert(bilan.erreurs[0].includes("table des fossiles est vide"));
   assertEquals(c.registre.ecrites.length, 0);
 });
 
@@ -628,10 +776,17 @@ Deno.test("l'heure du joueur décide du jour et de la nuit", async () => {
 // ── ce qui ne doit pas casser la tâche ──────────────────────────────
 
 Deno.test("un auteur sans fiche est signalé, les autres passent quand même", async () => {
-  const c = monter([
-    action(15610, { type: "fouiller" }, 99), // compte non lié
-    action(15611, { type: "fouiller" }, 3), // compte lié
-  ]);
+  const c = monter(
+    [
+      action(15610, { type: "fouiller" }, 99), // compte non lié
+      action(15611, { type: "fouiller" }, 3), // compte lié
+    ],
+    //  UNE ISSUE CERTAINE, pour que le test compte CETTE erreur-là. Avec
+    //  la table ordinaire, 15611 tire un fossile — et le décor n'en
+    //  sert aucun, ce qui ajoute au journal une ligne qui n'a rien à
+    //  voir avec un compte non lié.
+    { butin: butinCertain("objet") },
+  );
   const bilan = await c.tache.executerSur(c.zone, 976, 0);
 
   assertEquals(bilan.erreurs.length, 1);

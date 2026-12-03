@@ -1,0 +1,205 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/application/poster-les-fouilles.test.ts
+//
+//  **Une fouille qui ne part pas reste en file.** C'est le défaut du
+//  2 octobre sur les bilans, et celui du 3 décembre sur la fouille,
+//  dans l'autre sens : là, rien ne partait DU TOUT.
+//
+//  **La bredouille part comme les autres.** C'est la raison d'être de
+//  toute la chaîne : une fouille sur cinq ne trouve rien, et le silence
+//  se lit comme une panne.
+//
+//  **Le code dérive du message du joueur, pas de l'instant.** C'est ce
+//  qui rend un reposté reconnaissable par le marqueur de l'adaptateur.
+// ════════════════════════════════════════════════════════════════════
+
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import type {
+  FouilleEnAttente,
+  FouillesEnAttente,
+  PosteurSurForum,
+  Signataire,
+} from "./ports.ts";
+import { JournalEnMemoire } from "../adaptateurs/en-memoire/releve.ts";
+import { ESSAIS_AVANT_DE_CRIER, PosterLesFouilles, TACHE } from "./poster-les-fouilles.ts";
+
+class FileEnMemoire implements FouillesEnAttente {
+  readonly restantes: FouilleEnAttente[] = [];
+  readonly postees: { messageId: number; posteMessageId: number }[] = [];
+  readonly echecs: { messageId: number; erreur: string }[] = [];
+
+  ajouter(f: Partial<FouilleEnAttente> & { messageId: number }): this {
+    this.restantes.push({
+      sujetId: 1020,
+      mentionne: "Jake Dalziel",
+      essais: 0,
+      zone: "Steppes Arides",
+      issue: "bredouille",
+      ...f,
+    });
+    return this;
+  }
+
+  aPoster(combien: number): Promise<readonly FouilleEnAttente[]> {
+    return Promise.resolve(this.restantes.slice(0, combien));
+  }
+
+  postee(messageId: number, posteMessageId: number): Promise<void> {
+    this.postees.push({ messageId, posteMessageId });
+    const ou = this.restantes.findIndex((r) => r.messageId === messageId);
+    if (ou >= 0) this.restantes.splice(ou, 1);
+    return Promise.resolve();
+  }
+
+  echouee(messageId: number, erreur: string): Promise<number> {
+    this.echecs.push({ messageId, erreur });
+    const r = this.restantes.find((x) => x.messageId === messageId);
+    const essais = (r?.essais ?? 0) + 1;
+    if (r) this.restantes[this.restantes.indexOf(r)] = { ...r, essais };
+    return Promise.resolve(essais);
+  }
+}
+
+function posteur(
+  comportement: (sujetId: number) => number | Error,
+): PosteurSurForum & {
+  vus: { sujetId: number; mentionne: string; corps: string; code: string }[];
+} {
+  const vus: { sujetId: number; mentionne: string; corps: string; code: string }[] = [];
+  return {
+    vus,
+    repondre(sujetId: number, mentionne: string, corps: string, code: string): Promise<number> {
+      vus.push({ sujetId, mentionne, corps, code });
+      const quoi = comportement(sujetId);
+      return quoi instanceof Error ? Promise.reject(quoi) : Promise.resolve(quoi);
+    },
+  };
+}
+
+/** La même empreinte qui diffuse que dans le test des rencontres : un
+ *  faux sans diffusion ne prouve rien sur un code qui ne lit que sept
+ *  octets. */
+const signataire: Signataire = {
+  empreinte(message: string): Promise<Uint8Array> {
+    const octets = new Uint8Array(16);
+    let melange = 0x811c9dc5;
+    for (let i = 0; i < message.length; i++) {
+      melange = (melange ^ message.charCodeAt(i)) * 0x01000193 >>> 0;
+    }
+    for (let i = 0; i < 16; i++) {
+      melange = (melange ^ (i + 1)) * 0x01000193 >>> 0;
+      octets[i] = (melange >>> 24) & 0xff;
+    }
+    return Promise.resolve(octets);
+  },
+};
+
+function tache(
+  file: FileEnMemoire,
+  forum: PosteurSurForum,
+): { journal: JournalEnMemoire; poster: PosterLesFouilles } {
+  const journal = new JournalEnMemoire();
+  return { journal, poster: new PosterLesFouilles(file, forum, signataire, journal) };
+}
+
+Deno.test("UNE BREDOUILLE EST POSTÉE COMME LES AUTRES", async () => {
+  const file = new FileEnMemoire().ajouter({ messageId: 15756 });
+  const forum = posteur(() => 15800);
+  const { poster, journal } = tache(file, forum);
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 1);
+  assertEquals(r.erreurs, []);
+  assertEquals(forum.vus.length, 1);
+  assertEquals(forum.vus[0].sujetId, 1020);
+  assertEquals(forum.vus[0].mentionne, "Jake Dalziel");
+  assertStringIncludes(forum.vus[0].corps, "ne trouves rien");
+  //  LA FILE SE VIDE, sinon le message repart à chaque passage.
+  assertEquals(file.postees, [{ messageId: 15756, posteMessageId: 15800 }]);
+  assertEquals(file.restantes.length, 0);
+  assertEquals(journal.lignes.at(-1)?.tache, TACHE);
+  assertEquals(journal.lignes.at(-1)?.traites, 1);
+});
+
+Deno.test("CHAQUE ISSUE PART AVEC SON TEXTE", async () => {
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 1, issue: "pokedollars", montant: 60 })
+    .ajouter({ messageId: 2, issue: "objet", objet: "Potion" })
+    .ajouter({ messageId: 3, issue: "morceau", objet: "Morceau de Fossile Plaque" });
+  let n = 15900;
+  const forum = posteur(() => ++n);
+  const { poster } = tache(file, forum);
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 3);
+  assertStringIncludes(forum.vus[0].corps, "60 ₽");
+  assertStringIncludes(forum.vus[1].corps, "Potion");
+  assertStringIncludes(forum.vus[2].corps, "Trois morceaux");
+});
+
+Deno.test("LE CODE DÉRIVE DU MESSAGE DU JOUEUR, DONC IL EST STABLE", async () => {
+  const code = async (): Promise<string> => {
+    const file = new FileEnMemoire().ajouter({ messageId: 15756 });
+    const forum = posteur(() => 15800);
+    await tache(file, forum).poster.executer();
+    return forum.vus[0].code;
+  };
+  //  DEUX PASSAGES, LE MÊME CODE : c'est ce qui permet au marqueur de
+  //  reconnaître un message déjà posté après un envoi sans réponse.
+  assertEquals(await code(), await code());
+
+  //  ET DEUX MESSAGES DIFFÉRENTS, DEUX CODES.
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 15756 })
+    .ajouter({ messageId: 15757 });
+  const forum = posteur(() => 15800);
+  await tache(file, forum).poster.executer();
+  assert(forum.vus[0].code !== forum.vus[1].code);
+});
+
+Deno.test("UNE FOUILLE QUI ÉCHOUE RESTE EN FILE, ET N'EMPÊCHE PAS LES AUTRES", async () => {
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 1, sujetId: 900 })
+    .ajouter({ messageId: 2, sujetId: 901 });
+  const forum = posteur((sujetId) => sujetId === 900 ? new Error("sujet verrouillé") : 15801);
+  const { poster } = tache(file, forum);
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 1);
+  assertEquals(r.publiees[0].fouilleMessageId, 2);
+  assertEquals(r.erreurs.length, 1);
+  assertStringIncludes(r.erreurs[0], "sujet verrouillé");
+  //  CELLE QUI A ÉCHOUÉ EST ENCORE LÀ.
+  assertEquals(file.restantes.map((x) => x.messageId), [1]);
+  assertEquals(file.echecs.length, 1);
+});
+
+Deno.test("AU-DELÀ DE DIX ESSAIS, ON LE DIT", async () => {
+  const file = new FileEnMemoire().ajouter({
+    messageId: 1,
+    essais: ESSAIS_AVANT_DE_CRIER - 1,
+  });
+  const forum = posteur(() => new Error("toujours non"));
+  const { poster } = tache(file, forum);
+
+  const r = await poster.executer();
+
+  assertStringIncludes(r.erreurs[0], "il faut regarder");
+});
+
+Deno.test("ON NE PREND QUE CE QU'ON A DEMANDÉ", async () => {
+  const file = new FileEnMemoire();
+  for (let i = 1; i <= 7; i++) file.ajouter({ messageId: i });
+  let n = 16000;
+  const forum = posteur(() => ++n);
+  const journal = new JournalEnMemoire();
+  const poster = new PosterLesFouilles(file, forum, signataire, journal, 3);
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 3);
+  assertEquals(file.restantes.length, 4);
+});

@@ -35,8 +35,12 @@ ORDRE_DES_FAMILLES = ["ball", "soin", "statut", "rappel", "evolution", "tenu"]
 
 #  La base des identifiants d'objet-CT. La même constante est nommée
 #  `OBJET_BASE` dans `outils/ct.py`, qui sème les lignes : les deux
-#  doivent dire 991000, et le contrat des CT le vérifie en base.
-OBJET_CT = 991000
+#  doivent dire 992000, et le contrat des CT le vérifie en base.
+#
+#  ELLE DISAIT 991000 JUSQU'AU 3 DÉCEMBRE, et cette plage-là est celle
+#  des fossiles : les cent CT écrasaient les onze fossiles entiers.
+#  L'en-tête d'`outils/ct.py` porte les quatre plages, ensemble.
+OBJET_CT = 992000
 
 TITRES = {
     "ball": "Les Balls",
@@ -263,7 +267,7 @@ def rayon_des_ct():
     deux totaux — le module lit UN bloc `.wm-boutique`.
 
     LES IDENTIFIANTS VIENNENT DE `data/ct.json`, par la même règle que
-    le reste du catalogue : 991000 + le numéro, et `outils/ct.py` sème
+    le reste du catalogue : 992000 + le numéro, et `outils/ct.py` sème
     les mêmes. Deux calculs du même identifiant, c'est déjà un de trop —
     celui-ci est le seul endroit où il se recalcule, et la constante est
     nommée des deux côtés.

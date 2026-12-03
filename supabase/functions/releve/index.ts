@@ -60,6 +60,8 @@ import { ReconnaitreUnCarnet } from "../../../src/application/reconnaitre-un-car
 import { PublierLesCartes } from "../../../src/application/publier-les-cartes.ts";
 import { BoutiqueSupabase } from "../../../src/adaptateurs/supabase/boutique.ts";
 import { FossilesSupabase } from "../../../src/adaptateurs/supabase/fossile.ts";
+import { FouillesSupabase } from "../../../src/adaptateurs/supabase/fouille.ts";
+import { TraitsEnFichiers } from "../../../src/adaptateurs/faune/traits.ts";
 import {
   MedaillesSupabase,
   MenageSupabase,
@@ -73,6 +75,7 @@ import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
 import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouveaux-messages.ts";
 import { ParcourirLesZones } from "../../../src/application/parcourir-les-zones.ts";
 import { PosterLesBilans } from "../../../src/application/poster-les-bilans.ts";
+import { PosterLesFouilles } from "../../../src/application/poster-les-fouilles.ts";
 import { PosterLesRencontres } from "../../../src/application/poster-les-rencontres.ts";
 import { PosterLesTours } from "../../../src/application/poster-les-tours.ts";
 import { ServirUneCommande } from "../../../src/application/servir-une-commande.ts";
@@ -166,6 +169,10 @@ type Montage = {
   readonly bilans: PosterLesBilans;
   readonly rencontres: PosterLesRencontres;
   readonly tours: PosterLesTours;
+  /** La réponse d'une fouille, postée sous le message qui l'a demandée.
+   *  **La bredouille en fait partie** : une fouille sur cinq ne trouve
+   *  rien, et le silence se lisait comme une panne (0095). */
+  readonly fouilles: PosterLesFouilles;
   /** Tâche 3 : la boutique. Les paniers posés dans les sujets de comptoir
    *  deviennent des commandes servies, et chacune reçoit son reçu. */
   readonly boutique: ServirUneCommande;
@@ -241,6 +248,19 @@ function assembler(reglages: Reglages): Montage {
   //  d'être illisible : sans elle on ne sait plus ce qu'une fouille rend
   //  (voir son en-tête).
   const butin = new ButinEnFichiers(lecteurHttp(), reglages.WM_RACINE_DONNEES);
+  //  ── LES TRAITS D'ESPÈCE, ENFIN BRANCHÉS ──────────────────────────
+  //
+  //  Le taux de genre et la liste des talents visibles, pour que le
+  //  tirage donne un sexe et un talent. L'adaptateur existait depuis le
+  //  1er décembre et PERSONNE NE LE CONSTRUISAIT : le port est
+  //  facultatif, donc la relève tournait avec `null`, et chaque sauvage
+  //  sortait « sexe inconnu, talent 0 » sans que rien ne le dise. Même
+  //  famille de défaut que la fouille muette, trouvée en la réparant.
+  const traits = new TraitsEnFichiers(lecteurHttp(), reglages.WM_RACINE_DONNEES);
+  //  LA FILE DES FOUILLES (0095). Un adaptateur unique pour les deux
+  //  bouts : la relève y inscrit ce qu'une fouille a donné, la tâche de
+  //  publication y lit ce qui reste à dire.
+  const fouilles = new FouillesSupabase(appeler);
   //  LA TABLE DES TYPES, lue une fois par passage. Elle ne change
   //  jamais — dix-huit types, cent vingt paires — et c'est la même que
   //  celle de l'annexe 12 : `data/types.json`, dérivé des CSV PokéAPI.
@@ -287,6 +307,12 @@ function assembler(reglages: Reglages): Montage {
     //  entre alors dans la file des cartes tout seul — la file est
     //  `combat.carte_poste_le is null`, pas une table à part.
     new DefisSupabase(appeler),
+    //  LES TRAITS, pour le sexe et le talent du sauvage (voir plus haut).
+    traits,
+    //  CE QUI FAIT PARLER LA FOUILLE (0095). Sans ce port, une fouille
+    //  s'inscrit au registre et ne dit rien : c'est exactement le
+    //  défaut du 3 décembre, et le laisser à `null` ici le ramènerait.
+    fouilles,
   );
 
   const parcourir = new ParcourirLesZones(
@@ -336,6 +362,21 @@ function assembler(reglages: Reglages): Montage {
     signataire,
     new JournalSupabase(appeler),
     reglages.WM_RACINE_DONNEES,
+    10,
+    //  LE NOM DU TALENT dans la bulle de la carte. Même oubli que pour
+    //  le tirage : l'adaptateur existait, personne ne le passait.
+    traits,
+  );
+
+  //  LA RÉPONSE D'UNE FOUILLE (0095). La dernière des trois actions à
+  //  ne rien dire : la recherche poste sa carte, le combat son tour, et
+  //  la fouille laissait le joueur devant un écran muet — « la fouille
+  //  ne fonctionne pas », 3 décembre. Elle fonctionnait.
+  const fouillesAPoster = new PosterLesFouilles(
+    fouilles,
+    forumEnEcriture,
+    signataire,
+    new JournalSupabase(appeler),
   );
 
   //  Tâche 3 : la boutique. Elle tient SON curseur, celui du forum qui
@@ -357,6 +398,7 @@ function assembler(reglages: Reglages): Montage {
     bilans,
     rencontres,
     tours,
+    fouilles: fouillesAPoster,
     boutique,
     pokedex: new RangerLePokedex(
       new PokedexSupabase(appeler),
@@ -478,6 +520,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     bilans,
     rencontres,
     tours,
+    fouilles,
     boutique,
     comptoirs,
     carnet,
@@ -524,6 +567,11 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  qui s'ouvre et un tour qui se joue dans le même parcours
     //  partent tous les deux, dans l'ordre où le joueur les a vécus.
     const toursJoues = await tours.executer();
+    //  LES FOUILLES AVEC LES DEUX AUTRES, dans le même passage et pour
+    //  la même raison : le joueur a cliqué, posté, et attend de savoir
+    //  ce qu'il a trouvé. Cinq minutes de silence, c'est ce qu'elle a
+    //  lu comme une panne.
+    const fouillesDites = await fouilles.executer();
 
     //  ── LA BOUTIQUE PASSE EN DERNIER, ET C'EST UN CHOIX ──────────────
     //
@@ -648,6 +696,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       cartes_de_combat_en_echec: cartesDeCombat.erreurs,
       tours_de_combat: toursJoues.publies.length,
       tours_de_combat_en_echec: toursJoues.erreurs,
+      fouilles_dites: fouillesDites.publiees.length,
+      fouilles_en_echec: fouillesDites.erreurs,
       commandes_servies: achats.servies,
       commandes_refusees: achats.refusees,
       boutique_en_echec: achats.erreurs,

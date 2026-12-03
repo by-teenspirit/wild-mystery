@@ -34,6 +34,7 @@ import { readFileSync } from "node:fs";
 import { redigerLaCarte } from "../src/application/carte-de-rencontre.ts";
 import { redigerLeTour } from "../src/application/message-de-tour.ts";
 import { redigerLeBilan } from "../src/application/bilan.ts";
+import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.ts";
 
 const R = new URL("../", import.meta.url).pathname;
 const CHROME = Deno.env.get("CHROME");
@@ -162,6 +163,32 @@ const BILAN = redigerLeBilan([
   },
 ], RACINE);
 
+//  ── LES CINQ RÉPONSES D'UNE FOUILLE ───────────────────────────────
+//
+//  « La fouille ne fonctionne pas » — 3 décembre. Elle fonctionnait, et
+//  elle ne disait rien. Ces cinq messages sont ce qu'elle dit
+//  maintenant, et ils sont montés ici pour une raison précise : ils
+//  n'ont PAS de CSS à eux. `wm-combat--fouille` n'a aucune règle, le
+//  bloc prend celles de `.wm-combat`, et c'est un pari qu'il faut
+//  vérifier dans un navigateur plutôt que supposer.
+const FOUILLES = ISSUES.map((issue) =>
+  redigerLaFouille({
+    messageId: 15756,
+    sujetId: 1020,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    zone: "Steppes Arides",
+    issue,
+    montant: issue === "pokedollars" ? 12400 : null,
+    objet: {
+      objet: "Potion",
+      morceau: "Morceau de Fossile Plaque",
+      fossile: "Fossile Plaque",
+    }[issue] ?? null,
+    espece: issue === "fossile" ? "Carapagos" : null,
+  })
+).join("\n");
+
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>html,body{margin:0}body{background:var(--wm-fond-page)}
 .sujet{max-width:820px;margin:0 auto}</style>
@@ -175,6 +202,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <div class="essai" data-n="1"><p class="wm-tag">@Jake Dalziel</p>\n\n${CARTE}</div>
 <div class="essai" data-n="2">${TOUR}</div>
 <div class="essai" data-n="3">${SEUL}</div>
+<div class="essai" data-n="5">${FOUILLES}</div>
 </div></div></div></div></body></html>`;
 
 //  ── LA PAGE DU BILAN SE DÉRIVE DE L'AUTRE, PAR SON MARQUEUR ───────
@@ -266,78 +294,121 @@ for (const d of duels) {
 //  regarde.
 if (Deno.args.includes("--mesure")) {
   const q = await monter(900);
-  console.log(JSON.stringify(await q.evaluate(() => {
-    const c = document.querySelector(".wm-combat__camp");
-    const R = (e) => { const r = e.getBoundingClientRect(); return { y: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) }; };
-    return {
-      camp: R(c),
-      sprite: R(c.querySelector(".wm-combat__sprite")),
-      nom: R(c.querySelector(".wm-combat__nom")),
-      niveau: R(c.querySelector(".wm-combat__niveau")),
-      types: R(c.querySelector(".wm-combat__types")),
-      pv: R(c.querySelector(".wm-combat__pv")),
-      jauge: R(c.querySelector(".wm-combat__jauge")),
-      typePastille: R(c.querySelector(".wm-type")),
-      tailles: {
-        nom: getComputedStyle(c.querySelector(".wm-combat__nom")).fontSize,
-        type: getComputedStyle(c.querySelector(".wm-type")).fontSize,
-        niveau: getComputedStyle(c.querySelector(".wm-combat__niveau")).fontSize,
-      },
-      rows: getComputedStyle(c).gridTemplateRows,
-      campCss: (() => { const g = getComputedStyle(c); return { alignContent: g.alignContent, alignItems: g.alignItems, h: g.height, minH: g.minHeight, rowGap: g.rowGap, padding: g.padding }; })(),
-      duel: (() => { const d = c.closest(".wm-combat__duel"); const g = getComputedStyle(d); const r = d.getBoundingClientRect(); return { h: Math.round(r.height), alignItems: g.alignItems, display: g.display }; })(),
-      autresCamps: [...document.querySelectorAll(".wm-combat__duel")[0].querySelectorAll(".wm-combat__camp")].map((x) => Math.round(x.getBoundingClientRect().height)),
-      spriteCss: (() => { const g = getComputedStyle(c.querySelector(".wm-combat__sprite")); return { h: g.height, row: g.gridRow, alignSelf: g.alignSelf }; })(),
-      essais: (() => {
-        const h = () => Math.round(c.getBoundingClientRect().height);
-        const avant = h();
-        const bulle = c.querySelector(".wm-infobulle");
-        bulle?.remove();
-        const sansBulle = h();
-        const sp = c.querySelector(".wm-combat__sprite");
-        const gardeH = sp.style.height;
-        sp.style.setProperty("height", "20px", "important");
-        const petitSprite = h();
-        sp.style.setProperty("height", gardeH || "88px", "important");
-        c.style.alignContent = "start";
-        const alignStart = h();
-        c.style.alignContent = "";
-        c.style.lineHeight = "1";
-        const ligne1 = h();
-        c.style.lineHeight = "";
-        c.style.gridTemplateRows = "repeat(4, min-content)";
-        const minContent = h();
-        const rowsMin = getComputedStyle(c).gridTemplateRows;
-        c.style.gridTemplateRows = "";
-        const d = c.closest(".wm-combat__duel");
-        const gardeD = d.style.display;
-        d.style.display = "block";
-        const duelBlock = h();
-        d.style.display = gardeD;
-        const voisins = [...d.children].filter((x) => x !== c);
-        const hauteursVoisins = voisins.map((x) => x.className.slice(0, 24) + ":" + Math.round(x.getBoundingClientRect().height));
-        const gardes = voisins.map((x) => [x, x.style.display]);
-        for (const [x] of gardes) x.style.display = "none";
-        const seul = h();
-        for (const [x, g] of gardes) x.style.display = g;
-        const marges = {};
-        for (const cle of ["nom", "niveau", "types", "pv"]) {
-          const e = c.querySelector(".wm-combat__" + cle);
-          const g = getComputedStyle(e);
-          marges[cle] = g.marginTop + " / " + g.marginBottom + " · lh " + g.lineHeight +
-            " · disp " + g.display;
-        }
-        return { avant, sansBulle, petitSprite, alignStart, ligne1, minContent, rowsMin, duelBlock, hauteursVoisins, seul, marges };
-      })(),
-    };
-  }), null, 1));
+  console.log(JSON.stringify(
+    await q.evaluate(() => {
+      const c = document.querySelector(".wm-combat__camp");
+      const R = (e) => {
+        const r = e.getBoundingClientRect();
+        return { y: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) };
+      };
+      return {
+        camp: R(c),
+        sprite: R(c.querySelector(".wm-combat__sprite")),
+        nom: R(c.querySelector(".wm-combat__nom")),
+        niveau: R(c.querySelector(".wm-combat__niveau")),
+        types: R(c.querySelector(".wm-combat__types")),
+        pv: R(c.querySelector(".wm-combat__pv")),
+        jauge: R(c.querySelector(".wm-combat__jauge")),
+        typePastille: R(c.querySelector(".wm-type")),
+        tailles: {
+          nom: getComputedStyle(c.querySelector(".wm-combat__nom")).fontSize,
+          type: getComputedStyle(c.querySelector(".wm-type")).fontSize,
+          niveau: getComputedStyle(c.querySelector(".wm-combat__niveau")).fontSize,
+        },
+        rows: getComputedStyle(c).gridTemplateRows,
+        campCss: (() => {
+          const g = getComputedStyle(c);
+          return {
+            alignContent: g.alignContent,
+            alignItems: g.alignItems,
+            h: g.height,
+            minH: g.minHeight,
+            rowGap: g.rowGap,
+            padding: g.padding,
+          };
+        })(),
+        duel: (() => {
+          const d = c.closest(".wm-combat__duel");
+          const g = getComputedStyle(d);
+          const r = d.getBoundingClientRect();
+          return { h: Math.round(r.height), alignItems: g.alignItems, display: g.display };
+        })(),
+        autresCamps: [
+          ...document.querySelectorAll(".wm-combat__duel")[0].querySelectorAll(
+            ".wm-combat__camp",
+          ),
+        ].map((x) => Math.round(x.getBoundingClientRect().height)),
+        spriteCss: (() => {
+          const g = getComputedStyle(c.querySelector(".wm-combat__sprite"));
+          return { h: g.height, row: g.gridRow, alignSelf: g.alignSelf };
+        })(),
+        essais: (() => {
+          const h = () => Math.round(c.getBoundingClientRect().height);
+          const avant = h();
+          const bulle = c.querySelector(".wm-infobulle");
+          bulle?.remove();
+          const sansBulle = h();
+          const sp = c.querySelector(".wm-combat__sprite");
+          const gardeH = sp.style.height;
+          sp.style.setProperty("height", "20px", "important");
+          const petitSprite = h();
+          sp.style.setProperty("height", gardeH || "88px", "important");
+          c.style.alignContent = "start";
+          const alignStart = h();
+          c.style.alignContent = "";
+          c.style.lineHeight = "1";
+          const ligne1 = h();
+          c.style.lineHeight = "";
+          c.style.gridTemplateRows = "repeat(4, min-content)";
+          const minContent = h();
+          const rowsMin = getComputedStyle(c).gridTemplateRows;
+          c.style.gridTemplateRows = "";
+          const d = c.closest(".wm-combat__duel");
+          const gardeD = d.style.display;
+          d.style.display = "block";
+          const duelBlock = h();
+          d.style.display = gardeD;
+          const voisins = [...d.children].filter((x) => x !== c);
+          const hauteursVoisins = voisins.map((x) =>
+            x.className.slice(0, 24) + ":" + Math.round(x.getBoundingClientRect().height)
+          );
+          const gardes = voisins.map((x) => [x, x.style.display]);
+          for (const [x] of gardes) x.style.display = "none";
+          const seul = h();
+          for (const [x, g] of gardes) x.style.display = g;
+          const marges = {};
+          for (const cle of ["nom", "niveau", "types", "pv"]) {
+            const e = c.querySelector(".wm-combat__" + cle);
+            const g = getComputedStyle(e);
+            marges[cle] = g.marginTop + " / " + g.marginBottom + " · lh " + g.lineHeight +
+              " · disp " + g.display;
+          }
+          return {
+            avant,
+            sansBulle,
+            petitSprite,
+            alignStart,
+            ligne1,
+            minContent,
+            rowsMin,
+            duelBlock,
+            hauteursVoisins,
+            seul,
+            marges,
+          };
+        })(),
+      };
+    }),
+    null,
+    1,
+  ));
   await q.close();
 }
 if (Deno.args.includes("--photo")) {
   const q = await monter(900);
   //  LA PHOTO PREND LE TAG AVEC LA CARTE : il est posé AVANT elle, par
   //  la couche de publication, et c'est leur enchaînement qu'on juge.
-  const bloc = await q.$(".essai[data-n=\"1\"]");
+  const bloc = await q.$('.essai[data-n="1"]');
   if (bloc !== null) await bloc.screenshot({ path: `${R}combat-rencontre.png` });
   await q.close();
   console.log("photo : combat-rencontre.png");
@@ -374,7 +445,9 @@ const tag = await (async () => {
 dire(
   "LE TAG EST PLUS GROS QUE LE CORPS, et dans la police des titres",
   tag !== null && tag.taille > tag.tailleDuCorps && /Fraunces/.test(tag.police),
-  tag === null ? "aucun tag monté" : `${tag.taille}px contre ${tag.tailleDuCorps}px · ${tag.police}`,
+  tag === null
+    ? "aucun tag monté"
+    : `${tag.taille}px contre ${tag.tailleDuCorps}px · ${tag.police}`,
 );
 dire(
   "et il porte la couleur de la carte qu'il annonce",
@@ -419,7 +492,11 @@ const sprites = await p.evaluate(() =>
     };
   })
 );
-dire("les sprites se chargent", sprites.length > 0 && sprites.every((s) => s.nat[0] > 0), JSON.stringify(sprites.map((s) => s.nat)));
+dire(
+  "les sprites se chargent",
+  sprites.length > 0 && sprites.every((s) => s.nat[0] > 0),
+  JSON.stringify(sprites.map((s) => s.nat)),
+);
 const mesurables = sprites.filter((s) => s.nat[0] > 0);
 //  ── RÉDUIT OUI, AGRANDI NON ──────────────────────────────────────
 //
@@ -556,7 +633,105 @@ dire(
   !etroit.debord,
   `${etroit.scroll}px pour ${etroit.vue}px de vue`,
 );
-dire("et les camps se mettent l'un sous l'autre", etroit.empilees === true, String(etroit.empilees));
+dire(
+  "et les camps se mettent l'un sous l'autre",
+  etroit.empilees === true,
+  String(etroit.empilees),
+);
+await p.close();
+
+// ── 3 bis · LES CINQ RÉPONSES DE FOUILLE ────────────────────────────
+//
+//  « La fouille ne fonctionne pas » — 3 décembre. Elle fonctionnait :
+//  rien n'était jamais posté. Ce qui se mesure ici est donc le message
+//  neuf, et surtout le pari qu'il tient : AUCUNE RÈGLE À LUI.
+//  `wm-combat--fouille` n'existe pas dans la feuille, le bloc prend
+//  celles de `.wm-combat`, et `wm-combat__recit` est emprunté au tour.
+//  Un emprunt se vérifie dans un navigateur.
+console.log("\n── LA FOUILLE SE DIT (5 issues) ───────────────────────");
+p = await monter(390);
+const fouille = await p.evaluate(() => {
+  const blocs = [...document.querySelectorAll(".wm-combat--fouille")];
+  return {
+    combien: blocs.length,
+    //  CHAQUE BLOC A UN FOND ET UNE BORDURE : s'il n'en avait pas, il
+    //  se lirait comme un paragraphe du message au lieu d'une réponse
+    //  du Maître du Jeu.
+    habilles: blocs.filter((b) => {
+      const g = getComputedStyle(b);
+      return g.backgroundColor !== "rgba(0, 0, 0, 0)" &&
+        Number.parseFloat(g.borderTopWidth) > 0 &&
+        Number.parseFloat(g.paddingTop) > 0;
+    }).length,
+    //  AUCUN BLOC PLUS LARGE QUE LA VUE, au téléphone.
+    debordent: blocs.filter((b) => b.scrollWidth > window.innerWidth).length,
+    //  LE SURTITRE EST EN CAPITALES, comme celui de la carte et du
+    //  tour : c'est lui qu'on cherche en remontant un sujet.
+    surtitres: blocs.map((b) =>
+      getComputedStyle(b.querySelector(".wm-combat__surtitre")).textTransform
+    ),
+    //  LE TEXTE NU, feuille comprise : c'est ce que le joueur lit.
+    textes: blocs.map((b) => b.innerText.replace(/\s+/g, " ").trim()),
+  };
+});
+dire("LES CINQ ISSUES SONT MONTÉES", fouille.combien === 5, `${fouille.combien} blocs`);
+dire(
+  "CHACUNE SE DÉTACHE DU MESSAGE — fond, filet, marge intérieure",
+  fouille.habilles === fouille.combien,
+  `${fouille.habilles}/${fouille.combien}`,
+);
+dire(
+  "AUCUN DÉBORDEMENT AU TÉLÉPHONE",
+  fouille.debordent === 0,
+  `${fouille.debordent} bloc(s) trop larges`,
+);
+dire(
+  "LE SURTITRE EST EN CAPITALES",
+  fouille.surtitres.every((t) => t === "uppercase"),
+  fouille.surtitres.join(", "),
+);
+//  LA ZONE EST NOMMÉE DANS LES CINQ. C'est elle qui rattache la réponse
+//  au geste, dans un sujet qui contient dix messages.
+dire(
+  "LA ZONE EST NOMMÉE DANS LES CINQ",
+  fouille.textes.every((t) => t.includes("Steppes Arides")),
+  `${fouille.textes.filter((t) => t.includes("Steppes Arides")).length}/5`,
+);
+//  ET LA BREDOUILLE SE LIT COMME UN RÉSULTAT, pas comme une panne.
+dire(
+  "LA BREDOUILLE DIT QUE ÇA SE REJOUE",
+  fouille.textes[0].includes("ne trouves rien") &&
+    fouille.textes[0].includes("refouille"),
+  fouille.textes[0],
+);
+//  LES POKÉDOLLARS S'ÉCRIVENT COMME DANS LE BILAN : séparateur en
+//  espace, et pas une virgule anglaise.
+dire(
+  "12 400 ₽ S'ÉCRIT AVEC UNE ESPACE, PAS UNE VIRGULE",
+  fouille.textes[1].includes("12 400 ₽") && !fouille.textes[1].includes("12,400"),
+  fouille.textes[1],
+);
+//  SANS FEUILLE DE STYLE, chaque message garde son sens. Même règle que
+//  le bilan : il doit se lire « dans dix ans ».
+const fouilleSansStyle = await p.evaluate(() => {
+  for (const s of document.querySelectorAll("style")) s.remove();
+  return [...document.querySelectorAll(".wm-combat--fouille")].map((b) =>
+    b.innerText.replace(/\s+/g, " ").trim()
+  );
+});
+for (const [i, attendu] of [
+  "ne trouves rien",
+  "12 400 ₽",
+  "Tu trouves : Potion.",
+  "Trois morceaux",
+  "Carapagos",
+].entries()) {
+  dire(
+    `sans feuille de style, « ${attendu} » se lit encore`,
+    fouilleSansStyle[i].includes(attendu),
+    fouilleSansStyle[i].slice(0, 90),
+  );
+}
 await p.close();
 
 // ── 4 · LES PV SE LISENT DANS LES DEUX THÈMES ───────────────────────
