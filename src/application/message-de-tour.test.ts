@@ -104,14 +104,21 @@ Deno.test("une attaque qui ne frappe pas garde son annonce", () => {
   assertEquals(phrases[0], "Salamèche attaque avec Flammèche.");
 });
 
-Deno.test("LE DÉ EST ÉCRIT, et il est le même qu'en base", () => {
+Deno.test("L'ALÉA EST ÉCRIT, et il est le même qu'en base", () => {
   //  Un joueur qui perd d'un point doit pouvoir lire le tirage plutôt
   //  que de soupçonner le serveur.
-  assertStringIncludes(redigerLeTour(attaque(), RACINE), "(dé 93)");
+  //
+  //  ET IL NE S'APPELLE PLUS « DÉ » : « ça correspond à quoi ça :
+  //  (dé 98) », 3 décembre. Sur ce forum un dé DÉCIDE — celui d'une
+  //  pension donne un niveau, deux, ou rien. Celui-ci ne décide rien,
+  //  c'est le facteur 0,85–1,00 des jeux.
+  const texte = redigerLeTour(attaque(), RACINE);
+  assertStringIncludes(texte, "(aléa 93 %)");
+  assert(!texte.includes("dé 93"), texte);
 });
 
-Deno.test("un raté n'affiche pas son dé", () => {
-  //  Le dé n'a servi à rien, et l'afficher ferait croire qu'il a décidé
+Deno.test("un raté n'affiche pas son aléa", () => {
+  //  Il n'a servi à rien, et l'afficher ferait croire qu'il a décidé
   //  du raté — c'est la précision qui a décidé.
   const texte = redigerLeTour(
     attaque({
@@ -127,7 +134,7 @@ Deno.test("un raté n'affiche pas son dé", () => {
     RACINE,
   );
   assertStringIncludes(texte, "manque sa cible");
-  assert(!texte.includes("dé "), texte);
+  assert(!texte.includes("aléa"), texte);
 });
 
 Deno.test("l'efficacité se dit en mots, pas en multiplicateur", () => {

@@ -1078,6 +1078,37 @@ Deno.test("   et une action QUI PASSE n'inscrit aucun refus", async () => {
   assertEquals(refus.inscrits.length, 0);
 });
 
+Deno.test("UN REFUS QUI N'A PAS PU S'INSCRIRE N'EMPORTE PAS LA PASSE", async () => {
+  //  TROUVÉ LE 3 DÉCEMBRE, en cherchant pourquoi « la fouille n'a
+  //  toujours pas fonctionné ». La table `refus` arrive avec la 0099,
+  //  la fonction qui l'écrit part au déploiement, et les deux ne sont
+  //  pas atomiques : entre les deux, `refus_inscrire` n'existe pas.
+  //
+  //  Sans garde, l'appel lève, la passe s'arrête au premier message
+  //  refusé, et PLUS RIEN NE SE LIT APRÈS dans le sujet — y compris la
+  //  fouille du joueur suivant. C'est ce que ce test tient : le refus
+  //  redevient muet, et le reste du sujet est traité.
+  class RefusCassee extends RefusEspion {
+    override inscrire(): Promise<void> {
+      return Promise.reject(new Error('relation "refus" does not exist'));
+    }
+  }
+  const { tache, registre } = monter([
+    action(15601, { type: "attaquer", capacite: 1 }),
+    action(15602, { type: "chercher" }),
+  ], { refus: new RefusCassee() });
+
+  const bilan = await tache.executerSur(ZONE, 976, 0);
+
+  //  LA FOUILLE DU MESSAGE SUIVANT EST BIEN PASSÉE. Sans le garde,
+  //  `executerSur` lève sur le premier message et ce message-ci n'est
+  //  même pas lu — c'est ce que le test attrape.
+  assertEquals(registre.ecrites.length >= 1, true, JSON.stringify(registre.ecrites));
+  assertEquals(registre.ecrites.some((e) => e.messageId === 15602), true);
+  //  ET L'ÉCHEC EST DIT, au journal, plutôt que caché.
+  assertStringIncludes(bilan.erreurs.join(" | "), "il restera muet");
+});
+
 Deno.test("   sans la file, le refus repart au journal et rien de plus", async () => {
   //  LE COMPORTEMENT D'AVANT, et il doit rester atteignable : la
   //  dizaine de tests qui montent cette classe sans la file ne

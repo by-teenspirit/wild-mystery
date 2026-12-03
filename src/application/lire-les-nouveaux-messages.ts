@@ -190,18 +190,37 @@ export class LireLesNouveauxMessages {
   private async direLeRefus(
     lue: ActionLue,
     joueurId: string,
-    erreurs: readonly string[],
+    erreurs: string[],
     avant: number,
   ): Promise<void> {
     if (this.refus === null || erreurs.length <= avant) return;
     const prefixe = `message ${lue.messageId} : `;
     const ligne = erreurs[avant];
+    //  ── UN REFUS QUI NE S'INSCRIT PAS NE DOIT RIEN EMPORTER ────────
+    //
+    //  TROUVÉ LE 3 DÉCEMBRE, en cherchant pourquoi « la fouille n'a
+    //  toujours pas fonctionné ». La table `refus` arrive avec la
+    //  0099 ; la fonction qui l'écrit part, elle, au déploiement. Les
+    //  deux ne sont pas atomiques, et entre les deux `refus_inscrire`
+    //  n'existe pas encore. Sans ce `catch`, l'appel lève, la passe
+    //  s'arrête au premier message refusé, et TOUT CE QUI SUIT dans le
+    //  sujet n'est pas lu — y compris les fouilles des autres joueurs.
+    //
+    //  C'est la règle des vignettes d'objet, dans l'autre sens : un
+    //  ornement qui échoue coûte l'ornement, jamais la partie. Le
+    //  joueur retombe alors sur le comportement d'avant la 0099 — un
+    //  refus muet —, ce qu'on sait survivable.
     await this.refus.inscrire({
       messageId: lue.messageId,
       sujetId: lue.sujetId,
       joueurId,
       motif: lue.action.type,
       phrase: ligne.startsWith(prefixe) ? ligne.slice(prefixe.length) : ligne,
+    }).catch((e: unknown) => {
+      erreurs.push(
+        `message ${lue.messageId} : le refus n'a pas pu être inscrit, ` +
+          `il restera muet (${raison(e)})`,
+      );
     });
   }
 

@@ -195,12 +195,26 @@ function phrasesDeLaFrappe(
   //  Le test l'a réclamé, et il avait raison : la cible n'était nommée
   //  que sur un coup RATÉ ou SANS EFFET — les deux cas où il n'y a pas
   //  de chiffre à annoncer.
+  //  ── « DÉ » ÉTAIT LE MAUVAIS MOT ─────────────────────────────────
+  //
+  //  « et ça correspond à quoi ça : (dé 98) » — 3 décembre, et la
+  //  question est la preuve du défaut. Sur ce forum, un DÉ décide : le
+  //  dé Attaque d'une pension donne un niveau, deux, ou rien. Celui-ci
+  //  ne décide rien — c'est le facteur aléatoire des jeux, de 0,85 à
+  //  1,00, qui empêche deux échanges identiques de donner deux fois le
+  //  même chiffre. Écrit « dé 98 », il se lit comme un jet réussi de
+  //  justesse sur cent.
+  //
+  //  « ALÉA 98 % » LE DIT POUR CE QU'IL EST, garde le nombre — il est
+  //  là pour qu'une contestation se tranche sans relancer le calcul —
+  //  et ne vole pas le mot « dé » aux dés qui décident vraiment.
+  const alea = `aléa ${f.degats.de} %`;
   lignes.push(
     estUnDuel(t)
       ? `${attaquant} utilise ${f.capacite.nom} sur ${cible} : ` +
-        `${f.degats.points} dégâts (dé ${f.degats.de}).`
+        `${f.degats.points} dégâts (${alea}).`
       : `${attaquant} utilise ${f.capacite.nom} : ${f.degats.points} dégâts ` +
-        `(dé ${f.degats.de}).`,
+        `(${alea}).`,
   );
   const mots = efficaciteEnMots(f.degats.efficacite);
   if (mots !== null) lignes.push(mots);
