@@ -305,7 +305,8 @@ const FEUILLES = `<style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}
       sur 36 (ModernBB, sa feuille 16-ltr). Mon apercu posait le
       contenu dans 1 000 px fixes — plus etroit que le forum, donc
       des photos qui ne ressemblaient pas a la page. */
-  #wrap{box-sizing:border-box;margin:0 auto;width:98%;padding:24px 36px}</style>`;
+  #wrap{box-sizing:border-box;margin:0 auto;width:98%;padding:24px 36px}
+</style>`;
 
 const page = (actif) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8">${FEUILLES}</head>
@@ -935,6 +936,31 @@ await p.evaluate(() => document.body.classList.remove("wm-sombre"));
   });
   ok("elle n'est plus cachée", jeu.cachee === false, jeu.cachee);
   ok("elle porte son titre", jeu.titre === "Son jeu", jeu.titre);
+
+  //  ── ET SON TITRE EST DANS NOTRE TYPO ────────────────────────────
+  //
+  //  « mets la bonne typo à "Son Jeu" » — 3 décembre. Relevé sur /u4 :
+  //  Roboto 26 px poids 400, gris #3e464c. La règle de la feuille 24
+  //  ne visait que `.wm-profil-page__panneau > h1`, et ce titre est un
+  //  `<h2>` posé un niveau plus bas : ModernBB gagnait par défaut,
+  //  faute d'adversaire. On mesure le rendu, pas le sélecteur.
+  const typo = await p.evaluate(() => {
+    const t = document.querySelector(".wm-profil-page__jeu .wm-profil-page__titre");
+    if (t === null) return null;
+    const s = getComputedStyle(t);
+    return {
+      police: s.fontFamily,
+      taille: s.fontSize,
+      graisse: s.fontWeight,
+      couleur: s.color,
+    };
+  });
+  ok(
+    "et son titre est en Fraunces, pas en Roboto",
+    typo !== null && /Fraunces/.test(typo.police) && typo.taille === "19px" &&
+      typo.graisse === "600",
+    typo,
+  );
   ok(
     "trois chiffres : palier, pokédollars, badges",
     jeu.chiffres.length === 3 && jeu.chiffres[0][0] === "2" &&

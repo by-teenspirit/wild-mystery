@@ -775,7 +775,14 @@ body,
 /*  Titre/Section — le titre d'une catégorie, posé sur `fond/douce`.
     ModernBB le met en blanc sur son bleu : il faut donc reprendre la
     couleur en même temps que la typographie, sinon il disparaît. */
-#modernbb .table-title h2,
+/*  `:is(h1, h2)` ET PAS `h2` SEUL. Sur l'index, le titre d'une bande est
+    un `h2` ; sur la page d'une catégorie (`/c7`, `/c5`), le même titre
+    est le `h1` de la page. Relevé le 3 décembre : « Les Villes de
+    Rhode » y sortait en Fraunces 44 px couleur encre — le traitement
+    d'affiche, pris à la règle `#modernbb h1` d'au-dessus — posé sur le
+    bandeau sombre, donc illisible. Un sélecteur qui nomme la balise
+    plutôt que le rôle rate le même titre dès qu'il change de rang. */
+#modernbb .table-title :is(h1, h2),
 #modernbb li.header .table-title {
   color: var(--wm-accent-fort, #1f5470);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
@@ -1821,7 +1828,7 @@ html:has(body.wm-sombre) {
     illisible. Même piège que le pied statistique et que `.mainmenu` :
     on ne recolore pas un conteneur en oubliant ce qu'il contient. */
 #modernbb li.header dd.dterm div.table-title,
-#modernbb li.header dd.dterm div.table-title h2,
+#modernbb li.header dd.dterm div.table-title :is(h1, h2),
 #modernbb li.header dd.dterm div.table-title a,
 #modernbb li.header .btn-collapse {
   color: var(--wm-texte-sur-nuit, #fffbf7);
@@ -1840,7 +1847,7 @@ html:has(body.wm-sombre) {
 
     Le rang et le bouton de repli en prennent autant : ils sont sur la
     même bande, dans le même crème. */
-#modernbb li.header dd.dterm div.table-title h2,
+#modernbb li.header dd.dterm div.table-title :is(h1, h2),
 #modernbb li.header dd.dterm div.table-title a,
 #modernbb li.header .btn-collapse,
 #modernbb ul.topiclist li.header dl.icon[data-wm-rang]::before {
@@ -1861,7 +1868,7 @@ html:has(body.wm-sombre) {
     le texte qu'on voit est dans le `<h2>` DEDANS. Et ce `h2` a sa
     propre règle, dans la feuille 02 :
 
-        #modernbb .table-title h2 { font-family: var(--wm-police-titre) }
+        #modernbb .table-title :is(h1, h2) { font-family: var(--wm-police-titre) }
 
     Elle le vise directement, donc il ne peut rien hériter du `div`.
     La spécificité n'y était pour rien — c'était une règle plus
@@ -1871,7 +1878,7 @@ html:has(body.wm-sombre) {
     statistique et le bouton de repli : **on ne restyle pas un
     conteneur en oubliant ce qu'il contient.** Quatrième fois. */
 #modernbb li.header dd.dterm div.table-title,
-#modernbb li.header dd.dterm div.table-title h2,
+#modernbb li.header dd.dterm div.table-title :is(h1, h2),
 #modernbb li.header dd.dterm div.table-title a {
   min-width: 0;
   flex: none;
@@ -37310,6 +37317,20 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-titre-page, 25px);
 }
 
+/*  ── LA CLASSE, PAS LA PLACE ──────────────────────────────────────
+
+    « mets la bonne typo à "Son Jeu" » — 3 décembre. La règle d'en
+    dessous ne visait que `.wm-profil-page__panneau > h1`, c'est-à-dire
+    le titre d'onglet servi par ModernBB. Or « Son jeu » est un `<h2>`
+    que notre module pose dans `section.wm-profil-page__jeu` : un
+    enfant de plus bas, donc hors du sélecteur. Mesuré sur /u4 : Roboto
+    26 px, poids 400, gris #3e464c — la feuille de ModernBB, en entier.
+
+    `.wm-profil-page__titre` est la classe que les deux portent. Viser
+    la classe plutôt que la position fait tenir la règle quand le titre
+    descend d'un niveau, et c'est la cinquième fois qu'un sélecteur
+    écrit sur la place rate le noeud qu'il décrit. */
+#modernbb .wm-profil-page__titre,
 #modernbb .wm-profil-page__panneau > h1,
 #modernbb .wm-profil-page__panneau .wm-profil-page__sous-titre {
   /*  ── `margin: 0`, ET PAS LA LIGNE RETIRÉE ───────────────────────

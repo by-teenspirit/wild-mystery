@@ -494,7 +494,14 @@ body,
 /*  Titre/Section — le titre d'une catégorie, posé sur `fond/douce`.
     ModernBB le met en blanc sur son bleu : il faut donc reprendre la
     couleur en même temps que la typographie, sinon il disparaît. */
-#modernbb .table-title h2,
+/*  `:is(h1, h2)` ET PAS `h2` SEUL. Sur l'index, le titre d'une bande est
+    un `h2` ; sur la page d'une catégorie (`/c7`, `/c5`), le même titre
+    est le `h1` de la page. Relevé le 3 décembre : « Les Villes de
+    Rhode » y sortait en Fraunces 44 px couleur encre — le traitement
+    d'affiche, pris à la règle `#modernbb h1` d'au-dessus — posé sur le
+    bandeau sombre, donc illisible. Un sélecteur qui nomme la balise
+    plutôt que le rôle rate le même titre dès qu'il change de rang. */
+#modernbb .table-title :is(h1, h2),
 #modernbb li.header .table-title {
   color: var(--wm-accent-fort, #1f5470);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);

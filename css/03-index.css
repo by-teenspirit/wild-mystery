@@ -348,7 +348,7 @@
     illisible. Même piège que le pied statistique et que `.mainmenu` :
     on ne recolore pas un conteneur en oubliant ce qu'il contient. */
 #modernbb li.header dd.dterm div.table-title,
-#modernbb li.header dd.dterm div.table-title h2,
+#modernbb li.header dd.dterm div.table-title :is(h1, h2),
 #modernbb li.header dd.dterm div.table-title a,
 #modernbb li.header .btn-collapse {
   color: var(--wm-texte-sur-nuit, #fffbf7);
@@ -367,7 +367,7 @@
 
     Le rang et le bouton de repli en prennent autant : ils sont sur la
     même bande, dans le même crème. */
-#modernbb li.header dd.dterm div.table-title h2,
+#modernbb li.header dd.dterm div.table-title :is(h1, h2),
 #modernbb li.header dd.dterm div.table-title a,
 #modernbb li.header .btn-collapse,
 #modernbb ul.topiclist li.header dl.icon[data-wm-rang]::before {
@@ -388,7 +388,7 @@
     le texte qu'on voit est dans le `<h2>` DEDANS. Et ce `h2` a sa
     propre règle, dans la feuille 02 :
 
-        #modernbb .table-title h2 { font-family: var(--wm-police-titre) }
+        #modernbb .table-title :is(h1, h2) { font-family: var(--wm-police-titre) }
 
     Elle le vise directement, donc il ne peut rien hériter du `div`.
     La spécificité n'y était pour rien — c'était une règle plus
@@ -398,7 +398,7 @@
     statistique et le bouton de repli : **on ne restyle pas un
     conteneur en oubliant ce qu'il contient.** Quatrième fois. */
 #modernbb li.header dd.dterm div.table-title,
-#modernbb li.header dd.dterm div.table-title h2,
+#modernbb li.header dd.dterm div.table-title :is(h1, h2),
 #modernbb li.header dd.dterm div.table-title a {
   min-width: 0;
   flex: none;
@@ -1748,7 +1748,6 @@
   padding: 0;
   margin: 0 0 var(--wm-espace-24, 24px);
 }
-
 
 /*  ════════════════════════════════════════════════════════════════
     LES DEUX BARRES DE LIENS DE L'INDEX

@@ -444,6 +444,20 @@
   font-size: var(--wm-taille-titre-page, 25px);
 }
 
+/*  ── LA CLASSE, PAS LA PLACE ──────────────────────────────────────
+
+    « mets la bonne typo à "Son Jeu" » — 3 décembre. La règle d'en
+    dessous ne visait que `.wm-profil-page__panneau > h1`, c'est-à-dire
+    le titre d'onglet servi par ModernBB. Or « Son jeu » est un `<h2>`
+    que notre module pose dans `section.wm-profil-page__jeu` : un
+    enfant de plus bas, donc hors du sélecteur. Mesuré sur /u4 : Roboto
+    26 px, poids 400, gris #3e464c — la feuille de ModernBB, en entier.
+
+    `.wm-profil-page__titre` est la classe que les deux portent. Viser
+    la classe plutôt que la position fait tenir la règle quand le titre
+    descend d'un niveau, et c'est la cinquième fois qu'un sélecteur
+    écrit sur la place rate le noeud qu'il décrit. */
+#modernbb .wm-profil-page__titre,
 #modernbb .wm-profil-page__panneau > h1,
 #modernbb .wm-profil-page__panneau .wm-profil-page__sous-titre {
   /*  ── `margin: 0`, ET PAS LA LIGNE RETIRÉE ───────────────────────
