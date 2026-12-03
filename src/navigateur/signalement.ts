@@ -70,6 +70,14 @@ const INVITES = {
   scenario: "mettre le nom du créateur le cas échéant.",
   comptes: "le nom du compte",
   reponse: "réponse ici.",
+  //  LE LIEU DU MÉTIER SE CHOISIT, IL NE S'INVENTE PAS. L'invite
+  //  nomme les six villes et renvoie à leurs sujets : c'est la seule
+  //  façon, dans un message de forum, d'obtenir une réponse qui
+  //  tombe dans la liste. Un champ libre donnerait « galeries
+  //  leuphorie », « Les Galeries Leuphorie » et « Galerie Leuphorie »
+  //  dans trois fiches, et le bottin ne regrouperait rien.
+  ouTravaille: "la ville, puis le lieu, tels que le sujet " +
+    "« Liste des commerces et lieux » de cette ville les écrit.",
   prenom: "prénom",
   famille: "nom de famille",
 } as const;
@@ -160,6 +168,24 @@ export function champsDuSignalement(s: Signalement): ChampDuSignalement[] {
     //  neuvième a été pesée contre ça et acceptée : sans elle, le
     //  métier se tape à la main à chaque validation, pour toujours.
     deuxPoints("metier", "MÉTIER", INVITES.reponse),
+    //  ── ET OÙ IL L'EXERCE, AJOUTÉ LE 3 DÉCEMBRE ─────────────────
+    //
+    //  « dans la validation d'un compte, dans le formulaire ajoute
+    //  dans le métier : Nom du métier & le lieu où le métier est
+    //  exercé. »
+    //
+    //  CE N'EST PAS LE LIEU DE VIE, et c'est pour ça que c'est une
+    //  ligne de plus plutôt qu'une précision dans la précédente : on
+    //  peut habiter Samaragd et tenir un bar à Port-Amarée. Le bottin
+    //  des métiers range par lieu de TRAVAIL, et il rangeait les gens
+    //  là où ils dorment faute de le demander.
+    //
+    //  LA DIXIÈME LIGNE, et le même arbitrage qu'à la neuvième : « une
+    //  question ajoutée ici se paie en abandons ». Elle est acceptée
+    //  parce que, sans elle, le lieu se tape à la main à chaque
+    //  validation, pour toujours — et que personne d'autre que le
+    //  joueur ne sait où son personnage travaille.
+    deuxPoints("ouTravaille", "LIEU OÙ IL EXERCE", INVITES.ouTravaille),
     //  ── ET LA NAISSANCE ET LE GROUPE, LE 30 NOVEMBRE AUSSI ──────
     //
     //  « Rajoute l'âge et la date de naissance aussi, et le groupe.

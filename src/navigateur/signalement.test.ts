@@ -79,6 +79,20 @@ Deno.test("les six questions du répertoire sont posées, et vides", () => {
   }
 });
 
+Deno.test("LE LIEU DU MÉTIER EST DEMANDÉ, ET IL N'EST PAS LE LIEU DE VIE", () => {
+  //  « ajoute dans le métier : Nom du métier & le lieu où le métier
+  //  est exercé » — 3 décembre. Deux lignes et pas une : on peut
+  //  habiter Samaragd et tenir un bar à Port-Amarée, et le bottin des
+  //  métiers rangeait les gens là où ils dorment faute de demander.
+  const m = message();
+  assert(m.includes("LIEU DE VIE : réponse ici."));
+  assert(/LIEU OÙ IL EXERCE : /.test(m));
+  //  SON INVITE RENVOIE AU SUJET DE LA VILLE, parce que la réponse
+  //  doit tomber dans la liste des quarante-huit lieux : un champ
+  //  libre donnerait trois orthographes du même commerce.
+  assert(m.includes("Liste des commerces et lieux"));
+});
+
 Deno.test("« uc » n'est pas un nom et ne se recopie pas", () => {
   //  La fiche d'essai de Jake en est pleine. Le laisser passer ferait
   //  entrer « uc » dans le répertoire.
@@ -100,7 +114,7 @@ Deno.test("un personnage sans nom de famille garde l'invite", () => {
   assert(m.includes("NOM DE FAMILLE : nom de famille"));
 });
 
-Deno.test("onze lignes, pas une de plus", () => {
+Deno.test("douze lignes, pas une de plus", () => {
   //  Le formulaire tient dans un écran. Une question ajoutée ici se
   //  paie en abandons : c'est la dernière chose entre une joueuse qui
   //  a fini sa fiche et le staff.
@@ -119,6 +133,13 @@ Deno.test("onze lignes, pas une de plus", () => {
   //
   //  LA LIMITE N'A PAS DISPARU : chaque ligne s'échange contre une
   //  saisie manuelle du staff à CHAQUE validation, pour toujours.
-  //  C'est ce calcul-là qu'il faut refaire pour la douzième.
-  assertEquals(message({ nom: "Erin Kavanagh" }).split("\n").length, 11);
+  //
+  //  ── LA DOUZIÈME, LE 3 DÉCEMBRE ──────────────────────────────────
+  //
+  //  Le LIEU OÙ IL EXERCE. Le calcul a été refait, et il donne le même
+  //  résultat que pour le métier : personne d'autre que la joueuse ne
+  //  sait où son personnage travaille, et sans cette ligne le staff le
+  //  demande en message privé à chaque validation. C'est ce calcul-là
+  //  qu'il faudra refaire pour la treizième.
+  assertEquals(message({ nom: "Erin Kavanagh" }).split("\n").length, 12);
 });
