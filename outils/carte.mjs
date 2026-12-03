@@ -696,6 +696,8 @@ const clic = async (famille) => {
       nom: pan?.querySelector(".wm-carte__panneau-mot")?.textContent.trim() ?? null,
       mot: pan?.querySelector(".wm-carte__difficulte-mot")?.textContent.trim() ?? null,
       couleur: puce === null ? null : getComputedStyle(puce).backgroundColor,
+      //  CE QU'IL FAUT POUR ENTRER (3 décembre).
+      condition: pan?.querySelector(".wm-carte__condition")?.textContent.trim() ?? null,
       jeton: getComputedStyle(document.documentElement).getPropertyValue("--wm-palier-3")
         .trim(),
     };
@@ -719,11 +721,41 @@ dire(
   JSON.stringify({ rendue: dur.couleur, jeton: dur.jeton }),
 );
 
+dire(
+  "   et il écrit ce qu'il faut pour entrer",
+  dur.condition === "Palier 3 exigé pour entrer",
+  JSON.stringify({ condition: dur.condition }),
+);
+
+//  ── LE MONT BATAILLE EXIGE LE PALIER 3 ──────────────────────────────
+//
+//  « Mont Bataille : il faut valider le palier 3 pour y accéder. Mais
+//  ça ne change rien. » — 3 décembre. Ça ne changeait rien parce que
+//  rien ne l'écrivait : la Ligue n'avait pas de palier du tout dans
+//  `carte.json`, donc ni difficulté, ni condition, ni couleur.
+//
+//  ELLE RESTE LA LIGUE, et pas une zone sauvage : sa famille et sa
+//  couleur ne bougent pas, sinon la légende prend une cinquième
+//  entrée pour un seul lieu.
+const ligue = await clic("ligue");
+dire(
+  "LE MONT BATAILLE EXIGE LE PALIER 3, ET LE DIT",
+  ligue.famille === "ligue" && ligue.nom === "Mont Bataille" &&
+    ligue.condition === "Palier 3 exigé pour entrer" &&
+    ligue.mot === "Redoutable",
+  JSON.stringify(ligue),
+);
+
 const ville = await clic("ville");
 dire(
   "UNE VILLE N'A PAS DE DIFFICULTÉ, et surtout pas un « Palier ? »",
   ville.famille === "ville" && ville.mot === null,
   JSON.stringify(ville),
+);
+dire(
+  "   ni condition d'entrée : une ville est ouverte à tout le monde",
+  ville.condition === null,
+  JSON.stringify({ condition: ville.condition }),
 );
 const apresGauche = await glisse(-250, 0);
 dire("ON TRAÎNE LA CARTE ET ELLE SUIT", apresGauche !== zoome, `${zoome} → ${apresGauche}`);

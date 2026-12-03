@@ -1806,7 +1806,7 @@ const REPONSE_CARTE = {
       especeId: 95,
       surnom: null,
       niveau: 26,
-      sexe: "M",
+      sexe: "m",
       obscur: false,
       place: 1,
       enPension: false,
@@ -1815,7 +1815,7 @@ const REPONSE_CARTE = {
       especeId: 25,
       surnom: "Pika",
       niveau: 24,
-      sexe: "F",
+      sexe: "f",
       obscur: false,
       place: 2,
       enPension: true,
@@ -1824,7 +1824,7 @@ const REPONSE_CARTE = {
       especeId: 7,
       surnom: null,
       niveau: 21,
-      sexe: "M",
+      sexe: "m",
       obscur: true,
       place: 4,
       enPension: false,
@@ -1870,9 +1870,17 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       return route.fulfill({ contentType: "text/javascript; charset=utf-8", body: "" });
     }
     if (/\.(png|jpe?g|gif|webp|svg)$/.test(u.pathname)) {
+      //  LE FAUX SPRITE A LA FORME D'UN VRAI, ET C'EST LE POINT. Une
+      //  image de 4 × 4 ne pousse aucune case ; les sprites de
+      //  PokéAPI, eux, sont plus HAUTS que larges — l'Absol de Jake
+      //  fait 59 × 92 — et c'est leur hauteur qui faisait déborder la
+      //  case du Pokédex, parce que ModernBB force `height: auto
+      //  !important` sur les images d'un message. Un harnais qui sert
+      //  un carré minuscule ne pouvait pas le voir.
       return route.fulfill({
         contentType: "image/svg+xml",
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"></svg>',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="59" height="92">' +
+          '<rect width="59" height="92" fill="#888"/></svg>',
       });
     }
     return route.fulfill({ contentType: "text/html; charset=utf-8", body: page(corps) });
@@ -2071,12 +2079,24 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       //  LES TROIS ÉTATS, DANS L'ORDRE RÉGIONAL : Bulbizarre attrapé,
       //  Salamèche croisé, Carapuce attrapé, puis l'inconnu.
       etats: [etat(0), etat(3), etat(6), etat(1)],
-      //  L'ESPÈCE CROISÉE MONTRE SON SPRITE, éteint par la feuille ;
-      //  l'inconnue ne le montre PAS DU TOUT, même éteint — une
-      //  silhouette reconnaissable dirait au forum ce qui reste à
-      //  trouver dans Rhode.
+      //  ── LES TROIS ÉTATS, TROIS DESSINS (3 décembre) ───────────
+      //
+      //  « Afficher la silhouette de tous les pokémons avant qu'on
+      //  les rencontre. Rencontré : noir et blanc, petite opacité.
+      //  Capturé : couleur, opaque. » C'est le même sprite partout,
+      //  et c'est la feuille qui l'éteint : on mesure donc le filtre
+      //  CALCULÉ, pas la classe posée.
       croiseeAUneImage: img(3) !== null && img(3).alt === "Salamèche, croisée",
-      inconnueSansImage: img(1) === null,
+      inconnueAUneOmbre: img(1) !== null && img(1).alt === "",
+      peint: (() => {
+        const lire = (i) => {
+          const e = img(i);
+          if (e === null) return null;
+          const st = getComputedStyle(e);
+          return { filtre: st.filter, opacite: st.opacity };
+        };
+        return { attrape: lire(0), croise: lire(3), inconnu: lire(1) };
+      })(),
       //  ET SON NUMÉRO EST LISIBLE AILLEURS QUE DANS L'IMAGE.
       inconnueDit: cases[1]?.getAttribute("aria-label"),
       attrapeeDit: img(0)?.alt,
@@ -2095,14 +2115,23 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
     JSON.stringify({ cases: ouvert.cases, etats: ouvert.etats }),
   );
   dire(
-    "   une croisée montre sa silhouette, une inconnue ne montre rien",
-    ouvert.croiseeAUneImage === true && ouvert.inconnueSansImage === true &&
+    "   une inconnue montre son ombre SANS son nom, une croisée le dit",
+    ouvert.croiseeAUneImage === true && ouvert.inconnueAUneOmbre === true &&
       ouvert.inconnueDit === "Espèce n° 2, pas encore croisée",
     JSON.stringify({
       croisee: ouvert.croiseeAUneImage,
-      inconnueSansImage: ouvert.inconnueSansImage,
+      inconnueAUneOmbre: ouvert.inconnueAUneOmbre,
       inconnueDit: ouvert.inconnueDit,
     }),
+  );
+  dire(
+    "   et les trois états se distinguent : ombre, noir et blanc, couleur",
+    /brightness\(0\)/.test(ouvert.peint?.inconnu?.filtre ?? "") &&
+      /grayscale\(1\)/.test(ouvert.peint?.croise?.filtre ?? "") &&
+      Number(ouvert.peint?.croise?.opacite) < 1 &&
+      ouvert.peint?.attrape?.filtre === "none" &&
+      Number(ouvert.peint?.attrape?.opacite) === 1,
+    JSON.stringify(ouvert.peint),
   );
   dire(
     "   chaque case dit son nom et son état sans la souris",
@@ -2118,6 +2147,205 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       bouton: ouvert.bouton,
       deplie: ouvert.deplie,
     }),
+  );
+
+  //  ── L'INFOBULLE QUE LE MODULE POSE, PAS CELLE DE LA MAQUETTE ───
+  //
+  //  « Il manque l'infobulle des informations du pokémon. » —
+  //  3 décembre. Elle était mesurée depuis le 30 octobre… sur le
+  //  gabarit du compte de test, qui en porte une écrite à la main.
+  //  Les vraies cartes n'en avaient aucune : personne ne mesurait la
+  //  carte REMPLIE PAR LE MODULE. Ce contrôle-ci la mesure là.
+  const bulles = await q.evaluate(() => {
+    const cases = [...document.querySelectorAll("[data-wm-tcard] .wm-tcard__pkmn")];
+    const pleine = cases.filter((c) => !c.classList.contains("wm-tcard__pkmn--libre"));
+    const lire = (c) => {
+      const b = c.querySelector(".wm-infobulle");
+      if (b === null) return null;
+      return {
+        nom: b.querySelector(".wm-infobulle__nom")?.textContent,
+        niveau: b.querySelector(".wm-infobulle__niveau")?.textContent,
+        espece: b.querySelector(".wm-infobulle__espece")?.textContent ?? null,
+        sexe: b.querySelector(".wm-infobulle__sexe")?.getAttribute("data-wm-sexe") ?? null,
+        types: [...b.querySelectorAll(".wm-infobulle__type")].map((t) => t.textContent),
+        etat: b.querySelector(".wm-infobulle__etat")?.textContent ?? null,
+        role: b.getAttribute("role"),
+      };
+    };
+    return {
+      combien: cases.filter((c) => c.querySelector(".wm-infobulle")).length,
+      //  UNE CASE LIBRE N'A PAS DE BULLE : il n'y a rien à dire dessus.
+      surLesLibres: cases
+        .filter((c) => c.classList.contains("wm-tcard__pkmn--libre"))
+        .filter((c) => c.querySelector(".wm-infobulle")).length,
+      focalisables: pleine.filter((c) => c.getAttribute("tabindex") === "0").length,
+      premiere: lire(pleine[0]),
+      surnommee: lire(pleine[1]),
+      obscure: lire(pleine[2]),
+    };
+  });
+  dire(
+    "CHAQUE POKÉMON PORTE SON INFOBULLE, ET LES CASES LIBRES NON",
+    bulles.combien === 3 && bulles.surLesLibres === 0 &&
+      bulles.focalisables === 3 && bulles.premiere?.role === "tooltip",
+    JSON.stringify({
+      combien: bulles.combien,
+      libres: bulles.surLesLibres,
+      focalisables: bulles.focalisables,
+    }),
+  );
+  dire(
+    "   elle dit le nom, le niveau, le sexe et les types",
+    bulles.premiere?.nom === "Onix" && bulles.premiere?.niveau === "Niv. 26" &&
+      bulles.premiere?.sexe === "m" &&
+      bulles.premiere?.types.join("/") === "Roche/Sol",
+    JSON.stringify(bulles.premiere),
+  );
+  dire(
+    "   le surnom passe en tête et l'espèce dessous, avec l'état",
+    bulles.surnommee?.nom === "Pika" && bulles.surnommee?.espece === "Pikachu" &&
+      bulles.surnommee?.sexe === "f" && bulles.surnommee?.etat === "En pension",
+    JSON.stringify(bulles.surnommee),
+  );
+  dire(
+    "   et un pokémon obscur le dit dans sa bulle",
+    bulles.obscure?.etat === "Obscur" && bulles.obscure?.nom === "Carapuce",
+    JSON.stringify(bulles.obscure),
+  );
+
+  //  ── ET ELLE S'OUVRE AU SURVOL, SANS SORTIR DE LA CARTE ─────────
+  //
+  //  Le placement est celui du § 4 bis de la feuille : centré sur la
+  //  case par un calcul, borné aux bords de la liste. On le mesure
+  //  ICI AUSSI, sur la carte du module, parce que c'est elle qu'on
+  //  regarde sur le forum.
+  await q.hover("[data-wm-tcard] .wm-tcard__pkmn:nth-child(1)");
+  await q.waitForTimeout(250);
+  const placee = await q.evaluate(() => {
+    const carte = document.querySelector("[data-wm-tcard]");
+    const ouvertes = [...carte.querySelectorAll(".wm-infobulle")]
+      .filter((b) => getComputedStyle(b).visibility === "visible");
+    if (ouvertes.length !== 1) return { ouvertes: ouvertes.length };
+    const b = ouvertes[0];
+    const rb = b.getBoundingClientRect();
+    const rc = carte.getBoundingClientRect();
+    const rcase = b.closest(".wm-tcard__pkmn").getBoundingClientRect();
+    return {
+      ouvertes: 1,
+      auDessus: Math.round(rb.bottom) <= Math.round(rcase.top),
+      dedansGauche: Math.round(rb.left) >= Math.round(rc.left),
+      dedansDroite: Math.round(rb.right) <= Math.round(rc.right),
+      //  ELLE NE PREND PAS LE POINTEUR, sinon la case perd le survol
+      //  et la bulle clignote.
+      transparente: getComputedStyle(b).pointerEvents === "none",
+    };
+  });
+  dire(
+    "   au survol, une seule s'ouvre, au-dessus de sa case et dans la carte",
+    placee.ouvertes === 1 && placee.auDessus === true &&
+      placee.dedansGauche === true && placee.dedansDroite === true &&
+      placee.transparente === true,
+    JSON.stringify(placee),
+  );
+  await q.mouse.move(0, 0);
+
+  //  ── LA CASE DU POKÉDEX RESTE CARRÉE ────────────────────────────
+  //
+  //  « Le sprite dépasse du cadre. » — 3 décembre. Mesuré sur la carte
+  //  de Jake : case 24 × 33, image 21 × 33. `height: 88%` était morte,
+  //  ModernBB forçant `height: auto !important` sur les images d'un
+  //  message, et l'image poussait sa case.
+  const carre = await q.evaluate(() => {
+    const grille = document.querySelector("[data-wm-tcard-dex-grille]");
+    const avec = [...grille.children].find((li) => li.querySelector("img"));
+    const r = avec.getBoundingClientRect();
+    const ir = avec.querySelector("img").getBoundingClientRect();
+    return {
+      case: [Math.round(r.width), Math.round(r.height)],
+      image: [Math.round(ir.width), Math.round(ir.height)],
+      debordeBas: Math.round(ir.bottom - r.bottom),
+      debordeHaut: Math.round(r.top - ir.top),
+    };
+  });
+  dire(
+    "UNE CASE DU POKÉDEX RESTE CARRÉE, ET LE SPRITE TIENT DEDANS",
+    Math.abs(carre.case[0] - carre.case[1]) <= 1 &&
+      carre.debordeBas <= 0 && carre.debordeHaut <= 0 &&
+      carre.image[1] <= carre.case[1],
+    JSON.stringify(carre),
+  );
+
+  //  ── ET LE BOUTON REFERME POUR DE VRAI ──────────────────────────
+  //
+  //  « Pokédex : quand je l'ouvre, je n'arrive plus à le refermer. »
+  //  — 3 décembre. L'attribut `hidden` était bien reposé ; c'est la
+  //  feuille qui gagnait, `#modernbb .wm-tcard__dex-grille { display:
+  //  grid }` battant le `[hidden] { display: none }` du navigateur.
+  //  ON MESURE DONC LA HAUTEUR PEINTE, pas l'attribut : c'est
+  //  précisément la différence entre les deux qui faisait le défaut.
+  await q.click("[data-wm-tcard] button.wm-tcard__dex-plier");
+  await q.waitForTimeout(150);
+  const replie = await q.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-tcard] [data-wm-tcard-dex]");
+    const grille = bloc.querySelector("[data-wm-tcard-dex-grille]");
+    return {
+      attribut: grille.hidden,
+      peinte: grille.getBoundingClientRect().height,
+      display: getComputedStyle(grille).display,
+      bouton: bloc.querySelector("button.wm-tcard__dex-plier")?.textContent?.trim(),
+      deplie: bloc.querySelector("button.wm-tcard__dex-plier")?.getAttribute("aria-expanded"),
+    };
+  });
+  dire(
+    "UN SECOND CLIC REFERME LE POKÉDEX, POUR DE VRAI",
+    replie.attribut === true && replie.peinte === 0 &&
+      replie.display === "none" && replie.deplie === "false" &&
+      replie.bouton === "Voir les 955 espèces",
+    JSON.stringify(replie),
+  );
+
+  //  ── LA JAUGE DE CAPTURE ET DE RENCONTRE ────────────────────────
+  //
+  //  « Mets la jauge de capture/rencontre. » — 3 décembre. Le décor
+  //  tient deux attrapées et une croisée sur 955.
+  const jauge = await q.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-tcard] [data-wm-tcard-dex]");
+    const j = bloc.querySelector("[data-wm-tcard-dex-jauge]");
+    if (j === null) return null;
+    const cadre = j.getBoundingClientRect();
+    const part = (quoi) => {
+      const b = j.querySelector(`.wm-tcard__dex-part--${quoi}`);
+      return b === null ? null : b.getBoundingClientRect().width;
+    };
+    return {
+      combien: j.children.length,
+      dit: j.getAttribute("aria-label"),
+      cadre: Math.round(cadre.width),
+      vues: part("vues"),
+      attrapees: part("attrapees"),
+      //  LA PHRASE AU-DESSUS, ACCORDÉE.
+      phrase: bloc.querySelector(".wm-tcard__dex-chiffres")?.textContent
+        ?.replace(/\s+/g, " ").trim(),
+      //  LES TROIS NOMBRES RESTENT TROUVABLES.
+      nombres: [
+        bloc.querySelector("[data-wm-tcard-dex-attrapees]")?.textContent,
+        bloc.querySelector("[data-wm-tcard-dex-croisees]")?.textContent,
+        bloc.querySelector("[data-wm-tcard-dex-total]")?.textContent,
+      ],
+    };
+  });
+  dire(
+    "LA JAUGE EST LÀ, ET LA PLEINE SE LIT DANS LA PÂLE",
+    jauge !== null && jauge.combien === 2 &&
+      jauge.vues > 0 && jauge.attrapees > 0 &&
+      jauge.attrapees <= jauge.vues && jauge.vues < jauge.cadre / 2,
+    JSON.stringify(jauge),
+  );
+  dire(
+    "   et la phrase s'accorde, sans perdre ses nombres",
+    jauge?.nombres?.join(" ") === "2 3 955" &&
+      jauge?.phrase === "2 attrapées · 3 croisées sur 955",
+    JSON.stringify({ phrase: jauge?.phrase, nombres: jauge?.nombres }),
   );
 
   dire(

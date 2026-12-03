@@ -32,6 +32,31 @@
    · aucune requête réseau : pas d'`@import`, pas d'`url()`.
    ════════════════════════════════════════════════════════════════════ */
 
+/* ── 0 · `hidden` veut dire caché ─────────────────────────────────── */
+
+/*  LE PIÈGE LE PLUS COÛTEUX DE TOUTE LA FEUILLE, et il a été payé sept
+    fois : `[hidden] { display: none }` vit dans la feuille DU
+    NAVIGATEUR, où sa priorité est la plus basse qui existe. La moindre
+    règle à nous — `#modernbb .machin { display: grid }` — la bat, et
+    l'élément reste à l'écran avec son attribut `hidden` posé dessus.
+
+    Le script, lui, croit l'avoir caché. Rien ne se plaint, rien ne
+    s'écrit dans la console : le panneau s'ouvre et ne se referme plus.
+    C'est exactement ce qui est arrivé au Pokédex de la Trainer Card,
+    le 3 décembre — « quand je l'ouvre, je n'arrive plus à le
+    refermer ».
+
+    On le règle UNE FOIS, ici, pour tout le forum. Le `!important` est
+    nécessaire : sans lui, la règle la plus spécifique gagne encore, et
+    c'est toujours celle du composant.
+
+    CE QUE ÇA N'EMPÊCHE PAS : `hidden="until-found"`, que le navigateur
+    retire tout seul quand la recherche de page trouve dedans — il
+    enlève l'attribut, donc la règle ne s'applique plus. */
+#modernbb [hidden] {
+  display: none !important;
+}
+
 /* ── 1 · la page ──────────────────────────────────────────────────── */
 
 /*  Famille, couleur et fond, mais SURTOUT PAS la taille : voir le piège

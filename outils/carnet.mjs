@@ -3839,13 +3839,25 @@ const { q: p, appels } = await monter();
     croisees: document.querySelectorAll(".wm-carnet__case--croise").length,
     compte: document.querySelector("[data-wm-carnet-dex-compte]")?.textContent?.trim() ?? "",
     total: document.querySelector("[data-wm-carnet-dex-total]")?.textContent?.trim() ?? "",
-    //  LA SILHOUETTE EST LE MÊME SPRITE, ÉTEINT PAR UN FILTRE.
-    filtre: (() => {
-      const c = document.querySelector(".wm-carnet__case--croise img");
-      return c === null ? null : getComputedStyle(c).filter;
+    //  ── LES TROIS ÉTATS SE DISTINGUENT À L'ŒIL (3 décembre) ──────
+    //
+    //  « Afficher la silhouette de tous les pokémons avant qu'on les
+    //  rencontre. Rencontré : noir et blanc, petite opacité. Capturé :
+    //  couleur, opaque. » Trois dessins du MÊME sprite, et c'est ce
+    //  qu'on mesure : le filtre calculé, pas la classe.
+    peint: (() => {
+      const lire = (classe) => {
+        const c = document.querySelector(`.wm-carnet__case--${classe} img`);
+        if (c === null) return null;
+        const st = getComputedStyle(c);
+        return { filtre: st.filter, opacite: st.opacity };
+      };
+      return {
+        inconnu: lire("inconnu"),
+        croise: lire("croise"),
+        attrape: lire("attrape"),
+      };
     })(),
-    //  UNE ESPÈCE INCONNUE NE MONTRE PAS SON SPRITE DU TOUT.
-    inconnuSansImage: document.querySelector(".wm-carnet__case--inconnu img") === null,
     filtres: document.querySelectorAll("[data-wm-carnet-filtres] button").length,
   }));
   dire(
@@ -3853,11 +3865,18 @@ const { q: p, appels } = await monter();
     //  était vrai jusqu'au 6 novembre ; le Pokédex en porte 955 depuis
     //  que les lignées fossiles l'ont rejoint, et ce contrôle criait
     //  pour une bonne donnée.
-    `le Pokédex montre les ${AU_DEX} espèces, trois états, la silhouette étant le même sprite éteint`,
+    `le Pokédex montre les ${AU_DEX} espèces, et ses trois états se distinguent : ombre, noir et blanc, couleur`,
     vu.cases === AU_DEX && vu.attrapees === 2 && vu.croisees === 1 &&
       vu.compte === `2 / ${AU_DEX}` &&
-      vu.total === String(AU_DEX) && /brightness\(0\)/.test(vu.filtre ?? "") &&
-      vu.inconnuSansImage &&
+      vu.total === String(AU_DEX) &&
+      //  JAMAIS CROISÉE : une ombre pleine.
+      /brightness\(0\)/.test(vu.peint?.inconnu?.filtre ?? "") &&
+      //  CROISÉE : en noir et blanc, et plus pâle.
+      /grayscale\(1\)/.test(vu.peint?.croise?.filtre ?? "") &&
+      Number(vu.peint?.croise?.opacite) < 1 &&
+      //  ATTRAPÉE : rien du tout, c'est l'image telle quelle.
+      vu.peint?.attrape?.filtre === "none" &&
+      Number(vu.peint?.attrape?.opacite) === 1 &&
       vu.filtres === 20,
     JSON.stringify(vu),
   );

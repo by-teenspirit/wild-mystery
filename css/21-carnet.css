@@ -896,16 +896,35 @@
   object-fit: contain;
 }
 
-/*  LA SILHOUETTE EST LE MÊME SPRITE, éteint par un filtre. « Pas de
-    deuxième image à produire, et ça marche sur les neuf cent
-    trente-trois d'un coup » (note 389:1146). */
-#modernbb .wm-carnet__case--croise img {
+/*  ── LES TROIS ÉTATS, TROIS DESSINS ────────────────────────────────
+
+    « Afficher la silhouette de tous les pokémons avant qu'on les
+    rencontre. Rencontré : afficher le pokémon en noir et blanc, petite
+    opacité. Capturé : couleur, opaque. » — 3 décembre.
+
+    C'EST LE MÊME SPRITE DANS LES TROIS CAS, éteint plus ou moins :
+    « pas de deuxième image à produire, et ça marche sur les neuf cent
+    trente-trois d'un coup » (note 389:1146). Et les trois se
+    distinguent SANS la couleur — ombre pleine, gris pâle, couleur —
+    donc aussi pour qui ne la voit pas.
+
+    JAMAIS CROISÉE : une ombre. C'était un point d'interrogation
+    jusqu'au 3 décembre, pour ne pas montrer ce qui restait à trouver.
+    L'argument ne tenait pas : la liste des espèces de Rhode est un
+    fichier public du dépôt, que cette page télécharge elle-même. */
+#modernbb .wm-carnet__case--inconnu img {
   filter: brightness(0) opacity(0.28);
 }
 
-/*  UNE ESPÈCE INCONNUE NE MONTRE PAS SON SPRITE DU TOUT, même éteint :
-    une silhouette reconnaissable dirait ce que le joueur n'a pas
-    encore croisé. Elle montre un point d'interrogation. */
+/*  CROISÉE : le pokémon en noir et blanc, à faible opacité. On le
+    reconnaît, on voit qu'il n'est pas à soi. */
+#modernbb .wm-carnet__case--croise img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/*  Le repli, quand le dépôt des sprites n'a pas répondu : la case
+    garde son point d'interrogation, et il faut qu'il se lise. */
 #modernbb .wm-carnet__case--inconnu {
   color: var(--wm-texte-pale, #69564c);
   font-size: var(--wm-taille-titre-carte, 16px);

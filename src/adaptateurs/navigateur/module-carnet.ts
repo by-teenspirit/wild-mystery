@@ -620,9 +620,27 @@ export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
     bouton.setAttribute("data-wm-etat", k.etat);
     bouton.setAttribute("aria-pressed", "false");
     if (k.etat === "inconnu") {
-      bouton.append(el(doc, "span", "", "?"));
-      //  LE NOM N'EST PAS DIT NON PLUS, pour la même raison que la
-      //  fiche : on ne nomme pas ce qui n'a pas été croisé.
+      //  ── LA SILHOUETTE D'UNE ESPÈCE JAMAIS CROISÉE ───────────────
+      //
+      //  « Afficher la silhouette de tous les pokémons avant qu'on les
+      //  rencontre. » — 3 décembre. C'était un point d'interrogation
+      //  jusque-là, et le commentaire d'alors disait pourquoi : « une
+      //  silhouette reconnaissable dirait ce que le joueur n'a pas
+      //  encore croisé ».
+      //
+      //  L'ARGUMENT NE TENAIT PLUS. La liste des neuf cent
+      //  cinquante-cinq espèces de Rhode est un fichier PUBLIC du
+      //  dépôt — `pokedex-carnet.json`, que cette page télécharge pour
+      //  dessiner la grille. Cacher les formes ne cachait rien à qui
+      //  voulait savoir ; ça ne cachait qu'au joueur, et ça lui
+      //  enlevait le plaisir de reconnaître une ombre.
+      //
+      //  LE NOM, LUI, N'EST TOUJOURS PAS DIT : une ombre se devine, un
+      //  nom se lit. C'est la différence entre un indice et la réponse.
+      const ombre = sprite(doc, decor, k.espece.id, "");
+      bouton.append(
+        ombre.tagName === "IMG" ? ombre : el(doc, "span", "", "?"),
+      );
       bouton.setAttribute("aria-label", `Espèce n° ${k.espece.no}, pas encore croisée`);
     } else {
       bouton.append(sprite(doc, decor, k.espece.id, ""));

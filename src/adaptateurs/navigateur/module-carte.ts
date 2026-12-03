@@ -70,6 +70,7 @@ import {
   carteDepuis,
   cleDeFamille,
   type Comptage,
+  conditionDEntree,
   deplacer,
   difficulteDe,
   ecarterLesEtiquettes,
@@ -821,6 +822,16 @@ function dessinerLaCarte(
     }
     if (lieu.niveau !== "") {
       banniere.appendChild(el(doc, "p", "wm-carte__panneau-niveau", lieu.niveau));
+    }
+    //  ── CE QU'IL FAUT POUR ENTRER ─────────────────────────────────
+    //
+    //  « Mont Bataille : il faut valider le palier 3 pour y accéder.
+    //  Mais ça ne change rien. » — 3 décembre. Ça ne changeait rien
+    //  parce qu'aucun écran ne l'écrivait : la couleur disait le
+    //  palier, personne ne disait que c'était une CONDITION.
+    const condition = conditionDEntree(lieu);
+    if (condition !== "") {
+      banniere.appendChild(el(doc, "p", "wm-carte__condition", condition));
     }
     panneau.appendChild(banniere);
 

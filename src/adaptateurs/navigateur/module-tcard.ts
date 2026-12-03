@@ -81,6 +81,9 @@ export interface PokemonDeLaCarte {
   especeId: number;
   surnom: string | null;
   niveau: number;
+  /** « m », « f », « inconnu » ou rien. `carte_dresseur` le rend
+   *  depuis la 0088 ; c'est la carte qui ne le lisait pas. */
+  sexe?: string | null;
   obscur: boolean;
   place: number | null;
   enPension: boolean;
@@ -314,7 +317,124 @@ function caseDEquipe(
     }
     li.append(bloc);
   }
+
+  //  ── L'INFOBULLE ────────────────────────────────────────────────
+  //
+  //  « Il manque l'infobulle des informations du pokémon. » —
+  //  3 décembre.
+  //
+  //  ELLE ÉTAIT DESSINÉE, STYLÉE, MESURÉE — ET JAMAIS POSÉE. La
+  //  planche 39 la décrit depuis le 30 octobre, `18-carte-dresseur`
+  //  la place depuis le même jour (§ 4 bis, avec le calcul qui la
+  //  centre sur la bonne case sans JavaScript), le gabarit du compte
+  //  de test en porte une par case, et le harnais la mesure. Rien
+  //  dans le module n'en créait : la maquette avait une bulle, les
+  //  vraies cartes non. C'est le défaut classique du harnais qui
+  //  mesure le bon style sur la mauvaise page.
+  //
+  //  LA CASE DEVIENT FOCALISABLE, parce qu'un survol n'existe ni au
+  //  doigt ni au clavier : `:focus-within` fait le reste.
+  li.setAttribute("tabindex", "0");
+  li.append(bulleDeLaCarte(doc, p, especes, sesTypes));
   return li;
+}
+
+/** L'infobulle d'une case d'équipe, sur la Trainer Card.
+ *
+ *  ── POURQUOI PAS CELLE DU SUJET ─────────────────────────────────
+ *
+ *  `bulleDuPokemon`, dans la colonne d'un message, tient dans une
+ *  colonne de 236 px et ne dit que le nom, le niveau et l'état. La
+ *  carte, elle, a la largeur d'un message et une planche qui dessine
+ *  une bulle plus riche — les types y sont, et le sexe depuis le
+ *  1er décembre. Deux endroits, deux places disponibles : ce sont les
+ *  CLASSES qui sont partagées, pas la fonction, et c'est la même
+ *  `.wm-infobulle` de la planche 39 dans les deux cas.
+ *
+ *  CE QUI N'Y EST PAS, ET POURQUOI. La maquette montre une jauge de
+ *  PV et un rang de purification. Les PV n'existent pas hors d'un
+ *  combat — rien ne les garde dans `pokemon` —, et les étoiles de
+ *  purification comme le talent sont dans la table sans être rendus
+ *  par `carte_dresseur`. Les inventer serait pire que ne pas les
+ *  montrer ; les ajouter demande une migration, et elle n'est pas
+ *  dans la liste du jour.
+ *
+ *  `role="tooltip"` ET PAS `aria-hidden`, à la différence du sujet :
+ *  la bulle dit ici des choses que le `alt` du sprite ne dit pas —
+ *  les types, le sexe. */
+export function bulleDeLaCarte(
+  doc: Document,
+  p: PokemonDeLaCarte,
+  especes: ReadonlyMap<number, string>,
+  sesTypes: readonly string[],
+): HTMLElement {
+  const espece = especes.get(p.especeId) ?? `N° ${p.especeId}`;
+  const surnom = p.surnom?.trim() ?? "";
+  const bulle = doc.createElement("div");
+  bulle.className = p.obscur ? "wm-infobulle wm-infobulle--obscur" : "wm-infobulle";
+  bulle.setAttribute("role", "tooltip");
+
+  const tete = doc.createElement("div");
+  tete.className = "wm-infobulle__tete";
+  const nom = doc.createElement("p");
+  nom.className = "wm-infobulle__nom";
+  nom.textContent = surnom === "" ? espece : surnom;
+  const niveau = doc.createElement("span");
+  niveau.className = "wm-infobulle__niveau";
+  niveau.textContent = `Niv. ${p.niveau}`;
+  tete.append(nom, niveau);
+  bulle.append(tete);
+
+  //  L'ESPÈCE SOUS LE SURNOM, et seulement s'il y en a un : sans
+  //  surnom, répéter le nom ferait une ligne vide de sens.
+  if (surnom !== "") {
+    const dessous = doc.createElement("span");
+    dessous.className = "wm-infobulle__espece";
+    dessous.textContent = espece;
+    bulle.append(dessous);
+  }
+
+  //  LE SEXE, QUAND LA BASE LE CONNAÎT. « Inconnu » n'est pas un
+  //  signe à montrer : beaucoup d'espèces n'ont pas de sexe, et un
+  //  point d'interrogation sur Métamorph n'apprend rien.
+  if (p.sexe === "m" || p.sexe === "f") {
+    const signes = doc.createElement("div");
+    signes.className = "wm-infobulle__signes";
+    const signe = doc.createElement("span");
+    signe.className = "wm-infobulle__sexe";
+    signe.setAttribute("data-wm-sexe", p.sexe);
+    //  LE MOT EST DANS LE TITRE, pas seulement le symbole : « ♀ » seul
+    //  ne se lit pas à voix haute, et c'est la règle des types.
+    signe.title = p.sexe === "f" ? "Femelle" : "Mâle";
+    signe.textContent = p.sexe === "f" ? "♀" : "♂";
+    signes.append(signe);
+    bulle.append(signes);
+  }
+
+  if (sesTypes.length > 0) {
+    const liste = doc.createElement("ul");
+    liste.className = "wm-infobulle__types";
+    for (const t of sesTypes.slice(0, 2)) {
+      const li = doc.createElement("li");
+      li.className = "wm-infobulle__type";
+      li.setAttribute("data-wm-type", t);
+      li.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+      liste.append(li);
+    }
+    bulle.append(liste);
+  }
+
+  //  L'ÉTAT, QUAND IL Y EN A UN. La case le dit déjà pour « obscur »,
+  //  mais pas pour la pension — et un pokémon qui occupe une place
+  //  sans pouvoir se battre doit le dire là où on le regarde.
+  const etat = p.enPension ? "En pension" : p.obscur ? "Obscur" : "";
+  if (etat !== "") {
+    const mot = doc.createElement("span");
+    mot.className = "wm-infobulle__etat";
+    mot.textContent = etat;
+    bulle.append(mot);
+  }
+  return bulle;
 }
 
 /** Les six cases d'une équipe, dans l'élément qui porte
@@ -394,6 +514,8 @@ export function poserLePokedex(
   texte(bloc, "data-wm-tcard-dex-attrapees", String(compte.attrapees));
   texte(bloc, "data-wm-tcard-dex-croisees", String(compte.croisees));
   texte(bloc, "data-wm-tcard-dex-total", String(compte.enTout));
+  accorderLesChiffres(bloc, compte);
+  poserLaJauge(bloc, compte);
 
   const grille = bloc.querySelector<HTMLElement>("[data-wm-tcard-dex-grille]");
   if (grille === null) return compte.attrapees;
@@ -409,16 +531,17 @@ export function poserLePokedex(
       const li = doc.createElement("li");
       li.className = `wm-tcard__dex-case wm-tcard__dex-case--${k.etat}`;
       li.setAttribute("data-wm-etat", k.etat);
-      if (k.etat === "inconnu") {
-        //  ON NE NOMME PAS CE QUI N'A PAS ÉTÉ CROISÉ. C'est la règle de
-        //  la grille du carnet, et elle vaut encore plus ici : cette
-        //  carte est lue par les autres, et leur montrer le nom d'une
-        //  espèce que le dresseur n'a jamais vue révélerait le Pokédex
-        //  de Rhode à qui ne l'a pas exploré.
-        li.append(doc.createTextNode("·"));
-        li.setAttribute("aria-label", `Espèce n° ${k.espece.no}, pas encore croisée`);
-        return li;
-      }
+      //  ── TROIS ÉTATS, TROIS DESSINS ─────────────────────────────
+      //
+      //  « Afficher la silhouette de tous les pokémons avant qu'on les
+      //  rencontre. Rencontré : afficher le pokémon en noir et blanc,
+      //  petite opacité. Capturé : couleur, opaque. » — 3 décembre.
+      //
+      //  C'est donc le MÊME sprite dans les trois cas, et c'est la
+      //  feuille qui l'éteint. Une case inconnue montrait un point ;
+      //  elle montre maintenant une ombre, comme dans le carnet. Le
+      //  NOM, lui, n'est toujours pas dit pour une espèce jamais
+      //  croisée — une ombre se devine, un nom se lit.
       const adresse = decor.depot === null || decor.sprites === null ? null : adresseDuSprite(
         decor.sprites,
         decor.depot,
@@ -429,16 +552,21 @@ export function poserLePokedex(
         //  silhouette éteinte n'a aucune raison de s'agiter.
         "pokedex",
       );
-      const mot = `${k.espece.nom}, ${k.etat === "attrape" ? "attrapée" : "croisée"}`;
+      const mot = k.etat === "inconnu"
+        ? `Espèce n° ${k.espece.no}, pas encore croisée`
+        : `${k.espece.nom}, ${k.etat === "attrape" ? "attrapée" : "croisée"}`;
       if (adresse !== null) {
         const img = doc.createElement("img");
         img.src = adresse;
-        img.alt = mot;
-        img.title = mot;
+        //  UNE OMBRE NE PORTE PAS DE NOM : son `alt` est vide, et
+        //  c'est la case qui dit « espèce n° 42, pas encore croisée ».
+        img.alt = k.etat === "inconnu" ? "" : mot;
+        if (k.etat !== "inconnu") img.title = mot;
         img.loading = "lazy";
         li.append(img);
+        if (k.etat === "inconnu") li.setAttribute("aria-label", mot);
       } else {
-        li.append(doc.createTextNode(String(k.espece.no)));
+        li.append(doc.createTextNode(k.etat === "inconnu" ? "·" : String(k.espece.no)));
         li.setAttribute("aria-label", mot);
       }
       return li;
@@ -484,6 +612,100 @@ export function poserLePokedex(
   grille.before(bouton);
 
   return compte.attrapees;
+}
+
+/** La phrase des chiffres, accordée.
+ *
+ *  « 1 attrapées · 2 croisées sur 955 » est ce qu'affichait la carte
+ *  de Jake, parce que le mot est écrit en dur dans le code collé et
+ *  que le script n'y posait que le nombre. Le réécrire ICI le corrige
+ *  AUSSI sur les cartes déjà postées — un message posté ne se
+ *  repeint pas, mais il est relu par ce module à chaque affichage.
+ *
+ *  LES TROIS `data-` SURVIVENT : c'est par eux que le harnais et
+ *  l'accessibilité trouvent les nombres, et les effacer casserait les
+ *  deux. */
+function accorderLesChiffres(
+  bloc: HTMLElement,
+  compte: { attrapees: number; croisees: number; enTout: number },
+): void {
+  const phrase = bloc.querySelector<HTMLElement>(".wm-tcard__dex-chiffres");
+  if (phrase === null) return;
+  const doc = bloc.ownerDocument;
+  const gras = (quoi: string, valeur: number): HTMLElement => {
+    const b = doc.createElement("b");
+    b.setAttribute(`data-wm-tcard-dex-${quoi}`, "");
+    b.textContent = String(valeur);
+    return b;
+  };
+  phrase.replaceChildren(
+    gras("attrapees", compte.attrapees),
+    doc.createTextNode(compte.attrapees > 1 ? " attrapées · " : " attrapée · "),
+    gras("croisees", compte.croisees),
+    doc.createTextNode(compte.croisees > 1 ? " croisées sur " : " croisée sur "),
+    gras("total", compte.enTout),
+  );
+}
+
+/** La jauge de capture et de rencontre.
+ *
+ *  « Mets la jauge de capture/rencontre. » — 3 décembre.
+ *
+ *  DEUX BARRES L'UNE SUR L'AUTRE, et pas deux côte à côte : ce qui est
+ *  attrapé a forcément été croisé, donc les deux comptes ne
+ *  s'additionnent pas — les mettre bout à bout compterait deux fois le
+ *  même pokémon. La barre pâle va jusqu'à « vu », la barre pleine
+ *  jusqu'à « attrapé », et on lit la seconde DANS la première.
+ *
+ *  ELLE EST POSÉE PAR LE SCRIPT, comme le bouton : les cartes déjà
+ *  postées n'ont pas ce bloc dans leur message, et elles l'auront
+ *  quand même.
+ *
+ *  SUR 955, UN POKÉMON NE FAIT PAS UN PIXEL. La feuille donne une
+ *  largeur minimale à une barre non vide : sans elle, « j'en ai
+ *  attrapé un » et « je n'en ai attrapé aucun » se dessinent pareil,
+ *  et c'est la seule chose que la jauge a à dire au début. */
+function poserLaJauge(
+  bloc: HTMLElement,
+  compte: { attrapees: number; croisees: number; enTout: number },
+): void {
+  const doc = bloc.ownerDocument;
+  const total = compte.enTout > 0 ? compte.enTout : 1;
+  //  « CROISÉES » COMPTE CE QU'ON A VU SANS L'ATTRAPER (c'est ce que
+  //  dit `pokedexAffiche`), donc la barre pâle va jusqu'à la somme.
+  const vues = Math.min(compte.croisees + compte.attrapees, total);
+
+  const jauge = doc.createElement("div");
+  jauge.className = "wm-tcard__dex-jauge";
+  jauge.setAttribute("data-wm-tcard-dex-jauge", "");
+  //  UNE SEULE DESCRIPTION, SUR LA JAUGE ENTIÈRE : deux barres
+  //  annoncées séparément se liraient comme deux chiffres de plus,
+  //  alors que la phrase juste au-dessus les a déjà dits.
+  jauge.setAttribute("role", "img");
+  jauge.setAttribute(
+    "aria-label",
+    `${compte.attrapees} attrapée${compte.attrapees > 1 ? "s" : ""} et ` +
+      `${compte.croisees} croisée${compte.croisees > 1 ? "s" : ""} ` +
+      `sur ${compte.enTout}`,
+  );
+
+  const part = (quoi: string, combien: number): HTMLElement | null => {
+    if (combien <= 0) return null;
+    const barre = doc.createElement("span");
+    barre.className = `wm-tcard__dex-part wm-tcard__dex-part--${quoi}`;
+    barre.style.width = `${(combien / total) * 100}%`;
+    return barre;
+  };
+  const pale = part("vues", vues);
+  const pleine = part("attrapees", compte.attrapees);
+  jauge.append(...[pale, pleine].filter((b) => b !== null));
+
+  //  UNE SEULE JAUGE, même si le module repasse — c'est la règle du
+  //  bouton juste en dessous, et pour la même raison.
+  bloc.querySelector("[data-wm-tcard-dex-jauge]")?.remove();
+  const phrase = bloc.querySelector(".wm-tcard__dex-chiffres");
+  if (phrase === null) bloc.append(jauge);
+  else phrase.after(jauge);
 }
 
 /*  `aria-controls` A BESOIN D'UN `id`, et le code collé n'en porte

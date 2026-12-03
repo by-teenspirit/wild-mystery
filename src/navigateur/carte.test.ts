@@ -16,6 +16,7 @@ import {
   cadrerSur,
   carteDepuis,
   cleDeFamille,
+  conditionDEntree,
   deplacer,
   difficulteDe,
   ECART_MAX,
@@ -85,7 +86,35 @@ Deno.test("LA FAMILLE S'ÉCRIT, parce que la couleur ne suffit pas", () => {
   //  teinte. Ce texte part dans l'étiquette, dans le panneau et dans
   //  le nom accessible de la forme.
   assertEquals(familleDe(lieuDepuis(ZONE) as Lieu), "Palier 2");
+  //  LA LIGUE RESTE « LIGUE », MÊME AVEC UN PALIER. Mont Bataille en a
+  //  un depuis le 3 décembre ; l'écrire dans la famille ferait une
+  //  cinquième entrée dans la légende pour un seul lieu. La condition
+  //  se lit dans le panneau — voir le contrôle suivant.
   assertEquals(familleDe(lieuDepuis({ ...ZONE, type: "ligue" }) as Lieu), "Ligue");
+  assertEquals(cleDeFamille(lieuDepuis({ ...ZONE, type: "ligue" }) as Lieu), "ligue");
+});
+
+Deno.test("CE QU'IL FAUT POUR ENTRER S'ÉCRIT, ET UNE VILLE N'EXIGE RIEN", () => {
+  //  « Mont Bataille : il faut valider le palier 3 pour y accéder.
+  //  Mais ça ne change rien. » — 3 décembre. Ça ne changeait rien
+  //  parce que rien ne l'écrivait.
+  assertEquals(conditionDEntree(lieuDepuis(ZONE) as Lieu), "Palier 2 exigé pour entrer");
+  assertEquals(
+    conditionDEntree(lieuDepuis({ ...ZONE, type: "ligue", palier: 3 }) as Lieu),
+    "Palier 3 exigé pour entrer",
+  );
+  //  UNE VILLE EST OUVERTE À TOUT LE MONDE, et un lieu sans palier
+  //  n'exige rien — on ne pose pas une condition qu'on ne connaît pas.
+  assertEquals(
+    conditionDEntree(
+      lieuDepuis({ ...ZONE, type: "ville", palier: undefined, forme: undefined }) as Lieu,
+    ),
+    "",
+  );
+  assertEquals(
+    conditionDEntree(lieuDepuis({ ...ZONE, type: "ligue", palier: undefined }) as Lieu),
+    "",
+  );
 });
 
 Deno.test("la clé de style n'a ni accent ni espace", () => {

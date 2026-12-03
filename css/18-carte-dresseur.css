@@ -228,6 +228,10 @@
   --rembourrage-case: var(--wm-espace-8, 8px);
   padding: var(--rembourrage-case);
   gap: var(--wm-espace-4, 4px);
+  /*  `overflow: hidden` RESTE, ET IL NE ROGNE PAS L'INFOBULLE : celle-ci
+      se place contre la LISTE (§ 4 bis), qui est au-dessus de la case
+      dans l'arbre. Un bloc absolu n'est pas découpé par un
+      `overflow` dont il ne dépend pas. */
   overflow: hidden;
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
@@ -396,6 +400,48 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--wm-bord-net, #d9c3b1) 55%, transparent);
   transform: scale(0.32);
+}
+
+/*  ── LA JAUGE DE CAPTURE ET DE RENCONTRE ──────────────────────────
+
+    « Mets la jauge de capture/rencontre. » — 3 décembre.
+
+    DEUX BARRES L'UNE SUR L'AUTRE : ce qui est attrapé a forcément été
+    croisé, donc les deux comptes ne s'additionnent pas. La pâle va
+    jusqu'à « vu », la pleine jusqu'à « attrapé », et la seconde se lit
+    DANS la première. Mises bout à bout, elles compteraient deux fois
+    le même pokémon. */
+#modernbb .wm-tcard__dex-jauge {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 8px;
+  margin: var(--wm-espace-8, 8px) 0 0;
+  border-radius: 999px;
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-tcard__dex-part {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /*  SUR NEUF CENT CINQUANTE-CINQ, UN POKÉMON NE FAIT PAS UN PIXEL.
+      Sans ce minimum, « j'en ai attrapé un » et « je n'en ai attrapé
+      aucun » se dessinent pareil — et c'est la seule chose que la
+      jauge a à dire au début. La barre n'est posée que si le compte
+      n'est pas nul, donc ce minimum ne ment jamais. */
+  min-width: 4px;
+  border-radius: 999px;
+}
+
+#modernbb .wm-tcard__dex-part--vues {
+  background: color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 28%,
+    transparent);
+}
+
+#modernbb .wm-tcard__dex-part--attrapees {
+  background: var(--wm-accent-primaire, #275e7a);
 }
 
 /*  ── LES LIGNES D'UNE CASE PASSENT DEVANT MODERNBB ────────────────
@@ -1419,6 +1465,7 @@
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   border-radius: var(--wm-rayon-sm, 6px);
   background: var(--wm-fond-terre, #f8eae1);
   aspect-ratio: 1;
@@ -1428,24 +1475,42 @@
 
 #modernbb .wm-tcard__dex-case img {
   width: 88%;
-  height: 88%;
+  /*  `!important`, POUR LA MÊME RAISON QUE LE SPRITE D'ÉQUIPE
+      cinquante lignes plus haut : ModernBB force `height: auto
+      !important` sur les images d'un message. Notre hauteur était
+      donc morte, l'image gardait ses proportions, et une case de
+      vingt-quatre carrés se retrouvait à trente-trois de haut —
+      « le sprite dépasse du cadre », 3 décembre. Mesuré sur la carte
+      de Jake : case 24 × 33, image 21 × 33, et toute la rangée
+      poussée avec. */
+  height: 88% !important;
+  /*  ET LA CASE NE SE LAISSE PLUS POUSSER : `aspect-ratio` donne la
+      hauteur, le contenu ne la reprend pas. */
+  max-height: 100%;
   image-rendering: pixelated;
   object-fit: contain;
 }
 
-/*  LA SILHOUETTE EST LE MÊME SPRITE, ÉTEINT PAR UN FILTRE. Repris du
-    carnet au pourcentage près (note 389:1146) : « pas de deuxième
-    image à produire, et ça marche sur les neuf cent cinquante-cinq
-    d'un coup ». Deux silhouettes différentes dans le même forum se
-    liraient comme deux états différents. */
-#modernbb .wm-tcard__dex-case--croise img {
+/*  ── LES TROIS ÉTATS, LES MÊMES QUE DANS LE CARNET ────────────────
+
+    « Afficher la silhouette de tous les pokémons avant qu'on les
+    rencontre. Rencontré : afficher le pokémon en noir et blanc, petite
+    opacité. Capturé : couleur, opaque. » — 3 décembre.
+
+    REPRIS DU CARNET AU POURCENTAGE PRÈS (note 389:1146) : deux
+    silhouettes différentes dans le même forum se liraient comme deux
+    états différents. */
+#modernbb .wm-tcard__dex-case--inconnu img {
   filter: brightness(0) opacity(0.28);
 }
 
-/*  UNE ESPÈCE JAMAIS CROISÉE NE MONTRE PAS SON SPRITE, même éteint :
-    une silhouette reconnaissable dirait à tout le forum ce qui reste à
-    trouver dans Rhode. Elle montre un point, et son numéro est dans
-    son `aria-label`. */
+#modernbb .wm-tcard__dex-case--croise img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/*  Le fond pâle reste, et il sert au repli : quand le dépôt des
+    sprites n'a pas répondu, la case montre un point. */
 #modernbb .wm-tcard__dex-case--inconnu {
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }

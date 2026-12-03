@@ -237,8 +237,35 @@ export function merDepuis(brut: unknown): Mer | null {
  *  trois endroits où la couleur, seule, laisserait quelqu'un dehors. */
 export function familleDe(lieu: Lieu): string {
   if (lieu.type === "ville") return "Ville";
+  //  LA LIGUE RESTE « LIGUE », MÊME AVEC UN PALIER. Mont Bataille en a
+  //  un depuis le 3 décembre — « il faut valider le palier 3 pour y
+  //  accéder » —, et l'y écrire ici ferait une CINQUIÈME famille dans
+  //  la légende, pour un seul lieu. Le harnais l'a dit tout de suite.
+  //  La condition se lit dans le panneau, par `conditionDEntree`.
   if (lieu.type === "ligue") return "Ligue";
   return `Palier ${lieu.palier ?? "?"}`;
+}
+
+/** Ce qu'il faut avoir pour entrer. Chaîne vide quand il n'y a rien à
+ *  demander — une ville est ouverte à tout le monde.
+ *
+ *  « Mont Bataille : il faut valider le palier 3 pour y accéder. Mais
+ *  ça ne change rien. » — 3 décembre. Ça ne changeait rien parce que
+ *  rien ne le DISAIT : le palier était dans la donnée des zones, la
+ *  couleur le peignait, et aucun écran n'écrivait la condition.
+ *
+ *  ── CE QUE CETTE PHRASE EST, ET CE QU'ELLE N'EST PAS ───────────────
+ *
+ *  C'est la RÈGLE, écrite là où on la lit. Ce n'est pas la SERRURE :
+ *  la porte d'un forum est une permission de groupe de Forumactif, qui
+ *  se règle dans le panneau d'administration et que rien, dans ce
+ *  dépôt, ne peut poser à sa place. Les deux doivent dire la même
+ *  chose ; celle-ci rend l'écart visible au lieu de le laisser muet. */
+export function conditionDEntree(lieu: Lieu): string {
+  if (lieu.type === "ville") return "";
+  const p = lieu.palier;
+  if (p === undefined || p === null) return "";
+  return `Palier ${p} exigé pour entrer`;
 }
 
 /** La clé de style que la feuille 16 utilise, en `data-wm-famille`.

@@ -310,6 +310,31 @@
    · aucune requête réseau : pas d'`@import`, pas d'`url()`.
    ════════════════════════════════════════════════════════════════════ */
 
+/* ── 0 · `hidden` veut dire caché ─────────────────────────────────── */
+
+/*  LE PIÈGE LE PLUS COÛTEUX DE TOUTE LA FEUILLE, et il a été payé sept
+    fois : `[hidden] { display: none }` vit dans la feuille DU
+    NAVIGATEUR, où sa priorité est la plus basse qui existe. La moindre
+    règle à nous — `#modernbb .machin { display: grid }` — la bat, et
+    l'élément reste à l'écran avec son attribut `hidden` posé dessus.
+
+    Le script, lui, croit l'avoir caché. Rien ne se plaint, rien ne
+    s'écrit dans la console : le panneau s'ouvre et ne se referme plus.
+    C'est exactement ce qui est arrivé au Pokédex de la Trainer Card,
+    le 3 décembre — « quand je l'ouvre, je n'arrive plus à le
+    refermer ».
+
+    On le règle UNE FOIS, ici, pour tout le forum. Le `!important` est
+    nécessaire : sans lui, la règle la plus spécifique gagne encore, et
+    c'est toujours celle du composant.
+
+    CE QUE ÇA N'EMPÊCHE PAS : `hidden="until-found"`, que le navigateur
+    retire tout seul quand la recherche de page trouve dedans — il
+    enlève l'attribut, donc la règle ne s'applique plus. */
+#modernbb [hidden] {
+  display: none !important;
+}
+
 /* ── 1 · la page ──────────────────────────────────────────────────── */
 
 /*  Famille, couleur et fond, mais SURTOUT PAS la taille : voir le piège
@@ -25283,6 +25308,25 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 /*  Les niveaux recommandés sont un CHIFFRE : ils prennent Fraunces,
     comme les compteurs des lignes de forum. */
+/*  ── LA CONDITION D'ENTRÉE ─────────────────────────────────────────
+
+    « Mont Bataille : il faut valider le palier 3 pour y accéder. Mais
+    ça ne change rien. » — 3 décembre. Elle s'écrit sous le niveau, en
+    petites capitales : c'est une RÈGLE, pas une description, et elle
+    doit se distinguer de la phrase qui raconte le lieu.
+
+    PAS DE CADENAS EN IMAGE : le mot « exigé » se lit à voix haute et
+    ne demande pas de deviner une icône. */
+#modernbb .wm-carte__condition {
+  margin: var(--wm-espace-6, 6px) 0 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
 #modernbb .wm-carte__panneau-niveau {
   margin: 0;
   flex: none;
@@ -26848,6 +26892,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   --rembourrage-case: var(--wm-espace-8, 8px);
   padding: var(--rembourrage-case);
   gap: var(--wm-espace-4, 4px);
+  /*  `overflow: hidden` RESTE, ET IL NE ROGNE PAS L'INFOBULLE : celle-ci
+      se place contre la LISTE (§ 4 bis), qui est au-dessus de la case
+      dans l'arbre. Un bloc absolu n'est pas découpé par un
+      `overflow` dont il ne dépend pas. */
   overflow: hidden;
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
@@ -27016,6 +27064,48 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   border-radius: 999px;
   background: color-mix(in srgb, var(--wm-bord-net, #d9c3b1) 55%, transparent);
   transform: scale(0.32);
+}
+
+/*  ── LA JAUGE DE CAPTURE ET DE RENCONTRE ──────────────────────────
+
+    « Mets la jauge de capture/rencontre. » — 3 décembre.
+
+    DEUX BARRES L'UNE SUR L'AUTRE : ce qui est attrapé a forcément été
+    croisé, donc les deux comptes ne s'additionnent pas. La pâle va
+    jusqu'à « vu », la pleine jusqu'à « attrapé », et la seconde se lit
+    DANS la première. Mises bout à bout, elles compteraient deux fois
+    le même pokémon. */
+#modernbb .wm-tcard__dex-jauge {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 8px;
+  margin: var(--wm-espace-8, 8px) 0 0;
+  border-radius: 999px;
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-tcard__dex-part {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /*  SUR NEUF CENT CINQUANTE-CINQ, UN POKÉMON NE FAIT PAS UN PIXEL.
+      Sans ce minimum, « j'en ai attrapé un » et « je n'en ai attrapé
+      aucun » se dessinent pareil — et c'est la seule chose que la
+      jauge a à dire au début. La barre n'est posée que si le compte
+      n'est pas nul, donc ce minimum ne ment jamais. */
+  min-width: 4px;
+  border-radius: 999px;
+}
+
+#modernbb .wm-tcard__dex-part--vues {
+  background: color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 28%,
+    transparent);
+}
+
+#modernbb .wm-tcard__dex-part--attrapees {
+  background: var(--wm-accent-primaire, #275e7a);
 }
 
 /*  ── LES LIGNES D'UNE CASE PASSENT DEVANT MODERNBB ────────────────
@@ -28039,6 +28129,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   box-sizing: border-box;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   border-radius: var(--wm-rayon-sm, 6px);
   background: var(--wm-fond-terre, #f8eae1);
   aspect-ratio: 1;
@@ -28048,24 +28139,42 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-tcard__dex-case img {
   width: 88%;
-  height: 88%;
+  /*  `!important`, POUR LA MÊME RAISON QUE LE SPRITE D'ÉQUIPE
+      cinquante lignes plus haut : ModernBB force `height: auto
+      !important` sur les images d'un message. Notre hauteur était
+      donc morte, l'image gardait ses proportions, et une case de
+      vingt-quatre carrés se retrouvait à trente-trois de haut —
+      « le sprite dépasse du cadre », 3 décembre. Mesuré sur la carte
+      de Jake : case 24 × 33, image 21 × 33, et toute la rangée
+      poussée avec. */
+  height: 88% !important;
+  /*  ET LA CASE NE SE LAISSE PLUS POUSSER : `aspect-ratio` donne la
+      hauteur, le contenu ne la reprend pas. */
+  max-height: 100%;
   image-rendering: pixelated;
   object-fit: contain;
 }
 
-/*  LA SILHOUETTE EST LE MÊME SPRITE, ÉTEINT PAR UN FILTRE. Repris du
-    carnet au pourcentage près (note 389:1146) : « pas de deuxième
-    image à produire, et ça marche sur les neuf cent cinquante-cinq
-    d'un coup ». Deux silhouettes différentes dans le même forum se
-    liraient comme deux états différents. */
-#modernbb .wm-tcard__dex-case--croise img {
+/*  ── LES TROIS ÉTATS, LES MÊMES QUE DANS LE CARNET ────────────────
+
+    « Afficher la silhouette de tous les pokémons avant qu'on les
+    rencontre. Rencontré : afficher le pokémon en noir et blanc, petite
+    opacité. Capturé : couleur, opaque. » — 3 décembre.
+
+    REPRIS DU CARNET AU POURCENTAGE PRÈS (note 389:1146) : deux
+    silhouettes différentes dans le même forum se liraient comme deux
+    états différents. */
+#modernbb .wm-tcard__dex-case--inconnu img {
   filter: brightness(0) opacity(0.28);
 }
 
-/*  UNE ESPÈCE JAMAIS CROISÉE NE MONTRE PAS SON SPRITE, même éteint :
-    une silhouette reconnaissable dirait à tout le forum ce qui reste à
-    trouver dans Rhode. Elle montre un point, et son numéro est dans
-    son `aria-label`. */
+#modernbb .wm-tcard__dex-case--croise img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/*  Le fond pâle reste, et il sert au repli : quand le dépôt des
+    sprites n'a pas répondu, la case montre un point. */
 #modernbb .wm-tcard__dex-case--inconnu {
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
@@ -29268,16 +29377,35 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   object-fit: contain;
 }
 
-/*  LA SILHOUETTE EST LE MÊME SPRITE, éteint par un filtre. « Pas de
-    deuxième image à produire, et ça marche sur les neuf cent
-    trente-trois d'un coup » (note 389:1146). */
-#modernbb .wm-carnet__case--croise img {
+/*  ── LES TROIS ÉTATS, TROIS DESSINS ────────────────────────────────
+
+    « Afficher la silhouette de tous les pokémons avant qu'on les
+    rencontre. Rencontré : afficher le pokémon en noir et blanc, petite
+    opacité. Capturé : couleur, opaque. » — 3 décembre.
+
+    C'EST LE MÊME SPRITE DANS LES TROIS CAS, éteint plus ou moins :
+    « pas de deuxième image à produire, et ça marche sur les neuf cent
+    trente-trois d'un coup » (note 389:1146). Et les trois se
+    distinguent SANS la couleur — ombre pleine, gris pâle, couleur —
+    donc aussi pour qui ne la voit pas.
+
+    JAMAIS CROISÉE : une ombre. C'était un point d'interrogation
+    jusqu'au 3 décembre, pour ne pas montrer ce qui restait à trouver.
+    L'argument ne tenait pas : la liste des espèces de Rhode est un
+    fichier public du dépôt, que cette page télécharge elle-même. */
+#modernbb .wm-carnet__case--inconnu img {
   filter: brightness(0) opacity(0.28);
 }
 
-/*  UNE ESPÈCE INCONNUE NE MONTRE PAS SON SPRITE DU TOUT, même éteint :
-    une silhouette reconnaissable dirait ce que le joueur n'a pas
-    encore croisé. Elle montre un point d'interrogation. */
+/*  CROISÉE : le pokémon en noir et blanc, à faible opacité. On le
+    reconnaît, on voit qu'il n'est pas à soi. */
+#modernbb .wm-carnet__case--croise img {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+/*  Le repli, quand le dépôt des sprites n'a pas répondu : la case
+    garde son point d'interrogation, et il faut qu'il se lise. */
 #modernbb .wm-carnet__case--inconnu {
   color: var(--wm-texte-pale, #69564c);
   font-size: var(--wm-taille-titre-carte, 16px);

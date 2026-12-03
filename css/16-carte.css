@@ -660,6 +660,25 @@
 
 /*  Les niveaux recommandés sont un CHIFFRE : ils prennent Fraunces,
     comme les compteurs des lignes de forum. */
+/*  ── LA CONDITION D'ENTRÉE ─────────────────────────────────────────
+
+    « Mont Bataille : il faut valider le palier 3 pour y accéder. Mais
+    ça ne change rien. » — 3 décembre. Elle s'écrit sous le niveau, en
+    petites capitales : c'est une RÈGLE, pas une description, et elle
+    doit se distinguer de la phrase qui raconte le lieu.
+
+    PAS DE CADENAS EN IMAGE : le mot « exigé » se lit à voix haute et
+    ne demande pas de deviner une icône. */
+#modernbb .wm-carte__condition {
+  margin: var(--wm-espace-6, 6px) 0 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
 #modernbb .wm-carte__panneau-niveau {
   margin: 0;
   flex: none;
