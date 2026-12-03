@@ -5498,6 +5498,87 @@ html:has(body.wm-sombre) {
   line-height: var(--wm-interligne-carte, 1.25);
 }
 
+/*  ── LES IMAGES DU MODULE, COMME CELLES DU MESSAGE POSTÉ ──────────
+
+    « c'est ici que je voulais tous les sprites » — 3 décembre, en
+    pointant `wm-bilan__colonnes`. Les deux autres endroits qui disent
+    la même chose les avaient déjà.
+
+    LES MESURES SONT CELLES DU BILAN POSTÉ, au pixel : 92 de large et
+    56 de sprite pour une prise, 76 et 32 pour un objet. Un même gain
+    lu au-dessus du sujet puis dans le message de clôture ne doit pas
+    changer de taille en chemin.
+
+    PAS DE `!important` ICI, à la différence du message posté : ce
+    module est inséré AVANT le premier message, donc hors du corps où
+    ModernBB force `height: auto` sur les images. */
+#modernbb .wm-bilan__prises,
+#modernbb .wm-bilan__objets {
+  display: flex;
+  margin: 0 0 var(--wm-espace-10, 10px);
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilan__prise,
+#modernbb .wm-bilan__objet {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--wm-espace-8, 8px);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  text-align: center;
+}
+
+#modernbb .wm-bilan__prise {
+  width: 92px;
+}
+
+#modernbb .wm-bilan__objet {
+  width: 76px;
+  padding: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilan__sprite {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: scale-down;
+  image-rendering: pixelated;
+}
+
+#modernbb .wm-bilan__objet-image {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+#modernbb .wm-bilan__nom,
+#modernbb .wm-bilan__objet-nom {
+  max-width: 100%;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-bilan__legende,
+#modernbb .wm-bilan__objet-dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
 /*  Les mêmes paires étiquette/valeur que le message posté à la clôture.
     Une `dl` parce que c'en est une : l'étiquette définit la valeur. */
 #modernbb .wm-bilan__rubriques {
@@ -19499,10 +19580,30 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: var(--wm-interligne-etiquette, 1.3);
 }
 
-/*  Sauf quand il n'y a pas d'adresse : ce n'est plus un lien, donc
-    plus le bleu des liens. Le module pose alors un `<span>`. */
+/*  ── SANS ADRESSE, C'EST DU TEXTE — ET ÇA SE LIT COMME DU TEXTE ───
+
+    « Ne pas mettre le texte en noir et en gras mais plutôt en normal
+    marron. Et mettre en avant certaines infos des paragraphes. » —
+    3 décembre.
+
+    LE GRAS VENAIT DU TITRE DE NOUVELLE, et il avait un sens tant
+    qu'une actualité tenait en une ligne cliquable. Les actualités
+    d'aujourd'hui sont l'histoire du forum : un paragraphe entier en
+    gras et en encre noire n'a plus de hiérarchie du tout — tout
+    ressort, donc rien.
+
+    `texte-corps` ET POIDS NORMAL pour le paragraphe, et le gras est
+    rendu à ce qu'elle choisit d'entourer de `**` dans le fichier.
+    C'est le seul moyen honnête : deviner les mots importants d'un
+    texte qui n'est pas de nous, c'est l'écrire à sa place. */
 #modernbb span.wm-news__titre {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+#modernbb .wm-news__fort {
   color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
 #modernbb .wm-news__categorie {
@@ -21084,10 +21185,28 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     ON VISE DONC TOUTE MENTION D'UN MESSAGE. `fond-douce` et
     `texte-corps` sont des jetons, donc la pastille suit le thème
     clair comme le sombre. */
+/*  ── ET UN FILET, PARCE QUE LE FOND NE SUFFIT PAS ─────────────────
+
+    « quand on tag dans une fiche, comme le fond est le même, ce n'est
+    pas visible » — 3 décembre, sur t1023.
+
+    C'était vrai, et c'était prévisible : la pastille se donnait
+    `fond-douce`, et l'état civil d'une fiche de présentation est un
+    panneau `fond-douce` lui aussi. Un fond sur un fond identique
+    n'est pas un fond.
+
+    LE FILET NE DÉPEND D'AUCUN VOISIN. Un fond ne se lit que par
+    contraste avec ce qu'il y a derrière — donc il peut toujours
+    tomber sur son jumeau quelque part. Un contour, lui, dessine la
+    pastille où qu'elle soit posée, et il coûte un pixel.
+
+    LE FOND RESTE : là où il se voit, les deux ensemble valent mieux
+    que l'un des deux. */
 #modernbb .postbody a.mentiontag,
 #modernbb .wm-mj__dit a.mentiontag,
 #modernbb .wm-tag a.mentiontag {
   padding: 1px var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-sm, 6px);
   background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-texte-corps, #4e3b30);
@@ -21161,9 +21280,29 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: 1.55;
 }
 
+/*  ── LES DEUX CASES FONT LA MÊME HAUTEUR ─────────────────────────
+
+    « Et les cards des pokémons doivent faire la même hauteur. Et
+    l'image du pokémon doit être collée en bas. » — 3 décembre.
+
+    LA CAUSE ÉTAIT `align-items: center`. Chaque case se taillait sur
+    son propre contenu, et son contenu le plus haut est le SPRITE,
+    dont la hauteur naturelle change d'une espèce à l'autre : les
+    sprites de PokéAPI sont rognés au plus près de la bête. Mesuré sur
+    t1020 : Tiboudet 133 px, Absol 147. Deux cases côte à côte qui ne
+    s'alignent ni en haut ni en bas.
+
+    `stretch` LES MET À LA HAUTEUR DE LA PLUS HAUTE, et le sprite,
+    qui est déjà en `align-self: stretch`, suit. Son
+    `object-position: bottom` était là depuis le début — il ne servait
+    à rien tant que sa case épousait l'image. Les deux bêtes sont
+    maintenant posées sur la même ligne de sol.
+
+    EN CSS, DONC RÉTROACTIF : les combats déjà postés se rangent sans
+    être recollés. */
 #modernbb .wm-combat__duel {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   flex-wrap: wrap;
   gap: var(--wm-espace-8, 8px);
@@ -21351,9 +21490,23 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     Les quatre rangées étaient en `auto` : elles absorbaient la
     hauteur libre de la case. `min-content` les taille sur leur
     contenu, et `row-gap` décide seul de l'air entre elles — six
-    pixels, le même écart que dans la carte de dresseur. */
+    pixels, le même écart que dans la carte de dresseur.
+
+    LA QUATRIÈME FAIT EXCEPTION DEPUIS LE 3 DÉCEMBRE. Une fois les
+    deux cases mises à la même hauteur, le groupe de rangées restait
+    centré dans la case — donc le sprite, qui couvre les quatre,
+    gardait la hauteur de SON texte et les deux cadres ne faisaient
+    toujours pas la même taille. Mesuré : 115 contre 129 dans deux
+    cases de 147.
+
+    `1fr` SUR LA DERNIÈRE donne le mou à la ligne des PV, celle qui
+    peut s'étirer sans rien déranger. Les trois premières — nom,
+    niveau, types — restent serrées sur leur contenu, le sprite fait
+    enfin toute la hauteur, et les deux bêtes se posent sur la même
+    ligne de sol. */
 #modernbb .wm-combat__camp {
-  grid-template-rows: repeat(4, min-content);
+  align-content: stretch;
+  grid-template-rows: repeat(3, min-content) 1fr;
   row-gap: var(--wm-espace-6, 6px);
 }
 
@@ -21561,6 +21714,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     aux deux cases. */
 #modernbb .wm-combat__contre {
   margin: 0;
+  /*  `center` CONTRE LE `stretch` DU DUEL : le mot « CONTRE » est un
+      séparateur, pas une case. Étiré, il se collerait en haut de la
+      rangée au lieu de tenir entre les deux bêtes. */
+  align-self: center;
   flex: 0 0 auto;
   color: var(--wm-texte-pale, #69564c);
   font-size: var(--wm-taille-surtitre, 10.5px);
@@ -22694,9 +22851,29 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
+/*  ── LE PIED COLLE AU BAS DE SA CARTE ────────────────────────────
+
+    « Le bouton "toutes les annonces" : le mettre en bas à droite. » —
+    3 décembre. À droite, il l'était ; en bas, non : il suivait la
+    dernière ligne de la liste, donc il flottait au milieu dès que la
+    carte voisine était plus haute.
+
+    `margin-top: auto` dans une carte en colonne le pousse contre le
+    bas, quelle que soit la hauteur que la rangée impose. */
+#modernbb .wm-accueil__actus .wm-accueil__carte {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
 #modernbb .wm-accueil__pied {
   margin: var(--wm-espace-8, 8px) 0 0;
   text-align: right;
+}
+
+#modernbb .wm-accueil__actus .wm-accueil__pied {
+  margin-top: auto;
+  padding-top: var(--wm-espace-8, 8px);
 }
 
 #modernbb .wm-accueil__lien {
@@ -24359,12 +24536,30 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     haut de l'écran pendant que la barre, elle, grandissait. La barre est
     maintenant `relative`, et eux s'étirent sur toute sa hauteur pour se
     centrer avec le titre. */
+/*  ── UN CARRÉ, PAS UNE BANDE EN HAUTEUR ──────────────────────────
+
+    « le fond est pas un petit carré, c'est un rectangle en hauteur
+    sans padding, c'est pas propre. Pareil pour la flèche de retour. »
+    — 3 décembre.
+
+    LA CAUSE ÉTAIT `top: 0; bottom: 0; height: auto` : le bouton
+    s'étirait sur toute la hauteur de la barre, et son fond de survol
+    avec lui. Sans rembourrage horizontal, il ne faisait que la
+    largeur du glyphe — d'où la bande verticale.
+
+    UNE CIBLE CARRÉE, centrée dans la barre : 36 de côté, la même
+    mesure que les petits boutons ronds du forum. */
 #modernbb #FAM .FAM-toolbar-button {
-  top: 0;
-  bottom: 0;
+  box-sizing: border-box;
+  top: 50%;
+  bottom: auto;
   display: flex;
-  height: auto;
+  width: 36px;
+  height: 36px;
   align-items: center;
+  justify-content: center;
+  padding: 0;
+  transform: translateY(-50%);
   border-radius: var(--wm-rayon-md, 8px);
   color: var(--wm-accent-primaire, #275e7a);
 }
@@ -24411,17 +24606,35 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     l'onglet actif prend l'accent plein. Un seul élément coloré dans la
     bande, et c'est celui qu'on cherche. Le filet du bas reste : il dit
     où la bande s'arrête. */
+/*  ── LA LIGNE DU BAS TRAVERSE TOUTE LA BANDE ─────────────────────
+
+    « la ligne bottom ne prend pas toute la longueur » — 3 décembre.
+    `#FAM-tabs` ne mesure que ses onglets : un seul onglet ouvert, et
+    le filet s'arrête au bout de son nom. C'est le conteneur qui tient
+    la largeur — il porte aussi le « + » du bout —, donc c'est lui qui
+    porte le trait. */
 #modernbb #FAM #FAM-tabs {
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  border-bottom: 0;
   background: transparent;
 }
 
+/*  ── ET LES ONGLETS RESPIRENT ────────────────────────────────────
+
+    « Ajoute un padding left et right ainsi qu'un margin left et
+    right. » Le nom touchait les deux bords de sa pastille, et deux
+    onglets voisins se touchaient l'un l'autre. */
 #modernbb #FAM .FAM-tab {
+  margin: 0 var(--wm-espace-4, 4px);
+  padding: 0 var(--wm-espace-12, 12px);
   border: 0;
   border-radius: var(--wm-rayon-md, 8px) var(--wm-rayon-md, 8px) 0 0;
   background: transparent;
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb #FAM .FAM-tab:first-child {
+  margin-left: 0;
 }
 
 #modernbb #FAM .FAM-tab:hover {
@@ -24512,7 +24725,20 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     du bas sur elle se confondrait avec lui. */
 #modernbb #FAM #FAM-tab-container {
   margin-top: var(--wm-espace-16, 16px);
-  border-bottom: 0;
+  /*  ── LE FILET EST PORTÉ ICI, ET PAS PAR `#FAM-tabs` ────────────
+
+      « la ligne bottom ne prend pas toute la longueur » —
+      3 décembre. `#FAM-tabs` ne mesure que ses onglets : un seul
+      onglet ouvert, et le trait s'arrête au bout de son nom. Le
+      conteneur, lui, tient la largeur — il porte aussi le « + » du
+      bout.
+
+      ET IL EST ÉCRIT ICI PLUTÔT QUE PLUS HAUT parce que cette règle
+      est la DERNIÈRE à parler du conteneur : une première version
+      posait le filet au §4 et celle-ci le remettait à zéro deux
+      cents lignes plus bas. Le harnais l'a vu tout de suite —
+      `portee: false` — là où l'oeil aurait conclu que FAM gagnait. */
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
 }
 
 /*  Le rembourrage de Cedar Cove, qui remplace les cloisons. Celui de la
@@ -24656,6 +24882,117 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     lit plus. */
 #modernbb #FAM .FAM-my-msg {
   background: var(--wm-fond-douce, #f3e1d2);
+}
+
+/*  ── MES MESSAGES À DROITE, CEUX DES AUTRES À GAUCHE ─────────────
+
+    « Est-ce qu'on peut mettre la réponse de l'autre personne à gauche
+    et mes réponses à droite ? » — 3 décembre.
+
+    LA FEUILLE LE FAISAIT DÉJÀ POUR `.FAM-my-msg`, ET ÇA N'A JAMAIS
+    SERVI : dans la vue « sujet », FAM n'écrit pas cette classe. Un
+    message à moi s'y écrit comme celui d'un autre, à l'identifiant
+    près. C'est `module-messenger.ts` qui reconnaît les siens, par
+    l'adresse de l'auteur, et pose `data-wm-mien`.
+
+    LES DEUX SÉLECTEURS COHABITENT : `.FAM-my-msg` reste vrai dans la
+    vue « chat », où FAM le pose vraiment. */
+#modernbb #FAM .FAM-msg[data-wm-mien] {
+  flex-direction: row-reverse;
+}
+
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-box {
+  align-items: flex-end;
+  text-align: right;
+}
+
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-content {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  LA POINTE DE LA BULLE CHANGE DE CÔTÉ AVEC ELLE. Sans ça, elle
+    reste à gauche et désigne le vide. */
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-content::before {
+  right: auto;
+  left: 100%;
+  transform: scaleX(-1);
+}
+
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-actions,
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-name {
+  justify-content: flex-end;
+}
+
+/*  ── LE BOUTON DEVIENT UNE CROIX ─────────────────────────────────
+
+    « Quand le messenger est ouvert, changer l'icône par une croix
+    pour fermer. » `module-messenger.ts` recopie l'état du tiroir sur
+    le bouton ; la feuille change le glyphe.
+
+    ON MASQUE L'ICÔNE DE FAM ET ON DESSINE LA NÔTRE : le `<i>` du
+    greffon porte sa propre police d'icônes, qu'on ne peut pas
+    réécrire de l'extérieur. Deux traits en `::before` suffisent, et
+    ils ne dépendent d'aucune police. */
+/*  ── ET IL SORT DE DEVANT LE TIROIR ──────────────────────────────
+
+    « Le bouton reste où il est et il passe par dessus les infos donc
+    certaines infos ne sont pas lisibles. » — 3 décembre.
+
+    LE TIROIR S'OUVRE À GAUCHE, 560 de large, et le bouton est posé à
+    16 du bord gauche : ouvert, il tombe donc sur la barre de saisie
+    du tiroir et masque le trombone et l'émoji.
+
+    IL SE RANGE AU BORD DROIT DU TIROIR, toujours visible, toujours au
+    même endroit vertical, et ne couvre plus rien. `max()` le ramène
+    dans l'écran sur un téléphone, où le tiroir prend toute la
+    largeur : il revient alors à 16 du bord droit de l'écran.
+
+    ON NE LE CACHE PAS : c'est lui qui ferme, maintenant qu'il porte
+    une croix. Un bouton de fermeture invisible n'en est pas un. */
+#modernbb #FAM-button[data-wm-ouvert="oui"],
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"] {
+  left: auto;
+  right: max(var(--wm-espace-16, 16px), calc(100vw - 560px + var(--wm-espace-16, 16px)));
+}
+
+#modernbb #FAM-button[data-wm-ouvert="oui"] i,
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"] i {
+  visibility: hidden;
+}
+
+#modernbb #FAM-button[data-wm-ouvert="oui"]::before,
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transform: rotate(45deg);
+}
+
+#modernbb #FAM-button[data-wm-ouvert="oui"]::after,
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"]::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transform: rotate(-45deg);
+}
+
+/*  ── LES IMAGES NE SE DÉFORMENT PLUS ─────────────────────────────
+
+    « Certaines images sont déformées aussi. » FAM pose une largeur et
+    une hauteur sur les avatars sans dire quoi faire d'une image qui
+    n'est pas carrée — elle est alors écrasée. `cover` la recadre au
+    lieu de l'aplatir, et la règle vaut aussi pour les images collées
+    dans un message, qui elles ne doivent QUE ne pas déborder. */
+#modernbb #FAM .FAM-msg-text img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 #modernbb #FAM .FAM-msg-avatar img {
@@ -24978,11 +25315,28 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     donne `width: calc(100% - 120px)` — les trois boutons de 40 — et un
     filet à gauche en guise de séparation. En rangée flex il prend ce
     qui reste, et les 120 écrits en dur disparaissent avec. */
+/*  ── ELLE FAIT LA HAUTEUR DES BOUTONS, PAS PLUS ──────────────────
+
+    « Ce bloc là est trop haut : il doit avoir la même hauteur que les
+    boutons. » — 3 décembre.
+
+    LE COMPTE Y ÉTAIT PRESQUE ET C'EST CE QUI TROMPE : le champ
+    faisait bien les 44 de la cible tactile, mais la BOÎTE qui le
+    porte ajoutait son filet d'un pixel en haut et en bas. Quarante-
+    six contre quarante-quatre : assez pour que la barre ne s'aligne
+    pas, trop peu pour qu'on voie pourquoi.
+
+    `box-sizing: border-box` ET UNE HAUTEUR FERME règlent les deux
+    d'un coup : le filet rentre dans la hauteur, et le champ n'a plus
+    à la deviner. */
 #modernbb #FAM #FAM-msg-container {
+  box-sizing: border-box;
+  display: flex;
   width: auto;
-  height: auto;
+  height: var(--wm-cible-tactile, 44px);
   min-width: 0;
   flex: 1 1 auto;
+  align-items: stretch;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface, #fffbf7);
@@ -24998,8 +25352,15 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb #FAM #FAM-msg {
-  height: var(--wm-cible-tactile, 44px);
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  /*  LE REMBOURRAGE VERTICAL SUIT LA HAUTEUR : douze en haut et en
+      bas sur quarante-deux de dedans ne laissaient pas de quoi
+      centrer une ligne de 11,5 px. */
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  resize: none;
   background: transparent;
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
@@ -46155,9 +46516,30 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     ce lien ? » C'est un `<dialog>`, donc le navigateur fait le fond,
     le piège du clavier et la touche Échap ; la feuille ne fait que
     l'habiller comme le reste du forum. */
+/*  ── ELLE SE CENTRE, ET IL FAUT L'ÉCRIRE ──────────────────────────
+
+    « tu peux centrer ce bloc de dialogue dans le cadre ? » —
+    3 décembre.
+
+    UN `<dialog>` OUVERT EN MODAL EST CENTRÉ PAR LE NAVIGATEUR, avec
+    `position: fixed; inset: 0; margin: auto`. Le défaut vient de la
+    feuille du forum : ModernBB pose des marges sur à peu près tout ce
+    qui vit dans `#modernbb`, et il suffit qu'une seule attrape ce
+    nœud pour que le `margin: auto` du navigateur saute — la boîte
+    retombe alors en haut à gauche de son cadre.
+
+    ON LE REPOSE DONC NOUS-MÊMES, au lieu de compter sur un défaut que
+    la page d'à côté peut défaire. `height: fit-content` est ce qui
+    fait marcher le centrage vertical : sans hauteur définie, `auto`
+    en haut et en bas ne partage rien. */
 #modernbb .wmp-form__confirme {
   box-sizing: border-box;
+  position: fixed;
+  inset: 0;
   width: min(380px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  margin: auto;
   padding: var(--wm-espace-20, 20px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);

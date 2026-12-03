@@ -430,12 +430,30 @@
     haut de l'écran pendant que la barre, elle, grandissait. La barre est
     maintenant `relative`, et eux s'étirent sur toute sa hauteur pour se
     centrer avec le titre. */
+/*  ── UN CARRÉ, PAS UNE BANDE EN HAUTEUR ──────────────────────────
+
+    « le fond est pas un petit carré, c'est un rectangle en hauteur
+    sans padding, c'est pas propre. Pareil pour la flèche de retour. »
+    — 3 décembre.
+
+    LA CAUSE ÉTAIT `top: 0; bottom: 0; height: auto` : le bouton
+    s'étirait sur toute la hauteur de la barre, et son fond de survol
+    avec lui. Sans rembourrage horizontal, il ne faisait que la
+    largeur du glyphe — d'où la bande verticale.
+
+    UNE CIBLE CARRÉE, centrée dans la barre : 36 de côté, la même
+    mesure que les petits boutons ronds du forum. */
 #modernbb #FAM .FAM-toolbar-button {
-  top: 0;
-  bottom: 0;
+  box-sizing: border-box;
+  top: 50%;
+  bottom: auto;
   display: flex;
-  height: auto;
+  width: 36px;
+  height: 36px;
   align-items: center;
+  justify-content: center;
+  padding: 0;
+  transform: translateY(-50%);
   border-radius: var(--wm-rayon-md, 8px);
   color: var(--wm-accent-primaire, #275e7a);
 }
@@ -482,17 +500,35 @@
     l'onglet actif prend l'accent plein. Un seul élément coloré dans la
     bande, et c'est celui qu'on cherche. Le filet du bas reste : il dit
     où la bande s'arrête. */
+/*  ── LA LIGNE DU BAS TRAVERSE TOUTE LA BANDE ─────────────────────
+
+    « la ligne bottom ne prend pas toute la longueur » — 3 décembre.
+    `#FAM-tabs` ne mesure que ses onglets : un seul onglet ouvert, et
+    le filet s'arrête au bout de son nom. C'est le conteneur qui tient
+    la largeur — il porte aussi le « + » du bout —, donc c'est lui qui
+    porte le trait. */
 #modernbb #FAM #FAM-tabs {
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  border-bottom: 0;
   background: transparent;
 }
 
+/*  ── ET LES ONGLETS RESPIRENT ────────────────────────────────────
+
+    « Ajoute un padding left et right ainsi qu'un margin left et
+    right. » Le nom touchait les deux bords de sa pastille, et deux
+    onglets voisins se touchaient l'un l'autre. */
 #modernbb #FAM .FAM-tab {
+  margin: 0 var(--wm-espace-4, 4px);
+  padding: 0 var(--wm-espace-12, 12px);
   border: 0;
   border-radius: var(--wm-rayon-md, 8px) var(--wm-rayon-md, 8px) 0 0;
   background: transparent;
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb #FAM .FAM-tab:first-child {
+  margin-left: 0;
 }
 
 #modernbb #FAM .FAM-tab:hover {
@@ -583,7 +619,20 @@
     du bas sur elle se confondrait avec lui. */
 #modernbb #FAM #FAM-tab-container {
   margin-top: var(--wm-espace-16, 16px);
-  border-bottom: 0;
+  /*  ── LE FILET EST PORTÉ ICI, ET PAS PAR `#FAM-tabs` ────────────
+
+      « la ligne bottom ne prend pas toute la longueur » —
+      3 décembre. `#FAM-tabs` ne mesure que ses onglets : un seul
+      onglet ouvert, et le trait s'arrête au bout de son nom. Le
+      conteneur, lui, tient la largeur — il porte aussi le « + » du
+      bout.
+
+      ET IL EST ÉCRIT ICI PLUTÔT QUE PLUS HAUT parce que cette règle
+      est la DERNIÈRE à parler du conteneur : une première version
+      posait le filet au §4 et celle-ci le remettait à zéro deux
+      cents lignes plus bas. Le harnais l'a vu tout de suite —
+      `portee: false` — là où l'oeil aurait conclu que FAM gagnait. */
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
 }
 
 /*  Le rembourrage de Cedar Cove, qui remplace les cloisons. Celui de la
@@ -727,6 +776,117 @@
     lit plus. */
 #modernbb #FAM .FAM-my-msg {
   background: var(--wm-fond-douce, #f3e1d2);
+}
+
+/*  ── MES MESSAGES À DROITE, CEUX DES AUTRES À GAUCHE ─────────────
+
+    « Est-ce qu'on peut mettre la réponse de l'autre personne à gauche
+    et mes réponses à droite ? » — 3 décembre.
+
+    LA FEUILLE LE FAISAIT DÉJÀ POUR `.FAM-my-msg`, ET ÇA N'A JAMAIS
+    SERVI : dans la vue « sujet », FAM n'écrit pas cette classe. Un
+    message à moi s'y écrit comme celui d'un autre, à l'identifiant
+    près. C'est `module-messenger.ts` qui reconnaît les siens, par
+    l'adresse de l'auteur, et pose `data-wm-mien`.
+
+    LES DEUX SÉLECTEURS COHABITENT : `.FAM-my-msg` reste vrai dans la
+    vue « chat », où FAM le pose vraiment. */
+#modernbb #FAM .FAM-msg[data-wm-mien] {
+  flex-direction: row-reverse;
+}
+
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-box {
+  align-items: flex-end;
+  text-align: right;
+}
+
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-content {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  LA POINTE DE LA BULLE CHANGE DE CÔTÉ AVEC ELLE. Sans ça, elle
+    reste à gauche et désigne le vide. */
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-content::before {
+  right: auto;
+  left: 100%;
+  transform: scaleX(-1);
+}
+
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-actions,
+#modernbb #FAM .FAM-msg[data-wm-mien] .FAM-msg-name {
+  justify-content: flex-end;
+}
+
+/*  ── LE BOUTON DEVIENT UNE CROIX ─────────────────────────────────
+
+    « Quand le messenger est ouvert, changer l'icône par une croix
+    pour fermer. » `module-messenger.ts` recopie l'état du tiroir sur
+    le bouton ; la feuille change le glyphe.
+
+    ON MASQUE L'ICÔNE DE FAM ET ON DESSINE LA NÔTRE : le `<i>` du
+    greffon porte sa propre police d'icônes, qu'on ne peut pas
+    réécrire de l'extérieur. Deux traits en `::before` suffisent, et
+    ils ne dépendent d'aucune police. */
+/*  ── ET IL SORT DE DEVANT LE TIROIR ──────────────────────────────
+
+    « Le bouton reste où il est et il passe par dessus les infos donc
+    certaines infos ne sont pas lisibles. » — 3 décembre.
+
+    LE TIROIR S'OUVRE À GAUCHE, 560 de large, et le bouton est posé à
+    16 du bord gauche : ouvert, il tombe donc sur la barre de saisie
+    du tiroir et masque le trombone et l'émoji.
+
+    IL SE RANGE AU BORD DROIT DU TIROIR, toujours visible, toujours au
+    même endroit vertical, et ne couvre plus rien. `max()` le ramène
+    dans l'écran sur un téléphone, où le tiroir prend toute la
+    largeur : il revient alors à 16 du bord droit de l'écran.
+
+    ON NE LE CACHE PAS : c'est lui qui ferme, maintenant qu'il porte
+    une croix. Un bouton de fermeture invisible n'en est pas un. */
+#modernbb #FAM-button[data-wm-ouvert="oui"],
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"] {
+  left: auto;
+  right: max(var(--wm-espace-16, 16px), calc(100vw - 560px + var(--wm-espace-16, 16px)));
+}
+
+#modernbb #FAM-button[data-wm-ouvert="oui"] i,
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"] i {
+  visibility: hidden;
+}
+
+#modernbb #FAM-button[data-wm-ouvert="oui"]::before,
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transform: rotate(45deg);
+}
+
+#modernbb #FAM-button[data-wm-ouvert="oui"]::after,
+#modernbb .wm-messenger-bulle[data-wm-ouvert="oui"]::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentcolor;
+  transform: rotate(-45deg);
+}
+
+/*  ── LES IMAGES NE SE DÉFORMENT PLUS ─────────────────────────────
+
+    « Certaines images sont déformées aussi. » FAM pose une largeur et
+    une hauteur sur les avatars sans dire quoi faire d'une image qui
+    n'est pas carrée — elle est alors écrasée. `cover` la recadre au
+    lieu de l'aplatir, et la règle vaut aussi pour les images collées
+    dans un message, qui elles ne doivent QUE ne pas déborder. */
+#modernbb #FAM .FAM-msg-text img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
 }
 
 #modernbb #FAM .FAM-msg-avatar img {
@@ -1049,11 +1209,28 @@
     donne `width: calc(100% - 120px)` — les trois boutons de 40 — et un
     filet à gauche en guise de séparation. En rangée flex il prend ce
     qui reste, et les 120 écrits en dur disparaissent avec. */
+/*  ── ELLE FAIT LA HAUTEUR DES BOUTONS, PAS PLUS ──────────────────
+
+    « Ce bloc là est trop haut : il doit avoir la même hauteur que les
+    boutons. » — 3 décembre.
+
+    LE COMPTE Y ÉTAIT PRESQUE ET C'EST CE QUI TROMPE : le champ
+    faisait bien les 44 de la cible tactile, mais la BOÎTE qui le
+    porte ajoutait son filet d'un pixel en haut et en bas. Quarante-
+    six contre quarante-quatre : assez pour que la barre ne s'aligne
+    pas, trop peu pour qu'on voie pourquoi.
+
+    `box-sizing: border-box` ET UNE HAUTEUR FERME règlent les deux
+    d'un coup : le filet rentre dans la hauteur, et le champ n'a plus
+    à la deviner. */
 #modernbb #FAM #FAM-msg-container {
+  box-sizing: border-box;
+  display: flex;
   width: auto;
-  height: auto;
+  height: var(--wm-cible-tactile, 44px);
   min-width: 0;
   flex: 1 1 auto;
+  align-items: stretch;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface, #fffbf7);
@@ -1069,8 +1246,15 @@
 }
 
 #modernbb #FAM #FAM-msg {
-  height: var(--wm-cible-tactile, 44px);
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  /*  LE REMBOURRAGE VERTICAL SUIT LA HAUTEUR : douze en haut et en
+      bas sur quarante-deux de dedans ne laissaient pas de quoi
+      centrer une ligne de 11,5 px. */
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  resize: none;
   background: transparent;
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);

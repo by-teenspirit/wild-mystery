@@ -76,10 +76,10 @@
   }
 
   // src/adaptateurs/navigateur/module-annexes.ts
-  function element(doc, balise2, classe, texte2) {
+  function element(doc, balise2, classe, texte3) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte2 !== void 0) e.textContent = texte2;
+    if (texte3 !== void 0) e.textContent = texte3;
     return e;
   }
   function entreeEnDOM(doc, e) {
@@ -273,16 +273,16 @@
     bouton2.className = "wm-tw-mot";
     bouton2.setAttribute("aria-expanded", "false");
     bouton2.setAttribute("aria-label", "Passage masqu\xE9, afficher");
-    const texte2 = doc.createElement("span");
-    texte2.className = "wm-tw-mot__texte";
-    texte2.setAttribute("aria-hidden", "true");
-    while (balise2.firstChild !== null) texte2.appendChild(balise2.firstChild);
-    bouton2.appendChild(texte2);
+    const texte3 = doc.createElement("span");
+    texte3.className = "wm-tw-mot__texte";
+    texte3.setAttribute("aria-hidden", "true");
+    while (balise2.firstChild !== null) texte3.appendChild(balise2.firstChild);
+    bouton2.appendChild(texte3);
     let epingle = false;
     const montrer = (ouvert) => {
       bouton2.classList.toggle("wm-tw-mot--ouvert", ouvert);
       bouton2.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      texte2.setAttribute("aria-hidden", ouvert ? "false" : "true");
+      texte3.setAttribute("aria-hidden", ouvert ? "false" : "true");
       if (ouvert) bouton2.removeAttribute("aria-label");
       else bouton2.setAttribute("aria-label", "Passage masqu\xE9, afficher");
     };
@@ -350,8 +350,8 @@
     const n = Number(trouve[1]);
     return Number.isInteger(n) && n > 0 ? n : null;
   }
-  function sansLeLibelle(texte2) {
-    return texte2.replace(/^[^:]*:\s*/, "").trim();
+  function sansLeLibelle(texte3) {
+    return texte3.replace(/^[^:]*:\s*/, "").trim();
   }
   function champ(racine, libelle2) {
     for (const dl of Array.from(racine.querySelectorAll("dl"))) {
@@ -376,10 +376,10 @@
     if (dt === null) return;
     for (const n of Array.from(dt.childNodes)) {
       if (n.nodeType !== 3) continue;
-      const texte2 = n.textContent ?? "";
-      if (!texte2.includes("*")) continue;
-      const avant = texte2.slice(0, texte2.indexOf("*"));
-      const apres = texte2.slice(texte2.indexOf("*") + 1);
+      const texte3 = n.textContent ?? "";
+      if (!texte3.includes("*")) continue;
+      const avant = texte3.slice(0, texte3.indexOf("*"));
+      const apres = texte3.slice(texte3.indexOf("*") + 1);
       const etoile = dt.ownerDocument.createElement("span");
       etoile.className = "wm-profil-page__requis";
       etoile.textContent = "*";
@@ -626,11 +626,11 @@
   // src/navigateur/carnet.ts
   function chiffre2(n) {
     const signe = n < 0 ? "-" : "";
-    const entier = Math.abs(Math.trunc(n)).toString();
+    const entier2 = Math.abs(Math.trunc(n)).toString();
     let sortie = "";
-    for (let i = 0; i < entier.length; i += 1) {
-      if (i > 0 && (entier.length - i) % 3 === 0) sortie += "\u202F";
-      sortie += entier[i];
+    for (let i = 0; i < entier2.length; i += 1) {
+      if (i > 0 && (entier2.length - i) % 3 === 0) sortie += "\u202F";
+      sortie += entier2[i];
     }
     return signe + sortie;
   }
@@ -910,10 +910,10 @@
     }
     return null;
   }
-  function surtitre(doc, texte2) {
+  function surtitre(doc, texte3) {
     const s = doc.createElement("span");
     s.className = "wm-infobulle__surtitre";
-    s.textContent = texte2;
+    s.textContent = texte3;
     return s;
   }
   function deuxStats(doc, lignes) {
@@ -1082,9 +1082,9 @@
     }
     return bouts.join(" \xB7 ");
   }
-  function messagesDepuis(texte2) {
-    if (typeof texte2 !== "string") return null;
-    const m = /(\d[\d   ]*)/.exec(texte2);
+  function messagesDepuis(texte3) {
+    if (typeof texte3 !== "string") return null;
+    const m = /(\d[\d   ]*)/.exec(texte3);
     if (m === null) return null;
     const n = Number(m[1].replace(/[  \s]/g, ""));
     return Number.isFinite(n) ? n : null;
@@ -1356,10 +1356,10 @@
       }
     };
   }
-  function el(doc, balise2, classe = "", texte2 = "") {
+  function el(doc, balise2, classe = "", texte3 = "") {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte2 !== "") e.textContent = texte2;
+    if (texte3 !== "") e.textContent = texte3;
     return e;
   }
   function icone(doc, dessin) {
@@ -1370,8 +1370,8 @@
     svg2.innerHTML = dessin;
     return svg2;
   }
-  function petitBouton(doc, texte2, clic, classe) {
-    const b = el(doc, "button", classe, texte2);
+  function petitBouton(doc, texte3, clic, classe) {
+    const b = el(doc, "button", classe, texte3);
     b.type = "button";
     b.addEventListener("click", clic);
     return b;
@@ -1607,11 +1607,11 @@
       c.invite
     ]))
   };
-  function echappe(texte2) {
-    return texte2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function echappe(texte3) {
+    return texte3.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function sur(texte2) {
-    return echappe(texte2).replace(/\r\n|\r|\n/g, "<br />");
+  function sur(texte3) {
+    return echappe(texte3).replace(/\r\n|\r|\n/g, "<br />");
   }
   function debalise(html) {
     return html.replace(/<br\s*\/?>/gi, "\n").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
@@ -1773,10 +1773,10 @@
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
-  function el2(doc, balise2, classe, texte2) {
+  function el2(doc, balise2, classe, texte3) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte2 !== void 0) e.textContent = texte2;
+    if (texte3 !== void 0) e.textContent = texte3;
     return e;
   }
   var HORS_APERCU = "script, iframe, object, embed, link, meta, base, form";
@@ -1796,14 +1796,14 @@
   function lu2(z) {
     return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
   }
-  function boutonPlat(doc, texte2, quoi) {
-    const b = el2(doc, "button", "wmp-form__bouton", texte2);
+  function boutonPlat(doc, texte3, quoi) {
+    const b = el2(doc, "button", "wmp-form__bouton", texte3);
     b.type = "button";
     b.addEventListener("click", quoi);
     return b;
   }
-  function boutonChoix(doc, texte2, choisi, quoi) {
-    const b = boutonPlat(doc, texte2, quoi);
+  function boutonChoix(doc, texte3, choisi, quoi) {
+    const b = boutonPlat(doc, texte3, quoi);
     b.setAttribute("aria-pressed", String(choisi));
     return b;
   }
@@ -1843,10 +1843,10 @@
     }
     return svg2;
   }
-  function boutonAjouter(doc, texte2, quoi) {
+  function boutonAjouter(doc, texte3, quoi) {
     const b = el2(doc, "button", "wmp-form__ajouter");
     b.type = "button";
-    b.append(plusDessine(doc), doc.createTextNode(texte2));
+    b.append(plusDessine(doc), doc.createTextNode(texte3));
     b.addEventListener("click", quoi);
     return b;
   }
@@ -1861,7 +1861,7 @@
   }
   function poserLaConfirmation(doc) {
     const boite = el2(doc, "dialog", "wmp-form__confirme");
-    const texte2 = el2(doc, "p", "wmp-form__confirme-dit");
+    const texte3 = el2(doc, "p", "wmp-form__confirme-dit");
     const rangee = el2(doc, "div", "wmp-form__confirme-boutons");
     const non = el2(doc, "button", "wmp-form__bouton", "Annuler");
     non.type = "button";
@@ -1869,7 +1869,7 @@
     oui.type = "button";
     oui.textContent = "Supprimer";
     rangee.append(non, oui);
-    boite.append(texte2, rangee);
+    boite.append(texte3, rangee);
     let fait = null;
     const fermer = () => {
       fait = null;
@@ -1890,7 +1890,7 @@
       n\u0153ud: boite,
       demander(question, quoi) {
         fait = quoi;
-        texte2.textContent = question;
+        texte3.textContent = question;
         const b = boite;
         if (typeof b.showModal === "function") b.showModal();
         else boite.setAttribute("open", "");
@@ -2357,6 +2357,34 @@
   };
 
   // src/application/vignette-objet.ts
+  function lireLaCarteDesVignettes(brut) {
+    if (brut === null || typeof brut !== "object") return null;
+    const o = brut;
+    const base = typeof o.base === "string" ? o.base.trim() : "";
+    if (base === "") return null;
+    if (!Array.isArray(o.slugs)) return null;
+    const slugs = o.slugs.filter((x) => typeof x === "string" && x !== "");
+    if (slugs.length === 0) return null;
+    const parIdentifiant = /* @__PURE__ */ new Map();
+    const brutId = o.parIdentifiant;
+    if (brutId !== null && typeof brutId === "object" && !Array.isArray(brutId)) {
+      for (const [clef, valeur] of Object.entries(brutId)) {
+        const id = Number(clef);
+        if (Number.isInteger(id) && typeof valeur === "string" && valeur !== "") {
+          parIdentifiant.set(id, valeur);
+        }
+      }
+    }
+    return {
+      base: base.endsWith("/") ? base.slice(0, -1) : base,
+      slugs,
+      parIdentifiant
+    };
+  }
+  function adresseParIdentifiant(carte, objetId) {
+    if (carte === null || objetId === null || objetId === void 0) return null;
+    return adresseDeLaVignette(carte, carte.parIdentifiant.get(objetId));
+  }
   function adresseDeLaVignette(carte, slug2) {
     if (carte === null || slug2 === void 0) return null;
     const propre = slug2.trim();
@@ -2401,6 +2429,39 @@
     if (l.consommes.length > 0) {
       pose("CONSOMM\xC9", enumerer(l.consommes.map((o) => quantifie(o.quantite, o.objet))));
     }
+    return sortie;
+  }
+  function spritesDuBilan(l) {
+    const sortie = [];
+    const vus = /* @__PURE__ */ new Set();
+    const pose = (p, legende) => {
+      if (p.especeId === null || vus.has(p.especeId)) return;
+      vus.add(p.especeId);
+      sortie.push({
+        especeId: p.especeId,
+        nom: p.nom,
+        legende
+      });
+    };
+    for (const c of l.captures) pose(c, `niv. ${c.niveau}`);
+    for (const x of l.experience) pose(x, `+${x.gain} XP`);
+    for (const c of l.croisees) pose(c, "crois\xE9");
+    return sortie;
+  }
+  function objetsDuBilan(l, vignettes) {
+    const sortie = [];
+    const pose = (o, sens) => {
+      const adresse2 = adresseParIdentifiant(vignettes, o.objetId ?? null);
+      if (adresse2 === null) return;
+      sortie.push({
+        adresse: adresse2,
+        nom: o.objet,
+        quantite: o.quantite,
+        sens
+      });
+    };
+    for (const o of l.ajoutes) pose(o, "re\xE7u");
+    for (const o of l.consommes) pose(o, "d\xE9pens\xE9");
     return sortie;
   }
   function rubriquesEnAttente(l) {
@@ -2605,10 +2666,10 @@
   }
 
   // src/adaptateurs/navigateur/module-recap.ts
-  function element2(doc, balise2, classe, texte2) {
+  function element2(doc, balise2, classe, texte3) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte2 !== void 0) e.textContent = texte2;
+    if (texte3 !== void 0) e.textContent = texte3;
     return e;
   }
   function adresseDuSprite2(depot, especeId) {
@@ -2641,11 +2702,11 @@
       li.setAttribute("aria-current", "true");
     }
     li.appendChild(sprite(doc, decor, m.especeId, "wm-recap__sprite"));
-    const texte2 = element2(doc, "span", "wm-recap__texte");
-    texte2.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(m)));
-    texte2.appendChild(jauge(doc, m.pv, m.pvMax));
-    texte2.appendChild(element2(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
-    li.appendChild(texte2);
+    const texte3 = element2(doc, "span", "wm-recap__texte");
+    texte3.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(m)));
+    texte3.appendChild(jauge(doc, m.pv, m.pvMax));
+    texte3.appendChild(element2(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
+    li.appendChild(texte3);
     return li;
   }
   function bloc(doc, titre) {
@@ -2688,10 +2749,10 @@
       const liste2 = element2(doc, "ul", "wm-recap__liste");
       const li = element2(doc, "li", "wm-recap__membre");
       li.appendChild(sprite(doc, decor, b.fini.especeId, "wm-recap__sprite"));
-      const texte2 = element2(doc, "span", "wm-recap__texte");
-      texte2.appendChild(element2(doc, "span", "wm-recap__nom", b.fini.nom));
-      texte2.appendChild(element2(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
-      li.appendChild(texte2);
+      const texte3 = element2(doc, "span", "wm-recap__texte");
+      texte3.appendChild(element2(doc, "span", "wm-recap__nom", b.fini.nom));
+      texte3.appendChild(element2(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
+      li.appendChild(texte3);
       liste2.appendChild(li);
       section2.appendChild(liste2);
       return section2;
@@ -2735,8 +2796,8 @@
       for (const g2 of b.gains) {
         const li = element2(doc, "li", "wm-recap__membre");
         li.appendChild(sprite(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
-        const texte2 = element2(doc, "span", "wm-recap__texte");
-        texte2.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
+        const texte3 = element2(doc, "span", "wm-recap__texte");
+        texte3.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
         const boite = element2(doc, "span", "wm-recap__jauge");
         boite.dataset.wmXp = "oui";
         const acquis = element2(doc, "span", "wm-recap__barre");
@@ -2744,12 +2805,12 @@
         const attendu = element2(doc, "span", "wm-recap__barre wm-recap__barre--attente");
         attendu.style.width = `${g2.partEnAttente}%`;
         boite.append(acquis, attendu);
-        texte2.appendChild(boite);
+        texte3.appendChild(boite);
         const dit = g2.niveauApres === null ? `niv. ${g2.membre.niveau} \xB7 +${g2.gain} XP` : `niv. ${g2.membre.niveau} \u2192 ${g2.niveauApres} \xB7 +${g2.gain} XP`;
         const ligne = element2(doc, "span", "wm-recap__pv", dit);
         if (g2.niveauApres !== null) ligne.dataset.wmMonte = "oui";
-        texte2.appendChild(ligne);
-        li.appendChild(texte2);
+        texte3.appendChild(ligne);
+        li.appendChild(texte3);
         liste2.appendChild(li);
       }
       section2.appendChild(liste2);
@@ -2848,6 +2909,510 @@
     return true;
   }
 
+  // src/domaine/cloture.ts
+  function ajoute(m, cle, n) {
+    m.set(cle, (m.get(cle) ?? 0) + n);
+  }
+  function cumuler(lignes) {
+    return rejouer(lignes, sansContrainte(lignes)).effets;
+  }
+  function sansContrainte(lignes) {
+    const sac = /* @__PURE__ */ new Map();
+    for (const { evenement } of lignes) {
+      if (evenement.type === "objet_utilise") {
+        sac.set(evenement.objetId, Number.MAX_SAFE_INTEGER);
+      }
+    }
+    return {
+      sac,
+      placesEnBoite: Infinity,
+      pokedollars: Infinity
+    };
+  }
+  function rejouer(lignes, etat) {
+    const ordre = [
+      ...lignes
+    ].map((l, i) => ({
+      l,
+      i
+    })).sort((a, b) => a.l.messageId - b.l.messageId || a.i - b.i).map(({ l }) => l);
+    const stock = new Map(etat.sac);
+    const consommes = /* @__PURE__ */ new Map();
+    const ajoutes = /* @__PURE__ */ new Map();
+    const xp = /* @__PURE__ */ new Map();
+    const croisees = [];
+    const captures = [];
+    const manques = [];
+    let pokedollars2 = 0;
+    for (const { evenement: e } of ordre) {
+      switch (e.type) {
+        case "croise":
+          if (!croisees.includes(e.especeId)) croisees.push(e.especeId);
+          break;
+        case "capture":
+          captures.push({
+            especeId: e.especeId,
+            niveau: e.niveau,
+            ...e.chromatique === true ? {
+              chromatique: true
+            } : {},
+            //  LE SEXE ET LE TALENT SUIVENT POUR LA MÊME RAISON : un
+            //  Pokémon capturé est un individu. Son sexe ne se retire pas
+            //  au sort dans la boîte, il se recopie de la rencontre.
+            ...e.sexe !== void 0 ? {
+              sexe: e.sexe
+            } : {},
+            ...e.talentId !== void 0 && e.talentId > 0 ? {
+              talentId: e.talentId
+            } : {}
+          });
+          break;
+        case "xp":
+          xp.set(e.pokemonId, (xp.get(e.pokemonId) ?? 0) + e.gain);
+          break;
+        case "objet_trouve":
+          ajoute(stock, e.objetId, e.quantite);
+          ajoute(ajoutes, e.objetId, e.quantite);
+          break;
+        case "objet_utilise": {
+          const dispo = stock.get(e.objetId) ?? 0;
+          if (dispo < e.quantite) {
+            manques.push({
+              quoi: "objet",
+              objetId: e.objetId,
+              demande: e.quantite,
+              disponible: dispo
+            });
+            break;
+          }
+          stock.set(e.objetId, dispo - e.quantite);
+          ajoute(consommes, e.objetId, e.quantite);
+          break;
+        }
+        case "pokedollars":
+          pokedollars2 += e.montant;
+          break;
+      }
+    }
+    if (captures.length > etat.placesEnBoite) {
+      manques.push({
+        quoi: "place",
+        demande: captures.length,
+        disponible: etat.placesEnBoite
+      });
+    }
+    if (etat.pokedollars + pokedollars2 < 0) {
+      manques.push({
+        quoi: "argent",
+        demande: -pokedollars2,
+        disponible: etat.pokedollars
+      });
+    }
+    return {
+      manques,
+      effets: {
+        especesCroisees: croisees,
+        captures,
+        xpParPokemon: xp,
+        objetsConsommes: consommes,
+        objetsAjoutes: ajoutes,
+        pokedollars: pokedollars2
+      }
+    };
+  }
+
+  // src/navigateur/bilan.ts
+  function entier(valeur) {
+    return typeof valeur === "number" && Number.isFinite(valeur) ? valeur : null;
+  }
+  function entierPositif(valeur) {
+    const n = entier(valeur);
+    return n !== null && Number.isInteger(n) && n > 0 ? n : null;
+  }
+  function texte2(valeur) {
+    return typeof valeur === "string" && valeur !== "" ? valeur : null;
+  }
+  function evenementDepuis(type, charge) {
+    if (typeof charge !== "object" || charge === null) return null;
+    const c = charge;
+    switch (type) {
+      case "croise": {
+        const especeId = entierPositif(c.especeId);
+        return especeId === null ? null : {
+          type: "croise",
+          especeId
+        };
+      }
+      case "capture": {
+        const especeId = entierPositif(c.especeId);
+        const niveau = entierPositif(c.niveau);
+        return especeId === null || niveau === null ? null : {
+          type: "capture",
+          especeId,
+          niveau
+        };
+      }
+      case "xp": {
+        const pokemonId = texte2(c.pokemonId);
+        const gain = entier(c.gain);
+        return pokemonId === null || gain === null ? null : {
+          type: "xp",
+          pokemonId,
+          gain
+        };
+      }
+      case "objet_trouve":
+      case "objet_utilise": {
+        const objetId = entierPositif(c.objetId);
+        const quantite = entierPositif(c.quantite);
+        return objetId === null || quantite === null ? null : {
+          type,
+          objetId,
+          quantite
+        };
+      }
+      case "pokedollars": {
+        const montant = entier(c.montant);
+        return montant === null ? null : {
+          type: "pokedollars",
+          montant
+        };
+      }
+      default:
+        return null;
+    }
+  }
+  function lignesDepuis(donnees) {
+    if (!Array.isArray(donnees)) return [];
+    const sortie = [];
+    for (const brut of donnees) {
+      if (typeof brut !== "object" || brut === null) continue;
+      const r = brut;
+      const joueurId = texte2(r.joueur_id);
+      const messageId = entierPositif(r.message_id);
+      if (joueurId === null || messageId === null) continue;
+      const evenement = evenementDepuis(r.type, r.charge);
+      if (evenement === null) continue;
+      sortie.push({
+        joueurId,
+        ligne: {
+          messageId,
+          evenement
+        }
+      });
+    }
+    return sortie;
+  }
+  function parJoueur(lignes) {
+    const par = /* @__PURE__ */ new Map();
+    for (const { joueurId, ligne } of lignes) {
+      const sien = par.get(joueurId);
+      if (sien === void 0) par.set(joueurId, [
+        ligne
+      ]);
+      else sien.push(ligne);
+    }
+    return par;
+  }
+  function aNommer(effets) {
+    const especes = new Set(effets.especesCroisees);
+    for (const c of effets.captures) especes.add(c.especeId);
+    const objets = /* @__PURE__ */ new Set([
+      ...effets.objetsAjoutes.keys(),
+      ...effets.objetsConsommes.keys()
+    ]);
+    return {
+      especes: [
+        ...especes
+      ],
+      objets: [
+        ...objets
+      ]
+    };
+  }
+  function nomme(id, noms) {
+    return noms.get(id) ?? `#${id}`;
+  }
+  var POKEMON_SANS_NOM = "ton Pok\xE9mon";
+  function ligneEnAttente(pseudo, lignes, noms) {
+    const e = cumuler(lignes);
+    return {
+      pseudo,
+      captures: e.captures.map((c) => ({
+        nom: nomme(c.especeId, noms.especes),
+        especeId: c.especeId,
+        niveau: c.niveau
+      })),
+      croisees: e.especesCroisees.map((id) => ({
+        nom: nomme(id, noms.especes),
+        especeId: id
+      })),
+      experience: [
+        ...e.xpParPokemon
+      ].map(([pokemonId, gain]) => {
+        const p = noms.pokemon.get(pokemonId);
+        return {
+          nom: p?.nom ?? POKEMON_SANS_NOM,
+          especeId: p?.especeId ?? null,
+          //  L'IDENTIFIANT TRAVERSE, et c'est par lui que le
+          //  récapitulatif apparie le gain avec le membre d'équipe qui
+          //  l'a fait — donc qu'il peut montrer un sprite et une jauge
+          //  au lieu d'écrire « ton Pokémon +285 » (3 décembre).
+          pokemonId,
+          gain
+        };
+      }),
+      //  L'IDENTIFIANT D'OBJET TRAVERSE LUI AUSSI, et pour la même
+      //  raison que celui du Pokémon : c'est par lui qu'on retrouve la
+      //  vignette de l'objet. « C'est ici que je voulais tous les
+      //  sprites » — 3 décembre, en pointant ce module-ci.
+      ajoutes: [
+        ...e.objetsAjoutes
+      ].map(([id, quantite]) => ({
+        objet: nomme(id, noms.objets),
+        quantite,
+        objetId: id
+      })),
+      consommes: [
+        ...e.objetsConsommes
+      ].map(([id, quantite]) => ({
+        objet: nomme(id, noms.objets),
+        quantite,
+        objetId: id
+      })),
+      pokedollars: e.pokedollars
+    };
+  }
+  function pseudoParJoueur(lignes, pseudoDuMessage) {
+    const pseudos = /* @__PURE__ */ new Map();
+    for (const { joueurId, ligne } of lignes) {
+      if (pseudos.has(joueurId)) continue;
+      const pseudo = pseudoDuMessage(ligne.messageId);
+      if (pseudo !== null && pseudo !== "") pseudos.set(joueurId, pseudo);
+    }
+    return pseudos;
+  }
+  function colonnesDuBilan(lignes, pseudos, noms) {
+    const sortie = [];
+    for (const [joueurId, siennes] of parJoueur(lignes)) {
+      const pseudo = pseudos.get(joueurId);
+      if (pseudo === void 0) continue;
+      sortie.push({
+        joueurId,
+        ligne: ligneEnAttente(pseudo, siennes, noms)
+      });
+    }
+    return sortie;
+  }
+  function etatDuBoutonDeCloture(demandee) {
+    return demandee ? {
+      demandee,
+      libelle: "Annuler la cl\xF4ture",
+      note: "C'est \xE9crit dans ta r\xE9ponse. Il reste \xE0 l'envoyer."
+    } : {
+      demandee,
+      libelle: "Cl\xF4turer le sujet",
+      note: "Le mot sera \xE9crit dans ta r\xE9ponse. Rien ne part sans toi."
+    };
+  }
+
+  // src/navigateur/redaction.ts
+  var MOT_DE_CLOTURE = "[cloture]";
+  var EST_UNE_CLOTURE = /\[\s*cl[oô]ture\s*\]/i;
+  function clotureDemandee(texte3) {
+    return EST_UNE_CLOTURE.test(texte3);
+  }
+  function avecLaCloture(texte3) {
+    if (clotureDemandee(texte3)) return texte3;
+    const propre = texte3.replace(/\s+$/, "");
+    return propre === "" ? MOT_DE_CLOTURE : `${propre}
+
+${MOT_DE_CLOTURE}`;
+  }
+  function sansLaCloture(texte3) {
+    return texte3.replace(EST_UNE_CLOTURE, "").replace(/\s+$/, "");
+  }
+  function basculerLaCloture(texte3) {
+    return clotureDemandee(texte3) ? sansLaCloture(texte3) : avecLaCloture(texte3);
+  }
+
+  // src/adaptateurs/navigateur/module-bilan.ts
+  function bandeDeSprites(doc, decor, ligne) {
+    const vus = spritesDuBilan(ligne).map((s) => ({
+      ...s,
+      adresse: adresseDuSprite2(decor.depot, s.especeId)
+    })).filter((s) => s.adresse !== null);
+    if (vus.length === 0) return null;
+    const bande = element3(doc, "div", "wm-bilan__prises");
+    for (const v of vus) {
+      const prise = element3(doc, "span", "wm-bilan__prise");
+      const img = doc.createElement("img");
+      img.className = "wm-bilan__sprite";
+      img.src = v.adresse;
+      img.alt = "";
+      img.loading = "lazy";
+      prise.append(img, element3(doc, "span", "wm-bilan__nom", v.nom), element3(doc, "span", "wm-bilan__legende", v.legende));
+      bande.appendChild(prise);
+    }
+    return bande;
+  }
+  function bandeDObjets(doc, decor, ligne) {
+    const objets = objetsDuBilan(ligne, decor.vignettes ?? null);
+    if (objets.length === 0) return null;
+    const bande = element3(doc, "div", "wm-bilan__objets");
+    for (const o of objets) {
+      const case_ = element3(doc, "span", "wm-bilan__objet");
+      const img = doc.createElement("img");
+      img.className = "wm-bilan__objet-image";
+      img.src = o.adresse;
+      img.alt = "";
+      img.loading = "lazy";
+      case_.append(img, element3(doc, "span", "wm-bilan__objet-nom", o.nom), element3(doc, "span", "wm-bilan__objet-dit", `${o.sens} \xD7 ${o.quantite}`));
+      bande.appendChild(case_);
+    }
+    return bande;
+  }
+  function sujetDepuisAdresse(chemin) {
+    const trouve = /^\/t(\d+)-/.exec(chemin);
+    return trouve === null ? null : Number(trouve[1]);
+  }
+  function pseudoLu(brut) {
+    return (brut ?? "").replace(/\s+/g, " ").trim().replace(/^@\s*/, "").trim();
+  }
+  function sansDecor(nom) {
+    if (nom === null) return "";
+    const copie = nom.cloneNode(true);
+    for (const pose of copie.querySelectorAll("[class*='wm-']")) pose.remove();
+    return copie.textContent ?? "";
+  }
+  function lecteurDePseudos(doc) {
+    const pseudos = /* @__PURE__ */ new Map();
+    for (const post of doc.querySelectorAll('[class*="post--"]')) {
+      const trouve = /post--(\d+)/.exec(post.className);
+      if (trouve === null) continue;
+      const texte3 = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
+      if (texte3 !== "") pseudos.set(Number(trouve[1]), texte3);
+    }
+    return (messageId) => pseudos.get(messageId) ?? null;
+  }
+  function element3(doc, balise2, classe, texte3) {
+    const e = doc.createElement(balise2);
+    e.className = classe;
+    if (texte3 !== void 0) e.textContent = texte3;
+    return e;
+  }
+  function premierMessage(doc) {
+    return doc.querySelector('[class*="post--"]');
+  }
+  function boutonDeCloture(doc, brouillon) {
+    const zone = element3(doc, "div", "wm-bilan__cloture");
+    const bouton2 = doc.createElement("button");
+    bouton2.type = "button";
+    bouton2.className = "wm-bilan__bouton";
+    const note = element3(doc, "p", "wm-bilan__cloture-note");
+    const rafraichir = () => {
+      const { demandee, libelle: libelle2, note: texte3 } = etatDuBoutonDeCloture(clotureDemandee(brouillon.lire()));
+      bouton2.textContent = libelle2;
+      bouton2.setAttribute("aria-pressed", String(demandee));
+      bouton2.classList.toggle("wm-bilan__bouton--pose", demandee);
+      note.textContent = texte3;
+    };
+    bouton2.addEventListener("click", () => {
+      brouillon.ecrire(basculerLaCloture(brouillon.lire()));
+      rafraichir();
+      amenerAlaReponse(doc);
+    });
+    brouillon.surChangement(rafraichir);
+    rafraichir();
+    zone.appendChild(bouton2);
+    zone.appendChild(note);
+    return zone;
+  }
+  function amenerAlaReponse(doc) {
+    const cible = doc.querySelector("#quick_reply") ?? doc.querySelector("form[name=post]") ?? doc.querySelector("#text_editor_textarea");
+    try {
+      cible?.scrollIntoView?.({
+        block: "center"
+      });
+      doc.querySelector("#text_editor_textarea")?.focus?.();
+    } catch {
+    }
+  }
+  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null }) {
+    const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
+    if (sujetId === null) return false;
+    const ancre = premierMessage(doc);
+    if (ancre === null) return false;
+    const lignes = lignesDepuis(await registre.lignesDuSujet(sujetId));
+    if (lignes.length === 0) return false;
+    const tout = cumuler([
+      ...parJoueur(lignes).values()
+    ].flat());
+    const quoi = aNommer(tout);
+    const especes = /* @__PURE__ */ new Map();
+    for (const id of quoi.especes) {
+      const nom = await catalogue.nomEspece(id);
+      if (nom !== null) especes.set(id, nom);
+    }
+    const objets = await registre.nomsDObjets(quoi.objets);
+    const colonnes = colonnesDuBilan(lignes, pseudoParJoueur(lignes, lecteurDePseudos(doc)), {
+      especes,
+      objets,
+      pokemon: /* @__PURE__ */ new Map()
+    });
+    if (colonnes.length === 0) return false;
+    const module = element3(doc, "section", "wm-bilan");
+    module.setAttribute("aria-label", "Bilan du sujet");
+    module.appendChild(element3(doc, "h2", "wm-bilan__titre", "Bilan du sujet"));
+    const grille = element3(doc, "div", "wm-bilan__colonnes");
+    for (const { ligne } of colonnes) {
+      const colonne = element3(doc, "article", "wm-bilan__colonne");
+      colonne.appendChild(element3(doc, "h3", "wm-bilan__pseudo", `@${ligne.pseudo}`));
+      if (decor !== null) {
+        const vus = bandeDeSprites(doc, decor, ligne);
+        if (vus !== null) colonne.appendChild(vus);
+        const objs = bandeDObjets(doc, decor, ligne);
+        if (objs !== null) colonne.appendChild(objs);
+      }
+      const rubriques = rubriquesEnAttente(ligne);
+      if (rubriques.length === 0) {
+        colonne.appendChild(element3(doc, "p", "wm-bilan__rien", "Rien \xE0 verser pour l'instant."));
+      } else {
+        const liste = element3(doc, "dl", "wm-bilan__rubriques");
+        for (const { etiquette, valeur } of rubriques) {
+          liste.appendChild(element3(doc, "dt", "wm-bilan__etiquette", etiquette));
+          liste.appendChild(element3(doc, "dd", "wm-bilan__valeur", valeur));
+        }
+        colonne.appendChild(liste);
+      }
+      grille.appendChild(colonne);
+    }
+    module.appendChild(grille);
+    module.appendChild(element3(doc, "p", "wm-bilan__note", "Rien n'est acquis tant que le sujet n'est pas cl\xF4tur\xE9."));
+    if (brouillon !== null) module.appendChild(boutonDeCloture(doc, brouillon));
+    ancre.parentNode?.insertBefore(module, ancre);
+    return true;
+  }
+
+  // src/adaptateurs/navigateur/module-messenger.ts
+  var MARQUE_MIEN = "data-wm-mien";
+  function marquerMesMessages(doc, numero) {
+    if (numero === null) return 0;
+    const fin = new RegExp(`/u${numero}(?:[^0-9]|$)`);
+    let poses = 0;
+    for (const msg of doc.querySelectorAll(".FAM-msg")) {
+      const lien = msg.querySelector(".FAM-msg-avatar a[href]");
+      const ou = lien?.getAttribute("href") ?? "";
+      if (ou === "" || !fin.test(ou)) {
+        msg.removeAttribute(MARQUE_MIEN);
+        continue;
+      }
+      msg.setAttribute(MARQUE_MIEN, "");
+      poses += 1;
+    }
+    return poses;
+  }
+
   // src/adaptateurs/navigateur/stockage.ts
   var StockageLocal = class {
     lire(cle) {
@@ -2876,8 +3441,30 @@
   g.wmPoserLeProfil = () => poserLeProfil(document);
   g.wmPoserLeRecap = (decor, reponse) => poserLeRecap({
     doc: document,
-    decor,
+    decor: decorDuDepot(decor),
     lire: () => Promise.resolve(reponse)
+  });
+  function decorDuDepot(d) {
+    return {
+      depot: d.depot,
+      vignettes: lireLaCarteDesVignettes(d.vignettes ?? null)
+    };
+  }
+  g.wmMarquerMesMessages = (numero) => marquerMesMessages(document, numero);
+  g.wmPoserLeBilan = (decor, lignes, especes, objets) => poserLeBilan({
+    doc: document,
+    decor: decorDuDepot(decor),
+    registre: {
+      lignesDuSujet: () => Promise.resolve(lignes),
+      nomsDObjets: () => Promise.resolve(new Map(Object.entries(objets).map(([k, v]) => [
+        Number(k),
+        v
+      ])))
+    },
+    catalogue: {
+      zones: () => Promise.resolve([]),
+      nomEspece: (id) => Promise.resolve(especes[String(id)] ?? null)
+    }
   });
   g.wmPoserSonJeu = async (url, cle) => poserSonJeu(document, {
     url,

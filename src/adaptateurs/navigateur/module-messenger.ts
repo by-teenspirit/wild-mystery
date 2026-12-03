@@ -194,6 +194,96 @@ export function exclureLesDeuxPanneaux(doc: Document): void {
   }, true);
 }
 
+/*  ── MES MESSAGES, ET COMMENT ON LES RECONNAÎT ─────────────────────
+
+    « Est-ce qu'on peut mettre la réponse de l'autre personne à gauche
+    et mes réponses à droite ? » — 3 décembre.
+
+    LA FEUILLE SAVAIT DÉJÀ RANGER `.FAM-my-msg` à droite, et ça n'a
+    jamais rien donné : relevé dans le vrai tiroir, un message à moi
+    dans un SUJET s'écrit `FAM-msg FAM-msg-online post--15775`, comme
+    celui d'Arceus à l'identifiant près. FAM ne pose `FAM-my-msg` que
+    dans la vue « chat ». Le harnais, lui, fabriquait la classe — il
+    confirmait une feuille que le forum n'appliquait pas.
+
+    ON RECONNAÎT LES SIENS PAR L'ADRESSE DE L'AUTEUR. Chaque message
+    porte un lien vers le profil de qui l'a écrit, et `_userdata` dit
+    quel numéro on est. C'est la seule chose vraie dans les deux vues.
+
+    `data-wm-mien` ET PAS UNE CLASSE : l'attribut dit un état, et il
+    ne risque pas d'être effacé par FAM qui réécrit `className` quand
+    un message passe en ligne ou hors ligne. */
+export const MARQUE_MIEN = "data-wm-mien";
+
+/** Pose la marque sur les messages du compte donné. Rend combien. */
+export function marquerMesMessages(doc: Document, numero: number | null): number {
+  if (numero === null) return 0;
+  const fin = new RegExp(`/u${numero}(?:[^0-9]|$)`);
+  let poses = 0;
+  for (const msg of doc.querySelectorAll(".FAM-msg")) {
+    const lien = msg.querySelector(".FAM-msg-avatar a[href]");
+    const ou = lien?.getAttribute("href") ?? "";
+    //  UN LIEN ABSENT N'EST PAS UN MESSAGE DES AUTRES : c'est un
+    //  message dont on ne sait rien. On ne marque pas, et il reste à
+    //  gauche — le défaut le moins coûteux.
+    if (ou === "" || !fin.test(ou)) {
+      msg.removeAttribute(MARQUE_MIEN);
+      continue;
+    }
+    msg.setAttribute(MARQUE_MIEN, "");
+    poses += 1;
+  }
+  return poses;
+}
+
+/** Marque mes messages, maintenant et à chaque fois que FAM en ajoute. */
+export function suivreMesMessages(doc: Document, numero: number | null): void {
+  if (numero === null) return;
+  marquerMesMessages(doc, numero);
+  const guetteur = new MutationObserver(() => {
+    marquerMesMessages(doc, numero);
+  });
+  //  ON GUETTE LE DOCUMENT, pas `#FAM-content` : le tiroir n'existe
+  //  pas encore au chargement, et il est recréé à chaque changement
+  //  d'onglet. Un observateur posé sur un noeud qui disparaît ne
+  //  guette plus rien, en silence.
+  const corps = doc.body;
+  if (corps !== null) guetteur.observe(corps, { childList: true, subtree: true });
+}
+
+/*  ── LE BOUTON DEVIENT UNE CROIX QUAND LE TIROIR EST OUVERT ────────
+
+    « Le bouton reste où il est et il passe par dessus les infos donc
+    certaines infos ne sont pas lisibles. Quand le messenger est
+    ouvert, changer l'icône par une croix pour fermer. » — 3 décembre.
+
+    L'ICÔNE SUIT L'ÉTAT, et l'état est déjà publié : `data-hidden` sur
+    `#FAM`. On le recopie sur le bouton — `data-wm-ouvert` — pour que
+    la feuille puisse changer le glyphe sans JavaScript de dessin, et
+    l'étiquette suit pour qui écoute la page.
+
+    CE QUI RESTE À LA FEUILLE : le bouton par-dessus les infos. Un
+    bouton flottant qui masque du texte se déplace en CSS, pas ici. */
+export function suivreLEtatDuBouton(doc: Document): void {
+  const poser = (): void => {
+    const ouvert = messengerOuvert(doc);
+    for (const b of doc.querySelectorAll(SELECTEURS_BOUTON)) {
+      b.setAttribute("data-wm-ouvert", ouvert ? "oui" : "non");
+      b.setAttribute("aria-label", ouvert ? "Fermer le tchat" : ETIQUETTE);
+      b.setAttribute("title", ouvert ? "Fermer le tchat" : ETIQUETTE);
+    }
+  };
+  poser();
+  const corps = doc.body;
+  if (corps === null) return;
+  new MutationObserver(poser).observe(corps, {
+    attributes: true,
+    attributeFilter: ["data-hidden"],
+    childList: true,
+    subtree: true,
+  });
+}
+
 /** Guette le bouton de FAM et l'habille dès qu'il paraît. */
 export function habillerLeMessenger(doc: Document, limiteMs = 30_000): void {
   //  L'EXCLUSION SE POSE TOUT DE SUITE, et pas quand le bouton paraît :
@@ -202,6 +292,7 @@ export function habillerLeMessenger(doc: Document, limiteMs = 30_000): void {
   //  seul écouteur, posé une fois, qui ne cherche rien tant qu'on ne
   //  clique pas.
   exclureLesDeuxPanneaux(doc);
+  suivreLEtatDuBouton(doc);
   if (habillerLeBouton(doc)) return;
   const corps = doc.body;
   if (corps === null) return;

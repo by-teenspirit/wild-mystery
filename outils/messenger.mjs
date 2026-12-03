@@ -62,6 +62,29 @@ const MESSAGE = `
   </div>
 </div>`;
 
+/*  ── MON PROPRE MESSAGE, ET LE DÉCOR QUI MENTAIT ───────────────────
+
+    Ce harnais fabriquait le second message en remplaçant
+    `FAM-msg-online` par `FAM-my-msg`. C'était une invention : relevé
+    le 3 décembre dans le vrai tiroir, un message à moi dans un SUJET
+    s'écrit `FAM-msg FAM-msg-online post--15775` — exactement comme
+    celui d'Arceus, à l'identifiant près. FAM ne pose `FAM-my-msg` que
+    dans la vue « chat », pas dans la vue « sujet ».
+
+    C'EST POUR ÇA QUE « MES RÉPONSES À DROITE » N'A JAMAIS MARCHÉ : la
+    feuille rangeait `.FAM-my-msg` à droite, le harnais confirmait, et
+    sur le forum aucune des deux n'existait. Un décor inventé teste
+    une feuille contre une idée du balisage.
+
+    LE DÉCOR DIT DONC LA VÉRITÉ, et c'est au code de reconnaître les
+    siens — ce que fait `module-messenger.ts` depuis aujourd'hui, en
+    lisant l'adresse de l'auteur. */
+const MIEN = MESSAGE
+  .replaceAll("/u1", "/u4")
+  .replace("post--15552", "post--15775")
+  .replace("Arceus", "Jake Dalziel")
+  .replace("group-2", "group-4");
+
 //  LE TIROIR, dans l'ordre où FAM l'écrit : barre, bande d'onglets,
 //  contenu, barre du bas.
 const TIROIR = `
@@ -86,7 +109,7 @@ const TIROIR = `
   </div>
   <div id="FAM-content" class="FAM-viewing-topic">
     ${MESSAGE}
-    ${MESSAGE.replace("FAM-msg FAM-msg-online", "FAM-msg FAM-my-msg")}
+    ${MIEN}
     <!-- LE SECOND « + », celui qui ouvre une conversation. FAM le pose
          dans le contenu, en position absolue en bas à droite. Il était
          absent de ce harnais, et le contrôle des deux « + » mesurait
@@ -96,13 +119,24 @@ const TIROIR = `
          il est dans un gabarit de chaîne, qui s'y terminerait.) -->
     <span id="FAM-new-topic"><i class="fa fa-circle">●</i><i class="fa fa-plus">+</i></span>
   </div>
+  <!-- LA BARRE DU BAS, DANS SON ORDRE RÉEL, relevé le 3 décembre :
+       trombone, émoji, PUIS la zone de saisie, PUIS l'envoi. Le
+       conteneur est un « span », et il porte la barre de temporisation.
+       L'ordre importe : le harnais mesurait une zone de saisie posée
+       en premier, qui n'est pas celle du forum. -->
   <div id="FAM-actions">
-    <div id="FAM-msg-container"><textarea id="FAM-msg" placeholder="Écrire…"></textarea></div>
-    <button id="FAM-attachment" type="button"><i class="fa fa-paperclip">📎</i></button>
+    <button id="FAM-attachment" type="button"><i class="fa fa-paperclip">📎</i><span id="FAM-attachment-total">0</span></button>
     <button id="FAM-emoji" type="button"><i class="fa fa-smile-o">☺</i></button>
-    <button id="FAM-send" type="button"><i class="fa fa-paper-plane">➤</i></button>
+    <span id="FAM-msg-container"><textarea id="FAM-msg" placeholder="Entrer un message"></textarea><span id="FAM-timeout-bar"></span></span>
+    <button id="FAM-send" type="button" data-disabled="true"><i class="fa fa-paper-plane">➤</i></button>
   </div>
 </div>`;
+
+/*  LE SCRIPT DU HARNAIS, qui appelle la VRAIE fonction de marquage sur
+    le VRAI balisage. On ne pose plus `FAM-my-msg` à la main : FAM ne
+    l'écrit pas dans la vue « sujet », et une classe inventée fait
+    passer une feuille que le forum n'applique pas. */
+const MARQUAGE = readFileSync(R + "js/harnais-sommaire.js", "utf8");
 
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>html,body{margin:0;min-height:100%}</style>
@@ -122,6 +156,8 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <div id="page-body"><div class="forabg" style="height:2000px">des forums</div></div>
 <a id="FAM-button" class="wm-messenger-bulle" title="Tchat" role="button" tabindex="0"><i class="fa fa-comment">●</i></a>
 ${TIROIR}
+<script>${MARQUAGE}</script>
+<script>window.wmMarquerMesMessages(4);</script>
 </body></html>`;
 
 const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
@@ -199,8 +235,28 @@ const lu = await p.evaluate(() => {
     //  La bulle ne doit pas déborder du tiroir.
     bulle: r(".FAM-msg .FAM-msg-content"),
     //  Mes messages se rangent à droite de leur colonne.
-    maBulle: r(".FAM-my-msg .FAM-msg-content"),
-    maBoite: r(".FAM-my-msg .FAM-msg-box"),
+    maBulle: r(".FAM-msg[data-wm-mien] .FAM-msg-content"),
+    maBoite: r(".FAM-msg[data-wm-mien] .FAM-msg-box"),
+    //  ── LES SIX REPRISES DU 3 DÉCEMBRE ──────────────────────────
+    marques: document.querySelectorAll(".FAM-msg[data-wm-mien]").length,
+    messages: document.querySelectorAll(".FAM-msg").length,
+    //  MON MESSAGE EST RETOURNÉ : l'avatar passe à droite de la boîte.
+    monAvatar: r(".FAM-msg[data-wm-mien] .FAM-msg-avatar"),
+    //  LA ZONE DE SAISIE à la hauteur des boutons, filet compris.
+    hauteurSaisie: r("#FAM-msg-container").h,
+    hauteurBouton: r("#FAM-send").h,
+    //  L'ONGLET a de l'air dedans et autour.
+    ongletPadding: c(".FAM-tab", "paddingLeft") + " " + c(".FAM-tab", "paddingRight"),
+    ongletMarge: c(".FAM-tab", "marginRight"),
+    //  LA LIGNE DU BAS traverse toute la bande, pas seulement les
+    //  onglets : on compare la largeur du nœud qui la porte à celle
+    //  du tiroir.
+    porteLaLigne: c("#FAM-tab-container", "borderBottomWidth") !== "0px",
+    largeurDeLaLigne: r("#FAM-tab-container").l,
+    largeurDesOnglets: r("#FAM-tabs").l,
+    //  LE BOUTON DU MENU est un carré, pas une bande.
+    menu: r("#FAM-menu-toggle"),
+    retour: r("#FAM-back"),
     //  LA BARRE DU BAS : du rembourrage, un écart, des boutons ronds.
     barrePadding: c("#FAM-actions", "padding"),
     barreEcart: c("#FAM-actions", "gap"),
@@ -327,6 +383,43 @@ dire(
   Math.abs(lu.maBulle.d - lu.maBoite.d) <= 1,
   JSON.stringify({ bulle: lu.maBulle.d, boite: lu.maBoite.d }),
 );
+
+console.log("\n── LES SIX REPRISES DU 3 DÉCEMBRE ─────────────────────");
+
+dire(
+  "UN SEUL DES DEUX MESSAGES EST RECONNU COMME LE MIEN",
+  lu.messages === 2 && lu.marques === 1,
+  JSON.stringify({ messages: lu.messages, marques: lu.marques }),
+);
+dire(
+  "   et il est retourné : mon avatar passe à droite de ma boîte",
+  lu.monAvatar.x > lu.maBoite.x,
+  JSON.stringify({ avatar: lu.monAvatar.x, boite: lu.maBoite.x }),
+);
+dire(
+  "LA ZONE DE SAISIE FAIT LA HAUTEUR DES BOUTONS, FILET COMPRIS",
+  lu.hauteurSaisie === lu.hauteurBouton,
+  JSON.stringify({ saisie: lu.hauteurSaisie, bouton: lu.hauteurBouton }),
+);
+dire(
+  "L'ONGLET A DU REMBOURRAGE ET DE LA MARGE",
+  lu.ongletPadding === "12px 12px" && lu.ongletMarge === "4px",
+  JSON.stringify({ padding: lu.ongletPadding, marge: lu.ongletMarge }),
+);
+dire(
+  "LA LIGNE DU BAS TRAVERSE TOUTE LA BANDE, pas seulement les onglets",
+  lu.porteLaLigne && lu.largeurDeLaLigne > lu.largeurDesOnglets,
+  JSON.stringify({
+    ligne: lu.largeurDeLaLigne,
+    onglets: lu.largeurDesOnglets,
+    portee: lu.porteLaLigne,
+  }),
+);
+dire(
+  "LE MENU ET LA FLÈCHE SONT DES CARRÉS, pas des bandes en hauteur",
+  lu.menu.l === lu.menu.h && lu.retour.l === lu.retour.h && lu.menu.h < 44,
+  JSON.stringify({ menu: [lu.menu.l, lu.menu.h], retour: [lu.retour.l, lu.retour.h] }),
+);
 dire(
   "la bulle est arrondie à 10, comme les blocs de la charte",
   lu.rayonBulle === "10px",
@@ -433,8 +526,8 @@ const sombre = await p.evaluate(() => {
       lire(".FAM-msg .FAM-msg-content", "backgroundColor"),
     ),
     maBulle: rapport(
-      lire(".FAM-my-msg .FAM-msg-content", "color"),
-      lire(".FAM-my-msg .FAM-msg-content", "backgroundColor"),
+      lire(".FAM-msg[data-wm-mien] .FAM-msg-content", "color"),
+      lire(".FAM-msg[data-wm-mien] .FAM-msg-content", "backgroundColor"),
     ),
     titre: rapport(lire(".FAM-maintitle", "color"), lire("#FAM", "backgroundColor")),
     champ: rapport(lire("#FAM-msg", "color"), lire("#FAM-msg-container", "backgroundColor")),
@@ -442,6 +535,16 @@ const sombre = await p.evaluate(() => {
 });
 for (const [quoi, r] of Object.entries(sombre)) {
   dire(`${quoi} : ${r} contre son fond`, r >= 4.5, `${r}`);
+}
+
+//  UNE PHOTO DU TIROIR, QUAND ON LA DEMANDE. Les six reprises du
+//  3 décembre se mesurent, mais « c'est pas propre » se regarde.
+if (Deno.args.includes("--photo")) {
+  const t = await p.$("#FAM");
+  if (t !== null) {
+    await t.screenshot({ path: R + "messenger.png" });
+    console.log("photo : messenger.png");
+  }
 }
 
 await nav.close();
