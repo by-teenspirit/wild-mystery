@@ -104,6 +104,14 @@ MANQUANTS = [
         "      #  mesurer.",
     ),
     (
+        "pre-liens",
+        "Les pré-liens",
+        "« Ce bloc ne doit pas être plus haut que l'image. La description\n"
+        "      #  est en overflow auto. » Une contrainte de mise en page qu'aucun\n"
+        "      #  test de chaîne ne peut tenir : il faut un moteur qui résolve le\n"
+        "      #  couple flex / overflow et mesure une boîte.",
+    ),
+    (
         "faq",
         "La page d'aide",
         "La feuille lit l'état de l'accordéon dans un attribut `style`\n"

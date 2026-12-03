@@ -44,6 +44,7 @@
      · css/36-signalement.css
      · css/37-faq.css
      · css/38-les-petites-pieces.css
+     · css/39-les-pre-liens.css
    ════════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════════════
@@ -44567,6 +44568,370 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   #modernbb fieldset.jumpbox,
   #modernbb form[name="jumpbox"] > p.right {
     max-width: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Wild Mystery · 39 · Les pré-liens
+
+   `/f6-pre-liens`. « Ce serait bien d'avoir la même chose que pour le
+   modèle de présentation : pouvoir avoir un formulaire et l'éditer
+   comme on veut. Ici, on pourrait proposer deux modèles : les
+   pré-liens classiques et les pré-liens de groupe. » — 3 décembre.
+
+   Cette feuille habille le MESSAGE PUBLIÉ. Le formulaire qui l'écrit
+   est un autre morceau ; les deux partagent le même balisage, comme
+   pour la fiche de présentation (`32-…`), ce qui fait que ce qu'on
+   voit en écrivant est ce qui sera publié.
+
+   ── LA CONTRAINTE QUI COMMANDE LE BLOC DE LIEN ─────────────────────
+
+   « Visuellement, c'est un bloc avec l'image à gauche, carrée ou
+   ronde. À droite, le nom du personnage, l'intitulé du lien en
+   dessous, la description en dessous. CE BLOC NE DOIT PAS ÊTRE PLUS
+   HAUT QUE L'IMAGE. La description est en overflow auto. »
+
+   Donc la hauteur du bloc est celle de l'image, et c'est la
+   description qui cède — elle défile. Un bloc qui grandirait avec le
+   texte ferait une liste de liens aux hauteurs toutes différentes, et
+   c'est exactement ce qu'elle refuse.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · le pré-lien publié ───────────────────────────────────────── */
+
+#modernbb .wmp {
+  box-sizing: border-box;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.6;
+}
+
+/*  LES BALISES DE CHAMP NE SONT PAS DES BOÎTES. `<wmp-titre>` et ses
+    sœurs portent la valeur pour la relecture ; sans cette règle, le
+    navigateur en fait des éléments en ligne de taille nulle dans
+    certains contextes, et le texte se replie mal dans les blocs qui
+    défilent. */
+#modernbb .wmp [class^="wmp__"] > [class^="wmp-"],
+#modernbb .wmp wmp-titre,
+#modernbb .wmp wmp-soustitre,
+#modernbb .wmp wmp-caractere,
+#modernbb .wmp wmp-attentes,
+#modernbb .wmp wmp-h-texte,
+#modernbb .wmp wmp-p-description,
+#modernbb .wmp wmp-m-texte {
+  display: block;
+}
+
+/*  LE MODÈLE ET LES ADRESSES NE S'AFFICHENT PAS. Ils doivent être
+    DANS le message — c'est par eux que le formulaire se rouvre — mais
+    ils n'ont rien à montrer. Les cacher est le travail de la feuille,
+    pas celui du gabarit. */
+#modernbb .wmp wmp-modele,
+#modernbb .wmp wmp-h-mode,
+#modernbb .wmp .wmp__avatar-adresse,
+#modernbb .wmp .wmp__lien-adresse,
+#modernbb .wmp .wmp__moment-adresse {
+  display: none;
+}
+
+/* ── 2 · la tête ──────────────────────────────────────────────────── */
+
+#modernbb .wmp__tete {
+  margin: 0 0 var(--wm-espace-18, 18px);
+}
+
+#modernbb .wmp__titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wmp__soustitre {
+  margin-top: var(--wm-espace-6, 6px);
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/* ── 3 · l'avatar et la carte d'identité ──────────────────────────── */
+
+/*  DEUX COLONNES DE MÊME HAUTEUR, comme la fiche de présentation : la
+    droite s'aligne sur l'image, pas l'inverse. */
+#modernbb .wmp__haut {
+  display: flex;
+  gap: var(--wm-espace-18, 18px);
+  align-items: stretch;
+  margin: 0 0 var(--wm-espace-18, 18px);
+}
+
+#modernbb .wmp__avatar {
+  flex: 0 0 auto;
+  width: 200px;
+  max-width: 40%;
+}
+
+#modernbb .wmp__avatar-image {
+  display: block;
+  width: 100%;
+  /*  `!important` CONTRE MODERNBB, qui pose `height: auto` sur les
+      images d'un message (planche 102). */
+  height: 320px !important;
+  border-radius: var(--wm-rayon-md, 8px);
+  object-fit: cover;
+}
+
+#modernbb .wmp__infos {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  justify-content: center;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  UN CHAMP VIDE GARDE SON ÉTIQUETTE. C'est la règle de la fiche de
+    présentation, et elle vaut ici pour la même raison : le gabarit
+    doit se lire même quand il n'est pas rempli, sinon on ne sait pas
+    ce qu'on est censé écrire. */
+#modernbb .wmp__info {
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wmp__info > y,
+#modernbb .wmp__caractere > y,
+#modernbb .wmp__attentes > y,
+#modernbb .wmp__bandeau {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wmp__info > y {
+  margin-right: var(--wm-espace-8, 8px);
+}
+
+/* ── 4 · le caractère et les attentes ─────────────────────────────── */
+
+#modernbb .wmp__caractere,
+#modernbb .wmp__attentes {
+  box-sizing: border-box;
+  margin: 0 0 var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wmp__caractere > y,
+#modernbb .wmp__attentes > y {
+  display: block;
+  margin-bottom: var(--wm-espace-6, 6px);
+}
+
+/*  LES ATTENTES FERMENT LE PRÉ-LIEN, donc pas de marge sous elles. */
+#modernbb .wmp__attentes {
+  margin-bottom: 0;
+}
+
+/* ── 5 · l'histoire ───────────────────────────────────────────────── */
+
+#modernbb .wmp__histoire {
+  margin: 0 0 var(--wm-espace-18, 18px);
+}
+
+/*  LE PAVÉ GARDE LES PARAGRAPHES DU JOUEUR. Les sauts de ligne sont
+    publiés en `<br>`, donc rien à faire de plus ici — mais la mesure
+    du texte compte : une histoire sur mille pixels de large ne se lit
+    pas. */
+#modernbb .wmp__pave {
+  max-width: 72ch;
+}
+
+#modernbb .wmp__moment {
+  display: flex;
+  gap: var(--wm-espace-14, 14px);
+  align-items: flex-start;
+  padding: var(--wm-espace-12, 12px) 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wmp__moment:first-of-type {
+  border-top: 0;
+}
+
+#modernbb .wmp__moment-image {
+  flex: 0 0 auto;
+  width: 90px;
+  height: 90px !important;
+  border-radius: var(--wm-rayon-sm, 6px);
+  object-fit: cover;
+}
+
+#modernbb .wmp__moment-date {
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wmp__moment-credit {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+/* ── 6 · les blocs de lien ────────────────────────────────────────── */
+
+/*  « Ensuite, il faut un endroit pour y décrire ses liens avec
+    plusieurs joueurs du forum. »
+
+    UNE GRILLE QUI SE REMPLIT TOUTE SEULE : deux par ligne quand il y a
+    la place, une quand il n'y en a plus. Pas de requête de média pour
+    ça — `auto-fill` connaît la largeur disponible mieux qu'un seuil
+    écrit à la main. */
+#modernbb .wmp__liens {
+  margin: 0 0 var(--wm-espace-18, 18px);
+}
+
+#modernbb .wmp__bandeau {
+  margin-bottom: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wmp__liens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wmp__liens > .wmp__bandeau {
+  grid-column: 1 / -1;
+}
+
+/*  ── LE BLOC N'EST JAMAIS PLUS HAUT QUE SON IMAGE ─────────────────
+
+    C'est la contrainte écrite, et elle tient en trois lignes :
+    l'image donne sa hauteur, le bloc la fixe, et le texte à droite
+    défile dans ce qui reste. `align-items: stretch` fait monter la
+    colonne de texte à la hauteur de l'image ; sans hauteur fixée sur
+    le conteneur, c'est le texte qui gagnerait.
+
+    140 PX, PARCE QU'UNE DESCRIPTION A BESOIN DE QUATRE LIGNES pour
+    dire quelque chose, et qu'une image de 140 reste une vignette. */
+#modernbb .wmp__lien {
+  display: flex;
+  gap: var(--wm-espace-14, 14px);
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 140px;
+  padding: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wmp__lien-image {
+  flex: 0 0 auto;
+  width: 116px;
+  height: 116px !important;
+  border-radius: var(--wm-rayon-sm, 6px);
+  object-fit: cover;
+}
+
+/*  « Carrée ou ronde », et c'est la seule différence entre les deux
+    formes : rien d'autre ne bouge. */
+#modernbb .wmp__lien--rond .wmp__lien-image {
+  border-radius: 999px;
+}
+
+#modernbb .wmp__lien-texte {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  /*  `min-height: 0` SUR UN ENFANT DE FLEX QUI DOIT DÉFILER : sans
+      lui, la boîte grandit avec son contenu au lieu de le faire
+      défiler, et le bloc redevient plus haut que l'image. C'est le
+      défaut classique du couple flex / overflow. */
+  min-height: 0;
+}
+
+#modernbb .wmp__lien-nom {
+  /*  ── IL NE SE LAISSE PAS ÉCRASER PAR LA DESCRIPTION ────────────
+      Dans une colonne flex, TOUT se rétrécit par défaut. La
+      description, qui porte `flex: 1 1 auto` et quatorze lignes de
+      texte, comprimait le nom à deux pixels de haut : le nom
+      disparaissait, et seulement dans les blocs à longue
+      description. Vu sur la photo du harnais avant d'être mesuré —
+      les trois blocs courts allaient bien. */
+  flex: 0 0 auto;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+  /*  Un nom qui passe à la ligne volerait une ligne à la description.
+      Il se coupe. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wmp__lien-intitule {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  « LA DESCRIPTION EST EN OVERFLOW AUTO. » */
+#modernbb .wmp__lien-description {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: var(--wm-espace-6, 6px);
+  overflow-y: auto;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.5;
+}
+
+/* ── 7 · au téléphone ─────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  /*  L'avatar et l'identité se mettent l'un sous l'autre, et l'avatar
+      cesse de prendre 40 % d'un écran de 390. */
+  #modernbb .wmp__haut {
+    flex-direction: column;
+  }
+
+  #modernbb .wmp__avatar {
+    width: 100%;
+    max-width: none;
+  }
+
+  #modernbb .wmp__avatar-image {
+    height: 260px !important;
+  }
+
+  /*  LE BLOC DE LIEN GARDE SA RÈGLE — il n'est pas plus haut que son
+      image — mais l'image rétrécit avec lui. */
+  #modernbb .wmp__lien {
+    height: 116px;
+  }
+
+  #modernbb .wmp__lien-image {
+    width: 92px;
+    height: 92px !important;
   }
 }
 
