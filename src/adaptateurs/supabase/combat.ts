@@ -292,9 +292,9 @@ function lireLeSac(brut: unknown): readonly ObjetDuSac[] {
 export class CombatsSupabase implements Combats {
   constructor(private readonly appeler: AppelSql) {}
 
-  async pourJouer(sujetId: number): Promise<CombatEnCours | null> {
+  async pourJouer(sujetId: number, joueurId: string): Promise<CombatEnCours | null> {
     const nom = "combat_pour_jouer";
-    const recu = await this.appeler(nom, { sujetId });
+    const recu = await this.appeler(nom, { sujetId, joueurId });
     //  AUCUN COMBAT OUVERT : `null`, et ce n'est pas une erreur. C'est
     //  la réponse à « est-ce qu'il y a un combat ici », et elle est
     //  « non » la plupart du temps.

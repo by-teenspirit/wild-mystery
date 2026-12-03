@@ -174,10 +174,16 @@ export class JouerUnTour {
     //  cinq cas au lieu de sept, et c'est le type qui le vérifie.
     if (!estUneDemandeDeCombat(action)) return rien;
 
-    const etat = await this.combats.pourJouer(lue.sujetId);
+    //  LE COMBAT DE CELUI QUI ÉCRIT, et plus « celui du sujet » : un
+    //  sujet de zone sauvage à deux en porte deux (0098).
+    const etat = await this.combats.pourJouer(lue.sujetId, joueurId);
     if (etat === null) {
+      //  LE MOT A CHANGÉ AVEC LA RÈGLE. « Aucun combat ouvert dans ce
+      //  sujet » était vrai tant qu'il n'y en avait qu'un ; il peut
+      //  maintenant y en avoir un, celui du voisin, et ce n'est pas
+      //  ce qu'on veut dire.
       erreurs.push(
-        `message ${lue.messageId} : aucun combat ouvert dans ce sujet, ` +
+        `message ${lue.messageId} : tu n'as pas de combat ouvert dans ce sujet, ` +
           `« ${action.type} » n'a rien à jouer`,
       );
       return rien;

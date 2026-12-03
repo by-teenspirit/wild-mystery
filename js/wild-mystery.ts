@@ -274,8 +274,13 @@ async function poserLaBarre(): Promise<void> {
   //  Elle part avec les deux autres plutôt qu'après : les trois
   //  répondent à des questions indépendantes, et les enchaîner
   //  tripleraient l'attente d'une page de sujet.
+  //  ── ET ELLE DEMANDE POUR LE COMPTE CONNECTÉ (0098) ───────────────
+  //
+  //  « Je me suis trompée de compte, j'ai répondu avec Arceus. » Un
+  //  sujet peut porter plusieurs combats ouverts, un par joueur :
+  //  sans dire qui on est, la barre basculait sur le premier venu.
   const [ouvert, mien, defi] = await Promise.all([
-    combatDuSujet(sujet, config),
+    combatDuSujet(sujet, config, undefined, identifiantDuCompte()),
     monCombat(sujet, config),
     defiDuSujet(sujet, config),
   ]);

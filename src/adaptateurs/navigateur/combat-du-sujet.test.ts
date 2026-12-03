@@ -85,6 +85,39 @@ Deno.test("l'appel part avec la clé publiable, et avec rien de personnel", asyn
   assertEquals(entetes.Authorization, "Bearer cle-publiable");
 });
 
+Deno.test("ET IL DIT POUR QUEL COMPTE, QUAND IL Y EN A UN", async () => {
+  //  « Je me suis trompée de compte, j'ai répondu avec Arceus. » —
+  //  3 décembre. Un sujet peut porter plusieurs combats ouverts
+  //  depuis la 0098, et cette lecture-ci n'a pas de laissez-passer :
+  //  sans le numéro de compte, elle rendrait le combat du voisin et
+  //  la barre basculerait dessus.
+  let vu: { url: string; init: RequestInit } | null = null;
+  await combatDuSujet(1000, ACCES, (url, init) => {
+    vu = { url, init };
+    return Promise.resolve({ combatId: "abc" });
+  }, 4);
+
+  const appel = vu as unknown as { url: string; init: RequestInit };
+  assertEquals(appel.init.body, '{"p":{"sujetId":1000,"forumUserId":4}}');
+  //  ET TOUJOURS RIEN DE PERSONNEL : le numéro de compte est dans
+  //  chaque lien de profil du sujet. Il choisit, il ne prouve rien.
+  assertEquals(appel.init.credentials, "omit");
+  const entetes = appel.init.headers as Record<string, string>;
+  assertEquals(entetes.Authorization, "Bearer cle-publiable");
+});
+
+Deno.test("   et un visiteur déconnecté ne dit rien de plus", async () => {
+  let vu: { url: string; init: RequestInit } | null = null;
+  await combatDuSujet(1000, ACCES, (url, init) => {
+    vu = { url, init };
+    return Promise.resolve({ combatId: "abc" });
+  }, null);
+  const appel = vu as unknown as { url: string; init: RequestInit };
+  //  PAS DE CLÉ À NULL : la base les traite pareil, mais une clé
+  //  absente dit la vérité à qui relit le trafic.
+  assertEquals(appel.init.body, '{"p":{"sujetId":1000}}');
+});
+
 Deno.test("un réseau en panne rend null, sans jeter", async () => {
   const combat = await combatDuSujet(1000, ACCES, () => Promise.reject(new Error("coupé")));
   assertEquals(combat, null);

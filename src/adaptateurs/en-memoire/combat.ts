@@ -57,7 +57,17 @@ export class CombatsEnMemoire implements Combats {
     return this;
   }
 
-  pourJouer(): Promise<CombatEnCours | null> {
+  /** POUR QUI ON A DEMANDÉ LE COMBAT, à la dernière lecture.
+   *
+   *  Le double rendait l'état qu'on lui avait posé, quel que soit le
+   *  joueur. Un appel qui oublie de dire pour qui passait donc tous
+   *  les essais — et c'est exactement le défaut du 3 décembre, où la
+   *  relève jouait le tour d'un compte sur le combat d'un autre.
+   *  Le noter coûte une ligne et rend ce défaut-là visible. */
+  dernierJoueur: string | null = null;
+
+  pourJouer(_sujetId?: number, joueurId?: string): Promise<CombatEnCours | null> {
+    this.dernierJoueur = joueurId ?? null;
     return Promise.resolve(this.#etat);
   }
 

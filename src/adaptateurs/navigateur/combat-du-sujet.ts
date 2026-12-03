@@ -63,6 +63,31 @@ export type CombatOuvert = {
   readonly genre?: "sauvage" | "duel";
 };
 
+/** Le compte Forumactif dont on veut le combat.
+ *
+ *  ── POURQUOI IL EST ICI, DANS UNE LECTURE SANS IDENTITÉ ────────────
+ *
+ *  « Je me suis trompée de compte, j'ai répondu avec Arceus. Ça veut
+ *  dire que quand un combat est ouvert, tu ne fais pas en fonction du
+ *  compte avec lequel on est connecté. » — 3 décembre.
+ *
+ *  Cette lecture-ci n'a pas de laissez-passer : c'est tout son
+ *  intérêt, elle répond même quand le carnet n'est pas relié. Elle ne
+ *  savait donc pas qui demandait, et depuis que le sujet peut porter
+ *  PLUSIEURS combats (0098), « le » combat du sujet ne veut plus rien
+ *  dire.
+ *
+ *  LE NUMÉRO DE COMPTE N'EST PAS UN SECRET et ne sert pas de preuve :
+ *  il est dans chaque lien de profil du sujet, et la carte du Maître
+ *  du Jeu nomme déjà le dresseur. Il ne donne accès à rien — il
+ *  CHOISIT, parmi des combats déjà affichés dans la page, celui dont
+ *  la barre doit parler. Tout ce qui agit passe, lui, par le
+ *  laissez-passer.
+ *
+ *  `null` RESTE PERMIS : page lue par un visiteur déconnecté. La base
+ *  rend alors le plus récent, ce qui était le comportement d'avant. */
+export type Compte = number | null;
+
 /** Relit la réponse, et rend `null` au premier doute.
  *
  *  `combatId` EST LA SEULE CHOSE EXIGÉE. La fonction SQL rend `null`
@@ -93,6 +118,7 @@ export async function combatDuSujet(
   sujetId: number,
   acces: ConfigSupabase,
   appeler: Appel = (url, init) => fetch(url, init),
+  forumUserId: Compte = null,
 ): Promise<CombatOuvert | null> {
   try {
     const reponse = await appeler(`${acces.url}/rest/v1/rpc/combat_du_sujet`, {
@@ -104,7 +130,14 @@ export async function combatDuSujet(
         "Content-Type": "application/json",
         "Accept": "application/json",
       },
-      body: JSON.stringify({ p: { sujetId } }),
+      //  LA CLÉ N'EST POSÉE QUE SI ON A UN COMPTE. Un `forumUserId:
+      //  null` et une clé absente disent la même chose à la base —
+      //  `nullif(p->>'forumUserId', '')` les traite pareil — mais une
+      //  clé absente dit aussi la vérité à qui relit le trafic : on
+      //  ne demande pas pour quelqu'un.
+      body: JSON.stringify({
+        p: forumUserId === null ? { sujetId } : { sujetId, forumUserId },
+      }),
     });
     if (!(reponse instanceof Response)) return lireLeCombatDuSujet(reponse);
     if (!reponse.ok) return null;

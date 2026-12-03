@@ -204,13 +204,26 @@ Deno.test("LE COMBAT N'EST PAS CELUI DU VOISIN", async () => {
   assert(erreurs[0].includes("n'est pas le tien"), erreurs[0]);
 });
 
-Deno.test("sans combat ouvert, il n'y a rien à jouer, et on le dit", async () => {
+Deno.test("sans combat ouvert À SOI, il n'y a rien à jouer, et on le dit", async () => {
   const combats = faux(null);
   const erreurs: string[] = [];
   await new JouerUnTour(combats, TYPES, HEURES).executer(lue(15601), ATTAQUER, JOUEUR, erreurs);
 
   assertEquals(combats.joues.length, 0);
-  assert(erreurs[0].includes("aucun combat ouvert"), erreurs[0]);
+  //  « TU N'AS PAS » ET PLUS « AUCUN » : depuis la 0098 un sujet peut
+  //  porter le combat du voisin, et dire « aucun combat ouvert dans
+  //  ce sujet » serait faux sous les yeux de qui lit la carte de
+  //  l'autre joueur juste au-dessus.
+  assert(erreurs[0].includes("tu n'as pas de combat ouvert"), erreurs[0]);
+});
+
+Deno.test("ET C'EST LE COMBAT DE CELUI QUI ÉCRIT QU'ON DEMANDE", async () => {
+  //  Le défaut du 3 décembre tenait tout entier dans l'appel : la
+  //  relève demandait « le combat de ce sujet », et dans un rp à deux
+  //  elle jouait le tour d'un compte sur le combat de l'autre.
+  const combats = faux(etat({}));
+  await new JouerUnTour(combats, TYPES, HEURES).executer(lue(15601), ATTAQUER, JOUEUR, []);
+  assertEquals(combats.dernierJoueur, JOUEUR);
 });
 
 Deno.test("sans Pokémon, on n'attaque pas", async () => {

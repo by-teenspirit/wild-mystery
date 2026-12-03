@@ -553,8 +553,22 @@ export type TourJoue = {
 };
 
 export interface Combats {
-  /** L'état du combat ouvert d'un sujet, ou `null`. */
-  pourJouer(sujetId: number): Promise<CombatEnCours | null>;
+  /** L'état du combat ouvert D'UN JOUEUR dans un sujet, ou `null`.
+   *
+   *  ── LE JOUEUR EST ARRIVÉ LE 3 DÉCEMBRE, ET IL EST EXIGÉ ──────────
+   *
+   *  « Sur des rps en zone sauvage à 2, le personnage 1 va faire
+   *  apparaître un pokémon, puis le personnage 2 va répondre et faire
+   *  apparaître un pokémon. Ensuite, le personnage 1 va agir sur le
+   *  pokémon que lui, il a rencontré. »
+   *
+   *  Un sujet porte donc plusieurs combats ouverts (0098), et
+   *  demander « le combat de ce sujet » n'a plus de réponse. La
+   *  signature le dit : on ne peut plus l'appeler sans savoir pour
+   *  qui, et le compilateur refuse les appels d'avant. C'est
+   *  volontaire — ce sont exactement ceux qui jouaient le tour d'un
+   *  joueur sur le combat d'un autre. */
+  pourJouer(sujetId: number, joueurId: string): Promise<CombatEnCours | null>;
   /** Enregistre un tour DÉJÀ CALCULÉ par le domaine. Le calcul n'est
    *  jamais fait en base : il y serait une deuxième fois, et deux
    *  formules finissent par ne plus dire la même chose. */
