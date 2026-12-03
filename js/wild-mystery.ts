@@ -52,6 +52,12 @@ import {
 } from "../src/application/vignette-objet.ts";
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
 import {
+  CIBLE as CIBLE_DES_FOSSILES,
+  poserLaPlanche,
+  remplirLaReponse,
+} from "../src/adaptateurs/navigateur/module-fossiles.ts";
+import { lireLesFossiles, SUJET_FOSSILES } from "../src/navigateur/fossiles.ts";
+import {
   adresseDuScript,
   CatalogueDistant,
   forumDeLaPage,
@@ -868,6 +874,62 @@ async function poserLaZone(): Promise<void> {
  *  s'insère au-dessus de la première catégorie, et lire après coup
  *  marcherait aussi — mais l'ordre inverse se casserait le jour où on
  *  décide de REMPLACER la catégorie au lieu de la précéder. */
+/** La planche des fossiles du sujet t99, et le formulaire de sa page
+ *  de réponse.
+ *
+ *  DEUX MOMENTS, UN SEUL FICHIER À LIRE. Sur le sujet, la planche a
+ *  besoin du sac ; sur la page de réponse, elle n'a besoin que de la
+ *  liste. On ne demande donc le sac que là où il sert — une page de
+ *  réponse ne doit pas coûter un appel à la base pour rien.
+ *
+ *  ET ON NE VA CHERCHER LA LISTE QUE SUR CES DEUX PAGES-LÀ : partout
+ *  ailleurs sur le forum, cette fonction sort avant la moindre
+ *  requête. */
+async function poserLesFossiles(): Promise<void> {
+  if (RACINE === null) return;
+  const surLeSujet = document.querySelector(CIBLE_DES_FOSSILES) !== null;
+  const p = new URLSearchParams(location.search);
+  const surLaReponse = p.get("mode") === "reply" &&
+    p.get("t") === String(SUJET_FOSSILES);
+  if (!surLeSujet && !surLaReponse) return;
+
+  const lus = lireLesFossiles(
+    await fetch(`${RACINE}fossiles.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  );
+
+  if (surLaReponse) {
+    remplirLaReponse(document, lus, (texte) => {
+      //  ON N'ÉCRASE PAS UN BROUILLON, même règle que le signalement :
+      //  Forumactif rouvre parfois le formulaire avec un message déjà
+      //  commencé, et le perdre pour quatre lignes serait pire que de
+      //  ne rien faire.
+      const zone = document.querySelector<HTMLTextAreaElement>("#text_editor_textarea");
+      if (zone === null) return false;
+      const dedans = zone.value.trim();
+      zone.value = dedans === "" ? texte : `${dedans}\n\n${texte}`;
+      return true;
+    });
+    if (!surLeSujet) return;
+  }
+
+  //  LE SAC VIENT DE `mon_sujet`, la même porte que le récapitulatif
+  //  du sujet : rien de nouveau à ouvrir, et un visiteur déconnecté
+  //  reçoit `null` — la planche se pose quand même, toute grise.
+  const config = await configSupabase();
+  const sien = config === null
+    ? null
+    : await monSujet(SUJET_FOSSILES, config).catch(() => null);
+  const couverture = await fetch(`${RACINE}sprites-couverture.json`, { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  const sprites = couverture === null ? null : new Sprites(couverture, false);
+  poserLaPlanche(document, lus, sien?.sac ?? null, {
+    adresseDObjet: (slug) => sprites?.adresseDObjet(slug) ?? null,
+  });
+}
+
 async function poserLesTerritoires(): Promise<void> {
   if (RACINE === null) return;
   if (!estLIndex(location.pathname)) return;
@@ -1255,6 +1317,10 @@ desQueLeCorpsEstLa(() => {
   //  au-dessus des catégories, elle ne les remplace pas : sans
   //  JavaScript on garde la liste entière, et avec, on a les deux.
   poserLesTerritoires().catch(() => {});
+  //  LA PLANCHE DES FOSSILES du sujet t99, et le formulaire de sa
+  //  page de réponse. Elle sort avant la moindre requête partout
+  //  ailleurs sur le forum.
+  poserLesFossiles().catch(() => {});
   //  ET « QUI EST EN LIGNE », tout en bas de l'index : les forums, ce
   //  qui s'y passe, puis qui l'habite.
   poserLesPresents().catch(() => {});

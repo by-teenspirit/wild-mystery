@@ -9,7 +9,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(437);
+select plan(442);
 
 -- ── le décor ────────────────────────────────────────────────────────
 --  LES DEUX MAISONS SONT DES NATURES, pas des légendaires. La
@@ -3394,6 +3394,65 @@ select is(
       and emplacement = 'equipe' and position = 5),
   3::smallint,
   'ET L''ÉTOILE MONTE TOUJOURS quand resultat est le tableau attendu'
+);
+
+-- ── 0103 · le fossile arrive au niveau 5, dans l'équipe ───────────
+--
+--  « Le fossile est niveau 5. Il est ajouté au pokédex et à l'équipe
+--  ou aux boîtes si l'équipe est pleine. Tu lanceras ce qui faut pour
+--  déterminer le sexe et si le pokémon est chromatique ou non. »
+
+insert into joueur (id, forum_user_id, pseudo, groupe)
+values ('aaaa1103-0000-0000-0000-000000000001', 7103, 'Paléontologue', 'malin');
+insert into sac (joueur_id, objet_id, quantite)
+values ('aaaa1103-0000-0000-0000-000000000001', 991005, 1);
+insert into analyse_fossile (id, joueur_id, objet_id, message_id, code)
+values ('aaaa1103-0000-0000-0000-00000000000a',
+        'aaaa1103-0000-0000-0000-000000000001', 991005, 9911103, 'WM-FOS-T1');
+
+select is(
+  (rendre_fossile('{"analyseId": "aaaa1103-0000-0000-0000-00000000000a",
+                    "sexe": "f", "chromatique": true}'::jsonb))->>'etat',
+  'rendue',
+  'LE FOSSILE SE REND : Vieil Ambre, et l''analyse passe à « rendue »'
+);
+
+select is(
+  (select niveau from pokemon
+    where joueur_id = 'aaaa1103-0000-0000-0000-000000000001' and espece_id = 142),
+  5::smallint,
+  'IL ARRIVE AU NIVEAU 5, et plus 15 : un fossile sort du laboratoire, il n''a pas d''histoire'
+);
+
+select is(
+  (select emplacement || ' ' || position from pokemon
+    where joueur_id = 'aaaa1103-0000-0000-0000-000000000001' and espece_id = 142),
+  'equipe 1',
+  'ET DANS L''ÉQUIPE, à la première place libre : on va le montrer, pas le ranger'
+);
+
+select is(
+  (select sexe || ' ' || chromatique from pokemon
+    where joueur_id = 'aaaa1103-0000-0000-0000-000000000001' and espece_id = 142),
+  'f true',
+  'LE SEXE ET L''ÉCLAT VIENNENT DE L''APPEL — le tirage vit dans le domaine, pas dans un random() de SQL'
+);
+
+--  ── ET QUAND L'ÉQUIPE EST PLEINE ────────────────────────────────
+insert into pokemon (joueur_id, espece_id, emplacement, position, niveau)
+select 'aaaa1103-0000-0000-0000-000000000001', 1, 'equipe', n, 5
+  from generate_series(2, 6) as n;
+insert into sac (joueur_id, objet_id, quantite)
+values ('aaaa1103-0000-0000-0000-000000000001', 991004, 1)
+    on conflict (joueur_id, objet_id) do update set quantite = 1;
+insert into analyse_fossile (id, joueur_id, objet_id, message_id, code)
+values ('aaaa1103-0000-0000-0000-00000000000b',
+        'aaaa1103-0000-0000-0000-000000000001', 991004, 9911104, 'WM-FOS-T2');
+
+select is(
+  (rendre_fossile('{"analyseId": "aaaa1103-0000-0000-0000-00000000000b"}'::jsonb))->>'ou',
+  'boite',
+  'ÉQUIPE PLEINE : il part en boîte, et la réponse le dit — le message du Maître du Jeu en a besoin'
 );
 
 select * from finish();

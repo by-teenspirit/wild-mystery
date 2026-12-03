@@ -45,6 +45,7 @@
      · css/37-faq.css
      · css/38-les-petites-pieces.css
      · css/39-les-pre-liens.css
+     · css/40-les-fossiles.css
    ════════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════════════
@@ -47037,5 +47038,205 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     droite pour ne pas écrire dessous. */
 #modernbb .wmp-form .wmp__moment {
   padding-right: var(--wm-espace-32, 32px);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   40 · LA PLANCHE DES FOSSILES — le sujet t99
+
+   « Il faut afficher tous les fossiles & les morceaux de fossiles et
+   vérifier le sac de la personne. Si elle a l'un des fossiles, ça
+   l'affiche en couleur avec un petit x1 ou x2 ou x3, si elle ne l'a
+   pas, x0 en gris/noir et blanc. » — 3 décembre 2026.
+
+   ── UNE CASE PAR FOSSILE, ET LES MORCEAUX DEDANS ──────────────────
+
+   Onze fossiles et onze morceaux sont deux faces du même objet :
+   trois morceaux de Vieil Ambre font un Vieil Ambre. Vingt-deux cases
+   obligeraient à chercher le morceau à l'autre bout de la planche
+   pour savoir si on peut réveiller celui qu'on regarde.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-fossiles {
+  display: grid;
+  padding: 0;
+  margin: var(--wm-espace-16, 16px) 0 0;
+  gap: var(--wm-espace-12, 12px);
+  /*  `auto-fill` ICI, et pas un nombre de colonnes écrit : la planche
+      est collée DANS un message, dont la largeur dépend du gabarit du
+      sujet, de la barre latérale et du profil. Le répertoire, lui, a
+      sa page à lui — c'est pour ça qu'il compte ses colonnes et que
+      celle-ci ne le fait pas. */
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  list-style: none;
+}
+
+#modernbb .wm-fossiles__case {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-8, 8px);
+  gap: var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  text-align: center;
+}
+
+/*  ── CE QU'ON N'A PAS PASSE EN GRIS ────────────────────────────────
+
+    « si elle ne l'a pas, x0 en gris/noir et blanc ». Le gris porte
+    sur TOUTE la case, image comprise : un nom en couleur au-dessus
+    d'une vignette grise se lit comme une image qui n'a pas chargé.
+
+    `filter` ET PAS UNE SECONDE IMAGE : les vignettes viennent de la
+    couverture des objets, en couleur, et en demander une version
+    grise ferait un second fichier par fossile à tenir d'accord. */
+#modernbb .wm-fossiles__case[data-wm-a="rien"] {
+  background: var(--wm-fond-page, #eecfb5);
+  opacity: 0.55;
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"] .wm-fossiles__image {
+  filter: grayscale(1);
+}
+
+/*  CELUI QU'ON PEUT RÉVEILLER SE DÉTACHE : sur onze cases, c'est là
+    qu'il y a quelque chose à faire.
+
+    SUR `data-wm-pret`, ET PAS SUR CE QU'ON A : deux morceaux et trois
+    morceaux portent le même `data-wm-a="morceaux"`, et seul le second
+    ouvre un bouton. Le module pose `data-wm-pret` exactement quand il
+    pose le bouton — les deux ne peuvent pas se désaccorder. */
+#modernbb .wm-fossiles__case[data-wm-pret] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-fossiles__cadre {
+  position: relative;
+  display: flex;
+  width: 72px;
+  height: 72px;
+  align-items: center;
+  justify-content: center;
+}
+
+#modernbb .wm-fossiles__image {
+  max-width: 100%;
+  max-height: 100%;
+  /*  LES VIGNETTES D'OBJET SONT PETITES ET CARRÉES, et ModernBB force
+      `height: auto !important` sur les images d'un message : on ne
+      lutte pas, on laisse la boîte décider et l'image tenir dedans. */
+  object-fit: contain;
+}
+
+/*  LE COMPTE EST SUR LA VIGNETTE, pas en fin de ligne : c'est lui
+    qu'on cherche des yeux en parcourant onze cases. */
+#modernbb .wm-fossiles__compte {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  min-width: 22px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 14px;
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"] .wm-fossiles__compte {
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+/*  ── LES MARGES DE `p`, LE PIÈGE DÉJÀ VU TROIS FOIS ────────────────
+
+    `05-sujet.css` écrit `#modernbb .postbody .content p { margin: 0 0
+    16px }` : un identifiant, DEUX classes et UN TYPE. Nos règles de
+    composant n'ont qu'un identifiant et UNE classe — à spécificité
+    plus faible, c'est sa marge basse de 16 px qui gagnait, sur chacun
+    des trois `<p>` d'une case. MESURÉ, pas déduit : la marge haute du
+    mot valait 0 au lieu de 16, et les cases étaient trois fois trop
+    hautes.
+
+    Il faut donc trois classes. `.postbody .content` plus la nôtre les
+    donne, et c'est la vérité de l'endroit : la planche vit dans un
+    corps de message. La paire courte reste à côté pour les pages qui
+    la montent hors d'un message — les harnais. */
+#modernbb .postbody .content .wm-fossiles p,
+#modernbb .wm-fossiles p {
+  margin: 0;
+}
+
+#modernbb .wm-fossiles__nom {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  L'ESPÈCE QU'IL REND. C'est la vraie question qu'on se pose devant
+    un fossile — « celui-là, c'est lequel ? » — et le sujet ne le
+    disait nulle part. */
+#modernbb .wm-fossiles__espece {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-style: italic;
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  CE QU'IL MANQUE, DIT EN CLAIR : « ×2 » seul ne dit pas combien il
+    en faut, et à onze cases on ne rouvre pas le règlement. */
+#modernbb .postbody .content .wm-fossiles .wm-fossiles__manque,
+#modernbb .wm-fossiles .wm-fossiles__manque {
+  margin-top: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-fossiles__manque {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb a.wm-fossiles__bouton {
+  display: inline-flex;
+  min-height: var(--wm-cible-tactile, 44px);
+  align-items: center;
+  padding: 0 var(--wm-espace-12, 12px);
+  margin-top: var(--wm-espace-4, 4px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-courant, 1.5);
+  text-align: center;
+  text-decoration: none;
+}
+
+#modernbb a.wm-fossiles__bouton:hover,
+#modernbb a.wm-fossiles__bouton:focus-visible {
+  background: var(--wm-accent-fort, #1f5470);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  LE MOT AU-DESSUS DE LA PLANCHE dit comment la lire, et il change
+    selon qu'on est connecté ou non : un visiteur déconnecté voit onze
+    cases grises, et sans ce mot il croirait n'avoir aucun fossile. */
+/*  DE L'AIR AU-DESSUS : la planche est collée au milieu d'un message,
+    juste sous un paragraphe, et sans cette marge le mot se lit comme
+    la fin du paragraphe précédent. Trois classes, pour la raison
+    expliquée plus haut. */
+#modernbb .postbody .content .wm-fossiles__mot,
+#modernbb .wm-annonce .wm-fossiles__mot {
+  margin: var(--wm-espace-16, 16px) 0 0;
+}
+
+#modernbb .wm-fossiles__mot {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 

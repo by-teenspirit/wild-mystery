@@ -41,6 +41,11 @@ import {
   lireLaCarteDesVignettes,
 } from "../src/application/vignette-objet.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
+import {
+  poserLaPlanche,
+  remplirLaReponse,
+} from "../src/adaptateurs/navigateur/module-fossiles.ts";
+import { lireLesFossiles } from "../src/navigateur/fossiles.ts";
 
 const g = globalThis as unknown as Record<string, unknown>;
 
@@ -132,6 +137,28 @@ g.wmBrancherLeNouveauSujet = (): boolean => brancherLeNouveauSujet(globalThis as
 //  qu'il sorte de devant la barre de saisie — n'était mesuré nulle
 //  part, alors que c'est la reprise du 3 décembre.
 g.wmHabillerLeMessenger = (): void => habillerLeMessenger(document);
+
+//  LA PLANCHE DES FOSSILES, et le formulaire de sa page de réponse.
+//  Le harnais passe le sac et la liste : ce sont les deux seules
+//  entrées du module, et les lui donner évite de monter un faux
+//  Supabase pour mesurer une grille.
+// deno-lint-ignore no-explicit-any
+g.wmPoserLaPlanche = (fossiles: any, sac: any): number =>
+  poserLaPlanche(document, lireLesFossiles(fossiles), sac, {
+    //  UNE VIGNETTE POUR CHAQUE SLUG : le harnais sert une image
+    //  minuscule, et c'est la boîte qu'on mesure, pas le dessin.
+    adresseDObjet: (slug: string) => `/objets/${slug}.png`,
+  });
+
+// deno-lint-ignore no-explicit-any
+g.wmRemplirLaReponse = (fossiles: any): boolean =>
+  remplirLaReponse(document, lireLesFossiles(fossiles), (texte: string) => {
+    const zone = document.querySelector<HTMLTextAreaElement>("#text_editor_textarea");
+    if (zone === null) return false;
+    const dedans = zone.value.trim();
+    zone.value = dedans === "" ? texte : `${dedans}\n\n${texte}`;
+    return true;
+  });
 
 //  LE MODULE DE BILAN, POSÉ AU-DESSUS DU PREMIER MESSAGE.
 //

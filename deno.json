@@ -78,6 +78,7 @@
     "passation": "deno run -A outils/passation.mjs",
     "signalement": "deno run -A outils/signalement.mjs",
     "validation": "deno run -A outils/validation.mjs",
+    "fossiles": "deno run -A outils/fossiles.mjs",
     "previsualisation": "deno run -A outils/previsualisation.mjs"
   },
   "fmt": {

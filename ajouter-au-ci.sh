@@ -70,6 +70,16 @@ MANQUANTS = [
         "      #  de Forumactif — pas le textarea masqué sous lui.",
     ),
     (
+        "fossiles",
+        "La planche des fossiles",
+        "« Si elle a l'un des fossiles, ça l'affiche en couleur avec un\n"
+        "      #  petit x1, si elle ne l'a pas, x0 en gris » : une demande qui\n"
+        "      #  ne se mesure que sur une page servie, avec la feuille. Et la\n"
+        "      #  marge basse que `.content p` donne à tout paragraphe d'un\n"
+        "      #  message gonflait les cases sans qu'aucun test de chaîne le\n"
+        "      #  voie.",
+    ),
+    (
         "validation",
         "Valider une présentation",
         "Le code de validation, le dé chromatique et ce que le staff\n"

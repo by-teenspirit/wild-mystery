@@ -42,7 +42,6 @@ import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { poserLesSousOnglets } from "./module-annexes.ts";
 
 import {
-  type Bottins,
   bottinsDepuis,
   type Choix,
   type Colonne,

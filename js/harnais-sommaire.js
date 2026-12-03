@@ -3521,6 +3521,170 @@ ${MOT_DE_CLOTURE}`;
     }
   };
 
+  // src/navigateur/fossiles.ts
+  function lireLesFossiles(brut) {
+    const vide = {
+      morceauxParFossile: 3,
+      fossiles: []
+    };
+    if (typeof brut !== "object" || brut === null) return vide;
+    const o = brut;
+    if (!Array.isArray(o.fossiles)) return vide;
+    const mot = (x) => typeof x === "string" ? x.trim() : "";
+    const nombre2 = (x) => typeof x === "number" && Number.isInteger(x) ? x : 0;
+    const fossiles = [];
+    for (const f of o.fossiles) {
+      if (typeof f !== "object" || f === null) continue;
+      const r = f;
+      const id = nombre2(r.id);
+      const morceauId = nombre2(r.morceauId);
+      const objet = mot(r.objet);
+      if (id <= 0 || morceauId <= 0 || objet === "") continue;
+      fossiles.push({
+        clef: mot(r.clef),
+        id,
+        slug: mot(r.slug),
+        objet,
+        morceauId,
+        especeId: nombre2(r.especeId),
+        espece: mot(r.espece)
+      });
+    }
+    const parFossile = nombre2(o.morceauxParFossile);
+    return {
+      morceauxParFossile: parFossile > 0 ? parFossile : 3,
+      fossiles
+    };
+  }
+  function plancheDesFossiles(lus, sac) {
+    const combien = /* @__PURE__ */ new Map();
+    for (const l of sac) {
+      if (!Number.isInteger(l.objetId) || l.quantite <= 0) continue;
+      combien.set(l.objetId, (combien.get(l.objetId) ?? 0) + l.quantite);
+    }
+    return lus.fossiles.map((fossile) => {
+      const entiers = combien.get(fossile.id) ?? 0;
+      const morceaux = combien.get(fossile.morceauId) ?? 0;
+      const avecQuoi = entiers > 0 ? "entier" : morceaux >= lus.morceauxParFossile ? "morceaux" : null;
+      return {
+        fossile,
+        entiers,
+        morceaux,
+        requis: lus.morceauxParFossile,
+        avecQuoi
+      };
+    });
+  }
+  function compteDeLaCase(c) {
+    return `\xD7${c.entiers > 0 ? c.entiers : c.morceaux}`;
+  }
+  function cequOnADeLaCase(c) {
+    if (c.entiers > 0) return "entier";
+    if (c.morceaux > 0) return "morceaux";
+    return "rien";
+  }
+  var SUJET_FOSSILES = 99;
+  var MARQUE = "#wm-fossile=";
+  function adresseDuFormulaire(clef, avecQuoi) {
+    return `/post?t=${SUJET_FOSSILES}&mode=reply${MARQUE}` + encodeURIComponent(JSON.stringify({
+      f: clef,
+      q: avecQuoi
+    }));
+  }
+  function lireLeFragment(hash, lus) {
+    if (!hash.startsWith(MARQUE)) return null;
+    let brut;
+    try {
+      brut = JSON.parse(decodeURIComponent(hash.slice(MARQUE.length)));
+    } catch {
+      return null;
+    }
+    if (typeof brut !== "object" || brut === null) return null;
+    const o = brut;
+    const avecQuoi = o.q === "entier" || o.q === "morceaux" ? o.q : null;
+    const fossile = lus.fossiles.find((f) => f.clef === o.f) ?? null;
+    if (avecQuoi === null || fossile === null) return null;
+    return {
+      fossile,
+      avecQuoi
+    };
+  }
+  function messageDuFormulaire(fossile, avecQuoi, morceauxParFossile) {
+    const quoi = avecQuoi === "entier" ? `1 ${fossile.objet}` : `${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${fossile.objet}`;
+    return [
+      "Lien vers la carte dresseur : r\xE9ponse ici.",
+      'Scientifique aidant \xE0 la d\xE9marche : @"Pseudo du joueur"',
+      `Nombre de morceaux de fossile : ${avecQuoi === "entier" ? "0 (fossile entier)" : morceauxParFossile}`,
+      `Ce que je sors de mon sac : ${quoi}`
+    ].join("\n");
+  }
+
+  // src/adaptateurs/navigateur/module-fossiles.ts
+  var CIBLE = "[data-wm-fossiles]";
+  function el3(doc, balise2, classe, texte3) {
+    const e = doc.createElement(balise2);
+    if (classe !== "") e.className = classe;
+    if (texte3 !== void 0) e.textContent = texte3;
+    return e;
+  }
+  function caseDuFossile(doc, c, decor) {
+    const li = el3(doc, "li", "wm-fossiles__case");
+    li.dataset.wmA = cequOnADeLaCase(c);
+    li.dataset.wmFossile = c.fossile.clef;
+    const cadre2 = el3(doc, "div", "wm-fossiles__cadre");
+    const adresse2 = decor.adresseDObjet(c.fossile.slug);
+    if (adresse2 !== null) {
+      const img = doc.createElement("img");
+      img.src = adresse2;
+      img.alt = "";
+      img.loading = "lazy";
+      img.className = "wm-fossiles__image";
+      cadre2.append(img);
+    }
+    cadre2.append(el3(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+    li.append(cadre2);
+    li.append(el3(doc, "p", "wm-fossiles__nom", c.fossile.objet));
+    if (c.fossile.espece !== "") {
+      li.append(el3(doc, "p", "wm-fossiles__espece", c.fossile.espece));
+    }
+    if (c.avecQuoi === null) {
+      const reste = c.requis - c.morceaux;
+      li.append(el3(doc, "p", "wm-fossiles__manque", c.morceaux === 0 ? `${c.requis} morceaux, ou le fossile entier` : `encore ${reste} morceau${reste > 1 ? "x" : ""}`));
+      return li;
+    }
+    li.dataset.wmPret = "oui";
+    const bouton2 = doc.createElement("a");
+    bouton2.className = "wm-fossiles__bouton";
+    bouton2.href = adresseDuFormulaire(c.fossile.clef, c.avecQuoi);
+    bouton2.textContent = "Ramener ce fossile \xE0 la vie";
+    li.append(bouton2);
+    return li;
+  }
+  function poserLaPlanche(doc, lus, sac, decor) {
+    const hote = doc.querySelector(CIBLE);
+    if (hote === null) return 0;
+    if (lus.fossiles.length === 0) {
+      hote.replaceChildren(el3(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
+      return 0;
+    }
+    const liste = el3(doc, "ul", "wm-fossiles");
+    const planche = plancheDesFossiles(lus, sac ?? []);
+    for (const c of planche) liste.append(caseDuFossile(doc, c, decor));
+    const mot = el3(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
+    hote.replaceChildren(mot, liste);
+    return planche.length;
+  }
+  function remplirLaReponse(doc, lus, ecrire) {
+    const vue = doc.defaultView;
+    if (vue === null) return false;
+    const p = new URLSearchParams(vue.location.search);
+    if (p.get("mode") !== "reply" || p.get("t") !== String(SUJET_FOSSILES)) return false;
+    const lu3 = lireLeFragment(vue.location.hash, lus);
+    if (lu3 === null) return false;
+    vue.history.replaceState(null, "", vue.location.pathname + vue.location.search);
+    return ecrire(messageDuFormulaire(lu3.fossile, lu3.avecQuoi, lus.morceauxParFossile));
+  }
+
   // js/harnais-sommaire.ts
   var g = globalThis;
   g.wmPoserLeSommaire = (donnees) => {
@@ -3551,6 +3715,20 @@ ${MOT_DE_CLOTURE}`;
   g.wmMarquerMesMessages = (numero) => marquerMesMessages(document, numero);
   g.wmBrancherLeNouveauSujet = () => brancherLeNouveauSujet(globalThis);
   g.wmHabillerLeMessenger = () => habillerLeMessenger(document);
+  g.wmPoserLaPlanche = (fossiles, sac) => poserLaPlanche(document, lireLesFossiles(fossiles), sac, {
+    //  UNE VIGNETTE POUR CHAQUE SLUG : le harnais sert une image
+    //  minuscule, et c'est la boîte qu'on mesure, pas le dessin.
+    adresseDObjet: (slug2) => `/objets/${slug2}.png`
+  });
+  g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte3) => {
+    const zone = document.querySelector("#text_editor_textarea");
+    if (zone === null) return false;
+    const dedans = zone.value.trim();
+    zone.value = dedans === "" ? texte3 : `${dedans}
+
+${texte3}`;
+    return true;
+  });
   g.wmPoserLeBilan = (decor, lignes, especes, objets) => poserLeBilan({
     doc: document,
     decor: decorDuDepot(decor),
