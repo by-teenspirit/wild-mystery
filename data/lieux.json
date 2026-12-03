@@ -1,0 +1,93 @@
+{
+ "_": "LES LIEUX DE RHODE, VILLE PAR VILLE. Relevés le 3 décembre 2026 dans les six sujets « Liste des commerces et lieux » du forum, un par ville. « Pour rappel, dans les villes, on a créé un sujet \"Liste des commerces/lieux\". Faut se baser là-dessus. Tu mets tous les lieux par ville, et toutes les villes dedans. »",
+ "_pourquoiIci": "LE SUJET RESTE LA SOURCE, ET CE FICHIER EN EST LA COPIE LISIBLE PAR LE CODE. Deux choses s'en servent : le bottin des métiers du répertoire, qui range les personnages par ville puis par lieu de travail, et le formulaire de validation, où le lieu du métier se CHOISIT dans cette liste au lieu de se taper. Un lieu tapé à la main donnerait « Galeries Leuphorie », « Les Galeries Leuphorie » et « galeries leuphorie » dans trois fiches, et aucun regroupement ne tiendrait.",
+ "_commentMettreAJour": "Ajouter un lieu = l'ajouter DANS LE SUJET DE SA VILLE sur le forum, puis `python3 outils/lieux.py --verifier` dit si ce fichier a pris du retard. Le texte des sujets appartient à Callista : cet outil ne le réécrit pas, il le relève.",
+ "_leTexteNEstPasRecopie": "SEULS LE NOM ET LE GENRE SONT ICI. La description de chaque lieu reste dans le sujet du forum, qui est le texte de Callista : la recopier en ferait une seconde version à tenir d'accord, et c'est exactement la faute que les bottins viennent de payer.",
+ "_aSignaler": "« L'Atelier Des Poké Balls » de Samaragd porte le genre « Saloon », comme « Le Galopa Doré » de Pyrite. C'est relevé tel quel, sans correction : le texte du sujet est celui de Callista, et un atelier étiqueté saloon est peut-être voulu.",
+ "villes": [
+  {
+   "nom": "Pyrite",
+   "sujet": "/t1004-liste-des-commerces-et-lieux",
+   "lieux": [
+    { "nom": "Le Galopa Doré", "genre": "Saloon" },
+    { "nom": "Le Garage des Dunes", "genre": "GARAGE MÉCANIQUE" },
+    { "nom": "Le Ronflex Resort", "genre": "HOTEL" },
+    { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
+    { "nom": "La Mine de Pyrite", "genre": "mine désaffectée" },
+    { "nom": "Le Métang Fumé", "genre": "restaurant miteux" },
+    { "nom": "Le Jackpot de Ténéfix", "genre": "grand casino" },
+    { "nom": "La Station Pharamp", "genre": "station électrique" }
+   ]
+  },
+  {
+   "nom": "Tour Titanite",
+   "sujet": "/t1005-liste-des-commerces-et-lieux",
+   "lieux": [
+    { "nom": "Le Titanite Palace", "genre": "hôtel de prestige" },
+    { "nom": "La Tour Porygon", "genre": "centre de recherches technologiques" },
+    { "nom": "Le Kraknoix Gourmand", "genre": "restaurant gastronomique" },
+    { "nom": "L'Arceus Boulevard", "genre": "galeries marchandes" },
+    { "nom": "La Source de Vie", "genre": "centre de bien-être et sportif" },
+    { "nom": "Le Noctali Sky Lounge", "genre": "bar panoramique" },
+    { "nom": "L'Arcade Motisma", "genre": "espace jeux vidéos" },
+    { "nom": "Le Palais des Cristaux", "genre": "musée artistique" }
+   ]
+  },
+  {
+   "nom": "Phenacit",
+   "sujet": "/t1006-liste-des-commerces-et-lieux",
+   "lieux": [
+    { "nom": "La Grande Oasis", "genre": "lieu de détente" },
+    { "nom": "Le Jardin des Mirages", "genre": "jardin botanique" },
+    { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
+    { "nom": "Le Musée de Rhode", "genre": "musée historique" },
+    { "nom": "Le Tropicoco", "genre": "restaurant familial" },
+    { "nom": "Le Ranch Tiboudet", "genre": "ranch équestre" },
+    { "nom": "Le Bazar de Miaouss", "genre": "marché hebdomadaire" },
+    { "nom": "Le Ronflex Resort", "genre": "hôtel" }
+   ]
+  },
+  {
+   "nom": "Suerebe",
+   "sujet": "/t1007-liste-des-commerces-et-lieux",
+   "lieux": [
+    { "nom": "L’herboristerie", "genre": "boutique spécialisée" },
+    { "nom": "Le Studio TV", "genre": "studio tv, plateau de tournages" },
+    { "nom": "La Projection Spectrum", "genre": "cinéma plein air" },
+    { "nom": "Les Bains de Charmina", "genre": "bains thermaux" },
+    { "nom": "Le Bouillon Noir", "genre": "restaurant" },
+    { "nom": "La Soupape", "genre": "hôtel" },
+    { "nom": "Le Purgatoire", "genre": "discothèque & sous-sol illégal" },
+    { "nom": "Le Smogogo", "genre": "bar" }
+   ]
+  },
+  {
+   "nom": "Port-Amarée",
+   "sujet": "/t1008-liste-des-commerces-et-lieux",
+   "lieux": [
+    { "nom": "Le Club Krabby", "genre": "Bar" },
+    { "nom": "Le Phare", "genre": "grand phare touristique" },
+    { "nom": "Le Vieux Chalutier", "genre": "restaurant spécialisé" },
+    { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
+    { "nom": "L'Odyssée Bleue", "genre": "grand aquarium" },
+    { "nom": "Le Jetée Des Retrouvailles", "genre": "balade populaire" },
+    { "nom": "L'Anse Dorée", "genre": "plage de sable fin" },
+    { "nom": "L'Auberge Du P'tit Matelos", "genre": "auberge ancienne" }
+   ]
+  },
+  {
+   "nom": "Samaragd",
+   "sujet": "/t1011-liste-des-commerces-et-lieux",
+   "lieux": [
+    { "nom": "L'Atelier Des Poké Balls", "genre": "Saloon" },
+    { "nom": "La Table Des Baies", "genre": "restaurant fleuri" },
+    { "nom": "Le Ronflex Resort", "genre": "HOTEL" },
+    { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
+    { "nom": "Le Refuge De Lugia", "genre": "refuge pokémon" },
+    { "nom": "Le Théâtre Des Emeraudes", "genre": "théâtre populaire" },
+    { "nom": "Le Pain Doré", "genre": "boulangerie-pâtisserie" },
+    { "nom": "Le Pont Des Amours", "genre": "pont animé" }
+   ]
+  }
+ ]
+}

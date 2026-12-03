@@ -40518,6 +40518,63 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: var(--wm-interligne-section, 1.2);
 }
 
+/*  ── LE BOTTIN DES MÉTIERS : VILLE, LIEU, QUI ─────────────────────
+
+    « on va faire un bottin des métiers [...] Tu mets tous les lieux
+    par ville, et toutes les villes dedans. » — 3 décembre. Trois
+    niveaux dans une colonne de 252 px : la ville, le lieu, puis les
+    gens. Un seul retrait les sépare, et il ne se répète pas — à trois
+    retraits emboîtés il ne reste plus de place pour les noms.
+
+    `wm-bottin__ou` sert aux DEUX premiers niveaux : c'était déjà le
+    nom d'un lieu, c'est maintenant celui d'une ville ou d'une
+    joueuse. Il dit « l'en-tête d'un paquet », et c'est le même objet. */
+#modernbb .wm-bottin__ville {
+  padding-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-bottin__lieu-nom {
+  display: flex;
+  padding: var(--wm-espace-8, 8px) 0 var(--wm-espace-2, 2px) var(--wm-espace-10, 10px);
+  margin: 0;
+  gap: var(--wm-espace-8, 8px);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LE GENRE DU LIEU, EN SECOND : « Le Phare » seul ne dit pas ce qu'on
+    y ferait travailler quelqu'un. Il s'efface quand la place manque,
+    le nom jamais. */
+#modernbb .wm-bottin__genre {
+  min-width: 0;
+  flex: 0 1 auto;
+  font-weight: var(--wm-graisse-normale, 400);
+  opacity: 0.55;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*  « PERSONNE » EST UNE RÉPONSE, et c'est même la plus utile des deux :
+    c'est la place libre qu'on vient chercher. Elle se lit donc, en
+    plus clair, et ne se confond pas avec un nom. */
+#modernbb .wm-bottin__libre {
+  padding: 0 0 0 var(--wm-espace-20, 20px);
+  margin: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-style: italic;
+  line-height: var(--wm-interligne-courant, 1.5);
+  opacity: 0.4;
+}
+
+/*  Les lignes d'un lieu se décalent sous son nom, une fois. */
+#modernbb .wm-bottin__lieu .wm-bottin {
+  padding-left: var(--wm-espace-20, 20px);
+}
+
 @media (max-width: 900px) {
   /*  Sous 900, la colonne du sommaire passe au-dessus du corps et
       n'est plus collante : le plafond de hauteur n'a plus lieu

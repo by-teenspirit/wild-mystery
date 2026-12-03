@@ -9,7 +9,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(430);
+select plan(437);
 
 -- ── le décor ────────────────────────────────────────────────────────
 --  LES DEUX MAISONS SONT DES NATURES, pas des légendaires. La
@@ -62,7 +62,15 @@ select has_function('registre_sujet_ouvert');
 select has_trigger('registre', 'registre_sujet_ouvert');
 
 insert into cloture (sujet_id, clos_par, resultat, code)
-values (7000, '11111111-1111-1111-1111-111111111111', '{}', 'WM-CLOS');
+--  `resultat` EST UN TABLEAU, pas un objet : la 0012 y écrit
+--  `p->'versements'`, qui est la liste des versements. Le décor
+--  écrivait `'{}'`, et depuis la 0063 le déclencheur des étoiles lit
+--  cette colonne avec `jsonb_array_elements` — il tombait donc sur
+--  « cannot extract elements from an object », et c'est toute la
+--  suite qui s'arrêtait là. Relevé le 3 décembre en montant une base
+--  neuve. Un décor qui ment sur la FORME d'une colonne ne fait pas
+--  échouer le test qu'il sert : il fait échouer celui d'à côté.
+values (7000, '11111111-1111-1111-1111-111111111111', '[]'::jsonb, 'WM-CLOS');
 
 select throws_like($$
   insert into registre (sujet_id, zone_id, joueur_id, message_id, type, charge, code)
@@ -221,7 +229,7 @@ select is(
 --  Un sujet clos ne s'oublie pas : son registre est l'archive de ce qui a
 --  été versé. C'est la base qui le garantit, pas l'appelant.
 insert into cloture (sujet_id, clos_par, resultat, code)
-values (7700, '11111111-1111-1111-1111-111111111111', '{}'::jsonb, 'WM-ACDE-FGK');
+values (7700, '11111111-1111-1111-1111-111111111111', '[]'::jsonb, 'WM-ACDE-FGK');
 
 select is(registre_oublier('{"sujetId":7700}'::jsonb), 0,
   'un sujet clos ne s''oublie pas');
@@ -3293,6 +3301,100 @@ select ok(
 );
 
 select set_config('request.jwt.claims', '', true);
+
+-- ── 0101 · le métier a un lieu, et la joueuse a un nom ─────────────
+--
+--  LES DEUX COLONNES SONT PUBLIQUES PARCE QU'ELLES SONT DÉCLARÉES, et
+--  c'est ce qui les distingue d'`auth_id` : la base SAIT relier deux
+--  personnages d'une même connexion depuis la 0029, et s'en servir
+--  publierait des doubles-comptes que personne n'a écrits.
+
+select valider_le_personnage(jsonb_build_object(
+  'forumUserId', 7101,
+  'pseudo',      'Essai Métier',
+  'groupe',      'doux',
+  'metier',      'barman',
+  'lieuDuMetier',  'Le Club Krabby',
+  'villeDuMetier', 'Port-Amarée',
+  'lieuDeVie',     'Samaragd',
+  'pseudoDeLaJoueuse', 'Essai Joueuse'
+));
+
+select is(
+  (select lieu_du_metier from joueur where forum_user_id = 7101),
+  'Le Club Krabby',
+  'LE LIEU DU MÉTIER S''ÉCRIT, et il n''est pas le lieu de vie'
+);
+
+select is(
+  (select ville_du_metier from joueur where forum_user_id = 7101),
+  'Port-Amarée',
+  'LA VILLE VA AVEC : trois enseignes sont des chaînes, et le nom seul ne désigne pas une place'
+);
+
+select isnt(
+  (select lieu_de_vie from joueur where forum_user_id = 7101),
+  (select ville_du_metier from joueur where forum_user_id = 7101),
+  'et on peut habiter Samaragd en tenant un bar à Port-Amarée'
+);
+
+--  LA RÈGLE DE LA 0041 TIENT POUR LES TROIS : on revalide pour
+--  corriger un statut sans avoir à retaper le lieu du métier.
+select valider_le_personnage(jsonb_build_object(
+  'forumUserId', 7101, 'statut', 'En couple'
+));
+
+select is(
+  (select lieu_du_metier || ' / ' || ville_du_metier || ' / ' || pseudo_de_la_joueuse
+     from joueur where forum_user_id = 7101),
+  'Le Club Krabby / Port-Amarée / Essai Joueuse',
+  'UN APPEL SANS CES CHAMPS NE LES VIDE PAS — la règle de la 0041, étendue aux trois colonnes de la 0101'
+);
+
+--  ET LE RÉPERTOIRE LES REND, parce qu'ils sont déclarés. `courriel`
+--  et `auth_id`, eux, n'en sortent toujours pas.
+select ok(
+  (select r @> '["lieuDuMetier", "villeDuMetier", "pseudoDeLaJoueuse"]'::jsonb
+     and not (r ?| array['courriel', 'auth_id', 'cleDeCarnet'])
+   from (select jsonb_agg(k) as r
+           from jsonb_object_keys(repertoire('{}'::jsonb)->0) as k) t),
+  'LE RÉPERTOIRE REND LES TROIS CHAMPS DÉCLARÉS, et toujours rien qui identifie une connexion'
+);
+
+-- ── 0102 · une clôture ne tombe pas sur ses étoiles ───────────────
+--
+--  Le déclencheur de la 0063 lit `resultat` avec
+--  `jsonb_array_elements`, protégé du seul NULL. Un OBJET le cassait,
+--  et comme il est `after insert`, c'est la clôture entière qui
+--  échouait : une étoile de bonheur est un bonus, et un bonus n'a pas
+--  le droit d'empêcher un RP de se fermer. Trouvé le 3 décembre en
+--  montant une base neuve, par ce décor même, qui écrivait `'{}'`.
+
+select lives_ok($$
+  insert into cloture (sujet_id, clos_par, resultat, code)
+  values (7102, '11111111-1111-1111-1111-111111111111', '{}'::jsonb, 'WM-OBJ1')
+$$, 'UN resultat MAL FORMÉ NE BLOQUE PAS LA CLÔTURE : le bonus se tait, le RP se ferme');
+
+--  ET L'ÉTOILE MONTE TOUJOURS QUAND LA FORME EST LA BONNE : réparer
+--  une garde ne doit pas éteindre ce qu'elle gardait.
+--
+--  (AU PASSAGE : le `coalesce(…, '[]')` de la 0063 se protégeait d'un
+--  NULL que la colonne refuse — `cloture.resultat` est NOT NULL. Il
+--  reste, il ne coûte rien, mais ce n'est pas lui qui protégeait.)
+insert into pokemon (joueur_id, espece_id, emplacement, position, niveau, etoiles, obscur)
+values ('11111111-1111-1111-1111-111111111111', 1, 'equipe', 5, 5, 2, false);
+
+insert into cloture (sujet_id, clos_par, resultat, code)
+values (7103, '11111111-1111-1111-1111-111111111111',
+        '[{"joueurId": "11111111-1111-1111-1111-111111111111"}]'::jsonb, 'WM-ETO1');
+
+select is(
+  (select etoiles from pokemon
+    where joueur_id = '11111111-1111-1111-1111-111111111111'
+      and emplacement = 'equipe' and position = 5),
+  3::smallint,
+  'ET L''ÉTOILE MONTE TOUJOURS quand resultat est le tableau attendu'
+);
 
 select * from finish();
 

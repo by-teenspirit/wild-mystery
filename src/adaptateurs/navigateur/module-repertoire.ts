@@ -57,6 +57,7 @@ import {
   personnagesDepuis,
   profilDe,
   retenue,
+  type VilleConnue,
 } from "../../navigateur/repertoire.ts";
 
 const CACHEE = "wm-repertoire__carte--filtree";
@@ -72,6 +73,8 @@ function ficheDe(el: HTMLElement): Fiche {
     lieu: el.dataset.wmLieu ?? "",
     origine: el.dataset.wmOrigine ?? "",
     statut: el.dataset.wmStatut ?? "",
+    metier: el.dataset.wmMetier ?? "",
+    age: el.dataset.wmAge ?? "",
     cherche: el.dataset.wmCherche ?? "",
   };
 }
@@ -387,6 +390,11 @@ export function carteDuPersonnage(
   li.dataset.wmLieu = f.lieu;
   li.dataset.wmOrigine = f.origine;
   li.dataset.wmStatut = f.statut;
+  li.dataset.wmMetier = f.metier;
+  //  LA TRANCHE, PAS LA DATE : c'est elle que le menu propose, et
+  //  `ficheDe` la relit telle quelle. Écrire la date ici obligerait à
+  //  recalculer la tranche à chaque frappe, sur chaque carte.
+  li.dataset.wmAge = f.age;
   li.dataset.wmCherche = f.cherche;
 
   const cadre = elt(doc, "div", "wm-repertoire__cadre");
@@ -501,9 +509,10 @@ export function carteDuPersonnage(
  *  annexes la construit depuis les titres des sections, qui n'existent
  *  qu'une fois celles-ci écrites. `poserLesSousOnglets` sait qu'on la
  *  rappelle — il garde les groupes déjà posés. */
-const NOMS_DES_BOTTINS: readonly (readonly [keyof Bottins, string])[] = [
+const NOMS_DES_BOTTINS: readonly (readonly ["prenoms" | "noms" | "faceclaims", string])[] = [
   //  L'ORDRE SUIT CELUI DES QUESTIONS qu'on se pose en créant un
-  //  personnage : son prénom, son nom, son avatar, puis sa place.
+  //  personnage : son prénom, son nom, son avatar, puis sa place, puis
+  //  qui joue quoi.
   ["prenoms", "Prénoms"],
   ["noms", "Noms"],
   ["faceclaims", "Avatars"],
@@ -513,58 +522,108 @@ function listeDeBottin(doc: Document, lignes: readonly LigneDeBottin[]): HTMLEle
   const ul = elt(doc, "ul", "wm-bottin");
   for (const l of lignes) {
     const li = elt(doc, "li", "wm-bottin__ligne");
-    li.append(
-      elt(doc, "span", "wm-bottin__quoi", l.quoi),
-      elt(doc, "span", "wm-bottin__qui", l.qui),
-    );
+    li.append(elt(doc, "span", "wm-bottin__quoi", l.quoi));
+    //  PAS DE SECONDE COLONNE VIDE. Le bottin des multi-comptes n'a
+    //  qu'une valeur par ligne — le nom du personnage —, et un `span`
+    //  vide y laisserait une colonne de rien en face de chaque nom.
+    if (l.qui !== "") li.append(elt(doc, "span", "wm-bottin__qui", l.qui));
     ul.append(li);
   }
   return ul;
 }
 
+function sectionDeBottin(doc: Document, cle: string, mot: string): HTMLElement {
+  const s = doc.createElement("section");
+  s.dataset.wmSousOnglet = cle;
+  s.append(elt(doc, "h2", "", mot));
+  return s;
+}
+
 export function poserLesBottins(
   doc: Document,
   liste: readonly PersonnageDuRepertoire[],
+  villes: readonly VilleConnue[] = [],
 ): number {
   const colonne = doc.querySelector<HTMLElement>(".wm-bottins [data-wm-sous-onglets]");
   if (colonne === null) return 0;
-  const b = bottinsDepuis(liste);
+  const b = bottinsDepuis(liste, villes);
 
   const sections: HTMLElement[] = [];
   for (const [cle, mot] of NOMS_DES_BOTTINS) {
-    const lignes = b[cle] as readonly LigneDeBottin[];
+    const lignes = b[cle];
     //  UNE LISTE VIDE N'A PAS D'ONGLET : un onglet qui ouvre sur rien
     //  se lit comme une panne, pas comme « personne n'en a encore ».
     if (lignes.length === 0) continue;
-    const s = doc.createElement("section");
-    s.dataset.wmSousOnglet = cle;
+    const s = sectionDeBottin(doc, cle, mot);
+    //  LE COMPTE N'EST PAS DANS LE TITRE : le module prend le texte du
+    //  titre comme libellé de bouton, et « Prénoms · 37 » sur cinq
+    //  boutons dans 252 px ne tient pas.
     s.append(
-      elt(doc, "h2", "", mot),
-      //  LE COMPTE N'EST PAS DANS LE TITRE : le module prend le texte
-      //  du titre comme libellé de bouton, et « Prénoms · 37 » sur
-      //  quatre boutons dans 252 px ne tient pas.
       elt(doc, "p", "wm-bottin__compte", `${lignes.length} pris`),
       listeDeBottin(doc, lignes),
     );
     sections.push(s);
   }
 
-  if (b.metiers.length > 0) {
-    const s = doc.createElement("section");
-    s.dataset.wmSousOnglet = "metiers";
-    const tenus = b.metiers.reduce((n, m) => n + m.lignes.length, 0);
+  //  ── LES MÉTIERS : VILLE, PUIS LIEU, PUIS QUI ────────────────────
+  //
+  //  Un lieu où personne ne travaille RESTE AFFICHÉ, avec son genre et
+  //  une mention à la place de la liste : c'est la place libre qu'on
+  //  vient chercher. Le compte du haut dit les deux nombres, parce que
+  //  « 3 tenus » seul ne dit pas s'il en reste quarante-cinq.
+  if (b.villes.length > 0) {
+    const s = sectionDeBottin(doc, "metiers", "Métiers");
+    const tousLesLieux = b.villes.flatMap((v) => v.lieux);
+    const tenus = tousLesLieux.filter((l) => l.lignes.length > 0).length;
     s.append(
-      elt(doc, "h2", "", "Métiers"),
       elt(
         doc,
         "p",
         "wm-bottin__compte",
-        `${tenus} tenus, ${b.metiers.length} lieu${b.metiers.length > 1 ? "x" : ""}`,
+        `${tenus} lieu${tenus > 1 ? "x" : ""} tenu${tenus > 1 ? "s" : ""} sur ` +
+          `${tousLesLieux.length}, ${b.villes.length} ville${b.villes.length > 1 ? "s" : ""}`,
       ),
     );
-    for (const m of b.metiers) {
+    for (const v of b.villes) {
+      const bloc = elt(doc, "div", "wm-bottin__ville");
+      bloc.append(elt(doc, "p", "wm-bottin__ou", v.nom));
+      for (const l of v.lieux) {
+        const cadre = elt(doc, "div", "wm-bottin__lieu");
+        const titre = elt(doc, "p", "wm-bottin__lieu-nom", l.nom);
+        if (l.genre !== "") {
+          titre.append(elt(doc, "span", "wm-bottin__genre", l.genre));
+        }
+        cadre.append(titre);
+        if (l.lignes.length === 0) {
+          //  « PERSONNE » EST UNE RÉPONSE, et la plus utile des deux.
+          cadre.append(elt(doc, "p", "wm-bottin__libre", "Personne"));
+        } else {
+          cadre.append(listeDeBottin(doc, l.lignes));
+        }
+        bloc.append(cadre);
+      }
+      s.append(bloc);
+    }
+    sections.push(s);
+  }
+
+  //  ── ET QUI EST AUSSI QUI ────────────────────────────────────────
+  if (b.multicomptes.length > 0) {
+    const s = sectionDeBottin(doc, "multicomptes", "Multi-comptes");
+    s.append(
+      elt(
+        doc,
+        "p",
+        "wm-bottin__compte",
+        `${b.multicomptes.length} joueuse${b.multicomptes.length > 1 ? "s" : ""}`,
+      ),
+    );
+    for (const g of b.multicomptes) {
       const bloc = elt(doc, "div", "wm-bottin__lieu");
-      bloc.append(elt(doc, "p", "wm-bottin__ou", m.lieu), listeDeBottin(doc, m.lignes));
+      bloc.append(
+        elt(doc, "p", "wm-bottin__ou", g.joueuse),
+        listeDeBottin(doc, g.personnages.map((n) => ({ quoi: n, qui: "" }))),
+      );
       s.append(bloc);
     }
     sections.push(s);
@@ -591,7 +650,7 @@ export function poserLesBottins(
 }
 
 export async function poserLesPersonnages(
-  { doc = document, lire, sujets, groupes }: {
+  { doc = document, lire, sujets, groupes, villes }: {
     doc?: Document;
     /** `repertoire()`, tel que Supabase le rend. */
     lire: () => Promise<unknown>;
@@ -601,6 +660,10 @@ export async function poserLesPersonnages(
     /** Les six groupes, clé → nom. Vide : pas de pastille, et la
      *  colonne « Groupe » reste hors des menus. */
     groupes?: ReadonlyMap<string, string>;
+    /** Les villes et leurs lieux, lus dans `data/lieux.json`. Vides :
+     *  le bottin des métiers ne paraît pas, et les quatre autres
+     *  tiennent. */
+    villes?: readonly VilleConnue[];
   },
 ): Promise<number> {
   if (doc.querySelector("[data-wm-repertoire]") === null) return 0;
@@ -654,7 +717,7 @@ export async function poserLesPersonnages(
     );
     posees += liste.length;
   }
-  poserLesBottins(doc, liste);
+  poserLesBottins(doc, liste, villes ?? []);
   poserLeRepertoire(doc);
   return posees;
 }

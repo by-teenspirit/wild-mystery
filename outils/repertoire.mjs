@@ -355,6 +355,23 @@ const FOULE = PRENOMS.map((prenom, i) => {
 });
 const TOUS = [...GENS, ...FOULE];
 
+/*  ── LES LIEUX DE MÉTIER ET LES JOUEUSES, DÉRIVÉS DU VRAI FICHIER ──
+ *
+ *  `data/lieux.json` porte les quarante-huit lieux des six sujets du
+ *  forum. Le harnais y PUISE au lieu d'inventer des noms : un lieu
+ *  d'essai qui n'existe pas tomberait dans « Hors des sujets de
+ *  ville » et le contrôle passerait au vert en mesurant le mauvais
+ *  bloc.
+ *
+ *  UN SUR TROIS N'EN A PAS, exprès : les places libres sont la moitié
+ *  de ce que ce bottin doit montrer.
+ *
+ *  ET LES JOUEUSES VONT PAR PAIRES, un personnage sur cinq restant
+ *  sans pseudo déclaré — « on n'est nulle part, et c'est le silence
+ *  qu'on a demandé ». */
+const TOUS_LES_LIEUX = JSON.parse(readFileSync(`${R}data/lieux.json`, "utf8"))
+  .villes.flatMap((v) => v.lieux.map((l) => [v.nom, l.nom]));
+
 const ESSAI = {
   titre: "Répertoire des personnages",
   surtitre: "Les habitants de Rhode",
@@ -391,7 +408,12 @@ const ESSAI = {
       statut,
       profil,
     }),
-  ),
+  ).map((p, i) => ({
+    ...p,
+    lieuDuMetier: i % 3 === 0 ? "" : TOUS_LES_LIEUX[i % TOUS_LES_LIEUX.length][1],
+    villeDuMetier: i % 3 === 0 ? "" : TOUS_LES_LIEUX[i % TOUS_LES_LIEUX.length][0],
+    pseudoDeLaJoueuse: i % 5 === 4 ? "" : `Joueuse ${Math.floor(i / 2) + 1}`,
+  })),
 };
 
 //  LA PAGE EST ÉCRITE PAR L'OUTIL, pas par ce fichier.
@@ -445,6 +467,16 @@ const REPONSE_REPERTOIRE = ESSAI.personnages.map((p) => ({
   lieuDeVie: p.lieu ?? "",
   origine: p.origine ?? "",
   naissance: p.age ?? "",
+  //  ── LES DEUX COLONNES DE LA 0101 ────────────────────────────────
+  //
+  //  `lieuDuMetier` N'EST PAS `lieuDeVie` : on les distingue ici
+  //  exprès, sinon le bottin des métiers passerait en rangeant les
+  //  gens là où ils dorment — ce qu'il faisait avant le 3 décembre.
+  //  Un sur trois n'en a pas : les places libres doivent rester
+  //  visibles.
+  lieuDuMetier: p.lieuDuMetier ?? "",
+  villeDuMetier: p.villeDuMetier ?? "",
+  pseudoDeLaJoueuse: p.pseudoDeLaJoueuse ?? "",
 }));
 
 /*  LA SECTION DES PRÉSENTATIONS VALIDÉES, telle que Forumactif la
@@ -553,6 +585,12 @@ async function ouvrir(
     if (/\/data\/groupes\.json$/.test(u)) {
       return rendre("application/json", lire("data/groupes.json"));
     }
+    //  LES VILLES ET LEURS LIEUX, pour le bottin des métiers. C'est le
+    //  VRAI fichier du dépôt : si un relevé du forum y entre de
+    //  travers, ce harnais le dit avant la page.
+    if (/\/data\/lieux\.json$/.test(u)) {
+      return rendre("application/json", lire("data/lieux.json"));
+    }
     if (/presentations-validees$/.test(u)) {
       return f49
         ? rendre("text/html; charset=utf-8", SECTION_F49)
@@ -642,15 +680,39 @@ const regarderLesBottins = () => {
     listes: Object.fromEntries(
       Array.from(document.querySelectorAll(".wm-bottins [data-wm-sous-onglet]")).map((x) => [
         x.dataset.wmSousOnglet,
+        //  LA SECONDE COLONNE MANQUE DANS LE BOTTIN DES
+        //  MULTI-COMPTES : une ligne y porte un nom et rien d'autre.
         Array.from(x.querySelectorAll(".wm-bottin__ligne")).map((l) => [
           l.querySelector(".wm-bottin__quoi").textContent.trim(),
-          l.querySelector(".wm-bottin__qui").textContent.trim(),
+          (l.querySelector(".wm-bottin__qui")?.textContent ?? "").trim(),
         ]),
       ]),
     ),
-    lieux: Array.from(document.querySelectorAll(".wm-bottins .wm-bottin__ou")).map((e) =>
-      e.textContent.trim()
-    ),
+    //  `ou` COIFFE DEUX NIVEAUX depuis le 3 décembre : une VILLE dans
+    //  le bottin des métiers, une JOUEUSE dans celui des
+    //  multi-comptes. On les relève séparément, section par section.
+    villes: Array.from(
+      document.querySelectorAll('[data-wm-sous-onglet="metiers"] .wm-bottin__ville'),
+    ).map((v) => ({
+      nom: (v.querySelector(".wm-bottin__ou")?.textContent ?? "").trim(),
+      lieux: Array.from(v.querySelectorAll(".wm-bottin__lieu")).map((l) => ({
+        nom: (l.querySelector(".wm-bottin__lieu-nom")?.childNodes[0]?.textContent ?? "").trim(),
+        genre: (l.querySelector(".wm-bottin__genre")?.textContent ?? "").trim(),
+        libre: l.querySelector(".wm-bottin__libre") !== null,
+        gens: Array.from(l.querySelectorAll(".wm-bottin__ligne")).map((x) => [
+          x.querySelector(".wm-bottin__quoi").textContent.trim(),
+          (x.querySelector(".wm-bottin__qui")?.textContent ?? "").trim(),
+        ]),
+      })),
+    })),
+    joueuses: Array.from(
+      document.querySelectorAll('[data-wm-sous-onglet="multicomptes"] .wm-bottin__lieu'),
+    ).map((g) => ({
+      nom: (g.querySelector(".wm-bottin__ou")?.textContent ?? "").trim(),
+      siens: Array.from(g.querySelectorAll(".wm-bottin__quoi")).map((x) =>
+        x.textContent.trim()
+      ),
+    })),
     lignesVues: vus(".wm-bottins .wm-bottin__ligne").length,
     //  LA COLONNE NE DOIT PAS DÉPASSER LA FENÊTRE : trente noms dans
     //  une colonne collante sans plafond, et la fin reste sous le bord
@@ -918,10 +980,24 @@ await p.waitForTimeout(300);
   const groupesAttendus = [...new Set(TOUS.map((g) => clans[g[1]]).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, "fr"));
 
+  //  SIX MENUS DEPUIS LE 3 DÉCEMBRE : « On doit pouvoir filtrer les
+  //  statuts, âge, lieu de vie, lieu d'origine, métier. » Le métier et
+  //  l'âge entrent ; l'âge en TRANCHES, parce que la base porte un
+  //  texte et qu'un menu de quarante dates ne filtre rien.
   ok(
-    "quatre menus, dans l'ordre : groupe, lieu, origine, statut",
-    vu.menus.map((m) => m.colonne).join(",") === "groupe,lieu,origine,statut",
+    "six menus, dans l'ordre : groupe, lieu, origine, statut, métier, âge",
+    vu.menus.map((m) => m.colonne).join(",") ===
+      "groupe,lieu,origine,statut,metier,age",
     vu.menus.map((m) => m.colonne),
+  );
+  //  LES TRANCHES SONT DES TRANCHES, pas des dates : un menu qui
+  //  proposerait « 24 ans » puis « 25 ans » n'aurait pas de fin.
+  ok(
+    "et le menu des âges propose des tranches, pas des dates",
+    vu.menus.find((m) => m.colonne === "age")?.choix
+      .filter((c) => c !== "")
+      .every((c) => / ans$/.test(c)) === true,
+    vu.menus.find((m) => m.colonne === "age")?.choix,
   );
   ok(
     "et leurs choix sont ceux des cartes, « Tous » en tête",
@@ -1092,8 +1168,9 @@ console.log("\n── les bottins ──");
   const b = await p.evaluate(regarderLesBottins);
 
   ok(
-    "quatre onglets, un seul ouvert : prénoms, noms, avatars, métiers",
-    b.onglets.map((o) => o.mot).join(",") === "Prénoms,Noms,Avatars,Métiers" &&
+    "cinq onglets, un seul ouvert : prénoms, noms, avatars, métiers, multi-comptes",
+    b.onglets.map((o) => o.mot).join(",") ===
+        "Prénoms,Noms,Avatars,Métiers,Multi-comptes" &&
       b.onglets.filter((o) => o.choisi).length === 1 &&
       b.sections.filter((x) => x.vu).length === 1,
     { onglets: b.onglets, sections: b.sections },
@@ -1130,20 +1207,98 @@ console.log("\n── les bottins ──");
     { vu: b.listes.faceclaims, attendu: attenduFcs },
   );
 
-  //  LES MÉTIERS SONT RANGÉS PAR LIEU, et les lieux alphabétiquement.
-  const lieux = [...new Set(TOUS.map((g) => g[4]))].sort((x, y) => sa(x) < sa(y) ? -1 : 1);
+  //  ── LES MÉTIERS : VILLE, PUIS LIEU, PUIS QUI ────────────────────
+  //
+  //  « Tu mets tous les lieux par ville, et toutes les villes
+  //  dedans », et un lieu où personne ne travaille RESTE AFFICHÉ.
+  //  Les attendus viennent du VRAI `data/lieux.json`, pas d'une liste
+  //  écrite ici : c'est ce fichier que la page sert.
+  const LIEUX_JSON = JSON.parse(readFileSync(`${R}data/lieux.json`, "utf8")).villes;
   ok(
-    "les métiers sont rangés par lieu, les lieux dans l'ordre",
-    JSON.stringify(b.lieux) === JSON.stringify(lieux),
-    { vu: b.lieux, attendu: lieux },
+    "les six villes du forum sont là, dans l'ordre du fichier",
+    JSON.stringify(b.villes.map((v) => v.nom)) ===
+      JSON.stringify(LIEUX_JSON.map((v) => v.nom)),
+    { vu: b.villes.map((v) => v.nom), attendu: LIEUX_JSON.map((v) => v.nom) },
   );
   ok(
-    "et chaque métier est sous le lieu de celui qui le tient",
-    b.listes.metiers.every(([metier, qui]) => {
-      const g = TOUS.find((x) => x[0] === qui);
-      return g !== undefined && g[2] === metier;
-    }) && b.listes.metiers.length === TOUS.length,
-    b.listes.metiers,
+    "et chacune montre TOUS ses lieux, y compris ceux où personne ne travaille",
+    b.villes.length === LIEUX_JSON.length &&
+      b.villes.every((v, i) =>
+        JSON.stringify(v.lieux.map((l) => l.nom)) ===
+          JSON.stringify(LIEUX_JSON[i].lieux.map((l) => l.nom))
+      ),
+    b.villes.map((v) => [v.nom, v.lieux.length]),
+  );
+  //  LA PLACE LIBRE SE DIT, et c'est la moitié de l'intérêt du
+  //  bottin : « où est-ce que je peux faire travailler mon
+  //  personnage ? » ne se répond pas en lisant les lieux occupés.
+  const tousLesLieux = b.villes.flatMap((v) => v.lieux);
+  ok(
+    "un lieu sans personne porte « Personne », et aucune ligne",
+    tousLesLieux.some((l) => l.libre) &&
+      tousLesLieux.every((l) => l.libre === (l.gens.length === 0)),
+    {
+      libres: tousLesLieux.filter((l) => l.libre).length,
+      tenus: tousLesLieux.filter((l) => !l.libre).length,
+    },
+  );
+  //  ET CHAQUE MÉTIER EST SOUS LE LIEU OÙ IL S'EXERCE, qui n'est PAS
+  //  le lieu de vie : c'est toute la raison de la colonne de la 0101.
+  //  LA CLÉ EST LE COUPLE VILLE + LIEU : trois enseignes sont des
+  //  chaînes, et « Le Ronflex Resort » sans sa ville mettait le même
+  //  barman sous Pyrite, Phenacit ET Samaragd. Relevé ici le
+  //  3 décembre, avant la page.
+  const parPersonne = new Map(
+    ESSAI.personnages.map((x) => [x.nom, [x.metier, x.villeDuMetier, x.lieuDuMetier]]),
+  );
+  ok(
+    "et chacun est sous le lieu où il TRAVAILLE, pas où il habite",
+    b.villes.every((ville) =>
+      ville.lieux.every((l) =>
+        l.gens.every(([metier, qui]) => {
+          const v = parPersonne.get(qui);
+          return v !== undefined && v[0] === metier && v[1] === ville.nom && v[2] === l.nom;
+        })
+      )
+    ) &&
+      tousLesLieux.reduce((n, l) => n + l.gens.length, 0) ===
+        ESSAI.personnages.filter((x) => x.lieuDuMetier !== "").length,
+    tousLesLieux.filter((l) => !l.libre).map((l) => [l.nom, l.gens.length]),
+  );
+  //  LE GENRE DU LIEU SUIT SON NOM : « Le Phare » seul ne dit pas ce
+  //  qu'on y ferait.
+  ok(
+    "chaque lieu porte son genre, relevé dans le sujet de sa ville",
+    b.villes.every((v, i) => v.lieux.every((l, j) => l.genre === LIEUX_JSON[i].lieux[j].genre)),
+    b.villes[0].lieux.map((l) => [l.nom, l.genre]),
+  );
+
+  //  ── ET QUI EST AUSSI QUI ────────────────────────────────────────
+  //
+  //  « Il manque un bottin des multi-comptes. » Il ne publie que ce
+  //  qui est DÉCLARÉ : une joueuse à un seul personnage n'y est pas,
+  //  et un personnage sans pseudo déclaré n'y est nulle part.
+  const siens = new Map();
+  for (const x of ESSAI.personnages) {
+    if (x.pseudoDeLaJoueuse === "") continue;
+    siens.set(x.pseudoDeLaJoueuse, [...(siens.get(x.pseudoDeLaJoueuse) ?? []), x.nom]);
+  }
+  const attenduJoueuses = [...siens.entries()].filter(([, l]) => l.length > 1);
+  ok(
+    "le bottin des multi-comptes ne garde que les joueuses à plusieurs personnages",
+    b.joueuses.length === attenduJoueuses.length &&
+      b.joueuses.every((g) => (siens.get(g.nom) ?? []).length > 1),
+    { vu: b.joueuses.length, attendu: attenduJoueuses.length },
+  );
+  ok(
+    "et personne sans pseudo déclaré n'y figure",
+    (() => {
+      const muets = new Set(
+        ESSAI.personnages.filter((x) => x.pseudoDeLaJoueuse === "").map((x) => x.nom),
+      );
+      return b.joueuses.flatMap((g) => g.siens).every((n) => !muets.has(n));
+    })(),
+    b.joueuses.flatMap((g) => g.siens).length,
   );
 
   //  LE PLAFOND DE HAUTEUR. « Comme si les bottins allaient contenir
@@ -1163,9 +1318,20 @@ console.log("\n── les bottins ──");
   ok(
     "au clic sur « Métiers », c'est la liste des métiers qui s'ouvre",
     apres.sections.filter((x) => x.vu).map((x) => x.cle).join() === "metiers" &&
-      apres.lieux.length === lieux.length,
+      apres.villes.length === LIEUX_JSON.length,
     apres.sections,
   );
+  await p.click(".wm-bottins .wm-onglet:nth-child(5)");
+  await p.waitForTimeout(120);
+  const encore = await p.evaluate(regarderLesBottins);
+  ok(
+    "et au clic sur « Multi-comptes », c'est celle-là",
+    encore.sections.filter((x) => x.vu).map((x) => x.cle).join() === "multicomptes" &&
+      encore.joueuses.length === attenduJoueuses.length,
+    encore.sections,
+  );
+  await p.click(".wm-bottins .wm-onglet:nth-child(1)");
+  await p.waitForTimeout(120);
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -1321,7 +1487,7 @@ console.log("\n── la mise à jour sans recollage ──");
   ok(
     "la coquille remplacée se remplit quand même, et n'a qu'une barre",
     b2.listes.prenoms.length === TOUS.length &&
-      b2.onglets.length === 4 &&
+      b2.onglets.length === 5 &&
       await q.evaluate(() =>
           document.querySelectorAll(".wm-bottins .wm-sous-onglets__barre").length
         ) === 1,
@@ -1359,7 +1525,7 @@ console.log("\n── la mise à jour sans recollage ──");
     "un cadre changé remplace la colonne, et elle se remplit quand même",
     JSON.stringify(await r.evaluate(() => globalThis.__remplaces)) ===
         JSON.stringify(["bottins"]) &&
-      b3.listes.prenoms.length === TOUS.length && b3.onglets.length === 4,
+      b3.listes.prenoms.length === TOUS.length && b3.onglets.length === 5,
     {
       remplaces: await r.evaluate(() => globalThis.__remplaces),
       prenoms: b3.listes.prenoms.length,
@@ -1374,7 +1540,7 @@ console.log("\n── la mise à jour sans recollage ──");
   const b = await q.evaluate(regarderLesBottins);
   ok(
     "et des bottins abîmés laissent la colonne tranquille",
-    b.sections.length === 4,
+    b.sections.length === 5,
     { sections: b.sections.length },
   );
   await q.close();
