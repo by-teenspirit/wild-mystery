@@ -77,6 +77,19 @@ export type DecorDesSprites = {
   readonly style: StyleDeSprite;
 };
 
+/** Une attaque, dans la forme que `carnet()` rend depuis la 0091 et
+ *  que `carte_dresseur()` reprend depuis la 0097. */
+export interface CapaciteDeLaCarte {
+  position: number;
+  id: number;
+  nom: string;
+  type: string | null;
+  puissance: number | null;
+  pp: number | null;
+  precision: number | null;
+  categorie: string | null;
+}
+
 export interface PokemonDeLaCarte {
   especeId: number;
   surnom: string | null;
@@ -87,6 +100,35 @@ export interface PokemonDeLaCarte {
   obscur: boolean;
   place: number | null;
   enPension: boolean;
+
+  /*  ── CE QUE LA 0097 AJOUTE ─────────────────────────────────────
+      « Infobulle du pokémon : afficher toutes ses stats + ses
+      attaques (au moins dans la Trainer Card). […] Ajoute le rang de
+      purification/obscurisation des pokémons dans l'infobulle. Et la
+      jauge de PV. » — 3 décembre.
+
+      TOUS FACULTATIFS, et pas par prudence de façade : une carte
+      collée avant la migration est relue par ce même code, et la
+      base d'un forum qui n'a pas encore appliqué la 0097 ne les rend
+      pas. Ce qui manque ne s'affiche pas — on n'invente pas une
+      statistique. */
+  attaque?: number | null;
+  defense?: number | null;
+  pv?: number | null;
+  pvMax?: number | null;
+  /** Vrai quand ces PV sont ceux d'un combat en cours. Hors combat la
+   *  jauge est pleine, et c'est la vérité du jeu : rien ne garde les
+   *  PV d'un Pokémon entre deux sujets. */
+  auCombat?: boolean;
+  /** La jauge de cinq. BONHEUR pour un Pokémon ordinaire, CONSCIENCE
+   *  pour un obscur — c'est le commentaire de colonne de la 0063, qui
+   *  annonçait déjà « l'infobulle n'affiche qu'une jauge ». */
+  etoiles?: number | null;
+  /** L'identifiant, pas le nom : les 260 talents vivent dans
+   *  `data/talents.json`, 149 Ko qu'on ne va pas chercher pour une
+   *  ligne d'infobulle. Il est rendu pour qui en aura besoin. */
+  talentId?: number | null;
+  capacites?: readonly CapaciteDeLaCarte[];
 }
 
 export interface CarteDresseur {
@@ -351,13 +393,19 @@ function caseDEquipe(
  *  CLASSES qui sont partagées, pas la fonction, et c'est la même
  *  `.wm-infobulle` de la planche 39 dans les deux cas.
  *
- *  CE QUI N'Y EST PAS, ET POURQUOI. La maquette montre une jauge de
- *  PV et un rang de purification. Les PV n'existent pas hors d'un
- *  combat — rien ne les garde dans `pokemon` —, et les étoiles de
- *  purification comme le talent sont dans la table sans être rendus
- *  par `carte_dresseur`. Les inventer serait pire que ne pas les
- *  montrer ; les ajouter demande une migration, et elle n'est pas
- *  dans la liste du jour.
+ *  CE QUI N'Y ÉTAIT PAS, ET QUI Y EST DEPUIS LA 0097. Cet en-tête
+ *  disait, le 1er décembre : « La maquette montre une jauge de PV et
+ *  un rang de purification. Les PV n'existent pas hors d'un combat
+ *  […] et les étoiles de purification comme le talent sont dans la
+ *  table sans être rendus par `carte_dresseur`. Les inventer serait
+ *  pire que ne pas les montrer ; les ajouter demande une migration,
+ *  et elle n'est pas dans la liste du jour. »
+ *
+ *  Elle est dans celle du 3 décembre. La 0097 rend les trois stats,
+ *  les PV, les étoiles et les quatre attaques, et la bulle les
+ *  affiche. CHAQUE BLOC RESTE FACULTATIF : une base qui n'a pas
+ *  encore la migration rend l'ancienne forme, et la bulle se contente
+ *  alors de ce qu'elle a — elle n'invente rien.
  *
  *  `role="tooltip"` ET PAS `aria-hidden`, à la différence du sujet :
  *  la bulle dit ici des choses que le `alt` du sprite ne dit pas —
@@ -424,6 +472,123 @@ export function bulleDeLaCarte(
     bulle.append(liste);
   }
 
+  //  ── LA JAUGE DE PV (0097) ──────────────────────────────────────
+  //
+  //  « Et la jauge de PV. » Hors combat elle est pleine, parce que
+  //  rien ne garde les PV d'un Pokémon entre deux sujets : c'est le
+  //  modèle du jeu, pas un trou. Elle porte alors le MAXIMUM, qui est
+  //  une statistique à part entière. Quand le Pokémon est au front,
+  //  elle dit où il en est, et c'est le seul moment où elle apprend
+  //  quelque chose — donc le seul où on l'annonce comme telle.
+  if (nombre(p.pv) !== null && nombre(p.pvMax) !== null && (p.pvMax as number) > 0) {
+    const pv = p.pv as number;
+    const max = p.pvMax as number;
+    const part = Math.max(0, Math.min(100, Math.round((pv / max) * 100)));
+    const ligne = doc.createElement("div");
+    //  PAS DE PALIER DE COULEUR ICI, contrairement à la jauge d'un
+    //  message. La bulle est déjà verte ou violette, et sa jauge est
+    //  tirée de `currentcolor` par la planche 39 : une barre rouge
+    //  dans une carte verte serait une troisième couleur à lire.
+    ligne.className = "wm-infobulle__pv";
+    const jauge = doc.createElement("span");
+    jauge.className = "wm-infobulle__jauge";
+    const plein = doc.createElement("span");
+    plein.style.width = `${part}%`;
+    jauge.append(plein);
+    const chiffre = doc.createElement("span");
+    chiffre.className = "wm-infobulle__chiffre";
+    chiffre.textContent = p.auCombat === true ? `${pv}/${max} PV` : `${max} PV`;
+    ligne.append(jauge, chiffre);
+    bulle.append(ligne);
+  }
+
+  //  ── LES STATS (0097) ───────────────────────────────────────────
+  //
+  //  « Toutes ses stats » : ce jeu en a TROIS. La 0045 a posé
+  //  `pv_base`, `att_base` et `def_base`, et il n'existe ni vitesse
+  //  ni attaque spéciale — ni dans le combat, ni dans aucune table.
+  //  Afficher six lignes dont trois inventées montrerait un jeu qui
+  //  n'est pas celui-là.
+  //
+  //  LES PV SONT DÉJÀ AU-DESSUS, dans leur jauge, donc ils ne sont pas
+  //  répétés ici : la même valeur deux fois dans une bulle de huit
+  //  lignes se lit comme une erreur.
+  if (nombre(p.attaque) !== null && nombre(p.defense) !== null) {
+    bulle.append(
+      surtitre(doc, "Statistiques"),
+      deuxStats(doc, [["Attaque", p.attaque as number], ["Défense", p.defense as number]]),
+    );
+  }
+
+  //  ── LES ATTAQUES (0097) ────────────────────────────────────────
+  //
+  //  Dans l'ordre des quatre cases, et avec leur type : c'est le type
+  //  qui décide d'un combat, et une liste de quatre noms nus
+  //  obligerait à ouvrir le carnet pour savoir quoi lancer.
+  //
+  //  ON REPREND LE VOCABULAIRE DE LA PLANCHE 39 : `__attaques` et
+  //  `__attaque` existent dans la feuille depuis le 9 novembre — un
+  //  mot à gauche, un nombre à droite, les nombres alignés en colonne.
+  //  Inventer `__capacites` aurait fait une seconde écriture du même
+  //  alignement, et deux écritures finissent par diverger.
+  //
+  //  UNE CAPACITÉ DE STATUT N'A PAS DE PUISSANCE, et un tiret dans une
+  //  colonne de chiffres fait chercher une panne. Elle dit « Statut »,
+  //  ce qui est l'information exacte.
+  const attaques = (p.capacites ?? []).slice().sort((a, b) => a.position - b.position);
+  if (attaques.length > 0) {
+    const liste = doc.createElement("ul");
+    liste.className = "wm-infobulle__attaques";
+    for (const c of attaques) {
+      const li = doc.createElement("li");
+      li.className = "wm-infobulle__attaque";
+      const nomC = doc.createElement("span");
+      nomC.textContent = c.nom;
+      const droite = doc.createElement("span");
+      const puissance = nombre(c.puissance);
+      droite.textContent = puissance !== null && puissance > 0 ? String(puissance) : "Statut";
+      li.append(nomC, droite);
+      liste.append(li);
+    }
+    bulle.append(surtitre(doc, "Attaques"), liste);
+  }
+
+  //  ── LA JAUGE DE CINQ (0097) ────────────────────────────────────
+  //
+  //  « Ajoute le rang de purification/obscurisation des pokémons dans
+  //  l'infobulle. »
+  //
+  //  UNE SEULE JAUGE POUR DEUX CHOSES, et c'est le commentaire de
+  //  colonne de la 0063 qui l'a décidé : « pour un Pokémon ordinaire
+  //  c'est son BONHEUR (une par RP clôturé en équipe) ; pour un
+  //  Pokémon obscur c'est sa PURIFICATION […] et l'infobulle
+  //  n'affiche qu'une jauge ». Le mot change, la jauge non — et c'est
+  //  le mot qui évite que la couleur de fond porte seule
+  //  l'information, règle de la planche 39.
+  //
+  //  `__rang`, `__etoiles` ET `__echelle` SONT DÉJÀ DANS LA FEUILLE :
+  //  la planche les dessine depuis le 9 novembre, et les étoiles y
+  //  sont du TEXTE — « cinq requêtes pour un rang sur cinq serait
+  //  absurde, et un lecteur d'écran doit pouvoir le lire ».
+  const etoiles = nombre(p.etoiles);
+  if (etoiles !== null) {
+    const rang = doc.createElement("div");
+    rang.className = "wm-infobulle__rang";
+    const pastilles = doc.createElement("span");
+    pastilles.className = "wm-infobulle__etoiles";
+    const pleines = Math.max(0, Math.min(5, Math.round(etoiles)));
+    pastilles.textContent = "★".repeat(pleines) + "☆".repeat(5 - pleines);
+    //  LE SIGNE SE VOIT, LE MOT S'ENTEND : « ★★★☆☆ » se lit
+    //  « étoile noire étoile noire… » à voix haute.
+    pastilles.setAttribute("role", "img");
+    pastilles.setAttribute("aria-label", `${pleines} sur 5`);
+    const mot = doc.createElement("span");
+    mot.className = "wm-infobulle__echelle";
+    mot.textContent = p.obscur ? "Purification" : "Bonheur";
+    rang.append(pastilles, mot);
+    bulle.append(rang);
+  }
+
   //  L'ÉTAT, QUAND IL Y EN A UN. La case le dit déjà pour « obscur »,
   //  mais pas pour la pension — et un pokémon qui occupe une place
   //  sans pouvoir se battre doit le dire là où on le regarde.
@@ -435,6 +600,43 @@ export function bulleDeLaCarte(
     bulle.append(mot);
   }
   return bulle;
+}
+
+/** Un nombre, ou `null` — y compris quand la base rend une chaîne.
+ *
+ *  PostgREST rend un `smallint` en nombre, mais la carte est aussi
+ *  relue depuis un message collé il y a six mois, et un JSON écrit à
+ *  la main met des guillemets partout. Zéro est une valeur, pas un
+ *  trou : `etoiles: 0` doit afficher une jauge vide, pas disparaître. */
+function nombre(x: unknown): number | null {
+  if (typeof x === "number" && Number.isFinite(x)) return x;
+  if (typeof x === "string" && x.trim() !== "" && Number.isFinite(Number(x))) {
+    return Number(x);
+  }
+  return null;
+}
+
+function surtitre(doc: Document, texte: string): HTMLElement {
+  const s = doc.createElement("span");
+  s.className = "wm-infobulle__surtitre";
+  s.textContent = texte;
+  return s;
+}
+
+function deuxStats(doc: Document, lignes: readonly [string, number][]): HTMLElement {
+  const bloc = doc.createElement("div");
+  bloc.className = "wm-infobulle__stats";
+  for (const [nom, valeur] of lignes) {
+    const ligne = doc.createElement("span");
+    ligne.className = "wm-infobulle__stat";
+    const g = doc.createElement("span");
+    g.textContent = nom;
+    const d = doc.createElement("span");
+    d.textContent = String(valeur);
+    ligne.append(g, d);
+    bloc.append(ligne);
+  }
+  return bloc;
 }
 
 /** Les six cases d'une équipe, dans l'élément qui porte

@@ -387,12 +387,12 @@
       n.replaceWith(dt.ownerDocument.createTextNode(avant), etoile, dt.ownerDocument.createTextNode(apres));
     }
   }
-  function chiffre(doc, nombre, mot) {
+  function chiffre(doc, nombre2, mot) {
     const li = doc.createElement("li");
     li.className = "wm-profil-page__chiffre";
     const b = doc.createElement("b");
     b.className = "wm-profil-page__nombre";
-    b.textContent = nombre;
+    b.textContent = nombre2;
     const s = doc.createElement("span");
     s.className = "wm-profil-page__mot";
     s.textContent = mot;
@@ -832,6 +832,68 @@
       }
       bulle.append(liste);
     }
+    if (nombre(p.pv) !== null && nombre(p.pvMax) !== null && p.pvMax > 0) {
+      const pv = p.pv;
+      const max = p.pvMax;
+      const part = Math.max(0, Math.min(100, Math.round(pv / max * 100)));
+      const ligne = doc.createElement("div");
+      ligne.className = "wm-infobulle__pv";
+      const jauge = doc.createElement("span");
+      jauge.className = "wm-infobulle__jauge";
+      const plein = doc.createElement("span");
+      plein.style.width = `${part}%`;
+      jauge.append(plein);
+      const chiffre3 = doc.createElement("span");
+      chiffre3.className = "wm-infobulle__chiffre";
+      chiffre3.textContent = p.auCombat === true ? `${pv}/${max} PV` : `${max} PV`;
+      ligne.append(jauge, chiffre3);
+      bulle.append(ligne);
+    }
+    if (nombre(p.attaque) !== null && nombre(p.defense) !== null) {
+      bulle.append(surtitre(doc, "Statistiques"), deuxStats(doc, [
+        [
+          "Attaque",
+          p.attaque
+        ],
+        [
+          "D\xE9fense",
+          p.defense
+        ]
+      ]));
+    }
+    const attaques = (p.capacites ?? []).slice().sort((a, b) => a.position - b.position);
+    if (attaques.length > 0) {
+      const liste = doc.createElement("ul");
+      liste.className = "wm-infobulle__attaques";
+      for (const c of attaques) {
+        const li = doc.createElement("li");
+        li.className = "wm-infobulle__attaque";
+        const nomC = doc.createElement("span");
+        nomC.textContent = c.nom;
+        const droite = doc.createElement("span");
+        const puissance = nombre(c.puissance);
+        droite.textContent = puissance !== null && puissance > 0 ? String(puissance) : "Statut";
+        li.append(nomC, droite);
+        liste.append(li);
+      }
+      bulle.append(surtitre(doc, "Attaques"), liste);
+    }
+    const etoiles = nombre(p.etoiles);
+    if (etoiles !== null) {
+      const rang = doc.createElement("div");
+      rang.className = "wm-infobulle__rang";
+      const pastilles = doc.createElement("span");
+      pastilles.className = "wm-infobulle__etoiles";
+      const pleines = Math.max(0, Math.min(5, Math.round(etoiles)));
+      pastilles.textContent = "\u2605".repeat(pleines) + "\u2606".repeat(5 - pleines);
+      pastilles.setAttribute("role", "img");
+      pastilles.setAttribute("aria-label", `${pleines} sur 5`);
+      const mot = doc.createElement("span");
+      mot.className = "wm-infobulle__echelle";
+      mot.textContent = p.obscur ? "Purification" : "Bonheur";
+      rang.append(pastilles, mot);
+      bulle.append(rang);
+    }
     const etat = p.enPension ? "En pension" : p.obscur ? "Obscur" : "";
     if (etat !== "") {
       const mot = doc.createElement("span");
@@ -840,6 +902,34 @@
       bulle.append(mot);
     }
     return bulle;
+  }
+  function nombre(x) {
+    if (typeof x === "number" && Number.isFinite(x)) return x;
+    if (typeof x === "string" && x.trim() !== "" && Number.isFinite(Number(x))) {
+      return Number(x);
+    }
+    return null;
+  }
+  function surtitre(doc, texte2) {
+    const s = doc.createElement("span");
+    s.className = "wm-infobulle__surtitre";
+    s.textContent = texte2;
+    return s;
+  }
+  function deuxStats(doc, lignes) {
+    const bloc = doc.createElement("div");
+    bloc.className = "wm-infobulle__stats";
+    for (const [nom, valeur] of lignes) {
+      const ligne = doc.createElement("span");
+      ligne.className = "wm-infobulle__stat";
+      const g2 = doc.createElement("span");
+      g2.textContent = nom;
+      const d = doc.createElement("span");
+      d.textContent = String(valeur);
+      ligne.append(g2, d);
+      bloc.append(ligne);
+    }
+    return bloc;
   }
   function poserLEquipe(carte, donnees, especes, types, decor) {
     const liste = carte.querySelector("[data-wm-tcard-equipe]");
@@ -887,12 +977,12 @@
       credentials: "omit"
     }).then((r) => r.ok ? r.json() : null).catch(() => null);
   }
-  function chiffreDuJeu(doc, nombre, mot) {
+  function chiffreDuJeu(doc, nombre2, mot) {
     const li = doc.createElement("li");
     li.className = "wm-profil-page__chiffre";
     const b = doc.createElement("b");
     b.className = "wm-profil-page__nombre";
-    b.textContent = nombre;
+    b.textContent = nombre2;
     const s = doc.createElement("span");
     s.className = "wm-profil-page__mot";
     s.textContent = mot;

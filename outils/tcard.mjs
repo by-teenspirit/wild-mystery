@@ -1801,6 +1801,21 @@ const REPONSE_CARTE = {
       fois: 5,
     },
   ],
+  //  ── CE QUE LA 0097 AJOUTE À CHAQUE POKÉMON ───────────────────────
+  //
+  //  « Infobulle du pokémon : afficher toutes ses stats + ses attaques
+  //  (au moins dans la Trainer Card). […] Ajoute le rang de
+  //  purification/obscurisation des pokémons dans l'infobulle. Et la
+  //  jauge de PV. » — 3 décembre.
+  //
+  //  LES TROIS CAS SONT ICI, ET C'EST VOULU : un Pokémon complet AU
+  //  COMBAT (jauge partielle), un Pokémon complet au repos (jauge
+  //  pleine, pas de fraction), et un obscur dont l'échelle change de
+  //  mot. Un décor où les trois se ressembleraient ne prouverait rien.
+  //
+  //  LE QUATRIÈME CAS EST L'ABSENCE : la carte de `REPONSE_ANCIENNE`
+  //  plus bas n'a aucun de ces champs, comme une base qui n'a pas
+  //  encore la migration. La bulle doit alors se taire, pas inventer.
   equipe: [
     {
       especeId: 95,
@@ -1810,6 +1825,45 @@ const REPONSE_CARTE = {
       obscur: false,
       place: 1,
       enPension: false,
+      attaque: 61,
+      defense: 97,
+      pv: 24,
+      pvMax: 71,
+      auCombat: true,
+      etoiles: 2,
+      talentId: 69,
+      capacites: [
+        {
+          position: 1,
+          id: 33,
+          nom: "Charge",
+          type: "normal",
+          puissance: 40,
+          pp: 35,
+          precision: 100,
+          categorie: "physique",
+        },
+        {
+          position: 2,
+          id: 88,
+          nom: "Jet-Pierres",
+          type: "roche",
+          puissance: 50,
+          pp: 15,
+          precision: 90,
+          categorie: "physique",
+        },
+        {
+          position: 3,
+          id: 106,
+          nom: "Armure",
+          type: "normal",
+          puissance: null,
+          pp: 30,
+          precision: null,
+          categorie: "statut",
+        },
+      ],
     },
     {
       especeId: 25,
@@ -1819,6 +1873,25 @@ const REPONSE_CARTE = {
       obscur: false,
       place: 2,
       enPension: true,
+      attaque: 55,
+      defense: 40,
+      pv: 63,
+      pvMax: 63,
+      auCombat: false,
+      etoiles: 5,
+      talentId: 9,
+      capacites: [
+        {
+          position: 1,
+          id: 84,
+          nom: "Éclair",
+          type: "electrik",
+          puissance: 40,
+          pp: 30,
+          precision: 100,
+          categorie: "speciale",
+        },
+      ],
     },
     {
       especeId: 7,
@@ -1828,8 +1901,32 @@ const REPONSE_CARTE = {
       obscur: true,
       place: 4,
       enPension: false,
+      attaque: 44,
+      defense: 52,
+      pv: 58,
+      pvMax: 58,
+      auCombat: false,
+      etoiles: 3,
+      talentId: 67,
+      capacites: [],
     },
   ],
+};
+
+/*  LA MÊME CARTE, SANS CE QUE LA 0097 AJOUTE. Un forum dont la base
+    n'a pas encore la migration rend exactement ça, et les cartes
+    collées avant aujourd'hui sont relues par le même code. */
+const REPONSE_ANCIENNE = {
+  ...REPONSE_CARTE,
+  equipe: REPONSE_CARTE.equipe.map((p) => ({
+    especeId: p.especeId,
+    surnom: p.surnom,
+    niveau: p.niveau,
+    sexe: p.sexe,
+    obscur: p.obscur,
+    place: p.place,
+    enPension: p.enPension,
+  })),
 };
 
 async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
@@ -2213,6 +2310,94 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
     JSON.stringify(bulles.obscure),
   );
 
+  //  ── CE QUE LA 0097 AJOUTE DANS LA BULLE ────────────────────────
+  //
+  //  « Infobulle du pokémon : afficher toutes ses stats + ses attaques
+  //  (au moins dans la Trainer Card). […] Ajoute le rang de
+  //  purification/obscurisation des pokémons dans l'infobulle. Et la
+  //  jauge de PV. » — 3 décembre.
+  //
+  //  ON MESURE CE QUE LA BULLE DIT, pas qu'elle a des nœuds : une
+  //  jauge à la bonne largeur, un chiffre qui change de forme selon
+  //  que le Pokémon est au front ou au repos, et une échelle dont le
+  //  MOT change avec l'état.
+  const riche = await q.evaluate(() => {
+    const cases = [...document.querySelectorAll("[data-wm-tcard] .wm-tcard__pkmn")];
+    const pleine = cases.filter((c) => c.querySelector(".wm-infobulle"));
+    const lire = (c) => {
+      const b = c.querySelector(".wm-infobulle");
+      const pv = b.querySelector(".wm-infobulle__pv");
+      const stats = [...b.querySelectorAll(".wm-infobulle__stat")].map((l) => [
+        l.children[0].textContent,
+        l.children[1].textContent,
+      ]);
+      const attaques = [...b.querySelectorAll(".wm-infobulle__attaque")].map((l) => [
+        l.children[0].textContent,
+        l.children[1].textContent,
+      ]);
+      const surtitres = [...b.querySelectorAll(".wm-infobulle__surtitre")]
+        .map((e) => e.textContent);
+      return {
+        jauge: pv === null ? null : pv.querySelector(".wm-infobulle__jauge > span").style.width,
+        chiffre: pv?.querySelector(".wm-infobulle__chiffre")?.textContent ?? null,
+        stats,
+        attaques,
+        surtitres,
+        etoiles: b.querySelector(".wm-infobulle__etoiles")?.textContent ?? null,
+        echelle: b.querySelector(".wm-infobulle__echelle")?.textContent ?? null,
+        //  LA BULLE NE DÉBORDE PAS DE SES 212 PX après tout ça : six
+        //  lignes de plus dans une boîte de largeur fixe, c'est
+        //  exactement là qu'une mise en page casse.
+        largeur: Math.round(b.getBoundingClientRect().width),
+        debordeEnLargeur: b.scrollWidth > b.clientWidth + 1,
+      };
+    };
+    return { premiere: lire(pleine[0]), surnommee: lire(pleine[1]), obscure: lire(pleine[2]) };
+  });
+
+  dire(
+    "   LA JAUGE DE PV DIT OÙ IL EN EST QUAND IL EST AU FRONT — 24/71",
+    riche.premiere.jauge === "34%" && riche.premiere.chiffre === "24/71 PV",
+    JSON.stringify({ jauge: riche.premiere.jauge, chiffre: riche.premiere.chiffre }),
+  );
+  dire(
+    "   et AU REPOS elle dit le maximum, sans fraction : rien ne garde les PV entre deux sujets",
+    riche.surnommee.jauge === "100%" && riche.surnommee.chiffre === "63 PV",
+    JSON.stringify({ jauge: riche.surnommee.jauge, chiffre: riche.surnommee.chiffre }),
+  );
+  dire(
+    "   LES TROIS STATS DU JEU, et pas six inventées",
+    JSON.stringify(riche.premiere.stats) ===
+      JSON.stringify([["Attaque", "61"], ["Défense", "97"]]),
+    JSON.stringify(riche.premiere.stats),
+  );
+  dire(
+    "   LES ATTAQUES, DANS L'ORDRE DES CASES, et un statut dit « Statut » plutôt qu'un tiret",
+    JSON.stringify(riche.premiere.attaques) ===
+      JSON.stringify([["Charge", "40"], ["Jet-Pierres", "50"], ["Armure", "Statut"]]),
+    JSON.stringify(riche.premiere.attaques),
+  );
+  dire(
+    "   un pokémon sans attaque connue n'a pas de section vide",
+    riche.obscure.attaques.length === 0 &&
+      !riche.obscure.surtitres.includes("Attaques"),
+    JSON.stringify(riche.obscure.surtitres),
+  );
+  dire(
+    "   LE RANG SUR CINQ, et c'est le MOT qui dit laquelle des deux échelles on lit",
+    riche.premiere.etoiles === "★★☆☆☆" && riche.premiere.echelle === "Bonheur" &&
+      riche.obscure.etoiles === "★★★☆☆" && riche.obscure.echelle === "Purification" &&
+      riche.surnommee.etoiles === "★★★★★",
+    JSON.stringify([riche.premiere.etoiles, riche.obscure.echelle, riche.surnommee.etoiles]),
+  );
+  dire(
+    "   et la bulle tient toujours dans ses 212 px",
+    [riche.premiere, riche.surnommee, riche.obscure].every(
+      (b) => b.largeur === 212 && !b.debordeEnLargeur,
+    ),
+    JSON.stringify([riche.premiere.largeur, riche.surnommee.largeur, riche.obscure.largeur]),
+  );
+
   //  ── ET ELLE S'OUVRE AU SURVOL, SANS SORTIR DE LA CARTE ─────────
   //
   //  Le placement est celui du § 4 bis de la feuille : centré sur la
@@ -2273,6 +2458,98 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       carre.debordeBas <= 0 && carre.debordeHaut <= 0 &&
       carre.image[1] <= carre.case[1],
     JSON.stringify(carre),
+  );
+
+  //  UNE PHOTO DE LA CARTE, POKÉDEX OUVERT. Les contrastes du Pokédex
+  //  et les six lignes de l'infobulle sont des choses qu'on JUGE à
+  //  l'œil autant qu'on les mesure : le harnais tient les deux.
+  {
+    const carte = await q.$("[data-wm-tcard]");
+    if (carte !== null) {
+      await carte.screenshot({ path: `${R}apercu-tcard.png` });
+      console.log("  photo : apercu-tcard.png");
+    }
+  }
+
+  //  ── LES TROIS ÉTATS SE DISTINGUENT VRAIMENT ────────────────────
+  //
+  //  « On distingue mal la différence entre un pokémon jamais vu,
+  //  croisé ou attrapé. C'est petit, la différence se fait très mal.
+  //  Faudrait des contrastes plus prononcés sinon. » — 3 décembre.
+  //
+  //  CE QU'ON MESURE, ET POURQUOI PAS « LE FILTRE EST BIEN POSÉ » :
+  //  un filtre sur un sprite de vingt pixels ne se voit pas, et c'est
+  //  précisément ce qu'elle dit. Ce qui porte à cette taille, c'est la
+  //  CASE — son fond et son liseré. On vérifie donc que les trois
+  //  cases ont trois fonds différents ET trois liserés différents, et
+  //  que la case a grandi.
+  const troisEtats = await q.evaluate(() => {
+    const grille = document.querySelector("[data-wm-tcard-dex-grille]");
+    const une = (etat) => grille.querySelector(`[data-wm-etat="${etat}"]`);
+    const lu = (etat) => {
+      const c = une(etat);
+      if (c === null) return null;
+      const s = getComputedStyle(c);
+      const img = c.querySelector("img");
+      return {
+        fond: s.backgroundColor,
+        lisere: s.boxShadow,
+        cote: Math.round(c.getBoundingClientRect().width),
+        filtre: img === null ? null : getComputedStyle(img).filter,
+        opacite: img === null ? null : getComputedStyle(img).opacity,
+      };
+    };
+    return { inconnu: lu("inconnu"), croise: lu("croise"), attrape: lu("attrape") };
+  });
+
+  const etats = [troisEtats.inconnu, troisEtats.croise, troisEtats.attrape];
+  dire(
+    "LES TROIS ÉTATS DU POKÉDEX ONT TROIS FONDS DIFFÉRENTS",
+    etats.every((e) => e !== null) &&
+      new Set(etats.map((e) => e.fond)).size === 3,
+    JSON.stringify(etats.map((e) => e?.fond)),
+  );
+  dire(
+    "   et trois liserés différents : c'est ce qui se voit à trente pixels, pas le filtre",
+    etats.every((e) => e !== null) &&
+      new Set(etats.map((e) => e.liseré ?? e.lisere)).size === 3,
+    JSON.stringify(etats.map((e) => e?.lisere)),
+  );
+  dire(
+    "   la case a grandi — « c'est petit » était la moitié du défaut",
+    etats.every((e) => e !== null && e.cote >= 28),
+    JSON.stringify(etats.map((e) => e?.cote)),
+  );
+  dire(
+    "   le jamais-vu reste une silhouette, le croisé un vrai pokémon gris",
+    troisEtats.inconnu?.filtre.includes("brightness(0)") === true &&
+      troisEtats.croise?.filtre.includes("grayscale(1)") === true &&
+      troisEtats.attrape?.filtre === "none" &&
+      //  TROIS TRAITEMENTS DIFFÉRENTS, et pas deux qui se ressemblent.
+      //  L'opacité du jamais-vu est DANS son filtre, celle du croisé
+      //  est une propriété à part : on compare donc le couple.
+      new Set(etats.map((e) => `${e.filtre} ${e.opacite}`)).size === 3,
+    JSON.stringify(etats.map((e) => `${e?.filtre} ${e?.opacite}`)),
+  );
+
+  //  ── DE L'AIR ENTRE LA JAUGE ET LE BOUTON ───────────────────────
+  //
+  //  « Ajouter un espace entre la jauge et le bouton : voir les 955
+  //  pokémons. » On mesure l'ÉCART PEINT entre les deux boîtes, pas
+  //  la marge déclarée : c'est l'écart qu'elle voit.
+  const ecart = await q.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-tcard] [data-wm-tcard-dex]");
+    const jauge = bloc.querySelector("[data-wm-tcard-dex-jauge]");
+    const bouton = bloc.querySelector("button.wm-tcard__dex-plier");
+    if (jauge === null || bouton === null) return null;
+    return Math.round(
+      bouton.getBoundingClientRect().top - jauge.getBoundingClientRect().bottom,
+    );
+  });
+  dire(
+    "IL Y A DE L'AIR ENTRE LA JAUGE ET « VOIR LES … ESPÈCES »",
+    ecart !== null && ecart >= 10,
+    `${ecart} px`,
   );
 
   //  ── ET LE BOUTON REFERME POUR DE VRAI ──────────────────────────
@@ -2396,6 +2673,49 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
     releve.remplie === false && releve.sansCompte === true && releve.palier === "1" &&
       releve.libres === 6 && releve.badgesAGagner === 11,
     JSON.stringify(releve),
+  );
+  await q.close();
+}
+
+//  ── UNE BASE QUI N'A PAS ENCORE LA 0097 ──────────────────────────
+//
+//  Les champs de la 0097 sont facultatifs, et ce contrôle est la seule
+//  chose qui le prouve. Un forum dont la base n'a pas la migration
+//  rend l'ancienne forme ; les cartes collées avant aujourd'hui sont
+//  relues par le même code.
+//
+//  LA BULLE DOIT ALORS SE TAIRE, pas inventer : une jauge à zéro
+//  ferait croire à six Pokémon à l'agonie, et « Attaque 0 » à une
+//  équipe inutile.
+{
+  const { q } = await monterLaPage({
+    corps: dansUnMessage(carteACoprier()),
+    reponse: REPONSE_ANCIENNE,
+  });
+  await q.waitForFunction(
+    () => document.querySelector("[data-wm-tcard][data-wm-tcard-remplie]") !== null,
+    { timeout: 4000 },
+  ).catch(() => {});
+  const vieille = await q.evaluate(() => {
+    const bulles = [...document.querySelectorAll("[data-wm-tcard] .wm-infobulle")];
+    return {
+      bulles: bulles.length,
+      //  CE QUI DOIT RESTER : le nom, le niveau, les types, l'état.
+      nomme: bulles.every((b) =>
+        (b.querySelector(".wm-infobulle__nom")?.textContent ?? "") !== ""
+      ),
+      //  CE QUI NE DOIT PAS APPARAÎTRE.
+      pv: bulles.filter((b) => b.querySelector(".wm-infobulle__pv")).length,
+      stats: bulles.filter((b) => b.querySelector(".wm-infobulle__stat")).length,
+      attaques: bulles.filter((b) => b.querySelector(".wm-infobulle__attaque")).length,
+      rangs: bulles.filter((b) => b.querySelector(".wm-infobulle__rang")).length,
+    };
+  });
+  dire(
+    "UNE BASE SANS LA 0097 GARDE SA BULLE D'AVANT : rien d'inventé, rien de cassé",
+    vieille.bulles === 3 && vieille.nomme &&
+      vieille.pv === 0 && vieille.stats === 0 && vieille.attaques === 0 && vieille.rangs === 0,
+    JSON.stringify(vieille),
   );
   await q.close();
 }

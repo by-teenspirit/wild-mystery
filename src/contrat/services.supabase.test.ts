@@ -475,8 +475,22 @@ essai("`rendre_fossile` refuse si le joueur n'a pas le fossile", async (url) => 
 essai("`paliers_appliquer` ÉCRIT le palier, et dit qui a bougé", async (url) => {
   const paliers = new PaliersSupabase(appelPsql({ url }));
 
-  //  Rien au départ : personne n'a de badge, tout le monde est au
-  //  palier 1, donc tout le monde est déjà juste.
+  //  ── ON PART D'UNE BASE EN RÈGLE, PAS D'UNE BASE VIDE ───────────
+  //
+  //  `paliers_appliquer` est GLOBALE : elle regarde tous les joueurs,
+  //  pas seulement les deux de ce fichier. Un dresseur laissé par un
+  //  autre contrat — celui de la carte dresseur en pose un au palier 2
+  //  avec un seul badge — la fait donc répondre « un joueur a bougé »
+  //  alors que ce fichier n'a rien fait.
+  //
+  //  Ce passage à vide remet tout le monde d'accord. Ce qu'on mesure
+  //  ensuite est l'ÉCART que ce test crée, et c'est la seule chose
+  //  qu'il peut honnêtement mesurer sur une fonction globale.
+  //
+  //  Le défaut était là avant aujourd'hui : la suite de contrats ne
+  //  tourne pas dans la barrière ordinaire, donc personne ne la voyait
+  //  tomber.
+  await paliers.appliquer();
   assertEquals(await paliers.appliquer(), []);
 
   //  Trois badges pour Anna.
@@ -542,9 +556,15 @@ essai("`menage_oublier_les_abandons` oublie l'abandon et garde le reste", async 
   //  Le registre d'un sujet clos est FIGÉ par un déclencheur, donc on
   //  écrit d'abord et on clôt ensuite — l'ordre inverse est refusé, et
   //  c'est une garde qui a déjà attrapé un test avant moi.
+  //  ET ON EFFACE LA CLÔTURE D'ABORD. Elle n'a pas de `clos_par`,
+  //  donc le ménage du décor — qui efface par joueur — ne la voyait
+  //  pas : elle survivait d'un passage à l'autre, et le SECOND
+  //  lancement tombait sur « le sujet 9102 est clôturé, son registre
+  //  est figé ». Un contrat qui ne passe qu'une fois ne garde rien.
   await psql(
     url,
-    `insert into registre (joueur_id, sujet_id, message_id, type, charge, code, cree_le) values
+    `delete from cloture where sujet_id in (9101, 9102, 9103);
+     insert into registre (joueur_id, sujet_id, message_id, type, charge, code, cree_le) values
        ('${ANNA}', 9101, 91011, 'croise', '{"especeId":25}', 'm1', now() - interval '90 days'),
        ('${ANNA}', 9101, 91012, 'croise', '{"especeId":26}', 'm2', now() - interval '89 days'),
        ('${ANNA}', 9102, 91021, 'croise', '{"especeId":27}', 'm3', now() - interval '95 days'),

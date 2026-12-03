@@ -1420,7 +1420,12 @@
     staff, ceux du signalement. */
 #modernbb button.wm-tcard__dex-plier {
   display: inline-block;
-  margin: 0;
+  /*  DE L'AIR AU-DESSUS. « Ajouter un espace entre la jauge et le
+      bouton : voir les 955 pokémons » — 3 décembre. Le bouton est
+      ajouté en fin de bloc, donc juste sous la jauge, et `margin: 0`
+      les collait l'un à l'autre : la pilule avait l'air posée SUR la
+      barre. */
+  margin: var(--wm-espace-12, 12px) 0 0;
   padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   /*  999px en dur, comme les boutons du carnet : la charte n'a pas de
@@ -1450,11 +1455,18 @@
   margin: var(--wm-espace-10, 10px) 0 0;
   padding: 0;
   gap: var(--wm-espace-4, 4px);
-  grid-template-columns: repeat(auto-fill, minmax(24px, 1fr));
+  /*  TRENTE ET PLUS VINGT-QUATRE. « C'est petit, la différence se
+      fait très mal » — 3 décembre. À 24 px un sprite fait 21 pixels
+      de côté : à cette taille, « en couleur » et « en gris » sont
+      deux taches, et c'est la taille autant que le traitement qui
+      empêchait de les distinguer. Six pixels de plus par case, c'est
+      un quart de sprite en plus. */
+  grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
   /*  NEUF CENT CINQUANTE-CINQ CASES NE TIENNENT PAS DANS UN MESSAGE
-      sans borne : à 24 px et quarante par rangée, ça ferait six cents
-      pixels de haut, et la carte pousserait le reste du sujet hors de
-      l'écran. Le bloc défile, comme les champs longs de la fiche. */
+      sans borne : à 30 px et trente par rangée, ça ferait presque
+      mille pixels de haut, et la carte pousserait le reste du sujet
+      hors de l'écran. Le bloc défile, comme les champs longs de la
+      fiche. */
   max-height: 240px;
   overflow-y: auto;
   list-style: none;
@@ -1495,24 +1507,67 @@
 
     « Afficher la silhouette de tous les pokémons avant qu'on les
     rencontre. Rencontré : afficher le pokémon en noir et blanc, petite
-    opacité. Capturé : couleur, opaque. » — 3 décembre.
+    opacité. Capturé : couleur, opaque. » — 3 décembre, le matin.
 
     REPRIS DU CARNET AU POURCENTAGE PRÈS (note 389:1146) : deux
     silhouettes différentes dans le même forum se liraient comme deux
-    états différents. */
+    états différents.
+
+    ── PUIS, LE MÊME JOUR : « ON DISTINGUE MAL » ─────────────────────
+
+    « On distingue mal la différence entre un pokémon jamais vu,
+    croisé ou attrapé. C'est petit, la différence se fait très mal.
+    Faudrait des contrastes plus prononcés sinon. »
+
+    ELLE A RAISON, ET LE DÉFAUT EST DANS LE MOYEN CHOISI. Les trois
+    états ne se distinguaient que par un FILTRE sur le sprite — une
+    silhouette à 28 %, un gris à 55 %, une couleur pleine. Sur
+    vingt et un pixels de côté, un gris à 55 % et une silhouette à
+    28 % sont deux taches sombres de même taille ; il faut regarder
+    de près pour voir laquelle a des détails.
+
+    CE QUI PORTE VRAIMENT À CETTE TAILLE, C'EST LA CASE. Un fond et
+    un liseré se lisent du coin de l'œil, le sprite non. Les trois
+    états prennent donc chacun leur case :
+
+      jamais vu  fond le plus pâle, pas de liseré, silhouette à peine
+      croisé     fond terre, liseré pointillé, sprite gris net
+      attrapé    fond clair, liseré d'accent plein, sprite en couleur
+
+    LE LISERÉ EST UNE OMBRE INTERNE et pas une bordure : une bordure
+    d'un pixel sur une case de trente mangerait le sprite d'un côté,
+    et `box-shadow` ne touche pas à la boîte.
+
+    LE FILTRE RESTE, mais il ne porte plus seul : la silhouette
+    descend à 20 % pour s'éloigner du gris, et le gris remonte à 85 %
+    avec un peu de contraste pour qu'on y voie un Pokémon. */
 #modernbb .wm-tcard__dex-case--inconnu img {
-  filter: brightness(0) opacity(0.28);
+  filter: brightness(0) opacity(0.2);
 }
 
 #modernbb .wm-tcard__dex-case--croise img {
-  filter: grayscale(1);
-  opacity: 0.55;
+  filter: grayscale(1) contrast(1.12);
+  opacity: 0.85;
 }
 
 /*  Le fond pâle reste, et il sert au repli : quand le dépôt des
     sprites n'a pas répondu, la case montre un point. */
 #modernbb .wm-tcard__dex-case--inconnu {
   background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-tcard__dex-case--croise {
+  background: var(--wm-fond-terre, #f8eae1);
+  box-shadow: inset 0 0 0 1px var(--wm-bord-net, #d9c3b1);
+}
+
+/*  L'ATTRAPÉ EST LE SEUL À PORTER L'ACCENT, et c'est la hiérarchie de
+    la carte : une collection se lit par ce qu'on a, pas par ce qui
+    manque. Le fond est le plus clair des trois pour que les couleurs
+    du sprite ressortent. */
+#modernbb .wm-tcard__dex-case--attrape {
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: inset 0 0 0 1.5px var(--wm-accent-primaire, #275e7a);
 }
 
 /* ── 8 · le bouton qui écrit sa carte, sur /f45 ───────────────────────

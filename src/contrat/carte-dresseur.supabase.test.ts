@@ -44,6 +44,9 @@ const INCONNU = 909091;
 /** Pikachu, parce qu'il faut une espèce et que celle-là se reconnaît. */
 const PIKACHU = 25;
 const EN_PENSION = "eeee4444-0000-0000-0000-000000000001";
+/*  LE POKÉMON QU'ON MET AU FRONT (0097) : son identifiant est fixe
+    pour qu'un combat puisse le désigner dans le même décor. */
+const AU_FRONT = "eeee9797-0000-0000-0000-000000000001";
 
 function psql(url: string, sql: string): Promise<string> {
   return new Deno.Command("psql", {
@@ -73,6 +76,12 @@ async function decor(url: string): Promise<void> {
     `delete from pension where joueur_id = '${ELIOTT}';
      delete from registre where joueur_id = '${ELIOTT}';
      delete from pokedex where joueur_id = '${ELIOTT}';
+     --  LES COMBATS AVANT LES POKÉMON (0097) : \`combat.pokemon_id\`
+     --  est en \`on delete set null\`, donc une ligne survivrait au
+     --  décor suivant et tiendrait la jauge d'un autre essai.
+     delete from combat where joueur_id = '${ELIOTT}';
+     delete from pokemon_capacite where pokemon_id in (
+       select id from pokemon where joueur_id = '${ELIOTT}');
      delete from pokemon where joueur_id = '${ELIOTT}';
      delete from sac where joueur_id = '${ELIOTT}';
      delete from badge where joueur_id = '${ELIOTT}';
@@ -382,6 +391,16 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     "carte_dresseur",
     "combat_du_sujet",
     "defi_du_sujet",
+    //  `infobulles` (0096) : elle rend le palier, le nombre de badges
+    //  et rien d'autre, pour les comptes dont la page parle déjà. La
+    //  bulle de Forumactif s'ouvre pour un invité comme pour un
+    //  membre ; la fermer à `anon` la viderait pour les invités.
+    //
+    //  ELLE AURAIT DÛ ÊTRE AJOUTÉE ICI LE 2 DÉCEMBRE, avec la
+    //  migration. Ce contrôle est précisément là pour qu'une ouverture
+    //  à `anon` ne passe jamais sans qu'on l'écrive — et il a fait son
+    //  travail au premier passage suivant.
+    "infobulles",
     "joueur_courant",
     "medailles_du_joueur",
     "mes_joueurs",
@@ -575,4 +594,140 @@ essai("une maison inventée est refusée par son nom", async (url) => {
     ),
     /PSEUDO_MANQUANT/,
   );
+});
+
+/*  ── CE QUE L'ÉQUIPE DIT DEPUIS LA 0097 ───────────────────────────
+
+    « Infobulle du pokémon : afficher toutes ses stats + ses attaques
+    (au moins dans la Trainer Card). […] Ajoute le rang de
+    purification/obscurisation des pokémons dans l'infobulle. Et la
+    jauge de PV. » — 3 décembre.
+
+    CE CONTRÔLE EST LE CŒUR DE LA 0097 : la liste de clés d'un Pokémon
+    d'équipe est COMPLÈTE ET EXACTE. Cette fonction est publique et ne
+    demande qu'un `forum_user_id`, qui s'énumère ; un champ de plus
+    qu'on n'a pas décidé est une fuite, et c'est la seule discipline
+    qui tienne cette famille de fonctions depuis la 0020. */
+essai(
+  "un pokémon d'équipe porte ses stats, ses PV, ses étoiles et ses attaques",
+  async (url) => {
+    await psql(
+      url,
+      `update espece set att_base = 55, def_base = 40, pv_base = 35
+      where id = ${PIKACHU};
+     insert into capacite (id, nom, type, puissance, pp, "precision", categorie)
+       values (84, 'Éclair', 'electrik', 40, 30, 100, 'speciale')
+       on conflict (id) do nothing;
+     insert into pokemon (id, joueur_id, espece_id, surnom, niveau, emplacement,
+                          position, etoiles, obscur, talent_id)
+       values ('${AU_FRONT}', '${ELIOTT}', ${PIKACHU}, 'Pika', 24, 'equipe',
+               1, 3, true, 9);
+     insert into pokemon_capacite (pokemon_id, capacite_id, position)
+       values ('${AU_FRONT}', 84, 1);`,
+    );
+    const lu = JSON.parse(await lireLaCarte(url, COMPTE_ELIOTT));
+    const k = lu.equipe[0];
+
+    assertEquals(Object.keys(k).sort(), [
+      "attaque",
+      "auCombat",
+      "capacites",
+      "defense",
+      "enPension",
+      "especeId",
+      "etoiles",
+      "niveau",
+      "obscur",
+      "place",
+      "pv",
+      "pvMax",
+      "sexe",
+      "surnom",
+      "talentId",
+    ]);
+
+    //  LES STATS SONT CELLES DU COMBAT, pas une seconde formule écrite
+    //  dans la carte. On les recalcule ici par les mêmes fonctions : si
+    //  un jour quelqu'un écrit la montée au niveau à la main dans
+    //  `carte_dresseur`, ce contrôle tombe.
+    const attendu = JSON.parse(
+      await psql(
+        url,
+        `select jsonb_build_object(
+         'attaque', stat_au_niveau(55::smallint, 24::smallint),
+         'defense', stat_au_niveau(40::smallint, 24::smallint),
+         'pv',      pv_au_niveau(35::smallint, 24::smallint))::text;`,
+      ),
+    );
+    assertEquals(k.attaque, attendu.attaque);
+    assertEquals(k.defense, attendu.defense);
+
+    //  HORS COMBAT, LA JAUGE EST PLEINE — et c'est la vérité du jeu :
+    //  rien ne garde les PV d'un Pokémon entre deux sujets.
+    assertEquals(k.pv, attendu.pv);
+    assertEquals(k.pvMax, attendu.pv);
+    assertEquals(k.auCombat, false);
+
+    //  LE RANG DE PURIFICATION, enfin sorti : la carte ne pouvait dire
+    //  que « Obscur », donc rien du chemin parcouru.
+    assertEquals(k.etoiles, 3);
+    assertEquals(k.obscur, true);
+    //  L'IDENTIFIANT DU TALENT, pas son nom : les talents sont une
+    //  donnée du dépôt, pas une table.
+    assertEquals(k.talentId, 9);
+
+    //  ET LES ATTAQUES, DANS LA FORME DU CARNET (0091) : deux formes
+    //  pour la même chose finiraient par diverger.
+    assertEquals(k.capacites.length, 1);
+    assertEquals(Object.keys(k.capacites[0]).sort(), [
+      "categorie",
+      "id",
+      "nom",
+      "position",
+      "pp",
+      "precision",
+      "puissance",
+      "type",
+    ]);
+    assertEquals(k.capacites[0].nom, "Éclair");
+  },
+);
+
+essai("et quand il est au front, la jauge dit où il en est", async (url) => {
+  //  LE SEUL CAS OÙ LA JAUGE PORTE UNE INFORMATION, et c'est
+  //  précisément le moment où un joueur la regarde.
+  await psql(
+    url,
+    `insert into pokemon (id, joueur_id, espece_id, surnom, niveau, emplacement, position)
+       values ('${AU_FRONT}', '${ELIOTT}', ${PIKACHU}, 'Pika', 24, 'equipe', 1);
+     insert into combat (sujet_id, message_id, joueur_id, espece_id,
+                         niveau_sauvage, pv_sauvage, pv_sauvage_max,
+                         pokemon_id, pv_pokemon, pv_pokemon_max, etat)
+       values (978, 15201, '${ELIOTT}', ${PIKACHU}, 10, 20, 30,
+               '${AU_FRONT}', 11, 44, 'ouvert');`,
+  );
+  const k = JSON.parse(await lireLaCarte(url, COMPTE_ELIOTT)).equipe[0];
+  assertEquals(k.pv, 11);
+  assertEquals(k.pvMax, 44);
+  assertEquals(k.auCombat, true);
+});
+
+essai("UN COMBAT CLOS NE TIENT PLUS LA JAUGE À ONZE POINTS DE VIE", async (url) => {
+  //  LE DÉFAUT QU'ON ÉVITE : un combat fini le mois dernier qui
+  //  laisserait un Pokémon éternellement blessé sur la carte. La
+  //  jointure est sur `etat = 'ouvert'`, et c'est ce contrôle qui le
+  //  tient.
+  await psql(
+    url,
+    `insert into pokemon (id, joueur_id, espece_id, surnom, niveau, emplacement, position)
+       values ('${AU_FRONT}', '${ELIOTT}', ${PIKACHU}, 'Pika', 24, 'equipe', 1);
+     insert into combat (sujet_id, message_id, joueur_id, espece_id,
+                         niveau_sauvage, pv_sauvage, pv_sauvage_max,
+                         pokemon_id, pv_pokemon, pv_pokemon_max, etat, clos_le)
+       values (979, 15202, '${ELIOTT}', ${PIKACHU}, 10, 0, 30,
+               '${AU_FRONT}', 11, 44, 'victoire', now());`,
+  );
+  const k = JSON.parse(await lireLaCarte(url, COMPTE_ELIOTT)).equipe[0];
+  assertEquals(k.auCombat, false);
+  assertEquals(k.pv, k.pvMax);
 });

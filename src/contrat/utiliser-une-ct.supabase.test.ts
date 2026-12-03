@@ -53,9 +53,19 @@ const PLEIN = "eeee9090-0000-0000-0000-0000000000f2";
 const INAPTE = "eeee9090-0000-0000-0000-0000000000f3";
 
 /** CT02, Jackpot : mille pokédollars, la moins chère, et Pikachu
- *  l'apprend. Son objet est 991000 + le numéro. */
+ *  l'apprend.
+ *
+ *  SON OBJET EST 992000 + LE NUMÉRO, ET PLUS 991000 + LE NUMÉRO.
+ *  La 0090 avait numéroté les CT dans la plage des fossiles entiers :
+ *  991008 était « CT08 — Ultralaser » à la place de « Fossile
+ *  Plaque ». La 0094 les a déplacées ce matin dans 992000–992099, et
+ *  ce décor est resté sur l'ancienne plage — donc il prenait un
+ *  fossile pour une CT et les cinq essais du bas tombaient.
+ *
+ *  Il n'était pas tombé plus tôt parce que la suite de contrats ne
+ *  tourne pas dans la barrière ordinaire. Elle devrait. */
 const CT = 2;
-const OBJET = 991002;
+const OBJET = 992002;
 const JACKPOT = 6;
 
 /** Quatre capacités réelles pour remplir les quatre cases de PLEIN. */
