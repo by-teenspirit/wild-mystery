@@ -19,6 +19,10 @@ import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { decorDesSprites } from "../src/adaptateurs/navigateur/module-tcard.ts";
+import {
+  poserLInfobulle,
+  type ReglagesDInfobulle,
+} from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { STYLE_PAR_DEFAUT } from "../src/navigateur/sprites.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
@@ -61,3 +65,9 @@ g.wmPoserSonJeu = async (url: string, cle: string): Promise<boolean> =>
     "/data/",
     await decorDesSprites("/data/", "/", STYLE_PAR_DEFAUT),
   );
+
+//  L'INFOBULLE, pour `outils/petites-pieces.mjs`. Le harnais sert
+//  lui-même la réponse de `infobulles` : ce qu'on mesure est le
+//  module — un observateur, une bulle insérée après coup, une phrase
+//  écrite dedans — et pas le réseau.
+g.poserLInfobulle = (r: ReglagesDInfobulle): () => void => poserLInfobulle(r);

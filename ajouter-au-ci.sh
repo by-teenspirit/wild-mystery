@@ -96,6 +96,14 @@ MANQUANTS = [
         "      #  côté et son absence de l'autre.",
     ),
     (
+        "petites-pieces",
+        "Les quatre petites pièces",
+        "L'infobulle de profil est posée par un observateur dans une\n"
+        "      #  bulle que Forumactif insère après coup : il faut un vrai\n"
+        "      #  moteur, un vrai nœud inséré, et un tour de boucle avant de\n"
+        "      #  mesurer.",
+    ),
+    (
         "faq",
         "La page d'aide",
         "La feuille lit l'état de l'accordéon dans un attribut `style`\n"
@@ -166,9 +174,15 @@ else:
           # `fouilles_a_poster`, le compteur d'essais qui FAIT crier la
           # tâche, et la plage des CT qui écrasait les fossiles (0094).
           grep -q "fouille · " /tmp/contrat.txt
+          # L'infobulle, ajoutée le 3 décembre. Elle est OUVERTE à `anon`
+          # et son argument vient du navigateur : ses huit cas tiennent ce
+          # qu'elle accepte d'une liste venue de n'importe qui, ce qu'elle
+          # rend au champ près — un champ de trop est une fuite — et le
+          # fait qu'elle n'ouvre pas la table derrière elle.
+          grep -q "infobulle · " /tmp/contrat.txt
 """,
     )
-    fait.append("le garde du contrat de la fouille")
+    fait.append("les gardes des contrats de la fouille et de l'infobulle")
 
 if fait:
     f.write_text(s)

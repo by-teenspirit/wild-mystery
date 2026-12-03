@@ -70,6 +70,7 @@
     "statistiques": "deno run -A outils/statistiques.mjs",
     "recherche": "deno run -A outils/recherche.mjs",
     "faq": "deno run -A outils/faq.mjs",
+    "petites-pieces": "deno run -A outils/petites-pieces.mjs",
     "messagerie": "deno run -A outils/messagerie.mjs",
     "qeel": "deno run -A outils/qui-est-en-ligne.mjs",
     "panneau-staff": "deno run -A outils/panneau-staff.mjs",

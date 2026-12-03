@@ -457,23 +457,23 @@
     ident.appendChild(tete);
     const chiffres = doc.createElement("ul");
     chiffres.className = "wm-profil-page__chiffres";
-    const messages = champ(gauche, "Messages post\xE9s");
-    if (messages !== null) {
-      chiffres.appendChild(chiffre(doc, messages.textContent?.trim() ?? "", "messages"));
+    const messages2 = champ(gauche, "Messages post\xE9s");
+    if (messages2 !== null) {
+      chiffres.appendChild(chiffre(doc, messages2.textContent?.trim() ?? "", "messages"));
     }
     const inscription = champ(gauche, "Date d'inscription");
     if (inscription !== null) {
       chiffres.appendChild(chiffre(doc, inscription.textContent?.trim() ?? "", "inscrit\xB7e le"));
     }
-    const badges = droite?.querySelectorAll(".awards_module .award") ?? [];
-    if (badges.length > 0) {
-      chiffres.appendChild(chiffre(doc, String(badges.length), "badges"));
+    const badges2 = droite?.querySelectorAll(".awards_module .award") ?? [];
+    if (badges2.length > 0) {
+      chiffres.appendChild(chiffre(doc, String(badges2.length), "badges"));
     }
     if (chiffres.children.length > 0) ident.appendChild(chiffres);
-    if (badges.length > 0) {
+    if (badges2.length > 0) {
       const liste = doc.createElement("ul");
       liste.className = "wm-profil-page__badges";
-      for (const b of Array.from(badges)) {
+      for (const b of Array.from(badges2)) {
         const li = doc.createElement("li");
         li.appendChild(b);
         liste.appendChild(li);
@@ -637,6 +637,7 @@
 
   // src/navigateur/sprites.ts
   var STYLE_PAR_DEFAUT = "forum";
+  var VARIANTE_CHROMATIQUE = "forum-chromatique";
   var BOUGE = /* @__PURE__ */ new Set([
     "rencontre",
     "fiche",
@@ -667,9 +668,24 @@
     }
     /** L'adresse complète, ou null si l'espèce n'est pas dans la carte —
      *  auquel cas l'appelant n'affiche rien plutôt qu'une image cassée. */
-    adresse(especeId, style, ou) {
-      const voulu = this.carte.styles[style];
-      if (!voulu) throw new StyleInconnu(style);
+    /*  ── LE CHROMATIQUE N'EST PAS UN STYLE ──────────────────────────
+    
+          Il serait tentant d'ajouter « forum-chromatique » à
+          `StyleDeSprite` : le dossier existe, la carte le connaît, une
+          ligne suffirait.
+    
+          **CE SERAIT FAUX.** `StyleDeSprite` est ce que le JOUEUR CHOISIT
+          dans ses préférences — `estUnStyleDeSprite` garde cette porte —
+          et personne ne veut « tout le forum en chromatique ». L'éclat
+          n'appartient pas au lecteur, il appartient à l'individu qu'on
+          regarde.
+    
+          D'où un argument à part, et un seul style concerné : celui du
+          forum. Les deux autres servent le Pokédex et la carte, où l'on
+          montre l'espèce et pas l'individu. */
+    adresse(especeId, style, ou, chromatique = false) {
+      const voulu = this.carte.styles[chromatique && style === "forum" ? VARIANTE_CHROMATIQUE : style];
+      if (!voulu) throw new StyleInconnu(chromatique ? VARIANTE_CHROMATIQUE : style);
       const entree = voulu.especes[String(especeId)];
       if (!entree) return null;
       const chemin = this.anime(style, ou) ? entree.source : entree.fige;
@@ -767,7 +783,63 @@
       }
       li.append(bloc);
     }
+    li.setAttribute("tabindex", "0");
+    li.append(bulleDeLaCarte(doc, p, especes, sesTypes));
     return li;
+  }
+  function bulleDeLaCarte(doc, p, especes, sesTypes) {
+    const espece = especes.get(p.especeId) ?? `N\xB0 ${p.especeId}`;
+    const surnom = p.surnom?.trim() ?? "";
+    const bulle = doc.createElement("div");
+    bulle.className = p.obscur ? "wm-infobulle wm-infobulle--obscur" : "wm-infobulle";
+    bulle.setAttribute("role", "tooltip");
+    const tete = doc.createElement("div");
+    tete.className = "wm-infobulle__tete";
+    const nom = doc.createElement("p");
+    nom.className = "wm-infobulle__nom";
+    nom.textContent = surnom === "" ? espece : surnom;
+    const niveau = doc.createElement("span");
+    niveau.className = "wm-infobulle__niveau";
+    niveau.textContent = `Niv. ${p.niveau}`;
+    tete.append(nom, niveau);
+    bulle.append(tete);
+    if (surnom !== "") {
+      const dessous = doc.createElement("span");
+      dessous.className = "wm-infobulle__espece";
+      dessous.textContent = espece;
+      bulle.append(dessous);
+    }
+    if (p.sexe === "m" || p.sexe === "f") {
+      const signes = doc.createElement("div");
+      signes.className = "wm-infobulle__signes";
+      const signe = doc.createElement("span");
+      signe.className = "wm-infobulle__sexe";
+      signe.setAttribute("data-wm-sexe", p.sexe);
+      signe.title = p.sexe === "f" ? "Femelle" : "M\xE2le";
+      signe.textContent = p.sexe === "f" ? "\u2640" : "\u2642";
+      signes.append(signe);
+      bulle.append(signes);
+    }
+    if (sesTypes.length > 0) {
+      const liste = doc.createElement("ul");
+      liste.className = "wm-infobulle__types";
+      for (const t of sesTypes.slice(0, 2)) {
+        const li = doc.createElement("li");
+        li.className = "wm-infobulle__type";
+        li.setAttribute("data-wm-type", t);
+        li.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+        liste.append(li);
+      }
+      bulle.append(liste);
+    }
+    const etat = p.enPension ? "En pension" : p.obscur ? "Obscur" : "";
+    if (etat !== "") {
+      const mot = doc.createElement("span");
+      mot.className = "wm-infobulle__etat";
+      mot.textContent = etat;
+      bulle.append(mot);
+    }
+    return bulle;
   }
   function poserLEquipe(carte, donnees, especes, types, decor) {
     const liste = carte.querySelector("[data-wm-tcard-equipe]");
@@ -867,6 +939,123 @@
     );
     section.hidden = false;
     return true;
+  }
+
+  // src/navigateur/infobulle.ts
+  function comptesDeLaPage(hrefs) {
+    const vus = /* @__PURE__ */ new Set();
+    for (const href of hrefs) {
+      const m = /^\/u(\d{1,9})(?:[a-z].*)?$/.exec(href);
+      if (m === null) continue;
+      const n = Number(m[1]);
+      if (n > 0) vus.add(n);
+    }
+    return [
+      ...vus
+    ];
+  }
+  function faitsDepuis(brut) {
+    const par = /* @__PURE__ */ new Map();
+    if (!Array.isArray(brut)) return par;
+    for (const ligne of brut) {
+      if (typeof ligne !== "object" || ligne === null) continue;
+      const o = ligne;
+      const id = o.forumUserId;
+      const palier = o.palier;
+      const badges2 = o.badges;
+      if (typeof id !== "number" || !Number.isInteger(id) || id <= 0) continue;
+      if (typeof palier !== "number" || !Number.isInteger(palier)) continue;
+      if (typeof badges2 !== "number" || !Number.isInteger(badges2) || badges2 < 0) continue;
+      par.set(id, {
+        forumUserId: id,
+        palier,
+        badges: badges2
+      });
+    }
+    return par;
+  }
+  function badges(n) {
+    if (n <= 0) return "aucun badge";
+    return n === 1 ? "1 badge" : `${n} badges`;
+  }
+  function messages(n) {
+    if (n <= 0) return "aucun message";
+    return n === 1 ? "1 message" : `${n} messages`;
+  }
+  function ligneDuJeu(fait, nbMessages) {
+    const bouts = [];
+    if (fait !== void 0) {
+      bouts.push(`palier ${fait.palier}`, badges(fait.badges));
+    }
+    if (nbMessages !== null && Number.isFinite(nbMessages)) {
+      bouts.push(messages(nbMessages));
+    }
+    return bouts.join(" \xB7 ");
+  }
+  function messagesDepuis(texte2) {
+    if (typeof texte2 !== "string") return null;
+    const m = /(\d[\d   ]*)/.exec(texte2);
+    if (m === null) return null;
+    const n = Number(m[1].replace(/[  \s]/g, ""));
+    return Number.isFinite(n) ? n : null;
+  }
+
+  // src/adaptateurs/navigateur/module-infobulle.ts
+  var BULLE = "wm-bulle";
+  var CHIFFRES = "wm-bulle__chiffres";
+  var MESSAGES = "wm-bulle__messages";
+  function compteDeLaBulle(bulle) {
+    for (const a of bulle.querySelectorAll("a[href]")) {
+      const href = a.getAttribute("href") ?? "";
+      const [n] = comptesDeLaPage([
+        href
+      ]);
+      if (n !== void 0) return n;
+    }
+    return null;
+  }
+  function remplir(bulle, faits) {
+    const ou = bulle.querySelector(`.${CHIFFRES}`);
+    if (ou === null) return false;
+    const compte = compteDeLaBulle(bulle);
+    const fait = compte === null ? void 0 : faits.get(compte);
+    const nb = messagesDepuis(bulle.querySelector(`.${MESSAGES}`)?.textContent ?? null);
+    const ligne = ligneDuJeu(fait, nb);
+    ou.textContent = ligne;
+    ou.hidden = ligne === "";
+    return ligne !== "";
+  }
+  function bullesOuvertes(doc) {
+    return [
+      ...doc.querySelectorAll(`.${BULLE}`)
+    ];
+  }
+  function poserLInfobulle(r) {
+    const { doc } = r;
+    let faits = /* @__PURE__ */ new Map();
+    const observateur = new MutationObserver((lots) => {
+      for (const lot of lots) {
+        for (const n\u0153ud of lot.addedNodes) {
+          if (!(n\u0153ud instanceof Element)) continue;
+          if (n\u0153ud.classList.contains(BULLE)) remplir(n\u0153ud, faits);
+          for (const b of n\u0153ud.querySelectorAll(`.${BULLE}`)) remplir(b, faits);
+        }
+      }
+    });
+    observateur.observe(doc.body, {
+      childList: true,
+      subtree: true
+    });
+    const comptes = comptesDeLaPage([
+      ...doc.querySelectorAll("a[href]")
+    ].map((a) => a.getAttribute("href") ?? ""));
+    if (comptes.length === 0) return () => observateur.disconnect();
+    r.demander(comptes).then((brut) => {
+      faits = faitsDepuis(brut);
+      for (const b of bullesOuvertes(doc)) remplir(b, faits);
+    }).catch(() => {
+    });
+    return () => observateur.disconnect();
   }
 
   // src/navigateur/confort.ts
@@ -977,4 +1166,5 @@
     url,
     clePubliable: cle
   }, "/data/", await decorDesSprites("/data/", "/", STYLE_PAR_DEFAUT));
+  g.poserLInfobulle = (r) => poserLInfobulle(r);
 })();

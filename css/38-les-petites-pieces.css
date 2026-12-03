@@ -1,0 +1,168 @@
+/* ════════════════════════════════════════════════════════════════════
+   Wild Mystery · 38 · Les petites pièces
+
+   Maquette `346:297`, note de code `346:475`. Quatre éléments minuscules
+   et très visibles : le pop-up de connexion, le pop-up d'anniversaire,
+   l'infobulle de profil, le sélecteur de forum et le cadre allégé.
+
+   AUCUN N'A D'URL PROPRE. Ils s'ouvrent par-dessus la page en cours,
+   donc cette feuille part sur toutes les pages et ne peut se reposer
+   sur aucun enrobage de page.
+
+   ── LE PIÈGE DU z-index ────────────────────────────────────────────
+
+   « Le PA réécrit en 999 toute valeur supérieure à 1000. » Rien ici
+   n'en déclare : les fenêtres de Forumactif posent le leur en ligne,
+   et une valeur de plus dans cette feuille serait une valeur à tenir
+   d'accord avec la leur pour rien.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · l'infobulle de profil ────────────────────────────────────── */
+
+/*  « Elle est sans doute l'élément le plus vu du forum après la barre
+    de navigation : la laisser en ModernBB brut trahit tout le thème. »
+
+    ── CE QU'ELLE ÉTAIT, RELEVÉ SUR `/t1020` LE 3 DÉCEMBRE ───────────
+
+    Une boîte blanche de tooltipster, rayon 3, deux ombres grises, du
+    Roboto 14, un avatar de 400 × 640 écrasé dans 90 × 90, et deux
+    boutons en images. Rien de la charte.
+
+    ── ON HABILLE L'ENVELOPPE DE TOOLTIPSTER, PAS UNE BOÎTE DE PLUS ──
+
+    `.tooltipster-base` porte déjà la largeur, l'ombre et la flèche
+    qui pointe vers le pseudo. Poser NOTRE carte à l'intérieur aurait
+    fait deux cadres emboîtés et une flèche accrochée au mauvais. On
+    repeint donc la sienne.
+
+    `:has(.wm-bulle)` RESTREINT À NOS BULLES : tooltipster sert aussi
+    les info-bulles de la barre d'outils de l'éditeur, et celles-là ne
+    sont pas des profils. */
+#modernbb .tooltipster-base:has(.wm-bulle) {
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  /*  L'ombre du dessin : portée basse et large, pour que la bulle
+      flotte au-dessus du message sans l'assombrir. */
+  box-shadow: 0 10px 26px -4px rgb(46 33 26 / 22%);
+}
+
+#modernbb .tooltipster-base:has(.wm-bulle) .tooltipster-content {
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+  overflow: visible;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LA FLÈCHE SUIT LE FOND. Elle est un triangle fait de bordures, et
+    tooltipster la teinte en `#eee` : sur notre surface, elle faisait
+    une encoche grise sous la bulle. On ne touche qu'aux deux côtés
+    qui se voient — celui du haut et celui du bas, selon que la bulle
+    se pose au-dessus ou en dessous du pseudo. */
+#modernbb .tooltipster-base:has(.wm-bulle) .tooltipster-arrow span {
+  border-top-color: var(--wm-fond-surface, #fffbf7);
+  border-bottom-color: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bulle__tete {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+}
+
+/*  44 × 70, ET C'EST UNE DÉCISION DE DESSIN. Les avatars du forum font
+    400 × 640 : dans la case carrée de 90 que servait ModernBB, tous
+    les visages étaient écrasés. Le portrait debout est le format des
+    avatars de Rhode — c'est celui de la liste des membres et du
+    profil. */
+#modernbb .wm-bulle__avatar {
+  flex: 0 0 auto;
+  width: 44px;
+  /*  `!important` CONTRE MODERNBB, qui pose `height: auto` sur les
+      images d'un message et écraserait le cadre (planche 102). */
+  height: 70px !important;
+  border-radius: var(--wm-rayon-sm, 6px);
+  object-fit: cover;
+}
+
+#modernbb .wm-bulle__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/*  LE NOM GARDE LA COULEUR DE SON GROUPE. ModernBB l'enveloppe dans un
+    `<span class="usr_grp_clr">` que la feuille des couleurs de groupe
+    tient déjà : on ne déclare donc PAS de couleur ici, on ne règle que
+    la taille et la graisse. */
+#modernbb .wm-bulle__nom {
+  margin: 0;
+  overflow: hidden;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-bulle__rang {
+  margin: 0;
+}
+
+/*  LA PASTILLE DU RANG, à la forme des pastilles de la charte : fond
+    terre très dilué, texte encre, capitales. */
+#modernbb .wm-bulle__pastille {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+/*  LA LIGNE DE CHIFFRES, écrite par le script : « palier 2 · 2 badges
+    · 148 messages ». Le gabarit la laisse vide et `hidden` ; sans
+    JavaScript elle ne s'affiche pas, et la bulle garde le nom, le
+    rang et l'avatar — ce qui est déjà une bulle. */
+#modernbb .wm-bulle__chiffres {
+  margin: 0;
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.3;
+}
+
+/*  Le nombre de messages du gabarit : il sert de SOURCE au script et
+    ne s'affiche jamais tel quel. `hidden` est dans le gabarit ; la
+    règle de `02-socle` le tient contre ModernBB. */
+#modernbb .wm-bulle__messages {
+  margin: 0;
+}
+
+#modernbb .wm-bulle__liens {
+  display: flex;
+  gap: var(--wm-espace-14, 14px);
+  margin: var(--wm-espace-12, 12px) 0 0;
+}
+
+/*  DU TEXTE, PAS DES ICÔNES. ModernBB servait deux images de 28 px
+    sans libellé ; « Voir le profil » et « Envoyer un message » se
+    lisent, et ne demandent pas de deviner un pictogramme. */
+#modernbb .wm-bulle__lien {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb .wm-bulle__lien:hover,
+#modernbb .wm-bulle__lien:focus-visible {
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: underline;
+}

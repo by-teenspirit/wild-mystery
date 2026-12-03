@@ -123,6 +123,8 @@ import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import { guetterLeBoutonDeLaCarte } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
+import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
+import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
 
 const prefs = new Preferences(new StockageLocal());
 const coin = new CoinOutils(document, prefs);
@@ -441,6 +443,29 @@ async function poserLesAnnexes(): Promise<void> {
  *  lui-même s'il a quelque chose à afficher. Il part donc en parallèle du
  *  reste, et il ne se pose pas si le journal est vide — un forum neuf n'a
  *  rien à raconter, et un cadre vide dirait que la région est morte. */
+/** L'infobulle de profil, enrichie du palier et des badges.
+ *
+ *  ── POURQUOI LE MODULE SE POSE AVANT L'APPEL ───────────────────────
+ *
+ *  Il pose son observateur TOUT DE SUITE et ne demande la
+ *  configuration qu'ensuite, dans la fonction qu'on lui passe. Une
+ *  bulle survolée pendant que `supabase.json` arrive s'affiche alors
+ *  courte — nom, rang, messages — au lieu de n'être pas habillée du
+ *  tout, et elle se complète quand la réponse tombe.
+ *
+ *  SANS CONFIGURATION, RIEN NE CASSE : la promesse est rejetée, le
+ *  module l'avale, et la bulle garde ce que le forum en dit. */
+async function poserLesFaitsDInfobulle(): Promise<void> {
+  poserLInfobulle({
+    doc: document,
+    demander: async (comptes) => {
+      const config = await configSupabase();
+      if (config === null) throw new Error("SANS_CONFIG");
+      return await appeler(config, "infobulles", { comptes });
+    },
+  });
+}
+
 async function poserLaVie(): Promise<void> {
   const config = await configSupabase();
   if (config === null) return;
@@ -1140,6 +1165,13 @@ desQueLeCorpsEstLa(() => {
   //  Les trois réglages de confort s'ajoutent au coin d'outils, qui vient
   //  d'être posé juste au-dessus. Pas de second bloc flottant.
   poserLAccessibilite(document, prefs);
+
+  //  L'INFOBULLE DE PROFIL, sur toutes les pages (maquette `346:297`).
+  //  Elle ne remplace rien à l'écran : Forumactif ouvre déjà sa bulle,
+  //  et ce module n'y ajoute que le palier et les badges. Lancée en
+  //  dernier, et sans attendre : une bulle survolée dans la première
+  //  seconde s'affiche courte et se complète ensuite.
+  poserLesFaitsDInfobulle().catch(() => {});
 
   //  L'accueil en dernier : il remplace un bloc déjà lisible, donc rien
   //  ne presse, et il ne doit pas retarder la barre.
