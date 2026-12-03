@@ -1,6 +1,6 @@
 #!/bin/bash
 #  ════════════════════════════════════════════════════════════════════
-#   Deux ajouts au CI, en une passe.
+#   Les ajouts au CI, en une passe.
 #
 #   POURQUOI UN SCRIPT ET PAS UN FICHIER : `.github/workflows/ci.yml`
 #   est protégé en écriture depuis l'extérieur, et c'est bien ainsi.
@@ -11,12 +11,14 @@
 #   première. Lancer les deux ne casse rien — chacun vérifie avant
 #   d'écrire — mais celui-ci suffit.
 #
-#   1 · LE HARNAIS DU BOUTON DE LA TRAINER CARD
+#   1 · LES HARNAIS QUE LE CI NE LANCE PAS
 #
 #      Le garde-fou n° 22 refuse un harnais que le CI ne lance pas :
-#      « un harnais qu'on lance à la main ne garde rien ». Celui-là est
-#      le harnais qui a attrapé le défaut du 1er décembre — le module
-#      appelé avant que SCEditor soit monté.
+#      « un harnais qu'on lance à la main ne garde rien ». Cinq y
+#      manquent : le bouton de la Trainer Card — celui qui a attrapé le
+#      défaut du 1er décembre, le module appelé avant que SCEditor soit
+#      monté —, le panneau du staff, le signalement, la validation, et
+#      la passation du carnet au formulaire du forum.
 #
 #   2 · LES SEEDS, AVANT LES TESTS DE CONTRAT
 #
@@ -41,22 +43,65 @@ f = pathlib.Path(".github/workflows/ci.yml")
 s = f.read_text()
 fait = []
 
-#  ── 1 · le harnais du bouton ────────────────────────────────────────
-if "deno task carte-bouton" in s:
-    print("   le bouton de la Trainer Card : déjà là")
-else:
-    ancre = """      - name: La carte dresseur
+#  ── 1 · les harnais qui manquent au CI ─────────────────────────────
+#
+#  CHACUN EST POSÉ APRÈS « La carte dresseur », et dans l'ordre : le CI
+#  lance ses harnais à la suite, et l'ordre entre eux n'a pas
+#  d'importance — aucun ne dépend d'un autre.
+MANQUANTS = [
+    (
+        "carte-bouton",
+        "Le bouton de la Trainer Card",
+        "C'est lui qui a attrapé le défaut du bouton : le module était\n"
+        "      #  appelé avant que SCEditor soit monté, donc il ne posait rien\n"
+        "      #  et personne ne repassait.",
+    ),
+    (
+        "panneau-staff",
+        "Le panneau du staff",
+        "Les permissions du staff se mesurent dans un vrai navigateur :\n"
+        "      #  ce qu'un membre ordinaire ne doit pas voir ne se prouve pas\n"
+        "      #  autrement.",
+    ),
+    (
+        "signalement",
+        "Signaler sa présentation",
+        "Le bouton n'apparaît que sur SA fiche, et il remplit l'éditeur\n"
+        "      #  de Forumactif — pas le textarea masqué sous lui.",
+    ),
+    (
+        "validation",
+        "Valider une présentation",
+        "Le code de validation, le dé chromatique et ce que le staff\n"
+        "      #  voit : trois choses qui vivent dans la page.",
+    ),
+    (
+        "passation",
+        "Le texte du carnet, posé dans le forum",
+        "« Ça le colle dans le bloc de réponse rapide. » Le texte ne se\n"
+        "      #  pose que dans la page qui l'attend, et il n'écrase jamais ce\n"
+        "      #  qui est déjà écrit.",
+    ),
+]
+
+ancre = """      - name: La carte dresseur
         run: deno task tcard
 """
-    assert s.count(ancre) == 1, "ancre « La carte dresseur » introuvable ou en double"
-    s = s.replace(ancre, ancre + """
-      #  Ajouté le 1er décembre. C'est lui qui a attrapé le défaut du
-      #  bouton : le module était appelé avant que SCEditor soit monté,
-      #  donc il ne posait rien et personne ne repassait.
-      - name: Le bouton de la Trainer Card
-        run: deno task carte-bouton
-""")
-    fait.append("le harnais du bouton de la Trainer Card")
+assert s.count(ancre) == 1, "ancre « La carte dresseur » introuvable ou en double"
+ajouts = ""
+for tache, nom, pourquoi in MANQUANTS:
+    if f"deno task {tache}" in s:
+        print(f"   {tache} : déjà là")
+        continue
+    ajouts += f"""
+      #  Ajouté le 1er décembre.
+      #  {pourquoi}
+      - name: {nom}
+        run: deno task {tache}
+"""
+    fait.append(f"le harnais « {tache} »")
+if ajouts:
+    s = s.replace(ancre, ancre + ajouts)
 
 #  ── 2 · les seeds avant les contrats ────────────────────────────────
 if "outils/semer.sh" in s:
@@ -89,4 +134,5 @@ PY
 
 echo
 echo "Vérification :"
-bash outils/garde-fou.sh 2>&1 | grep -i "carte-bouton" || echo "   le garde-fou ne réclame plus carte-bouton"
+bash outils/garde-fou.sh 2>&1 | grep -i "ne lance jamais" ||
+  echo "   le garde-fou ne réclame plus aucun harnais"

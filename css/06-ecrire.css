@@ -618,3 +618,22 @@
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }
+
+/*  ══════════════════════════════════════════════════════════════════
+    § 16 · LE TEXTE VENU DU CARNET, 1er DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════ */
+
+/*  « Ça le colle dans le bloc de réponse rapide et on a les options
+    habituelles en dessous. » La phrase se pose JUSTE AU-DESSUS du
+    champ, là où le regard va déjà, et elle a l'air de ce qu'elle est :
+    une note, pas une alerte. Une boîte à fermer serait la première
+    chose qui agace sur une page où on vient écrire. */
+#modernbb .wm-passation__dit {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 8px;
+}

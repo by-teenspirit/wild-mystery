@@ -866,6 +866,9 @@ async function ouvrirLeCarnet(): Promise<void> {
         acces: config,
         jeton: laissez.jeton,
         joueurId: carnet.dresseur.joueurId,
+        //  POUR LE MENU DES FORUMS : `carte.json` donne les vingt-six
+        //  lieux de Rhode, `forums.json` ce qui n'en est pas un.
+        racine: RACINE,
       });
       //  LA TRAINER CARD EST REMPLIE PAR LE JEU, jamais saisie : ses
       //  chiffres viennent du carnet qu'on vient de lire, pas d'un

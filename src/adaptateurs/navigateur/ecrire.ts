@@ -31,22 +31,46 @@
 
 import type { ConfigSupabase } from "./registre.ts";
 import { poserLaBarreDeBalises, zoneSimple } from "./barre-de-balises.ts";
-import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import {
-  adresseDuFormulaire,
-  commencerUneSession,
+  adresseDuSujet,
+  FAMILLE_ZONE,
+  sujetDeLAdresse,
+} from "../../navigateur/tableau-des-rp.ts";
+import { actionDuBrouillon, basculer, sansAction } from "../../navigateur/redaction.ts";
+import {
+  adresseDeDepart,
+  avantLeDepartEnSecondes,
+  CLEF_PASSATION,
   compterLesMots,
+  demarrer,
+  type Destination,
+  destinationsDepuis,
+  direLaDestination,
   direLeTemps,
+  direLObjectif,
   DUREES,
+  ecrirePassation,
+  etatDeLaSession,
+  familleOuVaLeTexte,
+  famillesDe,
+  jusquALHeureRonde,
+  lireUnObjectif,
   motsDeLaSession,
+  OPTIONS_DU_CARNET,
+  partDeLObjectif,
+  PORTEES,
+  PORTEES_ECRITES,
+  programmerUneSession,
   restantEnSecondes,
   type Session,
-  sessionFinie,
 } from "../../navigateur/brouillon.ts";
 
 export type Brouillon = {
   place: number;
   sujet_id: number | null;
+  //  OÙ IRA UN BROUILLON QUI N'A PAS ENCORE DE SUJET (0093). Nul = pas
+  //  encore choisi, et le formulaire part sur le forum de départ.
+  forum_id: number | null;
   titre: string;
   corps: string;
   mots: number;
@@ -82,7 +106,15 @@ export async function lireLesBrouillons(
     return null;
   }
   const brut = await r.json().catch(() => null);
-  return Array.isArray(brut) ? brut as Brouillon[] : null;
+  if (!Array.isArray(brut)) return null;
+  //  `forum_id` EST NORMALISÉ ICI, et ce n'est pas de la coquetterie :
+  //  tant que la 0093 n'est pas passée, la colonne n'existe pas et la
+  //  ligne revient sans elle. `undefined` traverserait jusqu'à l'écran
+  //  et on lirait « le forum undefined ».
+  return (brut as Partial<Brouillon>[]).map((b) => ({
+    ...b,
+    forum_id: typeof b.forum_id === "number" ? b.forum_id : null,
+  })) as Brouillon[];
 }
 
 /** Écrit une place, en créant la ligne si elle n'existe pas.
@@ -106,10 +138,17 @@ export async function ecrireLeBrouillon(
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates,return=minimal",
     },
+    //  `forum_id` N'EST ENVOYÉ QUE S'IL VAUT QUELQUE CHOSE, et c'est
+    //  une question de déploiement : le script part en ligne d'un
+    //  `git push`, les migrations se passent à la main. Entre les deux,
+    //  la colonne n'existe pas encore — et PostgREST refuse TOUT le
+    //  corps pour une colonne inconnue. Un joueur perdrait ses
+    //  brouillons entiers pour un champ qu'il n'a pas rempli.
     body: JSON.stringify({
       joueur_id: joueurId,
       place: b.place,
       sujet_id: b.sujet_id,
+      ...(b.forum_id === null ? {} : { forum_id: b.forum_id }),
       titre: b.titre,
       corps: b.corps,
       mots: b.mots,
@@ -118,6 +157,194 @@ export async function ecrireLeBrouillon(
   }).catch(() => null);
   if (r === null || !r.ok) {
     console.error("wm/ecrire : l'enregistrement a échoué —", r?.status);
+    return false;
+  }
+  return true;
+}
+
+// ── où ça part : les destinations et mes RP ────────────────────────
+
+/** Les endroits où un nouveau sujet peut aller, lus des deux fichiers
+ *  de données.
+ *
+ *  SANS RACINE, LA LISTE EST VIDE, et l'écran le dit : le choix du
+ *  forum disparaît, le reste de l'onglet marche. C'est la même règle
+ *  que le tag de lieu dans « Mes RP ». */
+export async function lireLesDestinations(
+  racine: string | null | undefined,
+): Promise<readonly Destination[]> {
+  if (racine === undefined || racine === null || racine === "") return [];
+  const lire = async (nom: string): Promise<unknown> => {
+    const r = await fetch(`${racine}${nom}`, { credentials: "omit" }).catch(() => null);
+    if (r === null || !r.ok) return null;
+    return await r.json().catch(() => null);
+  };
+  const [carte, forums] = await Promise.all([
+    lire("carte.json"),
+    lire("forums.json"),
+  ]);
+  return destinationsDepuis(carte, forums);
+}
+
+/** Juste de quoi proposer un de ses RP : le sujet, et son titre. */
+export type MonRp = {
+  readonly sujetId: number;
+  readonly titre: string;
+  /** Le forum du sujet, quand la relève le connaît. Il décide si les
+   *  options de zone ont un sens pour ce RP. */
+  readonly forumId: number | null;
+};
+
+/** Mes RP, les plus récents d'abord.
+ *
+ *  LA MÊME TABLE QUE « MES RP », mais PAS LA MÊME REQUÊTE : ici on ne
+ *  veut que deux colonnes et les vingt derniers, pas les participants,
+ *  les colonnes et les invités. Demander le tableau entier pour
+ *  remplir un menu ferait descendre quatre tables pour deux mots.
+ *
+ *  LES CLÔTURÉS SONT ÉCARTÉS : on ne répond pas dans un RP fini. */
+export async function lireMesRp(
+  acces: ConfigSupabase,
+  jeton: string,
+): Promise<readonly MonRp[]> {
+  const r = await fetch(
+    `${acces.url}/rest/v1/rp?select=sujet_id,titre,etat,forum_id` +
+      `&etat=neq.cloture&order=dernier_message_le.desc.nullslast&limit=20`,
+    {
+      credentials: "omit",
+      headers: {
+        apikey: acces.clePubliable,
+        Authorization: `Bearer ${jeton}`,
+        Accept: "application/json",
+      },
+    },
+  ).catch(() => null);
+  if (r === null || !r.ok) {
+    console.error("wm/ecrire : mes RP n'ont pas pu être lus —", r?.status);
+    return [];
+  }
+  const brut = await r.json().catch(() => null);
+  if (!Array.isArray(brut)) return [];
+  return brut
+    .filter((l): l is { sujet_id: number; titre: unknown; forum_id: unknown } =>
+      typeof (l as { sujet_id?: unknown }).sujet_id === "number"
+    )
+    .map((l) => ({
+      sujetId: l.sujet_id,
+      forumId: typeof l.forum_id === "number" ? l.forum_id : null,
+      //  UN TITRE VIDE EST UN CAS NORMAL : la relève n'a pas encore vu
+      //  passer le sujet. On montre son numéro, qui est toujours vrai.
+      titre: typeof l.titre === "string" && l.titre !== "" ? l.titre : `Sujet ${l.sujet_id}`,
+    }));
+}
+
+// ── les objectifs et le journal (0092) ─────────────────────────────
+
+export type MonEcriture = {
+  readonly mots: Readonly<Record<string, number>>;
+  readonly rp: Readonly<Record<string, number>>;
+  readonly objectifs: Readonly<Record<string, number>>;
+};
+
+const VIDE: MonEcriture = { mots: {}, rp: {}, objectifs: {} };
+
+/** Les mots et les RP du jour, de la semaine et du mois, plus les
+ *  objectifs posés. Une fonction, et pas trois requêtes : c'est un bloc
+ *  qu'on regarde une seconde. */
+export async function lireMonEcriture(
+  acces: ConfigSupabase,
+  jeton: string,
+): Promise<MonEcriture | null> {
+  const r = await fetch(`${acces.url}/rest/v1/rpc/mon_ecriture`, {
+    method: "POST",
+    credentials: "omit",
+    headers: {
+      apikey: acces.clePubliable,
+      Authorization: `Bearer ${jeton}`,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: "{}",
+  }).catch(() => null);
+  if (r === null || !r.ok) {
+    console.error("wm/ecrire : l'écriture n'a pas pu être lue —", r?.status);
+    return null;
+  }
+  const brut = await r.json().catch(() => null) as Partial<MonEcriture> | null;
+  if (brut === null || typeof brut !== "object") return VIDE;
+  return {
+    mots: brut.mots ?? {},
+    rp: brut.rp ?? {},
+    objectifs: brut.objectifs ?? {},
+  };
+}
+
+/** Pose un objectif, ou l'enlève si le compte est à zéro.
+ *
+ *  ZÉRO EFFACE : c'est le geste évident pour « je n'en veux plus », et
+ *  une ligne absente est plus honnête qu'une ligne à zéro — l'écran
+ *  dirait sinon « 0 / 0 mots ». */
+export async function poserUnObjectif(
+  acces: ConfigSupabase,
+  jeton: string,
+  joueurId: string,
+  portee: string,
+  mots: number,
+): Promise<boolean> {
+  const tete = {
+    apikey: acces.clePubliable,
+    Authorization: `Bearer ${jeton}`,
+    "Content-Type": "application/json",
+    Prefer: "resolution=merge-duplicates,return=minimal",
+  };
+  const r = mots > 0
+    ? await fetch(`${acces.url}/rest/v1/objectif_de_mots`, {
+      method: "POST",
+      credentials: "omit",
+      headers: tete,
+      body: JSON.stringify({ joueur_id: joueurId, portee, mots }),
+    }).catch(() => null)
+    : await fetch(
+      `${acces.url}/rest/v1/objectif_de_mots?portee=eq.${portee}`,
+      { method: "DELETE", credentials: "omit", headers: tete },
+    ).catch(() => null);
+  if (r === null || !r.ok) {
+    console.error("wm/ecrire : l'objectif n'a pas pu être posé —", r?.status);
+    return false;
+  }
+  return true;
+}
+
+/** Note une écriture dans le journal.
+ *
+ *  LA DATE N'EST PAS ENVOYÉE : la colonne a son défaut et le navigateur
+ *  n'a pas le droit de l'écrire (0092), sinon un objectif de la semaine
+ *  se gagnerait en changeant une heure. */
+export async function noterUneEcriture(
+  acces: ConfigSupabase,
+  jeton: string,
+  joueurId: string,
+  mots: number,
+  sujetId: number | null,
+): Promise<boolean> {
+  if (mots <= 0) return false;
+  const r = await fetch(`${acces.url}/rest/v1/ecriture`, {
+    method: "POST",
+    credentials: "omit",
+    headers: {
+      apikey: acces.clePubliable,
+      Authorization: `Bearer ${jeton}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      joueur_id: joueurId,
+      mots,
+      sujet_id: sujetId,
+    }),
+  }).catch(() => null);
+  if (r === null || !r.ok) {
+    console.error("wm/ecrire : l'écriture n'a pas pu être notée —", r?.status);
     return false;
   }
   return true;
@@ -209,12 +436,27 @@ type Pieces = {
   places: HTMLElement;
   durees: HTMLElement;
   enCours: HTMLElement;
+  departs: HTMLElement;
+  dans: HTMLInputElement;
+  arreter: HTMLElement;
+  chrono: HTMLElement;
+  chronoTemps: HTMLElement;
+  chronoVoir: HTMLElement;
   focus: HTMLElement;
   envoyer: HTMLElement;
   relire: HTMLElement;
   tiroir: HTMLElement;
   tiroirTete: HTMLElement;
   tiroirCorps: HTMLElement;
+  jauges: HTMLElement;
+  ouDit: HTMLElement;
+  options: HTMLElement;
+  actions: HTMLElement;
+  actionsDit: HTMLElement;
+  forum: HTMLSelectElement;
+  titre: HTMLInputElement;
+  monRp: HTMLSelectElement;
+  lien: HTMLInputElement;
   section: HTMLElement;
 };
 
@@ -229,12 +471,27 @@ function pieces(doc: Document): Pieces | null {
     places: q("[data-wm-ecrire-places]"),
     durees: q("[data-wm-ecrire-durees]"),
     enCours: q("[data-wm-ecrire-en-cours]"),
+    departs: q("[data-wm-ecrire-departs]"),
+    dans: q<HTMLInputElement>("[data-wm-ecrire-dans]"),
+    arreter: q("[data-wm-ecrire-arreter]"),
+    chrono: q("[data-wm-ecrire-chrono]"),
+    chronoTemps: q("[data-wm-ecrire-chrono-temps]"),
+    chronoVoir: q("[data-wm-ecrire-chrono-voir]"),
     focus: q("[data-wm-ecrire-focus]"),
     envoyer: q("[data-wm-ecrire-envoyer]"),
     relire: q("[data-wm-ecrire-relire]"),
     tiroir: q("[data-wm-ecrire-tiroir]"),
     tiroirTete: q("[data-wm-ecrire-tiroir-tete]"),
     tiroirCorps: q("[data-wm-ecrire-tiroir-corps]"),
+    jauges: q("[data-wm-ecrire-jauges]"),
+    ouDit: q("[data-wm-ecrire-ou-dit]"),
+    options: q("[data-wm-ecrire-options]"),
+    actions: q("[data-wm-ecrire-actions]"),
+    actionsDit: q("[data-wm-ecrire-actions-dit]"),
+    forum: q<HTMLSelectElement>("[data-wm-ecrire-forum]"),
+    titre: q<HTMLInputElement>("[data-wm-ecrire-titre]"),
+    monRp: q<HTMLSelectElement>("[data-wm-ecrire-mon-rp]"),
+    lien: q<HTMLInputElement>("[data-wm-ecrire-lien]"),
     section: q('[data-wm-carnet-page="ecrire"]'),
   };
   //  UNE PIÈCE MANQUANTE ARRÊTE TOUT, ET LE DIT. C'est la leçon du
@@ -257,11 +514,161 @@ export function ditDeLaPlace(b: Brouillon | undefined): string {
   return "Sans sujet";
 }
 
+// ── LE BLOC DES OBJECTIFS ──────────────────────────────────────────
+//
+//  « Ce serait bien d'avoir des objectifs de mots si on veut en
+//  rajouter pour ce rp, pour ce jour, pour cette semaine ou ce
+//  mois-ci. Avec des stats aussi de nombre de mots, de rps écrits dans
+//  le jour, la semaine, le mois. » — 1er décembre.
+//
+//  QUATRE LIGNES, ET LES CHIFFRES AVANT LES OBJECTIFS. Les trois
+//  périodes se lisent même sans objectif posé — c'est la statistique
+//  qu'elle demande, et elle vaut seule. L'objectif, quand il existe,
+//  ajoute une barre et une comparaison.
+//
+//  « CE RP » NE VIENT PAS DU JOURNAL mais du compteur de l'éditeur :
+//  c'est le texte en cours, pas ce qui est parti. Le journal ne sait
+//  rien du brouillon ouvert.
+
+function brancherLesObjectifs(
+  r: Reglages,
+  p: Pieces,
+  motsDuTexte: () => number,
+): {
+  readonly relire: () => Promise<void>;
+  readonly repeindre: () => void;
+  readonly rafraichirLeRp: () => void;
+} {
+  let etat: MonEcriture = VIDE;
+
+  const ligne = (portee: string): HTMLElement => {
+    const estLeRp = portee === "rp";
+    const faits = estLeRp ? motsDuTexte() : etat.mots[portee] ?? 0;
+    const cible = etat.objectifs[portee] ?? null;
+
+    const li = r.doc.createElement("li");
+    li.className = "wm-ecrire__jauge";
+    li.dataset.wmEcrireJauge = portee;
+
+    const tete = r.doc.createElement("p");
+    tete.className = "wm-ecrire__jauge-tete";
+    const nom = r.doc.createElement("span");
+    nom.className = "wm-ecrire__jauge-nom";
+    nom.textContent = PORTEES_ECRITES[portee as keyof typeof PORTEES_ECRITES];
+    const dit = r.doc.createElement("span");
+    dit.className = "wm-ecrire__jauge-dit";
+    dit.dataset.wmEcrireJaugeDit = "";
+    dit.textContent = direLObjectif(faits, cible);
+    tete.append(nom, dit);
+
+    //  LA BARRE N'EST LÀ QUE S'IL Y A UNE CIBLE : une barre vide pour
+    //  « pas d'objectif » dit le contraire de ce qu'elle montre.
+    const barre = r.doc.createElement("span");
+    barre.className = "wm-ecrire__barre";
+    barre.hidden = cible === null;
+    const part = r.doc.createElement("span");
+    part.className = "wm-ecrire__barre-part";
+    part.style.width = `${Math.round(partDeLObjectif(faits, cible ?? 0) * 100)}%`;
+    barre.append(part);
+
+    const pied = r.doc.createElement("p");
+    pied.className = "wm-ecrire__jauge-pied";
+    if (!estLeRp) {
+      const rps = etat.rp[portee] ?? 0;
+      const compte = r.doc.createElement("span");
+      compte.className = "wm-ecrire__jauge-rp";
+      compte.textContent = `${rps} RP`;
+      pied.append(compte);
+    }
+    const etiquette = r.doc.createElement("label");
+    etiquette.className = "wm-ecrire__invisible";
+    etiquette.htmlFor = `wm-ecrire-objectif-${portee}`;
+    etiquette.textContent = `Objectif de mots — ${
+      PORTEES_ECRITES[portee as keyof typeof PORTEES_ECRITES]
+    }`;
+    const champ = r.doc.createElement("input");
+    champ.id = `wm-ecrire-objectif-${portee}`;
+    champ.className = "wm-ecrire__objectif";
+    champ.type = "number";
+    champ.min = "0";
+    champ.step = "50";
+    champ.placeholder = "objectif";
+    champ.value = cible === null ? "" : String(cible);
+    champ.dataset.wmEcrireObjectif = portee;
+    champ.addEventListener("change", () => {
+      const voulu = lireUnObjectif(champ.value);
+      //  CE QUI N'EST PAS UN OBJECTIF NE PART PAS : on remet ce qui
+      //  était là, sans message d'erreur — le champ se corrige seul.
+      if (voulu === null) {
+        champ.value = cible === null ? "" : String(cible);
+        return;
+      }
+      void (async () => {
+        const fait = await poserUnObjectif(
+          r.acces,
+          r.jeton,
+          r.joueurId,
+          portee,
+          voulu,
+        );
+        if (!fait) {
+          champ.value = cible === null ? "" : String(cible);
+          return;
+        }
+        const objectifs = { ...etat.objectifs };
+        if (voulu > 0) objectifs[portee] = voulu;
+        else delete objectifs[portee];
+        etat = { ...etat, objectifs };
+        peindre();
+      })();
+    });
+    pied.append(etiquette, champ);
+
+    li.append(tete, barre, pied);
+    return li;
+  };
+
+  const peindre = () => {
+    p.jauges.textContent = "";
+    for (const portee of PORTEES) p.jauges.append(ligne(portee));
+  };
+
+  //  LA LIGNE « CE RP » SUIT LA FRAPPE, et elle seule : repeindre les
+  //  quatre lignes à chaque lettre détruirait le champ dans lequel on
+  //  est peut-être en train de taper un objectif.
+  const rafraichirLeRp = () => {
+    const li = p.jauges.querySelector<HTMLElement>('[data-wm-ecrire-jauge="rp"]');
+    if (li === null) return;
+    const faits = motsDuTexte();
+    const cible = etat.objectifs.rp ?? null;
+    const dit = li.querySelector<HTMLElement>("[data-wm-ecrire-jauge-dit]");
+    if (dit !== null) dit.textContent = direLObjectif(faits, cible);
+    const part = li.querySelector<HTMLElement>(".wm-ecrire__barre-part");
+    if (part !== null) {
+      part.style.width = `${Math.round(partDeLObjectif(faits, cible ?? 0) * 100)}%`;
+    }
+  };
+
+  const relire = async () => {
+    const lu = await lireMonEcriture(r.acces, r.jeton);
+    if (lu !== null) etat = lu;
+    peindre();
+  };
+
+  peindre();
+  return { relire, repeindre: peindre, rafraichirLeRp };
+}
+
 export type Reglages = {
   readonly doc: Document;
   readonly acces: ConfigSupabase;
   readonly jeton: string;
   readonly joueurId: string;
+  //  LA RACINE DES DONNÉES, pour `carte.json` et `forums.json` — les
+  //  deux fichiers qui disent où un nouveau sujet peut aller.
+  //  Facultative : sans elle, le menu des forums le dit, et le reste
+  //  de l'onglet marche.
+  readonly racine?: string | null;
   readonly maintenant?: () => number;
 };
 
@@ -275,6 +682,11 @@ export function poserEcrire(r: Reglages): boolean {
   let ouverte = 1;
   let minuteur: ReturnType<typeof setTimeout> | undefined;
   let session: Session | null = null;
+  const notes = new Set<string>();
+  //  LE VOLET SE CHOISIT PLUS BAS — `brancherLesVolets` a besoin de la
+  //  page montée. En attendant, changer de volet ne fait rien, ce qui
+  //  est le bon comportement avant que l'onglet soit branché.
+  let montrerLeVolet: (lequel: string) => void = () => {};
   let tictac: ReturnType<typeof setInterval> | undefined;
 
   const courant = (): Brouillon => {
@@ -283,6 +695,7 @@ export function poserEcrire(r: Reglages): boolean {
       {
         place: ouverte,
         sujet_id: null,
+        forum_id: null,
         titre: "",
         corps: "",
         mots: 0,
@@ -292,8 +705,15 @@ export function poserEcrire(r: Reglages): boolean {
 
   // ── le compteur, les places, l'état ──────────────────────────────
 
+  const objectifs = brancherLesObjectifs(
+    r,
+    p,
+    () => compterLesMots(p.corps.value),
+  );
+
   const peindreLeCompte = () => {
     p.mots.textContent = String(compterLesMots(p.corps.value));
+    objectifs.rafraichirLeRp();
   };
 
   const peindreLesPlaces = () => {
@@ -313,7 +733,13 @@ export function poserEcrire(r: Reglages): boolean {
       dit.className = "wm-ecrire__place-dit";
       dit.textContent = b === undefined ? "—" : `${b.mots} mots`;
       bouton.append(nom, dit);
-      bouton.addEventListener("click", () => ouvrirLaPlace(place));
+      //  OUVRIR UNE PLACE RAMÈNE AU TEXTE : on vient de choisir ce
+      //  qu'on veut écrire, et rester sur la liste obligerait à
+      //  cliquer une seconde fois pour le voir.
+      bouton.addEventListener("click", () => {
+        ouvrirLaPlace(place);
+        montrerLeVolet("texte");
+      });
       li.append(bouton);
       p.places.append(li);
     }
@@ -332,9 +758,14 @@ export function poserEcrire(r: Reglages): boolean {
     ouverte = place;
     const b = courant();
     p.corps.value = texteARetenir(b, lireLeLocal());
+    //  LA VOIE SUIT LE BROUILLON QU'ON OUVRE : celui qui a un sujet
+    //  est une réponse, les autres sont des sujets à ouvrir.
+    voie = b.sujet_id === null ? "nouveau" : "reponse";
+    p.lien.value = "";
     peindreLaTete();
     peindreLesPlaces();
     peindreLeCompte();
+    peindreOu();
   };
 
   // ── l'enregistrement, deux secondes après la dernière frappe ─────
@@ -360,8 +791,231 @@ export function poserEcrire(r: Reglages): boolean {
     peindreLesPlaces();
   };
 
+  // ── OÙ ÇA PART ───────────────────────────────────────────────────
+  //
+  //  « Pouvoir ajouter un titre au sujet si on veut. Pouvoir ouvrir un
+  //  nouveau sujet et sélectionner l'endroit où on veut le poster dans
+  //  le forum. Pouvoir répondre à un de nos rps (soit on récupère ce
+  //  qu'il y a dans "mes rps", soit on met directement le lien). »
+  //  — 1er décembre.
+  //
+  //  LE CHOIX VIT DANS LE BROUILLON, pas dans la page : un brouillon se
+  //  reprend le lendemain, et souvent sur une autre machine. C'est la
+  //  0093 pour le forum, et la 0032 pour le titre et le sujet.
+
+  let destinations: readonly Destination[] = [];
+  let mesRp: readonly MonRp[] = [];
+  /** La voie choisie à l'écran. Elle suit le brouillon à l'ouverture,
+   *  puis les boutons : on peut vouloir « Répondre à un RP » AVANT
+   *  d'avoir choisi lequel. */
+  let voie: "nouveau" | "reponse" = "nouveau";
+
+  const peindreLeForum = () => {
+    const choisi = courant().forum_id;
+    p.forum.textContent = "";
+    const rien = r.doc.createElement("option");
+    rien.value = "";
+    rien.textContent = destinations.length === 0
+      ? "la liste des forums n'a pas pu être lue"
+      : "— choisis un forum —";
+    p.forum.append(rien);
+    //  GROUPÉ PAR FAMILLE : trente endroits en une seule liste à plat
+    //  se cherchent à l'œil, et les zones sont ce qu'on choisit le plus.
+    for (const famille of famillesDe(destinations)) {
+      const groupe = r.doc.createElement("optgroup");
+      groupe.label = famille;
+      for (const d of destinations.filter((x) => x.famille === famille)) {
+        const o = r.doc.createElement("option");
+        o.value = String(d.forumId);
+        o.textContent = d.nom;
+        groupe.append(o);
+      }
+      p.forum.append(groupe);
+    }
+    p.forum.value = choisi === null ? "" : String(choisi);
+    //  UN FORUM GARDÉ QUE LA LISTE NE CONNAÎT PLUS ne doit pas
+    //  disparaître du menu : il est écrit dans le brouillon, et
+    //  l'effacer en silence changerait la destination sans le dire.
+    if (choisi !== null && p.forum.value === "") {
+      const o = r.doc.createElement("option");
+      o.value = String(choisi);
+      o.textContent = `Forum ${choisi}`;
+      p.forum.append(o);
+      p.forum.value = String(choisi);
+    }
+  };
+
+  const peindreMesRp = () => {
+    const b = courant();
+    p.monRp.textContent = "";
+    const rien = r.doc.createElement("option");
+    rien.value = "";
+    rien.textContent = mesRp.length === 0
+      ? "aucun RP ouvert — mets le lien"
+      : "— choisis un de tes RP —";
+    p.monRp.append(rien);
+    for (const rp of mesRp) {
+      const o = r.doc.createElement("option");
+      o.value = String(rp.sujetId);
+      o.textContent = rp.titre;
+      p.monRp.append(o);
+    }
+    //  LE SUJET DU BROUILLON EST SÉLECTIONNÉ S'IL EST DANS LA LISTE ;
+    //  sinon le champ du lien le porte, et c'est aussi vrai.
+    p.monRp.value = b.sujet_id !== null &&
+        mesRp.some((x) => x.sujetId === b.sujet_id)
+      ? String(b.sujet_id)
+      : "";
+  };
+
+  const peindreOu = (): void => {
+    const b = courant();
+    for (const bouton of r.doc.querySelectorAll("[data-wm-ecrire-ou-mode]")) {
+      const quelle = bouton.getAttribute("data-wm-ecrire-ou-mode");
+      bouton.setAttribute("aria-pressed", quelle === voie ? "true" : "false");
+    }
+    for (const bloc of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-ou-voie]")) {
+      bloc.hidden = bloc.getAttribute("data-wm-ecrire-ou-voie") !== voie;
+    }
+    if (p.titre.value !== b.titre) p.titre.value = b.titre;
+    peindreLeForum();
+    peindreMesRp();
+    p.ouDit.textContent = direLaDestination(b.sujet_id, b.forum_id, destinations);
+    peindreLesOptions();
+  };
+
+  // ── CE QUE TU FAIS ───────────────────────────────────────────────
+  //
+  //  « Avoir les mêmes options que dans un sujet. » Les deux que le
+  //  carnet peut proposer sans mentir, et le bloc écrit DANS le texte
+  //  — c'est ce que la barre du sujet lit pour s'ouvrir sur l'état du
+  //  message. Une seule vérité, écrite une fois, lue deux fois.
+  //
+  //  ET SEULEMENT DANS UNE ZONE SAUVAGE : ailleurs, la relève ne lit
+  //  aucun bloc d'action — elle ne parcourt que les zones —, et le
+  //  joueur n'aurait aucun moyen de comprendre pourquoi rien ne se
+  //  passe. C'est la règle 4 de la planche 45, et elle vaut ici aussi.
+
+  const peindreLesOptions = (): void => {
+    const b = courant();
+    const famille = familleOuVaLeTexte(
+      b.sujet_id,
+      b.forum_id,
+      mesRp,
+      destinations,
+    );
+    const dansUneZone = famille === FAMILLE_ZONE;
+    p.options.hidden = !dansUneZone;
+    if (!dansUneZone) return;
+    const posee = actionDuBrouillon(p.corps.value);
+    p.actions.textContent = "";
+    for (const o of OPTIONS_DU_CARNET) {
+      const bouton = r.doc.createElement("button");
+      bouton.type = "button";
+      bouton.className = "wm-ecrire__duree";
+      bouton.dataset.wmEcrireAction = o.cle;
+      bouton.textContent = o.libelle;
+      const choisie = o.cle === "rien" ? posee === null : posee?.type === o.cle;
+      bouton.setAttribute("aria-pressed", choisie ? "true" : "false");
+      bouton.addEventListener("click", () => {
+        //  « NE RIEN FAIRE » RETIRE LE BLOC ; les deux autres
+        //  basculent. C'est la même fonction que la barre du sujet —
+        //  `redaction.ts` —, donc les deux écrans ne peuvent pas se
+        //  contredire.
+        p.corps.value = o.cle === "rien"
+          ? sansAction(p.corps.value)
+          : basculer(p.corps.value, { type: o.cle });
+        //  LE TEXTE A CHANGÉ : on compte, on garde, on enregistre —
+        //  exactement comme une frappe, parce que c'en est une.
+        peindreLeCompte();
+        garderEnLocal(ouverte, p.corps.value);
+        if (minuteur !== undefined) clearTimeout(minuteur);
+        minuteur = setTimeout(() => void enregistrer(), ATTENTE_MS);
+        peindreLesOptions();
+      });
+      p.actions.append(bouton);
+    }
+    p.actionsDit.textContent = posee === null
+      ? "Rien n'est envoyé sans toi. Les options de combat restent dans le " +
+        "sujet : elles demandent un combat ouvert."
+      : "C'est écrit à la fin de ton texte — tu peux l'effacer à la main, " +
+        "et le sujet rouvrira sur ce choix.";
+  };
+
+  const changer = (quoi: Partial<Brouillon>) => {
+    const b: Brouillon = { ...courant(), ...quoi, place: ouverte };
+    brouillons = [...brouillons.filter((x) => x.place !== ouverte), b]
+      .sort((x, y) => x.place - y.place);
+    peindreLaTete();
+    peindreLesPlaces();
+    peindreOu();
+    if (minuteur !== undefined) clearTimeout(minuteur);
+    minuteur = setTimeout(() => void enregistrer(), ATTENTE_MS);
+  };
+
+  for (const bouton of r.doc.querySelectorAll("[data-wm-ecrire-ou-mode]")) {
+    bouton.addEventListener("click", () => {
+      const quelle = bouton.getAttribute("data-wm-ecrire-ou-mode");
+      voie = quelle === "reponse" ? "reponse" : "nouveau";
+      //  CHOISIR « UN NOUVEAU SUJET » OUBLIE LE SUJET, et c'est le
+      //  sens du geste : on n'écrit plus dans ce fil-là. Le titre et le
+      //  forum restent, eux — on vient de les choisir.
+      if (voie === "nouveau" && courant().sujet_id !== null) {
+        changer({ sujet_id: null });
+        return;
+      }
+      peindreOu();
+    });
+  }
+
+  p.forum.addEventListener("change", () => {
+    const n = Number(p.forum.value);
+    changer({
+      forum_id: Number.isInteger(n) && n > 0 ? n : null,
+      //  UN FORUM CHOISI VEUT DIRE NOUVEAU SUJET : garder un sujet
+      //  en plus ferait deux destinations pour un texte.
+      sujet_id: null,
+    });
+  });
+
+  p.titre.addEventListener("input", () => changer({ titre: p.titre.value }));
+
+  p.monRp.addEventListener("change", () => {
+    const n = Number(p.monRp.value);
+    if (!Number.isInteger(n) || n <= 0) {
+      changer({ sujet_id: null });
+      return;
+    }
+    p.lien.value = "";
+    changer({ sujet_id: n });
+  });
+
+  //  LE LIEN SE LIT COMME DANS « MES RP » : `sujetDeLAdresse` accepte
+  //  l'adresse entière, le `/t1021-titre#15755`, ou le numéro nu. Ce
+  //  qui ne se lit pas ne change rien, et l'écran continue de dire où
+  //  ça part — un message d'erreur pour un lien à moitié collé serait
+  //  du bruit.
+  p.lien.addEventListener("change", () => {
+    const sujet = sujetDeLAdresse(p.lien.value);
+    if (sujet === null) {
+      p.ouDit.textContent = p.lien.value.trim() === ""
+        ? direLaDestination(
+          courant().sujet_id,
+          courant().forum_id,
+          destinations,
+        )
+        : "Ce lien ne porte pas de numéro de sujet";
+      return;
+    }
+    p.monRp.value = "";
+    changer({ sujet_id: sujet });
+  });
+
   p.corps.addEventListener("input", () => {
     peindreLeCompte();
+    //  EFFACER LE BLOC À LA MAIN DÉCOCHE LE BOUTON : la barre du sujet
+    //  suit le texte, celle-ci aussi.
+    peindreLesOptions();
     //  LE FILET LOCAL À CHAQUE FRAPPE, l'enregistrement après deux
     //  secondes de silence. L'un est gratuit, l'autre traverse le
     //  réseau : les confondre ferait une requête par lettre.
@@ -448,46 +1102,209 @@ export function poserEcrire(r: Reglages): boolean {
 
   p.envoyer.addEventListener("click", () => {
     const b = courant();
-    const adresse = adresseDuFormulaire(b.sujet_id);
+    //  ON VA AU SUJET, PAS AU FORMULAIRE, quand il y en a un : « ça le
+    //  colle dans le bloc de réponse rapide et on a les options
+    //  habituelles en dessous ». Les options vivent là, avec la relève
+    //  derrière ; le grand formulaire de réponse n'en a aucune.
+    const adresse = adresseDeDepart(b.sujet_id, b.forum_id);
     if (adresse === null) return;
-    //  LE CORPS NE PART PAS DANS L'ADRESSE. Il est copié, et le
-    //  formulaire s'ouvre : « il pourrait poster, il a les identifiants.
+    //  LE CORPS NE PART PAS DANS L'ADRESSE : un message de RP dépasse de
+    //  loin ce qu'une URL supporte. Il passe par `localStorage` — même
+    //  origine —, et `passation.ts` le pose là-bas.
+    const texte = p.corps.value;
+    let passe = false;
+    try {
+      localStorage.setItem(
+        CLEF_PASSATION,
+        ecrirePassation({
+          sujet: b.sujet_id,
+          forum: b.forum_id,
+          titre: b.titre,
+          corps: texte,
+          quand: horloge(),
+        }),
+      );
+      passe = true;
+    } catch {
+      //  UN NAVIGATEUR QUI REFUSE LE MAGASIN — navigation privée, site
+      //  bloqué — ne doit pas empêcher d'envoyer : le presse-papiers
+      //  reste, et la phrase dit quoi faire.
+      passe = false;
+    }
+    //  LE PRESSE-PAPIERS EN DOUBLURE, TOUJOURS : si la passation
+    //  échoue, ou si la page d'arrivée charge mal, le texte est quand
+    //  même quelque part. « Il pourrait poster, il a les identifiants.
     //  Mais la fiche serait signée d'un robot. »
-    void navigator.clipboard?.writeText(p.corps.value).catch(() => {});
-    p.etat.textContent = "Texte copié — colle-le dans le formulaire qui s'ouvre";
+    void navigator.clipboard?.writeText(texte).catch(() => {});
+    p.etat.textContent = passe
+      ? "Ton texte t'attend dans la réponse rapide — avec les options en dessous"
+      : "Texte copié — colle-le dans le formulaire qui s'ouvre";
     globalThis.open(adresse, "_blank", "noopener");
+    //  LE JOURNAL SE REMPLIT ICI, et nulle part ailleurs : c'est le
+    //  seul instant où quelqu'un sait combien de mots viennent d'être
+    //  écrits. DEUX CLICS NE COMPTENT PAS DEUX FOIS — le même texte
+    //  envoyé deux fois est le même texte.
+    if (!notes.has(texte)) {
+      notes.add(texte);
+      void (async () => {
+        const fait = await noterUneEcriture(
+          r.acces,
+          r.jeton,
+          r.joueurId,
+          compterLesMots(texte),
+          b.sujet_id,
+        );
+        if (fait) await objectifs.relire();
+      })();
+    }
   });
 
-  // ── la session ───────────────────────────────────────────────────
+  // ── la session, façon sprint ─────────────────────────────────────
+  //
+  //  « Faudrait que ça fasse comme pomodoro, qu'on voit le chrono ou
+  //  qu'on le cache. Il faudrait quelque chose qui montre que le temps
+  //  est fini. Ce serait bien de pouvoir programmer une session dans
+  //  X min par exemple. Ou à la prochaine heure ronde, et avoir une
+  //  petite notif quand ça se lance (c'est ce qui se passe dans
+  //  discord avec le bot de "sprint"), pareil quand la session est
+  //  finie. Ça doit fonctionner en mode focus. » — 1er décembre.
+  //
+  //  ── LE CHRONO EST DANS L'ÉDITEUR, PAS DANS LE BLOC DE SESSION ────
+  //
+  //  Parce que « ça doit fonctionner en mode focus », et qu'en focus
+  //  le bloc de session n'est plus à l'écran : il ne reste que le
+  //  cadre. Un chrono posé dans le bloc serait invisible exactement
+  //  pendant l'heure où il sert.
+  //
+  //  ── LA NOTIFICATION EST UN BONUS, JAMAIS LA SEULE ANNONCE ────────
+  //
+  //  Le navigateur peut la refuser, et la plupart la refusent par
+  //  défaut. Ce qui annonce vraiment est DANS LA PAGE : le chrono
+  //  change de mot, le bandeau le dit, et le TITRE DE L'ONGLET le dit
+  //  aussi — c'est ce qu'on voit quand on a changé d'onglet, et c'est
+  //  le cas pendant une session d'écriture.
+
+  let depart: "tout-de-suite" | "dans" | "heure-ronde" = "tout-de-suite";
+  let dejaDemarree = false;
+  const titreDOrigine = r.doc.title;
+
+  /** Une notification du système, si elle est permise. Jamais
+   *  demandée à froid : le permis se réclame au premier clic sur
+   *  « Lancer », donc après un geste, comme les navigateurs
+   *  l'exigent. */
+  const sonner = (titre: string, corps: string): void => {
+    try {
+      const N = (globalThis as { Notification?: typeof Notification }).Notification;
+      if (N === undefined || N.permission !== "granted") return;
+      new N(titre, { body: corps, tag: "wm-session" });
+    } catch {
+      //  Un navigateur qui a l'objet mais refuse l'appel : rien à
+      //  faire, la page l'a déjà dit.
+    }
+  };
+
+  const direLeTitre = (mot: string | null): void => {
+    r.doc.title = mot === null ? titreDOrigine : `${mot} — ${titreDOrigine}`;
+  };
 
   const direLaSession = () => {
     if (session === null) {
       p.enCours.hidden = true;
+      p.chrono.hidden = true;
+      p.arreter.hidden = true;
+      direLeTitre(null);
       return;
     }
     p.enCours.hidden = false;
+    p.arreter.hidden = false;
     const n = horloge();
-    if (!sessionFinie(session, n)) {
-      p.enCours.textContent = `Il reste ${direLeTemps(restantEnSecondes(session, n))}.`;
+    const ou = etatDeLaSession(session, n);
+
+    if (ou === "attente") {
+      const reste = direLeTemps(avantLeDepartEnSecondes(session, n));
+      p.enCours.textContent = `Départ dans ${reste}.`;
+      p.chronoTemps.textContent = `départ dans ${reste}`;
+      p.chrono.hidden = chronoCache;
+      direLeTitre(`⏳ ${reste}`);
       return;
     }
-    //  LA FIN EST UNE PHRASE EN BAS DE L'ÉCRAN, jamais une fenêtre
-    //  modale et sans aucun son. Et le bilan compte les mots DE LA
-    //  SESSION, pas le total du message.
+
+    if (ou === "en-cours") {
+      //  LE PASSAGE DE L'ATTENTE AU DÉPART : on relève le compteur de
+      //  mots ICI, et on annonce. Une seule fois — d'où `dejaDemarree`,
+      //  parce que ce tour de boucle revient chaque seconde.
+      if (!dejaDemarree) {
+        dejaDemarree = true;
+        session = demarrer(session, compterLesMots(p.corps.value));
+        sonner("La session commence", "Bonne écriture.");
+      }
+      const reste = direLeTemps(restantEnSecondes(session, n));
+      p.enCours.textContent = `Il reste ${reste}.`;
+      p.chronoTemps.textContent = reste;
+      p.chrono.hidden = chronoCache;
+      direLeTitre(`✍ ${reste}`);
+      return;
+    }
+
+    //  LA FIN SE VOIT DE TROIS FAÇONS, et aucune n'est une fenêtre
+    //  modale : le bandeau, le chrono qui change de mot, et le titre
+    //  de l'onglet. Le bilan compte les mots DE LA SESSION, pas le
+    //  total du message.
     const faits = motsDeLaSession(session, compterLesMots(p.corps.value));
     p.enCours.textContent = `Session terminée. ${faits} mots écrits pendant la session.`;
+    p.chrono.hidden = false;
+    p.chrono.dataset.wmFini = "oui";
+    p.chronoTemps.textContent = `fini — ${faits} mots`;
+    direLeTitre("✅ session finie");
+    sonner("Session terminée", `${faits} mots écrits.`);
     session = null;
+    dejaDemarree = false;
     if (tictac !== undefined) clearInterval(tictac);
   };
 
+  /** Le chrono se cache, et il se rappelle. « Qu'on voit le chrono ou
+   *  qu'on le cache » : certains écrivent mieux sans voir le temps
+   *  descendre, et c'est justement eux qui lancent une session. */
+  let chronoCache = false;
+  p.chronoVoir.addEventListener("click", () => {
+    chronoCache = !chronoCache;
+    p.chronoVoir.setAttribute("aria-pressed", String(!chronoCache));
+    p.chronoVoir.textContent = chronoCache ? "Voir le temps" : "Cacher le temps";
+    direLaSession();
+  });
+
   const lancer = (minutes: number) => {
-    const s = commencerUneSession(minutes, compterLesMots(p.corps.value), horloge());
+    //  LE PERMIS SE DEMANDE ICI, pas au chargement : un carnet qui
+    //  réclame les notifications en s'ouvrant est un carnet qu'on
+    //  refuse sans lire.
+    try {
+      const N = (globalThis as { Notification?: typeof Notification }).Notification;
+      if (N !== undefined && N.permission === "default") void N.requestPermission();
+    } catch { /* un navigateur sans notifications : tant pis */ }
+
+    const attente = depart === "tout-de-suite"
+      ? 0
+      : depart === "heure-ronde"
+      ? jusquALHeureRonde(horloge())
+      : Math.round(Number(p.dans.value));
+    const s = programmerUneSession(
+      minutes,
+      attente,
+      compterLesMots(p.corps.value),
+      horloge(),
+    );
     if (s === null) {
       p.enCours.hidden = false;
-      p.enCours.textContent = "Cette durée n'est pas tenable. Entre entre 1 et 240 minutes.";
+      p.enCours.textContent = depart === "dans"
+        ? "Ce départ n'est pas tenable. Entre 0 et 720 minutes d'attente, " +
+          "1 à 240 de session."
+        : "Cette durée n'est pas tenable. Entre entre 1 et 240 minutes.";
       return;
     }
     session = s;
+    dejaDemarree = etatDeLaSession(s, horloge()) !== "attente";
+    if (dejaDemarree) sonner("La session commence", "Bonne écriture.");
+    delete p.chrono.dataset.wmFini;
     if (tictac !== undefined) clearInterval(tictac);
     tictac = setInterval(direLaSession, 1000);
     direLaSession();
@@ -498,6 +1315,34 @@ export function poserEcrire(r: Reglages): boolean {
       );
     }
   };
+
+  p.arreter.addEventListener("click", () => {
+    session = null;
+    dejaDemarree = false;
+    if (tictac !== undefined) clearInterval(tictac);
+    delete p.chrono.dataset.wmFini;
+    direLaSession();
+  });
+
+  for (const b of p.departs.querySelectorAll<HTMLButtonElement>("[data-wm-ecrire-depart]")) {
+    b.addEventListener("click", () => {
+      depart = (b.dataset.wmEcrireDepart ?? "tout-de-suite") as typeof depart;
+      for (const o of p.departs.querySelectorAll("[data-wm-ecrire-depart]")) {
+        o.setAttribute("aria-pressed", String(o === b));
+      }
+      //  LE CHAMP « DANS X MIN » NE SERT QUE DANS CE MODE : le laisser
+      //  actif ailleurs ferait taper un nombre qui n'est pas lu.
+      p.dans.disabled = depart !== "dans";
+      if (depart === "heure-ronde") {
+        p.enCours.hidden = false;
+        p.enCours.textContent =
+          `La prochaine heure ronde est dans ${jusquALHeureRonde(horloge())} minutes. ` +
+          "Choisis une durée pour lancer.";
+      }
+    });
+  }
+  //  LE CHAMP EST GRISÉ TANT QU'ON N'A PAS CHOISI « dans ».
+  p.dans.disabled = true;
 
   for (const minutes of DUREES) {
     const bouton = r.doc.createElement("button");
@@ -547,13 +1392,31 @@ export function poserEcrire(r: Reglages): boolean {
       if (lus !== null) brouillons = lus;
       ouvrirLaPlace(brouillons[0]?.place ?? 1);
     })();
+    //  LES DESTINATIONS SONT DES FICHIERS STATIQUES, mes RP une
+    //  requête de deux colonnes : les deux arrivent avec les
+    //  brouillons, et l'écran se repeint quand ils sont là.
+    void (async () => {
+      const [d, rp] = await Promise.all([
+        lireLesDestinations(r.racine),
+        lireMesRp(r.acces, r.jeton),
+      ]);
+      destinations = d;
+      mesRp = rp;
+      peindreOu();
+    })();
+    //  LES CHIFFRES VIENNENT AVEC LES BROUILLONS, à la première
+    //  ouverture d'Écrire et pas au chargement du carnet : qui ne vient
+    //  jamais écrire n'a pas à payer la requête. Le bloc est déjà peint
+    //  sans eux — une page qui attend le réseau pour montrer ses quatre
+    //  lignes ressemble à une page cassée.
+    void objectifs.relire();
   };
 
   peindreLesPlaces();
   peindreLaTete();
   //  LES MODÈLES SE BRANCHENT À PART, ET NE PEUVENT PAS FAIRE TOMBER
   //  L'ÉDITEUR : voir `brancherLesModeles`.
-  const montrerLeVolet = brancherLesVolets(r);
+  montrerLeVolet = brancherLesVolets(r);
   brancherLesModeles(r, p, montrerLeVolet);
   for (const lien of r.doc.querySelectorAll('[data-wm-carnet-onglet="ecrire"]')) {
     lien.addEventListener("click", charger);

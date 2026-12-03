@@ -139,13 +139,59 @@ const CARNET = {
       //  où l'écran doit faire choisir plutôt que poser. Les CT du
       //  sac sont là aussi, pour que le bloc entier se mesure.
       capacites: [
-        { position: 1, id: 33, nom: "Charge", type: "normal", puissance: 40, pp: 35, precision: 100, categorie: "physique" },
-        { position: 2, id: 84, nom: "Éclair", type: "electrik", puissance: 40, pp: 30, precision: 100, categorie: "speciale" },
-        { position: 3, id: 98, nom: "Vive-Attaque", type: "normal", puissance: 40, pp: 30, precision: 100, categorie: "physique" },
-        { position: 4, id: 182, nom: "Abri", type: "normal", puissance: 0, pp: 10, precision: 0, categorie: "statut" },
+        {
+          position: 1,
+          id: 33,
+          nom: "Charge",
+          type: "normal",
+          puissance: 40,
+          pp: 35,
+          precision: 100,
+          categorie: "physique",
+        },
+        {
+          position: 2,
+          id: 84,
+          nom: "Éclair",
+          type: "electrik",
+          puissance: 40,
+          pp: 30,
+          precision: 100,
+          categorie: "speciale",
+        },
+        {
+          position: 3,
+          id: 98,
+          nom: "Vive-Attaque",
+          type: "normal",
+          puissance: 40,
+          pp: 30,
+          precision: 100,
+          categorie: "physique",
+        },
+        {
+          position: 4,
+          id: 182,
+          nom: "Abri",
+          type: "normal",
+          puissance: 0,
+          pp: 10,
+          precision: 0,
+          categorie: "statut",
+        },
       ],
       enAttente: [
-        { id: 87, nom: "Fatal-Foudre", type: "electrik", puissance: 110, pp: 10, precision: 70, categorie: "speciale", niveau: 36, proposeLe: "2026-11-30T10:00:00Z" },
+        {
+          id: 87,
+          nom: "Fatal-Foudre",
+          type: "electrik",
+          puissance: 110,
+          pp: 10,
+          precision: 70,
+          categorie: "speciale",
+          niveau: 36,
+          proposeLe: "2026-11-30T10:00:00Z",
+        },
       ],
       ctPossibles: [
         { numero: 2, capaciteId: 6, nom: "Jackpot", type: "normal", puissance: 40 },
@@ -186,8 +232,26 @@ const CARNET = {
       //  DEUX CASES SEULEMENT, et aucune CT : l'écran doit montrer
       //  deux cases libres et NE PAS afficher le rayon des CT.
       capacites: [
-        { position: 1, id: 52, nom: "Flammèche", type: "feu", puissance: 40, pp: 25, precision: 100, categorie: "speciale" },
-        { position: 3, id: 10, nom: "Griffe", type: "normal", puissance: 40, pp: 35, precision: 100, categorie: "physique" },
+        {
+          position: 1,
+          id: 52,
+          nom: "Flammèche",
+          type: "feu",
+          puissance: 40,
+          pp: 25,
+          precision: 100,
+          categorie: "speciale",
+        },
+        {
+          position: 3,
+          id: 10,
+          nom: "Griffe",
+          type: "normal",
+          puissance: 40,
+          pp: 35,
+          precision: 100,
+          categorie: "physique",
+        },
       ],
       enAttente: [],
       ctPossibles: [],
@@ -358,6 +422,13 @@ async function monter(
     //  le cas où le champ doit le DIRE au lieu de laisser croire que
     //  c'est gardé.
     avatarRefuse = false,
+    //  ── CE QUE LE JOURNAL D'ÉCRITURE RÉPOND (0092) ────────────────
+    //
+    //  `mon_ecriture()` : les mots et les RP du jour, de la semaine et
+    //  du mois, plus les objectifs posés. Le décor garde les objectifs
+    //  en mémoire pour qu'on puisse dire « après le champ rempli, la
+    //  base a reçu ceci ».
+    monEcriture = { mots: {}, rp: {}, objectifs: {} },
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -365,6 +436,11 @@ async function monter(
   let liaisonJouee = false;
   let brouillonsVus = brouillons.map((b) => ({ ...b }));
   let modelesVus = lesModeles.map((m) => ({ ...m }));
+  let ecritureVue = {
+    mots: { ...(monEcriture.mots ?? {}) },
+    rp: { ...(monEcriture.rp ?? {}) },
+    objectifs: { ...(monEcriture.objectifs ?? {}) },
+  };
   const demandes = [];
   const jetonsVus = [];
   q.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
@@ -783,6 +859,51 @@ async function monter(
         contentType: "application/json",
         body: JSON.stringify(modelesVus),
       });
+    }
+
+    //  ── LES OBJECTIFS ET LE JOURNAL (0092) ───────────────────────────
+
+    if (u.pathname.endsWith("/rest/v1/rpc/mon_ecriture")) {
+      appels.push({ ou: "mon-ecriture" });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(ecritureVue),
+      });
+    }
+
+    if (u.pathname.endsWith("/rest/v1/objectif_de_mots")) {
+      const methode = route.request().method();
+      if (methode === "POST") {
+        const corps = JSON.parse(route.request().postData() ?? "{}");
+        appels.push({ ou: "objectif-pose", corps });
+        ecritureVue = {
+          ...ecritureVue,
+          objectifs: { ...ecritureVue.objectifs, [corps.portee]: corps.mots },
+        };
+        return route.fulfill({ status: 201, body: "" });
+      }
+      if (methode === "DELETE") {
+        const portee = (u.searchParams.get("portee") ?? "").replace("eq.", "");
+        appels.push({ ou: "objectif-ote", portee });
+        const reste = { ...ecritureVue.objectifs };
+        delete reste[portee];
+        ecritureVue = { ...ecritureVue, objectifs: reste };
+        return route.fulfill({ status: 204, body: "" });
+      }
+      return route.fulfill({ contentType: "application/json", body: "[]" });
+    }
+
+    if (u.pathname.endsWith("/rest/v1/ecriture")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "ecriture-notee", corps });
+      //  LE DÉCOR FAIT CE QUE FERAIT LA VRAIE BASE : la ligne entre, et
+      //  le total du jour la contient à la relecture suivante.
+      const jour = (ecritureVue.mots.jour ?? 0) + (corps.mots ?? 0);
+      ecritureVue = {
+        ...ecritureVue,
+        mots: { ...ecritureVue.mots, jour },
+      };
+      return route.fulfill({ status: 201, body: "" });
     }
 
     if (u.pathname.endsWith("/rest/v1/rpc/carnet_de_la_session")) {
@@ -1569,9 +1690,14 @@ const TROIS = [
   await q.click('[data-wm-carnet-onglet="mon-pokedex"]');
   await q.click('[data-wm-carnet-onglet="ecrire"]');
   await q.waitForTimeout(250);
+  //  TROIS REQUÊTES À LA PREMIÈRE OUVERTURE : les brouillons, les
+  //  chiffres d'écriture (0092) et la liste de ses RP, pour le menu
+  //  « Répondre à un RP » (0093). Chacune a sa raison, et aucune ne
+  //  revient quand on retourne sur l'onglet. Les forums, eux, sont des
+  //  fichiers statiques : ils ne passent pas par la base.
   dire(
-    "UN SEUL APPEL AU CHARGEMENT, UN SEUL POUR LES BROUILLONS, ET PLUS RIEN",
-    auChargement === 1 && apresEcrire === 2 && appels.length === 2,
+    "UN SEUL APPEL AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE, ET PLUS RIEN",
+    auChargement === 1 && apresEcrire === 4 && appels.length === 4,
     JSON.stringify({ auChargement, apresEcrire, total: appels.length }),
   );
   await q.close();
@@ -1752,13 +1878,127 @@ const TROIS = [
     dit: document.querySelector("[data-wm-ecrire-en-cours]")?.textContent?.trim() ?? "",
     choisie: document.querySelector('.wm-ecrire__duree[data-minutes="25"]')
       ?.getAttribute("aria-pressed"),
-    durees: document.querySelectorAll(".wm-ecrire__duree").length,
+    //  CINQ DURÉES + TROIS DÉPARTS : les uns et les autres portent la
+    //  même classe, parce qu'ils se lisent comme le même geste.
+    durees: document.querySelectorAll("[data-wm-ecrire-durees] .wm-ecrire__duree").length,
+    departs: document.querySelectorAll("[data-wm-ecrire-depart]").length,
+    //  LE CHRONO EST DANS LE CADRE : « ça doit fonctionner en mode
+    //  focus », et en focus il ne reste que le cadre.
+    chronoDansLeCadre:
+      document.querySelector("[data-wm-ecrire-cadre] [data-wm-ecrire-chrono]") !== null,
+    chrono: document.querySelector("[data-wm-ecrire-chrono-temps]")?.textContent ?? "",
+    chronoVu: document.querySelector("[data-wm-ecrire-chrono]")?.hidden === false,
+    titre: document.title,
   }));
   dire(
     "LANCER UNE SESSION N'ENVOIE RIEN AU SERVEUR",
     appels.length === avant && /24:|25:/.test(vu.dit) && vu.choisie === "true" &&
-      vu.durees === 5,
+      vu.durees === 5 && vu.departs === 3,
     JSON.stringify({ ...vu, enPlus: appels.slice(avant).map((a) => a.ou) }),
+  );
+  //  ── LE CHRONO SE VOIT, ET IL SE CACHE ───────────────────────────
+  //
+  //  « Qu'on voit le chrono ou qu'on le cache. » Et il est DANS le
+  //  cadre : posé dans le bloc de session, il serait invisible
+  //  exactement pendant l'heure où il sert, puisque le mode focus
+  //  cache tout le reste.
+  dire(
+    "LE CHRONO EST DANS LE CADRE, ET IL COMPTE",
+    vu.chronoDansLeCadre === true && vu.chronoVu === true && /24:|25:/.test(vu.chrono),
+    JSON.stringify({ dansLeCadre: vu.chronoDansLeCadre, chrono: vu.chrono }),
+  );
+  //  LE TITRE DE L'ONGLET LE DIT AUSSI : c'est ce qu'on voit quand on
+  //  a changé d'onglet, et c'est le cas pendant une session.
+  dire(
+    "   et le titre de l'onglet porte le temps qui reste",
+    /✍\s*2[45]:/.test(vu.titre),
+    vu.titre,
+  );
+  const cache = await q.evaluate(async () => {
+    document.querySelector("[data-wm-ecrire-chrono-voir]").click();
+    await new Promise((r) => setTimeout(r, 1200));
+    return {
+      vu: document.querySelector("[data-wm-ecrire-chrono]")?.hidden === false,
+      mot: document.querySelector("[data-wm-ecrire-chrono-voir]")?.textContent,
+      //  LE BANDEAU DU BLOC CONTINUE, LUI : cacher le chrono n'arrête
+      //  pas la session, et il faut pouvoir la retrouver.
+      bandeau: document.querySelector("[data-wm-ecrire-en-cours]")?.hidden === false,
+    };
+  });
+  dire(
+    "   et « Cacher le temps » le cache sans arrêter la session",
+    cache.vu === false && cache.mot === "Voir le temps" && cache.bandeau === true,
+    JSON.stringify(cache),
+  );
+  await q.close();
+}
+
+{
+  //  ── PROGRAMMER UNE SESSION : L'ATTENTE SE VOIT ──────────────────
+  //
+  //  « Ce serait bien de pouvoir programmer une session dans X min
+  //  par exemple. Ou à la prochaine heure ronde. »
+  const { q } = await monter({ brouillons: TROIS });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(300);
+  const avant = await q.evaluate(() =>
+    document.querySelector("[data-wm-ecrire-dans]").disabled
+  );
+  await q.click('[data-wm-ecrire-depart="dans"]');
+  await q.evaluate(() => {
+    document.querySelector("[data-wm-ecrire-dans]").value = "3";
+  });
+  await q.click('.wm-ecrire__duree[data-minutes="15"]');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-ecrire-en-cours]")?.textContent?.trim() ?? "",
+    chrono: document.querySelector("[data-wm-ecrire-chrono-temps]")?.textContent ?? "",
+    titre: document.title,
+    arreter: document.querySelector("[data-wm-ecrire-arreter]")?.hidden === false,
+  }));
+  dire(
+    "LE CHAMP DES MINUTES EST GRISÉ TANT QU'ON N'A PAS CHOISI « Dans… »",
+    avant === true,
+    JSON.stringify({ griseAuDepart: avant }),
+  );
+  dire(
+    "UNE SESSION PROGRAMMÉE ANNONCE SON DÉPART, ELLE NE COMPTE PAS ENCORE",
+    /Départ dans 2:|Départ dans 3:/.test(vu.dit) &&
+      /départ dans/.test(vu.chrono) && /⏳/.test(vu.titre) && vu.arreter === true,
+    JSON.stringify(vu),
+  );
+
+  //  ── ET « À LA PROCHAINE HEURE RONDE » DIT COMBIEN ───────────────
+  const ronde = await q.evaluate(async () => {
+    document.querySelector('[data-wm-ecrire-depart="heure-ronde"]').click();
+    await new Promise((r) => setTimeout(r, 100));
+    return document.querySelector("[data-wm-ecrire-en-cours]")?.textContent?.trim() ?? "";
+  });
+  dire(
+    "   et « à la prochaine heure ronde » dit dans combien de minutes",
+    /La prochaine heure ronde est dans \d+ minutes/.test(ronde) &&
+      !/dans 0 minutes/.test(ronde),
+    ronde,
+  );
+
+  //  ── ARRÊTER REND LA PAGE À SON TITRE ────────────────────────────
+  const arrete = await q.evaluate(async () => {
+    document.querySelector('[data-wm-ecrire-depart="dans"]').click();
+    document.querySelector('.wm-ecrire__duree[data-minutes="15"]').click();
+    await new Promise((r) => setTimeout(r, 150));
+    document.querySelector("[data-wm-ecrire-arreter]").click();
+    await new Promise((r) => setTimeout(r, 150));
+    return {
+      titre: document.title,
+      chrono: document.querySelector("[data-wm-ecrire-chrono]")?.hidden,
+      bandeau: document.querySelector("[data-wm-ecrire-en-cours]")?.hidden,
+    };
+  });
+  dire(
+    "ARRÊTER REND SON TITRE À L'ONGLET, ET RANGE LE CHRONO",
+    !/⏳|✍|✅/.test(arrete.titre) && arrete.chrono === true &&
+      arrete.bandeau === true,
+    JSON.stringify(arrete),
   );
   await q.close();
 }
@@ -3063,8 +3303,11 @@ const { q: p, appels } = await monter();
   //  DEUX ONGLETS DEMANDENT QUELQUE CHOSE À LEUR PREMIÈRE OUVERTURE, et
   //  seulement à la première :
   //
-  //  · Écrire, une requête — trois textes de RP n'ont rien à faire dans
-  //    l'appel du carnet de quelqu'un qui vient regarder son équipe ;
+  //  · Écrire, trois requêtes — les brouillons, parce que trois textes
+  //    de RP n'ont rien à faire dans l'appel du carnet de quelqu'un qui
+  //    vient regarder son équipe, les chiffres d'écriture (0092), et la
+  //    liste de ses RP pour le menu « Répondre à un RP » (0093) : deux
+  //    colonnes et vingt lignes, pas le tableau entier ;
   //  · Mon histoire, quatre — ses quatre tables, lancées ENSEMBLE, donc
   //    un seul aller-retour dans le temps de la personne ;
   //  · Mes liens, deux — la liste, et l'état de la fiche publiée ;
@@ -3114,7 +3357,7 @@ const { q: p, appels } = await monter();
   }));
   dire(
     "changer d'onglet ne demande RIEN, sauf la première ouverture des quatre onglets qui écrivent",
-    //  ONZE, ET PLUS HUIT : « Mes RP » demande aussi `rp_participant`
+    //  TREIZE, ET PLUS DOUZE : « Mes RP » demande aussi `rp_participant`
     //  — avec qui on écrit —, `rp_colonne` — le nom et la visibilité de
     //  ses colonnes — et, depuis le 23 novembre, `rp_invite` : les gens
     //  qu'on attend. Trois requêtes de plus, UNE SEULE FOIS chacune :
@@ -3122,7 +3365,7 @@ const { q: p, appels } = await monter();
     //
     //  LE CHIFFRE MONTE À CHAQUE LECTURE AJOUTÉE, et c'est voulu — ce
     //  qu'il tient, c'est qu'aucune ne reparte au second clic.
-    apresLePremierTour === avant + 11 && appels.length === apresLePremierTour &&
+    apresLePremierTour === avant + 13 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
@@ -5940,17 +6183,13 @@ const DEUX_MODELES = [
   await q.waitForTimeout(300);
 
   const liste = await q.evaluate(() => ({
-    noms: [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
-      e.textContent
-    ),
+    noms: [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) => e.textContent),
     marques: [...document.querySelectorAll(".wm-ecrire__modele")].map((li) =>
       li.querySelector(".wm-ecrire__modele-marque")?.textContent ?? ""
     ),
     //  LE TEXTE EST LÀ, et c'est tout l'objet du volet : on lit avant
     //  de poser vingt lignes dans son brouillon.
-    corps: [...document.querySelectorAll(".wm-ecrire__modele-corps")].map((e) =>
-      e.textContent
-    ),
+    corps: [...document.querySelectorAll(".wm-ecrire__modele-corps")].map((e) => e.textContent),
     gestes: [...document.querySelectorAll(".wm-ecrire__modele")].map((li) =>
       [...li.querySelectorAll("button")].map((b) => b.textContent).join(",")
     ),
@@ -6014,9 +6253,7 @@ const DEUX_MODELES = [
     await new Promise((r) => setTimeout(r, 300));
     return {
       dit: document.querySelector("[data-wm-ecrire-modele-dit]").textContent,
-      noms: [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
-        e.textContent
-      ),
+      noms: [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) => e.textContent),
       nomVide: document.querySelector("[data-wm-ecrire-modele-nom]").value === "",
     };
   });
@@ -6043,9 +6280,7 @@ const DEUX_MODELES = [
     document.querySelector("[data-wm-ecrire-modele-nom]").value = "Mon ouverture";
     document.querySelector("[data-wm-ecrire-garder-modele]").click();
     await new Promise((r) => setTimeout(r, 300));
-    return [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
-      e.textContent
-    );
+    return [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) => e.textContent);
   });
   dire(
     "GARDER DEUX FOIS SOUS LE MÊME NOM REMPLACE, ET NE DOUBLE PAS LA LIGNE",
@@ -6080,9 +6315,7 @@ const DEUX_MODELES = [
     [...sien.querySelectorAll("button")].find((b) => b.textContent === "Supprimer")
       .click();
     await new Promise((r) => setTimeout(r, 300));
-    return [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) =>
-      e.textContent
-    );
+    return [...document.querySelectorAll(".wm-ecrire__modele-nom")].map((e) => e.textContent);
   });
   dire(
     "LA SUPPRESSION ÔTE CELUI QU'ON VISE",
@@ -6206,6 +6439,618 @@ const DEUX_MODELES = [
     "   et la carte s'affiche « Sujet 1450 » plutôt que vide",
     vu.titres.includes("Sujet 1450"),
     JSON.stringify(vu.titres),
+  );
+  await q.close();
+}
+
+// ══ MES OBJECTIFS DE MOTS (0092) ═══════════════════════════════════
+//
+//  « Ce serait bien d'avoir des objectifs de mots si on veut en
+//  rajouter pour ce rp, pour ce jour, pour cette semaine ou ce
+//  mois-ci. Avec des stats aussi de nombre de mots, de rps écrits dans
+//  le jour, la semaine, le mois. » — 1er décembre.
+
+{
+  const { q } = await monter({
+    brouillons: TROIS,
+    monEcriture: {
+      mots: { jour: 1770, semaine: 1770, mois: 4200 },
+      rp: { jour: 2, semaine: 2, mois: 5 },
+      objectifs: { rp: 600, jour: 1000 },
+    },
+  });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => {
+    const ligne = (portee) => {
+      const li = document.querySelector(`[data-wm-ecrire-jauge="${portee}"]`);
+      if (li === null) return null;
+      const barre = li.querySelector(".wm-ecrire__barre");
+      const part = li.querySelector(".wm-ecrire__barre-part");
+      return {
+        nom: li.querySelector(".wm-ecrire__jauge-nom")?.textContent,
+        dit: li.querySelector("[data-wm-ecrire-jauge-dit]")?.textContent,
+        rp: li.querySelector(".wm-ecrire__jauge-rp")?.textContent ?? null,
+        barreVue: barre !== null && barre.hidden === false,
+        //  CE QUI EST VRAIMENT PEINT, pas le style demandé : une barre
+        //  à 100 % dans un cadre de zéro pixel ne montre rien.
+        part: part === null ? 0 : part.getBoundingClientRect().width,
+        cadre: barre === null ? 0 : barre.getBoundingClientRect().width,
+        champ: li.querySelector("[data-wm-ecrire-objectif]")?.value ?? null,
+      };
+    };
+    return {
+      lignes: document.querySelectorAll("[data-wm-ecrire-jauge]").length,
+      rp: ligne("rp"),
+      jour: ligne("jour"),
+      semaine: ligne("semaine"),
+      mois: ligne("mois"),
+      //  LA PHRASE D'HONNÊTETÉ EST DANS LA PAGE : le journal ne voit
+      //  pas ce qui est tapé dans le formulaire du forum, et l'écran
+      //  doit le dire.
+      dit: document.querySelector(".wm-ecrire__objectifs .wm-carnet__bloc-dit")
+        ?.textContent ?? "",
+    };
+  });
+  dire(
+    "LES QUATRE PORTÉES SONT LÀ, DANS L'ORDRE QU'ELLE A NOMMÉ",
+    vu.lignes === 4 && vu.rp?.nom === "Ce RP" && vu.jour?.nom === "Aujourd'hui" &&
+      vu.semaine?.nom === "Cette semaine" && vu.mois?.nom === "Ce mois-ci",
+    JSON.stringify({
+      lignes: vu.lignes,
+      noms: [vu.rp?.nom, vu.jour?.nom, vu.semaine?.nom, vu.mois?.nom],
+    }),
+  );
+  //  LES STATISTIQUES SE LISENT MÊME SANS OBJECTIF : c'est ce qu'elle
+  //  demande en second, et ça vaut seul.
+  dire(
+    "   et les mots du jour, de la semaine et du mois se lisent",
+    /1770 mots/.test(vu.jour?.dit ?? "") &&
+      vu.semaine?.dit === "1770 mots" && vu.mois?.dit === "4200 mots",
+    JSON.stringify({
+      jour: vu.jour?.dit,
+      semaine: vu.semaine?.dit,
+      mois: vu.mois?.dit,
+    }),
+  );
+  dire(
+    "   et les RP comptent les sujets, pas les messages",
+    vu.jour?.rp === "2 RP" && vu.mois?.rp === "5 RP" && vu.rp?.rp === null,
+    JSON.stringify({ jour: vu.jour?.rp, mois: vu.mois?.rp, ceRp: vu.rp?.rp }),
+  );
+  //  L'OBJECTIF DÉPASSÉ SE DIT, ET LA BARRE SE BORNE : 1770 sur 1000
+  //  ne peut pas déborder de son cadre.
+  dire(
+    "UN OBJECTIF ATTEINT LE DIT, ET LA BARRE NE DÉBORDE PAS",
+    /objectif atteint \(1000\)/.test(vu.jour?.dit ?? "") &&
+      vu.jour?.barreVue === true && vu.jour.cadre > 0 &&
+      Math.abs(vu.jour.part - vu.jour.cadre) < 2,
+    JSON.stringify({
+      dit: vu.jour?.dit,
+      part: vu.jour?.part,
+      cadre: vu.jour?.cadre,
+    }),
+  );
+  //  SANS CIBLE, PAS DE BARRE : une barre vide pour « pas d'objectif »
+  //  dit le contraire de ce qu'elle montre.
+  dire(
+    "SANS OBJECTIF POSÉ, IL N'Y A PAS DE BARRE",
+    vu.semaine?.barreVue === false && vu.mois?.barreVue === false &&
+      vu.semaine?.champ === "" && vu.jour?.champ === "1000",
+    JSON.stringify({
+      semaine: vu.semaine?.barreVue,
+      mois: vu.mois?.barreVue,
+      champs: [vu.semaine?.champ, vu.jour?.champ],
+    }),
+  );
+  dire(
+    "   et la page dit ce que le journal ne voit pas",
+    /formulaire du forum/.test(vu.dit),
+    vu.dit.trim().slice(0, 90),
+  );
+  await q.close();
+}
+
+{
+  //  ── « CE RP » SUIT LA FRAPPE, ET IL NE VIENT PAS DU JOURNAL ─────
+  const { q, appels } = await monter({
+    brouillons: TROIS,
+    monEcriture: { mots: {}, rp: {}, objectifs: { rp: 10 } },
+  });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(400);
+  const avant = appels.length;
+  await q.fill("[data-wm-ecrire-corps]", "un deux trois quatre cinq");
+  //  LA BARRE GLISSE EN 0,2 s : on mesure APRÈS, sinon on mesure le
+  //  milieu de l'animation et le test tombe une fois sur deux.
+  await q.waitForTimeout(450);
+  const vu = await q.evaluate(() => {
+    const li = document.querySelector('[data-wm-ecrire-jauge="rp"]');
+    const part = li.querySelector(".wm-ecrire__barre-part");
+    const cadre = li.querySelector(".wm-ecrire__barre");
+    return {
+      dit: li.querySelector("[data-wm-ecrire-jauge-dit]")?.textContent,
+      //  LA MOITIÉ DE LA CIBLE, À DEUX PIXELS PRÈS.
+      part: part.getBoundingClientRect().width,
+      cadre: cadre.getBoundingClientRect().width,
+      //  LE CHAMP EXISTE TOUJOURS : repeindre les quatre lignes à
+      //  chaque lettre l'aurait détruit sous les doigts.
+      champ: document.querySelector('[data-wm-ecrire-objectif="rp"]')?.value,
+    };
+  });
+  dire(
+    "« CE RP » COMPTE LE TEXTE OUVERT, SANS RIEN DEMANDER AU SERVEUR",
+    vu.dit === "5 / 10 mots" && appels.length === avant &&
+      Math.abs(vu.part - vu.cadre / 2) < 2 && vu.champ === "10",
+    JSON.stringify({ ...vu, enPlus: appels.slice(avant).map((a) => a.ou) }),
+  );
+  await q.close();
+}
+
+{
+  //  ── POSER UN OBJECTIF, ET L'EFFACER AVEC UN ZÉRO ────────────────
+  const { q, appels } = await monter({ brouillons: TROIS });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(400);
+  await q.fill('[data-wm-ecrire-objectif="semaine"]', "5000");
+  await q.dispatchEvent('[data-wm-ecrire-objectif="semaine"]', "change");
+  await q.waitForTimeout(250);
+  const pose = appels.findLast((a) => a.ou === "objectif-pose");
+  const apres = await q.evaluate(() => ({
+    barre: document.querySelector(
+      '[data-wm-ecrire-jauge="semaine"] .wm-ecrire__barre',
+    )?.hidden === false,
+    dit: document.querySelector(
+      '[data-wm-ecrire-jauge="semaine"] [data-wm-ecrire-jauge-dit]',
+    )?.textContent,
+  }));
+  dire(
+    "UN OBJECTIF POSÉ PART DANS LA BASE, ET LA BARRE APPARAÎT",
+    pose !== undefined && pose.corps.portee === "semaine" &&
+      pose.corps.mots === 5000 && apres.barre === true &&
+      apres.dit === "0 / 5000 mots",
+    JSON.stringify({ corps: pose?.corps, ...apres }),
+  );
+  //  LA DATE N'EST PAS ENVOYÉE : la colonne a son défaut, et le
+  //  navigateur n'a pas le droit de l'écrire (0092).
+  dire(
+    "   et le navigateur n'envoie ni date ni colonne qu'il ne peut écrire",
+    pose !== undefined &&
+      Object.keys(pose.corps).sort().join() === "joueur_id,mots,portee",
+    JSON.stringify(Object.keys(pose?.corps ?? {})),
+  );
+  await q.fill('[data-wm-ecrire-objectif="semaine"]', "0");
+  await q.dispatchEvent('[data-wm-ecrire-objectif="semaine"]', "change");
+  await q.waitForTimeout(250);
+  const ote = appels.findLast((a) => a.ou === "objectif-ote");
+  const vide = await q.evaluate(() => ({
+    barre: document.querySelector(
+      '[data-wm-ecrire-jauge="semaine"] .wm-ecrire__barre',
+    )?.hidden === false,
+    dit: document.querySelector(
+      '[data-wm-ecrire-jauge="semaine"] [data-wm-ecrire-jauge-dit]',
+    )?.textContent,
+    champ: document.querySelector('[data-wm-ecrire-objectif="semaine"]')?.value,
+  }));
+  dire(
+    "ZÉRO EFFACE L'OBJECTIF, ET L'ÉCRAN REVIENT À LA STATISTIQUE SEULE",
+    ote !== undefined && ote.portee === "semaine" && vide.barre === false &&
+      vide.dit === "0 mot" && vide.champ === "",
+    JSON.stringify({ ote: ote?.portee, ...vide }),
+  );
+  //  CE QUI N'EST PAS UN NOMBRE NE PART PAS, et le champ se remet
+  //  seul : un message d'erreur pour un objectif mal tapé serait du
+  //  bruit.
+  const comptePose = appels.filter((a) => a.ou === "objectif-pose").length;
+  await q.fill('[data-wm-ecrire-objectif="mois"]', "99999999");
+  await q.dispatchEvent('[data-wm-ecrire-objectif="mois"]', "change");
+  await q.waitForTimeout(250);
+  const refus = await q.evaluate(() =>
+    document.querySelector('[data-wm-ecrire-objectif="mois"]')?.value
+  );
+  dire(
+    "   et un objectif absurde ne part pas, le champ se remet seul",
+    refus === "" &&
+      appels.filter((a) => a.ou === "objectif-pose").length === comptePose,
+    JSON.stringify({ champ: refus }),
+  );
+  await q.close();
+}
+
+{
+  //  ── L'ENVOI NOTE L'ÉCRITURE, UNE SEULE FOIS ─────────────────────
+  //
+  //  C'est le seul instant où quelqu'un sait combien de mots viennent
+  //  d'être écrits. Deux clics sur le même texte ne comptent pas deux
+  //  fois : le même texte envoyé deux fois est le même texte.
+  const { q, appels } = await monter({
+    brouillons: TROIS,
+    monEcriture: { mots: { jour: 100 }, rp: { jour: 1 }, objectifs: {} },
+  });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(400);
+  await q.evaluate(() => {
+    //  LE SUJET NE S'OUVRE PAS DANS LA MESURE : on ne mesure pas
+    //  Forumactif, on mesure ce qui part dans la base et ce qui est
+    //  laissé pour la page d'arrivée.
+    globalThis.__ouvert = [];
+    globalThis.open = (u) => {
+      globalThis.__ouvert.push(u);
+      return null;
+    };
+  });
+  await q.fill("[data-wm-ecrire-corps]", "un deux trois quatre");
+  await q.waitForTimeout(150);
+  await q.click("[data-wm-ecrire-envoyer]");
+  await q.waitForTimeout(300);
+  await q.click("[data-wm-ecrire-envoyer]");
+  await q.waitForTimeout(300);
+  //  ── LA PASSATION, ET L'ADRESSE DU SUJET ─────────────────────────
+  //
+  //  « Ça le colle dans le bloc de réponse rapide et on a les options
+  //  habituelles en dessous » : on va donc AU SUJET, où vivent les
+  //  options, et pas au grand formulaire de réponse, qui n'en a
+  //  aucune. Le texte, lui, passe par `localStorage` — même origine.
+  const passe = await q.evaluate(() => ({
+    ouvert: globalThis.__ouvert,
+    laisse: JSON.parse(localStorage.getItem("wm.carnet.passation") ?? "null"),
+    etat: document.querySelector("[data-wm-ecrire-etat]")?.textContent,
+  }));
+  dire(
+    "ENVOYER EMMÈNE AU SUJET, ET Y LAISSE LE TEXTE",
+    passe.ouvert[0] === "/t1002-" && passe.laisse?.sujet === 1002 &&
+      passe.laisse?.corps === "un deux trois quatre" &&
+      /réponse rapide/.test(passe.etat ?? ""),
+    JSON.stringify(passe),
+  );
+  const notes = appels.filter((a) => a.ou === "ecriture-notee");
+  const relu = await q.evaluate(() =>
+    document.querySelector(
+      '[data-wm-ecrire-jauge="jour"] [data-wm-ecrire-jauge-dit]',
+    )?.textContent
+  );
+  dire(
+    "ENVOYER NOTE LES MOTS DANS LE JOURNAL, ET UNE SEULE FOIS",
+    notes.length === 1 && notes[0].corps.mots === 4 &&
+      notes[0].corps.sujet_id === 1002,
+    JSON.stringify({ combien: notes.length, corps: notes[0]?.corps }),
+  );
+  dire(
+    "   et le chiffre du jour se relit tout seul après l'envoi",
+    relu === "104 mots",
+    String(relu),
+  );
+  dire(
+    "   et la date n'est pas envoyée : la base la pose",
+    notes[0] !== undefined &&
+      Object.keys(notes[0].corps).sort().join() === "joueur_id,mots,sujet_id",
+    JSON.stringify(Object.keys(notes[0]?.corps ?? {})),
+  );
+  await q.close();
+}
+
+// ══ OÙ ÇA PART (0093) ══════════════════════════════════════════════
+//
+//  « Pouvoir ajouter un titre au sujet si on veut. Pouvoir ouvrir un
+//  nouveau sujet et sélectionner l'endroit où on veut le poster dans
+//  le forum. Pouvoir répondre à un de nos rps (soit on récupère ce
+//  qu'il y a dans "mes rps", soit on met directement le lien). »
+//  — 1er décembre.
+
+{
+  //  LES FORUMS VIENNENT DES VRAIS FICHIERS : le décor sert
+  //  `data/carte.json` et `data/forums.json` tels qu'ils sont dans le
+  //  dépôt. Un menu bâti sur une liste inventée ne dirait pas si les
+  //  vingt-six lieux y entrent vraiment.
+  const { q } = await monter({ brouillons: TROIS, lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(500);
+  const vu = await q.evaluate(() => {
+    const forum = document.querySelector("[data-wm-ecrire-forum]");
+    const groupes = [...forum.querySelectorAll("optgroup")];
+    return {
+      //  LE BROUILLON 1 A UN SUJET : c'est une réponse, et la voie
+      //  s'ouvre là-dessus.
+      voie: [...document.querySelectorAll("[data-wm-ecrire-ou-mode]")]
+        .find((b) => b.getAttribute("aria-pressed") === "true")
+        ?.getAttribute("data-wm-ecrire-ou-mode"),
+      nouveauVu: document.querySelector('[data-wm-ecrire-ou-voie="nouveau"]')
+        ?.hidden === false,
+      reponseVue: document.querySelector('[data-wm-ecrire-ou-voie="reponse"]')
+        ?.hidden === false,
+      dit: document.querySelector("[data-wm-ecrire-ou-dit]")?.textContent,
+      familles: groupes.map((g) => g.label),
+      combien: forum.querySelectorAll("option").length,
+      //  LES MONTAGNES EMBRUMÉES SONT LE FORUM 34 dans `carte.json`.
+      montagnes: [...forum.querySelectorAll("option")]
+        .find((o) => o.textContent === "Montagnes Embrumées")?.value,
+      //  MES RP REMPLISSENT LEUR MENU, les clôturés en moins.
+      mesRp: [...document.querySelectorAll("[data-wm-ecrire-mon-rp] option")]
+        .map((o) => o.textContent),
+      choisi: document.querySelector("[data-wm-ecrire-mon-rp]")?.value,
+    };
+  });
+  dire(
+    "LE BROUILLON QUI A UN SUJET S'OUVRE SUR « RÉPONDRE À UN RP »",
+    vu.voie === "reponse" && vu.reponseVue === true && vu.nouveauVu === false &&
+      vu.dit === "Réponse dans le sujet 1002",
+    JSON.stringify({
+      voie: vu.voie,
+      nouveau: vu.nouveauVu,
+      reponse: vu.reponseVue,
+      dit: vu.dit,
+    }),
+  );
+  dire(
+    "LE MENU DES FORUMS EST GROUPÉ PAR FAMILLE, ET IL VIENT DES FICHIERS",
+    vu.familles[0] === "zone sauvage" && vu.familles.includes("ville") &&
+      vu.familles.includes("ligue") && vu.combien > 26 &&
+      vu.montagnes === "34",
+    JSON.stringify({
+      familles: vu.familles,
+      combien: vu.combien,
+      montagnes: vu.montagnes,
+    }),
+  );
+  //  LE SUJET 1002 N'EST PAS DANS MES RP — la relève ne l'a pas vu
+  //  passer —, donc rien n'est sélectionné, et c'est juste : le
+  //  brouillon le porte quand même.
+  dire(
+    "MES RP REMPLISSENT LEUR MENU, SANS LES CLÔTURÉS",
+    vu.mesRp.includes("La brume ne lève pas") &&
+      vu.mesRp.includes("Un café, deux silences") && vu.choisi === "",
+    JSON.stringify({ mesRp: vu.mesRp, choisi: vu.choisi }),
+  );
+  await q.close();
+}
+
+{
+  //  ── CHOISIR UN FORUM, ÉCRIRE UN TITRE, ET LES RETROUVER EN BASE ──
+  const { q, appels } = await monter({ brouillons: TROIS, lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(500);
+  //  LA PLACE 3 EST LIBRE : un nouveau sujet, donc. Les trois places
+  //  vivent dans leur volet — et en choisir une ramène au texte.
+  await q.click('[data-wm-ecrire-onglet="brouillons"]');
+  await q.click("[data-wm-ecrire-places] li:nth-child(3) button");
+  await q.waitForTimeout(150);
+  const revenu = await q.evaluate(() =>
+    document.querySelector('[data-wm-ecrire-volet="texte"]')?.hidden === false
+  );
+  dire("OUVRIR UNE PLACE RAMÈNE AU TEXTE", revenu === true, String(revenu));
+  await q.selectOption("[data-wm-ecrire-forum]", "34");
+  await q.fill("[data-wm-ecrire-titre]", "La neige tombe tard");
+  await q.waitForTimeout(2600);
+  const ecrit = appels.findLast((a) => a.ou === "ecrire");
+  const vu = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-ecrire-ou-dit]")?.textContent,
+    bouton: document.querySelector("[data-wm-ecrire-envoyer]")?.textContent?.trim(),
+    place: document.querySelector(
+      "[data-wm-ecrire-places] li:nth-child(3) .wm-ecrire__place-nom",
+    )?.textContent,
+  }));
+  dire(
+    "LE FORUM ET LE TITRE PARTENT DANS LE BROUILLON",
+    ecrit !== undefined && ecrit.corps.forum_id === 34 &&
+      ecrit.corps.titre === "La neige tombe tard" &&
+      ecrit.corps.sujet_id === null && ecrit.corps.place === 3,
+    JSON.stringify(ecrit?.corps),
+  );
+  dire(
+    "   et l'écran dit où ça part, en mots, avec le titre dans la place",
+    vu.dit === "Nouveau sujet dans Montagnes Embrumées" &&
+      vu.bouton === "Ouvrir un nouveau sujet →" &&
+      vu.place === "La neige tombe tard",
+    JSON.stringify(vu),
+  );
+  //  ── L'ADRESSE DU FORMULAIRE PORTE LE FORUM CHOISI ───────────────
+  const adresse = await q.evaluate(async () => {
+    let vue = null;
+    globalThis.open = (u) => {
+      vue = u;
+      return null;
+    };
+    document.querySelector("[data-wm-ecrire-envoyer]").click();
+    await new Promise((r) => setTimeout(r, 200));
+    return vue;
+  });
+  dire(
+    "   et le formulaire s'ouvre sur CE forum, pas sur celui de départ",
+    adresse === "/post?mode=newtopic&f=34",
+    String(adresse),
+  );
+  await q.close();
+}
+
+{
+  //  ── RÉPONDRE PAR LE LIEN COLLÉ ──────────────────────────────────
+  //
+  //  « soit on récupère ce qu'il y a dans "mes rps", soit on met
+  //  directement le lien ». Les deux voies, et la seconde n'est pas un
+  //  repli : on répond parfois à un sujet que la relève n'a pas vu.
+  const { q, appels } = await monter({ brouillons: TROIS, lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(500);
+  await q.click('[data-wm-ecrire-ou-mode="reponse"]');
+  await q.fill(
+    "[data-wm-ecrire-lien]",
+    "https://mysteryinrhode.forumactif.com/t1021-trainer-card-de-jake-dalziel#15755",
+  );
+  await q.dispatchEvent("[data-wm-ecrire-lien]", "change");
+  await q.waitForTimeout(2600);
+  const ecrit = appels.findLast((a) => a.ou === "ecrire");
+  const vu = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-ecrire-ou-dit]")?.textContent,
+    bouton: document.querySelector("[data-wm-ecrire-envoyer]")?.textContent?.trim(),
+  }));
+  dire(
+    "UN LIEN COLLÉ DONNE LE SUJET, ET IL PART DANS LE BROUILLON",
+    ecrit !== undefined && ecrit.corps.sujet_id === 1021 &&
+      vu.dit === "Réponse dans le sujet 1021" &&
+      vu.bouton === "Envoyer dans le sujet →",
+    JSON.stringify({ corps: ecrit?.corps, ...vu }),
+  );
+  //  CE QUI NE SE LIT PAS NE CHANGE RIEN, et l'écran le dit sans
+  //  effacer ce qui était choisi.
+  const avant = appels.filter((a) => a.ou === "ecrire").length;
+  await q.fill("[data-wm-ecrire-lien]", "trois mots sans numéro");
+  await q.dispatchEvent("[data-wm-ecrire-lien]", "change");
+  await q.waitForTimeout(2600);
+  const refus = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-ecrire-ou-dit]")?.textContent,
+    bouton: document.querySelector("[data-wm-ecrire-envoyer]")?.textContent?.trim(),
+  }));
+  dire(
+    "   et un lien illisible ne change pas la destination",
+    refus.dit === "Ce lien ne porte pas de numéro de sujet" &&
+      refus.bouton === "Envoyer dans le sujet →" &&
+      appels.filter((a) => a.ou === "ecrire").length === avant,
+    JSON.stringify(refus),
+  );
+  //  ── REVENIR À « UN NOUVEAU SUJET » OUBLIE LE SUJET ──────────────
+  await q.click('[data-wm-ecrire-ou-mode="nouveau"]');
+  await q.waitForTimeout(2600);
+  const rendu = appels.findLast((a) => a.ou === "ecrire");
+  const apres = await q.evaluate(() =>
+    document.querySelector("[data-wm-ecrire-ou-dit]")?.textContent
+  );
+  dire(
+    "CHOISIR « UN NOUVEAU SUJET » OUBLIE LE SUJET, ET LE DIT",
+    rendu !== undefined && rendu.corps.sujet_id === null &&
+      apres === "Nouveau sujet — le forum n'est pas encore choisi",
+    JSON.stringify({ corps: rendu?.corps, dit: apres }),
+  );
+  await q.close();
+}
+
+{
+  //  ── CHOISIR UN DE SES RP DANS LE MENU ───────────────────────────
+  const { q, appels } = await monter({ brouillons: TROIS, lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(500);
+  await q.click('[data-wm-ecrire-ou-mode="reponse"]');
+  await q.selectOption("[data-wm-ecrire-mon-rp]", "977");
+  await q.waitForTimeout(2600);
+  const ecrit = appels.findLast((a) => a.ou === "ecrire");
+  const vu = await q.evaluate(() => ({
+    dit: document.querySelector("[data-wm-ecrire-ou-dit]")?.textContent,
+    lien: document.querySelector("[data-wm-ecrire-lien]")?.value,
+  }));
+  dire(
+    "UN RP CHOISI DANS LE MENU DONNE SON SUJET, ET VIDE LE CHAMP DU LIEN",
+    ecrit !== undefined && ecrit.corps.sujet_id === 977 &&
+      vu.dit === "Réponse dans le sujet 977" && vu.lien === "",
+    JSON.stringify({ corps: ecrit?.corps, ...vu }),
+  );
+  await q.close();
+}
+
+// ══ CE QUE TU FAIS, DEPUIS LE CARNET ═══════════════════════════════
+//
+//  « Ce serait bien aussi de pouvoir "faire apparaître", combattre,
+//  fouiller, avoir les mêmes options que dans un sujet. » — 1er
+//  décembre, et « tu fais les 2 ».
+//
+//  LE BLOC EST ÉCRIT DANS LE TEXTE, et c'est ce que la barre du sujet
+//  lit pour s'ouvrir sur l'état du message : une seule vérité.
+
+{
+  const { q, appels } = await monter({ brouillons: TROIS, lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(500);
+  //  LA PLACE 3 EST LIBRE : un nouveau sujet, dont on choisit le lieu.
+  await q.click('[data-wm-ecrire-onglet="brouillons"]');
+  await q.click("[data-wm-ecrire-places] li:nth-child(3) button");
+  await q.waitForTimeout(150);
+  //  PHENACIT EST UNE VILLE (forum 5) : pas d'options.
+  await q.selectOption("[data-wm-ecrire-forum]", "5");
+  await q.waitForTimeout(200);
+  const enVille = await q.evaluate(() =>
+    document.querySelector("[data-wm-ecrire-options]")?.hidden
+  );
+  dire(
+    "EN VILLE, AUCUNE OPTION : la relève ne lit rien hors des zones",
+    enVille === true,
+    String(enVille),
+  );
+  //  LES MONTAGNES EMBRUMÉES SONT UNE ZONE SAUVAGE (forum 34).
+  await q.selectOption("[data-wm-ecrire-forum]", "34");
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => ({
+    cache: document.querySelector("[data-wm-ecrire-options]")?.hidden,
+    mots: [...document.querySelectorAll("[data-wm-ecrire-action]")].map((b) => b.textContent),
+    choisi: [...document.querySelectorAll("[data-wm-ecrire-action]")]
+      .find((b) => b.getAttribute("aria-pressed") === "true")
+      ?.getAttribute("data-wm-ecrire-action"),
+    dit: document.querySelector("[data-wm-ecrire-actions-dit]")?.textContent,
+  }));
+  dire(
+    "DANS UNE ZONE, TROIS OPTIONS, « NE RIEN FAIRE » COCHÉE",
+    vu.cache === false && vu.choisi === "rien" &&
+      vu.mots.join(" · ") ===
+        "Ne rien faire · Faire apparaître un Pokémon · Fouiller la zone",
+    JSON.stringify(vu),
+  );
+  //  ET LES CINQ DU COMBAT NE SONT PAS LÀ : elles demandent un combat
+  //  ouvert, et laquelle. L'écran le dit au lieu de les proposer.
+  dire(
+    "   et l'écran dit où sont restées les options de combat",
+    /combat restent dans le sujet/.test(vu.dit ?? ""),
+    JSON.stringify({ dit: vu.dit }),
+  );
+
+  // ── UN CLIC ÉCRIT LE BLOC DANS LE TEXTE ────────────────────────
+  await q.fill("[data-wm-ecrire-corps]", "Elle écarte les roseaux.");
+  await q.waitForTimeout(100);
+  await q.click('[data-wm-ecrire-action="fouiller"]');
+  await q.waitForTimeout(2600);
+  const apres = await q.evaluate(() => ({
+    corps: document.querySelector("[data-wm-ecrire-corps]")?.value,
+    choisi: [...document.querySelectorAll("[data-wm-ecrire-action]")]
+      .find((b) => b.getAttribute("aria-pressed") === "true")
+      ?.getAttribute("data-wm-ecrire-action"),
+    mots: document.querySelector("[data-wm-ecrire-mots]")?.textContent,
+  }));
+  const ecrit = appels.findLast((a) => a.ou === "ecrire");
+  dire(
+    "FOUILLER ÉCRIT SON BLOC DANS LE TEXTE, ET LE BOUTON SE COCHE",
+    apres.corps === "Elle écarte les roseaux.\n\n[[WM-ACTION:fouiller]]" &&
+      apres.choisi === "fouiller",
+    JSON.stringify(apres),
+  );
+  dire(
+    "   et le texte part en base avec, comme une frappe ordinaire",
+    ecrit !== undefined && /WM-ACTION:fouiller/.test(ecrit.corps.corps ?? ""),
+    JSON.stringify({ corps: ecrit?.corps?.corps }),
+  );
+  //  ── EFFACER LE BLOC À LA MAIN DÉCOCHE ──────────────────────────
+  await q.fill("[data-wm-ecrire-corps]", "Elle écarte les roseaux.");
+  await q.waitForTimeout(150);
+  const rendu = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-ecrire-action]")]
+      .find((b) => b.getAttribute("aria-pressed") === "true")
+      ?.getAttribute("data-wm-ecrire-action")
+  );
+  dire(
+    "EFFACER LE BLOC À LA MAIN DÉCOCHE LE BOUTON",
+    rendu === "rien",
+    String(rendu),
+  );
+  //  ── ET UN SECOND CLIC ANNULE ───────────────────────────────────
+  await q.click('[data-wm-ecrire-action="chercher"]');
+  await q.waitForTimeout(150);
+  await q.click('[data-wm-ecrire-action="chercher"]');
+  await q.waitForTimeout(150);
+  const bascule = await q.evaluate(() => ({
+    corps: document.querySelector("[data-wm-ecrire-corps]")?.value,
+    choisi: [...document.querySelectorAll("[data-wm-ecrire-action]")]
+      .find((b) => b.getAttribute("aria-pressed") === "true")
+      ?.getAttribute("data-wm-ecrire-action"),
+  }));
+  dire(
+    "   et cliquer deux fois annule, comme dans le sujet",
+    bascule.corps === "Elle écarte les roseaux." && bascule.choisi === "rien",
+    JSON.stringify(bascule),
   );
   await q.close();
 }

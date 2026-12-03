@@ -3194,7 +3194,6 @@ html:has(body.wm-sombre) {
   margin: 0 0 var(--wm-espace-24, 24px);
 }
 
-
 /*  ════════════════════════════════════════════════════════════════
     LES DEUX BARRES DE LIENS DE L'INDEX
 
@@ -9221,6 +9220,25 @@ html:has(body.wm-sombre) {
   border-top-right-radius: 0;
 }
 
+/*  ══════════════════════════════════════════════════════════════════
+    § 16 · LE TEXTE VENU DU CARNET, 1er DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════ */
+
+/*  « Ça le colle dans le bloc de réponse rapide et on a les options
+    habituelles en dessous. » La phrase se pose JUSTE AU-DESSUS du
+    champ, là où le regard va déjà, et elle a l'air de ce qu'elle est :
+    une note, pas une alerte. Une boîte à fermer serait la première
+    chose qui agace sur une page où on vient écrire. */
+#modernbb .wm-passation__dit {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 8px;
+}
+
 /* ════════════════════════════════════════════════════════════════════
    Wild Mystery · 07 · La liste des membres
 
@@ -9359,14 +9377,20 @@ html:has(body.wm-sombre) {
     sont la MÊME action, menée au même moment. Les trois modes ne sont
     pas un réglage de la recherche, ce sont trois pages. Les coller à
     la recherche laissait croire qu'ils la filtraient. */
-#modernbb .wm-membres__recherche { order: 0; }
+#modernbb .wm-membres__recherche {
+  order: 0;
+}
 
 /*  LE TRI COLLE À LA RECHERCHE. Il avait `margin-left: auto`, donc il
     partait au bord droit et les deux listes se retrouvaient loin du
     champ auquel elles s'appliquent. « Dernière visite et décroissant
     doivent être rapprochés de la recherche, à la même hauteur »,
     30 octobre. */
-#modernbb .wm-membres__tri { order: 1; flex: 3 1 0; min-width: 0; }
+#modernbb .wm-membres__tri {
+  order: 1;
+  flex: 3 1 0;
+  min-width: 0;
+}
 
 #modernbb .wm-membres__modes {
   order: 2;
@@ -9746,15 +9770,25 @@ html:has(body.wm-sombre) {
 
 /*  Les parts viennent de la maquette : 376 · 170 · 100 · 144 · 166 sur
     les 956 utiles d'une ligne de 998. */
-#modernbb .wm-membres__col--qui     { flex: 376 1 0; }
-#modernbb .wm-membres__col--rang    { flex: 170 1 0; }
-#modernbb .wm-membres__col--chiffre { flex: 100 1 0; }
-#modernbb .wm-membres__col--date    { flex: 144 1 0; }
+#modernbb .wm-membres__col--qui {
+  flex: 376 1 0;
+}
+#modernbb .wm-membres__col--rang {
+  flex: 170 1 0;
+}
+#modernbb .wm-membres__col--chiffre {
+  flex: 100 1 0;
+}
+#modernbb .wm-membres__col--date {
+  flex: 144 1 0;
+}
 /*  « Dernière visite » fait 166 et pas 144 : c'est le titre le plus
     long. Une CLASSE et pas `:last-of-type` — ce pseudo vise le dernier
     SPAN de la rangée, donc la colonne des liens, et les deux colonnes
     de date restaient à égalité sans que rien ne le dise. */
-#modernbb .wm-membres__col--vue { flex: 166 1 0; }
+#modernbb .wm-membres__col--vue {
+  flex: 166 1 0;
+}
 
 /*  ── LA COLONNE DES LIENS A UNE LARGEUR, ET C'EST OBLIGATOIRE ───────
 
@@ -9778,7 +9812,9 @@ html:has(body.wm-sombre) {
     capitales, coupé s'il dépasse. Les deux formes tiennent dans la
     même colonne, et la largeur reste FIXE — c'est elle qui garantit
     que l'en-tête tombe en face des valeurs. */
-#modernbb .wm-membres__col--liens { flex: 0 0 92px; }
+#modernbb .wm-membres__col--liens {
+  flex: 0 0 92px;
+}
 
 #modernbb .wm-membres__col--liens a {
   overflow: hidden;
@@ -10230,7 +10266,10 @@ html:has(body.wm-sombre) {
   border-bottom: 1px dotted var(--wm-bord-fin, #eadacd);
 }
 
-#modernbb .wm-groupe__ligne > .wm-groupe__cle { order: 0; flex: none; }
+#modernbb .wm-groupe__ligne > .wm-groupe__cle {
+  order: 0;
+  flex: none;
+}
 
 #modernbb .wm-groupe__ligne > .wm-groupe__valeur {
   order: 2;
@@ -12513,8 +12552,7 @@ body:has(#modernbb .wm-carnet) {
     `wm-defi__sous-titre` ouvre avec 24 px au-dessus, ce qui creusait
     un trou entre la barre du second niveau et son contenu — alors que
     le titre, lui, est masqué : il est devenu le bouton. */
-#modernbb .wm-sous-onglets--posee .wm-sous-onglets--imbriques
-  [data-wm-sous-onglet] > .wm-paras:first-of-type {
+#modernbb .wm-sous-onglets--posee .wm-sous-onglets--imbriques [data-wm-sous-onglet] > .wm-paras:first-of-type {
   margin-top: 0;
 }
 
@@ -22719,7 +22757,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     var(--wm-fond-douce, #f3e1d2));
 }
 
-
 /* ── 8 · les actualités ───────────────────────────────────────────── */
 
 /*  RIEN ICI NE MET EN PAGE LA LISTE. Elle porte `.wm-news`, et c'est le
@@ -29942,6 +29979,81 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   color: var(--wm-texte-corps);
 }
 
+/*  ── LE CHRONO, DANS LE CADRE ──────────────────────────────────────
+
+    Il est dans la tête de l'éditeur et pas dans le bloc de session :
+    « ça doit fonctionner en mode focus », et en focus le bloc de
+    session n'est plus à l'écran. */
+#modernbb .wm-ecrire__chrono {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  margin-left: auto;
+}
+
+#modernbb .wm-ecrire__chrono-temps {
+  font-family: var(--wm-police-titre);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-variant-numeric: tabular-nums;
+  color: var(--wm-texte-titre);
+}
+
+/*  LA FIN SE VOIT SANS LIRE : le chiffre passe au terre, et c'est le
+    seul endroit de l'éditeur qui porte cette couleur. « Il faudrait
+    quelque chose qui montre que le temps est fini. » */
+#modernbb .wm-ecrire__chrono[data-wm-fini] .wm-ecrire__chrono-temps {
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-ecrire__chrono-voir {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wm-texte-doux);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--wm-bord-fin);
+  border-radius: 999px;
+}
+
+#modernbb .wm-ecrire__chrono-voir:hover {
+  color: var(--wm-texte-corps);
+  border-color: var(--wm-bord-net);
+}
+
+/*  ── QUAND LA SESSION COMMENCE ─────────────────────────────────────
+
+    Trois départs, et le champ des minutes vit DANS son bouton : grisé
+    tant qu'on n'a pas choisi « Dans… », il ne fait pas taper un
+    nombre que personne ne lira. */
+#modernbb .wm-ecrire__departs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-ecrire__dans {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__dans input {
+  width: 4.5em;
+  min-width: 0;
+}
+
+#modernbb .wm-ecrire__dans input:disabled {
+  opacity: 0.5;
+}
+
 /*  ── LES TROIS VOLETS DE L'ÉCRITURE ────────────────────────────────
 
     « Un onglet Modèles […] un onglet pour les Brouillons » —
@@ -30195,6 +30307,139 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   margin: 10px 0 0;
   font-size: var(--wm-taille-normal, 13.5px);
   color: var(--wm-texte-corps);
+}
+
+/* ── où ça part ──────────────────────────────────────────────────── */
+/*  DEUX BOUTONS, PUIS DEUX CHAMPS, et une phrase qui dit où ça part.
+    Les rangées sont des flexbox qui passent à la ligne : à l'étroit, le
+    mot monte au-dessus de son champ au lieu de l'écraser. */
+
+#modernbb .wm-ecrire__ou-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+#modernbb .wm-ecrire__ou-voie {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#modernbb .wm-ecrire__ou-rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__ou-mot {
+  flex: 0 0 7.5em;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 600;
+  color: var(--wm-texte-titre);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#modernbb .wm-ecrire__ou-choix,
+#modernbb .wm-ecrire__ou-champ {
+  flex: 1 1 14em;
+  min-width: 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 6px;
+}
+
+#modernbb .wm-ecrire__ou-dit {
+  margin: 10px 0 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+/* ── mes objectifs ───────────────────────────────────────────────── */
+/*  QUATRE LIGNES EMPILÉES, et pas un tableau : « je veux pas de tableau,
+    que du flexbox ». Chaque ligne tient son nom, son chiffre, sa barre
+    s'il y a une cible, et le champ où poser cette cible. */
+
+#modernbb .wm-ecrire__jauges {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-ecrire__jauge {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#modernbb .wm-ecrire__jauge-tete,
+#modernbb .wm-ecrire__jauge-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__jauge-nom {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 600;
+  color: var(--wm-texte-titre);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#modernbb .wm-ecrire__jauge-dit {
+  font-size: var(--wm-taille-normal, 13.5px);
+  color: var(--wm-texte-corps);
+}
+
+#modernbb .wm-ecrire__jauge-rp {
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+/*  LA BARRE EST FINE ET SANS CHIFFRE DEDANS : le chiffre est au-dessus,
+    et une barre qui porte son propre texte devient illisible dès que la
+    part est petite. */
+#modernbb .wm-ecrire__barre {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  background: var(--wm-fond-douce);
+  border-radius: 999px;
+}
+
+#modernbb .wm-ecrire__barre-part {
+  display: block;
+  height: 100%;
+  background: var(--wm-accent-primaire);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+#modernbb .wm-ecrire__objectif {
+  width: 6.5em;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 6px;
 }
 
 /* ── les trois places ────────────────────────────────────────────── */
@@ -31026,24 +31271,78 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   color: var(--wm-texte-corps);
 }
 
-#modernbb .wm-boites__attaque[data-wm-type="normal"] { background: var(--wm-type-normal-fond); color: var(--wm-type-normal-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="combat"] { background: var(--wm-type-combat-fond); color: var(--wm-type-combat-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="vol"] { background: var(--wm-type-vol-fond); color: var(--wm-type-vol-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="poison"] { background: var(--wm-type-poison-fond); color: var(--wm-type-poison-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="sol"] { background: var(--wm-type-sol-fond); color: var(--wm-type-sol-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="roche"] { background: var(--wm-type-roche-fond); color: var(--wm-type-roche-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="insecte"] { background: var(--wm-type-insecte-fond); color: var(--wm-type-insecte-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="spectre"] { background: var(--wm-type-spectre-fond); color: var(--wm-type-spectre-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="acier"] { background: var(--wm-type-acier-fond); color: var(--wm-type-acier-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="feu"] { background: var(--wm-type-feu-fond); color: var(--wm-type-feu-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="eau"] { background: var(--wm-type-eau-fond); color: var(--wm-type-eau-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="plante"] { background: var(--wm-type-plante-fond); color: var(--wm-type-plante-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="electrik"] { background: var(--wm-type-electrik-fond); color: var(--wm-type-electrik-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="psy"] { background: var(--wm-type-psy-fond); color: var(--wm-type-psy-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="glace"] { background: var(--wm-type-glace-fond); color: var(--wm-type-glace-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="dragon"] { background: var(--wm-type-dragon-fond); color: var(--wm-type-dragon-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="tenebres"] { background: var(--wm-type-tenebres-fond); color: var(--wm-type-tenebres-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="fee"] { background: var(--wm-type-fee-fond); color: var(--wm-type-fee-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="normal"] {
+  background: var(--wm-type-normal-fond);
+  color: var(--wm-type-normal-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="combat"] {
+  background: var(--wm-type-combat-fond);
+  color: var(--wm-type-combat-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="vol"] {
+  background: var(--wm-type-vol-fond);
+  color: var(--wm-type-vol-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="poison"] {
+  background: var(--wm-type-poison-fond);
+  color: var(--wm-type-poison-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="sol"] {
+  background: var(--wm-type-sol-fond);
+  color: var(--wm-type-sol-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="roche"] {
+  background: var(--wm-type-roche-fond);
+  color: var(--wm-type-roche-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="insecte"] {
+  background: var(--wm-type-insecte-fond);
+  color: var(--wm-type-insecte-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="spectre"] {
+  background: var(--wm-type-spectre-fond);
+  color: var(--wm-type-spectre-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="acier"] {
+  background: var(--wm-type-acier-fond);
+  color: var(--wm-type-acier-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="feu"] {
+  background: var(--wm-type-feu-fond);
+  color: var(--wm-type-feu-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="eau"] {
+  background: var(--wm-type-eau-fond);
+  color: var(--wm-type-eau-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="plante"] {
+  background: var(--wm-type-plante-fond);
+  color: var(--wm-type-plante-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="electrik"] {
+  background: var(--wm-type-electrik-fond);
+  color: var(--wm-type-electrik-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="psy"] {
+  background: var(--wm-type-psy-fond);
+  color: var(--wm-type-psy-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="glace"] {
+  background: var(--wm-type-glace-fond);
+  color: var(--wm-type-glace-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="dragon"] {
+  background: var(--wm-type-dragon-fond);
+  color: var(--wm-type-dragon-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="tenebres"] {
+  background: var(--wm-type-tenebres-fond);
+  color: var(--wm-type-tenebres-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="fee"] {
+  background: var(--wm-type-fee-fond);
+  color: var(--wm-type-fee-texte);
+}
 
 /*  UNE CASE LIBRE N'EST PAS UNE ATTAQUE : pas de teinte, un trait
     discontinu, et le mot. C'est une invitation, pas une donnée. */
@@ -37637,8 +37936,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     dans n'importe quel ordre. Le `:is()` à l'intérieur du `:has()`
     tire la spécificité à (1,3,3) — au-dessus du `width: 100%
     !important` écrit plus haut, et c'est voulu : il faut le battre. */
-#modernbb :is(.ucp-main, form[name="searchform"])
-  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
+#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
   /*  ── L'ÉTIQUETTE AU-DESSUS DE SON CHAMP, SANS UNE LIGNE DE JS ───
 
       « Il manque un écart entre la flèche qui va vers le bas et
@@ -37702,9 +38000,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     ne tienne plus, et un menu dont on ne lit pas l'option est pire
     qu'un menu trop long. Avec lui, ils passent à la ligne suivante
     avant de se serrer. */
-#modernbb :is(.ucp-main, form[name="searchform"])
-  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"]))
-  :is(select, input[type="text"]) {
+#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) :is(select, input[type="text"]) {
   /*  LE CHAMP REPREND SA VOIX : le `dd` porte maintenant le style
       d'étiquette pour que les nœuds de texte l'héritent, et il
       déteindrait sur les menus sans ça. */
@@ -42274,12 +42570,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 /*  `~` NE REGARDE QU'EN AVANT, et c'est pourquoi les trois radios sont
     les premiers enfants du bloc. */
-#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets
-  > [for="wm-progression-paliers"],
-#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets
-  > [for="wm-progression-missions"],
-#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets
-  > [for="wm-progression-medailles"] {
+#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets > [for="wm-progression-paliers"],
+#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets > [for="wm-progression-missions"],
+#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets > [for="wm-progression-medailles"] {
   border-color: var(--wm-fond-nuit, #3a2a22);
   background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);

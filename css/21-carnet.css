@@ -1607,6 +1607,81 @@
   color: var(--wm-texte-corps);
 }
 
+/*  ── LE CHRONO, DANS LE CADRE ──────────────────────────────────────
+
+    Il est dans la tête de l'éditeur et pas dans le bloc de session :
+    « ça doit fonctionner en mode focus », et en focus le bloc de
+    session n'est plus à l'écran. */
+#modernbb .wm-ecrire__chrono {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  margin-left: auto;
+}
+
+#modernbb .wm-ecrire__chrono-temps {
+  font-family: var(--wm-police-titre);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-variant-numeric: tabular-nums;
+  color: var(--wm-texte-titre);
+}
+
+/*  LA FIN SE VOIT SANS LIRE : le chiffre passe au terre, et c'est le
+    seul endroit de l'éditeur qui porte cette couleur. « Il faudrait
+    quelque chose qui montre que le temps est fini. » */
+#modernbb .wm-ecrire__chrono[data-wm-fini] .wm-ecrire__chrono-temps {
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-ecrire__chrono-voir {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wm-texte-doux);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--wm-bord-fin);
+  border-radius: 999px;
+}
+
+#modernbb .wm-ecrire__chrono-voir:hover {
+  color: var(--wm-texte-corps);
+  border-color: var(--wm-bord-net);
+}
+
+/*  ── QUAND LA SESSION COMMENCE ─────────────────────────────────────
+
+    Trois départs, et le champ des minutes vit DANS son bouton : grisé
+    tant qu'on n'a pas choisi « Dans… », il ne fait pas taper un
+    nombre que personne ne lira. */
+#modernbb .wm-ecrire__departs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-ecrire__dans {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__dans input {
+  width: 4.5em;
+  min-width: 0;
+}
+
+#modernbb .wm-ecrire__dans input:disabled {
+  opacity: 0.5;
+}
+
 /*  ── LES TROIS VOLETS DE L'ÉCRITURE ────────────────────────────────
 
     « Un onglet Modèles […] un onglet pour les Brouillons » —
@@ -1860,6 +1935,139 @@
   margin: 10px 0 0;
   font-size: var(--wm-taille-normal, 13.5px);
   color: var(--wm-texte-corps);
+}
+
+/* ── où ça part ──────────────────────────────────────────────────── */
+/*  DEUX BOUTONS, PUIS DEUX CHAMPS, et une phrase qui dit où ça part.
+    Les rangées sont des flexbox qui passent à la ligne : à l'étroit, le
+    mot monte au-dessus de son champ au lieu de l'écraser. */
+
+#modernbb .wm-ecrire__ou-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+#modernbb .wm-ecrire__ou-voie {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+#modernbb .wm-ecrire__ou-rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__ou-mot {
+  flex: 0 0 7.5em;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 600;
+  color: var(--wm-texte-titre);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#modernbb .wm-ecrire__ou-choix,
+#modernbb .wm-ecrire__ou-champ {
+  flex: 1 1 14em;
+  min-width: 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 6px;
+}
+
+#modernbb .wm-ecrire__ou-dit {
+  margin: 10px 0 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+/* ── mes objectifs ───────────────────────────────────────────────── */
+/*  QUATRE LIGNES EMPILÉES, et pas un tableau : « je veux pas de tableau,
+    que du flexbox ». Chaque ligne tient son nom, son chiffre, sa barre
+    s'il y a une cible, et le champ où poser cette cible. */
+
+#modernbb .wm-ecrire__jauges {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-ecrire__jauge {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#modernbb .wm-ecrire__jauge-tete,
+#modernbb .wm-ecrire__jauge-pied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__jauge-nom {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 600;
+  color: var(--wm-texte-titre);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#modernbb .wm-ecrire__jauge-dit {
+  font-size: var(--wm-taille-normal, 13.5px);
+  color: var(--wm-texte-corps);
+}
+
+#modernbb .wm-ecrire__jauge-rp {
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+/*  LA BARRE EST FINE ET SANS CHIFFRE DEDANS : le chiffre est au-dessus,
+    et une barre qui porte son propre texte devient illisible dès que la
+    part est petite. */
+#modernbb .wm-ecrire__barre {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  background: var(--wm-fond-douce);
+  border-radius: 999px;
+}
+
+#modernbb .wm-ecrire__barre-part {
+  display: block;
+  height: 100%;
+  background: var(--wm-accent-primaire);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+#modernbb .wm-ecrire__objectif {
+  width: 6.5em;
+  padding: 5px 9px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 6px;
 }
 
 /* ── les trois places ────────────────────────────────────────────── */
@@ -2691,24 +2899,78 @@
   color: var(--wm-texte-corps);
 }
 
-#modernbb .wm-boites__attaque[data-wm-type="normal"] { background: var(--wm-type-normal-fond); color: var(--wm-type-normal-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="combat"] { background: var(--wm-type-combat-fond); color: var(--wm-type-combat-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="vol"] { background: var(--wm-type-vol-fond); color: var(--wm-type-vol-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="poison"] { background: var(--wm-type-poison-fond); color: var(--wm-type-poison-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="sol"] { background: var(--wm-type-sol-fond); color: var(--wm-type-sol-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="roche"] { background: var(--wm-type-roche-fond); color: var(--wm-type-roche-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="insecte"] { background: var(--wm-type-insecte-fond); color: var(--wm-type-insecte-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="spectre"] { background: var(--wm-type-spectre-fond); color: var(--wm-type-spectre-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="acier"] { background: var(--wm-type-acier-fond); color: var(--wm-type-acier-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="feu"] { background: var(--wm-type-feu-fond); color: var(--wm-type-feu-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="eau"] { background: var(--wm-type-eau-fond); color: var(--wm-type-eau-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="plante"] { background: var(--wm-type-plante-fond); color: var(--wm-type-plante-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="electrik"] { background: var(--wm-type-electrik-fond); color: var(--wm-type-electrik-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="psy"] { background: var(--wm-type-psy-fond); color: var(--wm-type-psy-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="glace"] { background: var(--wm-type-glace-fond); color: var(--wm-type-glace-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="dragon"] { background: var(--wm-type-dragon-fond); color: var(--wm-type-dragon-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="tenebres"] { background: var(--wm-type-tenebres-fond); color: var(--wm-type-tenebres-texte); }
-#modernbb .wm-boites__attaque[data-wm-type="fee"] { background: var(--wm-type-fee-fond); color: var(--wm-type-fee-texte); }
+#modernbb .wm-boites__attaque[data-wm-type="normal"] {
+  background: var(--wm-type-normal-fond);
+  color: var(--wm-type-normal-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="combat"] {
+  background: var(--wm-type-combat-fond);
+  color: var(--wm-type-combat-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="vol"] {
+  background: var(--wm-type-vol-fond);
+  color: var(--wm-type-vol-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="poison"] {
+  background: var(--wm-type-poison-fond);
+  color: var(--wm-type-poison-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="sol"] {
+  background: var(--wm-type-sol-fond);
+  color: var(--wm-type-sol-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="roche"] {
+  background: var(--wm-type-roche-fond);
+  color: var(--wm-type-roche-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="insecte"] {
+  background: var(--wm-type-insecte-fond);
+  color: var(--wm-type-insecte-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="spectre"] {
+  background: var(--wm-type-spectre-fond);
+  color: var(--wm-type-spectre-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="acier"] {
+  background: var(--wm-type-acier-fond);
+  color: var(--wm-type-acier-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="feu"] {
+  background: var(--wm-type-feu-fond);
+  color: var(--wm-type-feu-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="eau"] {
+  background: var(--wm-type-eau-fond);
+  color: var(--wm-type-eau-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="plante"] {
+  background: var(--wm-type-plante-fond);
+  color: var(--wm-type-plante-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="electrik"] {
+  background: var(--wm-type-electrik-fond);
+  color: var(--wm-type-electrik-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="psy"] {
+  background: var(--wm-type-psy-fond);
+  color: var(--wm-type-psy-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="glace"] {
+  background: var(--wm-type-glace-fond);
+  color: var(--wm-type-glace-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="dragon"] {
+  background: var(--wm-type-dragon-fond);
+  color: var(--wm-type-dragon-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="tenebres"] {
+  background: var(--wm-type-tenebres-fond);
+  color: var(--wm-type-tenebres-texte);
+}
+#modernbb .wm-boites__attaque[data-wm-type="fee"] {
+  background: var(--wm-type-fee-fond);
+  color: var(--wm-type-fee-texte);
+}
 
 /*  UNE CASE LIBRE N'EST PAS UNE ATTAQUE : pas de teinte, un trait
     discontinu, et le mot. C'est une invitation, pas une donnée. */

@@ -775,63 +775,169 @@
             <div class="wm-ecrire__volet" id="wm-ecrire-volet-texte" role="tabpanel"
               aria-labelledby="wm-ecrire-tab-texte" data-wm-ecrire-volet="texte">
 
-            <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
-              <div class="wm-ecrire__tete">
-                <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
-                <p class="wm-ecrire__sujet" data-wm-ecrire-sujet>Sans sujet</p>
+              <div class="wm-carnet__bloc wm-ecrire__ou">
+                <div class="wm-carnet__bloc-tete">
+                  <h2 class="wm-carnet__bloc-titre">Où ça part</h2>
+                </div>
+                <div class="wm-ecrire__ou-modes" role="group" aria-label="Où ça part">
+                  <button type="button" class="wm-ecrire__duree"
+                    data-wm-ecrire-ou-mode="nouveau" aria-pressed="true">
+                Un nouveau sujet
+              </button>
+                  <button type="button" class="wm-ecrire__duree"
+                    data-wm-ecrire-ou-mode="reponse" aria-pressed="false">
+                Répondre à un RP
+              </button>
+                </div>
+
+                <div class="wm-ecrire__ou-voie" data-wm-ecrire-ou-voie="nouveau">
+                  <p class="wm-ecrire__ou-rangee">
+                    <label class="wm-ecrire__ou-mot" for="wm-ecrire-forum">Le forum</label>
+                    <select class="wm-ecrire__ou-choix" id="wm-ecrire-forum"
+                      data-wm-ecrire-forum></select>
+                  </p>
+                  <p class="wm-ecrire__ou-rangee">
+                    <label class="wm-ecrire__ou-mot" for="wm-ecrire-titre">
+                  Le titre
+                </label>
+                    <input class="wm-ecrire__ou-champ" id="wm-ecrire-titre"
+                      data-wm-ecrire-titre type="text" maxlength="100"
+                      placeholder="si tu veux — sinon, tu le mettras dans le formulaire">
+                  </p>
+                </div>
+
+                <div class="wm-ecrire__ou-voie" data-wm-ecrire-ou-voie="reponse" hidden>
+                  <p class="wm-ecrire__ou-rangee">
+                    <label class="wm-ecrire__ou-mot" for="wm-ecrire-mon-rp">Un de mes RP</label>
+                    <select class="wm-ecrire__ou-choix" id="wm-ecrire-mon-rp"
+                      data-wm-ecrire-mon-rp></select>
+                  </p>
+
+                  <p class="wm-ecrire__ou-rangee">
+                    <label class="wm-ecrire__ou-mot" for="wm-ecrire-lien-sujet">
+                  ou le lien
+                </label>
+                    <input class="wm-ecrire__ou-champ" id="wm-ecrire-lien-sujet"
+                      data-wm-ecrire-lien type="text"
+                      placeholder="https://mysteryinrhode.forumactif.com/t1021-…">
+                  </p>
+                </div>
+
+                <p class="wm-ecrire__ou-dit" data-wm-ecrire-ou-dit role="status"></p>
+
+                <div class="wm-ecrire__options" data-wm-ecrire-options hidden>
+                  <p class="wm-ecrire__ou-mot">Ce que tu fais</p>
+                  <div class="wm-ecrire__ou-modes" data-wm-ecrire-actions
+                    role="group" aria-label="Ce que tu fais"></div>
+                  <p class="wm-ecrire__ou-dit" data-wm-ecrire-actions-dit
+                    role="status"></p>
+                </div>
               </div>
 
-              <div class="wm-ecrire__outils" role="toolbar"
-                aria-label="Mise en forme" data-wm-ecrire-outils></div>
+              <div class="wm-ecrire__cadre" data-wm-ecrire-cadre>
+                <div class="wm-ecrire__tete">
+                  <p class="wm-ecrire__etat" data-wm-ecrire-etat role="status">Brouillon</p>
+                  <p class="wm-ecrire__sujet" data-wm-ecrire-sujet>Sans sujet</p>
 
-              <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
-              <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
-                spellcheck="true" rows="14"
-                placeholder="Écris ici. Ça s'enregistre tout seul."></textarea>
+                  <p class="wm-ecrire__chrono" data-wm-ecrire-chrono hidden>
+                    <span class="wm-ecrire__chrono-temps" data-wm-ecrire-chrono-temps
+                      role="timer" aria-live="off"></span>
+                    <button type="button" class="wm-ecrire__chrono-voir"
+                      data-wm-ecrire-chrono-voir aria-pressed="true">Cacher le temps</button>
+                  </p>
+                </div>
 
-              <div class="wm-ecrire__tiroir" data-wm-ecrire-tiroir hidden>
-                <p class="wm-ecrire__tiroir-tete" data-wm-ecrire-tiroir-tete></p>
-                <div class="wm-ecrire__tiroir-corps" data-wm-ecrire-tiroir-corps></div>
-              </div>
+                <div class="wm-ecrire__outils" role="toolbar"
+                  aria-label="Mise en forme" data-wm-ecrire-outils></div>
 
-              <div class="wm-ecrire__pied">
-                <p class="wm-ecrire__compte">
+                <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
+                <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
+                  spellcheck="true" rows="14"
+                  placeholder="Écris ici. Ça s'enregistre tout seul."></textarea>
+
+                <div class="wm-ecrire__tiroir" data-wm-ecrire-tiroir hidden>
+                  <p class="wm-ecrire__tiroir-tete" data-wm-ecrire-tiroir-tete></p>
+                  <div class="wm-ecrire__tiroir-corps" data-wm-ecrire-tiroir-corps></div>
+                </div>
+
+                <div class="wm-ecrire__pied">
+                  <p class="wm-ecrire__compte">
               <b data-wm-ecrire-mots>0</b> mots
               <span class="wm-ecrire__estimation">estimation : la relève fait foi</span>
             </p>
-                <div class="wm-ecrire__boutons">
+                  <div class="wm-ecrire__boutons">
 
-                  <button type="button" class="wm-carnet__bouton"
-                    data-wm-ecrire-vers-modeles>
+                    <button type="button" class="wm-carnet__bouton"
+                      data-wm-ecrire-vers-modeles>
                 Ajouter un modèle
               </button>
-                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
+                    <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
                 Mode focus
               </button>
-                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-relire hidden>
+                    <button type="button" class="wm-carnet__bouton" data-wm-ecrire-relire
+                      hidden>
                 Relire le dernier message
               </button>
-                  <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-ecrire-envoyer>
+                    <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                      data-wm-ecrire-envoyer>
                 Envoyer dans le sujet →
               </button>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
-              </div>
-              <p class="wm-carnet__bloc-dit">
+              <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
+                <div class="wm-carnet__bloc-tete">
+                  <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
+                </div>
+                <p class="wm-carnet__bloc-dit">
             Tu choisis la durée, et le temps restant s'affiche dans l'éditeur.
             Rien n'est envoyé au serveur, rien ne sonne, et aucune session ne
             rapporte quoi que ce soit : c'est un outil pour toi.
           </p>
-              <div class="wm-ecrire__durees" data-wm-ecrire-durees role="group"
-                aria-label="Durée de la session"></div>
-              <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
-            </div>
+
+                <div class="wm-ecrire__departs" data-wm-ecrire-departs role="group"
+                  aria-label="Quand la session commence">
+                  <button type="button" class="wm-ecrire__duree"
+                    data-wm-ecrire-depart="tout-de-suite" aria-pressed="true">
+              Tout de suite
+            </button>
+                  <span class="wm-ecrire__dans">
+                    <button type="button" class="wm-ecrire__duree"
+                      data-wm-ecrire-depart="dans" aria-pressed="false">Dans…</button>
+                    <label class="wm-ecrire__invisible" for="wm-ecrire-dans">
+                Dans combien de minutes
+              </label>
+                    <input id="wm-ecrire-dans" data-wm-ecrire-dans type="number"
+                      min="1" max="720" step="1" value="5" inputmode="numeric">
+                    <span aria-hidden="true">min</span>
+                  </span>
+                  <button type="button" class="wm-ecrire__duree"
+                    data-wm-ecrire-depart="heure-ronde" aria-pressed="false">
+              À la prochaine heure ronde
+            </button>
+                </div>
+
+                <p class="wm-carnet__bloc-dit">Puis une durée :</p>
+                <div class="wm-ecrire__durees" data-wm-ecrire-durees role="group"
+                  aria-label="Durée de la session"></div>
+                <p class="wm-ecrire__en-cours" data-wm-ecrire-en-cours role="status" hidden></p>
+                <button type="button" class="wm-carnet__bouton" data-wm-ecrire-arreter hidden>
+            Arrêter la session
+          </button>
+              </div>
+
+              <div class="wm-carnet__bloc wm-ecrire__objectifs">
+                <div class="wm-carnet__bloc-tete">
+                  <h2 class="wm-carnet__bloc-titre">Mes objectifs</h2>
+                </div>
+                <p class="wm-carnet__bloc-dit">
+            Compté au moment où tu envoies depuis le carnet. Un message tapé
+            directement dans le formulaire du forum n'y entre pas — et « ce RP »
+            est le texte ouvert ici, pas ce qui est déjà parti.
+          </p>
+                <ul class="wm-ecrire__jauges" data-wm-ecrire-jauges></ul>
+              </div>
             </div>
 
             <div class="wm-ecrire__volet" id="wm-ecrire-volet-modeles" role="tabpanel"

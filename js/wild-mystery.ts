@@ -30,6 +30,7 @@ import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
 import { lireLesStarters, poserLaFiche } from "../src/adaptateurs/navigateur/module-fiche.ts";
 import { estUneFicheEntiere } from "../src/navigateur/fiche.ts";
 import { BarreDActions } from "../src/adaptateurs/navigateur/barre-d-actions.ts";
+import { poserLaPassation } from "../src/adaptateurs/navigateur/passation.ts";
 import { monCombat } from "../src/adaptateurs/navigateur/mon-combat.ts";
 import { combatDuSujet } from "../src/adaptateurs/navigateur/combat-du-sujet.ts";
 import { defiDuSujet } from "../src/adaptateurs/navigateur/defi-du-sujet.ts";
@@ -972,6 +973,16 @@ desQueLeCorpsEstLa(() => {
   } catch {
     //  Le formulaire ne s'est pas posé : la page de réponse reste
     //  celle du forum, entière. On ne prive personne d'écrire.
+  }
+  //  LE TEXTE ÉCRIT DANS LE CARNET, POSÉ ICI. Synchrone, ne demande
+  //  rien au réseau, et ne fait rien du tout s'il n'y a pas de
+  //  passation qui attend cette page. Il part AVANT la barre d'actions
+  //  pour que le compte de mots et les boutons voient le texte posé.
+  try {
+    poserLaPassation({ doc: document, adresse: location.href });
+  } catch {
+    //  Le texte n'a pas été posé : il est aussi dans le presse-papiers,
+    //  et le carnet le dit. La page du forum reste entière.
   }
   poserLaBarre().catch(() => {});
   poserLeModule().catch(() => {});
