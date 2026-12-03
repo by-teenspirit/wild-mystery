@@ -40,7 +40,7 @@ const page = `<!doctype html><html lang="fr" id="min-width"><head><meta charset=
 <style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style></head>
 <body id="modernbb">
 <div id="page-body">
-<div class="post"><div class="postbody"><div class="content">
+<div class="post post--9001"><div class="postbody"><div class="content">
 <p>Un message, parce qu'un réglage de lisibilité se mesure sur du texte
 lu et pas sur un bloc vide.</p>
 <p>Un second paragraphe, pour l'écart entre deux.</p>

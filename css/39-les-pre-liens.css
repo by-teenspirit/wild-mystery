@@ -85,6 +85,7 @@
     ils n'ont rien à montrer. Les cacher est le travail de la feuille,
     pas celui du gabarit. */
 #modernbb .wmp wmp-modele,
+#modernbb .wmp wmp-colonnes,
 #modernbb .wmp wmp-h-mode,
 #modernbb .wmp .wmp__adresse {
   display: none;
@@ -105,10 +106,43 @@
   line-height: var(--wm-interligne-titre, 1.1);
 }
 
+/*  ── LE SOUS-TITRE SE LIT COMME UN SOUS-TITRE ─────────────────────
+
+    « Affiche mieux le sous-titre. » — 3 décembre, sur t1024.
+
+    Il était en 11,5 px, dans la police et la couleur grise du corps
+    du texte, collé sous un titre de 25 px en Fraunces. Mesuré : rien
+    ne le rattachait au titre, et rien ne le distinguait de la
+    première phrase du pré-lien. Il passait pour du texte perdu entre
+    deux blocs.
+
+    IL PREND LA POLICE DU TITRE, EN ITALIQUE. C'est le couple de la
+    page d'une zone et de la carte d'un sujet : le même œil, une
+    graisse de moins, l'italique pour dire « ceci commente ce qui est
+    au-dessus ». Pas de capitales — « huit ans à l'époque, vingt-deux
+    aujourd'hui » est une phrase, et une phrase en capitales crie. */
 #modernbb .wmp__soustitre {
-  margin-top: var(--wm-espace-6, 6px);
-  color: var(--wm-texte-pale, #69564c);
-  font-size: var(--wm-taille-petit, 11.5px);
+  margin-top: var(--wm-espace-4, 4px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-style: italic;
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-normale, 400);
+  line-height: 1.35;
+}
+
+/*  UN SOUS-TITRE VIDE NE LAISSE PAS DE LIGNE BLANCHE sous le titre :
+    le champ est au choix, « on donne un titre au pré-lien (au
+    choix) », et son sous-titre encore plus. */
+#modernbb .wmp__soustitre:has(> :empty) {
+  display: none;
+}
+
+/*  DANS LE FORMULAIRE IL RESTE, comme la pastille de crédit : c'est
+    là qu'on l'écrit, et un champ caché ne se clique pas. */
+#modernbb .wmp-form .wmp__soustitre {
+  display: block;
 }
 
 /* ── 3 · le cadre d'une image ─────────────────────────────────────── */
@@ -231,9 +265,52 @@
     présentation, et elle vaut ici pour la même raison : le gabarit
     doit se lire même quand il n'est pas rempli, sinon on ne sait pas
     ce qu'on est censé écrire. */
+/*  ── L'ÉTIQUETTE, SON DEUX-POINTS, ET SA VALEUR EN FACE ───────────
+
+    « L'écart entre le champ et le contenu du champ est bizarre. Mets
+    plutôt un after après le champ et rapproche le contenu du champ.
+    Il est possible ici que les membres remplissent aussi ces
+    informations avec un long texte. Adapte. » — 3 décembre.
+
+    TROIS CHOSES, ET LA TROISIÈME EST CELLE QUI SE VOIT LE MOINS.
+
+    1. L'ÉCART. Onze pixels mesurés sur le forum entre « ÂGE » et
+       « 21 ans » : une marge de huit sur l'étiquette plus une espace
+       écrite dans le balisage. L'espace est partie du balisage, la
+       marge devient un `gap` de quatre.
+
+    2. LE DEUX-POINTS. Sans lui, deux bouts de texte côte à côte ne
+       disent pas que l'un nomme l'autre — l'étiquette n'est qu'un
+       mot plus petit. Espace fine insécable devant, comme le veut le
+       français, et il vit dans la feuille parce que c'est de la
+       ponctuation de mise en page : il ne part pas dans le message,
+       donc il ne se relit pas comme une valeur.
+
+    3. LE TEXTE LONG. En ligne, un métier de trois lignes repassait
+       SOUS l'étiquette à partir de la deuxième ligne, et la colonne
+       de texte changeait de bord en cours de route. En flex, la
+       valeur tient sa propre colonne : elle s'aligne sur elle-même,
+       quelle que soit sa longueur. `min-width: 0` est ce qui lui
+       permet de se replier au lieu d'élargir la carte. */
 #modernbb .wmp__info {
+  display: flex;
+  gap: var(--wm-espace-4, 4px);
+  align-items: baseline;
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: 1.5;
+}
+
+#modernbb .wmp__info > y {
+  flex: 0 0 auto;
+}
+
+#modernbb .wmp__info > y::after {
+  content: " :";
+}
+
+#modernbb .wmp__info > :not(y) {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 #modernbb .wmp__info > y,
@@ -246,9 +323,6 @@
   text-transform: uppercase;
 }
 
-#modernbb .wmp__info > y {
-  margin-right: var(--wm-espace-8, 8px);
-}
 
 /*  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ────────────────
 
@@ -259,16 +333,17 @@
     Il rejoint la carte d'identité, en dernier, mais il ne se range
     pas comme les six autres : une étiquette à gauche et deux lignes à
     droite feraient une colonne de texte de six mots de large. Son
-    étiquette passe donc AU-DESSUS, et il prend la largeur. */
+    étiquette passe donc AU-DESSUS, et il prend la largeur.
+
+    EN COLONNE PLUTÔT QU'EN BLOC : la ligne est maintenant un flex, et
+    `display: block` sur l'étiquette n'y changerait plus rien — c'est
+    la direction du conteneur qui décide. */
 #modernbb .wmp__info--large {
+  flex-direction: column;
+  align-items: stretch;
   margin-top: var(--wm-espace-6, 6px);
   padding-top: var(--wm-espace-10, 10px);
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
-}
-
-#modernbb .wmp__info--large > y {
-  display: block;
-  margin: 0 0 var(--wm-espace-4, 4px);
 }
 
 /* ── 5 · les attentes ─────────────────────────────────────────────── */
@@ -288,8 +363,26 @@
 
 /* ── 6 · l'histoire ───────────────────────────────────────────────── */
 
+/*  ── ELLE A SA CARTE, COMME SES DEUX VOISINES ─────────────────────
+
+    « Son histoire : pourquoi y'a aucun habillage ? » — 3 décembre.
+
+    Elle avait raison, et c'était visible sur t1024 : la carte
+    d'identité a son fond et son filet, les attentes ont leur fond
+    sableux, les blocs de lien ont chacun le leur — et l'histoire,
+    entre les deux, n'était qu'un bandeau suivi de texte nu sur le
+    fond du pré-lien. Trois blocs habillés et un trou au milieu.
+
+    `fond-surface` SUR `fond-surface-haute`, le même couple que la
+    carte d'identité : le pré-lien entier porte la surface haute, ses
+    blocs posent la surface normale dessus. */
 #modernbb .wmp__histoire {
+  box-sizing: border-box;
   margin: 0 0 var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
 /*  LE PAVÉ GARDE LES PARAGRAPHES DU JOUEUR. Les sauts de ligne sont
@@ -360,15 +453,35 @@
     `minmax(420px, …)` donne les deux colonnes quand elles sont
     confortables et une seule sinon ; `max-width` empêche une
     troisième de se glisser sur un très large écran. */
+/*  ── ET C'EST L'AUTEUR QUI CHOISIT, PLUS LA LARGEUR ───────────────
+
+    « Afficher les liens de la même manière qu'on les édite : en
+    colonne. Proposer l'affichage en ligne, en 2 colonnes, en 3
+    colonnes. » — 3 décembre.
+
+    La grille était en `auto-fill, minmax(min(420px, 100%), 1fr))` :
+    elle décidait seule, et sur le message large de t1024 — 758 px
+    mesurés — elle rendait une seule colonne parce que deux fois 420
+    n'y tiennent pas. Le résultat était le bon par accident, et il
+    aurait changé le jour où le forum s'élargit.
+
+    TROIS CLASSES, ET `minmax(0, 1fr)` DANS LES TROIS. `1fr` seul vaut
+    `minmax(auto, 1fr)` : une colonne qui refuse de descendre sous la
+    taille de son contenu, donc une grille qui déborde dès qu'un nom
+    est long. C'est le `min-width: 0` de la grille. */
 #modernbb .wmp__liens {
   display: grid;
-  /*  `min(420px, 100%)` ET PAS `420px` : une colonne minimale plus
-      large que la page déborde, et c'est ce qui se passait à 390. Le
-      `min()` rend la colonne aussi large que la page quand la page
-      est plus étroite que la colonne voulue. */
-  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wm-espace-14, 14px);
   margin: 0 0 var(--wm-espace-18, 18px);
+}
+
+#modernbb .wmp__liens--c2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wmp__liens--c3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 #modernbb .wmp__bandeau {
@@ -390,12 +503,35 @@
     140 PX, PARCE QU'UNE DESCRIPTION A BESOIN DE QUATRE LIGNES pour
     dire quelque chose, et qu'une image de 140 reste une vignette. */
 #modernbb .wmp__lien {
+  /*  ── LA VIGNETTE DONNE LA HAUTEUR, ET ELLE EST UN JETON LOCAL ───
+
+      Le bloc ne porte plus `height: 140px`. Sa hauteur est celle de
+      ses deux colonnes — l'image et le texte — qui prennent toutes
+      les deux `--wmp-vignette`, plus le rembourrage. Une seule
+      valeur à changer pour changer le bloc, et la contrainte « le
+      bloc n'est pas plus haut que l'image » devient vraie par
+      construction au lieu d'être vraie par coïncidence de deux
+      chiffres écrits à deux endroits.
+
+      C'EST CE QUI PERMET LES TROIS COLONNES. Un bloc ne peut pas
+      interroger sa propre largeur : `container-type` fait de lui un
+      conteneur pour ses DESCENDANTS, et une règle `@container` qui
+      le viserait lui-même chercherait un conteneur plus haut. En
+      posant le jeton sur ses enfants, la requête les atteint, et la
+      hauteur du bloc suit d'elle-même. Mesuré : à trois colonnes
+      dans un message de 758 px, la vignette passait bien à 88 et le
+      bloc restait à 140. */
+  --wmp-vignette: 116px;
+
   display: flex;
   position: relative;
+  /*  LA MESURE EST CELLE DU BLOC ET NON DE L'ÉCRAN : le nombre de
+      colonnes est un choix de l'auteur, et la largeur d'un message
+      de forum ne suit pas celle de l'écran. */
+  container-type: inline-size;
   gap: var(--wm-espace-14, 14px);
   align-items: stretch;
   box-sizing: border-box;
-  height: 140px;
   padding: var(--wm-espace-12, 12px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
@@ -404,8 +540,32 @@
 
 #modernbb .wmp__cadre--lien {
   flex: 0 0 auto;
-  width: 116px;
-  height: 116px;
+  width: var(--wmp-vignette, 116px);
+  height: var(--wmp-vignette, 116px);
+}
+
+/*  ── EN COLONNE ÉTROITE, LE BLOC ENTIER RÉTRÉCIT ──────────────────
+
+    « CE BLOC NE DOIT PAS ÊTRE PLUS HAUT QUE L'IMAGE. » La règle vaut
+    aussi à trois colonnes, et c'est pour ça que la hauteur descend
+    AVEC l'image et pas seulement l'image : garder 140 px de haut
+    avec une vignette de 64 ferait exactement le bloc qu'elle refuse.
+
+    LES DEUX CHIFFRES VONT ENSEMBLE : hauteur = image + les deux fois
+    douze pixels de rembourrage. Trois colonnes dans un message de
+    758 px donnent des blocs de 243 px, donc le second palier — une
+    vignette de 64 et un bloc de 88. C'est un trombinoscope, et c'est
+    précisément ce à quoi servent trois colonnes. */
+@container (max-width: 330px) {
+  #modernbb .wmp__lien > * {
+    --wmp-vignette: 88px;
+  }
+}
+
+@container (max-width: 250px) {
+  #modernbb .wmp__lien > * {
+    --wmp-vignette: 64px;
+  }
 }
 
 /*  « Carrée ou ronde », et c'est la seule différence entre les deux
@@ -418,6 +578,10 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
+  /*  LA MÊME HAUTEUR QUE LA VIGNETTE, et c'est elle qui tient la
+      promesse : sans plafond, la colonne de texte grandirait avec sa
+      description et le bloc redeviendrait plus haut que son image. */
+  height: var(--wmp-vignette, 116px);
   min-width: 0;
   /*  `min-height: 0` SUR UN ENFANT DE FLEX QUI DOIT DÉFILER : sans
       lui, la boîte grandit avec son contenu au lieu de le faire
@@ -489,15 +653,19 @@
     height: 260px;
   }
 
-  /*  LE BLOC DE LIEN GARDE SA RÈGLE — il n'est pas plus haut que son
-      image — mais l'image rétrécit avec lui. */
-  #modernbb .wmp__lien {
-    height: 116px;
+  /*  DEUX OU TROIS COLONNES REDEVIENNENT UNE. Le choix de l'auteur
+      vaut pour un message lu sur un écran ; sur 390 pixels, trois
+      colonnes ne sont pas trois colonnes, ce sont trois fentes. */
+  #modernbb .wmp__liens--c2,
+  #modernbb .wmp__liens--c3 {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  #modernbb .wmp__cadre--lien {
-    width: 92px;
-    height: 92px;
+  /*  LE BLOC DE LIEN GARDE SA RÈGLE — il n'est pas plus haut que son
+      image — mais l'image rétrécit avec lui, et la hauteur suit
+      d'elle-même puisque c'est la vignette qui la donne. */
+  #modernbb .wmp__lien {
+    --wmp-vignette: 92px;
   }
 
   /*  LA DATE D'UN MOMENT PASSE AU-DESSUS : 110 px de date plus un
@@ -682,6 +850,35 @@
 #modernbb .wmp-form__bouton:focus-visible {
   border-color: var(--wm-accent-primaire, #275e7a);
   color: var(--wm-accent-fort, #1f5470);
+}
+
+/*  ── CELUI QUI EST CHOISI ─────────────────────────────────────────
+
+    Le choix des colonnes est un réglage à trois états : sans marque,
+    les trois boutons se ressemblent et on ne sait pas lequel est en
+    cours. Même traitement que les deux onglets du modèle, et pour la
+    même raison — c'est la demande du 3 décembre, « soit lequel est
+    sélectionné ». */
+#modernbb .wmp-form__bouton[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wmp-form__bouton[aria-pressed="true"]:hover,
+#modernbb .wmp-form__bouton[aria-pressed="true"]:focus-visible {
+  border-color: transparent;
+  background: var(--wm-accent-fort, #1f5470);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  LA RANGÉE DES COLONNES TRAVERSE LA GRILLE. Sans ça elle
+    occuperait la première cellule et le premier bloc de lien
+    descendrait d'une rangée pour rien. C'est la règle du bandeau. */
+#modernbb .wmp-form__outils--colonnes {
+  grid-column: 1 / -1;
+  margin-top: calc(-1 * var(--wm-espace-6, 6px));
+  margin-bottom: 0;
 }
 
 #modernbb .wmp-form__bouton--danger {

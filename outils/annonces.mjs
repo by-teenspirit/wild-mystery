@@ -88,7 +88,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
   .essai { margin: 0 auto; max-width: 820px; }
   .essai > h1 { font: 700 12px/1.3 monospace; color: var(--wm-texte-doux); }
 </style></head>
-<body id="modernbb"><div id="page-body"><div class="post"><div class="postbody">
+<body id="modernbb"><div id="page-body"><div class="post post--9001"><div class="postbody">
 <div class="content">
 ${
   modeles.map((m) =>

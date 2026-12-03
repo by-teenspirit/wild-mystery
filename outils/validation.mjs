@@ -90,7 +90,7 @@ const pageDuSujet = ({ niveau = 1, section = "/f49-presentations-validees", fich
   <li><a href="/f49-presentations-validees">Présentations validées</a></li>
   <li><a href="/f99-missions">Missions</a></li>
 </ul></div>
-<div class="post" id="p15735">
+<div class="post post--9001" id="p15735">
   <div class="postprofile"><div class="postprofile-name"><a href="/u4-jake">Jake Dalziel</a></div></div>
   <!--  L'ENVELOPPE EST VOLONTAIRE : Forumactif entoure le message
         RENDU d'un <div> de plus, relevé sur t1017.  -->

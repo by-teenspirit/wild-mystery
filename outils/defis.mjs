@@ -91,7 +91,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
   body { background: var(--wm-fond-page); padding: 24px; }
   .essai { margin: 0 auto 48px; max-width: 900px; }
 </style></head>
-<body id="modernbb"><div id="page-body"><div class="post"><div class="postbody">
+<body id="modernbb"><div id="page-body"><div class="post post--9001"><div class="postbody">
 <div class="content">
 ${sujets.map((s) => `<div class="essai" data-sujet="${s.nom}">${s.html}</div>`).join("\n")}
 </div></div></div></div></body></html>`;

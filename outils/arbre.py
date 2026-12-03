@@ -134,9 +134,26 @@ def e(t):
     return html.escape(str(t or ""), quote=True)
 
 
-def perle(x, y, texte, genre, clef, grosse=False):
+def perle(x, y, texte, genre, clef, grosse=False, maison=None):
+    """Une perle de l'arbre.
+
+    ── LA MAISON MANQUAIT, ET AVEC ELLE TOUTES LES COULEURS ────────
+
+    La feuille `33-arbre` colore les perles par `[data-wm-maison]` —
+    six règles, une par maison — et le gabarit ne posait que
+    `data-wm-genre` et `data-wm-etape`. Les six branches sortaient
+    donc toutes dans la même craie : un arbre en noir et blanc où
+    rien ne distingue hardi de doux.
+
+    Trouvé le 3 décembre, et seulement parce que le harnais de
+    l'arbre a recommencé à charger la feuille : tant qu'il ne la
+    chargeait pas, il disait « les quatre genres se ressemblent »
+    sans pouvoir dire pourquoi.
+    """
+    attr_maison = "" if maison is None else f' data-wm-maison="{e(maison)}"'
     return (
         f'      <g class="wm-paliers__perle" data-wm-genre="{e(genre)}"'
+        f'{attr_maison}'
         f' data-wm-etape="{e(clef)}">\n'
         f'        <circle cx="{x:.1f}" cy="{y:.1f}" r="{PORTE if grosse else PERLE}" />\n'
         f'        <text x="{x:.1f}" y="{y:.1f}">{e(texte)}</text>\n'
@@ -165,7 +182,7 @@ def etage(d, palier, y0, y1, bord0):
             f' d="{trace}" />\n'
         )
         for (x, y), o in zip(points, siens):
-            perles.append(perle(x, y, "", o["genre"], o["clef"]))
+            perles.append(perle(x, y, "", o["genre"], o["clef"], maison=b["clef"]))
         #  LE NOM DE LA MAISON EST AU VENTRE DE SON RAYON, décalé vers
         #  l'extérieur : posé dessus, il recouvrirait une perle.
         noms.append(

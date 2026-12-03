@@ -66,7 +66,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
       tenir, pas à celle d'un écran de développement. */
   .essai { width: 586px; margin: 0 auto 48px; }
 </style></head>
-<body id="modernbb"><div id="page-body"><div class="post"><div class="postbody">
+<body id="modernbb"><div id="page-body"><div class="post post--9001"><div class="postbody">
 <div class="content">
 <div class="essai" data-m="postes">${postes}</div>
 <div class="essai" data-m="lexique">${lexique}</div>

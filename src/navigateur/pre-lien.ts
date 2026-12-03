@@ -141,6 +141,43 @@ export function personneVide(): Personne {
 
 export type Modele = "classique" | "groupe";
 
+/** Combien de blocs de lien par rangée.
+ *
+ *  ── POURQUOI C'EST UN CHOIX ET PLUS UN CALCUL ──────────────────────
+ *
+ *  « Afficher les liens de la même manière qu'on les édite : en
+ *  colonne. Proposer l'affichage en ligne, en 2 colonnes, en 3
+ *  colonnes. » — 3 décembre.
+ *
+ *  La grille était en `auto-fill` : elle décidait toute seule, d'après
+ *  la largeur du message. Deux colonnes sur un écran large, une sur un
+ *  portable, et rien à dire. Mais le nombre de colonnes dépend de ce
+ *  qu'on écrit DEDANS, pas de la largeur : trois liens de deux lignes
+ *  tiennent à trois de front, deux liens de dix lignes n'en veulent
+ *  qu'un. C'est l'auteur qui sait, donc c'est lui qui le dit.
+ *
+ *  ELLE SE GARDE DANS LE MESSAGE, comme le modèle et le mode de
+ *  l'histoire, et pour la même raison : sinon un pré-lien rouvert
+ *  changerait de forme.
+ *
+ *  CE SERA LE MÊME RÉGLAGE POUR LA FICHE DE LIENS — « proposer un
+ *  affichage des lignes en 1 par colonne, 2 par colonne, 3 par
+ *  colonnes ». Il est écrit une fois, ici. */
+export type Colonnes = 1 | 2 | 3;
+
+export const COLONNES: readonly Colonnes[] = [1, 2, 3];
+
+/** Le nombre de colonnes relu dans le message.
+ *
+ *  UN MESSAGE SANS LA BALISE REND 1, et c'est le bon défaut à deux
+ *  titres : c'est ce qu'elle demande (« les afficher de la même
+ *  manière qu'on les édite : en colonne »), et c'est ce qui rend
+ *  lisible un pré-lien écrit avant que le réglage existe. */
+export function lireColonnes(x: string): Colonnes {
+  const n = Number(x.trim());
+  return n === 2 || n === 3 ? n : 1;
+}
+
 export type PreLien = {
   readonly modele: Modele;
   /** « On donne un titre au pré-lien (au choix). » */
@@ -160,6 +197,8 @@ export type PreLien = {
   readonly histoire: Histoire;
   /** Les liens du classique, les personnages du groupe. */
   readonly personnes: readonly Personne[];
+  /** Combien par rangée. « En ligne, en 2 colonnes, en 3 colonnes. » */
+  readonly colonnes: Colonnes;
   /** « Un bloc pour que le créateur du pré-lien puisse écrire ses
    *  attentes. » */
   readonly attentes: string;
@@ -180,6 +219,9 @@ export function preLienVide(modele: Modele = "classique"): PreLien {
     //  « ajouter » demande de deviner à quoi ressemble ce qu'on
     //  ajoute.
     personnes: [personneVide()],
+    //  UNE SEULE COLONNE AU DÉPART : « afficher les liens de la même
+    //  manière qu'on les édite : en colonne ».
+    colonnes: 1,
     attentes: "",
   };
 }
@@ -273,13 +315,24 @@ function lireTous(html: string, clef: string): readonly string[] {
  *  tous les `wmp-p-nom` puis tous les `wmp-p-intitule` et les apparier
  *  par rang casse dès qu'un bloc n'a pas de nom. Le conteneur, lui,
  *  est toujours là. */
+/*  ── LA CLASSE EST ENTIÈRE, PAS UN PRÉFIXE ─────────────────────────
+
+    Le motif disait `wmp__lien[^"]*`, et il attrapait AUSSI le
+    conteneur `<div class="wmp__liens">` : « wmp__lien » suivi de
+    « s ». Le premier découpage rendait donc le bandeau collé au
+    premier bloc.
+
+    ÇA MARCHAIT PAR ACCIDENT : `lire` prend la première valeur
+    trouvée, et dans ce bloc fusionné la première valeur était bien
+    celle du premier lien. Le jour où le conteneur porte sa classe de
+    colonnes — `wmp__liens wmp__liens--c2` — l'accident tient
+    toujours, et c'est précisément le genre de chose qui cède sans
+    prévenir. Le motif exige maintenant la classe entière. */
+const UN_BLOC_DE_LIEN = /<div class="wmp__lien(?: [^"]*)?">([\s\S]*?)<\/div><!--\/lien-->/g;
+
 function blocsDePersonne(html: string): readonly string[] {
   const out: string[] = [];
-  for (
-    const m of html.matchAll(/<div class="wmp__lien[^"]*">([\s\S]*?)<\/div><!--\/lien-->/g)
-  ) {
-    out.push(m[1]);
-  }
+  for (const m of html.matchAll(new RegExp(UN_BLOC_DE_LIEN))) out.push(m[1]);
   return out;
 }
 
@@ -347,7 +400,7 @@ function personneEnHtml(p: Personne, pourEcrire: boolean): string {
     `</div><!--/lien-->`;
 }
 
-function histoireEnHtml(h: Histoire, pourEcrire: boolean): string {
+function histoireEnHtml(h: Histoire, modele: Modele, pourEcrire: boolean): string {
   //  LE MODE EST ÉCRIT, PAS DEVINÉ. Une chronologie d'un seul moment
   //  ressemble à un pavé, et un pavé qui commence par une date
   //  ressemble à une chronologie : deviner ferait changer de forme un
@@ -357,7 +410,17 @@ function histoireEnHtml(h: Histoire, pourEcrire: boolean): string {
   //  présentation pour ce bloc ? » — 3 décembre. Les liens avaient le
   //  leur, les attentes aussi ; l'histoire commençait par du texte nu
   //  entre deux blocs titrés, et on ne savait pas ce qu'on lisait.
-  const bandeau = `<div class="wmp__bandeau">SON HISTOIRE</div>`;
+  //  ── ET UN GROUPE N'A PAS D'HISTOIRE, IL A UNE DESCRIPTION ────────
+  //
+  //  « Ne mets pas son histoire mais description du groupe plutôt. »
+  //  — 3 décembre. Le bloc est le même — un pavé ou une chronologie —
+  //  mais le mot change ce qu'on y écrit : sous « son histoire » on
+  //  raconte une vie, sous « description du groupe » on dit ce qu'est
+  //  le groupe. C'est le même partage que le bandeau des blocs, qui
+  //  dit « les liens » ou « les personnages ».
+  const bandeau = `<div class="wmp__bandeau">${
+    modele === "groupe" ? "DESCRIPTION DU GROUPE" : "SON HISTOIRE"
+  }</div>`;
   if (h.mode === "pave") {
     return `<div class="wmp__histoire wmp__histoire--pave">` +
       bandeau +
@@ -404,6 +467,9 @@ export function publier(p: PreLien, r: Rendu = {}): string {
   //  l'histoire : c'est lui qui dit ce qui s'affiche, et le deviner
   //  ferait changer de forme un pré-lien qu'on rouvre.
   bouts.push(`<wmp-modele>${p.modele}</wmp-modele>`);
+  //  LES COLONNES AUSSI, pour la même raison, et au même endroit : ce
+  //  qui décide de la mise en page se garde dans le message.
+  bouts.push(`<wmp-colonnes>${p.colonnes}</wmp-colonnes>`);
   bouts.push(
     `<div class="wmp__tete">` +
       `<div class="wmp__titre">${b("titre", p.titre)}</div>` +
@@ -432,8 +498,23 @@ export function publier(p: PreLien, r: Rendu = {}): string {
         `</div>` +
         `<div class="wmp__infos">` +
         `<div class="wmp__bandeau">SES INFORMATIONS</div>` +
+        //  ── PAS D'ESPACE ENTRE L'ÉTIQUETTE ET LA VALEUR ────────────
+        //
+        //  « L'écart entre le champ et le contenu du champ est
+        //  bizarre. Mets plutôt un after après le champ et rapproche
+        //  le contenu du champ. » — 3 décembre.
+        //
+        //  L'écart était fait de DEUX choses qui s'ajoutaient : une
+        //  marge de huit pixels sur l'étiquette, et une espace écrite
+        //  ici, dans le balisage. Onze pixels mesurés sur le forum
+        //  entre « ÂGE » et « 21 ans », sans rien pour dire que l'un
+        //  nomme l'autre.
+        //
+        //  L'ESPACE PART, le deux-points arrive dans la feuille, et
+        //  la ligne se range en flex : une valeur longue tient alors
+        //  sa propre colonne au lieu de repasser sous l'étiquette.
         IDENTITE.map((c) =>
-          `<div class="wmp__info"><y>${c.etiquette}</y> ` +
+          `<div class="wmp__info"><y>${c.etiquette}</y>` +
           `${b(c.clef, p.identite[c.clef] ?? "")}</div>`
         ).join("") +
         //  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ──────────
@@ -446,7 +527,7 @@ export function publier(p: PreLien, r: Rendu = {}): string {
         //  idées. Il rentre dans la carte d'identité, en dernier et
         //  sur toute sa largeur, parce qu'il se lit en lignes et pas
         //  en mots.
-        `<div class="wmp__info wmp__info--large"><y>${"Caractère"}</y> ${
+        `<div class="wmp__info wmp__info--large"><y>${"Caractère"}</y>${
           b("caractere", p.caractere)
         }</div>` +
         `</div>` +
@@ -454,15 +535,19 @@ export function publier(p: PreLien, r: Rendu = {}): string {
     );
   }
 
-  bouts.push(histoireEnHtml(p.histoire, ecrire));
+  bouts.push(histoireEnHtml(p.histoire, p.modele, ecrire));
 
   //  ── LES BLOCS DE LIEN ───────────────────────────────────────────
   //
   //  Le même bloc dans les deux modèles, et seul le bandeau change :
   //  ce sont « ses liens avec plusieurs joueurs » d'un côté, « les
   //  différents personnages » de l'autre.
+  //  LE NOMBRE DE COLONNES EST UNE CLASSE, pas un style en ligne :
+  //  Forumactif garde les deux, mais une classe se relit, se surcharge
+  //  dans la feuille, et change au téléphone — trois colonnes sur 390
+  //  pixels ne sont pas trois colonnes, quoi qu'on ait choisi.
   bouts.push(
-    `<div class="wmp__liens">` +
+    `<div class="wmp__liens wmp__liens--c${p.colonnes}">` +
       `<div class="wmp__bandeau">${
         p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"
       }</div>` +
@@ -542,6 +627,7 @@ export function lirePreLien(html: string): PreLien {
     //  AU MOINS UN BLOC, toujours : un pré-lien relu sans aucun lien
     //  rouvrirait un formulaire sans rien à remplir.
     personnes: personnes.length === 0 ? [personneVide()] : personnes,
+    colonnes: lireColonnes(lire(html, "colonnes")),
     attentes: lire(html, "attentes"),
   };
 }
@@ -550,9 +636,7 @@ export function lirePreLien(html: string): PreLien {
  *  classe de forme. */
 function blocsDePersonneEntiers(html: string): readonly string[] {
   const out: string[] = [];
-  for (const m of html.matchAll(/<div class="wmp__lien[^"]*">[\s\S]*?<\/div><!--\/lien-->/g)) {
-    out.push(m[0]);
-  }
+  for (const m of html.matchAll(new RegExp(UN_BLOC_DE_LIEN))) out.push(m[0]);
   return out;
 }
 

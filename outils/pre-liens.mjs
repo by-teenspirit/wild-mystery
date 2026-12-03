@@ -56,13 +56,24 @@ const LONGUE = Array.from(
   (_, i) => `Ligne ${i + 1} de la description, assez longue pour occuper la largeur du bloc.`,
 ).join(" ");
 
-const CLASSIQUE = publier({
+/*  UNE INFORMATION LONGUE, parce que c'est le cas qu'elle annonce :
+    « il est possible ici que les membres remplissent aussi ces
+    informations avec un long texte. Adapte. » Une ligne courte ne
+    dirait pas si la valeur garde sa colonne. */
+const LONG_METIER =
+  "sans emploi déclaré, mais il répare des moteurs de bateau sur le port " +
+  "d'Amarée depuis ses dix-sept ans, au noir et pour trois fois rien";
+
+const LE_CLASSIQUE = {
   ...preLienVide("classique"),
   titre: "L'enfant de 2021",
   sousTitre: "huit ans à l'époque, vingt-deux aujourd'hui",
   avatar: PIXEL,
   avatarCredit: "@moonlightsdream",
-  identite: Object.fromEntries(IDENTITE.map((c) => [c.clef, c.invite])),
+  identite: {
+    ...Object.fromEntries(IDENTITE.map((c) => [c.clef, c.invite])),
+    "i-metier": LONG_METIER,
+  },
   caractere: "Méfiant, poli, et tenace.",
   histoire: { mode: "pave", texte: "Un pavé.\n\nAvec un blanc au milieu." },
   personnes: [
@@ -93,7 +104,16 @@ const CLASSIQUE = publier({
     },
   ],
   attentes: "Quelqu'un qui n'a pas d'avis tranché sur l'affaire.",
-});
+};
+
+const CLASSIQUE = publier(LE_CLASSIQUE);
+
+//  LES TROIS CHOIX DE COLONNES, PUBLIÉS CÔTE À CÔTE : « proposer
+//  l'affichage en ligne, en 2 colonnes, en 3 colonnes ». Trois n'est
+//  pas deux plus un : c'est là que la colonne de texte se strangule,
+//  et c'est là qu'il faut mesurer.
+const DEUX = publier({ ...LE_CLASSIQUE, colonnes: 2 });
+const TROIS = publier({ ...LE_CLASSIQUE, colonnes: 3 });
 
 const GROUPE = publier({
   ...preLienVide("groupe"),
@@ -132,10 +152,23 @@ const PAGE = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/jetons.css"><link rel="stylesheet" href="/wild-mystery.css">
 <style>html,body{margin:0}.sujet{max-width:1000px;margin:0 auto}</style>
 </head><body id="modernbb">
-<div class="sujet"><div class="post"><div class="postbody"><div class="content">
+<!-- « post--1024 » ET PAS « post » TOUT SEUL. Un message réel du
+     forum porte l'identifiant de son message dans sa classe, et le
+     § 17 de « 06-ecrire » habille
+     « div.post:not([class*=post--]) » — c'est-à-dire la
+     PRÉVISUALISATION et la revue du sujet, qui n'ont pas cet
+     identifiant. Un décor en « post » nu faisait donc mesurer un
+     pré-lien posé dans un aperçu, dont la règle « color: inherit »
+     aplatissait toutes les couleurs. C'est ce qui a fait sortir le
+     sous-titre en couleur de corps. -->
+<div class="sujet"><div class="post post--1024"><div class="postbody"><div class="content">
 <div id="classique">${CLASSIQUE}</div>
 <hr>
 <div id="groupe">${GROUPE}</div>
+<hr>
+<div id="deux">${DEUX}</div>
+<hr>
+<div id="trois">${TROIS}</div>
 </div></div></div></div>
 
 <!-- LA PAGE DE RÉPONSE : le formulaire se pose devant #postingbox et
@@ -184,8 +217,12 @@ await p.waitForTimeout(150);
 
 // ── 1 · LA RÈGLE DU BLOC DE LIEN ────────────────────────────────────
 console.log("\n── le bloc de lien ──");
+//  ON NE MESURE ICI QUE LES PRÉ-LIENS EN UNE COLONNE : les variantes
+//  à deux et trois colonnes ont leur propre section, avec leurs
+//  propres chiffres — un bloc de 243 px n'a pas la vignette d'un bloc
+//  de 758.
 const liens = await p.evaluate(() =>
-  [...document.querySelectorAll(".wmp__lien")].map((b) => {
+  [...document.querySelectorAll("#classique .wmp__lien, #groupe .wmp__lien")].map((b) => {
     const img = b.querySelector(".wmp__cadre--lien");
     const d = b.querySelector(".wmp__lien-description");
     const r = (e) => (e === null ? null : Math.round(e.getBoundingClientRect().height));
@@ -289,11 +326,194 @@ ok(
   modeles,
 );
 
+// ── 2 bis · LES RETOURS DU 3 DÉCEMBRE AU SOIR, SUR t1024 ET t1025 ───
+console.log("\n── le sous-titre, l'écart du champ, l'habillage ──");
+const retours = await p.evaluate(() => {
+  const g = (s) => {
+    const e = document.querySelector(s);
+    if (e === null) return null;
+    const st = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    return {
+      police: st.fontFamily,
+      style: st.fontStyle,
+      taille: st.fontSize,
+      couleur: st.color,
+      fond: st.backgroundColor,
+      bord: st.borderTopWidth,
+      remplissage: st.paddingTop,
+      x: Math.round(r.x),
+      droite: Math.round(r.right),
+      bas: Math.round(r.bottom),
+      haut: Math.round(r.y),
+      largeur: Math.round(r.width),
+    };
+  };
+  const info = document.querySelector("#classique .wmp__info");
+  const etiquette = info.querySelector("y");
+  const valeur = info.querySelector(":not(y)");
+  //  LA VALEUR LONGUE : c'est elle qui dit si la colonne tient.
+  //
+  //  LE CARACTÈRE EST À PART, et il doit l'être : son étiquette passe
+  //  AU-DESSUS — « le caractère va avec le reste des infos, mais
+  //  propose un champ plus haut » — donc sa valeur ne se mesure pas
+  //  en face de son étiquette. Le premier jet de ce contrôle l'a
+  //  compté avec les autres et a lu un écart de −664.
+  const lignes = [...document.querySelectorAll("#classique .wmp__info")]
+    .filter((d) => !d.classList.contains("wmp__info--large"))
+    .map((d) => {
+      const y = d.querySelector("y").getBoundingClientRect();
+      const v = d.querySelector(":not(y)").getBoundingClientRect();
+      return {
+        ecart: Math.round(v.x - y.right),
+        //  UNE VALEUR SUR PLUSIEURS LIGNES RESTE DANS SA COLONNE :
+        //  elle commence À DROITE de son étiquette, et sa deuxième
+        //  ligne aussi — c'est sa largeur qui le dit, puisqu'une
+        //  valeur repassée sous l'étiquette serait aussi large que la
+        //  carte.
+        hauteurValeur: Math.round(v.height),
+        largeurValeur: Math.round(v.width),
+        aDroite: v.x > y.x,
+      };
+    });
+  const carte = Math.round(
+    document.querySelector("#classique .wmp__infos").getBoundingClientRect().width,
+  );
+  return {
+    soustitre: g("#classique .wmp__soustitre"),
+    titre: g("#classique .wmp__titre"),
+    pave: g("#classique .wmp__pave"),
+    histoire: g("#classique .wmp__histoire"),
+    preLien: g("#classique .wmp"),
+    infos: g("#classique .wmp__infos"),
+    //  LE DEUX-POINTS EST DANS LA FEUILLE, donc il se lit sur le
+    //  pseudo-élément et PAS dans le texte du message.
+    apres: getComputedStyle(etiquette, "::after").content,
+    dansLeTexte: info.textContent,
+    etiquetteFlex: getComputedStyle(etiquette).flex,
+    valeurFlex: getComputedStyle(valeur).flex,
+    lignes,
+    carte,
+    bandeauGroupe: document.querySelector("#groupe .wmp__histoire > .wmp__bandeau")
+      .textContent.trim(),
+    bandeauClassique: document.querySelector("#classique .wmp__histoire > .wmp__bandeau")
+      .textContent.trim(),
+  };
+});
+//  « Affiche mieux le sous-titre. »
+ok(
+  "LE SOUS-TITRE NE SE CONFOND PLUS AVEC LE CORPS DU TEXTE",
+  retours.soustitre.police === retours.titre.police &&
+    retours.soustitre.style === "italic" &&
+    retours.soustitre.couleur !== retours.pave.couleur,
+  { sous: retours.soustitre, titre: retours.titre.police, pave: retours.pave.couleur },
+);
+//  « Mets plutôt un after après le champ et rapproche le contenu. »
+ok(
+  "L'ÉTIQUETTE PORTE SON DEUX-POINTS, et il vient de la feuille",
+  retours.apres.includes(":") && !retours.dansLeTexte.includes(":"),
+  { apres: retours.apres, texte: retours.dansLeTexte },
+);
+ok(
+  "   et la valeur est collée à l'étiquette",
+  retours.lignes.every((l) => l.ecart >= 0 && l.ecart <= 6),
+  retours.lignes.map((l) => l.ecart),
+);
+//  « Il est possible que les membres remplissent avec un long texte. »
+ok(
+  "   UNE VALEUR LONGUE GARDE SA COLONNE au lieu de repasser sous l'étiquette",
+  retours.lignes.some((l) => l.hauteurValeur > 24) &&
+    retours.lignes.every((l) => l.aDroite && l.largeurValeur < retours.carte),
+  { lignes: retours.lignes, carte: retours.carte },
+);
+//  « Son histoire : pourquoi y'a aucun habillage ? »
+ok(
+  "L'HISTOIRE A SA CARTE, comme la carte d'identité",
+  retours.histoire.fond === retours.infos.fond &&
+    retours.histoire.fond !== retours.preLien.fond &&
+    parseFloat(retours.histoire.bord) > 0 &&
+    parseFloat(retours.histoire.remplissage) >= 12,
+  { histoire: retours.histoire, infos: retours.infos.fond, preLien: retours.preLien.fond },
+);
+//  « Ne mets pas son histoire mais description du groupe plutôt. »
+ok(
+  "ET LE GROUPE DÉCRIT UN GROUPE, il ne raconte pas une histoire",
+  retours.bandeauClassique === "SON HISTOIRE" &&
+    retours.bandeauGroupe === "DESCRIPTION DU GROUPE",
+  retours,
+);
+
+// ── 2 ter · LES COLONNES ────────────────────────────────────────────
+//
+//  « Afficher les liens de la même manière qu'on les édite : en
+//  colonne. Proposer l'affichage en ligne, en 2 colonnes, en 3
+//  colonnes. »
+console.log("\n── une, deux, trois colonnes ──");
+const grilles = await p.evaluate(() => {
+  const mesurer = (ou) => {
+    const g = document.querySelector(ou + " .wmp__liens");
+    const blocs = [...document.querySelectorAll(ou + " .wmp__lien")];
+    //  ON COMPTE LES COLONNES SUR LES ABSCISSES DES BLOCS, pas sur
+    //  `grid-template-columns` : c'est le rendu qui compte, et une
+    //  grille qui déborde donnerait la bonne chaîne et la mauvaise
+    //  mise en page.
+    const colonnes = new Set(blocs.map((b) => Math.round(b.getBoundingClientRect().x))).size;
+    return {
+      colonnes,
+      classe: g.className,
+      largeurBloc: Math.round(blocs[0].getBoundingClientRect().width),
+      hauteurBloc: Math.round(blocs[0].getBoundingClientRect().height),
+      image: Math.round(
+        blocs[0].querySelector(".wmp__cadre--lien").getBoundingClientRect().height,
+      ),
+      //  LA CONTRAINTE TIENT PARTOUT : le bloc n'est pas plus haut
+      //  que son image.
+      pasPlusHaut: blocs.every((b) => {
+        const i = b.querySelector(".wmp__cadre--lien");
+        return i === null ||
+          b.getBoundingClientRect().height <= i.getBoundingClientRect().height + 26;
+      }),
+      deborde: blocs.some((b) => b.scrollHeight > b.clientHeight + 1),
+      //  ET LE TEXTE A ENCORE DE LA PLACE : une colonne de quarante
+      //  pixels ne porte pas un nom.
+      texte: Math.min(
+        ...blocs.map((b) => Math.round(b.querySelector(".wmp__lien-texte").getBoundingClientRect().width)),
+      ),
+    };
+  };
+  return { un: mesurer("#classique"), deux: mesurer("#deux"), trois: mesurer("#trois") };
+});
+ok(
+  "une, deux, trois : le choix se voit à l'écran",
+  grilles.un.colonnes === 1 && grilles.deux.colonnes === 2 && grilles.trois.colonnes === 3,
+  grilles,
+);
+ok(
+  "   et le bloc n'est jamais plus haut que son image, à aucune largeur",
+  grilles.un.pasPlusHaut && grilles.deux.pasPlusHaut && grilles.trois.pasPlusHaut,
+  grilles,
+);
+ok(
+  "   la vignette rétrécit avec sa colonne",
+  grilles.trois.image < grilles.deux.image && grilles.deux.image <= grilles.un.image,
+  [grilles.un.image, grilles.deux.image, grilles.trois.image],
+);
+ok(
+  "   il reste de la place pour le texte, même à trois",
+  grilles.trois.texte >= 120,
+  [grilles.un.texte, grilles.deux.texte, grilles.trois.texte],
+);
+ok(
+  "   et rien ne dépasse d'un bloc",
+  !grilles.un.deborde && !grilles.deux.deborde && !grilles.trois.deborde,
+  grilles,
+);
+
 // ── 3 · CE QUI NE DOIT PAS SE VOIR ──────────────────────────────────
 console.log("\n── ce qui ne se voit pas ──");
 const caches = await p.evaluate(() => {
   const vus = [];
-  for (const s of ["wmp-modele", "wmp-h-mode", ".wmp__adresse"]) {
+  for (const s of ["wmp-modele", "wmp-colonnes", "wmp-h-mode", ".wmp__adresse"]) {
     for (const e of document.querySelectorAll(s)) {
       if (e.getBoundingClientRect().height > 0) vus.push(s);
     }
@@ -316,7 +536,8 @@ for (const largeur of [1200, 900, 760, 390]) {
   const vu = await p.evaluate(() => ({
     deborde: [...document.querySelectorAll("#modernbb *")]
       .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
-      .map((e) => e.tagName + "." + e.className).slice(0, 3),
+      .map((e) => e.tagName + "." + (typeof e.className === "string" ? e.className : ""))
+      .slice(0, 3),
     //  LA RÈGLE TIENT À TOUTES LES LARGEURS, et c'est là qu'elle casse
     //  d'habitude : la description s'allonge quand la colonne rétrécit.
     trop: [...document.querySelectorAll(".wmp__lien")]
@@ -325,6 +546,26 @@ for (const largeur of [1200, 900, 760, 390]) {
   ok(`rien ne déborde à ${largeur}`, vu.deborde.length === 0, vu.deborde);
   ok(`et le bloc tient sa hauteur à ${largeur}`, vu.trop === 0, vu.trop);
 }
+
+//  SUR 390 PIXELS, TROIS COLONNES N'EN FONT QU'UNE. Le choix vaut
+//  pour un message lu sur un écran ; trois colonnes sur un portable
+//  seraient trois fentes.
+await p.setViewportSize({ width: 390, height: 1200 });
+await p.waitForTimeout(80);
+const auTelephone = await p.evaluate(() =>
+  ["#classique", "#deux", "#trois"].map((ou) =>
+    new Set(
+      [...document.querySelectorAll(ou + " .wmp__lien")].map((b) =>
+        Math.round(b.getBoundingClientRect().x)
+      ),
+    ).size
+  )
+);
+ok(
+  "au téléphone, les trois choix tiennent sur une colonne",
+  auTelephone.every((n) => n === 1),
+  auTelephone,
+);
 
 //  UNE PHOTO, QUAND ON LA DEMANDE. « Visuellement, c'est un bloc
 //  avec l'image à gauche » : une mise en page se regarde.
@@ -712,6 +953,100 @@ ok(
     bouton.svg[0] - bouton.bouton[0] > 100 &&
     bouton.bouton[1] - bouton.svg[1] > 100,
   bouton,
+);
+
+//  ── LE CHOIX DES COLONNES, DANS LE FORMULAIRE ─────────────────────
+console.log("\n── on choisit ses colonnes en écrivant ──");
+const colonnes = await p.evaluate(async () => {
+  const pause = () => new Promise((r) => setTimeout(r, 40));
+  const rangee = document.querySelector("#wm-prelien .wmp-form__outils--colonnes");
+  if (rangee === null) return { rangee: false };
+  const b = [...rangee.querySelectorAll("button")];
+  const etat = () => ({
+    mots: b.map((x) => x.textContent),
+    enfonces: [...document.querySelectorAll("#wm-prelien .wmp-form__outils--colonnes button")]
+      .filter((x) => x.getAttribute("aria-pressed") === "true").length,
+    classe: document.querySelector("#wm-prelien .wmp__liens").className,
+  });
+  const depart = etat();
+  //  LA RANGÉE TRAVERSE LA GRILLE : sinon elle occupe la première
+  //  cellule et le premier bloc descend d'une rangée pour rien.
+  const traverse = getComputedStyle(rangee).gridColumnStart;
+  //  ON CHOISIT TROIS, et ça doit se voir à l'écran ET dans le
+  //  message.
+  [...document.querySelectorAll("#wm-prelien .wmp-form__outils--colonnes button")]
+    .find((x) => x.textContent.includes("3")).click();
+  await pause();
+  const apres = etat();
+  return {
+    rangee: true,
+    depart,
+    traverse,
+    apres,
+    dansLeMessage: globalThis.etatDuBrouillon.texte.includes("<wmp-colonnes>3</wmp-colonnes>"),
+    classeDansLeMessage: globalThis.etatDuBrouillon.texte.includes("wmp__liens--c3"),
+    //  ET LE BOUTON ENFONCÉ SE DISTINGUE DES DEUX AUTRES.
+    fonds: new Set(
+      [...document.querySelectorAll("#wm-prelien .wmp-form__outils--colonnes button")]
+        .map((x) => getComputedStyle(x).backgroundColor),
+    ).size,
+  };
+});
+ok("TROIS BOUTONS PROPOSENT UNE, DEUX, TROIS COLONNES", colonnes.rangee === true, colonnes);
+ok(
+  "   un seul est enfoncé, et c'est « en colonne » au départ",
+  colonnes.depart.enfonces === 1 && colonnes.depart.classe.includes("wmp__liens--c1"),
+  colonnes.depart,
+);
+ok("   la rangée traverse la grille", colonnes.traverse === "1", colonnes.traverse);
+ok(
+  "   choisir trois change l'écran ET le message",
+  colonnes.apres.classe.includes("wmp__liens--c3") && colonnes.dansLeMessage &&
+    colonnes.classeDansLeMessage && colonnes.apres.enfonces === 1,
+  colonnes,
+);
+ok("   et le bouton choisi se distingue", colonnes.fonds === 2, colonnes.fonds);
+
+//  ── EN SORTANT DU CHAMP D'ADRESSE, ON REVOIT CE QU'ON A ÉCRIT ─────
+//
+//  « Quand je remplis le lien de l'image et que je sors du champ,
+//  rien n'est écrit. » La valeur part bien — mesuré au clavier — mais
+//  la pastille reste calée sur la FIN d'une adresse de cent cinquante
+//  caractères, et on n'y lit plus rien.
+console.log("\n── le champ d'adresse se relit ──");
+const zoneAdresse = '#wm-prelien .wmp__lien [data-wmp-zone="p-image"]';
+await p.click(zoneAdresse);
+await p.keyboard.type("https://exemple.test/" + "a".repeat(120) + "/image-finale.png", {
+  delay: 1,
+});
+const avantSortie = await p.evaluate((s) => document.querySelector(s).scrollLeft, zoneAdresse);
+await p.evaluate(() => document.querySelector('#wm-prelien [data-wmp-zone="p-nom"]').focus());
+await p.waitForTimeout(60);
+const apresSortie = await p.evaluate((s) => {
+  const z = document.querySelector(s);
+  return {
+    defilement: z.scrollLeft,
+    infobulle: z.getAttribute("title"),
+    //  ET LA VALEUR EST BIEN PARTIE DANS LE MESSAGE : c'est ce qu'il
+    //  fallait vérifier avant tout le reste.
+    dansLeMessage: globalThis.etatDuBrouillon.texte.includes("image-finale.png"),
+    image: z.closest(".wmp__cadre").querySelector("img") !== null,
+  };
+}, zoneAdresse);
+ok(
+  "ce qu'on tape dans l'adresse part dans le message, et l'image apparaît",
+  apresSortie.dansLeMessage && apresSortie.image,
+  apresSortie,
+);
+ok(
+  "EN SORTANT, LA PASTILLE REVIENT AU DÉBUT de l'adresse",
+  avantSortie > 0 && apresSortie.defilement === 0,
+  { pendant: avantSortie, apres: apresSortie.defilement },
+);
+ok(
+  "   et l'adresse entière est en infobulle",
+  (apresSortie.infobulle ?? "").endsWith("image-finale.png"),
+  apresSortie.infobulle,
 );
 
 console.log("\n── et il s'arrête si on retouche à la main ──");

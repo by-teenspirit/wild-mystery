@@ -78,7 +78,7 @@ ${
   <li class="wm-panneau__entree"><a href="/f7-presentations">Présentations</a></li>
   <li class="wm-panneau__entree"><a href="/f99-missions">Missions</a></li>
 </ul></div>
-<div class="post" id="p15735">
+<div class="post post--9001" id="p15735">
   <div class="postprofile"><div class="postprofile-name"><a href="/u${auteur}-membre">Membre</a></div></div>
   <!--  L'ENVELOPPE EST VOLONTAIRE. Forumactif entoure le message
         RENDU d'un <div> de plus — relevé sur t1017 le 30 novembre.
@@ -613,10 +613,28 @@ console.log("\n── la mise en page tient ──");
   for (const largeur of [1100, 390]) {
     await p.setViewportSize({ width: largeur, height: 900 });
     await p.waitForTimeout(80);
-    const deborde = await p.evaluate(() =>
-      document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
-    );
-    ok(`rien ne déborde à ${largeur}`, !deborde);
+    const deborde = await p.evaluate(() => {
+      const large = document.documentElement.clientWidth;
+      return {
+        oui: document.documentElement.scrollWidth > large + 1,
+        qui: [...document.querySelectorAll("#modernbb *")]
+          .filter((e) => e.getBoundingClientRect().right > large + 1)
+          .map((e) => {
+            const r = e.getBoundingClientRect();
+            const p = e.parentElement;
+            const pr = p === null ? null : p.getBoundingClientRect();
+            const cs = getComputedStyle(e);
+            return [
+              e.tagName + "." + (typeof e.className === "string" ? e.className : ""),
+              Math.round(r.left) + "→" + Math.round(r.right),
+              "parent " + (p === null ? "?" : p.className) + " " +
+              (pr === null ? "" : Math.round(pr.left) + "→" + Math.round(pr.right)),
+              "flex " + cs.flex + " minw " + cs.minWidth + " wrap " + cs.flexWrap,
+            ].join(" | ");
+          }).slice(0, 4),
+      };
+    });
+    ok(`rien ne déborde à ${largeur}`, !deborde.oui, deborde.qui);
   }
   await p.close();
 }
@@ -638,7 +656,7 @@ console.log("\n── le message posté, tel qu'on le voit ──");
 <style>${lire("css/wild-mystery.css")}</style>
 <style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}</style>
 </head><body id="modernbb">
-<div class="post" id="p15740">
+<div class="post post--9001" id="p15740">
   <div class="postbody"><div class="content"><div>${MESSAGE_ATTENDU}</div></div></div>
 </div>
 </body></html>`);

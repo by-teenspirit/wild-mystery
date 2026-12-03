@@ -1547,6 +1547,15 @@
       credit: ""
     };
   }
+  var COLONNES = [
+    1,
+    2,
+    3
+  ];
+  function lireColonnes(x) {
+    const n = Number(x.trim());
+    return n === 2 || n === 3 ? n : 1;
+  }
   function preLienVide(modele = "classique") {
     return {
       modele,
@@ -1570,6 +1579,9 @@
       personnes: [
         personneVide()
       ],
+      //  UNE SEULE COLONNE AU DÉPART : « afficher les liens de la même
+      //  manière qu'on les édite : en colonne ».
+      colonnes: 1,
       attentes: ""
     };
   }
@@ -1612,11 +1624,10 @@
     const m = new RegExp(`<wmp-${clef}>([\\s\\S]*?)</wmp-${clef}>`).exec(html);
     return m === null ? "" : debalise(m[1]);
   }
+  var UN_BLOC_DE_LIEN = /<div class="wmp__lien(?: [^"]*)?">([\s\S]*?)<\/div><!--\/lien-->/g;
   function blocsDePersonne(html) {
     const out = [];
-    for (const m of html.matchAll(/<div class="wmp__lien[^"]*">([\s\S]*?)<\/div><!--\/lien-->/g)) {
-      out.push(m[1]);
-    }
+    for (const m of html.matchAll(new RegExp(UN_BLOC_DE_LIEN))) out.push(m[1]);
     return out;
   }
   function cadre(classe, adresse2, clefAdresse, clefCredit, credit, pourEcrire) {
@@ -1628,8 +1639,8 @@
     const forme = p.ronde ? " wmp__lien--rond" : "";
     return `<div class="wmp__lien${forme}">` + cadre("wmp__cadre wmp__cadre--lien", p.image, "p-image", "p-credit", p.credit, pourEcrire) + `<div class="wmp__lien-texte"><div class="wmp__lien-nom">${balise("p-nom", p.nom, pourEcrire)}</div><div class="wmp__lien-intitule">${balise("p-intitule", p.intitule, pourEcrire)}</div><div class="wmp__lien-description">${balise("p-description", p.description, pourEcrire)}</div></div></div><!--/lien-->`;
   }
-  function histoireEnHtml(h, pourEcrire) {
-    const bandeau = `<div class="wmp__bandeau">SON HISTOIRE</div>`;
+  function histoireEnHtml(h, modele, pourEcrire) {
+    const bandeau = `<div class="wmp__bandeau">${modele === "groupe" ? "DESCRIPTION DU GROUPE" : "SON HISTOIRE"}</div>`;
     if (h.mode === "pave") {
       return `<div class="wmp__histoire wmp__histoire--pave">` + bandeau + `<wmp-h-mode>pave</wmp-h-mode><div class="wmp__pave">${balise("h-texte", h.texte, pourEcrire)}</div></div>`;
     }
@@ -1642,9 +1653,25 @@
     const bouts = [];
     bouts.push(`<div class="wmp wmp--${p.modele}">`);
     bouts.push(`<wmp-modele>${p.modele}</wmp-modele>`);
+    bouts.push(`<wmp-colonnes>${p.colonnes}</wmp-colonnes>`);
     bouts.push(`<div class="wmp__tete"><div class="wmp__titre">${b("titre", p.titre)}</div><div class="wmp__soustitre">${b("soustitre", p.sousTitre)}</div></div>`);
     if (p.modele === "classique") {
-      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + IDENTITE.map((c) => `<div class="wmp__info"><y>${c.etiquette}</y> ${b(c.clef, p.identite[c.clef] ?? "")}</div>`).join("") + //  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ──────────
+      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + //  ── PAS D'ESPACE ENTRE L'ÉTIQUETTE ET LA VALEUR ────────────
+      //
+      //  « L'écart entre le champ et le contenu du champ est
+      //  bizarre. Mets plutôt un after après le champ et rapproche
+      //  le contenu du champ. » — 3 décembre.
+      //
+      //  L'écart était fait de DEUX choses qui s'ajoutaient : une
+      //  marge de huit pixels sur l'étiquette, et une espace écrite
+      //  ici, dans le balisage. Onze pixels mesurés sur le forum
+      //  entre « ÂGE » et « 21 ans », sans rien pour dire que l'un
+      //  nomme l'autre.
+      //
+      //  L'ESPACE PART, le deux-points arrive dans la feuille, et
+      //  la ligne se range en flex : une valeur longue tient alors
+      //  sa propre colonne au lieu de repasser sous l'étiquette.
+      IDENTITE.map((c) => `<div class="wmp__info"><y>${c.etiquette}</y>${b(c.clef, p.identite[c.clef] ?? "")}</div>`).join("") + //  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ──────────
       //
       //  « Caractère : propose un champ plus haut. Comme dans la
       //  présentation. Le caractère va avec le reste des infos par
@@ -1654,10 +1681,10 @@
       //  idées. Il rentre dans la carte d'identité, en dernier et
       //  sur toute sa largeur, parce qu'il se lit en lignes et pas
       //  en mots.
-      `<div class="wmp__info wmp__info--large"><y>${"Caract\xE8re"}</y> ${b("caractere", p.caractere)}</div></div></div>`);
+      `<div class="wmp__info wmp__info--large"><y>${"Caract\xE8re"}</y>${b("caractere", p.caractere)}</div></div></div>`);
     }
-    bouts.push(histoireEnHtml(p.histoire, ecrire));
-    bouts.push(`<div class="wmp__liens"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire)).join("") + `</div>`);
+    bouts.push(histoireEnHtml(p.histoire, p.modele, ecrire));
+    bouts.push(`<div class="wmp__liens wmp__liens--c${p.colonnes}"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire)).join("") + `</div>`);
     bouts.push(`<div class="wmp__attentes"><y>CE QUE J'ATTENDS</y> ${b("attentes", p.attentes)}</div>`);
     bouts.push(`</div>`);
     return bouts.join("");
@@ -1720,14 +1747,13 @@
       personnes: personnes.length === 0 ? [
         personneVide()
       ] : personnes,
+      colonnes: lireColonnes(lire3(html, "colonnes")),
       attentes: lire3(html, "attentes")
     };
   }
   function blocsDePersonneEntiers(html) {
     const out = [];
-    for (const m of html.matchAll(/<div class="wmp__lien[^"]*">[\s\S]*?<\/div><!--\/lien-->/g)) {
-      out.push(m[0]);
-    }
+    for (const m of html.matchAll(new RegExp(UN_BLOC_DE_LIEN))) out.push(m[0]);
     return out;
   }
 
@@ -1774,6 +1800,11 @@
     const b = el2(doc, "button", "wmp-form__bouton", texte2);
     b.type = "button";
     b.addEventListener("click", quoi);
+    return b;
+  }
+  function boutonChoix(doc, texte2, choisi, quoi) {
+    const b = boutonPlat(doc, texte2, quoi);
+    b.setAttribute("aria-pressed", String(choisi));
     return b;
   }
   function plusDessine(doc) {
@@ -1995,6 +2026,15 @@
         if (ADRESSES.has(clef)) montrerLImage(z, lu2(z));
         ecrire();
       });
+      if (ADRESSES.has(clef)) {
+        const recaler = () => {
+          z.scrollLeft = 0;
+          const valeur = lu2(z).trim();
+          if (valeur === "") z.removeAttribute("title");
+          else z.title = valeur;
+        };
+        z.addEventListener("blur", recaler);
+      }
     };
     const montrerLImage = (z, adresse2) => {
       const leCadre = z.closest(".wmp__cadre");
@@ -2022,6 +2062,15 @@
         modele: m
       };
       marquerLOnglet();
+      peindre();
+      ecrire();
+    };
+    const choisirLesColonnes = (n) => {
+      if (vue.colonnes === n) return;
+      vue = {
+        ...vue,
+        colonnes: n
+      };
       peindre();
       ecrire();
     };
@@ -2134,7 +2183,15 @@
         bloc.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
       });
       const liens = leBloc.querySelector(".wmp__liens");
-      liens?.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
+      if (liens === null) return;
+      const rangee = el2(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
+      for (const n of COLONNES) {
+        rangee.append(boutonChoix(doc, n === 1 ? "en colonne" : `${n} colonnes`, vue.colonnes === n, () => choisirLesColonnes(n)));
+      }
+      const bandeau = liens.querySelector(".wmp__bandeau");
+      if (bandeau === null) liens.prepend(rangee);
+      else bandeau.after(rangee);
+      liens.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
     };
     const equiperLHistoire = () => {
       const bloc = leBloc.querySelector(".wmp__histoire");

@@ -90,7 +90,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
   /*  586 px : la largeur RÉELLE d'un message sur le forum. */
   .essai { width: 586px; margin: 0 auto 48px; }
 </style></head>
-<body id="modernbb"><div id="page-body"><div class="post"><div class="postbody">
+<body id="modernbb"><div id="page-body"><div class="post post--9001"><div class="postbody">
 <div class="content">
 <div class="essai" data-m="serre">${serre}</div>
 <div class="essai" data-m="lisible">${lisible}</div>

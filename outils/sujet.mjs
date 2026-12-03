@@ -2791,7 +2791,7 @@ async function monterAvecScript(
       //  message hors de la page ne mesurerait pas la vraie page.
       return html.replace(
         "</div></div>\n</div>\n</body>",
-        '<div class="post" id="p15999"><div class="postbody"><div class="content">' +
+        '<div class="post post--9001" id="p15999"><div class="postbody"><div class="content">' +
           "réponse du Maître du Jeu</div></div></div></div></div>\n</div>\n</body>",
       );
     }
@@ -3484,8 +3484,10 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
           const sn = getComputedStyle(n);
           if (sn.overflowX === "visible" && sn.overflowY === "visible") continue;
           const rn = n.getBoundingClientRect();
-          if (r.left < rn.left - 0.5 || r.right > rn.right + 0.5 ||
-              r.top < rn.top - 0.5 || r.bottom > rn.bottom + 0.5) {
+          if (
+            r.left < rn.left - 0.5 || r.right > rn.right + 0.5 ||
+            r.top < rn.top - 0.5 || r.bottom > rn.bottom + 0.5
+          ) {
             return (n.className || n.tagName).toString().slice(0, 50);
           }
         }

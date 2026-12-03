@@ -682,6 +682,30 @@
     message, un portrait de 320 px de haut repousse le texte hors de
     l'écran : on le couche et on le réduit. */
 @media (max-width: 740px) {
+  /*  ── LA COLONNE DE PROFIL PASSE AU-DESSUS, ET ELLE NE LE FAISAIT
+         PAS ────────────────────────────────────────────────────────
+
+      `01` le demandait depuis le début, dans son propre bloc à
+      740 px : « #modernbb .postprofile { flex: 1 1 100% } ». Il ne
+      gagnait pas. La règle de colonne fixe écrite plus haut dans
+      CETTE feuille — « #modernbb .post .postprofile » — pèse (1,2,0)
+      contre (1,1,0), et aucune requête média ne change le poids d'un
+      sélecteur.
+
+      CE QUE ÇA DONNAIT SUR UN TÉLÉPHONE : 236 pixels de profil sur
+      390, moins les rembourrages, et un corps de message de TRENTE
+      PIXELS. Tout ce qu'un message contient en débordait. Mesuré sur
+      le harnais du signalement le 3 décembre, et seulement parce que
+      son décor est passé d'un `.post` nu — habillé en
+      prévisualisation depuis la veille — à un vrai `post--`.
+
+      La règle d'en face est donc reprise ici, au même poids, dans la
+      requête qui existait déjà. */
+  #modernbb .post .postprofile {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
   #modernbb .postprofile {
     display: flex;
     align-items: center;

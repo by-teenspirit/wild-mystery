@@ -329,7 +329,7 @@ const page = (corps) =>
     n'avait que la colonne de gauche en texte brut : il ne pouvait pas
     voir le module chercher un auteur et n'en trouver aucun. */
 const dansUnMessage = (cartes, auteur = 4, nom = "Compte de test") =>
-  `<div class="post" id="p15587">
+  `<div class="post post--9001" id="p15587">
     <div class="postprofile">
       <div class="postprofile-name">
         <a href="/u${auteur}"><span class="group-2 usr_grp_clr"><strong>${nom}</strong></span></a>
@@ -2725,7 +2725,7 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
 //  chaque page paierait une requête pour rien.
 {
   const { q, appels } = await monterLaPage({
-    corps: `<div class="post" id="p1"><div class="postbody">un message ordinaire</div></div>`,
+    corps: `<div class="post post--9001" id="p1"><div class="postbody">un message ordinaire</div></div>`,
   });
   dire(
     "une page sans carte ne demande rien à Supabase",

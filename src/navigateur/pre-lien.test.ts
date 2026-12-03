@@ -271,9 +271,59 @@ Deno.test("LE CRÉDIT DE L'AVATAR ET CELUI D'UN LIEN TRAVERSENT", () => {
 Deno.test("L'HISTOIRE PORTE SON TITRE, DANS LES DEUX FORMES", () => {
   //  « L'histoire : il manque le titre. » Elle commençait par du texte
   //  nu entre deux blocs titrés.
-  for (const p of [unClassique(), unGroupe()]) {
-    assertStringIncludes(publier(p), '<div class="wmp__bandeau">SON HISTOIRE</div>');
+  //
+  //  ET LE MOT DÉPEND DU MODÈLE : « ne mets pas son histoire mais
+  //  description du groupe plutôt » — 3 décembre, sur t1025. Le bloc
+  //  est le même, ce qu'on y écrit ne l'est pas.
+  assertStringIncludes(
+    publier(unClassique()),
+    '<div class="wmp__bandeau">SON HISTOIRE</div>',
+  );
+  assertStringIncludes(
+    publier(unGroupe()),
+    '<div class="wmp__bandeau">DESCRIPTION DU GROUPE</div>',
+  );
+  assertEquals(publier(unGroupe()).includes("SON HISTOIRE"), false);
+});
+
+Deno.test("LE NOMBRE DE COLONNES SE GARDE DANS LE MESSAGE", () => {
+  //  « Proposer l'affichage en ligne, en 2 colonnes, en 3 colonnes. »
+  //  Un réglage de mise en page qui ne traverse pas le message ferait
+  //  changer de forme un pré-lien qu'on rouvre.
+  for (const n of [1, 2, 3] as const) {
+    const html = publier({ ...unClassique(), colonnes: n });
+    assertStringIncludes(html, `<div class="wmp__liens wmp__liens--c${n}">`);
+    assertEquals(lirePreLien(html).colonnes, n);
   }
+});
+
+Deno.test("UN PRÉ-LIEN ÉCRIT AVANT LE RÉGLAGE SE RELIT EN UNE COLONNE", () => {
+  //  Les pré-liens déjà postés n'ont pas la balise. Un défaut à 1 est
+  //  le bon à deux titres : c'est ce qu'elle demande — « les afficher
+  //  de la même manière qu'on les édite : en colonne » — et c'est ce
+  //  qui reste lisible.
+  const html = publier(unClassique()).replace("<wmp-colonnes>1</wmp-colonnes>", "");
+  assertEquals(lirePreLien(html).colonnes, 1);
+});
+
+Deno.test("LE DÉCOUPAGE DES BLOCS NE PREND PAS LEUR CONTENEUR", () => {
+  //  `wmp__lien[^"]*` attrapait aussi `<div class="wmp__liens ...">` :
+  //  « wmp__lien » suivi de « s ». Ça marchait par accident, parce que
+  //  la première valeur du bloc fusionné était la bonne. La classe de
+  //  colonnes rend le conteneur encore plus ressemblant.
+  const p: PreLien = {
+    ...unClassique(),
+    colonnes: 3,
+    personnes: [
+      { ...personneVide(), nom: "Un", ronde: true },
+      { ...personneVide(), nom: "Deux" },
+    ],
+  };
+  const relu = lirePreLien(publier(p));
+  assertEquals(relu.personnes.map((x) => x.nom), ["Un", "Deux"]);
+  //  ET LA FORME SUIT LE BON BLOC. C'est elle qui se lit sur la
+  //  balise ouvrante, donc elle décale si le découpage décale.
+  assertEquals(relu.personnes.map((x) => x.ronde), [true, false]);
 });
 
 Deno.test("LE CARACTÈRE EST DANS LA CARTE D'IDENTITÉ, PLUS UN BLOC À PART", () => {

@@ -49,7 +49,7 @@ const pageDuSujet = ({ dedans = "" }) =>
 <style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}</style>
 </head><body id="modernbb">
 <h1>La brume ne lève pas</h1>
-<div class="post" id="p15582"><div class="postbody"><div class="content">Le vent se lève.</div></div></div>
+<div class="post post--9001" id="p15582"><div class="postbody"><div class="content">Le vent se lève.</div></div></div>
 <div class="wm-sujet__section wm-sujet__reponse">
   <form id="quick_reply" action="/post" method="post">
     <textarea name="message" id="text_editor_textarea">${dedans}</textarea>

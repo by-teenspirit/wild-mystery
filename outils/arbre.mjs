@@ -42,13 +42,25 @@ const dire = (quoi, bon, detail = "") => {
 //  LA PAGE EST SERVIE AVEC LA VRAIE FEUILLE, celle que `css.sh`
 //  assemble. Monter la page avec les feuilles séparées mesurerait un
 //  ordre de cascade que le forum ne sert jamais.
+//
+//  ── `\\s+` ET PAS UNE ESPACE ───────────────────────────────────────
+//
+//  Le motif exigeait UNE espace entre `rel` et `href`. La page
+//  d'annexe est passée sur deux lignes depuis — `href` est à la ligne
+//  suivante, indenté — et le remplacement ne prenait plus. La page
+//  partait alors chercher la feuille sur `by-teenspirit.github.io`,
+//  que le conteneur ne joint pas : AUCUN style, et les quatre genres
+//  de perle rendaient tous le noir par défaut.
+//
+//  C'est le pire genre de panne de harnais : il ne dit pas « je n'ai
+//  pas la feuille », il dit « tes quatre genres se ressemblent ».
 const page = lire("pages/arbre-des-paliers.html")
   .replace(
-    /<link rel="stylesheet" href="[^"]*jetons\.css"[^>]*>/,
+    /<link\s+rel="stylesheet"\s+href="[^"]*jetons\.css"[^>]*>/,
     `<style>${lire("panneau-admin/jetons.css")}</style>`,
   )
   .replace(
-    /<link rel="stylesheet" href="[^"]*wild-mystery\.css"[^>]*>/,
+    /<link\s+rel="stylesheet"\s+href="[^"]*wild-mystery\.css"[^>]*>/,
     `<style>${lire("css/wild-mystery.css")}</style>`,
   )
   .replace(/<script src="[^"]*"><\/script>/, "");
@@ -265,11 +277,11 @@ console.log("\n── les infobulles de l'annexe 08 ──");
   await annexe.setContent(
     lire("pages/annexe-guide-du-dresseur.html")
       .replace(
-        /<link rel="stylesheet" href="[^"]*jetons\.css"[^>]*>/,
+        /<link\s+rel="stylesheet"\s+href="[^"]*jetons\.css"[^>]*>/,
         `<style>${lire("panneau-admin/jetons.css")}</style>`,
       )
       .replace(
-        /<link rel="stylesheet" href="[^"]*wild-mystery\.css"[^>]*>/,
+        /<link\s+rel="stylesheet"\s+href="[^"]*wild-mystery\.css"[^>]*>/,
         `<style>${lire("css/wild-mystery.css")}</style>`,
       )
       .replace(/<script src="[^"]*"><\/script>/g, ""),

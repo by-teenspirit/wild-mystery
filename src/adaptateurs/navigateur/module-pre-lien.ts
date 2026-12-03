@@ -49,6 +49,8 @@
 
 import { poserLaBarreDeBalises, zoneRiche } from "./barre-de-balises.ts";
 import {
+  COLONNES,
+  type Colonnes,
   IDENTITE,
   INVITES,
   lirePreLien,
@@ -151,6 +153,23 @@ function boutonPlat(doc: Document, texte: string, quoi: () => void): HTMLButtonE
   const b = el<HTMLButtonElement>(doc, "button", "wmp-form__bouton", texte);
   b.type = "button";
   b.addEventListener("click", quoi);
+  return b;
+}
+
+/** Un bouton qui dit s'il est enfoncé.
+ *
+ *  `aria-pressed` ET PAS UNE CLASSE, pour la même raison que les deux
+ *  onglets du modèle : c'est l'attribut qui porte le sens, un lecteur
+ *  d'écran l'annonce, et la feuille s'y accroche. Une classe aurait
+ *  demandé les deux. */
+function boutonChoix(
+  doc: Document,
+  texte: string,
+  choisi: boolean,
+  quoi: () => void,
+): HTMLButtonElement {
+  const b = boutonPlat(doc, texte, quoi);
+  b.setAttribute("aria-pressed", String(choisi));
   return b;
 }
 
@@ -418,6 +437,36 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
       if (ADRESSES.has(clef)) montrerLImage(z, lu(z));
       ecrire();
     });
+    /*  ── EN SORTANT DU CHAMP, ON REVOIT CE QU'ON A ÉCRIT ───────────
+
+        « Quand je remplis le lien de l'image et que je sors du
+        champ, rien n'est écrit. » — 3 décembre.
+
+        La valeur PART BIEN dans le message : tapée au clavier dans
+        un vrai navigateur, l'adresse arrive dans le brouillon et
+        l'image apparaît — mesuré. Ce qui ne va pas est ce qu'on
+        VOIT : la pastille d'adresse d'un bloc de lien fait 104 px
+        de large, mesurés, pour une adresse de cent cinquante
+        caractères, et elle défile. Le curseur étant au bout, elle
+        reste calée sur la FIN de l'adresse quand on la quitte — on
+        y lit « …f6cdf.png », ou rien du tout si l'adresse finit par
+        un paramètre vide. D'où « rien n'est écrit ».
+
+        ON LA RECALE AU DÉBUT, donc, et l'adresse entière passe en
+        infobulle : deux choses qui ne coûtent rien et qui disent
+        qu'il y a quelque chose dedans. */
+    if (ADRESSES.has(clef)) {
+      const recaler = (): void => {
+        z.scrollLeft = 0;
+        const valeur = lu(z).trim();
+        if (valeur === "") z.removeAttribute("title");
+        else z.title = valeur;
+      };
+      //  SEULEMENT EN SORTANT, jamais à la frappe : recaler pendant
+      //  qu'on tape ramènerait la vue au début à chaque caractère et
+      //  on écrirait à l'aveugle.
+      z.addEventListener("blur", recaler);
+    }
   };
 
   /*  ── L'IMAGE APPARAÎT À LA FRAPPE ────────────────────────────────
@@ -461,6 +510,22 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
     if (vue.modele === m) return;
     vue = { ...vue, modele: m };
     marquerLOnglet();
+    peindre();
+    ecrire();
+  };
+
+  /*  ── LE NOMBRE DE COLONNES ──────────────────────────────────────
+
+      « Proposer l'affichage en ligne, en 2 colonnes, en 3
+      colonnes. » — 3 décembre.
+
+      IL REDESSINE, parce que la classe du conteneur est écrite par
+      `publier` et non posée à la main : une seule source pour la
+      mise en page, celle qui partira dans le message. Un clic a déjà
+      déplacé le curseur, donc redessiner ne coûte rien ici. */
+  const choisirLesColonnes = (n: Colonnes): void => {
+    if (vue.colonnes === n) return;
+    vue = { ...vue, colonnes: n };
     peindre();
     ecrire();
   };
@@ -558,7 +623,24 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
       );
     });
     const liens = leBloc.querySelector(".wmp__liens");
-    liens?.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
+    if (liens === null) return;
+    //  LE CHOIX DES COLONNES MONTE EN TÊTE DU BLOC, juste sous son
+    //  bandeau : c'est un réglage de la liste entière, pas d'un lien.
+    const rangee = el(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
+    for (const n of COLONNES) {
+      rangee.append(
+        boutonChoix(
+          doc,
+          n === 1 ? "en colonne" : `${n} colonnes`,
+          vue.colonnes === n,
+          () => choisirLesColonnes(n),
+        ),
+      );
+    }
+    const bandeau = liens.querySelector(".wmp__bandeau");
+    if (bandeau === null) liens.prepend(rangee);
+    else bandeau.after(rangee);
+    liens.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
   };
 
   const equiperLHistoire = (): void => {

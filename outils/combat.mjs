@@ -196,7 +196,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
 <style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style>
 </head><body id="modernbb">
-<div class="sujet"><div class="post"><div class="postbody"><div class="content">
+<div class="sujet"><div class="post post--9001"><div class="postbody"><div class="content">
 <!-- LA MENTION EST POSÉE PAR LA COUCHE DE PUBLICATION, pas par la
      carte : depuis le 3 décembre, la carte laisse un trou dans sa
      phrase et c'est repondre() qui le remplit. On passe donc par la

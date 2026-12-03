@@ -83,7 +83,7 @@ const sujetDuForum = (auteurs, { pages = 0, numeroDeDepart = 15500 } = {}) =>
 <body id="modernbb">
 ${
     auteurs.map((u, i) =>
-      `<div class="post" id="p${numeroDeDepart + i}">
+      `<div class="post post--9001" id="p${numeroDeDepart + i}">
   <div class="postprofile">
     <div class="postprofile-avatar"><a href="/u${u}"><img alt=""></a></div>
     <div class="postprofile-name"><a href="/u${u}-membre-${u}">Membre ${u}</a></div>
@@ -112,7 +112,7 @@ const page = (avecHote) =>
 <style>${lire("css/wild-mystery.css")}</style>
 <style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}
 .essai{max-width:586px;margin:0 auto}</style>
-</head><body id="modernbb"><div id="page-body"><div class="post"><div class="postbody">
+</head><body id="modernbb"><div id="page-body"><div class="post post--9001"><div class="postbody">
 <div class="content"><div class="essai">
 ${
     avecHote
