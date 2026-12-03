@@ -1,58 +1,65 @@
 {
-  "_": "Le staff de Wild Mystery, pour l'annexe « Le staff ». `outils/annexe-staff.py` en DÉRIVE la page — on corrige ici, jamais dans la page.",
-  "_sources": "Les quatre noms viennent de Callista, le 18 novembre. Les numéros de compte et les avatars sont RELEVÉS sur la liste des membres du forum le même jour, pas devinés : /u4 Jake Dalziel, /u5 Erin Kavanagh, /u6 Xaden Dalziel, /u7 Winifred Sainclair.",
-  "_aEcrire": "LE TEXTE ET LA PRÉSENCE SONT LAISSÉS À CHACUNE, demandé le 18 novembre : « une description que chacun fera ». Tant qu'un de ces deux champs est vide, le générateur écrit une marque visible à sa place. Une page qui se présente comme finie alors qu'elle ne l'est pas se colle et traîne des mois ; une page visiblement en travaux se finit.",
-  "_role": "Toutes administratrices (18 novembre). Le rôle reste un champ par fiche plutôt qu'une ligne commune : le jour où l'équipe s'agrandit, c'est la fiche qui change, pas le générateur.",
-  "_avatars": "Ce sont les avatars des comptes, tels que le forum les sert. Deux passent par un raccourcisseur d'adresse (tinyurl) : c'est ce que le profil porte aujourd'hui. Si l'un tombe, la fiche garde sa silhouette vide et la grille reste droite.",
-  "chapo": "Quatre personnes tiennent Wild Mystery, toutes administratrices. On est joignable par message privé, et il n'y a pas de question bête : si tu ne sais pas à qui t'adresser, écris à n'importe laquelle d'entre nous, on fait suivre.",
-  "staff": [
+ "_": "Le staff de Wild Mystery, pour l'annexe « Le staff ». `outils/annexe-staff.py` en DÉRIVE la page — on corrige ici, jamais dans la page.",
+ "_sources": "Les quatre noms viennent de Callista, le 18 novembre. Les numéros de compte et les avatars sont RELEVÉS sur la liste des membres du forum le même jour, pas devinés : /u4 Jake Dalziel, /u5 Erin Kavanagh, /u6 Xaden Dalziel, /u7 Winifred Sainclair.",
+ "_aEcrire": "LE TEXTE ET LA PRÉSENCE SONT LAISSÉS À CHACUNE, demandé le 18 novembre : « une description que chacun fera ». Tant qu'un de ces deux champs est vide, le générateur écrit une marque visible à sa place. Une page qui se présente comme finie alors qu'elle ne l'est pas se colle et traîne des mois ; une page visiblement en travaux se finit.",
+ "_role": "Toutes administratrices (18 novembre). Le rôle reste un champ par fiche plutôt qu'une ligne commune : le jour où l'équipe s'agrandit, c'est la fiche qui change, pas le générateur.",
+ "_avatars": "Ce sont les avatars des comptes, tels que le forum les sert. Deux passent par un raccourcisseur d'adresse (tinyurl) : c'est ce que le profil porte aujourd'hui. Si l'un tombe, la fiche garde sa silhouette vide et la grille reste droite.",
+ "chapo": "Quatre personnes tiennent Wild Mystery, toutes administratrices. On est joignable par message privé, et il n'y a pas de question bête : si tu ne sais pas à qui t'adresser, écris à n'importe laquelle d'entre nous, on fait suivre.",
+ "staff": [
+  {
+   "pseudo": "teenspirit",
+   "role": "Administratrice",
+   "personnage": {
+    "nom": "Jake Dalziel",
+    "compte": "/u4"
+   },
+   "avatar": "https://i.postimg.cc/nrShF5MF/154cd8d068a4df7d86483db683378fc7699880a4.jpg",
+   "texte": "",
+   "presence": "Présente"
+  },
+  {
+   "pseudo": "Plumyts",
+   "role": "Administratrice",
+   "personnages": [
     {
-      "pseudo": "teenspirit",
-      "role": "Administratrice",
-      "personnage": {
-        "nom": "Jake Dalziel",
-        "compte": "/u4"
-      },
-      "avatar": "https://i.postimg.cc/nrShF5MF/154cd8d068a4df7d86483db683378fc7699880a4.jpg",
-      "texte": "",
-      "presence": "Présente"
+     "nom": "Erin Kavanagh",
+     "compte": "/u5"
     },
     {
-      "pseudo": "Plumyts",
-      "role": "Administratrice",
-      "personnage": {
-        "nom": "Erin Kavanagh",
-        "compte": "/u5"
-      },
-      "avatar": "https://tinyurl.com/ybh4pre4",
-      "texte": "",
-      "presence": "Présente"
-    },
-    {
-      "pseudo": "Ekko",
-      "role": "Administratrice",
-      "personnage": {
-        "nom": "Xaden Dalziel",
-        "compte": "/u6"
-      },
-      "avatar": "https://tinyurl.com/4pvykr2r",
-      "texte": "",
-      "presence": "Présente"
-    },
-    {
-      "pseudo": "mangue.",
-      "role": "Administratrice",
-      "personnage": {
-        "nom": "Winifred Sainclair",
-        "compte": "/u7"
-      },
-      "avatar": "https://2img.net/u/4113/47/07/72/avatars/7-71.jpg",
-      "texte": "",
-      "presence": "Présente"
+     "nom": "Ozias Abernathy",
+     "compte": "/u8"
     }
-  ],
-  "_anciens": "Les anciens staffiens remerciés dans les crédits (planche 42) : Hippogriffe (co-fondatrice), Sullivan et Ryune (anciennes administratrices), Thaenerys et Owlikho (anciens modérateurs), Golden (ancienne modératrice). Ils vivent dans `data/credits.json`, pas ici : cette page présente qui répond aujourd'hui.",
-  "_retire": "Le tableau « À qui s'adresser » est parti le 18 novembre. Je l'avais inventé la veille, et ses quatre lignes disaient « à confirmer » : maintenant que les quatre sont administratrices, il n'y a plus de tri à faire — le chapô dit déjà d'écrire à n'importe laquelle.",
-  "_presence": "« Tout le monde est présent » — 18 novembre. La présence est un ÉTAT, pas une phrase : elle s'affiche en pastille, lisible sans défiler, à côté du personnage. Un texte libre ici la ferait retomber dans la description, c'est-à-dire dans la zone qui défile.",
-  "_texteLong": "« La description sera longue et risque de nécessiter un scroll. » La fiche a donc une tête FIXE — avatar, pseudo, rôle, présence, personnage — et un corps qui défile. Ce qui compte pour repérer quelqu'un reste visible quoi qu'elle écrive ; ce qu'elle écrit a toute la place qu'elle veut."
+   ],
+   "avatar": "https://tinyurl.com/ybh4pre4",
+   "texte": "",
+   "presence": "Présente"
+  },
+  {
+   "pseudo": "Ekko",
+   "role": "Administratrice",
+   "personnage": {
+    "nom": "Xaden Dalziel",
+    "compte": "/u6"
+   },
+   "avatar": "https://tinyurl.com/4pvykr2r",
+   "texte": "",
+   "presence": "Présente"
+  },
+  {
+   "pseudo": "mangue.",
+   "role": "Administratrice",
+   "personnage": {
+    "nom": "Winifred Sainclair",
+    "compte": "/u7"
+   },
+   "avatar": "https://2img.net/u/4113/47/07/72/avatars/7-71.jpg",
+   "texte": "",
+   "presence": "Présente"
+  }
+ ],
+ "_anciens": "Les anciens staffiens remerciés dans les crédits (planche 42) : Hippogriffe (co-fondatrice), Sullivan et Ryune (anciennes administratrices), Thaenerys et Owlikho (anciens modérateurs), Golden (ancienne modératrice). Ils vivent dans `data/credits.json`, pas ici : cette page présente qui répond aujourd'hui.",
+ "_retire": "Le tableau « À qui s'adresser » est parti le 18 novembre. Je l'avais inventé la veille, et ses quatre lignes disaient « à confirmer » : maintenant que les quatre sont administratrices, il n'y a plus de tri à faire — le chapô dit déjà d'écrire à n'importe laquelle.",
+ "_presence": "« Tout le monde est présent » — 18 novembre. La présence est un ÉTAT, pas une phrase : elle s'affiche en pastille, lisible sans défiler, à côté du personnage. Un texte libre ici la ferait retomber dans la description, c'est-à-dire dans la zone qui défile.",
+ "_texteLong": "« La description sera longue et risque de nécessiter un scroll. » La fiche a donc une tête FIXE — avatar, pseudo, rôle, présence, personnage — et un corps qui défile. Ce qui compte pour repérer quelqu'un reste visible quoi qu'elle écrive ; ce qu'elle écrit a toute la place qu'elle veut.",
+ "_multicompte": "UNE FICHE PEUT PORTER PLUSIEURS PERSONNAGES, et `personnages` (au pluriel) les prend tous — le générateur le sait depuis le premier jour, personne ne s'en était servi. « Plumyts joue aussi Ozias Abernathy », 3 décembre. Le compte /u8 est RELEVÉ sur la liste des membres, comme les quatre autres, pas deviné."
 }
