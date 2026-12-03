@@ -124,6 +124,8 @@ import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts"
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import { guetterLeBoutonDeLaCarte } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
+import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
+import { ressembleAUnPreLien } from "../src/navigateur/pre-lien.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
 
 const prefs = new Preferences(new StockageLocal());
@@ -535,6 +537,8 @@ async function reveiller(): Promise<void> {
 /*  LE FORUM DES PRÉSENTATIONS. Voir le commentaire de
     `poserLeFormulaireDeFiche`. */
 const FORUM_DES_PRESENTATIONS = 7;
+/** Le forum des pré-liens, `/f6-pre-liens`. */
+const FORUM_DES_PRE_LIENS = 6;
 
 /** Le formulaire de la fiche, sur la page de réponse des
  *  Présentations.
@@ -596,6 +600,26 @@ function poserLeFormulaireDeFiche(): void {
       return lireLesStarters(await r.json());
     },
   });
+}
+
+/** Le formulaire du pré-lien, sur la page de réponse de `/f6`.
+ *
+ *  LES DEUX MÊMES FAÇONS DE SAVOIR QU'ON Y EST que pour la fiche de
+ *  présentation, et pour la même raison : à la création d'un sujet
+ *  l'adresse porte `f=6`, mais à l'édition et à la prévisualisation
+ *  elle ne porte rien. C'est alors le message qui le dit.
+ *
+ *  `ressembleAUnPreLien` SUFFIT ICI, là où la fiche exige d'ouvrir le
+ *  message : un pré-lien n'est pas cité en réponse comme une
+ *  présentation l'est — et s'il l'était, le formulaire s'arrêterait
+ *  de lui-même à la première retouche détectée. */
+function poserLeFormulaireDePreLien(): void {
+  const brouillon = BrouillonForumactif.surLaPage(document);
+  if (brouillon === null) return;
+  const surLeForum =
+    forumDuPost(globalThis.location?.search ?? "", document) === FORUM_DES_PRE_LIENS;
+  if (!surLeForum && !ressembleAUnPreLien(brouillon.lire())) return;
+  poserLePreLien({ doc: document, brouillon });
 }
 
 async function poserLeRecapitulatif(): Promise<void> {
@@ -998,6 +1022,14 @@ desQueLeCorpsEstLa(() => {
   } catch {
     //  Le formulaire ne s'est pas posé : la page de réponse reste
     //  celle du forum, entière. On ne prive personne d'écrire.
+  }
+  //  LE FORMULAIRE DU PRÉ-LIEN, même règle et même filet : il ne fait
+  //  rien hors de la page de réponse de `/f6`, et s'il échoue la page
+  //  reste celle du forum.
+  try {
+    poserLeFormulaireDePreLien();
+  } catch {
+    //  Même raison qu'au-dessus.
   }
   //  LE TEXTE ÉCRIT DANS LE CARNET, POSÉ ICI. Synchrone, ne demande
   //  rien au réseau, et ne fait rien du tout s'il n'y a pas de

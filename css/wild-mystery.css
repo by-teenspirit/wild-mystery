@@ -44935,3 +44935,139 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   }
 }
 
+/* ── 8 · le formulaire ────────────────────────────────────────────── */
+
+/*  « Pouvoir avoir un formulaire et l'éditer comme on veut. »
+
+    IL N'Y A PAS DE SECONDE MISE EN PAGE. Le formulaire EST le
+    pré-lien : `publier` rend le vrai bloc, et chacune de ses valeurs
+    devient une zone où l'on écrit, là où elle se trouve. Cette
+    section n'habille donc que ce qui s'ajoute autour — les zones, les
+    invites, les quelques boutons de structure. */
+
+#modernbb .wmp-form {
+  box-sizing: border-box;
+  margin: 0 0 var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wmp-form__tete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-12, 12px);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--wm-espace-14, 14px);
+  padding-bottom: var(--wm-espace-12, 12px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wmp-form__titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  CE QUE LE FORMULAIRE DIT QUAND IL S'ARRÊTE. Vide, il ne prend pas
+    de place : `:empty` plutôt qu'un attribut, parce que c'est le
+    script qui écrit le texte et qu'il n'a rien d'autre à poser. */
+#modernbb .wmp-form__dit {
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wmp-form__dit:empty {
+  display: none;
+}
+
+#modernbb .wmp-form__outils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wmp-form__bouton {
+  padding: 5px var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+#modernbb .wmp-form__bouton:hover,
+#modernbb .wmp-form__bouton:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+/*  ── LES ZONES OÙ L'ON ÉCRIT ──────────────────────────────────────
+
+    Elles ne se distinguent du texte publié que par leur fond et leur
+    contour : c'est le même bloc, et la discrétion est le but. Une
+    bordure franche sur trente champs ferait un formulaire, et c'est
+    précisément ce qu'elle ne voulait pas. */
+#modernbb .wmp-form [data-wmp-zone] {
+  min-width: 2em;
+  min-height: 1.3em;
+  padding: 2px 5px;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  outline: 0;
+}
+
+#modernbb .wmp-form [data-wmp-zone]:focus-visible {
+  background: var(--wm-fond-terre, #f8eae1);
+  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
+}
+
+/*  L'INVITE SE LIT DANS LA ZONE VIDE. Elle n'est pas publiée : c'est
+    un `::before` sur une zone vide, donc rien n'entre dans le
+    message. */
+#modernbb .wmp-form [data-wmp-zone]:empty::before {
+  content: attr(data-wmp-vide);
+  color: var(--wm-texte-pale, #69564c);
+  font-style: italic;
+}
+
+/*  DANS LE FORMULAIRE, LES ADRESSES SE VOIENT. Elles sont cachées sur
+    le message publié — elles n'ont rien à y montrer — mais ici c'est
+    par elles qu'on pose une image. */
+#modernbb .wmp-form .wmp__avatar-adresse,
+#modernbb .wmp-form .wmp__lien-adresse,
+#modernbb .wmp-form .wmp__moment-adresse {
+  display: block;
+  margin-top: var(--wm-espace-6, 6px);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+/*  ET LE BLOC DE LIEN RESPIRE PENDANT QU'ON ÉCRIT. Sa hauteur fixe
+    est une règle de LECTURE : en écriture, une description de quatre
+    lignes dans une boîte qui défile se tape très mal. Le message
+    publié, lui, garde la règle — c'est la feuille du § 6 qui la
+    tient, et elle ne s'applique pas ici. */
+#modernbb .wmp-form .wmp__lien {
+  display: block;
+  height: auto;
+}
+
+#modernbb .wmp-form .wmp__lien-description {
+  overflow: visible;
+  min-height: 4em;
+}
+

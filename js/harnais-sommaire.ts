@@ -23,6 +23,10 @@ import {
   poserLInfobulle,
   type ReglagesDInfobulle,
 } from "../src/adaptateurs/navigateur/module-infobulle.ts";
+import {
+  type DependancesDuPreLien,
+  poserLePreLien,
+} from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { STYLE_PAR_DEFAUT } from "../src/navigateur/sprites.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
@@ -71,3 +75,9 @@ g.wmPoserSonJeu = async (url: string, cle: string): Promise<boolean> =>
 //  module — un observateur, une bulle insérée après coup, une phrase
 //  écrite dedans — et pas le réseau.
 g.poserLInfobulle = (r: ReglagesDInfobulle): () => void => poserLInfobulle(r);
+
+//  LE FORMULAIRE DU PRÉ-LIEN, pour `outils/pre-liens.mjs`. Le harnais
+//  sert son propre brouillon : ce qu'on mesure est le formulaire — ce
+//  qu'il écrit, ce qu'il relit, et le moment où il s'arrête — pas
+//  l'éditeur de Forumactif.
+g.poserLePreLien = (r: DependancesDuPreLien): boolean => poserLePreLien(r);

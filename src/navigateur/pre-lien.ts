@@ -161,6 +161,33 @@ export function preLienVide(modele: Modele = "classique"): PreLien {
   };
 }
 
+/** Ce qu'un champ vide affiche dans le formulaire.
+ *
+ *  JAMAIS PUBLIÉ : c'est une aide de saisie. Elle dit ce qu'on attend
+ *  là, ce qu'aucune étiquette seule ne fait — « intitulé » ne dit pas
+ *  qu'on écrit « sa sœur » et pas « familial ».
+ *
+ *  ELLE VIT ICI ET PAS DANS LE MODULE, pour la même raison que les
+ *  étiquettes : c'est du vocabulaire du pré-lien, et le module ne doit
+ *  pas avoir à le réinventer. */
+export const INVITES: Readonly<Record<string, string>> = {
+  titre: "le titre du pré-lien",
+  soustitre: "une phrase, une accroche",
+  avatar: "l'adresse d'une image",
+  caractere: "en quelques lignes",
+  attentes: "ce que tu attends de qui le prendra",
+  "h-texte": "son histoire, d'un seul tenant",
+  "m-date": "2021",
+  "m-texte": "ce qui s'est passé",
+  "m-image": "l'adresse d'une image",
+  "m-credit": "qui l'a faite",
+  "p-image": "l'adresse d'une image",
+  "p-nom": "le nom du personnage",
+  "p-intitule": "sa sœur, son ancien coéquipier…",
+  "p-description": "ce qui les lie",
+  ...Object.fromEntries(IDENTITE.map((c) => [c.clef, c.invite])),
+};
+
 // ── ce qui s'écrit ──────────────────────────────────────────────────
 
 function echappe(texte: string): string {

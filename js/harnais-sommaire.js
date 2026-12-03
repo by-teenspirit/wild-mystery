@@ -76,8 +76,8 @@
   }
 
   // src/adaptateurs/navigateur/module-annexes.ts
-  function element(doc, balise, classe, texte2) {
-    const e = doc.createElement(balise);
+  function element(doc, balise2, classe, texte2) {
+    const e = doc.createElement(balise2);
     e.className = classe;
     if (texte2 !== void 0) e.textContent = texte2;
     return e;
@@ -252,22 +252,22 @@
 
   // src/adaptateurs/navigateur/module-tw.ts
   var SANS_LIBELLE = "contenu sensible";
-  function libelleDe(balise) {
+  function libelleDe(balise2) {
     for (const nom of [
       "data-wm-tw",
       "data-mot",
       "title"
     ]) {
-      const lu = balise.getAttribute(nom);
-      if (lu !== null && lu.trim() !== "") return lu.trim();
+      const lu3 = balise2.getAttribute(nom);
+      if (lu3 !== null && lu3.trim() !== "") return lu3.trim();
     }
     return null;
   }
   var INTERDITS = "a, button, input, select, textarea, iframe, p, div, ul, ol, table, blockquote, h1, h2, h3, h4, h5, h6";
-  function tientEnLigne(balise) {
-    return balise.querySelector(INTERDITS) === null;
+  function tientEnLigne(balise2) {
+    return balise2.querySelector(INTERDITS) === null;
   }
-  function poserEnLigne(doc, balise) {
+  function poserEnLigne(doc, balise2) {
     const bouton2 = doc.createElement("button");
     bouton2.type = "button";
     bouton2.className = "wm-tw-mot";
@@ -276,7 +276,7 @@
     const texte2 = doc.createElement("span");
     texte2.className = "wm-tw-mot__texte";
     texte2.setAttribute("aria-hidden", "true");
-    while (balise.firstChild !== null) texte2.appendChild(balise.firstChild);
+    while (balise2.firstChild !== null) texte2.appendChild(balise2.firstChild);
     bouton2.appendChild(texte2);
     let epingle = false;
     const montrer = (ouvert) => {
@@ -299,11 +299,11 @@
   function poserLesAvertissements(doc) {
     const balises = doc.querySelectorAll(".postbody .content tw, .postbody .content .wm-tw-source");
     let pose = 0;
-    for (const balise of Array.from(balises)) {
-      if (balise.closest(".wm-tw") !== null) continue;
-      const libelle2 = libelleDe(balise);
-      if (libelle2 === null && tientEnLigne(balise)) {
-        balise.replaceWith(poserEnLigne(doc, balise));
+    for (const balise2 of Array.from(balises)) {
+      if (balise2.closest(".wm-tw") !== null) continue;
+      const libelle2 = libelleDe(balise2);
+      if (libelle2 === null && tientEnLigne(balise2)) {
+        balise2.replaceWith(poserEnLigne(doc, balise2));
         pose += 1;
         continue;
       }
@@ -326,7 +326,7 @@
       passage.className = "wm-tw__passage";
       passage.id = numero;
       passage.setAttribute("aria-hidden", "true");
-      while (balise.firstChild !== null) passage.appendChild(balise.firstChild);
+      while (balise2.firstChild !== null) passage.appendChild(balise2.firstChild);
       tete.appendChild(bouton2);
       tete.appendChild(etiquette);
       bloc.appendChild(tete);
@@ -337,7 +337,7 @@
         passage.setAttribute("aria-hidden", ouvert ? "false" : "true");
         bouton2.textContent = ouvert ? "Masquer ce passage" : "Afficher ce passage";
       });
-      balise.replaceWith(bloc);
+      balise2.replaceWith(bloc);
       pose += 1;
     }
     return pose;
@@ -1058,6 +1058,891 @@
     return () => observateur.disconnect();
   }
 
+  // src/adaptateurs/navigateur/barre-de-balises.ts
+  var BALISES = [
+    {
+      mot: "Gras",
+      dessin: `<text x="8" y="12.2" text-anchor="middle" font-size="12" font-family="Georgia, serif" font-weight="700">B</text>`,
+      ouvre: "<b>",
+      ferme: "</b>"
+    },
+    {
+      mot: "Ital.",
+      dessin: `<text x="8" y="12.2" text-anchor="middle" font-size="12" font-family="Georgia, serif" font-style="italic" font-weight="600">I</text>`,
+      titre: "Italique",
+      ouvre: "<i>",
+      ferme: "</i>"
+    },
+    {
+      mot: "Soulig.",
+      dessin: `<text x="8" y="12.2" text-anchor="middle" font-size="12" font-family="Georgia, serif" font-weight="600">U</text><rect x="4" y="13.2" width="8" height="1.3" rx=".65"/>`,
+      titre: "Soulign\xE9",
+      ouvre: "<u>",
+      ferme: "</u>"
+    },
+    {
+      mot: "Barr\xE9",
+      dessin: `<text x="8" y="12.2" text-anchor="middle" font-size="12" font-family="Georgia, serif" font-weight="600">S</text><rect x="3" y="8" width="10" height="1.3" rx=".65"/>`,
+      ouvre: "<s>",
+      ferme: "</s>"
+    },
+    {
+      mot: "Indice",
+      dessin: `<text x="6" y="11" text-anchor="middle" font-size="10" font-family="Georgia, serif">x</text><text x="12" y="14" text-anchor="middle" font-size="7" font-family="Georgia, serif">2</text>`,
+      ouvre: "<sub>",
+      ferme: "</sub>",
+      groupe: true
+    },
+    {
+      mot: "Exposant",
+      dessin: `<text x="6" y="12" text-anchor="middle" font-size="10" font-family="Georgia, serif">x</text><text x="12" y="6" text-anchor="middle" font-size="7" font-family="Georgia, serif">2</text>`,
+      ouvre: "<sup>",
+      ferme: "</sup>"
+    },
+    {
+      mot: "Gauche",
+      dessin: `<rect x="2" y="3" width="12" height="1.8" rx=".9"/><rect x="2" y="7.1" width="8" height="1.8" rx=".9"/><rect x="2" y="11.2" width="11" height="1.8" rx=".9"/>`,
+      titre: "Align\xE9 \xE0 gauche",
+      ouvre: `<div style="text-align:left">`,
+      ferme: "</div>",
+      groupe: true
+    },
+    {
+      mot: "Centr\xE9",
+      dessin: `<rect x="2" y="3" width="12" height="1.8" rx=".9"/><rect x="4" y="7.1" width="8" height="1.8" rx=".9"/><rect x="2.5" y="11.2" width="11" height="1.8" rx=".9"/>`,
+      ouvre: `<div style="text-align:center">`,
+      ferme: "</div>"
+    },
+    {
+      mot: "Droite",
+      dessin: `<rect x="2" y="3" width="12" height="1.8" rx=".9"/><rect x="6" y="7.1" width="8" height="1.8" rx=".9"/><rect x="3" y="11.2" width="11" height="1.8" rx=".9"/>`,
+      titre: "Align\xE9 \xE0 droite",
+      ouvre: `<div style="text-align:right">`,
+      ferme: "</div>"
+    },
+    {
+      mot: "Justifi\xE9",
+      dessin: `<rect x="2" y="3" width="12" height="1.8" rx=".9"/><rect x="2" y="7.1" width="12" height="1.8" rx=".9"/><rect x="2" y="11.2" width="12" height="1.8" rx=".9"/>`,
+      ouvre: `<div style="text-align:justify">`,
+      ferme: "</div>"
+    },
+    {
+      mot: "Liste",
+      dessin: `<circle cx="3" cy="4" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="3" cy="12" r="1.3"/><rect x="6" y="3.1" width="8" height="1.8" rx=".9"/><rect x="6" y="7.1" width="8" height="1.8" rx=".9"/><rect x="6" y="11.1" width="8" height="1.8" rx=".9"/>`,
+      ouvre: "<ul><li>",
+      ferme: "</li></ul>",
+      groupe: true
+    },
+    {
+      mot: "Liste n\xB0",
+      dessin: `<text x="2.6" y="5.6" font-size="5.4" font-family="Georgia, serif">1</text><text x="2.6" y="10" font-size="5.4" font-family="Georgia, serif">2</text><text x="2.6" y="14.4" font-size="5.4" font-family="Georgia, serif">3</text><rect x="6.5" y="3.1" width="7.5" height="1.8" rx=".9"/><rect x="6.5" y="7.1" width="7.5" height="1.8" rx=".9"/><rect x="6.5" y="11.1" width="7.5" height="1.8" rx=".9"/>`,
+      titre: "Liste ordonn\xE9e",
+      ouvre: "<ol><li>",
+      ferme: "</li></ol>"
+    },
+    {
+      mot: "Citation",
+      dessin: `<path d="M6.4 3.2C4 4.3 2.6 6.2 2.6 8.6c0 2.3 1.2 3.9 3 3.9 1.5 0 2.6-1.1 2.6-2.5 0-1.4-1-2.4-2.3-2.4-.3 0-.5 0-.7.1.3-1.1 1.2-2.1 2.5-2.8zm7 0c-2.4 1.1-3.8 3-3.8 5.4 0 2.3 1.2 3.9 3 3.9 1.5 0 2.6-1.1 2.6-2.5 0-1.4-1-2.4-2.3-2.4-.3 0-.5 0-.7.1.3-1.1 1.2-2.1 2.5-2.8z"/>`,
+      titre: "Citer",
+      ouvre: "<blockquote>",
+      ferme: "</blockquote>",
+      groupe: true
+    },
+    {
+      mot: "Code",
+      dessin: `<path d="M5.6 3.6 1.8 8l3.8 4.4M10.4 3.6 14.2 8l-3.8 4.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+      ouvre: "<code>",
+      ferme: "</code>"
+    },
+    {
+      mot: "Ligne",
+      dessin: `<rect x="1.5" y="7.2" width="13" height="1.6" rx=".8"/>`,
+      titre: "Ins\xE9rer une ligne",
+      ouvre: "<hr />",
+      ferme: ""
+    },
+    {
+      mot: "Tableau",
+      dessin: `<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.2" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M1.8 6.6h12.4M8 6.6v6.2" stroke="currentColor" stroke-width="1.2" fill="none"/>`,
+      titre: "Ins\xE9rer un tableau",
+      ouvre: "<table><tr><td>",
+      ferme: "</td><td></td></tr><tr><td></td><td></td></tr></table>"
+    },
+    {
+      mot: "Lien",
+      dessin: `<path d="M6.6 9.4a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 1 0-4-4l-1 1M9.4 6.6a2.8 2.8 0 0 0-4 0L3.2 8.8a2.8 2.8 0 1 0 4 4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>`,
+      titre: "Ins\xE9rer un lien",
+      ouvre: `<a href="">`,
+      ferme: "</a>",
+      demande: "lien",
+      groupe: true
+    },
+    {
+      mot: "Image",
+      dessin: `<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="5.6" cy="6.4" r="1.1"/><path d="M2.6 11.6 6 8.6l2.4 2.1 2.3-2 2.7 2.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,
+      titre: "Ins\xE9rer une image",
+      ouvre: `<img src="`,
+      ferme: `" />`,
+      demande: "image"
+    }
+  ];
+  var TAILLES = [
+    "9",
+    "10",
+    "12",
+    "14",
+    "18",
+    "24"
+  ];
+  var POLICES = [
+    "Arial",
+    "Comic Sans MS",
+    "Courier New",
+    "Georgia",
+    "Impact",
+    "Times New Roman",
+    "Trebuchet MS",
+    "Verdana"
+  ];
+  function adresseDeLien(brut) {
+    const propre = brut.trim();
+    if (propre === "") return "";
+    if (/^(javascript|data|vbscript):/i.test(propre)) return "";
+    const avec = /^(https?:\/\/|\/|#|mailto:)/i.test(propre) ? propre : `https://${propre}`;
+    return avec.replace(/"/g, "&quot;");
+  }
+  function lu(z) {
+    return (z.innerText ?? z.textContent ?? "").replace(/ /g, " ");
+  }
+  function zoneRiche(doc, z) {
+    let gardee = null;
+    const dedans = (sel) => sel !== null && sel.rangeCount > 0 && sel.anchorNode !== null && z.contains(sel.anchorNode);
+    return {
+      element: z,
+      focus: () => z.focus(),
+      entourer(ouvre, ferme) {
+        z.focus();
+        const sel = doc.getSelection();
+        if (sel !== null && dedans(sel)) {
+          const choisi = sel.toString();
+          if (doc.execCommand("insertText", false, ouvre + choisi + ferme)) {
+            if (choisi === "" && sel.rangeCount > 0) {
+              const r = sel.getRangeAt(0);
+              const ou = r.startOffset - ferme.length;
+              if (ou >= 0) {
+                r.setStart(r.startContainer, ou);
+                r.collapse(true);
+                sel.removeAllRanges();
+                sel.addRange(r);
+              }
+            }
+            return;
+          }
+        }
+        z.textContent = lu(z) + ouvre + ferme;
+        z.dispatchEvent(new InputEvent("input", {
+          bubbles: true
+        }));
+      },
+      garderLaSelection() {
+        const sel = doc.getSelection();
+        gardee = dedans(sel) ? sel.getRangeAt(0).cloneRange() : null;
+      },
+      rendreLaSelection() {
+        z.focus();
+        if (gardee === null) return;
+        const sel = doc.getSelection();
+        if (sel === null) return;
+        sel.removeAllRanges();
+        sel.addRange(gardee);
+      },
+      retirerLesBalises() {
+        z.focus();
+        const sel = doc.getSelection();
+        if (!dedans(sel)) return;
+        const choisi = sel.toString();
+        if (choisi === "") return;
+        doc.execCommand("insertText", false, choisi.replace(/<\/?[a-z][^>]*>/gi, ""));
+      }
+    };
+  }
+  function el(doc, balise2, classe = "", texte2 = "") {
+    const e = doc.createElement(balise2);
+    if (classe !== "") e.className = classe;
+    if (texte2 !== "") e.textContent = texte2;
+    return e;
+  }
+  function icone(doc, dessin) {
+    const svg2 = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg2.setAttribute("viewBox", "0 0 16 16");
+    svg2.setAttribute("aria-hidden", "true");
+    svg2.setAttribute("focusable", "false");
+    svg2.innerHTML = dessin;
+    return svg2;
+  }
+  function petitBouton(doc, texte2, clic, classe) {
+    const b = el(doc, "button", classe, texte2);
+    b.type = "button";
+    b.addEventListener("click", clic);
+    return b;
+  }
+  function menu(doc, zone, intitule, dessin, valeurs, balises, suffixePx = false) {
+    const boite = el(doc, "span", "wmf-form__outil");
+    boite.appendChild(icone(doc, dessin));
+    const m = el(doc, "select", "wmf-form__outil-menu");
+    m.title = intitule;
+    m.setAttribute("aria-label", intitule);
+    m.appendChild(el(doc, "option", "", intitule));
+    for (const v of valeurs) {
+      const o = el(doc, "option", "", suffixePx ? `${v} px` : v);
+      o.value = v;
+      m.appendChild(o);
+    }
+    m.addEventListener("mousedown", () => zone.garderLaSelection());
+    m.addEventListener("change", () => {
+      if (m.value === "") return;
+      zone.rendreLaSelection();
+      const [ouvre, ferme] = balises(m.value);
+      zone.entourer(ouvre, ferme);
+      m.selectedIndex = 0;
+    });
+    boite.appendChild(m);
+    return boite;
+  }
+  function ouvrirLAdresse(doc, zone, barre, b) {
+    const existant = barre.nextElementSibling;
+    if (existant !== null && existant.classList.contains("wmf-form__lien")) {
+      existant.remove();
+      return;
+    }
+    zone.garderLaSelection();
+    const boite = el(doc, "div", "wmf-form__lien");
+    const champ2 = el(doc, "input", "inputbox");
+    champ2.type = "url";
+    champ2.placeholder = "https://\u2026";
+    const pourLImage = b.demande === "image";
+    champ2.setAttribute("aria-label", pourLImage ? "L'adresse de l'image" : "L'adresse du lien");
+    const fermer = () => {
+      boite.remove();
+      zone.focus();
+    };
+    const poser = () => {
+      const ou = adresseDeLien(champ2.value);
+      if (ou === "") {
+        champ2.focus();
+        return;
+      }
+      boite.remove();
+      zone.rendreLaSelection();
+      if (pourLImage) zone.entourer(`<img src="${ou}" />`, "");
+      else zone.entourer(`<a href="${ou}">`, "</a>");
+    };
+    champ2.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        poser();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        fermer();
+      }
+    });
+    boite.append(champ2, petitBouton(doc, pourLImage ? "Poser l'image" : "Poser le lien", poser, "button2 wmf-form__poser"), petitBouton(doc, "Annuler", fermer, "button2 wmf-form__annuler"));
+    barre.after(boite);
+    champ2.focus();
+  }
+  function poserLaBarreDeBalises(doc, zone) {
+    const barre = el(doc, "div", "wmf-form__balises");
+    barre.setAttribute("role", "group");
+    barre.setAttribute("aria-label", "Mettre en forme le texte");
+    const separateur = () => {
+      const trait = el(doc, "span", "wmf-form__balises-trait");
+      trait.setAttribute("aria-hidden", "true");
+      barre.appendChild(trait);
+    };
+    for (const b of BALISES) {
+      if (b.groupe === true) separateur();
+      const nom = b.titre ?? b.mot;
+      const bouton2 = el(doc, "button", "wmf-form__balise");
+      bouton2.type = "button";
+      bouton2.title = nom;
+      bouton2.setAttribute("aria-label", nom);
+      bouton2.appendChild(icone(doc, b.dessin));
+      bouton2.addEventListener("mousedown", (e) => e.preventDefault());
+      bouton2.addEventListener("click", b.demande === void 0 ? () => zone.entourer(b.ouvre, b.ferme) : () => ouvrirLAdresse(doc, zone, barre, b));
+      barre.appendChild(bouton2);
+    }
+    barre.appendChild(menu(
+      doc,
+      zone,
+      "Taille",
+      //  police dans tous les éditeurs, y compris celui de Forumactif.
+      `<text x="1" y="13" font-size="8" font-family="Georgia, serif">A</text><text x="7" y="13" font-size="13" font-family="Georgia, serif">A</text>`,
+      TAILLES,
+      (v) => [
+        `<span style="font-size:${v}px">`,
+        "</span>"
+      ],
+      true
+    ));
+    barre.appendChild(menu(doc, zone, "Police", `<text x="8" y="13" text-anchor="middle" font-size="13" font-family="Georgia, serif">Aa</text>`, POLICES, (v) => [
+      `<span style="font-family:${v}">`,
+      "</span>"
+    ]));
+    const couleur = el(doc, "input", "wmf-form__couleur");
+    couleur.type = "color";
+    couleur.value = "#275e7a";
+    couleur.title = "Couleur";
+    couleur.setAttribute("aria-label", "Couleur du texte");
+    couleur.addEventListener("mousedown", () => zone.garderLaSelection());
+    couleur.addEventListener("change", () => {
+      zone.rendreLaSelection();
+      zone.entourer(`<span style="color:${couleur.value}">`, "</span>");
+    });
+    barre.appendChild(couleur);
+    separateur();
+    const propre = el(doc, "button", "wmf-form__balise");
+    propre.type = "button";
+    propre.title = "Supprimer le formatage du texte";
+    propre.setAttribute("aria-label", "Supprimer le formatage du texte");
+    propre.appendChild(icone(doc, `<path d="M6.2 12.6 2.4 8.8a1.4 1.4 0 0 1 0-2l4.9-4.9a1.4 1.4 0 0 1 2 0l3.8 3.8a1.4 1.4 0 0 1 0 2l-5.6 5.6z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6.2 12.6h7.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>`));
+    propre.addEventListener("mousedown", (e) => e.preventDefault());
+    propre.addEventListener("click", () => zone.retirerLesBalises());
+    barre.appendChild(propre);
+    return barre;
+  }
+
+  // src/navigateur/pre-lien.ts
+  var IDENTITE = [
+    {
+      clef: "i-age",
+      etiquette: "\xC2ge",
+      invite: "26 ans"
+    },
+    {
+      clef: "i-origine",
+      etiquette: "R\xE9gion d'origine",
+      invite: "Rhode, Port-Amar\xE9e"
+    },
+    {
+      clef: "i-orientation",
+      etiquette: "Orientation",
+      invite: "\xE0 d\xE9finir avec le joueur"
+    },
+    {
+      clef: "i-statut",
+      etiquette: "Statut civil",
+      invite: "c\xE9libataire"
+    },
+    {
+      clef: "i-metier",
+      etiquette: "M\xE9tier",
+      invite: "garde-p\xEAche"
+    },
+    //  « Les suggestions d'avatar possibles » : des NOMS de personnes,
+    //  pas des images. C'est à qui prend le pré-lien de trouver les
+    //  siennes.
+    {
+      clef: "i-avatars",
+      etiquette: "Suggestions d'avatar",
+      invite: "deux ou trois noms"
+    }
+  ];
+  function personneVide() {
+    return {
+      image: "",
+      ronde: false,
+      nom: "",
+      intitule: "",
+      description: ""
+    };
+  }
+  function preLienVide(modele = "classique") {
+    return {
+      modele,
+      titre: "",
+      sousTitre: "",
+      avatar: "",
+      identite: Object.fromEntries(IDENTITE.map((c) => [
+        c.clef,
+        ""
+      ])),
+      caractere: "",
+      histoire: {
+        mode: "pave",
+        texte: ""
+      },
+      //  UN BLOC DE DÉPART, VIDE. Un pré-lien sans aucun bloc de lien
+      //  n'a pas de raison d'être, et une liste vide devant un bouton
+      //  « ajouter » demande de deviner à quoi ressemble ce qu'on
+      //  ajoute.
+      personnes: [
+        personneVide()
+      ],
+      attentes: ""
+    };
+  }
+  var INVITES = {
+    titre: "le titre du pr\xE9-lien",
+    soustitre: "une phrase, une accroche",
+    avatar: "l'adresse d'une image",
+    caractere: "en quelques lignes",
+    attentes: "ce que tu attends de qui le prendra",
+    "h-texte": "son histoire, d'un seul tenant",
+    "m-date": "2021",
+    "m-texte": "ce qui s'est pass\xE9",
+    "m-image": "l'adresse d'une image",
+    "m-credit": "qui l'a faite",
+    "p-image": "l'adresse d'une image",
+    "p-nom": "le nom du personnage",
+    "p-intitule": "sa s\u0153ur, son ancien co\xE9quipier\u2026",
+    "p-description": "ce qui les lie",
+    ...Object.fromEntries(IDENTITE.map((c) => [
+      c.clef,
+      c.invite
+    ]))
+  };
+  function echappe(texte2) {
+    return texte2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function sur(texte2) {
+    return echappe(texte2).replace(/\r\n|\r|\n/g, "<br />");
+  }
+  function debalise(html) {
+    return html.replace(/<br\s*\/?>/gi, "\n").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+  }
+  function balise(clef, valeur, pourEcrire) {
+    const dedans = pourEcrire ? echappe(valeur) : sur(valeur);
+    return `<wmp-${clef}>${dedans}</wmp-${clef}>`;
+  }
+  function lire3(html, clef) {
+    const m = new RegExp(`<wmp-${clef}>([\\s\\S]*?)</wmp-${clef}>`).exec(html);
+    return m === null ? "" : debalise(m[1]);
+  }
+  function blocsDePersonne(html) {
+    const out = [];
+    for (const m of html.matchAll(/<div class="wmp__lien[^"]*">([\s\S]*?)<\/div><!--\/lien-->/g)) {
+      out.push(m[1]);
+    }
+    return out;
+  }
+  function personneEnHtml(p, pourEcrire) {
+    const forme = p.ronde ? " wmp__lien--rond" : "";
+    const img = p.image.trim() === "" ? "" : `<img class="wmp__lien-image" src="${echappe(p.image)}" alt="" />`;
+    return `<div class="wmp__lien${forme}">` + img + //  L'ADRESSE PART AUSSI EN BALISE, et pas seulement dans le `src` :
+    //  c'est elle que la relecture retrouve. Sans elle, rouvrir un
+    //  pré-lien perdait toutes les images — le défaut que la fiche de
+    //  présentation a payé une fois.
+    `<div class="wmp__lien-adresse">${balise("p-image", p.image, pourEcrire)}</div><div class="wmp__lien-texte"><div class="wmp__lien-nom">${balise("p-nom", p.nom, pourEcrire)}</div><div class="wmp__lien-intitule">${balise("p-intitule", p.intitule, pourEcrire)}</div><div class="wmp__lien-description">${balise("p-description", p.description, pourEcrire)}</div></div></div><!--/lien-->`;
+  }
+  function histoireEnHtml(h, pourEcrire) {
+    if (h.mode === "pave") {
+      return `<div class="wmp__histoire wmp__histoire--pave"><wmp-h-mode>pave</wmp-h-mode><div class="wmp__pave">${balise("h-texte", h.texte, pourEcrire)}</div></div>`;
+    }
+    const moments = h.moments.map((m) => `<div class="wmp__moment">` + (m.image.trim() === "" ? "" : `<img class="wmp__moment-image" src="${echappe(m.image)}" alt="" />`) + `<div class="wmp__moment-adresse">${balise("m-image", m.image, pourEcrire)}</div><div class="wmp__moment-credit">${balise("m-credit", m.credit, pourEcrire)}</div><div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div><div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div></div><!--/moment-->`).join("");
+    return `<div class="wmp__histoire wmp__histoire--chrono"><wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
+  }
+  function publier(p, r = {}) {
+    const ecrire = r.pourEcrire === true;
+    const b = (clef, v) => balise(clef, v, ecrire);
+    const bouts = [];
+    bouts.push(`<div class="wmp wmp--${p.modele}">`);
+    bouts.push(`<wmp-modele>${p.modele}</wmp-modele>`);
+    bouts.push(`<div class="wmp__tete"><div class="wmp__titre">${b("titre", p.titre)}</div><div class="wmp__soustitre">${b("soustitre", p.sousTitre)}</div></div>`);
+    if (p.modele === "classique") {
+      const img = p.avatar.trim() === "" ? "" : `<img class="wmp__avatar-image" src="${echappe(p.avatar)}" alt="" />`;
+      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">${img}<div class="wmp__avatar-adresse">${b("avatar", p.avatar)}</div></div><div class="wmp__infos">` + IDENTITE.map((c) => `<div class="wmp__info"><y>${c.etiquette}</y> ${b(c.clef, p.identite[c.clef] ?? "")}</div>`).join("") + `</div></div>`);
+      bouts.push(`<div class="wmp__caractere"><y>CARACT\xC8RE</y> ${b("caractere", p.caractere)}</div>`);
+    }
+    bouts.push(histoireEnHtml(p.histoire, ecrire));
+    bouts.push(`<div class="wmp__liens"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire)).join("") + `</div>`);
+    bouts.push(`<div class="wmp__attentes"><y>CE QUE J'ATTENDS</y> ${b("attentes", p.attentes)}</div>`);
+    bouts.push(`</div>`);
+    return bouts.join("");
+  }
+  function ressembleAUnPreLien(html) {
+    return /<wmp-modele>(classique|groupe)<\/wmp-modele>/.test(html);
+  }
+  function lireHistoire(html) {
+    const mode = lire3(html, "h-mode");
+    if (mode !== "chronologie") return {
+      mode: "pave",
+      texte: lire3(html, "h-texte")
+    };
+    const moments = [];
+    for (const m of html.matchAll(/<div class="wmp__moment">([\s\S]*?)<\/div><!--\/moment-->/g)) {
+      const bloc = m[1];
+      moments.push({
+        date: lire3(bloc, "m-date"),
+        texte: lire3(bloc, "m-texte"),
+        image: lire3(bloc, "m-image"),
+        credit: lire3(bloc, "m-credit")
+      });
+    }
+    return {
+      mode: "chronologie",
+      moments
+    };
+  }
+  function lirePreLien(html) {
+    const modele = lire3(html, "modele") === "groupe" ? "groupe" : "classique";
+    const identite = Object.fromEntries(IDENTITE.map((c) => [
+      c.clef,
+      lire3(html, c.clef)
+    ]));
+    const personnes = blocsDePersonne(html).map((bloc, i) => ({
+      //  LA FORME SE RELIT SUR LE CONTENEUR, parce qu'elle n'a pas de
+      //  balise à elle : c'est une classe, et une classe suffit pour un
+      //  booléen.
+      ronde: /<div class="wmp__lien wmp__lien--rond">/.test(blocsDePersonneEntiers(html)[i] ?? ""),
+      image: lire3(bloc, "p-image"),
+      nom: lire3(bloc, "p-nom"),
+      intitule: lire3(bloc, "p-intitule"),
+      description: lire3(bloc, "p-description")
+    }));
+    return {
+      modele,
+      titre: lire3(html, "titre"),
+      sousTitre: lire3(html, "soustitre"),
+      avatar: lire3(html, "avatar"),
+      identite,
+      caractere: lire3(html, "caractere"),
+      histoire: lireHistoire(html),
+      //  AU MOINS UN BLOC, toujours : un pré-lien relu sans aucun lien
+      //  rouvrirait un formulaire sans rien à remplir.
+      personnes: personnes.length === 0 ? [
+        personneVide()
+      ] : personnes,
+      attentes: lire3(html, "attentes")
+    };
+  }
+  function blocsDePersonneEntiers(html) {
+    const out = [];
+    for (const m of html.matchAll(/<div class="wmp__lien[^"]*">[\s\S]*?<\/div><!--\/lien-->/g)) {
+      out.push(m[0]);
+    }
+    return out;
+  }
+
+  // src/adaptateurs/navigateur/module-pre-lien.ts
+  var ID = "wm-prelien";
+  var BALISEES = /* @__PURE__ */ new Set([
+    "h-texte",
+    "m-texte",
+    "p-description",
+    "caractere",
+    "attentes"
+  ]);
+  function memePreLien(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+  function el2(doc, balise2, classe, texte2) {
+    const e = doc.createElement(balise2);
+    if (classe !== "") e.className = classe;
+    if (texte2 !== void 0) e.textContent = texte2;
+    return e;
+  }
+  var HORS_APERCU = "script, iframe, object, embed, link, meta, base, form";
+  function pourLApercu(doc, html) {
+    const gabarit = doc.createElement("template");
+    gabarit.innerHTML = html;
+    for (const e of gabarit.content.querySelectorAll(HORS_APERCU)) e.remove();
+    for (const e of gabarit.content.querySelectorAll("*")) {
+      for (const a of [
+        ...e.attributes
+      ]) {
+        if (/^on/i.test(a.name)) e.removeAttribute(a.name);
+      }
+    }
+    return gabarit.content;
+  }
+  function lu2(z) {
+    return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
+  }
+  function boutonPlat(doc, texte2, quoi) {
+    const b = el2(doc, "button", "wmp-form__bouton", texte2);
+    b.type = "button";
+    b.addEventListener("click", quoi);
+    return b;
+  }
+  function poserLePreLien(d) {
+    const { doc, brouillon } = d;
+    const boite = doc.querySelector("#postingbox");
+    if (boite === null || doc.getElementById(ID) !== null) return false;
+    const avant = brouillon.lire().trim();
+    if (avant !== "" && !ressembleAUnPreLien(avant)) return false;
+    const lue = avant === "" ? preLienVide() : lirePreLien(avant);
+    let vue = lue;
+    const garde = {
+      pave: lue.histoire.mode === "pave" ? lue.histoire.texte : "",
+      moments: lue.histoire.mode === "chronologie" ? lue.histoire.moments : []
+    };
+    let dernier = "";
+    let arrete = false;
+    const cadre = el2(doc, "div", "wmp-form");
+    cadre.id = ID;
+    const dit = el2(doc, "p", "wmp-form__dit");
+    dit.setAttribute("role", "status");
+    const leBloc = el2(doc, "div", "wmp-form__bloc");
+    const rendre = () => brouillon.lire();
+    const ecrire = () => {
+      if (arrete) return;
+      const actuel = rendre();
+      if (dernier !== "" && actuel.trim() !== "" && !memePreLien(lirePreLien(actuel), lirePreLien(dernier))) {
+        arrete = true;
+        boite.hidden = false;
+        dit.textContent = "Le message a \xE9t\xE9 modifi\xE9 \xE0 la main : le formulaire s'arr\xEAte et te rend le bloc d'\xE9dition.";
+        return;
+      }
+      const html = publier(vue);
+      dernier = html;
+      brouillon.ecrire(html);
+    };
+    const poser = (clef, rang, valeur) => {
+      if (clef === "titre") vue = {
+        ...vue,
+        titre: valeur
+      };
+      else if (clef === "soustitre") vue = {
+        ...vue,
+        sousTitre: valeur
+      };
+      else if (clef === "avatar") vue = {
+        ...vue,
+        avatar: valeur
+      };
+      else if (clef === "caractere") vue = {
+        ...vue,
+        caractere: valeur
+      };
+      else if (clef === "attentes") vue = {
+        ...vue,
+        attentes: valeur
+      };
+      else if (clef === "h-texte") {
+        garde.pave = valeur;
+        vue = {
+          ...vue,
+          histoire: {
+            mode: "pave",
+            texte: valeur
+          }
+        };
+      } else if (clef.startsWith("m-")) {
+        if (vue.histoire.mode !== "chronologie") return;
+        const champ2 = clef.slice(2);
+        const moments = vue.histoire.moments.map((m, i) => i === rang ? {
+          ...m,
+          [champ2]: valeur
+        } : m);
+        garde.moments = moments;
+        vue = {
+          ...vue,
+          histoire: {
+            mode: "chronologie",
+            moments
+          }
+        };
+      } else if (clef.startsWith("p-")) {
+        const champ2 = {
+          "p-image": "image",
+          "p-nom": "nom",
+          "p-intitule": "intitule",
+          "p-description": "description"
+        }[clef];
+        if (champ2 === void 0) return;
+        vue = {
+          ...vue,
+          personnes: vue.personnes.map((x, i) => i === rang ? {
+            ...x,
+            [champ2]: valeur
+          } : x)
+        };
+      } else if (IDENTITE.some((c) => c.clef === clef)) {
+        vue = {
+          ...vue,
+          identite: {
+            ...vue.identite,
+            [clef]: valeur
+          }
+        };
+      }
+    };
+    const brancher = (z, clef, rang, invite) => {
+      z.dataset.wmpZone = clef;
+      z.dataset.wmpVide = invite;
+      z.contentEditable = "plaintext-only";
+      z.setAttribute("role", "textbox");
+      z.setAttribute("aria-label", invite);
+      if (BALISEES.has(clef)) {
+        const moment = clef === "m-texte" ? z.closest(".wmp__moment") : null;
+        const barre = poserLaBarreDeBalises(doc, zoneRiche(doc, z));
+        if (moment !== null) moment.prepend(barre);
+        else z.before(barre);
+      }
+      z.addEventListener("input", () => {
+        if (lu2(z) === "") z.replaceChildren();
+        poser(clef, rang, lu2(z));
+        ecrire();
+      });
+    };
+    const choisirLeModele = (m) => {
+      if (vue.modele === m) return;
+      vue = {
+        ...vue,
+        modele: m
+      };
+      peindre();
+      ecrire();
+    };
+    const choisirLHistoire = (mode) => {
+      if (vue.histoire.mode === mode) return;
+      vue = {
+        ...vue,
+        histoire: mode === "pave" ? {
+          mode: "pave",
+          texte: garde.pave
+        } : {
+          mode: "chronologie",
+          //  UN MOMENT DE DÉPART : une chronologie vide n'a rien à
+          //  cliquer, et on ne devine pas à quoi ressemble ce qu'on
+          //  ajoute.
+          moments: garde.moments.length === 0 ? [
+            {
+              date: "",
+              texte: "",
+              image: "",
+              credit: ""
+            }
+          ] : garde.moments
+        }
+      };
+      peindre();
+      ecrire();
+    };
+    const ajouterUnMoment = () => {
+      if (vue.histoire.mode !== "chronologie") return;
+      const moments = [
+        ...vue.histoire.moments,
+        {
+          date: "",
+          texte: "",
+          image: "",
+          credit: ""
+        }
+      ];
+      garde.moments = moments;
+      vue = {
+        ...vue,
+        histoire: {
+          mode: "chronologie",
+          moments
+        }
+      };
+      peindre();
+      ecrire();
+    };
+    const retirerUnMoment = (rang) => {
+      if (vue.histoire.mode !== "chronologie") return;
+      const moments = vue.histoire.moments.filter((_, i) => i !== rang);
+      garde.moments = moments;
+      vue = {
+        ...vue,
+        histoire: {
+          mode: "chronologie",
+          moments: moments.length === 0 ? [
+            {
+              date: "",
+              texte: "",
+              image: "",
+              credit: ""
+            }
+          ] : moments
+        }
+      };
+      peindre();
+      ecrire();
+    };
+    const ajouterUnLien = () => {
+      vue = {
+        ...vue,
+        personnes: [
+          ...vue.personnes,
+          personneVide()
+        ]
+      };
+      peindre();
+      ecrire();
+    };
+    const retirerUnLien = (rang) => {
+      const restants = vue.personnes.filter((_, i) => i !== rang);
+      vue = {
+        ...vue,
+        personnes: restants.length === 0 ? [
+          personneVide()
+        ] : restants
+      };
+      peindre();
+      ecrire();
+    };
+    const changerLaForme = (rang) => {
+      vue = {
+        ...vue,
+        personnes: vue.personnes.map((x, i) => i === rang ? {
+          ...x,
+          ronde: !x.ronde
+        } : x)
+      };
+      peindre();
+      ecrire();
+    };
+    const equiperLesBlocs = () => {
+      leBloc.querySelectorAll(".wmp__lien").forEach((bloc, rang) => {
+        const barre = el2(doc, "div", "wmp-form__outils");
+        barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)), boutonPlat(doc, "retirer", () => retirerUnLien(rang)));
+        bloc.prepend(barre);
+      });
+      const liens = leBloc.querySelector(".wmp__liens");
+      liens?.append(boutonPlat(doc, "ajouter un lien", ajouterUnLien));
+    };
+    const equiperLHistoire = () => {
+      const bloc = leBloc.querySelector(".wmp__histoire");
+      if (bloc === null) return;
+      const barre = el2(doc, "div", "wmp-form__outils");
+      barre.append(boutonPlat(doc, "en un pav\xE9", () => choisirLHistoire("pave")), boutonPlat(doc, "en chronologie", () => choisirLHistoire("chronologie")));
+      bloc.prepend(barre);
+      if (vue.histoire.mode !== "chronologie") return;
+      bloc.querySelectorAll(".wmp__moment").forEach((m, rang) => {
+        m.append(boutonPlat(doc, "retirer ce moment", () => retirerUnMoment(rang)));
+      });
+      bloc.append(boutonPlat(doc, "ajouter un moment", ajouterUnMoment));
+    };
+    const equiper = () => {
+      for (const [clef, invite] of Object.entries(INVITES)) {
+        leBloc.querySelectorAll(`wmp-${clef}`).forEach((z, rang) => brancher(z, clef, rang, invite));
+      }
+      equiperLHistoire();
+      equiperLesBlocs();
+    };
+    function peindre() {
+      leBloc.textContent = "";
+      leBloc.appendChild(pourLApercu(doc, publier(vue, {
+        pourEcrire: true
+      })));
+      equiper();
+    }
+    const tete = el2(doc, "div", "wmp-form__tete");
+    tete.appendChild(el2(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
+    const choix = el2(doc, "div", "wmp-form__outils");
+    choix.append(boutonPlat(doc, "pr\xE9-lien classique", () => choisirLeModele("classique")), boutonPlat(doc, "pr\xE9-lien de groupe", () => choisirLeModele("groupe")));
+    tete.appendChild(choix);
+    cadre.append(tete, dit, leBloc);
+    boite.before(cadre);
+    boite.hidden = true;
+    peindre();
+    if (avant !== "") dernier = publier(vue);
+    return true;
+  }
+
   // src/navigateur/confort.ts
   var CONFORTS = [
     "animations",
@@ -1167,4 +2052,5 @@
     clePubliable: cle
   }, "/data/", await decorDesSprites("/data/", "/", STYLE_PAR_DEFAUT));
   g.poserLInfobulle = (r) => poserLInfobulle(r);
+  g.poserLePreLien = (r) => poserLePreLien(r);
 })();
