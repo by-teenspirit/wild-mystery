@@ -61,12 +61,20 @@ import {
   titreDuCombat,
 } from "../../navigateur/recap.ts";
 import type { LigneEnAttente } from "../../application/bilan.ts";
+import {
+  adresseDeLaVignette,
+  type CarteDesVignettes,
+} from "../../application/vignette-objet.ts";
 
 export type Decor = {
   /** La racine du dépôt, pour les sprites. `null` quand on ne la
    *  connaît pas : les cases se dessinent sans image, et c'est mieux
    *  qu'une image cassée. */
   readonly depot: string | null;
+  /** La carte des vignettes d'objet. `null` quand on n'a pas pu la
+   *  charger — les lignes du sac s'écrivent alors sans image, comme
+   *  avant le 3 décembre. */
+  readonly vignettes?: CarteDesVignettes | null;
 };
 
 function element(
@@ -269,6 +277,32 @@ function dessinerUnBloc(doc: Document, decor: Decor, b: BlocDuRecap): HTMLElemen
       const liste = element(doc, "ul", "wm-recap__objets");
       for (const ligne of etagere.lignes) {
         const li = element(doc, "li", "wm-recap__objet");
+        //  ── LA VIGNETTE, DEPUIS LE 3 DÉCEMBRE ──────────────────
+        //
+        //  Le commentaire d'au-dessus disait pourquoi il n'y en avait
+        //  pas : « une colonne d'images coûterait une requête par
+        //  objet et pousserait les gains hors de l'écran ». Elle en
+        //  a demandé — « je voudrais afficher les sprites […] de ce
+        //  que j'ai dans mon sac » —, et les deux objections
+        //  tombent : l'image fait 20 px sur la ligne du nom, elle ne
+        //  pousse rien, et la carte dit lesquelles existent, donc
+        //  aucune requête ratée.
+        //  LA CASE EST TOUJOURS LÀ, L'IMAGE PAS TOUJOURS. Le sac est
+        //  une grille à trois colonnes, et un `li` en `display:
+        //  contents` : une ligne qui sauterait sa première case
+        //  décalerait son nom et sa quantité d'une colonne. C'est la
+        //  règle de `sprite()` plus haut, pour la même raison.
+        const adresse = adresseDeLaVignette(decor.vignettes ?? null, ligne.slug);
+        if (adresse === null) {
+          li.appendChild(element(doc, "span", "wm-recap__objet-image"));
+        } else {
+          const img = doc.createElement("img");
+          img.className = "wm-recap__objet-image";
+          img.src = adresse;
+          img.alt = "";
+          img.loading = "lazy";
+          li.appendChild(img);
+        }
         li.appendChild(element(doc, "span", "wm-recap__objet-nom", ligne.nom));
         //  LA QUANTITÉ EST ÉCRITE « × 4 », comme dans le carnet et
         //  comme dans le bilan posté. Trois façons de dire quatre

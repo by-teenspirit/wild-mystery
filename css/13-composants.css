@@ -3595,6 +3595,77 @@
   line-height: 1;
 }
 
+/*  ── LES OBJETS DU BILAN, AVEC LEUR VIGNETTE ──────────────────────
+
+    « Dans les deux bilans, je voudrais afficher les sprites des
+    pokémons, de ce que j'ai trouvé au sol, de ce que j'ai dans mon
+    sac, de ce que j'ai consommé. » — 3 décembre.
+
+    PLUS PETITS QUE LES PRISES, et c'est la même raison qu'elles sont
+    plus petites que la fiche de combat : un bilan à quatre joueurs
+    peut aligner vingt Pokémon et autant d'objets. La prise sert à
+    reconnaître une bête ; la vignette à reconnaître un objet, ce qui
+    demande moins de pixels — une Potion est rose et ronde.
+
+    LE TEXTE RESTE SOUS L'IMAGE, et les rubriques le redisent plus
+    bas : le bilan « doit rester lisible dans dix ans, sans
+    JavaScript, sans CSS ». Une image qui porterait seule
+    l'information disparaîtrait avec le commit du dépôt PokeAPI. */
+#modernbb .wm-bilanp__objets {
+  display: flex;
+  margin: var(--wm-espace-8, 8px) 0 0;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilanp__objet {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: 76px;
+  padding: var(--wm-espace-6, 6px);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  text-align: center;
+}
+
+/*  MÊME `!important` QUE LES SPRITES : ModernBB force
+    `height: auto !important` sur les images d'un message, et le bilan
+    EST un message. */
+#modernbb .wm-bilanp__objet-image {
+  display: block;
+  width: 32px;
+  height: 32px !important;
+  object-fit: contain;
+}
+
+/*  LE NOM S'ENROULE PLUTÔT QU'IL NE SE COUPE. « Super Poti… » ne dit
+    pas quelle potion, et c'est précisément ce que la vignette est
+    censée répondre. Les cartes d'une même rangée s'alignent sur la
+    plus haute — c'est le `stretch` par défaut du flex — donc deux
+    lignes ne décalent rien. */
+#modernbb .wm-bilanp__objet-nom {
+  max-width: 100%;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-bilanp__objet-dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
 #modernbb .wm-bilanp__lignes {
   margin: 0;
   padding: 0;

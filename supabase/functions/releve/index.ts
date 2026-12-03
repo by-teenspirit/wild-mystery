@@ -54,6 +54,7 @@ import {
 import { FauneEnFichiers, lecteurHttp } from "../../../src/adaptateurs/faune/fichiers.ts";
 import { FossilesEnFichiers } from "../../../src/adaptateurs/faune/fossiles.ts";
 import { ButinEnFichiers } from "../../../src/adaptateurs/faune/butin.ts";
+import { VignettesEnFichiers } from "../../../src/adaptateurs/faune/vignettes.ts";
 import { ComptoirsEnFichiers } from "../../../src/adaptateurs/faune/comptoirs.ts";
 import { SujetDuCarnetEnFichier } from "../../../src/adaptateurs/faune/sujet-du-carnet.ts";
 import { ReconnaitreUnCarnet } from "../../../src/application/reconnaitre-un-carnet.ts";
@@ -264,6 +265,10 @@ function assembler(reglages: Reglages): Montage {
   //  sortait « sexe inconnu, talent 0 » sans que rien ne le dise. Même
   //  famille de défaut que la fouille muette, trouvée en la réparant.
   const traits = new TraitsEnFichiers(lecteurHttp(), reglages.WM_RACINE_DONNEES);
+  //  LES VIGNETTES D'OBJET, pour le bilan posté (3 décembre). Deux
+  //  kilos tirés de la couverture de 615 Ko, et lus une fois par
+  //  passage : la clôture les demande au moment d'écrire.
+  const vignettes = new VignettesEnFichiers(lecteurHttp(), reglages.WM_RACINE_DONNEES);
   //  LA FILE DES FOUILLES (0095). Un adaptateur unique pour les deux
   //  bouts : la relève y inscrit ce qu'une fouille a donné, la tâche de
   //  publication y lit ce qui reste à dire.
@@ -344,6 +349,17 @@ function assembler(reglages: Reglages): Montage {
       forumEnEcriture,
       new CatalogueSupabase(appeler),
       signataire,
+      //  ── LA RACINE DU DÉPÔT, ET ELLE MANQUAIT ──────────────────
+      //
+      //  `redigerLeBilan(lignes, racine)` recevait le CODE du sujet
+      //  en second argument : les sprites du bilan posté demandaient
+      //  « WM-XXXXXXX/assets/sprites-figes/… », une adresse relative
+      //  résolue contre le domaine du forum, donc un 404 à chaque
+      //  fois. Personne ne l'a vu parce que les images portent
+      //  `alt=""` : une image cassée sans texte de remplacement ne
+      //  laisse rien du tout à l'écran.
+      reglages.WM_RACINE_DONNEES,
+      vignettes,
     ),
     lecture,
     new JournalSupabase(appeler),

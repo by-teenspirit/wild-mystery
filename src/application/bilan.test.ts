@@ -302,3 +302,83 @@ Deno.test("les cinq autres rubriques sont les mêmes des deux côtés", () => {
     rubriques(ligne(commun)),
   );
 });
+
+// ── LES VIGNETTES D'OBJET, ET LA RACINE QUI MANQUAIT (3 décembre) ───
+
+const VIGNETTES = {
+  base: "https://images.test/items",
+  slugs: ["potion", "poke-ball"],
+  parIdentifiant: new Map([[990001, "poke-ball"], [990010, "potion"]]),
+};
+
+Deno.test("LES SPRITES DU BILAN SE COLLENT À LA RACINE DU DÉPÔT", () => {
+  //  ── LE DÉFAUT, ÉCRIT ────────────────────────────────────────────
+  //
+  //  La clôture appelait `redigerLeBilan(lignes, codeDuSujet)` : le
+  //  second argument est une RACINE, et elle recevait le code de
+  //  vérification. Les sprites demandaient
+  //  « WM-XXXXXXX/assets/sprites-figes/forum/215.png », une adresse
+  //  relative résolue contre le domaine du forum.
+  //
+  //  PERSONNE NE L'A VU parce que les images portent `alt=""` : une
+  //  image cassée sans texte de remplacement ne laisse rien à
+  //  l'écran, pas même une icône. « Dans les deux bilans, je voudrais
+  //  afficher les sprites des pokémons » — ils y étaient.
+  const texte = redigerLeBilan(
+    [ligne({ captures: [{ nom: "Farfuret", especeId: 215, niveau: 19 }] })],
+    RACINE,
+  );
+  assertStringIncludes(texte, `src="${RACINE}assets/sprites-figes/forum/215.png"`);
+});
+
+Deno.test("UN OBJET REÇU ET UN OBJET DÉPENSÉ ONT LEUR VIGNETTE", () => {
+  //  « Je voudrais afficher les sprites […] de ce que j'ai trouvé au
+  //  sol, de ce que j'ai dans mon sac, de ce que j'ai consommé. »
+  const texte = redigerLeBilan(
+    [ligne({
+      ajoutes: [{ objet: "Poké Ball", quantite: 2, objetId: 990001 }],
+      consommes: [{ objet: "Potion", quantite: 1, objetId: 990010 }],
+    })],
+    RACINE,
+    VIGNETTES,
+  );
+  assertStringIncludes(texte, 'src="https://images.test/items/poke-ball.png"');
+  assertStringIncludes(texte, 'src="https://images.test/items/potion.png"');
+  //  LE SENS EST DIT : sans lui, une Potion gagnée et une Potion bue
+  //  se ressemblent.
+  assertStringIncludes(texte, "reçu × 2");
+  assertStringIncludes(texte, "dépensé × 1");
+});
+
+Deno.test("   et le texte reste, images ou pas", () => {
+  //  Le bilan « doit rester lisible dans dix ans, sans JavaScript,
+  //  sans CSS » : les images AJOUTENT, elles ne remplacent pas. Le
+  //  jour où le dépôt PokeAPI déplace son commit, les rubriques
+  //  disent encore tout.
+  const avec = redigerLeBilan(
+    [ligne({ ajoutes: [{ objet: "Poké Ball", quantite: 2, objetId: 990001 }] })],
+    RACINE,
+    VIGNETTES,
+  );
+  const sans = redigerLeBilan(
+    [ligne({ ajoutes: [{ objet: "Poké Ball", quantite: 2, objetId: 990001 }] })],
+    RACINE,
+  );
+  for (const texte of [avec, sans]) {
+    assertStringIncludes(texte, "AJOUTÉ AU SAC");
+    assertStringIncludes(texte, "2 Poké Ball");
+  }
+  assertEquals(sans.includes("wm-bilanp__objet-image"), false);
+});
+
+Deno.test("   un objet sans image n'en invente pas une", () => {
+  //  `sweet-apple` est au catalogue et pas au commit épinglé. Une
+  //  image cassée dans un message de forum ne se retire plus.
+  const texte = redigerLeBilan(
+    [ligne({ ajoutes: [{ objet: "Pomme Sucrée", quantite: 1, objetId: 990099 }] })],
+    RACINE,
+    VIGNETTES,
+  );
+  assertEquals(texte.includes("wm-bilanp__objet-image"), false);
+  assertStringIncludes(texte, "1 Pomme Sucrée");
+});

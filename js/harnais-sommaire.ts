@@ -63,10 +63,13 @@ g.wmPoserLeProfil = (): boolean => poserLeProfil(document);
 //
 //  LE HARNAIS SERT LA RÉPONSE, comme pour « son jeu » : ce qu'on
 //  mesure est le rendu du module, pas le réseau.
+//  LE DÉCOR PASSE ENTIER, vignettes comprises : un harnais qui ne
+//  pourrait pas les passer ne dirait jamais si les images du sac
+//  s'affichent — c'est le harnais qui ment, pas le code qu'il mesure.
 g.wmPoserLeRecap = (decor: unknown, reponse: unknown): Promise<boolean> =>
   poserLeRecap({
     doc: document,
-    decor: decor as { depot: string | null },
+    decor: decor as Parameters<typeof poserLeRecap>[0]["decor"],
     lire: () =>
       Promise.resolve(
         reponse as Parameters<typeof poserLeRecap>[0] extends { lire: () => Promise<infer T> }

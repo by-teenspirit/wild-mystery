@@ -2356,6 +2356,14 @@
     }
   };
 
+  // src/application/vignette-objet.ts
+  function adresseDeLaVignette(carte, slug2) {
+    if (carte === null || slug2 === void 0) return null;
+    const propre = slug2.trim();
+    if (propre === "" || !carte.slugs.includes(propre)) return null;
+    return `${carte.base}/${propre}.png`;
+  }
+
   // src/application/bilan.ts
   function pokedollars(n) {
     const signe = n < 0 ? "-" : "";
@@ -2702,6 +2710,17 @@
         const liste2 = element2(doc, "ul", "wm-recap__objets");
         for (const ligne of etagere.lignes) {
           const li = element2(doc, "li", "wm-recap__objet");
+          const adresse2 = adresseDeLaVignette(decor.vignettes ?? null, ligne.slug);
+          if (adresse2 === null) {
+            li.appendChild(element2(doc, "span", "wm-recap__objet-image"));
+          } else {
+            const img = doc.createElement("img");
+            img.className = "wm-recap__objet-image";
+            img.src = adresse2;
+            img.alt = "";
+            img.loading = "lazy";
+            li.appendChild(img);
+          }
           li.appendChild(element2(doc, "span", "wm-recap__objet-nom", ligne.nom));
           li.appendChild(element2(doc, "span", "wm-recap__objet-quantite", `\xD7 ${ligne.quantite}`));
           liste2.appendChild(li);

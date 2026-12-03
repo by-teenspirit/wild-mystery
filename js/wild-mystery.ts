@@ -46,6 +46,7 @@ import { cumuler } from "../src/domaine/cloture.ts";
 import { lecteurDePseudos } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { suivreLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
 import { compteADansLesAuteurs, nomDuMembre } from "../src/navigateur/recap.ts";
+import { lireLaCarteDesVignettes } from "../src/application/vignette-objet.ts";
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
 import {
   adresseDuScript,
@@ -660,6 +661,24 @@ async function poserLeRecapitulatif(): Promise<void> {
   const registre = new RegistreDistant(config);
   const moi = pseudoDuCompte();
 
+  //  ── LA CARTE DES VIGNETTES D'OBJET ──────────────────────────────
+  //
+  //  « Je voudrais afficher les sprites […] de ce que j'ai dans mon
+  //  sac. » Les images d'objets ne sont pas chez nous : elles vivent
+  //  chez PokeAPI, à un commit épinglé, et toutes n'y sont pas. Il
+  //  faut donc savoir OÙ et LESQUELLES, et c'est ce petit fichier-là
+  //  qui le dit — un kilo-octet, tiré de la couverture de 615 Ko que
+  //  cette page ne charge pas.
+  //
+  //  UN ÉCHEC NE COÛTE QUE LES IMAGES : le sac s'écrit sans elles,
+  //  comme avant le 3 décembre, et le reste du panneau ne s'en
+  //  aperçoit pas.
+  const vignettes = lireLaCarteDesVignettes(
+    await fetch(`${RACINE}vignettes-objets.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  );
+
   suivreLeRecap({
     doc: document,
     //  ── `DEPOT` ET PAS `RACINE` ────────────────────────────────────
@@ -677,7 +696,7 @@ async function poserLeRecapitulatif(): Promise<void> {
     //
     //  `DEPOT` est la racine du DÉPÔT, et c'est ce que tous les autres
     //  appels passent déjà. Celui-ci était le seul à passer l'autre.
-    decor: { depot: DEPOT },
+    decor: { depot: DEPOT, vignettes },
     lire: async () => {
       const [sien, lignesBrutes] = await Promise.all([
         monSujet(sujet, config),

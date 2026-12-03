@@ -24,6 +24,7 @@ import type {
   Registre,
   Signataire,
   Versement,
+  VignettesDObjets,
 } from "./ports.ts";
 
 export type DemandeDeCloture = {
@@ -60,6 +61,37 @@ export class CloturerUnSujet {
     private readonly forum: PosteurSurForum,
     private readonly catalogue: Catalogue,
     private readonly signataire: Signataire,
+    /** La racine du dépôt, pour l'adresse des sprites du bilan.
+     *
+     *  ── ELLE MANQUAIT, ET LE BILAN PASSAIT SON CODE À LA PLACE ────
+     *
+     *  `redigerLeBilan(lignes, racine)` recevait `codeDuSujet` en
+     *  second argument. Les sprites du bilan posté demandaient donc
+     *  « WM-XXXXXXX/assets/sprites-figes/forum/359.png » — une
+     *  adresse relative, résolue contre le domaine du forum, donc un
+     *  404 à chaque fois.
+     *
+     *  Personne ne l'a vu parce que les images portent `alt=""` : une
+     *  image cassée sans texte de remplacement ne laisse rien à
+     *  l'écran, pas même une icône. « Dans les deux bilans, je
+     *  voudrais afficher les sprites des pokémons » — 3 décembre. Ils
+     *  y étaient, ils ne s'affichaient pas.
+     *
+     *  ELLE PASSE PAR LE CONSTRUCTEUR, comme pour les trois autres
+     *  tâches qui composent un message : la base ne sait pas où le
+     *  dépôt est servi, et elle ne doit pas le savoir.
+     *
+     *  FACULTATIVE pour ne pas casser la poignée de tests qui
+     *  construisent cette classe — sans elle, le bilan s'écrit sans
+     *  sprites, ce qui est l'état d'avant. */
+    private readonly racine: string = "",
+    /** La carte des vignettes d'objet (`data/vignettes-objets.json`).
+     *
+     *  « Je voudrais afficher les sprites […] de ce que j'ai trouvé
+     *  au sol, de ce que j'ai dans mon sac, de ce que j'ai
+     *  consommé. » Les images d'objets ne sont pas chez nous : il
+     *  faut savoir où elles sont et lesquelles existent. */
+    private readonly vignettes: VignettesDObjets | null = null,
   ) {}
 
   async executer(demande: DemandeDeCloture): Promise<Resultat> {
@@ -108,7 +140,12 @@ export class CloturerUnSujet {
 
     const bilan = redigerLeBilan(
       await this.lignesDeBilan(versements, verdicts),
-      codeDuSujet,
+      this.racine,
+      //  DEMANDÉE ICI ET PAS AU MONTAGE : la lecture passe par le
+      //  réseau, et un fichier d'images qui ne répond pas ne doit pas
+      //  empêcher une clôture. Le port rend `null`, le bilan s'écrit
+      //  sans vignettes.
+      (await this.vignettes?.carte()) ?? null,
     );
 
     try {
@@ -190,16 +227,21 @@ export class CloturerUnSujet {
             gain,
           };
         }),
+        //  L'IDENTIFIANT TRAVERSE, et c'est par lui que le bilan
+        //  retrouve la vignette : la carte des images est rangée par
+        //  identifiant, parce que le registre compte comme ça.
         ajoutes: await Promise.all(
           [...e.objetsAjoutes].map(async ([id, quantite]) => ({
             objet: await this.catalogue.nomObjet(id),
             quantite,
+            objetId: id,
           })),
         ),
         consommes: await Promise.all(
           [...e.objetsConsommes].map(async ([id, quantite]) => ({
             objet: await this.catalogue.nomObjet(id),
             quantite,
+            objetId: id,
           })),
         ),
         pokedollarsAvant: avant.pokedollars,

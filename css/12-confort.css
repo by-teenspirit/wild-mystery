@@ -1023,13 +1023,36 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   margin-top: 0;
 }
 
+/*  ── TROIS COLONNES DEPUIS LE 3 DÉCEMBRE ──────────────────────────
+
+    « Je voudrais afficher les sprites […] de ce que j'ai dans mon
+    sac. » La vignette prend la première, et elle est RÉSERVÉE même
+    quand l'image manque — `sweet-apple` n'en a pas au commit épinglé,
+    et une ligne qui sauterait sa case décalerait son nom et sa
+    quantité d'une colonne.
+
+    18 PX, ET PAS DAVANTAGE : le panneau fait 216 px de large et le
+    sac est la troisième chose qu'on y lit. Une colonne d'images plus
+    grosse pousserait les gains hors de l'écran — c'est l'objection
+    qui a tenu six semaines, et elle reste vraie à partir de 24. */
 #modernbb .wm-recap__objets {
   display: grid;
   margin: 0;
   padding: 0;
-  gap: 2px var(--wm-espace-8, 8px);
-  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--wm-espace-6, 6px);
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   list-style: none;
+}
+
+#modernbb .wm-recap__objet-image {
+  display: block;
+  width: 18px;
+  /*  `!important` CONTRE MODERNBB, qui pose `height: auto !important`
+      sur les images d'un message. Le récapitulatif n'est pas dans un
+      message — mais il est dans `#modernbb`, et la règle y arrive. */
+  height: 18px !important;
+  align-self: center;
+  object-fit: contain;
 }
 
 #modernbb .wm-recap__objet {

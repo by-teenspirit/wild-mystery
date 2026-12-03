@@ -15,6 +15,7 @@ import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
 import type { Fossile, ReglesDeFossile } from "../domaine/fossile.ts";
 import type { LigneDeButin, TauxDeFouille } from "../domaine/fouille.ts";
+import type { CarteDesVignettes } from "./vignette-objet.ts";
 import type { Action } from "../domaine/action.ts";
 import type { LecturePanier, LignePanier } from "../domaine/panier.ts";
 
@@ -1357,4 +1358,20 @@ export type Renommage = {
 export interface RegistreDesPseudos {
   /** Rend le nombre de personnages effectivement renommés. */
   renommer(changements: readonly Renommage[]): Promise<number>;
+}
+
+// ── les vignettes d'objet ───────────────────────────────────────────
+
+/** Où trouver l'image d'un objet, et lesquelles existent.
+ *
+ *  ── POURQUOI UN PORT, POUR UN FICHIER DE DEUX KILOS ─────────────────
+ *
+ *  Parce qu'il se charge PAR LE RÉSEAU, depuis le dépôt, comme la
+ *  faune et la table de butin — et qu'un chargement qui échoue ne doit
+ *  pas arrêter une clôture. La carte est donc demandée au moment où on
+ *  en a besoin, pas au montage : `assembler()` est synchrone, et faire
+ *  une tâche asynchrone de tout le montage pour une décoration serait
+ *  payer cher une image. */
+export interface VignettesDObjets {
+  carte(): Promise<CarteDesVignettes | null>;
 }

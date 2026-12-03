@@ -19,6 +19,7 @@
  *  — l'espèce de test — et la fiche n'affiche alors pas d'image. */
 import { echapper, joindre } from "./fiche-de-combat.ts";
 import { adresseDuSpriteFige } from "./sprite.ts";
+import { adresseParIdentifiant, type CarteDesVignettes } from "./vignette-objet.ts";
 
 export type PokemonDuBilan = {
   readonly nom: string;
@@ -38,6 +39,17 @@ export type PokemonDuBilan = {
   readonly pokemonId?: string;
 };
 
+/** Un objet gagné ou dépensé, tel qu'il se dit et se dessine.
+ *
+ *  `objetId` EST FACULTATIF, et c'est ce qui décide de la vignette :
+ *  sans lui, la ligne s'écrit en texte seul — l'état d'avant le
+ *  3 décembre, et celui d'un appelant qui ne le passe pas. */
+export type ObjetDuBilan = {
+  readonly objet: string;
+  readonly quantite: number;
+  readonly objetId?: number;
+};
+
 export type LigneDeBilan = {
   readonly pseudo: string;
   readonly captures: readonly (PokemonDuBilan & { readonly niveau: number })[];
@@ -51,8 +63,8 @@ export type LigneDeBilan = {
    *  `nom` depuis, parce qu'un champ nommé `pokemon` accepte les deux
    *  sans broncher. */
   readonly experience: readonly (PokemonDuBilan & { readonly gain: number })[];
-  readonly ajoutes: readonly { readonly objet: string; readonly quantite: number }[];
-  readonly consommes: readonly { readonly objet: string; readonly quantite: number }[];
+  readonly ajoutes: readonly ObjetDuBilan[];
+  readonly consommes: readonly ObjetDuBilan[];
   readonly croisees: readonly PokemonDuBilan[];
   readonly pokedollarsAvant: number;
   readonly pokedollarsApres: number;
@@ -195,6 +207,45 @@ function vignette(s: SpriteDuBilan, racine: string): string {
   ]);
 }
 
+/** Un objet du bilan, prêt à dessiner : son adresse, son nom, combien.
+ *
+ *  UN OBJET SANS IMAGE N'EN FAIT PAS PARTIE. La carte dit lesquelles
+ *  existent au commit épinglé, et une image cassée dans un message de
+ *  forum ne se retire plus. */
+export type ObjetDessine = {
+  readonly adresse: string;
+  readonly nom: string;
+  readonly quantite: number;
+  /** « reçu » ou « dépensé » : la même vignette dit les deux, et sans
+   *  ce mot une Potion gagnée et une Potion bue se ressemblent. */
+  readonly sens: string;
+};
+
+export function objetsDuBilan(
+  l: Omit<LigneDeBilan, "pokedollarsAvant" | "pokedollarsApres">,
+  vignettes: CarteDesVignettes | null,
+): readonly ObjetDessine[] {
+  const sortie: ObjetDessine[] = [];
+  const pose = (o: ObjetDuBilan, sens: string) => {
+    const adresse = adresseParIdentifiant(vignettes, o.objetId ?? null);
+    if (adresse === null) return;
+    sortie.push({ adresse, nom: o.objet, quantite: o.quantite, sens });
+  };
+  for (const o of l.ajoutes) pose(o, "reçu");
+  for (const o of l.consommes) pose(o, "dépensé");
+  return sortie;
+}
+
+function vignetteDObjet(o: ObjetDessine): string {
+  return joindre([
+    '<span class="wm-bilanp__objet">',
+    `<img class="wm-bilanp__objet-image" src="${echapper(o.adresse)}" alt="" loading="lazy">`,
+    `<span class="wm-bilanp__objet-nom">${echapper(o.nom)}</span>`,
+    `<span class="wm-bilanp__objet-dit">${echapper(`${o.sens} × ${o.quantite}`)}</span>`,
+    "</span>",
+  ]);
+}
+
 export function rubriques(l: LigneDeBilan): readonly Rubrique[] {
   const sortie = rubriquesCommunes(l);
   if (l.pokedollarsApres !== l.pokedollarsAvant) {
@@ -244,6 +295,7 @@ export function rubriquesEnAttente(l: LigneEnAttente): readonly Rubrique[] {
 export function redigerLeBilan(
   lignes: readonly LigneDeBilan[],
   racine: string,
+  vignettes: CarteDesVignettes | null = null,
 ): string {
   const dedans: string[] = [
     '<p class="wm-bilanp__titre">Sujet clôturé. Tout est versé, d\'un seul coup.</p>',
@@ -261,6 +313,27 @@ export function redigerLeBilan(
       dedans.push(
         '<div class="wm-bilanp__prises">',
         ...sprites.map((s) => vignette(s, racine)),
+        "</div>",
+      );
+    }
+
+    //  ── LES OBJETS, AVEC LEUR VIGNETTE ───────────────────────────
+    //
+    //  « Je voudrais afficher les sprites […] de ce que j'ai trouvé
+    //  au sol, de ce que j'ai dans mon sac, de ce que j'ai
+    //  consommé. » — 3 décembre.
+    //
+    //  ILS RESTENT AUSSI DANS LES RUBRIQUES EN TEXTE, et c'est voulu :
+    //  le bilan « doit rester lisible dans dix ans, sans JavaScript,
+    //  sans CSS » (planche 38). Une rangée d'images qui remplacerait
+    //  le texte ne dirait plus rien le jour où le dépôt PokeAPI
+    //  déplace son commit. Les images AJOUTENT, elles ne remplacent
+    //  pas.
+    const objets = objetsDuBilan(l, vignettes);
+    if (objets.length > 0) {
+      dedans.push(
+        '<div class="wm-bilanp__objets">',
+        ...objets.map((o) => vignetteDObjet(o)),
         "</div>",
       );
     }
