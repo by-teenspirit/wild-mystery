@@ -45,6 +45,7 @@ import {
 import { cumuler } from "../src/domaine/cloture.ts";
 import { lecteurDePseudos } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { suivreLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
+import { compteADansLesAuteurs } from "../src/navigateur/recap.ts";
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
 import {
   adresseDuScript,
@@ -424,6 +425,22 @@ function identifiantDuCompte(): number | null {
     : null;
 }
 
+/** Les adresses des profils cités par les messages de la page.
+ *
+ *  CHAQUE MESSAGE PORTE LE LIEN DU PROFIL DE SON AUTEUR, dans sa
+ *  colonne de gauche. C'est la seule source de « qui a écrit ici » :
+ *  Forumactif ne la rend nulle part ailleurs, et notre base ne
+ *  l'enregistre pas — elle ne voit que les actions.
+ *
+ *  ON PREND TOUT CE QUI COMMENCE PAR `/u` dans les colonnes de
+ *  profil : le lien nu, le lien nommé, celui de la fiche de RP. Le
+ *  tri se fait dans `compteADansLesAuteurs`, qui sait qu'un `/u14`
+ *  n'est pas un `/u1`. */
+function adressesDesAuteurs(doc: Document): readonly string[] {
+  return [...doc.querySelectorAll<HTMLAnchorElement>('.postprofile a[href^="/u"]')]
+    .map((a) => a.getAttribute("href") ?? "");
+}
+
 //  `estConnectee()` a disparu le 31 octobre avec son seul appelant :
 //  le switcheroo tourne maintenant aussi pour un visiteur déconnecté.
 //  `identifiantDuCompte()` reste, lui — il sert ailleurs.
@@ -645,7 +662,22 @@ async function poserLeRecapitulatif(): Promise<void> {
 
   suivreLeRecap({
     doc: document,
-    decor: { depot: RACINE },
+    //  ── `DEPOT` ET PAS `RACINE` ────────────────────────────────────
+    //
+    //  « Dans "où j'en suis", les sprites des pokémons ne s'affichent
+    //  pas. » — 3 décembre, et c'était ce mot-là.
+    //
+    //  `RACINE` est la racine des DONNÉES —
+    //  « …/wild-mystery/data/ » — et le récapitulatif y collait
+    //  « assets/sprites-figes/… ». Mesuré sur t1020 : les deux
+    //  sprites de l'équipe demandaient
+    //  « …/wild-mystery/data/assets/sprites-figes/forum/324.png », qui
+    //  n'existe pas, pendant que le message du Maître du Jeu juste
+    //  au-dessus servait le bon — « …/wild-mystery/assets/… ».
+    //
+    //  `DEPOT` est la racine du DÉPÔT, et c'est ce que tous les autres
+    //  appels passent déjà. Celui-ci était le seul à passer l'autre.
+    decor: { depot: DEPOT },
     lire: async () => {
       const [sien, lignesBrutes] = await Promise.all([
         monSujet(sujet, config),
@@ -655,8 +687,32 @@ async function poserLeRecapitulatif(): Promise<void> {
         registre.lignesDuSujet(sujet).catch(() => []),
       ]);
 
+      //  ── LE PANNEAU EST POUR QUI JOUE DANS CE SUJET ───────────────
+      //
+      //  « Le "où j'en suis" doit s'afficher seulement pour la
+      //  personne qui a ouvert ou qui a participé au sujet. » —
+      //  3 décembre. Il se posait partout, pour toute personne
+      //  connectée : une lectrice qui passe voyait son équipe et son
+      //  sac au bord d'un RP où elle n'a rien à faire.
+      //
+      //  TROIS SIGNAUX, ET LE « OU » EST ICI. Avoir écrit sur la page
+      //  qu'on lit ; avoir un combat ouvert ou qui vient de finir
+      //  dans ce sujet ; avoir une ligne de registre à son nom. Les
+      //  deux derniers viennent de la base et rattrapent la limite du
+      //  premier — sur la page 3 d'un sujet, un joueur qui n'a écrit
+      //  que sur la page 1 n'est pas dans la liste des auteurs.
+      const aEcritIci = compteADansLesAuteurs(
+        adressesDesAuteurs(document),
+        identifiantDuCompte(),
+      );
+      const enJeuIci = sien !== null && (sien.combat !== null || sien.fini !== null);
+
       const lignes = lignesDepuis(lignesBrutes);
-      if (lignes.length === 0 || moi === null) return { sujet: sien, mien: null };
+      if (lignes.length === 0 || moi === null) {
+        return aEcritIci || enJeuIci
+          ? { sujet: sien, mien: null }
+          : { sujet: null, mien: null };
+      }
 
       const tout = cumuler([...parJoueur(lignes).values()].flat());
       const quoi = aNommer(tout);
@@ -685,6 +741,10 @@ async function poserLeRecapitulatif(): Promise<void> {
         { especes, objets, pokemon: new Map() },
       );
       const mienne = colonnes.find((c) => c.ligne.pseudo === moi) ?? null;
+      //  LE TROISIÈME SIGNAL : une ligne de registre à son nom dans ce
+      //  sujet. C'est le plus fort des trois — elle a agi ici — et
+      //  c'est le seul qui survit au changement de page.
+      if (!aEcritIci && !enJeuIci && mienne === null) return { sujet: null, mien: null };
       return { sujet: sien, mien: mienne?.ligne ?? null };
     },
   });

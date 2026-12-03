@@ -18,6 +18,7 @@
 import { assertEquals } from "@std/assert";
 import {
   blocsDuRecap,
+  compteADansLesAuteurs,
   etatDePv,
   etatDuRecap,
   type MembreDuRecap,
@@ -397,4 +398,32 @@ Deno.test("sans `fini`, rien ne change — une base en retard ne casse rien", ()
       .map((b) => b.quoi),
     ["equipe"],
   );
+});
+
+// ── QUI A ÉCRIT DANS CE SUJET (3 décembre) ──────────────────────────
+
+Deno.test("LE COMPTE SE RECONNAÎT DANS LES LIENS DE PROFIL", () => {
+  //  Les trois formes relevées sur t1020 : le lien nu, le lien nommé,
+  //  et le lien de la fiche de RP.
+  const page = ["/u4", "/u4-jake-dalziel", "/u4rpgsheet", "/u3", "/u1"];
+  assertEquals(compteADansLesAuteurs(page, 4), true);
+  assertEquals(compteADansLesAuteurs(page, 3), true);
+  assertEquals(compteADansLesAuteurs(page, 1), true);
+});
+
+Deno.test("   et il ne se reconnaît pas dans un autre", () => {
+  //  `/u14` NE CONTIENT PAS `/u1` au sens qui nous intéresse, et un
+  //  simple `startsWith` l'aurait cru : c'est le défaut classique du
+  //  préfixe numérique.
+  assertEquals(compteADansLesAuteurs(["/u14", "/u41"], 4), false);
+  assertEquals(compteADansLesAuteurs(["/u14-quelquun"], 1), false);
+});
+
+Deno.test("   un visiteur déconnecté n'est l'auteur de rien", () => {
+  assertEquals(compteADansLesAuteurs(["/u4"], null), false);
+  assertEquals(compteADansLesAuteurs(["/u4"], 0), false);
+});
+
+Deno.test("   et une page sans aucun lien non plus", () => {
+  assertEquals(compteADansLesAuteurs([], 4), false);
 });

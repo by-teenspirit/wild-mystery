@@ -374,3 +374,42 @@ export function blocsDuRecap(
   if (rubriques.length > 0) blocs.push({ quoi: "gains", rubriques });
   return blocs;
 }
+
+/*  ── QUI A ÉCRIT DANS CE SUJET ──────────────────────────────────────
+
+    « Le "où j'en suis" doit s'afficher seulement pour la personne qui
+    a ouvert ou qui a participé au sujet. » — 3 décembre.
+
+    Il se posait sur TOUS les sujets, pour toute personne connectée :
+    une lectrice qui passe voyait son équipe et son sac au bord d'un
+    RP où elle n'a rien à faire. Le panneau est un outil de joueur en
+    cours de partie, pas un tableau de bord permanent.
+
+    ── POURQUOI LES AUTEURS DE LA PAGE, ET PAS UNE COLONNE EN BASE ────
+
+    Parce que « avoir participé » veut dire « avoir écrit ici », et
+    que la seule source de cette vérité est le sujet lui-même :
+    Forumactif ne la rend à personne d'autre. Le navigateur a la page
+    sous les yeux, et chaque message y porte le lien du profil de son
+    auteur.
+
+    LA LIMITE EST ASSUMÉE : sur la page 3 d'un sujet, un joueur qui
+    n'a écrit que sur la page 1 n'est pas dans cette liste. Les deux
+    autres signaux la rattrapent — une ligne de registre ou un combat
+    ouvert dans ce sujet disent la même chose, et ils viennent de la
+    base. C'est l'appelant qui fait le « ou ».
+
+    LES ADRESSES SONT CELLES DES LIENS DE PROFIL : « /u4 »,
+    « /u4-jake-dalziel », « /u4rpgsheet ». On lit le nombre qui suit
+    le « u » et rien d'autre — relevé sur t1020 le 3 décembre. */
+export function compteADansLesAuteurs(
+  adresses: readonly string[],
+  compte: number | null,
+): boolean {
+  if (compte === null || !Number.isInteger(compte) || compte <= 0) return false;
+  for (const a of adresses) {
+    const m = /^\/u(\d+)/.exec(a.trim());
+    if (m !== null && Number(m[1]) === compte) return true;
+  }
+  return false;
+}

@@ -85,8 +85,21 @@ function element(
  *
  *  LE MÊME CHEMIN QUE LES MESSAGES DU MAÎTRE DU JEU, et c'est voulu :
  *  un Pokémon doit avoir la même image dans le récapitulatif et dans
- *  la fiche de combat qui le montre deux lignes plus bas. */
-function adresseDuSprite(depot: string | null, especeId: number): string | null {
+ *  la fiche de combat qui le montre deux lignes plus bas.
+ *
+ *  ── `depot` EST LA RACINE DU DÉPÔT, PAS CELLE DES DONNÉES ─────────
+ *
+ *  `assets/` est à la racine du dépôt ; `data/` est à côté, pas
+ *  au-dessus. Pendant deux semaines le montage passait la racine des
+ *  DONNÉES, et les deux sprites de « où j'en suis » demandaient
+ *  « …/wild-mystery/data/assets/sprites-figes/forum/324.png » —
+ *  mesuré sur t1020 le 3 décembre, pendant que le message du Maître
+ *  du Jeu juste au-dessus servait la bonne adresse.
+ *
+ *  EXPORTÉE POUR ÊTRE ÉPROUVÉE : c'est la seule ligne de ce fichier
+ *  qui fabrique une adresse, et une adresse fausse ne se voit qu'à
+ *  l'écran. */
+export function adresseDuSprite(depot: string | null, especeId: number): string | null {
   if (depot === null || !Number.isInteger(especeId) || especeId <= 0) return null;
   const base = depot.endsWith("/") ? depot : `${depot}/`;
   return `${base}assets/sprites-figes/forum/${especeId}.png`;
