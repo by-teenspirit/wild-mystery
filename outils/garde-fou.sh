@@ -244,7 +244,18 @@ for f in "${CSS[@]}"; do
   # Le chemin est écrit en entier : `../img/natures/<nom>.png`. Tout
   # autre dossier, toute autre extension, reste une faute.
   sans_nature=$(perl -0pe 's{url\(\s*"\.\./img/natures/[\w-]+\.png"\s*\)}{}g' <<< "$sans_donnee")
-  if grep -qE '@import|url\(' <<< "$sans_nature"; then
+  # LA QUATRIÈME, posée le 3 décembre : `img/logo-annexes.png`, le rond
+  # du sommaire des annexes. Mêmes appuis que les six légendaires —
+  # dans le dépôt, adresse relative, rien à révoquer — et le troisième
+  # est même plus net ici : 36 Ko chargés sur les quinze annexes, là où
+  # la bannière d'origine en pèse 1 300.
+  #
+  # ET C'EST UN DÉRIVÉ : `outils/logo-annexes.py` le tire de
+  # `assets/banniere.png`, et son `--verifier` tourne plus bas avec les
+  # autres. Une image découpée à la main, elle, resterait celle d'avant
+  # le jour où la bannière change.
+  sans_logo=$(perl -0pe 's{url\(\s*"\.\./img/logo-annexes\.png"\s*\)}{}g' <<< "$sans_nature")
+  if grep -qE '@import|url\(' <<< "$sans_logo"; then
     gronde "$f fait une requête réseau — aucune feuille du dépôt n'a le droit"
   fi
 done
@@ -928,7 +939,7 @@ else
                annexe-credits \
                ct carte-zones \
                equipes-de-champions hors-nature \
-               vignettes-objets; do
+               vignettes-objets logo-annexes; do
     if ! python3 "outils/$outil.py" --verifier; then
       gronde "outils/$outil.py --verifier refuse : un fichier dérivé a été modifié à la main"
     fi

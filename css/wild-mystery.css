@@ -11483,15 +11483,38 @@ body:has(#modernbb .wm-carnet) {
   border-bottom: 4px solid var(--wm-accent-primaire, #275e7a);
 }
 
-/*  Le logo, en attendant l'image : un cercle de 84 en pointillés, comme
-    dans la maquette — qui en est elle-même au repère. */
+/*  ── LE LOGO : UN MORCEAU DE LA BANNIÈRE ─────────────────────────
+
+    « la barre latérale de /h1 : morceau de bannière » — 3 décembre.
+
+    C'ÉTAIT UN ROND VIDE, et le commentaire d'origine le disait :
+    « en attendant l'image », le repère de calage de la maquette.
+    Posé sur le noir du sommaire, un cercle en pointillés à 55 %
+    d'opacité ne se lit pas comme un repère, il se lit comme une
+    image qui n'a pas chargé.
+
+    PAS LA BANNIÈRE ELLE-MÊME : elle pèse 1,3 Mo, et le rond fait
+    84 px. `outils/logo-annexes.py` en sort la tête, une fois, en
+    168 × 168 — le double, pour les écrans à deux pixels par point —
+    et le garde-fou vérifie que les deux disent la même chose. Un
+    découpage à la main resterait celui d'avant le jour où la
+    bannière change, et personne ne le verrait : c'est un rond de
+    84 px dans une colonne noire.
+
+    L'ADRESSE EST RELATIVE, et elle le reste : la feuille est servie
+    depuis `…/wild-mystery/css/`, donc `../img/` tombe sur le dépôt
+    sans qu'on ait à y écrire un domaine. */
 #modernbb .wm-annexe__logo {
   width: 84px;
   height: 84px;
   margin: 0 0 var(--wm-espace-12, 12px);
-  border: 1px dashed var(--wm-texte-sur-nuit, #fffbf7);
+  border: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 45%, transparent);
   border-radius: 50%;
-  opacity: 0.55;
+  background-color: var(--wm-fond-nuit, #3a2a22);
+  background-image: url("../img/logo-annexes.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 
 #modernbb .wm-annexe__enseigne {
