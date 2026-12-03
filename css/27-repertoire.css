@@ -132,10 +132,21 @@
    la page devient trop étroite pour quatre, puis deux, puis une. Ce
    sont des largeurs de PAGE, relevées sur la page avec ses bottins —
    la colonne de gauche prend 252 px jusqu'à 900, et les rend ensuite
-   en passant au-dessus du corps. */
+   en passant au-dessus du corps.
+
+   ── ET CINQ ÉTAIT REVENU PAR LE HAUT ──────────────────────────────
+
+   La base disait cinq, et quatre n'arrivait qu'en dessous de 1 320.
+   « fais les cards plus larges, mets les par 4 colonnes plutôt que 5
+   finalement », 3 décembre. Mesuré sur /h16 : 880 px de colonne,
+   cinq pistes de 163 — une carte plus étroite que son propre
+   portrait n'a de place ni pour un nom complet ni pour un métier.
+
+   Quatre devient donc la base, et le palier de 1 320 disparaît avec
+   elle : il ne faisait plus que répéter la règle du dessus. */
 #modernbb .wm-repertoire__grille {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   /*  `padding: 0` : c'est un `ul`, et les 40 px que le navigateur lui
       donne à gauche sont retirés de la largeur AVANT qu'`auto-fill`
       compte ses colonnes. 1 092 px moins 40 ne font plus quatre
@@ -145,12 +156,6 @@
   padding: 0;
   margin: 0;
   gap: var(--wm-espace-16, 16px);
-}
-
-@media (max-width: 1320px) {
-  #modernbb .wm-repertoire__grille {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 1100px) {
@@ -585,6 +590,28 @@
 
 /*  Le compte reste sous la barre, visible une fois l'onglet ouvert :
     il ne tient pas sur un bouton de 252 px partagé en quatre. */
+/*  ── LA COLONNE DIT QU'ELLE CHARGE, COMME LA GRILLE ───────────────
+
+    Les bottins se déduisent des mêmes personnages que les cartes
+    depuis le 3 décembre : sans script, ou le temps que la base
+    réponde, la colonne est vide. Une colonne vide et muette se lit
+    comme une panne. Elle porte donc un mot, et il disparaît dès que
+    le module écrit les sections par-dessus. */
+#modernbb .wm-bottins .wm-bottin__etat {
+  padding: var(--wm-espace-12, 12px) 0 0;
+  margin: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  opacity: 0.55;
+}
+
+/*  Il est RETIRÉ par le module, pas caché par une règle. Une première
+    version l'effaçait sur `[data-wm-sous-onglets]:not(:empty)` — et
+    `:empty` compte le moindre saut de ligne du gabarit, donc le mot
+    était caché avant même que la colonne se remplisse. Un sélecteur
+    qui dépend de l'indentation n'est pas un sélecteur. */
+
 #modernbb .wm-bottin__compte {
   margin: 0 0 var(--wm-espace-8, 8px);
   color: var(--wm-texte-sur-nuit, #fffbf7);

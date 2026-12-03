@@ -10,6 +10,7 @@
 
 import { assertEquals } from "@std/assert";
 import {
+  bottinsDepuis,
   compte,
   faitsDuPersonnage,
   type Fiche,
@@ -356,4 +357,72 @@ Deno.test("LES FAITS DE LA CARTE, DANS L'ORDRE, ET SANS LES VIDES", () => {
       .map((f) => f.mot),
     ["Vit à"],
   );
+});
+
+// ── LES BOTTINS, DÉDUITS DE LA MÊME LISTE QUE LES CARTES ────────────
+
+const TROIS: PersonnageDuRepertoire[] = [
+  { ...JAKE },
+  {
+    ...JAKE,
+    forumUserId: 5,
+    nom: "Erin Kavanagh",
+    faceclaim: "Elizabeth Olsen",
+    metier: "libraire",
+    lieuDeVie: "Lumirandé",
+  },
+  //  UN SEUL MOT : pas de nom de famille, et pas de faceclaim non plus.
+  {
+    ...JAKE,
+    forumUserId: 1,
+    nom: "Arceus",
+    faceclaim: "",
+    metier: "",
+    lieuDeVie: "",
+  },
+];
+
+Deno.test("LES BOTTINS VIENNENT DES MÊMES PERSONNAGES QUE LES CARTES", () => {
+  const b = bottinsDepuis(TROIS);
+  //  LE PREMIER MOT EST LE PRÉNOM, et tout le monde en a un.
+  assertEquals(b.prenoms.map((l) => l.quoi), ["Arceus", "Erin", "Jake"]);
+  assertEquals(b.prenoms.map((l) => l.qui), ["Arceus", "Erin Kavanagh", "Jake Dalziel"]);
+  //  UN PERSONNAGE QUI N'A QU'UN MOT N'INVENTE PAS DE NOM DE FAMILLE.
+  assertEquals(b.noms.map((l) => l.quoi), ["Dalziel", "Kavanagh"]);
+  //  SANS FACECLAIM, PAS DE LIGNE : un bottin des avatars pris ne
+  //  compte pas les avatars libres.
+  assertEquals(b.faceclaims.map((l) => l.quoi), ["Boyd Holbrook", "Elizabeth Olsen"]);
+});
+
+Deno.test("LE BOTTIN DES MÉTIERS RANGE PAR LIEU, ET N'INVENTE PAS D'AILLEURS", () => {
+  const b = bottinsDepuis(TROIS);
+  assertEquals(b.metiers.map((m) => m.lieu), ["Lumirandé", "Samaragd"]);
+  assertEquals(b.metiers[0].lignes, [{ quoi: "libraire", qui: "Erin Kavanagh" }]);
+  //  ARCEUS N'A NI LIEU NI MÉTIER : il n'est dans aucun des deux.
+  assertEquals(b.metiers.flatMap((m) => m.lignes.map((l) => l.qui)).includes("Arceus"), false);
+  //  UN MÉTIER SANS LIEU NE COMPTE PAS NON PLUS : ce bottin répond à
+  //  « il y a déjà qui à Lumirandé ? », pas à « qui est libraire ? ».
+  const sansLieu = bottinsDepuis([{ ...JAKE, lieuDeVie: "", metier: "ranger" }]);
+  assertEquals(sansLieu.metiers, []);
+});
+
+Deno.test("LES BOTTINS SE RANGENT SANS TENIR COMPTE DES ACCENTS", () => {
+  const b = bottinsDepuis([
+    { ...JAKE, nom: "Zoé Abernathy", faceclaim: "Zoe Saldana" },
+    { ...JAKE, nom: "Élia Barrow", faceclaim: "Émilie Dequenne" },
+    { ...JAKE, nom: "Adam Crane", faceclaim: "Adam Driver" },
+  ]);
+  //  « Élia » SE RANGE ENTRE « Adam » ET « Zoé », et pas après eux :
+  //  un tri brut sur les codes met les majuscules accentuées en
+  //  dernier, et un bottin où É vient après Z ne se parcourt pas.
+  assertEquals(b.prenoms.map((l) => l.quoi), ["Adam", "Élia", "Zoé"]);
+  assertEquals(b.faceclaims.map((l) => l.quoi), [
+    "Adam Driver",
+    "Émilie Dequenne",
+    "Zoe Saldana",
+  ]);
+});
+
+Deno.test("UN RÉPERTOIRE VIDE DONNE QUATRE LISTES VIDES, PAS UNE PANNE", () => {
+  assertEquals(bottinsDepuis([]), { prenoms: [], noms: [], faceclaims: [], metiers: [] });
 });

@@ -416,14 +416,11 @@ if (!sortieGen.success) {
   Deno.exit(1);
 }
 const PAGE = readFileSync(`${DOSSIER}/page.html`, "utf8");
-//  CE QUI EST COLLÉ, gardé TOUT DE SUITE : le générateur sera rappelé
-//  plus bas pour fabriquer la version du lendemain, et il écrase ce
-//  fichier. Lu trop tard, « les bottins déjà collés » étaient en fait
-//  ceux de demain — et le contrôle qui s'appuyait dessus passait au
-//  vert en éprouvant autre chose que ce qu'il annonçait.
-const CONTENU_COLLE = JSON.parse(
-  readFileSync(`${DOSSIER}/repertoire-contenu.json`, "utf8"),
-);
+//  CE QUI EST COLLÉ N'EST PLUS GARDÉ ICI. On en avait besoin pour
+//  comparer les bottins d'aujourd'hui à ceux du lendemain ; depuis le
+//  3 décembre la coquille servie ne contient aucun nom, donc il n'y a
+//  plus deux versions à distinguer — le même fichier, relu plus bas,
+//  dit la même chose.
 
 /*  ── CE QUE `repertoire()` REND, DEPUIS LES MÊMES DONNÉES ──────────
 
@@ -776,15 +773,15 @@ const nav = await ouvrirChromium(chromium);
 //  0 · CE QUE LE GÉNÉRATEUR DIT
 // ════════════════════════════════════════════════════════════════════
 console.log("\n── le générateur ──");
+//  LE CONTRÔLE DU CLAN INCONNU EST PARTI AVEC LA LISTE QU'IL LISAIT.
+//  Le générateur vérifiait que chaque `groupe` de data/ était l'une des
+//  six natures. Plus personne ne lit cette liste depuis le 3 décembre,
+//  et le `groupe` vient de `joueur`, où une contrainte SQL l'enferme
+//  dans les six (0022) — une garantie plus forte que ce test-ci.
 ok(
-  "il signale le clan inconnu au lieu de poser une pastille muette",
-  /groupe « fantaisiste » inconnu/.test(DIT),
-  DIT.trim(),
-);
-ok(
-  "et il dit que la grille part vide, les cartes venant de la base",
-  /grille vide/.test(DIT) &&
-    new RegExp(`${TOUS.length} personnage\\(s\\) dans data/`).test(DIT),
+  "il dit que la page part vide, cartes ET bottins venant de la base",
+  /grille vide/.test(DIT) && /cartes ET bottins viennent de la base/.test(DIT) &&
+    new RegExp(`\\(${TOUS.length}\\) n'est plus lue`).test(DIT),
   DIT.trim(),
 );
 
@@ -831,16 +828,30 @@ console.log("\n── sans JavaScript : la page dit où elle en est ──");
   //  plus rouvrir.
   ok("et il n'y a ni champ ni menu", !vu.champ && vu.menus.length === 0, vu.menus);
 
-  //  MÊME RÈGLE POUR LES BOTTINS. Les quatre listes sont dans la page
-  //  et s'affichent À LA SUITE sans script : ce sont des onglets, pas
-  //  un contenu construit au chargement.
+  //  ── ET LES BOTTINS SUIVENT LA GRILLE, DEPUIS LE 3 DÉCEMBRE ─────
+  //
+  //  Ils étaient écrits en dur et s'affichaient à la suite sans
+  //  script. C'était leur seul avantage, et il coûtait une SECONDE
+  //  SOURCE : la colonne annonçait trois prénoms pendant que la grille
+  //  en comptait deux. « Pas autre chose », a tranché Callista.
+  //
+  //  Sans script, la colonne dit donc ce que dit la grille : qu'elle
+  //  charge. Une colonne vide et muette se lirait comme une panne.
   const b = await p.evaluate(regarderLesBottins);
-  const total = Object.values(b.listes).reduce((n, l) => n + l.length, 0);
+  const motDesBottins = await p.evaluate(() => {
+    const e = document.querySelector(".wm-bottins .wm-bottin__etat");
+    return e === null ? null : {
+      mot: (e.textContent ?? "").trim(),
+      vu: e.getBoundingClientRect().height > 0,
+      poli: e.getAttribute("aria-live"),
+    };
+  });
   ok(
-    "les quatre bottins sont là, tous dépliés, sans un seul onglet",
-    b.sections.length === 4 && b.sections.every((x) => x.vu) &&
-      b.onglets.length === 0 && b.lignesVues === total,
-    { sections: b.sections, lignesVues: b.lignesVues, total },
+    "la colonne est vide de noms, et elle DIT qu'elle charge",
+    b.sections.length === 0 && b.lignesVues === 0 &&
+      motDesBottins !== null && /se chargent/i.test(motDesBottins.mot) &&
+      motDesBottins.vu === true && motDesBottins.poli === "polite",
+    { sections: b.sections.length, etat: motDesBottins },
   );
   await p.close();
 }
@@ -1262,40 +1273,22 @@ console.log("\n── la mise à jour sans recollage ──");
   await q.close();
 }
 {
-  //  ── LES BOTTINS, EUX, VIENNENT TOUJOURS DU FICHIER ─────────────
+  //  ── LE FICHIER SERVI NE PORTE PLUS QUE DES COQUILLES ───────────
   //
-  //  Et la garde de `poserLesSousOnglets` sert encore : une colonne
-  //  remplacée perd ses onglets, et sans la garde qui saute les
-  //  groupes déjà posés elle en prendrait une seconde barre.
-  //  LE FICHIER DU LENDEMAIN, pour les bottins : un prénom de plus,
-  //  qui doit apparaître dans la colonne de gauche.
-  writeFileSync(
-    `${DOSSIER}/demain.json`,
-    JSON.stringify({
-      ...ESSAI,
-      personnages: [...ESSAI.personnages, {
-        nom: "Nouvelle Venue",
-        groupe: "doux",
-        metier: "Apicultrice",
-        caractere: "Arrivée hier.",
-        lieu: "Lumirandé",
-        age: "22 ans",
-        origine: "Hoenn",
-        faceclaim: "Zendaya",
-        liens: "",
-        presentation: "",
-        avatar: "",
-        statut: "Célibataire",
-        profil: "/u999",
-      }],
-    }),
-    "utf8",
-  );
+  //  Il portait les bottins ÉCRITS, et c'est par lui qu'un faceclaim
+  //  de plus arrivait dans la colonne sans recoller la page. Depuis le
+  //  3 décembre, les bottins se déduisent des mêmes personnages que
+  //  les cartes : ce fichier ne porte plus que le CADRE de la colonne.
+  //
+  //  CE QUI SE VÉRIFIE A DONC CHANGÉ DE NATURE. Avant : « le nom du
+  //  lendemain arrive ». Maintenant : « ce fichier ne peut plus
+  //  vieillir, parce qu'il ne contient aucun nom » — et la colonne se
+  //  remplit quand même, par la base, avec une seule barre d'onglets.
   const g = await new Deno.Command("python3", {
     args: [
       `${R}outils/repertoire.py`,
       "--donnees",
-      `${DOSSIER}/demain.json`,
+      `${DOSSIER}/donnees.json`,
       "--sortie",
       `${DOSSIER}/demain.html`,
     ],
@@ -1304,34 +1297,75 @@ console.log("\n── la mise à jour sans recollage ──");
   }).output();
   ok("l'outil écrit le contenu à servir à côté de la page", g.success);
   const frais = JSON.parse(readFileSync(`${DOSSIER}/repertoire-contenu.json`, "utf8"));
-  //  IL NE PORTE PLUS DE GRILLE DU TOUT : c'est ce qui dit que les
-  //  cartes ne passent plus par là.
   ok(
-    "et il ne porte que les bottins, plus aucune grille",
+    "et il ne porte que la coquille des bottins, plus aucune grille",
     frais.grille === undefined && typeof frais.bottins === "string" &&
-      frais.bottins !== CONTENU_COLLE.bottins,
-    { clefs: Object.keys(frais) },
+      //  AUCUN NOM DEDANS : c'est la garantie, et elle se mesure.
+      !/wm-bottin__ligne/.test(frais.bottins) &&
+      /data-wm-sous-onglets/.test(frais.bottins),
+    {
+      clefs: Object.keys(frais),
+      lignes: (frais.bottins.match(/wm-bottin__ligne/g) ?? []).length,
+    },
   );
 
   const q = await ouvrir(nav, { servi: frais });
   const b2 = await q.evaluate(regarderLesBottins);
+  //  ET LE MOT D'ATTENTE S'EN VA quand les listes arrivent : laissé
+  //  sous quatre onglets remplis, il dirait que la page charge encore.
   ok(
-    "les bottins sont refaits, et n'ont qu'une seule barre d'onglets",
-    b2.listes.prenoms.some(([x]) => x === "Nouvelle") &&
+    "le mot « les bottins se chargent » disparaît une fois remplis",
+    await q.evaluate(() => document.querySelectorAll(".wm-bottins .wm-bottin__etat").length) ===
+      0,
+  );
+  ok(
+    "la coquille remplacée se remplit quand même, et n'a qu'une barre",
+    b2.listes.prenoms.length === TOUS.length &&
       b2.onglets.length === 4 &&
       await q.evaluate(() =>
           document.querySelectorAll(".wm-bottins .wm-sous-onglets__barre").length
         ) === 1,
-    { onglets: b2.onglets.map((o) => o.mot) },
+    { prenoms: b2.listes.prenoms.length, onglets: b2.onglets.map((o) => o.mot) },
   );
-  //  ET LA GRILLE N'EST PLUS REMPLACÉE : seuls les bottins le sont.
+  //  ── ET RIEN N'A ÉTÉ REMPLACÉ DU TOUT ───────────────────────────
+  //
+  //  C'est le résultat, et c'est le bon : la coquille servie est
+  //  identique à celle qui est collée, donc l'empreinte concorde et
+  //  le module ne touche à rien. Avant le 3 décembre, ce même contrôle
+  //  attendait `["bottins"]` — parce que le fichier portait des noms
+  //  qui changeaient chaque semaine.
   ok(
-    "et la grille, elle, n'est pas remplacée par ce fichier",
-    JSON.stringify(await q.evaluate(() => globalThis.__remplaces)) ===
-      JSON.stringify(["bottins"]),
+    "rien n'est remplacé : ni la grille, ni une coquille identique",
+    JSON.stringify(await q.evaluate(() => globalThis.__remplaces)) === JSON.stringify([]),
     await q.evaluate(() => globalThis.__remplaces),
   );
   await q.close();
+
+  //  ── MAIS LE JOUR OÙ LE CADRE CHANGE, IL ARRIVE ─────────────────
+  //
+  //  C'est la seule raison qui reste à ce fichier : une page collée il
+  //  y a trois semaines reçoit le nouveau cadre sans être recollée. Si
+  //  ce chemin se cassait, on ne s'en apercevrait qu'au prochain
+  //  changement de maquette — c'est-à-dire trop tard.
+  //  L'EMPREINTE CHANGE AVEC LE CADRE, comme le générateur la
+  //  recalcule : sans elle, le module voit la même et ne touche à
+  //  rien — ce qui est précisément ce qu'on vient de vérifier.
+  const cadreNeuf = frais.bottins
+    .replace("Les bottins", "Les bottins de Rhode")
+    .replace(/data-wm-empreinte="[a-f0-9]+"/, 'data-wm-empreinte="0123456789ab"');
+  const r = await ouvrir(nav, { servi: { bottins: cadreNeuf } });
+  const b3 = await r.evaluate(regarderLesBottins);
+  ok(
+    "un cadre changé remplace la colonne, et elle se remplit quand même",
+    JSON.stringify(await r.evaluate(() => globalThis.__remplaces)) ===
+        JSON.stringify(["bottins"]) &&
+      b3.listes.prenoms.length === TOUS.length && b3.onglets.length === 4,
+    {
+      remplaces: await r.evaluate(() => globalThis.__remplaces),
+      prenoms: b3.listes.prenoms.length,
+    },
+  );
+  await r.close();
 }
 {
   //  UN FICHIER ABÎMÉ NE DOIT RIEN EFFACER. Des bottins remplacés par
@@ -1357,7 +1391,7 @@ console.log("\n── la carte ──");
 
   ok(
     `${premiere.length} cartes sur la première rangée à 1440 px`,
-    premiere.length === 5,
+    premiere.length === 4,
     premiere.map((c) => c.nom),
   );
   //  MÊME LARGEUR ET MÊME HAUTEUR. Des cartes qui ne se ressemblent
@@ -1508,14 +1542,20 @@ console.log("\n── la carte ──");
 //  5 · LES LARGEURS
 // ════════════════════════════════════════════════════════════════════
 console.log("\n── les largeurs ──");
-//  CINQ COLONNES SONT ÉCRITES, PAS DÉDUITES — « mets aussi 4
+//  QUATRE COLONNES SONT ÉCRITES, PAS DÉDUITES — « mets aussi 4
 //  personnages par colonne », puis « peut-être qu'avec 5 personnages
-//  par colonne, c'est mieux ? ». Les paliers en dessous sont des largeurs
-//  de PAGE : sous 900 px la colonne des bottins repasse au-dessus du
-//  corps et rend ses 252 px, ce qui explique que trois colonnes
-//  tiennent encore à 900 alors qu'elles seraient à l'étroit à 1 000.
+//  par colonne, c'est mieux ? », puis, le 3 décembre : « fais les
+//  cards plus larges, mets les par 4 colonnes plutôt que 5
+//  finalement ». Mesuré sur /h16 avant la reprise : 880 px de
+//  colonne, cinq pistes de 163 — plus étroites que le portrait
+//  qu'elles portent.
+//
+//  Les paliers en dessous sont des largeurs de PAGE : sous 900 px la
+//  colonne des bottins repasse au-dessus du corps et rend ses 252 px,
+//  ce qui explique que trois colonnes tiennent encore à 900 alors
+//  qu'elles seraient à l'étroit à 1 000.
 for (
-  const [largeur, attendu] of [[1440, 5], [1280, 4], [1100, 3], [900, 3], [800, 2], [390, 1]]
+  const [largeur, attendu] of [[1440, 4], [1280, 4], [1100, 3], [900, 3], [800, 2], [390, 1]]
 ) {
   await p.setViewportSize({ width: largeur, height: 1000 });
   await p.waitForTimeout(120);

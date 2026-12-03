@@ -152,15 +152,18 @@ async function poserLeRepertoireAJour(): Promise<void> {
     return;
   }
 
-  //  ── LES BOTTINS VIENNENT TOUJOURS DU DÉPÔT ────────────────────────
+  //  ── LE FICHIER SERVI NE PORTE PLUS QUE DES COQUILLES ──────────────
   //
-  //  La colonne de gauche — « est-ce que ce faceclaim est pris ? » —
-  //  n'est pas dans `joueur` : elle liste aussi les faceclaims des
-  //  personnages du jeu et des réservations. Elle garde donc son
-  //  fichier servi, et seules les CARTES passent par la base.
+  //  « les bottins [...] doivent se baser sur le répertoire des
+  //  personnages correctement. Pas autre chose. » — 3 décembre. La
+  //  colonne de gauche se déduit des MÊMES personnages que les cartes,
+  //  et `poserLesBottins` la remplit juste après elles.
   //
-  //  Remplacée, elle perd ses onglets : `poserLesSousOnglets` les
-  //  repose, et il saute les groupes déjà posés.
+  //  CE FICHIER SERT ENCORE, mais à autre chose : il porte le CADRE de
+  //  la colonne — l'enseigne, le rond, le conteneur d'onglets. Le jour
+  //  où ce cadre change, une page collée il y a trois semaines le
+  //  reçoit sans être recollée. Il ne contient plus un seul nom, donc
+  //  il ne peut plus vieillir.
   const contenu = await fetch(`${RACINE}repertoire-contenu.json`, {
     credentials: "omit",
   }).then((r) => (r.ok ? r.json() : null)).catch(() => null);

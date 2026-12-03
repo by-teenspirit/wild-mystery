@@ -109,42 +109,6 @@ def adresse(u):
     return ""
 
 
-def verifier_les_groupes(personnages, groupes):
-    """Les plaintes sur les groupes inconnus, et rien d'autre.
-
-    ELLE VIENT DE `carte()`, QUI EST PARTIE. La plainte, elle, sert
-    toujours : « on le dit ici et pas dans la page — une pastille sans
-    couleur se croirait cassée ; une plainte à la génération se voit
-    tout de suite et se corrige d'une ligne ».
-
-    Le MODULE applique la même règle sur la carte vivante — clé
-    inconnue, pas de pastille, carte quand même affichée. Mais lui ne
-    peut rien dire à personne : une phrase d'avertissement sur une page
-    de jeu ne sert qu'au développeur. C'est donc ici qu'on la dit.
-    """
-    plaintes = []
-    for p in personnages:
-        nom = (p.get("nom") or "").strip()
-        if nom == "":
-            plaintes.append("un personnage sans nom — il ne sera pas affiché")
-            continue
-        cle = (p.get("groupe") or "").strip().lower()
-        if cle != "" and groupes.get(cle, "") == "":
-            plaintes.append(f"{nom} : groupe « {cle} » inconnu — pas de pastille")
-    return plaintes
-
-
-def lire_les_groupes():
-    """Les six clés de groupe et leurs noms, depuis leur seule source.
-
-    PAS UNE TABLE ÉCRITE ICI : les six noms sont déjà dans
-    `data/groupes.json`, avec leurs accents, et une seconde liste
-    finirait par ne plus dire « Sérieux » de la même façon.
-    """
-    d = json.loads((R / "data/groupes.json").read_text(encoding="utf-8"))
-    return {g["cle"]: g["nom"] for g in d["groupes"]}
-
-
 #  ── `carte()` EST PARTIE LE 1er DÉCEMBRE ─────────────────────────────
 #
 #  « Pourquoi quand j'ajoute un personnage dans "Valider un personnage"
@@ -257,145 +221,48 @@ def empreinte(fragment):
     return hashlib.sha1(fragment.encode("utf-8")).hexdigest()[:12]
 
 
-def bottins(personnages):
-    """La colonne de gauche : qui joue quel faceclaim, et qui tient
-    quel métier, lieu par lieu.
+def bottins():
+    """La coquille de la colonne de gauche. Le script la remplit.
 
-    ── POURQUOI DEUX LISTES ET PAS UN FILTRE DE PLUS ─────────────────
+    ── DEUX SOURCES, ET C'EST UNE DE TROP ────────────────────────────
 
-    Demandées le 12 novembre. Elles ne répondent pas à la même question
-    que la grille : la grille montre un personnage et dit tout de lui,
-    les bottins montrent ce qui est PRIS. « Est-ce que cet avatar est
-    déjà pris ? » et « il y a déjà qui à Lumirandé ? » sont les deux
-    questions qu'on se pose AVANT d'écrire une fiche, et aucune ne se
-    répond en faisant défiler des cartes.
+    « les bottins prénoms, noms, avatars doivent se baser sur le
+    répertoire des personnages correctement. Pas autre chose. »
+    — 3 décembre.
 
-    ÉCRITES EN DUR, comme les cartes : ce sont des listes à lire, pas
-    des commandes, et elles doivent tenir sans JavaScript.
+    Cette fonction DÉDUISAIT les quatre listes de `data/repertoire.json`
+    pendant que les cartes, depuis le 1er décembre, venaient de la base.
+    Cet outil le disait lui-même à chaque passage — « 3 personnage(s)
+    dans data/ ne servent plus qu'aux bottins » — et personne n'a
+    entendu l'avertissement avant de le voir en ligne : la colonne
+    annonçait trois prénoms pendant que la grille comptait deux
+    personnages.
 
-    ELLES SE DÉDUISENT DES PERSONNAGES et ne sont tenues nulle part :
-    ajouter une fiche ajoute son faceclaim et son métier, et un
-    faceclaim libéré disparaît tout seul. Une liste tenue à la main
-    serait fausse au premier oubli — et le propre d'un bottin faux est
-    qu'on ne s'en aperçoit qu'après avoir validé le doublon.
+    LES RÈGLES N'ONT PAS CHANGÉ, ELLES ONT DÉMÉNAGÉ, dans
+    `bottinsDepuis` (src/navigateur/repertoire.ts) : premier mot pour le
+    prénom, le reste pour le nom, pas de nom de famille inventé à qui
+    n'en a qu'un, et les métiers rangés par lieu. Elles sont maintenant
+    tenues par des tests, ce qu'une génération en Python ne permettait
+    pas.
+
+    CE QUI RESTE ICI EST LE CADRE : l'enseigne, le rond, et le
+    conteneur de sous-onglets que `poserLesBottins` remplit. Comme la
+    grille, il porte un mot pour le lecteur plutôt que le vide, au cas
+    où le script n'arriverait pas.
     """
-    fcs = sorted(
-        ((p["faceclaim"].strip(), p["nom"].strip()) for p in personnages
-         if (p.get("faceclaim") or "").strip() != "" and (p.get("nom") or "").strip() != ""),
-        key=lambda c: sans_accent(c[0]),
-    )
-
-    #  ── LES PRÉNOMS ET LES NOMS, SÉPARÉMENT ──────────────────────
-    #
-    #  Demandé le 12 novembre, et c'est encore une question d'avant la
-    #  fiche : « est-ce qu'il y a déjà une Ana ? », « est-ce que ce nom
-    #  de famille est pris ? ». Dans la grille, les deux sont collés en
-    #  un seul titre et on ne peut pas les parcourir.
-    #
-    #  LE PREMIER MOT EST LE PRÉNOM, LE RESTE LE NOM. C'est faux pour
-    #  qui en porte deux, et ça se corrige à la lecture — une règle plus
-    #  savante se tromperait autrement, sans qu'on sache comment. Un
-    #  personnage qui n'a qu'un mot n'a pas de nom de famille : Arceus
-    #  n'entre que dans la première liste, il n'invente pas la seconde.
-    prenoms, noms = [], []
-    for p in personnages:
-        nom = (p.get("nom") or "").strip()
-        if nom == "":
-            continue
-        mots = nom.split()
-        prenoms.append((mots[0], nom))
-        if len(mots) > 1:
-            noms.append((" ".join(mots[1:]), nom))
-    prenoms.sort(key=lambda c: sans_accent(c[0]))
-    noms.sort(key=lambda c: sans_accent(c[0]))
-    #  PAR LIEU, et les lieux par ordre alphabétique. Les personnages
-    #  sans lieu ne tombent pas dans un « Ailleurs » inventé : ils ne
-    #  sont simplement pas dans ce bottin-là, qui parle de lieux.
-    par_lieu = {}
-    for p in personnages:
-        lieu = (p.get("lieu") or "").strip()
-        metier = (p.get("metier") or "").strip()
-        if lieu == "" or metier == "":
-            continue
-        par_lieu.setdefault(lieu, []).append((metier, (p.get("nom") or "").strip()))
-
-    if not fcs and not par_lieu and not prenoms:
-        #  RIEN À LISTER, PAS DE COLONNE. Une barre latérale avec des
-        #  titres et aucune ligne dessous ressemble à une panne.
-        return ""
-
-    def lignes(paires):
-        return "".join(
-            f'\n          <li class="wm-bottin__ligne">'
-            f'<span class="wm-bottin__quoi">{e(a)}</span>'
-            f'<span class="wm-bottin__qui">{e(b)}</span></li>'
-            for a, b in paires
-        )
-
-    #  ── QUATRE ONGLETS, PAS QUATRE LISTES EMPILÉES ──────────────
-    #
-    #  « Faut que tu réfléchisses comme si les bottins allaient
-    #  contenir peut-être 30 à 50 noms, donc je pense que ce sera des
-    #  onglets dans le bandeau latéral plutôt. » 12 novembre.
-    #
-    #  Le compte le dit : à cinquante personnages, les quatre listes
-    #  empilées font plus de deux mille pixels de colonne, et le
-    #  bottin des métiers — le dernier — ne se voit plus jamais.
-    #
-    #  LA MÉCANIQUE EST CELLE DES SOUS-ONGLETS D'ANNEXE, telle quelle :
-    #  `data-wm-sous-onglets` autour, une `section` par liste, et
-    #  `module-annexes.ts` construit la barre depuis le premier titre.
-    #  Rien de neuf à écrire, et on hérite du clavier, des `aria` et de
-    #  la règle qui compte : sans JavaScript, les quatre listes
-    #  s'affichent à la suite et rien n'est caché.
-    #
-    #  LE COMPTE N'EST PAS DANS LE TITRE. Le module prend le texte du
-    #  titre comme libellé de bouton, et « Prénoms · 37 » sur quatre
-    #  boutons dans 252 px ne tient pas. Il est sur la ligne en dessous,
-    #  qui reste visible une fois l'onglet ouvert.
-    parts = [
+    return "\n".join([
         '  <nav class="wm-annexe__sommaire wm-bottins" aria-label="Les bottins">',
         '    <div class="wm-annexe__entete">',
         '      <div class="wm-annexe__logo" aria-hidden="true"></div>',
         '      <p class="wm-annexe__enseigne">Les bottins</p>',
         "    </div>",
         '    <div class="wm-sous-onglets wm-bottins__onglets" data-wm-sous-onglets>',
-    ]
+        "    </div>",
+        '    <p class="wm-bottin__etat" aria-live="polite">'
+        "Les bottins se chargent\u2026</p>",
+        "  </nav>",
+    ])
 
-    #  L'ORDRE SUIT CELUI DES QUESTIONS qu'on se pose en créant un
-    #  personnage : son prénom, son nom, son avatar, puis sa place.
-    for cle, mot, paires in (("prenoms", "Prénoms", prenoms),
-                             ("noms", "Noms", noms),
-                             ("faceclaims", "Avatars", fcs)):
-        if not paires:
-            continue
-        parts += [
-            f'      <section data-wm-sous-onglet="{cle}">',
-            f"        <h2>{mot}</h2>",
-            f'        <p class="wm-bottin__compte">{len(paires)} pris</p>',
-            f'        <ul class="wm-bottin">{lignes(paires)}\n        </ul>',
-            "      </section>",
-        ]
-
-    if par_lieu:
-        parts += ['      <section data-wm-sous-onglet="metiers">',
-                  "        <h2>Métiers</h2>",
-                  f'        <p class="wm-bottin__compte">'
-                  f'{sum(len(v) for v in par_lieu.values())} tenus, '
-                  f'{len(par_lieu)} lieux</p>']
-        for lieu in sorted(par_lieu, key=sans_accent):
-            metiers = sorted(par_lieu[lieu], key=lambda c: sans_accent(c[0]))
-            parts += [
-                '        <div class="wm-bottin__lieu">',
-                f'          <p class="wm-bottin__ou">{e(lieu)}</p>',
-                f'          <ul class="wm-bottin">{lignes(metiers)}\n          </ul>',
-                "        </div>",
-            ]
-        parts.append("      </section>")
-
-    parts.append("    </div>")
-    parts.append("  </nav>")
-    return "\n".join(parts)
 
 
 def main(source=None, sortie=None):
@@ -416,7 +283,6 @@ def main(source=None, sortie=None):
     #  `data/`, qui est le dossier servi par Pages.
     contenu_a_cote = sortie is not SORTIE
     d = json.loads(pathlib.Path(source).read_text(encoding="utf-8"))
-    groupes = lire_les_groupes()
     plaintes = []
 
     #  ── LES CARTES NE SONT PLUS ÉCRITES ICI, 1er décembre ──────────
@@ -444,9 +310,15 @@ def main(source=None, sortie=None):
     #  `direLEtat` qui le remplace, et la page collée en porte déjà un
     #  pour le cas où le script lui-même n'arrive pas.
     #
-    #  `groupes` SERT ENCORE, aux bottins : ils rangent les faceclaims
-    #  par clan, et une clé inconnue s'y signale comme avant.
-    plaintes += verifier_les_groupes(d["personnages"], groupes)
+    #  ── ET LA VÉRIFICATION DES CLANS S'EN VA AVEC LES BOTTINS ──────
+    #
+    #  Elle lisait `data/repertoire.json` pour signaler un `groupe`
+    #  inconnu. Plus personne ne lit cette liste depuis le 3 décembre :
+    #  vérifier une donnée qu'on n'affiche plus, c'est se donner une
+    #  assurance sur un risque qui n'existe pas, et rater celui qui
+    #  reste. Le `groupe` vient maintenant de `joueur`, où une
+    #  contrainte SQL l'enferme déjà dans les six natures (0022) — une
+    #  garantie plus forte que ce test-ci ne l'a jamais été.
 
     #  LA GRILLE EST UNE LISTE, pas une suite de `div` : c'en est une,
     #  et un lecteur d'écran annonce alors « liste de douze éléments »
@@ -458,7 +330,7 @@ def main(source=None, sortie=None):
         '\n      </ul>'
     )
 
-    colonne = bottins(d["personnages"])
+    colonne = bottins()
     #  L'EMPREINTE VA DANS LA BALISE, après coup : la calculer sur le
     #  fragment déjà marqué serait circulaire.
     colonne = colonne.replace(
@@ -537,8 +409,8 @@ def main(source=None, sortie=None):
     for p in plaintes:
         print(f"  ⚠ {p}")
     print(f"  {pathlib.Path(sortie).name} — {len(page)} caractères, grille vide")
-    print(f"     les cartes viennent de la base (0083) ; {len(d['personnages'])} "
-          "personnage(s) dans data/ ne servent plus qu'aux bottins")
+    print("     cartes ET bottins viennent de la base (0083) ; la liste "
+          f"`personnages` de data/ ({len(d['personnages'])}) n'est plus lue")
     #  LE MUR DE FORUMACTIF. L'éditeur s'arrête à 128 000 caractères et
     #  refuse EN SILENCE : on alerte à 120 000, comme le garde-fou 33.
     if len(page) > 120_000:

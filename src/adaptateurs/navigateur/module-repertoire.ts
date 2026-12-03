@@ -39,8 +39,11 @@
 //  raison de les toucher.
 export { sujetsParCompte as presentationsParCompte } from "./sujets-par-compte.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
+import { poserLesSousOnglets } from "./module-annexes.ts";
 
 import {
+  type Bottins,
+  bottinsDepuis,
   type Choix,
   type Colonne,
   compte,
@@ -48,6 +51,7 @@ import {
   faitsDuPersonnage,
   type Fiche,
   ficheDuPersonnage,
+  type LigneDeBottin,
   menusAProposer,
   type PersonnageDuRepertoire,
   personnagesDepuis,
@@ -484,6 +488,108 @@ export function carteDuPersonnage(
  *
  *  RIEN À FAIRE HORS DE LA PAGE : pas de `[data-wm-repertoire]`, pas
  *  d'appel. Ce module tourne sur tout le forum. */
+/*  ── LA COLONNE DES BOTTINS, REMPLIE PAR LE MÊME APPEL ─────────────
+ *
+ *  « les bottins [...] doivent se baser sur le répertoire des
+ *  personnages correctement. Pas autre chose. » — 3 décembre.
+ *
+ *  Les quatre listes se déduisent de `liste`, la même que les cartes,
+ *  par `bottinsDepuis`. Aucune requête de plus : c'est la même réponse
+ *  de `repertoire()`, lue deux fois.
+ *
+ *  LA BARRE D'ONGLETS EST REPOSÉE APRÈS, et pas avant : le module des
+ *  annexes la construit depuis les titres des sections, qui n'existent
+ *  qu'une fois celles-ci écrites. `poserLesSousOnglets` sait qu'on la
+ *  rappelle — il garde les groupes déjà posés. */
+const NOMS_DES_BOTTINS: readonly (readonly [keyof Bottins, string])[] = [
+  //  L'ORDRE SUIT CELUI DES QUESTIONS qu'on se pose en créant un
+  //  personnage : son prénom, son nom, son avatar, puis sa place.
+  ["prenoms", "Prénoms"],
+  ["noms", "Noms"],
+  ["faceclaims", "Avatars"],
+];
+
+function listeDeBottin(doc: Document, lignes: readonly LigneDeBottin[]): HTMLElement {
+  const ul = elt(doc, "ul", "wm-bottin");
+  for (const l of lignes) {
+    const li = elt(doc, "li", "wm-bottin__ligne");
+    li.append(
+      elt(doc, "span", "wm-bottin__quoi", l.quoi),
+      elt(doc, "span", "wm-bottin__qui", l.qui),
+    );
+    ul.append(li);
+  }
+  return ul;
+}
+
+export function poserLesBottins(
+  doc: Document,
+  liste: readonly PersonnageDuRepertoire[],
+): number {
+  const colonne = doc.querySelector<HTMLElement>(".wm-bottins [data-wm-sous-onglets]");
+  if (colonne === null) return 0;
+  const b = bottinsDepuis(liste);
+
+  const sections: HTMLElement[] = [];
+  for (const [cle, mot] of NOMS_DES_BOTTINS) {
+    const lignes = b[cle] as readonly LigneDeBottin[];
+    //  UNE LISTE VIDE N'A PAS D'ONGLET : un onglet qui ouvre sur rien
+    //  se lit comme une panne, pas comme « personne n'en a encore ».
+    if (lignes.length === 0) continue;
+    const s = doc.createElement("section");
+    s.dataset.wmSousOnglet = cle;
+    s.append(
+      elt(doc, "h2", "", mot),
+      //  LE COMPTE N'EST PAS DANS LE TITRE : le module prend le texte
+      //  du titre comme libellé de bouton, et « Prénoms · 37 » sur
+      //  quatre boutons dans 252 px ne tient pas.
+      elt(doc, "p", "wm-bottin__compte", `${lignes.length} pris`),
+      listeDeBottin(doc, lignes),
+    );
+    sections.push(s);
+  }
+
+  if (b.metiers.length > 0) {
+    const s = doc.createElement("section");
+    s.dataset.wmSousOnglet = "metiers";
+    const tenus = b.metiers.reduce((n, m) => n + m.lignes.length, 0);
+    s.append(
+      elt(doc, "h2", "", "Métiers"),
+      elt(
+        doc,
+        "p",
+        "wm-bottin__compte",
+        `${tenus} tenus, ${b.metiers.length} lieu${b.metiers.length > 1 ? "x" : ""}`,
+      ),
+    );
+    for (const m of b.metiers) {
+      const bloc = elt(doc, "div", "wm-bottin__lieu");
+      bloc.append(elt(doc, "p", "wm-bottin__ou", m.lieu), listeDeBottin(doc, m.lignes));
+      s.append(bloc);
+    }
+    sections.push(s);
+  }
+
+  colonne.replaceChildren(...sections);
+  //  LE MOT « LES BOTTINS SE CHARGENT… » S'EN VA, et c'est ici qu'on
+  //  le retire : une règle CSS qui le cacherait dépendrait de
+  //  `:empty`, lequel compte le moindre saut de ligne du gabarit.
+  if (sections.length > 0) {
+    for (const mot of Array.from(doc.querySelectorAll(".wm-bottins .wm-bottin__etat"))) {
+      mot.remove();
+    }
+  }
+  //  LA BARRE D'ONGLETS DE LA FOIS D'AVANT NE VAUT PLUS RIEN : elle
+  //  pointait sur des sections qu'on vient de remplacer. On retire la
+  //  marque pour que le module la refasse.
+  colonne.classList.remove("wm-sous-onglets--posee");
+  for (const vieille of Array.from(colonne.querySelectorAll(".wm-sous-onglets__barre"))) {
+    vieille.remove();
+  }
+  poserLesSousOnglets(doc);
+  return sections.length;
+}
+
 export async function poserLesPersonnages(
   { doc = document, lire, sujets, groupes }: {
     doc?: Document;
@@ -548,6 +654,7 @@ export async function poserLesPersonnages(
     );
     posees += liste.length;
   }
+  poserLesBottins(doc, liste);
   poserLeRepertoire(doc);
   return posees;
 }

@@ -347,3 +347,103 @@ export function faitsDuPersonnage(
     .filter(([, v]) => v !== "")
     .map(([mot, valeur]) => ({ mot, valeur }));
 }
+
+// ════════════════════════════════════════════════════════════════════
+//  LES BOTTINS
+// ════════════════════════════════════════════════════════════════════
+
+/*  ── POURQUOI ILS SONT ICI, ET PLUS DANS LE GÉNÉRATEUR ─────────────
+ *
+ *  « les bottins prénoms, noms, avatars doivent se baser sur le
+ *  répertoire des personnages correctement. Pas autre chose. »
+ *  — 3 décembre.
+ *
+ *  LA PAGE AVAIT DEUX SOURCES. Depuis le 1er décembre, les cartes
+ *  viennent de la base ; les bottins, eux, étaient encore écrits en
+ *  dur par `outils/repertoire.py` depuis `data/repertoire.json`. Le
+ *  générateur le disait lui-même à chaque passage : « les cartes
+ *  viennent de la base (0083) ; 3 personnage(s) dans data/ ne servent
+ *  plus qu'aux bottins ». Deux listes qui prétendent dire la même
+ *  chose finissent toujours par ne plus la dire : relevé en ligne le
+ *  3 décembre, la colonne annonçait trois prénoms pendant que la
+ *  grille comptait deux personnages.
+ *
+ *  LES RÈGLES NE CHANGENT PAS, elles déménagent. Ce sont celles que
+ *  `bottins()` appliquait en Python, reprises telles quelles : c'est
+ *  le comportement que Callista a validé le 12 novembre, et le
+ *  déménagement n'est pas le moment de le discuter. */
+
+export type LigneDeBottin = {
+  /** Ce qui est pris : un prénom, un nom, un faceclaim, un métier. */
+  readonly quoi: string;
+  /** Qui le tient. */
+  readonly qui: string;
+};
+
+export type BottinDeLieu = {
+  readonly lieu: string;
+  readonly lignes: readonly LigneDeBottin[];
+};
+
+export type Bottins = {
+  readonly prenoms: readonly LigneDeBottin[];
+  readonly noms: readonly LigneDeBottin[];
+  readonly faceclaims: readonly LigneDeBottin[];
+  readonly metiers: readonly BottinDeLieu[];
+};
+
+function parQuoi(a: LigneDeBottin, b: LigneDeBottin): number {
+  return sansAccent(a.quoi).localeCompare(sansAccent(b.quoi), "fr");
+}
+
+/** Les quatre listes de la colonne de gauche, déduites des mêmes
+ *  personnages que les cartes.
+ *
+ *  LE PREMIER MOT EST LE PRÉNOM, LE RESTE LE NOM. C'est faux pour qui
+ *  en porte deux, et ça se corrige à la lecture — une règle plus
+ *  savante se tromperait autrement, sans qu'on sache comment. Un
+ *  personnage qui n'a qu'un mot n'a pas de nom de famille : il n'entre
+ *  que dans la première liste, il n'invente pas la seconde.
+ *
+ *  LES PERSONNAGES SANS LIEU NE TOMBENT PAS DANS UN « AILLEURS »
+ *  INVENTÉ : ils ne sont simplement pas dans le bottin des métiers,
+ *  qui parle de lieux. */
+export function bottinsDepuis(
+  liste: readonly PersonnageDuRepertoire[],
+): Bottins {
+  const prenoms: LigneDeBottin[] = [];
+  const noms: LigneDeBottin[] = [];
+  const faceclaims: LigneDeBottin[] = [];
+  const parLieu = new Map<string, LigneDeBottin[]>();
+
+  for (const p of liste) {
+    const nom = p.nom.trim();
+    if (nom === "") continue;
+    const mots = nom.split(/\s+/);
+    prenoms.push({ quoi: mots[0], qui: nom });
+    if (mots.length > 1) noms.push({ quoi: mots.slice(1).join(" "), qui: nom });
+    if (p.faceclaim.trim() !== "") {
+      faceclaims.push({ quoi: p.faceclaim.trim(), qui: nom });
+    }
+    const lieu = p.lieuDeVie.trim();
+    const metier = p.metier.trim();
+    if (lieu !== "" && metier !== "") {
+      const dedans = parLieu.get(lieu) ?? [];
+      dedans.push({ quoi: metier, qui: nom });
+      parLieu.set(lieu, dedans);
+    }
+  }
+
+  prenoms.sort(parQuoi);
+  noms.sort(parQuoi);
+  faceclaims.sort(parQuoi);
+
+  const metiers = [...parLieu.keys()]
+    .sort((a, b) => sansAccent(a).localeCompare(sansAccent(b), "fr"))
+    .map((lieu) => ({
+      lieu,
+      lignes: [...(parLieu.get(lieu) ?? [])].sort(parQuoi),
+    }));
+
+  return { prenoms, noms, faceclaims, metiers };
+}
