@@ -69,6 +69,37 @@ const PAGE = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <title>Les petites pièces</title>
 <link rel="stylesheet" href="/jetons.css"><link rel="stylesheet" href="/wild-mystery.css">
 </head><body id="modernbb"><div id="container">
+  <!-- 02 · LE POP-UP D'ANNIVERSAIRE, tel que « greeting_popup » le rend. -->
+  <div id="simple-wrap">
+    <div class="wm-fete">
+      <p class="wm-fete__titre">Bon anniversaire</p>
+      <p class="wm-fete__message">Rhode compte deux ans de plus aujourd'hui.</p>
+      <a class="wm-fete__fermer" href="javascript:window.close();">Fermer</a>
+    </div>
+  </div>
+
+  <!-- 03 · LE CADRE ALLÉGÉ, tel que « simple_header » le rend. -->
+  <div class="wm-cadre">
+    <p class="wm-cadre__barre">Wild Mystery</p>
+    <div class="wm-cadre__corps">
+      <p>Pas de bannière, pas de rail, pas de pied de page.</p>
+    </div>
+  </div>
+
+  <!-- 04 · LE SÉLECTEUR DE FORUM, relevé sur /t1020 : un fieldset,
+       un label, le select de {S_JUMPBOX_SELECT}, un champ caché et le
+       bouton. -->
+  <fieldset class="jumpbox">
+    <label for="f">Sauter vers:</label>
+    <select name="selected_id" id="f">
+      <option value="-1">Sélectionner un forum</option>
+      <option value="36">|--Steppes Arides</option>
+      <option value="65">|--Mont Bataille, un nom de forum vraiment très long</option>
+    </select>
+    <input type="hidden" name="tid" value="x">
+    <input class="button2" type="submit" value="Aller">
+  </fieldset>
+
   <p><a href="/u4">Jake Dalziel</a> · <a href="/u4rpgsheet">sa fiche</a>
      · <a href="/u5">Erin Kavanagh</a> · <a href="/u4">encore Jake</a>
      · <a href="/t1020-test">le sujet</a> · <a href="/unanswered">sans réponse</a></p>
@@ -266,6 +297,83 @@ const sansProfil = await p.evaluate(async () => {
 //  C'est le cas de la plupart des pages d'annexes : une requête pour
 //  rien s'y verrait dans les journaux de Supabase.
 ok("une page sans lien de profil n'appelle pas la base", sansProfil === 0, sansProfil);
+
+// ── 8 · LES TROIS AUTRES PIÈCES ─────────────────────────────────────
+console.log("\n── le pop-up d'anniversaire ──");
+const fete = await p.evaluate(() => {
+  const e = document.querySelector(".wm-fete");
+  const g = (s) => getComputedStyle(e.querySelector(s));
+  const ge = getComputedStyle(e);
+  return {
+    fond: ge.backgroundColor,
+    bord: ge.borderTopWidth,
+    rayon: ge.borderRadius,
+    large: Math.round(e.getBoundingClientRect().width),
+    titre: { police: g(".wm-fete__titre").fontFamily, taille: g(".wm-fete__titre").fontSize },
+    //  « Ne mets pas un border à gauche. Ne mets ça nulle part. »
+    bordsGauche: [...e.querySelectorAll("*")].filter((x) => parseFloat(getComputedStyle(x).borderLeftWidth) > 0).length,
+  };
+});
+//  Il s'ouvre au premier chargement de la journée, sur n'importe
+//  quelle page : en ModernBB brut, il casse la charte au pire moment.
+ok("la carte prend le fond terre et son filet", fete.fond !== "rgba(0, 0, 0, 0)" && parseFloat(fete.bord) > 0, fete);
+ok("son titre est en Fraunces", fete.titre.police.includes("Fraunces"), fete.titre);
+ok("elle ne traverse pas la fenêtre", fete.large <= 420, fete.large);
+ok("et aucun filet à gauche", fete.bordsGauche === 0, fete.bordsGauche);
+
+console.log("\n── le cadre allégé ──");
+const cadre = await p.evaluate(() => {
+  const e = document.querySelector(".wm-cadre");
+  const barre = getComputedStyle(e.querySelector(".wm-cadre__barre"));
+  return {
+    rayon: getComputedStyle(e).borderRadius,
+    coupe: getComputedStyle(e).overflow,
+    barre: { fond: barre.backgroundColor, couleur: barre.color, casse: barre.textTransform },
+    corps: getComputedStyle(e.querySelector(".wm-cadre__corps")).padding,
+  };
+});
+ok("la barre de titre est sombre et en capitales", cadre.barre.casse === "uppercase" && cadre.barre.fond !== "rgba(0, 0, 0, 0)", cadre.barre);
+//  `overflow: hidden` : sans lui, la barre déborde des angles arrondis
+//  du cadre et on voit deux coins carrés en haut.
+ok("et elle tient dans les angles du cadre", cadre.coupe === "hidden" && parseFloat(cadre.rayon) > 0, cadre);
+
+console.log("\n── le sélecteur de forum ──");
+const saut = await p.evaluate(() => {
+  const f = document.querySelector("fieldset.jumpbox");
+  const r = (s) => f.querySelector(s).getBoundingClientRect();
+  const lab = getComputedStyle(f.querySelector("label"));
+  return {
+    large: Math.round(f.getBoundingClientRect().width),
+    //  Le libellé prend sa ligne : il était au milieu de la rangée,
+    //  en Roboto 13, et se lisait comme une phrase coupée.
+    libelleSeul: Math.round(r("label").bottom) <= Math.round(r("select").top) + 1,
+    libelle: { casse: lab.textTransform, police: lab.fontFamily, taille: lab.fontSize },
+    //  Un select à cent treize options a une largeur intrinsèque
+    //  énorme : sans `min-width: 0` il pousse le bouton hors du cadre.
+    boutonDedans: Math.round(r("input.button2").right) <= Math.round(f.getBoundingClientRect().right) + 1,
+    police: getComputedStyle(f.querySelector("select")).fontFamily,
+  };
+});
+ok("il ne traverse plus la page", saut.large <= 460, saut.large);
+ok("le libellé prend sa ligne, en petites capitales", saut.libelleSeul && saut.libelle.casse === "uppercase", saut);
+ok("et il porte la police du forum", saut.libelle.police.includes("Nunito") && saut.police.includes("Nunito"), saut);
+ok("le bouton reste dans le cadre malgré les cent treize options", saut.boutonDedans, saut);
+
+console.log("\n── et au téléphone ──");
+await p.setViewportSize({ width: 390, height: 900 });
+await p.waitForTimeout(80);
+const etroit = await p.evaluate(() => ({
+  //  DE QUOI LIRE UN ÉCHEC SANS RELANCER : c'est `min-width` qui a
+  //  mordu la première fois — le navigateur pose `min-content` sur un
+  //  `<fieldset>` et sur lui seul.
+  min: getComputedStyle(document.querySelector("fieldset.jumpbox")).minWidth,
+  deborde: [...document.querySelectorAll("#modernbb *")]
+    .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+    .map((e) => e.tagName + "." + e.className).slice(0, 3),
+  saut: Math.round(document.querySelector("fieldset.jumpbox").getBoundingClientRect().width),
+}));
+ok("rien ne déborde à 390", etroit.deborde.length === 0, { deborde: etroit.deborde, minWidth: etroit.min });
+ok("et le sélecteur prend la largeur plutôt que de se tasser", etroit.saut > 300, etroit.saut);
 
 await nav.close();
 console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);

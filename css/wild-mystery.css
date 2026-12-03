@@ -44381,3 +44381,192 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   text-decoration: underline;
 }
 
+/* ── 2 · le pop-up d'anniversaire ─────────────────────────────────── */
+
+/*  `greeting_popup`. « Petit mais très visible : il s'ouvre au premier
+    chargement de la journée, sur n'importe quelle page. S'il reste
+    dans le style ModernBB par défaut, il casse la charte au pire
+    moment — le jour où quelqu'un est content. »
+
+    ── CE QUE LE GABARIT PEUT DIRE, ET CE QU'IL NE PEUT PAS ─────────
+
+    Trois variables, et pas une de plus : `{L_SUBJECT}`, `{L_MESSAGE}`
+    et `{L_CLOSE_WINDOW}`. La maquette dessine un avatar et deux lignes
+    de noms ; Forumactif ne les rend pas, et les inventer aurait voulu
+    dire les écrire en dur. La carte garde donc le titre, le message et
+    le lien de fermeture — et la couleur, qui est ce qui se voit. */
+#modernbb .wm-fete {
+  box-sizing: border-box;
+  max-width: 420px;
+  margin: var(--wm-espace-18, 18px) auto;
+  padding: var(--wm-espace-20, 20px) var(--wm-espace-24, 24px);
+  border: 1px solid var(--wm-accent-terre, #8b4725);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+/*  LE FOND TERRE, ET C'EST LA DÉCISION DE DESSIN. C'est la couleur que
+    la carte de rencontre prend pour sortir du corps d'un message
+    (`13-composants` § 23) : ici elle sort de la page, et elle dit la
+    fête sans un seul ballon. */
+#modernbb .wm-fete__titre {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-fete__message {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.6;
+}
+
+#modernbb .wm-fete__fermer {
+  display: inline-block;
+  margin: var(--wm-espace-16, 16px) 0 0;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb .wm-fete__fermer:hover,
+#modernbb .wm-fete__fermer:focus-visible {
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: underline;
+}
+
+/* ── 3 · le cadre allégé ──────────────────────────────────────────── */
+
+/*  `simple_header` et `simple_footer` servent l'impression, les
+    pop-ups et quelques pages de service. « Personne ne pense à les
+    habiller » — et c'est vrai : ils ne chargent même pas notre
+    feuille, puisque c'est `overall_header` qui la pose.
+
+    PAS DE BANNIÈRE, PAS DE RAIL, PAS DE PIED DE PAGE. La même charte
+    en plus court : une barre de titre sombre, une carte, et rien
+    d'autre. */
+#modernbb .wm-cadre {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: var(--wm-espace-24, 24px) auto;
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+#modernbb .wm-cadre__barre {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  background: var(--wm-fond-nuit, #3a2a22);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-cadre__corps {
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.6;
+}
+
+/* ── 4 · le sélecteur de forum ────────────────────────────────────── */
+
+/*  « {S_JUMPBOX_SELECT} arrive en <select> complet, options
+    comprises. On habille la boîte, on ne redécoupe pas la liste. »
+
+    ── DEUX FORMES, DÉJÀ TRAITÉES À MOITIÉ ──────────────────────────
+
+    `04-forum` § 7 range les trois pièces sur une ligne à droite, et
+    `26-formulaires-fa` § 8 fait de même sur les pages de recherche.
+    Ce qui manquait est ce que la maquette dessine : un LIBELLÉ, au-
+    dessus, en petites capitales — relevé sur `/t1020`, c'était
+    « Sauter vers: » en Roboto 13, au milieu de la ligne, qu'on lit
+    comme une phrase coupée.
+
+    LE LIBELLÉ GARDE LES MOTS DE FORUMACTIF (`{L_JUMP_TO}`) : la
+    maquette écrit « SAUTER VERS UN FORUM », et les trois mots de plus
+    demanderaient de toucher `viewtopic_body` — un gros gabarit, pour
+    trois mots. Les capitales font le reste. */
+#modernbb fieldset.jumpbox,
+#modernbb form[name="jumpbox"] > p.right {
+  flex-wrap: wrap;
+  box-sizing: border-box;
+  /*  LES DÉFAUTS DU `<fieldset>`, REMIS À ZÉRO ICI. Un `<fieldset>`
+      porte de naissance une bordure en relief, deux pixels de marge
+      latérale et un rembourrage — et sur le forum servi, une feuille
+      de Forumactif les annule, ce qui les rendait invisibles. Le
+      harnais, qui ne charge que nos feuilles, les a montrées : à
+      390 px, la boîte dépassait de la fenêtre. On ne s'appuie pas sur
+      la remise à zéro de quelqu'un d'autre. */
+  padding: 0;
+  border: 0;
+  /*  ET `min-width: 0`, QUI EST LE VRAI PIÈGE DU `<fieldset>`.
+      Le navigateur lui donne `min-inline-size: min-content` — une
+      règle qu'il n'applique à aucun autre élément —, donc il REFUSE
+      de descendre sous la largeur de sa plus longue option. Avec cent
+      treize forums dans la liste, ça fait une boîte de 384 px dans
+      une fenêtre de 390, parent compris : relevé au harnais, et
+      invisible autrement. */
+  min-width: 0;
+  /*  IL RESTE À DROITE, comme aujourd'hui, mais il cesse de traverser
+      la page : un menu de saut large de onze cents pixels sous un
+      sujet n'a aucun rapport avec ce qu'il contient. */
+  max-width: 460px;
+  margin-right: 0;
+  margin-left: auto;
+}
+
+#modernbb fieldset.jumpbox > label,
+#modernbb form[name="jumpbox"] > p.right > label {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1.2;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+/*  LE MENU PREND LA PLACE QUI RESTE, et le bouton garde la sienne.
+    `min-width: 0` parce qu'un `<select>` à cent treize options a une
+    largeur intrinsèque énorme : sans lui, il pousse le bouton hors du
+    cadre au lieu de se laisser rétrécir. */
+#modernbb fieldset.jumpbox > select,
+#modernbb form[name="jumpbox"] > p.right select {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+#modernbb fieldset.jumpbox > input.button2,
+#modernbb form[name="jumpbox"] > p.right input.button2 {
+  flex: 0 0 auto;
+  margin-left: 0;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+@media (max-width: 760px) {
+  /*  Au téléphone il prend toute la largeur : à 460 px de maximum sur
+      un écran de 390, le `margin-left: auto` ne pousse plus rien et
+      c'est la ligne entière qui compte. */
+  #modernbb fieldset.jumpbox,
+  #modernbb form[name="jumpbox"] > p.right {
+    max-width: none;
+  }
+}
+
