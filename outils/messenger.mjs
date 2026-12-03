@@ -669,6 +669,115 @@ dire(
   JSON.stringify({ titre: formulaire.titre.large, tiroir: formulaire.tiroir }),
 );
 
+// ── LE BOUTON QUAND LE TIROIR EST OUVERT ───────────────────────────
+console.log("\n── LE BOUTON QUAND LE TIROIR EST OUVERT ───────────────");
+//
+//  « Le bouton reste où il est et il passe par dessus les infos [...]
+//  Quand le messenger est ouvert, changer l'icône par une croix. »
+//  La reprise était écrite, et RIEN NE LA MESURAIT : ce harnais
+//  n'appelait que la marque des messages. La photo du tiroir montrait
+//  donc une bulle toujours posée sur le trombone, et personne ne
+//  pouvait le dire.
+const ouvert = await p.evaluate(() => {
+  globalThis.wmHabillerLeMessenger();
+  const b = document.querySelector("#FAM-button");
+  const barre = document.querySelector("#FAM-actions");
+  const tiroir = document.querySelector("#FAM");
+  const rb = b.getBoundingClientRect();
+  const ra = barre.getBoundingClientRect();
+  const rt = tiroir.getBoundingClientRect();
+  const av = getComputedStyle(b, "::before");
+  const ap = getComputedStyle(b, "::after");
+  const glyphe = b.querySelector("i");
+  return {
+    marque: b.getAttribute("data-wm-ouvert"),
+    etiquette: b.getAttribute("aria-label"),
+    //  LES DEUX BARRES DE LA CROIX, posées en CSS sur les pseudo-
+    //  éléments, et le glyphe d'origine effacé.
+    croix: av.content !== "none" && ap.content !== "none" &&
+      av.transform !== "none" && ap.transform !== "none",
+    glypheCache: glyphe === null ? null : getComputedStyle(glyphe).visibility,
+    //  IL NE DOIT PLUS RECOUVRIR LA BARRE DE SAISIE : ni le trombone,
+    //  ni l'émoji. On mesure le chevauchement, pas l'intention.
+    chevauche: rb.right > ra.left + 1 && rb.left < ra.right - 1 &&
+      rb.bottom > ra.top + 1 && rb.top < ra.bottom - 1,
+    aDroite: Math.round(rt.right - rb.right),
+  };
+});
+dire(
+  "LE BOUTON SAIT QUE LE TIROIR EST OUVERT",
+  ouvert.marque === "oui" && ouvert.etiquette === "Fermer le tchat",
+  JSON.stringify({ marque: ouvert.marque, etiquette: ouvert.etiquette }),
+);
+dire(
+  "et il porte une croix, le glyphe de bulle effacé",
+  ouvert.croix && ouvert.glypheCache === "hidden",
+  JSON.stringify({ croix: ouvert.croix, glyphe: ouvert.glypheCache }),
+);
+dire(
+  "IL NE RECOUVRE PLUS LA BARRE DE SAISIE",
+  ouvert.chevauche === false,
+  `chevauchement ${ouvert.chevauche} · bord droit du tiroir à ${ouvert.aDroite} px`,
+);
+
+//  ET SUR UN TÉLÉPHONE, où le tiroir prend tout l'écran : la marge de
+//  droite n'existe plus, donc la règle d'au-dessus l'enverrait hors
+//  de l'écran. Elle est doublée sous 760 — et c'est mesuré ici, pas
+//  supposé.
+await p.setViewportSize({ width: 390, height: 844 });
+await p.waitForTimeout(120);
+const etroit = await p.evaluate(() => {
+  const b = document.querySelector("#FAM-button");
+  const barre = document.querySelector("#FAM-actions");
+  const rb = b.getBoundingClientRect();
+  const ra = barre.getBoundingClientRect();
+  return {
+    dansLEcran: rb.left >= 0 && rb.right <= globalThis.innerWidth,
+    chevauche: rb.right > ra.left + 1 && rb.left < ra.right - 1 &&
+      rb.bottom > ra.top + 1 && rb.top < ra.bottom - 1,
+    auDessus: Math.round(ra.top - rb.bottom),
+  };
+});
+dire(
+  "À 390 PX, IL RESTE DANS L'ÉCRAN et au-dessus de la barre",
+  etroit.dansLEcran && etroit.chevauche === false && etroit.auDessus >= 0,
+  JSON.stringify(etroit),
+);
+await p.setViewportSize({ width: 1280, height: 900 });
+await p.waitForTimeout(120);
+
+//  LE COMPTEUR DE PIÈCES JOINTES, qui traînait un zéro dans le coin
+//  du tiroir.
+const pieces = await p.evaluate(() => {
+  const c = document.querySelector("#FAM-attachment-total");
+  const bouton = document.querySelector("#FAM-attachment");
+  const aZero = { marque: c.getAttribute("data-wm-vide"), vu: getComputedStyle(c).display };
+  c.textContent = "2";
+  globalThis.wmHabillerLeMessenger();
+  const r = c.getBoundingClientRect();
+  const rb = bouton.getBoundingClientRect();
+  const aDeux = {
+    marque: c.getAttribute("data-wm-vide"),
+    vu: getComputedStyle(c).display,
+    //  SUR SON BOUTON, et plus dans le coin de la barre : on mesure la
+    //  distance entre les deux coins, pas le CSS.
+    surLeBouton: Math.abs(r.right - rb.right) <= 4 && Math.abs(r.top - rb.top) <= 4,
+  };
+  c.textContent = "0";
+  globalThis.wmHabillerLeMessenger();
+  return { aZero, aDeux };
+});
+dire(
+  "UN COMPTEUR DE PIÈCES JOINTES À ZÉRO NE S'AFFICHE PAS",
+  pieces.aZero.marque === "oui" && pieces.aZero.vu === "none",
+  JSON.stringify(pieces.aZero),
+);
+dire(
+  "et dès qu'il compte, il se pose sur le trombone",
+  pieces.aDeux.marque === "non" && pieces.aDeux.vu !== "none" && pieces.aDeux.surLeBouton,
+  JSON.stringify(pieces.aDeux),
+);
+
 // ── LES TROIS AVATARS NE S'ÉCRASENT PLUS ───────────────────────────
 console.log("\n── LES TROIS AVATARS NE S'ÉCRASENT PLUS ───────────────");
 //
@@ -768,10 +877,45 @@ for (const [quoi, r] of Object.entries(sombre)) {
 //  UNE PHOTO DU TIROIR, QUAND ON LA DEMANDE. Les six reprises du
 //  3 décembre se mesurent, mais « c'est pas propre » se regarde.
 if (Deno.args.includes("--photo")) {
-  const t = await p.$("#FAM");
-  if (t !== null) {
-    await t.screenshot({ path: R + "messenger.png" });
-    console.log("photo : messenger.png");
+  //  SIX VUES, ET PAS UNE. Le tiroir a trois états — une conversation,
+  //  la liste d'un forum, le formulaire de création — et deux thèmes.
+  //  Une seule photo du premier état en sombre a laissé passer, des
+  //  semaines durant, une pastille invisible dans le second.
+  //  CHAQUE ÉTAT AVEC SA PROPRE BARRE DU BAS : la composition pour une
+  //  conversation, la pastille pour une liste, rien pour le
+  //  formulaire. Sans cela, la photo d'un état garde la barre du
+  //  précédent — et montre un tiroir qui n'existe pas.
+  const COMPOSITION = await p.evaluate(() => document.querySelector("#FAM-actions").innerHTML);
+  const etats = [
+    ["sujet", "FAM-viewing-topic", MESSAGE + MIEN, COMPOSITION],
+    ["liste", "FAM-viewing-forum", LISTE, BOUTON_NOUVEAU],
+    ["nouveau", "FAM-viewing-newtopic", FORMULAIRE, ""],
+  ];
+  for (const theme of ["clair", "sombre"]) {
+    await p.evaluate((t) => {
+      document.body.classList.toggle("wm-sombre", t === "sombre");
+    }, theme);
+    for (const [nom, classe, contenu, actions] of etats) {
+      await p.evaluate(([classe, contenu, actions]) => {
+        const c = document.querySelector("#FAM-content");
+        c.className = classe;
+        c.innerHTML = contenu;
+        document.querySelector("#FAM-actions").innerHTML = actions;
+      }, [classe, contenu, actions]);
+      //  LES VRAIES FONCTIONS APRÈS CHAQUE INJECTION : sans elles, la
+      //  photo montre un tiroir que le module n'a pas encore touché —
+      //  mes messages à gauche, le bouton en bulle de départ.
+      await p.evaluate(() => {
+        globalThis.wmHabillerLeMessenger();
+        globalThis.wmMarquerMesMessages(4);
+      });
+      await p.waitForTimeout(80);
+      const t = await p.$("#FAM");
+      if (t === null) continue;
+      const fichier = `apercu-messenger-${nom}-${theme}.png`;
+      await t.screenshot({ path: R + fichier });
+      console.log("photo : " + fichier);
+    }
   }
 }
 

@@ -3395,6 +3395,43 @@ ${MOT_DE_CLOTURE}`;
   }
 
   // src/adaptateurs/navigateur/module-messenger.ts
+  var CLASSE_BULLE = "wm-messenger-bulle";
+  var ETIQUETTE = "Tchat";
+  var SELECTEURS_BOUTON = "#FAM-button, #FAM-button-open";
+  function habillerLeBouton(doc) {
+    const bouton2 = doc.querySelector(SELECTEURS_BOUTON);
+    if (bouton2 === null) return false;
+    if (bouton2.classList.contains(CLASSE_BULLE)) return false;
+    bouton2.classList.add(CLASSE_BULLE);
+    bouton2.querySelector(`.${CLASSE_BULLE}__texte, .wm-messenger-range__texte`)?.remove();
+    bouton2.setAttribute("aria-label", ETIQUETTE);
+    bouton2.setAttribute("title", ETIQUETTE);
+    bouton2.setAttribute("role", "button");
+    if (!bouton2.hasAttribute("tabindex")) bouton2.setAttribute("tabindex", "0");
+    return true;
+  }
+  var SELECTEUR_LOGO = ".wm-nav__logo";
+  function messengerOuvert(doc) {
+    return doc.querySelector("#FAM")?.getAttribute("data-hidden") === "false";
+  }
+  function panneauOuvert(doc) {
+    return doc.querySelector(SELECTEUR_LOGO)?.getAttribute("aria-expanded") === "true";
+  }
+  function exclureLesDeuxPanneaux(doc) {
+    doc.addEventListener("click", (e) => {
+      const cible = e.target;
+      if (!(cible instanceof Element)) return;
+      if (cible.closest(SELECTEURS_BOUTON) !== null && !messengerOuvert(doc)) {
+        if (panneauOuvert(doc)) doc.querySelector(SELECTEUR_LOGO)?.click();
+        return;
+      }
+      if (cible.closest(SELECTEUR_LOGO) !== null && !panneauOuvert(doc)) {
+        if (messengerOuvert(doc)) {
+          doc.querySelector(SELECTEURS_BOUTON)?.click();
+        }
+      }
+    }, true);
+  }
   var MARQUE_MIEN = "data-wm-mien";
   function marquerMesMessages(doc, numero) {
     if (numero === null) return 0;
@@ -3412,6 +3449,34 @@ ${MOT_DE_CLOTURE}`;
     }
     return poses;
   }
+  function marquerLesPiecesJointes(doc) {
+    const compteur = doc.querySelector("#FAM-attachment-total");
+    if (compteur === null) return;
+    const n = (compteur.textContent ?? "").trim();
+    compteur.setAttribute("data-wm-vide", n === "" || n === "0" ? "oui" : "non");
+  }
+  function suivreLEtatDuBouton(doc) {
+    const poser = () => {
+      const ouvert = messengerOuvert(doc);
+      for (const b of doc.querySelectorAll(SELECTEURS_BOUTON)) {
+        b.setAttribute("data-wm-ouvert", ouvert ? "oui" : "non");
+        b.setAttribute("aria-label", ouvert ? "Fermer le tchat" : ETIQUETTE);
+        b.setAttribute("title", ouvert ? "Fermer le tchat" : ETIQUETTE);
+      }
+      marquerLesPiecesJointes(doc);
+    };
+    poser();
+    const corps = doc.body;
+    if (corps === null) return;
+    new MutationObserver(poser).observe(corps, {
+      attributes: true,
+      attributeFilter: [
+        "data-hidden"
+      ],
+      childList: true,
+      subtree: true
+    });
+  }
   var SELECTEUR_NOUVEAU_SUJET = 'a[href$="mode=newtopic"]';
   function brancherLeNouveauSujet(fenetre, limiteMs = 3e4, pasMs = 250) {
     if (fenetre === null) return false;
@@ -3428,6 +3493,22 @@ ${MOT_DE_CLOTURE}`;
       if (poser() || restant <= 0) fenetre.clearInterval(minuteur);
     }, pasMs);
     return false;
+  }
+  function habillerLeMessenger(doc, limiteMs = 3e4) {
+    brancherLeNouveauSujet(doc.defaultView, limiteMs);
+    exclureLesDeuxPanneaux(doc);
+    suivreLEtatDuBouton(doc);
+    if (habillerLeBouton(doc)) return;
+    const corps = doc.body;
+    if (corps === null) return;
+    const guetteur = new MutationObserver(() => {
+      if (habillerLeBouton(doc)) guetteur.disconnect();
+    });
+    guetteur.observe(corps, {
+      childList: true,
+      subtree: true
+    });
+    doc.defaultView?.setTimeout(() => guetteur.disconnect(), limiteMs);
   }
 
   // src/adaptateurs/navigateur/stockage.ts
@@ -3469,6 +3550,7 @@ ${MOT_DE_CLOTURE}`;
   }
   g.wmMarquerMesMessages = (numero) => marquerMesMessages(document, numero);
   g.wmBrancherLeNouveauSujet = () => brancherLeNouveauSujet(globalThis);
+  g.wmHabillerLeMessenger = () => habillerLeMessenger(document);
   g.wmPoserLeBilan = (decor, lignes, especes, objets) => poserLeBilan({
     doc: document,
     decor: decorDuDepot(decor),

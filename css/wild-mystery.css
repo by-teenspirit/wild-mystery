@@ -18053,10 +18053,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-recap__barre--attente {
   background:
     repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 45%, transparent) 0 3px,
-      transparent 3px 6px
-    ),
+    135deg,
+    color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 45%, transparent) 0 3px,
+    transparent 3px 6px
+  ),
     color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 22%, transparent);
 }
 
@@ -24524,16 +24524,26 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   flex: 1 1 auto;
 }
 
+/*  LE NOM DU TIROIR, ET LE SEUL ENDROIT OÙ LA MANUSCRITE SERT ICI.
+
+    `text-transform: uppercase` est posé par FAM sur tous ses titres,
+    et la manuscrite en capitales est illisible : on le défait.
+
+    La police d'accent allait AUSSI aux titres de conversation, parce
+    que les deux sélecteurs étaient groupés par le mot « titre ». Ils
+    sont séparés au §2 — un en-tête se lit une fois, une ligne de
+    liste se parcourt. */
 #modernbb #FAM .FAM-maintitle {
   display: block;
   width: auto;
   margin: 0;
-  /*  LA TAILLE NE VA QU'AU TITRE DU TIROIR. Le titre d'une conversation
-      porte la même police (§2), mais il y en a un par ligne de liste :
-      à 19 il ferait des lignes de titre là où il faut une liste. */
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-accent, "Kaushan Script", "Brush Script MT", cursive);
   font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: 400;
   line-height: 1.25;
   text-align: center;
+  text-transform: none;
 }
 
 /*  ── LES DEUX BOUTONS DE LA BARRE SUIVENT SA HAUTEUR ───────────────
@@ -24825,17 +24835,40 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     décrivait quelque chose qui n'arrivait jamais. Un commentaire faux
     est pire qu'un commentaire absent : il se croit.
 
-    C'est la manuscrite qu'on garde, et pour la raison écrite ici
-    depuis le début : `text-transform: uppercase` est posé par FAM sur
-    tous ses titres, et la manuscrite en capitales est illisible. La
-    taille, elle, vient de l'autre règle et reste : un titre de
-    section, puisque ce titre tient lieu d'en-tête au tiroir. */
-#modernbb #FAM .FAM-maintitle,
+    C'est la manuscrite qu'on garde pour le NOM DU TIROIR, et sa
+    déclaration vit maintenant là-haut, en un seul morceau : le
+    garde-fou n° 18 refuse qu'un sélecteur soit écrit deux fois, et il
+    a raison — deux règles pour un même nœud, c'est une qu'on
+    corrigera un jour sans effet. */
+
+/*  ── ET LE TITRE D'UNE CONVERSATION N'EST PAS UN EN-TÊTE ───────────
+
+    Il était groupé avec `.FAM-maintitle` — deux sélecteurs réunis
+    parce qu'ils portent le mot « titre », pas parce qu'ils font le
+    même travail. `.FAM-maintitle` coiffe le tiroir, une fois ; un
+    `.FAM-chat-title` est une LIGNE DE LISTE, qu'on parcourt des yeux
+    pour retrouver une conversation parmi vingt.
+
+    Mesuré sur /f1-messenger le 3 décembre : le titre sortait en
+    manuscrite 14 px poids 400, et la ligne d'en dessous — l'auteur et
+    la date — en 13,5 px. La hiérarchie était à l'envers, le nom de la
+    conversation pesant moins que sa date.
+
+    IL PASSE EN POLICE DE CORPS, DEMI-GRAS, et la ligne de dessous
+    descend d'un cran dans le gris du texte doux. Une manuscrite se
+    lit bien une fois en grand ; vingt fois en petit, elle se devine.
+    La manuscrite reste là où elle a du sens : le nom du tiroir. */
 #modernbb #FAM .FAM-chat-title {
   color: var(--wm-encre, #2e2018);
-  font-family: var(--wm-police-accent, "Kaushan Script", "Brush Script MT", cursive);
-  font-weight: 400;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
   text-transform: none;
+}
+
+#modernbb #FAM .FAM-chat-date {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 /*  Les étiquettes, elles, gardent leurs capitales : c'est là que
@@ -25005,17 +25038,36 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     16 du bord gauche : ouvert, il tombe donc sur la barre de saisie
     du tiroir et masque le trombone et l'émoji.
 
-    IL SE RANGE AU BORD DROIT DU TIROIR, toujours visible, toujours au
-    même endroit vertical, et ne couvre plus rien. `max()` le ramène
-    dans l'écran sur un téléphone, où le tiroir prend toute la
-    largeur : il revient alors à 16 du bord droit de l'écran.
+    PREMIÈRE RÉPONSE, ET ELLE ÉTAIT FAUSSE : on le rangeait « au bord
+    droit du tiroir », par un `right` calculé. Le harnais, qui mesure
+    enfin cet état depuis le 3 décembre au soir, dit le contraire —
+    le bouton tombait alors sur le bouton d'ENVOI au lieu du trombone.
+    On avait déplacé le chevauchement, pas supprimé.
+
+    IL SORT DU TIROIR, POUR DE BON : il se pose À CÔTÉ, dans la marge
+    de droite, à seize pixels du bord du tiroir. Là, il ne recouvre
+    rien du tout, et il reste à la même hauteur qu'avant.
+
+    SOUS 760, LE TIROIR PREND TOUT L'ÉCRAN et cette marge n'existe
+    plus. Il remonte alors AU-DESSUS de la barre de saisie, le long du
+    bord droit : il flotte sur la liste des messages, jamais sur les
+    commandes. C'est le seul endroit qui reste, et c'est le bon.
 
     ON NE LE CACHE PAS : c'est lui qui ferme, maintenant qu'il porte
     une croix. Un bouton de fermeture invisible n'en est pas un. */
 #modernbb #FAM-button[data-wm-ouvert="oui"],
 #modernbb .wm-messenger-bulle[data-wm-ouvert="oui"] {
-  left: auto;
-  right: max(var(--wm-espace-16, 16px), calc(100vw - 560px + var(--wm-espace-16, 16px)));
+  right: auto;
+  left: calc(min(560px, 100vw - var(--wm-espace-32, 32px)) + var(--wm-espace-16, 16px));
+}
+
+@media (max-width: 760px) {
+  #modernbb #FAM-button[data-wm-ouvert="oui"],
+  #modernbb .wm-messenger-bulle[data-wm-ouvert="oui"] {
+    right: var(--wm-espace-16, 16px);
+    bottom: calc(var(--wm-cible-tactile, 44px) + var(--wm-espace-32, 32px));
+    left: auto;
+  }
 }
 
 #modernbb #FAM-button[data-wm-ouvert="oui"] i,
@@ -25137,13 +25189,29 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     `.FAM-button` est un bouton plein, `.FAM-toolbar-button` est une
     icône nue dans la barre. Un bouton plein garde son texte inverse
     au survol ; une icône nue prend un fond doux. */
+/*  ── ET IL A LA TAILLE D'UN BOUTON ────────────────────────────────
+
+    Relevé le 3 décembre, dans le formulaire de création enfin
+    ouvert : « Démarrer un sujet » sortait en 11,5 px dans une boîte
+    de 21 px de haut, sous deux champs de 41. C'est l'action
+    principale de cet écran, et c'était l'élément le plus petit.
+
+    Il prend la cible tactile en hauteur et le rembourrage des boutons
+    du site. Les trois autres `.FAM-button` — charger les plus
+    anciens, envoyer, annuler — y gagnent la même chose. */
 #modernbb #FAM .FAM-button {
+  display: inline-flex;
+  min-height: var(--wm-cible-tactile, 44px);
+  align-items: center;
+  padding: 0 var(--wm-espace-20, 20px);
+  gap: var(--wm-espace-8, 8px);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-accent-primaire, #275e7a);
   color: var(--wm-texte-inverse, #fffbf7);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-petit, 11.5px);
+  font-size: var(--wm-taille-normal, 13.5px);
   font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
 }
 
 #modernbb #FAM .FAM-button:hover,
@@ -25478,11 +25546,41 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 /*  La pastille de pièces jointes reprend celle des notifications et
     celle du tchat : trois compteurs qui disent la même chose ne
-    doivent pas se dessiner de trois façons. */
+    doivent pas se dessiner de trois façons.
+
+    ── ELLE ÉTAIT DANS LE COIN DU TIROIR ─────────────────────────────
+
+    FAM l'écrit en absolu, `bottom: 1px; left: 1px`, en comptant sur
+    un parent positionné que son bouton n'a pas. Le premier ancêtre
+    positionné est donc la BARRE : la pastille tombait dans le coin
+    bas-gauche du tiroir, loin du trombone qu'elle compte. Vu sur la
+    photo du 3 décembre, un « 0 » brun posé dans le vide.
+
+    Le bouton devient le repère, et la pastille se pose sur son coin
+    haut-droit, comme toutes les autres du site. Et un compteur à zéro
+    ne s'affiche pas : `data-wm-vide` vient du module, puisque le CSS
+    ne sait pas lire un texte. */
+#modernbb #FAM #FAM-actions > button#FAM-attachment {
+  position: relative;
+}
+
 #modernbb #FAM #FAM-attachment-total {
+  top: -2px;
+  right: -2px;
+  bottom: auto;
+  left: auto;
+  min-width: 16px;
+  padding: 1px 4px;
+  border-radius: 999px;
   background: var(--wm-accent-terre, #8b4725);
   color: var(--wm-texte-inverse, #fffbf7);
   font-size: var(--wm-taille-etiquette, 10px);
+  line-height: 14px;
+  text-align: center;
+}
+
+#modernbb #FAM #FAM-attachment-total[data-wm-vide="oui"] {
+  display: none;
 }
 
 #modernbb #FAM #FAM-timeout-bar {
@@ -45966,7 +46064,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
   text-transform: uppercase;
 }
-
 
 /*  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ────────────────
 

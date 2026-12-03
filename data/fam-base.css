@@ -117,7 +117,11 @@
    boîte carrée pendant que l'image, en 100 % sur les deux côtés,
    garde `object-fit: fill`. Sans elles, aucun harnais ne peut voir
    un avatar écrasé, puisque rien ne l'écrase. */
-.FAM-chat{position:relative;padding:12px 12px 12px 60px;cursor:pointer}
+.FAM-chat{position:relative;padding:12px;cursor:pointer;height:80px}
+.FAM-chat-icon{position:absolute;left:1px;top:43px;font-size:18px;z-index:1}
+.FAM-chat-title,.FAM-chat-date{position:absolute;padding:0 12px 0 60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;left:0;right:0}
+.FAM-chat-title{top:18px}
+.FAM-chat-date{top:42px}
 .FAM-chat-avatar{position:absolute;left:10px;top:50%;margin-top:-20px;height:40px;width:40px;overflow:hidden}
 .FAM-chat-avatar img{height:100%;width:100%}
 #FAM-menu-avatar,#FAM-profile-avatar,.FAM-tab-name{display:inline-block;overflow:hidden}

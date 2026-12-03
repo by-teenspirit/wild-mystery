@@ -33,6 +33,7 @@ import { poserLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
 import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import {
   brancherLeNouveauSujet,
+  habillerLeMessenger,
   marquerMesMessages,
 } from "../src/adaptateurs/navigateur/module-messenger.ts";
 import {
@@ -125,6 +126,12 @@ g.wmMarquerMesMessages = (numero: number): number => marquerMesMessages(document
 //  rien.
 // deno-lint-ignore no-explicit-any
 g.wmBrancherLeNouveauSujet = (): boolean => brancherLeNouveauSujet(globalThis as any);
+
+//  LE MODULE DU TIROIR, EN ENTIER. Le harnais n'appelait que la
+//  marque des messages : l'état du bouton — la croix, et le fait
+//  qu'il sorte de devant la barre de saisie — n'était mesuré nulle
+//  part, alors que c'est la reprise du 3 décembre.
+g.wmHabillerLeMessenger = (): void => habillerLeMessenger(document);
 
 //  LE MODULE DE BILAN, POSÉ AU-DESSUS DU PREMIER MESSAGE.
 //

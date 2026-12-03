@@ -264,6 +264,26 @@ export function suivreMesMessages(doc: Document, numero: number | null): void {
 
     CE QUI RESTE À LA FEUILLE : le bouton par-dessus les infos. Un
     bouton flottant qui masque du texte se déplace en CSS, pas ici. */
+
+/*  ── ET LE COMPTEUR DE PIÈCES JOINTES, QUAND IL DIT ZÉRO ───────────
+
+    FAM écrit le nombre de pièces jointes dans `#FAM-attachment-total`
+    et le laisse à « 0 » tant qu'on n'a rien joint. Relevé sur la
+    photo du tiroir : une pastille brune portant un zéro, dans le coin
+    bas-gauche de la barre. Un compteur à zéro ne compte rien — il
+    ressemble à une panne.
+
+    LE CSS NE SAIT PAS LIRE UN TEXTE, donc c'est ici, et nulle part
+    ailleurs : on pose `data-wm-vide`, la feuille le cache. Aucun
+    observateur de plus — c'est celui de l'état du tiroir qui repasse,
+    puisqu'un changement de texte est une mutation de ses enfants. */
+export function marquerLesPiecesJointes(doc: Document): void {
+  const compteur = doc.querySelector("#FAM-attachment-total");
+  if (compteur === null) return;
+  const n = (compteur.textContent ?? "").trim();
+  compteur.setAttribute("data-wm-vide", n === "" || n === "0" ? "oui" : "non");
+}
+
 export function suivreLEtatDuBouton(doc: Document): void {
   const poser = (): void => {
     const ouvert = messengerOuvert(doc);
@@ -272,6 +292,7 @@ export function suivreLEtatDuBouton(doc: Document): void {
       b.setAttribute("aria-label", ouvert ? "Fermer le tchat" : ETIQUETTE);
       b.setAttribute("title", ouvert ? "Fermer le tchat" : ETIQUETTE);
     }
+    marquerLesPiecesJointes(doc);
   };
   poser();
   const corps = doc.body;
