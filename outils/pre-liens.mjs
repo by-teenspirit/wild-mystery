@@ -706,10 +706,22 @@ const blocs = await p.evaluate(async () => {
   const boite = () => document.querySelector("#wm-prelien .wmp-form__confirme");
   croix().click();
   await pause();
+  //  OÙ ELLE SE POSE, mesuré et pas supposé. « tu peux centrer ce bloc
+  //  de dialogue dans le cadre ? » — 3 décembre : le `margin: auto`
+  //  que le navigateur donne à un `<dialog>` modal saute dès qu'une
+  //  règle du forum repose une marge sur ce noeud, et la boîte
+  //  retombe en haut à gauche. On compare donc les deux écarts.
+  const cadre = boite().getBoundingClientRect();
   const pendant = {
     ouverte: boite().hasAttribute("open"),
     question: boite().querySelector(".wmp-form__confirme-dit").textContent,
     toujoursLa: document.querySelectorAll("#wm-prelien .wmp__lien").length,
+    ecarts: {
+      gauche: Math.round(cadre.left),
+      droite: Math.round(globalThis.innerWidth - cadre.right),
+      haut: Math.round(cadre.top),
+      bas: Math.round(globalThis.innerHeight - cadre.bottom),
+    },
   };
   //  ON ANNULE : rien ne doit partir.
   [...boite().querySelectorAll("button")].find((b) => b.textContent === "Annuler").click();
@@ -738,6 +750,14 @@ const blocs = await p.evaluate(async () => {
   };
 });
 ok("un bloc s'ajoute", blocs.apres === blocs.avant + 1, blocs);
+{
+  const e = blocs.pendant.ecarts;
+  ok(
+    "LA CONFIRMATION EST CENTRÉE DANS LE CADRE, dans les deux sens",
+    Math.abs(e.gauche - e.droite) <= 2 && Math.abs(e.haut - e.bas) <= 2,
+    JSON.stringify(e),
+  );
+}
 ok(
   "LA CROIX DEMANDE AVANT DE SUPPRIMER, et le bloc est toujours là pendant la question",
   blocs.pendant.ouverte && blocs.pendant.toujoursLa === blocs.apres &&

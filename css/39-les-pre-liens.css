@@ -991,9 +991,30 @@
     ce lien ? » C'est un `<dialog>`, donc le navigateur fait le fond,
     le piège du clavier et la touche Échap ; la feuille ne fait que
     l'habiller comme le reste du forum. */
+/*  ── ELLE SE CENTRE, ET IL FAUT L'ÉCRIRE ──────────────────────────
+
+    « tu peux centrer ce bloc de dialogue dans le cadre ? » —
+    3 décembre.
+
+    UN `<dialog>` OUVERT EN MODAL EST CENTRÉ PAR LE NAVIGATEUR, avec
+    `position: fixed; inset: 0; margin: auto`. Le défaut vient de la
+    feuille du forum : ModernBB pose des marges sur à peu près tout ce
+    qui vit dans `#modernbb`, et il suffit qu'une seule attrape ce
+    nœud pour que le `margin: auto` du navigateur saute — la boîte
+    retombe alors en haut à gauche de son cadre.
+
+    ON LE REPOSE DONC NOUS-MÊMES, au lieu de compter sur un défaut que
+    la page d'à côté peut défaire. `height: fit-content` est ce qui
+    fait marcher le centrage vertical : sans hauteur définie, `auto`
+    en haut et en bas ne partage rien. */
 #modernbb .wmp-form__confirme {
   box-sizing: border-box;
+  position: fixed;
+  inset: 0;
   width: min(380px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100vh - 32px);
+  margin: auto;
   padding: var(--wm-espace-20, 20px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
