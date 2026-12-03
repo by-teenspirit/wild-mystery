@@ -110,3 +110,27 @@
 #FAM-msg-container{border-left:1px solid #DDD;display:inline-block;height:40px;width:calc(100% - 120px);vertical-align:top;position:relative}
 #FAM-msg{color:#333;font-size:14px;background:0 0;border:none;height:40px;width:100%;margin:0;padding:6px;outline:0;resize:none}
 #FAM-attachment-total{color:#FFF;font-size:12px;font-weight:700;background:#39F;border-radius:4px;position:absolute;bottom:1px;left:1px;padding:1px 3px}
+
+/* ── la liste d'un forum, et les deux autres avatars ──────────────
+   Relevées dans la feuille en ligne de FAM le 3 décembre 2026, sur
+   /f1-messenger : ce sont elles qui donnent aux deux avatars une
+   boîte carrée pendant que l'image, en 100 % sur les deux côtés,
+   garde `object-fit: fill`. Sans elles, aucun harnais ne peut voir
+   un avatar écrasé, puisque rien ne l'écrase. */
+.FAM-chat{position:relative;padding:12px 12px 12px 60px;cursor:pointer}
+.FAM-chat-avatar{position:absolute;left:10px;top:50%;margin-top:-20px;height:40px;width:40px;overflow:hidden}
+.FAM-chat-avatar img{height:100%;width:100%}
+#FAM-menu-avatar,#FAM-profile-avatar,.FAM-tab-name{display:inline-block;overflow:hidden}
+#FAM-menu-avatar{height:30px;width:30px;border-radius:30px}
+#FAM-menu-avatar img,#FAM-profile-avatar img{width:100%;height:100%;border-radius:100%}
+
+/* ── le formulaire de création d'un sujet ─────────────────────────
+   Relevées le 3 décembre, une fois la pastille de création enfin
+   joignable. Les deux champs sont les seuls `.FAM-inputbox` du
+   tiroir, et c'est FAM qui leur donne toute la largeur : sans ces
+   lignes, le harnais mesurait un champ réduit à son contenu. */
+.FAM-content-block{padding:12px}
+.FAM-row{margin:12px 0}
+.FAM-center{text-align:center}
+#FAM .FAM-inputbox{width:100%;color:#333;font-size:14px;background:#FFF;border:1px solid #DDD;border-radius:3px;padding:10px 12px}
+#FAM-topic-message{height:150px;resize:none}

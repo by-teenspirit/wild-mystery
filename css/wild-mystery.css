@@ -24674,17 +24674,73 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     « Le "+", pareil que la tab sélectionnée pour la couleur : la
     couleur d'accent. » Il y en a deux, et ils portent le même signe :
     `#FAM-tab-add`, au bout de la bande, qui ouvre un onglet ; et
-    `#FAM-new-topic`, posé sur le contenu, qui ouvre une conversation.
-    Les deux prennent l'accent — un même geste, une même couleur. */
-#modernbb #FAM #FAM-tab-add,
-#modernbb #FAM #FAM-new-topic i.fa-circle {
+    `#FAM-new-topic`, en bas du tiroir, qui ouvre une conversation.
+    Les deux prennent l'accent — un même geste, une même couleur. Le
+    second le prend en FOND, et le bloc d'en dessous dit pourquoi. */
+#modernbb #FAM #FAM-tab-add {
   border-left: 0;
   color: var(--wm-accent-primaire, #275e7a);
 }
 
-#modernbb #FAM #FAM-tab-add:hover,
-#modernbb #FAM #FAM-new-topic:hover i.fa-circle {
+#modernbb #FAM #FAM-tab-add:hover {
   color: var(--wm-accent-fort, #1f5470);
+}
+
+/*  ── LA PASTILLE DE CRÉATION, À LA MESURE DU SITE ──────────────────
+
+    « Ce serait bien de pouvoir créer un nouveau sujet directement dans
+    le messenger. » FAM sait le faire depuis toujours — `topic.create`
+    et `topic.publish` sont dans son code — mais il n'accroche son
+    bouton que s'il trouve `a.ion-edit[href$="mode=newtopic"]` dans la
+    page du forum qu'il lit. Notre `viewforum_body` a renommé ce lien
+    en `button1 wm-forum__nouveau` : le crochet est tombé avec la
+    classe, et le bouton n'a jamais été construit. Le module repose le
+    sélecteur sur l'adresse, qui ne dépend d'aucun habillage.
+
+    Reste l'allure. FAM empile DEUX GLYPHES — un rond plein de 2 em et
+    un signe par-dessus —, ce qui faisait 54 px de rond bleu et une
+    boîte dont la hauteur venait d'un `line-height: 57px`. Une pastille
+    dont la taille dépend d'une police d'icônes n'est pas une pastille :
+    si Font Awesome tarde ou tombe, le bouton change de forme.
+
+    ON REPREND LA GÉOMÉTRIE. Le rond devient un vrai fond rond à la
+    cible tactile, le glyphe du rond s'efface — il ne dessinait que
+    cela —, et il ne reste que le signe, centré par la grille. C'est le
+    même geste que la bulle du tchat, qui est déjà une pastille.
+
+    ET UNE OMBRE : un bouton posé PAR-DESSUS une liste doit se détacher
+    d'elle, sinon il se lit comme une ligne de plus. */
+#modernbb #FAM #FAM-new-topic {
+  z-index: 2;
+  right: var(--wm-espace-16, 16px);
+  bottom: var(--wm-espace-16, 16px);
+  display: grid;
+  width: var(--wm-cible-tactile, 44px);
+  height: var(--wm-cible-tactile, 44px);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--wm-fond-nuit, #3a2a22) 28%, transparent);
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  cursor: pointer;
+  place-items: center;
+}
+
+#modernbb #FAM #FAM-new-topic:hover {
+  background: var(--wm-accent-fort, #1f5470);
+}
+
+/*  Le rond n'est plus un glyphe, et le signe ne porte plus la hauteur
+    de la pastille : `#FAM-new-topic .fa-plus { line-height: 57px }`
+    chez FAM, c'est lui qui donnait les 57 px de haut. */
+#modernbb #FAM #FAM-new-topic i.fa-circle {
+  display: none;
+}
+
+#modernbb #FAM #FAM-new-topic i.fa-plus {
+  position: static;
+  width: auto;
+  font-size: var(--wm-taille-titre-carte, 16px);
+  line-height: 1;
 }
 
 /*  Le menu du coin est habillé au §8, avec la taille de ses icônes. Il
@@ -25002,6 +25058,25 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   object-fit: contain;
 }
 
+/*  ── ET `cover` EST ÉCRIT, PAS SEULEMENT ANNONCÉ ───────────────────
+
+    Le commentaire au-dessus disait « `cover` la recadre » depuis le
+    3 décembre, et la déclaration n'était nulle part : les trois
+    avatars gardaient `fill`. Mesuré dans le vrai tiroir le même soir —
+    le menu du coin sert un avatar de 400 × 640 dans 30 × 30, la liste
+    des conversations le même dans 40 × 40. Un rapport de 0,62 écrasé
+    à 1 : les visages s'étalaient.
+
+    `top` ET PAS LE CENTRE : un avatar de forum est un portrait en
+    pied, le visage est en haut. Recadrer au centre d'une image deux
+    fois plus haute que large coupe la tête. */
+#modernbb #FAM .FAM-msg-avatar img,
+#modernbb #FAM .FAM-chat-avatar img,
+#modernbb #FAM #FAM-menu-avatar img {
+  object-fit: cover;
+  object-position: top;
+}
+
 #modernbb #FAM .FAM-msg-avatar img {
   border-radius: 999px;
 }
@@ -25015,14 +25090,27 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     `texte/corps`. La seconde gagnait. Les deux sont réunies, et ce
     sont les valeurs de la seconde qui restent — un champ de tchat est
     petit et son texte est du corps de message, pas de l'encre de
-    titre. */
+    titre.
+
+    ── SAUF QUE CE N'EST PAS LE CHAMP DU TCHAT ───────────────────────
+
+    Relevé le 3 décembre, en ouvrant enfin le formulaire de création :
+    `#FAM-msg` N'A PAS cette classe, il est habillé à part. Les seuls
+    `.FAM-inputbox` du tiroir sont le titre et le corps d'un nouveau
+    sujet — un vrai formulaire, où l'on écrit une phrase. Le choix de
+    `taille/petit` était donc motivé par un champ que cette règle ne
+    touche pas.
+
+    Ils reviennent à `taille/normal`, comme tous les champs du site
+    (feuille 02), et prennent leur interligne. */
 #modernbb #FAM .FAM-inputbox {
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-petit, 11.5px);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
 }
 
 #modernbb #FAM .FAM-inputbox:focus-visible {
@@ -25280,8 +25368,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   display: none;
 }
 
+/*  ── SANS `overflow: hidden`, ET C'EST TOUT L'INTÉRÊT ──────────────
+
+    La barre est à zéro sur la liste d'un forum : rien à poster. Mais
+    c'est DANS cette barre que FAM pose `#FAM-new-topic`, en absolu,
+    `bottom: 3px` — un bouton flottant qui doit déborder vers le haut,
+    par-dessus la liste. Un `overflow: hidden` sur une boîte de hauteur
+    nulle ne cachait rien d'autre que lui. Relevé le 3 décembre : le
+    bouton était bien dans le DOM, à 54 px, et invisible.
+
+    Il n'y a rien à rogner ici — la hauteur et le rembourrage sont déjà
+    à zéro. */
 #modernbb .FAM-viewing-forum + #FAM-actions {
-  overflow: hidden;
   height: 0;
   padding: 0;
   border: 0;

@@ -284,8 +284,65 @@ export function suivreLEtatDuBouton(doc: Document): void {
   });
 }
 
+/*  ── LE CROCHET DU « NOUVEAU SUJET » ───────────────────────────────
+
+    « Ce serait bien de pouvoir créer un nouveau sujet directement dans
+    le messenger. » FAM sait déjà le faire : `FAM.topic.create` monte le
+    formulaire, `FAM.topic.publish` l'envoie. Ce qui manquait, c'est
+    l'entrée.
+
+    FAM construit son bouton flottant à une condition — trouver, dans la
+    page du forum qu'il vient de lire, le lien que décrit
+    `FAM.select.new_topic`, soit par défaut :
+
+        a.ion-edit[href$="mode=newtopic"]
+
+    La classe `ion-edit` est celle du gabarit d'origine. Le nôtre écrit
+    `button1 wm-forum__nouveau` : le lien est là, l'adresse est la même,
+    et le crochet est tombé avec la classe. Relevé le 3 décembre sur
+    /f1-messenger — un seul lien `mode=newtopic`, aucune classe `ion-`.
+
+    ON VISE L'ADRESSE, PAS L'HABILLAGE. Un sélecteur de classe lie le
+    greffon à notre feuille de style ; l'adresse, elle, est ce que le
+    lien EST. C'est la même leçon que les titres de bande : nommer le
+    rôle, pas la décoration.
+
+    POURQUOI UN RENDEZ-VOUS ET PAS UNE AFFECTATION SÈCHE : FAM se charge
+    depuis jsDelivr, après nous. S'il n'est pas encore là, on repasse —
+    jusqu'à la même limite que le bouton, puis on s'arrête. FAM relit ce
+    sélecteur à chaque page qu'il ouvre, donc le poser une fois suffit. */
+const SELECTEUR_NOUVEAU_SUJET = 'a[href$="mode=newtopic"]';
+
+interface FenetreFam {
+  FAM?: { select?: Record<string, string> };
+  setInterval(f: () => void, ms: number): number;
+  clearInterval(id: number): void;
+}
+
+export function brancherLeNouveauSujet(
+  fenetre: FenetreFam | null,
+  limiteMs = 30_000,
+  pasMs = 250,
+): boolean {
+  if (fenetre === null) return false;
+  const poser = (): boolean => {
+    const select = fenetre.FAM?.select;
+    if (select === undefined) return false;
+    select.new_topic = SELECTEUR_NOUVEAU_SUJET;
+    return true;
+  };
+  if (poser()) return true;
+  let restant = Math.ceil(limiteMs / pasMs);
+  const minuteur = fenetre.setInterval(() => {
+    restant -= 1;
+    if (poser() || restant <= 0) fenetre.clearInterval(minuteur);
+  }, pasMs);
+  return false;
+}
+
 /** Guette le bouton de FAM et l'habille dès qu'il paraît. */
 export function habillerLeMessenger(doc: Document, limiteMs = 30_000): void {
+  brancherLeNouveauSujet(doc.defaultView as unknown as FenetreFam | null, limiteMs);
   //  L'EXCLUSION SE POSE TOUT DE SUITE, et pas quand le bouton paraît :
   //  l'écouteur est sur le document, il n'a besoin d'aucun des deux
   //  panneaux pour exister, et le panneau latéral, lui, est déjà là. Un

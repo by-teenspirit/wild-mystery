@@ -3412,6 +3412,23 @@ ${MOT_DE_CLOTURE}`;
     }
     return poses;
   }
+  var SELECTEUR_NOUVEAU_SUJET = 'a[href$="mode=newtopic"]';
+  function brancherLeNouveauSujet(fenetre, limiteMs = 3e4, pasMs = 250) {
+    if (fenetre === null) return false;
+    const poser = () => {
+      const select = fenetre.FAM?.select;
+      if (select === void 0) return false;
+      select.new_topic = SELECTEUR_NOUVEAU_SUJET;
+      return true;
+    };
+    if (poser()) return true;
+    let restant = Math.ceil(limiteMs / pasMs);
+    const minuteur = fenetre.setInterval(() => {
+      restant -= 1;
+      if (poser() || restant <= 0) fenetre.clearInterval(minuteur);
+    }, pasMs);
+    return false;
+  }
 
   // src/adaptateurs/navigateur/stockage.ts
   var StockageLocal = class {
@@ -3451,6 +3468,7 @@ ${MOT_DE_CLOTURE}`;
     };
   }
   g.wmMarquerMesMessages = (numero) => marquerMesMessages(document, numero);
+  g.wmBrancherLeNouveauSujet = () => brancherLeNouveauSujet(globalThis);
   g.wmPoserLeBilan = (decor, lignes, especes, objets) => poserLeBilan({
     doc: document,
     decor: decorDuDepot(decor),

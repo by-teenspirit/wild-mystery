@@ -45,9 +45,26 @@ const CHROME = [
 //  avatar animé, son groupe coloré par Forumactif, et les trois boutons
 //  d'action. On ne l'invente pas : un balisage inventé teste une feuille
 //  contre une idée du balisage.
+/*  ── UN AVATAR QUI N'EST PAS CARRÉ ─────────────────────────────────
+
+    Le harnais servait un GIF transparent de 1 × 1 : parfaitement
+    carré, donc indéformable. Aucun des trois avatars ne pouvait
+    paraître écrasé, et c'est pour ça que « certaines images sont
+    déformées » a survécu à une première passe.
+
+    400 × 640, c'est le format d'avatar du forum — relevé sur /u4 le
+    3 décembre. Posé dans une boîte carrée, un rapport de 0,62 saute
+    aux yeux dès qu'on le mesure. */
+const PORTRAIT = "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="640">' +
+      '<rect width="400" height="640" fill="#6b8ea3"/>' +
+      '<circle cx="200" cy="150" r="90" fill="#f3e1d2"/></svg>',
+  );
+
 const MESSAGE = `
 <div class="FAM-msg FAM-msg-online post--15552">
-  <div class="FAM-msg-avatar"><a href="/u1"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="avatar"></a></div>
+  <div class="FAM-msg-avatar"><a href="/u1"><img src="${PORTRAIT}" alt="avatar"></a></div>
   <div class="FAM-msg-box">
     <div class="FAM-msg-name"><span class="FAM-name-mention"><a href="/u1"><span class="group-2 usr_grp_clr" style="color:#808080"><strong><strong>Arceus</strong></strong></span></a></span></div>
     <div class="FAM-msg-content">
@@ -96,6 +113,7 @@ const TIROIR = `
       <span id="FAM-menu-toggle" class="FAM-toolbar-button" title="Menu"><i class="fa fa-ellipsis-v">⋮</i></span>
       <div id="FAM-menu" style="visibility:hidden">
         <span class="FAM-menu-option"><i class="fa fa-home">⌂</i></span>
+        <span class="FAM-menu-option"><span id="FAM-menu-avatar"><img src="${PORTRAIT}" alt=""></span></span>
         <span class="FAM-menu-option"><i class="fa fa-search">⌕</i></span>
       </div>
     </div>
@@ -110,14 +128,6 @@ const TIROIR = `
   <div id="FAM-content" class="FAM-viewing-topic">
     ${MESSAGE}
     ${MIEN}
-    <!-- LE SECOND « + », celui qui ouvre une conversation. FAM le pose
-         dans le contenu, en position absolue en bas à droite. Il était
-         absent de ce harnais, et le contrôle des deux « + » mesurait
-         donc un élément inexistant : il passait pour « pas d'accent »
-         alors qu'il n'y avait rien à colorer. Un test qui vise un nœud
-         absent ne teste rien. (Pas d'accent grave dans ce commentaire :
-         il est dans un gabarit de chaîne, qui s'y terminerait.) -->
-    <span id="FAM-new-topic"><i class="fa fa-circle">●</i><i class="fa fa-plus">+</i></span>
   </div>
   <!-- LA BARRE DU BAS, DANS SON ORDRE RÉEL, relevé le 3 décembre :
        trombone, émoji, PUIS la zone de saisie, PUIS l'envoi. Le
@@ -131,6 +141,52 @@ const TIROIR = `
     <button id="FAM-send" type="button" data-disabled="true"><i class="fa fa-paper-plane">➤</i></button>
   </div>
 </div>`;
+
+/*  ── LA LISTE D'UN FORUM, ET LE SECOND « + » À SA VRAIE PLACE ──────
+
+    Le harnais posait `#FAM-new-topic` dans `#FAM-content`. Relevé le
+    3 décembre dans le vrai tiroir : FAM le pose dans `#FAM-ACTIONS`,
+    et c'est tout le sujet — cette barre-là est escamotée sur la liste
+    d'un forum, et notre feuille y ajoutait un `overflow: hidden` qui
+    rognait le bouton en entier. Le décor d'avant ne pouvait pas le
+    voir, puisqu'il le rangeait ailleurs.
+
+    (Le vrai balisage du bouton : deux icônes empilees, cercle puis
+    signe. Pas d'accent grave dans ce commentaire, il vit dans un
+    gabarit de chaine.) */
+const BOUTON_NOUVEAU =
+  '<span id="FAM-new-topic" class="fa-stack fa-2x" title="Nouveau sujet">' +
+  '<i class="fa fa-circle fa-stack-2x">●</i>' +
+  '<i class="fa fa-plus fa-stack-1x fa-inverse">+</i></span>';
+
+const LISTE = `
+<div class="FAM-pagination"></div>
+<div class="FAM-chat FAM-topic">
+  <span class="FAM-chat-icon fa-stack fa-lg"><i class="fa fa-circle fa-stack-2x">●</i><i class="fa fa-comments fa-stack-1x fa-inverse">☰</i></span>
+  <div class="FAM-chat-avatar"><img src="${PORTRAIT}" alt=""></div>
+  <div class="FAM-chat-title">Test</div>
+  <div class="FAM-chat-date">Jake Dalziel Aujourd'hui à 15:55</div>
+</div>`;
+
+/*  LE FORMULAIRE QUE FAM MONTE À L'ARRIVÉE, relevé le 3 décembre après
+    avoir cliqué sur la pastille : un titre, un corps, un bouton, et la
+    rangée de champs cachés du vrai formulaire de Forumactif — dont les
+    jetons, qu'on ne recopie évidemment pas ici. */
+const FORMULAIRE = `
+<div id="FAM-newtopic-box" class="FAM-content-block">
+  <form name="fampost">
+    <div class="FAM-row"><input id="FAM-topic-subject" class="FAM-inputbox" type="text" placeholder="Titre du sujet"></div>
+    <div class="FAM-row"><textarea id="FAM-topic-message" class="FAM-inputbox" placeholder="Entrer un message"></textarea></div>
+    <div class="FAM-row FAM-center"><button class="FAM-button" type="button">Démarrer un sujet</button></div>
+  </form>
+</div>`;
+
+/*  LE LIEN DU GABARIT, tel que `viewforum_body` l'écrit chez nous :
+    `button1 wm-forum__nouveau`, et plus `ion-edit`. C'est contre ce
+    balisage-là que le sélecteur de FAM doit retomber sur ses pieds. */
+const LIEN_NOUVEAU_SUJET = '<div class="topic-actions wm-forum__actions">' +
+  '<a href="/post?f=1&amp;mode=newtopic" rel="nofollow" class="button1 wm-forum__nouveau">' +
+  "Poster un nouveau sujet</a></div>";
 
 /*  LE SCRIPT DU HARNAIS, qui appelle la VRAIE fonction de marquage sur
     le VRAI balisage. On ne pose plus `FAM-my-msg` à la main : FAM ne
@@ -153,9 +209,10 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
   <div class="wm-nav__liens"><a class="wm-nav__lien" href="/">Accueil</a></div>
   <div class="wm-nav__droite"></div>
 </nav>
-<div id="page-body"><div class="forabg" style="height:2000px">des forums</div></div>
+<div id="page-body"><div class="forabg" style="height:2000px">des forums</div>${LIEN_NOUVEAU_SUJET}</div>
 <a id="FAM-button" class="wm-messenger-bulle" title="Tchat" role="button" tabindex="0"><i class="fa fa-comment">●</i></a>
 ${TIROIR}
+<script>window.FAM = { select: { new_topic: 'a.ion-edit[href$="mode=newtopic"]' } };</script>
 <script>${MARQUAGE}</script>
 <script>window.wmMarquerMesMessages(4);</script>
 </body></html>`;
@@ -220,7 +277,6 @@ const lu = await p.evaluate(() => {
     accent: getComputedStyle(document.documentElement)
       .getPropertyValue("--wm-accent-primaire").trim(),
     plusOnglet: c("#FAM-tab-add", "color"),
-    plusSujet: c("#FAM-new-topic .fa-circle", "color"),
     //  LE MESSAGE : ni contour ni rembourrage, et les deux blocs sur la
     //  même ligne.
     msgPadding: c(".FAM-msg", "padding"),
@@ -345,10 +401,13 @@ dire(
   lu.texteOngletActif.includes("255, 251, 247"),
   lu.texteOngletActif,
 );
+//  LE « + » DU BOUT DE BANDE. L'autre « + », celui qui crée une
+//  conversation, vit dans la barre du bas et n'existe que sur la
+//  liste d'un forum : il est mesuré plus bas, dans sa vraie vue.
 dire(
-  "LES DEUX « + » SONT À L'ACCENT",
-  lu.plusOnglet === lu.plusSujet && lu.plusOnglet.includes("39, 94, 122"),
-  JSON.stringify({ onglet: lu.plusOnglet, sujet: lu.plusSujet }),
+  "LE « + » DES ONGLETS EST À L'ACCENT",
+  lu.plusOnglet.includes("39, 94, 122"),
+  lu.plusOnglet,
 );
 
 console.log("\n── UN MESSAGE ─────────────────────────────────────────");
@@ -489,6 +548,175 @@ dire(
   escamote.vide,
 );
 dire("elle revient quand on la remplit", escamote.apres === "flex", escamote.apres);
+
+// ── CRÉER UN SUJET DEPUIS LE TIROIR ────────────────────────────────
+console.log("\n── CRÉER UN SUJET DEPUIS LE TIROIR ────────────────────");
+//
+//  « Ce serait bien de pouvoir créer un nouveau sujet directement dans
+//  le messenger. » Deux choses manquaient, et aucune des deux n'était
+//  un manque de code : le crochet, et la place.
+const creation = await p.evaluate((bouton) => {
+  const avant = globalThis.FAM.select.new_topic;
+  const trouveAvant = document.querySelector(avant) !== null;
+  globalThis.wmBrancherLeNouveauSujet();
+  const apres = globalThis.FAM.select.new_topic;
+  const cible = document.querySelector(apres);
+
+  //  LE BOUTON À SA VRAIE PLACE, dans la barre du bas, pendant que le
+  //  contenu est une liste de forum — c'est l'état où FAM le pose.
+  const contenu = document.querySelector("#FAM-content");
+  const barre = document.querySelector("#FAM-actions");
+  const garde = { classe: contenu.className, html: barre.innerHTML };
+  contenu.className = "FAM-viewing-forum";
+  barre.innerHTML = bouton;
+  const b = document.querySelector("#FAM-new-topic");
+  const r = b.getBoundingClientRect();
+  const tiroir = document.querySelector("#FAM").getBoundingClientRect();
+  const s = getComputedStyle(b);
+  const sb = getComputedStyle(barre);
+  const place = {
+    cote: Math.round(r.width),
+    hauteur: Math.round(r.height),
+    //  Rogné ou pas : une boîte de hauteur nulle avec `overflow:hidden`
+    //  avalait le bouton en entier.
+    rogne: sb.overflow === "hidden",
+    //  Il doit déborder VERS LE HAUT, donc être au-dessus du bas du
+    //  tiroir, et dedans.
+    dansLeTiroir: r.top >= tiroir.top && r.bottom <= tiroir.bottom + 1,
+    margeDroite: Math.round(tiroir.right - r.right),
+    margeBasse: Math.round(tiroir.bottom - r.bottom),
+    accent: s.backgroundColor,
+    rond: s.borderRadius,
+    ombre: s.boxShadow !== "none",
+  };
+  contenu.className = garde.classe;
+  barre.innerHTML = garde.html;
+  return {
+    avant,
+    trouveAvant,
+    apres,
+    trouve: cible !== null,
+    adresse: cible?.getAttribute("href") ?? null,
+    place,
+  };
+}, BOUTON_NOUVEAU);
+
+dire(
+  "LE SÉLECTEUR D'ORIGINE NE TROUVE RIEN dans notre gabarit",
+  creation.trouveAvant === false,
+  creation.avant,
+);
+dire(
+  "le nôtre trouve le lien, et c'est bien le bon",
+  creation.trouve && /mode=newtopic$/.test(creation.adresse ?? ""),
+  `${creation.apres} → ${creation.adresse}`,
+);
+dire(
+  "le bouton n'est plus rogné par la barre escamotée",
+  creation.place.rogne === false && creation.place.cote > 0 && creation.place.hauteur > 0,
+  JSON.stringify(creation.place),
+);
+dire(
+  "il tient dans le tiroir, en bas à droite",
+  creation.place.dansLeTiroir && creation.place.margeDroite >= 8 &&
+    creation.place.margeBasse >= 8,
+  `droite ${creation.place.margeDroite} · bas ${creation.place.margeBasse}`,
+);
+dire(
+  "une pastille à la cible tactile, à l'accent, détachée de la liste",
+  creation.place.cote === 44 && creation.place.hauteur === 44 &&
+    creation.place.accent.includes("39, 94, 122") && creation.place.ombre,
+  JSON.stringify({
+    cote: [creation.place.cote, creation.place.hauteur],
+    fond: creation.place.accent,
+    rond: creation.place.rond,
+    ombre: creation.place.ombre,
+  }),
+);
+
+//  ET LE FORMULAIRE QUI S'OUVRE DERRIÈRE. Il n'avait jamais été
+//  mesuré — faute d'y accéder. Ses deux champs sont les SEULS
+//  `.FAM-inputbox` du tiroir : la règle qui les range en `taille/petit`
+//  se croyait sur le champ du tchat, qui n'a pas cette classe.
+const formulaire = await p.evaluate((html) => {
+  const contenu = document.querySelector("#FAM-content");
+  const garde = { html: contenu.innerHTML, classe: contenu.className };
+  contenu.className = "FAM-viewing-newtopic";
+  contenu.innerHTML = html;
+  const lire = (s) => {
+    const e = document.querySelector(s);
+    const st = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    return { taille: st.fontSize, rayon: st.borderRadius, large: Math.round(r.width) };
+  };
+  const titre = lire("#FAM-topic-subject");
+  const corps = lire("#FAM-topic-message");
+  const bouton = lire(".FAM-button");
+  const tiroir = Math.round(document.querySelector("#FAM").getBoundingClientRect().width);
+  contenu.innerHTML = garde.html;
+  contenu.className = garde.classe;
+  return { titre, corps, bouton, tiroir };
+}, FORMULAIRE);
+dire(
+  "les deux champs du formulaire sont à la taille des champs du site",
+  formulaire.titre.taille === "13.5px" && formulaire.corps.taille === "13.5px",
+  JSON.stringify([formulaire.titre.taille, formulaire.corps.taille]),
+);
+dire(
+  "et le formulaire tient dans le tiroir",
+  formulaire.titre.large <= formulaire.tiroir &&
+    formulaire.corps.large <= formulaire.tiroir,
+  JSON.stringify({ titre: formulaire.titre.large, tiroir: formulaire.tiroir }),
+);
+
+// ── LES TROIS AVATARS NE S'ÉCRASENT PLUS ───────────────────────────
+console.log("\n── LES TROIS AVATARS NE S'ÉCRASENT PLUS ───────────────");
+//
+//  « Certaines images sont déformées aussi. » Le décor servait un GIF
+//  de 1 × 1 : rien ne pouvait paraître écrasé. Il sert maintenant un
+//  portrait de 400 × 640, comme le forum.
+const avatars = await p.evaluate((liste) => {
+  const contenu = document.querySelector("#FAM-content");
+  const garde = { html: contenu.innerHTML, classe: contenu.className };
+  //  LA LISTE D'UN FORUM, pour le troisième avatar : il n'existe que
+  //  là, et le harnais ne montrait jamais cette vue.
+  contenu.className = "FAM-viewing-forum";
+  contenu.innerHTML = liste;
+  const mesure = (s) =>
+    [...document.querySelectorAll(s)].map((i) => {
+      const r = i.getBoundingClientRect();
+      const st = getComputedStyle(i);
+      return {
+        ou: s,
+        ajustement: st.objectFit,
+        position: st.objectPosition,
+        boite: [Math.round(r.width), Math.round(r.height)],
+        naturel: [i.naturalWidth, i.naturalHeight],
+      };
+    });
+  const r = [
+    ...mesure("#FAM .FAM-chat-avatar img"),
+    ...mesure("#FAM #FAM-menu-avatar img"),
+  ];
+  contenu.innerHTML = garde.html;
+  contenu.className = garde.classe;
+  return [...r, ...mesure("#FAM .FAM-msg-avatar img")];
+}, LISTE);
+dire(
+  "les avatars sont bien des portraits, pas des carrés",
+  avatars.length > 0 && avatars.every((a) => a.naturel[0] === 400 && a.naturel[1] === 640),
+  JSON.stringify(avatars.map((a) => a.naturel)),
+);
+dire(
+  "et chacun est recadré, pas aplati",
+  avatars.every((a) => a.ajustement === "cover"),
+  JSON.stringify(avatars.map((a) => `${a.ou} ${a.ajustement}`)),
+);
+dire(
+  "recadré PAR LE HAUT, là où est le visage",
+  avatars.every((a) => a.position.startsWith("50%") && a.position.endsWith("0%")),
+  JSON.stringify(avatars.map((a) => a.position)),
+);
 
 // ── EN THÈME SOMBRE ────────────────────────────────────────────────
 console.log("\n── EN THÈME SOMBRE ────────────────────────────────────");

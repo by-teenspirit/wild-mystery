@@ -31,7 +31,10 @@ import { STYLE_PAR_DEFAUT } from "../src/navigateur/sprites.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
 import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
-import { marquerMesMessages } from "../src/adaptateurs/navigateur/module-messenger.ts";
+import {
+  brancherLeNouveauSujet,
+  marquerMesMessages,
+} from "../src/adaptateurs/navigateur/module-messenger.ts";
 import {
   type CarteDesVignettes,
   lireLaCarteDesVignettes,
@@ -114,6 +117,14 @@ function decorDuDepot(
 //  ne pose jamais dans la vue « sujet ». Il appelle maintenant la
 //  VRAIE fonction, sur le VRAI balisage.
 g.wmMarquerMesMessages = (numero: number): number => marquerMesMessages(document, numero);
+
+//  LE CROCHET DU « NOUVEAU SUJET ». Le harnais pose un faux `FAM`
+//  portant le sélecteur d'origine, appelle la vraie fonction, puis
+//  vérifie que le sélecteur posé trouve VRAIMENT le lien de notre
+//  gabarit. Une affectation qui réussit sans rien trouver ne prouve
+//  rien.
+// deno-lint-ignore no-explicit-any
+g.wmBrancherLeNouveauSujet = (): boolean => brancherLeNouveauSujet(globalThis as any);
 
 //  LE MODULE DE BILAN, POSÉ AU-DESSUS DU PREMIER MESSAGE.
 //
