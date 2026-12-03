@@ -25,10 +25,16 @@
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
 
+//  `CHROME` D'ABORD, comme `combat.mjs` et `arenes.mjs` : les deux
+//  chemins en dur valent pour le CI, et pas pour une machine où
+//  Playwright est posé ailleurs. Sans ça, le harnais tombe sur le
+//  navigateur par défaut de Playwright — qui n'est pas installé — et
+//  l'erreur parle d'un `headless_shell` qu'on n'a jamais demandé.
 const CHROME = [
+  Deno.env.get("CHROME"),
   "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].find((c) => {
+].filter((c) => c !== undefined).find((c) => {
   try {
     readFileSync(c);
     return true;
@@ -40,14 +46,34 @@ const CHROME = [
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
 
-/** Une ligne de liste de sujets, telle que Forumactif l'écrit. */
-const ligne = (n, titre, vues, reponses) => `
+/** Une ligne de liste de sujets, telle que Forumactif l'écrit.
+ *
+ *  ── LE TITRE EST UN `h2` DANS UN `div`, ET ÇA COMPTE ──────────────
+ *
+ *  Le gabarit disait `<a class="topic-title">` directement dans le
+ *  conteneur. Relevé le 3 décembre sur la vraie page : c'est
+ *  `<div class="topic-title-container"><h2 class="topic-title">
+ *  <a class="topictitle">`. Un harnais qui monte un balisage plus
+ *  simple que le vrai éprouve des sélecteurs qui ne toucheront rien.
+ *
+ *  `marque` reproduit les deux choses que ModernBB glisse DEVANT le
+ *  titre et qui le poussaient à droite : `"epingle"` pour le
+ *  `<strong>Annonce:</strong>` d'un sujet épinglé, `"fleche"` pour la
+ *  petite icône « Vous avez posté dans ce sujet », `"les-deux"` pour
+ *  les deux. */
+const ligne = (n, titre, vues, reponses, marque = "") => `
   <li class="row row${n % 2 === 0 ? 2 : 1}" data-wm-etat="lu">
     <dl class="icon">
       <span class="wm-pastille"></span>
       <dd class="dterm">
         <div class="topic-title-container">
-          <a class="topic-title" href="/t${n}-x">${titre}</a>
+          ${
+  marque === "fleche" || marque === "les-deux"
+    ? '<img src="data:image/gif;base64,R0lGODlhCwALAIAAAAAAAP///yH5BAEAAAEALAAAAAALAAsAAAIPjI+py+0Po5y02ouz3rwAADs=" alt="Vous avez posté dans ce sujet." title="Vous avez posté dans ce sujet.">'
+    : ""
+}
+          ${marque === "epingle" || marque === "les-deux" ? "<strong>Annonce:</strong>" : ""}
+          <h2 class="topic-title"><a class="topictitle" href="/t${n}-x">${titre}</a></h2>
         </div>
         <span class="topic-author"><a href="/u1">Maître du Jeu</a></span>
       </dd>
@@ -80,6 +106,9 @@ const PAGE = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
   <ul class="topiclist topics search">
     ${ligne(1, "Un sujet sans réponse au titre un peu long", 8, 0)}
     ${ligne(2, "Un autre", 142, 1)}
+    ${ligne(4, "Un sujet épinglé", 9, 0, "epingle")}
+    ${ligne(5, "Un sujet où j'ai posté", 17, 3, "fleche")}
+    ${ligne(6, "Épinglé, et j'y ai posté", 11, 2, "les-deux")}
   </ul>
 </div>
 
@@ -173,9 +202,58 @@ const vu = await p.evaluate(() => {
       chiffres: [posts.textContent.trim(), views.textContent.trim()],
     };
   };
+  /** Ce que le 3 décembre a demandé : la hauteur des lignes, et le
+   *  bord d'où partent les titres. */
+  const lignes = (ou) => {
+    const rangs = [...document.querySelectorAll(`${ou} li.row`)];
+    return {
+      combien: rangs.length,
+      hauteurs: [
+        ...new Set(rangs.map((li) => Math.round(li.querySelector("dl.icon").getBoundingClientRect().height))),
+      ].sort((a, b) => a - b),
+      //  UN SEUL BORD, et c'est tout l'objet de la correction : l'œil
+      //  suit ce bord quand il descend une liste.
+      bords: [
+        ...new Set(rangs.map((li) => Math.round(li.querySelector(".topic-title").getBoundingClientRect().left))),
+      ],
+      //  L'étiquette d'un sujet épinglé est-elle habillée ?
+      etiquette: (() => {
+        const s = document.querySelector(`${ou} li.row .topic-title-container > strong`);
+        if (s === null) return null;
+        const g = getComputedStyle(s);
+        return { transform: g.textTransform, taille: g.fontSize, fond: g.backgroundColor };
+      })(),
+      //  Rien ne doit être coupé par la hauteur fixe qu'on retire.
+      coupes: rangs.filter((li) => {
+        const d = li.querySelector("dd.dterm");
+        return d.scrollHeight > d.clientHeight + 1;
+      }).length,
+      //  DE QUOI LIRE UN ÉCHEC SANS RELANCER : si une ligne est trop
+      //  haute, c'est l'une de ses cellules qui la tire, et on veut
+      //  savoir laquelle sans remonter le harnais.
+      cellules: rangs.map((li) => {
+        const dl = li.querySelector("dl.icon");
+        const h = (s) => {
+          const e = li.querySelector(s);
+          return e === null ? null : Math.round(e.getBoundingClientRect().height);
+        };
+        return {
+          ligne: Math.round(dl.getBoundingClientRect().height),
+          rangees: getComputedStyle(dl).gridTemplateRows,
+          dterm: h("dd.dterm"),
+          titre: h(".topic-title-container"),
+          auteur: h(".topic-author"),
+          dernier: h("dd.lastpost"),
+        };
+      }),
+    };
+  };
+
   return {
     recherche: mesurer("#recherche"),
     forum: mesurer("#forum"),
+    lignesRecherche: lignes("#recherche"),
+    lignesForum: lignes("#forum"),
     deborde: [...document.querySelectorAll("#modernbb *")]
       .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
       .length,
@@ -225,6 +303,70 @@ ok(
   vu.recherche.policeTitre.includes("Fraunces"),
   vu.recherche.policeTitre,
 );
+
+//  ── CE QUE LE 3 DÉCEMBRE A DEMANDÉ ────────────────────────────────
+//
+//  « Y'a trop d'espace, en haut et en bas de chaque sujet. » Mesuré
+//  sur `unanswered` : cinquante lignes de 150 px exactement, pour un
+//  titre de 18 — la géométrie des cartes de catégorie, appliquée à des
+//  lignes qui ne portent ni description, ni sous-forums, ni avatar.
+console.log("\n── la hauteur des lignes, et le bord des titres ──");
+//
+//  ── ON MESURE LE MÉCANISME, PAS UN NOMBRE DE PIXELS ───────────────
+//
+//  Sur le forum servi, la ligne est passée de 150 à 68 — relevé dans
+//  Chrome sur les cinquante lignes de `unanswered`, le 3 décembre. Ici
+//  elle sort plus haute : cette page ne charge QUE nos feuilles, et
+//  les compteurs n'héritent pas des mêmes tailles que sur le forum.
+//  Exiger 68 ici éprouverait la fidélité du gabarit, pas la feuille.
+//
+//  CE QUI SE MESURE DONC : que les rangées ne soient plus FIXES — la
+//  cause exacte des 150 px — et que la ligne ne dépasse pas son
+//  contenu de plus que son rembourrage. Les deux tiennent quelle que
+//  soit la taille du texte autour.
+ok(
+  "les rangées ne sont plus fixées à 52 px, elles mesurent leur contenu",
+  vu.lignesRecherche.cellules.every((c) => !/^52px 52px$/.test(c.rangees)),
+  vu.lignesRecherche.cellules.map((c) => c.rangees),
+);
+//  ET LA COMPARAISON QUI DIT TOUT : la MÊME ligne, le même balisage,
+//  le même texte, montée dans la liste d'un forum ordinaire — qui
+//  garde la géométrie des cartes de catégorie — et dans celle de la
+//  recherche. L'écart entre les deux EST la correction.
+ok(
+  "la même ligne est nettement plus basse qu'en liste ordinaire",
+  vu.lignesForum.hauteurs[0] - vu.lignesRecherche.hauteurs[0] >= 40,
+  { forum: vu.lignesForum.hauteurs, recherche: vu.lignesRecherche.hauteurs },
+);
+//  LES LIGNES ÉPINGLÉES SONT PLUS HAUTES, ET C'EST VOULU : leur
+//  étiquette prend sa propre ligne, pour que le titre parte du même
+//  bord que les autres. UNE LIGNE DE PLUS, PAS DAVANTAGE.
+ok(
+  "une ligne épinglée ne coûte qu'une ligne de plus",
+  vu.lignesRecherche.hauteurs.length <= 2 &&
+    vu.lignesRecherche.hauteurs[vu.lignesRecherche.hauteurs.length - 1] -
+          vu.lignesRecherche.hauteurs[0] <= 28,
+  vu.lignesRecherche.hauteurs,
+);
+//  « Les sujets ne sont pas alignés », 28 octobre, sur l'autre liste.
+//  Ici : cinq abscisses de titre mesurées sur la vraie page, 98 px
+//  entre la première et la dernière.
+ok(
+  "les cinq lignes font partir leur titre du MÊME bord",
+  vu.lignesRecherche.bords.length === 1,
+  vu.lignesRecherche.bords,
+);
+ok(
+  "l'étiquette d'un sujet épinglé est habillée, pas en gras nu",
+  vu.lignesRecherche.etiquette !== null &&
+    vu.lignesRecherche.etiquette.transform === "uppercase" &&
+    vu.lignesRecherche.etiquette.fond !== "rgba(0, 0, 0, 0)",
+  vu.lignesRecherche.etiquette,
+);
+//  RIEN N'EST COUPÉ : des rangées qui mesurent leur contenu ne peuvent
+//  plus rogner un titre, et c'est ce qu'on vérifie plutôt que de le
+//  supposer.
+ok("et rien n'est coupé par la nouvelle hauteur", vu.lignesRecherche.coupes === 0, vu.lignesRecherche.coupes);
 
 console.log("\n── et la liste d'un forum ne bouge pas ──");
 //  C'EST LA MOITIÉ DE LA DEMANDE : « sans venir toucher aux

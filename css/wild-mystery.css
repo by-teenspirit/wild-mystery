@@ -39646,6 +39646,106 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   grid-template-columns: 0 minmax(0, 1fr) auto 252px;
 }
 
+/*  ── 2 BIS · LA LIGNE FAISAIT 150 PX POUR UN TITRE DE 18 ───────────
+
+    « Y'a trop d'espace, en haut et en bas de chaque sujet », 3 décembre,
+    sur les quatre écrans de recherche.
+
+    MESURÉ SUR `/search?search_id=unanswered` : cinquante lignes de
+    150 px exactement, soit 7 500 px de page pour cinquante titres. La
+    hauteur ne venait pas du contenu — le titre fait 18, les deux
+    compteurs 16 et 22, le dernier message 40 — mais de trois réglages
+    que `03-index` pose pour les CARTES DE CATÉGORIE : deux rangées
+    FIXES de 52 px, 22 px de rembourrage haut et bas, et un plancher de
+    92. Une carte de catégorie porte un titre, une description sur deux
+    lignes, un rang de sous-forums et un avatar rond de 68 ; une ligne
+    de résultat ne porte rien de tout ça.
+
+    C'EST LE MÊME DÉFAUT QUE LE 28 OCTOBRE SUR `/f2` — « les sujets en
+    eux-mêmes sont bien trop hauts » — et il a la même réparation,
+    écrite dans `04-forum` § 14.6. Elle ne portait que sur
+    `.wm-forum ul.topics` : cette page n'a pas cet enrobage, donc la
+    correction existait et ne l'atteignait pas. Troisième fois sur
+    cette page après la marge du `dd` et la police du titre ; c'est la
+    rançon d'un habillage posé enveloppe par enveloppe.
+
+    LES RANGÉES MESURENT CE QU'ELLES PORTENT (`min-content`) et la
+    ligne garde un plancher de 64, qui l'empêche de se tasser sur un
+    sujet sans réponse. 150 px tombent à 68. */
+#modernbb ul.topiclist.search li.row dl.icon {
+  min-height: 64px;
+  grid-template-rows: min-content min-content;
+  align-content: center;
+  padding-top: var(--wm-espace-14, 14px);
+  padding-bottom: var(--wm-espace-14, 14px);
+}
+
+/*  ── ET LES CINQ BORDS DE TITRE N'EN FONT PLUS QU'UN ───────────────
+
+    ModernBB pose deux choses DEVANT le titre, dans son conteneur :
+    un `<strong>Annonce:</strong>` ou `<strong>Note:</strong>` sur les
+    sujets épinglés, et une petite flèche « Vous avez posté dans ce
+    sujet ». Chacune pousse le titre vers la droite, de sa largeur.
+
+    MESURÉ SUR LES CINQUANTE LIGNES DE `unanswered` : les titres
+    partaient de CINQ abscisses différentes — 187 sans rien, 204 avec
+    la flèche, 244 avec « Note: », 268 avec « Annonce: », 285 avec les
+    deux. Quatre-vingt-dix-huit pixels d'écart entre le premier bord et
+    le dernier, sur une liste où l'œil suit justement ce bord.
+
+    DEUX TRAITEMENTS, PARCE QUE LES DEUX MARQUES N'ONT PAS LE MÊME
+    POIDS. L'étiquette passe AU-DESSUS du titre — c'est la réponse du
+    28 octobre sur `/f2` (`04-forum` § 14.7), et elle vaut ici pour la
+    même raison : les préfixes n'ont pas tous la même largeur, donc
+    aucune colonne fixe ne peut les accueillir. La flèche, elle, passe
+    APRÈS : lui donner sa ligne pour onze pixels d'icône ferait une
+    ligne vide sous une flèche solitaire, et c'est ce que le rendu a
+    montré quand on a essayé.
+
+    Résultat mesuré : un seul bord, 187, sur les cinquante lignes. */
+/*  LES MARGES PAR DÉFAUT DU `h2` D'ABORD. ModernBB met le titre dans
+    un `<h2>`, et un `h2` porte 0,83 em de marge en haut et en bas :
+    22 px ajoutés à un titre de 18. Sur le forum servi, une feuille de
+    ModernBB les remet à zéro et on ne les voyait pas ; le harnais, qui
+    ne charge que nos feuilles, les a montrées. On ne s'appuie pas sur
+    la remise à zéro de quelqu'un d'autre — c'est la même règle que
+    `04-forum` pose pour la liste d'un forum. */
+#modernbb ul.topiclist.search li.row .topic-title-container,
+#modernbb ul.topiclist.search li.row .topic-title {
+  margin: 0;
+  padding: 0;
+}
+
+#modernbb ul.topiclist.search li.row .topic-title-container {
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+}
+
+#modernbb ul.topiclist.search li.row .topic-title-container:has(> strong) > h2.topic-title {
+  flex: 0 0 100%;
+}
+
+#modernbb ul.topiclist.search li.row .topic-title-container:not(:has(> strong)) > img {
+  order: 1;
+}
+
+/*  L'ÉTIQUETTE ELLE-MÊME, celle de `/f2` au jeton près : les deux
+    listes de sujets du forum disent la même chose de la même façon. */
+#modernbb ul.topiclist.search li.row .topic-title-container > strong {
+  flex: none;
+  align-self: center;
+  padding: 3px var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 /*  ── ET LES QUARANTE PIXELS DU `dd` ───────────────────────────────
     Un `dd` porte 40 px de marge à gauche par défaut, et c'est la
     moitié des cent qu'elle voyait. `04-forum` les retire déjà — mais
