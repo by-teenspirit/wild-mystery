@@ -168,8 +168,16 @@ Deno.test("une carte part, et sort de la file", async () => {
   assertEquals(file.restantes.length, 0);
   //  Le message posté est bien la carte, mentionnée au bon joueur.
   assertEquals(forum.vus[0].mentionne, "Jake Dalziel");
+  //  LE CORPS OUVRE SUR SON ANNONCE depuis le 3 décembre : un titre,
+  //  une phrase, puis l'encadré. C'est l'ORDRE qui compte ici — un
+  //  encadré au-dessus de son titre serait le défaut qu'on veut voir.
   assert(
-    forum.vus[0].corps.startsWith('<div class="wm-combat wm-combat--rencontre">'),
+    forum.vus[0].corps.startsWith('<p class="wm-mj__titre">'),
+    forum.vus[0].corps,
+  );
+  assert(
+    forum.vus[0].corps.indexOf('<div class="wm-combat wm-combat--rencontre">') >
+      forum.vus[0].corps.indexOf('<p class="wm-mj__dit">'),
     forum.vus[0].corps,
   );
   assert(forum.vus[0].corps.includes("Un Ponyta sauvage apparaît."));

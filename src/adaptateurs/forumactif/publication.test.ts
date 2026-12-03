@@ -31,6 +31,7 @@ import {
   MotDePasseExpire,
   PublicationIncertaine,
   PublicationRefusee,
+  remplirLeQui,
   type Reponse,
   type Requete,
   type Transport,
@@ -776,4 +777,67 @@ Deno.test("repondre · un pseudo à chevrons ne casse pas la balise du tag", asy
     ),
     forum.posteCorps ?? "rien",
   );
+});
+
+// ── LE TROU DE LA MENTION, REMPLI ICI ET NULLE PART AILLEURS ────────
+//
+//  L'application écrit « <wm-qui>, un nouveau pokémon est apparu. » et
+//  ne sait pas comment Forumactif note une mention. Ce fichier le
+//  sait : `@"Pseudo"`, guillemets droits compris, parce que c'est
+//  cette forme-là qui déclenche la notification et qu'un pseudo en
+//  deux mots ne marche pas sans les guillemets.
+
+Deno.test("remplirLeQui · pose la mention de Forumactif dans la phrase", () => {
+  assertEquals(
+    remplirLeQui(
+      '<p class="wm-mj__dit"><wm-qui></wm-qui>, un nouveau pokémon est apparu.</p>',
+      "Jake Dalziel",
+    ),
+    '<p class="wm-mj__dit">@"Jake Dalziel", un nouveau pokémon est apparu.</p>',
+  );
+});
+
+Deno.test("remplirLeQui · échappe le pseudo, qui vient du forum", () => {
+  const html = remplirLeQui("<wm-qui></wm-qui>, bonjour.", '<b>Dresseuse</b> & "co"');
+  assert(!html.includes("<b>"), html);
+  assertEquals(html, '@"&lt;b&gt;Dresseuse&lt;/b&gt; &amp; &quot;co&quot;", bonjour.');
+});
+
+Deno.test("remplirLeQui · sans pseudo, la phrase reprend sa majuscule", () => {
+  //  « , un nouveau pokémon est apparu. » tout seul serait pire que
+  //  rien : la virgule ouvrirait la phrase.
+  assertEquals(
+    remplirLeQui(
+      '<p class="wm-mj__dit"><wm-qui></wm-qui>, un nouveau pokémon est apparu.</p>',
+      "",
+    ),
+    '<p class="wm-mj__dit">Un nouveau pokémon est apparu.</p>',
+  );
+});
+
+Deno.test("remplirLeQui · ne laisse jamais la balise traverser", () => {
+  for (const qui of ["Jake Dalziel", ""]) {
+    const html = remplirLeQui("<wm-qui></wm-qui>, bonjour. <wm-qui></wm-qui>, encore.", qui);
+    assert(!html.includes("wm-qui"), `${qui} → ${html}`);
+  }
+});
+
+Deno.test("repondre · un corps qui porte son annonce ne reçoit pas de second tag", () => {
+  //  LE DÉFAUT QU'ON ÉVITE : le nom du joueur deux fois de suite, une
+  //  fois en tag et une fois dans la phrase.
+  const forum = fauxForum();
+  const quoi = new ForumactifEnPublication(forum.transport, COMPTE);
+  return quoi.repondre(
+    996,
+    "Dresseuse",
+    '<p class="wm-mj__titre">Fouille d\'une zone</p>' +
+      '<p class="wm-mj__dit"><wm-qui></wm-qui>, tu as trouvé quelque chose au sol !</p>' +
+      '<div class="wm-combat wm-combat--fouille"></div>',
+    CODE,
+  ).then(() => {
+    const corps = forum.posteCorps ?? "rien";
+    assert(!corps.includes("wm-tag"), corps);
+    assert(corps.startsWith('<p class="wm-mj__titre">'), corps);
+    assert(corps.includes('@"Dresseuse", tu as trouvé'), corps);
+  });
 });

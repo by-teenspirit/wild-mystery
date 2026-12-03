@@ -40,6 +40,22 @@ import { messagePortantUnMarqueur } from "./lecture.ts";
 //  L'ÉCHAPPEMENT EST CELUI DES CARTES, pas un second écrit ici : une
 //  seconde table de caractères finirait par ne plus couvrir les mêmes.
 import { echapper as echapperLeTexte } from "../../application/fiche-de-combat.ts";
+import { porteUneAnnonce, QUI } from "../../application/annonce.ts";
+
+/** Remplit le trou laissé par `annonce.ts` avec la mention Forumactif.
+ *
+ *  SANS PSEUDO, LA VIRGULE PART AUSSI, et la phrase reprend sa
+ *  majuscule. C'est le seul cas où le texte du jeu est retouché ici,
+ *  et il est préférable à une phrase qui s'ouvre sur une ponctuation. */
+export function remplirLeQui(message: string, mentionne: string): string {
+  if (mentionne === "") {
+    return message.replace(
+      new RegExp(`${QUI}, (.)`, "g"),
+      (_, premiere: string) => premiere.toLocaleUpperCase("fr-FR"),
+    );
+  }
+  return message.replaceAll(QUI, `@"${echapperLeTexte(mentionne)}"`);
+}
 
 // ── le transport ────────────────────────────────────────────────────
 
@@ -721,7 +737,26 @@ export class ForumactifEnPublication implements PosteurSurForum {
     //
     //  LE PSEUDO EST ÉCHAPPÉ. Il vient du forum, pas de nous, et un
     //  nom qui porterait un chevron casserait la balise.
-    const message = mentionne === ""
+    //
+    //  ── ET DEPUIS LE 3 DÉCEMBRE, LE NOM EST DANS UNE PHRASE ─────────
+    //
+    //  « En dessous, un petit texte : @Jake Dalziel, un nouveau pokémon
+    //  est apparu. » L'application écrit la phrase et laisse un trou
+    //  (`QUI`) là où le nom va ; ce fichier le remplit, parce que la
+    //  forme `@"Pseudo"` est une convention de Forumactif et non une
+    //  règle du jeu.
+    //
+    //  SI LE MESSAGE N'EST POUR PERSONNE, le trou se referme et la
+    //  phrase reprend une majuscule : « , un nouveau pokémon est
+    //  apparu » tout seul serait pire que rien.
+    //
+    //  LES MESSAGES QUI N'ONT PAS ENCORE D'ANNONCE — le bilan, la
+    //  boutique, le laboratoire — gardent l'ancien tag au-dessus. Les
+    //  deux formes cohabitent exprès : une grande migration d'un coup
+    //  aurait voulu dire six phrases écrites sans avoir été demandées.
+    const message = porteUneAnnonce(corps)
+      ? remplirLeQui(avecMarqueur, mentionne)
+      : mentionne === ""
       ? avecMarqueur
       : `<p class="wm-tag">@"${echapperLeTexte(mentionne)}"</p>\n\n${avecMarqueur}`;
     const codes = marqueursDe(message).map((m) => m.code);

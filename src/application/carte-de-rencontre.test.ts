@@ -206,7 +206,13 @@ Deno.test("la carte entière, telle qu'un joueur la lit", () => {
   //  devenait absurde.
   assertEquals(
     redigerLaCarte(PONYTA, RACINE),
-    '<div class="wm-combat wm-combat--rencontre">' +
+    //  LA TÊTE, DEPUIS LE 3 DÉCEMBRE : « j'aime bien un titre […] et en
+    //  dessous, un petit texte : @Jake Dalziel, un nouveau pokémon est
+    //  apparu. […] en dessous encore, l'encadré que tu mets
+    //  d'habitude. » La mention est un trou que l'adaptateur remplit.
+    '<p class="wm-mj__titre">Apparition d\'un nouveau pokémon</p>' +
+      '<p class="wm-mj__dit"><wm-qui></wm-qui>, un nouveau pokémon est apparu.</p>' +
+      '<div class="wm-combat wm-combat--rencontre">' +
       '<p class="wm-combat__surtitre">Rencontre</p>' +
       '<p class="wm-combat__titre">Un Ponyta sauvage apparaît.</p>' +
       '<div class="wm-combat__duel">' +

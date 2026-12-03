@@ -31,7 +31,8 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { nomDuCombattant } from "./carte-de-rencontre.ts";
-import { duel, echapper, enveloppe, fiche } from "./fiche-de-combat.ts";
+import { duel, echapper, enveloppe, fiche, joindre } from "./fiche-de-combat.ts";
+import { annoncer } from "./annonce.ts";
 import type { TourEnAttente } from "./ports.ts";
 
 /** L'efficacité en mots, comme les jeux la disent.
@@ -353,5 +354,65 @@ export function redigerLeTour(t: TourEnAttente, racine: string): string {
     ),
   ));
 
-  return enveloppe("tour", dedans);
+  return joindre([...teteDuTour(t), enveloppe("tour", dedans)]);
+}
+
+/*  ── LA TÊTE DU TOUR ───────────────────────────────────────────────
+
+    Elle a donné quatre des phrases de ce tableau : « ton pokémon a
+    été mis KO », « félicitations pour cette nouvelle capture ! »,
+    « tu as bien utilisé l'objet de ton sac » et « le combat est
+    terminé » lu en creux. Les autres sont écrites sur le même patron,
+    avec sa permission : « si tu as d'autres cas, tu peux faire les
+    phrases ».
+
+    LA FIN PASSE AVANT LA DEMANDE. Un joueur qui lance une ball et
+    attrape doit lire la capture, pas le lancer ; celui qui attaque et
+    met l'adversaire à terre doit lire la victoire. Ce qui compte dans
+    une phrase d'annonce, c'est ce qui a CHANGÉ, et une fin de combat
+    change plus qu'un tour de plus.
+
+    LE DUEL A SES PROPRES PHRASES : « ton pokémon » ne veut rien dire
+    dans un message que deux dresseurs lisent, et c'est le défaut
+    qu'on a déjà corrigé dans le récit des frappes. */
+function teteDuTour(t: TourEnAttente): readonly string[] {
+  const duelLa = estUnDuel(t);
+  const titre = duelLa ? "duel" : "combat";
+
+  switch (t.fin) {
+    case "capture":
+      return annoncer(titre, "félicitations pour cette nouvelle capture !");
+    case "victoire":
+      return annoncer(
+        titre,
+        duelLa ? "tu remportes le duel !" : "le pokémon sauvage a été mis KO.",
+      );
+    case "defaite":
+      return annoncer(
+        titre,
+        duelLa ? "ton pokémon a été mis KO : le duel est perdu." : "ton pokémon a été mis KO.",
+      );
+    case "fuite":
+      return annoncer(
+        titre,
+        t.demande === "fuir"
+          ? "tu as pris la fuite : le combat est terminé."
+          : "le pokémon sauvage s'est enfui.",
+      );
+    case "nul":
+      return annoncer(titre, "le duel s'arrête sans vainqueur.");
+  }
+
+  switch (t.demande) {
+    case "objet":
+      return annoncer(titre, "tu as bien utilisé l'objet de ton sac.");
+    case "ball":
+      return annoncer(titre, "la Poké Ball n'a pas tenu : le combat continue.");
+    case "changer":
+      return annoncer(titre, "tu as changé de pokémon.");
+    case "attaquer":
+      return annoncer(titre, "ton tour a été joué.");
+    default:
+      return annoncer(titre, "ton tour a été joué.");
+  }
 }

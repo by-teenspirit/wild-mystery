@@ -77,7 +77,8 @@
     "panneau-staff": "deno run -A outils/panneau-staff.mjs",
     "passation": "deno run -A outils/passation.mjs",
     "signalement": "deno run -A outils/signalement.mjs",
-    "validation": "deno run -A outils/validation.mjs"
+    "validation": "deno run -A outils/validation.mjs",
+    "previsualisation": "deno run -A outils/previsualisation.mjs"
   },
   "fmt": {
     "include": [

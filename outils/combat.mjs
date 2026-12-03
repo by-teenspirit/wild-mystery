@@ -35,6 +35,7 @@ import { redigerLaCarte } from "../src/application/carte-de-rencontre.ts";
 import { redigerLeTour } from "../src/application/message-de-tour.ts";
 import { redigerLeBilan } from "../src/application/bilan.ts";
 import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.ts";
+import { remplirLeQui } from "../src/adaptateurs/forumactif/publication.ts";
 
 const R = new URL("../", import.meta.url).pathname;
 const CHROME = Deno.env.get("CHROME");
@@ -196,10 +197,11 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style>
 </head><body id="modernbb">
 <div class="sujet"><div class="post"><div class="postbody"><div class="content">
-<!-- LE TAG EST POSÉ PAR LA COUCHE DE PUBLICATION, pas par la carte :
-     c'est repondre() qui l'écrit devant le corps. On le monte donc ici
-     tel qu'elle l'écrit, pour mesurer ce que le joueur voit. -->
-<div class="essai" data-n="1"><p class="wm-tag">@Jake Dalziel</p>\n\n${CARTE}</div>
+<!-- LA MENTION EST POSÉE PAR LA COUCHE DE PUBLICATION, pas par la
+     carte : depuis le 3 décembre, la carte laisse un trou dans sa
+     phrase et c'est repondre() qui le remplit. On passe donc par la
+     VRAIE fonction, pour mesurer ce que le joueur voit. -->
+<div class="essai" data-n="1">${remplirLeQui(CARTE, "Jake Dalziel")}</div>
 <div class="essai" data-n="2">${TOUR}</div>
 <div class="essai" data-n="3">${SEUL}</div>
 <div class="essai" data-n="5">${FOUILLES}</div>
@@ -414,50 +416,84 @@ if (Deno.args.includes("--photo")) {
   console.log("photo : combat-rencontre.png");
 }
 
-//  ── LE TAG SE LIT COMME UN TITRE ─────────────────────────────────
+//  ── LE TITRE EST UN TITRE, LA PHRASE EST UNE PHRASE ──────────────
 //
-//  « Mieux afficher le tag, le styliser, le mettre en titre ou en
-//  sous-titre » — 18 novembre. Il était en texte nu, à la taille du
-//  corps. Ce qui se mesure : qu'il soit PLUS GROS que le corps du
-//  message, dans la police des titres, et de la couleur de la carte
-//  qu'il annonce — sinon ce n'est pas un titre, c'est une ligne.
-const tag = await (async () => {
+//  Deux demandes qui se suivent. Le 18 novembre : « mieux afficher le
+//  tag, le styliser, le mettre en titre ou en sous-titre » — le nom du
+//  joueur, seul au-dessus de la carte, était devenu le titre du
+//  message. Le 3 décembre : « ne le mets pas en titre, laisse-le en
+//  normal […] le texte doit être à la même taille que tous les
+//  textes », et au-dessus de lui « j'aime bien un titre : Apparition
+//  d'un nouveau pokémon ».
+//
+//  CE QUI SE MESURE A DONC CHANGÉ DE PLACE, PAS DE NATURE : le titre
+//  est plus gros que le corps et dans la police des titres, la phrase
+//  est exactement à la taille du corps, et le nom du joueur est DANS
+//  la phrase.
+const tete = await (async () => {
   const q = await monter(900);
   const m = await q.evaluate(() => {
-    const t = document.querySelector(".wm-tag");
+    const t = document.querySelector(".wm-mj__titre");
+    const d = document.querySelector(".wm-mj__dit");
     const r = document.querySelector(".wm-combat__recit, .wm-combat__titre");
-    if (t === null) return null;
+    if (t === null || d === null) return null;
     const st = getComputedStyle(t);
+    const sd = getComputedStyle(d);
     return {
-      texte: t.textContent,
+      titre: t.textContent,
+      dit: d.textContent,
       taille: parseFloat(st.fontSize),
+      tailleDeLaPhrase: parseFloat(sd.fontSize),
       tailleDuCorps: r === null ? 0 : parseFloat(getComputedStyle(r).fontSize),
       police: st.fontFamily,
+      policeDeLaPhrase: sd.fontFamily,
       couleur: st.color,
       couleurDuSurtitre: getComputedStyle(
         document.querySelector(".wm-combat--rencontre .wm-combat__surtitre"),
       ).color,
+      //  L'ORDRE : titre, phrase, encadré. C'est la demande entière.
+      ordre: [...document.querySelector('.essai[data-n="1"]').children]
+        .map((e) => e.className.split(" ")[0]),
     };
   });
   await q.close();
   return m;
 })();
 dire(
-  "LE TAG EST PLUS GROS QUE LE CORPS, et dans la police des titres",
-  tag !== null && tag.taille > tag.tailleDuCorps && /Fraunces/.test(tag.police),
-  tag === null
-    ? "aucun tag monté"
-    : `${tag.taille}px contre ${tag.tailleDuCorps}px · ${tag.police}`,
+  "LE TITRE EST PLUS GROS QUE LE CORPS, et dans la police des titres",
+  tete !== null && tete.taille > tete.tailleDuCorps && /Fraunces/.test(tete.police),
+  tete === null
+    ? "aucune tête montée"
+    : `${tete.taille}px contre ${tete.tailleDuCorps}px · ${tete.police}`,
 );
 dire(
   "et il porte la couleur de la carte qu'il annonce",
-  tag !== null && tag.couleur === tag.couleurDuSurtitre,
-  tag === null ? "" : `${tag.couleur} / ${tag.couleurDuSurtitre}`,
+  tete !== null && tete.couleur === tete.couleurDuSurtitre,
+  tete === null ? "" : `${tete.couleur} / ${tete.couleurDuSurtitre}`,
 );
 dire(
-  "le texte du tag reste d'un seul tenant — c'est ce que Forumactif relit",
-  tag !== null && tag.texte === "@Jake Dalziel",
-  tag?.texte,
+  "LA PHRASE, ELLE, EST À LA TAILLE DU CORPS et dans sa police",
+  tete !== null && tete.tailleDeLaPhrase === tete.tailleDuCorps &&
+    !/Fraunces/.test(tete.policeDeLaPhrase),
+  tete === null
+    ? ""
+    : `${tete.tailleDeLaPhrase}px contre ${tete.tailleDuCorps}px · ${tete.policeDeLaPhrase}`,
+);
+dire(
+  "titre, puis phrase, puis l'encadré — dans cet ordre",
+  tete !== null &&
+    JSON.stringify(tete.ordre) === JSON.stringify(["wm-mj__titre", "wm-mj__dit", "wm-combat"]),
+  JSON.stringify(tete?.ordre),
+);
+dire(
+  "le titre est celui qu'elle a écrit",
+  tete?.titre === "Apparition d'un nouveau pokémon",
+  tete?.titre,
+);
+dire(
+  "et le nom du joueur est DANS la phrase, d'un seul tenant — c'est ce que Forumactif relit",
+  tete !== null && tete.dit === '@"Jake Dalziel", un nouveau pokémon est apparu.',
+  tete?.dit,
 );
 
 const seule = duels.find((d) => d.camps.length === 1);

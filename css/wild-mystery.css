@@ -9267,6 +9267,196 @@ html:has(body.wm-sombre) {
   border-radius: 8px;
 }
 
+/*  ══════════════════════════════════════════════════════════════════
+    § 17 · LA PRÉVISUALISATION ET LA REVUE DU SUJET, 3 DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════
+
+    « Prévisualisation & revue du sujet : améliore visuellement la
+    page, notamment il manque le fond blanc, le titre n'est pas à la
+    bonne typo + bonne couleur. Les arrondis. »
+
+    ── RELEVÉ SUR `/post?t=1020&mode=reply`, CONNECTÉ ──────────────────
+
+        form
+          div#preview.post.row2                 « Prévisualisation »
+            div.inner > span.corners-top
+              div.postbody > div.h3 + div.content
+          hr
+          div#postingbox.panel                  (§ 9, déjà habillé)
+          div.panel.row2 > div.inner
+            fieldset.submit-buttons
+          div.h3.forum-hideable                 « Options » (§ 7)
+          div.panel.row3 > div.inner
+        form[name=jumpbox]                      (38 § 4)
+        div.h3                                  « Revue du sujet »
+        div.post.row1 × n
+          a[name] + div.postbody
+            h3 (vide) + p.author + div.content
+
+    ── POURQUOI `:not([class*="post--"])` ET PAS `#preview` ────────────
+
+    Les deux blocs à habiller sont `div.post` : celui de la
+    prévisualisation et chacun des messages de la revue. Mais un
+    message d'un VRAI sujet est aussi un `div.post`, et il est déjà une
+    carte depuis le § 1 de `05` — par `[class*="post--"]`, la classe
+    que ModernBB ne pose qu'avec un numéro de message derrière.
+
+    Les visés ici sont donc exactement les `div.post` SANS numéro :
+    ceux qui ne sont pas des messages publiés. Un seul sélecteur pour
+    les deux, et aucun risque de repeindre un message par-dessus la
+    règle de `05`.
+
+    ── LE FOND MANQUAIT PARCE QUE `.row1` N'EST PAS UN `li` ───────────
+
+    C'est le piège du 59 pour la QUATRIÈME fois, et il se dit en une
+    ligne : `02` donne leur surface aux lignes `li.row1`/`li.row2`, et
+    ces blocs-ci sont des `div`. ModernBB leur peint `#f8f8f8` en dur
+    dans les deux thèmes — un blanc cassé qui passait pour « pas de
+    fond » sur le fond beige de la page, et qui en thème sombre aurait
+    donné du texte clair sur du blanc. */
+#modernbb div.post:not([class*="post--"]) {
+  margin: 0 0 var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/*  LE `#444` DE MODERNBB SUR CHAQUE DESCENDANT. Même raison et même
+    forme qu'au § 1 de `05` : `:where()` ne pèse rien, donc les règles
+    de couleur qui suivent gardent la main. */
+#modernbb div.post:not([class*="post--"]) :where(p, div, span, strong, em, b, i, dd, dt, li, h2, h3) {
+  color: inherit;
+}
+
+/*  L'ENVELOPPE DE MODERNBB NE REMBOURRE PLUS : le bloc le fait. Et les
+    deux `span.corners-*` sont des coins en images d'une époque où le
+    CSS n'avait pas de rayon — ils n'ont rien à occuper. */
+#modernbb div.post:not([class*="post--"]) > .inner {
+  padding: 0;
+  background: none;
+}
+
+#modernbb div.post:not([class*="post--"]) .corners-top,
+#modernbb div.post:not([class*="post--"]) .corners-bottom {
+  display: none;
+}
+
+/*  LES 211 PX RÉSERVÉS À DROITE, une fois de plus. `.postbody` les
+    garde de ModernBB pour une colonne de profil posée à droite, que
+    ni la prévisualisation ni la revue n'ont. */
+#modernbb div.post:not([class*="post--"]) .postbody {
+  margin-right: 0;
+}
+
+/*  LE `h3` VIDE DE LA REVUE occupe une ligne et demie pour rien :
+    ModernBB le sert toujours, avec le titre du message dedans quand il
+    y en a un. Sur une réponse, il n'y en a pas. */
+#modernbb div.post:not([class*="post--"]) .postbody > h3:empty {
+  display: none;
+}
+
+/*  ── LES TITRES : LA MÊME ÉTIQUETTE QUE PARTOUT ─────────────────────
+
+    « Le titre n'est pas à la bonne typo + bonne couleur. » Celle du
+    forum, c'est l'étiquette en capitales de `texte-doux` — celle de
+    « POSTER UNE RÉPONSE » juste en dessous (§ 9), de « MODÉRATEURS »,
+    des règles d'un forum, du bas d'une page de forum. ModernBB servait
+    « Prévisualisation » et « Revue du sujet » en gras `#444` avec son
+    trait bleu, c'est-à-dire ni l'un ni l'autre.
+
+    `#main-content > .h3` VISE LE TITRE NU DE LA REVUE : il est posé
+    directement dans la colonne, hors de tout panneau, et c'est le seul
+    `.h3` dans ce cas. `.forum-hideable` garde le sien (§ 7) : lui est
+    un bouton. */
+#modernbb div.post:not([class*="post--"]) .h3,
+#modernbb #main-content > .h3:not(.forum-hideable) {
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+/*  Le titre de la revue respire au-dessus de sa pile : il arrive après
+    le sélecteur de forum, donc après une respiration déjà. */
+#modernbb #main-content > .h3:not(.forum-hideable) {
+  margin-top: var(--wm-espace-18, 18px);
+}
+
+/*  LA LIGNE D'AUTEUR D'UN MESSAGE DE LA REVUE est une mention de
+    service : qui, quand. Elle se lit en pâle et en petit, comme la
+    date d'un message dans un sujet.
+
+    LA COULEUR DU GROUPE RESTE, elle : Forumactif la pose en style en
+    ligne sur le `span.usr_grp_clr`, et c'est la seule chose dans cette
+    ligne qui porte une information. */
+#modernbb div.post:not([class*="post--"]) p.author {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  margin: 0 0 var(--wm-espace-10, 10px);
+  padding-bottom: var(--wm-espace-10, 10px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  L'ICÔNE DE CIBLE QUE MODERNBB POSE DEVANT L'AUTEUR : une flèche de
+    1999 sur fond gris, à côté d'un nom. Elle ne dit rien que la ligne
+    ne dise déjà. */
+#modernbb div.post:not([class*="post--"]) p.author > img:first-child {
+  display: none;
+}
+
+/*  LE PANNEAU DES BOUTONS ET CELUI DES OPTIONS prennent la surface du
+    formulaire. Sans eux, « Prévisualiser · Brouillon · Envoyer »
+    flottent sur le fond de page — le défaut exact que le § 9 a corrigé
+    pour la boîte de rédaction et qui est resté sur ses deux voisins.
+
+    ON LES NOMME PAR CE QU'ILS CONTIENNENT, pas par `row2` et `row3` :
+    ces deux-là sont des numéros de ligne hérités de phpBB, ils ne
+    disent rien et ils se décalent dès que Forumactif insère un
+    panneau. Le premier est celui qui porte les boutons d'envoi, le
+    second est celui qui suit le titre repliable « Options ». */
+#modernbb #main-content > form .panel:has(fieldset.submit-buttons),
+#modernbb #main-content > form .h3.forum-hideable + .panel {
+  margin: var(--wm-espace-12, 12px) 0;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb #main-content > form .panel:has(fieldset.submit-buttons) > .inner,
+#modernbb #main-content > form .h3.forum-hideable + .panel > .inner {
+  padding: 0;
+  background: none;
+}
+
+/*  Le `fieldset` d'époque de ModernBB, encore : une boîte grise dans
+    une carte qui en est déjà une. Même raison qu'au § 9 pour
+    `#postingbox`, et le même remède. */
+#modernbb #main-content > form .panel:has(fieldset.submit-buttons) fieldset,
+#modernbb #main-content > form .h3.forum-hideable + .panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/*  LE `<hr>` ENTRE LA PRÉVISUALISATION ET LE FORMULAIRE : deux cartes
+    séparées par leur écart n'ont pas besoin d'un trait entre elles. */
+#modernbb #main-content > form > hr {
+  display: none;
+}
+
 /* ════════════════════════════════════════════════════════════════════
    Wild Mystery · 07 · La liste des membres
 
@@ -20650,30 +20840,79 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
 }
 
-/*  ── LE TAG EST UN TITRE ──────────────────────────────────────────
-    (demandé le 18 novembre : « mieux afficher le tag, le styliser, le
-    mettre en titre ou en sous-titre »)
+/*  ══════════════════════════════════════════════════════════════════
+    LA TÊTE D'UN MESSAGE DU MAÎTRE DU JEU, 3 DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════
 
-    IL ÉTAIT EN TEXTE NU au-dessus de la carte, à la taille du corps,
-    suivi de deux retours — relevé dans le message 15630 :
-    `@Jake Dalziel<br><br><div class="wm-combat"…`. Un nom seul, qu'on
-    ne lit pas, pour l'information la plus importante du message :
-    À QUI il s'adresse.
+    « J'aime bien un titre : Apparition d'un nouveau pokémon, combat
+    avec un pokémon sauvage. Fouille d'une zone. Et en dessous, un
+    petit texte : @Jake Dalziel, un nouveau pokémon est apparu. […] en
+    dessous encore, l'encadré que tu mets d'habitude. »
 
-    IL DEVIENT LE TITRE DU MESSAGE. Police d'accent, taille de titre
-    de bloc, couleur `accent/terre` comme le surtitre de la carte
-    dessous — les deux se lisent alors comme une même annonce, le nom
-    puis ce qui lui arrive.
+    ── POURQUOI LE TAG REDEVIENT DU TEXTE ─────────────────────────────
 
-    PAS DE FILET SOUS LUI. La carte qui suit a le sien, et deux traits
-    à huit pixels d'écart font une grille, pas une hiérarchie. */
-#modernbb .wm-tag {
-  margin: 0 0 var(--wm-espace-8, 8px);
+    Le 18 novembre, le nom du joueur était devenu le TITRE du message,
+    parce qu'en texte nu au-dessus de la carte il ne se lisait pas. Le
+    3 décembre : « ne le mets pas en titre, laisse-le en normal, sans
+    fond ou si tu as un fond, mets une couleur qui va avec le thème et
+    où le texte est lisible. Le texte doit être à la même taille que
+    tous les textes. »
+
+    Les deux demandes se suivent au lieu de se contredire : un nom
+    propre tout seul faisait un mauvais titre, et maintenant qu'il y a
+    un VRAI titre au-dessus, le nom peut redevenir le début d'une
+    phrase. Le titre, lui, hérite de ce que le tag avait gagné.
+
+    SANS FOND, donc, et c'est le choix qu'elle laissait ouvert : la
+    phrase est déjà dans un message qui a le sien, et un second fond
+    sur une seule ligne se lit comme une alerte. */
+#modernbb .wm-mj__titre {
+  margin: 0 0 var(--wm-espace-4, 4px);
   color: var(--wm-accent-terre, #8b4725);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-carte, 16px);
   font-weight: var(--wm-graisse-demi, 600);
   line-height: var(--wm-interligne-titre, 1.1);
+}
+
+/*  LA PHRASE EST À LA TAILLE DU CORPS, comme demandé — « le texte doit
+    être à la même taille que tous les textes ». Elle garde donc la
+    police et la couleur du message, et ne se distingue que par l'air
+    qu'elle met avant l'encadré. */
+#modernbb .wm-mj__dit,
+#modernbb .wm-tag {
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  /*  LA TAILLE DU CORPS, NOMMÉE, et pas `inherit`. « Le texte doit
+      être à la même taille que tous les textes » : `inherit` prend
+      celle du parent, qui est celle du message sur le forum mais
+      celle du navigateur partout ailleurs — dans la prévisualisation,
+      dans un aperçu, dans un harnais. C'est le même jeton que
+      `.wm-combat__recit` juste en dessous, qui EST le corps du
+      message. */
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+/*  LA MENTION ELLE-MÊME GARDE SON FOND, et c'est l'autre moitié de sa
+    phrase : « si tu as un fond, mets une couleur qui va avec le thème
+    et où le texte est lisible ». Forumactif peint `a.mentiontag` en
+    bleu de thème par défaut — le même bleu que le trait sous les
+    `.h3`. On le remet sur `fond-douce`, qui tient dans les deux
+    thèmes puisque c'est un jeton, avec le texte du corps dessus. */
+#modernbb .wm-mj__dit a.mentiontag,
+#modernbb .wm-tag a.mentiontag {
+  padding: 1px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-demi, 600);
+  text-decoration: none;
 }
 
 /*  ── LA RENCONTRE A SON FOND, COMME LA CARTE DE DRESSEUR ──────────
@@ -42074,8 +42313,24 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   aspect-ratio: 1;
 }
 
+/*  ── ET `!important`, PARCE QUE `height: 100%` ÉTAIT MORTE ─────────
+
+    « Si l'image fait pas toute la hauteur, ça remplit pas le contenu.
+    Il faudrait que ça remplisse le contenu, même si c'est moins
+    large. » — 3 décembre, sur la trainer card de Xaden.
+
+    Le gif de son message est PAYSAGE. `height: 100%` aurait suffi,
+    mais ModernBB force `height: auto !important` sur toute image d'un
+    message : l'image tombait donc à sa hauteur naturelle, 200 de
+    large sur une centaine de haut, et le cadre carré gardait son
+    carré avec du vide dessous. La même règle a déjà coûté la case du
+    pokédex et le sprite d'une case d'équipe ; c'est la troisième fois
+    et la dernière, parce que le harnais la rejoue maintenant.
+
+    `cover` plutôt que `contain` : elle demande que ça REMPLISSE. Un
+    gif paysage y perd ses bords, jamais ses proportions. */
 #modernbb .wmf__cadre--carre > img {
-  height: 100%;
+  height: 100% !important;
   object-fit: cover;
 }
 

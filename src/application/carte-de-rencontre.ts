@@ -42,7 +42,27 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { RencontreEnAttente } from "./ports.ts";
-import { duel, echapper, enveloppe, fiche, nomAffiche } from "./fiche-de-combat.ts";
+import { duel, echapper, enveloppe, fiche, joindre, nomAffiche } from "./fiche-de-combat.ts";
+import { annoncer } from "./annonce.ts";
+
+/*  ── LA TÊTE DE LA CARTE ───────────────────────────────────────────
+
+    « @Jake Dalziel, un nouveau pokémon est apparu. » — 3 décembre,
+    sous le titre « Apparition d'un nouveau pokémon ».
+
+    Les deux autres cas de cette carte ne sont pas des apparitions, et
+    les annoncer comme telles serait exactement le défaut qu'on a
+    corrigé au-dessus pour le surtitre : au RAPPEL, le Pokémon était
+    déjà là ; dans un DUEL, personne n'apparaît. */
+function teteDeLaCarte(r: RencontreEnAttente): readonly string[] {
+  if (r.genre === "duel") {
+    return annoncer("duel", "ton duel commence.");
+  }
+  if (r.rappel) {
+    return annoncer("combat", "ton combat n'est pas terminé.");
+  }
+  return annoncer("rencontre", "un nouveau pokémon est apparu.");
+}
 
 /** Ce que la base rend pour une carte à poster.
  *
@@ -180,7 +200,7 @@ export function redigerLaCarte(
   if (r.combattant === null) {
     dedans.push(duel(sauvage, null));
     dedans.push(`<p class="wm-combat__appel">${echapper(SANS_COMBATTANT)}</p>`);
-    return enveloppe("rencontre", dedans);
+    return joindre([...teteDeLaCarte(r), enveloppe("rencontre", dedans)]);
   }
 
   const c = r.combattant;
@@ -208,5 +228,8 @@ export function redigerLaCarte(
   dedans.push(
     `<p class="wm-combat__appel">${echapper(duelEnCours ? APPEL_DUEL : APPEL)}</p>`,
   );
-  return enveloppe(duelEnCours ? "duel" : "rencontre", dedans);
+  return joindre([
+    ...teteDeLaCarte(r),
+    enveloppe(duelEnCours ? "duel" : "rencontre", dedans),
+  ]);
 }

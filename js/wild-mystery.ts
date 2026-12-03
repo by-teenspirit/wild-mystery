@@ -457,7 +457,7 @@ async function poserLesAnnexes(): Promise<void> {
  *
  *  SANS CONFIGURATION, RIEN NE CASSE : la promesse est rejetée, le
  *  module l'avale, et la bulle garde ce que le forum en dit. */
-async function poserLesFaitsDInfobulle(): Promise<void> {
+function poserLesFaitsDInfobulle(): void {
   poserLInfobulle({
     doc: document,
     demander: async (comptes) => {
@@ -1203,7 +1203,7 @@ desQueLeCorpsEstLa(() => {
   //  et ce module n'y ajoute que le palier et les badges. Lancée en
   //  dernier, et sans attendre : une bulle survolée dans la première
   //  seconde s'affiche courte et se complète ensuite.
-  poserLesFaitsDInfobulle().catch(() => {});
+  poserLesFaitsDInfobulle();
 
   //  L'accueil en dernier : il remplace un bloc déjà lisible, donc rien
   //  ne presse, et il ne doit pas retarder la barre.

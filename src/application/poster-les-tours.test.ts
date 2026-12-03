@@ -129,8 +129,16 @@ Deno.test("un tour part, et sort de la file", async () => {
     messageId: 90001,
   }]);
   assertEquals(file.restants.length, 0);
+  //  LE TITRE, LA PHRASE, PUIS L'ENCADRÉ — dans cet ordre.
   assert(
-    forum.vus[0].corps.startsWith('<div class="wm-combat wm-combat--tour">'),
+    forum.vus[0].corps.startsWith(
+      '<p class="wm-mj__titre">Combat avec un pokémon sauvage</p>',
+    ),
+    forum.vus[0].corps,
+  );
+  assert(
+    forum.vus[0].corps.indexOf('<div class="wm-combat wm-combat--tour">') >
+      forum.vus[0].corps.indexOf('<p class="wm-mj__dit">'),
     forum.vus[0].corps,
   );
 });

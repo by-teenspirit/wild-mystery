@@ -45,6 +45,7 @@
 
 import type { FouilleEnAttente } from "./ports.ts";
 import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
+import { annoncer } from "./annonce.ts";
 
 /** Les Pokédollars, écrits comme partout ailleurs : espace insécable
  *  fine avant le symbole, et pas de séparateur de milliers en dessous
@@ -67,6 +68,15 @@ function trouvaille(nom: string): string {
 const RAPPEL =
   "Le gain est inscrit au registre ; il arrive dans ton sac à la clôture du sujet.";
 
+/*  ── LA PHRASE D'ANNONCE, DANS SES MOTS ───────────────────────────
+    « @Jake Dalziel, malheureusement tu es revenu bredouille. » et
+    « @Jake Dalziel, tu as trouvé quelque chose au sol ! » — 3
+    décembre. Deux phrases pour cinq issues : le quoi est l'affaire de
+    l'encadré juste dessous, la phrase dit seulement si la fouille a
+    donné quelque chose. */
+const BREDOUILLE = "malheureusement tu es revenu bredouille.";
+const TROUVE = "tu as trouvé quelque chose au sol !";
+
 /** Le message d'une fouille. */
 export function redigerLaFouille(f: FouilleEnAttente): string {
   const zone = echapper(f.zone);
@@ -81,7 +91,10 @@ export function redigerLaFouille(f: FouilleEnAttente): string {
         '<p class="wm-combat__appel">Rien de perdu : la zone se refouille au ' +
           "message suivant.</p>",
       );
-      return enveloppe("fouille", dedans);
+      return joindre([
+        ...annoncer("fouille", BREDOUILLE),
+        enveloppe("fouille", dedans),
+      ]);
 
     case "pokedollars":
       dedans.push(
@@ -126,7 +139,10 @@ export function redigerLaFouille(f: FouilleEnAttente): string {
   }
 
   dedans.push(`<p class="wm-combat__appel">${RAPPEL}</p>`);
-  return enveloppe("fouille", dedans);
+  return joindre([
+    ...annoncer("fouille", TROUVE),
+    enveloppe("fouille", dedans),
+  ]);
 }
 
 /** Exporté pour le harnais et les tests : la liste des issues que ce

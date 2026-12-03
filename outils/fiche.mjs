@@ -46,6 +46,21 @@ const SPRITE = "https://raw.githubusercontent.com/PokeAPI/sprites/" +
   "bfb75391935310368065096fa08c51e8970bc43e/sprites/pokemon/" +
   "versions/generation-vii/ultra-sun-ultra-moon/133.gif";
 
+/*  ── DEUX IMAGES AUX PROPORTIONS OPPOSÉES ──────────────────────────
+
+    Un décor qui ne montre que des images carrées ne peut rien dire
+    d'un cadre carré : c'est exactement comme ça que le vide sous la
+    trainer card de Xaden a tenu jusqu'au 3 décembre.
+
+    Elles sont écrites ici en `data:` et pas prises sur le réseau,
+    pour que `naturalWidth` soit connu sans attendre personne. 54 × 30
+    pour la trainer card — PAYSAGE, le cas qui cassait — et 20 × 32
+    pour l'avatar, qui garde ses proportions. */
+const PAYSAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADYAAAAeCAIAAADo2HrRA" +
+  "AAAMklEQVR42u3OMQ0AAAgDsJlBC+IwjQkOjiYV0EzXc1FUVFRUVFRUVFRUVFRUVFRUVLy3VTgbZ8kQhOIAAAAASUVORK5CYII=";
+const PORTRAIT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAgCAIAAACdAM/hA" +
+  "AAAIElEQVR42mNwa5lDNmIY1TyqeVTzqOZRzaOaRzXTQjMAKIx/LmdV1qwAAAAASUVORK5CYII=";
+
 /*  UNE FICHE ÉCRITE. Assez remplie pour que chaque bloc ait quelque
     chose à montrer, pas assez pour qu'on lise un roman. */
 const REMPLIE = {
@@ -53,7 +68,7 @@ const REMPLIE = {
   nom: "Erin Kavanagh",
   sousTitre: "elle court encore",
   tw: "incendie, brûlures, deuil",
-  avatar: "",
+  avatar: PORTRAIT,
   identite: {
     ...ficheVide().identite,
     surnom: "Rin",
@@ -87,6 +102,8 @@ const REMPLIE = {
     "j-age": "25",
     "j-avatar": "Florence Pugh",
     "j-credit-avatar": "@quelquun",
+    "j-tcard": PAYSAGE,
+    "j-credit-tcard": "@moonlightsdream",
   },
 };
 
@@ -134,7 +151,9 @@ async function lesDeuxNumeros(p) {
   });
 
   let rate = 0;
-  for (const [quoi, m, nombre] of [["l'espèce", vu.espece, "133"], ["le talent", vu.talent, "27"]]) {
+  for (
+    const [quoi, m, nombre] of [["l'espèce", vu.espece, "133"], ["le talent", vu.talent, "27"]]
+  ) {
     if (m.absent !== undefined) {
       console.log(`  ✗ ${quoi} : ${m.absent} n'est pas dans la page`);
       rate++;
@@ -171,10 +190,75 @@ async function lesDeuxNumeros(p) {
   console.log("  ✓ Évoli (#133) et Échauffement (#27) : numéro derrière le nom, même ligne");
 }
 
+/*  ── LE CADRE CARRÉ EST REMPLI, PAS SEULEMENT CARRÉ ────────────────
+
+    « Si l'image fait pas toute la hauteur, ça remplit pas le contenu.
+    Il faudrait que ça remplisse le contenu. » — 3 décembre.
+
+    On mesure les deux choses qui faisaient le défaut : le cadre est
+    carré, ET l'image le couvre entièrement. Le décor donne une image
+    PAYSAGE, donc une image laissée à sa hauteur naturelle échoue
+    forcément ici. On vérifie aussi que l'image est bien recadrée et
+    non déformée : `object-fit: cover`. */
+async function leCadreCarreEstRempli(p, ou) {
+  const vu = await p.evaluate(() => {
+    const cadre = document.querySelector(".wmf__tcard .wmf__cadre--carre");
+    if (cadre === null) return { absent: true };
+    const img = cadre.querySelector("img");
+    if (img === null) return { sansImage: true };
+    const c = cadre.getBoundingClientRect();
+    const i = img.getBoundingClientRect();
+    return {
+      cadre: [Math.round(c.width), Math.round(c.height)],
+      image: [Math.round(i.width), Math.round(i.height)],
+      proportionSource: img.naturalWidth / img.naturalHeight,
+      recadre: getComputedStyle(img).objectFit,
+    };
+  });
+
+  const dit = [];
+  if (vu.absent === true || vu.sansImage === true) {
+    dit.push("le cadre carré de la trainer card n'est pas dans la page, ou n'a pas d'image");
+  } else {
+    if (Math.abs(vu.cadre[0] - vu.cadre[1]) > 1) {
+      dit.push(`le cadre n'est pas carré : ${vu.cadre.join(" × ")}`);
+    }
+    //  « REMPLIR » SE MESURE : l'image couvre le cadre dans les deux
+    //  sens, à un pixel d'arrondi près.
+    if (vu.image[0] < vu.cadre[0] - 1 || vu.image[1] < vu.cadre[1] - 1) {
+      dit.push(
+        `l'image ne remplit pas le cadre : image ${vu.image.join(" × ")} ` +
+          `dans un cadre ${vu.cadre.join(" × ")}`,
+      );
+    }
+    if (vu.recadre !== "cover") {
+      dit.push(`l'image est en « ${vu.recadre} » et pas « cover » : elle se déformerait`);
+    }
+    //  ET LE DÉCOR DOIT RESTER PAYSAGE, sinon le contrôle ne prouve
+    //  plus rien — c'est la raison pour laquelle il ne disait rien.
+    if (!(vu.proportionSource > 1.2)) {
+      dit.push("l'image du décor n'est plus paysage : ce contrôle ne prouverait plus rien");
+    }
+  }
+
+  if (dit.length > 0) {
+    for (const l of dit) console.log(`  ✗ ${ou} : ${l}`);
+    await p.close();
+    await nav.close();
+    Deno.exit(1);
+  }
+  console.log(`  ✓ ${ou} : le cadre carré est carré et l'image le remplit (cover)`);
+}
+
 function page(fiche, large) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;1,400&display=swap">
 <style>${CSS}
+  /*  LA RÈGLE DE MODERNBB, celle qu'on oublie. Relevée dans sa
+      feuille : toute image d'un message est ramenée à sa hauteur
+      naturelle, « important » compris. Sans cette ligne, le harnais
+      juge une page que personne ne voit. */
+  .faux-message img { height: auto !important; }
   body { margin: 0; background: var(--wm-fond-page, #eecfb5); padding: ${large ? 40 : 8}px }
   .faux-message {
     box-sizing: border-box; margin: 0 auto;
@@ -210,6 +294,12 @@ for (const [nom, fiche, large] of CAS) {
   const taille = (await Deno.stat(chemin)).size;
   console.log(`  apercu-fiche-${nom}.png — ${Math.round(taille / 1024)} Ko`);
   if (nom === "remplie") await lesDeuxNumeros(p);
+  //  SUR ÉCRAN ET SUR TÉLÉPHONE : la règle de la hauteur n'est pas la
+  //  même aux deux largeurs, et c'est là que ce genre de défaut se
+  //  cache.
+  if (nom === "remplie" || nom === "remplie-mobile") {
+    await leCadreCarreEstRempli(p, large ? "sur un écran" : "à 390 px");
+  }
   await p.close();
 }
 await nav.close();

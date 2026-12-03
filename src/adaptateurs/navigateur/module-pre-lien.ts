@@ -54,7 +54,6 @@ import {
   lirePreLien,
   type Modele,
   type Moment,
-  type Personne,
   personneVide,
   type PreLien,
   preLienVide,

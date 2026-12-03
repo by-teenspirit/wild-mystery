@@ -119,6 +119,15 @@ MANQUANTS = [
         "      #  ça : il faut un moteur qui résolve `:has` et rende une\n"
         "      #  rotation.",
     ),
+    (
+        "previsualisation",
+        "La prévisualisation et la revue",
+        "Ce qu'on habille là n'est pas à nous : Forumactif sert la\n"
+        "      #  prévisualisation et la revue depuis deux gabarits qu'on ne\n"
+        "      #  modifie pas. Le seul contrôle honnête est de monter le\n"
+        "      #  balisage relevé, avec les règles de ModernBB par-dessus, et\n"
+        "      #  de mesurer.",
+    ),
 ]
 
 ancre = """      - name: La carte dresseur

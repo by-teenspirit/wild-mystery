@@ -1827,8 +1827,24 @@
   aspect-ratio: 1;
 }
 
+/*  ── ET `!important`, PARCE QUE `height: 100%` ÉTAIT MORTE ─────────
+
+    « Si l'image fait pas toute la hauteur, ça remplit pas le contenu.
+    Il faudrait que ça remplisse le contenu, même si c'est moins
+    large. » — 3 décembre, sur la trainer card de Xaden.
+
+    Le gif de son message est PAYSAGE. `height: 100%` aurait suffi,
+    mais ModernBB force `height: auto !important` sur toute image d'un
+    message : l'image tombait donc à sa hauteur naturelle, 200 de
+    large sur une centaine de haut, et le cadre carré gardait son
+    carré avec du vide dessous. La même règle a déjà coûté la case du
+    pokédex et le sprite d'une case d'équipe ; c'est la troisième fois
+    et la dernière, parce que le harnais la rejoue maintenant.
+
+    `cover` plutôt que `contain` : elle demande que ça REMPLISSE. Un
+    gif paysage y perd ses bords, jamais ses proportions. */
 #modernbb .wmf__cadre--carre > img {
-  height: 100%;
+  height: 100% !important;
   object-fit: cover;
 }
 

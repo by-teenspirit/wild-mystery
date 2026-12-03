@@ -637,3 +637,193 @@
   border: 1px solid var(--wm-fond-douce);
   border-radius: 8px;
 }
+
+/*  ══════════════════════════════════════════════════════════════════
+    § 17 · LA PRÉVISUALISATION ET LA REVUE DU SUJET, 3 DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════
+
+    « Prévisualisation & revue du sujet : améliore visuellement la
+    page, notamment il manque le fond blanc, le titre n'est pas à la
+    bonne typo + bonne couleur. Les arrondis. »
+
+    ── RELEVÉ SUR `/post?t=1020&mode=reply`, CONNECTÉ ──────────────────
+
+        form
+          div#preview.post.row2                 « Prévisualisation »
+            div.inner > span.corners-top
+              div.postbody > div.h3 + div.content
+          hr
+          div#postingbox.panel                  (§ 9, déjà habillé)
+          div.panel.row2 > div.inner
+            fieldset.submit-buttons
+          div.h3.forum-hideable                 « Options » (§ 7)
+          div.panel.row3 > div.inner
+        form[name=jumpbox]                      (38 § 4)
+        div.h3                                  « Revue du sujet »
+        div.post.row1 × n
+          a[name] + div.postbody
+            h3 (vide) + p.author + div.content
+
+    ── POURQUOI `:not([class*="post--"])` ET PAS `#preview` ────────────
+
+    Les deux blocs à habiller sont `div.post` : celui de la
+    prévisualisation et chacun des messages de la revue. Mais un
+    message d'un VRAI sujet est aussi un `div.post`, et il est déjà une
+    carte depuis le § 1 de `05` — par `[class*="post--"]`, la classe
+    que ModernBB ne pose qu'avec un numéro de message derrière.
+
+    Les visés ici sont donc exactement les `div.post` SANS numéro :
+    ceux qui ne sont pas des messages publiés. Un seul sélecteur pour
+    les deux, et aucun risque de repeindre un message par-dessus la
+    règle de `05`.
+
+    ── LE FOND MANQUAIT PARCE QUE `.row1` N'EST PAS UN `li` ───────────
+
+    C'est le piège du 59 pour la QUATRIÈME fois, et il se dit en une
+    ligne : `02` donne leur surface aux lignes `li.row1`/`li.row2`, et
+    ces blocs-ci sont des `div`. ModernBB leur peint `#f8f8f8` en dur
+    dans les deux thèmes — un blanc cassé qui passait pour « pas de
+    fond » sur le fond beige de la page, et qui en thème sombre aurait
+    donné du texte clair sur du blanc. */
+#modernbb div.post:not([class*="post--"]) {
+  margin: 0 0 var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/*  LE `#444` DE MODERNBB SUR CHAQUE DESCENDANT. Même raison et même
+    forme qu'au § 1 de `05` : `:where()` ne pèse rien, donc les règles
+    de couleur qui suivent gardent la main. */
+#modernbb div.post:not([class*="post--"]) :where(p, div, span, strong, em, b, i, dd, dt, li, h2, h3) {
+  color: inherit;
+}
+
+/*  L'ENVELOPPE DE MODERNBB NE REMBOURRE PLUS : le bloc le fait. Et les
+    deux `span.corners-*` sont des coins en images d'une époque où le
+    CSS n'avait pas de rayon — ils n'ont rien à occuper. */
+#modernbb div.post:not([class*="post--"]) > .inner {
+  padding: 0;
+  background: none;
+}
+
+#modernbb div.post:not([class*="post--"]) .corners-top,
+#modernbb div.post:not([class*="post--"]) .corners-bottom {
+  display: none;
+}
+
+/*  LES 211 PX RÉSERVÉS À DROITE, une fois de plus. `.postbody` les
+    garde de ModernBB pour une colonne de profil posée à droite, que
+    ni la prévisualisation ni la revue n'ont. */
+#modernbb div.post:not([class*="post--"]) .postbody {
+  margin-right: 0;
+}
+
+/*  LE `h3` VIDE DE LA REVUE occupe une ligne et demie pour rien :
+    ModernBB le sert toujours, avec le titre du message dedans quand il
+    y en a un. Sur une réponse, il n'y en a pas. */
+#modernbb div.post:not([class*="post--"]) .postbody > h3:empty {
+  display: none;
+}
+
+/*  ── LES TITRES : LA MÊME ÉTIQUETTE QUE PARTOUT ─────────────────────
+
+    « Le titre n'est pas à la bonne typo + bonne couleur. » Celle du
+    forum, c'est l'étiquette en capitales de `texte-doux` — celle de
+    « POSTER UNE RÉPONSE » juste en dessous (§ 9), de « MODÉRATEURS »,
+    des règles d'un forum, du bas d'une page de forum. ModernBB servait
+    « Prévisualisation » et « Revue du sujet » en gras `#444` avec son
+    trait bleu, c'est-à-dire ni l'un ni l'autre.
+
+    `#main-content > .h3` VISE LE TITRE NU DE LA REVUE : il est posé
+    directement dans la colonne, hors de tout panneau, et c'est le seul
+    `.h3` dans ce cas. `.forum-hideable` garde le sien (§ 7) : lui est
+    un bouton. */
+#modernbb div.post:not([class*="post--"]) .h3,
+#modernbb #main-content > .h3:not(.forum-hideable) {
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+/*  Le titre de la revue respire au-dessus de sa pile : il arrive après
+    le sélecteur de forum, donc après une respiration déjà. */
+#modernbb #main-content > .h3:not(.forum-hideable) {
+  margin-top: var(--wm-espace-18, 18px);
+}
+
+/*  LA LIGNE D'AUTEUR D'UN MESSAGE DE LA REVUE est une mention de
+    service : qui, quand. Elle se lit en pâle et en petit, comme la
+    date d'un message dans un sujet.
+
+    LA COULEUR DU GROUPE RESTE, elle : Forumactif la pose en style en
+    ligne sur le `span.usr_grp_clr`, et c'est la seule chose dans cette
+    ligne qui porte une information. */
+#modernbb div.post:not([class*="post--"]) p.author {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  margin: 0 0 var(--wm-espace-10, 10px);
+  padding-bottom: var(--wm-espace-10, 10px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  L'ICÔNE DE CIBLE QUE MODERNBB POSE DEVANT L'AUTEUR : une flèche de
+    1999 sur fond gris, à côté d'un nom. Elle ne dit rien que la ligne
+    ne dise déjà. */
+#modernbb div.post:not([class*="post--"]) p.author > img:first-child {
+  display: none;
+}
+
+/*  LE PANNEAU DES BOUTONS ET CELUI DES OPTIONS prennent la surface du
+    formulaire. Sans eux, « Prévisualiser · Brouillon · Envoyer »
+    flottent sur le fond de page — le défaut exact que le § 9 a corrigé
+    pour la boîte de rédaction et qui est resté sur ses deux voisins.
+
+    ON LES NOMME PAR CE QU'ILS CONTIENNENT, pas par `row2` et `row3` :
+    ces deux-là sont des numéros de ligne hérités de phpBB, ils ne
+    disent rien et ils se décalent dès que Forumactif insère un
+    panneau. Le premier est celui qui porte les boutons d'envoi, le
+    second est celui qui suit le titre repliable « Options ». */
+#modernbb #main-content > form .panel:has(fieldset.submit-buttons),
+#modernbb #main-content > form .h3.forum-hideable + .panel {
+  margin: var(--wm-espace-12, 12px) 0;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb #main-content > form .panel:has(fieldset.submit-buttons) > .inner,
+#modernbb #main-content > form .h3.forum-hideable + .panel > .inner {
+  padding: 0;
+  background: none;
+}
+
+/*  Le `fieldset` d'époque de ModernBB, encore : une boîte grise dans
+    une carte qui en est déjà une. Même raison qu'au § 9 pour
+    `#postingbox`, et le même remède. */
+#modernbb #main-content > form .panel:has(fieldset.submit-buttons) fieldset,
+#modernbb #main-content > form .h3.forum-hideable + .panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/*  LE `<hr>` ENTRE LA PRÉVISUALISATION ET LE FORMULAIRE : deux cartes
+    séparées par leur écart n'ont pas besoin d'un trait entre elles. */
+#modernbb #main-content > form > hr {
+  display: none;
+}
