@@ -414,6 +414,179 @@ def poser(carte, par_lieu, etiquettes, par_nom, trous):
     return changes
 
 
+# ── OÙ S'ÉCRIT LE NOM D'UNE VILLE ───────────────────────────────────
+#
+#  « veille à ce que les noms des zones sauvages ne chevauchent pas
+#  les noms des villes. » — 3 décembre.
+#
+#  LE MODULE SAIT DÉJÀ LE FAIRE, et son commentaire le dit : « le nom
+#  n'est pas forcément sur le lieu […] `data/carte.json` porte une
+#  position écartée pour chacune ». C'était vrai avant le 1er
+#  décembre. Le relevé de Figma a réécrit le fichier, la clé
+#  `etiquette` a disparu avec, et personne ne l'a vu parce que le
+#  module retombe sans bruit sur l'ancre. Phenacit s'écrivait depuis
+#  par-dessus Oasis Perdue, Pyrite par-dessus Libra Échoué, Île
+#  Ténèbra par-dessus Volcan Sombre.
+#
+#  ── ON NE DÉPLACE QUE LES VILLES ────────────────────────────────
+#
+#  « le nom doit s'écrire là où elle l'a écrit » : les étiquettes des
+#  zones viennent de sa planche, elles sont posées, on n'y touche pas.
+#  Les villes, elles, n'ont pas d'étiquette dans la planche — l'outil
+#  le dit plus haut — donc leur nom est à nous. L'ÉPINGLE NE BOUGE
+#  JAMAIS : c'est `ancre` qui la pose, et « tu avais bien posé les
+#  villes ».
+#
+#  ── LA LARGEUR EST ESTIMÉE, ET C'EST ASSUMÉ ─────────────────────
+#
+#  La vraie mesure demanderait Nunito Sans dans un navigateur, et le
+#  conteneur ne l'a pas. On estime donc, par classes de caractères,
+#  PUIS on marge : une estimation trop large écarte un nom qui aurait
+#  tenu, une estimation trop juste laisse deux noms se toucher. Des
+#  deux, la seconde est la faute. La photo du harnais tranche.
+
+#: Les classes de largeur de Nunito Sans Bold à 13 px, en unités de la
+#: grille de mille — la carte est un viewBox 1000 × 1000, donc une
+#: unité vaut un pixel de fonte.
+ETROITS = "iljtfrI.,;:'!|()[] "
+LARGES = "mwMW"
+
+
+def largeur_du_nom(nom):
+    """Combien d'unités ce nom prend, à l'oeil de la fonte."""
+    large = 0.0
+    for c in nom:
+        if c in ETROITS:
+            large += 4.0
+        elif c in LARGES:
+            large += 11.0
+        elif c.isupper():
+            large += 9.0
+        else:
+            large += 7.3
+    return large
+
+
+#: La marge autour d'une étiquette. Elle paie l'estimation ci-dessus
+#: ET l'air qu'il faut entre deux mots pour qu'on les lise comme deux.
+MARGE = 7
+
+#: La même, en hauteur. ELLE N'EST PAS DÉCORATIVE : sans elle, deux
+#: boîtes qui se suivent d'un pixel passent le test et se touchent à
+#: l'écran — « Samaragd » posé sur « Montagnes Embrumées », « Volcan
+#: Sombre » sur « Île Ténèbra ». Deux lignes de 13 px qui se frôlent
+#: se lisent comme une bouillie.
+MARGE_HAUTE = 6
+
+#: Ce que le module ajoute sous une épingle et sous un contour. On
+#: raisonne ici sur la boîte RÉELLE du texte, donc il faut le reprendre.
+SOUS_EPINGLE = 26
+SOUS_CONTOUR = 4
+
+#: La hauteur d'une ligne de 13 px, boîte comprise.
+HAUTEUR = 15
+
+
+def boite(x, y, nom, epingle):
+    """La boîte du texte, telle que le module la dessine."""
+    demi = largeur_du_nom(nom) / 2 + MARGE
+    base = y + (SOUS_EPINGLE if epingle else SOUS_CONTOUR)
+    return (
+        x - demi,
+        base - HAUTEUR + 3 - MARGE_HAUTE,
+        x + demi,
+        base + 3 + MARGE_HAUTE,
+    )
+
+
+def se_touchent(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+#: Les places essayées pour le nom d'une ville, DANS CET ORDRE. La
+#: première est celle d'aujourd'hui : une ville qui ne gêne personne
+#: ne reçoit pas de clé `etiquette`, et le fichier reste lisible.
+PLACES = [
+    (0, 0),
+    (0, 16),
+    (0, -40),
+    (0, -54),
+    (0, 32),
+    (-46, -8),
+    (46, -8),
+    (-46, 16),
+    (46, 16),
+    (-46, -40),
+    (46, -40),
+    (0, 48),
+    (-70, 0),
+    (70, 0),
+]
+
+
+def ecarter_les_noms(carte):
+    """Pose une `etiquette` sur les villes dont le nom en chevauchait
+    un autre, et rend la liste de celles qui ont bougé.
+
+    LES ZONES D'ABORD, TOUTES : leurs boîtes sont des obstacles fixes,
+    jamais des candidates. Les villes ensuite, dans l'ordre du fichier,
+    chacune contre tout ce qui est déjà posé — un ordre stable, sinon
+    `--verifier` ne vaudrait rien.
+    """
+    posees = []
+    villes = []
+    for lieu in carte["lieux"]:
+        lieu.pop("etiquette", None)
+        a = lieu["ancre"]
+        if lieu.get("forme"):
+            posees.append(boite(a["x"], a["y"], lieu["nom"], False))
+        else:
+            villes.append(lieu)
+
+    bouges = []
+    for lieu in villes:
+        a = lieu["ancre"]
+        for dx, dy in PLACES:
+            x, y = a["x"] + dx, a["y"] + dy
+            b = boite(x, y, lieu["nom"], True)
+            if b[0] < 2 or b[2] > 998 or b[1] < 2 or b[3] > 998:
+                continue
+            if any(se_touchent(b, p) for p in posees):
+                continue
+            posees.append(b)
+            if (dx, dy) != (0, 0):
+                lieu["etiquette"] = {"x": x, "y": y}
+                bouges.append(f"{lieu['nom']} ({dx:+d}, {dy:+d})")
+            break
+        else:
+            #  AUCUNE PLACE LIBRE : on garde la sienne plutôt que de
+            #  l'envoyer n'importe où. Le nom se chevauchera, et la
+            #  ligne imprimée plus bas le dira — un silence serait pire.
+            posees.append(boite(a["x"], a["y"], lieu["nom"], True))
+            bouges.append(f"{lieu['nom']} : AUCUNE PLACE LIBRE")
+    return bouges
+
+
+def noms_qui_se_touchent(carte):
+    """Les paires de noms qui se chevauchent encore, après écartement.
+
+    C'EST LE TEST DE `ecarter_les_noms`, et il tourne à chaque
+    `--verifier`. Un placeur qu'on croit sur parole finit par laisser
+    passer la paire du jour où une ville a changé de nom — et
+    personne ne relit une carte entière.
+    """
+    boites = []
+    for lieu in carte["lieux"]:
+        ou = lieu.get("etiquette", lieu["ancre"])
+        boites.append((lieu["nom"], boite(ou["x"], ou["y"], lieu["nom"], not lieu.get("forme"))))
+    touches = []
+    for i, (na, a) in enumerate(boites):
+        for nb, b in boites[i + 1:]:
+            if se_touchent(a, b):
+                touches.append(f"{na} / {nb}")
+    return touches
+
+
 def apercu(carte):
     """Un SVG de contrôle : les contours seuls, sur la peinture."""
     out = [
@@ -428,12 +601,17 @@ def apercu(carte):
             f'<path d="{lieu["forme"]}" fill="#fdf6e8" fill-opacity="0.18" '
             f'stroke="#b4543a" stroke-width="2.5" stroke-linejoin="round"/>'
         )
+    #  LE NOM EST DESSINÉ LÀ OÙ LE MODULE L'ÉCRIT, décalage compris :
+    #  un aperçu qui poserait tous les noms sur l'ancre ne montrerait
+    #  justement pas ce qu'`ecarter_les_noms` vient de corriger.
     for lieu in carte["lieux"]:
         a = lieu["ancre"]
+        ou = lieu.get("etiquette", a)
+        bas = ou["y"] + (SOUS_CONTOUR if lieu.get("forme") else SOUS_EPINGLE)
         out.append(
             f'<circle cx="{a["x"]}" cy="{a["y"]}" r="4" fill="#b4543a"/>'
-            f'<text x="{a["x"]}" y="{a["y"] - 8}" font-family="sans-serif" '
-            f'font-size="13" text-anchor="middle" fill="#fdf6e8" '
+            f'<text x="{ou["x"]}" y="{bas}" font-family="sans-serif" '
+            f'font-size="13" font-weight="700" text-anchor="middle" fill="#fdf6e8" '
             f'paint-order="stroke" stroke="#33261d" stroke-width="3">'
             f'{lieu["nom"]}</text>'
         )
@@ -445,13 +623,20 @@ def main():
     carte, par_lieu, etiquettes, par_nom, trous = construire()
     avant = json.dumps(carte, ensure_ascii=False, indent=1)
     changes = poser(carte, par_lieu, etiquettes, par_nom, trous)
+    bouges = ecarter_les_noms(carte)
     texte = json.dumps(carte, ensure_ascii=False, indent=1) + "\n"
 
     if "--verifier" in sys.argv:
         if CARTE.read_text(encoding="utf-8") != texte:
             print("data/carte.json n'est pas à jour : python3 outils/carte-zones.py")
             raise SystemExit(1)
+        touches = noms_qui_se_touchent(carte)
+        if touches:
+            for t in touches:
+                print(f"   deux noms se chevauchent : {t}")
+            raise SystemExit(1)
         print(f"   carte : {len(par_lieu)} zones, d'accord avec le tracé de Figma")
+        print(f"   noms : {len(carte['lieux'])} étiquettes, aucune n'en touche une autre")
         return
 
     CARTE.write_text(texte, encoding="utf-8")
@@ -460,6 +645,8 @@ def main():
         print(f"   aperçu : {APERCU}")
     for ou, creux in sorted(trous.items()):
         print(f"   trou : {', '.join(creux)} dans {ou}")
+    for b in bouges:
+        print(f"   nom écarté : {b}")
     print(f"   carte : {len(par_lieu)} zones posées, {len(changes)} changée(s)")
     if avant == texte:
         print("   (rien n'a bougé)")

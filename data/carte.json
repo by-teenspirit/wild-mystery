@@ -282,6 +282,10 @@
    "ancre": {
     "x": 800,
     "y": 545
+   },
+   "etiquette": {
+    "x": 800,
+    "y": 561
    }
   },
   {
@@ -304,6 +308,10 @@
    "ancre": {
     "x": 650,
     "y": 455
+   },
+   "etiquette": {
+    "x": 650,
+    "y": 471
    }
   },
   {
@@ -315,6 +323,10 @@
    "ancre": {
     "x": 800,
     "y": 430
+   },
+   "etiquette": {
+    "x": 800,
+    "y": 446
    }
   },
   {
@@ -337,6 +349,10 @@
    "ancre": {
     "x": 270,
     "y": 200
+   },
+   "etiquette": {
+    "x": 224,
+    "y": 160
    }
   },
   {
@@ -349,7 +365,11 @@
     "x": 850,
     "y": 905
    },
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/ile-tenebra.jpg"
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/ile-tenebra.jpg",
+   "etiquette": {
+    "x": 850,
+    "y": 921
+   }
   }
  ],
  "_mer": "ÉCRIT PAR `outils/carte-mer.py`. Les bandes vont de la PLUS PROCHE de la côte à la plus lointaine ; le module les peint dans l'ordre inverse, la plus lointaine d'abord, pour qu'elles s'emboîtent.",
