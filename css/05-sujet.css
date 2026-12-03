@@ -980,22 +980,19 @@
 }
 
 /*  L'ESPÈCE SOUS LE SURNOM, et l'état en dessous. `nomDuSprite` les
-    colle sur une ligne pour le `alt` ; la bulle a de la place. */
-#modernbb .wm-infobulle__espece {
-  display: block;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-legende, 10.5px);
-}
+    colle sur une ligne pour le `alt` ; la bulle a de la place.
 
-#modernbb .wm-infobulle__etat {
-  display: block;
-  margin-top: var(--wm-espace-4, 4px);
-  color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
-  text-transform: uppercase;
-}
+    ── LES DEUX RÈGLES SONT PARTIES AU § 11 DE `13` ──────────────────
+
+    Elles étaient écrites ici, avec les couleurs d'un fond pâle —
+    `texte-doux` et `accent-terre`. Mais `.wm-infobulle` est un
+    composant PARTAGÉ : sa base est dans `13`, et elle pose un fond
+    vert ou violet avec du texte clair. Du brun sur du vert donne
+    1,08:1, mesuré par le harnais du profil le 3 décembre.
+
+    C'est la collision de classes du `wm-annonce__titre` de la
+    veille, et le remède est le même : un composant, un endroit. Les
+    deux règles vivent maintenant à côté du fond qu'elles habillent. */
 
 @media (prefers-reduced-motion: reduce) {
   #modernbb .wm-profil__case .wm-infobulle {
