@@ -1,0 +1,169 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/navigateur/evolutions.ts
+//
+//  QUI PEUT ÉVOLUER, ET PAR QUOI.
+//
+//  « Dans le dashboard, afficher aussi les pokémons que l'on peut faire
+//  évoluer (via des niveaux seulement). Les pokémons que l'on peut
+//  évoluer par pierre, ça affiche dans le sac, quand on veut
+//  l'utiliser, quels pokémons sont aptes. » — 3 décembre 2026.
+//
+//  ── DEUX QUESTIONS, ET ELLES NE SE POSENT PAS AU MÊME ENDROIT ───────
+//
+//  « QUI EST PRÊT ? » se pose devant son équipe, sans rien avoir en
+//  main : c'est le tableau de bord. La réponse ne dépend que du niveau.
+//
+//  « QUI PEUT S'EN SERVIR ? » se pose une pierre à la main, dans le
+//  sac. La réponse dépend de l'objet, et pas du niveau.
+//
+//  Les mettre au même endroit obligerait à lire une liste pour en
+//  trouver l'autre. Deux fonctions, donc, et une seule lecture du
+//  fichier.
+//
+//  ── CE QUI N'EST PAS ICI, ET POURQUOI ───────────────────────────────
+//
+//  LES TROIS AUTRES FAÇONS D'ÉVOLUER NE SE MONTRENT PAS. `bonheur`
+//  demande cinq étoiles PUIS un niveau de plus, `attaque` demande de
+//  connaître une capacité PUIS un niveau de plus, et `special` n'est
+//  « pas automatisable — le staff tranche ». Annoncer « prêt » à
+//  quelqu'un dont le staff décidera autrement serait une promesse, et
+//  Callista a demandé les niveaux « seulement ».
+//
+//  ET CE N'EST PAS LA PERMISSION. Ce module décide de ce qu'on
+//  AFFICHE ; c'est la relève qui relit le fichier, le niveau, le sac
+//  et les étoiles avant de faire quoi que ce soit (0063, et le bloc
+//  `evoluer` de `domaine/action.ts`). Un joueur qui taperait le bloc à
+//  la main n'y gagnerait rien.
+// ════════════════════════════════════════════════════════════════════
+
+/** Une évolution possible, telle que `data/evolutions.json` la porte. */
+export interface Evolution {
+  /** L'espèce d'arrivée. */
+  readonly vers: number;
+  readonly nom: string;
+  readonly par: "niveau" | "bonheur" | "objet" | "attaque" | "special";
+  /** Le niveau à atteindre, pour `par: "niveau"`. */
+  readonly niveau?: number;
+  /** L'objet à utiliser, pour `par: "objet"`. `null` s'il n'est pas au
+   *  catalogue — et alors on ne peut pas le proposer dans le sac. */
+  readonly objetId?: number | null;
+}
+
+export type CarteDesEvolutions = ReadonlyMap<number, readonly Evolution[]>;
+
+const PAR = ["niveau", "bonheur", "objet", "attaque", "special"] as const;
+
+/** Lit `data/evolutions.json`.
+ *
+ *  ON NE FAIT PAS CONFIANCE À LA FORME, comme pour le répertoire : le
+ *  fichier traverse le réseau et un `JSON.parse`, et une page qui
+ *  planterait sur une clé manquante perdrait tout le carnet pour un
+ *  bloc d'agrément. Une forme inattendue rend une carte vide, et les
+ *  deux blocs ne paraissent pas. */
+export function lireLesEvolutions(brut: unknown): CarteDesEvolutions {
+  const carte = new Map<number, readonly Evolution[]>();
+  const o = typeof brut === "object" && brut !== null
+    ? (brut as Record<string, unknown>).evolutions
+    : null;
+  if (typeof o !== "object" || o === null) return carte;
+  for (const [cle, valeur] of Object.entries(o as Record<string, unknown>)) {
+    const de = Number(cle);
+    if (!Number.isInteger(de) || de <= 0 || !Array.isArray(valeur)) continue;
+    const liste: Evolution[] = [];
+    for (const e of valeur) {
+      if (typeof e !== "object" || e === null) continue;
+      const r = e as Record<string, unknown>;
+      const vers = typeof r.vers === "number" ? r.vers : 0;
+      const par = typeof r.par === "string" && (PAR as readonly string[]).includes(r.par)
+        ? r.par as Evolution["par"]
+        : null;
+      if (vers <= 0 || par === null) continue;
+      liste.push({
+        vers,
+        nom: typeof r.nom === "string" ? r.nom : "",
+        par,
+        ...(typeof r.niveau === "number" ? { niveau: r.niveau } : {}),
+        ...(typeof r.objetId === "number" ? { objetId: r.objetId } : {}),
+      });
+    }
+    if (liste.length > 0) carte.set(de, liste);
+  }
+  return carte;
+}
+
+/** Ce qu'un pokémon doit porter pour qu'on sache s'il est prêt. */
+export interface BeteQuiPeutEvoluer {
+  readonly especeId: number;
+  readonly niveau: number;
+  /** Un pokémon obscur n'évolue pas : sa jauge est une conscience, et
+   *  c'est la purification qui l'attend, pas une forme de plus. */
+  readonly obscur?: boolean;
+}
+
+/** Une bête et les formes qu'elle peut prendre tout de suite. */
+export interface PretAEvoluer<T> {
+  readonly bete: T;
+  readonly formes: readonly Evolution[];
+}
+
+/** Qui, dans cette liste, a déjà le niveau qu'il faut.
+ *
+ *  LE NIVEAU SEULEMENT, comme demandé. Une espèce peut avoir plusieurs
+ *  formes d'arrivée — Évoli en a huit, Débugant trois — et on les rend
+ *  TOUTES : « si le pokémon a plusieurs formes d'évolution possible,
+ *  elles sont laissées à votre choix sur WM ». Choisir pour le joueur
+ *  une forme qu'il garde pour toujours n'est pas à nous.
+ *
+ *  UN SEUIL ABSENT N'EST PAS UN SEUIL DE ZÉRO : une entrée
+ *  `par: "niveau"` sans `niveau` est écartée plutôt que déclarée
+ *  atteinte par tout le monde. */
+export function pretsAEvoluer<T extends BeteQuiPeutEvoluer>(
+  betes: readonly T[],
+  carte: CarteDesEvolutions,
+): PretAEvoluer<T>[] {
+  const sortie: PretAEvoluer<T>[] = [];
+  for (const bete of betes) {
+    if (bete.obscur === true) continue;
+    const formes = (carte.get(bete.especeId) ?? []).filter((e) =>
+      e.par === "niveau" && typeof e.niveau === "number" && bete.niveau >= e.niveau
+    );
+    if (formes.length > 0) sortie.push({ bete, formes });
+  }
+  return sortie;
+}
+
+/** Qui peut se servir de CET objet, tout de suite.
+ *
+ *  LA PIERRE DÉCIDE, PAS LE NIVEAU : une Pierre Feu transforme un
+ *  Caninos de niveau 5 comme un Caninos de niveau 60. C'est pour ça
+ *  que cette liste se lit dans le SAC, l'objet en main, et pas dans le
+ *  tableau de bord.
+ *
+ *  UN `objetId` NUL NE TROUVE PERSONNE : `data/evolutions.json` le met
+ *  à `null` quand l'objet n'est pas au catalogue, et un objet qu'on ne
+ *  possède pas ne se clique pas dans le sac. */
+export function aptesALObjet<T extends BeteQuiPeutEvoluer>(
+  objetId: number,
+  betes: readonly T[],
+  carte: CarteDesEvolutions,
+): PretAEvoluer<T>[] {
+  if (!Number.isInteger(objetId) || objetId <= 0) return [];
+  const sortie: PretAEvoluer<T>[] = [];
+  for (const bete of betes) {
+    if (bete.obscur === true) continue;
+    const formes = (carte.get(bete.especeId) ?? []).filter((e) =>
+      e.par === "objet" && e.objetId === objetId
+    );
+    if (formes.length > 0) sortie.push({ bete, formes });
+  }
+  return sortie;
+}
+
+/** « Herbizarre » ou « Aquali ou Pyroli ou Voltali » : les formes
+ *  d'arrivée en une phrase, pour la ligne d'une carte. */
+export function formesEnClair(formes: readonly Evolution[]): string {
+  const noms = formes.map((f) => f.nom.trim()).filter((n) => n !== "");
+  if (noms.length === 0) return "";
+  if (noms.length === 1) return noms[0];
+  return `${noms.slice(0, -1).join(", ")} ou ${noms[noms.length - 1]}`;
+}

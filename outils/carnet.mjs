@@ -7074,5 +7074,166 @@ const DEUX_MODELES = [
   await q.close();
 }
 
+// ════════════════════════════════════════════════════════════════════
+//  PRÊTS À ÉVOLUER, ET LA PIERRE DANS LE SAC
+// ════════════════════════════════════════════════════════════════════
+//
+//  « Dans le dashboard, afficher aussi les pokémons que l'on peut
+//  faire évoluer (via des niveaux seulement). Les pokémons que l'on
+//  peut évoluer par pierre, ça affiche dans le sac, quand on veut
+//  l'utiliser, quels pokémons sont aptes. » — 3 décembre.
+//
+//  LE DÉCOR EST À PART, et pas ajouté au carnet d'essai partagé :
+//  celui-ci sert à une trentaine de contrôles qui comptent des places
+//  d'équipe et des objets, et leur ajouter une bête de plus ferait
+//  rougir des essais qui n'ont rien à voir.
+//
+//  LES NUMÉROS SONT LES VRAIS, lus dans `data/evolutions.json` :
+//  Carapuce (7) évolue au niveau 16, Goupix (37) par Pierre Feu
+//  (990080), Pikachu (25) par Pierre Foudre (990082). Un décor aux
+//  numéros inventés passerait contre un fichier qui dit autre chose.
+console.log("\n── prêts à évoluer ──");
+{
+  const bete = (id, especeId, niveau, extra = {}) => ({
+    id,
+    especeId,
+    surnom: null,
+    niveau,
+    xp: 0,
+    sexe: "M",
+    obscur: false,
+    etoiles: null,
+    emplacement: "equipe",
+    boite: 0,
+    place: null,
+    captureLe: "2026-06-14T10:00:00Z",
+    captureDans: 34,
+    enPension: false,
+    ...extra,
+  });
+  const reponse = {
+    ...CARNET,
+    pokemon: [
+      //  PRÊT : Carapuce au niveau 20, seuil 16.
+      bete("e1", 7, 20, { place: 1 }),
+      //  PAS PRÊT : le même, au niveau 15.
+      bete("e2", 7, 15, { place: 2 }),
+      //  PAS PRÊT NON PLUS, et c'est l'autre moitié de la demande :
+      //  Goupix évolue par PIERRE, à n'importe quel niveau. Il n'a
+      //  rien à faire dans le tableau de bord.
+      bete("e3", 37, 40, { place: 3 }),
+      //  OBSCUR : il n'évolue pas, sa jauge est une conscience.
+      bete("e4", 7, 40, { place: 4, obscur: true, etoiles: 2 }),
+      //  EN PENSION : il n'est pas là.
+      bete("e5", 7, 40, { place: 5, enPension: true }),
+      //  EN BOÎTE : il évolue aussi, et c'est là qu'on l'oublie.
+      bete("e6", 25, 40, { emplacement: "boite", boite: 1, place: 1 }),
+    ],
+    sac: [
+      { objetId: 990080, quantite: 2 },
+      { objetId: 990082, quantite: 1 },
+      //  UNE SUPER BALL : elle ne fait évoluer personne, donc elle ne
+      //  doit porter AUCUNE phrase — ni « voici qui », ni « personne ».
+      { objetId: 990002, quantite: 5 },
+    ],
+  };
+  const { q } = await monter({ reponse });
+  await q.waitForTimeout(400);
+
+  const vu = await q.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-carnet-evolutions-bloc]");
+    return {
+      cache: bloc === null ? null : bloc.hidden,
+      lignes: [...document.querySelectorAll("[data-wm-carnet-evolutions] li")].map((li) => ({
+        nom: li.querySelector(".wm-carnet__pkmn-nom")?.textContent?.trim() ?? "",
+        niveau: li.querySelector(".wm-carnet__pkmn-niveau")?.textContent?.trim() ?? "",
+        vers: li.querySelector(".wm-carnet__pkmn-evolution")?.textContent?.trim() ?? "",
+      })),
+    };
+  });
+  dire(
+    "LE BLOC PARAÎT, ET IL NE PORTE QUE CEUX QUI ONT LE NIVEAU",
+    vu.cache === false && vu.lignes.length === 1,
+    JSON.stringify(vu),
+  );
+  dire(
+    "et il dit vers quoi, pas seulement « il peut »",
+    vu.lignes[0]?.vers === "→ Carabaffe" && vu.lignes[0]?.niveau === "niv. 20",
+    JSON.stringify(vu.lignes[0]),
+  );
+
+  //  ── LE SAC, LA PIERRE EN MAIN ───────────────────────────────────
+  await q.click('[data-wm-carnet-onglet="mon-sac"]');
+  await q.waitForTimeout(250);
+  const sac = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__objet")].map((li) => ({
+      nom: li.querySelector(".wm-carnet__objet-nom")?.textContent?.trim() ?? "",
+      aptes: li.querySelector(".wm-carnet__objet-aptes")?.textContent?.trim() ?? null,
+      aucun: li.querySelector(".wm-carnet__objet-aptes--aucun") !== null,
+    }))
+  );
+  const pierreFeu = sac.find((o) => o.nom === "Pierre Feu");
+  const pierreFoudre = sac.find((o) => o.nom === "Pierre Foudre");
+  const sansRapport = sac.find((o) => o.nom === "Super Ball");
+  dire(
+    "LA PIERRE FEU DIT QUI PEUT S'EN SERVIR, et vers quoi",
+    pierreFeu !== undefined && pierreFeu.aptes !== null &&
+      /Goupix/.test(pierreFeu.aptes) && /Feunard/.test(pierreFeu.aptes) &&
+      pierreFeu.aucun === false,
+    JSON.stringify(pierreFeu),
+  );
+  dire(
+    "et elle trouve un pokémon de niveau 40 comme un de niveau 5 — la pierre décide",
+    pierreFeu !== undefined && !/niv/.test(pierreFeu.aptes ?? ""),
+    JSON.stringify(pierreFeu?.aptes),
+  );
+  dire(
+    "LA PIERRE FOUDRE TROUVE CELUI DE LA BOÎTE, qu'on oublie justement là",
+    pierreFoudre !== undefined && /Pikachu|Raichu/.test(pierreFoudre.aptes ?? ""),
+    JSON.stringify(pierreFoudre),
+  );
+  dire(
+    "ET UN OBJET QUI NE FAIT ÉVOLUER PERSONNE NE DIT RIEN DU TOUT",
+    sansRapport !== undefined && sansRapport.aptes === null,
+    JSON.stringify(sansRapport),
+  );
+  await q.close();
+}
+
+//  ── ET SANS PERSONNE DE PRÊT, PAS DE BLOC ─────────────────────────
+//
+//  Un cadre vide sous « Mon équipe » se lit comme un manque, pas comme
+//  « personne pour l'instant ».
+{
+  const { q } = await monter({
+    reponse: {
+      ...CARNET,
+      pokemon: [{
+        id: "z1",
+        especeId: 7,
+        surnom: null,
+        niveau: 10,
+        xp: 0,
+        sexe: "M",
+        obscur: false,
+        etoiles: null,
+        emplacement: "equipe",
+        boite: 0,
+        place: 1,
+        captureLe: "2026-06-14T10:00:00Z",
+        captureDans: 34,
+        enPension: false,
+      }],
+      sac: [],
+    },
+  });
+  await q.waitForTimeout(400);
+  const cache = await q.evaluate(() =>
+    document.querySelector("[data-wm-carnet-evolutions-bloc]")?.hidden ?? null
+  );
+  dire("PERSONNE DE PRÊT, PAS DE BLOC", cache === true, String(cache));
+  await q.close();
+}
+
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);

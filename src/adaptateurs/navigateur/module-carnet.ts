@@ -35,6 +35,12 @@ import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
+  aptesALObjet,
+  type CarteDesEvolutions,
+  formesEnClair,
+  pretsAEvoluer,
+} from "../../navigateur/evolutions.ts";
+import {
   type Arene,
   badgesAffiches,
   type Carnet,
@@ -78,6 +84,10 @@ export interface Decor {
   sprites: Sprites | null;
   /** Le style choisi par le joueur : forum, rétro ou GBA/DS. */
   style: StyleDeSprite;
+  /** Qui évolue vers qui, lu dans `data/evolutions.json`. Vide : les
+   *  deux blocs d'évolution ne paraissent pas, et le reste du carnet
+   *  tient — c'est un agrément, pas une condition. */
+  evolutions: CarteDesEvolutions;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -191,6 +201,46 @@ function poserLEquipe(doc: Document, c: Carnet, decor: Decor): void {
       return li;
     }),
   );
+}
+
+/*  ── PRÊTS À ÉVOLUER ──────────────────────────────────────────────
+ *
+ *  « Dans le dashboard, afficher aussi les pokémons que l'on peut
+ *  faire évoluer (via des niveaux seulement). » — 3 décembre.
+ *
+ *  L'ÉQUIPE ET LES BOÎTES. Un pokémon rangé en boîte évolue aussi, et
+ *  c'est même là qu'on l'oublie — n'afficher que l'équipe aurait fait
+ *  du bloc un doublon de celui du dessus.
+ *
+ *  AUCUN PRÊT, AUCUN BLOC : un cadre vide sous « Mon équipe » se lit
+ *  comme un manque, pas comme « personne pour l'instant ».
+ *
+ *  ET IL N'Y A RIEN À CLIQUER ICI. Le carnet montre, il n'agit pas :
+ *  l'évolution se demande dans un sujet, par le bloc d'action, et
+ *  c'est la relève qui relit le niveau avant de la faire. Un bouton
+ *  ici laisserait croire que le carnet décide. */
+function poserLesPretsAEvoluer(doc: Document, c: Carnet, decor: Decor): void {
+  const bloc = doc.querySelector("[data-wm-carnet-evolutions-bloc]");
+  const liste = doc.querySelector("[data-wm-carnet-evolutions]");
+  if (!(bloc instanceof HTMLElement) || liste === null) return;
+
+  const prets = pretsAEvoluer(
+    c.pokemon.filter((p) => !p.enPension),
+    decor.evolutions,
+  );
+  bloc.hidden = prets.length === 0;
+  liste.replaceChildren(...prets.map(({ bete, formes }) => {
+    const li = el(doc, "li", "wm-carnet__pkmn");
+    li.append(
+      sprite(doc, decor, bete.especeId, "wm-carnet__sprite"),
+      el(doc, "p", "wm-carnet__pkmn-nom", nomAffiche(bete, decor.especes)),
+      el(doc, "p", "wm-carnet__pkmn-niveau", `niv. ${bete.niveau}`),
+      //  CE VERS QUOI, ET PAS SEULEMENT « il peut » : Évoli a huit
+      //  formes et Débugant trois, et le joueur choisit la sienne.
+      el(doc, "p", "wm-carnet__pkmn-evolution", `→ ${formesEnClair(formes)}`),
+    );
+    return li;
+  }));
 }
 
 function poserLaPension(doc: Document, c: Carnet, decor: Decor): void {
@@ -470,6 +520,7 @@ export function poserMonJeu(
   poserLePortrait(doc, c);
   poserLeChampDAvatar(doc, c, garderLAvatar);
   poserLEquipe(doc, c, decor);
+  poserLesPretsAEvoluer(doc, c, decor);
   poserLaPension(doc, c, decor);
   poserLesBadges(doc, c, decor);
 }
@@ -489,6 +540,19 @@ export function poserMonSac(doc: Document, c: Carnet, decor: Decor): void {
       : `${objets} objet${objets > 1 ? "s" : ""}, ${sections.length} famille${
         sections.length > 1 ? "s" : ""
       }. Pas de limite de place.`;
+  }
+
+  //  LES OBJETS QUI FONT ÉVOLUER QUELQU'UN, tous confondus : c'est ce
+  //  qui distingue « cet objet ne sert à personne CHEZ MOI » de « cet
+  //  objet ne fait évoluer personne du tout ». Sans cette carte, une
+  //  Potion recevrait la phrase « aucun de tes pokémon ne peut s'en
+  //  servir », ce qui est vrai et absurde.
+  const carte = new Map<number, true[]>();
+  for (const formes of decor.evolutions.values()) {
+    for (const f of formes) {
+      if (f.par !== "objet" || typeof f.objetId !== "number") continue;
+      carte.set(f.objetId, [...(carte.get(f.objetId) ?? []), true]);
+    }
   }
 
   hote.replaceChildren(...sections.flatMap((s) => {
@@ -515,6 +579,35 @@ export function poserMonSac(doc: Document, c: Carnet, decor: Decor): void {
       //  dessine sans, plutôt qu'avec un texte inventé.
       if (objet.aQuoiCaSert !== undefined && objet.aQuoiCaSert !== "") {
         li.append(el(doc, "span", "wm-carnet__objet-dit", objet.aQuoiCaSert));
+      }
+      //  ── ET QUI PEUT S'EN SERVIR ──────────────────────────────────
+      //
+      //  « Les pokémons que l'on peut évoluer par pierre, ça affiche
+      //  dans le sac, quand on veut l'utiliser, quels pokémons sont
+      //  aptes. » — 3 décembre.
+      //
+      //  C'EST LA PIERRE QUI DÉCIDE, PAS LE NIVEAU : une Pierre Feu
+      //  transforme un Goupix de niveau 5 comme un de niveau 60. La
+      //  réponse n'a donc de sens que l'objet en main — c'est pour ça
+      //  qu'elle est ici et pas dans le tableau de bord.
+      //
+      //  ET « PERSONNE » EST UNE RÉPONSE. Une pierre qu'aucun de nos
+      //  pokémon ne sait utiliser se range au fond du sac ; le taire
+      //  obligerait à ouvrir l'annexe pour comprendre pourquoi il ne
+      //  se passe rien.
+      const aptes = aptesALObjet(objet.id, c.pokemon, decor.evolutions);
+      const pierre = (carte.get(objet.id) ?? []).length > 0;
+      if (pierre) {
+        li.append(
+          el(
+            doc,
+            "span",
+            "wm-carnet__objet-aptes",
+            aptes.length === 0 ? "Aucun de tes pokémon ne peut s'en servir" : aptes
+              .map((a) => `${nomAffiche(a.bete, decor.especes)} → ${formesEnClair(a.formes)}`)
+              .join(" · "),
+          ),
+        );
       }
       return li;
     }));

@@ -97,6 +97,7 @@ import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
 import { avecLePseudoDuForum, type Carnet } from "../src/navigateur/carnet.ts";
+import { lireLesEvolutions } from "../src/navigateur/evolutions.ts";
 import {
   demandeurDuNavigateur,
   profilQuiRegarde,
@@ -268,13 +269,18 @@ async function lire(nom: string): Promise<unknown> {
 }
 
 async function decorDuCarnet(): Promise<Decor> {
-  const [especes, objets, arenes, dex, groupes, couverture] = await Promise.all([
+  const [especes, objets, arenes, dex, groupes, couverture, evolutions] = await Promise.all([
     lire("especes.json"),
     lire("objets.json"),
     lire("arenes.json"),
     lire("pokedex-carnet.json"),
     lire("groupes.json"),
     lire("sprites-couverture.json"),
+    //  QUI PEUT ÉVOLUER. Le fichier est lu ICI, dans le navigateur,
+    //  comme la 0073 le disait déjà : aucune table ne le porte, et le
+    //  dupliquer en base ferait deux vérités à tenir d'accord. Une
+    //  lecture ratée ne coûte que les deux blocs d'agrément.
+    lire("evolutions.json"),
   ]);
   const liste = (d: unknown, clef: string): unknown[] => {
     if (typeof d !== "object" || d === null) return [];
@@ -293,6 +299,7 @@ async function decorDuCarnet(): Promise<Decor> {
     sprites: couverture === null
       ? null
       : new Sprites(couverture as CarteDeCouverture, mouvementRefuse()),
+    evolutions: lireLesEvolutions(evolutions),
     style: new Preferences(new StockageLocal()).styleDeSprite(),
   };
 }

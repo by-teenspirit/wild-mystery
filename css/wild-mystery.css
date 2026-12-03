@@ -30456,6 +30456,44 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-petit, 11.5px);
 }
 
+/*  ── QUI PEUT S'EN SERVIR ─────────────────────────────────────────
+
+    « Les pokémons que l'on peut évoluer par pierre, ça affiche dans
+    le sac » — 3 décembre. La ligne prend toute la largeur sous
+    l'objet : c'est une réponse, pas une étiquette de plus dans la
+    rangée, et à trois pokémon elle ne tiendrait pas en bout de
+    ligne.
+
+    EN ACCENT, parce qu'elle dit qu'il y a quelque chose à faire. Le
+    « aucun de tes pokémon » retombe dans le texte doux par la règle
+    d'en dessous. */
+#modernbb .wm-carnet__objet-aptes {
+  flex-basis: 100%;
+  padding-top: var(--wm-espace-4, 4px);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LA LIGNE QUI DIT « PERSONNE » n'est pas une invitation : elle
+    retombe dans le gris du texte doux. La même phrase dans la même
+    couleur dirait la bonne et la mauvaise nouvelle du même ton. */
+#modernbb .wm-carnet__objet-aptes--aucun {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+/*  ── PRÊTS À ÉVOLUER, DANS LE TABLEAU DE BORD ─────────────────────
+
+    La ligne d'arrivée, sous le niveau : « → Herbizarre », ou
+    « → Aquali, Voltali, Pyroli ou Mentali » quand le joueur choisit.
+    Elle prend l'accent pour la même raison que celle du sac. */
+#modernbb .wm-carnet__pkmn-evolution {
+  margin: 0;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
 /* ── 9 · Mon Pokédex ──────────────────────────────────────────────── */
 
 #modernbb .wm-carnet__filtres {
