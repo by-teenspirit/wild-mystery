@@ -1,0 +1,221 @@
+/* ════════════════════════════════════════════════════════════════════
+   Wild Mystery · 37 · La page d'aide
+
+   `/faq`. « Améliore visuellement », 3 décembre.
+
+   ── CE QU'ELLE ÉTAIT ───────────────────────────────────────────────
+
+   Relevé dans le navigateur avant d'y toucher : huit cartes blanches,
+   et dedans du ModernBB brut. Les titres de rubrique en Roboto 24
+   maigre, les quarante questions en liens bleus soulignés de 13 px
+   empilés sans séparation, et les réponses — qui sont là, cachées —
+   sans aucun habillage. La page n'était pas cassée : elle n'avait
+   jamais été habillée.
+
+   ── C'EST UN ACCORDÉON, ET IL MARCHE DÉJÀ ──────────────────────────
+
+   La structure de Forumactif : un `dl.faq` par rubrique, un `dt` qui
+   la nomme, puis des `dd` DEUX PAR DEUX — la question, qui porte le
+   lien, et la réponse, `dd#faq_a_N`, posée juste après avec un
+   `style="display:none;"` en attribut. Le lien de la question a son
+   propre `onclick`, qui vide l'attribut pour ouvrir.
+
+   ON NE TOUCHE DONC NI AU TEMPLATE NI AU JAVASCRIPT. Le mécanisme est
+   là et il fonctionne ; il ne se voyait pas. Cette feuille ne fait que
+   le montrer.
+
+   ── COMMENT LE CSS SAIT CE QUI EST OUVERT ──────────────────────────
+
+   `[style*="none"]`. Fermée, la réponse porte `display:none;` dans son
+   attribut ; ouverte, l'attribut est VIDE — mesuré sur la vraie page,
+   pas supposé. La question, elle, se reconnaît par ce qui la suit :
+   `dd:has(+ dd[id^="faq_a_"]:not([style*="none"]))`. C'est ce qui
+   permet de retourner le chevron sans une ligne de script.
+
+   ── PAS DE FILET À GAUCHE ──────────────────────────────────────────
+
+   « Ne mets pas un border à gauche. Ne mets ça nulle part, ce n'est
+   pas beau. » La réponse se détache donc par un fond et un rayon,
+   comme les blocs doux du reste du forum.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · la carte d'une rubrique ──────────────────────────────────── */
+
+/*  LA CARTE EXISTE DÉJÀ et elle est bonne : `.block.row1` porte le
+    fond de surface, le rayon de 10 et l'ombre du forum. On lui donne
+    le rembourrage des autres cartes — 16 pour sept questions, c'était
+    serré — et le compteur qui numérote les huit rubriques.
+
+    `:has(dl.faq)` RESTREINT AUX CARTES DE LA FAQ : `.block.row1` est
+    une classe de ModernBB qu'on croise ailleurs, et une feuille de
+    page n'a pas à déborder sur les autres. */
+#modernbb .block.row1:has(dl.faq) {
+  padding: var(--wm-espace-20, 20px);
+  counter-increment: wm-faq;
+}
+
+/* ── 2 · le nom de la rubrique ────────────────────────────────────── */
+
+/*  Fraunces, à la taille d'un titre de carte, et le numéro devant :
+    c'est le motif de l'en-tête de section de la charte (`13-composants`
+    § 7), rendu ici sans balisage — le numéro est un compteur, le filet
+    est la bordure basse.
+
+    LE NUMÉRO EST UN COMPTEUR ET PAS UNE ÉCRITURE : les rubriques de
+    Forumactif changent avec les réglages du forum, et une liste écrite
+    à la main se serait désaccordée au premier ajout. */
+#modernbb dl.faq dt {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-14, 14px);
+  margin: 0 0 var(--wm-espace-6, 6px);
+  padding: 0 0 var(--wm-espace-12, 12px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb dl.faq dt::before {
+  content: counter(wm-faq, decimal-leading-zero);
+  flex: 0 0 auto;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variation-settings: normal;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/* ── 3 · la question est une rangée, pas un lien bleu ─────────────── */
+
+#modernbb dl.faq dd {
+  margin: 0;
+}
+
+/*  UN FILET ENTRE LES RANGÉES, et pas sous la dernière : c'est le
+    séparateur d'une liste, pas un cadre. Le `:first-of-type` enlève
+    celui du haut, qui doublerait la bordure du titre. */
+#modernbb dl.faq dd:has(> a) {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb dl.faq dd:has(> a):first-of-type {
+  border-top: 0;
+}
+
+/*  LA RANGÉE ENTIÈRE EST LE LIEN. Il était en ligne, donc seule la
+    longueur du texte se cliquait ; il prend maintenant toute la
+    largeur de la carte, chevron compris. */
+#modernbb dl.faq dd > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-12, 12px) 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+/*  LE CHEVRON EST DESSINÉ, PAS CHARGÉ : deux bordures et une rotation.
+    Une image de plus pour sept pixels de flèche se verrait au
+    chargement et pas ailleurs. */
+#modernbb dl.faq dd > a::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-right: 1.5px solid var(--wm-texte-pale, #69564c);
+  border-bottom: 1.5px solid var(--wm-texte-pale, #69564c);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+#modernbb dl.faq dd > a:hover,
+#modernbb dl.faq dd > a:focus-visible {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb dl.faq dd > a:hover::after,
+#modernbb dl.faq dd > a:focus-visible::after {
+  border-color: var(--wm-accent-fort, #1f5470);
+}
+
+/* ── 4 · ce qui est ouvert se voit ────────────────────────────────── */
+
+/*  LA QUESTION OUVERTE SE RECONNAÎT PAR SA RÉPONSE. Forumactif ne
+    marque pas la question : il vide l'attribut `style` de la réponse,
+    qui la suit. `:has(+ …)` lit ce voisin, et c'est tout ce qu'il
+    fallait pour retourner le chevron sans une ligne de script. */
+#modernbb dl.faq dd:has(+ dd[id^="faq_a_"]:not([style*="none"])) > a {
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb dl.faq dd:has(+ dd[id^="faq_a_"]:not([style*="none"])) > a::after {
+  border-color: var(--wm-accent-fort, #1f5470);
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* ── 5 · la réponse ───────────────────────────────────────────────── */
+
+/*  UN BLOC DOUX, pas un filet à gauche. Il se détache de la carte par
+    son fond et son rayon, et le texte y respire — 1,65 d'interligne,
+    c'est une page qu'on lit pour comprendre, pas qu'on survole. */
+#modernbb dl.faq dd[id^="faq_a_"] {
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+/*  LES MARGES DE MODERNBB DANS LA RÉPONSE. Mesuré : le `<p>` porte
+    `margin: 9px 0 18px 18px` — donc un décalage à gauche que rien ne
+    justifie, et dix-huit pixels de vide au bas du bloc. Et sa taille
+    est écrite sur lui, pas héritée : la poser sur le `dd` seul ne
+    l'atteignait pas. */
+#modernbb dl.faq dd[id^="faq_a_"],
+#modernbb dl.faq dd[id^="faq_a_"] p,
+#modernbb dl.faq dd[id^="faq_a_"] li {
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.65;
+}
+
+#modernbb dl.faq dd[id^="faq_a_"] p {
+  margin: 0 0 var(--wm-espace-10, 10px);
+}
+
+#modernbb dl.faq dd[id^="faq_a_"] > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── 6 · au téléphone ─────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  #modernbb .block.row1:has(dl.faq) {
+    padding: var(--wm-espace-14, 14px);
+  }
+
+  /*  LA QUESTION PASSE SUR PLUSIEURS LIGNES, et le chevron reste en
+      haut à droite plutôt qu'au milieu d'un pavé de trois lignes. */
+  #modernbb dl.faq dd > a {
+    align-items: flex-start;
+    gap: var(--wm-espace-10, 10px);
+  }
+
+  #modernbb dl.faq dd > a::after {
+    margin-top: 5px;
+  }
+
+  #modernbb dl.faq dd[id^="faq_a_"] {
+    padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  }
+}

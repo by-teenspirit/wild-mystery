@@ -82,6 +82,27 @@ MANQUANTS = [
         "      #  pose que dans la page qui l'attend, et il n'écrase jamais ce\n"
         "      #  qui est déjà écrit.",
     ),
+    #  ── LES DEUX DU 3 DÉCEMBRE ─────────────────────────────────────
+    #
+    #  Le garde-fou n° 22 ne les réclame pas : il ne compte que les
+    #  harnais déclarés par un « COUVERT PAR » dans un adaptateur, et
+    #  ceux-ci couvrent des FEUILLES. La règle qu'il énonce vaut quand
+    #  même — « un harnais qui ne tourne pas ne garde rien ».
+    (
+        "recherche",
+        "Les quatre écrans de recherche",
+        "Il monte la liste marquée `.search` ET une liste de forum\n"
+        "      #  ordinaire côte à côte : chaque correction est vérifiée d'un\n"
+        "      #  côté et son absence de l'autre.",
+    ),
+    (
+        "faq",
+        "La page d'aide",
+        "La feuille lit l'état de l'accordéon dans un attribut `style`\n"
+        "      #  en ligne, par `:has(+ …)`. Aucun test de chaîne ne peut tenir\n"
+        "      #  ça : il faut un moteur qui résolve `:has` et rende une\n"
+        "      #  rotation.",
+    ),
 ]
 
 ancre = """      - name: La carte dresseur
