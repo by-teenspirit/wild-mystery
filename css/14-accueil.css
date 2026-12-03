@@ -667,9 +667,29 @@
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
+/*  ── LE PIED COLLE AU BAS DE SA CARTE ────────────────────────────
+
+    « Le bouton "toutes les annonces" : le mettre en bas à droite. » —
+    3 décembre. À droite, il l'était ; en bas, non : il suivait la
+    dernière ligne de la liste, donc il flottait au milieu dès que la
+    carte voisine était plus haute.
+
+    `margin-top: auto` dans une carte en colonne le pousse contre le
+    bas, quelle que soit la hauteur que la rangée impose. */
+#modernbb .wm-accueil__actus .wm-accueil__carte {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+
 #modernbb .wm-accueil__pied {
   margin: var(--wm-espace-8, 8px) 0 0;
   text-align: right;
+}
+
+#modernbb .wm-accueil__actus .wm-accueil__pied {
+  margin-top: auto;
+  padding-top: var(--wm-espace-8, 8px);
 }
 
 #modernbb .wm-accueil__lien {
@@ -1247,7 +1267,6 @@
   background: color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 14%,
     var(--wm-fond-douce, #f3e1d2));
 }
-
 
 /* ── 8 · les actualités ───────────────────────────────────────────── */
 

@@ -409,3 +409,65 @@ Deno.test("UNE MESURE ABSENTE LAISSE LA PAGE INTACTE", () => {
   assertEquals(echelleDeLAccueil(Number.NaN), 1);
   assertEquals(echelleDeLAccueil(600, 0), 1);
 });
+
+// ── LA PLUS RÉCENTE D'ABORD (3 décembre) ────────────────────────────
+
+Deno.test("LES ACTUALITÉS SORTENT DE LA PLUS RÉCENTE À LA PLUS ANCIENNE", () => {
+  //  « mettre la dernière actualité en premier ». Le fichier les écrit
+  //  dans l'ordre de l'histoire du forum — 2020, 2024, 2027 — parce
+  //  que c'est l'ordre dans lequel on les pense.
+  const a = accueilDepuis({
+    actualites: {
+      titre: "Actualités",
+      liste: [
+        { date: "2020", titre: "ouverture" },
+        { date: "2024", titre: "fermeture" },
+        { date: "2027", titre: "V2" },
+      ],
+    },
+  });
+  assertEquals(a.actualites.liste.map((x: { date: string }) => x.date), [
+    "2027",
+    "2024",
+    "2020",
+  ]);
+});
+
+Deno.test("   une date qui n'est pas un nombre laisse l'ordre du fichier", () => {
+  //  UN TRI À MOITIÉ APPLICABLE RANGE AU HASARD, et c'est pire que de
+  //  ne pas ranger : on ne saurait plus si l'ordre vient du fichier ou
+  //  du tri.
+  const a = accueilDepuis({
+    actualites: {
+      titre: "Actualités",
+      liste: [
+        { date: "2020", titre: "ouverture" },
+        { date: "bientôt", titre: "la suite" },
+        { date: "2027", titre: "V2" },
+      ],
+    },
+  });
+  assertEquals(a.actualites.liste.map((x: { date: string }) => x.date), [
+    "2020",
+    "bientôt",
+    "2027",
+  ]);
+});
+
+Deno.test("   deux entrées de la même année gardent leur ordre d'écriture", () => {
+  const a = accueilDepuis({
+    actualites: {
+      titre: "Actualités",
+      liste: [
+        { date: "2027", titre: "première" },
+        { date: "2027", titre: "seconde" },
+        { date: "2020", titre: "vieille" },
+      ],
+    },
+  });
+  assertEquals(a.actualites.liste.map((x: { titre: string }) => x.titre), [
+    "première",
+    "seconde",
+    "vieille",
+  ]);
+});

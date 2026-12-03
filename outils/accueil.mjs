@@ -1803,6 +1803,16 @@ if (Deno.args.includes("--photo")) {
     }
   }
   console.log("photos : staff-<premier|dernier>-<theme>.png");
+
+  //  ET LES ACTUALITÉS, depuis le 3 décembre : l'ordre, la couleur du
+  //  paragraphe et la place du bouton se jugent à l'oeil autant qu'à
+  //  la mesure.
+  await p.evaluate(() => document.body.classList.remove("wm-sombre"));
+  const actus = p.locator(".wm-accueil__actus");
+  if (await actus.count() > 0) {
+    await actus.screenshot({ path: `${R}actualites.png` });
+    console.log("photo : actualites.png");
+  }
 }
 
 // ── LE TEXTE SÉLECTIONNÉ ────────────────────────────────────────────

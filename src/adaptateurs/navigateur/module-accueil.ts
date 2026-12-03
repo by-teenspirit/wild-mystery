@@ -516,6 +516,57 @@ function blocStaff(doc: Document, a: Accueil): HTMLElement | null {
   return bloc;
 }
 
+/*  ── CE QUI RESSORT DANS UNE ACTUALITÉ ─────────────────────────────
+
+    « Et mettre en avant certaines infos des paragraphes. » —
+    3 décembre.
+
+    LE TEXTE EST ÉCRIT PAR ELLE, donc c'est elle qui dit ce qui
+    ressort : un mot entouré de deux astérisques dans
+    `data/accueil.json` devient un `<strong>`. Deviner à sa place —
+    les dates, les nombres, les noms propres — mettrait en gras des
+    choses qu'elle n'a pas choisies, et dans un texte qui est le sien.
+
+    AUCUNE BALISE N'EST INJECTÉE : on découpe et on construit des
+    noeuds. Un `innerHTML` sur un champ de données serait une porte
+    ouverte, et ce fichier est servi depuis Pages. */
+export function morceauxEnGras(texte: string): readonly { gras: boolean; texte: string }[] {
+  const sortie: { gras: boolean; texte: string }[] = [];
+  let reste = texte;
+  for (;;) {
+    const debut = reste.indexOf("**");
+    if (debut === -1) break;
+    const fin = reste.indexOf("**", debut + 2);
+    if (fin === -1) break;
+    //  LES DEUX ASTÉRISQUES COLLÉS — `****` — NE SONT PAS UN GRAS VIDE :
+    //  on les laisse au texte plutôt que de produire un noeud creux.
+    if (fin === debut + 2) {
+      sortie.push({ gras: false, texte: reste.slice(0, fin + 2) });
+      reste = reste.slice(fin + 2);
+      continue;
+    }
+    if (debut > 0) sortie.push({ gras: false, texte: reste.slice(0, debut) });
+    sortie.push({ gras: true, texte: reste.slice(debut + 2, fin) });
+    reste = reste.slice(fin + 2);
+  }
+  if (reste !== "") sortie.push({ gras: false, texte: reste });
+  return sortie;
+}
+
+/** Pose le texte d'une actualité dans un noeud, gras compris. */
+function poserLeTexte(doc: Document, hote: HTMLElement, texte: string): void {
+  for (const m of morceauxEnGras(texte)) {
+    if (!m.gras) {
+      hote.appendChild(doc.createTextNode(m.texte));
+      continue;
+    }
+    const fort = doc.createElement("strong");
+    fort.className = "wm-news__fort";
+    fort.textContent = m.texte;
+    hote.appendChild(fort);
+  }
+}
+
 function blocActualites(doc: Document, a: Accueil): HTMLElement | null {
   if (a.actualites.liste.length === 0) return null;
   const bloc = element(doc, "section", "wm-accueil__actus");
@@ -541,15 +592,14 @@ function blocActualites(doc: Document, a: Accueil): HTMLElement | null {
     const li = element(doc, "li", "wm-news__entree");
     if (n.date !== "") li.appendChild(element(doc, "span", "wm-news__date", n.date));
     const texte = element(doc, "span", "wm-news__texte");
-    texte.appendChild(
-      n.url === "" ? element(doc, "span", "wm-news__titre", n.titre) : (() => {
-        const lien = doc.createElement("a");
-        lien.className = "wm-news__titre";
-        lien.href = n.url;
-        lien.textContent = n.titre;
-        return lien;
-      })(),
-    );
+    const corps = n.url === "" ? element(doc, "span", "wm-news__titre") : (() => {
+      const lien = doc.createElement("a");
+      lien.className = "wm-news__titre";
+      lien.href = n.url;
+      return lien;
+    })();
+    poserLeTexte(doc, corps, n.titre);
+    texte.appendChild(corps);
     if (n.categorie !== "") {
       texte.appendChild(element(doc, "span", "wm-news__categorie", n.categorie));
     }

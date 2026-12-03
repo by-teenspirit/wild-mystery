@@ -295,23 +295,55 @@ function staffDepuis(v: unknown): readonly MembreDuStaff[] {
   });
 }
 
+/** La plus récente d'abord, quand les dates se comparent.
+ *
+ *  « Annonces dans les actualités : mettre la dernière actualité en
+ *  premier. » — 3 décembre.
+ *
+ *  ── POURQUOI PAS SIMPLEMENT RETOURNER LA LISTE ────────────────────
+ *
+ *  Parce que ça suppose que le fichier soit écrit dans l'ordre
+ *  chronologique, et rien ne l'y oblige. Une entrée ajoutée au mauvais
+ *  endroit ressortirait au mauvais endroit, et personne ne verrait
+ *  pourquoi.
+ *
+ *  ON TRIE DONC SUR LA DATE, et seulement si TOUTES se lisent comme un
+ *  nombre — les dates d'aujourd'hui sont des années. Dès qu'une seule
+ *  ne se lit pas, on garde l'ordre du fichier : un tri à moitié
+ *  applicable range au hasard, ce qui est pire que de ne pas ranger.
+ *
+ *  LE TRI EST STABLE : deux entrées de la même année gardent leur
+ *  ordre d'écriture. */
+export function plusRecentesDAbord(
+  liste: readonly Actualite[],
+): readonly Actualite[] {
+  const annees = liste.map((a) => Number(a.date.trim()));
+  if (annees.some((n) => !Number.isFinite(n))) return liste;
+  return liste
+    .map((a, i) => ({ a, i, n: annees[i] }))
+    .sort((x, y) => (y.n - x.n) || (x.i - y.i))
+    .map((x) => x.a);
+}
+
 function actualitesDepuis(v: unknown): Accueil["actualites"] {
   const o = objet(v) ?? {};
   return {
     titre: texte(o.titre),
     lien: lienDepuis(o.lien),
-    liste: liste(o.liste).flatMap((b) => {
-      const a = objet(b);
-      if (a === null) return [];
-      const titre = texte(a.titre);
-      if (titre === "") return [];
-      return [{
-        date: texte(a.date),
-        titre,
-        categorie: texte(a.categorie).toLocaleUpperCase("fr"),
-        url: adresse(a.url),
-      }];
-    }),
+    liste: plusRecentesDAbord(
+      liste(o.liste).flatMap((b) => {
+        const a = objet(b);
+        if (a === null) return [];
+        const titre = texte(a.titre);
+        if (titre === "") return [];
+        return [{
+          date: texte(a.date),
+          titre,
+          categorie: texte(a.categorie).toLocaleUpperCase("fr"),
+          url: adresse(a.url),
+        }];
+      }),
+    ),
   };
 }
 
