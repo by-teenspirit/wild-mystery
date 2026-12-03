@@ -46,7 +46,10 @@ import { cumuler } from "../src/domaine/cloture.ts";
 import { lecteurDePseudos } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { suivreLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
 import { compteADansLesAuteurs, nomDuMembre } from "../src/navigateur/recap.ts";
-import { lireLaCarteDesVignettes } from "../src/application/vignette-objet.ts";
+import {
+  type CarteDesVignettes,
+  lireLaCarteDesVignettes,
+} from "../src/application/vignette-objet.ts";
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
 import {
   adresseDuScript,
@@ -328,6 +331,33 @@ async function poserLaBarre(): Promise<void> {
  *  **La clé de service ne sort jamais de Supabase** (garde-fou n° 10).
  *  Lue par les deux modules qui parlent à la base ; une panne rend null,
  *  et le module concerné ne se pose pas. */
+/*  ── LA CARTE DES VIGNETTES, CHARGÉE UNE FOIS POUR DEUX MODULES ────
+
+    Les images des objets ne sont pas chez nous : elles vivent dans le
+    dépôt PokeAPI, à un commit épinglé, et toutes n'y sont pas. Il faut
+    donc savoir OÙ et LESQUELLES, et c'est ce petit fichier-là qui le
+    dit — deux kilo-octets, tirés de la couverture de 615 Ko que cette
+    page ne charge pas.
+
+    DEUX MODULES LA DEMANDENT sur un sujet de zone : le bilan posé
+    au-dessus du premier message, et le récapitulatif latéral. Deux
+    `fetch` pour le même fichier seraient deux allers-retours là où un
+    suffit, et surtout deux occasions d'en servir deux versions
+    différentes.
+
+    UN ÉCHEC NE COÛTE QUE LES IMAGES : les deux s'écrivent sans elles,
+    comme avant le 3 décembre. La promesse est gardée, pas son
+    résultat — un refus vaut réponse, et on ne redemande pas. */
+let vignettesEnCours: Promise<CarteDesVignettes | null> | null = null;
+
+function carteDesVignettes(): Promise<CarteDesVignettes | null> {
+  vignettesEnCours ??= fetch(`${RACINE}vignettes-objets.json`, { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then((brut) => lireLaCarteDesVignettes(brut));
+  return vignettesEnCours;
+}
+
 async function configSupabase(): Promise<ReturnType<typeof configDepuis>> {
   if (RACINE === null) return null;
   const reponse = await fetch(`${RACINE}supabase.json`, { credentials: "omit" })
@@ -523,6 +553,12 @@ async function poserLeModule(): Promise<void> {
     registre: new RegistreDistant(config),
     catalogue,
     brouillon: BrouillonForumactif.surLaPage(document),
+    //  LE MÊME DÉCOR QUE LE RÉCAPITULATIF, et c'est voulu : les deux
+    //  montrent les mêmes bêtes et les mêmes objets, donc ils doivent
+    //  les chercher au même endroit. Deux décors séparés finissent par
+    //  ne plus pointer pareil — c'est ce qui est arrivé aux sprites
+    //  entre le message posté et le panneau.
+    decor: { depot: DEPOT, vignettes: await carteDesVignettes() },
   });
 }
 
@@ -673,11 +709,7 @@ async function poserLeRecapitulatif(): Promise<void> {
   //  UN ÉCHEC NE COÛTE QUE LES IMAGES : le sac s'écrit sans elles,
   //  comme avant le 3 décembre, et le reste du panneau ne s'en
   //  aperçoit pas.
-  const vignettes = lireLaCarteDesVignettes(
-    await fetch(`${RACINE}vignettes-objets.json`, { credentials: "omit" })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null),
-  );
+  const vignettes = await carteDesVignettes();
 
   suivreLeRecap({
     doc: document,

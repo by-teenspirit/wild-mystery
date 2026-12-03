@@ -201,13 +201,19 @@ export function ligneEnAttente(
         gain,
       };
     }),
+    //  L'IDENTIFIANT D'OBJET TRAVERSE LUI AUSSI, et pour la même
+    //  raison que celui du Pokémon : c'est par lui qu'on retrouve la
+    //  vignette de l'objet. « C'est ici que je voulais tous les
+    //  sprites » — 3 décembre, en pointant ce module-ci.
     ajoutes: [...e.objetsAjoutes].map(([id, quantite]) => ({
       objet: nomme(id, noms.objets),
       quantite,
+      objetId: id,
     })),
     consommes: [...e.objetsConsommes].map(([id, quantite]) => ({
       objet: nomme(id, noms.objets),
       quantite,
+      objetId: id,
     })),
     pokedollars: e.pokedollars,
   };

@@ -30,6 +30,12 @@ import {
 import { STYLE_PAR_DEFAUT } from "../src/navigateur/sprites.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
+import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
+import { marquerMesMessages } from "../src/adaptateurs/navigateur/module-messenger.ts";
+import {
+  type CarteDesVignettes,
+  lireLaCarteDesVignettes,
+} from "../src/application/vignette-objet.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 
 const g = globalThis as unknown as Record<string, unknown>;
@@ -66,10 +72,13 @@ g.wmPoserLeProfil = (): boolean => poserLeProfil(document);
 //  LE DÉCOR PASSE ENTIER, vignettes comprises : un harnais qui ne
 //  pourrait pas les passer ne dirait jamais si les images du sac
 //  s'affichent — c'est le harnais qui ment, pas le code qu'il mesure.
-g.wmPoserLeRecap = (decor: unknown, reponse: unknown): Promise<boolean> =>
+g.wmPoserLeRecap = (
+  decor: { depot: string | null; vignettes?: unknown },
+  reponse: unknown,
+): Promise<boolean> =>
   poserLeRecap({
     doc: document,
-    decor: decor as Parameters<typeof poserLeRecap>[0]["decor"],
+    decor: decorDuDepot(decor),
     lire: () =>
       Promise.resolve(
         reponse as Parameters<typeof poserLeRecap>[0] extends { lire: () => Promise<infer T> }
@@ -86,6 +95,57 @@ g.wmPoserLeRecap = (decor: unknown, reponse: unknown): Promise<boolean> =>
 //  un décor écrit à la main ici mesurerait l'invention du harnais, et
 //  c'est exactement comme ça que l'adresse `assets/pokemon/<id>.png`
 //  a vécu des semaines sans que personne la voie.
+/*  LE DÉCOR SE CONSTRUIT COMME DANS LA PAGE, pas à la main.
+
+    `parIdentifiant` est une `Map`, et JSON n'en a pas : un décor
+    recopié tel quel depuis le harnais arrivait en objet nu, et le
+    module levait « carte.parIdentifiant.get is not a function ». Un
+    harnais qui monte son décor autrement que la page ne mesure pas la
+    page — c'est la leçon payée deux fois sur ce projet. */
+function decorDuDepot(
+  d: { depot: string | null; vignettes?: unknown },
+): { depot: string | null; vignettes: CarteDesVignettes | null } {
+  return { depot: d.depot, vignettes: lireLaCarteDesVignettes(d.vignettes ?? null) };
+}
+
+//  LA MARQUE DES MESSAGES À MOI, DANS LE TIROIR DU TCHAT.
+//
+//  Le harnais du messenger fabriquait `FAM-my-msg`, une classe que FAM
+//  ne pose jamais dans la vue « sujet ». Il appelle maintenant la
+//  VRAIE fonction, sur le VRAI balisage.
+g.wmMarquerMesMessages = (numero: number): number => marquerMesMessages(document, numero);
+
+//  LE MODULE DE BILAN, POSÉ AU-DESSUS DU PREMIER MESSAGE.
+//
+//  « c'est ici que je voulais tous les sprites » — 3 décembre. Un
+//  module que personne ne peut photographier est un module qui ment :
+//  celui-ci n'avait aucun harnais, et c'est pour ça que ses sprites
+//  manquaient depuis le début sans que rien ne le dise.
+//
+//  LE HARNAIS SERT LES LIGNES ET LES NOMS, comme pour le
+//  récapitulatif : ce qu'on mesure est le rendu, pas le réseau.
+g.wmPoserLeBilan = (
+  decor: { depot: string | null; vignettes?: unknown },
+  lignes: unknown,
+  especes: Record<string, string>,
+  objets: Record<string, string>,
+): Promise<boolean> =>
+  poserLeBilan({
+    doc: document,
+    decor: decorDuDepot(decor),
+    registre: {
+      lignesDuSujet: () => Promise.resolve(lignes),
+      nomsDObjets: () =>
+        Promise.resolve(
+          new Map(Object.entries(objets).map(([k, v]) => [Number(k), v])),
+        ),
+    },
+    catalogue: {
+      zones: () => Promise.resolve([]),
+      nomEspece: (id: number) => Promise.resolve(especes[String(id)] ?? null),
+    },
+  });
+
 g.wmPoserSonJeu = async (url: string, cle: string): Promise<boolean> =>
   poserSonJeu(
     document,

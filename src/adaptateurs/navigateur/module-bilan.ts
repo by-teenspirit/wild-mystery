@@ -20,7 +20,9 @@
 //  ligne de script (`45-…` §6).
 // ════════════════════════════════════════════════════════════════════
 
-import { rubriquesEnAttente } from "../../application/bilan.ts";
+import { objetsDuBilan, rubriquesEnAttente, spritesDuBilan } from "../../application/bilan.ts";
+import type { CarteDesVignettes } from "../../application/vignette-objet.ts";
+import { adresseDuSprite } from "./module-recap.ts";
 import {
   aNommer,
   colonnesDuBilan,
@@ -34,6 +36,68 @@ import { cumuler } from "../../domaine/cloture.ts";
 import type { Catalogue } from "./catalogue.ts";
 import type { Brouillon } from "./editeur.ts";
 import type { LectureDuRegistre } from "./registre.ts";
+
+/** La rangée des Pokémon vus dans ce sujet, ou `null`.
+ *
+ *  `null` PLUTÔT QU'UNE RANGÉE VIDE : un cadre sans image se lit comme
+ *  une image qui n'a pas chargé. C'est la leçon du rond du sommaire
+ *  des annexes. */
+function bandeDeSprites(
+  doc: Document,
+  decor: DecorDuBilan,
+  ligne: Parameters<typeof spritesDuBilan>[0],
+): HTMLElement | null {
+  const vus = spritesDuBilan(ligne)
+    .map((s) => ({ ...s, adresse: adresseDuSprite(decor.depot, s.especeId) }))
+    .filter((s): s is typeof s & { adresse: string } => s.adresse !== null);
+  if (vus.length === 0) return null;
+
+  const bande = element(doc, "div", "wm-bilan__prises");
+  for (const v of vus) {
+    const prise = element(doc, "span", "wm-bilan__prise");
+    const img = doc.createElement("img");
+    img.className = "wm-bilan__sprite";
+    img.src = v.adresse;
+    //  VIDE : le nom est écrit juste à côté, et le répéter ferait
+    //  bégayer un lecteur d'écran.
+    img.alt = "";
+    img.loading = "lazy";
+    prise.append(
+      img,
+      element(doc, "span", "wm-bilan__nom", v.nom),
+      element(doc, "span", "wm-bilan__legende", v.legende),
+    );
+    bande.appendChild(prise);
+  }
+  return bande;
+}
+
+/** La rangée des objets gagnés ou dépensés, ou `null`. */
+function bandeDObjets(
+  doc: Document,
+  decor: DecorDuBilan,
+  ligne: Parameters<typeof objetsDuBilan>[0],
+): HTMLElement | null {
+  const objets = objetsDuBilan(ligne, decor.vignettes ?? null);
+  if (objets.length === 0) return null;
+
+  const bande = element(doc, "div", "wm-bilan__objets");
+  for (const o of objets) {
+    const case_ = element(doc, "span", "wm-bilan__objet");
+    const img = doc.createElement("img");
+    img.className = "wm-bilan__objet-image";
+    img.src = o.adresse;
+    img.alt = "";
+    img.loading = "lazy";
+    case_.append(
+      img,
+      element(doc, "span", "wm-bilan__objet-nom", o.nom),
+      element(doc, "span", "wm-bilan__objet-dit", `${o.sens} × ${o.quantite}`),
+    );
+    bande.appendChild(case_);
+  }
+  return bande;
+}
 
 /** L'identifiant du sujet, lu dans l'adresse.
  *
@@ -137,6 +201,18 @@ export type Dependances = {
    *  un sujet verrouillé, un forum en lecture seule. Le module s'affiche
    *  quand même — il se lit —, simplement sans bouton de clôture. */
   readonly brouillon?: Brouillon | null;
+  /** De quoi dessiner les images : la racine du dépôt pour les sprites
+   *  d'espèce, la carte des vignettes pour les objets.
+   *
+   *  FACULTATIF, ET SON ABSENCE NE COÛTE QUE LES IMAGES. Le module
+   *  reste exactement celui d'avant le 3 décembre — les rubriques
+   *  écrites, et rien de plus. */
+  readonly decor?: DecorDuBilan | null;
+};
+
+export type DecorDuBilan = {
+  readonly depot: string | null;
+  readonly vignettes?: CarteDesVignettes | null;
 };
 
 /** Le bouton de clôture du module (règle 6 de la planche 45).
@@ -218,7 +294,7 @@ function amenerAlaReponse(doc: Document): void {
  * ce qui est le bon moment pour le découvrir.
  */
 export async function poserLeBilan(
-  { doc, registre, catalogue, brouillon = null }: Dependances,
+  { doc, registre, catalogue, brouillon = null, decor = null }: Dependances,
 ): Promise<boolean> {
   const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
   if (sujetId === null) return false;
@@ -275,6 +351,26 @@ export async function poserLeBilan(
     //  lecture la retire, c'est l'affichage qui la pose. À l'écran,
     //  rien ne bouge — et le pseudo, lui, est redevenu un pseudo.
     colonne.appendChild(element(doc, "h3", "wm-bilan__pseudo", `@${ligne.pseudo}`));
+
+    //  ── LES IMAGES D'ABORD, LES MOTS ENSUITE ──────────────────────
+    //
+    //  « c'est ici que je voulais tous les sprites » — 3 décembre, en
+    //  pointant ce module. Les deux autres endroits qui disent la même
+    //  chose les avaient déjà : le bilan POSTÉ et le panneau « où j'en
+    //  suis ». Celui-ci était resté aux rubriques seules.
+    //
+    //  LES MÊMES FONCTIONS QUE LE MESSAGE POSTÉ, pas une seconde
+    //  façon de choisir quoi montrer : `spritesDuBilan` et
+    //  `objetsDuBilan` vivent dans `application/bilan.ts` et servent
+    //  les deux. Deux listes écrites séparément finiraient par ne plus
+    //  dire la même chose — c'est exactement ce qui est arrivé aux
+    //  adresses de sprite entre le message et le panneau.
+    if (decor !== null) {
+      const vus = bandeDeSprites(doc, decor, ligne);
+      if (vus !== null) colonne.appendChild(vus);
+      const objs = bandeDObjets(doc, decor, ligne);
+      if (objs !== null) colonne.appendChild(objs);
+    }
 
     const rubriques = rubriquesEnAttente(ligne);
     if (rubriques.length === 0) {

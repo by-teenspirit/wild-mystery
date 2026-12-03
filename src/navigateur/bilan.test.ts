@@ -178,7 +178,9 @@ Deno.test("la colonne reprend les noms, et dit ce qu'elle n'a pas su nommer", ()
   //  999 n'est pas dans l'index : « #999 » dit qu'il manque un nom,
   //  pas que l'espèce s'appelle comme ça.
   assertEquals(l.captures, [{ nom: "#999", especeId: 999, niveau: 7 }]);
-  assertEquals(l.consommes, [{ objet: "Poké Ball", quantite: 1 }]);
+  //  L'IDENTIFIANT TRAVERSE : c'est par lui que le module retrouve la
+  //  vignette de l'objet, comme le bilan posté le fait déjà.
+  assertEquals(l.consommes, [{ objet: "Poké Ball", quantite: 1, objetId: 990001 }]);
   assertEquals(l.pokedollars, 350);
 
   assertEquals(rubriquesEnAttente(l), [
