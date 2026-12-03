@@ -24,9 +24,13 @@ import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
 
 const CHROME = [
+  //  LA VARIABLE D'ABORD : le conteneur du CI et celui d'ici n'ont pas
+  //  le même numéro de version de Chromium, et une liste de chemins
+  //  en dur vieillit à chaque mise à jour de Playwright.
+  Deno.env.get("CHROME"),
   "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].find((c) => {
+].filter((c) => c !== undefined).find((c) => {
   try {
     readFileSync(c);
     return true;
@@ -207,6 +211,13 @@ const pose = await p.evaluate(() => {
     })),
     arrive: b.querySelector(".wm-enligne__arrive-nom")?.textContent.trim(),
     arriveUrl: b.querySelector(".wm-enligne__arrive-nom")?.getAttribute("href"),
+    //  SA COULEUR DE GROUPE (3 décembre). On lit le style CALCULÉ :
+    //  c'est ce que l'œil voit, et c'est la seule façon de dire que
+    //  le nom n'est pas resté à l'encre du forum.
+    arriveCouleur: (() => {
+      const a = b.querySelector(".wm-enligne__arrive-nom");
+      return a === null ? null : getComputedStyle(a).color;
+    })(),
     personne: [...b.querySelectorAll(".wm-enligne__personne")].length,
     //  Il se range APRÈS la dernière catégorie.
     apresLesForums: b.previousElementSibling?.classList.contains("forabg") === true ||
@@ -231,6 +242,14 @@ dire(
   "le dernier arrivé aussi, avec l'adresse de son profil",
   pose?.arrive === "Compte de test" && pose?.arriveUrl === "/u4",
   JSON.stringify({ n: pose?.arrive, u: pose?.arriveUrl }),
+);
+//  « Si la personne est validée : lui attribuer la couleur de son
+//  groupe et pas laisser le texte en noir. » Le décor donne
+//  `#B56A45` sur le lien de Forumactif, donc rgb(181, 106, 69).
+dire(
+  "ET LA COULEUR DE SON GROUPE, au lieu de l'encre du forum",
+  pose?.arriveCouleur === "rgb(181, 106, 69)",
+  pose?.arriveCouleur,
 );
 dire(
   "SANS L'OPTION DE FORUMACTIF, LES DEUX CARTES DISENT « PERSONNE »",
@@ -298,9 +317,7 @@ const bande = await p.evaluate(() => {
         //  et contre le haut de la description.
         basContreLeNom: (() => {
           const n = document.querySelector(".wm-enligne__groupe-nom");
-          return n === null
-            ? null
-            : Math.round(r.bottom - n.getBoundingClientRect().bottom);
+          return n === null ? null : Math.round(r.bottom - n.getBoundingClientRect().bottom);
         })(),
         couvreLeTexte: (() => {
           const t = document.querySelector(".wm-enligne__groupe-texte");
@@ -1015,7 +1032,10 @@ if (Deno.args.includes("--photo")) {
   const pp = await ouvrir(page(statistiques("436", "3", "Compte de test"), ""), GROUPES);
   const bloc = await pp.$(".wm-enligne");
   for (const theme of ["clair", "sombre"]) {
-    await pp.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);
+    await pp.evaluate(
+      (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+      theme,
+    );
     await pp.waitForTimeout(120);
     //  LA PHOTO DÉBORDE DU BLOC EXPRÈS : le Sabelette est posé HORS de
     //  lui, à droite. Une capture bornée au bloc le couperait, et

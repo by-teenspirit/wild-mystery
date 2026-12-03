@@ -98,7 +98,17 @@ Deno.test("CE QU'IL FAUT POUR ENTRER S'ÉCRIT, ET UNE VILLE N'EXIGE RIEN", () =>
   //  « Mont Bataille : il faut valider le palier 3 pour y accéder.
   //  Mais ça ne change rien. » — 3 décembre. Ça ne changeait rien
   //  parce que rien ne l'écrivait.
-  assertEquals(conditionDEntree(lieuDepuis(ZONE) as Lieu), "Palier 2 exigé pour entrer");
+  //  ── MAIS ELLE NE SE DIT PLUS DEUX FOIS ──────────────────────────
+  //
+  //  « Sur la map, tu écris : Palier 1 / Abordable / Niveaux 1 à 20 /
+  //  Palier 1 exigé pour entrer. Enlève : Palier 1 exigé pour
+  //  entrer. » — 3 décembre au soir.
+  //
+  //  Sur une ZONE, la famille écrit déjà « Palier 2 » en tête de la
+  //  bannière : la condition répétait le même mot deux lignes plus
+  //  bas. Elle reste là où elle apprend quelque chose — une LIGUE dit
+  //  « Ligue », donc rien sur son palier.
+  assertEquals(conditionDEntree(lieuDepuis(ZONE) as Lieu), "");
   assertEquals(
     conditionDEntree(lieuDepuis({ ...ZONE, type: "ligue", palier: 3 }) as Lieu),
     "Palier 3 exigé pour entrer",

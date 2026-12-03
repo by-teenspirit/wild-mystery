@@ -38,7 +38,13 @@ export type Chiffres = {
   readonly messages: number | null;
   readonly membres: number | null;
   /** Le dernier inscrit : son pseudo et l'adresse de son profil. */
-  readonly dernierArrive: { readonly pseudo: string; readonly url: string } | null;
+  /** Le dernier membre enregistré. `couleur` est celle de son GROUPE,
+   *  telle que Forumactif l'écrit — vide s'il n'en a pas, et c'est
+   *  ainsi qu'on distingue une présentation validée d'une attente.
+   *  Facultative : une page relevée avant le 3 décembre n'en a pas. */
+  readonly dernierArrive:
+    | { readonly pseudo: string; readonly url: string; readonly couleur?: string }
+    | null;
 };
 
 /** Un groupe, tel que `data/groupes.json` le décrit. */

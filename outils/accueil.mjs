@@ -1096,6 +1096,13 @@ const vrai = await p.evaluate(() => {
     preliens: hote.querySelectorAll(".wm-accueil__prelien").length,
     mascotte: m === null ? "aucune" : `${Math.round(r.width)}x${Math.round(r.height)}`,
     plusHaute: Math.max(0, ...entrees.map((e) => Math.round(e.getBoundingClientRect().height))),
+    //  LA LISTE DÉBORDE-T-ELLE DE SA CARTE ? C'est la vraie question
+    //  depuis le 3 décembre : une des trois actualités est un
+    //  paragraphe, et « une rangée chacune » n'est plus la règle.
+    actusDebordent: (() => {
+      const l = hote.querySelector(".wm-accueil__actus-liste");
+      return l === null ? null : l.scrollHeight > l.clientHeight + 1;
+    })(),
     debord: document.documentElement.scrollWidth > innerWidth,
     motVisible: /visibility/i.test(hote.textContent),
   };
@@ -1112,14 +1119,29 @@ const vrai = await p.evaluate(() => {
 dire(
   "AVEC LES VRAIES DONNÉES, LES HUIT BLOCS TIENNENT LA PAGE",
   vrai.pose && vrai.liens === 7 && vrai.decouvrir === 1 &&
-    vrai.partenaires === 7 && vrai.actus === 4 &&
+    //  TROIS ACTUALITÉS DEPUIS LE 3 DÉCEMBRE : ce ne sont plus des
+    //  annonces datées mais l'histoire du forum — 2020, 2024, 2027.
+    //  Les quatre d'avant venaient de la maquette, et la quatrième
+    //  était la troisième en double.
+    vrai.partenaires === 7 && vrai.actus === 3 &&
     vrai.preliens === 6 && vrai.mascotte !== "aucune",
   JSON.stringify(vrai),
 );
+//  ── ELLES NE TIENNENT PLUS EN UNE RANGÉE, ET C'EST VOULU ──────────
+//
+//  « 2027 : ouverture de la V2 avec un tout nouveau système de jeu.
+//  Nous poursuivons sur le même contexte… » — trois lignes, et son
+//  texte. Le contrôle d'avant exigeait quarante-huit pixels par
+//  entrée ; il mesurait une forme qui n'est plus la bonne.
+//
+//  CE QUI COMPTE MAINTENANT : la liste ne déborde pas de sa carte, et
+//  la carte ne pousse pas sa rangée — ce dernier point est tenu par
+//  le contrôle « PARTENAIRES, PRÉ-LIENS ET ACTUALITÉS FINISSENT SUR
+//  LA MÊME LIGNE », plus bas.
 dire(
-  "les actualités réelles tiennent en une rangée chacune",
-  vrai.actus > 0 && vrai.plusHaute <= 48,
-  JSON.stringify(vrai),
+  "les actualités réelles tiennent dans leur carte, paragraphe compris",
+  vrai.actus === 3 && vrai.actusDebordent === false,
+  JSON.stringify({ actus: vrai.actus, deborde: vrai.actusDebordent, haute: vrai.plusHaute }),
 );
 dire("et rien ne déborde, ni l'œil ne s'écrit", !vrai.debord && !vrai.motVisible);
 

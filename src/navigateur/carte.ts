@@ -265,6 +265,24 @@ export function conditionDEntree(lieu: Lieu): string {
   if (lieu.type === "ville") return "";
   const p = lieu.palier;
   if (p === undefined || p === null) return "";
+  //  ── ON NE LE DIT PAS DEUX FOIS ─────────────────────────────────
+  //
+  //  « Sur la map, tu écris : Palier 1 / Abordable / Niveaux 1 à 20 /
+  //  Palier 1 exigé pour entrer. Enlève : Palier 1 exigé pour
+  //  entrer. » — 3 décembre.
+  //
+  //  Elle a raison, et la raison est précise : sur une zone de
+  //  palier, la FAMILLE écrit déjà « Palier 1 » en tête de la
+  //  bannière. La condition répétait le même mot deux lignes plus
+  //  bas, et une bannière de quatre lignes dont deux disent la même
+  //  chose ne se lit plus.
+  //
+  //  ELLE RESTE LÀ OÙ ELLE APPREND QUELQUE CHOSE. Mont Bataille est
+  //  une LIGUE : sa famille dit « Ligue », pas « Palier 3 ». Sans
+  //  cette ligne, rien n'écrirait qu'il faut le palier 3 pour y
+  //  entrer — et c'est précisément le défaut qu'elle a signalé le
+  //  matin même, « ça ne change rien ».
+  if (familleDe(lieu) === `Palier ${p}`) return "";
   return `Palier ${p} exigé pour entrer`;
 }
 

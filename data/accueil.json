@@ -32,7 +32,8 @@
  "liens": [
   {
    "texte": "Créer sa présentation",
-   "url": "/post?f=7&mode=newtopic"
+   "_url": "3 DÉCEMBRE : « Dans la PA, créer sa présentation doit renvoyer vers /t50 ». Elle pointait sur le formulaire de nouveau sujet du forum 7, décision du 10 novembre — « je voulais qu'on ait juste à modifier un formulaire sans toucher au code ». Elle renvoie maintenant au sujet qui explique les présentations AVANT d'en écrire une : on lit les règles, puis on clique « Nouveau » depuis là.",
+   "url": "/t50-informations-sur-les-presentations"
   },
   {
    "texte": "Pré-liens",
@@ -182,30 +183,25 @@
    "texte": "Toutes les annonces",
    "url": "/f56-les-informations"
   },
+  "_liste": "SON TEXTE, MOT POUR MOT — 3 décembre : « Dans la PA, modifier les actualités : 2020 : première ouverture du forum. 2024 : fermeture de la V1 forum. 2027 : ouverture de la V2 avec un tout nouveau système de jeu… ». Ce ne sont plus des annonces datées mais l'HISTOIRE DU FORUM : la date est une année, il n'y a ni catégorie ni lien. Les quatre entrées d'avant venaient de la maquette — « Le Festival du Soleil » n'a jamais existé, et la quatrième était la troisième en double.",
   "liste": [
    {
-    "date": "18 sept",
-    "titre": "Le Festival du Soleil ouvre ses stands",
-    "categorie": "événement",
-    "url": "#"
+    "date": "2020",
+    "titre": "Première ouverture du forum.",
+    "categorie": "",
+    "url": ""
    },
    {
-    "date": "12 sept",
-    "titre": "Le carnet de bord est en ligne",
-    "categorie": "mise à jour",
-    "url": "#"
+    "date": "2024",
+    "titre": "Fermeture de la V1 du forum.",
+    "categorie": "",
+    "url": ""
    },
    {
-    "date": "04 sept",
-    "titre": "Les Monts Cendrillon sont ouverts",
-    "categorie": "zone",
-    "url": "#"
-   },
-   {
-    "date": "04 sept",
-    "titre": "Les Monts Cendrillon sont ouverts",
-    "categorie": "zone",
-    "url": "#"
+    "date": "2027",
+    "titre": "Ouverture de la V2 avec un tout nouveau système de jeu. Nous poursuivons sur le même contexte, quelques années plus tard. On a hâte de vous voir vous immerger dans le contexte et faire partie des acteurs majeurs de celui-ci !",
+    "categorie": "",
+    "url": ""
    }
   ]
  },

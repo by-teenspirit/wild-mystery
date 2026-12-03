@@ -721,10 +721,20 @@ dire(
   JSON.stringify({ rendue: dur.couleur, jeton: dur.jeton }),
 );
 
+//  ── ET IL NE LE DIT PAS DEUX FOIS ─────────────────────────────────
+//
+//  « Sur la map, tu écris : Palier 1 / Abordable / Niveaux 1 à 20 /
+//  Palier 1 exigé pour entrer. Enlève : Palier 1 exigé pour entrer. »
+//  — 3 décembre au soir.
+//
+//  La famille écrit déjà « Palier 3 » en tête de la bannière d'une
+//  ZONE : la condition répétait le même mot deux lignes plus bas. Elle
+//  reste sur le Mont Bataille, dont la famille dit « Ligue » — c'est
+//  le contrôle juste en dessous.
 dire(
-  "   et il écrit ce qu'il faut pour entrer",
-  dur.condition === "Palier 3 exigé pour entrer",
-  JSON.stringify({ condition: dur.condition }),
+  "   et il NE RÉPÈTE PAS son palier en condition d'entrée",
+  dur.condition === null && dur.famille === "palier3",
+  JSON.stringify({ condition: dur.condition, famille: dur.famille }),
 );
 
 //  ── LE MONT BATAILLE EXIGE LE PALIER 3 ──────────────────────────────
@@ -1069,6 +1079,22 @@ dire(
   (repli.forme ?? "") !== "" && !/\/\s*0\s*\)|rgba\(0, 0, 0, 0\)|transparent/.test(repli.forme),
   repli.forme,
 );
+
+//  UNE PHOTO DU PANNEAU, QUAND ON LA DEMANDE. « Affiche mieux les
+//  infos pour que ce soit bien lisible » : une bannière se regarde
+//  autant qu'elle se mesure.
+if (Deno.args.includes("--photo")) {
+  //  ON ROUVRE UNE ZONE : à la fin du harnais le panneau est revenu à
+  //  son message d'attente, et photographier celui-là ne montrerait
+  //  pas la bannière.
+  await p.click('.wm-carte__entree[data-wm-forum="65"]').catch(() => {});
+  await p.waitForTimeout(120);
+  const pan = await p.$(".wm-carte__panneau");
+  if (pan !== null) {
+    await pan.screenshot({ path: R + "carte-panneau.png" });
+    console.log("photo : carte-panneau.png");
+  }
+}
 
 await nav.close();
 if (soucis.length > 0) { for (const s of soucis) console.log("  · " + s); }

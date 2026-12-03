@@ -166,10 +166,29 @@ export function chiffresDe(doc: Document): Chiffres {
   const pseudo = (lien?.textContent ?? "").replace(/\s+/g, " ").trim();
   const url = lien?.getAttribute("href") ?? "";
 
+  //  ── ET SA COULEUR DE GROUPE ────────────────────────────────────
+  //
+  //  « Sur le QEEL, dans "Bienvenue", si la personne est validée : lui
+  //  attribuer la couleur de son groupe et pas laisser le texte en
+  //  noir. » — 3 décembre.
+  //
+  //  « VALIDÉE » SE LIT DANS LA COULEUR, et pas ailleurs : Forumactif
+  //  n'écrit un `style="color:…"` sur ce lien QUE si le membre
+  //  appartient à un groupe coloré, et sur ce forum un groupe coloré
+  //  est une maison, donc une présentation validée. Un membre encore
+  //  en attente n'en a pas, et son nom reste à l'encre — c'est
+  //  exactement la distinction demandée.
+  //
+  //  LA MÊME FONCTION QUE LES CONNECTÉS, juste en dessous : la couleur
+  //  se cache aux trois mêmes endroits selon la page, et deux
+  //  lectures différentes finiraient par ne plus trouver la même
+  //  chose.
+  const couleur = lien === null ? "" : couleurDeGroupe(lien);
+
   return {
     messages,
     membres,
-    dernierArrive: pseudo === "" || url === "" ? null : { pseudo, url },
+    dernierArrive: pseudo === "" || url === "" ? null : { pseudo, url, couleur },
   };
 }
 
@@ -574,6 +593,12 @@ export function poserQuiEstEnLigne(
     a.className = "wm-enligne__arrive-nom";
     a.href = chiffres.dernierArrive.url;
     a.textContent = chiffres.dernierArrive.pseudo;
+    //  SA COULEUR DE GROUPE, QUAND IL EN A UNE (3 décembre). En style
+    //  en ligne, comme Forumactif la donne et comme les connectés la
+    //  portent déjà : c'est une couleur par membre, elle ne peut pas
+    //  vivre dans la feuille.
+    const sienne = chiffres.dernierArrive.couleur ?? "";
+    if (sienne !== "") a.style.color = sienne;
     fiche.appendChild(a);
     accueil.appendChild(fiche);
     col2.appendChild(accueil);

@@ -25476,12 +25476,32 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     peut pas juger un texte posé sur une photo. Le voile rend la
     question calculable — et il la rend vraie, parce que le texte se lit
     pour de bon, quelle que soit la photo dessous. */
+/*  ── QUATRE LIGNES SUR UNE RANGÉE NE SE LISENT PAS ────────────────
+
+    « Affiche mieux les infos pour que ce soit bien lisible. »
+    — 3 décembre.
+
+    La bannière était une RANGÉE en `space-between` avec quatre
+    enfants : le palier, la difficulté, les niveaux et la condition
+    s'étalaient d'un bord à l'autre, à égale distance, sans qu'aucun
+    ne se rattache à un autre. On lisait quatre choses, pas deux.
+
+    DEUX COLONNES DE DEUX LIGNES. À gauche ce que le lieu EST — son
+    palier, et le mot de sa difficulté juste dessous ; à droite ce
+    qu'il DEMANDE — les niveaux, et la condition d'entrée quand il y
+    en a une. Deux groupes de deux, au lieu de quatre isolés.
+
+    PLACEMENT EXPLICITE PAR CLASSE, et pas `grid-auto-flow` : la
+    difficulté manque sur une ville, la condition sur une zone de
+    palier, et un placement automatique rangerait les restants dans
+    les premières cases libres — les niveaux passeraient à gauche. */
 #modernbb .wm-carte__banniere {
-  display: flex;
+  display: grid;
   min-height: 76px;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--wm-espace-8, 8px);
+  align-items: end;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--wm-espace-12, 12px);
+  row-gap: var(--wm-espace-4, 4px);
   padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
   background-color: var(--wm-fond-nuit, #3a2a22);
   background-image:
@@ -25502,6 +25522,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-carte__panneau-famille {
+  grid-row: 1;
+  grid-column: 1;
   margin: 0;
   color: var(--wm-texte-sur-nuit, #fffbf7);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
@@ -25528,7 +25550,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     la pastille trouve sa couleur sans qu'on écrive un mot de plus. */
 #modernbb .wm-carte__difficulte {
   display: flex;
-  margin: var(--wm-espace-4, 4px) 0 0;
+  grid-row: 2;
+  grid-column: 1;
+  margin: 0;
   align-items: center;
   gap: var(--wm-espace-6, 6px);
 }
@@ -25572,7 +25596,11 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     PAS DE CADENAS EN IMAGE : le mot « exigé » se lit à voix haute et
     ne demande pas de deviner une icône. */
 #modernbb .wm-carte__condition {
-  margin: var(--wm-espace-6, 6px) 0 0;
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: end;
+  margin: 0;
+  text-align: right;
   color: var(--wm-texte-sur-nuit, #fffbf7);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
@@ -25582,8 +25610,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-carte__panneau-niveau {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
   margin: 0;
-  flex: none;
   color: var(--wm-texte-sur-nuit, #fffbf7);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-normal, 13.5px);
