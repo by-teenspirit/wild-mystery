@@ -183,6 +183,11 @@ const CARTE_D_OCTOBRE = redigerLaCarte({
     Le harnais sert donc deux fils — un qui mène à une zone de
     `zones.json`, un qui mène ailleurs — et vérifie que le bandeau
     suit. */
+/*  LE NUMÉRO DE COMPTE DE L'AUTEUR DU DÉCOR, modifiable le temps
+    d'un montage — comme `MESSAGES[…].corps` plus bas. Un cas en a
+    besoin : celui des deux comptes qui ne jouent pas. */
+let POSTEUR = "4";
+
 const ARIANE_ZONE = '<a class="nav" href="/c2-zones-sauvages"><span>Zones Sauvages</span></a>' +
   ' :: <a class="nav" href="/f96-zones-palier-1"><span>Zones Palier 1</span></a>' +
   ' :: <a class="nav" href="/f34-montagnes-embrumees"><span>Montagnes Embrumées</span></a>';
@@ -478,7 +483,17 @@ function pageDeSujet({ ariane = ARIANE_ZONE, pageUnique = false } = {}) {
     //  hors ligne — la pastille doit tenir dans les deux cas.
     if (nom === "ONLINE_IMG_NEW") return i === 0 ? " online" : "";
     if (nom === "U_POST_ID") return String(15500 + i);
-    if (nom === "POSTER_ID") return "3";
+    //  ── 4 ET PAS 3, DEPUIS LE 3 DÉCEMBRE ────────────────────────
+    //
+    //  « Pour Arceus & le Maître du Jeu, est-ce que tu peux faire une
+    //  exception et ne pas afficher l'équipe pour eux ? » Le décor
+    //  prenait le Maître du Jeu (u3) comme dresseur quelconque — ce
+    //  qu'il n'est pas, et ce que le module refuse désormais. Il prend
+    //  donc Jake (u4), qui est un vrai joueur.
+    //
+    //  C'est le genre de décor qui ne ment pas longtemps : la règle
+    //  métier a rattrapé le raccourci.
+    if (nom === "POSTER_ID") return POSTEUR;
     //  ── LES ADRESSES DES ACTIONS, COMME LE FORUM LES SERT ────────
     //
     //  RELEVÉ SUR `/t1000` LE 18 NOVEMBRE, dans la page de Callista,
@@ -2757,7 +2772,7 @@ async function monterAvecScript(
     //  `carte_dresseur` telle que Supabase la rend, ou `null` pour un
     //  compte de jeu qui n'existe pas — les deux cas se mesurent. Le
     //  harnais COMPTE les appels : les deux messages du décor ont le
-    //  même auteur (`POSTER_ID` vaut 3 partout), et un module qui
+    //  même auteur (`POSTER_ID` vaut 4 partout), et un module qui
     //  demanderait une fois par message ferait vingt-cinq requêtes sur
     //  une vraie page de sujet.
     equipes,
@@ -3315,8 +3330,8 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
   const equipes = {
     appels: 0,
     carte: {
-      forumUserId: 3,
-      pseudo: "Maître du Jeu",
+      forumUserId: 4,
+      pseudo: "Jake Dalziel",
       palier: 2,
       pokedollars: 1500,
       badges: [],
@@ -3398,6 +3413,40 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
     vu?.cases.length === 6 && vu.cases.every((c) => c.vue === true),
     JSON.stringify(vu?.cases.map((c) => c.vue)),
   );
+
+  /*  ── LES DEUX COMPTES QUI NE JOUENT PAS ──────────────────────────
+
+      « Pour Arceus & le Maître du Jeu, est-ce que tu peux faire une
+      exception et ne pas afficher l'équipe pour eux ? » — 3 décembre.
+
+      ON VÉRIFIE LES DEUX CHOSES : que le cadre disparaît — un cadre
+      vide reste un cadre —, et qu'on ne les interroge même pas. Deux
+      requêtes par page pour deux réponses qu'on connaît d'avance. */
+  for (const [numero, qui] of [["1", "Arceus"], ["3", "le Maître du Jeu"]]) {
+    const avant = POSTEUR;
+    POSTEUR = numero;
+    const muet = { appels: 0, carte: null };
+    const r = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+      equipes: muet,
+    });
+    POSTEUR = avant;
+    const etat = await r.evaluate(() => ({
+      blocs: document.querySelectorAll("[data-wm-equipe]").length,
+      cles: [...document.querySelectorAll(".wm-profil__cle")]
+        .map((e) => e.textContent?.trim()).filter((t) => t === "Équipe").length,
+    }));
+    dire(
+      `   ${qui} (u${numero}) n'a plus de bloc d'équipe du tout`,
+      etat.blocs === 0 && etat.cles === 0,
+      JSON.stringify(etat),
+    );
+    dire(
+      `      et on ne demande pas sa carte`,
+      muet.appels === 0,
+      JSON.stringify({ appels: muet.appels }),
+    );
+    await r.close();
+  }
 
   /*  ── L'INFOBULLE D'UNE CASE ──────────────────────────────────────
 

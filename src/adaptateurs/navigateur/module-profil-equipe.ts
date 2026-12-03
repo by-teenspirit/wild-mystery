@@ -83,6 +83,26 @@ import type { CarteDresseur, DecorDesSprites, PokemonDeLaCarte } from "./module-
 const MARQUEUR = "[data-wm-equipe]";
 const PLACES = 6;
 
+/*  ── LES DEUX COMPTES QUI NE JOUENT PAS ───────────────────────────
+
+    « Pour Arceus & le Maître du Jeu, est-ce que tu peux faire une
+    exception et ne pas afficher l'équipe pour eux ? » — 3 décembre.
+
+    CE NE SONT PAS DES DRESSEURS. Le Maître du Jeu (u3) est le compte
+    qui poste les cartes de rencontre et les tours ; Arceus (u1) est
+    la voix du staff. Ni l'un ni l'autre n'a de fiche validée, donc
+    `carte_dresseur` leur rend six places vides — et six carrés vides
+    sous un pseudo ne se lisent pas comme « ce compte ne joue pas »,
+    ils se lisent comme une panne.
+
+    ON RETIRE LE BLOC, ON NE LE VIDE PAS : un cadre vide reste un
+    cadre. Et on ne les interroge pas non plus — deux requêtes par
+    page pour deux réponses qu'on sait d'avance.
+
+    LES NUMÉROS SONT RELEVÉS sur la liste des membres, comme partout
+    ailleurs dans ce dépôt : /u1 Arceus, /u3 Maître du Jeu. */
+export const COMPTES_SANS_EQUIPE: readonly number[] = [1, 3];
+
 /** Les six places, dans l'ordre de l'équipe.
  *
  *  `place` VIENT DE LA BASE et vaut 1 à 6 ; une place hors bornes ou
@@ -276,6 +296,11 @@ export function parDresseur(doc: Document): Map<number, Element[]> {
     if (!/^\d+$/.test(ecrit)) continue;
     const id = Number(ecrit);
     if (id <= 0) continue;
+    //  LE BLOC DES DEUX COMPTES NARRATEURS DISPARAÎT, cadre compris.
+    if (COMPTES_SANS_EQUIPE.includes(id)) {
+      bloc.remove();
+      continue;
+    }
     const deja = sortie.get(id);
     if (deja === undefined) sortie.set(id, [bloc]);
     else deja.push(bloc);
