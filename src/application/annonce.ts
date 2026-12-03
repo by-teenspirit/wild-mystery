@@ -63,6 +63,10 @@ export const TITRES = {
   cloture: "Clôture du sujet",
   laboratoire: "Retour du laboratoire",
   boutique: "Commande à la boutique",
+  //  « Si tu as d'autres cas, tu peux faire les phrases. » En voici
+  //  un, et c'est le plus utile : jusqu'à la 0099, une action refusée
+  //  ne disait rien du tout et le joueur voyait un clic sans effet.
+  refus: "Action impossible",
 } as const;
 
 export type Titre = keyof typeof TITRES;

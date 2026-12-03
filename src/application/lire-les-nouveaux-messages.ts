@@ -66,6 +66,7 @@ import type {
   FouillesDuJeu,
   Horloge,
   LecteurDActions,
+  RefusDuJeu,
   Registre,
   Signataire,
   TableDeButin,
@@ -156,7 +157,53 @@ export class LireLesNouveauxMessages {
     //  de tests qui construisent cette classe, pas parce qu'il serait
     //  optionnel en production — la fonction Edge le passe.
     private readonly fouilles: FouillesDuJeu | null = null,
+    //  ── CE QUI FAIT VOIR LE REFUS, FACULTATIF POUR LA MÊME RAISON ───
+    //
+    //  « Le refus existe déjà côté application, mais il part dans une
+    //  ligne d'erreur que personne ne lit — même famille que la
+    //  fouille. Il faudra qu'il se voie. » — 3 décembre.
+    //
+    //  Sans lui, un refus part au journal et le joueur voit un clic
+    //  sans effet : le comportement d'avant la 0099. Facultatif pour
+    //  ne pas casser la dizaine de tests qui construisent cette
+    //  classe, pas parce qu'il serait optionnel en production.
+    private readonly refus: RefusDuJeu | null = null,
   ) {}
+
+  /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
+
+      Une action refusée pousse UNE ligne et s'arrête : les vingt-cinq
+      refus de `jouer-un-tour` finissent tous par un `return`. Prendre
+      la première ligne nouvelle est donc exact, et prendre les
+      suivantes voudrait dire poster le refus d'un autre message du
+      même passage.
+
+      `DEJA_JOUE` N'EN EST PAS UN et n'arrive jamais ici : c'est la
+      relève qui relit, et `jouer-un-tour` ne pousse rien dans ce
+      cas-là depuis la 0061. La règle est écrite là-bas, et elle y
+      reste — la dupliquer ici ferait deux endroits à tenir d'accord.
+
+      LA LIGNE EST ÉCRITE POUR LE JOURNAL, « message 15601 : tu n'as
+      pas… », et on lui retire son préfixe : ce qui part dans le sujet
+      se pose SOUS le message du joueur, qui n'a pas besoin qu'on lui
+      redonne son propre numéro. */
+  private async direLeRefus(
+    lue: ActionLue,
+    joueurId: string,
+    erreurs: readonly string[],
+    avant: number,
+  ): Promise<void> {
+    if (this.refus === null || erreurs.length <= avant) return;
+    const prefixe = `message ${lue.messageId} : `;
+    const ligne = erreurs[avant];
+    await this.refus.inscrire({
+      messageId: lue.messageId,
+      sujetId: lue.sujetId,
+      joueurId,
+      motif: lue.action.type,
+      phrase: ligne.startsWith(prefixe) ? ligne.slice(prefixe.length) : ligne,
+    });
+  }
 
   /**
    * Lit un sujet et inscrit ce qu'il contient.
@@ -283,8 +330,14 @@ export class LireLesNouveauxMessages {
     //  dans ce sujet. Les tester d'abord évite de lire une table de
     //  faune pour un message qui n'en a pas besoin — et surtout, ça
     //  les sort du chemin où « une zone sans faune » est une erreur.
+    //  ON COMPTE LES ERREURS AVANT, et pas après : c'est la seule
+    //  façon de savoir si CE message-ci a été refusé, dans une liste
+    //  qui porte déjà celles des messages précédents du passage.
+    const avant = erreurs.length;
+
     if (estUneDemandeDeCombat(lue.action)) {
       const r = await this.tours.executer(lue, lue.action, joueurId, erreurs);
+      await this.direLeRefus(lue, joueurId, erreurs, avant);
       return { evenements: r.evenements, fouille: null };
     }
 
@@ -296,6 +349,7 @@ export class LireLesNouveauxMessages {
     //  sujet. Ce qui se voit, c'est le message du Maître du Jeu.
     if (lue.action.type === "defier" || lue.action.type === "accepter") {
       await this.resoudreUnDefi(lue, joueurId, erreurs);
+      await this.direLeRefus(lue, joueurId, erreurs, avant);
       return { evenements: [], fouille: null };
     }
 

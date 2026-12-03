@@ -61,6 +61,7 @@ import { PublierLesCartes } from "../../../src/application/publier-les-cartes.ts
 import { BoutiqueSupabase } from "../../../src/adaptateurs/supabase/boutique.ts";
 import { FossilesSupabase } from "../../../src/adaptateurs/supabase/fossile.ts";
 import { FouillesSupabase } from "../../../src/adaptateurs/supabase/fouille.ts";
+import { RefusSupabase } from "../../../src/adaptateurs/supabase/refus.ts";
 import { TraitsEnFichiers } from "../../../src/adaptateurs/faune/traits.ts";
 import {
   MedaillesSupabase,
@@ -76,6 +77,7 @@ import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouve
 import { ParcourirLesZones } from "../../../src/application/parcourir-les-zones.ts";
 import { PosterLesBilans } from "../../../src/application/poster-les-bilans.ts";
 import { PosterLesFouilles } from "../../../src/application/poster-les-fouilles.ts";
+import { PosterLesRefus } from "../../../src/application/poster-les-refus.ts";
 import { PosterLesRencontres } from "../../../src/application/poster-les-rencontres.ts";
 import { PosterLesTours } from "../../../src/application/poster-les-tours.ts";
 import { ServirUneCommande } from "../../../src/application/servir-une-commande.ts";
@@ -173,6 +175,11 @@ type Montage = {
    *  **La bredouille en fait partie** : une fouille sur cinq ne trouve
    *  rien, et le silence se lisait comme une panne (0095). */
   readonly fouilles: PosterLesFouilles;
+  /** La raison d'un refus, postée sous le message qui l'a provoqué.
+   *  Avant la 0099 elle partait au journal, et le joueur voyait un
+   *  clic sans effet — « j'ai utilisé une potion, c'est marqué nulle
+   *  part ». */
+  readonly refus: PosterLesRefus;
   /** Tâche 3 : la boutique. Les paniers posés dans les sujets de comptoir
    *  deviennent des commandes servies, et chacune reçoit son reçu. */
   readonly boutique: ServirUneCommande;
@@ -261,6 +268,11 @@ function assembler(reglages: Reglages): Montage {
   //  bouts : la relève y inscrit ce qu'une fouille a donné, la tâche de
   //  publication y lit ce qui reste à dire.
   const fouilles = new FouillesSupabase(appeler);
+  //  LA FILE DES REFUS (0099). Même forme et même raison : un
+  //  adaptateur unique pour les deux bouts, la lecture y inscrit ce
+  //  qu'elle refuse et la tâche de publication y lit ce qui reste à
+  //  dire.
+  const refus = new RefusSupabase(appeler);
   //  LA TABLE DES TYPES, lue une fois par passage. Elle ne change
   //  jamais — dix-huit types, cent vingt paires — et c'est la même que
   //  celle de l'annexe 12 : `data/types.json`, dérivé des CSV PokéAPI.
@@ -313,6 +325,10 @@ function assembler(reglages: Reglages): Montage {
     //  s'inscrit au registre et ne dit rien : c'est exactement le
     //  défaut du 3 décembre, et le laisser à `null` ici le ramènerait.
     fouilles,
+    //  ET CE QUI FAIT VOIR LE REFUS (0099). Même raison, un cran plus
+    //  loin : sans ce port, une action refusée ne laisse aucune trace
+    //  que le joueur puisse lire.
+    refus,
   );
 
   const parcourir = new ParcourirLesZones(
@@ -379,6 +395,16 @@ function assembler(reglages: Reglages): Montage {
     new JournalSupabase(appeler),
   );
 
+  //  LA RAISON D'UN REFUS (0099). La quatrième file, et la même forme
+  //  que les trois autres : « le refus part dans une ligne d'erreur
+  //  que personne ne lit — il faudra qu'il se voie. »
+  const refusAPoster = new PosterLesRefus(
+    refus,
+    forumEnEcriture,
+    signataire,
+    new JournalSupabase(appeler),
+  );
+
   //  Tâche 3 : la boutique. Elle tient SON curseur, celui du forum qui
   //  porte le comptoir — `ParcourirLesZones` tient ceux des zones, et
   //  deux tâches qui avancent le même curseur se voleraient des
@@ -399,6 +425,7 @@ function assembler(reglages: Reglages): Montage {
     rencontres,
     tours,
     fouilles: fouillesAPoster,
+    refus: refusAPoster,
     boutique,
     pokedex: new RangerLePokedex(
       new PokedexSupabase(appeler),
@@ -521,6 +548,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     rencontres,
     tours,
     fouilles,
+    refus,
     boutique,
     comptoirs,
     carnet,
@@ -572,6 +600,11 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  ce qu'il a trouvé. Cinq minutes de silence, c'est ce qu'elle a
     //  lu comme une panne.
     const fouillesDites = await fouilles.executer();
+    //  ET LES REFUS DANS LE MÊME PASSAGE (0099), pour exactement la
+    //  même raison : le joueur a cliqué, posté, et il attend. Un
+    //  refus qui arrive cinq minutes plus tard se lit comme une
+    //  panne, et un refus qui n'arrive jamais aussi.
+    const refusDits = await refus.executer();
 
     //  ── LA BOUTIQUE PASSE EN DERNIER, ET C'EST UN CHOIX ──────────────
     //
@@ -698,6 +731,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       tours_de_combat_en_echec: toursJoues.erreurs,
       fouilles_dites: fouillesDites.publiees.length,
       fouilles_en_echec: fouillesDites.erreurs,
+      refus_dits: refusDits.publies.length,
+      refus_en_echec: refusDits.erreurs,
       commandes_servies: achats.servies,
       commandes_refusees: achats.refusees,
       boutique_en_echec: achats.erreurs,

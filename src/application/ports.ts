@@ -915,6 +915,50 @@ export interface FouillesDuJeu {
   inscrire(f: FouilleResolue): Promise<void>;
 }
 
+// ── le refus ────────────────────────────────────────────────────────
+
+/** Une action refusée, telle qu'elle attend d'être dite (0099).
+ *
+ *  ── POURQUOI LA PHRASE EST DÉJÀ ÉCRITE ──────────────────────────────
+ *
+ *  Les trois autres files gardent des FAITS et composent la phrase au
+ *  moment de poster. Ici l'application écrit la phrase au moment du
+ *  refus, et la base la garde telle quelle : un refus n'est pas un
+ *  fait du jeu — rien ne le relit, rien ne recalcule dessus — et il y
+ *  en a vingt-cinq, avec des morceaux variables partout. Les décrire
+ *  en colonnes voudrait dire une colonne par forme. */
+export type RefusEnAttente = {
+  /** Le message du joueur sous lequel la réponse se pose, et la graine
+   *  du code : un reposté après incident porte le même. */
+  readonly messageId: number;
+  readonly sujetId: number;
+  readonly mentionne: string;
+  readonly essais: number;
+  /** Le verbe demandé, pour le titre de l'encadré. */
+  readonly motif: string;
+  /** Ce que le joueur lira, mot pour mot. */
+  readonly phrase: string;
+};
+
+export interface RefusEnAttenteFile {
+  aPoster(combien: number): Promise<readonly RefusEnAttente[]>;
+  postee(messageId: number, posteMessageId: number): Promise<void>;
+  echouee(messageId: number, erreur: string): Promise<number>;
+}
+
+/** Ce que la relève inscrit quand elle refuse une action. */
+export type RefusALire = {
+  readonly messageId: number;
+  readonly sujetId: number;
+  readonly joueurId: string;
+  readonly motif: string;
+  readonly phrase: string;
+};
+
+export interface RefusDuJeu {
+  inscrire(r: RefusALire): Promise<void>;
+}
+
 // ── la boutique ─────────────────────────────────────────────────────
 
 /** Un panier posé par un joueur, tel qu'on le lit dans son message.

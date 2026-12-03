@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import {
   type HeuresDesJoueurs,
   jourDe,
@@ -18,6 +18,8 @@ import type {
   OuvertureDeDefi,
   OuvertureDeDuel,
   PokemonNomme,
+  RefusALire,
+  RefusDuJeu,
   Registre,
   Signataire,
   TableDeButin,
@@ -171,6 +173,7 @@ type Decor = {
   combats?: Combats;
   defis?: Defis | null;
   fouilles?: FouillesEspion;
+  refus?: RefusEspion;
 };
 
 /** La file qui fait parler la fouille.
@@ -185,6 +188,21 @@ class FouillesEspion implements FouillesDuJeu {
   inscrire(f: FouilleResolue): Promise<void> {
     if (this.leve !== null) return Promise.reject(this.leve);
     this.inscrites.push(f);
+    return Promise.resolve();
+  }
+}
+
+/** La file qui fait VOIR le refus (0099).
+ *
+ *  MÊME RÈGLE QUE LA FOUILLE : elle n'est pas dans le décor par
+ *  défaut, parce que sans elle un refus part au journal et rien ne se
+ *  voit — le comportement d'avant la 0099. Les tests qui mesurent ce
+ *  qui est DIT la montent. */
+class RefusEspion implements RefusDuJeu {
+  readonly inscrits: RefusALire[] = [];
+
+  inscrire(r: RefusALire): Promise<void> {
+    this.inscrits.push(r);
     return Promise.resolve();
   }
 }
@@ -280,6 +298,7 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     //  paramètre positionnel n'est pas possible.
     null,
     d.fouilles,
+    d.refus,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -1028,4 +1047,42 @@ Deno.test("SANS PORT, LA RELÈVE LE DIT PLUTÔT QUE DE SE TAIRE", async () => {
   const bilan = await tache.executerSur(zone, 976, 15600);
   assertEquals(bilan.erreurs.length, 1);
   assert(bilan.erreurs[0].includes("n'est pas servi"));
+});
+
+// ── LE REFUS SE VOIT (0099) ─────────────────────────────────────────
+
+Deno.test("UNE ACTION REFUSÉE S'INSCRIT POUR ÊTRE DITE", async () => {
+  //  « Le refus existe déjà côté application, mais il part dans une
+  //  ligne d'erreur que personne ne lit. » Le cas le plus simple :
+  //  une attaque sans combat ouvert.
+  const refus = new RefusEspion();
+  const { tache } = monter([action(15601, { type: "attaquer", capacite: 1 })], { refus });
+  const bilan = await tache.executerSur(ZONE, 976, 0);
+
+  assertEquals(bilan.erreurs.length, 1);
+  assertEquals(refus.inscrits.length, 1);
+  assertEquals(refus.inscrits[0].messageId, 15601);
+  assertEquals(refus.inscrits[0].sujetId, 976);
+  assertEquals(refus.inscrits[0].motif, "attaquer");
+  //  LA PHRASE PERD SON PRÉFIXE DE JOURNAL : ce qui part dans le sujet
+  //  se pose SOUS le message du joueur, qui n'a pas besoin qu'on lui
+  //  redonne son propre numéro.
+  assertEquals(refus.inscrits[0].phrase.startsWith("message "), false);
+  assertStringIncludes(refus.inscrits[0].phrase, "tu n'as pas de combat ouvert");
+});
+
+Deno.test("   et une action QUI PASSE n'inscrit aucun refus", async () => {
+  const refus = new RefusEspion();
+  const { tache } = monter([action(15602, { type: "chercher" })], { refus });
+  await tache.executerSur(ZONE, 976, 0);
+  assertEquals(refus.inscrits.length, 0);
+});
+
+Deno.test("   sans la file, le refus repart au journal et rien de plus", async () => {
+  //  LE COMPORTEMENT D'AVANT, et il doit rester atteignable : la
+  //  dizaine de tests qui montent cette classe sans la file ne
+  //  doivent pas se mettre à écrire dans une table qu'ils n'ont pas.
+  const { tache } = monter([action(15603, { type: "attaquer", capacite: 1 })]);
+  const bilan = await tache.executerSur(ZONE, 976, 0);
+  assertStringIncludes(bilan.erreurs[0], "tu n'as pas de combat ouvert");
 });
