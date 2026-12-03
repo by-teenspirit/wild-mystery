@@ -209,48 +209,49 @@
   "titre": "Pré-liens",
   "liste": [
    {
-    "personnage": "Personnage 1",
-    "avatar": "https://by-teenspirit.github.io/wild-mystery/img/accueil/avatar-par-defaut.png",
-    "lienAttendu": "Un rival d'enfance",
-    "auteur": "Teenspirit",
-    "url": "#"
+    "personnage": "Arène de Port-Amarée",
+    "avatar": "https://images4.imgbox.com/40/a3/SbrwRnNG_o.png",
+    "lienAttendu": "Poste de champion libre — entre 20 et 30 ans.",
+    "auteur": "Le staff",
+    "url": "https://mysteryinrhode.forumactif.com/t1002-les-champions"
    },
    {
-    "personnage": "Personnage 2",
-    "avatar": "https://by-teenspirit.github.io/wild-mystery/img/accueil/avatar-par-defaut.png",
-    "lienAttendu": "Une amitié de longue date",
-    "auteur": "Teenspirit",
-    "url": "#"
+    "personnage": "Arène de la Station Service",
+    "avatar": "https://images4.imgbox.com/8a/4e/4fP2mu5C_o.png",
+    "lienAttendu": "Poste de champion libre — entre 35 et 60 ans.",
+    "auteur": "Le staff",
+    "url": "https://mysteryinrhode.forumactif.com/t1002-les-champions"
    },
    {
-    "personnage": "Personnage 3",
-    "avatar": "https://by-teenspirit.github.io/wild-mystery/img/accueil/avatar-par-defaut.png",
-    "lienAttendu": "Un mentor",
-    "auteur": "Teenspirit",
-    "url": "#"
+    "personnage": "Helgonza",
+    "avatar": "https://media1.popsugar-assets.com/files/thumbor/N9JyIphbo7fdJRUK2o_woS2J6gM=/fit-in/268x268/filters:format_auto():upscale()/2016/05/11/906/n/1922283/3cc95444c7e0d3e1_tumblr_nrk5i9DkCX1qi1uh9o4_400.gif",
+    "lienAttendu": "Célébrité jouable — Ex-Boss de la Team Snatch.",
+    "auteur": "Le staff",
+    "url": "https://mysteryinrhode.forumactif.com/h6-personnages-jouables-champions-celebrites"
    },
    {
-    "personnage": "Personnage 4",
-    "avatar": "https://by-teenspirit.github.io/wild-mystery/img/accueil/avatar-par-defaut.png",
-    "lienAttendu": "Une rencontre manquée",
-    "auteur": "Teenspirit",
-    "url": "#"
+    "personnage": "Angéline",
+    "avatar": "https://i.pinimg.com/originals/82/c0/9f/82c09fdebd98d3622148b5ee7cddb374.gif",
+    "lienAttendu": "Célébrité jouable — Ex-Admin de la Team Ombre.",
+    "auteur": "Le staff",
+    "url": "https://mysteryinrhode.forumactif.com/h6-personnages-jouables-champions-celebrites"
    },
    {
-    "personnage": "Personnage 5",
-    "avatar": "https://by-teenspirit.github.io/wild-mystery/img/accueil/avatar-par-defaut.png",
-    "lienAttendu": "Un lien familial",
-    "auteur": "Teenspirit",
-    "url": "#"
+    "personnage": "Journalistes",
+    "avatar": "https://by-teenspirit.github.io/wild-mystery/assets/zones/canyon-lekro.jpg",
+    "lienAttendu": "Les Meurtres du Canyon — F/M, entre 25 et 60 ans.",
+    "auteur": "Le staff",
+    "url": "https://mysteryinrhode.forumactif.com/t1009-pre-liens-de-rhode"
    },
    {
-    "personnage": "Personnage 6",
-    "avatar": "https://by-teenspirit.github.io/wild-mystery/img/accueil/avatar-par-defaut.png",
-    "lienAttendu": "Une dette non réglée",
-    "auteur": "Teenspirit",
-    "url": "#"
+    "personnage": "Enquêteurs",
+    "avatar": "https://by-teenspirit.github.io/wild-mystery/assets/zones/canyon-lekro.jpg",
+    "lienAttendu": "Les Meurtres du Canyon — F/M, entre 30 et 60 ans.",
+    "auteur": "Le staff",
+    "url": "https://mysteryinrhode.forumactif.com/t1009-pre-liens-de-rhode"
    }
-  ]
+  ],
+  "_liste": "LES SIX SONT RECOPIÉS, PAS ÉCRITS — « deux premiers de chaque (champion, célébrité et pré-liens du contexte) », 3 décembre. Les deux champions viennent de data/champions.json (`nomDuPoste`, `statut`, `age`), les deux célébrités de data/personnages.json (fiches `jouable`, `role`, `avatar`), les deux derniers du sujet t1009, section « Les Meurtres du Canyon », avec leur ligne d'âge et de genre telle qu'elle y est écrite. Aucune de ces phrases n'est de nous.\nLES DEUX DERNIERS PARTAGENT L'IMAGE DU CANYON parce qu'ils partagent l'intrigue : les rôles d'un même pré-lien n'ont pas de visage, et un rond vide se lit comme une image qui n'a pas chargé."
  },
  "images": {
   "_": "Les images du bloc, SERVIES PAR LE DÉPÔT comme le reste — `img/accueil/`, publié par GitHub Pages. L'adresse est écrite en entier et pas en relatif : le script tourne sur le forum, donc un chemin qui commence par `/` y désignerait le forum, pas Pages.",
