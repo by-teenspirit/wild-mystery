@@ -1395,10 +1395,30 @@
   line-height: var(--wm-interligne-etiquette, 1.3);
 }
 
-/*  Sauf quand il n'y a pas d'adresse : ce n'est plus un lien, donc
-    plus le bleu des liens. Le module pose alors un `<span>`. */
+/*  ── SANS ADRESSE, C'EST DU TEXTE — ET ÇA SE LIT COMME DU TEXTE ───
+
+    « Ne pas mettre le texte en noir et en gras mais plutôt en normal
+    marron. Et mettre en avant certaines infos des paragraphes. » —
+    3 décembre.
+
+    LE GRAS VENAIT DU TITRE DE NOUVELLE, et il avait un sens tant
+    qu'une actualité tenait en une ligne cliquable. Les actualités
+    d'aujourd'hui sont l'histoire du forum : un paragraphe entier en
+    gras et en encre noire n'a plus de hiérarchie du tout — tout
+    ressort, donc rien.
+
+    `texte-corps` ET POIDS NORMAL pour le paragraphe, et le gras est
+    rendu à ce qu'elle choisit d'entourer de `**` dans le fichier.
+    C'est le seul moyen honnête : deviner les mots importants d'un
+    texte qui n'est pas de nous, c'est l'écrire à sa place. */
 #modernbb span.wm-news__titre {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+#modernbb .wm-news__fort {
   color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
 #modernbb .wm-news__categorie {
@@ -2980,10 +3000,28 @@
     ON VISE DONC TOUTE MENTION D'UN MESSAGE. `fond-douce` et
     `texte-corps` sont des jetons, donc la pastille suit le thème
     clair comme le sombre. */
+/*  ── ET UN FILET, PARCE QUE LE FOND NE SUFFIT PAS ─────────────────
+
+    « quand on tag dans une fiche, comme le fond est le même, ce n'est
+    pas visible » — 3 décembre, sur t1023.
+
+    C'était vrai, et c'était prévisible : la pastille se donnait
+    `fond-douce`, et l'état civil d'une fiche de présentation est un
+    panneau `fond-douce` lui aussi. Un fond sur un fond identique
+    n'est pas un fond.
+
+    LE FILET NE DÉPEND D'AUCUN VOISIN. Un fond ne se lit que par
+    contraste avec ce qu'il y a derrière — donc il peut toujours
+    tomber sur son jumeau quelque part. Un contour, lui, dessine la
+    pastille où qu'elle soit posée, et il coûte un pixel.
+
+    LE FOND RESTE : là où il se voit, les deux ensemble valent mieux
+    que l'un des deux. */
 #modernbb .postbody a.mentiontag,
 #modernbb .wm-mj__dit a.mentiontag,
 #modernbb .wm-tag a.mentiontag {
   padding: 1px var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-sm, 6px);
   background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-texte-corps, #4e3b30);
@@ -3057,9 +3095,29 @@
   line-height: 1.55;
 }
 
+/*  ── LES DEUX CASES FONT LA MÊME HAUTEUR ─────────────────────────
+
+    « Et les cards des pokémons doivent faire la même hauteur. Et
+    l'image du pokémon doit être collée en bas. » — 3 décembre.
+
+    LA CAUSE ÉTAIT `align-items: center`. Chaque case se taillait sur
+    son propre contenu, et son contenu le plus haut est le SPRITE,
+    dont la hauteur naturelle change d'une espèce à l'autre : les
+    sprites de PokéAPI sont rognés au plus près de la bête. Mesuré sur
+    t1020 : Tiboudet 133 px, Absol 147. Deux cases côte à côte qui ne
+    s'alignent ni en haut ni en bas.
+
+    `stretch` LES MET À LA HAUTEUR DE LA PLUS HAUTE, et le sprite,
+    qui est déjà en `align-self: stretch`, suit. Son
+    `object-position: bottom` était là depuis le début — il ne servait
+    à rien tant que sa case épousait l'image. Les deux bêtes sont
+    maintenant posées sur la même ligne de sol.
+
+    EN CSS, DONC RÉTROACTIF : les combats déjà postés se rangent sans
+    être recollés. */
 #modernbb .wm-combat__duel {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   flex-wrap: wrap;
   gap: var(--wm-espace-8, 8px);
@@ -3247,9 +3305,23 @@
     Les quatre rangées étaient en `auto` : elles absorbaient la
     hauteur libre de la case. `min-content` les taille sur leur
     contenu, et `row-gap` décide seul de l'air entre elles — six
-    pixels, le même écart que dans la carte de dresseur. */
+    pixels, le même écart que dans la carte de dresseur.
+
+    LA QUATRIÈME FAIT EXCEPTION DEPUIS LE 3 DÉCEMBRE. Une fois les
+    deux cases mises à la même hauteur, le groupe de rangées restait
+    centré dans la case — donc le sprite, qui couvre les quatre,
+    gardait la hauteur de SON texte et les deux cadres ne faisaient
+    toujours pas la même taille. Mesuré : 115 contre 129 dans deux
+    cases de 147.
+
+    `1fr` SUR LA DERNIÈRE donne le mou à la ligne des PV, celle qui
+    peut s'étirer sans rien déranger. Les trois premières — nom,
+    niveau, types — restent serrées sur leur contenu, le sprite fait
+    enfin toute la hauteur, et les deux bêtes se posent sur la même
+    ligne de sol. */
 #modernbb .wm-combat__camp {
-  grid-template-rows: repeat(4, min-content);
+  align-content: stretch;
+  grid-template-rows: repeat(3, min-content) 1fr;
   row-gap: var(--wm-espace-6, 6px);
 }
 
@@ -3457,6 +3529,10 @@
     aux deux cases. */
 #modernbb .wm-combat__contre {
   margin: 0;
+  /*  `center` CONTRE LE `stretch` DU DUEL : le mot « CONTRE » est un
+      séparateur, pas une case. Étiré, il se collerait en haut de la
+      rangée au lieu de tenir entre les deux bêtes. */
+  align-self: center;
   flex: 0 0 auto;
   color: var(--wm-texte-pale, #69564c);
   font-size: var(--wm-taille-surtitre, 10.5px);
