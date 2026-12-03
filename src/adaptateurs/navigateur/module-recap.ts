@@ -283,6 +283,68 @@ function dessinerUnBloc(doc: Document, decor: Decor, b: BlocDuRecap): HTMLElemen
     return section;
   }
 
+  /*  ── L'EXPÉRIENCE, POKÉMON PAR POKÉMON ──────────────────────────
+
+      « Expérience : "ton pokémon +129xp" ? Et si j'ai envoyé
+      plusieurs pokémons ? Mets le sprite, le pokémon, sa jauge d'xp
+      et s'il a prit un niveau, tu l'affiches aussi. » — 3 décembre.
+
+      LA JAUGE A DEUX SEGMENTS, et c'est tout l'intérêt : le plein
+      est ce que le Pokémon a déjà, le second ce que ce sujet lui
+      apportera À LA CLÔTURE. Le registre ne s'applique pas avant, et
+      un « +285 » tout seul envoie le joueur vérifier dans son carnet
+      où il ne trouvera rien. */
+  if (b.quoi === "experience") {
+    const section = bloc(doc, "Expérience gagnée");
+    const liste = element(doc, "ul", "wm-recap__liste");
+    for (const g of b.gains) {
+      const li = element(doc, "li", "wm-recap__membre");
+      li.appendChild(sprite(doc, decor, g.membre.especeId, "wm-recap__sprite"));
+
+      const texte = element(doc, "span", "wm-recap__texte");
+      texte.appendChild(
+        element(doc, "span", "wm-recap__nom", nomDuMembre(g.membre)),
+      );
+
+      const boite = element(doc, "span", "wm-recap__jauge");
+      boite.dataset.wmXp = "oui";
+      const acquis = element(doc, "span", "wm-recap__barre");
+      acquis.style.width = `${g.part}%`;
+      const attendu = element(doc, "span", "wm-recap__barre wm-recap__barre--attente");
+      attendu.style.width = `${g.partEnAttente}%`;
+      boite.append(acquis, attendu);
+      texte.appendChild(boite);
+
+      //  LE NIVEAU D'ABORD, LE GAIN ENSUITE : « niv. 18 → 19 » est ce
+      //  qu'on cherche des yeux, et « +285 XP » est ce qui l'explique.
+      //
+      //  « À LA CLÔTURE » EST DIT UNE FOIS, sous la liste. Mesuré sur
+      //  la photo : répété sur chaque ligne, il passait à deux lignes
+      //  dans un panneau de 216 px et noyait le « → 19 ».
+      const dit = g.niveauApres === null
+        ? `niv. ${g.membre.niveau} · +${g.gain} XP`
+        : `niv. ${g.membre.niveau} → ${g.niveauApres} · +${g.gain} XP`;
+      const ligne = element(doc, "span", "wm-recap__pv", dit);
+      if (g.niveauApres !== null) ligne.dataset.wmMonte = "oui";
+      texte.appendChild(ligne);
+
+      li.appendChild(texte);
+      liste.appendChild(li);
+    }
+    section.appendChild(liste);
+    //  ET ON DIT QUE CE N'EST PAS ENCORE FAIT. Le registre s'applique
+    //  à la clôture : un joueur qui lit « +285 » et va vérifier dans
+    //  son carnet n'y trouvera rien, et c'est la même phrase que le
+    //  message d'une fouille.
+    section.appendChild(element(
+      doc,
+      "p",
+      "wm-recap__note",
+      "Ces gains s'appliquent à la clôture du sujet.",
+    ));
+    return section;
+  }
+
   const section = bloc(doc, "Ce que ce sujet t'a rapporté");
   const liste = element(doc, "dl", "wm-recap__rubriques");
   for (const { etiquette, valeur } of b.rubriques) {

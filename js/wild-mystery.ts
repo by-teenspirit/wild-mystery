@@ -45,7 +45,7 @@ import {
 import { cumuler } from "../src/domaine/cloture.ts";
 import { lecteurDePseudos } from "../src/adaptateurs/navigateur/module-bilan.ts";
 import { suivreLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
-import { compteADansLesAuteurs } from "../src/navigateur/recap.ts";
+import { compteADansLesAuteurs, nomDuMembre } from "../src/navigateur/recap.ts";
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
 import {
   adresseDuScript,
@@ -723,22 +723,31 @@ async function poserLeRecapitulatif(): Promise<void> {
       }
       const objets = await registre.nomsDObjets(quoi.objets).catch(() => new Map());
 
-      //  ── LES POKÉMON NE SONT PAS NOMMÉS ICI NON PLUS ──────────
+      //  ── ET LES POKÉMON SE NOMMENT, DEPUIS LA 0100 ────────────
       //
-      //  `xpParPokemon` est indexée par IDENTIFIANT, et `mon_sujet` ne
-      //  rend pas les identifiants de l'équipe : le drapeau `combat`
-      //  suffit à marquer celui qui se bat, et un identifiant de plus
-      //  n'aurait servi qu'à ça.
+      //  Le commentaire d'ici disait : « `xpParPokemon` est indexée
+      //  par IDENTIFIANT, et `mon_sujet` ne rend pas les identifiants
+      //  de l'équipe […] `ligneEnAttente` écrit donc "ton Pokémon
+      //  +48", ce qui est vrai et lisible. »
       //
-      //  `ligneEnAttente` écrit donc « ton Pokémon +48 », ce qui est
-      //  vrai et lisible. LE BILAN POSTÉ, LUI, LES NOMME — il passe
-      //  par `pokemon_nommes` (0053), et c'est lui qui reste dans le
-      //  sujet. Le récapitulatif est un aperçu ; le message est la
-      //  pièce.
+      //  Ce n'était pas lisible. « Expérience : "ton pokémon +129xp" ?
+      //  Et si j'ai envoyé plusieurs pokémons ? » — 3 décembre.
+      //
+      //  `mon_sujet` rend maintenant l'identifiant de chaque membre,
+      //  et la carte se remplit ici. UNE ÉQUIPE ABSENTE LA LAISSE
+      //  VIDE, et le récapitulatif retombe sur « ton Pokémon » :
+      //  c'est le cas d'une base pas encore migrée, et c'est celui
+      //  d'un carnet non relié.
+      const pokemon = new Map<string, { nom: string; especeId: number }>();
+      for (const m of sien?.equipe ?? []) {
+        if (m.pokemonId === undefined) continue;
+        pokemon.set(m.pokemonId, { nom: nomDuMembre(m), especeId: m.especeId });
+      }
+
       const colonnes = colonnesDuBilan(
         lignes,
         pseudoParJoueur(lignes, lecteurDePseudos(document)),
-        { especes, objets, pokemon: new Map() },
+        { especes, objets, pokemon },
       );
       const mienne = colonnes.find((c) => c.ligne.pseudo === moi) ?? null;
       //  LE TROISIÈME SIGNAL : une ligne de registre à son nom dans ce

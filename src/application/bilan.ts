@@ -23,6 +23,19 @@ import { adresseDuSpriteFige } from "./sprite.ts";
 export type PokemonDuBilan = {
   readonly nom: string;
   readonly especeId: number | null;
+  /** L'identifiant, quand on l'a.
+   *
+   *  ── POURQUOI IL EST FACULTATIF ───────────────────────────────
+   *
+   *  Le bilan POSTÉ n'en a pas besoin : il nomme déjà chaque Pokémon
+   *  par `pokemon_nommes` (0053), et un identifiant dans un message
+   *  de forum ne sert à personne.
+   *
+   *  LE RÉCAPITULATIF, LUI, EN A BESOIN : c'est par lui qu'il
+   *  apparie un gain avec le membre d'équipe qui l'a fait, et donc
+   *  qu'il peut montrer un sprite et une jauge au lieu d'écrire
+   *  « ton Pokémon +285 ». » — 3 décembre. */
+  readonly pokemonId?: string;
 };
 
 export type LigneDeBilan = {

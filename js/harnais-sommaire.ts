@@ -29,6 +29,7 @@ import {
 } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { STYLE_PAR_DEFAUT } from "../src/navigateur/sprites.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
+import { poserLeRecap } from "../src/adaptateurs/navigateur/module-recap.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 
 const g = globalThis as unknown as Record<string, unknown>;
@@ -53,6 +54,26 @@ g.wmPoserLesAvertissements = (): number => poserLesAvertissements(document);
 //  LE PROFIL, pour `outils/profil.mjs` : même raison que les deux
 //  au-dessus — le harnais mesure le balisage du module, pas une copie.
 g.wmPoserLeProfil = (): boolean => poserLeProfil(document);
+
+//  ── « OÙ J'EN SUIS », AVEC SA LECTURE SERVIE PAR LE HARNAIS ───────
+//
+//  Il n'en avait aucun, et ça s'est vu : ses deux sprites ont demandé
+//  une adresse inexistante pendant deux semaines — « dans "où j'en
+//  suis", les sprites des pokémons ne s'affichent pas », 3 décembre.
+//
+//  LE HARNAIS SERT LA RÉPONSE, comme pour « son jeu » : ce qu'on
+//  mesure est le rendu du module, pas le réseau.
+g.wmPoserLeRecap = (decor: unknown, reponse: unknown): Promise<boolean> =>
+  poserLeRecap({
+    doc: document,
+    decor: decor as { depot: string | null },
+    lire: () =>
+      Promise.resolve(
+        reponse as Parameters<typeof poserLeRecap>[0] extends { lire: () => Promise<infer T> }
+          ? T
+          : never,
+      ),
+  });
 
 //  « SON JEU », pour `outils/profil.mjs`. Le harnais sert lui-même la
 //  réponse de `carte_dresseur` et les deux fichiers de données : ce

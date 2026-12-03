@@ -57,6 +57,17 @@ function lireUnMembre(brut: unknown): MembreDuRecap | null {
   const nom = texte(o, "nom");
   if (especeId === null || niveau === null || pv === null || pvMax === null) return null;
   if (nom === null) return null;
+  //  ── LES QUATRE CHAMPS DE LA 0100, LUS SANS EXIGENCE ───────────
+  //
+  //  Une base d'avant la 0100 ne les rend pas, et le navigateur part
+  //  de GitHub Pages pendant que la base part d'un `db push` : l'un
+  //  des deux arrive en premier. Lever ici ferait disparaître TOUTE
+  //  l'équipe le temps du déploiement, pour un bloc d'expérience en
+  //  plus. On les laisse donc absents, et le bloc ne se dessine pas.
+  const pokemonId = texte(o, "pokemonId");
+  const xp = nombre(o, "xp");
+  const xpNiveau = nombre(o, "xpNiveau");
+  const xpSuivant = nombre(o, "xpSuivant");
   return {
     //  LA CASE PEUT ÊTRE NULLE : la base l'autorise pour un Pokémon
     //  d'équipe sans position, et elle ne sert ici qu'à l'ordre.
@@ -68,6 +79,13 @@ function lireUnMembre(brut: unknown): MembreDuRecap | null {
     pv,
     pvMax,
     combat: o.combat === true,
+    ...(pokemonId === null ? {} : { pokemonId }),
+    ...(xp === null ? {} : { xp }),
+    ...(xpNiveau === null ? {} : { xpNiveau }),
+    //  `null` EST UNE VALEUR ICI, et pas une absence : au niveau 100
+    //  la base rend `null` pour dire « plus de palier au-dessus », et
+    //  c'est différent de « cette base ne connaît pas ce champ ».
+    ...(xpNiveau === null ? {} : { xpSuivant }),
   };
 }
 
@@ -150,7 +168,11 @@ function lireUnObjet(brut: unknown): LigneDuSac | null {
   const nom = texte(o, "nom");
   const famille = texte(o, "famille");
   if (objetId === null || quantite === null || nom === null || famille === null) return null;
-  return { objetId, nom, famille, quantite };
+  //  LE SLUG EST FACULTATIF, même raison que les champs d'expérience
+  //  juste au-dessus : une base d'avant la 0100 ne le rend pas, et la
+  //  ligne s'affiche alors sans vignette plutôt que pas du tout.
+  const slug = texte(o, "slug");
+  return { objetId, nom, famille, quantite, ...(slug === null ? {} : { slug }) };
 }
 
 export function lireMonSujet(brut: unknown): MonSujet | null {

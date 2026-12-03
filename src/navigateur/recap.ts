@@ -44,7 +44,110 @@ export type MembreDuRecap = {
   /** Celui qui se bat en ce moment. La base le dit ; on ne le devine
    *  pas depuis les PV, qui peuvent coïncider. */
   readonly combat: boolean;
+  /*  ── LES QUATRE CHAMPS DE LA 0100, ET ILS SONT FACULTATIFS ───────
+
+      « Expérience : "ton pokémon +129xp" ? Et si j'ai envoyé
+      plusieurs pokémons ? Mets le sprite, le pokémon, sa jauge d'xp
+      et s'il a prit un niveau, tu l'affiches aussi. » — 3 décembre.
+
+      FACULTATIFS PARCE QUE LE DÉPLOIEMENT N'EST PAS ATOMIQUE : le
+      navigateur part de GitHub Pages, la base d'un `supabase db
+      push`, et l'un des deux arrive en premier. Sans la 0100, le
+      récapitulatif montre l'équipe comme avant et le bloc
+      d'expérience ne se dessine pas — plutôt que de ne rien montrer
+      du tout. */
+  /** L'identifiant, pour apparier avec `xpParPokemon` du registre.
+   *  C'est lui qui manquait : le registre compte par identifiant, et
+   *  le récapitulatif écrivait « ton Pokémon » faute de savoir
+   *  lequel. */
+  readonly pokemonId?: string;
+  /** Son expérience AVANT ce sujet : le registre s'applique à la
+   *  clôture, donc le gain n'y est pas encore. */
+  readonly xp?: number;
+  /** Les deux bornes de sa jauge, calculées par `seuil()` en base —
+   *  une seconde formule ici finirait par ne plus dire la même
+   *  chose. `xpSuivant` est nul au niveau 100 : il n'y a plus de
+   *  palier au-dessus. */
+  readonly xpNiveau?: number;
+  readonly xpSuivant?: number | null;
 };
+
+/** Ce qu'un Pokémon a gagné dans ce sujet, prêt à dessiner.
+ *
+ *  LE GAIN EST EN ATTENTE, et le dire est la moitié du bloc : le
+ *  registre s'applique à la CLÔTURE. Un joueur qui voit « +285 » sans
+ *  rien d'autre va vérifier dans son carnet et n'y trouvera rien. */
+export type GainDExperience = {
+  readonly membre: MembreDuRecap;
+  readonly gain: number;
+  /** La part de la jauge déjà acquise, en pour cent. */
+  readonly part: number;
+  /** La part que le gain en attente ajoute, en pour cent, posée
+   *  par-dessus la première. Les deux ensemble ne dépassent pas 100. */
+  readonly partEnAttente: number;
+  /** Le niveau qu'il atteindra à la clôture, s'il monte. `null`
+   *  sinon — et pas « son niveau actuel », qu'on afficherait alors
+   *  comme une montée. */
+  readonly niveauApres: number | null;
+};
+
+/** Ce que le gain d'un sujet fait à la jauge d'un Pokémon.
+ *
+ *  ── POURQUOI LA MONTÉE SE CALCULE ICI ───────────────────────────
+ *
+ *  Parce que la base ne la connaît pas : elle rend l'état AVANT le
+ *  sujet, et le gain vit dans le registre, qui ne sera appliqué qu'à
+ *  la clôture. Le récapitulatif est le seul endroit où les deux se
+ *  rencontrent avant la fin.
+ *
+ *  LA COURBE N'EST PAS REFAITE : `xpNiveau` et `xpSuivant` viennent
+ *  de `seuil()`, en base. On ne fait ici que des règles de trois —
+ *  et la montée se déduit d'une comparaison, pas d'une formule. */
+export function gainDExperience(
+  membre: MembreDuRecap,
+  gain: number,
+): GainDExperience | null {
+  const { xp, xpNiveau, xpSuivant } = membre;
+  if (xp === undefined || xpNiveau === undefined) return null;
+  //  AU NIVEAU 100 la jauge est pleine et le gain ne mène nulle part :
+  //  on le montre quand même — il compte pour le total du sujet —
+  //  mais la barre reste pleine et rien ne monte.
+  if (xpSuivant === undefined || xpSuivant === null) {
+    return { membre, gain, part: 100, partEnAttente: 0, niveauApres: null };
+  }
+  const large = Math.max(1, xpSuivant - xpNiveau);
+  const acquis = Math.max(0, Math.min(large, xp - xpNiveau));
+  const part = Math.round((acquis / large) * 100);
+  const enAttente = Math.max(0, Math.min(large - acquis, gain));
+  return {
+    membre,
+    gain,
+    part,
+    partEnAttente: Math.round((enAttente / large) * 100),
+    niveauApres: xp + gain >= xpSuivant ? membre.niveau + 1 : null,
+  };
+}
+
+/** Les gains du sujet, appariés à l'équipe.
+ *
+ *  UN POKÉMON ABSENT DE L'ÉQUIPE N'A PAS DE LIGNE ICI — relâché,
+ *  mis en pension, ou simplement en boîte depuis. Son gain reste
+ *  dans la rubrique en texte, qui le dit sans sprite : mieux vaut
+ *  une ligne sans image qu'un gain disparu. */
+export function gainsDuSujet(
+  equipe: readonly MembreDuRecap[],
+  experience: readonly { readonly pokemonId?: string; readonly gain: number }[],
+): readonly GainDExperience[] {
+  const sortie: GainDExperience[] = [];
+  for (const m of equipe) {
+    if (m.pokemonId === undefined) continue;
+    const ligne = experience.find((x) => x.pokemonId === m.pokemonId);
+    if (ligne === undefined || ligne.gain <= 0) continue;
+    const g = gainDExperience(m, ligne.gain);
+    if (g !== null) sortie.push(g);
+  }
+  return sortie;
+}
 
 export type CombatDuRecap = {
   readonly tour: number;
@@ -73,6 +176,11 @@ export type LigneDuSac = {
   readonly nom: string;
   readonly famille: string;
   readonly quantite: number;
+  /** Le slug anglais, pour la vignette — `poke-ball.png`. Facultatif
+   *  pour la même raison que les champs d'expérience : une base sans
+   *  la 0100 ne le rend pas, et la ligne s'affiche alors sans image
+   *  plutôt que pas du tout. */
+  readonly slug?: string;
 };
 
 /** Le dernier combat CLOS de ce sujet, quand il n'y en a pas d'ouvert.
@@ -301,6 +409,10 @@ export type BlocDuRecap =
   | { readonly quoi: "fini"; readonly fini: CombatFini }
   | { readonly quoi: "equipe"; readonly equipe: readonly MembreDuRecap[] }
   | { readonly quoi: "sac"; readonly sections: readonly SectionDuSac[] }
+  /** L'expérience, Pokémon par Pokémon, avec sa jauge. Avant la
+   *  0100 elle n'était qu'une ligne de texte — « ton Pokémon +285 »,
+   *  au singulier, même à trois Pokémon. */
+  | { readonly quoi: "experience"; readonly gains: readonly GainDExperience[] }
   | {
     readonly quoi: "gains";
     readonly rubriques: readonly { readonly etiquette: string; readonly valeur: string }[];
@@ -370,7 +482,29 @@ export function blocsDuRecap(
   //  pareil.
   const sections = sacDuRecap(sujet.sac ?? []);
   if (sections.length > 0) blocs.push({ quoi: "sac", sections });
-  const rubriques = mien === null ? [] : rubriquesEnAttente(mien);
+  //  ── L'EXPÉRIENCE AVANT LES AUTRES GAINS ────────────────────────
+  //
+  //  « Mets le sprite, le pokémon, sa jauge d'xp et s'il a prit un
+  //  niveau, tu l'affiches aussi. » C'est le gain qu'on regarde, et
+  //  le seul qui ait une forme — les autres sont des listes de noms.
+  const gains = mien === null ? [] : gainsDuSujet(sujet.equipe, mien.experience);
+  if (gains.length > 0) blocs.push({ quoi: "experience", gains });
+
+  //  ── ET LA RUBRIQUE EN TEXTE NE LES REDIT PAS ───────────────────
+  //
+  //  Celui qui a sa jauge n'a pas besoin d'une seconde ligne qui dit
+  //  la même chose en moins bien. Ceux qu'on n'a PAS pu apparier
+  //  gardent la leur — un Pokémon relâché, mis en pension ou passé en
+  //  boîte depuis a quand même gagné son expérience, et un gain qui
+  //  disparaît de l'écran est pire qu'un gain sans image.
+  const couverts = new Set(gains.map((g) => g.membre.pokemonId));
+  const restantes = mien === null ? null : {
+    ...mien,
+    experience: mien.experience.filter((x) =>
+      x.pokemonId === undefined || !couverts.has(x.pokemonId)
+    ),
+  };
+  const rubriques = restantes === null ? [] : rubriquesEnAttente(restantes);
   if (rubriques.length > 0) blocs.push({ quoi: "gains", rubriques });
   return blocs;
 }

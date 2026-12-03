@@ -96,14 +96,14 @@
     return li;
   }
   function sectionEnDOM(doc, s, premiere) {
-    const bloc = element(doc, "div", "wm-annexe__section");
+    const bloc2 = element(doc, "div", "wm-annexe__section");
     if (s.titre !== "" && !premiere) {
-      bloc.appendChild(element(doc, "p", "wm-annexe__intertitre", s.titre));
+      bloc2.appendChild(element(doc, "p", "wm-annexe__intertitre", s.titre));
     }
     const liste = element(doc, "ul", "wm-annexe__liste");
     for (const e of s.entrees) liste.appendChild(entreeEnDOM(doc, e));
-    bloc.appendChild(liste);
-    return bloc;
+    bloc2.appendChild(liste);
+    return bloc2;
   }
   function poserLeSommaire({ doc, donnees }) {
     const trou = doc.querySelector("[data-wm-sommaire]");
@@ -309,8 +309,8 @@
       }
       const mot = libelle2 ?? SANS_LIBELLE;
       const numero = `wm-tw-${pose + 1}-${Math.random().toString(36).slice(2, 7)}`;
-      const bloc = doc.createElement("div");
-      bloc.className = "wm-tw";
+      const bloc2 = doc.createElement("div");
+      bloc2.className = "wm-tw";
       const tete = doc.createElement("div");
       tete.className = "wm-tw__tete";
       const bouton2 = doc.createElement("button");
@@ -329,15 +329,15 @@
       while (balise2.firstChild !== null) passage.appendChild(balise2.firstChild);
       tete.appendChild(bouton2);
       tete.appendChild(etiquette);
-      bloc.appendChild(tete);
-      bloc.appendChild(passage);
+      bloc2.appendChild(tete);
+      bloc2.appendChild(passage);
       bouton2.addEventListener("click", () => {
-        const ouvert = bloc.classList.toggle("wm-tw--ouvert");
+        const ouvert = bloc2.classList.toggle("wm-tw--ouvert");
         bouton2.setAttribute("aria-expanded", ouvert ? "true" : "false");
         passage.setAttribute("aria-hidden", ouvert ? "false" : "true");
         bouton2.textContent = ouvert ? "Masquer ce passage" : "Afficher ce passage";
       });
-      balise2.replaceWith(bloc);
+      balise2.replaceWith(bloc2);
       pose += 1;
     }
     return pose;
@@ -439,10 +439,10 @@
     if (colore !== null) nom.appendChild(colore);
     else nom.textContent = titre?.textContent?.trim() ?? "";
     tete.appendChild(nom);
-    const bloc = droite?.querySelector(".mod-login-rank") ?? null;
-    if (bloc !== null) {
-      const mot = sansLeLibelle(bloc.textContent ?? "");
-      const image = bloc.querySelector("img");
+    const bloc2 = droite?.querySelector(".mod-login-rank") ?? null;
+    if (bloc2 !== null) {
+      const mot = sansLeLibelle(bloc2.textContent ?? "");
+      const image = bloc2.querySelector("img");
       if (image !== null) {
         image.classList.add("wm-profil-page__rang-image");
         tete.appendChild(image);
@@ -772,16 +772,16 @@
     }
     const sesTypes = types.get(p.especeId) ?? [];
     if (sesTypes.length > 0) {
-      const bloc = doc.createElement("p");
-      bloc.className = "wm-tcard__types";
+      const bloc2 = doc.createElement("p");
+      bloc2.className = "wm-tcard__types";
       for (const t of sesTypes.slice(0, 2)) {
         const pastille = doc.createElement("span");
         pastille.className = `wm-type wm-type--${t}`;
         pastille.setAttribute("data-wm-type", t);
         pastille.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-        bloc.append(pastille);
+        bloc2.append(pastille);
       }
-      li.append(bloc);
+      li.append(bloc2);
     }
     li.setAttribute("tabindex", "0");
     li.append(bulleDeLaCarte(doc, p, especes, sesTypes));
@@ -838,15 +838,15 @@
       const part = Math.max(0, Math.min(100, Math.round(pv / max * 100)));
       const ligne = doc.createElement("div");
       ligne.className = "wm-infobulle__pv";
-      const jauge = doc.createElement("span");
-      jauge.className = "wm-infobulle__jauge";
+      const jauge2 = doc.createElement("span");
+      jauge2.className = "wm-infobulle__jauge";
       const plein = doc.createElement("span");
       plein.style.width = `${part}%`;
-      jauge.append(plein);
+      jauge2.append(plein);
       const chiffre3 = doc.createElement("span");
       chiffre3.className = "wm-infobulle__chiffre";
       chiffre3.textContent = p.auCombat === true ? `${pv}/${max} PV` : `${max} PV`;
-      ligne.append(jauge, chiffre3);
+      ligne.append(jauge2, chiffre3);
       bulle.append(ligne);
     }
     if (nombre(p.attaque) !== null && nombre(p.defense) !== null) {
@@ -917,8 +917,8 @@
     return s;
   }
   function deuxStats(doc, lignes) {
-    const bloc = doc.createElement("div");
-    bloc.className = "wm-infobulle__stats";
+    const bloc2 = doc.createElement("div");
+    bloc2.className = "wm-infobulle__stats";
     for (const [nom, valeur] of lignes) {
       const ligne = doc.createElement("span");
       ligne.className = "wm-infobulle__stat";
@@ -927,9 +927,9 @@
       const d = doc.createElement("span");
       d.textContent = String(valeur);
       ligne.append(g2, d);
-      bloc.append(ligne);
+      bloc2.append(ligne);
     }
-    return bloc;
+    return bloc2;
   }
   function poserLEquipe(carte, donnees, especes, types, decor) {
     const liste = carte.querySelector("[data-wm-tcard-equipe]");
@@ -1700,12 +1700,12 @@
     };
     const moments = [];
     for (const m of html.matchAll(/<div class="wmp__moment">([\s\S]*?)<\/div><!--\/moment-->/g)) {
-      const bloc = m[1];
+      const bloc2 = m[1];
       moments.push({
-        date: lire3(bloc, "m-date"),
-        texte: lire3(bloc, "m-texte"),
-        image: lire3(bloc, "m-image"),
-        credit: lire3(bloc, "m-credit")
+        date: lire3(bloc2, "m-date"),
+        texte: lire3(bloc2, "m-texte"),
+        image: lire3(bloc2, "m-image"),
+        credit: lire3(bloc2, "m-credit")
       });
     }
     return {
@@ -1719,16 +1719,16 @@
       c.clef,
       lire3(html, c.clef)
     ]));
-    const personnes = blocsDePersonne(html).map((bloc, i) => ({
+    const personnes = blocsDePersonne(html).map((bloc2, i) => ({
       //  LA FORME SE RELIT SUR LE CONTENEUR, parce qu'elle n'a pas de
       //  balise à elle : c'est une classe, et une classe suffit pour un
       //  booléen.
       ronde: /<div class="wmp__lien wmp__lien--rond">/.test(blocsDePersonneEntiers(html)[i] ?? ""),
-      image: lire3(bloc, "p-image"),
-      nom: lire3(bloc, "p-nom"),
-      intitule: lire3(bloc, "p-intitule"),
-      description: lire3(bloc, "p-description"),
-      credit: lire3(bloc, "p-credit")
+      image: lire3(bloc2, "p-image"),
+      nom: lire3(bloc2, "p-nom"),
+      intitule: lire3(bloc2, "p-intitule"),
+      description: lire3(bloc2, "p-description"),
+      credit: lire3(bloc2, "p-credit")
     }));
     return {
       modele,
@@ -2176,11 +2176,11 @@
       ecrire();
     };
     const equiperLesBlocs = () => {
-      leBloc.querySelectorAll(".wmp__lien").forEach((bloc, rang) => {
+      leBloc.querySelectorAll(".wmp__lien").forEach((bloc2, rang) => {
         const barre = el2(doc, "div", "wmp-form__outils wmp-form__outils--lien");
         barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)));
-        bloc.append(barre);
-        bloc.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
+        bloc2.append(barre);
+        bloc2.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
       });
       const liens = leBloc.querySelector(".wmp__liens");
       if (liens === null) return;
@@ -2194,16 +2194,16 @@
       liens.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
     };
     const equiperLHistoire = () => {
-      const bloc = leBloc.querySelector(".wmp__histoire");
-      if (bloc === null) return;
+      const bloc2 = leBloc.querySelector(".wmp__histoire");
+      if (bloc2 === null) return;
       const barre = el2(doc, "div", "wmp-form__outils");
       barre.append(boutonPlat(doc, "en un pav\xE9", () => choisirLHistoire("pave")), boutonPlat(doc, "en chronologie", () => choisirLHistoire("chronologie")));
-      bloc.prepend(barre);
+      bloc2.prepend(barre);
       if (vue.histoire.mode !== "chronologie") return;
-      bloc.querySelectorAll(".wmp__moment").forEach((m, rang) => {
+      bloc2.querySelectorAll(".wmp__moment").forEach((m, rang) => {
         m.prepend(boutonCroix(doc, "Retirer ce moment", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce moment ?", () => retirerUnMoment(rang))));
       });
-      bloc.append(boutonAjouter(doc, "Ajouter un moment", ajouterUnMoment));
+      bloc2.append(boutonAjouter(doc, "Ajouter un moment", ajouterUnMoment));
     };
     const equiper = () => {
       for (const [clef, invite] of Object.entries(INVITES)) {
@@ -2356,6 +2356,479 @@
     }
   };
 
+  // src/application/bilan.ts
+  function pokedollars(n) {
+    const signe = n < 0 ? "-" : "";
+    const chiffres = Math.abs(n).toString();
+    const groupes = [];
+    for (let i = chiffres.length; i > 0; i -= 3) {
+      groupes.unshift(chiffres.slice(Math.max(0, i - 3), i));
+    }
+    return signe + groupes.join("\u202F");
+  }
+  function quantifie(quantite, nom) {
+    return quantite === 1 ? `1 ${nom}` : `${quantite} ${nom}`;
+  }
+  function enumerer(morceaux) {
+    return morceaux.join(" \xB7 ");
+  }
+  function rubriquesCommunes(l) {
+    const sortie = [];
+    const pose = (etiquette, valeur) => sortie.push({
+      etiquette,
+      valeur
+    });
+    if (l.captures.length > 0) {
+      pose("CAPTUR\xC9", enumerer(l.captures.map((c) => `${c.nom} niv. ${c.niveau}`)));
+    }
+    if (l.croisees.length > 0) {
+      pose("CROIS\xC9", enumerer(l.croisees.map((c) => c.nom)));
+    }
+    if (l.experience.length > 0) {
+      pose("EXP\xC9RIENCE", enumerer(l.experience.map((x) => `${x.nom} +${x.gain}`)));
+    }
+    if (l.ajoutes.length > 0) {
+      pose("AJOUT\xC9 AU SAC", enumerer(l.ajoutes.map((o) => quantifie(o.quantite, o.objet))));
+    }
+    if (l.consommes.length > 0) {
+      pose("CONSOMM\xC9", enumerer(l.consommes.map((o) => quantifie(o.quantite, o.objet))));
+    }
+    return sortie;
+  }
+  function rubriquesEnAttente(l) {
+    const sortie = rubriquesCommunes(l);
+    if (l.pokedollars !== 0) {
+      const signe = l.pokedollars > 0 ? "+" : "\u2212";
+      sortie.push({
+        etiquette: "POK\xC9DOLLARS",
+        valeur: `${signe}${pokedollars(Math.abs(l.pokedollars))}`
+      });
+    }
+    return sortie;
+  }
+
+  // src/navigateur/recap.ts
+  function gainDExperience(membre, gain) {
+    const { xp, xpNiveau, xpSuivant } = membre;
+    if (xp === void 0 || xpNiveau === void 0) return null;
+    if (xpSuivant === void 0 || xpSuivant === null) {
+      return {
+        membre,
+        gain,
+        part: 100,
+        partEnAttente: 0,
+        niveauApres: null
+      };
+    }
+    const large = Math.max(1, xpSuivant - xpNiveau);
+    const acquis = Math.max(0, Math.min(large, xp - xpNiveau));
+    const part = Math.round(acquis / large * 100);
+    const enAttente = Math.max(0, Math.min(large - acquis, gain));
+    return {
+      membre,
+      gain,
+      part,
+      partEnAttente: Math.round(enAttente / large * 100),
+      niveauApres: xp + gain >= xpSuivant ? membre.niveau + 1 : null
+    };
+  }
+  function gainsDuSujet(equipe, experience) {
+    const sortie = [];
+    for (const m of equipe) {
+      if (m.pokemonId === void 0) continue;
+      const ligne = experience.find((x) => x.pokemonId === m.pokemonId);
+      if (ligne === void 0 || ligne.gain <= 0) continue;
+      const g2 = gainDExperience(m, ligne.gain);
+      if (g2 !== null) sortie.push(g2);
+    }
+    return sortie;
+  }
+  var FAMILLES = [
+    [
+      "ball",
+      "Pour attraper"
+    ],
+    [
+      "soin",
+      "Pour soigner"
+    ],
+    [
+      "statut",
+      "Contre les statuts"
+    ],
+    [
+      "rappel",
+      "Pour ranimer"
+    ],
+    [
+      "evolution",
+      "Les cailloux \xE9tranges"
+    ],
+    [
+      "tenu",
+      "\xC0 faire tenir"
+    ],
+    [
+      "fossile",
+      "Les fossiles"
+    ]
+  ];
+  function sacDuRecap(sac) {
+    const sections = [];
+    const vues = /* @__PURE__ */ new Set();
+    for (const [famille, titre] of FAMILLES) {
+      vues.add(famille);
+      const lignes = sac.filter((l) => l.famille === famille && l.quantite > 0);
+      if (lignes.length > 0) sections.push({
+        famille,
+        titre,
+        lignes
+      });
+    }
+    const reste = sac.filter((l) => !vues.has(l.famille) && l.quantite > 0);
+    if (reste.length > 0) sections.push({
+      famille: "inconnu",
+      titre: "Le reste",
+      lignes: reste
+    });
+    return sections;
+  }
+  function nomDuMembre(m) {
+    const propre = m.surnom?.trim();
+    return propre ? `${propre} (${m.nom})` : m.nom;
+  }
+  function partDePv(pv, pvMax) {
+    if (!Number.isFinite(pv) || !Number.isFinite(pvMax) || pvMax <= 0) return 0;
+    return Math.max(0, Math.min(100, Math.round(pv / pvMax * 100)));
+  }
+  function etatDePv(pv, pvMax) {
+    if (pv <= 0) return "terre";
+    const part = partDePv(pv, pvMax);
+    if (part <= 20) return "critique";
+    if (part <= 50) return "entame";
+    return "bien";
+  }
+  function placementDuRecap(ancre, fenetre, largeur, ecart) {
+    if (ancre === null || !Number.isFinite(ancre.droite) || !Number.isFinite(fenetre)) {
+      return {
+        pose: false,
+        gauche: 0
+      };
+    }
+    const gauche = Math.round(ancre.droite + ecart);
+    return {
+      pose: gauche + largeur + ecart <= fenetre,
+      gauche
+    };
+  }
+  function etatDuRecap(ancre, fenetre, largeur, ecart, voulu) {
+    const { pose, gauche } = placementDuRecap(ancre, fenetre, largeur, ecart);
+    return {
+      contre: pose ? "messages" : "bord",
+      gauche,
+      //  SANS CHOIX, LA PLACE DÉCIDE : ouvert là où il ne gêne personne,
+      //  replié là où il couvrirait le texte.
+      ouvert: voulu ?? pose
+    };
+  }
+  function titreDuCombat(tour) {
+    return tour <= 0 ? "Rencontre" : `Combat \xB7 tour ${tour}`;
+  }
+  function titreDeLaFin(etat) {
+    switch (etat) {
+      case "capture":
+        return "Captur\xE9";
+      case "fuite":
+        return "Il s'est enfui";
+      case "victoire":
+        return "Mis K.O.";
+      case "defaite":
+        return "Mon Pok\xE9mon est K.O.";
+      case "expire":
+        return "La rencontre a tourn\xE9 court";
+    }
+  }
+  function blocsDuRecap(sujet, mien) {
+    const blocs = [];
+    if (sujet === null) return [
+      {
+        quoi: "carnet"
+      }
+    ];
+    const fini = sujet.fini ?? null;
+    if (sujet !== null && sujet.combat !== null) {
+      blocs.push({
+        quoi: "combat",
+        combat: sujet.combat
+      });
+    } else if (fini !== null) {
+      blocs.push({
+        quoi: "fini",
+        fini
+      });
+    }
+    if (sujet !== null && sujet.equipe.length > 0) {
+      blocs.push({
+        quoi: "equipe",
+        equipe: sujet.equipe
+      });
+    }
+    const sections = sacDuRecap(sujet.sac ?? []);
+    if (sections.length > 0) blocs.push({
+      quoi: "sac",
+      sections
+    });
+    const gains = mien === null ? [] : gainsDuSujet(sujet.equipe, mien.experience);
+    if (gains.length > 0) blocs.push({
+      quoi: "experience",
+      gains
+    });
+    const couverts = new Set(gains.map((g2) => g2.membre.pokemonId));
+    const restantes = mien === null ? null : {
+      ...mien,
+      experience: mien.experience.filter((x) => x.pokemonId === void 0 || !couverts.has(x.pokemonId))
+    };
+    const rubriques = restantes === null ? [] : rubriquesEnAttente(restantes);
+    if (rubriques.length > 0) blocs.push({
+      quoi: "gains",
+      rubriques
+    });
+    return blocs;
+  }
+
+  // src/adaptateurs/navigateur/module-recap.ts
+  function element2(doc, balise2, classe, texte2) {
+    const e = doc.createElement(balise2);
+    e.className = classe;
+    if (texte2 !== void 0) e.textContent = texte2;
+    return e;
+  }
+  function adresseDuSprite2(depot, especeId) {
+    if (depot === null || !Number.isInteger(especeId) || especeId <= 0) return null;
+    const base = depot.endsWith("/") ? depot : `${depot}/`;
+    return `${base}assets/sprites-figes/forum/${especeId}.png`;
+  }
+  function sprite(doc, decor, especeId, classe) {
+    const adresse2 = adresseDuSprite2(decor.depot, especeId);
+    if (adresse2 === null) return element2(doc, "span", classe);
+    const img = doc.createElement("img");
+    img.className = classe;
+    img.src = adresse2;
+    img.alt = "";
+    img.loading = "lazy";
+    return img;
+  }
+  function jauge(doc, pv, pvMax) {
+    const boite = element2(doc, "span", "wm-recap__jauge");
+    boite.dataset.wmPv = etatDePv(pv, pvMax);
+    const barre = element2(doc, "span", "wm-recap__barre");
+    barre.style.width = `${partDePv(pv, pvMax)}%`;
+    boite.appendChild(barre);
+    return boite;
+  }
+  function ligneDUnMembre(doc, decor, m, seBat) {
+    const li = element2(doc, "li", "wm-recap__membre");
+    if (seBat) {
+      li.classList.add("wm-recap__membre--combat");
+      li.setAttribute("aria-current", "true");
+    }
+    li.appendChild(sprite(doc, decor, m.especeId, "wm-recap__sprite"));
+    const texte2 = element2(doc, "span", "wm-recap__texte");
+    texte2.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(m)));
+    texte2.appendChild(jauge(doc, m.pv, m.pvMax));
+    texte2.appendChild(element2(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
+    li.appendChild(texte2);
+    return li;
+  }
+  function bloc(doc, titre) {
+    const section = element2(doc, "section", "wm-recap__bloc");
+    section.appendChild(element2(doc, "h3", "wm-recap__titre", titre));
+    return section;
+  }
+  function dessinerUnBloc(doc, decor, b) {
+    if (b.quoi === "carnet") {
+      const section2 = bloc(doc, "Carnet non reli\xE9");
+      section2.classList.add("wm-recap__bloc--alerte");
+      section2.appendChild(element2(doc, "p", "wm-recap__alerte-texte", "Ton \xE9quipe, ton sac et ton combat se lisent dans ton carnet, et il n'est pas reli\xE9 \xE0 ce navigateur. Relie-le pour les voir ici."));
+      const lien = doc.createElement("a");
+      lien.className = "wm-recap__alerte-lien";
+      lien.href = "/h17-mon-carnet";
+      lien.textContent = "Relier mon carnet";
+      section2.appendChild(lien);
+      return section2;
+    }
+    if (b.quoi === "combat") {
+      const section2 = bloc(doc, titreDuCombat(b.combat.tour));
+      const liste2 = element2(doc, "ul", "wm-recap__liste");
+      const s = b.combat.sauvage;
+      liste2.appendChild(ligneDUnMembre(doc, decor, {
+        position: null,
+        especeId: s.especeId,
+        nom: s.nom,
+        surnom: null,
+        niveau: s.niveau,
+        pv: s.pv,
+        pvMax: s.pvMax,
+        combat: false
+      }, false));
+      section2.appendChild(liste2);
+      return section2;
+    }
+    if (b.quoi === "fini") {
+      const section2 = bloc(doc, titreDeLaFin(b.fini.etat));
+      section2.dataset.wmFin = b.fini.etat;
+      const liste2 = element2(doc, "ul", "wm-recap__liste");
+      const li = element2(doc, "li", "wm-recap__membre");
+      li.appendChild(sprite(doc, decor, b.fini.especeId, "wm-recap__sprite"));
+      const texte2 = element2(doc, "span", "wm-recap__texte");
+      texte2.appendChild(element2(doc, "span", "wm-recap__nom", b.fini.nom));
+      texte2.appendChild(element2(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
+      li.appendChild(texte2);
+      liste2.appendChild(li);
+      section2.appendChild(liste2);
+      return section2;
+    }
+    if (b.quoi === "equipe") {
+      const section2 = bloc(doc, "Mon \xE9quipe");
+      const liste2 = element2(doc, "ul", "wm-recap__liste");
+      for (const m of b.equipe) liste2.appendChild(ligneDUnMembre(doc, decor, m, m.combat));
+      section2.appendChild(liste2);
+      return section2;
+    }
+    if (b.quoi === "sac") {
+      const section2 = bloc(doc, "Mon sac");
+      for (const etagere of b.sections) {
+        section2.appendChild(element2(doc, "p", "wm-recap__etagere", etagere.titre));
+        const liste2 = element2(doc, "ul", "wm-recap__objets");
+        for (const ligne of etagere.lignes) {
+          const li = element2(doc, "li", "wm-recap__objet");
+          li.appendChild(element2(doc, "span", "wm-recap__objet-nom", ligne.nom));
+          li.appendChild(element2(doc, "span", "wm-recap__objet-quantite", `\xD7 ${ligne.quantite}`));
+          liste2.appendChild(li);
+        }
+        section2.appendChild(liste2);
+      }
+      return section2;
+    }
+    if (b.quoi === "experience") {
+      const section2 = bloc(doc, "Exp\xE9rience gagn\xE9e");
+      const liste2 = element2(doc, "ul", "wm-recap__liste");
+      for (const g2 of b.gains) {
+        const li = element2(doc, "li", "wm-recap__membre");
+        li.appendChild(sprite(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
+        const texte2 = element2(doc, "span", "wm-recap__texte");
+        texte2.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
+        const boite = element2(doc, "span", "wm-recap__jauge");
+        boite.dataset.wmXp = "oui";
+        const acquis = element2(doc, "span", "wm-recap__barre");
+        acquis.style.width = `${g2.part}%`;
+        const attendu = element2(doc, "span", "wm-recap__barre wm-recap__barre--attente");
+        attendu.style.width = `${g2.partEnAttente}%`;
+        boite.append(acquis, attendu);
+        texte2.appendChild(boite);
+        const dit = g2.niveauApres === null ? `niv. ${g2.membre.niveau} \xB7 +${g2.gain} XP` : `niv. ${g2.membre.niveau} \u2192 ${g2.niveauApres} \xB7 +${g2.gain} XP`;
+        const ligne = element2(doc, "span", "wm-recap__pv", dit);
+        if (g2.niveauApres !== null) ligne.dataset.wmMonte = "oui";
+        texte2.appendChild(ligne);
+        li.appendChild(texte2);
+        liste2.appendChild(li);
+      }
+      section2.appendChild(liste2);
+      section2.appendChild(element2(doc, "p", "wm-recap__note", "Ces gains s'appliquent \xE0 la cl\xF4ture du sujet."));
+      return section2;
+    }
+    const section = bloc(doc, "Ce que ce sujet t'a rapport\xE9");
+    const liste = element2(doc, "dl", "wm-recap__rubriques");
+    for (const { etiquette, valeur } of b.rubriques) {
+      liste.appendChild(element2(doc, "dt", "wm-recap__etiquette", etiquette));
+      liste.appendChild(element2(doc, "dd", "wm-recap__valeur", valeur));
+    }
+    section.appendChild(liste);
+    return section;
+  }
+  var ANCRES = [
+    ".post",
+    ".wm-sujet__section",
+    "#page-body .wrap"
+  ];
+  function bordDesMessages(doc) {
+    for (const quoi of ANCRES) {
+      const trouves = [
+        ...doc.querySelectorAll(quoi)
+      ];
+      if (trouves.length === 0) continue;
+      const droite = Math.max(...trouves.map((e) => e.getBoundingClientRect().right));
+      if (Number.isFinite(droite) && droite > 0) return droite;
+    }
+    return null;
+  }
+  var LARGEUR = 216;
+  var ECART = 16;
+  var CLE_OUVERT = "wm.recap.ouvert";
+  function choixGarde() {
+    try {
+      const v = localStorage.getItem(CLE_OUVERT);
+      return v === null ? null : v === "oui";
+    } catch {
+      return null;
+    }
+  }
+  function garderLeChoix(ouvert) {
+    try {
+      localStorage.setItem(CLE_OUVERT, ouvert ? "oui" : "non");
+    } catch {
+    }
+  }
+  function ancrerLeRecap(doc, aside) {
+    const bord = bordDesMessages(doc);
+    const e = etatDuRecap(bord === null ? null : {
+      droite: bord
+    }, doc.documentElement.clientWidth, LARGEUR, ECART, choixGarde());
+    aside.dataset.wmPose = "oui";
+    aside.dataset.wmContre = e.contre;
+    aside.dataset.wmOuvert = e.ouvert ? "oui" : "non";
+    if (e.contre === "messages") aside.style.left = `${e.gauche}px`;
+    else aside.style.removeProperty("left");
+    const languette = aside.querySelector(".wm-recap__languette");
+    languette?.setAttribute("aria-expanded", String(e.ouvert));
+    return e.ouvert;
+  }
+  var ID2 = "wm-recap";
+  async function poserLeRecap(d) {
+    const { doc, decor } = d;
+    const { sujet, mien } = await d.lire();
+    const blocs = blocsDuRecap(sujet, mien);
+    const ancien = doc.getElementById(ID2);
+    if (blocs.length === 0) {
+      ancien?.remove();
+      return false;
+    }
+    const aside = element2(doc, "aside", "wm-recap");
+    aside.id = ID2;
+    aside.setAttribute("aria-label", "O\xF9 j'en suis dans ce sujet");
+    const languette = doc.createElement("button");
+    languette.type = "button";
+    languette.className = "wm-recap__languette";
+    languette.textContent = "O\xF9 j'en suis";
+    languette.setAttribute("aria-expanded", "false");
+    languette.setAttribute("aria-controls", `${ID2}-panneau`);
+    languette.addEventListener("click", () => {
+      const ouvert = aside.dataset.wmOuvert !== "oui";
+      aside.dataset.wmOuvert = ouvert ? "oui" : "non";
+      languette.setAttribute("aria-expanded", String(ouvert));
+      garderLeChoix(ouvert);
+    });
+    aside.appendChild(languette);
+    const panneau = element2(doc, "div", "wm-recap__panneau");
+    panneau.id = `${ID2}-panneau`;
+    for (const b of blocs) panneau.appendChild(dessinerUnBloc(doc, decor, b));
+    aside.appendChild(panneau);
+    if (ancien === null) doc.body.appendChild(aside);
+    else ancien.replaceWith(aside);
+    ancrerLeRecap(doc, aside);
+    return true;
+  }
+
   // src/adaptateurs/navigateur/stockage.ts
   var StockageLocal = class {
     lire(cle) {
@@ -2382,6 +2855,11 @@
   g.wmPoserLeTheme = () => poserLeTheme(document, new Preferences(new StockageLocal()));
   g.wmPoserLesAvertissements = () => poserLesAvertissements(document);
   g.wmPoserLeProfil = () => poserLeProfil(document);
+  g.wmPoserLeRecap = (decor, reponse) => poserLeRecap({
+    doc: document,
+    decor,
+    lire: () => Promise.resolve(reponse)
+  });
   g.wmPoserSonJeu = async (url, cle) => poserSonJeu(document, {
     url,
     clePubliable: cle

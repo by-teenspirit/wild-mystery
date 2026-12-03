@@ -193,6 +193,11 @@ export function ligneEnAttente(
       return {
         nom: p?.nom ?? POKEMON_SANS_NOM,
         especeId: p?.especeId ?? null,
+        //  L'IDENTIFIANT TRAVERSE, et c'est par lui que le
+        //  récapitulatif apparie le gain avec le membre d'équipe qui
+        //  l'a fait — donc qu'il peut montrer un sprite et une jauge
+        //  au lieu d'écrire « ton Pokémon +285 » (3 décembre).
+        pokemonId,
         gain,
       };
     }),

@@ -21,6 +21,8 @@ import {
   compteADansLesAuteurs,
   etatDePv,
   etatDuRecap,
+  gainDExperience,
+  gainsDuSujet,
   type MembreDuRecap,
   type MonSujet,
   nomDuMembre,
@@ -426,4 +428,103 @@ Deno.test("   un visiteur déconnecté n'est l'auteur de rien", () => {
 
 Deno.test("   et une page sans aucun lien non plus", () => {
   assertEquals(compteADansLesAuteurs([], 4), false);
+});
+
+// ── L'EXPÉRIENCE, POKÉMON PAR POKÉMON (3 décembre) ──────────────────
+
+/** Un membre d'équipe AVEC ses champs d'expérience (0100).
+ *
+ *  `membreXp()` plus haut est celui d'avant la 0100 — sans identifiant
+ *  ni expérience —, et il reste tel quel : c'est le cas que les blocs
+ *  d'équipe et de sac mesurent, et c'est aussi ce qu'une base pas
+ *  encore migrée rend. */
+function membreXp(p: Partial<MembreDuRecap> = {}): MembreDuRecap {
+  return {
+    ...membre({
+      especeId: 359,
+      nom: "Absol",
+      niveau: 10,
+      pv: 40,
+      pvMax: 40,
+    }),
+    pokemonId: "p-1",
+    //  LA COURBE DE LA BASE : seuil(n) = 100 × n × (n+1) / 2.
+    //  Niveau 10 → 5500, niveau 11 → 6600. Un palier de 1100.
+    xp: 5500,
+    xpNiveau: 5500,
+    xpSuivant: 6600,
+    ...p,
+  };
+}
+
+Deno.test("LA JAUGE MONTRE L'ACQUIS ET L'ATTENDU", () => {
+  //  550 d'avance dans un palier de 1100, et 275 en attente : la
+  //  moitié pleine, un quart haché.
+  const g = gainDExperience(membreXp({ xp: 6050 }), 275);
+  assertEquals(g?.part, 50);
+  assertEquals(g?.partEnAttente, 25);
+  //  6050 + 275 = 6325, sous 6600 : pas de montée.
+  assertEquals(g?.niveauApres, null);
+});
+
+Deno.test("   et elle annonce la montée quand le gain passe le palier", () => {
+  const g = gainDExperience(membreXp({ xp: 6500 }), 200);
+  assertEquals(g?.niveauApres, 11);
+});
+
+Deno.test("   le segment en attente ne dépasse jamais la jauge", () => {
+  //  Un gain de dix mille dans un palier de 1100 : la barre est
+  //  pleine, elle ne déborde pas.
+  const g = gainDExperience(membreXp({ xp: 5500 }), 10000);
+  assertEquals(g?.part, 0);
+  assertEquals(g?.partEnAttente, 100);
+  assertEquals(g?.niveauApres, 11);
+});
+
+Deno.test("   au niveau 100, la jauge est pleine et rien ne monte", () => {
+  //  `xpSuivant` est nul : il n'y a plus de palier au-dessus. Le gain
+  //  se montre quand même — il compte pour le total du sujet.
+  const g = gainDExperience(membreXp({ niveau: 100, xpSuivant: null }), 300);
+  assertEquals(g?.part, 100);
+  assertEquals(g?.partEnAttente, 0);
+  assertEquals(g?.niveauApres, null);
+  assertEquals(g?.gain, 300);
+});
+
+Deno.test("SANS LES CHAMPS DE LA 0100, PAS DE JAUGE", () => {
+  //  Le navigateur part de GitHub Pages, la base d'un `db push` :
+  //  l'un des deux arrive en premier. On rend `null`, le bloc ne se
+  //  dessine pas, et la rubrique en texte reste.
+  const sansXp = { ...membreXp(), xp: undefined, xpNiveau: undefined };
+  assertEquals(gainDExperience(sansXp, 100), null);
+});
+
+Deno.test("LES GAINS S'APPARIENT PAR IDENTIFIANT", () => {
+  const equipe = [
+    membreXp({ pokemonId: "p-1", nom: "Absol" }),
+    membreXp({ pokemonId: "p-2", nom: "Pikachu", especeId: 25, position: 2 }),
+    membreXp({ pokemonId: "p-3", nom: "Goupix", especeId: 37, position: 3 }),
+  ];
+  const gains = gainsDuSujet(equipe, [
+    { pokemonId: "p-2", gain: 120 },
+    { pokemonId: "p-1", gain: 285 },
+    //  UN POKÉMON QUI N'EST PLUS DANS L'ÉQUIPE : relâché, en pension,
+    //  ou passé en boîte. Il n'a pas de ligne ici — la rubrique en
+    //  texte garde la sienne.
+    { pokemonId: "p-ailleurs", gain: 40 },
+  ]);
+  //  L'ORDRE EST CELUI DE L'ÉQUIPE, pas celui du registre : c'est
+  //  l'ordre que le joueur a sous les yeux dans le bloc au-dessus.
+  assertEquals(gains.map((g) => g.membre.nom), ["Absol", "Pikachu"]);
+  assertEquals(gains.map((g) => g.gain), [285, 120]);
+});
+
+Deno.test("   un gain nul ou négatif n'a pas de ligne", () => {
+  const equipe = [membreXp({ pokemonId: "p-1" })];
+  assertEquals(gainsDuSujet(equipe, [{ pokemonId: "p-1", gain: 0 }]).length, 0);
+});
+
+Deno.test("   et une équipe sans identifiants non plus", () => {
+  const sansId = { ...membreXp(), pokemonId: undefined };
+  assertEquals(gainsDuSujet([sansId], [{ pokemonId: "p-1", gain: 50 }]).length, 0);
 });

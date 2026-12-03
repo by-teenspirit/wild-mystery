@@ -939,6 +939,55 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: var(--wm-danger-interdite, #a64430);
 }
 
+/*  ── LA JAUGE D'EXPÉRIENCE A DEUX SEGMENTS ────────────────────────
+
+    « Mets le sprite, le pokémon, sa jauge d'xp et s'il a prit un
+    niveau, tu l'affiches aussi. » — 3 décembre.
+
+    LE PLEIN EST CE QU'IL A, LE HACHÉ CE QUE CE SUJET LUI APPORTERA.
+    Le registre ne s'applique qu'à la clôture : montrer la jauge déjà
+    remplie du gain dirait quelque chose de faux, et un « +285 » tout
+    seul envoie le joueur chercher dans son carnet ce qui n'y est pas
+    encore.
+
+    `flex` SUR LA BOÎTE : les deux barres se suivent, et leurs deux
+    largeurs en pour cent s'additionnent sans jamais dépasser cent —
+    c'est le domaine qui le garantit, pas la feuille.
+
+    LA TEINTE N'EST PAS CELLE DES PV. Les quatre états vert-ambre-rouge
+    disent une santé ; une jauge d'expérience ne se lit pas comme un
+    danger. */
+#modernbb .wm-recap__jauge[data-wm-xp="oui"] {
+  display: flex;
+}
+
+#modernbb .wm-recap__jauge[data-wm-xp="oui"] .wm-recap__barre {
+  flex: 0 0 auto;
+  border-radius: 0;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+/*  LE SEGMENT EN ATTENTE SE DISTINGUE SANS COULEUR NOUVELLE : la même
+    teinte, éclaircie, et des hachures. Une seconde couleur aurait été
+    un jeton de plus à valider en contraste dans les deux thèmes, pour
+    dire « pas encore ». */
+#modernbb .wm-recap__barre--attente {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 45%, transparent) 0 3px,
+      transparent 3px 6px
+    ),
+    color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 22%, transparent);
+}
+
+/*  LA MONTÉE DE NIVEAU SE VOIT, et pas seulement se lit : c'est la
+    seule chose du panneau qui soit une bonne nouvelle. */
+#modernbb .wm-recap__pv[data-wm-monte="oui"] {
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 #modernbb .wm-recap__pv {
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-etiquette, 10px);
@@ -1024,6 +1073,17 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-recap__valeur {
   margin: 0;
   color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: 1.4;
+}
+
+/*  LA NOTE SOUS LES GAINS D'EXPÉRIENCE. Une fois, en pied de bloc,
+    plutôt qu'au bout de chaque ligne : répétée, elle passait à deux
+    lignes dans un panneau de 216 px et noyait la montée de niveau —
+    mesuré sur la photo du 3 décembre. */
+#modernbb .wm-recap__note {
+  margin: var(--wm-espace-8, 8px) 0 0;
+  color: var(--wm-texte-pale, #69564c);
   font-size: var(--wm-taille-etiquette, 10px);
   line-height: 1.4;
 }
