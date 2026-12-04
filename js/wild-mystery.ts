@@ -1350,7 +1350,10 @@ desQueLeCorpsEstLa(() => {
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
   //  FAM l'a posé. Sans réseau de notre côté : on guette un nœud, on le
   //  nomme, on s'arrête. L'allure, elle, est en CSS.
-  habillerLeMessenger(document);
+  //  LE NUMÉRO DU COMPTE sert à ranger ses propres messages à droite
+  //  dans le tiroir. Sans lui, tout reste à gauche — c'est ce qui se
+  //  passait, parce que ce chemin-là n'existait pas.
+  habillerLeMessenger(document, identifiantDuCompte());
   //  LE « @ » À CÔTÉ DE CHAQUE AUTEUR, et la touche `@` branchée sur
   //  le panneau de mentions du forum. Les deux sortent tout de suite
   //  sur une page qui n'a ni message ni éditeur.

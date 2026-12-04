@@ -236,9 +236,12 @@ await p.goto("https://exemple.test/login", { waitUntil: "load" });
 {
   const carte = await boite(".panel.login-tabbed");
   const vue = 1280;
+  //  « Tu peux faire le parcours de connexion plus large ? »
+  //  — 4 décembre. Les deux écrans du parcours ont maintenant la même
+  //  largeur, et c'est ce qu'on mesure plus bas.
   ok(
     "la carte est une colonne centrée, pas toute la page",
-    carte.l <= 560 && Math.abs(carte.x - (vue - carte.l) / 2) <= 24,
+    carte.l <= 760 && Math.abs(carte.x - (vue - carte.l) / 2) <= 24,
     carte,
   );
   //  LE DÉFAUT MESURÉ LE 3 DÉCEMBRE : 199 px de champ dans 931 px de
@@ -319,6 +322,15 @@ await p.goto("https://exemple.test/login", { waitUntil: "load" });
     { social: social.l, carte: carte.l },
   );
   ok("le bouton de connexion est une cible de 44 px", bouton.h >= 44, bouton);
+  //  LA CASE ET LE BOUTON SOUS LE CHAMP, pas sous l'étiquette : leurs
+  //  `dl` n'ont pas de `dt`, et le flex les collait au bord gauche.
+  const auto = await boite('#panel-password dd:has(> label)');
+  const ligneBouton = await boite('#panel-password dd:has(> .button1)');
+  ok(
+    "la case et le bouton se rangent sous les champs, pas sous les étiquettes",
+    Math.abs(auto.x - dd.x) <= 2 && Math.abs(ligneBouton.x - dd.x) <= 2,
+    { auto: auto.x, bouton: ligneBouton.x, champ: dd.x },
+  );
 
   //  LE FORMULAIRE CACHÉ reste caché : une règle d'affichage posée
   //  sur `.login-body` ou sur les `dl` pourrait le rallumer.

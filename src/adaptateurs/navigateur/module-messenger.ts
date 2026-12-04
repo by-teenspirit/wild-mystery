@@ -361,9 +361,32 @@ export function brancherLeNouveauSujet(
   return false;
 }
 
-/** Guette le bouton de FAM et l'habille dès qu'il paraît. */
-export function habillerLeMessenger(doc: Document, limiteMs = 30_000): void {
+/** Guette le bouton de FAM et l'habille dès qu'il paraît.
+ *
+ *  `numeroDuCompte` est l'identifiant Forumactif du lecteur, ou `null`
+ *  quand il est déconnecté. Il ne sert qu'à ranger ses messages à
+ *  droite.
+ *
+ *  ── POURQUOI CE PARAMÈTRE EXISTE ───────────────────────────────────
+ *
+ *  « Messenger : ce que j'écris ne s'affiche pas à droite. »
+ *  — 4 décembre.
+ *
+ *  `suivreMesMessages` était écrite, exportée, couverte par la feuille
+ *  15 et montée par `outils/messenger.mjs`. Elle n'était appelée NULLE
+ *  PART sur une vraie page : cette fonction-ci, la seule porte du
+ *  module, ne la connaissait pas. Un harnais qui appelle directement
+ *  une fonction que la page n'appelle jamais la déclare bonne et ne
+ *  dit rien du chemin qui y mène — c'est la troisième fois en deux
+ *  jours que ce piège se referme, après le tiroir et la planche des
+ *  fossiles. */
+export function habillerLeMessenger(
+  doc: Document,
+  numeroDuCompte: number | null = null,
+  limiteMs = 30_000,
+): void {
   brancherLeNouveauSujet(doc.defaultView as unknown as FenetreFam | null, limiteMs);
+  suivreMesMessages(doc, numeroDuCompte);
   //  L'EXCLUSION SE POSE TOUT DE SUITE, et pas quand le bouton paraît :
   //  l'écouteur est sur le document, il n'a besoin d'aucun des deux
   //  panneaux pour exister, et le panneau latéral, lui, est déjà là. Un

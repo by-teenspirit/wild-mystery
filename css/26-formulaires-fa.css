@@ -737,8 +737,15 @@
     décalage reprend MOT POUR MOT la mesure de l'étiquette —
     `min(34%, 220px)` est exactement ce que dit `flex-basis` du `<dt>`
     plus haut, et le pourcentage se calcule sur le même `<dl>`. Pas un
-    nombre de pixels recopié : la même expression, au même endroit. */
-#modernbb form[name="searchform"] dd:has(> label) {
+    nombre de pixels recopié : la même expression, au même endroit.
+
+    LA CONNEXION A LE MÊME CAS, trouvé le 4 décembre : « Connexion
+    automatique » et le bouton sont des `<dl>` SANS `<dt>` du tout, et
+    leur `<dd>` partait donc du bord gauche, sous la colonne des
+    étiquettes. Même défaut, même décalage, même règle — on ajoute un
+    sélecteur plutôt qu'une seconde expression à tenir d'accord. */
+#modernbb form[name="searchform"] dd:has(> label),
+#modernbb .fld_connexion dl:not(:has(dt)) > dd {
   flex: 1 1 100%;
   max-width: none;
   margin-left: calc(min(34%, 220px) + var(--wm-espace-16, 16px));

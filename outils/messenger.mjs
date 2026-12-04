@@ -214,7 +214,7 @@ const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 ${TIROIR}
 <script>window.FAM = { select: { new_topic: 'a.ion-edit[href$="mode=newtopic"]' } };</script>
 <script>${MARQUAGE}</script>
-<script>window.wmMarquerMesMessages(4);</script>
+<script>window.wmHabillerLeMessenger(4);</script>
 </body></html>`;
 
 const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
@@ -556,6 +556,12 @@ console.log("\n── CRÉER UN SUJET DEPUIS LE TIROIR ────────�
 //  le messenger. » Deux choses manquaient, et aucune des deux n'était
 //  un manque de code : le crochet, et la place.
 const creation = await p.evaluate((bouton) => {
+  //  ON REMET LE SÉLECTEUR D'ORIGINE avant de mesurer. Depuis le
+  //  4 décembre, la page appelle `wmHabillerLeMessenger` au
+  //  chargement — comme le vrai forum — et celui-ci a donc DÉJÀ posé
+  //  le nôtre. Sans cette remise à zéro, on comparerait le nôtre au
+  //  nôtre.
+  globalThis.FAM.select.new_topic = 'a.ion-edit[href$="mode=newtopic"]';
   const avant = globalThis.FAM.select.new_topic;
   const trouveAvant = document.querySelector(avant) !== null;
   globalThis.wmBrancherLeNouveauSujet();
@@ -679,7 +685,7 @@ console.log("\n── LE BOUTON QUAND LE TIROIR EST OUVERT ───────
 //  donc une bulle toujours posée sur le trombone, et personne ne
 //  pouvait le dire.
 const ouvert = await p.evaluate(() => {
-  globalThis.wmHabillerLeMessenger();
+  globalThis.wmHabillerLeMessenger(4);
   const b = document.querySelector("#FAM-button");
   const barre = document.querySelector("#FAM-actions");
   const tiroir = document.querySelector("#FAM");
@@ -753,7 +759,7 @@ const pieces = await p.evaluate(() => {
   const bouton = document.querySelector("#FAM-attachment");
   const aZero = { marque: c.getAttribute("data-wm-vide"), vu: getComputedStyle(c).display };
   c.textContent = "2";
-  globalThis.wmHabillerLeMessenger();
+  globalThis.wmHabillerLeMessenger(4);
   const r = c.getBoundingClientRect();
   const rb = bouton.getBoundingClientRect();
   const aDeux = {
@@ -764,7 +770,7 @@ const pieces = await p.evaluate(() => {
     surLeBouton: Math.abs(r.right - rb.right) <= 4 && Math.abs(r.top - rb.top) <= 4,
   };
   c.textContent = "0";
-  globalThis.wmHabillerLeMessenger();
+  globalThis.wmHabillerLeMessenger(4);
   return { aZero, aDeux };
 });
 dire(
@@ -906,8 +912,7 @@ if (Deno.args.includes("--photo")) {
       //  photo montre un tiroir que le module n'a pas encore touché —
       //  mes messages à gauche, le bouton en bulle de départ.
       await p.evaluate(() => {
-        globalThis.wmHabillerLeMessenger();
-        globalThis.wmMarquerMesMessages(4);
+        globalThis.wmHabillerLeMessenger(4);
       });
       await p.waitForTimeout(80);
       const t = await p.$("#FAM");

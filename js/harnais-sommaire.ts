@@ -136,7 +136,12 @@ g.wmBrancherLeNouveauSujet = (): boolean => brancherLeNouveauSujet(globalThis as
 //  marque des messages : l'état du bouton — la croix, et le fait
 //  qu'il sorte de devant la barre de saisie — n'était mesuré nulle
 //  part, alors que c'est la reprise du 3 décembre.
-g.wmHabillerLeMessenger = (): void => habillerLeMessenger(document);
+//  LE HARNAIS PASSE PAR LA PORTE, maintenant. Il appelait
+//  `habillerLeMessenger` d'un côté et `marquerMesMessages` de l'autre,
+//  et c'est pour ça qu'il n'a pas vu que la première n'appelait jamais
+//  la seconde : il montait les deux lui-même.
+g.wmHabillerLeMessenger = (numero?: number): void =>
+  habillerLeMessenger(document, numero ?? null);
 
 //  LA PLANCHE DES FOSSILES, et le formulaire de sa page de réponse.
 //  Le harnais passe le sac et la liste : ce sont les deux seules

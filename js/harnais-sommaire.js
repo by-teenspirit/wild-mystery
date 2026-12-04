@@ -3457,6 +3457,18 @@ ${MOT_DE_CLOTURE}`;
     }
     return poses;
   }
+  function suivreMesMessages(doc, numero) {
+    if (numero === null) return;
+    marquerMesMessages(doc, numero);
+    const guetteur = new MutationObserver(() => {
+      marquerMesMessages(doc, numero);
+    });
+    const corps = doc.body;
+    if (corps !== null) guetteur.observe(corps, {
+      childList: true,
+      subtree: true
+    });
+  }
   function marquerLesPiecesJointes(doc) {
     const compteur = doc.querySelector("#FAM-attachment-total");
     if (compteur === null) return;
@@ -3502,8 +3514,9 @@ ${MOT_DE_CLOTURE}`;
     }, pasMs);
     return false;
   }
-  function habillerLeMessenger(doc, limiteMs = 3e4) {
+  function habillerLeMessenger(doc, numeroDuCompte = null, limiteMs = 3e4) {
     brancherLeNouveauSujet(doc.defaultView, limiteMs);
+    suivreMesMessages(doc, numeroDuCompte);
     exclureLesDeuxPanneaux(doc);
     suivreLEtatDuBouton(doc);
     if (habillerLeBouton(doc)) return;
@@ -3722,7 +3735,7 @@ ${MOT_DE_CLOTURE}`;
   }
   g.wmMarquerMesMessages = (numero) => marquerMesMessages(document, numero);
   g.wmBrancherLeNouveauSujet = () => brancherLeNouveauSujet(globalThis);
-  g.wmHabillerLeMessenger = () => habillerLeMessenger(document);
+  g.wmHabillerLeMessenger = (numero) => habillerLeMessenger(document, numero ?? null);
   g.wmPoserLaPlanche = (fossiles, sac) => poserLaPlanche(document, lireLesFossiles(fossiles), sac, {
     //  UNE VIGNETTE POUR CHAQUE SLUG : le harnais sert une image
     //  minuscule, et c'est la boîte qu'on mesure, pas le dessin.
