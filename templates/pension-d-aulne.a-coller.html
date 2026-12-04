@@ -1,0 +1,113 @@
+<!-- ══════════════════════════════════════════════════════════════════
+     PENSION D'AULNE — le gabarit de t1028
+     Demandé le 4 décembre 2026 : « Tu peux me faire le sujet de la
+     pension d'Aulne ? »
+
+     ── D'OÙ VIENT CE TEXTE, ET CE QU'IL N'EST PAS ──────────────────
+
+     « Je veux pas que le texte soit fait par IA. » Alors il ne l'est
+     pas : TOUT ce qui est écrit ci-dessous est la description de
+     règles qui existent DÉJÀ DANS LA BASE, relues le 4 décembre dans
+     les fonctions qui les appliquent. Rien n'est inventé, rien n'est
+     décidé ici.
+
+       · dix jours par niveau chez Aulne, sept chez un joueur
+         → `pension_jours_par_niveau()`, et son commentaire :
+           « La publique est le filet : immédiate et sans
+             contrepartie, donc plus lente. Celle d'un joueur est le
+             meilleur marché, et elle demande quelqu'un en face. »
+       · dix niveaux au plafond → `pension_plafond()`
+       · deux Pokémon à la fois → `pension_deux_max()`
+       · dans l'équipe et pas en boîte, pas au combat, pas déjà en
+         pension, et jamais chez soi → `confier_un_pokemon()`
+
+     IL N'Y A PAS UN MOT DE DÉCOR LÀ-DEDANS. Ce qu'Aulne est, à quoi
+     ressemble l'endroit, qui s'en occupe — c'est à toi, et ça se
+     glisse dans le premier bloc, à la place de la ligne marquée.
+
+     ── CE QU'IL FAUT REMPLIR AVANT DE COLLER ───────────────────────
+
+     TARIF-À-METTRE apparaît deux fois : c'est le prix en pokédollars
+     que la pension prend par Pokémon. Je ne le fixe pas — on ne
+     touche pas aux prix. Mets le même nombre aux deux endroits, et
+     le même que celui que tu passeras à `ouvrir_une_pension`.
+
+     ── ET CE QU'IL FAUT FAIRE EN BASE ──────────────────────────────
+
+     Ce sujet ne devient une pension que quand il est DÉCLARÉ comme
+     telle : `pension_gerance` lie un numéro de sujet à un tarif, et
+     `confier_un_pokemon` refuse « PAS_DE_PENSION_ICI » tant que la
+     ligne n'existe pas. Pour celle d'Aulne, le gérant est nul — c'est
+     ce qui en fait la pension publique, à dix jours.
+
+         select ouvrir_une_pension('{"sujetId": 1028,
+                                     "tarif": TARIF-À-METTRE}'::jsonb);
+
+     ── OÙ ÇA SE COLLE ──────────────────────────────────────────────
+
+     Dans le PREMIER message de t1028, en mode source.
+     ══════════════════════════════════════════════════════════════════ -->
+
+<div class="wm-annonce wm-annonce--centre wm-annonce--sable">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Confier un Pokémon</span>Pension d'Aulne</h2>
+
+<p class="wm-annonce__texte">À TOI D'ÉCRIRE : remplace ce paragraphe par ta présentation de l'endroit. Tout le reste de ce sujet décrit des règles qui tournent déjà, et n'a pas besoin d'être réécrit.</p>
+</div>
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Comment ça marche</span>Le temps fait le travail</h2>
+
+<p class="wm-annonce__texte">Un Pokémon laissé à la pension gagne des niveaux tout seul, au fil des jours. Vous n'avez rien à jouer pendant ce temps-là : vous le déposez, vous le reprenez quand vous voulez, et il revient avec ce qu'il a gagné.</p>
+
+<div class="wm-annonce__blocs">
+<div class="wm-annonce__bloc">
+<h3 class="wm-annonce__bloc-titre">Le rythme</h3>
+<p class="wm-annonce__texte">Chez Aulne, <strong>un niveau tous les dix jours</strong>. La pension d'Aulne est ouverte en permanence et ne demande personne en face : c'est le filet, et c'est pour ça qu'elle est la plus lente.</p>
+<p class="wm-annonce__texte">Une pension tenue par un autre joueur monte un niveau <strong>tous les sept jours</strong>. Elle va plus vite, mais il faut que quelqu'un la tienne, et qu'il accepte votre dépôt.</p>
+</div>
+
+<div class="wm-annonce__bloc">
+<h3 class="wm-annonce__bloc-titre">Les limites</h3>
+<ul class="wm-annonce__points">
+<li class="wm-annonce__point"><strong>Dix niveaux au maximum</strong> par séjour, quelle que soit la durée. Au-delà, le temps ne compte plus.</li>
+<li class="wm-annonce__point"><strong>Deux Pokémon à la fois</strong>, tous séjours confondus. Le troisième dépôt est refusé tant qu'un des deux n'est pas repris.</li>
+<li class="wm-annonce__point">Le tarif est de <strong>TARIF-À-METTRE pokédollars</strong> par Pokémon, payés à la reprise.</li>
+</ul>
+</div>
+
+<div class="wm-annonce__bloc">
+<h3 class="wm-annonce__bloc-titre">Ce qu'on peut confier</h3>
+<ul class="wm-annonce__points">
+<li class="wm-annonce__point">Un Pokémon <strong>de votre équipe</strong> — pas un de la boîte.</li>
+<li class="wm-annonce__point">Qui <strong>n'est pas en plein combat</strong>.</li>
+<li class="wm-annonce__point">Qui <strong>n'est pas déjà en pension</strong> ailleurs.</li>
+</ul>
+<p class="wm-annonce__texte">Pendant son séjour, il n'est ni dans votre équipe ni dans votre boîte : votre carnet le range à part, et il reprend sa place à la reprise.</p>
+</div>
+</div>
+</div>
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Déposer</span>Le formulaire</h2>
+
+<p class="wm-annonce__texte">Postez-le ici, et le staff s'occupe du reste. Votre carnet affichera le séjour dès qu'il sera enregistré.</p>
+
+<div class="codebox"><dl><dt>Code:</dt><dd><code>Lien vers la carte dresseur : réponse ici.
+Pokémon confié : réponse ici.
+Durée prévue : réponse ici.</code></dd></dl></div>
+</div>
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Reprendre</span>Rendez-moi mon Pokémon</h2>
+
+<p class="wm-annonce__texte">Répondez ici quand vous voulez le récupérer. Le staff calcule les niveaux gagnés depuis le dépôt, prélève le tarif, et vous le rend dans votre équipe.</p>
+
+<div class="codebox"><dl><dt>Code:</dt><dd><code>Lien vers la carte dresseur : réponse ici.
+Pokémon à reprendre : réponse ici.</code></dd></dl></div>
+</div>
+
+<div class="wm-annonce wm-annonce--centre wm-annonce--sable">
+<h2 class="wm-annonce__titre">Tenir sa propre pension</h2>
+<p class="wm-annonce__texte">N'importe quel personnage peut ouvrir une pension et accueillir les Pokémon des autres — à sept jours le niveau, contre un tarif qu'il fixe. On ne dépose pas chez soi.</p>
+<p class="wm-annonce__action"><a class="wm-btn" href="ADRESSE-À-METTRE">La liste des pensions</a></p>
+</div>
