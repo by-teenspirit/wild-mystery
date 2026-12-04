@@ -2971,12 +2971,29 @@ body:has(#modernbb .wm-carnet) {
   text-align: justify;
 }
 
-/*  CE QUI NE SE JUSTIFIE PAS. Trois `<p>` sont des étiquettes centrées
-    ou de petites mentions : la règle du dessus les aurait prises, et
-    `text-align` n'est pas déclaré dans leur propre règle. */
+/*  CE QUI NE SE JUSTIFIE PAS. Ce sont des étiquettes centrées ou de
+    petites mentions : la règle du dessus les aurait prises, et
+    `text-align` n'est pas déclaré dans leur propre règle.
+
+    ── LES BOTTINS Y SONT ENTRÉS LE 4 DÉCEMBRE ────────────────────
+
+    « Pour le bottin, la lisibilité des infos qui passent à la ligne
+    suivante. » Photographié : dans la colonne de 252 px, « Le Garage
+    des Dunes » s'écrivait « Le⎵⎵⎵Garage⎵⎵⎵des » puis « Dunes ». Ce
+    n'était pas un défaut du bottin — c'était CETTE règle-ci, qui
+    prend tout `<p>` d'une annexe et qui ne pose problème que sur une
+    colonne étroite, où une ligne justifiée n'a que trois mots pour
+    absorber l'écart.
+
+    Quatre noms sur quarante-huit étaient touchés, et c'étaient les
+    quatre plus longs : Le Garage des Dunes, Les Galeries Leuphorie,
+    Le Jackpot de Ténéfix, La Station Pharamp. */
 #modernbb .wm-annexe .wm-defi__liens,
 #modernbb .wm-annexe .wm-discipline__nom,
-#modernbb .wm-annexe .wm-defi__lieu {
+#modernbb .wm-annexe .wm-defi__lieu,
+#modernbb .wm-annexe .wm-bottin__ou,
+#modernbb .wm-annexe .wm-bottin__lieu-nom,
+#modernbb .wm-annexe .wm-bottin__libre {
   text-align: left;
 }
 

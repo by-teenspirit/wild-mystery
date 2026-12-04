@@ -1798,6 +1798,47 @@ console.log("\n── la page sans personne ──");
   );
 }
 
+// ── le bottin des métiers se lit sur une colonne étroite ───────────
+//
+//  « Pour le bottin, la lisibilité des infos qui passent à la ligne
+//  suivante. » — 4 décembre. Deux défauts, et le premier ne venait
+//  pas du bottin : `08-annexes.css` justifie tout `<p>` d'une annexe,
+//  et dans 252 px un nom de deux lignes devient « Le⎵⎵⎵Garage⎵⎵⎵des /
+//  Dunes ». Le second est à lui : le genre du lieu était tronqué à la
+//  place disponible — « GARAGE MÉCA… ».
+{
+  await p.evaluate(() => {
+    const b = Array.from(document.querySelectorAll(".wm-bottins .wm-onglet"))
+      .find((x) => /m[ée]tier/i.test(x.textContent ?? ""));
+    b?.click();
+  });
+  await p.waitForTimeout(150);
+  const lisible = await p.evaluate(() => {
+    const noms = Array.from(document.querySelectorAll(".wm-bottin__lieu-nom"));
+    const genres = Array.from(document.querySelectorAll(".wm-bottin__genre"));
+    return {
+      noms: noms.length,
+      justifies: noms.filter((n) => getComputedStyle(n).textAlign === "justify")
+        .map((n) => n.firstChild?.textContent?.trim()),
+      //  UN GENRE COUPÉ se reconnaît à sa boîte plus étroite que son
+      //  contenu — c'est ce que fait `text-overflow: ellipsis`, et
+      //  aucune propriété ne dit « j'ai tronqué ».
+      coupes: genres.filter((g) => g.scrollWidth > g.clientWidth + 1)
+        .map((g) => g.textContent?.trim()),
+    };
+  });
+  ok(
+    "aucun nom de lieu n'est justifié dans la colonne étroite",
+    lisible.noms > 20 && lisible.justifies.length === 0,
+    lisible,
+  );
+  ok(
+    "et aucun genre de lieu n'est tronqué",
+    lisible.coupes.length === 0,
+    lisible.coupes,
+  );
+}
+
 // ── photo ───────────────────────────────────────────────────────────
 if (Deno.args.includes("--photo")) {
   for (const theme of ["clair", "sombre"]) {
@@ -1810,6 +1851,27 @@ if (Deno.args.includes("--photo")) {
     await p.screenshot({ path: `${R}repertoire-${theme}.png`, fullPage: false });
   }
   console.log("photos : repertoire-<thème>.png");
+  //  ── LE BOTTIN DES MÉTIERS, DE PRÈS ──────────────────────────────
+  //
+  //  « Pour le bottin, la lisibilité des infos qui passent à la ligne
+  //  suivante » — 4 décembre. On ouvre l'onglet et on photographie la
+  //  colonne seule : sur la capture entière, les bottins font 252 px
+  //  de large sur 1 400, et on ne voit rien de ce qui s'y coupe.
+  await p.evaluate(() => {
+    const b = Array.from(document.querySelectorAll(".wm-bottins .wm-onglet"))
+      .find((x) => /m[ée]tier/i.test(x.textContent ?? ""));
+    b?.click();
+  });
+  await p.waitForTimeout(150);
+  for (const theme of ["clair", "sombre"]) {
+    await p.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);
+    await p.waitForTimeout(100);
+    const col = await p.$(".wm-bottins");
+    if (col !== null) {
+      await col.screenshot({ path: `${R}apercu-bottin-metiers-${theme}.png` });
+      console.log(`photo : apercu-bottin-metiers-${theme}.png`);
+    }
+  }
 }
 
 await p.close();

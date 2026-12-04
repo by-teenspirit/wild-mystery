@@ -691,6 +691,7 @@
 
 #modernbb .wm-bottin__lieu-nom {
   display: flex;
+  flex-wrap: wrap;
   padding: var(--wm-espace-8, 8px) 0 var(--wm-espace-2, 2px) var(--wm-espace-10, 10px);
   margin: 0;
   gap: var(--wm-espace-8, 8px);
@@ -701,16 +702,25 @@
 }
 
 /*  LE GENRE DU LIEU, EN SECOND : « Le Phare » seul ne dit pas ce qu'on
-    y ferait travailler quelqu'un. Il s'efface quand la place manque,
-    le nom jamais. */
+    y ferait travailler quelqu'un.
+
+    ── IL PASSE À LA LIGNE, IL NE SE COUPE PLUS ──────────────────────
+
+    Il était tronqué à la place disponible, et dans une colonne de
+    252 px ça donnait « GARAGE MÉCA… », « centre comm… », « grand
+    casi… », « station électri… » : quatre lieux sur quarante-huit
+    dont on ne savait plus ce qu'ils étaient. Une information coupée
+    au tiers ne renseigne pas, elle occupe de la place.
+
+    `flex-wrap` SUR LE PARENT : le genre descend sous le nom quand les
+    deux ne tiennent pas côte à côte, et il reste entier. C'est une
+    ligne de plus sur quatre lieux, contre une information perdue sur
+    les quatre. */
 #modernbb .wm-bottin__genre {
   min-width: 0;
   flex: 0 1 auto;
   font-weight: var(--wm-graisse-normale, 400);
   opacity: 0.55;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /*  « PERSONNE » EST UNE RÉPONSE, et c'est même la plus utile des deux :
