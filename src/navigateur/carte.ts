@@ -623,3 +623,57 @@ export function difficulteDe(lieu: Lieu): string {
       return "";
   }
 }
+
+// ── ce que l'entrée de la liste montre ──────────────────────────────
+
+/*  ── LA LISTE DISAIT LE NOM, ET RIEN D'AUTRE ────────────────────────
+
+    « On a l'habitude de voir les dernières catégories où y'a eu une
+    réponse. Avec le modèle actuel, on est obligé de cliquer sur chaque
+    zone pour avoir cette info. » — 4 décembre.
+
+    ELLE AVAIT RAISON, ET LA DONNÉE ÉTAIT DÉJÀ LÀ. `Comptage` porte
+    `dernier`, `qui` et `quand` depuis le 8 octobre : l'index les
+    écrit sur chaque ligne de forum, et on les relevait déjà. Ils ne
+    servaient qu'au panneau, c'est-à-dire après un clic. Vingt-six
+    zones, vingt-six clics pour savoir où ça a bougé.
+
+    CES DEUX FONCTIONS NE LISENT PAS LA PAGE et ne dessinent rien :
+    elles mettent en phrase ce que le relevé contient, et c'est tout
+    ce qu'on peut tester sans navigateur. */
+
+/** Ce qu'on écrit sous le nom d'une zone : qui a répondu, et quand.
+ *
+ *  `null` quand le relevé n'est pas arrivé ou que le forum est vide —
+ *  l'entrée n'écrit alors rien du tout. Une ligne « — » sous chaque
+ *  nom ferait vingt-six tirets et ne dirait rien de plus que le vide. */
+export function derniereReponse(c: Comptage | undefined): string | null {
+  if (c === undefined) return null;
+  const qui = (c.qui ?? "").trim();
+  const quand = (c.quand ?? "").trim();
+  if (qui === "" && quand === "") return null;
+  if (qui === "") return quand;
+  if (quand === "") return `par ${qui}`;
+  return `par ${qui} · ${quand}`;
+}
+
+/** Les deux comptes d'une zone, en une ligne : « 12 sujets · 48 messages ».
+ *
+ *  ZÉRO N'EST PAS « JE NE SAIS PAS », et la distinction est celle que
+ *  le panneau tient déjà : un forum vide dit « 0 sujets », un relevé
+ *  qui n'est pas arrivé rend `null` et l'entrée garde son tiret.
+ *
+ *  LE PLURIEL À ZÉRO EST CELUI DU PANNEAU, pas une distraction :
+ *  `dit()` écrit « 0 sujets » depuis octobre, et deux conventions
+ *  côte à côte dans la même colonne se verraient plus que l'erreur
+ *  d'usage. */
+export function chiffresEnClair(c: Comptage | undefined): string | null {
+  if (c === undefined) return null;
+  const bout = (n: number | null | undefined, un: string, plusieurs: string): string | null =>
+    n === null || n === undefined ? null : `${n} ${n === 1 ? un : plusieurs}`;
+  const morceaux = [
+    bout(c.sujets, "sujet", "sujets"),
+    bout(c.messages, "message", "messages"),
+  ].filter((m): m is string => m !== null);
+  return morceaux.length === 0 ? null : morceaux.join(" · ");
+}

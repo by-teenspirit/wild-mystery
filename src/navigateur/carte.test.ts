@@ -15,9 +15,11 @@ import {
   borner,
   cadrerSur,
   carteDepuis,
+  chiffresEnClair,
   cleDeFamille,
   conditionDEntree,
   deplacer,
+  derniereReponse,
   difficulteDe,
   ECART_MAX,
   ecarterLesEtiquettes,
@@ -495,4 +497,50 @@ Deno.test("CHAQUE PALIER A SON MOT, parce que la couleur ne suffit pas", () => {
   //  Une ville n'a pas de palier : pas de difficulté non plus, et
   //  surtout pas un « Palier ? ».
   assertEquals(difficulteDe(avec()), "");
+});
+
+// ── ce que l'entrée de la liste montre ──────────────────────────────
+
+Deno.test("la dernière réponse se met en phrase, ou se tait", () => {
+  //  « On a l'habitude de voir les dernières catégories où y'a eu une
+  //  réponse » — 4 décembre. La donnée était relevée depuis octobre ;
+  //  elle ne servait qu'au panneau.
+  assertEquals(
+    derniereReponse({
+      sujets: 3,
+      messages: 9,
+      qui: "Jake Dalziel",
+      quand: "Aujourd'hui à 13:35",
+    }),
+    "par Jake Dalziel · Aujourd'hui à 13:35",
+  );
+  //  UN SEUL DES DEUX SUFFIT : l'index n'écrit pas toujours les deux.
+  assertEquals(derniereReponse({ sujets: 3, messages: 9, qui: "Erin" }), "par Erin");
+  assertEquals(
+    derniereReponse({ sujets: 3, messages: 9, quand: "Hier à 9:02" }),
+    "Hier à 9:02",
+  );
+  //  RIEN PLUTÔT QU'UN TIRET : vingt-six tirets sous vingt-six noms
+  //  n'apprennent rien et font du bruit.
+  assertEquals(derniereReponse({ sujets: 0, messages: 0 }), null);
+  assertEquals(derniereReponse({ sujets: 3, messages: 9, qui: "  ", quand: "" }), null);
+  assertEquals(derniereReponse(undefined), null);
+});
+
+Deno.test("les deux comptes tiennent sur une ligne", () => {
+  assertEquals(chiffresEnClair({ sujets: 12, messages: 48 }), "12 sujets · 48 messages");
+  //  LE SINGULIER COMPTE : « 1 sujets » se remarque.
+  assertEquals(chiffresEnClair({ sujets: 1, messages: 1 }), "1 sujet · 1 message");
+  //  ZÉRO N'EST PAS « JE NE SAIS PAS » — un forum vide le dit.
+  //
+  //  AU PLURIEL, parce que le panneau l'écrit ainsi depuis octobre.
+  //  L'usage français met « zéro sujet » au singulier ; ce n'est pas
+  //  le moment de changer d'avis, et une liste qui dirait « 0 sujet »
+  //  à côté d'un panneau qui dit « 0 sujets » serait pire que les deux
+  //  conventions réunies.
+  assertEquals(chiffresEnClair({ sujets: 0, messages: 0 }), "0 sujets · 0 messages");
+  //  UN RELEVÉ QUI N'EST PAS ARRIVÉ se tait, et l'entrée garde son tiret.
+  assertEquals(chiffresEnClair({ sujets: null, messages: null }), null);
+  assertEquals(chiffresEnClair({ sujets: 4, messages: null }), "4 sujets");
+  assertEquals(chiffresEnClair(undefined), null);
 });

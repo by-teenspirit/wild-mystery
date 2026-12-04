@@ -33,9 +33,15 @@ import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
 
 const CHROME = [
+  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
+  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
+  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
+  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
+  //  lancé que par le CI, c'est-à-dire trop tard.
+  Deno.env.get("CHROME"),
   "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].find((c) => {
+].filter((c) => c !== undefined).find((c) => {
   try {
     readFileSync(c);
     return true;
@@ -53,6 +59,19 @@ const json = (c) => JSON.parse(lire(c));
 //  novembre quand « créer son personnage » s'est repliée dans « par
 //  où commencer ». Un chemin écrit à la main aurait fait tomber le
 //  harnais sur un fichier absent.
+//
+//  ── ET C'EST EXACTEMENT CE QUI ÉTAIT ARRIVÉ ───────────────────────
+//
+//  Le commentaire ci-dessus disait « pas par son numéro », et la
+//  ligne d'en dessous écrivait `annexe-${e.numero}-${e.slug}.html`.
+//  `outils/annexes.py` écrit `pages/annexe-{slug}.html` — sans
+//  numéro. Le fichier n'a donc jamais existé, et ce harnais tombait
+//  sur un ENOENT avant d'avoir ouvert un navigateur. Il est dans le
+//  CI depuis le 4 novembre : l'étape « La faune, zone par zone »
+//  échouait à chaque passage.
+//
+//  ON VÉRIFIE QUE LE FICHIER EST LÀ, et on le dit clairement : un
+//  ENOENT nu ne désigne pas le générateur qu'il aurait fallu lancer.
 const CHEMIN = (() => {
   const e = json("data/annexes.json").sections
     .flatMap((s) => s.entrees)
@@ -60,7 +79,15 @@ const CHEMIN = (() => {
   if (e === undefined) {
     throw new Error("la-region-et-ses-zones n'est pas dans data/annexes.json");
   }
-  return `pages/annexe-${e.numero}-${e.slug}.html`;
+  const chemin = `pages/annexe-${e.slug}.html`;
+  try {
+    readFileSync(R + chemin);
+  } catch {
+    throw new Error(
+      `${chemin} est absent — lance d'abord « deno task annexes », qui l'écrit.`,
+    );
+  }
+  return chemin;
 })();
 const PAGE = lire(CHEMIN);
 const CARTE = json("data/carte.json");

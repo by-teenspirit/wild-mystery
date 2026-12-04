@@ -29,9 +29,15 @@ import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
 const CHROME = [
+  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
+  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
+  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
+  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
+  //  lancé que par le CI, c'est-à-dire trop tard.
+  Deno.env.get("CHROME"),
   "/opt/pw-browsers/chromium",
   "/opt/pw-browsers/chromium-1140/chrome-linux/chrome",
-].find((c) => {
+].filter((c) => c !== undefined).find((c) => {
   try {
     readFileSync(c);
     return true;

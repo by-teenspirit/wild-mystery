@@ -129,6 +129,11 @@ let demandesDePalier = 0;
 //  les deux états sont des cas à part entière.
 const PEINTURE = readFileSync(R + "planches/peinte/fond-forum.jpg");
 let peintureServie = false;
+const ZONE = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#1f3a4d"/><stop offset="1" stop-color="#c9742f"/></linearGradient></defs>
+<rect width="400" height="200" fill="url(#g)"/></svg>`;
+
 await p.route("**/*", (r) => {
   const u = r.request().url();
   if (u.endsWith("/data/carte.json")) {
@@ -160,6 +165,16 @@ await p.route("**/*", (r) => {
   //  C'est ce qui a laissé passer « les bandes de mer et la carte ne
   //  se fondent pas » : les deux fonds ne se sont jamais rencontrés
   //  ici.
+  //  ── LES IMAGES DE ZONE, depuis le 4 décembre ────────────────────
+  //
+  //  Les tuiles de la liste en portent une en fond. Sans réponse
+  //  ici, `background-image` serait bien posé et la photo ne
+  //  chargerait pas : la règle passerait au vert sur une tuile vide.
+  //  On sert donc une vraie image — une seule, en dégradé, assez
+  //  contrastée pour qu'un voile trop léger se voie.
+  if (/\/assets\/zones\//.test(u)) {
+    return r.fulfill({ contentType: "image/svg+xml", body: ZONE });
+  }
   if (/fond-forum\.jpg$/.test(u)) {
     if (!peintureServie) return r.fulfill({ status: 404, body: "" });
     return r.fulfill({ contentType: "image/jpeg", body: PEINTURE });
@@ -434,6 +449,15 @@ const foret = await p.evaluate(() => {
     entreeChiffre: document.querySelector(
       '.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-chiffres',
     )?.textContent.trim(),
+    entreeDernier: document.querySelector(
+      '.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-dernier',
+    )?.textContent.trim(),
+    entreeFond: (() => {
+      const f = document.querySelector(
+        '.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-fond',
+      );
+      return f === null ? null : getComputedStyle(f).backgroundImage;
+    })(),
   };
 });
 dire("UN CLIC SUR LA CARTE REMPLIT LE PANNEAU À DROITE", foret.nom === "Forêt Marécageuse");
@@ -450,9 +474,25 @@ dire(
   foret.texte,
 );
 dire(
-  "ET LA LISTE PORTE LES CHIFFRES, c'est elle qui dit où ça joue",
-  foret.entreeChiffre === "14 sujets",
+  "ET LA LISTE PORTE LES DEUX COMPTES, c'est elle qui dit où ça joue",
+  foret.entreeChiffre === "14 sujets · 61 messages",
   foret.entreeChiffre,
+);
+//  ── LA DERNIÈRE RÉPONSE, SOUS LE NOM ─────────────────────────────
+//
+//  « On a l'habitude de voir les dernières catégories où y'a eu une
+//  réponse. Avec le modèle actuel, on est obligé de cliquer sur
+//  chaque zone pour avoir cette info. » — 4 décembre. Le relevé la
+//  portait déjà ; seul le panneau la montrait.
+dire(
+  "ET LA DERNIÈRE RÉPONSE EST SOUS LE NOM, sans qu'on ait à cliquer",
+  /par .+·/.test(foret.entreeDernier ?? ""),
+  foret.entreeDernier,
+);
+dire(
+  "la tuile porte son image de fond",
+  /url\(/.test(foret.entreeFond ?? ""),
+  foret.entreeFond,
 );
 
 // ── 5bis · les deux clics, et le glissement qui ne choisit pas ──────
@@ -579,6 +619,14 @@ dire("LE BOUTON ZOOME", zoome !== "0 0 1000 640", zoome);
 //  aux vraies coordonnées du bouton.
 const auZoom = async (signe) => {
   const b = await p.$(`.wm-carte__zoom-bouton >> text="${signe}"`);
+  //  ON L'AMÈNE À L'ÉCRAN AVANT DE CLIQUER. Depuis que la liste est
+  //  faite de tuiles, la colonne est plus haute que la fenêtre du
+  //  harnais : `boundingBox()` rendait des coordonnées hors champ et
+  //  le clic de souris tombait à côté. Ce n'était pas le zoom qui
+  //  était cassé, c'était le harnais qui cliquait dans le vide — un
+  //  vrai lecteur, lui, fait défiler.
+  await b.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(60);
   const boite = await b.boundingBox();
   const avant = await p.evaluate(() =>
     document.querySelector(".wm-carte__dessin").getAttribute("viewBox")
@@ -1083,6 +1131,72 @@ dire(
 //  UNE PHOTO DU PANNEAU, QUAND ON LA DEMANDE. « Affiche mieux les
 //  infos pour que ce soit bien lisible » : une bannière se regarde
 //  autant qu'elle se mesure.
+// ── 14 · LE NOM RESTE LISIBLE PAR-DESSUS LA PHOTO ──────────────────
+//
+//  « Affiche mieux les infos pour que ce soit bien lisible. »
+//  — 3 décembre, et c'est exactement le risque qu'on prend en mettant
+//  une photo derrière du texte.
+//
+//  ON MESURE LE PIXEL RENDU, pas le dégradé qu'on vient d'écrire.
+//  `getComputedStyle` sur le nom rend `backgroundColor: transparent` :
+//  ce qui est derrière lui est un voile en dégradé posé sur une image,
+//  et aucune propriété CSS ne le dit. On photographie donc la tuile,
+//  on la relit dans un canevas, et on lit la couleur sous le texte.
+const lisibilite = await (async () => {
+  const tuile = await p.$('.wm-carte__entree[data-wm-forum="9"]');
+  if (tuile === null) return null;
+  const png = await tuile.screenshot();
+  const base64 = btoa(String.fromCharCode(...png));
+  const couleurDuNom = await p.evaluate(() =>
+    getComputedStyle(
+      document.querySelector('.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-nom'),
+    ).color
+  );
+  return await p.evaluate(
+    async ([b64, couleur]) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + b64;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext("2d").drawImage(img, 0, 0);
+      const ctx = c.getContext("2d");
+      const voie = (t) => (t.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+      const lum = ([r, g, b]) =>
+        [r, g, b].map((v) => {
+          const x = v / 255;
+          return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const rapport = (a, b) => {
+        const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+        return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+      };
+      const encre = voie(couleur).slice(0, 3);
+      //  TROIS POINTS SUR LA LARGEUR : le nom commence à gauche, mais
+      //  un nom long va vers la droite, là où le voile s'éclaircit.
+      //  C'est le pire des trois qui décide.
+      const y = Math.round(img.height * 0.3);
+      const points = [0.08, 0.4, 0.72].map((part) => {
+        const x = Math.round(img.width * part);
+        const d = ctx.getImageData(x, y, 1, 1).data;
+        return {
+          x: part,
+          fond: [d[0], d[1], d[2]],
+          rapport: rapport(encre, [d[0], d[1], d[2]]),
+        };
+      });
+      return { encre, points, pire: Math.min(...points.map((q) => q.rapport)) };
+    },
+    [base64, couleurDuNom],
+  );
+})();
+dire(
+  "LE NOM TIENT LE 4,5 SUR LA PHOTO, mesuré au pixel et pas supposé",
+  lisibilite !== null && lisibilite.pire >= 4.5,
+  JSON.stringify(lisibilite),
+);
+
 if (Deno.args.includes("--photo")) {
   //  ON ROUVRE UNE ZONE : à la fin du harnais le panneau est revenu à
   //  son message d'attente, et photographier celui-là ne montrerait
@@ -1093,6 +1207,20 @@ if (Deno.args.includes("--photo")) {
   if (pan !== null) {
     await pan.screenshot({ path: R + "carte-panneau.png" });
     console.log("photo : carte-panneau.png");
+  }
+  //  ── ET LA COLONNE, qui est ce qui a changé le 4 décembre ────────
+  const col = await p.$(".wm-carte__liste-cadre");
+  if (col !== null) {
+    for (const theme of ["clair", "sombre"]) {
+      await p.evaluate(
+        (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+        theme,
+      );
+      await p.waitForTimeout(80);
+      await col.screenshot({ path: `${R}apercu-territoires-${theme}.png` });
+      console.log(`photo : apercu-territoires-${theme}.png`);
+    }
+    await p.evaluate(() => document.body.classList.remove("wm-sombre"));
   }
 }
 

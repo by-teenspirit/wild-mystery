@@ -68,10 +68,12 @@ import {
   adresseDuForum,
   type Carte,
   carteDepuis,
+  chiffresEnClair,
   cleDeFamille,
   type Comptage,
   conditionDEntree,
   deplacer,
+  derniereReponse,
   difficulteDe,
   ecarterLesEtiquettes,
   familleDe,
@@ -676,6 +678,7 @@ function dessinerLaCarte(
   const bloc = el(doc, "div", "wm-carte__liste-cadre");
   bloc.appendChild(legende(doc, { ...carte, lieux: carte.lieux.filter(choisissable) }));
   const chiffresDesEntrees = new Map<number, HTMLElement>();
+  const derniersDesEntrees = new Map<number, HTMLElement>();
 
   //  LA LISTE NE REPREND QUE CE QU'ON PEUT CHOISIR. Avec `sansVilles`,
   //  les huit villes restent sur le dessin et sortent de la liste :
@@ -705,15 +708,45 @@ function dessinerLaCarte(
       entree.href = adresseDuForum(lieu.forumId);
       entree.dataset.wmForum = String(lieu.forumId);
       entree.dataset.wmFamille = cleDeFamille(lieu);
+
+      //  ── L'IMAGE DE FOND ────────────────────────────────────────
+      //
+      //  « Peut-être afficher la liste des territoires, avec une image
+      //  de fond » — 4 décembre. Les images existent depuis le
+      //  8 octobre dans `data/carte.json` ; seul le panneau les
+      //  montrait, c'est-à-dire après un clic.
+      //
+      //  UN NŒUD À PART, ET PAS UN `background-image` SUR L'ENTRÉE :
+      //  le texte doit rester lisible par-dessus, donc l'image a son
+      //  voile, et un voile se pose sur un élément qu'on peut
+      //  empiler. Huit des vingt-six lieux n'ont pas d'image — les
+      //  villes — et leur entrée se dessine simplement sans.
+      if (lieu.image !== undefined && lieu.image !== "") {
+        const fond = el(doc, "span", "wm-carte__entree-fond");
+        fond.style.backgroundImage = `url("${lieu.image}")`;
+        fond.setAttribute("aria-hidden", "true");
+        entree.appendChild(fond);
+      }
+
+      const corps = el(doc, "span", "wm-carte__entree-corps");
       const nom = el(doc, "span", "wm-carte__entree-nom", lieu.nom);
-      entree.appendChild(nom);
+      corps.appendChild(nom);
+      //  ── LA DERNIÈRE RÉPONSE, SOUS LE NOM ───────────────────────
+      //
+      //  C'est la demande elle-même : « on a l'habitude de voir les
+      //  dernières catégories où y'a eu une réponse ». Vide au
+      //  premier rendu — le relevé de l'index arrive après — et
+      //  rempli par `enrichir`.
+      const dernier = el(doc, "span", "wm-carte__entree-dernier");
+      corps.appendChild(dernier);
       const chiffres = el(
         doc,
         "span",
         "wm-carte__entree-chiffres",
         options.chiffreDe?.(lieu.forumId) ?? "—",
       );
-      entree.appendChild(chiffres);
+      corps.appendChild(chiffres);
+      entree.appendChild(corps);
       const fleche = el(doc, "span", "wm-carte__entree-fleche", "→");
       fleche.setAttribute("aria-hidden", "true");
       entree.appendChild(fleche);
@@ -732,6 +765,7 @@ function dessinerLaCarte(
       liste.appendChild(item);
       entrees.set(lieu.forumId, entree);
       chiffresDesEntrees.set(lieu.forumId, chiffres);
+      derniersDesEntrees.set(lieu.forumId, dernier);
     }
     section.appendChild(liste);
     bloc.appendChild(section);
@@ -1185,7 +1219,16 @@ function dessinerLaCarte(
         continue;
       }
       const c = comptages.get(id);
-      n.textContent = c === undefined ? "—" : dit(c.sujets, "sujet", "sujets");
+      n.textContent = chiffresEnClair(c) ?? "—";
+    }
+    //  ── ET LA DERNIÈRE RÉPONSE SOUS CHAQUE NOM ──────────────────
+    //
+    //  Elle ne se lit que sur l'index : c'est pour ça qu'elle arrive
+    //  ici et pas au dessin. Un lieu sans réponse — ou dont le relevé
+    //  n'est pas venu — n'écrit RIEN : vingt-six tirets ne disent
+    //  rien de plus que vingt-six vides, et font du bruit.
+    for (const [id, n] of derniersDesEntrees) {
+      n.textContent = derniereReponse(comptages.get(id)) ?? "";
     }
     //  Le panneau ouvert se redessine : sinon il garde ses tirets
     //  alors que les chiffres viennent d'arriver.
