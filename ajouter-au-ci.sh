@@ -139,6 +139,16 @@ MANQUANTS = [
         "      #  rotation.",
     ),
     (
+        "pliable",
+        "La FAQ qui se replie",
+        "`wm-pliable` n'a pas une ligne de JavaScript — c'est le\n"
+        "      #  `<details>` natif, habillé — donc tout ce qu'il y a à garder\n"
+        "      #  est dans la feuille : un pli fermé qui ne montre rien, un\n"
+        "      #  chevron qui tourne, et surtout le premier paragraphe d'une\n"
+        "      #  réponse qui ne décolle pas de sa question. Ce dernier est le\n"
+        "      #  CINQUIÈME passage de `#modernbb .postbody .content p`.",
+    ),
+    (
         "previsualisation",
         "La prévisualisation et la revue",
         "Ce qu'on habille là n'est pas à nous : Forumactif sert la\n"

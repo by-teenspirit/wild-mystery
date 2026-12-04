@@ -2424,6 +2424,33 @@
   margin-top: 0;
 }
 
+/*  LE TITRE QUI N'EST PAS DANS UN CADRE porte sa propre marge haute.
+
+    Dans `.wm-annonce__bloc`, c'est la bordure qui sépare et le titre
+    arrive collé au bord du haut : marge haute nulle, marge basse de
+    8 px, et tout va bien. À même la carte, il n'y a plus de bordure —
+    et un titre dont la marge basse est PLUS GRANDE que sa marge haute
+    se colle au paragraphe du DESSUS, celui qu'il ne titre pas.
+
+    Relevé sur t995 le 4 décembre, une fois la grille retirée :
+    vingt-trois titres accrochés au mauvais texte.
+
+    TRENTE-DEUX EN HAUT, et pas vingt-quatre. Les huit pixels sous le
+    titre fusionnent avec les seize du paragraphe suivant — des marges
+    adjacentes s'effondrent, c'est le plus grand qui gagne — donc le
+    vide sous le titre vaut SEIZE, pas huit. À vingt-quatre au-dessus,
+    le rapport tombait à une fois et demie, et l'œil hésitait encore.
+    À trente-deux, il vaut deux : mesuré, pas déduit. */
+#modernbb .wm-annonce > .wm-annonce__bloc-titre {
+  margin-top: var(--wm-espace-32, 32px);
+}
+
+/*  …sauf le premier, qui suit déjà le titre de la carte et n'a aucun
+    paragraphe au-dessus dont il faudrait le détacher. */
+#modernbb .wm-annonce > .wm-annonce__titre + .wm-annonce__bloc-titre {
+  margin-top: var(--wm-espace-16, 16px);
+}
+
 /*  ── UN ADVERSAIRE D'UNE SUITE DE COMBATS ─────────────────────────
 
     « Ça manque d'espace ici, entre les équipes. On voit pas que ce
@@ -3995,4 +4022,113 @@
   font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* ── wm-pliable · une question qui s'ouvre ──────────────────────────
+
+   « Tu peux faire aussi la FAQ plutôt avec des questions et les infos
+   refermables en dessous ? » — 4 décembre.
+
+   ── `<details>` ET PAS UNE CASE À COCHER DÉTOURNÉE ─────────────────
+
+   Le pli natif sait déjà tout ce qu'on lui demanderait : il s'ouvre au
+   clavier, il s'annonce « développé » ou « réduit » à un lecteur
+   d'écran, la recherche du navigateur ouvre la section où le mot se
+   trouve, et il n'a besoin d'aucun script. Un `input` caché avec un
+   `label` par-dessus ne fait rien de tout ça, et c'est le motif qu'on
+   écrit quand on a oublié que la balise existe.
+
+   CE QU'IL FAUT VÉRIFIER UNE FOIS COLLÉ : Forumactif filtre le HTML
+   des messages, et `<details>` n'est pas une balise qu'on y voit
+   souvent. Si le filtre la retire, le texte RESTE — il s'affiche
+   simplement déplié, ce qui est l'état qu'on avait avant. La panne la
+   plus coûteuse serait un texte perdu ; ce n'est pas le cas.
+
+   ── LE MARQUEUR EST À NOUS ────────────────────────────────────────
+
+   Le triangle par défaut du navigateur n'est pas le même d'un
+   navigateur à l'autre, et il ne suit pas nos couleurs. On le retire
+   et on dessine un chevron qui tourne. */
+#modernbb .wm-pliable {
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-pliable:first-of-type {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-pliable__question {
+  display: flex;
+  min-height: var(--wm-cible-tactile, 44px);
+  align-items: center;
+  padding: var(--wm-espace-12, 12px) 0;
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  gap: var(--wm-espace-12, 12px);
+  line-height: var(--wm-interligne-section, 1.2);
+  list-style: none;
+  /*  LES TROIS PIXELS DE DROITE sont pour le chevron. Un carré de
+      11 px qu'on fait tourner de 45° occupe 15,6 px de diagonale : la
+      boîte de rendu dépasse la boîte de mise en page de 2,3 px de
+      chaque côté. Mesuré à 360 px de large, le résumé défilait de
+      deux pixels sur lui-même. */
+  padding-right: 3px;
+}
+
+/*  Safari garde son triangle sans ce pseudo-élément-là. */
+#modernbb .wm-pliable__question::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-pliable__question:hover {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+/*  LE CHEVRON EST EN DERNIER et poussé à droite : la question commence
+    au même bord que le texte qu'elle cache, sinon la liste des
+    questions ne s'aligne plus sur le reste de la carte. */
+#modernbb .wm-pliable__question::after {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  margin-left: auto;
+  content: "";
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease;
+}
+
+#modernbb .wm-pliable[open] > .wm-pliable__question::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+#modernbb .wm-pliable__reponse {
+  padding: 0 0 var(--wm-espace-16, 16px);
+}
+
+/*  LE PIÈGE DE SPÉCIFICITÉ, CINQUIÈME PASSAGE. Forumactif sert
+
+        #modernbb .postbody .content p { margin: 0 0 16px }
+
+    — un id, DEUX classes, un type. Un sélecteur à un id et deux
+    classes (`#modernbb .wm-pliable__reponse > :first-child`) fait match
+    nul sur les classes et perd sur le type : le premier paragraphe
+    d'une réponse gardait ses 16 px de marge haute et décollait de sa
+    question. Il faut une TROISIÈME classe, d'où le `.wm-pliable >`. */
+#modernbb .wm-pliable > .wm-pliable__reponse > :first-child {
+  margin-top: 0;
+}
+
+#modernbb .wm-pliable > .wm-pliable__reponse > :last-child {
+  margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-pliable__question::after {
+    transition: none;
+  }
 }

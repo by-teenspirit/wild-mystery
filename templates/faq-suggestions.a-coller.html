@@ -1,6 +1,8 @@
 <!-- ══════════════════════════════════════════════════════════════════
      FAQ & SUGGESTIONS — le gabarit de t997
-     Demandé le 4 décembre 2026 : « Améliore ce sujet. »
+     Demandé le 4 décembre 2026 : « Améliore ce sujet », puis « Tu peux
+     faire aussi la FAQ plutôt avec des questions et les infos
+     refermables en dessous ? »
 
      ── LE TEXTE EST LE TIEN ────────────────────────────────────────
 
@@ -8,23 +10,34 @@
      sujets importants sont relevés dans t997 tel qu'il est
      aujourd'hui. Rien n'a été réécrit.
 
-     TA NOTE À TOI-MÊME N'EST PAS DANS LE MESSAGE. Le sujet finit
-     aujourd'hui par « (ajoute d'autres questions/réponses utiles) »,
-     visible par tout le monde. Je la garde ici, en commentaire, pour
-     que tu la retrouves — et elle ne s'affiche plus en bas du sujet.
+     TA NOTE À TOI-MÊME N'EST PAS DANS LE MESSAGE. Le sujet finissait
+     par « (ajoute d'autres questions/réponses utiles) », visible par
+     tout le monde. Je la garde ici, en commentaire.
 
-     ── CE QUI CHANGE ───────────────────────────────────────────────
+     ── LES QUESTIONS SE REPLIENT ───────────────────────────────────
+
+     Chaque question est un `<details>` : on voit la liste des
+     questions d'un coup d'œil et on ouvre celle qu'on cherche. C'est
+     ce qu'on demande à une FAQ, et c'est ce qui la garde lisible
+     quand tu en auras vingt.
+
+     À VÉRIFIER UNE FOIS COLLÉ : Forumactif filtre le HTML des
+     messages, et `<details>` n'est pas une balise qu'on y voit
+     souvent. Si le filtre la retire, LE TEXTE RESTE — il s'affiche
+     simplement déplié, c'est-à-dire l'état d'avant. Dis-le-moi si
+     c'est le cas, je repasserai sur un autre motif.
+
+     LA PREMIÈRE EST OUVERTE (`open`) : une page où tout est fermé ne
+     montre pas à quoi ressemble une réponse, et on ne sait pas si
+     c'est cliquable.
+
+     ── CE QUI CHANGE ENCORE ────────────────────────────────────────
 
      LES SEPT SUJETS IMPORTANTS DEVIENNENT DES LIENS. C'était une
      liste de noms en texte brut, dans un sujet dont le but affiché
-     est « permettre à chacun d'avoir toutes les informations » : on
-     nommait les sept endroits où aller sans donner le chemin. Cinq
+     est « permettre à chacun d'avoir toutes les informations ». Cinq
      adresses sont connues et posées ; deux sont marquées
      ADRESSE-À-METTRE, les mêmes que dans le sujet de navigation.
-
-     LES QUESTIONS SONT DES QUESTIONS. Elles se perdaient dans le
-     texte courant ; en titre, la FAQ se parcourt des yeux, ce qui est
-     la seule chose qu'on demande à une FAQ.
 
      ── OÙ ÇA SE COLLE ──────────────────────────────────────────────
 
@@ -40,23 +53,29 @@
 </div>
 
 <div class="wm-annonce">
-<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Question</span>Quels sont les sujets importants du forum ?</h2>
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Les questions</span>Ce qu'on nous demande le plus</h2>
 
+<details class="wm-pliable" open>
+<summary class="wm-pliable__question">Quels sont les sujets importants du forum ?</summary>
+<div class="wm-pliable__reponse">
 <ul class="wm-annonce__points">
 <li class="wm-annonce__point"><a href="/h1-par-ou-commencer">Annexes</a></li>
 <li class="wm-annonce__point"><a href="/t995-demandes">Demandes</a></li>
 <li class="wm-annonce__point"><a href="/f25-laboratoire">Laboratoire fossiles &amp; informations</a></li>
 <li class="wm-annonce__point"><a href="ADRESSE-À-METTRE">Listes des pensions &amp; informations</a></li>
-<li class="wm-annonce__point"><a href="ADRESSE-À-METTRE">Pension commune</a></li>
+<li class="wm-annonce__point"><a href="/t1028-pension-d-aulne">Pension commune</a></li>
 <li class="wm-annonce__point"><a href="/f56-annonces">Annonces du forum</a></li>
 <li class="wm-annonce__point"><a href="/f3-le-marche-de-rhode">Marché de Rhode</a></li>
 </ul>
 </div>
+</details>
 
-<div class="wm-annonce">
-<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Question</span>Je ne m'y retrouve pas. Avez-vous un plan du forum ?</h2>
-
-<p class="wm-annonce__texte">Oui : <a href="/t1019-navigation-architecture-et-annexes-du-forum">Navigation, architecture et annexes du forum</a>.</p>
+<details class="wm-pliable">
+<summary class="wm-pliable__question">Je ne m'y retrouve pas. Avez-vous un plan du forum ?</summary>
+<div class="wm-pliable__reponse">
+<p class="wm-annonce__texte">Oui : <a href="/t1019-navigation-architecture-et-annexes-du-forum">Navigation, architecture et annexes du forum</a>. Il dit où vivent les annexes, ce que contient chaque catégorie, et où sont rangés les outils.</p>
+</div>
+</details>
 </div>
 
 <div class="wm-annonce wm-annonce--centre wm-annonce--sable">
@@ -66,4 +85,14 @@
 
 <!-- Ta note du jour où tu as écrit ce sujet, que je sors du message
      et que je garde ici : « (ajoute d'autres questions/réponses
-     utiles) ». -->
+     utiles) ».
+
+     POUR EN AJOUTER UNE, recopie ce bloc entre les deux autres :
+
+     <details class="wm-pliable">
+     <summary class="wm-pliable__question">La question</summary>
+     <div class="wm-pliable__reponse">
+     <p class="wm-annonce__texte">La réponse.</p>
+     </div>
+     </details>
+-->
