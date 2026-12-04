@@ -18,6 +18,7 @@ import {
   lignesDepuis,
   parJoueur,
   pseudoParJoueur,
+  repertoireDesJoueurs,
 } from "./bilan.ts";
 import { cumuler } from "../domaine/cloture.ts";
 
@@ -232,9 +233,51 @@ Deno.test("chaque joueur prend le pseudo de son premier message", () => {
 });
 
 Deno.test("un joueur dont le message n'est pas sur la page n'a pas de nom", () => {
-  //  Pagination : ses lignes existent, son message est ailleurs.
+  //  Pagination : ses lignes existent, son message est ailleurs. Sans
+  //  répertoire du sujet, on ne sait toujours pas le nommer — c'est le
+  //  cas d'une base pas encore à la 0104.
   const lues = lignesDepuis([brut(ANNA, 999, "croise", { especeId: 37 })]);
   assertEquals(pseudoParJoueur(lues, dansLaPage).size, 0);
+});
+
+// ── et depuis la 0104, le sujet rattrape la page ────────────────────
+
+Deno.test("le répertoire du sujet nomme celui qui a écrit sur une autre page", () => {
+  //  LE DÉFAUT DU 4 DÉCEMBRE, sur /t1020p25 : « "où j'en suis" ne lit
+  //  que la page, pas le sujet entier ».
+  const lues = lignesDepuis([brut(ANNA, 999, "croise", { especeId: 37 })]);
+  const duSujet = repertoireDesJoueurs([{ joueurId: ANNA, pseudo: "Anna" }]);
+  assertEquals([...pseudoParJoueur(lues, dansLaPage, duSujet)], [[ANNA, "Anna"]]);
+});
+
+Deno.test("et il retrouve sa colonne", () => {
+  const lues = lignesDepuis([
+    brut(ANNA, 10, "croise", { especeId: 37 }),
+    brut(BORIS, 999, "croise", { especeId: 16 }),
+  ]);
+  const duSujet = repertoireDesJoueurs([{ joueurId: BORIS, pseudo: "Boris" }]);
+  const colonnes = colonnesDuBilan(
+    lues,
+    pseudoParJoueur(lues, dansLaPage, duSujet),
+    { especes: new Map(), objets: new Map(), pokemon: new Map() },
+  );
+  assertEquals(colonnes.map((c) => c.ligne.pseudo), ["Anna", "Boris"]);
+});
+
+Deno.test("la page gagne sur le sujet : c'est le nom sous lequel il a joué", () => {
+  //  Si quelqu'un a changé de pseudo depuis, le message affiché porte
+  //  l'ancien, et c'est celui que le lecteur cherche dans la colonne.
+  const lues = lignesDepuis([brut(ANNA, 10, "croise", { especeId: 37 })]);
+  const duSujet = repertoireDesJoueurs([{ joueurId: ANNA, pseudo: "Anna Nouveau Nom" }]);
+  assertEquals(pseudoParJoueur(lues, dansLaPage, duSujet).get(ANNA), "Anna");
+});
+
+Deno.test("un répertoire absent ne casse rien", () => {
+  const lues = lignesDepuis([brut(ANNA, 10, "croise", { especeId: 37 })]);
+  assertEquals(
+    pseudoParJoueur(lues, dansLaPage, repertoireDesJoueurs(undefined)).get(ANNA),
+    "Anna",
+  );
 });
 
 Deno.test("et il n'a pas de colonne non plus", () => {

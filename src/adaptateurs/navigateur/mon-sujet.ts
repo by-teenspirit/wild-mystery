@@ -33,6 +33,7 @@ import type {
   LigneDuSac,
   MembreDuRecap,
   MonSujet,
+  NomDeJoueur,
 } from "../../navigateur/recap.ts";
 
 export type { Rouages };
@@ -195,7 +196,22 @@ export function lireMonSujet(brut: unknown): MonSujet | null {
     const lu = lireUnObjet(l);
     if (lu !== null) sac.push(lu);
   }
-  return { equipe, combat: lireLeCombat(o.combat), sac, fini: lireLaFin(o.fini) };
+  //  ── LES NOMS AUSSI SONT FACULTATIFS, pour la même raison ───────
+  //
+  //  La 0104 les ajoute. Une base à la 0103 n'en rend pas, et le
+  //  récapitulatif retombe sur les pseudos lus dans la page — ce
+  //  qu'il faisait depuis le début.
+  const pseudos: NomDeJoueur[] = [];
+  for (const n of Array.isArray(o.pseudos) ? o.pseudos : []) {
+    if (typeof n !== "object" || n === null) continue;
+    const r = n as Record<string, unknown>;
+    const joueurId = typeof r.joueurId === "string" ? r.joueurId.trim() : "";
+    const pseudo = typeof r.pseudo === "string" ? r.pseudo.trim() : "";
+    if (joueurId === "" || pseudo === "") continue;
+    pseudos.push({ joueurId, pseudo });
+  }
+
+  return { equipe, combat: lireLeCombat(o.combat), sac, fini: lireLaFin(o.fini), pseudos };
 }
 
 /** Où en est le joueur dans ce sujet, ou `null`.

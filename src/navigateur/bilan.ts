@@ -219,34 +219,59 @@ export function ligneEnAttente(
   };
 }
 
-/** Le pseudo de chaque joueur, pris dans la page et non dans la base.
+/** Le pseudo de chaque joueur : la page d'abord, le sujet ensuite.
  *
- *  ── POURQUOI PAS UNE REQUÊTE DE PLUS ─────────────────────────────────
+ *  ── LA PAGE RESTE LA PREMIÈRE SOURCE ─────────────────────────────────
  *
- *  Le registre ne connaît que des identifiants. La table `joueur`, elle,
- *  n'est lisible que par son propriétaire — c'est la bonne politique, et
- *  on ne va pas l'ouvrir pour afficher un nom.
+ *  Chaque message porte `post--<messageId>` et le pseudo de son auteur,
+ *  et le registre porte le même `messageId`. On relie les deux là où ils
+ *  se rencontrent déjà, sans une requête de plus : c'est gratuit, c'est
+ *  exact, et c'est ce que le lecteur a sous les yeux.
  *
- *  Or le nom est déjà sous les yeux du lecteur : chaque message de la
- *  page porte `post--<messageId>` et le pseudo de son auteur, et le
- *  registre porte le même `messageId`. On relie les deux là où ils se
- *  rencontrent déjà, sans exposer quoi que ce soit de plus.
+ *  ── MAIS ELLE NE SUFFISAIT PAS, ET ON L'AVAIT ÉCRIT ICI ──────────────
  *
- *  Un joueur dont aucun message n'est sur la page — une pagination plus
- *  tard — n'a pas de nom ici. Il n'a pas non plus de colonne à l'écran :
- *  `colonnesDuBilan` l'écarte. Montrer un UUID serait pire que de ne
- *  rien montrer. */
+ *  Le commentaire d'avant disait, sans y voir un défaut : « Un joueur
+ *  dont aucun message n'est sur la page — une pagination plus tard — n'a
+ *  pas de nom ici. Il n'a pas non plus de colonne à l'écran. »
+ *
+ *  C'EST EXACTEMENT CE QU'ELLE A VU. « "où j'en suis" ne lit que la
+ *  page, pas le sujet entier » — 4 décembre, sur la page 25 de t1020 :
+ *  les joueurs des pages précédentes avaient leurs lignes de registre
+ *  lues et cumulées, puis jetées faute d'étiquette.
+ *
+ *  LA SECONDE SOURCE EST `mon_sujet`, depuis la 0104 : elle rend, pour
+ *  ce sujet et pour lui seul, les pseudos des joueurs qui y ont une
+ *  ligne. La table `joueur` reste fermée — c'est la bonne politique et
+ *  on ne l'ouvre pas ; c'est une fonction qui donne, et seulement ce
+ *  nom-là.
+ *
+ *  L'ORDRE COMPTE : la page gagne. Si quelqu'un a changé de pseudo
+ *  depuis, le message affiché porte le nom sous lequel il a joué, et
+ *  c'est celui que le lecteur cherche dans la colonne. */
 export function pseudoParJoueur(
   lignes: readonly LigneDeJoueur[],
   pseudoDuMessage: (messageId: number) => string | null,
+  pseudoDuJoueur: (joueurId: string) => string | null = () => null,
 ): ReadonlyMap<string, string> {
   const pseudos = new Map<string, string>();
   for (const { joueurId, ligne } of lignes) {
     if (pseudos.has(joueurId)) continue;
-    const pseudo = pseudoDuMessage(ligne.messageId);
-    if (pseudo !== null && pseudo !== "") pseudos.set(joueurId, pseudo);
+    const lu = pseudoDuMessage(ligne.messageId) ?? pseudoDuJoueur(joueurId);
+    if (lu !== null && lu !== "") pseudos.set(joueurId, lu);
   }
   return pseudos;
+}
+
+/** Le répertoire que `mon_sujet` rend, prêt pour `pseudoParJoueur`.
+ *
+ *  UNE LISTE VIDE OU ABSENTE DONNE UNE FONCTION QUI NE SAIT RIEN, et le
+ *  bilan retombe sur la page : c'est le cas d'une base pas encore
+ *  migrée, et il faut qu'il marche. */
+export function repertoireDesJoueurs(
+  noms: readonly { readonly joueurId: string; readonly pseudo: string }[] | undefined,
+): (joueurId: string) => string | null {
+  const table = new Map((noms ?? []).map((n) => [n.joueurId, n.pseudo]));
+  return (joueurId) => table.get(joueurId) ?? null;
 }
 
 /** Une colonne du module : un joueur, ses rubriques. */

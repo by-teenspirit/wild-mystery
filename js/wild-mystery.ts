@@ -41,6 +41,7 @@ import {
   lignesDepuis,
   parJoueur,
   pseudoParJoueur,
+  repertoireDesJoueurs,
 } from "../src/navigateur/bilan.ts";
 import { cumuler } from "../src/domaine/cloture.ts";
 import { lecteurDePseudos } from "../src/adaptateurs/navigateur/module-bilan.ts";
@@ -565,6 +566,10 @@ async function poserLeModule(): Promise<void> {
     //  ne plus pointer pareil — c'est ce qui est arrivé aux sprites
     //  entre le message posté et le panneau.
     decor: { depot: DEPOT, vignettes: await carteDesVignettes() },
+    //  LES NOMS DU SUJET ENTIER, depuis la 0104. Même défaut que le
+    //  récapitulatif, et même source : sans ça, page 25, les joueurs
+    //  des pages précédentes disparaissent du bilan.
+    pseudosDuSujet: async (id) => (await monSujet(id, config))?.pseudos ?? [],
   });
 }
 
@@ -801,9 +806,20 @@ async function poserLeRecapitulatif(): Promise<void> {
         pokemon.set(m.pokemonId, { nom: nomDuMembre(m), especeId: m.especeId });
       }
 
+      //  ── LE SUJET ENTIER, PAS LA PAGE ────────────────────────
+      //
+      //  « "où j'en suis" ne lit que la page, pas le sujet entier. »
+      //  — 4 décembre, sur /t1020p25. Le second argument lit les
+      //  pseudos dans les `post--` de la page ; le troisième, dans
+      //  les noms que `mon_sujet` rend depuis la 0104. La page
+      //  gagne quand elle sait, le sujet rattrape quand elle ignore.
       const colonnes = colonnesDuBilan(
         lignes,
-        pseudoParJoueur(lignes, lecteurDePseudos(document)),
+        pseudoParJoueur(
+          lignes,
+          lecteurDePseudos(document),
+          repertoireDesJoueurs(sien?.pseudos),
+        ),
         { especes, objets, pokemon },
       );
       const mienne = colonnes.find((c) => c.ligne.pseudo === moi) ?? null;

@@ -211,6 +211,26 @@ export type MonSujet = {
   /** Facultatif pour la même raison, et elle a servi : la 0069
    *  l'ajoute, et le paquet part avant le `supabase db push`. */
   readonly fini?: CombatFini | null;
+  /** Les noms des joueurs qui ont agi dans ce sujet, depuis la 0104.
+   *
+   *  LE RÉCAPITULATIF NE SAVAIT NOMMER QUE LA PAGE AFFICHÉE : son
+   *  seul répertoire était les blocs `post--` du document, et
+   *  `colonnesDuBilan` écarte tout joueur qu'il ne sait pas nommer.
+   *  Sur la page 25 d'un sujet, ceux qui ont écrit page 1 perdaient
+   *  leur colonne — « "où j'en suis" ne lit que la page, pas le sujet
+   *  entier », 4 décembre 2026.
+   *
+   *  FACULTATIF, comme ses deux voisines et pour la même raison : une
+   *  base pas encore migrée ne le rend pas, et le récapitulatif
+   *  retombe alors sur la lecture de la page, qui vaut mieux que
+   *  rien. */
+  readonly pseudos?: readonly NomDeJoueur[];
+};
+
+/** Un joueur du sujet et son pseudo, tels que `mon_sujet` les rend. */
+export type NomDeJoueur = {
+  readonly joueurId: string;
+  readonly pseudo: string;
 };
 
 /** Une section du sac : une famille, son titre, ses lignes. */

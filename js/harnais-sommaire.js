@@ -3183,14 +3183,21 @@
       pokedollars: e.pokedollars
     };
   }
-  function pseudoParJoueur(lignes, pseudoDuMessage) {
+  function pseudoParJoueur(lignes, pseudoDuMessage, pseudoDuJoueur = () => null) {
     const pseudos = /* @__PURE__ */ new Map();
     for (const { joueurId, ligne } of lignes) {
       if (pseudos.has(joueurId)) continue;
-      const pseudo = pseudoDuMessage(ligne.messageId);
-      if (pseudo !== null && pseudo !== "") pseudos.set(joueurId, pseudo);
+      const lu3 = pseudoDuMessage(ligne.messageId) ?? pseudoDuJoueur(joueurId);
+      if (lu3 !== null && lu3 !== "") pseudos.set(joueurId, lu3);
     }
     return pseudos;
+  }
+  function repertoireDesJoueurs(noms) {
+    const table = new Map((noms ?? []).map((n) => [
+      n.joueurId,
+      n.pseudo
+    ]));
+    return (joueurId) => table.get(joueurId) ?? null;
   }
   function colonnesDuBilan(lignes, pseudos, noms) {
     const sortie = [];
@@ -3338,7 +3345,7 @@ ${MOT_DE_CLOTURE}`;
     } catch {
     }
   }
-  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null }) {
+  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet }) {
     const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
     if (sujetId === null) return false;
     const ancre = premierMessage(doc);
@@ -3355,7 +3362,8 @@ ${MOT_DE_CLOTURE}`;
       if (nom !== null) especes.set(id, nom);
     }
     const objets = await registre.nomsDObjets(quoi.objets);
-    const colonnes = colonnesDuBilan(lignes, pseudoParJoueur(lignes, lecteurDePseudos(doc)), {
+    const noms = pseudosDuSujet === void 0 ? [] : await pseudosDuSujet(sujetId).catch(() => []);
+    const colonnes = colonnesDuBilan(lignes, pseudoParJoueur(lignes, lecteurDePseudos(doc), repertoireDesJoueurs(noms)), {
       especes,
       objets,
       pokemon: /* @__PURE__ */ new Map()

@@ -22,6 +22,7 @@
 
 import { objetsDuBilan, rubriquesEnAttente, spritesDuBilan } from "../../application/bilan.ts";
 import type { CarteDesVignettes } from "../../application/vignette-objet.ts";
+import type { NomDeJoueur } from "../../navigateur/recap.ts";
 import { adresseDuSprite } from "./module-recap.ts";
 import {
   aNommer,
@@ -30,6 +31,7 @@ import {
   lignesDepuis,
   parJoueur,
   pseudoParJoueur,
+  repertoireDesJoueurs,
 } from "../../navigateur/bilan.ts";
 import { basculerLaCloture, clotureDemandee } from "../../navigateur/redaction.ts";
 import { cumuler } from "../../domaine/cloture.ts";
@@ -194,6 +196,18 @@ function premierMessage(doc: Document): Element | null {
 export type Dependances = {
   readonly doc: Document;
   readonly registre: LectureDuRegistre;
+  /** Les pseudos du sujet entier, quand on sait les demander.
+   *
+   *  MÊME DÉFAUT QUE LE RÉCAPITULATIF, trouvé le 4 décembre en
+   *  cherchant le sien : le seul répertoire de ce module était les
+   *  blocs `post--` de la page affichée, et `colonnesDuBilan` écarte
+   *  tout joueur qu'il ne sait pas nommer. Page 25, les joueurs des
+   *  pages précédentes disparaissaient du bilan aussi.
+   *
+   *  FACULTATIF : un appelant qui ne l'a pas — ou une base pas encore
+   *  à la 0104 — laisse le module lire la page, ce qu'il a toujours
+   *  fait. */
+  readonly pseudosDuSujet?: (sujetId: number) => Promise<readonly NomDeJoueur[]>;
   readonly catalogue: Catalogue;
   /** Le brouillon de la réponse rapide, quand la page en a un.
    *
@@ -294,7 +308,7 @@ function amenerAlaReponse(doc: Document): void {
  * ce qui est le bon moment pour le découvrir.
  */
 export async function poserLeBilan(
-  { doc, registre, catalogue, brouillon = null, decor = null }: Dependances,
+  { doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet }: Dependances,
 ): Promise<boolean> {
   const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
   if (sujetId === null) return false;
@@ -332,11 +346,16 @@ export async function poserLeBilan(
   //  LE BILAN POSTÉ, LUI, LES NOMME — `pokemon_nommes` (0053), lue par
   //  la relève. C'est lui qui reste dans le sujet ; ce module est un
   //  aperçu de ce qui sera versé.
-  const colonnes = colonnesDuBilan(lignes, pseudoParJoueur(lignes, lecteurDePseudos(doc)), {
-    especes,
-    objets,
-    pokemon: new Map(),
-  });
+  //  UN RÉPERTOIRE ILLISIBLE NE FAIT PAS TOMBER LE BILAN : on
+  //  retombe sur les pseudos de la page, qui valent mieux que rien.
+  const noms = pseudosDuSujet === undefined
+    ? []
+    : await pseudosDuSujet(sujetId).catch(() => []);
+  const colonnes = colonnesDuBilan(
+    lignes,
+    pseudoParJoueur(lignes, lecteurDePseudos(doc), repertoireDesJoueurs(noms)),
+    { especes, objets, pokemon: new Map() },
+  );
   if (colonnes.length === 0) return false;
 
   const module = element(doc, "section", "wm-bilan");

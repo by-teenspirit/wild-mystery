@@ -9,7 +9,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(442);
+select plan(445);
 
 -- ── le décor ────────────────────────────────────────────────────────
 --  LES DEUX MAISONS SONT DES NATURES, pas des légendaires. La
@@ -3453,6 +3453,58 @@ select is(
   (rendre_fossile('{"analyseId": "aaaa1103-0000-0000-0000-00000000000b"}'::jsonb))->>'ou',
   'boite',
   'ÉQUIPE PLEINE : il part en boîte, et la réponse le dit — le message du Maître du Jeu en a besoin'
+);
+
+-- ── 0104 · « où j'en suis » lit le sujet entier ───────────────────
+--
+--  « "où j'en suis" ne lit que la page, pas le sujet entier. »
+--  — 4 décembre. Le nom venait du DOM de la page affichée, et
+--  `colonnesDuBilan` écarte tout joueur qu'il ne sait pas nommer :
+--  page 25, les joueurs de la page 1 perdaient leur colonne.
+
+insert into joueur (id, forum_user_id, pseudo, groupe, auth_id)
+values ('aaaa1104-0000-0000-0000-000000000001', 9104101, 'Jake Dalziel', 'doux',
+        'aaaa1104-bbbb-0000-0000-000000000001'),
+       ('aaaa1104-0000-0000-0000-000000000002', 9104102, 'Erin Kavanagh', 'doux',
+        'aaaa1104-bbbb-0000-0000-000000000002');
+
+--  JAKE A DEUX LIGNES, ERIN UNE : on veut un nom par personne, pas un
+--  par geste. C'est ce que garde le `distinct on`.
+insert into registre (sujet_id, joueur_id, message_id, type, charge, code)
+values (9104, 'aaaa1104-0000-0000-0000-000000000001', 910401, 'xp', '{}'::jsonb, 'WM-R104-1'),
+       (9104, 'aaaa1104-0000-0000-0000-000000000001', 910402, 'xp', '{}'::jsonb, 'WM-R104-2'),
+       (9104, 'aaaa1104-0000-0000-0000-000000000002', 910403, 'xp', '{}'::jsonb, 'WM-R104-3'),
+       (9105, 'aaaa1104-0000-0000-0000-000000000002', 910404, 'xp', '{}'::jsonb, 'WM-R104-4');
+
+--  ON SE FAIT PASSER POUR JAKE comme le reste de cette suite le fait :
+--  par le jeton, et pas en réécrivant `auth_courant()`. Premier jet :
+--  un `create or replace` de la fonction au milieu de la transaction.
+--  Les trois contrôles rendaient 0 — plpgsql avait déjà mis en cache
+--  le plan de `joueur_courant()`, et continuait de lire l'ancienne.
+set request.jwt.claims = '{"sub":"aaaa1104-bbbb-0000-0000-000000000001"}';
+
+select is(
+  (select count(*)::int from jsonb_array_elements(
+     mon_sujet('{"sujetId": 9104}'::jsonb) -> 'pseudos')),
+  2,
+  'LES DEUX JOUEURS DU SUJET SONT NOMMÉS, celui qui lit et l''autre — deux lignes pour Jake, un seul nom'
+);
+
+select is(
+  (select string_agg(e->>'pseudo', ', ' order by e->>'pseudo')
+     from jsonb_array_elements(mon_sujet('{"sujetId": 9104}'::jsonb) -> 'pseudos') e),
+  'Erin Kavanagh, Jake Dalziel',
+  'ET CE SONT LEURS PSEUDOS, ceux dont le récapitulatif fait ses étiquettes'
+);
+
+--  UN AUTRE SUJET NE DÉBORDE PAS DANS CELUI-CI : Erin a une ligne
+--  dans le 9105, elle n'a rien à faire dans les noms du 9104... et
+--  elle y est, par sa ligne à elle. C'est le 9105 qu'on interroge.
+select is(
+  (select count(*)::int from jsonb_array_elements(
+     mon_sujet('{"sujetId": 9105}'::jsonb) -> 'pseudos')),
+  1,
+  'UN SUJET NE PRÊTE PAS SES NOMS À UN AUTRE : le 9105 n''en a qu''un'
 );
 
 select * from finish();
