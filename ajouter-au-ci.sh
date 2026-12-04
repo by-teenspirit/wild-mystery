@@ -70,6 +70,15 @@ MANQUANTS = [
         "      #  de Forumactif — pas le textarea masqué sous lui.",
     ),
     (
+        "porte",
+        "La connexion et le règlement",
+        "Les trois premières pages qu'on voit du forum. Tout ce qu'on y\n"
+        "      #  répare est une POSITION — le champ à 199 px, l'œil du mot de\n"
+        "      #  passe tombé sous son champ, le bouton social flottant à\n"
+        "      #  464 px du bord — et une position ne se vérifie qu'avec un\n"
+        "      #  moteur.",
+    ),
+    (
         "fossiles",
         "La planche des fossiles",
         "« Si elle a l'un des fossiles, ça l'affiche en couleur avec un\n"

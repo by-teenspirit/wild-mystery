@@ -25,6 +25,7 @@ import {
   retenue,
   SANS_FILTRE,
   texteCherchable,
+  trancheDAge,
   valeur,
   type VilleConnue,
   villesDepuis,
@@ -528,4 +529,21 @@ Deno.test("LES LIEUX SE LISENT, ET UNE FORME ABÎMÉE NE PLANTE PAS", () => {
     villesDepuis({ villes: [{ nom: "", lieux: [] }, { nom: "Pyrite", lieux: [{ nom: "" }] }] }),
     [{ nom: "Pyrite", lieux: [] }],
   );
+});
+
+Deno.test("la tranche d'âge lit l'âge, pas le jour de la date", () => {
+  //  LE DÉFAUT DU 3 DÉCEMBRE, pris sur la fiche d'Erin : le premier
+  //  nombre à deux chiffres de « 13 novembre 1988 (38 ans) » est le
+  //  JOUR, et il la rangeait chez les mineurs.
+  assertEquals(trancheDAge("13 novembre 1988 (38 ans)"), "35 à 49 ans");
+  assertEquals(trancheDAge("12 mars 1986 (40 ans)"), "35 à 49 ans");
+  //  LA FORME DEMANDÉE DEPUIS LE 3 DÉCEMBRE.
+  assertEquals(trancheDAge("22 ans"), "18 à 24 ans");
+  assertEquals(trancheDAge("22"), "18 à 24 ans");
+  assertEquals(trancheDAge("7 ans"), "Moins de 18 ans");
+  assertEquals(trancheDAge("51 ans"), "50 ans et plus");
+  //  UN CHAMP VIDE OU SANS CHIFFRE NE RANGE RIEN : mieux vaut taire
+  //  la tranche que l'inventer.
+  assertEquals(trancheDAge(""), "");
+  assertEquals(trancheDAge("âge inconnu"), "");
 });

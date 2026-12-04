@@ -319,7 +319,8 @@ Deno.test("LES ÉTIQUETTES SONT CELLES DE L'ANCIENNE FICHE", () => {
   //  « MEMBRE D'UNE ORGANISATION », devenu « ALLÉGEANCE », qui est le
   //  mot employé maintenant.
   const etiquettes = IDENTITE.map((c) => c.etiquette);
-  assertEquals(etiquettes.includes("DATE DE NAISSANCE (ÂGE)"), true);
+  assertEquals(etiquettes.includes("ÂGE"), true);
+  assertEquals(etiquettes.includes("DATE DE NAISSANCE (ÂGE)"), false);
   assertEquals(etiquettes.includes("TRAITS DE CARACTÈRE"), true);
   assertEquals(etiquettes.includes("ALLÉGEANCE"), true);
   assertEquals(JOUEUR.map((c) => c.etiquette).includes("IMAGE POUR LA TRAINER CARD"), true);

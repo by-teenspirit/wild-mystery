@@ -25,8 +25,22 @@
    mais il porte l'éditeur de message, qui ne se touche pas sans
    qu'on le demande. Un sélecteur large aurait tout pris.
 
-   On nomme donc deux choses, et deux seulement : `.ucp-main` (le
-   panneau de contrôle) et le formulaire de recherche, par son `name`.
+   On nomme donc trois choses, et trois seulement : `.ucp-main` (le
+   panneau de contrôle), le formulaire de recherche par son `name`, et
+   `.fld_connexion` (la connexion).
+
+   LA CONNEXION EST ARRIVÉE LE 3 DÉCEMBRE, et cette feuille l'avait
+   annoncée sans la contenir : « de la recherche à la connexion ».
+   En l'habillant, premier réflexe : écrire une feuille 41 qui
+   redisait les `dl`, les `dt`, les `dd` et les champs. Mesurée, la
+   page montrait que la moitié des règles neuves perdaient contre
+   celles d'ici, et que l'autre moitié les recopiait. `.fld_connexion`
+   est une CLASSE, comme `.ucp-main` : l'ajouter à la liste ne déplace
+   la spécificité d'aucune des trente-huit règles — c'est tout le
+   piège décrit juste au-dessus, et la raison pour laquelle on n'y
+   met pas un identifiant. La feuille 41 ne garde que ce qui n'existe
+   nulle part ailleurs : les onglets, l'œil du mot de passe, le bloc
+   « Ou » et les cases du règlement.
 
    LE « SAUTER VERS » EN EST SORTI, et pour une raison de poids au
    sens propre. Il y était d'abord, écrit `form[name="searchform"] ~
@@ -70,8 +84,8 @@
     `border-radius` n'existait pas. Elles ne portent aucun texte et
     aucune fonction ; vidées, elles laisseraient un blanc de quelques
     pixels en haut de chaque panneau. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .corners-top,
-#modernbb :is(.ucp-main, form[name="searchform"]) .corners-bottom {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .corners-top,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .corners-bottom {
   display: none;
 }
 
@@ -113,7 +127,7 @@
 /*  LES PANNEAUX INTÉRIEURS NE SONT PAS DES BOÎTES. Dix cadres dans un
     cadre donneraient dix bords à lire avant le premier champ. Ce sont
     des SECTIONS : un filet les sépare, et le premier n'en a pas. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .panel {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .panel {
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -121,7 +135,7 @@
   background: none;
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) .panel .inner {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .panel .inner {
   padding: 0;
   border: 0;
   background: none;
@@ -143,14 +157,14 @@
     LA MARGE HAUTE EST DEUX FOIS ET DEMIE LA BASSE : un titre
     appartient à ce qu'il annonce, pas à ce qui le précède. C'est la
     même loi que sur les fiches d'annonce, et elle se mesure. */
-#modernbb :is(.ucp-main, form[name="searchform"]) h1.page-title {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) h1.page-title {
   margin: var(--wm-espace-32, 32px) 0 var(--wm-espace-12, 12px);
   padding: var(--wm-espace-24, 24px) 0 0;
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
   line-height: var(--wm-interligne-titre, 1.1);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) h1.page-title:first-of-type {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) h1.page-title:first-of-type {
   padding-top: 0;
   border-top: 0;
   margin-top: 0;
@@ -163,7 +177,7 @@
     largeur fixe sur l'étiquette — `flex: 0 0 34%` la cale sans la
     figer, et les champs s'alignent donc d'une ligne à l'autre sans
     qu'aucun nombre de pixels ne soit écrit ici. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dl {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dl {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -171,7 +185,7 @@
   gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) dt {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt {
   flex: 0 0 34%;
   /*  MAIS JAMAIS PLUS DE 220 px. Trente-quatre pour cent, c'est bon
       sur la carte du profil ; sur la recherche, qui occupe toute la
@@ -189,7 +203,7 @@
   text-transform: uppercase;
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) dt label {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt label {
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
@@ -199,7 +213,7 @@
     prenait les sept cents pixels restants : un champ « Pseudo » large
     comme un paragraphe, et un œil qui doit parcourir toute la page
     pour revenir à l'étiquette suivante. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd {
   flex: 1 1 240px;
   max-width: 420px;
   min-width: 0;
@@ -210,7 +224,7 @@
 /*  LE TEXTE D'AIDE EST UNE AIDE, pas une valeur. Il sortait en
     italique à la taille du champ, juste en dessous, et se lisait
     comme une réponse déjà saisie. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .italic {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .italic {
   display: block;
   margin-top: var(--wm-espace-4, 4px);
   color: var(--wm-texte-doux, #6e5749);
@@ -225,12 +239,12 @@
     claire : un champ blanc dessus ne se verrait pas. Le sable le
     creuse, et c'est le même rapport que les cadres de types sur une
     fiche d'adversaire. */
-#modernbb :is(.ucp-main, form[name="searchform"]) input.inputbox,
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="text"],
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="password"],
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="email"],
-#modernbb :is(.ucp-main, form[name="searchform"]) select,
-#modernbb :is(.ucp-main, form[name="searchform"]) textarea {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input.inputbox,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="text"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="password"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="email"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) select,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) textarea {
   width: 100%;
   box-sizing: border-box;
   padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
@@ -250,7 +264,7 @@
   line-height: var(--wm-interligne-normal, 1.65);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) textarea {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) textarea {
   min-height: 120px;
   resize: vertical;
 }
@@ -269,18 +283,18 @@
 
     C'est le seul cas où la charte autorise `!important` : contre un
     style en ligne, il n'y a rien d'autre. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd input.inputbox,
-#modernbb :is(.ucp-main, form[name="searchform"]) dd select,
-#modernbb :is(.ucp-main, form[name="searchform"]) dd textarea {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd input.inputbox,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd select,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd textarea {
   width: 100% !important;
 }
 
 /*  L'ANNEAU DE FOCUS EST UN `outline`, et pas une bordure de
     couleur : une bordure qui change d'épaisseur fait sauter la ligne
     d'un pixel, un contour ne déplace rien. */
-#modernbb :is(.ucp-main, form[name="searchform"]) input:focus-visible,
-#modernbb :is(.ucp-main, form[name="searchform"]) select:focus-visible,
-#modernbb :is(.ucp-main, form[name="searchform"]) textarea:focus-visible {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input:focus-visible,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) select:focus-visible,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) textarea:focus-visible {
   border-color: var(--wm-accent-primaire, #275e7a);
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
   outline-offset: 1px;
@@ -289,14 +303,14 @@
 /*  UNE CASE À COCHER NE PREND PAS TOUTE LA LIGNE. Le sélecteur
     au-dessus vise les champs de saisie ; celui-ci rend leur taille
     aux cases et aux boutons radio, et colle leur libellé à côté. */
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="checkbox"],
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="radio"] {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="checkbox"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="radio"] {
   width: auto;
   margin: 0 var(--wm-espace-6, 6px) 0 0;
   accent-color: var(--wm-accent-primaire, #275e7a);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) dd label {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd label {
   display: inline-flex;
   align-items: center;
   margin-right: var(--wm-espace-16, 16px);
@@ -308,7 +322,7 @@
 /*  EN FLEXBOX, et au bas de la carte. Le gabarit les pose dans un
     `fieldset` nu ; sans règle, ils se suivaient collés, séparés par
     une espace insécable du HTML. */
-#modernbb :is(.ucp-main, form[name="searchform"]) fieldset.submit-buttons {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) fieldset.submit-buttons {
   display: flex;
   flex-wrap: wrap;
   margin: var(--wm-espace-24, 24px) 0 0;
@@ -318,7 +332,7 @@
   gap: var(--wm-espace-8, 8px);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) .button1 {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button1 {
   padding: var(--wm-espace-8, 8px) var(--wm-espace-20, 20px);
   border: 1px solid transparent;
   border-radius: var(--wm-rayon-sm, 6px);
@@ -333,7 +347,7 @@
 /*  LE SECOND BOUTON EST « Annuler » : il remet le formulaire à zéro.
     Il ne peut donc pas peser autant que celui qui enregistre — d'où
     le contour seul. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .button2 {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button2 {
   padding: var(--wm-espace-8, 8px) var(--wm-espace-20, 20px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-sm, 6px);
@@ -345,8 +359,8 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) .button1:hover,
-#modernbb :is(.ucp-main, form[name="searchform"]) .button2:hover {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button1:hover,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button2:hover {
   filter: brightness(0.94);
 }
 
@@ -355,7 +369,7 @@
     et son texte d'aide. Le texte d'aide est déjà en `display: block`
     — le saut était donc une ligne vide de plus, et c'est elle qui
     creusait les grands trous entre « Pseudo » et « Crédits ». */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd > br {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd > br {
   display: none;
 }
 
@@ -406,8 +420,7 @@
     dans n'importe quel ordre. Le `:is()` à l'intérieur du `:has()`
     tire la spécificité à (1,3,3) — au-dessus du `width: 100%
     !important` écrit plus haut, et c'est voulu : il faut le battre. */
-#modernbb :is(.ucp-main, form[name="searchform"])
-  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
   /*  ── L'ÉTIQUETTE AU-DESSUS DE SON CHAMP, SANS UNE LIGNE DE JS ───
 
       « Il manque un écart entre la flèche qui va vers le bas et
@@ -455,7 +468,7 @@
     `<span class="italic"></span>` à la fin de la ligne, même sans
     rien dedans ; en flex il devient un élément de largeur nulle que
     le `gap` compte quand même. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd .italic:empty {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd .italic:empty {
   display: none;
 }
 
@@ -471,9 +484,7 @@
     ne tienne plus, et un menu dont on ne lit pas l'option est pire
     qu'un menu trop long. Avec lui, ils passent à la ligne suivante
     avant de se serrer. */
-#modernbb :is(.ucp-main, form[name="searchform"])
-  dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"]))
-  :is(select, input[type="text"]) {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) :is(select, input[type="text"]) {
   /*  LE CHAMP REPREND SA VOIX : le `dd` porte maintenant le style
       d'étiquette pour que les nœuds de texte l'héritent, et il
       déteindrait sur les menus sans ça. */
@@ -493,7 +504,7 @@
 
 /*  LE SÉPARATEUR DU GABARIT est un `<div>` vide qui ne porte qu'une
     image de fond. Un filet le remplace. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .separator {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .separator {
   height: 1px;
   border: 0;
   margin: var(--wm-espace-16, 16px) 0;
@@ -507,7 +518,7 @@
     trois lignes à côté d'un champ d'une. En dessous, l'étiquette
     reprend toute la largeur et le champ passe en dessous. */
 @media (max-width: 640px) {
-  #modernbb :is(.ucp-main, form[name="searchform"]) dt {
+  #modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt {
     flex: 1 1 100%;
   }
 

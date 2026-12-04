@@ -123,8 +123,23 @@ const TRANCHES: readonly (readonly [number, number, string])[] = [
   [50, 999, "50 ans et plus"],
 ];
 
+/*  ── « 38 ANS », PAS « 13 NOVEMBRE 1988 (38 ANS) » ────────────────
+ *
+ *  Le champ demande l'ÂGE depuis le 3 décembre 2026, et c'est ce qui
+ *  répare cette fonction. Elle lisait le premier nombre de deux ou
+ *  trois chiffres du texte, en se fiant à une règle écrite ici même :
+ *  « le jour (12) est à un chiffre, l'année (1986) à quatre, et seul
+ *  40 en a deux ». La règle tenait sur l'exemple, pas sur les fiches :
+ *  sur celle d'Erin, « 13 novembre 1988 (38 ans) » donnait 13, et la
+ *  rangeait chez les moins de dix-huit ans.
+ *
+ *  ON PREND LE NOMBRE COLLÉ À « AN », quand il y en a un : c'est ce
+ *  qui distingue un âge d'une date, et ça marche encore sur les
+ *  anciennes fiches qui portent la date complète. À défaut, le
+ *  premier nombre — sur « 22 » tout seul, c'est le bon. */
 export function trancheDAge(naissance: string): string {
-  const n = /\b(\d{2,3})\b/.exec(naissance);
+  const avecAn = /(\d{1,3})\s*ans?\b/i.exec(naissance);
+  const n = avecAn ?? /\b(\d{1,3})\b/.exec(naissance);
   if (n === null) return "";
   const a = Number(n[1]);
   return TRANCHES.find(([bas, haut]) => a >= bas && a <= haut)?.[2] ?? "";

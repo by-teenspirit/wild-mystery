@@ -186,7 +186,7 @@ export function champsDuSignalement(s: Signalement): ChampDuSignalement[] {
     //  validation, pour toujours — et que personne d'autre que le
     //  joueur ne sait où son personnage travaille.
     deuxPoints("ouTravaille", "LIEU OÙ IL EXERCE", INVITES.ouTravaille),
-    //  ── ET LA NAISSANCE ET LE GROUPE, LE 30 NOVEMBRE AUSSI ──────
+    //  ── ET L'ÂGE ET LE GROUPE, LE 30 NOVEMBRE AUSSI ────────────
     //
     //  « Rajoute l'âge et la date de naissance aussi, et le groupe.
     //  Ce sont des champs libres où les joueurs peuvent faire de
@@ -199,7 +199,10 @@ export function champsDuSignalement(s: Signalement): ChampDuSignalement[] {
     //  LIBRES : Erin les a remplis proprement, rien ne l'y obligeait.
     //  Un champ qui peut être long doit être demandé court ici, sans
     //  quoi la règle dépend de qui écrit.
-    deuxPoints("naissance", "DATE DE NAISSANCE ET ÂGE", INVITES.reponse),
+    //  L'ÂGE SEUL depuis le 3 décembre — voir `fiche.ts` : la date
+    //  complète trompait le classement par tranche d'âge du
+    //  répertoire, qui lisait le jour au lieu de l'âge.
+    deuxPoints("naissance", "ÂGE", INVITES.reponse),
     deuxPoints("groupe", "GROUPE", INVITES.reponse),
     {
       clef: "poste",

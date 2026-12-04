@@ -88,10 +88,26 @@ export type Champ = {
 export const IDENTITE: readonly Champ[] = [
   { clef: "surnom", etiquette: "SURNOM", exemple: "comment on l'appelle" },
   { clef: "pronoms", etiquette: "PRONOMS", exemple: "ceux du personnage" },
+  /*  L'ÂGE SEUL, PAS LA DATE. « On va garder juste l'âge je pense et
+      ne pas mettre toute la date de naissance, ça facilite la
+      recherche » — 3 décembre 2026.
+
+      Elle a raison deux fois. Pour la recherche d'abord : le
+      répertoire range les personnages par tranche d'âge, et il lisait
+      la tranche en cherchant le premier nombre de deux ou trois
+      chiffres du champ. Sur la fiche d'Erin, « 13 novembre 1988
+      (38 ans) » donnait donc 13 — le JOUR — et la rangeait dans les
+      moins de dix-huit ans. Le défaut était dans la page depuis le
+      début ; demander l'âge seul le supprime au lieu de le rattraper.
+
+      LA CLEF RESTE `naissance`. C'est le nom de la colonne en base et
+      du champ de profil Forumactif : la renommer demanderait une
+      migration et un recollage, pour aucun gain visible. Ce que le
+      joueur lit, c'est l'étiquette. */
   {
     clef: "naissance",
-    etiquette: "DATE DE NAISSANCE (ÂGE)",
-    exemple: "12 mars 2004 (22 ans)",
+    etiquette: "ÂGE",
+    exemple: "22 ans",
   },
   {
     clef: "origine",

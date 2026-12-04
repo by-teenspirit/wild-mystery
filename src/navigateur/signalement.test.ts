@@ -71,7 +71,7 @@ Deno.test("les six questions du répertoire sont posées, et vides", () => {
       "STATUT MARITAL",
       "LIEU DE VIE",
       "MÉTIER",
-      "DATE DE NAISSANCE ET ÂGE",
+      "ÂGE",
       "GROUPE",
     ]
   ) {

@@ -46,6 +46,7 @@
      · css/38-les-petites-pieces.css
      · css/39-les-pre-liens.css
      · css/40-les-fossiles.css
+     · css/41-la-porte.css
    ════════════════════════════════════════════════════════════════════ */
 
 /* ════════════════════════════════════════════════════════════════════
@@ -38878,8 +38879,22 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
    mais il porte l'éditeur de message, qui ne se touche pas sans
    qu'on le demande. Un sélecteur large aurait tout pris.
 
-   On nomme donc deux choses, et deux seulement : `.ucp-main` (le
-   panneau de contrôle) et le formulaire de recherche, par son `name`.
+   On nomme donc trois choses, et trois seulement : `.ucp-main` (le
+   panneau de contrôle), le formulaire de recherche par son `name`, et
+   `.fld_connexion` (la connexion).
+
+   LA CONNEXION EST ARRIVÉE LE 3 DÉCEMBRE, et cette feuille l'avait
+   annoncée sans la contenir : « de la recherche à la connexion ».
+   En l'habillant, premier réflexe : écrire une feuille 41 qui
+   redisait les `dl`, les `dt`, les `dd` et les champs. Mesurée, la
+   page montrait que la moitié des règles neuves perdaient contre
+   celles d'ici, et que l'autre moitié les recopiait. `.fld_connexion`
+   est une CLASSE, comme `.ucp-main` : l'ajouter à la liste ne déplace
+   la spécificité d'aucune des trente-huit règles — c'est tout le
+   piège décrit juste au-dessus, et la raison pour laquelle on n'y
+   met pas un identifiant. La feuille 41 ne garde que ce qui n'existe
+   nulle part ailleurs : les onglets, l'œil du mot de passe, le bloc
+   « Ou » et les cases du règlement.
 
    LE « SAUTER VERS » EN EST SORTI, et pour une raison de poids au
    sens propre. Il y était d'abord, écrit `form[name="searchform"] ~
@@ -38923,8 +38938,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     `border-radius` n'existait pas. Elles ne portent aucun texte et
     aucune fonction ; vidées, elles laisseraient un blanc de quelques
     pixels en haut de chaque panneau. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .corners-top,
-#modernbb :is(.ucp-main, form[name="searchform"]) .corners-bottom {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .corners-top,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .corners-bottom {
   display: none;
 }
 
@@ -38966,7 +38981,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 /*  LES PANNEAUX INTÉRIEURS NE SONT PAS DES BOÎTES. Dix cadres dans un
     cadre donneraient dix bords à lire avant le premier champ. Ce sont
     des SECTIONS : un filet les sépare, et le premier n'en a pas. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .panel {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .panel {
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -38974,7 +38989,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: none;
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) .panel .inner {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .panel .inner {
   padding: 0;
   border: 0;
   background: none;
@@ -38996,14 +39011,14 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     LA MARGE HAUTE EST DEUX FOIS ET DEMIE LA BASSE : un titre
     appartient à ce qu'il annonce, pas à ce qui le précède. C'est la
     même loi que sur les fiches d'annonce, et elle se mesure. */
-#modernbb :is(.ucp-main, form[name="searchform"]) h1.page-title {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) h1.page-title {
   margin: var(--wm-espace-32, 32px) 0 var(--wm-espace-12, 12px);
   padding: var(--wm-espace-24, 24px) 0 0;
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
   line-height: var(--wm-interligne-titre, 1.1);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) h1.page-title:first-of-type {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) h1.page-title:first-of-type {
   padding-top: 0;
   border-top: 0;
   margin-top: 0;
@@ -39016,7 +39031,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     largeur fixe sur l'étiquette — `flex: 0 0 34%` la cale sans la
     figer, et les champs s'alignent donc d'une ligne à l'autre sans
     qu'aucun nombre de pixels ne soit écrit ici. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dl {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dl {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -39024,7 +39039,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) dt {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt {
   flex: 0 0 34%;
   /*  MAIS JAMAIS PLUS DE 220 px. Trente-quatre pour cent, c'est bon
       sur la carte du profil ; sur la recherche, qui occupe toute la
@@ -39042,7 +39057,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   text-transform: uppercase;
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) dt label {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt label {
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
@@ -39052,7 +39067,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     prenait les sept cents pixels restants : un champ « Pseudo » large
     comme un paragraphe, et un œil qui doit parcourir toute la page
     pour revenir à l'étiquette suivante. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd {
   flex: 1 1 240px;
   max-width: 420px;
   min-width: 0;
@@ -39063,7 +39078,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 /*  LE TEXTE D'AIDE EST UNE AIDE, pas une valeur. Il sortait en
     italique à la taille du champ, juste en dessous, et se lisait
     comme une réponse déjà saisie. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .italic {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .italic {
   display: block;
   margin-top: var(--wm-espace-4, 4px);
   color: var(--wm-texte-doux, #6e5749);
@@ -39078,12 +39093,12 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     claire : un champ blanc dessus ne se verrait pas. Le sable le
     creuse, et c'est le même rapport que les cadres de types sur une
     fiche d'adversaire. */
-#modernbb :is(.ucp-main, form[name="searchform"]) input.inputbox,
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="text"],
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="password"],
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="email"],
-#modernbb :is(.ucp-main, form[name="searchform"]) select,
-#modernbb :is(.ucp-main, form[name="searchform"]) textarea {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input.inputbox,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="text"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="password"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="email"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) select,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) textarea {
   width: 100%;
   box-sizing: border-box;
   padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
@@ -39103,7 +39118,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: var(--wm-interligne-normal, 1.65);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) textarea {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) textarea {
   min-height: 120px;
   resize: vertical;
 }
@@ -39122,18 +39137,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
     C'est le seul cas où la charte autorise `!important` : contre un
     style en ligne, il n'y a rien d'autre. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd input.inputbox,
-#modernbb :is(.ucp-main, form[name="searchform"]) dd select,
-#modernbb :is(.ucp-main, form[name="searchform"]) dd textarea {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd input.inputbox,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd select,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd textarea {
   width: 100% !important;
 }
 
 /*  L'ANNEAU DE FOCUS EST UN `outline`, et pas une bordure de
     couleur : une bordure qui change d'épaisseur fait sauter la ligne
     d'un pixel, un contour ne déplace rien. */
-#modernbb :is(.ucp-main, form[name="searchform"]) input:focus-visible,
-#modernbb :is(.ucp-main, form[name="searchform"]) select:focus-visible,
-#modernbb :is(.ucp-main, form[name="searchform"]) textarea:focus-visible {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input:focus-visible,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) select:focus-visible,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) textarea:focus-visible {
   border-color: var(--wm-accent-primaire, #275e7a);
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
   outline-offset: 1px;
@@ -39142,14 +39157,14 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 /*  UNE CASE À COCHER NE PREND PAS TOUTE LA LIGNE. Le sélecteur
     au-dessus vise les champs de saisie ; celui-ci rend leur taille
     aux cases et aux boutons radio, et colle leur libellé à côté. */
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="checkbox"],
-#modernbb :is(.ucp-main, form[name="searchform"]) input[type="radio"] {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="checkbox"],
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) input[type="radio"] {
   width: auto;
   margin: 0 var(--wm-espace-6, 6px) 0 0;
   accent-color: var(--wm-accent-primaire, #275e7a);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) dd label {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd label {
   display: inline-flex;
   align-items: center;
   margin-right: var(--wm-espace-16, 16px);
@@ -39161,7 +39176,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 /*  EN FLEXBOX, et au bas de la carte. Le gabarit les pose dans un
     `fieldset` nu ; sans règle, ils se suivaient collés, séparés par
     une espace insécable du HTML. */
-#modernbb :is(.ucp-main, form[name="searchform"]) fieldset.submit-buttons {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) fieldset.submit-buttons {
   display: flex;
   flex-wrap: wrap;
   margin: var(--wm-espace-24, 24px) 0 0;
@@ -39171,7 +39186,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   gap: var(--wm-espace-8, 8px);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) .button1 {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button1 {
   padding: var(--wm-espace-8, 8px) var(--wm-espace-20, 20px);
   border: 1px solid transparent;
   border-radius: var(--wm-rayon-sm, 6px);
@@ -39186,7 +39201,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 /*  LE SECOND BOUTON EST « Annuler » : il remet le formulaire à zéro.
     Il ne peut donc pas peser autant que celui qui enregistre — d'où
     le contour seul. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .button2 {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button2 {
   padding: var(--wm-espace-8, 8px) var(--wm-espace-20, 20px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-sm, 6px);
@@ -39198,8 +39213,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb :is(.ucp-main, form[name="searchform"]) .button1:hover,
-#modernbb :is(.ucp-main, form[name="searchform"]) .button2:hover {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button1:hover,
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .button2:hover {
   filter: brightness(0.94);
 }
 
@@ -39208,7 +39223,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     et son texte d'aide. Le texte d'aide est déjà en `display: block`
     — le saut était donc une ligne vide de plus, et c'est elle qui
     creusait les grands trous entre « Pseudo » et « Crédits ». */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd > br {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd > br {
   display: none;
 }
 
@@ -39259,7 +39274,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     dans n'importe quel ordre. Le `:is()` à l'intérieur du `:has()`
     tire la spécificité à (1,3,3) — au-dessus du `width: 100%
     !important` écrit plus haut, et c'est voulu : il faut le battre. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) {
   /*  ── L'ÉTIQUETTE AU-DESSUS DE SON CHAMP, SANS UNE LIGNE DE JS ───
 
       « Il manque un écart entre la flèche qui va vers le bas et
@@ -39307,7 +39322,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     `<span class="italic"></span>` à la fin de la ligne, même sans
     rien dedans ; en flex il devient un élément de largeur nulle que
     le `gap` compte quand même. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd .italic:empty {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd .italic:empty {
   display: none;
 }
 
@@ -39323,7 +39338,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     ne tienne plus, et un menu dont on ne lit pas l'option est pire
     qu'un menu trop long. Avec lui, ils passent à la ligne suivante
     avant de se serrer. */
-#modernbb :is(.ucp-main, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) :is(select, input[type="text"]) {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dd:has(:is(select, input[type="text"]) ~ :is(select, input[type="text"])) :is(select, input[type="text"]) {
   /*  LE CHAMP REPREND SA VOIX : le `dd` porte maintenant le style
       d'étiquette pour que les nœuds de texte l'héritent, et il
       déteindrait sur les menus sans ça. */
@@ -39343,7 +39358,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 /*  LE SÉPARATEUR DU GABARIT est un `<div>` vide qui ne porte qu'une
     image de fond. Un filet le remplace. */
-#modernbb :is(.ucp-main, form[name="searchform"]) .separator {
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) .separator {
   height: 1px;
   border: 0;
   margin: var(--wm-espace-16, 16px) 0;
@@ -39357,7 +39372,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     trois lignes à côté d'un champ d'une. En dessous, l'étiquette
     reprend toute la largeur et le champ passe en dessous. */
 @media (max-width: 640px) {
-  #modernbb :is(.ucp-main, form[name="searchform"]) dt {
+  #modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt {
     flex: 1 1 100%;
   }
 
@@ -47238,5 +47253,438 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   41 · LA PORTE — connexion et conditions d'utilisation
+
+   « login, register et register?step=2 — jamais habillés. »
+   — 3 décembre 2026.
+
+   Ce sont les trois premières pages qu'un visiteur voit de Wild
+   Mystery, et les seules qu'on n'avait jamais regardées.
+
+   ── CE QUE CETTE FEUILLE NE FAIT PAS ──────────────────────────────
+
+   ELLE N'HABILLE PAS LES CHAMPS. `26-formulaires-fa.css` le fait
+   déjà, pour tout formulaire de Forumactif : les `dl`, l'étiquette à
+   34 %, la colonne de champs bornée à 420, le creux du champ, la
+   case à cocher, le bouton. `.fld_connexion` a été ajouté à son
+   périmètre le 3 décembre — la feuille 26 avait écrit « de la
+   recherche à la connexion » le 10 novembre sans aller jusqu'au bout.
+
+   MESURÉ, PAS DÉDUIT : mon premier jet de cette feuille-ci redisait
+   les trente-huit règles de la 26. Sur la page servie, la moitié
+   perdait contre elles, et le `max-width: 420px` qu'elle pose sur
+   `dd` — une décision écrite et justifiée — annulait silencieusement
+   le `width: 100%` que je venais d'écrire.
+
+   ELLE N'HABILLE PAS NON PLUS `/register?step=2`. Cette page sert
+   `profile_add_body.tpl`, c'est-à-dire `#cp-main.ucp-main` : la
+   feuille 26 l'habille depuis le 10 novembre, et il n'y avait rien à
+   faire. Vérifié sur `/profile?mode=editprofile`, qui sert le même
+   fichier — la seule façon de le voir sans accepter le règlement du
+   forum à la place de quelqu'un d'autre.
+
+   ── CE QU'ELLE FAIT ───────────────────────────────────────────────
+
+   Quatre choses qui n'existent sur aucune autre page :
+
+     1. la carte et sa colonne — un formulaire de deux champs étalé
+        sur 931 px ne se lit pas ;
+     2. les deux onglets « Mot de passe » / « Lien par e-mail »,
+        servis sans style, dont on ne voyait pas lequel était actif ;
+     3. l'œil qui montre le mot de passe, posé après son champ dans le
+        gabarit et qui tombait donc sous lui ;
+     4. le bloc « Ou » et son bouton de connexion sociale, qui
+        flottait à 464 px du bord gauche, à hauteur du mot de passe.
+
+   ── CE QU'ON A RELEVÉ ─────────────────────────────────────────────
+
+   `/login` et `/register` ont été relevés EN LIGNE le 3 décembre,
+   dans un navigateur NON connecté — c'est l'état dans lequel on les
+   voit. `.login-tabbed`, `.login-tabs`, `[aria-selected]`,
+   `#panel-magic[hidden]` et la double `.password-container` sont des
+   nouveautés de Forumactif que le dépôt de gabarits de 2019 ignore.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · LA CARTE, ET SA COLONNE ──────────────────────────────────── */
+
+/*  LA MÊME DÉCLARATION QUE `19-pages-de-message.css`, et pour la même
+    raison qu'elle la partage entre ses deux pages : deux cartes qui
+    doivent se ressembler et qui sont écrites deux fois finissent par
+    ne plus se ressembler.
+
+    ON NE REND PAS SON FOND À `.panel` — il est transparent depuis le
+    8 octobre, et c'était une décision. On nomme donc chaque carte :
+    la connexion par sa classe, le règlement par son formulaire. */
+#modernbb .panel.login-tabbed,
+#modernbb .panel.login-tabbed + .panel,
+#modernbb #frmAgreement > .panel {
+  box-sizing: border-box;
+  padding: var(--wm-espace-24, 24px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .panel.login-tabbed > .inner,
+#modernbb .panel.login-tabbed + .panel > .inner,
+#modernbb #frmAgreement > .panel > .inner {
+  padding: 0;
+  background: none;
+}
+
+/*  LES COINS DE 2007 — quatre `<span>` vides que ModernBB sert dans
+    chaque panneau pour y coller des images d'angle. La feuille 26
+    les retire des formulaires ; ces deux cartes-ci ne sont pas dans
+    son périmètre. */
+#modernbb .panel.login-tabbed .corners-top,
+#modernbb .panel.login-tabbed .corners-bottom,
+#modernbb #frmAgreement .corners-top,
+#modernbb #frmAgreement .corners-bottom {
+  display: none;
+}
+
+/*  LA COLONNE. 560 px pour la connexion : c'est ce qu'il faut pour
+    que l'étiquette à 34 % de la feuille 26 tienne « Nom
+    d'utilisateur: » sur une ligne et laisse encore 330 px au champ.
+    760 pour le règlement, qui est du texte suivi — en dessous, ses
+    paragraphes font vingt lignes ; au-dessus, la ligne devient trop
+    longue pour l'œil. */
+#modernbb .panel.login-tabbed,
+#modernbb .panel.login-tabbed + .panel {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+#modernbb #frmAgreement > .panel {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+/*  Les deux cartes de la connexion se suivent, elles ne se touchent
+    pas. */
+#modernbb .panel.login-tabbed + .panel {
+  margin-top: var(--wm-espace-16, 16px);
+}
+
+/*  LE TITRE DE CARTE. `.h3` est l'en-tête que ModernBB met au-dessus
+    d'un panneau, et `07-membres.css` lui donne déjà sa casse et sa
+    graisse. Ici il est DANS la carte, donc il en prend le haut. */
+#modernbb .panel.login-tabbed .h3,
+#modernbb .panel.login-tabbed + .panel .h3 {
+  margin: 0 0 var(--wm-espace-16, 16px);
+}
+
+/*  LE TRAIT POINTILLÉ sous « Vous n'avez pas encore de compte ? » est
+    un `hr.dashed` du gabarit. Dans une carte, un filet plein. */
+#modernbb .panel.login-tabbed + .panel hr.dashed {
+  border: 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin: var(--wm-espace-16, 16px) 0;
+}
+
+/* ── 2 · LES DEUX ONGLETS DE CONNEXION ────────────────────────────── */
+
+/*  « Mot de passe » et « Lien par e-mail » sont une nouveauté de
+    Forumactif, servie sans aucun style : deux boutons gris côte à
+    côte, dont on ne voyait pas lequel était actif.
+
+    `[aria-selected]` ET PAS UNE CLASSE : c'est l'attribut que le
+    script de Forumactif bascule, relevé sur la page. Une classe
+    inventée ici ne suivrait pas le clic. */
+#modernbb .login-tabs {
+  display: flex;
+  margin: 0 0 var(--wm-espace-18, 18px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb button.login-tab {
+  display: inline-flex;
+  min-height: var(--wm-cible-tactile, 44px);
+  align-items: center;
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-6, 6px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-transform: uppercase;
+}
+
+#modernbb button.login-tab[aria-selected="true"] {
+  border-bottom-color: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb button.login-tab:hover {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .login-hint {
+  margin: 0 0 var(--wm-espace-16, 16px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LE CADRE DU `fieldset`. ModernBB peint tout `fieldset` comme un
+    groupe de champs, avec son filet et son fond ; la feuille 26 ne le
+    retire que pour `fieldset.submit-buttons`. Dans une carte, ce
+    second cadre dessine une boîte dans une boîte. */
+#modernbb fieldset.fld_connexion {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: none;
+}
+
+/*  LE TEXTE DE LA CARTE « S'ENREGISTRER ». Deux lignes servies en
+    `<p>` nu, qui sortaient à la taille d'un titre. */
+#modernbb .panel.login-tabbed + .panel p {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/* ── 3 · LE CHAMP, L'ŒIL, ET LE LIEN DE SERVICE ───────────────────── */
+
+/*  LA HAUTEUR DU CHAMP. La feuille 26 en fait un champ de 37 px —
+    c'est la hauteur de son texte plus son rembourrage, et elle
+    convient à la recherche et au profil, où l'on est déjà entré.
+
+    Ici on n'est pas encore entré, et c'est souvent sur un téléphone :
+    `--wm-cible-tactile` vaut 44 px dans tout le reste du projet, et
+    la porte est le dernier endroit où l'on voudrait rater sa case.
+
+    MESURÉ, PAS SUPPOSÉ : 37 px sur la page servie. (Les champs du
+    profil et de la recherche les font aussi — c'est un vrai sujet,
+    mais pas celui-ci, et trois pages déjà validées en dépendent.) */
+#modernbb .fld_connexion .inputbox {
+  min-height: var(--wm-cible-tactile, 44px);
+}
+
+/*  Il est posé APRÈS le champ dans le gabarit, sans position : il
+    tombait sous lui, au milieu de la carte. On le remet dedans, à
+    droite, et le champ lui laisse la place.
+
+    `.password-container` EST IMBRIQUÉ DEUX FOIS dans la page servie —
+    relevé, pas supposé. On vise le plus profond, celui qui contient
+    vraiment le champ. */
+#modernbb .password-container:has(> .inputbox) {
+  position: relative;
+  display: block;
+}
+
+#modernbb .password-container:has(> .inputbox) > .inputbox {
+  padding-right: 38px;
+}
+
+#modernbb img.show_hide_pwd {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  opacity: 0.65;
+  transform: translateY(-50%);
+}
+
+#modernbb img.show_hide_pwd:hover {
+  opacity: 1;
+}
+
+/*  « Récupérer mon mot de passe » est un SECOND `dd` de la même
+    `dl`, et la feuille 26 met les `dd` en flex : il se rangeait à
+    côté du champ et le rétrécissait d'autant. Il prend donc toute la
+    ligne pour repasser dessous.
+
+    ALIGNÉ À DROITE, ET PAS SOUS LE CHAMP. Premier jet :
+    `margin-left: 34%`, pour le caler sous la colonne des champs.
+    Mesuré, il tombait 16 px trop à gauche — les 34 % de l'étiquette,
+    oui, mais pas la gouttière qui la sépare du champ. Reproduire ce
+    calcul ici, c'est le recopier de la feuille 26 et attendre qu'il
+    se désaccorde. Le bord DROIT, lui, est le même pour les deux sans
+    qu'on ait rien à calculer. */
+#modernbb .fld_connexion dd:has(> a[href*="sendpassword"]) {
+  flex: 1 1 100%;
+  max-width: none;
+  text-align: right;
+}
+
+#modernbb .fld_connexion dd > a[href*="sendpassword"] {
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/* ── 4 · « OU », ET CE QUI VIENT DE DEHORS ────────────────────────── */
+
+/*  Le bouton de connexion sociale est une `iframe` de Forumactif :
+    son dedans ne nous appartient pas, et aucune règle d'ici ne
+    l'atteint. Ce qu'on peut faire, c'est le METTRE QUELQUE PART — il
+    flottait à 464 px du bord gauche, à la hauteur du mot de passe,
+    sans rien autour.
+
+    Sous le formulaire, centré, derrière un « Ou » qui barre la
+    largeur : c'est la place que ce bouton a partout ailleurs, et
+    elle dit l'ordre — le formulaire d'abord. */
+#modernbb .login-body {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .social_btn {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--wm-espace-18, 18px);
+  gap: var(--wm-espace-12, 12px);
+}
+
+/*  LE « OU » EST UNE LIGNE BARRÉE, pas un mot perdu : deux filets de
+    part et d'autre disent que c'est une alternative, pas une étape. */
+#modernbb .fb_or {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  gap: var(--wm-espace-10, 10px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#modernbb .fb_or::before,
+#modernbb .fb_or::after {
+  height: 1px;
+  flex: 1;
+  background: var(--wm-bord-fin, #eadacd);
+  content: "";
+}
+
+/* ── 5 · LES CONDITIONS D'UTILISATION ─────────────────────────────── */
+
+/*  `h2.u` est le titre du règlement. Le `.u` de ModernBB le souligne ;
+    la carte porte déjà son filet, et le soulignement faisait doublon. */
+#modernbb #frmAgreement h2.u {
+  padding: 0;
+  border: 0;
+  margin: 0 0 var(--wm-espace-16, 16px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chapo, 21px);
+  font-weight: var(--wm-graisse-demi, 600);
+  text-decoration: none;
+}
+
+#modernbb #frmAgreement p,
+#modernbb #frmAgreement > .panel > .inner > span {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-message, 1.75);
+}
+
+/*  LA LIGNE D'HEURE que Forumactif pose avant le formulaire. Elle
+    restait collée au bord gauche de la page pendant que le règlement
+    était au milieu : une phrase orpheline à 260 px de sa colonne.
+
+    `:has()` SUR LE CONTENEUR, parce qu'on ne peut pas désigner le
+    frère qui PRÉCÈDE : c'est la page qui porte le formulaire qu'on
+    nomme, pas le paragraphe. */
+#modernbb #main-content:has(> #frmAgreement) > p {
+  max-width: 760px;
+  margin: 0 auto var(--wm-espace-12, 12px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: right;
+}
+
+/*  LES DEUX CASES SE DÉTACHENT DU RÈGLEMENT. Ce sont les seules
+    choses à FAIRE sur une page de mille mots ; noyées dans le même
+    gris, on les manquait. */
+#modernbb #frmAgreement p:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  padding: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: var(--wm-espace-10, 10px) 0 0;
+  background: var(--wm-fond-surface, #fffbf7);
+  gap: var(--wm-espace-10, 10px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LA CASE ELLE-MÊME. Celle de ModernBB fait 13 px : sur un
+    téléphone, on la rate. La feuille 26 agrandit les siennes ; le
+    règlement n'est pas dans son périmètre. */
+#modernbb #frmAgreement input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 1px 0 0;
+  accent-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb #frmAgreement label,
+#modernbb #frmAgreement label span {
+  cursor: pointer;
+}
+
+/*  LE BOUTON D'ACCEPTATION est dans une carte à lui, en dessous. Elle
+    n'a plus lieu d'être une carte : c'est une barre d'action. */
+#modernbb #frmAgreement > .panel:has(.cgu-buttons) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/*  PLEIN, PAS NU. C'est la seule action de la page, et la feuille 26
+    peint déjà ainsi le bouton d'un formulaire — mais son périmètre
+    s'arrête à `.fld_connexion` et `.ucp-main`, et le règlement n'est
+    ni l'un ni l'autre. */
+#modernbb #frmAgreement .cgu-buttons {
+  width: 100%;
+  min-height: var(--wm-cible-tactile, 44px);
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb #frmAgreement .cgu-buttons:hover {
+  border-color: var(--wm-accent-fort, #1f5470);
+  background: var(--wm-accent-fort, #1f5470);
+}
+
+/* ── 6 · LE TÉLÉPHONE ─────────────────────────────────────────────── */
+
+/*  Rien à replier : la colonne est déjà une colonne, et la feuille 26
+    empile déjà l'étiquette au-dessus du champ sous 640 px. Seule la
+    carte rend ses marges — à 390 px de large, 24 px de chaque côté
+    laissent 342 px au formulaire. */
+@media (max-width: 640px) {
+  #modernbb .panel.login-tabbed,
+  #modernbb .panel.login-tabbed + .panel,
+  #modernbb #frmAgreement > .panel {
+    padding: var(--wm-espace-20, 20px);
+  }
+
+  /*  Le lien de récupération perd son décalage : l'étiquette prend
+      toute la largeur ici, il n'y a plus de colonne sous laquelle se
+      ranger. */
+  #modernbb .fld_connexion dd:has(> a[href*="sendpassword"]) {
+    margin-left: 0;
+  }
 }
 
