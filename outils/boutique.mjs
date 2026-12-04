@@ -542,6 +542,61 @@ dire(
 );
 await etroit.close();
 
+// ── LE CATALOGUE TIENT EN COLONNES ────────────────────────────────
+//
+//  « Améliore aussi ce sujet. » — 4 décembre. Mesuré avant d'y
+//  toucher : 8 616 pixels de haut pour cent-trente lignes empilées
+//  une à une. Ce qu'on garde ici, c'est que les cases se rangent
+//  côte à côte quand il y a la place, et que le nom ne se coupe pas
+//  au milieu d'un mot — un premier essai à 260 px par colonne
+//  donnait quatre colonnes, « Ultima / oing », et une page PLUS
+//  HAUTE qu'avant.
+{
+  const large = await monter({ largeur: 1100 });
+  const grille = await large.evaluate(() => {
+    const liste = document.querySelector(".wm-boutique__liste");
+    const cases = [...liste.querySelectorAll("li")];
+    const parRangee = new Set(cases.map((c) => Math.round(c.getBoundingClientRect().top)));
+    const nom = cases[0].querySelector(".wm-boutique__nom");
+    const prix = cases[0].querySelector(".wm-boutique__prix");
+    return {
+      colonnes: getComputedStyle(liste).gridTemplateColumns.split(" ").length,
+      rangees: parRangee.size,
+      cases: cases.length,
+      //  Le prix est sur la MÊME ligne que le nom, et à sa droite.
+      memeLigne:
+        Math.abs(nom.getBoundingClientRect().top - prix.getBoundingClientRect().top) < 8,
+      prixADroite: prix.getBoundingClientRect().right > nom.getBoundingClientRect().right,
+      hauteur: document.querySelector(".wm-boutique").getBoundingClientRect().height,
+    };
+  });
+  dire(
+    "LE CATALOGUE SE RANGE EN COLONNES quand la place le permet",
+    grille.colonnes >= 2 && grille.rangees < grille.cases,
+    JSON.stringify(grille),
+  );
+  dire(
+    "et le prix reste sur la ligne du nom, à sa droite",
+    grille.memeLigne && grille.prixADroite,
+    JSON.stringify(grille),
+  );
+  await large.close();
+}
+
+if (Deno.args.includes("--photo")) {
+  const vue = await monter({ largeur: 1100 });
+  for (const theme of ["clair", "sombre"]) {
+    await vue.evaluate(
+      (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+      theme,
+    );
+    await vue.waitForTimeout(80);
+    await vue.screenshot({ path: `${R}apercu-boutique-${theme}.png`, fullPage: true });
+    console.log(`photo : apercu-boutique-${theme}.png`);
+  }
+  await vue.close();
+}
+
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);
 for (const s of soucis) console.log("  · " + s);

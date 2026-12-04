@@ -14570,36 +14570,107 @@ body:has(#modernbb .wm-carnet) {
     « Potion » à « Super Potion Max » ; une colonne fixe ferait des
     trous à gauche ou couperait à droite. Chaque ligne se dimensionne
     sur son contenu, et le prix est poussé au bout par `margin-left`. */
+/*  ── LE CATALOGUE EN COLONNES, DEPUIS LE 4 DÉCEMBRE ────────────────
+
+    « Améliore aussi ce sujet. » Mesuré avant d'y toucher : le message
+    faisait 8 616 pixels de haut sur 1 100 de large — cent-trente
+    lignes empilées une à une, dont cent de CT, pour une page où l'on
+    vient chercher UN article. Le rayon des CT à lui seul demandait
+    six écrans.
+
+    `grid` ET PAS `columns` : les colonnes CSS coupent une liste en
+    hauteur, donc la fin de la première colonne continue en haut de la
+    seconde — on lit « Poké Ball, Super Ball… » de haut en bas puis on
+    remonte. Une grille garde l'ordre de lecture de gauche à droite,
+    qui est celui d'un catalogue.
+
+    `auto-fill` À 320 : la boutique est collée dans un message, et la
+    largeur d'un message dépend du gabarit du sujet et de la barre
+    latérale. On ne compte pas les colonnes, on dit la largeur
+    minimale d'une ligne et la grille compte.
+
+    320 ET PAS 260, MESURÉ : à 260, une case donne 110 px au nom une
+    fois les deux boutons et le prix servis, et « CT00 — Ultimapoing »
+    se coupait en « Ultima / oing ». Quatre colonnes illisibles valent
+    moins que trois lisibles — la page était même PLUS HAUTE, parce
+    que chaque nom prenait trois lignes. */
 #modernbb .wm-boutique__liste {
-  margin: 0;
+  display: grid;
   padding: 0;
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
+  margin: 0;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   list-style: none;
   overflow: hidden;
 }
 
+/*  ── UNE CASE : LES PAS, LE NOM, LE PRIX, ET LA NOTE DESSOUS ───────
+
+    EN GRILLE NOMMÉE, et pas en `flex-wrap`. En flex, le prix passait
+    à la ligne dès que le nom était long — mesuré sur « CT32 —
+    Tempête de Sable » — et chaque case faisait alors deux lignes
+    pendant que sa voisine en faisait une. Cent CT côte à côte, cent
+    hauteurs différentes.
+
+    LES ZONES DISENT L'ORDRE, PAS LE DOM. Le module ajoute les
+    boutons APRÈS le nom et le prix, parce qu'il les construit après ;
+    `grid-area` les remet à gauche sans qu'on touche à l'ordre de
+    construction, et un lecteur d'écran garde l'ordre du DOM, qui est
+    celui du catalogue. */
 #modernbb .wm-boutique__liste li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   align-items: center;
-  gap: var(--wm-espace-8, 8px);
   padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  column-gap: var(--wm-espace-8, 8px);
+  grid-template-areas:
+    "commandes nom prix"
+    "commandes note note";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+#modernbb .wm-boutique__commandes {
+  grid-area: commandes;
+}
+
+#modernbb .wm-boutique__liste .wm-boutique__nom {
+  grid-area: nom;
+}
+
+#modernbb .wm-boutique__liste .wm-boutique__prix {
+  grid-area: prix;
+}
+
+#modernbb .wm-boutique__liste .wm-boutique__inerte {
+  grid-area: note;
 }
 
 /*  La zébrure, rejouée avec nos deux surfaces — même raison que pour
     les lignes de sujets dans `02` : elle aide à suivre une ligne du nom
-    jusqu'au prix. */
-#modernbb .wm-boutique__liste li:nth-child(odd) {
+    jusqu'au prix.
+
+    ELLE SUIT MAINTENANT LA RANGÉE, PAS LA LIGNE. Sur une grille,
+    `nth-child(odd)` zèbre une case sur deux : en deux colonnes, les
+    bandes forment un damier qui ne guide plus l'œil, il le découpe.
+    On ne peut pas connaître le nombre de colonnes en CSS — la grille
+    le décide — alors on renonce à la zébrure dès qu'il y en a
+    plusieurs, et on sépare les cases par un filet, qui, lui, est
+    juste quelle que soit la disposition. */
+#modernbb .wm-boutique__liste li {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  border-left: 1px solid var(--wm-bord-fin, #eadacd);
   background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-boutique__liste li:nth-child(even) {
-  background: var(--wm-fond-surface-haute, #fcf4ec);
+/*  Les filets ne doublent pas le cadre : la première rangée et la
+    première colonne n'en ont pas besoin. `auto-fill` empêche de
+    savoir laquelle est la première d'une rangée, donc on laisse le
+    `overflow: hidden` du cadre manger ce qui dépasse. */
+#modernbb .wm-boutique__liste li:first-child {
+  border-top: 0;
 }
 
 #modernbb .wm-boutique__nom {
-  flex: 1 1 8em;
   min-width: 0;
   color: var(--wm-texte-corps, #4e3b30);
 }
@@ -14607,8 +14678,6 @@ body:has(#modernbb .wm-carnet) {
 /*  Les chiffres en tabulaire : sans ça, le 1 est plus étroit que le 8 et
     une colonne de prix ondule. */
 #modernbb .wm-boutique__prix {
-  flex: 0 0 auto;
-  margin-left: auto;
   color: var(--wm-texte-doux, #6e5749);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -14619,12 +14688,10 @@ body:has(#modernbb .wm-carnet) {
     encore résoudre : la ligne le dit plutôt que de les cacher, sinon
     la numérotation aurait des trous que personne ne saurait expliquer.
 
-    Elle passe APRÈS le prix et à la ligne quand la place manque : le
-    prix doit rester collé au bord droit, c'est lui qu'on compare d'une
-    ligne à l'autre. */
+    Elle occupe la seconde rangée de la case, sous le nom et le prix :
+    le prix doit rester collé au bord droit, c'est lui qu'on compare
+    d'une case à l'autre. */
 #modernbb .wm-boutique__inerte {
-  flex: 1 0 100%;
-  order: 9;
   color: var(--wm-texte-doux, #6e5749);
   font-size: 0.82em;
   font-style: italic;

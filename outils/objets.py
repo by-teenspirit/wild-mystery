@@ -220,21 +220,35 @@ def en_forum(tous: list[dict]) -> str:
     #  L'IDENTIFIANT EST DANS UN ATTRIBUT, PAS DANS LE TEXTE. Le texte
     #  doit rester un catalogue lisible par un humain qui n'a pas de
     #  JavaScript ; `data-wm-objet` est ce que le script lit.
+    #  ── L'HABILLAGE DE LA MAISON, DEPUIS LE 4 DÉCEMBRE ──────────────
+    #
+    #  « Améliore aussi ce sujet. » Le message sortait en `<h2>` et
+    #  `<p>` nus : une page de catalogue au milieu d'un forum dont tous
+    #  les autres sujets de service portent le composant d'annonce. Le
+    #  texte ne bouge pas d'un mot — seules les classes changent, et le
+    #  titre prend son sous-titre comme les quinze autres.
     out = [
         '<div class="wm-boutique">',
-        "<h2>La Boutique Générale de Rhode</h2>",
-        "<p>Tout ce qui s'achète à Rhode est ici. Les prix sont en Pokédollars.</p>",
+        '<div class="wm-annonce wm-annonce--centre wm-annonce--sable">',
+        '<h2 class="wm-annonce__titre">'
+        '<span class="wm-annonce__soustitre">Le Marché de Rhode</span>'
+        "La Boutique Générale</h2>",
+        '<p class="wm-annonce__texte">Tout ce qui s\'achète à Rhode est ici. '
+        "Les prix sont en Pokédollars.</p>",
+        "</div>",
         #  « Commander » ET PAS « Valider » : c'est le mot que le bouton
         #  porte vraiment (`navigateur/boutique.ts`, `etatDuBouton`). Le
         #  message disait « Valider » depuis le 9 octobre — un libellé
         #  dans un mode d'emploi qui ne correspond pas au bouton, c'est
         #  un joueur qui cherche un bouton qui n'existe pas.
-        "<p><b>Pour commander :</b> cliquez sur les <b>+</b> pour remplir votre panier, "
-        "puis sur <b>Commander</b>. Les <b>+</b> ne touchent pas à votre texte ; "
-        "le bouton remplit la réponse rapide — <b>rien ne part sans vous</b>, "
-        "vous pouvez ajouter un mot avant d'envoyer.</p>",
-        "<p>Sans JavaScript, la liste reste lisible : recopiez ce que vous voulez "
-        "dans votre réponse, le staff s'en occupera.</p>",
+        '<div class="wm-annonce">',
+        '<p class="wm-annonce__texte"><b>Pour commander :</b> cliquez sur les <b>+</b> '
+        "pour remplir votre panier, puis sur <b>Commander</b>. Les <b>+</b> ne touchent "
+        "pas à votre texte ; le bouton remplit la réponse rapide — "
+        "<b>rien ne part sans vous</b>, vous pouvez ajouter un mot avant d'envoyer.</p>",
+        '<p class="wm-annonce__texte">Sans JavaScript, la liste reste lisible : '
+        "recopiez ce que vous voulez dans votre réponse, le staff s'en occupera.</p>",
+        "</div>",
     ]
     for famille in ORDRE_DES_FAMILLES:
         dedans = [o for o in objets if o["famille"] == famille and o["enVente"]]
@@ -251,8 +265,9 @@ def en_forum(tous: list[dict]) -> str:
         out.append("</ul>")
     out.extend(rayon_des_ct())
     out.append(
-        "<p><i>Les prix sont relus par le serveur au moment de facturer : "
-        "ce qui est écrit ici est indicatif, c'est la base qui fait foi.</i></p>",
+        '<p class="wm-boutique__pied"><i>Les prix sont relus par le serveur au moment '
+        "de facturer : ce qui est écrit ici est indicatif, c'est la base qui fait "
+        "foi.</i></p>",
     )
     out.append("</div>")
     return "\n".join(out) + "\n"
