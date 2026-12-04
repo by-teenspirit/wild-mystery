@@ -1,0 +1,158 @@
+{
+ "_": "Les seize sujets des trois forums de détente — f11 La poké-thèque, f40 L'antre des queulorior, f41 L'espace rondoudou. Relevés sur le forum le 4 décembre 2026.",
+ "_texte": "LE TEXTE EST CELUI DE CALLISTA, AU MOT PRÈS. Il est relevé dans les sujets tels qu'ils sont, et la seule chose qui lui arrive ici est d'être recoupé en paragraphes là où le gabarit d'origine avait un saut de ligne — `innerText` les avale, et on les retrouve aux endroits où une majuscule suit une ponctuation sans espace. Aucun mot n'est réécrit, aucun n'est ajouté.",
+ "_soustitre": "LE SOUS-TITRE EST UNE ÉTIQUETTE, pas une phrase : « Jeu du forum », « Graphisme », « Détente ». Il dit dans quel coin du forum on se trouve, et c'est la seule chose que j'écris dans ces seize sujets.",
+ "forums": [
+  {
+   "id": 11,
+   "slug": "la-poke-theque",
+   "nom": "La poké-thèque",
+   "etiquette": "Jeu du forum"
+  },
+  {
+   "id": 40,
+   "slug": "l-antre-des-queulorior",
+   "nom": "L'antre des queulorior",
+   "etiquette": "Graphisme"
+  },
+  {
+   "id": 41,
+   "slug": "l-espace-rondoudou",
+   "nom": "L'espace rondoudou",
+   "etiquette": "Détente"
+  }
+ ],
+ "sujets": [
+  {
+   "id": 979,
+   "forum": 11,
+   "slug": "le-pokedex-alphabetique",
+   "titre": "Le pokédex alphabétique",
+   "texte": "Pour participer à ce petit jeu, rien de plus simple ;Donne le nom d'un pokemon de ton choix en suivant l'alphabet ! Le jeu est infini. On recommence à chaque fois que la lettre Z est passée.On commence avec ... Abra !"
+  },
+  {
+   "id": 980,
+   "forum": 11,
+   "slug": "je-te-choisis",
+   "titre": "... Je te choisis !",
+   "texte": "On débute ce jeu avec une petite liste de dix pokemon.Chacun possède 25 points. A chacun de tes posts, enlèves un point à celui que tu aimes le moins, et rajoutes-en un à celui que tu préfères.",
+   "liste": [
+    "Dardagnan 25",
+    "Roucarnage 25",
+    "Colossinge 25",
+    "Rafflesia 25",
+    "Tartard 25",
+    "Alakazam 25",
+    "Dodrio 25",
+    "Ossatueur 25",
+    "Staross 25",
+    "Magnéton 25"
+   ]
+  },
+  {
+   "id": 981,
+   "forum": 11,
+   "slug": "tu-preferes",
+   "titre": "Tu préfères ?",
+   "texte": "Ah, le merveilleux moment où on te pose une question à laquelle il est difficile de répondre. Une fois ta réponse donner, tu pourras poser une nouvelle question pour le prochain...Commençons...Tu préfères voler sur un Dracaufeu ou traverser l'océan sur le dos d'un Léviator ?"
+  },
+  {
+   "id": 982,
+   "forum": 11,
+   "slug": "les-colocataires",
+   "titre": "Les colocataires",
+   "texte": "Certains choisissent qui ils embrassent.. d'autres qui vont vivre avec eux.Dans ce petit jeu, tu dois choisir le pokémon avec lequel tu veux cuisinier, celui pour t'aider avec le ménage, et le troisième pour te tenir simplement compagnie. Une fois ta réponse donnée, propose trois nouveaux pokémon pour le prochain.On commence avec Lucario, Ronflex et Ptyranidur."
+  },
+  {
+   "id": 983,
+   "forum": 11,
+   "slug": "l-humeur-du-moment",
+   "titre": "L'humeur du moment",
+   "texte": "Tout ce qu'on te demande ici, c'est d'illustrer ton humeur du jour par un pokemon.N'importe lequel. Sous la forme d'un GIF ou d'une miniature.",
+   "image": "https://storage.ko-fi.com/cdn/useruploads/post/abd4084f-b6f3-41f0-89d6-e316e0e3ef88_rave_eeveem.gif"
+  },
+  {
+   "id": 984,
+   "forum": 11,
+   "slug": "le-dernier-mot",
+   "titre": "Le dernier mot",
+   "texte": "Attention, il faut être attentif. Pour ce petit jeu, il te suffit de poster un nouveau mot en rapport avec l'univers de pokémon en prenant la dernière lettre du mot de ton voisin du dessus.On commence avec Pikachu !"
+  },
+  {
+   "id": 985,
+   "forum": 11,
+   "slug": "tu-gardes-ou-tu-relaches",
+   "titre": "Tu gardes ou tu relâches ?",
+   "texte": "Je propose un pokemon et le prochain doit dire s'il l'attrape ou s'il le relâche tout en proposant un nouveau pokémon.C'est un jeu sans fin, mais tellement amusant !On commence avec ... Luxio !"
+  },
+  {
+   "id": 986,
+   "forum": 11,
+   "slug": "une-baie-a-dix",
+   "titre": "Une baie à dix",
+   "texte": "On compte jusqu'à dix, le dixième offre une baie au membre de son choix.Je commence ... Un !"
+  },
+  {
+   "id": 987,
+   "forum": 40,
+   "slug": "poster-sa-galerie",
+   "titre": "Poster sa galerie",
+   "texte": "Si tu as envie de poster ta galerie, libre à toi de le faire de la manière qui te fera le plus plaisir.Pour cela, rien de plus simple ; créer simplement un nouveau sujet. (Aucun doublon ne sera cependant accepté même si tu as plusieurs comptes.)Un sujet pour un membre et ce, même si tu as plusieurs personnages.Tu peux l'alimenter comme bon te semble et même poster plusieurs messages à la suite.Que ce soit des avatars, des gifs ou même des bannières, n'hésites pas.Nous serons tous ravis de venir commenter tes jolies créations !",
+   "smiley": "/users/4113/47/07/72/smiles/3439552513.png"
+  },
+  {
+   "id": 988,
+   "forum": 40,
+   "slug": "cadeaux-aux-membres",
+   "titre": "Cadeaux aux membres",
+   "texte": "Tu as été inspiré par un personnage ? Par un petit couple en particulier ? Cet endroit est fait pour toi !Tu peux mentionner la personne pour laquelle tu as crée un petit quelque chose juste ici. L'idée est de pouvoir offrir de quoi \"habiller\" sur personnage aux autres. Avatars, icons, gifs ... Fais-toi plaisir !",
+   "smiley": "/users/4113/47/07/72/smiles/3439552513.png"
+  },
+  {
+   "id": 989,
+   "forum": 40,
+   "slug": "les-commandes",
+   "titre": "Les commandes",
+   "texte": "Tu as besoin de nouvelles ressources pour ton personnage ? Tu as des envies ou idées particulières ? Alors poste ta demande ici ! Il n'y a pas de formulaire spécifique. La seule chose qu'on te demande, c'est de ne pas oublier la politesse. Et peut-être qu'un gentil Queulorior viendra t'offrir quelques-uns de ses créations..",
+   "smiley": "/users/4113/47/07/72/smiles/4003980580.gif"
+  },
+  {
+   "id": 990,
+   "forum": 41,
+   "slug": "le-centre-pokemon",
+   "titre": "Le centre pokemon",
+   "texte": "Ici, on est là pour parler de tout et de rien.Un flood comme on les aime !Alors vas-y, on te laisse débuter. Surprends-nous",
+   "smiley": "/users/4113/47/07/72/smiles/3439552513.png"
+  },
+  {
+   "id": 991,
+   "forum": 41,
+   "slug": "qu-est-ce-que-t-as-regarde-en-dernier",
+   "titre": "Qu'est-ce que t'as regardé en dernier ?",
+   "texte": "Et si tu nous parlais de la dernière série ou du dernier film que tu as regardé ?Peut-être que quelqu'un d'autre souhaitera échanger avec toi à ce sujet ?"
+  },
+  {
+   "id": 992,
+   "forum": 41,
+   "slug": "les-images-du-quotidien",
+   "titre": "Les images du quotidien",
+   "texte": "Parfois, on a envie de partager une petite photo.Son animal de compagnie, la dernière pâtisserie dévorée... On est tous curieux de voir ça, alors à sors de l'ombre et lances-toi !",
+   "smiley": "/users/4113/47/07/72/smiles/1193136242.png"
+  },
+  {
+   "id": 993,
+   "forum": 41,
+   "slug": "douces-symphonies",
+   "titre": "Douces symphonies",
+   "texte": "Et si tu nous disais ce que tu écoutes en ce moment ?",
+   "smiley": "/users/4113/47/07/72/smiles/3439552513.png"
+  },
+  {
+   "id": 994,
+   "forum": 41,
+   "slug": "l-univers-pokemon",
+   "titre": "L'univers pokemon",
+   "texte": "Ici, nous pouvons discuter tous ensemble de l'univers pokemon.Le dernier jeu sorti, la nostalgie des premières consoles ou même, les goodies.. il y a tant de choses à dire, à raconter.Et je suis certain que tu as une anecdote à partager avec nous !"
+  }
+ ]
+}
