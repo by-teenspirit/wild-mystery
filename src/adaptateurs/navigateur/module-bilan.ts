@@ -20,7 +20,11 @@
 //  ligne de script (`45-…` §6).
 // ════════════════════════════════════════════════════════════════════
 
-import { objetsDuBilan, rubriquesEnAttente, spritesDuBilan } from "../../application/bilan.ts";
+import {
+  rubriquesEnAttente,
+  type SectionDuBilan,
+  sectionsDuBilan,
+} from "../../application/bilan.ts";
 import type { CarteDesVignettes } from "../../application/vignette-objet.ts";
 import type { NomDeJoueur } from "../../navigateur/recap.ts";
 import { adresseDuSprite } from "./module-recap.ts";
@@ -39,66 +43,82 @@ import type { Catalogue } from "./catalogue.ts";
 import type { Brouillon } from "./editeur.ts";
 import type { LectureDuRegistre } from "./registre.ts";
 
-/** La rangée des Pokémon vus dans ce sujet, ou `null`.
+/** Une section du bilan : son titre, puis ses cartes.
  *
- *  `null` PLUTÔT QU'UNE RANGÉE VIDE : un cadre sans image se lit comme
- *  une image qui n'a pas chargé. C'est la leçon du rond du sommaire
- *  des annexes. */
-function bandeDeSprites(
+ *  ── UNE SEULE FOIS, ET PLUS DEUX ────────────────────────────────────
+ *
+ *  « tu affiches à la fois en texte et en card+sprite les pokémons, ça
+ *  fait doublon. bien séparer les pokémons vus & capturés ainsi que les
+ *  objets utilisés et trouvés. » — 7 décembre 2026.
+ *
+ *  Ce module avait exactement le même défaut que le message posté :
+ *  une rangée de cartes, puis les mêmes noms en rubriques juste en
+ *  dessous. Les deux sont réparés par la même fonction —
+ *  `sectionsDuBilan` vit dans `application/bilan.ts` et sert les deux,
+ *  comme `spritesDuBilan` et `objetsDuBilan` avant elle.
+ *
+ *  UNE CARTE SANS IMAGE RESTE UNE CARTE. C'était l'inverse avant : un
+ *  Pokémon hors Pokédex ou un objet sans vignette étaient retirés de
+ *  la rangée, parce qu'une rubrique en texte les nommait à côté. Cette
+ *  rubrique n'existe plus, donc les retirer les ferait disparaître. */
+function sectionDuBilan(
   doc: Document,
   decor: DecorDuBilan,
-  ligne: Parameters<typeof spritesDuBilan>[0],
-): HTMLElement | null {
-  const vus = spritesDuBilan(ligne)
-    .map((s) => ({ ...s, adresse: adresseDuSprite(decor.depot, s.especeId) }))
-    .filter((s): s is typeof s & { adresse: string } => s.adresse !== null);
-  if (vus.length === 0) return null;
+  s: SectionDuBilan,
+): readonly HTMLElement[] {
+  const sortie: HTMLElement[] = [
+    element(doc, "p", "wm-bilan__section", s.titre),
+  ];
 
-  const bande = element(doc, "div", "wm-bilan__prises");
-  for (const v of vus) {
-    const prise = element(doc, "span", "wm-bilan__prise");
-    const img = doc.createElement("img");
-    img.className = "wm-bilan__sprite";
-    img.src = v.adresse;
-    //  VIDE : le nom est écrit juste à côté, et le répéter ferait
-    //  bégayer un lecteur d'écran.
-    img.alt = "";
-    img.loading = "lazy";
-    prise.append(
-      img,
-      element(doc, "span", "wm-bilan__nom", v.nom),
-      element(doc, "span", "wm-bilan__legende", v.legende),
-    );
-    bande.appendChild(prise);
+  if (s.pokemons !== undefined) {
+    const bande = element(doc, "div", "wm-bilan__prises");
+    for (const v of s.pokemons) {
+      const prise = element(doc, "span", "wm-bilan__prise");
+      const adresse = v.especeId === null ? null : adresseDuSprite(decor.depot, v.especeId);
+      if (adresse !== null) {
+        const img = doc.createElement("img");
+        img.className = "wm-bilan__sprite";
+        img.src = adresse;
+        //  VIDE : le nom est écrit juste à côté, et le répéter ferait
+        //  bégayer un lecteur d'écran.
+        img.alt = "";
+        img.loading = "lazy";
+        prise.appendChild(img);
+      }
+      prise.appendChild(element(doc, "span", "wm-bilan__nom", v.nom));
+      if (v.legende !== "") {
+        prise.appendChild(element(doc, "span", "wm-bilan__legende", v.legende));
+      }
+      bande.appendChild(prise);
+    }
+    sortie.push(bande);
   }
-  return bande;
-}
 
-/** La rangée des objets gagnés ou dépensés, ou `null`. */
-function bandeDObjets(
-  doc: Document,
-  decor: DecorDuBilan,
-  ligne: Parameters<typeof objetsDuBilan>[0],
-): HTMLElement | null {
-  const objets = objetsDuBilan(ligne, decor.vignettes ?? null);
-  if (objets.length === 0) return null;
-
-  const bande = element(doc, "div", "wm-bilan__objets");
-  for (const o of objets) {
-    const case_ = element(doc, "span", "wm-bilan__objet");
-    const img = doc.createElement("img");
-    img.className = "wm-bilan__objet-image";
-    img.src = o.adresse;
-    img.alt = "";
-    img.loading = "lazy";
-    case_.append(
-      img,
-      element(doc, "span", "wm-bilan__objet-nom", o.nom),
-      element(doc, "span", "wm-bilan__objet-dit", `${o.sens} × ${o.quantite}`),
-    );
-    bande.appendChild(case_);
+  if (s.objets !== undefined) {
+    const bande = element(doc, "div", "wm-bilan__objets");
+    for (const o of s.objets) {
+      const case_ = element(doc, "span", "wm-bilan__objet");
+      if (o.adresse !== null) {
+        const img = doc.createElement("img");
+        img.className = "wm-bilan__objet-image";
+        img.src = o.adresse;
+        img.alt = "";
+        img.loading = "lazy";
+        case_.appendChild(img);
+      }
+      case_.append(
+        element(doc, "span", "wm-bilan__objet-nom", o.nom),
+        //  LE SENS EST DANS LE TITRE DE LA SECTION : « TROUVÉ » au-dessus
+        //  de l'une, « UTILISÉ » au-dessus de l'autre. L'écrire aussi sur
+        //  chaque carte était le même doublon, en plus petit.
+        element(doc, "span", "wm-bilan__objet-dit", `× ${o.quantite}`),
+      );
+      bande.appendChild(case_);
+    }
+    sortie.push(bande);
   }
-  return bande;
+
+  return sortie;
 }
 
 /** L'identifiant du sujet, lu dans l'adresse.
@@ -384,21 +404,27 @@ export async function poserLeBilan(
     //  les deux. Deux listes écrites séparément finiraient par ne plus
     //  dire la même chose — c'est exactement ce qui est arrivé aux
     //  adresses de sprite entre le message et le panneau.
-    if (decor !== null) {
-      const vus = bandeDeSprites(doc, decor, ligne);
-      if (vus !== null) colonne.appendChild(vus);
-      const objs = bandeDObjets(doc, decor, ligne);
-      if (objs !== null) colonne.appendChild(objs);
+    const sections = decor === null ? [] : sectionsDuBilan(ligne, decor.vignettes ?? null);
+    for (const s of sections) {
+      for (const noeud of sectionDuBilan(doc, decor as DecorDuBilan, s)) {
+        colonne.appendChild(noeud);
+      }
     }
 
-    const rubriques = rubriquesEnAttente(ligne);
-    if (rubriques.length === 0) {
+    //  ── ET LES POKÉDOLLARS, QUI N'ONT PAS DE CARTE ────────────────
+    //
+    //  La seule rubrique qui reste en texte, parce qu'elle ne nomme
+    //  rien. Ici c'est un ÉCART en attente — « +350 » — et pas un
+    //  solde : rien n'est acquis avant la clôture.
+    const rubriques = rubriquesEnAttente(ligne)
+      .filter((x) => x.etiquette === "POKÉDOLLARS");
+    if (sections.length === 0 && rubriques.length === 0) {
       //  Nommé mais rien à verser : on le dit, comme le fait le message
       //  posté. Une colonne vide ressemblerait à un bogue.
       colonne.appendChild(
         element(doc, "p", "wm-bilan__rien", "Rien à verser pour l'instant."),
       );
-    } else {
+    } else if (rubriques.length > 0) {
       const liste = element(doc, "dl", "wm-bilan__rubriques");
       for (const { etiquette, valeur } of rubriques) {
         liste.appendChild(element(doc, "dt", "wm-bilan__etiquette", etiquette));

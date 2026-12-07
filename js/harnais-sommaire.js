@@ -2431,37 +2431,69 @@
     }
     return sortie;
   }
-  function spritesDuBilan(l) {
+  function sectionsDuBilan(l, vignettes = null) {
     const sortie = [];
-    const vus = /* @__PURE__ */ new Set();
-    const pose = (p, legende) => {
-      if (p.especeId === null || vus.has(p.especeId)) return;
-      vus.add(p.especeId);
+    if (l.captures.length > 0) {
       sortie.push({
-        especeId: p.especeId,
-        nom: p.nom,
-        legende
+        titre: "CAPTUR\xC9",
+        pokemons: l.captures.map((c) => ({
+          especeId: c.especeId,
+          nom: c.nom,
+          legende: `niv. ${c.niveau}`
+        }))
       });
-    };
-    for (const c of l.captures) pose(c, `niv. ${c.niveau}`);
-    for (const x of l.experience) pose(x, `+${x.gain} XP`);
-    for (const c of l.croisees) pose(c, "crois\xE9");
-    return sortie;
-  }
-  function objetsDuBilan(l, vignettes) {
-    const sortie = [];
-    const pose = (o, sens) => {
-      const adresse2 = adresseParIdentifiant(vignettes, o.objetId ?? null);
-      if (adresse2 === null) return;
+    }
+    const prises = new Set(l.captures.map((c) => c.especeId).filter((x) => x !== null));
+    const vues = /* @__PURE__ */ new Set();
+    const croisees = l.croisees.filter((c) => {
+      if (c.especeId === null) return true;
+      if (prises.has(c.especeId) || vues.has(c.especeId)) return false;
+      vues.add(c.especeId);
+      return true;
+    });
+    if (croisees.length > 0) {
       sortie.push({
-        adresse: adresse2,
-        nom: o.objet,
-        quantite: o.quantite,
-        sens
+        titre: "CROIS\xC9",
+        //  PAS DE LÉGENDE : le titre de la section la dit déjà, et
+        //  « croisé » écrit sous chaque carte d'une section « CROISÉ »
+        //  est exactement le doublon qu'on vient de retirer.
+        pokemons: croisees.map((c) => ({
+          especeId: c.especeId,
+          nom: c.nom,
+          legende: ""
+        }))
       });
-    };
-    for (const o of l.ajoutes) pose(o, "re\xE7u");
-    for (const o of l.consommes) pose(o, "d\xE9pens\xE9");
+    }
+    if (l.experience.length > 0) {
+      sortie.push({
+        titre: "EXP\xC9RIENCE",
+        pokemons: l.experience.map((x) => ({
+          especeId: x.especeId,
+          nom: x.nom,
+          legende: `+${x.gain} XP`
+        }))
+      });
+    }
+    for (const [titre, liste] of [
+      [
+        "TROUV\xC9",
+        l.ajoutes
+      ],
+      [
+        "UTILIS\xC9",
+        l.consommes
+      ]
+    ]) {
+      if (liste.length === 0) continue;
+      sortie.push({
+        titre,
+        objets: liste.map((o) => ({
+          adresse: adresseParIdentifiant(vignettes, o.objetId ?? null),
+          nom: o.objet,
+          quantite: o.quantite
+        }))
+      });
+    }
     return sortie;
   }
   function rubriquesEnAttente(l) {
@@ -3244,40 +3276,54 @@ ${MOT_DE_CLOTURE}`;
   }
 
   // src/adaptateurs/navigateur/module-bilan.ts
-  function bandeDeSprites(doc, decor, ligne) {
-    const vus = spritesDuBilan(ligne).map((s) => ({
-      ...s,
-      adresse: adresseDuSprite2(decor.depot, s.especeId)
-    })).filter((s) => s.adresse !== null);
-    if (vus.length === 0) return null;
-    const bande = element3(doc, "div", "wm-bilan__prises");
-    for (const v of vus) {
-      const prise = element3(doc, "span", "wm-bilan__prise");
-      const img = doc.createElement("img");
-      img.className = "wm-bilan__sprite";
-      img.src = v.adresse;
-      img.alt = "";
-      img.loading = "lazy";
-      prise.append(img, element3(doc, "span", "wm-bilan__nom", v.nom), element3(doc, "span", "wm-bilan__legende", v.legende));
-      bande.appendChild(prise);
+  function sectionDuBilan(doc, decor, s) {
+    const sortie = [
+      element3(doc, "p", "wm-bilan__section", s.titre)
+    ];
+    if (s.pokemons !== void 0) {
+      const bande = element3(doc, "div", "wm-bilan__prises");
+      for (const v of s.pokemons) {
+        const prise = element3(doc, "span", "wm-bilan__prise");
+        const adresse2 = v.especeId === null ? null : adresseDuSprite2(decor.depot, v.especeId);
+        if (adresse2 !== null) {
+          const img = doc.createElement("img");
+          img.className = "wm-bilan__sprite";
+          img.src = adresse2;
+          img.alt = "";
+          img.loading = "lazy";
+          prise.appendChild(img);
+        }
+        prise.appendChild(element3(doc, "span", "wm-bilan__nom", v.nom));
+        if (v.legende !== "") {
+          prise.appendChild(element3(doc, "span", "wm-bilan__legende", v.legende));
+        }
+        bande.appendChild(prise);
+      }
+      sortie.push(bande);
     }
-    return bande;
-  }
-  function bandeDObjets(doc, decor, ligne) {
-    const objets = objetsDuBilan(ligne, decor.vignettes ?? null);
-    if (objets.length === 0) return null;
-    const bande = element3(doc, "div", "wm-bilan__objets");
-    for (const o of objets) {
-      const case_ = element3(doc, "span", "wm-bilan__objet");
-      const img = doc.createElement("img");
-      img.className = "wm-bilan__objet-image";
-      img.src = o.adresse;
-      img.alt = "";
-      img.loading = "lazy";
-      case_.append(img, element3(doc, "span", "wm-bilan__objet-nom", o.nom), element3(doc, "span", "wm-bilan__objet-dit", `${o.sens} \xD7 ${o.quantite}`));
-      bande.appendChild(case_);
+    if (s.objets !== void 0) {
+      const bande = element3(doc, "div", "wm-bilan__objets");
+      for (const o of s.objets) {
+        const case_ = element3(doc, "span", "wm-bilan__objet");
+        if (o.adresse !== null) {
+          const img = doc.createElement("img");
+          img.className = "wm-bilan__objet-image";
+          img.src = o.adresse;
+          img.alt = "";
+          img.loading = "lazy";
+          case_.appendChild(img);
+        }
+        case_.append(
+          element3(doc, "span", "wm-bilan__objet-nom", o.nom),
+          //  de l'une, « UTILISÉ » au-dessus de l'autre. L'écrire aussi sur
+          //  chaque carte était le même doublon, en plus petit.
+          element3(doc, "span", "wm-bilan__objet-dit", `\xD7 ${o.quantite}`)
+        );
+        bande.appendChild(case_);
+      }
+      sortie.push(bande);
     }
-    return bande;
+    return sortie;
   }
   function sujetDepuisAdresse(chemin) {
     const trouve = /^\/t(\d+)-/.exec(chemin);
@@ -3376,16 +3422,16 @@ ${MOT_DE_CLOTURE}`;
     for (const { ligne } of colonnes) {
       const colonne = element3(doc, "article", "wm-bilan__colonne");
       colonne.appendChild(element3(doc, "h3", "wm-bilan__pseudo", `@${ligne.pseudo}`));
-      if (decor !== null) {
-        const vus = bandeDeSprites(doc, decor, ligne);
-        if (vus !== null) colonne.appendChild(vus);
-        const objs = bandeDObjets(doc, decor, ligne);
-        if (objs !== null) colonne.appendChild(objs);
+      const sections = decor === null ? [] : sectionsDuBilan(ligne, decor.vignettes ?? null);
+      for (const s of sections) {
+        for (const noeud of sectionDuBilan(doc, decor, s)) {
+          colonne.appendChild(noeud);
+        }
       }
-      const rubriques = rubriquesEnAttente(ligne);
-      if (rubriques.length === 0) {
+      const rubriques = rubriquesEnAttente(ligne).filter((x) => x.etiquette === "POK\xC9DOLLARS");
+      if (sections.length === 0 && rubriques.length === 0) {
         colonne.appendChild(element3(doc, "p", "wm-bilan__rien", "Rien \xE0 verser pour l'instant."));
-      } else {
+      } else if (rubriques.length > 0) {
         const liste = element3(doc, "dl", "wm-bilan__rubriques");
         for (const { etiquette, valeur } of rubriques) {
           liste.appendChild(element3(doc, "dt", "wm-bilan__etiquette", etiquette));

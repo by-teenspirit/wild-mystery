@@ -483,6 +483,31 @@
   line-height: var(--wm-interligne-carte, 1.25);
 }
 
+/*  ── LE TITRE D'UNE SECTION, 7 DÉCEMBRE 2026 ──────────────────────
+
+    « bien séparer les pokémons vus & capturés ainsi que les objets
+    utilisés et trouvés. »
+
+    CE MODULE AVAIT LE MÊME DOUBLON que le message posté : une rangée
+    de cartes, puis les mêmes noms en rubriques juste en dessous. Il
+    est réparé par la même fonction — `sectionsDuBilan` sert les deux.
+
+    PLUS PETIT QUE LE PSEUDO, qui est ici un vrai titre de colonne. */
+#modernbb .wm-bilan__section {
+  padding-top: var(--wm-espace-8, 8px);
+  margin: 0 0 var(--wm-espace-4, 4px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-bilan__pseudo + .wm-bilan__section {
+  padding-top: 0;
+}
+
 /*  ── LES IMAGES DU MODULE, COMME CELLES DU MESSAGE POSTÉ ──────────
 
     « c'est ici que je voulais tous les sprites » — 3 décembre, en

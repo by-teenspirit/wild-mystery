@@ -17,6 +17,7 @@ import {
   RIEN_A_VERSER,
   rubriques,
   rubriquesEnAttente,
+  sectionsDuBilan,
 } from "./bilan.ts";
 
 const RACINE = "https://exemple.test/wm/";
@@ -72,7 +73,16 @@ Deno.test("pokedollars · milliers séparés, comme dans la maquette", () => {
 //  essais tiennent la promesse que les deux disent la même chose — pas
 //  le jour où on les écrit, le jour où on en corrige un seul.
 
-Deno.test("chaque rubrique du texte posté vient d'une rubrique affichée", () => {
+Deno.test("LE MESSAGE POSTÉ COUVRE EXACTEMENT CE QUE LE PANNEAU AFFICHE", () => {
+  //  ── LA PROMESSE A CHANGÉ DE FORME LE 7 DÉCEMBRE, PAS DE FOND ────
+  //
+  //  Jusque-là, le message posté recollait `etiquette : valeur` et le
+  //  panneau affichait les mêmes paires : on pouvait comparer les deux
+  //  caractère par caractère. Le message est maintenant en SECTIONS —
+  //  « ça fait doublon » — donc on ne compare plus des phrases, on
+  //  compare des CATÉGORIES. Ce qui doit rester vrai, et qui est le
+  //  fond de la promesse : aucune des deux faces ne dit quelque chose
+  //  que l'autre tait.
   const l = ligne({
     captures: [{ nom: "Roucool", especeId: 16, niveau: 7 }],
     croisees: [{ nom: "Olivini", especeId: 191 }, { nom: "Spododo", especeId: 265 }],
@@ -82,23 +92,79 @@ Deno.test("chaque rubrique du texte posté vient d'une rubrique affichée", () =
     pokedollarsApres: 1240,
   });
 
-  const paires = rubriques(l);
-  const texte = redigerLeBilan([l], RACINE);
+  //  LES CINQ CATÉGORIES COMMUNES, dans le même ordre des deux côtés.
+  //  Les étiquettes diffèrent sur deux d'entre elles — « TROUVÉ » et
+  //  « UTILISÉ » contre « AJOUTÉ AU SAC » et « CONSOMMÉ » — parce que
+  //  ce sont ses mots du 7 décembre, et que le panneau garde les
+  //  siens tant qu'il n'a pas été repris.
+  assertEquals(sectionsDuBilan(l).map((s) => s.titre), [
+    "CAPTURÉ",
+    "CROISÉ",
+    "EXPÉRIENCE",
+    "TROUVÉ",
+    "UTILISÉ",
+  ]);
+  assertEquals(rubriques(l).map((r) => r.etiquette), [
+    "CAPTURÉ",
+    "CROISÉ",
+    "EXPÉRIENCE",
+    "AJOUTÉ AU SAC",
+    "CONSOMMÉ",
+    "POKÉDOLLARS",
+  ]);
 
-  //  Chaque paire se retrouve telle quelle dans le message, recollée.
-  for (const { etiquette, valeur } of paires) {
-    assert(
-      lu(texte).includes(`${etiquette} : ${valeur}`),
-      `« ${etiquette} » manque au message posté`,
-    );
+  //  ET CHAQUE NOM QUE LE PANNEAU ÉCRIT EST DANS LE MESSAGE. C'est la
+  //  vérification qui compte : une section qu'on oublierait de poser
+  //  ferait disparaître des noms, pas seulement une étiquette.
+  const texte = lu(redigerLeBilan([l], RACINE));
+  for (const nom of ["Roucool", "Olivini", "Spododo", "Lumi", "Poké Ball", "Potion"]) {
+    assert(texte.includes(nom), `« ${nom} » manque au message posté`);
   }
+});
 
-  //  ET LE MESSAGE N'EN INVENTE AUCUNE. On relève les `<li>` plutôt
-  //  que les lignes : le bilan tient sur une seule depuis qu'il est
-  //  une fiche — Forumactif fait un `<br>` de chaque retour.
+Deno.test("ET IL NE DIT PLUS RIEN DEUX FOIS", () => {
+  //  « tu affiches à la fois en texte et en card+sprite les pokémons,
+  //  ça fait doublon. » — 7 décembre 2026.
+  //
+  //  Le doublon était réel : une rangée de cartes, puis les mêmes noms
+  //  en lignes de texte juste en dessous. La carte porte DÉJÀ son nom
+  //  en toutes lettres, donc le texte n'avait pas disparu — il était
+  //  écrit deux fois.
+  const texte = lu(redigerLeBilan(
+    [
+      ligne({
+        captures: [{ nom: "Farfuret", especeId: 215, niveau: 19 }],
+        ajoutes: [{ objet: "Poké Ball", quantite: 2, objetId: 990001 }],
+      }),
+    ],
+    RACINE,
+    VIGNETTES,
+  ));
+
+  assertEquals(texte.split("Farfuret").length - 1, 1, texte);
+  assertEquals(texte.split("Poké Ball").length - 1, 1, texte);
+});
+
+Deno.test("LA SEULE LIGNE DE TEXTE QUI RESTE EST LE SOLDE", () => {
+  //  Elle ne nomme rien : c'est un avant et un après, et une carte n'y
+  //  ajouterait qu'un cadre.
+  const texte = redigerLeBilan([
+    ligne({
+      captures: [{ nom: "Roucool", especeId: 16, niveau: 7 }],
+      ajoutes: [{ objet: "Poké Ball", quantite: 2 }],
+      pokedollarsAvant: 1240,
+      pokedollarsApres: 1590,
+    }),
+  ], RACINE);
+
   const posees = [...texte.matchAll(/<li class="wm-bilanp__ligne">(.*?)<\/li>/g)]
     .map((m) => lu(m[1]));
-  assertEquals(posees, paires.map((r) => `${r.etiquette} : ${r.valeur}`));
+  //  CONSTRUITE PAR `pokedollars`, et pas écrite à la main : le
+  //  séparateur de milliers est une espace insécable FINE, qui se
+  //  confond avec une espace ordinaire dans un fichier source.
+  assertEquals(posees, [
+    `POKÉDOLLARS : ${pokedollars(1240)} → ${pokedollars(1590)}`,
+  ]);
 });
 
 Deno.test("les rubriques sortent dans l'ordre de la maquette", () => {
@@ -146,12 +212,18 @@ Deno.test("le bilan nomme chaque rubrique qui a quelque chose à dire", () => {
     }),
   ], RACINE);
 
-  assert(lu(texte).includes("CAPTURÉ : Farfuret niv. 19"), texte);
-  assert(lu(texte).includes("CROISÉ : Stalgamin"), texte);
-  assert(lu(texte).includes("EXPÉRIENCE : Galopa +180 · Goupix +240"), texte);
-  assert(lu(texte).includes("AJOUTÉ AU SAC : 1 Pierre Feu"), texte);
-  assert(lu(texte).includes("CONSOMMÉ : 2 Poké Ball"), texte);
-  assert(lu(texte).includes("POKÉDOLLARS : 1 240 → 1 590"), texte);
+  //  CHAQUE SECTION SOUS SON TITRE, et le nom juste après : c'est ce
+  //  que « bien séparer » veut dire, et c'est aussi ce qui se lit sans
+  //  feuille de style.
+  assert(lu(texte).includes("CAPTURÉ Farfuret niv. 19"), texte);
+  assert(lu(texte).includes("CROISÉ Stalgamin"), texte);
+  assert(lu(texte).includes("EXPÉRIENCE Galopa +180 XP Goupix +240 XP"), texte);
+  assert(lu(texte).includes("TROUVÉ Pierre Feu × 1"), texte);
+  assert(lu(texte).includes("UTILISÉ Poké Ball × 2"), texte);
+  assert(
+    lu(texte).includes(`POKÉDOLLARS : ${pokedollars(1240)} → ${pokedollars(1590)}`),
+    texte,
+  );
 });
 
 Deno.test("une rubrique vide n'est pas écrite", () => {
@@ -163,7 +235,7 @@ Deno.test("une rubrique vide n'est pas écrite", () => {
 
   assert(lu(texte).includes("EXPÉRIENCE"), texte);
   assertEquals(lu(texte).includes("CAPTURÉ"), false, texte);
-  assertEquals(lu(texte).includes("CONSOMMÉ"), false, texte);
+  assertEquals(lu(texte).includes("UTILISÉ"), false, texte);
   assertEquals(lu(texte).includes("POKÉDOLLARS"), false, "le solde n'a pas bougé");
 });
 
@@ -181,16 +253,19 @@ Deno.test("un multi donne un bloc par joueur, dans l'ordre reçu", () => {
   ], RACINE);
 
   assert(texte.indexOf("CALLISTE VANNE") < texte.indexOf("NAEL ARDENT"), texte);
-  assertEquals(lu(texte).split("CROISÉ :").length - 1, 2);
+  assertEquals(lu(texte).split("CROISÉ").length - 1, 2);
 });
 
-Deno.test("le singulier et le pluriel des objets", () => {
+Deno.test("LA QUANTITÉ EST SUR LA CARTE, PAS DEVANT LE NOM", () => {
+  //  « 1 Poké Ball · 3 Potion » était une énumération ; ce sont
+  //  maintenant deux cartes, et chacune porte son compte. Le « × »
+  //  tient dans une carte de 72 px là où « 3 Potion » poussait le nom.
   const texte = redigerLeBilan([
     ligne({
       consommes: [{ objet: "Poké Ball", quantite: 1 }, { objet: "Potion", quantite: 3 }],
     }),
   ], RACINE);
-  assert(lu(texte).includes("CONSOMMÉ : 1 Poké Ball · 3 Potion"), texte);
+  assert(lu(texte).includes("UTILISÉ Poké Ball × 1 Potion × 3"), texte);
 });
 
 Deno.test("LE BILAN RESTE LISIBLE SANS CSS", () => {
@@ -209,8 +284,7 @@ Deno.test("LE BILAN RESTE LISIBLE SANS CSS", () => {
     ligne({ captures: [{ nom: "Farfuret", especeId: 215, niveau: 19 }] }),
   ], RACINE);
   assertEquals(/<table|<td|\[\/?[a-z]/.test(html), false, html);
-  assertStringIncludes(html, "CAPTURÉ");
-  assertStringIncludes(html, "Farfuret niv. 19");
+  assertStringIncludes(lu(html), "CAPTURÉ Farfuret niv. 19");
 });
 
 Deno.test("TOUT SUR UNE LIGNE — Forumactif fait un <br> de chaque retour", () => {
@@ -344,17 +418,22 @@ Deno.test("UN OBJET REÇU ET UN OBJET DÉPENSÉ ONT LEUR VIGNETTE", () => {
   );
   assertStringIncludes(texte, 'src="https://images.test/items/poke-ball.png"');
   assertStringIncludes(texte, 'src="https://images.test/items/potion.png"');
-  //  LE SENS EST DIT : sans lui, une Potion gagnée et une Potion bue
-  //  se ressemblent.
-  assertStringIncludes(texte, "reçu × 2");
-  assertStringIncludes(texte, "dépensé × 1");
+  //  LE SENS EST DANS LE TITRE DE LA SECTION, et plus sur la carte :
+  //  « TROUVÉ » au-dessus de l'une, « UTILISÉ » au-dessus de l'autre.
+  //  Écrire « reçu » sur chaque carte d'une section « TROUVÉ » était
+  //  le même doublon, en plus petit.
+  const clair = lu(texte);
+  assert(clair.indexOf("TROUVÉ") < clair.indexOf("Poké Ball"), clair);
+  assert(clair.indexOf("UTILISÉ") < clair.indexOf("Potion"), clair);
+  assertEquals(/reçu|dépensé/.test(clair), false, clair);
 });
 
 Deno.test("   et le texte reste, images ou pas", () => {
   //  Le bilan « doit rester lisible dans dix ans, sans JavaScript,
-  //  sans CSS » : les images AJOUTENT, elles ne remplacent pas. Le
-  //  jour où le dépôt PokeAPI déplace son commit, les rubriques
-  //  disent encore tout.
+  //  sans CSS ». Le texte n'est plus SOUS les images depuis le
+  //  7 décembre, il est DEDANS : la carte porte le nom et le compte en
+  //  toutes lettres. Le jour où le dépôt PokeAPI déplace son commit,
+  //  il reste « TROUVÉ Poké Ball × 2 ».
   const avec = redigerLeBilan(
     [ligne({ ajoutes: [{ objet: "Poké Ball", quantite: 2, objetId: 990001 }] })],
     RACINE,
@@ -365,8 +444,8 @@ Deno.test("   et le texte reste, images ou pas", () => {
     RACINE,
   );
   for (const texte of [avec, sans]) {
-    assertStringIncludes(texte, "AJOUTÉ AU SAC");
-    assertStringIncludes(texte, "2 Poké Ball");
+    assertStringIncludes(texte, "TROUVÉ");
+    assertStringIncludes(lu(texte), "Poké Ball × 2");
   }
   assertEquals(sans.includes("wm-bilanp__objet-image"), false);
 });
@@ -380,5 +459,9 @@ Deno.test("   un objet sans image n'en invente pas une", () => {
     VIGNETTES,
   );
   assertEquals(texte.includes("wm-bilanp__objet-image"), false);
-  assertStringIncludes(texte, "1 Pomme Sucrée");
+  //  ET SA CARTE RESTE. C'était l'inverse avant le 7 décembre : un
+  //  objet sans vignette était retiré de la rangée, parce qu'une
+  //  rubrique en texte le nommait juste en dessous. Cette rubrique
+  //  n'existe plus, donc le retirer le ferait disparaître du bilan.
+  assertStringIncludes(lu(texte), "Pomme Sucrée × 1");
 });

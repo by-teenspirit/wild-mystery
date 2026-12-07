@@ -2550,6 +2550,21 @@ html:has(body.wm-sombre) {
   line-height: var(--wm-interligne-carte, 1.25);
 }
 
+#modernbb .wm-bilan__section {
+  padding-top: var(--wm-espace-8, 8px);
+  margin: 0 0 var(--wm-espace-4, 4px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-bilan__pseudo + .wm-bilan__section {
+  padding-top: 0;
+}
+
 #modernbb .wm-bilan__prises,
 #modernbb .wm-bilan__objets {
   display: flex;
@@ -12062,9 +12077,28 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-bilanp__lignes + .wm-bilanp__pseudo,
-#modernbb .wm-bilanp__rien + .wm-bilanp__pseudo {
+#modernbb .wm-bilanp__rien + .wm-bilanp__pseudo,
+#modernbb .wm-bilanp__prises + .wm-bilanp__pseudo,
+#modernbb .wm-bilanp__objets + .wm-bilanp__pseudo {
   padding-top: var(--wm-espace-12, 12px);
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .postbody .content .wm-bilanp__section,
+#modernbb .wm-bilanp__section {
+  padding-top: var(--wm-espace-8, 8px);
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-transform: uppercase;
+}
+
+#modernbb .postbody .content .wm-bilanp__pseudo + .wm-bilanp__section,
+#modernbb .wm-bilanp__pseudo + .wm-bilanp__section {
+  padding-top: var(--wm-espace-4, 4px);
 }
 
 #modernbb .wm-bilanp__prises {

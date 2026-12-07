@@ -142,49 +142,143 @@ function rubriquesCommunes(
   return sortie;
 }
 
-/** Les Pokémon qu'un bilan montre, dans l'ordre où ils comptent.
+/** Un Pokémon dessiné dans une section du bilan.
  *
- *  « Les captures, ceux qui ont gagné de l'expérience, les espèces
- *  croisées » — les trois, demandés le 18 novembre, et dans cet ordre :
- *  ce qu'on emporte, puis ce qui a grandi, puis ce qu'on a vu passer.
- *
- *  ── LA MÊME DISCIPLINE QUE `rubriques` ───────────────────────────
- *
- *  Le bilan vit à DEUX endroits — posté dans le sujet à la clôture, et
- *  affiché au-dessus du premier message pendant tout le RP. Les deux
- *  doivent montrer les mêmes Pokémon, et ils divergeraient s'ils
- *  tiraient chacun sa liste. Une fonction, deux rendus : des `<img>`
- *  dans le message, des nœuds dans le module.
- *
- *  ── UN DOUBLON N'EST PAS UNE ERREUR, MAIS IL NE SE DESSINE PAS ───
- *
- *  Un Pokémon croisé puis capturé est les deux à la fois, et le texte
- *  le dit deux fois — c'est juste, ce sont deux rubriques. Deux fois
- *  le même sprite côte à côte, non : on garde la PREMIÈRE mention,
- *  donc la plus forte.
- *
- *  Une espèce hors Pokédex n'a pas de sprite, donc pas de ligne : la
- *  rubrique en texte la nomme quand même. */
+ *  `especeId` À `null` N'EST PAS UNE RAISON DE LE SORTIR. C'était le
+ *  cas avant le 7 décembre, et ça se tenait tant qu'une rubrique en
+ *  texte le nommait à côté ; maintenant que la carte EST le texte, un
+ *  Pokémon sans sprite disparaîtrait du bilan. La carte se dessine
+ *  sans image — elle porte déjà son nom et sa légende en toutes
+ *  lettres. */
 export type SpriteDuBilan = {
-  readonly especeId: number;
+  readonly especeId: number | null;
   readonly nom: string;
   readonly legende: string;
 };
 
-export function spritesDuBilan(
-  l: Omit<LigneDeBilan, "pokedollarsAvant" | "pokedollarsApres">,
-): readonly SpriteDuBilan[] {
-  const sortie: SpriteDuBilan[] = [];
-  const vus = new Set<number>();
-  const pose = (p: PokemonDuBilan, legende: string) => {
-    if (p.especeId === null || vus.has(p.especeId)) return;
-    vus.add(p.especeId);
-    sortie.push({ especeId: p.especeId, nom: p.nom, legende });
-  };
+/** Un objet dessiné dans une section du bilan.
+ *
+ *  MÊME RAISON POUR `adresse` À `null` : un objet sans vignette garde
+ *  sa carte, parce que c'est elle qui le nomme. */
+export type ObjetDessine = {
+  readonly adresse: string | null;
+  readonly nom: string;
+  readonly quantite: number;
+};
 
-  for (const c of l.captures) pose(c, `niv. ${c.niveau}`);
-  for (const x of l.experience) pose(x, `+${x.gain} XP`);
-  for (const c of l.croisees) pose(c, "croisé");
+/** Une section du bilan : un titre, et ce qu'il y a dessous. */
+export type SectionDuBilan = {
+  readonly titre: string;
+  readonly pokemons?: readonly SpriteDuBilan[];
+  readonly objets?: readonly ObjetDessine[];
+};
+
+/*  ── CINQ SECTIONS, ET PLUS DEUX RANGÉES PLUS CINQ LIGNES ──────────
+
+    « Dans le bilan du sujet, tu affiches à la fois en texte et en
+    card+sprite les pokémons, ça fait doublon. bien séparer les
+    pokémons vus & capturés ainsi que les objets utilisés et trouvés. »
+    — 7 décembre 2026.
+
+    LE DOUBLON ÉTAIT RÉEL, et il venait d'une prudence : le bilan « doit
+    rester lisible dans dix ans, sans JavaScript, sans CSS » (planche
+    38), donc les images AJOUTAIENT au texte au lieu de le remplacer.
+    Seulement la carte porte DÉJÀ son nom et sa légende en toutes
+    lettres — sans feuille de style, elle se lit « Farfuret niv. 19 ».
+    Le texte n'avait pas disparu : il était écrit deux fois.
+
+    CE QUI RESTE À VÉRIFIER, DU COUP : qu'aucune carte ne puisse
+    exister sans son texte. C'est pour ça que `especeId` et `adresse`
+    nuls ne sortent plus personne de la liste.
+
+    ── LES CINQ SÉPARÉES, ET DANS CET ORDRE ──────────────────────────
+
+    Capturé, croisé, expérience, trouvé, utilisé. C'est l'ordre des
+    rubriques en texte depuis le 18 novembre — « ce qu'on emporte, puis
+    ce qui a grandi, puis ce qu'on a vu passer » — avec les objets
+    derrière, et il ne change pas : le panneau du navigateur affiche
+    les mêmes cinq catégories dans le même ordre, et un essai le tient.
+
+    ── CE QU'ON NE REDIT PAS ─────────────────────────────────────────
+
+    Une espèce capturée dans ce sujet ne reparaît pas sous « croisé » :
+    la capturer, c'est l'avoir vue, et la règle date du 18 novembre —
+    « on garde la PREMIÈRE mention, donc la plus forte ». L'expérience,
+    elle, reste indépendante : elle parle de VOTRE équipe, pas de ce
+    que vous avez rencontré, et un Pokémon à vous qui monte d'un
+    niveau n'a rien à voir avec un Farfuret croisé. */
+export function sectionsDuBilan(
+  l: Omit<LigneDeBilan, "pokedollarsAvant" | "pokedollarsApres">,
+  vignettes: CarteDesVignettes | null = null,
+): readonly SectionDuBilan[] {
+  const sortie: SectionDuBilan[] = [];
+
+  if (l.captures.length > 0) {
+    sortie.push({
+      titre: "CAPTURÉ",
+      pokemons: l.captures.map((c) => ({
+        especeId: c.especeId,
+        nom: c.nom,
+        legende: `niv. ${c.niveau}`,
+      })),
+    });
+  }
+
+  //  CAPTURÉE, DONC DÉJÀ VUE. Et une espèce croisée deux fois dans le
+  //  même sujet ne se compte qu'une fois : c'est une ESPÈCE qu'on a
+  //  vue, pas une rencontre.
+  const prises = new Set(
+    l.captures.map((c) => c.especeId).filter((x): x is number => x !== null),
+  );
+  const vues = new Set<number>();
+  const croisees = l.croisees.filter((c) => {
+    if (c.especeId === null) return true;
+    if (prises.has(c.especeId) || vues.has(c.especeId)) return false;
+    vues.add(c.especeId);
+    return true;
+  });
+  if (croisees.length > 0) {
+    sortie.push({
+      titre: "CROISÉ",
+      //  PAS DE LÉGENDE : le titre de la section la dit déjà, et
+      //  « croisé » écrit sous chaque carte d'une section « CROISÉ »
+      //  est exactement le doublon qu'on vient de retirer.
+      pokemons: croisees.map((c) => ({ especeId: c.especeId, nom: c.nom, legende: "" })),
+    });
+  }
+
+  if (l.experience.length > 0) {
+    sortie.push({
+      titre: "EXPÉRIENCE",
+      pokemons: l.experience.map((x) => ({
+        especeId: x.especeId,
+        nom: x.nom,
+        legende: `+${x.gain} XP`,
+      })),
+    });
+  }
+
+  //  ── « TROUVÉ » ET « UTILISÉ », SES MOTS ─────────────────────────
+  //
+  //  C'étaient « AJOUTÉ AU SAC » et « CONSOMMÉ ». Deux étiquettes
+  //  longues pour deux idées courtes, et ce ne sont pas les siennes.
+  for (
+    const [titre, liste] of [
+      ["TROUVÉ", l.ajoutes],
+      ["UTILISÉ", l.consommes],
+    ] as const
+  ) {
+    if (liste.length === 0) continue;
+    sortie.push({
+      titre,
+      objets: liste.map((o) => ({
+        adresse: adresseParIdentifiant(vignettes, o.objetId ?? null),
+        nom: o.objet,
+        quantite: o.quantite,
+      })),
+    });
+  }
+
   return sortie;
 }
 
@@ -193,55 +287,49 @@ export function spritesDuBilan(
  *  PLUS PETITE QUE LA FICHE DE COMBAT, et c'est volontaire : un bilan
  *  à quatre joueurs peut en aligner vingt, là où un combat en montre
  *  deux. La fiche de combat sert à comparer ; celle-ci sert à
- *  reconnaître. */
+ *  reconnaître.
+ *
+ *  LE NOM EST LA SEULE PARTIE OBLIGATOIRE. Sans feuille de style et
+ *  sans image, cette carte se lit « Farfuret niv. 19 » — c'est ce qui
+ *  permet au bilan de ne plus répéter la même chose en dessous. */
 function vignette(s: SpriteDuBilan, racine: string): string {
-  const adresse = adresseDuSpriteFige(racine, s.especeId);
+  const adresse = s.especeId === null ? null : adresseDuSpriteFige(racine, s.especeId);
   return joindre([
     '<span class="wm-bilanp__prise">',
     adresse === null
       ? ""
       : `<img class="wm-bilanp__sprite" src="${echapper(adresse)}" alt="" loading="lazy">`,
-    `<span class="wm-bilanp__nom">${echapper(s.nom)}</span>`,
-    `<span class="wm-bilanp__legende">${echapper(s.legende)}</span>`,
+    //  ── L'ESPACE EST DANS LE HTML, PAS DANS LE CSS ──────────────
+    //
+    //  TROUVÉ LE 7 DÉCEMBRE, en retirant les lignes de texte. Sans
+    //  feuille de style, trois `<span>` collés donnent
+    //  « CAPTURÉFarfuretniv. 19 » : c'est le CSS qui les écartait, et
+    //  le bilan « doit rester lisible dans dix ans, sans JavaScript,
+    //  sans CSS » (planche 38). Tant qu'une rubrique en texte disait
+    //  la même chose en dessous, ça ne se voyait pas.
+    //
+    //  L'ESPACE EST EN TÊTE DU SPAN, et pas entre les deux : la carte
+    //  est un `flex` en colonne, donc une espace au début d'un enfant
+    //  est retirée à l'affichage, alors qu'un nœud de texte ENTRE
+    //  deux enfants deviendrait un troisième enfant — une ligne vide
+    //  dans la carte.
+    `<span class="wm-bilanp__nom"> ${echapper(s.nom)}</span>`,
+    s.legende === "" ? "" : `<span class="wm-bilanp__legende"> ${echapper(s.legende)}</span>`,
     "</span>",
   ]);
-}
-
-/** Un objet du bilan, prêt à dessiner : son adresse, son nom, combien.
- *
- *  UN OBJET SANS IMAGE N'EN FAIT PAS PARTIE. La carte dit lesquelles
- *  existent au commit épinglé, et une image cassée dans un message de
- *  forum ne se retire plus. */
-export type ObjetDessine = {
-  readonly adresse: string;
-  readonly nom: string;
-  readonly quantite: number;
-  /** « reçu » ou « dépensé » : la même vignette dit les deux, et sans
-   *  ce mot une Potion gagnée et une Potion bue se ressemblent. */
-  readonly sens: string;
-};
-
-export function objetsDuBilan(
-  l: Omit<LigneDeBilan, "pokedollarsAvant" | "pokedollarsApres">,
-  vignettes: CarteDesVignettes | null,
-): readonly ObjetDessine[] {
-  const sortie: ObjetDessine[] = [];
-  const pose = (o: ObjetDuBilan, sens: string) => {
-    const adresse = adresseParIdentifiant(vignettes, o.objetId ?? null);
-    if (adresse === null) return;
-    sortie.push({ adresse, nom: o.objet, quantite: o.quantite, sens });
-  };
-  for (const o of l.ajoutes) pose(o, "reçu");
-  for (const o of l.consommes) pose(o, "dépensé");
-  return sortie;
 }
 
 function vignetteDObjet(o: ObjetDessine): string {
   return joindre([
     '<span class="wm-bilanp__objet">',
-    `<img class="wm-bilanp__objet-image" src="${echapper(o.adresse)}" alt="" loading="lazy">`,
-    `<span class="wm-bilanp__objet-nom">${echapper(o.nom)}</span>`,
-    `<span class="wm-bilanp__objet-dit">${echapper(`${o.sens} × ${o.quantite}`)}</span>`,
+    o.adresse === null
+      ? ""
+      : `<img class="wm-bilanp__objet-image" src="${echapper(o.adresse)}" alt="" ` +
+        'loading="lazy">',
+    //  MÊME RAISON QUE POUR LA VIGNETTE D'UN POKÉMON : l'espace est
+    //  dans le HTML, en tête du span.
+    `<span class="wm-bilanp__objet-nom"> ${echapper(o.nom)}</span>`,
+    `<span class="wm-bilanp__objet-dit"> ${echapper(`× ${o.quantite}`)}</span>`,
     "</span>",
   ]);
 }
@@ -307,59 +395,61 @@ export function redigerLeBilan(
     //  joueur d'une ligne de rubrique.
     dedans.push(`<p class="wm-bilanp__pseudo">${echapper(l.pseudo.toUpperCase())}</p>`);
 
-    //  LES SPRITES D'ABORD : c'est ce qu'on regarde avant de lire.
-    const sprites = spritesDuBilan(l);
-    if (sprites.length > 0) {
-      dedans.push(
-        '<div class="wm-bilanp__prises">',
-        ...sprites.map((s) => vignette(s, racine)),
-        "</div>",
-      );
+    //  ── CINQ SECTIONS, CHACUNE SOUS SON TITRE ────────────────────
+    //
+    //  « ça fait doublon. bien séparer les pokémons vus & capturés
+    //  ainsi que les objets utilisés et trouvés. » — 7 décembre.
+    //
+    //  LE TITRE EST DU TEXTE, PAS UN STYLE : sans feuille de style,
+    //  « CAPTURÉ » suivi de « Farfuret niv. 19 » se lit encore, et
+    //  c'est toute la raison pour laquelle on peut retirer les lignes
+    //  qui disaient la même chose en dessous.
+    const sections = sectionsDuBilan(l, vignettes);
+    for (const s of sections) {
+      dedans.push(`<p class="wm-bilanp__section">${echapper(s.titre)}</p>`);
+      if (s.pokemons !== undefined) {
+        dedans.push(
+          '<div class="wm-bilanp__prises">',
+          ...s.pokemons.map((x) => vignette(x, racine)),
+          "</div>",
+        );
+      }
+      if (s.objets !== undefined) {
+        dedans.push(
+          '<div class="wm-bilanp__objets">',
+          ...s.objets.map((o) => vignetteDObjet(o)),
+          "</div>",
+        );
+      }
     }
 
-    //  ── LES OBJETS, AVEC LEUR VIGNETTE ───────────────────────────
+    //  ── ET LES POKÉDOLLARS, QUI N'ONT PAS DE CARTE ───────────────
     //
-    //  « Je voudrais afficher les sprites […] de ce que j'ai trouvé
-    //  au sol, de ce que j'ai dans mon sac, de ce que j'ai
-    //  consommé. » — 3 décembre.
-    //
-    //  ILS RESTENT AUSSI DANS LES RUBRIQUES EN TEXTE, et c'est voulu :
-    //  le bilan « doit rester lisible dans dix ans, sans JavaScript,
-    //  sans CSS » (planche 38). Une rangée d'images qui remplacerait
-    //  le texte ne dirait plus rien le jour où le dépôt PokeAPI
-    //  déplace son commit. Les images AJOUTENT, elles ne remplacent
-    //  pas.
-    const objets = objetsDuBilan(l, vignettes);
-    if (objets.length > 0) {
-      dedans.push(
-        '<div class="wm-bilanp__objets">',
-        ...objets.map((o) => vignetteDObjet(o)),
-        "</div>",
-      );
-    }
-
-    const r = rubriques(l);
-    if (r.length === 0) {
+    //  La seule rubrique qui reste en ligne de texte, parce qu'elle
+    //  ne nomme rien : c'est un solde avant et après, et une carte
+    //  n'y ajouterait qu'un cadre.
+    const r = rubriques(l).filter((x) => x.etiquette === "POKÉDOLLARS");
+    if (sections.length === 0 && r.length === 0) {
       //  Un joueur présent au registre mais sans aucun effet : on le
       //  dit, plutôt que de laisser une colonne vide qui ressemble à
       //  un bogue.
       dedans.push(`<p class="wm-bilanp__rien">${echapper(RIEN_A_VERSER)}</p>`);
       continue;
     }
-    dedans.push(
-      '<ul class="wm-bilanp__lignes">',
-      //  LE « : » EST DU TEXTE, PAS UN `::after`. Sans feuille de
-      //  style, « CAPTURÉ Farfuret niv. 19 » se lit moins bien que
-      //  « CAPTURÉ : Farfuret niv. 19 » — et c'est exactement la
-      //  forme que le module du navigateur affiche, donc les deux
-      //  disent le même mot à la lettre près.
-      ...r.map((x) =>
-        '<li class="wm-bilanp__ligne">' +
-        `<span class="wm-bilanp__etiquette">${echapper(x.etiquette)}</span> : ` +
-        `<span class="wm-bilanp__valeur">${echapper(x.valeur)}</span></li>`
-      ),
-      "</ul>",
-    );
+    if (r.length > 0) {
+      dedans.push(
+        '<ul class="wm-bilanp__lignes">',
+        //  LE « : » EST DU TEXTE, PAS UN `::after`. Sans feuille de
+        //  style, « POKÉDOLLARS 1 240 → 1 590 » se lit moins bien
+        //  que « POKÉDOLLARS : 1 240 → 1 590 ».
+        ...r.map((x) =>
+          '<li class="wm-bilanp__ligne">' +
+          `<span class="wm-bilanp__etiquette">${echapper(x.etiquette)}</span> : ` +
+          `<span class="wm-bilanp__valeur">${echapper(x.valeur)}</span></li>`
+        ),
+        "</ul>",
+      );
+    }
   }
 
   return joindre(['<div class="wm-bilanp">', ...dedans, "</div>"]);
