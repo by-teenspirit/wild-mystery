@@ -24,9 +24,23 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 
-//  La limite d'un gabarit chez Forumactif. Relevée dans la base de
-//  connaissances du projet (`forumactif/01-templates-reference.md`).
-const LIMITE = 65535;
+//  ── DEUX LIMITES, ET PAS UNE ──────────────────────────────────────
+//
+//  CORRIGÉ LE 7 DÉCEMBRE, après m'être trompé devant Callista.
+//  J'avais mesuré `pages/carnet.html` contre 65 535 et annoncé que
+//  Forumactif coupait son carnet. C'est faux : un GABARIT tient dans
+//  65 535 caractères, une PAGE HTML dans 128 000. Deux champs
+//  différents, deux colonnes différentes, deux limites.
+//
+//  Relevé dans la base du projet : `forumactif/03-js-pages-html-portail.md`
+//  §3, tableau « Où peut-on mettre du HTML/CSS/JS ? » —
+//    · Pages HTML (Modules › HTML & JAVASCRIPT) : 128 000
+//    · Templates, annonces, widgets                : 65 535
+//
+//  La limite se lit donc sur la DESTINATION, pas sur l'outil : un
+//  fichier de `pages/` a droit à 128 000, tout le reste à 65 535.
+const LIMITE_GABARIT = 65535;
+const LIMITE_PAGE = 128000;
 
 //  ── `--verifier` : LA COPIE À COLLER SUIT-ELLE SA SOURCE ? ────────
 //
@@ -117,6 +131,10 @@ for (const v of INDISPENSABLES) {
 }
 
 const destination = chemin.replace(/(\.nouveau)?\.html$/, ".a-publier.html");
+//  UNE PAGE DE `pages/` VA DANS LE CHAMP DES PAGES HTML, qui accepte
+//  128 000 caractères ; tout le reste part dans un champ à 65 535.
+const LIMITE = /(^|\/)pages\//.test(chemin) ? LIMITE_PAGE : LIMITE_GABARIT;
+const OU = LIMITE === LIMITE_PAGE ? "le champ des pages HTML" : "le panneau";
 
 if (verifier) {
   let ancien = null;
@@ -149,7 +167,7 @@ console.log(
 console.log(`  ${pile.length === 0 ? "tous les blocs sont fermés" : ""}`);
 
 if (sortie.length > LIMITE) {
-  fautes.push(`${sortie.length - LIMITE} caractères DE TROP : le panneau coupera`);
+  fautes.push(`${sortie.length - LIMITE} caractères DE TROP : ${OU} coupera`);
 }
 
 if (fautes.length > 0) {

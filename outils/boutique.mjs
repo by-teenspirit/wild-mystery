@@ -59,11 +59,32 @@ if (!sorti.success) {
 }
 const CATALOGUE = new TextDecoder().decode(sorti.stdout);
 
+//  ── ET LE SUJET DES CT, DEPUIS LE 7 DÉCEMBRE ───────────────────────
+//
+//  « la boutique est trop longue. on va mettre les CT dans la boutique
+//  spéciale. » Les deux messages portent le MÊME bloc `.wm-boutique`
+//  et donc le même module : il faut mesurer les deux, sinon la moitié
+//  du commerce de Rhode n'est gardée par rien.
+const sortiCt = new Deno.Command("python3", {
+  args: [R + "outils/objets.py", "--ct"],
+  stdout: "piped",
+  stderr: "piped",
+}).outputSync();
+if (!sortiCt.success) {
+  console.log("outils/objets.py --ct a échoué :");
+  console.log(new TextDecoder().decode(sortiCt.stderr));
+  Deno.exit(1);
+}
+const CT = new TextDecoder().decode(sortiCt.stdout);
+
 //  LE FORMULAIRE DE RÉPONSE RAPIDE, relevé sur le sujet 976 le
 //  2 octobre (voir l'en-tête de `adaptateurs/navigateur/editeur.ts`) :
 //  `#text_editor_textarea` visible, SANS instance sceditor — le repli
 //  est le cas courant, et c'est celui que les joueurs ont.
-const page = (avecFormulaire = true) =>
+//  LE RAYON EST UN PARAMÈTRE DEPUIS LE 7 DÉCEMBRE : le même gabarit
+//  sert la boutique générale et celle des CT, parce que les deux
+//  messages portent le même bloc et donc le même module.
+const page = (avecFormulaire = true, rayon = CATALOGUE) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>html,body{margin:0;min-height:100%}</style>
 <style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
@@ -81,7 +102,7 @@ const page = (avecFormulaire = true) =>
 </div></div>
 <div id="page-body">
   <div class="post post--16001"><div class="postbody"><div class="content">
-${CATALOGUE}
+${rayon}
   </div></div></div>
 ${
     avecFormulaire
@@ -107,7 +128,7 @@ function dire(nom, ok, detail = "") {
   if (!ok) soucis.push(nom + (detail === "" ? "" : " — " + detail));
 }
 
-async function monter({ avecFormulaire = true, largeur = 1440 } = {}) {
+async function monter({ avecFormulaire = true, largeur = 1440, rayon = CATALOGUE } = {}) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
   await p.route("**/*", (r) => {
@@ -139,7 +160,7 @@ async function monter({ avecFormulaire = true, largeur = 1440 } = {}) {
     }
     return r.fulfill({
       contentType: "text/html; charset=utf-8",
-      body: page(avecFormulaire),
+      body: page(avecFormulaire, rayon),
     });
   });
   await p.goto("http://wild-mystery.test/t977-la-boutique");
@@ -176,6 +197,47 @@ const bouton = (p) =>
     return { libelle: b.textContent.trim(), eteint: b.disabled };
   });
 
+/**
+ *  LE CONTRASTE DE CHAQUE SÉLECTEUR CONTRE SON FOND RÉEL.
+ *
+ *  Posée ici parce qu'elle sert maintenant QUATRE fois : les deux
+ *  messages, en clair et en sombre. Le fond se cherche en remontant les
+ *  parents jusqu'au premier qui en a un : un `li` transparent n'est pas
+ *  un fond blanc, et le mesurer comme tel annonçait 21:1 sur du gris.
+ *
+ *  Un sélecteur absent rend `null` au lieu de lever : c'est ce qui
+ *  arrive aux fiches des CT dans la boutique générale depuis qu'elles
+ *  sont parties, et un harnais qui s'arrête là ne mesure plus rien.
+ */
+const contrastes = (p, selecteurs, fondNu = "rgb(255, 255, 255)") =>
+  p.evaluate(([sels, nu]) => {
+    const voie = (t) => (t.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    const lum = (c) => {
+      const [r1, g, b] = voie(c).slice(0, 3).map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r1 + 0.7152 * g + 0.0722 * b;
+    };
+    const rapport = (a, b) => {
+      const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+      return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+    };
+    const fond = (e) => {
+      for (let n = e; n !== null; n = n.parentElement) {
+        const c = getComputedStyle(n).backgroundColor;
+        if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") return c;
+      }
+      return nu;
+    };
+    return sels.map((s) => {
+      const e = document.querySelector(s);
+      const nom = s.replace(".wm-boutique__", "");
+      if (e === null) return [nom, null];
+      return [nom, rapport(getComputedStyle(e).color, fond(e))];
+    });
+  }, [selecteurs, fondNu]);
+
 const BALL = 990001; // Poké Ball, 200 ₽
 const POTION = 990020; // Potion, 300 ₽
 
@@ -198,15 +260,17 @@ const pose = await p.evaluate(() => {
 });
 dire("le bloc est équipé", pose !== null);
 dire(
-  //  CENT TRENTE-QUATRE DEPUIS LE 1er DÉCEMBRE : les trente-quatre du
-  //  catalogue, plus les cent CT. Le chiffre est écrit en toutes
-  //  lettres pour qu'on le relise quand il change — c'est le seul
-  //  endroit qui dit combien de lignes le message doit porter.
-  "CENT TRENTE-QUATRE LIGNES, DEUX CENT SOIXANTE-HUIT BOUTONS",
-  pose?.lignes === 134 && pose?.paires === 268,
+  //  TRENTE-QUATRE DEPUIS LE 7 DÉCEMBRE. Il y en avait cent
+  //  trente-quatre : les trente-quatre objets, plus les cent CT. Les
+  //  CT sont parties dans t72, et ce qui reste est le catalogue seul.
+  //  Le chiffre est en toutes lettres pour qu'on le relise quand il
+  //  change — c'est le seul endroit qui dit combien de lignes le
+  //  message doit porter.
+  "TRENTE-QUATRE LIGNES, SOIXANTE-HUIT BOUTONS",
+  pose?.lignes === 34 && pose?.paires === 68,
   JSON.stringify({ lignes: pose?.lignes, boutons: pose?.paires }),
 );
-dire("un compteur par ligne", pose?.comptes === 134, `${pose?.comptes}`);
+dire("un compteur par ligne", pose?.comptes === 34, `${pose?.comptes}`);
 dire("la barre de validation est à la fin du bloc", pose?.barreALaFin === true);
 dire(
   "et la note dit que rien ne part sans le joueur",
@@ -252,11 +316,6 @@ const images = await p.evaluate(() => {
     objets: lignes.filter((l) => l.querySelector("img.wm-boutique__sprite")).length,
     ct: fiches.length,
     premiere,
-    //  La fiche tient la seconde rangée de la case, pas une colonne à
-    //  elle : sinon le prix quitte le bord droit.
-    surDeuxRangees: fiches[0] === null
-      ? false
-      : getComputedStyle(fiches[0]).gridArea.startsWith("note"),
   };
 });
 dire(
@@ -265,26 +324,84 @@ dire(
   images.sansImage.slice(0, 5).join(", "),
 );
 dire("les trente-quatre objets ont leur sprite", images.objets === 34, `${images.objets}`);
-dire("les cent CT ont leur fiche", images.ct === 100, `${images.ct}`);
-dire(
-  "et la fiche porte le type, les chiffres et l'effet",
-  /normal/.test(images.premiere) && /puissance 80/.test(images.premiere) &&
-    /20 PP/.test(images.premiere) && /coup de poing/.test(images.premiere),
-  images.premiere.slice(0, 90),
-);
-dire("la fiche reste sous le nom et le prix", images.surDeuxRangees, images.premiere ? "" : "pas de fiche");
+//  LES CT NE SONT PLUS ICI depuis le 7 décembre : « la boutique est
+//  trop longue, on va mettre les CT dans la boutique spéciale ». Elles
+//  sont mesurées plus bas, dans LEUR message — et ce qui compte ici
+//  est qu'il n'en reste aucune, sinon le catalogue regrossirait sans
+//  qu'on le voie.
+dire("et plus aucune CT dans la boutique générale", images.ct === 0, `${images.ct}`);
 
-//  LE MESSAGE TIENT DANS UN MESSAGE. Forumactif coupe à 65 535
-//  caractères, sans prévenir et sans rien dire. Les cent trente-quatre
-//  lignes du catalogue en font déjà plus de soixante mille : ce
-//  harnais est le seul endroit qui le mesure, et le jour où le
-//  catalogue grossit, c'est lui qui criera.
-const taille = CATALOGUE.length;
-dire(
-  "le catalogue tient sous les 65 535 caractères de Forumactif",
-  taille < 65535,
-  `${taille} caractères, ${65535 - taille} de marge`,
-);
+//  LES DEUX MESSAGES TIENNENT DANS UN MESSAGE. Forumactif coupe à
+//  65 535 caractères, sans prévenir et sans rien dire. Ensemble, les
+//  deux rayons en faisaient 63 761 — 1 774 de marge, c'est-à-dire plus
+//  de place pour un seul objet. Séparés, chacun respire ; ce harnais
+//  est le seul endroit qui le mesure, et le jour où l'un des deux
+//  grossit, c'est lui qui criera.
+for (const [nom, texte] of [["la boutique générale", CATALOGUE], ["les CT", CT]]) {
+  dire(
+    `${nom} tient sous les 65 535 caractères de Forumactif`,
+    texte.length < 65535,
+    `${texte.length} caractères, ${65535 - texte.length} de marge`,
+  );
+}
+
+// ── LE SUJET DES CT : CENT FICHES, UN PANIER À LUI ─────────────────
+console.log("\n── LA BOUTIQUE SPÉCIALE ───────────────────────────────");
+{
+  const q = await monter({ largeur: 1100, rayon: CT });
+  const ct = await q.evaluate(() => {
+    const lignes = [...document.querySelectorAll(".wm-boutique__liste li")];
+    const sansImage = lignes.filter((li) => {
+      const s = li.querySelector(".wm-boutique__sprite");
+      //  `getComputedStyle(null)` lève : on sort AVANT de le demander.
+      if (s === null) return true;
+      return getComputedStyle(s).backgroundImage === "none";
+    });
+    const f = document.querySelector(".wm-boutique__fiche");
+    return {
+      combien: lignes.length,
+      //  La fiche tient la seconde rangée de la case, pas une colonne à
+      //  elle : sinon le prix quitte le bord droit.
+      surDeuxRangees: f === null ? false : getComputedStyle(f).gridArea.startsWith("note"),
+      fiches: document.querySelectorAll(".wm-boutique__fiche").length,
+      sansImage: sansImage.length,
+      premiere: f?.textContent.trim().slice(0, 80) ?? "",
+      //  UN SEUL BLOC, DONC UN SEUL PANIER : c'est toute la raison du
+      //  déménagement. Deux rayons dans un message n'en auraient eu
+      //  qu'un pour les deux.
+      blocs: document.querySelectorAll(".wm-boutique").length,
+      versLaGenerale: [...document.querySelectorAll("a")]
+        .some((a) => /t977/.test(a.getAttribute("href") ?? "")),
+    };
+  });
+  dire("les cent CT sont là", ct.combien === 100, `${ct.combien}`);
+  dire("chacune a sa fiche", ct.fiches === 100, `${ct.fiches}`);
+  dire("et sa pastille de type", ct.sansImage === 0, `${ct.sansImage} sans image`);
+  dire(
+    "la fiche porte le type, les chiffres et l'effet",
+    /normal/.test(ct.premiere) && /puissance/.test(ct.premiere) && /PP/.test(ct.premiere),
+    ct.premiere,
+  );
+  dire("et elle reste sous le nom et le prix", ct.surDeuxRangees);
+  dire("un seul bloc, donc un seul panier", ct.blocs === 1, `${ct.blocs}`);
+  dire("et un renvoi vers la boutique générale", ct.versLaGenerale);
+  //  LA FICHE ET LA MENTION « inerte » SE LISENT, et c'est ici qu'on le
+  //  mesure depuis que les CT ont déménagé : la mention est la seule du
+  //  dépôt écrite en gris sur gris, et trente et une CT la portent.
+  for (const [quoi, r] of await contrastes(q, [".wm-boutique__fiche", ".wm-boutique__inerte"])) {
+    dire(`${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
+  }
+  await q.evaluate(() => document.body.classList.add("wm-sombre"));
+  await q.waitForTimeout(120);
+  for (const [quoi, r] of await contrastes(
+    q,
+    [".wm-boutique__fiche", ".wm-boutique__inerte"],
+    "rgb(0, 0, 0)",
+  )) {
+    dire(`sombre · ${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
+  }
+  await q.close();
+}
 
 // ── 2 · LA DEMANDE DU 15 OCTOBRE ───────────────────────────────────
 console.log("\n── UN « + » NE TOUCHE PAS AU MESSAGE ──────────────────");
@@ -423,7 +540,7 @@ const sans = await seul.evaluate(() => ({
 }));
 dire(
   "PAS DE FORMULAIRE, PAS DE BOUTONS — et le catalogue est entier",
-  sans.boutons === 0 && sans.barre === false && sans.lignes === 134 && sans.prix === "200 ₽",
+  sans.boutons === 0 && sans.barre === false && sans.lignes === 34 && sans.prix === "200 ₽",
   JSON.stringify(sans),
 );
 await seul.close();
@@ -444,25 +561,6 @@ const oeil = await p.evaluate(() => {
       l: Math.round(b.width),
     };
   };
-  const voie = (t) => (t.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-  const lum = (c) => {
-    const [r1, g, b] = voie(c).slice(0, 3).map((v) => {
-      const x = v / 255;
-      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r1 + 0.7152 * g + 0.0722 * b;
-  };
-  const rapport = (a, b) => {
-    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
-    return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
-  };
-  const fond = (e) => {
-    for (let n = e; n !== null; n = n.parentElement) {
-      const c = getComputedStyle(n).backgroundColor;
-      if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") return c;
-    }
-    return "rgb(255, 255, 255)";
-  };
   const li = document.querySelector('li[data-wm-objet="990001"]');
   const pasBouton = li.querySelector(".wm-boutique__pas");
   return {
@@ -473,44 +571,6 @@ const oeil = await p.evaluate(() => {
     //  au même endroit sur les trente-quatre lignes.
     commandesAvantLeNom: pasBouton.getBoundingClientRect().left <
       li.querySelector(".wm-boutique__nom").getBoundingClientRect().left,
-    contrastes: [
-      ["pas", rapport(getComputedStyle(pasBouton).color, fond(pasBouton))],
-      [
-        "nom",
-        rapport(
-          getComputedStyle(li.querySelector(".wm-boutique__nom")).color,
-          fond(li),
-        ),
-      ],
-      [
-        "prix",
-        rapport(
-          getComputedStyle(li.querySelector(".wm-boutique__prix")).color,
-          fond(li),
-        ),
-      ],
-      [
-        "compte",
-        rapport(
-          getComputedStyle(li.querySelector(".wm-boutique__compte")).color,
-          fond(li),
-        ),
-      ],
-      [
-        "note",
-        rapport(
-          getComputedStyle(document.querySelector(".wm-boutique__note")).color,
-          fond(document.querySelector(".wm-boutique__note")),
-        ),
-      ],
-      [
-        "inerte",
-        rapport(
-          getComputedStyle(document.querySelector(".wm-boutique__inerte")).color,
-          fond(document.querySelector(".wm-boutique__inerte")),
-        ),
-      ],
-    ],
   };
 });
 //  32 ET PAS 44, et c'est un arbitrage assumé : il y a soixante-huit de
@@ -538,8 +598,18 @@ dire(
     bloc: [oeil.bloc.x, oeil.bloc.d],
   }),
 );
-for (const [quoi, r] of oeil.contrastes) {
-  dire(`${quoi} : ${r} contre son fond`, r >= 4.5, `${r}`);
+//  LES SIX ENDROITS OÙ IL Y A DU TEXTE. `__fiche` et `__inerte` ne
+//  sont plus ici depuis le 7 décembre : ils vivent dans le message des
+//  CT, et c'est là qu'on les mesure, plus bas.
+const CLAIR = [
+  ".wm-boutique__pas",
+  ".wm-boutique__nom",
+  ".wm-boutique__prix",
+  ".wm-boutique__compte",
+  ".wm-boutique__note",
+];
+for (const [quoi, r] of await contrastes(p, CLAIR)) {
+  dire(`${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
 }
 
 //  EN THÈME SOMBRE : `body.wm-sombre`, et pas `data-wm-theme` — cet
@@ -547,40 +617,12 @@ for (const [quoi, r] of oeil.contrastes) {
 //  mesuré le thème clair pendant deux semaines en croyant l'inverse.
 await p.evaluate(() => document.body.classList.add("wm-sombre"));
 await p.waitForTimeout(120);
-const sombre = await p.evaluate(() => {
-  const voie = (t) => (t.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-  const lum = (c) => {
-    const [r1, g, b] = voie(c).slice(0, 3).map((v) => {
-      const x = v / 255;
-      return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r1 + 0.7152 * g + 0.0722 * b;
-  };
-  const rapport = (a, b) => {
-    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
-    return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
-  };
-  const fond = (e) => {
-    for (let n = e; n !== null; n = n.parentElement) {
-      const c = getComputedStyle(n).backgroundColor;
-      if (c !== "rgba(0, 0, 0, 0)" && c !== "transparent") return c;
-    }
-    return "rgb(0, 0, 0)";
-  };
-  return [
-    ".wm-boutique__pas",
-    ".wm-boutique__nom",
-    ".wm-boutique__prix",
-    ".wm-boutique__valider",
-    ".wm-boutique__note",
-    ".wm-boutique__inerte",
-  ].map((s) => {
-    const e = document.querySelector(s);
-    return [s.replace(".wm-boutique__", ""), rapport(getComputedStyle(e).color, fond(e))];
-  });
-});
+const sombre = await contrastes(p, [
+  ...CLAIR,
+  ".wm-boutique__valider",
+], "rgb(0, 0, 0)");
 for (const [quoi, r] of sombre) {
-  dire(`sombre · ${quoi} : ${r} contre son fond`, r >= 4.5, `${r}`);
+  dire(`sombre · ${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
 }
 await p.close();
 

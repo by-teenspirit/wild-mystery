@@ -1890,6 +1890,48 @@ if trop:
 grosse = max(pages, key=lambda p: len(p.read_text(encoding="utf-8")))
 print(f"   pages : {len(pages)} pages, la plus grosse est {grosse.name} "
       f"({len(grosse.read_text(encoding='utf-8'))} caractères sur {LIMITE})")
+
+#  ── ET CE QUI SE COLLE VRAIMENT, posé le 7 décembre ────────────────
+#
+#  CE QUI MANQUAIT, ET CE QUE ÇA M'A COÛTÉ. Au-dessus, on mesure la
+#  SOURCE commentée. Mais ce qu'on colle n'est pas la source : c'est la
+#  sortie de `outils/a-publier.mjs`, commentaires retirés, qui peut
+#  être 38 000 caractères plus courte. Mesurer la source seule, c'est
+#  mesurer le mauvais fichier — et le 7 décembre j'ai annoncé à
+#  Callista que Forumactif coupait son carnet en lisant 103 932 là où
+#  la copie à coller en fait 65 126.
+#
+#  ET IL Y A DEUX LIMITES. Une page HTML tient dans 128 000
+#  caractères, un gabarit ou un message dans 65 535
+#  (`forumactif/03-js-pages-html-portail.md` §3). Un fichier de
+#  `templates/` prêt à coller — `.a-publier.html`, `.a-coller.min.html`
+#  — est du second genre. C'est cette limite-là qui coupe en silence
+#  les gros messages, et rien ne la vérifiait hors du générateur qui
+#  vient de l'écrire.
+GABARIT = 65535
+prets = [
+    *sorted(Path("pages").glob("*.a-publier.html")),
+    *sorted(Path("templates").glob("*.a-publier.html")),
+    *sorted(Path("templates").glob("*.min.html")),
+]
+gros = []
+for f in prets:
+    n = len(f.read_text(encoding="utf-8"))
+    plafond = LIMITE if f.parts[0] == "pages" else GABARIT
+    if n > plafond:
+        gros.append((str(f), n, plafond))
+for nom, n, plafond in gros:
+    print(f"   {nom} : {n} caractères à coller — le champ en accepte "
+          f"{plafond}, et il coupe sans le dire")
+if gros:
+    sys.exit(1)
+if prets:
+    pire = max(prets, key=lambda f: len(f.read_text(encoding="utf-8"))
+               / (LIMITE if f.parts[0] == "pages" else GABARIT))
+    n = len(pire.read_text(encoding="utf-8"))
+    plafond = LIMITE if pire.parts[0] == "pages" else GABARIT
+    print(f"   à coller : {len(prets)} copies prêtes, la plus serrée est "
+          f"{pire.name} ({n} sur {plafond}, {plafond - n} de marge)")
 PY_TAILLE
   then
     gronde "une page dépasse les 128 000 caractères de l'éditeur Forumactif"

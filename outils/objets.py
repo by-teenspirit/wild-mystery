@@ -17,7 +17,8 @@
 #
 #  Usage :
 #      python3 outils/objets.py --sql        > supabase/seeds/objets.sql
-#      python3 outils/objets.py --forum      le message à coller
+#      python3 outils/objets.py --forum      t977, la boutique générale
+#      python3 outils/objets.py --ct         t72, la boutique spéciale
 #      python3 outils/objets.py --verifier   (garde-fou)
 # ════════════════════════════════════════════════════════════════════
 
@@ -307,6 +308,74 @@ def en_forum(tous: list[dict]) -> str:
                 f'<span class="wm-boutique__prix">{o["prix"]} ₽</span></li>'
             )
         out.append("</ul>")
+    #  ── LES CT ONT DÉMÉNAGÉ, 7 DÉCEMBRE ─────────────────────────────
+    #
+    #  « la boutique est trop longue. on va mettre les CT dans la
+    #  boutique spéciale. » Mesuré : avec elles, le message faisait
+    #  63 761 caractères sur les 65 535 que Forumactif accepte — 1 774
+    #  de marge, c'est-à-dire plus de place pour un seul objet. Sans
+    #  elles il retombe sous les trente mille, et le catalogue peut
+    #  grossir.
+    #
+    #  ELLES PARTENT DANS UN SUJET À ELLES, et c'est ce qui rend la
+    #  chose possible : le module lit UN bloc `.wm-boutique`, donc deux
+    #  rayons dans un même sujet voudraient dire deux paniers. Dans
+    #  DEUX sujets, chacun a le sien, et c'est juste.
+    out.append(
+        '<div class="wm-annonce wm-annonce--centre">'
+        '<h2 class="wm-annonce__titre">Les CT</h2>'
+        '<p class="wm-annonce__texte">Les cent capacités techniques ont leur '
+        "propre comptoir — elles sont trop nombreuses pour tenir ici.</p>"
+        '<p class="wm-annonce__action">'
+        f'<a class="wm-btn" href="{SUJET_DES_CT}">La boutique spéciale</a></p>'
+        "</div>",
+    )
+    out.append(
+        '<p class="wm-boutique__pied"><i>Les prix sont relus par le serveur au moment '
+        "de facturer : ce qui est écrit ici est indicatif, c'est la base qui fait "
+        "foi.</i></p>",
+    )
+    out.append("</div>")
+    return "\n".join(out) + "\n"
+
+
+#  L'adresse du sujet des CT, citée depuis la boutique générale.
+SUJET_DES_CT = "https://mysteryinrhode.forumactif.com/t72-boutique-speciale"
+SUJET_DE_LA_BOUTIQUE = "https://mysteryinrhode.forumactif.com/t977-boutique-de-rhode"
+
+
+def message_des_ct() -> str:
+    """Le premier message de t72, la boutique spéciale.
+
+    POURQUOI UN SUJET À PART, depuis le 7 décembre : « la boutique est
+    trop longue. on va mettre les CT dans la boutique spéciale. » Avec
+    les cent CT, le message de t977 faisait 63 761 caractères sur les
+    65 535 que Forumactif accepte — il ne restait de la place pour
+    aucun objet de plus.
+
+    ET DEUX SUJETS, C'EST DEUX PANIERS. Le module lit UN bloc
+    `.wm-boutique` : deux rayons dans un même message auraient partagé
+    un panier, un bouton et un total. Séparés, chacun a les siens, et
+    la commande d'une CT ne traîne pas une Poké Ball avec elle.
+    """
+    out = [
+        '<div class="wm-boutique">',
+        '<div class="wm-annonce wm-annonce--centre wm-annonce--sable">',
+        '<h2 class="wm-annonce__titre">'
+        '<span class="wm-annonce__soustitre">Le Marché de Rhode</span>'
+        "La Boutique Spéciale</h2>",
+        '<p class="wm-annonce__texte">Les cent capacités techniques de Rhode. '
+        "Les prix sont en Pokédollars.</p>",
+        "</div>",
+        '<div class="wm-annonce">',
+        '<p class="wm-annonce__texte"><b>Pour commander :</b> cliquez sur les <b>+</b> '
+        "pour remplir votre panier, puis sur <b>Commander</b>. Les <b>+</b> ne touchent "
+        "pas à votre texte ; le bouton remplit la réponse rapide — "
+        "<b>rien ne part sans vous</b>, vous pouvez ajouter un mot avant d'envoyer.</p>",
+        '<p class="wm-annonce__texte">Le reste du catalogue — balls, soins, pierres, '
+        f'baies — est à la <a href="{SUJET_DE_LA_BOUTIQUE}">boutique générale</a>.</p>',
+        "</div>",
+    ]
     out.extend(rayon_des_ct())
     out.append(
         '<p class="wm-boutique__pied"><i>Les prix sont relus par le serveur au moment '
@@ -318,12 +387,7 @@ def en_forum(tous: list[dict]) -> str:
 
 
 def rayon_des_ct():
-    """Le rayon des cent CT, pour le même message.
-
-    POURQUOI ICI, ET PAS DANS UN SECOND MESSAGE : « faut pouvoir aussi
-    acheter les CT dans la boutique », et la boutique est un sujet. Deux
-    messages voudraient dire deux paniers, deux boutons « Commander » et
-    deux totaux — le module lit UN bloc `.wm-boutique`.
+    """Les cent CT, en cases de catalogue.
 
     LES IDENTIFIANTS VIENNENT DE `data/ct.json`, par la même règle que
     le reste du catalogue : 992000 + le numéro, et `outils/ct.py` sème
@@ -412,6 +476,8 @@ def main() -> int:
         print(en_sql(objets), end="")
     elif "--forum" in sys.argv:
         print(en_forum(objets), end="")
+    elif "--ct" in sys.argv:
+        print(message_des_ct(), end="")
     elif "--verifier" in sys.argv:
         if not SEED.exists():
             print(f"{SEED} manque — lance « python3 outils/objets.py --sql > {SEED} »", file=sys.stderr)

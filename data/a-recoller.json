@@ -1,261 +1,597 @@
 {
-  "_": "CE QUI SE COLLE À LA MAIN SUR LE FORUM. Chaque entrée note le fichier généré, l'endroit où il va, et l'EMPREINTE DE CE QUI A ÉTÉ COLLÉ la dernière fois. `outils/recoller.py` compare cette empreinte à celle du fichier d'aujourd'hui : s'il a changé depuis, le forum est en retard.",
-  "_pourquoi": "Écrit le 10 novembre 2026, après avoir trouvé sur la page d'accueil un bloc de repli de deux générations de retard — les sept anciens liens, pas de bloc des annexes, et la puce encore en ligature Material Symbols, donc « visibilityContexte » en clair si la police ne charge pas. Le correctif était dans le générateur depuis des semaines. Entre le dépôt et le forum il y a un copier-coller, et un copier-coller ne laisse aucune trace : rien ne pouvait le dire.",
-  "_empreinte_nulle": "`empreinte: null` veut dire JAMAIS CONFIRMÉ, et pas « à jour ». C'est l'état de départ, et il est exact : on ignorait vraiment ce que le forum portait. Après un collage : python3 outils/recoller.py --pose <clé>",
-  "colles": {
-    "accueil": {
-      "quoi": "Le bloc de repli de la page d'accueil",
-      "ou": "https://mysteryinrhode.forumactif.com/ — message d'accueil, en mode HTML",
-      "fichier": "pages/accueil-repli.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : « Petites annonces » devient « Répertoire des personnages », sans adresse tant que la page n'existe pas. À recoller."
-    },
-    "champions-1-postes": {
-      "quoi": "Les Champions · les onze postes",
-      "ou": "https://mysteryinrhode.forumactif.com/t1002-les-champions (1er message)",
-      "fichier": "templates/champions-1-postes.min.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : le message était écrit à la main. Un <br> de l'éditeur traînait entre chaque poste, et sur l'Arène Acier l'état s'était collé au palier — « PALIER 2POSTE VACANT ». Il est généré depuis ce jour."
-    },
-    "champions-2-lexique": {
-      "quoi": "Les Champions · le lexique, sur deux colonnes",
-      "ou": "https://mysteryinrhode.forumactif.com/t1002-les-champions (2e message)",
-      "fichier": "templates/champions-2-lexique.min.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : une seule colonne, et les quatre champs en prose — « Tranche d'âge : Entre 20 et 30 ans. » L'étiquette et la valeur avaient le même poids, donc aucune hiérarchie."
-    },
-    "annexe-par-ou-commencer": {
-      "quoi": "Annexe 01 · Par où commencer",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-par-ou-commencer.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-contexte": {
-      "quoi": "Annexe 02 · Le contexte",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-contexte.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-reglement": {
-      "quoi": "Annexe 03 · Le règlement",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-reglement.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-guide-du-dresseur": {
-      "quoi": "Annexe 08 · Progresser dans Rhode",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-guide-du-dresseur.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-la-region-et-ses-zones": {
-      "quoi": "Annexe 04 · La région et ses zones",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-la-region-et-ses-zones.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-arenes-colosseums-ligues": {
-      "quoi": "Annexe 13 · Arènes, colosseums et Ligue",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-arenes-colosseums-ligues.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : les trois obscurs, les paddings refaits, les textes repris du forum, et une DESCRIPTION EN LOREM sous chaque arène — posée pour voir l'emplacement, à remplacer avant de coller pour de bon. À recoller. 18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-groupes": {
-      "quoi": "Annexe 05 · Les groupes",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-groupes.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-credits": {
-      "quoi": "Annexe 15 · Les crédits",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-credits.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : la page passe à DEUX ONGLETS — « Les crédits » et « Les versions du forum », sept habillages et quatorze bannières relevés du sujet t41. À recoller. 18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-staff": {
-      "quoi": "Annexe 14 · Le staff",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-staff.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-celebrites-de-rhode": {
-      "quoi": "Annexe 06 · Personnages jouables, champions & célébrités",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-celebrites-de-rhode.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-monnaie-et-missions": {
-      "quoi": "Annexe 09 · Monnaie et marché",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-monnaie-et-missions.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-combat-et-progression": {
-      "quoi": "Annexe 10 · Combattre et s'entraîner",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-combat-et-progression.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "annexe-organisations-et-pokemon-obscurs": {
-      "quoi": "Annexe 07 · Organisations et Pokémon Obscurs",
-      "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
-      "fichier": "pages/annexe-organisations-et-pokemon-obscurs.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "12 nov. 2026 : la page était encore le gabarit générique — « Le premier bloc », « Deux cartes côte à côte ». Elle porte maintenant ses trois onglets (La Team Ombre, Les Pokémon Obscurs, Les Allégeances) et leurs quatorze sections, corps en lorem ipsum en attendant le texte. À recoller. 18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
-    },
-    "defi-t100-ligue-inscription": {
-      "quoi": "Ligue · l'inscription",
-      "ou": "https://mysteryinrhode.forumactif.com/t100-presentation-de-la-ligue (3ᵉ message)",
-      "fichier": "templates/defier/t100-ligue-inscription.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t100-ligue-les-equipes": {
-      "quoi": "Ligue · les cinq équipes",
-      "ou": "https://mysteryinrhode.forumactif.com/t100-presentation-de-la-ligue (2ᵉ message)",
-      "fichier": "templates/defier/t100-ligue-les-equipes.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t60-feu": {
-      "quoi": "Défier le champion · Arène Feu",
-      "ou": "https://mysteryinrhode.forumactif.com/t60",
-      "fichier": "templates/defier/t60-feu.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t62-plante": {
-      "quoi": "Défier le champion · Arène Plante",
-      "ou": "https://mysteryinrhode.forumactif.com/t62",
-      "fichier": "templates/defier/t62-plante.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t63-eau": {
-      "quoi": "Défier le champion · Arène Eau",
-      "ou": "https://mysteryinrhode.forumactif.com/t63",
-      "fichier": "templates/defier/t63-eau.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t64-spectre": {
-      "quoi": "Défier le champion · Colosseum de Phenacit",
-      "ou": "https://mysteryinrhode.forumactif.com/t64",
-      "fichier": "templates/defier/t64-spectre.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t65-dragon": {
-      "quoi": "Défier le champion · Colosseum de Titanite",
-      "ou": "https://mysteryinrhode.forumactif.com/t65",
-      "fichier": "templates/defier/t65-dragon.min.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
-    },
-    "defi-t66-vol": {
-      "quoi": "Défier le champion · Arène Vol",
-      "ou": "https://mysteryinrhode.forumactif.com/t66",
-      "fichier": "templates/defier/t66-vol.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t67-roche": {
-      "quoi": "Défier le champion · Arène Roche",
-      "ou": "https://mysteryinrhode.forumactif.com/t67",
-      "fichier": "templates/defier/t67-roche.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t68-acier": {
-      "quoi": "Défier le champion · Arène Acier",
-      "ou": "https://mysteryinrhode.forumactif.com/t68",
-      "fichier": "templates/defier/t68-acier.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "defi-t69-electrik": {
-      "quoi": "Défier le champion · Colosseum de Targare",
-      "ou": "https://mysteryinrhode.forumactif.com/t69",
-      "fichier": "templates/defier/t69-electrik.min.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
-    },
-    "defi-t70-tenebres": {
-      "quoi": "Défier le champion · Arène Ténèbres",
-      "ou": "https://mysteryinrhode.forumactif.com/t70",
-      "fichier": "templates/defier/t70-tenebres.min.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
-    },
-    "defi-t91-fee": {
-      "quoi": "Défier le champion · Colosseum de Rhode",
-      "ou": "https://mysteryinrhode.forumactif.com/t91",
-      "fichier": "templates/defier/t91-fee.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "carte-de-test": {
-      "quoi": "La carte dresseur du Compte de test",
-      "ou": "https://mysteryinrhode.forumactif.com/ (sujet de carte du compte de test)",
-      "fichier": "templates/carte-dresseur.compte-de-test.min.html",
-      "empreinte": null,
-      "le": null
-    },
-    "repertoire": {
-      "quoi": "Le répertoire des personnages",
-      "ou": "Panneau d'administration > Modules > HTML & JAVASCRIPT > Gestion des pages HTML > Créer, en MODE AVANCÉ, « Utiliser le header et le footer du forum » = NON",
-      "fichier": "pages/repertoire-des-personnages.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "12 nov. 2026 : page neuve, jamais collée. Une fois créée, reporter son adresse dans data/navigation.json (barre latérale) et data/accueil.json (liens rapides) — les deux entrées « Répertoire des personnages » y attendent sans adresse et s'affichent en gris."
-    },
-    "annexe-trouver-et-capturer": {
-      "quoi": "Annexe 11 · Trouver et capturer",
-      "ou": "Modules > HTML & JAVASCRIPT > Gestion des pages HTML — page À CRÉER, en mode avancé, en-tête et pied du forum sur NON",
-      "fichier": "pages/annexe-trouver-et-capturer.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : page neuve, jamais créée. Une fois créée, reporter son adresse dans data/annexes.json — /h14 et /h15 sont déjà pris par le répertoire des personnages et le carnet de bord."
-    },
-    "annexe-elever-ses-pokemon": {
-      "quoi": "Annexe 12 · Élever ses Pokémon",
-      "ou": "Modules > HTML & JAVASCRIPT > Gestion des pages HTML — page À CRÉER, en mode avancé, en-tête et pied du forum sur NON",
-      "fichier": "pages/annexe-elever-ses-pokemon.html",
-      "empreinte": null,
-      "le": null,
-      "constat": "18 nov. 2026 : page neuve, jamais créée. Une fois créée, reporter son adresse dans data/annexes.json — /h14 et /h15 sont déjà pris par le répertoire des personnages et le carnet de bord."
-    }
+ "_": "CE QUI SE COLLE À LA MAIN SUR LE FORUM. Chaque entrée note le fichier généré, l'endroit où il va, et l'EMPREINTE DE CE QUI A ÉTÉ COLLÉ la dernière fois. `outils/recoller.py` compare cette empreinte à celle du fichier d'aujourd'hui : s'il a changé depuis, le forum est en retard.",
+ "_pourquoi": "Écrit le 10 novembre 2026, après avoir trouvé sur la page d'accueil un bloc de repli de deux générations de retard — les sept anciens liens, pas de bloc des annexes, et la puce encore en ligature Material Symbols, donc « visibilityContexte » en clair si la police ne charge pas. Le correctif était dans le générateur depuis des semaines. Entre le dépôt et le forum il y a un copier-coller, et un copier-coller ne laisse aucune trace : rien ne pouvait le dire.",
+ "_empreinte_nulle": "`empreinte: null` veut dire JAMAIS CONFIRMÉ, et pas « à jour ». C'est l'état de départ, et il est exact : on ignorait vraiment ce que le forum portait. Après un collage : python3 outils/recoller.py --pose <clé>",
+ "colles": {
+  "accueil": {
+   "quoi": "Le bloc de repli de la page d'accueil",
+   "ou": "https://mysteryinrhode.forumactif.com/ — message d'accueil, en mode HTML",
+   "fichier": "pages/accueil-repli.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : « Petites annonces » devient « Répertoire des personnages », sans adresse tant que la page n'existe pas. À recoller."
   },
-  "_constat": "Un `constat` est une mesure prise À LA MAIN sur le forum, un jour donné. L'outil ne lit pas le forum ; quand quelqu'un l'a fait pour lui, ça se note ici, sinon l'observation meurt dans une conversation."
+  "champions-1-postes": {
+   "quoi": "Les Champions · les onze postes",
+   "ou": "https://mysteryinrhode.forumactif.com/t1002-les-champions (1er message)",
+   "fichier": "templates/champions-1-postes.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : le message était écrit à la main. Un <br> de l'éditeur traînait entre chaque poste, et sur l'Arène Acier l'état s'était collé au palier — « PALIER 2POSTE VACANT ». Il est généré depuis ce jour."
+  },
+  "champions-2-lexique": {
+   "quoi": "Les Champions · le lexique, sur deux colonnes",
+   "ou": "https://mysteryinrhode.forumactif.com/t1002-les-champions (2e message)",
+   "fichier": "templates/champions-2-lexique.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : une seule colonne, et les quatre champs en prose — « Tranche d'âge : Entre 20 et 30 ans. » L'étiquette et la valeur avaient le même poids, donc aucune hiérarchie."
+  },
+  "annexe-par-ou-commencer": {
+   "quoi": "Annexe 01 · Par où commencer",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-par-ou-commencer.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-contexte": {
+   "quoi": "Annexe 02 · Le contexte",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-contexte.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-reglement": {
+   "quoi": "Annexe 03 · Le règlement",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-reglement.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-guide-du-dresseur": {
+   "quoi": "Annexe 08 · Progresser dans Rhode",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-guide-du-dresseur.a-publier.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-la-region-et-ses-zones": {
+   "quoi": "Annexe 04 · La région et ses zones",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-la-region-et-ses-zones.a-publier.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-arenes-colosseums-ligues": {
+   "quoi": "Annexe 13 · Arènes, colosseums et Ligue",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-arenes-colosseums-ligues.a-publier.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : les trois obscurs, les paddings refaits, les textes repris du forum, et une DESCRIPTION EN LOREM sous chaque arène — posée pour voir l'emplacement, à remplacer avant de coller pour de bon. À recoller. 18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-groupes": {
+   "quoi": "Annexe 05 · Les groupes",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-groupes.a-publier.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-credits": {
+   "quoi": "Annexe 15 · Les crédits",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-credits.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : la page passe à DEUX ONGLETS — « Les crédits » et « Les versions du forum », sept habillages et quatorze bannières relevés du sujet t41. À recoller. 18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-staff": {
+   "quoi": "Annexe 14 · Le staff",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-staff.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-celebrites-de-rhode": {
+   "quoi": "Annexe 06 · Personnages jouables, champions & célébrités",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-celebrites-de-rhode.a-publier.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-monnaie-et-missions": {
+   "quoi": "Annexe 09 · Monnaie et marché",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-monnaie-et-missions.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-combat-et-progression": {
+   "quoi": "Annexe 10 · Combattre et s'entraîner",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-combat-et-progression.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "annexe-organisations-et-pokemon-obscurs": {
+   "quoi": "Annexe 07 · Organisations et Pokémon Obscurs",
+   "ou": "https://mysteryinrhode.forumactif.com/h?-annexe (page HTML du panneau d'administration)",
+   "fichier": "pages/annexe-organisations-et-pokemon-obscurs.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "12 nov. 2026 : la page était encore le gabarit générique — « Le premier bloc », « Deux cartes côte à côte ». Elle porte maintenant ses trois onglets (La Team Ombre, Les Pokémon Obscurs, Les Allégeances) et leurs quatorze sections, corps en lorem ipsum en attendant le texte. À recoller. 18 nov. 2026 : les annexes sont rangées en quatre sections et renumérotées — le surtitre de chaque page porte son numéro, et le sommaire est servi par le script. À recoller, les quinze."
+  },
+  "defi-t100-ligue-inscription": {
+   "quoi": "Ligue · l'inscription",
+   "ou": "https://mysteryinrhode.forumactif.com/t100-presentation-de-la-ligue (3ᵉ message)",
+   "fichier": "templates/defier/t100-ligue-inscription.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t100-ligue-les-equipes": {
+   "quoi": "Ligue · les cinq équipes",
+   "ou": "https://mysteryinrhode.forumactif.com/t100-presentation-de-la-ligue (2ᵉ message)",
+   "fichier": "templates/defier/t100-ligue-les-equipes.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t60-feu": {
+   "quoi": "Défier le champion · Arène Feu",
+   "ou": "https://mysteryinrhode.forumactif.com/t60",
+   "fichier": "templates/defier/t60-feu.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t62-plante": {
+   "quoi": "Défier le champion · Arène Plante",
+   "ou": "https://mysteryinrhode.forumactif.com/t62",
+   "fichier": "templates/defier/t62-plante.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t63-eau": {
+   "quoi": "Défier le champion · Arène Eau",
+   "ou": "https://mysteryinrhode.forumactif.com/t63",
+   "fichier": "templates/defier/t63-eau.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t64-spectre": {
+   "quoi": "Défier le champion · Colosseum de Phenacit",
+   "ou": "https://mysteryinrhode.forumactif.com/t64",
+   "fichier": "templates/defier/t64-spectre.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t65-dragon": {
+   "quoi": "Défier le champion · Colosseum de Titanite",
+   "ou": "https://mysteryinrhode.forumactif.com/t65",
+   "fichier": "templates/defier/t65-dragon.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
+  },
+  "defi-t66-vol": {
+   "quoi": "Défier le champion · Arène Vol",
+   "ou": "https://mysteryinrhode.forumactif.com/t66",
+   "fichier": "templates/defier/t66-vol.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t67-roche": {
+   "quoi": "Défier le champion · Arène Roche",
+   "ou": "https://mysteryinrhode.forumactif.com/t67",
+   "fichier": "templates/defier/t67-roche.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t68-acier": {
+   "quoi": "Défier le champion · Arène Acier",
+   "ou": "https://mysteryinrhode.forumactif.com/t68",
+   "fichier": "templates/defier/t68-acier.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "defi-t69-electrik": {
+   "quoi": "Défier le champion · Colosseum de Targare",
+   "ou": "https://mysteryinrhode.forumactif.com/t69",
+   "fichier": "templates/defier/t69-electrik.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
+  },
+  "defi-t70-tenebres": {
+   "quoi": "Défier le champion · Arène Ténèbres",
+   "ou": "https://mysteryinrhode.forumactif.com/t70",
+   "fichier": "templates/defier/t70-tenebres.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
+  },
+  "defi-t91-fee": {
+   "quoi": "Défier le champion · Colosseum de Rhode",
+   "ou": "https://mysteryinrhode.forumactif.com/t91",
+   "fichier": "templates/defier/t91-fee.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "carte-de-test": {
+   "quoi": "La carte dresseur du Compte de test",
+   "ou": "https://mysteryinrhode.forumactif.com/ (sujet de carte du compte de test)",
+   "fichier": "templates/carte-dresseur.compte-de-test.min.html",
+   "empreinte": null,
+   "le": null
+  },
+  "repertoire": {
+   "quoi": "Le répertoire des personnages",
+   "ou": "Panneau d'administration > Modules > HTML & JAVASCRIPT > Gestion des pages HTML > Créer, en MODE AVANCÉ, « Utiliser le header et le footer du forum » = NON",
+   "fichier": "pages/repertoire-des-personnages.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "12 nov. 2026 : page neuve, jamais collée. Une fois créée, reporter son adresse dans data/navigation.json (barre latérale) et data/accueil.json (liens rapides) — les deux entrées « Répertoire des personnages » y attendent sans adresse et s'affichent en gris."
+  },
+  "annexe-trouver-et-capturer": {
+   "quoi": "Annexe 11 · Trouver et capturer",
+   "ou": "Modules > HTML & JAVASCRIPT > Gestion des pages HTML — page À CRÉER, en mode avancé, en-tête et pied du forum sur NON",
+   "fichier": "pages/annexe-trouver-et-capturer.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : page neuve, jamais créée. Une fois créée, reporter son adresse dans data/annexes.json — /h14 et /h15 sont déjà pris par le répertoire des personnages et le carnet de bord."
+  },
+  "annexe-elever-ses-pokemon": {
+   "quoi": "Annexe 12 · Élever ses Pokémon",
+   "ou": "Modules > HTML & JAVASCRIPT > Gestion des pages HTML — page À CRÉER, en mode avancé, en-tête et pied du forum sur NON",
+   "fichier": "pages/annexe-elever-ses-pokemon.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "18 nov. 2026 : page neuve, jamais créée. Une fois créée, reporter son adresse dans data/annexes.json — /h14 et /h15 sont déjà pris par le répertoire des personnages et le carnet de bord."
+  },
+  "carnet": {
+   "quoi": "Le carnet de bord",
+   "ou": "https://mysteryinrhode.forumactif.com/h17-mon-carnet — Panneau d'administration › Modules › HTML & JAVASCRIPT › Pages HTML",
+   "fichier": "pages/carnet.a-publier.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : j'avais écrit un numéro de page qui n'existe pas, et le garde-fou l'a attrapé. Le registre du dépôt dit h17 pour le carnet et h16 pour le répertoire. Jamais confirmé en ligne."
+  },
+  "composants": {
+   "quoi": "La page des composants (référence interne)",
+   "ou": "Panneau d'administration › Modules › HTML & JAVASCRIPT › Pages HTML",
+   "fichier": "pages/composants.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "arbre-des-paliers": {
+   "quoi": "L'arbre des paliers",
+   "ou": "Panneau d'administration › Modules › HTML & JAVASCRIPT › Pages HTML",
+   "fichier": "pages/arbre-des-paliers.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "demandes": {
+   "quoi": "Demandes",
+   "ou": "https://mysteryinrhode.forumactif.com/t995-demandes (1er message)",
+   "fichier": "templates/demandes.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "faq": {
+   "quoi": "FAQ & Suggestions",
+   "ou": "https://mysteryinrhode.forumactif.com/t997-faq-suggestions (1er message)",
+   "fichier": "templates/faq-suggestions.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "boutique": {
+   "quoi": "La boutique de Rhode",
+   "ou": "https://mysteryinrhode.forumactif.com/t977-boutique-de-rhode (1er message)",
+   "fichier": "templates/boutique-de-rhode.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "pension": {
+   "quoi": "Pension d'Aulne",
+   "ou": "https://mysteryinrhode.forumactif.com/t1028-pension-d-aulne (1er message)",
+   "fichier": "templates/pension-d-aulne.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "fossile": {
+   "quoi": "Ramener un fossile à la vie",
+   "ou": "https://mysteryinrhode.forumactif.com/t99-ramener-un-fossile-a-la-vie (1er message)",
+   "fichier": "templates/ramener-un-fossile.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "valider": {
+   "quoi": "Valider un membre",
+   "ou": "https://mysteryinrhode.forumactif.com/t96 (1er message)",
+   "fichier": "templates/valider-un-membre.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "navigation": {
+   "quoi": "Navigation, architecture et annexes",
+   "ou": "https://mysteryinrhode.forumactif.com/t1019 (1er message)",
+   "fichier": "templates/navigation-du-forum.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "panneau-staff": {
+   "quoi": "Le panneau du staff",
+   "ou": "https://mysteryinrhode.forumactif.com/ — Panneau d'administration › Modules › HTML & JAVASCRIPT › Pages HTML",
+   "fichier": "templates/panneau-staff.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "petites-annonces": {
+   "quoi": "Petites annonces",
+   "ou": "https://mysteryinrhode.forumactif.com/ (1er message du sujet)",
+   "fichier": "templates/petites-annonces.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "carte-dresseur": {
+   "quoi": "La Trainer Card",
+   "ou": "Le gabarit du sujet de carte dresseur",
+   "fichier": "templates/carte-dresseur.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "presentations": {
+   "quoi": "Informations sur les présentations",
+   "ou": "Le sujet des présentations (1er message)",
+   "fichier": "templates/informations-sur-les-presentations.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "aide-a-la-creation": {
+   "quoi": "Aide à la création",
+   "ou": "Le sujet d'aide à la création (1er message)",
+   "fichier": "templates/aide-a-la-creation.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "annonce-du-staff": {
+   "quoi": "Annonce du staff",
+   "ou": "Le gabarit d'annonce",
+   "fichier": "templates/annonce-du-staff.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "contexte-ailleurs": {
+   "quoi": "Le contexte, version courte",
+   "ou": "Les forums de partenariat",
+   "fichier": "templates/contexte-ailleurs.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "demande-d-aide": {
+   "quoi": "Demande d'aide",
+   "ou": "Le gabarit de demande d'aide",
+   "fichier": "templates/demande-d-aide.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "demande-de-partenariat": {
+   "quoi": "Demande de partenariat",
+   "ou": "Le gabarit de demande de partenariat",
+   "fichier": "templates/demande-de-partenariat.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "devenir-partenaires": {
+   "quoi": "Devenir partenaires",
+   "ou": "Le sujet de partenariat (1er message)",
+   "fichier": "templates/devenir-partenaires.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "obscurs": {
+   "quoi": "Les deux infobulles des pokémon obscurs",
+   "ou": "L'annexe des organisations",
+   "fichier": "templates/obscurs-deux-infobulles.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "ids-especes-1": {
+   "quoi": "Les identifiants des espèces · 1 sur 4",
+   "ou": "Le sujet de référence du staff",
+   "fichier": "templates/ids-des-especes-1.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "ids-especes-2": {
+   "quoi": "Les identifiants des espèces · 2 sur 4",
+   "ou": "Le sujet de référence du staff",
+   "fichier": "templates/ids-des-especes-2.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "ids-especes-3": {
+   "quoi": "Les identifiants des espèces · 3 sur 4",
+   "ou": "Le sujet de référence du staff",
+   "fichier": "templates/ids-des-especes-3.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "ids-especes-4": {
+   "quoi": "Les identifiants des espèces · 4 sur 4",
+   "ou": "Le sujet de référence du staff",
+   "fichier": "templates/ids-des-especes-4.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "ids-talents": {
+   "quoi": "Les identifiants des talents",
+   "ou": "Le sujet de référence du staff",
+   "fichier": "templates/ids-des-talents.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-979": {
+   "quoi": "Détente · Le pokédex alphabétique",
+   "ou": "https://mysteryinrhode.forumactif.com/t979-le-pokedex-alphabetique (1er message)",
+   "fichier": "templates/detente/979-le-pokedex-alphabetique.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-980": {
+   "quoi": "Détente · ... Je te choisis !",
+   "ou": "https://mysteryinrhode.forumactif.com/t980-je-te-choisis (1er message)",
+   "fichier": "templates/detente/980-je-te-choisis.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-981": {
+   "quoi": "Détente · Tu préfères ?",
+   "ou": "https://mysteryinrhode.forumactif.com/t981-tu-preferes (1er message)",
+   "fichier": "templates/detente/981-tu-preferes.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-982": {
+   "quoi": "Détente · Les colocataires",
+   "ou": "https://mysteryinrhode.forumactif.com/t982-les-colocataires (1er message)",
+   "fichier": "templates/detente/982-les-colocataires.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-983": {
+   "quoi": "Détente · L'humeur du moment",
+   "ou": "https://mysteryinrhode.forumactif.com/t983-l-humeur-du-moment (1er message)",
+   "fichier": "templates/detente/983-l-humeur-du-moment.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-984": {
+   "quoi": "Détente · Le dernier mot",
+   "ou": "https://mysteryinrhode.forumactif.com/t984-le-dernier-mot (1er message)",
+   "fichier": "templates/detente/984-le-dernier-mot.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-985": {
+   "quoi": "Détente · Tu gardes ou tu relâches ?",
+   "ou": "https://mysteryinrhode.forumactif.com/t985-tu-gardes-ou-tu-relaches (1er message)",
+   "fichier": "templates/detente/985-tu-gardes-ou-tu-relaches.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-986": {
+   "quoi": "Détente · Une baie à dix",
+   "ou": "https://mysteryinrhode.forumactif.com/t986-une-baie-a-dix (1er message)",
+   "fichier": "templates/detente/986-une-baie-a-dix.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-987": {
+   "quoi": "Détente · Poster sa galerie",
+   "ou": "https://mysteryinrhode.forumactif.com/t987-poster-sa-galerie (1er message)",
+   "fichier": "templates/detente/987-poster-sa-galerie.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-988": {
+   "quoi": "Détente · Cadeaux aux membres",
+   "ou": "https://mysteryinrhode.forumactif.com/t988-cadeaux-aux-membres (1er message)",
+   "fichier": "templates/detente/988-cadeaux-aux-membres.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-989": {
+   "quoi": "Détente · Les commandes",
+   "ou": "https://mysteryinrhode.forumactif.com/t989-les-commandes (1er message)",
+   "fichier": "templates/detente/989-les-commandes.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-990": {
+   "quoi": "Détente · Le centre pokemon",
+   "ou": "https://mysteryinrhode.forumactif.com/t990-le-centre-pokemon (1er message)",
+   "fichier": "templates/detente/990-le-centre-pokemon.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-991": {
+   "quoi": "Détente · Qu'est-ce que t'as regardé en dernier ?",
+   "ou": "https://mysteryinrhode.forumactif.com/t991-qu-est-ce-que-t-as-regarde-en-dernier (1er message)",
+   "fichier": "templates/detente/991-qu-est-ce-que-t-as-regarde-en-dernier.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-992": {
+   "quoi": "Détente · Les images du quotidien",
+   "ou": "https://mysteryinrhode.forumactif.com/t992-les-images-du-quotidien (1er message)",
+   "fichier": "templates/detente/992-les-images-du-quotidien.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-993": {
+   "quoi": "Détente · Douces symphonies",
+   "ou": "https://mysteryinrhode.forumactif.com/t993-douces-symphonies (1er message)",
+   "fichier": "templates/detente/993-douces-symphonies.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  },
+  "detente-994": {
+   "quoi": "Détente · L'univers pokemon",
+   "ou": "https://mysteryinrhode.forumactif.com/t994-l-univers-pokemon (1er message)",
+   "fichier": "templates/detente/994-l-univers-pokemon.a-coller.min.html",
+   "empreinte": null,
+   "le": null,
+   "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
+  }
+ },
+ "_constat": "Un `constat` est une mesure prise À LA MAIN sur le forum, un jour donné. L'outil ne lit pas le forum ; quand quelqu'un l'a fait pour lui, ça se note ici, sinon l'observation meurt dans une conversation."
 }

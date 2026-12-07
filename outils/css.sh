@@ -16,9 +16,30 @@
 #  feuille 05 doit pouvoir corriger une règle de 02 sans surenchérir en
 #  sélecteurs, et c'est le tri qui le permet.
 #
-#  AUCUNE MINIFICATION. Le fichier est servi par jsDelivr, qui le
-#  compresse en gzip de toute façon ; et un CSS lisible en production
-#  est un CSS qu'on peut déboguer depuis le navigateur d'un joueur.
+#  AUCUNE MINIFICATION, MAIS PLUS DE PROSE — 7 décembre 2026.
+#
+#  La règle d'origine disait « le fichier est servi par jsDelivr, qui le
+#  compresse en gzip de toute façon ». Mesuré le 4 décembre, ce n'était
+#  plus vrai de la moitié qui compte :
+#
+#      tel quel              2 022 645 octets, 633 230 en gzip
+#      sans les commentaires   929 942 octets, 194 357 en gzip
+#
+#  QUATRE CENT TRENTE-NEUF KILO-OCTETS DE MOINS par chargement à froid,
+#  trois fois et demie plus petit — et GitHub Pages pose `max-age=600`,
+#  donc chaque visiteur le reprend toutes les dix minutes. Les
+#  commentaires de ce dépôt sont longs par choix, et c'est un bon
+#  choix ; ils n'ont simplement rien à faire chez le joueur.
+#
+#  LA SECONDE MOITIÉ DE LA RÈGLE TIENT TOUJOURS, et c'est pour ça qu'on
+#  ne minifie pas : les sélecteurs, les retours à la ligne et
+#  l'indentation ne bougent pas. Le CSS servi se lit et se débogue
+#  depuis le navigateur d'un joueur exactement comme avant — on y perd
+#  la prose, pas la forme.
+#
+#  ET LES COMMENTAIRES RESTENT DANS LES SOURCES. C'est là qu'on les
+#  écrit, c'est là qu'on les relit, et le fichier assemblé n'est lu par
+#  personne — son propre en-tête dit « NE PAS MODIFIER À LA MAIN ».
 #
 #  Usage :  bash outils/css.sh [sortie]
 #           (css/wild-mystery.css par défaut ; le garde-fou lui passe un
@@ -80,7 +101,46 @@ fi
   echo ""
 
   for f in "${FEUILLES[@]}"; do
-    cat "$f"
+    #  ── LA PROSE RESTE DANS LA SOURCE ────────────────────────────────
+    #
+    #  `awk` plutôt que `sed` : un commentaire CSS s'étend sur
+    #  plusieurs lignes, et `sed` travaille ligne par ligne. On suit
+    #  donc l'état « dans un commentaire », et on garde ce qui suit
+    #  `*/` sur la même ligne — une règle écrite derrière la fermeture
+    #  serait sinon perdue en silence.
+    #
+    #  IL N'Y A PAS DE `/*` DANS UNE CHAÎNE ICI : le seul endroit où ça
+    #  pourrait arriver est une `url("…")`, et `outils/garde-fou.sh`
+    #  refuse déjà les adresses dans les feuilles. Les `data:` en
+    #  base64 n'en contiennent pas non plus — l'alphabet base64 n'a ni
+    #  barre oblique suivie d'étoile, l'étoile n'en faisant pas partie.
+    awk '
+      BEGIN { dedans = 0 }
+      {
+        ligne = ""
+        reste = $0
+        while (length(reste) > 0) {
+          if (dedans) {
+            i = index(reste, "*/")
+            if (i == 0) { reste = ""; break }
+            reste = substr(reste, i + 2)
+            dedans = 0
+          } else {
+            i = index(reste, "/*")
+            if (i == 0) { ligne = ligne reste; reste = ""; break }
+            ligne = ligne substr(reste, 1, i - 1)
+            reste = substr(reste, i + 2)
+            dedans = 1
+          }
+        }
+        #  Une ligne qui ne portait QUE du commentaire disparaît ; une
+        #  ligne devenue vide par la découpe aussi. Les lignes vides
+        #  d’origine, elles, sont gardées : elles aèrent les règles.
+        if (dedans == 0 && ligne ~ /^[ \t]*$/ && $0 !~ /^[ \t]*$/) next
+        if (dedans == 1 && ligne ~ /^[ \t]*$/) next
+        print ligne
+      }
+    ' "$f" | cat -s
     echo ""
   done
 } > "$SORTIE"
