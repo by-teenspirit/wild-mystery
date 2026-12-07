@@ -32,6 +32,29 @@
      touche pas aux prix. Mets le même nombre aux deux endroits, et
      le même que celui que tu passeras à `ouvrir_une_pension`.
 
+     ── CE QUI A CHANGÉ LE 7 DÉCEMBRE ───────────────────────────────
+
+     « Le Maître du Jeu doit passer dans la Pension d'Aulne juste après
+     le message d'un joueur simplement pour l'informer que sa demande a
+     bien été prise en compte. Mais la pension l'accepte toute seule. »
+
+     DEUX PHRASES SONT DEVENUES FAUSSES, et elles sont corrigées :
+     « le staff s'occupe du reste » et « le staff calcule les niveaux
+     gagnés ». Le staff ne fait rien ici : la base dépose, compte et
+     rend, et le Maître du Jeu accuse réception dans le passage de
+     relève qui suit — pas au suivant.
+
+     ET LES DEUX FORMULAIRES PORTENT LEUR BLOC D'ACTION. Sans bloc,
+     rien ne se passait : la relève ne voyait aucune action à mener.
+     C'était le vrai défaut — pas le message manquant, mais toute la
+     chaîne.
+
+       · `[[WM-ACTION:confier:1]]`, où 1 est la CASE D'ÉQUIPE, de 1 à
+         6. C'est ce que le joueur a cliqué, et c'est la base qui
+         résout quel Pokémon s'y trouve.
+       · `[[WM-ACTION:reprendre]]`, sans argument : c'est le plus
+         ancien séjour en cours du joueur DANS CE SUJET qui est repris.
+
      ── ET CE QU'IL FAUT FAIRE EN BASE ──────────────────────────────
 
      Ce sujet ne devient une pension que quand il est DÉCLARÉ comme
@@ -40,8 +63,17 @@
      ligne n'existe pas. Pour celle d'Aulne, le gérant est nul — c'est
      ce qui en fait la pension publique, à dix jours.
 
-         select ouvrir_une_pension('{"sujetId": 1028,
-                                     "tarif": TARIF-À-METTRE}'::jsonb);
+     PAS PAR `ouvrir_une_pension` : CORRIGÉ LE 7 DÉCEMBRE. Cette
+     fonction exige un `joueurId` et un `messageId` non nuls, parce
+     qu'elle sert à un JOUEUR qui ouvre la sienne en postant. Celle
+     d'Aulne n'a ni gérant ni message — c'est une ligne de
+     configuration, et elle s'écrit directement :
+
+         insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+         values (null, 1028, 1, TARIF-À-METTRE);
+
+     `message_id` est à 1 et ne désigne rien : la colonne est NOT NULL
+     et unique, et cette pension-là ne vient d'aucun message.
 
      ── OÙ ÇA SE COLLE ──────────────────────────────────────────────
 
@@ -112,20 +144,23 @@
 <div class="wm-annonce">
 <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Déposer</span>Le formulaire</h2>
 
-<p class="wm-annonce__texte">Postez-le ici, et le staff s'occupe du reste. Votre carnet affichera le séjour dès qu'il sera enregistré.</p>
+<p class="wm-annonce__texte">Postez-le ici. <strong>La pension accepte toute seule</strong> : il n'y a personne à attendre, et le Maître du Jeu vous répond juste en dessous pour confirmer. Votre carnet affiche le séjour aussitôt.</p>
+
+<p class="wm-annonce__texte">Remplacez <code>1</code> par la case de votre équipe, de 1 à 6, où se trouve le Pokémon que vous déposez.</p>
 
 <div class="codebox"><dl><dt>Code:</dt><dd><code>Lien vers la carte dresseur : réponse ici.
-Pokémon confié : réponse ici.
-Durée prévue : réponse ici.</code></dd></dl></div>
+[[WM-ACTION:confier:1]]</code></dd></dl></div>
 </div>
 
 <div class="wm-annonce">
 <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Reprendre</span>Rendez-moi mon Pokémon</h2>
 
-<p class="wm-annonce__texte">Répondez ici quand vous voulez le récupérer. Le staff calcule les niveaux gagnés depuis le dépôt, prélève le tarif, et vous le rend dans votre équipe.</p>
+<p class="wm-annonce__texte">Répondez ici quand vous voulez le récupérer. Les niveaux gagnés sont comptés, le tarif prélevé, et il revient <strong>dans votre boîte</strong> — à vous de le remettre dans votre équipe depuis votre carnet de bord.</p>
+
+<p class="wm-annonce__texte">Rien à préciser : c'est le plus ancien séjour en cours que vous avez ici qui est repris.</p>
 
 <div class="codebox"><dl><dt>Code:</dt><dd><code>Lien vers la carte dresseur : réponse ici.
-Pokémon à reprendre : réponse ici.</code></dd></dl></div>
+[[WM-ACTION:reprendre]]</code></dd></dl></div>
 </div>
 
 <div class="wm-annonce wm-annonce--centre wm-annonce--sable">

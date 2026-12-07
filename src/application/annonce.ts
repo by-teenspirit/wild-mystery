@@ -67,6 +67,12 @@ export const TITRES = {
   //  un, et c'est le plus utile : jusqu'à la 0099, une action refusée
   //  ne disait rien du tout et le joueur voyait un clic sans effet.
   refus: "Action impossible",
+  //  « Le Maître du Jeu doit passer dans la Pension d'Aulne juste après
+  //  le message d'un joueur simplement pour l'informer que sa demande a
+  //  bien été prise en compte » — 7 décembre 2026. Un seul titre pour
+  //  les quatre gestes : c'est la pension qui parle, et le geste se lit
+  //  dans la phrase juste en dessous.
+  pension: "Pension",
 } as const;
 
 export type Titre = keyof typeof TITRES;

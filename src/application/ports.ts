@@ -1399,3 +1399,157 @@ export interface RegistreDesPseudos {
 export interface VignettesDObjets {
   carte(): Promise<CarteDesVignettes | null>;
 }
+
+// ── la pension ──────────────────────────────────────────────────────
+
+/** Ce qu'un dépôt rend. Même forme que les autres verbes de la pension
+ *  et que l'ouverture d'un combat : UN REFUS EST UN CAS DU JEU.
+ *
+ *  Les raisons que la base peut rendre : `DEJA_LU` (la relève relit),
+ *  `CASE_VIDE`, `PAS_DE_PENSION_ICI`, `C_EST_LA_TIENNE`, `PAS_LE_TIEN`,
+ *  `PAS_EN_EQUIPE`, `EN_COMBAT`, `DEJA_EN_PENSION`, `PENSION_PLEINE`.
+ *  Aucune ne justifie d'arrêter le passage sur le sujet. */
+export type DepotEnPension = {
+  readonly pensionId: string | null;
+  readonly confie: boolean;
+  readonly raison: string | null;
+  /** Vrai chez Aulne : « on dépose, on repart, personne à attendre ».
+   *  Chez un joueur, le séjour attend qu'il prenne. */
+  readonly accepte: boolean;
+};
+
+/** Ce qu'une reprise rend.
+ *
+ *  Raisons possibles : `RIEN_EN_PENSION_ICI` — rien à reprendre dans ce
+ *  sujet —, `DEJA_RENDU`, `PAS_LE_TIEN`, `PAS_ENCORE_PRIS`,
+ *  `ARGENT_INSUFFISANT`. La dernière est la seule qui laisse le Pokémon
+ *  en pension : le joueur revient avec l'argent. */
+export type RepriseDePension = {
+  readonly pensionId: string | null;
+  readonly rendu: boolean;
+  readonly raison: string | null;
+  /** Ce qu'il réclamait, quand l'argent manquait. Pour le dire au
+   *  joueur sans qu'il ait à aller le chercher. */
+  readonly tarif: number | null;
+  readonly solde: number | null;
+};
+
+/** Ce qu'une prise rend, chez un gérant. Raisons : `RIEN_A_PRENDRE`,
+ *  `PAS_LA_TIENNE`, `DEJA_LU`. */
+export type PriseEnPension = {
+  readonly pensionId: string | null;
+  readonly pris: boolean;
+  readonly raison: string | null;
+};
+
+/** Ce qu'une ouverture rend. Raisons : `TARIF_INVALIDE`, `DEJA_LU`,
+ *  `DEJA_LA_TIENNE`, `PENSION_ICI`, `DEJA_GERANT`. */
+export type OuvertureDePension = {
+  readonly geranceId: string | null;
+  readonly ouverte: boolean;
+  readonly raison: string | null;
+};
+
+/** Les quatre gestes de la pension, tels qu'un message les demande.
+ *
+ *  ── UN PORT, QUATRE VERBES ──────────────────────────────────────────
+ *
+ *  Ils partagent le même sujet, le même joueur et le même message, et
+ *  surtout la même suite : la base fait, et le Maître du Jeu accuse
+ *  réception. Les séparer aurait donné quatre interfaces d'une méthode.
+ *
+ *  LA PENSION ACCEPTE TOUTE SEULE — « Mais la pension l'accepte toute
+ *  seule », 7 décembre 2026. Aucun de ces quatre gestes ne demande une
+ *  validation du staff : il n'y a pas de méthode « valider » ici, et
+ *  c'est une décision, pas un oubli. */
+export interface Pensions {
+  /** « J'ouvre ma pension, à ce tarif. » */
+  ouvrir(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+    readonly tarif: number;
+  }): Promise<OuvertureDePension>;
+
+  /** « Je confie celui de la case N. »
+   *
+   *  LA POSITION, PAS L'IDENTIFIANT : c'est la case que le joueur a
+   *  cliquée, et la base la résout elle-même (0108) plutôt que de nous
+   *  faire lire son équipe pour un aller-retour de plus. */
+  confier(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+    readonly position: number;
+  }): Promise<DepotEnPension>;
+
+  /** « Je prends ce qui attend. » Le gérant, chez lui. */
+  prendre(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+  }): Promise<PriseEnPension>;
+
+  /** « Je reprends mon Pokémon. » Sans le nommer : la base prend le
+   *  plus ancien séjour en cours de ce joueur dans ce sujet. */
+  reprendre(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+  }): Promise<RepriseDePension>;
+
+  /** Demande l'accusé de réception du Maître du Jeu.
+   *
+   *  ── POURQUOI C'EST UN APPEL À PART ──────────────────────────────
+   *
+   *  Pour qu'un accusé perdu se rattrape. Quand la relève relit un
+   *  sujet — ce qui arrive chaque fois qu'un incident l'empêche
+   *  d'avancer son curseur —, les quatre gestes ci-dessus répondent
+   *  `DEJA_LU` : le dépôt est déjà en base. Si l'accusé était posé
+   *  par le même appel, celui qui n'était pas parti ce jour-là serait
+   *  perdu pour toujours.
+   *
+   *  IDEMPOTENT SUR LE MESSAGE DU JOUEUR : le redemander ne donne
+   *  jamais deux accusés. */
+  dire(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+    readonly quoi: "confie" | "pris" | "rendu" | "ouverte";
+    readonly pensionId?: string | null;
+  }): Promise<void>;
+}
+
+/** Ce que le Maître du Jeu doit dire à la pension, et ce qu'il dira.
+ *
+ *  LA CHARGE EST COMPOSÉE EN BASE (0108), au moment du geste : le
+ *  surnom d'un Pokémon change, le tarif d'une pension change, et un
+ *  accusé doit dire ce qui était vrai quand le joueur a posté. */
+export type PensionEnAttente = {
+  /** Le message du joueur sous lequel la réponse se pose, et la graine
+   *  du code : un reposté après incident porte le même. */
+  readonly messageId: number;
+  readonly sujetId: number;
+  readonly mentionne: string;
+  readonly essais: number;
+  readonly quoi: "confie" | "pris" | "rendu" | "ouverte";
+  readonly charge: {
+    readonly pokemon?: string | null;
+    readonly espece?: string | null;
+    readonly niveau?: number | null;
+    readonly tarif?: number | null;
+    readonly joursParNiveau?: number | null;
+    readonly plafond?: number | null;
+    readonly publique?: boolean | null;
+    readonly gerant?: string | null;
+    readonly niveaux?: number | null;
+    readonly paye?: number | null;
+    readonly jours?: number | null;
+  };
+};
+
+export interface PensionsEnAttente {
+  aPoster(combien: number): Promise<readonly PensionEnAttente[]>;
+  postee(messageId: number, posteMessageId: number): Promise<void>;
+  echouee(messageId: number, erreur: string): Promise<number>;
+}

@@ -80,7 +80,13 @@ function psql(url: string, sql: string): Promise<string> {
 async function decor(url: string): Promise<void> {
   await psql(
     url,
-    `delete from pension where joueur_id in ('${ANNA}', '${BORIS}');
+    `--  LES ACCUSÉS AVANT LES PENSIONS (0108) : pension_id casse en
+     --  cascade, mais message_id est unique, et un essai qui réemploie
+     --  un numéro de message échouerait sur la ligne d'avant.
+     delete from pension_annonce where joueur_id in ('${ANNA}', '${BORIS}');
+     delete from pension_gerance where gerant_id in ('${ANNA}', '${BORIS}')
+        or sujet_id in (1028, 1099);
+     delete from pension where joueur_id in ('${ANNA}', '${BORIS}');
      delete from badge where joueur_id in ('${ANNA}', '${BORIS}');
      delete from registre where joueur_id in ('${ANNA}', '${BORIS}');
      delete from pokedex where joueur_id in ('${ANNA}', '${BORIS}');
@@ -710,5 +716,205 @@ essai("un sujet sans pension ouverte rend une liste vide, pas une erreur", async
   assertEquals(
     await psql(url, `select pensionnaires_du_sujet('{}'::jsonb)`),
     "[]",
+  );
+});
+
+// ── L'ACCUSÉ DE RÉCEPTION DE LA PENSION, 7 DÉCEMBRE 2026 ────────────
+//
+//  « Le Maître du Jeu doit passer dans la Pension d'Aulne juste après
+//  le message d'un joueur simplement pour l'informer que sa demande a
+//  bien été prise en compte. Mais la pension l'accepte toute seule. »
+//
+//  Ce qui se mesure ici et nulle part ailleurs : que les deux
+//  commodités d'appel de la 0108 — la case d'équipe et la reprise sans
+//  argument — donnent le MÊME résultat que les appels de la 0065, et
+//  que l'accusé ne se dise qu'une fois.
+
+essai("`confier_un_pokemon` accepte une case d'équipe (0108)", async (url) => {
+  //  LE BLOC D'ACTION PORTE UNE POSITION, de 1 à 6 : « c'est la case
+  //  que le joueur a cliquée ». Avant la 0108, la fonction voulait un
+  //  identifiant, et rien dans le dépôt ne faisait la conversion — ce
+  //  qui est une des raisons pour lesquelles AUCUNE ligne de TypeScript
+  //  n'appelait cette fonction.
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+     values (null, 1028, 95001, 500)`,
+  );
+
+  const r = await psql(
+    url,
+    `select confier_un_pokemon(jsonb_build_object(
+       'sujetId', 1028, 'messageId', 95002, 'position', 1,
+       'joueurId', '${ANNA}'))::text`,
+  );
+  const depot = JSON.parse(r) as Record<string, unknown>;
+  assertEquals(depot.confie, true);
+  //  CHEZ AULNE, ACCEPTÉ TOUT DE SUITE : « on dépose, on repart,
+  //  personne à attendre ».
+  assertEquals(depot.accepte, true);
+  assertEquals(depot.joursParNiveau, 10);
+
+  //  ET LE POKÉMON A QUITTÉ L'ÉQUIPE, sa case libérée.
+  assertEquals(
+    await psql(
+      url,
+      `select emplacement || ' ' || coalesce(position::text, 'nulle')
+         from pokemon where id = '${POKEMON}'`,
+    ),
+    "pension nulle",
+  );
+});
+
+essai("une case vide se refuse, et le dit", async (url) => {
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+     values (null, 1028, 95001, 500)`,
+  );
+  const r = await psql(
+    url,
+    `select confier_un_pokemon(jsonb_build_object(
+       'sujetId', 1028, 'messageId', 95003, 'position', 4,
+       'joueurId', '${ANNA}'))->>'raison'`,
+  );
+  assertEquals(r, "CASE_VIDE");
+  //  RIEN N'EST INSCRIT : un refus qui créerait une ligne de pension
+  //  mettrait un Pokémon en séjour sans qu'on l'ait déposé.
+  assertEquals(
+    await psql(url, `select count(*) from pension where joueur_id = '${ANNA}'`),
+    "0",
+  );
+});
+
+essai("`rendre_pension` se résout depuis le sujet seul (0108)", async (url) => {
+  //  LE BLOC `reprendre` N'A AUCUN ARGUMENT, et c'était une décision :
+  //  « nommer lequel aurait demandé une liste au joueur, et une liste
+  //  qui change entre l'affichage et l'envoi ».
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 500);
+     insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
+                          niveau_au_depot, tarif, sujet_id, message_id)
+       values ('${PENSION}', '${ANNA}', '${POKEMON}',
+               now() - interval '25 days', now() - interval '25 days',
+               1, 500, 1028, 95004)`,
+  );
+
+  const r = await psql(
+    url,
+    `select rendre_pension(jsonb_build_object(
+       'sujetId', 1028, 'messageId', 95005, 'joueurId', '${ANNA}'))::text`,
+  );
+  const rendu = JSON.parse(r) as Record<string, unknown>;
+  assertEquals(rendu.rendu, true);
+  //  VINGT-CINQ JOURS À DIX JOURS LE NIVEAU : deux. Le même calcul que
+  //  l'essai qui passe par `pensionId`, par l'autre porte.
+  assertEquals(rendu.niveaux, 2);
+  assertEquals(rendu.pensionId, PENSION);
+});
+
+essai("rien en pension sur ce sujet se refuse, et ne lève pas", async (url) => {
+  //  UN CAS DU JEU, pas une panne : le joueur a peut-être déjà repris.
+  //  Une levée arrêterait la lecture du sujet, et les messages suivants
+  //  des autres joueurs ne seraient pas lus — la leçon du 3 décembre.
+  const r = await psql(
+    url,
+    `select rendre_pension(jsonb_build_object(
+       'sujetId', 1028, 'messageId', 95006, 'joueurId', '${ANNA}'))->>'raison'`,
+  );
+  assertEquals(r, "RIEN_EN_PENSION_ICI");
+});
+
+essai("`pension_dire` ne dit la même chose qu'une fois", async (url) => {
+  //  CE QUI EMPÊCHE DEUX ACCUSÉS SOUS LE MÊME MESSAGE. La relève relit
+  //  un sujet chaque fois qu'un incident l'empêche d'avancer son
+  //  curseur, et elle redemande alors l'accusé — c'est voulu, parce
+  //  qu'elle ne sait pas si le premier est parti.
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 500);
+     insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
+                          niveau_au_depot, tarif, sujet_id, message_id)
+       values ('${PENSION}', '${ANNA}', '${POKEMON}', now(), now(),
+               1, 500, 1028, 95007)`,
+  );
+
+  const dire = `select pension_dire(jsonb_build_object('messageId', 95007, 'sujetId', 1028,
+       'joueurId', '${ANNA}', 'quoi', 'confie', 'pensionId', '${PENSION}'))->>'deja'`;
+  assertEquals(await psql(url, dire), "false");
+  assertEquals(await psql(url, dire), "true");
+  assertEquals(
+    await psql(url, `select count(*) from pension_annonce where message_id = 95007`),
+    "1",
+  );
+});
+
+essai("la file d'accusés porte tout ce que le message dira", async (url) => {
+  //  LA CHARGE EST COMPOSÉE EN BASE, au moment du geste : le surnom
+  //  change, le tarif d'une pension change, et un accusé doit dire ce
+  //  qui était vrai quand le joueur a posté.
+  await psql(
+    url,
+    `update pokemon set surnom = 'Nono' where id = '${POKEMON}';
+     insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 500);
+     insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
+                          niveau_au_depot, tarif, sujet_id, message_id)
+       values ('${PENSION}', '${ANNA}', '${POKEMON}', now(), now(),
+               1, 500, 1028, 95008);
+     select pension_dire(jsonb_build_object('messageId', 95008, 'sujetId', 1028,
+       'joueurId', '${ANNA}', 'quoi', 'confie', 'pensionId', '${PENSION}'))`,
+  );
+
+  const file = JSON.parse(
+    await psql(url, `select pensions_a_annoncer('{}'::jsonb)::text`),
+  ) as {
+    messageId: number;
+    quoi: string;
+    mentionne: string;
+    charge: Record<string, unknown>;
+  }[];
+  const sien = file.find((x) => x.messageId === 95008);
+  assert(sien !== undefined, "l'accusé est dans la file");
+  assertEquals(sien.quoi, "confie");
+  assertEquals(sien.mentionne, "Anna des services");
+  assertEquals(sien.charge.pokemon, "Nono");
+  assertEquals(sien.charge.espece, "Amonita");
+  assertEquals(sien.charge.tarif, 500);
+  assertEquals(sien.charge.joursParNiveau, 10);
+  assertEquals(sien.charge.plafond, 10);
+  assertEquals(sien.charge.publique, true);
+
+  //  ── POSTÉ, IL QUITTE LA FILE ────────────────────────────────────
+  await psql(
+    url,
+    `select pension_annoncee(jsonb_build_object(
+       'pensionMessageId', 95008, 'messageId', 95009))`,
+  );
+  const apres = JSON.parse(
+    await psql(url, `select pensions_a_annoncer('{}'::jsonb)::text`),
+  ) as { messageId: number }[];
+  assertEquals(apres.some((x) => x.messageId === 95008), false);
+});
+
+essai("un accusé déjà posté ne recompte pas ses échecs", async (url) => {
+  //  Zéro et pas null : l'accusé était déjà posté, donc cet échec n'en
+  //  est pas un — c'est un envoi en double qui a été refusé. La même
+  //  règle que `fouille_a_echoue` (0095).
+  await psql(
+    url,
+    `insert into pension_annonce (message_id, sujet_id, joueur_id, quoi, poste_le)
+     values (95010, 1028, '${ANNA}', 'ouverte', now())`,
+  );
+  assertEquals(
+    await psql(
+      url,
+      `select pension_annonce_a_echoue(jsonb_build_object(
+         'pensionMessageId', 95010, 'erreur', 'verrouillé'))`,
+    ),
+    "0",
   );
 });

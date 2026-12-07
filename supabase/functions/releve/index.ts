@@ -62,6 +62,7 @@ import { PublierLesCartes } from "../../../src/application/publier-les-cartes.ts
 import { BoutiqueSupabase } from "../../../src/adaptateurs/supabase/boutique.ts";
 import { FossilesSupabase } from "../../../src/adaptateurs/supabase/fossile.ts";
 import { FouillesSupabase } from "../../../src/adaptateurs/supabase/fouille.ts";
+import { PensionsSupabase } from "../../../src/adaptateurs/supabase/pension.ts";
 import { RefusSupabase } from "../../../src/adaptateurs/supabase/refus.ts";
 import { TraitsEnFichiers } from "../../../src/adaptateurs/faune/traits.ts";
 import {
@@ -78,6 +79,7 @@ import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouve
 import { ParcourirLesZones } from "../../../src/application/parcourir-les-zones.ts";
 import { PosterLesBilans } from "../../../src/application/poster-les-bilans.ts";
 import { PosterLesFouilles } from "../../../src/application/poster-les-fouilles.ts";
+import { PosterLesPensions } from "../../../src/application/poster-les-pensions.ts";
 import { PosterLesRefus } from "../../../src/application/poster-les-refus.ts";
 import { PosterLesRencontres } from "../../../src/application/poster-les-rencontres.ts";
 import { PosterLesTours } from "../../../src/application/poster-les-tours.ts";
@@ -176,6 +178,7 @@ type Montage = {
    *  **La bredouille en fait partie** : une fouille sur cinq ne trouve
    *  rien, et le silence se lisait comme une panne (0095). */
   readonly fouilles: PosterLesFouilles;
+  readonly pensions: PosterLesPensions;
   /** La raison d'un refus, postée sous le message qui l'a provoqué.
    *  Avant la 0099 elle partait au journal, et le joueur voyait un
    *  clic sans effet — « j'ai utilisé une potion, c'est marqué nulle
@@ -273,6 +276,10 @@ function assembler(reglages: Reglages): Montage {
   //  bouts : la relève y inscrit ce qu'une fouille a donné, la tâche de
   //  publication y lit ce qui reste à dire.
   const fouilles = new FouillesSupabase(appeler);
+  //  LA PENSION (0065 et 0108). Un seul adaptateur pour les quatre
+  //  gestes ET pour la file des accusés : la base est la même, et les
+  //  séparer aurait donné deux objets qui tiennent le même `appeler`.
+  const pensions = new PensionsSupabase(appeler);
   //  LA FILE DES REFUS (0099). Même forme et même raison : un
   //  adaptateur unique pour les deux bouts, la lecture y inscrit ce
   //  qu'elle refuse et la tâche de publication y lit ce qui reste à
@@ -334,6 +341,11 @@ function assembler(reglages: Reglages): Montage {
     //  loin : sans ce port, une action refusée ne laisse aucune trace
     //  que le joueur puisse lire.
     refus,
+    //  LA PENSION (0108). Sans ce port, les quatre verbes de la pension
+    //  partent au journal et rien ne se passe — c'est-à-dire l'état du
+    //  6 décembre : la base savait déposer depuis la 0065, et aucune
+    //  ligne du dépôt ne l'appelait.
+    pensions,
   );
 
   const parcourir = new ParcourirLesZones(
@@ -411,6 +423,17 @@ function assembler(reglages: Reglages): Montage {
     new JournalSupabase(appeler),
   );
 
+  //  L'ACCUSÉ DE RÉCEPTION DE LA PENSION (0108). « Le Maître du Jeu
+  //  doit passer dans la Pension d'Aulne juste après le message d'un
+  //  joueur simplement pour l'informer que sa demande a bien été prise
+  //  en compte. Mais la pension l'accepte toute seule. »
+  const pensionsAPoster = new PosterLesPensions(
+    pensions,
+    forumEnEcriture,
+    signataire,
+    new JournalSupabase(appeler),
+  );
+
   //  LA RAISON D'UN REFUS (0099). La quatrième file, et la même forme
   //  que les trois autres : « le refus part dans une ligne d'erreur
   //  que personne ne lit — il faudra qu'il se voie. »
@@ -441,6 +464,7 @@ function assembler(reglages: Reglages): Montage {
     rencontres,
     tours,
     fouilles: fouillesAPoster,
+    pensions: pensionsAPoster,
     refus: refusAPoster,
     boutique,
     pokedex: new RangerLePokedex(
@@ -571,6 +595,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     rencontres,
     tours,
     fouilles,
+    pensions,
     refus,
     boutique,
     comptoirs,
@@ -623,6 +648,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  ce qu'il a trouvé. Cinq minutes de silence, c'est ce qu'elle a
     //  lu comme une panne.
     const fouillesDites = await fouilles.executer();
+    //  ET L'ACCUSÉ DE LA PENSION, dans le même passage (0108). « Juste
+    //  après le message d'un joueur » : juste après, c'est ce passage —
+    //  pas le suivant.
+    const pensionsDites = await pensions.executer();
     //  ET LES REFUS DANS LE MÊME PASSAGE (0099), pour exactement la
     //  même raison : le joueur a cliqué, posté, et il attend. Un
     //  refus qui arrive cinq minutes plus tard se lit comme une
@@ -754,6 +783,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       tours_de_combat_en_echec: toursJoues.erreurs,
       fouilles_dites: fouillesDites.publiees.length,
       fouilles_en_echec: fouillesDites.erreurs,
+      pensions_dites: pensionsDites.publiees.length,
+      pensions_en_echec: pensionsDites.erreurs,
       refus_dits: refusDits.publies.length,
       refus_en_echec: refusDits.erreurs,
       commandes_servies: achats.servies,

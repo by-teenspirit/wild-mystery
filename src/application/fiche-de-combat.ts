@@ -371,7 +371,10 @@ export function enveloppe(
   //  le même cadre que celui d'une rencontre, et il n'y a aucune raison
   //  qu'un joueur voie deux encadrés différents pour deux réponses du
   //  même Maître du Jeu.
-  variante: "rencontre" | "tour" | "duel" | "fouille",
+  //  `pension` DEPUIS LA 0108, pour la même raison que `fouille` : un
+  //  accusé de réception de la pension est une réponse du Maître du
+  //  Jeu, et elle se pose dans le même cadre que les autres.
+  variante: "rencontre" | "tour" | "duel" | "fouille" | "pension",
   dedans: readonly string[],
 ): string {
   return joindre([

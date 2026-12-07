@@ -380,3 +380,25 @@ export function actionDe(texte: string): Action | null {
 export function sansActions(texte: string): string {
   return texte.replace(FORME, "").replace(/[ \t]{2,}/g, " ");
 }
+
+/*  ── LES QUATRE VERBES DE LA PENSION ────────────────────────────────
+
+    Posés le 7 décembre 2026, quand la pension a été câblée dans la
+    relève. Ils vont ensemble pour une raison précise : ils ne tirent
+    dans aucune table de faune et ne dépendent pas de la zone — ils
+    dépendent du SUJET, qui désigne la pension. C'est exactement le
+    dessin du défi.
+
+    `gerer` EN FAIT PARTIE même s'il ne touche aucun Pokémon : ouvrir
+    une pension est le geste qui rend les trois autres possibles sur ce
+    sujet, et il arrive du même endroit — un message de joueur. */
+export const PENSION = ["gerer", "confier", "prendre", "reprendre"] as const;
+
+export type VerbeDePension = (typeof PENSION)[number];
+
+export function estUneDemandeDePension(action: Action): action is Extract<
+  Action,
+  { readonly type: VerbeDePension }
+> {
+  return (PENSION as readonly string[]).includes(action.type);
+}

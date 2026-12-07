@@ -8,6 +8,7 @@ import type {
   ActionLue,
   Combats,
   Defis,
+  DepotEnPension,
   EtatDuJeu,
   EtatDuJoueur,
   Faune,
@@ -17,10 +18,14 @@ import type {
   LecteurDActions,
   OuvertureDeDefi,
   OuvertureDeDuel,
+  OuvertureDePension,
+  Pensions,
   PokemonNomme,
+  PriseEnPension,
   RefusALire,
   RefusDuJeu,
   Registre,
+  RepriseDePension,
   Signataire,
   TableDeButin,
   TableDesFossiles,
@@ -174,7 +179,90 @@ type Decor = {
   defis?: Defis | null;
   fouilles?: FouillesEspion;
   refus?: RefusEspion;
+  pensions?: PensionsEspion | null;
 };
+
+/** La pension, espionnée.
+ *
+ *  ELLE N'EST PAS DANS LE DÉCOR PAR DÉFAUT : sans elle, les quatre
+ *  verbes partent au journal et rien ne se passe — le comportement du
+ *  6 décembre, où la base savait déposer depuis la 0065 et où aucune
+ *  ligne du dépôt ne l'appelait. */
+class PensionsEspion implements Pensions {
+  readonly gestes: { quoi: string; messageId: number }[] = [];
+  readonly dits: {
+    quoi: string;
+    messageId: number;
+    pensionId: string | null | undefined;
+  }[] = [];
+
+  constructor(
+    /** Ce que la base répondra : `null` pour un succès, sinon le code
+     *  de refus. `DEJA_LU` compte parmi les cas normaux. */
+    private readonly refus: string | null = null,
+    /** Pour mesurer qu'un accusé qui échoue n'emporte rien. */
+    private readonly direLeve: Error | null = null,
+  ) {}
+
+  ouvrir(
+    d: { sujetId: number; messageId: number; joueurId: string; tarif: number },
+  ): Promise<OuvertureDePension> {
+    this.gestes.push({ quoi: "ouvrir", messageId: d.messageId });
+    return Promise.resolve({
+      geranceId: this.refus === null ? "g-1" : null,
+      ouverte: this.refus === null,
+      raison: this.refus,
+    });
+  }
+
+  confier(
+    d: { sujetId: number; messageId: number; joueurId: string; position: number },
+  ): Promise<DepotEnPension> {
+    this.gestes.push({ quoi: `confier:${d.position}`, messageId: d.messageId });
+    return Promise.resolve({
+      pensionId: this.refus === null || this.refus === "DEJA_LU" ? "p-1" : null,
+      confie: this.refus === null,
+      raison: this.refus,
+      accepte: true,
+    });
+  }
+
+  prendre(
+    d: { sujetId: number; messageId: number; joueurId: string },
+  ): Promise<PriseEnPension> {
+    this.gestes.push({ quoi: "prendre", messageId: d.messageId });
+    return Promise.resolve({
+      pensionId: this.refus === null ? "p-1" : null,
+      pris: this.refus === null,
+      raison: this.refus,
+    });
+  }
+
+  reprendre(
+    d: { sujetId: number; messageId: number; joueurId: string },
+  ): Promise<RepriseDePension> {
+    this.gestes.push({ quoi: "reprendre", messageId: d.messageId });
+    return Promise.resolve({
+      pensionId: this.refus === null ? "p-1" : null,
+      rendu: this.refus === null,
+      raison: this.refus,
+      tarif: null,
+      solde: null,
+    });
+  }
+
+  dire(d: {
+    sujetId: number;
+    messageId: number;
+    joueurId: string;
+    quoi: "confie" | "pris" | "rendu" | "ouverte";
+    pensionId?: string | null;
+  }): Promise<void> {
+    if (this.direLeve !== null) return Promise.reject(this.direLeve);
+    this.dits.push({ quoi: d.quoi, messageId: d.messageId, pensionId: d.pensionId });
+    return Promise.resolve();
+  }
+}
 
 /** La file qui fait parler la fouille.
  *
@@ -299,6 +387,9 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     null,
     d.fouilles,
     d.refus,
+    //  `undefined` LAISSE LE DÉFAUT, comme pour les défis : « cette
+    //  relève ne sert pas la pension » est un cas qu'on mesure.
+    d.pensions,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -1116,4 +1207,137 @@ Deno.test("   sans la file, le refus repart au journal et rien de plus", async (
   const { tache } = monter([action(15603, { type: "attaquer", capacite: 1 })]);
   const bilan = await tache.executerSur(ZONE, 976, 0);
   assertStringIncludes(bilan.erreurs[0], "tu n'as pas de combat ouvert");
+});
+
+// ── la pension ──────────────────────────────────────────────────────
+//
+//  « Le Maître du Jeu doit passer dans la Pension d'Aulne juste après
+//  le message d'un joueur simplement pour l'informer que sa demande a
+//  bien été prise en compte. Mais la pension l'accepte toute seule. »
+//  — 7 décembre 2026.
+
+Deno.test("confier passe par la base et demande l'accusé", async () => {
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([action(15950, { type: "confier", position: 1 })], {
+    pensions,
+  });
+
+  const bilan = await tache.executerSur(zone, 976, 15900);
+
+  assertEquals(pensions.gestes, [{ quoi: "confier:1", messageId: 15950 }]);
+  //  LE GESTE ANNONCÉ EST L'ÉTAT ATTEINT, pas le verbe demandé : le
+  //  joueur lit « ton dépôt est enregistré », pas « confier ».
+  assertEquals(pensions.dits, [
+    { quoi: "confie", messageId: 15950, pensionId: "p-1" },
+  ]);
+  assertEquals(bilan.erreurs, []);
+  //  AUCUNE LIGNE DE REGISTRE : un séjour n'est pas un gain. Les
+  //  niveaux sont écrits sur le Pokémon par `rendre_pension`, pas
+  //  versés à la clôture du sujet.
+  assertEquals(bilan.lignes, []);
+});
+
+Deno.test("les quatre verbes de la pension passent, chacun par sa méthode", async () => {
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([
+    action(15960, { type: "gerer", tarif: 300 }),
+    action(15961, { type: "confier", position: 2 }),
+    action(15962, { type: "prendre" }),
+    action(15963, { type: "reprendre" }),
+  ], { pensions });
+
+  await tache.executerSur(zone, 976, 15900);
+
+  assertEquals(pensions.gestes.map((g) => g.quoi), [
+    "ouvrir",
+    "confier:2",
+    "prendre",
+    "reprendre",
+  ]);
+  assertEquals(pensions.dits.map((d) => d.quoi), ["ouverte", "confie", "pris", "rendu"]);
+});
+
+Deno.test("UN « DÉJÀ LU » N'EST PAS UN REFUS, ET L'ACCUSÉ EST QUAND MÊME DEMANDÉ", async () => {
+  //  LE POINT DÉLICAT DE TOUTE LA CHAÎNE. La relève relit un sujet
+  //  chaque fois qu'un incident l'empêche d'avancer son curseur, et la
+  //  base répond alors `DEJA_LU` : le dépôt est déjà là. Si on ne
+  //  demandait l'accusé que sur un succès, celui qui n'était pas parti
+  //  au passage d'avant serait perdu pour toujours.
+  const pensions = new PensionsEspion("DEJA_LU");
+  const { tache, zone } = monter([action(15970, { type: "confier", position: 1 })], {
+    pensions,
+  });
+
+  const bilan = await tache.executerSur(zone, 976, 15900);
+
+  assertEquals(bilan.erreurs, [], "relire n'est pas une erreur");
+  assertEquals(pensions.dits.length, 1, "l'accusé est redemandé");
+  assertEquals(pensions.dits[0].pensionId, "p-1");
+});
+
+Deno.test("un refus de la pension se dit en français, pas en code", async () => {
+  //  `PENSION_PLEINE` posté dans un sujet ne se lit pas. Et la phrase
+  //  dit CE QU'IL FAUT FAIRE : « reprends-en un d'abord ».
+  const refus = new RefusEspion();
+  const pensions = new PensionsEspion("PENSION_PLEINE");
+  const { tache, zone } = monter([action(15980, { type: "confier", position: 1 })], {
+    pensions,
+    refus,
+  });
+
+  const bilan = await tache.executerSur(zone, 976, 15900);
+
+  assertEquals(pensions.dits, [], "rien à accuser : rien n'a été fait");
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "reprends-en un d'abord");
+  //  ET LE JOUEUR LE VOIT : le refus part en file (0099), pas
+  //  seulement au journal.
+  assertEquals(refus.inscrits.length, 1);
+  assertEquals(refus.inscrits[0].motif, "confier");
+  assertStringIncludes(refus.inscrits[0].phrase, "reprends-en un d'abord");
+});
+
+Deno.test("un code de refus inconnu n'est pas avalé", async () => {
+  //  Un refus muet est exactement le défaut qu'on a passé la journée du
+  //  3 décembre à réparer. Mieux vaut un code brut qu'un silence.
+  const pensions = new PensionsEspion("QUELQUE_CHOSE_DE_NOUVEAU");
+  const { tache, zone } = monter([action(15990, { type: "reprendre" })], { pensions });
+
+  const bilan = await tache.executerSur(zone, 976, 15900);
+
+  assertStringIncludes(bilan.erreurs[0], "QUELQUE_CHOSE_DE_NOUVEAU");
+});
+
+Deno.test("sans port de pension, le verbe est noté et rien ne se passe", async () => {
+  //  La fonction Edge peut tourner une version en avance sur sa
+  //  configuration. Mieux vaut une ligne de journal qu'un joueur qui
+  //  dépose dans le vide — et surtout : pas d'exception qui arrêterait
+  //  la lecture des messages suivants du sujet.
+  const { tache, zone } = monter([
+    action(15995, { type: "confier", position: 1 }),
+    action(15996, { type: "fouiller" }),
+  ], { pensions: null, butin: butinCertain("bredouille") });
+
+  const bilan = await tache.executerSur(zone, 976, 15900);
+
+  assertStringIncludes(bilan.erreurs[0], "n'est pas servi");
+  //  ET LE MESSAGE SUIVANT A BIEN ÉTÉ LU : c'est la leçon du
+  //  3 décembre, quand un refus qui levait arrêtait tout le sujet.
+  assertEquals(bilan.erreurs.length, 1);
+});
+
+Deno.test("UN ACCUSÉ QUI NE SE DEMANDE PAS N'EMPORTE PAS LE DÉPÔT", async () => {
+  //  La leçon du 3 décembre dans sa forme générale : un ornement qui
+  //  échoue coûte l'ornement, jamais la partie. Le dépôt est fait, et
+  //  le joueur le voit dans son carnet.
+  const pensions = new PensionsEspion(null, new Error("file en panne"));
+  const { tache, zone } = monter([action(15997, { type: "confier", position: 1 })], {
+    pensions,
+  });
+
+  const bilan = await tache.executerSur(zone, 976, 15900);
+
+  assertEquals(pensions.gestes.length, 1, "le dépôt a bien été fait");
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "la pension a bien fait son travail");
 });

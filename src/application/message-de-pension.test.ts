@@ -1,0 +1,195 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/application/message-de-pension.test.ts
+//
+//  **Ce que l'accusé dit, et ce qu'il ne dit jamais.**
+//
+//  « Le Maître du Jeu doit passer dans la Pension d'Aulne juste après
+//  le message d'un joueur simplement pour l'informer que sa demande a
+//  bien été prise en compte. Mais la pension l'accepte toute seule. »
+//  — 7 décembre 2026.
+//
+//  Les deux moitiés de cette phrase sont deux essais d'ici :
+//
+//  · il INFORME : les chiffres du séjour y sont, tous ;
+//  · la pension ACCEPTE TOUTE SEULE : il ne fait jamais attendre le
+//    staff, et aucun des quatre gestes ne parle de validation.
+//
+//  **Un chiffre manquant ne devient pas une tournure.** C'est la règle
+//  du 7 décembre sur le texte : chaque ligne est conditionnée à sa
+//  donnée, et sans la donnée la ligne ne s'écrit pas. Le message reste
+//  alors pauvre, et c'est préférable à un message qui invente.
+// ════════════════════════════════════════════════════════════════════
+
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import type { PensionEnAttente } from "./ports.ts";
+import { GESTES, redigerLaPension } from "./message-de-pension.ts";
+
+function ligne(
+  quoi: PensionEnAttente["quoi"],
+  charge: PensionEnAttente["charge"] = {},
+): PensionEnAttente {
+  return {
+    messageId: 15900,
+    sujetId: 1028,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    quoi,
+    charge,
+  };
+}
+
+const CHEZ_AULNE = {
+  pokemon: "Pikuchu",
+  espece: "Pikachu",
+  niveau: 12,
+  tarif: 500,
+  joursParNiveau: 10,
+  plafond: 10,
+  publique: true,
+  gerant: null,
+};
+
+Deno.test("UN DÉPÔT DIT LE RYTHME, LE PLAFOND ET LE TARIF", () => {
+  const m = redigerLaPension(ligne("confie", CHEZ_AULNE));
+  assertStringIncludes(m, "Pikuchu (Pikachu) est en pension à la pension d'Aulne.");
+  assertStringIncludes(m, "Il est parti au niveau 12.");
+  //  LE RYTHME SANS LE PLAFOND LAISSERAIT CROIRE qu'un séjour de six
+  //  mois donne dix-huit niveaux. Les deux vont ensemble.
+  assertStringIncludes(m, "Un niveau tous les 10 jours, jusqu'à 10 niveaux.");
+  assertStringIncludes(m, "Tarif : 500 ₽, payés à la reprise.");
+});
+
+Deno.test("CHEZ AULNE, IL N'Y A PERSONNE À ATTENDRE", () => {
+  //  « La pension l'accepte toute seule. » Le message ne doit donc
+  //  jamais faire attendre quoi que ce soit chez Aulne.
+  const m = redigerLaPension(ligne("confie", CHEZ_AULNE));
+  assertStringIncludes(m, "il n'y a personne à attendre");
+  assertEquals(/staff|valid|attente de|examin/i.test(m), false, m);
+});
+
+Deno.test("CHEZ UN GÉRANT, LE SÉJOUR N'A PAS COMMENCÉ, ET ON LE DIT", () => {
+  //  LA SEULE ATTENTE DE TOUTE LA PENSION, et elle n'est pas celle du
+  //  staff : il faut que le gérant prenne. Ne pas le dire ferait croire
+  //  à un joueur que son Pokémon gagne des niveaux alors qu'il attend
+  //  à la porte.
+  const m = redigerLaPension(ligne("confie", {
+    ...CHEZ_AULNE,
+    publique: false,
+    gerant: "Erin Kavanagh",
+    joursParNiveau: 7,
+  }));
+  assertStringIncludes(m, "est en pension chez Erin Kavanagh");
+  assertStringIncludes(m, "Un niveau tous les 7 jours");
+  assertStringIncludes(m, "Le séjour commencera quand le gérant l'aura pris.");
+});
+
+Deno.test("UNE REPRISE DIT LES JOURS, LES NIVEAUX ET LA SOMME", () => {
+  //  LE JOUEUR DOIT POUVOIR REFAIRE LE COMPTE DE TÊTE : vingt-cinq
+  //  jours à dix jours le niveau, deux niveaux, douze devient
+  //  quatorze. Sans les trois chiffres, « tu as gagné 2 niveaux » est
+  //  une affirmation qu'on ne peut pas vérifier.
+  const m = redigerLaPension(ligne("rendu", {
+    ...CHEZ_AULNE,
+    niveau: 14,
+    jours: 25,
+    niveaux: 2,
+    paye: 500,
+  }));
+  assertStringIncludes(m, "Pikuchu (Pikachu) sort de pension.");
+  assertStringIncludes(m, "25 jours de séjour, 2 niveaux gagnés.");
+  assertStringIncludes(m, "Il revient au niveau 14.");
+  assertStringIncludes(m, "Payé : 500 ₽.");
+  //  EN BOÎTE, JAMAIS EN ÉQUIPE (0035) : c'est au joueur de l'y
+  //  remettre, et il faut lui dire où le chercher.
+  assertStringIncludes(m, "dans ta boîte");
+});
+
+Deno.test("ZÉRO NIVEAU, ZÉRO POKÉDOLLAR — ET ON DIT POURQUOI", () => {
+  //  La règle de la 0065. Sans la phrase, un joueur qui reprend au
+  //  bout de trois jours croit à une erreur de caisse.
+  const m = redigerLaPension(ligne("rendu", {
+    ...CHEZ_AULNE,
+    niveau: 12,
+    jours: 3,
+    niveaux: 0,
+    paye: 0,
+  }));
+  assertStringIncludes(m, "3 jours de séjour, 0 niveau gagné.");
+  assertStringIncludes(m, "Rien à payer : aucun niveau gagné.");
+  assertEquals(m.includes("₽"), false, "aucune somme quand rien n'est dû");
+});
+
+Deno.test("UNE PRISE DIT QUE L'HORLOGE PART MAINTENANT", () => {
+  const m = redigerLaPension(ligne("pris", {
+    ...CHEZ_AULNE,
+    publique: false,
+    gerant: "Erin Kavanagh",
+    joursParNiveau: 7,
+  }));
+  assertStringIncludes(m, "Le séjour de Pikuchu (Pikachu) commence chez Erin Kavanagh.");
+  assertStringIncludes(m, "Un niveau tous les 7 jours à partir d'aujourd'hui.");
+});
+
+Deno.test("UNE PENSION OUVERTE DIT CE QU'ELLE RAPPORTE, PAS CE QU'ELLE COÛTE", () => {
+  //  LE GÉRANT TOUCHE LE TARIF — « le gérant fixe son tarif et touche
+  //  l'argent », 23 novembre. Écrire « payés à la reprise » comme pour
+  //  un dépôt inverserait le sens de la somme.
+  const m = redigerLaPension(ligne("ouverte", {
+    tarif: 300,
+    joursParNiveau: 7,
+    plafond: 10,
+    gerant: "Jake Dalziel",
+  }));
+  assertStringIncludes(m, "Ta pension est ouverte.");
+  assertStringIncludes(m, "Tarif : 300 ₽, que tu touches à la reprise.");
+  assertStringIncludes(m, "Les dépôts attendent que tu les prennes.");
+});
+
+Deno.test("UNE CHARGE VIDE DONNE UN MESSAGE PAUVRE, PAS UN MESSAGE INVENTÉ", () => {
+  //  LE CAS QUI COMPTE. `pension_dire` peut écrire une charge vide si
+  //  la ligne de pension a disparu entre le geste et l'accusé. Le
+  //  message doit alors dire ce qu'il sait — « ton Pokémon est en
+  //  pension » — et RIEN de plus : pas de tarif à zéro, pas de rythme
+  //  par défaut, pas de nom de remplacement.
+  const m = redigerLaPension(ligne("confie"));
+  assertStringIncludes(m, "Ton Pokémon est en pension.");
+  assertEquals(/niveau \d|tous les \d|Tarif/.test(m), false, m);
+  //  ET IL RESTE UN MESSAGE COMPLET : la tête du Maître du Jeu et son
+  //  encadré. Un encadré vide posté dans un sujet serait pire que pas
+  //  de message.
+  assertStringIncludes(m, 'class="wm-mj__titre"');
+  assertStringIncludes(m, 'class="wm-combat wm-combat--pension"');
+});
+
+Deno.test("LES QUATRE GESTES ÉCRIVENT QUELQUE CHOSE, ET AUCUN N'EST VIDE", () => {
+  for (const quoi of GESTES) {
+    const m = redigerLaPension(ligne(quoi, CHEZ_AULNE));
+    assertStringIncludes(m, 'class="wm-mj__titre"');
+    assertStringIncludes(m, 'class="wm-combat__titre"');
+    assert(m.length > 200, `${quoi} : message trop court — ${m}`);
+  }
+});
+
+Deno.test("LE NOM N'EST PAS DOUBLÉ QUAND LE SURNOM EST L'ESPÈCE", () => {
+  //  La base rend `coalesce(surnom, nom_fr)` : un Pokémon sans surnom
+  //  porte le nom de son espèce dans les deux champs, et
+  //  « Pikachu (Pikachu) » se lit comme un bogue.
+  const m = redigerLaPension(ligne("confie", {
+    ...CHEZ_AULNE,
+    pokemon: "Pikachu",
+    espece: "Pikachu",
+  }));
+  assertStringIncludes(m, "Pikachu est en pension");
+  assertEquals(m.includes("Pikachu (Pikachu)"), false, m);
+});
+
+Deno.test("LE SURNOM D'UN JOUEUR EST ÉCHAPPÉ", () => {
+  //  Un surnom vient du joueur, et il part dans un message HTML.
+  const m = redigerLaPension(ligne("confie", {
+    ...CHEZ_AULNE,
+    pokemon: '<script>alert("hé")</script>',
+    espece: "Pikachu",
+  }));
+  assertEquals(m.includes("<script>"), false, m);
+  assertStringIncludes(m, "&lt;script&gt;");
+});

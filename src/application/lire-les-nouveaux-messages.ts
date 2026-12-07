@@ -52,11 +52,13 @@
 import type { Evenement } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { quelFossile } from "../domaine/fossile.ts";
+import { estUneDemandeDePension } from "../domaine/action.ts";
 import { fouiller } from "../domaine/fouille.ts";
 import { conditionDeLaZone, estLaNuit, tempsDuJour } from "../domaine/meteo.ts";
 import { tirerUneRencontre } from "../domaine/rencontre.ts";
 import { estUneDemandeDeCombat, type JouerUnTour } from "./jouer-un-tour.ts";
 import type { Defis, TraitsDesEspeces } from "./ports.ts";
+import type { Action } from "../domaine/action.ts";
 import type {
   ActionLue,
   Combats,
@@ -66,6 +68,7 @@ import type {
   FouillesDuJeu,
   Horloge,
   LecteurDActions,
+  Pensions,
   RefusDuJeu,
   Registre,
   Signataire,
@@ -118,6 +121,51 @@ type Resolution = {
   readonly fouille: FouilleResolue | null;
 };
 
+/*  ── CE QU'UN REFUS DE PENSION DIT AU JOUEUR ────────────────────────
+
+    La base rend des CODES — `PENSION_PLEINE`, `PAS_ENCORE_PRIS` — et un
+    code posté dans un sujet ne se lit pas. Chacun devient donc une
+    phrase, et chaque phrase dit CE QU'IL FAUT FAIRE quand il y a
+    quelque chose à faire : « reprends-en un d'abord » vaut mieux que
+    « limite atteinte ».
+
+    UN CODE INCONNU N'EST PAS AVALÉ : il part tel quel dans la phrase,
+    parce qu'un refus muet est exactement le défaut qu'on a passé la
+    journée du 3 décembre à réparer. */
+const REFUS_DE_PENSION: Readonly<Record<string, string>> = {
+  //  ── ouvrir ──
+  TARIF_INVALIDE: "un tarif de pension ne peut pas être négatif",
+  DEJA_LA_TIENNE: "ta pension est déjà ouverte sur ce sujet",
+  PENSION_ICI: "une pension est déjà ouverte sur ce sujet",
+  DEJA_GERANT: "tu tiens déjà une pension ailleurs ; ferme-la d'abord",
+  //  ── confier ──
+  CASE_VIDE: "cette case de ton équipe est vide",
+  PAS_DE_PENSION_ICI: "il n'y a pas de pension ouverte sur ce sujet",
+  C_EST_LA_TIENNE: "on ne dépose pas chez soi",
+  PAS_LE_TIEN: "ce Pokémon n'est pas le tien",
+  PAS_EN_EQUIPE: "on confie un Pokémon de son équipe, pas de sa boîte",
+  EN_COMBAT: "il est en plein combat",
+  DEJA_EN_PENSION: "il est déjà en pension",
+  PENSION_PLEINE: "tu as déjà deux Pokémon en pension ; reprends-en un d'abord",
+  //  ── prendre ──
+  PAS_TA_PENSION: "cette pension n'est pas la tienne",
+  RIEN_A_PRENDRE: "aucun dépôt n'attend ici",
+  //  ── reprendre ──
+  RIEN_EN_PENSION_ICI: "tu n'as rien en pension sur ce sujet",
+  DEJA_RENDU: "ce séjour est déjà terminé",
+  PAS_ENCORE_PRIS: "le gérant ne l'a pas encore pris : le séjour n'a pas commencé",
+  ARGENT_INSUFFISANT: "il te manque de quoi payer le séjour ; il reste en pension et t'attend",
+};
+
+export function phraseDeRefusDePension(
+  code: string | null,
+  action: { readonly type: string },
+): string {
+  const dit = code === null ? null : REFUS_DE_PENSION[code] ?? null;
+  if (dit !== null) return dit;
+  return `« ${action.type} » a été refusé${code === null ? "" : ` (${code})`}`;
+}
+
 export class LireLesNouveauxMessages {
   constructor(
     private readonly faune: Faune,
@@ -168,6 +216,22 @@ export class LireLesNouveauxMessages {
     //  ne pas casser la dizaine de tests qui construisent cette
     //  classe, pas parce qu'il serait optionnel en production.
     private readonly refus: RefusDuJeu | null = null,
+    //  ── LA PENSION, FACULTATIVE POUR LA MÊME RAISON ─────────────────
+    //
+    //  « Le Maître du Jeu doit passer dans la Pension d'Aulne juste
+    //  après le message d'un joueur simplement pour l'informer que sa
+    //  demande a bien été prise en compte. Mais la pension l'accepte
+    //  toute seule. » — 7 décembre 2026.
+    //
+    //  CE QUI MANQUAIT N'ÉTAIT PAS LE MESSAGE. La pension marche en
+    //  base depuis la 0065 et les quatre verbes sont lus depuis le
+    //  23 novembre — et AUCUNE ligne du dépôt n'appelait
+    //  `confier_un_pokemon`. Un joueur qui postait son bloc dans t1028
+    //  ne voyait rien : ni dépôt, ni refus, ni réponse.
+    //
+    //  Sans ce port, les quatre verbes sont notés au journal et rien ne
+    //  se passe — c'est-à-dire le comportement d'avant aujourd'hui.
+    private readonly pensions: Pensions | null = null,
   ) {}
 
   /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
@@ -372,6 +436,19 @@ export class LireLesNouveauxMessages {
       return { evenements: [], fouille: null };
     }
 
+    //  ── LES QUATRE VERBES DE LA PENSION ───────────────────────────
+    //
+    //  Comme le défi : ils ne tirent dans aucune table de faune et ne
+    //  dépendent pas de la zone — ils dépendent du SUJET, qui désigne
+    //  la pension. Ils ne produisent AUCUNE ligne de registre non
+    //  plus : un séjour n'est pas un gain, c'est un état de la base.
+    //  Ce qui se voit, c'est l'accusé du Maître du Jeu.
+    if (estUneDemandeDePension(lue.action)) {
+      await this.resoudreLaPension(lue, lue.action, joueurId, erreurs);
+      await this.direLeRefus(lue, joueurId, erreurs, avant);
+      return { evenements: [], fouille: null };
+    }
+
     if (lue.action.type === "fouiller") {
       return await this.resoudreUneFouille(lue, zone, joueurId, erreurs);
     }
@@ -424,6 +501,127 @@ export class LireLesNouveauxMessages {
     erreurs.push(
       `message ${lue.messageId} : « ${lue.action.type} » refusé ` +
         `(${fait.raison ?? "sans raison"})`,
+    );
+  }
+
+  /** Les quatre verbes de la pension.
+   *
+   *  ── LA PENSION ACCEPTE TOUTE SEULE ──────────────────────────────
+   *
+   *  « Mais la pension l'accepte toute seule. » Aucun des quatre
+   *  gestes ne passe par une validation du staff : la base fait, et le
+   *  Maître du Jeu accuse réception. Il n'y a donc rien ici qui mette
+   *  une demande en attente de quelqu'un.
+   *
+   *  ── ON ACCUSE AUSSI UN « DÉJÀ LU » ──────────────────────────────
+   *
+   *  Et c'est le point délicat. La relève relit un sujet chaque fois
+   *  qu'un incident l'empêche d'avancer son curseur, et la base répond
+   *  alors `DEJA_LU` : le dépôt est déjà là. Si on ne demandait
+   *  l'accusé que sur un succès, celui qui n'était pas parti au
+   *  passage d'avant serait perdu pour toujours.
+   *
+   *  `dire` EST IDEMPOTENT sur le message du joueur (0108), donc le
+   *  redemander ne donne jamais deux accusés.
+   *
+   *  ── AUCUNE LIGNE DE REGISTRE ────────────────────────────────────
+   *
+   *  Un séjour n'est pas un gain : les niveaux sont écrits sur le
+   *  Pokémon par `rendre_pension`, pas versés à la clôture du sujet.
+   *  C'est pour ça que cette méthode ne rend rien.
+   *
+   *  ── SANS PORT, ON LE DIT PLUTÔT QUE DE SE TAIRE ─────────────────
+   *
+   *  Comme pour le défi : la fonction Edge peut tourner une version en
+   *  avance sur sa configuration, et mieux vaut une ligne de journal
+   *  qu'un joueur qui dépose dans le vide. */
+  private async resoudreLaPension(
+    lue: ActionLue,
+    action: Extract<
+      Action,
+      { readonly type: "gerer" | "confier" | "prendre" | "reprendre" }
+    >,
+    joueurId: string,
+    erreurs: string[],
+  ): Promise<void> {
+    if (this.pensions === null) {
+      erreurs.push(
+        `message ${lue.messageId} : « ${action.type} » n'est pas servi ` +
+          `par cette relève`,
+      );
+      return;
+    }
+
+    const quoi = { sujetId: lue.sujetId, messageId: lue.messageId, joueurId };
+    //  LE GESTE QU'ON ANNONCERA, et il ne porte pas le nom du verbe :
+    //  `confier` donne un dépôt (`confie`), `reprendre` un retour
+    //  (`rendu`). Les noms de la file disent l'ÉTAT atteint, pas la
+    //  demande — c'est ce que le joueur lit.
+    let geste: "confie" | "pris" | "rendu" | "ouverte";
+    let pensionId: string | null = null;
+    let fait: boolean;
+    let refus: string | null;
+
+    switch (action.type) {
+      case "gerer": {
+        const r = await this.pensions.ouvrir({ ...quoi, tarif: action.tarif });
+        geste = "ouverte";
+        fait = r.ouverte;
+        refus = r.raison;
+        break;
+      }
+      case "confier": {
+        const r = await this.pensions.confier({ ...quoi, position: action.position });
+        geste = "confie";
+        fait = r.confie;
+        refus = r.raison;
+        pensionId = r.pensionId;
+        break;
+      }
+      case "prendre": {
+        const r = await this.pensions.prendre(quoi);
+        geste = "pris";
+        fait = r.pris;
+        refus = r.raison;
+        pensionId = r.pensionId;
+        break;
+      }
+      case "reprendre": {
+        const r = await this.pensions.reprendre(quoi);
+        geste = "rendu";
+        fait = r.rendu;
+        refus = r.raison;
+        pensionId = r.pensionId;
+        break;
+      }
+    }
+
+    //  ── `DEJA_LU` EST LE CAS NORMAL, PAS UN REFUS ───────────────────
+    //
+    //  Même raison que pour le défi : la relève relit. On ne pousse
+    //  donc aucune ligne d'erreur — mais on redemande l'accusé, parce
+    //  qu'on ne sait pas s'il est parti la fois d'avant.
+    if (!fait && refus !== "DEJA_LU") {
+      erreurs.push(
+        `message ${lue.messageId} : ${phraseDeRefusDePension(refus, action)}`,
+      );
+      return;
+    }
+
+    //  ── L'ACCUSÉ NE DOIT RIEN EMPORTER S'IL ÉCHOUE ──────────────────
+    //
+    //  La leçon du 3 décembre, dans sa forme générale : un ornement qui
+    //  échoue coûte l'ornement, jamais la partie. Le dépôt est fait ;
+    //  si la file refuse l'accusé, le joueur voit son séjour dans son
+    //  carnet et le passage continue pour les autres messages du sujet.
+    await this.pensions.dire({ ...quoi, quoi: geste, pensionId }).catch(
+      (e: unknown) => {
+        erreurs.push(
+          `message ${lue.messageId} : la pension a bien fait son travail, ` +
+            `mais l'accusé du Maître du Jeu n'a pas pu être demandé ` +
+            `(${raison(e)})`,
+        );
+      },
     );
   }
 
