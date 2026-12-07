@@ -31,29 +31,57 @@
 //  pour retrouver son propre message après une coupure.
 // ════════════════════════════════════════════════════════════════════
 
-/** Ce qu'il faut savoir pour écrire la réponse. */
+/*  ── LE MESSAGE NE SAIT RIEN QU'IL N'AIT REÇU ──────────────────────
+
+    LE 4 DÉCEMBRE, CE FICHIER MENTAIT. Il portait
+    `NIVEAU_A_LA_NAISSANCE = 15`, posé quand `rendre_fossile` écrivait
+    bien 15 — et la `0103` du 3 décembre a mis 5 sans que la constante
+    suive. Le message aurait annoncé « niveau 15 » sur un pokémon de
+    niveau 5, et un message posté ne se retire pas.
+
+    Le test de contrat l'a attrapé, mais il ne tourne que contre un
+    vrai PostgreSQL : il a donc fallu monter la base pour le voir. La
+    réparation n'est pas de recopier 5 à la place de 15 — c'est
+    d'enlever la seconde copie. **Le niveau, le sexe, l'éclat et la
+    destination viennent du verdict**, que la `0103` et la `0105`
+    rendent complet exprès.
+
+    « Il t'attend dans ta boîte » était faux de la même façon : depuis
+    la `0103` il entre dans l'ÉQUIPE s'il y reste une place. */
+
+/** Ce qu'il faut savoir pour écrire la réponse. Tout vient du verdict
+ *  de `rendre_fossile`, sauf le pseudo et le nom du fossile, que la
+ *  file porte. */
 export type Resurrection = {
   readonly pseudo: string;
   /** Le nom de l'objet, pas son identifiant : c'est un message, pas
    *  une ligne de journal. */
   readonly fossile: string;
   readonly espece: string;
+  readonly niveau: number;
+  readonly sexe: "m" | "f" | "inconnu";
+  readonly chromatique: boolean;
+  readonly ou: "equipe" | "boite";
 };
 
-/** Le niveau auquel naît un pokémon réanimé. Il est décidé par
- *  `rendre_fossile`, qui écrit `niveau = 15` ; on le répète ici pour le
- *  message, et le test de contrat vérifie que les deux disent la même
- *  chose. Un message qui annonce un niveau que la base n'a pas donné est
- *  pire qu'un message sans niveau. */
-export const NIVEAU_A_LA_NAISSANCE = 15;
+/*  LE SEXE EN TOUTES LETTRES, et pas en symbole : ♂ et ♀ ne se lisent
+    pas pareil d'une police à l'autre, et Forumactif en sert plusieurs.
+    « Sexe inconnu » n'est PAS écrit — une espèce asexuée n'a rien à
+    déclarer, et la ligne vide attirerait une question. */
+const SEXE: Record<string, string> = { m: "mâle", f: "femelle" };
 
 export function redigerLaResurrection(r: Resurrection, code: string): string {
+  const traits = [SEXE[r.sexe], r.chromatique ? "CHROMATIQUE" : null]
+    .filter((x) => x !== null && x !== undefined);
   return [
     `${r.pseudo.toUpperCase()}, le laboratoire a terminé.`,
     "",
-    `${r.fossile} → ${r.espece}, niveau ${NIVEAU_A_LA_NAISSANCE}.`,
+    `${r.fossile} → ${r.espece}, niveau ${r.niveau}` +
+    (traits.length === 0 ? "." : `, ${traits.join(", ")}.`),
     "",
-    "Il t'attend dans ta boîte.",
+    r.ou === "equipe"
+      ? "Il a pris une place dans ton équipe."
+      : "Ton équipe était pleine : il t'attend dans ta boîte.",
     "",
     `CODE : ${code}`,
   ].join("\n");

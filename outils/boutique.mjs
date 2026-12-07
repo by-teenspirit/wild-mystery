@@ -214,6 +214,78 @@ dire(
   pose?.note,
 );
 
+// ── 1 bis · LES SPRITES ET LES FICHES, 4 DÉCEMBRE ──────────────────
+//
+//  « boutique : ajoute les sprites » et « mettre la description des
+//  CT ». Deux pièges se tiennent là, et aucun des deux ne se voit
+//  dans le HTML :
+//
+//  1 · les CT n'ont PAS de balise `<img>` — leur pastille est un fond
+//      posé par dix-huit règles de `09-boutique.css` sur
+//      `[data-wm-type]`. Une faute de frappe sur un type français, et
+//      cette CT n'a pas d'image, en silence.
+//  2 · `.wm-boutique__note` appartient au MODULE. La fiche d'une CT
+//      s'appelle `__fiche` pour cette raison, et c'est ce harnais qui
+//      l'a dit.
+console.log("\n── CHAQUE LIGNE A SON IMAGE ET CHAQUE CT SA FICHE ─────");
+const images = await p.evaluate(() => {
+  const lignes = [...document.querySelectorAll(".wm-boutique__liste li")];
+  const sansImage = [];
+  for (const li of lignes) {
+    const s = li.querySelector(".wm-boutique__sprite");
+    if (s === null) {
+      sansImage.push(li.querySelector(".wm-boutique__nom")?.textContent ?? "?");
+      continue;
+    }
+    //  LE FOND EST-IL VRAIMENT POSÉ ? `background-image: none` est ce
+    //  que rend un `[data-wm-type="…"]` que la feuille ne connaît pas.
+    const fond = getComputedStyle(s).backgroundImage;
+    const estCt = s.classList.contains("wm-boutique__sprite--ct");
+    if (estCt ? fond === "none" : !(s instanceof HTMLImageElement && s.src !== "")) {
+      sansImage.push(li.querySelector(".wm-boutique__nom")?.textContent ?? "?");
+    }
+  }
+  const fiches = [...document.querySelectorAll(".wm-boutique__fiche")];
+  const premiere = fiches[0]?.textContent.trim() ?? "";
+  return {
+    sansImage,
+    objets: lignes.filter((l) => l.querySelector("img.wm-boutique__sprite")).length,
+    ct: fiches.length,
+    premiere,
+    //  La fiche tient la seconde rangée de la case, pas une colonne à
+    //  elle : sinon le prix quitte le bord droit.
+    surDeuxRangees: fiches[0] === null
+      ? false
+      : getComputedStyle(fiches[0]).gridArea.startsWith("note"),
+  };
+});
+dire(
+  "aucune ligne sans image",
+  images.sansImage.length === 0,
+  images.sansImage.slice(0, 5).join(", "),
+);
+dire("les trente-quatre objets ont leur sprite", images.objets === 34, `${images.objets}`);
+dire("les cent CT ont leur fiche", images.ct === 100, `${images.ct}`);
+dire(
+  "et la fiche porte le type, les chiffres et l'effet",
+  /normal/.test(images.premiere) && /puissance 80/.test(images.premiere) &&
+    /20 PP/.test(images.premiere) && /coup de poing/.test(images.premiere),
+  images.premiere.slice(0, 90),
+);
+dire("la fiche reste sous le nom et le prix", images.surDeuxRangees, images.premiere ? "" : "pas de fiche");
+
+//  LE MESSAGE TIENT DANS UN MESSAGE. Forumactif coupe à 65 535
+//  caractères, sans prévenir et sans rien dire. Les cent trente-quatre
+//  lignes du catalogue en font déjà plus de soixante mille : ce
+//  harnais est le seul endroit qui le mesure, et le jour où le
+//  catalogue grossit, c'est lui qui criera.
+const taille = CATALOGUE.length;
+dire(
+  "le catalogue tient sous les 65 535 caractères de Forumactif",
+  taille < 65535,
+  `${taille} caractères, ${65535 - taille} de marge`,
+);
+
 // ── 2 · LA DEMANDE DU 15 OCTOBRE ───────────────────────────────────
 console.log("\n── UN « + » NE TOUCHE PAS AU MESSAGE ──────────────────");
 await p.evaluate(() => {

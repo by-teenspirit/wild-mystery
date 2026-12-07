@@ -617,3 +617,98 @@ essai("`menage_oublier_les_abandons` refuse une fenêtre absurde", async (url) =
   const menage = new MenageSupabase(appelPsql({ url }));
   await assertRejects(() => menage.oublierLesAbandons(0));
 });
+
+// ── LA LECTURE DU SUJET, 0106 ───────────────────────────────────────
+
+essai("`pensionnaires_du_sujet` dit la MÊME chose que `rendre_pension`", async (url) => {
+  //  ── POURQUOI CET ESSAI EST LE SEUL QUI COMPTE ─────────────────────
+  //
+  //  « ça actualise le sujet pour montrer […] combien de niveaux
+  //  gagnés. » Le tableau du sujet et le retrait font le MÊME calcul,
+  //  écrit à deux endroits : `rendre_pension` (0065) et
+  //  `pensionnaires_du_sujet` (0106). Le jour où ils divergent, le
+  //  sujet annonce trois niveaux et le retrait en donne deux — et on
+  //  vient réclamer le troisième. Cet essai les tient côte à côte.
+  const SUJET = 10280;
+  await psql(
+    url,
+    `insert into pension_gerance (sujet_id, gerant_id, tarif)
+     values (${SUJET}, null, 500)
+     on conflict do nothing;
+     insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
+                          niveau_au_depot, tarif, sujet_id)
+     values ('${PENSION}', '${ANNA}', '${POKEMON}',
+             now() - interval '35 days', now() - interval '35 days', 1, 500, ${SUJET})`,
+  );
+
+  const lu = await psql(
+    url,
+    `select pensionnaires_du_sujet(jsonb_build_object('sujetId', ${SUJET}))`,
+  );
+  const liste = JSON.parse(lu);
+  assertEquals(liste.length, 1, lu);
+  assertEquals(liste[0].pseudo !== "", true, lu);
+  assertEquals(liste[0].jours, 35);
+  //  TRENTE-CINQ JOURS, DIX PAR NIVEAU : trois. Le même chiffre que
+  //  l'essai du retrait juste au-dessus, et c'est voulu.
+  assertEquals(liste[0].niveauxGagnes, 3);
+  assertEquals(liste[0].niveauAuDepot, 1);
+  assertEquals(liste[0].tarif, 500);
+
+  //  ET MAINTENANT ON REND, et le chiffre doit être le même.
+  const rendu = await psql(
+    url,
+    `select rendre_pension(jsonb_build_object('pensionId','${PENSION}'))->>'niveaux'`,
+  );
+  assertEquals(rendu, String(liste[0].niveauxGagnes));
+
+  //  RENDU, IL QUITTE LA LISTE. Un tableau qui garderait les
+  //  pensionnaires partis grossirait sans fin.
+  assertEquals(
+    JSON.parse(
+      await psql(url, `select pensionnaires_du_sujet(jsonb_build_object('sujetId', ${SUJET}))`),
+    ).length,
+    0,
+  );
+  await psql(url, `delete from pension_gerance where sujet_id = ${SUJET}`);
+});
+
+essai("un dépôt qui attend d'être pris gagne ZÉRO niveau, et le dit", async (url) => {
+  //  Le séjour commence à l'ACCEPTATION, pas au dépôt. Un pokémon
+  //  déposé il y a trente jours chez un gérant qui ne l'a pas encore
+  //  pris n'a rien gagné — et `rendre_pension` refuse même de le
+  //  rendre (`PAS_ENCORE_PRIS`). Le tableau doit dire la même chose,
+  //  sinon le joueur croit avoir trois niveaux qui l'attendent.
+  const SUJET = 10281;
+  await psql(
+    url,
+    `insert into pension_gerance (sujet_id, gerant_id, tarif)
+     values (${SUJET}, null, 500) on conflict do nothing;
+     insert into pension (id, joueur_id, pokemon_id, depose_le,
+                          niveau_au_depot, tarif, sujet_id)
+     values ('${PENSION}', '${ANNA}', '${POKEMON}',
+             now() - interval '30 days', 1, 500, ${SUJET})`,
+  );
+  const liste = JSON.parse(
+    await psql(url, `select pensionnaires_du_sujet(jsonb_build_object('sujetId', ${SUJET}))`),
+  );
+  assertEquals(liste.length, 1);
+  assertEquals(liste[0].jours, 0);
+  assertEquals(liste[0].niveauxGagnes, 0);
+  assertEquals(liste[0].acceptePar, null);
+  await psql(url, `delete from pension_gerance where sujet_id = ${SUJET}`);
+});
+
+essai("un sujet sans pension ouverte rend une liste vide, pas une erreur", async (url) => {
+  //  `[]` ET PAS `null` : le navigateur affiche « personne pour
+  //  l'instant » dans les deux cas, et un `null` l'obligerait à
+  //  distinguer deux riens.
+  assertEquals(
+    await psql(url, `select pensionnaires_du_sujet(jsonb_build_object('sujetId', 999999))`),
+    "[]",
+  );
+  assertEquals(
+    await psql(url, `select pensionnaires_du_sujet('{}'::jsonb)`),
+    "[]",
+  );
+});

@@ -96,9 +96,9 @@
   padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
   column-gap: var(--wm-espace-8, 8px);
   grid-template-areas:
-    "commandes nom prix"
-    "commandes note note";
-  grid-template-columns: auto minmax(0, 1fr) auto;
+    "commandes sprite nom prix"
+    "commandes sprite note note";
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
 }
 
 #modernbb .wm-boutique__commandes {
@@ -113,8 +113,82 @@
   grid-area: prix;
 }
 
-#modernbb .wm-boutique__liste .wm-boutique__inerte {
+#modernbb .wm-boutique__liste .wm-boutique__inerte,
+#modernbb .wm-boutique__liste .wm-boutique__fiche {
   grid-area: note;
+}
+
+/*  ── LE SPRITE, 4 DÉCEMBRE ─────────────────────────────────────────
+
+    « boutique : ajoute les sprites ». Il tient les DEUX rangées de la
+    case : à côté du seul nom, il laissait un trou sous lui dès que la
+    fiche d'une CT s'ouvrait sur trois lignes.
+
+    40 PX ET `image-rendering: pixelated`. Les sprites de PokeAPI font
+    30 px de côté ; agrandis par le lissage du navigateur ils
+    deviennent une bouillie. En pixels nets, ils restent ce qu'ils
+    sont — des sprites.
+
+    `flex: 0 0 auto` N'A RIEN À FAIRE ICI : la case est une grille, et
+    c'est la colonne `auto` qui tient la largeur. */
+#modernbb .wm-boutique__sprite {
+  width: 40px;
+  height: 40px;
+  grid-area: sprite;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+/*  LA PASTILLE DE CT EST UN FOND, et pas une balise `<img>` : cent
+    adresses de 110 caractères feraient onze mille caractères dans un
+    message qui en tolère 65 535. Dix-huit types, dix-huit images,
+    zéro adresse dans le message. Voir `outils/objets.py`.
+
+    LES DIX-HUIT IMAGES SONT DANS `20-icones.css`, EN `data:`, avec
+    les glyphes de type et les onze badges — c'est la feuille produite
+    par `outils/icones.py`, et c'est là que vivent toutes les images
+    du dépôt. Une adresse écrite ici ferait une requête réseau depuis
+    une feuille, ce que le garde-fou refuse : une adresse en dur est
+    un hébergeur dont on dépend, et le jour où il bouge, c'est tout le
+    forum qui perd ses images. */
+#modernbb .wm-boutique__sprite--ct {
+  display: block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+/*  ── LA FICHE D'UNE CT ─────────────────────────────────────────────
+
+    ELLE S'APPELLE `__fiche` ET PAS `__note` : `.wm-boutique__note`
+    appartient au MODULE, qui s'en sert pour « Rien ne part sans toi »
+    sous la barre du panier. Le harnais lisait le premier `__note` de
+    la page et tombait sur une CT. Deux choses différentes, deux noms.
+
+    « mettre la description des CT ». Le type, la catégorie, les
+    chiffres, puis l'effet. Elle occupe la seconde rangée de la case,
+    là où la mention « inerte » vivait seule — et cette mention est
+    maintenant DEDANS, à la fin, parce qu'elle parle de la capacité
+    qu'on vient de décrire. */
+#modernbb .wm-boutique__fiche {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 0.82em;
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  La catégorie en petites capitales : « physique » et « spéciale »
+    se distinguent d'un coup d'œil des chiffres qui suivent, sans
+    ajouter une couleur de plus à une case qui en porte déjà trois. */
+#modernbb .wm-boutique__cat {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+}
+
+/*  La mention « inerte » passe à la ligne : collée derrière la
+    dernière phrase de l'effet, elle se lisait comme la fin de cette
+    phrase. */
+#modernbb .wm-boutique__fiche .wm-boutique__inerte {
+  display: block;
 }
 
 /*  La zébrure, rejouée avec nos deux surfaces — même raison que pour

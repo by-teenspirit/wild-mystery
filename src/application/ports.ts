@@ -13,7 +13,7 @@
 
 import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
-import type { Fossile, ReglesDeFossile } from "../domaine/fossile.ts";
+import type { Fossile, ReglesDeFossile, Reveil } from "../domaine/fossile.ts";
 import type { LigneDeButin, TauxDeFouille } from "../domaine/fouille.ts";
 import type { CarteDesVignettes } from "./vignette-objet.ts";
 import type { Action } from "../domaine/action.ts";
@@ -1065,6 +1065,18 @@ export type AnalyseAAnnoncer = {
   /** Le nom de l'objet. Un message nomme les choses ; personne ne
    *  reconnaît son fossile dans un identifiant de catalogue. */
   readonly fossile: string;
+  /** L'espèce que `rendre_fossile` CHOISIRA pour ce fossile, rendue
+   *  par la file depuis la `0105`.
+   *
+   *  ELLE EST LÀ POUR QU'ON PUISSE TIRER LE SEXE AVANT D'APPELER : le
+   *  sexe se tire sur le taux de genre de l'espèce, et jusqu'ici
+   *  l'appelant ne la connaissait qu'APRÈS la création du pokémon.
+   *  La file peut la donner parce que le choix est déterministe
+   *  depuis la `0016` — même table, même tri, même limite.
+   *
+   *  `null` quand aucune espèce n'est rattachée : c'est le cas
+   *  `FOSSILE_SANS_ESPECE`, et il n'y a alors rien à tirer. */
+  readonly especeId: number | null;
   readonly code: string;
   readonly essais: number;
 };
@@ -1090,6 +1102,18 @@ export type VerdictDeFossile =
     readonly analyseId: string;
     readonly especeId: number;
     readonly espece: string;
+    /** Ce que le message doit dire, et qu'il ne peut pas deviner.
+     *
+     *  LE NIVEAU VIENT D'ICI ET PLUS D'UNE CONSTANTE. Le 4 décembre,
+     *  `resurrection.ts` portait encore `NIVEAU_A_LA_NAISSANCE = 15`
+     *  quand la `0103` posait le pokémon au niveau 5 : le message
+     *  annonçait un niveau que la base ne donnait pas. Une valeur qui
+     *  vit à deux endroits finit par y valoir deux choses. */
+    readonly niveau: number;
+    readonly sexe: "m" | "f" | "inconnu";
+    readonly chromatique: boolean;
+    /** `equipe` s'il restait une place, `boite` sinon (`0103`). */
+    readonly ou: "equipe" | "boite";
     /** Vrai si la base avait déjà rendu ce verdict et vient de le
      *  rejouer : on ne fait que reposter l'annonce. Compté à part,
      *  sinon une coupure réseau gonflerait le compte des réanimations
@@ -1124,7 +1148,7 @@ export interface Fossiles {
    *  depuis `0017`** : le verdict est gardé dans la ligne, et un second
    *  appel le rend à l'identique sans rien consommer. C'est ce qui rend
    *  l'annonce repassable. */
-  rendre(analyseId: string): Promise<VerdictDeFossile>;
+  rendre(analyseId: string, reveil?: Reveil): Promise<VerdictDeFossile>;
   /** Le joueur est prévenu : l'analyse quitte la file. */
   annoncee(analyseId: string, messageId: number): Promise<void>;
   /** L'annonce n'est pas partie. Rend le nombre d'essais, pour qu'une

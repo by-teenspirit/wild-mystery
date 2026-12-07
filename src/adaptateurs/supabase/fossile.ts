@@ -29,6 +29,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { AnalyseAAnnoncer, Fossiles, VerdictDeFossile } from "../../application/ports.ts";
+import type { Reveil } from "../../domaine/fossile.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 
 const FILE = "analyses_a_annoncer";
@@ -70,8 +71,20 @@ export function verdictDepuis(recu: unknown): VerdictDeFossile {
       analyseId,
       especeId: entier(o.especeId, RENDRE, "especeId"),
       //  LE NOM DE L'ESPÈCE VA DANS LE MESSAGE. Sans lui, le joueur lit
-      //  « → , niveau 15 » et vient demander ce qu'il a obtenu.
+      //  « → , niveau 5 » et vient demander ce qu'il a obtenu.
       espece: texte(o.espece, RENDRE, "espece"),
+      //  LE NIVEAU VIENT DE LA BASE, et plus d'une constante de notre
+      //  côté : le 4 décembre les deux disaient 15 et 5. On exige
+      //  l'entier plutôt que de retomber sur une valeur par défaut —
+      //  un message qui annonce le mauvais niveau ne se retire pas.
+      niveau: entier(o.niveau, RENDRE, "niveau"),
+      sexe: o.sexe === "m" || o.sexe === "f" ? o.sexe : "inconnu",
+      chromatique: o.chromatique === true,
+      //  `boite` EST LE REPLI, parce que c'est le cas le moins
+      //  surprenant : un joueur qui cherche dans sa boîte et le trouve
+      //  dans son équipe le voit tout de suite ; l'inverse l'envoie
+      //  croire qu'il n'a rien reçu.
+      ou: o.ou === "equipe" ? "equipe" : "boite",
       deja,
     };
   }
@@ -108,6 +121,14 @@ export function analyseDepuis(brut: unknown): AnalyseAAnnoncer {
     messageId: entier(o.messageId, FILE, "messageId"),
     pseudo: texte(o.pseudo, FILE, "pseudo"),
     fossile: texte(o.fossile, FILE, "fossile"),
+    //  NULL EST UNE RÉPONSE VALABLE : aucune espèce rattachée, donc
+    //  rien à tirer et un verdict `impossible` qui vient. On n'exige
+    //  donc pas l'entier — mais on refuse tout ce qui n'est ni l'un
+    //  ni l'autre, parce qu'une espèce mal relue ferait tirer le sexe
+    //  sur le taux de genre d'un autre pokémon.
+    especeId: o.especeId === null || o.especeId === undefined
+      ? null
+      : entier(o.especeId, FILE, "especeId"),
     //  LE CODE EST OBLIGATOIRE : c'est lui qui pose le marqueur, donc
     //  lui qui permet de reconnaître un message déjà posté. Une analyse
     //  sans code ferait publier un doublon à chaque coupure.
@@ -127,8 +148,23 @@ export class FossilesSupabase implements Fossiles {
     return recu.map(analyseDepuis);
   }
 
-  async rendre(analyseId: string): Promise<VerdictDeFossile> {
-    return verdictDepuis(await this.appeler(RENDRE, { analyseId }));
+  async rendre(analyseId: string, reveil?: Reveil): Promise<VerdictDeFossile> {
+    //  LE RÉVEIL EST FACULTATIF et c'est voulu : une analyse dont on ne
+    //  connaît pas l'espèce (`FOSSILE_SANS_ESPECE`) n'a rien à tirer, et
+    //  l'appel doit quand même partir pour que la base dise `impossible`.
+    //  Sans réveil, la `0105` retombe sur « inconnu, pas chromatique,
+    //  pas de talent » — ce qui n'arrive jamais sur un fossile rendu.
+    return verdictDepuis(
+      await this.appeler(
+        RENDRE,
+        reveil === undefined ? { analyseId } : {
+          analyseId,
+          sexe: reveil.sexe,
+          chromatique: reveil.chromatique,
+          talentId: reveil.talentId,
+        },
+      ),
+    );
   }
 
   async annoncee(analyseId: string, messageId: number): Promise<void> {

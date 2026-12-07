@@ -40,6 +40,7 @@ class LaboEnMemoire implements Fossiles {
       messageId: 20000,
       pseudo: "Anna",
       fossile: "Fossile Nautile",
+      especeId: 139,
       code: "WM-ACDE-FGH",
       essais: 0,
       ...reste,
@@ -106,6 +107,12 @@ const RENDUE: VerdictDeFossile = {
   analyseId: "a1",
   especeId: 139,
   espece: "Amonistar",
+  //  LES QUATRE DE LA 0103 ET DE LA 0105, que le message lit au lieu
+  //  de les deviner.
+  niveau: 5,
+  sexe: "f",
+  chromatique: false,
+  ou: "equipe",
   deja: false,
 };
 

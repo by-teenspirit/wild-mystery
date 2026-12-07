@@ -1,0 +1,218 @@
+/* ════════════════════════════════════════════════════════════════════
+   42 · LE TABLEAU DES PENSIONNAIRES
+
+   « ça actualise le sujet pour montrer tous les pokémons en pension,
+   depuis combien de temps, combien de niveaux gagnés. »
+   — 4 décembre 2026.
+
+   ── IL VIT DANS UN MESSAGE, donc sous `#modernbb .postbody .content`,
+   et c'est là que ce dépôt s'est fait prendre CINQ FOIS :
+
+       #modernbb .postbody .content p { margin: 0 0 16px }
+
+   Un id, DEUX classes, un type. Toute règle de composant qui n'a
+   qu'un id et une classe perd. Les paragraphes du tableau sont donc
+   réglés par un sélecteur à TROIS classes, et le harnais le mesure.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-pension {
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: var(--wm-espace-20, 20px) 0;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  Le compte, et le pied : deux phrases qui encadrent la liste. */
+#modernbb .postbody .content .wm-pension__compte,
+#modernbb .wm-pension .wm-pension__compte {
+  margin: 0 0 var(--wm-espace-12, 12px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-transform: uppercase;
+}
+
+#modernbb .postbody .content .wm-pension__pied,
+#modernbb .wm-pension .wm-pension__pied {
+  padding-top: var(--wm-espace-12, 12px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin: var(--wm-espace-12, 12px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: italic;
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LE MOT QUAND IL N'Y A RIEN. Un bloc vide et muet se lit comme une
+    panne — et « personne en pension » est une réponse, pas un vide. */
+#modernbb .postbody .content .wm-pension__mot,
+#modernbb .wm-pension .wm-pension__mot {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: italic;
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-pension__liste {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/*  ── UNE LIGNE : LE SPRITE, LE POKÉMON, L'ÉTAT ─────────────────────
+
+    EN GRILLE NOMMÉE, et pas en flex : l'état doit rester collé au
+    bord droit quelle que soit la longueur du surnom, parce que c'est
+    la colonne qu'on parcourt des yeux d'une ligne à l'autre.
+
+    SOUS 560 PX ELLE S'EMPILE : trois colonnes dans la largeur d'un
+    téléphone donnent un surnom coupé et des niveaux à l'étroit. */
+#modernbb .wm-pension__ligne {
+  display: grid;
+  align-items: center;
+  padding: var(--wm-espace-10, 10px) 0;
+  column-gap: var(--wm-espace-12, 12px);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+#modernbb .wm-pension__ligne + .wm-pension__ligne {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-pension__cadre {
+  display: flex;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-pension__sprite {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+#modernbb .wm-pension__corps {
+  min-width: 0;
+}
+
+#modernbb .postbody .content .wm-pension__nom,
+#modernbb .wm-pension .wm-pension__nom {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .postbody .content .wm-pension__espece,
+#modernbb .wm-pension .wm-pension__espece,
+#modernbb .postbody .content .wm-pension__dresseur,
+#modernbb .wm-pension .wm-pension__dresseur {
+  margin: var(--wm-espace-2, 2px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+}
+
+/*  LE DRESSEUR EST LA DEUXIÈME QUESTION. « À qui est-il ? » vient
+    après « lequel est-ce ? », et il se distingue de l'espèce par la
+    petite capitale plutôt que par une couleur de plus. */
+#modernbb .postbody .content .wm-pension__dresseur,
+#modernbb .wm-pension .wm-pension__dresseur {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.04em;
+}
+
+/*  L'ÉTAT EST ALIGNÉ À DROITE : trois lignes de longueurs inégales
+    rangées sur leur bord droit donnent une colonne qu'on descend d'un
+    coup d'œil. Alignées à gauche, elles font un escalier. */
+#modernbb .wm-pension__etat {
+  text-align: right;
+}
+
+#modernbb .postbody .content .wm-pension__niveau,
+#modernbb .wm-pension .wm-pension__niveau {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-section, 1.2);
+  white-space: nowrap;
+}
+
+#modernbb .postbody .content .wm-pension__sejour,
+#modernbb .wm-pension .wm-pension__sejour,
+#modernbb .postbody .content .wm-pension__gain,
+#modernbb .wm-pension .wm-pension__gain {
+  margin: var(--wm-espace-2, 2px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+}
+
+/*  ── CE QUI ATTEND SE VOIT, SANS CRIER ─────────────────────────────
+
+    Un dépôt que la pension n'a pas encore pris ne gagne rien, et
+    `rendre_pension` refuse même de le rendre. C'est la seule chose du
+    tableau qui demande une action de quelqu'un, donc la seule qui se
+    distingue — en mettant le reste en retrait, pas en ajoutant une
+    couleur d'alerte sur un cas parfaitement normal. */
+#modernbb .wm-pension__ligne[data-wm-a="attente"] .wm-pension__cadre {
+  opacity: 0.55;
+}
+
+#modernbb .postbody .content
+  .wm-pension__ligne[data-wm-a="attente"]
+  .wm-pension__sejour,
+#modernbb .wm-pension .wm-pension__ligne[data-wm-a="attente"] .wm-pension__sejour {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  AU PLAFOND, LE GAIN S'ARRÊTE, et le dire évite la question. */
+#modernbb .postbody .content
+  .wm-pension__ligne[data-wm-a="plafond"]
+  .wm-pension__gain,
+#modernbb .wm-pension .wm-pension__ligne[data-wm-a="plafond"] .wm-pension__gain {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+@media (max-width: 560px) {
+  /*  La ligne s'empile : le sprite et le pokémon sur une rangée,
+      l'état dessous, aligné à gauche comme le reste. Trois colonnes
+      dans 360 px coupaient le surnom au tiers. */
+  #modernbb .wm-pension__ligne {
+    align-items: start;
+    grid-template-areas:
+      "cadre corps"
+      "cadre etat";
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wm-pension__cadre {
+    grid-area: cadre;
+  }
+
+  #modernbb .wm-pension__corps {
+    grid-area: corps;
+  }
+
+  #modernbb .wm-pension__etat {
+    grid-area: etat;
+    text-align: left;
+  }
+}

@@ -46,6 +46,8 @@ import {
   remplirLaReponse,
 } from "../src/adaptateurs/navigateur/module-fossiles.ts";
 import { lireLesFossiles } from "../src/navigateur/fossiles.ts";
+import { poserLeTableau } from "../src/adaptateurs/navigateur/module-pension.ts";
+import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
 
 const g = globalThis as unknown as Record<string, unknown>;
 
@@ -154,6 +156,21 @@ g.wmPoserLaPlanche = (fossiles: any, sac: any): number =>
     //  minuscule, et c'est la boîte qu'on mesure, pas le dessin.
     adresseDObjet: (slug: string) => `/objets/${slug}.png`,
   });
+
+//  LE TABLEAU DES PENSIONNAIRES. Le harnais passe la liste et le
+//  rythme : ce sont les deux seules entrées du module, et les lui
+//  donner évite de monter un faux Supabase pour mesurer une grille.
+//  `null` est une entrée valable — c'est la base qui n'a pas répondu.
+// deno-lint-ignore no-explicit-any
+g.wmPoserLaPension = (liste: any, rythme: any): void =>
+  poserLeTableau(
+    document,
+    liste === null ? null : pensionnairesDepuis(liste),
+    rythme,
+    //  UN SPRITE PAR ESPÈCE : le harnais sert une image minuscule, et
+    //  c'est la boîte qu'on mesure, pas le dessin.
+    { spriteDEspece: (id: number) => `/sprites/${id}.png` },
+  );
 
 // deno-lint-ignore no-explicit-any
 g.wmRemplirLaReponse = (fossiles: any): boolean =>

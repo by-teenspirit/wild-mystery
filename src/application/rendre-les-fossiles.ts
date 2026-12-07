@@ -49,7 +49,8 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { redigerLaResurrection, redigerLeRefusDeFossile } from "./resurrection.ts";
-import type { Fossiles, JournalDeReleve, PosteurSurForum } from "./ports.ts";
+import type { Fossiles, JournalDeReleve, PosteurSurForum, TraitsDesEspeces } from "./ports.ts";
+import { reveiller } from "../domaine/fossile.ts";
 
 export const TACHE = "fossiles";
 
@@ -93,7 +94,16 @@ export class RendreLesFossiles {
     private readonly fossiles: Fossiles,
     private readonly forum: PosteurSurForum,
     private readonly journal: JournalDeReleve,
+    /*  LES TRAITS DE L'ESPÈCE, pour tirer le sexe et le talent. Le
+        même objet que la rencontre reçoit — `data/genres.json` et
+        `data/talents.json` — et la fonction Edge le monte déjà.
+
+        FACULTATIF, et on s'en passe sans rien casser : sans lui le
+        pokémon sort « sexe inconnu, pas de talent », ce qui était
+        l'état du 3 au 4 décembre. Les harnais et les essais qui ne
+        s'en soucient pas n'ont donc rien à monter. */
     private readonly combien = 10,
+    private readonly traits: TraitsDesEspeces | null = null,
   ) {}
 
   async executer(): Promise<PassageDeLaboratoire> {
@@ -102,12 +112,42 @@ export class RendreLesFossiles {
     const bloquees: string[] = [];
     const erreurs: string[] = [];
 
+    //  LES TRAITS SONT LUS UNE FOIS PAR PASSAGE, pas une fois par
+    //  analyse : c'est un fichier de 955 espèces, et la rencontre fait
+    //  pareil. Illisibles, on continue sans — un pokémon sans talent
+    //  vaut mieux qu'une file bloquée, et l'erreur part au journal
+    //  avec les autres.
+    let lesTraits:
+      | ((especeId: number) => {
+        readonly tauxDeGenre: number;
+        readonly talents: readonly number[];
+      } | null)
+      | null = null;
+    if (this.traits !== null) {
+      try {
+        lesTraits = await this.traits.pourLeTirage();
+      } catch (e) {
+        erreurs.push(
+          `les traits des espèces sont illisibles (${raison(e)}) : les fossiles ` +
+            `réveillés ce passage sortent sans sexe ni talent`,
+        );
+      }
+    }
+
     for (const analyse of await this.fossiles.aAnnoncer(this.combien)) {
       const { analyseId, pseudo, fossile, sujetId, code } = analyse;
 
       let verdict;
       try {
-        verdict = await this.fossiles.rendre(analyseId);
+        //  LE TIRAGE EST FAIT ICI, AVANT L'APPEL, et pas en SQL : même
+        //  règle qu'à la capture depuis la 0086. L'espèce vient de la
+        //  file (0105) parce que le sexe se tire sur SON taux de
+        //  genre ; quand elle manque, c'est le cas `impossible` et il
+        //  n'y a rien à tirer.
+        const reveil = analyse.especeId === null
+          ? undefined
+          : reveiller(analyseId, lesTraits === null ? null : lesTraits(analyse.especeId));
+        verdict = await this.fossiles.rendre(analyseId, reveil);
       } catch (e) {
         //  La base n'a pas répondu, ou l'analyse a disparu. Rien n'est
         //  perdu — elle reste en file —, et l'analyse suivante n'a
@@ -129,7 +169,18 @@ export class RendreLesFossiles {
       }
 
       const corps = verdict.etat === "rendue"
-        ? redigerLaResurrection({ pseudo, fossile, espece: verdict.espece }, code)
+        ? redigerLaResurrection({
+          pseudo,
+          fossile,
+          espece: verdict.espece,
+          //  TOUT CE QUE LE MESSAGE DIT VIENT DU VERDICT. Voir
+          //  l'en-tête de `resurrection.ts` : une constante de notre
+          //  côté a annoncé un niveau 15 sur un pokémon de niveau 5.
+          niveau: verdict.niveau,
+          sexe: verdict.sexe,
+          chromatique: verdict.chromatique,
+          ou: verdict.ou,
+        }, code)
         : redigerLeRefusDeFossile(pseudo, fossile, verdict.detail, code);
 
       try {

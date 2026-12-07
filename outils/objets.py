@@ -42,6 +42,41 @@ ORDRE_DES_FAMILLES = ["ball", "soin", "statut", "rappel", "evolution", "tenu"]
 #  L'en-tête d'`outils/ct.py` porte les quatre plages, ensemble.
 OBJET_CT = 992000
 
+#  ── LES SPRITES DES OBJETS ──────────────────────────────────────────
+#
+#  « boutique : ajoute les sprites » — 4 décembre 2026.
+#
+#  LE DÉPÔT N'A AUCUNE IMAGE D'OBJET. `img/objets/` est vide, et
+#  `data/objets.json` le sait : « img/objets/<slug>.png — le slug est
+#  l'anglais de PokeAPI ». Les images n'ont jamais été fournies.
+#
+#  ON PREND DONC CELLES DE POKEAPI, à la même adresse et au MÊME COMMIT
+#  que les sprites de pokémon déjà servis dans les sujets de la Ligue.
+#  Épingler le commit n'est pas de la coquetterie : une branche se
+#  déplace, et le jour où elle se déplace ce sont cent trente-quatre
+#  images d'un message de forum qui cassent d'un coup.
+#
+#  LE SLUG EST DÉJÀ LE BON. C'est l'anglais de PokeAPI — `poke-ball`,
+#  `kings-rock` — donc le nom du fichier. Rien à traduire, rien à
+#  deviner : les trente-quatre ont été vérifiées en 200 le 4 décembre.
+SPRITES = (
+    "https://raw.githubusercontent.com/PokeAPI/sprites/"
+    "bfb75391935310368065096fa08c51e8970bc43e/sprites/items"
+)
+
+#  UNE CT N'A PAS SON IMAGE À ELLE : PokeAPI range les machines par
+#  TYPE (`tm-normal.png`, `tm-fire.png`). C'est mieux ainsi — la
+#  pastille dit le type de la capacité d'un coup d'œil, ce qu'un
+#  numéro ne fait pas.
+TYPE_EN_ANGLAIS = {
+    "normal": "normal", "combat": "fighting", "vol": "flying",
+    "poison": "poison", "sol": "ground", "roche": "rock",
+    "insecte": "bug", "spectre": "ghost", "acier": "steel",
+    "feu": "fire", "eau": "water", "plante": "grass",
+    "electrik": "electric", "psy": "psychic", "glace": "ice",
+    "dragon": "dragon", "tenebres": "dark", "fee": "fairy",
+}
+
 TITRES = {
     "ball": "Les Balls",
     "soin": "Les soins",
@@ -257,8 +292,17 @@ def en_forum(tous: list[dict]) -> str:
         out.append(f'<h3 class="wm-boutique__famille">{TITRES[famille]}</h3>')
         out.append('<ul class="wm-boutique__liste">')
         for o in dedans:
+            #  L'IMAGE EST DÉCORATIVE, donc `alt=""` : le nom de l'objet
+            #  est juste à côté, en texte. Un `alt="Poké Ball"` ferait
+            #  lire le nom deux fois à un lecteur d'écran.
+            #
+            #  `loading="lazy"` parce qu'il y a cent trente-quatre
+            #  images dans ce message, et que presque personne ne
+            #  descend jusqu'à la CT099.
             out.append(
                 f'<li data-wm-objet="{o["id"]}">'
+                f'<img class="wm-boutique__sprite" src="{SPRITES}/{o["slug"]}.png" '
+                f'alt="" loading="lazy" />'
                 f'<span class="wm-boutique__nom">{o["nom"]}</span> '
                 f'<span class="wm-boutique__prix">{o["prix"]} ₽</span></li>'
             )
@@ -307,13 +351,51 @@ def rayon_des_ct():
         note = (
             ""
             if c["estOffensive"]
-            else ' <span class="wm-boutique__inerte">(sans effet en combat '
-            "pour l'instant)</span>"
+            else '<span class="wm-boutique__inerte">sans effet en combat '
+            "pour l'instant</span>"
         )
+        #  ── CE QUE LA FICHE DIT MAINTENANT, 4 DÉCEMBRE ──────────────
+        #
+        #  « mettre la description des CT ». La ligne disait
+        #  « CT00 — Ultimapoing  10000 ₽ » et rien d'autre : on
+        #  achetait un nom. `data/ct.json` porte depuis toujours le
+        #  type, la catégorie, la puissance, la précision, les PP et
+        #  l'effet — tout était là, rien n'était montré.
+        #
+        #  LES CHIFFRES AVANT L'EFFET, parce que c'est sur eux qu'on
+        #  compare deux CT, et l'effet se lit une fois.
+        #
+        #  UNE CAPACITÉ DE STATUT N'A NI PUISSANCE NI, SOUVENT,
+        #  PRÉCISION. On n'écrit pas « puissance — » : une case vide
+        #  dans une fiche se lit comme une donnée manquante, alors que
+        #  c'est une donnée qui n'existe pas.
+        chiffres = [f'<span class="wm-boutique__cat">{c["categorie"]}</span>']
+        if c.get("puissance"):
+            chiffres.append(f'puissance {c["puissance"]}')
+        if c.get("precision"):
+            chiffres.append(f'précision {c["precision"]}')
+        if c.get("pp"):
+            chiffres.append(f'{c["pp"]} PP')
+        #  LA PASTILLE DE CT EST DESSINÉE PAR LA FEUILLE, pas par une
+        #  balise `<img>`, et c'est une question de place : cent
+        #  adresses de 110 caractères font ONZE MILLE CARACTÈRES dans
+        #  un message qui en tolère 65 535. Les CT n'ont que DIX-HUIT
+        #  images distinctes — une par type — donc dix-huit règles dans
+        #  `09-boutique.css` et zéro adresse ici.
+        #
+        #  Les trente-quatre objets, eux, gardent leur `<img>` : trente
+        #  -quatre images distinctes, ça ne se factorise pas, et le lien
+        #  reste visible dans la source du message.
         out.append(
             f'<li data-wm-objet="{OBJET_CT + c["numero"]}">'
+            f'<span class="wm-boutique__sprite wm-boutique__sprite--ct" '
+            f'data-wm-type="{c["type"]}"></span>'
             f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span> '
-            f'<span class="wm-boutique__prix">{c["prix"]} ₽</span>{note}</li>'
+            f'<span class="wm-boutique__prix">{c["prix"]} ₽</span>'
+            f'<span class="wm-boutique__fiche">'
+            f'<span class="wm-type" data-wm-type="{c["type"]}">{c["type"]}</span> '
+            + " · ".join(chiffres)
+            + f'<br />{c["effet"]}{note}</span></li>'
         )
     out.append("</ul>")
     return out

@@ -102,6 +102,70 @@ TYPES = [
 FENETRE = (10, 0, 50, 40)
 COTE = 40
 
+#  ── LES DIX-HUIT DISQUES DE CT, 4 DÉCEMBRE ──────────────────────────
+#
+#  « boutique : ajoute les sprites. » Les trente-quatre objets du
+#  catalogue gardent leur `<img>` dans le message — trente-quatre
+#  images distinctes ne se factorisent pas. Les cent CT, elles, n'ont
+#  que DIX-HUIT images : une par type.
+#
+#  POURQUOI ELLES ARRIVENT ICI ET PAS DANS LE MESSAGE. Cent adresses
+#  de 110 caractères font onze mille caractères dans un message que
+#  Forumactif coupe à 65 535 — et le catalogue en fait déjà soixante
+#  mille. En `data:`, le message n'en porte aucune.
+#
+#  ET PAS EN ADRESSES DANS LA FEUILLE NON PLUS : le garde-fou le
+#  refuse, « aucune feuille du dépôt n'a le droit de faire une requête
+#  réseau », et il a raison pour la raison écrite plus haut — une
+#  adresse en dur, c'est un hébergeur dont on dépend. Les dix-huit
+#  disques pèsent 6,5 ko, 8,6 ko une fois encodés.
+#
+#  LES SOURCES SONT `sprites/items/tm-<type anglais>.png`, au même
+#  commit que tout le reste. Le nom du fichier est l'anglais de
+#  PokeAPI, nos clés sont françaises : d'où cette table, qui ne sert
+#  qu'ici.
+CT_EN_ANGLAIS = {
+    "normal": "normal", "combat": "fighting", "vol": "flying",
+    "poison": "poison", "sol": "ground", "roche": "rock",
+    "insecte": "bug", "spectre": "ghost", "acier": "steel",
+    "feu": "fire", "eau": "water", "plante": "grass",
+    "electrik": "electric", "psy": "psychic", "glace": "ice",
+    "dragon": "dragon", "tenebres": "dark", "fee": "fairy",
+}
+BASE_OBJETS = f"https://raw.githubusercontent.com/PokeAPI/sprites/{COMMIT}/sprites/items"
+
+
+def disques_de_ct() -> str:
+    """Les dix-huit disques de CT, un par type, en `data:`.
+
+    ILS NE SONT NI DÉCOUPÉS NI MASQUÉS, contrairement aux glyphes de
+    type : ce sont déjà des images d'objet de 30 px, entières et
+    transparentes. Les retoucher serait les redessiner.
+    """
+    dossier = R / "img/objets"
+    dossier.mkdir(parents=True, exist_ok=True)
+    regles = ["""
+/* ── LES DIX-HUIT DISQUES DE CT, POUR LA BOUTIQUE ─────────────────── */"""]
+    poids = 0
+    for cle, anglais in CT_EN_ANGLAIS.items():
+        fichier = dossier / f"tm-{anglais}.png"
+        if not fichier.exists():
+            subprocess.run(
+                ["curl", "-sS", "--fail", "-o", str(fichier),
+                 f"{BASE_OBJETS}/tm-{anglais}.png"],
+                check=True,
+            )
+        octets = fichier.read_bytes()
+        poids += len(octets)
+        b64 = base64.b64encode(octets).decode()
+        regles.append(
+            f'#modernbb .wm-boutique__sprite--ct[data-wm-type="{cle}"] {{\n'
+            f'  background-image: url("data:image/png;base64,{b64}");\n'
+            f"}}"
+        )
+    print(f"   img/objets/ — {len(CT_EN_ANGLAIS)} disques de CT, {poids} octets")
+    return "\n\n".join(regles) + "\n"
+
 
 def rond(im: Image.Image) -> Image.Image:
     """Masque le carré en rond, bords adoucis."""
@@ -255,18 +319,29 @@ def main() -> None:
     poids = 0
 
     for ident, cle in TYPES:
-        brut = dossier / f"_{cle}.brut.png"
-        subprocess.run(
-            ["curl", "-sS", "--fail", "-o", str(brut), f"{BASE}/{JEU}/{ident}.png"],
-            check=True,
-        )
-        im = Image.open(brut).convert("RGBA").crop(FENETRE)
-        if im.size != (COTE, COTE):
-            raise SystemExit(f"{cle} : découpe {im.size}, attendu {(COTE, COTE)}")
-        icone = rond(im)
         fichier = dossier / f"{cle}.png"
-        icone.save(fichier, optimize=True)
-        brut.unlink()
+        #  ── ON NE RETÉLÉCHARGE PAS CE QU'ON A DÉJÀ, 4 DÉCEMBRE ──────
+        #
+        #  Les dix-huit découpes sont dans le dépôt depuis le
+        #  30 octobre. Les reprendre à chaque passage rendait l'outil
+        #  impossible à lancer hors ligne — et il s'est arrêté net ce
+        #  matin sur un `curl` qui a rendu 22 pour UN type, laissant
+        #  la feuille à moitié écrite.
+        #
+        #  POUR LES REFAIRE, on efface `img/types/` : l'absence du
+        #  fichier est la demande. C'est plus clair qu'un drapeau,
+        #  parce que ça dit aussi lesquels.
+        if not fichier.exists():
+            brut = dossier / f"_{cle}.brut.png"
+            subprocess.run(
+                ["curl", "-sS", "--fail", "-o", str(brut), f"{BASE}/{JEU}/{ident}.png"],
+                check=True,
+            )
+            im = Image.open(brut).convert("RGBA").crop(FENETRE)
+            if im.size != (COTE, COTE):
+                raise SystemExit(f"{cle} : découpe {im.size}, attendu {(COTE, COTE)}")
+            rond(im).save(fichier, optimize=True)
+            brut.unlink()
 
         octets = fichier.read_bytes()
         poids += len(octets)
@@ -316,6 +391,7 @@ def main() -> None:
 """
 
     feuille += badges()
+    feuille += disques_de_ct()
     (R / "css/20-icones.css").write_text(feuille)
     planche_html = planche()
     (R / "outils/planche-des-badges.html").write_text(planche_html)

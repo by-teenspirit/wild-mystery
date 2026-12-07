@@ -28,6 +28,7 @@ import {
   quelFossile,
   REGLES_PAR_DEFAUT,
   reglesDepuis,
+  reveiller,
 } from "./fossile.ts";
 
 const TABLE = {
@@ -246,4 +247,69 @@ Deno.test("le nombre de morceaux par fossile vient des règles", () => {
     entiers: 2,
     reste: 0,
   });
+});
+
+// ── LE RÉVEIL : SEXE, ÉCLAT, TALENT ─────────────────────────────────
+
+const NIDORAN_F = { tauxDeGenre: 8, talents: [38, 79] } as const;
+const MAGNETI = { tauxDeGenre: -1, talents: [42, 5] } as const;
+const MOITIE = { tauxDeGenre: 4, talents: [11] } as const;
+
+Deno.test("reveiller · deux fois la même analyse, deux fois le même pokémon", () => {
+  const a = reveiller("11111111-2222-3333-4444-555555555555", MOITIE);
+  const b = reveiller("11111111-2222-3333-4444-555555555555", MOITIE);
+  assertEquals(a, b);
+});
+
+Deno.test("reveiller · deux analyses différentes ne donnent pas la même suite", () => {
+  //  Sur cent analyses, les deux sexes sortent : la graine suit bien
+  //  l'identifiant et pas une constante.
+  const sexes = new Set<string>();
+  for (let i = 0; i < 100; i++) {
+    sexes.add(reveiller(`analyse-${i}`, MOITIE).sexe);
+  }
+  assertEquals([...sexes].sort(), ["f", "m"]);
+});
+
+Deno.test("reveiller · une espèce toujours femelle sort femelle", () => {
+  for (let i = 0; i < 50; i++) {
+    assertEquals(reveiller(`a-${i}`, NIDORAN_F).sexe, "f");
+  }
+});
+
+Deno.test("reveiller · une espèce sans sexe sort « inconnu »", () => {
+  assertEquals(reveiller("asexue", MAGNETI).sexe, "inconnu");
+});
+
+Deno.test("reveiller · sans traits, pas de sexe et pas de talent", () => {
+  const r = reveiller("sans-traits", null);
+  assertEquals(r.sexe, "inconnu");
+  assertEquals(r.talentId, 0);
+});
+
+Deno.test("reveiller · le talent est l'un de ceux de l'espèce", () => {
+  const vus = new Set<number>();
+  for (let i = 0; i < 200; i++) vus.add(reveiller(`t-${i}`, NIDORAN_F).talentId);
+  //  Les deux talents sortent, et aucun autre.
+  assertEquals([...vus].sort((x, y) => x - y), [38, 79]);
+});
+
+Deno.test("reveiller · l'éclat ne dépend PAS des traits", () => {
+  //  Il est tiré en premier, donc la même analyse donne le même éclat
+  //  que `data/genres.json` connaisse l'espèce ou non. C'est ce qui
+  //  rend un éclat contesté rejouable.
+  for (let i = 0; i < 100; i++) {
+    assertEquals(
+      reveiller(`e-${i}`, MOITIE).chromatique,
+      reveiller(`e-${i}`, null).chromatique,
+    );
+  }
+});
+
+Deno.test("reveiller · un chromatique reste rare", () => {
+  //  512 analyses : on en attend une. On tient large — le but est de
+  //  voir qu'on n'est ni à zéro ni à la moitié.
+  let combien = 0;
+  for (let i = 0; i < 5120; i++) if (reveiller(`c-${i}`, MOITIE).chromatique) combien++;
+  assert(combien >= 1 && combien <= 30, `${combien} chromatiques sur 5120`);
 });

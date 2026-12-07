@@ -139,6 +139,16 @@ MANQUANTS = [
         "      #  rotation.",
     ),
     (
+        "pension",
+        "Le tableau des pensionnaires",
+        "Il vit dans un MESSAGE, donc sous\n"
+        "      #  `#modernbb .postbody .content p { margin: 0 0 16px }` — un id,\n"
+        "      #  deux classes et un type, qui bat toute règle de composant. Il y\n"
+        "      #  a SIX paragraphes par ligne : sans ce harnais, une ligne ferait\n"
+        "      #  trois fois sa hauteur et personne ne le verrait. C'est le\n"
+        "      #  sixième passage du même piège.",
+    ),
+    (
         "pliable",
         "La FAQ qui se replie",
         "`wm-pliable` n'a pas une ligne de JavaScript — c'est le\n"

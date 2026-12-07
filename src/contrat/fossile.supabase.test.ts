@@ -34,7 +34,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { FossilesSupabase } from "../adaptateurs/supabase/fossile.ts";
 import { AppelEchoue } from "../adaptateurs/supabase/appel.ts";
-import { NIVEAU_A_LA_NAISSANCE } from "../application/resurrection.ts";
+
 import { appelPsql } from "./appel-psql.ts";
 
 const CIBLE = Deno.env.get("CONTRAT_CIBLE");
@@ -180,7 +180,7 @@ function essai(
 
 // ── LE TEST QUI PORTE LE FICHIER ────────────────────────────────────
 
-essai("un fossile analysé donne UN pokémon de niveau 15", async ({ labo, url }) => {
+essai("un fossile analysé donne UN pokémon de niveau 5", async ({ labo, url }) => {
   const demande = await demander(url, NAUTILE);
   assertEquals(demande.etat, "acceptee");
 
@@ -194,10 +194,11 @@ essai("un fossile analysé donne UN pokémon de niveau 15", async ({ labo, url }
   //  Et surtout : les tables ont vraiment bougé.
   assertEquals(await pokemons(url), [{
     espece: AMONISTAR,
-    //  LE NIVEAU DU MESSAGE EST CELUI DE LA BASE. Les deux constantes
-    //  vivent à des endroits différents ; c'est ici qu'elles se
-    //  rencontrent.
-    niveau: NIVEAU_A_LA_NAISSANCE,
+    //  LE NIVEAU DE LA 0103, et il ne vit plus qu'ici et dans la
+    //  migration : le message le lit dans le verdict. Le 4 décembre il
+    //  vivait AUSSI dans `resurrection.ts`, à 15, et c'est cet essai
+    //  qui l'a dit.
+    niveau: 5,
   }]);
   assertEquals(await quantite(url, NAUTILE), 0, "le fossile est consommé");
   assertEquals(await etat(url, demande.analyseId), "rendue");
@@ -465,5 +466,106 @@ essai("une analyse qui n'existe pas lève, elle ne rend pas un refus", async ({ 
     () => labo.rendre("11111111-2222-3333-4444-555555555555"),
     AppelEchoue,
     "ANALYSE_INTROUVABLE",
+  );
+});
+
+// ── CE QUE LA 0105 AJOUTE ───────────────────────────────────────────
+
+essai("la file annonce l'espèce que `rendre_fossile` choisira", async ({ labo, url }) => {
+  //  LES DEUX REQUÊTES SONT TENUES CÔTE À CÔTE ICI, et c'est tout
+  //  l'objet de cet essai. Le sexe se tire sur le taux de genre de
+  //  l'espèce que la file annonce ; si `rendre_fossile` en choisissait
+  //  une autre, le pokémon sortirait avec le sexe d'un troisième.
+  //  Le verdict étant gardé (0017), rien ne se rattraperait.
+  const demande = await demander(url, NAUTILE);
+  const [enFile] = await labo.aAnnoncer(10);
+  assertEquals(enFile.especeId, AMONISTAR);
+
+  const verdict = await labo.rendre(demande.analyseId);
+  assert(verdict.etat === "rendue");
+  assertEquals(verdict.especeId, enFile.especeId);
+});
+
+essai(
+  "le sexe, l'éclat et le talent arrivent VRAIMENT dans la ligne",
+  async ({ labo, url }) => {
+    //  La 0103 acceptait déjà `sexe` et `chromatique` — et personne ne
+    //  les envoyait. Mesuré le 4 décembre : tous les fossiles seraient
+    //  sortis « sexe inconnu, pas chromatique, pas de talent ». Cet
+    //  essai va jusqu'à la colonne.
+    const demande = await demander(url, NAUTILE);
+    const verdict = await labo.rendre(demande.analyseId, {
+      sexe: "f",
+      chromatique: true,
+      talentId: 33,
+    });
+    assert(verdict.etat === "rendue", JSON.stringify(verdict));
+    assertEquals(verdict.sexe, "f");
+    assertEquals(verdict.chromatique, true);
+
+    assertEquals(
+      await psql(
+        url,
+        `select sexe || '/' || chromatique || '/' || coalesce(talent_id::text, 'rien')
+         from pokemon where joueur_id = '${ANNA}'`,
+      ),
+      "f/true/33",
+    );
+  },
+);
+
+essai("sans équipe pleine, le fossile entre dans l'ÉQUIPE", async ({ labo, url }) => {
+  const demande = await demander(url, NAUTILE);
+  const verdict = await labo.rendre(demande.analyseId, {
+    sexe: "m",
+    chromatique: false,
+    talentId: 0,
+  });
+  assert(verdict.etat === "rendue");
+  //  « Il t'attend dans ta boîte » était faux depuis la 0103 : le
+  //  message le lit maintenant ici.
+  assertEquals(verdict.ou, "equipe");
+  assertEquals(
+    await psql(
+      url,
+      `select emplacement || ':' || position from pokemon where joueur_id = '${ANNA}'`,
+    ),
+    "equipe:1",
+  );
+  //  ZÉRO VAUT « PAS DE TALENT », comme à la capture.
+  assertEquals(
+    await psql(
+      url,
+      `select coalesce(talent_id::text, 'rien') from pokemon
+                      where joueur_id = '${ANNA}'`,
+    ),
+    "rien",
+  );
+});
+
+essai("le verdict gardé rejoue le sexe, pas un nouveau tirage", async ({ labo, url }) => {
+  //  Un second appel ne doit RIEN retirer : le verdict de la 0017 est
+  //  rendu à l'identique. Si le sexe était retiré au second passage,
+  //  un joueur dont l'annonce a raté verrait son pokémon changer de
+  //  sexe entre la base et le message.
+  const demande = await demander(url, NAUTILE);
+  const un = await labo.rendre(demande.analyseId, {
+    sexe: "f",
+    chromatique: true,
+    talentId: 33,
+  });
+  const deux = await labo.rendre(demande.analyseId, {
+    sexe: "m",
+    chromatique: false,
+    talentId: 1,
+  });
+  assert(un.etat === "rendue" && deux.etat === "rendue");
+  assertEquals(deux.sexe, "f");
+  assertEquals(deux.chromatique, true);
+  assertEquals(deux.deja, true);
+  //  Et toujours UN seul pokémon.
+  assertEquals(
+    await psql(url, `select count(*) from pokemon where joueur_id = '${ANNA}'`),
+    "1",
   );
 });

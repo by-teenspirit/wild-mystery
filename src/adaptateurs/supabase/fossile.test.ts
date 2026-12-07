@@ -14,12 +14,17 @@ import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 import { analyseDepuis, FossilesSupabase, verdictDepuis } from "./fossile.ts";
 
-/** Les formes que `rendre_fossile` rend vraiment, lues dans `0017`. */
+/** Les formes que `rendre_fossile` rend vraiment, lues dans `0017`,
+ *  puis dans `0103` et `0105` pour les quatre dernières clés. */
 const RENDUE = {
   etat: "rendue",
   analyseId: "6f0b3b7e-1e4a-4a0e-9a2a-4b7c0d6e1f22",
   especeId: 139,
   espece: "Amonistar",
+  niveau: 5,
+  sexe: "f",
+  chromatique: false,
+  ou: "equipe",
   deja: false,
 };
 
@@ -44,6 +49,7 @@ const EN_FILE = {
   messageId: 20410,
   pseudo: "Anna",
   fossile: "Fossile Nautile",
+  especeId: 139,
   code: "WM-ACDE-FGH",
   essais: 0,
   creeLe: "2026-10-09T11:04:00+00",
@@ -127,9 +133,49 @@ Deno.test("une ligne de file se relit entière", () => {
     messageId: 20410,
     pseudo: "Anna",
     fossile: "Fossile Nautile",
+    especeId: 139,
     code: "WM-ACDE-FGH",
     essais: 0,
   });
+});
+
+Deno.test("une analyse sans espèce rattachée traverse, avec especeId nul", () => {
+  //  C'est le cas `FOSSILE_SANS_ESPECE` : il n'y a rien à tirer, et
+  //  l'appel doit partir quand même pour que la base dise `impossible`.
+  //  Refuser la ligne ici bloquerait la file sur cette analyse.
+  for (const vide of [null, undefined]) {
+    assertEquals(analyseDepuis({ ...EN_FILE, especeId: vide }).especeId, null);
+  }
+});
+
+Deno.test("une espèce qui n'est pas un entier ne traverse pas", () => {
+  //  Mal relue, elle ferait tirer le sexe sur le taux de genre d'un
+  //  AUTRE pokémon — et le verdict est gardé, donc ça ne se rattrape
+  //  pas.
+  for (const faux of ["139", 13.5, true, {}]) {
+    assertThrows(() => analyseDepuis({ ...EN_FILE, especeId: faux }), AppelEchoue);
+  }
+});
+
+Deno.test("le niveau du verdict est exigé, et il n'a pas de repli", () => {
+  //  Le 4 décembre, le message annonçait « niveau 15 » sur un pokémon
+  //  de niveau 5, parce qu'il lisait une constante de notre côté. Il
+  //  lit maintenant la base — donc une base muette doit crier, pas
+  //  retomber sur un chiffre.
+  for (const faux of [undefined, null, "5", 5.5]) {
+    assertThrows(() => verdictDepuis({ ...RENDUE, niveau: faux }), AppelEchoue);
+  }
+});
+
+Deno.test("un sexe inconnu de nous devient « inconnu », et l'équipe est le seul « equipe »", () => {
+  const v = verdictDepuis({ ...RENDUE, sexe: "F", ou: "sac" });
+  if (v.etat !== "rendue") throw new Error("pas rendue");
+  //  « F » majuscule n'est pas « f » : on ne devine pas, on retombe sur
+  //  « inconnu », qui ne s'écrit pas dans le message.
+  assertEquals(v.sexe, "inconnu");
+  //  Et `boite` est le repli : un joueur qui cherche dans sa boîte et
+  //  le trouve dans l'équipe le voit ; l'inverse le fait croire floué.
+  assertEquals(v.ou, "boite");
 });
 
 Deno.test("une analyse sans sujet ne traverse pas", () => {

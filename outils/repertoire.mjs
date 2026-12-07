@@ -794,7 +794,17 @@ const regarder = () => {
         const d = c.querySelector(".wm-repertoire__cadre");
         const i = c.querySelector("img.wm-repertoire__portrait");
         const b = d.getBoundingClientRect();
-        if (i === null) return { large: Math.round(b.width), image: null };
+        //  LE CADRE VIDE A UNE HAUTEUR LUI AUSSI, et elle doit valoir
+        //  celle des images : c'est elle qui tenait la rangée de
+        //  travers quand il était en 3 / 4.
+        const v = c.querySelector(".wm-repertoire__portrait--vide");
+        if (i === null) {
+          return {
+            large: Math.round(b.width),
+            image: null,
+            hauteurVide: v === null ? null : Math.round(v.getBoundingClientRect().height),
+          };
+        }
         const r = i.getBoundingClientRect();
         return {
           large: Math.round(b.width),
@@ -802,9 +812,11 @@ const regarder = () => {
             //  PLEINE LARGEUR : l'image occupe tout le cadre, plus de
             //  bandes de fond sur les côtés.
             largeur: Math.round(r.width),
-            //  NI DÉFORMÉE NI COUPÉE : le rapport affiché est celui du
-            //  fichier. C'est la seule mesure qui prouve les deux à la
-            //  fois — `object-fit` ne dit rien de ce qui est peint.
+            //  ET CARRÉE, depuis le 4 décembre. Le rapport du FICHIER
+            //  n'est plus celui de l'affichage : `cover` rogne, c'est
+            //  la demande. Ce qui se mesure est donc la boîte, pas le
+            //  fichier.
+            hauteur: Math.round(r.height),
             ratioAffiche: r.height === 0 ? 0 : +(r.width / r.height).toFixed(2),
             ratioNaturel: i.naturalHeight === 0
               ? 0
@@ -1656,26 +1668,50 @@ console.log("\n── la carte ──");
     vu.cartes.filter((c) => c.caractere).map((c) => c.nom),
   );
 
-  //  ── L'AVATAR N'EST PAS COUPÉ ─────────────────────────────────
+  //  ── L'AVATAR EST UN CARRÉ, ET TOUS LE MÊME ───────────────────
   //
-  //  « J'aimerais bien que l'avatar garde ses proportions et ne soit
-  //  pas coupé en hauteur, sans que les cards soient trop hautes. »
-  //  `contain` tient la première moitié, la hauteur fixe la seconde —
-  //  et elle doit être la MÊME partout, sinon les noms ne tombent plus
-  //  en face sur une rangée.
+  //  « réduit la hauteur des avatars pour un format carré, image
+  //  centrée » — 4 décembre. Ça REMPLACE la règle du 12 novembre
+  //  (« qu'il garde ses proportions et ne soit pas coupé »), que cet
+  //  essai tenait jusqu'ici : une hauteur libre donnait des rangées
+  //  dont les noms ne tombaient jamais en face, et on descendait une
+  //  page pour voir trois personnages.
+  //
+  //  CE QUI EST MESURÉ, ET QUI NE PEUT PAS L'ÊTRE DANS LA FEUILLE :
+  //  que le cadre soit VRAIMENT carré une fois rendu, et que TOUTES
+  //  les cartes aient la même hauteur d'image — y compris celle qui
+  //  n'en a pas, dont le cadre vide cassait la rangée en 3 / 4.
   ok(
-    "l'avatar prend toute la largeur, sans être coupé ni déformé",
+    "l'avatar est un carré, rempli et centré",
     vu.cartes.every((c) =>
       c.cadre.image === null ||
       (c.cadre.image.largeur === c.cadre.large &&
-        Math.abs(c.cadre.image.ratioAffiche - c.cadre.image.ratioNaturel) <= 0.02)
+        Math.abs(c.cadre.image.largeur - c.cadre.image.hauteur) <= 1)
     ),
     vu.cartes.filter((c) =>
       c.cadre.image !== null &&
       (c.cadre.image.largeur !== c.cadre.large ||
-        Math.abs(c.cadre.image.ratioAffiche - c.cadre.image.ratioNaturel) > 0.02)
+        Math.abs(c.cadre.image.largeur - c.cadre.image.hauteur) > 1)
     ).map((c) => [c.nom, c.cadre]),
   );
+
+  //  LA MÊME HAUTEUR PARTOUT : c'est tout l'intérêt du carré, et
+  //  c'est ce qui se perd en silence si quelqu'un remet une hauteur
+  //  libre sur un seul des deux sélecteurs (l'image et le cadre
+  //  vide).
+  {
+    const hauteurs = [
+      ...new Set(
+        vu.cartes.map((c) => Math.round(c.cadre.image?.hauteur ?? c.cadre.hauteurVide ?? -1))
+          .filter((h) => h > 0),
+      ),
+    ];
+    ok(
+      "toutes les cartes ont la même hauteur d'image",
+      hauteurs.length === 1,
+      hauteurs.join(", ") + " px",
+    );
+  }
 
   ok(
     "la pastille de clan est DANS l'image, en haut à droite",
@@ -1836,6 +1872,83 @@ console.log("\n── la page sans personne ──");
     "et aucun genre de lieu n'est tronqué",
     lisible.coupes.length === 0,
     lisible.coupes,
+  );
+}
+
+// ── LES ONGLETS DES BOTTINS NE DEVIENNENT PAS CRÈME SUR CRÈME ─────
+//
+//  « Je trouve que les bottins ne sont pas assez visible, c'est pas
+//  clair. » — 4 décembre. En photographiant la colonne ce jour-là,
+//  l'onglet survolé est sorti EN CRÈME AVEC DU TEXTE CRÈME : mesuré
+//  `rgb(255, 251, 247)` sur `rgb(243, 225, 210)`, contraste **1,24**.
+//
+//  LE PIÈGE EST ENCORE CELUI DE LA SPÉCIFICITÉ, pour la sixième fois.
+//  `13-composants.css` écrit
+//  `#modernbb button.wm-onglet:not(.wm-onglet--actif):hover` — un id,
+//  trois classes et UN TYPE — et la règle des bottins n'avait qu'un
+//  id et trois classes.
+//
+//  CE QU'ON MESURE, ET CE QU'ON NE PEUT PAS MESURER. La colonne est
+//  sombre par un DÉGRADÉ posé sur `.wm-annexe` : aucun ancêtre n'a de
+//  `background-color` sombre, donc remonter les fonds ne donne rien de
+//  juste. On ne mesure donc QUE les onglets qui peignent leur propre
+//  fond opaque — ce sont les seuls qui peuvent se retourner contre
+//  leur texte, et c'est exactement le cas qui s'est produit. Le reste
+//  est déjà tenu par la passe de contraste.
+{
+  const lire = async () =>
+    await p.evaluate(() => {
+      const lum = (c) => {
+        const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+        const f = (x) => {
+          const s = x / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * f(r) + 0.7152 * f(v) + 0.0722 * f(b);
+      };
+      return Array.from(document.querySelectorAll(".wm-bottins .wm-onglet"))
+        .map((o) => {
+          const s = getComputedStyle(o);
+          const fond = s.backgroundColor;
+          //  TRANSPARENT OU PRESQUE : l'onglet laisse voir la colonne,
+          //  et ce n'est pas lui qui décide du contraste.
+          const alpha = /rgba?\([^)]*,\s*([\d.]+)\)/.exec(fond);
+          const opaque = alpha === null || Number(alpha[1]) > 0.9;
+          if (!opaque) return null;
+          const [x, y] = [lum(s.color), lum(fond)].sort((m, n) => n - m);
+          return {
+            mot: o.textContent.trim(),
+            fond,
+            texte: s.color,
+            c: +((x + 0.05) / (y + 0.05)).toFixed(2),
+          };
+        })
+        .filter((x) => x !== null);
+    });
+
+  const repos = await lire();
+  ok(
+    "au repos, aucun onglet opaque n'est crème sur crème",
+    repos.every((o) => o.c >= 4.5),
+    repos.filter((o) => o.c < 4.5)
+      .map((o) => `${o.mot} ${o.c} (${o.texte} sur ${o.fond})`).join(" · "),
+  );
+
+  //  AU SURVOL, et c'est l'état où le défaut s'est produit. On survole
+  //  chaque onglet par sa POSITION dans la barre : « Noms » est
+  //  contenu dans « Prénoms », donc chercher par le texte en attrape
+  //  deux.
+  const combien = await p.locator(".wm-bottins .wm-onglet").count();
+  const survol = [];
+  for (let i = 0; i < combien; i++) {
+    await p.locator(".wm-bottins .wm-onglet").nth(i).hover();
+    await p.waitForTimeout(50);
+    survol.push(...(await lire()).filter((o) => o.c < 4.5));
+  }
+  ok(
+    "et au survol non plus",
+    survol.length === 0,
+    survol.map((o) => `${o.mot} ${o.c} (${o.texte} sur ${o.fond})`).join(" · "),
   );
 }
 

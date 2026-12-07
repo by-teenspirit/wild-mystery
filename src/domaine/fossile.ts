@@ -38,6 +38,13 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { entreBornes, graineDepuis, suiteAleatoire } from "./alea.ts";
+import {
+  CHANCE_CHROMATIQUE,
+  type Sexe,
+  tirerLeSexe,
+  tirerLeTalent,
+  type TraitsDEspece,
+} from "./rencontre.ts";
 
 /** Un fossile : l'objet qu'on ramasse, son morceau, et l'espèce qu'il
  *  rend.
@@ -193,4 +200,54 @@ export function assembler(
   if (!Number.isInteger(morceaux) || morceaux <= 0) return { entiers: 0, reste: 0 };
   const par = regles.morceauxParFossile;
   return { entiers: Math.floor(morceaux / par), reste: morceaux % par };
+}
+
+/*  ── CE QUE LE LABORATOIRE RÉVEILLE ────────────────────────────────
+
+    « Tu lanceras ce qui faut pour déterminer le sexe et si le pokémon
+    est chromatique ou non. » — 3 décembre 2026.
+
+    LE TIRAGE VIT ICI, ET PAS EN SQL. C'est la règle que la 0103 a
+    posée et que la 0086 avait posée avant elle pour la capture : un
+    `random()` dans une fonction PostgreSQL ferait un second
+    générateur, qu'aucun essai ne surveille et qu'aucune contestation
+    ne peut rejouer.
+
+    LA GRAINE EST L'ANALYSE. Pas le message, pas le joueur : c'est
+    l'analyse qui donne le pokémon, et son identifiant ne change
+    jamais. Deux passages de la relève sur la même analyse — ce qui
+    arrive dès qu'une annonce rate — tirent donc le même sexe. Le
+    verdict est gardé depuis la 0017, donc le second tirage n'est
+    même pas regardé ; mais s'il différait, on ne saurait plus lequel
+    est vrai.
+
+    L'ORDRE EST UN CONTRAT, comme à la rencontre : éclat, puis sexe,
+    puis talent. Aucun fossile n'a encore été réveillé sur le forum,
+    donc rien n'est à préserver aujourd'hui — mais à partir du
+    premier, glisser un tirage devant les autres changerait tout ce
+    qui a déjà été joué, et c'est exactement la faute que
+    `rencontre.ts` documente.
+
+    ON TIRE L'ÉCLAT MÊME SANS TRAITS, pour la même raison qu'à la
+    rencontre : ne pas consommer la valeur quand on ne connaît pas
+    l'espèce rendrait la suite dépendante de l'état de
+    `data/genres.json`. */
+export type Reveil = {
+  readonly chromatique: boolean;
+  readonly sexe: Sexe;
+  /** `0` quand l'espèce n'a aucun talent connu : la base y lit « pas
+   *  de talent », exactement comme à la capture. */
+  readonly talentId: number;
+};
+
+export function reveiller(analyseId: string, traits: TraitsDEspece | null): Reveil {
+  const suite = suiteAleatoire(graineDepuis(`analyse:${analyseId}`));
+  const chromatique = suite() < CHANCE_CHROMATIQUE;
+  const pourLeSexe = suite();
+  const pourLeTalent = suite();
+  return {
+    chromatique,
+    sexe: traits === null ? "inconnu" : tirerLeSexe(traits.tauxDeGenre, pourLeSexe),
+    talentId: traits === null ? 0 : tirerLeTalent(traits.talents, pourLeTalent),
+  };
 }

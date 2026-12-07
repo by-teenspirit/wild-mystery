@@ -481,6 +481,13 @@ function assembler(reglages: Reglages): Montage {
       new FossilesSupabase(appeler),
       forumEnEcriture,
       new JournalSupabase(appeler),
+      10,
+      //  LES TRAITS, pour le sexe et le talent du pokémon réveillé
+      //  (0105). Sans eux il sortirait « sexe inconnu, pas de talent »
+      //  là où un pokémon capturé en a — et c'était l'état du 3 au
+      //  4 décembre, la 0103 ayant ouvert la porte sans que personne
+      //  passe.
+      traits,
     ),
     //  Tâche 6 : le palier suit les badges. Elle n'écrit RIEN sur le
     //  forum — le rang affiché se change dans le panneau

@@ -247,12 +247,35 @@
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
+/*  ── LE CARRÉ, 4 DÉCEMBRE ──────────────────────────────────────────
+
+    « réduit la hauteur des avatars pour un format carré, image
+    centrée. »
+
+    CE QUE ÇA REMPLACE, ET POURQUOI ÇA TIENT MIEUX. Avec une hauteur
+    libre, un avatar de 500 × 900 occupait 450 px dans une carte de
+    250 de large : on descendait une page entière pour voir trois
+    personnages. Pire, deux cartes voisines n'avaient plus la même
+    hauteur d'image, donc les noms ne tombaient jamais en face — c'est
+    visible sur la photo du 4 décembre, où la quatrième carte commence
+    trois cents pixels plus bas que ses voisines.
+
+    `cover` ET PAS `contain`, ET C'EST UN CHOIX QUI COÛTE. `contain`
+    poserait l'image entière dans le carré, mais un avatar vertical y
+    laisserait deux bandes de fond — exactement ce dont tu t'es
+    plainte le 12 novembre : « petite et flottante au milieu de son
+    cadre ». `cover` remplit, et rogne le haut et le bas d'un avatar
+    très vertical.
+
+    `object-position: center` ET PAS `top` : « image centrée ». Sur un
+    avatar de forum le sujet est au milieu ; cadrer par le haut
+    sauvait les portraits serrés et décentrait tous les autres. */
 #modernbb .wm-repertoire__portrait {
   display: block;
   width: 100%;
-  /*  `auto` ET PAS 100% : la hauteur suit la largeur, donc l'image
-      garde ses proportions sans qu'`object-fit` ait à s'en mêler. */
-  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
 }
 
 /*  Le cadre vide d'un portrait qui n'a pas chargé, ou d'un personnage
@@ -260,10 +283,12 @@
     de silhouette inventée. Il lui faut une forme, puisqu'il n'y a
     plus d'image pour en donner une — 3 / 4, le format d'un avatar de
     forum. */
+/*  LE CADRE VIDE PREND LE MÊME CARRÉ : en 3 / 4, une carte sans
+    portrait était plus haute que ses voisines et cassait la rangée. */
 #modernbb .wm-repertoire__portrait--vide {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
 }
 
 /*  ── LA PASTILLE DE GROUPE ────────────────────────────────────────
@@ -578,8 +603,28 @@
   font-size: var(--wm-taille-etiquette, 10px);
 }
 
+/*  ── LE SURVOL, ET LE PIÈGE DE SPÉCIFICITÉ POUR LA SIXIÈME FOIS ───
+
+    `13-composants.css` écrit, pour les onglets des cartes claires :
+
+        #modernbb button.wm-onglet:not(.wm-onglet--actif):hover
+                  { background: var(--wm-fond-douce) }
+
+    Un id, TROIS classes (`.wm-onglet`, `:not(…)`, `:hover`) et UN
+    TYPE. La règle d'ici n'avait qu'un id et trois classes : le type
+    tranche, et le fond crème des cartes gagnait sur le fond de nuit
+    de la colonne. Résultat mesuré le 4 décembre : texte
+    `rgb(255, 251, 247)` sur `rgb(243, 225, 210)`, **contraste 1,24**.
+    L'onglet survolé devenait illisible, et rien ne le voyait parce
+    que la passe de contraste ne regarde que l'état au repos.
+
+    On reprend donc la MÊME forme, plus la classe de la colonne. */
+#modernbb .wm-bottins button.wm-onglet:not(.wm-onglet--actif):hover,
+#modernbb .wm-bottins button.wm-onglet:not(.wm-onglet--actif):focus-visible,
 #modernbb .wm-bottins .wm-onglet:hover {
-  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 12%, transparent);
+  border-color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 50%, transparent);
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 14%, transparent);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
 }
 
 #modernbb .wm-bottins .wm-onglet[aria-selected="true"] {
@@ -618,7 +663,7 @@
   font-size: var(--wm-taille-etiquette, 10px);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
   line-height: var(--wm-interligne-etiquette, 1.3);
-  opacity: 0.55;
+  opacity: 0.72;
   text-transform: uppercase;
 }
 
@@ -644,20 +689,42 @@
   gap: 1px;
 }
 
+/*  ── « LES BOTTINS NE SONT PAS ASSEZ VISIBLES, C'EST PAS CLAIR »,
+       4 DÉCEMBRE ──────────────────────────────────────────────────
+
+    Photographié le même jour : quarante entrées empilées à six
+    pixels d'écart, sans aucun trait entre elles, et chaque seconde
+    ligne à 62 % d'opacité sur un fond de nuit. On ne lisait pas une
+    liste de quarante prénoms, on lisait un bloc gris.
+
+    TROIS CHOSES, ET AUCUNE N'EST UNE COULEUR DE PLUS :
+    1 · un filet entre les entrées — c'est lui qui fait voir qu'il y
+        en a quarante et où chacune commence ;
+    2 · les opacités remontent (0,62 → 0,8 ; 0,55 → 0,72 ; 0,4 →
+        0,58). Elles avaient été posées pour du brun sur crème et
+        recopiées telles quelles sur fond de nuit, où le même chiffre
+        enlève beaucoup plus ;
+    3 · l'entrée passe de 11,5 px à 13,5 px. C'est elle qu'on vient
+        chercher — « y a-t-il déjà une Ana ? » — et elle avait la
+        taille d'une mention. */
+#modernbb .wm-bottin__ligne + .wm-bottin__ligne {
+  border-top: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 14%, transparent);
+}
+
 #modernbb .wm-bottin__quoi {
   color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-gras, 700);
-  line-height: var(--wm-interligne-courant, 1.5);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-section, 1.2);
 }
 
 /*  LE PERSONNAGE EST EN SECOND, et plus discret : on cherche le
     faceclaim ou le prénom, pas qui le porte — on le lit ensuite. */
 #modernbb .wm-bottin__qui {
   color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-etiquette, 1.3);
-  opacity: 0.62;
+  opacity: 0.8;
 }
 
 /*  Le nom du lieu ouvre son paquet de métiers. Il est en serif comme
@@ -689,9 +756,21 @@
   padding-bottom: var(--wm-espace-8, 8px);
 }
 
+/*  ── LE GENRE SUIT LE NOM COMME UN MOT, PAS COMME UN BLOC ─────────
+
+    En `flex-wrap`, le genre qui ne tenait pas à côté du nom passait
+    sur une ligne À LUI, calé au même bord gauche. Photographié le
+    4 décembre : « Le Garage des Dunes » puis « GARAGE MÉCANIQUE »
+    en dessous se lisaient comme DEUX lieux, et « Les Galeries
+    Leuphorie » / « centre commercial » pareil.
+
+    En flux de texte, le genre est la suite de la phrase : il passe à
+    la ligne au mot près, jamais en bloc, et on voit qu'il appartient
+    au nom qui le précède. Il reste entier — c'est du texte qui
+    s'enroule, pas une boîte qu'on tronque — donc la règle du
+    3 décembre tient toujours. */
 #modernbb .wm-bottin__lieu-nom {
-  display: flex;
-  flex-wrap: wrap;
+  display: block;
   padding: var(--wm-espace-8, 8px) 0 var(--wm-espace-2, 2px) var(--wm-espace-10, 10px);
   margin: 0;
   gap: var(--wm-espace-8, 8px);
@@ -717,10 +796,9 @@
     ligne de plus sur quatre lieux, contre une information perdue sur
     les quatre. */
 #modernbb .wm-bottin__genre {
-  min-width: 0;
-  flex: 0 1 auto;
+  margin-left: var(--wm-espace-6, 6px);
   font-weight: var(--wm-graisse-normale, 400);
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 /*  « PERSONNE » EST UNE RÉPONSE, et c'est même la plus utile des deux :
@@ -733,7 +811,7 @@
   font-size: var(--wm-taille-etiquette, 10px);
   font-style: italic;
   line-height: var(--wm-interligne-courant, 1.5);
-  opacity: 0.4;
+  opacity: 0.58;
 }
 
 /*  Les lignes d'un lieu se décalent sous son nom, une fois. */
