@@ -1,0 +1,353 @@
+/* ════════════════════════════════════════════════════════════════════
+   43 · LA FICHE DE LIENS PUBLIÉE
+
+   « Dans mon carnet de bord, quand je veux publier ma fiche de liens,
+   faire comme la présentation, un modèle de base. » — 3 décembre 2026.
+
+   ── CE QU'ELLE HABILLE, ET OÙ ─────────────────────────────────────
+
+   Le HTML que `fiche_en_bbcode` fabrique (migrations 0110 et 0111) et
+   que le joueur colle dans un sujet de « Répertoires & liens RP ».
+   Donc : DANS UN MESSAGE, sous `.postbody .content`, qui fait 714 px
+   sur la page d'un sujet.
+
+   ── LE PIÈGE DE SPÉCIFICITÉ, ENCORE ───────────────────────────────
+
+   `#modernbb .postbody .content p { margin: 0 0 16px }` — un
+   identifiant, deux classes, un type — gagne contre une règle à un
+   identifiant et une classe. Le modèle n'emploie donc AUCUN `<p>` :
+   que des `div` et des `span`, comme la carte dresseur depuis le
+   1er décembre. Rien ici n'a besoin de se battre.
+
+   ── UNE SEULE CHOSE SE RÈGLE DEPUIS LE CARNET ─────────────────────
+
+   Le nombre de colonnes des liens, par la classe `--1`, `--2` ou
+   `--3` que la fabrique pose. Tout le reste est fixe : une fiche qui
+   se règle de douze façons finit par ne plus ressembler aux autres,
+   et c'est un répertoire qu'on lit, pas une galerie.
+   ════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-fdl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-24, 24px);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/* ── 1 · la tête : l'avatar et l'identité ─────────────────────────── */
+
+/*  DEUX COLONNES, comme la fiche de présentation : l'image à gauche,
+    ce qu'on sait du personnage à droite. Elles s'empilent sous 520 px,
+    et c'est le seul repli du fichier — un message se lit sur un
+    téléphone plus souvent que sur un écran. */
+#modernbb .wm-fdl__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-20, 20px);
+  padding: var(--wm-espace-20, 20px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-fdl__portrait {
+  width: 150px;
+  flex: none;
+  margin: 0;
+}
+
+/*  `aspect-ratio` ET `object-fit` : les avatars arrivent dans toutes
+    les proportions, et une colonne où chaque image a sa hauteur ne se
+    lit pas comme une colonne. */
+#modernbb .wm-fdl__portrait img {
+  display: block;
+  width: 100%;
+  border-radius: var(--wm-rayon-md, 8px);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+#modernbb .wm-fdl__qui {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+#modernbb .wm-fdl__surtitre {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-fdl__nom {
+  margin: var(--wm-espace-2, 2px) 0 var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-fdl__traits {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: italic;
+}
+
+/*  LES CHAMPS EN DEUX COLONNES, étiquette et valeur. `max-content` sur
+    la première : « Date de naissance » et « Âge » doivent s'aligner,
+    et un pourcentage les ferait sauter d'une fiche à l'autre. */
+#modernbb .wm-fdl__champs {
+  display: grid;
+  align-items: baseline;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  grid-template-columns: max-content 1fr;
+  margin: var(--wm-espace-12, 12px) 0 0;
+}
+
+#modernbb .wm-fdl__champs dt {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-fdl__champs dd {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/* ── 2 · un bloc, et son titre ────────────────────────────────────── */
+
+#modernbb .wm-fdl__titre {
+  margin-bottom: var(--wm-espace-12, 12px);
+  padding-bottom: var(--wm-espace-8, 8px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-fdl__texte {
+  color: var(--wm-texte-corps, #4e3b30);
+  line-height: var(--wm-interligne-message, 1.75);
+}
+
+/* ── 3 · une chronologie ──────────────────────────────────────────── */
+
+/*  LA DATE EN COLONNE, le titre et le texte dans l'autre. C'est ce qui
+    fait qu'on lit une chronologie en descendant la colonne de gauche,
+    sans relire chaque ligne. */
+#modernbb .wm-fdl__dates {
+  display: grid;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
+  grid-template-columns: max-content 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-fdl__dates li {
+  display: contents;
+}
+
+#modernbb .wm-fdl__quand {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-fdl__date-titre {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LE TEXTE D'UNE DATE PASSE SOUS SON TITRE, dans la même colonne :
+    `grid-column` parce que `display: contents` a mis les trois
+    morceaux à plat dans la grille. */
+#modernbb .wm-fdl__date-dit {
+  display: block;
+  margin-top: var(--wm-espace-2, 2px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  grid-column: 2;
+}
+
+/* ── 4 · les liens ────────────────────────────────────────────────── */
+
+/*  « proposer un affichage des lignes en 1 par colonne, 2 par colonne,
+    3 par colonnes » — 3 décembre.
+
+    `minmax(0, 1fr)` ET PAS `1fr` : un lien dont la description est un
+    seul mot très long élargirait sa colonne et déborderait la
+    grille. */
+#modernbb .wm-fdl__liens {
+  display: grid;
+  gap: var(--wm-espace-16, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-fdl__liens--1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#modernbb .wm-fdl__liens--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-fdl__liens--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#modernbb .wm-fdl__lien {
+  display: flex;
+  flex-direction: column;
+  padding: var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  LE CADRE DE L'IMAGE PORTE LE CRÉDIT, et c'est pour ça qu'il existe :
+    « image & crédit » vont ensemble, et un crédit qui flotte sous le
+    texte ne dit plus de quoi il parle. */
+#modernbb .wm-fdl__lien-cadre {
+  position: relative;
+  display: block;
+  margin-bottom: var(--wm-espace-10, 10px);
+}
+
+/*  CARRÉE, MAIS PAS PLUS HAUTE QUE 220 PX. En deux colonnes de 744,
+    un carré fait 320 px de côté : trois liens et la fiche est un mur
+    d'images où le texte ne se lit plus. Le `max-height` recadre sans
+    déformer — `object-fit: cover` s'en charge. */
+#modernbb .wm-fdl__lien-cadre img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  border-radius: var(--wm-rayon-sm, 6px);
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/*  POSÉ SUR L'IMAGE, en bas : un crédit prend une ligne de hauteur et
+    il en vaut moins qu'une ligne de description. */
+#modernbb .wm-fdl__lien-credit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  border-radius: 0 0 var(--wm-rayon-sm, 6px) var(--wm-rayon-sm, 6px);
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font-size: var(--wm-taille-etiquette, 10px);
+  text-align: right;
+}
+
+#modernbb .wm-fdl__lien-nom {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chapo, 21px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-fdl__lien-court {
+  margin-bottom: var(--wm-espace-6, 6px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-fdl__lien-long {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/* ── 5 · les RP ───────────────────────────────────────────────────── */
+
+#modernbb .wm-fdl__rp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-fdl__rp-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  padding-bottom: var(--wm-espace-10, 10px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-fdl__rp-ligne:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/*  L'ÉTAT EN PREMIER, comme dans le tableau du carnet : on parcourt la
+    colonne des états pour trouver ce qui est encore ouvert. */
+#modernbb .wm-fdl__rp-etat {
+  flex: none;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-fdl .wm-fdl__rp-titre {
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-fdl__rp-avec {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LA DESCRIPTION PREND LA LIGNE SUIVANTE : à côté de l'état et du
+    titre, elle les pousse hors de l'écran dès qu'elle fait plus de
+    cinq mots. */
+#modernbb .wm-fdl__rp-dit {
+  flex: 1 1 100%;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/* ── 6 · le téléphone ─────────────────────────────────────────────── */
+
+/*  LES LIENS REPASSENT EN UNE COLONNE, quoi que le joueur ait choisi :
+    trois colonnes dans 320 px ne sont pas trois colonnes, ce sont
+    trois mots par ligne. La règle de `--1` ne suffit pas — il faut
+    battre `--2` et `--3`, qui ont la même spécificité et viennent
+    avant. */
+@media (max-width: 560px) {
+  #modernbb .wm-fdl__liens--2,
+  #modernbb .wm-fdl__liens--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-fdl__portrait {
+    width: 120px;
+  }
+}

@@ -142,12 +142,9 @@
               <li><a class="wm-carnet__onglet" href="#ecrire" data-wm-carnet-onglet="ecrire">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 16.6l1-3.4 8.1-8.1 2.4 2.4-8.1 8.1Z" stroke-linejoin="round"/><path d="M12.5 5.1l1.6-1.6 2.4 2.4-1.6 1.6"/></svg>
             <span class="wm-carnet__onglet-mot">Écrire</span></a></li>
-              <li><a class="wm-carnet__onglet" href="#mon-histoire" data-wm-carnet-onglet="mon-histoire">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4.6C8.6 3.4 6.6 3.1 4 3.4v12.2c2.6-.3 4.6 0 6 1.2 1.4-1.2 3.4-1.5 6-1.2V3.4c-2.6-.3-4.6 0-6 1.2Z" stroke-linejoin="round"/><path d="M10 4.6v12.2"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon histoire</span></a></li>
               <li><a class="wm-carnet__onglet" href="#mes-liens" data-wm-carnet-onglet="mes-liens">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.3 11.7 11.7 8.3"/><path d="M7.2 8.8 5.6 10.4a2.6 2.6 0 0 0 3.7 3.7l1.6-1.6" stroke-linecap="round"/><path d="M12.8 11.2l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.1 7.5" stroke-linecap="round"/></svg>
-            <span class="wm-carnet__onglet-mot">Mes liens</span></a></li>
+            <span class="wm-carnet__onglet-mot">Ma fiche de liens</span></a></li>
               <li><a class="wm-carnet__onglet" href="#mes-boites" data-wm-carnet-onglet="mes-boites">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.2 6.4h13.6v10.2H3.2Z"/><path d="M3.2 6.4 5.4 3.4h9.2l2.2 3"/><path d="M8.2 9.6h3.6"/></svg>
             <span class="wm-carnet__onglet-mot">Mes boîtes</span></a></li>
@@ -1631,18 +1628,90 @@
                ne lira que les lignes vraies. Ici le joueur voit TOUT, y
                compris ce qu'il masque — ce sont ses propres interrupteurs.
                ════════════════════════════════════════════════════════════ -->
-          <section class="wm-carnet__onglet-page wm-histoire"
-            data-wm-carnet-page="mon-histoire" hidden>
+          <!-- ══ MES LIENS ════════════════════════════════════════════════
+
+               « Le carnet écrit la fiche, le joueur la publie. » Le bouton
+               n'envoie rien : il copie le BBCode et ouvre le formulaire
+               natif — en création la première fois, en édition ensuite.
+               Le sujet appartient au joueur, il peut le retoucher à la
+               main, et personne ne poste à sa place.
+               ════════════════════════════════════════════════════════════ -->
+          <section class="wm-carnet__onglet-page wm-liens" data-wm-carnet-page="mes-liens"
+            hidden>
             <header class="wm-carnet__entete">
               <p class="wm-carnet__surtitre">Le carnet de bord</p>
-              <h1 class="wm-carnet__titre">Mon <b>histoire</b></h1>
+              <h1 class="wm-carnet__titre">Ma <b>fiche de liens</b></h1>
               <p class="wm-carnet__chapo">
-            Qui est ton personnage, et ce que tu veux bien en dire. Tout ce qui
-            est marqué « affiché » part dans la fiche de liens ; le reste ne
-            sort jamais du carnet.
+            Qui est ton personnage, qui compte pour lui, et pourquoi. Tout ce
+            qui est marqué « affiché » part dans le sujet que les autres
+            lisent pour venir te proposer leurs liens ; le reste ne sort
+            jamais du carnet.
           </p>
             </header>
 
+            <!-- ── l'état de la fiche ─────────────────────────────────── -->
+            <div class="wm-liens__bandeau" data-wm-liens-bandeau>
+              <div class="wm-liens__bandeau-mot">
+                <p class="wm-liens__bandeau-titre" data-wm-liens-etat>
+              Ta fiche n'est pas encore publiée.
+            </p>
+                <p class="wm-liens__bandeau-dit" data-wm-liens-etat-dit></p>
+              </div>
+              <div class="wm-liens__bandeau-boutons">
+                <a class="wm-carnet__bouton" data-wm-liens-voir href="#" hidden>
+              Voir le sujet
+            </a>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-liens-publier>
+              Publier ma fiche
+            </button>
+              </div>
+            </div>
+
+            <!--  ── L'ORDRE DES BLOCS ────────────────────────────────────
+
+                  « on peut réorganiser les blocs dans l'ordre que l'on
+                  souhaite » · « on peut ajouter des blocs de textes ou
+                  des blocs de chronologie si on veut » — 3 décembre.
+
+                  DES FLÈCHES ET PAS DU GLISSER-DÉPOSER : la vue tableau
+                  des RP a les deux depuis le 23 novembre, et c'est
+                  justifié là-bas — on déplace une carte d'une colonne à
+                  l'autre. Ici on monte d'un cran dans une liste de six,
+                  au clavier comme au doigt.
+                  ──────────────────────────────────────────────────  -->
+            <div class="wm-carnet__bloc">
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">L'ordre des blocs</h2>
+                <p class="wm-carnet__bloc-dit" data-wm-blocs-dit>
+              Ce que ta fiche montre, et dans quel ordre. Un bloc éteint ne
+              part pas dans le sujet.
+            </p>
+              </div>
+              <ol class="wm-blocs" data-wm-blocs></ol>
+              <div class="wm-blocs__ajout">
+                <label class="wm-blocs__ajout-mot" for="wm-blocs-ajout">Ajouter un bloc</label>
+                <select class="wm-blocs__choix" id="wm-blocs-ajout" data-wm-blocs-ajout-genre></select>
+                <button type="button" class="wm-carnet__bouton" data-wm-blocs-ajouter>Ajouter</button>
+              </div>
+            </div>
+
+            <!--  ══ CE QUI VENAIT DE « MON HISTOIRE » ═══════════════════
+
+                  « Je pense que du coup, on peut peut-être fusionner les
+                  onglets liens & histoire : ma fiche de liens. »
+                  — 3 décembre.
+
+                  ELLE A RAISON, ET LA PREUVE EST DANS LE CHAPÔ QU'ON
+                  VIENT DE SUPPRIMER : « Tout ce qui est marqué affiché
+                  part dans la fiche de liens ». Les deux onglets
+                  remplissaient la même fiche ; les séparer obligeait à
+                  faire l'aller-retour pour voir ce qu'on publiait.
+
+                  LE BALISAGE NE BOUGE PAS D'UN ATTRIBUT. `histoire.ts`
+                  travaille par `data-wm-histoire-*` et ne sait pas dans
+                  quel onglet il vit : le déplacer ne lui demande rien.
+                  ════════════════════════════════════════════════════  -->
             <!-- ── l'identité ─────────────────────────────────────────── -->
             <div class="wm-carnet__bloc wm-histoire__identite">
               <div class="wm-histoire__image-cote">
@@ -1749,46 +1818,6 @@
             pas les réécrire. Les autres, tu les as écrits.
           </p>
               <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
-            </div>
-          </section>
-
-          <!-- ══ MES LIENS ════════════════════════════════════════════════
-
-               « Le carnet écrit la fiche, le joueur la publie. » Le bouton
-               n'envoie rien : il copie le BBCode et ouvre le formulaire
-               natif — en création la première fois, en édition ensuite.
-               Le sujet appartient au joueur, il peut le retoucher à la
-               main, et personne ne poste à sa place.
-               ════════════════════════════════════════════════════════════ -->
-          <section class="wm-carnet__onglet-page wm-liens" data-wm-carnet-page="mes-liens"
-            hidden>
-            <header class="wm-carnet__entete">
-              <p class="wm-carnet__surtitre">Le carnet de bord</p>
-              <h1 class="wm-carnet__titre">Mes <b>liens</b></h1>
-              <p class="wm-carnet__chapo">
-            Qui compte pour ton personnage, et pourquoi. Ce que tu remplis ici
-            fabrique ta fiche de liens — le sujet où les autres viennent te
-            proposer les leurs.
-          </p>
-            </header>
-
-            <!-- ── l'état de la fiche ─────────────────────────────────── -->
-            <div class="wm-liens__bandeau" data-wm-liens-bandeau>
-              <div class="wm-liens__bandeau-mot">
-                <p class="wm-liens__bandeau-titre" data-wm-liens-etat>
-              Ta fiche n'est pas encore publiée.
-            </p>
-                <p class="wm-liens__bandeau-dit" data-wm-liens-etat-dit></p>
-              </div>
-              <div class="wm-liens__bandeau-boutons">
-                <a class="wm-carnet__bouton" data-wm-liens-voir href="#" hidden>
-              Voir le sujet
-            </a>
-                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                  data-wm-liens-publier>
-              Publier ma fiche
-            </button>
-              </div>
             </div>
 
             <!-- ── ajouter un lien ────────────────────────────────────── -->

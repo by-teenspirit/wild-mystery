@@ -4,6 +4,17 @@
   "_gestes": "Ce qu'on fait sur la page, dans l'ordre où on le fait. Des gestes, pas des descriptions : « clique », « glisse », « coche ». Une aide qui décrit un écran qu'on a sous les yeux n'apprend rien.",
   "_capture": "Chemin relatif à la racine du dépôt. LES IMAGES SONT DÉRIVÉES : `deno task carnet --captures` les refait depuis le carnet monté avec ses données d'essai, donc elles ne peuvent pas vieillir sans que le harnais le dise. Ne pas les retoucher à la main.",
   "pages": {
+    "mon-jeu": {
+      "titre": "Mon jeu",
+      "aQuoi": "Pour voir d'un coup ce que le serveur sait de ta partie, sans avoir à le demander à personne.",
+      "gestes": [
+        "Tout est en lecture seule : rien ne se modifie depuis cette page.",
+        "Ça bouge quand tu écris, quand tu clôtures une scène, quand tu passes à la boutique ou à la pension.",
+        "Un chiffre qui te semble faux se signale au staff : c'est le registre du jeu qui est à corriger, pas l'affichage.",
+        "Passe la souris sur un Pokémon de l'équipe pour voir ses chiffres."
+      ],
+      "capture": "img/aide/mon-jeu.png"
+    },
     "mes-rp": {
       "titre": "Mes RP",
       "aQuoi": "Pour ne plus avoir à ouvrir six onglets du forum pour savoir où tu en es, ni à qui c'est d'écrire.",
@@ -32,38 +43,23 @@
         "Le chiffre n'est lu par personne d'autre. Aucun calcul de jeu ne s'en sert, et la relève recompte le message publié — un message édité après coup est recompté avec."
       ]
     },
-    "mon-histoire": {
-      "titre": "Mon histoire",
-      "aQuoi": "Pour garder au même endroit ce que tu sais de ton personnage — et choisir, champ par champ, ce qui se montre.",
+    "mes-liens": {
+      "titre": "Ma fiche de liens",
+      "aQuoi": "Pour fabriquer d'ici le sujet que les autres lisent : qui est ton personnage, et qui compte pour lui.",
       "gestes": [
         "Remplis ce que tu veux, dans l'ordre que tu veux. Rien n'est obligatoire.",
-        "Chaque champ porte un interrupteur « affiché » : allumé, il part dans ta fiche de liens ; éteint, il ne sort jamais du carnet.",
-        "La chronologie se range par date — écris-les comme tu veux, c'est ton calendrier.",
-        "Ce qui est caché reste lisible par toi seule, même sur un autre navigateur."
+        "Chaque champ porte un interrupteur « affiché » : allumé, il part dans la fiche ; éteint, il ne sort jamais du carnet.",
+        "Range les blocs dans l'ordre que tu veux, et éteins ceux que tu ne publies pas.",
+        "Ajoute une personne, dis en deux mots ce qu'elle est pour ton personnage, et choisis une ou trois colonnes.",
+        "Choisis les états de RP que la fiche montre : les prévus et les en cours, ou tout.",
+        "« Publier ma fiche » ouvre l'éditeur du forum avec le texte dedans. C'est toi qui envoies : le carnet ne poste pas à ta place."
       ],
-      "capture": "img/aide/mon-histoire.png"
-    },
-    "mes-liens": {
-      "titre": "Mes liens",
-      "aQuoi": "Pour fabriquer ta fiche de liens d'ici, au lieu de la tenir à la main dans un sujet.",
-      "gestes": [
-        "Ajoute une personne, dis en deux mots ce qu'elle est pour ton personnage.",
-        "Le type du lien colore la carte : on repère d'un coup d'œil les proches et les ennemis.",
-        "Ce que tu ranges ici compose le sujet de ta fiche — tu n'as pas à le recopier.",
-        "Un lien peut rester en attente tant que l'autre ne l'a pas accepté."
+      "precisions": [
+        "La chronologie se range par date — écris-les comme tu veux, c'est ton calendrier.",
+        "Ce qui est caché reste lisible par toi seule, même sur un autre navigateur.",
+        "Le sujet t'appartient : tu peux le retoucher à la main, et le carnet ne l'écrasera pas sans que tu cliques."
       ],
       "capture": "img/aide/mes-liens.png"
-    },
-    "mon-jeu": {
-      "titre": "Mon jeu",
-      "aQuoi": "Pour voir d'un coup ce que le serveur sait de ta partie, sans avoir à le demander à personne.",
-      "gestes": [
-        "Tout est en lecture seule : rien ne se modifie depuis cette page.",
-        "Ça bouge quand tu écris, quand tu clôtures une scène, quand tu passes à la boutique ou à la pension.",
-        "Un chiffre qui te semble faux se signale au staff : c'est le registre du jeu qui est à corriger, pas l'affichage.",
-        "Passe la souris sur un Pokémon de l'équipe pour voir ses chiffres."
-      ],
-      "capture": "img/aide/mon-jeu.png"
     },
     "mes-boites": {
       "titre": "Mes boîtes",

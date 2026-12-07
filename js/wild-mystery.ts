@@ -134,7 +134,15 @@ import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
-import { guetterLeBoutonDeLaCarte } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
+import {
+  guetterLeBoutonDeLaCarte,
+  quiRegarde,
+} from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
+import {
+  ficheDepuisLaBase,
+  guetterLeBoutonDeLaFiche,
+} from "../src/adaptateurs/navigateur/module-fiche-a-coller.ts";
+import { laissezUtilisable } from "../src/adaptateurs/navigateur/laissez-utilisable.ts";
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { ressembleAUnPreLien } from "../src/navigateur/pre-lien.ts";
@@ -1150,6 +1158,40 @@ function poserLaCarteAEcrire(): void {
   });
 }
 
+/** Le bouton qui écrit sa fiche de liens, sur `/f78`.
+ *
+ *  « Qu'on poste ici : f78 quand on a cliqué sur "poster ma fiche de
+ *  liens" (depuis le carnet de bord) ou "nouveau sujet" (depuis le
+ *  forum). » — 3 décembre. Le carnet savait faire la première moitié ;
+ *  celle-ci est la seconde.
+ *
+ *  ── LE LAISSEZ-PASSER N'EST DEMANDÉ QU'AU CLIC ──────────────────────
+ *
+ *  `fiche_a_publier` est ouverte à `authenticated`, et c'est la bonne
+ *  politique : une fiche contient ce que son auteur a choisi de ne pas
+ *  montrer tant qu'il ne publie pas. Mais le lire au chargement
+ *  ferait une lecture de `localStorage` et peut-être un
+ *  rafraîchissement de jeton sur une page où personne ne cliquera
+ *  jamais. Il se lit donc dans le gestionnaire, et son absence se dit
+ *  dans le bouton. */
+function poserLaFicheAEcrire(): void {
+  guetterLeBoutonDeLaFiche({
+    doc: document,
+    fiche: async () => {
+      const config = await configSupabase();
+      if (config === null) return null;
+      const laissez = await laissezUtilisable({}, config).catch(() => null);
+      if (laissez === null) return null;
+      const compte = identifiantDuCompte();
+      if (compte === null) return null;
+      return await ficheDepuisLaBase(config, laissez.jeton, compte);
+    },
+    //  LE TITRE EST CELUI DU PERSONNAGE, et c'est la convention du
+    //  répertoire : on y cherche quelqu'un par son nom.
+    titre: () => quiRegarde()?.pseudo ?? "Ma fiche de liens",
+  });
+}
+
 async function poserLesPresents(): Promise<void> {
   if (RACINE === null) return;
   if (!estLIndex(location.pathname)) return;
@@ -1349,6 +1391,7 @@ desQueLeCorpsEstLa(() => {
   poserLaCarteDresseur().catch(() => {});
   poserLesEquipesDesMessages().catch(() => {});
   poserLaCarteAEcrire();
+  poserLaFicheAEcrire();
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
   //  FAM l'a posé. Sans réseau de notre côté : on guette un nœud, on le
   //  nomme, on s'arrête. L'allure, elle, est en CSS.

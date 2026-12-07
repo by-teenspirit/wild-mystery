@@ -31,6 +31,7 @@
 import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
+import { FORUM_DES_FICHES as FORUM_DU_DEPOT } from "../../navigateur/fiche-de-liens.ts";
 
 export type Lien = {
   cible_forum_id: number;
@@ -56,7 +57,17 @@ export type EtatDeLaFiche = {
  *  l'édition de SON message, pas une réponse — sinon la fiche se
  *  retrouve en trois morceaux au fil des mises à jour, et personne ne
  *  sait plus laquelle lire. */
-export const FORUM_DES_FICHES = 46;
+/*  ── f78 DEPUIS LE 3 DÉCEMBRE, ET PLUS f46 ─────────────────────────
+
+    « Qu'on poste ici : https://mysteryinrhode.forumactif.com/f78-
+    repertoires-liens-rp ». C'était f46 depuis la 0034, et ce numéro
+    n'a jamais été confirmé en ligne — il venait d'un relevé de
+    l'index, pas d'une phrase de Callista.
+
+    LE MÊME NUMÉRO QUE LES NOUVELLES DU DASHBOARD, et il vient du même
+    endroit : `src/navigateur/fiche-de-liens.ts`. Un numéro écrit à
+    deux endroits finit par être deux numéros.  */
+export const FORUM_DES_FICHES = FORUM_DU_DEPOT;
 
 export function adresseDePublication(e: EtatDeLaFiche | null): string {
   const message = e === null ? null : e.messageId;

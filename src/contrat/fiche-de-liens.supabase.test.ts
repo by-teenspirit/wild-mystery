@@ -1,0 +1,385 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/contrat/fiche-de-liens.supabase.test.ts
+//
+//  La fiche de liens en blocs (`0110`, `0111`), éprouvée contre un vrai
+//  PostgreSQL.
+//
+//  ── CE QU'IL Y A À PERDRE ───────────────────────────────────────────
+//
+//  CE QUI SORT EST PUBLIC. Une fiche se poste dans un sujet que tout le
+//  forum lit, et ce qu'elle emporte par erreur ne se reprend pas : le
+//  message est déjà lu quand on s'en aperçoit. C'est la raison d'être
+//  du filtre `affiche` depuis la 0034 — « un défaut d'une ligne
+//  publierait une orientation sexuelle que quelqu'un avait éteinte » —
+//  et les blocs ajoutent un SECOND interrupteur, donc une seconde
+//  occasion de se tromper.
+//
+//  Trois fautes coûteraient cher, et elles sont ici :
+//
+//    · PUBLIER UN CHAMP ÉTEINT, ou une date éteinte, ou le contenu d'un
+//      bloc éteint.
+//    · LAISSER PASSER DU HTML DU JOUEUR. Le texte entre dans un modèle
+//      HTML : un `<script>` dans une description, et la fiche devient
+//      l'affaire de quelqu'un d'autre.
+//    · ÉCRIRE DES RETOURS À LA LIGNE DANS LE MODÈLE. L'éditeur de
+//      Forumactif les change en `<br>`, et la fiche s'étire sur trois
+//      écrans de vide.
+//
+//  ── POURQUOI UN CONTRAT, ET PAS UN TEST DE FONCTION PURE ────────────
+//
+//  Parce que tout est en SQL : l'ordre des blocs, le filtre, les
+//  jointures sur `lien`, `fiche_moment` et `rp`. Un faux en mémoire
+//  testerait un second moteur que je viens d'écrire, et c'est celui de
+//  PostgreSQL qui tourne chez Callista.
+//
+//  Comme les autres contrats, il ne tourne que si on le lui demande :
+//      CONTRAT_CIBLE=postgres CONTRAT_PGURL=postgres://…
+// ════════════════════════════════════════════════════════════════════
+
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+
+const CIBLE = Deno.env.get("CONTRAT_CIBLE");
+const PGURL = Deno.env.get("CONTRAT_PGURL");
+
+const MOI = "eeee0110-0000-0000-0000-000000000001";
+const AUTH = "eeee0110-0000-0000-0000-0000000000a1";
+const COMPTE = 99110;
+const AUTRE = 99111;
+
+function psql(url: string, sql: string): Promise<string> {
+  return new Deno.Command("psql", {
+    args: [
+      url,
+      "--no-psqlrc",
+      "--quiet",
+      "--no-align",
+      "--tuples-only",
+      "--set=ON_ERROR_STOP=1",
+      "--command",
+      sql,
+    ],
+    stdout: "piped",
+    stderr: "piped",
+  }).output().then(({ code, stdout, stderr }) => {
+    if (code !== 0) throw new Error(new TextDecoder().decode(stderr).trim());
+    return new TextDecoder().decode(stdout).trim();
+  });
+}
+
+/** Le décor : un personnage, deux champs dont un éteint, deux dates
+ *  dont une éteinte, deux liens, deux RP dans deux états. */
+async function decor(url: string): Promise<void> {
+  await psql(
+    url,
+    `delete from fiche_bloc where joueur_id = '${MOI}';
+     delete from fiche_moment where joueur_id = '${MOI}';
+     delete from fiche_champ where joueur_id = '${MOI}';
+     delete from fiche_trait where joueur_id = '${MOI}';
+     delete from fiche_description where joueur_id = '${MOI}';
+     delete from lien where joueur_id = '${MOI}';
+     delete from rp_participant where sujet_id in (91028, 91099);
+     delete from rp where joueur_id = '${MOI}';
+     delete from joueur where id = '${MOI}' or forum_user_id = ${COMPTE};
+
+     insert into joueur (id, forum_user_id, pseudo, groupe, avatar, auth_id)
+       values ('${MOI}', ${COMPTE}, 'Jake Dalziel', 'hardi',
+               'https://img.test/jake.png', '${AUTH}');
+
+     insert into fiche_champ (joueur_id, champ, valeur, affiche, ordre) values
+       ('${MOI}', 'Âge', '24 ans', true, 0),
+       ('${MOI}', 'Orientation', 'ce que personne ne doit lire', false, 1);
+
+     insert into fiche_trait (joueur_id, mot, ordre)
+       values ('${MOI}', 'têtu', 0);
+
+     insert into fiche_description (joueur_id, texte, affiche)
+       values ('${MOI}', E'Deux lignes\\nici <script>alert(1)</script>', true);
+
+     insert into fiche_moment (joueur_id, quand, titre, texte, affiche) values
+       ('${MOI}', '2019-03-12', 'Le départ', 'Il part.', true),
+       ('${MOI}', '2020-01-01', 'Ce qui ne se dit pas', 'Rien.', false);
+
+     insert into lien (joueur_id, cible_forum_id, cible_pseudo, court, long,
+                       image, credit, ordre) values
+       ('${MOI}', 5, 'Erin Kavanagh', 'la sœur',
+        E'Première ligne\\nSeconde ligne',
+        'https://img.test/e.png', 'par Oshiruko', 0);
+
+     insert into rp (joueur_id, sujet_id, titre, forum_id, etat, description, ordre)
+     values
+       ('${MOI}', 91028, 'La brume ne lève pas', 12, 'en-cours',
+        'On cherche le phare.', 0),
+       ('${MOI}', 91099, 'Celui qui est fini', 12, 'cloture', '', 1);
+
+     insert into rp_participant (sujet_id, forum_user_id, pseudo) values
+       (91028, ${AUTRE}, 'Erin Kavanagh'),
+       (91028, ${COMPTE}, 'Jake Dalziel');`,
+  );
+}
+
+const fiche = (url: string): Promise<string> => psql(url, `select fiche_en_bbcode('${MOI}');`);
+
+if (CIBLE === "postgres" && PGURL !== undefined) {
+  Deno.test("SANS AUCUN BLOC, LA FICHE SE PUBLIE QUAND MÊME", async () => {
+    //  Tous ceux qui ont rempli leur fiche avant la 0110 sont dans ce
+    //  cas. Leur demander d'aller cliquer quelque part avant de
+    //  pouvoir republier, ce serait leur faire payer une migration.
+    await decor(PGURL);
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, 'class="wm-fdl"');
+    assertStringIncludes(html, "Jake Dalziel");
+    assertStringIncludes(html, "Mon histoire");
+    assertStringIncludes(html, "Mes liens");
+  });
+
+  Deno.test("CE QUI EST ÉTEINT NE SORT PAS, NI CHAMP NI DATE", async () => {
+    await decor(PGURL);
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Âge");
+    assert(
+      !html.includes("ce que personne ne doit lire"),
+      "un champ éteint est sorti de la base",
+    );
+    assertStringIncludes(html, "Le départ");
+    assert(!html.includes("Ce qui ne se dit pas"), "une date éteinte est sortie");
+  });
+
+  Deno.test("UN BLOC ÉTEINT EMPORTE TOUT SON CONTENU", async () => {
+    //  LE SECOND INTERRUPTEUR. « on peut afficher le bloc ou non » :
+    //  éteindre sa chronologie ne doit pas demander d'éteindre ses
+    //  douze dates une par une, et ça doit marcher du premier coup.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'identite', 0, true),
+         ('${MOI}', 'chronologie', 1, false),
+         ('${MOI}', 'liens', 2, true);`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Erin Kavanagh");
+    assert(!html.includes("Le départ"), "un bloc éteint a publié sa date");
+    assert(!html.includes("Quelques dates"), "un bloc éteint a publié son titre");
+  });
+
+  Deno.test("L'ORDRE DES BLOCS EST CELUI DU JOUEUR", async () => {
+    //  « on peut réorganiser les blocs dans l'ordre que l'on
+    //  souhaite ». C'est la demande entière, et elle se vérifie en
+    //  regardant qui vient avant qui dans la chaîne.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'rp', 0, true),
+         ('${MOI}', 'liens', 1, true),
+         ('${MOI}', 'identite', 2, true);`,
+    );
+    const html = await fiche(PGURL);
+    const rp = html.indexOf("Mes RP");
+    const liens = html.indexOf("Mes liens");
+    const nom = html.indexOf("wm-fdl__nom");
+    assert(rp >= 0 && liens >= 0 && nom >= 0, html.slice(0, 200));
+    assert(rp < liens, "les RP devaient passer avant les liens");
+    assert(liens < nom, "l'identité devait passer en dernier");
+  });
+
+  Deno.test("LES RP SORTENT DANS LES ÉTATS CHOISIS, ET PAS LES AUTRES", async () => {
+    //  « on peut afficher ceux prévus, en cours, terminés, abandonnés
+    //  etc. » — le réglage est une liste, et ce qui n'y est pas ne
+    //  sort pas.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche, reglages)
+         values ('${MOI}', 'rp', 0, true, '{"etats": ["en-cours"]}');`,
+    );
+    const avant = await fiche(PGURL);
+    assertStringIncludes(avant, "La brume ne lève pas");
+    assert(!avant.includes("Celui qui est fini"), "un RP clôturé est sorti");
+
+    await psql(
+      PGURL,
+      `update fiche_bloc set reglages = '{"etats": ["cloture"]}'
+        where joueur_id = '${MOI}' and genre = 'rp';`,
+    );
+    const apres = await fiche(PGURL);
+    assertStringIncludes(apres, "Celui qui est fini");
+    assert(!apres.includes("La brume ne lève pas"), "un RP en cours est sorti");
+  });
+
+  Deno.test("UN RP DIT QUI Y PARTICIPE, SANS SE COMPTER LUI-MÊME", async () => {
+    //  « qui participe ». Et pas soi : une fiche qui annonce « avec
+    //  Jake Dalziel » sur la fiche de Jake Dalziel se lit deux fois
+    //  avant d'être comprise.
+    await decor(PGURL);
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "avec Erin Kavanagh");
+    assert(
+      !html.includes("avec Jake Dalziel"),
+      "la fiche s'est comptée dans ses propres participants",
+    );
+  });
+
+  Deno.test("LES COLONNES DES LIENS SONT UNE, DEUX OU TROIS", async () => {
+    await decor(PGURL);
+    for (const [demande, attendu] of [[1, 1], [3, 3], [40, 3], [0, 1]] as const) {
+      await psql(
+        PGURL,
+        `delete from fiche_bloc where joueur_id = '${MOI}';
+         insert into fiche_bloc (joueur_id, genre, ordre, affiche, reglages)
+           values ('${MOI}', 'liens', 0, true, '{"colonnes": ${demande}}');`,
+      );
+      const html = await fiche(PGURL);
+      assertStringIncludes(html, `wm-fdl__liens--${attendu}`);
+    }
+  });
+
+  Deno.test("LE HTML DU JOUEUR N'EST PAS DU HTML", async () => {
+    //  LA FAUTE QUI NE SE RATTRAPE PAS. Le texte entre dans un modèle
+    //  HTML posté dans un sujet que tout le forum lit.
+    await decor(PGURL);
+    const html = await fiche(PGURL);
+    assert(!html.includes("<script>"), "une balise du joueur est passée");
+    assertStringIncludes(html, "&lt;script&gt;");
+  });
+
+  Deno.test("LES LIGNES DU JOUEUR PASSENT, CELLES DU MODÈLE N'EXISTENT PAS", async () => {
+    //  « des descriptions en plusieurs lignes » d'un côté, et de
+    //  l'autre l'éditeur de Forumactif qui change chaque retour du
+    //  code en `<br>`. Les deux à la fois : des `<br>` explicites, et
+    //  pas un seul retour dans la chaîne.
+    await decor(PGURL);
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Première ligne<br>Seconde ligne");
+    assertEquals(html.includes("\n"), false, "le modèle porte un retour à la ligne");
+  });
+
+  Deno.test("UNE IMAGE QUI N'EST PAS UNE ADRESSE NE DEVIENT PAS UNE BALISE", async () => {
+    //  `lien.image` a son `check` depuis la 0034, mais
+    //  `fiche_description.image_lien` n'en a pas, et une fiche est lue
+    //  par tout le forum.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `update fiche_description
+          set image_mode = 'lien', image_lien = 'https://x.test/a.png" onerror="alert(1)'
+        where joueur_id = '${MOI}';`,
+    );
+    const html = await fiche(PGURL);
+    assert(!html.includes("onerror"), "une adresse tordue est passée en attribut");
+  });
+
+  Deno.test("UN BLOC SANS CONTENU NE LAISSE PAS SON TITRE TOUT SEUL", async () => {
+    //  « Mes RP » suivi de rien apprend au lecteur qu'il manque
+    //  quelque chose, ce qui est faux.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `delete from rp where joueur_id = '${MOI}';
+       insert into fiche_bloc (joueur_id, genre, ordre, affiche)
+         values ('${MOI}', 'rp', 0, true), ('${MOI}', 'liens', 1, true);`,
+    );
+    const html = await fiche(PGURL);
+    assert(!html.includes("Mes RP"), "un bloc vide a écrit son titre");
+    assertStringIncludes(html, "Mes liens");
+  });
+
+  Deno.test("UN BLOC DE TEXTE ET UNE SECONDE CHRONOLOGIE SE POSENT", async () => {
+    //  « on peut ajouter des blocs de textes ou des blocs de
+    //  chronologie si on veut » : ces deux-là sont les seuls qui se
+    //  répètent, et leurs dates leur appartiennent.
+    await decor(PGURL);
+    //  LA PREMIÈRE CHRONOLOGIE EST CELLE QUI ADOPTE les dates
+    //  écrites avant la 0110 — elles ont toutes `bloc_id` nul, et
+    //  sans ce rattrapage un joueur qui range sa fiche verrait sa
+    //  chronologie disparaître sans rien avoir effacé.
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, titre, texte, ordre, affiche)
+         values ('${MOI}', 'texte', 'Ce qu''il faut savoir',
+                 'Deux mots.', 0, true);
+       insert into fiche_bloc (joueur_id, genre, ordre, affiche)
+         values ('${MOI}', 'chronologie', 1, true);`,
+    );
+    const bloc = (await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, titre, ordre, affiche)
+         values ('${MOI}', 'chronologie', 'Avant Rhode', 2, true)
+       returning id;`,
+    )).trim();
+    await psql(
+      PGURL,
+      `insert into fiche_moment (joueur_id, bloc_id, quand, titre, texte, affiche)
+         values ('${MOI}', '${bloc}', '2015-06-01', 'La ferme', 'Avant tout.', true);`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Ce qu'il faut savoir");
+    assertStringIncludes(html, "Deux mots.");
+    assertStringIncludes(html, "Avant Rhode");
+    assertStringIncludes(html, "La ferme");
+    //  CHACUNE SA DATE : celle du bloc nommé n'est pas dans la
+    //  chronologie principale, et réciproquement.
+    const principale = html.indexOf("Quelques dates");
+    const avant = html.indexOf("Avant Rhode");
+    assert(principale >= 0 && avant > principale, html);
+    assert(
+      html.indexOf("Le départ") > principale && html.indexOf("Le départ") < avant,
+      "la date d'avant la 0110 n'est pas dans la première chronologie",
+    );
+    assert(
+      html.indexOf("La ferme") > avant,
+      "la date du bloc nommé a glissé dans la chronologie principale",
+    );
+  });
+
+  Deno.test("DEUX BLOCS « LIENS » SONT REFUSÉS PAR LA BASE", async () => {
+    //  Un second publierait deux fois la même liste. L'écran pourrait
+    //  l'empêcher ; la base le refuse, ce qui tient même quand
+    //  l'écran se trompe.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre) values ('${MOI}', 'liens', 0);`,
+    );
+    let refuse = false;
+    try {
+      await psql(
+        PGURL,
+        `insert into fiche_bloc (joueur_id, genre, ordre) values ('${MOI}', 'liens', 1);`,
+      );
+    } catch {
+      refuse = true;
+    }
+    assertEquals(refuse, true, "la base a accepté deux blocs de liens");
+  });
+
+  Deno.test("LES BLOCS PAR DÉFAUT SE POSENT UNE FOIS, PAS DEUX", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre) values ('${MOI}', 'liens', 9);`,
+    );
+    //  `set local request.jwt.claims` : la fonction passe par
+    //  `mes_joueurs()`, qui lit `auth.uid()`. Sans session, elle
+    //  refuse — et c'est exactement ce qu'on veut qu'elle fasse.
+    const poser = () =>
+      psql(
+        PGURL,
+        `begin; set local request.jwt.claims = '{"sub":"${AUTH}"}';
+         select fiche_blocs_par_defaut(
+           jsonb_build_object('forumUserId', ${COMPTE}))->>'poses';
+         commit;`,
+      ).then((x) => x.trim());
+    const un = await poser();
+    //  QUATRE ET PAS CINQ : celui des liens était déjà là, et son
+    //  ordre à lui ne doit pas être écrasé.
+    assertEquals(un, "4");
+    const deux = await poser();
+    assertEquals(deux, "0");
+    const ordre = await psql(
+      PGURL,
+      `select ordre from fiche_bloc where joueur_id = '${MOI}' and genre = 'liens';`,
+    );
+    assertEquals(ordre.trim(), "9", "l'ordre d'un bloc existant a été écrasé");
+  });
+}

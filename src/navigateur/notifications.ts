@@ -32,6 +32,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { adresseDuSujet, etatVu, type LigneDeRp } from "./tableau-des-rp.ts";
+import { FORUM_DES_FICHES } from "./fiche-de-liens.ts";
 
 /** Ce qu'il faut d'un sujet pour l'annoncer, et rien de plus.
  *
@@ -45,10 +46,12 @@ export type SujetQuiARepondu = Pick<
 
 /** Le forum des répertoires et des fiches de liens.
  *
- *  IL N'EST PAS DANS `forums.json` et c'est voulu : ce fichier-là ne
+ *  IL VIENT DE `fiche-de-liens.ts`, qui est le module de la fiche : un
+ *  numéro écrit à deux endroits finit par être deux numéros. Il n'est
+ *  pas non plus dans `forums.json`, et c'est voulu — ce fichier-là ne
  *  range que les forums de RP hors carte, pour poser un tag. Celui-ci
  *  n'est pas un lieu, c'est une destination. */
-export const FORUM_DES_FICHES = 78;
+export { FORUM_DES_FICHES } from "./fiche-de-liens.ts";
 
 export type QuoiDeNeuf = "rp" | "fiche";
 

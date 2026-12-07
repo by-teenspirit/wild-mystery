@@ -82,16 +82,43 @@ const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1000, height: 1200 } });
 const soucis = [];
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
-await p.route(
-  "**/*",
-  (r) =>
-    r.request().resourceType() === "image"
-      ? r.fulfill({
-        contentType: "image/svg+xml",
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"></svg>',
-      })
-      : r.fulfill({ contentType: "text/html; charset=utf-8", body: page }),
-);
+await p.route("**/*", (r) => {
+  const u = new URL(r.request().url());
+  //  LES PHOTOS D'ARÈNE SONT SERVIES POUR DE VRAI, depuis le disque.
+  //  Un SVG vide à leur place rend la mesure aveugle à ce qui se voit
+  //  : une photo qui ne remplit pas sa boîte, un bandeau qui passe
+  //  dessous au lieu de passer dessus, un cadrage qui coupe le sujet.
+  //  C'est la leçon du harnais de `/login`, vert pendant huit jours
+  //  parce qu'il ne servait que notre propre CSS.
+  if (/\/img\/arenes\/[a-z]+\.jpg$/.test(u.pathname)) {
+    try {
+      return r.fulfill({
+        contentType: "image/jpeg",
+        //  L'EN-TÊTE CORS EST CE QUI PERMET DE LIRE LES PIXELS. Les
+        //  photos portent l'adresse de Pages, donc une autre origine
+        //  que la page : sans lui, le canvas est souillé et
+        //  `getImageData` lève. Sur le vrai forum la question ne se
+        //  pose pas — personne n'y lit les pixels —, c'est la MESURE
+        //  qui en a besoin.
+        headers: { "Access-Control-Allow-Origin": "*" },
+        //  LE CHEMIN DE PAGES PORTE `/wild-mystery/` EN TÊTE, et le
+        //  dépôt non : on lit à partir de `img/`, pas du début.
+        body: readFileSync(R + u.pathname.slice(u.pathname.indexOf("/img/") + 1)),
+      });
+    } catch {
+      //  UN 404, PAS UN SVG VIDE : une photo manquante doit se voir
+      //  comme une photo manquante, pas comme un cadre gris.
+      return r.fulfill({ status: 404, body: "" });
+    }
+  }
+  if (r.request().resourceType() === "image") {
+    return r.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"></svg>',
+    });
+  }
+  return r.fulfill({ contentType: "text/html; charset=utf-8", body: page });
+});
 await p.goto("https://exemple.test/");
 
 let fautes = 0;
@@ -291,10 +318,15 @@ dire(
 //  les images sont faites en IA mais permettent d'illustrer notre
 //  vision. » — 7 décembre 2026.
 //
+//  LES ONZE PHOTOGRAPHIES, 7 décembre au soir. La fiche fermée ne
+//  montre plus un bandeau nu : elle montre la PHOTO de l'arène, et
+//  c'est l'image produite par IA qui attend derrière le bouton.
+//
 //  CE QU'ON MESURE ICI, et qu'aucun test unitaire ne peut mesurer :
-//  que la fiche SANS image tient debout. Ranger les images était une
-//  ligne de CSS ; ne pas laisser onze carrés sombres et vides de
-//  261 px à leur place en était une autre.
+//  qu'UNE SEULE DES DEUX se voit à la fois. Les deux sont dans le
+//  HTML — la bascule est une règle CSS, pour que le sujet tienne sans
+//  JavaScript — donc rien n'empêche structurellement de les afficher
+//  toutes les deux, superposées, et de ne jamais s'en apercevoir.
 console.log("\n── les onze images sont rangées ──");
 
 const range = await p.evaluate(() => {
@@ -305,12 +337,28 @@ const range = await p.evaluate(() => {
     bouton: d?.querySelector(".wm-arenes__bouton")?.textContent?.trim() ?? null,
     mention: d?.querySelector(".wm-arenes__mention")?.textContent?.trim() ?? null,
     ouvert: d?.hasAttribute("open") ?? null,
-    //  AUCUNE IMAGE VISIBLE : c'est l'état par défaut, donc celui
-    //  qu'on voit si quoi que ce soit échoue.
+    //  AUCUNE IMAGE D'IA VISIBLE : c'est l'état par défaut, donc
+    //  celui qu'on voit si quoi que ce soit échoue.
     imagesVues: fiches.filter((f) =>
       getComputedStyle(f.querySelector(".wm-lexique__image")).display !== "none"
     ).length,
-    //  ET L'AFFICHE S'EST REFERMÉE : un bandeau compact, pas un carré.
+    //  ET LES ONZE PHOTOS, ELLES, SE VOIENT. Sans cette mesure, une
+    //  règle qui cacherait les deux passerait : « aucune image d'IA
+    //  visible » serait toujours vrai, et les fiches seraient vides.
+    photosVues: fiches.filter((f) => {
+      const ph = f.querySelector(".wm-lexique__photo");
+      return ph !== null && getComputedStyle(ph).display !== "none";
+    }).length,
+    photosAttendues: fiches.length,
+    //  CHAQUE PHOTO PORTE LE SLUG DE SON ARÈNE : `acier`, pas
+    //  `metal` ; `electrik`, pas `electrique`. Un nom qui diverge
+    //  donne un 404 que seule une relecture de la page trouve.
+    adresses: fiches.map((f) =>
+      (f.querySelector(".wm-lexique__photo")?.getAttribute("src") ?? "").split("/").pop()
+    ),
+    //  ET L'AFFICHE A UNE HAUTEUR : une photo en `object-fit: cover`
+    //  dans une boîte haute de zéro ne se voit pas davantage qu'une
+    //  image cachée.
     rapport: Math.round((affiche.width / affiche.height) * 100) / 100,
     hauteur: Math.round(affiche.height),
     //  LES QUATRE INFORMATIONS SONT TOUJOURS LÀ, et lisibles : sans
@@ -322,14 +370,6 @@ const range = await p.evaluate(() => {
       f.querySelector(".wm-lexique__repere .wm-type") !== null &&
       f.querySelector(".wm-lexique__niveau") !== null
     ),
-    fondDuBandeau: getComputedStyle(
-      fiches[0].querySelector(".wm-lexique__bandeau"),
-    ).backgroundColor,
-    //  LE DÉGRADÉ EST PARTI : posé sur rien, son haut transparent
-    //  laissait l'état blanc sur le fond clair de la carte.
-    degrade: getComputedStyle(
-      fiches[0].querySelector(".wm-lexique__bandeau"),
-    ).backgroundImage,
   };
 });
 
@@ -344,17 +384,148 @@ dire(
   `${range.mention}`,
 );
 dire("et il est FERMÉ au chargement", range.ouvert === false, `${range.ouvert}`);
-dire("aucune des onze images n'est visible", range.imagesVues === 0, `${range.imagesVues}`);
 dire(
-  "L'AFFICHE S'EST REFERMÉE EN BANDEAU — pas un carré vide",
-  range.rapport > 1.6 && range.hauteur < 140,
+  "aucune des onze images d'IA n'est visible",
+  range.imagesVues === 0,
+  `${range.imagesVues}`,
+);
+//  LA MESURE QUI A REMPLACÉ « pas un carré vide » : ce garde-fou
+//  datait du jour où ranger les images laissait onze trous. Il n'y a
+//  plus de trou — il y a une photo —, donc il garde maintenant la
+//  chose qui peut encore mal tourner.
+dire(
+  "LES ONZE PHOTOS, ELLES, SE VOIENT",
+  range.photosVues === range.photosAttendues && range.photosAttendues === 11,
+  `${range.photosVues} / ${range.photosAttendues}`,
+);
+dire(
+  "et chacune porte le slug de son arène",
+  range.adresses.length === 11 && range.adresses.every((n) => /^[a-z]+\.jpg$/.test(n)) &&
+    new Set(range.adresses).size === 11,
+  JSON.stringify(range.adresses),
+);
+dire(
+  "l'affiche a une vraie hauteur — une photo dans une boîte plate ne se voit pas",
+  range.hauteur > 120,
   `rapport ${range.rapport}, ${range.hauteur} px de haut`,
 );
 dire("les quatre informations sont toujours là", range.quatre);
+
+// ── LE NOM RESTE-T-IL LISIBLE SUR CHACUNE DES ONZE PHOTOS ? ─────────
+//
+//  LA MESURE QUI A REMPLACÉ « un fond plein, pas un dégradé sur rien ».
+//  Ce garde-fou datait du matin, quand il n'y avait RIEN sous le
+//  bandeau et qu'un dégradé vers le transparent laissait l'état blanc
+//  sur le sable de la carte. Il y a maintenant une photo, le dégradé
+//  est redevenu le bon choix, et le risque a changé de place.
+//
+//  LE RISQUE D'AUJOURD'HUI : onze photographies différentes, et
+//  certaines sont très claires — une cascade en plein soleil, une
+//  serre blanche, le Colisée sur ciel bleu. Un dégradé qui suffit sur
+//  un volcan sombre peut laisser le nom illisible sur celles-là.
+//
+//  ON NE PEUT PAS LE DÉDUIRE D'UN `getComputedStyle` : il rend la
+//  déclaration du dégradé, jamais ce qui se compose avec la photo
+//  dessous. La mesure d'avant s'en tirait en SUPPOSANT un fond
+//  (`rgb(22, 16, 13)` écrit en dur) — exactement le genre de mesure
+//  qui continue de passer quand le monde a changé.
+//
+//  ALORS ON COMPOSE POUR DE VRAI : la photo est redessinée dans un
+//  canvas avec son cadrage, le dégradé est repeint par-dessus avec
+//  ses cinq arrêts, et on lit les pixels sous le texte. Les images
+//  viennent de notre propre route, donc le canvas n'est pas souillé.
+const lisibilite = await p.evaluate(async () => {
+  //  UNE COPIE DEMANDÉE EN `anonymous` : l'image de la page a été
+  //  chargée sans en-tête CORS, et le navigateur ne revient pas sur
+  //  cette décision. On la redemande, en annonçant cette fois qu'on
+  //  veut la lire.
+  const propre = (src) =>
+    new Promise((ok) => {
+      const i = new Image();
+      i.crossOrigin = "anonymous";
+      i.onload = () => ok(i);
+      i.onerror = () => ok(null);
+      i.src = src;
+    });
+
+  const ARRETS = [[0, 0.94], [0.22, 0.88], [0.48, 0.62], [0.76, 0.24], [1, 0]];
+  const FOND = [18, 12, 10];
+
+  const canal = (v) => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = (r, g, b) => 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+
+  const pires = [];
+  for (const f of document.querySelectorAll(".wm-lexique__fiche")) {
+    const aff = f.querySelector(".wm-lexique__affiche");
+    const ph = f.querySelector(".wm-lexique__photo");
+    const nom = f.querySelector(".wm-lexique__nom");
+    //  PAS DE `ph.complete` ICI : les photos portent `loading="lazy"`,
+    //  donc neuf des onze ne sont pas chargées tant qu'on n'a pas
+    //  défilé jusqu'à elles — et la mesure n'en voyait que deux en
+    //  disant « tout passe ». La copie se charge de toute façon.
+    if (aff === null || ph === null || nom === null) continue;
+    const img = await propre(ph.src);
+    if (img === null) continue;
+
+    const ba = aff.getBoundingClientRect(), bn = nom.getBoundingClientRect();
+    const L = Math.round(ba.width), H = Math.round(ba.height);
+    if (L < 2 || H < 2) continue;
+
+    const c = document.createElement("canvas");
+    c.width = L;
+    c.height = H;
+    const g = c.getContext("2d");
+
+    //  `object-fit: cover` + `object-position: top center`, refaits à
+    //  la main : le canvas ne les connaît pas.
+    const ech = Math.max(L / img.naturalWidth, H / img.naturalHeight);
+    const lp = img.naturalWidth * ech, hp = img.naturalHeight * ech;
+    g.drawImage(img, (L - lp) / 2, 0, lp, hp);
+
+    const deg = g.createLinearGradient(0, H, 0, 0);
+    for (const [pos, a] of ARRETS) {
+      deg.addColorStop(pos, `rgba(${FOND[0]}, ${FOND[1]}, ${FOND[2]}, ${a})`);
+    }
+    g.fillStyle = deg;
+    g.fillRect(0, 0, L, H);
+
+    //  LA BANDE DU NOM, et seulement elle.
+    const y0 = Math.max(0, Math.round(bn.top - ba.top));
+    const y1 = Math.min(H, Math.round(bn.bottom - ba.top));
+    const x0 = Math.max(0, Math.round(bn.left - ba.left));
+    const x1 = Math.min(L, Math.round(bn.right - ba.left));
+    if (y1 - y0 < 2 || x1 - x0 < 2) continue;
+    const px = g.getImageData(x0, y0, x1 - x0, y1 - y0).data;
+
+    //  LE PIXEL LE PLUS CLAIR, pas la moyenne : une moyenne sombre
+    //  avec un reflet blanc derrière une lettre, c'est une lettre
+    //  qu'on ne lit pas.
+    let pire = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      const l = lum(px[i], px[i + 1], px[i + 2]);
+      if (l > pire) pire = l;
+    }
+    const encre = getComputedStyle(nom).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const le = lum(encre[0], encre[1], encre[2]);
+    const [hi, lo] = [le, pire].sort((x, y) => y - x);
+    pires.push({
+      arene: (f.querySelector(".wm-lexique__nom").textContent || "").trim().slice(0, 28),
+      rapport: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100,
+    });
+  }
+  return pires;
+});
+
+const sousLes45 = lisibilite.filter((x) => x.rapport < 4.5);
 dire(
-  "et le bandeau garde un fond plein, pas un dégradé sur rien",
-  range.degrade === "none" && range.fondDuBandeau !== "rgba(0, 0, 0, 0)",
-  `${range.fondDuBandeau} · ${range.degrade}`,
+  "LE NOM TIENT LES 4,5 SUR LES ONZE PHOTOS, au pixel le plus clair",
+  lisibilite.length === 11 && sousLes45.length === 0,
+  lisibilite.length !== 11
+    ? `seulement ${lisibilite.length} fiches mesurées`
+    : JSON.stringify(sousLes45),
 );
 
 // ── ET OUVERT, L'AFFICHE REPREND SA FORME DU 10 NOVEMBRE ────────────

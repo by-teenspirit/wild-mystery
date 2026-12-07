@@ -175,6 +175,12 @@ EN_LETTRES = {
 
 TYPE_IMG = "https://by-teenspirit.github.io/wild-mystery/img/types/{}.png"
 
+#  LA PHOTO DE CHAQUE ARÈNE, fournie par Callista le 7 décembre 2026.
+#  Elle est nommée par le SLUG de l'arène (`acier`, pas `metal` ;
+#  `electrik`, pas `electrique`) : deux vocabulaires pour une même
+#  chose, et on cherche longtemps pourquoi une seule image manque.
+ARENE_IMG = "https://by-teenspirit.github.io/wild-mystery/img/arenes/{}.jpg"
+
 
 def clef(nom):
     """Un nom de lieu réduit à ce qui ne varie pas.
@@ -279,8 +285,22 @@ def message_du_lexique(d, arenes):
         #  milieu. Elle est en portrait, et le nom se pose DESSUS, sur
         #  un dégradé — la forme de la fiche de contexte.
         w('      <div class="wm-lexique__affiche">')
-        #  L'IMAGE EST DÉCORATIVE : `alt` vide. Elle montre le lieu,
-        #  que le titre posé par-dessus nomme déjà.
+        #  ── DEUX IMAGES, ET UNE SEULE SE VOIT À LA FOIS ─────────
+        #
+        #  LA PHOTO D'ABORD, parce que c'est elle qu'on voit en
+        #  arrivant. L'image produite par IA ne se montre qu'une fois
+        #  le bouton ouvert, à côté de la phrase qui dit d'où elle
+        #  vient — on ne peut pas tomber dessus sans l'avoir lue.
+        #
+        #  LES DEUX SONT DANS LE HTML, et c'est voulu : la bascule est
+        #  une règle CSS (`[open] ~ .wm-lexique`), pas du JavaScript.
+        #  Un sujet de forum doit tenir sans lui, et celui-ci tient.
+        #
+        #  LES DEUX `alt` SONT VIDES : le titre posé par-dessus nomme
+        #  déjà le lieu, et deux images qui montrent la même arène ne
+        #  valent pas deux annonces au lecteur d'écran.
+        w(f'        <img class="wm-lexique__photo" src="{e(ARENE_IMG.format(a["slug"]))}" '
+          'alt="" loading="lazy">')
         w(f'        <img class="wm-lexique__image" src="{e(ch["image"])}" '
           'alt="" loading="lazy">')
         w('        <div class="wm-lexique__bandeau">')

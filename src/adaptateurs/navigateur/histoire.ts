@@ -562,10 +562,22 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
   };
 
   peindreLeReste();
-  for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mon-histoire"]')) {
+  //  ── L'ONGLET S'APPELLE « MA FICHE DE LIENS » DEPUIS LE 3 DÉCEMBRE
+  //
+  //  « on peut peut-être fusionner les onglets liens & histoire ». Ce
+  //  module n'a pas bougé d'une ligne — il travaille par
+  //  `data-wm-histoire-*` et ne sait pas dans quel onglet il vit —,
+  //  mais c'est lui qui écoutait le clic sur l'onglet disparu, et il
+  //  ne chargeait donc plus jamais.
+  //
+  //  `#mon-histoire` RESTE UNE ADRESSE VALABLE : le carnet la renvoie
+  //  sur « mes-liens » (`ANCIENNES_CLEFS`), et le chargement doit
+  //  suivre.
+  for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mes-liens"]')) {
     l.addEventListener("click", charger);
   }
-  if (globalThis.location?.hash === "#mon-histoire") charger();
+  const ou = globalThis.location?.hash;
+  if (ou === "#mes-liens" || ou === "#mon-histoire") charger();
 
   return true;
 }

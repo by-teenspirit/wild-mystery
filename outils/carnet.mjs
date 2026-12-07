@@ -28,7 +28,7 @@
 //  5. **Rien ne se clique qui modifie les données.** Le carnet montre.
 // ════════════════════════════════════════════════════════════════════
 
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
 
 const R = new URL("..", import.meta.url).pathname;
@@ -424,6 +424,7 @@ async function monter(
     script = "neuf",
     valideeApres = false,
     brouillons = [],
+    blocs = [],
     ecriture = "ok",
     fiche = {},
     lesLiens = [],
@@ -467,6 +468,10 @@ async function monter(
   const appels = [];
   let liaisonJouee = false;
   let brouillonsVus = brouillons.map((b) => ({ ...b }));
+  /*  Les blocs de la fiche de liens (0110). Vides au départ : c'est
+      l'état de tous ceux qui ont rempli leur fiche avant la migration,
+      et c'est celui qu'il faut que l'écran sache ouvrir. */
+  let blocsVus = blocs.map((b) => ({ ...b }));
   let modelesVus = lesModeles.map((m) => ({ ...m }));
   let ecritureVue = {
     mots: { ...(monEcriture.mots ?? {}) },
@@ -819,6 +824,110 @@ async function monter(
         });
       }
       return route.fulfill({ status: 204, body: "" });
+    }
+
+    //  ── LES BLOCS DE LA FICHE DE LIENS (0110) ────────────────────
+    //
+    //  « on peut réorganiser les blocs dans l'ordre que l'on
+    //  souhaite ». Le décor garde la liste en mémoire : on veut
+    //  pouvoir dire « après le clic, la base a reçu l'ordre 0 pour
+    //  celui-ci et 1 pour celui-là », et pas seulement « deux
+    //  requêtes sont parties ».
+    if (u.pathname.endsWith("/rest/v1/rpc/fiche_blocs_par_defaut")) {
+      appels.push({ ou: "blocs-par-defaut" });
+      if (blocsVus.length === 0) {
+        blocsVus = [
+          {
+            id: "b-identite",
+            genre: "identite",
+            titre: "",
+            texte: "",
+            ordre: 0,
+            affiche: true,
+            reglages: {},
+          },
+          {
+            id: "b-histoire",
+            genre: "histoire",
+            titre: "",
+            texte: "",
+            ordre: 1,
+            affiche: true,
+            reglages: {},
+          },
+          {
+            id: "b-chrono",
+            genre: "chronologie",
+            titre: "",
+            texte: "",
+            ordre: 2,
+            affiche: true,
+            reglages: {},
+          },
+          {
+            id: "b-liens",
+            genre: "liens",
+            titre: "",
+            texte: "",
+            ordre: 3,
+            affiche: true,
+            reglages: { colonnes: 2 },
+          },
+          {
+            id: "b-rp",
+            genre: "rp",
+            titre: "",
+            texte: "",
+            ordre: 4,
+            affiche: true,
+            reglages: { etats: ["prevu", "en-cours"] },
+          },
+        ];
+      }
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ poses: blocsVus.length }),
+      });
+    }
+
+    if (u.pathname.endsWith("/rest/v1/fiche_bloc")) {
+      const methode = route.request().method();
+      if (methode === "GET") {
+        appels.push({ ou: "lire-fiche_bloc" });
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify([...blocsVus].sort((a, b) => a.ordre - b.ordre)),
+        });
+      }
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      //  `?id=eq.b-liens` — on lit l'identifiant visé comme PostgREST
+      //  le reçoit, pour que le décor se trompe de la même façon que
+      //  la base si la page vise mal.
+      const vise = /id=eq\.([^&]+)/.exec(u.search)?.[1] ?? "";
+      appels.push({ ou: `${methode}-fiche_bloc`, corps, vise });
+      if (methode === "PATCH") {
+        blocsVus = blocsVus.map((b) => (b.id === vise ? { ...b, ...corps } : b));
+        return route.fulfill({ status: 204, body: "" });
+      }
+      if (methode === "DELETE") {
+        blocsVus = blocsVus.filter((b) => b.id !== vise);
+        return route.fulfill({ status: 204, body: "" });
+      }
+      const neuf = {
+        id: `b-${corps.genre}-${blocsVus.length}`,
+        genre: corps.genre,
+        titre: "",
+        texte: "",
+        ordre: corps.ordre ?? 0,
+        affiche: true,
+        reglages: {},
+      };
+      blocsVus = [...blocsVus, neuf];
+      return route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify([neuf]),
+      });
     }
 
     //  ── LA TABLE DES BROUILLONS, PAR POSTGREST ───────────────────
@@ -2074,12 +2183,196 @@ const FICHE = {
 };
 
 {
+  /*  ── L'ORDRE DES BLOCS ───────────────────────────────────────────
+
+      « on peut réorganiser les blocs dans l'ordre que l'on souhaite » ·
+      « on peut ajouter des blocs de textes ou des blocs de chronologie
+      si on veut » — 3 décembre.
+
+      ON PART D'UNE FICHE SANS AUCUN BLOC, parce que c'est l'état de
+      tout le monde au lendemain de la 0110 : l'écran doit savoir
+      l'ouvrir, pas seulement la ranger.  */
+  const { q, appels } = await monter({ fiche: FICHE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    blocs: [...document.querySelectorAll(".wm-blocs__bloc")].map((li) => ({
+      genre: li.dataset.wmGenre,
+      titre: li.querySelector(".wm-blocs__titre")?.placeholder ?? "",
+      eteint: li.dataset.wmEteint === "oui",
+      oter: li.querySelector(".wm-blocs__oter") !== null,
+    })),
+    aAjouter: [...document.querySelectorAll("[data-wm-blocs-ajout-genre] option")]
+      .map((o) => o.value),
+  }));
+  dire(
+    "une fiche sans bloc reçoit les cinq d'origine, dans l'ordre de la fabrique",
+    vu.blocs.length === 5 &&
+      vu.blocs.map((b) => b.genre).join(" ") === "identite histoire chronologie liens rp",
+    JSON.stringify(vu.blocs),
+  );
+  //  ON NE SUPPRIME QUE CE QU'ON PEUT RECRÉER : retirer le bloc des
+  //  liens n'effacerait pas les liens, mais il faudrait savoir qu'on
+  //  peut le remettre. L'éteindre fait la même chose et se défait.
+  //  LA CHRONOLOGIE EST LA SEULE DES CINQ QUI SE RETIRE, parce
+  //  qu'elle est la seule des cinq qui se rajoute. Les quatre autres
+  //  s'éteignent — ce qui fait la même chose et se défait.
+  dire(
+    "seuls les blocs qui se rajoutent se retirent",
+    vu.blocs.filter((b) => b.oter).map((b) => b.genre).join(" ") === "chronologie" &&
+      vu.aAjouter.join(" ") === "chronologie texte",
+    JSON.stringify({
+      oter: vu.blocs.filter((b) => b.oter).map((b) => b.genre),
+      aAjouter: vu.aAjouter,
+    }),
+  );
+
+  //  ── MONTER UN BLOC ──────────────────────────────────────────────
+  //
+  //  LE PREMIER CLIC DOIT MARCHER. Sur une fiche jamais rangée, tous
+  //  les rangs valent zéro : échanger deux zéros ne déplace rien.
+  await q.click(".wm-blocs__bloc:nth-child(5) .wm-blocs__fleche:first-child");
+  await q.waitForTimeout(250);
+  const apres = await q.evaluate(() =>
+    [...document.querySelectorAll(".wm-blocs__bloc")].map((li) => li.dataset.wmGenre)
+  );
+  const rangs = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && "ordre" in (a.corps ?? {}));
+  dire(
+    "monter un bloc le déplace à l'écran ET en base",
+    apres.join(" ") === "identite histoire chronologie rp liens" &&
+      rangs.some((a) => a.vise === "b-rp" && a.corps.ordre === 3) &&
+      rangs.some((a) => a.vise === "b-liens" && a.corps.ordre === 4),
+    JSON.stringify({ apres, rangs: rangs.map((a) => [a.vise, a.corps.ordre]) }),
+  );
+
+  //  LA FLÈCHE DU HAUT EST INERTE SUR LE PREMIER, et elle reste
+  //  visible : la retirer ferait sauter la rangée d'un cran.
+  const bords = await q.evaluate(() => {
+    const premiers = document.querySelectorAll(".wm-blocs__bloc:first-child .wm-blocs__fleche");
+    const derniers = document.querySelectorAll(".wm-blocs__bloc:last-child .wm-blocs__fleche");
+    return {
+      hautDuPremier: premiers[0]?.disabled,
+      basDuPremier: premiers[1]?.disabled,
+      basDuDernier: derniers[1]?.disabled,
+      combien: premiers.length,
+    };
+  });
+  dire(
+    "on ne monte pas le premier, on ne descend pas le dernier",
+    bords.hautDuPremier === true && bords.basDuPremier === false &&
+      bords.basDuDernier === true && bords.combien === 2,
+    JSON.stringify(bords),
+  );
+
+  //  ── LES DEUX RÉGLAGES ───────────────────────────────────────────
+  //
+  //  « proposer un affichage des lignes en 1 par colonne, 2 par
+  //  colonne, 3 par colonnes » et « on peut afficher ceux prévus, en
+  //  cours, terminés, abandonnés etc. »
+  await q.evaluate(() => {
+    const liens = [...document.querySelectorAll(".wm-blocs__bloc")]
+      .find((li) => li.dataset.wmGenre === "liens");
+    liens?.querySelectorAll(".wm-blocs__choix-bouton")[2]?.click();
+  });
+  await q.waitForTimeout(250);
+  const colonnes = appels.filter((a) =>
+    a.ou === "PATCH-fiche_bloc" && a.corps?.reglages?.colonnes !== undefined
+  );
+  dire(
+    "choisir trois colonnes écrit le réglage du bloc des liens",
+    colonnes.length === 1 && colonnes[0].vise === "b-liens" &&
+      colonnes[0].corps.reglages.colonnes === 3,
+    JSON.stringify(colonnes.map((a) => [a.vise, a.corps.reglages])),
+  );
+
+  await q.evaluate(() => {
+    const rp = [...document.querySelectorAll(".wm-blocs__bloc")]
+      .find((li) => li.dataset.wmGenre === "rp");
+    //  « terminés » est le quatrième état de la rangée.
+    rp?.querySelectorAll(".wm-blocs__choix-bouton")[3]?.click();
+  });
+  await q.waitForTimeout(250);
+  const etats = appels.filter((a) =>
+    a.ou === "PATCH-fiche_bloc" && a.corps?.reglages?.etats !== undefined
+  );
+  dire(
+    "cocher « terminés » ajoute l'état, sans effacer les deux autres",
+    etats.length === 1 && etats[0].vise === "b-rp" &&
+      etats[0].corps.reglages.etats.join(" ") === "prevu en-cours cloture",
+    JSON.stringify(etats.map((a) => a.corps.reglages.etats)),
+  );
+
+  //  ── ÉTEINDRE UN BLOC ────────────────────────────────────────────
+  await q.evaluate(() => {
+    const chrono = [...document.querySelectorAll(".wm-blocs__bloc")]
+      .find((li) => li.dataset.wmGenre === "chronologie");
+    chrono?.querySelector(".wm-blocs__cote .wm-histoire__bascule")?.click();
+  });
+  await q.waitForTimeout(250);
+  const eteint = await q.evaluate(() => {
+    const chrono = [...document.querySelectorAll(".wm-blocs__bloc")]
+      .find((li) => li.dataset.wmGenre === "chronologie");
+    return {
+      marque: chrono?.dataset.wmEteint === "oui",
+      mot: chrono?.querySelector(".wm-blocs__cote .wm-histoire__bascule")?.textContent?.trim(),
+    };
+  });
+  const bascule = appels.filter((a) =>
+    a.ou === "PATCH-fiche_bloc" && a.corps?.affiche === false
+  );
+  dire(
+    "éteindre un bloc l'écrit, et le mot change avec la marque",
+    eteint.marque === true && eteint.mot === "masqué" &&
+      bascule.length === 1 && bascule[0].vise === "b-chrono",
+    JSON.stringify({ eteint, vise: bascule[0]?.vise }),
+  );
+
+  //  ── AJOUTER UN BLOC DE TEXTE ────────────────────────────────────
+  await q.selectOption("[data-wm-blocs-ajout-genre]", "texte");
+  await q.click("[data-wm-blocs-ajouter]");
+  await q.waitForTimeout(300);
+  const ajoute = await q.evaluate(() => {
+    const textes = [...document.querySelectorAll(".wm-blocs__bloc")]
+      .filter((li) => li.dataset.wmGenre === "texte");
+    return {
+      combien: textes.length,
+      zone: textes[0]?.querySelector(".wm-blocs__texte") !== null,
+      oter: textes[0]?.querySelector(".wm-blocs__oter") !== null,
+      dernier: [...document.querySelectorAll(".wm-blocs__bloc")].at(-1)?.dataset.wmGenre,
+    };
+  });
+  dire(
+    "un bloc de texte s'ajoute au bout, avec sa zone et sa corbeille",
+    ajoute.combien === 1 && ajoute.zone && ajoute.oter && ajoute.dernier === "texte",
+    JSON.stringify(ajoute),
+  );
+
+  //  ET IL SE RETIRE : c'est la contrepartie de « on peut en ajouter
+  //  si on veut ».
+  await q.evaluate(() => {
+    const texte = [...document.querySelectorAll(".wm-blocs__bloc")]
+      .find((li) => li.dataset.wmGenre === "texte");
+    texte?.querySelector(".wm-blocs__oter")?.click();
+  });
+  await q.waitForTimeout(250);
+  const reste = await q.evaluate(() =>
+    document.querySelectorAll('.wm-blocs__bloc[data-wm-genre="texte"]').length
+  );
+  dire(
+    "et il se retire",
+    reste === 0 && appels.some((a) => a.ou === "DELETE-fiche_bloc"),
+    JSON.stringify({ reste }),
+  );
+  await q.close();
+}
+
+{
   //  LE JOUEUR VOIT TOUT, MASQUÉ COMPRIS. Ce sont ses interrupteurs : un
   //  écran qui cacherait les lignes masquées serait un écran où l'on ne
   //  peut plus rien rallumer. C'est la FABRIQUE de la fiche qui filtrera
   //  sur `affiche`, et c'est un autre lot.
   const { q } = await monter({ fiche: FICHE });
-  await q.click('[data-wm-carnet-onglet="mon-histoire"]');
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   const vu = await q.evaluate(() => ({
     champs: [...document.querySelectorAll(".wm-histoire__champ-nom")]
@@ -2103,7 +2396,7 @@ const FICHE = {
   //  en CSS : il ne sort pas de la base. » Si la bascule ne part pas,
   //  l'interrupteur est un décor — et quelqu'un croira avoir éteint.
   const { q, appels } = await monter({ fiche: FICHE });
-  await q.click('[data-wm-carnet-onglet="mon-histoire"]');
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   await q.click(".wm-histoire__champ:nth-child(2) .wm-histoire__bascule");
   await q.waitForTimeout(250);
@@ -2129,7 +2422,7 @@ const FICHE = {
   await q.evaluate(() => {
     globalThis.prompt = () => "Métier";
   });
-  await q.click('[data-wm-carnet-onglet="mon-histoire"]');
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   await q.click("[data-wm-histoire-ajouter-champ]");
   await q.waitForTimeout(250);
@@ -2156,7 +2449,7 @@ const FICHE = {
     let n = 0;
     globalThis.prompt = () => (++n === 1 ? "Le départ" : "2026-09-30");
   });
-  await q.click('[data-wm-carnet-onglet="mon-histoire"]');
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   await q.click("[data-wm-histoire-ajouter-moment]");
   await q.waitForTimeout(250);
@@ -2174,7 +2467,7 @@ const FICHE = {
   //  ET LE POINT PLEIN DIT D'OÙ VIENT LE MOMENT. La légende l'explique
   //  en mots, parce qu'une forme sans phrase ne s'apprend pas.
   const { q } = await monter({ fiche: FICHE });
-  await q.click('[data-wm-carnet-onglet="mon-histoire"]');
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   const vu = await q.evaluate(() =>
     [...document.querySelectorAll(".wm-histoire__moment")].map((e) => ({
@@ -2196,7 +2489,7 @@ const FICHE = {
   //  la refuserait (0033) ; la refuser ici évite une requête qui
   //  reviendrait en erreur sans un mot pour la personne.
   const { q, appels } = await monter({ fiche: FICHE });
-  await q.click('[data-wm-carnet-onglet="mon-histoire"]');
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   await q.click('[data-wm-histoire-mode="lien"]');
   await q.waitForTimeout(250);
@@ -3456,7 +3749,6 @@ const { q: p, appels } = await monter();
       "mon-pokedex",
       "mes-rp",
       "ecrire",
-      "mon-histoire",
       "mes-liens",
       "mes-boites",
       "mon-jeu",
@@ -3470,12 +3762,10 @@ const { q: p, appels } = await monter();
   for (
     const clef of [
       "ecrire",
-      "mon-histoire",
       "mes-liens",
       "mes-rp",
       "mon-sac",
       "ecrire",
-      "mon-histoire",
       "mes-liens",
       "mes-rp",
       "mon-jeu",
@@ -3491,6 +3781,14 @@ const { q: p, appels } = await monter();
   }));
   dire(
     "changer d'onglet ne demande RIEN, sauf la première ouverture des quatre onglets qui écrivent",
+    //  SEIZE DEPUIS LE 3 DÉCEMBRE : la fusion de « Mon histoire » dans
+    //  « Ma fiche de liens » n'ajoute rien — ce sont les mêmes quatre
+    //  lectures, sur un autre onglet —, mais l'ordre des blocs en
+    //  demande TROIS : la liste, les blocs d'origine quand elle est
+    //  vide, et la liste à nouveau. Les deux dernières ne partent que
+    //  sur une fiche jamais rangée, c'est-à-dire une seule fois dans
+    //  la vie d'un carnet.
+    //
     //  TREIZE, ET PLUS DOUZE : « Mes RP » demande aussi `rp_participant`
     //  — avec qui on écrit —, `rp_colonne` — le nom et la visibilité de
     //  ses colonnes — et, depuis le 23 novembre, `rp_invite` : les gens
@@ -3499,7 +3797,7 @@ const { q: p, appels } = await monter();
     //
     //  LE CHIFFRE MONTE À CHAQUE LECTURE AJOUTÉE, et c'est voulu — ce
     //  qu'il tient, c'est qu'aucune ne reparte au second clic.
-    apresLePremierTour === avant + 13 && appels.length === apresLePremierTour &&
+    apresLePremierTour === avant + 16 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
@@ -4521,7 +4819,10 @@ await p.close();
   });
   dire(
     "CHAQUE PAGE A SON AIDE, ET AUCUNE N'EST POSÉE EN DOUBLE",
-    aides.pages >= 8 && aides.avecAide === aides.pages && aides.doubles === 0,
+    //  SEPT DEPUIS LA FUSION DU 3 DÉCEMBRE : « Mon histoire » est
+    //  entré dans « Ma fiche de liens », parce que les deux
+    //  remplissaient la même fiche.
+    aides.pages >= 7 && aides.avecAide === aides.pages && aides.doubles === 0,
     JSON.stringify(aides),
   );
   dire(
@@ -4690,7 +4991,6 @@ if (Deno.args.includes("--captures")) {
   const PAGES = [
     "mes-rp",
     "ecrire",
-    "mon-histoire",
     "mes-liens",
     "mon-jeu",
     "mes-boites",
@@ -4737,6 +5037,36 @@ if (Deno.args.includes("--captures")) {
   }
   await q.close();
   console.log(`captures : ${PAGES.length} images dans img/aide/`);
+
+  //  ── ET LES CAPTURES QUE PLUS PERSONNE N'AFFICHE ───────────────────
+  //
+  //  Un onglet renommé laisse son image derrière lui, et rien ne le
+  //  dit : `img/aide/mon-histoire.png` est resté là le jour où les
+  //  deux onglets ont fusionné, et seule une relecture du dossier
+  //  l'aurait trouvé. Un fichier dérivé que sa source ne produit plus
+  //  est un fichier qui mentira le jour où quelqu'un le rouvrira pour
+  //  savoir à quoi ressemblait la page.
+  //
+  //  LA RÉFÉRENCE EST `data/aide-carnet.json`, pas la liste ci-dessus :
+  //  c'est elle que le carnet lit pour afficher les captures, donc
+  //  c'est elle qui dit ce qui sert.
+  const aide = JSON.parse(readFileSync(R + "data/aide-carnet.json", "utf8"));
+  const servies = new Set(
+    Object.values(aide.pages ?? {})
+      .map((p) => String(p?.capture ?? ""))
+      .filter((c) => c !== "")
+      .map((c) => c.replace(/^img\/aide\//, "")),
+  );
+  const orphelines = [...readdirSync(R + "img/aide")]
+    .filter((f) => f.endsWith(".png") && !servies.has(f));
+  if (orphelines.length > 0) {
+    soucis.push(
+      `captures : ${orphelines.join(", ")} — plus affichée(s) par aide-carnet.json, ` +
+        "à supprimer du dépôt",
+    );
+  } else {
+    console.log(`           et aucune orpheline (${servies.size} servies)`);
+  }
 }
 
 if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"));
@@ -5633,7 +5963,7 @@ const INVITES = [
   );
   dire(
     "CHAQUE ONGLET PORTE UNE ICÔNE ET SON MOT",
-    icones.length === 8 && icones.every((o) => o.icone && o.mot !== ""),
+    icones.length === 7 && icones.every((o) => o.icone && o.mot !== ""),
     JSON.stringify(icones),
   );
 
@@ -5683,9 +6013,9 @@ const INVITES = [
       .filter((i) => i.getBoundingClientRect().width >= 14).length,
   }));
   dire(
-    "REPLIÉE, IL NE RESTE QUE LES ICÔNES — ET ELLES Y SONT TOUTES LES HUIT",
+    "REPLIÉE, IL NE RESTE QUE LES ICÔNES — ET ELLES Y SONT TOUTES LES SEPT",
     apres.large <= 80 && apres.ouverte === "false" && apres.motVisible === false &&
-      apres.onglets === 8 && apres.icones === 8,
+      apres.onglets === 7 && apres.icones === 7,
     JSON.stringify(apres),
   );
 

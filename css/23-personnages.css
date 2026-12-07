@@ -1598,14 +1598,18 @@
     les arènes. On précise que les images sont faites en IA mais
     permettent d'illustrer notre vision. »
 
-    ── MISES DE CÔTÉ, PAS RETIRÉES ───────────────────────────────────
+    ── MISES DE CÔTÉ, PUIS REMPLACÉES ────────────────────────────────
 
-    Elles restent dans le message et derrière un bouton. La fiche par
-    défaut n'est donc pas une fiche amputée : son affiche devient un
-    bandeau compact qui porte exactement les mêmes quatre informations
-    — l'état, le nom, le type, le niveau. Sans ça, `aspect-ratio: 1/1`
-    laissait un carré sombre et vide de 261 px au-dessus de chaque
-    fiche, onze fois.
+    Le matin du 7 décembre, les ranger laissait onze bandeaux nus :
+    l'affiche se refermait, et le bandeau portait seul les quatre
+    informations. Le soir, Callista a fourni ONZE PHOTOGRAPHIES, une
+    par arène.
+
+    Il y a donc toujours une image sous le bandeau, et tout ce qui
+    avait été écrit pour le cas « sans image » — affiche aplatie,
+    plaque opaque au lieu du dégradé — a été retiré. La fiche par
+    défaut est de nouveau la fiche du 10 novembre ; seule change la
+    photographie qui s'y trouve.
 
     ── LA BASCULE EST EN CSS SEUL ────────────────────────────────────
 
@@ -1613,31 +1617,43 @@
     c'est la seule façon d'atteindre les images depuis lui — il n'y a
     pas de sélecteur de parent. Aucun JavaScript, donc ça marche même
     si nos scripts ne se chargent pas, et la mention sur l'IA est dans
-    le même bloc que le bouton : on ne peut pas voir les images sans
-    lire d'où elles viennent.
+    le même bloc que le bouton : on ne peut pas voir les images d'IA
+    sans lire d'où elles viennent.
 
-    ── LA SPÉCIFICITÉ, ENCORE ────────────────────────────────────────
+    ── LA SPÉCIFICITÉ ────────────────────────────────────────────────
 
-    Les règles d'affiche d'origine sont à (1 id, 1 classe). Celles qui
-    les remplacent par défaut montent à (1 id, 2 classes), et celles de
-    l'état ouvert à (1 id, 3 classes + 1 attribut). Les trois étages se
-    battent dans le bon ordre, et le cas sans image est le défaut —
-    c'est-à-dire ce qu'on voit si quoi que ce soit échoue. */
+    Les deux images se posent au même endroit, en absolu, et une seule
+    s'affiche. Les règles de l'état ouvert montent à (1 id, 3 classes
+    + 1 attribut) et battent donc celles du défaut, à (1 id, 1 classe).
+
+    LA PHOTO EST LE DÉFAUT, c'est-à-dire ce qu'on voit si quoi que ce
+    soit échoue — et c'est le bon défaut : une photographie n'a rien à
+    déclarer. */
+#modernbb .wm-lexique__photo {
+  /*  ABSOLUE, EXACTEMENT COMME L'IMAGE D'IA. En flux normal elle
+      devenait un élément flex de plus : elle prenait sa colonne, et
+      le bandeau se posait À CÔTÉ au lieu de passer DESSUS. La fiche
+      se lisait encore, donc rien ne tombait — c'est la photographie
+      du harnais qui l'a montré. */
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  object-fit: cover;
+  /*  LE HAUT, pour la même raison que l'image d'IA : `cover` recadre
+      au centre, et sur une affiche courte il ne resterait que la
+      bande médiane — le sol et le ciel au lieu du lieu. */
+  object-position: top center;
+}
+
 #modernbb .wm-lexique__image {
   display: none;
-}
-
-#modernbb .wm-lexique .wm-lexique__affiche {
-  aspect-ratio: auto;
-}
-
-/*  LE DÉGRADÉ DEVIENT UNE PLAQUE. Un dégradé vers le haut posé sur
-    rien laisse une bande qui s'éclaircit vers le fond de la carte :
-    sur le thème clair, le haut du bandeau perdait son contraste et
-    l'état blanc sur fond sable devenait illisible. */
-#modernbb .wm-lexique .wm-lexique__bandeau {
-  padding-top: var(--wm-espace-12, 12px);
-  background: var(--wm-fond-nuit, #3a2a22);
 }
 
 #modernbb .wm-arenes {
@@ -1703,15 +1719,15 @@
 
     L'affiche reprend sa forme du 10 novembre : carrée, l'image par
     le haut, le nom posé dessus sur cinq arrêts de dégradé. */
+#modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__photo {
+  display: none;
+}
+
 #modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__image {
   display: block;
 }
 
-#modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__affiche {
-  aspect-ratio: 1 / 1;
-}
-
-#modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__bandeau {
+#modernbb .wm-lexique .wm-lexique__bandeau {
   padding-top: 56px;
   background: linear-gradient(
     to top,

@@ -98,6 +98,7 @@ import { configDepuis, type ConfigSupabase } from "../src/adaptateurs/navigateur
 import { poserEcrire } from "../src/adaptateurs/navigateur/ecrire.ts";
 import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
+import { poserLesBlocs } from "../src/adaptateurs/navigateur/blocs.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
 import { etatVu } from "../src/navigateur/tableau-des-rp.ts";
 import {
@@ -1024,6 +1025,19 @@ async function ouvrirLeCarnet(): Promise<void> {
         },
       });
       poserLesLiens({
+        doc: document,
+        acces: config,
+        jeton: laissez.jeton,
+        joueurId: carnet.dresseur.joueurId,
+        forumUserId: carnet.dresseur.forumUserId,
+      });
+      //  ── L'ORDRE DES BLOCS (0110, 0111) ───────────────────────────
+      //
+      //  « on peut réorganiser les blocs dans l'ordre que l'on
+      //  souhaite ». Le module range la FORME ; ce que chaque bloc
+      //  contient reste à `liens.ts` et à `histoire.ts`, qui vivent
+      //  dans le même onglet depuis la fusion.
+      poserLesBlocs({
         doc: document,
         acces: config,
         jeton: laissez.jeton,

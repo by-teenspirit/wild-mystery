@@ -4867,3 +4867,253 @@
   background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-encre, #2e2018);
 }
+
+/* ── 19 · l'ordre des blocs de la fiche de liens ──────────────────── */
+
+/*  « on peut réorganiser les blocs dans l'ordre que l'on souhaite » ·
+    « on peut ajouter des blocs de textes ou des blocs de chronologie si
+    on veut » — 3 décembre.
+
+    DES FLÈCHES ET PAS DU GLISSER-DÉPOSER. Le tableau des RP a les deux
+    depuis le 23 novembre, et c'est justifié là-bas : on déplace une
+    carte d'une colonne à l'autre. Ici on monte d'un cran dans une
+    liste de six — au clavier comme au doigt, et sans apprendre un
+    geste. */
+#modernbb .wm-blocs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-blocs__bloc {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  UN BLOC ÉTEINT SE VOIT DE LOIN, parce que c'est la question qu'on
+    se pose en regardant la liste : qu'est-ce qui part dans le sujet ?
+    L'opacité seule ne dit rien à qui ne la voit pas — le mot
+    « masqué » est écrit sur la bascule. */
+#modernbb .wm-blocs__bloc[data-wm-eteint] {
+  border-style: dashed;
+  background: none;
+}
+
+#modernbb .wm-blocs__fleches {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb button.wm-blocs__fleche {
+  display: flex;
+  width: 30px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1;
+}
+
+#modernbb button.wm-blocs__fleche:hover:not(:disabled) {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+/*  LA FLÈCHE DU HAUT, SUR LE PREMIER BLOC, NE DISPARAÎT PAS : la
+    rangée garderait sa place vide et la liste sauterait d'un cran. */
+#modernbb button.wm-blocs__fleche:disabled {
+  color: var(--wm-bord-fin, #eadacd);
+  cursor: default;
+}
+
+#modernbb .wm-blocs__corps {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb input.wm-blocs__titre {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--wm-cible-tactile, 44px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb textarea.wm-blocs__texte {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  resize: vertical;
+}
+
+#modernbb .wm-blocs__dit {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LES DEUX RÉGLAGES — les colonnes des liens, les états des RP — ont
+    la même rangée, parce que c'est le même geste : on allume ce qu'on
+    veut voir. */
+#modernbb .wm-blocs__reglage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-blocs__reglage-mot {
+  margin-right: var(--wm-espace-2, 2px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb button.wm-blocs__choix-bouton {
+  min-height: 30px;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb button.wm-blocs__choix-bouton[aria-pressed="true"] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-blocs__cote {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+}
+
+/*  L'INTERRUPTEUR EST CELUI DE « MON HISTOIRE » — `.wm-histoire__
+    bascule`, §12. J'en avais dessiné un second ici, et depuis la
+    fusion des onglets les deux se retrouvaient sur le même écran pour
+    la même question. Il ne reste qu'une taille de cible à garantir :
+    la pastille fait 17 px de haut, un doigt en vise 44. */
+#modernbb .wm-blocs__cote .wm-histoire__bascule {
+  min-height: var(--wm-cible-tactile, 44px);
+}
+
+#modernbb button.wm-blocs__oter {
+  display: flex;
+  width: var(--wm-cible-tactile, 44px);
+  min-height: var(--wm-cible-tactile, 44px);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-chapo, 21px);
+  line-height: 1;
+}
+
+#modernbb button.wm-blocs__oter:hover,
+#modernbb button.wm-blocs__oter:focus-visible {
+  border-color: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-blocs__ajout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-blocs__ajout-mot {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb select.wm-blocs__choix {
+  min-height: var(--wm-cible-tactile, 44px);
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  /*  `background-color`, ET SURTOUT PAS `background` — la leçon du
+      10 novembre, écrite dans `26-formulaires-fa.css`. Le raccourci
+      remet TOUTES les propriétés de fond à leur initiale,
+      `background-image` comprise, et c'est une image qui dessine le
+      chevron d'un `<select>` sur ce thème : le menu perdait sa flèche
+      et ne se distinguait plus d'un champ de saisie. */
+  background-color: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+/*  SOUS 560 PX, LA LIGNE SE PLIE : les flèches, le corps et le côté ne
+    tiennent pas sur une rangée de 320 px, et le titre s'y réduirait à
+    deux lettres. */
+@media (max-width: 560px) {
+  #modernbb .wm-blocs__bloc {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wm-blocs__fleches {
+    flex-direction: row;
+  }
+
+  #modernbb .wm-blocs__corps {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  #modernbb .wm-blocs__cote {
+    margin-left: auto;
+  }
+}

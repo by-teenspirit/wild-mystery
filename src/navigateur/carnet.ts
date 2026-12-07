@@ -228,12 +228,29 @@ export const ONGLETS = [
   { clef: "mon-jeu", titre: "Dashboard" },
   { clef: "mes-rp", titre: "Mes RP" },
   { clef: "ecrire", titre: "Écrire" },
-  { clef: "mon-histoire", titre: "Mon histoire" },
-  { clef: "mes-liens", titre: "Mes liens" },
+  { clef: "mes-liens", titre: "Ma fiche de liens" },
   { clef: "mes-boites", titre: "Mes boîtes" },
   { clef: "mon-sac", titre: "Mon sac" },
   { clef: "mon-pokedex", titre: "Mon Pokédex" },
 ] as const;
+
+/** Les clefs qui ont disparu, et où elles mènent maintenant.
+ *
+ *  ── « MON HISTOIRE » A FUSIONNÉ ───────────────────────────────────
+ *
+ *  « Je pense que du coup, on peut peut-être fusionner les onglets
+ *  liens & histoire : ma fiche de liens. » — 3 décembre. Elle avait
+ *  raison, et la preuve était dans le chapô de « Mon histoire » : « ce
+ *  qui est marqué affiché part dans la fiche de liens ». Les deux
+ *  onglets remplissaient la même fiche.
+ *
+ *  LE FRAGMENT RESTE VALABLE. `#mon-histoire` est dans le registre des
+ *  collages, dans l'aide, et dans les liens que les gens se sont
+ *  envoyés depuis un mois. Le faire tomber sur le Dashboard ferait
+ *  croire à une page disparue. */
+export const ANCIENNES_CLEFS: Readonly<Record<string, ClefDOnglet>> = {
+  "mon-histoire": "mes-liens",
+};
 
 export type ClefDOnglet = typeof ONGLETS[number]["clef"];
 
@@ -248,7 +265,11 @@ export const ONGLET_PAR_DEFAUT: ClefDOnglet = "mon-jeu";
 export function ongletDeLAdresse(fragment: string): ClefDOnglet {
   const propre = fragment.replace(/^#/, "").trim().toLowerCase();
   const trouve = ONGLETS.find((o) => o.clef === propre);
-  return trouve === undefined ? ONGLET_PAR_DEFAUT : trouve.clef;
+  if (trouve !== undefined) return trouve.clef;
+  //  UNE CLEF D'HIER MÈNE OÙ SON CONTENU EST ALLÉ, et pas au
+  //  Dashboard : « #mon-histoire » envoyé il y a trois semaines doit
+  //  encore ouvrir l'histoire de la personne.
+  return ANCIENNES_CLEFS[propre] ?? ONGLET_PAR_DEFAUT;
 }
 
 /** Les six places de l'équipe, trous compris.
