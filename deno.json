@@ -82,6 +82,7 @@
     "fossiles": "deno run -A outils/fossiles.mjs",
     "porte": "deno run -A outils/porte.mjs",
     "fiche-de-liens": "deno run -A outils/fiche-de-liens.mjs",
+    "listes": "python3 outils/listes.py && deno run -A outils/listes.mjs",
     "pliable": "deno run -A outils/pliable.mjs",
     "pension": "deno run -A outils/pension.mjs",
     "previsualisation": "deno run -A outils/previsualisation.mjs"

@@ -11308,7 +11308,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   list-style: none;
 }
 
-#modernbb .wm-annonce__images img {
+#modernbb .postbody .content .wm-annonce__images img,
+#modernbb .wm-annonce .wm-annonce__images img {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -11316,6 +11317,22 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   height: 160px;
   border-radius: var(--wm-rayon-md, 8px);
   object-fit: cover;
+}
+
+#modernbb .wm-annonce__images--tete {
+  justify-content: center;
+  margin: 0 0 var(--wm-espace-24, 24px);
+}
+
+#modernbb .postbody .content .wm-annonce__images--tete img,
+#modernbb .wm-annonce .wm-annonce__images--tete img {
+  max-width: 280px;
+  flex: 0 1 280px;
+  height: 150px;
+}
+
+#modernbb .wm-annonce__images--tete + .wm-annonce__titre {
+  margin-top: 0;
 }
 
 #modernbb .wm-annonce--duo .wm-annonce__corps {

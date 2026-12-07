@@ -2116,7 +2116,23 @@
   list-style: none;
 }
 
-#modernbb .wm-annonce__images img {
+/*  ── LE SÉLECTEUR EST LONG, ET IL LE FAUT ─────────────────────────
+
+    `#modernbb .postbody .content img:not([class*="wm-"])` pose
+    `height: auto` à (1 id, 3 classes, 1 type) : son `:not` compte
+    pour l'attribut qu'il contient. Une règle à (1 id, 1 classe,
+    1 type) perd contre elle, et la hauteur déclarée ici ne
+    s'appliquait pas — les images gardaient leur rapport naturel.
+
+    DEUX SÉLECTEURS, PARCE QUE LE COMPOSANT VIT À DEUX ENDROITS : dans
+    un message (`.postbody .content`) et dans une page HTML, où rien
+    de tout ça n'existe. Le second ne sert à rien dans un message, et
+    le premier à rien dans une page.
+
+    Relevé le 7 décembre 2026 en mesurant une fiche à deux images :
+    280 de large, et 187 de haut au lieu de 150. */
+#modernbb .postbody .content .wm-annonce__images img,
+#modernbb .wm-annonce .wm-annonce__images img {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -2124,6 +2140,47 @@
   height: 160px;
   border-radius: var(--wm-rayon-md, 8px);
   object-fit: cover;
+}
+
+/*  ── DEUX IMAGES EN TÊTE, AVANT LE TITRE ──────────────────────────
+
+    « une fiche avec deux images en haut, centrée, avec des bordures
+    arrondies, qui prend pas toute la largeur. Peut-être 250 ou 300px
+    de large, 150 de haut. Placé au dessus du titre, avec des
+    margin. » — 7 décembre 2026.
+
+    LE MODIFICATEUR, ET PAS UNE NOUVELLE CLASSE : c'est la même liste
+    d'images, posée ailleurs et dimensionnée autrement. Deux
+    composants pour deux tailles finissent par diverger sur le rayon
+    ou sur le recadrage.
+
+    280 PX, AU MILIEU DES DEUX BORNES qu'elle donne. À 250 les deux
+    images laissent un vide au centre d'une colonne de 760 ; à 300
+    elles touchent presque les bords sur un message étroit.
+
+    `flex: 0 1 280px` ET PAS `1 1` : elles ne doivent PAS s'étirer
+    pour remplir la ligne — c'est précisément ce qu'elle ne veut pas
+    (« qui prend pas toute la largeur »). Elles peuvent en revanche
+    RÉTRÉCIR, ce qui leur permet de rester côte à côte jusqu'à ce que
+    le retour à la ligne soit vraiment nécessaire. */
+#modernbb .wm-annonce__images--tete {
+  justify-content: center;
+  margin: 0 0 var(--wm-espace-24, 24px);
+}
+
+#modernbb .postbody .content .wm-annonce__images--tete img,
+#modernbb .wm-annonce .wm-annonce__images--tete img {
+  max-width: 280px;
+  flex: 0 1 280px;
+  height: 150px;
+}
+
+/*  LE TITRE QUI SUIT NE REMONTE PAS. `.wm-annonce__titre` porte une
+    marge haute pour se détacher du texte qui le précède d'ordinaire ;
+    ici il suit des images qui ont déjà la leur, et les deux
+    s'additionnaient en un trou de 44 px. */
+#modernbb .wm-annonce__images--tete + .wm-annonce__titre {
+  margin-top: 0;
 }
 
 /*  ── LE MODÈLE EN DUO ─────────────────────────────────────────────
