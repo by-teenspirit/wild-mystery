@@ -37,12 +37,15 @@
 import {
   adresseDuFormulaire,
   type CaseDeFossile,
+  type CaseDePaire,
   cequOnADeLaCase,
   compteDeLaCase,
+  especeDeLaPaire,
   type LesFossiles,
   type LigneDeSac,
   lireLeFragment,
   messageDuFormulaire,
+  pairesDesFossiles,
   plancheDesFossiles,
   SUJET_FOSSILES,
 } from "../../navigateur/fossiles.ts";
@@ -63,12 +66,95 @@ function el(
   return e;
 }
 
-/** Ce qu'il faut pour dessiner une case. */
+/** Ce qu'il faut pour dessiner une case.
+ *
+ *  ── LES IMAGES DES FOSSILES SONT CELLES DE CALLISTA ─────────────────
+ *
+ *  Et plus celles de PokéAPI, depuis le 7 décembre 2026. Deux raisons,
+ *  mesurées le jour même :
+ *
+ *  1 · LA CARTE DES VIGNETTES NE CONNAISSAIT AUCUN FOSSILE.
+ *      `outils/sprites.py` ne lisait que `data/objets.json`, où les
+ *      fossiles ne sont pas — ils ne se vendent pas. `adresseDObjet`
+ *      rendait donc `null` pour les quinze, et la planche montrait
+ *      quinze cadres vides depuis le premier jour.
+ *  2 · LES QUATRE DE GALAR N'Y SONT PAS NON PLUS. Le commit épinglé de
+ *      PokéAPI est antérieur à leurs images : 404 sur les quatre. Les
+ *      épingler plus loin déplacerait les neuf cents autres.
+ *
+ *  Callista a découpé les quinze fossiles en trois morceaux le même
+ *  jour, et les morceaux sont découpés À LEUR PLACE : superposés, ils
+ *  redessinent le fossile entier. `img/fossiles/<clef>/entier.png` est
+ *  exactement cette superposition, calculée une fois. Tout vient donc
+ *  du dépôt, et les quinze ont la même main. */
 export interface DecorDesFossiles {
-  /** L'adresse d'une vignette d'objet, ou `null` quand on ne sait pas
-   *  où elles vivent — on pose alors un cadre vide plutôt qu'une
-   *  image cassée, comme le carnet. */
-  readonly adresseDObjet: (slug: string) => string | null;
+  /** L'adresse d'une image de fossile : le fossile entier, ou l'un de
+   *  ses trois morceaux. `null` quand on ne sait pas où elles vivent —
+   *  on pose alors un cadre vide plutôt qu'une image cassée. */
+  readonly adresseDeFossile: (clef: string, quoi: "entier" | 1 | 2 | 3) => string | null;
+}
+
+/** Le cadre d'une case : le fossile entier, ou les morceaux qu'on a.
+ *
+ *  DEUX DESSINS, ET PAS UN DE PLUS.
+ *
+ *  · ON A LE FOSSILE ENTIER (ou rien du tout) → la vignette PokéAPI.
+ *    À zéro elle est là aussi, en gris : la planche sert d'abord à
+ *    savoir ce qui existe et à quoi ça ressemble.
+ *  · ON A DES MORCEAUX → les morceaux de Callista, empilés à leur
+ *    place. Deux morceaux sur trois, c'est un fossile aux deux tiers
+ *    dessiné, et on voit du premier coup d'œil ce qui manque.
+ *
+ *  LESQUELS DES TROIS ? Les n premiers. La base ne compte que des
+ *  quantités — « deux morceaux de Nautile », pas « le 1 et le 3 » —
+ *  et lui faire distinguer trois morceaux interchangeables coûterait
+ *  trois objets par fossile pour rien. Montrer les n premiers est donc
+ *  exact : c'est bien n morceaux sur trois. */
+function cadreDuFossile(
+  doc: Document,
+  c: CaseDeFossile,
+  decor: DecorDesFossiles,
+): HTMLElement {
+  const cadre = el(doc, "div", "wm-fossiles__cadre");
+  //  L'ÉTAT EST AUSSI SUR LE CADRE, et pas seulement sur la case :
+  //  dans une rangée de paire il n'y a PAS de case autour, et sans
+  //  cet attribut les deux moitiés qu'on n'a pas s'afficheraient en
+  //  couleur, comme si on les avait.
+  cadre.dataset.wmA = cequOnADeLaCase(c);
+  const pose = (adresse: string | null, classe: string): boolean => {
+    if (adresse === null) return false;
+    const img = doc.createElement("img");
+    img.src = adresse;
+    img.alt = "";
+    img.loading = "lazy";
+    img.className = classe;
+    cadre.append(img);
+    return true;
+  };
+
+  if (c.entiers === 0 && c.morceaux > 0) {
+    const pile = el(doc, "div", "wm-fossiles__pile");
+    const combien = Math.min(c.morceaux, c.requis);
+    for (let n = 1; n <= combien; n++) {
+      const a = decor.adresseDeFossile(c.fossile.clef, n as 1 | 2 | 3);
+      if (a === null) continue;
+      const img = doc.createElement("img");
+      img.src = a;
+      img.alt = "";
+      img.loading = "lazy";
+      img.className = "wm-fossiles__morceau";
+      pile.append(img);
+    }
+    if (pile.childElementCount > 0) {
+      cadre.append(pile);
+      cadre.append(el(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+      return cadre;
+    }
+  }
+
+  pose(decor.adresseDeFossile(c.fossile.clef, "entier"), "wm-fossiles__image");
+  cadre.append(el(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+  return cadre;
 }
 
 /** Une case : la vignette, le nom, l'espèce, le compte, et le bouton
@@ -91,26 +177,37 @@ export function caseDuFossile(
   li.dataset.wmA = cequOnADeLaCase(c);
   li.dataset.wmFossile = c.fossile.clef;
 
-  const cadre = el(doc, "div", "wm-fossiles__cadre");
-  const adresse = decor.adresseDObjet(c.fossile.slug);
-  if (adresse !== null) {
-    const img = doc.createElement("img");
-    img.src = adresse;
-    img.alt = "";
-    img.loading = "lazy";
-    img.className = "wm-fossiles__image";
-    cadre.append(img);
-  }
-  cadre.append(el(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
-  li.append(cadre);
+  li.append(cadreDuFossile(doc, c, decor));
 
   li.append(el(doc, "p", "wm-fossiles__nom", c.fossile.objet));
   if (c.fossile.espece !== "") {
     li.append(el(doc, "p", "wm-fossiles__espece", c.fossile.espece));
   }
 
+  //  UNE MOITIÉ N'A JAMAIS DE BOUTON, même avec trois morceaux en
+  //  main : elle ne réveille rien seule. Lui en donner un ferait
+  //  partir une demande que la base refuse par « MOITIE_SEULE », et le
+  //  joueur attendrait une réponse pour rien. Ce qu'elle dit à la
+  //  place, c'est où aller la combiner.
+  if (c.fossile.moitie !== null) {
+    li.dataset.wmMoitie = c.fossile.moitie;
+    li.append(
+      el(
+        doc,
+        "p",
+        "wm-fossiles__manque",
+        c.avecQuoi !== null
+          ? "prêt — il lui faut son autre moitié"
+          : c.morceaux === 0
+          ? `${c.requis} morceaux, ou le fossile entier`
+          : `encore ${c.requis - c.morceaux} morceau${c.requis - c.morceaux > 1 ? "x" : ""}`,
+      ),
+    );
+    return li;
+  }
+
   //  CE QU'IL MANQUE, DIT EN CLAIR. « ×2 » seul ne dit pas combien il
-  //  en faut : à onze cases, on ne va pas rouvrir le règlement.
+  //  en faut : à quinze cases, on ne va pas rouvrir le règlement.
   if (c.avecQuoi === null) {
     const reste = c.requis - c.morceaux;
     li.append(
@@ -138,6 +235,57 @@ export function caseDuFossile(
   bouton.href = adresseDuFormulaire(c.fossile.clef, c.avecQuoi);
   bouton.textContent = "Ramener ce fossile à la vie";
   li.append(bouton);
+  return li;
+}
+
+/** Une rangée de paires : deux cadres, une flèche, l'espèce, et le
+ *  bouton quand les deux moitiés sont là.
+ *
+ *  POURQUOI UNE SECTION À PART ET PAS QUATRE CASES DE PLUS. Une paire
+ *  n'est pas un objet : c'est une relation entre deux. La mettre dans
+ *  la grille obligerait soit à répéter l'Oiseau dans deux cases, soit
+ *  à cacher dans une case ce qu'une autre contient. Les quinze
+ *  fossiles restent quinze, et ce qu'ils font ensemble se lit en
+ *  dessous. */
+export function rangeeDeLaPaire(
+  doc: Document,
+  c: CaseDePaire,
+  decor: DecorDesFossiles,
+): HTMLElement {
+  const li = el(doc, "li", "wm-paires__ligne");
+  li.dataset.wmPaire = `${c.paire.haut}+${c.paire.bas}`;
+  if (c.prete) li.dataset.wmPret = "oui";
+
+  const deux = el(doc, "div", "wm-paires__deux");
+  deux.append(cadreDuFossile(doc, c.haut, decor));
+  deux.append(el(doc, "span", "wm-paires__plus", "+"));
+  deux.append(cadreDuFossile(doc, c.bas, decor));
+  li.append(deux);
+
+  const dit = el(doc, "div", "wm-paires__dit");
+  dit.append(
+    el(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`),
+  );
+  dit.append(el(doc, "p", "wm-fossiles__espece", c.paire.espece));
+  if (!c.prete) {
+    //  ON DIT LAQUELLE MANQUE, pas « il vous manque quelque chose ».
+    const manque = [c.haut, c.bas].filter((x) => x.avecQuoi === null)
+      .map((x) => x.fossile.objet).join(" et ");
+    dit.append(el(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
+  }
+  li.append(dit);
+
+  if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
+    const bouton = doc.createElement("a");
+    bouton.className = "wm-fossiles__bouton";
+    bouton.href = adresseDuFormulaire(
+      c.haut.fossile.clef,
+      c.haut.avecQuoi,
+      { clef: c.bas.fossile.clef, avecQuoi: c.bas.avecQuoi },
+    );
+    bouton.textContent = "Combiner les deux";
+    li.append(bouton);
+  }
   return li;
 }
 
@@ -179,6 +327,25 @@ export function poserLaPlanche(
       : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.",
   );
   hote.replaceChildren(mot, liste);
+
+  //  LES PAIRES, EN DESSOUS. Quatre lignes, pas quatre cases : voir
+  //  `rangeeDeLaPaire`.
+  const paires = pairesDesFossiles(lus, sac ?? []);
+  if (paires.length > 0) {
+    hote.append(
+      el(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"),
+      el(
+        doc,
+        "p",
+        "wm-fossiles__mot",
+        "Ces quatre-là ne réveillent rien tout seuls. Il en faut un de " +
+          "chaque côté, et les deux partent ensemble.",
+      ),
+    );
+    const l = el(doc, "ul", "wm-paires");
+    for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
+    hote.append(l);
+  }
   return planche.length;
 }
 
@@ -205,5 +372,14 @@ export function remplirLaReponse(
   const lu = lireLeFragment(vue.location.hash, lus);
   if (lu === null) return false;
   vue.history.replaceState(null, "", vue.location.pathname + vue.location.search);
-  return ecrire(messageDuFormulaire(lu.fossile, lu.avecQuoi, lus.morceauxParFossile));
+  return ecrire(messageDuFormulaire(
+    lu.fossile,
+    lu.avecQuoi,
+    lus.morceauxParFossile,
+    lu.seconde === null ? undefined : {
+      fossile: lu.seconde.fossile,
+      avecQuoi: lu.seconde.avecQuoi,
+      espece: especeDeLaPaire(lus, lu.fossile.clef, lu.seconde.fossile.clef),
+    },
+  ));
 }

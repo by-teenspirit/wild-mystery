@@ -26,6 +26,10 @@ overriding system value values
   (991009, 'plume-fossil', 'Fossile Plume', 'fossile', null, false),
   (991010, 'jaw-fossil', 'Fossile Mâchoire', 'fossile', null, false),
   (991011, 'sail-fossil', 'Fossile Nageoire', 'fossile', null, false),
+  (991012, 'fossilized-bird', 'Fossile Oiseau', 'fossile', null, false),
+  (991013, 'fossilized-fish', 'Fossile Poisson', 'fossile', null, false),
+  (991014, 'fossilized-drake', 'Fossile Dragon', 'fossile', null, false),
+  (991015, 'fossilized-dino', 'Fossile Aileron', 'fossile', null, false),
   (991101, 'morceau-root-fossil', 'Morceau de Fossile Racine', 'fossile', null, false),
   (991102, 'morceau-claw-fossil', 'Morceau de Fossile Griffe', 'fossile', null, false),
   (991103, 'morceau-helix-fossil', 'Morceau de Nautile', 'fossile', null, false),
@@ -36,7 +40,11 @@ overriding system value values
   (991108, 'morceau-cover-fossil', 'Morceau de Fossile Plaque', 'fossile', null, false),
   (991109, 'morceau-plume-fossil', 'Morceau de Fossile Plume', 'fossile', null, false),
   (991110, 'morceau-jaw-fossil', 'Morceau de Fossile Mâchoire', 'fossile', null, false),
-  (991111, 'morceau-sail-fossil', 'Morceau de Fossile Nageoire', 'fossile', null, false)
+  (991111, 'morceau-sail-fossil', 'Morceau de Fossile Nageoire', 'fossile', null, false),
+  (991112, 'morceau-fossilized-bird', 'Morceau de Fossile Oiseau', 'fossile', null, false),
+  (991113, 'morceau-fossilized-fish', 'Morceau de Fossile Poisson', 'fossile', null, false),
+  (991114, 'morceau-fossilized-drake', 'Morceau de Fossile Dragon', 'fossile', null, false),
+  (991115, 'morceau-fossilized-dino', 'Morceau de Fossile Aileron', 'fossile', null, false)
 on conflict (id) do update set
   slug = excluded.slug,
   nom = excluded.nom,
@@ -76,7 +84,28 @@ insert into fossile_morceau (morceau_id, fossile_id, morceaux_requis) values
   (991108, 991008, 3),
   (991109, 991009, 3),
   (991110, 991010, 3),
-  (991111, 991011, 3)
+  (991111, 991011, 3),
+  (991112, 991012, 3),
+  (991113, 991013, 3),
+  (991114, 991014, 3),
+  (991115, 991015, 3)
 on conflict (morceau_id) do update set
   fossile_id = excluded.fossile_id,
   morceaux_requis = excluded.morceaux_requis;
+
+--  LES QUATRE PAIRES DE GALAR (7 décembre 2026). Chacune
+--  consomme DEUX fossiles entiers, un haut et un bas, et
+--  rend une espèce qu'aucun des deux ne rend seul.
+--
+--  L'ORDRE DES COLONNES EST UNE CONTRAINTE, pas une
+--  convention : `haut_id` est toujours l'Oiseau ou le
+--  Poisson. `rendre_fossile` range donc ses deux objets
+--  avant de chercher, sinon la moitié des réveils ne
+--  trouveraient rien selon l'ordre où le joueur a cliqué.
+insert into fossile_paire (haut_id, bas_id, espece_id) values
+  (991012, 991014, 880),  -- Fossile Oiseau + Fossile Dragon → Galvagon
+  (991012, 991015, 881),  -- Fossile Oiseau + Fossile Aileron → Galvagla
+  (991013, 991014, 882),  -- Fossile Poisson + Fossile Dragon → Hydragon
+  (991013, 991015, 883)  -- Fossile Poisson + Fossile Aileron → Hydragla
+on conflict (haut_id, bas_id) do update set
+  espece_id = excluded.espece_id;

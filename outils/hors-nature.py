@@ -62,6 +62,7 @@ FOSSILES = RACINE / "data" / "fossiles.json"
 #  recopiée, en amont de tout.
 IDS = RACINE / "data" / "pokedex-ids.json"
 SORTIE = RACINE / "data" / "hors-nature.json"
+DEX = RACINE / "data" / "pokedex-carnet.json"
 
 #  Le français, dans les tables de PokéAPI.
 FRANCAIS = 5
@@ -145,7 +146,8 @@ def deriver(dossier: pathlib.Path) -> list[dict]:
     defaut = {int(r["species_id"]): int(r["id"]) for r in pokemons if r["is_default"] == "1"}
 
     #  ── 1 · LES ONZE LIGNÉES FOSSILES ──────────────────────────────
-    fossiles = json.loads(FOSSILES.read_text(encoding="utf-8"))["fossiles"]
+    table = json.loads(FOSSILES.read_text(encoding="utf-8"))
+    fossiles = table["fossiles"]
     trouvees: dict[int, dict] = {}
 
     def descendre(espece: int, clef: str, parent: int | None) -> None:
@@ -164,8 +166,16 @@ def deriver(dossier: pathlib.Path) -> list[dict]:
         for enfant in sorted(enfants.get(espece, [])):
             descendre(enfant, clef, pokemon)
 
+    #  LES QUATRE MOITIÉS DE GALAR NE DESCENDENT DE RIEN TOUTES SEULES
+    #  (7 décembre 2026) : leur `especeId` est nul, et c'est la PAIRE
+    #  qui rend une espèce. On descend donc depuis les paires aussi,
+    #  en nommant la paire plutôt qu'un seul fossile.
     for fossile in fossiles:
+        if fossile.get("especeId") is None:
+            continue
         descendre(fossile["especeId"], fossile["clef"], None)
+    for paire in table.get("paires", []):
+        descendre(paire["especeId"], f"{paire['haut']}+{paire['bas']}", None)
 
     #  ── 2 · LES FORMES RÉGIONALES, QUI PASSENT PAR LES BRÈCHES ─────
     #
@@ -305,15 +315,30 @@ def verifier() -> int:
     au_dex = set(json.loads(IDS.read_text(encoding="utf-8"))["ids"].values())
     connus = set(ids) | au_dex
 
-    attendues = {f["especeId"] for f in json.loads(FOSSILES.read_text(encoding="utf-8"))["fossiles"]}
+    #  LES PAIRES COMPTENT AUTANT QUE LES FOSSILES QUI SE SUFFISENT :
+    #  Galvagon s'obtient par un fossile, même s'il en faut deux.
+    _fossiles = json.loads(FOSSILES.read_text(encoding="utf-8"))
+    attendues = {f["especeId"] for f in _fossiles["fossiles"] if f.get("especeId") is not None}
+    attendues |= {p["especeId"] for p in _fossiles.get("paires", [])}
     portees = {e["id"] for e in d if e["origine"] == "fossile"}
-    if portees != attendues:
-        manque = sorted(attendues - portees)
-        trop = sorted(portees - attendues)
-        if manque:
-            fautes.append(f"espèces de fossiles.json absentes : {manque}")
-        if trop:
-            fautes.append(f"espèces annoncées fossiles sans fossile : {trop}")
+
+    #  « HORS NATURE » VEUT DIRE « PAS DANS UNE ZONE », et c'est tout
+    #  le fichier. Les quatre espèces des paires de Galar sont dans des
+    #  zones — Galvagon et Galvagla à l'Usine Désaffectée, Hydragon et
+    #  Hydragla à l'Oasis Perdue : elles s'obtiennent par un fossile ET
+    #  en les croisant, ce qui n'était vrai d'aucune des onze
+    #  premières. Elles n'ont donc rien à faire ici, et l'égalité
+    #  stricte d'avant les réclamait.
+    en_zone = {
+        e["id"] for e in json.loads(DEX.read_text(encoding="utf-8"))["especes"]
+        if e.get("zone") is not None
+    }
+    manque = sorted(attendues - portees - en_zone)
+    trop = sorted(portees - attendues)
+    if manque:
+        fautes.append(f"espèces de fossiles.json ni ici ni dans une zone : {manque}")
+    if trop:
+        fautes.append(f"espèces annoncées fossiles sans fossile : {trop}")
 
     for e in d:
         if e["origine"] == "fossile" and not e.get("fossile"):

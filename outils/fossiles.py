@@ -9,13 +9,16 @@
 #    · `fossile_espece`, que `rendre_fossile` relit pour savoir quelle
 #      espèce ressusciter ;
 #    · `fossile_morceau`, que le déclencheur d'assemblage relit pour
-#      savoir combien de morceaux font quel fossile.
+#      savoir combien de morceaux font quel fossile ;
+#    · `fossile_paire`, depuis le 7 décembre : les quatre fossiles de
+#      Galar ne rendent rien seuls, et c'est la PAIRE qui dit l'espèce.
 #
 #  POURQUOI UN SEED ET PAS LA MIGRATION. Une migration se joue une
-#  fois ; ce fichier se rejoue à chaque déploiement. Le jour où Callista
-#  tranche la règle des quatre fossiles de la 8G, on ajoute quatre
-#  lignes au JSON, on régénère, et c'est tout — sans écrire de migration
-#  pour une donnée de jeu.
+#  fois ; ce fichier se rejoue à chaque déploiement. C'est exactement ce
+#  qui s'est passé le 7 décembre : Callista a tranché la règle des quatre
+#  fossiles de Galar, on a ajouté quatre lignes au JSON et quatre paires,
+#  on a régénéré — et la seule migration qu'il a fallu écrire est celle
+#  qui CRÉE la table `fossile_paire`, pas celle qui la remplit.
 #
 #  Même raison d'être que `outils/objets.py` et le garde-fou n° 11.
 #
@@ -102,6 +105,7 @@ def charger() -> dict:
     vus_slug: dict[str, int] = {}
     vus_clef: set[str] = set()
     vus_espece: dict[int, str] = {}
+    moities: dict[str, str] = {}
     for f in fossiles:
         nom = f["objet"]
         if f["clef"] in vus_clef:
@@ -124,6 +128,21 @@ def charger() -> dict:
         if f["slug"] in vus_slug:
             raise TableIncoherente(f"slug « {f['slug']} » en double")
         vus_slug[f["slug"]] = f["id"]
+        #  UNE ESPÈCE NULLE EST UNE MOITIÉ, pas un oubli. Depuis le
+        #  7 décembre, quatre fossiles ne rendent rien tout seuls : ils
+        #  se combinent. Ils portent donc `especeId: null` ET une
+        #  `moitie`, et l'un sans l'autre est une faute.
+        if f["especeId"] is None:
+            if f.get("moitie") not in ("haut", "bas"):
+                raise TableIncoherente(
+                    f"{nom} : sans espèce, il lui faut une moitié « haut » ou « bas »"
+                )
+            moities[f["clef"]] = f["moitie"]
+            continue
+        if f.get("moitie") is not None:
+            raise TableIncoherente(
+                f"{nom} : il rend {f['espece']} tout seul, il n'a pas de moitié"
+            )
         #  UNE ESPÈCE, UN FOSSILE : c'est la règle du 7 octobre. Deux
         #  fossiles pour une espèce rendraient le tirage ambigu, et le
         #  Pokédex mentirait sur comment on l'a obtenue.
@@ -137,6 +156,53 @@ def charger() -> dict:
             raise TableIncoherente(
                 f"{nom} : l'espèce {f['especeId']} ({f['espece']}) n'est pas dans la faune"
             )
+
+    #  ── LES PAIRES, POSÉES LE 7 DÉCEMBRE ─────────────────────────
+    #
+    #  « Certains fonctionnent à 2 pour faire arriver un pokémon
+    #  différent », et les quatre combinaisons données une à une.
+    #
+    #  UN HAUT ET UN BAS, JAMAIS DEUX DU MÊME CÔTÉ : c'est la règle des
+    #  jeux, et c'est elle qui explique qu'il y ait quatre combinaisons
+    #  et non six. Une paire haut+haut passerait ici sans rien dire si
+    #  on ne la refusait pas — et le joueur découvrirait à l'écran que
+    #  son Oiseau et son Poisson ne donnent rien.
+    vues: set[tuple[str, str]] = set()
+    for paire in donnees.get("paires", []):
+        haut, bas = paire["haut"], paire["bas"]
+        for cote, clef in (("haut", haut), ("bas", bas)):
+            if clef not in moities:
+                raise TableIncoherente(
+                    f"paire {haut}+{bas} : « {clef} » n'est pas un fossile à moitié"
+                )
+            if moities[clef] != cote:
+                raise TableIncoherente(
+                    f"paire {haut}+{bas} : « {clef} » est une moitié "
+                    f"« {moities[clef]} », pas « {cote} »"
+                )
+        if (haut, bas) in vues:
+            raise TableIncoherente(f"la paire {haut}+{bas} est écrite deux fois")
+        vues.add((haut, bas))
+        if paire["especeId"] in vus_espece:
+            raise TableIncoherente(
+                f"l'espèce {paire['espece']} est rendue deux fois "
+                f"({vus_espece[paire['especeId']]} et la paire {haut}+{bas})"
+            )
+        vus_espece[paire["especeId"]] = f"la paire {haut}+{bas}"
+        if faune and paire["especeId"] not in faune:
+            raise TableIncoherente(
+                f"paire {haut}+{bas} : l'espèce {paire['especeId']} "
+                f"({paire['espece']}) n'est pas dans la faune"
+            )
+    #  UNE MOITIÉ SANS PAIRE EST UN FOSSILE QU'ON NE PEUT PAS RÉVEILLER.
+    #  La planche l'afficherait, le joueur le chercherait, et il ne
+    #  servirait à rien.
+    appariees = {c for p in donnees.get("paires", []) for c in (p["haut"], p["bas"])}
+    orphelines = sorted(set(moities) - appariees)
+    if orphelines:
+        raise TableIncoherente(
+            "ces moitiés n'entrent dans aucune paire : " + ", ".join(orphelines)
+        )
 
     par = donnees["morceauxParFossile"]
     if not isinstance(par, int) or par < 2:
@@ -210,11 +276,16 @@ def en_sql(donnees: dict) -> str:
     #  LA VIRGULE AVANT LE COMMENTAIRE, jamais après : `-- …,` met la
     #  virgule DANS le commentaire, et le SQL ne compile plus. Mesuré en
     #  l'écrivant dans le mauvais sens.
-    valeurs = ["  ({}, {})".format(f["id"], f["especeId"]) for f in fossiles]
+    #  LES MOITIÉS NE SONT PAS ICI. Un Fossile Oiseau ne rend rien seul :
+    #  l'inscrire dans `fossile_espece` avec une espèce quelconque
+    #  ferait du bruit dans la table que `rendre_fossile` interroge en
+    #  premier, et le joueur réveillerait la moitié d'un Galvagon.
+    seuls = [f for f in fossiles if f["especeId"] is not None]
+    valeurs = ["  ({}, {})".format(f["id"], f["especeId"]) for f in seuls]
     lignes.append(
         "\n".join(
             v + ("," if i + 1 < len(valeurs) else "")
-            + "  -- {} → {}".format(fossiles[i]["objet"], fossiles[i]["espece"])
+            + "  -- {} → {}".format(seuls[i]["objet"], seuls[i]["espece"])
             for i, v in enumerate(valeurs)
         )
     )
@@ -236,6 +307,44 @@ def en_sql(donnees: dict) -> str:
         "  fossile_id = excluded.fossile_id,",
         "  morceaux_requis = excluded.morceaux_requis;",
     ]
+
+    #  ── CE QUE DEUX FOSSILES DONNENT ──────────────────────────────
+    paires = donnees.get("paires", [])
+    if paires:
+        par_clef = {f["clef"]: f for f in fossiles}
+        lignes += [
+            "",
+            "--  LES QUATRE PAIRES DE GALAR (7 décembre 2026). Chacune",
+            "--  consomme DEUX fossiles entiers, un haut et un bas, et",
+            "--  rend une espèce qu'aucun des deux ne rend seul.",
+            "--",
+            "--  L'ORDRE DES COLONNES EST UNE CONTRAINTE, pas une",
+            "--  convention : `haut_id` est toujours l'Oiseau ou le",
+            "--  Poisson. `rendre_fossile` range donc ses deux objets",
+            "--  avant de chercher, sinon la moitié des réveils ne",
+            "--  trouveraient rien selon l'ordre où le joueur a cliqué.",
+            "insert into fossile_paire (haut_id, bas_id, espece_id) values",
+        ]
+        v = [
+            "  ({}, {}, {})".format(
+                par_clef[p["haut"]]["id"], par_clef[p["bas"]]["id"], p["especeId"]
+            )
+            for p in paires
+        ]
+        lignes.append(
+            "\n".join(
+                x + ("," if i + 1 < len(v) else "")
+                + "  -- {} + {} → {}".format(
+                    par_clef[paires[i]["haut"]]["objet"],
+                    par_clef[paires[i]["bas"]]["objet"],
+                    paires[i]["espece"],
+                )
+                for i, x in enumerate(v)
+            )
+        )
+        lignes.append("on conflict (haut_id, bas_id) do update set")
+        lignes.append("  espece_id = excluded.espece_id;")
+
     return "\n".join(lignes) + "\n"
 
 
@@ -263,7 +372,12 @@ def main() -> int:
             )
             return 1
         n = len(donnees["fossiles"])
-        print(f"   fossiles : {n} fossiles et {n} morceaux, seed à jour")
+        seuls = sum(1 for f in donnees["fossiles"] if f["especeId"] is not None)
+        paires = len(donnees.get("paires", []))
+        print(
+            f"   fossiles : {n} fossiles et {n} morceaux, {seuls} qui rendent "
+            f"seuls et {n - seuls} moitiés en {paires} paires, seed à jour"
+        )
     else:
         print("voir l'en-tête du fichier", file=sys.stderr)
         return 2

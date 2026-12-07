@@ -152,9 +152,13 @@ g.wmHabillerLeMessenger = (numero?: number): void =>
 // deno-lint-ignore no-explicit-any
 g.wmPoserLaPlanche = (fossiles: any, sac: any): number =>
   poserLaPlanche(document, lireLesFossiles(fossiles), sac, {
-    //  UNE VIGNETTE POUR CHAQUE SLUG : le harnais sert une image
-    //  minuscule, et c'est la boîte qu'on mesure, pas le dessin.
-    adresseDObjet: (slug: string) => `/objets/${slug}.png`,
+    //  LE HARNAIS SERT LES VRAIES IMAGES depuis le 7 décembre. Il
+    //  servait une vignette de 1 × 1 à tout ce qui finit par `.png`,
+    //  « c'est la boîte qu'on mesure, pas le dessin » — et c'est
+    //  exactement ce qui a caché pendant une semaine que la planche
+    //  n'avait AUCUNE image à poser.
+    adresseDeFossile: (clef: string, quoi: "entier" | 1 | 2 | 3) =>
+      `/img/fossiles/${clef}/${quoi}.png`,
   });
 
 //  LE TABLEAU DES PENSIONNAIRES. Le harnais passe la liste et le

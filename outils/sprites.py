@@ -203,9 +203,19 @@ def objets_du_catalogue():
     """Les objets du catalogue, avec leur slug PokeAPI.
 
     `data/objets.json` porte déjà le bon : « poke-ball », « great-ball ».
-    C'est la seule liste qui fasse foi — les objets d'évènement et les
-    morceaux de fossile en font partie, et ils se trouvent sans
-    s'acheter."""
+
+    LES FOSSILES N'EN SONT PAS, ET C'EST VOULU DEPUIS LE 7 DÉCEMBRE.
+    Ils y sont entrés une heure ce jour-là, pour que la planche de t99
+    cesse de montrer quinze cadres vides — puis ils en sont ressortis,
+    parce que les images de la planche ne viennent plus de PokéAPI du
+    tout : ce sont celles de Callista, dans `img/fossiles/`, et les
+    quatre fossiles de Galar n'existent de toute façon pas au commit
+    épinglé.
+
+    CE QUI RESTE À FAIRE, et qui n'est pas ici : le SAC du carnet
+    affiche encore ses objets par cette carte, donc un fossile y est
+    sans vignette. Il faudra le brancher sur `img/fossiles/` comme la
+    planche — avec la refonte du sac, qui est demandée par ailleurs."""
     chemin = os.path.join(RACINE, "data", "objets.json")
     with open(chemin, encoding="utf-8") as f:
         contenu = json.load(f)

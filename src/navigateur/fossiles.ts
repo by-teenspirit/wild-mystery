@@ -37,6 +37,22 @@ export interface Fossile {
   readonly objet: string;
   /** L'objet « morceau de … ». */
   readonly morceauId: number;
+  /** L'espèce qu'il rend À LUI SEUL, ou 0 pour une moitié de Galar. */
+  readonly especeId: number;
+  readonly espece: string;
+  /** « haut », « bas », ou `null` pour les onze qui se suffisent.
+   *
+   *  LES QUATRE DE GALAR NE RÉVEILLENT RIEN SEULS (7 décembre 2026 :
+   *  « Certains fonctionnent à 2 pour faire arriver un pokémon
+   *  différent »). Oiseau et Poisson sont des hauts, Dragon et Aileron
+   *  des bas — d'où quatre combinaisons et non six. */
+  readonly moitie: "haut" | "bas" | null;
+}
+
+/** Deux fossiles, et ce qu'ils donnent ensemble. */
+export interface Paire {
+  readonly haut: string;
+  readonly bas: string;
   readonly especeId: number;
   readonly espece: string;
 }
@@ -46,13 +62,14 @@ export interface LesFossiles {
    *  une seule fois — ici, dans la base et dans le sujet. */
   readonly morceauxParFossile: number;
   readonly fossiles: readonly Fossile[];
+  readonly paires: readonly Paire[];
 }
 
 /** Lit `data/fossiles.json`. Une forme inattendue rend une planche
  *  vide : la page dit alors qu'elle n'a pas pu lire la liste, elle ne
  *  plante pas. */
 export function lireLesFossiles(brut: unknown): LesFossiles {
-  const vide: LesFossiles = { morceauxParFossile: 3, fossiles: [] };
+  const vide: LesFossiles = { morceauxParFossile: 3, fossiles: [], paires: [] };
   if (typeof brut !== "object" || brut === null) return vide;
   const o = brut as Record<string, unknown>;
   if (!Array.isArray(o.fossiles)) return vide;
@@ -74,12 +91,29 @@ export function lireLesFossiles(brut: unknown): LesFossiles {
       morceauId,
       especeId: nombre(r.especeId),
       espece: mot(r.espece),
+      moitie: r.moitie === "haut" || r.moitie === "bas" ? r.moitie : null,
     });
+  }
+  //  UNE PAIRE DONT UN CÔTÉ MANQUE N'EST PAS UNE PAIRE. On la laisse
+  //  tomber ici plutôt que de la dessiner à moitié : `outils/fossiles.py`
+  //  refuse déjà d'écrire le seed dans ce cas, donc y arriver voudrait
+  //  dire que le fichier servi n'est pas celui du dépôt.
+  const connu = new Set(fossiles.map((f) => f.clef));
+  const paires: Paire[] = [];
+  for (const p of Array.isArray(o.paires) ? o.paires : []) {
+    if (typeof p !== "object" || p === null) continue;
+    const r = p as Record<string, unknown>;
+    const haut = mot(r.haut);
+    const bas = mot(r.bas);
+    const espece = mot(r.espece);
+    if (!connu.has(haut) || !connu.has(bas) || espece === "") continue;
+    paires.push({ haut, bas, especeId: nombre(r.especeId), espece });
   }
   const parFossile = nombre(o.morceauxParFossile);
   return {
     morceauxParFossile: parFossile > 0 ? parFossile : 3,
     fossiles,
+    paires,
   };
 }
 
@@ -137,6 +171,44 @@ export function plancheDesFossiles(
   });
 }
 
+/** Une paire, et ce qu'on en a.
+ *
+ *  LES DEUX CASES SONT CELLES DE LA PLANCHE, pas des copies : un
+ *  joueur qui a trois morceaux d'Oiseau voit le même « ×3 » aux deux
+ *  endroits, et la paire sait qu'il peut d'abord en faire un entier. */
+export interface CaseDePaire {
+  readonly paire: Paire;
+  readonly haut: CaseDeFossile;
+  readonly bas: CaseDeFossile;
+  /** Vrai quand les DEUX moitiés sont réveillables tout de suite.
+   *
+   *  UNE PAIRE COÛTE DEUX FOSSILES ENTIERS, donc jusqu'à six morceaux.
+   *  C'est la règle des jeux, et c'est cher — le sujet le dit. */
+  readonly prete: boolean;
+}
+
+/** Les quatre paires, qu'on les ait ou non. Même raison que la planche
+ *  elle-même : on vient d'abord y lire ce qui EXISTE. */
+export function pairesDesFossiles(
+  lus: LesFossiles,
+  sac: readonly LigneDeSac[],
+): CaseDePaire[] {
+  const par = new Map(plancheDesFossiles(lus, sac).map((c) => [c.fossile.clef, c]));
+  const cases: CaseDePaire[] = [];
+  for (const paire of lus.paires) {
+    const haut = par.get(paire.haut);
+    const bas = par.get(paire.bas);
+    if (haut === undefined || bas === undefined) continue;
+    cases.push({
+      paire,
+      haut,
+      bas,
+      prete: haut.avecQuoi !== null && bas.avecQuoi !== null,
+    });
+  }
+  return cases;
+}
+
 /** Le compte à afficher sur une case : « ×2 », et rien d'autre.
  *
  *  L'ENTIER L'EMPORTE QUAND ON EN A UN : montrer « ×0 » à côté d'un
@@ -167,9 +239,20 @@ const MARQUE = "#wm-fossile=";
  *  se reconstruit à l'arrivée depuis `data/fossiles.json`, qui est la
  *  source : emporter la phrase ferait du fragment un endroit d'où
  *  écrire ce qu'on veut dans un message signé par quelqu'un d'autre. */
-export function adresseDuFormulaire(clef: string, avecQuoi: "entier" | "morceaux"): string {
+export function adresseDuFormulaire(
+  clef: string,
+  avecQuoi: "entier" | "morceaux",
+  //  LA SECONDE MOITIÉ, pour les quatre paires de Galar. Elle voyage
+  //  par le même chemin et subit la même vérification : une clef
+  //  inconnue, ou deux clefs qui ne font pas une paire, ne donnent
+  //  rien.
+  seconde?: { readonly clef: string; readonly avecQuoi: "entier" | "morceaux" },
+): string {
+  const charge = seconde === undefined
+    ? { f: clef, q: avecQuoi }
+    : { f: clef, q: avecQuoi, g: seconde.clef, r: seconde.avecQuoi };
   return `/post?t=${SUJET_FOSSILES}&mode=reply${MARQUE}` +
-    encodeURIComponent(JSON.stringify({ f: clef, q: avecQuoi }));
+    encodeURIComponent(JSON.stringify(charge));
 }
 
 /** Ce que le fragment transportait, ou `null`.
@@ -177,10 +260,16 @@ export function adresseDuFormulaire(clef: string, avecQuoi: "entier" | "morceaux
  *  TOUT EST VÉRIFIÉ, parce que le fragment vient de la barre
  *  d'adresse : n'importe qui peut en fabriquer un et l'envoyer à
  *  quelqu'un d'autre. Une clef inconnue ne donne rien. */
-export function lireLeFragment(
-  hash: string,
-  lus: LesFossiles,
-): { readonly fossile: Fossile; readonly avecQuoi: "entier" | "morceaux" } | null {
+export interface LuDuFragment {
+  readonly fossile: Fossile;
+  readonly avecQuoi: "entier" | "morceaux";
+  /** La seconde moitié d'une paire, ou `null`. */
+  readonly seconde:
+    | { readonly fossile: Fossile; readonly avecQuoi: "entier" | "morceaux" }
+    | null;
+}
+
+export function lireLeFragment(hash: string, lus: LesFossiles): LuDuFragment | null {
   if (!hash.startsWith(MARQUE)) return null;
   let brut: unknown;
   try {
@@ -190,37 +279,87 @@ export function lireLeFragment(
   }
   if (typeof brut !== "object" || brut === null) return null;
   const o = brut as Record<string, unknown>;
-  const avecQuoi = o.q === "entier" || o.q === "morceaux" ? o.q : null;
+  const avec = (x: unknown): "entier" | "morceaux" | null =>
+    x === "entier" || x === "morceaux" ? x : null;
+  const avecQuoi = avec(o.q);
   const fossile = lus.fossiles.find((f) => f.clef === o.f) ?? null;
   if (avecQuoi === null || fossile === null) return null;
-  return { fossile, avecQuoi };
+  if (o.g === undefined) return { fossile, avecQuoi, seconde: null };
+
+  //  DEUX CLEFS NE SUFFISENT PAS : il faut qu'elles fassent une paire
+  //  CONNUE, dans un sens ou dans l'autre. Le fragment vient de la
+  //  barre d'adresse, et n'importe qui peut en fabriquer un ; sans
+  //  cette vérification, un lien envoyé à quelqu'un d'autre écrirait
+  //  dans son message une demande que la base refusera cinq minutes
+  //  plus tard, sans qu'il comprenne pourquoi.
+  const autre = lus.fossiles.find((f) => f.clef === o.g) ?? null;
+  const r = avec(o.r);
+  if (autre === null || r === null) return null;
+  const vraie = lus.paires.some((p) =>
+    (p.haut === fossile.clef && p.bas === autre.clef) ||
+    (p.haut === autre.clef && p.bas === fossile.clef)
+  );
+  if (!vraie) return null;
+  return { fossile, avecQuoi, seconde: { fossile: autre, avecQuoi: r } };
+}
+
+/** L'espèce qu'une paire rend, pour la dire dans le formulaire. */
+export function especeDeLaPaire(lus: LesFossiles, a: string, b: string): string {
+  const p = lus.paires.find((x) =>
+    (x.haut === a && x.bas === b) || (x.haut === b && x.bas === a)
+  );
+  return p?.espece ?? "";
 }
 
 /** Le formulaire du sujet, rempli.
  *
- *  LES TROIS LIGNES SONT CELLES DE t99, mot pour mot — « Lien vers la
- *  carte dresseur », « Scientifique aidant à la démarche », « Nombre
- *  de morceaux de fossile ». On n'invente pas un formulaire à côté
- *  d'un formulaire qui existe : le staff le lit depuis des mois.
+ *  LES LIGNES SONT CELLES DE t99, mot pour mot. On n'invente pas un
+ *  formulaire à côté d'un formulaire qui existe : le staff le lit
+ *  depuis des mois.
  *
- *  LA QUATRIÈME EST NOUVELLE, et c'est tout ce que ce bouton apporte :
- *  elle dit CE QU'ON SORT DU SAC. « ça remplit un formulaire en disant
- *  ce qu'on utilise de notre sac : par exemple le fossile Ambre. »
- *  Sans elle, le staff devait deviner lequel des onze. */
+ *  LE SCIENTIFIQUE EST PARTI LE 7 DÉCEMBRE, sur demande : « enlève ces
+ *  deux infos pour le moment ». La ligne « Scientifique aidant à la
+ *  démarche » demandait ce qui n'est plus demandé ; la garder aurait
+ *  fait répondre les joueurs à une question retirée du sujet.
+ *
+ *  « CE QUE JE SORS DE MON SAC » DIT TOUT CE QUE LE STAFF A BESOIN DE
+ *  SAVOIR : « ça remplit un formulaire en disant ce qu'on utilise de
+ *  notre sac : par exemple le fossile Ambre. » Sans elle, il devait
+ *  deviner lequel des quinze — et depuis les paires, lesquels des
+ *  deux. */
 export function messageDuFormulaire(
   fossile: Fossile,
   avecQuoi: "entier" | "morceaux",
   morceauxParFossile: number,
+  seconde?: {
+    readonly fossile: Fossile;
+    readonly avecQuoi: "entier" | "morceaux";
+    readonly espece: string;
+  },
 ): string {
-  const quoi = avecQuoi === "entier"
-    ? `1 ${fossile.objet}`
-    : `${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${fossile.objet}`;
+  const dit = (f: Fossile, q: "entier" | "morceaux"): string =>
+    q === "entier"
+      ? `1 ${f.objet}`
+      : `${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${f.objet}`;
+  const combien = (q: "entier" | "morceaux"): string =>
+    q === "entier" ? "0 (fossile entier)" : String(morceauxParFossile);
+
+  if (seconde === undefined) {
+    return [
+      "Lien vers la carte dresseur : réponse ici.",
+      `Nombre de morceaux de fossile : ${combien(avecQuoi)}`,
+      `Ce que je sors de mon sac : ${dit(fossile, avecQuoi)}`,
+    ].join("\n");
+  }
+  //  UNE PAIRE SE DIT EN UNE LIGNE, les deux moitiés ensemble, et
+  //  l'espèce avec : c'est elle qui explique au staff pourquoi deux
+  //  fossiles partent d'un coup.
   return [
     "Lien vers la carte dresseur : réponse ici.",
-    'Scientifique aidant à la démarche : @"Pseudo du joueur"',
-    `Nombre de morceaux de fossile : ${
-      avecQuoi === "entier" ? "0 (fossile entier)" : morceauxParFossile
+    `Nombre de morceaux de fossile : ${combien(avecQuoi)} et ${combien(seconde.avecQuoi)}`,
+    `Ce que je sors de mon sac : ${dit(fossile, avecQuoi)} et ${
+      dit(seconde.fossile, seconde.avecQuoi)
     }`,
-    `Ce que je sors de mon sac : ${quoi}`,
+    `Ce que les deux donnent : ${seconde.espece}`,
   ].join("\n");
 }

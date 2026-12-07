@@ -937,12 +937,14 @@ async function poserLesFossiles(): Promise<void> {
   const sien = config === null
     ? null
     : await monSujet(SUJET_FOSSILES, config).catch(() => null);
-  const couverture = await fetch(`${RACINE}sprites-couverture.json`, { credentials: "omit" })
-    .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
-  const sprites = couverture === null ? null : new Sprites(couverture, false);
+  //  PLUS DE CARTE DE VIGNETTES À CHARGER ICI : la planche ne demande
+  //  plus rien à PokéAPI, donc une requête de moins sur t99.
+  //  TOUT VIENT DU DÉPÔT depuis le 7 décembre : `entier.png` est la
+  //  superposition des trois morceaux de Callista, et `1.png` à
+  //  `3.png` les morceaux eux-mêmes. Même base que les médailles du
+  //  carnet. Voir `DecorDesFossiles` pour les deux raisons.
   poserLaPlanche(document, lus, sien?.sac ?? null, {
-    adresseDObjet: (slug) => sprites?.adresseDObjet(slug) ?? null,
+    adresseDeFossile: (clef, quoi) => `${DEPOT}img/fossiles/${clef}/${quoi}.png`,
   });
 }
 

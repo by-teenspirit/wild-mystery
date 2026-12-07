@@ -100,9 +100,20 @@ await p.route("**/*", (r) => {
   if (/wild-mystery\.css$/.test(u)) {
     return r.fulfill({ contentType: "text/css", body: lire("css/wild-mystery.css") });
   }
-  //  UNE VIGNETTE DE 1 × 1 : c'est la BOÎTE qu'on mesure, pas le
-  //  dessin, et une image absente ferait un cadre vide qu'on prendrait
-  //  pour une règle de mise en page.
+  //  LES VRAIES IMAGES DES FOSSILES, depuis le 7 décembre. Ce harnais
+  //  servait une vignette de 1 × 1 à TOUT ce qui finit par `.png` —
+  //  « c'est la boîte qu'on mesure, pas le dessin » — et c'est
+  //  exactement ce qui a caché pendant une semaine que la planche
+  //  n'avait aucune image à poser : la carte des vignettes ne
+  //  connaissait aucun fossile. Un placeholder qui réussit toujours
+  //  ne mesure pas ce qu'on croit.
+  const img = /\/img\/(fossiles\/[a-z]+\/(?:entier|[123])\.png)$/.exec(u);
+  if (img !== null) {
+    return r.fulfill({
+      contentType: "image/png",
+      body: readFileSync(R + "img/" + img[1]),
+    });
+  }
   if (/\.png$/.test(u)) {
     return r.fulfill({
       contentType: "image/gif",
@@ -118,17 +129,27 @@ await p.route("**/*", (r) => {
 const regarder = () =>
   Array.from(document.querySelectorAll(".wm-fossiles__case")).map((li) => {
     const s = getComputedStyle(li);
-    const img = li.querySelector(".wm-fossiles__image");
+    //  LE DESSIN EST L'UN OU L'AUTRE depuis le 7 décembre : le fossile
+    //  entier, ou la pile de ses morceaux. Mesurer `__image` seule
+    //  rendait `null` dès qu'une case montrait des morceaux, et
+    //  l'assertion sur le gris lisait « pas d'image » comme « pas de
+    //  gris ».
+    const img = li.querySelector(".wm-fossiles__image, .wm-fossiles__morceau");
     const bouton = li.querySelector(".wm-fossiles__bouton");
     return {
       clef: li.dataset.wmFossile,
       a: li.dataset.wmA,
+      moitie: li.dataset.wmMoitie ?? null,
       nom: li.querySelector(".wm-fossiles__nom")?.textContent?.trim() ?? "",
       espece: li.querySelector(".wm-fossiles__espece")?.textContent?.trim() ?? "",
       compte: li.querySelector(".wm-fossiles__compte")?.textContent?.trim() ?? "",
       manque: li.querySelector(".wm-fossiles__manque")?.textContent?.trim() ?? null,
       bouton: bouton === null ? null : bouton.getAttribute("href"),
       gris: img === null ? null : getComputedStyle(img).filter,
+      //  COMBIEN DE MORCEAUX SONT DESSINÉS, et c'est la vraie mesure
+      //  du nouveau cadre : deux morceaux en main, deux images.
+      morceaux: li.querySelectorAll(".wm-fossiles__morceau").length,
+      entier: li.querySelector(".wm-fossiles__image") !== null,
       opacite: s.opacity,
     };
   });
@@ -170,7 +191,7 @@ console.log("\n── le sac vide ──");
   await p.evaluate(([f]) => globalThis.wmPoserLaPlanche(f, []), [FOSSILES]);
   const cases = await p.evaluate(regarder);
   ok(
-    "les onze fossiles sont là, même ceux qu'on n'a pas",
+    "les quinze fossiles sont là, même ceux qu'on n'a pas",
     cases.length === FOSSILES.fossiles.length,
     cases.length,
   );
@@ -181,7 +202,7 @@ console.log("\n── le sac vide ──");
       cases.every((c) => Number(c.opacite) < 1),
     cases.slice(0, 2),
   );
-  //  « ×0 » SEUL NE DIT PAS COMBIEN IL EN FAUT : à onze cases, on ne
+  //  « ×0 » SEUL NE DIT PAS COMBIEN IL EN FAUT : à quinze cases, on ne
   //  rouvre pas le règlement.
   ok(
     "et chacune dit ce qu'il faudrait",
@@ -195,10 +216,23 @@ console.log("\n── le sac vide ──");
   );
   //  L'ESPÈCE QU'IL REND est la vraie question devant un fossile, et
   //  le sujet ne la disait nulle part.
+  //
+  //  SAUF POUR LES QUATRE MOITIÉS, et ce n'est pas un trou : un
+  //  Fossile Oiseau ne rend aucune espèce à lui seul. Écrire
+  //  « Galvagon » sur sa case serait mentir dans les deux sens — il
+  //  peut aussi donner Galvagla. Ce sont les rangées de paires, en
+  //  dessous, qui disent les quatre espèces.
+  const seuls = FOSSILES.fossiles.filter((f) => f.moitie == null).map((f) => f.objet);
   ok(
-    "chaque case dit quel pokémon elle rend",
-    cases.every((c) => c.espece !== ""),
+    "chaque case qui rend quelque chose dit quoi",
+    cases.filter((c) => seuls.includes(c.nom)).every((c) => c.espece !== ""),
     cases.map((c) => [c.nom, c.espece]).slice(0, 3),
+  );
+  ok(
+    "et les quatre moitiés n'en annoncent aucune",
+    cases.filter((c) => !seuls.includes(c.nom)).length === 4 &&
+      cases.filter((c) => !seuls.includes(c.nom)).every((c) => c.espece === ""),
+    cases.filter((c) => !seuls.includes(c.nom)).map((c) => [c.nom, c.espece]),
   );
 
   //  ── LES MARGES DE `p`, MESURÉES ─────────────────────────────────
@@ -243,6 +277,17 @@ console.log("\n── deux morceaux ──");
       ambre.bouton === null,
     ambre,
   );
+  //  ── DEUX MORCEAUX EN MAIN, DEUX MORCEAUX DESSINÉS ───────────────
+  //
+  //  C'est tout l'intérêt des images de Callista : ses morceaux sont
+  //  découpés À LEUR PLACE, donc deux sur trois font un fossile aux
+  //  deux tiers dessiné, et on voit du premier coup d'œil ce qui
+  //  manque. Un chiffre seul ne montrait rien.
+  ok(
+    "et on voit DEUX morceaux dessinés, pas le fossile entier",
+    ambre.morceaux === 2 && ambre.entier === false,
+    { morceaux: ambre.morceaux, entier: ambre.entier },
+  );
   ok(
     "et elle dit combien il en manque",
     ambre.manque === "encore 1 morceau",
@@ -251,7 +296,7 @@ console.log("\n── deux morceaux ──");
   //  LES AUTRES N'ONT PAS BOUGÉ : une case qui se colore parce que la
   //  voisine l'est serait pire que pas de couleur du tout.
   ok(
-    "les dix autres restent à ×0",
+    "les quatorze autres restent à ×0",
     cases.filter((c) => c.compte === "×0").length === cases.length - 1,
     cases.filter((c) => c.compte !== "×0").map((c) => c.clef),
   );
@@ -277,7 +322,11 @@ console.log("\n── trois morceaux ──");
   const bords = await p.evaluate(() =>
     ["ambre", "racine"].map((clef) => {
       const li = document.querySelector(`[data-wm-fossile="${clef}"]`);
-      return { clef, pret: li.dataset.wmPret ?? null, bord: getComputedStyle(li).borderTopColor };
+      return {
+        clef,
+        pret: li.dataset.wmPret ?? null,
+        bord: getComputedStyle(li).borderTopColor,
+      };
     })
   );
   ok(
@@ -317,12 +366,12 @@ console.log("\n── le fossile entier ──");
       decodeURIComponent(ambre.bouton).includes('"q":"entier"'),
     ambre,
   );
-  //  ET LA CASE SE DÉTACHE : sur une planche de onze, c'est là qu'il y
+  //  ET LA CASE SE DÉTACHE : sur une planche de quinze, c'est là qu'il y
   //  a quelque chose à faire.
   const bord = await p.evaluate(() =>
     getComputedStyle(document.querySelector('[data-wm-fossile="ambre"]')).borderTopColor
   );
-  ok("et elle se détache des dix autres", bord === "rgb(39, 94, 122)", bord);
+  ok("et elle se détache des quatorze autres", bord === "rgb(39, 94, 122)", bord);
 }
 
 // ── 6 · UN AUTRE FOSSILE, UN AUTRE BOUTON ───────────────────────────
@@ -346,6 +395,130 @@ console.log("\n── deux à la fois ──");
   );
 }
 
+// ── 6 bis · LES QUATRE QUI VONT PAR DEUX ────────────────────────────
+//
+//  « Certains fonctionnent à 2 pour faire arriver un pokémon
+//  différent. » — 7 décembre 2026.
+//
+//  CE QU'ON MESURE ICI, et qu'aucun test unitaire ne peut mesurer :
+//  qu'une moitié n'ouvre AUCUN bouton toute seule, même avec le
+//  fossile entier en main. Si elle en ouvrait un, la demande partirait
+//  et la base la refuserait par « MOITIE_SEULE » cinq minutes plus
+//  tard — un bouton qui mène à un refus est pire que pas de bouton.
+console.log("\n── ceux qui vont par deux ──");
+{
+  const lignes = () =>
+    Array.from(document.querySelectorAll(".wm-paires__ligne")).map((li) => ({
+      paire: li.dataset.wmPaire,
+      pret: li.dataset.wmPret ?? null,
+      espece: li.querySelector(".wm-fossiles__espece")?.textContent?.trim() ?? "",
+      manque: li.querySelector(".wm-fossiles__manque")?.textContent?.trim() ?? null,
+      bouton: li.querySelector(".wm-fossiles__bouton")?.getAttribute("href") ?? null,
+      cadres: li.querySelectorAll(".wm-fossiles__cadre").length,
+    }));
+
+  //  ── SAC VIDE ────────────────────────────────────────────────────
+  await p.evaluate(([f]) => globalThis.wmPoserLaPlanche(f, []), [FOSSILES]);
+  const vides = await p.evaluate(lignes);
+  ok("les quatre paires sont là", vides.length === 4, vides.length);
+  ok(
+    "chacune dit son espèce et ses deux moitiés",
+    vides.every((l) => l.espece !== "" && l.cadres === 2),
+    vides.map((l) => [l.paire, l.espece]),
+  );
+  ok(
+    "aucune n'est prête, et chacune dit ce qui manque",
+    vides.every((l) => l.pret === null && l.bouton === null && /^il te manque /.test(l.manque)),
+    vides[0],
+  );
+
+  //  ── UNE MOITIÉ SEULE, ENTIÈRE : TOUJOURS PAS DE BOUTON ──────────
+  const OISEAU = FOSSILES.fossiles.find((f) => f.clef === "oiseau");
+  const DRAGON = FOSSILES.fossiles.find((f) => f.clef === "dragon");
+  await p.evaluate(
+    ([f, o]) => globalThis.wmPoserLaPlanche(f, [{ objetId: o, quantite: 1 }]),
+    [FOSSILES, OISEAU.id],
+  );
+  const seule = await p.evaluate(regarder);
+  const oiseau = seule.find((c) => c.clef === "oiseau");
+  ok(
+    "UNE MOITIÉ ENTIÈRE N'OUVRE AUCUN BOUTON — elle ne réveille rien seule",
+    oiseau.compte === "×1" && oiseau.bouton === null && oiseau.moitie === "haut",
+    oiseau,
+  );
+  ok(
+    "et elle le dit : il lui faut l'autre moitié",
+    oiseau.manque === "prêt — il lui faut son autre moitié",
+    oiseau.manque,
+  );
+  const demi = await p.evaluate(lignes);
+  ok(
+    "les deux paires de l'Oiseau ne manquent plus que d'un côté",
+    demi.filter((l) => /^oiseau\+/.test(l.paire))
+      .every((l) => l.pret === null && !/Oiseau/.test(l.manque)),
+    demi.filter((l) => /^oiseau\+/.test(l.paire)).map((l) => l.manque),
+  );
+
+  //  ── LES DEUX MOITIÉS : LE BOUTON PARAÎT ─────────────────────────
+  await p.evaluate(
+    ([f, o, d]) =>
+      globalThis.wmPoserLaPlanche(f, [
+        { objetId: o, quantite: 1 },
+        { objetId: d, quantite: 1 },
+      ]),
+    [FOSSILES, OISEAU.id, DRAGON.id],
+  );
+  const pretes = await p.evaluate(lignes);
+  const galvagon = pretes.find((l) => l.paire === "oiseau+dragon");
+  ok(
+    "OISEAU + DRAGON : la ligne se détache et ouvre « Combiner les deux »",
+    galvagon.pret === "oui" && galvagon.manque === null &&
+      galvagon.bouton !== null && galvagon.espece === "Galvagon",
+    galvagon,
+  );
+  //  LE FRAGMENT PORTE LES DEUX CLEFS, et dans le bon ordre : le haut
+  //  d'abord. C'est ce que la base attend — `fossile_paire` ne connaît
+  //  qu'un sens, et `demander_une_analyse` range avant de chercher.
+  const charge = JSON.parse(
+    decodeURIComponent(galvagon.bouton.slice(galvagon.bouton.indexOf("#wm-fossile=") + 12)),
+  );
+  ok(
+    "et le fragment dit les deux moitiés, le haut d'abord",
+    charge.f === "oiseau" && charge.g === "dragon" && charge.q === "entier" &&
+      charge.r === "entier",
+    charge,
+  );
+  ok(
+    "les trois autres paires attendent toujours",
+    pretes.filter((l) => l.pret === "oui").length === 1,
+    pretes.map((l) => [l.paire, l.pret]),
+  );
+
+  //  ── ET LE FORMULAIRE D'UNE PAIRE ────────────────────────────────
+  const q = await nav.newPage();
+  await q.route("**/*", (r) =>
+    r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE })
+  );
+  await q.goto(`https://exemple.test${galvagon.bouton}`);
+  await q.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  await q.waitForTimeout(80);
+  const texte = await q.evaluate(
+    ([f]) => {
+      globalThis.wmRemplirLaReponse(f);
+      return document.querySelector("#text_editor_textarea").value;
+    },
+    [FOSSILES],
+  );
+  ok(
+    "LE FORMULAIRE DIT LES DEUX FOSSILES ET CE QU'ILS DONNENT",
+    texte.split("\n").length === 4 &&
+      texte.includes("Ce que je sors de mon sac : 1 Fossile Oiseau et 1 Fossile Dragon") &&
+      texte.includes("Ce que les deux donnent : Galvagon"),
+    texte,
+  );
+  await q.close();
+}
+
 // ── 7 · LA PAGE DE RÉPONSE SE REMPLIT ───────────────────────────────
 console.log("\n── le formulaire ──");
 {
@@ -359,7 +532,7 @@ console.log("\n── le formulaire ──");
     return r.fulfill({ status: 404, body: "" });
   });
   await q.goto(
-    'https://exemple.test/post?t=99&mode=reply#wm-fossile=' +
+    "https://exemple.test/post?t=99&mode=reply#wm-fossile=" +
       encodeURIComponent('{"f":"ambre","q":"morceaux"}'),
     { waitUntil: "load" },
   );
@@ -382,10 +555,13 @@ console.log("\n── le formulaire ──");
   //  LES TROIS LIGNES DE CALLISTA, mot pour mot, et la quatrième qui
   //  dit ce qu'on sort du sac — que le staff devait deviner.
   ok(
-    "il garde les trois lignes du sujet, et en ajoute une",
-    vu.texte.split("\n").length === 4 &&
+    //  DEUX LIGNES DEPUIS LE 7 DÉCEMBRE, et pas trois : « enlève ces
+    //  deux infos pour le moment » a retiré le scientifique du sujet,
+    //  donc la ligne qui le demandait part aussi. La garder ferait
+    //  répondre les joueurs à une question qui n'est plus posée.
+    "il garde les lignes du sujet, et en ajoute une",
+    vu.texte.split("\n").length === 3 &&
       vu.texte.includes("Lien vers la carte dresseur :") &&
-      vu.texte.includes('Scientifique aidant à la démarche : @"Pseudo du joueur"') &&
       vu.texte.includes("Nombre de morceaux de fossile : 3") &&
       vu.texte.includes("Ce que je sors de mon sac : 3 Morceaux de Vieil Ambre"),
     vu.texte,
@@ -467,6 +643,8 @@ if (Deno.args.includes("--photo")) {
 }
 
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 for (const s of soucis) console.log("  · " + s);
 if (soucis.length > 0) Deno.exit(1);

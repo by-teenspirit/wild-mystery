@@ -47,6 +47,17 @@ const AMONISTAR = 139;
 const NAUTILE = 9201; //  un fossile, avec une espèce
 const ORPHELIN = 9202; //  un fossile SANS espèce — le cas `impossible`
 const POTION = 9203; //  pas un fossile du tout
+//  ── LES DEUX MOITIÉS, 7 décembre 2026 ─────────────────────────────
+//
+//  Deux fossiles de contrat qui ne rendent rien seuls et tout
+//  ensemble. Ils ne reprennent PAS les identifiants de Galar : un
+//  contrat qui s'appuie sur les données de jeu casse le jour où
+//  Callista change une paire, et ce qu'on mesure ici est la mécanique,
+//  pas le contenu.
+const HAUT = 9204;
+const BAS = 9205;
+/** Ce que les deux donnent ensemble. */
+const CHIMERE = 141;
 const SUJET = 1299;
 
 function psql(url: string, sql: string): Promise<string> {
@@ -79,22 +90,31 @@ async function decor(url: string): Promise<void> {
      delete from sac where joueur_id = '${ANNA}';
      delete from joueur where id = '${ANNA}' or forum_user_id = ${COMPTE};
      delete from fossile_espece where objet_id in (${NAUTILE}, ${ORPHELIN});
-     delete from objet where id in (${NAUTILE}, ${ORPHELIN}, ${POTION});
+     delete from fossile_paire where haut_id = ${HAUT} or bas_id = ${BAS};
+     delete from objet where id in (${NAUTILE}, ${ORPHELIN}, ${POTION}, ${HAUT}, ${BAS});
 
      insert into espece (id, nom_fr, types, stade, pv_base)
-       values (${AMONISTAR}, 'Amonistar', array['roche','eau'], 2, 70)
+       values (${AMONISTAR}, 'Amonistar', array['roche','eau'], 2, 70),
+              (${CHIMERE}, 'Chimère de contrat', array['roche'], 1, 60)
        on conflict (id) do nothing;
 
      insert into objet (id, slug, nom, famille, prix, en_vente)
        overriding system value values
        (${NAUTILE},  'nautile-de-contrat',  'Fossile Nautile de contrat',  'fossile', null, false),
        (${ORPHELIN}, 'orphelin-de-contrat', 'Fossile orphelin de contrat', 'fossile', null, false),
-       (${POTION},   'potion-de-contrat-f', 'Potion de laboratoire',       'soin',     300, true);
+       (${POTION},   'potion-de-contrat-f', 'Potion de laboratoire',       'soin',     300, true),
+       (${HAUT},     'haut-de-contrat',     'Moitié haute de contrat',     'fossile', null, false),
+       (${BAS},      'bas-de-contrat',      'Moitié basse de contrat',     'fossile', null, false);
 
      --  Une espèce pour le Nautile, AUCUNE pour l'orphelin : c'est tout
      --  l'écart entre « refusee » et « impossible ».
      insert into fossile_espece (objet_id, espece_id)
        values (${NAUTILE}, ${AMONISTAR});
+
+     --  AUCUNE LIGNE DANS fossile_espece POUR LES DEUX MOITIÉS, et
+     --  c'est la définition d'une moitié : elle ne rend rien seule.
+     insert into fossile_paire (haut_id, bas_id, espece_id)
+       values (${HAUT}, ${BAS}, ${CHIMERE});
 
      insert into joueur (id, forum_user_id, pseudo, pokedollars)
        values ('${ANNA}', ${COMPTE}, 'Anna du labo', 0);
@@ -102,7 +122,9 @@ async function decor(url: string): Promise<void> {
      insert into sac (joueur_id, objet_id, quantite) values
        ('${ANNA}', ${NAUTILE}, 1),
        ('${ANNA}', ${ORPHELIN}, 1),
-       ('${ANNA}', ${POTION}, 2);`,
+       ('${ANNA}', ${POTION}, 2),
+       ('${ANNA}', ${HAUT}, 1),
+       ('${ANNA}', ${BAS}, 1);`,
   );
 }
 
@@ -142,15 +164,23 @@ function message(): number {
 async function demander(
   url: string,
   objetId: number,
-  reste: { messageId?: number; sujetId?: number | null; compte?: number } = {},
+  reste: {
+    messageId?: number;
+    sujetId?: number | null;
+    compte?: number;
+    /** La seconde moitié, pour une paire (0107). */
+    objetId2?: number;
+  } = {},
 ): Promise<Record<string, string>> {
   const sujet = reste.sujetId === null ? "null" : `${reste.sujetId ?? SUJET}`;
+  const second = reste.objetId2 === undefined ? "null" : `${reste.objetId2}`;
   const t = await psql(
     url,
     `select demander_une_analyse(jsonb_build_object(
        'messageId', ${reste.messageId ?? message()},
        'sujetId', ${sujet},
        'objetId', ${objetId},
+       'objetId2', ${second},
        'forumUserId', ${reste.compte ?? COMPTE},
        'code', 'WM-ACDE-FGH'))::text`,
   );
@@ -568,4 +598,99 @@ essai("le verdict gardé rejoue le sexe, pas un nouveau tirage", async ({ labo, 
     await psql(url, `select count(*) from pokemon where joueur_id = '${ANNA}'`),
     "1",
   );
+});
+
+// ── LES DEUX MOITIÉS, 7 DÉCEMBRE 2026 ───────────────────────────────
+//
+//  « Certains fonctionnent à 2 pour faire arriver un pokémon
+//  différent. » La mécanique est nouvelle et touche la fonction la
+//  plus réécrite du dépôt : elle se mesure donc ici, contre une vraie
+//  base, et pas seulement dans un harnais de navigateur.
+
+essai("une moitié seule est refusée avant même d'être inscrite", async ({ url }) => {
+  const demande = await demander(url, HAUT);
+  assertEquals(demande.etat, "refusee");
+  assertEquals(demande.motif, "MOITIE_SEULE");
+  //  RIEN N'EST INSCRIT : un refus qui créerait une analyse ferait
+  //  grossir la file d'annonce d'une ligne qui n'a rien à annoncer.
+  //  SUR ANNA, et pas sur la table : une base de contrat peut porter
+  //  les lignes d'un autre essai, et un compte global mesurerait le
+  //  décor de quelqu'un d'autre.
+  assertEquals(
+    await psql(url, `select count(*) from analyse_fossile where joueur_id = '${ANNA}'`),
+    "0",
+  );
+  assertEquals(await quantite(url, HAUT), 1, "et le fossile reste dans le sac");
+});
+
+essai("deux moitiés qui ne font pas une paire sont refusées", async ({ url }) => {
+  const demande = await demander(url, HAUT, { objetId2: NAUTILE });
+  assertEquals(demande.etat, "refusee");
+  assertEquals(demande.motif, "PAIRE_INCONNUE");
+});
+
+essai("l'ordre des deux moitiés n'a aucune importance", async ({ url }) => {
+  //  LE JOUEUR CLIQUE DANS L'ORDRE QU'IL VEUT, et la table ne connaît
+  //  qu'un sens. Si la demande ne rangeait pas, la moitié des paires
+  //  seraient refusées sans raison visible.
+  const demande = await demander(url, BAS, { objetId2: HAUT });
+  assertEquals(demande.etat, "acceptee");
+  assertEquals(
+    await psql(
+      url,
+      `select objet_id || ',' || objet_id_2 from analyse_fossile
+        where id = '${demande.analyseId}'`,
+    ),
+    `${HAUT},${BAS}`,
+    "rangée haut d'abord, quel que soit l'ordre du clic",
+  );
+});
+
+essai("une paire donne UN pokémon et consomme LES DEUX fossiles", async ({ labo, url }) => {
+  const demande = await demander(url, HAUT, { objetId2: BAS });
+  assertEquals(demande.etat, "acceptee");
+
+  const verdict = await labo.rendre(demande.analyseId);
+  assert(verdict.etat === "rendue", `rendue, pas ${verdict.etat}`);
+  assertEquals(verdict.especeId, CHIMERE);
+
+  assertEquals(await quantite(url, HAUT), 0, "la moitié haute est consommée");
+  assertEquals(await quantite(url, BAS), 0, "et la basse aussi");
+  assertEquals(await quantite(url, NAUTILE), 1, "et rien d'autre n'a bougé");
+
+  const eus = await pokemons(url);
+  assertEquals(eus.length, 1, "UN pokémon, pas deux");
+  assertEquals(eus[0].espece, CHIMERE);
+});
+
+essai("une moitié partie entre-temps ne fait pas perdre l'autre", async ({ labo, url }) => {
+  //  LE CAS QUI COÛTE UN FOSSILE À UN JOUEUR. Si `rendre_fossile`
+  //  débitait la première avant de regarder la seconde, l'Oiseau
+  //  disparaîtrait pour rien et personne ne saurait pourquoi.
+  const demande = await demander(url, HAUT, { objetId2: BAS });
+  await psql(
+    url,
+    `update sac set quantite = 0 where joueur_id = '${ANNA}' and objet_id = ${BAS}`,
+  );
+
+  const verdict = await labo.rendre(demande.analyseId);
+  assert(verdict.etat === "refusee", `refusée, pas ${verdict.etat}`);
+  assertEquals(verdict.motif, "FOSSILE_ABSENT");
+  assertEquals(await quantite(url, HAUT), 1, "la moitié qui restait est INTACTE");
+  assertEquals((await pokemons(url)).length, 0, "et aucun pokémon n'est né");
+});
+
+essai("la file d'annonce dit l'espèce d'une paire", async ({ url }) => {
+  //  CE QUE `analyses_a_annoncer` REND SERT À TIRER LE SEXE ET LE
+  //  TALENT avant d'appeler (0105). Pour une paire, l'espèce ne vient
+  //  pas de `fossile_espece` : si la file se trompait, le pokémon
+  //  sortirait avec le sexe d'une autre espèce.
+  const demande = await demander(url, HAUT, { objetId2: BAS });
+  const file = JSON.parse(
+    await psql(url, `select analyses_a_annoncer('{}'::jsonb)::text`),
+  ) as { analyseId: string; especeId: number; fossile: string }[];
+  const sien = file.find((x) => x.analyseId === demande.analyseId);
+  assert(sien !== undefined, "l'analyse est dans la file");
+  assertEquals(sien.especeId, CHIMERE);
+  assertEquals(sien.fossile, "Moitié haute de contrat + Moitié basse de contrat");
 });

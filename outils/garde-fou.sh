@@ -510,24 +510,78 @@ fautes = []
 if len(f) == 0:
     fautes.append("la table est vide")
 
-for champ, n in (("clef", str), ("objet", str), ("espece", str), ("slug", str),
-                 ("id", int), ("morceauId", int), ("pokeapiId", int), ("especeId", int)):
+# ── LES MOITIÉS NE RENDENT RIEN SEULES (7 décembre 2026) ────────────
+#
+# Quatre fossiles portent `especeId: null` et une `moitie`, et ce n'est
+# pas un trou : « Certains fonctionnent à 2 pour faire arriver un
+# pokémon différent ». C'est `paires` qui dit ce que deux donnent. Les
+# contrôles d'espèce portent donc sur les onze qui se suffisent, plus
+# les quatre paires — et surtout PAS sur les quatre moitiés, qui
+# s'annonceraient « None (None) ».
+seuls = [x for x in f if x.get("especeId") is not None]
+moities = {x.get("clef") for x in f if x.get("especeId") is None}
+paires = d.get("paires", [])
+
+for champ, n in (("clef", str), ("objet", str), ("slug", str),
+                 ("id", int), ("morceauId", int), ("pokeapiId", int)):
     manquants = [x.get("clef", "?") for x in f if not isinstance(x.get(champ), n)]
     if manquants:
         fautes.append(f"{champ} absent ou du mauvais type : {manquants}")
 
-for quoi in ("clef", "slug", "id", "morceauId", "pokeapiId", "especeId"):
+for champ, n in (("espece", str), ("especeId", int)):
+    manquants = [x.get("clef", "?") for x in seuls if not isinstance(x.get(champ), n)]
+    if manquants:
+        fautes.append(f"{champ} absent ou du mauvais type : {manquants}")
+
+# UNE MOITIÉ SANS CÔTÉ est un fossile dont personne ne sait quoi faire.
+sans_cote = [x.get("clef", "?") for x in f
+             if x.get("especeId") is None and x.get("moitie") not in ("haut", "bas")]
+if sans_cote:
+    fautes.append(f"sans espèce et sans moitié « haut » ou « bas » : {sans_cote}")
+
+for quoi in ("clef", "slug", "id", "morceauId", "pokeapiId"):
     vus = [x.get(quoi) for x in f]
     doubles = {v for v in vus if vus.count(v) > 1}
     if doubles:
         fautes.append(f"{quoi} en double : {sorted(str(x) for x in doubles)}")
 
+# UNE ESPÈCE, UN CHEMIN. Les onze qui se suffisent et les quatre paires
+# comptent ensemble : deux chemins vers Galvagon rendraient le Pokédex
+# menteur sur la façon dont on l'a obtenu.
+rendues = [x.get("especeId") for x in seuls] + [p.get("especeId") for p in paires]
+doubles = {v for v in rendues if rendues.count(v) > 1}
+if doubles:
+    fautes.append(f"espèce rendue par deux chemins : {sorted(str(x) for x in doubles)}")
+
 # UNE ESPÈCE QUI N'EST PAS DANS LA FAUNE est un fossile qu'on ramasse et
 # qu'on ne peut pas rendre.
-inconnues = [f"{x['espece']} ({x['especeId']})" for x in f
+inconnues = [f"{x['espece']} ({x['especeId']})" for x in seuls
              if x.get("especeId") not in connues]
+inconnues += [f"{p.get('espece')} ({p.get('especeId')})" for p in paires
+              if p.get("especeId") not in connues]
 if inconnues:
     fautes.append(f"espèces absentes de data/especes.json : {inconnues}")
+
+# ── LES PAIRES SE TIENNENT ──────────────────────────────────────────
+#
+# UN HAUT ET UN BAS, jamais deux du même côté : c'est ce qui explique
+# qu'il y ait quatre combinaisons et non six. Et une moitié qui n'entre
+# dans aucune paire est un fossile qu'on cherche pour rien.
+cotes = {x.get("clef"): x.get("moitie") for x in f if x.get("especeId") is None}
+appariees = set()
+for p in paires:
+    for cote in ("haut", "bas"):
+        clef = p.get(cote)
+        appariees.add(clef)
+        if clef not in moities:
+            fautes.append(f"paire {p.get('haut')}+{p.get('bas')} : « {clef} » n'est pas une moitié")
+        elif cotes.get(clef) != cote:
+            fautes.append(
+                f"paire {p.get('haut')}+{p.get('bas')} : « {clef} » est une moitié "
+                f"« {cotes.get(clef)} », pas « {cote} »")
+orphelines = sorted(moities - appariees)
+if orphelines:
+    fautes.append(f"moitiés qui n'entrent dans aucune paire : {orphelines}")
 
 morceaux = d.get("morceauxParFossile")
 if not isinstance(morceaux, int) or morceaux < 2:
@@ -556,7 +610,7 @@ for x in fautes:
     print(f"   {x}", file=sys.stderr)
 if fautes:
     sys.exit(1)
-print(f"   {len(f)} fossiles, une espèce chacun, toutes dans la faune")
+print(f"   {len(f)} fossiles — {len(seuls)} qui rendent une espèce, {len(moities)} moitiés en {len(paires)} paires, toutes dans la faune")
 print(f"   {morceaux} morceaux pour un entier · "
       f"morceau {d['chanceDeMorceau']:.1%} · entier {d['chanceDEntier']:.1%}")
 PYTHON
@@ -1508,11 +1562,34 @@ for e in dex:
 #  3 · AUCUNE ESPÈCE DE FOSSILE N'EST OUBLIÉE, et sa lignée est
 #      entière : c'est le trou d'origine, celui qui laissait Armaldo
 #      dehors pendant qu'Anorith était dedans.
-bases = {f["especeId"] for f in fossiles}
+#
+#      DEUX CHOSES ONT CHANGÉ LE 7 DÉCEMBRE 2026.
+#
+#      · Les quatre fossiles de Galar n'ont pas d'espèce à eux : c'est
+#        la PAIRE qui en rend une. On lit donc les deux endroits.
+#      · Et ces quatre espèces-là sont AUSSI dans des zones — Galvagon
+#        et Galvagla à l'Usine Désaffectée, Hydragon et Hydragla à
+#        l'Oasis Perdue. Une espèce de fossile peut donc être sauvage,
+#        ce qui n'était vrai d'aucune des onze premières. L'égalité
+#        stricte d'avant déclarait ça faux ; la vraie règle est qu'une
+#        espèce de fossile doit être quelque part — dans une zone ou
+#        hors nature — et jamais nulle part.
+bases = {f["especeId"] for f in fossiles if f.get("especeId") is not None}
+bases |= {p["especeId"] for p in lire("fossiles.json").get("paires", [])}
 portees = {e["id"] for e in hors.values() if e["origine"] == "fossile"}
-if portees != bases:
-    fautes.append(f"fossiles.json et hors-nature.json ne portent pas les mêmes espèces : "
-                  f"{sorted(bases ^ portees)}")
+en_zone = {e["id"] for e in dex if e["zone"] is not None}
+nulle_part = sorted(bases - portees - en_zone)
+if nulle_part:
+    fautes.append(f"espèces de fossile qui ne sont ni hors nature ni dans une zone : "
+                  f"{nulle_part}")
+intruses = sorted(portees - bases)
+if intruses:
+    fautes.append(f"hors-nature.json dit « fossile » pour des espèces qu'aucun fossile "
+                  f"ne rend : {intruses}")
+#  CELLES QU'ON PEUT AVOIR DES DEUX FAÇONS SONT NOMMÉES, pas tues : ce
+#  n'est pas une faute, c'est une décision de jeu, et elle doit se
+#  relire.
+aussi_sauvages = sorted(bases & en_zone)
 for e in hors.values():
     if e["origine"] == "evolution" and e.get("de") not in hors:
         fautes.append(f"{e['nom']} évolue d'une espèce qui n'est pas hors nature")
@@ -1542,6 +1619,9 @@ if fautes:
 sauvages = sum(1 for e in dex if e["zone"] is not None)
 print(f"   hors nature : {len(dex)} espèces au Pokédex — {sauvages} dans les zones, "
       f"{len(hors)} ailleurs, toutes rattachées")
+if aussi_sauvages:
+    print(f"   dont {len(aussi_sauvages)} qu'un fossile rend ET qu'on croise en zone : "
+          f"{aussi_sauvages}")
 PY
   then
     gronde "les espèces hors nature et le Pokédex ne disent plus la même chose"

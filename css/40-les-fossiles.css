@@ -54,8 +54,13 @@
   opacity: 0.55;
 }
 
-#modernbb .wm-fossiles__case[data-wm-a="rien"] .wm-fossiles__image {
+/*  LE GRIS EST SUR LE CADRE, pas sur la case : une rangée de paire
+    n'a pas de case autour de ses deux cadres, et sans ça les deux
+    moitiés qu'on n'a pas s'afficheraient en couleur. */
+#modernbb .wm-fossiles__cadre[data-wm-a="rien"] .wm-fossiles__image,
+#modernbb .wm-fossiles__cadre[data-wm-a="rien"] .wm-fossiles__morceau {
   filter: grayscale(1);
+  opacity: 0.55;
 }
 
 /*  CELUI QU'ON PEUT RÉVEILLER SE DÉTACHE : sur onze cases, c'est là
@@ -196,4 +201,127 @@
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  ── LA PILE DE MORCEAUX, 7 DÉCEMBRE 2026 ─────────────────────────
+
+    Callista a découpé les quinze fossiles en trois morceaux, et
+    chaque morceau est dessiné À SA PLACE dans le fossile : superposés,
+    les trois redessinent le fossile entier. On les EMPILE donc, on ne
+    les aligne pas — deux morceaux sur trois font un fossile aux deux
+    tiers dessiné, et ce qui manque se voit sans lire le chiffre.
+
+    `position: absolute` SUR CHACUN, dans une pile qui remplit le
+    cadre : c'est le seul moyen de les faire coïncider au pixel, et
+    les images ont toutes la même taille par fossile — c'est vérifié
+    à la composition de `entier.png`. */
+#modernbb .wm-fossiles__pile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#modernbb .wm-fossiles__morceau {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/*  ── CEUX QUI VONT PAR DEUX ───────────────────────────────────────
+
+    « Certains fonctionnent à 2 pour faire arriver un pokémon
+    différent. » — 7 décembre 2026.
+
+    UNE SECTION, PAS QUATRE CASES DE PLUS. Une paire n'est pas un
+    objet : c'est une relation entre deux. La mettre dans la grille
+    obligerait à répéter le Fossile Oiseau dans deux cases, puisqu'il
+    entre dans deux paires.
+
+    UNE LIGNE PAR PAIRE, et pas une grille : il n'y en a que quatre,
+    elles se lisent de gauche à droite comme une addition, et c'est
+    exactement ce qu'elles sont. */
+#modernbb .postbody .content .wm-paires__titre,
+#modernbb .wm-annonce .wm-paires__titre {
+  margin: var(--wm-espace-24, 24px) 0 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-paires {
+  display: flex;
+  padding: 0;
+  margin: var(--wm-espace-12, 12px) 0 0;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  list-style: none;
+}
+
+#modernbb .wm-paires__ligne {
+  display: flex;
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  gap: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  flex-wrap: wrap;
+}
+
+#modernbb .wm-paires__ligne[data-wm-pret] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-paires__deux {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-4, 4px);
+}
+
+/*  LES CADRES D'UNE PAIRE SONT PLUS PETITS que ceux de la planche :
+    deux fossiles à 72 px chacun et la ligne fait la moitié de la
+    grille à elle seule. */
+#modernbb .wm-paires__deux .wm-fossiles__cadre {
+  width: 52px;
+  height: 52px;
+}
+
+#modernbb .wm-paires__plus {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-paires__dit {
+  flex: 1 1 140px;
+  min-width: 0;
+  text-align: left;
+}
+
+#modernbb .postbody .content .wm-paires p,
+#modernbb .wm-paires p {
+  margin: 0;
+}
+
+/*  L'ESPÈCE EST CE QU'ON VIENT LIRE sur cette ligne : c'est la seule
+    chose que la planche au-dessus ne peut pas dire. Elle n'est donc
+    pas en gris comme sur une case. */
+#modernbb .wm-paires .wm-fossiles__espece {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: normal;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  UNE PAIRE QU'ON NE PEUT PAS FAIRE NE GRISE PAS SES CADRES : ils
+    portent déjà leur propre gris, celui de la case correspondante.
+    Griser la ligne entière rendrait illisible ce qui manque — et
+    c'est justement ce qu'on vient y lire. */
+#modernbb .wm-paires__ligne:not([data-wm-pret]) .wm-fossiles__espece {
+  color: var(--wm-texte-doux, #6e5749);
 }
