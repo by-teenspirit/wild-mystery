@@ -123,7 +123,14 @@ export function partagerLesRp(
  *  pause ne doit pas réapparaître dans « à moi d'écrire » parce que
  *  quelqu'un y a répondu : c'est précisément ce qu'elle voulait
  *  éviter en le mettant en pause. */
-export function etatVu(l: LigneDeRp, monPseudo: string): EtatVu {
+/** `Pick` ET PAS `LigneDeRp` : la 0109 descend une ligne amputée pour
+ *  le bloc du Dashboard — titre, forum, dernier message — et elle doit
+ *  pouvoir passer ici. Déclarer le type entier obligerait la base à
+ *  tout envoyer pour un encadré de trois lignes. */
+export function etatVu(
+  l: Pick<LigneDeRp, "etat" | "dernierAuteur">,
+  monPseudo: string,
+): EtatVu {
   if (l.etat === "prevu") return "prevu";
   if (l.etat === "en-pause") return "en-pause";
   if (l.etat === "cloture") return "cloture";

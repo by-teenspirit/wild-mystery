@@ -52,6 +52,8 @@ import {
   type Decor,
   direLeSouci,
   poserLaBarre,
+  poserLeCompteDesRp,
+  poserLesNouvelles,
   poserLesOnglets,
   poserLEtat,
   poserMesBoites,
@@ -96,6 +98,14 @@ import { poserEcrire } from "../src/adaptateurs/navigateur/ecrire.ts";
 import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
+import { etatVu } from "../src/navigateur/tableau-des-rp.ts";
+import {
+  CLE_ECARTEES,
+  ecarteesDepuis,
+  lesNouvelles,
+  type SujetQuiARepondu,
+  texteDesEcartees,
+} from "../src/navigateur/notifications.ts";
 import { avecLePseudoDuForum, type Carnet } from "../src/navigateur/carnet.ts";
 import { lireLesEvolutions } from "../src/navigateur/evolutions.ts";
 import {
@@ -123,6 +133,66 @@ function mouvementRefuse(): boolean {
 
 const PREFS = new Preferences(new StockageLocal());
 poserLeTheme(document, PREFS);
+
+/*  ── LE BLOC « ON T'A RÉPONDU » ──────────────────────────────────────
+
+    « un bloc de notif si quelqu'un a répondu a ma fiche de liens, à
+    mon rp. Et la possibilité de supprimer/cacher ça. » — 3 décembre.
+
+    CE QU'ON ÉCARTE RESTE DANS LE NAVIGATEUR. Une nouvelle écartée est
+    un geste d'écran : la faire voyager d'un appareil à l'autre
+    demanderait une table, une politique et une migration pour cacher
+    une ligne. `StockageLocal` avale ses propres pannes — navigation
+    privée, stockage plein — et le bloc se contente alors de tout
+    montrer, ce qui est le bon défaut. */
+const RANGEMENT = new StockageLocal();
+
+function lireLeRangement(cle: string): string | null {
+  try {
+    return RANGEMENT.lire(cle);
+  } catch {
+    return null;
+  }
+}
+
+function ecrireLeRangement(cle: string, valeur: string): void {
+  try {
+    RANGEMENT.ecrire(cle, valeur);
+  } catch {
+    //  Le bloc remontera au prochain chargement, et c'est tout.
+  }
+}
+
+let ecartees = ecarteesDepuis(lireLeRangement(CLE_ECARTEES));
+let lignesDesRp: readonly SujetQuiARepondu[] = [];
+let pseudoDesRp = "";
+
+function ecarter(clefs: Iterable<string>): void {
+  ecartees = new Set([...ecartees, ...clefs]);
+  ecrireLeRangement(CLE_ECARTEES, texteDesEcartees(ecartees));
+  repeindreLesNouvelles();
+}
+
+function repeindreLesNouvelles(
+  lignes: readonly SujetQuiARepondu[] = lignesDesRp,
+  pseudo: string = pseudoDesRp,
+): void {
+  lignesDesRp = lignes;
+  pseudoDesRp = pseudo;
+  const nouvelles = lesNouvelles(lignes, pseudo, ecartees);
+  poserLesNouvelles(document, nouvelles, {
+    ecarter: (clef) => ecarter([clef]),
+    //  ── « CACHER CE BLOC » ÉCARTE CE QU'IL MONTRE ─────────────────
+    //
+    //  Et pas « ne plus jamais montrer ce bloc ». Un réglage qui
+    //  éteint les nouvelles pour toujours se pose un soir de ménage
+    //  et se paie trois semaines plus tard, quand une réponse attend
+    //  sans que rien ne le dise. Là, le bloc revient de lui-même à la
+    //  réponse suivante — c'est exactement ce que fait la croix d'une
+    //  ligne, pour toutes les lignes à la fois.
+    cacher: () => ecarter(nouvelles.map((n) => n.clef)),
+  });
+}
 
 //  ── LE MODULE D'ACCESSIBILITÉ, ICI AUSSI ────────────────────────────
 //
@@ -797,6 +867,17 @@ async function ouvrirLeCarnet(): Promise<void> {
     });
     poserMonSac(document, carnet, decor);
     poserMonPokedex(document, carnet, decor);
+    //  ── LE BLOC « ON T'A RÉPONDU », DÈS L'ARRIVÉE ─────────────────
+    //
+    //  Les lignes viennent du carnet lui-même (0109), pas d'une
+    //  lecture de `rp` : le Dashboard est la page d'arrivée, et cinq
+    //  requêtes de plus avant le premier pixel pour un encadré de
+    //  trois lignes auraient coûté à tout le monde.
+    //
+    //  ABSENT D'UN CARNET LU AVANT LA 0109 : le bloc reste caché,
+    //  comme quand il n'y a rien. Une page qui marche moins bien est
+    //  préférable à une page qui tombe.
+    repeindreLesNouvelles(carnet.reponses ?? [], carnet.dresseur?.pseudo ?? "");
     //  RANGER PASSE PAR LA FONCTION, pas par la table : le navigateur
     //  n'a de droit d'écriture ni sur `position` ni sur `boite_no`
     //  (0008, 0035). Ce qui est grisé dans l'écran est une politesse,
@@ -898,6 +979,23 @@ async function ouvrirLeCarnet(): Promise<void> {
           surnom: p.surnom,
           especeId: p.especeId,
         })),
+        //  ── CE QUE LE DASHBOARD ANNONCE ──────────────────────────
+        //
+        //  « un bloc de notif si quelqu'un a répondu a ma fiche de
+        //  liens, à mon rp. Et la possibilité de supprimer/cacher
+        //  ça. » — 3 décembre.
+        //
+        //  AUCUNE REQUÊTE DE PLUS : ces lignes-là sont celles que
+        //  « Mes RP » charge, et elles passent par ici au lieu d'être
+        //  relues. La règle du carnet — un seul appel — tient.
+        surLesLignes: (lignes) => {
+          const pseudo = carnet.dresseur?.pseudo ?? "";
+          poserLeCompteDesRp(
+            document,
+            lignes.filter((l) => etatVu(l, pseudo) === "a-moi").length,
+          );
+          repeindreLesNouvelles(lignes, pseudo);
+        },
       });
       poserLesLiens({
         doc: document,

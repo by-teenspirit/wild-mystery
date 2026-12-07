@@ -41,6 +41,16 @@ export type ReglagesRp = {
   //  nom à une espèce. Facultative : sans elle, les cartes s'affichent
   //  sans tag, et rien d'autre ne change.
   readonly racine?: string | null;
+  //  ── CE QUE LE DASHBOARD VIENT CHERCHER ICI ──────────────────────
+  //
+  //  « un bloc de notif si quelqu'un a répondu a ma fiche de liens, à
+  //  mon rp » — 3 décembre. Les lignes qui le disent sont celles-ci,
+  //  et les relire ailleurs ferait une sixième requête pour une
+  //  réponse qu'on a déjà.
+  //
+  //  APPELÉ À CHAQUE PEINTURE, donc aussi après un changement d'état
+  //  ou une suppression : le bloc suit sans rien savoir du tableau.
+  readonly surLesLignes?: (lignes: readonly LigneDeRp[]) => void;
   //  LES POKÉMON DE LA PERSONNE, pour nommer l'expérience du récap.
   //
   //  LE MODULE POSÉ DANS LE SUJET NE PEUT PAS LES NOMMER : il ne
@@ -242,6 +252,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
   }
 
   let lignes: LigneDeRp[] = [];
+  /** Vrai dès que la table a répondu. Déclaré ici, tout en haut, parce
+   *  que `peindre` le lit et qu'il tourne bien avant `charger`. */
+  let tableLue = false;
   let filtre = "tous";
   let vue = "tableau";
 
@@ -1031,6 +1044,13 @@ export function poserLesRp(r: ReglagesRp): boolean {
   };
 
   const peindre = (): void => {
+    //  ── ON NE PARLE QU'UNE FOIS LA TABLE LUE ───────────────────────
+    //
+    //  `peindre` tourne aussi au montage, avant toute lecture, avec
+    //  une liste vide. Le dire effaçait le bloc du Dashboard, que la
+    //  0109 venait de remplir : trois réponses annoncées, puis plus
+    //  rien, en moins d'une seconde. Mesuré au banc le 3 décembre.
+    if (tableLue) r.surLesLignes?.(lignes);
     tableau.hidden = vue !== "tableau";
     liste.hidden = vue !== "liste";
 
@@ -1538,6 +1558,7 @@ export function poserLesRp(r: ReglagesRp): boolean {
       //  cochées. Sans ce second passage, un joueur qui avait caché
       //  trois colonnes les verrait cochées dans le panneau et absentes
       //  du tableau.
+      tableLue = true;
       peindreLesColonnes();
       peindre();
     })();
@@ -1547,6 +1568,17 @@ export function poserLesRp(r: ReglagesRp): boolean {
   for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mes-rp"]')) {
     l.addEventListener("click", charger);
   }
+  //  ── ON NE CHARGE TOUJOURS PAS AU DÉMARRAGE ────────────────────────
+  //
+  //  Le Dashboard annonce les réponses reçues depuis le 3 décembre, et
+  //  il a fallu une seconde pour ne PAS les chercher ici : ces cinq
+  //  lectures au chargement auraient payé la page d'arrivée de tout le
+  //  monde pour un encadré que la plupart verront vide. Elles sont
+  //  dans `carnet()` (migration 0109), qui est déjà un appel.
+  //
+  //  `surLesLignes` reste utile : quand l'onglet s'ouvre enfin, le
+  //  bloc et le compteur se remettent d'accord avec la table — un RP
+  //  clôturé à l'instant disparaît des annonces sans recharger.
   if (globalThis.location?.hash === "#mes-rp") charger();
 
   return true;

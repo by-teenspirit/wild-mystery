@@ -982,13 +982,35 @@
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
 
+/*  ── LE PORTRAIT, ET L'AIR AUTOUR ─────────────────────────────────
+
+    « Ensuite, ajoute du padding autour du pokémon et du cadre
+    blanc. » — 3 décembre. L'image touchait les quatre bords de son
+    cadre, et le cadre touchait le bord de la fiche.
+
+    LE CADRE PORTE LE FOND ET LE REMBOURRAGE, l'image ne porte plus
+    qu'elle-même : c'est ce qui permet à l'illustration officielle de
+    475 px et au sprite de repli de 96 px d'occuper la même place sans
+    que l'un déborde ni que l'autre flotte. */
+#modernbb .wm-carnet__fiche-cadre {
+  display: flex;
+  width: 160px;
+  height: 160px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  margin: 0 auto var(--wm-espace-16, 16px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
 #modernbb .wm-carnet__fiche-sprite {
   display: block;
-  width: 96px;
-  height: 96px;
-  margin: 0 auto var(--wm-espace-12, 12px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
   object-fit: contain;
 }
 
@@ -1017,9 +1039,15 @@
   margin-bottom: var(--wm-espace-12, 12px);
 }
 
+/*  « Et tu alignes bien les infos. » — 3 décembre. La grille tenait
+    déjà les deux colonnes ; ce qui ne tombait pas d'accord, c'étaient
+    les LIGNES — une étiquette de 10 px en capitales et une valeur de
+    11,5 px, chacune centrée dans sa case, donc jamais sur la même
+    ligne d'écriture. */
 #modernbb .wm-carnet__fiche dl {
   display: grid;
-  gap: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  align-items: baseline;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
   grid-template-columns: max-content 1fr;
   margin: 0;
   font-size: var(--wm-taille-petit, 11.5px);
@@ -4497,4 +4525,189 @@
   flex: 1 1 18rem;
   min-width: 0;
   margin: 0;
+}
+
+/* ── 18 · le Dashboard : ses raccourcis et ses nouvelles ──────────── */
+
+/*  « Affiche "mon jeu" comme premier onglet. On pourrait l'appeler
+    Dashboard. Et afficher peut-être un lien rapide vers les autres
+    onglets, et un bloc de notif si quelqu'un a répondu a ma fiche de
+    liens, à mon rp. Et la possibilité de supprimer/cacher ça. »
+    — 3 décembre. */
+
+/*  ── LES RACCOURCIS ────────────────────────────────────────────────
+
+    CHACUN PORTE SON CHIFFRE : sans lui, ce serait la barre de gauche
+    une deuxième fois. Ils reprennent donc la forme des trois chiffres
+    de la tête de bloc — nombre dessus, mot dessous — et pas celle
+    d'un menu, parce que ce sont des chiffres avant d'être des liens.
+
+    `auto-fit` ET PAS QUATRE COLONNES : à 390 px, quatre cases de
+    quatre-vingts pixels ne tiennent pas, et une rangée qui déborde ne
+    se lit pas du tout. */
+#modernbb .wm-carnet__raccourcis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--wm-espace-10, 10px);
+  margin-bottom: var(--wm-espace-20, 20px);
+}
+
+#modernbb a.wm-carnet__raccourci {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  text-decoration: none;
+}
+
+#modernbb a.wm-carnet__raccourci:hover,
+#modernbb a.wm-carnet__raccourci:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-carnet__raccourci b {
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.1;
+}
+
+#modernbb .wm-carnet__raccourci span {
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+/*  ── « CACHER CE BLOC » EST UN BOUTON ──────────────────────────────
+
+    Le lien de coin était écrit `a.wm-carnet__ailleurs` : un `button`
+    au même endroit serait sorti gris, plus petit et avec la police du
+    système. Les deux portent la même classe parce qu'ils occupent la
+    même place ; ce qui change, c'est ce qu'ils font. */
+#modernbb button.wm-carnet__ailleurs {
+  margin-left: auto;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  white-space: nowrap;
+}
+
+#modernbb button.wm-carnet__ailleurs:hover,
+#modernbb button.wm-carnet__ailleurs:focus-visible {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+/*  ── LE BLOC DES NOUVELLES ─────────────────────────────────────────
+
+    IL SE DÉTACHE DES AUTRES BLOCS, parce qu'il demande quelque chose
+    et qu'eux non : un filet d'accent à gauche aurait fait l'affaire,
+    mais « ne mets pas un border à gauche, ce n'est pas beau » — c'est
+    donc le fond qui change. */
+#modernbb .wm-carnet__nouvelles {
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-carnet__nouvelles-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-carnet__nouvelle {
+  display: flex;
+  align-items: stretch;
+  gap: var(--wm-espace-8, 8px);
+}
+
+/*  LA LIGNE ENTIÈRE EST LE LIEN, et il mène AU MESSAGE : on vient
+    lire ce qu'on vient d'écrire sous le nôtre, pas le haut du sujet. */
+#modernbb a.wm-carnet__nouvelle-lien {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  min-width: 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  text-decoration: none;
+}
+
+#modernbb a.wm-carnet__nouvelle-lien:hover,
+#modernbb a.wm-carnet__nouvelle-lien:focus-visible {
+  background: var(--wm-fond-page, #eecfb5);
+}
+
+/*  « RP » OU « FICHE DE LIENS » : les deux sortes ne se répondent pas
+    de la même façon, et on choisit laquelle ouvrir d'un coup d'œil. */
+#modernbb .wm-carnet__nouvelle-quoi {
+  flex: none;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__nouvelle-titre {
+  overflow: hidden;
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-weight: var(--wm-graisse-demi, 600);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-carnet__nouvelle-qui {
+  flex: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LA CROIX FAIT 44 PX comme toutes les cibles du projet : elle est à
+    côté d'un lien qui occupe toute la ligne, et la rater ouvrirait le
+    sujet au lieu de ranger la nouvelle. */
+#modernbb button.wm-carnet__nouvelle-croix {
+  display: flex;
+  width: var(--wm-cible-tactile, 44px);
+  min-height: var(--wm-cible-tactile, 44px);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-chapo, 21px);
+  line-height: 1;
+}
+
+#modernbb button.wm-carnet__nouvelle-croix:hover,
+#modernbb button.wm-carnet__nouvelle-croix:focus-visible {
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
 }

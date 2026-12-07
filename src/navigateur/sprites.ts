@@ -152,6 +152,34 @@ export class Sprites {
     return chemin.startsWith("assets/") ? chemin : `${this.carte.base}/${chemin}`;
   }
 
+  /** L'illustration officielle, pour le SEUL endroit qui montre une
+   *  espèce en grand : la fiche du Pokédex.
+   *
+   *  ── POURQUOI PAS LE SPRITE DE LA GRILLE ──────────────────────────
+   *
+   *  « comme l'image est bloquée, elle est pixellisée. Tu peux pas
+   *  utiliser directement le png et pas le gif bloqué sur une
+   *  image ? » — 3 décembre.
+   *
+   *  C'en EST un, de png : `outils/sprites.py` découpe la première
+   *  image du gif d'Ultra-Soleil. Elle fait quatre-vingt-seize pixels
+   *  de côté — juste ce qu'il faut dans une case de grille, trois
+   *  fois trop peu dans un portrait.
+   *
+   *  ── CE QU'ON NE PROMET PAS ───────────────────────────────────────
+   *
+   *  `other/official-artwork` existe pour les espèces du dex
+   *  national, formes régionales comprises (vérifié sur le commit
+   *  épinglé). Il n'existe PAS pour les quatre fossiles de Galar que
+   *  nous avons inventés, et c'est pour ça que l'appelant garde un
+   *  repli : cette carte ne porte pas la liste de ce dossier, et la
+   *  relever coûterait neuf cent cinquante-cinq requêtes pour quatre
+   *  cas connus d'avance. */
+  adresseEnGrand(especeId: number): string | null {
+    if (!Number.isSafeInteger(especeId) || especeId <= 0) return null;
+    return `${this.carte.base}/other/official-artwork/${especeId}.png`;
+  }
+
   /** L'adresse de la vignette d'un objet, ou `null`.
    *
    *  LES OBJETS SONT DÉJÀ DES PNG FIXES chez PokeAPI : rien à figer,

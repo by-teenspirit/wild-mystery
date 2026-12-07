@@ -128,6 +128,22 @@ export interface Jet {
   creeLe: string;
 }
 
+/** Un sujet qui a reçu une réponse, tel que la 0109 le rend.
+ *
+ *  C'EST UNE `LigneDeRp` AMPUTÉE, et exprès : le bloc du Dashboard a
+ *  besoin du titre, du forum et du dernier message, pas de l'extrait
+ *  ni du nombre de réponses. Déclarer ici le type entier obligerait la
+ *  base à tout descendre pour un encadré de trois lignes. */
+export interface SujetAvecReponse {
+  sujetId: number;
+  titre: string;
+  forumId: number;
+  dernierLe: string | null;
+  dernierAuteur: string;
+  dernierMessage: number | null;
+  etat: string;
+}
+
 export interface Carnet {
   dresseur: Dresseur | null;
   pokemon: PokemonDuCarnet[];
@@ -135,6 +151,9 @@ export interface Carnet {
   badges: Badge[];
   sac: LigneDeSac[];
   pokedex: LignePokedex[];
+  /** Ce que le Dashboard annonce. Absent d'un carnet lu avant la
+   *  0109 : le bloc reste alors vide, ce qui est le bon défaut. */
+  reponses?: SujetAvecReponse[];
   dernierJet: Jet | null;
 }
 
@@ -192,14 +211,25 @@ export function avecLePseudoDuForum(
   return { ...c, dresseur: { ...d, pseudo: vivant } };
 }
 
-/** Les sept onglets, dans l'ordre de la barre latérale. L'ordre vient
- *  de la maquette et il est le même sur les huit écrans. */
+/** Les huit onglets, dans l'ordre de la barre latérale.
+ *
+ *  ── LE DASHBOARD EST PREMIER ──────────────────────────────────────
+ *
+ *  « Affiche "mon jeu" comme premier onglet. On pourrait l'appeler
+ *  Dashboard. » — 3 décembre. C'était déjà l'onglet par défaut : on
+ *  arrivait donc sur une page qui se trouvait au milieu de la liste,
+ *  sans rien pour dire qu'on y était chez soi.
+ *
+ *  SA CLEF NE CHANGE PAS. `#mon-jeu` est dans le registre des
+ *  collages, dans la carte dresseur et dans les liens que les gens se
+ *  sont envoyés. Renommer la clef casserait ces adresses pour
+ *  renommer un mot de la barre. */
 export const ONGLETS = [
+  { clef: "mon-jeu", titre: "Dashboard" },
   { clef: "mes-rp", titre: "Mes RP" },
   { clef: "ecrire", titre: "Écrire" },
   { clef: "mon-histoire", titre: "Mon histoire" },
   { clef: "mes-liens", titre: "Mes liens" },
-  { clef: "mon-jeu", titre: "Mon jeu" },
   { clef: "mes-boites", titre: "Mes boîtes" },
   { clef: "mon-sac", titre: "Mon sac" },
   { clef: "mon-pokedex", titre: "Mon Pokédex" },

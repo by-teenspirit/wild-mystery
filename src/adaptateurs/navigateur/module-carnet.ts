@@ -33,6 +33,8 @@
 import { adresseDuSprite } from "./module-faune.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
+import { adresseDuForum } from "../../navigateur/carte.ts";
+import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
   aptesALObjet,
@@ -523,6 +525,113 @@ export function poserMonJeu(
   poserLesPretsAEvoluer(doc, c, decor);
   poserLaPension(doc, c, decor);
   poserLesBadges(doc, c, decor);
+  poserLesRaccourcis(doc, c, decor);
+}
+
+/* ── les raccourcis du Dashboard ──────────────────────────────────── */
+
+/*  « Et afficher peut-être un lien rapide vers les autres onglets »
+    — 3 décembre.
+
+    CHACUN PORTE SON CHIFFRE. Sans lui, ce serait la barre de gauche
+    une deuxième fois, et on ne recopie pas une navigation. Le chiffre
+    est ce qu'on venait voir : combien de RP attendent, combien de
+    pokémon, combien d'objets, où en est le Pokédex.
+
+    LES RP SONT LE SEUL QU'ON NE SAIT PAS ENCORE. Ils arrivent avec
+    l'onglet « Mes RP », plus tard que le reste ; `poserLeCompteDesRp`
+    le pose quand il tombe, et le tiret reste jusque-là. */
+function poserLesRaccourcis(doc: Document, c: Carnet, decor: Decor): void {
+  const dire = (nom: string, mot: string): void => {
+    const e = doc.querySelector(`[data-wm-carnet-raccourci-${nom}]`);
+    if (e !== null) e.textContent = mot;
+  };
+  dire("pokemon", String(c.pokemon.length));
+  dire("sac", String(c.sac.reduce((somme, l) => somme + l.quantite, 0)));
+  const dex = compteDuPokedex(pokedexAffiche(decor.pokedex, c.pokedex));
+  dire("dex", `${dex.croisees} / ${dex.enTout}`);
+}
+
+/** Le chiffre des RP, posé quand l'onglet « Mes RP » a chargé.
+ *
+ *  SÉPARÉ DU RESTE PARCE QUE SA DONNÉE L'EST : le carnet et la table
+ *  des RP sont deux appels, et le Dashboard s'affiche sans attendre le
+ *  second. */
+export function poserLeCompteDesRp(doc: Document, combien: number): void {
+  const e = doc.querySelector("[data-wm-carnet-raccourci-rp]");
+  if (e !== null) e.textContent = String(combien);
+}
+
+/* ── on t'a répondu ───────────────────────────────────────────────── */
+
+export interface GestesDesNouvelles {
+  /** Ranger une nouvelle — la croix de sa ligne. */
+  readonly ecarter: (clef: string) => void;
+  /** Ranger le bloc entier. */
+  readonly cacher: () => void;
+}
+
+/*  « un bloc de notif si quelqu'un a répondu a ma fiche de liens, à
+    mon rp. Et la possibilité de supprimer/cacher ça. » — 3 décembre.
+
+    RIEN À ANNONCER, PAS DE BLOC. Un cadre « aucune nouvelle » est une
+    nouvelle de plus à lire tous les jours, et il apprend à ne plus
+    regarder là — donc à rater la vraie.
+
+    LA LIGNE EST UN LIEN VERS LE MESSAGE, pas vers le sujet : on vient
+    lire ce qu'on vient d'écrire sous le nôtre. */
+export function poserLesNouvelles(
+  doc: Document,
+  nouvelles: readonly Nouvelle[],
+  gestes: GestesDesNouvelles,
+  montrerLeBloc = true,
+): void {
+  const bloc = doc.querySelector("[data-wm-carnet-nouvelles-bloc]");
+  const liste = doc.querySelector("[data-wm-carnet-nouvelles]");
+  if (!(bloc instanceof HTMLElement) || liste === null) return;
+
+  bloc.hidden = !montrerLeBloc || nouvelles.length === 0;
+
+  const dit = doc.querySelector("[data-wm-carnet-nouvelles-dit]");
+  if (dit !== null) dit.textContent = phraseDesNouvelles(nouvelles);
+
+  liste.replaceChildren(...nouvelles.map((n) => {
+    const li = el(doc, "li", "wm-carnet__nouvelle");
+    const lien = el(doc, "a", "wm-carnet__nouvelle-lien");
+    lien.setAttribute("href", n.adresse);
+    lien.append(
+      el(
+        doc,
+        "span",
+        "wm-carnet__nouvelle-quoi",
+        n.quoi === "fiche" ? "Fiche de liens" : "RP",
+      ),
+      el(doc, "span", "wm-carnet__nouvelle-titre", n.titre),
+      el(
+        doc,
+        "span",
+        "wm-carnet__nouvelle-qui",
+        n.quand === null ? n.qui : `${n.qui} · ${jour(n.quand)}`,
+      ),
+    );
+    const croix = el(doc, "button", "wm-carnet__nouvelle-croix", "×");
+    croix.setAttribute("type", "button");
+    //  LE NOM DU SUJET DANS L'ÉTIQUETTE : une page de dix croix
+    //  identiques ne se parcourt pas au lecteur d'écran.
+    croix.setAttribute("aria-label", `Écarter « ${n.titre} »`);
+    croix.addEventListener("click", () => gestes.ecarter(n.clef));
+    li.append(lien, croix);
+    return li;
+  }));
+
+  const cacher = doc.querySelector("[data-wm-carnet-nouvelles-cacher]");
+  if (cacher instanceof HTMLElement && cacher.dataset.wmBranche !== "oui") {
+    cacher.dataset.wmBranche = "oui";
+    cacher.addEventListener("click", () => {
+      bloc.hidden = true;
+      gestes.cacher();
+    });
+  }
 }
 
 /* ── Mon sac ──────────────────────────────────────────────────────── */
@@ -623,24 +732,30 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
   fiche.hidden = false;
   const zone = decor.zones.find((z) => z.forumId === k.espece.zone);
 
-  const titre = el(doc, "p", "wm-carnet__fiche-no", `N° ${k.espece.no} · Rhode`);
-  const nom = el(doc, "p", "wm-carnet__fiche-nom", k.espece.nom);
-  const types = el(doc, "div", "wm-carnet__fiche-types");
-  for (const t of k.espece.types) {
-    const p = el(doc, "span", `wm-type wm-type--${t}`, t.charAt(0).toUpperCase() + t.slice(1));
-    p.setAttribute("data-wm-type", t);
-    types.append(p);
-  }
+  const inconnue = k.etat === "inconnu";
 
-  const dl = el(doc, "dl");
+  //  ── UNE ESPÈCE JAMAIS CROISÉE NE DIT QUE SON NUMÉRO ──────────────
+  //
+  //  « Tant que je n'ai pas rencontré le pokémon, je n'ai que son
+  //  numéro et aucune autre info, pas même son nom et son image reste
+  //  en silhouette. » — 3 décembre.
+  //
+  //  LA FICHE DISAIT TOUT. La grille cachait bien le nom sous une
+  //  ombre, et le clic l'écrivait en gros juste à côté, avec ses
+  //  types. Les deux écrans ne tenaient pas la même règle, et c'est
+  //  celui qui en dit le plus qui gagne toujours.
+  const titre = el(doc, "p", "wm-carnet__fiche-no", `N° ${k.espece.no} · Rhode`);
+
+  const dl = el(doc, "dl", "wm-carnet__fiche-dl");
   const ligne = (mot: string, valeur: string) => {
     dl.append(el(doc, "dt", "", mot), el(doc, "dd", "", valeur));
   };
-  //  UNE ESPÈCE INCONNUE NE DIT NI SA ZONE NI SES NIVEAUX : ce serait
-  //  donner la réponse avant que le joueur l'ait croisée. Elle dit
-  //  seulement qu'il ne l'a pas encore vue.
-  if (k.etat === "inconnu") {
-    ligne("Pas encore", "croisée");
+  if (inconnue) {
+    //  « Soit tu fais une phrase normale. Soit tu mets : croisée : pas
+    //  encore. » — 3 décembre. C'était « Pas encore | croisée », qui
+    //  coupait la phrase entre les deux colonnes et ne se lisait dans
+    //  aucun sens.
+    ligne("Croisée", "pas encore");
   } else {
     ligne("Attrapés", k.fois === 0 ? "jamais" : `${k.fois} fois`);
     //  UNE ESPÈCE SANS ZONE NE DIT PAS « zone null ». Soixante-seize
@@ -653,33 +768,113 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
     } else {
       ligne("Où", zone?.nom ?? `zone ${k.espece.zone}`);
       ligne("Niveaux", `${k.espece.min} à ${k.espece.max}`);
+      //  ── « QUAND » DEVIENT « RENCONTRE » ───────────────────────────
+      //
+      //  « "Quand". ça ne sert à rien du coup ? » — 3 décembre.
+      //
+      //  SI, ET BEAUCOUP : la relève choisit la table de rencontre
+      //  avec l'heure LOCALE du joueur (`conditionDeLaZone`, migration
+      //  0009). Une espèce de nuit ne sort pas à midi. Ce qui ne
+      //  servait à rien, c'était le mot : « Quand : de nuit » se lit
+      //  comme une note d'ambiance.
       ligne(
-        "Quand",
-        k.espece.quand === "les deux" ? "de jour comme de nuit" : `de ${k.espece.quand}`,
+        "Rencontre",
+        k.espece.quand === "les deux"
+          ? "de jour comme de nuit"
+          : `seulement de ${k.espece.quand}`,
       );
     }
     if (k.croiseLe !== null) ligne("Première fois", jour(k.croiseLe));
   }
 
   const enfants: Node[] = [
-    sprite(doc, decor, k.espece.id, "wm-carnet__fiche-sprite"),
+    cadreDuPokedex(doc, decor, k),
     titre,
-    nom,
-    types,
-    dl,
   ];
-  if (k.etat !== "inconnu") {
-    const lien = el(doc, "a", "wm-carnet__ailleurs", "Le voir sur la carte");
-    //  L'ANNEXE DE LA RÉGION, ET SON ADRESSE DU JOUR. Elle pointait sur
-    //  l'ancienne page de la V1 `h9`, qui n'existe plus :
-    //  `h9` sert « Le staff » depuis le 4 novembre, et Forumactif ne
-    //  route que sur le numéro — le lien ne tombait donc pas en 404, il
-    //  menait simplement ailleurs. La règle 27 du garde-fou relit tous
-    //  les `/hN-` du dépôt contre `data/annexes.json`.
-    lien.href = `/h4-la-region-et-ses-zones#zone-${k.espece.zone}`;
+  if (!inconnue) {
+    enfants.push(el(doc, "p", "wm-carnet__fiche-nom", k.espece.nom));
+    const types = el(doc, "div", "wm-carnet__fiche-types");
+    for (const t of k.espece.types) {
+      const p = el(
+        doc,
+        "span",
+        `wm-type wm-type--${t}`,
+        t.charAt(0).toUpperCase() + t.slice(1),
+      );
+      p.setAttribute("data-wm-type", t);
+      types.append(p);
+    }
+    enfants.push(types);
+  }
+  enfants.push(dl);
+
+  //  ── OÙ LE TROUVER, ET PAS « LE VOIR SUR LA CARTE » ───────────────
+  //
+  //  « "le voir sur la carte" ça mène à nulle part de concret. à quoi
+  //  sert vraiment ce bouton ? » — 3 décembre. À rien : il menait à
+  //  l'annexe de la région avec un `#zone-9` au bout, et cette page
+  //  n'a aucune ancre de ce nom. On atterrissait en haut d'un mur de
+  //  texte.
+  //
+  //  LE FORUM DE LA ZONE EST LA RÉPONSE CONCRÈTE : c'est là qu'on
+  //  écrit pour chasser. « Chercher dans la Forêt Marécageuse » dit
+  //  ce qu'on y fera, et le lien y mène vraiment.
+  if (!inconnue && k.espece.zone !== null) {
+    const lien = el(
+      doc,
+      "a",
+      "wm-carnet__ailleurs",
+      `Chercher dans ${zone?.nom ?? "cette zone"}`,
+    );
+    lien.href = adresseDuForum(k.espece.zone);
     enfants.push(lien);
   }
   fiche.replaceChildren(...enfants);
+}
+
+/** Le grand portrait de la fiche, dans son cadre.
+ *
+ *  ── LE SPRITE DE LA GRILLE EST TROP PETIT POUR ÊTRE AGRANDI ────────
+ *
+ *  « comme l'image est bloquée, elle est pixellisée. Tu peux pas
+ *  utiliser directement le png et pas le gif bloqué sur une image ? »
+ *  — 3 décembre.
+ *
+ *  C'EST DÉJÀ UN PNG, et c'est bien là le problème : `sprites.py`
+ *  découpe la première image du gif d'Ultra-Soleil, qui fait quatre-
+ *  vingt-seize pixels de côté. Dans une case de grille, parfait ; dans
+ *  un portrait de cent soixante, chaque pixel en vaut presque trois.
+ *
+ *  L'ILLUSTRATION OFFICIELLE FAIT 475 PX, elle est dans le même dépôt
+ *  épinglé, et c'est une image fixe par nature — il n'y a rien à
+ *  figer. Elle n'existe que pour les espèces du dex national : les
+ *  quatre fossiles de Galar que nous avons inventés n'en ont pas, et
+ *  `onerror` rend alors le sprite de la grille.
+ *
+ *  UN `onerror` ICI, ALORS QUE LA GRILLE N'EN VEUT PAS. La règle de
+ *  `sprites.py` — « un repli coûterait une requête ratée et un
+ *  clignotement par vignette absente, chez chaque visiteur, à chaque
+ *  page » — vise NEUF CENT TRENTE-TROIS images posées d'un coup. Ici
+ *  il y en a UNE, après un clic, et seulement pour les quelques
+ *  espèces que nous avons inventées. */
+function cadreDuPokedex(doc: Document, decor: Decor, k: CaseDePokedex): HTMLElement {
+  const cadre = el(doc, "p", "wm-carnet__fiche-cadre");
+  const petit = sprite(doc, decor, k.espece.id, "wm-carnet__fiche-sprite");
+  cadre.append(petit);
+  //  UNE SILHOUETTE RESTE UNE SILHOUETTE : on ne va pas chercher une
+  //  illustration de 475 px pour la peindre en noir.
+  if (k.etat === "inconnu" || !(petit instanceof HTMLImageElement)) return cadre;
+  const grande = decor.sprites?.adresseEnGrand(k.espece.id) ?? null;
+  if (grande === null) return cadre;
+  petit.src = grande;
+  const repli = sprite(doc, decor, k.espece.id, "");
+  if (repli instanceof HTMLImageElement) {
+    const adresse = repli.src;
+    petit.addEventListener("error", () => {
+      if (petit.src !== adresse) petit.src = adresse;
+    }, { once: true });
+  }
+  return cadre;
 }
 
 export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {

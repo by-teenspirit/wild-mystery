@@ -127,6 +127,15 @@
                 `data-wm-etat`, et la classe ci-dessous est la poignée.  -->
           <nav aria-label="Les onglets du carnet" class="wm-carnet__onglets-pages">
             <ul class="wm-carnet__onglets">
+              <!--  ── LE DASHBOARD PASSE DEVANT ─────────────────────────
+                    « Affiche "mon jeu" comme premier onglet. On pourrait
+                    l'appeler Dashboard. » — 3 décembre. C'est l'onglet
+                    par défaut depuis le début ; il était cinquième dans
+                    la barre, donc on arrivait sur une page qui n'était
+                    nulle part dans la liste.  -->
+              <li><a class="wm-carnet__onglet" href="#mon-jeu" data-wm-carnet-onglet="mon-jeu">
+            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.4"/></svg>
+            <span class="wm-carnet__onglet-mot">Dashboard</span></a></li>
               <li><a class="wm-carnet__onglet" href="#mes-rp" data-wm-carnet-onglet="mes-rp">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.5 3.2h11v13.6H4.5Z"/><path d="M7.4 7h5.2M7.4 10h5.2M7.4 13h3.2"/></svg>
             <span class="wm-carnet__onglet-mot">Mes RP</span></a></li>
@@ -139,9 +148,6 @@
               <li><a class="wm-carnet__onglet" href="#mes-liens" data-wm-carnet-onglet="mes-liens">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.3 11.7 11.7 8.3"/><path d="M7.2 8.8 5.6 10.4a2.6 2.6 0 0 0 3.7 3.7l1.6-1.6" stroke-linecap="round"/><path d="M12.8 11.2l1.6-1.6a2.6 2.6 0 0 0-3.7-3.7L9.1 7.5" stroke-linecap="round"/></svg>
             <span class="wm-carnet__onglet-mot">Mes liens</span></a></li>
-              <li><a class="wm-carnet__onglet" href="#mon-jeu" data-wm-carnet-onglet="mon-jeu">
-            <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="7"/><path d="M3 10h14"/><circle cx="10" cy="10" r="2.4"/></svg>
-            <span class="wm-carnet__onglet-mot">Mon jeu</span></a></li>
               <li><a class="wm-carnet__onglet" href="#mes-boites" data-wm-carnet-onglet="mes-boites">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.2 6.4h13.6v10.2H3.2Z"/><path d="M3.2 6.4 5.4 3.4h9.2l2.2 3"/><path d="M8.2 9.6h3.6"/></svg>
             <span class="wm-carnet__onglet-mot">Mes boîtes</span></a></li>
@@ -486,13 +492,59 @@
           <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-jeu" hidden>
             <header class="wm-carnet__entete">
               <p class="wm-carnet__surtitre">Le carnet de bord</p>
-              <h1 class="wm-carnet__titre">Mon <b>jeu</b></h1>
+              <h1 class="wm-carnet__titre"><b>Dashboard</b></h1>
               <p class="wm-carnet__chapo">
             Tout ce que le serveur sait de toi, au même endroit, en lecture
             seule. Rien ne se modifie ici : ça bouge quand tu écris, quand tu
             clôtures une scène, quand tu passes à la boutique ou à la pension.
           </p>
             </header>
+
+            <!--  ── ON T'A RÉPONDU ───────────────────────────────────────
+
+                  « un bloc de notif si quelqu'un a répondu a ma fiche de
+                  liens, à mon rp. Et la possibilité de supprimer/cacher
+                  ça. » — 3 décembre.
+
+                  AUCUNE DONNÉE NOUVELLE : ce bloc lit les lignes que
+                  « Mes RP » charge déjà. La règle du carnet — un seul
+                  appel — ne bouge pas.
+
+                  CACHÉ PAR DÉFAUT, et il reste caché quand il n'y a rien :
+                  un cadre « aucune nouvelle » est une nouvelle de plus à
+                  lire tous les jours.
+                  ──────────────────────────────────────────────────────  -->
+            <div class="wm-carnet__bloc wm-carnet__nouvelles"
+              data-wm-carnet-nouvelles-bloc hidden>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">On t'a répondu</h2>
+                <button type="button" class="wm-carnet__ailleurs"
+                  data-wm-carnet-nouvelles-cacher>Cacher ce bloc</button>
+                <p class="wm-carnet__bloc-dit" data-wm-carnet-nouvelles-dit></p>
+              </div>
+              <ul class="wm-carnet__nouvelles-liste" data-wm-carnet-nouvelles></ul>
+            </div>
+
+            <!--  ── LES RACCOURCIS ───────────────────────────────────────
+
+                  « Et afficher peut-être un lien rapide vers les autres
+                  onglets » — 3 décembre.
+
+                  CHACUN PORTE SON CHIFFRE, sinon ce serait la barre de
+                  gauche une deuxième fois. Le chiffre est ce qu'on venait
+                  chercher : combien de RP attendent, combien de pokémon
+                  dans l'équipe, combien d'objets, où en est le Pokédex.
+                  ──────────────────────────────────────────────────────  -->
+            <nav class="wm-carnet__raccourcis" aria-label="Aller à un onglet">
+              <a class="wm-carnet__raccourci" href="#mes-rp">
+                <b data-wm-carnet-raccourci-rp>—</b><span>RP à moi</span></a>
+              <a class="wm-carnet__raccourci" href="#mes-boites">
+                <b data-wm-carnet-raccourci-pokemon>—</b><span>pokémon</span></a>
+              <a class="wm-carnet__raccourci" href="#mon-sac">
+                <b data-wm-carnet-raccourci-sac>—</b><span>objets</span></a>
+              <a class="wm-carnet__raccourci" href="#mon-pokedex">
+                <b data-wm-carnet-raccourci-dex>—</b><span>au Pokédex</span></a>
+            </nav>
 
             <div class="wm-carnet__bloc">
               <!--  ── L'AVATAR, LE NOM, LE GROUPE ─────────────────────────

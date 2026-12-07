@@ -38,19 +38,6 @@ const R = new URL("..", import.meta.url).pathname;
 const AU_DEX = JSON.parse(
   Deno.readTextFileSync(new URL("../data/pokedex-carnet.json", import.meta.url)),
 ).especes.length;
-//  L'ADRESSE DE L'ANNEXE DE LA RÉGION, LUE AU SOMMAIRE. Elle était
-//  écrite en dur ici et dans le module : le 4 novembre les pages du
-//  forum ont reculé d'un cran et `h9` est devenu « Le staff », sans
-//  qu'aucun 404 ne le dise — Forumactif ne route que sur le numéro.
-const ANNEXE_REGION = (() => {
-  const sommaire = JSON.parse(readFileSync(R + "data/annexes.json", "utf8"));
-  const e = sommaire.sections
-    .flatMap((s) => s.entrees)
-    .find((x) => x.slug === "la-region-et-ses-zones");
-  if (e?.adresse == null) throw new Error("l'annexe de la région n'a pas d'adresse");
-  return e.adresse;
-})();
-
 const ADRESSE = "https://mysteryinrhode.forumactif.com/h17-mon-carnet";
 const BASE = "https://by-teenspirit.github.io/wild-mystery/";
 
@@ -306,6 +293,41 @@ const CARNET = {
       fois: 1,
     },
   ],
+  //  ── CE QUI A REÇU UNE RÉPONSE (0109) ─────────────────────────────
+  //
+  //  La base a déjà écarté ce qu'elle savait écarter : un sujet où
+  //  personne n'a écrit, un RP rangé en pause. Ce qui descend ici est
+  //  donc ce que le bloc doit trier avec le pseudo du jour — y compris
+  //  le dernier, qui est de la personne elle-même.
+  reponses: [
+    {
+      sujetId: 1028,
+      titre: "La brume ne lève pas",
+      forumId: 12,
+      dernierLe: "2026-12-06T09:00:00Z",
+      dernierAuteur: "Erin Kavanagh",
+      dernierMessage: 15900,
+      etat: "en-cours",
+    },
+    {
+      sujetId: 1099,
+      titre: "Les liens d'Eliott",
+      forumId: 78,
+      dernierLe: "2026-12-07T09:00:00Z",
+      dernierAuteur: "Ekko",
+      dernierMessage: 15910,
+      etat: "solo",
+    },
+    {
+      sujetId: 1100,
+      titre: "Celui où j'ai écrit en dernier",
+      forumId: 12,
+      dernierLe: "2026-12-05T09:00:00Z",
+      dernierAuteur: "Eliott Vanner",
+      dernierMessage: 15920,
+      etat: "en-cours",
+    },
+  ],
   dernierJet: {
     messageId: 15001,
     sujetId: 976,
@@ -444,6 +466,9 @@ async function monter(
   const demandes = [];
   const jetonsVus = [];
   q.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  if (Deno.env.get("WM_CONSOLE") === "1") {
+    q.on("console", (m) => console.log("    console:", m.text().slice(0, 300)));
+  }
 
   await q.route("**/*", (route) => {
     const u = new URL(route.request().url());
@@ -3287,12 +3312,111 @@ const { q: p, appels } = await monter();
     JSON.stringify(vuEmbleme),
   );
 
+  //  « Affiche "mon jeu" comme premier onglet. On pourrait l'appeler
+  //  Dashboard. » — 3 décembre. La CLEF n'a pas changé — `#mon-jeu`
+  //  est dans le registre des collages et dans les liens que les gens
+  //  se sont envoyés —, le mot de la barre, oui.
   dire(
-    "le carnet s'ouvre d'un seul appel, sur « Mon jeu »",
-    vu.etat === "pret" && vu.nom === "Eliott Vanner" && vu.actif === "Mon jeu" &&
+    "le carnet s'ouvre d'un seul appel, sur le Dashboard",
+    vu.etat === "pret" && vu.nom === "Eliott Vanner" && vu.actif === "Dashboard" &&
       vu.barre.includes("1 240") && appels.length === 1 &&
       appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
     JSON.stringify({ ...vu, appels: appels.length }),
+  );
+}
+
+/*  ── LE BLOC « ON T'A RÉPONDU », ET LES RACCOURCIS ─────────────────
+
+    « Affiche "mon jeu" comme premier onglet. On pourrait l'appeler
+    Dashboard. Et afficher peut-être un lien rapide vers les autres
+    onglets, et un bloc de notif si quelqu'un a répondu a ma fiche de
+    liens, à mon rp. Et la possibilité de supprimer/cacher ça. »
+    — 3 décembre.
+
+    SANS UN APPEL DE PLUS, et c'est la moitié de l'affaire : les
+    lignes viennent de `carnet()` (0109). Le contrôle ci-dessus vient
+    de compter UN appel au chargement, et il compte toujours un.  */
+{
+  const vu = await p.evaluate(() => ({
+    visible: document.querySelector("[data-wm-carnet-nouvelles-bloc]")?.hidden === false,
+    dit: document.querySelector("[data-wm-carnet-nouvelles-dit]")?.textContent?.trim() ?? "",
+    lignes: [...document.querySelectorAll(".wm-carnet__nouvelle")].map((li) => ({
+      quoi: li.querySelector(".wm-carnet__nouvelle-quoi")?.textContent?.trim() ?? "",
+      titre: li.querySelector(".wm-carnet__nouvelle-titre")?.textContent?.trim() ?? "",
+      vers: li.querySelector("a")?.getAttribute("href") ?? "",
+    })),
+  }));
+  dire(
+    "le bloc annonce les deux réponses reçues, la plus récente en haut",
+    vu.visible && vu.lignes.length === 2 &&
+      vu.lignes[0].quoi === "Fiche de liens" && vu.lignes[0].titre === "Les liens d'Eliott" &&
+      vu.lignes[1].quoi === "RP" && vu.lignes[1].titre === "La brume ne lève pas" &&
+      vu.dit === "On t'a répondu : 1 RP et ta fiche de liens.",
+    JSON.stringify(vu),
+  );
+  //  CELUI QUE J'AI ÉCRIT MOI-MÊME N'EST PAS UNE RÉPONSE, et c'est le
+  //  seul tri que la base ne pouvait pas faire : `joueur.pseudo` est
+  //  le nom du jour de la liaison, jamais relu (13 novembre).
+  dire(
+    "et celui où c'est moi qui ai écrit en dernier n'y est pas",
+    vu.lignes.every((l) => !l.titre.includes("en dernier")),
+    JSON.stringify(vu.lignes.map((l) => l.titre)),
+  );
+  //  LE LIEN MÈNE AU MESSAGE, pas en haut du sujet : on vient lire ce
+  //  qu'on vient d'écrire sous le nôtre.
+  dire(
+    "chaque ligne mène au message, pas au sujet",
+    vu.lignes.every((l) => /#\d+$/.test(l.vers)),
+    JSON.stringify(vu.lignes.map((l) => l.vers)),
+  );
+
+  //  LA CROIX RANGE SA LIGNE, et seulement la sienne.
+  await p.click(".wm-carnet__nouvelle:first-child .wm-carnet__nouvelle-croix");
+  await p.waitForTimeout(80);
+  const apresLaCroix = await p.evaluate(() => ({
+    restantes: document.querySelectorAll(".wm-carnet__nouvelle").length,
+    visible: document.querySelector("[data-wm-carnet-nouvelles-bloc]")?.hidden === false,
+    range: localStorage.getItem("wm.notifs.ecartees") ?? "",
+  }));
+  dire(
+    "la croix range une seule nouvelle, et s'en souvient",
+    apresLaCroix.restantes === 1 && apresLaCroix.visible &&
+      apresLaCroix.range === "t1099#15910",
+    JSON.stringify(apresLaCroix),
+  );
+
+  //  « CACHER CE BLOC » ÉCARTE CE QU'IL MONTRE, et pas « ne plus jamais
+  //  montrer ce bloc » : la réponse suivante le rallume toute seule.
+  await p.click("[data-wm-carnet-nouvelles-cacher]");
+  await p.waitForTimeout(80);
+  const apresCacher = await p.evaluate(() => ({
+    visible: document.querySelector("[data-wm-carnet-nouvelles-bloc]")?.hidden === false,
+    range: localStorage.getItem("wm.notifs.ecartees") ?? "",
+  }));
+  dire(
+    "« Cacher ce bloc » écarte ce qu'il montre, sans l'éteindre pour toujours",
+    !apresCacher.visible && apresCacher.range.includes("t1028#15900"),
+    JSON.stringify(apresCacher),
+  );
+}
+
+{
+  //  LES RACCOURCIS PORTENT LEUR CHIFFRE. Sans lui, ce serait la barre
+  //  de gauche une deuxième fois, et on ne recopie pas une navigation.
+  const vu = await p.evaluate(() => ({
+    pokemon: document.querySelector("[data-wm-carnet-raccourci-pokemon]")?.textContent ?? "",
+    sac: document.querySelector("[data-wm-carnet-raccourci-sac]")?.textContent ?? "",
+    dex: document.querySelector("[data-wm-carnet-raccourci-dex]")?.textContent ?? "",
+    vers: [...document.querySelectorAll(".wm-carnet__raccourci")].map((a) =>
+      a.getAttribute("href")
+    ),
+  }));
+  dire(
+    "les quatre raccourcis mènent aux onglets et portent leur chiffre",
+    vu.vers.join(" ") === "#mes-rp #mes-boites #mon-sac #mon-pokedex" &&
+      vu.pokemon !== "—" && Number(vu.pokemon) > 0 &&
+      vu.sac !== "—" && Number(vu.sac) > 0 && /\d+ \/ \d+/.test(vu.dex),
+    JSON.stringify(vu),
   );
 }
 
@@ -3553,8 +3677,12 @@ const { q: p, appels } = await monter();
     décalage venu d'ailleurs.  */
 {
   const vu = await p.evaluate(() => {
+    //  LA TÊTE DU DRESSEUR, ET PAS LA PREMIÈRE DU PANNEAU : depuis
+    //  que le Dashboard annonce les réponses reçues (3 décembre), le
+    //  premier `.wm-carnet__bloc-tete` de la page est celui du bloc
+    //  des nouvelles. On nomme donc ce qu'on mesure.
     const tete = document.querySelector(
-      "[data-wm-carnet-page='mon-jeu'] .wm-carnet__bloc-tete",
+      "[data-wm-carnet-page='mon-jeu'] .wm-carnet__bloc-tete:has(.wm-carnet__dresseur)",
     );
     const gauche = tete?.querySelector(".wm-carnet__dresseur");
     const droite = tete?.querySelector(".wm-carnet__chiffres");
@@ -4005,11 +4133,18 @@ const { q: p, appels } = await monter();
       lien: f?.querySelector("a")?.getAttribute("href") ?? null,
     };
   });
+  //  ── LE LIEN MÈNE AU FORUM DE LA ZONE ────────────────────────────
+  //
+  //  « "le voir sur la carte" ça mène à nulle part de concret. à quoi
+  //  sert vraiment ce bouton ? » — 3 décembre. Il menait à l'annexe de
+  //  la région avec un `#zone-9` que cette page n'a jamais porté : on
+  //  atterrissait en haut d'un mur de texte. Le forum de la zone, lui,
+  //  est l'endroit où l'on écrit pour chasser.
   dire(
-    "cliquer une espèce attrapée ouvre sa fiche, avec son type nommé et le lien vers la carte",
+    "cliquer une espèce attrapée ouvre sa fiche, avec son type nommé et le lien vers sa zone",
     vu.ouverte && vu.nom !== "" && vu.types.length >= 1 && vu.types[0] !== "" &&
       vu.lignes.includes("Où") && vu.lignes.includes("Niveaux") &&
-      new RegExp(`^${ANNEXE_REGION}#zone-\\d+$`).test(vu.lien ?? ""),
+      /^\/f\d+-$/.test(vu.lien ?? ""),
     JSON.stringify(vu),
   );
 }
@@ -4029,12 +4164,29 @@ const { q: p, appels } = await monter();
     const f = document.querySelector("[data-wm-carnet-fiche]");
     return {
       lignes: [...(f?.querySelectorAll("dt") ?? [])].map((e) => e.textContent.trim()),
+      valeurs: [...(f?.querySelectorAll("dd") ?? [])].map((e) => e.textContent.trim()),
+      nom: f?.querySelector(".wm-carnet__fiche-nom")?.textContent?.trim() ?? "",
+      types: f?.querySelectorAll(".wm-type").length ?? 0,
+      no: f?.querySelector(".wm-carnet__fiche-no")?.textContent?.trim() ?? "",
       lien: f?.querySelector("a") !== null && f?.querySelector("a") !== undefined,
     };
   });
   dire(
     "une espèce pas encore croisée ne livre ni sa zone ni ses niveaux",
     !vu.lignes.includes("Où") && !vu.lignes.includes("Niveaux") && vu.lien === false,
+    JSON.stringify(vu),
+  );
+  //  ── ELLE NE LIVRE PAS SON NOM NON PLUS ──────────────────────────
+  //
+  //  « Tant que je n'ai pas rencontré le pokémon, je n'ai que son
+  //  numéro et aucune autre info, pas même son nom et son image reste
+  //  en silhouette. » — 3 décembre. La grille cachait le nom sous une
+  //  ombre et la fiche l'écrivait en gros juste à côté : des deux
+  //  écrans, c'est celui qui en dit le plus qui gagne.
+  dire(
+    "ni son nom, ni ses types — et elle dit « Croisée : pas encore »",
+    vu.nom === "" && vu.types === 0 && vu.no !== "" &&
+      vu.lignes.join("|") === "Croisée" && vu.valeurs.join("|") === "pas encore",
     JSON.stringify(vu),
   );
 }
