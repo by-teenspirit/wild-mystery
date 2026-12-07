@@ -22735,6 +22735,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
 }
 
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dl::after {
+  display: none;
+}
+
 #modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt {
   flex: 0 0 34%;
   max-width: 220px;
@@ -27833,7 +27837,13 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .panel.login-tabbed .login-body > form {
+  width: 100%;
   max-width: 640px;
+  flex: 0 0 auto;
+}
+
+#modernbb fieldset.fld_connexion {
+  width: 100%;
 }
 
 #modernbb .panel.login-tabbed + .panel {
@@ -27913,6 +27923,11 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   min-height: var(--wm-cible-tactile, 44px);
 }
 
+#modernbb .fld_connexion .password-container {
+  display: block;
+  width: 100%;
+}
+
 #modernbb .password-container:has(> .inputbox) {
   position: relative;
   display: block;
@@ -27950,11 +27965,14 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .login-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 #modernbb .social_btn {
   display: flex;
   width: 100%;
+  max-width: 640px;
   flex-direction: column;
   align-items: center;
   margin-top: var(--wm-espace-18, 18px);

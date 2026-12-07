@@ -129,9 +129,35 @@
     moins que les 420 de la 26. Le champ remplit donc sa colonne, son
     bord droit EST le bord droit de la ligne, et le lien se range
     dessous sans qu'on ait à recopier un seul des nombres de la 26.
-    Celle-ci peut changer son plafond ; celle-ci suivra. */
+    Celle-ci peut changer son plafond ; celle-ci suivra.
+
+    ── CE CALCUL N'AVAIT JAMAIS EU LIEU ───────────────────────────────
+
+    Relevé le 7 décembre sur la page servie : le formulaire faisait
+    300 px dans une carte de 760, et le `max-width` ci-dessous ne
+    servait à rien — il PLAFONNE une largeur, il n'en donne pas.
+
+    Forumactif met `.login-body` en flex-colonne avec
+    `align-items: flex-start` : un formulaire sans largeur s'y réduit
+    donc à son contenu, et toute la mise en page de cette feuille se
+    jouait dans 300 px collés au bord gauche. C'est le défaut que
+    « il manque encore l'amélioration de cette page » désignait.
+
+    `width: 100%` DONNE LA LARGEUR, le `max-width` la borne, et
+    `align-items: center` (§ 4) remet la colonne au milieu de la
+    carte. Les trois vont ensemble. */
 #modernbb .panel.login-tabbed .login-body > form {
+  width: 100%;
   max-width: 640px;
+  flex: 0 0 auto;
+}
+
+/*  ET LE `fieldset` NE SUIT PAS SON FORMULAIRE. Mesuré le même jour :
+    le formulaire passé à 640, il restait à 300. ModernBB lui donne
+    une largeur à lui, que `max-width: 100%` ne borne que vers le
+    haut. */
+#modernbb fieldset.fld_connexion {
+  width: 100%;
 }
 
 /*  Les deux cartes de la connexion se suivent, elles ne se touchent
@@ -253,6 +279,15 @@
     `.password-container` EST IMBRIQUÉ DEUX FOIS dans la page servie —
     relevé, pas supposé. On vise le plus profond, celui qui contient
     vraiment le champ. */
+/*  LES DEUX, PAS SEULEMENT CELUI DU DEDANS. Forumactif les sert en
+    `inline-flex` : celui du dehors se réduisait à son contenu, et le
+    champ du mot de passe faisait 201 px là où celui du pseudo en
+    faisait 406. Mesuré le 7 décembre. */
+#modernbb .fld_connexion .password-container {
+  display: block;
+  width: 100%;
+}
+
 #modernbb .password-container:has(> .inputbox) {
   position: relative;
   display: block;
@@ -310,14 +345,25 @@
     Sous le formulaire, centré, derrière un « Ou » qui barre la
     largeur : c'est la place que ce bouton a partout ailleurs, et
     elle dit l'ordre — le formulaire d'abord. */
+/*  LES TROIS DÉCLARATIONS DE FORUMACTIF QU'ON REPREND ICI.
+    `flex-wrap: wrap` ferait repartir le bloc social en deuxième
+    colonne le jour où la carte grandit, et `align-items: flex-start`
+    est ce qui réduisait le formulaire à 300 px (§ 1). */
 #modernbb .login-body {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 #modernbb .social_btn {
   display: flex;
   width: 100%;
+  /*  LA MÊME COLONNE QUE LE FORMULAIRE. Sans ce plafond, le « Ou »
+      barrait les 710 px de la carte pendant que le formulaire en
+      faisait 640 : deux largeurs dans une carte, et un trait qui
+      dépasse des champs qu'il sépare. */
+  max-width: 640px;
   flex-direction: column;
   align-items: center;
   margin-top: var(--wm-espace-18, 18px);

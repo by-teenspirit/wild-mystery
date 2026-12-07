@@ -185,6 +185,23 @@
   gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
 }
 
+/*  LE POINT DE 2007. ModernBB termine chaque `dl` de formulaire par
+    `dl::after { content: "." }` — le vieux correctif de flottants, un
+    vrai point typographique qu'on cachait jadis en hauteur nulle.
+
+    EN FLEX, UN PSEUDO-ÉLÉMENT EST UN ÉLÉMENT DE PLUS. Celui-ci mesure
+    3,43 px, et il prend en plus une gouttière de 16 : dix-neuf pixels
+    volés à la colonne des champs, sur chaque ligne où il tombe.
+
+    MESURÉ LE 7 DÉCEMBRE sur `/login`, et c'est ce qui explique le
+    reste : le champ du pseudo faisait 387 px quand celui du mot de
+    passe — dont la `dl` a un troisième `dd` qui renvoie le point à la
+    ligne — en faisait 406. Deux champs l'un sous l'autre, décalés de
+    dix-neuf pixels, sans qu'aucune règle d'ici ne le demande. */
+#modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dl::after {
+  display: none;
+}
+
 #modernbb :is(.ucp-main, .fld_connexion, form[name="searchform"]) dt {
   flex: 0 0 34%;
   /*  MAIS JAMAIS PLUS DE 220 px. Trente-quatre pour cent, c'est bon

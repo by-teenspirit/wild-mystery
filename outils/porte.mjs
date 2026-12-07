@@ -166,8 +166,42 @@ const REGISTER = `
   </div></div>
 </form>`;
 
-const page = (corps) => `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+/*  ── CE QUE FORUMACTIF POSE AVANT NOUS ─────────────────────────────
+//
+//  LE BANC MENTAIT, ET IL A MENTI HUIT JOURS. Il ne servait que nos
+//  deux feuilles : la page qu'il mesurait n'était pas celle que
+//  Callista voit, et tout ce que cette section rétablit est ce qui
+//  manquait pour que le défaut du 7 décembre apparaisse ici.
+//
+//  RELEVÉ LE 7 DÉCEMBRE sur `/login`, dans le navigateur, en lisant
+//  les valeurs CALCULÉES — les feuilles de Forumactif sont servies
+//  depuis un autre domaine et leur texte n'est pas lisible. Ce qui
+//  suit n'est donc pas leur code : c'est ce que leur code produit,
+//  et c'est ce qui compte pour une mise en page.
+//
+//  CES QUATRE-LÀ ET PAS D'AUTRES, parce que ce sont celles qui
+//  gagnaient contre nous :
+//
+//    1. `.login-body` en flex-colonne qui ne s'étire pas — le
+//       formulaire tombait à 300 px dans une carte de 760 ;
+//    2. le `fieldset` qui ne suit pas son formulaire ;
+//    3. la double `.password-container` en `inline-flex` — le champ
+//       du mot de passe à 201 px sous celui du pseudo à 406 ;
+//    4. le point de 2007 en fin de `dl`, qui est un élément de flex
+//       de plus et vole dix-neuf pixels à la colonne des champs.
+*/
+const FORUMACTIF = `
+.login-body { display: flex; flex-direction: column; flex-wrap: wrap; align-items: flex-start; }
+.login-body > form { flex: 0 1 360px; }
+fieldset.fields1 { width: 300px; max-width: 100%; }
+.password-container { display: inline-flex; }
+dl::after { content: "."; display: block; }
+`;
+
+const page = (corps) =>
+  `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <title>La porte</title>
+<style>${FORUMACTIF}</style>
 <link rel="stylesheet" href="/jetons.css"><link rel="stylesheet" href="/wild-mystery.css">
 </head><body id="modernbb"><div id="container"><div id="main-content">
 ${corps}
@@ -205,7 +239,8 @@ await p.route("**/*", (r) => {
   if (/\.svg$/.test(u)) {
     return r.fulfill({
       contentType: "image/svg+xml",
-      body: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#6e5749"/></svg>',
+      body:
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#6e5749"/></svg>',
     });
   }
   return r.fulfill({ status: 404, body: "" });
@@ -260,6 +295,31 @@ await p.goto("https://exemple.test/login", { waitUntil: "load" });
     "le champ remplit sa colonne, et vaut la moitié de la carte",
     champ.l === dd.l && champ.l >= carte.l / 2,
     { champ: champ.l, dd: dd.l, carte: carte.l },
+  );
+
+  //  ── LE DÉFAUT DU 7 DÉCEMBRE ────────────────────────────────────
+  //
+  //  « il manque encore l'amélioration de cette page ». Le formulaire
+  //  faisait 300 px dans une carte de 760, collé au bord gauche : les
+  //  quatre cinquièmes de la carte étaient vides. Le `max-width: 640`
+  //  de la feuille 41 ne pouvait rien — il plafonne une largeur, il
+  //  n'en donne pas, et `align-items: flex-start` ne la donnait pas.
+  const formulaire = await boite("#panel-password");
+  ok(
+    "le formulaire occupe vraiment sa colonne, et elle est centrée",
+    formulaire.l >= carte.l * 0.8 &&
+      Math.abs(formulaire.x - (carte.x + (carte.l - formulaire.l) / 2)) <= 2,
+    { formulaire, carte },
+  );
+
+  //  LES DEUX CHAMPS SE SUPERPOSENT. 406 et 201 avant : le pseudo
+  //  perdait dix-neuf pixels au point de 2007, le mot de passe en
+  //  perdait deux cents à sa `.password-container` en `inline-flex`.
+  const motDePasse = await boite("#password");
+  ok(
+    "le pseudo et le mot de passe ont la même largeur, au pixel",
+    Math.abs(champ.l - motDePasse.l) <= 1 && Math.abs(champ.x - motDePasse.x) <= 1,
+    { pseudo: champ, motDePasse },
   );
   //  SUR LA MÊME LIGNE, PAS AU MÊME `y` : la feuille 26 aligne la
   //  `dl` sur la LIGNE DE BASE, donc l'étiquette de 13 px tombe
@@ -316,16 +376,19 @@ await p.goto("https://exemple.test/login", { waitUntil: "load" });
     social.y > bouton.y + bouton.h,
     { social: social.y, bouton: bouton.y + bouton.h },
   );
+  //  SUR LA MÊME COLONNE QUE LE FORMULAIRE, et pas sur toute la
+  //  carte : un trait qui dépasse des champs qu'il sépare donne deux
+  //  largeurs à une carte qui n'en a qu'une.
   ok(
-    "et il tient toute la largeur de la carte",
-    Math.abs(social.l - (carte.l - 48)) <= 2,
-    { social: social.l, carte: carte.l },
+    "et le « Ou » barre la colonne du formulaire, bord à bord",
+    Math.abs(social.l - formulaire.l) <= 2 && Math.abs(social.x - formulaire.x) <= 2,
+    { social, formulaire },
   );
   ok("le bouton de connexion est une cible de 44 px", bouton.h >= 44, bouton);
   //  LA CASE ET LE BOUTON SOUS LE CHAMP, pas sous l'étiquette : leurs
   //  `dl` n'ont pas de `dt`, et le flex les collait au bord gauche.
-  const auto = await boite('#panel-password dd:has(> label)');
-  const ligneBouton = await boite('#panel-password dd:has(> .button1)');
+  const auto = await boite("#panel-password dd:has(> label)");
+  const ligneBouton = await boite("#panel-password dd:has(> .button1)");
   ok(
     "la case et le bouton se rangent sous les champs, pas sous les étiquettes",
     Math.abs(auto.x - dd.x) <= 2 && Math.abs(ligneBouton.x - dd.x) <= 2,
@@ -335,7 +398,11 @@ await p.goto("https://exemple.test/login", { waitUntil: "load" });
   //  LE FORMULAIRE CACHÉ reste caché : une règle d'affichage posée
   //  sur `.login-body` ou sur les `dl` pourrait le rallumer.
   const magique = await boite("#panel-magic");
-  ok("le formulaire « lien par e-mail » reste caché", magique.display === "none", magique.display);
+  ok(
+    "le formulaire « lien par e-mail » reste caché",
+    magique.display === "none",
+    magique.display,
+  );
 
   //  ModernBB peint tout `fieldset` comme un groupe de champs : son
   //  filet dessinait une boîte dans la carte.
@@ -448,7 +515,10 @@ if (Deno.args.includes("--photo")) {
   for (const nom of ["login", "register"]) {
     await p.goto(`https://exemple.test/${nom}`, { waitUntil: "load" });
     for (const theme of ["clair", "sombre"]) {
-      await p.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);
+      await p.evaluate(
+        (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+        theme,
+      );
       await p.waitForTimeout(80);
       await p.screenshot({ path: `${R}apercu-porte-${nom}-${theme}.png`, fullPage: true });
       console.log(`photo : apercu-porte-${nom}-${theme}.png`);
@@ -457,6 +527,8 @@ if (Deno.args.includes("--photo")) {
 }
 
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 for (const s of soucis) console.log("  · " + s);
 if (soucis.length > 0) Deno.exit(1);
