@@ -49,6 +49,7 @@
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
 import {
+  type ActionsDAttaque,
   type Decor,
   direLeSouci,
   poserLaBarre,
@@ -108,6 +109,7 @@ import {
 } from "../src/navigateur/notifications.ts";
 import { avecLePseudoDuForum, type Carnet } from "../src/navigateur/carnet.ts";
 import { lireLesEvolutions } from "../src/navigateur/evolutions.ts";
+import { ctDepuis, objetsDesCt } from "../src/navigateur/ct-du-sac.ts";
 import {
   demandeurDuNavigateur,
   profilQuiRegarde,
@@ -339,19 +341,29 @@ async function lire(nom: string): Promise<unknown> {
 }
 
 async function decorDuCarnet(): Promise<Decor> {
-  const [especes, objets, arenes, dex, groupes, couverture, evolutions] = await Promise.all([
-    lire("especes.json"),
-    lire("objets.json"),
-    lire("arenes.json"),
-    lire("pokedex-carnet.json"),
-    lire("groupes.json"),
-    lire("sprites-couverture.json"),
-    //  QUI PEUT ÉVOLUER. Le fichier est lu ICI, dans le navigateur,
-    //  comme la 0073 le disait déjà : aucune table ne le porte, et le
-    //  dupliquer en base ferait deux vérités à tenir d'accord. Une
-    //  lecture ratée ne coûte que les deux blocs d'agrément.
-    lire("evolutions.json"),
-  ]);
+  const [especes, objets, ct, arenes, dex, groupes, couverture, evolutions] = await Promise
+    .all([
+      lire("especes.json"),
+      lire("objets.json"),
+      //  ── LES CENT CT NE SONT PAS DANS `objets.json` ──────────────
+      //
+      //  Elles vivent dans `ct.json`, avec leur capacité, leur type et
+      //  leur puissance, parce que la boutique spéciale en a besoin.
+      //  Le sac, lui, ne savait pas les nommer : une CT achetée
+      //  tombait dans « Pas encore au catalogue », avec son numéro
+      //  d'objet pour tout nom. Mesuré le 3 décembre, sur un sac qui
+      //  en contenait trois.
+      lire("ct.json"),
+      lire("arenes.json"),
+      lire("pokedex-carnet.json"),
+      lire("groupes.json"),
+      lire("sprites-couverture.json"),
+      //  QUI PEUT ÉVOLUER. Le fichier est lu ICI, dans le navigateur,
+      //  comme la 0073 le disait déjà : aucune table ne le porte, et le
+      //  dupliquer en base ferait deux vérités à tenir d'accord. Une
+      //  lecture ratée ne coûte que les deux blocs d'agrément.
+      lire("evolutions.json"),
+    ]);
   const liste = (d: unknown, clef: string): unknown[] => {
     if (typeof d !== "object" || d === null) return [];
     const v = (d as Record<string, unknown>)[clef];
@@ -359,7 +371,12 @@ async function decorDuCarnet(): Promise<Decor> {
   };
   return {
     especes: especesDepuis(especes),
-    objets: liste(objets, "objets") as Decor["objets"],
+    //  LES DEUX CATALOGUES BOUT À BOUT. `sacRange` range par famille,
+    //  et les CT ont la leur depuis aujourd'hui.
+    objets: [
+      ...liste(objets, "objets") as Decor["objets"],
+      ...objetsDesCt(ctDepuis(ct)),
+    ],
     arenes: liste(arenes, "arenes") as Decor["arenes"],
     pokedex: liste(dex, "especes") as Decor["pokedex"],
     zones: liste(dex, "zones") as Decor["zones"],
@@ -865,7 +882,55 @@ async function ouvrirLeCarnet(): Promise<void> {
       }
       return true;
     });
-    poserMonSac(document, carnet, decor);
+    //  ── CE QUE LES DEUX ÉCRANS SAVENT DEMANDER ──────────────────
+    //
+    //  « Mes boîtes » part du Pokémon — « qu'est-ce qu'il peut
+    //  apprendre ? » — et « Mon sac » part de l'objet — « qui peut
+    //  apprendre cette CT ? ». C'est la même question par les deux
+    //  bouts, donc les mêmes trois appels.
+    //
+    //  TROIS APPELS, ET ILS PASSENT TOUS PAR LE JETON : `ranger` est
+    //  déjà comme ça, et `utiliser_une_ct` comme `apprendre_une_
+    //  capacite` sont ouvertes à `authenticated`, pas à la clé
+    //  publiable. Un carnet ouvert sans session ne peut donc rien
+    //  écrire, et c'est la base qui le dit, pas l'écran.
+    const attaques: ActionsDAttaque = {
+      utiliserUneCt: async (pokemonId, numero) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "utiliser_une_ct", {
+          pokemonId,
+          numero,
+        }).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : la CT a été refusée —", r?.status);
+          return null;
+        }
+        return await r.json().catch(() => null);
+      },
+      apprendre: async (pokemonId, capaciteId, position) => {
+        const r = await appelerAvecLeJeton(
+          config,
+          laissez.jeton,
+          "apprendre_une_capacite",
+          { pokemonId, capaciteId, position },
+        ).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : l'apprentissage a été refusé —", r?.status);
+          return false;
+        }
+        const dit = await r.json().catch(() => null);
+        return dit !== null && dit.appris === true;
+      },
+      //  ON RELIT LE CARNET ENTIER après une écriture : la CT a
+      //  quitté le sac, la capacité a changé de liste, et peut-être
+      //  qu'une autre case s'est libérée. Reconstituer tout ça dans
+      //  l'écran, c'est réécrire la base de tête.
+      relire: async () => {
+        const neuf = await lireLeCarnet(config, laissez.jeton, compte.id);
+        if (neuf === null || neuf === "panne") return null;
+        return avecLePseudoDuForum(neuf, compte);
+      },
+    };
+    poserMonSac(document, carnet, decor, attaques);
     poserMonPokedex(document, carnet, decor);
     //  ── LE BLOC « ON T'A RÉPONDU », DÈS L'ARRIVÉE ─────────────────
     //
@@ -901,49 +966,10 @@ async function ouvrirLeCarnet(): Promise<void> {
         }
         return true;
       },
-      //  ── LES ATTAQUES (0090, 0091) ───────────────────────────────
-      //
-      //  TROIS APPELS, ET ILS PASSENT TOUS PAR LE JETON : `ranger` est
-      //  déjà comme ça, et `utiliser_une_ct` comme `apprendre_une_
-      //  capacite` sont ouvertes à `authenticated`, pas à la clé
-      //  publiable. Un carnet ouvert sans session ne peut donc rien
-      //  écrire, et c'est la base qui le dit, pas l'écran.
-      {
-        utiliserUneCt: async (pokemonId, numero) => {
-          const r = await appelerAvecLeJeton(config, laissez.jeton, "utiliser_une_ct", {
-            pokemonId,
-            numero,
-          }).catch(() => null);
-          if (r === null || !r.ok) {
-            console.error("wm/carnet : la CT a été refusée —", r?.status);
-            return null;
-          }
-          return await r.json().catch(() => null);
-        },
-        apprendre: async (pokemonId, capaciteId, position) => {
-          const r = await appelerAvecLeJeton(
-            config,
-            laissez.jeton,
-            "apprendre_une_capacite",
-            { pokemonId, capaciteId, position },
-          ).catch(() => null);
-          if (r === null || !r.ok) {
-            console.error("wm/carnet : l'apprentissage a été refusé —", r?.status);
-            return false;
-          }
-          const dit = await r.json().catch(() => null);
-          return dit !== null && dit.appris === true;
-        },
-        //  ON RELIT LE CARNET ENTIER après une écriture : la CT a
-        //  quitté le sac, la capacité a changé de liste, et peut-être
-        //  qu'une autre case s'est libérée. Reconstituer tout ça dans
-        //  l'écran, c'est réécrire la base de tête.
-        relire: async () => {
-          const neuf = await lireLeCarnet(config, laissez.jeton, compte.id);
-          if (neuf === null || neuf === "panne") return null;
-          return avecLePseudoDuForum(neuf, compte);
-        },
-      },
+      //  LES MÊMES TROIS APPELS QUE LE SAC (0090, 0091) : « Mes
+      //  boîtes » part du Pokémon, « Mon sac » part de l'objet, et
+      //  c'est la même question par les deux bouts.
+      attaques,
     );
     //  ÉCRIRE SE MONTE APRÈS LE DESSIN, et son échec ne doit pas
     //  emporter le carnet : un onglet qui ne se branche pas est un

@@ -277,6 +277,16 @@ const CARNET = {
     { objetId: 990001, quantite: 4 },
     { objetId: 990002, quantite: 5 },
     { objetId: 990020, quantite: 3 },
+    //  ── UNE CT DANS LE SAC (3 décembre) ──────────────────────────
+    //
+    //  992002, c'est la CT02 : 992000 + le numéro. Elle est dans les
+    //  `ctPossibles` de p1 plus haut, donc la fiche doit proposer de
+    //  la lui apprendre.
+    //
+    //  ET ELLE N'EST PAS DANS `objets.json` : son nom vient de
+    //  `ct.json`, que le carnet lit depuis aujourd'hui. Sans ça elle
+    //  tombait dans « Pas encore au catalogue », sous son numéro.
+    { objetId: 992002, quantite: 1 },
   ],
   pokedex: [
     {
@@ -3944,18 +3954,123 @@ const { q: p, appels } = await monter();
   const vu = await p.evaluate(() => ({
     familles: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__famille")]
       .map((e) => e.textContent.trim()),
-    objets: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__objet")]
-      .map((e) => e.querySelector(".wm-carnet__objet-nom")?.textContent?.trim() ?? ""),
-    quantites: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__quantite")]
+    //  LE NOM EST DANS L'ÉTIQUETTE : un carré ne porte qu'une image et
+    //  un chiffre, et c'est précisément ce qu'on vérifie.
+    objets: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")]
+      .map((e) => e.getAttribute("aria-label") ?? ""),
+    quantites: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-combien")]
       .map((e) => e.textContent.trim()),
+    //  LA FICHE EST FERMÉE TANT QU'ON N'A RIEN CHOISI : un panneau
+    //  vide à droite d'une grille se lit comme une panne.
+    ficheFermee: document.querySelector("[data-wm-carnet-sac-fiche]")?.hidden === true,
   }));
   dire(
-    "le sac est rangé par famille, et une famille vide ne sort pas",
-    vu.familles.length === 2 && vu.familles[0] === "Pour attraper" &&
-      vu.familles[1] === "Pour soigner" && vu.objets.length === 3 &&
-      vu.objets.includes("Poké Ball") && vu.quantites.includes("× 4"),
+    "le sac est une grille de carrés rangée par poche, le nombre en bas à droite",
+    vu.familles.length === 3 && vu.familles[0] === "Pour attraper" &&
+      vu.familles[1] === "Pour soigner" && vu.familles[2] === "Les CT" &&
+      vu.objets.length === 4 &&
+      vu.objets.some((l) => l.startsWith("Poké Ball, 4 en stock")) &&
+      vu.quantites.includes("4") && vu.ficheFermee,
     JSON.stringify(vu),
   );
+
+  //  ── LA CT A UN NOM, ET ELLE N'EST PAS DANS `objets.json` ────────
+  //
+  //  Les cent CT vivent dans `ct.json`, avec leur capacité et leur
+  //  type, parce que la boutique spéciale en a besoin. Le sac ne
+  //  savait pas les nommer : une CT achetée tombait dans « Pas encore
+  //  au catalogue », avec son numéro d'objet pour tout nom.
+  dire(
+    "une CT du sac porte son nom, pas son numéro d'objet",
+    vu.objets.some((l) => l.startsWith("CT02 — Jackpot, 1 en stock")) &&
+      !vu.familles.includes("Pas encore au catalogue"),
+    JSON.stringify(vu.objets),
+  );
+
+  //  ── CLIQUER UN CARRÉ OUVRE SA FICHE ─────────────────────────────
+  //
+  //  « A droite, les infos de l'objet, une petite description, son
+  //  image en plus grand. » — 3 décembre.
+  await p.click("[data-wm-carnet-sac] .wm-carnet__case-objet");
+  await p.waitForTimeout(80);
+  const ouverte = await p.evaluate(() => {
+    const f = document.querySelector("[data-wm-carnet-sac-fiche]");
+    return {
+      visible: f?.hidden === false,
+      poche: f?.querySelector(".wm-carnet__sac-poche")?.textContent?.trim() ?? "",
+      nom: f?.querySelector(".wm-carnet__sac-nom")?.textContent?.trim() ?? "",
+      combien: f?.querySelector(".wm-carnet__sac-combien")?.textContent?.trim() ?? "",
+      grande: f?.querySelector(".wm-carnet__sac-grande") !== null,
+      choisi: document.querySelectorAll(
+        "[data-wm-carnet-sac] .wm-carnet__case-objet[aria-pressed='true']",
+      ).length,
+    };
+  });
+  dire(
+    "cliquer un carré ouvre la fiche de l'objet, avec son image en grand",
+    ouverte.visible && ouverte.poche === "Pour attraper" && ouverte.nom !== "" &&
+      /^Tu en as \d+\.$/.test(ouverte.combien) && ouverte.grande &&
+      ouverte.choisi === 1,
+    JSON.stringify(ouverte),
+  );
+}
+
+{
+  /*  ── LA CT S'APPREND DEPUIS LE SAC ───────────────────────────────
+
+      « Si c'est une CT, permettre de l'apprendre à l'un de nos
+      pokémons : lequel, pour remplacer quelle attaque ? » — 3 décembre.
+
+      LE GESTE EXISTAIT CÔTÉ POKÉMON depuis la 0090, dans « Mes
+      boîtes ». Ici il part de l'objet, ce qui est l'autre moitié de la
+      même question — et il passe par les mêmes deux fonctions, jamais
+      par une écriture sur `pokemon_capacite`.  */
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mon-sac"]');
+  await q.waitForTimeout(250);
+  const trouvee = await q.evaluate(() => {
+    const b = [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")]
+      .find((x) => (x.getAttribute("aria-label") ?? "").startsWith("CT02"));
+    if (b === undefined) return false;
+    b.click();
+    return true;
+  });
+  await q.waitForTimeout(100);
+  const fiche = await q.evaluate(() => {
+    const f = document.querySelector("[data-wm-carnet-sac-fiche]");
+    return {
+      titres: [...(f?.querySelectorAll(".wm-carnet__sac-titre") ?? [])].map((e) =>
+        e.textContent.trim()
+      ),
+      qui: [...(f?.querySelectorAll(".wm-carnet__sac-choix button") ?? [])].map((e) =>
+        e.textContent.trim()
+      ),
+      dit: [...(f?.querySelectorAll(".wm-carnet__sac-dit") ?? [])].map((e) =>
+        e.textContent.trim()
+      ),
+    };
+  });
+  dire(
+    "la fiche d'une CT dit qui peut l'apprendre, et qu'elle se consomme",
+    trouvee && fiche.titres.includes("Qui peut l'apprendre") &&
+      fiche.qui.includes("Onix") &&
+      fiche.dit.includes("Une CT se consomme en l'utilisant."),
+    JSON.stringify(fiche),
+  );
+
+  //  LE CLIC PASSE PAR `utiliser_une_ct`, AVEC LE NUMÉRO DE LA CT et
+  //  l'identifiant du Pokémon choisi. Le décor répond `A_CHOISIR` :
+  //  les quatre cases sont prises, et c'est au joueur de dire laquelle
+  //  il oublie — la 0087 refuse de le faire à sa place.
+  await q.click(".wm-carnet__sac-choix button");
+  await q.waitForTimeout(400);
+  const appel = appels.find((a) => a.ou === "utiliser_une_ct");
+  dire(
+    "cliquer un Pokémon appelle la fonction avec le numéro de la CT",
+    appel?.corps?.p?.numero === 2 && appel?.corps?.p?.pokemonId === "p1",
+    JSON.stringify(appel?.corps?.p ?? null),
+  );
+  await q.close();
 }
 
 {
@@ -7315,38 +7430,71 @@ console.log("\n── prêts à évoluer ──");
   );
 
   //  ── LE SAC, LA PIERRE EN MAIN ───────────────────────────────────
+  //
+  //  « Les pokémons que l'on peut évoluer par pierre, ça affiche dans
+  //  le sac, QUAND ON VEUT L'UTILISER, quels pokémons sont aptes. »
+  //  — 3 décembre. La réponse est donc dans la fiche, après le clic,
+  //  et plus sous chaque ligne : trente objets qui disent chacun qui
+  //  peut s'en servir, c'est trente réponses à une question qu'on n'a
+  //  pas posée.
   await q.click('[data-wm-carnet-onglet="mon-sac"]');
   await q.waitForTimeout(250);
-  const sac = await q.evaluate(() =>
-    [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__objet")].map((li) => ({
-      nom: li.querySelector(".wm-carnet__objet-nom")?.textContent?.trim() ?? "",
-      aptes: li.querySelector(".wm-carnet__objet-aptes")?.textContent?.trim() ?? null,
-      aucun: li.querySelector(".wm-carnet__objet-aptes--aucun") !== null,
-    }))
-  );
-  const pierreFeu = sac.find((o) => o.nom === "Pierre Feu");
-  const pierreFoudre = sac.find((o) => o.nom === "Pierre Foudre");
-  const sansRapport = sac.find((o) => o.nom === "Super Ball");
+
+  /** Ouvre un objet par son nom, et rend ce que sa fiche dit. */
+  const ouvrir = async (nom) => {
+    const trouve = await q.evaluate((cherche) => {
+      const b = [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")]
+        .find((x) => (x.getAttribute("aria-label") ?? "").startsWith(cherche + ","));
+      if (b === undefined) return false;
+      b.click();
+      return true;
+    }, nom);
+    if (!trouve) return null;
+    await q.waitForTimeout(80);
+    return await q.evaluate(() => {
+      const f = document.querySelector("[data-wm-carnet-sac-fiche]");
+      return {
+        nom: f?.querySelector(".wm-carnet__sac-nom")?.textContent?.trim() ?? "",
+        titres: [...(f?.querySelectorAll(".wm-carnet__sac-titre") ?? [])].map((e) =>
+          e.textContent.trim()
+        ),
+        aptes: [...(f?.querySelectorAll(".wm-carnet__sac-aptes li") ?? [])].map((li) => ({
+          nom: li.querySelector(".wm-carnet__sac-apte-nom")?.textContent?.trim() ?? "",
+          vers: li.querySelector(".wm-carnet__sac-apte-vers")?.textContent?.trim() ?? "",
+        })),
+        dit: [...(f?.querySelectorAll(".wm-carnet__sac-dit") ?? [])].map((e) =>
+          e.textContent.trim()
+        ),
+      };
+    });
+  };
+
+  const pierreFeu = await ouvrir("Pierre Feu");
   dire(
     "LA PIERRE FEU DIT QUI PEUT S'EN SERVIR, et vers quoi",
-    pierreFeu !== undefined && pierreFeu.aptes !== null &&
-      /Goupix/.test(pierreFeu.aptes) && /Feunard/.test(pierreFeu.aptes) &&
-      pierreFeu.aucun === false,
+    pierreFeu !== null && pierreFeu.titres.includes("Qui peut s'en servir") &&
+      pierreFeu.aptes.some((a) => /Goupix/.test(a.nom) && /Feunard/.test(a.vers)),
     JSON.stringify(pierreFeu),
   );
   dire(
     "et elle trouve un pokémon de niveau 40 comme un de niveau 5 — la pierre décide",
-    pierreFeu !== undefined && !/niv/.test(pierreFeu.aptes ?? ""),
+    pierreFeu !== null && pierreFeu.aptes.every((a) => !/niv/.test(a.nom + a.vers)),
     JSON.stringify(pierreFeu?.aptes),
   );
+
+  const pierreFoudre = await ouvrir("Pierre Foudre");
   dire(
     "LA PIERRE FOUDRE TROUVE CELUI DE LA BOÎTE, qu'on oublie justement là",
-    pierreFoudre !== undefined && /Pikachu|Raichu/.test(pierreFoudre.aptes ?? ""),
+    pierreFoudre !== null &&
+      pierreFoudre.aptes.some((a) => /Pikachu|Raichu/.test(a.nom + a.vers)),
     JSON.stringify(pierreFoudre),
   );
+
+  const sansRapport = await ouvrir("Super Ball");
   dire(
     "ET UN OBJET QUI NE FAIT ÉVOLUER PERSONNE NE DIT RIEN DU TOUT",
-    sansRapport !== undefined && sansRapport.aptes === null,
+    sansRapport !== null && !sansRapport.titres.includes("Qui peut s'en servir") &&
+      sansRapport.aptes.length === 0,
     JSON.stringify(sansRapport),
   );
   await q.close();

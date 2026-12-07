@@ -80,10 +80,18 @@
       "titre": "Mon sac",
       "aQuoi": "Pour savoir ce que tu transportes avant d'écrire une scène où tu t'en sers.",
       "gestes": [
-        "On n'utilise rien depuis ici : un objet se sort EN RP, dans le message où tu t'en sers.",
+        "Clique un carré : l'objet s'ouvre à droite, avec son image en grand et ce à quoi il sert.",
+        "Le chiffre en bas à droite d'un carré est la quantité.",
+        "Une CT s'apprend depuis ici : choisis le Pokémon, puis l'attaque qu'il oublie. Elle se consomme.",
+        "Une pierre d'évolution dit qui peut s'en servir dans ton équipe et tes boîtes — l'évolution, elle, se demande en RP.",
+        "Tout le reste se sort EN RP, dans le message où tu t'en sers : le serveur lit la scène et retire l'objet.",
+        "Les objets s'achètent à la boutique du forum, pas ici."
+      ],
+      "precisions": [
         "La barre d'actions du sujet propose ce que tu as — si un objet manque là-bas, c'est qu'il n'est pas dans le sac.",
         "Les quantités se mettent à jour quand la relève lit ton message, pas au moment où tu l'écris.",
-        "Les objets s'achètent à la boutique du forum, pas ici."
+        "Ce qui est retiré est tracé : chaque objet consommé laisse une ligne avec le message qui l'a sorti.",
+        "Les fossiles ne s'utilisent pas. Ils se portent au laboratoire de Samaragd, dans son sujet."
       ],
       "capture": "img/aide/mon-sac.png"
     },

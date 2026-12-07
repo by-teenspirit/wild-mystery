@@ -215,14 +215,38 @@ def objets_du_catalogue():
     CE QUI RESTE À FAIRE, et qui n'est pas ici : le SAC du carnet
     affiche encore ses objets par cette carte, donc un fossile y est
     sans vignette. Il faudra le brancher sur `img/fossiles/` comme la
-    planche — avec la refonte du sac, qui est demandée par ailleurs."""
+    planche — avec la refonte du sac, qui est demandée par ailleurs.
+
+    ── LES CENT CT N'ONT PAS CENT IMAGES ──────────────────────────────
+
+    Elles en ont DIX-HUIT : chez PokéAPI, le disque d'une CT porte la
+    couleur de son type, et s'appelle `tm-normal`, `tm-feu`… Mesuré le
+    3 décembre : `tm95.png` rend 404, `tm-flying.png` rend 200. C'est
+    aussi ce que font les jeux, où l'on reconnaît une CT à sa couleur
+    avant d'avoir lu son numéro.
+
+    LES TYPES SONT EN ANGLAIS DANS LE NOM DU FICHIER, et `ct.json` les
+    porte en français : la table de correspondance est dans
+    `src/navigateur/ct-du-sac.ts`, qui compose le slug côté navigateur.
+    Ici on ne fait que relever ce qui existe."""
     chemin = os.path.join(RACINE, "data", "objets.json")
     with open(chemin, encoding="utf-8") as f:
         contenu = json.load(f)
     liste = contenu["objets"] if isinstance(contenu, dict) else contenu
-    return sorted(
-        {o["slug"] for o in liste if isinstance(o.get("slug"), str) and o["slug"] != ""}
-    )
+    slugs = {
+        o["slug"] for o in liste if isinstance(o.get("slug"), str) and o["slug"] != ""
+    }
+    slugs |= {f"tm-{t}" for t in TYPES_EN_ANGLAIS}
+    return sorted(slugs)
+
+
+#  Les dix-huit types, du nom que PokéAPI leur donne. L'ordre est celui
+#  du Pokédex, et il ne sert qu'à rendre la liste lisible.
+TYPES_EN_ANGLAIS = (
+    "normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost",
+    "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon",
+    "dark", "fairy",
+)
 
 
 def traiter_objet(slug):

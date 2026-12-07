@@ -34,6 +34,7 @@ import { adresseDuSprite } from "./module-faune.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import { adresseDuForum } from "../../navigateur/carte.ts";
+import { FAMILLE_CT, numeroDeCt } from "../../navigateur/ct-du-sac.ts";
 import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
@@ -53,6 +54,7 @@ import {
   compteDuPokedex,
   equipeAffichee,
   type EspeceDeRhode,
+  FAMILLES_DU_SAC,
   jauge,
   nomAffiche,
   type ObjetDuCatalogue,
@@ -636,9 +638,48 @@ export function poserLesNouvelles(
 
 /* ── Mon sac ──────────────────────────────────────────────────────── */
 
-export function poserMonSac(doc: Document, c: Carnet, decor: Decor): void {
+/*  ── LE SAC COMME DANS LES JEUX ──────────────────────────────────────
+
+    « Et tu pourrais mieux afficher le sac ? Un peu comme dans les jeux
+    vidéos, des carrés avec des items et leur nombre en bas à droite de
+    chaque item. A droite, les infos de l'objet, une petite description,
+    son image en plus grand. Si c'est une CT, permettre de l'apprendre à
+    l'un de nos pokémons : lequel, pour remplacer quelle attaque ? »
+    — 3 décembre.
+
+    DEUX COLONNES, LES MÊMES QUE LE POKÉDEX : la grille à gauche, ce
+    qu'on a choisi à droite. Même forme parce que même geste — on
+    parcourt, on clique, on lit.
+
+    ── LA CT S'APPREND D'ICI, ET C'EST LA SEULE ────────────────────────
+
+    « Rien ne se clique ici », disait cette page depuis le 2 novembre, et
+    la règle reste vraie pour tout le reste : une Potion se sort EN RP,
+    dans le message où on s'en sert, et c'est la relève qui la retire.
+
+    LA CT EST DIFFÉRENTE DEPUIS LA 0090 : elle ne se « sort » pas dans
+    une scène, elle change une case d'attaque. Le geste existait déjà
+    dans « Mes boîtes », côté Pokémon. Ici il part de l'objet, ce qui est
+    l'autre moitié de la même question : « j'ai cette CT, qui peut
+    l'apprendre ? »
+
+    AUCUNE DONNÉE NOUVELLE : `ctPossibles` est posé par la 0091 sur
+    chaque Pokémon, et il croise déjà le sac. On le relit à l'envers.
+*/
+
+/** Ce que la fiche d'un objet sait faire. Absente = le sac s'affiche
+ *  en lecture seule, ce qui reste utile. */
+export type ActionsDuSac = ActionsDAttaque;
+
+export function poserMonSac(
+  doc: Document,
+  c: Carnet,
+  decor: Decor,
+  attaques?: ActionsDuSac,
+): void {
   const hote = doc.querySelector("[data-wm-carnet-sac]");
-  if (hote === null) return;
+  const fiche = doc.querySelector("[data-wm-carnet-sac-fiche]");
+  if (hote === null || !(fiche instanceof HTMLElement)) return;
   const sections = sacRange(c.sac, decor.objets);
 
   const dit = doc.querySelector("[data-wm-carnet-sac-dit]");
@@ -646,7 +687,7 @@ export function poserMonSac(doc: Document, c: Carnet, decor: Decor): void {
     const objets = sections.reduce((n, s) => n + s.lignes.length, 0);
     dit.textContent = objets === 0
       ? "Ton sac est vide. Il se remplit en jouant : fouilles, boutique, récompenses."
-      : `${objets} objet${objets > 1 ? "s" : ""}, ${sections.length} famille${
+      : `${objets} objet${objets > 1 ? "s" : ""}, ${sections.length} poche${
         sections.length > 1 ? "s" : ""
       }. Pas de limite de place.`;
   }
@@ -656,72 +697,266 @@ export function poserMonSac(doc: Document, c: Carnet, decor: Decor): void {
   //  objet ne fait évoluer personne du tout ». Sans cette carte, une
   //  Potion recevrait la phrase « aucun de tes pokémon ne peut s'en
   //  servir », ce qui est vrai et absurde.
-  const carte = new Map<number, true[]>();
+  const pierres = new Set<number>();
   for (const formes of decor.evolutions.values()) {
     for (const f of formes) {
-      if (f.par !== "objet" || typeof f.objetId !== "number") continue;
-      carte.set(f.objetId, [...(carte.get(f.objetId) ?? []), true]);
+      if (f.par === "objet" && typeof f.objetId === "number") pierres.add(f.objetId);
     }
   }
 
-  hote.replaceChildren(...sections.flatMap((s) => {
-    const titre = el(doc, "p", "wm-carnet__famille", s.titre);
-    const liste = el(doc, "ul", "wm-carnet__objets");
-    liste.append(...s.lignes.map(({ objet, quantite }) => {
-      const li = el(doc, "li", "wm-carnet__objet");
-      const vignette = objet.slug === ""
-        ? null
-        : decor.sprites?.adresseDObjet(objet.slug) ?? null;
-      if (vignette !== null) {
-        const img = el(doc, "img");
-        //  LA VIGNETTE VIENT DE LA COUVERTURE, pas d'un dossier
-        //  `assets/items/` qui n'existe pas non plus.
-        img.src = vignette;
-        img.alt = "";
-        img.loading = "lazy";
-        li.append(img);
-      }
-      li.append(el(doc, "span", "wm-carnet__objet-nom", objet.nom));
-      li.append(el(doc, "span", "wm-carnet__quantite", `× ${quantite}`));
-      //  LA PHRASE N'EST PAS DANS `objets.json` AU 2 NOVEMBRE. Quand
-      //  elle y sera, elle s'affichera ; en attendant la ligne se
-      //  dessine sans, plutôt qu'avec un texte inventé.
-      if (objet.aQuoiCaSert !== undefined && objet.aQuoiCaSert !== "") {
-        li.append(el(doc, "span", "wm-carnet__objet-dit", objet.aQuoiCaSert));
-      }
-      //  ── ET QUI PEUT S'EN SERVIR ──────────────────────────────────
-      //
-      //  « Les pokémons que l'on peut évoluer par pierre, ça affiche
-      //  dans le sac, quand on veut l'utiliser, quels pokémons sont
-      //  aptes. » — 3 décembre.
-      //
-      //  C'EST LA PIERRE QUI DÉCIDE, PAS LE NIVEAU : une Pierre Feu
-      //  transforme un Goupix de niveau 5 comme un de niveau 60. La
-      //  réponse n'a donc de sens que l'objet en main — c'est pour ça
-      //  qu'elle est ici et pas dans le tableau de bord.
-      //
-      //  ET « PERSONNE » EST UNE RÉPONSE. Une pierre qu'aucun de nos
-      //  pokémon ne sait utiliser se range au fond du sac ; le taire
-      //  obligerait à ouvrir l'annexe pour comprendre pourquoi il ne
-      //  se passe rien.
-      const aptes = aptesALObjet(objet.id, c.pokemon, decor.evolutions);
-      const pierre = (carte.get(objet.id) ?? []).length > 0;
-      if (pierre) {
-        li.append(
+  let choisi: number | null = null;
+  let dernierMot = "";
+
+  const relireEtRepeindre = async (): Promise<void> => {
+    const neuf = attaques === undefined ? null : await attaques.relire();
+    if (neuf === null) {
+      peindreLaFiche();
+      return;
+    }
+    //  ON REMPLACE LE CARNET EN PLACE : le sac, les CT possibles et
+    //  les quatre cases ont tous bougé d'un coup, et les recoller à la
+    //  main ici serait réécrire la base de tête.
+    c.sac = neuf.sac;
+    c.pokemon = neuf.pokemon;
+    poserMonSac(doc, c, decor, attaques);
+  };
+
+  /** Les Pokémon qui peuvent apprendre CETTE CT, l'équipe et les boîtes
+   *  confondues.
+   *
+   *  `ctPossibles` EST DÉJÀ LE CROISEMENT (0091) : ce que l'espèce sait
+   *  apprendre, moins ce qu'elle connaît déjà, et seulement pour les CT
+   *  du sac. On le relit à l'envers, de la CT vers les Pokémon. */
+  const quiPeutApprendre = (numero: number): PokemonDuCarnet[] =>
+    c.pokemon.filter((p) =>
+      !p.enPension && (p.ctPossibles ?? []).some((m) => m.numero === numero)
+    );
+
+  const peindreLaFiche = (): void => {
+    const ligne = choisi === null
+      ? undefined
+      : sections.flatMap((s) => s.lignes).find((l) => l.objet.id === choisi);
+    if (ligne === undefined) {
+      fiche.hidden = true;
+      fiche.textContent = "";
+      return;
+    }
+    const { objet, quantite } = ligne;
+    fiche.hidden = false;
+    const dedans: Node[] = [];
+
+    //  L'IMAGE EN GRAND, dans son cadre, comme la fiche du Pokédex.
+    const cadre = el(doc, "p", "wm-carnet__sac-cadre");
+    const adresse = objet.slug === "" ? null : decor.sprites?.adresseDObjet(objet.slug) ?? null;
+    if (adresse !== null) {
+      const img = el(doc, "img", "wm-carnet__sac-grande");
+      img.src = adresse;
+      img.alt = "";
+      cadre.append(img);
+    }
+    dedans.push(cadre);
+
+    const poche = FAMILLES_DU_SAC.find((f) => f.famille === objet.famille);
+    dedans.push(
+      el(doc, "p", "wm-carnet__sac-poche", poche?.titre ?? "Pas encore au catalogue"),
+      el(doc, "p", "wm-carnet__sac-nom", objet.nom),
+      el(doc, "p", "wm-carnet__sac-combien", `Tu en as ${quantite}.`),
+    );
+    if (objet.aQuoiCaSert !== undefined && objet.aQuoiCaSert !== "") {
+      dedans.push(el(doc, "p", "wm-carnet__sac-dit", objet.aQuoiCaSert));
+    }
+
+    const numero = objet.famille === FAMILLE_CT ? numeroDeCt(objet.id) : null;
+    if (numero !== null) dedans.push(...blocDeLaCt(numero));
+    else if (pierres.has(objet.id)) dedans.push(...blocDeLaPierre(objet.id));
+
+    if (dernierMot !== "") {
+      dedans.push(el(doc, "p", "wm-carnet__sac-dit wm-carnet__sac-dit--fort", dernierMot));
+    }
+    fiche.replaceChildren(...dedans);
+  };
+
+  /** Apprendre la CT : à qui, et à la place de quoi.
+   *
+   *  DEUX TEMPS, PARCE QUE LA BASE EN A DEUX. `utiliser_une_ct` pose la
+   *  capacité quand une case est libre, et rend `A_CHOISIR` quand les
+   *  quatre sont prises : la 0087 refuse d'oublier à la place du joueur.
+   *  L'écran montre alors les quatre, avec le nom de ce qu'on perd écrit
+   *  sur le bouton. */
+  const blocDeLaCt = (numero: number): Node[] => {
+    const sortie: Node[] = [];
+    const aptes = quiPeutApprendre(numero);
+
+    //  UNE CT QUI ATTEND UNE PLACE passe avant le reste : c'est le
+    //  geste en cours, et le laisser sous la liste des Pokémon ferait
+    //  recommencer depuis le début.
+    for (const p of c.pokemon) {
+      for (const a of p.enAttente ?? []) {
+        if (a.niveau !== 1) continue;
+        sortie.push(
           el(
             doc,
-            "span",
-            "wm-carnet__objet-aptes",
-            aptes.length === 0 ? "Aucun de tes pokémon ne peut s'en servir" : aptes
-              .map((a) => `${nomAffiche(a.bete, decor.especes)} → ${formesEnClair(a.formes)}`)
-              .join(" · "),
+            "p",
+            "wm-carnet__sac-titre",
+            `${a.nom} attend une place chez ${nomAffiche(p, decor.especes)}`,
           ),
         );
+        const choix = el(doc, "div", "wm-carnet__sac-choix");
+        for (let i = 1; i <= 4; i++) {
+          const prise = (p.capacites ?? []).find((x) => x.position === i);
+          const b = el(
+            doc,
+            "button",
+            "wm-carnet__bouton",
+            prise === undefined ? `Case ${i}` : `Oublier ${prise.nom}`,
+          );
+          b.type = "button";
+          if (attaques === undefined) b.disabled = true;
+          b.addEventListener("click", () => {
+            void (async () => {
+              if (attaques === undefined) return;
+              b.disabled = true;
+              const fait = await attaques.apprendre(p.id, a.id, i);
+              dernierMot = fait
+                ? `${a.nom} est en case ${i}.`
+                : `${a.nom} n'a pas pu être posée. Recharge la page.`;
+              await relireEtRepeindre();
+            })();
+          });
+          choix.append(b);
+        }
+        sortie.push(choix);
       }
+    }
+
+    sortie.push(el(doc, "p", "wm-carnet__sac-titre", "Qui peut l'apprendre"));
+    if (aptes.length === 0) {
+      //  « PERSONNE » EST UNE RÉPONSE, et elle évite d'ouvrir l'annexe
+      //  pour comprendre pourquoi il ne se passe rien.
+      sortie.push(el(
+        doc,
+        "p",
+        "wm-carnet__sac-dit",
+        "Aucun de tes Pokémon ne sait l'apprendre — ou ils la connaissent déjà.",
+      ));
+      return sortie;
+    }
+    const liste = el(doc, "div", "wm-carnet__sac-choix");
+    for (const p of aptes) {
+      const b = el(doc, "button", "wm-carnet__bouton", nomAffiche(p, decor.especes));
+      b.type = "button";
+      if (attaques === undefined) b.disabled = true;
+      b.addEventListener("click", () => {
+        void (async () => {
+          if (attaques === undefined) return;
+          b.disabled = true;
+          const r = await attaques.utiliserUneCt(p.id, numero);
+          dernierMot = r === null
+            ? "La CT n'a pas pu être utilisée. Recharge la page."
+            : r.apprise
+            ? `${r.capacite ?? "La capacité"} est apprise par ${nomAffiche(p, decor.especes)}.`
+            : r.raison === "A_CHOISIR"
+            ? `Ses quatre cases sont prises : choisis celle qu'il oublie.`
+            : `Refusée (${r.raison ?? "sans raison dite"}).`;
+          await relireEtRepeindre();
+        })();
+      });
+      liste.append(b);
+    }
+    sortie.push(liste);
+    //  LA CT SE CONSOMME, et le dire AVANT le clic vaut mieux que de le
+    //  découvrir après : c'est entre mille et cent mille pokédollars.
+    sortie.push(el(doc, "p", "wm-carnet__sac-dit", "Une CT se consomme en l'utilisant."));
+    return sortie;
+  };
+
+  /*  « Les pokémons que l'on peut évoluer par pierre, ça affiche dans
+      le sac, quand on veut l'utiliser, quels pokémons sont aptes. »
+      — 3 décembre.
+
+      C'EST LA PIERRE QUI DÉCIDE, PAS LE NIVEAU : une Pierre Feu
+      transforme un Goupix de niveau 5 comme un de niveau 60. La réponse
+      n'a donc de sens que l'objet en main — c'est pour ça qu'elle est
+      ici et pas dans le Dashboard.
+
+      ET IL N'Y A RIEN À CLIQUER : l'évolution se demande dans un sujet,
+      par le bloc d'action, et c'est la relève qui la fait. Un bouton ici
+      laisserait croire que le carnet décide. */
+  const blocDeLaPierre = (objetId: number): Node[] => {
+    const aptes = aptesALObjet(objetId, c.pokemon, decor.evolutions);
+    const sortie: Node[] = [el(doc, "p", "wm-carnet__sac-titre", "Qui peut s'en servir")];
+    if (aptes.length === 0) {
+      sortie.push(el(
+        doc,
+        "p",
+        "wm-carnet__sac-dit",
+        "Aucun de tes Pokémon ne peut s'en servir.",
+      ));
+      return sortie;
+    }
+    const liste = el(doc, "ul", "wm-carnet__sac-aptes");
+    for (const a of aptes) {
+      const li = el(doc, "li");
+      li.append(
+        sprite(doc, decor, a.bete.especeId, "wm-carnet__sac-apte-sprite"),
+        el(doc, "span", "wm-carnet__sac-apte-nom", nomAffiche(a.bete, decor.especes)),
+        el(doc, "span", "wm-carnet__sac-apte-vers", `→ ${formesEnClair(a.formes)}`),
+      );
+      liste.append(li);
+    }
+    sortie.push(liste);
+    sortie.push(el(
+      doc,
+      "p",
+      "wm-carnet__sac-dit",
+      "L'évolution se demande dans un sujet, avec le bloc d'action.",
+    ));
+    return sortie;
+  };
+
+  hote.replaceChildren(...sections.flatMap((s) => {
+    const titre = el(doc, "p", "wm-carnet__famille", s.titre);
+    const grille = el(doc, "ul", "wm-carnet__cases");
+    grille.append(...s.lignes.map(({ objet, quantite }) => {
+      const li = el(doc, "li");
+      const b = el(doc, "button", "wm-carnet__case-objet");
+      b.type = "button";
+      b.setAttribute("aria-pressed", choisi === objet.id ? "true" : "false");
+      //  LE NOM ET LA QUANTITÉ DANS L'ÉTIQUETTE : un carré ne porte
+      //  qu'une image et un chiffre, et une grille de trente carrés ne
+      //  se parcourt pas au lecteur d'écran sans ça.
+      b.setAttribute("aria-label", `${objet.nom}, ${quantite} en stock`);
+      const adresse = objet.slug === ""
+        ? null
+        : decor.sprites?.adresseDObjet(objet.slug) ?? null;
+      if (adresse !== null) {
+        const img = el(doc, "img");
+        img.src = adresse;
+        img.alt = "";
+        img.loading = "lazy";
+        b.append(img);
+      } else {
+        //  SANS VIGNETTE, LES PREMIÈRES LETTRES : un carré vide ne se
+        //  distingue pas du carré d'à côté.
+        b.append(el(doc, "span", "wm-carnet__case-faute", objet.nom.slice(0, 2)));
+      }
+      b.append(el(doc, "span", "wm-carnet__case-combien", String(quantite)));
+      b.addEventListener("click", () => {
+        choisi = objet.id;
+        dernierMot = "";
+        for (const autre of hote.querySelectorAll("[aria-pressed='true']")) {
+          autre.setAttribute("aria-pressed", "false");
+        }
+        b.setAttribute("aria-pressed", "true");
+        peindreLaFiche();
+      });
+      li.append(b);
       return li;
     }));
-    return [titre, liste];
+    return [titre, grille];
   }));
+
+  peindreLaFiche();
 }
 
 /* ── Mon Pokédex ──────────────────────────────────────────────────── */

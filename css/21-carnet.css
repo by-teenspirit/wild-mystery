@@ -782,6 +782,26 @@
 
 /* ── 8 · Mon sac ──────────────────────────────────────────────────── */
 
+/*  « Et tu pourrais mieux afficher le sac ? Un peu comme dans les jeux
+    vidéos, des carrés avec des items et leur nombre en bas à droite de
+    chaque item. A droite, les infos de l'objet, une petite description,
+    son image en plus grand. » — 3 décembre.
+
+    LA MÊME MISE EN PAGE QUE LE POKÉDEX, et pour la même raison : on
+    parcourt, on clique, on lit. Deux écrans qui font le même geste et
+    qui ne se ressemblent pas, c'est deux choses à apprendre. */
+#modernbb .wm-carnet__sac {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-carnet__sac-poches {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
 #modernbb .wm-carnet__famille {
   margin: var(--wm-espace-20, 20px) 0 var(--wm-espace-8, 8px);
   color: var(--wm-accent-terre, #8b4725);
@@ -791,72 +811,208 @@
   text-transform: uppercase;
 }
 
-#modernbb .wm-carnet__objets {
+#modernbb .wm-carnet__famille:first-child {
+  margin-top: 0;
+}
+
+/*  LES CARRÉS. `auto-fill` et pas un nombre de colonnes : la poche des
+    CT en compte cent, celle des fossiles trois, et la grille doit tenir
+    des deux côtés sans qu'on écrive un chiffre. */
+#modernbb .wm-carnet__cases {
+  display: grid;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#modernbb .wm-carnet__objet {
+#modernbb button.wm-carnet__case-objet {
+  position: relative;
   display: flex;
+  width: 100%;
+  aspect-ratio: 1;
   align-items: center;
-  gap: var(--wm-espace-14, 14px);
-  padding: var(--wm-espace-10, 10px) 0;
+  justify-content: center;
+  padding: var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  cursor: pointer;
 }
 
-#modernbb .wm-carnet__objet + .wm-carnet__objet {
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+#modernbb button.wm-carnet__case-objet:hover,
+#modernbb button.wm-carnet__case-objet:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
 }
 
-#modernbb .wm-carnet__objet img {
-  width: 30px;
-  height: 30px;
+#modernbb button.wm-carnet__case-objet[aria-pressed="true"] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-carnet__case-objet img {
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
 }
 
-#modernbb .wm-carnet__objet-nom {
-  font-weight: var(--wm-graisse-gras, 700);
+/*  LES DEUX PREMIÈRES LETTRES QUAND IL N'Y A PAS DE VIGNETTE : un carré
+    vide ne se distingue pas du carré d'à côté, et le sac en aligne
+    trente. */
+#modernbb .wm-carnet__case-faute {
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
 }
 
-/*  LA QUANTITÉ EST UNE ÉTIQUETTE, pas une colonne : le sac n'a pas de
-    limite de place, donc rien à aligner au pixel. */
-#modernbb .wm-carnet__quantite {
-  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
-  border-radius: var(--wm-rayon-xs, 4px);
-  background: var(--wm-fond-douce, #f3e1d2);
+/*  LE NOMBRE EN BAS À DROITE, comme dans les jeux. Il est POSÉ SUR le
+    carré et pas dessous : une ligne de texte sous chaque case ferait
+    des carrés qui ne sont plus carrés. */
+#modernbb .wm-carnet__case-combien {
+  position: absolute;
+  right: var(--wm-espace-4, 4px);
+  bottom: var(--wm-espace-2, 2px);
+  color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1;
+  text-shadow: 0 0 3px var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-carnet__objet-dit {
+/*  ── LA FICHE DE L'OBJET ───────────────────────────────────────────
+
+    La même largeur que celle du Pokédex, pour la même raison : les
+    deux se lisent du coin de l'œil en parcourant la grille, et deux
+    colonnes de largeurs différentes font sauter la page entre les
+    onglets. */
+#modernbb .wm-carnet__sac-fiche {
+  box-sizing: border-box;
+  flex: 0 0 292px;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-carnet__sac-cadre {
+  display: flex;
+  width: 120px;
+  height: 120px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  margin: 0 auto var(--wm-espace-16, 16px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-carnet__sac-grande {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+#modernbb .wm-carnet__sac-poche {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__sac-nom {
+  margin: var(--wm-espace-2, 2px) 0 var(--wm-espace-4, 4px);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+  text-align: center;
+}
+
+#modernbb .wm-carnet__sac-combien {
+  margin: 0 0 var(--wm-espace-12, 12px);
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
+  text-align: center;
+}
+
+#modernbb .wm-carnet__sac-dit {
+  margin: 0 0 var(--wm-espace-10, 10px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LA DERNIÈRE PHRASE — « est apprise », « refusée » — est une réponse
+    à un clic, pas une note de bas de page. */
+#modernbb .wm-carnet__sac-dit--fort {
+  margin-top: var(--wm-espace-12, 12px);
+  padding-top: var(--wm-espace-12, 12px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__sac-titre {
+  margin: var(--wm-espace-16, 16px) 0 var(--wm-espace-8, 8px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__sac-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  margin-bottom: var(--wm-espace-10, 10px);
 }
 
 /*  ── QUI PEUT S'EN SERVIR ─────────────────────────────────────────
 
     « Les pokémons que l'on peut évoluer par pierre, ça affiche dans
-    le sac » — 3 décembre. La ligne prend toute la largeur sous
-    l'objet : c'est une réponse, pas une étiquette de plus dans la
-    rangée, et à trois pokémon elle ne tiendrait pas en bout de
-    ligne.
+    le sac, quand on veut l'utiliser, quels pokémons sont aptes. »
+    — 3 décembre.
 
-    EN ACCENT, parce qu'elle dit qu'il y a quelque chose à faire. Le
-    « aucun de tes pokémon » retombe dans le texte doux par la règle
-    d'en dessous. */
-#modernbb .wm-carnet__objet-aptes {
-  flex-basis: 100%;
-  padding-top: var(--wm-espace-4, 4px);
-  color: var(--wm-accent-primaire, #275e7a);
-  font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
+    UNE LIGNE PAR POKÉMON, avec son sprite : à trois noms séparés par
+    des points médians, on ne savait plus lequel allait vers quoi. */
+#modernbb .wm-carnet__sac-aptes {
+  margin: 0 0 var(--wm-espace-10, 10px);
+  padding: 0;
+  list-style: none;
 }
 
-/*  LA LIGNE QUI DIT « PERSONNE » n'est pas une invitation : elle
-    retombe dans le gris du texte doux. La même phrase dans la même
-    couleur dirait la bonne et la mauvaise nouvelle du même ton. */
-#modernbb .wm-carnet__objet-aptes--aucun {
-  color: var(--wm-texte-doux, #6e5749);
+#modernbb .wm-carnet__sac-aptes li {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-6, 6px) 0;
+}
+
+#modernbb .wm-carnet__sac-aptes li + li {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-carnet__sac-apte-sprite {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  object-fit: contain;
+}
+
+#modernbb .wm-carnet__sac-apte-nom {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__sac-apte-vers {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 /*  ── PRÊTS À ÉVOLUER, DANS LE TABLEAU DE BORD ─────────────────────

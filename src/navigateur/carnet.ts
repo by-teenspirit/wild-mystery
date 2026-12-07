@@ -353,6 +353,10 @@ export const FAMILLES_DU_SAC: { famille: string; titre: string }[] = [
   { famille: "rappel", titre: "Pour ranimer" },
   { famille: "evolution", titre: "Les cailloux étranges" },
   { famille: "tenu", titre: "À faire tenir" },
+  //  LES CT ONT LEUR POCHE, comme dans les jeux. Elles sont cent et
+  //  elles ne se mélangent à rien : les ranger avec les soins ferait
+  //  une section de cent vingt cases où l'on ne trouve plus la Potion.
+  { famille: "ct", titre: "Les CT" },
   { famille: "fossile", titre: "Les fossiles" },
 ];
 
