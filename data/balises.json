@@ -1,0 +1,71 @@
+{
+  "_": "Le sujet des balises — t1030. Rendu par outils/balises.py.",
+  "_textes": "Les descriptions des actions sont RELEVÉES SUR LE CODE (src/domaine/action.ts), pas inventées : chaque ligne dit ce que le serveur honore vraiment. src/navigateur/balises.test.ts compare cette liste aux VERBES du domaine et refuse qu'elles divergent.",
+
+  "onglets": [
+    {
+      "clef": "actions",
+      "titre": "Les actions",
+      "soustitre": "Ce que le jeu lit dans vos messages",
+      "chapo": "⟨à réécrire — une ou deux phrases sur ce que sont les actions et quand les utiliser⟩",
+      "notes": [
+        "Une action s'écrit telle quelle dans le message, en texte brut. Le Maître du Jeu la lit au passage suivant et répond en dessous.",
+        "Un même message ne peut produire deux fois la même action : la base le refuse."
+      ],
+      "entrees": [
+        { "code": "[[WM-ACTION:chercher]]", "quoi": "Chercher un Pokémon dans la zone du sujet.", "ou": "Une zone sauvage." },
+        { "code": "[[WM-ACTION:fouiller]]", "quoi": "Fouiller la zone. Le butin dépend du lieu.", "ou": "Une zone sauvage." },
+        { "code": "[[WM-ACTION:attaquer:<capacité>]]", "quoi": "Attaquer avec une capacité. L'argument est son identifiant, pas son rang dans la liste.", "ou": "Un combat en cours." },
+        { "code": "[[WM-ACTION:ball:<objet>]]", "quoi": "Lancer une Ball. L'argument est l'identifiant de la Ball à lancer.", "ou": "Un combat en cours." },
+        { "code": "[[WM-ACTION:objet:<objet>]]", "quoi": "Utiliser un objet de son sac.", "ou": "Un combat en cours." },
+        { "code": "[[WM-ACTION:changer:<1 à 6>]]", "quoi": "Changer de Pokémon. L'argument est la case de l'équipe.", "ou": "Un combat en cours." },
+        { "code": "[[WM-ACTION:fuir]]", "quoi": "Fuir le combat.", "ou": "Un combat en cours." },
+        { "code": "[[WM-ACTION:defier]]", "quoi": "Ouvrir un défi. Un seul défi ouvert par sujet.", "ou": "Un sujet de combat." },
+        { "code": "[[WM-ACTION:accepter]]", "quoi": "Accepter le défi ouvert. Le premier qui accepte devient l'adversaire.", "ou": "Un sujet où un défi est ouvert." },
+        { "code": "[[WM-ACTION:gerer:<tarif>]]", "quoi": "Ouvrir sa propre pension. L'argument est le tarif en pokédollars. Une pension gratuite s'écrit 1, pas 0.", "ou": "Votre sujet de pension." },
+        { "code": "[[WM-ACTION:confier:<1 à 6>]]", "quoi": "Déposer un Pokémon en pension. L'argument est la case de l'équipe. La pension n'est pas nommée : c'est le sujet qui la désigne.", "ou": "Un sujet de pension." },
+        { "code": "[[WM-ACTION:prendre]]", "quoi": "Accepter un dépôt, quand on tient la pension.", "ou": "Votre sujet de pension." },
+        { "code": "[[WM-ACTION:reprendre]]", "quoi": "Reprendre son Pokémon. Les niveaux sont comptés et le tarif prélevé à ce moment-là. C'est le plus ancien séjour qui est repris.", "ou": "Le sujet où il a été déposé." },
+        { "code": "[[WM-ACTION:evoluer:<1 à 6>:<espèce>]]", "quoi": "Faire évoluer un Pokémon. Le seul verbe à deux arguments : la case de l'équipe, puis l'identifiant de l'espèce visée.", "ou": "N'importe où." },
+        { "code": "[[WM-ACTION:purifier:<1 à 6>]]", "quoi": "Purifier un Pokémon obscur. La jauge retombe à zéro.", "ou": "N'importe où." }
+      ]
+    },
+    {
+      "clef": "forme",
+      "titre": "Mise en forme",
+      "soustitre": "Le texte lui-même",
+      "chapo": "⟨à réécrire — une phrase⟩",
+      "notes": [
+        "Les boutons de l'éditeur posent ces balises pour vous. Les écrire à la main revient au même."
+      ],
+      "entrees": [
+        { "code": "[b]gras[/b]", "quoi": "Gras." },
+        { "code": "[i]italique[/i]", "quoi": "Italique." },
+        { "code": "[u]souligné[/u]", "quoi": "Souligné." },
+        { "code": "[s]barré[/s]", "quoi": "Barré." },
+        { "code": "[color=#275e7a]texte[/color]", "quoi": "Couleur. Un code hexadécimal, ou un nom de couleur." },
+        { "code": "[size=14]texte[/size]", "quoi": "Taille, en points." },
+        { "code": "[font=Georgia]texte[/font]", "quoi": "Police. Seules celles installées chez le lecteur s'afficheront." },
+        { "code": "[center]texte[/center]", "quoi": "Centré. [left] et [right] existent aussi." },
+        { "code": "[justify]texte[/justify]", "quoi": "Justifié." }
+      ]
+    },
+    {
+      "clef": "inserer",
+      "titre": "Insérer",
+      "soustitre": "Liens, images, citations",
+      "chapo": "⟨à réécrire — une phrase⟩",
+      "notes": [],
+      "entrees": [
+        { "code": "[url=https://exemple.fr]le texte[/url]", "quoi": "Un lien." },
+        { "code": "[img]https://exemple.fr/image.png[/img]", "quoi": "Une image. Elle doit être hébergée quelque part." },
+        { "code": "[quote]texte[/quote]", "quoi": "Une citation." },
+        { "code": "[quote=\"Pseudo\"]texte[/quote]", "quoi": "Une citation attribuée." },
+        { "code": "[code]du code[/code]", "quoi": "Du code, en chasse fixe, sans interprétation des balises." },
+        { "code": "[spoiler]caché[/spoiler]", "quoi": "Un bloc à dérouler." },
+        { "code": "[hide]caché[/hide]", "quoi": "Visible seulement après avoir répondu." },
+        { "code": "[list][*]un[*]deux[/list]", "quoi": "Une liste à puces. [list=1] la numérote." }
+      ]
+    }
+  ]
+}

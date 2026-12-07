@@ -4227,3 +4227,192 @@
     transition: none;
   }
 }
+
+/* ── 24 · LE DOSSIER À ONGLETS D'UN MESSAGE ─────────────────────────
+
+   « tu crois que tu peux faire un sujet à onglet pour présenter toutes
+   les balises que les joueurs peuvent utiliser ? » — 7 décembre 2026.
+
+   LE MÊME MONTAGE QUE LE DOSSIER DU PROFIL (`05-sujet.css`, § 15), et
+   pour les trois mêmes raisons, qui valent encore plus ici :
+
+     · le clavier marche tout seul — flèches entre les onglets, c'est
+       le comportement natif d'un groupe de radios ;
+     · un message cité ou prévisualisé garde ses onglets, alors qu'un
+       script qui ne tourne qu'au chargement les laisserait morts ;
+     · si le JS du forum casse — et sur Forumactif il casse — le sujet
+       reste lisible, ce qui compte pour un sujet d'aide.
+
+   CE N'EST PAS LE MÊME COMPOSANT, ET C'EST VOULU. Celui du profil vit
+   dans une colonne étroite à hauteur fixe ; celui-ci occupe la largeur
+   d'un message et sa hauteur suit son contenu. Les faire partager une
+   classe obligerait l'un des deux à porter les contraintes de l'autre.
+
+   LE `name` DES RADIOS DOIT ÊTRE UNIQUE PAR DOSSIER. Deux dossiers
+   dans la même page avec le même `name` ne font qu'un seul groupe, et
+   ouvrir un onglet du second refermerait le premier. */
+
+#modernbb .wm-dossier {
+  margin: var(--wm-espace-20, 20px) 0 0;
+}
+
+/*  LES BOUTONS RESTENT DANS LA PAGE, invisibles mais focalisables.
+    Ni `display: none` ni `visibility: hidden` : les deux retirent
+    l'élément de l'ordre de tabulation, et on perdrait justement ce
+    qu'on était venu chercher. */
+#modernbb .wm-dossier__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*  LA RANGÉE D'ONGLETS ENVELOPPE. Cinq intitulés de longueurs
+    inégales dans la colonne d'un message sur un téléphone : sans
+    `wrap`, la rangée déborde ou les mots se coupent. */
+#modernbb .wm-dossier__onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+  margin-bottom: var(--wm-espace-16, 16px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  padding-bottom: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-dossier__onglets label {
+  min-width: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  text-align: center;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+#modernbb .wm-dossier__onglets label:hover {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  L'ONGLET COCHÉ. `nth-of-type` sur les radios, pas une classe : rien
+    ne pose de classe ici, c'est tout l'intérêt du montage. */
+#modernbb .wm-dossier__radio:nth-of-type(1):checked ~ .wm-dossier__onglets label:nth-child(1),
+#modernbb .wm-dossier__radio:nth-of-type(2):checked ~ .wm-dossier__onglets label:nth-child(2),
+#modernbb .wm-dossier__radio:nth-of-type(3):checked ~ .wm-dossier__onglets label:nth-child(3),
+#modernbb .wm-dossier__radio:nth-of-type(4):checked ~ .wm-dossier__onglets label:nth-child(4),
+#modernbb .wm-dossier__radio:nth-of-type(5):checked ~ .wm-dossier__onglets label:nth-child(5) {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  LE FOCUS SE VOIT. Le bouton est transparent : sans reporter son
+    anneau sur l'étiquette, un visiteur au clavier ne saurait plus où
+    il est. */
+#modernbb .wm-dossier__radio:nth-of-type(1):focus-visible ~ .wm-dossier__onglets label:nth-child(1),
+#modernbb .wm-dossier__radio:nth-of-type(2):focus-visible ~ .wm-dossier__onglets label:nth-child(2),
+#modernbb .wm-dossier__radio:nth-of-type(3):focus-visible ~ .wm-dossier__onglets label:nth-child(3),
+#modernbb .wm-dossier__radio:nth-of-type(4):focus-visible ~ .wm-dossier__onglets label:nth-child(4),
+#modernbb .wm-dossier__radio:nth-of-type(5):focus-visible ~ .wm-dossier__onglets label:nth-child(5) {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  LE PANNEAU. Sa hauteur suit son contenu — contrairement à celui du
+    profil, rien ici ne partage une rangée en flex avec lui, donc rien
+    ne saute quand il change de taille. */
+#modernbb .wm-dossier__panneau {
+  display: none;
+}
+
+/*  LE PANNEAU VISÉ PORTE SON NUMÉRO, et ce n'est pas un `nth-of-type`
+    — c'est la leçon du dossier du profil, qui fait pareil.
+    `nth-of-type` compte parmi les éléments de MÊME BALISE, pas de même
+    classe : la rangée d'onglets étant un `div` elle aussi, le premier
+    panneau serait le deuxième `div` du dossier, et le sélecteur ne
+    viserait jamais ce qu'il nomme. Un modificateur numéroté ne peut
+    pas se tromper de compte. */
+#modernbb .wm-dossier__radio:nth-of-type(1):checked ~ .wm-dossier__panneau--1,
+#modernbb .wm-dossier__radio:nth-of-type(2):checked ~ .wm-dossier__panneau--2,
+#modernbb .wm-dossier__radio:nth-of-type(3):checked ~ .wm-dossier__panneau--3,
+#modernbb .wm-dossier__radio:nth-of-type(4):checked ~ .wm-dossier__panneau--4,
+#modernbb .wm-dossier__radio:nth-of-type(5):checked ~ .wm-dossier__panneau--5 {
+  display: block;
+}
+
+/* ── 25 · LA LISTE DES BALISES ──────────────────────────────────────
+
+   Une `<dl>` : chaque code est le terme, ce qu'il fait la définition.
+   C'est la structure que la chose a vraiment, et un lecteur d'écran
+   annonce alors « 15 éléments » au lieu de lire trente lignes de
+   suite.
+
+   DEUX COLONNES QUAND LA PLACE LE PERMET, une seule sinon. Le code
+   est long — `[[WM-ACTION:evoluer:<1 à 6>:<espèce>]]` fait 40
+   caractères — et le couper en deux lignes au milieu rendrait
+   impossible de le copier correctement à l'œil. */
+
+#modernbb .wm-balises {
+  display: grid;
+  margin: var(--wm-espace-16, 16px) 0 0;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-16, 16px);
+  grid-template-columns: max-content 1fr;
+}
+
+/*  SOUS 560 PX, LA DÉFINITION PASSE SOUS LE TERME. `max-content` sur
+    une colonne de 40 caractères dans 320 px de large pousse la
+    seconde colonne hors de l'écran — et c'est la page entière qui
+    défile de côté, pas seulement la liste. */
+@media (max-width: 560px) {
+  #modernbb .wm-balises {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  #modernbb .wm-balises__quoi {
+    margin-bottom: var(--wm-espace-12, 12px);
+  }
+}
+
+#modernbb .wm-balises__code {
+  padding: var(--wm-espace-2, 2px) 0;
+  /*  LE CODE NE SE COUPE PAS. On vient ici pour le recopier : une
+      balise coupée en deux se recopie fausse. */
+  white-space: nowrap;
+}
+
+/*  LE `<code>` GARDE SON FOND, mais pas celui de Forumactif : la
+    règle `.content code` du thème pose un bloc à fond gris sur toute
+    la largeur, et quinze blocs gris empilés ne se lisent plus. */
+#modernbb .postbody .content .wm-balises__code code,
+#modernbb .wm-annonce .wm-balises__code code {
+  display: inline;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  white-space: nowrap;
+}
+
+#modernbb .wm-balises__quoi {
+  padding: var(--wm-espace-2, 2px) 0;
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  OÙ ÇA MARCHE, en retrait du reste : c'est une précision, pas une
+    partie de la phrase. */
+#modernbb .wm-balises__ou {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-style: italic;
+}

@@ -1,0 +1,121 @@
+<!-- ══════════════════════════════════════════════════════════════════
+     CODES &amp; BALISES DU FORUM — t1030
+     Produit par `outils/balises.py`. NE PAS ÉDITER À LA MAIN :
+     relancer `python3 outils/balises.py`.
+
+     Les quinze actions viennent de `data/balises.json`, et
+     `src/navigateur/balises.test.ts` les compare aux VERBES du
+     domaine : l'aide ne peut plus promettre une action que le
+     serveur n'honore pas, ni en taire une qu'il honore.
+
+     Les onglets marchent SANS JAVASCRIPT — des boutons radio et une
+     règle CSS. Un sujet d'aide doit rester lisible le jour où le
+     reste est cassé.
+
+     ── À FAIRE AVANT DE COLLER ───────────────────────────────────
+
+     4 passages entre ⟨chevrons⟩ attendent ton texte.
+     Cherche « ⟨ » : il n'y en a nulle part ailleurs.
+     ══════════════════════════════════════════════════════════════════ -->
+
+<div class="wm-annonce wm-annonce--centre wm-annonce--sable">
+  <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Ce qu'on peut écrire</span>Codes &amp; balises du forum</h2>
+  <p class="wm-annonce__texte">⟨à réécrire — deux phrases d'introduction⟩</p>
+</div>
+<div class="wm-annonce">
+  <div class="wm-dossier">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-actions" checked="checked">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-forme">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-inserer">
+    <div class="wm-dossier__onglets">
+      <label for="wm-balises-actions">Les actions</label>
+      <label for="wm-balises-forme">Mise en forme</label>
+      <label for="wm-balises-inserer">Insérer</label>
+    </div>
+    <div class="wm-dossier__panneau wm-dossier__panneau--1">
+      <p class="wm-annonce__bloc-titre">Ce que le jeu lit dans vos messages</p>
+      <p class="wm-annonce__texte">⟨à réécrire — une ou deux phrases sur ce que sont les actions et quand les utiliser⟩</p>
+      <p class="wm-annonce__texte">Une action s&#x27;écrit telle quelle dans le message, en texte brut. Le Maître du Jeu la lit au passage suivant et répond en dessous.</p>
+      <p class="wm-annonce__texte">Un même message ne peut produire deux fois la même action : la base le refuse.</p>
+      <dl class="wm-balises">
+        <dt class="wm-balises__code"><code>[[WM-ACTION:chercher]]</code></dt>
+        <dd class="wm-balises__quoi">Chercher un Pokémon dans la zone du sujet. <span class="wm-balises__ou">Une zone sauvage.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:fouiller]]</code></dt>
+        <dd class="wm-balises__quoi">Fouiller la zone. Le butin dépend du lieu. <span class="wm-balises__ou">Une zone sauvage.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:attaquer:&lt;capacité&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Attaquer avec une capacité. L'argument est son identifiant, pas son rang dans la liste. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:ball:&lt;objet&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Lancer une Ball. L'argument est l'identifiant de la Ball à lancer. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:objet:&lt;objet&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Utiliser un objet de son sac. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:changer:&lt;1 à 6&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Changer de Pokémon. L'argument est la case de l'équipe. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:fuir]]</code></dt>
+        <dd class="wm-balises__quoi">Fuir le combat. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:defier]]</code></dt>
+        <dd class="wm-balises__quoi">Ouvrir un défi. Un seul défi ouvert par sujet. <span class="wm-balises__ou">Un sujet de combat.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:accepter]]</code></dt>
+        <dd class="wm-balises__quoi">Accepter le défi ouvert. Le premier qui accepte devient l'adversaire. <span class="wm-balises__ou">Un sujet où un défi est ouvert.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:gerer:&lt;tarif&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Ouvrir sa propre pension. L'argument est le tarif en pokédollars. Une pension gratuite s'écrit 1, pas 0. <span class="wm-balises__ou">Votre sujet de pension.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:confier:&lt;1 à 6&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Déposer un Pokémon en pension. L'argument est la case de l'équipe. La pension n'est pas nommée : c'est le sujet qui la désigne. <span class="wm-balises__ou">Un sujet de pension.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:prendre]]</code></dt>
+        <dd class="wm-balises__quoi">Accepter un dépôt, quand on tient la pension. <span class="wm-balises__ou">Votre sujet de pension.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:reprendre]]</code></dt>
+        <dd class="wm-balises__quoi">Reprendre son Pokémon. Les niveaux sont comptés et le tarif prélevé à ce moment-là. C'est le plus ancien séjour qui est repris. <span class="wm-balises__ou">Le sujet où il a été déposé.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:evoluer:&lt;1 à 6&gt;:&lt;espèce&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Faire évoluer un Pokémon. Le seul verbe à deux arguments : la case de l'équipe, puis l'identifiant de l'espèce visée. <span class="wm-balises__ou">N&#x27;importe où.</span></dd>
+        <dt class="wm-balises__code"><code>[[WM-ACTION:purifier:&lt;1 à 6&gt;]]</code></dt>
+        <dd class="wm-balises__quoi">Purifier un Pokémon obscur. La jauge retombe à zéro. <span class="wm-balises__ou">N&#x27;importe où.</span></dd>
+      </dl>
+    </div>
+    <div class="wm-dossier__panneau wm-dossier__panneau--2">
+      <p class="wm-annonce__bloc-titre">Le texte lui-même</p>
+      <p class="wm-annonce__texte">⟨à réécrire — une phrase⟩</p>
+      <p class="wm-annonce__texte">Les boutons de l&#x27;éditeur posent ces balises pour vous. Les écrire à la main revient au même.</p>
+      <dl class="wm-balises">
+        <dt class="wm-balises__code"><code>[b]gras[/b]</code></dt>
+        <dd class="wm-balises__quoi">Gras.</dd>
+        <dt class="wm-balises__code"><code>[i]italique[/i]</code></dt>
+        <dd class="wm-balises__quoi">Italique.</dd>
+        <dt class="wm-balises__code"><code>[u]souligné[/u]</code></dt>
+        <dd class="wm-balises__quoi">Souligné.</dd>
+        <dt class="wm-balises__code"><code>[s]barré[/s]</code></dt>
+        <dd class="wm-balises__quoi">Barré.</dd>
+        <dt class="wm-balises__code"><code>[color=#275e7a]texte[/color]</code></dt>
+        <dd class="wm-balises__quoi">Couleur. Un code hexadécimal, ou un nom de couleur.</dd>
+        <dt class="wm-balises__code"><code>[size=14]texte[/size]</code></dt>
+        <dd class="wm-balises__quoi">Taille, en points.</dd>
+        <dt class="wm-balises__code"><code>[font=Georgia]texte[/font]</code></dt>
+        <dd class="wm-balises__quoi">Police. Seules celles installées chez le lecteur s'afficheront.</dd>
+        <dt class="wm-balises__code"><code>[center]texte[/center]</code></dt>
+        <dd class="wm-balises__quoi">Centré. [left] et [right] existent aussi.</dd>
+        <dt class="wm-balises__code"><code>[justify]texte[/justify]</code></dt>
+        <dd class="wm-balises__quoi">Justifié.</dd>
+      </dl>
+    </div>
+    <div class="wm-dossier__panneau wm-dossier__panneau--3">
+      <p class="wm-annonce__bloc-titre">Liens, images, citations</p>
+      <p class="wm-annonce__texte">⟨à réécrire — une phrase⟩</p>
+      <dl class="wm-balises">
+        <dt class="wm-balises__code"><code>[url=https://exemple.fr]le texte[/url]</code></dt>
+        <dd class="wm-balises__quoi">Un lien.</dd>
+        <dt class="wm-balises__code"><code>[img]https://exemple.fr/image.png[/img]</code></dt>
+        <dd class="wm-balises__quoi">Une image. Elle doit être hébergée quelque part.</dd>
+        <dt class="wm-balises__code"><code>[quote]texte[/quote]</code></dt>
+        <dd class="wm-balises__quoi">Une citation.</dd>
+        <dt class="wm-balises__code"><code>[quote=&quot;Pseudo&quot;]texte[/quote]</code></dt>
+        <dd class="wm-balises__quoi">Une citation attribuée.</dd>
+        <dt class="wm-balises__code"><code>[code]du code[/code]</code></dt>
+        <dd class="wm-balises__quoi">Du code, en chasse fixe, sans interprétation des balises.</dd>
+        <dt class="wm-balises__code"><code>[spoiler]caché[/spoiler]</code></dt>
+        <dd class="wm-balises__quoi">Un bloc à dérouler.</dd>
+        <dt class="wm-balises__code"><code>[hide]caché[/hide]</code></dt>
+        <dd class="wm-balises__quoi">Visible seulement après avoir répondu.</dd>
+        <dt class="wm-balises__code"><code>[list][*]un[*]deux[/list]</code></dt>
+        <dd class="wm-balises__quoi">Une liste à puces. [list=1] la numérote.</dd>
+      </dl>
+    </div>
+  </div>
+</div>
