@@ -283,13 +283,117 @@ dire(
   p2.tailleCle < p2.tailleValeur && p2.cleEnCapitales === "uppercase",
   `${p2.tailleCle}px contre ${p2.tailleValeur}px`,
 );
+// ── 2 ter · LES ONZE IMAGES SONT RANGÉES ────────────────────────────
+//
+//  « sur les forums, ils n'aiment pas forcément l'usage de l'IA,
+//  surtout en image. […] tu vas les mettre de côté et ajouter un
+//  bouton pour montrer comme on visualise les arènes. On précise que
+//  les images sont faites en IA mais permettent d'illustrer notre
+//  vision. » — 7 décembre 2026.
+//
+//  CE QU'ON MESURE ICI, et qu'aucun test unitaire ne peut mesurer :
+//  que la fiche SANS image tient debout. Ranger les images était une
+//  ligne de CSS ; ne pas laisser onze carrés sombres et vides de
+//  261 px à leur place en était une autre.
+console.log("\n── les onze images sont rangées ──");
+
+const range = await p.evaluate(() => {
+  const d = document.querySelector(".wm-arenes");
+  const fiches = [...document.querySelectorAll(".wm-lexique__fiche")];
+  const affiche = fiches[0].querySelector(".wm-lexique__affiche").getBoundingClientRect();
+  return {
+    bouton: d?.querySelector(".wm-arenes__bouton")?.textContent?.trim() ?? null,
+    mention: d?.querySelector(".wm-arenes__mention")?.textContent?.trim() ?? null,
+    ouvert: d?.hasAttribute("open") ?? null,
+    //  AUCUNE IMAGE VISIBLE : c'est l'état par défaut, donc celui
+    //  qu'on voit si quoi que ce soit échoue.
+    imagesVues: fiches.filter((f) =>
+      getComputedStyle(f.querySelector(".wm-lexique__image")).display !== "none"
+    ).length,
+    //  ET L'AFFICHE S'EST REFERMÉE : un bandeau compact, pas un carré.
+    rapport: Math.round((affiche.width / affiche.height) * 100) / 100,
+    hauteur: Math.round(affiche.height),
+    //  LES QUATRE INFORMATIONS SONT TOUJOURS LÀ, et lisibles : sans
+    //  image, le bandeau ne doit pas perdre son fond sombre, sinon
+    //  son texte clair se pose sur le sable de la carte.
+    quatre: fiches.every((f) =>
+      f.querySelector(".wm-lexique__etat") !== null &&
+      f.querySelector(".wm-lexique__nom") !== null &&
+      f.querySelector(".wm-lexique__repere .wm-type") !== null &&
+      f.querySelector(".wm-lexique__niveau") !== null
+    ),
+    fondDuBandeau: getComputedStyle(
+      fiches[0].querySelector(".wm-lexique__bandeau"),
+    ).backgroundColor,
+    //  LE DÉGRADÉ EST PARTI : posé sur rien, son haut transparent
+    //  laissait l'état blanc sur le fond clair de la carte.
+    degrade: getComputedStyle(
+      fiches[0].querySelector(".wm-lexique__bandeau"),
+    ).backgroundImage,
+  };
+});
+
+dire(
+  "UN SEUL BOUTON, et il dit à quoi il sert",
+  range.bouton === "Montrer comment on visualise les arènes",
+  `${range.bouton}`,
+);
+dire(
+  "LA MENTION DIT QUE LES IMAGES SONT FAITES PAR UNE IA",
+  range.mention !== null && /intelligence artificielle/.test(range.mention),
+  `${range.mention}`,
+);
+dire("et il est FERMÉ au chargement", range.ouvert === false, `${range.ouvert}`);
+dire("aucune des onze images n'est visible", range.imagesVues === 0, `${range.imagesVues}`);
+dire(
+  "L'AFFICHE S'EST REFERMÉE EN BANDEAU — pas un carré vide",
+  range.rapport > 1.6 && range.hauteur < 140,
+  `rapport ${range.rapport}, ${range.hauteur} px de haut`,
+);
+dire("les quatre informations sont toujours là", range.quatre);
+dire(
+  "et le bandeau garde un fond plein, pas un dégradé sur rien",
+  range.degrade === "none" && range.fondDuBandeau !== "rgba(0, 0, 0, 0)",
+  `${range.fondDuBandeau} · ${range.degrade}`,
+);
+
+// ── ET OUVERT, L'AFFICHE REPREND SA FORME DU 10 NOVEMBRE ────────────
+console.log("\n── et quand on demande à voir ──");
+
+const vu = await p.evaluate(() => {
+  document.querySelector(".wm-arenes").setAttribute("open", "");
+  const fiches = [...document.querySelectorAll(".wm-lexique__fiche")];
+  return {
+    imagesVues: fiches.filter((f) =>
+      getComputedStyle(f.querySelector(".wm-lexique__image")).display !== "none"
+    ).length,
+    affiches: [
+      ...new Set(fiches.map((f) => {
+        const r = f.querySelector(".wm-lexique__affiche").getBoundingClientRect();
+        return Math.round((r.width / r.height) * 100) / 100;
+      })),
+    ],
+    ancrage: [
+      ...new Set(fiches.map((f) =>
+        getComputedStyle(f.querySelector(".wm-lexique__image")).objectPosition
+      )),
+    ],
+    nomSurLImage: fiches.every((f) => {
+      const img = f.querySelector(".wm-lexique__image").getBoundingClientRect();
+      const nom = f.querySelector(".wm-lexique__nom").getBoundingClientRect();
+      return nom.top >= img.top - 1 && nom.bottom <= img.bottom + 1;
+    }),
+  };
+});
+
+dire("les onze images paraissent", vu.imagesVues === 11, `${vu.imagesVues}`);
 dire(
   "L'AFFICHE EST CARRÉE, et on en garde le haut",
-  p2.affiches.length === 1 && Math.abs(p2.affiches[0] - 1) < 0.02 &&
-    p2.ancrage.length === 1 && /\s0%$/.test(p2.ancrage[0]),
-  `${JSON.stringify(p2.affiches)} · ${JSON.stringify(p2.ancrage)}`,
+  vu.affiches.length === 1 && Math.abs(vu.affiches[0] - 1) < 0.02 &&
+    vu.ancrage.length === 1 && /\s0%$/.test(vu.ancrage[0]),
+  `${JSON.stringify(vu.affiches)} · ${JSON.stringify(vu.ancrage)}`,
 );
-dire("et le nom se pose SUR l'image", p2.nomSurLImage);
+dire("et le nom se pose SUR l'image", vu.nomSurLImage);
 dire(
   "chaque fiche a ses deux affinités et ses deux rivalités",
   p2.relations.every((r) => r.pour === 2 && r.contre === 2),
@@ -538,6 +642,24 @@ dire(
 for (const s of soucis) {
   fautes += 1;
   console.log("   ✗ " + s);
+}
+
+//  ── LA PHOTO, SUR DEMANDE ───────────────────────────────────────────
+//
+//  Les deux états, parce que c'est là tout le sujet du 7 décembre : ce
+//  qu'on voit par défaut, et ce qu'on voit quand on le demande. Une
+//  seule photo ne dirait pas si la fiche sans image tient debout.
+if (Deno.args.includes("--photo")) {
+  await p.evaluate(() => {
+    document.querySelector(".wm-arenes")?.removeAttribute("open");
+    globalThis.scrollTo(0, 0);
+  });
+  await p.waitForTimeout(120);
+  await p.screenshot({ path: R + "apercu-champions-range.png", fullPage: true });
+  await p.evaluate(() => document.querySelector(".wm-arenes")?.setAttribute("open", ""));
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: R + "apercu-champions-montre.png", fullPage: true });
+  console.log("\n   deux photos : apercu-champions-range.png et -montre.png");
 }
 
 console.log(

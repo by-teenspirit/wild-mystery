@@ -1589,3 +1589,136 @@
 #modernbb .wm-perso .wm-perso__etats {
   margin: var(--wm-espace-8, 8px) 0 0;
 }
+
+/*  ── LES ONZE ILLUSTRATIONS SONT RANGÉES, 7 DÉCEMBRE 2026 ─────────
+
+    « sur les forums, ils n'aiment pas forcément l'usage de l'IA,
+    surtout en image. Ainsi, on va modifier les images […] tu vas les
+    mettre de côté et ajouter un bouton pour montrer comme on visualise
+    les arènes. On précise que les images sont faites en IA mais
+    permettent d'illustrer notre vision. »
+
+    ── MISES DE CÔTÉ, PAS RETIRÉES ───────────────────────────────────
+
+    Elles restent dans le message et derrière un bouton. La fiche par
+    défaut n'est donc pas une fiche amputée : son affiche devient un
+    bandeau compact qui porte exactement les mêmes quatre informations
+    — l'état, le nom, le type, le niveau. Sans ça, `aspect-ratio: 1/1`
+    laissait un carré sombre et vide de 261 px au-dessus de chaque
+    fiche, onze fois.
+
+    ── LA BASCULE EST EN CSS SEUL ────────────────────────────────────
+
+    `[open] ~ .wm-lexique` : le `<details>` est FRÈRE de la liste, et
+    c'est la seule façon d'atteindre les images depuis lui — il n'y a
+    pas de sélecteur de parent. Aucun JavaScript, donc ça marche même
+    si nos scripts ne se chargent pas, et la mention sur l'IA est dans
+    le même bloc que le bouton : on ne peut pas voir les images sans
+    lire d'où elles viennent.
+
+    ── LA SPÉCIFICITÉ, ENCORE ────────────────────────────────────────
+
+    Les règles d'affiche d'origine sont à (1 id, 1 classe). Celles qui
+    les remplacent par défaut montent à (1 id, 2 classes), et celles de
+    l'état ouvert à (1 id, 3 classes + 1 attribut). Les trois étages se
+    battent dans le bon ordre, et le cas sans image est le défaut —
+    c'est-à-dire ce qu'on voit si quoi que ce soit échoue. */
+#modernbb .wm-lexique__image {
+  display: none;
+}
+
+#modernbb .wm-lexique .wm-lexique__affiche {
+  aspect-ratio: auto;
+}
+
+/*  LE DÉGRADÉ DEVIENT UNE PLAQUE. Un dégradé vers le haut posé sur
+    rien laisse une bande qui s'éclaircit vers le fond de la carte :
+    sur le thème clair, le haut du bandeau perdait son contraste et
+    l'état blanc sur fond sable devenait illisible. */
+#modernbb .wm-lexique .wm-lexique__bandeau {
+  padding-top: var(--wm-espace-12, 12px);
+  background: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-arenes {
+  margin: var(--wm-espace-16, 16px) 0 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LA MÊME FORME QUE LA QUESTION D'UNE FAQ, et pour la même raison :
+    c'est le seul bouton de pliage du forum, et deux dessins pour un
+    geste identique se liraient comme deux mécaniques. */
+#modernbb .wm-arenes__bouton {
+  display: flex;
+  min-height: var(--wm-cible-tactile, 44px);
+  align-items: center;
+  padding: var(--wm-espace-12, 12px) 3px var(--wm-espace-12, 12px) 0;
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  gap: var(--wm-espace-12, 12px);
+  line-height: var(--wm-interligne-section, 1.2);
+  list-style: none;
+}
+
+/*  Safari garde son triangle sans ce pseudo-élément-là. */
+#modernbb .wm-arenes__bouton::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-arenes__bouton:hover,
+#modernbb .wm-arenes__bouton:focus-visible {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-arenes__bouton::after {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 auto;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  margin-left: auto;
+  content: "";
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease;
+}
+
+#modernbb .wm-arenes[open] > .wm-arenes__bouton::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+#modernbb .postbody .content .wm-arenes__mention,
+#modernbb .wm-annonce .wm-arenes__mention {
+  padding: 0 0 var(--wm-espace-16, 16px);
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  ── ET AVEC LES IMAGES, QUAND ON LES DEMANDE ─────────────────────
+
+    L'affiche reprend sa forme du 10 novembre : carrée, l'image par
+    le haut, le nom posé dessus sur cinq arrêts de dégradé. */
+#modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__image {
+  display: block;
+}
+
+#modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__affiche {
+  aspect-ratio: 1 / 1;
+}
+
+#modernbb .wm-arenes[open] ~ .wm-lexique .wm-lexique__bandeau {
+  padding-top: 56px;
+  background: linear-gradient(
+    to top,
+    rgb(18 12 10 / 94%) 0%,
+    rgb(18 12 10 / 88%) 22%,
+    rgb(18 12 10 / 62%) 48%,
+    rgb(18 12 10 / 24%) 76%,
+    rgb(18 12 10 / 0%) 100%
+  );
+}
