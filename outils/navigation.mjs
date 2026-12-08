@@ -614,13 +614,15 @@ const ATTENDU = [
   ["Annexes", "/h1-par-ou-commencer"],
   ["Carte de Rhode", "/h4-la-region-et-ses-zones"],
   ["Marché de Rhode", "/f3-le-marche-de-rhode"],
-  ["Liste des pensions", null],
+  //  GRISE JUSQU'AU 8 DÉCEMBRE, le jour où t1031 a existé.
+  ["Liste des pensions", "/t1031-liste-des-pensions"],
   ["Laboratoire fossile", "/f25-laboratoire"],
   //  LES ARÈNES ONT CÉDÉ LEUR PLACE AUX LIEUX, 18 novembre : « enlève
   //  la liste des arènes, rajoute à la place la liste des lieux (tu
-  //  auras le lien plus tard) ». Même rang, adresse encore nulle —
-  //  les arènes gardent leur page, c'est l'annexe 13.
-  ["Liste des lieux", null],
+  //  auras le lien plus tard) ». Le lien est arrivé le 8 décembre :
+  //  t1032, les dix-sept ZONES SAUVAGES — les villes n'y sont pas.
+  //  Les arènes gardent leur page, c'est l'annexe 13.
+  ["Liste des lieux", "/t1032-liste-des-zones-rp"],
 ];
 const utiles = await p.evaluate(() =>
   [...document.querySelectorAll(".wm-panneau__entree")].map((li) => {
@@ -2170,10 +2172,27 @@ dire(
     tiroir: ouvert.rang,
   }),
 );
+//  ── ELLE A BOUGÉ, ET C'EST VOULU ─────────────────────────────────
+//
+//  Cette mesure attendait (16, bas−16) : la bulle immobile, le tiroir
+//  s'ouvrant par-dessus elle. Elle datait d'avant le 11 octobre.
+//
+//  `15-messenger.css` § 945 la déplace maintenant à la volée —
+//  `left: calc(min(560px, 100vw − 32px) + 16px)` — avec sa raison
+//  écrite juste au-dessus : « il flotte sur la liste des messages,
+//  jamais sur les commandes ». 576 est exactement ce que ce calcul
+//  donne, et le relevé disait donc la vérité pendant que la mesure
+//  disait le contraire.
+//
+//  CE QU'ON MESURE MAINTENANT, parce que c'est ce qui compte : qu'elle
+//  se pose JUSTE À DROITE DU TIROIR, à la même distance du bord que
+//  le tiroir du sien, et qu'elle reste à 16 du bas. Un nombre écrit en
+//  dur redeviendrait faux le jour où le tiroir changera de largeur —
+//  et c'est précisément ce qui vient d'arriver.
 dire(
-  "et elle n'a pas bougé d'un pixel",
-  ouvert.bulleX === 16 && ouvert.bulleBas === 16,
-  JSON.stringify({ x: ouvert.bulleX, bas: ouvert.bulleBas }),
+  "et elle se pose juste à droite du tiroir, toujours à 16 du bas",
+  ouvert.bulleX === ouvert.l + 16 && ouvert.bulleBas === 16,
+  JSON.stringify({ x: ouvert.bulleX, tiroir: ouvert.l, bas: ouvert.bulleBas }),
 );
 
 //  2 · le même geste au même endroit referme

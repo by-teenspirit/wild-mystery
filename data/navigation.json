@@ -1,106 +1,107 @@
 {
- "_": "La barre de navigation et le panneau latéral, en un seul endroit. Relevé sur le forum et sur les maquettes 390:3142, 390:3676 et 390:3636, le 6 octobre 2026.",
- "_deux_barres": "ATTENTION, c'est tenu à DEUX endroits. La grosse partie — le logo et les cinq liens — est la barre normale, `ul#modernbb-nav-menu`. Le profil, les notifications et le menu du compte sont la barre FORUMACTIF, `#fa_toolbar`. On ne mélange pas les deux : la seconde porte des adresses à jeton de session qu'on ne reconstruit jamais, on réutilise ses liens tels quels.",
- "_adresse": "null = la page n'existe pas encore. L'entrée s'affiche sans lien, comme au sommaire des annexes. Dès que tu crées la page, mets son adresse ici et le lien apparaît.",
- "liens": [
-  {
-   "clef": "accueil",
-   "titre": "Accueil",
-   "adresse": "/"
-  },
-  {
-   "clef": "rechercher",
-   "titre": "Rechercher",
-   "adresse": "/search"
-  },
-  {
-   "clef": "membres",
-   "titre": "Membres",
-   "adresse": "/memberlist"
-  },
-  {
-   "clef": "groupes",
-   "titre": "Groupes",
-   "adresse": "/groups"
-  },
-  {
-   "clef": "messagerie",
-   "titre": "Messagerie",
-   "adresse": "/privmsg?folder=inbox"
-  }
- ],
- "_utiles": "Les huit liens du panneau latéral. `icone` est un nom de Material Symbols — la police est déjà chargée par le forum, on n'en ajoute pas. Les adresses nulles sont des pages qui n'existent pas encore : l'entrée s'affiche en gris, sans lien.",
- "utiles": [
-  {
-   "icone": "menu_book",
-   "titre": "Mon Carnet de Bord",
-   "adresse": "/h17-mon-carnet"
-  },
-  {
-   "icone": "badge",
-   "titre": "Répertoire des personnages",
-   "adresse": "/h16-repertoire-et-bottins"
-  },
-  {
-   "icone": "list_alt",
-   "titre": "Annexes",
-   "adresse": "/h1-par-ou-commencer"
-  },
-  {
-   "icone": "map",
-   "titre": "Carte de Rhode",
-   "adresse": "/h4-la-region-et-ses-zones"
-  },
-  {
-   "icone": "storefront",
-   "titre": "Marché de Rhode",
-   "adresse": "/f3-le-marche-de-rhode"
-  },
-  {
-   "icone": "cottage",
-   "titre": "Liste des pensions",
-   "adresse": null
-  },
-  {
-   "icone": "science",
-   "titre": "Laboratoire fossile",
-   "adresse": "/f25-laboratoire"
-  },
-  {
-   "icone": "pin_drop",
-   "titre": "Liste des lieux",
-   "adresse": null
-  }
- ],
- "_compte": "Le menu qui s'ouvre sur le nom du compte. DÉCONNEXION n'est pas ici : son adresse porte un jeton de session, et on reprend le lien que la page contient déjà plutôt que d'en fabriquer un qui serait faux.",
- "compte": [
-  {
-   "icone": "visibility",
-   "titre": "Voir mon profil",
-   "modele": "/u{id}"
-  },
-  {
-   "icone": "edit",
-   "titre": "Éditer mon profil",
-   "modele": "/profile?mode=editprofile"
-  },
-  {
-   "icone": "menu_book",
-   "titre": "Mon carnet de bord",
-   "modele": "/h17-mon-carnet"
-  },
-  {
-   "icone": "forum",
-   "titre": "Mes sujets",
-   "modele": "/search?search_id=egosearch"
-  },
-  {
-   "icone": "mail",
-   "titre": "Mes messages",
-   "modele": "/privmsg?folder=inbox"
-  }
- ],
- "_messagerie": "⚠ `?folder=inbox` N'EST PAS DÉCORATIF. `/privmsg` tout nu répond « Le dossier n'existe pas » — relevé le 13 novembre sur le forum, connectée : la page attend le dossier en paramètre et n'en suppose aucun. Le lien de la barre et celui du menu du compte y menaient tous les deux, donc la messagerie était inatteignable depuis le thème.",
- "_membres": "« Personnages » est devenu « Membres » le 10 novembre : l'entrée mène à `/memberlist`, la liste des COMPTES, et le mot promettait les personnages — qui ont maintenant leur propre page, le répertoire.",
- "_lieux": "18 novembre : « Enlève la liste des arènes. Rajoute à la place la liste des lieux (tu auras le lien plus tard). » L'entrée remplace celle des arènes à sa place et attend son adresse — les arènes restent accessibles par l'annexe 13 (« Arènes, colosseums et Ligue »), elles ne perdent pas leur page."
+  "_": "La barre de navigation et le panneau latéral, en un seul endroit. Relevé sur le forum et sur les maquettes 390:3142, 390:3676 et 390:3636, le 6 octobre 2026.",
+  "_deux_barres": "ATTENTION, c'est tenu à DEUX endroits. La grosse partie — le logo et les cinq liens — est la barre normale, `ul#modernbb-nav-menu`. Le profil, les notifications et le menu du compte sont la barre FORUMACTIF, `#fa_toolbar`. On ne mélange pas les deux : la seconde porte des adresses à jeton de session qu'on ne reconstruit jamais, on réutilise ses liens tels quels.",
+  "_adresse": "null = la page n'existe pas encore. L'entrée s'affiche sans lien, comme au sommaire des annexes. Dès que tu crées la page, mets son adresse ici et le lien apparaît.",
+  "liens": [
+    {
+      "clef": "accueil",
+      "titre": "Accueil",
+      "adresse": "/"
+    },
+    {
+      "clef": "rechercher",
+      "titre": "Rechercher",
+      "adresse": "/search"
+    },
+    {
+      "clef": "membres",
+      "titre": "Membres",
+      "adresse": "/memberlist"
+    },
+    {
+      "clef": "groupes",
+      "titre": "Groupes",
+      "adresse": "/groups"
+    },
+    {
+      "clef": "messagerie",
+      "titre": "Messagerie",
+      "adresse": "/privmsg?folder=inbox"
+    }
+  ],
+  "_utiles": "Les huit liens du panneau latéral. `icone` est un nom de Material Symbols — la police est déjà chargée par le forum, on n'en ajoute pas. Les adresses nulles sont des pages qui n'existent pas encore : l'entrée s'affiche en gris, sans lien.",
+  "utiles": [
+    {
+      "icone": "menu_book",
+      "titre": "Mon Carnet de Bord",
+      "adresse": "/h17-mon-carnet"
+    },
+    {
+      "icone": "badge",
+      "titre": "Répertoire des personnages",
+      "adresse": "/h16-repertoire-et-bottins"
+    },
+    {
+      "icone": "list_alt",
+      "titre": "Annexes",
+      "adresse": "/h1-par-ou-commencer"
+    },
+    {
+      "icone": "map",
+      "titre": "Carte de Rhode",
+      "adresse": "/h4-la-region-et-ses-zones"
+    },
+    {
+      "icone": "storefront",
+      "titre": "Marché de Rhode",
+      "adresse": "/f3-le-marche-de-rhode"
+    },
+    {
+      "icone": "cottage",
+      "titre": "Liste des pensions",
+      "adresse": "/t1031-liste-des-pensions"
+    },
+    {
+      "icone": "science",
+      "titre": "Laboratoire fossile",
+      "adresse": "/f25-laboratoire"
+    },
+    {
+      "icone": "pin_drop",
+      "titre": "Liste des lieux",
+      "adresse": "/t1032-liste-des-zones-rp"
+    }
+  ],
+  "_compte": "Le menu qui s'ouvre sur le nom du compte. DÉCONNEXION n'est pas ici : son adresse porte un jeton de session, et on reprend le lien que la page contient déjà plutôt que d'en fabriquer un qui serait faux.",
+  "compte": [
+    {
+      "icone": "visibility",
+      "titre": "Voir mon profil",
+      "modele": "/u{id}"
+    },
+    {
+      "icone": "edit",
+      "titre": "Éditer mon profil",
+      "modele": "/profile?mode=editprofile"
+    },
+    {
+      "icone": "menu_book",
+      "titre": "Mon carnet de bord",
+      "modele": "/h17-mon-carnet"
+    },
+    {
+      "icone": "forum",
+      "titre": "Mes sujets",
+      "modele": "/search?search_id=egosearch"
+    },
+    {
+      "icone": "mail",
+      "titre": "Mes messages",
+      "modele": "/privmsg?folder=inbox"
+    }
+  ],
+  "_messagerie": "⚠ `?folder=inbox` N'EST PAS DÉCORATIF. `/privmsg` tout nu répond « Le dossier n'existe pas » — relevé le 13 novembre sur le forum, connectée : la page attend le dossier en paramètre et n'en suppose aucun. Le lien de la barre et celui du menu du compte y menaient tous les deux, donc la messagerie était inatteignable depuis le thème.",
+  "_membres": "« Personnages » est devenu « Membres » le 10 novembre : l'entrée mène à `/memberlist`, la liste des COMPTES, et le mot promettait les personnages — qui ont maintenant leur propre page, le répertoire.",
+  "_lieux": "18 novembre : « Enlève la liste des arènes. Rajoute à la place la liste des lieux (tu auras le lien plus tard). » Le lien est arrivé le 8 décembre : t1032, les dix-sept ZONES SAUVAGES, produit par `outils/listes.py` depuis `data/zones.json`. Les villes (Pyrite, Phenacit, Suerebe…) n'y sont PAS — si « les lieux » doit un jour les couvrir aussi, c'est un autre sujet, et cette adresse changera. Les arènes restent accessibles par l'annexe 13.",
+  "_pensions": "Grise jusqu'au 8 décembre, le temps que t1031 existe. La Pension d'Aulne y est en premier ; les pensions de joueurs s'y ajouteront."
 }
