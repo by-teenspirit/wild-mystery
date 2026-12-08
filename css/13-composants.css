@@ -2135,7 +2135,7 @@
 #modernbb .wm-annonce .wm-annonce__images img {
   width: 100%;
   min-width: 0;
-  max-width: 100%;
+  max-width: 48%;
   flex: 1 1 180px;
   height: 160px;
   border-radius: var(--wm-rayon-md, 8px);
@@ -3493,7 +3493,7 @@
     déjà postées dans les sujets. */
 #modernbb .wm-combat__nom {
   margin: 0;
-  max-width: 100%;
+  max-width: 48%;
   overflow: hidden;
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
@@ -3786,7 +3786,7 @@
 }
 
 #modernbb .wm-bilanp__nom {
-  max-width: 100%;
+  max-width: 48%;
   overflow: hidden;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-petit, 11.5px);
@@ -3860,7 +3860,7 @@
     plus haute — c'est le `stretch` par défaut du flex — donc deux
     lignes ne décalent rien. */
 #modernbb .wm-bilanp__objet-nom {
-  max-width: 100%;
+  max-width: 48%;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
@@ -4508,27 +4508,78 @@
   font-style: italic;
 }
 
-/* ── 26 · LA PENSION D'UN JOUEUR ────────────────────────────────────
+/* ── 26 · LES PENSIONS, EN CARTES CÔTE À CÔTE ───────────────────────
 
    « nom de la pension - nom du joueur qui tient la pension - type
    travaillé - lieu de la pension - lien vers la pension - tag pension
    et/ou élevage (les pensions des joueurs n'ont qu'un type) »
-   — 8 décembre 2026.
+   — 7 décembre 2026.
 
-   SIX INFORMATIONS, UN SEUL BLOC, et l'ordre est celui où on les lit :
-   ce que c'est, qui le tient, ce qu'on y trouve, où c'est, et comment
-   y aller.
+   « fais en sorte que les pensions s'affichent côte à côte, en card.
+   Que le type et le tag s'affiche plutôt en haut à droite. (…) Les
+   tags pension et élevage ne ressemblent pas à des tags. Ils sont trop
+   hauts. » — 8 décembre.
+
+   TROIS CHOSES ONT CHANGÉ CE JOUR-LÀ. Les pensions étaient empilées en
+   pleine largeur, une par ligne : on ne pouvait pas en comparer deux.
+   Les marques étaient sous le nom, dans une rangée à elles, donc lues
+   en troisième. Et les tags avaient la pilule d'un bouton — 4px de haut
+   et un rayon de 999px sur dix caractères en capitales, ça fait une
+   gélule, pas une étiquette.
 
    LA PASTILLE DE TYPE EST CELLE DE PARTOUT — `.wm-type`, la même que
    sur les fiches de champion. Une pastille spécifique aux pensions
    aurait eu ses propres couleurs, et deux Eau de deux teintes dans le
    même forum se lisent comme deux choses différentes. */
 
+/*  LA GRILLE. `auto-fit` + `minmax` plutôt qu'un nombre de colonnes :
+    le message fait 740px sur l'ordinateur et 320 sur un téléphone, et
+    la même liste doit tenir dans les deux sans media query. */
+#modernbb .wm-pensions {
+  display: grid;
+  gap: var(--wm-espace-16, 16px);
+  /*  `auto-fill` ET UN MAXIMUM DE 340px, pas `1fr` : avec `1fr`, une
+      seule pension prend les 740px du message et devient une carte
+      vide sur trois quarts de sa largeur. Plafonnée, elle garde la
+      taille qu'elle aura quand il y en aura cinq. */
+  grid-template-columns: repeat(auto-fill, minmax(260px, 340px));
+  justify-content: center;
+  margin: var(--wm-espace-16, 16px) 0 0;
+}
+
+/*  CHAQUE CARTE EST UNE COLONNE FLEX, et c'est ce qui aligne les liens
+    entre cartes voisines : `margin-top: auto` sur le renvoi pousse le
+    bouton en bas, quelle que soit la longueur du nom au-dessus. Sans
+    ça, deux cartes côte à côte ont leurs boutons à deux hauteurs. */
 #modernbb .wm-pension {
+  display: flex;
+  flex-direction: column;
   padding: var(--wm-espace-16, 16px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  L'EN-TÊTE : le nom à gauche, les marques en haut à droite.
+    `align-items: flex-start` colle les marques en haut même quand le
+    nom passe sur deux lignes — alignées au milieu, elles flottaient. */
+/*  SANS `wrap` SUR L'EN-TÊTE LUI-MÊME. Avec `wrap`, `__qui` prenait
+    toute la ligne dès que le nom était long et les marques retombaient
+    DESSOUS — exactement là d'où on les sortait. Ce sont les marques qui
+    enveloppent, dans leur colonne de droite, pas l'en-tête. */
+#modernbb .wm-pension__tete {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--wm-espace-8, 8px);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/*  `min-width: 0` : sans lui, un nom long refuse de se couper et
+    élargit la carte jusqu'à casser la grille. */
+#modernbb .wm-pension__qui {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 #modernbb .wm-pension__nom {
@@ -4551,31 +4602,46 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-/*  LA RANGÉE DES MARQUES ENVELOPPE. Un type et deux tags dans la
-    colonne d'un message sur un téléphone ne tiennent pas sur une
-    ligne, et une rangée qui déborde pousse la page entière. */
+/*  LA RANGÉE DES MARQUES ENVELOPPE, et elle enveloppe VERS LA DROITE :
+    quand un type et deux tags ne tiennent pas sur une ligne, la
+    deuxième ligne reste alignée sur le bord droit, sous la première. */
 #modernbb .wm-pension__marques {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  gap: var(--wm-espace-6, 6px);
+  gap: var(--wm-espace-4, 4px);
   align-items: center;
-  margin: var(--wm-espace-12, 12px) 0 0;
+  justify-content: flex-end;
+  margin: 0;
 }
 
-/*  LE TAG DIT CE QU'ON PEUT Y FAIRE, et il est volontairement
-    DISCRET à côté de la pastille de type : celle-ci porte une couleur
-    forte et doit rester ce qu'on voit en premier. Deux éléments
-    criards côte à côte n'en laissent lire aucun. */
+/*  LE TAG EST UNE ÉTIQUETTE, PAS UNE GÉLULE. Deux changements par
+    rapport au 7 décembre : la hauteur (2px de padding vertical au lieu
+    de 4, et un interligne serré) et le rayon (`xs` au lieu de 999px —
+    un coin franc se lit comme une étiquette, un coin rond comme un
+    bouton sur lequel on pourrait cliquer, ce qui est faux). */
 #modernbb .wm-pension__tag {
   display: inline-block;
-  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: 999px;
-  color: var(--wm-texte-doux, #6e5749);
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-xs, 4px);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
   text-transform: uppercase;
+}
+
+/*  UNE COULEUR PAR TAG. Les deux ont le même rôle, donc la même forme
+    et la même taille : seule la teinte distingue ce qu'on peut y faire
+    — déposer, ou faire naître. */
+#modernbb .wm-pension__tag--pension {
+  background-color: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+}
+
+#modernbb .wm-pension__tag--elevage {
+  background-color: var(--wm-tag-elevage-fond, #e8eee0);
+  color: var(--wm-tag-elevage-texte, #44682c);
 }
 
 #modernbb .wm-pension__lieu {
@@ -4589,10 +4655,19 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-/*  LE LIEN EST EN BAS, et il a de l'air au-dessus de lui : c'est la
-    dernière chose qu'on lit et la seule sur laquelle on clique. */
+/*  LE LIEN EST EN BAS, et à la même hauteur sur toutes les cartes de
+    la rangée : c'est la dernière chose qu'on lit et la seule sur
+    laquelle on clique.
+    `flex: 0 0 auto` EST CE QUI REND `margin-top: auto` UTILE.
+    `.wm-renvoi` est posé en `flex: 1 1 260px` au §12, pour les rangées
+    de deux renvois côte à côte des annexes. Dans une colonne, ce
+    `grow: 1` le fait S'ÉTIRER au lieu de descendre : le bouton prenait
+    225px de haut et la carte 389 au lieu de 191, pour quatre lignes de
+    texte. `auto` n'avait plus rien à pousser. */
 #modernbb .wm-pension .wm-renvoi {
-  margin-top: var(--wm-espace-14, 14px);
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: var(--wm-espace-14, 14px);
 }
 
 /* ── 27 · UN LIEU DANS LA LISTE DES ZONES RP ────────────────────────

@@ -224,33 +224,46 @@ console.log("\n── la liste des pensions ──");
       .map((t) => (t.textContent ?? "").trim());
     return {
       titres,
-      //  LA PENSION D'AULNE EST LA PREMIÈRE : « avec la pension
-      //  d'aulne en premier et en dessous, la pension des autres
-      //  joueurs ».
-      aulneAvant: (() => {
-        const a = document.querySelector('a[href="/t1028-pension-d-aulne"]');
-        const autres = titres.findIndex((t) => /autres pensions/i.test(t));
-        if (a === null || autres < 0) return false;
-        const bloc = [...document.querySelectorAll(".wm-annonce")]
-          .findIndex((s) => s.contains(a));
-        return bloc >= 0 && bloc < autres;
+      //  AULNE EST UNE CARTE COMME LES AUTRES, et la première de la
+      //  grille : « avec la pension d'aulne en premier » (7 décembre),
+      //  « Qu'on affiche un tag "Pension" pour la pension d'Aulne »
+      //  (8 décembre). Elle était un bloc d'annonce sans marque dans
+      //  une section à part, et ces deux demandes la ramènent dans la
+      //  grille.
+      aulne: (() => {
+        const c = [...document.querySelectorAll(".wm-pensions .wm-pension")];
+        const i = c.findIndex((x) =>
+          x.querySelector('a[href="/t1028-pension-d-aulne"]') !== null
+        );
+        if (i < 0) return null;
+        const tags = [...c[i].querySelectorAll(".wm-pension__tag")]
+          .map((s) => (s.textContent ?? "").trim());
+        return {
+          premiere: i === 0,
+          tags,
+          //  ELLE N'A PAS DE TYPE : la pension commune accueille tout
+          //  le monde. Une pastille de type ici serait une règle de
+          //  jeu inventée.
+          sansType: c[i].querySelector(".wm-type") === null,
+        };
       })(),
-      lienAulne: document.querySelector('a[href="/t1028-pension-d-aulne"]') !== null,
       deborde: document.documentElement.scrollWidth > innerWidth + 1,
       aReecrire: (document.body.textContent.match(/⟨/g) ?? []).length,
     };
   });
-  dire("la Pension d'Aulne a son lien", vu.lienAulne === true);
+  dire("la Pension d'Aulne est une carte de la grille", vu.aulne !== null);
+  dire("et c'est la première", vu.aulne?.premiere === true);
   dire(
-    "et elle passe avant les pensions de joueurs",
-    vu.aulneAvant === true,
-    vu.titres.join(" | "),
+    "elle porte le tag « Pension »",
+    vu.aulne?.tags.join(",") === "Pension",
+    `${vu.aulne?.tags.join(",")}`,
   );
+  dire("et aucune pastille de type", vu.aulne?.sansType === true);
   dire("rien ne déborde", !vu.deborde);
-  //  TROIS PASSAGES, ET C'EST VOULU : le chapô, la phrase sur la
-  //  pension commune, et la section vide. Si ce compte tombe à zéro
-  //  sans qu'elle les ait écrits, c'est qu'on les a perdus.
-  dire("trois passages attendent son texte", vu.aReecrire === 3, `${vu.aReecrire}`);
+  //  DEUX PASSAGES, ET C'EST VOULU : le chapô et la phrase de la
+  //  section vide. Si ce compte tombe à zéro sans qu'elle les ait
+  //  écrits, c'est qu'on les a perdus.
+  dire("deux passages attendent son texte", vu.aReecrire === 2, `${vu.aReecrire}`);
   await p.close();
 }
 
@@ -266,19 +279,55 @@ console.log("\n── la liste des pensions ──");
 //  le jour où une vraie pension arrive, et c'est ce jour-là qu'on
 //  découvrirait qu'il déborde.
 console.log("\n── le bloc d'une pension de joueur ──");
+let essaiPensions = "";
 {
-  const essai = `<div class="wm-annonce"><div class="wm-annonce__blocs">
-<div class="wm-pension">
-<p class="wm-pension__nom">La Grange aux Écailles</p>
-<p class="wm-pension__tenue">tenue par <strong>Erin Kavanagh</strong></p>
+  const carte = (nom, joueur, ty, titre, tags, lieu, adr) =>
+    `<div class="wm-pension">
+<div class="wm-pension__tete">
+<div class="wm-pension__qui">
+<p class="wm-pension__nom">${nom}</p>
+<p class="wm-pension__tenue">tenue par <strong>${joueur}</strong></p>
+</div>
 <p class="wm-pension__marques">
-<span class="wm-type wm-type--eau" data-wm-type="eau">Eau</span>
-<span class="wm-pension__tag">Pension</span>
-<span class="wm-pension__tag">Élevage</span>
+<span class="wm-type wm-type--${ty}" data-wm-type="${ty}">${titre}</span>
+${tags.map((x) =>
+      `<span class="wm-pension__tag wm-pension__tag--${x[0]}">${x[1]}</span>`
+    ).join("\n")}
 </p>
-<p class="wm-pension__lieu"><span>Lieu&nbsp;:</span> Port-Amarée, sur le quai nord</p>
-<a class="wm-renvoi" href="/t1040-la-grange-aux-ecailles"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">La Grange aux Écailles</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
-</div></div></div>`;
+</div>
+<p class="wm-pension__lieu"><span>Lieu&nbsp;:</span> ${lieu}</p>
+<a class="wm-renvoi" href="${adr}"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">${nom}</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
+</div>`;
+
+  //  DEUX CARTES, PAS UNE. « fais en sorte que les pensions
+  //  s'affichent côte à côte » ne peut pas se vérifier sur une seule,
+  //  et c'est l'erreur qu'on a faite trois fois cette semaine : un
+  //  harnais vert sur un cas qui ne reproduit pas la condition.
+  //
+  //  ET DES LONGUEURS DIFFÉRENTES : la deuxième a un nom qui passe sur
+  //  deux lignes et un lieu court. C'est ce qui décalerait les deux
+  //  liens si `margin-top: auto` sautait.
+  const essai = `<div class="wm-annonce"><div class="wm-pensions">
+${carte(
+      "La Grange aux Écailles",
+      "Erin Kavanagh",
+      "eau",
+      "Eau",
+      [["pension", "Pension"], ["elevage", "Élevage"]],
+      "Port-Amarée, sur le quai nord",
+      "/t1040-la-grange-aux-ecailles",
+    )}
+${carte(
+      "Le Refuge des Braises de Mont Bataille",
+      "Xaden Dalziel",
+      "feu",
+      "Feu",
+      [["elevage", "Élevage"]],
+      "Mont Bataille",
+      "/t1041-le-refuge-des-braises",
+    )}
+</div></div>`;
+  essaiPensions = essai;
 
   const p = await monter(essai, 760);
   const vu = await p.evaluate(() => {
@@ -318,6 +367,74 @@ console.log("\n── le bloc d'une pension de joueur ──");
       ]
         .every((s) => document.querySelector(s) !== null),
       tags: document.querySelectorAll(".wm-pension__tag").length,
+      //  ── CÔTE À CÔTE ───────────────────────────────────────────
+      //  Deux cartes, même ligne : des `top` égaux et des `left`
+      //  différents. Empilées, les `top` diffèrent.
+      coteACote: (() => {
+        const c = [...document.querySelectorAll(".wm-pension")];
+        if (c.length < 2) return null;
+        const [a, b] = c.map((x) => x.getBoundingClientRect());
+        return Math.abs(a.top - b.top) <= 1 && b.left > a.right - 1;
+      })(),
+      //  LES LIENS FINISSENT À LA MÊME HAUTEUR malgré deux noms de
+      //  longueurs différentes — c'est `margin-top: auto`.
+      //
+      //  ON MESURE LE BAS, PAS LE HAUT. Mesuré en haut, ce test
+      //  échouait sur un code juste : le nom long passe sur deux
+      //  lignes DANS le bouton, donc le bouton est plus haut et
+      //  commence plus tôt. C'est son bord bas qui doit s'aligner.
+      liensAlignes: (() => {
+        const l = [...document.querySelectorAll(".wm-pension .wm-renvoi")]
+          .map((x) => x.getBoundingClientRect().bottom);
+        return l.length >= 2 && Math.abs(l[0] - l[1]) <= 1;
+      })(),
+      //  ── LES MARQUES EN HAUT À DROITE ──────────────────────────
+      //  « Que le type et le tag s'affiche plutôt en haut à droite ».
+      //  Deux mesures : à droite du nom, et collées en haut de
+      //  l'en-tête.
+      marquesEnHautADroite: (() => {
+        const m = document.querySelector(".wm-pension__marques");
+        const n = document.querySelector(".wm-pension__nom");
+        const e = document.querySelector(".wm-pension__tete");
+        if (m === null || n === null || e === null) return null;
+        const [rm, rn, re] = [m, n, e].map((x) => x.getBoundingClientRect());
+        return rm.left >= rn.right - 1 && rm.top - re.top <= 2;
+      })(),
+      //  ── LES DEUX TAGS N'ONT PAS LE MÊME FOND ──────────────────
+      //  « Que les tags pension & élevage aient un fond d'une couleur
+      //  différente ». Ils sortaient tous les deux sans fond du tout.
+      fondsDeTag: (() => {
+        const f = (s) => {
+          const el = document.querySelector(s);
+          return el === null ? null : getComputedStyle(el).backgroundColor;
+        };
+        const a = f(".wm-pension__tag--pension");
+        const b = f(".wm-pension__tag--elevage");
+        const vide = (x) => x === null || x === "rgba(0, 0, 0, 0)" ||
+          x === "transparent";
+        return { a, b, distincts: !vide(a) && !vide(b) && a !== b };
+      })(),
+      //  ── ILS NE SONT PLUS TROP HAUTS ───────────────────────────
+      //  « Ils sont trop hauts. » Ils faisaient 21px pour dix
+      //  caractères en capitales de 10px : 4px de padding en haut et
+      //  en bas, plus un interligne de corps. Le chiffre est une
+      //  BORNE, pas la valeur du jour.
+      hauteurTag: (() => {
+        const t = document.querySelector(".wm-pension__tag");
+        return t === null ? null : Math.round(t.getBoundingClientRect().height);
+      })(),
+      //  ── LE BOUTON NE S'ÉTIRE PAS ──────────────────────────────
+      //  `.wm-renvoi` est posé en `flex: 1 1 260px` au §12 : dans la
+      //  colonne d'une carte, ce `grow` lui faisait prendre tout le
+      //  vide restant — 225px de bouton pour deux lignes de texte, et
+      //  une carte de 389px au lieu de 191. Rien ne le voyait, parce
+      //  que les deux cartes grandissaient ENSEMBLE et que les bas
+      //  s'alignaient quand même. La borne est large exprès : elle
+      //  attrape l'étirement, pas un pixel de padding.
+      hauteurLien: Math.round(
+        Math.max(...[...document.querySelectorAll(".wm-pension .wm-renvoi")]
+          .map((x) => x.getBoundingClientRect().height)),
+      ),
       //  LA PASTILLE DE TYPE A SA COULEUR : une clef inconnue laisse
       //  `.wm-type` sans fond, et c'est invisible à la relecture.
       typeColore: (() => {
@@ -336,7 +453,25 @@ console.log("\n── le bloc d'une pension de joueur ──");
     };
   });
   dire("les six informations sont là", vu.six === true);
-  dire("les deux tags s'affichent", vu.tags === 2, `${vu.tags}`);
+  dire("les trois tags s'affichent", vu.tags === 3, `${vu.tags}`);
+  dire("les deux pensions sont côte à côte", vu.coteACote === true);
+  dire("et leurs liens à la même hauteur", vu.liensAlignes === true);
+  dire("les marques sont en haut à droite", vu.marquesEnHautADroite === true);
+  dire(
+    "les deux tags ont des fonds différents",
+    vu.fondsDeTag.distincts === true,
+    `${vu.fondsDeTag.a} vs ${vu.fondsDeTag.b}`,
+  );
+  dire(
+    "le bouton ne s'étire pas sur la carte",
+    vu.hauteurLien <= 120,
+    `${vu.hauteurLien}px`,
+  );
+  dire(
+    "le tag ne fait plus la hauteur d'un bouton",
+    vu.hauteurTag !== null && vu.hauteurTag <= 18,
+    `${vu.hauteurTag}px`,
+  );
   dire("la pastille de type a sa couleur", vu.typeColore === true);
   dire("le lien vient en dernier", vu.lienEnBas === true);
   dire("le tag discret tient les 4,5", vu.contrasteTag >= 4.5, `${vu.contrasteTag}`);
@@ -369,7 +504,15 @@ if (Deno.args.includes("--photo")) {
   const q = await monter(lire("templates/liste-des-pensions.a-coller.min.html"), 860);
   await q.screenshot({ path: R + "apercu-liste-pensions.png", fullPage: true });
   await q.close();
-  console.log("\n   deux photos : apercu-liste-zones.png et -pensions.png");
+  //  LA TROISIÈME PHOTO MONTRE LE CÔTE À CÔTE. Le sujet réel n'a
+  //  qu'Aulne : photographié seul, il ne dit rien de la grille.
+  const r = await monter(essaiPensions, 860);
+  await r.screenshot({ path: R + "apercu-pensions-grille.png", fullPage: true });
+  await r.close();
+  console.log(
+    "\n   trois photos : apercu-liste-zones.png, -pensions.png, " +
+      "apercu-pensions-grille.png",
+  );
 }
 
 await nav.close();

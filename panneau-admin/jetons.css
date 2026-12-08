@@ -202,6 +202,15 @@
   --wm-sexe-male:              #8fc4e8;
   --wm-infobulle-doux:         #d8cabd;
 
+  /*  LES DEUX TAGS DE PENSION. « Que les tags pension & élevage aient
+      un fond d'une couleur différente » — 8 décembre. Deux paires, et
+      pas un détournement des jetons de rareté : un tag « Pension »
+      de la couleur d'un objet commun apprend une fausse règle. */
+  --wm-tag-pension-fond:       #e3ecf3;
+  --wm-tag-pension-texte:      #1f5470;
+  --wm-tag-elevage-fond:       #e8eee0;
+  --wm-tag-elevage-texte:      #44682c;
+
   /*  ── LES SIX GROUPES ─────────────────────────────────────────────
 
       Callista a donné cinq teintes le 9 octobre : Reshiram C9902F,
@@ -405,6 +414,10 @@ body.wm-sombre {
   --wm-sexe-femelle:           #e9a0bd;
   --wm-sexe-male:              #8fc4e8;
   --wm-infobulle-doux:         #d8cabd;
+  --wm-tag-pension-fond:       #2b3a44;
+  --wm-tag-pension-texte:      #8fc9e2;
+  --wm-tag-elevage-fond:       #343d2e;
+  --wm-tag-elevage-texte:      #a9c97f;
 
   --wm-groupe-hardi-fond:       #1e2f38;
   --wm-groupe-hardi-texte:      #59a4cf;

@@ -11,35 +11,33 @@
      ── À FAIRE AVANT DE COLLER ───────────────────────────────────
 
      Les passages entre ⟨chevrons⟩ sont de moi et attendent ton
-     texte. Il y en a 3. Cherche « ⟨ » : il n'y en a nulle
+     texte. Il y en a 2. Cherche « ⟨ » : il n'y en a nulle
      part ailleurs.
      ══════════════════════════════════════════════════════════════════ -->
 
 <!-- ── LE BLOC D'UNE PENSION DE JOUEUR ───────────────────────────────
 
-     À RECOPIER dans la section « Les autres pensions », une fois par
-     pension. Remplace les six valeurs en majuscules.
+     À COLLER DANS `<div class="wm-pensions">`, une fois par pension.
+     Remplace les valeurs en majuscules.
 
-       · LE TYPE : une seule classe `wm-type--xxx`, et le même mot en
-         `data-wm-type`. Les dix-huit clefs possibles :
-         acier combat dragon eau electrik fee feu glace insecte normal
-         poison plante psy roche sol spectre tenebres vol
-         Les pensions de joueurs n'ont QU'UN type.
-
+       · LE TYPE : une classe `wm-type--xxx` et le même mot en
+         `data-wm-type`. acier combat dragon eau electrik fee feu
+         glace insecte normal poison plante psy roche sol spectre
+         tenebres vol — un seul.
        · LES TAGS : garde « Pension », « Élevage », ou les deux.
-         Retire la ligne de celui qui ne s'applique pas.
-
-     TU PEUX AUSSI PASSER PAR `data/pensions.json` et relancer
-     `python3 outils/listes.py` : il produit exactement ce bloc-ci.
 
      <div class="wm-pension">
+     <div class="wm-pension__tete">
+     <div class="wm-pension__qui">
      <p class="wm-pension__nom">NOM DE LA PENSION</p>
      <p class="wm-pension__tenue">tenue par <strong>NOM DU JOUEUR</strong></p>
+     </div>
      <p class="wm-pension__marques">
      <span class="wm-type wm-type--eau" data-wm-type="eau">Eau</span>
-     <span class="wm-pension__tag">Pension</span>
-     <span class="wm-pension__tag">Élevage</span>
+     <span class="wm-pension__tag wm-pension__tag--pension">Pension</span>
+     <span class="wm-pension__tag wm-pension__tag--elevage">Élevage</span>
      </p>
+     </div>
      <p class="wm-pension__lieu"><span>Lieu&nbsp;:</span> OÙ ELLE SE TROUVE</p>
      <a class="wm-renvoi" href="/tXXXX-adresse-du-sujet"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">NOM DE LA PENSION</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
      </div>
@@ -51,14 +49,21 @@
   <p class="wm-annonce__texte">⟨à réécrire — deux phrases sur ce qu'est une pension et pourquoi on y dépose un pokémon⟩</p>
 </div>
 <div class="wm-annonce">
-  <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Tenue par le staff</span>La pension commune</h2>
-  <div class="wm-annonce__bloc">
-    <p class="wm-annonce__bloc-titre">Pension d'Aulne</p>
-    <p class="wm-annonce__texte">⟨à réécrire — ce qu'elle accepte, et à quelles conditions⟩</p>
-    <a class="wm-renvoi" href="/t1028-pension-d-aulne"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">Pension d&#x27;Aulne</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
+  <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Où déposer</span>Les pensions</h2>
+  <div class="wm-pensions">
+    <div class="wm-pension">
+      <div class="wm-pension__tete">
+        <div class="wm-pension__qui">
+          <p class="wm-pension__nom">Pension d&#x27;Aulne</p>
+          <p class="wm-pension__tenue">tenue par <strong>le staff</strong></p>
+        </div>
+        <p class="wm-pension__marques">
+          <span class="wm-pension__tag wm-pension__tag--pension">Pension</span>
+        </p>
+      </div>
+      <p class="wm-pension__lieu"><span>Lieu&nbsp;:</span> Aulne</p>
+      <a class="wm-renvoi" href="/t1028-pension-d-aulne"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">Pension d&#x27;Aulne</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
+    </div>
   </div>
-</div>
-<div class="wm-annonce">
-  <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Tenues par les joueurs</span>Les autres pensions</h2>
   <p class="wm-annonce__texte">⟨aucune pension de joueur n'existe encore. Quand il y en aura, chacune prendra un bloc ici : le nom, une phrase, et le lien vers son sujet.⟩</p>
 </div>

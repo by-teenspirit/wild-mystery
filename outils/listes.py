@@ -265,8 +265,13 @@ def bloc_de_pension(p):
     #  UN SEUL TYPE, et il doit exister. « les pensions des joueurs
     #  n'ont qu'un type » : une liste ici serait une règle du jeu
     #  contredite par les données.
-    ty = p["type"]
-    if ty not in TYPES:
+    #
+    #  SAUF LA PENSION COMMUNE, qui ne travaille aucun type : elle
+    #  accueille tout le monde. Son entrée n'a pas de clé « type », et
+    #  c'est la SEULE façon de ne pas en avoir — une pension de joueur
+    #  qui en oublie le type tombe encore sur l'erreur ci-dessous.
+    ty = p.get("type")
+    if ty is not None and ty not in TYPES:
         raise SystemExit(
             f"pension « {p['nom']} » : type « {ty} » inconnu.\n"
             f"  Les dix-huit : {', '.join(TYPES)}")
@@ -278,16 +283,33 @@ def bloc_de_pension(p):
             "(pension, elevage) — sans ça, l'entrée ne dit pas ce "
             "qu'on peut y faire.")
 
+    #  ── L'EN-TÊTE : LE NOM À GAUCHE, LES MARQUES À DROITE ──────────
+    #
+    #  « Que le type et le tag s'affiche plutôt en haut à droite »
+    #  — 8 décembre. Ils étaient sous le nom, dans une rangée à eux :
+    #  on lisait le nom, puis qui la tient, puis seulement ce qu'on
+    #  peut y faire. En haut à droite, les deux informations qui
+    #  TRIENT sont lues d'un coup, carte après carte.
     out = ['    <div class="wm-pension">']
-    out.append(f'      <p class="wm-pension__nom">{e(p["nom"])}</p>')
-    out.append('      <p class="wm-pension__tenue">tenue par '
+    out.append('      <div class="wm-pension__tete">')
+    out.append('        <div class="wm-pension__qui">')
+    out.append(f'          <p class="wm-pension__nom">{e(p["nom"])}</p>')
+    out.append('          <p class="wm-pension__tenue">tenue par '
                f'<strong>{e(p["joueur"])}</strong></p>')
-    out.append('      <p class="wm-pension__marques">')
-    out.append(f'        <span class="wm-type wm-type--{e(ty)}" '
-               f'data-wm-type="{e(ty)}">{e(EN_TITRE[ty])}</span>')
+    out.append("        </div>")
+    out.append('        <p class="wm-pension__marques">')
+    if ty is not None:
+        out.append(f'          <span class="wm-type wm-type--{e(ty)}" '
+                   f'data-wm-type="{e(ty)}">{e(EN_TITRE[ty])}</span>')
     for x in tags:
-        out.append(f'        <span class="wm-pension__tag">{e(TAGS[x])}</span>')
-    out.append("      </p>")
+        #  UN MODIFICATEUR PAR TAG : « Que les tags pension & élevage
+        #  aient un fond d'une couleur différente. » Sans lui, les
+        #  deux sortaient du même gris et ne se distinguaient que par
+        #  le mot.
+        out.append(f'          <span class="wm-pension__tag '
+                   f'wm-pension__tag--{e(x)}">{e(TAGS[x])}</span>')
+    out.append("        </p>")
+    out.append("      </div>")
     out.append('      <p class="wm-pension__lieu">'
                f'<span>Lieu&nbsp;:</span> {e(p["lieu"])}</p>')
     out.append("      " + renvoi(p["adresse"], "Y déposer", p["nom"]))
@@ -306,6 +328,19 @@ MODELE = {
     "adresse": "/tXXXX-adresse-du-sujet",
 }
 
+#  LA PENSION COMMUNE, écrite comme les autres pour qu'elle passe par
+#  la même fonction et sorte la même carte. Pas de clé « type » : elle
+#  n'en travaille aucun, et c'est le seul endroit où cette absence est
+#  permise. Son tag « Pension » dit ce qu'on y fait — demandé le 8
+#  décembre, parce qu'elle était la seule carte sans marque.
+AULNE = {
+    "nom": "Pension d'Aulne",
+    "joueur": "le staff",
+    "tags": ["pension"],
+    "lieu": "Aulne",
+    "adresse": "/t1028-pension-d-aulne",
+}
+
 
 def pensions():
     out = []
@@ -319,37 +354,30 @@ def pensions():
       "ce qu'est une pension et pourquoi on y dépose un pokémon⟩</p>")
     w("</div>")
 
-    #  LA PENSION COMMUNE, EN PREMIER. « avec la pension d'aulne en
-    #  premier et en dessous, la pension des autres joueurs. »
-    w('<div class="wm-annonce">')
-    w('  <h2 class="wm-annonce__titre">'
-      '<span class="wm-annonce__soustitre">Tenue par le staff</span>'
-      "La pension commune</h2>")
-    w('  <div class="wm-annonce__bloc">')
-    w('    <p class="wm-annonce__bloc-titre">Pension d\'Aulne</p>')
-    w('    <p class="wm-annonce__texte">⟨à réécrire — ce qu\'elle '
-      "accepte, et à quelles conditions⟩</p>")
-    w("    " + renvoi("/t1028-pension-d-aulne", "Y déposer", "Pension d'Aulne"))
-    w("  </div>")
-    w("</div>")
-
-    #  ── LES PENSIONS DE JOUEURS ─────────────────────────────────────
+    #  ── UNE SEULE GRILLE, AULNE EN PREMIER ─────────────────────────
     #
-    #  Elles viennent de `data/pensions.json`. Tant qu'il est vide, la
-    #  section le DIT plutôt que de montrer un exemple inventé : une
-    #  ligne d'exemple finirait publiée, et quelqu'un cliquerait
-    #  dessus.
+    #  « fais en sorte que les pensions s'affichent côte à côte, en
+    #  card » — 8 décembre. Elles étaient en deux sections, et celle
+    #  d'Aulne n'était même pas une carte : un bloc d'annonce, sans
+    #  type ni tag, qu'on ne pouvait pas comparer aux autres.
+    #
+    #  SON ORDRE EST TENU, comme demandé le 7 : elle est la première
+    #  carte de la grille, pas une section au-dessus.
+    #
+    #  ET ELLE PORTE UN TAG « Pension », demandé le 8 : sans lui, la
+    #  seule carte sans marque était celle du staff, et on la lisait
+    #  comme une carte incomplète.
     des_joueurs = lire("pensions.json").get("pensions", [])
     w('<div class="wm-annonce">')
     w('  <h2 class="wm-annonce__titre">'
-      '<span class="wm-annonce__soustitre">Tenues par les joueurs</span>'
-      "Les autres pensions</h2>")
-    if des_joueurs:
-        w('  <div class="wm-annonce__blocs">')
-        for p in des_joueurs:
-            w(bloc_de_pension(p))
-        w("  </div>")
-    else:
+      '<span class="wm-annonce__soustitre">Où déposer</span>'
+      "Les pensions</h2>")
+    w('  <div class="wm-pensions">')
+    w(bloc_de_pension(AULNE))
+    for p in des_joueurs:
+        w(bloc_de_pension(p))
+    w("  </div>")
+    if not des_joueurs:
         w('  <p class="wm-annonce__texte">⟨aucune pension de joueur '
           "n'existe encore. Quand il y en aura, chacune prendra un bloc "
           "ici : le nom, une phrase, et le lien vers son sujet.⟩</p>")
@@ -410,20 +438,14 @@ if __name__ == "__main__":
     #  recopie en confiance, sans le relire.
     modele = """<!-- ── LE BLOC D'UNE PENSION DE JOUEUR ───────────────────────────────
 
-     À RECOPIER dans la section « Les autres pensions », une fois par
-     pension. Remplace les six valeurs en majuscules.
+     À COLLER DANS `<div class="wm-pensions">`, une fois par pension.
+     Remplace les valeurs en majuscules.
 
-       · LE TYPE : une seule classe `wm-type--xxx`, et le même mot en
-         `data-wm-type`. Les dix-huit clefs possibles :
-         acier combat dragon eau electrik fee feu glace insecte normal
-         poison plante psy roche sol spectre tenebres vol
-         Les pensions de joueurs n'ont QU'UN type.
-
+       · LE TYPE : une classe `wm-type--xxx` et le même mot en
+         `data-wm-type`. acier combat dragon eau electrik fee feu
+         glace insecte normal poison plante psy roche sol spectre
+         tenebres vol — un seul.
        · LES TAGS : garde « Pension », « Élevage », ou les deux.
-         Retire la ligne de celui qui ne s'applique pas.
-
-     TU PEUX AUSSI PASSER PAR `data/pensions.json` et relancer
-     `python3 outils/listes.py` : il produit exactement ce bloc-ci.
 
 {bloc}
 

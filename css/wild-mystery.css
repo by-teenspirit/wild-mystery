@@ -11475,7 +11475,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-annonce .wm-annonce__images img {
   width: 100%;
   min-width: 0;
-  max-width: 100%;
+  max-width: 48%;
   flex: 1 1 180px;
   height: 160px;
   border-radius: var(--wm-rayon-md, 8px);
@@ -12122,7 +12122,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-combat__nom {
   margin: 0;
-  max-width: 100%;
+  max-width: 48%;
   overflow: hidden;
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
@@ -12320,7 +12320,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-bilanp__nom {
-  max-width: 100%;
+  max-width: 48%;
   overflow: hidden;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-petit, 11.5px);
@@ -12370,7 +12370,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-bilanp__objet-nom {
-  max-width: 100%;
+  max-width: 48%;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
@@ -12772,11 +12772,34 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-style: italic;
 }
 
+#modernbb .wm-pensions {
+  display: grid;
+  gap: var(--wm-espace-16, 16px);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 340px));
+  justify-content: center;
+  margin: var(--wm-espace-16, 16px) 0 0;
+}
+
 #modernbb .wm-pension {
+  display: flex;
+  flex-direction: column;
   padding: var(--wm-espace-16, 16px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-pension__tete {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--wm-espace-8, 8px);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+#modernbb .wm-pension__qui {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 #modernbb .wm-pension__nom {
@@ -12801,22 +12824,33 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-pension__marques {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  gap: var(--wm-espace-6, 6px);
+  gap: var(--wm-espace-4, 4px);
   align-items: center;
-  margin: var(--wm-espace-12, 12px) 0 0;
+  justify-content: flex-end;
+  margin: 0;
 }
 
 #modernbb .wm-pension__tag {
   display: inline-block;
-  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: 999px;
-  color: var(--wm-texte-doux, #6e5749);
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-xs, 4px);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: var(--wm-interligne-etiquette, 1.3);
   text-transform: uppercase;
+}
+
+#modernbb .wm-pension__tag--pension {
+  background-color: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+}
+
+#modernbb .wm-pension__tag--elevage {
+  background-color: var(--wm-tag-elevage-fond, #e8eee0);
+  color: var(--wm-tag-elevage-texte, #44682c);
 }
 
 #modernbb .wm-pension__lieu {
@@ -12831,7 +12865,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-pension .wm-renvoi {
-  margin-top: var(--wm-espace-14, 14px);
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-top: var(--wm-espace-14, 14px);
 }
 
 #modernbb .wm-lieu {
