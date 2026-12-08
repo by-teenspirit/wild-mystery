@@ -1,0 +1,8 @@
+{
+  "_": "Les pensions de joueurs, pour t1031. Rendu par outils/listes.py.",
+  "_un_seul_type": "« les pensions des joueurs n'ont qu'un type » — 8 décembre 2026. `type` est donc une chaîne, jamais une liste, et outils/listes.py refuse une clef qui n'est pas l'une des dix-huit.",
+  "_tags": "« tag pension et/ou élevage ». Les deux sont possibles ensemble, mais pas aucun des deux : une entrée sans tag ne dit pas ce qu'on peut y faire.",
+  "_a_la_main": "Tu n'es pas obligée de passer par ici : le bloc se colle aussi directement dans le sujet. Le modèle est en tête de templates/liste-des-pensions.a-coller.html, et c'est exactement ce que cet outil produit — les deux chemins donnent le même HTML.",
+
+  "pensions": []
+}

@@ -159,6 +159,82 @@ def glisse(nom):
 
 # ── LES PENSIONS — t1031 ────────────────────────────────────────────
 
+#  LES DIX-HUIT CLEFS DE TYPE, telles que `css/13-composants.css` les
+#  nomme. Une clef absente d'ici donne une pastille sans couleur, et
+#  c'est le genre de faute qu'on ne voit qu'une fois publiée — alors
+#  on refuse de produire le sujet.
+TYPES = (
+    "acier", "combat", "dragon", "eau", "electrik", "fee", "feu", "glace",
+    "insecte", "normal", "plante", "poison", "psy", "roche", "sol",
+    "spectre", "tenebres", "vol",
+)
+
+EN_TITRE = {"electrik": "Électrik", "fee": "Fée", "tenebres": "Ténèbres",
+            "feu": "Feu", "eau": "Eau", "vol": "Vol", "psy": "Psy",
+            "sol": "Sol", "acier": "Acier", "glace": "Glace",
+            "roche": "Roche", "plante": "Plante", "poison": "Poison",
+            "combat": "Combat", "dragon": "Dragon", "normal": "Normal",
+            "insecte": "Insecte", "spectre": "Spectre"}
+
+TAGS = {"pension": "Pension", "elevage": "Élevage"}
+
+
+def bloc_de_pension(p):
+    """Le bloc d'UNE pension de joueur.
+
+    LES SIX INFORMATIONS QU'ELLE A DEMANDÉES, dans cet ordre : le nom
+    de la pension, qui la tient, le type travaillé, les tags, le lieu,
+    et le lien.
+
+    CE QUE CETTE FONCTION PRODUIT EST EXACTEMENT LE MODÈLE qu'on
+    recopie à la main en tête du fichier. Deux chemins vers le même
+    bloc finissent par produire deux blocs : celui-ci est la source,
+    et le modèle en est une sortie, pas une copie écrite à part.
+    """
+    #  UN SEUL TYPE, et il doit exister. « les pensions des joueurs
+    #  n'ont qu'un type » : une liste ici serait une règle du jeu
+    #  contredite par les données.
+    ty = p["type"]
+    if ty not in TYPES:
+        raise SystemExit(
+            f"pension « {p['nom']} » : type « {ty} » inconnu.\n"
+            f"  Les dix-huit : {', '.join(TYPES)}")
+
+    tags = [x for x in p.get("tags", []) if x in TAGS]
+    if not tags:
+        raise SystemExit(
+            f"pension « {p['nom']} » : il faut au moins un tag "
+            "(pension, elevage) — sans ça, l'entrée ne dit pas ce "
+            "qu'on peut y faire.")
+
+    out = ['    <div class="wm-pension">']
+    out.append(f'      <p class="wm-pension__nom">{e(p["nom"])}</p>')
+    out.append('      <p class="wm-pension__tenue">tenue par '
+               f'<strong>{e(p["joueur"])}</strong></p>')
+    out.append('      <p class="wm-pension__marques">')
+    out.append(f'        <span class="wm-type wm-type--{e(ty)}" '
+               f'data-wm-type="{e(ty)}">{e(EN_TITRE[ty])}</span>')
+    for x in tags:
+        out.append(f'        <span class="wm-pension__tag">{e(TAGS[x])}</span>')
+    out.append("      </p>")
+    out.append('      <p class="wm-pension__lieu">'
+               f'<span>Lieu&nbsp;:</span> {e(p["lieu"])}</p>')
+    out.append("      " + renvoi(p["adresse"], "Y déposer", p["nom"]))
+    out.append("    </div>")
+    return "\n".join(out)
+
+
+#  LE MODÈLE À RECOPIER, produit par la fonction ci-dessus pour qu'il
+#  ne puisse pas s'en écarter. Les valeurs sont des trous à remplir.
+MODELE = {
+    "nom": "NOM DE LA PENSION",
+    "joueur": "NOM DU JOUEUR",
+    "type": "eau",
+    "tags": ["pension", "elevage"],
+    "lieu": "OÙ ELLE SE TROUVE",
+    "adresse": "/tXXXX-adresse-du-sujet",
+}
+
 
 def pensions():
     out = []
@@ -186,18 +262,26 @@ def pensions():
     w("  </div>")
     w("</div>")
 
-    #  ── LA SECTION DES JOUEURS EST VIDE, ET ELLE LE DIT ─────────────
+    #  ── LES PENSIONS DE JOUEURS ─────────────────────────────────────
     #
-    #  Aucune pension de joueur n'existe au 7 décembre : ni table à
-    #  lire, ni sujet à relever. Une ligne d'exemple inventée ici
-    #  finirait publiée, et quelqu'un cliquerait dessus.
+    #  Elles viennent de `data/pensions.json`. Tant qu'il est vide, la
+    #  section le DIT plutôt que de montrer un exemple inventé : une
+    #  ligne d'exemple finirait publiée, et quelqu'un cliquerait
+    #  dessus.
+    des_joueurs = lire("pensions.json").get("pensions", [])
     w('<div class="wm-annonce">')
     w('  <h2 class="wm-annonce__titre">'
       '<span class="wm-annonce__soustitre">Tenues par les joueurs</span>'
       "Les autres pensions</h2>")
-    w('  <p class="wm-annonce__texte">⟨aucune pension de joueur '
-      "n'existe encore. Quand il y en aura, chacune prendra un bloc "
-      "ici : le nom, une phrase, et le lien vers son sujet.⟩</p>")
+    if des_joueurs:
+        w('  <div class="wm-annonce__blocs">')
+        for p in des_joueurs:
+            w(bloc_de_pension(p))
+        w("  </div>")
+    else:
+        w('  <p class="wm-annonce__texte">⟨aucune pension de joueur '
+          "n'existe encore. Quand il y en aura, chacune prendra un bloc "
+          "ici : le nom, une phrase, et le lien vers son sujet.⟩</p>")
     w("</div>")
     return "\n".join(out)
 
@@ -221,10 +305,13 @@ EN_TETE = """<!-- ════════════════════�
 """
 
 
-def ecrire(nom, titre, sujet, source, corps):
+def ecrire(nom, titre, sujet, source, corps, modele=None):
     combien = corps.count("⟨")
     texte = EN_TETE.format(
-        titre=titre, sujet=sujet, source=source, combien=combien) + corps + "\n"
+        titre=titre, sujet=sujet, source=source, combien=combien)
+    if modele is not None:
+        texte += modele
+    texte += corps + "\n"
     (SORTIE / f"{nom}.a-coller.html").write_text(texte, "utf-8")
     #  LA VERSION À COLLER EST SUR UNE SEULE LIGNE : l'éditeur de
     #  Forumactif change chaque retour du code en `<br>`.
@@ -246,10 +333,38 @@ if __name__ == "__main__":
         "     les en-têtes de zone : cette liste ne peut donc pas s'en\n"
         "     désaccorder.",
         zones())
+    #  LE MODÈLE EST PRODUIT PAR LA MÊME FONCTION que les vraies
+    #  entrées. Écrit à la main à côté, il aurait dérivé au premier
+    #  changement de structure — et c'est exactement le bloc qu'on
+    #  recopie en confiance, sans le relire.
+    modele = """<!-- ── LE BLOC D'UNE PENSION DE JOUEUR ───────────────────────────────
+
+     À RECOPIER dans la section « Les autres pensions », une fois par
+     pension. Remplace les six valeurs en majuscules.
+
+       · LE TYPE : une seule classe `wm-type--xxx`, et le même mot en
+         `data-wm-type`. Les dix-huit clefs possibles :
+         acier combat dragon eau electrik fee feu glace insecte normal
+         poison plante psy roche sol spectre tenebres vol
+         Les pensions de joueurs n'ont QU'UN type.
+
+       · LES TAGS : garde « Pension », « Élevage », ou les deux.
+         Retire la ligne de celui qui ne s'applique pas.
+
+     TU PEUX AUSSI PASSER PAR `data/pensions.json` et relancer
+     `python3 outils/listes.py` : il produit exactement ce bloc-ci.
+
+{bloc}
+
+     ─────────────────────────────────────────────────────────────── -->
+
+""".format(bloc="\n".join(
+        "     " + l.strip() for l in bloc_de_pension(MODELE).splitlines()))
+
     ecrire(
         "liste-des-pensions", "LISTE DES PENSIONS", "t1031",
-        "La Pension d'Aulne est t1028. Les pensions de joueurs n'existent\n"
-        "     pas encore — ni table à lire, ni sujet à relever —, donc leur\n"
-        "     section est annoncée vide plutôt que remplie d'un exemple\n"
-        "     inventé qui finirait publié.",
-        pensions())
+        "La Pension d'Aulne est t1028. Les pensions de joueurs viennent\n"
+        "     de `data/pensions.json`, vide pour l'instant : la section le\n"
+        "     DIT plutôt que de montrer un exemple inventé, qui finirait\n"
+        "     publié et que quelqu'un cliquerait.",
+        pensions(), modele)

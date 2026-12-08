@@ -3,10 +3,10 @@
      Produit par `outils/listes.py`. NE PAS ÉDITER À LA MAIN :
      relancer `python3 outils/listes.py`.
 
-     La Pension d'Aulne est t1028. Les pensions de joueurs n'existent
-     pas encore — ni table à lire, ni sujet à relever —, donc leur
-     section est annoncée vide plutôt que remplie d'un exemple
-     inventé qui finirait publié.
+     La Pension d'Aulne est t1028. Les pensions de joueurs viennent
+     de `data/pensions.json`, vide pour l'instant : la section le
+     DIT plutôt que de montrer un exemple inventé, qui finirait
+     publié et que quelqu'un cliquerait.
 
      ── À FAIRE AVANT DE COLLER ───────────────────────────────────
 
@@ -14,6 +14,37 @@
      texte. Il y en a 3. Cherche « ⟨ » : il n'y en a nulle
      part ailleurs.
      ══════════════════════════════════════════════════════════════════ -->
+
+<!-- ── LE BLOC D'UNE PENSION DE JOUEUR ───────────────────────────────
+
+     À RECOPIER dans la section « Les autres pensions », une fois par
+     pension. Remplace les six valeurs en majuscules.
+
+       · LE TYPE : une seule classe `wm-type--xxx`, et le même mot en
+         `data-wm-type`. Les dix-huit clefs possibles :
+         acier combat dragon eau electrik fee feu glace insecte normal
+         poison plante psy roche sol spectre tenebres vol
+         Les pensions de joueurs n'ont QU'UN type.
+
+       · LES TAGS : garde « Pension », « Élevage », ou les deux.
+         Retire la ligne de celui qui ne s'applique pas.
+
+     TU PEUX AUSSI PASSER PAR `data/pensions.json` et relancer
+     `python3 outils/listes.py` : il produit exactement ce bloc-ci.
+
+     <div class="wm-pension">
+     <p class="wm-pension__nom">NOM DE LA PENSION</p>
+     <p class="wm-pension__tenue">tenue par <strong>NOM DU JOUEUR</strong></p>
+     <p class="wm-pension__marques">
+     <span class="wm-type wm-type--eau" data-wm-type="eau">Eau</span>
+     <span class="wm-pension__tag">Pension</span>
+     <span class="wm-pension__tag">Élevage</span>
+     </p>
+     <p class="wm-pension__lieu"><span>Lieu&nbsp;:</span> OÙ ELLE SE TROUVE</p>
+     <a class="wm-renvoi" href="/tXXXX-adresse-du-sujet"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">NOM DE LA PENSION</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
+     </div>
+
+     ─────────────────────────────────────────────────────────────── -->
 
 <div class="wm-annonce wm-annonce--centre wm-annonce--sable">
   <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Où laisser son équipe</span>Les pensions de Rhode</h2>

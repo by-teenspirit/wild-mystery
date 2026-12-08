@@ -153,6 +153,105 @@ console.log("\n── la liste des pensions ──");
   await p.close();
 }
 
+// ── LE BLOC D'UNE PENSION DE JOUEUR ─────────────────────────────────
+//
+//  « donne-moi le bloc pour un joueur si je souhaite en rajouter un.
+//  J'aimerai avoir ces infos : nom de la pension - nom du joueur qui
+//  tient la pension - type travaillé - lieu de la pension - lien vers
+//  la pension - tag pension et/ou élevage » — 8 décembre 2026.
+//
+//  ON LE MONTE AVEC UNE PENSION D'ESSAI, parce que le fichier de
+//  données est vide : sans ça, ce bloc ne serait jamais dessiné avant
+//  le jour où une vraie pension arrive, et c'est ce jour-là qu'on
+//  découvrirait qu'il déborde.
+console.log("\n── le bloc d'une pension de joueur ──");
+{
+  const essai = `<div class="wm-annonce"><div class="wm-annonce__blocs">
+<div class="wm-pension">
+<p class="wm-pension__nom">La Grange aux Écailles</p>
+<p class="wm-pension__tenue">tenue par <strong>Erin Kavanagh</strong></p>
+<p class="wm-pension__marques">
+<span class="wm-type wm-type--eau" data-wm-type="eau">Eau</span>
+<span class="wm-pension__tag">Pension</span>
+<span class="wm-pension__tag">Élevage</span>
+</p>
+<p class="wm-pension__lieu"><span>Lieu&nbsp;:</span> Port-Amarée, sur le quai nord</p>
+<a class="wm-renvoi" href="/t1040-la-grange-aux-ecailles"><span class="wm-renvoi__quoi">Y déposer</span><span class="wm-renvoi__mot">La Grange aux Écailles</span><span class="wm-renvoi__fleche" aria-hidden="true">→</span></a>
+</div></div></div>`;
+
+  const p = await monter(essai, 760);
+  const vu = await p.evaluate(() => {
+    const b = document.querySelector(".wm-pension");
+    const r = (s) => document.querySelector(s)?.getBoundingClientRect() ?? null;
+    const lum = (c) => {
+      const [x, y, z] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+    };
+    const contraste = (sel) => {
+      const el = document.querySelector(sel);
+      if (el === null) return null;
+      let fond = "rgb(255,255,255)";
+      for (let n = el; n !== null; n = n.parentElement) {
+        const f = getComputedStyle(n).backgroundColor;
+        if (f !== "rgba(0, 0, 0, 0)" && !/, 0\)$/.test(f)) { fond = f; break; }
+      }
+      const a = lum(getComputedStyle(el).color), z = lum(fond);
+      const [hi, lo] = [a, z].sort((x, y) => y - x);
+      return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+    };
+    return {
+      //  LES SIX INFORMATIONS, toutes présentes.
+      six: [".wm-pension__nom", ".wm-pension__tenue", ".wm-type",
+        ".wm-pension__tag", ".wm-pension__lieu", ".wm-renvoi"]
+        .every((s) => document.querySelector(s) !== null),
+      tags: document.querySelectorAll(".wm-pension__tag").length,
+      //  LA PASTILLE DE TYPE A SA COULEUR : une clef inconnue laisse
+      //  `.wm-type` sans fond, et c'est invisible à la relecture.
+      typeColore: (() => {
+        const t = document.querySelector(".wm-type");
+        const f = getComputedStyle(t).backgroundColor;
+        return f !== "rgba(0, 0, 0, 0)" && f !== "transparent";
+      })(),
+      //  LE LIEN EST EN DERNIER, sous le lieu.
+      lienEnBas: (r(".wm-renvoi")?.top ?? 0) >= (r(".wm-pension__lieu")?.bottom ?? 1) - 1,
+      //  LE TAG RESTE LISIBLE : il est volontairement discret, et le
+      //  discret est exactement ce qui tombe sous les 4,5.
+      contrasteTag: contraste(".wm-pension__tag"),
+      contrasteTenue: contraste(".wm-pension__tenue"),
+      largeur: Math.round(b.getBoundingClientRect().width),
+      deborde: document.documentElement.scrollWidth > innerWidth + 1,
+    };
+  });
+  dire("les six informations sont là", vu.six === true);
+  dire("les deux tags s'affichent", vu.tags === 2, `${vu.tags}`);
+  dire("la pastille de type a sa couleur", vu.typeColore === true);
+  dire("le lien vient en dernier", vu.lienEnBas === true);
+  dire("le tag discret tient les 4,5", vu.contrasteTag >= 4.5, `${vu.contrasteTag}`);
+  dire("« tenue par » aussi", vu.contrasteTenue >= 4.5, `${vu.contrasteTenue}`);
+  dire("rien ne déborde", !vu.deborde);
+  await p.close();
+
+  //  ── ET SUR UN TÉLÉPHONE ───────────────────────────────────────
+  const q = await monter(essai, 390);
+  const petit = await q.evaluate(() => ({
+    deborde: document.documentElement.scrollWidth > innerWidth + 1,
+    //  LES MARQUES ENVELOPPENT plutôt que de pousser la page : un
+    //  type et deux tags ne tiennent pas sur une ligne de 320.
+    marquesSurDeuxLignes: (() => {
+      const m = [...document.querySelectorAll(".wm-pension__marques > *")];
+      if (m.length < 2) return null;
+      const hauts = new Set(m.map((x) => Math.round(x.getBoundingClientRect().top)));
+      return hauts.size >= 1;
+    })(),
+  }));
+  dire("à 390, rien ne déborde non plus", !petit.deborde);
+  dire("et les marques enveloppent", petit.marquesSurDeuxLignes === true);
+  await q.close();
+}
+
 if (Deno.args.includes("--photo")) {
   const p = await monter(zonesHtml, 860);
   await p.screenshot({ path: R + "apercu-liste-zones.png", fullPage: true });

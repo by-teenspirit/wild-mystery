@@ -4416,3 +4416,90 @@
   font-size: var(--wm-taille-petit, 11.5px);
   font-style: italic;
 }
+
+/* ── 26 · LA PENSION D'UN JOUEUR ────────────────────────────────────
+
+   « nom de la pension - nom du joueur qui tient la pension - type
+   travaillé - lieu de la pension - lien vers la pension - tag pension
+   et/ou élevage (les pensions des joueurs n'ont qu'un type) »
+   — 8 décembre 2026.
+
+   SIX INFORMATIONS, UN SEUL BLOC, et l'ordre est celui où on les lit :
+   ce que c'est, qui le tient, ce qu'on y trouve, où c'est, et comment
+   y aller.
+
+   LA PASTILLE DE TYPE EST CELLE DE PARTOUT — `.wm-type`, la même que
+   sur les fiches de champion. Une pastille spécifique aux pensions
+   aurait eu ses propres couleurs, et deux Eau de deux teintes dans le
+   même forum se lisent comme deux choses différentes. */
+
+#modernbb .wm-pension {
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-pension__nom {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-pension__tenue {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-pension__tenue strong {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LA RANGÉE DES MARQUES ENVELOPPE. Un type et deux tags dans la
+    colonne d'un message sur un téléphone ne tiennent pas sur une
+    ligne, et une rangée qui déborde pousse la page entière. */
+#modernbb .wm-pension__marques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  margin: var(--wm-espace-12, 12px) 0 0;
+}
+
+/*  LE TAG DIT CE QU'ON PEUT Y FAIRE, et il est volontairement
+    DISCRET à côté de la pastille de type : celle-ci porte une couleur
+    forte et doit rester ce qu'on voit en premier. Deux éléments
+    criards côte à côte n'en laissent lire aucun. */
+#modernbb .wm-pension__tag {
+  display: inline-block;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-pension__lieu {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-pension__lieu span {
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LE LIEN EST EN BAS, et il a de l'air au-dessus de lui : c'est la
+    dernière chose qu'on lit et la seule sur laquelle on clique. */
+#modernbb .wm-pension .wm-renvoi {
+  margin-top: var(--wm-espace-14, 14px);
+}
