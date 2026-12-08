@@ -67,7 +67,8 @@ import {
   PANIER_VIDE,
   pokedollars,
 } from "../../navigateur/boutique.ts";
-import { poserLePanier } from "../../navigateur/redaction.ts";
+import { poserLaVente, poserLePanier } from "../../navigateur/redaction.ts";
+import type { LignePanier } from "../../domaine/panier.ts";
 import type { Brouillon } from "./editeur.ts";
 
 /** Le catalogue, lu dans le message.
@@ -77,10 +78,12 @@ import type { Brouillon } from "./editeur.ts";
  *  chose que le texte visible serait un piège, et la planche 30 est
  *  claire — c'est le message qui fait foi côté joueur, et le serveur
  *  côté facture. */
-export function catalogueDe(doc: Document): readonly Article[] {
+export function catalogueDe(doc: Document, bloc = ".wm-boutique"): readonly Article[] {
   const sortie: Article[] = [];
   const vus = new Set<number>();
-  for (const li of doc.querySelectorAll<HTMLElement>(".wm-boutique li[data-wm-objet]")) {
+  for (
+    const li of doc.querySelectorAll<HTMLElement>(`${bloc} li[data-wm-objet]`)
+  ) {
     const objetId = Number(li.dataset.wmObjet);
     if (!Number.isInteger(objetId) || objetId <= 0 || vus.has(objetId)) continue;
     const nom = li.querySelector(".wm-boutique__nom")?.textContent?.trim() ?? "";
@@ -126,17 +129,76 @@ export type Dependances = {
   readonly brouillon: Brouillon | null;
 };
 
+/** ── CE QUI CHANGE D'UN RAYON À L'AUTRE, 8 DÉCEMBRE ─────────────────
+ *
+ *  « Tu pourrais ajouter l'action de "Vendre un objet du sac" ? »
+ *
+ *  Vendre fait exactement les mêmes gestes qu'acheter : des compteurs
+ *  sur des cartes, un récapitulatif, un bouton qui écrit un bloc dans
+ *  la réponse. Copier ces deux cents lignes aurait donné deux endroits
+ *  à corriger, et le jour où l'un des deux l'aurait été seul, un des
+ *  deux rayons aurait gardé le défaut.
+ *
+ *  Quatre choses diffèrent, et les voici. */
+export type Rayon = {
+  /** Le bloc où vivent les cartes. Deux blocs, deux paniers — c'est ce
+   *  qui permet aux deux rayons de cohabiter dans un message. */
+  readonly bloc: string;
+  /** Ce que le bouton écrit dans la réponse. */
+  readonly poser: (texte: string, lignes: readonly LignePanier[]) => string;
+  /** Ce que la boutique compte pour un article : son prix d'achat, ou
+   *  ce qu'elle en donne. */
+  readonly compter: (prix: number) => number;
+  /** Le verbe, pour le bouton et pour la note. */
+  readonly verbe: string;
+};
+
+const ACHETER: Rayon = {
+  bloc: ".wm-boutique",
+  poser: poserLePanier,
+  compter: (prix) => prix,
+  verbe: "Commander",
+};
+
+const VENDRE: Rayon = {
+  bloc: ".wm-revente",
+  poser: poserLaVente,
+  //  LA MOITIÉ, ARRONDIE VERS LE BAS. La règle est dans le domaine —
+  //  `prixDeRevente` — et ce qui ne se revend pas vaut zéro ici : les
+  //  cartes du rayon de vente portent déjà le prix de revente, donc
+  //  `prix` est ce que la boutique donne, pas ce qu'elle demande.
+  compter: (prix) => prix,
+  verbe: "Vendre",
+};
+
 /**
  * Pose les compteurs et le panier. Rend `true` s'ils ont été posés.
  *
  * Ne fait rien du tout si la page n'est pas une boutique, ou s'il n'y a
  * pas de formulaire de réponse.
  */
-export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
-  const bloc = doc.querySelector(".wm-boutique");
+export function poserLaBoutique(d: Dependances): boolean {
+  return poserUnRayon(d, ACHETER);
+}
+
+/** Le rayon de vente, s'il y en a un dans la page.
+ *
+ *  Il vit dans le MÊME sujet que le catalogue, sous lui — « Dans le
+ *  sujet de la boutique, sous le catalogue », 8 décembre. Deux blocs,
+ *  donc deux paniers : on peut acheter et vendre dans la même réponse
+ *  sans que l'un efface l'autre. */
+export function poserLaRevente(d: Dependances): boolean {
+  return poserUnRayon(d, VENDRE);
+}
+
+function poserUnRayon(
+  { doc, brouillon }: Dependances,
+  rayon: Rayon,
+): boolean {
+  const bloc = doc.querySelector(rayon.bloc);
   if (bloc === null || brouillon === null) return false;
 
-  const catalogue = catalogueDe(doc);
+  const catalogue = catalogueDe(doc, rayon.bloc);
   if (catalogue.length === 0) return false;
 
   let panier: Panier = PANIER_VIDE;
@@ -151,7 +213,9 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
     doc,
     "p",
     "wm-boutique__note",
-    "Le bloc sera écrit dans ta réponse. Rien ne part sans toi, et c'est le serveur qui facture.",
+    rayon.verbe === "Vendre"
+      ? "Le bloc sera écrit dans ta réponse. Rien ne part sans toi, et c'est le serveur qui vérifie ton sac avant de payer."
+      : "Le bloc sera écrit dans ta réponse. Rien ne part sans toi, et c'est le serveur qui facture.",
   );
 
   //  ── LE PANIER SE VOIT, 8 DÉCEMBRE ───────────────────────────────
@@ -205,7 +269,7 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
 
   const compteurs: (() => void)[] = [];
   const rafraichir = () => {
-    const { actif, libelle } = etatDuBouton(panier, catalogue);
+    const { actif, libelle } = etatDuBouton(panier, catalogue, rayon.verbe);
     bouton.textContent = libelle;
     bouton.disabled = !actif;
     for (const c of compteurs) c();
@@ -218,10 +282,12 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
    *  `poserLePanier` REMPLACE le bloc présent au lieu de l'empiler :
    *  écrire deux fois ne commande pas deux fois. */
   const ecrire = () => {
-    brouillon.ecrire(poserLePanier(brouillon.lire(), lignesDuPanier(panier, catalogue)));
+    brouillon.ecrire(rayon.poser(brouillon.lire(), lignesDuPanier(panier, catalogue)));
   };
 
-  for (const li of doc.querySelectorAll<HTMLElement>(".wm-boutique li[data-wm-objet]")) {
+  for (
+    const li of doc.querySelectorAll<HTMLElement>(`${rayon.bloc} li[data-wm-objet]`)
+  ) {
     const objetId = Number(li.dataset.wmObjet);
     const article = catalogue.find((a) => a.objetId === objetId);
     if (article === undefined) continue;

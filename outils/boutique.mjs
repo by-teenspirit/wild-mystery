@@ -258,9 +258,14 @@ const pose = await p.evaluate(() => {
   const bloc = document.querySelector(".wm-boutique");
   if (bloc === null) return null;
   return {
-    lignes: document.querySelectorAll(".wm-boutique li[data-wm-objet]").length,
-    paires: document.querySelectorAll(".wm-boutique__pas").length,
-    comptes: document.querySelectorAll(".wm-boutique__compte").length,
+    //  DANS LE BLOC, ET PAS DANS LA PAGE. Depuis le 8 décembre le
+    //  message porte DEUX rayons — le catalogue et le comptoir de
+    //  rachat — qui ont les mêmes classes de carte. Compter sur tout
+    //  le document donnait soixante-huit lignes et deux cent
+    //  soixante-douze boutons.
+    lignes: bloc.querySelectorAll("li[data-wm-objet]").length,
+    paires: bloc.querySelectorAll(".wm-boutique__pas").length,
+    comptes: bloc.querySelectorAll(".wm-boutique__compte").length,
     barre: bloc.querySelector(".wm-boutique__barre") !== null,
     //  La barre est la DERNIÈRE chose du bloc : après le catalogue, pas
     //  au milieu.
@@ -313,6 +318,9 @@ await p.evaluate(async () => {
   await Promise.all(toutes.map((i) => i.decode().catch(() => {})));
 });
 const images = await p.evaluate(() => {
+  //  LES DEUX RAYONS. La mesure ne visait que `.wm-boutique` depuis
+  //  que le comptoir de rachat partage ses classes — et les sprites
+  //  du comptoir ne regardaient donc plus personne.
   const lignes = [...document.querySelectorAll(".wm-boutique__liste li")];
   const sansImage = [];
   for (const li of lignes) {
@@ -349,7 +357,10 @@ dire(
   images.sansImage.length === 0,
   images.sansImage.slice(0, 5).join(", "),
 );
-dire("les trente-quatre objets ont leur sprite", images.objets === 34, `${images.objets}`);
+//  TRENTE-QUATRE AU CATALOGUE, TRENTE-QUATRE AU COMPTOIR DE RACHAT :
+//  les mêmes objets, puisque ce qui s'achète est ce qui se revend.
+dire("les soixante-huit sprites des deux rayons sont là",
+  images.objets === 68, `${images.objets}`);
 //  LES CT NE SONT PLUS ICI depuis le 7 décembre : « la boutique est
 //  trop longue, on va mettre les CT dans la boutique spéciale ». Elles
 //  sont mesurées plus bas, dans LEUR message — et ce qui compte ici
@@ -369,6 +380,93 @@ for (const [nom, texte] of [["la boutique générale", CATALOGUE], ["les CT", CT
     texte.length < 65535,
     `${texte.length} caractères, ${65535 - texte.length} de marge`,
   );
+}
+
+// ── LE COMPTOIR DE RACHAT ─────────────────────────────────────────
+//
+//  « Tu pourrais ajouter l'action de "Vendre un objet du sac" dans la
+//  boutique de Rhode ? » — 8 décembre, et « dans le sujet de la
+//  boutique, sous le catalogue ».
+console.log("\n── VENDRE UN OBJET DU SAC ─────────────────────────────");
+{
+  const p = await monter({});
+  const vu = await p.evaluate(() => {
+    const comptoir = document.querySelector(".wm-revente");
+    const boutique = document.querySelector(".wm-boutique");
+    if (comptoir === null || boutique === null) return null;
+    const cartes = [...comptoir.querySelectorAll("li[data-wm-objet]")];
+    const prix = (bloc, id) =>
+      Number(
+        (bloc.querySelector(`li[data-wm-objet="${id}"] .wm-boutique__prix`)
+          ?.textContent ?? "").replace(/[^\d]/g, ""),
+      );
+    return {
+      //  DEHORS, ET PAS DEDANS. Le module lit UN bloc et lui donne UN
+      //  panier : imbriqué, le comptoir aurait partagé celui du
+      //  catalogue et chaque « + » de vente aurait ajouté un achat.
+      dehors: !boutique.contains(comptoir),
+      combien: cartes.length,
+      //  LA MOITIÉ, ARRONDIE VERS LE BAS. Vérifié sur trois objets de
+      //  prix différents plutôt que sur un seul : un arrondi faux ne
+      //  se voit pas sur un prix pair.
+      moities: [990001, 990020, 990003].map((id) => [
+        prix(boutique, id),
+        prix(comptoir, id),
+      ]),
+      //  CE QUI N'A PAS DE PRIX D'ACHAT N'EST PAS LÀ : les quinze
+      //  fossiles, les cinq bons, tout le hors-boutique.
+      sansPrix: cartes.filter((c) =>
+        !/\d/.test(c.querySelector(".wm-boutique__prix")?.textContent ?? "")
+      ).length,
+      bouton: comptoir.querySelector(".wm-boutique__valider")?.textContent ?? "",
+    };
+  });
+  dire("le comptoir est là", vu !== null);
+  dire("et il est HORS du bloc de la boutique", vu?.dehors === true);
+  dire("il reprend les trente-quatre objets du catalogue",
+    vu?.combien === 34, `${vu?.combien}`);
+  dire(
+    "à la moitié du prix d'achat, arrondie vers le bas",
+    (vu?.moities ?? []).every(([achat, vente]) =>
+      achat > 0 && vente === Math.floor(achat / 2)
+    ),
+    JSON.stringify(vu?.moities),
+  );
+  dire("aucune carte sans prix", vu?.sansPrix === 0, `${vu?.sansPrix}`);
+  //  LES DEUX ÉTATS DU BOUTON PARLENT DE VENTE. Vide, il disait
+  //  « Panier vide » : on ne remplit pas un panier à un comptoir de
+  //  rachat, on y pose ce qu'on cède.
+  dire("son bouton dit « Rien à vendre » tant qu'on n'a rien posé",
+    vu?.bouton === "Rien à vendre", vu?.bouton);
+
+  //  ── LES DEUX PANIERS NE SE MÉLANGENT PAS ────────────────────────
+  //
+  //  C'est LA règle de ce rayon. Les deux blocs vivent dans le même
+  //  message, sous le même catalogue : si l'un écrasait l'autre,
+  //  vendre annulerait l'achat qu'on venait de poser — ou pire, le
+  //  ferait passer pour une vente.
+  await p.evaluate(() => {
+    const d = (bloc, id, signe) =>
+      [...document.querySelector(bloc)
+        .querySelectorAll(`li[data-wm-objet="${id}"] .wm-boutique__pas`)]
+        .find((b) => b.textContent.trim() === signe).click();
+    d(".wm-boutique", 990001, "+");
+    d(".wm-revente", 990020, "+");
+    document.querySelector(".wm-boutique .wm-boutique__valider").click();
+    document.querySelector(".wm-revente .wm-boutique__valider").click();
+  });
+  const apresClic = await p.evaluate(() =>
+    document.querySelector(".wm-revente .wm-boutique__valider")?.textContent ?? ""
+  );
+  dire("et « Vendre — … » dès qu'on a posé quelque chose",
+    /^Vendre — /.test(apresClic), apresClic);
+  const texte = await lire(p);
+  dire("le panier d'achat est écrit", /\[\[WM-PANIER:990001x1\]\]/.test(texte), texte);
+  dire("la vente aussi, dans son propre bloc",
+    /\[\[WM-REVENTE:990020x1\]\]/.test(texte), texte);
+  dire("et aucun des deux n'a effacé l'autre",
+    /WM-PANIER/.test(texte) && /WM-REVENTE/.test(texte));
+  await p.close();
 }
 
 // ── LES DEUX RAYONS SE RESSEMBLENT ────────────────────────────────
@@ -919,6 +1017,15 @@ if (Deno.args.includes("--photo")) {
   //  lignes, les sous-totaux et le total du bouton.
   await pas(vue, 990001, "+", 3);
   await pas(vue, 990020, "+", 1);
+  //  LES IMAGES AVANT LA PHOTO. `loading="lazy"` ne charge que ce qui
+  //  est à l'écran, et une capture pleine page ne fait pas défiler :
+  //  le comptoir de rachat, tout en bas, sortait avec des vignettes
+  //  vides. Vu sur la photographie du 8 décembre.
+  await vue.evaluate(async () => {
+    const toutes = [...document.querySelectorAll("img.wm-boutique__sprite")];
+    for (const i of toutes) i.loading = "eager";
+    await Promise.all(toutes.map((i) => i.decode().catch(() => {})));
+  });
   for (const theme of ["clair", "sombre"]) {
     await vue.evaluate(
       (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),

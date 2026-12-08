@@ -464,7 +464,11 @@ def un(chemin, motif, quoi):
         sys.exit(1)
     return int(trouves[0])
 
-DOMAINE = "src/domaine/panier.ts"
+#  DEPUIS LE 8 DÉCEMBRE, LES BORNES VIVENT DANS LE MODULE COMMUN :
+#  l'achat et la vente disent les mêmes choses, et deux copies
+#  auraient fini par diverger — c'est exactement ce que ce garde-fou
+#  surveille, il aurait été absurde de l'introduire ici.
+DOMAINE = "src/domaine/lignes-commandees.ts"
 SQL = "supabase/migrations/0011_la_boutique_qui_marche.sql"
 
 paires = [

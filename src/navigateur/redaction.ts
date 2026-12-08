@@ -19,6 +19,7 @@
 
 import { type Action, actionDe, ecrireUneAction, sansActions } from "../domaine/action.ts";
 import { ecrireUnPanier, type LignePanier, sansPaniers } from "../domaine/panier.ts";
+import { ecrireUneVente, sansVentes } from "../domaine/revente.ts";
 
 /** L'action demandée par un texte en cours de rédaction, s'il y en a une. */
 export function actionDuBrouillon(texte: string): Action | null {
@@ -143,5 +144,20 @@ export function poserLePanier(texte: string, lignes: readonly LignePanier[]): st
   const propre = sansPaniers(texte).replace(/\s+$/, "");
   if (lignes.length === 0) return propre;
   const bloc = ecrireUnPanier(lignes);
+  return propre === "" ? bloc : `${propre}\n\n${bloc}`;
+}
+
+/** Le texte avec cette vente, et elle seule. Une vente vide retire le
+ *  bloc.
+ *
+ *  LE PANIER N'EST PAS TOUCHÉ, et c'est toute la raison d'avoir deux
+ *  mots : les deux rayons vivent dans le même sujet depuis le
+ *  8 décembre, et on peut acheter et vendre dans la même réponse. Une
+ *  fonction qui nettoierait « tout ce qui ressemble à un bloc »
+ *  effacerait le panier à chaque clic du rayon d'en dessous. */
+export function poserLaVente(texte: string, lignes: readonly LignePanier[]): string {
+  const propre = sansVentes(texte).replace(/\s+$/, "");
+  if (lignes.length === 0) return propre;
+  const bloc = ecrireUneVente(lignes);
   return propre === "" ? bloc : `${propre}\n\n${bloc}`;
 }

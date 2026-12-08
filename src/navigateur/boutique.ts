@@ -122,13 +122,28 @@ export type EtatDuBouton = {
   readonly libelle: string;
 };
 
-export function etatDuBouton(panier: Panier, catalogue: readonly Article[]): EtatDuBouton {
+export function etatDuBouton(
+  panier: Panier,
+  catalogue: readonly Article[],
+  //  LE VERBE VIENT DU RAYON, depuis le 8 décembre : le même bouton
+  //  sert à commander et à vendre, et « Commander — 2 articles » sous
+  //  un rayon de vente dirait l'inverse de ce qu'il fait.
+  verbe = "Commander",
+): EtatDuBouton {
   const n = nombreDArticles(panier);
-  if (n === 0) return { actif: false, libelle: "Panier vide" };
+  //  « Panier vide » SOUS UN COMPTOIR DE RACHAT DISAIT FAUX : on n'y
+  //  remplit pas un panier, on y pose ce qu'on cède. Relevé par le
+  //  harnais le 8 décembre, à la première exécution du rayon.
+  if (n === 0) {
+    return {
+      actif: false,
+      libelle: verbe === "Vendre" ? "Rien à vendre" : "Panier vide",
+    };
+  }
   const articles = n === 1 ? "1 article" : `${n} articles`;
   return {
     actif: true,
-    libelle: `Commander — ${articles}, ${pokedollars(total(panier, catalogue))}`,
+    libelle: `${verbe} — ${articles}, ${pokedollars(total(panier, catalogue))}`,
   };
 }
 

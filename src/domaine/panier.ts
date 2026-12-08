@@ -48,11 +48,29 @@
 //  `commande` a un état `refusee` et une colonne `motif` pour ça.
 // ════════════════════════════════════════════════════════════════════
 
+//  ── CE FICHIER NE PORTE PLUS LA MÉCANIQUE, 8 DÉCEMBRE ──────────────
+//
+//  Elle est dans `lignes-commandees.ts`, parce que la VENTE dit les
+//  mêmes choses que l'achat — quels objets, combien de chacun — avec
+//  les mêmes bornes et la même fusion des doublons. Deux copies,
+//  c'étaient deux endroits à corriger le jour où une borne bouge, et
+//  le jour où l'un des deux serait corrigé seul, la vente accepterait
+//  ce que l'achat refuse.
+//
+//  CE FICHIER GARDE SON NOM ET SON API : il dit ce qu'est un PANIER,
+//  et c'est tout ce que ses appelants ont jamais eu besoin de savoir.
+
+import {
+  ecrireUnBloc,
+  type Ligne,
+  LIGNES_MAX as LIGNES,
+  lireUnBloc,
+  QUANTITE_MAX as QUANTITE,
+  sansLesBlocs,
+} from "./lignes-commandees.ts";
+
 /** Une ligne de panier. Pas de prix : voir l'en-tête. */
-export type LignePanier = {
-  readonly objetId: number;
-  readonly quantite: number;
-};
+export type LignePanier = Ligne;
 
 export type LecturePanier =
   /** Ce message ne commande rien. Le cas courant. */
@@ -61,91 +79,21 @@ export type LecturePanier =
   /** Un bloc est là, mais on refuse de deviner ce qu'il veut dire. */
   | { readonly type: "illisible"; readonly motif: string };
 
-/** Les bornes. Elles ne protègent pas d'un tricheur — le solde s'en
- *  charge — mais d'un débordement :  `quantite::int * prix` est un
- *  entier 32 bits côté PostgreSQL, et une quantité absurde le ferait
- *  déborder AVANT la vérification du solde. Une erreur de base de
- *  données au lieu d'un refus lisible. */
-export const QUANTITE_MAX = 99;
-export const LIGNES_MAX = 20;
+export const QUANTITE_MAX = QUANTITE;
+export const LIGNES_MAX = LIGNES;
 
-const FORME = /\[\[WM-PANIER:([^\]]*)\]\]/g;
-const LIGNE = /^(\d{1,9})x(\d{1,3})$/;
-
-/** `[[WM-PANIER:990001x3;990002x1]]`, en texte brut.
- *
- *  Les crochets doubles, comme les marqueurs et les actions : Forumactif
- *  ne connaît pas cette balise, donc elle traverse l'éditeur, le BBCode
- *  et le nettoyage sans être transformée. */
+/** `[[WM-PANIER:990001x3;990002x1]]`, en texte brut. */
 export function ecrireUnPanier(lignes: readonly LignePanier[]): string {
-  const corps = fusionner(lignes)
-    .map(({ objetId, quantite }) => `${objetId}x${quantite}`)
-    .join(";");
-  return `[[WM-PANIER:${corps}]]`;
+  return ecrireUnBloc("PANIER", lignes);
 }
 
-/**
- * Le panier commandé dans un message.
- *
- * **Le premier bloc l'emporte**, comme la première action et la première
- * demande de clôture. Sans cette règle, coller le bloc cinquante fois
- * commanderait cinquante fois — et la limite de vingt lignes ne servirait
- * à rien.
- */
+/** Le panier commandé dans un message. Le premier bloc l'emporte. */
 export function panierDe(texte: string): LecturePanier {
-  FORME.lastIndex = 0;
-  const trouve = FORME.exec(texte);
-  if (trouve === null) return { type: "aucun" };
-
-  const corps = trouve[1].trim();
-  if (corps === "") return { type: "illisible", motif: "le panier est vide" };
-
-  const morceaux = corps.split(";").map((m) => m.trim()).filter((m) => m !== "");
-  if (morceaux.length > LIGNES_MAX) {
-    return { type: "illisible", motif: `plus de ${LIGNES_MAX} articles dans un panier` };
-  }
-
-  const lignes: LignePanier[] = [];
-  for (const morceau of morceaux) {
-    const m = LIGNE.exec(morceau);
-    if (m === null) return { type: "illisible", motif: `« ${morceau} » ne se lit pas` };
-    const objetId = Number(m[1]);
-    const quantite = Number(m[2]);
-    if (objetId === 0) return { type: "illisible", motif: "un objet sans identifiant" };
-    if (quantite === 0) return { type: "illisible", motif: "une quantité nulle" };
-    if (quantite > QUANTITE_MAX) {
-      return { type: "illisible", motif: `plus de ${QUANTITE_MAX} fois le même article` };
-    }
-    lignes.push({ objetId, quantite });
-  }
-
-  const fusionnees = fusionner(lignes);
-  //  La fusion peut faire dépasser une ligne qui ne dépassait pas :
-  //  `12x60;12x60` fait 120. On revérifie APRÈS, sans quoi la borne se
-  //  contournerait en dédoublant la ligne.
-  for (const { quantite } of fusionnees) {
-    if (quantite > QUANTITE_MAX) {
-      return { type: "illisible", motif: `plus de ${QUANTITE_MAX} fois le même article` };
-    }
-  }
-  return { type: "panier", lignes: fusionnees };
+  const lu = lireUnBloc("PANIER", "le panier", texte);
+  return lu.type === "lignes" ? { type: "panier", lignes: lu.lignes } : lu;
 }
 
 /** Le texte sans aucun bloc de panier. */
 export function sansPaniers(texte: string): string {
-  FORME.lastIndex = 0;
-  return texte.replace(FORME, "");
-}
-
-/** Les lignes, doublons additionnés, dans l'ordre de première apparition.
- *
- *  L'ordre est stable exprès : la réponse de la boutique les énumère, et
- *  une liste qui change d'ordre d'un passage à l'autre donne l'impression
- *  que le serveur hésite. */
-function fusionner(lignes: readonly LignePanier[]): LignePanier[] {
-  const parObjet = new Map<number, number>();
-  for (const { objetId, quantite } of lignes) {
-    parObjet.set(objetId, (parObjet.get(objetId) ?? 0) + quantite);
-  }
-  return [...parObjet].map(([objetId, quantite]) => ({ objetId, quantite }));
+  return sansLesBlocs("PANIER", texte);
 }

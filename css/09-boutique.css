@@ -15,11 +15,19 @@
    APRÈS coup : rien ici ne suppose leur présence.
    ═══════════════════════════════════════════════════════════════════ */
 
-#modernbb .wm-boutique {
+/*  DEUX RAYONS, UN SEUL HABILLAGE. `.wm-revente` est le comptoir de
+    rachat, écrit sous le catalogue dans le même message depuis le
+    8 décembre. Tout ce qui suit — cartes, pastilles, pied,
+    récapitulatif — ne vise que `.wm-boutique__…`, donc les deux
+    rayons le partagent sans une règle de plus. Seuls le conteneur et
+    son titre avaient besoin d'être nommés deux fois. */
+#modernbb .wm-boutique,
+#modernbb .wm-revente {
   margin: var(--wm-espace-18, 18px) 0;
 }
 
-#modernbb .wm-boutique h2 {
+#modernbb .wm-boutique h2,
+#modernbb .wm-revente h2 {
   margin: 0 0 var(--wm-espace-8, 8px);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);

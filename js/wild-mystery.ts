@@ -71,7 +71,10 @@ import { zoneDe } from "../src/navigateur/zone.ts";
 import { configDepuis, RegistreDistant } from "../src/adaptateurs/navigateur/registre.ts";
 import { reveillerLaReleve } from "../src/adaptateurs/navigateur/module-reveil.ts";
 import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
-import { poserLaBoutique } from "../src/adaptateurs/navigateur/module-boutique.ts";
+import {
+  poserLaBoutique,
+  poserLaRevente,
+} from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
@@ -1269,10 +1272,13 @@ desQueLeCorpsEstLa(() => {
   //  donc tout de suite, et elle ne fait rien du tout si la page n'a pas
   //  de `.wm-boutique` — ce qui est le cas de tout le forum sauf un
   //  sujet.
-  poserLaBoutique({
-    doc: document,
-    brouillon: BrouillonForumactif.surLaPage(document),
-  });
+  //  LE MÊME BROUILLON POUR LES DEUX RAYONS : le sujet de la boutique
+  //  porte le catalogue et, sous lui, le comptoir de rachat. Deux
+  //  blocs, deux paniers, un seul message — on peut acheter et vendre
+  //  dans la même réponse.
+  const brouillonDeLaPage = BrouillonForumactif.surLaPage(document);
+  poserLaBoutique({ doc: document, brouillon: brouillonDeLaPage });
+  poserLaRevente({ doc: document, brouillon: brouillonDeLaPage });
   //  LE PANNEAU DU STAFF ne se pose que là où le balisage l'appelle —
   //  un sujet de la zone de gestion — et il demande la configuration
   //  Supabase, donc il part à part. Il ne fait rien ailleurs, et sa

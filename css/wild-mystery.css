@@ -7636,11 +7636,13 @@ body:has(#modernbb .wm-carnet) {
 }
 
 
-#modernbb .wm-boutique {
+#modernbb .wm-boutique,
+#modernbb .wm-revente {
   margin: var(--wm-espace-18, 18px) 0;
 }
 
-#modernbb .wm-boutique h2 {
+#modernbb .wm-boutique h2,
+#modernbb .wm-revente h2 {
   margin: 0 0 var(--wm-espace-8, 8px);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
