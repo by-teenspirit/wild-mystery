@@ -212,6 +212,37 @@
   white-space: nowrap;
 }
 
+/*  ── LE VRAI GLYPHE DE TYPE SUR LA CARTE D'UNE CT ─────────────────
+
+    « tu peux mettre les vrais types dans la boutique spéciale ? ceux
+    du forum. » — 8 décembre.
+
+    Le glyphe du forum est posé par `20-icones.css`, sur
+    `[data-wm-type="…"]::before`. Partout ailleurs la pastille porte
+    cet attribut — `module-carnet.ts` le pose, `annexe-arenes.py`
+    aussi — mais pas ici : c'est la CARTE qui le porte, et l'écrire
+    une seconde fois sur la pastille coûtait deux mille deux cents
+    caractères sur les trois mille sept cents qui restent au message.
+
+    LA CARTE LE PORTE, DONC LA PASTILLE PEUT LE LIRE. Cette règle rend
+    à la pastille ce que `13-composants.css` donne à celles qui ont
+    l'attribut : fond transparent, pas de rayon, l'image centrée et
+    contenue. Sans elle, la pastille gardait son REPLI — le point de
+    couleur — et montrait un rond là où le forum montre le badge du
+    type.
+
+    LE GLYPHE LUI-MÊME vient du sélecteur de la carte :
+    `#modernbb [data-wm-type="feu"]::before` s'applique au `li`, dont
+    le `::before` reste invisible faute de taille. C'est donc ici
+    qu'on le redonne à la pastille. */
+#modernbb .wm-boutique__article[data-wm-type] .wm-type::before {
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
 /* ── LES SIX PICTOGRAMMES DES FAITS D'UNE CT ─────────────────────
 
     « Utilise les icônes de pokemon pour physique, puissance,

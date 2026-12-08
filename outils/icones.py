@@ -359,7 +359,18 @@ def main() -> None:
             #  dix-huit règles pour les mêmes images seraient deux
             #  jeux à tenir d'accord. C'est l'attribut qui décide, et
             #  il est à nous.
-            f'#modernbb [data-wm-type="{cle}"]::before {{\n'
+            #  ET LA PASTILLE D'UNE CARTE DE CT, depuis le 8 décembre.
+            #  « tu peux mettre les vrais types dans la boutique
+            #  spéciale ? ceux du forum. » Là-bas, c'est la CARTE qui
+            #  porte `data-wm-type` : l'écrire une seconde fois sur
+            #  la pastille coûtait deux mille deux cents caractères
+            #  dans un message qui en tolère 65 535. Le second
+            #  sélecteur va chercher le glyphe depuis la carte, et il
+            #  ne coûte rien — il est dans la feuille, pas dans le
+            #  message.
+            f'#modernbb [data-wm-type="{cle}"]::before,\n'
+            f'#modernbb .wm-boutique__article[data-wm-type="{cle}"] '
+            f'.wm-type::before {{\n'
             f'  background-image: url("data:image/png;base64,{b64}");\n'
             f"}}"
         )

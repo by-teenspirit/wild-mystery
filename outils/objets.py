@@ -43,6 +43,18 @@ ORDRE_DES_FAMILLES = ["ball", "soin", "statut", "rappel", "evolution", "tenu"]
 #  L'en-tête d'`outils/ct.py` porte les quatre plages, ensemble.
 OBJET_CT = 992000
 
+#  LES DIX-HUIT NOMS DE TYPE, ÉCRITS COMME LE FORUM LES ÉCRIT. La même
+#  table que `outils/annexes.py` — recopiée ici plutôt qu'importée
+#  parce que `annexes.py` tire tout un module d'annexes derrière lui
+#  pour dix-huit chaînes, et que `outils/annexes.mjs` la recopie déjà.
+NOMS_DE_TYPE = {
+    "normal": "Normal", "combat": "Combat", "vol": "Vol", "poison": "Poison",
+    "sol": "Sol", "roche": "Roche", "insecte": "Insecte", "spectre": "Spectre",
+    "acier": "Acier", "feu": "Feu", "eau": "Eau", "plante": "Plante",
+    "electrik": "Électrik", "psy": "Psy", "glace": "Glace", "dragon": "Dragon",
+    "tenebres": "Ténèbres", "fee": "Fée",
+}
+
 #  ── LES SPRITES DES OBJETS ──────────────────────────────────────────
 #
 #  « boutique : ajoute les sprites » — 4 décembre 2026.
@@ -642,7 +654,14 @@ def rayon_des_ct():
             f'<span class="wm-boutique__ct"></span>'
             f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span>'
             f'<span class="wm-boutique__faits">'
-            f'<b class="wm-type wm-type--{c["type"]}">{c["type"]}</b>'
+            #  LE NOM DU FORUM, PAS LA CLÉ CSS. « electrik »,
+            #  « tenebres » et « fee » sont les classes de
+            #  `13-composants.css` — minuscules, sans accent — et
+            #  elles s'affichaient telles quelles sur la carte.
+            #  `NOMS_DE_TYPE` porte les dix-huit noms écrits comme le
+            #  forum les écrit : Électrik, Ténèbres, Fée.
+            f'<b class="wm-type wm-type--{c["type"]}">'
+            f'{NOMS_DE_TYPE.get(c["type"], c["type"].capitalize())}</b>'
             + "".join(chiffres)
             + f'</span>'
             f'<span class="wm-boutique__dit">{c["effet"]}</span>{note}'

@@ -639,7 +639,11 @@ console.log("\n── LA BOUTIQUE SPÉCIALE ────────────
   dire("et sa pastille de type", ct.sansImage === 0, `${ct.sansImage} sans image`);
   dire(
     "la carte porte le type, les chiffres et l'effet",
-    /normal/.test(ct.premiere) && ct.pastilles.categorie === "physique" &&
+    //  « Normal » AVEC SA MAJUSCULE, depuis le 8 décembre : la
+    //  pastille portait « electrik », « tenebres », « fee » — les
+    //  clés CSS, minuscules et sans accent. Elle porte maintenant le
+    //  nom que le forum écrit.
+    /Normal/.test(ct.premiere) && ct.pastilles.categorie === "physique" &&
       ct.pastilles.puissance === "80" && ct.pastilles.precision === "85" &&
       ct.pastilles.pp === "20",
     JSON.stringify(ct.pastilles),
