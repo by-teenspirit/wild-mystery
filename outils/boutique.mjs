@@ -128,9 +128,34 @@ function dire(nom, ok, detail = "") {
   if (!ok) soucis.push(nom + (detail === "" ? "" : " — " + detail));
 }
 
-async function monter({ avecFormulaire = true, largeur = 1440, rayon = CATALOGUE } = {}) {
+async function monter(
+  { avecFormulaire = true, largeur = 1440, rayon = CATALOGUE, sac = null } = {},
+) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  //  ── LE SAC DU JOUEUR, POUR DE VRAI ──────────────────────────────
+  //
+  //  Le comptoir de rachat ne lit pas le message : il lit le carnet.
+  //  Un harnais qui ne sert pas de carnet verrait toujours la phrase
+  //  de repli, et ne garderait donc RIEN du comptoir — c'est le défaut
+  //  qu'on a payé quatre fois cette saison, à chaque fois pour la même
+  //  raison : le harnais ne reproduisait pas la condition réelle.
+  //
+  //  Trois choses à poser, et ce sont celles que `sac-du-joueur.ts`
+  //  demande dans cet ordre : le laissez-passer dans le navigateur, le
+  //  profil du forum, puis l'appel à Supabase.
+  if (sac !== null) {
+    await p.addInitScript(() => {
+      localStorage.setItem(
+        "wm.carnet.laissez",
+        JSON.stringify({
+          jeton: "jeton-de-harnais",
+          rafraichir: "rafraichir-de-harnais",
+          expireLe: Date.now() + 3600000,
+        }),
+      );
+    });
+  }
   await p.route("**/*", (r) => {
     const adresse = new URL(r.request().url());
     const u = adresse.pathname;
@@ -156,6 +181,25 @@ async function monter({ avecFormulaire = true, largeur = 1440, rayon = CATALOGUE
       return r.fulfill({
         contentType: "text/javascript",
         body: readFileSync(R + "js/wild-mystery.js", "utf8"),
+      });
+    }
+    //  LE PROFIL DU FORUM : `compteDansLaPage` ne lit que ces deux
+    //  lignes de `_userdata`, relevées le 3 novembre.
+    if (u === "/profile" && sac !== null) {
+      return r.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: '<script>_userdata["session_logged_in"] = 1;' +
+          '_userdata["user_id"] = 4;</script>',
+      });
+    }
+    //  L'APPEL À SUPABASE. On ne rend que les deux champs que
+    //  `sac-du-joueur.ts` lit — le carnet entier n'apporterait rien
+    //  et cacherait ce qui compte.
+    if (/\/rest\/v1\/rpc\//.test(u)) {
+      if (sac === null) return r.fulfill({ status: 401, body: "" });
+      return r.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ sac, dresseur: { pokedollars: 4200 } }),
       });
     }
     if (u.startsWith("/data/")) {
@@ -357,10 +401,11 @@ dire(
   images.sansImage.length === 0,
   images.sansImage.slice(0, 5).join(", "),
 );
-//  TRENTE-QUATRE AU CATALOGUE, TRENTE-QUATRE AU COMPTOIR DE RACHAT :
-//  les mêmes objets, puisque ce qui s'achète est ce qui se revend.
-dire("les soixante-huit sprites des deux rayons sont là",
-  images.objets === 68, `${images.objets}`);
+//  TRENTE-QUATRE : le catalogue. Le comptoir de rachat n'est plus
+//  dans le message depuis le 8 décembre — ses cartes viennent du sac,
+//  et elles sont mesurées plus bas, avec un sac.
+dire("les trente-quatre objets ont leur sprite",
+  images.objets === 34, `${images.objets}`);
 //  LES CT NE SONT PLUS ICI depuis le 7 décembre : « la boutique est
 //  trop longue, on va mettre les CT dans la boutique spéciale ». Elles
 //  sont mesurées plus bas, dans LEUR message — et ce qui compte ici
@@ -384,16 +429,48 @@ for (const [nom, texte] of [["la boutique générale", CATALOGUE], ["les CT", CT
 
 // ── LE COMPTOIR DE RACHAT ─────────────────────────────────────────
 //
-//  « Tu pourrais ajouter l'action de "Vendre un objet du sac" dans la
-//  boutique de Rhode ? » — 8 décembre, et « dans le sujet de la
-//  boutique, sous le catalogue ».
+//  « pour vendre un objet du sac, tu ne vends que ce que tu as, et ça
+//  doit s'afficher comme dans le sac + affiche le nombre qu'on a »
+//  — 8 décembre.
+//
+//  LE SAC DE TEST contient trois Poké Ball, deux Potions et un
+//  fossile. Le fossile est là EXPRÈS : il n'a pas de prix d'achat,
+//  donc il ne doit pas apparaître — c'est la règle qui couvre d'un
+//  coup les fossiles, les bons et les objets d'événement.
+const SAC = [
+  { objetId: 990001, quantite: 3 },
+  { objetId: 990020, quantite: 2 },
+  { objetId: 991001, quantite: 1 },
+];
+
 console.log("\n── VENDRE UN OBJET DU SAC ─────────────────────────────");
 {
-  const p = await monter({});
+  //  ── D'ABORD SANS CARNET ─────────────────────────────────────────
+  const muet = await monter({});
+  await muet.waitForTimeout(250);
+  const sansCarnet = await muet.evaluate(() => {
+    const hote = document.querySelector(".wm-revente [data-wm-revente-liste]");
+    return {
+      cartes: hote?.querySelectorAll("li[data-wm-objet]").length ?? -1,
+      dit: hote?.textContent.trim() ?? "",
+      bouton: document.querySelector(".wm-revente .wm-boutique__valider") !== null,
+    };
+  });
+  //  PAS DE LISTE VIDE, ET PAS DE COMPTEURS. « tu n'as rien à vendre »
+  //  à quelqu'un dont on n'a pas lu le sac ferait renoncer quelqu'un
+  //  qui avait de quoi.
+  dire("sans carnet, aucune carte", sansCarnet.cartes === 0, `${sansCarnet.cartes}`);
+  dire("mais une phrase qui dit quoi faire",
+    /carnet/i.test(sansCarnet.dit), sansCarnet.dit.slice(0, 60));
+  dire("et pas de bouton", sansCarnet.bouton === false);
+  await muet.close();
+
+  //  ── PUIS AVEC LE SAC ────────────────────────────────────────────
+  const p = await monter({ sac: SAC });
+  await p.waitForTimeout(400);
   const vu = await p.evaluate(() => {
     const comptoir = document.querySelector(".wm-revente");
     const boutique = document.querySelector(".wm-boutique");
-    if (comptoir === null || boutique === null) return null;
     const cartes = [...comptoir.querySelectorAll("li[data-wm-objet]")];
     const prix = (bloc, id) =>
       Number(
@@ -401,69 +478,91 @@ console.log("\n── VENDRE UN OBJET DU SAC ───────────�
           ?.textContent ?? "").replace(/[^\d]/g, ""),
       );
     return {
-      //  DEHORS, ET PAS DEDANS. Le module lit UN bloc et lui donne UN
-      //  panier : imbriqué, le comptoir aurait partagé celui du
-      //  catalogue et chaque « + » de vente aurait ajouté un achat.
       dehors: !boutique.contains(comptoir),
       combien: cartes.length,
-      //  LA MOITIÉ, ARRONDIE VERS LE BAS. Vérifié sur trois objets de
-      //  prix différents plutôt que sur un seul : un arrondi faux ne
-      //  se voit pas sur un prix pair.
-      moities: [990001, 990020, 990003].map((id) => [
-        prix(boutique, id),
-        prix(comptoir, id),
-      ]),
-      //  CE QUI N'A PAS DE PRIX D'ACHAT N'EST PAS LÀ : les quinze
-      //  fossiles, les cinq bons, tout le hors-boutique.
-      sansPrix: cartes.filter((c) =>
-        !/\d/.test(c.querySelector(".wm-boutique__prix")?.textContent ?? "")
-      ).length,
+      ids: cartes.map((c) => Number(c.dataset.wmObjet)),
+      //  « AFFICHE LE NOMBRE QU'ON A ».
+      avoirs: cartes.map((c) =>
+        c.querySelector(".wm-boutique__avoir")?.textContent ?? ""
+      ),
+      //  LA MOITIÉ, ARRONDIE VERS LE BAS, vérifiée contre le prix
+      //  d'achat affiché dans le catalogue juste au-dessus.
+      moities: [990001, 990020].map((id) => [prix(boutique, id), prix(comptoir, id)]),
+      //  LES POCHES DU CARNET, et dans leur ordre.
+      poches: [...comptoir.querySelectorAll(".wm-boutique__famille")]
+        .map((h) => h.textContent.trim()),
       bouton: comptoir.querySelector(".wm-boutique__valider")?.textContent ?? "",
+      fondAvoir: (() => {
+        const a = comptoir.querySelector(".wm-boutique__avoir");
+        return a === null ? "" : getComputedStyle(a).backgroundColor;
+      })(),
+      avoirAccent: (() => {
+        const a = comptoir.querySelector(".wm-boutique__avoir");
+        const n = comptoir.querySelector(".wm-boutique__article");
+        if (a === null || n === null) return false;
+        return getComputedStyle(a).backgroundColor !==
+          getComputedStyle(n).backgroundColor;
+      })(),
     };
   });
-  dire("le comptoir est là", vu !== null);
-  dire("et il est HORS du bloc de la boutique", vu?.dehors === true);
-  dire("il reprend les trente-quatre objets du catalogue",
-    vu?.combien === 34, `${vu?.combien}`);
+  dire("le comptoir est HORS du bloc de la boutique", vu.dehors === true);
+  //  LE FOSSILE N'EST PAS LÀ : il n'a pas de prix d'achat.
+  dire("il ne montre que ce qui se revend", vu.combien === 2, vu.ids.join(", "));
+  dire("et jamais un fossile", !vu.ids.includes(991001), vu.ids.join(", "));
+  dire("chaque carte dit combien on en a",
+    vu.avoirs.join(" ") === "×3 ×2", vu.avoirs.join(" "));
+  //  ET ELLE SE DÉTACHE : la règle des pastilles de chiffres vaut
+  //  plus cher en spécificité, et repeignait « ×3 » en sable au
+  //  milieu des autres. C'est la borne du compteur, pas une
+  //  caractéristique de l'objet.
+  dire("et elle se détache des pastilles ordinaires",
+    vu.avoirAccent === true, vu.fondAvoir);
   dire(
     "à la moitié du prix d'achat, arrondie vers le bas",
-    (vu?.moities ?? []).every(([achat, vente]) =>
-      achat > 0 && vente === Math.floor(achat / 2)
-    ),
-    JSON.stringify(vu?.moities),
+    vu.moities.every(([achat, vente]) => achat > 0 && vente === Math.floor(achat / 2)),
+    JSON.stringify(vu.moities),
   );
-  dire("aucune carte sans prix", vu?.sansPrix === 0, `${vu?.sansPrix}`);
-  //  LES DEUX ÉTATS DU BOUTON PARLENT DE VENTE. Vide, il disait
-  //  « Panier vide » : on ne remplit pas un panier à un comptoir de
-  //  rachat, on y pose ce qu'on cède.
+  //  « ça doit s'afficher comme dans le sac » : `sacRange`, la
+  //  fonction du carnet, et ses poches dans son ordre à elle.
+  dire("rangé en poches, comme le carnet",
+    vu.poches.join(" · ") === "Pour attraper · Pour soigner", vu.poches.join(" · "));
   dire("son bouton dit « Rien à vendre » tant qu'on n'a rien posé",
-    vu?.bouton === "Rien à vendre", vu?.bouton);
+    vu.bouton === "Rien à vendre", vu.bouton);
+
+  //  ── ON NE VEND PAS CE QU'ON N'A PAS ─────────────────────────────
+  //
+  //  Trois Poké Ball au sac : le « + » s'arrête à trois. Le serveur
+  //  refuserait de toute façon, mais laisser monter le compteur
+  //  jusqu'à 99 sur un sac qui en contient trois, c'est promettre un
+  //  refus.
+  const borne = await p.evaluate(() => {
+    const plus = [...document.querySelectorAll(
+      '.wm-revente li[data-wm-objet="990001"] .wm-boutique__pas',
+    )].find((b) => b.textContent.trim() === "+");
+    for (let i = 0; i < 9; i++) plus.click();
+    return document.querySelector(
+      '.wm-revente li[data-wm-objet="990001"] .wm-boutique__compte',
+    ).textContent;
+  });
+  dire("le « + » s'arrête à ce qu'on possède", borne === "3", `« ${borne} »`);
 
   //  ── LES DEUX PANIERS NE SE MÉLANGENT PAS ────────────────────────
   //
   //  C'est LA règle de ce rayon. Les deux blocs vivent dans le même
-  //  message, sous le même catalogue : si l'un écrasait l'autre,
-  //  vendre annulerait l'achat qu'on venait de poser — ou pire, le
-  //  ferait passer pour une vente.
+  //  message : si l'un écrasait l'autre, vendre annulerait l'achat
+  //  qu'on venait de poser.
   await p.evaluate(() => {
-    const d = (bloc, id, signe) =>
-      [...document.querySelector(bloc)
-        .querySelectorAll(`li[data-wm-objet="${id}"] .wm-boutique__pas`)]
-        .find((b) => b.textContent.trim() === signe).click();
-    d(".wm-boutique", 990001, "+");
-    d(".wm-revente", 990020, "+");
+    const plus = [...document.querySelectorAll(
+      '.wm-boutique li[data-wm-objet="990002"] .wm-boutique__pas',
+    )].find((b) => b.textContent.trim() === "+");
+    plus.click();
     document.querySelector(".wm-boutique .wm-boutique__valider").click();
     document.querySelector(".wm-revente .wm-boutique__valider").click();
   });
-  const apresClic = await p.evaluate(() =>
-    document.querySelector(".wm-revente .wm-boutique__valider")?.textContent ?? ""
-  );
-  dire("et « Vendre — … » dès qu'on a posé quelque chose",
-    /^Vendre — /.test(apresClic), apresClic);
   const texte = await lire(p);
-  dire("le panier d'achat est écrit", /\[\[WM-PANIER:990001x1\]\]/.test(texte), texte);
+  dire("le panier d'achat est écrit", /\[\[WM-PANIER:990002x1\]\]/.test(texte), texte);
   dire("la vente aussi, dans son propre bloc",
-    /\[\[WM-REVENTE:990020x1\]\]/.test(texte), texte);
+    /\[\[WM-REVENTE:990001x3\]\]/.test(texte), texte);
   dire("et aucun des deux n'a effacé l'autre",
     /WM-PANIER/.test(texte) && /WM-REVENTE/.test(texte));
   await p.close();
@@ -1014,7 +1113,10 @@ await etroit.close();
 }
 
 if (Deno.args.includes("--photo")) {
-  const vue = await monter({ largeur: 1100 });
+  const vue = await monter({ largeur: 1100, sac: SAC });
+  //  LE COMPTOIR MET UN ALLER-RETOUR À SE REMPLIR : il lit le carnet.
+  //  Sans cette attente, la photo montre la phrase de repli.
+  await vue.waitForTimeout(400);
   //  LE PANIER EST REMPLI AVANT LA PHOTO : vide, le récapitulatif est
   //  caché et la photo ne montre pas la moitié de ce qu'on vient de
   //  faire. Trois Poké Ball et une Potion suffisent à voir les deux

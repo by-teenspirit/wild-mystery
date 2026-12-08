@@ -75,6 +75,12 @@ import {
   poserLaBoutique,
   poserLaRevente,
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
+import {
+  type ObjetTarife,
+  remplirLeComptoir,
+} from "../src/adaptateurs/navigateur/module-revente.ts";
+import { sacDuJoueur } from "../src/adaptateurs/navigateur/sac-du-joueur.ts";
+import type { Brouillon } from "../src/adaptateurs/navigateur/editeur.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
@@ -384,6 +390,76 @@ async function configSupabase(): Promise<ReturnType<typeof configDepuis>> {
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
   return configDepuis(reponse);
+}
+
+/** Le comptoir de rachat : lire le sac, poser les cartes, accrocher
+ *  les compteurs.
+ *
+ *  L'ORDRE COMPTE. `remplirLeComptoir` écrit les cartes dans le bloc,
+ *  `poserLaRevente` lit ce bloc pour construire son catalogue et y
+ *  accroche les boutons. L'inverse donnerait un comptoir sans
+ *  compteurs : au moment où le second passerait, il n'y aurait rien à
+ *  équiper.
+ *
+ *  TROIS LECTURES, ET AUCUNE N'EST BLOQUANTE. Le catalogue et les CT
+ *  sont des fichiers du dépôt ; le sac vient de Supabase. Si l'un des
+ *  trois manque, le bloc garde sa phrase de repli. */
+async function remplirPuisPoserLeComptoir(brouillon: Brouillon | null): Promise<void> {
+  const fichier = async (nom: string): Promise<unknown> => {
+    if (RACINE === null) return null;
+    return await fetch(`${RACINE}${nom}`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  };
+  const [objets, vignettes, dits, acces] = await Promise.all([
+    fichier("objets.json"),
+    fichier("vignettes-objets.json"),
+    //  CE QUE FAIT CHAQUE OBJET. Le catalogue du message les porte
+    //  depuis le 8 décembre ; le comptoir les lit au même endroit,
+    //  pour que les deux rayons disent la même chose du même objet.
+    fichier("descriptions-objets.json"),
+    configSupabase(),
+  ]);
+
+  const liste = (d: unknown, clef: string): unknown[] => {
+    if (typeof d !== "object" || d === null) return [];
+    const v = (d as Record<string, unknown>)[clef];
+    return Array.isArray(v) ? v : [];
+  };
+  //  LE HORS-BOUTIQUE VIENT AUSSI : un sac contient des fossiles et
+  //  des bons, et le comptoir doit savoir les NOMMER pour pouvoir dire
+  //  qu'ils ne se revendent pas — ils n'ont pas de prix, donc ils
+  //  tombent d'eux-mêmes.
+  const parSlug = typeof dits === "object" && dits !== null
+    ? (dits as Record<string, unknown>).descriptions as
+      | Record<string, string>
+      | undefined
+    : undefined;
+  const catalogue = ([
+    ...liste(objets, "objets"),
+    ...liste(objets, "horsBoutique"),
+  ] as ObjetTarife[]).map((o) => ({
+    ...o,
+    description: parSlug?.[o.slug],
+  }));
+
+  const base = typeof vignettes === "object" && vignettes !== null
+    ? String((vignettes as Record<string, unknown>).base ?? "")
+    : "";
+  const spriteDe = (slug: string): string | null =>
+    base === "" || slug === "" ? null : `${base}/${slug}.png`;
+
+  const sac = await sacDuJoueur({ acces }).catch(() => null);
+  const posees = remplirLeComptoir({
+    doc: document,
+    sac: sac === null ? null : sac.lignes,
+    catalogue,
+    spriteDe,
+  });
+  //  PAS DE COMPTEURS SUR UN COMPTOIR VIDE : `poserLaRevente` s'en
+  //  irait de lui-même, mais l'appeler pour rien ferait croire, en
+  //  lisant, qu'il se passe quelque chose.
+  if (posees > 0) poserLaRevente({ doc: document, brouillon });
 }
 
 /** La barre de navigation, le panneau latéral et le menu du compte.
@@ -1278,7 +1354,20 @@ desQueLeCorpsEstLa(() => {
   //  dans la même réponse.
   const brouillonDeLaPage = BrouillonForumactif.surLaPage(document);
   poserLaBoutique({ doc: document, brouillon: brouillonDeLaPage });
-  poserLaRevente({ doc: document, brouillon: brouillonDeLaPage });
+  //  ── LE COMPTOIR DE RACHAT ATTEND LE SAC ─────────────────────────
+  //
+  //  « tu ne vends que ce que tu as » — 8 décembre. Ses cartes ne sont
+  //  pas dans le message : elles viennent du carnet, donc du réseau.
+  //  C'est le SEUL bloc du forum dans ce cas, et c'est pour ça qu'il
+  //  part à part, après le reste et sans rien lui coûter.
+  //
+  //  UN INVITÉ NE DÉCLENCHE RIEN : `sacDuJoueur` lit le laissez-passer
+  //  dans le navigateur avant toute chose, et rend `null` sans avoir
+  //  rien demandé à personne. Le bloc garde alors la phrase de repli
+  //  que le message porte déjà.
+  if (document.querySelector(".wm-revente") !== null) {
+    remplirPuisPoserLeComptoir(brouillonDeLaPage).catch(() => {});
+  }
   //  LE PANNEAU DU STAFF ne se pose que là où le balisage l'appelle —
   //  un sujet de la zone de gestion — et il demande la configuration
   //  Supabase, donc il part à part. Il ne fait rien ailleurs, et sa

@@ -7899,6 +7899,18 @@ body:has(#modernbb .wm-carnet) {
   text-align: center;
 }
 
+#modernbb .wm-boutique__faits > .wm-boutique__avoir::before {
+  display: none;
+}
+
+#modernbb .wm-boutique__faits > .wm-boutique__avoir {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 #modernbb .wm-boutique__recap {
   padding: var(--wm-espace-12, 12px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);

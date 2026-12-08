@@ -505,6 +505,35 @@
   text-align: center;
 }
 
+/*  ── COMBIEN ON EN A, AU COMPTOIR DE RACHAT ───────────────────────
+
+    « affiche le nombre qu'on a » — 8 décembre.
+
+    EN ACCENT, ET PAS COMME LES AUTRES PASTILLES. Sur une carte de
+    vente, « ×3 » n'est pas une caractéristique de l'objet : c'est la
+    borne du compteur juste en dessous. Il doit se lire avant le
+    reste, et se distinguer des pastilles de chiffres d'une CT. */
+/*  PAS DE PICTOGRAMME DEVANT. La règle des pastilles de chiffres
+    pose un `::before` masqué pour toutes ; sans masque, il sort en
+    CARRÉ PLEIN de la couleur du texte. Vu sur la photographie du
+    8 décembre — un carré noir devant « ×3 ». */
+#modernbb .wm-boutique__faits > .wm-boutique__avoir::before {
+  display: none;
+}
+
+/*  `> .wm-boutique__avoir` ET PAS `.wm-boutique__avoir` SEUL : la
+    règle des pastilles de chiffres vaut (1 id, 2 classes, 1 type) et
+    battait (1 id, 1 classe). La pastille repassait en sable, et « ×3 »
+    se lisait comme une caractéristique de plus. Vu sur la
+    photographie. */
+#modernbb .wm-boutique__faits > .wm-boutique__avoir {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 /* ── le panier, écrit en clair ───────────────────────────────────── */
 
 /*  « Avec un suivi de son panier dans le message. » — 8 décembre.

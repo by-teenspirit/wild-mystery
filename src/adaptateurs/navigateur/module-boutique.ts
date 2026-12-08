@@ -292,6 +292,12 @@ function poserUnRayon(
     const article = catalogue.find((a) => a.objetId === objetId);
     if (article === undefined) continue;
 
+    //  `data-wm-combien` EST POSÉ PAR `module-revente.ts` sur les
+    //  cartes du comptoir de rachat. Absent — tout le catalogue — il
+    //  ne borne rien.
+    const brut = Number(li.dataset.wmCombien);
+    const combienOnEnA = Number.isInteger(brut) && brut > 0 ? brut : null;
+
     const commandes = element(doc, "span", "wm-boutique__commandes");
     const compte = element(doc, "span", "wm-boutique__compte");
 
@@ -307,6 +313,16 @@ function poserUnRayon(
         //  PAS DE `ecrire()` ICI. Un clic change le panier, et le panier
         //  est dans la page : compteur, ligne surlignée, total sur le
         //  bouton. Le message du joueur n'est pas touché.
+        //
+        //  ON NE VEND PAS CE QU'ON N'A PAS, 8 décembre. Le comptoir de
+        //  rachat écrit sur chaque carte combien le joueur en possède ;
+        //  le « + » s'arrête là. Le serveur refuserait de toute façon,
+        //  mais laisser monter le compteur jusqu'à 99 sur un sac qui en
+        //  contient deux, c'est promettre un refus.
+        if (
+          delta > 0 && combienOnEnA !== null &&
+          combien(panier, objetId) >= combienOnEnA
+        ) return;
         panier = ajuster(panier, objetId, delta);
         rafraichir();
       });

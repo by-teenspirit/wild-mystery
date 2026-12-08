@@ -422,76 +422,57 @@ def en_forum(tous: list[dict]) -> str:
 def comptoir_de_rachat(objets, dits):
     """Le rayon où l'on REVEND ce qu'on a dans son sac.
 
-    « Tu pourrais ajouter l'action de "Vendre un objet du sac" dans la
-    boutique de Rhode ? » — 8 décembre 2026, et « dans le sujet de la
-    boutique, sous le catalogue ».
+    « pour vendre un objet du sac, tu ne vends que ce que tu as, et ça
+    doit s'afficher comme dans le sac + affiche le nombre qu'on a »
+    — 8 décembre 2026.
 
-    ── LA MOITIÉ DU PRIX D'ACHAT ────────────────────────────────────
+    ── CE BLOC EST VIDE, ET C'EST LE SUJET ──────────────────────────
 
-    La règle des jeux Pokémon, choisie le 8 décembre. Elle se CALCULE
-    depuis le catalogue : il n'y a pas de second prix à tenir à jour,
-    donc pas de second prix qui puisse diverger du premier.
+    La première version listait les trente-quatre objets du catalogue,
+    écrits en dur comme le reste de la boutique. C'était cohérent avec
+    la planche 30 — « le message fait foi côté joueur, le serveur côté
+    facture » — et c'était mauvais : on proposait de vendre
+    trente-quatre choses dont on en possède trois.
 
-    ── CE QUI N'EST PAS ICI ─────────────────────────────────────────
+    Les cartes viennent donc du SAC, et c'est
+    `src/adaptateurs/navigateur/module-revente.ts` qui les pose, après
+    avoir lu le carnet. Le message ne porte que le chapô et
+    l'emplacement.
 
-    Les fossiles, les objets d'événement et les cinq bons du forum.
-    Callista les a écartés, et les trois ont le même point commun,
-    déjà écrit dans le catalogue : AUCUN N'A DE PRIX D'ACHAT. Une
-    liste d'exceptions tenue à la main aurait été la quatrième source
-    de vérité, celle qu'on oublie le jour où un objet d'événement
-    entre au catalogue.
+    ── CE QUE VOIT QUELQU'UN SANS JAVASCRIPT ────────────────────────
 
-    ── LE RAYON NE SAIT PAS CE QUE LE JOUEUR POSSÈDE ────────────────
+    La phrase de repli ci-dessous, et elle dit quoi faire. C'est le
+    seul endroit du forum où un bloc dépend du script : le catalogue,
+    lui, reste écrit dans le message et se lit sans rien.
 
-    Et c'est assumé : la boutique ne demande NI RÉSEAU NI ZONE, elle
-    lit son catalogue dans le message qui est déjà sous les yeux du
-    joueur — c'est ce qui la rend instantanée et lisible sans
-    JavaScript. Le serveur, lui, vérifie le sac avant de payer, et
-    refuse la vente s'il manque quelque chose. C'est la même règle que
-    pour l'achat et le solde.
+    ── ET CE QUE ÇA REND AU MESSAGE ─────────────────────────────────
+
+    Dix-neuf mille caractères. Le message passe de 39 619 à un peu
+    plus de vingt mille, et c'est la place qu'il faudra le jour où le
+    catalogue grossira.
     """
-    #  `enVente` ET PAS `enBoutique` : un objet retiré de la vente
-    #  garde son prix au catalogue mais ne doit plus faire de
-    #  commerce, dans un sens comme dans l'autre.
-    rachetables = [
-        (o, o["prix"] // 2) for o in objets
-        if o["enVente"] and o["prix"] and o["prix"] // 2 > 0
-    ]
-    if not rachetables:
-        return []
-
-    out = [
+    return [
         '<div class="wm-revente">',
         '<div class="wm-annonce wm-annonce--centre wm-annonce--sable">'
         '<h2 class="wm-annonce__titre">'
         '<span class="wm-annonce__soustitre">Le comptoir de rachat</span>'
-        "Vendre un objet du sac</h2>",
+        "Vendre un objet du sac</h2>"
         '<p class="wm-annonce__texte">La boutique reprend ce que vous avez '
         "en trop, à la <b>moitié</b> de son prix d’achat. Les fossiles, les "
-        "bons et les objets d’événement ne se revendent pas.</p>",
+        "bons et les objets d’événement ne se revendent pas.</p>"
         '<p class="wm-annonce__texte">Même geste que pour acheter : les '
-        "<b>+</b>, puis <b>Vendre</b>. Le serveur vérifie votre sac avant de "
-        "payer — si vous proposez ce que vous n’avez pas, rien n’est "
-        "repris.</p>",
+        "<b>+</b>, puis <b>Vendre</b>. Vous ne pouvez proposer que ce que "
+        "vous avez, et le serveur le revérifie avant de payer.</p>"
         "</div>",
-        '<ul class="wm-boutique__liste">',
+        #  L'HÔTE, ET SA PHRASE DE REPLI. Le script la remplace — par
+        #  les cartes du sac, ou par une phrase plus précise quand il
+        #  n'a pas pu le lire.
+        '<div data-wm-revente-liste>'
+        '<p class="wm-annonce__texte">Lie ton carnet de bord pour vendre&nbsp;: '
+        "le comptoir a besoin de savoir ce que tu as.</p>"
+        "</div>",
+        "</div>",
     ]
-    for o, donne in rachetables:
-        out.append(
-            f'<li class="wm-boutique__article" data-wm-objet="{o["id"]}">'
-            f'<span class="wm-boutique__vignette">'
-            f'<img class="wm-boutique__sprite" src="{SPRITES}/{o["slug"]}.png" '
-            f'alt="" loading="lazy" /></span>'
-            f'<span class="wm-boutique__nom">{o["nom"]}</span>'
-            + (f'<span class="wm-boutique__dit">{dits[o["slug"]]}</span>'
-               if o["slug"] in dits else "")
-            + f'<span class="wm-boutique__pied">'
-            f'<span class="wm-boutique__prix">{donne} ₽</span>'
-            f"</span></li>"
-        )
-    out.append("</ul>")
-    out.append("</div>")
-    return out
 
 
 #  L'adresse du sujet des CT, citée depuis la boutique générale.
