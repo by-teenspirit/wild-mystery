@@ -459,16 +459,44 @@ console.log("\n── DEUX ONGLETS, ACHETER ET VENDRE ────────�
     };
     const onglets = [...document.querySelectorAll(".wm-dossier__onglets label")]
       .map((l) => l.textContent.trim());
+    const etiquettes = [...document.querySelectorAll(".wm-dossier__onglets label")];
+    const largeurs = etiquettes.map((l) => Math.round(l.getBoundingClientRect().width));
+    const rangee = Math.round(
+      document.querySelector(".wm-dossier__onglets").getBoundingClientRect().width,
+    );
     const avant = { achat: visible(".wm-boutique"), vente: visible(".wm-revente") };
     //  ON CLIQUE SUR L'ÉTIQUETTE, comme le ferait un joueur : c'est
     //  elle qui coche le bouton caché.
     [...document.querySelectorAll(".wm-dossier__onglets label")]
       .find((l) => /Vendre/.test(l.textContent)).click();
     const apres = { achat: visible(".wm-boutique"), vente: visible(".wm-revente") };
-    return { onglets, avant, apres };
+    return {
+      onglets,
+      avant,
+      apres,
+      largeurs,
+      rangee,
+      memeLargeur: new Set(largeurs).size === 1,
+      //  TOUTE LA LARGEUR, aux gouttières près : deux étiquettes et
+      //  un écart de 8 px.
+      toutePlace: largeurs.reduce((a, b) => a + b, 0) >= rangee - 12,
+      //  CHACUN SON DESSIN. Une classe que la feuille ne connaît pas
+      //  rend `mask-image: none` : l'onglet garderait son mot et
+      //  perdrait l'icône, en silence.
+      sansIcone: etiquettes.filter((l) => {
+        const m = getComputedStyle(l, "::before");
+        return (m.maskImage ?? m.webkitMaskImage) === "none";
+      }).map((l) => l.textContent.trim()),
+    };
   });
   dire("deux onglets, dans cet ordre",
     vu.onglets.join(" · ") === "Acheter · Vendre", vu.onglets.join(" · "));
+  //  « fais les onglets plus gros, prend toute la largeur » et
+  //  « ajoute une icône pour acheter et vendre » — 8 décembre.
+  dire("ils font la même largeur", vu.memeLargeur === true, JSON.stringify(vu.largeurs));
+  dire("et ils prennent toute la largeur",
+    vu.toutePlace === true, `${vu.largeurs.reduce((a, b) => a + b, 0)} sur ${vu.rangee}`);
+  dire("chacun porte son icône", vu.sansIcone.length === 0, vu.sansIcone.join(" · "));
   //  ACHETER EST OUVERT EN ARRIVANT : c'est ce qu'on vient faire neuf
   //  fois sur dix, et un sujet qui s'ouvre sur un comptoir vide pour
   //  qui n'a pas de carnet serait un mauvais accueil.

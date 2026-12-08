@@ -12637,6 +12637,61 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: var(--wm-fond-terre, #f8eae1);
 }
 
+#modernbb .wm-dossier--large .wm-dossier__onglets {
+  flex-wrap: nowrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-dossier--large .wm-dossier__onglets label {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  gap: var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-normal, 13.5px);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#modernbb .wm-onglet--acheter::before,
+#modernbb .wm-onglet--vendre::before {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  background-color: currentcolor;
+  content: "";
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
+#modernbb .wm-onglet--acheter::before {
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.4%205.2%207.4%201.6M10.6%205.2%208.6%201.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M1.8%205.4h12.4l-1.3%208a1.4%201.4%200%200%201-1.4%201.2H4.5a1.4%201.4%200%200%201-1.4-1.2z%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M5.4%205.2%207.4%201.6M10.6%205.2%208.6%201.6%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M1.8%205.4h12.4l-1.3%208a1.4%201.4%200%200%201-1.4%201.2H4.5a1.4%201.4%200%200%201-1.4-1.2z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+#modernbb .wm-onglet--vendre::before {
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M7.6%201.4H14a.6.6%200%200%201%20.6.6v6.4a1.4%201.4%200%200%201-.41%201L8.2%2014.6a1.4%201.4%200%200%201-2%200L1.4%209.8a1.4%201.4%200%200%201%200-2L6.6%201.8a1.4%201.4%200%200%201%201-.4z%22%2F%3E%3Ccircle%20cx%3D%2211.4%22%20cy%3D%224.6%22%20r%3D%221.25%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%3E%3Cpath%20d%3D%22M7.6%201.4H14a.6.6%200%200%201%20.6.6v6.4a1.4%201.4%200%200%201-.41%201L8.2%2014.6a1.4%201.4%200%200%201-2%200L1.4%209.8a1.4%201.4%200%200%201%200-2L6.6%201.8a1.4%201.4%200%200%201%201-.4z%22%2F%3E%3Ccircle%20cx%3D%2211.4%22%20cy%3D%224.6%22%20r%3D%221.25%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E");
+}
+
+@media (max-width: 480px) {
+  #modernbb .wm-dossier--large .wm-dossier__onglets {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wm-dossier--large .wm-dossier__onglets label {
+    flex: 1 1 100%;
+  }
+}
+
 #modernbb .wm-dossier__radio:nth-of-type(1):checked ~ .wm-dossier__onglets label:nth-child(1),
 #modernbb .wm-dossier__radio:nth-of-type(2):checked ~ .wm-dossier__onglets label:nth-child(2),
 #modernbb .wm-dossier__radio:nth-of-type(3):checked ~ .wm-dossier__onglets label:nth-child(3),

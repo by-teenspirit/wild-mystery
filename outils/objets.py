@@ -332,14 +332,18 @@ def en_forum(tous: list[dict]) -> str:
         "et la boutique reprend ce que vous avez en trop. Les prix sont en "
         "Pokédollars.</p>",
         "</div>",
-        '<div class="wm-dossier">',
+        #  `--large` : deux onglets seulement, et ce sont les deux
+        #  gestes du sujet. Le dossier du sujet des balises garde ses
+        #  onglets compacts — trois mots étirés sur toute la largeur
+        #  feraient trois boutons de douze centimètres.
+        '<div class="wm-dossier wm-dossier--large">',
         '<input class="wm-dossier__radio" type="radio" name="wm-boutique-rayon" '
         'id="wm-boutique-acheter" checked="checked">',
         '<input class="wm-dossier__radio" type="radio" name="wm-boutique-rayon" '
         'id="wm-boutique-vendre">',
         '<div class="wm-dossier__onglets">'
-        '<label for="wm-boutique-acheter">Acheter</label>'
-        '<label for="wm-boutique-vendre">Vendre</label>'
+        '<label class="wm-onglet--acheter" for="wm-boutique-acheter">Acheter</label>'
+        '<label class="wm-onglet--vendre" for="wm-boutique-vendre">Vendre</label>'
         "</div>",
         '<div class="wm-dossier__panneau wm-dossier__panneau--1">',
         '<div class="wm-boutique">',
