@@ -443,6 +443,42 @@ const SAC = [
   { objetId: 991001, quantite: 1 },
 ];
 
+console.log("\n── DEUX ONGLETS, ACHETER ET VENDRE ────────────────────");
+{
+  //  « fais plutôt un onglet Acheter et un onglet Vendre »
+  //  — 8 décembre. Le dossier est celui du dépôt : radio et CSS, sans
+  //  une ligne de JavaScript. Ce qui se mesure, c'est qu'il MONTRE et
+  //  CACHE vraiment — un dossier dont les deux panneaux s'affichent
+  //  ensemble n'est pas un dossier, c'est une page avec des titres.
+  const p = await monter({ sac: SAC });
+  await p.waitForTimeout(400);
+  const vu = await p.evaluate(() => {
+    const visible = (s) => {
+      const e = document.querySelector(s);
+      return e !== null && e.getBoundingClientRect().height > 0;
+    };
+    const onglets = [...document.querySelectorAll(".wm-dossier__onglets label")]
+      .map((l) => l.textContent.trim());
+    const avant = { achat: visible(".wm-boutique"), vente: visible(".wm-revente") };
+    //  ON CLIQUE SUR L'ÉTIQUETTE, comme le ferait un joueur : c'est
+    //  elle qui coche le bouton caché.
+    [...document.querySelectorAll(".wm-dossier__onglets label")]
+      .find((l) => /Vendre/.test(l.textContent)).click();
+    const apres = { achat: visible(".wm-boutique"), vente: visible(".wm-revente") };
+    return { onglets, avant, apres };
+  });
+  dire("deux onglets, dans cet ordre",
+    vu.onglets.join(" · ") === "Acheter · Vendre", vu.onglets.join(" · "));
+  //  ACHETER EST OUVERT EN ARRIVANT : c'est ce qu'on vient faire neuf
+  //  fois sur dix, et un sujet qui s'ouvre sur un comptoir vide pour
+  //  qui n'a pas de carnet serait un mauvais accueil.
+  dire("« Acheter » est ouvert en arrivant",
+    vu.avant.achat === true && vu.avant.vente === false, JSON.stringify(vu.avant));
+  dire("et cliquer « Vendre » échange les deux",
+    vu.apres.achat === false && vu.apres.vente === true, JSON.stringify(vu.apres));
+  await p.close();
+}
+
 console.log("\n── VENDRE UN OBJET DU SAC ─────────────────────────────");
 {
   //  ── D'ABORD SANS CARNET ─────────────────────────────────────────
@@ -1140,6 +1176,21 @@ if (Deno.args.includes("--photo")) {
     await vue.waitForTimeout(80);
     await vue.screenshot({ path: `${R}apercu-boutique-${theme}.png`, fullPage: true });
     console.log(`photo : apercu-boutique-${theme}.png`);
+    //  ET L'AUTRE ONGLET. Un dossier ne se photographie pas d'un seul
+    //  côté : la moitié du message ne serait jamais regardée.
+    if (theme === "clair") {
+      await vue.evaluate(() => {
+        [...document.querySelectorAll(".wm-dossier__onglets label")]
+          .find((l) => /Vendre/.test(l.textContent))?.click();
+      });
+      await vue.waitForTimeout(120);
+      await vue.screenshot({ path: `${R}apercu-boutique-vendre.png`, fullPage: true });
+      console.log("photo : apercu-boutique-vendre.png");
+      await vue.evaluate(() => {
+        [...document.querySelectorAll(".wm-dossier__onglets label")]
+          .find((l) => /Acheter/.test(l.textContent))?.click();
+      });
+    }
   }
   await vue.close();
 

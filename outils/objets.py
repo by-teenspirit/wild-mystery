@@ -305,14 +305,45 @@ def en_forum(tous: list[dict]) -> str:
     #  les autres sujets de service portent le composant d'annonce. Le
     #  texte ne bouge pas d'un mot — seules les classes changent, et le
     #  titre prend son sous-titre comme les quinze autres.
+    #  ── DEUX ONGLETS, 8 DÉCEMBRE ───────────────────────────────────
+    #
+    #  « fais plutôt un onglet Acheter et un onglet Vendre ».
+    #
+    #  Le comptoir de rachat était sous le catalogue : il fallait
+    #  descendre trente-quatre cartes pour le voir, et on arrivait
+    #  dessus sans l'avoir cherché.
+    #
+    #  LE DOSSIER EST CELUI DU DÉPÔT — `.wm-dossier`, radio et CSS,
+    #  sans une ligne de JavaScript. Le même que le sujet des balises.
+    #
+    #  L'ORDRE EST IMPOSÉ PAR LE COMBINATEUR `~` : tous les boutons
+    #  d'abord, puis la rangée d'onglets, puis les panneaux. Un bouton
+    #  placé après son panneau ne l'atteindrait jamais.
+    #
+    #  ET LES DEUX RAYONS RESTENT DEUX BLOCS. Le module lit un bloc et
+    #  lui donne un panier : `.wm-boutique` dans le premier panneau,
+    #  `.wm-revente` dans le second, et aucun ne contient l'autre.
     out = [
-        '<div class="wm-boutique">',
         '<div class="wm-annonce wm-annonce--centre wm-annonce--sable">',
         '<h2 class="wm-annonce__titre">'
         '<span class="wm-annonce__soustitre">Le Marché de Rhode</span>'
         "La Boutique Générale</h2>",
-        '<p class="wm-annonce__texte">Tout ce qui s\'achète à Rhode est ici. '
-        "Les prix sont en Pokédollars.</p>",
+        '<p class="wm-annonce__texte">Tout ce qui s\'achète à Rhode est ici, '
+        "et la boutique reprend ce que vous avez en trop. Les prix sont en "
+        "Pokédollars.</p>",
+        "</div>",
+        '<div class="wm-dossier">',
+        '<input class="wm-dossier__radio" type="radio" name="wm-boutique-rayon" '
+        'id="wm-boutique-acheter" checked="checked">',
+        '<input class="wm-dossier__radio" type="radio" name="wm-boutique-rayon" '
+        'id="wm-boutique-vendre">',
+        '<div class="wm-dossier__onglets">'
+        '<label for="wm-boutique-acheter">Acheter</label>'
+        '<label for="wm-boutique-vendre">Vendre</label>'
+        "</div>",
+        '<div class="wm-dossier__panneau wm-dossier__panneau--1">',
+        '<div class="wm-boutique">',
+        '<div class="wm-annonce">',
         #  ── UN SEUL BLOC, ET PAS DEUX QUI SE SUIVENT ───────────────
         #
         #  Le chapô et le mode d'emploi étaient deux `wm-annonce`
@@ -408,14 +439,20 @@ def en_forum(tous: list[dict]) -> str:
         "de facturer : ce qui est écrit ici est indicatif, c'est la base qui fait "
         "foi.</i></p>",
     )
+    #  On ferme `.wm-boutique`, puis son panneau.
     out.append("</div>")
-    #  LE COMPTOIR EST DEHORS, ET C'EST TOUT CE QUI COMPTE. Le module
-    #  lit UN bloc et lui donne UN panier : imbriqué dans
-    #  `.wm-boutique`, le rayon de rachat aurait partagé le panier du
+    out.append("</div>")
+    #  LE COMPTOIR EST DANS SON PROPRE PANNEAU, donc hors de
+    #  `.wm-boutique`. Le module lit UN bloc et lui donne UN panier :
+    #  imbriqué, le rayon de rachat aurait partagé le panier du
     #  catalogue, et chaque « + » de vente aurait ajouté un achat.
-    #  Relevé par le harnais à la première exécution — soixante-huit
-    #  lignes là où il en attendait trente-quatre.
+    #  Relevé par le harnais le 8 décembre — soixante-huit lignes là
+    #  où il en attendait trente-quatre.
+    out.append('<div class="wm-dossier__panneau wm-dossier__panneau--2">')
     out.extend(comptoir_de_rachat(objets, dits))
+    out.append("</div>")
+    #  Et le dossier.
+    out.append("</div>")
     return "\n".join(out) + "\n"
 
 
@@ -451,12 +488,12 @@ def comptoir_de_rachat(objets, dits):
     plus de vingt mille, et c'est la place qu'il faudra le jour où le
     catalogue grossira.
     """
+    #  PAS DE TITRE ICI : l'onglet le porte. Un « Vendre un objet du
+    #  sac » en gros sous un onglet « Vendre » dirait deux fois la
+    #  même chose, et éloignerait les cartes d'autant.
     return [
         '<div class="wm-revente">',
-        '<div class="wm-annonce wm-annonce--centre wm-annonce--sable">'
-        '<h2 class="wm-annonce__titre">'
-        '<span class="wm-annonce__soustitre">Le comptoir de rachat</span>'
-        "Vendre un objet du sac</h2>"
+        '<div class="wm-annonce">'
         '<p class="wm-annonce__texte">La boutique reprend ce que vous avez '
         "en trop, à la <b>moitié</b> de son prix d’achat. Les fossiles, les "
         "bons et les objets d’événement ne se revendent pas.</p>"
