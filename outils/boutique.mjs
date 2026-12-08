@@ -23,6 +23,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { redigerLeRecu } from "../src/application/recu.ts";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
@@ -84,7 +85,42 @@ const CT = new TextDecoder().decode(sortiCt.stdout);
 //  LE RAYON EST UN PARAMÈTRE DEPUIS LE 7 DÉCEMBRE : le même gabarit
 //  sert la boutique générale et celle des CT, parce que les deux
 //  messages portent le même bloc et donc le même module.
-const page = (avecFormulaire = true, rayon = CATALOGUE) =>
+//  ── DES MESSAGES DÉJÀ POSTÉS ───────────────────────────────────────
+//
+//  « Quand je dois acheter ou vendre, est-ce qu'on peut générer une
+//  jolie réponse (…) De même, si tu peux faire une jolie réponse par le
+//  Maître du Jeu » — 8 décembre 2026.
+//
+//  LE REÇU VIENT DE `redigerLeRecu`, PAS D'UNE RECOPIE. Le recopier à
+//  la main aurait donné un harnais qui se vérifie lui-même : il aurait
+//  continué à passer le jour où le serveur change une phrase, et c'est
+//  exactement ce jour-là qu'il doit tomber.
+//
+//  Les `<br>` sont ceux que l'éditeur de Forumactif pose à la place des
+//  retours à la ligne — c'est ce que voit le module, pas le texte brut.
+const RECU_SERVI = redigerLeRecu({
+  pseudo: "Jake Dalziel",
+  lignes: [
+    { objetId: 990001, nom: "Poké Ball", quantite: 3, prix: 200, sousTotal: 600 },
+    { objetId: 990020, nom: "Potion", quantite: 1, prix: 300, sousTotal: 300 },
+  ],
+  total: 900,
+  solde: 3300,
+}, "WM-RJCE-VCX").replaceAll("\n", "<br>");
+
+const MESSAGES = `
+  <div class="post post--16002"><div class="postbody"><div class="content">
+Bonjour, je prends ça.<br><br>[[WM-PANIER:990001x3;990020x1]]
+  </div></div></div>
+  <div class="post post--16003"><div class="postbody"><div class="content">
+[[WM-REVENTE:990001x2]]
+  </div></div></div>
+  <div class="post post--16004"><div class="postbody"><div class="content">
+<p><a class="wm-tag mentiontag" href="/u4">@Jake Dalziel</a></p>
+${RECU_SERVI}
+  </div></div></div>`;
+
+const page = (avecFormulaire = true, rayon = CATALOGUE, messages = "") =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>html,body{margin:0;min-height:100%}</style>
 <style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
@@ -104,6 +140,7 @@ const page = (avecFormulaire = true, rayon = CATALOGUE) =>
   <div class="post post--16001"><div class="postbody"><div class="content">
 ${rayon}
   </div></div></div>
+${messages}
 ${
     avecFormulaire
       ? `<a name="quickreply"></a>
@@ -129,7 +166,7 @@ function dire(nom, ok, detail = "") {
 }
 
 async function monter(
-  { avecFormulaire = true, largeur = 1440, rayon = CATALOGUE, sac = null } = {},
+  { avecFormulaire = true, largeur = 1440, rayon = CATALOGUE, sac = null, messages = "" } = {},
 ) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
@@ -214,7 +251,7 @@ async function monter(
     }
     return r.fulfill({
       contentType: "text/html; charset=utf-8",
-      body: page(avecFormulaire, rayon),
+      body: page(avecFormulaire, rayon, messages),
     });
   });
   await p.goto("http://wild-mystery.test/t977-la-boutique");
@@ -976,6 +1013,155 @@ dire(
 //  LE HARNAIS SERT 4 200 ₽ (voir la route `/rest/v1/rpc/`). Tous les
 //  chiffres ci-dessous en découlent, et c'est voulu : une attente
 //  écrite en dur se désaccorderait de la feinte au premier changement.
+// ── LES MESSAGES DESSINÉS ───────────────────────────────────────────
+//
+//  « Quand je dois acheter ou vendre, est-ce qu'on peut générer une
+//  jolie réponse : Je souhaite acheter/vendre ces objets : (afficher
+//  les objets en card avec le nom, le sprite et le nombre, ainsi que le
+//  prix total) et le prix total d'achat. Afficher combien je perds
+//  d'argent et donc combien il me reste. (…) On doit bien distinguer le
+//  message d'achat du message de vente. De même, si tu peux faire une
+//  jolie réponse par le Maître du Jeu, ce serait super. »
+//  — 8 décembre 2026.
+console.log("\n── LES MESSAGES DESSINÉS ──────────────────────────────");
+{
+  const p = await monter({ sac: SAC, messages: MESSAGES });
+  await p.waitForTimeout(600);
+  const vu = await p.evaluate(() => {
+    const prop = (c) => {
+      const e = document.querySelector(c);
+      if (e === null) return null;
+      const txt = (s) => (e.querySelector(s)?.textContent ?? "").trim()
+        .replace(/[\u202f\u00a0]/g, " ");
+      return {
+        surtitre: txt(".wm-commande__surtitre"),
+        titre: txt(".wm-commande__titre"),
+        articles: [...e.querySelectorAll(".wm-commande__article")].map((li) => ({
+          nom: (li.querySelector(".wm-commande__nom")?.textContent ?? "").trim(),
+          combien: (li.querySelector(".wm-commande__combien")?.textContent ?? "").trim(),
+          sousTotal: (li.querySelector(".wm-commande__sous-total")?.textContent ?? "")
+            .trim().replace(/[\u202f\u00a0]/g, " "),
+          sprite: li.querySelector(".wm-commande__sprite")?.getAttribute("src") ?? null,
+          spriteLarge: li.querySelector(".wm-commande__sprite")?.naturalWidth ?? 0,
+        })),
+        quoi: txt(".wm-commande__quoi"),
+        total: txt(".wm-commande__total"),
+        teinte: getComputedStyle(e.querySelector(".wm-commande__total")).color,
+      };
+    };
+    return {
+      achat: prop(".wm-commande--achat:not(.wm-commande--recu)"),
+      vente: prop(".wm-commande--vente:not(.wm-commande--recu)"),
+      recu: prop(".wm-commande--recu"),
+      //  LE BLOC NE DOIT PLUS ÊTRE LISIBLE NULLE PART : c'est tout le
+      //  but. S'il reste, c'est qu'on a ajouté une carte à côté au lieu
+      //  de remplacer le texte.
+      blocsEnClair: (document.body.textContent.match(/\[\[WM-(PANIER|REVENTE):/g) ?? [])
+        .length,
+      //  LE TEXTE DU JOUEUR RESTE : il a pu écrire un mot avant
+      //  d'envoyer, et ce mot est à lui.
+      sonMot: document.body.textContent.includes("Bonjour, je prends ça."),
+      //  LA MENTION RESTE EN TÊTE DU REÇU : c'est elle qui prévient le
+      //  joueur, et la jeter avec le texte le priverait de sa
+      //  notification.
+      mention: document.querySelector(".wm-commande--recu")
+        ?.closest(".content")?.querySelector("a.mentiontag")?.textContent ?? null,
+      solde: (document.querySelector(".wm-commande__solde")?.textContent ?? "")
+        .trim().replace(/[\u202f\u00a0]/g, " "),
+      code: (document.querySelector(".wm-commande__code")?.textContent ?? "").trim(),
+      //  LE CATALOGUE N'EST PAS UNE COMMANDE. Le premier message porte
+      //  trente-quatre cartes d'articles : si le module l'avait pris
+      //  pour une commande, on verrait une quatrième carte.
+      combienDeCartes: document.querySelectorAll(".wm-commande").length,
+    };
+  });
+
+  dire(
+    "TROIS CARTES, ET PAS UNE DE PLUS",
+    vu.combienDeCartes === 3,
+    `${vu.combienDeCartes}`,
+  );
+  dire("plus aucun bloc en clair", vu.blocsEnClair === 0, `${vu.blocsEnClair}`);
+  dire("le mot du joueur est gardé", vu.sonMot === true);
+
+  dire(
+    "L'ACHAT dit ce qu'il achète, avec ses nombres",
+    vu.achat !== null && vu.achat.surtitre === "Commande" &&
+      vu.achat.titre === "Je souhaite acheter :" &&
+      vu.achat.articles.length === 2 &&
+      vu.achat.articles[0].nom === "Poké Ball" &&
+      vu.achat.articles[0].combien === "×3" &&
+      vu.achat.articles[0].sousTotal === "600 ₽",
+    JSON.stringify(vu.achat?.articles),
+  );
+  dire("et son total", vu.achat?.total === "900 ₽", vu.achat?.total);
+  //  LES SPRITES PARTENT POUR DE VRAI (voir la route
+  //  `raw.githubusercontent.com`) : `src !== ""` ne prouve rien, c'est
+  //  l'erreur qui a laissé 134 vignettes cassées jusqu'au 8 décembre.
+  dire(
+    "les vignettes s'affichent vraiment",
+    vu.achat !== null && vu.achat.articles.every((a) => a.spriteLarge > 0),
+    JSON.stringify(vu.achat?.articles.map((a) => [a.nom, a.spriteLarge])),
+  );
+
+  dire(
+    "LA VENTE compte la moitié et le dit autrement",
+    vu.vente !== null && vu.vente.surtitre === "Vente" &&
+      vu.vente.titre === "Je souhaite vendre :" &&
+      vu.vente.articles[0].sousTotal === "200 ₽" &&
+      vu.vente.total === "200 ₽",
+    JSON.stringify(vu.vente),
+  );
+  //  « On doit bien distinguer le message d'achat du message de
+  //  vente. » Deux teintes, mesurées : une seule couleur pour les deux
+  //  passerait tous les tests de contenu ci-dessus.
+  dire(
+    "et les deux n'ont pas la même teinte",
+    vu.achat.teinte !== vu.vente.teinte,
+    `${vu.achat.teinte} vs ${vu.vente.teinte}`,
+  );
+
+  dire(
+    "LE REÇU du Maître du Jeu devient une carte",
+    vu.recu !== null && vu.recu.titre === "JAKE DALZIEL" &&
+      vu.recu.articles.length === 2 && vu.recu.total === "−900 ₽",
+    JSON.stringify(vu.recu),
+  );
+  dire("il dit ce qu'il reste", vu.solde === "3 300 ₽", vu.solde);
+  //  LES VIGNETTES DU REÇU SE RETROUVENT PAR LE NOM : son texte ne
+  //  porte pas d'identifiants, mais les noms sont ceux du catalogue.
+  dire(
+    "et ses vignettes aussi",
+    vu.recu !== null && vu.recu.articles.every((a) => a.spriteLarge > 0),
+    JSON.stringify(vu.recu?.articles.map((a) => [a.nom, a.spriteLarge])),
+  );
+  dire("et il garde son code", vu.code === "WM-RJCE-VCX", vu.code);
+  dire("la mention reste en tête", vu.mention === "@Jake Dalziel", `${vu.mention}`);
+
+  //  LA PHOTO CADRE LES TROIS CARTES, et pas la page : elles sont tout
+  //  en bas, derrière trente-quatre articles de catalogue.
+  //  LA PAGE ENTIÈRE, puis un cadre pris dessus : `clip` se compte
+  //  dans la page complète, et la hauteur du viewport n'y suffit pas —
+  //  les cartes sont à trois mille pixels du haut.
+  const cadre = await p.evaluate(() => {
+    const t = [...document.querySelectorAll(".wm-commande")];
+    const a = t[0].getBoundingClientRect(), z = t[t.length - 1].getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.round(a.left + scrollX) - 24),
+      y: Math.max(0, Math.round(a.top + scrollY) - 24),
+      width: Math.round(a.width) + 48,
+      height: Math.round(z.bottom - a.top) + 48,
+    };
+  });
+  await p.screenshot({
+    path: `${R}apercu-messages-boutique.png`,
+    clip: cadre,
+    fullPage: true,
+  });
+  console.log("photo : apercu-messages-boutique.png");
+  await p.close();
+}
+
 console.log("\n── LA BOURSE ──────────────────────────────────────────");
 {
   const p = await monter({ sac: SAC });

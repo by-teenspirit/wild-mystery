@@ -703,3 +703,253 @@
     grid-auto-rows: auto;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   LES MESSAGES DE BOUTIQUE, DESSINÉS
+
+   « Quand je dois acheter ou vendre, est-ce qu'on peut générer une
+   jolie réponse : Je souhaite acheter/vendre ces objets : (afficher les
+   objets en card avec le nom, le sprite et le nombre, ainsi que le prix
+   total) et le prix total d'achat. Afficher combien je perds d'argent
+   et donc combien il me reste. (…) On doit bien distinguer le message
+   d'achat du message de vente. De même, si tu peux faire une jolie
+   réponse par le Maître du Jeu, ce serait super. » — 8 décembre 2026.
+
+   CE QU'IL Y AVAIT : `[[WM-PANIER:990001x1;990002x1]]` en clair au
+   milieu du sujet, et neuf lignes de tirets pour le reçu.
+
+   LE HTML D'UN MESSAGE NE PASSE PAS le filtre de Forumactif — mesuré
+   sur t977 le 8 décembre. Ces cartes sont donc dessinées par
+   `module-commandes.ts` à l'affichage, et le message garde son texte.
+
+   ACHAT ET VENTE NE SE CONFONDENT PAS. Deux teintes, deux titres, et
+   le signe du mouvement sur le total : on sait lequel on lit avant
+   d'avoir lu un mot.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-commande {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+  margin: var(--wm-espace-12, 12px) 0;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/* ── le haut ─────────────────────────────────────────────────────── */
+
+#modernbb .wm-commande__tete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+}
+
+/*  LE SURTITRE PORTE LA COULEUR DU SENS, et c'est tout ce qui les
+    distingue en haut de carte : « Commande » en bleu, « Vente » en
+    vert. Deux cadres de couleurs différentes auraient crié. */
+#modernbb .wm-commande__surtitre {
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  line-height: var(--wm-interligne-surtitre, 1.4);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-commande--achat .wm-commande__surtitre {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-commande--vente .wm-commande__surtitre {
+  color: var(--wm-danger-paisible, #4f7a52);
+}
+
+#modernbb .wm-commande__titre {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+/* ── les articles ────────────────────────────────────────────────── */
+
+#modernbb .wm-commande__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*  UNE RANGÉE PAR ARTICLE, et pas une grille de cartes : trois objets
+    commandés ne font pas une galerie, ils font une liste qu'on
+    additionne. Le sous-total est à droite, aligné d'une ligne à
+    l'autre, pour qu'on puisse le faire de tête. */
+#modernbb .wm-commande__article {
+  display: flex;
+  gap: var(--wm-espace-10, 10px);
+  align-items: center;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-commande__vignette {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+/*  `!important` CONTRE MODERNBB, qui pose `height: auto` sur les images
+    d'un message (planche 102) : sans lui le sprite s'étire. */
+#modernbb .wm-commande__sprite {
+  width: 40px;
+  height: 40px !important;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+/*  LE NOM NE S'ÉTIRE PAS. En `flex: 1 1 auto` il poussait la pastille
+    du nombre à l'autre bout de la rangée, collée au sous-total : on
+    lisait « Poké Ball », soixante centimètres de vide, puis « ×3 ».
+    C'est le sous-total qui va à droite, pas le nombre. */
+#modernbb .wm-commande__dit {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#modernbb .wm-commande__nom {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-carte, 1.25);
+}
+
+#modernbb .wm-commande__prix {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+}
+
+/*  LE NOMBRE EST UNE PASTILLE : c'est lui qu'on cherche des yeux en
+    relisant sa propre commande. */
+#modernbb .wm-commande__combien {
+  flex: 0 0 auto;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LES SOUS-TOTAUX S'ALIGNENT. `font-variant-numeric: tabular-nums`
+    donne la même chasse à tous les chiffres : sans lui, « 1 200 » et
+    « 600 » ne se comparent pas d'un coup d'œil dans une colonne. */
+#modernbb .wm-commande__sous-total {
+  flex: 0 0 auto;
+  min-width: 86px;
+  margin-left: auto;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+/* ── le pied ─────────────────────────────────────────────────────── */
+
+#modernbb .wm-commande__pied,
+#modernbb .wm-commande__reste {
+  display: flex;
+  gap: var(--wm-espace-10, 10px);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LE RESTE SUIT LE TOTAL SANS SE REDOUBLER D'UN FILET : les deux
+    lignes forment un bloc de comptes, pas deux sections. */
+#modernbb .wm-commande__reste {
+  padding-top: var(--wm-espace-4, 4px);
+  border-top: 0;
+}
+
+#modernbb .wm-commande__quoi {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-commande__total {
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-chiffre, 1.15);
+}
+
+/*  LE SIGNE PORTE LA COULEUR — « Afficher combien je perds d'argent et
+    donc combien il me reste ». Le reçu portait déjà le total ; ce qui
+    manquait, c'est de voir d'un coup d'œil si l'argent était parti ou
+    rentré. */
+#modernbb .wm-commande--achat .wm-commande__total {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-commande--vente .wm-commande__total {
+  color: var(--wm-danger-paisible, #4f7a52);
+}
+
+#modernbb .wm-commande__solde {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-commande__note {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+}
+
+/*  LE CODE RESTE LISIBLE, en petit et en chasse fixe : « un joueur qui
+    conteste doit pouvoir le recopier » (`recu.ts`). Le cacher dans une
+    carte plus jolie lui retirerait sa seule prise. */
+#modernbb .wm-commande__code {
+  margin: 0;
+  color: var(--wm-texte-pale, #69564c);
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  font-size: var(--wm-taille-etiquette, 10px);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+}
+
+/* ── sous 480 px ─────────────────────────────────────────────────── */
+
+/*  LE SOUS-TOTAL PASSE SOUS LE NOM. À 320 px, quatre colonnes laissent
+    douze caractères au nom d'objet, et « Hyper Potion » n'y tient pas. */
+@media (max-width: 480px) {
+  #modernbb .wm-commande__article {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wm-commande__sous-total {
+    min-width: 0;
+    margin-left: auto;
+  }
+}

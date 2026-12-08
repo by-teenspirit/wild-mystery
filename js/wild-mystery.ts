@@ -76,6 +76,7 @@ import {
   poserLaRevente,
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { Bourse } from "../src/navigateur/boutique.ts";
+import { dessinerLesCommandes } from "../src/adaptateurs/navigateur/module-commandes.ts";
 
 /** LA BOURSE DU JOUEUR, partagée par les deux rayons.
  *
@@ -470,6 +471,21 @@ async function remplirPuisPoserLeComptoir(brouillon: Brouillon | null): Promise<
   //  irait de lui-même, mais l'appeler pour rien ferait croire, en
   //  lisant, qu'il se passe quelque chose.
   if (posees > 0) poserLaRevente({ doc: document, brouillon, bourse: BOURSE });
+
+  //  ── LES MESSAGES DÉJÀ POSTÉS, DESSINÉS ─────────────────────────
+  //
+  //  « Quand je dois acheter ou vendre, est-ce qu'on peut générer une
+  //  jolie réponse », 8 décembre. Les blocs `[[WM-PANIER:…]]` et les
+  //  reçus du Maître du Jeu deviennent des cartes. Ça se fait ICI
+  //  parce que c'est ici qu'on a le catalogue et les vignettes : les
+  //  relire ailleurs ferait deux chargements du même fichier.
+  //
+  //  LE SUJET DE LA BOUTIQUE N'EST PAS LE SEUL : un joueur peut
+  //  répondre depuis le comptoir spécial, et le Maître du Jeu répond
+  //  là où on lui a parlé. `dessinerLesCommandes` ne fait rien sur un
+  //  message qui ne porte ni bloc ni reçu, donc le passer sur toute la
+  //  page ne coûte rien.
+  dessinerLesCommandes({ doc: document, catalogue, spriteDe });
   //  LE SOLDE ARRIVE ICI, et les deux rayons l'apprennent — « est-ce
   //  qu'on peut afficher aussi combien j'ai de pokédollars », 8
   //  décembre. Le rayon d'achat s'est posé bien avant, sans réseau :

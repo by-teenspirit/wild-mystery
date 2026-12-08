@@ -8038,6 +8038,196 @@ body:has(#modernbb .wm-carnet) {
   }
 }
 
+#modernbb .wm-commande {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+  margin: var(--wm-espace-12, 12px) 0;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-commande__tete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wm-commande__surtitre {
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  line-height: var(--wm-interligne-surtitre, 1.4);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-commande--achat .wm-commande__surtitre {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-commande--vente .wm-commande__surtitre {
+  color: var(--wm-danger-paisible, #4f7a52);
+}
+
+#modernbb .wm-commande__titre {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-commande__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-commande__article {
+  display: flex;
+  gap: var(--wm-espace-10, 10px);
+  align-items: center;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-commande__vignette {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+#modernbb .wm-commande__sprite {
+  width: 40px;
+  height: 40px !important;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+#modernbb .wm-commande__dit {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+#modernbb .wm-commande__nom {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-carte, 1.25);
+}
+
+#modernbb .wm-commande__prix {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+}
+
+#modernbb .wm-commande__combien {
+  flex: 0 0 auto;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-commande__sous-total {
+  flex: 0 0 auto;
+  min-width: 86px;
+  margin-left: auto;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+#modernbb .wm-commande__pied,
+#modernbb .wm-commande__reste {
+  display: flex;
+  gap: var(--wm-espace-10, 10px);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-commande__reste {
+  padding-top: var(--wm-espace-4, 4px);
+  border-top: 0;
+}
+
+#modernbb .wm-commande__quoi {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-commande__total {
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-chiffre, 1.15);
+}
+
+#modernbb .wm-commande--achat .wm-commande__total {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-commande--vente .wm-commande__total {
+  color: var(--wm-danger-paisible, #4f7a52);
+}
+
+#modernbb .wm-commande__solde {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-commande__note {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+}
+
+#modernbb .wm-commande__code {
+  margin: 0;
+  color: var(--wm-texte-pale, #69564c);
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  font-size: var(--wm-taille-etiquette, 10px);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+}
+
+@media (max-width: 480px) {
+  #modernbb .wm-commande__article {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wm-commande__sous-total {
+    min-width: 0;
+    margin-left: auto;
+  }
+}
+
 
 #modernbb .wm-coin {
   position: fixed;
