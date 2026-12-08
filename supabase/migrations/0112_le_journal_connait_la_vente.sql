@@ -1,0 +1,29 @@
+-- ════════════════════════════════════════════════════════════════════
+--  0112 · Le journal connaît la vente
+--
+--  « Tu pourrais ajouter l'action de "Vendre un objet du sac" dans la
+--  boutique de Rhode ? » — 8 décembre 2026.
+--
+--  ── POURQUOI UNE MIGRATION POUR UNE SEULE LIGNE ─────────────────────
+--
+--  `alter type ... add value` ne peut pas être SUIVI, dans la même
+--  transaction, d'une utilisation de la valeur ajoutée. PostgreSQL le
+--  refuse, et il a raison : l'enum n'est visible qu'une fois le COMMIT
+--  passé. La 0113 crée `boutique_reprendre()`, dont le corps écrit
+--  `'vente'` dans le journal.
+--
+--  Le corps d'une fonction n'est pas exécuté à sa création, donc la
+--  0113 PASSERAIT. Mais elle passerait par chance, pas par
+--  construction — c'est le raisonnement de la 0071, mot pour mot, et
+--  il vaut toujours.
+--
+--  ── POURQUOI LA VENTE A SA LIGNE DANS LA VIE DE RHODE ───────────────
+--
+--  L'achat en a une depuis la 0014. Une boutique où l'on voit passer
+--  les achats et pas les ventes donnerait d'une économie à sens
+--  unique : on y dépense, on n'y récupère rien. La ligne ne dit que le
+--  NOMBRE d'objets — ni la liste, ni le prix, exactement comme pour
+--  l'achat.
+-- ════════════════════════════════════════════════════════════════════
+
+alter type evenement_de_rhode add value if not exists 'vente';
