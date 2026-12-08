@@ -313,13 +313,25 @@ def en_forum(tous: list[dict]) -> str:
         "La Boutique Générale</h2>",
         '<p class="wm-annonce__texte">Tout ce qui s\'achète à Rhode est ici. '
         "Les prix sont en Pokédollars.</p>",
-        "</div>",
-        #  « Commander » ET PAS « Valider » : c'est le mot que le bouton
-        #  porte vraiment (`navigateur/boutique.ts`, `etatDuBouton`). Le
-        #  message disait « Valider » depuis le 9 octobre — un libellé
-        #  dans un mode d'emploi qui ne correspond pas au bouton, c'est
-        #  un joueur qui cherche un bouton qui n'existe pas.
-        '<div class="wm-annonce">',
+        #  ── UN SEUL BLOC, ET PAS DEUX QUI SE SUIVENT ───────────────
+        #
+        #  Le chapô et le mode d'emploi étaient deux `wm-annonce`
+        #  consécutifs. Dans le message COLLÉ sur le forum, relevé le
+        #  8 décembre, le `</div>` du premier et le `<div
+        #  class="wm-annonce">` du second ONT DISPARU : les deux
+        #  paragraphes se retrouvaient dans le même encadré, et le
+        #  compte de `div` ne tombait plus juste — trois ouvertures
+        #  pour trois fermetures là où le gabarit en écrit quatre.
+        #
+        #  On ne sait pas lequel, de l'éditeur ou du nettoyeur de
+        #  Forumactif, les a mangées. On sait que ça arrive, et qu'un
+        #  gabarit qui n'enchaîne pas `</div><div>` n'y est pas
+        #  exposé. Le rendu est le même : c'est ce que le forum
+        #  affichait déjà.
+        #
+        #  « Commander » ET PAS « Valider » : c'est le mot que le
+        #  bouton porte vraiment (`navigateur/boutique.ts`,
+        #  `etatDuBouton`).
         '<p class="wm-annonce__texte"><b>Pour commander :</b> cliquez sur les <b>+</b> '
         "pour remplir votre panier, puis sur <b>Commander</b>. Les <b>+</b> ne touchent "
         "pas à votre texte ; le bouton remplit la réponse rapide — "
@@ -509,8 +521,8 @@ def message_des_ct() -> str:
         "La Boutique Spéciale</h2>",
         '<p class="wm-annonce__texte">Les cent capacités techniques de Rhode. '
         "Les prix sont en Pokédollars.</p>",
-        "</div>",
-        '<div class="wm-annonce">',
+        #  UN SEUL BLOC ICI AUSSI : voir `en_forum`. Deux `wm-annonce`
+        #  qui se suivent perdent leur `</div><div>` au collage.
         '<p class="wm-annonce__texte"><b>Pour commander :</b> cliquez sur les <b>+</b> '
         "pour remplir votre panier, puis sur <b>Commander</b>. Les <b>+</b> ne touchent "
         "pas à votre texte ; le bouton remplit la réponse rapide — "
