@@ -71,6 +71,50 @@ const REPONSE = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <textarea id="text_editor_textarea"></textarea>
 </body></html>`;
 
+/*  ── LA MÊME PAGE, MAIS AVEC SCEDITOR DESSUS ───────────────────────
+
+    « Quand je clique sur "Ramener ce fossile à la vie", ça ouvre la
+    page de réponse mais elle ne contient rien. » — 8 décembre 2026.
+
+    LA PAGE CI-DESSUS SERT UN TEXTAREA NU, et c'est pour ça que ce
+    banc était vert sur du code cassé. Sur le vrai forum, SCEditor
+    habille ce textarea ET LE CACHE : lui poser une valeur ne se voit
+    nulle part. L'éditeur tient son propre contenu.
+
+    LE FAUX ÉDITEUR GARDE SA VALEUR À PART du textarea — c'est tout
+    l'intérêt : c'est ce qui distingue « rempli » de « rempli au
+    mauvais endroit ». Un faux éditeur qui écrirait dans le textarea
+    laisserait passer exactement le défaut qu'on vient de corriger.
+
+    Et il n'existe QU'APRÈS un instant, comme le vrai : SCEditor se
+    monte après nous. Le code doit donc l'attendre, et on mesure
+    qu'il l'attend. */
+const REPONSE_SCEDITOR = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<title>Répondre</title></head><body id="modernbb">
+<form id="postingbox"><textarea id="text_editor_textarea" style="display:none"></textarea></form>
+<script>
+  window.__editeur = {
+    valeur: "",
+    focus: function () {},
+    val: function (v) {
+      if (v === undefined) return this.valeur;
+      this.valeur = v;
+      return this;
+    }
+  };
+  //  MONTÉ APRÈS UN INSTANT, comme le vrai : jusque-là, jQuery répond
+  //  qu'il n'y a pas d'instance.
+  window.__monte = false;
+  window.jQuery = function () {
+    return { sceditor: function () {
+      return window.__monte ? window.__editeur : undefined;
+    } };
+  };
+  setTimeout(function () { window.__monte = true;
+    document.body.appendChild(document.createElement("span")); }, 120);
+<\/script>
+</body></html>`;
+
 let passes = 0;
 const soucis = [];
 function ok(quoi, vrai, detail) {
@@ -604,6 +648,93 @@ console.log("\n── le formulaire ──");
     faux.pose === false && faux.texte === "",
     faux,
   );
+  await q.close();
+}
+
+// ── 7 bis · LE VRAI PAQUET, SUR UNE PAGE QUI A SCEDITOR ─────────────
+//
+//  LE BLOC 7 APPELLE `wmRemplirLaReponse` À LA MAIN, sur un textarea
+//  nu. Il mesure donc ce que le texte DIT — ce qui est utile — mais
+//  pas le chemin que le joueur emprunte, et c'est par là que le défaut
+//  du 8 décembre est passé : le code écrivait dans le textarea, que
+//  SCEditor cache, et le banc regardait ce même textarea.
+//
+//  ICI ON LIVRE `js/wild-mystery.js` et on laisse `poserLesFossiles`
+//  partir toute seule, comme sur le forum. On regarde ensuite CE QUE
+//  L'ÉDITEUR CONTIENT, pas ce que le textarea contient.
+console.log("\n── le vrai paquet, avec SCEditor ──");
+{
+  const q = await nav.newPage({ viewport: { width: 1280, height: 900 } });
+  const erreurs = [];
+  q.on("pageerror", (e) => erreurs.push(e.message));
+  await q.route("**/*", (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/js/wild-mystery.js") {
+      return r.fulfill({
+        contentType: "text/javascript",
+        body: readFileSync(R + "js/wild-mystery.js", "utf8"),
+      });
+    }
+    if (u.pathname.endsWith("/fossiles.json")) {
+      return r.fulfill({
+        contentType: "application/json",
+        body: readFileSync(R + "data/fossiles.json", "utf8"),
+      });
+    }
+    if (u.pathname.startsWith("/data/")) {
+      try {
+        return r.fulfill({
+          contentType: "application/json",
+          body: readFileSync(R + u.pathname.slice(1), "utf8"),
+        });
+      } catch {
+        return r.fulfill({ status: 404, body: "{}" });
+      }
+    }
+    if (u.pathname.endsWith(".js")) return r.fulfill({ contentType: "text/javascript", body: "" });
+    if (/mode=reply/.test(r.request().url()) || u.pathname === "/post") {
+      return r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE_SCEDITOR });
+    }
+    return r.fulfill({ status: 404, body: "" });
+  });
+  await q.addInitScript(() => {
+    globalThis._userdata = {
+      user_id: 4,
+      username: "Jake Dalziel",
+      session_logged_in: 1,
+      tpl_used: "modernbb",
+    };
+  });
+  await q.goto(
+    "https://exemple.test/post?t=99&mode=reply#wm-fossile=" +
+      encodeURIComponent('{"f":"ambre","q":"morceaux"}'),
+  );
+  //  LE SCRIPT EST POSÉ PAR SON ADRESSE, pas par son chemin de
+  //  disque : `RACINE` se déduit de l'adresse du script, et un script
+  //  sans adresse ne trouve pas `fossiles.json`.
+  await q.addScriptTag({ url: "https://exemple.test/js/wild-mystery.js" });
+  //  ON ATTEND L'ÉDITEUR, pas un délai : il se monte après 120 ms
+  //  dans ce gabarit, et le code doit le guetter.
+  await q.waitForFunction(() => globalThis.__editeur?.valeur !== "", null, { timeout: 5000 })
+    .catch(() => {});
+
+  const vu = await q.evaluate(() => ({
+    editeur: globalThis.__editeur?.valeur ?? "",
+    //  LE TEXTAREA RESTE VIDE, et c'est la mesure qui compte : s'il
+    //  portait le texte, on serait revenu au défaut du 8 décembre
+    //  sans que rien ne tombe.
+    textarea: document.querySelector("#text_editor_textarea")?.value ?? "",
+    hash: location.hash,
+  }));
+
+  ok(
+    "LE TEXTE ARRIVE DANS SCEDITOR, pas dans le textarea caché",
+    vu.editeur.includes("Ce que je sors de mon sac : 3 Morceaux de Vieil Ambre") &&
+      vu.textarea === "",
+    JSON.stringify({ editeur: vu.editeur.slice(0, 70), textarea: vu.textarea }),
+  );
+  ok("et le fragment est parti", vu.hash === "", vu.hash);
+  ok("la console est muette", erreurs.length === 0, erreurs.join(" | "));
   await q.close();
 }
 

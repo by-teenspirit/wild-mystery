@@ -135,6 +135,8 @@ import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import {
+  ecrire,
+  editeurDeLaPage,
   guetterLeBoutonDeLaCarte,
   quiRegarde,
 } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
@@ -909,6 +911,41 @@ async function poserLaZone(): Promise<void> {
  *  ET ON NE VA CHERCHER LA LISTE QUE SUR CES DEUX PAGES-LÀ : partout
  *  ailleurs sur le forum, cette fonction sort avant la moindre
  *  requête. */
+/** Appelle `quoiFaire` avec l'éditeur SCEditor, en l'attendant.
+ *
+ *  SCEDITOR SE MONTE APRÈS NOUS, et il n'annonce rien. Le chercher une
+ *  fois ne suffit donc pas : on regarde, puis on écoute les
+ *  changements du document jusqu'à ce qu'il paraisse.
+ *
+ *  LA LIMITE EST COURTE ET ELLE EXISTE. Un observateur qui tourne pour
+ *  toujours sur une page sans éditeur est une fuite ; et si l'éditeur
+ *  n'est pas là au bout de dix secondes, il ne viendra plus. */
+function ecrireDansLEditeur(
+  doc: Document,
+  quoiFaire: (editeur: unknown) => void,
+): Promise<void> {
+  const tout_de_suite = editeurDeLaPage(doc);
+  if (tout_de_suite !== null) {
+    quoiFaire(tout_de_suite);
+    return Promise.resolve();
+  }
+  return new Promise((fini) => {
+    const obs = new MutationObserver(() => {
+      const ed = editeurDeLaPage(doc);
+      if (ed === null) return;
+      obs.disconnect();
+      globalThis.clearTimeout(minuteur);
+      quoiFaire(ed);
+      fini();
+    });
+    obs.observe(doc.documentElement, { childList: true, subtree: true });
+    const minuteur = globalThis.setTimeout(() => {
+      obs.disconnect();
+      fini();
+    }, 10000);
+  });
+}
+
 async function poserLesFossiles(): Promise<void> {
   if (RACINE === null) return;
   const surLeSujet = document.querySelector(CIBLE_DES_FOSSILES) !== null;
@@ -924,17 +961,29 @@ async function poserLesFossiles(): Promise<void> {
   );
 
   if (surLaReponse) {
-    remplirLaReponse(document, lus, (texte) => {
-      //  ON N'ÉCRASE PAS UN BROUILLON, même règle que le signalement :
-      //  Forumactif rouvre parfois le formulaire avec un message déjà
-      //  commencé, et le perdre pour quatre lignes serait pire que de
-      //  ne rien faire.
-      const zone = document.querySelector<HTMLTextAreaElement>("#text_editor_textarea");
-      if (zone === null) return false;
-      const dedans = zone.value.trim();
-      zone.value = dedans === "" ? texte : `${dedans}\n\n${texte}`;
-      return true;
-    });
+    //  ── ON ÉCRIT DANS SCEDITOR, PAS DANS LE TEXTAREA ──────────────
+    //
+    //  « Quand je clique sur "Ramener ce fossile à la vie", ça ouvre
+    //  la page de réponse mais elle ne contient rien. » — 8 décembre.
+    //
+    //  Ce code écrivait dans `#text_editor_textarea`. Sur la page de
+    //  réponse de Forumactif, SCEditor HABILLE ce textarea et le
+    //  cache : lui poser une valeur ne se voit nulle part. L'éditeur
+    //  tient son propre contenu, et c'est à lui qu'il faut parler.
+    //
+    //  POURQUOI ÇA MARCHAIT PARFOIS, ET SURTOUT EN ESSAI : si notre
+    //  script passe AVANT que SCEditor se monte, l'éditeur lit le
+    //  textarea à son montage et reprend le texte. Mais on attend
+    //  `fetch(fossiles.json)` avant d'écrire, donc en vrai on passe
+    //  toujours après. Une course qu'on perdait toujours.
+    //
+    //  `ecrire` NE REMET PAS LE BROUILLON À ZÉRO : il relit ce que
+    //  l'éditeur contient et ajoute à la suite. Même règle qu'avant,
+    //  au bon endroit cette fois.
+    await ecrireDansLEditeur(
+      document,
+      (zone) => remplirLaReponse(document, lus, (texte) => ecrire(zone, texte)),
+    );
     if (!surLeSujet) return;
   }
 
