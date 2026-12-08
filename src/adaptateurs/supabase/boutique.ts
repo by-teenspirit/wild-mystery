@@ -26,11 +26,17 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { LignePanier } from "../../domaine/panier.ts";
-import type { Boutique, LigneFacturee, VerdictDeCommande } from "../../application/ports.ts";
+import type {
+  Boutique,
+  LigneFacturee,
+  VerdictDeCommande,
+  VerdictDeVente,
+} from "../../application/ports.ts";
 import { CompteNonLie } from "../../application/servir-une-commande.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 
 const NOM = "boutique_servir";
+const NOM_VENTE = "boutique_reprendre";
 
 /** `raise exception 'COMPTE_NON_LIE %'` remonte dans le message d'erreur
  *  de PostgREST comme dans celui de psql. On le reconnaît au mot, pas à
@@ -126,6 +132,41 @@ export function verdictDepuis(recu: unknown): VerdictDeCommande {
   throw new AppelEchoue(NOM, `état inattendu : ${JSON.stringify(etat)}`);
 }
 
+/** Le verdict d'une VENTE, relu champ par champ.
+ *
+ *  LA MÊME MÉFIANCE, ET POUR LA MÊME RAISON : un verdict amputé ferait
+ *  partir un reçu vide à quelqu'un qu'on vient de payer — ou pire, qui
+ *  vient de vider son sac sans être payé.
+ *
+ *  `sans_joueur` EST UNE VALEUR ICI, pas une exception comme pour
+ *  l'achat : `boutique_reprendre` ne lève pas, elle rend cet état. On
+ *  le traduit en `CompteNonLie` dans `reprendre`, pour que le cas
+ *  d'usage n'ait qu'un seul chemin à connaître. */
+export function verdictDeVenteDepuis(recu: unknown): VerdictDeVente {
+  const o = objet(recu, "verdict");
+  const etat = o.etat;
+  const reventeId = texte(o.reventeId, "reventeId");
+  const total = entier(o.total, "total");
+  const solde = entier(o.solde, "solde");
+  const deja = o.deja === true;
+
+  if (etat === "reprise") {
+    return { etat, reventeId, total, solde, deja, lignes: lignesFacturees(o.lignes) };
+  }
+  if (etat === "refusee") {
+    return {
+      etat,
+      reventeId,
+      total,
+      solde,
+      deja,
+      motif: texte(o.motif, "motif"),
+      detail: texte(o.detail, "detail"),
+    };
+  }
+  throw new AppelEchoue(NOM_VENTE, `état inattendu : ${JSON.stringify(etat)}`);
+}
+
 export class BoutiqueSupabase implements Boutique {
   constructor(private readonly appeler: AppelSql) {}
 
@@ -161,5 +202,39 @@ export class BoutiqueSupabase implements Boutique {
       }
       throw e;
     }
+  }
+
+  async reprendre(demande: {
+    readonly messageId: number;
+    readonly forumUserId: number;
+    readonly lignes: readonly LignePanier[];
+    readonly code: string;
+  }): Promise<VerdictDeVente> {
+    //  Même garde que pour l'achat : une vente vide n'a rien à faire
+    //  sur le réseau. Le domaine ne produit pas ce cas — `venteDe`
+    //  rend « aucune » — et on le dit ici avec le numéro du message.
+    if (demande.lignes.length === 0) {
+      throw new AppelEchoue(NOM_VENTE, `vente vide pour le message ${demande.messageId}`);
+    }
+    const recu = await this.appeler(NOM_VENTE, {
+      messageId: demande.messageId,
+      forumUserId: demande.forumUserId,
+      code: demande.code,
+      lignes: demande.lignes.map((l) => ({
+        objetId: l.objetId,
+        quantite: l.quantite,
+      })),
+    });
+    //  `sans_joueur` AVANT LA RELECTURE : le verdict n'a alors ni
+    //  `reventeId` ni total, et le relire champ par champ lèverait
+    //  « reventeId : texte attendu » là où la réponse est parfaitement
+    //  normale.
+    if (
+      recu !== null && typeof recu === "object" &&
+      (recu as Record<string, unknown>).etat === "sans_joueur"
+    ) {
+      throw new CompteNonLie(demande.forumUserId);
+    }
+    return verdictDeVenteDepuis(recu);
   }
 }

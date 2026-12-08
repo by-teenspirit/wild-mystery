@@ -72,6 +72,42 @@ export function redigerLeRecu(recu: Recu, code: string): string {
   return texte.join("\n");
 }
 
+/** Le reçu d'une VENTE.
+ *
+ *  LE MÊME DESSIN QUE CELUI D'UN ACHAT, et trois mots qui changent.
+ *  Un joueur qui reçoit les deux dans le même sujet doit les
+ *  distinguer d'un coup d'œil, pas les comparer ligne à ligne : la
+ *  première phrase le dit, et le total est ce qu'on TOUCHE.
+ *
+ *  `prix` EST ICI CELUI DE LA REPRISE, la moitié du prix d'achat —
+ *  c'est la base qui l'a calculé, et le reçu ne refait pas le calcul.
+ *  Comme pour l'achat, on montre l'unitaire ET le sous-total : avec
+ *  les deux, un écart se voit sans calculer. */
+export function redigerLeRecuDeVente(recu: Recu, code: string): string {
+  const texte: string[] = [
+    `${recu.pseudo.toUpperCase()}, le comptoir a repris ta vente.`,
+    "",
+  ];
+
+  for (const l of recu.lignes) {
+    texte.push(
+      `— ${l.nom} ×${l.quantite} · ${pokedollars(l.prix)} ₽ · ` +
+        `${pokedollars(l.sousTotal)} ₽`,
+    );
+  }
+
+  texte.push(
+    "",
+    `REPRIS POUR : ${pokedollars(recu.total)} ₽`,
+    `SOLDE : ${pokedollars(recu.solde)} ₽`,
+    "",
+    "Les objets ont quitté ton sac.",
+    "",
+    `CODE : ${code}`,
+  );
+  return texte.join("\n");
+}
+
 /** Le refus.
  *
  *  « On ne grise pas le bouton : on explique » (planche 38). Ici c'est

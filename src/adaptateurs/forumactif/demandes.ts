@@ -26,6 +26,7 @@
 
 import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
+import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
 import { empreinteReclamee } from "../../domaine/reclamation.ts";
 
 /** `[cloture]`, avec ou sans accent, avec ou sans espaces, en n'importe
@@ -177,7 +178,10 @@ export type PanierLu = {
   readonly messageId: number;
   readonly auteurId: number;
   readonly auteurPseudo: string;
-  readonly panier: Exclude<LecturePanier, { readonly type: "aucun" }>;
+  /** `aucun` EST POSSIBLE DEPUIS LE 8 DÉCEMBRE : un message peut ne
+   *  porter qu'une vente. */
+  readonly panier: LecturePanier;
+  readonly vente: LectureDeVente;
 };
 
 /**
@@ -198,15 +202,18 @@ export function paniersPoses(
   messages: readonly MessageAvecCorps[],
 ): readonly PanierLu[] {
   return messages
-    .map((m) => ({ m, panier: panierDe(m.corps) }))
-    .filter((x): x is { m: MessageAvecCorps; panier: PanierLu["panier"] } =>
-      x.panier.type !== "aucun"
-    )
+    .map((m) => ({ m, panier: panierDe(m.corps), vente: venteDe(m.corps) }))
+    //  AU MOINS UNE DES DEUX. Depuis le 8 décembre, le sujet de la
+    //  boutique a deux rayons et un message peut porter l'un, l'autre,
+    //  ou les deux. Ne garder que ceux qui ont un panier laisserait
+    //  les ventes sans réponse, et le curseur passerait dessus.
+    .filter((x) => x.panier.type !== "aucun" || x.vente.type !== "aucune")
     .sort((a, b) => a.m.id - b.m.id)
-    .map(({ m, panier }) => ({
+    .map(({ m, panier, vente }) => ({
       messageId: m.id,
       auteurId: m.auteurId,
       auteurPseudo: m.auteurPseudo,
       panier,
+      vente,
     }));
 }

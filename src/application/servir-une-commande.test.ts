@@ -22,6 +22,7 @@ import {
   type Signataire,
   type SuiviDesForums,
   type VerdictDeCommande,
+  type VerdictDeVente,
 } from "./ports.ts";
 import { JournalEnMemoire } from "../adaptateurs/en-memoire/releve.ts";
 import { CompteNonLie, ServirUneCommande, TACHE } from "./servir-une-commande.ts";
@@ -46,9 +47,11 @@ class LecteurEnMemoire implements LecteurDeCommandes {
  *  **un message ne doit être débité qu'une fois**, même relu. */
 class BoutiqueEnMemoire implements Boutique {
   readonly appels: { messageId: number; lignes: readonly LignePanier[] }[] = [];
+  readonly ventes: { messageId: number; lignes: readonly LignePanier[] }[] = [];
   /** Les messages déjà servis, pour rendre `deja: true` au second
    *  passage — c'est ce que fait `commande.message_id unique`. */
   private readonly servis = new Set<number>();
+  private readonly reprises = new Set<number>();
 
   constructor(
     private readonly reponse: (messageId: number) => VerdictDeCommande | Error = () => ({
@@ -65,6 +68,22 @@ class BoutiqueEnMemoire implements Boutique {
         sousTotal: 6000,
       }],
     }),
+    private readonly reponseDeVente: (
+      messageId: number,
+    ) => VerdictDeVente | Error = () => ({
+      etat: "reprise",
+      reventeId: "v-1",
+      total: 100,
+      solde: 4100,
+      deja: false,
+      lignes: [{
+        objetId: 990001,
+        nom: "Poké Ball",
+        quantite: 1,
+        prix: 100,
+        sousTotal: 100,
+      }],
+    }),
   ) {}
 
   servir(d: {
@@ -78,6 +97,25 @@ class BoutiqueEnMemoire implements Boutique {
     if (r instanceof Error) return Promise.reject(r);
     const deja = this.servis.has(d.messageId);
     this.servis.add(d.messageId);
+    return Promise.resolve({ ...r, deja });
+  }
+
+  /** LA VENTE, DEPUIS LE 8 DÉCEMBRE. Sa propre liste d'appels et son
+   *  propre jeu de messages déjà vus : la table `revente` est à part
+   *  de `commande`, et un message peut porter les deux. Un double qui
+   *  les mélangerait rendrait `deja: true` sur une vente parce qu'un
+   *  achat du même message est passé. */
+  reprendre(d: {
+    messageId: number;
+    forumUserId: number;
+    lignes: readonly LignePanier[];
+    code: string;
+  }): Promise<VerdictDeVente> {
+    this.ventes.push({ messageId: d.messageId, lignes: d.lignes });
+    const r = this.reponseDeVente(d.messageId);
+    if (r instanceof Error) return Promise.reject(r);
+    const deja = this.reprises.has(d.messageId);
+    this.reprises.add(d.messageId);
     return Promise.resolve({ ...r, deja });
   }
 }
@@ -134,6 +172,7 @@ function commande(
   messageId: number,
   panier: CommandeLue["panier"],
   auteurPseudo = "Anna",
+  vente?: CommandeLue["vente"],
 ): CommandeLue {
   return {
     sujetId: COMPTOIR.sujetId,
@@ -141,12 +180,20 @@ function commande(
     auteurId: 7,
     auteurPseudo,
     panier,
+    vente,
   };
 }
 
 const PANIER: CommandeLue["panier"] = {
   type: "panier",
   lignes: [{ objetId: 990080, quantite: 2 }],
+};
+
+const RIEN: CommandeLue["panier"] = { type: "aucun" };
+
+const VENTE: CommandeLue["vente"] = {
+  type: "vente",
+  lignes: [{ objetId: 990001, quantite: 1 }],
 };
 
 type Montage = {
@@ -438,4 +485,110 @@ Deno.test("le journal compte les servies ET les refusées", async () => {
   assert(note !== undefined);
   assertEquals(note.traites, 3, "trois commandes traitées, refus compris");
   assertEquals(note.erreurs, []);
+});
+
+// ── le comptoir de rachat ───────────────────────────────────────────
+//
+//  « fais plutôt un onglet Acheter et un onglet Vendre » — 8 décembre.
+//  Le sujet a deux rayons, et un message peut porter l'un, l'autre, ou
+//  les deux.
+
+Deno.test("un message qui ne fait que vendre est servi quand même", async () => {
+  //  Il n'a PAS de panier. Avant le 8 décembre, le lecteur ne rendait
+  //  que les messages qui en avaient un : une vente serait passée sous
+  //  le curseur sans réponse, et pour toujours.
+  const { tache, boutique, poste, suivi } = monter([
+    commande(15601, RIEN, "Anna", VENTE),
+  ]);
+
+  const passage = await tache.executer(COMPTOIR);
+
+  assertEquals(passage.servies.length, 1);
+  assertEquals(boutique.appels, []);
+  assertEquals(boutique.ventes.length, 1);
+  assertEquals(poste.vus.length, 1);
+  assert(/repris ta vente/.test(poste.vus[0].corps), poste.vus[0].corps);
+  assertEquals(suivi.curseurs.get(COMPTOIR.forumId), 15601);
+});
+
+Deno.test("un message qui achète ET vend reçoit DEUX reçus", async () => {
+  const { tache, boutique, poste } = monter([
+    commande(15602, PANIER, "Anna", VENTE),
+  ]);
+
+  await tache.executer(COMPTOIR);
+
+  assertEquals(boutique.appels.length, 1);
+  assertEquals(boutique.ventes.length, 1);
+  assertEquals(poste.vus.length, 2);
+  //  L'ACHAT D'ABORD : c'est l'ordre des rayons dans le sujet, et il ne
+  //  doit pas dépendre de l'ordre des blocs dans le message.
+  assert(/commande est servie/.test(poste.vus[0].corps), poste.vus[0].corps);
+  assert(/repris ta vente/.test(poste.vus[1].corps), poste.vus[1].corps);
+});
+
+Deno.test("ET DEUX CODES DIFFÉRENTS", async () => {
+  //  LA RÈGLE QUI ÉVITE DE PERDRE UN REÇU. Les deux partent dans le
+  //  même sujet pour le même message : deux marqueurs identiques
+  //  feraient reconnaître l'un pour l'autre, et le second ne serait
+  //  jamais reposté après un incident.
+  const { tache, poste } = monter([commande(15603, PANIER, "Anna", VENTE)]);
+
+  await tache.executer(COMPTOIR);
+
+  assertEquals(poste.vus.length, 2);
+  assert(
+    poste.vus[0].code !== poste.vus[1].code,
+    `les deux reçus portent « ${poste.vus[0].code} »`,
+  );
+});
+
+Deno.test("une vente refusée répond et n'arrête pas le passage", async () => {
+  const boutique = new BoutiqueEnMemoire(undefined, () => ({
+    etat: "refusee",
+    reventeId: "v-9",
+    motif: "SAC_INSUFFISANT",
+    detail: "Ton sac ne contient pas tout ça : Poké Ball (tu en as 1, tu en vends 9).",
+    total: 0,
+    solde: 1000,
+    deja: false,
+  }));
+  const { tache, poste, suivi } = monter(
+    [commande(15604, RIEN, "Anna", VENTE)],
+    { boutique },
+  );
+
+  const passage = await tache.executer(COMPTOIR);
+
+  assertEquals(passage.servies, []);
+  assertEquals(passage.refusees.length, 1);
+  assertEquals(passage.refusees[0].motif, "SAC_INSUFFISANT");
+  assert(/Ton sac ne contient pas/.test(poste.vus[0].corps), poste.vus[0].corps);
+  //  LE CURSEUR AVANCE QUAND MÊME : un refus est une réponse, et
+  //  relire ce message au prochain passage donnerait le même verdict.
+  assertEquals(suivi.curseurs.get(COMPTOIR.forumId), 15604);
+});
+
+Deno.test("une vente illisible est refusée sans atteindre la base", async () => {
+  const { tache, boutique, poste } = monter([
+    commande(15605, RIEN, "Anna", { type: "illisible", motif: "la vente est vide" }),
+  ]);
+
+  const passage = await tache.executer(COMPTOIR);
+
+  assertEquals(boutique.ventes, []);
+  assertEquals(passage.refusees[0].motif, "VENTE_ILLISIBLE");
+  assert(/la vente est vide/.test(poste.vus[0].corps), poste.vus[0].corps);
+});
+
+Deno.test("le reçu de vente dit ce qu'on touche et ce qui part", async () => {
+  const { tache, poste } = monter([commande(15606, RIEN, "Anna", VENTE)]);
+
+  await tache.executer(COMPTOIR);
+
+  const corps = poste.vus[0].corps;
+  //  « REPRIS POUR » ET PAS « TOTAL » : un joueur qui reçoit les deux
+  //  reçus dans le même sujet doit les distinguer d'un coup d'œil.
+  assert(/REPRIS POUR : 100 ₽/.test(corps), corps);
+  assert(/Les objets ont quitté ton sac/.test(corps), corps);
 });

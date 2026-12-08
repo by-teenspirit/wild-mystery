@@ -18,6 +18,7 @@ import type { LigneDeButin, TauxDeFouille } from "../domaine/fouille.ts";
 import type { CarteDesVignettes } from "./vignette-objet.ts";
 import type { Action } from "../domaine/action.ts";
 import type { LecturePanier, LignePanier } from "../domaine/panier.ts";
+import type { LectureDeVente } from "../domaine/revente.ts";
 
 // ── le temps et le hasard, pour qu'un test puisse les figer ─────────
 
@@ -973,7 +974,14 @@ export type CommandeLue = {
   readonly messageId: number;
   readonly auteurId: number;
   readonly auteurPseudo: string;
-  readonly panier: Exclude<LecturePanier, { readonly type: "aucun" }>;
+  /** `aucun` EST POSSIBLE DEPUIS LE 8 DÉCEMBRE : un message peut ne
+   *  porter qu'une vente. Le lecteur ne rend que les messages qui
+   *  demandent au moins une des deux choses — mais une fois sur deux,
+   *  ce n'est pas celle-ci. */
+  readonly panier: LecturePanier;
+  /** Ce que le message met en vente. Absent sur un message qui n'a
+   *  qu'un panier, c'est-à-dire la plupart. */
+  readonly vente?: LectureDeVente;
 };
 
 export interface LecteurDeCommandes {
@@ -1037,7 +1045,43 @@ export interface Boutique {
     readonly lignes: readonly LignePanier[];
     readonly code: string;
   }): Promise<VerdictDeCommande>;
+
+  /** Soumet une vente. Idempotente par `messageId` elle aussi, et dans
+   *  sa PROPRE table : `commande.message_id` est unique, et un message
+   *  peut porter les deux depuis le 8 décembre.
+   *
+   *  LE MÊME VERDICT, aux mots près : « reprise » au lieu de
+   *  « servie ». Les deux se rédigent par le même chemin, et un second
+   *  type n'aurait apporté qu'un second chemin à tenir. */
+  reprendre(demande: {
+    readonly messageId: number;
+    readonly forumUserId: number;
+    readonly lignes: readonly LignePanier[];
+    readonly code: string;
+  }): Promise<VerdictDeVente>;
 }
+
+/** Ce que la base répond quand on lui soumet une vente. Même forme que
+ *  `VerdictDeCommande` : `boutique_reprendre` est écrite comme
+ *  `boutique_servir`, exprès. */
+export type VerdictDeVente =
+  | {
+    readonly etat: "reprise";
+    readonly reventeId: string;
+    readonly total: number;
+    readonly solde: number;
+    readonly deja: boolean;
+    readonly lignes: readonly LigneFacturee[];
+  }
+  | {
+    readonly etat: "refusee";
+    readonly reventeId: string;
+    readonly motif: string;
+    readonly detail: string;
+    readonly total: number;
+    readonly solde: number;
+    readonly deja: boolean;
+  };
 
 // ── les fossiles ────────────────────────────────────────────────────
 

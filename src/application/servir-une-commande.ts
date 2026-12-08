@@ -47,7 +47,12 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
-import { redigerLePanierIllisible, redigerLeRecu, redigerLeRefusDeCommande } from "./recu.ts";
+import {
+  redigerLePanierIllisible,
+  redigerLeRecu,
+  redigerLeRecuDeVente,
+  redigerLeRefusDeCommande,
+} from "./recu.ts";
 import {
   type Boutique,
   type CommandeLue,
@@ -165,6 +170,34 @@ export class ServirUneCommande {
     servies: CommandeServie[],
     refusees: CommandeRefusee[],
   ): Promise<void> {
+    //  ── DEUX GESTES DANS UN MESSAGE, 8 DÉCEMBRE ─────────────────
+    //
+    //  Le sujet de la boutique a deux rayons depuis aujourd'hui, et le
+    //  même message peut porter un panier ET une vente. On traite les
+    //  deux, dans cet ordre, et chacun a SON reçu : les mélanger
+    //  donnerait un reçu où l'argent part et revient dans la même
+    //  phrase.
+    //
+    //  L'ACHAT D'ABORD, et ce n'est pas indifférent : si le joueur
+    //  vend pour acheter, l'achat échouerait faute d'argent. Mais
+    //  l'inverse — vendre d'abord — ferait dépendre le prix de
+    //  l'ordre des blocs dans son message, ce qu'il ne contrôle pas.
+    //  L'ordre des rayons dans le sujet est celui-ci, et c'est celui
+    //  qu'on garde.
+    if (commande.panier.type !== "aucun") {
+      await this.traiterLAchat(comptoir, commande, servies, refusees);
+    }
+    if (commande.vente !== undefined && commande.vente.type !== "aucune") {
+      await this.traiterLaVente(comptoir, commande, servies, refusees);
+    }
+  }
+
+  private async traiterLAchat(
+    comptoir: Comptoir,
+    commande: CommandeLue,
+    servies: CommandeServie[],
+    refusees: CommandeRefusee[],
+  ): Promise<void> {
     const { messageId, auteurPseudo } = commande;
 
     //  Le code est dérivé du MESSAGE, donc stable : un reposté après
@@ -175,6 +208,7 @@ export class ServirUneCommande {
       await this.signataire.empreinte(`commande|${messageId}`),
     );
 
+    if (commande.panier.type === "aucun") return;
     if (commande.panier.type === "illisible") {
       await this.forum.repondre(
         comptoir.sujetId,
@@ -246,6 +280,101 @@ export class ServirUneCommande {
       messageId,
       pseudo: auteurPseudo,
       commandeId: verdict.commandeId,
+      total: verdict.total,
+      deja: verdict.deja,
+    });
+  }
+
+  /** Une vente, de bout en bout. Le miroir de `traiterLAchat`, et
+   *  volontairement le même enchaînement : un refus est une valeur, un
+   *  compte non lié n'est pas une panne, et le reçu part avant qu'on
+   *  compte la vente comme faite.
+   *
+   *  SON CODE EST DÉRIVÉ DE `vente|<message>`, et pas de
+   *  `commande|<message>` : les deux reçus partent dans le même sujet
+   *  pour le même message, et deux marqueurs identiques feraient
+   *  reconnaître l'un pour l'autre — donc un reçu manquant, pour
+   *  toujours. */
+  private async traiterLaVente(
+    comptoir: Comptoir,
+    commande: CommandeLue,
+    servies: CommandeServie[],
+    refusees: CommandeRefusee[],
+  ): Promise<void> {
+    const { messageId, auteurPseudo, vente } = commande;
+    if (vente === undefined || vente.type === "aucune") return;
+
+    const code = codeDepuisEmpreinte(
+      await this.signataire.empreinte(`vente|${messageId}`),
+    );
+
+    if (vente.type === "illisible") {
+      await this.forum.repondre(
+        comptoir.sujetId,
+        auteurPseudo,
+        redigerLePanierIllisible(auteurPseudo, vente.motif, code),
+        code,
+      );
+      refusees.push({ messageId, pseudo: auteurPseudo, motif: "VENTE_ILLISIBLE" });
+      return;
+    }
+
+    let verdict;
+    try {
+      verdict = await this.boutique.reprendre({
+        messageId,
+        forumUserId: commande.auteurId,
+        lignes: vente.lignes,
+        code,
+      });
+    } catch (e) {
+      if (e instanceof CompteNonLie) {
+        await this.forum.repondre(
+          comptoir.sujetId,
+          auteurPseudo,
+          redigerLeRefusDeCommande(
+            auteurPseudo,
+            "Ce compte du forum n'est rattaché à aucune fiche de joueur. " +
+              "Lie-le d'abord, puis renvoie ta vente.",
+            code,
+          ),
+          code,
+        );
+        refusees.push({ messageId, pseudo: auteurPseudo, motif: "COMPTE_NON_LIE" });
+        return;
+      }
+      throw e;
+    }
+
+    if (verdict.etat === "refusee") {
+      await this.forum.repondre(
+        comptoir.sujetId,
+        auteurPseudo,
+        redigerLeRefusDeCommande(auteurPseudo, verdict.detail, code),
+        code,
+      );
+      refusees.push({ messageId, pseudo: auteurPseudo, motif: verdict.motif });
+      return;
+    }
+
+    await this.forum.repondre(
+      comptoir.sujetId,
+      auteurPseudo,
+      redigerLeRecuDeVente(
+        {
+          pseudo: auteurPseudo,
+          lignes: verdict.lignes,
+          total: verdict.total,
+          solde: verdict.solde,
+        },
+        code,
+      ),
+      code,
+    );
+    servies.push({
+      messageId,
+      pseudo: auteurPseudo,
+      commandeId: verdict.reventeId,
       total: verdict.total,
       deja: verdict.deja,
     });
