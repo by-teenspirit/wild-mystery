@@ -482,17 +482,35 @@ def rayon_des_ct():
         #  PRÉCISION. On n'écrit pas « puissance — » : une case vide
         #  dans une fiche se lit comme une donnée manquante, alors que
         #  c'est une donnée qui n'existe pas.
-        #  QUATRE PASTILLES DE MÊME FORME plutôt qu'une pastille et
-        #  trois bouts de phrase séparés par des points médians : on
-        #  compare deux CT sur ces chiffres, et l'œil les retrouve au
-        #  même endroit d'une carte à l'autre.
-        chiffres = [c["categorie"]]
+        #  ── LES CHIFFRES, EN PASTILLES À PICTOGRAMME ───────────────
+        #
+        #  « Utilise les icônes de pokemon pour physique, puissance,
+        #  précision, PP, statut etc. spécial » — 8 décembre.
+        #
+        #  CE NE SONT PAS LES ICÔNES DU JEU. Celles de Game Freak ne
+        #  sont pas dans les sprites de PokéAPI — il n'y a là que des
+        #  pokémon et des objets — et les redessiner à l'identique
+        #  serait recopier une œuvre qui ne nous appartient pas. Ce
+        #  sont donc six pictogrammes de la maison, dessinés dans
+        #  `css/09-boutique.css` comme les onze badges d'arène.
+        #
+        #  LES CLASSES SONT COURTES, ET C'EST DÉLIBÉRÉ : chacune est
+        #  écrite cent fois. `wm-boutique__chiffre` sur quatre
+        #  pastilles coûtait douze mille huit cents caractères — le
+        #  message en tolère 65 535, et il en fait déjà cinquante-huit
+        #  mille.
+        #
+        #  LE MOT RESTE POUR LA CATÉGORIE, pas pour les chiffres : un
+        #  pictogramme seul devant « 80 » ne dit rien à un lecteur
+        #  d'écran, alors la feuille lui rend le mot en texte généré,
+        #  masqué à l'œil. Voir `.wm-pu::after` et ses voisines.
+        chiffres = [f'<b class="wm-cat--{c["categorie"]}">{c["categorie"]}</b>']
         if c.get("puissance"):
-            chiffres.append(f'puissance {c["puissance"]}')
+            chiffres.append(f'<span class="wm-pu">{c["puissance"]}</span>')
         if c.get("precision"):
-            chiffres.append(f'précision {c["precision"]}')
+            chiffres.append(f'<span class="wm-pr">{c["precision"]}</span>')
         if c.get("pp"):
-            chiffres.append(f'{c["pp"]} PP')
+            chiffres.append(f'<span class="wm-pp">{c["pp"]}</span>')
         #  LA PASTILLE DE CT EST DESSINÉE PAR LA FEUILLE, pas par une
         #  balise `<img>`, et c'est une question de place : cent
         #  adresses de 110 caractères font ONZE MILLE CARACTÈRES dans
@@ -543,7 +561,7 @@ def rayon_des_ct():
             f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span>'
             f'<span class="wm-boutique__faits">'
             f'<b class="wm-type wm-type--{c["type"]}">{c["type"]}</b>'
-            + "".join(f"<span>{x}</span>" for x in chiffres)
+            + "".join(chiffres)
             + f'</span>'
             f'<span class="wm-boutique__dit">{c["effet"]}</span>{note}'
             f'<span class="wm-boutique__pied">'

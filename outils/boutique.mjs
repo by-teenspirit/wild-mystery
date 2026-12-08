@@ -371,6 +371,54 @@ for (const [nom, texte] of [["la boutique générale", CATALOGUE], ["les CT", CT
   );
 }
 
+// ── LES DEUX RAYONS SE RESSEMBLENT ────────────────────────────────
+//
+//  « tu as mis le prix à droite pour les balls et à gauche pour les
+//  CT. Reste sur le même format. » — 8 décembre.
+//
+//  Les deux rayons partagent la même feuille, donc rien ne devrait
+//  différer — et c'est exactement pour ça qu'il faut le MESURER :
+//  une carte de CT porte deux enfants de plus (les faits, la mention
+//  « inerte »), et c'est le genre d'écart qui se voit sur la page
+//  bien avant de se voir dans le code.
+console.log("\n── LE MÊME PIED DANS LES DEUX RAYONS ──────────────────");
+{
+  const ou = async (rayon) => {
+    const p = await monter({ largeur: 1100, rayon });
+    const vu = await p.evaluate(() => {
+      const carte = document.querySelector(".wm-boutique__article");
+      const c = carte.getBoundingClientRect();
+      const prix = carte.querySelector(".wm-boutique__prix").getBoundingClientRect();
+      const pas = carte.querySelector(".wm-boutique__pas").getBoundingClientRect();
+      return {
+        //  À QUELLE DISTANCE DU BORD DROIT DE SA CARTE, en pixels.
+        prixDuBordDroit: Math.round(c.right - prix.right),
+        pasDuBordGauche: Math.round(pas.left - c.left),
+        prixApresLesPas: prix.left > pas.right,
+      };
+    });
+    await p.close();
+    return vu;
+  };
+  const objets = await ou(CATALOGUE);
+  const ct = await ou(CT);
+  dire(
+    "le prix est à la même distance du bord dans les deux",
+    objets.prixDuBordDroit === ct.prixDuBordDroit,
+    `objets ${objets.prixDuBordDroit}, CT ${ct.prixDuBordDroit}`,
+  );
+  dire(
+    "et les boutons aussi",
+    objets.pasDuBordGauche === ct.pasDuBordGauche,
+    `objets ${objets.pasDuBordGauche}, CT ${ct.pasDuBordGauche}`,
+  );
+  dire(
+    "le prix vient après les boutons, des deux côtés",
+    objets.prixApresLesPas === true && ct.prixApresLesPas === true,
+    JSON.stringify({ objets: objets.prixApresLesPas, ct: ct.prixApresLesPas }),
+  );
+}
+
 // ── LE PANIER SE LIT, SANS REMONTER LE CATALOGUE ──────────────────
 //
 //  « Avec un suivi de son panier dans le message. » — 8 décembre.
@@ -429,7 +477,7 @@ console.log("\n── LE RÉCAPITULATIF DU PANIER ──────────
     };
   });
   dire("le « × » retire la ligne entière", apres.combien === 1, `${apres.combien}`);
-  dire("et le compteur de la carte retombe à zéro", apres.compteur === "",
+  dire("et le compteur de la carte retombe à zéro", apres.compteur === "0",
     `« ${apres.compteur} »`);
   await p.close();
 }
@@ -465,6 +513,21 @@ console.log("\n── LA BOUTIQUE SPÉCIALE ────────────
       sansImage: sansImage.length,
       premiere: ((faits?.textContent ?? "") + " " + (f?.textContent ?? "")).trim()
         .slice(0, 90),
+      //  LES MOTS « puissance », « précision » et « PP » ONT QUITTÉ LE
+      //  MESSAGE le 8 décembre : ce sont des pictogrammes, et le mot
+      //  est rendu en texte généré pour les lecteurs d'écran. On
+      //  vérifie donc les pastilles, pas les mots — et qu'un
+      //  pictogramme est bien peint sur chacune.
+      pastilles: {
+        categorie: faits?.querySelector('[class^="wm-cat--"]')?.textContent ?? "",
+        puissance: faits?.querySelector(".wm-pu")?.textContent ?? "",
+        precision: faits?.querySelector(".wm-pr")?.textContent ?? "",
+        pp: faits?.querySelector(".wm-pp")?.textContent ?? "",
+      },
+      sansPicto: [...(faits?.children ?? [])].filter((e) => {
+        const m = getComputedStyle(e, "::before");
+        return (m.maskImage ?? m.webkitMaskImage) === "none";
+      }).map((e) => e.className),
       //  UN SEUL BLOC, DONC UN SEUL PANIER : c'est toute la raison du
       //  déménagement. Deux rayons dans un message n'en auraient eu
       //  qu'un pour les deux.
@@ -478,8 +541,18 @@ console.log("\n── LA BOUTIQUE SPÉCIALE ────────────
   dire("et sa pastille de type", ct.sansImage === 0, `${ct.sansImage} sans image`);
   dire(
     "la carte porte le type, les chiffres et l'effet",
-    /normal/.test(ct.premiere) && /puissance/.test(ct.premiere) && /PP/.test(ct.premiere),
-    ct.premiere,
+    /normal/.test(ct.premiere) && ct.pastilles.categorie === "physique" &&
+      ct.pastilles.puissance === "80" && ct.pastilles.precision === "85" &&
+      ct.pastilles.pp === "20",
+    JSON.stringify(ct.pastilles),
+  );
+  //  CHAQUE PASTILLE A SON DESSIN. Une classe que la feuille ne
+  //  connaît pas rend `mask-image: none` : la pastille garderait son
+  //  chiffre et perdrait ce qui dit de quoi il s'agit, en silence.
+  dire(
+    "et chacune porte son pictogramme",
+    ct.sansPicto.length === 1 && /wm-type/.test(ct.sansPicto[0]),
+    ct.sansPicto.join(" · "),
   );
   dire("et le prix vient après, en pied de carte", ct.prixSousLEffet);
   dire("un seul bloc, donc un seul panier", ct.blocs === 1, `${ct.blocs}`);

@@ -259,7 +259,11 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
 
     compteurs.push(() => {
       const n = combien(panier, objetId);
-      compte.textContent = n === 0 ? "" : String(n);
+      //  « ZÉRO » ET PAS LE VIDE — 8 décembre. La case gardait sa
+      //  largeur mais restait blanche : entre « rien de commandé » et
+      //  « le compteur n'a pas encore réagi à mon clic », rien ne les
+      //  distinguait. Un zéro écrit répond aux deux.
+      compte.textContent = String(n);
       li.classList.toggle("wm-boutique__article--pris", n > 0);
       //  Le sous-total ne s'affiche qu'à partir de deux : à un
       //  exemplaire il répéterait le prix affiché à côté.
