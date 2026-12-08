@@ -658,6 +658,34 @@
   line-height: 1.45;
 }
 
+/* ── la bourse ───────────────────────────────────────────────────── */
+
+/*  « est-ce qu'on peut afficher aussi combien j'ai de pokédollars pour
+    savoir si je vais en avoir assez pour acheter ce que je souhaite ? »
+    — 8 décembre 2026.
+
+    ELLE EST ENTRE LE PANIER ET LE BOUTON, et c'est sa place : on lit
+    ce qu'on a pris, puis ce que ça laisse, puis on commande. Au-dessus
+    du catalogue elle aurait été lue une fois, au début, quand le
+    panier est encore vide et que le chiffre ne sert à rien. */
+#modernbb .wm-boutique__bourse {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  QUAND ÇA NE SUFFIT PAS, ça se voit sans lire. Le bouton n'est pas
+    grisé pour autant : le serveur refusera de toute façon, et le
+    joueur peut vouloir préparer son panier puis vendre d'abord. */
+#modernbb .wm-boutique__bourse--court {
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+}
+
 /* ── sous 560 px ─────────────────────────────────────────────────── */
 
 /*  UNE SEULE COLONNE SOUS 560. `minmax(250px, 1fr)` tiendrait deux

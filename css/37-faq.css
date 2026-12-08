@@ -51,6 +51,13 @@
     page n'a pas à déborder sur les autres. */
 #modernbb .block.row1:has(dl.faq) {
   padding: var(--wm-espace-20, 20px);
+  /*  LA RUBRIQUE PASSE EN SABLE — « Mets un fond blanc sur les
+      questions de la FAQ », 8 décembre. Elle portait déjà le blanc de
+      surface, et les questions étaient dedans, sans fond, séparées par
+      des filets : poser du blanc sur du blanc n'aurait rien montré. Le
+      fond recule d'un cran, et ce sont les questions qui sont en
+      cartes — le même motif que la liste des zones du même jour. */
+  background: var(--wm-fond-douce, #f3e1d2);
   counter-increment: wm-faq;
 }
 
@@ -95,15 +102,23 @@
   margin: 0;
 }
 
-/*  UN FILET ENTRE LES RANGÉES, et pas sous la dernière : c'est le
-    séparateur d'une liste, pas un cadre. Le `:first-of-type` enlève
-    celui du haut, qui doublerait la bordure du titre. */
+/*  CHAQUE QUESTION EST UNE CARTE BLANCHE. Les filets qui les
+    séparaient ont disparu avec eux : deux cartes espacées se séparent
+    toutes seules, et un trait entre elles ferait une couture.
+
+    UNE QUESTION OUVERTE SE SOUDE À SA RÉPONSE — rayon bas annulé,
+    marge basse annulée — pour que les deux ne fassent qu'une carte.
+    Sans ça, la réponse flottait sous sa question comme si elle
+    appartenait à la suivante. */
 #modernbb dl.faq dd:has(> a) {
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin-bottom: var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb dl.faq dd:has(> a):first-of-type {
-  border-top: 0;
+#modernbb dl.faq dd:has(+ dd[id^="faq_a_"]:not([style*="none"])) {
+  margin-bottom: 0;
+  border-radius: var(--wm-rayon-md, 8px) var(--wm-rayon-md, 8px) 0 0;
 }
 
 /*  LA RANGÉE ENTIÈRE EST LE LIEN. Il était en ligne, donc seule la
@@ -114,7 +129,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--wm-espace-14, 14px);
-  padding: var(--wm-espace-12, 12px) 0;
+  /*  LE REMBOURRAGE EST SUR LE LIEN, PAS SUR LA CARTE : c'est lui
+      qu'on clique, et il doit couvrir toute la carte. Posé sur le
+      `dd`, il aurait laissé une bande morte autour du texte. */
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-normal, 13.5px);
@@ -168,11 +186,17 @@
 /*  UN BLOC DOUX, pas un filet à gauche. Il se détache de la carte par
     son fond et son rayon, et le texte y respire — 1,65 d'interligne,
     c'est une page qu'on lit pour comprendre, pas qu'on survole. */
+/*  LA RÉPONSE EST LE BAS DE LA CARTE DE SA QUESTION : même blanc,
+    rayon bas seulement, et un filet pour marquer la couture. Elle
+    était un bloc sable à part ; sur une rubrique devenue sable, elle
+    se serait fondue dans le fond. */
 #modernbb dl.faq dd[id^="faq_a_"] {
-  margin: 0 0 var(--wm-espace-12, 12px);
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-douce, #f3e1d2);
+  margin: 0 0 var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-16, 16px)
+    var(--wm-espace-16, 16px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 0 0 var(--wm-rayon-md, 8px) var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
 }

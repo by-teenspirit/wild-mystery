@@ -8013,6 +8013,21 @@ body:has(#modernbb .wm-carnet) {
   line-height: 1.45;
 }
 
+#modernbb .wm-boutique__bourse {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-boutique__bourse--court {
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+}
+
 @media (max-width: 560px) {
   #modernbb .wm-boutique__liste {
     grid-template-columns: 1fr;
@@ -12871,12 +12886,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-lieu {
-  padding: var(--wm-espace-12, 12px) 0;
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-lieu:last-child {
-  border-bottom: 0;
+#modernbb .wm-lieu + .wm-lieu {
+  margin-top: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-annonce__bloc-titre + .wm-lieu {
+  margin-top: var(--wm-espace-8, 8px);
 }
 
 #modernbb .wm-lieu__titre {
@@ -27842,6 +27863,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .block.row1:has(dl.faq) {
   padding: var(--wm-espace-20, 20px);
+  background: var(--wm-fond-douce, #f3e1d2);
   counter-increment: wm-faq;
 }
 
@@ -27875,11 +27897,14 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb dl.faq dd:has(> a) {
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin-bottom: var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb dl.faq dd:has(> a):first-of-type {
-  border-top: 0;
+#modernbb dl.faq dd:has(+ dd[id^="faq_a_"]:not([style*="none"])) {
+  margin-bottom: 0;
+  border-radius: var(--wm-rayon-md, 8px) var(--wm-rayon-md, 8px) 0 0;
 }
 
 #modernbb dl.faq dd > a {
@@ -27887,7 +27912,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   align-items: center;
   justify-content: space-between;
   gap: var(--wm-espace-14, 14px);
-  padding: var(--wm-espace-12, 12px) 0;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-normal, 13.5px);
@@ -27928,10 +27953,12 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb dl.faq dd[id^="faq_a_"] {
-  margin: 0 0 var(--wm-espace-12, 12px);
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-douce, #f3e1d2);
+  margin: 0 0 var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-16, 16px)
+    var(--wm-espace-16, 16px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 0 0 var(--wm-rayon-md, 8px) var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
 }

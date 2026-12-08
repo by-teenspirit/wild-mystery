@@ -75,6 +75,16 @@ import {
   poserLaBoutique,
   poserLaRevente,
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
+import { Bourse } from "../src/navigateur/boutique.ts";
+
+/** LA BOURSE DU JOUEUR, partagée par les deux rayons.
+ *
+ *  Une seule pour la page : le sujet de la boutique porte le catalogue
+ *  ET le comptoir de rachat, et les deux parlent du même porte-monnaie.
+ *  Deux bourses auraient demandé deux lectures du sac pour le même
+ *  chiffre, et elles auraient divergé le jour où l'une des deux
+ *  lectures échoue. */
+const BOURSE = new Bourse();
 import {
   type ObjetTarife,
   remplirLeComptoir,
@@ -459,7 +469,12 @@ async function remplirPuisPoserLeComptoir(brouillon: Brouillon | null): Promise<
   //  PAS DE COMPTEURS SUR UN COMPTOIR VIDE : `poserLaRevente` s'en
   //  irait de lui-même, mais l'appeler pour rien ferait croire, en
   //  lisant, qu'il se passe quelque chose.
-  if (posees > 0) poserLaRevente({ doc: document, brouillon });
+  if (posees > 0) poserLaRevente({ doc: document, brouillon, bourse: BOURSE });
+  //  LE SOLDE ARRIVE ICI, et les deux rayons l'apprennent — « est-ce
+  //  qu'on peut afficher aussi combien j'ai de pokédollars », 8
+  //  décembre. Le rayon d'achat s'est posé bien avant, sans réseau :
+  //  il s'est abonné à la bourse, et sa pastille apparaît maintenant.
+  BOURSE.poser(sac?.pokedollars ?? null);
 }
 
 /** La barre de navigation, le panneau latéral et le menu du compte.
@@ -1353,7 +1368,7 @@ desQueLeCorpsEstLa(() => {
   //  blocs, deux paniers, un seul message — on peut acheter et vendre
   //  dans la même réponse.
   const brouillonDeLaPage = BrouillonForumactif.surLaPage(document);
-  poserLaBoutique({ doc: document, brouillon: brouillonDeLaPage });
+  poserLaBoutique({ doc: document, brouillon: brouillonDeLaPage, bourse: BOURSE });
   //  ── LE COMPTOIR DE RACHAT ATTEND LE SAC ─────────────────────────
   //
   //  « tu ne vends que ce que tu as » — 8 décembre. Ses cartes ne sont

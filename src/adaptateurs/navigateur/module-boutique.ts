@@ -59,6 +59,7 @@
 import {
   ajuster,
   type Article,
+  Bourse,
   combien,
   etatDuBouton,
   lignesDuPanier,
@@ -66,6 +67,7 @@ import {
   type Panier,
   PANIER_VIDE,
   pokedollars,
+  total as totalDuPanier,
 } from "../../navigateur/boutique.ts";
 import { poserLaVente, poserLePanier } from "../../navigateur/redaction.ts";
 import type { LignePanier } from "../../domaine/panier.ts";
@@ -127,6 +129,17 @@ export type Dependances = {
   /** Absent est un cas normal : visiteur déconnecté, sujet verrouillé.
    *  Le catalogue reste lisible, on n'ajoute simplement aucun bouton. */
   readonly brouillon: Brouillon | null;
+  /** Ce que le joueur a en poche — voir `Bourse`.
+   *
+   *  « est-ce qu'on peut afficher aussi combien j'ai de pokédollars
+   *  pour savoir si je vais en avoir assez pour acheter ce que je
+   *  souhaite ? » — 8 décembre 2026. On remplissait son panier sans
+   *  savoir si on pouvait payer, et c'est le serveur qui le disait,
+   *  après l'envoi du message.
+   *
+   *  Absente, la pastille n'existe pas : le rayon fonctionne comme
+   *  avant le 8 décembre. */
+  readonly bourse?: Bourse;
 };
 
 /** ── CE QUI CHANGE D'UN RAYON À L'AUTRE, 8 DÉCEMBRE ─────────────────
@@ -151,6 +164,12 @@ export type Rayon = {
   readonly compter: (prix: number) => number;
   /** Le verbe, pour le bouton et pour la note. */
   readonly verbe: string;
+  /** Dans quel sens va l'argent : −1 on paie, +1 on touche.
+   *
+   *  UN NOMBRE ET PAS UN BOOLÉEN, parce qu'il sert à CALCULER :
+   *  `enPoche + sens * total`. Un drapeau aurait demandé un `if` à
+   *  chaque usage, et c'est dans ces `if` que le signe se perd. */
+  readonly sens: -1 | 1;
 };
 
 const ACHETER: Rayon = {
@@ -158,6 +177,7 @@ const ACHETER: Rayon = {
   poser: poserLePanier,
   compter: (prix) => prix,
   verbe: "Commander",
+  sens: -1,
 };
 
 const VENDRE: Rayon = {
@@ -169,6 +189,7 @@ const VENDRE: Rayon = {
   //  `prix` est ce que la boutique donne, pas ce qu'elle demande.
   compter: (prix) => prix,
   verbe: "Vendre",
+  sens: 1,
 };
 
 /**
@@ -192,7 +213,7 @@ export function poserLaRevente(d: Dependances): boolean {
 }
 
 function poserUnRayon(
-  { doc, brouillon }: Dependances,
+  { doc, brouillon, bourse: laBourse }: Dependances,
   rayon: Rayon,
 ): boolean {
   const bloc = doc.querySelector(rayon.bloc);
@@ -202,6 +223,21 @@ function poserUnRayon(
   if (catalogue.length === 0) return false;
 
   let panier: Panier = PANIER_VIDE;
+
+  //  ── LA BOURSE, 8 DÉCEMBRE ───────────────────────────────────────
+  //
+  //  « est-ce qu'on peut afficher aussi combien j'ai de pokédollars
+  //  pour savoir si je vais en avoir assez pour acheter ce que je
+  //  souhaite ? »
+  //
+  //  DEUX CHIFFRES, ET LE SECOND EST CELUI QU'ON CHERCHE : ce qu'on a,
+  //  et ce qu'il restera. Le solde seul oblige à soustraire de tête le
+  //  total affiché sur le bouton, carte après carte.
+  //
+  //  ELLE NE S'AFFICHE PAS SANS SOLDE CONNU. Un « — ₽ » à la place
+  //  d'un chiffre est une promesse d'information qu'on ne tient pas.
+  const bourse = element(doc, "p", "wm-boutique__bourse");
+  bourse.hidden = true;
 
   //  La barre de validation, posée à la fin du bloc. On la construit
   //  avant les compteurs : ils ont besoin de la rafraîchir.
@@ -274,7 +310,38 @@ function poserUnRayon(
     bouton.disabled = !actif;
     for (const c of compteurs) c();
     redireLePanier();
+    redireLaBourse();
   };
+
+  /** Ce qu'on a, et ce qu'il restera.
+   *
+   *  LE SENS VIENT DU RAYON : acheter retire, vendre ajoute. C'est le
+   *  seul endroit du module où les deux rayons ne font pas le même
+   *  geste, et `rayon.sens` le porte plutôt qu'un test sur le verbe —
+   *  un test sur un libellé se casse le jour où le bouton change de
+   *  mot.
+   *
+   *  « IL TE MANQUE » PLUTÔT QU'UN BOUTON GRISÉ : le serveur refusera
+   *  de toute façon, et dire le chiffre qui manque vaut mieux que
+   *  d'empêcher le clic sans expliquer. Le joueur peut vouloir
+   *  préparer son panier et vendre d'abord. */
+  function redireLaBourse(): void {
+    const enPoche = laBourse?.solde ?? null;
+    bourse.hidden = enPoche === null;
+    if (enPoche === null) return;
+    const total = totalDuPanier(panier, catalogue);
+    const apres = enPoche + rayon.sens * total;
+    //  `pokedollars` POSE DÉJÀ LE ₽ : l'ajouter ici donnait « 4 200 ₽ ₽ ».
+    const mot = pokedollars;
+    bourse.classList.toggle("wm-boutique__bourse--court", apres < 0);
+    bourse.textContent = total === 0
+      ? `Tu as ${mot(enPoche)}.`
+      : apres < 0
+      ? `Tu as ${mot(enPoche)} — il te manque ${mot(-apres)}.`
+      : rayon.sens < 0
+      ? `Tu as ${mot(enPoche)} — il te restera ${mot(apres)}.`
+      : `Tu as ${mot(enPoche)} — tu auras ${mot(apres)}.`;
+  }
 
   /** Écrit le panier dans le brouillon. Appelé à DEUX moments : au clic
    *  sur « Commander », et à l'envoi du formulaire — voir l'en-tête.
@@ -362,6 +429,7 @@ function poserUnRayon(
   //  LE RÉCAPITULATIF AVANT LA BARRE : on lit ce qu'on a pris, puis on
   //  commande. L'inverse mettrait le bouton au milieu.
   bloc.appendChild(recap);
+  bloc.appendChild(bourse);
   barre.appendChild(bouton);
   barre.appendChild(note);
   bloc.appendChild(barre);
@@ -390,6 +458,9 @@ function poserUnRayon(
   }
 
   brouillon.surChangement(rafraichir);
+  //  LE SOLDE ARRIVE APRÈS LA PAGE : il vient de Supabase, et le rayon
+  //  ne l'attend pas pour se poser. Voir `Bourse`.
+  laBourse?.surChangement(rafraichir);
   rafraichir();
   return true;
 }

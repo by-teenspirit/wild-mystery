@@ -4685,13 +4685,30 @@
    plus ; repliées, la liste se lit d'un coup d'œil et chacun ouvre ce
    qui l'intéresse. */
 
+/*  LA MÊME CARTE QUE LES VILLES — « mets aussi un fond blanc pour les
+    zones sauvages, le mont bataille, les zones spéciales », 8 décembre.
+    Les villes sont passées en cartes posées sur la surface ; les
+    dix-sept zones, la Ligue et les trois spéciales étaient restées des
+    lignes séparées par un filet, à même le fond sable de l'annonce. Le
+    même sujet avait deux façons de présenter un lieu.
+
+    LE FILET DISPARAÎT AVEC LUI : deux cartes espacées se séparent
+    toutes seules, et un trait entre elles ferait une couture. */
 #modernbb .wm-lieu {
-  padding: var(--wm-espace-12, 12px) 0;
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-lieu:last-child {
-  border-bottom: 0;
+#modernbb .wm-lieu + .wm-lieu {
+  margin-top: var(--wm-espace-8, 8px);
+}
+
+/*  LES BLOCS DE L'ANNONCE PORTENT LEURS PROPRES CARTES. Sans ça, la
+    première zone d'un palier colle au titre « Palier 1 ». */
+#modernbb .wm-annonce__bloc-titre + .wm-lieu {
+  margin-top: var(--wm-espace-8, 8px);
 }
 
 #modernbb .wm-lieu__titre {

@@ -156,3 +156,46 @@ export function etatDuBouton(
 export function pokedollars(montant: number): string {
   return `${montant.toLocaleString("fr-FR")} ₽`;
 }
+
+/** Ce que le joueur a en poche, et qui prévient quand ça change.
+ *
+ *  ── POURQUOI UN OBJET ET PAS UN NOMBRE ──────────────────────────────
+ *
+ *  « est-ce qu'on peut afficher aussi combien j'ai de pokédollars pour
+ *  savoir si je vais en avoir assez pour acheter ce que je souhaite ? »
+ *  — 8 décembre 2026.
+ *
+ *  Le solde vient de Supabase, donc il arrive APRÈS la page. Les deux
+ *  rayons, eux, se posent tout de suite : ils lisent leur catalogue
+ *  dans le message, sans réseau, et les faire attendre rendrait les
+ *  compteurs inertes le temps d'un aller-retour — pour un chiffre qui
+ *  n'est qu'un confort.
+ *
+ *  Les reposer une fois le solde lu aurait doublé les compteurs : le
+ *  module accroche ses écouteurs aux cartes, il ne les remplace pas.
+ *
+ *  D'où ce petit porteur, sur le modèle de `Brouillon.surChangement` :
+ *  le rayon s'abonne au moment où il se pose, le câblage verse le
+ *  solde quand il arrive, et la pastille se met à jour toute seule.
+ *
+ *  `null` N'EST PAS ZÉRO : visiteur déconnecté, Supabase muet, carnet
+ *  sans laissez-passer. On n'affiche alors aucun solde plutôt qu'un
+ *  « 0 ₽ » qui ferait croire à une bourse vide. */
+export class Bourse {
+  #solde: number | null = null;
+  readonly #abonnes: (() => void)[] = [];
+
+  get solde(): number | null {
+    return this.#solde;
+  }
+
+  /** Verse le solde et prévient les abonnés. */
+  poser(n: number | null): void {
+    this.#solde = n;
+    for (const a of this.#abonnes) a();
+  }
+
+  surChangement(f: () => void): void {
+    this.#abonnes.push(f);
+  }
+}

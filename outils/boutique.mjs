@@ -967,6 +967,132 @@ dire(
 );
 
 // ── 6 · sans formulaire, le catalogue reste lisible ────────────────
+// ── LA BOURSE ───────────────────────────────────────────────────────
+//
+//  « est-ce qu'on peut afficher aussi combien j'ai de pokédollars pour
+//  savoir si je vais en avoir assez pour acheter ce que je souhaite ? »
+//  — 8 décembre 2026.
+//
+//  LE HARNAIS SERT 4 200 ₽ (voir la route `/rest/v1/rpc/`). Tous les
+//  chiffres ci-dessous en découlent, et c'est voulu : une attente
+//  écrite en dur se désaccorderait de la feinte au premier changement.
+console.log("\n── LA BOURSE ──────────────────────────────────────────");
+{
+  const p = await monter({ sac: SAC });
+  await p.waitForTimeout(500);
+  const lire = () =>
+    p.evaluate(() => {
+      const b = document.querySelector(".wm-boutique .wm-boutique__bourse");
+      if (b === null) return null;
+      const s = getComputedStyle(b);
+      const lum = (c) => {
+        const [x, y, z] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+      };
+      const a = lum(s.color), f = lum(s.backgroundColor);
+      const [hi, lo] = [a, f].sort((u, v) => v - u);
+      return {
+        cache: b.hidden,
+        //  LES ESPACES DES MILLIERS SONT INSÉCABLES ÉTROITES (U+202F) :
+        //  `toLocaleString("fr-FR")` les pose, et une attente écrite au
+        //  clavier avec une espace normale ne correspondra jamais. On
+        //  normalise ici plutôt que de coller un caractère invisible
+        //  dans chaque ligne de ce fichier.
+        texte: (b.textContent ?? "").trim().replace(/[\u202f\u00a0]/g, " "),
+        court: b.classList.contains("wm-boutique__bourse--court"),
+        contraste: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100,
+        //  ELLE EST ENTRE LE PANIER ET LE BOUTON : on lit ce qu'on a
+        //  pris, puis ce que ça laisse, puis on commande.
+        avantLeBouton: b.compareDocumentPosition(
+          document.querySelector(".wm-boutique .wm-boutique__valider"),
+        ) === Node.DOCUMENT_POSITION_FOLLOWING,
+      };
+    });
+
+  let vu = await lire();
+  dire(
+    "PANIER VIDE : elle dit seulement ce qu'on a",
+    vu !== null && !vu.cache && vu.texte === "Tu as 4 200 ₽." && !vu.court,
+    JSON.stringify(vu),
+  );
+  dire("et elle est posée avant le bouton", vu?.avantLeBouton === true);
+
+  //  UNE POKÉ BALL À 200 ₽ : il doit rester 4 000.
+  await pas(p, BALL, "+", 1);
+  vu = await lire();
+  dire(
+    "UN ARTICLE : elle dit ce qu'il restera",
+    vu.texte === "Tu as 4 200 ₽ — il te restera 4 000 ₽." && !vu.court,
+    vu.texte,
+  );
+
+  //  VINGT POTIONS À 300 ₽ = 6 000, plus la ball : 6 200. Il manque
+  //  2 000 ₽. C'est le cas qui justifie la pastille.
+  await pas(p, POTION, "+", 20);
+  vu = await lire();
+  dire(
+    "TROP CHER : elle dit combien il manque",
+    vu.texte === "Tu as 4 200 ₽ — il te manque 2 000 ₽." && vu.court,
+    vu.texte,
+  );
+  //  LE ROUGE RESTE LISIBLE. Il est pris sur les jetons de rareté, qui
+  //  passent de justesse : un futur changement de teinte doit tomber
+  //  ici, pas chez un joueur.
+  dire("et elle reste lisible en rouge", vu.contraste >= 4.5, `${vu.contraste}`);
+
+  //  LE BOUTON RESTE CLIQUABLE : le serveur refusera de toute façon,
+  //  et le joueur peut vouloir préparer son panier puis vendre
+  //  d'abord. Un bouton grisé sans explication ne dit pas pourquoi.
+  const actif = await p.evaluate(() =>
+    !document.querySelector(".wm-boutique .wm-boutique__valider").disabled
+  );
+  dire("le bouton n'est pas grisé pour autant", actif === true);
+
+  //  ── LE RAYON DE VENTE COMPTE DANS L'AUTRE SENS ────────────────
+  const vente = await p.evaluate(() => {
+    const li = document.querySelector(".wm-revente li[data-wm-objet]");
+    if (li === null) return null;
+    const plus = [...li.querySelectorAll(".wm-boutique__pas")]
+      .find((x) => x.textContent.trim() === "+");
+    plus.click();
+    const b = document.querySelector(".wm-revente .wm-boutique__bourse");
+    return {
+      texte: (b?.textContent ?? "").trim().replace(/[\u202f\u00a0]/g, " "),
+      court: b?.classList.contains("wm-boutique__bourse--court"),
+    };
+  });
+  dire(
+    "VENDRE AJOUTE au lieu de retirer",
+    vente !== null && /tu auras/.test(vente.texte) && vente.court === false,
+    JSON.stringify(vente),
+  );
+  //  LES DEUX RAYONS PARTAGENT LA MÊME BOURSE : chacun compte son
+  //  propre panier, mais tous deux partent du même « Tu as ».
+  dire("et les deux partent du même solde", /^Tu as 4 200 ₽/.test(vente.texte), vente.texte);
+  await p.close();
+}
+
+console.log("\n── LA BOURSE SANS SOLDE ───────────────────────────────");
+{
+  //  SANS CARNET, PAS DE PASTILLE — et surtout pas « 0 ₽ », qui ferait
+  //  croire à une bourse vide à une visiteuse simplement déconnectée.
+  const p = await monter();
+  await p.waitForTimeout(400);
+  const vu = await p.evaluate(() => {
+    const b = document.querySelector(".wm-boutique__bourse");
+    return { existe: b !== null, cache: b?.hidden, texte: (b?.textContent ?? "").trim() };
+  });
+  dire(
+    "pas de solde connu, pas de pastille",
+    vu.existe === true && vu.cache === true && vu.texte === "",
+    JSON.stringify(vu),
+  );
+  await p.close();
+}
+
 console.log("\n── VISITEUR DÉCONNECTÉ ────────────────────────────────");
 const seul = await monter({ avecFormulaire: false });
 const sans = await seul.evaluate(() => ({

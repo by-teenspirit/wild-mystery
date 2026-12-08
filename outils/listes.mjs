@@ -129,6 +129,15 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
       entrersSansNom: [...document.querySelectorAll(".wm-zonerp__entrer")]
         .filter((x) => !(x.getAttribute("aria-label") ?? "").includes("—"))
         .length,
+      //  TOUTES LES ENTRÉES SONT DES CARTES — « mets aussi un fond
+      //  blanc pour les zones sauvages, le mont bataille, les zones
+      //  spéciales », 8 décembre. Les villes l'étaient, le reste
+      //  était posé à même le fond sable de l'annonce.
+      sansFond: [...document.querySelectorAll(".wm-lieu, .wm-zonerp")]
+        .filter((x) => {
+          const f = getComputedStyle(x).backgroundColor;
+          return f === "rgba(0, 0, 0, 0)" || f === "transparent";
+        }).length,
       deborde: document.documentElement.scrollWidth > innerWidth + 1,
       aReecrire: (document.body.textContent.match(/⟨/g) ?? []).length,
     };
@@ -152,6 +161,8 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
     vu.zoneSurUneLigne === true,
     `${vu.zoneSurUneLigne}`,
   );
+  dire("chaque entrée est une carte posée", vu.sansFond === 0,
+    `${vu.sansFond} sans fond`);
   dire("chaque bouton Entrer dit où il mène", vu.entrersSansNom === 0,
     `${vu.entrersSansNom} muets`);
   dire("rien ne déborde de la colonne", !vu.deborde);

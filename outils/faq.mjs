@@ -99,7 +99,9 @@ const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: 
 const p = await nav.newPage({ viewport: { width: 1280, height: 1000 } });
 await p.route("**/*", (r) => {
   const u = r.request().url();
-  if (/\/faq$/.test(u)) return r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+  if (/\/faq$/.test(u)) {
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+  }
   if (/jetons\.css$/.test(u)) {
     return r.fulfill({ contentType: "text/css", body: lire("panneau-admin/jetons.css") });
   }
@@ -176,20 +178,53 @@ const vu = await p.evaluate(() => {
     bordsGauche: [...document.querySelectorAll("#modernbb dl.faq, #modernbb dl.faq *")]
       .filter((e) => parseFloat(getComputedStyle(e).borderLeftWidth) > 0)
       .map((e) => e.tagName + "." + e.className),
-    //  Un filet ENTRE les rangées, pas au-dessus de la première — et
-    //  PAR RUBRIQUE : chaque carte recommence sa liste, donc chacune a
-    //  sa première rangée sans filet.
-    filets: [...document.querySelectorAll("dl.faq")].map((dl) =>
-      [...dl.querySelectorAll("dd:has(> a)")]
-        .map((d) => parseFloat(getComputedStyle(d).borderTopWidth))
-    ),
+    //  CHAQUE QUESTION EST UNE CARTE BLANCHE, sans filet au-dessus.
+    cartes: [...document.querySelectorAll("dl.faq dd:has(> a)")].map((d) => {
+      const s = getComputedStyle(d);
+      return {
+        filet: parseFloat(s.borderTopWidth),
+        blanche: s.backgroundColor !== "rgba(0, 0, 0, 0)",
+        fond: s.backgroundColor,
+      };
+    }),
+    question: { fond: getComputedStyle(lienOuvert.parentElement).backgroundColor },
+    rubriqueFond: getComputedStyle(q(".block.row1")).backgroundColor,
+    //  LA SOUDURE : la question ouverte perd son rayon bas, la réponse
+    //  garde le sien, et rien ne passe entre les deux.
+    soudure: (() => {
+      const qd = lienOuvert.parentElement;
+      const s = getComputedStyle(qd), r = getComputedStyle(ouverte);
+      return {
+        questionBas: s.borderBottomLeftRadius,
+        reponseBas: r.borderBottomLeftRadius,
+        ecart: Math.round(
+          ouverte.getBoundingClientRect().top - qd.getBoundingClientRect().bottom,
+        ),
+      };
+    })(),
   };
 });
 
 console.log("\n── l'accordéon ──");
 ok("une réponse fermée reste fermée", vu.fermee.disp === "none", vu.fermee);
-ok("une réponse ouverte est un bloc doux", vu.ouverte.disp === "block" &&
-  vu.ouverte.fond !== "rgba(0, 0, 0, 0)" && parseFloat(vu.ouverte.rayon) > 0, vu.ouverte);
+//  LA RÉPONSE EST LE BAS DE LA CARTE DE SA QUESTION — « Mets un fond
+//  blanc sur les questions de la FAQ », 8 décembre. La rubrique est
+//  passée en sable et les questions en cartes blanches : une réponse
+//  restée sable se serait fondue dans le fond de la rubrique.
+ok(
+  "une réponse ouverte porte le blanc de sa question",
+  vu.ouverte.disp === "block" && vu.ouverte.fond === vu.question.fond,
+  { reponse: vu.ouverte.fond, question: vu.question.fond },
+);
+//  ET LES DEUX NE FONT QU'UNE CARTE : la question ouverte perd son
+//  rayon bas, la réponse n'a que le sien. Sans ça, la réponse
+//  flottait sous sa question comme si elle appartenait à la suivante.
+ok(
+  "et les deux se soudent en une seule carte",
+  vu.soudure.questionBas === "0px" && parseFloat(vu.soudure.reponseBas) > 0 &&
+    vu.soudure.ecart <= 1,
+  vu.soudure,
+);
 //  C'EST LA RÈGLE QUI JUSTIFIE CE HARNAIS : le chevron se retourne sur
 //  la seule foi de l'attribut `style` du voisin.
 ok("le chevron est dessiné, pas chargé", parseFloat(vu.chevrons.dessine) > 0, vu.chevrons);
@@ -207,11 +242,19 @@ ok(
 );
 ok("elle n'est plus un lien souligné", vu.lien.souligne === "none", vu.lien.souligne);
 ok("et elle porte la police du forum", vu.lien.police.includes("Nunito"), vu.lien.police);
+//  LES FILETS ONT DISPARU AVEC LE FOND : deux cartes espacées se
+//  séparent toutes seules, et un trait entre elles ferait une couture.
 ok(
-  "un filet SÉPARE les rangées, il n'en coiffe pas la première de chaque rubrique",
-  vu.filets.length >= 2 &&
-    vu.filets.every((rubrique) => rubrique[0] === 0 && rubrique.slice(1).every((f) => f > 0)),
-  vu.filets,
+  "chaque question est une carte blanche, sans filet",
+  vu.cartes.length >= 4 && vu.cartes.every((x) => x.filet === 0 && x.blanche),
+  vu.cartes.filter((x) => x.filet !== 0 || !x.blanche),
+);
+//  LA RUBRIQUE RECULE D'UN CRAN. Posées sur le blanc qu'elle portait,
+//  les cartes blanches n'auraient rien montré.
+ok(
+  "et la rubrique qui les porte n'est plus blanche",
+  vu.rubriqueFond !== vu.question.fond,
+  { rubrique: vu.rubriqueFond, question: vu.question.fond },
 );
 
 console.log("\n── la rubrique ──");
@@ -267,6 +310,8 @@ const haut = await p.evaluate(() => {
 ok("et le chevron reste en haut d'une question longue", haut.align === "flex-start", haut);
 
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 for (const s of soucis) console.log("  · " + s);
 if (soucis.length > 0) Deno.exit(1);

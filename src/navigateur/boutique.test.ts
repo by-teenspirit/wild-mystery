@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import {
   ajuster,
   type Article,
+  Bourse,
   combien,
   etatDuBouton,
   lignesDuPanier,
@@ -162,4 +163,62 @@ Deno.test("UN SEUL BLOC, QUOI QU'IL ARRIVE", () => {
   assertEquals((texte.match(/\[\[WM-PANIER:/g) || []).length, 1);
   const relu = panierDe(texte);
   if (relu.type === "panier") assertEquals(relu.lignes, [{ objetId: 990001, quantite: 10 }]);
+});
+
+// ── LA BOURSE ───────────────────────────────────────────────────────
+//
+//  « est-ce qu'on peut afficher aussi combien j'ai de pokédollars pour
+//  savoir si je vais en avoir assez pour acheter ce que je souhaite ? »
+//  — 8 décembre 2026.
+
+Deno.test("une bourse neuve ne connaît pas le solde, et ce n'est pas zéro", () => {
+  //  LA DISTINCTION PORTE TOUT : `null` cache la pastille, `0` affiche
+  //  « Tu as 0 ₽ ». Un visiteur déconnecté verrait une bourse vide au
+  //  lieu de rien.
+  assertEquals(new Bourse().solde, null);
+});
+
+Deno.test("poser un solde le rend lisible", () => {
+  const b = new Bourse();
+  b.poser(12300);
+  assertEquals(b.solde, 12300);
+});
+
+Deno.test("zéro est un solde, pas une absence", () => {
+  const b = new Bourse();
+  b.poser(0);
+  assertEquals(b.solde, 0);
+});
+
+Deno.test("les abonnés sont prévenus à chaque fois", () => {
+  const b = new Bourse();
+  const vus: (number | null)[] = [];
+  b.surChangement(() => vus.push(b.solde));
+  b.poser(500);
+  b.poser(null);
+  b.poser(0);
+  assertEquals(vus, [500, null, 0]);
+});
+
+Deno.test("deux rayons s'abonnent à la même bourse", () => {
+  //  LE SUJET DE LA BOUTIQUE PORTE LES DEUX : le catalogue et le
+  //  comptoir de rachat. Deux bourses auraient demandé deux lectures du
+  //  sac pour le même chiffre, et elles auraient divergé le jour où
+  //  l'une des deux échoue.
+  const b = new Bourse();
+  let achat = 0, vente = 0;
+  b.surChangement(() => achat++);
+  b.surChangement(() => vente++);
+  b.poser(900);
+  assertEquals([achat, vente], [1, 1]);
+});
+
+Deno.test("s'abonner après coup ne rejoue pas le passé", () => {
+  //  Le rayon lit `solde` au moment où il se pose : il n'a pas besoin
+  //  qu'on le rappelle pour ce qu'il sait déjà.
+  const b = new Bourse();
+  b.poser(400);
+  let appels = 0;
+  b.surChangement(() => appels++);
+  assertEquals([b.solde, appels], [400, 0]);
 });
