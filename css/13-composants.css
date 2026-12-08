@@ -4856,3 +4856,244 @@
 #modernbb .wm-lieu > .wm-lieu__dit {
   margin-top: var(--wm-espace-6, 6px);
 }
+
+/* ── 28 · UNE VILLE DANS LA LISTE DES ZONES RP ──────────────────────
+
+   « améliore la hiérarchie. Affiche les forums en bouton tag. Et les
+   lieux en petits tags simples. Tu utilises le même lien pour
+   renvoyer vers la liste des lieux et commerces. 1 seule fois est
+   suffisant. Pour chaque ville, chaque sous-lieu, chaque sous-forum :
+   une infobulle avec la description du lieu. » — 8 décembre 2026.
+
+   CE QU'IL Y AVAIT : huit villes en `.wm-lieu`, le même composant que
+   les dix-sept zones sauvages. Trois rangs de liens bleus de même
+   taille — le nom de la ville, deux sous-forums, huit lieux — et les
+   huit lieux menaient tous au MÊME sujet. Rien ne disait ce qui était
+   un endroit où l'on poste et ce qui était un décor.
+
+   TROIS NIVEAUX, TROIS FORMES. Le nom de la ville est un titre avec
+   sa porte à droite ; les sous-forums sont des boutons, parce qu'on y
+   poste ; les lieux sont des étiquettes plates, parce qu'on n'y poste
+   pas. On lit la carte sans lire un mot.
+
+   L'INFOBULLE EST À NOUS, pas un `title`. Forumactif habille les
+   `title` avec tooltipster, dans une boîte blanche hors charte
+   (§38 les repeint, mais pour le profil). Celle-ci est un élément du
+   message, et elle s'ouvre au survol COMME AU FOCUS : au doigt et au
+   clavier, c'est le focus qui l'ouvre. */
+
+#modernbb .wm-zonerp {
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-zonerp + .wm-zonerp {
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+/*  ── L'EN-TÊTE ─────────────────────────────────────────────────────
+    `position: relative` ANCRE LA BULLE DU NOM. Chaque rangée porte la
+    sienne, et c'est ce qui évite tout débordement : une bulle tendue
+    d'un bord à l'autre de sa rangée ne peut pas sortir du message,
+    quelle que soit la place du tag qui l'ouvre. */
+#modernbb .wm-zonerp__tete {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+#modernbb .wm-zonerp__porte {
+  position: static;
+  min-width: 0;
+}
+
+#modernbb .wm-zonerp__nom {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-section, 1.2);
+}
+
+/*  UN POINTILLÉ SOUS LE NOM QUI A UNE BULLE, et rien sous celui qui
+    n'en a pas : c'est la seule chose qui dit qu'il y a quelque chose
+    à survoler. Sans ce repère, l'infobulle est une surprise. */
+#modernbb .wm-zonerp__porte[tabindex] .wm-zonerp__nom {
+  border-bottom: 1px dotted var(--wm-bord-net, #d9c3b1);
+  cursor: help;
+}
+
+/*  LA PORTE DE LA VILLE. Elle est le seul vrai lien de l'en-tête, et
+    elle le dit : c'est un bouton plein, pas un mot souligné. */
+#modernbb a.wm-zonerp__entrer {
+  flex: 0 0 auto;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+#modernbb a.wm-zonerp__entrer:hover,
+#modernbb a.wm-zonerp__entrer:focus-visible {
+  background: var(--wm-accent-fort, #1f5470);
+}
+
+/*  ── UNE RANGÉE DE TAGS ───────────────────────────────────────────── */
+
+#modernbb .wm-zonerp__rang {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  margin: var(--wm-espace-12, 12px) 0 0;
+}
+
+/*  L'ÉTIQUETTE DE RANGÉE EST EN RETRAIT, pas en gras comme avant : ce
+    n'est pas elle qu'on lit, c'est ce qui suit. */
+#modernbb .wm-zonerp__quoi {
+  flex: 0 0 auto;
+  margin-right: var(--wm-espace-2, 2px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+/*  ── LES DEUX SORTES DE TAG ────────────────────────────────────────
+    Le socle est commun ; seules la forme et la couleur séparent le
+    bouton de l'étiquette. */
+#modernbb .wm-zonerp__tag {
+  position: static;
+  display: inline-block;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-decoration: none;
+}
+
+/*  LE SOUS-FORUM EST UN BOUTON : bordé, posé sur la surface haute, et
+    cliquable pour de bon. */
+#modernbb a.wm-zonerp__tag--forum {
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb a.wm-zonerp__tag--forum:hover,
+#modernbb a.wm-zonerp__tag--forum:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+/*  LE LIEU EST UNE ÉTIQUETTE PLATE. Pas de bordure, pas de rayon rond,
+    pas de couleur de lien : il ne mène nulle part, et le faire
+    ressembler à un bouton était la moitié du problème. */
+#modernbb .wm-zonerp__tag--lieu {
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-zonerp__tag--lieu[tabindex] {
+  cursor: help;
+}
+
+#modernbb .wm-zonerp__tag--lieu[tabindex]:hover,
+#modernbb .wm-zonerp__tag--lieu[tabindex]:focus-visible {
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+}
+
+/*  ── L'INFOBULLE ───────────────────────────────────────────────────
+    `visibility` ET NON `display`, comme l'infobulle des pokémon du
+    §05 : un `display: none` sort l'élément de l'arbre et le lecteur
+    d'écran ne l'annonce plus du tout.
+
+    TENDUE D'UN BORD À L'AUTRE DE SA RANGÉE (`left: 0; right: 0`) :
+    c'est ce qui la rend impossible à faire déborder. Une bulle ancrée
+    sur son tag et large de 260px sort du message dès que le tag est
+    le dernier de la ligne. */
+#modernbb .wm-zonerp__bulle {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + var(--wm-espace-6, 6px));
+  right: 0;
+  left: 0;
+  visibility: hidden;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  opacity: 0;
+  background: var(--wm-fond-nuit, #3a2a22);
+  box-shadow: 0 10px 26px -4px rgb(46 33 26 / 22%);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+  line-height: var(--wm-interligne-normal, 1.65);
+  text-align: left;
+  text-transform: none;
+}
+
+#modernbb .wm-zonerp__tag:hover > .wm-zonerp__bulle,
+#modernbb .wm-zonerp__tag:focus-visible > .wm-zonerp__bulle,
+#modernbb .wm-zonerp__porte:hover > .wm-zonerp__bulle,
+#modernbb .wm-zonerp__porte:focus-visible > .wm-zonerp__bulle {
+  visibility: visible;
+  opacity: 1;
+}
+
+/*  LE GENRE DU LIEU EN TÊTE DE BULLE — « SALOON », « GRAND CASINO ».
+    Il est dans son texte à elle, et c'est la première chose qu'on
+    veut savoir d'un lieu qu'on ne connaît pas. La casse vient du CSS,
+    pas des données : elle les a écrits tantôt en capitales, tantôt en
+    minuscules, et on ne retouche pas son texte pour si peu. */
+#modernbb .wm-zonerp__bulle-quoi {
+  display: block;
+  margin-bottom: var(--wm-espace-4, 4px);
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+/*  ── LE LIEN DU SUJET, UNE FOIS ────────────────────────────────────
+    « 1 seule fois est suffisant. » Il était répété sous chacun des
+    huit lieux de chaque ville — soixante-quatre fois dans le message,
+    pour six adresses. */
+#modernbb a.wm-zonerp__sujet {
+  display: inline-flex;
+  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  margin-top: var(--wm-espace-12, 12px);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  text-decoration: none;
+}
+
+#modernbb a.wm-zonerp__sujet:hover,
+#modernbb a.wm-zonerp__sujet:focus-visible {
+  text-decoration: underline;
+}
+
+#modernbb .wm-zonerp__fleche {
+  color: var(--wm-texte-doux, #6e5749);
+}

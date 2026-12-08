@@ -96,6 +96,40 @@ def pliable(titre, corps, ouvrable=True):
             f'<span class="wm-lieu__dit">{e(corps)}</span></details>')
 
 
+def bulle(dit, quoi=""):
+    """L'infobulle d'un lieu. Vide quand il n'y a rien à dire.
+
+    PAS DE `title=` : Forumactif habille les `title` avec tooltipster,
+    et la bulle sortirait dans la boîte blanche de ModernBB, hors de
+    la charte. Celle-ci est un élément du message, stylé par nous.
+
+    RIEN N'EST INVENTÉ. Un lieu sans description relevée sort sans
+    bulle plutôt qu'avec une phrase écrite pour l'occasion."""
+    if not dit:
+        return ""
+    tete = (f'<b class="wm-zonerp__bulle-quoi">{e(quoi)}</b>' if quoi else "")
+    return f'<span class="wm-zonerp__bulle">{tete}{e(dit)}</span>'
+
+
+def tag(nom, sorte, adresse="", dit="", quoi=""):
+    """Un tag de la liste des zones : un sous-forum ou un lieu.
+
+    « Affiche les forums en bouton tag. Et les lieux en petits tags
+    simples. » — 8 décembre. Deux sortes, une seule fonction, parce
+    que le seul écart est la classe : tout le reste — l'infobulle, le
+    focus clavier, l'échappement — doit être identique.
+
+    `tabindex` SEULEMENT S'IL Y A UNE BULLE, et seulement sur ce qui
+    n'est pas déjà un lien. Au doigt comme au clavier, c'est le focus
+    qui ouvre la bulle : sans lui, elle n'existe qu'à la souris."""
+    corps = e(nom) + bulle(dit, quoi)
+    c = f"wm-zonerp__tag wm-zonerp__tag--{sorte}"
+    if adresse:
+        return f'<a class="{c}" href="{e(adresse)}">{corps}</a>'
+    return (f'<span class="{c}"' + (' tabindex="0"' if dit else "") +
+            f">{corps}</span>")
+
+
 def lien_ou_pas(adresse, texte):
     """Un lien quand il y en a un, du texte simple sinon.
 
@@ -105,6 +139,25 @@ def lien_ou_pas(adresse, texte):
     if not adresse:
         return f'<span class="wm-lieu__sans">{e(texte)}</span>'
     return f'<a class="wm-lieu__lien" href="{e(adresse)}">{e(texte)}</a>'
+
+
+def entrer(adresse, quoi):
+    """Le bouton d'entrée, le même partout.
+
+    « améliore la hiérarchie » — 8 décembre. Les villes ont gagné un
+    bouton ENTRER compact ; les dix-sept zones gardaient un lien
+    « Aller — Forêt Marécageuse » qui répétait le nom écrit trois
+    centimètres à gauche. Dix-sept fois. Deux formes pour la même
+    action sur une seule page, et la plus bavarde pour la liste la
+    plus longue.
+
+    LE NOM RESTE, POUR QUI N'A QUE LA VOIX : « Entrer » tout seul,
+    dix-sept fois de suite dans un lecteur d'écran, ne dit pas où.
+    C'est `aria-label` qui le porte, pas le texte à l'écran."""
+    if not adresse:
+        return f'<span class="wm-lieu__sans">{e(quoi)}</span>'
+    return (f'<a class="wm-zonerp__entrer" href="{e(adresse)}" '
+            f'aria-label="Entrer — {e(quoi)}">Entrer</a>')
 
 
 def zones():
@@ -135,27 +188,76 @@ def zones():
     w("</div>")
 
     # ── les villes ──────────────────────────────────────────────────
+    #
+    #  « Pour chaque ville, chaque sous-lieu, chaque sous-forum : une
+    #  infobulle avec la description du lieu. » — 8 décembre.
+    #
+    #  CES DESCRIPTIONS SONT LES SIENNES, relevées le même jour SUR LE
+    #  FORUM : celles des villes et des sous-forums sont les
+    #  descriptions de forum, celles des lieux viennent des sujets
+    #  t1004 à t1011. Rien n'est réécrit ici, et rien n'est inventé :
+    #  un lieu sans description sort sans bulle.
+    dits = lire("descriptions-lieux.json")
+    villes_dites = dits["villes"]
+    forums_dits = dits["forums"]
+    lieux_dits = dits["lieux"]
+    par_ville = {x["nom"]: x for x in lire("lieux.json")["villes"]}
+
     w('<div class="wm-annonce">')
     w('  <h2 class="wm-annonce__titre">'
       '<span class="wm-annonce__soustitre">Huit villes</span>'
       "Les Villes de Rhode</h2>")
     for v in lieux["villes"]:
-        w('  <div class="wm-lieu">')
-        w(f'    <p class="wm-lieu__titre">{lien_ou_pas(v["adresse"], v["nom"])}</p>')
+        w('  <div class="wm-zonerp">')
+
+        #  ── L'EN-TÊTE : LE NOM, ET LA PORTE À DROITE ────────────────
+        #  Le nom portait le lien ; il porte maintenant la bulle, et le
+        #  lien est un bouton à part. Un nom qui est à la fois le
+        #  titre, le lien et le déclencheur de l'infobulle fait trois
+        #  choses d'un seul clic, et on ne sait plus laquelle on
+        #  déclenche.
+        w('    <div class="wm-zonerp__tete">')
+        w('      <div class="wm-zonerp__porte"'
+          + (' tabindex="0"' if villes_dites.get(v["nom"]) else "") + ">")
+        w(f'        <h3 class="wm-zonerp__nom">{e(v["nom"])}</h3>')
+        w("        " + bulle(villes_dites.get(v["nom"], "")))
+        w("      </div>")
+        if v["adresse"]:
+            w("      " + entrer(v["adresse"], v["nom"]))
+        w("    </div>")
+
+        #  ── LES SOUS-FORUMS, EN TAGS-BOUTONS ────────────────────────
+        #  « Affiche les forums en bouton tag. » Ce sont des endroits
+        #  où l'on POSTE : ils méritent la forme d'un bouton.
         if v["forums"]:
-            w('    <p class="wm-lieu__rang"><span>Forums&nbsp;:</span> ' +
-              " ".join(lien_ou_pas(f["adresse"], f["nom"]) for f in v["forums"]) +
-              "</p>")
-        #  LES SOUS-LIEUX : « seulement le nom du sous-lieu +
-        #  redirection vers le sujet de la liste des lieux
-        #  importants ». Leur description vit DANS CE SUJET-LÀ, qui
-        #  est le texte de Callista — on ne la recopie pas ici.
-        sien = [x for x in lire("lieux.json")["villes"] if x["nom"] == v["nom"]]
-        if sien and sien[0].get("lieux"):
-            sujet = sien[0].get("sujet", "")
-            w('    <p class="wm-lieu__rang"><span>Lieux&nbsp;:</span> ' +
-              " ".join(lien_ou_pas(sujet, x["nom"]) for x in sien[0]["lieux"]) +
-              "</p>")
+            w('    <p class="wm-zonerp__rang">'
+              '<span class="wm-zonerp__quoi">Forums</span>')
+            for f in v["forums"]:
+                w("      " + tag(f["nom"], "forum", f["adresse"],
+                                 forums_dits.get(f["adresse"], "")))
+            w("    </p>")
+
+        #  ── LES LIEUX, EN PETITS TAGS SIMPLES ───────────────────────
+        #  « Et les lieux en petits tags simples. » Ils ne mènent nulle
+        #  part : chacun pointait vers le MÊME sujet, huit fois de
+        #  suite — « 1 seule fois est suffisant ». Le lien est donc
+        #  descendu en pied de carte, une fois, et les lieux ne sont
+        #  plus des liens du tout.
+        sien = par_ville.get(v["nom"])
+        if sien and sien.get("lieux"):
+            dits_ici = {x["nom"]: x for x in lieux_dits.get(v["nom"], [])}
+            w('    <p class="wm-zonerp__rang">'
+              '<span class="wm-zonerp__quoi">Lieux</span>')
+            for x in sien["lieux"]:
+                d = dits_ici.get(x["nom"], {})
+                w("      " + tag(x["nom"], "lieu", "",
+                                 d.get("dit", ""), d.get("genre", "")))
+            w("    </p>")
+            if sien.get("sujet"):
+                w(f'    <a class="wm-zonerp__sujet" href="{e(sien["sujet"])}">'
+                  f'Les commerces et lieux de {e(v["nom"])}'
+                  '<span class="wm-zonerp__fleche" aria-hidden="true">'
+                  "&rarr;</span></a>")
         w("  </div>")
     w("</div>")
 
@@ -192,7 +294,7 @@ def zones():
                     f'<span class="wm-lieu__fait">{e(statuts[z["nom"]])}</span>')
             if bouts:
                 w('    <p class="wm-lieu__faits">' + " ".join(bouts) + "</p>")
-            w("    " + lien_ou_pas(ou.get(z["nom"], ""), f'Aller — {z["nom"]}'))
+            w("    " + entrer(ou.get(z["nom"], ""), z["nom"]))
             w("  </div>")
     w("</div>")
 
@@ -210,7 +312,7 @@ def zones():
     w('    <div class="wm-lieu__titre">'
       + pliable(lg["nom"], "⟨à écrire — la description du Mont Bataille⟩")
       + "</div>")
-    w("    " + lien_ou_pas(lg["adresse"], f'Aller — {lg["nom"]}'))
+    w("    " + entrer(lg["adresse"], lg["nom"]))
     w("  </div>")
     w("</div>")
 

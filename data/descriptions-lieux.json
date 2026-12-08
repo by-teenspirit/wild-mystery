@@ -1,0 +1,285 @@
+{
+  "_": "Relevé le 8 décembre 2026 sur le forum. CE SONT LES TEXTES DE CALLISTA, recopiés mot pour mot — rien n'est réécrit, rien n'est résumé. Les villes et les sous-forums viennent des descriptions de forum (index et pages de ville) ; les lieux viennent des sujets t1004 à t1011, un par ville. Pour mettre à jour : relire ces pages, pas réécrire d'ici.",
+  "_quoi": "villes : par nom de ville. forums : par adresse de sous-forum. lieux : par ville, puis par nom de lieu, avec son genre tel qu'il est écrit dans le sujet.",
+  "villes": {
+    "Pyrite": "Pyrite est la grande ville de Rhode, située au sud-ouest. Autrefois mal famée, peuplée de voleurs et relativement décharnée, elle s’est offert un nouveau look ces dix dernières années. Vous trouverez désormais de belles boutiques, de grands magasins et à la place de son Colisée fumeux, une splendide arène toute neuve. La ville désertique s’offre une nouvelle chance.",
+    "Tour Titanite": "La Tour Titanite est une immense tour située au milieu du désert de Rhode, entre Phenacit et Pyrite. Vous y trouverez de nombreuses boutiques, un Collosseum et une arène de type Vol. Ici, pas de pokémons sauvages, mais de quoi vous entraîner pour devenir le meilleur.",
+    "Phenacit": "Phenacit est une jolie bourgade du sud entourée d’un mur haut pour se protéger des vents brûlants du désert. Située tout près d’un Oasis, au milieu du Désert de Rhode, la ville est relativement propre et moderne. Le maire en prend soin, et vous trouverez tout en haut de cette dernière son fabuleux Colisée. La vie se fait belle à Phenacit, malgré les températures élevées.",
+    "Suerebe": "Suerebe est une ville souterraine construire en dessous de Pyrite. Abandonnée par ses habitants après la dissolution de la Team Ombre, elle est longtemps restée inactive. Depuis trois ans, la ville semble récupérer des habitants, certainement grâce à son métro, ses magasins et son arène de type acier. Vous y trouverez aussi le très connu Colisée de Targare.",
+    "Port-Amarée": "Port-Amarée est la fraîcheur de Rhode. Ville portuaire, l’air marin y fait bon vivre. Ville animée avec son Bar Krabby, son immense Phare, ses boutiques à n’en plus finir ou encore son herboristerie, vous aurez bien de quoi vous amuser et vous détendre dans ce palais touristique.",
+    "Île Ténèbra": "Au large de Port-Amarée se trouve l’île Ténébra, ancien repaire du Groupe Ombre. Traversée de parts en parts par un volcan, elle est la grande oubliée du renouveau de Rhode. L'ancienne arène sphérique qui s'y trouvait à été reconstruire pour y accueillir une championne, et on raconte qu'un laboratoire secret s'y cacherait. Certainement l'ancien repaire de l'organisation, allez savoir. Plutôt mystérieuse, elle est rarement visitée, et son volcan semble effrayer la population.",
+    "Samaragd": "Samaragd, la ville verte, se place au nord-ouest de Rhode. Située au coeur des montagnes de Rhode et de sa luxuriante forêt, la ville est paisible et connue pour son lieu de retraite. Il y a encore dix ans, les combats de pokémon étaient rares à Samaragd, mais depuis qu’une arène Plante y a ouvert, de nombreux dresseurs s’y rendent dans l’espoir de conquérir ce badge.",
+    "Station Service": "La Station Service est le magasin référence de Rhode. Vous y trouverez de nombreuses choses, ainsi qu’un hôtel. Autrefois une vieille locomotive au milieu du désert de Rhode, la Station Service a certes conservé son nom, mais se trouve être un véritable complexe. Vous y trouverez forcément votre bonheur. Une arène vient même d’y ouvrir !"
+  },
+  "forums": {
+    "/f29-arene-roche": "Cinquième arène programmée dans le Tour de Rhode, le champion qui s'y trouve saura vous surprendre. Spécialisé dans le type Roche, il se situe à la place de l'ancien Colisée de Pyrite qui n'existe plus aujourd'hui. En effet, lorsque la ville a été entièrement refaite, le choix a été fait de placer une arène à la place de ce dernier, en trop piteux état. Ouverte depuis bientôt deux ans, l'arène saura se montrer à la hauteur de vos attentes.",
+    "/f69-garage-mecanique": "Le garage mécanique de Pyrite est l'un des plus renommés de la région. S'occupant régulièrement des monoplaces du Grand Prix de Rhode, il est là aussi pour réparer les véhicules des habitants de la région désertique. Les tarifs ne sont pas excessifs, et le gérant est plutôt sympathique, en tant que grand passionné.",
+    "/f21-arene-vol": "En sixième position dans l'ordre des arènes du tour de Rhode, l'arène de la Tour Titanite n'est ouverte que depuis quelques mois. En effet, la championne de type vol vous y accueillera avec ses pokémons bien entraînés, alors soyez certains d'être prêts avant de venir vous frotter à elle. Relativement récente, elle se dresse tout en haut de la Tour Titanite.",
+    "/f22-colosseum-de-titanite": "C'est au sommet de la Tour Titanite que se dresse le champion de type dragon. Dernier de la liste des Colisées, et avant-dernier du tour de Rhode, ce champion est connu pour être redoutable, tout comme ses pokémons dragons. Ancien quartier général du Groupe Ombre, le Colisée n'est rouvert que depuis une année, mais pour autant il accueille du monde. La ligue se rapproche, cher dresseur !",
+    "/f30-colosseum-de-phenacit": "Bien que le Colisée de Phenacit était autrefois le premier dans l'ordre du tour de Rhode, il est maintenant placé second. Accueillant son champion depuis bientôt un an, vous y trouverez principalement des pokémons du type spectre. Eh oui, étonnant quand on voit la ville située au bord d'un oasis, mais pourtant les pokémons redoutables du champion ne vous feront pas de cadeaux. Soyez prêts !",
+    "/f42-complexe-de-protection-des-pokemons": "Le Complexe de Protection des Pokémons vient récemment d'être inauguré par le maire de la ville de Phénacit. Il comprend plusieurs sections dont un commissariat, un hôpital et une base ranger. C'est ici que la plupart des protecteurs de pokémons travaillent mais le lieu accueille aussi beaucoup de patients et de clients. Le Complexe vise à faire prospérer Phénacit du mieux possible et d'offrir à ses habitants tous les soins nécessaires.",
+    "/f27-arene-acier": "C'est dans les sous-terrains de Suerebe, non loin de son Colisée que s'est érigée la sublime arène de type Acier. Ouverte depuis une bonne année, son champion se trouve être le quatrième dans la liste du Tour de Rhode. Armé de ses pokémons de type acier, il est là pour vous offrir un match mémorable dont vous vous souviendrez, et qui vous aidera à progresser dans votre conquête. Entrainez-vous bien, il ne vous fera cependant pas de cadeaux.",
+    "/f28-colosseum-de-targare": "Autrefois connu comme le dernier et le plus difficile des Colisées du tour de Rhode, le Colosseum de Targare ne vous fera pas de cadeaux. Construit par le Groupe Ombre il y a bientôt vingt ans de cela, il a été longtemps abandonné après la dissolution de ce dernier, mais le renouveau de Suerebe lui a donné une nouvelle chance. La championne qui s'y trouve saura vous ravir, avec ses pokémons électrik. N'hésitez pas à vous entraîner, elle est terrible !",
+    "/f23-arene-eau": "Ouverte depuis moins d'un an, l'arène de type eau de la région accueille la redoutable championne de Port-Amarée. En troisième position dans la liste des champions, la jeune femme est tenace et sera prête à vous offrir un combat mémorable pour vous faire progresser. Ses pokémons aquatiques sont pleins de surprises.",
+    "/f24-colosseum-de-rhode": "Autrefois qualifié comme le Colosseum le plus puissant de la région de Rhode, où les plus redoutables dresseurs s'y retrouvaient dans l'attente d'un adversaire à leur taille. Aujourd'hui, l'antique et mystérieux Colosseum accueille la championne de type fée, prête à en découvre avec ceux qui viennent se mesurer à elle.",
+    "/f68-aquarium-de-rhode": "L'Aquarium de Port Amarée se présente sous la forme d'un immense bâtiment dernier cri. Il n'est ouvert que depuis trois petites années et semble attirer un nombre incalculable de curieux, petits et grands. L'aquarium est immense et dispose de deux buvettes ainsi que d'un petit restaurant pour les grands gourmands. C'est un endroit où il fait bon vivre et où aucun détail ne semble être mis sur le côté.",
+    "/f20-arene-tenebres": "Dernière du Tour de Rhode, l'arène de type ténèbres est la plus redoutable de la région. La championne qui s'y trouve ne vous fera pas de cadeaux. Prête à tout pour vous offrir le match le plus mémorable de votre vie, ses pokémons ténèbres sont redoutables, alors soyez sur vos gardes. Elle est la dernière étape avant la Ligue Finale de Rhode, et l'arène est probablement la seule raison de votre venue sur cette île si mystérieuse.",
+    "/f25-laboratoire": "Le Laboratoire du Professeur Syrus est un endroit ouvert aux jeunes dresseurs souhaitant réaliser leur tour de la région de Rhode. C'est ici que vous vous verrez confier votre premier pokémon. Relativement grand et moderne, c'est dans ce laboratoire que sont formés les futurs scientifiques et où travaillent ceux qui souhaitent améliorer le quotidien de la vie de Rhode. Vous pourrez même y faire revenir à la vie vos fossiles !",
+    "/f26-arene-plante": "Seconde championne sur votre liste, la fabuleuse dresseuse de l'arène de Samaragd est là pour vous aider à progresser. Cependant, elle ne vous fera pas de cadeau, étant redoutable avec ses pokémons de type plante. Si vous souhaitez repartir avec le badge de Samaragd, il va falloir vous montrer à la hauteur.",
+    "/f19-arene-feu": "L'arène de type feu est la première de votre liste. Construite il y a bientôt deux ans, elle fut la première arène à s'implanter dans la région de Rhode, et son champion était tout trouvé. Natif de Pyrite, le trentenaire est un dresseur vaillant à qui la Station Service tenait à cœur, et il saura vous donner un match à la hauteur. Entraînez-vous bien !"
+  },
+  "lieux": {
+    "Pyrite": [
+      {
+        "nom": "Le Galopa Doré",
+        "genre": "Saloon",
+        "dit": "vieux saloon western des vieilles années de rhode. entièrement remis à neuf, il est devenu le lieu phare des soirées animées de la ville."
+      },
+      {
+        "nom": "Le Garage des Dunes",
+        "genre": "GARAGE MÉCANIQUE",
+        "dit": "c'est l'endroit le plus populaire en matière de réparations de véhicules motorisées. leur spécialité ? les voitures sportives, mais ils seront tout aussi habiles de leurs doigts pour s'occuper de votre petite citadine."
+      },
+      {
+        "nom": "Le Ronflex Resort",
+        "genre": "HOTEL",
+        "dit": "ronflex resort est une chaîne d'hôtel très connue à rhode. elle accueille nombreux voyageurs venus d'ailleurs. le prix des chambres varient selon le besoin ou l'envie. on y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
+      },
+      {
+        "nom": "Les Galeries Leuphorie",
+        "genre": "centre commercial",
+        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+      },
+      {
+        "nom": "La Mine de Pyrite",
+        "genre": "mine désaffectée",
+        "dit": "ancienne mine de Pyrite, désormais abandonnée et interdite au public. il arrive pourtant que de petits malins s’y aventurent malgré les rumeurs effroyables que l’on peut entendre à son sujet. la plus connue ;; cette mine serait hantée par un pokemon inconnu.. ou par les âmes d’anciens miniers qui auraient péris durant le dernier effondrement…"
+      },
+      {
+        "nom": "Le Métang Fumé",
+        "genre": "restaurant miteux",
+        "dit": "ancienne cantine ouvrière, la cuisine servie ici est généreuse et grasses. la carte propose plusieurs plats, laissant penser que tout ce qui est servi ici n'est pas si frais qu'on pourrait le prétendre. mais quand on veut manger sur le pouce ou qu'on n'a pas un gros budget, c'est l'endroit idéal pour se remplir la panse."
+      },
+      {
+        "nom": "Le Jackpot de Ténéfix",
+        "genre": "grand casino",
+        "dit": "célèbre à pyrite depuis bien des années. il avait fermé après l’arrestation de la team ombre et à récemment rouvert ses portes, racheté par une famille très connue de la région. désormais, les habitants peuvent reprendre de vieilles habitudes perdues … notamment celle de perdre quelques billets en jouant aux machines à sous.."
+      },
+      {
+        "nom": "La Station Pharamp",
+        "genre": "station électrique",
+        "dit": "cette station électrique produit l’électricité de toute la ville et d’une grande partie de la région. basée à quelques kilomètres de la ville, une navette propose d’y amener les habitants y travaillant à des heures différentes de la journée."
+      }
+    ],
+    "Tour Titanite": [
+      {
+        "nom": "Le Titanite Palace",
+        "genre": "hôtel de prestige",
+        "dit": "très connu à rhode, il s’agit d’un hôtel prestigieux, réservé à l’élite. il accueille les plus grandes célébrités de la région et se base sur plusieurs étages de la tour titanite et offre une qualité de services inimaginables ou chaque option ajoutée fait monter la note finale."
+      },
+      {
+        "nom": "La Tour Porygon",
+        "genre": "centre de recherches technologiques",
+        "dit": "basée sur le côté ouest, la tour porygon est un centre technologique immense où les employés sont liés aux plus grandes innovations technologiques et pokemon de la région. la sécurité a récemment été renforcée depuis que le potentiel retour de la team ombre a été évoqué."
+      },
+      {
+        "nom": "Le Kraknoix Gourmand",
+        "genre": "restaurant gastronomique",
+        "dit": "ce restaurant étoilé a récemment été ouvert par un célèbre cuisinier très tendance sur pokétok. il n’y a que deux menus proposés à la carte. l’un en trois temps, le second en cinq temps. difficile de faire la fine bouche, les mets que l’on peut y déguster sauront ravir toutes les papilles … même les plus rigides."
+      },
+      {
+        "nom": "L'Arceus Boulevard",
+        "genre": "galeries marchandes",
+        "dit": "ces petites galeries luxueuses appellent à la dérision. les prix sont exorbitants et même le petit café tout au bout de l'allée fera blêmir les plus petites fortunes de la tour titanite. une chose est sûre ; ce qui se vend ici vaut de l'argent et ne se revend pas facilement sur les brocantes de suerebe."
+      },
+      {
+        "nom": "La Source de Vie",
+        "genre": "centre de bien-être et sportif",
+        "dit": "il arrive parfois d'avoir besoin de souffler un peu. de s'éloigner des entraînements pokemon ou de son travail. le source de vie propose spa, massages, piscine intérieure et même salle de sport. plusieurs abonnements sont proposés, à la semaine, au mois, à l'année. les entrées journalières sont également vendues chaque jour à l'accueil. c'est l'un des lieux les plus prisés de toute la région."
+      },
+      {
+        "nom": "Le Noctali Sky Lounge",
+        "genre": "bar panoramique",
+        "dit": "implanté à l’avant dernier étage de la tour titanite, ce bar offre une vue imprenable sur les alentours. l’ambiance y est calme et raffinée. les cocktails servies ici sont travaillés des mois à l’avance et la carte proposée pour les collations est certainement bien trop raffinée pour un simple bar. musiques douces, décoration cosy avec des fauteuils flottants. il est agréable de s’y arrêter quand on en a les moyens."
+      },
+      {
+        "nom": "L'Arcade Motisma",
+        "genre": "espace jeux vidéos",
+        "dit": "cette salle de jeux vidéos et réalité virtuelle est très prisée par la nouvelle génération et les fans de nouveautés technologiques. on y retrouve parfois des évènements liés aux nouvelles sorties, mais également des championnats régionaux très prisés par les communautés internets."
+      },
+      {
+        "nom": "Le Palais des Cristaux",
+        "genre": "musée artistique",
+        "dit": "immense galerie d'art au sein même de la tour titanite. ouverte il y a moins d'un an et déjà très prisée par les amateurs d'arts. plusieurs conférences ont déjà eu lieu et à chaque changement de saison, de nouvelles ailes s'ouvrent pour inciter d'anciens visiteurs à venir découvrir les nouveautés."
+      }
+    ],
+    "Phenacit": [
+      {
+        "nom": "La Grande Oasis",
+        "genre": "lieu de détente",
+        "dit": "agrandit, entièrement réaménagée récemment, elle est devenue un lieu incontournable pour se ressourcer ou rencontrer de nouvelles personnes. petit bar sous les arbres, food-truck installé quasiment tous les jours jusqu’à la tombée de la nuit. la grande oasis est devenue un lieu de rassemblement, de joie et il n’est pas rare que de petits évènements festifs s’y déroulent."
+      },
+      {
+        "nom": "Le Jardin des Mirages",
+        "genre": "jardin botanique",
+        "dit": "immense jardin botanique où vivent toutes les espèces de la région et bien plus encore. c’est un lieu culte lorsque l’on passe par phenacit. le jardin aspire la paix. c’est un lieu calme et bien entretenu. l’entrée est gratuite pour les habitants de la ville. dans le cas contraire, les petits curieux devront payer la modique somme d’un simple pokédollar pour avoir le droit de visiter cette pépite de rhode."
+      },
+      {
+        "nom": "Les Galeries Leuphorie",
+        "genre": "centre commercial",
+        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+      },
+      {
+        "nom": "Le Musée de Rhode",
+        "genre": "musée historique",
+        "dit": "ce musée se consacre entièrement à l’histoire de la région ainsi qu’à la chute de la team ombre. récemment, il a été pris pour cible par des vauriens et des graffitis ont été faits à l’extérieur, sur tous les murs de l’immense bâtisse. la sécurité y a été renforcée, les entrées sont encore autorisées, mais les temps se font durs pour ce genre d’endroits. les rumeurs s’intensifient à cause de cela."
+      },
+      {
+        "nom": "Le Tropicoco",
+        "genre": "restaurant familial",
+        "dit": "restaurant les pieds dans l'eau, ludique et amusant, notamment pour les enfants. c’est un lieu familial, coloré, au milieu d’une jungle vivante. on y mange bien, toutes sortes de petits plats aux diverses couleurs. la carte ne change jamais, fidèle à ce qu’on attend de la ville de phenacit."
+      },
+      {
+        "nom": "Le Ranch Tiboudet",
+        "genre": "ranch équestre",
+        "dit": "vieux ranch ayant survécu toutes ces années. la famille qui gère cet endroit est originaire de rhode et c’est de père en fils que le ranch prospère. de génération en génération, le ranch tiboudet a su élever des pokémon équins et proposer des balades à nombreux touristes venus découvrir le désert de rhode. aujourd’hui, l’activité a bien repris et les demandes se bousculent."
+      },
+      {
+        "nom": "Le Bazar de Miaouss",
+        "genre": "marché hebdomadaire",
+        "dit": "marché qui a lieu tous les jeudis matins au centre de la ville. on y retrouve de tout. débarras, brocantanteurs de pacotille, éleveurs, pâtissiers, maraîchers. des fruits, des légumes, de la bonne viande et même du miel. il y en a pour tous les goûts."
+      },
+      {
+        "nom": "Le Ronflex Resort",
+        "genre": "hôtel",
+        "dit": "ronflex resort est une chaîne d'hôtel très connue à rhode. elle accueille nombreux voyageurs venus d'ailleurs. le prix des chambres varient selon le besoin ou l'envie. on y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
+      }
+    ],
+    "Suerebe": [
+      {
+        "nom": "L’herboristerie",
+        "genre": "boutique spécialisée",
+        "dit": "elle est là depuis le tout début de rhode. unique dans le coin, elle vend nombreuses herbes médicinales et mélanges étranges aux effets divers et variés. les prix ne sont jamais les mêmes, sûrement dépendent-ils de chaque client, de chaque demande spécifique. en tout cas, une chose est sûre, quoi que vous cherchiez .. vous le trouverez ici."
+      },
+      {
+        "nom": "Le Studio TV",
+        "genre": "studio tv, plateau de tournages",
+        "dit": "c’est là que sont tournées presque toutes les émissions de la région. il n’est pas rare de voir des célébrités traîner dans le coin après une interview ou un podcast. la sécurité tourne énormément. il faut avouer que les médias ne sont pas toujours appréciés du grand public."
+      },
+      {
+        "nom": "La Projection Spectrum",
+        "genre": "cinéma plein air",
+        "dit": "spot très connu où sont projetés des films sur grand écran, très prisé par la jeunesse de suerebe. il faut admettre une chose ; leur popcorn est à couper le souffle. ils se situent loin des points de dépôt de la navette, mais le bouche à oreille a fait son travail pour le faire connaître."
+      },
+      {
+        "nom": "Les Bains de Charmina",
+        "genre": "bains thermaux",
+        "dit": "ils sont alimentés par les conduites d’eau chaude de la ville. c’est un endroit assez prisé à suerebe lorsque l’on veut se détendre et profiter d’un moment loin des bas quartiers. à l’écart du centre même de la ville souterraine, on dirait presque un lieu imaginaire."
+      },
+      {
+        "nom": "Le Bouillon Noir",
+        "genre": "restaurant",
+        "dit": "âmes égarées, passants étranges ou simples fidèles à ce restaurant ; tous se retrouvent en ce lieu avec une seule idée en tête. profiter du repas chaud servi sans se plaindre. le bouillon noir, c’est le restaurant idéal pour glaner quelques rumeurs, à condition d’être capable de tenir sa langue et de ne pas trop se faire remarquer. la spécialité de la carte ? une tourte chaude qui semble faire fureur même si personne n’a eu vent de l’ingrédient secret de la recette."
+      },
+      {
+        "nom": "La Soupape",
+        "genre": "hôtel",
+        "dit": "ancien hôtel miteux se trouvant au fond d’un cul de sac. les néons rouges vieillissants clignotent. une légère odeur d’huiles de mécanique se fait sentir dès qu’on passe le seuil de la porte. le prix d’une chambre est plus qu’accessible, mais il ne faut pas venir ici en pensant bien dormir. entre les rats et les matelas troués, ce n’est clairement pas l’endroit rêvé."
+      },
+      {
+        "nom": "Le Purgatoire",
+        "genre": "discothèque & sous-sol illégal",
+        "dit": "lieu de fêtes peu éclairé où la sélection se fait dès l’entrée. pas besoin de venir vêtu d’un joli costume ou d’une robe à paillette. ici, plus tu fais misérable, plus t’as de chances de passer. la musique que l’on passe ici est tendance - aussi étrange cela puisse paraître. et au sous-sol se cache le véritable purgatoire. combats pokemon illégaux font rages, gérés par cesare santini, connu sous le pseudonyme de rocco."
+      },
+      {
+        "nom": "Le Smogogo",
+        "genre": "bar",
+        "dit": "bar enfumé, repaire officieux du clan de la nuit. l’ambiance est industrielle, sombre et nombreux néons rouges et verts alimentent l’endroit en lumière. il arrive très souvent que le logo extérieur saute et que cela plonge les alentours du bar dans le noir. endroit malfamé, pas fait pour les faibles d’esprit."
+      }
+    ],
+    "Port-Amarée": [
+      {
+        "nom": "Le Club Krabby",
+        "genre": "Bar",
+        "dit": "ancien bar de marins remis à neuf il y a trois ans. le nouveau propriétaire à gardé la décoration d’antan, mais il faut admettre qu’il paraît bien mieux entretenu qu’autrefois. nombreux clients poussent la porte de cet endroit dans l’espoir de siroter une bonne bière, parce que oui, juste à côté du club krabby, on retrouve la célèbre brasseur qui fournit plusieurs bars de la région."
+      },
+      {
+        "nom": "Le Phare",
+        "genre": "grand phare touristique",
+        "dit": "situé tout au nord de la ville, le phare est très prisée des passants et des habitants désireux de profiter d’une vue dégagée sur les alentours. l’ascenseur qui mène au dernier étage fonctionne presque toujours, quelques malchanceux doivent pourtant parfois utiliser les escaliers pour monter ou descendre."
+      },
+      {
+        "nom": "Le Vieux Chalutier",
+        "genre": "restaurant spécialisé",
+        "dit": "restaurant de fruits de mers et de poissons très célèbre. tout le monde en parle - ou presque. nombreux marins viennent y vendent leurs pêches du jour à des prix intéressants. ici, au moins, vous êtes sûrs de consommer quelque chose de local et de frais ! et il paraît que leurs pâtes aux fruits de mer sont délicieuses."
+      },
+      {
+        "nom": "Les Galeries Leuphorie",
+        "genre": "centre commercial",
+        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+      },
+      {
+        "nom": "L'Odyssée Bleue",
+        "genre": "grand aquarium",
+        "dit": "aquarium répertoriant toutes les créatures aquatiques vivant à rhode. on peut également y retrouver des espèces venues d’autres régions, ce qui attire parfois des passants curieux désireux de voir des pokemon qu’ils n’ont encore jamais vu de leurs propres yeux."
+      },
+      {
+        "nom": "Le Jetée Des Retrouvailles",
+        "genre": "balade populaire",
+        "dit": "splendide longue jetée où les passants aiment se retrouver pour se balader et observer les nombreux bateaux prenant le large. paraît-il qu’il y a un petit passage secret menant à une grotte qui n’est accessible qu’à marée basse. attention à ne pas vous faire avoir par cette dernière. il serait dommage de rester coincé dans un tel endroit."
+      },
+      {
+        "nom": "L'Anse Dorée",
+        "genre": "plage de sable fin",
+        "dit": "célèbre plage pour son sable dorée et ses nombreux coquillages. elle est un lieu prisée lorsque le temps permet de se baigner sans prendre le risque de tomber malade. au loin, on peut même appercevoir le rocher lockhlass, une formation rocheuse ayant pris la forme du fameux pokemon avec le temps. ou peut-être est-ce un artiste qui l’a crée et n’a jamais osé l’avouer ?"
+      },
+      {
+        "nom": "L'Auberge Du P'tit Matelos",
+        "genre": "auberge ancienne",
+        "dit": "fidèle à ce dont on peut se souvenir, cette auberge chaleureuse permet de se ressourcer près de l'eau et de se reposer sans avoir peur des bruits citadins incessants. chaque fenêtre de chambre offre une jolie vue sur la jetée puisqu'elle se situe à cheval sur une falaise pentue."
+      }
+    ],
+    "Samaragd": [
+      {
+        "nom": "L'Atelier Des Poké Balls",
+        "genre": "Saloon",
+        "dit": "artisan spécialisé dans la réparation et la personnalisation des poké balls en tout genre. plutôt connu à rhode, il lui arrive même de faire des envoies pour d’autres régions lorsqu’on lui fait des commandes spéciales. en règle générale, cet artisan travaille avec nombreux matériaux naturels, ce qui plaît grandement au public."
+      },
+      {
+        "nom": "La Table Des Baies",
+        "genre": "restaurant fleuri",
+        "dit": "restaurant convivial avec une immense terrasse et même une petite fontaine en son centre. c’est un endroit coloré  à l’ambiance chaleureuse qui vous donnera sûrement envie de revenir. tables en fer forgé, les légumes qu’on vous proposera à la carte seront tous ceux récoltés dans les alentours de la ville."
+      },
+      {
+        "nom": "Le Ronflex Resort",
+        "genre": "HOTEL",
+        "dit": "ronflex resort est une chaîne d'hôtel très connue à rhode. elle accueille nombreux voyageurs venus d'ailleurs. le prix des chambres varient selon le besoin ou l'envie. on y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
+      },
+      {
+        "nom": "Les Galeries Leuphorie",
+        "genre": "centre commercial",
+        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+      },
+      {
+        "nom": "Le Refuge De Lugia",
+        "genre": "refuge pokémon",
+        "dit": "refuge ayant ouvert ses portes peu avant la chute de la team ombre. toujours présent pour aider et prendre soin des pokemon abandonnés ou blessés. il arrive parfois que ce refuge propose à l’adoption des créatures jugées aptes à retourner à la vie aux côtés des humains, mais ces cas sont rares. toutes les personnes que vous pourrez voir oeuvrer en ces lieux sont bénévoles, en dehors de la présidente de l’association."
+      },
+      {
+        "nom": "Le Théâtre Des Emeraudes",
+        "genre": "théâtre populaire",
+        "dit": "vieux théâtres à l’architecture hors du commun ouvre toujours ses deux salles de spectacles pour des représentations, des concerts et même parfois des concours de coordination pokemon. il n’est pas rare de voir les touristes s’amasser dans la ville lorsqu’une célébrité chantante bloque une date pour un concert dans ce lieu magique."
+      },
+      {
+        "nom": "Le Pain Doré",
+        "genre": "boulangerie-pâtisserie",
+        "dit": "elle a été rendue célèbre grâce aux nombreuses vidéos postées sur pokétok par son propriétaire. il faut dire que son physique avantageux a d’abord attiré les p’tits dames avant que tous ne se rendent réellement compte de son talent pour la nourriture. désormais, le pain doré est une boutique incontournable de samaragd."
+      },
+      {
+        "nom": "Le Pont Des Amours",
+        "genre": "pont animé",
+        "dit": "particulièrement prisé par la nouvelle génération, ce petit pont au milieu d’un étang dans le parc de la ville est souvent pris d’assaut lors de la fête des amours. on peut y voir nombreux rubans accrochés, nouvelle tradition depuis quelques années. le pont des amours offre l’espoir d’une relation éternelle, capable de résister à toutes les tempêtes."
+      }
+    ]
+  }
+}

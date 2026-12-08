@@ -74,7 +74,11 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
 {
   const p = await monter(zonesHtml, 760);
   const vu = await p.evaluate(() => {
-    const lieux = [...document.querySelectorAll(".wm-lieu")];
+    //  DEUX COMPOSANTS DEPUIS LE 8 DÉCEMBRE : les villes sont des
+    //  `.wm-zonerp` (carte, tags, infobulles), le reste est resté en
+    //  `.wm-lieu`. Le compte additionne les deux, sinon ce test ne
+    //  voit plus que les vingt et une entrées qui n'ont pas bougé.
+    const lieux = [...document.querySelectorAll(".wm-lieu, .wm-zonerp")];
     return {
       lieux: lieux.length,
       //  CHAQUE DESCRIPTION EST REPLIÉE AU DÉPART. Quarante
@@ -106,16 +110,25 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
           !(d.parentElement ?? {}).classList
             ?.contains("wm-lieu__titre")
         ).length,
-      //  LE NOM D'UNE ZONE ET SON LIEN SUR LA MÊME LIGNE, lien à droite.
+      //  LE NOM D'UNE ZONE ET SON BOUTON SUR LA MÊME LIGNE, bouton à
+      //  droite. Depuis le 8 décembre c'est le même `.wm-zonerp__entrer`
+      //  que les villes : « Aller — Forêt Marécageuse » répétait le nom
+      //  écrit trois centimètres à gauche, dix-sept fois.
       zoneSurUneLigne: (() => {
         const z = document.querySelector(".wm-lieu--zone");
         if (z === null) return null;
         const n = z.querySelector(".wm-lieu__titre");
-        const l = z.querySelector(":scope > .wm-lieu__lien");
+        const l = z.querySelector(":scope > .wm-zonerp__entrer");
         if (n === null || l === null) return null;
         const a = n.getBoundingClientRect(), b = l.getBoundingClientRect();
         return Math.abs(a.top - b.top) < 12 && b.left > a.right;
       })(),
+      //  LE BOUTON DIT OÙ IL MÈNE À QUI NE VOIT PAS LA PAGE. Dix-sept
+      //  « Entrer » de suite dans un lecteur d'écran ne distinguent
+      //  rien : c'est `aria-label` qui porte le nom.
+      entrersSansNom: [...document.querySelectorAll(".wm-zonerp__entrer")]
+        .filter((x) => !(x.getAttribute("aria-label") ?? "").includes("—"))
+        .length,
       deborde: document.documentElement.scrollWidth > innerWidth + 1,
       aReecrire: (document.body.textContent.match(/⟨/g) ?? []).length,
     };
@@ -139,6 +152,8 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
     vu.zoneSurUneLigne === true,
     `${vu.zoneSurUneLigne}`,
   );
+  dire("chaque bouton Entrer dit où il mène", vu.entrersSansNom === 0,
+    `${vu.entrersSansNom} muets`);
   dire("rien ne déborde de la colonne", !vu.deborde);
   dire("un seul passage attend son texte", vu.aReecrire === 1, `${vu.aReecrire}`);
 
@@ -163,24 +178,163 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
   await p.close();
 }
 
+// ── LES VILLES : TAGS, INFOBULLES, UN SEUL LIEN ─────────────────────
+//
+//  « améliore la hiérarchie. Affiche les forums en bouton tag. Et les
+//  lieux en petits tags simples. Tu utilises le même lien pour
+//  renvoyer vers la liste des lieux et commerces. 1 seule fois est
+//  suffisant. Pour chaque ville, chaque sous-lieu, chaque sous-forum :
+//  une infobulle avec la description du lieu. » — 8 décembre 2026.
+console.log("\n── les villes : tags et infobulles ──");
+{
+  const p = await monter(zonesHtml, 760);
+  const dits = JSON.parse(lire("data/descriptions-lieux.json"));
+  const combienDeLieux = Object.values(dits.lieux)
+    .reduce((n, x) => n + x.length, 0);
+  const vu = await p.evaluate(() => {
+    const villes = [...document.querySelectorAll(".wm-zonerp")];
+    const r = (e) => e.getBoundingClientRect();
+    return {
+      villes: villes.length,
+      forums: document.querySelectorAll(".wm-zonerp__tag--forum").length,
+      lieux: document.querySelectorAll(".wm-zonerp__tag--lieu").length,
+      bulles: document.querySelectorAll(".wm-zonerp__bulle").length,
+      //  ── LE LIEN DU SUJET, UNE FOIS PAR VILLE ──────────────────
+      //  Il était sous chacun des huit lieux : soixante-quatre liens
+      //  pour six adresses. Ce test compte les liens vers un sujet
+      //  `liste-des-commerces` dans TOUT le message.
+      liensDuSujet: [...document.querySelectorAll("a")]
+        .filter((a) => /liste-des-commerces/.test(a.getAttribute("href") ?? ""))
+        .length,
+      //  ── UN LIEU N'EST PAS UN LIEN ─────────────────────────────
+      //  « Et les lieux en petits tags simples » : plus de `<a>`, donc
+      //  plus de huit clics qui mènent tous au même endroit.
+      lieuxCliquables: [...document.querySelectorAll(".wm-zonerp__tag--lieu")]
+        .filter((x) => x.closest("a") !== null).length,
+      //  ── TROIS TAILLES, TROIS NIVEAUX ──────────────────────────
+      //  « améliore la hiérarchie » : le nom de la ville doit être
+      //  plus gros que le bouton de forum, lui-même pas plus petit
+      //  que l'étiquette de lieu. Avant, les trois étaient au même
+      //  corps et de la même couleur de lien.
+      tailles: (() => {
+        const px = (s) => {
+          const e = document.querySelector(s);
+          return e === null ? null : parseFloat(getComputedStyle(e).fontSize);
+        };
+        return {
+          ville: px(".wm-zonerp__nom"),
+          forum: px(".wm-zonerp__tag--forum"),
+          lieu: px(".wm-zonerp__tag--lieu"),
+        };
+      })(),
+      //  ── LA BULLE EST CACHÉE, PUIS S'OUVRE ─────────────────────
+      bulleCachee: (() => {
+        const b = document.querySelector(".wm-zonerp__bulle");
+        return b !== null && getComputedStyle(b).visibility === "hidden";
+      })(),
+      //  ── ET ELLE NE DÉBORDE PAS ────────────────────────────────
+      //  Mesurée sur TOUTES les bulles, rendues visibles le temps du
+      //  test : c'est la dernière d'une rangée qui sortirait du
+      //  message, pas la première.
+      bulleDeborde: (() => {
+        const ok = [];
+        document.querySelectorAll(".wm-zonerp__bulle").forEach((b) => {
+          b.style.visibility = "visible";
+          const z = r(b.closest(".wm-zonerp"));
+          const x = r(b);
+          ok.push(x.left >= z.left - 1 && x.right <= z.right + 1);
+          b.style.visibility = "";
+        });
+        return ok.filter((x) => !x).length;
+      })(),
+      //  ── CE QUI PORTE UNE BULLE EST ATTEIGNABLE AU CLAVIER ─────
+      //  Un lieu est un `span` : sans `tabindex`, sa description
+      //  n'existe qu'à la souris, donc pas du tout sur un téléphone.
+      bullesSansFocus: [...document.querySelectorAll(".wm-zonerp__bulle")]
+        .filter((b) => {
+          const h = b.parentElement;
+          return h.tagName !== "A" && !h.hasAttribute("tabindex");
+        }).length,
+    };
+  });
+  dire("les huit villes sont des cartes", vu.villes === 8, `${vu.villes}`);
+  dire("les 16 sous-forums sont des boutons", vu.forums === 16, `${vu.forums}`);
+  dire(
+    `les ${combienDeLieux} lieux sont des tags`,
+    vu.lieux === combienDeLieux,
+    `${vu.lieux}`,
+  );
+  dire("et aucun n'est cliquable", vu.lieuxCliquables === 0, `${vu.lieuxCliquables}`);
+  dire(
+    "le lien du sujet ne sert qu'une fois par ville",
+    vu.liensDuSujet === 6,
+    `${vu.liensDuSujet} liens`,
+  );
+  //  LES VILLES + LES SOUS-FORUMS DÉCRITS + LES LIEUX. « Le Marché de
+  //  Rhode » n'a pas de description sur le forum : il sort sans bulle,
+  //  et c'est voulu — on n'en écrit pas une à sa place.
+  dire(
+    "chaque lieu décrit a sa bulle",
+    vu.bulles === 8 + Object.keys(dits.forums).length + combienDeLieux,
+    `${vu.bulles}`,
+  );
+  dire("les trois niveaux n'ont pas la même taille",
+    vu.tailles.ville > vu.tailles.forum && vu.tailles.forum >= vu.tailles.lieu,
+    `${vu.tailles.ville} / ${vu.tailles.forum} / ${vu.tailles.lieu}`);
+  dire("la bulle est cachée au départ", vu.bulleCachee === true);
+  dire("aucune bulle ne déborde de sa carte", vu.bulleDeborde === 0,
+    `${vu.bulleDeborde} débordent`);
+  dire("et toutes s'ouvrent au clavier", vu.bullesSansFocus === 0,
+    `${vu.bullesSansFocus} sans focus`);
+
+  //  ── ELLE S'OUVRE VRAIMENT ───────────────────────────────────────
+  //  Les mesures ci-dessus lisent le CSS au repos. Celle-ci survole
+  //  pour de bon : une règle `:hover` mal écrite passe tous les tests
+  //  d'état et ne montre jamais rien.
+  const premier = p.locator(".wm-zonerp__tag--lieu").first();
+  await premier.hover();
+  const ouverte = await p.evaluate(() => {
+    const b = document.querySelector(".wm-zonerp__tag--lieu .wm-zonerp__bulle");
+    return b !== null && getComputedStyle(b).visibility === "visible";
+  });
+  dire("survoler un lieu ouvre sa description", ouverte === true);
+  await p.close();
+}
+
 console.log("\n── les zones sur un téléphone ──");
 {
   const p = await monter(zonesHtml, 390);
   const petit = await p.evaluate(() => {
     const z = document.querySelector(".wm-lieu--zone");
     const n = z.querySelector(".wm-lieu__titre");
-    const l = z.querySelector(":scope > .wm-lieu__lien");
+    const l = z.querySelector(":scope > .wm-zonerp__entrer");
     const a = n.getBoundingClientRect(), b = l.getBoundingClientRect();
     return {
       deborde: document.documentElement.scrollWidth > innerWidth + 1,
-      //  À 390, DEUX COLONNES NE TIENNENT PAS : « Aller — Lande
-      //  Broussailleuse » prendrait toute la largeur et ne laisserait
-      //  rien au nom. Le lien repasse dessous.
+      //  À 390, DEUX COLONNES NE TIENNENT PAS : le nom d'une zone
+      //  prend déjà presque toute la largeur. Le bouton repasse
+      //  dessous.
       lienDessous: b.top > a.bottom - 2 && Math.round(b.left) <= Math.round(a.left) + 1,
+      //  LES CARTES DE VILLE TIENNENT AUSSI : leurs bulles sont
+      //  tendues d'un bord à l'autre de la carte, et une carte de
+      //  390 moins les marges est ce qu'il y a de plus étroit.
+      bulleDeborde: (() => {
+        let n = 0;
+        document.querySelectorAll(".wm-zonerp__bulle").forEach((x) => {
+          x.style.visibility = "visible";
+          const c = x.closest(".wm-zonerp").getBoundingClientRect();
+          const r = x.getBoundingClientRect();
+          if (r.left < c.left - 1 || r.right > c.right + 1) n += 1;
+          x.style.visibility = "";
+        });
+        return n;
+      })(),
     };
   });
   dire("à 390, rien ne déborde", !petit.deborde);
-  dire("et le lien repasse sous le nom", petit.lienDessous === true);
+  dire("et le bouton repasse sous le nom", petit.lienDessous === true);
+  dire("aucune bulle ne déborde non plus", petit.bulleDeborde === 0,
+    `${petit.bulleDeborde}`);
   await p.close();
 }
 
