@@ -4503,3 +4503,190 @@
 #modernbb .wm-pension .wm-renvoi {
   margin-top: var(--wm-espace-14, 14px);
 }
+
+/* ── 27 · UN LIEU DANS LA LISTE DES ZONES RP ────────────────────────
+
+   t1032, 8 décembre 2026. Huit villes, dix-sept zones, la Ligue et
+   trois zones spéciales : une quarantaine d'entrées dans un seul
+   message.
+
+   LA DESCRIPTION EST CACHÉE, OUVRABLE — « avec description cachée
+   ouvrable » revient sept fois dans sa demande. Un `<details>`, donc
+   SANS JAVASCRIPT : le sujet tient dans un message cité, dans une
+   prévisualisation, et le jour où les scripts du forum cassent.
+
+   Quarante descriptions dépliées feraient un sujet qu'on ne parcourt
+   plus ; repliées, la liste se lit d'un coup d'œil et chacun ouvre ce
+   qui l'intéresse. */
+
+#modernbb .wm-lieu {
+  padding: var(--wm-espace-12, 12px) 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-lieu:last-child {
+  border-bottom: 0;
+}
+
+#modernbb .wm-lieu__titre {
+  margin: 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-lieu__nom,
+#modernbb .wm-lieu__plie > summary {
+  color: var(--wm-encre, #2e2018);
+}
+
+/*  LE RÉSUMÉ PORTE LE NOM DU LIEU, pas le mot « description » : dix-
+    sept lignes « Description » les unes sous les autres ne disent
+    rien de ce qu'on va ouvrir. Le curseur et le marqueur suffisent à
+    annoncer que ça s'ouvre. */
+#modernbb .wm-lieu__plie > summary {
+  /*  `font: inherit` EXPLICITEMENT. Les navigateurs posent leur
+      propre police sur `summary`, qui ne prend donc pas celle de
+      `.wm-lieu__titre` : les noms de villes sortaient en serif et
+      ceux des zones en sans-serif, dans la même liste. Vu sur la
+      photographie du harnais, le 8 décembre. */
+  cursor: pointer;
+  font: inherit;
+  list-style-position: inside;
+}
+
+#modernbb .wm-lieu__plie > summary:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-lieu__dit {
+  display: block;
+  margin-top: var(--wm-espace-6, 6px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LA RANGÉE DES FORUMS ET DES LIEUX. Port-Amarée en a trois, Pyrite
+    huit lieux : sans `wrap`, la rangée déborde et pousse la page. */
+#modernbb .wm-lieu__rang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  align-items: baseline;
+  margin: var(--wm-espace-8, 8px) 0 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-lieu__rang > span:first-child {
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-lieu__lien {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  CE QUI N'A PAS D'ADRESSE RESTE DU TEXTE. « Actuellement, la zone
+    n'est pas accessible. (donc il n'y a pas de lien) » : un `<a>`
+    vide recharge la page et ne dit rien. */
+#modernbb .wm-lieu__sans {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+/*  LES FAITS ET LE LIEN SUR LA MÊME LIGNE QUE LE RESTE. Dix-sept
+    zones à quatre lignes chacune faisaient 2 500 px de liste : on la
+    parcourait au lieu de la lire. Le nom, le niveau, le statut et le
+    lien tiennent sur deux lignes au lieu de quatre.
+
+    LA GRILLE PLUTÔT QU'UN FLEX : le lien doit se poser à DROITE,
+    aligné d'une entrée à l'autre, et un flex le collerait aux
+    étiquettes à longueur variable. */
+/*  LES TROIS CELLULES SONT POSÉES À LA MAIN. Laisser le placement
+    automatique décider envoyait le lien sur une ligne à lui, au-dessus
+    du nom : une position explicite de ligne sur un seul des trois
+    enfants suffit à dérégler le curseur. */
+#modernbb .wm-lieu--zone {
+  display: grid;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  grid-template-columns: 1fr auto;
+  align-items: first baseline;
+}
+
+#modernbb .wm-lieu--zone > .wm-lieu__titre {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+#modernbb .wm-lieu--zone > .wm-lieu__lien,
+#modernbb .wm-lieu--zone > .wm-lieu__sans {
+  grid-column: 2;
+  grid-row: 1;
+  margin-top: 0;
+  text-align: right;
+}
+
+#modernbb .wm-lieu--zone > .wm-lieu__faits {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/*  LA DESCRIPTION OUVERTE PREND TOUTE LA LARGEUR, sous les deux
+    colonnes : la serrer dans la première en ferait une colonne de
+    quarante caractères. */
+
+
+#modernbb .wm-lieu__faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  margin: var(--wm-espace-6, 6px) 0 0;
+}
+
+#modernbb .wm-lieu--zone .wm-lieu__faits {
+  margin-top: 0;
+}
+
+/*  SOUS 560 PX, LE LIEN REPASSE SOUS LE NOM : deux colonnes dont la
+    seconde porte « Aller — Lande Broussailleuse » ne laissent rien à
+    la première. */
+@media (max-width: 560px) {
+  #modernbb .wm-lieu--zone {
+    grid-template-columns: 1fr;
+  }
+
+  #modernbb .wm-lieu--zone > .wm-lieu__lien,
+  #modernbb .wm-lieu--zone > .wm-lieu__sans {
+    grid-column: 1;
+    grid-row: 3;
+    text-align: left;
+  }
+}
+
+#modernbb .wm-lieu__fait {
+  display: inline-block;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-lieu > .wm-lieu__lien,
+#modernbb .wm-lieu > .wm-lieu__sans {
+  display: inline-block;
+  margin-top: var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-lieu > .wm-lieu__dit {
+  margin-top: var(--wm-espace-6, 6px);
+}

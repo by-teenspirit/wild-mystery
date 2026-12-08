@@ -52,8 +52,10 @@ const nav = await ouvrirChromium(chromium);
 async function monter(corps, large) {
   const p = await nav.newPage({ viewport: { width: large, height: 1200 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
-  await p.route("**/*", (r) =>
-    r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE(corps) }));
+  await p.route(
+    "**/*",
+    (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE(corps) }),
+  );
   await p.goto("https://exemple.test/t1032-liste-des-zones-rp");
   await p.waitForTimeout(120);
   return p;
@@ -61,59 +63,155 @@ async function monter(corps, large) {
 
 // ── LES ZONES ───────────────────────────────────────────────────────
 const zonesHtml = lire("templates/liste-des-zones-rp.a-coller.min.html");
-const donnees = JSON.parse(lire("data/zones.json"));
-const combienDeZones = (donnees.zones ?? donnees).length;
+const releveDesLieux = JSON.parse(lire("data/lieux-rp.json"));
+//  LE COMPTE VIENT DES DONNÉES, PAS D'UN NOMBRE ÉCRIT ICI : ajouter
+//  une zone dans `lieux-rp.json` doit suffire, sans toucher au harnais.
+const combienDEntrees = releveDesLieux.villes.length +
+  Object.keys(releveDesLieux.zones).length + 1 +
+  releveDesLieux.speciales.length;
 
 console.log("\n── la liste des zones, dans un sujet de 760 ──");
 {
   const p = await monter(zonesHtml, 760);
   const vu = await p.evaluate(() => {
-    const blocs = [...document.querySelectorAll(".wm-annonce__bloc")];
+    const lieux = [...document.querySelectorAll(".wm-lieu")];
     return {
-      blocs: blocs.length,
-      //  CHAQUE BLOC PORTE SON LIEN : un index dont une entrée n'est
-      //  pas cliquable est une entrée qu'on recopie à la main.
-      liens: blocs.filter((b) => b.querySelector("a.wm-renvoi") !== null).length,
-      //  ET LE LIEN EST SOUS LA DESCRIPTION, pas au-dessus : on lit ce
-      //  qu'est le lieu, puis on y va.
-      ordreTenu: blocs.every((b) => {
-        const d = b.querySelector(".wm-annonce__texte");
-        const a = b.querySelector("a.wm-renvoi");
-        if (d === null || a === null) return true;
-        return d.getBoundingClientRect().bottom <= a.getBoundingClientRect().top + 1;
-      }),
+      lieux: lieux.length,
+      //  CHAQUE DESCRIPTION EST REPLIÉE AU DÉPART. Quarante
+      //  descriptions dépliées font un sujet qu'on ne parcourt plus,
+      //  et c'est l'inverse de ce qu'il est censé servir.
+      toutesFermees: [...document.querySelectorAll(".wm-lieu__plie")]
+        .every((d) => !d.open),
+      pliables: document.querySelectorAll(".wm-lieu__plie").length,
+      //  CE QUI N'A PAS D'ADRESSE N'EST PAS UN LIEN : la Brèche
+      //  interdimensionnelle n'est pas accessible, et un `<a>` mort
+      //  recharge la page sans rien dire.
+      brecheSansLien: (() => {
+        const n = [...document.querySelectorAll(".wm-lieu__sans")]
+          .find((x) => /Brèche/.test(x.textContent ?? ""));
+        return n !== undefined && n.closest("a") === null;
+      })(),
+      //  AUCUN LIEN MORT NULLE PART.
+      liensVides: [...document.querySelectorAll("a")]
+        .filter((a) => {
+          const h = a.getAttribute("href") ?? "";
+          return h === "" || h === "#" || h === "null" || h === "undefined";
+        }).length,
+      //  LE DÉPLIANT EST DANS SON TITRE. Un `details` écrit à
+      //  l'intérieur d'un `p` en sort : le parseur ferme le `p` avant
+      //  lui. Le titre devenait vide et le dépliant se posait seul dans
+      //  la grille, sous le lien, et rien ici ne le voyait.
+      pliablesHorsTitre: [...document.querySelectorAll(".wm-lieu__plie")]
+        .filter((d) =>
+          !(d.parentElement ?? {}).classList
+            ?.contains("wm-lieu__titre")
+        ).length,
+      //  LE NOM D'UNE ZONE ET SON LIEN SUR LA MÊME LIGNE, lien à droite.
+      zoneSurUneLigne: (() => {
+        const z = document.querySelector(".wm-lieu--zone");
+        if (z === null) return null;
+        const n = z.querySelector(".wm-lieu__titre");
+        const l = z.querySelector(":scope > .wm-lieu__lien");
+        if (n === null || l === null) return null;
+        const a = n.getBoundingClientRect(), b = l.getBoundingClientRect();
+        return Math.abs(a.top - b.top) < 12 && b.left > a.right;
+      })(),
       deborde: document.documentElement.scrollWidth > innerWidth + 1,
-      //  LES PASSAGES ⟨À RÉÉCRIRE⟩ SE VOIENT. Ils doivent sauter aux
-      //  yeux dans le rendu, pas seulement dans la source : c'est ce
-      //  qui empêche d'en coller un sans s'en apercevoir.
       aReecrire: (document.body.textContent.match(/⟨/g) ?? []).length,
     };
   });
-  dire("les dix-sept zones sont là", vu.blocs === combienDeZones,
-    `${vu.blocs} blocs pour ${combienDeZones} zones dans data/zones.json`);
-  dire("chacune a son lien", vu.liens === vu.blocs, `${vu.liens} / ${vu.blocs}`);
-  dire("le lien vient après la description", vu.ordreTenu === true);
+  //  LES VILLES + LES ZONES + LA LIGUE + LES SPÉCIALES.
+  dire(`les ${combienDEntrees} entrées sont là`, vu.lieux === combienDEntrees, `${vu.lieux}`);
+  dire(
+    "les descriptions sont repliées au départ",
+    vu.toutesFermees === true && vu.pliables >= 17,
+    `${vu.pliables} pliables`,
+  );
+  dire("la Brèche n'a pas de lien", vu.brecheSansLien === true);
+  dire("et il n'y a aucun lien mort", vu.liensVides === 0, `${vu.liensVides}`);
+  dire(
+    "chaque dépliant est dans son titre",
+    vu.pliablesHorsTitre === 0,
+    `${vu.pliablesHorsTitre} dehors`,
+  );
+  dire(
+    "le nom d'une zone et son lien tiennent sur une ligne",
+    vu.zoneSurUneLigne === true,
+    `${vu.zoneSurUneLigne}`,
+  );
   dire("rien ne déborde de la colonne", !vu.deborde);
   dire("un seul passage attend son texte", vu.aReecrire === 1, `${vu.aReecrire}`);
+
+  //  ── ON EN OUVRE UNE ───────────────────────────────────────────
+  await p.click(".wm-lieu__plie > summary");
+  await p.waitForTimeout(80);
+  const apres = await p.evaluate(() => {
+    const d = document.querySelector(".wm-lieu__plie");
+    const dit = d.querySelector(".wm-lieu__dit");
+    return {
+      ouvert: d.open,
+      visible: dit !== null && dit.getBoundingClientRect().height > 0,
+      //  UNE SEULE S'OUVRE : elles sont indépendantes, pas en
+      //  accordéon — on compare deux zones en les ouvrant toutes
+      //  les deux.
+      combienOuvertes: [...document.querySelectorAll(".wm-lieu__plie")]
+        .filter((x) => x.open).length,
+    };
+  });
+  dire("cliquer un nom ouvre sa description", apres.ouvert === true && apres.visible === true);
+  dire("et n'en ferme aucune autre", apres.combienOuvertes === 1, `${apres.combienOuvertes}`);
   await p.close();
 }
 
-console.log("\n── à 390 de large ──");
+console.log("\n── les zones sur un téléphone ──");
 {
   const p = await monter(zonesHtml, 390);
-  const vu = await p.evaluate(() => ({
-    deborde: document.documentElement.scrollWidth > innerWidth + 1,
-    //  UNE SEULE COLONNE SUR UN TÉLÉPHONE : deux blocs côte à côte
-    //  dans 358 px donnent deux colonnes de six mots.
-    memeGauche: (() => {
-      const b = [...document.querySelectorAll(".wm-annonce__bloc")].slice(0, 2);
-      if (b.length < 2) return null;
-      return Math.round(b[0].getBoundingClientRect().left) ===
-        Math.round(b[1].getBoundingClientRect().left);
-    })(),
-  }));
-  dire("rien ne déborde", !vu.deborde);
-  dire("les blocs passent en une colonne", vu.memeGauche === true);
+  const petit = await p.evaluate(() => {
+    const z = document.querySelector(".wm-lieu--zone");
+    const n = z.querySelector(".wm-lieu__titre");
+    const l = z.querySelector(":scope > .wm-lieu__lien");
+    const a = n.getBoundingClientRect(), b = l.getBoundingClientRect();
+    return {
+      deborde: document.documentElement.scrollWidth > innerWidth + 1,
+      //  À 390, DEUX COLONNES NE TIENNENT PAS : « Aller — Lande
+      //  Broussailleuse » prendrait toute la largeur et ne laisserait
+      //  rien au nom. Le lien repasse dessous.
+      lienDessous: b.top > a.bottom - 2 && Math.round(b.left) <= Math.round(a.left) + 1,
+    };
+  });
+  dire("à 390, rien ne déborde", !petit.deborde);
+  dire("et le lien repasse sous le nom", petit.lienDessous === true);
+  await p.close();
+}
+
+console.log("\n── les adresses sont celles du forum ──");
+{
+  const p = await monter(zonesHtml, 760);
+  const releve = releveDesLieux;
+  const vu = await p.evaluate(() =>
+    [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"))
+  );
+  //  LES ADRESSES SONT RELEVÉES SUR L'INDEX, pas reconstruites depuis
+  //  le nom : `/f100-fleuve-paisible` ne se devine pas depuis « Fleuve
+  //  Paisible », et une adresse devinée mène à une page d'erreur.
+  const attendues = [
+    ...Object.values(releve.zones),
+    ...releve.villes.map((v) => v.adresse),
+    releve.ligue.adresse,
+  ];
+  const manquantes = attendues.filter((a) => !vu.includes(a));
+  dire(
+    "les dix-sept zones, les huit villes et la Ligue ont leur adresse",
+    manquantes.length === 0,
+    manquantes.join(" · "),
+  );
+  //  LES SOUS-FORUMS AUSSI : arènes, colosseums, laboratoire.
+  const sous = releve.villes.flatMap((v) => v.forums.map((f) => f.adresse));
+  dire(
+    `les ${sous.length} sous-forums des villes aussi`,
+    sous.every((a) => vu.includes(a)),
+    sous.filter((a) => !vu.includes(a)).join(" · "),
+  );
   await p.close();
 }
 
@@ -143,8 +241,11 @@ console.log("\n── la liste des pensions ──");
     };
   });
   dire("la Pension d'Aulne a son lien", vu.lienAulne === true);
-  dire("et elle passe avant les pensions de joueurs", vu.aulneAvant === true,
-    vu.titres.join(" | "));
+  dire(
+    "et elle passe avant les pensions de joueurs",
+    vu.aulneAvant === true,
+    vu.titres.join(" | "),
+  );
   dire("rien ne déborde", !vu.deborde);
   //  TROIS PASSAGES, ET C'EST VOULU : le chapô, la phrase sur la
   //  pension commune, et la section vide. Si ce compte tombe à zéro
@@ -196,7 +297,10 @@ console.log("\n── le bloc d'une pension de joueur ──");
       let fond = "rgb(255,255,255)";
       for (let n = el; n !== null; n = n.parentElement) {
         const f = getComputedStyle(n).backgroundColor;
-        if (f !== "rgba(0, 0, 0, 0)" && !/, 0\)$/.test(f)) { fond = f; break; }
+        if (f !== "rgba(0, 0, 0, 0)" && !/, 0\)$/.test(f)) {
+          fond = f;
+          break;
+        }
       }
       const a = lum(getComputedStyle(el).color), z = lum(fond);
       const [hi, lo] = [a, z].sort((x, y) => y - x);
@@ -204,8 +308,14 @@ console.log("\n── le bloc d'une pension de joueur ──");
     };
     return {
       //  LES SIX INFORMATIONS, toutes présentes.
-      six: [".wm-pension__nom", ".wm-pension__tenue", ".wm-type",
-        ".wm-pension__tag", ".wm-pension__lieu", ".wm-renvoi"]
+      six: [
+        ".wm-pension__nom",
+        ".wm-pension__tenue",
+        ".wm-type",
+        ".wm-pension__tag",
+        ".wm-pension__lieu",
+        ".wm-renvoi",
+      ]
         .every((s) => document.querySelector(s) !== null),
       tags: document.querySelectorAll(".wm-pension__tag").length,
       //  LA PASTILLE DE TYPE A SA COULEUR : une clef inconnue laisse
@@ -263,5 +373,7 @@ if (Deno.args.includes("--photo")) {
 }
 
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 if (soucis.length > 0) Deno.exit(1);

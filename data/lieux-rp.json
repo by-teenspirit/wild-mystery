@@ -1,0 +1,162 @@
+{
+  "_": "La structure des lieux de RP, RELEVÉE SUR L'INDEX DU FORUM le 8 décembre 2026 — pas recopiée de mémoire. Sert à `outils/listes.py` pour produire t1032.",
+  "_adresses": "Chaque adresse est celle que l'index donne vraiment. Un forum renommé change d'adresse chez Forumactif : relancer le relevé plutôt que de corriger à la main.",
+  "_statut": "« niveau, statut (abordable etc.) » — 8 décembre. Le NIVEAU vient de `zones.json`. Le STATUT est une information de Callista que le code n'a nulle part : tant qu'une zone n'en a pas ici, sa ligne « Statut » ne s'affiche pas. Ajouter `\"statut\": \"Abordable\"` sous son nom suffit.",
+  "_breche": "« brèches apparaissant occasionnellement. Actuellement, la zone n'est pas accessible. (donc il n'y a pas de lien) » — elle est donc écrite SANS adresse, et le rendu la montre sans lien.",
+  "villes": [
+    {
+      "nom": "Pyrite",
+      "adresse": "/f12-pyrite",
+      "forums": [
+        {
+          "nom": "Arène Roche",
+          "adresse": "/f29-arene-roche"
+        },
+        {
+          "nom": "Garage Mécanique",
+          "adresse": "/f69-garage-mecanique"
+        }
+      ]
+    },
+    {
+      "nom": "Tour Titanite",
+      "adresse": "/f16-tour-titanite",
+      "forums": [
+        {
+          "nom": "Arène Vol",
+          "adresse": "/f21-arene-vol"
+        },
+        {
+          "nom": "Colosseum de Titanite",
+          "adresse": "/f22-colosseum-de-titanite"
+        }
+      ]
+    },
+    {
+      "nom": "Phenacit",
+      "adresse": "/f5-phenacit",
+      "forums": [
+        {
+          "nom": "Colosseum de Phenacit",
+          "adresse": "/f30-colosseum-de-phenacit"
+        },
+        {
+          "nom": "Complexe de protection des pokémons",
+          "adresse": "/f42-complexe-de-protection-des-pokemons"
+        }
+      ]
+    },
+    {
+      "nom": "Suerebe",
+      "adresse": "/f15-suerebe",
+      "forums": [
+        {
+          "nom": "Arène Acier",
+          "adresse": "/f27-arene-acier"
+        },
+        {
+          "nom": "Colosseum de Targare",
+          "adresse": "/f28-colosseum-de-targare"
+        }
+      ]
+    },
+    {
+      "nom": "Port-Amarée",
+      "adresse": "/f13-port-amaree",
+      "forums": [
+        {
+          "nom": "Arène Eau",
+          "adresse": "/f23-arene-eau"
+        },
+        {
+          "nom": "Colosseum de Rhode",
+          "adresse": "/f24-colosseum-de-rhode"
+        },
+        {
+          "nom": "Aquarium de Rhode",
+          "adresse": "/f68-aquarium-de-rhode"
+        }
+      ]
+    },
+    {
+      "nom": "Île Ténèbra",
+      "adresse": "/f17-ile-tenebra",
+      "forums": [
+        {
+          "nom": "Arène Ténèbres",
+          "adresse": "/f20-arene-tenebres"
+        }
+      ]
+    },
+    {
+      "nom": "Samaragd",
+      "adresse": "/f14-samaragd",
+      "forums": [
+        {
+          "nom": "Laboratoire",
+          "adresse": "/f25-laboratoire"
+        },
+        {
+          "nom": "Arène Plante",
+          "adresse": "/f26-arene-plante"
+        }
+      ]
+    },
+    {
+      "nom": "Station Service",
+      "adresse": "/f18-station-service",
+      "forums": [
+        {
+          "nom": "Arène Feu",
+          "adresse": "/f19-arene-feu"
+        },
+        {
+          "nom": "Le Marché de Rhode",
+          "adresse": "/f3-le-marche-de-rhode"
+        }
+      ]
+    }
+  ],
+  "zones": {
+    "Forêt Marécageuse": "/f9-foret-marecageuse",
+    "Montagnes Embrumées": "/f34-montagnes-embrumees",
+    "Lande Broussailleuse": "/f38-lande-broussailleuse",
+    "Fleuve Paisible": "/f100-fleuve-paisible",
+    "Plage Grain de Sel": "/f32-plage-grain-de-sel",
+    "Steppes Arides": "/f36-steppes-arides",
+    "Manoir Barjok": "/f31-manoir-barjok",
+    "Usine Désaffectée": "/f35-usine-desaffectee",
+    "Volcan Nuageux": "/f39-volcan-nuageux",
+    "Libra Échoué": "/f33-libra-echoue",
+    "Canyon Lekro": "/f37-canyon-lekro",
+    "Oasis Perdue": "/f101-oasis-perdue",
+    "Planque Snatch": "/f102-planque-snatch",
+    "Monts Enneigés": "/f103-monts-enneiges",
+    "Relique Sacrée": "/f46-relique-sacree",
+    "Océan Mystérieux": "/f104-ocean-mysterieux",
+    "Volcan Sombre": "/f105-volcan-sombre"
+  },
+  "statuts": {},
+  "ligue": {
+    "nom": "Mont Bataille",
+    "adresse": "/f65-mont-bataille"
+  },
+  "speciales": [
+    {
+      "nom": "Brèche interdimensionnelle",
+      "adresse": null,
+      "dit": "Brèches apparaissant occasionnellement. Actuellement, la zone n'est pas accessible."
+    },
+    {
+      "nom": "Le reste du monde",
+      "adresse": "/f71-le-reste-du-monde",
+      "dit": "Voyager hors Rhode."
+    },
+    {
+      "nom": "Voyage dans le temps",
+      "adresse": "/f72-voyage-dans-le-temps",
+      "dit": "Flashback & flashforward RP."
+    }
+  ],
+  "repertoire": "/h16-repertoire-et-bottins"
+}

@@ -76,85 +76,156 @@ def renvoi(adresse, quoi, mot):
 # ── LES ZONES — t1032 ───────────────────────────────────────────────
 
 
+#  CE QUE `pliable` RENVOIE NE TIENT PAS DANS UN `p` : `details` est du
+#  flux, et le parseur ferme tout `p` ouvert en le rencontrant. Ses
+#  appelants posent donc un `div`.
+def pliable(titre, corps, ouvrable=True):
+    """Une description cachée, qu'on ouvre d'un clic.
+
+    « avec description cachée ouvrable » revient SEPT FOIS dans sa
+    demande du 8 décembre. C'est un `<details>`, comme l'accordéon de
+    la FAQ : aucun JavaScript, donc ça marche dans un message cité,
+    prévisualisé, ou le jour où les scripts du forum cassent.
+
+    LE `<summary>` NE DIT PAS « DESCRIPTION » : il porte le nom du
+    lieu. Dix-sept lignes « Description » les unes sous les autres ne
+    disent rien de ce qu'on va ouvrir."""
+    if not corps:
+        return f'<span class="wm-lieu__nom">{e(titre)}</span>'
+    return (f'<details class="wm-lieu__plie"><summary>{e(titre)}</summary>'
+            f'<span class="wm-lieu__dit">{e(corps)}</span></details>')
+
+
+def lien_ou_pas(adresse, texte):
+    """Un lien quand il y en a un, du texte simple sinon.
+
+    « Actuellement, la zone n'est pas accessible. (donc il n'y a pas
+    de lien) » : une adresse vide ne doit pas produire un `<a>` mort,
+    qui recharge la page et ne dit rien."""
+    if not adresse:
+        return f'<span class="wm-lieu__sans">{e(texte)}</span>'
+    return f'<a class="wm-lieu__lien" href="{e(adresse)}">{e(texte)}</a>'
+
+
 def zones():
     d = lire("zones.json")
     liste = d["zones"] if isinstance(d, dict) and "zones" in d else d
+    lieux = lire("lieux-rp.json")
+    #  LES ADRESSES SONT CELLES DU FORUM, relevées le 8 décembre, pas
+    #  reconstruites à partir du nom : `/f100-fleuve-paisible` ne se
+    #  devine pas depuis « Fleuve Paisible ».
+    ou = lieux["zones"]
+    statuts = lieux.get("statuts", {})
 
-    #  L'ORDRE EST CELUI DU FORUM : par palier, puis par l'ordre du
-    #  fichier, qui est celui de l'index. Trier par nom mélangerait des
-    #  zones de niveau 1 et de niveau 60 dans la même liste.
+    out = []
+    w = out.append
+
+    # ── le chapô, son texte ─────────────────────────────────────────
+    w('<div class="wm-annonce wm-annonce--centre wm-annonce--sable">')
+    w('  <h2 class="wm-annonce__titre">'
+      '<span class="wm-annonce__soustitre">Où poster son RP</span>'
+      "Liste des zones RP</h2>")
+    #  SON TEXTE, mot pour mot.
+    w('  <p class="wm-annonce__texte">Nous avons décidé de répertorier '
+      "tous les lieux où vous pouvez RP sur le forum afin de vous "
+      "aider à vous y retrouver.</p>")
+    w('  <p class="wm-annonce__texte">Pour connaître les métiers par '
+      f'lieux : direction le <a href="{e(lieux["repertoire"])}">répertoire '
+      "des personnages</a>, barre latérale, onglets «&nbsp;métiers&nbsp;».</p>")
+    w("</div>")
+
+    # ── les villes ──────────────────────────────────────────────────
+    w('<div class="wm-annonce">')
+    w('  <h2 class="wm-annonce__titre">'
+      '<span class="wm-annonce__soustitre">Huit villes</span>'
+      "Les Villes de Rhode</h2>")
+    for v in lieux["villes"]:
+        w('  <div class="wm-lieu">')
+        w(f'    <p class="wm-lieu__titre">{lien_ou_pas(v["adresse"], v["nom"])}</p>')
+        if v["forums"]:
+            w('    <p class="wm-lieu__rang"><span>Forums&nbsp;:</span> ' +
+              " ".join(lien_ou_pas(f["adresse"], f["nom"]) for f in v["forums"]) +
+              "</p>")
+        #  LES SOUS-LIEUX : « seulement le nom du sous-lieu +
+        #  redirection vers le sujet de la liste des lieux
+        #  importants ». Leur description vit DANS CE SUJET-LÀ, qui
+        #  est le texte de Callista — on ne la recopie pas ici.
+        sien = [x for x in lire("lieux.json")["villes"] if x["nom"] == v["nom"]]
+        if sien and sien[0].get("lieux"):
+            sujet = sien[0].get("sujet", "")
+            w('    <p class="wm-lieu__rang"><span>Lieux&nbsp;:</span> ' +
+              " ".join(lien_ou_pas(sujet, x["nom"]) for x in sien[0]["lieux"]) +
+              "</p>")
+        w("  </div>")
+    w("</div>")
+
+    # ── les zones sauvages, par palier ──────────────────────────────
     paliers = {}
     for z in liste:
         paliers.setdefault(z.get("palier"), []).append(z)
 
-    out = []
-    w = out.append
-    w('<div class="wm-annonce wm-annonce--centre wm-annonce--sable">')
+    w('<div class="wm-annonce">')
     w('  <h2 class="wm-annonce__titre">'
-      '<span class="wm-annonce__soustitre">Où poster son RP</span>'
-      "Les zones de Rhode</h2>")
-    #  ⟨À RÉÉCRIRE⟩ — ce chapô est de moi, pas d'elle.
-    w('  <p class="wm-annonce__texte">⟨à réécrire — deux phrases sur '
-      "ce que sont les zones et comment on en choisit une⟩</p>")
+      '<span class="wm-annonce__soustitre">Dix-sept zones, trois paliers</span>'
+      "Les Zones Sauvages</h2>")
+    for palier in sorted(p for p in paliers if p is not None):
+        w(f'  <h3 class="wm-annonce__bloc-titre">Palier {e(palier)}</h3>')
+        for z in paliers[palier]:
+            #  `--zone` SERRE LA LIGNE : le lien passe à droite du nom
+            #  au lieu de prendre sa propre ligne. Dix-sept zones à
+            #  quatre lignes faisaient une liste qu'on parcourt au
+            #  lieu de la lire.
+            w('  <div class="wm-lieu wm-lieu--zone">')
+            #  `div` ET NON `p` : le parseur HTML ferme un `p` ouvert
+            #  dès qu'il voit un `details`. Le titre sortait vide et le
+            #  dépliant tombait tout seul dans la grille, sous le lien.
+            w('    <div class="wm-lieu__titre">'
+              + pliable(z["nom"], z.get("description", "")) + "</div>")
+            bouts = []
+            if z.get("niveau"):
+                bouts.append(f'<span class="wm-lieu__fait">{e(z["niveau"])}</span>')
+            #  LE STATUT N'EST PAS INVENTÉ. Tant qu'une zone n'en a
+            #  pas dans `lieux-rp.json`, sa ligne n'existe pas —
+            #  plutôt qu'un « Statut : ⟨…⟩ » répété dix-sept fois.
+            if statuts.get(z["nom"]):
+                bouts.append(
+                    f'<span class="wm-lieu__fait">{e(statuts[z["nom"]])}</span>')
+            if bouts:
+                w('    <p class="wm-lieu__faits">' + " ".join(bouts) + "</p>")
+            w("    " + lien_ou_pas(ou.get(z["nom"], ""), f'Aller — {z["nom"]}'))
+            w("  </div>")
     w("</div>")
 
-    for palier in sorted(p for p in paliers if p is not None):
-        zs = paliers[palier]
-        #  LA TRANCHE DE NIVEAUX VIENT DE LA PREMIÈRE ZONE DU PALIER :
-        #  elles la partagent toutes, et c'est le fichier qui le dit,
-        #  pas moi.
-        tranche = zs[0].get("niveau", "")
-        w('<div class="wm-annonce">')
-        w('  <h2 class="wm-annonce__titre">'
-          f'<span class="wm-annonce__soustitre">{e(tranche)}</span>'
-          f"Palier {e(palier)}</h2>")
-        w('  <div class="wm-annonce__blocs">')
-        for z in zs:
-            w('    <div class="wm-annonce__bloc">')
-            w('      <p class="wm-annonce__bloc-titre">'
-              f'{e(z["nom"])}</p>')
-            #  LA DESCRIPTION EST LA SIENNE, mot pour mot.
-            if z.get("description"):
-                w(f'      <p class="wm-annonce__texte">{e(z["description"])}</p>')
-            w("      " + renvoi(
-                f'/f{z["forumId"]}-{glisse(z["nom"])}', "Y poster", z["nom"]))
-            w("    </div>")
-        w("  </div>")
-        w("</div>")
+    # ── la Ligue ────────────────────────────────────────────────────
+    lg = lieux["ligue"]
+    w('<div class="wm-annonce">')
+    w('  <h2 class="wm-annonce__titre">'
+      '<span class="wm-annonce__soustitre">Le bout du chemin</span>'
+      "La Ligue</h2>")
+    #  LE MONT BATAILLE SE PRÉSENTE COMME UNE ZONE : même ligne, lien
+    #  à droite. C'en est une, simplement la dernière.
+    w('  <div class="wm-lieu wm-lieu--zone">')
+    #  LE MONT BATAILLE N'EST PAS DANS `zones.json` : il n'a ni palier
+    #  ni faune. Sa description est donc à écrire.
+    w('    <div class="wm-lieu__titre">'
+      + pliable(lg["nom"], "⟨à écrire — la description du Mont Bataille⟩")
+      + "</div>")
+    w("    " + lien_ou_pas(lg["adresse"], f'Aller — {lg["nom"]}'))
+    w("  </div>")
+    w("</div>")
 
-    #  LES ZONES SANS PALIER — le Mont Bataille et ce qui lui
-    #  ressemble. Elles existent dans le fichier ; les taire ferait une
-    #  liste qui ment par omission.
-    sans = paliers.get(None, [])
-    if sans:
-        w('<div class="wm-annonce">')
-        w('  <h2 class="wm-annonce__titre">'
-          '<span class="wm-annonce__soustitre">Hors palier</span>'
-          "À part</h2>")
-        w('  <div class="wm-annonce__blocs">')
-        for z in sans:
-            w('    <div class="wm-annonce__bloc">')
-            w(f'      <p class="wm-annonce__bloc-titre">{e(z["nom"])}</p>')
-            if z.get("description"):
-                w(f'      <p class="wm-annonce__texte">{e(z["description"])}</p>')
-            w("      " + renvoi(
-                f'/f{z["forumId"]}-{glisse(z["nom"])}', "Y poster", z["nom"]))
-            w("    </div>")
+    # ── les zones spéciales ─────────────────────────────────────────
+    w('<div class="wm-annonce">')
+    w('  <h2 class="wm-annonce__titre">'
+      '<span class="wm-annonce__soustitre">Ailleurs, et autrement</span>'
+      "Les Zones Spéciales</h2>")
+    for s in lieux["speciales"]:
+        w('  <div class="wm-lieu">')
+        w(f'    <p class="wm-lieu__titre">{lien_ou_pas(s["adresse"], s["nom"])}</p>')
+        w(f'    <p class="wm-lieu__dit">{e(s["dit"])}</p>')
         w("  </div>")
-        w("</div>")
+    w("</div>")
     return "\n".join(out)
-
-
-def glisse(nom):
-    """L'adresse d'un forum chez Forumactif : le nom en minuscules,
-    sans accent, les espaces en tirets. Forumactif accepte n'importe
-    quel texte après `/f<id>-`, donc une approximation suffit — mais
-    une approximation LISIBLE, parce que c'est elle qu'on voit dans la
-    barre d'adresse."""
-    table = str.maketrans(
-        "àâäéèêëîïôöùûüç", "aaaeeeeiioouuuc")
-    s = nom.lower().translate(table)
-    return "".join(c if c.isalnum() else "-" for c in s).strip("-")
 
 
 # ── LES PENSIONS — t1031 ────────────────────────────────────────────
