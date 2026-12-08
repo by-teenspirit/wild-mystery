@@ -503,10 +503,14 @@ def onglet_des_missions(_arbre):
 #  part : « Poing Chance » est le Lucky Punch et « Pierre Stase » est
 #  l'Everstone. Corrigés dans le catalogue, ils ont leur image comme
 #  les autres.
-SPRITES = (
-    "https://raw.githubusercontent.com/PokeAPI/sprites"
-    "/bfb75391935310368065096fa08c51e8970bc43e/sprites/items"
-)
+#  L'ADRESSE SE LIT, ELLE NE SE RECOPIE PAS. Elle était écrite en dur
+#  ici, dans `outils/objets.py` et dans deux fichiers de données : le
+#  8 décembre, le commit des objets a dû changer (la Fleur Sucrée
+#  n'existait pas à l'ancien) et il a fallu le corriger à quatre
+#  endroits. Un seul porte la vérité maintenant.
+SPRITES = json.loads(
+    (RACINE / "data" / "vignettes-objets.json").read_text(encoding="utf-8")
+)["base"]
 
 
 def noms_des_objets():

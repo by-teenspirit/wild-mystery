@@ -60,10 +60,31 @@ OBJET_CT = 992000
 #  LE SLUG EST DÉJÀ LE BON. C'est l'anglais de PokeAPI — `poke-ball`,
 #  `kings-rock` — donc le nom du fichier. Rien à traduire, rien à
 #  deviner : les trente-quatre ont été vérifiées en 200 le 4 décembre.
-SPRITES = (
-    "https://raw.githubusercontent.com/PokeAPI/sprites/"
-    "bfb75391935310368065096fa08c51e8970bc43e/sprites/items"
-)
+#  ── POURQUOI UN AUTRE COMMIT QUE CELUI DES POKÉMON ──────────────────
+#
+#  « le sprite de la Fleur Sucrée ne s'affiche plus » — 8 décembre.
+#
+#  Il ne s'affichait pas : `sweet-apple.png` N'EXISTE PAS au commit
+#  épinglé. PokeAPI l'a ajouté après. Les trente-trois autres
+#  répondaient, et c'est pour cela que personne ne l'a vu — la
+#  vérification du 4 décembre a dû porter sur le catalogue d'alors.
+#
+#  Le commit ci-dessous est celui de `master` au 8 décembre 2026, et
+#  les TRENTE-QUATRE y répondent en 200. Il ne sert QU'AUX OBJETS :
+#  les sprites de pokémon gardent le leur, parce que les déplacer
+#  voudrait dire revérifier neuf cent cinquante-cinq images pour
+#  corriger une seule.
+#
+#  CE QUI EMPÊCHE QUE ÇA RECOMMENCE : `outils/boutique.mjs` charge
+#  maintenant la vraie page et regarde `naturalWidth` de chaque
+#  sprite. Une image qui ne se charge pas fait tomber le harnais —
+#  une adresse qui répond 404 ne se voit pas dans le HTML.
+#  L'ADRESSE SE LIT DANS `data/vignettes-objets.json`, qui la tient de
+#  `outils/sprites.py`. Elle était recopiée à quatre endroits ; le
+#  8 décembre il a fallu la corriger aux quatre.
+SPRITES = json.loads(
+    (RACINE / "data" / "vignettes-objets.json").read_text(encoding="utf-8")
+)["base"]
 
 #  UNE CT N'A PAS SON IMAGE À ELLE : PokeAPI range les machines par
 #  TYPE (`tm-normal.png`, `tm-fire.png`). C'est mieux ainsi — la
@@ -247,6 +268,15 @@ def en_forum(tous: list[dict]) -> str:
     #  de catalogue, et il se commanderait pour zéro pokédollar.
     objets = [o for o in tous if o["enBoutique"]]
 
+    #  CE QUE FAIT CHAQUE OBJET. Dérivé de PokéAPI par
+    #  `outils/descriptions-objets.py`, comme les effets des CT — pas
+    #  une phrase écrite pour l'occasion. Un objet sans description
+    #  garde sa carte, simplement sans la ligne : la grille égalise
+    #  les hauteurs, donc rien ne se décale.
+    dits = json.loads(
+        (RACINE / "data" / "descriptions-objets.json").read_text(encoding="utf-8")
+    )["descriptions"]
+
     #  EN HTML, ET PAS EN BBCODE INVENTÉ. Une balise `[wm-objet=…]` que
     #  Forumactif ne connaît pas s'afficherait telle quelle au milieu du
     #  catalogue. Le HTML passe dans les messages de ce forum — les
@@ -300,12 +330,31 @@ def en_forum(tous: list[dict]) -> str:
             #  `loading="lazy"` parce qu'il y a cent trente-quatre
             #  images dans ce message, et que presque personne ne
             #  descend jusqu'à la CT099.
+            #  ── LA FICHE D'UN OBJET, REFAITE LE 8 DÉCEMBRE ────────
+            #
+            #  « On manque énormément de hiérarchisation entre le
+            #  sprite, le nom de l'objet, et son prix. »
+            #
+            #  La ligne portait les trois à la suite, au même poids,
+            #  après les deux boutons — on lisait « − + [image] Poké
+            #  Ball 200 ₽ », c'est-à-dire la commande avant la chose
+            #  commandée. La carte les remet dans l'ordre où on les
+            #  regarde : l'image, le nom, ce que ça fait, le prix.
+            #
+            #  LE PIED EXISTE DANS LE GABARIT, et le module y range
+            #  ses compteurs. Sans lui, ils s'ajoutaient à la fin du
+            #  `li` et tombaient sous le prix au lieu d'être en face.
             out.append(
-                f'<li data-wm-objet="{o["id"]}">'
+                f'<li class="wm-boutique__article" data-wm-objet="{o["id"]}">'
+                f'<span class="wm-boutique__vignette">'
                 f'<img class="wm-boutique__sprite" src="{SPRITES}/{o["slug"]}.png" '
-                f'alt="" loading="lazy" />'
-                f'<span class="wm-boutique__nom">{o["nom"]}</span> '
-                f'<span class="wm-boutique__prix">{o["prix"]} ₽</span></li>'
+                f'alt="" loading="lazy" /></span>'
+                f'<span class="wm-boutique__nom">{o["nom"]}</span>'
+                + (f'<span class="wm-boutique__dit">{dits[o["slug"]]}</span>'
+                   if o["slug"] in dits else "")
+                + f'<span class="wm-boutique__pied">'
+                f'<span class="wm-boutique__prix">{o["prix"]} ₽</span>'
+                f"</span></li>"
             )
         out.append("</ul>")
     #  ── LES CT ONT DÉMÉNAGÉ, 7 DÉCEMBRE ─────────────────────────────
@@ -322,7 +371,7 @@ def en_forum(tous: list[dict]) -> str:
     #  rayons dans un même sujet voudraient dire deux paniers. Dans
     #  DEUX sujets, chacun a le sien, et c'est juste.
     out.append(
-        '<div class="wm-annonce wm-annonce--centre">'
+        '<div class="wm-annonce wm-annonce--centre wm-annonce--blanc">'
         '<h2 class="wm-annonce__titre">Les CT</h2>'
         '<p class="wm-annonce__texte">Les cent capacités techniques ont leur '
         "propre comptoir — elles sont trop nombreuses pour tenir ici.</p>"
@@ -415,8 +464,8 @@ def rayon_des_ct():
         note = (
             ""
             if c["estOffensive"]
-            else '<span class="wm-boutique__inerte">sans effet en combat '
-            "pour l'instant</span>"
+            else '<i class="wm-boutique__inerte">sans effet en combat '
+            "pour l'instant</i>"
         )
         #  ── CE QUE LA FICHE DIT MAINTENANT, 4 DÉCEMBRE ──────────────
         #
@@ -433,7 +482,11 @@ def rayon_des_ct():
         #  PRÉCISION. On n'écrit pas « puissance — » : une case vide
         #  dans une fiche se lit comme une donnée manquante, alors que
         #  c'est une donnée qui n'existe pas.
-        chiffres = [f'<span class="wm-boutique__cat">{c["categorie"]}</span>']
+        #  QUATRE PASTILLES DE MÊME FORME plutôt qu'une pastille et
+        #  trois bouts de phrase séparés par des points médians : on
+        #  compare deux CT sur ces chiffres, et l'œil les retrouve au
+        #  même endroit d'une carte à l'autre.
+        chiffres = [c["categorie"]]
         if c.get("puissance"):
             chiffres.append(f'puissance {c["puissance"]}')
         if c.get("precision"):
@@ -450,16 +503,52 @@ def rayon_des_ct():
         #  Les trente-quatre objets, eux, gardent leur `<img>` : trente
         #  -quatre images distinctes, ça ne se factorise pas, et le lien
         #  reste visible dans la source du message.
+        #  ── LA MÊME CARTE QUE LES OBJETS, 8 DÉCEMBRE ───────────────
+        #
+        #  « les descriptions sont immenses et font de gros blocs du
+        #  coup pour chaque CT ».
+        #
+        #  Elles le font toujours : ce sont les textes de PokéAPI, on
+        #  ne les réécrit pas. Ce qui change, c'est la place qu'elles
+        #  prennent — la carte leur donne DEUX LIGNES, et la troisième
+        #  s'ouvre au survol du texte. Les chiffres, eux, montent en
+        #  pastilles : c'est sur eux qu'on compare deux CT, et une
+        #  pastille se compare d'un coup d'œil, pas une phrase.
+        #
+        #  `data-wm-type` SUR LA CARTE ELLE-MÊME : c'est ce que le
+        #  filtre de la feuille lit pour n'en montrer qu'un type.
+        #  ── CHAQUE CLASSE EST ÉCRITE CENT FOIS ─────────────────────
+        #
+        #  La première version de cette carte faisait sortir le message
+        #  à 81 398 caractères — SEIZE MILLE DE TROP. Ce ne sont pas
+        #  les textes : ce sont les noms de classe, à cent exemplaires.
+        #  `wm-boutique__chiffre` sur quatre pastilles coûtait à lui
+        #  seul douze mille huit cents caractères.
+        #
+        #  Donc : les pastilles de chiffres sont des `span` NUS, que la
+        #  feuille atteint par `.wm-boutique__faits > span` ; le type
+        #  n'est écrit qu'une fois, sur la carte, et la pastille le lit
+        #  par héritage de sélecteur ; il n'y a pas de `--ct` puisque
+        #  `[data-wm-type]` ne vit que sur une CT ; et la pastille de
+        #  type tient lieu de vignette.
+        #
+        #  CE N'EST PAS DE L'AVARICE : Forumactif coupe à 65 535 sans
+        #  rien dire. Un message coupé, c'est un catalogue qui s'arrête
+        #  au milieu d'une CT.
         out.append(
-            f'<li data-wm-objet="{OBJET_CT + c["numero"]}">'
-            f'<span class="wm-boutique__sprite wm-boutique__sprite--ct" '
-            f'data-wm-type="{c["type"]}"></span>'
-            f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span> '
+            f'<li class="wm-boutique__article" '
+            f'data-wm-objet="{OBJET_CT + c["numero"]}" '
+            f'data-wm-type="{c["type"]}">'
+            f'<span class="wm-boutique__ct"></span>'
+            f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span>'
+            f'<span class="wm-boutique__faits">'
+            f'<b class="wm-type wm-type--{c["type"]}">{c["type"]}</b>'
+            + "".join(f"<span>{x}</span>" for x in chiffres)
+            + f'</span>'
+            f'<span class="wm-boutique__dit">{c["effet"]}</span>{note}'
+            f'<span class="wm-boutique__pied">'
             f'<span class="wm-boutique__prix">{c["prix"]} ₽</span>'
-            f'<span class="wm-boutique__fiche">'
-            f'<span class="wm-type" data-wm-type="{c["type"]}">{c["type"]}</span> '
-            + " · ".join(chiffres)
-            + f'<br />{c["effet"]}{note}</span></li>'
+            f"</span></li>"
         )
     out.append("</ul>")
     return out
@@ -471,6 +560,32 @@ def main() -> int:
     except CatalogueIncoherent as e:
         print(f"data/objets.json : {e}", file=sys.stderr)
         return 1
+
+    #  ── ÉCRIRE LES FICHIERS, PLUTÔT QUE DE REDIRIGER À LA MAIN ─────
+    #
+    #  Les deux gabarits étaient produits par `--forum > fichier` et
+    #  `--ct > fichier`, tapés à la main. Le 8 décembre, le commit des
+    #  sprites a changé et les fichiers du dépôt sont restés sur
+    #  l'ancien : le harnais, lui, appelle `--forum` et voyait donc
+    #  autre chose que ce que Callista allait coller. Un oubli de
+    #  redirection ne doit pas pouvoir faire diverger les deux.
+    if "--ecrire" in sys.argv:
+        for nom, corps in (
+            ("boutique-de-rhode", en_forum(objets)),
+            ("boutique-speciale", message_des_ct()),
+        ):
+            chemin = RACINE / "templates" / f"{nom}.a-coller.html"
+            chemin.write_text(corps, encoding="utf-8")
+            #  SUR UNE SEULE LIGNE : l'éditeur de Forumactif change
+            #  chaque retour à la ligne du code collé en `<br>`.
+            une_ligne = " ".join(
+                l.strip() for l in corps.splitlines() if l.strip())
+            (RACINE / "templates" / f"{nom}.a-coller.min.html").write_text(
+                une_ligne, encoding="utf-8")
+            marge = 65535 - len(une_ligne)
+            print(f"  {nom:20} {len(une_ligne):>6} caractères"
+                  f"  (marge Forumactif : {marge})")
+        return 0
 
     if "--sql" in sys.argv:
         print(en_sql(objets), end="")

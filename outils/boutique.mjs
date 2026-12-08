@@ -132,7 +132,17 @@ async function monter({ avecFormulaire = true, largeur = 1440, rayon = CATALOGUE
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
   await p.route("**/*", (r) => {
-    const u = new URL(r.request().url()).pathname;
+    const adresse = new URL(r.request().url());
+    const u = adresse.pathname;
+    //  LES SPRITES PARTENT POUR DE VRAI, et c'est le seul moyen de
+    //  savoir qu'ils existent. Cette route attrapait tout, y compris
+    //  les images de PokeAPI, et leur rendait la page HTML : les cent
+    //  trente-quatre vignettes étaient cassées dans le harnais, et
+    //  `sweet-apple.png`, qui répond 404 au commit qu'on épinglait,
+    //  n'a donc été vu par personne avant Callista — le 8 décembre.
+    if (adresse.hostname === "raw.githubusercontent.com") {
+      return r.continue();
+    }
     //  LE SWITCHEROO EST SERVI VIDE. Depuis le 31 octobre il se charge
     //  aussi pour une visiteuse déconnectée, donc ces deux scripts
     //  partent sur toutes les pages. Sans route, le serveur du harnais
@@ -292,6 +302,16 @@ dire(
 //      s'appelle `__fiche` pour cette raison, et c'est ce harnais qui
 //      l'a dit.
 console.log("\n── CHAQUE LIGNE A SON IMAGE ET CHAQUE CT SA FICHE ─────");
+//  ON ATTEND QUE LES IMAGES SOIENT VRAIMENT LÀ. `loading="lazy"` ne
+//  charge que ce qui est à l'écran : sans ce passage en `eager`, trois
+//  vignettes sur cent trente-quatre seraient mesurées, et le harnais
+//  dirait « tout passe » — c'est le piège déjà payé le 7 décembre sur
+//  les photos d'arènes.
+await p.evaluate(async () => {
+  const toutes = [...document.querySelectorAll("img.wm-boutique__sprite")];
+  for (const i of toutes) i.loading = "eager";
+  await Promise.all(toutes.map((i) => i.decode().catch(() => {})));
+});
 const images = await p.evaluate(() => {
   const lignes = [...document.querySelectorAll(".wm-boutique__liste li")];
   const sansImage = [];
@@ -305,7 +325,13 @@ const images = await p.evaluate(() => {
     //  que rend un `[data-wm-type="…"]` que la feuille ne connaît pas.
     const fond = getComputedStyle(s).backgroundImage;
     const estCt = s.classList.contains("wm-boutique__sprite--ct");
-    if (estCt ? fond === "none" : !(s instanceof HTMLImageElement && s.src !== "")) {
+    //  `naturalWidth` ET PAS `src`. Une adresse en 404 laisse `src`
+    //  rempli : c'est ce qui a laissé passer la Fleur Sucrée, dont le
+    //  sprite n'existait pas au commit épinglé. Seul `naturalWidth`
+    //  dit que l'image EST ARRIVÉE.
+    const arrivee = s instanceof HTMLImageElement && s.complete &&
+      s.naturalWidth > 0;
+    if (estCt ? fond === "none" : !arrivee) {
       sansImage.push(li.querySelector(".wm-boutique__nom")?.textContent ?? "?");
     }
   }
@@ -345,6 +371,69 @@ for (const [nom, texte] of [["la boutique générale", CATALOGUE], ["les CT", CT
   );
 }
 
+// ── LE PANIER SE LIT, SANS REMONTER LE CATALOGUE ──────────────────
+//
+//  « Avec un suivi de son panier dans le message. » — 8 décembre.
+//
+//  Le panier existait depuis octobre : un compteur sur chaque carte,
+//  un total sur le bouton. Mais pour savoir CE QU'IL Y AVAIT DEDANS il
+//  fallait remonter le catalogue et relire trente-quatre compteurs.
+console.log("\n── LE RÉCAPITULATIF DU PANIER ─────────────────────────");
+{
+  const p = await monter({});
+  const avant = await p.evaluate(() => {
+    const r = document.querySelector(".wm-boutique__recap");
+    return { existe: r !== null, cache: r?.hidden ?? null };
+  });
+  dire("il existe", avant.existe === true);
+  //  CACHÉ TANT QUE LE PANIER EST VIDE : un encadré « votre panier est
+  //  vide » sur une page où l'on n'a encore rien fait est du bruit.
+  dire("et il reste caché tant qu'on n'a rien pris", avant.cache === true);
+
+  await pas(p, 990001, "+", 3);
+  await pas(p, 990020, "+", 1);
+  const plein = await p.evaluate(() => {
+    const r = document.querySelector(".wm-boutique__recap");
+    const lignes = [...r.querySelectorAll(".wm-boutique__ligne")];
+    return {
+      cache: r.hidden,
+      combien: lignes.length,
+      premiere: lignes[0]?.textContent.trim() ?? "",
+      //  LE SOUS-TOTAL EST CELUI DE LA LIGNE, pas le prix unitaire :
+      //  trois Poké Ball à 200 font 600, et c'est ce chiffre-là qu'on
+      //  vérifie avant de commander.
+      sousTotal: lignes[0]?.querySelector(".wm-boutique__sous-total")
+        ?.textContent.trim() ?? "",
+    };
+  });
+  dire("il se montre dès qu'on prend quelque chose", plein.cache === false);
+  dire("une ligne par article", plein.combien === 2, `${plein.combien}`);
+  dire("qui dit combien et quoi", /3\s*×/.test(plein.premiere) &&
+    /Poké Ball/.test(plein.premiere), plein.premiere);
+  dire("et le sous-total de la ligne", /600/.test(plein.sousTotal), plein.sousTotal);
+
+  //  LE « × » RETIRE LA LIGNE ENTIÈRE. Sans lui, défaire un panier de
+  //  trois Poké Ball demande de remonter au catalogue et de cliquer
+  //  trois fois sur « − » : le geste que cette liste doit éviter.
+  await p.evaluate(() => {
+    document.querySelector(".wm-boutique__ligne .wm-boutique__oter").click();
+  });
+  const apres = await p.evaluate(() => {
+    const r = document.querySelector(".wm-boutique__recap");
+    return {
+      combien: r.querySelectorAll(".wm-boutique__ligne").length,
+      //  ET LE COMPTEUR DE LA CARTE SUIT : les deux montrent le même
+      //  panier, ils ne peuvent pas se contredire.
+      compteur: document.querySelector('li[data-wm-objet="990001"] .wm-boutique__compte')
+        ?.textContent ?? "?",
+    };
+  });
+  dire("le « × » retire la ligne entière", apres.combien === 1, `${apres.combien}`);
+  dire("et le compteur de la carte retombe à zéro", apres.compteur === "",
+    `« ${apres.compteur} »`);
+  await p.close();
+}
+
 // ── LE SUJET DES CT : CENT FICHES, UN PANIER À LUI ─────────────────
 console.log("\n── LA BOUTIQUE SPÉCIALE ───────────────────────────────");
 {
@@ -352,20 +441,30 @@ console.log("\n── LA BOUTIQUE SPÉCIALE ────────────
   const ct = await q.evaluate(() => {
     const lignes = [...document.querySelectorAll(".wm-boutique__liste li")];
     const sansImage = lignes.filter((li) => {
-      const s = li.querySelector(".wm-boutique__sprite");
+      //  LA PASTILLE PORTE LE DISQUE, et c'est la CARTE qui porte le
+      //  type depuis le 8 décembre — écrit deux fois, il coûtait mille
+      //  huit cents caractères sur les cent CT.
+      const s = li.querySelector(".wm-boutique__ct");
       //  `getComputedStyle(null)` lève : on sort AVANT de le demander.
       if (s === null) return true;
       return getComputedStyle(s).backgroundImage === "none";
     });
-    const f = document.querySelector(".wm-boutique__fiche");
+    const carte = document.querySelector(".wm-boutique__article");
+    const f = carte?.querySelector(".wm-boutique__dit") ?? null;
+    const faits = carte?.querySelector(".wm-boutique__faits") ?? null;
+    const prix = carte?.querySelector(".wm-boutique__prix") ?? null;
     return {
       combien: lignes.length,
-      //  La fiche tient la seconde rangée de la case, pas une colonne à
-      //  elle : sinon le prix quitte le bord droit.
-      surDeuxRangees: f === null ? false : getComputedStyle(f).gridArea.startsWith("note"),
-      fiches: document.querySelectorAll(".wm-boutique__fiche").length,
+      //  LE PRIX EST EN BAS DE LA CARTE, sous la description : c'est
+      //  ce qui aligne les prix d'une carte à l'autre, et c'est la
+      //  seule disposition où on les compare sans les chercher.
+      prixSousLEffet: f === null || prix === null
+        ? false
+        : prix.getBoundingClientRect().top >= f.getBoundingClientRect().bottom - 1,
+      fiches: document.querySelectorAll(".wm-boutique__dit").length,
       sansImage: sansImage.length,
-      premiere: f?.textContent.trim().slice(0, 80) ?? "",
+      premiere: ((faits?.textContent ?? "") + " " + (f?.textContent ?? "")).trim()
+        .slice(0, 90),
       //  UN SEUL BLOC, DONC UN SEUL PANIER : c'est toute la raison du
       //  déménagement. Deux rayons dans un message n'en auraient eu
       //  qu'un pour les deux.
@@ -375,27 +474,27 @@ console.log("\n── LA BOUTIQUE SPÉCIALE ────────────
     };
   });
   dire("les cent CT sont là", ct.combien === 100, `${ct.combien}`);
-  dire("chacune a sa fiche", ct.fiches === 100, `${ct.fiches}`);
+  dire("chacune dit ce qu'elle fait", ct.fiches === 100, `${ct.fiches}`);
   dire("et sa pastille de type", ct.sansImage === 0, `${ct.sansImage} sans image`);
   dire(
-    "la fiche porte le type, les chiffres et l'effet",
+    "la carte porte le type, les chiffres et l'effet",
     /normal/.test(ct.premiere) && /puissance/.test(ct.premiere) && /PP/.test(ct.premiere),
     ct.premiere,
   );
-  dire("et elle reste sous le nom et le prix", ct.surDeuxRangees);
+  dire("et le prix vient après, en pied de carte", ct.prixSousLEffet);
   dire("un seul bloc, donc un seul panier", ct.blocs === 1, `${ct.blocs}`);
   dire("et un renvoi vers la boutique générale", ct.versLaGenerale);
   //  LA FICHE ET LA MENTION « inerte » SE LISENT, et c'est ici qu'on le
   //  mesure depuis que les CT ont déménagé : la mention est la seule du
   //  dépôt écrite en gris sur gris, et trente et une CT la portent.
-  for (const [quoi, r] of await contrastes(q, [".wm-boutique__fiche", ".wm-boutique__inerte"])) {
+  for (const [quoi, r] of await contrastes(q, [".wm-boutique__dit", ".wm-boutique__inerte"])) {
     dire(`${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
   }
   await q.evaluate(() => document.body.classList.add("wm-sombre"));
   await q.waitForTimeout(120);
   for (const [quoi, r] of await contrastes(
     q,
-    [".wm-boutique__fiche", ".wm-boutique__inerte"],
+    [".wm-boutique__dit", ".wm-boutique__inerte"],
     "rgb(0, 0, 0)",
   )) {
     dire(`sombre · ${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
@@ -567,10 +666,28 @@ const oeil = await p.evaluate(() => {
     pas: r(".wm-boutique__pas"),
     valider: r(".wm-boutique__valider"),
     bloc: r(".wm-boutique"),
-    //  LES COMMANDES SONT À GAUCHE DU NOM (`order: -1`) : on les cherche
-    //  au même endroit sur les trente-quatre lignes.
-    commandesAvantLeNom: pasBouton.getBoundingClientRect().left <
-      li.querySelector(".wm-boutique__nom").getBoundingClientRect().left,
+    //  LES COMMANDES SONT DANS LE PIED, EN FACE DU PRIX. Elles
+    //  venaient avant le nom jusqu'au 8 décembre : on lisait la
+    //  commande avant la chose commandée. Le pied les met en bas à
+    //  droite, au même endroit sur les trente-quatre cartes.
+    commandesDansLePied: pasBouton.closest(".wm-boutique__pied") !== null,
+    //  ET À GAUCHE DU PRIX, à cause du coin d'outils : en
+    //  `position: fixed` en bas à droite, il mord les cent huit
+    //  derniers pixels de la colonne et passait par-dessus les
+    //  boutons de la dernière carte de chaque rangée.
+    commandesAvantLePrix: pasBouton.getBoundingClientRect().left <
+      li.querySelector(".wm-boutique__prix").getBoundingClientRect().left,
+    //  ET LOIN DU COIN : mesuré sur le bouton le PLUS À DROITE de
+    //  la page, pas sur celui de la première carte. C'est la dernière
+    //  colonne qui passait dessous ; mesurer la première ne dit rien
+    //  d'elle.
+    boutonLoinDuBordDroit: (() => {
+      const droite = Math.max(
+        ...[...document.querySelectorAll(".wm-boutique__pas")]
+          .map((b) => b.getBoundingClientRect().right),
+      );
+      return document.documentElement.clientWidth - droite > 108;
+    })(),
   };
 });
 //  32 ET PAS 44, et c'est un arbitrage assumé : il y a soixante-huit de
@@ -588,7 +705,10 @@ dire(
   oeil.valider.h >= 44,
   JSON.stringify(oeil.valider),
 );
-dire("les commandes sont à gauche du nom", oeil.commandesAvantLeNom === true);
+dire("les commandes sont dans le pied de la carte",
+  oeil.commandesDansLePied === true);
+dire("et à gauche du prix", oeil.commandesAvantLePrix === true);
+dire("hors d'atteinte du coin d'outils", oeil.boutonLoinDuBordDroit === true);
 dire(
   "tout tient dans le bloc",
   oeil.valider.d <= oeil.bloc.d && oeil.pas.x >= oeil.bloc.x,
@@ -673,14 +793,33 @@ await etroit.close();
     const parRangee = new Set(cases.map((c) => Math.round(c.getBoundingClientRect().top)));
     const nom = cases[0].querySelector(".wm-boutique__nom");
     const prix = cases[0].querySelector(".wm-boutique__prix");
+    const hauteurs = cases.map((c) => Math.round(c.getBoundingClientRect().height));
+    //  LES PRIX S ALIGNENT D UNE CARTE A L AUTRE, rangee par rangee :
+    //  c est ce que `margin-top: auto` sur le pied achete, et c est la
+    //  raison d etre de la carte — comparer deux prix sans les
+    //  chercher.
+    const parRangeeDePrix = new Map();
+    for (const c of cases) {
+      const haut = Math.round(c.getBoundingClientRect().top);
+      const bas = Math.round(
+        c.querySelector(".wm-boutique__prix").getBoundingClientRect().top,
+      );
+      if (!parRangeeDePrix.has(haut)) parRangeeDePrix.set(haut, new Set());
+      parRangeeDePrix.get(haut).add(bas);
+    }
     return {
       colonnes: getComputedStyle(liste).gridTemplateColumns.split(" ").length,
       rangees: parRangee.size,
       cases: cases.length,
-      //  Le prix est sur la MÊME ligne que le nom, et à sa droite.
-      memeLigne:
-        Math.abs(nom.getBoundingClientRect().top - prix.getBoundingClientRect().top) < 8,
-      prixADroite: prix.getBoundingClientRect().right > nom.getBoundingClientRect().right,
+      //  Le prix descend en PIED de carte, sous la description.
+      prixEnPied: prix.getBoundingClientRect().top >
+        nom.getBoundingClientRect().bottom,
+      //  « en faisant en sorte que chaque objet fasse la meme taille ».
+      //  `grid-auto-rows: 1fr` egalise TOUTES les rangees, pas
+      //  seulement les cartes d une meme rangee.
+      memeHauteur: new Set(hauteurs).size === 1,
+      hauteurs: [...new Set(hauteurs)].slice(0, 4),
+      prixAlignes: [...parRangeeDePrix.values()].every((s) => s.size === 1),
       hauteur: document.querySelector(".wm-boutique").getBoundingClientRect().height,
     };
   });
@@ -689,16 +828,24 @@ await etroit.close();
     grille.colonnes >= 2 && grille.rangees < grille.cases,
     JSON.stringify(grille),
   );
+  dire("le prix descend en pied de carte", grille.prixEnPied === true);
   dire(
-    "et le prix reste sur la ligne du nom, à sa droite",
-    grille.memeLigne && grille.prixADroite,
-    JSON.stringify(grille),
+    "TOUTES LES CARTES FONT LA MÊME HAUTEUR",
+    grille.memeHauteur === true,
+    `hauteurs vues : ${grille.hauteurs.join(", ")}`,
   );
+  dire("et les prix s'alignent d'une carte à l'autre", grille.prixAlignes === true);
   await large.close();
 }
 
 if (Deno.args.includes("--photo")) {
   const vue = await monter({ largeur: 1100 });
+  //  LE PANIER EST REMPLI AVANT LA PHOTO : vide, le récapitulatif est
+  //  caché et la photo ne montre pas la moitié de ce qu'on vient de
+  //  faire. Trois Poké Ball et une Potion suffisent à voir les deux
+  //  lignes, les sous-totaux et le total du bouton.
+  await pas(vue, 990001, "+", 3);
+  await pas(vue, 990020, "+", 1);
   for (const theme of ["clair", "sombre"]) {
     await vue.evaluate(
       (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
@@ -709,6 +856,13 @@ if (Deno.args.includes("--photo")) {
     console.log(`photo : apercu-boutique-${theme}.png`);
   }
   await vue.close();
+
+  //  ET LE RAYON DES CT, qui n'avait jamais eu de photo : c'est
+  //  pourtant le message où la lisibilité se joue — cent cartes.
+  const ct = await monter({ largeur: 1100, rayon: CT });
+  await ct.screenshot({ path: `${R}apercu-boutique-speciale.png`, fullPage: true });
+  console.log("photo : apercu-boutique-speciale.png");
+  await ct.close();
 }
 
 await nav.close();

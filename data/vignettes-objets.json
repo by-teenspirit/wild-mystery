@@ -1,6 +1,6 @@
 {
   "lisezMoi": "DÉRIVÉ de data/sprites-couverture.json par outils/vignettes-objets.py. Ne pas écrire à la main. Il existe parce que la couverture pèse 615 Ko et que deux lecteurs — la relève et la page d'un sujet — n'ont besoin que de ces trois lignes.",
-  "base": "https://raw.githubusercontent.com/PokeAPI/sprites/bfb75391935310368065096fa08c51e8970bc43e/sprites/items",
+  "base": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items",
   "commit": "bfb75391935310368065096fa08c51e8970bc43e",
   "slugs": [
     "antidote",
@@ -33,6 +33,7 @@
     "shiny-stone",
     "sun-stone",
     "super-potion",
+    "sweet-apple",
     "thunder-stone",
     "tm-bug",
     "tm-dark",
@@ -55,9 +56,7 @@
     "ultra-ball",
     "water-stone"
   ],
-  "manquants": [
-    "sweet-apple"
-  ],
+  "manquants": [],
   "parIdentifiant": {
     "990001": "poke-ball",
     "990002": "great-ball",
@@ -91,6 +90,7 @@
     "990089": "dawn-stone",
     "990100": "metal-coat",
     "990101": "prism-scale",
+    "990102": "sweet-apple",
     "990103": "kings-rock"
   }
 }

@@ -57,13 +57,27 @@ COMMIT = "bfb75391935310368065096fa08c51e8970bc43e"
 DEPOT = f"https://raw.githubusercontent.com/PokeAPI/sprites/{COMMIT}/sprites"
 BASE = f"{DEPOT}/pokemon"
 
+#  ── LES OBJETS ONT LEUR PROPRE COMMIT, DEPUIS LE 8 DÉCEMBRE ─────────
+#
+#  « le sprite de la Fleur Sucrée ne s'affiche plus ». Il ne s'affichait
+#  pas : `sweet-apple.png` n'existe pas au commit ci-dessus, PokeAPI
+#  l'ayant ajouté après. Les trente-trois autres répondaient.
+#
+#  DEUX COMMITS PLUTÔT QU'UN SEUL AVANCÉ : avancer celui des pokémon
+#  voudrait dire revérifier neuf cent cinquante-cinq images pour
+#  corriger une seule. Les trente-quatre objets, eux, ont été vérifiés
+#  en 200 au commit ci-dessous le 8 décembre 2026.
+COMMIT_OBJETS = "d7b009d97244ac1454f6ef44ed808ad5b9f8edab"
+
 #  LES OBJETS SONT DANS UN AUTRE DOSSIER DU MÊME DÉPÔT, et leurs images
 #  sont DÉJÀ des png fixes : rien à figer, rien à recopier chez nous. On
 #  ne garde que la carte de ce qui existe — exactement pour la même
 #  raison que pour les espèces : un repli `onerror` côté navigateur
 #  coûterait une requête ratée et un clignotement à chaque vignette
 #  absente, chez chaque visiteur, à chaque page.
-BASE_OBJETS = f"{DEPOT}/items"
+BASE_OBJETS = (
+    f"https://raw.githubusercontent.com/PokeAPI/sprites/{COMMIT_OBJETS}/sprites/items"
+)
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -341,7 +355,13 @@ def main():
     especes = especes_de_rhode()
     print(f"{len(especes)} espèces dans les tables de faune de Rhode\n")
 
-    carte = {"commit": COMMIT, "base": BASE, "baseObjets": BASE_OBJETS, "styles": {}}
+    carte = {
+        "commit": COMMIT,
+        "commitObjets": COMMIT_OBJETS,
+        "base": BASE,
+        "baseObjets": BASE_OBJETS,
+        "styles": {},
+    }
     #  Relancer un seul style ne doit pas effacer la carte des autres.
     try:
         with open(os.path.join(RACINE, "data", "sprites-couverture.json"), encoding="utf-8") as f:

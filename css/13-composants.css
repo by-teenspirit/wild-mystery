@@ -2338,6 +2338,17 @@
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
+/*  ── LE BLOC BLANC ────────────────────────────────────────────────
+
+    « Peux-tu mettre en blanc le fond du bloc "Les CT". » — 8 décembre.
+
+    Le blanc de la maison, pas #fff : `fond-surface` est le blanc chaud
+    qui sert déjà aux cartes, et il a sa valeur sombre. Un #fff posé en
+    dur brûlerait en thème sombre. */
+#modernbb .wm-annonce--blanc {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
 /*  ── UN BLOC À L'INTÉRIEUR ────────────────────────────────────────
 
     Pour découper une longue annonce : un encadré avec son petit titre,

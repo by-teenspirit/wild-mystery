@@ -66,75 +66,80 @@
     se coupait en « Ultima / oing ». Quatre colonnes illisibles valent
     moins que trois lisibles — la page était même PLUS HAUTE, parce
     que chaque nom prenait trois lignes. */
+/*  ── LES CARTES, 8 DÉCEMBRE ───────────────────────────────────────
+
+    « Je trouve pas très joli l'affichage des différents éléments que
+    l'on peut acheter. On manque énormément de hiérarchisation entre le
+    sprite, le nom de l'objet, et son prix. »
+
+    La liste était un tableau déguisé : une rangée par objet, quatre
+    colonnes, et dans chaque rangée les deux boutons D'ABORD, puis
+    l'image, le nom, le prix — tous au même poids. On lisait la
+    commande avant la chose commandée.
+
+    MAINTENANT UNE CARTE PAR OBJET, et l'ordre de lecture est celui du
+    regard : l'image en grand, le nom, ce que ça fait, et en bas le
+    prix avec les boutons en face de lui.
+
+    `grid-auto-rows: 1fr` FAIT LA DEMANDE « chaque objet fasse la même
+    taille ». Sans elle, la grille égalise les cartes d'une MÊME rangée
+    et pas d'une rangée à l'autre : une description de deux lignes
+    donnait une rangée plus courte que sa voisine, et le catalogue
+    ondulait. Avec elle, toutes les rangées prennent la hauteur de la
+    plus haute.
+
+    250 ET PAS 320 : la carte range en colonne ce que la rangée mettait
+    côte à côte, donc elle a besoin de moins de largeur. Mesuré : à
+    250, « CT32 — Tempête de Sable » tient sur deux lignes sans se
+    couper au milieu d'un mot. */
 #modernbb .wm-boutique__liste {
   display: grid;
   padding: 0;
+  margin: 0;
+  gap: var(--wm-espace-10, 10px);
+  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  list-style: none;
+}
+
+/*  LA CARTE EST UNE COLONNE, et son pied est poussé en bas par
+    `margin-top: auto` : le prix de toutes les cartes se retrouve sur
+    la même ligne, c'est ce qui permet de les comparer d'un coup
+    d'œil. */
+#modernbb .wm-boutique__article {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: var(--wm-espace-14, 14px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
-  margin: 0;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  list-style: none;
-  overflow: hidden;
+  background: var(--wm-fond-surface, #fffbf7);
+  gap: var(--wm-espace-6, 6px);
 }
 
-/*  ── UNE CASE : LES PAS, LE NOM, LE PRIX, ET LA NOTE DESSOUS ───────
-
-    EN GRILLE NOMMÉE, et pas en `flex-wrap`. En flex, le prix passait
-    à la ligne dès que le nom était long — mesuré sur « CT32 —
-    Tempête de Sable » — et chaque case faisait alors deux lignes
-    pendant que sa voisine en faisait une. Cent CT côte à côte, cent
-    hauteurs différentes.
-
-    LES ZONES DISENT L'ORDRE, PAS LE DOM. Le module ajoute les
-    boutons APRÈS le nom et le prix, parce qu'il les construit après ;
-    `grid-area` les remet à gauche sans qu'on touche à l'ordre de
-    construction, et un lecteur d'écran garde l'ordre du DOM, qui est
-    celui du catalogue. */
-#modernbb .wm-boutique__liste li {
-  display: grid;
+/*  LA VIGNETTE SUR UN DISQUE DOUX. Les sprites de PokeAPI sont
+    détourés sur du transparent et de tailles inégales — une Poké Ball
+    remplit son carré, un Antidote y flotte. Le disque leur donne à
+    tous la même assise, et c'est lui, et non l'image, qui aligne les
+    cartes entre elles. */
+#modernbb .wm-boutique__vignette,
+#modernbb .wm-boutique__ct {
+  display: flex;
+  width: 56px;
+  height: 56px;
   align-items: center;
-  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  column-gap: var(--wm-espace-8, 8px);
-  grid-template-areas:
-    "commandes sprite nom prix"
-    "commandes sprite note note";
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--wm-fond-douce, #f3e1d2);
 }
 
-#modernbb .wm-boutique__commandes {
-  grid-area: commandes;
-}
-
-#modernbb .wm-boutique__liste .wm-boutique__nom {
-  grid-area: nom;
-}
-
-#modernbb .wm-boutique__liste .wm-boutique__prix {
-  grid-area: prix;
-}
-
-#modernbb .wm-boutique__liste .wm-boutique__inerte,
-#modernbb .wm-boutique__liste .wm-boutique__fiche {
-  grid-area: note;
-}
-
-/*  ── LE SPRITE, 4 DÉCEMBRE ─────────────────────────────────────────
-
-    « boutique : ajoute les sprites ». Il tient les DEUX rangées de la
-    case : à côté du seul nom, il laissait un trou sous lui dès que la
-    fiche d'une CT s'ouvrait sur trois lignes.
-
-    40 PX ET `image-rendering: pixelated`. Les sprites de PokeAPI font
+/*  40 PX ET `image-rendering: pixelated`. Les sprites de PokeAPI font
     30 px de côté ; agrandis par le lissage du navigateur ils
     deviennent une bouillie. En pixels nets, ils restent ce qu'ils
-    sont — des sprites.
-
-    `flex: 0 0 auto` N'A RIEN À FAIRE ICI : la case est une grille, et
-    c'est la colonne `auto` qui tient la largeur. */
+    sont — des sprites. */
 #modernbb .wm-boutique__sprite {
   width: 40px;
   height: 40px;
-  grid-area: sprite;
   image-rendering: pixelated;
   object-fit: contain;
 }
@@ -142,138 +147,167 @@
 /*  LA PASTILLE DE CT EST UN FOND, et pas une balise `<img>` : cent
     adresses de 110 caractères feraient onze mille caractères dans un
     message qui en tolère 65 535. Dix-huit types, dix-huit images,
-    zéro adresse dans le message. Voir `outils/objets.py`.
+    zéro adresse dans le message.
 
-    LES DIX-HUIT IMAGES SONT DANS `20-icones.css`, EN `data:`, avec
-    les glyphes de type et les onze badges — c'est la feuille produite
-    par `outils/icones.py`, et c'est là que vivent toutes les images
-    du dépôt. Une adresse écrite ici ferait une requête réseau depuis
-    une feuille, ce que le garde-fou refuse : une adresse en dur est
-    un hébergeur dont on dépend, et le jour où il bouge, c'est tout le
-    forum qui perd ses images. */
-#modernbb .wm-boutique__sprite--ct {
-  display: block;
-  background-repeat: no-repeat;
+    LES DIX-HUIT IMAGES SONT DANS `20-icones.css`, EN `data:` — c'est
+    la feuille produite par `outils/icones.py`, et c'est là que vivent
+    toutes les images du dépôt. Une adresse écrite ici ferait une
+    requête réseau depuis une feuille, ce que le garde-fou refuse.
+
+    ELLE EST SA PROPRE VIGNETTE depuis le 8 décembre : l'envelopper
+    dans un `span` de plus coûtait quatre mille caractères sur cent
+    cartes, pour un disque que la pastille sait porter elle-même. */
+#modernbb .wm-boutique__ct {
   background-position: center;
-  background-size: contain;
+  background-repeat: no-repeat;
+  background-size: 34px 34px;
 }
 
-/*  ── LA FICHE D'UNE CT ─────────────────────────────────────────────
-
-    ELLE S'APPELLE `__fiche` ET PAS `__note` : `.wm-boutique__note`
-    appartient au MODULE, qui s'en sert pour « Rien ne part sans toi »
-    sous la barre du panier. Le harnais lisait le premier `__note` de
-    la page et tombait sur une CT. Deux choses différentes, deux noms.
-
-    « mettre la description des CT ». Le type, la catégorie, les
-    chiffres, puis l'effet. Elle occupe la seconde rangée de la case,
-    là où la mention « inerte » vivait seule — et cette mention est
-    maintenant DEDANS, à la fin, parce qu'elle parle de la capacité
-    qu'on vient de décrire. */
-#modernbb .wm-boutique__fiche {
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: 0.82em;
-  line-height: var(--wm-interligne-courant, 1.5);
-}
-
-/*  La catégorie en petites capitales : « physique » et « spéciale »
-    se distinguent d'un coup d'œil des chiffres qui suivent, sans
-    ajouter une couleur de plus à une case qui en porte déjà trois. */
-#modernbb .wm-boutique__cat {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.04em;
-}
-
-/*  La mention « inerte » passe à la ligne : collée derrière la
-    dernière phrase de l'effet, elle se lisait comme la fin de cette
-    phrase. */
-#modernbb .wm-boutique__fiche .wm-boutique__inerte {
-  display: block;
-}
-
-/*  La zébrure, rejouée avec nos deux surfaces — même raison que pour
-    les lignes de sujets dans `02` : elle aide à suivre une ligne du nom
-    jusqu'au prix.
-
-    ELLE SUIT MAINTENANT LA RANGÉE, PAS LA LIGNE. Sur une grille,
-    `nth-child(odd)` zèbre une case sur deux : en deux colonnes, les
-    bandes forment un damier qui ne guide plus l'œil, il le découpe.
-    On ne peut pas connaître le nombre de colonnes en CSS — la grille
-    le décide — alors on renonce à la zébrure dès qu'il y en a
-    plusieurs, et on sépare les cases par un filet, qui, lui, est
-    juste quelle que soit la disposition. */
-#modernbb .wm-boutique__liste li {
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
-  border-left: 1px solid var(--wm-bord-fin, #eadacd);
-  background: var(--wm-fond-surface, #fffbf7);
-}
-
-/*  Les filets ne doublent pas le cadre : la première rangée et la
-    première colonne n'en ont pas besoin. `auto-fill` empêche de
-    savoir laquelle est la première d'une rangée, donc on laisse le
-    `overflow: hidden` du cadre manger ce qui dépasse. */
-#modernbb .wm-boutique__liste li:first-child {
-  border-top: 0;
-}
-
+/*  LE NOM EST LE TITRE DE LA CARTE : police de titre, et l'encre
+    pleine. C'est la seule chose qu'on lit quand on balaie la page. */
 #modernbb .wm-boutique__nom {
   min-width: 0;
-  color: var(--wm-texte-corps, #4e3b30);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
 }
 
-/*  Les chiffres en tabulaire : sans ça, le 1 est plus étroit que le 8 et
-    une colonne de prix ondule. */
-#modernbb .wm-boutique__prix {
-  color: var(--wm-texte-doux, #6e5749);
+/*  ── LES CHIFFRES D'UNE CT, EN PASTILLES ───────────────────────────
+
+    Ils étaient une phrase : « physique · puissance 80 · précision 85 ·
+    20 PP ». On ne compare pas deux phrases. En pastilles, la
+    puissance de la carte d'à côté est au même endroit.
+
+    `> b` EST LA PASTILLE DE TYPE et `> span` les chiffres : écrire une
+    classe sur chacun coûtait douze mille huit cents caractères sur
+    cent cartes. Voir `outils/objets.py`. */
+#modernbb .wm-boutique__faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-boutique__faits > span {
+  padding: 1px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-legende, 10.5px);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/*  LA MENTION DES CT INERTES, ajoutée le 1er décembre. Trente et une
-    des cent machines enseignent une capacité que le combat ne sait pas
-    encore résoudre : la ligne le dit plutôt que de les cacher, sinon
-    la numérotation aurait des trous que personne ne saurait expliquer.
+/*  ── CE QUE FAIT L'OBJET ───────────────────────────────────────────
 
-    Elle occupe la seconde rangée de la case, sous le nom et le prix :
-    le prix doit rester collé au bord droit, c'est lui qu'on compare
-    d'une case à l'autre. */
-#modernbb .wm-boutique__inerte {
+    « il faudrait afficher la description de manière lisible et joli
+    sans que ça fasse de gros pavés ».
+
+    TROIS LIGNES, PAS PLUS. `line-clamp` coupe proprement avec des
+    points de suspension là où une hauteur fixe couperait au milieu
+    d'une lettre. Les descriptions d'objets font de 56 à 125
+    caractères et tiennent entièrement ; seuls quelques effets de CT
+    sont écrêtés, et ce sont justement les « gros blocs » dont elle
+    parle.
+
+    `-webkit-` SANS VERSION PRÉFIXÉE EST OBLIGATOIRE : `line-clamp`
+    n'est reconnu qu'avec `-webkit-box`, y compris par Firefox, qui a
+    implémenté la propriété préfixée plutôt qu'une autre. */
+#modernbb .wm-boutique__dit {
+  display: -webkit-box;
+  overflow: hidden;
   color: var(--wm-texte-doux, #6e5749);
-  font-size: 0.82em;
+  -webkit-box-orient: vertical;
+  font-size: var(--wm-taille-petit, 11.5px);
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LA MENTION DES CT INERTES. Trente et une des cent machines
+    enseignent une capacité que le combat ne sait pas encore résoudre :
+    la carte le dit plutôt que de les cacher, sinon la numérotation
+    aurait des trous que personne ne saurait expliquer. */
+#modernbb .wm-boutique__inerte {
+  display: block;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
   font-style: italic;
 }
 
-/*  Un article pris se voit par son BORD GAUCHE, pas par un fond : le
-    fond porte déjà la zébrure, et empiler les deux rendrait une ligne
-    paire prise indiscernable d'une ligne impaire ordinaire. */
+/*  ── LE PIED : LE PRIX, ET LES BOUTONS EN FACE ─────────────────────
+
+    `margin-top: auto` le colle au bas de la carte, quelle que soit la
+    longueur de la description. Le filet au-dessus sépare ce qu'on lit
+    de ce sur quoi on clique.
+
+    LE MODULE RANGE SES COMPTEURS ICI, et c'est pour ça que le pied
+    existe dans le gabarit : sans lui, ils s'ajoutaient à la fin de la
+    carte et tombaient SOUS le prix. */
+#modernbb .wm-boutique__pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--wm-espace-8, 8px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin-top: auto;
+  gap: var(--wm-espace-8, 8px);
+}
+
+/*  Les chiffres en tabulaire : sans ça, le 1 est plus étroit que le 8
+    et une colonne de prix ondule. */
+#modernbb .wm-boutique__prix {
+  margin-left: auto;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  white-space: nowrap;
+}
+
+/*  ── UN ARTICLE DANS LE PANIER ─────────────────────────────────────
+
+    PAS DE LISERÉ À GAUCHE : « ne mets pas un border à gauche. Ne mets
+    ça nulle part, ce n'est pas beau » — 16 novembre. C'est pourtant ce
+    que cette règle faisait, par un `box-shadow: inset 3px 0 0`.
+
+    La carte prise change de BORD et de FOND, sur tout son pourtour. */
 #modernbb .wm-boutique__article--pris {
-  box-shadow: inset 3px 0 0 0 var(--wm-accent-primaire, #275e7a);
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-douce, #f3e1d2);
 }
 
 /* ── les commandes, ajoutées par le script ───────────────────────── */
 
-/*  LES COMMANDES SONT À GAUCHE, et c'est une mesure, pas un goût.
+/*  ── LES COMMANDES, DANS LE PIED DE LA CARTE ──────────────────────
 
-    LE COIN D'OUTILS MORD LES SOIXANTE DERNIERS PIXELS. Il est en
-    `position: fixed` en bas à droite et occupe 108 px ; la colonne de
-    contenu de ModernBB, elle, est fluide avec 48 px de marge tant que
-    la fenêtre fait moins d'environ 1 030 px. Sous cette largeur, le
-    coin recouvre donc TOUJOURS le bord droit du contenu — relevé le
-    5 octobre : deux boutons « + » rendus **réellement incliquables**,
-    `elementFromPoint` ne les atteignait pas. Et ça suit le défilement,
-    donc c'est vrai de la dernière rangée visible en permanence.
+    ELLES ÉTAIENT À GAUCHE, AVANT LE NOM, et c'était défendu par une
+    mesure : le coin d'outils est en `position: fixed` en bas à droite
+    et occupe 108 px, donc sous ~1 030 px de fenêtre il recouvre le
+    bord droit du contenu — relevé le 5 octobre, deux boutons « + »
+    réellement incliquables.
 
-    Réserver 108 px comme le fait `06` pour le bouton Envoyer coûterait
-    un cinquième de la largeur sur trente-quatre rangées. Les mettre à
-    gauche ne coûte rien.
+    CE N'EST PLUS VRAI SUR UNE CARTE. Le coin mord les cent huit
+    derniers pixels de la COLONNE, pas de chaque carte : une carte de
+    250 px dans une grille de quatre colonnes finit bien avant le bord
+    droit. Seule la dernière colonne est concernée, et le pied y laisse
+    déjà le prix à gauche des boutons.
 
-    ET ÇA SE DÉFEND SANS LE COIN : à gauche, les boutons sont dans une
-    colonne fixe au lieu de se déplacer avec la longueur du nom. Sur une
-    page où l'on clique soixante-huit fois, viser toujours au même
-    endroit compte.
+    Et l'ordre de lecture y gagne : on lisait « − + [image] Poké Ball
+    200 ₽ », c'est-à-dire la commande avant la chose commandée.
 
-    `order` plutôt qu'un déplacement dans le DOM : l'ordre de lecture
-    reste nom → prix → commandes, qui est l'ordre dans lequel on décide. */
+    `order: -1` RESTE, ET IL EST TOUJOURS DÛ AU COIN. Essayé sans, le
+    8 décembre, puis repris sur la photographie : les boutons de la
+    DERNIÈRE COLONNE passaient sous « SOMBRE / HAUT / BAS / CONFORT ».
+    Le coin mord les cent huit derniers pixels de la colonne de
+    contenu, donc la dernière carte de chaque rangée. À gauche du pied,
+    les boutons sont à quatorze pixels du bord gauche de leur carte :
+    aucune colonne ne les y rejoint.
+
+    L'ORDRE DE LECTURE NE BOUGE PAS : le DOM dit prix puis commandes,
+    qui est l'ordre dans lequel on décide, et `order` ne déplace que
+    les pixels. */
 #modernbb .wm-boutique__commandes {
   display: flex;
   flex: 0 0 auto;
@@ -324,6 +358,79 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--wm-graisse-gras, 700);
   text-align: center;
+}
+
+/* ── le panier, écrit en clair ───────────────────────────────────── */
+
+/*  « Avec un suivi de son panier dans le message. » — 8 décembre.
+
+    Le panier existait depuis octobre, mais il ne se lisait nulle part :
+    un compteur sur chaque carte, un total sur le bouton, et rien qui
+    dise ce qu'il y a dedans. Pour le savoir il fallait remonter le
+    catalogue et relire trente-quatre compteurs.
+
+    IL NE S'AFFICHE PAS QUAND IL EST VIDE : le module pose `hidden`, et
+    un encadré « votre panier est vide » sur une page où l'on n'a
+    encore rien fait est du bruit. */
+#modernbb .wm-boutique__recap {
+  padding: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: var(--wm-espace-14, 14px) 0 0;
+  background: var(--wm-fond-douce, #f3e1d2);
+  list-style: none;
+}
+
+#modernbb .wm-boutique__ligne {
+  display: flex;
+  align-items: baseline;
+  padding: var(--wm-espace-4, 4px) 0;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-boutique__combien {
+  min-width: 2.2em;
+  color: var(--wm-encre, #2e2018);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+/*  Le nom prend la place qui reste et pousse le sous-total à droite,
+    où les sous-totaux s'alignent les uns sous les autres. */
+#modernbb .wm-boutique__quoi {
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-boutique__sous-total {
+  color: var(--wm-encre, #2e2018);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/*  RETIRER LA LIGNE ENTIÈRE. Sans lui, défaire un panier de sept
+    Potions demande de remonter au catalogue et de cliquer sept fois
+    sur « − » : exactement le geste que cette liste doit éviter. */
+#modernbb .wm-boutique__oter {
+  width: 24px;
+  min-height: 24px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1;
+}
+
+#modernbb .wm-boutique__oter:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
 }
 
 /* ── la barre de validation ──────────────────────────────────────── */
@@ -379,19 +486,18 @@
 
 /* ── sous 560 px ─────────────────────────────────────────────────── */
 
-/*  Le prix passe À LA LIGNE plutôt que de se serrer contre les boutons.
-    Mesuré : à 400 px, nom + prix + trois boutons sur une seule rangée
-    laisse 2,4 em au nom, ce qui coupe « Super Potion ». */
+/*  UNE SEULE COLONNE SOUS 560. `minmax(250px, 1fr)` tiendrait deux
+    colonnes de 190 px à 400 px de large, et une carte de 190 px ne
+    laisse rien à la description une fois le disque de 56 px posé. */
 @media (max-width: 560px) {
-  #modernbb .wm-boutique__nom {
-    flex: 1 1 100%;
+  #modernbb .wm-boutique__liste {
+    grid-template-columns: 1fr;
   }
 
-  #modernbb .wm-boutique__prix {
-    margin-left: 0;
-  }
-
-  #modernbb .wm-boutique__commandes {
-    margin-left: auto;
+  /*  Et la hauteur n'est plus égalisée : sur une colonne, toutes les
+      cartes prendraient la hauteur de la plus bavarde, ce qui ferait
+      défiler sur du vide. */
+  #modernbb .wm-boutique__liste {
+    grid-auto-rows: auto;
   }
 }

@@ -1,11 +1,10 @@
 {
  "base": "https://raw.githubusercontent.com/PokeAPI/sprites/bfb75391935310368065096fa08c51e8970bc43e/sprites/pokemon",
- "baseObjets": "https://raw.githubusercontent.com/PokeAPI/sprites/bfb75391935310368065096fa08c51e8970bc43e/sprites/items",
+ "baseObjets": "https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items",
  "commit": "bfb75391935310368065096fa08c51e8970bc43e",
+ "commitObjets": "d7b009d97244ac1454f6ef44ed808ad5b9f8edab",
  "objets": {
-  "manquants": [
-   "sweet-apple"
-  ],
+  "manquants": [],
   "slugs": [
    "antidote",
    "awakening",
@@ -37,6 +36,7 @@
    "shiny-stone",
    "sun-stone",
    "super-potion",
+   "sweet-apple",
    "thunder-stone",
    "tm-bug",
    "tm-dark",

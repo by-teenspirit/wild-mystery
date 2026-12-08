@@ -159,7 +159,12 @@ def disques_de_ct() -> str:
         poids += len(octets)
         b64 = base64.b64encode(octets).decode()
         regles.append(
-            f'#modernbb .wm-boutique__sprite--ct[data-wm-type="{cle}"] {{\n'
+            #  LE TYPE EST SUR LA CARTE, PAS SUR LA PASTILLE, depuis
+            #  le 8 décembre : `data-wm-type` écrit deux fois par
+            #  carte coûtait mille huit cents caractères sur les cent
+            #  CT, dans un message qui en tolère 65 535.
+            f'#modernbb .wm-boutique__article[data-wm-type="{cle}"]\n'
+            f"  > .wm-boutique__ct {{\n"
             f'  background-image: url("data:image/png;base64,{b64}");\n'
             f"}}"
         )

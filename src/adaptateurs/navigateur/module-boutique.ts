@@ -154,12 +154,62 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
     "Le bloc sera écrit dans ta réponse. Rien ne part sans toi, et c'est le serveur qui facture.",
   );
 
+  //  ── LE PANIER SE VOIT, 8 DÉCEMBRE ───────────────────────────────
+  //
+  //  « De même, il faudrait améliorer comme on ajoute/on enlève des
+  //  objets. Avec un suivi de son panier dans le message. »
+  //
+  //  Le panier existait déjà, mais il ne se lisait nulle part : un
+  //  compteur sur chaque carte, un total sur le bouton, et rien qui
+  //  dise CE QU'IL Y A DEDANS. Pour le savoir il fallait remonter le
+  //  catalogue et relire les trente-quatre compteurs.
+  //
+  //  LA LISTE EST CACHÉE QUAND LE PANIER EST VIDE, et pas affichée
+  //  vide : un encadré « votre panier est vide » sur une page où l'on
+  //  n'a encore rien fait est du bruit.
+  const recap = element(doc, "ul", "wm-boutique__recap");
+  const sommeNom = (objetId: number) =>
+    catalogue.find((a) => a.objetId === objetId)?.nom ?? `objet ${objetId}`;
+
+  const redireLePanier = () => {
+    recap.textContent = "";
+    const lignes = lignesDuPanier(panier, catalogue);
+    recap.hidden = lignes.length === 0;
+    for (const { objetId, quantite } of lignes) {
+      const article = catalogue.find((a) => a.objetId === objetId);
+      const li = element(doc, "li", "wm-boutique__ligne");
+      li.appendChild(element(doc, "span", "wm-boutique__combien", `${quantite} ×`));
+      li.appendChild(element(doc, "span", "wm-boutique__quoi", sommeNom(objetId)));
+      li.appendChild(element(
+        doc,
+        "span",
+        "wm-boutique__sous-total",
+        pokedollars((article?.prix ?? 0) * quantite),
+      ));
+      //  UN BOUTON POUR RETIRER LA LIGNE ENTIÈRE. Remonter au
+      //  catalogue pour cliquer sept fois sur « − » est le geste que
+      //  cette liste doit éviter, pas reproduire.
+      const oter = doc.createElement("button");
+      oter.type = "button";
+      oter.className = "wm-boutique__oter";
+      oter.textContent = "×";
+      oter.setAttribute("aria-label", `Retirer ${sommeNom(objetId)} du panier`);
+      oter.addEventListener("click", () => {
+        panier = ajuster(panier, objetId, -quantite);
+        rafraichir();
+      });
+      li.appendChild(oter);
+      recap.appendChild(li);
+    }
+  };
+
   const compteurs: (() => void)[] = [];
   const rafraichir = () => {
     const { actif, libelle } = etatDuBouton(panier, catalogue);
     bouton.textContent = libelle;
     bouton.disabled = !actif;
     for (const c of compteurs) c();
+    redireLePanier();
   };
 
   /** Écrit le panier dans le brouillon. Appelé à DEUX moments : au clic
@@ -200,7 +250,12 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
     commandes.appendChild(pas(-1, "−", "Retirer"));
     commandes.appendChild(compte);
     commandes.appendChild(pas(+1, "+", "Ajouter"));
-    li.appendChild(commandes);
+    //  DANS LE PIED DE LA CARTE, en face du prix. Ajoutés au `li`, ils
+    //  tombaient SOUS le prix — la carte du 8 décembre range le prix
+    //  et les boutons sur la même ligne, et c'est le pied qui la
+    //  tient. Le repli sur `li` garde le vieux gabarit utilisable :
+    //  un message collé il y a un mois n'a pas de pied.
+    (li.querySelector(".wm-boutique__pied") ?? li).appendChild(commandes);
 
     compteurs.push(() => {
       const n = combien(panier, objetId);
@@ -218,6 +273,9 @@ export function poserLaBoutique({ doc, brouillon }: Dependances): boolean {
     amenerAlaReponse(doc);
   });
 
+  //  LE RÉCAPITULATIF AVANT LA BARRE : on lit ce qu'on a pris, puis on
+  //  commande. L'inverse mettrait le bouton au milieu.
+  bloc.appendChild(recap);
   barre.appendChild(bouton);
   barre.appendChild(note);
   bloc.appendChild(barre);

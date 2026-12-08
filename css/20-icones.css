@@ -129,74 +129,92 @@
 
 /* ── LES DIX-HUIT DISQUES DE CT, POUR LA BOUTIQUE ─────────────────── */
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="normal"] {
+#modernbb .wm-boutique__article[data-wm-type="normal"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAALVBMVEX///8xMTHFxcXm5ubv7+/m5u////8xMTHOzs7W1tbe3t57e5RjY3t7e5RjY3v0vMeVAAAAD3RSTlMA////////AP//////AAB94Iq/AAAA1UlEQVQY02NgoA0QFBQsQOaqpDkhCQgqh6WlOYnDuIyai4F8F0WYAqGZQH6KayCUz6jROcsszTU0SADKV+qY7GISbGwM5QspaVgIZlmtWgXnKzeWS82cOVsAqr2jVbxcqqOjG8qfOXOJeGGXkpIOlL9qsUmixCIlpY0XIPxgU2cXqw4lpYMPoPyQNKulK5u0ZSHuYVR1S0tzXTVjjxyEzy6SBnR81OqD16F86RYgv3uP7AOodwpPt6R07xG8B/NureDp3XsE78KkGdjfAUPr7vMCWsQDAHl4QQ+Vi+loAAAAAElFTkSuQmCC");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="combat"] {
+#modernbb .wm-boutique__article[data-wm-type="combat"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTHvpVrvtXvvxZz/7+b////31r0xMTHmcwDmhBnmlDp7e5RjY3t7e5RjY3uc1q+SAAAAEHRSTlMA/////////wD//////wAAWD2fWgAAANdJREFUGNNjYKANEBQUbEDmqoQWIQkIKrumpRZJwLiMu4H80HJFmAIpED+8xBHKZ5y1epNpaImLkwCUP3PV5nJzZ2MjKF9y5iwrwSAjJW04f/LCDqHdu/dA+IyrVi2R6BBatWoNlL97t7pE46KZM+dC+UrK5oFSmjNnHnwA4RubFJcbrZo58+IHKN89zEhFe+UcOYh7GMtL01JLlHadlYfwOcTD0lLLnXQuvoDyZdyAfJ+zch+g3mm84xruc1bwPcy7fYJ3zpwVfAeTZuD4Dwytdz8aaBEPAMldR19T2AVRAAAAAElFTkSuQmCC");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="vol"] {
+#modernbb .wm-boutique__article[data-wm-type="vol"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAALVBMVEX///8xMTGt3u+t7/+97//W9//39/////+1zt7FxcWc7/8xMTF7e5RjY3t7e5Svpy5SAAAAD3RSTlMA/////////////wD//wAWinfaAAAAx0lEQVQY02NgoA0QFBRE4bqmRSAJCCq7lZdnCMC4jEqL3crLQhthfAkQPzXEESY9o0nLLC3ExQOqgXFmh3KoqbOxMZQvOXOGhWCW1aoVcP7kxt1SSko6ED5jR0eL9G6pjo4eKF9Jaan0xq6ZM+dC+asWmyZKrJw58+ADCN/YJDjUqmPmzItQ64xd062WLOqcIwflN4eVl4Ws0jgLc79IOtDxXmsuPoDyZVzTy0J9zsrBvXfHNS3mrOADhPfvnEHmgkPrAW3iAQAtQT0NBoKAPwAAAABJRU5ErkJggg==");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="poison"] {
+#modernbb .wm-boutique__article[data-wm-type="poison"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTHmlJz/vZT/zq3/7+b/////3sUxMTH/tXu1Y97Oe717e5RjY3t7e5RjY3u1kiJXAAAAEHRSTlMA/////////wD//////wAAWD2fWgAAANhJREFUGNNjYKANEBQUbEDmuqaFIwkIKrumpUVKwLiMSpNd01LLJ8IUSIP44SWOUD7j6k2apqElLp4CUP6q3crl5s7GRlC+1KrV1oKRljNnw/mLN3ZIKinpQPiMu3dvkeiQ3L17D5SvpDRdonHnqlVrofyZk80DpWetWnXwAYRvbFJcbrl71aqLH6B89zDLKZN2rZGDuIfRpDQttWSm9ll5CJ9DPAzoeM85F19A+TJA+XKfs3IfoN5pvFMaWnNW8D3Mu32Cd86cFXwHk2bg+A8MrXc/GmgRDwATS0mUO/IZhQAAAABJRU5ErkJggg==");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="sol"] {
+#modernbb .wm-boutique__article[data-wm-type="sol"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTH371r//3v//5z//97////m1lLexUL//1r//70xMTF7e5RjY3sAvPCZAAAADHRSTlMA/////////////wAkxr+rAAAAv0lEQVQY02NgoA0QFBRE4aqkqSMJCCq7pqWpC8C4jEqTXdNSVxXC+OIgftQSR5h0e5GmaegSFyeoBsaOcuVVVs7GRlC+REe7uWCk5czpcH5z4W5JJSUdCJ+xvLxEerdkeXkNlK+kNEt6Y2VHRy+UP3OyVaD4jI6Og1DjJ5ssXmVZ3tFxEcqf4hVmOWVSRQ/M+ilL01KXzFQ/C3O/UBjQ8Z5zLsKcL6MF5PucRXjvjtYSnbPI3r9z5qwgntCiIgAA/zg4SN3BDQIAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="roche"] {
+#modernbb .wm-boutique__article[data-wm-type="roche"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAJ1BMVEX///8xMTHexXPv3q33797v5sX////evVrWtULm1pQxMTF7e5RjY3vJOyRwAAAAC3RSTlMA////////////AFB0klgAAAC7SURBVBjTY2CgDRAUFEThqqS5IwkIKoelpbgLwLiMSpPD0tJcC2F8cRA/xTUQJt1epGmW5hoaDtXA2FGu7GISbGwM5Ut0tJsLZlrOnAnnNxeuklRS0obwGdXLS6VWSZaXV0P5SkpTpBZWdnT0QPkzJ5skis/o6NgINd7Y1NnFsryj4yCMH5JmOXVSRTfMemM3oGNnqu+BuV8kDciPnH0Q5nzpyUB+9B6E905PTpm9B9n7p3fvEcQTWlQEAK/RNFUmEgmWAAAAAElFTkSuQmCC");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="insecte"] {
+#modernbb .wm-boutique__article[data-wm-type="insecte"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAALVBMVEX///8xMTG975y174yt73vv9/fe98X////m99aU5mul72vW97UxMTF7e5RjY3u+gubXAAAADXRSTlMA//////////////8AAAauIAAAAMFJREFUGNNjYKANEBQUROG6lrcgCQgqp5ZXtAjAuIzG2qnlpR2OML4wiB/RlgiTnuJstDW0LS0FqoFxlYt1x4607N1QvuSqJVsEg3ZvUoLypVatdjwjZGxsKwDV7uImc0bIxcUXyjc21pA56LRq1TooX0l7R6CI1qpVF6HGW2/r7tjksmrVQyh/d0b4JjVlr7Uw681ay0vblEzuwdwvHQ50fJLuQ5jzZbcD+XvvIbz3dnvp3nvI3n97954gntCiIgAA39U8MoXgCHUAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="spectre"] {
+#modernbb .wm-boutique__article[data-wm-type="spectre"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTHWlPfmvfferffmzvf/7/////+1Y97Fe+/v3vcxMTF7e5RjY3vDwYL5AAAADHRSTlMA/////////////wAkxr+rAAAAvklEQVQY02NgoA0QFBRE4bqmhSAJCCqHlZcnCcC4jJOcw8rLlirC+JJKQH5WaCBMunOSilna0tAgqAbGjpnKq6yCjY2gfImOTkvBFBMXJzi/eeJuESUlHQifcebMqdK7RWbOnAPlKyl5SW+c0tHRC+W7OFslSnp0dByEGm9suniVycyOjotQvnJUuomr04wemPWTlwEd66J5FuZ+4fTyslUhOhdhzpcxA8r7nEV4784yIBfZ+3fOnBXEE1pUBADELDegyMJS0wAAAABJRU5ErkJggg==");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="acier"] {
+#modernbb .wm-boutique__article[data-wm-type="acier"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTGUrbXFxcXe3t7W1tbv9/f///9SnKVzpa29vb0xMTF7e5RjY3u885i9AAAADHRSTlMA/////////////wAkxr+rAAAAv0lEQVQY02NgoA0QFBRE4aqkGCEJCCqHlZcnCcC4jJMWh5WXuSrC+JJKQH6KayBMunOSllmaa2gQVANjx0xlF5NgY2MoX6Kj01Iwy2rVKji/eeJuKSUlHQifcebMqdK7pWbOnAPlKyktkd44q6OjF8pftdgkUXJFR8dBqPHGps4uVjM7Oi7C+CHpVksXzeiBWT/VDejYVZpnYe4XSS8vc4lacxHmfBmgvEvMWYT37riV+ZxF9v6dM2cF8YQWFQEAixY4T8rsCygAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="feu"] {
+#modernbb .wm-boutique__article[data-wm-type="feu"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTHvrSH/vUL/797/3pz/////5r3/xWMxMTH/tSn/zoR7e5RjY3t7e5RjY3sdkrglAAAAEHRSTlMA//////////8A/////wAA7EDTjAAAANdJREFUGNNjYKANEBQUnIDMNUmrQBIQVA5JS6uShHEZlbtD0lLKF8IUCBkD+e6lgVA+o9Ziiy0upaFRAlC+0irr8u3Ru3dD+UJKWrsEPXZ0dMD52gtnShgb2whAta9aKjlTYtWqNVC+sXG75MQVSkq6UH5H93ZHqSYlpYMPIPzdW6vLd6xSUrr4AcoPd9vR2rxIRw7iHkb1krSU0g6rs/IQPqe4G9DxET0XX0L5MiDPxJyV+wD1zsQ7ISk1ZwXfw7w7T/DOmbOC72DSDJz/gaH17ucEWsQDAAMzSBN/kaaJAAAAAElFTkSuQmCC");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="eau"] {
+#modernbb .wm-boutique__article[data-wm-type="eau"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTGMxe+lzvdzte+11vfv9/f////O5vcxMTFKpe9are97e5RjY3t7e5RjY3tQXuy7AAAAEHRSTlMA//////////8A/////wAA7EDTjAAAANRJREFUGNNjYKANEBQUnIDMdU1rQhIQVA4rL2uShHEZXUD8DkWYAmkQP6M1EMpnXL3FySytNTRIAMpftdu5wyLY2BjKl1q12lowyUhJCc5fvHGmkIuLD4TPuHv3VsmZQrt374HyXVw0JCduWrVqLZSvpGyRKK21atXBBxC+sWlzh9HuVasufoDyI9KNVFV2rZGDuIdRua28rFXJ+6w8hM8pkQ7i61x8CeXLAOU7Ys7KfYB6Z+KdtrSes4LvYd6dJ3jnzFnBdzBpBs7/wNB693MCLeIBAEsuSHKu4z8SAAAAAElFTkSuQmCC");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="plante"] {
+#modernbb .wm-boutique__article[data-wm-type="plante"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTGM77Wc78XF99bv9/f///8xMTHW9+Zr76V776219857e5RjY3t7e5RjY3v7+Qt+AAAAEHRSTlMA////////AP///////wAANzmV9wAAANZJREFUGNNjYKANEBQULEDmmqQ5IwkIKrumpTaLw7iMSsZAfoshTIEUiB/R4gjlM65apLw1tMXFWQDKn7lKu2OH9+7dUL7kzFm7BIM3GxvD+bMXlgsrKekIQLWvWiJeLrxq1RooX0nZQrxw8cyZc6F8Y+sdgVKWM2cefADh797S3bF51cyZFz9A+R5hm02MVs6Rg7iHcXUr0LFGWmflIXx2qbC01A5nnYvPoXwZEyDf56zcB6h3Cu+4pPqcFXwP826d4J0zZwXfwaQZ2P8DQ+vd9wJaxAMAc9hIpk8QcWYAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="electrik"] {
+#modernbb .wm-boutique__article[data-wm-type="electrik"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTH/zjr/5nv/75z//97//////73/xQD/xRn/3loxMTF7e5RjY3slU1B1AAAADHRSTlMA/////////////wAkxr+rAAAAvUlEQVQY02NgoA0QFBRE4SqHOgkic13T0osEYFxGrcWuaanlijC+pBKQH17iCJOeOUnLNLTExQmqgbFjpnK5ubOxFZQv0dFpKRhltWolnN88cbeUkpKOAFT7zCnSu6VmzpwD5SspLZfeOKujoxfKX7XYPFByRUfHQajxxibF5VaaHR0XYXz3MKsli2b0wKxvLk1LLVmleRbmfuEwoOO91lyEOV/GFMj3OYvw3p0lKWvOInv/zpmzgnhCi4oAABipOFmi+hs+AAAAAElFTkSuQmCC");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="psy"] {
+#modernbb .wm-boutique__article[data-wm-type="psy"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTH/xcX/vbX/raX/3tb/9/f///8xMTH/5ub/ta3/1s57e5RjY3t7e5RjY3vl6myFAAAAEHRSTlMA/////////wD//////wAAWD2fWgAAANZJREFUGNNjYKANEBQUbEDmupaHIAkIKoeVl02RgHEZjbWB/JmOMAVSIH7m1EAon9FrsdG2tKmhIQJQvssq65k7o3fvhvJFXLx2CSZtUlKC870XdggZG9sIQLWvWirRIbRq1Roo39hYU6JxkYuLL5SvpL0zUUrFxeXgAwh/99bZMzetcnG5+AHKj0zfpKq8xEcO4h5G72nlZVOVrM7KQ/gc0ulAxwfpXHwB5csA5WfGnJX7APVO453ySp2zgu9h3u0TvHPmrOA7mDQDx39gaL370UCLeAAAWr5HYWGraJgAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="glace"] {
+#modernbb .wm-boutique__article[data-wm-type="glace"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAALVBMVEX///8xMTGt7/+c7//F9//////W9/8xMTHm9/+E1u+M5vd7e5RjY3t7e5RjY3vviUtlAAAAD3RSTlMA////////AP//////AAB94Iq/AAAA1ElEQVQY02NgoA0QFBQsQOa6hqYgCQgqp4aGtojDuIzGKkB+hyNMgRSIH9GWCOUzzlps5BralpYlAOXPXGXS4ZHi4gTlS86c5SUY5KSkBedPWVguZGxsDeEzrlq1TLxcaNWq1VC+sbGGeOGimTPnQPlKKh6BUpozZ268AOG7uLV0OK2aOfPgAyg/I9RJTXnlbFmIexjdWkND25Ss9shB+OwioSC+9sHrUL60K5DvvUf2AdQ7hafd0rz3CN6DebdW8PTuPYJ3YdIM7O+AoXX3eQEt4gEAAnRBy5PhlnoAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="dragon"] {
+#modernbb .wm-boutique__article[data-wm-type="dragon"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTGMvf+cxf+11v/m9/////8xMTH/tYTWta2ttdbO5v97e5RjY3t7e5RjY3sVSApyAAAAEHRSTlMA////////AP///////wAANzmV9wAAANVJREFUGNNjYKANEBQULEDmuoaGIAkIKrumpTmLw7iMq4D81C2GMAWSIH70Fkcon3HmrEWmoVtcXASg/I6Zi3dbOxsbQ/kSHZ2WgkFGSkpwfvPEcqFVq9YIQLXPnCJeLjRz5hwof9UqbfHCSR0dvVC+krJ1oKRGR8fBBxC+scnm3UYzOzoufoDyvcOMVLRm9MhB3MNoshXoWKWVZ+UhfHbpsLTU3U46F59D+TJA+d0+Z+U+QL1TeMc71ees4HuYd+sE75w5K/gOJs3A/h8YWu++F9AiHgAixkcItYL0qwAAAABJRU5ErkJggg==");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="tenebres"] {
+#modernbb .wm-boutique__article[data-wm-type="tenebres"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAMFBMVEX///8xMTF7tbW91tbv9/fO5ub///+MvcUxMTFSnKVjpa2lzs57e5RjY3t7e5RjY3sLiRXZAAAAEHRSTlMA/////////wD//////wAAWD2fWgAAANZJREFUGNNjYKANEBQUbEDmKoeaIwkIKpmkpYVLwLiMStUmaSmhhTAFQiC+a/BGKJ9x1SL1LS7BxuYCUP7MVdqhW61374byJWfO2iXovr28Cs6fvbBDXElJRwCqfdViiQ7xVavWQPlKSqUSjctnzpwL5ZdXb3WUqpw58+ADCH/35ujQ7atmzrz4Aco3ddteXLRyjlwDlB+SlhJcrnVWHsLnkHYDOt685uILKF+mFMi3OSv3AeqdxjuloTVnBd/DvNsneOfMWcF3MGkGjv/A0Hr3o4EW8QAAKclK0Uqw8scAAAAASUVORK5CYII=");
 }
 
-#modernbb .wm-boutique__sprite--ct[data-wm-type="fee"] {
+#modernbb .wm-boutique__article[data-wm-type="fee"]
+  > .wm-boutique__ct {
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeBAMAAADJHrORAAAAA3NCSVQFBQUYJt5DAAAAKlBMVEX///8xMTHOlP/Wrffevff33v/////mzu+9hP/3lNbejO8xMTF7e5RjY3ss0/qVAAAADHRSTlMA/////////////wAkxr+rAAAAwElEQVQY02NgoA0QFBRE4aqkFSMJCCq7pqUFC8C4jB1AfmqJIYwv0dHsmhZe4giT7lrRZBpa7mIM1cA4c1VzubmzsRGULzFzlpVgkJGSEpQvOXPywt1CHR09AlDtq5ZI7xZatWoNlN/RoS69cdHMmXOhfCVl80ApzZkzD0KNNzYpLjdaNXPmRShf2T3MSEVj5RyY9S2lQMcqdZ2FuV8oDMh30rkIc74M0DPlPmcR3rvjmlpzFtn7d86cFcQTWlQEAHYUN6tZqTuhAAAAAElFTkSuQmCC");
 }
