@@ -229,32 +229,6 @@ export const SUJET_FOSSILES = 99;
 
 const MARQUE = "#wm-fossile=";
 
-/** L'adresse de la réponse, avec de quoi réécrire le formulaire.
- *
- *  LE FRAGMENT, ET PAS AUTRE CHOSE — même raison que le signalement :
- *  il part avec la navigation, ne quitte jamais le navigateur, n'est
- *  pas envoyé au serveur, et se lit sans rien stocker.
- *
- *  ON N'EMPORTE QUE LA CLEF DU FOSSILE ET CE QU'ON UTILISE. Le texte
- *  se reconstruit à l'arrivée depuis `data/fossiles.json`, qui est la
- *  source : emporter la phrase ferait du fragment un endroit d'où
- *  écrire ce qu'on veut dans un message signé par quelqu'un d'autre. */
-export function adresseDuFormulaire(
-  clef: string,
-  avecQuoi: "entier" | "morceaux",
-  //  LA SECONDE MOITIÉ, pour les quatre paires de Galar. Elle voyage
-  //  par le même chemin et subit la même vérification : une clef
-  //  inconnue, ou deux clefs qui ne font pas une paire, ne donnent
-  //  rien.
-  seconde?: { readonly clef: string; readonly avecQuoi: "entier" | "morceaux" },
-): string {
-  const charge = seconde === undefined
-    ? { f: clef, q: avecQuoi }
-    : { f: clef, q: avecQuoi, g: seconde.clef, r: seconde.avecQuoi };
-  return `/post?t=${SUJET_FOSSILES}&mode=reply${MARQUE}` +
-    encodeURIComponent(JSON.stringify(charge));
-}
-
 /** Ce que le fragment transportait, ou `null`.
  *
  *  TOUT EST VÉRIFIÉ, parce que le fragment vient de la barre
@@ -269,7 +243,8 @@ export interface LuDuFragment {
     | null;
 }
 
-export function lireLeFragment(hash: string, lus: LesFossiles): LuDuFragment | null {
+/** Le contenu JSON du fragment, ou `null` s'il n'y en a pas. */
+function chargeDuFragment(hash: string): Record<string, unknown> | null {
   if (!hash.startsWith(MARQUE)) return null;
   let brut: unknown;
   try {
@@ -278,7 +253,32 @@ export function lireLeFragment(hash: string, lus: LesFossiles): LuDuFragment | n
     return null;
   }
   if (typeof brut !== "object" || brut === null) return null;
-  const o = brut as Record<string, unknown>;
+  return brut as Record<string, unknown>;
+}
+
+/** Toutes les demandes d'un fragment, vérifiées une par une.
+ *
+ *  UNE DEMANDE FAUSSE N'EN EMPORTE PAS UNE BONNE : on garde celles
+ *  qui tiennent et on jette les autres, parce qu'un panier de cinq
+ *  dont une clef a été mal recopiée ne doit pas rendre la page
+ *  muette. Rien de valable du tout rend `null`, comme avant. */
+export function lireLesDemandes(hash: string, lus: LesFossiles): LuDuFragment[] | null {
+  const o = chargeDuFragment(hash);
+  if (o === null) return null;
+  const brutes = Array.isArray(o.d) ? o.d : [o];
+  const lues: LuDuFragment[] = [];
+  for (const x of brutes.slice(0, DEMANDES_MAX)) {
+    if (typeof x !== "object" || x === null) continue;
+    const u = uneDuFragment(x as Record<string, unknown>, lus);
+    if (u !== null) lues.push(u);
+  }
+  return lues.length === 0 ? null : lues;
+}
+
+function uneDuFragment(
+  o: Record<string, unknown>,
+  lus: LesFossiles,
+): LuDuFragment | null {
   const avec = (x: unknown): "entier" | "morceaux" | null =>
     x === "entier" || x === "morceaux" ? x : null;
   const avecQuoi = avec(o.q);
@@ -332,64 +332,106 @@ export function marqueurDeFossile(
     : `[[WM-FOSSILE:${un};${seconde.fossile.clef}:${seconde.avecQuoi}]]`;
 }
 
-/** Ce que le bouton écrit dans la réponse.
+/* ── PLUSIEURS FOSSILES EN UNE FOIS ───────────────────────────────────
  *
- *  ── UNE PHRASE, ET UN MARQUEUR ──────────────────────────────────────
+ *  « Fossile : comment on en ramène plusieurs à la vie en même
+ *  temps ? » — 9 décembre 2026. On ne pouvait pas : un clic, un
+ *  fossile, un message. Le staff recevait trois sujets pour trois
+ *  fossiles sortis du même sac le même soir.
  *
- *  « Quand je dois ramener le fossile à la vie, on peut pas simplement
- *  faire comme sur les zones rp ? Quand on clique sur "Ramener un
- *  fossile à la vie", ça génère une réponse avec un joli code : Je
- *  souhaite ramener "tel" pokémon à la vie avec : soit mes 3 morceaux
- *  de fossile "X", soit mon fossile "X". Et on met un marqueur sur le
- *  message, le maître du jeu passe derrière ? » — 8 décembre 2026.
+ *  DEUX SÉPARATEURS, ET ILS NE SE MÉLANGENT PAS. Le `;` existait
+ *  déjà et veut dire « ces deux moitiés font UNE espèce » ; il reste
+ *  à lui. Le `|` sépare des demandes qui n'ont rien à voir entre
+ *  elles. Les deux ensemble se lisent sans ambiguïté :
  *
- *  CE QU'IL Y AVAIT : trois lignes de formulaire — « Lien vers la carte
- *  dresseur : », « Nombre de morceaux de fossile : », « Ce que je sors
- *  de mon sac : ». C'était le formulaire que t99 demandait de remplir à
- *  la main, et le bouton le remplissait à la place du joueur. Il n'y a
- *  plus de formulaire à remplir : il y a une demande à faire.
+ *      [[WM-FOSSILE:ambre:morceaux|oiseau:entier;dragon:morceaux]]
+ *                   └ une demande └ une autre, qui est une paire
  *
- *  LA PHRASE DIT L'ESPÈCE, parce que c'est ce que le joueur veut et ce
- *  que le staff doit vérifier. Le marqueur dit le reste, et il ne se
- *  lit pas — `marqueurs.ts` le masque, et `module-fossiles.ts` dessine
- *  la carte par-dessus.
+ *  LE NOMBRE EST BORNÉ par la table elle-même : on ne peut pas
+ *  demander plus de fossiles qu'il n'en existe. */
+export const DEMANDES_MAX = 15;
+
+/** Une demande : un fossile, ce qu'on en sort, et la seconde moitié
+ *  quand c'est une paire. C'est la forme que le fragment rend
+ *  déjà, pour une seule. */
+export interface Demande {
+  readonly fossile: Fossile;
+  readonly avecQuoi: "entier" | "morceaux";
+  readonly seconde:
+    | { readonly fossile: Fossile; readonly avecQuoi: "entier" | "morceaux" }
+    | null;
+  /** L'espèce attendue : celle du fossile, ou celle de la paire. */
+  readonly espece: string;
+}
+
+/** Le marqueur de plusieurs demandes, dans l'ordre reçu. */
+export function marqueurDesDemandes(demandes: readonly Demande[]): string {
+  const un = (d: Demande): string =>
+    d.seconde === null
+      ? `${d.fossile.clef}:${d.avecQuoi}`
+      : `${d.fossile.clef}:${d.avecQuoi};${d.seconde.fossile.clef}:${d.seconde.avecQuoi}`;
+  return `[[WM-FOSSILE:${demandes.map(un).join("|")}]]`;
+}
+
+/** Ce que le panier écrit dans la réponse.
  *
- *  LE MARQUEUR N'OUVRE AUCUN DROIT. La base relit le sac avant de
- *  consommer quoi que ce soit, et son refus « FOSSILE_ABSENT » existe
- *  depuis la 0013 pour ça. Taper le marqueur à la main ne donne rien. */
-export function messageDuFormulaire(
-  fossile: Fossile,
-  avecQuoi: "entier" | "morceaux",
+ *  UNE SEULE DEMANDE GARDE SA PHRASE. Elle est déjà posée sur le
+ *  forum, le staff l'a lue cent fois, et « Je souhaite ramener 1
+ *  pokémon à la vie : — Ptéra, avec… » serait une régression de
+ *  langue pour rien.
+ *
+ *  AU-DELÀ, UNE LISTE. Trois phrases « Je souhaite ramener » à la
+ *  suite se lisent mal et cachent le nombre, qui est justement ce
+ *  que le staff doit voir en premier. */
+export function messageDesDemandes(
+  demandes: readonly Demande[],
   morceauxParFossile: number,
-  seconde?: {
-    readonly fossile: Fossile;
-    readonly avecQuoi: "entier" | "morceaux";
-    readonly espece: string;
-  },
 ): string {
-  //  « mes 3 morceaux de fossile X » / « mon fossile X », dans ses
-  //  mots. Le singulier et le pluriel comptent : un joueur qui lit
-  //  « mes 1 morceaux » voit tout de suite que personne n'a relu.
+  if (demandes.length === 0) return "";
   const dit = (f: Fossile, q: "entier" | "morceaux"): string =>
     q === "entier"
       ? `mon ${f.objet}`
       : `mes ${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${f.objet}`;
+  const avec = (d: Demande): string =>
+    d.seconde === null
+      ? dit(d.fossile, d.avecQuoi)
+      : `${dit(d.fossile, d.avecQuoi)} et ${dit(d.seconde.fossile, d.seconde.avecQuoi)}`;
 
-  if (seconde === undefined) {
+  if (demandes.length === 1) {
+    const d = demandes[0];
     return [
-      `Je souhaite ramener ${fossile.espece} à la vie avec ${dit(fossile, avecQuoi)}.`,
+      `Je souhaite ramener ${d.espece} à la vie avec ${avec(d)}.`,
       "",
-      marqueurDeFossile(fossile, avecQuoi),
+      marqueurDesDemandes(demandes),
     ].join("\n");
   }
-  //  UNE PAIRE PART EN UNE SEULE PHRASE, les deux moitiés ensemble :
-  //  c'est l'espèce qui explique au staff pourquoi deux fossiles
-  //  quittent le sac d'un coup.
   return [
-    `Je souhaite ramener ${seconde.espece} à la vie avec ${dit(fossile, avecQuoi)} et ${
-      dit(seconde.fossile, seconde.avecQuoi)
-    }.`,
+    `Je souhaite ramener ${demandes.length} pokémons à la vie :`,
+    ...demandes.map((d) => `— ${d.espece}, avec ${avec(d)}.`),
     "",
-    marqueurDeFossile(fossile, avecQuoi, seconde),
+    marqueurDesDemandes(demandes),
   ].join("\n");
+}
+
+/** L'adresse de la réponse pour un panier entier.
+ *
+ *  MÊME FRAGMENT, MÊME RÈGLE : on n'emporte que des clefs, jamais la
+ *  phrase. Au-delà de `DEMANDES_MAX`, la liste est coupée — un
+ *  fragment fabriqué à la main ne fera pas écrire un roman. */
+export function adresseDesDemandes(
+  demandes: readonly {
+    readonly clef: string;
+    readonly avecQuoi: "entier" | "morceaux";
+    readonly seconde?: { readonly clef: string; readonly avecQuoi: "entier" | "morceaux" };
+  }[],
+): string {
+  const charge = {
+    d: demandes.slice(0, DEMANDES_MAX).map((x) =>
+      x.seconde === undefined
+        ? { f: x.clef, q: x.avecQuoi }
+        : { f: x.clef, q: x.avecQuoi, g: x.seconde.clef, r: x.seconde.avecQuoi }
+    ),
+  };
+  return `/post?t=${SUJET_FOSSILES}&mode=reply${MARQUE}` +
+    encodeURIComponent(JSON.stringify(charge));
 }

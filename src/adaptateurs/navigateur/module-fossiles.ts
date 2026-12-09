@@ -35,17 +35,18 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
-  adresseDuFormulaire,
+  adresseDesDemandes,
   type CaseDeFossile,
   type CaseDePaire,
   cequOnADeLaCase,
   compteDeLaCase,
+  DEMANDES_MAX,
   especeDeLaPaire,
   type Fossile,
   type LesFossiles,
   type LigneDeSac,
-  lireLeFragment,
-  messageDuFormulaire,
+  lireLesDemandes,
+  messageDesDemandes,
   pairesDesFossiles,
   plancheDesFossiles,
   SUJET_FOSSILES,
@@ -230,13 +231,47 @@ export function caseDuFossile(
   //  détache est celle où il y a quelque chose à FAIRE, et c'est
   //  exactement celle qui porte un bouton.
   li.dataset.wmPret = "oui";
-
-  const bouton = doc.createElement("a");
-  bouton.className = "wm-fossiles__bouton";
-  bouton.href = adresseDuFormulaire(c.fossile.clef, c.avecQuoi);
-  bouton.textContent = "Ramener ce fossile à la vie";
-  li.append(bouton);
+  li.append(boutonDeChoix(doc, { clef: c.fossile.clef, avecQuoi: c.avecQuoi }));
   return li;
+}
+
+/* ── LE PANIER ───────────────────────────────────────────────────────
+ *
+ *  « Fossile : comment on en ramène plusieurs à la vie en même
+ *  temps ? » — 9 décembre. On ne pouvait pas, et le bouton le disait
+ *  mal : « Ramener ce fossile à la vie » partait écrire tout de suite.
+ *
+ *  LE BOUTON CHOISIT, LA BARRE ENVOIE. C'est le geste du comptoir, et
+ *  le joueur le connaît déjà : on coche ce qu'on veut, on voit ce
+ *  qu'on a coché, on part en une fois. Un seul fossile coûte un clic
+ *  de plus qu'avant — c'est le prix, et il est payé par ceux qui en
+ *  réveillent trois.
+ *
+ *  LE CHOIX NE SURVIT PAS À LA PAGE : rien n'est rangé nulle part. Un
+ *  panier qui ressort au rechargement ferait partir une demande pour
+ *  un morceau utilisé entre-temps. */
+
+/** Ce qu'un bouton de choix porte, lu au clic. */
+interface Choix {
+  readonly clef: string;
+  readonly avecQuoi: "entier" | "morceaux";
+  readonly seconde?: { readonly clef: string; readonly avecQuoi: "entier" | "morceaux" };
+}
+
+function cleDuChoix(x: Choix): string {
+  return x.seconde === undefined ? x.clef : `${x.clef}+${x.seconde.clef}`;
+}
+
+function boutonDeChoix(doc: Document, x: Choix): HTMLButtonElement {
+  const b = doc.createElement("button");
+  b.type = "button";
+  b.className = "wm-fossiles__bouton";
+  b.dataset.wmChoix = cleDuChoix(x);
+  b.dataset.wmAvec = x.avecQuoi;
+  if (x.seconde !== undefined) b.dataset.wmSecondAvec = x.seconde.avecQuoi;
+  b.setAttribute("aria-pressed", "false");
+  b.textContent = x.seconde === undefined ? "Ajouter à la demande" : "Combiner les deux";
+  return b;
 }
 
 /** Une rangée de paires : deux cadres, une flèche, l'espèce, et le
@@ -277,15 +312,11 @@ export function rangeeDeLaPaire(
   li.append(dit);
 
   if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
-    const bouton = doc.createElement("a");
-    bouton.className = "wm-fossiles__bouton";
-    bouton.href = adresseDuFormulaire(
-      c.haut.fossile.clef,
-      c.haut.avecQuoi,
-      { clef: c.bas.fossile.clef, avecQuoi: c.bas.avecQuoi },
-    );
-    bouton.textContent = "Combiner les deux";
-    li.append(bouton);
+    li.append(boutonDeChoix(doc, {
+      clef: c.haut.fossile.clef,
+      avecQuoi: c.haut.avecQuoi,
+      seconde: { clef: c.bas.fossile.clef, avecQuoi: c.bas.avecQuoi },
+    }));
   }
   return li;
 }
@@ -347,7 +378,84 @@ export function poserLaPlanche(
     for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
     hote.append(l);
   }
+
+  brancherLePanier(doc, hote);
   return planche.length;
+}
+
+/** La barre du panier : ce qui est choisi, et le lien qui part.
+ *
+ *  ELLE N'EXISTE QUE S'IL Y A DE QUOI CHOISIR. Une barre vide sous
+ *  une planche où rien n'est prêt dirait au joueur qu'il lui manque
+ *  un geste, alors qu'il lui manque des morceaux. */
+export function brancherLePanier(doc: Document, hote: Element): boolean {
+  const boutons = Array.from(
+    hote.querySelectorAll<HTMLButtonElement>("button[data-wm-choix]"),
+  );
+  if (boutons.length === 0) return false;
+
+  const choisis = new Map<string, Choix>();
+
+  const barre = el(doc, "div", "wm-fossiles__panier");
+  barre.hidden = true;
+  const compte = el(doc, "p", "wm-fossiles__combien");
+  const partir = doc.createElement("a");
+  partir.className = "wm-fossiles__partir";
+  barre.append(compte, partir);
+  hote.append(barre);
+
+  const nomDe = (b: HTMLButtonElement): string => {
+    const li = b.closest("li");
+    return li?.querySelector(".wm-fossiles__espece")?.textContent ??
+      li?.querySelector(".wm-fossiles__nom")?.textContent ?? "ce fossile";
+  };
+
+  const redire = (): void => {
+    const n = choisis.size;
+    barre.hidden = n === 0;
+    //  LE COMPTE EST DIT EN TOUTES LETTRES : « 3 » seul, dans une
+    //  barre qui vient d'apparaître, ne dit pas 3 de quoi.
+    compte.textContent = n === 1 ? "1 pokémon à réveiller" : `${n} pokémons à réveiller`;
+    partir.textContent = n === 1 ? "Faire la demande" : `Faire la demande (${n})`;
+    partir.href = adresseDesDemandes([...choisis.values()]);
+  };
+
+  for (const b of boutons) {
+    const lu = choixDuBouton(b);
+    if (lu === null) continue;
+    const motDeDepart = b.textContent ?? "";
+    b.addEventListener("click", () => {
+      const cle = cleDuChoix(lu);
+      if (choisis.delete(cle)) {
+        b.setAttribute("aria-pressed", "false");
+        b.textContent = motDeDepart;
+      } else if (choisis.size >= DEMANDES_MAX) {
+        //  LA BORNE SE DIT LÀ OÙ ELLE SE HEURTE. Un bouton qui ne
+        //  réagit pas se lit comme une panne.
+        compte.textContent = `${DEMANDES_MAX} à la fois, pas plus`;
+        return;
+      } else {
+        choisis.set(cle, lu);
+        b.setAttribute("aria-pressed", "true");
+        b.textContent = `${nomDe(b)} est dans la demande — retirer`;
+      }
+      redire();
+    });
+  }
+  redire();
+  return true;
+}
+
+/** Ce qu'un bouton porte, relu depuis ses attributs. */
+function choixDuBouton(b: HTMLButtonElement): Choix | null {
+  const cle = b.dataset.wmChoix ?? "";
+  const avec = b.dataset.wmAvec;
+  if (cle === "" || (avec !== "entier" && avec !== "morceaux")) return null;
+  const [un, deux] = cle.split("+");
+  if (deux === undefined) return { clef: un, avecQuoi: avec };
+  const second = b.dataset.wmSecondAvec;
+  if (second !== "entier" && second !== "morceaux") return null;
+  return { clef: un, avecQuoi: avec, seconde: { clef: deux, avecQuoi: second } };
 }
 
 /* ── LA PAGE DE RÉPONSE ─────────────────────────────────────────────── */
@@ -370,18 +478,21 @@ export function remplirLaReponse(
   if (vue === null) return false;
   const p = new URLSearchParams(vue.location.search);
   if (p.get("mode") !== "reply" || p.get("t") !== String(SUJET_FOSSILES)) return false;
-  const lu = lireLeFragment(vue.location.hash, lus);
-  if (lu === null) return false;
+  const lues = lireLesDemandes(vue.location.hash, lus);
+  if (lues === null) return false;
   vue.history.replaceState(null, "", vue.location.pathname + vue.location.search);
-  return ecrire(messageDuFormulaire(
-    lu.fossile,
-    lu.avecQuoi,
+  //  L'ESPÈCE SE RETROUVE ICI, pas dans le fragment : celui d'une
+  //  paire est celle de la paire, celui d'un fossile seul la sienne.
+  return ecrire(messageDesDemandes(
+    lues.map((lu) => ({
+      fossile: lu.fossile,
+      avecQuoi: lu.avecQuoi,
+      seconde: lu.seconde,
+      espece: lu.seconde === null
+        ? lu.fossile.espece
+        : especeDeLaPaire(lus, lu.fossile.clef, lu.seconde.fossile.clef),
+    })),
     lus.morceauxParFossile,
-    lu.seconde === null ? undefined : {
-      fossile: lu.seconde.fossile,
-      avecQuoi: lu.seconde.avecQuoi,
-      espece: especeDeLaPaire(lus, lu.fossile.clef, lu.seconde.fossile.clef),
-    },
   ));
 }
 
@@ -417,7 +528,11 @@ export function lireLeMarqueur(texte: string, lus: LesFossiles): DemandeLue[] | 
   const m = FORME.exec(texte);
   if (m === null) return null;
   const sortie: DemandeLue[] = [];
-  for (const part of m[1].split(";")) {
+  //  LES DEUX SÉPARATEURS SE LISENT PAREIL ICI. `;` joint les deux
+  //  moitiés d'une paire, `|` sépare deux demandes sans rapport —
+  //  mais la carte dessine un fossile par vignette dans les deux
+  //  cas, donc la distinction ne lui sert pas.
+  for (const part of m[1].split(/[;|]/)) {
     const [clef, quoi] = part.split(":");
     if (quoi !== "entier" && quoi !== "morceaux") return null;
     const fossile = lus.fossiles.find((f) => f.clef === clef);

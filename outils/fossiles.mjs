@@ -188,7 +188,16 @@ const regarder = () =>
       espece: li.querySelector(".wm-fossiles__espece")?.textContent?.trim() ?? "",
       compte: li.querySelector(".wm-fossiles__compte")?.textContent?.trim() ?? "",
       manque: li.querySelector(".wm-fossiles__manque")?.textContent?.trim() ?? null,
-      bouton: bouton === null ? null : bouton.getAttribute("href"),
+      //  LE BOUTON CHOISIT, IL NE PART PLUS (9 décembre) : il n'a
+      //  plus de `href`, il porte ce qu'il ajoute au panier. Ce que
+      //  les assertions lisaient dans l'adresse se lit maintenant
+      //  ici, et l'adresse se vérifie sur la barre, une fois cliqué.
+      bouton: bouton === null ? null : {
+        choix: bouton.dataset.wmChoix ?? null,
+        avec: bouton.dataset.wmAvec ?? null,
+        mot: bouton.textContent?.trim() ?? "",
+        appuye: bouton.getAttribute("aria-pressed"),
+      },
       gris: img === null ? null : getComputedStyle(img).filter,
       //  COMBIEN DE MORCEAUX SONT DESSINÉS, et c'est la vraie mesure
       //  du nouveau cadre : deux morceaux en main, deux images.
@@ -381,12 +390,32 @@ console.log("\n── trois morceaux ──");
   );
   //  LE BOUTON MÈNE AU BON SUJET, AVEC CE QU'ON UTILISE : c'est tout
   //  ce que le fragment porte, et il est relu à l'arrivée.
+  //  LE PANIER PART VERS LE BON SUJET, AVEC CE QU'ON UTILISE : c'est
+  //  tout ce que le fragment porte, et il est relu à l'arrivée.
+  const parti = await p.evaluate(() => {
+    const b = document.querySelector('button[data-wm-choix="ambre"]');
+    b.click();
+    const a = document.querySelector(".wm-fossiles__partir");
+    return {
+      href: a?.getAttribute("href") ?? null,
+      mot: a?.textContent?.trim() ?? "",
+      compte: document.querySelector(".wm-fossiles__combien")?.textContent?.trim() ?? "",
+      cache: document.querySelector(".wm-fossiles__panier")?.hidden,
+    };
+  });
   ok(
-    "et il mène à la réponse de t99, en disant ce qu'on sort du sac",
-    ambre.bouton.startsWith("/post?t=99&mode=reply#wm-fossile=") &&
-      decodeURIComponent(ambre.bouton.split("#wm-fossile=")[1]) ===
-        '{"f":"ambre","q":"morceaux"}',
-    ambre.bouton,
+    "LE PANIER MÈNE À LA RÉPONSE DE t99, EN DISANT CE QU'ON SORT DU SAC",
+    parti.href !== null &&
+      parti.href.startsWith("/post?t=99&mode=reply#wm-fossile=") &&
+      decodeURIComponent(parti.href.split("#wm-fossile=")[1]) ===
+        '{"d":[{"f":"ambre","q":"morceaux"}]}',
+    parti.href,
+  );
+  ok(
+    "et la barre sort de sa cachette en disant combien",
+    parti.cache === false && parti.compte === "1 pokémon à réveiller" &&
+      parti.mot === "Faire la demande",
+    JSON.stringify(parti),
   );
 }
 
@@ -407,7 +436,7 @@ console.log("\n── le fossile entier ──");
   ok(
     "l'entier l'emporte : « ×1 », et le fragment dit « entier »",
     ambre.compte === "×1" && ambre.a === "entier" &&
-      decodeURIComponent(ambre.bouton).includes('"q":"entier"'),
+      ambre.bouton.avec === "entier",
     ambre,
   );
   //  ET LA CASE SE DÉTACHE : sur une planche de quinze, c'est là qu'il y
@@ -434,9 +463,126 @@ console.log("\n── deux à la fois ──");
   ok(
     "deux fossiles entiers, deux boutons, chacun le sien",
     avecBouton.length === 2 &&
-      avecBouton.every((c) => decodeURIComponent(c.bouton).includes(`"f":"${c.clef}"`)),
+      avecBouton.every((c) => c.bouton.choix === c.clef),
     avecBouton.map((c) => [c.clef, c.bouton]),
   );
+
+  //  ── DEUX D'UN COUP ──────────────────────────────────────────────
+  //
+  //  « Fossile : comment on en ramène plusieurs à la vie en même
+  //  temps ? » — 9 décembre 2026. On ne pouvait pas : un clic, un
+  //  fossile, un message. Le staff recevait trois demandes pour trois
+  //  fossiles sortis du même sac le même soir.
+  const deux = await p.evaluate(() => {
+    for (const c of ["ambre", "racine"]) {
+      document.querySelector(`button[data-wm-choix="${c}"]`).click();
+    }
+    const a = document.querySelector(".wm-fossiles__partir");
+    const h = a?.getAttribute("href") ?? "";
+    return {
+      compte: document.querySelector(".wm-fossiles__combien")?.textContent?.trim() ?? "",
+      mot: a?.textContent?.trim() ?? "",
+      charge: JSON.parse(decodeURIComponent(h.slice(h.indexOf("#wm-fossile=") + 12))),
+      appuyes: Array.from(document.querySelectorAll("button[aria-pressed=\"true\"]")).length,
+    };
+  });
+  ok(
+    "LES DEUX PARTENT ENSEMBLE, DANS UNE SEULE ADRESSE",
+    deux.charge.d.length === 2 &&
+      deux.charge.d[0].f === "ambre" && deux.charge.d[1].f === "racine",
+    JSON.stringify(deux.charge),
+  );
+  ok(
+    "et la barre compte au pluriel, les deux cases marquées",
+    deux.compte === "2 pokémons à réveiller" &&
+      deux.mot === "Faire la demande (2)" && deux.appuyes === 2,
+    JSON.stringify(deux),
+  );
+
+  //  ON RETIRE CE QU'ON A COCHÉ PAR ERREUR, et la barre repart à un.
+  const retire = await p.evaluate(() => {
+    document.querySelector('button[data-wm-choix="ambre"]').click();
+    const a = document.querySelector(".wm-fossiles__partir");
+    const h = a?.getAttribute("href") ?? "";
+    return {
+      compte: document.querySelector(".wm-fossiles__combien")?.textContent?.trim() ?? "",
+      charge: JSON.parse(decodeURIComponent(h.slice(h.indexOf("#wm-fossile=") + 12))),
+      cache: document.querySelector(".wm-fossiles__panier").hidden,
+    };
+  });
+  ok(
+    "LE MÊME BOUTON RETIRE CE QU'IL A MIS",
+    retire.charge.d.length === 1 && retire.charge.d[0].f === "racine" &&
+      retire.compte === "1 pokémon à réveiller" && retire.cache === false,
+    JSON.stringify(retire),
+  );
+
+  //  ET LA BARRE DISPARAÎT QUAND LE PANIER SE VIDE : une barre vide
+  //  dirait au joueur qu'il lui manque un geste, alors qu'il lui
+  //  manque des morceaux.
+  const vide = await p.evaluate(() => {
+    document.querySelector('button[data-wm-choix="racine"]').click();
+    const b = document.querySelector('button[data-wm-choix="racine"]');
+    return {
+      cache: document.querySelector(".wm-fossiles__panier").hidden,
+      mot: b.textContent.trim(),
+      appuye: b.getAttribute("aria-pressed"),
+    };
+  });
+  ok(
+    "LA BARRE SE RETIRE QUAND LE PANIER SE VIDE, ET LE BOUTON REPREND SON MOT",
+    vide.cache === true && vide.mot === "Ajouter à la demande" &&
+      vide.appuye === "false",
+    JSON.stringify(vide),
+  );
+}
+
+// ── 5 ter · LE MESSAGE D'UN PANIER DE DEUX ──────────────────────────
+console.log("\n── deux fossiles dans un seul message ──");
+{
+  await p.evaluate(
+    ([f, a, r]) =>
+      globalThis.wmPoserLaPlanche(f, [
+        { objetId: a, quantite: 1 },
+        { objetId: r, quantite: 1 },
+      ]),
+    [FOSSILES, AMBRE.id, RACINE.id],
+  );
+  const lien = await p.evaluate(() => {
+    for (const c of ["ambre", "racine"]) {
+      document.querySelector(`button[data-wm-choix="${c}"]`).click();
+    }
+    return document.querySelector(".wm-fossiles__partir").getAttribute("href");
+  });
+  const q = await nav.newPage();
+  await q.route("**/*", (r) =>
+    r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE })
+  );
+  await q.goto(`https://exemple.test${lien}`);
+  await q.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  await q.waitForTimeout(80);
+  const texte = await q.evaluate(
+    ([f]) => {
+      globalThis.wmRemplirLaReponse(f);
+      return document.querySelector("#text_editor_textarea").value;
+    },
+    [FOSSILES],
+  );
+  const l = texte.split("\n");
+  ok(
+    "LE MESSAGE DIT LE NOMBRE, PUIS UNE LIGNE PAR POKÉMON",
+    l[0] === "Je souhaite ramener 2 pokémons à la vie :" &&
+      l[1].startsWith("— Ptéra, avec mon Vieil Ambre.") &&
+      l[2].startsWith("— "),
+    texte,
+  );
+  ok(
+    "ET UN SEUL MARQUEUR POUR LES DEUX",
+    texte.split("[[WM-FOSSILE").length - 1 === 1 &&
+      l.at(-1) === "[[WM-FOSSILE:ambre:entier|racine:entier]]",
+    l.at(-1),
+  );
+  await q.close();
 }
 
 // ── 6 bis · LES QUATRE QUI VONT PAR DEUX ────────────────────────────
@@ -457,7 +603,11 @@ console.log("\n── ceux qui vont par deux ──");
       pret: li.dataset.wmPret ?? null,
       espece: li.querySelector(".wm-fossiles__espece")?.textContent?.trim() ?? "",
       manque: li.querySelector(".wm-fossiles__manque")?.textContent?.trim() ?? null,
-      bouton: li.querySelector(".wm-fossiles__bouton")?.getAttribute("href") ?? null,
+      //  LE BOUTON D'UNE PAIRE CHOISIT, LUI AUSSI (9 décembre) : il
+      //  porte les deux clefs dans `data-wm-choix`, « haut+bas ».
+      bouton: li.querySelector(".wm-fossiles__bouton")?.dataset.wmChoix ?? null,
+      avec: li.querySelector(".wm-fossiles__bouton")?.dataset.wmAvec ?? null,
+      second: li.querySelector(".wm-fossiles__bouton")?.dataset.wmSecondAvec ?? null,
       cadres: li.querySelectorAll(".wm-fossiles__cadre").length,
     }));
 
@@ -523,9 +673,13 @@ console.log("\n── ceux qui vont par deux ──");
   //  LE FRAGMENT PORTE LES DEUX CLEFS, et dans le bon ordre : le haut
   //  d'abord. C'est ce que la base attend — `fossile_paire` ne connaît
   //  qu'un sens, et `demander_une_analyse` range avant de chercher.
+  const partParDeux = await p.evaluate(() => {
+    document.querySelector('button[data-wm-choix="oiseau+dragon"]').click();
+    return document.querySelector(".wm-fossiles__partir")?.getAttribute("href") ?? "";
+  });
   const charge = JSON.parse(
-    decodeURIComponent(galvagon.bouton.slice(galvagon.bouton.indexOf("#wm-fossile=") + 12)),
-  );
+    decodeURIComponent(partParDeux.slice(partParDeux.indexOf("#wm-fossile=") + 12)),
+  ).d[0];
   ok(
     "et le fragment dit les deux moitiés, le haut d'abord",
     charge.f === "oiseau" && charge.g === "dragon" && charge.q === "entier" &&
@@ -543,7 +697,7 @@ console.log("\n── ceux qui vont par deux ──");
   await q.route("**/*", (r) =>
     r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE })
   );
-  await q.goto(`https://exemple.test${galvagon.bouton}`);
+  await q.goto(`https://exemple.test${partParDeux}`);
   await q.addScriptTag({ path: R + "js/harnais-sommaire.js" });
   await q.waitForTimeout(80);
   const texte = await q.evaluate(
@@ -554,10 +708,13 @@ console.log("\n── ceux qui vont par deux ──");
     [FOSSILES],
   );
   ok(
-    "LE FORMULAIRE DIT LES DEUX FOSSILES ET CE QU'ILS DONNENT",
-    texte.split("\n").length === 4 &&
-      texte.includes("Ce que je sors de mon sac : 1 Fossile Oiseau et 1 Fossile Dragon") &&
-      texte.includes("Ce que les deux donnent : Galvagon"),
+    "LE MESSAGE D'UNE PAIRE DIT LES DEUX FOSSILES ET CE QU'ILS DONNENT",
+    //  UNE SEULE PHRASE POUR LES DEUX MOITIÉS, et c'est l'espèce de
+    //  la PAIRE qu'elle nomme — ni l'une ni l'autre ne la rend seule.
+    texte.split("\n")[0] ===
+      "Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau " +
+        "et mon Fossile Dragon." &&
+      texte.split("\n").at(-1) === "[[WM-FOSSILE:oiseau:entier;dragon:entier]]",
     texte,
   );
   await q.close();
@@ -599,15 +756,16 @@ console.log("\n── le formulaire ──");
   //  LES TROIS LIGNES DE CALLISTA, mot pour mot, et la quatrième qui
   //  dit ce qu'on sort du sac — que le staff devait deviner.
   ok(
-    //  DEUX LIGNES DEPUIS LE 7 DÉCEMBRE, et pas trois : « enlève ces
+    //  UNE PHRASE DEPUIS LE 8 DÉCEMBRE, et plus les trois lignes du
     //  deux infos pour le moment » a retiré le scientifique du sujet,
     //  donc la ligne qui le demandait part aussi. La garder ferait
     //  répondre les joueurs à une question qui n'est plus posée.
-    "il garde les lignes du sujet, et en ajoute une",
+    "LE MESSAGE EST UNE PHRASE, ET LE MARQUEUR EN DESSOUS",
     vu.texte.split("\n").length === 3 &&
-      vu.texte.includes("Lien vers la carte dresseur :") &&
-      vu.texte.includes("Nombre de morceaux de fossile : 3") &&
-      vu.texte.includes("Ce que je sors de mon sac : 3 Morceaux de Vieil Ambre"),
+      vu.texte.split("\n")[0] ===
+        "Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre." &&
+      vu.texte.split("\n")[1] === "" &&
+      vu.texte.split("\n")[2] === "[[WM-FOSSILE:ambre:morceaux]]",
     vu.texte,
   );
   ok("et le fragment est parti", vu.hash === "", vu.hash);
@@ -626,7 +784,7 @@ console.log("\n── le formulaire ──");
   ok(
     "et un brouillon déjà commencé n'est pas perdu",
     garde.startsWith("J'avais commencé à écrire.") &&
-      garde.includes("1 Fossile Racine"),
+      garde.includes("mon Fossile Racine"),
     garde,
   );
 

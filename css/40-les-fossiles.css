@@ -162,7 +162,9 @@
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
-#modernbb a.wm-fossiles__bouton {
+#modernbb a.wm-fossiles__bouton,
+#modernbb button.wm-fossiles__bouton,
+#modernbb a.wm-fossiles__partir {
   display: inline-flex;
   min-height: var(--wm-cible-tactile, 44px);
   align-items: center;
@@ -180,7 +182,11 @@
 }
 
 #modernbb a.wm-fossiles__bouton:hover,
-#modernbb a.wm-fossiles__bouton:focus-visible {
+#modernbb a.wm-fossiles__bouton:focus-visible,
+#modernbb button.wm-fossiles__bouton:hover,
+#modernbb button.wm-fossiles__bouton:focus-visible,
+#modernbb a.wm-fossiles__partir:hover,
+#modernbb a.wm-fossiles__partir:focus-visible {
   background: var(--wm-accent-fort, #1f5470);
   color: var(--wm-texte-inverse, #fffbf7);
 }
@@ -453,4 +459,55 @@
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-legende, 10.5px);
   line-height: var(--wm-interligne-legende, 1.45);
+}
+
+/* ── LE PANIER ──────────────────────────────────────────────────────
+
+   « Fossile : comment on en ramène plusieurs à la vie en même
+   temps ? » — 9 décembre 2026. Le bouton d'une case ne part plus
+   écrire : il CHOISIT. C'est la barre qui part, une fois.
+
+   ELLE COLLE AU BAS DE L'ÉCRAN et pas au bas de la planche : avec
+   quinze cases et quatre paires, le joueur qui coche le dernier
+   fossile est à deux écrans du bouton qui envoie.
+
+   `hidden` LA RETIRE TANT QUE RIEN N'EST CHOISI — une barre vide
+   dirait qu'il manque un geste, alors qu'il manque des morceaux. */
+#modernbb .wm-fossiles__panier {
+  position: sticky;
+  z-index: 2;
+  bottom: var(--wm-espace-12, 12px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
+  margin-top: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  box-shadow: 0 6px 20px rgb(46 32 24 / 18%);
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-fossiles__combien {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  UNE CASE CHOISIE SE VOIT SANS LIRE SON BOUTON : on parcourt la
+    planche des yeux, pas bouton par bouton. */
+#modernbb .wm-fossiles__case:has(> .wm-fossiles__bouton[aria-pressed="true"]),
+#modernbb .wm-paires__ligne:has(> .wm-fossiles__bouton[aria-pressed="true"]) {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb button.wm-fossiles__bouton[aria-pressed="true"] {
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-fort, #1f5470);
 }

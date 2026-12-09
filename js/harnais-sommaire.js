@@ -3717,19 +3717,7 @@ ${MOT_DE_CLOTURE}`;
   }
   var SUJET_FOSSILES = 99;
   var MARQUE = "#wm-fossile=";
-  function adresseDuFormulaire(clef, avecQuoi, seconde) {
-    const charge = seconde === void 0 ? {
-      f: clef,
-      q: avecQuoi
-    } : {
-      f: clef,
-      q: avecQuoi,
-      g: seconde.clef,
-      r: seconde.avecQuoi
-    };
-    return `/post?t=${SUJET_FOSSILES}&mode=reply${MARQUE}` + encodeURIComponent(JSON.stringify(charge));
-  }
-  function lireLeFragment(hash, lus) {
+  function chargeDuFragment(hash) {
     if (!hash.startsWith(MARQUE)) return null;
     let brut;
     try {
@@ -3738,7 +3726,23 @@ ${MOT_DE_CLOTURE}`;
       return null;
     }
     if (typeof brut !== "object" || brut === null) return null;
-    const o = brut;
+    return brut;
+  }
+  function lireLesDemandes(hash, lus) {
+    const o = chargeDuFragment(hash);
+    if (o === null) return null;
+    const brutes = Array.isArray(o.d) ? o.d : [
+      o
+    ];
+    const lues = [];
+    for (const x of brutes.slice(0, DEMANDES_MAX)) {
+      if (typeof x !== "object" || x === null) continue;
+      const u = uneDuFragment(x, lus);
+      if (u !== null) lues.push(u);
+    }
+    return lues.length === 0 ? null : lues;
+  }
+  function uneDuFragment(o, lus) {
     const avec = (x) => x === "entier" || x === "morceaux" ? x : null;
     const avecQuoi = avec(o.q);
     const fossile = lus.fossiles.find((f) => f.clef === o.f) ?? null;
@@ -3766,22 +3770,43 @@ ${MOT_DE_CLOTURE}`;
     const p = lus.paires.find((x) => x.haut === a && x.bas === b || x.haut === b && x.bas === a);
     return p?.espece ?? "";
   }
-  function messageDuFormulaire(fossile, avecQuoi, morceauxParFossile, seconde) {
-    const dit = (f, q) => q === "entier" ? `1 ${f.objet}` : `${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${f.objet}`;
-    const combien = (q) => q === "entier" ? "0 (fossile entier)" : String(morceauxParFossile);
-    if (seconde === void 0) {
+  var DEMANDES_MAX = 15;
+  function marqueurDesDemandes(demandes) {
+    const un = (d) => d.seconde === null ? `${d.fossile.clef}:${d.avecQuoi}` : `${d.fossile.clef}:${d.avecQuoi};${d.seconde.fossile.clef}:${d.seconde.avecQuoi}`;
+    return `[[WM-FOSSILE:${demandes.map(un).join("|")}]]`;
+  }
+  function messageDesDemandes(demandes, morceauxParFossile) {
+    if (demandes.length === 0) return "";
+    const dit = (f, q) => q === "entier" ? `mon ${f.objet}` : `mes ${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${f.objet}`;
+    const avec = (d) => d.seconde === null ? dit(d.fossile, d.avecQuoi) : `${dit(d.fossile, d.avecQuoi)} et ${dit(d.seconde.fossile, d.seconde.avecQuoi)}`;
+    if (demandes.length === 1) {
+      const d = demandes[0];
       return [
-        "Lien vers la carte dresseur : r\xE9ponse ici.",
-        `Nombre de morceaux de fossile : ${combien(avecQuoi)}`,
-        `Ce que je sors de mon sac : ${dit(fossile, avecQuoi)}`
+        `Je souhaite ramener ${d.espece} \xE0 la vie avec ${avec(d)}.`,
+        "",
+        marqueurDesDemandes(demandes)
       ].join("\n");
     }
     return [
-      "Lien vers la carte dresseur : r\xE9ponse ici.",
-      `Nombre de morceaux de fossile : ${combien(avecQuoi)} et ${combien(seconde.avecQuoi)}`,
-      `Ce que je sors de mon sac : ${dit(fossile, avecQuoi)} et ${dit(seconde.fossile, seconde.avecQuoi)}`,
-      `Ce que les deux donnent : ${seconde.espece}`
+      `Je souhaite ramener ${demandes.length} pok\xE9mons \xE0 la vie :`,
+      ...demandes.map((d) => `\u2014 ${d.espece}, avec ${avec(d)}.`),
+      "",
+      marqueurDesDemandes(demandes)
     ].join("\n");
+  }
+  function adresseDesDemandes(demandes) {
+    const charge = {
+      d: demandes.slice(0, DEMANDES_MAX).map((x) => x.seconde === void 0 ? {
+        f: x.clef,
+        q: x.avecQuoi
+      } : {
+        f: x.clef,
+        q: x.avecQuoi,
+        g: x.seconde.clef,
+        r: x.seconde.avecQuoi
+      })
+    };
+    return `/post?t=${SUJET_FOSSILES}&mode=reply${MARQUE}` + encodeURIComponent(JSON.stringify(charge));
   }
 
   // src/adaptateurs/navigateur/module-fossiles.ts
@@ -3848,12 +3873,25 @@ ${MOT_DE_CLOTURE}`;
       return li;
     }
     li.dataset.wmPret = "oui";
-    const bouton2 = doc.createElement("a");
-    bouton2.className = "wm-fossiles__bouton";
-    bouton2.href = adresseDuFormulaire(c.fossile.clef, c.avecQuoi);
-    bouton2.textContent = "Ramener ce fossile \xE0 la vie";
-    li.append(bouton2);
+    li.append(boutonDeChoix(doc, {
+      clef: c.fossile.clef,
+      avecQuoi: c.avecQuoi
+    }));
     return li;
+  }
+  function cleDuChoix(x) {
+    return x.seconde === void 0 ? x.clef : `${x.clef}+${x.seconde.clef}`;
+  }
+  function boutonDeChoix(doc, x) {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "wm-fossiles__bouton";
+    b.dataset.wmChoix = cleDuChoix(x);
+    b.dataset.wmAvec = x.avecQuoi;
+    if (x.seconde !== void 0) b.dataset.wmSecondAvec = x.seconde.avecQuoi;
+    b.setAttribute("aria-pressed", "false");
+    b.textContent = x.seconde === void 0 ? "Ajouter \xE0 la demande" : "Combiner les deux";
+    return b;
   }
   function rangeeDeLaPaire(doc, c, decor) {
     const li = el3(doc, "li", "wm-paires__ligne");
@@ -3876,14 +3914,14 @@ ${MOT_DE_CLOTURE}`;
     }
     li.append(dit);
     if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
-      const bouton2 = doc.createElement("a");
-      bouton2.className = "wm-fossiles__bouton";
-      bouton2.href = adresseDuFormulaire(c.haut.fossile.clef, c.haut.avecQuoi, {
-        clef: c.bas.fossile.clef,
-        avecQuoi: c.bas.avecQuoi
-      });
-      bouton2.textContent = "Combiner les deux";
-      li.append(bouton2);
+      li.append(boutonDeChoix(doc, {
+        clef: c.haut.fossile.clef,
+        avecQuoi: c.haut.avecQuoi,
+        seconde: {
+          clef: c.bas.fossile.clef,
+          avecQuoi: c.bas.avecQuoi
+        }
+      }));
     }
     return li;
   }
@@ -3906,21 +3944,90 @@ ${MOT_DE_CLOTURE}`;
       for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
       hote.append(l);
     }
+    brancherLePanier(doc, hote);
     return planche.length;
+  }
+  function brancherLePanier(doc, hote) {
+    const boutons = Array.from(hote.querySelectorAll("button[data-wm-choix]"));
+    if (boutons.length === 0) return false;
+    const choisis = /* @__PURE__ */ new Map();
+    const barre = el3(doc, "div", "wm-fossiles__panier");
+    barre.hidden = true;
+    const compte = el3(doc, "p", "wm-fossiles__combien");
+    const partir = doc.createElement("a");
+    partir.className = "wm-fossiles__partir";
+    barre.append(compte, partir);
+    hote.append(barre);
+    const nomDe = (b) => {
+      const li = b.closest("li");
+      return li?.querySelector(".wm-fossiles__espece")?.textContent ?? li?.querySelector(".wm-fossiles__nom")?.textContent ?? "ce fossile";
+    };
+    const redire = () => {
+      const n = choisis.size;
+      barre.hidden = n === 0;
+      compte.textContent = n === 1 ? "1 pok\xE9mon \xE0 r\xE9veiller" : `${n} pok\xE9mons \xE0 r\xE9veiller`;
+      partir.textContent = n === 1 ? "Faire la demande" : `Faire la demande (${n})`;
+      partir.href = adresseDesDemandes([
+        ...choisis.values()
+      ]);
+    };
+    for (const b of boutons) {
+      const lu3 = choixDuBouton(b);
+      if (lu3 === null) continue;
+      const motDeDepart = b.textContent ?? "";
+      b.addEventListener("click", () => {
+        const cle = cleDuChoix(lu3);
+        if (choisis.delete(cle)) {
+          b.setAttribute("aria-pressed", "false");
+          b.textContent = motDeDepart;
+        } else if (choisis.size >= DEMANDES_MAX) {
+          compte.textContent = `${DEMANDES_MAX} \xE0 la fois, pas plus`;
+          return;
+        } else {
+          choisis.set(cle, lu3);
+          b.setAttribute("aria-pressed", "true");
+          b.textContent = `${nomDe(b)} est dans la demande \u2014 retirer`;
+        }
+        redire();
+      });
+    }
+    redire();
+    return true;
+  }
+  function choixDuBouton(b) {
+    const cle = b.dataset.wmChoix ?? "";
+    const avec = b.dataset.wmAvec;
+    if (cle === "" || avec !== "entier" && avec !== "morceaux") return null;
+    const [un, deux] = cle.split("+");
+    if (deux === void 0) return {
+      clef: un,
+      avecQuoi: avec
+    };
+    const second = b.dataset.wmSecondAvec;
+    if (second !== "entier" && second !== "morceaux") return null;
+    return {
+      clef: un,
+      avecQuoi: avec,
+      seconde: {
+        clef: deux,
+        avecQuoi: second
+      }
+    };
   }
   function remplirLaReponse(doc, lus, ecrire) {
     const vue = doc.defaultView;
     if (vue === null) return false;
     const p = new URLSearchParams(vue.location.search);
     if (p.get("mode") !== "reply" || p.get("t") !== String(SUJET_FOSSILES)) return false;
-    const lu3 = lireLeFragment(vue.location.hash, lus);
-    if (lu3 === null) return false;
+    const lues = lireLesDemandes(vue.location.hash, lus);
+    if (lues === null) return false;
     vue.history.replaceState(null, "", vue.location.pathname + vue.location.search);
-    return ecrire(messageDuFormulaire(lu3.fossile, lu3.avecQuoi, lus.morceauxParFossile, lu3.seconde === null ? void 0 : {
-      fossile: lu3.seconde.fossile,
-      avecQuoi: lu3.seconde.avecQuoi,
-      espece: especeDeLaPaire(lus, lu3.fossile.clef, lu3.seconde.fossile.clef)
-    }));
+    return ecrire(messageDesDemandes(lues.map((lu3) => ({
+      fossile: lu3.fossile,
+      avecQuoi: lu3.avecQuoi,
+      seconde: lu3.seconde,
+      espece: lu3.seconde === null ? lu3.fossile.espece : especeDeLaPaire(lus, lu3.fossile.clef, lu3.seconde.fossile.clef)
+    })), lus.morceauxParFossile));
   }
 
   // src/navigateur/pension.ts
