@@ -7015,6 +7015,7 @@ body:has(#modernbb .wm-carnet) {
 
 #modernbb .wm-annexe .wm-groupes {
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
   padding: 0;
@@ -25375,10 +25376,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   margin-left: 0;
 }
 
-#modernbb ul.topiclist.search li.row dl.icon::before {
-  left: 18px;
-}
-
 #modernbb ul.topiclist.search li.row dd.posts,
 #modernbb ul.topiclist.search li.row dd.views {
   white-space: nowrap;
@@ -27247,8 +27244,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   display: flex;
   flex-wrap: wrap;
   gap: var(--wm-espace-8, 8px);
-  padding-top: var(--wm-espace-16, 16px);
-  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background-color: var(--wm-fond-surface, #fffbf7);
 }
 
 #modernbb .wm-paliers__nom {

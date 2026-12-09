@@ -67,17 +67,6 @@ Deno.test("   les entrées qui ne sont pas des textes sont écartées", () => {
   assertEquals(lue?.slugs, ["potion"]);
 });
 
-Deno.test("LE FICHIER DU DÉPÔT SE LIT", async () => {
-  //  CELUI-LÀ, ET PAS UN FAUX : c'est le fichier que la relève et la
-  //  page iront chercher, et il est DÉRIVÉ par un outil. Un dérivé
-  //  qui change de forme sans que personne le lise est précisément
-  //  ce qu'un essai doit attraper.
-  const brut = JSON.parse(await Deno.readTextFile("data/vignettes-objets.json"));
-  const carte = lireLaCarteDesVignettes(brut);
-  assertEquals(carte === null, false);
-  assertEquals(adresseDeLaVignette(carte, "poke-ball")?.endsWith("/poke-ball.png"), true);
-});
-
 Deno.test("LA RELÈVE DEMANDE PAR IDENTIFIANT, ET ELLE A SA PORTE", () => {
   //  Le registre compte par identifiant d'objet, et le bilan posté
   //  est composé à partir de lui. Lui faire traduire id → slug
@@ -109,15 +98,4 @@ Deno.test("   une carte sans table reste une carte", () => {
   const lue = lireLaCarteDesVignettes({ base: BASE, slugs: ["potion"] });
   assertEquals(lue === null, false);
   assertEquals(lue?.parIdentifiant.size, 0);
-});
-
-Deno.test("ET LE FICHIER DU DÉPÔT PORTE LA TABLE", async () => {
-  const brut = JSON.parse(await Deno.readTextFile("data/vignettes-objets.json"));
-  const carte = lireLaCarteDesVignettes(brut);
-  //  LA POKÉ BALL EST LE CAS DE RÉFÉRENCE : 990001 depuis le premier
-  //  jour, et son image existe.
-  assertEquals(
-    adresseParIdentifiant(carte, 990001)?.endsWith("/poke-ball.png"),
-    true,
-  );
 });

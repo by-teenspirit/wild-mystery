@@ -136,14 +136,20 @@
     sont la MÊME action, menée au même moment. Les trois modes ne sont
     pas un réglage de la recherche, ce sont trois pages. Les coller à
     la recherche laissait croire qu'ils la filtraient. */
-#modernbb .wm-membres__recherche { order: 0; }
+#modernbb .wm-membres__recherche {
+  order: 0;
+}
 
 /*  LE TRI COLLE À LA RECHERCHE. Il avait `margin-left: auto`, donc il
     partait au bord droit et les deux listes se retrouvaient loin du
     champ auquel elles s'appliquent. « Dernière visite et décroissant
     doivent être rapprochés de la recherche, à la même hauteur »,
     30 octobre. */
-#modernbb .wm-membres__tri { order: 1; flex: 3 1 0; min-width: 0; }
+#modernbb .wm-membres__tri {
+  order: 1;
+  flex: 3 1 0;
+  min-width: 0;
+}
 
 #modernbb .wm-membres__modes {
   order: 2;
@@ -523,15 +529,25 @@
 
 /*  Les parts viennent de la maquette : 376 · 170 · 100 · 144 · 166 sur
     les 956 utiles d'une ligne de 998. */
-#modernbb .wm-membres__col--qui     { flex: 376 1 0; }
-#modernbb .wm-membres__col--rang    { flex: 170 1 0; }
-#modernbb .wm-membres__col--chiffre { flex: 100 1 0; }
-#modernbb .wm-membres__col--date    { flex: 144 1 0; }
+#modernbb .wm-membres__col--qui {
+  flex: 376 1 0;
+}
+#modernbb .wm-membres__col--rang {
+  flex: 170 1 0;
+}
+#modernbb .wm-membres__col--chiffre {
+  flex: 100 1 0;
+}
+#modernbb .wm-membres__col--date {
+  flex: 144 1 0;
+}
 /*  « Dernière visite » fait 166 et pas 144 : c'est le titre le plus
     long. Une CLASSE et pas `:last-of-type` — ce pseudo vise le dernier
     SPAN de la rangée, donc la colonne des liens, et les deux colonnes
     de date restaient à égalité sans que rien ne le dise. */
-#modernbb .wm-membres__col--vue { flex: 166 1 0; }
+#modernbb .wm-membres__col--vue {
+  flex: 166 1 0;
+}
 
 /*  ── LA COLONNE DES LIENS A UNE LARGEUR, ET C'EST OBLIGATOIRE ───────
 
@@ -555,7 +571,9 @@
     capitales, coupé s'il dépasse. Les deux formes tiennent dans la
     même colonne, et la largeur reste FIXE — c'est elle qui garantit
     que l'en-tête tombe en face des valeurs. */
-#modernbb .wm-membres__col--liens { flex: 0 0 92px; }
+#modernbb .wm-membres__col--liens {
+  flex: 0 0 92px;
+}
 
 #modernbb .wm-membres__col--liens a {
   overflow: hidden;
@@ -1007,7 +1025,10 @@
   border-bottom: 1px dotted var(--wm-bord-fin, #eadacd);
 }
 
-#modernbb .wm-groupe__ligne > .wm-groupe__cle { order: 0; flex: none; }
+#modernbb .wm-groupe__ligne > .wm-groupe__cle {
+  order: 0;
+  flex: none;
+}
 
 #modernbb .wm-groupe__ligne > .wm-groupe__valeur {
   order: 2;

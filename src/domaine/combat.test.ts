@@ -79,6 +79,23 @@ const FLAMMECHE: Capacite = {
   precision: 100,
 };
 
+//  DÉFLAGRATION, 85 % : LA SEULE CAPACITÉ DE CE FICHIER QUI PEUT
+//  RATER. Charge et Flammèche sont à 100 %, donc jusqu'ici aucun test
+//  n'avait jamais vu une frappe manquer — et une frappe qui rate n'est
+//  pas un cas rare : c'est une frappe sur sept, et c'est elle qui
+//  produit `degats: null`, que trois fonctions doivent savoir lire.
+//
+//  Les chiffres sont ceux du jeu (id 126, feu, 110, 85 %), pas une
+//  capacité à 0 % fabriquée pour l'occasion : une précision
+//  impossible ne prouverait rien de ce qui arrive vraiment.
+const DEFLAGRATION: Capacite = {
+  id: 126,
+  nom: "Déflagration",
+  type: "feu",
+  puissance: 110,
+  precision: 85,
+};
+
 function combattant(p: Partial<Combattant> = {}): Combattant {
   return {
     nom: "Essai",
@@ -669,4 +686,114 @@ Deno.test("UN TOUR SANS FRAPPE NE DÉCALE AUCUN TIRAGE", () => {
   tourSansFrappe(3, 18, 21);
   const apres = resoudreUneFrappe(4, mien, sien, FLAMMECHE, TABLE, "15601", "joueur");
   assertEquals(apres, seule);
+});
+
+// ── CE QUI ARRIVE QUAND UNE FRAPPE RATE ──────────────────────────────
+
+Deno.test("UNE DÉFENSE À ZÉRO EST REFUSÉE, PAS DIVISÉE", () => {
+  //  La formule divise PAR la défense. Un zéro donnerait l'infini, et
+  //  l'infini arrondi donne un nombre de PV que la base refuse — après
+  //  que le message a été posté. Mieux vaut lever ici.
+  assertThrows(
+    () => degatsDe(combattant(), combattant({ defense: 0 }), CHARGE, TABLE, 0.5),
+    CombatInvalide,
+  );
+  assertThrows(
+    () => degatsDe(combattant(), combattant({ defense: -1 }), CHARGE, TABLE, 0.5),
+    CombatInvalide,
+  );
+});
+
+Deno.test("UNE FRAPPE DE DUEL QUI RATE NE FAIT AUCUN DÉGÂT, ET LE DIT", () => {
+  //  Graine « 3 » : la précision tombe au-dessus de 85. Le tour se
+  //  résout quand même — c'est un tour joué, pas un tour perdu — et
+  //  `degats` vaut `null`, PAS zéro : zéro voudrait dire « touché pour
+  //  rien », ce qui n'est pas la même chose pour le récit.
+  const mien = combattant({ pv: 300, pvMax: 300 });
+  const sien = combattant({ pv: 300, pvMax: 300, types: ["plante"] });
+  const rate = resoudreUneFrappe(1, mien, sien, DEFLAGRATION, TABLE, "3", "joueur");
+  assertEquals(rate.frappes[0].touche, false);
+  assertEquals(rate.frappes[0].degats, null);
+  //  LES PV DU DÉFENSEUR NE BOUGENT PAS.
+  assertEquals(rate.frappes[0].pvRestants, 300);
+  assertEquals(rate.pvSauvage, 300);
+  assertEquals(rate.fin, null);
+  //  ET L'EXPÉRIENCE NE SE GAGNE PAS AUX COUPS MANQUÉS.
+  assertEquals(degatsPortes(rate), 0);
+});
+
+Deno.test("LE SAUVAGE QUI RATE SA RIPOSTE LAISSE LE JOUEUR INTACT", () => {
+  //  Graine « 1 » sur `resoudreUneRiposte` : le troisième tirage passe
+  //  au-dessus de 85. Le tour existe, il ne fait rien, et il consomme
+  //  ses quatre dés quand même — c'est ce qui rend le rejeu juste.
+  const joueur = combattant({ pv: 300, pvMax: 300 });
+  const sauvage = combattant({ pv: 300, pvMax: 300, types: ["plante"] });
+  const tour = resoudreUneRiposte(1, joueur, sauvage, DEFLAGRATION, TABLE, "1", "changer");
+  assertEquals(tour.frappes[0].touche, false);
+  assertEquals(tour.frappes[0].degats, null);
+  assertEquals(tour.pvJoueur, 300);
+  assertEquals(tour.fin, null);
+});
+
+Deno.test("DANS UN TOUR SAUVAGE, CHAQUE CÔTÉ PEUT RATER SÉPARÉMENT", () => {
+  const joueur = combattant({ pv: 300, pvMax: 300 });
+  const sauvage = combattant({ pv: 300, pvMax: 300, types: ["plante"] });
+
+  //  Graine « 1 » : le joueur touche, le sauvage rate sa riposte.
+  const riposteRatee = resoudreUnTour(
+    1,
+    joueur,
+    sauvage,
+    DEFLAGRATION,
+    DEFLAGRATION,
+    TABLE,
+    "1",
+  );
+  assertEquals(riposteRatee.frappes.length, 2);
+  assertEquals(riposteRatee.frappes[0].touche, true);
+  assertEquals(riposteRatee.frappes[1].touche, false);
+  assertEquals(riposteRatee.frappes[1].degats, null);
+  //  LE JOUEUR N'A RIEN PRIS.
+  assertEquals(riposteRatee.pvJoueur, 300);
+
+  //  Graine « 3 » : c'est le joueur qui rate. Le sauvage garde tous
+  //  ses PV, et l'expérience du tour est nulle — « l'expérience se
+  //  gagne en frappant », et un coup manqué n'est pas une frappe.
+  const laMienneRatee = resoudreUnTour(
+    1,
+    joueur,
+    sauvage,
+    DEFLAGRATION,
+    DEFLAGRATION,
+    TABLE,
+    "3",
+  );
+  assertEquals(laMienneRatee.frappes[0].touche, false);
+  assertEquals(laMienneRatee.frappes[0].degats, null);
+  assertEquals(laMienneRatee.pvSauvage, 300);
+  assertEquals(degatsAuSauvage(laMienneRatee), 0);
+});
+
+Deno.test("UN NUMÉRO DE TOUR HORS BORNES EST REFUSÉ PAR LA RIPOSTE AUSSI", () => {
+  //  `resoudreUneFrappe` le refusait déjà, `resoudreUneRiposte` ne le
+  //  disait nulle part. Les deux comptent : un tour six dans un combat
+  //  sauvage écrirait une ligne que le récit ne sait pas lire.
+  for (const hors of [0, -1, 1.5, TOURS_MAX + 1, Number.NaN]) {
+    assertThrows(
+      () => resoudreUneRiposte(hors, combattant(), combattant(), CHARGE, TABLE, "g", "objet"),
+      CombatInvalide,
+      undefined,
+      String(hors),
+    );
+  }
+});
+
+Deno.test("ET UN SAUVAGE DÉJÀ À TERRE NE RIPOSTE PAS", () => {
+  //  Le pendant du test d'à côté : la cible à terre était refusée, le
+  //  sauvage à terre ne l'était pas. Un sauvage à zéro PV qui riposte,
+  //  c'est un combat qui ne finit jamais.
+  assertThrows(
+    () => resoudreUneRiposte(1, combattant(), combattant({ pv: 0 }), CHARGE, TABLE, "g", "x"),
+    CombatInvalide,
+  );
 });

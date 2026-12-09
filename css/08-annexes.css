@@ -2700,8 +2700,23 @@ body:has(#modernbb .wm-carnet) {
     qui désigne deux objets finira par se recogner. En attendant,
     scoper celle-ci est exact — cette liste ne vit QUE dans une annexe,
     sous `.wm-annexe__carte`. */
+/*  ── `1fr` SUR LES LIGNES, ET IL AVAIT DISPARU ─────────────────────
+
+    La règle d'en dessous dit depuis le 18 novembre « la hauteur est la
+    même pour les six, et c'est `1fr` sur les lignes qui la donne ».
+    Le commentaire est resté, le `grid-auto-rows` n'était plus là.
+
+    Sans lui, chaque ligne de la grille prend la hauteur de SON
+    contenu : les trois premières cartes à 701 px, les trois suivantes
+    à 684. Dix-sept pixels d'écart, soit une ligne de texte — et un
+    choix à six cartes où deux rangées ne font pas la même taille se
+    lit comme un défaut d'alignement, pas comme une mise en page.
+
+    Mesuré par `outils/groupes.mjs`, qui le réclame depuis le premier
+    jour et n'avait jamais pu tourner dans le CI. */
 #modernbb .wm-annexe .wm-groupes {
   display: grid;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
   padding: 0;

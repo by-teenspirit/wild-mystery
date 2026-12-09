@@ -407,6 +407,20 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     "mon_combat",
     "mon_sujet",
     "pension_du_sujet",
+    //  `pensionnaires_du_sujet` (0106) : « ça actualise le sujet pour
+    //  montrer tous les pokémons en pension, depuis combien de temps,
+    //  combien de niveaux gagnés » — et le sujet est public, donc
+    //  savoir qui a déposé quoi EST la demande. Elle ne rend que ce
+    //  sujet-là, rien si la pension est fermée, et ce qui en sort est
+    //  ce qu'on écrirait à la main dans le message : un pseudo, une
+    //  espèce, un surnom, des dates. Ni pokédollars, ni identifiant de
+    //  compte.
+    //
+    //  ELLE A ÉTÉ OUVERTE LE 4 DÉCEMBRE SANS ÊTRE ÉCRITE ICI, et ce
+    //  compteur l'a attrapée au passage suivant — pour la troisième
+    //  fois. Il ne juge pas si l'ouverture est bonne : il oblige à la
+    //  défendre par écrit, et la défense est dans la migration.
+    "pensionnaires_du_sujet",
     "repertoire",
   ]);
 

@@ -11,7 +11,24 @@ export NO_COLOR=1
 CIBLE='src/domaine/[^.]+\.ts$'
 
 rm -rf .couverture
-deno test --coverage=.couverture src/domaine/ > /dev/null
+#  POURQUOI LA MESURE LANCE AUSSI UN FICHIER D'ADAPTATEUR.
+#
+#  Cinq essais éprouvent les règles du domaine sur les fichiers livrés
+#  — le catalogue des médailles, les 955 espèces de Rhode. Ils lisent
+#  le disque, donc ils vivent dans `src/adaptateurs/systeme/`, parce
+#  que le travail « Domaine » du CI lance `deno test src/domaine/` SANS
+#  AUCUNE PERMISSION, et c'est ce qui prouve qu'une règle de domaine ne
+#  touche ni le disque, ni l'horloge, ni le réseau.
+#
+#  Cette preuve-là est intacte : elle est faite par la commande nue, qui
+#  tourne avant celle-ci. Ici on mesure, et une mesure qui ignorerait
+#  ces cinq essais réclamerait des tests en double pour les mêmes
+#  lignes. D'où `--allow-read=data` : les fichiers lus, rien d'autre.
+#
+#  Le filtre de couverture, lui, ne bouge pas : seul `src/domaine/`
+#  compte, et il est exigé entier.
+deno test --allow-read=data --coverage=.couverture \
+  src/domaine/ src/adaptateurs/systeme/donnees-livrees.test.ts > /dev/null
 deno coverage .couverture --include="$CIBLE"
 
 # Le tableau de `deno coverage` arrondit. On lit le lcov, qui ne ment pas.

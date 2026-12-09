@@ -398,12 +398,9 @@
 
 /*  `~` NE REGARDE QU'EN AVANT, et c'est pourquoi les trois radios sont
     les premiers enfants du bloc. */
-#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets
-  > [for="wm-progression-paliers"],
-#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets
-  > [for="wm-progression-missions"],
-#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets
-  > [for="wm-progression-medailles"] {
+#modernbb #wm-progression-paliers:checked ~ .wm-progression__onglets > [for="wm-progression-paliers"],
+#modernbb #wm-progression-missions:checked ~ .wm-progression__onglets > [for="wm-progression-missions"],
+#modernbb #wm-progression-medailles:checked ~ .wm-progression__onglets > [for="wm-progression-medailles"] {
   border-color: var(--wm-fond-nuit, #3a2a22);
   background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);
@@ -473,12 +470,33 @@
   font-size: var(--wm-taille-legende, 10.5px);
 }
 
+/*  ── LA BRANCHE EST UNE CARTE, ET CE N'EST PAS DÉCORATIF ───────────
+
+    Elle n'avait qu'un filet en haut : son texte se posait donc sur
+    `--wm-fond-page`, qui est le fond le PLUS SOMBRE du thème clair
+    (#eecfb5, plus foncé que les cartes). Mesuré le 9 décembre par
+    `outils/contraste.mjs` sur le guide du dresseur : quatre des six
+    noms de maison tombaient sous les 4,5 exigés — Sérieux 3,97, Doux
+    4,00, Jovial 4,04, Hardi 4,31. Malin et Brave passaient parce que
+    leur encre est plus foncée, pas parce que le fond allait.
+
+    ON NE TOUCHE PAS AUX COULEURS DE GROUPE : ce sont celles du forum,
+    elles vivent dans `83-les-couleurs-de-groupe.css` et se lisent
+    partout ailleurs. Ce qui manquait ici, c'est la carte que porte
+    toute autre zone de contenu du projet. Sur
+    `--wm-fond-surface`, les six passent de 5,69 à 10,04.
+
+    Le filet fait maintenant le tour au lieu de ne tenir que le haut :
+    il séparait deux branches, il encadre une carte, et c'est le même
+    trait. */
 #modernbb .wm-paliers__branche {
   display: flex;
   flex-wrap: wrap;
   gap: var(--wm-espace-8, 8px);
-  padding-top: var(--wm-espace-16, 16px);
-  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background-color: var(--wm-fond-surface, #fffbf7);
 }
 
 #modernbb .wm-paliers__nom {

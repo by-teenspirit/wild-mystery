@@ -180,11 +180,18 @@
   margin-left: 0;
 }
 
-/*  L'icône au milieu des 48 px qui lui sont réservés, et plus collée
-    à 6 px du bord : même réglage que la liste d'un forum. */
-#modernbb ul.topiclist.search li.row dl.icon::before {
-  left: 18px;
-}
+/*  RIEN SUR L'ICÔNE ICI, ET C'EST VOULU.
+
+    Il y avait un `dl.icon::before { left: 18px }` — le décalage du rond
+    DESSINÉ, du temps où le CSS redessinait la pastille « pas de nouveau
+    message ». Le rond est parti le 9 décembre (« il faut enlever ça et
+    afficher la bonne image ») : l'état est maintenant l'image servie
+    par Forumactif, posée par les modules dans `.wm-pastille`, et sa
+    place est réglée une seule fois dans `04-forum` § 9 — depuis le bord
+    de la LIGNE, donc valable ici aussi sans rien redire.
+
+    La règle est restée deux semaines à décaler un pseudo-élément qui
+    n'existait plus. Elle ne manque à personne. */
 
 /* ── 3 · un chiffre sans son mot ne dit rien ──────────────────────── */
 

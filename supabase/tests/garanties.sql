@@ -9,7 +9,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(445);
+select plan(447);
 
 -- ── le décor ────────────────────────────────────────────────────────
 --  LES DEUX MAISONS SONT DES NATURES, pas des légendaires. La
@@ -1331,9 +1331,13 @@ insert into fiche_champ (joueur_id, champ, valeur, affiche) values
   ('bbbb0034-0000-0000-0000-00000000000a', 'Âge', '24 ans', true),
   ('bbbb0034-0000-0000-0000-00000000000a', 'Orientation', 'lesbienne', false);
 
+--  LE DÉCOR PORTE LES DEUX DANGERS, depuis que la sortie est du HTML :
+--  un crochet BBCode que Forumactif lirait à l'envoi, et une balise
+--  HTML qui sortirait la fiche de son cadre.
 insert into fiche_description (joueur_id, texte, affiche) values
   ('bbbb0034-0000-0000-0000-00000000000a',
-   'Elle a écrit [color=red]rouge[/color] sans fermer [b', true);
+   'Elle a écrit [color=red]rouge[/color] sans fermer [b et </div><b>ça</b>',
+   true);
 
 insert into fiche_moment (joueur_id, quand, titre, texte, auto, affiche) values
   ('bbbb0034-0000-0000-0000-00000000000a', '2026-06-12', 'Arrivée',
@@ -1368,17 +1372,45 @@ select ok(
 --
 --  « Une balise mal fermée dans une description casserait tout le
 --  message publié, et il faudrait le réparer à la main. »
+--  LA SORTIE EST DU HTML DEPUIS LA 0111, PLUS DU BBCODE. Les trois cas
+--  ci-dessous disaient `[center]` et cherchaient des balises BBCode de
+--  fabrique ; ils ont été réécrits sur ce que la fonction rend
+--  vraiment. Ce qu'ils gardent n'a pas changé d'un mot : ce que le
+--  joueur écrit ne doit pas devenir une balise.
 select ok(
   fiche_en_bbcode('bbbb0034-0000-0000-0000-00000000000a') not like '%[color=red]%',
   'UNE BALISE ÉCRITE PAR LE JOUEUR NE S''OUVRE PAS DANS LA FICHE');
 
+--  LES CROCHETS EN ENTITÉS, et c'est la 0114 qui les a rendus. La 0111
+--  n'échappait que `& < > "` : un `</div>` ne pouvait plus casser le
+--  modèle, mais un `[b` jamais fermé emportait encore la fin du
+--  MESSAGE, parce que Forumactif lit le BBCode d'un message même quand
+--  ce message est du HTML.
 select ok(
   fiche_en_bbcode('bbbb0034-0000-0000-0000-00000000000a') like '%&#91;color=red&#93;%',
   'elle se lit telle qu''elle a été écrite, en entités');
 
+--  ET LE MODÈLE, LUI, GARDE SES VRAIES BALISES : ses `<div>` sont
+--  écrits en clair dans le corps de la fonction et ne passent pas par
+--  `html_echappe`. Si un jour quelqu'un échappait la fabrique avec le
+--  texte, la fiche publiée afficherait son propre code et ce cas le
+--  dirait.
 select ok(
-  fiche_en_bbcode('bbbb0034-0000-0000-0000-00000000000a') like '%[center]%',
+  fiche_en_bbcode('bbbb0034-0000-0000-0000-00000000000a') like '%<div class="wm-fdl__texte">%',
   'mais les balises de la fabrique, elles, sont bien des balises');
+
+--  ET LE HTML DU JOUEUR NE S'OUVRE PAS NON PLUS. Il n'était nulle part
+--  gardé : la fonction ne rendait pas de HTML quand ces cas ont été
+--  écrits. Un `</div></div>` bien placé sortirait le reste de la fiche
+--  de son cadre, dans le sujet de quelqu'un d'autre.
+select ok(
+  fiche_en_bbcode('bbbb0034-0000-0000-0000-00000000000a') not like '%</div><b>ça</b>%',
+  'ET UNE BALISE HTML DU JOUEUR NON PLUS');
+
+select ok(
+  fiche_en_bbcode('bbbb0034-0000-0000-0000-00000000000a')
+    like '%&lt;/div&gt;&lt;b&gt;ça&lt;/b&gt;%',
+  'elle sort en entités, elle aussi');
 
 --  ── 3 · L'EMPREINTE DIT QUE ÇA A CHANGÉ ───────────────────────────
 create temporary table publication_vu (quoi text primary key, valeur text);
@@ -1625,7 +1657,12 @@ insert into rp (joueur_id, sujet_id, titre, forum_id, forum_nom, reponses,
 insert into rp_participant (sujet_id, forum_user_id, pseudo) values
   (996, 36001, 'Scribe'),
   (996, 1, 'Arceus'),
-  (977, 36001, 'Scribe');
+  (977, 36001, 'Scribe'),
+  --  ET UNE LIGNE QUI N'EST À PERSONNE D'ICI : le sujet 8888 n'est
+  --  dans le tableau de personne. Sans elle, compter les lignes ne
+  --  prouverait pas que RLS filtre — un `using (true)` posé par
+  --  erreur rendrait le même chiffre.
+  (8888, 777, 'Un inconnu');
 
 create temporary table rp_vu (quoi text primary key, valeur text);
 grant insert on rp_vu to authenticated;
@@ -1679,13 +1716,21 @@ begin
   end;
   insert into rp_vu values ('ajout_prevu', v);
 
-  --  ── LES PARTICIPANTS SONT AU SERVEUR ──────────────────────────
-  v := 'passé';
-  begin
-    perform count(*) from rp_participant;
-  exception when insufficient_privilege then v := 'refusé';
-  end;
-  insert into rp_vu values ('participants', v);
+  --  ── LES PARTICIPANTS : LA 0058 A OUVERT LA LECTURE ────────────
+  --
+  --  Elle était fermée par la 0036 — « remplie par la relève et
+  --  lisible par personne ». La 0058 l'a ouverte exprès, pour montrer
+  --  les compagnons d'un sujet « qui est dans SON tableau », et ce cas
+  --  disait encore « refusé ». Il a crié tout seul le jour où la
+  --  suite a tourné en entier : c'est son travail.
+  --
+  --  CE QU'ON GARDE EST PLUS FORT QUE CE QU'ON PERD. « Refusé »
+  --  n'éprouvait qu'un `grant` manquant ; RLS, elle, ne lève jamais —
+  --  elle filtre. Alors on compte : les lignes des SIENS, et pas une
+  --  de plus. Un `using (true)` posé par erreur passerait l'ancien
+  --  cas et tombe sur celui-ci.
+  insert into rp_vu values ('participants',
+    (select count(*)::text from rp_participant));
 
   --  ── MAIS LES RP COMMUNS SE CALCULENT ──────────────────────────
   insert into rp_vu values ('communs',
@@ -1716,8 +1761,12 @@ select is((select valeur from rp_vu where quoi = 'ajout'), 'refusé',
 select is((select valeur from rp_vu where quoi = 'ajout_prevu'), 'passé',
   'MAIS ON AJOUTE UNE CARTE « PRÉVUE » : une intention, pas une affirmation');
 
-select is((select valeur from rp_vu where quoi = 'participants'), 'refusé',
-  'la table des participants est au serveur, pas au joueur');
+--  TROIS LIGNES EXISTENT — 996 pour Scribe et Arceus, 977 pour Scribe —
+--  et les trois sont sur des sujets du tableau de Scribe. Il les voit
+--  donc toutes les trois, Arceus compris : ce sont SES compagnons sur
+--  SES sujets, et c'est exactement ce que la 0058 voulait montrer.
+select is((select valeur from rp_vu where quoi = 'participants'), '3',
+  'le joueur voit les compagnons de ses propres sujets');
 
 select ok(
   (select valeur from rp_vu where quoi = 'communs') like '%996%',
@@ -1954,8 +2003,14 @@ select is((select liens_proposes_au_plus()), 12,
 select ok(not has_function_privilege('anon', 'liens_a_proposer(jsonb)', 'execute'),
   'un visiteur non connecté ne voit avec qui personne a joué');
 
-select ok(not has_table_privilege('authenticated', 'rp_participant', 'select'),
-  'ET LA TABLE RESTE FERMÉE : c''est la fonction qui ouvre, et elle filtre');
+--  LA TABLE RESTE FERMÉE AUX INVITÉS, et c'est la moitié de la phrase
+--  qui tient encore. L'autre moitié — fermée à `authenticated` — a été
+--  ouverte exprès par la 0058, pour montrer les compagnons d'un sujet
+--  « qui est dans SON tableau ». Ce qui la tient maintenant est RLS, et
+--  c'est éprouvé plus haut : trois lignes sur quatre, la quatrième
+--  étant celle d'un sujet qui n'est à personne d'ici.
+select ok(not has_table_privilege('anon', 'rp_participant', 'select'),
+  'ET LA TABLE RESTE FERMÉE AUX INVITÉS : rien ne leur ouvre les compagnons');
 
 
 -- ════════════════════════════════════════════════════════════════════
@@ -2146,6 +2201,26 @@ select ok(
 --  mille pokédollars de plus.
 -- ════════════════════════════════════════════════════════════════════
 
+--  ── CES CAS DEMANDENT LE CATALOGUE, ET LE CI LE SÈME ─────────────
+--
+--  Onze cas d'ici, puis les cinq des capacités, réclament de VRAIES
+--  données : l'espèce du starter, son apprentissage niveau par niveau,
+--  les deux objets de la dotation. Le travail « Garanties SQL » du CI
+--  montait les migrations et s'arrêtait là — le catalogue arrivait
+--  vide, `valider_le_personnage` levait `STARTER_INCONNU`, la
+--  transaction tombait, ET LES CENT QUARANTE CAS SUIVANTS NE
+--  TOURNAIENT PAS. « Planned 445 tests but ran 297 » : une suite à
+--  moitié muette qui passait pour une suite rouge d'un seul cas.
+--
+--  Le travail sème donc le catalogue avant de lancer la suite, comme
+--  celui des contrats le fait depuis le 4 décembre.
+--
+--  ET ON NE LE RECOPIE PAS ICI. « Bulbizarre connaît deux capacités au
+--  niveau 5 et quatre au niveau 60 » n'a de valeur que mesuré sur
+--  l'apprentissage réel ; un décor écrit à la main dirait ce qu'on
+--  aurait tapé, ce qui est la définition d'un essai qui ne prouve
+--  rien.
+--
 --  Bulbizarre est 1, et il est de stade 1. Herbizarre est 2, stade 2.
 select lives_ok(
   $$ select valider_le_personnage(

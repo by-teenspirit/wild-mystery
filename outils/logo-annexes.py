@@ -75,13 +75,38 @@ def main():
             print("   img/logo-annexes.png manque : python3 outils/logo-annexes.py")
             raise SystemExit(1)
         actuel = Image.open(LOGO).convert("RGB")
-        if actuel.size != voulu.size or actuel.tobytes() != voulu.tobytes():
+        if actuel.size != voulu.size:
             print(
-                "   img/logo-annexes.png n'est plus celui de la bannière : "
+                f"   img/logo-annexes.png fait {actuel.size} et non {voulu.size} : "
                 "python3 outils/logo-annexes.py"
             )
             raise SystemExit(1)
-        print(f"   logo des annexes : {COTE} × {COTE}, d'accord avec la bannière")
+        #  ON COMPARE À DEUX NIVEAUX PRÈS, PAS À L'OCTET.
+        #
+        #  L'égalité exacte a passé deux mois puis a cassé le CI sans
+        #  qu'aucun pixel ait changé : LANCZOS n'arrondit pas pareil
+        #  d'une version de Pillow à l'autre, et le CI n'a pas celle de
+        #  la machine qui a écrit le fichier. Vert en local, rouge sur
+        #  le dépôt, déploiement bloqué — pour un dernier bit.
+        #
+        #  Deux niveaux sur 255 ne se voient sur aucun écran. Une
+        #  bannière qui change, elle, déplace des dizaines de niveaux
+        #  sur des milliers de pixels : l'écart mesuré est imprimé, donc
+        #  un vrai changement crie au lieu de passer.
+        TOLERANCE = 2
+        ecart = max(
+            abs(a - b) for a, b in zip(actuel.tobytes(), voulu.tobytes(), strict=True)
+        )
+        if ecart > TOLERANCE:
+            print(
+                f"   img/logo-annexes.png n'est plus celui de la bannière "
+                f"(écart de {ecart} niveaux) : python3 outils/logo-annexes.py"
+            )
+            raise SystemExit(1)
+        print(
+            f"   logo des annexes : {COTE} × {COTE}, d'accord avec la bannière "
+            f"(écart de {ecart} niveau{'x' if ecart > 1 else ''})"
+        )
         return
 
     LOGO.parent.mkdir(parents=True, exist_ok=True)

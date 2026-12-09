@@ -755,13 +755,15 @@ const fouilleSansStyle = await p.evaluate(() => {
     b.innerText.replace(/\s+/g, " ").trim()
   );
 });
-for (const [i, attendu] of [
-  "ne trouves rien",
-  "12 400 ₽",
-  "Tu trouves : Potion.",
-  "Trois morceaux",
-  "Carapagos",
-].entries()) {
+for (
+  const [i, attendu] of [
+    "ne trouves rien",
+    "12 400 ₽",
+    "Tu trouves : Potion.",
+    "Trois morceaux",
+    "Carapagos",
+  ].entries()
+) {
   dire(
     `sans feuille de style, « ${attendu} » se lit encore`,
     fouilleSansStyle[i].includes(attendu),
@@ -864,7 +866,14 @@ const bilan = await p.evaluate(() => ({
   //  LA FEUILLE COUPÉE : ce qui reste doit se lire.
   sansStyle: (() => {
     for (const s of document.querySelectorAll("style")) s.disabled = true;
-    const lu = document.querySelector(".wm-bilanp").innerText;
+    //  LES BLANCS SE NORMALISENT, comme pour la fouille plus haut.
+    //  Sans feuille, `innerText` met un retour à la ligne entre deux
+    //  blocs : « CAPTURÉ\n\nFarfuret\nniv. 19 ». Ce qu'on garde est
+    //  que chaque valeur ait son étiquette, pas qu'elles tiennent sur
+    //  une ligne — c'est la feuille qui les met côte à côte, et elle
+    //  est justement coupée ici.
+    const lu = document.querySelector(".wm-bilanp").innerText
+      .replace(/\s+/g, " ").trim();
     for (const s of document.querySelectorAll("style")) s.disabled = false;
     return lu;
   })(),
@@ -901,7 +910,17 @@ dire(
 
 //  SANS CSS, CHAQUE VALEUR GARDE SON ÉTIQUETTE. C'est ce qui distingue
 //  un balisage qui habille d'un balisage qui porte le sens.
-for (const mot of ["CAPTURÉ : Farfuret niv. 19", "EXPÉRIENCE :", "Rien à verser"]) {
+//
+//  LES DEUX-POINTS N'ONT JAMAIS ÉTÉ DANS LE BALISAGE, et le 7 décembre
+//  les a rendus impossibles : le doublon de texte est tombé — « le
+//  texte n'avait pas disparu, il était écrit deux fois » — et la carte
+//  porte maintenant son nom et sa légende dans deux `<span>`. Ce
+//  harnais cherchait encore « CAPTURÉ : Farfuret niv. 19 », une forme
+//  d'affichage, pas une forme de balisage.
+//
+//  On cherche donc l'étiquette et sa valeur, chacune entière. Le
+//  « Rien à verser » du cas vide ne change pas.
+for (const mot of ["CAPTURÉ", "Farfuret niv. 19", "EXPÉRIENCE", "Rien à verser"]) {
   dire(
     `sans feuille de style, « ${mot} » se lit encore`,
     bilan.sansStyle.includes(mot),

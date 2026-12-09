@@ -91,9 +91,36 @@ const enLocal = (f) => {
   return `data:image/${type};base64,${o.toString("base64")}`;
 };
 
-const doc = readFileSync(R + cible, "utf8")
+const brut = readFileSync(R + cible, "utf8");
+
+//  ── UN FRAGMENT N'EST PAS UNE PAGE ─────────────────────────────────
+//
+//  `pages/` ne contient pas que des documents : `composants.html` est
+//  une planche, `accueil-repli.html` un bloc a coller. Ni l'un ni
+//  l'autre n'a de `<html>`, donc aucune feuille a remplacer, donc rien
+//  a mesurer — et le harnais rendait « 0 textes mesures, 0 defaut » en
+//  vert. UN HARNAIS QUI NE MESURE RIEN NE GARDE RIEN ; le dire est la
+//  moitie du travail.
+//
+//  Il le dit donc, et il sort sans faute : le CI boucle sur
+//  `pages/*.html` et ce n'est pas a lui de connaitre cette liste.
+if (!/<html[\s>]/i.test(brut)) {
+  console.log(`${cible} : fragment, pas une page — rien a mesurer ici.`);
+  process.exit(0);
+}
+
+//  ── LA BALISE PEUT TENIR SUR DEUX LIGNES ───────────────────────────
+//
+//  `pages/carnet.html` ecrit `<link rel="stylesheet"` puis le `href`
+//  a la ligne — c'est ce que fait le formateur. L'ancienne expression
+//  exigeait les deux attributs colles sur une ligne : elle ne trouvait
+//  rien, aucune feuille n'etait montee, et le carnet rendait lui aussi
+//  « 0 defaut » sans avoir ete habille.
+//
+//  `[^>]*?` entre les deux attributs, et `\s` tolere les retours.
+const doc = brut
   .replace(
-    /<link rel="stylesheet" href="https:\/\/by-teenspirit\.github\.io\/wild-mystery\/([^"]+)"\s*\/?>/g,
+    /<link\s[^>]*?rel="stylesheet"[^>]*?href="https:\/\/by-teenspirit\.github\.io\/wild-mystery\/([^"]+)"[^>]*?>/g,
     (tout, f) => {
       try {
         return `<style>${readFileSync(R + f, "utf8")}</style>`;

@@ -122,6 +122,14 @@ jobs:
             echo "── $m"
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$m"
           done
+      - name: Semer le catalogue
+        if: matrix.cible == 'postgres'
+        run: |
+          # Les migrations montent le SCHÉMA ; les seeds posent le
+          # CATALOGUE. Les contrats des CT en ont besoin : l'aptitude
+          # d'une espèce à une machine est une donnée semée, et aucun
+          # décor de test ne peut l'inventer sans mentir.
+          bash outils/semer.sh
       # --allow-run : la suite de contrat appelle les fonctions SQL par
       # psql, pour n'ajouter aucune dépendance au dépôt (contrat §8).
       - name: Tests de contrat
@@ -173,6 +181,20 @@ jobs:
           # doit etre eprouvee plus que la regle ; se sauter en silence
           # serait exactement le defaut qu on cherche a eviter.
           grep -q "carnet réel · " /tmp/contrat.txt
+          # La fouille, ajoutée le 3 décembre. « La fouille ne fonctionne
+          # pas » : elle fonctionnait, elle ne disait rien, et ça a tenu
+          # parce qu'une fouille sur cinq est bredouille — « muet » et
+          # « cassé » se ressemblent beaucoup. Ses douze cas éprouvent les
+          # deux contraintes croisées de `fouille`, les quatre jointures de
+          # `fouilles_a_poster`, le compteur d'essais qui FAIT crier la
+          # tâche, et la plage des CT qui écrasait les fossiles (0094).
+          grep -q "fouille · " /tmp/contrat.txt
+          # L'infobulle, ajoutée le 3 décembre. Elle est OUVERTE à `anon`
+          # et son argument vient du navigateur : ses huit cas tiennent ce
+          # qu'elle accepte d'une liste venue de n'importe qui, ce qu'elle
+          # rend au champ près — un champ de trop est une fuite — et le
+          # fait qu'elle n'ouvre pas la table derrière elle.
+          grep -q "infobulle · " /tmp/contrat.txt
           ! grep -q "IGNORÉ faute de base" /tmp/contrat.txt
       - name: Aucun test de contrat encore écrit
         if: hashFiles('src/contrat/**/*.ts') == ''
@@ -220,6 +242,14 @@ jobs:
             echo "── $m"
             psql "$PGURL" -v ON_ERROR_STOP=1 -f "$m"
           done
+
+      #  SEMER_PGTAP — les migrations montent le SCHÉMA, les seeds posent
+      #  le CATALOGUE. `semer.sh` lit DATABASE_URL, ce travail n'a que
+      #  PGURL.
+      - name: Semer le catalogue
+        env:
+          DATABASE_URL: ${{ env.PGURL }}
+        run: bash outils/semer.sh
 
       - name: Lancer la suite
         run: pg_prove --ext .sql -d "$PGURL" supabase/tests/
@@ -339,6 +369,108 @@ jobs:
 
       - name: La carte dresseur
         run: deno task tcard
+
+      #  Ajouté le 1er décembre.
+      #  C'est lui qui a attrapé le défaut du bouton : le module était
+      #  appelé avant que SCEditor soit monté, donc il ne posait rien
+      #  et personne ne repassait.
+      - name: Le bouton de la Trainer Card
+        run: deno task carte-bouton
+
+      #  Ajouté le 1er décembre.
+      #  Les trois premières pages qu'on voit du forum. Tout ce qu'on y
+      #  répare est une POSITION — le champ à 199 px, l'œil du mot de
+      #  passe tombé sous son champ, le bouton social flottant à
+      #  464 px du bord — et une position ne se vérifie qu'avec un
+      #  moteur.
+      - name: La connexion et le règlement
+        run: deno task porte
+
+      #  Ajouté le 1er décembre.
+      #  « Si elle a l'un des fossiles, ça l'affiche en couleur avec un
+      #  petit x1, si elle ne l'a pas, x0 en gris » : une demande qui
+      #  ne se mesure que sur une page servie, avec la feuille. Et la
+      #  marge basse que `.content p` donne à tout paragraphe d'un
+      #  message gonflait les cases sans qu'aucun test de chaîne le
+      #  voie.
+      - name: La planche des fossiles
+        run: deno task fossiles
+
+      #  Ajouté le 1er décembre.
+      #  « Ça le colle dans le bloc de réponse rapide. » Le texte ne se
+      #  pose que dans la page qui l'attend, et il n'écrase jamais ce
+      #  qui est déjà écrit.
+      - name: Le texte du carnet, posé dans le forum
+        run: deno task passation
+
+      #  Ajouté le 1er décembre.
+      #  Il monte la liste marquée `.search` ET une liste de forum
+      #  ordinaire côte à côte : chaque correction est vérifiée d'un
+      #  côté et son absence de l'autre.
+      - name: Les quatre écrans de recherche
+        run: deno task recherche
+
+      #  Ajouté le 1er décembre.
+      #  L'infobulle de profil est posée par un observateur dans une
+      #  bulle que Forumactif insère après coup : il faut un vrai
+      #  moteur, un vrai nœud inséré, et un tour de boucle avant de
+      #  mesurer.
+      - name: Les quatre petites pièces
+        run: deno task petites-pieces
+
+      #  Ajouté le 1er décembre.
+      #  « Ce bloc ne doit pas être plus haut que l'image. La description
+      #  est en overflow auto. » Une contrainte de mise en page qu'aucun
+      #  test de chaîne ne peut tenir : il faut un moteur qui résolve le
+      #  couple flex / overflow et mesure une boîte.
+      - name: Les pré-liens
+        run: deno task pre-liens
+
+      #  Ajouté le 1er décembre.
+      #  La feuille lit l'état de l'accordéon dans un attribut `style`
+      #  en ligne, par `:has(+ …)`. Aucun test de chaîne ne peut tenir
+      #  ça : il faut un moteur qui résolve `:has` et rende une
+      #  rotation.
+      - name: La page d'aide
+        run: deno task faq
+
+      #  Ajouté le 1er décembre.
+      #  Il vit dans un MESSAGE, donc sous
+      #  `#modernbb .postbody .content p { margin: 0 0 16px }` — un id,
+      #  deux classes et un type, qui bat toute règle de composant. Il y
+      #  a SIX paragraphes par ligne : sans ce harnais, une ligne ferait
+      #  trois fois sa hauteur et personne ne le verrait. C'est le
+      #  sixième passage du même piège.
+      - name: Le tableau des pensionnaires
+        run: deno task pension
+
+      #  Ajouté le 1er décembre.
+      #  `wm-pliable` n'a pas une ligne de JavaScript — c'est le
+      #  `<details>` natif, habillé — donc tout ce qu'il y a à garder
+      #  est dans la feuille : un pli fermé qui ne montre rien, un
+      #  chevron qui tourne, et surtout le premier paragraphe d'une
+      #  réponse qui ne décolle pas de sa question. Ce dernier est le
+      #  CINQUIÈME passage de `#modernbb .postbody .content p`.
+      - name: La FAQ qui se replie
+        run: deno task pliable
+
+      #  Ajouté le 1er décembre.
+      #  Ce qu'on habille là n'est pas à nous : Forumactif sert la
+      #  prévisualisation et la revue depuis deux gabarits qu'on ne
+      #  modifie pas. Le seul contrôle honnête est de monter le
+      #  balisage relevé, avec les règles de ModernBB par-dessus, et
+      #  de mesurer.
+      - name: La prévisualisation et la revue
+        run: deno task previsualisation
+
+      #  Ajouté le 1er décembre.
+      #  Le dernier des dix, repéré le 9 décembre quand le garde-fou a
+      #  refusé le déploiement : la fiche est une suite de blocs dont
+      #  la largeur se décide à l'exécution, et une famille qui glisse
+      #  de six pixels désaligne toute la colonne. Rien d'autre que la
+      #  mesure ne l'attrape.
+      - name: La fiche de liens en blocs
+        run: deno task fiche-de-liens
 
       #  Ajoutés le 8 novembre. Le garde-fou n° 22 refuse un harnais
       #  que le CI ne lance pas : un harnais qu'on lance à la main ne
@@ -471,7 +603,7 @@ jobs:
           printf '#modernbb .wm-annexe__carte-titre { color: #f6efe7; }\n' > css/99-essai-contraste.css
           bash outils/css.sh
           vu=1
-          deno task contraste pages/annexe-03-reglement.html || vu=0
+          deno task contraste pages/annexe-reglement.html || vu=0
           rm -f css/99-essai-contraste.css
           bash outils/css.sh
           if [ "$vu" = "1" ]; then

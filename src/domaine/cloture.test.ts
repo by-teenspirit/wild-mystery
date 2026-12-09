@@ -240,3 +240,35 @@ Deno.test("cumuler dédoublonne les croisements et additionne l'XP", () => {
   assertEquals(e.especesCroisees, [37]);
   assertEquals([...e.xpParPokemon], [["lumi", 48]]);
 });
+
+Deno.test("L'ÉCLAT, LE SEXE ET LE TALENT SUIVENT LA CAPTURE JUSQU'À LA BOÎTE", () => {
+  //  UN POKÉMON CAPTURÉ EST UN INDIVIDU. Son éclat, son sexe et son
+  //  talent ont été tirés à la rencontre ; les retirer au sort une
+  //  seconde fois à la clôture donnerait un autre Pokémon que celui
+  //  que la joueuse a vu dans le message.
+  //
+  //  Et les trois sont OPTIONNELS, chacun pour sa raison : le non-
+  //  chromatique ne porte pas `chromatique: false`, les espèces
+  //  asexuées n'ont pas de sexe, et un talent à 0 veut dire « pas
+  //  encore tiré » — un registre d'avant le 23 novembre. Les trois
+  //  absences doivent rester des absences, pas des zéros recopiés.
+  const e = cumuler([
+    ligne(1, {
+      type: "capture",
+      especeId: 25,
+      niveau: 7,
+      chromatique: true,
+      sexe: "f",
+      talentId: 31,
+    }),
+    //  Le talent à zéro : présent dans le registre, absent de la boîte.
+    ligne(2, { type: "capture", especeId: 16, niveau: 4, talentId: 0 }),
+    //  Et le cas ordinaire : rien de tout ça.
+    ligne(3, { type: "capture", especeId: 19, niveau: 3 }),
+  ]);
+  assertEquals(e.captures, [
+    { especeId: 25, niveau: 7, chromatique: true, sexe: "f", talentId: 31 },
+    { especeId: 16, niveau: 4 },
+    { especeId: 19, niveau: 3 },
+  ]);
+});

@@ -35,17 +35,60 @@
 --  la base, et elles ne se croisent pas avant cent mille objets.
 -- ════════════════════════════════════════════════════════════════════
 
-alter table objet drop constraint if exists objet_famille_check;
-
-alter table objet
-  add constraint objet_famille_check
-  check (famille in (
-    'ball',       -- les balls de capture
-    'soin',       -- rendre des PV
-    'statut',     -- soigner un statut
-    'rappel',     -- ranimer un pokémon K.O.
-    'evolution',  -- pierres et objets d'évolution
-    'tenu',       -- objets qu'un pokémon tient
-    'fossile',    -- se trouvent, ne se vendent pas
-    'divers'      -- le reste
-  ));
+--  ── POURQUOI ON NE DÉTRUIT PAS LA CONTRAINTE AVANT DE LA POSER ──────
+--
+--  Ces vingt lignes étaient `drop constraint if exists` puis `add
+--  constraint`. Sur une base vierge, c'est la même chose. REJOUÉE SUR
+--  UNE BASE VIVANTE, ce n'est pas du tout la même chose : la 0090 a
+--  élargi cette contrainte pour y faire entrer `'ct'`, et rejouer
+--  celle-ci la REMPLACE par la version étroite d'avant — qui tombe
+--  aussitôt sur les cent CT du catalogue :
+--
+--      ERROR: check constraint "objet_famille_check" of relation
+--      "objet" is violated by some row
+--
+--  Et ce rejeu n'est pas théorique : c'est exactement le cas du
+--  17 novembre, quand la table des migrations de la base distante
+--  s'était arrêtée à la 0015 alors que la base portait la 0029. La
+--  production, elle, PORTE le catalogue. Un `supabase db push` dans
+--  cette situation s'arrêterait ici.
+--
+--  Repéré le 9 décembre par `outils/migrations-rejouables.sh`, le jour
+--  où le travail des garanties a commencé à semer le catalogue avant
+--  de mesurer. Le contrôle existait depuis le 17 novembre ; il lui
+--  manquait seulement une base qui ressemble à la vraie.
+--
+--  ── ET « SI ELLE MANQUE » NE SUFFIT PAS ─────────────────────────────
+--
+--  La 0001 a DÉJÀ posé une contrainte de ce nom, avec sa liste de
+--  cinq. Ne rien faire quand elle existe ferait échouer le seed sur
+--  une base vierge — l'erreur même que ce fichier était venu réparer.
+--
+--  Le bon critère est donc ce que la contrainte en place ACCEPTE, et
+--  `'tenu'` le dit à lui seul : la 0001 ne l'a pas, celle d'ici l'a,
+--  et la 0090 — qui n'ajoute que `'ct'` — l'a gardé. Absent, on
+--  remplace ; présent, la définition en place est au moins aussi large
+--  que la nôtre, et c'est elle qui a raison.
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+     where conname = 'objet_famille_check'
+       and conrelid = 'objet'::regclass
+       and pg_get_constraintdef(oid) like '%''tenu''%'
+  ) then
+    alter table objet drop constraint if exists objet_famille_check;
+    alter table objet
+      add constraint objet_famille_check
+      check (famille in (
+        'ball',       -- les balls de capture
+        'soin',       -- rendre des PV
+        'statut',     -- soigner un statut
+        'rappel',     -- ranimer un pokémon K.O.
+        'evolution',  -- pierres et objets d'évolution
+        'tenu',       -- objets qu'un pokémon tient
+        'fossile',    -- se trouvent, ne se vendent pas
+        'divers'      -- le reste
+      ));
+  end if;
+end $$;

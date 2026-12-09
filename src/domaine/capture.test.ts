@@ -194,3 +194,22 @@ Deno.test("une prise certaine se tient même au pire tirage", () => {
   assertEquals(chanceDePrise(chenipan, "ultra-ball", JOUR), 1);
   assertEquals(lancerUneBall(chenipan, "ultra-ball", JOUR, 0.999).prise, true);
 });
+
+Deno.test("LA SCUBA BALL NE VAUT QUE SUR L'EAU", () => {
+  //  C'EST UN CHOIX À NOUS, DONC IL SE GARDE ICI. Faute de zone
+  //  aquatique, la Scuba Ball a été rendue « eau uniquement, ×3,5 » —
+  //  une Filet Ball qui ne prend pas les insectes. Si ce choix se
+  //  perd, elle redevient ce qu'on refusait : 1 000 PD au catalogue
+  //  pour un ×1.
+  //
+  //  Lokhlass est eau, Ponyta ne l'est pas. On compare chacun à sa
+  //  Poké Ball : ×3,5 d'un côté, ×1 de l'autre.
+  assert(
+    chanceDePrise(lokhlass(10), "dive-ball", JOUR) >
+      chanceDePrise(lokhlass(10), "poke-ball", JOUR),
+  );
+  assertEquals(
+    chanceDePrise(ponyta(10), "dive-ball", JOUR),
+    chanceDePrise(ponyta(10), "poke-ball", JOUR),
+  );
+});

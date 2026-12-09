@@ -113,43 +113,69 @@ Deno.test("les plaintes attrapent une clef en double", () => {
   assert(plaintes(c, new Set()).some((p) => p.includes("deux médailles")));
 });
 
-// ── LES DONNÉES LIVRÉES ───────────────────────────────────────────────
-
-async function livre(): Promise<Catalogue> {
-  return JSON.parse(
-    await Deno.readTextFile(new URL("../../data/medailles.json", import.meta.url)),
-  ) as Catalogue;
-}
-
-async function slugsDesObjets(): Promise<Set<string>> {
-  const d = JSON.parse(
-    await Deno.readTextFile(new URL("../../data/objets.json", import.meta.url)),
-  ) as { objets: { slug: string }[]; horsBoutique?: { slug: string }[] };
-  return new Set([...d.objets, ...(d.horsBoutique ?? [])].map((o) => o.slug));
-}
-
-Deno.test("le catalogue livré ne porte aucune plainte", async () => {
-  assertEquals(plaintes(await livre(), await slugsDesObjets()), []);
+Deno.test("les dernières trient aussi dans l'autre sens", () => {
+  //  LE SENS INVERSE, ET CE N'EST PAS DU REMPLISSAGE : le comparateur
+  //  a deux branches, et jusqu'ici une seule tournait. Une comparaison
+  //  dont la moitié n'a jamais servi est une comparaison dont la
+  //  moitié n'est pas vérifiée — « la plus récente d'abord » se dit
+  //  aussi quand la plus récente arrive première dans le catalogue.
+  const inverse = new Map([["a", "2026-11-24"], ["evenement", "2026-11-12"]]);
+  const d = lesDernieres(cat(), inverse, 5);
+  assertEquals(d.map((x) => x.medaille.slug), ["a", "evenement"]);
 });
 
-Deno.test("le catalogue livré compte ce que t1012 annonce", async () => {
-  //  Vingt-six, dix-neuf, douze, sept. Relevé le 26 novembre 2026.
-  //  Ce test est là pour qu'un changement du sujet se voie ici.
-  const c = await livre();
-  assertEquals(c.medailles.length, 64);
-  const n = (k: string) => c.medailles.filter((m) => m.categorie === k).length;
-  assertEquals([n("capture"), n("progression"), n("rp"), n("speciale")], [26, 19, 12, 7]);
+Deno.test("les plaintes attrapent une catégorie inconnue", () => {
+  //  LE CAS EST ARRIVÉ PAR L'AUTRE BOUT : ce n'est pas la médaille qui
+  //  change de rayon, c'est le rayon qui disparaît du sujet. La
+  //  médaille reste rangée dans « capture », et plus personne ne sait
+  //  ce que c'est — elle ne s'affiche nulle part.
+  const c: Catalogue = {
+    ...cat(),
+    categories: [{ clef: "speciale", nom: "Spéciales", note: "" }],
+    medailles: [m("a")],
+  };
+  assert(plaintes(c, new Set()).some((p) => p.includes("catégorie inconnue")));
 });
 
-Deno.test("treize médailles restent au staff, et pas une de plus", async () => {
-  //  Ce nombre est le coût du formulaire. L'écrire ici le rend
-  //  visible : chaque médaille que la relève apprend à compter le fait
-  //  descendre, et personne ne l'apprend par hasard.
-  const c = await livre();
-  assertEquals(c.medailles.filter((m) => !seCompte(m)).length, 13);
+Deno.test("les plaintes attrapent une condition vide", () => {
+  //  Sans condition, la ligne du sujet est muette : le joueur voit une
+  //  médaille sans savoir comment l'obtenir.
+  for (const vide of ["", "   ", "\n"]) {
+    const c: Catalogue = { ...cat(), medailles: [m("a", { condition: vide })] };
+    assert(
+      plaintes(c, new Set()).some((p) => p.includes("n'a pas de condition")),
+      JSON.stringify(vide),
+    );
+  }
 });
 
-Deno.test("chaque médaille livrée verse quelque chose", async () => {
-  const c = await livre();
-  assert(c.medailles.every((m) => m.pokedollars > 0 || m.objets.length > 0));
+Deno.test("les plaintes attrapent une quantité absurde", () => {
+  //  ZÉRO, NÉGATIF, À VIRGULE : `decerner()` écrirait une ligne de
+  //  sac que personne ne sait lire, ou rien du tout en silence.
+  for (const quantite of [0, -1, 1.5, Number.NaN]) {
+    const c: Catalogue = {
+      ...cat(),
+      medailles: [m("a", { objets: [{ slug: "poke-ball", quantite }] })],
+    };
+    assert(
+      plaintes(c, new Set(["poke-ball"])).some((p) => p.includes("quantité absurde")),
+      String(quantite),
+    );
+  }
+});
+
+Deno.test("les plaintes attrapent des pokédollars absurdes", () => {
+  //  Zéro est permis — une médaille peut ne verser qu'un objet. Ce qui
+  //  ne l'est pas, c'est un nombre que la base refusera.
+  for (const pokedollars of [-1, 1.5, Number.NaN]) {
+    const c: Catalogue = { ...cat(), medailles: [m("a", { pokedollars })] };
+    assert(
+      plaintes(c, new Set()).some((p) => p.includes("pokédollars absurdes")),
+      String(pokedollars),
+    );
+  }
+  assertEquals(
+    plaintes({ ...cat(), medailles: [m("a", { pokedollars: 0 })] }, new Set()),
+    [],
+  );
 });

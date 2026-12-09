@@ -1,5 +1,12 @@
 import { assertEquals } from "@std/assert";
-import { actionDe, ecrireUneAction, sansActions, VERBES } from "./action.ts";
+import {
+  actionDe,
+  ecrireUneAction,
+  estUneDemandeDePension,
+  PENSION,
+  sansActions,
+  VERBES,
+} from "./action.ts";
 
 const CHERCHER = { type: "chercher" } as const;
 const FOUILLER = { type: "fouiller" } as const;
@@ -296,4 +303,24 @@ Deno.test("UN BLOC À UN ARGUMENT N'A PAS CHANGÉ DE SENS", () => {
   assertEquals(actionDe("[[WM-ACTION:chercher:etang-vaseux]]"), { type: "chercher" });
   assertEquals(actionDe("[[WM-ACTION:changer:3]]"), { type: "changer", position: 3 });
   assertEquals(actionDe("[[WM-ACTION:fuir]]"), { type: "fuir" });
+});
+
+Deno.test("LES QUATRE VERBES DE LA PENSION SE RECONNAISSENT, ET EUX SEULS", () => {
+  //  C'EST LA PORTE DE LA RELÈVE : elle lit un message, et ce prédicat
+  //  décide s'il part vers la pension ou vers la faune. Un verbe de
+  //  combat qui passerait la porte chercherait une pension dans un
+  //  sujet qui n'en a pas ; un verbe de pension refusé laisserait le
+  //  joueur sans réponse, en silence.
+  for (const action of [GERER, CONFIER, PRENDRE, REPRENDRE]) {
+    assertEquals(estUneDemandeDePension(action), true, action.type);
+  }
+  for (
+    const action of [CHERCHER, FOUILLER, ATTAQUER, BALL, OBJET, CHANGER, FUIR, DEFIER, ACCEPTER]
+  ) {
+    assertEquals(estUneDemandeDePension(action), false, action.type);
+  }
+  //  ET LA LISTE EST CELLE DU MODULE, pas une copie : si un cinquième
+  //  verbe entre dans `PENSION` sans entrer ici, c'est ce compte qui
+  //  le dit.
+  assertEquals(PENSION.length, 4);
 });

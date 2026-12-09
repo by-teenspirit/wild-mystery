@@ -974,10 +974,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-recap__barre--attente {
   background:
     repeating-linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 45%, transparent) 0 3px,
-      transparent 3px 6px
-    ),
+    135deg,
+    color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 45%, transparent) 0 3px,
+    transparent 3px 6px
+  ),
     color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 22%, transparent);
 }
 

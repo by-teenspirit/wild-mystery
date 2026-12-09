@@ -162,21 +162,34 @@ const vu = await p.evaluate(() => {
   };
   const mesurer = (ou) => {
     const dl = g(`${ou} li.row dl.icon`);
-    //  L'icône d'état est un `::before` posé en absolu : on la situe
-    //  par rapport à son `dl`, comme le navigateur le fait.
-    const av = getComputedStyle(dl, "::before");
-    const gauche = bord(dl).g + parseFloat(av.left);
+    const ligneLi = g(`${ou} li.row`);
+    //  L'ICÔNE D'ÉTAT EST UN VRAI ÉLÉMENT, PLUS UN `::before`.
+    //
+    //  Jusqu'au 9 décembre c'était un rond dessiné en CSS, et ce
+    //  harnais mesurait son pseudo-élément. « Il faut enlever ça et
+    //  afficher la bonne image » : le rond est parti, et c'est
+    //  maintenant `.wm-pastille` — un `<span>` où les modules posent
+    //  l'image servie par Forumactif.
+    //
+    //  Le pseudo-élément n'existant plus, `getComputedStyle` rendait
+    //  `width: auto` : la mesure valait `NaN`, et `NaN < 30` est faux,
+    //  donc le harnais criait sur une page correcte. On mesure
+    //  désormais la boîte réelle, ce qui est aussi plus honnête — un
+    //  rond dessiné pouvait mentir sur sa taille, une image non.
+    const pastille = ligneLi.querySelector(".wm-pastille");
+    const gauche = bord(pastille).g;
+    const droite = bord(pastille).d;
     const titre = g(`${ou} li.row .topic-title`);
     const posts = g(`${ou} li.row dd.posts`);
     const views = g(`${ou} li.row dd.views`);
     const tete = g(`${ou} li.header`);
     return {
       //  L'ÉCART QU'ELLE A VU : de la fin de l'icône au début du titre.
-      ecartIconeTitre: Math.round(bord(titre).g - (gauche + parseFloat(av.width))),
+      ecartIconeTitre: Math.round(bord(titre).g - droite),
       //  De quoi lire un échec sans relancer : où est chaque pièce.
       ou: {
         dl: bord(dl).g,
-        icone: [Math.round(gauche), Math.round(gauche + parseFloat(av.width))],
+        icone: [gauche, droite],
         titre: bord(titre).g,
         rembourrage: getComputedStyle(dl).paddingLeft,
         gouttiere: getComputedStyle(dl).columnGap,
@@ -191,7 +204,7 @@ const vu = await p.evaluate(() => {
       memeLigne: Math.abs(bord(posts).h - bord(views).h) < 40,
       //  L'icône ne doit pas non plus être collée au bord de la ligne :
       //  48 px lui sont réservés, elle se pose au milieu.
-      ecartIconeBord: Math.round(gauche - bord(dl).g),
+      ecartIconeBord: Math.round(gauche - bord(ligneLi).g),
       //  Un chiffre avec son étiquette dans une colonne de 104 px se
       //  fait rogner sans rien dire : on compare les deux largeurs.
       rognes: [posts, views].filter((d) => d.scrollWidth > d.clientWidth + 1).length,
@@ -209,12 +222,20 @@ const vu = await p.evaluate(() => {
     return {
       combien: rangs.length,
       hauteurs: [
-        ...new Set(rangs.map((li) => Math.round(li.querySelector("dl.icon").getBoundingClientRect().height))),
+        ...new Set(
+          rangs.map((li) =>
+            Math.round(li.querySelector("dl.icon").getBoundingClientRect().height)
+          ),
+        ),
       ].sort((a, b) => a - b),
       //  UN SEUL BORD, et c'est tout l'objet de la correction : l'œil
       //  suit ce bord quand il descend une liste.
       bords: [
-        ...new Set(rangs.map((li) => Math.round(li.querySelector(".topic-title").getBoundingClientRect().left))),
+        ...new Set(
+          rangs.map((li) =>
+            Math.round(li.querySelector(".topic-title").getBoundingClientRect().left)
+          ),
+        ),
       ],
       //  L'étiquette d'un sujet épinglé est-elle habillée ?
       etiquette: (() => {
@@ -268,10 +289,25 @@ ok(
   vu.recherche.ecartIconeTitre < 30,
   { ecart: vu.recherche.ecartIconeTitre, ...vu.recherche.ou },
 );
+//  LE SEUIL A CHANGÉ AVEC LA PASTILLE, ET VOICI POURQUOI.
+//
+//  Quatorze pixels, c'était la marge d'un rond DESSINÉ de quelques
+//  pixels perdu au milieu des 48 qui lui sont réservés. L'image servie
+//  par Forumactif en fait 42 dans son cadre : elle occupe la bande,
+//  elle ne flotte plus dedans. Exiger 14 reviendrait à exiger une
+//  bande de 70 px — c'est-à-dire à refuser l'image qu'elle a demandée.
+//
+//  Ce qu'on garde, c'est la règle derrière le chiffre : la pastille ne
+//  touche NI le bord de la ligne NI le titre. Les deux côtés sont donc
+//  mesurés maintenant, là où l'ancien essai n'en voyait qu'un.
 ok(
-  "et elle n'est pas collée au bord de la ligne",
-  vu.recherche.ecartIconeBord >= 14,
-  { ecart: vu.recherche.ecartIconeBord, ...vu.recherche.ou },
+  "et elle garde un filet de marge des deux côtés",
+  vu.recherche.ecartIconeBord >= 4 && vu.recherche.ecartIconeTitre >= 4,
+  {
+    bord: vu.recherche.ecartIconeBord,
+    titre: vu.recherche.ecartIconeTitre,
+    ...vu.recherche.ou,
+  },
 );
 //  « Des colonnes sujets et vues tout en haut mais ça ne correspond à
 //  rien » : l'en-tête vit dans une seconde liste et ne tombe en face
@@ -366,7 +402,11 @@ ok(
 //  RIEN N'EST COUPÉ : des rangées qui mesurent leur contenu ne peuvent
 //  plus rogner un titre, et c'est ce qu'on vérifie plutôt que de le
 //  supposer.
-ok("et rien n'est coupé par la nouvelle hauteur", vu.lignesRecherche.coupes === 0, vu.lignesRecherche.coupes);
+ok(
+  "et rien n'est coupé par la nouvelle hauteur",
+  vu.lignesRecherche.coupes === 0,
+  vu.lignesRecherche.coupes,
+);
 
 console.log("\n── et la liste d'un forum ne bouge pas ──");
 //  C'EST LA MOITIÉ DE LA DEMANDE : « sans venir toucher aux

@@ -167,6 +167,15 @@ MANQUANTS = [
         "      #  balisage relevé, avec les règles de ModernBB par-dessus, et\n"
         "      #  de mesurer.",
     ),
+    (
+        "fiche-de-liens",
+        "La fiche de liens en blocs",
+        "Le dernier des dix, repéré le 9 décembre quand le garde-fou a\n"
+        "      #  refusé le déploiement : la fiche est une suite de blocs dont\n"
+        "      #  la largeur se décide à l'exécution, et une famille qui glisse\n"
+        "      #  de six pixels désaligne toute la colonne. Rien d'autre que la\n"
+        "      #  mesure ne l'attrape.",
+    ),
 ]
 
 ancre = """      - name: La carte dresseur
@@ -208,6 +217,55 @@ else:
           bash outils/semer.sh
 """)
     fait.append("les seeds avant les tests de contrat")
+
+#  ── 2 bis · les seeds avant les garanties pgTAP ─────────────────────
+#
+#  Le même manque, dans l'autre travail. « Garanties SQL » montait les
+#  migrations et mesurait sur un catalogue VIDE : `valider_le_personnage`
+#  levait `STARTER_INCONNU`, la transaction tombait, et cent quarante
+#  cas ne tournaient pas du tout — « planned 445 tests but ran 297 ».
+#
+#  Et on ne peut pas recopier ces données à la main dans la suite :
+#  « Bulbizarre connaît deux capacités au niveau 5 et quatre au niveau
+#  60 » n'a de valeur que mesuré sur l'apprentissage réel.
+if "SEMER_PGTAP" in s:
+    print("   les seeds des garanties : déjà là")
+else:
+    ancre = """      - name: Monter les migrations
+        run: |
+          for m in supabase/migrations/*.sql; do
+            echo "── $m"
+            psql "$PGURL" -v ON_ERROR_STOP=1 -f "$m"
+          done
+"""
+    assert s.count(ancre) == 1, "ancre « Monter les migrations » (pgTAP) introuvable"
+    s = s.replace(ancre, ancre + """
+      #  SEMER_PGTAP — les migrations montent le SCHÉMA, les seeds posent
+      #  le CATALOGUE. `semer.sh` lit DATABASE_URL, ce travail n'a que
+      #  PGURL.
+      - name: Semer le catalogue
+        env:
+          DATABASE_URL: ${{ env.PGURL }}
+        run: bash outils/semer.sh
+""")
+    fait.append("les seeds avant les garanties pgTAP")
+
+#  ── 2 ter · L'ESSAI À BLANC DU CONTRASTE VISE UNE PAGE QUI EXISTE ───
+#
+#  Il casse une page exprès et exige que le harnais crie. Il visait
+#  `pages/annexe-03-reglement.html`, QUI N'EXISTE PLUS — les annexes ont
+#  perdu leur numéro quand elles sont devenues des documents entiers, le
+#  1er novembre. Le harnais sortait donc en erreur « fichier
+#  introuvable », ce qui compte comme un cri : l'essai à blanc passait
+#  en vert sans avoir rien cassé ni rien mesuré.
+#
+#  C'est exactement le défaut que cet essai-là surveille chez les
+#  autres. Il l'avait lui-même.
+if "pages/annexe-03-reglement.html" in s:
+    s = s.replace("pages/annexe-03-reglement.html", "pages/annexe-reglement.html")
+    fait.append("l'essai à blanc du contraste vise une page qui existe")
+else:
+    print("   l'essai à blanc du contraste : déjà corrigé")
 
 #  ── 3 · LE CONTRAT DE LA FOUILLE DOIT AVOIR TOURNÉ ─────────────────
 #

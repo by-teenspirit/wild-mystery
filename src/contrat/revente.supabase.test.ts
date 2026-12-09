@@ -43,10 +43,22 @@ const PGURL = Deno.env.get("CONTRAT_PGURL");
 
 const ANNA = "11111111-0000-0000-0000-00000000c001";
 const COMPTE = 90601;
-const BALL = 9201; //  200 ₽ → 100 ₽
-const POTION = 9202; //  301 ₽ → 150 ₽, l'arrondi vers le bas
-const FOSSILE = 9203; //  pas de prix : ne se revend pas
-const SOU = 9204; //  1 ₽ → 0 : ne se revend pas non plus
+//  ── LE BLOC D'IDENTIFIANTS EST À NOUS, ET À PERSONNE D'AUTRE ───────
+//
+//  Il était en 9201–9204, et `fossile.supabase.test.ts` tient
+//  9201–9205 : les deux décors écrivaient sur les mêmes lignes de
+//  `objet`. Tant que la base était vide ça ne faisait rien ; le jour
+//  où les deux fichiers ont tourné à la suite, le `delete from objet`
+//  d'ici est tombé sur « violates foreign key constraint
+//  fossile_espece_objet_id_fkey » — l'espèce que l'autre décor avait
+//  attachée au 9201.
+//
+//  Quatorze essais rouges pour un bloc partagé. 9301–9304 n'est
+//  réclamé par aucun autre contrat.
+const BALL = 9301; //  200 ₽ → 100 ₽
+const POTION = 9302; //  301 ₽ → 150 ₽, l'arrondi vers le bas
+const FOSSILE = 9303; //  pas de prix : ne se revend pas
+const SOU = 9304; //  1 ₽ → 0 : ne se revend pas non plus
 
 function psql(url: string, sql: string): Promise<string> {
   return new Deno.Command("psql", {
