@@ -1993,7 +1993,7 @@
 }
 
 #modernbb .wm-annonce__titre {
-  margin: 0;
+  margin: 0 0 var(--wm-espace-16, 16px);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-page, 25px);
@@ -2056,20 +2056,28 @@
 
 /*  LE PREMIER BLOC RESPIRE SOUS LE TRAIT. « Sous le titre de chaque
     section, y'a un trait bleu. Il manque un margin ou un padding avec
-    le premier bloc du dessous. » — 9 décembre.
+    le premier bloc du dessous. » — 9 décembre. Puis, le même jour :
+    « ajoute TOUJOURS un espace sous le trait bleu sous le titre. »
 
-    Le trait est le `::after` du titre, et tous les blocs qui le
-    suivaient avaient leur propre `margin-top` — sauf les cartes
-    arrivées le 8 décembre, `.wm-zonerp` et `.wm-lieu`, dont seule la
-    règle « + » en portait une. La première de chaque section collait
-    donc au trait. */
-#modernbb .wm-annonce__titre + .wm-zonerp,
-#modernbb .wm-annonce__titre + .wm-lieu,
-#modernbb .wm-annonce__bloc-titre + .wm-zonerp,
-#modernbb .wm-annonce__bloc-titre + .wm-lieu,
-#modernbb .wm-annonce__texte + .wm-zonerp,
-#modernbb .wm-annonce__texte + .wm-lieu {
-  margin-top: var(--wm-espace-16, 16px);
+    LA PREMIÈRE VERSION LISTAIT LES VOISINS — `.wm-zonerp`, `.wm-lieu`
+    après un titre, après un bloc-titre, après un texte. Six
+    sélecteurs pour deux composants, et chaque carte écrite ensuite
+    aurait rallongé la liste en attendant que quelqu'un s'aperçoive
+    qu'elle colle au trait.
+
+    L'ESPACE APPARTIENT AU TITRE, pas à ce qui le suit. Il le porte
+    donc lui-même, une fois, pour tout ce qui viendra.
+
+    ET ÇA N'EN FAIT PAS DEUX : `.wm-annonce` est un bloc ordinaire,
+    donc la marge du titre et celle du bloc suivant fusionnent — 16
+    contre 16 font 16. Un conteneur en flex ou en grille les
+    additionnerait, et c'est la seule chose à vérifier le jour où une
+    annonce en devient un.
+
+    LE `bloc-titre` N'EST PAS CONCERNÉ : c'est un `h3` de section, il
+    n'a pas de trait, et ses 8 px lui vont. */
+#modernbb .wm-annonce__titre {
+  margin-bottom: var(--wm-espace-16, 16px);
 }
 
 #modernbb .wm-annonce__texte {

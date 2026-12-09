@@ -11596,7 +11596,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-annonce__titre {
-  margin: 0;
+  margin: 0 0 var(--wm-espace-16, 16px);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-page, 25px);
@@ -11625,13 +11625,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   content: "";
 }
 
-#modernbb .wm-annonce__titre + .wm-zonerp,
-#modernbb .wm-annonce__titre + .wm-lieu,
-#modernbb .wm-annonce__bloc-titre + .wm-zonerp,
-#modernbb .wm-annonce__bloc-titre + .wm-lieu,
-#modernbb .wm-annonce__texte + .wm-zonerp,
-#modernbb .wm-annonce__texte + .wm-lieu {
-  margin-top: var(--wm-espace-16, 16px);
+#modernbb .wm-annonce__titre {
+  margin-bottom: var(--wm-espace-16, 16px);
 }
 
 #modernbb .wm-annonce__texte {

@@ -486,10 +486,12 @@ console.log("\n── la liste des pensions ──");
   );
   dire("et aucune pastille de type", vu.aulne?.sansType === true);
   dire("rien ne déborde", !vu.deborde);
-  //  DEUX PASSAGES, ET C'EST VOULU : le chapô et la phrase de la
-  //  section vide. Si ce compte tombe à zéro sans qu'elle les ait
-  //  écrits, c'est qu'on les a perdus.
-  dire("deux passages attendent son texte", vu.aReecrire === 2, `${vu.aReecrire}`);
+  //  UN SEUL PASSAGE DEPUIS LE 9 DÉCEMBRE : le chapô est le sien,
+  //  relevé sur t1031 et posé dans le générateur. Il ne reste que la
+  //  phrase de la section vide, qui disparaîtra toute seule le jour
+  //  où une pension de joueur existera. Si ce compte remonte, c'est
+  //  qu'un texte à elle a été remplacé par un gabarit.
+  dire("un passage attend encore son texte", vu.aReecrire === 1, `${vu.aReecrire}`);
   await p.close();
 }
 
