@@ -168,6 +168,23 @@ MANQUANTS = [
         "      #  de mesurer.",
     ),
     (
+        "citations",
+        "La citation, le code, le spoiler et le caché",
+        "Écrit le 8 décembre et jamais enregistré comme tâche : il ne\n"
+        "      #  tournait que quand je le lançais à la main, c'est-à-dire\n"
+        "      #  nulle part. Douze mesures sur le DOM exact de Forumactif —\n"
+        "      #  les quatre blocs sont des cartes, aucune n'a de filet à\n"
+        "      #  gauche, seul le code est en mono.",
+    ),
+    (
+        "demandes",
+        "Le panier des fossiles",
+        "Même oubli, même jour. Dix-neuf mesures sur la liste repliée\n"
+        "      #  des demandes : les familles alignées, une famille qui ne se\n"
+        "      #  reprend pas plus loin, la plus longue description qui\n"
+        "      #  s'ouvre.",
+    ),
+    (
         "fiche-de-liens",
         "La fiche de liens en blocs",
         "Le dernier des dix, repéré le 9 décembre quand le garde-fou a\n"
@@ -266,6 +283,34 @@ if "pages/annexe-03-reglement.html" in s:
     fait.append("l'essai à blanc du contraste vise une page qui existe")
 else:
     print("   l'essai à blanc du contraste : déjà corrigé")
+
+#  ── 2 quater · PILLOW POUR LE GARDE-FOU ─────────────────────────────
+#
+#  `outils/logo-annexes.py --verifier` est le SEUL contrôle de la
+#  boucle des dérivés qui ait besoin de Pillow, et le coureur ne l'a
+#  pas. L'import levait, le code valait 1, et le garde-fou rapportait
+#  « un fichier dérivé a été modifié à la main » — sur un fichier que
+#  personne n'avait touché. Deux jours de soupçon.
+#
+#  Le contrôle vaut la peine : il attrape le jour où la bannière change
+#  et où le rond de 84 px reste celui d'avant, ce qui ne se voit sur
+#  aucun écran. Donc on installe ce qu'il lui faut, plutôt que de le
+#  laisser refuser pour rien.
+if "PILLOW_GARDE_FOU" in s:
+    print("   Pillow pour le garde-fou : déjà là")
+else:
+    ancre = """      - name: Garde-fou
+        run: bash outils/garde-fou.sh
+"""
+    assert s.count(ancre) == 1, "ancre « Garde-fou » introuvable"
+    s = s.replace(ancre, """      #  PILLOW_GARDE_FOU — pour `logo-annexes.py --verifier`, le seul
+      #  contrôle de dérivé qui ne tienne pas dans la bibliothèque
+      #  standard.
+      - name: Pillow pour le garde-fou
+        run: python3 -m pip install --quiet --break-system-packages pillow
+
+""" + ancre)
+    fait.append("Pillow avant le garde-fou")
 
 #  ── 3 · LE CONTRAT DE LA FOUILLE DOIT AVOIR TOURNÉ ─────────────────
 #

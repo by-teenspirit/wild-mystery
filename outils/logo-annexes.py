@@ -36,7 +36,25 @@ bannière, qui fait 1280 de large. On sort du 168 × 168 — le double de
 import pathlib
 import sys
 
-from PIL import Image
+#  ── SI PILLOW MANQUE, LE DIRE, PAS ACCUSER LE FICHIER ───────────────
+#
+#  Le CI refusait ce contrôle depuis le 3 décembre, et le garde-fou le
+#  rapportait en « un fichier dérivé a été modifié à la main ». Personne
+#  n'avait touché à rien : `PIL` n'était pas installé sur le coureur,
+#  l'import levait, le code de sortie valait 1, et le garde-fou
+#  traduisait ce 1 par la seule phrase qu'il connaissait.
+#
+#  Deux jours de soupçon sur un fichier correct. Un outil qui ne peut
+#  pas vérifier doit refuser — surtout pas passer — MAIS il doit dire
+#  laquelle des deux choses lui manque.
+try:
+    from PIL import Image
+except ModuleNotFoundError:
+    print(
+        "   outils/logo-annexes.py : Pillow n'est pas installé, "
+        "je ne peux pas vérifier le logo (pip install pillow)"
+    )
+    raise SystemExit(1) from None
 
 R = pathlib.Path(__file__).resolve().parent.parent
 BANNIERE = R / "assets/banniere.png"
@@ -81,32 +99,28 @@ def main():
                 "python3 outils/logo-annexes.py"
             )
             raise SystemExit(1)
-        #  ON COMPARE À DEUX NIVEAUX PRÈS, PAS À L'OCTET.
+        #  ── ON COMPARE À L'OCTET, ET J'AVAIS EU TORT D'EN DOUTER ──────
         #
-        #  L'égalité exacte a passé deux mois puis a cassé le CI sans
-        #  qu'aucun pixel ait changé : LANCZOS n'arrondit pas pareil
-        #  d'une version de Pillow à l'autre, et le CI n'a pas celle de
-        #  la machine qui a écrit le fichier. Vert en local, rouge sur
-        #  le dépôt, déploiement bloqué — pour un dernier bit.
+        #  J'ai cru, le 9 décembre, que le CI refusait ce fichier parce
+        #  que LANCZOS n'arrondit pas pareil d'une version de Pillow à
+        #  l'autre, et j'ai posé une tolérance de deux niveaux. C'ÉTAIT
+        #  FAUX : mesuré ensuite sur Pillow 11.3 et 12.3, le même
+        #  découpage rend des octets IDENTIQUES — écart maximal zéro.
         #
-        #  Deux niveaux sur 255 ne se voient sur aucun écran. Une
-        #  bannière qui change, elle, déplace des dizaines de niveaux
-        #  sur des milliers de pixels : l'écart mesuré est imprimé, donc
-        #  un vrai changement crie au lieu de passer.
-        TOLERANCE = 2
-        ecart = max(
-            abs(a - b) for a, b in zip(actuel.tobytes(), voulu.tobytes(), strict=True)
-        )
-        if ecart > TOLERANCE:
+        #  Le CI refusait pour une tout autre raison : `PIL` n'y était
+        #  pas installé du tout (voir l'import, en haut). La tolérance
+        #  ne réparait rien et affaiblissait le contrôle.
+        #
+        #  Elle est donc retirée. L'égalité exacte est ce que mérite un
+        #  fichier dérivé : s'il diffère d'un seul octet, il n'est plus
+        #  celui que l'outil produit.
+        if actuel.tobytes() != voulu.tobytes():
             print(
-                f"   img/logo-annexes.png n'est plus celui de la bannière "
-                f"(écart de {ecart} niveaux) : python3 outils/logo-annexes.py"
+                "   img/logo-annexes.png n'est plus celui de la bannière : "
+                "python3 outils/logo-annexes.py"
             )
             raise SystemExit(1)
-        print(
-            f"   logo des annexes : {COTE} × {COTE}, d'accord avec la bannière "
-            f"(écart de {ecart} niveau{'x' if ecart > 1 else ''})"
-        )
+        print(f"   logo des annexes : {COTE} × {COTE}, d'accord avec la bannière")
         return
 
     LOGO.parent.mkdir(parents=True, exist_ok=True)

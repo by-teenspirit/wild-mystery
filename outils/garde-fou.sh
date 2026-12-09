@@ -998,8 +998,17 @@ else
                ct carte-zones \
                equipes-de-champions hors-nature \
                vignettes-objets logo-annexes; do
+    # LA PHRASE NE DEVINE PLUS LA CAUSE.
+    #
+    # Elle disait « un fichier dérivé a été modifié à la main » pour
+    # TOUT code de sortie non nul. Le 9 décembre, `logo-annexes.py`
+    # sortait en 1 parce que Pillow n'était pas installé sur le
+    # coureur : le garde-fou a accusé un fichier correct, et j'ai
+    # cherché deux jours du mauvais côté. Un contrôle a le droit de
+    # refuser sans savoir pourquoi ; il n'a pas le droit d'inventer la
+    # raison. L'outil, lui, l'imprime juste au-dessus.
     if ! python3 "outils/$outil.py" --verifier; then
-      gronde "outils/$outil.py --verifier refuse : un fichier dérivé a été modifié à la main"
+      gronde "outils/$outil.py --verifier refuse — sa raison est juste au-dessus"
     fi
   done
 

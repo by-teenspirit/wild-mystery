@@ -41,6 +41,12 @@ jobs:
       - run: deno fmt --check
       - run: deno lint
       - run: deno check src/
+      #  PILLOW_GARDE_FOU — pour `logo-annexes.py --verifier`, le seul
+      #  contrôle de dérivé qui ne tienne pas dans la bibliothèque
+      #  standard.
+      - name: Pillow pour le garde-fou
+        run: python3 -m pip install --quiet --break-system-packages pillow
+
       - name: Garde-fou
         run: bash outils/garde-fou.sh
 
@@ -369,6 +375,23 @@ jobs:
 
       - name: La carte dresseur
         run: deno task tcard
+
+      #  Ajouté le 1er décembre.
+      #  Écrit le 8 décembre et jamais enregistré comme tâche : il ne
+      #  tournait que quand je le lançais à la main, c'est-à-dire
+      #  nulle part. Douze mesures sur le DOM exact de Forumactif —
+      #  les quatre blocs sont des cartes, aucune n'a de filet à
+      #  gauche, seul le code est en mono.
+      - name: La citation, le code, le spoiler et le caché
+        run: deno task citations
+
+      #  Ajouté le 1er décembre.
+      #  Même oubli, même jour. Dix-neuf mesures sur la liste repliée
+      #  des demandes : les familles alignées, une famille qui ne se
+      #  reprend pas plus loin, la plus longue description qui
+      #  s'ouvre.
+      - name: Le panier des fossiles
+        run: deno task demandes
 
       #  Ajouté le 1er décembre.
       #  C'est lui qui a attrapé le défaut du bouton : le module était

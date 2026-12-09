@@ -86,7 +86,9 @@
     "listes": "python3 outils/listes.py && deno run -A outils/listes.mjs",
     "pliable": "deno run -A outils/pliable.mjs",
     "pension": "deno run -A outils/pension.mjs",
-    "previsualisation": "deno run -A outils/previsualisation.mjs"
+    "previsualisation": "deno run -A outils/previsualisation.mjs",
+    "citations": "deno run -A outils/citations.mjs",
+    "demandes": "deno run -A outils/demandes.mjs"
   },
   "fmt": {
     "include": [
