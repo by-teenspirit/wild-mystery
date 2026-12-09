@@ -68,6 +68,10 @@ const PIXEL =
 const VARS = {
   "catrow.tablehead.L_FORUM": '<h2><a href="/f1-avant-de-partir">AVANT DE PARTIR</a></h2>',
   "catrow.forumrow.FORUM_FOLDER_IMG": PIXEL,
+  //  CE QUE FORUMACTIF MET DANS L'ALT : le nom du forum, puis l'état.
+  //  C'est la seule chose qui distingue un forum à lire d'un forum
+  //  déjà lu pour qui n'a que la voix.
+  "catrow.forumrow.L_FORUM_FOLDER_ALT": "WILD MYSTERY New",
   "catrow.forumrow.INC_LEVEL": "10px",
   "catrow.forumrow.INC_LEVEL_LEFT": "0px",
   "catrow.forumrow.INC_LEVEL_RIGHT": "0px",
@@ -311,6 +315,18 @@ const MESURER = () => {
   return {
     pastille: r("li.row .wm-pastille"),
     pastilleImg: r("li.row .wm-pastille img"),
+    //  L'ÉTAT DU FORUM, DIT À VOIX HAUTE. On avait vidé cet `alt` en
+    //  pensant qu'il doublait le nom du forum écrit juste à côté : il
+    //  ne le double pas, il dit l'état. Remis le 9 décembre, à sa
+    //  demande — « je veux que l'icône nouveau / pas de nouveau /
+    //  verrouillé vienne du PA ».
+    pastilleAlt: (() => {
+      const i = document.querySelector("li.row .wm-pastille img");
+      return i === null ? null : {
+        alt: i.getAttribute("alt"),
+        title: i.getAttribute("title"),
+      };
+    })(),
     //  LE FOND EN LIGNE NE DOIT PLUS ÊTRE LÀ : avec le gabarit neuf il
     //  n'y a jamais été, avec l'ancien le script l'efface.
     fondEnLigne: /url\(/.test(
@@ -408,6 +424,16 @@ dire(
   "la pastille fait 48, l'image 36",
   avant.pastille?.w === 48 && avant.pastilleImg?.w === 36,
   JSON.stringify({ pastille: avant.pastille, img: avant.pastilleImg }),
+);
+//  PAS D'ALT SUR L'ANCIEN GABARIT, et ce n'est pas un oubli : l'image
+//  y est un fond en ligne, `background: url(…)`. Il n'y a aucun texte
+//  à reprendre, et le script n'a que l'adresse du fichier. Deviner
+//  l'état depuis « no-new.png » marcherait aujourd'hui et casserait le
+//  jour où elle pose ses propres images dans le panneau.
+dire(
+  "l'ancien gabarit n'a pas d'état à dire",
+  avant.pastilleAlt?.alt === "",
+  JSON.stringify(avant.pastilleAlt),
 );
 dire("le fond en ligne a été effacé par le script", avant.fondEnLigne === false);
 dire(
@@ -541,6 +567,21 @@ dire(
   "LE GABARIT NEUF DONNE LA PASTILLE SANS LE SCRIPT",
   nu.pastille?.w === 48 && nu.pastilleImg?.w === 36,
   JSON.stringify({ pastille: nu.pastille, img: nu.pastilleImg }),
+);
+//  ET IL DIT L'ÉTAT DU FORUM — « je veux que l'icône nouveau / pas de
+//  nouveau / verrouillé vienne du PA », 9 décembre. Elle en vient
+//  depuis toujours (`FORUM_FOLDER_IMG`), mais on avait vidé son `alt`
+//  en pensant qu'il doublait le nom du forum écrit juste à côté.
+//
+//  IL NE LE DOUBLE PAS : il dit l'ÉTAT. « Wild Mystery No-new » contre
+//  « Wild Mystery New », et c'est la seule chose qui distingue les
+//  deux pour qui n'a que la voix. Le template par défaut de Forumactif
+//  met la même variable dans `alt` ET dans `title` ; on fait pareil.
+dire(
+  "et il dit l'état du forum, par la balise de Forumactif",
+  nu.pastilleAlt?.alt === "WILD MYSTERY New" &&
+    nu.pastilleAlt?.title === "WILD MYSTERY New",
+  JSON.stringify(nu.pastilleAlt),
 );
 dire("et il n'a aucun fond en ligne à effacer", nu.fondEnLigne === false);
 dire(

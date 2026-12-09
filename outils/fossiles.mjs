@@ -729,12 +729,187 @@ console.log("\n── le vrai paquet, avec SCEditor ──");
 
   ok(
     "LE TEXTE ARRIVE DANS SCEDITOR, pas dans le textarea caché",
-    vu.editeur.includes("Ce que je sors de mon sac : 3 Morceaux de Vieil Ambre") &&
+    //  LA PHRASE A CHANGÉ LE 8 DÉCEMBRE : « ça génère une réponse avec
+    //  un joli code : Je souhaite ramener "tel" pokémon à la vie
+    //  avec… ». Les trois lignes du vieux formulaire sont parties.
+    vu.editeur.includes("Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre.") &&
       vu.textarea === "",
-    JSON.stringify({ editeur: vu.editeur.slice(0, 70), textarea: vu.textarea }),
+    JSON.stringify({ editeur: vu.editeur.slice(0, 90), textarea: vu.textarea }),
+  );
+  //  ET LE MARQUEUR PART AVEC. « on met un marqueur sur le message, le
+  //  maître du jeu passe derrière » : sans lui, la demande n'est
+  //  qu'une phrase, et rien ne la distingue d'un RP.
+  ok(
+    "et le marqueur est dans le message",
+    vu.editeur.includes("[[WM-FOSSILE:ambre:morceaux]]"),
+    vu.editeur.slice(-40),
   );
   ok("et le fragment est parti", vu.hash === "", vu.hash);
   ok("la console est muette", erreurs.length === 0, erreurs.join(" | "));
+  await q.close();
+}
+
+// ── LA DEMANDE, DESSINÉE ────────────────────────────────────────────
+//
+//  « Et on met un marqueur sur le message, le maître du jeu passe
+//  derrière ? » — 8 décembre 2026. Le marqueur devient une carte : le
+//  fossile, ce qu'on en sort, et l'espèce attendue.
+console.log("\n── la demande dessinée ──");
+{
+  const q = await nav.newPage({ viewport: { width: 900, height: 900 } });
+  const erreurs = [];
+  q.on("pageerror", (e) => erreurs.push(e.message));
+  //  DEUX MESSAGES : une demande simple et une paire. La paire est le
+  //  cas qui compte — son espèce n'est celle d'aucune des deux
+  //  moitiés, et une carte qui nommerait l'une des deux serait fausse.
+  await q.route("**/*", (r) => {
+    const u = new URL(r.request().url()).pathname;
+    //  LE SWITCHEROO ET LE MONOMER SERVIS VIDES. Sans route, le serveur
+    //  du harnais rend la page HTML en réponse et le navigateur essaie
+    //  de l'exécuter : « Unexpected token < », deux fois, et le reste
+    //  du script ne part jamais.
+    if (/(monomer|switcheroo)\.js/.test(u)) {
+      return r.fulfill({ contentType: "text/javascript", body: "" });
+    }
+    if (u === "/js/wild-mystery.js") {
+      return r.fulfill({
+        contentType: "text/javascript",
+        body: readFileSync(R + "js/wild-mystery.js", "utf8"),
+      });
+    }
+    if (u.startsWith("/data/")) {
+      try {
+        return r.fulfill({
+          contentType: "application/json",
+          body: readFileSync(R + u.slice(1), "utf8"),
+        });
+      } catch {
+        return r.fulfill({ status: 404, body: "" });
+      }
+    }
+    //  LES IMAGES DE FOSSILES VIENNENT DU DÉPÔT, pour de vrai. Sans
+    //  cette route, le harnais leur rendait la page HTML : les cadres
+    //  étaient vides et `naturalWidth` à zéro n'aurait rien prouvé —
+    //  c'est l'erreur qui a laissé 134 vignettes cassées en boutique
+    //  jusqu'au 8 décembre.
+    //  `path` ET PAS `body` : `readFileSync` de Deno rend un
+    //  Uint8Array, que Playwright ne reconnaît pas comme un corps
+    //  binaire — l'image partait vide, et `naturalWidth` restait à
+    //  zéro sur un code juste.
+    if (/\/img\/fossiles\/.+\.png$/.test(u)) {
+      return r.fulfill({
+        contentType: "image/png",
+        path: R + u.replace(/^.*\/img\//, "img/"),
+      }).catch(() => r.fulfill({ status: 404, body: "" }));
+    }
+    return r.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
+<style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style>
+</head><body id="modernbb">
+<div class="postbody"><div class="content">
+<p>Le sujet des demandes porte la planche — c'est là que vivent les
+boutons, et c'est là que les réponses arrivent.</p>
+<div data-wm-fossiles></div>
+</div></div>
+<div class="postbody"><div class="content">
+Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre.<br><br>[[WM-FOSSILE:ambre:morceaux]]
+</div></div>
+<div class="postbody"><div class="content">
+Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau et mes 3 Morceaux de Fossile Dragon.<br><br>[[WM-FOSSILE:oiseau:entier;dragon:morceaux]]
+</div></div>
+<div class="postbody"><div class="content">un sujet ordinaire, sans marqueur</div></div>
+</body></html>`,
+    });
+  });
+  await q.goto("https://exemple.test/t99-ramener-un-fossile", { waitUntil: "load" });
+  await q.addScriptTag({ url: "https://exemple.test/js/wild-mystery.js" });
+  await q.waitForFunction(
+    () => document.querySelectorAll(".wm-reveil").length >= 2,
+    null,
+    { timeout: 6000 },
+  ).catch(() => {});
+
+  //  ON FORCE LE CHARGEMENT AVANT DE MESURER. Les images sont en
+  //  `loading="lazy"` et les cartes sont sous la ligne de flottaison :
+  //  `naturalWidth` y vaut zéro même quand l'image existe. C'est le
+  //  même piège qu'en boutique le 8 décembre.
+  await q.evaluate(async () => {
+    const toutes = [...document.querySelectorAll("img.wm-reveil__image")];
+    for (const i of toutes) i.loading = "eager";
+    await Promise.all(toutes.map((i) => i.decode().catch(() => {})));
+  });
+
+  const vu = await q.evaluate(() => {
+    const cartes = [...document.querySelectorAll(".wm-reveil")].map((c) => ({
+      titre: (c.querySelector(".wm-reveil__titre")?.textContent ?? "").trim(),
+      pieces: [...c.querySelectorAll(".wm-reveil__piece")].map((li) => ({
+        nom: (li.querySelector(".wm-reveil__nom")?.textContent ?? "").trim(),
+        quoi: (li.querySelector(".wm-reveil__quoi")?.textContent ?? "").trim(),
+        large: li.querySelector(".wm-reveil__image")?.naturalWidth ?? 0,
+        src: li.querySelector(".wm-reveil__image")?.getAttribute("src") ?? null,
+      })),
+      //  LE MARQUEUR RESTE DANS LE MESSAGE, caché : c'est lui que le
+      //  staff recopie, et le retirer de l'affichage le retirerait
+      //  aussi d'une citation.
+      marqueur: (c.querySelector(".wm-marqueur")?.textContent ?? ""),
+      marqueurVu: (c.querySelector(".wm-marqueur")?.getBoundingClientRect().height ?? 0) > 0,
+    }));
+    return {
+      cartes,
+      //  AUCUN MARQUEUR VISIBLE. Il RESTE dans le message — caché dans
+      //  la carte, pour qu'une citation l'emporte — donc compter le
+      //  texte entier le trouverait toujours. Ce qui compte, c'est
+      //  qu'aucun ne se voie.
+      enClair: [...document.querySelectorAll(".postbody .content")]
+        .filter((c) => /\[\[WM-FOSSILE:/.test(c.innerText ?? "")).length,
+      phrases: (document.body.textContent.match(/Je souhaite ramener/g) ?? []).length,
+    };
+  });
+
+  ok("deux cartes, et pas une de plus", vu.cartes.length === 2, `${vu.cartes.length}`);
+  ok(
+    "LA DEMANDE SIMPLE nomme l'espèce et ce qu'on sort",
+    vu.cartes[0]?.titre === "Ramener Ptéra à la vie" &&
+      vu.cartes[0]?.pieces.length === 1 &&
+      vu.cartes[0]?.pieces[0].nom === "Vieil Ambre" &&
+      vu.cartes[0]?.pieces[0].quoi === "3 morceaux",
+    JSON.stringify(vu.cartes[0]),
+  );
+  //  L'ESPÈCE D'UNE PAIRE N'EST CELLE D'AUCUNE DES DEUX MOITIÉS :
+  //  c'est tout l'intérêt des quatre de Galar, et une carte qui
+  //  nommerait l'Oiseau serait fausse.
+  ok(
+    "LA PAIRE nomme ce que les deux donnent, et montre les deux",
+    vu.cartes[1]?.titre === "Ramener Galvagon à la vie" &&
+      vu.cartes[1]?.pieces.length === 2 &&
+      vu.cartes[1]?.pieces[0].quoi === "le fossile entier",
+    JSON.stringify(vu.cartes[1]),
+  );
+  ok("les images sont là", vu.cartes.every((c) => c.pieces.every((p) => p.large > 0)),
+    JSON.stringify(vu.cartes.map((c) => c.pieces.map((p) => [p.large, p.src]))));
+  ok("plus aucun marqueur en clair", vu.enClair === 0, `${vu.enClair}`);
+  ok("le marqueur est gardé, caché", vu.cartes.every((c) => /WM-FOSSILE/.test(c.marqueur) && !c.marqueurVu));
+  //  LA PHRASE RESTE : c'est elle qu'on lit sans JavaScript, et c'est
+  //  elle qui part dans une citation.
+  ok("et la phrase du joueur reste", vu.phrases === 2, `${vu.phrases}`);
+  ok("la console est muette", erreurs.length === 0, erreurs.join(" | "));
+
+  if (Deno.args.includes("--photo")) {
+    const cadre = await q.evaluate(() => {
+      const t = [...document.querySelectorAll(".wm-reveil")];
+      const a = t[0].getBoundingClientRect(), z = t[t.length - 1].getBoundingClientRect();
+      return {
+        x: 0,
+        y: Math.max(0, Math.round(a.top + scrollY) - 16),
+        width: 900,
+        height: Math.round(z.bottom - a.top) + 32,
+      };
+    });
+    await q.screenshot({ path: `${R}apercu-demande-fossile.png`, clip: cadre, fullPage: true });
+    console.log("photo : apercu-demande-fossile.png");
+  }
   await q.close();
 }
 

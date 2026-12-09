@@ -970,8 +970,29 @@
   padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-douce, #f3e1d2);
-  scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
-  scrollbar-width: thin;
+}
+
+/*  LES DEUX SYNTAXES DE BARRE NE COHABITENT PAS DANS CHROME.
+
+    Dès qu'il voit `scrollbar-width` ou `scrollbar-color` sur un
+    élément, il JETTE toutes les règles `::-webkit-scrollbar` qui le
+    visent — pas seulement celles de la même déclaration. Les cinq
+    panneaux perdaient donc leur barre de 8px et leur pouce arrondi au
+    profit de la barre fine du système, et on ne le voyait pas parce
+    que les deux donnent une barre discrète.
+
+    `@supports not selector(::-webkit-scrollbar)` est la sortie : la
+    syntaxe standard ne s'applique QUE là où l'autre n'existe pas —
+    Firefox, pour l'essentiel. Chrome garde la nôtre. */
+@supports not selector(::-webkit-scrollbar) {
+  #modernbb .wmf__infos,
+  #modernbb .wmf__histoire-corps,
+  #modernbb .wmf__joueur-infos,
+  #modernbb .wmf__rencontre > wmf-s-rencontre,
+  #modernbb .wmf__ancienne > wmf-ancienne {
+    scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 #modernbb .wmf__infos::-webkit-scrollbar,

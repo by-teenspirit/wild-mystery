@@ -41,6 +41,7 @@ import {
   cequOnADeLaCase,
   compteDeLaCase,
   especeDeLaPaire,
+  type Fossile,
   type LesFossiles,
   type LigneDeSac,
   lireLeFragment,
@@ -382,4 +383,161 @@ export function remplirLaReponse(
       espece: especeDeLaPaire(lus, lu.fossile.clef, lu.seconde.fossile.clef),
     },
   ));
+}
+
+/* ── LA DEMANDE, DESSINÉE ────────────────────────────────────────────
+ *
+ *  « ça génère une réponse avec un joli code : Je souhaite ramener
+ *  "tel" pokémon à la vie avec : soit mes 3 morceaux de fossile "X",
+ *  soit mon fossile "X". Et on met un marqueur sur le message, le
+ *  maître du jeu passe derrière ? » — 8 décembre 2026.
+ *
+ *  LE MESSAGE PORTE DÉJÀ LA PHRASE : c'est `messageDuFormulaire` qui
+ *  l'écrit, et elle se lit sans nous. Ce qu'on ajoute ici, c'est la
+ *  carte — le fossile dessiné, ce qu'on en sort, et l'espèce qu'on
+ *  attend — à la place du marqueur.
+ *
+ *  LE HTML D'UN MESSAGE NE PASSE PAS le filtre de Forumactif (mesuré
+ *  sur t977 le 8 décembre), donc la carte ne peut pas être écrite dans
+ *  la réponse. Même raison et même geste que `module-commandes.ts`. */
+
+const FORME = /\[\[WM-FOSSILE:([^\]]*)\]\]/;
+
+export type DemandeLue = {
+  readonly fossile: Fossile;
+  readonly avecQuoi: "entier" | "morceaux";
+};
+
+/** Ce qu'un marqueur demande, ou `null`.
+ *
+ *  UNE CLEF INCONNUE NE DONNE RIEN : n'importe qui peut taper un
+ *  marqueur, et dessiner une carte pour un fossile qui n'existe pas
+ *  ferait croire à une demande que la base refusera. */
+export function lireLeMarqueur(texte: string, lus: LesFossiles): DemandeLue[] | null {
+  const m = FORME.exec(texte);
+  if (m === null) return null;
+  const sortie: DemandeLue[] = [];
+  for (const part of m[1].split(";")) {
+    const [clef, quoi] = part.split(":");
+    if (quoi !== "entier" && quoi !== "morceaux") return null;
+    const fossile = lus.fossiles.find((f) => f.clef === clef);
+    if (fossile === undefined) return null;
+    sortie.push({ fossile, avecQuoi: quoi });
+  }
+  return sortie.length === 0 ? null : sortie;
+}
+
+/** La carte d'une demande. */
+function carteDeDemande(
+  doc: Document,
+  demandes: readonly DemandeLue[],
+  lus: LesFossiles,
+  decor: DecorDesFossiles,
+): HTMLElement {
+  const bloc = el(doc, "div", "wm-reveil");
+  //  L'ESPÈCE D'UNE PAIRE N'EST CELLE D'AUCUNE DES DEUX MOITIÉS : c'est
+  //  tout l'intérêt des quatre de Galar.
+  const espece = demandes.length === 2
+    ? especeDeLaPaire(lus, demandes[0].fossile.clef, demandes[1].fossile.clef)
+    : demandes[0].fossile.espece;
+
+  const tete = el(doc, "div", "wm-reveil__tete");
+  tete.append(el(doc, "span", "wm-reveil__surtitre", "Laboratoire"));
+  tete.append(el(doc, "p", "wm-reveil__titre", `Ramener ${espece} à la vie`));
+  bloc.append(tete);
+
+  const liste = el(doc, "ul", "wm-reveil__liste");
+  for (const d of demandes) {
+    const li = el(doc, "li", "wm-reveil__piece");
+    //  LE DESSIN DIT CE QU'ON SORT : le fossile entier, ou ses trois
+    //  morceaux empilés. C'est la même image que sur la planche, et
+    //  c'est voulu — on reconnaît ce qu'on a cliqué.
+    const cadre = el(doc, "span", "wm-reveil__cadre");
+    const adresse = d.avecQuoi === "entier"
+      ? decor.adresseDeFossile(d.fossile.clef, "entier")
+      : decor.adresseDeFossile(d.fossile.clef, 1);
+    if (adresse !== null) {
+      const img = doc.createElement("img");
+      img.src = adresse;
+      img.alt = "";
+      img.loading = "lazy";
+      img.className = "wm-reveil__image";
+      cadre.append(img);
+    }
+    li.append(cadre);
+    const dit = el(doc, "span", "wm-reveil__dit");
+    dit.append(el(doc, "span", "wm-reveil__nom", d.fossile.objet));
+    dit.append(el(
+      doc,
+      "span",
+      "wm-reveil__quoi",
+      d.avecQuoi === "entier" ? "le fossile entier" : `${lus.morceauxParFossile} morceaux`,
+    ));
+    li.append(dit);
+    liste.append(li);
+  }
+  bloc.append(liste);
+
+  //  CE QUI SE PASSE ENSUITE, DIT AU JOUEUR. « le maître du jeu passe
+  //  derrière » : sans cette ligne, il attend sans savoir quoi.
+  bloc.append(el(
+    doc,
+    "p",
+    "wm-reveil__suite",
+    "Le Maître du Jeu passe derrière : les fossiles quittent ton sac au " +
+      "moment où il valide.",
+  ));
+  return bloc;
+}
+
+/** Dessine les demandes de réveil de la page. Rend le nombre de cartes.
+ *
+ *  ON CHERCHE AUSSI DANS LES MARQUEURS DÉJÀ MASQUÉS. `marqueurs.ts`
+ *  passe avant nous — il part dès le corps de la page, nous après la
+ *  lecture de `data/fossiles.json` — et il enferme le marqueur dans un
+ *  `<span hidden>`. Ne regarder que les nœuds de texte ne trouverait
+ *  donc jamais rien sur une page réelle. */
+export function dessinerLesDemandes(
+  doc: Document,
+  lus: LesFossiles,
+  decor: DecorDesFossiles,
+): number {
+  let posees = 0;
+  for (const corps of doc.querySelectorAll(".postbody .content")) {
+    const masque = [...corps.querySelectorAll("span.wm-marqueur")]
+      .find((s) => FORME.test(s.textContent ?? ""));
+    const texte = masque?.textContent ?? corps.textContent ?? "";
+    const demandes = lireLeMarqueur(texte, lus);
+    if (demandes === null) continue;
+    const carte = carteDeDemande(doc, demandes, lus, decor);
+
+    if (masque !== undefined) {
+      //  LE MARQUEUR RESTE DANS LE MESSAGE, caché dans la carte : c'est
+      //  lui que le staff recopie, et le retirer de l'affichage le
+      //  retirerait aussi d'une citation.
+      carte.append(masque.cloneNode(true));
+      masque.replaceWith(carte);
+      posees += 1;
+      continue;
+    }
+    const marcheur = doc.createTreeWalker(corps, 4 /* SHOW_TEXT */);
+    let n = marcheur.nextNode();
+    while (n !== null) {
+      const brut = (n as Text).data;
+      const trouve = FORME.exec(brut);
+      if (trouve !== null) {
+        const morceaux = doc.createDocumentFragment();
+        const avant = brut.slice(0, trouve.index);
+        const apres = brut.slice(trouve.index + trouve[0].length);
+        if (avant !== "") morceaux.append(doc.createTextNode(avant));
+        morceaux.append(carte);
+        if (apres !== "") morceaux.append(doc.createTextNode(apres));
+        (n as Text).replaceWith(morceaux);
+        posees += 1;
+        break;
+      }
+      n = marcheur.nextNode();
+    }
+  }
+  return posees;
 }

@@ -54,6 +54,7 @@ import {
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
 import {
   CIBLE as CIBLE_DES_FOSSILES,
+  dessinerLesDemandes,
   poserLaPlanche,
   remplirLaReponse,
 } from "../src/adaptateurs/navigateur/module-fossiles.ts";
@@ -1110,9 +1111,16 @@ async function poserLesFossiles(): Promise<void> {
   //  superposition des trois morceaux de Callista, et `1.png` à
   //  `3.png` les morceaux eux-mêmes. Même base que les médailles du
   //  carnet. Voir `DecorDesFossiles` pour les deux raisons.
-  poserLaPlanche(document, lus, sien?.sac ?? null, {
-    adresseDeFossile: (clef, quoi) => `${DEPOT}img/fossiles/${clef}/${quoi}.png`,
-  });
+  const decor = {
+    adresseDeFossile: (clef: string, quoi: "entier" | 1 | 2 | 3) =>
+      `${DEPOT}img/fossiles/${clef}/${quoi}.png`,
+  };
+  poserLaPlanche(document, lus, sien?.sac ?? null, decor);
+  //  LES DEMANDES DÉJÀ POSTÉES, DESSINÉES — « ça génère une réponse
+  //  avec un joli code (…) le maître du jeu passe derrière », 8
+  //  décembre. Le marqueur devient une carte : le fossile, ce qu'on en
+  //  sort, et l'espèce attendue.
+  dessinerLesDemandes(document, lus, decor);
 }
 
 async function poserLesTerritoires(): Promise<void> {

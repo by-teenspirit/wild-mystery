@@ -311,22 +311,52 @@ export function especeDeLaPaire(lus: LesFossiles, a: string, b: string): string 
   return p?.espece ?? "";
 }
 
-/** Le formulaire du sujet, rempli.
+/** `[[WM-FOSSILE:clef:avecQuoi]]`, et la paire en deux fois.
  *
- *  LES LIGNES SONT CELLES DE t99, mot pour mot. On n'invente pas un
- *  formulaire à côté d'un formulaire qui existe : le staff le lit
- *  depuis des mois.
+ *  LE MARQUEUR PORTE CE QU'IL FAUT POUR AGIR, et rien de plus : quel
+ *  fossile, et ce qu'on sort du sac. Le reste — l'espèce, le nombre de
+ *  morceaux — se retrouve dans `data/fossiles.json`, donc l'écrire
+ *  dans le message aurait été une deuxième vérité à tenir d'accord.
  *
- *  LE SCIENTIFIQUE EST PARTI LE 7 DÉCEMBRE, sur demande : « enlève ces
- *  deux infos pour le moment ». La ligne « Scientifique aidant à la
- *  démarche » demandait ce qui n'est plus demandé ; la garder aurait
- *  fait répondre les joueurs à une question retirée du sujet.
+ *  LES CROCHETS DOUBLES, comme les autres blocs : Forumactif ne
+ *  connaît pas cette balise, donc elle traverse l'éditeur, le BBCode
+ *  et le nettoyage sans être transformée. */
+export function marqueurDeFossile(
+  fossile: Fossile,
+  avecQuoi: "entier" | "morceaux",
+  seconde?: { readonly fossile: Fossile; readonly avecQuoi: "entier" | "morceaux" },
+): string {
+  const un = `${fossile.clef}:${avecQuoi}`;
+  return seconde === undefined
+    ? `[[WM-FOSSILE:${un}]]`
+    : `[[WM-FOSSILE:${un};${seconde.fossile.clef}:${seconde.avecQuoi}]]`;
+}
+
+/** Ce que le bouton écrit dans la réponse.
  *
- *  « CE QUE JE SORS DE MON SAC » DIT TOUT CE QUE LE STAFF A BESOIN DE
- *  SAVOIR : « ça remplit un formulaire en disant ce qu'on utilise de
- *  notre sac : par exemple le fossile Ambre. » Sans elle, il devait
- *  deviner lequel des quinze — et depuis les paires, lesquels des
- *  deux. */
+ *  ── UNE PHRASE, ET UN MARQUEUR ──────────────────────────────────────
+ *
+ *  « Quand je dois ramener le fossile à la vie, on peut pas simplement
+ *  faire comme sur les zones rp ? Quand on clique sur "Ramener un
+ *  fossile à la vie", ça génère une réponse avec un joli code : Je
+ *  souhaite ramener "tel" pokémon à la vie avec : soit mes 3 morceaux
+ *  de fossile "X", soit mon fossile "X". Et on met un marqueur sur le
+ *  message, le maître du jeu passe derrière ? » — 8 décembre 2026.
+ *
+ *  CE QU'IL Y AVAIT : trois lignes de formulaire — « Lien vers la carte
+ *  dresseur : », « Nombre de morceaux de fossile : », « Ce que je sors
+ *  de mon sac : ». C'était le formulaire que t99 demandait de remplir à
+ *  la main, et le bouton le remplissait à la place du joueur. Il n'y a
+ *  plus de formulaire à remplir : il y a une demande à faire.
+ *
+ *  LA PHRASE DIT L'ESPÈCE, parce que c'est ce que le joueur veut et ce
+ *  que le staff doit vérifier. Le marqueur dit le reste, et il ne se
+ *  lit pas — `marqueurs.ts` le masque, et `module-fossiles.ts` dessine
+ *  la carte par-dessus.
+ *
+ *  LE MARQUEUR N'OUVRE AUCUN DROIT. La base relit le sac avant de
+ *  consommer quoi que ce soit, et son refus « FOSSILE_ABSENT » existe
+ *  depuis la 0013 pour ça. Taper le marqueur à la main ne donne rien. */
 export function messageDuFormulaire(
   fossile: Fossile,
   avecQuoi: "entier" | "morceaux",
@@ -337,29 +367,29 @@ export function messageDuFormulaire(
     readonly espece: string;
   },
 ): string {
+  //  « mes 3 morceaux de fossile X » / « mon fossile X », dans ses
+  //  mots. Le singulier et le pluriel comptent : un joueur qui lit
+  //  « mes 1 morceaux » voit tout de suite que personne n'a relu.
   const dit = (f: Fossile, q: "entier" | "morceaux"): string =>
     q === "entier"
-      ? `1 ${f.objet}`
-      : `${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${f.objet}`;
-  const combien = (q: "entier" | "morceaux"): string =>
-    q === "entier" ? "0 (fossile entier)" : String(morceauxParFossile);
+      ? `mon ${f.objet}`
+      : `mes ${morceauxParFossile} Morceau${morceauxParFossile > 1 ? "x" : ""} de ${f.objet}`;
 
   if (seconde === undefined) {
     return [
-      "Lien vers la carte dresseur : réponse ici.",
-      `Nombre de morceaux de fossile : ${combien(avecQuoi)}`,
-      `Ce que je sors de mon sac : ${dit(fossile, avecQuoi)}`,
+      `Je souhaite ramener ${fossile.espece} à la vie avec ${dit(fossile, avecQuoi)}.`,
+      "",
+      marqueurDeFossile(fossile, avecQuoi),
     ].join("\n");
   }
-  //  UNE PAIRE SE DIT EN UNE LIGNE, les deux moitiés ensemble, et
-  //  l'espèce avec : c'est elle qui explique au staff pourquoi deux
-  //  fossiles partent d'un coup.
+  //  UNE PAIRE PART EN UNE SEULE PHRASE, les deux moitiés ensemble :
+  //  c'est l'espèce qui explique au staff pourquoi deux fossiles
+  //  quittent le sac d'un coup.
   return [
-    "Lien vers la carte dresseur : réponse ici.",
-    `Nombre de morceaux de fossile : ${combien(avecQuoi)} et ${combien(seconde.avecQuoi)}`,
-    `Ce que je sors de mon sac : ${dit(fossile, avecQuoi)} et ${
+    `Je souhaite ramener ${seconde.espece} à la vie avec ${dit(fossile, avecQuoi)} et ${
       dit(seconde.fossile, seconde.avecQuoi)
-    }`,
-    `Ce que les deux donnent : ${seconde.espece}`,
+    }.`,
+    "",
+    marqueurDeFossile(fossile, avecQuoi, seconde),
   ].join("\n");
 }

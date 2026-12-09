@@ -9,7 +9,15 @@
 //    · `[[WM:charge:CODE]]`, que l'adaptateur de publication pose au bas
 //      de chaque bilan — écrit par le SERVEUR ;
 //    · `[[WM-ACTION:<verbe>]]`, que le bouton de la barre pose dans le
-//      message — écrit par le NAVIGATEUR, pour le serveur.
+//      message — écrit par le NAVIGATEUR, pour le serveur ;
+//    · `[[WM-FOSSILE:<clef>:<entier|morceaux>]]`, que le bouton de la
+//      planche des fossiles pose depuis le 8 décembre — « on met un
+//      marqueur sur le message, le maître du jeu passe derrière ».
+//
+//  LE MARQUEUR DE FOSSILE EST MASQUÉ ICI PAR SÉCURITÉ, pas par
+//  principe : `module-fossiles.ts` le remplace normalement par une
+//  carte. Le jour où `data/fossiles.json` ne se charge pas, c'est ce
+//  masque qui évite au joueur de voir sa plomberie.
 //
 //  Le second a été ajouté le 3 octobre, après l'avoir vu en clair dans un
 //  message posté sur `t976` : `[[WM-ACTION:chercher:etang-vaseux]]` au
@@ -45,7 +53,7 @@
  *  tromper en silence — un motif qui ne reconnaît plus rien ne lève pas,
  *  il laisse juste la plomberie en clair dans les messages. */
 export const MARQUEUR =
-  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
 
 /** Les blocs de message de ModernBB, et rien d'autre : on ne va pas
  *  réécrire le texte de toute la page. */

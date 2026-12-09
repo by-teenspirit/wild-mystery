@@ -10,6 +10,7 @@ import {
   especeDeLaPaire,
   lireLeFragment,
   lireLesFossiles,
+  marqueurDeFossile,
   messageDuFormulaire,
   pairesDesFossiles,
   plancheDesFossiles,
@@ -125,29 +126,67 @@ Deno.test("LE FRAGMENT SE RELIT, ET IL SE MÉFIE", () => {
   assertEquals(lireLeFragment("#autre-chose", LUS), null);
 });
 
-Deno.test("LE FORMULAIRE GARDE LES LIGNES DU SUJET, ET EN AJOUTE UNE", () => {
+//  ── UNE PHRASE, ET UN MARQUEUR, 8 DÉCEMBRE 2026 ───────────────────
+//
+//  « ça génère une réponse avec un joli code : Je souhaite ramener
+//  "tel" pokémon à la vie avec : soit mes 3 morceaux de fossile "X",
+//  soit mon fossile "X". Et on met un marqueur sur le message, le
+//  maître du jeu passe derrière ? »
+//
+//  CE QU'IL Y AVAIT : les trois lignes du formulaire de t99, que le
+//  bouton remplissait à la place du joueur. Il n'y a plus de
+//  formulaire à remplir — il y a une demande à faire.
+
+Deno.test("LE MESSAGE EST UNE PHRASE, ET IL DIT L'ESPÈCE", () => {
   const m = messageDuFormulaire(LUS.fossiles[1], "morceaux", 3);
-  //  LES LIGNES DE t99, mot pour mot : le staff les lit depuis des
-  //  mois, et on n'invente pas un formulaire à côté d'un formulaire
-  //  qui existe.
-  //
-  //  DEUX, ET PLUS TROIS, DEPUIS LE 7 DÉCEMBRE. « enlève ces deux
-  //  infos pour le moment » a retiré le scientifique du sujet ; la
-  //  ligne « Scientifique aidant à la démarche » demandait ce qui
-  //  n'est plus demandé.
-  assertEquals(m.split("\n").length, 3);
-  assertEquals(m.startsWith("Lien vers la carte dresseur : réponse ici."), true);
-  assertEquals(m.includes("Scientifique"), false, "le scientifique est parti avec le sujet");
-  assertEquals(m.includes("Nombre de morceaux de fossile : 3"), true);
-  //  LA DERNIÈRE EST TOUT CE QUE LE BOUTON APPORTE : elle dit ce
-  //  qu'on sort du sac, que le staff devait deviner jusque-là.
-  assertEquals(m.includes("Ce que je sors de mon sac : 3 Morceaux de Vieil Ambre"), true);
+  //  L'ESPÈCE EST CE QUE LE JOUEUR VEUT et ce que le staff vérifie :
+  //  « Je souhaite ramener tel pokémon à la vie ».
+  assertEquals(
+    m.split("\n")[0],
+    "Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre.",
+  );
+  //  PLUS RIEN DU VIEUX FORMULAIRE.
+  assertEquals(m.includes("Lien vers la carte dresseur"), false);
+  assertEquals(m.includes("Nombre de morceaux de fossile"), false);
+  assertEquals(m.includes("Ce que je sors de mon sac"), false);
 });
 
-Deno.test("AVEC UN FOSSILE ENTIER, LE FORMULAIRE NE RÉCLAME PAS DE MORCEAUX", () => {
+Deno.test("AVEC UN FOSSILE ENTIER, LA PHRASE CHANGE DE MAIN", () => {
   const m = messageDuFormulaire(LUS.fossiles[1], "entier", 3);
-  assertEquals(m.includes("Nombre de morceaux de fossile : 0 (fossile entier)"), true);
-  assertEquals(m.includes("Ce que je sors de mon sac : 1 Vieil Ambre"), true);
+  assertEquals(
+    m.split("\n")[0],
+    "Je souhaite ramener Ptéra à la vie avec mon Vieil Ambre.",
+  );
+});
+
+Deno.test("UN SEUL MORCEAU NE PREND PAS DE S", () => {
+  //  Un joueur qui lit « mes 1 morceaux » voit tout de suite que
+  //  personne n'a relu. Le jeu n'en demande que trois aujourd'hui,
+  //  mais `morceauxParFossile` est un réglage.
+  const m = messageDuFormulaire(LUS.fossiles[1], "morceaux", 1);
+  assertEquals(m.includes("mes 1 Morceau de Vieil Ambre"), true);
+  assertEquals(m.includes("Morceaux"), false);
+});
+
+Deno.test("LE MARQUEUR PORTE LA CLEF ET CE QU'ON SORT DU SAC", () => {
+  //  ET RIEN DE PLUS : l'espèce et le nombre de morceaux vivent dans
+  //  `data/fossiles.json`, et les écrire ici aurait été une deuxième
+  //  vérité à tenir d'accord.
+  assertEquals(
+    marqueurDeFossile(LUS.fossiles[1], "morceaux"),
+    "[[WM-FOSSILE:ambre:morceaux]]",
+  );
+  assertEquals(
+    marqueurDeFossile(LUS.fossiles[1], "entier"),
+    "[[WM-FOSSILE:ambre:entier]]",
+  );
+});
+
+Deno.test("LE MARQUEUR EST DANS LE MESSAGE, SUR SA PROPRE LIGNE", () => {
+  //  SUR SA PROPRE LIGNE parce que `marqueurs.ts` le masque : collé à
+  //  la phrase, il laisserait un trou au milieu du texte.
+  const m = messageDuFormulaire(LUS.fossiles[1], "morceaux", 3);
+  assertEquals(m.split("\n").at(-1), "[[WM-FOSSILE:ambre:morceaux]]");
 });
 
 // ── CEUX QUI VONT PAR DEUX, 7 DÉCEMBRE 2026 ─────────────────────────
@@ -263,14 +302,19 @@ Deno.test("LE FORMULAIRE D'UNE PAIRE DIT LES DEUX FOSSILES ET CE QU'ILS DONNENT"
     avecQuoi: "morceaux",
     espece: especeDeLaPaire(AVEC_PAIRES, "oiseau", "dragon"),
   });
-  assertEquals(m.split("\n").length, 4);
+  //  UNE SEULE PHRASE POUR LES DEUX MOITIÉS, et c'est l'espèce de la
+  //  PAIRE qu'elle nomme — ni l'une ni l'autre ne la rend seule.
   assertEquals(
-    m.includes("Ce que je sors de mon sac : 1 Fossile Oiseau et 3 Morceaux de Fossile Dragon"),
-    true,
+    m.split("\n")[0],
+    "Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau " +
+      "et mes 3 Morceaux de Fossile Dragon.",
   );
-  //  L'ESPÈCE EXPLIQUE AU STAFF pourquoi deux fossiles partent d'un
-  //  coup : sans elle, la ligne se lirait comme deux demandes.
-  assertEquals(m.includes("Ce que les deux donnent : Galvagon"), true);
+  //  LE MARQUEUR PORTE LES DEUX, séparés par un point-virgule : le
+  //  staff doit retirer deux objets du sac, pas un.
+  assertEquals(
+    m.split("\n").at(-1),
+    "[[WM-FOSSILE:oiseau:entier;dragon:morceaux]]",
+  );
 });
 
 Deno.test("L'ESPÈCE D'UNE PAIRE SE TROUVE DANS LES DEUX SENS", () => {
