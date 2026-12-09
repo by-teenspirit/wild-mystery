@@ -24,11 +24,16 @@
 import { assert, assertEquals } from "@std/assert";
 import {
   assembler,
+  type DemandeDeReveil,
+  type Fossile,
   fossilesDepuis,
+  lireLeMarqueurDeReveil,
+  objetsDuReveil,
   quelFossile,
   REGLES_PAR_DEFAUT,
   reglesDepuis,
   reveiller,
+  REVEILS_MAX,
 } from "./fossile.ts";
 
 const TABLE = {
@@ -312,4 +317,135 @@ Deno.test("reveiller · un chromatique reste rare", () => {
   let combien = 0;
   for (let i = 0; i < 5120; i++) if (reveiller(`c-${i}`, MOITIE).chromatique) combien++;
   assert(combien >= 1 && combien <= 30, `${combien} chromatiques sur 5120`);
+});
+
+// ── LE MARQUEUR DU PANIER, TEL QUE LA RELÈVE LE LIRA ────────────────
+
+const ONZE: readonly Fossile[] = [
+  {
+    clef: "ambre",
+    objet: "Vieil Ambre",
+    id: 9101,
+    morceauId: 9201,
+    especeId: 142,
+    espece: "Ptéra",
+  },
+  {
+    clef: "oiseau",
+    objet: "Fossile Oiseau",
+    id: 9102,
+    morceauId: 9202,
+    especeId: 880,
+    espece: "Hexadron",
+  },
+  {
+    clef: "dragon",
+    objet: "Fossile Dragon",
+    id: 9103,
+    morceauId: 9203,
+    especeId: 880,
+    espece: "Hexadron",
+  },
+];
+
+Deno.test("UN MESSAGE SANS MARQUEUR REND NULL, ET C'EST LE CAS NORMAL", () => {
+  //  La plupart des messages du sujet des fossiles sont des messages.
+  //  Les confondre avec des demandes ferait une erreur par message.
+  assertEquals(lireLeMarqueurDeReveil("Bonjour, je voudrais savoir…"), null);
+  assertEquals(lireLeMarqueurDeReveil(""), null);
+  assertEquals(lireLeMarqueurDeReveil("[[WM-ACTION:fouiller]]"), null);
+});
+
+Deno.test("UNE DEMANDE SEULE SE LIT", () => {
+  const lu = lireLeMarqueurDeReveil("du texte [[WM-FOSSILE:ambre:morceaux]] et de la suite");
+  assertEquals(lu?.ecartees, []);
+  assertEquals(lu?.demandes, [{ rang: 1, moities: [{ clef: "ambre", avecQuoi: "morceaux" }] }]);
+});
+
+Deno.test("`;` JOINT UNE PAIRE, `|` SÉPARE DEUX DEMANDES", () => {
+  //  C'EST TOUTE LA DIFFÉRENCE AVEC LE NAVIGATEUR, qui aplatit les
+  //  deux séparateurs parce qu'il dessine une vignette par fossile.
+  //  Ici, une paire ouvre UNE analyse et deux demandes en ouvrent DEUX :
+  //  confondre les deux rendrait un pokémon au lieu de deux, ou deux
+  //  au lieu d'un.
+  const lu = lireLeMarqueurDeReveil(
+    "[[WM-FOSSILE:ambre:morceaux|oiseau:entier;dragon:morceaux]]",
+  );
+  assertEquals(lu?.ecartees, []);
+  assertEquals(lu?.demandes.length, 2);
+  assertEquals(lu?.demandes[0].moities.length, 1);
+  assertEquals(lu?.demandes[1].moities, [
+    { clef: "oiseau", avecQuoi: "entier" },
+    { clef: "dragon", avecQuoi: "morceaux" },
+  ]);
+});
+
+Deno.test("LES RANGS SE SUIVENT, ET C'EST EUX QUI ÉVITENT LE DOUBLON", () => {
+  //  Le même fossile demandé deux fois dans un message est permis — on
+  //  peut avoir deux ambres. Sans rang, la relève relisant ce message
+  //  ne saurait pas distinguer la seconde demande de la première.
+  const lu = lireLeMarqueurDeReveil("[[WM-FOSSILE:ambre:entier|ambre:entier|ambre:morceaux]]");
+  assertEquals(lu?.demandes.map((d) => d.rang), [1, 2, 3]);
+});
+
+Deno.test("UNE DEMANDE BANCALE EST ÉCARTÉE ET NOMMÉE, PAS JETÉE EN SILENCE", () => {
+  //  Et les autres passent : une demande perdue n'emporte pas celles
+  //  du même message, comme une action perdue n'emporte pas la
+  //  suivante.
+  const lu = lireLeMarqueurDeReveil("[[WM-FOSSILE:ambre:morceaux|ambre:poudre|:entier|ambre]]");
+  assertEquals(lu?.demandes.length, 1);
+  assertEquals(lu?.ecartees.length, 3);
+  assert(lu?.ecartees.every((e) => e.includes("ne se lit pas")), JSON.stringify(lu?.ecartees));
+});
+
+Deno.test("TROIS MOITIÉS N'EXISTENT PAS", () => {
+  //  `fossile_paire` n'a que des paires. Un trio viendrait d'un
+  //  marqueur écrit à la main, et il ouvrirait une analyse dont
+  //  personne ne sait ce qu'elle rend.
+  const lu = lireLeMarqueurDeReveil("[[WM-FOSSILE:ambre:entier;oiseau:entier;dragon:entier]]");
+  assertEquals(lu?.demandes, []);
+  assertEquals(lu?.ecartees.length, 1);
+  assert(lu?.ecartees[0].includes("3 moitié"), lu?.ecartees[0]);
+});
+
+Deno.test("AU-DELÀ DU PLAFOND DU PANIER, ON COUPE ET ON LE DIT", () => {
+  //  Quinze est le plafond du navigateur. Un message qui en porte
+  //  trente a été écrit à la main, et l'accepter ferait d'un seul
+  //  message un passage de relève entier.
+  const beaucoup = Array.from({ length: REVEILS_MAX + 4 }, () => "ambre:entier").join("|");
+  const lu = lireLeMarqueurDeReveil(`[[WM-FOSSILE:${beaucoup}]]`);
+  assertEquals(lu?.demandes.length, REVEILS_MAX);
+  assertEquals(lu?.ecartees.length, 4);
+  assert(lu?.ecartees[0].includes("au-delà"), lu?.ecartees[0]);
+});
+
+Deno.test("LES OBJETS SE RÉSOLVENT, ENTIER OU MORCEAU", () => {
+  //  C'est la seule chose que la relève doit décider avant d'appeler
+  //  `demander_une_analyse` : quel objet sort du sac. Le reste — la
+  //  paire existe-t-elle, l'as-tu vraiment — est tranché en SQL.
+  const un: DemandeDeReveil = { rang: 1, moities: [{ clef: "ambre", avecQuoi: "entier" }] };
+  assertEquals(objetsDuReveil(un, ONZE), { objetId: 9101, objetId2: null });
+
+  const morceau: DemandeDeReveil = {
+    rang: 1,
+    moities: [{ clef: "ambre", avecQuoi: "morceaux" }],
+  };
+  assertEquals(objetsDuReveil(morceau, ONZE), { objetId: 9201, objetId2: null });
+
+  const paire: DemandeDeReveil = {
+    rang: 1,
+    moities: [{ clef: "oiseau", avecQuoi: "entier" }, { clef: "dragon", avecQuoi: "morceaux" }],
+  };
+  assertEquals(objetsDuReveil(paire, ONZE), { objetId: 9102, objetId2: 9203 });
+});
+
+Deno.test("UNE CLEF INCONNUE REND NULL PLUTÔT QUE DE DEVINER", () => {
+  //  La table du dépôt peut changer sous un message déjà posté. Choisir
+  //  « le fossile le plus proche » écrirait un pokémon que personne n'a
+  //  demandé.
+  const inconnue: DemandeDeReveil = {
+    rang: 1,
+    moities: [{ clef: "licorne", avecQuoi: "entier" }],
+  };
+  assertEquals(objetsDuReveil(inconnue, ONZE), null);
 });

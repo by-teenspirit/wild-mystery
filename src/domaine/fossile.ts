@@ -251,3 +251,130 @@ export function reveiller(analyseId: string, traits: TraitsDEspece | null): Reve
     talentId: traits === null ? 0 : tirerLeTalent(traits.talents, pourLeTalent),
   };
 }
+
+/*  ── CE QUE LE PANIER DEMANDE, LU PAR LA RELÈVE ─────────────────────
+
+    « Fossile : comment on en ramène plusieurs à la vie en même
+    temps ? » — et la réponse a été un panier, le 8 décembre.
+
+    LE PANIER ÉCRIT UN MARQUEUR DANS LE MESSAGE :
+
+        [[WM-FOSSILE:ambre:morceaux|oiseau:entier;dragon:morceaux]]
+
+    `|` sépare deux demandes sans rapport, `;` joint LES DEUX MOITIÉS
+    D'UNE MÊME DEMANDE — les quatre fossiles de Galar, qui ne
+    réveillent rien seuls. La distinction compte ici et pas dans le
+    navigateur : la carte dessine une vignette par fossile dans les
+    deux cas, alors que la relève doit ouvrir UNE analyse pour une
+    paire et DEUX pour deux demandes.
+
+    POURQUOI LA GRAMMAIRE VIT DANS LE DOMAINE. Elle est écrite par le
+    navigateur et relue par la relève, à des mois d'intervalle, sur
+    des messages déjà postés. Deux lectures séparées de la même
+    grammaire finiraient par se séparer — et ce jour-là, c'est le
+    message du joueur qui aurait raison contre nous.
+
+    ON NE VALIDE PAS LES PAIRES ICI. `demander_une_analyse` le fait
+    déjà en SQL, avec la table `fossile_paire` : elle refuse
+    `PAIRE_INCONNUE` et `MOITIE_SEULE` et rend la phrase à afficher.
+    Le redire ici ferait une deuxième vérité à tenir d'accord. */
+
+/** Une moitié demandée : quel fossile, et ce qu'on sort du sac. */
+export type MoitieDemandee = {
+  readonly clef: string;
+  readonly avecQuoi: "entier" | "morceaux";
+};
+
+/** Une demande du panier : une moitié, ou deux pour une paire.
+ *
+ *  `rang` est sa place dans le marqueur, à partir de 1. **Il n'est pas
+ *  décoratif** : c'est lui qui rend la relève idempotente. Un message
+ *  relu au passage suivant — ce qui arrive dès qu'une annonce rate —
+ *  retrouve ses demandes au même rang, donc ne crée pas de doublon,
+ *  et ça marche même quand le joueur demande deux fois le même
+ *  fossile dans le même message. */
+export type DemandeDeReveil = {
+  readonly rang: number;
+  readonly moities: readonly MoitieDemandee[];
+};
+
+/** Ce que la relève tire d'un message.
+ *
+ *  `ecartees` n'est pas un détail : une demande mal formée est écartée
+ *  et NOMMÉE, pour que le journal de la relève le dise. Les jeter en
+ *  silence laisserait un joueur devant un message sans réponse, sans
+ *  que personne sache pourquoi. */
+export type LectureDuMarqueur = {
+  readonly demandes: readonly DemandeDeReveil[];
+  readonly ecartees: readonly string[];
+};
+
+const MARQUEUR_DE_REVEIL = /\[\[WM-FOSSILE:([^\]]+)\]\]/;
+
+/** Le plafond du panier, le même que celui du navigateur.
+ *
+ *  Un message en portant plus a été écrit à la main. On en garde
+ *  quinze et on dit qu'on a coupé : accepter sans limite ferait d'un
+ *  seul message un passage de relève entier. */
+export const REVEILS_MAX = 15;
+
+/** Lit le marqueur d'un message, ou rend `null` s'il n'y en a pas.
+ *
+ *  `null` est le cas NORMAL et de très loin le plus fréquent : la
+ *  plupart des messages du sujet ne sont pas des demandes. */
+export function lireLeMarqueurDeReveil(texte: string): LectureDuMarqueur | null {
+  const m = MARQUEUR_DE_REVEIL.exec(texte);
+  if (m === null) return null;
+
+  const demandes: DemandeDeReveil[] = [];
+  const ecartees: string[] = [];
+  const parts = m[1].split("|");
+
+  for (const [i, part] of parts.entries()) {
+    if (demandes.length >= REVEILS_MAX) {
+      ecartees.push(`demande ${i + 1} : au-delà des ${REVEILS_MAX} du panier`);
+      continue;
+    }
+    const moities: MoitieDemandee[] = [];
+    let bancale = false;
+    for (const moitie of part.split(";")) {
+      const [clef, quoi] = moitie.split(":");
+      if (
+        clef === undefined || clef === "" ||
+        (quoi !== "entier" && quoi !== "morceaux")
+      ) {
+        ecartees.push(`demande ${i + 1} : « ${part} » ne se lit pas`);
+        bancale = true;
+        break;
+      }
+      moities.push({ clef, avecQuoi: quoi });
+    }
+    if (bancale) continue;
+    //  TROIS MOITIÉS N'EXISTENT PAS : la table n'a que des paires.
+    if (moities.length === 0 || moities.length > 2) {
+      ecartees.push(`demande ${i + 1} : ${moities.length} moitié(s), il en faut une ou deux`);
+      continue;
+    }
+    demandes.push({ rang: demandes.length + 1, moities });
+  }
+
+  return { demandes, ecartees };
+}
+
+/** Les objets du sac que la demande met sur la table.
+ *
+ *  `null` quand une clef n'est pas au catalogue : la table du dépôt a
+ *  changé sous un message déjà posté, et c'est au journal de le dire,
+ *  pas à la relève de deviner. */
+export function objetsDuReveil(
+  demande: DemandeDeReveil,
+  table: readonly Fossile[],
+): { readonly objetId: number; readonly objetId2: number | null } | null {
+  const ids: number[] = [];
+  for (const moitie of demande.moities) {
+    const f = table.find((x) => x.clef === moitie.clef);
+    if (f === undefined) return null;
+    ids.push(moitie.avecQuoi === "entier" ? f.id : f.morceauId);
+  }
+  return { objetId: ids[0], objetId2: ids[1] ?? null };
+}

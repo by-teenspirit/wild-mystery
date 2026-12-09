@@ -30,6 +30,7 @@
 
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 
@@ -41,38 +42,19 @@ const AU_DEX = JSON.parse(
 const ADRESSE = "https://mysteryinrhode.forumactif.com/h17-mon-carnet";
 const BASE = "https://by-teenspirit.github.io/wild-mystery/";
 
-const CHEMINS = [
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-];
-let CHROME;
-for (const c of CHEMINS) {
-  try {
-    Deno.statSync(c);
-    CHROME = c;
-    break;
-  } catch { /* suivant */ }
-}
-if (CHROME === undefined) {
-  for (const base of ["/root/.cache/ms-playwright", "/opt/pw-browsers"]) {
-    try {
-      for (const e of Deno.readDirSync(base)) {
-        if (!e.name.startsWith("chromium")) continue;
-        for (const n of ["chrome-linux/chrome", "chrome-linux64/chrome"]) {
-          const c = `${base}/${e.name}/${n}`;
-          try {
-            Deno.statSync(c);
-            CHROME = c;
-          } catch { /* suivant */ }
-        }
-      }
-    } catch { /* suivant */ }
-  }
-}
-if (CHROME === undefined) {
-  console.error("Aucun Chromium trouvé. `deno task test:navigateur` en installe un.");
-  Deno.exit(1);
-}
+//  ── LA RECHERCHE DE CHROMIUM VIT DANS `chromium.mjs` ───────────────
+//
+//  Il y avait ici une copie de la liste des chemins — la trente et
+//  unième, celle que `outils/chromium.mjs` était venu remplacer le
+//  23 novembre et que ce fichier n'avait jamais adoptée. Elle portait
+//  le même défaut : `/root/.cache/ms-playwright`, alors que sur un
+//  coureur GitHub `$HOME` vaut `/home/runner`.
+//
+//  Résultat au passage 78 : « Aucun Chromium trouvé », avec son
+//  message à elle, juste après l'étape qui venait de l'installer.
+//
+//  UNE LISTE RECOPIÉE EST UNE LISTE QU'ON NE MET À JOUR NULLE PART —
+//  et celle-là le prouvait deux semaines après qu'on l'ait écrit.
 
 /*  LA RÉPONSE DE `carnet()`, dans la forme exacte que la migration
     0019 rend. Les identifiants d'espèce sont réels — Onix, Pikachu,
@@ -348,7 +330,7 @@ const CARNET = {
   },
 };
 
-const nav = await chromium.launch({ executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const soucis = [];
 
 function dire(nom, ok, detail = "") {
