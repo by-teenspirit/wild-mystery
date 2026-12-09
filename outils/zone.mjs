@@ -645,7 +645,6 @@ const lignes = await p1.evaluate(() =>
   Array.from(document.querySelectorAll("ul.topics li.row")).map((li) => {
     const a = li.querySelector("a.topictitle");
     const icone = li.querySelector("dl.icon");
-    const avant = getComputedStyle(icone, "::before");
     return {
       etat: li.dataset.wmEtat ?? null,
       titre: a?.textContent?.trim() ?? "",
@@ -655,11 +654,23 @@ const lignes = await p1.evaluate(() =>
         classe: p.className,
       })),
       fond: getComputedStyle(icone).backgroundImage,
-      rond: {
-        contenu: avant.content,
-        largeur: avant.width,
-        rayon: avant.borderRadius,
-      },
+      //  LA PASTILLE PORTE L'IMAGE DU PANNEAU, elle n'est plus un
+      //  `::before` dessiné (9 décembre). On mesure donc une vraie
+      //  boîte, et surtout on vérifie que l'IMAGE est là : c'est la
+      //  seule chose qui distingue « on montre son dessin » de « on
+      //  redessine un rond de teinte à sa place ».
+      rond: (() => {
+        const p = li.querySelector(".wm-pastille");
+        if (p === null) return { large: null, rayon: null, src: null, ajuste: null };
+        const img = p.querySelector("img");
+        const s = getComputedStyle(p);
+        return {
+          large: s.width,
+          rayon: s.borderRadius,
+          src: img?.getAttribute("src") ?? null,
+          ajuste: img === null ? null : getComputedStyle(img).objectFit,
+        };
+      })(),
     };
   })
 );
@@ -688,20 +699,33 @@ for (const [i, attendu] of SUJETS.map((s) => s.attendu).entries()) {
 }
 
 dire(
-  "L'ICÔNE DE DOSSIER A LAISSÉ LA PLACE AU ROND",
+  "L'ICÔNE SORT DU STYLE EN LIGNE ET DEVIENT UNE IMAGE",
   lignes.every((l) => l.fond === "none"),
   lignes.map((l) => l.fond).join(" · "),
 );
 dire(
-  "les ronds font 34 px et sont ronds",
-  lignes.every((l) => l.rond.largeur === "34px" && l.rond.rayon === "999px"),
-  JSON.stringify(lignes[0]?.rond),
+  "CHAQUE LIGNE MONTRE L'IMAGE DU PANNEAU, PAS UN ROND DESSINÉ",
+  //  « je vois encore les pastilles bleues codées », 9 décembre. Le
+  //  défaut était invisible pour le harnais : il vérifiait que mes
+  //  ronds étaient bien ronds. Ce qu'il doit vérifier, c'est que
+  //  l'adresse relevée dans le style en ligne ressort en `src`.
+  //  ET CHAQUE ÉTAT MONTRE SON IMAGE À LUI : trois états, trois
+  //  adresses. Un rond dessiné passerait la première moitié du test
+  //  (il existe), jamais la seconde (il ne porte aucune adresse).
+  lignes.every((l) =>
+    l.rond.src !== null &&
+    (l.etat === "neuf"
+      ? l.rond.src.includes("folder_new")
+      : l.etat === "verrouille"
+      ? l.rond.src.includes("folder_locked")
+      : l.rond.src.includes("folder"))
+  ),
+  JSON.stringify(lignes.map((l) => [l.etat, l.rond.src?.split("/").pop()])),
 );
 dire(
-  "les trois glyphes sont ceux de la légende",
-  lignes[0].rond.contenu.includes("●") && lignes[2].rond.contenu.includes("○") &&
-    lignes[4].rond.contenu.includes("✕"),
-  lignes.map((l) => l.rond.contenu).join(" "),
+  "l'image garde ses proportions et le filet fait le rond",
+  lignes.every((l) => l.rond.ajuste === "contain" && l.rond.rayon === "999px"),
+  JSON.stringify(lignes[0]?.rond),
 );
 
 const tons = await p1.evaluate(() =>
@@ -1030,7 +1054,12 @@ const deux = await p1.evaluate(() => {
       const dl = l?.querySelector("dl.icon");
       const t = l?.querySelector(".topic-title");
       if (dl === undefined || dl === null || t === undefined || t === null) return null;
-      const c = getComputedStyle(dl, "::before");
+      //  C'EST LA PASTILLE QU'ON MESURE depuis le 9 décembre, plus le
+      //  `::before` : elle porte l'image du panneau et occupe la même
+      //  place, en absolu, dans le rembourrage de gauche.
+      const p = l.querySelector(".wm-pastille");
+      if (p === null) return null;
+      const c = getComputedStyle(p);
       const g = Math.round(dl.getBoundingClientRect().x);
       const gauche = parseFloat(c.left);
       const large = parseFloat(c.width);

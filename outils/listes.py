@@ -198,6 +198,8 @@ def zones():
     #  t1004 à t1011. Rien n'est réécrit ici, et rien n'est inventé :
     #  un lieu sans description sort sans bulle.
     dits = lire("descriptions-lieux.json")
+    zones_dites = dits["zones"]
+    paliers_dits = dits["paliers"]
     villes_dites = dits["villes"]
     forums_dits = dits["forums"]
     lieux_dits = dits["lieux"]
@@ -272,6 +274,13 @@ def zones():
       "Les Zones Sauvages</h2>")
     for palier in sorted(p for p in paliers if p is not None):
         w(f'  <h3 class="wm-annonce__bloc-titre">Palier {e(palier)}</h3>')
+        #  LE PALIER A SA PROPRE DESCRIPTION SUR LE FORUM, et elle dit
+        #  le niveau des pokémon en toutes lettres : c'est ce qui
+        #  explique pourquoi une zone demande le Palier 2.
+        dit_palier = paliers_dits.get(f"Zones Palier {palier}", "")
+        if dit_palier:
+            w('  <p class="wm-annonce__texte wm-annonce__texte--palier">'
+              + e(dit_palier) + "</p>")
         for z in paliers[palier]:
             #  `--zone` SERRE LA LIGNE : le lien passe à droite du nom
             #  au lieu de prendre sa propre ligne. Dix-sept zones à
@@ -281,8 +290,17 @@ def zones():
             #  `div` ET NON `p` : le parseur HTML ferme un `p` ouvert
             #  dès qu'il voit un `details`. Le titre sortait vide et le
             #  dépliant tombait tout seul dans la grille, sous le lien.
+            #  LA DESCRIPTION DU FORUM, PAS CELLE DE LA CARTE.
+            #  « Les Zones Sauvages : mettre les vraies descriptions
+            #  des forums » — 9 décembre. Les cartes portaient les
+            #  phrases courtes de `zones.json`, écrites pour la carte
+            #  de Rhode : « Des racines dans l'eau noire et des
+            #  passerelles qui tiennent mal. » Celle du forum est la
+            #  sienne, et c'est celle que le joueur lit en arrivant.
             w('    <div class="wm-lieu__titre">'
-              + pliable(z["nom"], z.get("description", "")) + "</div>")
+              + pliable(z["nom"],
+                        zones_dites.get(z["nom"], z.get("description", "")))
+              + "</div>")
             bouts = []
             if z.get("niveau"):
                 bouts.append(f'<span class="wm-lieu__fait">{e(z["niveau"])}</span>')
@@ -308,9 +326,10 @@ def zones():
     #  à droite. C'en est une, simplement la dernière.
     w('  <div class="wm-lieu wm-lieu--zone">')
     #  LE MONT BATAILLE N'EST PAS DANS `zones.json` : il n'a ni palier
-    #  ni faune. Sa description est donc à écrire.
+    #  ni faune. Sa description vient du forum, comme celle des
+    #  dix-sept autres — « Pareil pour la Ligue », 9 décembre.
     w('    <div class="wm-lieu__titre">'
-      + pliable(lg["nom"], "⟨à écrire — la description du Mont Bataille⟩")
+      + pliable(lg["nom"], zones_dites.get(lg["nom"], ""))
       + "</div>")
     w("    " + entrer(lg["adresse"], lg["nom"]))
     w("  </div>")
@@ -412,6 +431,18 @@ def bloc_de_pension(p):
                    f'wm-pension__tag--{e(x)}">{e(TAGS[x])}</span>')
     out.append("        </p>")
     out.append("      </div>")
+    #  LES CONDITIONS, SI ELLE EN A ÉCRIT. « Conditions de la
+    #  pension » était une ligne du modèle qu'elle remplissait à la
+    #  main, et la carte d'hier l'avait perdue en chemin : son texte
+    #  sur t1031 ne pouvait plus y rentrer.
+    #
+    #  PAS D'ÉCHAPPEMENT ICI, ET C'EST VOULU : elle met des
+    #  `<strong>` dans ses conditions, et les échapper les afficherait
+    #  en clair. Le fichier de données est le sien, pas une saisie de
+    #  joueur — c'est la même règle que pour les annexes.
+    if p.get("conditions"):
+        out.append('      <p class="wm-pension__conditions">'
+                   f'{p["conditions"]}</p>')
     out.append('      <p class="wm-pension__lieu">'
                f'<span>Lieu&nbsp;:</span> {e(p["lieu"])}</p>')
     out.append("      " + renvoi(p["adresse"], "Y déposer", p["nom"]))
@@ -426,6 +457,9 @@ MODELE = {
     "joueur": "NOM DU JOUEUR",
     "type": "eau",
     "tags": ["pension", "elevage"],
+    #  LA LIGNE QU'ELLE REMPLIT À LA MAIN. Elle y met des `<strong>` —
+    #  voir `AULNE` — et le bloc les garde tels quels.
+    "conditions": "CE QU'ELLE ACCEPTE, ET À QUELLES CONDITIONS",
     "lieu": "OÙ ELLE SE TROUVE",
     "adresse": "/tXXXX-adresse-du-sujet",
 }
@@ -441,6 +475,16 @@ AULNE = {
     "tags": ["pension"],
     "lieu": "Aulne",
     "adresse": "/t1028-pension-d-aulne",
+    #  SON TEXTE, relevé sur t1031 le 9 décembre. Le bloc d'hier
+    #  portait « ⟨à réécrire⟩ » à cette place : elle avait déjà écrit
+    #  le vrai texte sur le forum, et recoller le bloc le lui aurait
+    #  effacé. Les `<strong>` sont les siens.
+    "conditions":
+        "La Pension de Mr. Aulne est une pension commune, qui peut servir "
+        "à tout le monde. On y dépose des pokémons de <strong>tous "
+        "types</strong>. Elle permet de gagner <strong>1 niveau</strong> "
+        "tous les <strong>10 jours.</strong> On peut y déposer "
+        "<strong>2 pokémons</strong> à la fois.",
 }
 
 
@@ -448,12 +492,28 @@ def pensions():
     out = []
     w = out.append
     w('<div class="wm-annonce wm-annonce--centre wm-annonce--sable">')
+    #  SON CHAPÔ, relevé sur t1031 le 9 décembre : titre, texte,
+    #  `<strong>` et les deux renvois sont les siens, au caractère
+    #  près. Le bloc d'hier portait « ⟨à réécrire⟩ » ici et un titre
+    #  de moi : recoller ce bloc aurait effacé ce qu'elle avait écrit.
     w('  <h2 class="wm-annonce__titre">'
       '<span class="wm-annonce__soustitre">Où laisser son équipe</span>'
-      "Les pensions de Rhode</h2>")
-    #  ⟨À RÉÉCRIRE⟩ — de moi.
-    w('  <p class="wm-annonce__texte">⟨à réécrire — deux phrases sur '
-      "ce qu'est une pension et pourquoi on y dépose un pokémon⟩</p>")
+      "Les pensions &amp; élevages de Rhode</h2>")
+    w('  <p class="wm-annonce__texte">Voici un petit sujet pour '
+      "répertorier les pensions et les élevages de Rhode. <br><br>"
+      "Pour rappel, la pension sert à <strong>y déposer</strong> des "
+      "pokémons afin de leur faire gagner de <strong>l'expérience"
+      "</strong>. <br><strong>L'élevage</strong> est davantage destiné "
+      "aux <strong>reproductions</strong>. <br>Il est possible d'ouvrir "
+      "une demande de pension et/ou d'élevage dans le sujet "
+      "<strong>Demandes</strong>. Si besoin, vous avez le lien vers "
+      "l'annexe des pensions pour mieux vous renseigner. Elle "
+      "correspond à l'annexe <strong>Élever ses pokémons</strong>.</p>")
+    w('  <p class="wm-annonce__action">'
+      '<a class="wm-btn" href="/t995-demandes">Effectuer une demande '
+      "de pension/d'élevage</a>"
+      '<a class="wm-btn" href="/h12-elever-ses-pokemon">Annexe des '
+      "pensions</a></p>")
     w("</div>")
 
     #  ── UNE SEULE GRILLE, AULNE EN PREMIER ─────────────────────────

@@ -1112,12 +1112,16 @@
   line-height: 0;
 }
 
+/*  `contain` ET PAS `cover`, 9 décembre : l'image de statut vient du
+    panneau et n'est pas forcément carrée. `cover` la recadrait au
+    centre — on perdait les bords de son dessin pour remplir un rond
+    qu'elle n'a pas demandé. Elle garde ses proportions ; le filet du
+    parent fait le rond. */
 #modernbb ul.topiclist li.row .wm-pastille img {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 999px;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 /*  ── LES SOUS-FORUMS EN PASTILLES ──────────────────────────────────

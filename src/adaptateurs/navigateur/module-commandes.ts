@@ -98,7 +98,6 @@ const MOTS: Record<Sorte, {
 function vignette(
   doc: Document,
   slug: string | null,
-  nom: string,
   spriteDe: (slug: string) => string | null,
 ): HTMLElement {
   const cadre = el(doc, "span", "wm-commande__vignette");
@@ -122,7 +121,7 @@ function carteDArticle(
   spriteDe: (slug: string) => string | null,
 ): HTMLElement {
   const li = el(doc, "li", "wm-commande__article");
-  li.append(vignette(doc, a.slug, a.nom, spriteDe));
+  li.append(vignette(doc, a.slug, spriteDe));
   const dit = el(doc, "span", "wm-commande__dit");
   dit.append(el(doc, "span", "wm-commande__nom", a.nom));
   //  LE PRIX UNITAIRE SOUS LE NOM, le sous-total à droite : avec les

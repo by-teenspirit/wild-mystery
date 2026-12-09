@@ -1976,6 +1976,22 @@
   overflow: hidden;
 }
 
+/*  SAUF QUAND UNE INFOBULLE DOIT EN SORTIR.
+
+    « En passant ma souris sur la Station Service, le forum Arène Feu,
+    son infobulle est cachée. » — 9 décembre. Mesuré sur t1032 : la
+    bulle dépassait de 91px sous la dernière carte, et le `hidden`
+    ci-dessus la coupait net. Ça ne se voyait que sur la DERNIÈRE
+    carte de chaque section — les autres ont de la place sous elles,
+    et c'est pour ça que le harnais, qui n'en montait qu'une poignée,
+    ne l'a jamais vu.
+
+    Le `:has()` ne lève le rognage que là où il y a une bulle : les
+    annonces à bandeau, elles, gardent leur `hidden` et leur arrondi. */
+#modernbb .wm-annonce:has(.wm-zonerp__bulle) {
+  overflow: visible;
+}
+
 #modernbb .wm-annonce__titre {
   margin: 0;
   color: var(--wm-encre, #2e2018);
@@ -2036,6 +2052,24 @@
   margin-top: var(--wm-espace-12, 12px);
   background: var(--wm-accent-primaire, #275e7a);
   content: "";
+}
+
+/*  LE PREMIER BLOC RESPIRE SOUS LE TRAIT. « Sous le titre de chaque
+    section, y'a un trait bleu. Il manque un margin ou un padding avec
+    le premier bloc du dessous. » — 9 décembre.
+
+    Le trait est le `::after` du titre, et tous les blocs qui le
+    suivaient avaient leur propre `margin-top` — sauf les cartes
+    arrivées le 8 décembre, `.wm-zonerp` et `.wm-lieu`, dont seule la
+    règle « + » en portait une. La première de chaque section collait
+    donc au trait. */
+#modernbb .wm-annonce__titre + .wm-zonerp,
+#modernbb .wm-annonce__titre + .wm-lieu,
+#modernbb .wm-annonce__bloc-titre + .wm-zonerp,
+#modernbb .wm-annonce__bloc-titre + .wm-lieu,
+#modernbb .wm-annonce__texte + .wm-zonerp,
+#modernbb .wm-annonce__texte + .wm-lieu {
+  margin-top: var(--wm-espace-16, 16px);
 }
 
 #modernbb .wm-annonce__texte {
@@ -5113,4 +5147,24 @@
 
 #modernbb .wm-zonerp__fleche {
   color: var(--wm-texte-doux, #6e5749);
+}
+
+/*  LES CONDITIONS DE LA PENSION. « Conditions de la pension » était
+    une ligne du modèle que Callista remplissait à la main, et la carte
+    du 8 décembre l'avait perdue en chemin : son texte de t1031 — « on
+    y dépose des pokémons de tous types, 1 niveau tous les 10 jours,
+    2 pokémons à la fois » — n'y rentrait plus.
+
+    ELLE VIENT AVANT LE LIEU, parce qu'on choisit une pension sur ce
+    qu'elle accepte avant de regarder où elle est. */
+#modernbb .wm-pension__conditions {
+  margin: var(--wm-espace-10, 10px) 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-pension__conditions strong {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
 }

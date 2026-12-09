@@ -133,6 +133,25 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
       //  blanc pour les zones sauvages, le mont bataille, les zones
       //  spéciales », 8 décembre. Les villes l'étaient, le reste
       //  était posé à même le fond sable de l'annonce.
+      //  LE PREMIER BLOC RESPIRE SOUS LE TRAIT. « Sous le titre de
+      //  chaque section, y'a un trait bleu. Il manque un margin ou un
+      //  padding avec le premier bloc du dessous. » — 9 décembre. Le
+      //  premier `.wm-zonerp` de la section des villes touchait le
+      //  trait : seule la règle « + » entre deux cartes portait une
+      //  marge, et la première n'a rien avant elle.
+      colleAuTitre: (() => {
+        const mauvais = [];
+        document.querySelectorAll(".wm-annonce__titre").forEach((h) => {
+          const s = h.nextElementSibling;
+          if (s === null) return;
+          if (!s.matches(".wm-zonerp, .wm-lieu")) return;
+          const e = Math.round(
+            s.getBoundingClientRect().top - h.getBoundingClientRect().bottom,
+          );
+          if (e < 8) mauvais.push((h.textContent ?? "").trim().slice(0, 24) + " " + e);
+        });
+        return mauvais;
+      })(),
       sansFond: [...document.querySelectorAll(".wm-lieu, .wm-zonerp")]
         .filter((x) => {
           const f = getComputedStyle(x).backgroundColor;
@@ -161,12 +180,21 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
     vu.zoneSurUneLigne === true,
     `${vu.zoneSurUneLigne}`,
   );
+  dire(
+    "le premier bloc ne colle pas au trait du titre",
+    vu.colleAuTitre.length === 0,
+    vu.colleAuTitre.join(" | "),
+  );
   dire("chaque entrée est une carte posée", vu.sansFond === 0,
     `${vu.sansFond} sans fond`);
   dire("chaque bouton Entrer dit où il mène", vu.entrersSansNom === 0,
     `${vu.entrersSansNom} muets`);
   dire("rien ne déborde de la colonne", !vu.deborde);
-  dire("un seul passage attend son texte", vu.aReecrire === 1, `${vu.aReecrire}`);
+  //  PLUS AUCUN PASSAGE À RÉÉCRIRE depuis le 9 décembre : le dernier
+  //  était la description du Mont Bataille, qui vient maintenant de son
+  //  forum comme celle des dix-sept zones. Ce test reste pour attraper
+  //  l'inverse — un ⟨…⟩ qui réapparaîtrait sans qu'on le voie.
+  dire("plus aucun passage n'attend son texte", vu.aReecrire === 0, `${vu.aReecrire}`);
 
   //  ── ON EN OUVRE UNE ───────────────────────────────────────────
   await p.click(".wm-lieu__plie > summary");
@@ -243,6 +271,37 @@ console.log("\n── les villes : tags et infobulles ──");
         const b = document.querySelector(".wm-zonerp__bulle");
         return b !== null && getComputedStyle(b).visibility === "hidden";
       })(),
+      //  ── RIEN NE LA ROGNE ──────────────────────────────────────
+      //
+      //  « En passant ma souris sur la Station Service, le forum
+      //  Arène Feu, son infobulle est cachée. » — 9 décembre. Mesuré
+      //  sur t1032 : `.wm-annonce` portait `overflow: hidden` pour que
+      //  son bandeau suive l'arrondi, et la bulle de la DERNIÈRE carte
+      //  dépassait de 91px sous elle. Coupée net.
+      //
+      //  CE TEST REGARDE LES ANCÊTRES, pas les coordonnées. Mesurer la
+      //  bulle ne l'aurait pas vu : elle était à la bonne place, c'est
+      //  ce qui est au-dessus d'elle qui la cachait. Et il regarde
+      //  TOUTES les bulles, parce que seule la dernière de chaque
+      //  section a le problème.
+      bullesRognees: (() => {
+        let n = 0;
+        document.querySelectorAll(".wm-zonerp__bulle").forEach((b) => {
+          let p = b.parentElement;
+          while (p !== null && p !== document.body) {
+            const s = getComputedStyle(p);
+            if (
+              s.overflow !== "visible" || s.overflowX !== "visible" ||
+              s.overflowY !== "visible"
+            ) {
+              n += 1;
+              break;
+            }
+            p = p.parentElement;
+          }
+        });
+        return n;
+      })(),
       //  ── ET ELLE NE DÉBORDE PAS ────────────────────────────────
       //  Mesurée sur TOUTES les bulles, rendues visibles le temps du
       //  test : c'est la dernière d'une rangée qui sortirait du
@@ -293,6 +352,8 @@ console.log("\n── les villes : tags et infobulles ──");
     vu.tailles.ville > vu.tailles.forum && vu.tailles.forum >= vu.tailles.lieu,
     `${vu.tailles.ville} / ${vu.tailles.forum} / ${vu.tailles.lieu}`);
   dire("la bulle est cachée au départ", vu.bulleCachee === true);
+  dire("aucune bulle n'est rognée par un ancêtre", vu.bullesRognees === 0,
+    `${vu.bullesRognees} rognées`);
   dire("aucune bulle ne déborde de sa carte", vu.bulleDeborde === 0,
     `${vu.bulleDeborde} débordent`);
   dire("et toutes s'ouvrent au clavier", vu.bullesSansFocus === 0,

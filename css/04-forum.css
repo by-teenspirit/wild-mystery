@@ -560,77 +560,54 @@
   }
 }
 
-/* ── 9 · l'état d'un sujet, en rond ───────────────────────────────── */
+/* ── 9 · l'état d'un sujet : l'image du panneau ───────────────────── */
 
-/*  ── POURQUOI UN ROND ET PAS L'ICÔNE DE FORUMACTIF ────────────────
+/*  ── ON NE DESSINE PLUS L'ÉTAT, ON MONTRE SON IMAGE ───────────────
 
-    La maquette remplace les dix icônes de dossier par trois ronds, et
-    le dit elle-même en légende : « ces trois états sont natifs ». On
-    ne redessine donc rien en JavaScript — `module-zone.ts` se contente
-    de LIRE l'adresse de l'icône, parce qu'elle est en style en ligne
-    et qu'aucun sélecteur ne l'atteint, et d'écrire `data-wm-etat`.
-    Tout ce qui suit est du CSS.
+    « Je pense que tu as recodé la pastille "pas de nouveau message"
+    parce que tu ne l'avais pas. Il faut enlever ça et affiche la
+    bonne image. […] je vois encore les pastilles bleues codées »
+    — 9 décembre.
 
-    L'icône elle-même part : elle est posée en `background-image` sur
-    le `<dl>` par le gabarit, et le rond prend sa place exacte. */
-#modernbb ul.topics li.row[data-wm-etat] dl.icon {
+    C'était vrai : trois ronds en CSS, un ● bleu pour « neuf », un ○
+    pour « lu », un ✕ pour « verrouillé », posés en `::before` sur le
+    `<dl>`. Je les avais dessinés d'après la légende de la maquette
+    (« ces trois états sont natifs ») au lieu de les prendre où ils
+    sont : dans Général → Images et couleurs. Les siens sont les
+    bons — ils portent son logo, les miens une pastille de teinte.
+
+    Ce qui reste : `module-zone.ts` lit l'adresse de l'icône et écrit
+    `data-wm-etat` (la ligne lue s'éteint un peu, §… plus bas), et
+    `module-categories.ts` la ressort du style en ligne et la pose en
+    `<img>` dans `.wm-pastille` — exactement comme à l'index. Le CSS
+    ne fait plus que lui donner sa place et son filet. */
+#modernbb ul.topics li.row dl.icon {
   position: relative;
-  background-image: none;
 }
 
-/*  Le rond d'icône posé par `module-categories.ts` fait doublon avec le
-    nôtre dès qu'une ligne a son état : deux ronds côte à côte, l'un
-    avec l'image de dossier, l'autre avec le glyphe. On garde le
-    nôtre — c'est lui que la maquette dessine. */
-#modernbb ul.topics li.row[data-wm-etat] dl.icon > .wm-pastille {
-  display: none;
-}
-
-#modernbb ul.topics li.row[data-wm-etat] dl.icon::before {
+/*  LA COLONNE DE GAUCHE EST À ZÉRO sur une page de forum (§ 15.1) :
+    l'image vit dans le rembourrage, en absolu, comme le rond avant
+    elle. Elle se centre sur la CELLULE D'IDENTITÉ et pas sur la
+    ligne, qui est étirée par le dernier message et son avatar. */
+#modernbb ul.topics li.row .wm-pastille {
   position: absolute;
-  /*  32 ET PAS 14. « L'icône doit bien être en face du sujet », 27
-      octobre : le rond était 18 px trop haut, mesuré au harnais, et il
-      pointait le vide au-dessus du titre. Les 14 px dataient d'une
-      ligne plus courte ; depuis, le dernier message et son avatar rond
-      l'ont étirée, et l'identité s'aligne en haut de sa cellule.
-      Puis 24, puis 17 — et à chaque fois il fallait y revenir, parce
-      qu'une valeur en dur suit la hauteur de la ligne, qui a changé
-      trois fois en deux jours. On arrête : le rond se centre sur la
-      CELLULE D'IDENTITÉ, celle qui porte l'étiquette, le titre et
-      l'auteur. Il reste en face d'elle quoi qu'elle contienne, et le
-      harnais compare les deux centres à six pixels près. */
   top: 50%;
-  transform: translateY(-50%);
   left: var(--wm-espace-6, 6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: var(--wm-graisse-gras, 700);
-  line-height: 1;
-}
-
-#modernbb ul.topics li.row[data-wm-etat="neuf"] dl.icon::before {
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
-  content: "●";
-}
-
-#modernbb ul.topics li.row[data-wm-etat="lu"] dl.icon::before {
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-texte-pale, #69564c);
-  content: "○";
-}
-
-#modernbb ul.topics li.row[data-wm-etat="verrouille"] dl.icon::before {
+  box-sizing: border-box;
+  width: 42px;
+  height: 42px;
+  padding: 4px;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-texte-doux, #6e5749);
-  content: "✕";
+  border-radius: 999px;
+  line-height: 0;
+  transform: translateY(-50%);
+}
+
+#modernbb ul.topics li.row .wm-pastille img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* ── 10 · les étiquettes d'un titre de sujet ──────────────────────── */
@@ -1134,7 +1111,8 @@
     le bloc titre + auteur une quarantaine, l'un est bien en face de
     l'autre. On ne touche pas aux autres cellules — les chiffres et le
     dernier message gardent leur centrage, qui leur va. */
-#modernbb .wm-forum ul.topics li.row .wm-pastille,
+/*  La pastille n'est plus dans la grille depuis le 9 décembre : elle
+    est en absolu dans le rembourrage, § 9. Seule l'identité reste. */
 #modernbb .wm-forum ul.topics li.row dd.dterm {
   align-self: start;
 }
@@ -1455,7 +1433,7 @@
   margin-left: 0;
 }
 
-#modernbb .wm-forum ul.topics li.row[data-wm-etat] dl.icon::before {
+#modernbb .wm-forum ul.topics li.row .wm-pastille {
   left: 18px;
 }
 
