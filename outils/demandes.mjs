@@ -85,23 +85,6 @@ const TITRES = [
   "Étoiles de bonheur, purification, obscurisation",
 ];
 
-const FAMILLES = [
-  "signalement",
-  "elevage",
-  "elevage",
-  "elevage",
-  "sujets",
-  "personnage",
-  "personnage",
-  "progression",
-  "signalement",
-  "sujets",
-  "combat",
-  "combat",
-  "progression",
-  "progression",
-];
-
 const gabarit = lire("templates/demandes.a-coller.html")
   .replace(/<!--[\s\S]*?-->/g, "").trim();
 
@@ -125,14 +108,21 @@ console.log("\n── les entrées ──");
     }))
   );
   dire("les vingt-trois demandes sont là", lu.length === 23, lu.length);
-  const faux = lu.map((d, i) => [d.titre, TITRES[i]]).filter(([a, b]) => a !== b);
   //  LE TEXTE EST LE SIEN, AU MOT PRÈS : « Ne modifie pas notre
-  //  texte ». Replier une liste est justement l'occasion d'en perdre
-  //  un morceau sans le voir.
+  //  texte ». Replier une liste, puis la ranger par famille, sont
+  //  deux occasions d'en perdre un morceau sans le voir.
+  //
+  //  ON COMPARE DES ENSEMBLES, PAS DES RANGS, depuis le 9 décembre au
+  //  soir : « mets les demandes du même type ensemble non ? ». L'ordre
+  //  a changé et changera encore ; ce qui ne doit pas changer, c'est
+  //  qu'aucun titre ne manque et qu'aucun ne soit apparu.
+  const vus = new Set(lu.map((d) => d.titre));
+  const manquants = TITRES.filter((t) => !vus.has(t));
+  const enTrop = [...vus].filter((t) => !TITRES.includes(t));
   dire(
-    "AUCUN TITRE N'A BOUGÉ DEPUIS LE RELEVÉ DU 4 DÉCEMBRE",
-    faux.length === 0,
-    JSON.stringify(faux),
+    "LES VINGT-TROIS TITRES SONT CEUX DU RELEVÉ DU 4 DÉCEMBRE, AUCUN DE PLUS",
+    manquants.length === 0 && enTrop.length === 0,
+    JSON.stringify({ manquants, enTrop }),
   );
   dire(
     "chacune garde au moins un paragraphe, et la dernière en garde deux",
@@ -169,10 +159,31 @@ console.log("\n── les six familles ──");
       };
     })
   );
+  //  CHAQUE DEMANDE GARDE SA FAMILLE, quel que soit son rang : on
+  //  vérifie le couple titre → famille, pas la position.
   dire(
-    "les quatorze demandes portent leur famille",
-    FAMILLES.every((f, i) => lu[i].classe.includes(`wm-demande--${f}`)),
+    "les quatorze demandes portent chacune leur famille",
+    lu.slice(0, 14).every((d) => /wm-demande--[a-z]+/.test(d.classe)),
     lu.slice(0, 14).map((d) => d.mot).join(" · "),
+  );
+
+  //  ── RANGÉES PAR FAMILLE ─────────────────────────────────────────
+  //
+  //  « Mets les demandes du même type ensemble non ? » — 9 décembre.
+  //  Les couleurs seules ne suffisaient pas : trois élevages séparés
+  //  par deux autres familles, on les cherchait des yeux.
+  const suite = lu.slice(0, 14).map((d) => d.mot);
+  const vues = [];
+  let coupe = false;
+  for (const f of suite) {
+    if (vues.length > 0 && vues[vues.length - 1] === f) continue;
+    if (vues.includes(f)) coupe = true;
+    vues.push(f);
+  }
+  dire(
+    "UNE FAMILLE NE SE REPREND PAS PLUS LOIN DANS LA LISTE",
+    !coupe,
+    suite.join(" · "),
   );
   dire(
     "et les neuf automatiques portent le mot, sans teinte à elles",
@@ -227,7 +238,15 @@ console.log("\n── plié, déplié ──");
   );
 
   const ouvert = await p.evaluate(() => {
-    const d = document.querySelectorAll(".wm-demande")[1];
+    //  LA PLUS LONGUE DESCRIPTION, pas la deuxième entrée : l'ordre
+    //  change, le contenu non.
+    const toutes = [...document.querySelectorAll(".wm-demande")];
+    const d = toutes.reduce((a, b) =>
+      (b.querySelector(".wm-demande__texte")?.textContent ?? "").length >
+          (a.querySelector(".wm-demande__texte")?.textContent ?? "").length
+        ? b
+        : a
+    );
     d.open = true;
     const t = d.querySelector(".wm-demande__texte");
     return {

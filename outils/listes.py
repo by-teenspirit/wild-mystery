@@ -529,17 +529,38 @@ def pensions():
     #  ET ELLE PORTE UN TAG « Pension », demandé le 8 : sans lui, la
     #  seule carte sans marque était celle du staff, et on la lisait
     #  comme une carte incomplète.
+    #  DEUX SECTIONS, PAS UNE SEULE GRILLE — 9 décembre : « il faut une
+    #  distinction entre la pension d'Aulne et les autres, celle des
+    #  joueurs ».
+    #
+    #  Le 7, la demande était l'inverse : qu'Aulne soit la première
+    #  carte de la grille plutôt qu'une section à part. Ce qui a changé
+    #  entre les deux, c'est que la carte a gagné ses conditions : une
+    #  pension commune et une pension de joueur ne s'ouvrent pas aux
+    #  mêmes règles, et côte à côte sans rien les séparer, on lit les
+    #  conditions d'Aulne comme celles de tout le monde.
     des_joueurs = lire("pensions.json").get("pensions", [])
     w('<div class="wm-annonce">')
     w('  <h2 class="wm-annonce__titre">'
-      '<span class="wm-annonce__soustitre">Où déposer</span>'
-      "Les pensions</h2>")
+      '<span class="wm-annonce__soustitre">Tenue par le staff</span>'
+      "La pension commune</h2>")
     w('  <div class="wm-pensions">')
     w(bloc_de_pension(AULNE))
-    for p in des_joueurs:
-        w(bloc_de_pension(p))
     w("  </div>")
-    if not des_joueurs:
+    w("</div>")
+
+    w('<div class="wm-annonce">')
+    w('  <h2 class="wm-annonce__titre">'
+      '<span class="wm-annonce__soustitre">Tenues par les joueurs</span>'
+      "Les autres pensions</h2>")
+    if des_joueurs:
+        w('  <div class="wm-pensions">')
+        for p in des_joueurs:
+            w(bloc_de_pension(p))
+        w("  </div>")
+    else:
+        #  CE PASSAGE EST LE SIEN À ÉCRIRE, et il disparaîtra tout seul
+        #  le jour où une pension de joueur existera.
         w('  <p class="wm-annonce__texte">⟨aucune pension de joueur '
           "n'existe encore. Quand il y en aura, chacune prendra un bloc "
           "ici : le nom, une phrase, et le lien vers son sujet.⟩</p>")

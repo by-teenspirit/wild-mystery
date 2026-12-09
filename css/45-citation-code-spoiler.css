@@ -1,0 +1,290 @@
+/* ══════════════════════════════════════════════════════════════════
+   45 · LA CITATION, LE CODE, LE SPOILER ET LE CACHÉ
+   ══════════════════════════════════════════════════════════════════
+
+   « Améliore la codebox et rend joli la quote, le hide, le code, et
+   le spoiler. » — 9 décembre 2026.
+
+   ── CE QUI MANQUAIT, ET POURQUOI ÇA A DURÉ ───────────────────────
+
+   La feuille 05 le dit depuis le premier jour : « La citation, le
+   spoiler et le code n'ont pas pu être relevés : aucun message du
+   forum n'en contient aujourd'hui. Les règles qui les concerneraient
+   ne sont pas écrites — on ne dessine pas à l'aveugle un bloc dont on
+   ne connaît pas le balisage. »
+
+   Le balisage a été relevé le 9 décembre, **par la prévisualisation
+   d'une réponse** : on tape les quatre BBCode, on clique
+   « Prévisualiser », Forumactif rend le vrai HTML, et rien n'est
+   posté. C'est la façon d'obtenir le DOM d'un bloc qui n'existe
+   encore nulle part sur le forum.
+
+   ── LE BALISAGE, EXACTEMENT ──────────────────────────────────────
+
+       blockquote > div > cite            « X a écrit: », puis le texte
+       dl.codebox > dt > dd > code        dt porte « Code: » + .selectCode
+       dl.codebox.spoiler > dt.spoiler_title + dd > div.spoiler_content
+       dl.codebox.hidecode > dt (vide) + dd
+
+   LES QUATRE PARTAGENT `dl.codebox`, et c'est le piège : une règle
+   écrite pour le code attrape le spoiler et le caché. Chaque bloc est
+   donc visé par ce qui le distingue, et le code par `:not()`.
+
+   ── CE QU'ILS DEVIENNENT ─────────────────────────────────────────
+
+   Quatre objets de la même famille que le reste de la page — fond de
+   surface, filet fin, coins arrondis — distingués par leur en-tête :
+   la citation nomme son auteur, le code dit « Code », le spoiler se
+   plie, le caché s'annonce comme réservé.
+
+   PAS DE FILET À GAUCHE, nulle part : « ne mets pas un border à
+   gauche. Ne mets ça nulle part, ce n'est pas beau » (27 novembre).
+   La citation s'en passe donc, alors que c'est le dessin par défaut
+   partout ailleurs.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · LE TRONC COMMUN ──────────────────────────────────────────── */
+
+/*  ModernBB peint ces quatre blocs en gris en dur, dans les deux
+    thèmes — même piège que les messages (§ 05.1). On reprend la
+    surface, donc on reprend aussi le texte qui est dessus. */
+#modernbb .content blockquote,
+#modernbb .content dl.codebox {
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: var(--wm-espace-16, 16px) 0;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  L'EN-TÊTE EST LE MÊME POUR LES QUATRE : une bande de sable, un
+    surtitre en petites capitales espacées. C'est l'étiquette des
+    annonces et des zones RP, au même endroit de l'œil. */
+#modernbb .content dl.codebox > dt,
+#modernbb .content blockquote cite {
+  display: flex;
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  margin: 0;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-style: normal;
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-8, 8px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+#modernbb .content dl.codebox > dd {
+  padding: var(--wm-espace-12, 12px);
+  margin: 0;
+}
+
+/* ── 2 · LA CITATION ──────────────────────────────────────────────── */
+
+/*  `cite` EST UN ÉLÉMENT EN LIGNE par défaut, et Forumactif le pose
+    dans un `div` avec le texte cité juste après, sans conteneur. Le
+    passer en `flex` le sort du flux de la phrase et en fait la bande
+    d'en-tête ; le `<br>` qui le suit devient inutile mais inoffensif. */
+#modernbb .content blockquote > div {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .content blockquote cite {
+  order: -1;
+  margin: calc(-1 * var(--wm-espace-12, 12px)) calc(-1 * var(--wm-espace-12, 12px))
+    var(--wm-espace-12, 12px);
+}
+
+#modernbb .content blockquote > div {
+  padding: var(--wm-espace-12, 12px);
+}
+
+/*  LE `<br>` QUI SUIT L'AUTEUR LAISSE UN TROU. Forumactif écrit
+    `<cite>…</cite><br>` puis le texte : la bande passée en tête, ce
+    retour tombe entre elle et la première phrase et ouvre quarante
+    pixels de vide — mesuré au banc le 9 décembre. Il ne sert plus à
+    rien une fois le `cite` sorti du fil de la phrase. */
+#modernbb .content blockquote > div > cite + br {
+  display: none;
+}
+
+/*  LE GUILLEMET EST DANS LA BANDE, pas en fond : en filigrane derrière
+    le texte, il traversait les lettres sur les citations courtes. */
+#modernbb .content blockquote cite::before {
+  color: var(--wm-accent-primaire, #275e7a);
+  content: "“";
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 18px;
+  line-height: 0.6;
+}
+
+/*  UNE CITATION DANS UNE CITATION recule d'un cran et perd sa marge
+    extérieure : trois niveaux empilés sinon, chacun avec ses 16 px,
+    repoussent le texte au tiers de la largeur. */
+#modernbb .content blockquote blockquote {
+  margin: var(--wm-espace-8, 8px) 0 0;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/* ── 3 · LE CODE ──────────────────────────────────────────────────── */
+
+/*  `:not(.spoiler):not(.hidecode)` — LES QUATRE PARTAGENT `.codebox`.
+    Sans ce filtre, le spoiler et le caché héritent de la police
+    mono et du fond du code, et leur texte courant devient illisible. */
+#modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
+  overflow: auto;
+  max-height: 420px;
+  padding: 0;
+  /*  `surface` ET PAS `page` : en thème clair, `--wm-fond-page` vaut
+      #eecfb5 — plus SOMBRE que la carte, pas plus clair. Le bloc de
+      code ressortait en brun sur un cadre crème, l'inverse de ce
+      qu'on attend d'une zone de contenu. */
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
+  display: block;
+  padding: var(--wm-espace-12, 12px);
+  color: var(--wm-texte-corps, #4e3b30);
+  /*  EN DUR, ET C'EST VOULU : la charte n'a pas de jeton de police
+      mono — elle n'en avait jamais eu l'usage avant ce bloc. */
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+  tab-size: 2;
+  white-space: pre;
+}
+
+/*  ── « TOUT SÉLECTIONNER » DEVIENT UN BOUTON ─────────────────────
+
+    Forumactif glisse un `span.selectCode` dans le `dt`, derrière le
+    mot « Code: », collé à lui — « Code:CATCH IT ! » en un seul bloc,
+    relevé le 9 décembre. C'est un lien utile : il sélectionne tout le
+    code d'un clic. Il part donc à droite, avec l'air d'un bouton.
+
+    `margin-left: auto` ET PAS `justify-content: space-between` : la
+    bande porte parfois un troisième élément, et c'est le `span` qu'on
+    veut pousser, pas l'espace qu'on veut répartir. */
+#modernbb .content dl.codebox > dt .selectCode {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  margin-left: auto;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-size: var(--wm-taille-etiquette, 10px);
+  text-transform: none;
+}
+
+#modernbb .content dl.codebox > dt .selectCode:hover {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .content dl.codebox > dt .selectCode a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ── 4 · LE SPOILER ───────────────────────────────────────────────── */
+
+/*  LA LIGNE SE CLIQUE, ET ELLE LE DIT. Forumactif ne pose qu'un
+    `cursor: pointer` en style en ligne ; rien ne signale que quelque
+    chose se trouve derrière. On lui donne la même flèche que les
+    demandes de t995 — même geste, même page. */
+#modernbb .content dl.codebox.spoiler > dt.spoiler_title {
+  cursor: pointer;
+}
+
+#modernbb .content dl.codebox.spoiler > dt.spoiler_title::after {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  content: "▸";
+  transition: transform 0.15s ease;
+}
+
+/*  ── LA FLÈCHE TOURNE QUAND C'EST OUVERT, SI ON PEUT LE SAVOIR ───
+
+    Le pli est fait par le script de Forumactif, qui bascule un
+    `display` en style en ligne. On ne sait pas d'avance s'il le pose
+    sur le `dd` ou sur `.spoiler_content` — le clic n'a rien changé
+    dans la prévisualisation, où le script n'est pas branché. Les deux
+    sont donc visés.
+
+    SI AUCUN NE CORRESPOND, LA FLÈCHE RESTE IMMOBILE et rien d'autre
+    ne casse : c'est une règle en plus, pas une règle dont le reste
+    dépend. */
+#modernbb .content dl.codebox.spoiler:has(> dd[style*="block"])
+  > dt.spoiler_title::after,
+#modernbb .content dl.codebox.spoiler:has(.spoiler_content[style*="block"])
+  > dt.spoiler_title::after {
+  transform: rotate(90deg);
+}
+
+#modernbb .content dl.codebox.spoiler .spoiler_content {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .content dl.codebox.spoiler > dt.spoiler_title::after {
+    transition: none;
+  }
+}
+
+/* ── 5 · LE CACHÉ ─────────────────────────────────────────────────── */
+
+/*  SON EN-TÊTE EST VIDE. Relevé le 9 décembre : le `dt` du
+    `.hidecode` ne contient rien du tout — Forumactif met le message
+    (« il faut avoir posté pour voir ») dans le `dd`, ou le contenu
+    lui-même si on y a droit.
+
+    Une bande vide de huit pixels de haut au-dessus d'un bloc ne veut
+    rien dire. On lui écrit son étiquette. */
+#modernbb .content dl.codebox.hidecode > dt:empty::before {
+  content: "Réservé";
+}
+
+#modernbb .content dl.codebox.hidecode > dt {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .content dl.codebox.hidecode > dd {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+/* ── 6 · À L'ÉTROIT ───────────────────────────────────────────────── */
+
+/*  LE CODE NE PLIE PAS — c'est tout l'intérêt d'un bloc de code — donc
+    il défile. Mais il ne doit pas élargir la page pour autant : la
+    boîte garde sa largeur, et le débordement reste à l'intérieur. */
+@media (max-width: 640px) {
+  #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
+    max-height: 300px;
+  }
+
+  #modernbb .content blockquote,
+  #modernbb .content dl.codebox {
+    max-width: 100%;
+  }
+}
