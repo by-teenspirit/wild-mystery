@@ -1110,13 +1110,39 @@
   inset: 0;
 }
 
+/*  ── LE BOUT DROIT DU VOILE PASSE DE 28 % À 55 % ───────────────────
+
+    À 28 %, c'est presque la photo nue. Mesuré le 9 décembre sur les
+    trois photos de zone du dépôt, avec un nom long :
+
+        Canyon Lekro       2,71   ← sous les 4,5 exigés
+        Forêt Marécageuse  4,55   ← d'un cheveu
+        Océan Mystérieux   6,02   ← parce que sa photo est claire
+
+    La règle tenait par chance, photo par photo, et la prochaine photo
+    sombre la faisait tomber.
+
+    Et le nom VA JUSQUE-LÀ : `.wm-carte__entree-nom` est `flex: 1 1
+    auto` avec `text-overflow: ellipsis`, donc sa boîte occupe toute la
+    colonne et un nom long s'écrit jusqu'au bord avant d'être coupé.
+
+    À 55 % : **5,99 · 8,89 · 7,76**. Le dégradé garde sa forme — 94 % à
+    gauche, 80 % au milieu — et seul son bout droit s'épaissit, donc la
+    photo se voit toujours là où elle se voyait.
+
+    POURQUOI LE HARNAIS NE L'AVAIT PAS DIT : `outils/carte.mjs` ne
+    mesure qu'une tuile, celle du forum 9 — Forêt Marécageuse, celle
+    qui passait d'un cheveu. Et il échantillonnait en pleine ligne de
+    texte, donc il lisait l'encre au lieu du fond. Les deux sont
+    corrigés ; les autres tuiles, elles, ne sont toujours pas
+    mesurées. */
 #modernbb .wm-carte__entree-fond::after {
   position: absolute;
   background: linear-gradient(
     to right,
     color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 94%, transparent) 0%,
     color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 80%, transparent) 50%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 28%, transparent) 100%
+    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 55%, transparent) 100%
   );
   content: "";
   inset: 0;

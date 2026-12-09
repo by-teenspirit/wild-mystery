@@ -1145,15 +1145,78 @@ dire(
 const lisibilite = await (async () => {
   const tuile = await p.$('.wm-carte__entree[data-wm-forum="9"]');
   if (tuile === null) return null;
+  const NOM = '.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-nom';
+  const couleurDuNom = await p.evaluate(
+    (s) => getComputedStyle(document.querySelector(s)).color,
+    NOM,
+  );
+
+  //  ── ON CACHE LE NOM AVANT DE PHOTOGRAPHIER SON FOND ───────────────
+  //
+  //  Sans ça, cet essai mesurait L'ENCRE CONTRE ELLE-MÊME.
+  //
+  //  Il échantillonnait à 30 % de la hauteur de la tuile, c'est-à-dire
+  //  en plein dans la ligne du nom. Tomber entre deux glyphes ou sur un
+  //  trait ne dépend que du rendu des lettres — et ça change d'une
+  //  machine à l'autre. Chez moi, entre deux lettres : 8,01, vert.
+  //  Au premier passage du CI où ce harnais a pu démarrer, sur un
+  //  trait : **rapport 1,04**, encre contre encre.
+  //
+  //  Un essai dont le résultat dépend de l'endroit où tombe un pixel
+  //  dans une lettre ne mesure pas le contraste du texte : il mesure
+  //  un hasard.
+  //
+  //  `visibility: hidden` et pas `display: none` : la boîte reste en
+  //  place, donc on photographie exactement le fond que le nom
+  //  recouvre. Et on relève sa hauteur réelle plutôt que 30 % de la
+  //  tuile — le nom n'est pas forcément là.
+  //  ET ON ÉCHANTILLONNE DANS LA BOÎTE DU NOM, pas sur la largeur de
+  //  la tuile. Les trois points étaient à 8, 40 et 72 % de la TUILE :
+  //  « Canyon Lekro » s'arrête vers 40 %, donc le troisième point
+  //  mesurait un endroit où il n'y a pas de texte — là où le voile
+  //  s'éclaircit exprès, et où un défaut ne gêne personne. Le même
+  //  défaut que la hauteur, dans l'autre sens.
+  //
+  //  La boîte du nom suit son texte : le jour où une zone porte un nom
+  //  long, la mesure va la chercher toute seule.
+  const boiteDuNom = await p.evaluate((s) => {
+    const n = document.querySelector(s);
+    n.style.visibility = "hidden";
+    const t = n.closest(".wm-carte__entree").getBoundingClientRect();
+    const b = n.getBoundingClientRect();
+    return {
+      haut: (b.top + b.height / 2 - t.top) / t.height,
+      gauche: (b.left - t.left) / t.width,
+      large: b.width / t.width,
+    };
+  }, NOM);
   const png = await tuile.screenshot();
   const base64 = btoa(String.fromCharCode(...png));
-  const couleurDuNom = await p.evaluate(() =>
-    getComputedStyle(
-      document.querySelector('.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-nom'),
-    ).color
-  );
-  return await p.evaluate(
-    async ([b64, couleur]) => {
+  await p.evaluate((s) => {
+    document.querySelector(s).style.visibility = "";
+  }, NOM);
+
+  //  ── ET ON VÉRIFIE QUE LA PHOTO EST BIEN LÀ ────────────────────────
+  //
+  //  Sans elle, le voile se pose sur un fond pâle et la mesure passe
+  //  toujours : elle ne dit plus rien sans le dire. Un contrôle qui ne
+  //  mesure rien ne doit pas ressembler à un contrôle qui passe, donc
+  //  le harnais l'annonce en clair quand c'est le cas.
+  const photoChargee = await p.evaluate(async (s) => {
+    const url = getComputedStyle(document.querySelector(s))
+      .backgroundImage.match(/url\("?([^")]+)"?\)/)?.[1];
+    if (url === undefined) return false;
+    try {
+      const i = new Image();
+      i.src = url;
+      await i.decode();
+      return i.naturalWidth > 0;
+    } catch {
+      return false;
+    }
+  }, '.wm-carte__entree[data-wm-forum="9"] .wm-carte__entree-fond');
+  const mesure = await p.evaluate(
+    async ([b64, couleur, boite]) => {
       const img = new Image();
       img.src = "data:image/png;base64," + b64;
       await img.decode();
@@ -1176,9 +1239,13 @@ const lisibilite = await (async () => {
       //  TROIS POINTS SUR LA LARGEUR : le nom commence à gauche, mais
       //  un nom long va vers la droite, là où le voile s'éclaircit.
       //  C'est le pire des trois qui décide.
-      const y = Math.round(img.height * 0.3);
-      const points = [0.08, 0.4, 0.72].map((part) => {
-        const x = Math.round(img.width * part);
+      //
+      //  La hauteur et la largeur sont RELEVÉES sur le nom, pas
+      //  écrites à la main : c'est la ligne qu'il occupe, donc le fond
+      //  qui compte.
+      const y = Math.round(img.height * boite.haut);
+      const points = [0.08, 0.5, 0.92].map((part) => {
+        const x = Math.round(img.width * (boite.gauche + boite.large * part));
         const d = ctx.getImageData(x, y, 1, 1).data;
         return {
           x: part,
@@ -1188,9 +1255,16 @@ const lisibilite = await (async () => {
       });
       return { encre, points, pire: Math.min(...points.map((q) => q.rapport)) };
     },
-    [base64, couleurDuNom],
+    [base64, couleurDuNom, boiteDuNom],
   );
+  return { ...mesure, photoChargee };
 })();
+if (lisibilite !== null && lisibilite.photoChargee !== true) {
+  console.log(
+    "  ⚠  LA PHOTO DE LA ZONE NE S'EST PAS CHARGÉE — sans elle, le voile " +
+      "se pose sur un fond pâle et cette mesure ne vaut rien.",
+  );
+}
 dire(
   "LE NOM TIENT LE 4,5 SUR LA PHOTO, mesuré au pixel et pas supposé",
   lisibilite !== null && lisibilite.pire >= 4.5,

@@ -15786,7 +15786,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
     to right,
     color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 94%, transparent) 0%,
     color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 80%, transparent) 50%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 28%, transparent) 100%
+    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 55%, transparent) 100%
   );
   content: "";
   inset: 0;
