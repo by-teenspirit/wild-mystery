@@ -211,6 +211,30 @@
   --wm-tag-elevage-fond:       #e8eee0;
   --wm-tag-elevage-texte:      #44682c;
 
+  /*  ── LES FAMILLES DE DEMANDES ────────────────────────────────────
+
+      « On devrait mettre une couleur par type de demandes » — 9
+      décembre. Les quatorze demandes de t995 se rangent en six
+      familles, et la couleur dit laquelle sans qu'on lise le titre.
+
+      L'ÉLEVAGE N'A PAS SA PAIRE À LUI : il reprend celle des tags de
+      pension, juste au-dessus. Deux verts voisins pour la même chose
+      apprendraient qu'il y a une différence là où il n'y en a pas.
+
+      LES CINQ AUTRES SONT DES FONDS PÂLES ET DES ENCRES SOMBRES, à
+      4,5 au moins, mesurés comme le reste : une pastille se lit, elle
+      ne fait pas que colorer. */
+  --wm-famille-signalement-fond:   #f6e3dc;
+  --wm-famille-signalement-texte:  #8a3f22;
+  --wm-famille-personnage-fond:    #ece3f1;
+  --wm-famille-personnage-texte:   #5d3a72;
+  --wm-famille-progression-fond:   #f6ecd8;
+  --wm-famille-progression-texte:  #7a5410;
+  --wm-famille-combat-fond:        #f7e0e0;
+  --wm-famille-combat-texte:       #8c2f2f;
+  --wm-famille-sujets-fond:        #e2eceb;
+  --wm-famille-sujets-texte:       #1f5d58;
+
   /*  ── LES SIX GROUPES ─────────────────────────────────────────────
 
       Callista a donné cinq teintes le 9 octobre : Reshiram C9902F,
@@ -418,6 +442,16 @@ body.wm-sombre {
   --wm-tag-pension-texte:      #8fc9e2;
   --wm-tag-elevage-fond:       #343d2e;
   --wm-tag-elevage-texte:      #a9c97f;
+  --wm-famille-signalement-fond:   #3d2721;
+  --wm-famille-signalement-texte:  #e8a186;
+  --wm-famille-personnage-fond:    #332a3d;
+  --wm-famille-personnage-texte:   #c3a4dd;
+  --wm-famille-progression-fond:   #3b3221;
+  --wm-famille-progression-texte:  #d8b872;
+  --wm-famille-combat-fond:        #3d2525;
+  --wm-famille-combat-texte:       #e59a9a;
+  --wm-famille-sujets-fond:        #22383a;
+  --wm-famille-sujets-texte:       #86c9c4;
 
   --wm-groupe-hardi-fond:       #1e2f38;
   --wm-groupe-hardi-texte:      #59a4cf;

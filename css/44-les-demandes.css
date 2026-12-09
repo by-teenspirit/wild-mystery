@@ -1,0 +1,241 @@
+/* ══════════════════════════════════════════════════════════════════
+   44 · LES DEMANDES — la liste pliée de t995
+   ══════════════════════════════════════════════════════════════════
+
+   « Pour les demandes, la liste pliée me plaît. On devrait mettre une
+   couleur par type de demandes + bien montrer qu'il y a une
+   description au clic, au moins avec une flèche ? » — 9 décembre 2026.
+
+   ── POURQUOI PLIER ───────────────────────────────────────────────
+
+   Vingt-trois entrées, chacune avec son paragraphe : déplié, le sujet
+   fait quatre écrans et demi et on ne peut pas le parcourir. Ce que
+   le lecteur vient faire ici, c'est CHERCHER sa demande dans une
+   liste — pas lire vingt-trois descriptions à la suite.
+
+   Plié, les vingt-trois titres tiennent sur un écran et demi. La
+   description est à un clic, et elle reste entière : « ce qui est
+   important, c'est de mettre la description de la demande surtout »
+   — 8 décembre.
+
+   ── LA FLÈCHE, ET PAS SEULEMENT LA COULEUR ───────────────────────
+
+   Une ligne colorée ne dit pas qu'elle s'ouvre. La flèche tourne au
+   clic, et c'est le seul signe qui marche sans couleur, sans souris
+   et sans savoir ce qu'est un `<details>`.
+
+   LE CHEVRON NATIF DE `<summary>` EST RETIRÉ, parce qu'il se place à
+   gauche, avant la pastille, et qu'il n'a pas la même forme d'un
+   navigateur à l'autre. Celui-ci est à droite, au bout de la ligne,
+   là où l'œil arrive après avoir lu le titre.
+
+   ── SANS JAVASCRIPT, TOUT MARCHE ─────────────────────────────────
+
+   `<details>` est natif. Rien de ce qui est écrit ici n'a besoin du
+   paquet : le sujet s'ouvre et se referme même si le JS ne charge
+   pas, et un lecteur d'écran annonce « développé » tout seul. */
+
+#modernbb .wm-demandes {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--wm-espace-12, 12px);
+  gap: var(--wm-espace-6, 6px);
+}
+
+/*  UNE ENTRÉE EST UNE CARTE, pliée ou dépliée. Le fond blanc la
+    détache du sable de l'annonce, comme les zones RP et les
+    questions de la FAQ — même geste, même sujet, même page. */
+#modernbb .wm-demande {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+/*  ── LA LIGNE QUI SE CLIQUE ──────────────────────────────────────
+
+    `list-style: none` ET `::-webkit-details-marker`, les deux : le
+    premier suffit sur tout ce qui est récent, le second reste pour
+    les Safari qui ne l'écoutent pas. Sans ça, le triangle natif
+    s'ajoute AU NÔTRE et la ligne en porte deux. */
+#modernbb .wm-demande__tete {
+  display: flex;
+  align-items: center;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  cursor: pointer;
+  gap: var(--wm-espace-10, 10px);
+  list-style: none;
+}
+
+#modernbb .wm-demande__tete::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-demande__tete:hover {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-demande__tete:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: -2px;
+}
+
+/*  ── LA PASTILLE DE FAMILLE ──────────────────────────────────────
+
+    Six familles, six teintes, et la MÊME LARGEUR pour toutes : les
+    titres s'alignent, et c'est l'alignement qui fait qu'on parcourt
+    une liste au lieu de la lire. */
+#modernbb .wm-demande__famille {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  /*  UNE LARGEUR FIXE, ET PAS UN MINIMUM : avec `min-width`, les
+      pastilles faisaient 86, 91 et 93 px selon le mot, et les titres
+      ne s'alignaient plus — mesuré au harnais. 100 px tiennent le
+      plus long des sept mots, « Signalement ». */
+  flex: 0 0 100px;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-demande--signalement .wm-demande__famille {
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+  color: var(--wm-famille-signalement-texte, #8a3f22);
+}
+
+#modernbb .wm-demande--elevage .wm-demande__famille {
+  background: var(--wm-tag-elevage-fond, #e8eee0);
+  color: var(--wm-tag-elevage-texte, #44682c);
+}
+
+#modernbb .wm-demande--personnage .wm-demande__famille {
+  background: var(--wm-famille-personnage-fond, #ece3f1);
+  color: var(--wm-famille-personnage-texte, #5d3a72);
+}
+
+#modernbb .wm-demande--progression .wm-demande__famille {
+  background: var(--wm-famille-progression-fond, #f6ecd8);
+  color: var(--wm-famille-progression-texte, #7a5410);
+}
+
+#modernbb .wm-demande--combat .wm-demande__famille {
+  background: var(--wm-famille-combat-fond, #f7e0e0);
+  color: var(--wm-famille-combat-texte, #8c2f2f);
+}
+
+#modernbb .wm-demande--sujets .wm-demande__famille {
+  background: var(--wm-famille-sujets-fond, #e2eceb);
+  color: var(--wm-famille-sujets-texte, #1f5d58);
+}
+
+#modernbb .wm-demande__nom {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+/*  LA FLÈCHE TOURNE, ELLE NE CHANGE PAS DE SIGNE : un ▸ qui devient
+    ▾ est deux dessins que l'œil doit comparer ; une flèche qui pivote
+    est un seul objet qui bouge, et le mouvement se voit même du coin
+    de l'œil. */
+#modernbb .wm-demande__fleche {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+
+#modernbb .wm-demande[open] .wm-demande__fleche {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-demande__fleche {
+    transition: none;
+  }
+}
+
+/*  ── CE QU'IL Y A DESSOUS ────────────────────────────────────────
+
+    « Ce qui est important, c'est de mettre la description de la
+    demande surtout » — 8 décembre. Elle est donc entière, dans la
+    largeur, sans colonne ni encadré qui la raccourcisse.
+
+    LE RETRAIT EST CELUI DE LA PASTILLE, 100 + 10 : le texte commence
+    sous le titre et pas sous la couleur, et la liste garde sa
+    gouttière de gauche quand une entrée est ouverte. */
+#modernbb .wm-demande__texte {
+  padding: 0 var(--wm-espace-12, 12px) var(--wm-espace-12, 12px);
+  padding-left: calc(100px + var(--wm-espace-12, 12px) + var(--wm-espace-10, 10px));
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-demande__texte + .wm-demande__texte {
+  padding-top: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-demande__texte strong {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LE SMILEY DE t995 fait 15 px de haut dans son fichier, et ModernBB
+    pose `height: auto` sur les images d'un message : sans ces deux
+    lignes il s'étire à la largeur du paragraphe. */
+#modernbb .wm-demande__texte img {
+  width: auto;
+  height: 15px !important;
+  vertical-align: text-bottom;
+}
+
+/*  ── À L'ÉTROIT ──────────────────────────────────────────────────
+
+    Sous 480 px, la pastille et le titre ne tiennent plus sur la même
+    ligne : 86 px de couleur sur un écran de 360 laissent 200 px au
+    titre, et « Changement de perso / suppression de personnage »
+    passe sur quatre lignes. La pastille monte au-dessus. */
+@media (max-width: 480px) {
+  #modernbb .wm-demande__tete {
+    flex-wrap: wrap;
+  }
+
+  /*  ET LE RETRAIT DE LA DESCRIPTION PART AVEC : sous la pastille
+      montée au-dessus, 122 px de marge gauche ne laisseraient que
+      238 px de texte sur un écran de 360. */
+  #modernbb .wm-demande__texte {
+    padding-left: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .wm-demande__nom {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  #modernbb .wm-demande__fleche {
+    margin-left: auto;
+  }
+}
