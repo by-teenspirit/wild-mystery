@@ -13,7 +13,26 @@
 //  pour un sujet que personne n'a encore créé.
 // ════════════════════════════════════════════════════════════════════
 
-const FICHIER = "carnet.json";
+/*  ── `data/`, ET IL MANQUAIT ─────────────────────────────────────────
+
+    Mesuré le 9 décembre 2026 dans `net._http_response` : la relève
+    rendait 500 toutes les cinq minutes depuis des semaines, toujours
+    la même ligne —
+
+        https://by-teenspirit.github.io/wild-mystery/carnet.json
+        : HTTP 404
+
+    Les six autres lecteurs de ce dossier écrivent `data/<nom>.json` ;
+    celui-ci écrivait `carnet.json`. L'en-tête juste au-dessus disait
+    pourtant « lu dans `data/carnet.json` » depuis le premier jour : le
+    commentaire était juste, le code non.
+
+    CE N'EST PAS UN CARNET QUI NE S'OUVRE PAS, C'EST TOUT QUI S'ARRÊTE.
+    La tâche 10 lève, la relève répond 500, et les neuf autres tâches
+    ne tournent pas : ni les fouilles, ni les analyses de fossile, ni
+    les clôtures. « Ça marche pas » pour la fouille et pour le fossile
+    avait la même cause, à un `data/` près. */
+const FICHIER = "data/carnet.json";
 
 type LecteurDeTexte = (url: string) => Promise<string>;
 

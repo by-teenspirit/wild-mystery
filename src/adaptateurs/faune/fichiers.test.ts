@@ -450,3 +450,47 @@ Deno.test("les vrais fichiers · un tirage réel est reproductible", async () =>
   assertEquals(premier, second);
   assertThrows(() => verifieTable([]));
 });
+
+/* ── TOUS LES CHEMINS SONT SOUS `data/` ──────────────────────────────
+ *
+ *  Le 9 décembre 2026, la relève rendait 500 toutes les cinq minutes
+ *  depuis des semaines :
+ *
+ *      https://by-teenspirit.github.io/wild-mystery/carnet.json
+ *      : HTTP 404
+ *
+ *  `sujet-du-carnet.ts` écrivait `carnet.json` là où les six autres
+ *  écrivent `data/<nom>.json`. La tâche 10 levait, la relève répondait
+ *  500, et les neuf autres tâches ne tournaient pas — ni les fouilles,
+ *  ni les analyses de fossile. Un `data/` manquant arrêtait le jeu.
+ *
+ *  CE TEST LIT LES FICHIERS DU DOSSIER, il ne liste pas les lecteurs à
+ *  la main : un septième adaptateur écrit demain sera vérifié sans que
+ *  personne n'y pense. C'est tout l'intérêt — celui qui a manqué était
+ *  précisément celui qu'on avait oublié de relire. */
+Deno.test("AUCUN LECTEUR NE CHERCHE SON FICHIER AILLEURS QUE SOUS `data/`", async () => {
+  const dossier = new URL(".", import.meta.url);
+  const fautifs: string[] = [];
+  for await (const e of Deno.readDir(dossier)) {
+    if (!e.isFile || !e.name.endsWith(".ts") || e.name.endsWith(".test.ts")) continue;
+    const texte = await Deno.readTextFile(new URL(e.name, dossier));
+    for (const m of texte.matchAll(/^const FICHIER = "([^"]+)";/gm)) {
+      if (!m[1].startsWith("data/")) fautifs.push(`${e.name} → ${m[1]}`);
+    }
+  }
+  assertEquals(fautifs, []);
+});
+
+Deno.test("et il y en a bien un par lecteur de fichier", async () => {
+  //  SI CE COMPTE TOMBE À ZÉRO, le test au-dessus passe sans rien
+  //  vérifier : une expression qui ne correspond plus à rien est
+  //  verte, et c'est le pire des tests.
+  const dossier = new URL(".", import.meta.url);
+  let combien = 0;
+  for await (const e of Deno.readDir(dossier)) {
+    if (!e.isFile || !e.name.endsWith(".ts") || e.name.endsWith(".test.ts")) continue;
+    const texte = await Deno.readTextFile(new URL(e.name, dossier));
+    combien += [...texte.matchAll(/^const FICHIER = "/gm)].length;
+  }
+  assertEquals(combien >= 6, true, `${combien} chemin(s) trouvé(s)`);
+});
