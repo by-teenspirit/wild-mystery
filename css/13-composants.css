@@ -4250,6 +4250,45 @@
   padding: 0 0 var(--wm-espace-16, 16px);
 }
 
+/*  ── CHAQUE QUESTION DANS SON ENCART ─────────────────────────────
+
+    « Un encart blanc pour chaque question » — 9 décembre 2026, pour
+    la FAQ. Le pliable nu est une liste de lignes séparées par des
+    filets : sur le sable d'une annonce, rien ne dit où une question
+    commence et où la précédente s'arrête.
+
+    C'EST UN MODIFICATEUR, PAS UNE CORRECTION DU COMPOSANT. Le
+    pliable sert aussi dans les annexes, où les lignes à filet sont
+    voulues : les blanchir toutes changerait sept pages pour une
+    demande qui en vise une.
+
+    MÊME GESTE QUE LES ZONES RP, LES DEMANDES ET LES PENSIONS : fond
+    de surface, filet fin, coins arrondis. C'est la même page, le
+    lecteur doit y reconnaître le même objet. */
+#modernbb .wm-pliable--encart {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin-top: var(--wm-espace-6, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  LE FILET DU HAUT DU PREMIER REVIENT AU CADRE : sans ça, le
+    `:first-of-type` du composant lui en pose un second. */
+#modernbb .wm-pliable--encart:first-of-type {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin-top: 0;
+}
+
+#modernbb .wm-pliable--encart > .wm-pliable__question {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-pliable--encart > .wm-pliable__reponse {
+  padding: 0 var(--wm-espace-12, 12px) var(--wm-espace-12, 12px);
+}
+
 /*  LE PIÈGE DE SPÉCIFICITÉ, CINQUIÈME PASSAGE. Forumactif sert
 
         #modernbb .postbody .content p { margin: 0 0 16px }

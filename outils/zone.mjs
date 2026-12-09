@@ -1059,14 +1059,19 @@ const deux = await p1.evaluate(() => {
       //  place, en absolu, dans le rembourrage de gauche.
       const p = l.querySelector(".wm-pastille");
       if (p === null) return null;
-      const c = getComputedStyle(p);
-      const g = Math.round(dl.getBoundingClientRect().x);
-      const gauche = parseFloat(c.left);
-      const large = parseFloat(c.width);
+      //  ON MESURE LES BOÎTES, PAS LES DÉCLARATIONS. Le 9 décembre, la
+      //  pastille passait par-dessus le titre et ce test ne voyait
+      //  rien : il calculait `dterm.x - dl.x - left - width` en
+      //  supposant que `left` partait du bord du `<dl>`. Il part du
+      //  PADDING BOX quand le parent est une grille, et les 62 px de
+      //  rembourrage de la § 15.1 n'étaient comptés nulle part.
+      const b = p.getBoundingClientRect();
+      const g = Math.round(l.getBoundingClientRect().x);
+      const gauche = b.x - l.getBoundingClientRect().x;
       return {
         bord: Math.round(gauche),
         contenu: Math.round(
-          l.querySelector("dd.dterm").getBoundingClientRect().x - g - gauche - large,
+          l.querySelector("dd.dterm").getBoundingClientRect().x - b.right,
         ),
         colonnes: getComputedStyle(dl).gridTemplateColumns,
         pad: getComputedStyle(dl).paddingLeft,

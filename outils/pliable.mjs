@@ -81,8 +81,9 @@ function dire(nom, ok, detail = "") {
 async function monter(largeur = 1440) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
-  await p.route("**/*", (r) =>
-    r.fulfill({ contentType: "text/html; charset=utf-8", body: page() })
+  await p.route(
+    "**/*",
+    (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: page() }),
   );
   await p.goto("http://wild-mystery.test/t997-faq-suggestions");
   await p.waitForTimeout(200);
@@ -249,6 +250,43 @@ dire(
   etroit.questions.join(", ") + " px",
 );
 
+// ── CHAQUE QUESTION DANS SON ENCART ─────────────────────────────────
+//
+//  « Un encart blanc pour chaque question » — 9 décembre 2026. Avant,
+//  c'était une liste de lignes séparées par des filets, posée sur le
+//  sable d'une annonce : rien ne disait où une question commençait.
+{
+  const encarts = await p.evaluate(() => {
+    const q = Array.from(document.querySelectorAll(".wm-pliable"));
+    const fondDe = (e) => getComputedStyle(e).backgroundColor;
+    const sable = fondDe(document.querySelector(".wm-annonce") ?? document.body);
+    return {
+      combien: q.length,
+      tousEncartes: q.every((e) => e.classList.contains("wm-pliable--encart")),
+      fonds: [...new Set(q.map(fondDe))],
+      sable,
+      rayons: [...new Set(q.map((e) => getComputedStyle(e).borderRadius))],
+      //  DEUX QUESTIONS NE DOIVENT PAS SE TOUCHER : des encarts collés
+      //  redeviennent la liste à filets qu'on vient de quitter.
+      ecart: q.length < 2 ? null : Math.round(
+        q[1].getBoundingClientRect().top - q[0].getBoundingClientRect().bottom,
+      ),
+    };
+  });
+  dire(
+    "CHAQUE QUESTION EST UN ENCART, ET SON FOND N'EST PAS CELUI DE L'ANNONCE",
+    encarts.tousEncartes && encarts.fonds.length === 1 &&
+      encarts.fonds[0] !== encarts.sable,
+    JSON.stringify(encarts),
+  );
+  dire(
+    "les encarts sont arrondis et ne se touchent pas",
+    encarts.rayons.length === 1 && encarts.rayons[0] !== "0px" &&
+      encarts.ecart !== null && encarts.ecart >= 4,
+    `${encarts.rayons[0]} · ${encarts.ecart} px entre deux`,
+  );
+}
+
 await p.close();
 await nav.close();
 
@@ -258,4 +296,5 @@ if (soucis.length > 0) {
   for (const s of soucis) console.log("  · " + s);
   Deno.exit(1);
 }
+
 console.log("La FAQ se replie, et la réponse colle à sa question.");

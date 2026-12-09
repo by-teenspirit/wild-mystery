@@ -581,7 +581,14 @@
     `module-categories.ts` la ressort du style en ligne et la pose en
     `<img>` dans `.wm-pastille` — exactement comme à l'index. Le CSS
     ne fait plus que lui donner sa place et son filet. */
-#modernbb ul.topics li.row dl.icon {
+/*  LE REPÈRE EST LA LIGNE, PAS LE `<dl>`. Mesuré sur f4 le 9
+    décembre : la pastille se posait à 127 px alors que le titre
+    commence à 119, elle lui passait dessus. La raison est que le
+    `<dl>` est une grille avec 62 px de rembourrage à gauche (§ 15.1),
+    et qu'un enfant absolu d'un conteneur de grille part du PADDING
+    BOX — 47 + 62 + 18 = 127. En prenant la ligne pour repère, les 18
+    px comptent depuis son bord, là où on les lit. */
+#modernbb ul.topics li.row {
   position: relative;
 }
 
@@ -591,6 +598,7 @@
     ligne, qui est étirée par le dernier message et son avatar. */
 #modernbb ul.topics li.row .wm-pastille {
   position: absolute;
+  overflow: hidden;
   top: 50%;
   left: var(--wm-espace-6, 6px);
   box-sizing: border-box;
@@ -603,10 +611,16 @@
   transform: translateY(-50%);
 }
 
+/*  « Les images des forums […] doivent être rondes » — 9 décembre.
+    Le filet du cadre faisait déjà un cercle ; l'image, elle, restait
+    carrée à l'intérieur et ses angles se voyaient dès qu'elle avait
+    un fond plein. Elle porte donc son propre rayon, et le cadre
+    rogne ce qui dépasse. */
 #modernbb ul.topics li.row .wm-pastille img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: 999px;
   object-fit: contain;
 }
 
