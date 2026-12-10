@@ -84,6 +84,24 @@ begin
     raise exception 'mon_sujet est introuvable : la 0104 ne sait pas sur quoi travailler';
   end if;
 
+  --  ── DÉJÀ FAITE ? ALORS ON SORT ─────────────────────────────────
+  --
+  --  Relevé le 10 décembre sur la base de production : `mon_sujet`
+  --  portait déjà `'pseudos', v_pseudos` alors que la table de suivi
+  --  s'arrêtait bien avant. Une base qui a reçu le changement hors du
+  --  chemin normal n'est pas une base qu'on ne reconnaît pas — c'est
+  --  une base où il n'y a plus rien à faire.
+  --
+  --  Toutes les autres migrations se rejouent sans se plaindre, parce
+  --  qu'elles remplacent franchement. Celle-ci réécrit un corps lu en
+  --  base, donc elle doit distinguer trois états et pas deux : à
+  --  faire, DÉJÀ FAITE, et méconnaissable. Le garde-fou en dessous ne
+  --  perd rien de sa force : il ne parle plus que du troisième.
+  if position('''pseudos'', v_pseudos' in v_def) > 0 then
+    raise notice '0104 : mon_sujet porte déjà les pseudos, rien à faire';
+    return;
+  end if;
+
   --  ── 1 · LA VARIABLE ────────────────────────────────────────────
   v_avant := E'  v_sac    jsonb;\n';
   v_apres := E'  v_sac    jsonb;\n  v_pseudos jsonb;\n';
