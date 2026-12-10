@@ -43,19 +43,7 @@
 
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
-
-const CHROME = [
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -221,7 +209,7 @@ function ok(quoi, vrai, detail) {
   }
 }
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1280, height: 1100 } });
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
 await p.route("**/*", (r) => {

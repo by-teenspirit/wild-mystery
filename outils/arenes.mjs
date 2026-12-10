@@ -27,6 +27,7 @@
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -104,9 +105,7 @@ const boutonsDuGroupe = (selecteur) =>
     })
     .filter((x) => x !== null);
 
-const nav = await chromium.launch(
-  Deno.env.get("CHROME") === undefined ? {} : { executablePath: Deno.env.get("CHROME") },
-);
+const nav = await ouvrirChromium(chromium);
 
 // ── 1440 ────────────────────────────────────────────────────────────
 {
@@ -735,14 +734,35 @@ const nav = await chromium.launch(
 //
 //  « Fais-les plus petits pour que les doubles types tiennent sur une
 //  seule ligne » (9 novembre). Le réglage qui le permet est serré :
-//  9 px de texte, point de 8, rembourrage de 4, et quatre pixels de
-//  marge sur la pire paire — Ténèbres + Spectre.
+//  9 px de texte, point de 8, rembourrage de 6.
 //
-//  QUATRE PIXELS NE SURVIVENT PAS À UNE DISTRACTION. Remonter le
-//  texte d'un pixel, rendre deux pixels de rembourrage à une case, et
-//  trois cases se replient sans que rien ne le signale. On mesure
-//  donc la MARGE, pas seulement le repli : savoir qu'il en reste
-//  quatre vaut mieux qu'apprendre qu'il n'en reste plus.
+//  DEUX PIXELS NE SURVIVENT PAS À UNE DISTRACTION. Remonter le texte
+//  d'un pixel, rendre deux pixels de rembourrage à une case, et trois
+//  cases se replient sans que rien ne le signale. On mesure donc la
+//  MARGE, pas seulement le repli : savoir ce qu'il en reste vaut mieux
+//  que d'apprendre qu'il n'en reste plus.
+//
+//  ── LE SEUIL ÉTAIT DE TROIS, ET IL ÉTAIT FAUX ──────────────────────
+//
+//  Il venait d'une mesure à quatre pixels. Cette mesure a été prise
+//  avec Inter, parce que ce harnais renvoyait 404 à Google Fonts et
+//  ne chargeait donc jamais Nunito Sans — le pourquoi est écrit en
+//  tête de `outils/polices.mjs`. Un seuil réglé sur une police
+//  qu'aucun joueur n'a ne garantit rien.
+//
+//  Avec la vraie police, servie depuis le dépôt, la pire paire garde
+//  DEUX pixels. Ce n'est pas un recul : les quarante-neuf paires
+//  tiennent maintenant toutes sur une ligne, alors que deux se
+//  repliaient avant — Nunito Sans est plus étroite qu'Inter, et le
+//  renoncement écrit dans `08-annexes.css` n'avait pas lieu d'être.
+//
+//  ON NE RABOTE PAS LE REMBOURRAGE POUR RETROUVER LE TROIS. Il a été
+//  demandé le 10 novembre — « rajoute un padding sur les tags des
+//  types à droite et à gauche » —, et le perdre pour satisfaire un
+//  nombre tiré d'une mauvaise mesure serait l'inverse du travail. Le
+//  seuil descend donc à la vérité mesurée. Le garde-fou garde tout son
+//  sens : ce qu'il surveille, c'est le jour où ces deux pixels
+//  partiront.
 {
   const p = await ouvrir(nav);
   const m = await p.evaluate(() => {
@@ -779,8 +799,8 @@ const nav = await chromium.launch(
     JSON.stringify(m.replies.slice(0, 5)),
   );
   ok(
-    "et la paire la plus large garde au moins 3 px de marge",
-    m.pire !== null && m.pire.marge >= 3,
+    "et la paire la plus large garde au moins 2 px de marge",
+    m.pire !== null && m.pire.marge >= 2,
     JSON.stringify(m.pire),
   );
 

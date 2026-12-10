@@ -25,19 +25,7 @@
 
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
-
-const CHROME = [
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -129,11 +117,13 @@ function ok(quoi, vrai, detail) {
   }
 }
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1280, height: 900 } });
 await p.route("**/*", (r) => {
   const u = r.request().url();
-  if (/\/pieces$/.test(u)) return r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+  if (/\/pieces$/.test(u)) {
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+  }
   if (/jetons\.css$/.test(u)) {
     return r.fulfill({ contentType: "text/css", body: lire("panneau-admin/jetons.css") });
   }
@@ -241,9 +231,19 @@ const vu = await p.evaluate(() => {
     },
     //  44 × 70 : les avatars du forum font 400 × 640, et la case
     //  carrée de ModernBB écrasait tous les visages.
-    avatar: { w: Math.round(r(".wm-bulle__avatar").width), h: Math.round(r(".wm-bulle__avatar").height), fit: g(".wm-bulle__avatar").objectFit },
-    pastille: { casse: g(".wm-bulle__pastille").textTransform, fond: g(".wm-bulle__pastille").backgroundColor },
-    liens: { police: g(".wm-bulle__lien").fontFamily, souligne: g(".wm-bulle__lien").textDecorationLine },
+    avatar: {
+      w: Math.round(r(".wm-bulle__avatar").width),
+      h: Math.round(r(".wm-bulle__avatar").height),
+      fit: g(".wm-bulle__avatar").objectFit,
+    },
+    pastille: {
+      casse: g(".wm-bulle__pastille").textTransform,
+      fond: g(".wm-bulle__pastille").backgroundColor,
+    },
+    liens: {
+      police: g(".wm-bulle__lien").fontFamily,
+      souligne: g(".wm-bulle__lien").textDecorationLine,
+    },
     //  « Ne mets pas un border à gauche. Ne mets ça nulle part. »
     bordsGauche: [...b.querySelectorAll("*"), b]
       .filter((e) => parseFloat(getComputedStyle(e).borderLeftWidth) > 0).length,
@@ -252,12 +252,31 @@ const vu = await p.evaluate(() => {
     fleche: getComputedStyle(base.querySelector(".tooltipster-arrow span")).borderTopColor,
   };
 });
-ok("la bulle est une carte de la charte", vu.carte.ombre && parseFloat(vu.carte.rayon) >= 8 && parseFloat(vu.carte.bord) > 0, vu.carte);
-ok("l'avatar est un portrait 44 × 70, pas un carré écrasé", vu.avatar.w === 44 && vu.avatar.h === 70 && vu.avatar.fit === "cover", vu.avatar);
-ok("le rang est une pastille en capitales", vu.pastille.casse === "uppercase" && vu.pastille.fond !== "rgba(0, 0, 0, 0)", vu.pastille);
-ok("les deux liens sont du texte, pas des icônes", vu.liens.police.includes("Nunito") && vu.liens.souligne === "none", vu.liens);
+ok(
+  "la bulle est une carte de la charte",
+  vu.carte.ombre && parseFloat(vu.carte.rayon) >= 8 && parseFloat(vu.carte.bord) > 0,
+  vu.carte,
+);
+ok(
+  "l'avatar est un portrait 44 × 70, pas un carré écrasé",
+  vu.avatar.w === 44 && vu.avatar.h === 70 && vu.avatar.fit === "cover",
+  vu.avatar,
+);
+ok(
+  "le rang est une pastille en capitales",
+  vu.pastille.casse === "uppercase" && vu.pastille.fond !== "rgba(0, 0, 0, 0)",
+  vu.pastille,
+);
+ok(
+  "les deux liens sont du texte, pas des icônes",
+  vu.liens.police.includes("Nunito") && vu.liens.souligne === "none",
+  vu.liens,
+);
 ok("aucun filet à gauche nulle part", vu.bordsGauche === 0, vu.bordsGauche);
-ok("la flèche prend le fond de la carte", vu.fleche === vu.carte.fond, { fleche: vu.fleche, carte: vu.carte.fond });
+ok("la flèche prend le fond de la carte", vu.fleche === vu.carte.fond, {
+  fleche: vu.fleche,
+  carte: vu.carte.fond,
+});
 
 // ── 6 · UNE BASE MUETTE N'EST PAS UNE PANNE DE PAGE ─────────────────
 console.log("\n── quand la base ne répond pas ──");
@@ -311,12 +330,18 @@ const fete = await p.evaluate(() => {
     large: Math.round(e.getBoundingClientRect().width),
     titre: { police: g(".wm-fete__titre").fontFamily, taille: g(".wm-fete__titre").fontSize },
     //  « Ne mets pas un border à gauche. Ne mets ça nulle part. »
-    bordsGauche: [...e.querySelectorAll("*")].filter((x) => parseFloat(getComputedStyle(x).borderLeftWidth) > 0).length,
+    bordsGauche: [...e.querySelectorAll("*")].filter((x) =>
+      parseFloat(getComputedStyle(x).borderLeftWidth) > 0
+    ).length,
   };
 });
 //  Il s'ouvre au premier chargement de la journée, sur n'importe
 //  quelle page : en ModernBB brut, il casse la charte au pire moment.
-ok("la carte prend le fond terre et son filet", fete.fond !== "rgba(0, 0, 0, 0)" && parseFloat(fete.bord) > 0, fete);
+ok(
+  "la carte prend le fond terre et son filet",
+  fete.fond !== "rgba(0, 0, 0, 0)" && parseFloat(fete.bord) > 0,
+  fete,
+);
 ok("son titre est en Fraunces", fete.titre.police.includes("Fraunces"), fete.titre);
 ok("elle ne traverse pas la fenêtre", fete.large <= 420, fete.large);
 ok("et aucun filet à gauche", fete.bordsGauche === 0, fete.bordsGauche);
@@ -332,10 +357,18 @@ const cadre = await p.evaluate(() => {
     corps: getComputedStyle(e.querySelector(".wm-cadre__corps")).padding,
   };
 });
-ok("la barre de titre est sombre et en capitales", cadre.barre.casse === "uppercase" && cadre.barre.fond !== "rgba(0, 0, 0, 0)", cadre.barre);
+ok(
+  "la barre de titre est sombre et en capitales",
+  cadre.barre.casse === "uppercase" && cadre.barre.fond !== "rgba(0, 0, 0, 0)",
+  cadre.barre,
+);
 //  `overflow: hidden` : sans lui, la barre déborde des angles arrondis
 //  du cadre et on voit deux coins carrés en haut.
-ok("et elle tient dans les angles du cadre", cadre.coupe === "hidden" && parseFloat(cadre.rayon) > 0, cadre);
+ok(
+  "et elle tient dans les angles du cadre",
+  cadre.coupe === "hidden" && parseFloat(cadre.rayon) > 0,
+  cadre,
+);
 
 console.log("\n── le sélecteur de forum ──");
 const saut = await p.evaluate(() => {
@@ -350,13 +383,22 @@ const saut = await p.evaluate(() => {
     libelle: { casse: lab.textTransform, police: lab.fontFamily, taille: lab.fontSize },
     //  Un select à cent treize options a une largeur intrinsèque
     //  énorme : sans `min-width: 0` il pousse le bouton hors du cadre.
-    boutonDedans: Math.round(r("input.button2").right) <= Math.round(f.getBoundingClientRect().right) + 1,
+    boutonDedans:
+      Math.round(r("input.button2").right) <= Math.round(f.getBoundingClientRect().right) + 1,
     police: getComputedStyle(f.querySelector("select")).fontFamily,
   };
 });
 ok("il ne traverse plus la page", saut.large <= 460, saut.large);
-ok("le libellé prend sa ligne, en petites capitales", saut.libelleSeul && saut.libelle.casse === "uppercase", saut);
-ok("et il porte la police du forum", saut.libelle.police.includes("Nunito") && saut.police.includes("Nunito"), saut);
+ok(
+  "le libellé prend sa ligne, en petites capitales",
+  saut.libelleSeul && saut.libelle.casse === "uppercase",
+  saut,
+);
+ok(
+  "et il porte la police du forum",
+  saut.libelle.police.includes("Nunito") && saut.police.includes("Nunito"),
+  saut,
+);
 ok("le bouton reste dans le cadre malgré les cent treize options", saut.boutonDedans, saut);
 
 console.log("\n── et au téléphone ──");
@@ -372,10 +414,15 @@ const etroit = await p.evaluate(() => ({
     .map((e) => e.tagName + "." + e.className).slice(0, 3),
   saut: Math.round(document.querySelector("fieldset.jumpbox").getBoundingClientRect().width),
 }));
-ok("rien ne déborde à 390", etroit.deborde.length === 0, { deborde: etroit.deborde, minWidth: etroit.min });
+ok("rien ne déborde à 390", etroit.deborde.length === 0, {
+  deborde: etroit.deborde,
+  minWidth: etroit.min,
+});
 ok("et le sélecteur prend la largeur plutôt que de se tasser", etroit.saut > 300, etroit.saut);
 
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 for (const s of soucis) console.log("  · " + s);
 if (soucis.length > 0) Deno.exit(1);

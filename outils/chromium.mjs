@@ -119,7 +119,7 @@ export function chercherChromium() {
 export async function ouvrirChromium(chromium, options = {}) {
   const chemin = chercherChromium();
   if (chemin !== undefined) {
-    return await chromium.launch({ ...options, executablePath: chemin });
+    return habiller(await chromium.launch({ ...options, executablePath: chemin }));
   }
   //  ── RIEN DE CONNU : ON LAISSE PLAYWRIGHT RÉPONDRE, PUIS ON LÈVE ───
   //
@@ -135,7 +135,7 @@ export async function ouvrirChromium(chromium, options = {}) {
   //  une page. La bannière « npx playwright install » reste enveloppée
   //  dans une phrase qui la nomme pour ce qu'elle est : une panne.
   try {
-    return await chromium.launch(options);
+    return habiller(await chromium.launch(options));
   } catch (cause) {
     throw new Error(
       `Aucun Chromium utilisable : ni sous ${RACINES.join(", ")}, ` +
@@ -144,4 +144,127 @@ export async function ouvrirChromium(chromium, options = {}) {
       { cause },
     );
   }
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  ET LA POLICE DES JOUEURS, SUR CHAQUE PAGE
+//
+//  Le pourquoi est écrit en tête de `polices.mjs` : les harnais
+//  mesuraient la police par défaut de la machine, Inter chez moi,
+//  DejaVu Sans sur le coureur. Le correctif tient ici parce que les
+//  cinquante-six harnais passent tous par `newPage`, et aucun
+//  n'appelle `newContext` — un seul point de passage, une seule fois à
+//  corriger le jour où ça bouge.
+// ════════════════════════════════════════════════════════════════════
+
+import { COUPES, FAMILLES, servirLesPolices } from "./polices.mjs";
+
+/*  ── PAS DE `<style>`, DES `FontFace` ──────────────────────────────
+
+    Première version : créer une balise `<style>` et l'accrocher au
+    document. Elle est tombée sur les cinquante-trois harnais d'un
+    coup :
+
+        DÉFAUT erreur JS — Cannot read properties of null
+                           (reading 'appendChild')
+
+    Un script d'amorce tourne AVANT que le document existe — c'est tout
+    l'intérêt, et c'est aussi pourquoi il n'y a ni `head` ni
+    `documentElement` à ce moment-là. L'API FontFace, elle, n'a besoin
+    d'aucun nœud.
+
+    La promesse est posée sur `window` parce que `document.fonts.load`
+    ne sait attendre QUE les coupes déjà inscrites : sans elle, la
+    navigation pourrait mesurer entre le début du chargement et
+    l'inscription, et retomber sur la police de la machine sans que
+    rien ne le dise. */
+const AMORCE = (coupes) => {
+  window.__wmPolices = Promise.all(coupes.map((c) => {
+    const f = new FontFace(c.famille, `url("${c.adresse}") format("${c.format}")`, {
+      style: c.style,
+      weight: c.poids,
+      display: "block",
+    });
+    return f.load().then((pret) => document.fonts.add(pret));
+  }));
+};
+
+/** Mesure un mot dans la famille voulue, puis dans une famille qui
+ *  n'existe pas. Deux largeurs égales veulent dire que la vraie police
+ *  n'est pas là et qu'on s'apprêtait à mesurer du vide. */
+const CONTROLE = (familles) => {
+  if (!document.body) return null;
+  const large = (f) => {
+    const s = document.createElement("span");
+    s.textContent = "tenebres+spectre";
+    s.style.cssText = `position:absolute;left:-9999px;top:0;white-space:pre;font:16px ${f}`;
+    document.body.appendChild(s);
+    const l = s.getBoundingClientRect().width;
+    s.remove();
+    return l;
+  };
+  const temoin = large('"WM-Police-Qui-N-Existe-Pas", monospace');
+  return familles.filter((f) => large(`"${f}", monospace`) === temoin);
+};
+
+async function apresNavigation(page) {
+  /*  UNE PAGE QUI N'EST PAS UNE PAGE n'a pas à être réveillée : page
+      vide, page d'erreur de Chromium, document fermé. Exiger la police
+      là-dessus ferait crier la garde-fou sur un document où aucun
+      harnais ne mesure quoi que ce soit. */
+  let adresse = "";
+  try {
+    adresse = page.url();
+  } catch {
+    return;
+  }
+  if (!adresse.startsWith("http")) return;
+
+  try {
+    await page.evaluate(async (familles) => {
+      await window.__wmPolices;
+      await Promise.all(familles.flatMap((f) => [
+        document.fonts.load(`400 16px "${f}"`),
+        document.fonts.load(`700 16px "${f}"`),
+        document.fonts.load(`italic 400 16px "${f}"`),
+      ]));
+      await document.fonts.ready;
+    }, FAMILLES);
+  } catch { /*  page vide ou déjà fermée : rien à charger  */ }
+
+  let manquantes;
+  try {
+    manquantes = await page.evaluate(CONTROLE, FAMILLES);
+  } catch {
+    return;
+  }
+  if (manquantes !== null && manquantes.length > 0) {
+    throw new Error(
+      `La police des joueurs n'est pas arrivée : ${manquantes.join(", ")}. ` +
+        "Mesurer maintenant reviendrait à mesurer la police de la machine, " +
+        "qui n'est celle d'aucun joueur. Voir outils/polices.mjs.",
+    );
+  }
+}
+
+/** Enveloppe le navigateur pour que chaque page serve les polices et
+ *  les attende avant qu'un harnais ne mesure quoi que ce soit. */
+function habiller(nav) {
+  const vraiNewPage = nav.newPage.bind(nav);
+  nav.newPage = async (...a) => {
+    const page = await vraiNewPage(...a);
+    await page.addInitScript(AMORCE, COUPES);
+
+    for (const nom of ["goto", "setContent"]) {
+      const vrai = page[nom].bind(page);
+      page[nom] = async (...b) => {
+        await servirLesPolices(page);
+        const r = await vrai(...b);
+        await apresNavigation(page);
+        return r;
+      };
+    }
+    return page;
+  };
+  return nav;
 }

@@ -23,27 +23,11 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { redigerLeRecu } from "../src/application/recu.ts";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
-const CHROME = [
-  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
-  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
-  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
-  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
-  //  lancé que par le CI, c'est-à-dire trop tard.
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium",
-  "/opt/pw-browsers/chromium-1140/chrome-linux/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 //  LE VRAI CATALOGUE, par le vrai générateur. S'il ne tourne pas, le
 //  harnais s'arrête : servir un catalogue de repli reviendrait à mesurer
@@ -157,7 +141,7 @@ ${
 </div>
 </body></html>`;
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const soucis = [];
 
 function dire(nom, ok, detail = "") {
@@ -441,8 +425,7 @@ dire(
 //  TRENTE-QUATRE : le catalogue. Le comptoir de rachat n'est plus
 //  dans le message depuis le 8 décembre — ses cartes viennent du sac,
 //  et elles sont mesurées plus bas, avec un sac.
-dire("les trente-quatre objets ont leur sprite",
-  images.objets === 34, `${images.objets}`);
+dire("les trente-quatre objets ont leur sprite", images.objets === 34, `${images.objets}`);
 //  LES CT NE SONT PLUS ICI depuis le 7 décembre : « la boutique est
 //  trop longue, on va mettre les CT dans la boutique spéciale ». Elles
 //  sont mesurées plus bas, dans LEUR message — et ce qui compte ici
@@ -526,21 +509,33 @@ console.log("\n── DEUX ONGLETS, ACHETER ET VENDRE ────────�
       }).map((l) => l.textContent.trim()),
     };
   });
-  dire("deux onglets, dans cet ordre",
-    vu.onglets.join(" · ") === "Acheter · Vendre", vu.onglets.join(" · "));
+  dire(
+    "deux onglets, dans cet ordre",
+    vu.onglets.join(" · ") === "Acheter · Vendre",
+    vu.onglets.join(" · "),
+  );
   //  « fais les onglets plus gros, prend toute la largeur » et
   //  « ajoute une icône pour acheter et vendre » — 8 décembre.
   dire("ils font la même largeur", vu.memeLargeur === true, JSON.stringify(vu.largeurs));
-  dire("et ils prennent toute la largeur",
-    vu.toutePlace === true, `${vu.largeurs.reduce((a, b) => a + b, 0)} sur ${vu.rangee}`);
+  dire(
+    "et ils prennent toute la largeur",
+    vu.toutePlace === true,
+    `${vu.largeurs.reduce((a, b) => a + b, 0)} sur ${vu.rangee}`,
+  );
   dire("chacun porte son icône", vu.sansIcone.length === 0, vu.sansIcone.join(" · "));
   //  ACHETER EST OUVERT EN ARRIVANT : c'est ce qu'on vient faire neuf
   //  fois sur dix, et un sujet qui s'ouvre sur un comptoir vide pour
   //  qui n'a pas de carnet serait un mauvais accueil.
-  dire("« Acheter » est ouvert en arrivant",
-    vu.avant.achat === true && vu.avant.vente === false, JSON.stringify(vu.avant));
-  dire("et cliquer « Vendre » échange les deux",
-    vu.apres.achat === false && vu.apres.vente === true, JSON.stringify(vu.apres));
+  dire(
+    "« Acheter » est ouvert en arrivant",
+    vu.avant.achat === true && vu.avant.vente === false,
+    JSON.stringify(vu.avant),
+  );
+  dire(
+    "et cliquer « Vendre » échange les deux",
+    vu.apres.achat === false && vu.apres.vente === true,
+    JSON.stringify(vu.apres),
+  );
   await p.close();
 }
 
@@ -561,8 +556,11 @@ console.log("\n── VENDRE UN OBJET DU SAC ───────────�
   //  à quelqu'un dont on n'a pas lu le sac ferait renoncer quelqu'un
   //  qui avait de quoi.
   dire("sans carnet, aucune carte", sansCarnet.cartes === 0, `${sansCarnet.cartes}`);
-  dire("mais une phrase qui dit quoi faire",
-    /carnet/i.test(sansCarnet.dit), sansCarnet.dit.slice(0, 60));
+  dire(
+    "mais une phrase qui dit quoi faire",
+    /carnet/i.test(sansCarnet.dit),
+    sansCarnet.dit.slice(0, 60),
+  );
   dire("et pas de bouton", sansCarnet.bouton === false);
   await muet.close();
 
@@ -583,9 +581,7 @@ console.log("\n── VENDRE UN OBJET DU SAC ───────────�
       combien: cartes.length,
       ids: cartes.map((c) => Number(c.dataset.wmObjet)),
       //  « AFFICHE LE NOMBRE QU'ON A ».
-      avoirs: cartes.map((c) =>
-        c.querySelector(".wm-boutique__avoir")?.textContent ?? ""
-      ),
+      avoirs: cartes.map((c) => c.querySelector(".wm-boutique__avoir")?.textContent ?? ""),
       //  LA MOITIÉ, ARRONDIE VERS LE BAS, vérifiée contre le prix
       //  d'achat affiché dans le catalogue juste au-dessus.
       moities: [990001, 990020].map((id) => [prix(boutique, id), prix(comptoir, id)]),
@@ -610,14 +606,16 @@ console.log("\n── VENDRE UN OBJET DU SAC ───────────�
   //  LE FOSSILE N'EST PAS LÀ : il n'a pas de prix d'achat.
   dire("il ne montre que ce qui se revend", vu.combien === 2, vu.ids.join(", "));
   dire("et jamais un fossile", !vu.ids.includes(991001), vu.ids.join(", "));
-  dire("chaque carte dit combien on en a",
-    vu.avoirs.join(" ") === "×3 ×2", vu.avoirs.join(" "));
+  dire(
+    "chaque carte dit combien on en a",
+    vu.avoirs.join(" ") === "×3 ×2",
+    vu.avoirs.join(" "),
+  );
   //  ET ELLE SE DÉTACHE : la règle des pastilles de chiffres vaut
   //  plus cher en spécificité, et repeignait « ×3 » en sable au
   //  milieu des autres. C'est la borne du compteur, pas une
   //  caractéristique de l'objet.
-  dire("et elle se détache des pastilles ordinaires",
-    vu.avoirAccent === true, vu.fondAvoir);
+  dire("et elle se détache des pastilles ordinaires", vu.avoirAccent === true, vu.fondAvoir);
   dire(
     "à la moitié du prix d'achat, arrondie vers le bas",
     vu.moities.every(([achat, vente]) => achat > 0 && vente === Math.floor(achat / 2)),
@@ -625,10 +623,16 @@ console.log("\n── VENDRE UN OBJET DU SAC ───────────�
   );
   //  « ça doit s'afficher comme dans le sac » : `sacRange`, la
   //  fonction du carnet, et ses poches dans son ordre à elle.
-  dire("rangé en poches, comme le carnet",
-    vu.poches.join(" · ") === "Pour attraper · Pour soigner", vu.poches.join(" · "));
-  dire("son bouton dit « Rien à vendre » tant qu'on n'a rien posé",
-    vu.bouton === "Rien à vendre", vu.bouton);
+  dire(
+    "rangé en poches, comme le carnet",
+    vu.poches.join(" · ") === "Pour attraper · Pour soigner",
+    vu.poches.join(" · "),
+  );
+  dire(
+    "son bouton dit « Rien à vendre » tant qu'on n'a rien posé",
+    vu.bouton === "Rien à vendre",
+    vu.bouton,
+  );
 
   //  ── ON NE VEND PAS CE QU'ON N'A PAS ─────────────────────────────
   //
@@ -662,10 +666,15 @@ console.log("\n── VENDRE UN OBJET DU SAC ───────────�
   });
   const texte = await lire(p);
   dire("le panier d'achat est écrit", /\[\[WM-PANIER:990002x1\]\]/.test(texte), texte);
-  dire("la vente aussi, dans son propre bloc",
-    /\[\[WM-REVENTE:990001x3\]\]/.test(texte), texte);
-  dire("et aucun des deux n'a effacé l'autre",
-    /WM-PANIER/.test(texte) && /WM-REVENTE/.test(texte));
+  dire(
+    "la vente aussi, dans son propre bloc",
+    /\[\[WM-REVENTE:990001x3\]\]/.test(texte),
+    texte,
+  );
+  dire(
+    "et aucun des deux n'a effacé l'autre",
+    /WM-PANIER/.test(texte) && /WM-REVENTE/.test(texte),
+  );
   await p.close();
 }
 
@@ -754,8 +763,12 @@ console.log("\n── LE RÉCAPITULATIF DU PANIER ──────────
   });
   dire("il se montre dès qu'on prend quelque chose", plein.cache === false);
   dire("une ligne par article", plein.combien === 2, `${plein.combien}`);
-  dire("qui dit combien et quoi", /3\s*×/.test(plein.premiere) &&
-    /Poké Ball/.test(plein.premiere), plein.premiere);
+  dire(
+    "qui dit combien et quoi",
+    /3\s*×/.test(plein.premiere) &&
+      /Poké Ball/.test(plein.premiere),
+    plein.premiere,
+  );
   dire("et le sous-total de la ligne", /600/.test(plein.sousTotal), plein.sousTotal);
 
   //  LE « × » RETIRE LA LIGNE ENTIÈRE. Sans lui, défaire un panier de
@@ -775,8 +788,11 @@ console.log("\n── LE RÉCAPITULATIF DU PANIER ──────────
     };
   });
   dire("le « × » retire la ligne entière", apres.combien === 1, `${apres.combien}`);
-  dire("et le compteur de la carte retombe à zéro", apres.compteur === "0",
-    `« ${apres.compteur} »`);
+  dire(
+    "et le compteur de la carte retombe à zéro",
+    apres.compteur === "0",
+    `« ${apres.compteur} »`,
+  );
   await p.close();
 }
 
@@ -867,11 +883,13 @@ console.log("\n── LA BOUTIQUE SPÉCIALE ────────────
   }
   await q.evaluate(() => document.body.classList.add("wm-sombre"));
   await q.waitForTimeout(120);
-  for (const [quoi, r] of await contrastes(
-    q,
-    [".wm-boutique__dit", ".wm-boutique__inerte"],
-    "rgb(0, 0, 0)",
-  )) {
+  for (
+    const [quoi, r] of await contrastes(
+      q,
+      [".wm-boutique__dit", ".wm-boutique__inerte"],
+      "rgb(0, 0, 0)",
+    )
+  ) {
     dire(`sombre · ${quoi} : ${r} contre son fond`, r !== null && r >= 4.5, `${r}`);
   }
   await q.close();
@@ -1031,8 +1049,9 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
     const prop = (c) => {
       const e = document.querySelector(c);
       if (e === null) return null;
-      const txt = (s) => (e.querySelector(s)?.textContent ?? "").trim()
-        .replace(/[\u202f\u00a0]/g, " ");
+      const txt = (s) =>
+        (e.querySelector(s)?.textContent ?? "").trim()
+          .replace(/[\u202f\u00a0]/g, " ");
       return {
         surtitre: txt(".wm-commande__surtitre"),
         titre: txt(".wm-commande__titre"),
@@ -1355,8 +1374,7 @@ dire(
   oeil.valider.h >= 44,
   JSON.stringify(oeil.valider),
 );
-dire("les commandes sont dans le pied de la carte",
-  oeil.commandesDansLePied === true);
+dire("les commandes sont dans le pied de la carte", oeil.commandesDansLePied === true);
 dire("et à gauche du prix", oeil.commandesAvantLePrix === true);
 dire("hors d'atteinte du coin d'outils", oeil.boutonLoinDuBordDroit === true);
 dire(

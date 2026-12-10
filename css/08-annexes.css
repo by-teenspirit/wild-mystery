@@ -2302,11 +2302,13 @@ body:has(#modernbb .wm-carnet) {
     quarante-six passent sous 111. Deux pixels rendus par la case
     (rembourrage 8 → 6) en font passer deux de plus.
 
-    IL EN RESTE DEUX QUI SE REPLIENT, et c'est assumé : les faire
-    tenir toutes exigeait de retirer le glyphe de type, ou de passer à
-    quatre cases par rangée. Le repli ne casse rien — la rangée
-    s'étire déjà sur la plus haute, et une paire sur deux lignes reste
-    lisible.
+    IL N'EN RESTE AUCUNE QUI SE REPLIE, et ce n'est pas grâce à un
+    réglage de plus. Les deux qui se repliaient avaient été mesurées
+    avec Inter : le harnais renvoyait 404 à Google Fonts et ne
+    chargeait donc jamais Nunito Sans, qui est plus étroite. Depuis
+    que les polices sont servies depuis le dépôt (`outils/polices.mjs`),
+    les quarante-neuf paires tiennent. Le renoncement écrit ici
+    pendant un mois n'avait jamais existé que sur ma machine.
 
     POURQUOI PAS PLUS PETIT ENCORE : à 8 px, un libellé en gras sur un
     fond coloré commence à se brouiller, et le nom écrit est la règle

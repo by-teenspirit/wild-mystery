@@ -28,24 +28,7 @@
 
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
-
-const CHROME = [
-  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
-  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
-  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
-  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
-  //  lancé que par le CI, c'est-à-dire trop tard.
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const soucis = [];
@@ -82,7 +65,7 @@ const page = `<!doctype html><html><head>
 <div id="modernbb"><div class="wm-annexe"><p>Un peu de contenu.</p></div></div>
 </body></html>`;
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 
 /** Monte la page avec un choix de thème déjà rangé, et le système
  *  réglé comme on veut. */

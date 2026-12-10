@@ -21,19 +21,7 @@
 import { readFileSync } from "node:fs";
 import { Buffer } from "node:buffer";
 import { chromium } from "npm:playwright@1.56.0";
-
-const CHROME = [
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -127,7 +115,7 @@ function ok(quoi, vrai, detail) {
   }
 }
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1280, height: 900 } });
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
 await p.route("**/*", (r) => {
@@ -483,7 +471,7 @@ console.log("\n── deux à la fois ──");
       compte: document.querySelector(".wm-fossiles__combien")?.textContent?.trim() ?? "",
       mot: a?.textContent?.trim() ?? "",
       charge: JSON.parse(decodeURIComponent(h.slice(h.indexOf("#wm-fossile=") + 12))),
-      appuyes: Array.from(document.querySelectorAll("button[aria-pressed=\"true\"]")).length,
+      appuyes: Array.from(document.querySelectorAll('button[aria-pressed="true"]')).length,
     };
   });
   ok(
@@ -555,8 +543,9 @@ console.log("\n── deux fossiles dans un seul message ──");
     return document.querySelector(".wm-fossiles__partir").getAttribute("href");
   });
   const q = await nav.newPage();
-  await q.route("**/*", (r) =>
-    r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE })
+  await q.route(
+    "**/*",
+    (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE }),
   );
   await q.goto(`https://exemple.test${lien}`);
   await q.addScriptTag({ path: R + "js/harnais-sommaire.js" });
@@ -694,8 +683,9 @@ console.log("\n── ceux qui vont par deux ──");
 
   //  ── ET LE FORMULAIRE D'UNE PAIRE ────────────────────────────────
   const q = await nav.newPage();
-  await q.route("**/*", (r) =>
-    r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE })
+  await q.route(
+    "**/*",
+    (r) => r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE }),
   );
   await q.goto(`https://exemple.test${partParDeux}`);
   await q.addScriptTag({ path: R + "js/harnais-sommaire.js" });
@@ -712,8 +702,8 @@ console.log("\n── ceux qui vont par deux ──");
     //  UNE SEULE PHRASE POUR LES DEUX MOITIÉS, et c'est l'espèce de
     //  la PAIRE qu'elle nomme — ni l'une ni l'autre ne la rend seule.
     texte.split("\n")[0] ===
-      "Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau " +
-        "et mon Fossile Dragon." &&
+        "Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau " +
+          "et mon Fossile Dragon." &&
       texte.split("\n").at(-1) === "[[WM-FOSSILE:oiseau:entier;dragon:entier]]",
     texte,
   );
@@ -849,7 +839,9 @@ console.log("\n── le vrai paquet, avec SCEditor ──");
         return r.fulfill({ status: 404, body: "{}" });
       }
     }
-    if (u.pathname.endsWith(".js")) return r.fulfill({ contentType: "text/javascript", body: "" });
+    if (u.pathname.endsWith(".js")) {
+      return r.fulfill({ contentType: "text/javascript", body: "" });
+    }
     if (/mode=reply/.test(r.request().url()) || u.pathname === "/post") {
       return r.fulfill({ contentType: "text/html; charset=utf-8", body: REPONSE_SCEDITOR });
     }
@@ -890,7 +882,9 @@ console.log("\n── le vrai paquet, avec SCEditor ──");
     //  LA PHRASE A CHANGÉ LE 8 DÉCEMBRE : « ça génère une réponse avec
     //  un joli code : Je souhaite ramener "tel" pokémon à la vie
     //  avec… ». Les trois lignes du vieux formulaire sont parties.
-    vu.editeur.includes("Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre.") &&
+    vu.editeur.includes(
+      "Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre.",
+    ) &&
       vu.textarea === "",
     JSON.stringify({ editeur: vu.editeur.slice(0, 90), textarea: vu.textarea }),
   );
@@ -1011,7 +1005,7 @@ Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau et mes 3 Morceaux
       //  LE MARQUEUR RESTE DANS LE MESSAGE, caché : c'est lui que le
       //  staff recopie, et le retirer de l'affichage le retirerait
       //  aussi d'une citation.
-      marqueur: (c.querySelector(".wm-marqueur")?.textContent ?? ""),
+      marqueur: c.querySelector(".wm-marqueur")?.textContent ?? "",
       marqueurVu: (c.querySelector(".wm-marqueur")?.getBoundingClientRect().height ?? 0) > 0,
     }));
     return {
@@ -1045,10 +1039,16 @@ Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau et mes 3 Morceaux
       vu.cartes[1]?.pieces[0].quoi === "le fossile entier",
     JSON.stringify(vu.cartes[1]),
   );
-  ok("les images sont là", vu.cartes.every((c) => c.pieces.every((p) => p.large > 0)),
-    JSON.stringify(vu.cartes.map((c) => c.pieces.map((p) => [p.large, p.src]))));
+  ok(
+    "les images sont là",
+    vu.cartes.every((c) => c.pieces.every((p) => p.large > 0)),
+    JSON.stringify(vu.cartes.map((c) => c.pieces.map((p) => [p.large, p.src]))),
+  );
   ok("plus aucun marqueur en clair", vu.enClair === 0, `${vu.enClair}`);
-  ok("le marqueur est gardé, caché", vu.cartes.every((c) => /WM-FOSSILE/.test(c.marqueur) && !c.marqueurVu));
+  ok(
+    "le marqueur est gardé, caché",
+    vu.cartes.every((c) => /WM-FOSSILE/.test(c.marqueur) && !c.marqueurVu),
+  );
   //  LA PHRASE RESTE : c'est elle qu'on lit sans JavaScript, et c'est
   //  elle qui part dans une citation.
   ok("et la phrase du joueur reste", vu.phrases === 2, `${vu.phrases}`);

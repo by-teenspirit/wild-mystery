@@ -19,26 +19,10 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
-const CHROME = [
-  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
-  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
-  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
-  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
-  //  lancé que par le CI, c'est-à-dire trop tard.
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium",
-  "/opt/pw-browsers/chromium-1140/chrome-linux/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 const page = `<!doctype html><html lang="fr" id="min-width"><head><meta charset="utf-8">
 <style>html,body{margin:0;height:100%}body{display:flex;flex-direction:column}</style>
@@ -55,12 +39,24 @@ lu et pas sur un bloc vide.</p>
 <div class="forabg" style="height:3000px">des forums</div></div>
 </body></html>`;
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1280, height: 900 } });
 const soucis = [];
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
 
-await p.goto("https://exemple.test/", { waitUntil: "domcontentloaded" }).catch(() => {});
+/*  UNE PAGE VIDE, ET PAS UNE ADRESSE QUI N'EXISTE PAS. Cette première
+    navigation ne sert qu'à avoir un document avant de poser les
+    routes. Elle visait `exemple.test`, qu'aucune route ne servait
+    encore : Chromium partait donc sur le réseau, échouait, et laissait
+    une navigation vers `chrome-error://` en vol. Le `.catch` cachait
+    l'échec, mais pas la navigation — le `goto` d'après se faisait
+    interrompre par elle dès que le rythme changeait d'un cheveu.
+
+        page.goto: Navigation to "https://exemple.test/" is
+        interrupted by another navigation to "chrome-error://…"
+
+    `about:blank` donne le même document, sans requête ni erreur. */
+await p.goto("about:blank").catch(() => {});
 //  ON COMPTE LES REQUÊTES DE POLICE. C'est la promesse du réglage
 //  « Police pour la dyslexie » : décochée, elle ne coûte rien, parce
 //  qu'un navigateur ne va chercher une police que lorsqu'un élément

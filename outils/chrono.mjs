@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -112,7 +113,7 @@ const regarder = () =>
     };
   });
 
-const nav = await chromium.launch();
+const nav = await ouvrirChromium(chromium);
 
 console.log("── la chronologie, à 1440 ──");
 {

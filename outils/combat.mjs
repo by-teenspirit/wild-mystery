@@ -30,6 +30,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { readFileSync } from "node:fs";
 import { redigerLaCarte } from "../src/application/carte-de-rencontre.ts";
 import { redigerLeTour } from "../src/application/message-de-tour.ts";
@@ -38,7 +39,6 @@ import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.
 import { remplirLeQui } from "../src/adaptateurs/forumactif/publication.ts";
 
 const R = new URL("../", import.meta.url).pathname;
-const CHROME = Deno.env.get("CHROME");
 
 //  LES SPRITES VIENNENT DU DÉPÔT, par `raw.githubusercontent`. On ne
 //  les sert pas depuis le disque : ce qu'on veut mesurer, c'est la
@@ -234,7 +234,7 @@ function dire(nom, ok, detail = "") {
   if (!ok) soucis.push(nom + (detail === "" ? "" : " — " + detail));
 }
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 
 async function monter(largeur) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 1200 } });

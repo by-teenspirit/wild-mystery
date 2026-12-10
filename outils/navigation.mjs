@@ -33,6 +33,7 @@
 // ════════════════════════════════════════════════════════════════════
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
 //  La racine du dépôt : ce fichier est dans `outils/`.
 const R = new URL("..", import.meta.url).pathname;
@@ -99,25 +100,6 @@ for (const f of ["monomer.js", "switcheroo.js"]) {
 //  on prend celui qui est là plutôt que d'en télécharger un. Sur un
 //  coureur GitHub, aucun de ces chemins n'existe et Playwright résout le
 //  sien — d'où l'étape qui l'installe dans la chaîne.
-const CHROME = [
-  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
-  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
-  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
-  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
-  //  lancé que par le CI, c'est-à-dire trop tard.
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium-browser",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 //  Un squelette ModernBB : `body#modernbb`, la barre d'origine dans son
 //  `.wrap`, et la barre Forumactif avec son lien de compte et sa
@@ -266,7 +248,7 @@ a#logo img{max-width:100%}</style>
 <div id="page-body"><div class="forabg" style="height:4000px">des forums</div></div>
 </body></html>`;
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1280, height: 900 } });
 const soucis = [];
 p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));

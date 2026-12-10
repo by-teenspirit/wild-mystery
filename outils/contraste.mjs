@@ -39,26 +39,10 @@
 //  et un harnais ne mérite pas un gestionnaire de paquets de plus.
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 
 //  Le Chromium du bac à sable n'a pas toujours le numéro que Playwright
 //  attend. On prend celui qui est là plutôt que d'en télécharger un.
-const CHROME = [
-  //  L'ENVIRONNEMENT D'ABORD : ces chemins sont ceux de l'image du
-  //  CI, et ils ne valent que là. Ailleurs, Playwright retombait sur
-  //  son `headless_shell` et s'arrêtait sur « Executable doesn't
-  //  exist » — un harnais qu'on ne peut pas lancer chez soi n'est
-  //  lancé que par le CI, c'est-à-dire trop tard.
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 //  La racine du dépôt : ce fichier est dans `outils/`.
 const R = new URL("..", import.meta.url).pathname;
@@ -144,9 +128,7 @@ const doc = brut
     "",
   );
 
-const navigateur = await chromium.launch(
-  CHROME === undefined ? {} : { executablePath: CHROME },
-);
+const navigateur = await ouvrirChromium(chromium);
 const p = await navigateur.newPage({ viewport: { width: 1280, height: 1400 } });
 //  ── LA PAGE EST SERVIE A SON ADRESSE, PAS SUR `about:blank` ───────
 //

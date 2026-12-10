@@ -31,21 +31,10 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
-const CHROME = [
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium",
-  "/opt/pw-browsers/chromium-1140/chrome-linux/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 //  LE GABARIT TEL QU'IL SERA COLLÉ. Le `.min.html` est ce qui part dans
 //  le message : les sauts de ligne y sont retirés parce que Forumactif
@@ -70,7 +59,7 @@ ${FAQ}
 </div>
 </body></html>`;
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const soucis = [];
 
 function dire(nom, ok, detail = "") {

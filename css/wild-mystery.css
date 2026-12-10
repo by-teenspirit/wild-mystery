@@ -16629,13 +16629,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-tcard__pkmn .wm-type {
-  padding: 3px 3px;
-  gap: var(--wm-espace-2, 2px);
+  padding: 3px var(--wm-espace-4, 4px);
+  gap: var(--wm-espace-4, 4px);
   font-size: 9px;
-}
-
-#modernbb .wm-tcard__pkmn .wm-tcard__types {
-  gap: var(--wm-espace-2, 2px);
 }
 
 #modernbb .wm-tcard__pkmn .wm-type[data-wm-type]::before {

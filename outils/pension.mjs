@@ -33,21 +33,10 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
-const CHROME = [
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium",
-  "/opt/pw-browsers/chromium-1140/chrome-linux/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 //  LA FORME EXACTE DE `pensionnaires_du_sujet`, relevée dans
 //  `src/contrat/services.supabase.test.ts` contre un vrai PostgreSQL.
@@ -138,7 +127,7 @@ const page = () =>
 </script>
 </body></html>`;
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const soucis = [];
 
 function dire(nom, ok, detail = "") {
@@ -196,12 +185,14 @@ dire(
 );
 dire(
   "les trois états sont distingués",
-  JSON.stringify(pose?.etats) === JSON.stringify(["en-cours", "en-cours", "attente", "plafond"]),
+  JSON.stringify(pose?.etats) ===
+    JSON.stringify(["en-cours", "en-cours", "attente", "plafond"]),
   JSON.stringify(pose?.etats),
 );
 dire(
   "le rythme est dit une fois, en pied",
-  /10 jours, 10 au plus/.test(pose?.pied ?? "") && /commence quand la pension prend/.test(pose?.pied ?? ""),
+  /10 jours, 10 au plus/.test(pose?.pied ?? "") &&
+    /commence quand la pension prend/.test(pose?.pied ?? ""),
   pose?.pied,
 );
 
@@ -229,7 +220,11 @@ const dits = await p.evaluate(() =>
     gain: l.querySelector(".wm-pension__gain")?.textContent.trim(),
   }))
 );
-dire("Anna : 12 → 15, 35 jours", dits[0].niveau === "niv. 12 → 15" && dits[0].sejour === "35 jours", JSON.stringify(dits[0]));
+dire(
+  "Anna : 12 → 15, 35 jours",
+  dits[0].niveau === "niv. 12 → 15" && dits[0].sejour === "35 jours",
+  JSON.stringify(dits[0]),
+);
 dire(
   "et le suivant dans 5 jours, pas dans 10",
   dits[0].gain === "3 niveaux — le suivant dans 5 jours",

@@ -26,20 +26,8 @@
 
 import { readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
 import { IDENTITE, preLienVide, publier } from "../src/navigateur/pre-lien.ts";
-
-const CHROME = [
-  Deno.env.get("CHROME"),
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/opt/pw-browsers/chromium/chrome-linux64/chrome",
-].filter((c) => c !== undefined).find((c) => {
-  try {
-    readFileSync(c);
-    return true;
-  } catch {
-    return false;
-  }
-});
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -60,8 +48,7 @@ const LONGUE = Array.from(
     « il est possible ici que les membres remplissent aussi ces
     informations avec un long texte. Adapte. » Une ligne courte ne
     dirait pas si la valeur garde sa colonne. */
-const LONG_METIER =
-  "sans emploi déclaré, mais il répare des moteurs de bateau sur le port " +
+const LONG_METIER = "sans emploi déclaré, mais il répare des moteurs de bateau sur le port " +
   "d'Amarée depuis ses dix-sept ans, au noir et pour trois fois rien";
 
 const LE_CLASSIQUE = {
@@ -196,7 +183,7 @@ function ok(quoi, vrai, detail) {
   }
 }
 
-const nav = await chromium.launch(CHROME === undefined ? {} : { executablePath: CHROME });
+const nav = await ouvrirChromium(chromium);
 const p = await nav.newPage({ viewport: { width: 1200, height: 1200 } });
 await p.route("**/*", (r) => {
   const u = r.request().url();
@@ -477,7 +464,9 @@ const grilles = await p.evaluate(() => {
       //  ET LE TEXTE A ENCORE DE LA PLACE : une colonne de quarante
       //  pixels ne porte pas un nom.
       texte: Math.min(
-        ...blocs.map((b) => Math.round(b.querySelector(".wmp__lien-texte").getBoundingClientRect().width)),
+        ...blocs.map((b) =>
+          Math.round(b.querySelector(".wmp__lien-texte").getBoundingClientRect().width)
+        ),
       ),
     };
   };
