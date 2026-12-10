@@ -106,7 +106,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-10-12-a";
+const VERSION = "2026-12-10-a";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
