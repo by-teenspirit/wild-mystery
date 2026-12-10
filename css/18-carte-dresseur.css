@@ -529,12 +529,35 @@
     coureur. Les six pixels corrigeaient un écart entre deux polices
     dont aucune n'est celle de tes joueurs.
 
-    Les polices sont maintenant servies depuis le dépôt, et la mesure
-    est la même partout. Le rembourrage demandé est rendu. */
+    ET POURTANT LES SIX PIXELS REVIENNENT. Je les avais rendus le
+    10 décembre en croyant la mesure réparée. Elle ne l'était pas : le
+    script qui chargeait les polices ne s'exécutait pas du tout, et
+    `tcard` mesurait Inter chez moi, DejaVu Sans chez le coureur —
+    jamais Nunito Sans. Rendre le rembourrage sur cette base était
+    aussi faux que l'avoir retiré.
+
+    MESURÉ POUR DE BON, avec la police des joueurs : Ténèbres + Vol
+    garde 3 px, c'est-à-dire exactement le seuil. Zéro jeu. Une barre
+    de défilement, un cheveu de rendu, et la paire se replie — ce que
+    « fais-les plus petits pour que les doubles types tiennent sur une
+    seule ligne » interdit depuis le 9 novembre.
+
+    Rembourrage latéral 4 → 3, écart entre les deux pastilles 4 → 2,
+    dans la case d'un pokémon de la carte seulement : la liste
+    générale garde ses 4 px, et le corps du texte ne bouge pas. La
+    marge passe de 3 à 13. */
 #modernbb .wm-tcard__pkmn .wm-type {
-  padding: 3px var(--wm-espace-4, 4px);
-  gap: var(--wm-espace-4, 4px);
+  /*  3px, pas `--wm-espace-4` : ce demi-cran n'existe pas dans les
+      jetons, et il est propre à cette case-là. */
+  padding: 3px 3px;
+  gap: var(--wm-espace-2, 2px);
   font-size: 9px;
+}
+
+/*  ET L'ÉCART ENTRE LES DEUX PASTILLES, dans la case d'un pokémon
+    seulement : la liste générale garde ses 4 px. */
+#modernbb .wm-tcard__pkmn .wm-tcard__types {
+  gap: var(--wm-espace-2, 2px);
 }
 
 /*  ── LE GLYPHE EST SUR LA CASE AUSSI ──────────────────────────────

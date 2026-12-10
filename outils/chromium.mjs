@@ -157,37 +157,33 @@ export async function ouvrirChromium(chromium, options = {}) {
 //  corriger le jour où ça bouge.
 // ════════════════════════════════════════════════════════════════════
 
-import { COUPES, FAMILLES, servirLesPolices } from "./polices.mjs";
+import { FAMILLES, FEUILLE, servirLesPolices } from "./polices.mjs";
 
-/*  ── PAS DE `<style>`, DES `FontFace` ──────────────────────────────
+/*  ── PAS D'`addInitScript` : IL NE TOURNE PAS ICI ──────────────────
 
-    Première version : créer une balise `<style>` et l'accrocher au
-    document. Elle est tombée sur les cinquante-trois harnais d'un
-    coup :
+    Deux jours de correctifs ont reposé dessus. Il n'a jamais rien
+    exécuté. La sonde la plus courte qui soit :
 
-        DÉFAUT erreur JS — Cannot read properties of null
-                           (reading 'appendChild')
+        await p.addInitScript(() => { window.__essai = "oui"; });
+        await p.setContent("<html><body>x</body></html>");
+        await p.evaluate(() => window.__essai)   →   null
 
-    Un script d'amorce tourne AVANT que le document existe — c'est tout
-    l'intérêt, et c'est aussi pourquoi il n'y a ni `head` ni
-    `documentElement` à ce moment-là. L'API FontFace, elle, n'a besoin
-    d'aucun nœud.
+    Playwright sous Deno, avec ce Chromium : le script d'amorce est
+    accepté sans erreur et ne s'exécute pas. Tout ce que j'ai cru
+    corriger depuis — l'API FontFace plutôt qu'un `<style>`, la route
+    reposée à chaque `goto`, les adresses en `data:` — était juste, et
+    parfaitement inutile tant que le porteur ne partait pas.
 
-    La promesse est posée sur `window` parce que `document.fonts.load`
-    ne sait attendre QUE les coupes déjà inscrites : sans elle, la
-    navigation pourrait mesurer entre le début du chargement et
-    l'inscription, et retomber sur la police de la machine sans que
-    rien ne le dise. */
-const AMORCE = (coupes) => {
-  window.__wmPolices = Promise.all(coupes.map((c) => {
-    const f = new FontFace(c.famille, `url("${c.adresse}") format("${c.format}")`, {
-      style: c.style,
-      weight: c.poids,
-      display: "block",
-    });
-    return f.load().then((pret) => document.fonts.add(pret));
-  }));
-};
+    CE QUI L'A DIT, C'EST LA TRACE, pas le raisonnement. Trois
+    passages du CI ont rendu le même chiffre au pixel près pendant que
+    je cherchais une différence entre ma machine et le coureur. Il n'y
+    en avait pas : `tcard` mesurait Inter chez moi et DejaVu Sans
+    là-bas, et AUCUN des deux n'avait la police des joueurs.
+
+    On pose donc la feuille APRÈS la navigation, où `addStyleTag`
+    marche. La page s'affiche un instant sans, et c'est sans
+    importance : personne ne la regarde, et la mesure vient après
+    l'attente. */
 
 /** Mesure un mot dans la famille voulue, puis dans une famille qui
  *  n'existe pas. Deux largeurs égales veulent dire que la vraie police
@@ -204,8 +200,30 @@ const CONTROLE = (familles) => {
     return l;
   };
   const temoin = large('"WM-Police-Qui-N-Existe-Pas", monospace');
-  return familles.filter((f) => large(`"${f}", monospace`) === temoin);
+  const mesures = {};
+  for (const f of familles) mesures[f] = Math.round(large(`"${f}", monospace`) * 100) / 100;
+  return {
+    temoin: Math.round(temoin * 100) / 100,
+    mesures,
+    inscrites: document.fonts.size,
+    manquantes: familles.filter((f) => mesures[f] === Math.round(temoin * 100) / 100),
+  };
 };
+
+/*  UNE LIGNE PAR LANCEMENT, ET AUTANT QUE NÉCESSAIRE SI ÇA CLOCHE.
+ *
+ *  Les passages 81, 82 et 83 ont rendu le même chiffre au pixel près
+ *  sans que le garde-fou dise un mot. Je ne reproduis pas la panne
+ *  chez moi, donc c'est au coureur de la décrire : la première page de
+ *  chaque harnais écrit ce qu'elle a mesuré, et toute page qui sort
+ *  sans vérifier dit pourquoi. */
+let dejaDit = false;
+function tracer(quoi) {
+  const anomalie = quoi.startsWith("ignoré") || quoi.startsWith("mesure impossible");
+  if (dejaDit && !anomalie) return;
+  dejaDit = true;
+  console.log(`  polices · ${quoi}`);
+}
 
 async function apresNavigation(page) {
   /*  ── ON N'ÉCARTE PAS UNE PAGE SUR SON ADRESSE ──────────────────────
@@ -231,16 +249,16 @@ async function apresNavigation(page) {
       n'a pas tourné — page d'erreur de Chromium, document fermé —, il
       n'y a rien à attendre et aucun harnais ne mesure. */
   let pret = false;
+  let raison = "";
   try {
+    await page.addStyleTag({ content: FEUILLE });
     pret = await page.evaluate(async (familles) => {
-      if (window.__wmPolices === undefined) return false;
       /*  UNE POLICE QUI ÉCHOUE NE DOIT PAS SAUTER LE CONTRÔLE. Elle
           rejette sa promesse, et laisser le rejet remonter faisait
           sortir d'ici sans rien vérifier — le seul cas où le garde-fou
           a vraiment quelque chose à dire. On avale, on continue, et
           c'est la mesure qui tranche. */
       try {
-        await window.__wmPolices;
         await Promise.all(familles.flatMap((f) => [
           document.fonts.load(`400 16px "${f}"`),
           document.fonts.load(`700 16px "${f}"`),
@@ -250,20 +268,26 @@ async function apresNavigation(page) {
       } catch { /*  la mesure dira ce qui manque  */ }
       return true;
     }, FAMILLES);
-  } catch {
-    return;
+  } catch (e) {
+    raison = `l'attente a échoué — ${e.message.split("\n")[0].slice(0, 120)}`;
   }
-  if (!pret) return;
+  if (raison === "" && !pret) raison = "la feuille n'a pas pu être posée";
+  if (raison !== "") return tracer(`ignoré · ${raison}`);
 
-  let manquantes;
+  let vu;
   try {
-    manquantes = await page.evaluate(CONTROLE, FAMILLES);
-  } catch {
-    return;
+    vu = await page.evaluate(CONTROLE, FAMILLES);
+  } catch (e) {
+    return tracer(`mesure impossible — ${e.message.split("\n")[0].slice(0, 120)}`);
   }
-  if (manquantes !== null && manquantes.length > 0) {
+  if (vu === null) return;
+  tracer(
+    `${Object.entries(vu.mesures).map(([f, l]) => `${f}=${l}`).join(" · ")} ` +
+      `· témoin=${vu.temoin} · ${vu.inscrites} coupes inscrites`,
+  );
+  if (vu.manquantes.length > 0) {
     throw new Error(
-      `La police des joueurs n'est pas arrivée : ${manquantes.join(", ")}. ` +
+      `La police des joueurs n'est pas arrivée : ${vu.manquantes.join(", ")}. ` +
         "Mesurer maintenant reviendrait à mesurer la police de la machine, " +
         "qui n'est celle d'aucun joueur. Voir outils/polices.mjs.",
     );
@@ -276,7 +300,6 @@ function habiller(nav) {
   const vraiNewPage = nav.newPage.bind(nav);
   nav.newPage = async (...a) => {
     const page = await vraiNewPage(...a);
-    await page.addInitScript(AMORCE, COUPES);
 
     for (const nom of ["goto", "setContent"]) {
       const vrai = page[nom].bind(page);

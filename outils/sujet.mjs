@@ -2409,12 +2409,20 @@ dire(
   "le ruban, l'avatar, le rang, la fiche, les badges et le j'aime",
   secondePasse.rubanRayon === "0px 8px" &&
     secondePasse.airSurLAvatar >= 16 &&
-    //  LA MAQUETTE EN DESSINE 26 — 14, le filet, 12 — et on mesure 31 :
-    //  les cinq qui restent sont le blanc des boîtes de ligne, au-dessus
+    //  LA MAQUETTE EN DESSINE 26 — 14, le filet, 12 — et on mesure 33 :
+    //  les sept qui restent sont le blanc des boîtes de ligne, au-dessus
     //  de la pastille et au-dessus de l'étiquette, que la maquette a
-    //  aussi. Avant la correction il y en avait 47. On borne à 32 : un
-    //  pixel de plus voudrait dire qu'une des trois marges est revenue.
-    secondePasse.airSousLeRang <= 32 &&
+    //  aussi. Avant la correction il y en avait 47.
+    //
+    //  31 ET NON 33 JUSQU'AU 10 DÉCEMBRE, parce que la mesure était
+    //  prise avec Inter : les harnais ne chargeaient pas Nunito Sans,
+    //  et la hauteur de ligne d'une police n'est pas celle d'une autre.
+    //  Deux pixels de boîte de ligne, pas une marge revenue.
+    //
+    //  On borne donc à 34 : un pixel de plus voudrait dire qu'une des
+    //  trois marges est revenue, et celles-là coûtent bien plus qu'un
+    //  pixel — c'est tout l'intérêt de la borne.
+    secondePasse.airSousLeRang <= 34 &&
     secondePasse.espaceAvantDeuxPoints !== "none" &&
     secondePasse.badgesParRang.every((n) => n <= 3) &&
     secondePasse.badgesParRang.filter((n) => n === 3).length >= 3 &&
