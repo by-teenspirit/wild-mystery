@@ -208,29 +208,52 @@ const CONTROLE = (familles) => {
 };
 
 async function apresNavigation(page) {
-  /*  UNE PAGE QUI N'EST PAS UNE PAGE n'a pas à être réveillée : page
-      vide, page d'erreur de Chromium, document fermé. Exiger la police
-      là-dessus ferait crier la garde-fou sur un document où aucun
-      harnais ne mesure quoi que ce soit. */
-  let adresse = "";
+  /*  ── ON N'ÉCARTE PAS UNE PAGE SUR SON ADRESSE ──────────────────────
+
+      Première version : « si l'adresse ne commence pas par http, on
+      passe ». Ça écartait exactement les pages qui en avaient le plus
+      besoin — celles montées par `setContent`, dont l'adresse est
+      `about:blank`, et qui sont la moitié des harnais.
+
+      Personne n'attendait donc les polices sur ces pages-là. Chez moi,
+      la lecture du disque gagnait la course et tout passait ; chez le
+      coureur du CI, elle la perdait, et `tcard` mesurait encore
+      DejaVu Sans :
+
+          DÉFAUT les doubles types tiennent sur une ligne, avec de la
+          marge — {"paire":"tenebres+vol","marge":-3,"lignes":2}
+
+      alors que la même paire garde 5 px avec la vraie police. Le
+      garde-fou ne criait pas : il était sauté par la même ligne.
+
+      Ce qui décide maintenant, c'est la présence de notre script
+      d'amorce. Là où il a tourné, on attend et on vérifie ; là où il
+      n'a pas tourné — page d'erreur de Chromium, document fermé —, il
+      n'y a rien à attendre et aucun harnais ne mesure. */
+  let pret = false;
   try {
-    adresse = page.url();
+    pret = await page.evaluate(async (familles) => {
+      if (window.__wmPolices === undefined) return false;
+      /*  UNE POLICE QUI ÉCHOUE NE DOIT PAS SAUTER LE CONTRÔLE. Elle
+          rejette sa promesse, et laisser le rejet remonter faisait
+          sortir d'ici sans rien vérifier — le seul cas où le garde-fou
+          a vraiment quelque chose à dire. On avale, on continue, et
+          c'est la mesure qui tranche. */
+      try {
+        await window.__wmPolices;
+        await Promise.all(familles.flatMap((f) => [
+          document.fonts.load(`400 16px "${f}"`),
+          document.fonts.load(`700 16px "${f}"`),
+          document.fonts.load(`italic 400 16px "${f}"`),
+        ]));
+        await document.fonts.ready;
+      } catch { /*  la mesure dira ce qui manque  */ }
+      return true;
+    }, FAMILLES);
   } catch {
     return;
   }
-  if (!adresse.startsWith("http")) return;
-
-  try {
-    await page.evaluate(async (familles) => {
-      await window.__wmPolices;
-      await Promise.all(familles.flatMap((f) => [
-        document.fonts.load(`400 16px "${f}"`),
-        document.fonts.load(`700 16px "${f}"`),
-        document.fonts.load(`italic 400 16px "${f}"`),
-      ]));
-      await document.fonts.ready;
-    }, FAMILLES);
-  } catch { /*  page vide ou déjà fermée : rien à charger  */ }
+  if (!pret) return;
 
   let manquantes;
   try {
