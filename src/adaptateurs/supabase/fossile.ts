@@ -119,6 +119,10 @@ export function analyseDepuis(brut: unknown): AnalyseAAnnoncer {
     analyseId: texte(o.analyseId, FILE, "analyseId"),
     sujetId: entier(o.sujetId, FILE, "sujetId"),
     messageId: entier(o.messageId, FILE, "messageId"),
+    //  LE RANG, DEPUIS LA 0116. Un par défaut pour les analyses
+    //  d'avant le panier, qui n'en portaient pas : elles sont seules
+    //  dans leur message, donc leur rang ne peut être que le premier.
+    rang: o.rang === null || o.rang === undefined ? 1 : entier(o.rang, FILE, "rang"),
     pseudo: texte(o.pseudo, FILE, "pseudo"),
     fossile: texte(o.fossile, FILE, "fossile"),
     //  NULL EST UNE RÉPONSE VALABLE : aucune espèce rattachée, donc

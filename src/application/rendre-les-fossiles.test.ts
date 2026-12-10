@@ -34,10 +34,16 @@ class LaboEnMemoire implements Fossiles {
     verdict: VerdictDeFossile | Error,
     reste: Partial<AnalyseAAnnoncer> = {},
   ): this {
+    //  UN MESSAGE DIFFÉRENT PAR DÉFAUT, et c'est ce que chaque essai
+    //  d'ici veut dire : des demandes de joueurs sans rapport. Depuis la
+    //  `0116` le laboratoire regroupe par `messageId`, donc un numéro
+    //  partagé en ferait UNE demande à plusieurs pokémons — ce que les
+    //  essais du bas éprouvent exprès, en le passant à la main.
     this.file.push({
       analyseId,
       sujetId: 1200,
-      messageId: 20000,
+      messageId: 20000 + this.file.length,
+      rang: 1,
       pseudo: "Anna",
       fossile: "Fossile Nautile",
       especeId: 139,
@@ -49,8 +55,17 @@ class LaboEnMemoire implements Fossiles {
     return this;
   }
 
+  /** LA LIMITE SE COMPTE EN DEMANDES, comme `analyses_a_annoncer`
+   *  depuis la `0116` : on prend les `limite` premiers `messageId`, puis
+   *  TOUTES leurs analyses. Un faux qui compterait les lignes couperait
+   *  un groupe en deux et le cas d'usage ne verrait jamais le cas
+   *  qu'on veut éprouver. */
   aAnnoncer(limite: number): Promise<readonly AnalyseAAnnoncer[]> {
-    return Promise.resolve(this.file.slice(0, limite));
+    const gardes: number[] = [];
+    for (const a of this.file) {
+      if (!gardes.includes(a.messageId) && gardes.length < limite) gardes.push(a.messageId);
+    }
+    return Promise.resolve(this.file.filter((a) => gardes.includes(a.messageId)));
   }
 
   rendre(analyseId: string): Promise<VerdictDeFossile> {
@@ -358,4 +373,154 @@ Deno.test("on ne vide pas toute la file d'un coup", async () => {
 
   await new RendreLesFossiles(labo, forum, new JournalEnMemoire(), 3).executer();
   assertEquals(forum.vus.length, 3);
+});
+
+// ── UN MESSAGE PAR DEMANDE, PAS PAR POKÉMON ─────────────────────────
+
+Deno.test("TROIS DEMANDES D'UN MÊME MESSAGE NE FONT QU'UNE RÉPONSE", async () => {
+  //  « Un message qui les annonce tous ensemble » — 9 décembre. Avant
+  //  la `0116` la table n'acceptait qu'une analyse par message, donc la
+  //  question ne se posait pas ; maintenant un panier en porte quinze,
+  //  et quinze messages à la suite dans le sujet, c'est ce qu'elle a
+  //  refusé.
+  const labo = new LaboEnMemoire()
+    .ajouter("a1", RENDUE, { messageId: 30000, rang: 1, fossile: "Vieil Ambre" })
+    .ajouter("a2", { ...RENDUE, analyseId: "a2", espece: "Kabuto" }, {
+      messageId: 30000,
+      rang: 2,
+      fossile: "Fossile Dôme",
+    })
+    .ajouter("a3", { ...REFUSEE, analyseId: "a3" }, {
+      messageId: 30000,
+      rang: 3,
+      fossile: "Fossile Nautile",
+    });
+  const forum = posteur(() => 30009);
+  const journal = new JournalEnMemoire();
+
+  const passage = await new RendreLesFossiles(labo, forum, journal).executer();
+
+  //  UNE SEULE PUBLICATION, et les trois analyses pointent dessus.
+  assertEquals(forum.vus.length, 1);
+  assertEquals(labo.annonces, [
+    { analyseId: "a1", messageId: 30009 },
+    { analyseId: "a2", messageId: 30009 },
+    { analyseId: "a3", messageId: 30009 },
+  ]);
+  assertEquals(passage.rendus.length, 2);
+  assertEquals(passage.refuses.length, 1);
+  assertEquals(passage.erreurs, []);
+});
+
+Deno.test("et elle nomme les trois, dans l'ordre des rangs", async () => {
+  //  L'ORDRE EST CELUI DU PANIER : le joueur relit sa demande à côté de
+  //  la réponse. On pose exprès les rangs à l'envers dans la file pour
+  //  que l'essai éprouve le tri et pas l'ordre d'arrivée.
+  const labo = new LaboEnMemoire()
+    .ajouter("a3", { ...RENDUE, analyseId: "a3", espece: "Ptéra" }, {
+      messageId: 31000,
+      rang: 3,
+      fossile: "Vieil Ambre",
+    })
+    .ajouter("a1", RENDUE, { messageId: 31000, rang: 1, fossile: "Fossile Racine" })
+    .ajouter("a2", { ...RENDUE, analyseId: "a2", espece: "Kabuto" }, {
+      messageId: 31000,
+      rang: 2,
+      fossile: "Fossile Dôme",
+    });
+  const forum = posteur(() => 31009);
+
+  await new RendreLesFossiles(labo, forum, new JournalEnMemoire()).executer();
+
+  const corps = forum.vus[0].corps;
+  assert(corps.indexOf("Fossile Racine") < corps.indexOf("Fossile Dôme"), corps);
+  assert(corps.indexOf("Fossile Dôme") < corps.indexOf("Vieil Ambre"), corps);
+  //  UNE SEULE OUVERTURE, UN SEUL CODE.
+  assertEquals(corps.split("le laboratoire a terminé").length - 1, 1);
+  assertEquals(corps.split("CODE :").length - 1, 1);
+});
+
+Deno.test("UNE ANALYSE SANS VERDICT RETIENT TOUT SON GROUPE", async () => {
+  //  C'est le prix du choix du 9 décembre, et il faut qu'il soit visible
+  //  dans un essai : on ne poste pas la moitié d'une demande. Le passage
+  //  suivant reprendra le groupe entier, et `rendre_fossile` est
+  //  idempotente, donc les verdicts déjà rendus seront rejoués.
+  const labo = new LaboEnMemoire()
+    .ajouter("a1", RENDUE, { messageId: 32000, rang: 1 })
+    .ajouter("a2", IMPOSSIBLE, { messageId: 32000, rang: 2 });
+  const forum = posteur(() => 32009);
+  const journal = new JournalEnMemoire();
+
+  const passage = await new RendreLesFossiles(labo, forum, journal).executer();
+
+  assertEquals(forum.vus, []);
+  assertEquals(labo.annonces, []);
+  assertEquals(passage.rendus, []);
+  assertEquals(labo.file.length, 2);
+  //  ET LE JOURNAL DIT QU'ELLE EN RETIENT UNE AUTRE : sans ça, on verrait
+  //  un fossile sans espèce sans savoir qu'un pokémon né attend derrière.
+  assertEquals(passage.bloquees, ["a2"]);
+  assert(
+    passage.erreurs.some((e) => e.includes("retient") && e.includes("1 autre")),
+    JSON.stringify(passage.erreurs),
+  );
+});
+
+Deno.test("mais un groupe voisin part quand même", async () => {
+  //  Une demande retenue n'est pas une file bloquée : c'est la règle de
+  //  ce fichier depuis le premier jour, et le groupement ne la change
+  //  pas.
+  const labo = new LaboEnMemoire()
+    .ajouter("a1", IMPOSSIBLE, { messageId: 33000, rang: 1 })
+    .ajouter("a2", { ...RENDUE, analyseId: "a2" }, { messageId: 34000, rang: 1 });
+  const forum = posteur(() => 34009);
+
+  const passage = await new RendreLesFossiles(labo, forum, new JournalEnMemoire()).executer();
+
+  assertEquals(forum.vus.length, 1);
+  assertEquals(labo.annonces, [{ analyseId: "a2", messageId: 34009 }]);
+  assertEquals(passage.rendus.length, 1);
+});
+
+Deno.test("UNE ANNONCE QUI RATE COMPTE L'ESSAI SUR TOUT LE GROUPE", async () => {
+  //  Elles partent ensemble, donc elles échouent ensemble. Un seuil qui
+  //  ne monterait que sur la première laisserait les autres réessayer en
+  //  silence pour toujours, et c'est précisément ce que
+  //  `ESSAIS_AVANT_DE_CRIER` existe pour éviter.
+  const labo = new LaboEnMemoire()
+    .ajouter("a1", RENDUE, { messageId: 35000, rang: 1 })
+    .ajouter("a2", { ...RENDUE, analyseId: "a2" }, { messageId: 35000, rang: 2 });
+  const forum = posteur(() => new Error("sujet verrouillé"));
+
+  const passage = await new RendreLesFossiles(labo, forum, new JournalEnMemoire()).executer();
+
+  assertEquals(labo.echecs.map((e) => e.analyseId), ["a1", "a2"]);
+  assertEquals(labo.annonces, []);
+  assertEquals(labo.file.length, 2);
+  assert(
+    passage.erreurs.some((e) => e.includes("message 35000")),
+    JSON.stringify(passage.erreurs),
+  );
+});
+
+Deno.test("ET LA LIMITE SE COMPTE EN DEMANDES, PAS EN ANALYSES", async () => {
+  //  Elle comptait les lignes. Avec cinq analyses par message, une
+  //  limite de trois aurait coupé la demande en deux et posté trois
+  //  pokémons sur cinq — la moitié d'une réponse, puis l'autre moitié
+  //  cinq minutes plus tard dans un second message.
+  const labo = new LaboEnMemoire();
+  for (let r = 1; r <= 5; r++) {
+    labo.ajouter(`u${r}`, { ...RENDUE, analyseId: `u${r}` }, { messageId: 36000, rang: r });
+  }
+  labo.ajouter("v1", { ...RENDUE, analyseId: "v1" }, { messageId: 37000, rang: 1 });
+  const forum = posteur(() => 36009);
+
+  //  Une seule demande par passage : les cinq analyses du premier
+  //  message partent ensemble, et la seconde demande attend.
+  const passage = await new RendreLesFossiles(labo, forum, new JournalEnMemoire(), 1)
+    .executer();
+
+  assertEquals(forum.vus.length, 1);
+  assertEquals(passage.rendus.length, 5);
+  assertEquals(labo.file.map((a) => a.analyseId), ["v1"]);
 });

@@ -510,10 +510,40 @@
     de 8, rembourrage de 4, la paire tient. Mesuré sur les paires qui
     existent vraiment, pas estimé ; `08-annexes.css` porte le détail
     du calcul, et les deux composants gardent les mêmes mesures. */
+/*  ── DEUX PIXELS DE PLUS POUR LA PAIRE LA PLUS LARGE ──────────────
+
+    « Fais-les plus petits pour que les doubles types tiennent sur une
+    seule ligne » — 9 novembre. Elles tiennent, mais de justesse, et
+    « de justesse » dépend de la police du lecteur.
+
+    Mesuré le 9 décembre : Ténèbres + Vol, la paire la plus large des
+    dix-huit types, laisse **7 px** de marge sur mon Chromium et
+    **1 px** sur celui du coureur du CI. Six pixels d'écart pour le
+    même CSS, parce que le texte ne se rend pas à la même largeur d'une
+    version à l'autre — et le harnais, qui exige 3 px, a eu raison de
+    crier : à 1 px, un lecteur dont la police est un cheveu plus large
+    voit la paire se replier sur deux lignes.
+
+    ON NE TOUCHE PAS AU CORPS DU TEXTE. Il est déjà à 9 px, descendu
+    une fois pour cette raison même, et le nom du type est ce qui porte
+    l'information. Ce qui bouge est le rembourrage latéral — 4 px → 3 —
+    et l'écart entre les deux pastilles — 4 px → 2.
+
+    SIX PIXELS GAGNÉS, mesurés : la marge passe de 7 à 13 chez moi,
+    donc de 1 à 7 sur le coureur. Un pixel de rembourrage en moins ne
+    se voit pas ; une paire qui se replie, oui. */
 #modernbb .wm-tcard__pkmn .wm-type {
-  padding: 3px var(--wm-espace-4, 4px);
-  gap: 2px;
+  /*  3px, pas `--wm-espace-4` : ce demi-cran n'existe pas dans les
+      jetons, et il est propre à cette case-là. */
+  padding: 3px 3px;
+  gap: var(--wm-espace-2, 2px);
   font-size: 9px;
+}
+
+/*  ET L'ÉCART ENTRE LES DEUX PASTILLES, dans la case d'un pokémon
+    seulement : la liste générale garde ses 4 px. */
+#modernbb .wm-tcard__pkmn .wm-tcard__types {
+  gap: var(--wm-espace-2, 2px);
 }
 
 /*  ── LE GLYPHE EST SUR LA CASE AUSSI ──────────────────────────────

@@ -14,7 +14,13 @@
 
 import { assert, assertEquals } from "@std/assert";
 import { marqueursDe } from "../adaptateurs/forumactif/marqueur.ts";
-import { redigerLaResurrection, redigerLeRefusDeFossile } from "./resurrection.ts";
+import {
+  blocDeRefus,
+  blocDeResurrection,
+  redigerLaResurrection,
+  redigerLeBilanDuLaboratoire,
+  redigerLeRefusDeFossile,
+} from "./resurrection.ts";
 
 const CODE = "WM-J44T-EEE";
 
@@ -104,4 +110,85 @@ Deno.test("aucun des deux ne pose de marqueur technique", () => {
     assertEquals(marqueursDe(texte), []);
     assertEquals(texte.includes("[["), false, texte);
   }
+});
+
+// ── UN SEUL MESSAGE POUR TOUTE LA DEMANDE ───────────────────────────
+
+Deno.test("LE BILAN N'OUVRE QU'UNE FOIS ET NE DONNE LE CODE QU'UNE FOIS", () => {
+  //  « Un message qui les annonce tous ensemble » — 9 décembre. Si
+  //  l'ouverture ou le code se répétaient, on aurait trois messages
+  //  collés les uns aux autres, ce qu'elle a justement refusé.
+  const bilan = redigerLeBilanDuLaboratoire("Anna", [
+    blocDeResurrection(RENDUE),
+    blocDeResurrection({ ...RENDUE, fossile: "Fossile Dôme", espece: "Kabuto" }),
+    blocDeRefus("Fossile Nautile", "Fossile Nautile n'est pas dans ton sac."),
+  ], CODE);
+  assertEquals(bilan.split("le laboratoire a terminé").length - 1, 1);
+  assertEquals(bilan.split("CODE :").length - 1, 1);
+  assert(bilan.startsWith("ANNA, le laboratoire a terminé."));
+  assert(bilan.trimEnd().endsWith(`CODE : ${CODE}`));
+});
+
+Deno.test("CHAQUE POKÉMON Y EST NOMMÉ, DANS L'ORDRE DES RANGS", () => {
+  //  L'ORDRE EST CELUI DU PANIER, pas celui où la base a répondu : le
+  //  joueur relit sa demande à côté de la réponse, et deux listes dans
+  //  deux ordres l'obligeraient à les apparier à la main.
+  const bilan = redigerLeBilanDuLaboratoire("Anna", [
+    blocDeResurrection({ ...RENDUE, fossile: "Vieil Ambre", espece: "Ptéra" }),
+    blocDeResurrection({ ...RENDUE, fossile: "Fossile Dôme", espece: "Kabuto" }),
+  ], CODE);
+  assert(bilan.indexOf("Vieil Ambre") < bilan.indexOf("Fossile Dôme"));
+  assert(bilan.includes("Ptéra") && bilan.includes("Kabuto"));
+});
+
+Deno.test("UN REFUS AU MILIEU N'EMPÊCHE PAS D'ANNONCER LES AUTRES", () => {
+  //  C'est la moitié de ce que vaut le groupement : un fossile absent
+  //  ne doit pas priver le joueur du pokémon qui est né à côté.
+  const bilan = redigerLeBilanDuLaboratoire("Anna", [
+    blocDeRefus("Fossile Nautile", "Fossile Nautile n'est pas dans ton sac."),
+    blocDeResurrection(RENDUE),
+  ], CODE);
+  assert(bilan.includes("n'est pas dans ton sac"));
+  assert(bilan.includes(RENDUE.espece), bilan);
+  assert(bilan.includes("Rien n'a été consommé"));
+});
+
+Deno.test("LE BLOC D'UN REFUS NOMME SON FOSSILE, PARCE QUE L'OUVERTURE NE LE FAIT PLUS", () => {
+  //  Seul, le refus nomme le fossile dans sa première ligne. Dans un
+  //  bilan, cette ligne est commune : si le bloc ne le nommait pas, le
+  //  joueur lirait un refus sans savoir lequel de ses cinq fossiles est
+  //  refusé.
+  const bloc = blocDeRefus("Fossile Nautile", "détail");
+  assert(bloc[0].includes("Fossile Nautile"), bloc[0]);
+});
+
+Deno.test("ET LES DEUX MESSAGES D'UN SEUL FOSSILE N'ONT PAS CHANGÉ D'UN MOT", () => {
+  //  LES PHRASES SONT DÉJÀ SUR LE FORUM. Le groupement les sort de leur
+  //  message pour en faire des blocs ; il ne les réécrit pas. Cet essai
+  //  est là pour que la refonte du 9 décembre ne puisse pas déplacer
+  //  une ligne blanche sans qu'on le voie.
+  assertEquals(
+    redigerLaResurrection(RENDUE, CODE).split("\n"),
+    [
+      "ANNA, le laboratoire a terminé.",
+      "",
+      `${RENDUE.fossile} → ${RENDUE.espece}, niveau ${RENDUE.niveau}, femelle.`,
+      "",
+      "Il a pris une place dans ton équipe.",
+      "",
+      `CODE : ${CODE}`,
+    ],
+  );
+  assertEquals(
+    redigerLeRefusDeFossile("Anna", "Fossile Nautile", "Pas dans ton sac.", CODE).split("\n"),
+    [
+      "ANNA, le laboratoire n'a pas pu analyser Fossile Nautile.",
+      "",
+      "Pas dans ton sac.",
+      "",
+      "Rien n'a été consommé. Si tu récupères ce fossile, redemande une analyse.",
+      "",
+      `CODE : ${CODE}`,
+    ],
+  );
 });

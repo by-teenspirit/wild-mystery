@@ -1105,6 +1105,14 @@ export type AnalyseAAnnoncer = {
   readonly analyseId: string;
   readonly sujetId: number;
   readonly messageId: number;
+  /** La place de la demande dans le marqueur du panier, à partir de 1
+   *  (`0116`).
+   *
+   *  C'EST L'ORDRE DES BLOCS DU MESSAGE. Un panier de cinq fossiles
+   *  reçoit une seule réponse, et le joueur la relit à côté de sa
+   *  demande : deux listes dans deux ordres l'obligeraient à les
+   *  apparier à la main. */
+  readonly rang: number;
   readonly pseudo: string;
   /** Le nom de l'objet. Un message nomme les choses ; personne ne
    *  reconnaît son fossile dans un identifiant de catalogue. */
@@ -1185,8 +1193,18 @@ export interface Fossiles {
    *  dont le message n'est pas parti : c'est la même question, et le
    *  cas d'usage n'a donc qu'un chemin.
    *
-   *  La limite borne un passage : une file qui a grossi se résorbe sur
-   *  plusieurs passages plutôt que de faire expirer celui-ci. */
+   *  LA LIMITE SE COMPTE EN DEMANDES, PAS EN ANALYSES (`0116`). Elle
+   *  comptait les lignes, et depuis qu'un message en porte plusieurs
+   *  elle coupait au milieu d'une demande : trois pokémons annoncés sur
+   *  cinq, et les deux autres dans un second message au passage
+   *  suivant — ce que « un message qui les annonce tous ensemble »
+   *  interdit. Un passage rend donc des demandes ENTIÈRES, et toutes
+   *  les analyses d'un même `messageId` arrivent ensemble, dans l'ordre
+   *  de leur `rang`.
+   *
+   *  La limite borne quand même le passage : une file qui a grossi se
+   *  résorbe sur plusieurs passages plutôt que de faire expirer
+   *  celui-ci. */
   aAnnoncer(limite: number): Promise<readonly AnalyseAAnnoncer[]>;
   /** Tranche l'analyse, ou rejoue le verdict déjà rendu. **Idempotente
    *  depuis `0017`** : le verdict est gardé dans la ligne, et un second

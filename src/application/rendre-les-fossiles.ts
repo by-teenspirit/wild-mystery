@@ -28,6 +28,38 @@
 //  `0017`, et l'adaptateur de publication reconnaît son marqueur si le
 //  message était en fait passé.
 //
+//  ── UN MESSAGE PAR DEMANDE, PAS PAR POKÉMON ─────────────────────────
+//
+//  Callista a tranché le 9 décembre : « un message qui les annonce tous
+//  ensemble ». Un panier de cinq fossiles reçoit UNE réponse, avec un
+//  bloc par pokémon dans l'ordre des rangs.
+//
+//  LE REGROUPEMENT SE FAIT SUR `messageId`, et la file les livre déjà
+//  entiers : depuis la `0116`, sa limite se compte en demandes et pas
+//  en lignes, donc toutes les analyses d'un message arrivent ensemble.
+//  Ce fichier n'a pas à se demander si le dernier groupe est complet.
+//
+//  LE CODE EST CELUI DU RANG 1. Les analyses d'une même demande en
+//  partagent un seul — la relève le passe à `demander_une_analyse` une
+//  fois par rang —, mais les analyses d'avant le panier ont chacune le
+//  leur. Prendre celui du premier rang est juste dans les deux cas, et
+//  c'est lui que l'adaptateur retrouvera dans le sujet si le message
+//  était en fait parti.
+//
+//  ── ET UN GROUPE S'ANNONCE ENTIER, OU PAS DU TOUT ───────────────────
+//
+//  Si une seule analyse du groupe n'a pas de verdict — la base n'a pas
+//  répondu, ou il manque sa ligne de `fossile_espece` —, LE GROUPE
+//  ATTEND. On ne poste pas la moitié d'une demande : le passage suivant
+//  reprendra le même groupe, et `rendre_fossile` est idempotente, donc
+//  les verdicts déjà rendus sont rejoués à l'identique.
+//
+//  C'EST LE PRIX DE SON CHOIX, et il est réel : un fossile sans espèce
+//  au milieu d'un panier de cinq retient les quatre autres aussi
+//  longtemps que la ligne manque. Le journal le crie à chaque passage,
+//  comme avant — c'est le signal, et il est maintenant quatre fois plus
+//  cher à ignorer.
+//
 //  ── UNE ANALYSE IMPOSSIBLE NE BLOQUE PAS LA FILE ────────────────────
 //
 //  `impossible` veut dire qu'aucune espèce n'est rattachée à ce fossile :
@@ -48,8 +80,19 @@
 //  nettement plus qu'une file qui avance.
 // ════════════════════════════════════════════════════════════════════
 
-import { redigerLaResurrection, redigerLeRefusDeFossile } from "./resurrection.ts";
-import type { Fossiles, JournalDeReleve, PosteurSurForum, TraitsDesEspeces } from "./ports.ts";
+import {
+  blocDeRefus,
+  blocDeResurrection,
+  redigerLeBilanDuLaboratoire,
+} from "./resurrection.ts";
+import type {
+  AnalyseAAnnoncer,
+  Fossiles,
+  JournalDeReleve,
+  PosteurSurForum,
+  TraitsDesEspeces,
+  VerdictDeFossile,
+} from "./ports.ts";
 import { reveiller } from "../domaine/fossile.ts";
 
 export const TACHE = "fossiles";
@@ -134,76 +177,130 @@ export class RendreLesFossiles {
       }
     }
 
+    //  ── LES ANALYSES ARRIVENT GROUPÉES PAR DEMANDE ──────────────────
+    //
+    //  `aAnnoncer` rend des demandes entières depuis la `0116`. On les
+    //  range par `messageId` en gardant l'ordre d'arrivée — le plus
+    //  ancien d'abord, comme avant — et les rangs dans l'ordre.
+    const groupes = new Map<number, AnalyseAAnnoncer[]>();
     for (const analyse of await this.fossiles.aAnnoncer(this.combien)) {
-      const { analyseId, pseudo, fossile, sujetId, code } = analyse;
+      const deja = groupes.get(analyse.messageId);
+      if (deja === undefined) groupes.set(analyse.messageId, [analyse]);
+      else deja.push(analyse);
+    }
 
-      let verdict;
-      try {
-        //  LE TIRAGE EST FAIT ICI, AVANT L'APPEL, et pas en SQL : même
-        //  règle qu'à la capture depuis la 0086. L'espèce vient de la
-        //  file (0105) parce que le sexe se tire sur SON taux de
-        //  genre ; quand elle manque, c'est le cas `impossible` et il
-        //  n'y a rien à tirer.
-        const reveil = analyse.especeId === null
-          ? undefined
-          : reveiller(analyseId, lesTraits === null ? null : lesTraits(analyse.especeId));
-        verdict = await this.fossiles.rendre(analyseId, reveil);
-      } catch (e) {
-        //  La base n'a pas répondu, ou l'analyse a disparu. Rien n'est
-        //  perdu — elle reste en file —, et l'analyse suivante n'a
-        //  aucune raison d'échouer pour la même cause.
-        erreurs.push(`analyse ${analyseId} (${pseudo}) : ${raison(e)}`);
-        continue;
-      }
+    for (const [messageId, groupe] of groupes) {
+      groupe.sort((a, b) => a.rang - b.rang);
+      const pseudo = groupe[0].pseudo;
+      const sujetId = groupe[0].sujetId;
+      const code = groupe[0].code;
 
-      if (verdict.etat === "impossible") {
-        //  Voir l'en-tête : on n'écrit rien au joueur, et on le dit ici.
-        bloquees.push(analyseId);
-        erreurs.push(
-          `analyse ${analyseId} (${pseudo}, ${fossile}) : ${verdict.motif} — ` +
-            `${verdict.detail} Il manque une ligne dans « fossile_espece ». ` +
-            "Le joueur n'a rien perdu et n'est pas prévenu : sa demande " +
-            "repartira toute seule.",
+      //  ── D'ABORD LES VERDICTS, ENSUITE LE MESSAGE ──────────────────
+      //
+      //  Dans cet ordre parce qu'un groupe s'annonce entier : il faut
+      //  les avoir tous avant d'écrire une ligne.
+      const blocs: (readonly string[])[] = [];
+      const faits: { analyse: AnalyseAAnnoncer; verdict: VerdictDeFossile }[] = [];
+      let incomplet = false;
+
+      for (const analyse of groupe) {
+        const { analyseId } = analyse;
+        let verdict;
+        try {
+          //  LE TIRAGE EST FAIT ICI, AVANT L'APPEL, et pas en SQL : même
+          //  règle qu'à la capture depuis la 0086. L'espèce vient de la
+          //  file (0105) parce que le sexe se tire sur SON taux de
+          //  genre ; quand elle manque, c'est le cas `impossible` et il
+          //  n'y a rien à tirer.
+          const reveil = analyse.especeId === null
+            ? undefined
+            : reveiller(analyseId, lesTraits === null ? null : lesTraits(analyse.especeId));
+          verdict = await this.fossiles.rendre(analyseId, reveil);
+        } catch (e) {
+          //  La base n'a pas répondu, ou l'analyse a disparu. Rien n'est
+          //  perdu — elle reste en file —, et le groupe attend.
+          erreurs.push(`analyse ${analyseId} (${pseudo}) : ${raison(e)}`);
+          incomplet = true;
+          continue;
+        }
+
+        if (verdict.etat === "impossible") {
+          //  Voir l'en-tête : on n'écrit rien au joueur, et on le dit ici.
+          bloquees.push(analyseId);
+          erreurs.push(
+            `analyse ${analyseId} (${pseudo}, ${analyse.fossile}) : ${verdict.motif} — ` +
+              `${verdict.detail} Il manque une ligne dans « fossile_espece ». ` +
+              "Le joueur n'a rien perdu et n'est pas prévenu : sa demande " +
+              `repartira toute seule. Elle retient les ${groupe.length - 1} autre(s) ` +
+              "demande(s) du même message, qui s'annoncent ensemble.",
+          );
+          incomplet = true;
+          continue;
+        }
+
+        blocs.push(
+          verdict.etat === "rendue"
+            ? blocDeResurrection({
+              pseudo,
+              fossile: analyse.fossile,
+              //  TOUT CE QUE LE MESSAGE DIT VIENT DU VERDICT. Voir
+              //  l'en-tête de `resurrection.ts` : une constante de notre
+              //  côté a annoncé un niveau 15 sur un pokémon de niveau 5.
+              espece: verdict.espece,
+              niveau: verdict.niveau,
+              sexe: verdict.sexe,
+              chromatique: verdict.chromatique,
+              ou: verdict.ou,
+            })
+            : blocDeRefus(analyse.fossile, verdict.detail),
         );
-        continue;
+        faits.push({ analyse, verdict });
       }
 
-      const corps = verdict.etat === "rendue"
-        ? redigerLaResurrection({
-          pseudo,
-          fossile,
-          espece: verdict.espece,
-          //  TOUT CE QUE LE MESSAGE DIT VIENT DU VERDICT. Voir
-          //  l'en-tête de `resurrection.ts` : une constante de notre
-          //  côté a annoncé un niveau 15 sur un pokémon de niveau 5.
-          niveau: verdict.niveau,
-          sexe: verdict.sexe,
-          chromatique: verdict.chromatique,
-          ou: verdict.ou,
-        }, code)
-        : redigerLeRefusDeFossile(pseudo, fossile, verdict.detail, code);
+      //  UN GROUPE INCOMPLET N'EST PAS ANNONCÉ. Le passage suivant le
+      //  reprendra en entier, et les verdicts déjà rendus seront rejoués
+      //  à l'identique.
+      if (incomplet || blocs.length === 0) continue;
+
+      const corps = redigerLeBilanDuLaboratoire(pseudo, blocs, code);
 
       try {
-        const messageId = await this.forum.repondre(sujetId, pseudo, corps, code);
-        //  SI C'EST `annoncee` QUI ÉCHOUE, le message est parti et
-        //  l'analyse reste en file. Le passage suivant rejoue le même
-        //  verdict, l'adaptateur retrouve son marqueur dans le sujet et
+        //  SI C'EST `annoncee` QUI ÉCHOUE, le message est parti et les
+        //  analyses restent en file. Le passage suivant rejoue les mêmes
+        //  verdicts, l'adaptateur retrouve son marqueur dans le sujet et
         //  rend l'identifiant du message déjà posté sans en publier un
         //  second, et `annoncee` repasse. Rien à prévoir de plus.
-        await this.fossiles.annoncee(analyseId, messageId);
+        const posteId = await this.forum.repondre(sujetId, pseudo, corps, code);
+        for (const { analyse } of faits) {
+          await this.fossiles.annoncee(analyse.analyseId, posteId);
+        }
       } catch (e) {
-        const essais = await this.fossiles.echouee(analyseId, raison(e));
+        //  ON COMPTE L'ESSAI SUR TOUTES LES ANALYSES DU GROUPE : elles
+        //  partent ensemble, donc elles échouent ensemble, et un seuil
+        //  qui ne monterait que sur la première laisserait les autres
+        //  réessayer en silence pour toujours.
+        let essais = 0;
+        for (const { analyse } of faits) {
+          essais = Math.max(essais, await this.fossiles.echouee(analyse.analyseId, raison(e)));
+        }
         const cri = essais >= ESSAIS_AVANT_DE_CRIER
           ? ` — ${essais} essais, ça ne passera pas tout seul, il faut regarder`
           : "";
-        erreurs.push(`annonce de l'analyse ${analyseId} : ${raison(e)}${cri}`);
+        erreurs.push(`annonce du message ${messageId} (${pseudo}) : ${raison(e)}${cri}`);
         continue;
       }
 
-      if (verdict.etat === "rendue") {
-        rendus.push({ analyseId, pseudo, espece: verdict.espece, deja: verdict.deja });
-      } else {
-        refuses.push({ analyseId, pseudo, motif: verdict.motif });
+      for (const { analyse, verdict } of faits) {
+        if (verdict.etat === "rendue") {
+          rendus.push({
+            analyseId: analyse.analyseId,
+            pseudo,
+            espece: verdict.espece,
+            deja: verdict.deja,
+          });
+        } else if (verdict.etat === "refusee") {
+          refuses.push({ analyseId: analyse.analyseId, pseudo, motif: verdict.motif });
+        }
       }
     }
 

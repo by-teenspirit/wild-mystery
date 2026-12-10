@@ -127,10 +127,11 @@ Deno.test("un verdict qui n'est pas un objet ne traverse pas", () => {
 // ── la file ─────────────────────────────────────────────────────────
 
 Deno.test("une ligne de file se relit entière", () => {
-  assertEquals(analyseDepuis(EN_FILE), {
+  assertEquals(analyseDepuis({ ...EN_FILE, rang: 2 }), {
     analyseId: EN_FILE.analyseId,
     sujetId: 1200,
     messageId: 20410,
+    rang: 2,
     pseudo: "Anna",
     fossile: "Fossile Nautile",
     especeId: 139,
@@ -254,4 +255,21 @@ Deno.test("`annoncee` et `echouee` appellent les bonnes fonctions", async () => 
 Deno.test("un compte d'essais illisible vaut zéro, il n'alarme pas à tort", async () => {
   const appeler = appelQuiRend({ analyse_annonce_echouee: null });
   assertEquals(await new FossilesSupabase(appeler).echouee("a1", "x"), 0);
+});
+
+Deno.test("UNE ANALYSE SANS RANG EST AU PREMIER, et c'est juste", () => {
+  //  Les analyses d'avant le panier n'ont pas de rang : elles sont
+  //  seules dans leur message, donc leur rang ne peut être que le
+  //  premier. Lever ici bloquerait la file sur des lignes correctes.
+  for (const vide of [null, undefined]) {
+    assertEquals(analyseDepuis({ ...EN_FILE, rang: vide }).rang, 1);
+  }
+});
+
+Deno.test("mais un rang qui n'est pas un entier ne traverse pas", () => {
+  //  Le rang est la clé du regroupement : mal relu, il mettrait deux
+  //  demandes dans le même bloc ou une demande dans deux messages.
+  for (const faux of ["deux", 1.5, {}]) {
+    assertThrows(() => analyseDepuis({ ...EN_FILE, rang: faux }), AppelEchoue);
+  }
 });
