@@ -106,7 +106,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-10-a";
+const VERSION = "2026-12-10-b";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -495,7 +495,7 @@ function assembler(reglages: Reglages): Montage {
       new CartesSupabase(appeler),
       forumEnEcriture,
       new JournalSupabase(appeler),
-      () => lecteurHttp()(reglages.WM_RACINE_DONNEES + "carte-a-coller.html"),
+      () => lecteurHttp()(reglages.WM_RACINE_DONNEES + "data/carte-a-coller.html"),
     ),
     //  Tâche 5 : le laboratoire. Même forme que `PosterLesBilans` — une
     //  file en base, et un message par ligne — et pour la même raison :

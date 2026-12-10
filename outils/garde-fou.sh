@@ -2275,6 +2275,38 @@ STA
   fi
 fi
 
+echo "── 41. le relais ne demande que des fichiers qui existent ──────"
+#
+#  Relevé le 10 décembre, sur la production, deux fois de suite.
+#
+#      "erreur": "…/wild-mystery/carnet.json : HTTP 404"
+#      "erreur": "…/wild-mystery/carte-a-coller.html : HTTP 404"
+#
+#  La fonction Edge construit quelques adresses à la main, en collant
+#  un bout de chemin derrière `WM_RACINE_DONNEES`. Les adaptateurs,
+#  eux, ajoutent `data/` tout seuls. Celui qui écrit la ligne à la
+#  main l'oublie — et personne ne le voit avant que le relais tourne
+#  en production, toutes les cinq minutes, pendant deux mois.
+#
+#  La faute ne coûte rien à trouver ici : le chemin est une chaîne
+#  littérale dans le code, et le fichier est dans le dépôt.
+manquants=0
+for chemin in $(grep -oE 'WM_RACINE_DONNEES \+ "[^"]+"' supabase/functions/releve/index.ts \
+                | sed 's/.*+ "//; s/"$//'); do
+  if [ ! -f "$chemin" ]; then
+    echo "   ✗ le relais demande « $chemin », qui n'existe pas dans le dépôt"
+    manquants=$((manquants + 1))
+  fi
+done
+if [ "$manquants" -gt 0 ]; then
+  echo "   ces adresses sont servies par GitHub Pages depuis la racine :"
+  echo "   un chemin qui n'existe pas ici rendra 404 là-bas."
+  fautes=$((fautes + 1))
+else
+  echo "   toutes les adresses construites à la main désignent un fichier présent"
+fi
+
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."
