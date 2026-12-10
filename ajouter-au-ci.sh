@@ -343,6 +343,31 @@ else:
     )
     fait.append("les gardes des contrats de la fouille et de l'infobulle")
 
+#  ── 7 · LA BRANCHE DE TRAVAIL DÉCLENCHE LE CI ──────────────────────
+#
+#  Le CI ne partait que sur `main` et sur les tags `v*`. La branche de
+#  travail est `socle-v2`, donc POUSSER DESSUS NE LANÇAIT RIEN : le
+#  seul moyen de voir si la chaîne était verte était de taguer, et
+#  taguer déploie. Vérifier son travail obligeait à le mettre en
+#  production. Relevé le 10 décembre, après trois « pousse sans taguer
+#  pour voir » qui n'ont jamais rien déclenché.
+#
+#  `Déploiement` ne bouge pas pour autant : il porte déjà
+#  `if: startsWith(github.ref, 'refs/tags/v')`, donc sur une poussée de
+#  branche il reste au repos. On gagne le vert sans la production.
+ancre = """on:
+  push:
+    branches: [main]
+"""
+if "branches: [main, socle-v2]" not in s:
+    assert s.count(ancre) == 1, "ancre « branches » introuvable ou en double"
+    s = s.replace(ancre, """on:
+  push:
+    branches: [main, socle-v2]
+""")
+    fait.append("la branche socle-v2 dans les déclencheurs")
+
+
 if fait:
     f.write_text(s)
     for quoi in fait:
