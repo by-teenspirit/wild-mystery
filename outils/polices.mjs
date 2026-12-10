@@ -62,8 +62,6 @@ const DOSSIER = new URL("../assets/polices/", import.meta.url);
     coupes fixes de Cormorant. Sous-ensemble latin : le forum est en
     français, et les quatre harnais qui affichent du cyrillique
     n'existent pas. */
-const RACINE = "https://fonts.gstatic.com/wild-mystery/";
-
 const brut = [
   ["Nunito Sans", "normal", "200 1000", "nunito-sans-latin-opsz-normal.woff2", true],
   ["Nunito Sans", "italic", "200 1000", "nunito-sans-latin-opsz-italic.woff2", true],
@@ -74,13 +72,29 @@ const brut = [
   ["Cormorant Garamond", "normal", "600", "cormorant-garamond-latin-600-normal.woff2", false],
 ];
 
-/** Les sept coupes, telles que le script d'amorce les construit. */
+/*  ── LE FICHIER EST DANS L'ADRESSE, PAS AU BOUT D'UNE REQUÊTE ──────
+
+    Première version : une route servait les sept fichiers depuis
+    `https://fonts.gstatic.com/wild-mystery/…`. Ça marchait chez moi et
+    pas chez le coureur du CI — `tcard` y mesurait encore DejaVu Sans
+    aux passages 81 ET 82 —, et je n'ai jamais pu reproduire la panne.
+
+    Une requête, ça se perd : une page montée par `setContent` a
+    `about:blank` pour origine, donc tout est inter-origine ; une route
+    peut se faire doubler ; un gestionnaire qui jette laisse la requête
+    en vol, et la promesse de la police ne se dénoue plus.
+
+    Un `data:` n'a rien de tout ça. Il coûte quatre cents kilo-octets
+    de script d'amorce par page, et c'est le prix d'une mesure qui ne
+    dépend plus de la machine. */
 export const COUPES = brut.map(([famille, style, poids, fichier, variable]) => ({
   famille,
   style,
   poids,
   fichier,
-  adresse: RACINE + fichier,
+  adresse: `data:font/woff2;base64,${
+    readFileSync(new URL(fichier, DOSSIER)).toString("base64")
+  }`,
   format: variable ? "woff2-variations" : "woff2",
 }));
 
@@ -100,25 +114,12 @@ export const FEUILLE = COUPES.map((c) =>
 /** Les familles qu'un harnais peut exiger avant de mesurer. */
 export const FAMILLES = ["Nunito Sans", "Fraunces", "Cormorant Garamond"];
 
-const CORPS = new Map();
-function corps(nom) {
-  if (!CORPS.has(nom)) CORPS.set(nom, readFileSync(new URL(nom, DOSSIER)));
-  return CORPS.get(nom);
-}
-
-const FICHIERS = /fonts\.gstatic\.com\/wild-mystery\//;
 const FEUILLE_DE_GOOGLE = /fonts\.googleapis\.com\//;
 
-const servirUnFichier = (q) => {
-  const nom = q.request().url().split("/").pop();
-  const connue = COUPES.some((c) => c.fichier === nom);
-  if (!connue) return q.fulfill({ status: 404, body: "" });
-  return q.fulfill({ contentType: "font/woff2", body: corps(nom) });
-};
-
 //  LES PAGES QUI PORTENT DÉJÀ LE `<link>` DE GOOGLE reçoivent notre
-//  feuille à la place de la sienne. Elles demandent les bonnes
-//  familles ; seule la source change.
+//  feuille à la place de la sienne — mêmes familles, source locale.
+//  Les autres reçoivent les mêmes coupes par `FontFace`, dans le
+//  script d'amorce de `chromium.mjs`.
 const servirLaFeuille = (q) =>
   q.fulfill({ contentType: "text/css; charset=utf-8", body: FEUILLE });
 
@@ -137,11 +138,7 @@ const servirLaFeuille = (q) =>
  *  On se désinscrit puis on se réinscrit : à chaque `goto`, c'est nous
  *  la dernière, quoi que le harnais ait posé entre-temps. */
 export async function servirLesPolices(page) {
-  if (page.__wmPolices) {
-    await page.unroute(FICHIERS, servirUnFichier);
-    await page.unroute(FEUILLE_DE_GOOGLE, servirLaFeuille);
-  }
+  if (page.__wmPolices) await page.unroute(FEUILLE_DE_GOOGLE, servirLaFeuille);
   page.__wmPolices = true;
-  await page.route(FICHIERS, servirUnFichier);
   await page.route(FEUILLE_DE_GOOGLE, servirLaFeuille);
 }
