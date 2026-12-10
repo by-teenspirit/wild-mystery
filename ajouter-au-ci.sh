@@ -368,6 +368,36 @@ if "branches: [main, socle-v2]" not in s:
     fait.append("la branche socle-v2 dans les déclencheurs")
 
 
+#  ── 8 · LA VERSION DE LA CLI SUPABASE EST ÉPINGLÉE ─────────────────
+#
+#  `version: latest` fait interroger l'API GitHub à chaque passage pour
+#  savoir quelle est la dernière version. Sans jeton, cette API compte
+#  les requêtes par adresse IP, et les coureurs GitHub partagent les
+#  leurs :
+#
+#      Error: Failed to resolve latest Supabase CLI release:
+#      rate limit exceeded
+#
+#  Relevé le 10 décembre, au passage suivant celui où `Déploiement`
+#  s'était arrêté sur un jeton Supabase périmé. Un déploiement qui
+#  dépend du trafic des autres n'est pas un déploiement.
+#
+#  3.5.0, publiée le 1er décembre : assez récente pour tout faire,
+#  assez ancienne pour ne pas être une surprise. Une version épinglée
+#  se lit aussi dans le journal, ce que « latest » ne dit jamais.
+ancre = """      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+"""
+if "version: latest" in s:
+    assert s.count(ancre) == 1, "ancre « setup-cli » introuvable ou en double"
+    s = s.replace(ancre, """      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+""")
+    fait.append("la version épinglée de la CLI Supabase")
+
+
 if fait:
     f.write_text(s)
     for quoi in fait:
