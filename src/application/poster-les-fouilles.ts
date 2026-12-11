@@ -25,9 +25,11 @@ import type {
   JournalDeReleve,
   PosteurSurForum,
   Signataire,
+  VignettesDObjets,
 } from "./ports.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { redigerLaFouille } from "./message-de-fouille.ts";
+import type { CarteDesVignettes } from "./vignette-objet.ts";
 
 export const TACHE = "fouilles";
 
@@ -61,11 +63,33 @@ export class PosterLesFouilles {
     private readonly signataire: Signataire,
     private readonly journal: JournalDeReleve,
     private readonly combien = 10,
+    /** La carte des vignettes d'objets, pour le sprite de ce qu'on
+     *  trouve au sol. `null` — ou un chargement qui échoue — donne un
+     *  message sans image, et c'est tout : une fouille ne doit pas
+     *  rester en file parce qu'une illustration manque.
+     *
+     *  EN DERNIER, APRÈS `combien`. Mis avant, il décalait les appels
+     *  qui passaient déjà `combien` en cinquième position — et le
+     *  compilateur l'a dit tout de suite, ce qui vaut mieux qu'un
+     *  nombre lu comme une carte de vignettes à l'exécution. */
+    private readonly vignettes: VignettesDObjets | null = null,
   ) {}
 
   async executer(): Promise<FouillesDuPassage> {
     const publiees: FouillePubliee[] = [];
     const erreurs: string[] = [];
+
+    //  UNE SEULE FOIS PAR PASSAGE, et jamais au prix d'une fouille.
+    //  La carte sert à toutes les fouilles du lot ; la charger par
+    //  fouille serait dix requêtes pour un fichier qui ne bouge pas.
+    //  Et si elle ne se charge pas, on poste sans image : un message
+    //  sans sprite vaut mieux qu'une fouille qui reste en file.
+    let carte: CarteDesVignettes | null = null;
+    try {
+      carte = this.vignettes === null ? null : await this.vignettes.carte();
+    } catch {
+      carte = null;
+    }
 
     for (const f of await this.file.aPoster(this.combien)) {
       try {
@@ -80,7 +104,7 @@ export class PosterLesFouilles {
         const messageId = await this.forum.repondre(
           f.sujetId,
           f.mentionne,
-          redigerLaFouille(f),
+          redigerLaFouille(f, carte),
           code,
         );
         await this.file.postee(f.messageId, messageId);

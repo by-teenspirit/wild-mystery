@@ -124,3 +124,93 @@ Deno.test("LE MESSAGE EST DANS LE CADRE DU MAÎTRE DU JEU", () => {
   assertStringIncludes(m, '<div class="wm-combat wm-combat--fouille">');
   assertStringIncludes(m, "</div>");
 });
+
+//  ── LA VIGNETTE DE CE QU'ON TROUVE AU SOL ───────────────────────────
+//
+//  « Affiche les sprites de ce qu'on trouve au sol » — 11 décembre.
+//
+//  Ce qui est mesuré ici tient à une seule décision : on n'écrit AUCUNE
+//  balise quand la carte ne connaît pas l'objet. C'est le choix de
+//  `vignette-objet.ts`, et il n'a de valeur que s'il tient dans le
+//  message posté — une adresse écrite au hasard, rattrapée par un
+//  `onerror`, coûte une requête ratée chez chaque lecteur du sujet.
+
+const CARTE_VIGNETTES = {
+  base: "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items",
+  slugs: ["poke-ball", "potion"],
+  parIdentifiant: new Map([[990001, "poke-ball"], [990010, "potion"]]),
+};
+
+Deno.test("LES TROIS ISSUES QUI DONNENT UN OBJET PORTENT SA VIGNETTE", () => {
+  //  POKÉDOLLARS EXCLUS : vingt pièces ne sont pas un objet du
+  //  catalogue, elles n'ont pas de sprite, et le registre ne leur donne
+  //  pas d'identifiant.
+  for (const issue of ["objet", "morceau", "fossile"] as const) {
+    const m = redigerLaFouille(
+      { ...BASE, issue, objet: "Potion", objetId: 990010 },
+      CARTE_VIGNETTES,
+    );
+    assertStringIncludes(m, `${CARTE_VIGNETTES.base}/potion.png`);
+    assertStringIncludes(m, 'class="wm-combat__vignette"');
+    //  LE NOM RESTE ÉCRIT : l'image illustre, elle ne remplace pas.
+    assertStringIncludes(m, "Tu trouves : Potion.");
+  }
+});
+
+Deno.test("L'IMAGE EST DÉCORATIVE, ET DIMENSIONNÉE DANS LA BALISE", () => {
+  const m = redigerLaFouille(
+    { ...BASE, issue: "objet", objet: "Potion", objetId: 990010 },
+    CARTE_VIGNETTES,
+  );
+  //  `alt=""` parce que le nom est déjà lu juste à côté ; le répéter
+  //  le ferait dire deux fois par un lecteur d'écran.
+  assertStringIncludes(m, 'alt=""');
+  //  LES DIMENSIONS SONT DANS LA BALISE : ModernBB pose `height: auto`
+  //  sur les images d'un message, et sans largeur ni hauteur la ligne
+  //  saute quand l'image arrive.
+  assertStringIncludes(m, 'width="64"');
+  assertStringIncludes(m, 'height="64"');
+  assertStringIncludes(m, 'loading="lazy"');
+});
+
+Deno.test("SANS CARTE, SANS IDENTIFIANT OU SANS IMAGE : AUCUNE BALISE", () => {
+  const cas: { quoi: string; m: string }[] = [
+    {
+      quoi: "pas de carte — le chargement a échoué",
+      m: redigerLaFouille({ ...BASE, issue: "objet", objet: "Potion", objetId: 990010 }),
+    },
+    {
+      quoi: "pas d'identifiant — une base d'avant la 0095",
+      m: redigerLaFouille({ ...BASE, issue: "objet", objet: "Potion" }, CARTE_VIGNETTES),
+    },
+    {
+      quoi: "un objet que la carte ne connaît pas",
+      m: redigerLaFouille(
+        { ...BASE, issue: "objet", objet: "Pomme Sucrée", objetId: 990777 },
+        CARTE_VIGNETTES,
+      ),
+    },
+  ];
+  for (const c of cas) {
+    assertEquals(c.m.includes("<img"), false, `${c.quoi} : une balise est passée`);
+    //  ET LE MESSAGE RESTE ENTIER : l'image manquante ne doit pas
+    //  emporter la trouvaille avec elle.
+    assertStringIncludes(c.m, "Tu trouves :");
+  }
+});
+
+Deno.test("LA BREDOUILLE ET LES POKÉDOLLARS N'ONT PAS DE VIGNETTE", () => {
+  //  Un identifiant posé sur une bredouille n'a pas de sens, mais la
+  //  base pourrait en rendre un ; le message ne doit pas afficher le
+  //  sprite d'un objet qu'on n'a pas trouvé.
+  const bredouille = redigerLaFouille(
+    { ...BASE, issue: "bredouille", objetId: 990010 },
+    CARTE_VIGNETTES,
+  );
+  assertEquals(bredouille.includes("<img"), false);
+  const sous = redigerLaFouille(
+    { ...BASE, issue: "pokedollars", montant: 60, objetId: 990010 },
+    CARTE_VIGNETTES,
+  );
+  assertEquals(sous.includes("<img"), false);
+});

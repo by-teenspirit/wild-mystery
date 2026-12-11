@@ -46,6 +46,7 @@
 import type { FouilleEnAttente } from "./ports.ts";
 import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
 import { annoncer } from "./annonce.ts";
+import { adresseParIdentifiant, type CarteDesVignettes } from "./vignette-objet.ts";
 
 /** Les Pokédollars, écrits comme partout ailleurs : espace insécable
  *  fine avant le symbole, et pas de séparateur de milliers en dessous
@@ -65,6 +66,35 @@ function trouvaille(nom: string): string {
   return `Tu trouves : ${echapper(nom)}.`;
 }
 
+/** La vignette de ce qui a été trouvé, ou rien du tout.
+ *
+ *  « Affiche les sprites de ce qu'on trouve au sol » — 11 décembre.
+ *
+ *  ── RIEN PLUTÔT QU'UNE IMAGE CASSÉE ─────────────────────────────────
+ *
+ *  `adresseParIdentifiant` rend `null` quand l'objet n'a pas d'image au
+ *  commit épinglé de PokeAPI — ce qui arrive, `sweet-apple` manque. On
+ *  n'écrit alors pas de balise. Le raisonnement est celui de
+ *  `vignette-objet.ts` : poser l'adresse et compter sur `onerror`
+ *  coûterait une requête ratée par message, chez chaque lecteur, plus
+ *  un clignotement.
+ *
+ *  `alt=""` ET UN TEXTE QUI RESTE. Le nom de l'objet est déjà écrit
+ *  juste à côté, en toutes lettres. Le répéter dans l'`alt` le ferait
+ *  dire deux fois par un lecteur d'écran ; l'image est une illustration,
+ *  pas une information. */
+function vignette(
+  objetId: number | null | undefined,
+  vignettes: CarteDesVignettes | null,
+): readonly string[] {
+  const adresse = adresseParIdentifiant(vignettes, objetId ?? null);
+  if (adresse === null) return [];
+  return [
+    `<p class="wm-combat__trouvaille"><img class="wm-combat__vignette" ` +
+    `src="${echapper(adresse)}" alt="" loading="lazy" width="64" height="64"></p>`,
+  ];
+}
+
 const RAPPEL =
   "Le gain est inscrit au registre ; il arrive dans ton sac à la clôture du sujet.";
 
@@ -78,7 +108,10 @@ const BREDOUILLE = "malheureusement tu es revenu bredouille.";
 const TROUVE = "tu as trouvé quelque chose au sol !";
 
 /** Le message d'une fouille. */
-export function redigerLaFouille(f: FouilleEnAttente): string {
+export function redigerLaFouille(
+  f: FouilleEnAttente,
+  vignettes: CarteDesVignettes | null = null,
+): string {
   const zone = echapper(f.zone);
   const dedans: string[] = [
     '<p class="wm-combat__surtitre">Fouille</p>',
@@ -106,6 +139,7 @@ export function redigerLaFouille(f: FouilleEnAttente): string {
     case "objet":
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+        ...vignette(f.objetId, vignettes),
         `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un objet")}</p>`,
       );
       break;
@@ -113,6 +147,7 @@ export function redigerLaFouille(f: FouilleEnAttente): string {
     case "morceau":
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+        ...vignette(f.objetId, vignettes),
         `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un morceau de fossile")}</p>`,
         //  TROIS MORCEAUX FONT UN FOSSILE, et c'est une règle du jeu
         //  qu'on ne peut pas deviner en regardant l'objet.
@@ -125,6 +160,7 @@ export function redigerLaFouille(f: FouilleEnAttente): string {
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone} et déterres un ` +
           "fossile entier.</p>",
+        ...vignette(f.objetId, vignettes),
         `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un fossile")}</p>`,
       );
       //  L'ESPÈCE, QUAND LA BASE LA CONNAÎT. Elle vient de

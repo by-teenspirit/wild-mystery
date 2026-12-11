@@ -36,6 +36,7 @@ import { redigerLaCarte } from "../src/application/carte-de-rencontre.ts";
 import { redigerLeTour } from "../src/application/message-de-tour.ts";
 import { redigerLeBilan } from "../src/application/bilan.ts";
 import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.ts";
+import { lireLaCarteDesVignettes } from "../src/application/vignette-objet.ts";
 import { remplirLeQui } from "../src/adaptateurs/forumactif/publication.ts";
 
 const R = new URL("../", import.meta.url).pathname;
@@ -168,10 +169,33 @@ const BILAN = redigerLeBilan([
 //
 //  « La fouille ne fonctionne pas » — 3 décembre. Elle fonctionnait, et
 //  elle ne disait rien. Ces cinq messages sont ce qu'elle dit
-//  maintenant, et ils sont montés ici pour une raison précise : ils
-//  n'ont PAS de CSS à eux. `wm-combat--fouille` n'a aucune règle, le
-//  bloc prend celles de `.wm-combat`, et c'est un pari qu'il faut
-//  vérifier dans un navigateur plutôt que supposer.
+//  maintenant.
+//
+//  ── CE QU'ON MONTE, ET AVEC QUELLES DONNÉES ───────────────────────
+//
+//  LA VRAIE CARTE DES VIGNETTES, celle de `data/vignettes-objets.json`,
+//  avec les vrais identifiants du catalogue. Une carte inventée pour le
+//  harnais mesurerait une image que la production n'affiche pas : les
+//  tests unitaires disent ce que la fonction ÉCRIT, ce harnais doit dire
+//  ce que le joueur VOIT, et ça veut dire les adresses réelles.
+//
+//  LE FOSSILE ET LE MORCEAU N'EN ONT PAS, et c'est un fait de données,
+//  pas un oubli de montage : `parIdentifiant` ne couvre que la plage
+//  990001+ du catalogue, et les fossiles tiennent la 991001+. On les
+//  monte donc avec leurs vrais identifiants, et on mesure qu'aucune
+//  balise n'est écrite — c'est la décision de `vignette()` : rien
+//  plutôt qu'une image cassée.
+const CARTE_VIGNETTES = lireLaCarteDesVignettes(
+  JSON.parse(readFileSync(R + "data/vignettes-objets.json", "utf8")),
+);
+if (CARTE_VIGNETTES === null) {
+  throw new Error("data/vignettes-objets.json ne se relit pas");
+}
+
+//  Potion, Fossile Plaque et son morceau : les trois identifiants
+//  viennent de `data/objets.json` et `data/fossiles.json`.
+const OBJET_ID = { objet: 990020, morceau: 991104, fossile: 991004 };
+
 const FOUILLES = ISSUES.map((issue) =>
   redigerLaFouille({
     messageId: 15756,
@@ -186,8 +210,9 @@ const FOUILLES = ISSUES.map((issue) =>
       morceau: "Morceau de Fossile Plaque",
       fossile: "Fossile Plaque",
     }[issue] ?? null,
+    objetId: OBJET_ID[issue] ?? null,
     espece: issue === "fossile" ? "Carapagos" : null,
-  })
+  }, CARTE_VIGNETTES)
 ).join("\n");
 
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -680,10 +705,13 @@ await p.close();
 //
 //  « La fouille ne fonctionne pas » — 3 décembre. Elle fonctionnait :
 //  rien n'était jamais posté. Ce qui se mesure ici est donc le message
-//  neuf, et surtout le pari qu'il tient : AUCUNE RÈGLE À LUI.
-//  `wm-combat--fouille` n'existe pas dans la feuille, le bloc prend
-//  celles de `.wm-combat`, et `wm-combat__recit` est emprunté au tour.
-//  Un emprunt se vérifie dans un navigateur.
+//  neuf.
+//
+//  DEPUIS LE 11 DÉCEMBRE, `wm-combat--fouille` A UNE RÈGLE À LUI : le
+//  fond doux, demandé pour détacher l'encadré du message. Le reste
+//  reste emprunté — `.wm-combat` pour le filet et la marge,
+//  `wm-combat__recit` au tour de combat —, et un emprunt se vérifie
+//  dans un navigateur plutôt que par lecture de la feuille.
 console.log("\n── LA FOUILLE SE DIT (5 issues) ───────────────────────");
 p = await monter(390);
 const fouille = await p.evaluate(() => {
@@ -708,6 +736,36 @@ const fouille = await p.evaluate(() => {
     ),
     //  LE TEXTE NU, feuille comprise : c'est ce que le joueur lit.
     textes: blocs.map((b) => b.innerText.replace(/\s+/g, " ").trim()),
+    //  LA VIGNETTE DE CE QU'ON TROUVE AU SOL (11 décembre). Une par
+    //  bloc au plus, et seulement là où la carte connaît l'objet.
+    vignettes: blocs.map((b) => {
+      const i = b.querySelector(".wm-combat__vignette");
+      if (i === null) return null;
+      const r = i.getBoundingClientRect();
+      const g = getComputedStyle(i);
+      const pere = b.querySelector(".wm-combat__trouvaille");
+      const rp = pere.getBoundingClientRect();
+      return {
+        //  LA BOÎTE EST CELLE QU'ON A DEMANDÉE. ModernBB pose
+        //  `height: auto` sur les images d'un message : sans règle qui
+        //  le reprenne, une image de 30 px livrée par PokéAPI
+        //  s'afficherait à 30 px et sauterait d'un objet à l'autre.
+        large: Math.round(r.width),
+        haut: Math.round(r.height),
+        //  CHARGÉE : `naturalWidth` à zéro voudrait dire que la mesure
+        //  ci-dessus ne dit rien du tout.
+        chargee: i.complete && i.naturalWidth > 0,
+        //  CENTRÉE DANS SON PARAGRAPHE, à deux pixels près.
+        centree: Math.abs((r.left + r.right) / 2 - (rp.left + rp.right) / 2) <= 2,
+        pixelisee: g.imageRendering === "pixelated",
+        //  DÉCORATIVE : le nom est déjà écrit juste à côté.
+        alt: i.getAttribute("alt"),
+      };
+    }),
+    //  LE FOND DE L'ENCADRÉ, demandé le 11 décembre. Il doit différer
+    //  de celui de la page, sinon l'encadré ne se détache de rien.
+    fonds: blocs.map((b) => getComputedStyle(b).backgroundColor),
+    fondPage: getComputedStyle(document.body).backgroundColor,
   };
 });
 dire("LES CINQ ISSUES SONT MONTÉES", fouille.combien === 5, `${fouille.combien} blocs`);
@@ -747,6 +805,63 @@ dire(
   fouille.textes[1].includes("12 400 ₽") && !fouille.textes[1].includes("12,400"),
   fouille.textes[1],
 );
+//  ── LA VIGNETTE ET LE FOND (11 décembre) ──────────────────────────
+//
+//  « Affiche les sprites de ce qu'on trouve au sol et mets un fond à
+//  l'encadré. »
+//
+//  L'ORDRE DES CINQ EST CELUI D'`ISSUES` : bredouille, pokédollars,
+//  objet, morceau, fossile. Seule la troisième a une vignette, et c'est
+//  une donnée, pas un choix de montage — voir le commentaire du
+//  montage.
+const AVEC_VIGNETTE = [false, false, true, false, false];
+dire(
+  "LA VIGNETTE EST LÀ OÙ LA CARTE CONNAÎT L'OBJET, ET NULLE PART AILLEURS",
+  fouille.vignettes.every((v, i) => (v !== null) === AVEC_VIGNETTE[i]),
+  fouille.vignettes.map((v, i) => `${ISSUES[i]}=${v === null ? "—" : "image"}`).join(" "),
+);
+const vig = fouille.vignettes[2];
+dire(
+  "ELLE SE CHARGE — sinon la mesure de sa boîte ne dit rien",
+  vig !== null && vig.chargee,
+  vig === null ? "pas de vignette montée" : `chargée=${vig.chargee}`,
+);
+dire(
+  "SA BOÎTE FAIT 64 × 64, malgré le `height: auto` de ModernBB",
+  vig !== null && vig.large === 64 && vig.haut === 64,
+  vig === null ? "—" : `${vig.large} × ${vig.haut}`,
+);
+dire(
+  "ELLE EST CENTRÉE, SEULE SUR SA LIGNE",
+  vig !== null && vig.centree,
+  vig === null ? "—" : `centrée=${vig.centree}`,
+);
+dire(
+  "ELLE EST PIXELISÉE — un sprite de 30 px agrandi autrement bave",
+  vig !== null && vig.pixelisee,
+  vig === null ? "—" : `image-rendering=${vig.pixelisee ? "pixelated" : "lissé"}`,
+);
+dire(
+  "SON `alt` EST VIDE : le nom est déjà écrit juste à côté",
+  vig !== null && vig.alt === "",
+  vig === null ? "—" : `alt="${vig.alt}"`,
+);
+//  LE FOND DEMANDÉ. Il ne suffit pas qu'il existe — `habilles` le dit
+//  déjà : il doit DIFFÉRER de celui de la page, sinon l'encadré se lit
+//  comme un paragraphe du message.
+dire(
+  "L'ENCADRÉ A UN FOND QUI N'EST PAS CELUI DE LA PAGE",
+  fouille.fonds.every((f) => f !== fouille.fondPage),
+  `${fouille.fonds[0]} contre ${fouille.fondPage}`,
+);
+//  ET LES CINQ ONT LE MÊME : cinq réponses du même geste, cinq fonds
+//  différents se remarqueraient.
+dire(
+  "LES CINQ ISSUES PARTAGENT LE MÊME FOND",
+  new Set(fouille.fonds).size === 1,
+  [...new Set(fouille.fonds)].join(" / "),
+);
+
 //  SANS FEUILLE DE STYLE, chaque message garde son sens. Même règle que
 //  le bilan : il doit se lire « dans dix ans ».
 const fouilleSansStyle = await p.evaluate(() => {

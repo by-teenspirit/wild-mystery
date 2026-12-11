@@ -19,7 +19,9 @@ import type {
   FouillesEnAttente,
   PosteurSurForum,
   Signataire,
+  VignettesDObjets,
 } from "./ports.ts";
+import type { CarteDesVignettes } from "./vignette-objet.ts";
 import { JournalEnMemoire } from "../adaptateurs/en-memoire/releve.ts";
 import { ESSAIS_AVANT_DE_CRIER, PosterLesFouilles, TACHE } from "./poster-les-fouilles.ts";
 
@@ -202,4 +204,97 @@ Deno.test("ON NE PREND QUE CE QU'ON A DEMANDÉ", async () => {
 
   assertEquals(r.publiees.length, 3);
   assertEquals(file.restantes.length, 4);
+});
+
+//  ── LA CARTE DES VIGNETTES ──────────────────────────────────────────
+//
+//  « Affiche les sprites de ce qu'on trouve au sol » — 11 décembre.
+//
+//  Deux choses à tenir, et une seule des deux est visible à l'écran.
+//
+//  UNE SEULE LECTURE PAR PASSAGE. Le fichier des vignettes ne change
+//  jamais entre deux fouilles du même passage ; le lire une fois par
+//  fouille voudrait dire dix requêtes là où une suffit, à chaque tour
+//  de cinq minutes.
+//
+//  UNE CARTE QUI NE CHARGE PAS NE BLOQUE RIEN. C'est une illustration.
+//  Une fouille qui resterait en file parce qu'un sprite manque serait
+//  exactement le défaut du 3 décembre, repris par l'autre bout.
+
+class VignettesEnMemoire implements VignettesDObjets {
+  appels = 0;
+  constructor(private readonly quoi: CarteDesVignettes | null | Error) {}
+  carte(): Promise<CarteDesVignettes | null> {
+    this.appels++;
+    return this.quoi instanceof Error ? Promise.reject(this.quoi) : Promise.resolve(this.quoi);
+  }
+}
+
+const CARTE: CarteDesVignettes = {
+  base: "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items",
+  slugs: ["potion"],
+  parIdentifiant: new Map([[990010, "potion"]]),
+};
+
+Deno.test("LA CARTE DES VIGNETTES EST LUE UNE FOIS PAR PASSAGE", async () => {
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990010 })
+    .ajouter({ messageId: 15757, issue: "objet", objet: "Potion", objetId: 990010 })
+    .ajouter({ messageId: 15758, issue: "objet", objet: "Potion", objetId: 990010 });
+  const forum = posteur(() => 15800);
+  const vignettes = new VignettesEnMemoire(CARTE);
+  const poster = new PosterLesFouilles(
+    file,
+    forum,
+    signataire,
+    new JournalEnMemoire(),
+    10,
+    vignettes,
+  );
+
+  await poster.executer();
+
+  assertEquals(forum.vus.length, 3);
+  assertEquals(vignettes.appels, 1, "la carte a été relue par fouille");
+  //  ET LES TROIS MESSAGES LA PORTENT, sinon « lue une fois » voudrait
+  //  seulement dire « jamais servie ».
+  for (const v of forum.vus) assertStringIncludes(v.corps, "/potion.png");
+});
+
+Deno.test("UNE CARTE QUI NE CHARGE PAS LAISSE PARTIR LA FOUILLE", async () => {
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990010 });
+  const forum = posteur(() => 15800);
+  const vignettes = new VignettesEnMemoire(new Error("HTTP 404"));
+  const poster = new PosterLesFouilles(
+    file,
+    forum,
+    signataire,
+    new JournalEnMemoire(),
+    10,
+    vignettes,
+  );
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 1);
+  assertEquals(r.erreurs.length, 0);
+  assertEquals(file.echecs.length, 0, "la fouille est restée en file pour une image");
+  assertEquals(forum.vus[0].corps.includes("<img"), false);
+  assertStringIncludes(forum.vus[0].corps, "Tu trouves : Potion.");
+});
+
+Deno.test("SANS VIGNETTES, LE MESSAGE EST CELUI D'AVANT", async () => {
+  //  La relève tournait sans carte jusqu'au 11 décembre, et le
+  //  paramètre est en dernier justement pour que les appels d'avant
+  //  continuent de dire la même chose.
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990010 });
+  const forum = posteur(() => 15800);
+  const { poster } = tache(file, forum);
+
+  await poster.executer();
+
+  assertEquals(forum.vus[0].corps.includes("<img"), false);
+  assertStringIncludes(forum.vus[0].corps, "Tu trouves : Potion.");
 });

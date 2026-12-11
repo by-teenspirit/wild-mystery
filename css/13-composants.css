@@ -3190,6 +3190,50 @@
   background: var(--wm-fond-terre, #f8eae1);
 }
 
+/*  ══════════════════════════════════════════════════════════════════
+    LA FOUILLE A SON FOND, 11 DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════
+
+    « Mets un fond à l'encadré. »
+
+    La rencontre avait le sien depuis le 3 décembre ; la fouille gardait
+    le fond de surface, c'est-à-dire aucun. Deux réponses du Maître du
+    Jeu dans le même sujet se ressemblaient donc trop pour qu'on les
+    distingue en remontant le fil.
+
+    `--wm-fond-douce` ET NON `--wm-fond-terre` : le second est pris par
+    la rencontre, et deux encadrés de la même couleur ne distinguent
+    rien du tout. Celui-ci est plus clair — on cherche à séparer, pas à
+    crier.
+
+    LE FILET RESTE LE FILET FIN. La rencontre prend l'accent terre parce
+    que son fond est soutenu ; sur un fond doux, le même filet devient
+    une bordure épaisse autour d'un bloc pâle. */
+#modernbb .wm-combat--fouille {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+/*  LA VIGNETTE DE CE QU'ON TROUVE AU SOL.
+
+    Centrée et seule sur sa ligne : elle illustre la phrase qui suit, et
+    une image de 64 px flottée à côté d'un texte de deux lignes laisse un
+    trou sous elle.
+
+    `width` ET `height` DANS LA BALISE, en plus d'ici : ModernBB pose
+    `height: auto` sur les images d'un message, et sans dimensions
+    déclarées le texte saute quand l'image arrive. */
+#modernbb .wm-combat__trouvaille {
+  margin: 0;
+  text-align: center;
+}
+
+#modernbb .wm-combat__trouvaille .wm-combat__vignette {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 /*  LE SURTITRE, COMME LES TITRES DE BLOC DE LA CARTE DE DRESSEUR :
     en capitales, petit, pâle. Il dit de quel message il s'agit —
     « RENCONTRE », « TOUR 2 » — et c'est la seule chose qu'on cherche

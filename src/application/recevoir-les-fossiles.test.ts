@@ -80,7 +80,10 @@ class TableEnMemoire implements TableDesFossiles {
 class LecteurEnMemoire implements LecteurDeDemandesDeFossile {
   constructor(private readonly lus: readonly DemandeDeFossileLue[]) {}
   readonly demande: { sujetId: number; depuis: number }[] = [];
-  demandesDuSujet(sujetId: number, depuisMessageId: number) {
+  demandesDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDeFossileLue[]> {
     this.demande.push({ sujetId, depuis: depuisMessageId });
     return Promise.resolve(this.lus.filter((l) => l.messageId > depuisMessageId));
   }
@@ -158,7 +161,12 @@ function comptoir(
   lus: readonly DemandeDeFossileLue[],
   curseur = new CurseurEnMemoire(),
   file = new FileEnMemoire(),
-) {
+): {
+  quoi: RecevoirLesFossiles;
+  lecteur: LecteurEnMemoire;
+  curseur: CurseurEnMemoire;
+  file: FileEnMemoire;
+} {
   const lecteur = new LecteurEnMemoire(lus);
   return {
     quoi: new RecevoirLesFossiles(lecteur, curseur, new TableEnMemoire(), file, SIGNATAIRE),

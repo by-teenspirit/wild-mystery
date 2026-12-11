@@ -887,6 +887,15 @@ export type FouilleEnAttente = {
   readonly montant?: number | null;
   /** Le nom de l'objet trouvé, pour les trois issues qui en donnent un. */
   readonly objet?: string | null;
+  /** Son numéro, pour sa vignette.
+   *
+   *  LE NOM NE SUFFIT PAS À TROUVER L'IMAGE. Les images d'objets
+   *  vivent chez PokeAPI, indexées par slug, et la carte des vignettes
+   *  fait la correspondance depuis l'IDENTIFIANT — pas depuis le nom
+   *  français, qui n'est pas une clef. La base le rendait déjà
+   *  (`fouilles_a_poster`, 0095) et l'adaptateur le lisait ; seul ce
+   *  type ne le déclarait pas, donc personne ne pouvait s'en servir. */
+  readonly objetId?: number | null;
   /** L'espèce qu'un fossile entier ressuscite, quand la base la
    *  connaît. Sans elle, le message n'a pas cette phrase — il n'en a
    *  pas une fausse. */
