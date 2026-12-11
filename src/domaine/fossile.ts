@@ -318,6 +318,21 @@ const MARQUEUR_DE_REVEIL = /\[\[WM-FOSSILE:([^\]]+)\]\]/;
  *  seul message un passage de relève entier. */
 export const REVEILS_MAX = 15;
 
+/** Le marqueur posé dans un message, entier et tel quel, ou `null`.
+ *
+ *  ── POURQUOI L'ADAPTATEUR NE LE CHERCHE PAS LUI-MÊME ────────────────
+ *
+ *  Le HTML s'arrête dans la couche Forumactif : elle ne doit pas rendre
+ *  un corps de message à la couche application. Il lui faut donc
+ *  extraire le marqueur, et la tentation est d'y recopier l'expression.
+ *  Deux copies d'un même motif finissent toujours par diverger, et
+ *  celle qui diverge ici ferait disparaître des demandes de joueurs
+ *  sans rien dire. Une seule expression, exportée. */
+export function marqueurDeReveilPose(corps: string): string | null {
+  const m = MARQUEUR_DE_REVEIL.exec(corps);
+  return m === null ? null : m[0];
+}
+
 /** Lit le marqueur d'un message, ou rend `null` s'il n'y en a pas.
  *
  *  `null` est le cas NORMAL et de très loin le plus fréquent : la

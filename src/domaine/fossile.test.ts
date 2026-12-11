@@ -28,6 +28,7 @@ import {
   type Fossile,
   fossilesDepuis,
   lireLeMarqueurDeReveil,
+  marqueurDeReveilPose,
   objetsDuReveil,
   quelFossile,
   REGLES_PAR_DEFAUT,
@@ -448,4 +449,28 @@ Deno.test("UNE CLEF INCONNUE REND NULL PLUTÔT QUE DE DEVINER", () => {
     moities: [{ clef: "licorne", avecQuoi: "entier" }],
   };
   assertEquals(objetsDuReveil(inconnue, ONZE), null);
+});
+
+Deno.test("LE MARQUEUR SE REPÈRE DANS UN CORPS DE MESSAGE, ENTIER", () => {
+  const corps = '<div class="post"><p>Je tente ma chance !</p>' +
+    "<p>[[WM-FOSSILE:ambre:entier|dragon:morceaux]]</p></div>";
+  assertEquals(
+    marqueurDeReveilPose(corps),
+    "[[WM-FOSSILE:ambre:entier|dragon:morceaux]]",
+  );
+});
+
+Deno.test("et un message qui n'en porte pas rend null, sans drame", () => {
+  assertEquals(marqueurDeReveilPose("<p>Bonjour tout le monde</p>"), null);
+  assertEquals(marqueurDeReveilPose("[[WM-ACTION:fouiller]]"), null);
+});
+
+Deno.test("et ce qu'il rend se relit tel quel", () => {
+  const corps = "<p>[[WM-FOSSILE:oiseau:entier;dragon:morceaux]]</p>";
+  const pose = marqueurDeReveilPose(corps);
+  assert(pose !== null);
+  const lu = lireLeMarqueurDeReveil(pose);
+  assert(lu !== null);
+  assertEquals(lu.demandes.length, 1);
+  assertEquals(lu.demandes[0].moities.length, 2);
 });

@@ -1187,6 +1187,54 @@ export type VerdictDeFossile =
     readonly detail: string;
   };
 
+// ── le comptoir du laboratoire ──────────────────────────────────────
+
+/** Un panier de fossiles, tel qu'un joueur l'a posté.
+ *
+ *  LE HTML S'ARRÊTE DANS L'ADAPTATEUR, comme pour les réclamations de
+ *  carnet : la couche application ne reçoit que le marqueur, et c'est
+ *  le domaine qui en lit la grammaire. */
+export type DemandeDeFossileLue = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  /** Le `[[WM-FOSSILE:…]]` du message, tel quel. */
+  readonly marqueur: string;
+};
+
+export interface LecteurDeDemandesDeFossile {
+  /** Les paniers posés dans un sujet après un identifiant donné, dans
+   *  l'ordre où ils ont été postés. */
+  demandesDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDeFossileLue[]>;
+}
+
+/** Jusqu'où la relève a lu un SUJET.
+ *
+ *  `releve` suit les forums ; celui-ci suit un sujet précis, et les deux
+ *  ne se mélangent pas — réutiliser un numéro de forum comme numéro de
+ *  sujet est exactement la faute que la 0010 a coûtée. */
+export interface CurseurDeSujet {
+  ou(sujetId: number): Promise<number>;
+  avance(sujetId: number, dernierMessageId: number): Promise<void>;
+}
+
+/** La mise en file d'une analyse. Idempotente sur `(messageId, rang)` :
+ *  relire un message rend la demande qui existe au lieu d'en créer une
+ *  seconde. */
+export interface DemandesDeFossile {
+  demander(d: {
+    readonly objetId: number;
+    readonly objetId2: number | null;
+    readonly messageId: number;
+    readonly sujetId: number;
+    readonly code: string;
+    readonly rang: number;
+  }): Promise<void>;
+}
+
 export interface Fossiles {
   /** Les analyses qui attendent une réponse, **les plus anciennes
    *  d'abord**. Celles qui ne sont pas encore tranchées comme celles

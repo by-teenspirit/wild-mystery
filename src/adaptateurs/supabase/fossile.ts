@@ -28,7 +28,13 @@
 //  découvre par un message vide.
 // ════════════════════════════════════════════════════════════════════
 
-import type { AnalyseAAnnoncer, Fossiles, VerdictDeFossile } from "../../application/ports.ts";
+import type {
+  AnalyseAAnnoncer,
+  CurseurDeSujet,
+  DemandesDeFossile,
+  Fossiles,
+  VerdictDeFossile,
+} from "../../application/ports.ts";
 import type { Reveil } from "../../domaine/fossile.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 
@@ -178,5 +184,69 @@ export class FossilesSupabase implements Fossiles {
   async echouee(analyseId: string, erreur: string): Promise<number> {
     const recu = await this.appeler("analyse_annonce_echouee", { analyseId, erreur });
     return typeof recu === "number" ? recu : 0;
+  }
+}
+
+// ── le comptoir ─────────────────────────────────────────────────────
+
+/** La mise en file d'une analyse, par `demander_une_analyse`.
+ *
+ *  ELLE NE REND RIEN, et c'est voulu. La fonction SQL rend bien quelque
+ *  chose — l'identifiant de l'analyse, et un `deja` quand le même rang
+ *  du même message a déjà été demandé — mais le comptoir n'en fait rien
+ *  et ne doit pas commencer. Ce qu'il a à savoir, c'est si l'appel est
+ *  passé ; ce qui reste à faire appartient à `RendreLesFossiles`.
+ *
+ *  Un appel qui échoue LÈVE, et c'est ce qui fait piétiner le curseur
+ *  du sujet : le passage suivant relira le message. */
+export class DemandesSupabase implements DemandesDeFossile {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async demander(d: {
+    readonly objetId: number;
+    readonly objetId2: number | null;
+    readonly messageId: number;
+    readonly sujetId: number;
+    readonly code: string;
+    readonly rang: number;
+  }): Promise<void> {
+    await this.appeler("demander_une_analyse", {
+      objetId: d.objetId,
+      //  `null` ET NON L'ABSENCE : la fonction lit `nullif(p->>'objetId2',
+      //  '')`, donc une clef manquante et une clef nulle se valent pour
+      //  elle. On passe la nulle, qui dit explicitement « pas de
+      //  seconde moitié » plutôt que de laisser deviner.
+      objetId2: d.objetId2,
+      messageId: d.messageId,
+      sujetId: d.sujetId,
+      code: d.code,
+      rang: d.rang,
+    });
+  }
+}
+
+/** Jusqu'où la relève a lu un sujet.
+ *
+ *  Calque de `SuiviSupabase`, sur `releve_sujet` plutôt que `releve` :
+ *  un numéro de forum et un numéro de sujet peuvent être le même nombre
+ *  sans désigner la même chose. */
+export class CurseurSupabase implements CurseurDeSujet {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async ou(sujetId: number): Promise<number> {
+    const nom = "releve_sujet_suivi";
+    const recu = await this.appeler(nom, { sujetId });
+    if (typeof recu !== "object" || recu === null) {
+      throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    const dernier = (recu as Record<string, unknown>).dernierMessage;
+    if (typeof dernier !== "number" || !Number.isInteger(dernier) || dernier < 0) {
+      throw new AppelEchoue(nom, `dernierMessage illisible : ${JSON.stringify(dernier)}`);
+    }
+    return dernier;
+  }
+
+  async avance(sujetId: number, dernierMessageId: number): Promise<void> {
+    await this.appeler("releve_sujet_avancer", { sujetId, dernierMessage: dernierMessageId });
   }
 }

@@ -39,6 +39,8 @@ import { type Marqueur, marqueursDe } from "./marqueur.ts";
 import {
   actionsDemandees,
   demandesDeCloture,
+  type PanierDeFossilesLu,
+  paniersDeFossiles,
   paniersPoses,
   reclamationsDeCarnet,
 } from "./demandes.ts";
@@ -382,6 +384,19 @@ export class ForumactifEnLecture
   ): Promise<readonly ReclamationDeCarnetLue[]> {
     const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
     return reclamationsDeCarnet(nouveaux);
+  }
+
+  /** Les paniers de fossiles posés dans un sujet.
+   *
+   *  Même lecture, même découpage, même frontière que les réclamations
+   *  de carnet : le HTML s'arrête ici, et la couche application ne
+   *  reçoit que le marqueur et son auteur. */
+  async demandesDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly PanierDeFossilesLu[]> {
+    const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
+    return paniersDeFossiles(nouveaux);
   }
 
   async messagesDuSujet(

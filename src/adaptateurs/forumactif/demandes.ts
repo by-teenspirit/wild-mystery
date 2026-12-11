@@ -28,6 +28,7 @@ import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
 import { empreinteReclamee } from "../../domaine/reclamation.ts";
+import { marqueurDeReveilPose } from "../../domaine/fossile.ts";
 
 /** `[cloture]`, avec ou sans accent, avec ou sans espaces, en n'importe
  *  quelle casse. Un joueur tape ce qu'il tape, et l'éditeur de Forumactif
@@ -122,6 +123,55 @@ export function reclamationsDeCarnet(
         auteurId: m.auteurId,
         auteurPseudo: m.auteurPseudo,
         empreinte,
+      }];
+    });
+}
+
+// ── les paniers de fossiles ─────────────────────────────────────────
+
+/** Un panier de fossiles, rattaché à son message et à son auteur.
+ *
+ *  `messageId` porte ici DEUX rôles. Il identifie la demande, comme
+ *  partout ; et il est la moitié de la clef `(message_id, rang)` que la
+ *  0116 a posée, donc ce qui rend la mise en file idempotente. Relire le
+ *  sujet ne crée pas une seconde analyse. */
+export type PanierDeFossilesLu = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  /** Le `[[WM-FOSSILE:…]]` du message, entier. La grammaire se lit dans
+   *  le domaine, pas ici : cette couche sait où est le marqueur, pas ce
+   *  qu'il veut dire. */
+  readonly marqueur: string;
+};
+
+/**
+ * Les paniers de fossiles posés dans une liste de messages.
+ *
+ * L'ORDRE EST CONTRACTUEL, pour la même raison que les reçus de la
+ * boutique : le comptoir avance son curseur message par message et
+ * s'arrête au premier qui a eu un incident. Les présenter dans le
+ * désordre ferait avancer le curseur par-dessus un message pas encore
+ * traité, et une demande de joueur disparaîtrait sans trace.
+ *
+ * UN PANIER PAR MESSAGE AU PLUS. C'est `marqueurDeReveilPose` qui s'en
+ * charge, et c'est voulu : le panier écrit UN marqueur, et deux
+ * marqueurs dans un message voudraient dire que quelqu'un l'a écrit à
+ * la main. Le second est ignoré plutôt qu'interprété.
+ */
+export function paniersDeFossiles(
+  messages: readonly MessageAvecCorps[],
+): readonly PanierDeFossilesLu[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const marqueur = marqueurDeReveilPose(m.corps);
+      if (marqueur === null) return [];
+      return [{
+        messageId: m.id,
+        auteurId: m.auteurId,
+        auteurPseudo: m.auteurPseudo,
+        marqueur,
       }];
     });
 }

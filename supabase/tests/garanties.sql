@@ -9,7 +9,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(447);
+select plan(454);
 
 -- ── le décor ────────────────────────────────────────────────────────
 --  LES DEUX MAISONS SONT DES NATURES, pas des légendaires. La
@@ -3588,6 +3588,64 @@ select * from finish();
 
 
 
+
+
+--  ── LE CURSEUR D'UN SUJET (0117) ──────────────────────────────────
+--
+--  Deux fonctions, et trois propriétés qui comptent plus que leur
+--  existence : un sujet jamais lu se lit « depuis le début », le
+--  curseur ne recule jamais, et deux sujets ne se mélangent pas.
+--
+--  LA TROISIÈME EST LA RAISON D'ÊTRE DE LA TABLE. `releve` suit les
+--  forums et `releve_sujet` suit les sujets ; 99 est un numéro valide
+--  des deux côtés, et les confondre ferait lire t99 depuis le curseur
+--  du forum 99.
+
+--  DES NUMÉROS QUE RIEN D'AUTRE NE TOUCHE. Écrits avec 99 et 1036,
+--  ces essais passaient ou tombaient selon qu'on avait exercé le
+--  curseur à la main avant eux — ce qui est arrivé. Un essai qui
+--  dépend de ce qui s'est passé avant ne garantit rien.
+select is(
+  (releve_sujet_suivi('{"sujetId": 990099}'::jsonb)->>'dernierMessage')::bigint,
+  0::bigint,
+  'un sujet jamais lu se lit depuis le début, et non en erreur'
+);
+
+select is(
+  releve_sujet_avancer('{"sujetId": 990099, "dernierMessage": 500}'::jsonb),
+  500::bigint,
+  'le curseur d un sujet s avance'
+);
+
+select is(
+  (releve_sujet_suivi('{"sujetId": 990099}'::jsonb)->>'dernierMessage')::bigint,
+  500::bigint,
+  'et se relit où on l a laissé'
+);
+
+select is(
+  releve_sujet_avancer('{"sujetId": 990099, "dernierMessage": 200}'::jsonb),
+  500::bigint,
+  'UN PASSAGE EN RETARD NE LE FAIT PAS RECULER : relire ne coûte rien, mais le journal finirait par s en plaindre'
+);
+
+select is(
+  (releve_sujet_suivi('{"sujetId": 991036}'::jsonb)->>'dernierMessage')::bigint,
+  0::bigint,
+  'et deux sujets ont deux curseurs'
+);
+
+--  LA RELÈVE SEULE. Avancer le curseur de t99 ferait disparaître les
+--  demandes d analyse des autres joueurs sans laisser de trace.
+select ok(
+  not has_function_privilege('anon', 'releve_sujet_avancer(jsonb)', 'execute'),
+  'un visiteur ne peut pas déplacer le curseur d un sujet'
+);
+
+select ok(
+  not has_function_privilege('authenticated', 'releve_sujet_avancer(jsonb)', 'execute'),
+  'un joueur connecté non plus'
+);
 
 
 rollback;
