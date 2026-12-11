@@ -58,7 +58,7 @@ cd "$(dirname "$0")/.."
 #                  ses propres capacités et ses propres objets, et il
 #                  passe EN DERNIER parce qu'il met à jour des lignes
 #                  de `capacite` que `capacites` vient de poser.
-ORDRE=(objets especes fossiles capacites medailles ct)
+ORDRE=(zones objets especes fossiles capacites medailles ct)
 
 #  DEUX FAÇONS DE DIRE OÙ EST LA BASE, ET LA SECONDE EST LA BONNE.
 #
