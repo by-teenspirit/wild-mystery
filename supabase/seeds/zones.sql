@@ -1,7 +1,7 @@
 --  ════════════════════════════════════════════════════════════
 --   supabase/seeds/zones.sql
 --
---   DÉRIVÉ de data/zones.json par outils/zones.py.
+--   DÉRIVÉ de data/zones.json par outils/zones-sql.py.
 --   Ne pas modifier à la main : la prochaine exécution l'écrase.
 --
 --   `registre.zone_id` et `fouille.zone_id` pointent ici. Une

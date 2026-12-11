@@ -2309,7 +2309,7 @@ fi
 
 echo "── 42. les dix-sept zones sont semées ──────────────────────────"
 # `data/zones.json` est la source ; `supabase/seeds/zones.sql` en est
-# dérivé par `outils/zones.py`, et c'est lui qui remplit la table
+# dérivé par `outils/zones-sql.py`, et c'est lui qui remplit la table
 # `zone`.
 #
 # CETTE TABLE EST POINTÉE PAR DEUX CLÉS ÉTRANGÈRES — `registre.zone_id`
@@ -2326,7 +2326,7 @@ if [ ! -f data/zones.json ]; then
   gronde "data/zones.json manque — les zones ne peuvent plus être semées"
 elif ! command -v python3 >/dev/null 2>&1; then
   echo "   python3 absent du PATH — seed des zones non vérifié"
-elif ! python3 outils/zones.py --verifier; then
+elif ! python3 outils/zones-sql.py --verifier; then
   gronde "les zones et leur seed ne correspondent pas"
 fi
 
