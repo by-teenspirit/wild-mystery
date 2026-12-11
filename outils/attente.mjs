@@ -8,6 +8,13 @@
 //  poster un message qui attend une réaction dans la zone (boutique,
 //  fossile, zone sauvage) » — 11 décembre.
 //
+//  LES PHRASES VIENNENT DE `PHRASES`, ON NE LES RECOPIE PAS. Elles sont
+//  de Callista, et elle les réécrira ; un harnais qui les retape
+//  obligerait à modifier deux fichiers pour changer un mot, et le
+//  second serait oublié. Ce qui se mesure ici est le MÉCANISME — que
+//  le compteur descende, qu'il bascule à zéro, qu'il reparte — pas
+//  l'orthographe de sa prose.
+//
 //  Le calcul de l'horaire et le choix du message qui attend sont testés
 //  sans navigateur. Ce qui ne l'est pas, et qui est tout le reste :
 //
@@ -40,6 +47,7 @@
 
 import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
+import { PHRASES } from "../src/adaptateurs/navigateur/module-attente.ts";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
@@ -159,7 +167,7 @@ console.log("\nUNE FOUILLE QUI ATTEND SA RÉPONSE");
   dire("APRÈS LE TEXTE DU MESSAGE", l.apresLeContenu === true);
   dire(
     "ELLE DIT LES TROIS MINUTES QUI RESTENT",
-    l.texte === "Prochaine relève dans 3 min.",
+    l.texte === PHRASES.avant("3 min"),
     l.texte,
   );
   dire(
@@ -179,7 +187,7 @@ console.log("\nUNE FOUILLE QUI ATTEND SA RÉPONSE");
   let apres = await releve(p);
   dire(
     "QUARANTE-HUIT SECONDES PLUS TARD, ELLE A DESCENDU",
-    apres.texte === "Prochaine relève dans 2 min 12 s.",
+    apres.texte === PHRASES.avant("2 min 12 s"),
     apres.texte,
   );
   //  LA MESURE QUI JUSTIFIE `tabular-nums` : la phrase ne doit pas
@@ -198,7 +206,7 @@ console.log("\nUNE FOUILLE QUI ATTEND SA RÉPONSE");
   apres = await releve(p);
   dire(
     "À ZÉRO, ELLE ANNONCE LE PASSAGE",
-    apres.texte === "La relève passe. La réponse arrive dans un instant.",
+    apres.texte === PHRASES.pendant,
     apres.texte,
   );
   dire("ET PREND LA COULEUR DU PASSAGE", apres.passe === true);
@@ -206,14 +214,14 @@ console.log("\nUNE FOUILLE QUI ATTEND SA RÉPONSE");
   apres = await releve(p);
   dire(
     "LA PHRASE TIENT PENDANT QUE LA RELÈVE TRAVAILLE",
-    apres.texte === "La relève passe. La réponse arrive dans un instant.",
+    apres.texte === PHRASES.pendant,
     apres.texte,
   );
   await p.clock.fastForward(15_000);
   apres = await releve(p);
   dire(
     "PUIS LE COMPTEUR REPART SUR LE TOUR SUIVANT",
-    apres.texte === "Prochaine relève dans 4 min 35 s.",
+    apres.texte === PHRASES.avant("4 min 35 s"),
     apres.texte,
   );
   dire("ET LÂCHE LA COULEUR DU PASSAGE", apres.passe === false);

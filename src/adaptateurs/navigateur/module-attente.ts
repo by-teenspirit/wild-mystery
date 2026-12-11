@@ -47,11 +47,15 @@
 //  disparaît donc d'elle-même, sans qu'on ait à deviner quelle réponse
 //  va avec quelle demande.
 //
-//  ── LE TEXTE EST DE LA PLOMBERIE, PAS DE LA PROSE ───────────────────
+//  ── LE TEXTE EST DE CALLISTA ────────────────────────────────────────
 //
-//  Deux phrases, factuelles, à reformuler si elles ne sonnent pas
-//  juste. Elles sont réunies dans `PHRASES` pour qu'une réécriture soit
-//  une seule modification, à un seul endroit.
+//  « Le Maître du Jeu passera dans ton sujet dans X » — sa phrase,
+//  mot pour mot. La seconde n'en change que le temps du verbe.
+//
+//  Les deux sont réunies dans `PHRASES`, et c'est le seul endroit où
+//  elles existent : ni les tests ni le harnais ne les recopient. Une
+//  réécriture est donc une seule modification, et personne n'a à
+//  retaper sa prose ailleurs pour qu'un contrôle continue de passer.
 // ════════════════════════════════════════════════════════════════════
 
 import { direLeRestant, prochaineReleve } from "../../domaine/horaire-de-releve.ts";
@@ -60,8 +64,12 @@ import { messageQuiAttend, type MessageVu } from "../../navigateur/attente-de-re
 /** Les deux phrases affichées. À reformuler librement : rien d'autre
  *  ne les lit. */
 export const PHRASES = {
-  avant: (restant: string) => `Prochaine relève dans ${restant}.`,
-  pendant: "La relève passe. La réponse arrive dans un instant.",
+  avant: (restant: string) => `Le Maître du Jeu passera dans ton sujet dans ${restant}.`,
+  //  LA MÊME PHRASE AU PRÉSENT. Celle du dessus est de Callista, mot
+  //  pour mot ; celle-ci n'en change que le temps du verbe, parce que
+  //  les deux se suivent à l'écran et qu'une voix différente au moment
+  //  du passage se remarquerait.
+  pendant: "Le Maître du Jeu passe dans ton sujet.",
 };
 
 /** Combien de temps « La relève passe » reste affiché avant que le
