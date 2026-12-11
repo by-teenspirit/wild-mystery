@@ -37,6 +37,8 @@
 //  d'images cassées.
 // ════════════════════════════════════════════════════════════════════
 
+import type { Fossile } from "../domaine/fossile.ts";
+
 /** Ce que `data/vignettes-objets.json` porte, réduit à ce qui sert. */
 export type CarteDesVignettes = {
   /** Le dossier, commit épinglé compris. */
@@ -115,4 +117,77 @@ export function adresseDeLaVignette(
   const propre = slug.trim();
   if (propre === "" || !carte.slugs.includes(propre)) return null;
   return `${carte.base}/${propre}.png`;
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  LES FOSSILES NE VIENNENT PAS DE POKÉAPI, ET LA FOUILLE EN TROUVE
+// ════════════════════════════════════════════════════════════════════
+//
+//  « Affiche les sprites de ce qu'on trouve au sol » — 11 décembre.
+//  Fait le jour même pour les objets du catalogue, et faux pour deux
+//  des cinq issues : le fossile entier et le morceau n'affichaient
+//  rien.
+//
+//  ── CE N'ÉTAIT PAS UN OUBLI, C'ÉTAIT DEUX SOURCES ───────────────────
+//
+//  `parIdentifiant` ne couvre que la plage 990001+, celle du catalogue
+//  de la boutique, parce qu'elle est tirée de `data/objets.json` — où
+//  les fossiles ne sont pas, ils ne se vendent pas. Les fossiles
+//  tiennent la plage 991001+ et leurs morceaux la 991101+, et leurs
+//  images ne sont PAS chez PokéAPI : ce sont celles de Callista, dans
+//  `img/fossiles/`, décidé le 7 décembre pour la planche de t99. Les
+//  quatre fossiles de Galar n'existent de toute façon pas au commit
+//  épinglé de PokéAPI.
+//
+//  Deux sources, deux bases, un seul besoin : « l'adresse de l'image
+//  de cet objet ». D'où une fonction qui les réunit, plutôt qu'un
+//  appelant qui essaie l'une puis l'autre — c'est l'argument de
+//  l'en-tête de ce fichier, et le même défaut qu'il raconte.
+
+/** L'adresse de l'image d'un objet, quelle que soit sa provenance.
+ *  `null` quand on ne sait pas : l'appelant n'écrit alors pas de
+ *  balise. */
+export type AdresseDUnObjet = (objetId: number | null | undefined) => string | null;
+
+/** LE MORCEAU MONTRÉ EST LE PREMIER DES TROIS.
+ *
+ *  La base ne compte que des quantités — « deux morceaux de Nautile »,
+ *  pas « le 1 et le 3 » — et c'est déjà la règle de la planche :
+ *  « lesquels des trois ? Les n premiers ». Un morceau trouvé, c'est
+ *  n = 1, donc le premier. `centre-1.png` est ce morceau CENTRÉ dans
+ *  son cadre ; `1.png` est le même à sa place dans le fossile entier,
+ *  et montré seul il pendrait dans un coin. */
+const PREMIER_MORCEAU = "centre-1.png";
+
+/** Le composeur d'adresses de la relève : le catalogue ET les fossiles.
+ *
+ *  Les trois sources peuvent manquer indépendamment, et chaque manque
+ *  ne coûte que les images qu'elle portait — jamais une fouille qui
+ *  reste en file. */
+export function composerLesAdresses(
+  carte: CarteDesVignettes | null,
+  fossiles: readonly Fossile[] | null,
+  racineDuDepot: string | null,
+): AdresseDUnObjet {
+  //  DEUX TABLES PLATES, CONSTRUITES UNE FOIS. Le composeur est appelé
+  //  une fois par fouille du passage, et parcourir quinze fossiles à
+  //  chaque appel pour trouver une clef serait le genre de boucle
+  //  qu'on ne remarque jamais et qui ne sert à rien.
+  const parFossile = new Map<number, string>();
+  if (fossiles !== null && racineDuDepot !== null && racineDuDepot !== "") {
+    const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+    for (const f of fossiles) {
+      parFossile.set(f.id, `${base}img/fossiles/${f.clef}/entier.png`);
+      parFossile.set(f.morceauId, `${base}img/fossiles/${f.clef}/${PREMIER_MORCEAU}`);
+    }
+  }
+  return (objetId) => {
+    if (objetId === null || objetId === undefined) return null;
+    //  LE CATALOGUE D'ABORD, parce que c'est le cas fréquent : une
+    //  fouille sur cinq donne un objet, et le fossile est « il
+    //  faudrait être réellement chanceux ».
+    const duCatalogue = adresseParIdentifiant(carte, objetId);
+    if (duCatalogue !== null) return duCatalogue;
+    return parFossile.get(objetId) ?? null;
+  };
 }

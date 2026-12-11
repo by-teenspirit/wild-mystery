@@ -15,8 +15,10 @@ import { assertEquals } from "@std/assert";
 import {
   adresseDeLaVignette,
   adresseParIdentifiant,
+  composerLesAdresses,
   lireLaCarteDesVignettes,
 } from "./vignette-objet.ts";
+import type { Fossile } from "../domaine/fossile.ts";
 
 const BASE = "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items";
 const CARTE = {
@@ -98,4 +100,101 @@ Deno.test("   une carte sans table reste une carte", () => {
   const lue = lireLaCarteDesVignettes({ base: BASE, slugs: ["potion"] });
   assertEquals(lue === null, false);
   assertEquals(lue?.parIdentifiant.size, 0);
+});
+
+// ── LES DEUX SOURCES, RÉUNIES ───────────────────────────────────────
+//
+//  `composerLesAdresses` existe parce que « affiche les sprites de ce
+//  qu'on trouve au sol » (11 décembre) a été livré faux pour deux des
+//  cinq issues : le fossile entier et son morceau n'affichaient rien.
+//  `parIdentifiant` ne couvre que la plage 990001+ du catalogue, et
+//  les images de fossile ne sont pas chez PokéAPI du tout.
+//
+//  CHAQUE SOURCE PEUT MANQUER SEULE, et un manque ne coûte que les
+//  images qu'elle portait. C'est ce qui se mesure le plus ici : on ne
+//  perd pas les objets parce que les fossiles n'ont pas répondu.
+
+const DEPOT = "https://by-teenspirit.github.io/wild-mystery/";
+
+const DEUX_FOSSILES: Fossile[] = [
+  {
+    clef: "plaque",
+    objet: "Fossile Plaque",
+    id: 991008,
+    morceauId: 991108,
+    especeId: 348,
+    espece: "Carapagos",
+  },
+  {
+    clef: "nautile",
+    objet: "Nautile",
+    id: 991003,
+    morceauId: 991103,
+    especeId: 138,
+    espece: "Amonita",
+  },
+];
+
+Deno.test("UN OBJET DU CATALOGUE VA CHEZ POKÉAPI", () => {
+  const adresse = composerLesAdresses(CARTE, DEUX_FOSSILES, DEPOT);
+  assertEquals(adresse(990010), `${BASE}/potion.png`);
+});
+
+Deno.test("UN FOSSILE ENTIER VA DANS LE DÉPÔT", () => {
+  const adresse = composerLesAdresses(CARTE, DEUX_FOSSILES, DEPOT);
+  assertEquals(adresse(991008), `${DEPOT}img/fossiles/plaque/entier.png`);
+  assertEquals(adresse(991003), `${DEPOT}img/fossiles/nautile/entier.png`);
+});
+
+Deno.test("UN MORCEAU VA SUR LE PREMIER DES TROIS, CENTRÉ", () => {
+  const adresse = composerLesAdresses(CARTE, DEUX_FOSSILES, DEPOT);
+  //  `centre-1.png`, pas `1.png` : le second est découpé à sa place
+  //  dans le fossile entier et pendrait dans un coin, montré seul.
+  assertEquals(adresse(991108), `${DEPOT}img/fossiles/plaque/centre-1.png`);
+  assertEquals(adresse(991103), `${DEPOT}img/fossiles/nautile/centre-1.png`);
+});
+
+Deno.test("UNE RACINE SANS BARRE FINALE EN REÇOIT UNE", () => {
+  //  `WM_RACINE_DONNEES` en porte une, mais rien ne l'impose, et une
+  //  adresse en « …wild-mysteryimg/fossiles/… » ne se remarquerait
+  //  qu'en production.
+  const adresse = composerLesAdresses(
+    CARTE,
+    DEUX_FOSSILES,
+    "https://by-teenspirit.github.io/wild-mystery",
+  );
+  assertEquals(adresse(991008), `${DEPOT}img/fossiles/plaque/entier.png`);
+});
+
+Deno.test("CHAQUE SOURCE PEUT MANQUER SEULE SANS EMPORTER L'AUTRE", () => {
+  //  SANS FOSSILES : les objets restent.
+  const sansFossiles = composerLesAdresses(CARTE, null, DEPOT);
+  assertEquals(sansFossiles(990010), `${BASE}/potion.png`);
+  assertEquals(sansFossiles(991008), null);
+
+  //  SANS CATALOGUE : les fossiles restent.
+  const sansCatalogue = composerLesAdresses(null, DEUX_FOSSILES, DEPOT);
+  assertEquals(sansCatalogue(991008), `${DEPOT}img/fossiles/plaque/entier.png`);
+  assertEquals(sansCatalogue(990010), null);
+
+  //  SANS RACINE : les fossiles tombent, pas le catalogue — leurs
+  //  images vivent dans le dépôt, et sans racine on ne sait pas où.
+  for (const racine of [null, ""]) {
+    const sansRacine = composerLesAdresses(CARTE, DEUX_FOSSILES, racine);
+    assertEquals(sansRacine(990010), `${BASE}/potion.png`);
+    assertEquals(sansRacine(991008), null);
+  }
+});
+
+Deno.test("CE QUE PERSONNE NE CONNAÎT REND NULL, Y COMPRIS RIEN DU TOUT", () => {
+  const adresse = composerLesAdresses(CARTE, DEUX_FOSSILES, DEPOT);
+  assertEquals(adresse(990777), null, "un objet absent des deux sources");
+  assertEquals(adresse(991999), null, "un fossile absent de la table");
+  assertEquals(adresse(null), null);
+  assertEquals(adresse(undefined), null);
+  //  ET LE COMPOSEUR VIDE EXISTE : sans aucune source il rend null
+  //  pour tout, plutôt que de lever au premier appel.
+  const rien = composerLesAdresses(null, null, null);
+  assertEquals(rien(990010), null);
+  assertEquals(rien(991008), null);
 });

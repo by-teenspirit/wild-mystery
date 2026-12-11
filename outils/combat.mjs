@@ -36,7 +36,10 @@ import { redigerLaCarte } from "../src/application/carte-de-rencontre.ts";
 import { redigerLeTour } from "../src/application/message-de-tour.ts";
 import { redigerLeBilan } from "../src/application/bilan.ts";
 import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.ts";
-import { lireLaCarteDesVignettes } from "../src/application/vignette-objet.ts";
+import {
+  composerLesAdresses,
+  lireLaCarteDesVignettes,
+} from "../src/application/vignette-objet.ts";
 import { remplirLeQui } from "../src/adaptateurs/forumactif/publication.ts";
 
 const R = new URL("../", import.meta.url).pathname;
@@ -179,22 +182,57 @@ const BILAN = redigerLeBilan([
 //  tests unitaires disent ce que la fonction ÉCRIT, ce harnais doit dire
 //  ce que le joueur VOIT, et ça veut dire les adresses réelles.
 //
-//  LE FOSSILE ET LE MORCEAU N'EN ONT PAS, et c'est un fait de données,
-//  pas un oubli de montage : `parIdentifiant` ne couvre que la plage
-//  990001+ du catalogue, et les fossiles tiennent la 991001+. On les
-//  monte donc avec leurs vrais identifiants, et on mesure qu'aucune
-//  balise n'est écrite — c'est la décision de `vignette()` : rien
-//  plutôt qu'une image cassée.
+//  ET LES DEUX SOURCES, pas seulement le catalogue. Le fossile entier
+//  et son morceau n'ont aucune image chez PokéAPI au commit épinglé :
+//  les leurs sont dans `img/fossiles/`, servies par GitHub Pages. Un
+//  harnais qui ne monterait que la carte PokéAPI dirait « pas d'image »
+//  pour deux des cinq issues et le dirait pour une mauvaise raison.
+//
 const CARTE_VIGNETTES = lireLaCarteDesVignettes(
   JSON.parse(readFileSync(R + "data/vignettes-objets.json", "utf8")),
 );
 if (CARTE_VIGNETTES === null) {
   throw new Error("data/vignettes-objets.json ne se relit pas");
 }
+const TABLE_FOSSILES = JSON.parse(
+  readFileSync(R + "data/fossiles.json", "utf8"),
+).fossiles;
+//  ── CE QUE CE HARNAIS MESURE, ET CE QU'IL NE MESURE PAS ───────────
+//
+//  LA RACINE EST CELLE DU DÉPÔT EN LIGNE, parce que c'est celle que la
+//  relève compose. Ce conteneur ne joint pas `by-teenspirit.github.io` :
+//  les deux images de fossile NE SE CHARGENT DONC PAS ici, et ce
+//  harnais ne dit rien de leur rendu. Il dit trois choses, qui sont
+//  celles qu'il peut dire honnêtement :
+//
+//  · les trois issues qui donnent un objet portent une balise, les
+//    deux autres non ;
+//  · chacune porte l'adresse de la BONNE source — PokéAPI pour le
+//    catalogue, le dépôt pour les fossiles ;
+//  · la boîte, le centrage et la pixelisation sont mesurés sur celle
+//    qui se charge vraiment, et la règle CSS est la même pour les
+//    trois.
+//
+//  CE QUI TIENT LE RESTE, et sans navigateur : la règle 43 du garde-fou
+//  vérifie que chaque clef de `data/fossiles.json` a bien son
+//  `entier.png` et son `centre-1.png` dans le dépôt. Un fichier absent
+//  est attrapé là, en amont, plutôt que par une image vide mesurée ici.
+//
+//  UN SERVEUR LOCAL A ÉTÉ ESSAYÉ POUR LES SERVIR, puis retiré : la
+//  première image arrivait, la seconde ne partait pas, et deux heures
+//  de sondes n'ont pas donné la cause. Un harnais qui dit « ok » sur
+//  une image vide est pire que pas de mesure — c'est ce que la première
+//  version de ces contrôles faisait, en ne regardant que la première
+//  des trois.
+const ADRESSE_DOBJET = composerLesAdresses(
+  CARTE_VIGNETTES,
+  TABLE_FOSSILES,
+  "https://by-teenspirit.github.io/wild-mystery/",
+);
 
 //  Potion, Fossile Plaque et son morceau : les trois identifiants
 //  viennent de `data/objets.json` et `data/fossiles.json`.
-const OBJET_ID = { objet: 990020, morceau: 991104, fossile: 991004 };
+const OBJET_ID = { objet: 990020, morceau: 991108, fossile: 991008 };
 
 const FOUILLES = ISSUES.map((issue) =>
   redigerLaFouille({
@@ -212,7 +250,7 @@ const FOUILLES = ISSUES.map((issue) =>
     }[issue] ?? null,
     objetId: OBJET_ID[issue] ?? null,
     espece: issue === "fossile" ? "Carapagos" : null,
-  }, CARTE_VIGNETTES)
+  }, ADRESSE_DOBJET)
 ).join("\n");
 
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -267,6 +305,11 @@ async function monter(largeur) {
   await p.setContent(page);
   //  LES SPRITES VIENNENT DU RÉSEAU : sans attente, `naturalWidth` vaut
   //  zéro et la mesure d'étirement ne dirait rien.
+  //
+  //  LES VIGNETTES DE FOUILLE N'Y SONT PAS, et c'est délibéré : deux des
+  //  trois viennent du dépôt en ligne, que ce conteneur ne joint pas.
+  //  Les attendre ferait échouer chaque montage sur une image qu'on
+  //  n'essaie pas de mesurer.
   await p.waitForFunction(
     () => [...document.querySelectorAll(".wm-combat__sprite")].every((i) => i.complete),
     null,
@@ -760,6 +803,8 @@ const fouille = await p.evaluate(() => {
         pixelisee: g.imageRendering === "pixelated",
         //  DÉCORATIVE : le nom est déjà écrit juste à côté.
         alt: i.getAttribute("alt"),
+        //  LA SOURCE, pour dire si elle part à la bonne adresse.
+        src: i.src,
       };
     }),
     //  LE FOND DE L'ENCADRÉ, demandé le 11 décembre. Il doit différer
@@ -811,16 +856,33 @@ dire(
 //  l'encadré. »
 //
 //  L'ORDRE DES CINQ EST CELUI D'`ISSUES` : bredouille, pokédollars,
-//  objet, morceau, fossile. Seule la troisième a une vignette, et c'est
-//  une donnée, pas un choix de montage — voir le commentaire du
-//  montage.
-const AVEC_VIGNETTE = [false, false, true, false, false];
+//  objet, morceau, fossile. Les TROIS qui donnent un objet en ont une
+//  depuis que le composeur connaît les deux sources ; les deux autres
+//  ne doivent pas en avoir — un sprite sous « tu ne trouves rien » se
+//  lirait comme un gain.
+const AVEC_VIGNETTE = [false, false, true, true, true];
 dire(
   "LA VIGNETTE EST LÀ OÙ LA CARTE CONNAÎT L'OBJET, ET NULLE PART AILLEURS",
   fouille.vignettes.every((v, i) => (v !== null) === AVEC_VIGNETTE[i]),
   fouille.vignettes.map((v, i) => `${ISSUES[i]}=${v === null ? "—" : "image"}`).join(" "),
 );
+const posees = fouille.vignettes.filter((v) => v !== null);
+//  CHACUNE VA À LA BONNE SOURCE. C'est le défaut réparé le 11 décembre :
+//  les fossiles n'ont aucune image chez PokéAPI au commit épinglé, et
+//  les quatre de Galar n'en ont pas du tout. Un fossile dont l'adresse
+//  partirait chez PokéAPI serait un cadre vide, en silence.
+dire(
+  "L'OBJET VA CHEZ POKÉAPI, LE FOSSILE ET SON MORCEAU DANS LE DÉPÔT",
+  posees.length === 3 &&
+    posees[0].src.includes("raw.githubusercontent.com/PokeAPI") &&
+    posees[1].src.includes("img/fossiles/plaque/centre-1.png") &&
+    posees[2].src.includes("img/fossiles/plaque/entier.png"),
+  posees.map((v) => v.src.split("/").slice(-2).join("/")).join(" · "),
+);
 const vig = fouille.vignettes[2];
+//  CELLE DU CATALOGUE EST LA SEULE QUI SE CHARGE ICI — voir le
+//  commentaire du montage. C'est donc sur elle que la boîte se mesure,
+//  et la règle CSS est la même pour les trois.
 dire(
   "ELLE SE CHARGE — sinon la mesure de sa boîte ne dit rien",
   vig !== null && vig.chargee,
@@ -831,10 +893,13 @@ dire(
   vig !== null && vig.large === 64 && vig.haut === 64,
   vig === null ? "—" : `${vig.large} × ${vig.haut}`,
 );
+//  LE CENTRAGE VAUT POUR LES TROIS : il tient à la règle du
+//  paragraphe, pas à l'image, et une boîte de 64 px est réservée même
+//  quand l'image n'arrive pas.
 dire(
-  "ELLE EST CENTRÉE, SEULE SUR SA LIGNE",
-  vig !== null && vig.centree,
-  vig === null ? "—" : `centrée=${vig.centree}`,
+  "ELLES SONT CENTRÉES, SEULES SUR LEUR LIGNE",
+  posees.length === 3 && posees.every((v) => v.centree),
+  posees.map((v, i) => `${i + 1}:${v.centree}`).join(" "),
 );
 dire(
   "ELLE EST PIXELISÉE — un sprite de 30 px agrandi autrement bave",

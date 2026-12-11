@@ -2330,6 +2330,45 @@ elif ! python3 outils/zones-sql.py --verifier; then
   gronde "les zones et leur seed ne correspondent pas"
 fi
 
+echo "── 43. chaque fossile a les images que la fouille demande ──────"
+# LE MESSAGE D'UNE FOUILLE MONTRE LE FOSSILE TROUVÉ, et son image vient
+# du dépôt — pas de PokéAPI, qui n'en a aucune au commit épinglé et pas
+# du tout pour les quatre de Galar. `composerLesAdresses` fabrique donc
+# `img/fossiles/<clef>/entier.png` et `…/centre-1.png` à partir de la
+# clef lue dans `data/fossiles.json`.
+#
+# LA RÈGLE 41 NE PEUT PAS LE VOIR : elle relève les chaînes littérales
+# `WM_RACINE_DONNEES + "…"` du relais, et ces deux chemins sont
+# composés avec une variable. Une clef renommée, un dossier oublié, et
+# le joueur voit un cadre vide — en production, et seulement le jour où
+# quelqu'un déterre ce fossile-là.
+if [ ! -f data/fossiles.json ]; then
+  gronde "data/fossiles.json manque — le message d'une fouille ne sait plus quoi montrer"
+elif ! command -v python3 >/dev/null 2>&1; then
+  echo "   python3 absent du PATH — images de fossile non vérifiées"
+else
+  absentes=0
+  for clef in $(python3 -c "
+import json
+for f in json.load(open('data/fossiles.json'))['fossiles']:
+    print(f['clef'])
+"); do
+    for image in entier.png centre-1.png; do
+      if [ ! -f "img/fossiles/$clef/$image" ]; then
+        echo "   ✗ img/fossiles/$clef/$image manque"
+        absentes=$((absentes + 1))
+      fi
+    done
+  done
+  if [ "$absentes" -gt 0 ]; then
+    echo "   le message d'une fouille les demande par leur clef :"
+    echo "   une image absente ici est un cadre vide dans un sujet."
+    fautes=$((fautes + 1))
+  else
+    echo "   les quinze fossiles ont leur entier et leur premier morceau"
+  fi
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

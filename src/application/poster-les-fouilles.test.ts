@@ -15,13 +15,13 @@
 
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import type {
+  AdressesDObjets,
   FouilleEnAttente,
   FouillesEnAttente,
   PosteurSurForum,
   Signataire,
-  VignettesDObjets,
 } from "./ports.ts";
-import type { CarteDesVignettes } from "./vignette-objet.ts";
+import { type AdresseDUnObjet, composerLesAdresses } from "./vignette-objet.ts";
 import { JournalEnMemoire } from "../adaptateurs/en-memoire/releve.ts";
 import { ESSAIS_AVANT_DE_CRIER, PosterLesFouilles, TACHE } from "./poster-les-fouilles.ts";
 
@@ -206,7 +206,7 @@ Deno.test("ON NE PREND QUE CE QU'ON A DEMANDÉ", async () => {
   assertEquals(file.restantes.length, 4);
 });
 
-//  ── LA CARTE DES VIGNETTES ──────────────────────────────────────────
+//  ── LE COMPOSEUR D'ADRESSES D'IMAGES ────────────────────────────────
 //
 //  « Affiche les sprites de ce qu'on trouve au sol » — 11 décembre.
 //
@@ -221,58 +221,65 @@ Deno.test("ON NE PREND QUE CE QU'ON A DEMANDÉ", async () => {
 //  Une fouille qui resterait en file parce qu'un sprite manque serait
 //  exactement le défaut du 3 décembre, repris par l'autre bout.
 
-class VignettesEnMemoire implements VignettesDObjets {
+class AdressesEnMemoire implements AdressesDObjets {
   appels = 0;
-  constructor(private readonly quoi: CarteDesVignettes | null | Error) {}
-  carte(): Promise<CarteDesVignettes | null> {
+  constructor(private readonly quoi: AdresseDUnObjet | null | Error) {}
+  composer(): Promise<AdresseDUnObjet | null> {
     this.appels++;
     return this.quoi instanceof Error ? Promise.reject(this.quoi) : Promise.resolve(this.quoi);
   }
 }
 
-const CARTE: CarteDesVignettes = {
-  base: "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items",
-  slugs: ["potion"],
-  parIdentifiant: new Map([[990010, "potion"]]),
-};
+//  LE VRAI COMPOSEUR, PAS UNE FONCTION FEINTE : une feinte prouverait
+//  seulement que la tâche appelle ce qu'on lui donne, et pas que ce
+//  qu'elle en fait arrive dans le message.
+const ADRESSE = composerLesAdresses(
+  {
+    base: "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items",
+    slugs: ["potion"],
+    parIdentifiant: new Map([[990020, "potion"]]),
+  },
+  null,
+  null,
+);
 
-Deno.test("LA CARTE DES VIGNETTES EST LUE UNE FOIS PAR PASSAGE", async () => {
+Deno.test("LE COMPOSEUR D'ADRESSES EST FAIT UNE FOIS PAR PASSAGE", async () => {
   const file = new FileEnMemoire()
-    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990010 })
-    .ajouter({ messageId: 15757, issue: "objet", objet: "Potion", objetId: 990010 })
-    .ajouter({ messageId: 15758, issue: "objet", objet: "Potion", objetId: 990010 });
+    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990020 })
+    .ajouter({ messageId: 15757, issue: "objet", objet: "Potion", objetId: 990020 })
+    .ajouter({ messageId: 15758, issue: "objet", objet: "Potion", objetId: 990020 });
   const forum = posteur(() => 15800);
-  const vignettes = new VignettesEnMemoire(CARTE);
+  const adresses = new AdressesEnMemoire(ADRESSE);
   const poster = new PosterLesFouilles(
     file,
     forum,
     signataire,
     new JournalEnMemoire(),
     10,
-    vignettes,
+    adresses,
   );
 
   await poster.executer();
 
   assertEquals(forum.vus.length, 3);
-  assertEquals(vignettes.appels, 1, "la carte a été relue par fouille");
+  assertEquals(adresses.appels, 1, "le composeur a été refait par fouille");
   //  ET LES TROIS MESSAGES LA PORTENT, sinon « lue une fois » voudrait
   //  seulement dire « jamais servie ».
   for (const v of forum.vus) assertStringIncludes(v.corps, "/potion.png");
 });
 
-Deno.test("UNE CARTE QUI NE CHARGE PAS LAISSE PARTIR LA FOUILLE", async () => {
+Deno.test("UN COMPOSEUR QUI ÉCHOUE LAISSE PARTIR LA FOUILLE", async () => {
   const file = new FileEnMemoire()
-    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990010 });
+    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990020 });
   const forum = posteur(() => 15800);
-  const vignettes = new VignettesEnMemoire(new Error("HTTP 404"));
+  const adresses = new AdressesEnMemoire(new Error("HTTP 404"));
   const poster = new PosterLesFouilles(
     file,
     forum,
     signataire,
     new JournalEnMemoire(),
     10,
-    vignettes,
+    adresses,
   );
 
   const r = await poster.executer();
@@ -284,12 +291,12 @@ Deno.test("UNE CARTE QUI NE CHARGE PAS LAISSE PARTIR LA FOUILLE", async () => {
   assertStringIncludes(forum.vus[0].corps, "Tu trouves : Potion.");
 });
 
-Deno.test("SANS VIGNETTES, LE MESSAGE EST CELUI D'AVANT", async () => {
+Deno.test("SANS COMPOSEUR, LE MESSAGE EST CELUI D'AVANT", async () => {
   //  La relève tournait sans carte jusqu'au 11 décembre, et le
   //  paramètre est en dernier justement pour que les appels d'avant
   //  continuent de dire la même chose.
   const file = new FileEnMemoire()
-    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990010 });
+    .ajouter({ messageId: 15756, issue: "objet", objet: "Potion", objetId: 990020 });
   const forum = posteur(() => 15800);
   const { poster } = tache(file, forum);
 

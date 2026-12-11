@@ -21,15 +21,15 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type {
+  AdressesDObjets,
   FouillesEnAttente,
   JournalDeReleve,
   PosteurSurForum,
   Signataire,
-  VignettesDObjets,
 } from "./ports.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { redigerLaFouille } from "./message-de-fouille.ts";
-import type { CarteDesVignettes } from "./vignette-objet.ts";
+import type { AdresseDUnObjet } from "./vignette-objet.ts";
 
 export const TACHE = "fouilles";
 
@@ -63,16 +63,21 @@ export class PosterLesFouilles {
     private readonly signataire: Signataire,
     private readonly journal: JournalDeReleve,
     private readonly combien = 10,
-    /** La carte des vignettes d'objets, pour le sprite de ce qu'on
-     *  trouve au sol. `null` — ou un chargement qui échoue — donne un
+    /** Le composeur d'adresses d'images, pour le sprite de ce qu'on
+     *  trouve au sol. `null` — ou une composition qui échoue — donne un
      *  message sans image, et c'est tout : une fouille ne doit pas
      *  rester en file parce qu'une illustration manque.
+     *
+     *  UN PORT PLUTÔT QUE LA CARTE. Une adresse vient de deux sources
+     *  — le catalogue chez PokéAPI, les fossiles dans le dépôt — et
+     *  cette tâche n'a pas à le savoir : elle demande une adresse, elle
+     *  en reçoit une ou rien.
      *
      *  EN DERNIER, APRÈS `combien`. Mis avant, il décalait les appels
      *  qui passaient déjà `combien` en cinquième position — et le
      *  compilateur l'a dit tout de suite, ce qui vaut mieux qu'un
-     *  nombre lu comme une carte de vignettes à l'exécution. */
-    private readonly vignettes: VignettesDObjets | null = null,
+     *  nombre lu comme un composeur d'adresses à l'exécution. */
+    private readonly adresses: AdressesDObjets | null = null,
   ) {}
 
   async executer(): Promise<FouillesDuPassage> {
@@ -80,15 +85,16 @@ export class PosterLesFouilles {
     const erreurs: string[] = [];
 
     //  UNE SEULE FOIS PAR PASSAGE, et jamais au prix d'une fouille.
-    //  La carte sert à toutes les fouilles du lot ; la charger par
-    //  fouille serait dix requêtes pour un fichier qui ne bouge pas.
-    //  Et si elle ne se charge pas, on poste sans image : un message
-    //  sans sprite vaut mieux qu'une fouille qui reste en file.
-    let carte: CarteDesVignettes | null = null;
+    //  Le composeur sert à toutes les fouilles du lot ; le refaire par
+    //  fouille serait deux lectures de plus pour des fichiers qui ne
+    //  bougent pas. Et s'il ne se compose pas, on poste sans image :
+    //  un message sans sprite vaut mieux qu'une fouille qui reste en
+    //  file.
+    let adresseDe: AdresseDUnObjet | null = null;
     try {
-      carte = this.vignettes === null ? null : await this.vignettes.carte();
+      adresseDe = this.adresses === null ? null : await this.adresses.composer();
     } catch {
-      carte = null;
+      adresseDe = null;
     }
 
     for (const f of await this.file.aPoster(this.combien)) {
@@ -104,7 +110,7 @@ export class PosterLesFouilles {
         const messageId = await this.forum.repondre(
           f.sujetId,
           f.mentionne,
-          redigerLaFouille(f, carte),
+          redigerLaFouille(f, adresseDe),
           code,
         );
         await this.file.postee(f.messageId, messageId);

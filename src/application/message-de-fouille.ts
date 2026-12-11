@@ -46,7 +46,7 @@
 import type { FouilleEnAttente } from "./ports.ts";
 import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
 import { annoncer } from "./annonce.ts";
-import { adresseParIdentifiant, type CarteDesVignettes } from "./vignette-objet.ts";
+import type { AdresseDUnObjet } from "./vignette-objet.ts";
 
 /** Les Pokédollars, écrits comme partout ailleurs : espace insécable
  *  fine avant le symbole, et pas de séparateur de milliers en dessous
@@ -72,12 +72,19 @@ function trouvaille(nom: string): string {
  *
  *  ── RIEN PLUTÔT QU'UNE IMAGE CASSÉE ─────────────────────────────────
  *
- *  `adresseParIdentifiant` rend `null` quand l'objet n'a pas d'image au
- *  commit épinglé de PokeAPI — ce qui arrive, `sweet-apple` manque. On
- *  n'écrit alors pas de balise. Le raisonnement est celui de
+ *  Le composeur rend `null` quand il ne sait pas où vit l'image : un
+ *  objet absent du catalogue, un fichier qui n'a pas répondu, une base
+ *  de données d'avant la 0095 qui ne rend pas l'identifiant. On n'écrit
+ *  alors pas de balise. Le raisonnement est celui de
  *  `vignette-objet.ts` : poser l'adresse et compter sur `onerror`
  *  coûterait une requête ratée par message, chez chaque lecteur, plus
  *  un clignotement.
+ *
+ *  CE FICHIER NE SAIT PAS QU'IL Y A DEUX SOURCES. Les objets du
+ *  catalogue viennent de PokéAPI, les fossiles du dépôt ; le choix
+ *  appartient au composeur, et ce qui arrive ici est une adresse ou
+ *  rien. C'est la même frontière que le marqueur, qui n'est pas ici
+ *  non plus.
  *
  *  `alt=""` ET UN TEXTE QUI RESTE. Le nom de l'objet est déjà écrit
  *  juste à côté, en toutes lettres. Le répéter dans l'`alt` le ferait
@@ -85,9 +92,9 @@ function trouvaille(nom: string): string {
  *  pas une information. */
 function vignette(
   objetId: number | null | undefined,
-  vignettes: CarteDesVignettes | null,
+  adresseDe: AdresseDUnObjet | null,
 ): readonly string[] {
-  const adresse = adresseParIdentifiant(vignettes, objetId ?? null);
+  const adresse = adresseDe === null ? null : adresseDe(objetId);
   if (adresse === null) return [];
   return [
     `<p class="wm-combat__trouvaille"><img class="wm-combat__vignette" ` +
@@ -110,7 +117,7 @@ const TROUVE = "tu as trouvé quelque chose au sol !";
 /** Le message d'une fouille. */
 export function redigerLaFouille(
   f: FouilleEnAttente,
-  vignettes: CarteDesVignettes | null = null,
+  adresseDe: AdresseDUnObjet | null = null,
 ): string {
   const zone = echapper(f.zone);
   const dedans: string[] = [
@@ -139,7 +146,7 @@ export function redigerLaFouille(
     case "objet":
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
-        ...vignette(f.objetId, vignettes),
+        ...vignette(f.objetId, adresseDe),
         `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un objet")}</p>`,
       );
       break;
@@ -147,7 +154,7 @@ export function redigerLaFouille(
     case "morceau":
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
-        ...vignette(f.objetId, vignettes),
+        ...vignette(f.objetId, adresseDe),
         `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un morceau de fossile")}</p>`,
         //  TROIS MORCEAUX FONT UN FOSSILE, et c'est une règle du jeu
         //  qu'on ne peut pas deviner en regardant l'objet.
@@ -160,7 +167,7 @@ export function redigerLaFouille(
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone} et déterres un ` +
           "fossile entier.</p>",
-        ...vignette(f.objetId, vignettes),
+        ...vignette(f.objetId, adresseDe),
         `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un fossile")}</p>`,
       );
       //  L'ESPÈCE, QUAND LA BASE LA CONNAÎT. Elle vient de

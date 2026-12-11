@@ -55,6 +55,7 @@ import { FauneEnFichiers, lecteurHttp } from "../../../src/adaptateurs/faune/fic
 import { FossilesEnFichiers } from "../../../src/adaptateurs/faune/fossiles.ts";
 import { ButinEnFichiers } from "../../../src/adaptateurs/faune/butin.ts";
 import { VignettesEnFichiers } from "../../../src/adaptateurs/faune/vignettes.ts";
+import { AdressesEnFichiers } from "../../../src/adaptateurs/faune/adresses.ts";
 import { ComptoirsEnFichiers } from "../../../src/adaptateurs/faune/comptoirs.ts";
 import { SujetDuCarnetEnFichier } from "../../../src/adaptateurs/faune/sujet-du-carnet.ts";
 import { ReconnaitreUnCarnet } from "../../../src/application/reconnaitre-un-carnet.ts";
@@ -106,7 +107,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-11-a";
+const VERSION = "2026-12-11-b";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -272,6 +273,14 @@ function assembler(reglages: Reglages): Montage {
   //  kilos tirés de la couverture de 615 Ko, et lus une fois par
   //  passage : la clôture les demande au moment d'écrire.
   const vignettes = new VignettesEnFichiers(lecteurHttp(), reglages.WM_RACINE_DONNEES);
+  //  LES ADRESSES D'IMAGES RÉUNIES, pour le message d'une fouille. La
+  //  carte des vignettes ci-dessus ET la table des fossiles : deux
+  //  sources, deux bases, un seul besoin. Voir `AdressesEnFichiers`.
+  const adressesDObjets = new AdressesEnFichiers(
+    vignettes,
+    fossiles,
+    reglages.WM_RACINE_DONNEES,
+  );
   //  LA FILE DES FOUILLES (0095). Un adaptateur unique pour les deux
   //  bouts : la relève y inscrit ce qu'une fouille a donné, la tâche de
   //  publication y lit ce qui reste à dire.
@@ -422,10 +431,13 @@ function assembler(reglages: Reglages): Montage {
     signataire,
     new JournalSupabase(appeler),
     10,
-    //  LE SPRITE DE CE QU'ON TROUVE AU SOL (11 décembre). La même carte
-    //  que les bilans : elle est chargée une fois par passage, et son
-    //  absence ne coûte qu'une image.
-    vignettes,
+    //  LE SPRITE DE CE QU'ON TROUVE AU SOL (11 décembre). DEUX SOURCES,
+    //  et c'est l'adaptateur qui le sait : les objets du catalogue chez
+    //  PokéAPI, les fossiles dans le dépôt — leurs images sont celles de
+    //  Callista, et les quatre de Galar n'existent pas au commit épinglé.
+    //  Composé une fois par passage, et son absence ne coûte qu'une
+    //  image.
+    adressesDObjets,
   );
 
   //  L'ACCUSÉ DE RÉCEPTION DE LA PENSION (0108). « Le Maître du Jeu

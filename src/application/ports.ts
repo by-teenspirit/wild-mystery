@@ -15,7 +15,7 @@ import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
 import type { Fossile, ReglesDeFossile, Reveil } from "../domaine/fossile.ts";
 import type { LigneDeButin, TauxDeFouille } from "../domaine/fouille.ts";
-import type { CarteDesVignettes } from "./vignette-objet.ts";
+import type { AdresseDUnObjet, CarteDesVignettes } from "./vignette-objet.ts";
 import type { Action } from "../domaine/action.ts";
 import type { LecturePanier, LignePanier } from "../domaine/panier.ts";
 import type { LectureDeVente } from "../domaine/revente.ts";
@@ -1517,6 +1517,23 @@ export interface RegistreDesPseudos {
  *  payer cher une image. */
 export interface VignettesDObjets {
   carte(): Promise<CarteDesVignettes | null>;
+}
+
+/** Le composeur d'adresses d'images, prêt à servir.
+ *
+ *  UN PORT PLUTÔT QUE TROIS PARAMÈTRES. Une adresse d'image vient de
+ *  deux sources — le catalogue chez PokéAPI, les fossiles dans le
+ *  dépôt — plus la racine du dépôt. Les trois réunies ne sont utiles
+ *  qu'ensemble : les faire traverser la tâche de publication une par
+ *  une donnerait trois occasions de les désaccorder, et c'est
+ *  exactement le défaut que `vignette-objet.ts` raconte dans son
+ *  en-tête.
+ *
+ *  `composer()` est appelé UNE FOIS PAR PASSAGE, pas par fouille, et
+ *  rend `null` quand rien n'a pu être lu — le message part alors sans
+ *  image. */
+export interface AdressesDObjets {
+  composer(): Promise<AdresseDUnObjet | null>;
 }
 
 // ── la pension ──────────────────────────────────────────────────────

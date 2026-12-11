@@ -1,6 +1,8 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { redigerLaFouille } from "./message-de-fouille.ts";
 import type { FouilleEnAttente } from "./ports.ts";
+import type { Fossile } from "../domaine/fossile.ts";
+import { composerLesAdresses } from "./vignette-objet.ts";
 
 const BASE: FouilleEnAttente = {
   messageId: 15756,
@@ -125,42 +127,94 @@ Deno.test("LE MESSAGE EST DANS LE CADRE DU MAÎTRE DU JEU", () => {
   assertStringIncludes(m, "</div>");
 });
 
-//  ── LA VIGNETTE DE CE QU'ON TROUVE AU SOL ───────────────────────────
+// ── LA VIGNETTE DE CE QU'ON TROUVE AU SOL ───────────────────────────
 //
 //  « Affiche les sprites de ce qu'on trouve au sol » — 11 décembre.
 //
-//  Ce qui est mesuré ici tient à une seule décision : on n'écrit AUCUNE
-//  balise quand la carte ne connaît pas l'objet. C'est le choix de
-//  `vignette-objet.ts`, et il n'a de valeur que s'il tient dans le
-//  message posté — une adresse écrite au hasard, rattrapée par un
-//  `onerror`, coûte une requête ratée chez chaque lecteur du sujet.
+//  CE QUI SE MESURE PASSE PAR LE VRAI COMPOSEUR, pas par une carte
+//  posée à la main. Ce qui compte n'est pas que la fonction sache
+//  écrire une balise `img` — c'est que les cinq issues montrent la
+//  bonne image, et il y a DEUX SOURCES : les objets du catalogue chez
+//  PokéAPI, les fossiles dans le dépôt. Une carte feinte mesurerait la
+//  moitié du problème, et c'est exactement ce que la première version
+//  de ces contrôles faisait.
+//
+//  L'AUTRE DÉCISION TENUE ICI : aucune balise quand on ne sait pas où
+//  vit l'image. Poser l'adresse et compter sur `onerror` coûterait une
+//  requête ratée par message, chez chaque lecteur du sujet.
 
-const CARTE_VIGNETTES = {
-  base: "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items",
+const BASE_POKEAPI = "https://raw.githubusercontent.com/PokeAPI/sprites/abc123/sprites/items";
+const DEPOT = "https://by-teenspirit.github.io/wild-mystery/";
+
+const CARTE = {
+  base: BASE_POKEAPI,
   slugs: ["poke-ball", "potion"],
-  parIdentifiant: new Map([[990001, "poke-ball"], [990010, "potion"]]),
+  parIdentifiant: new Map([[990001, "poke-ball"], [990020, "potion"]]),
 };
 
-Deno.test("LES TROIS ISSUES QUI DONNENT UN OBJET PORTENT SA VIGNETTE", () => {
-  //  POKÉDOLLARS EXCLUS : vingt pièces ne sont pas un objet du
-  //  catalogue, elles n'ont pas de sprite, et le registre ne leur donne
-  //  pas d'identifiant.
-  for (const issue of ["objet", "morceau", "fossile"] as const) {
-    const m = redigerLaFouille(
-      { ...BASE, issue, objet: "Potion", objetId: 990010 },
-      CARTE_VIGNETTES,
-    );
-    assertStringIncludes(m, `${CARTE_VIGNETTES.base}/potion.png`);
-    assertStringIncludes(m, 'class="wm-combat__vignette"');
-    //  LE NOM RESTE ÉCRIT : l'image illustre, elle ne remplace pas.
-    assertStringIncludes(m, "Tu trouves : Potion.");
-  }
+//  LE VRAI FOSSILE PLAQUE DE `data/fossiles.json`, numéros compris.
+//  Un numéro inventé rendrait ces contrôles verts sur un fossile qui
+//  n'existe pas — et c'est exactement la faute que le harnais du
+//  combat a attrapée, montée avec 991008 au lieu de 991008.
+const FOSSILES: Fossile[] = [{
+  clef: "plaque",
+  objet: "Fossile Plaque",
+  id: 991008,
+  morceauId: 991108,
+  especeId: 348,
+  espece: "Carapagos",
+}];
+
+const ADRESSE = composerLesAdresses(CARTE, FOSSILES, DEPOT);
+
+Deno.test("UN OBJET DU CATALOGUE PORTE SON SPRITE POKÉAPI", () => {
+  const m = redigerLaFouille(
+    { ...BASE, issue: "objet", objet: "Potion", objetId: 990020 },
+    ADRESSE,
+  );
+  assertStringIncludes(m, `${BASE_POKEAPI}/potion.png`);
+  assertStringIncludes(m, 'class="wm-combat__vignette"');
+  //  LE NOM RESTE ÉCRIT : l'image illustre, elle ne remplace pas.
+  assertStringIncludes(m, "Tu trouves : Potion.");
+});
+
+Deno.test("UN FOSSILE ENTIER PORTE LE DESSIN DU DÉPÔT, PAS POKÉAPI", () => {
+  //  C'est le défaut que ce composeur répare : les quinze fossiles
+  //  n'ont aucune image chez PokéAPI au commit épinglé, et les quatre
+  //  de Galar n'en ont pas du tout. Les leurs sont dans `img/fossiles/`.
+  const m = redigerLaFouille(
+    {
+      ...BASE,
+      issue: "fossile",
+      objet: "Fossile Plaque",
+      objetId: 991008,
+      espece: "Kabuto",
+    },
+    ADRESSE,
+  );
+  assertStringIncludes(m, `${DEPOT}img/fossiles/plaque/entier.png`);
+  assertEquals(m.includes(BASE_POKEAPI), false, "un fossile est allé chez PokéAPI");
+});
+
+Deno.test("UN MORCEAU PORTE LE PREMIER DES TROIS, CENTRÉ", () => {
+  //  LA BASE NE COMPTE QUE DES QUANTITÉS — « deux morceaux de
+  //  Nautile », pas « le 1 et le 3 ». La planche de t99 montre déjà
+  //  « les n premiers » ; un morceau trouvé, c'est n = 1.
+  //
+  //  `centre-1.png` ET PAS `1.png` : le second est découpé à sa place
+  //  dans le fossile entier, et montré seul il pendrait dans un coin.
+  const m = redigerLaFouille(
+    { ...BASE, issue: "morceau", objet: "Morceau de Fossile Plaque", objetId: 991108 },
+    ADRESSE,
+  );
+  assertStringIncludes(m, `${DEPOT}img/fossiles/plaque/centre-1.png`);
+  assertEquals(m.includes("/1.png"), false, "le morceau à sa place, pas centré");
 });
 
 Deno.test("L'IMAGE EST DÉCORATIVE, ET DIMENSIONNÉE DANS LA BALISE", () => {
   const m = redigerLaFouille(
-    { ...BASE, issue: "objet", objet: "Potion", objetId: 990010 },
-    CARTE_VIGNETTES,
+    { ...BASE, issue: "objet", objet: "Potion", objetId: 990020 },
+    ADRESSE,
   );
   //  `alt=""` parce que le nom est déjà lu juste à côté ; le répéter
   //  le ferait dire deux fois par un lecteur d'écran.
@@ -173,21 +227,21 @@ Deno.test("L'IMAGE EST DÉCORATIVE, ET DIMENSIONNÉE DANS LA BALISE", () => {
   assertStringIncludes(m, 'loading="lazy"');
 });
 
-Deno.test("SANS CARTE, SANS IDENTIFIANT OU SANS IMAGE : AUCUNE BALISE", () => {
+Deno.test("SANS COMPOSEUR, SANS IDENTIFIANT OU SANS IMAGE : AUCUNE BALISE", () => {
   const cas: { quoi: string; m: string }[] = [
     {
-      quoi: "pas de carte — le chargement a échoué",
-      m: redigerLaFouille({ ...BASE, issue: "objet", objet: "Potion", objetId: 990010 }),
+      quoi: "pas de composeur — les deux fichiers ont échoué",
+      m: redigerLaFouille({ ...BASE, issue: "objet", objet: "Potion", objetId: 990020 }),
     },
     {
       quoi: "pas d'identifiant — une base d'avant la 0095",
-      m: redigerLaFouille({ ...BASE, issue: "objet", objet: "Potion" }, CARTE_VIGNETTES),
+      m: redigerLaFouille({ ...BASE, issue: "objet", objet: "Potion" }, ADRESSE),
     },
     {
-      quoi: "un objet que la carte ne connaît pas",
+      quoi: "un objet qu'aucune des deux sources ne connaît",
       m: redigerLaFouille(
         { ...BASE, issue: "objet", objet: "Pomme Sucrée", objetId: 990777 },
-        CARTE_VIGNETTES,
+        ADRESSE,
       ),
     },
   ];
@@ -204,13 +258,13 @@ Deno.test("LA BREDOUILLE ET LES POKÉDOLLARS N'ONT PAS DE VIGNETTE", () => {
   //  base pourrait en rendre un ; le message ne doit pas afficher le
   //  sprite d'un objet qu'on n'a pas trouvé.
   const bredouille = redigerLaFouille(
-    { ...BASE, issue: "bredouille", objetId: 990010 },
-    CARTE_VIGNETTES,
+    { ...BASE, issue: "bredouille", objetId: 990020 },
+    ADRESSE,
   );
   assertEquals(bredouille.includes("<img"), false);
   const sous = redigerLaFouille(
-    { ...BASE, issue: "pokedollars", montant: 60, objetId: 990010 },
-    CARTE_VIGNETTES,
+    { ...BASE, issue: "pokedollars", montant: 60, objetId: 990020 },
+    ADRESSE,
   );
   assertEquals(sous.includes("<img"), false);
 });
