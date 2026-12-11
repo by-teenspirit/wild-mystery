@@ -116,6 +116,20 @@ export const FAMILLES = ["Nunito Sans", "Fraunces", "Cormorant Garamond"];
 
 const FEUILLE_DE_GOOGLE = /fonts\.googleapis\.com\//;
 
+/*  LE FILET : AUCUN FICHIER DE POLICE NE PART SUR LE RÉSEAU.
+ *
+ *  Les sept coupes sont déjà dans `FEUILLE`, en `data:`. Rien ne doit
+ *  donc jamais demander `fonts.gstatic.com` — et si quelque chose le
+ *  demande, c'est que notre feuille n'a pas été servie, et il faut le
+ *  savoir TOUT DE SUITE plutôt qu'au bout de trente secondes.
+ *
+ *  `abort` rend la main immédiatement. Le contrôle de `chromium.mjs`
+ *  lèvera ensuite avec « police manquante », qui est un message, là où
+ *  une requête pendante ne donne qu'un `Timeout 30000ms exceeded` sur
+ *  `setContent` — sans dire quelle ressource, ni pourquoi. */
+const FICHIERS_DE_GOOGLE = /fonts\.gstatic\.com\//;
+const refuser = (q) => q.abort();
+
 //  LES PAGES QUI PORTENT DÉJÀ LE `<link>` DE GOOGLE reçoivent notre
 //  feuille à la place de la sienne — mêmes familles, source locale.
 //  Les autres reçoivent les mêmes coupes par `FontFace`, dans le
@@ -135,10 +149,32 @@ const servirLaFeuille = (q) =>
  *      confort.mjs:71   await p.route("**\/*", …) ← il passe devant
  *      confort.mjs:93   await p.goto(…)          ← 404 sur les polices
  *
- *  On se désinscrit puis on se réinscrit : à chaque `goto`, c'est nous
- *  la dernière, quoi que le harnais ait posé entre-temps. */
+ *  On se réinscrit donc : à chaque `goto`, c'est nous la dernière,
+ *  quoi que le harnais ait posé entre-temps.
+ *
+ *  ── ET POURQUOI ON NE SE DÉSINSCRIT PLUS ───────────────────────────
+ *
+ *  Il y avait un `unroute` avant le `route`, pour ne pas empiler les
+ *  gestionnaires. Entre les deux, la page n'avait AUCUN gestionnaire
+ *  de polices — quelques millisecondes, à chaque navigation.
+ *
+ *  Chez moi ça ne coûtait rien : le conteneur refuse Google Fonts, et
+ *  une requête qui passe dans cette fenêtre échoue en dix
+ *  millisecondes. SUR LE COUREUR DU CI, LE RÉSEAU RÉPOND : la requête
+ *  part pour de bon, la feuille de Google arrive, elle réclame ses
+ *  fichiers sur `gstatic`, et `setContent` — qui attend `load` —
+ *  dépassait ses trente secondes. Le CI tombait sur un harnais au
+ *  hasard parmi les quarante-deux, jamais le même, et jamais chez moi.
+ *
+ *  Deux passages rouges l'ont dit avant qu'on le comprenne, #93 sur
+ *  « La page d'un sujet » et #95 sur « La liste des membres ». Le
+ *  message, lui, ne disait rien : `page.setContent: Timeout 30000ms
+ *  exceeded`, sans nommer la ressource.
+ *
+ *  Quelques gestionnaires identiques empilés sur une page ne coûtent
+ *  rien ; une fenêtre sans gestionnaire coûtait un CI rouge. */
 export async function servirLesPolices(page) {
-  if (page.__wmPolices) await page.unroute(FEUILLE_DE_GOOGLE, servirLaFeuille);
   page.__wmPolices = true;
   await page.route(FEUILLE_DE_GOOGLE, servirLaFeuille);
+  await page.route(FICHIERS_DE_GOOGLE, refuser);
 }
