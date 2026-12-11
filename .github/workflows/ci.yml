@@ -377,6 +377,19 @@ jobs:
         run: deno task tcard
 
       #  Ajouté le 1er décembre.
+      #  « Un compteur de quand va passer la prochaine relève, mais
+      #  seulement quand on vient de poster un message qui attend une
+      #  réaction. » Le calcul et le choix du message se testent sans
+      #  navigateur ; ce qui ne se teste pas ailleurs, c'est que ce
+      #  module lit des marqueurs qu'un AUTRE module a masqués juste
+      #  avant. Posé dans le mauvais ordre, il ne trouve rien et ne
+      #  lève pas — il ne pose simplement jamais la ligne. Et une
+      #  ligne qui bat chaque seconde ne se mesure qu'avec une
+      #  horloge et un moteur.
+      - name: Le compte a rebours de la releve
+        run: deno task attente
+
+      #  Ajouté le 1er décembre.
       #  Écrit le 8 décembre et jamais enregistré comme tâche : il ne
       #  tournait que quand je le lançais à la main, c'est-à-dire
       #  nulle part. Douze mesures sur le DOM exact de Forumactif —
