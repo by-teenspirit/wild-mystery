@@ -13437,6 +13437,19 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+#modernbb .wm-attente {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-attente--passe {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
 
 #modernbb .wm-accueil {
   display: flex;

@@ -79,6 +79,19 @@ MANQUANTS = [
         "      #  moteur.",
     ),
     (
+        "attente",
+        "Le compte a rebours de la releve",
+        "« Un compteur de quand va passer la prochaine relève, mais\n"
+        "      #  seulement quand on vient de poster un message qui attend une\n"
+        "      #  réaction. » Le calcul et le choix du message se testent sans\n"
+        "      #  navigateur ; ce qui ne se teste pas ailleurs, c'est que ce\n"
+        "      #  module lit des marqueurs qu'un AUTRE module a masqués juste\n"
+        "      #  avant. Posé dans le mauvais ordre, il ne trouve rien et ne\n"
+        "      #  lève pas — il ne pose simplement jamais la ligne. Et une\n"
+        "      #  ligne qui bat chaque seconde ne se mesure qu'avec une\n"
+        "      #  horloge et un moteur.",
+    ),
+    (
         "fossiles",
         "La planche des fossiles",
         "« Si elle a l'un des fossiles, ça l'affiche en couleur avec un\n"

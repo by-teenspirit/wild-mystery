@@ -88,7 +88,8 @@
     "pension": "deno run -A outils/pension.mjs",
     "previsualisation": "deno run -A outils/previsualisation.mjs",
     "citations": "deno run -A outils/citations.mjs",
-    "demandes": "deno run -A outils/demandes.mjs"
+    "demandes": "deno run -A outils/demandes.mjs",
+    "attente": "deno run -A outils/attente.mjs"
   },
   "fmt": {
     "include": [

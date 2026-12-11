@@ -1072,10 +1072,30 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
       achat: prop(".wm-commande--achat:not(.wm-commande--recu)"),
       vente: prop(".wm-commande--vente:not(.wm-commande--recu)"),
       recu: prop(".wm-commande--recu"),
-      //  LE BLOC NE DOIT PLUS ÊTRE LISIBLE NULLE PART : c'est tout le
-      //  but. S'il reste, c'est qu'on a ajouté une carte à côté au lieu
-      //  de remplacer le texte.
-      blocsEnClair: (document.body.textContent.match(/\[\[WM-(PANIER|REVENTE):/g) ?? [])
+      //  LE BLOC NE DOIT PLUS ÊTRE LISIBLE : c'est tout le but.
+      //
+      //  `innerText` ET PLUS `textContent`, DEPUIS LE 11 DÉCEMBRE. Les
+      //  deux blocs de la boutique sont désormais masqués par
+      //  `marqueurs.ts` — le filet pour le joueur dont le catalogue
+      //  n'arrive jamais —, et ce dessinateur pose sa carte À CÔTÉ du
+      //  span masqué plutôt que de l'effacer : le marqueur reste dans
+      //  la page pour le compte à rebours de la relève, qui a besoin de
+      //  savoir que ce message attend une réponse.
+      //
+      //  `textContent` voit à travers `hidden`, donc il comptait ce
+      //  span et criait pour une page parfaitement correcte. Ce qu'on
+      //  veut mesurer, c'est ce que le JOUEUR lit — et c'est
+      //  `innerText`.
+      //  LES MARQUEURS MASQUÉS : combien, et combien se voient quand
+      //  même. `offsetParent` à `null` suffit ici — un `hidden` sort du
+      //  flux, et on ne cherche pas à attraper un masquage exotique.
+      marqueursCaches: [...document.querySelectorAll(".wm-marqueur")]
+        .filter((m) => /\[\[WM-(PANIER|REVENTE):/.test(m.textContent ?? "")).length,
+      marqueursVisibles: [...document.querySelectorAll(".wm-marqueur")]
+        .filter((m) =>
+          /\[\[WM-(PANIER|REVENTE):/.test(m.textContent ?? "") && m.offsetParent !== null
+        ).length,
+      blocsEnClair: (document.body.innerText.match(/\[\[WM-(PANIER|REVENTE):/g) ?? [])
         .length,
       //  LE TEXTE DU JOUEUR RESTE : il a pu écrire un mot avant
       //  d'envoyer, et ce mot est à lui.
@@ -1101,6 +1121,15 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
     `${vu.combienDeCartes}`,
   );
   dire("plus aucun bloc en clair", vu.blocsEnClair === 0, `${vu.blocsEnClair}`);
+  //  ET IL EST RESTÉ, MASQUÉ. Sans lui, le compte à rebours de la
+  //  relève ne saurait pas que ce message attend une réponse : il lit
+  //  les marqueurs masqués, et une commande dont le marqueur a été
+  //  effacé serait la seule demande du forum sans compteur.
+  dire(
+    "le marqueur reste dans la page, masqué, pour le compteur",
+    vu.marqueursCaches >= 2 && vu.marqueursVisibles === 0,
+    `${vu.marqueursCaches} masqué(s), ${vu.marqueursVisibles} visible(s)`,
+  );
   dire("le mot du joueur est gardé", vu.sonMot === true);
 
   dire(

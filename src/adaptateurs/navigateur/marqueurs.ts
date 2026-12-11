@@ -51,9 +51,27 @@
  *  Exporté pour être testé seul : c'est la seule chose de ce fichier qui
  *  se vérifie sans navigateur, et c'est aussi la seule qui puisse se
  *  tromper en silence — un motif qui ne reconnaît plus rien ne lève pas,
- *  il laisse juste la plomberie en clair dans les messages. */
+ *  il laisse juste la plomberie en clair dans les messages.
+ *
+ *  ── LES DEUX BLOCS DE LA BOUTIQUE ONT MANQUÉ ────────────────────────
+ *
+ *  `WM-PANIER` et `WM-REVENTE` ajoutés le 11 décembre. Ils existent
+ *  depuis le 8 et n'étaient pas dans ce motif : un joueur qui
+ *  commandait voyait `[[WM-PANIER:990020x3]]` en clair sous son texte
+ *  dès que le catalogue ne se chargeait pas. Exactement ce que le
+ *  paragraphe ci-dessus annonce — pas d'erreur, pas de trace, juste la
+ *  plomberie à l'écran.
+ *
+ *  DANS LE CAS ORDINAIRE, `module-commandes.ts` remplace ces deux blocs
+ *  par une carte dessinée. Mais il attend le catalogue, donc le réseau,
+ *  et ce masquage-ci part au chargement du corps : c'est le filet sous
+ *  lui, et le seul affichage que voit un joueur dont le catalogue n'est
+ *  jamais arrivé.
+ *
+ *  Trouvés en écrivant le compte à rebours, qui lit les marqueurs
+ *  d'attente et s'étonnait de n'en masquer qu'une partie. */
 export const MARQUEUR =
-  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
 
 /** Les blocs de message de ModernBB, et rien d'autre : on ne va pas
  *  réécrire le texte de toute la page. */

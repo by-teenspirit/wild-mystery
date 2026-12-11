@@ -31,15 +31,23 @@
 //      point, le compteur se rallumerait sous chaque bilan, pour
 //      annoncer une réponse à une réponse.
 //
-//  ── LES TROIS MARQUEURS QUI ATTENDENT ───────────────────────────────
+//  ── LES QUATRE MARQUEURS QUI ATTENDENT ──────────────────────────────
 //
 //  · `[[WM-ACTION:<verbe>]]`  — fouiller, combattre, clôturer…
 //  · `[[WM-FOSSILE:…]]`       — le panier du laboratoire
 //  · `[[WM-PANIER:…]]`        — le panier de la boutique
+//  · `[[WM-REVENTE:…]]`       — le comptoir de rachat
 //
-//  Les trois sont écrits par un bouton, jamais à la main, et les trois
-//  sont relus par une tâche de la relève. C'est ce qui les distingue
-//  d'un `[[WM:…]]`, qui est une trace laissée APRÈS coup.
+//  Les quatre sont écrits par un bouton, jamais à la main, et les
+//  quatre sont relus par une tâche de la relève. C'est ce qui les
+//  distingue d'un `[[WM:…]]`, qui est une trace laissée APRÈS coup.
+//
+//  LE QUATRIÈME MANQUAIT, et le trou valait d'être noté : la demande
+//  dit « boutique », et la boutique a DEUX rayons depuis le 8 décembre
+//  — on achète et on vend dans la même réponse. `commandesDuSujet` les
+//  lit tous les deux pour `ServirUneCommande` ; les séparer ici
+//  n'aurait laissé sans compteur que la moitié des commandes, celle
+//  qu'on remarque le moins.
 // ════════════════════════════════════════════════════════════════════
 
 /** Ce qu'il faut savoir d'un message pour décider. Volontairement
@@ -58,7 +66,7 @@ export type MessageVu = {
     même précaution que dans `adaptateurs/navigateur/marqueurs.ts`, et
     pour la même raison. */
 const EN_ATTENTE =
-  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]/;
+  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
 
 /** Le marqueur que la relève pose au bas de ses propres messages. */
 const REPONSE_DE_LA_RELEVE = /\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/;

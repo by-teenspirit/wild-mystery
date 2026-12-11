@@ -26,6 +26,7 @@ import { Preferences } from "../src/navigateur/preferences.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { CoinOutils } from "../src/adaptateurs/navigateur/coin-outils.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
+import { poserLAttenteDeReleve } from "../src/adaptateurs/navigateur/module-attente.ts";
 import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
 import { lireLesStarters, poserLaFiche } from "../src/adaptateurs/navigateur/module-fiche.ts";
 import { estUneFicheEntiere } from "../src/navigateur/fiche.ts";
@@ -1381,6 +1382,19 @@ async function poserLesPresents(): Promise<void> {
 desQueLeCorpsEstLa(() => {
   coin.appliquerLeTheme();
   masquerLesMarqueurs(document);
+  //  ── LE COMPTE À REBOURS DE LA PROCHAINE RELÈVE ──────────────────
+  //
+  //  APRÈS `masquerLesMarqueurs`, ET PAS AVANT. C'est elle qui enferme
+  //  les `[[WM-…]]` dans des `<span class="wm-marqueur" hidden>`, et
+  //  c'est là que ce module les lit. Posé avant, il ne trouverait aucun
+  //  marqueur et ne poserait jamais la ligne — sans lever, sans rien
+  //  dire.
+  //
+  //  IL NE FAIT RIEN SUR PRESQUE TOUTE LA PAGE : il demande un dernier
+  //  message qui soit de moi et qui porte l'un des trois marqueurs
+  //  d'attente. Pas de garde d'adresse ici, donc : ses propres
+  //  conditions sont plus étroites que n'importe quel test de page.
+  poserLAttenteDeReleve({ doc: document });
   coin.poser();
   //  La boutique ne demande NI réseau NI zone : elle lit son catalogue
   //  dans le message qui est déjà sous les yeux du joueur. Elle part

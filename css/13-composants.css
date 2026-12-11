@@ -5259,3 +5259,41 @@
   color: var(--wm-encre, #2e2018);
   font-weight: var(--wm-graisse-gras, 700);
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   LA LIGNE D'ATTENTE DE LA RELÈVE
+
+   « Ce serait bien d'indiquer un compteur de quand va passer la
+   prochaine relève pour les joueurs » — 11 décembre.
+
+   ── ELLE SE LIT, ELLE NE S'IMPOSE PAS ──────────────────────────────
+
+   C'est une information de service posée dans un message de RP : elle
+   doit se distinguer du texte du joueur sans lui voler la page. D'où
+   un corps plus petit, la couleur douce du texte secondaire, et un
+   filet HORIZONTAL au-dessus plutôt qu'un encadré — un bloc de plus
+   sous chaque demande alourdirait le sujet, et un filet à gauche n'est
+   pas à mettre ici.
+
+   ── ELLE NE BOUGE PAS QUAND LES CHIFFRES CHANGENT ──────────────────
+
+   `font-variant-numeric: tabular-nums` donne à chaque chiffre la même
+   largeur. Sans ça, « 3 min 12 s » qui devient « 3 min 11 s » décale
+   la phrase d'un cheveu à chaque seconde, et une ligne qui frémit
+   attire l'œil pour rien.
+   ════════════════════════════════════════════════════════════════════ */
+#modernbb .wm-attente {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/*  LE PASSAGE EN COURS. L'accent terre, et rien de plus : ni gras, ni
+    animation. La phrase change déjà, et une phrase qui change est le
+    signal — un clignotement par-dessus ferait croire à une alerte. */
+#modernbb .wm-attente--passe {
+  color: var(--wm-accent-terre, #8b4725);
+}

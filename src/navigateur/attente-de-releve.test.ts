@@ -29,6 +29,11 @@ Deno.test("et les trois marqueurs comptent", () => {
   assertEquals(attendUneReaction("[[WM-ACTION:fouiller]]"), true);
   assertEquals(attendUneReaction("[[WM-FOSSILE:ambre:entier]]"), true);
   assertEquals(attendUneReaction("[[WM-PANIER:990001x3]]"), true);
+  //  LE COMPTOIR DE RACHAT EST L'AUTRE RAYON DE LA BOUTIQUE.
+  //  `commandesDuSujet` lit les deux pour `ServirUneCommande` ; ne
+  //  compter que les achats aurait laissé sans compteur la moitié
+  //  des commandes, celle qu'on remarque le moins.
+  assertEquals(attendUneReaction("[[WM-REVENTE:990020x2]]"), true);
 });
 
 Deno.test("UN BILAN DE LA RELÈVE N'ATTEND RIEN, et c'est le piège", () => {

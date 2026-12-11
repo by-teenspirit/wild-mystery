@@ -231,6 +231,31 @@ function remplacerLeBloc(
   carte: HTMLElement,
 ): boolean {
   const forme = new RegExp(`\\[\\[WM-${mot}:[^\\]]*\\]\\]`);
+
+  //  ── LE MARQUEUR PEUT DÉJÀ ÊTRE MASQUÉ ─────────────────────────────
+  //
+  //  `masquerLesMarqueurs` tourne au chargement du corps ; ce
+  //  dessinateur attend le catalogue, donc le réseau, et arrive après.
+  //  Depuis que le motif de masquage connaît `WM-PANIER` (11 décembre),
+  //  le bloc n'est plus un nœud de texte quand on arrive : c'est un
+  //  `<span class="wm-marqueur" hidden>`.
+  //
+  //  LA CARTE SE POSE À CÔTÉ, ET LE SPAN RESTE. Il est masqué, donc le
+  //  joueur ne voit rien de plus — et le marqueur reste dans la page
+  //  pour qui le lit ensuite. C'est ce que fait le compte à rebours de
+  //  la relève, qui a besoin de savoir que ce message attend une
+  //  réponse.
+  //
+  //  LE RETIRER A ÉTÉ ESSAYÉ D'ABORD, et c'était le défaut du
+  //  23 novembre par un autre bout : **un module qui consomme le DOM
+  //  casse celui qui le lit.** Le harnais de la boutique l'a dit tout
+  //  de suite — trois cartes au lieu de deux, et un bloc resté en clair.
+  for (const cache of corps.querySelectorAll(".wm-marqueur")) {
+    if (!forme.test(cache.textContent ?? "")) continue;
+    cache.after(carte);
+    return true;
+  }
+
   const marcheur = doc.createTreeWalker(corps, 4 /* NodeFilter.SHOW_TEXT */);
   let n = marcheur.nextNode();
   while (n !== null) {
@@ -275,7 +300,17 @@ export function dessinerLesCommandes({ doc, catalogue, spriteDe }: Dependances):
     //  `textContent` les ignore. Tout le reçu arrivait sur une seule
     //  ligne, et `lireUnRecu`, qui découpe par lignes, n'y
     //  reconnaissait rien. Vu au premier passage du harnais.
-    const texte = (corps as HTMLElement).innerText ?? corps.textContent ?? "";
+    const vu = (corps as HTMLElement).innerText ?? corps.textContent ?? "";
+    //  LES MARQUEURS MASQUÉS SONT RECOLLÉS. `innerText` saute ce qui
+    //  est caché — c'est tout son intérêt ailleurs — et depuis le
+    //  11 décembre le bloc du panier est caché avant qu'on arrive. Sans
+    //  cette ligne, `lireLaCommande` ne trouvait plus rien et aucune
+    //  carte n'était dessinée : pas d'erreur, pas de trace, juste la
+    //  commande qui n'apparaît plus.
+    const masques = [...corps.querySelectorAll(".wm-marqueur")]
+      .map((m) => m.textContent ?? "")
+      .join("\n");
+    const texte = masques === "" ? vu : `${vu}\n${masques}`;
     let touche = false;
 
     for (const [sorte, mot] of [["achat", "PANIER"], ["vente", "REVENTE"]] as const) {
