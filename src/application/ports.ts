@@ -1239,6 +1239,21 @@ export interface DemandesDeFossile {
     readonly objetId2: number | null;
     readonly messageId: number;
     readonly sujetId: number;
+    /** LE COMPTE DU FORUM DE CELUI QUI DEMANDE, et c'est par là que la
+     *  base retrouve le joueur : `demander_une_analyse` fait
+     *  `select id from joueur where forum_user_id = …` et lève
+     *  `COMPTE_NON_LIE` sinon.
+     *
+     *  OUBLIÉ LE 11 DÉCEMBRE, et personne ne pouvait le voir : les
+     *  essais du comptoir passent par une doublure, qui accepte
+     *  n'importe quelle forme. En production, CHAQUE demande aurait levé
+     *  `COMPTE_NON_LIE null` — rien mis en file, jamais, et un curseur
+     *  qui ne bouge plus. Le laboratoire serait resté muet exactement
+     *  comme avant, après qu'on l'ait « réparé ».
+     *
+     *  C'est le contrat contre une vraie base qui l'a dit, au premier
+     *  lancement. */
+    readonly forumUserId: number;
     readonly code: string;
     readonly rang: number;
   }): Promise<void>;

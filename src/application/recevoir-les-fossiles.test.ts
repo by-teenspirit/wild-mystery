@@ -100,14 +100,24 @@ class CurseurEnMemoire implements CurseurDeSujet {
   }
 }
 
-type Posee = {
-  objetId: number;
-  objetId2: number | null;
-  messageId: number;
-  sujetId: number;
-  code: string;
-  rang: number;
-};
+/** Ce qu'on a posé en file, DÉRIVÉ DU PORT et non recopié à la main.
+ *
+ *  ── POURQUOI ÇA COMPTE, ET CE QUE ÇA A COÛTÉ ───────────────────────
+ *
+ *  Cette forme était écrite à la main, champ par champ. Elle était donc
+ *  un SOUS-ENSEMBLE du port — et une méthode qui accepte moins est
+ *  acceptée là où on en demande plus : TypeScript n'a rien eu à dire.
+ *
+ *  Le port a gagné `forumUserId` le 12 décembre parce qu'il manquait
+ *  depuis le début : sans lui, `demander_une_analyse` lève
+ *  `COMPTE_NON_LIE null` et AUCUNE demande n'aboutit. Ces essais
+ *  passaient au vert pendant ce temps, parce que leur doublure
+ *  acceptait n'importe quelle forme. C'est le contrat contre une vraie
+ *  base qui l'a dit.
+ *
+ *  Dérivée du port, elle suit : le jour où un champ s'ajoute, la
+ *  doublure le reçoit, et un essai peut le vérifier. */
+type Posee = Parameters<DemandesDeFossile["demander"]>[0];
 
 class FileEnMemoire implements DemandesDeFossile {
   readonly posees: Posee[] = [];
@@ -303,4 +313,35 @@ Deno.test("deux joueurs différents ont deux codes différents", async () => {
     c.file.posees[0].code !== c.file.posees[1].code,
     "le code tient au message et à son auteur",
   );
+});
+
+Deno.test("LE COMPTE DU FORUM DE L'AUTEUR EST TRANSMIS", async () => {
+  //  AJOUTÉ LE 12 DÉCEMBRE, après que le contrat contre une vraie base
+  //  l'a attrapé : `demander_une_analyse` retrouve le joueur par
+  //  `forum_user_id`, et sans lui elle lève `COMPTE_NON_LIE null`.
+  //  Aucune demande n'aurait jamais abouti — le laboratoire serait
+  //  resté muet après qu'on l'ait « réparé ».
+  //
+  //  PAS LE PROPRIÉTAIRE DU SUJET : t99 est commun, et chacun y poste
+  //  son propre panier. Deux auteurs dans le même passage doivent donc
+  //  donner deux comptes différents.
+  const { quoi, file } = comptoir([
+    {
+      messageId: 15900,
+      auteurId: 4,
+      auteurPseudo: "Jake",
+      marqueur: "[[WM-FOSSILE:ambre:entier]]",
+    },
+    {
+      messageId: 15901,
+      auteurId: 7,
+      auteurPseudo: "Erin",
+      marqueur: "[[WM-FOSSILE:oiseau:entier]]",
+    },
+  ]);
+
+  await quoi.passer(99);
+
+  assertEquals(file.posees.length, 2);
+  assertEquals(file.posees.map((p) => p.forumUserId), [4, 7]);
 });

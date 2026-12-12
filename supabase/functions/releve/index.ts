@@ -53,6 +53,7 @@ import {
 } from "../../../src/adaptateurs/forumactif/publication.ts";
 import { FauneEnFichiers, lecteurHttp } from "../../../src/adaptateurs/faune/fichiers.ts";
 import { FossilesEnFichiers } from "../../../src/adaptateurs/faune/fossiles.ts";
+import { LaboratoiresEnFichiers } from "../../../src/adaptateurs/faune/laboratoires.ts";
 import { ButinEnFichiers } from "../../../src/adaptateurs/faune/butin.ts";
 import { VignettesEnFichiers } from "../../../src/adaptateurs/faune/vignettes.ts";
 import { AdressesEnFichiers } from "../../../src/adaptateurs/faune/adresses.ts";
@@ -61,7 +62,11 @@ import { SujetDuCarnetEnFichier } from "../../../src/adaptateurs/faune/sujet-du-
 import { ReconnaitreUnCarnet } from "../../../src/application/reconnaitre-un-carnet.ts";
 import { PublierLesCartes } from "../../../src/application/publier-les-cartes.ts";
 import { BoutiqueSupabase } from "../../../src/adaptateurs/supabase/boutique.ts";
-import { FossilesSupabase } from "../../../src/adaptateurs/supabase/fossile.ts";
+import {
+  CurseurSupabase,
+  DemandesSupabase,
+  FossilesSupabase,
+} from "../../../src/adaptateurs/supabase/fossile.ts";
 import { FouillesSupabase } from "../../../src/adaptateurs/supabase/fouille.ts";
 import { PensionsSupabase } from "../../../src/adaptateurs/supabase/pension.ts";
 import { RefusSupabase } from "../../../src/adaptateurs/supabase/refus.ts";
@@ -87,6 +92,7 @@ import { PosterLesTours } from "../../../src/application/poster-les-tours.ts";
 import { ServirUneCommande } from "../../../src/application/servir-une-commande.ts";
 import { RangerLePokedex } from "../../../src/application/ranger-le-pokedex.ts";
 import { RendreLesFossiles } from "../../../src/application/rendre-les-fossiles.ts";
+import { RecevoirLesFossiles } from "../../../src/application/recevoir-les-fossiles.ts";
 import { DecernerLesMedailles } from "../../../src/application/decerner-les-medailles.ts";
 import { SuivreLeStaff } from "../../../src/application/suivre-le-staff.ts";
 import { SynchroniserLePalier } from "../../../src/application/synchroniser-le-palier.ts";
@@ -107,7 +113,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-11-b";
+const VERSION = "2026-12-12-a";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -192,6 +198,27 @@ type Montage = {
   readonly carnet: ReconnaitreUnCarnet;
   readonly sujetDuCarnet: SujetDuCarnetEnFichier;
   readonly cartes: PublierLesCartes;
+  /** Tâche 4 bis : le comptoir du laboratoire. Il LIT les paniers que
+   *  les joueurs posent dans t99 et met une demande d'analyse en file
+   *  par fossile réclamé.
+   *
+   *  ── CE QU'IL RÉPARE, ET DEPUIS QUAND ─────────────────────────────
+   *
+   *  La moitié arrière tournait à vide depuis des semaines :
+   *  `analyse_fossile` savait recevoir, `RendreLesFossiles` savait
+   *  annoncer, et le panier écrivait `[[WM-FOSSILE:…]]` dans un message
+   *  que PERSONNE ne lisait. La relève ne connaît que les blocs
+   *  `[[WM-ACTION:…]]`, et aucun de ses quinze verbes ne réveille un
+   *  fossile. Un joueur pouvait remplir son panier, l'envoyer, et
+   *  n'obtenir jamais de réponse.
+   *
+   *  Le comptoir était écrit et éprouvé depuis le 11 décembre. Il
+   *  n'était appelé par rien — c'est ce que cette ligne corrige. */
+  readonly fossilesARecevoir: RecevoirLesFossiles;
+  /** Les sujets où il va lire, depuis `data/laboratoires.json`. Pas une
+   *  constante : le sujet peut être déplacé ou doublé sans toucher au
+   *  code, comme pour les comptoirs de boutique. */
+  readonly laboratoires: LaboratoiresEnFichiers;
   /** Tâche 5 : le laboratoire. Les analyses de fossiles sont tranchées
    *  et annoncées. **Aucun réglage** : chaque analyse porte son sujet,
    *  donc la réponse part là où la demande a été faite. */
@@ -514,6 +541,21 @@ function assembler(reglages: Reglages): Montage {
       new JournalSupabase(appeler),
       () => lecteurHttp()(reglages.WM_RACINE_DONNEES + "data/carte-a-coller.html"),
     ),
+    //  Tâche 4 bis : le comptoir du laboratoire. Il ne poste RIEN — la
+    //  tâche 5 juste en dessous s'en charge. Mettre en file et annoncer
+    //  sont deux gestes, et les joindre rendrait le verdict avant que
+    //  la base l'ait accepté.
+    fossilesARecevoir: new RecevoirLesFossiles(
+      forumEnLecture,
+      new CurseurSupabase(appeler),
+      fossiles,
+      new DemandesSupabase(appeler),
+      signataire,
+    ),
+    laboratoires: new LaboratoiresEnFichiers(
+      lecteurHttp(),
+      reglages.WM_RACINE_DONNEES,
+    ),
     //  Tâche 5 : le laboratoire. Même forme que `PosterLesBilans` — une
     //  file en base, et un message par ligne — et pour la même raison :
     //  rendre un fossile est le point de non-retour, l'annoncer se
@@ -619,6 +661,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     carnet,
     sujetDuCarnet,
     cartes,
+    fossilesARecevoir,
+    laboratoires,
     fossilesARendre,
     pokedex,
     palier,
@@ -706,6 +750,45 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  donc on ne lit nulle part. Le reste du passage a déjà réussi et
       //  doit être rendu quand même.
       achats.erreurs.push(`data/comptoirs.json : ${(e as Error).message}`);
+    }
+
+    //  ── LE COMPTOIR AVANT LE LABORATOIRE, DANS LE MÊME PASSAGE ───────
+    //
+    //  On LIT les paniers, puis on REND les analyses. Dans cet ordre, un
+    //  panier posé entre deux passages reçoit sa réponse au premier tour
+    //  qui le voit — pas au suivant. Cinq minutes de moins à attendre,
+    //  et c'est précisément ce que le compte à rebours annonce au
+    //  joueur : « Le Maître du Jeu passera dans ton sujet dans X ». Dans
+    //  l'ordre inverse, cette promesse serait fausse une fois sur une.
+    //
+    //  LA LISTE DES LABOS PEUT ÊTRE ILLISIBLE sans que le reste tombe :
+    //  même raison et même forme que les comptoirs juste au-dessus. On
+    //  ne sait pas où lire, donc on ne lit nulle part, et le passage
+    //  rend ce qu'il a déjà réussi.
+    const comptoir = {
+      messages: 0,
+      demandes: 0,
+      ecartees: [] as string[],
+      erreurs: [] as string[],
+    };
+    try {
+      for (const labo of await laboratoires.laboratoires()) {
+        try {
+          const bilan = await fossilesARecevoir.passer(labo.sujetId);
+          comptoir.messages += bilan.messages;
+          comptoir.demandes += bilan.demandes;
+          comptoir.ecartees.push(...bilan.ecartees);
+          comptoir.erreurs.push(...bilan.erreurs);
+        } catch (e) {
+          //  UN LABO QUI TOMBE N'EMPORTE PAS LES AUTRES. Il n'y en a
+          //  qu'un aujourd'hui, et c'est justement pour ça qu'on écrit
+          //  la boucle comme s'il y en avait trois : le jour où
+          //  Callista ouvre un stand d'évent, rien à relire ici.
+          comptoir.erreurs.push(`laboratoire t${labo.sujetId} : ${(e as Error).message}`);
+        }
+      }
+    } catch (e) {
+      comptoir.erreurs.push(`data/laboratoires.json : ${(e as Error).message}`);
     }
 
     //  ── LE LABORATOIRE AVANT LE POKÉDEX, ET C'EST UN CHOIX ───────────
@@ -807,6 +890,19 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       commandes_servies: achats.servies,
       commandes_refusees: achats.refusees,
       boutique_en_echec: achats.erreurs,
+      //  LE COMPTOIR : ce qu'on a MIS EN FILE ce passage-ci. À lire avec
+      //  `fossiles_rendus` juste en dessous : les demandes entrent ici
+      //  et sortent là, au même tour depuis le 12 décembre.
+      fossiles_demandes: comptoir.demandes,
+      fossiles_messages_lus: comptoir.messages,
+      //  CE QUE LE DOMAINE A REFUSÉ, tel quel : un fossile inconnu, une
+      //  paire impossible, seize demandes d'un coup. Ce n'est pas une
+      //  panne, c'est un joueur qui s'est trompé — mais sans cette
+      //  ligne, personne ne saurait que son panier a été écarté.
+      fossiles_ecartees: comptoir.ecartees,
+      //  ET CE QUI EMPÊCHE D'AVANCER. Non vide veut dire : le curseur a
+      //  piétiné, et le prochain passage relira ces messages.
+      fossiles_a_relire: comptoir.erreurs,
       fossiles_rendus: labo.rendus.length,
       fossiles_refuses: labo.refuses.length,
       //  Tourne une fois par heure : `rp_saute` à vrai est le cas

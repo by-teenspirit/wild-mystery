@@ -132,3 +132,27 @@ Deno.test("une lecture qui échoue remonte", async () => {
     DonneesIllisibles,
   );
 });
+
+Deno.test("LE FICHIER EST LU UNE FOIS, MÊME EN APPELS SIMULTANÉS", async () => {
+  //  AJOUTÉ LE 12 DÉCEMBRE. Ce lecteur gardait le RÉSULTAT et non la
+  //  promesse : deux appels simultanés voyaient `null` tous les deux et
+  //  partaient chacun chercher le fichier. La relève n'appelle
+  //  `comptoirs()` qu'une fois par passage, donc ça ne coûtait rien —
+  //  mais « lu une fois » qui ne tient que par la façon dont
+  //  l'appelant s'en sert n'est pas une garantie.
+  const demandes: string[] = [];
+  const lecteur = new ComptoirsEnFichiers((chemin) => {
+    demandes.push(chemin);
+    return Promise.resolve('{"comptoirs":[{"sujetId":977,"forumId":3}]}');
+  }, "https://exemple.invalid/");
+
+  const tous = await Promise.all([
+    lecteur.comptoirs(),
+    lecteur.comptoirs(),
+    lecteur.comptoirs(),
+  ]);
+
+  assertEquals(demandes, ["https://exemple.invalid/data/comptoirs.json"]);
+  assertEquals(tous[0], [{ sujetId: 977, forumId: 3 }]);
+  assertEquals(tous[1], tous[0]);
+});

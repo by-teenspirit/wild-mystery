@@ -207,6 +207,7 @@ export class DemandesSupabase implements DemandesDeFossile {
     readonly objetId2: number | null;
     readonly messageId: number;
     readonly sujetId: number;
+    readonly forumUserId: number;
     readonly code: string;
     readonly rang: number;
   }): Promise<void> {
@@ -219,6 +220,11 @@ export class DemandesSupabase implements DemandesDeFossile {
       objetId2: d.objetId2,
       messageId: d.messageId,
       sujetId: d.sujetId,
+      //  SANS LUI, `demander_une_analyse` lève `COMPTE_NON_LIE null` :
+      //  c'est par le compte du forum qu'elle retrouve le joueur. Il
+      //  manquait jusqu'au 12 décembre, et aucune demande n'aurait
+      //  abouti.
+      forumUserId: d.forumUserId,
       code: d.code,
       rang: d.rang,
     });

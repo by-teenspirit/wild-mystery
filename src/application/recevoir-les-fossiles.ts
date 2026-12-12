@@ -140,6 +140,10 @@ export class RecevoirLesFossiles {
             objetId2: objets.objetId2,
             messageId: message.messageId,
             sujetId,
+            //  L'AUTEUR DU MESSAGE, et c'est par là que la base
+            //  retrouve le joueur. Pas le propriétaire du sujet : t99
+            //  est commun, et chacun y poste son propre panier.
+            forumUserId: message.auteurId,
             code,
             rang: demande.rang,
           });

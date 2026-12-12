@@ -1,0 +1,12 @@
+{
+  "_": "Les laboratoires de fossiles : les sujets où la relève lit les paniers d'analyse. Relevé sur le forum le 12 décembre 2026.",
+  "_pourquoi": "Même raison que data/comptoirs.json, et la même propriété : ce n'est pas une constante du code. Le module côté navigateur se reconnaît à la classe `.wm-fossiles` dans le message et JAMAIS à `t99` — le sujet peut être déplacé, renommé, ou doublé (un second laboratoire, un stand d'évent) sans qu'on touche au code. Pour en ajouter un, on ajoute une ligne ici et on pousse.",
+  "_pasDeForumId": "Contrairement aux comptoirs de boutique, un laboratoire n'a pas besoin de son forum : le curseur de lecture est tenu PAR SUJET (`releve_sujet_suivi`, migration 0117) et non par forum. Deux laboratoires dans le même forum ne se voleraient donc pas leur curseur — c'est la raison d'être de cette migration.",
+  "laboratoires": [
+    {
+      "sujetId": 99,
+      "nom": "Ramener un fossile à la vie",
+      "_": "Le laboratoire du Musée de Rhode. Le premier message porte la planche des quinze fossiles et le panier ; il est écrit par `python3 outils/fossiles.py --forum`."
+    }
+  ]
+}

@@ -95,19 +95,32 @@ export function comptoirsDepuis(texte: string, ou = FICHIER): readonly Comptoir[
 
 /** Les comptoirs, lus une fois et gardés : le fichier ne change pas en
  *  cours de passage, et le relire par comptoir ferait un appel réseau de
- *  plus pour la même réponse. */
+ *  plus pour la même réponse.
+ *
+ *  LA PROMESSE EST GARDÉE, PAS SON RÉSULTAT (12 décembre). Avant, le
+ *  champ ne recevait sa valeur qu'APRÈS l'`await` : deux appels
+ *  simultanés voyaient `null` tous les deux et partaient chacun
+ *  chercher le fichier. La relève n'appelle `comptoirs()` qu'une fois
+ *  par passage, donc ça ne coûtait rien — mais c'était le seul des
+ *  quatre lecteurs de ce dossier à ne pas suivre la règle, et un
+ *  « lu une fois » qui ne tient que par la façon dont l'appelant s'en
+ *  sert n'est pas une garantie. Trouvé en écrivant
+ *  `LaboratoiresEnFichiers`, où le même code a été écrit, puis pris en
+ *  faute par son test. */
 export class ComptoirsEnFichiers {
-  #lus: readonly Comptoir[] | null = null;
+  #lus: Promise<readonly Comptoir[]> | null = null;
 
   constructor(
     private readonly lire: LecteurDeTexte,
     private readonly racine = "",
   ) {}
 
-  async comptoirs(): Promise<readonly Comptoir[]> {
-    if (this.#lus === null) {
-      this.#lus = comptoirsDepuis(await this.lire(this.racine + FICHIER), FICHIER);
-    }
+  comptoirs(): Promise<readonly Comptoir[]> {
+    if (this.#lus === null) this.#lus = this.#charger();
     return this.#lus;
+  }
+
+  async #charger(): Promise<readonly Comptoir[]> {
+    return comptoirsDepuis(await this.lire(this.racine + FICHIER), FICHIER);
   }
 }

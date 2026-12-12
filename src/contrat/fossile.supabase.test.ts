@@ -508,7 +508,16 @@ essai("la file annonce l'espèce que `rendre_fossile` choisira", async ({ labo, 
   //  une autre, le pokémon sortirait avec le sexe d'un troisième.
   //  Le verdict étant gardé (0017), rien ne se rattraperait.
   const demande = await demander(url, NAUTILE);
-  const [enFile] = await labo.aAnnoncer(10);
+  //  ON CHERCHE LA SIENNE, ON NE PREND PAS LA PREMIÈRE (12 décembre).
+  //  `aAnnoncer` rend la file GLOBALE : prendre `[0]` ne marche que si
+  //  la base ne porte qu'une analyse en attente. Le jour où un autre
+  //  fichier de contrat en laisse une derrière lui, cet essai lit
+  //  l'analyse de quelqu'un d'autre et tombe — ce qui est arrivé avec
+  //  `comptoir-fossile.supabase.test.ts`. Son voisin, trois essais plus
+  //  bas, cherchait déjà la sienne par identifiant.
+  const file = await labo.aAnnoncer(10);
+  const enFile = file.find((x) => x.analyseId === demande.analyseId);
+  assert(enFile !== undefined, "l'analyse n'est pas dans la file");
   assertEquals(enFile.especeId, AMONISTAR);
 
   const verdict = await labo.rendre(demande.analyseId);
