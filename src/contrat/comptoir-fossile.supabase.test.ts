@@ -202,7 +202,10 @@ const SIGNATAIRE: Signataire = {
   },
 };
 
-function comptoir(messages: readonly DemandeDeFossileLue[], url: string) {
+function comptoir(
+  messages: readonly DemandeDeFossileLue[],
+  url: string,
+): { sujet: SujetEnMemoire; quoi: RecevoirLesFossiles } {
   const appeler = appelPsql({ url });
   const sujet = new SujetEnMemoire(messages);
   return {
