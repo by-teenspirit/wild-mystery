@@ -30248,6 +30248,100 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   }
 }
 
+#modernbb .wm-pension__planche,
+#modernbb .wm-pension__reprises {
+  margin: var(--wm-espace-12, 12px) 0 0;
+}
+
+#modernbb .wm-pension__titre {
+  margin: var(--wm-espace-14, 14px) 0 var(--wm-espace-8, 8px);
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-pension__choix {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  list-style: none;
+}
+
+#modernbb .wm-pension__choix > li {
+  margin: 0;
+  padding: 0;
+}
+
+#modernbb .wm-pension__reprises .wm-pension__choix {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+}
+
+#modernbb .wm-pension__carte {
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-8, 8px);
+  color: var(--wm-texte-corps, #4e3b30);
+  text-align: center;
+  text-decoration: none;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb a.wm-pension__carte:hover,
+#modernbb a.wm-pension__carte:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-pension__carte--bloquee {
+  background: none;
+  border-style: dashed;
+  cursor: default;
+}
+
+#modernbb .wm-pension__sprite {
+  width: 64px;
+  height: 64px;
+  object-fit: scale-down;
+  object-position: bottom;
+  image-rendering: pixelated;
+}
+
+#modernbb .wm-pension__carte .wm-pension__nom {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-encre, #2e2018);
+  line-height: 1.3;
+}
+
+#modernbb .wm-pension__sous {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: 1.35;
+}
+
+#modernbb .wm-pension__sous--prix {
+  color: var(--wm-accent-terre, #8b4725);
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-pension__sous--bloque {
+  font-style: italic;
+}
+
+#modernbb .wm-pension__mot--fort {
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 
 #modernbb .wm-fdl {
   display: flex;

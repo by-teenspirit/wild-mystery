@@ -46,7 +46,12 @@ import {
   remplirLaReponse,
 } from "../src/adaptateurs/navigateur/module-fossiles.ts";
 import { lireLesFossiles } from "../src/navigateur/fossiles.ts";
-import { poserLeTableau } from "../src/adaptateurs/navigateur/module-pension.ts";
+import {
+  poserLaPlancheDeDepot,
+  poserLaReprise,
+  poserLeTableau,
+} from "../src/adaptateurs/navigateur/module-pension.ts";
+import { lireMaPension } from "../src/navigateur/pension-planche.ts";
 import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
 
 const g = globalThis as unknown as Record<string, unknown>;
@@ -175,6 +180,29 @@ g.wmPoserLaPension = (liste: any, rythme: any): void =>
     //  c'est la boîte qu'on mesure, pas le dessin.
     { spriteDEspece: (id: number) => `/sprites/${id}.png` },
   );
+
+/*  LA PLANCHE DE DÉPÔT ET LES BOUTONS DE REPRISE, pour
+    `outils/pension.mjs`. Même raison que le tableau : le harnais
+    mesure le balisage DU MODULE, pas une copie que j'aurais écrite
+    dans la page d'essai — et qui serait restée juste après que le
+    module ait cessé de l'être.
+
+    LA RÉPONSE DE `ma_pension` PASSE BRUTE, par `lireMaPension` : c'est
+    la vraie porte d'entrée, validation comprise. Un harnais qui lui
+    donnerait un objet déjà propre ne mesurerait pas ce qui arrive
+    vraiment de la base. */
+// deno-lint-ignore no-explicit-any
+g.wmPoserLaPlancheDePension = (brut: any, connecte: boolean): void => {
+  const ma = lireMaPension(brut);
+  const decor = {
+    spriteDEspece: (id: number) => `/sprites/${id}.png`,
+    adresseDeReponse: "/post?t=1028&mode=reply",
+  };
+  const noms: Record<number, string> = { 25: "Pikachu", 359: "Absol", 345: "Lilia" };
+  const nom = (id: number) => noms[id] ?? null;
+  poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
+  poserLaReprise(document, ma, decor, nom, connecte);
+};
 
 // deno-lint-ignore no-explicit-any
 g.wmRemplirLaReponse = (fossiles: any): boolean =>

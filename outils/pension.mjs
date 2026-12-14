@@ -119,6 +119,8 @@ const page = () =>
       <p class="wm-annonce__texte">Le texte de Callista, qu'on ne touche pas.</p>
     </div>
     <div data-wm-pension></div>
+    <div data-wm-pension-confier></div>
+    <div data-wm-pension-reprendre></div>
   </div></div></div>
 </div>
 </div>
@@ -145,6 +147,27 @@ async function monter(largeur = 1100) {
         contentType: "text/javascript",
         body: readFileSync(R + "js/harnais-sommaire.js", "utf8"),
       });
+    }
+    /*  LES VRAIS SPRITES DU DÉPÔT, et pas une vignette de 1 × 1.
+
+        C'est le piège que `outils/fossiles.mjs` a documenté le
+        7 décembre : « un placeholder qui réussit toujours » a caché
+        pendant une semaine une planche sans images. Ici il cachait
+        autre chose — avec une image qui ne charge pas, c'est
+        l'ALTERNATIVE qui s'affiche, sur deux lignes, et la carte
+        mesurée n'est pas celle que le joueur verra.  */
+    if (/^\/sprites\/(\d+)\.png$/.test(u)) {
+      const id = u.match(/^\/sprites\/(\d+)\.png$/)[1];
+      try {
+        return r.fulfill({
+          contentType: "image/png",
+          body: readFileSync(`${R}assets/sprites-figes/forum/${id}.png`),
+        });
+      } catch {
+        //  UNE ESPÈCE QUE LE DÉPÔT N'A PAS doit se voir comme un 404,
+        //  pas comme une image vide.
+        return r.fulfill({ status: 404, body: "" });
+      }
     }
     return r.fulfill({ contentType: "text/html; charset=utf-8", body: page() });
   });
@@ -367,6 +390,180 @@ if (Deno.args.includes("--photo")) {
   await p.waitForTimeout(200);
   await p.locator("[data-wm-pension]").screenshot({ path: R + "apercu-pension.png" });
   console.log("   photo : apercu-pension.png");
+}
+
+/*  ── LA PLANCHE DE DÉPÔT ET LES BOUTONS DE REPRISE (14 décembre) ───
+
+    « Il faudrait pouvoir mettre les pokémons que l'on veut en pension,
+    que ça vienne de l'équipe ou des boîtes. […] Du coup, pas de
+    formulaire. Et quand on a mis un pokémon en pension, avoir un
+    bouton pour le faire sortir. »
+
+    CE QUI SE MESURE ICI, et pas dans les essais : que les cartes
+    soient de VRAIS liens vers la page de réponse, avec le bon
+    fragment. Un essai unitaire dit que la fonction rend la bonne
+    chaîne ; il ne dit pas qu'un `<a>` a été posé, ni qu'il porte un
+    `href` qu'un clic suivra.
+
+    LA RÉPONSE PASSE BRUTE, dans la forme que `ma_pension` rend
+    vraiment — relevée en montant la 0120 contre un vrai PostgreSQL,
+    pas inventée.  */
+const MA_PENSION = {
+  aConfier: [
+    {
+      id: "aaaaaaaa-0000-0000-0000-000000000001",
+      especeId: 359, surnom: "Nuit", niveau: 20,
+      ou: "equipe", boite: 0, place: 1, empeche: null,
+    },
+    {
+      id: "aaaaaaaa-0000-0000-0000-000000000002",
+      especeId: 25, surnom: null, niveau: 7,
+      ou: "equipe", boite: 0, place: 2, empeche: "EN_COMBAT",
+    },
+    {
+      id: "aaaaaaaa-0000-0000-0000-000000000003",
+      especeId: 345, surnom: null, niveau: 5,
+      ou: "boite", boite: 4, place: 7, empeche: null,
+    },
+  ],
+  sejours: [
+    {
+      pensionId: "bbbbbbbb-0000-0000-0000-000000000001",
+      pokemonId: "aaaaaaaa-0000-0000-0000-000000000009",
+      especeId: 25, surnom: "Pika", niveau: 14, tarif: 300,
+      publique: true, gerant: null, accepte: true,
+      jours: 23, niveaux: 2, reprenableIci: true,
+    },
+  ],
+  joursParNiveau: 10,
+  tarif: 300,
+  plafond: 10,
+};
+
+console.log("");
+console.log("── la planche de dépôt ──");
+await p.evaluate((ma) => globalThis.wmPoserLaPlancheDePension(ma, true), MA_PENSION);
+await p.waitForTimeout(150);
+{
+  const vu = await p.evaluate(() => {
+    const dans = document.querySelector("[data-wm-pension-confier]");
+    const cartes = [...dans.querySelectorAll(".wm-pension__carte")];
+    return {
+      titres: [...dans.querySelectorAll(".wm-pension__titre")].map((t) => t.textContent),
+      cartes: cartes.map((c) => ({
+        balise: c.tagName,
+        href: c.getAttribute("href"),
+        nom: c.querySelector(".wm-pension__nom")?.textContent,
+        bloquee: c.classList.contains("wm-pension__carte--bloquee"),
+        texte: c.innerText.replace(/\s+/g, " ").trim(),
+      })),
+      //  LES MARGES DU MESSAGE : c'est le piège que ce harnais existe
+      //  pour attraper, et il vaut pour les nouveaux paragraphes aussi.
+      margeDuSous: (() => {
+        const e = dans.querySelector(".wm-pension__sous");
+        return e === null ? null : getComputedStyle(e).marginBottom;
+      })(),
+      deborde: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    };
+  });
+
+  dire(
+    "L'ÉQUIPE ET LA BOÎTE ONT CHACUNE LEUR TITRE",
+    JSON.stringify(vu.titres) === JSON.stringify(["Ton équipe", "Boîte 4"]),
+    JSON.stringify(vu.titres),
+  );
+  //  CELUI-LÀ EST LA DEMANDE : un pokémon de BOÎTE doit être
+  //  déposable, et il ne l'était pas avant la 0120.
+  const deLaBoite = vu.cartes[2];
+  dire(
+    "LE POKÉMON DE LA BOÎTE EST UN VRAI LIEN VERS LA RÉPONSE",
+    deLaBoite?.balise === "A" &&
+      deLaBoite.href === "/post?t=1028&mode=reply#wm-confier=aaaaaaaa-0000-0000-0000-000000000003",
+    JSON.stringify(deLaBoite),
+  );
+  dire(
+    "ET IL PORTE SON NOM D'ESPÈCE ET SON NIVEAU",
+    /Lilia/.test(deLaBoite?.texte ?? "") && /niv\. 5/.test(deLaBoite?.texte ?? ""),
+    deLaBoite?.texte ?? "",
+  );
+  //  CE QUI NE PEUT PAS PARTIR RESTE LÀ, ET DIT POURQUOI. Un pokémon
+  //  qui disparaît fait chercher.
+  const auCombat = vu.cartes[1];
+  dire(
+    "CELUI QUI EST AU COMBAT RESTE VISIBLE ET DIT POURQUOI",
+    auCombat?.bloquee === true && auCombat.balise === "SPAN" &&
+      /au combat/.test(auCombat.texte ?? ""),
+    JSON.stringify(auCombat),
+  );
+  //  UN `<span>`, PAS UN LIEN MORT : un `<a>` sans `href` se lit comme
+  //  un lien et n'est pas focalisable.
+  dire(
+    "et il n'est pas un lien",
+    auCombat?.href === null,
+    String(auCombat?.href),
+  );
+  dire(
+    "LES PARAGRAPHES NE PRENNENT PAS LA MARGE DU MESSAGE",
+    vu.margeDuSous === "0px" || vu.margeDuSous === "",
+    String(vu.margeDuSous),
+  );
+  dire("rien ne déborde", vu.deborde === false);
+}
+
+console.log("");
+console.log("── les boutons de reprise ──");
+{
+  const vu = await p.evaluate(() => {
+    const dans = document.querySelector("[data-wm-pension-reprendre]");
+    const c = dans.querySelector(".wm-pension__carte");
+    return {
+      balise: c?.tagName,
+      href: c?.getAttribute("href"),
+      texte: c?.innerText.replace(/\s+/g, " ").trim(),
+    };
+  });
+  dire(
+    "UN BOUTON PAR SÉJOUR, VERS LA RÉPONSE, AVEC SON IDENTIFIANT",
+    vu.balise === "A" &&
+      vu.href === "/post?t=1028&mode=reply#wm-reprendre=bbbbbbbb-0000-0000-0000-000000000001",
+    JSON.stringify(vu),
+  );
+  //  « Savoir depuis combien de jours il est là, combien de niveau il a
+  //  gagné » — la demande, mot pour mot.
+  dire(
+    "IL NOMME LE POKÉMON, SES JOURS ET SES NIVEAUX",
+    /Pika/.test(vu.texte ?? "") && /23 jours/.test(vu.texte ?? "") &&
+      /2 niveaux/.test(vu.texte ?? ""),
+    vu.texte ?? "",
+  );
+  //  LE PRIX AVANT DE CLIQUER : le découvrir après avoir envoyé, c'est
+  //  un message pour rien.
+  dire("ET CE QUE LA REPRISE COÛTE", /300/.test(vu.texte ?? ""), vu.texte ?? "");
+}
+
+console.log("");
+console.log("── sans laissez-passer ──");
+{
+  await p.evaluate(() => globalThis.wmPoserLaPlancheDePension(null, false));
+  await p.waitForTimeout(100);
+  const vu = await p.evaluate(() => ({
+    confier: document.querySelector("[data-wm-pension-confier]").innerText.trim(),
+    liens: document.querySelectorAll("[data-wm-pension-confier] a").length,
+  }));
+  //  « Tu n'as aucun pokémon » serait FAUX : on ne sait pas, on n'a pas
+  //  demandé. La phrase dit la raison.
+  dire(
+    "UN VISITEUR DÉCONNECTÉ LIT LA RAISON, PAS UNE LISTE VIDE",
+    /[Cc]onnecte/.test(vu.confier) && vu.liens === 0,
+    vu.confier,
+  );
+}
+
+if (Deno.args.includes("--photo")) {
+  await p.evaluate((ma) => globalThis.wmPoserLaPlancheDePension(ma, true), MA_PENSION);
+  await p.waitForTimeout(150);
+  await p.locator(".post").screenshot({ path: R + "apercu-pension-planche.png" });
+  console.log("photo : apercu-pension-planche.png");
 }
 
 await p.close();

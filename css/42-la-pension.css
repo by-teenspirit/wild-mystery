@@ -216,3 +216,134 @@
     text-align: left;
   }
 }
+
+/*  ══════════════════════════════════════════════════════════════════
+    LA PLANCHE DE DÉPÔT ET LES BOUTONS DE REPRISE, 14 DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════
+
+    « Il faudrait pouvoir mettre les pokémons que l'on veut en pension,
+    que ça vienne de l'équipe ou des boîtes. […] Du coup, pas de
+    formulaire. Et quand on a mis un pokémon en pension, avoir un
+    bouton pour le faire sortir. »
+
+    CE QUI ÉTAIT LÀ : deux `codebox` grises où il fallait taper un
+    numéro de case. Ici, des cartes qu'on clique — et ce sont des
+    LIENS, parce qu'ils emmènent sur la page de réponse.  */
+
+#modernbb .wm-pension__planche,
+#modernbb .wm-pension__reprises {
+  margin: var(--wm-espace-12, 12px) 0 0;
+}
+
+/*  LE TITRE D'UN GROUPE : « Ton équipe », « Boîte 4 ». Petit et pâle,
+    comme les surtitres du reste du forum — il range, il n'annonce
+    pas. */
+#modernbb .wm-pension__titre {
+  margin: var(--wm-espace-14, 14px) 0 var(--wm-espace-8, 8px);
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+/*  LES CARTES EN GRILLE QUI S'ADAPTE : `auto-fill` plutôt qu'un nombre
+    de colonnes, parce que ce bloc vit dans un message dont la largeur
+    dépend de la barre latérale du lecteur. */
+#modernbb .wm-pension__choix {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  list-style: none;
+}
+
+#modernbb .wm-pension__choix > li {
+  margin: 0;
+  padding: 0;
+}
+
+/*  LES CARTES DE REPRISE SONT PLUS LARGES, parce qu'elles portent trois
+    lignes : l'état du séjour, le prix, et parfois où il est déposé. À
+    118 px, « 23 jours · 2 niveaux gagnés » tombe sur trois lignes et la
+    carte devient une colonne de mots. */
+#modernbb .wm-pension__reprises .wm-pension__choix {
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+}
+
+/*  UNE CARTE SE LIT EN COLONNE : le sprite, le nom, ce qu'on en sait.
+    `height: 100%` pour que deux cartes d'une même rangée se finissent
+    ensemble même quand l'une porte une ligne de plus. */
+#modernbb .wm-pension__carte {
+  display: flex;
+  box-sizing: border-box;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-8, 8px);
+  color: var(--wm-texte-corps, #4e3b30);
+  text-align: center;
+  text-decoration: none;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+/*  AU SURVOL, LE FILET PREND L'ACCENT — pas le fond : un fond qui
+    change sous un sprite de 64 px le fait disparaître à moitié, et
+    c'est la leçon des cases de boîte. */
+#modernbb a.wm-pension__carte:hover,
+#modernbb a.wm-pension__carte:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+/*  CE QUI NE PEUT PAS PARTIR RESTE LISIBLE. Pas d'opacité à 40 % : le
+    joueur doit pouvoir LIRE pourquoi, et une phrase à demi effacée est
+    une phrase qu'on ne lit pas. Le fond plat et l'absence de lien
+    suffisent à dire que ce n'est pas cliquable. */
+#modernbb .wm-pension__carte--bloquee {
+  background: none;
+  border-style: dashed;
+  cursor: default;
+}
+
+#modernbb .wm-pension__sprite {
+  width: 64px;
+  height: 64px;
+  object-fit: scale-down;
+  object-position: bottom;
+  image-rendering: pixelated;
+}
+
+#modernbb .wm-pension__carte .wm-pension__nom {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-encre, #2e2018);
+  line-height: 1.3;
+}
+
+#modernbb .wm-pension__sous {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: 1.35;
+}
+
+/*  LE PRIX SE DÉTACHE : c'est la seule ligne de la carte qui engage
+    des pokédollars, et on ne doit pas avoir à la chercher. */
+#modernbb .wm-pension__sous--prix {
+  color: var(--wm-accent-terre, #8b4725);
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-pension__sous--bloque {
+  font-style: italic;
+}
+
+/*  LA PHRASE QUI DIT « TU EN AS DÉJÀ DEUX » : elle est au-dessus de la
+    planche et explique pourquoi tout est grisé dessous. */
+#modernbb .wm-pension__mot--fort {
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
+}

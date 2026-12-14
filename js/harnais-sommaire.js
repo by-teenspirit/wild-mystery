@@ -626,11 +626,11 @@
   // src/navigateur/carnet.ts
   function chiffre2(n) {
     const signe = n < 0 ? "-" : "";
-    const entier3 = Math.abs(Math.trunc(n)).toString();
+    const entier4 = Math.abs(Math.trunc(n)).toString();
     let sortie = "";
-    for (let i = 0; i < entier3.length; i += 1) {
-      if (i > 0 && (entier3.length - i) % 3 === 0) sortie += "\u202F";
-      sortie += entier3[i];
+    for (let i = 0; i < entier4.length; i += 1) {
+      if (i > 0 && (entier4.length - i) % 3 === 0) sortie += "\u202F";
+      sortie += entier4[i];
     }
     return signe + sortie;
   }
@@ -4103,6 +4103,134 @@ ${MOT_DE_CLOTURE}`;
     return `${gagnes} \u2014 le suivant dans ${jourOuJours(l.joursAvantLeProchain ?? 0)}`;
   }
 
+  // src/navigateur/pension-planche.ts
+  var VIDE3 = {
+    aConfier: [],
+    sejours: [],
+    joursParNiveau: null,
+    tarif: null,
+    plafond: null
+  };
+  function texteOuNul(x) {
+    return typeof x === "string" && x.trim() !== "" ? x : null;
+  }
+  function entier3(x, defaut = 0) {
+    return typeof x === "number" && Number.isFinite(x) ? Math.trunc(x) : defaut;
+  }
+  function lireMaPension(brut) {
+    if (brut === null || typeof brut !== "object") return VIDE3;
+    const o = brut;
+    const aConfier = [];
+    if (Array.isArray(o.aConfier)) {
+      for (const x of o.aConfier) {
+        if (x === null || typeof x !== "object") continue;
+        const p = x;
+        const id = texteOuNul(p.id);
+        const ou = p.ou === "equipe" || p.ou === "boite" ? p.ou : null;
+        if (id === null || ou === null) continue;
+        aConfier.push({
+          id,
+          especeId: entier3(p.especeId),
+          surnom: texteOuNul(p.surnom),
+          niveau: entier3(p.niveau),
+          ou,
+          boite: entier3(p.boite),
+          place: typeof p.place === "number" ? Math.trunc(p.place) : null,
+          empeche: texteOuNul(p.empeche)
+        });
+      }
+    }
+    const sejours = [];
+    if (Array.isArray(o.sejours)) {
+      for (const x of o.sejours) {
+        if (x === null || typeof x !== "object") continue;
+        const s = x;
+        const pensionId = texteOuNul(s.pensionId);
+        if (pensionId === null) continue;
+        sejours.push({
+          pensionId,
+          pokemonId: texteOuNul(s.pokemonId) ?? "",
+          especeId: entier3(s.especeId),
+          surnom: texteOuNul(s.surnom),
+          niveau: entier3(s.niveau),
+          tarif: entier3(s.tarif),
+          publique: s.publique === true,
+          gerant: texteOuNul(s.gerant),
+          accepte: s.accepte === true,
+          jours: entier3(s.jours),
+          niveaux: entier3(s.niveaux),
+          reprenableIci: s.reprenableIci === true
+        });
+      }
+    }
+    return {
+      aConfier,
+      sejours,
+      joursParNiveau: typeof o.joursParNiveau === "number" ? o.joursParNiveau : null,
+      tarif: typeof o.tarif === "number" ? o.tarif : null,
+      plafond: typeof o.plafond === "number" ? o.plafond : null
+    };
+  }
+  function groupesAConfier(liste) {
+    const equipe = liste.filter((p) => p.ou === "equipe");
+    const groupes = [];
+    if (equipe.length > 0) {
+      groupes.push({
+        titre: "Ton \xE9quipe",
+        ou: "equipe",
+        boite: 0,
+        pokemon: equipe
+      });
+    }
+    const parBoite = /* @__PURE__ */ new Map();
+    for (const p of liste) {
+      if (p.ou !== "boite") continue;
+      const deja = parBoite.get(p.boite);
+      if (deja === void 0) parBoite.set(p.boite, [
+        p
+      ]);
+      else deja.push(p);
+    }
+    for (const no of [
+      ...parBoite.keys()
+    ].sort((a, b) => a - b)) {
+      groupes.push({
+        titre: `Bo\xEEte ${no}`,
+        ou: "boite",
+        boite: no,
+        pokemon: parBoite.get(no) ?? []
+      });
+    }
+    return groupes;
+  }
+  var CONFIER = "wm-confier=";
+  var REPRENDRE = "wm-reprendre=";
+  function fragmentDeConfier(pokemonId) {
+    return `#${CONFIER}${pokemonId}`;
+  }
+  function fragmentDeReprendre(pensionId) {
+    return `#${REPRENDRE}${pensionId}`;
+  }
+  function etatDuSejour(s, joursParNiveau, plafond) {
+    if (!s.accepte) return "En attente que le g\xE9rant le prenne.";
+    const jours = `${s.jours} jour${s.jours > 1 ? "s" : ""}`;
+    if (plafond !== null && s.niveaux >= plafond) {
+      return `${jours} \xB7 ${s.niveaux} niveaux, c'est le maximum d'un s\xE9jour.`;
+    }
+    if (s.niveaux > 0) {
+      return `${jours} \xB7 ${s.niveaux} niveau${s.niveaux > 1 ? "x" : ""} gagn\xE9${s.niveaux > 1 ? "s" : ""}.`;
+    }
+    if (joursParNiveau !== null && joursParNiveau > 0) {
+      const reste = joursParNiveau - s.jours % joursParNiveau;
+      return `${jours} \xB7 pas encore de niveau, encore ${reste} jour${reste > 1 ? "s" : ""}.`;
+    }
+    return `${jours} \xB7 pas encore de niveau.`;
+  }
+  function prixDeLaReprise(s) {
+    if (!s.accepte || s.niveaux === 0) return "Gratuit : il n'a encore rien gagn\xE9.";
+    return `${s.tarif.toLocaleString("fr-FR").replace(/ | /g, " ")} \u20BD`;
+  }
+
   // src/adaptateurs/navigateur/module-pension.ts
   var CIBLE2 = "[data-wm-pension]";
   function el4(doc, balise2, classe, texte3) {
@@ -4161,6 +4289,110 @@ ${MOT_DE_CLOTURE}`;
     cible.append(ul);
     cible.append(el4(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
+  var CIBLE_CONFIER = "[data-wm-pension-confier]";
+  var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
+  function pourquoiPasLui(code) {
+    if (code === "EN_COMBAT") return "il est au combat";
+    if (code === "DEJA_EN_PENSION") return "il est d\xE9j\xE0 en pension";
+    return "il ne peut pas partir pour l'instant";
+  }
+  function vignette(doc, decor, especeId, nom) {
+    const adresse2 = decor.spriteDEspece(especeId);
+    if (adresse2 === null) return null;
+    const img = doc.createElement("img");
+    img.className = "wm-pension__sprite";
+    img.src = adresse2;
+    img.alt = nom;
+    img.loading = "lazy";
+    img.width = 64;
+    img.height = 64;
+    return img;
+  }
+  function nomDuPokemon(surnom, espece) {
+    const propre = surnom?.trim();
+    if (propre === void 0 || propre === "") return espece ?? "Pok\xE9mon";
+    return espece === null ? propre : `${propre} (${espece})`;
+  }
+  function poserLaPlancheDeDepot(doc, ma, decor, nomDEspece, connecte) {
+    const cible = doc.querySelector(CIBLE_CONFIER);
+    if (cible === null) return;
+    cible.textContent = "";
+    cible.classList.add("wm-pension__planche");
+    if (!connecte) {
+      cible.append(el4(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
+      return;
+    }
+    const groupes = groupesAConfier(ma.aConfier);
+    if (groupes.length === 0) {
+      cible.append(el4(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
+      return;
+    }
+    const enCours = ma.sejours.length;
+    if (enCours >= 2) {
+      cible.append(el4(doc, "p", "wm-pension__mot wm-pension__mot--fort", "Tu as d\xE9j\xE0 deux Pok\xE9mon en pension : reprends-en un avant d'en d\xE9poser un autre."));
+    }
+    for (const g2 of groupes) {
+      cible.append(el4(doc, "p", "wm-pension__titre", g2.titre));
+      const ul = el4(doc, "ul", "wm-pension__choix");
+      for (const p of g2.pokemon) {
+        const li = el4(doc, "li", "");
+        const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
+        const bloque = p.empeche !== null || enCours >= 2;
+        const carte = el4(doc, bloque ? "span" : "a", "wm-pension__carte");
+        if (bloque) carte.classList.add("wm-pension__carte--bloquee");
+        else {
+          carte.href = decor.adresseDeReponse + fragmentDeConfier(p.id);
+        }
+        const img = vignette(doc, decor, p.especeId, nom);
+        if (img !== null) carte.append(img);
+        carte.append(el4(doc, "span", "wm-pension__nom", nom));
+        carte.append(el4(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
+        if (p.empeche !== null) {
+          carte.append(el4(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
+        }
+        li.append(carte);
+        ul.append(li);
+      }
+      cible.append(ul);
+    }
+  }
+  function poserLaReprise(doc, ma, decor, nomDEspece, connecte) {
+    const cible = doc.querySelector(CIBLE_REPRENDRE);
+    if (cible === null) return;
+    cible.textContent = "";
+    cible.classList.add("wm-pension__reprises");
+    if (!connecte) {
+      cible.append(el4(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
+      return;
+    }
+    if (ma.sejours.length === 0) {
+      cible.append(el4(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
+      return;
+    }
+    const ul = el4(doc, "ul", "wm-pension__choix");
+    for (const s of ma.sejours) {
+      const li = el4(doc, "li", "");
+      const nom = nomDuPokemon(s.surnom, nomDEspece(s.especeId));
+      const ici = s.reprenableIci && s.accepte;
+      const carte = el4(doc, ici ? "a" : "span", "wm-pension__carte");
+      if (ici) {
+        carte.href = decor.adresseDeReponse + fragmentDeReprendre(s.pensionId);
+      } else {
+        carte.classList.add("wm-pension__carte--bloquee");
+      }
+      const img = vignette(doc, decor, s.especeId, nom);
+      if (img !== null) carte.append(img);
+      carte.append(el4(doc, "span", "wm-pension__nom", nom));
+      carte.append(el4(doc, "span", "wm-pension__sous", etatDuSejour(s, ma.joursParNiveau, ma.plafond)));
+      carte.append(el4(doc, "span", "wm-pension__sous wm-pension__sous--prix", prixDeLaReprise(s)));
+      if (!s.reprenableIci) {
+        carte.append(el4(doc, "span", "wm-pension__sous wm-pension__sous--bloque", s.gerant === null ? "d\xE9pos\xE9 dans une autre pension" : `chez ${s.gerant}`));
+      }
+      li.append(carte);
+      ul.append(li);
+    }
+    cible.append(ul);
+  }
 
   // js/harnais-sommaire.ts
   var g = globalThis;
@@ -4210,6 +4442,21 @@ ${MOT_DE_CLOTURE}`;
       spriteDEspece: (id) => `/sprites/${id}.png`
     }
   );
+  g.wmPoserLaPlancheDePension = (brut, connecte) => {
+    const ma = lireMaPension(brut);
+    const decor = {
+      spriteDEspece: (id) => `/sprites/${id}.png`,
+      adresseDeReponse: "/post?t=1028&mode=reply"
+    };
+    const noms = {
+      25: "Pikachu",
+      359: "Absol",
+      345: "Lilia"
+    };
+    const nom = (id) => noms[id] ?? null;
+    poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
+    poserLaReprise(document, ma, decor, nom, connecte);
+  };
   g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte3) => {
     const zone = document.querySelector("#text_editor_textarea");
     if (zone === null) return false;

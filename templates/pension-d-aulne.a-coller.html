@@ -49,10 +49,11 @@
      C'était le vrai défaut — pas le message manquant, mais toute la
      chaîne.
 
-       · `[[WM-ACTION:confier:1]]`, où 1 est la CASE D'ÉQUIPE, de 1 à
-         6. C'est ce que le joueur a cliqué, et c'est la base qui
-         résout quel Pokémon s'y trouve.
-       · `[[WM-ACTION:reprendre]]`, sans argument : c'est le plus
+       · `[[WM-ACTION:confier:<identifiant>]]`, où l'identifiant est
+         celui du Pokémon — la planche l'écrit, personne ne le tape.
+         Depuis la 0120 il peut venir de l'ÉQUIPE OU D'UNE BOÎTE.
+       · `[[WM-ACTION:reprendre:<identifiant>]]`, celui du séjour : le
+         joueur choisit lequel, au lieu du plus ancien.
          ancien séjour en cours du joueur DANS CE SUJET qui est repris.
 
      ── ET CE QU'IL FAUT FAIRE EN BASE ──────────────────────────────
@@ -146,21 +147,25 @@
 
 <p class="wm-annonce__texte">Postez-le ici. <strong>La pension accepte toute seule</strong> : il n'y a personne à attendre, et le Maître du Jeu vous répond juste en dessous pour confirmer. Votre carnet affiche le séjour aussitôt.</p>
 
-<p class="wm-annonce__texte">Remplacez <code>1</code> par la case de votre équipe, de 1 à 6, où se trouve le Pokémon que vous déposez.</p>
+<p class="wm-annonce__texte">Choisissez le Pokémon que vous déposez : il peut venir de votre équipe <strong>ou de vos boîtes</strong>. Le message s'écrit tout seul, vous n'avez plus qu'à l'envoyer.</p>
 
-<div class="codebox"><dl><dt>Code:</dt><dd><code>Lien vers la carte dresseur : réponse ici.
-[[WM-ACTION:confier:1]]</code></dd></dl></div>
+<!--  LA PLANCHE DE DÉPÔT. Elle remplace la codebox où il fallait
+      taper un numéro de case — ce numéro était une case d'ÉQUIPE, et
+      c'est pour ça que les boîtes étaient exclues. -->
+<div data-wm-pension-confier></div>
 </div>
 
 <div class="wm-annonce">
 <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Reprendre</span>Rendez-moi mon Pokémon</h2>
 
-<p class="wm-annonce__texte">Répondez ici quand vous voulez le récupérer. Les niveaux gagnés sont comptés, le tarif prélevé, et il revient <strong>dans votre boîte</strong> — à vous de le remettre dans votre équipe depuis votre carnet de bord.</p>
+<p class="wm-annonce__texte">Les niveaux gagnés sont comptés, le tarif prélevé, et il <strong>retrouve la place d'où il venait</strong> — son équipe ou sa boîte — si elle est encore libre. Sinon, il vous attend dans une boîte.</p>
 
-<p class="wm-annonce__texte">Rien à préciser : c'est le plus ancien séjour en cours que vous avez ici qui est repris.</p>
+<p class="wm-annonce__texte">Un bouton par Pokémon en pension, avec ce qu'il a gagné et ce que la reprise coûte. Vous choisissez lequel.</p>
 
-<div class="codebox"><dl><dt>Code:</dt><dd><code>Lien vers la carte dresseur : réponse ici.
-[[WM-ACTION:reprendre]]</code></dd></dl></div>
+<!--  LES BOUTONS DE REPRISE. Ils remplacent la codebox sans argument,
+      qui reprenait le plus ancien séjour — donc pas forcément celui
+      qu'on voulait, quand on en a deux. -->
+<div data-wm-pension-reprendre></div>
 </div>
 
 <div class="wm-annonce wm-annonce--centre wm-annonce--sable">

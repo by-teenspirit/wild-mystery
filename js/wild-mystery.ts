@@ -53,6 +53,23 @@ import {
   lireLaCarteDesVignettes,
 } from "../src/application/vignette-objet.ts";
 import { monSujet } from "../src/adaptateurs/navigateur/mon-sujet.ts";
+import { avecLeLaissez } from "../src/adaptateurs/navigateur/laissez-utilisable.ts";
+import {
+  CIBLE as CIBLE_DE_LA_PENSION,
+  CIBLE_CONFIER,
+  CIBLE_REPRENDRE,
+  poserLaPlancheDeDepot,
+  poserLaReprise,
+  poserLeTableau,
+} from "../src/adaptateurs/navigateur/module-pension.ts";
+import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
+import {
+  lireLeConfier,
+  lireLeReprendre,
+  lireMaPension,
+  messageDeConfier,
+  messageDeReprendre,
+} from "../src/navigateur/pension-planche.ts";
 import {
   CIBLE as CIBLE_DES_FOSSILES,
   dessinerLesDemandes,
@@ -1124,6 +1141,129 @@ async function poserLesFossiles(): Promise<void> {
   dessinerLesDemandes(document, lus, decor);
 }
 
+/*  ── LA PENSION ───────────────────────────────────────────────────
+
+    « Il faudrait pouvoir mettre les pokémons que l'on veut en pension,
+    que ça vienne de l'équipe ou des boîtes. […] Du coup, pas de
+    formulaire. Et quand on a mis un pokémon en pension, avoir un
+    bouton pour le faire sortir. » — 14 décembre.
+
+    ── LE TABLEAU EXISTAIT, ET PERSONNE NE L'APPELAIT ────────────────
+
+    `module-pension.ts` est écrit depuis le 4 décembre, il a son
+    harnais, et `poserLeTableau` n'était monté QUE par
+    `js/harnais-sommaire.ts` — c'est-à-dire par le banc d'essai. Le
+    paquet du forum ne contenait pas une seule fois le mot « pension ».
+    Le nœud `[data-wm-pension]` de t1028 était donc vide, non pas faute
+    de pensionnaires, mais faute d'être rempli.
+
+    C'est le défaut de la fouille du 3 décembre, par le même bout :
+    « elle fonctionnait, elle ne disait rien ».
+
+    ── LE SUJET VIENT DE L'ADRESSE, PAS D'UNE CONSTANTE ──────────────
+
+    N'importe quel personnage peut ouvrir sa propre pension, dans son
+    propre sujet (0065). Coder 1028 ici ferait marcher celle d'Aulne et
+    aucune autre.  */
+async function poserLaPension(): Promise<void> {
+  const surLeSujet = document.querySelector(CIBLE_DE_LA_PENSION) !== null ||
+    document.querySelector(CIBLE_CONFIER) !== null ||
+    document.querySelector(CIBLE_REPRENDRE) !== null;
+  const p = new URLSearchParams(location.search);
+  const surLaReponse = p.get("mode") === "reply" && p.get("t") !== null;
+  if (!surLeSujet && !surLaReponse) return;
+
+  //  ── LA PAGE DE RÉPONSE : ON ÉCRIT, ET ON PART ───────────────────
+  //
+  //  Le fragment devient le texte du message. `ecrireDansLEditeur`
+  //  attend SCEditor, qui se monte après nous — c'est la leçon du
+  //  8 décembre, et on ne la réapprend pas.
+  if (surLaReponse) {
+    const quoi = lireLeConfier(location.hash) ?? lireLeReprendre(location.hash);
+    if (quoi === null) return;
+    const texte = lireLeConfier(location.hash) !== null
+      ? messageDeConfier(quoi)
+      : messageDeReprendre(quoi);
+    //  LE FRAGMENT PART TOUT DE SUITE : rechargée, la page le rejouerait
+    //  et doublerait le texte.
+    history.replaceState(null, "", location.pathname + location.search);
+    await ecrireDansLEditeur(document, (zone) => {
+      ecrire(zone, texte);
+    });
+    return;
+  }
+
+  const sujet = sujetDeLAdresse(location.pathname);
+  if (sujet === null) return;
+  const config = await configSupabase();
+  if (config === null) return;
+
+  //  LES DEUX LECTURES ENSEMBLE : le tableau est public, la planche
+  //  est la mienne. Les enchaîner ferait attendre la page deux fois.
+  const [liste, mien] = await Promise.all([
+    //  LE TABLEAU EST PUBLIC : `pensionnaires_du_sujet` (0106) est
+    //  ouverte à tous parce que le sujet l'est, et elle ne rend rien
+    //  qu'on n'écrirait pas dans le message à la main.
+    appeler(config, "pensionnaires_du_sujet", { sujetId: sujet }).catch(() => null),
+    //  LA PLANCHE EST LA MIENNE : elle passe par le laissez-passer,
+    //  comme le récapitulatif du sujet.
+    avecLeLaissez(config, "ma_pension", { sujetId: sujet }).catch(() => null),
+  ]);
+
+  const ma = lireMaPension(mien);
+  const rythme = {
+    joursParNiveau: ma.joursParNiveau ?? 10,
+    plafond: ma.plafond ?? 10,
+  };
+  /*  LES SPRITES VIENNENT DU DÉPÔT, en style « forum », comme ceux
+      des messages du Maître du Jeu. Pas de carte de couverture à
+      charger ici : elle pèse plus de cent kilo-octets, et cette page
+      en montre au plus une vingtaine.
+
+      SANS RACINE, PAS D'IMAGE — et la planche tient debout sans,
+      exactement comme la fiche de combat le fait depuis le
+      3 décembre.  */
+  const decor = {
+    spriteDEspece: (especeId: number) =>
+      DEPOT === null || !Number.isInteger(especeId) || especeId <= 0
+        ? null
+        : `${DEPOT}assets/sprites-figes/forum/${especeId}.png`,
+    adresseDeReponse: `/post?t=${sujet}&mode=reply`,
+  };
+
+  poserLeTableau(
+    document,
+    liste === null ? null : pensionnairesDepuis(liste),
+    rythme,
+    decor,
+  );
+  //  CONNECTÉ OU NON : `ma_pension` rend des listes vides sans
+  //  laissez-passer, et c'est indistinguable d'un joueur sans pokémon.
+  //  On le sait par la lecture elle-même, pas par les listes.
+  const connecte = mien !== null;
+  /*  LE NOM DE L'ESPÈCE vient de `data/especes.json`, le même fichier
+      que le carnet. Il n'est chargé QUE si la planche a quelque chose
+      à nommer : sur un sujet de pension sans personne, c'est une
+      requête de moins.  */
+  let noms: Record<string, string> | null = null;
+  if (RACINE !== null && (ma.aConfier.length > 0 || ma.sejours.length > 0)) {
+    const lu = await fetch(`${RACINE}especes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    const brut = (lu as { especes?: unknown } | null)?.especes;
+    if (Array.isArray(brut)) {
+      noms = {};
+      for (const e of brut) {
+        if (Array.isArray(e) && e.length >= 2) noms[String(e[0])] = String(e[1]);
+      }
+    }
+  }
+  const nomDEspece = (especeId: number): string | null => noms?.[String(especeId)] ?? null;
+
+  poserLaPlancheDeDepot(document, ma, decor, nomDEspece, connecte);
+  poserLaReprise(document, ma, decor, nomDEspece, connecte);
+}
+
 async function poserLesTerritoires(): Promise<void> {
   if (RACINE === null) return;
   if (!estLIndex(location.pathname)) return;
@@ -1656,6 +1796,11 @@ desQueLeCorpsEstLa(() => {
   //  dernier, et sans attendre : une bulle survolée dans la première
   //  seconde s'affiche courte et se complète ensuite.
   poserLesFaitsDInfobulle();
+
+  //  LA PENSION : le tableau des pensionnaires, la planche de dépôt et
+  //  les boutons de reprise. Elle ne fait rien hors d'un sujet de
+  //  pension — ses trois cibles n'y existent pas.
+  poserLaPension().catch(() => {});
 
   //  L'accueil en dernier : il remplace un bloc déjà lisible, donc rien
   //  ne presse, et il ne doit pas retarder la barre.

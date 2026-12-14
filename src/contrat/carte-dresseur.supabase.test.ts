@@ -402,6 +402,17 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  travail au premier passage suivant.
     "infobulles",
     "joueur_courant",
+    //  `ma_pension` (0120) : « ma » est la garantie, comme pour
+    //  `mon_sujet` et `mon_combat`. Elle part de `joueur_courant()` et
+    //  d'aucun identifiant passé — un invité n'a pas de session, et
+    //  reçoit deux listes vides plutôt qu'une erreur.
+    //
+    //  POURQUOI OUVERTE À `anon` ET PAS SEULEMENT À `authenticated` :
+    //  le laissez-passer du carnet voyage dans l'en-tête, pas dans un
+    //  rôle. La page du sujet appelle avec la clé publiable, comme
+    //  `mon_sujet` depuis la 0054 ; c'est le jeton qui dit qui on est,
+    //  et sans jeton elle ne dit rien de personne.
+    "ma_pension",
     "medailles_du_joueur",
     "mes_joueurs",
     "mon_combat",
