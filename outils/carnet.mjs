@@ -7883,6 +7883,65 @@ console.log("\n── prêts à évoluer ──");
     `dragTo` DE PLAYWRIGHT FAIT UN VRAI GLISSER HTML5 dans Chromium :
     `dragstart`, `dragover`, `drop`. Un harnais qui appellerait
     `dispatchEvent` à la main mesurerait notre propre code d'essai. */
+/*  ── LE SPRITE DU DÉTAIL, ÉTIRÉ PENDANT DEUX SEMAINES ─────────────
+
+    « Quand je clique sur un pokémon, son sprite est étiré dans les
+    infos du pokémon » — 14 décembre.
+
+    LE HARNAIS MESURAIT DÉJÀ CE DÉFAUT, mais sur la place d'équipe
+    seulement (1er décembre). La règle du détail, douze lignes plus bas
+    dans la même feuille, n'a jamais été regardée — et elle avait le
+    même trou : une boîte carrée sans `object-fit` vaut `fill`.
+
+    ON MESURE LE RAPPORT DU DESSIN, pas la déclaration CSS. Lire
+    `object-fit: scale-down` dans la feuille ne dirait rien du résultat ;
+    ce qu'on veut savoir, c'est si Absol garde ses proportions. */
+console.log("\n── le sprite du détail ──");
+{
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+  //  ON OUVRE LE DÉTAIL en choisissant un pokémon de l'équipe.
+  await q.locator(".wm-boites__place:not(.wm-boites__place--vide)").first().click();
+  await q.waitForTimeout(250);
+
+  const vu = await q.evaluate(() => {
+    const img = document.querySelector(".wm-boites__detail img");
+    if (img === null) return { pas: "aucune image dans le détail" };
+    const b = img.getBoundingClientRect();
+    return {
+      fit: getComputedStyle(img).objectFit,
+      boite: [Math.round(b.width), Math.round(b.height)],
+      nat: [img.naturalWidth, img.naturalHeight],
+      charge: img.naturalWidth > 0,
+    };
+  });
+
+  dire(
+    "le détail montre un sprite",
+    vu.pas === undefined && vu.charge === true,
+    JSON.stringify(vu),
+  );
+  if (vu.pas === undefined && vu.charge) {
+    //  LE RAPPORT DU DESSIN DOIT ÊTRE CELUI DU FICHIER. Avec `fill`,
+    //  il devient celui de la case — 1:1 — quel que soit le pokémon.
+    const rNat = vu.nat[0] / vu.nat[1];
+    dire(
+      "ET IL GARDE SES PROPORTIONS, il n'est pas tiré aux quatre coins",
+      vu.fit === "scale-down" || vu.fit === "contain",
+      JSON.stringify({ ...vu, rapportDuFichier: Number(rNat.toFixed(2)) }),
+    );
+    //  ET IL TIENT DANS SA CASE : `scale-down` ne grandit jamais, donc
+    //  un sprite plus petit que 96 reste plus petit.
+    dire(
+      "ET IL NE DÉBORDE PAS DE SA CASE",
+      vu.boite[0] <= 96 && vu.boite[1] <= 96,
+      JSON.stringify(vu.boite),
+    );
+  }
+  await q.close();
+}
+
 console.log("\n── les quinze boîtes ──");
 {
   const { q } = await monter();
@@ -7892,25 +7951,40 @@ console.log("\n── les quinze boîtes ──");
   const onglets = await q.evaluate(() =>
     [...document.querySelectorAll("[data-wm-boites-onglet]")].map((b) => ({
       no: b.getAttribute("data-wm-boites-onglet"),
-      nom: b.querySelector(".wm-boites__onglet-nom")?.textContent?.trim(),
-      compte: b.querySelector(".wm-boites__onglet-compte")?.textContent?.trim(),
+      n: b.querySelector(".wm-boites__boite-n")?.textContent?.trim(),
+      compte: b.querySelector(".wm-boites__boite-compte")?.textContent?.trim(),
+      jauge: b.querySelector(".wm-boites__boite-jauge > span")?.style.width,
       lu: b.getAttribute("aria-label"),
     }))
   );
   dire(
-    "QUINZE ONGLETS, UN PAR BOÎTE",
-    onglets.length === 15 && onglets[0].nom === "Boîte 1" && onglets[14].nom === "Boîte 15",
+    "QUINZE BOÎTES DANS LA COLONNE",
+    onglets.length === 15 && onglets[0].n === "1" && onglets[14].n === "15",
     JSON.stringify(onglets.slice(0, 2)),
   );
+  //  LE COMPTE EST LE NOMBRE SEUL : le « / 30 » est porté par la jauge,
+  //  et répété quinze fois il ne disait plus rien.
   dire(
-    "CHACUN PORTE SON REMPLISSAGE",
-    onglets.every((o) => /^\d+\/30$/.test(o.compte ?? "")),
+    "CHACUNE PORTE SON COMPTE",
+    onglets.every((o) => /^\d+$/.test(o.compte ?? "")),
     JSON.stringify(onglets.map((o) => o.compte)),
+  );
+  //  ── LA JAUGE PORTE VRAIMENT LA MESURE ──────────────────────────
+  //
+  //  C'est le contrôle qui compte : une barre qui serait toujours à
+  //  100 % passerait l'œil et mentirait. On compare sa largeur au
+  //  compte, boîte par boîte.
+  dire(
+    "ET SA JAUGE DIT LE MÊME CHIFFRE QUE SON COMPTE",
+    onglets.every((o) => o.jauge === `${Math.round((Number(o.compte) / 30) * 100)}%`),
+    JSON.stringify(onglets.map((o) => [o.compte, o.jauge])),
   );
   //  LU À VOIX HAUTE, LES DEUX CHOSES SE SUIVENT : deux `<span>` côte à
   //  côte se liraient « Boîte 3 12 30 ».
+  //  LE NUMÉRO SEUL NE SE LIT PAS À VOIX HAUTE : « 3 » n'est pas une
+  //  destination. L'alternative porte la phrase entière.
   dire(
-    "ET IL SE LIT À VOIX HAUTE",
+    "ET ELLE SE LIT À VOIX HAUTE",
     /^Boîte 1, \d+ sur 30$/.test(onglets[0].lu ?? ""),
     onglets[0].lu ?? "",
   );

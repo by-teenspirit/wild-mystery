@@ -1913,11 +1913,6 @@
             <div class="wm-carnet__bloc">
               <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
                 <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
-                <!--  LES ONGLETS SE DESSINENT EN JS depuis le 14 décembre :
-                      ils étaient trois, écrits ici, et la base en donne
-                      quinze. Chacun porte son remplissage. -->
-                <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte"
-                  data-wm-boites-onglets></div>
               </div>
               <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
               <!--  L'ACCUSÉ DE RANGEMENT. `aria-live` pour qu'il s'entende
@@ -1926,6 +1921,12 @@
               <p class="wm-boites__mot" data-wm-boites-mot aria-live="polite"></p>
 
               <div class="wm-boites__plan">
+                <!--  LA COLONNE DES BOÎTES, À GAUCHE DE LA GRILLE, comme
+                      dans un vrai PC. Elle se dessine en JS : quinze
+                      lignes écrites à la main seraient quinze vérités à
+                      tenir d'accord avec la base. -->
+                <div class="wm-boites__colonne" role="group" aria-label="Quelle boîte"
+                  data-wm-boites-onglets></div>
                 <ul class="wm-boites__grille" data-wm-boites-grille></ul>
                 <aside class="wm-boites__detail" data-wm-boites-detail
                   aria-live="polite"></aside>

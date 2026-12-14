@@ -3019,56 +3019,136 @@
 
 /* ── la grille et le détail ──────────────────────────────────────── */
 
-/*  ── QUINZE ONGLETS, PAS TROIS (14 décembre) ──────────────────────
+/*  ── LA COLONNE DES BOÎTES (14 décembre) ──────────────────────────
 
     « Fait une quinzaine de boîtes aussi + le taux de remplissage de
-    chaque boîte. »
+    chaque boîte », puis « je suis pas très fan de l'affichage des
+    onglets des boîtes ».
 
-    Ils tenaient sur une ligne à trois. À quinze, ils passent à la
-    ligne — `wrap` — et chacun porte son compte. Sans le retour, la
-    rangée d'onglets poussait la carte plus large que le carnet. */
-#modernbb .wm-boites__onglets {
+    PREMIÈRE VERSION : quinze pastilles rondes portant « Boîte N » et
+    « 12/30 », sur deux lignes. Le mot « Boîte » quinze fois pour dire
+    ce que le numéro dit déjà, et une rangée qui mangeait la hauteur du
+    bloc avant même la grille.
+
+    CELLE-CI EST LA DISPOSITION D'UN VRAI PC : la liste à gauche, la
+    grille à côté. Les quinze se lisent d'un coup d'œil, et les jauges
+    se comparent verticalement — c'est précisément le geste qu'on vient
+    faire, chercher où il reste de la place. */
+#modernbb .wm-boites__colonne {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-/*  LE NOM ET LE COMPTE, L'UN SOUS L'AUTRE. Côte à côte, l'onglet
-    devient large et quinze onglets prennent quatre lignes. */
-#modernbb .wm-boites__onglet {
-  display: inline-flex;
+  flex: 0 0 auto;
   flex-direction: column;
+  gap: 2px;
+  width: 132px;
+}
+
+#modernbb .wm-boites__boite {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 5px 7px;
+  gap: 7px;
   align-items: center;
-  gap: 1px;
-  line-height: 1.25;
+  grid-template-columns: 18px 1fr 20px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
 }
 
-/*  LE COMPTE EST L'INFORMATION DE SECOND RANG : on lit « Boîte 7 »,
-    puis « 12/30 ». `tabular-nums` pour que les chiffres s'alignent
-    d'un onglet à l'autre — c'est une colonne qu'on parcourt du regard
-    pour trouver où il reste de la place. */
-#modernbb .wm-boites__onglet-compte {
-  /*  `--wm-taille-legende`, PAS UN JETON INVENTÉ. J'avais écrit
-      `--wm-taille-mini`, qui n'existe pas : le repli devient alors la
-      seule valeur qui s'applique, et le thème ne peut plus rien
-      changer. C'est la deuxième fois cette semaine — la première était
-      `--wm-filet-doux` — et c'est le garde-fou n° 15 qui l'a dit les
-      deux fois. */
-  font-size: var(--wm-taille-legende, 10.5px);
+#modernbb .wm-boites__boite:hover {
+  background: var(--wm-fond-surface-haute);
+}
+
+/*  LE NUMÉRO EN CHIFFRES TABULAIRES : sur quinze lignes empilées, un
+    « 1 » et un « 11 » doivent commencer au même pixel. */
+#modernbb .wm-boites__boite-n {
+  font-weight: var(--wm-graisse-gras, 700);
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
 }
 
-/*  UNE BOÎTE PLEINE SE VOIT SANS QU'ON LA LISE. Pas une couleur
-    seule : l'onglet garde son compte écrit, « 30/30 », qui dit la même
-    chose à qui ne distingue pas la teinte. */
-#modernbb .wm-boites__onglet--pleine {
-  border-color: var(--wm-accent-terre, #8b4725);
+#modernbb .wm-boites__boite-jauge {
+  height: 4px;
+  overflow: hidden;
+  background: var(--wm-fond-douce);
+  border-radius: 999px;
 }
 
-#modernbb .wm-boites__onglet--pleine .wm-boites__onglet-compte {
-  color: var(--wm-accent-terre, #8b4725);
-  opacity: 1;
+#modernbb .wm-boites__boite-jauge > span {
+  display: block;
+  height: 100%;
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-boites__boite-compte {
+  color: var(--wm-texte-doux);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/*  LA BOÎTE OUVERTE EST PLEINE, pas soulignée : c'est la seule ligne
+    de la colonne qu'on doit retrouver sans la chercher. */
+#modernbb .wm-boites__boite[aria-pressed="true"] {
+  color: var(--wm-texte-inverse);
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-boites__boite[aria-pressed="true"] .wm-boites__boite-compte {
+  color: var(--wm-texte-inverse);
+}
+
+#modernbb .wm-boites__boite[aria-pressed="true"] .wm-boites__boite-jauge {
+  background: rgb(255 255 255 / 30%);
+}
+
+#modernbb .wm-boites__boite[aria-pressed="true"] .wm-boites__boite-jauge > span {
+  background: var(--wm-texte-inverse);
+}
+
+/*  UNE BOÎTE PLEINE SE VOIT SANS QU'ON LA LISE — et son compte reste
+    écrit, « 30 », qui dit la même chose à qui ne distingue pas la
+    teinte. */
+#modernbb .wm-boites__boite--pleine .wm-boites__boite-jauge > span {
+  background: var(--wm-accent-terre, #8b4725);
+}
+
+/*  AU TÉLÉPHONE, LA COLONNE DEVIENT UNE RANGÉE QUI DÉFILE.
+
+    Quinze lignes empilées au-dessus de la grille, c'est un écran
+    entier de navigation avant d'atteindre ce qu'on vient voir. En
+    rangée, elles se parcourent du pouce, et `scroll-snap` cale chaque
+    boîte sous le doigt. */
+@media (max-width: 760px) {
+  #modernbb .wm-boites__colonne {
+    width: 100%;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x proximity;
+  }
+
+  #modernbb .wm-boites__boite {
+    width: auto;
+    flex: 0 0 auto;
+    grid-template-columns: auto;
+    justify-items: center;
+    gap: 3px;
+    padding: 6px 9px;
+    scroll-snap-align: start;
+  }
+
+  #modernbb .wm-boites__boite-jauge {
+    width: 24px;
+  }
+
+  #modernbb .wm-boites__boite-compte {
+    text-align: center;
+  }
 }
 
 /*  ── LE GLISSER-DÉPOSER ───────────────────────────────────────────
@@ -3168,10 +3248,32 @@
   border-radius: var(--wm-rayon-md, 8px);
 }
 
+/*  LE SPRITE DU DÉTAIL NE S'ÉTIRE PAS.
+
+    « Quand je clique sur un pokémon, son sprite est étiré dans les
+    infos du pokémon » — 14 décembre.
+
+    C'EST EXACTEMENT LE DÉFAUT DU 1er DÉCEMBRE, à douze lignes d'ici :
+    une boîte carrée déclarée en `width`/`height` sans `object-fit`
+    vaut `fill`, donc le dessin est tiré aux quatre coins de la case.
+    Absol fait 59 × 92 ; dans un carré de 96, il est élargi de 59 à 96
+    et écrasé de 92 à 96.
+
+    `scale-down` ET `object-position: bottom`, comme la place
+    d'équipe : un pokémon se tient sur ses pattes, pas au milieu d'un
+    carré. La règle d'à côté avait été corrigée ; celle-ci est restée,
+    parce que personne n'avait ouvert le détail depuis.
+
+    PAS DE `padding` ICI : la place d'équipe en a un pour que le dessin
+    respire dans une case de 56 px ; à 96 px dans un panneau qui a déjà
+    son propre rembourrage, il ne ferait que rapetisser le sprite. */
 #modernbb .wm-boites__detail img {
+  box-sizing: border-box;
   width: 96px;
   height: 96px;
   image-rendering: pixelated;
+  object-fit: scale-down;
+  object-position: bottom;
 }
 
 #modernbb .wm-boites__detail-nom {

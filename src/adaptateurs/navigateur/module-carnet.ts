@@ -1561,14 +1561,35 @@ export function poserMesBoites(
     if (porteOnglets !== null) {
       porteOnglets.textContent = "";
       for (const boite of remplissage) {
-        const b = el(doc, "button", "wm-boites__onglet");
+        const b = el(doc, "button", "wm-boites__boite");
         b.type = "button";
         b.setAttribute("data-wm-boites-onglet", String(boite.numero));
         b.setAttribute("aria-pressed", boite.numero === boiteOuverte ? "true" : "false");
-        if (boite.pleine) b.classList.add("wm-boites__onglet--pleine");
+        if (boite.pleine) b.classList.add("wm-boites__boite--pleine");
+        /*  ── TROIS MORCEAUX : LE NUMÉRO, LA JAUGE, LE COMPTE ───────
+
+            Première version : quinze pastilles rondes portant « Boîte
+            N » et « 12/30 ». « Je suis pas très fan de l'affichage des
+            onglets des boîtes » — 14 décembre, et elle avait raison :
+            le mot « Boîte » quinze fois, sur deux lignes de pastilles,
+            pour dire ce que le numéro dit déjà.
+
+            LA JAUGE PORTE LE REMPLISSAGE, le chiffre le confirme. Une
+            barre se compare d'un coup d'œil sur quinze lignes — c'est
+            exactement ce qu'on vient chercher : où reste-t-il de la
+            place. Le chiffre reste écrit pour qui ne lit pas les
+            barres.  */
+        const jauge = el(doc, "span", "wm-boites__boite-jauge");
+        const dedans = el(doc, "span");
+        //  LE SEUL STYLE EN LIGNE DU CARNET, et il porte une mesure,
+        //  pas une décision d'apparence : la largeur EST la donnée.
+        dedans.style.width = `${Math.round((boite.pris / boite.places) * 100)}%`;
+        jauge.append(dedans);
+        jauge.setAttribute("aria-hidden", "true");
         b.append(
-          el(doc, "span", "wm-boites__onglet-nom", `Boîte ${boite.numero}`),
-          el(doc, "span", "wm-boites__onglet-compte", `${boite.pris}/${boite.places}`),
+          el(doc, "span", "wm-boites__boite-n", String(boite.numero)),
+          jauge,
+          el(doc, "span", "wm-boites__boite-compte", String(boite.pris)),
         );
         //  LE NOM LU À VOIX HAUTE DIT LES DEUX CHOSES : « Boîte 3, 12
         //  sur 30 ». Deux `<span>` côte à côte se liraient « Boîte 3
