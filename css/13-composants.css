@@ -1598,7 +1598,16 @@
 }
 
 #modernbb .wm-infobulle__talent {
-  color: var(--wm-infobulle-doux, #d8cabd);
+  /*  ÉCLAIRCI LE 14 DÉCEMBRE, de #d8cabd à #ece3da. L'ancien donnait
+      3,87 de contraste sur le fond de la bulle — sous les 4,5 qu'on
+      demande partout ailleurs. Mesuré par `outils/retour-du-labo.mjs`,
+      pas vu par le job « Contraste des pages » : il mesure des pages,
+      et cette ligne n'existe que dans une bulle, au survol.
+
+      LE JETON EST PARTAGÉ, donc toutes les bulles du projet y gagnent
+      — la rencontre, le combat, la carte de dresseur. Le nouveau tient
+      aussi sur le fond obscur (7,98). */
+  color: var(--wm-infobulle-doux, #ece3da);
   font-size: var(--wm-taille-legende, 10.5px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
@@ -3232,6 +3241,225 @@
   height: 64px;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+/*  ══════════════════════════════════════════════════════════════════
+    LE RETOUR DU LABORATOIRE, 14 DÉCEMBRE
+    ══════════════════════════════════════════════════════════════════
+
+    « Améliore visuellement, affiche le pokémon en question, fais une
+    card comme d'habitude » — sur /t99#15814.
+
+    C'était le dernier message du Maître du Jeu à sortir en paragraphes
+    nus, pendant que la rencontre, le combat, la fouille et la pension
+    avaient tous leur encadré. Le joueur ouvrait son sujet et voyait
+    quatre cartes et une ligne de texte.
+
+    ── POURQUOI LE MÊME FOND QUE LA RENCONTRE ─────────────────────────
+
+    La fouille a pris `--wm-fond-douce` le 11 décembre pour ne pas
+    ressembler à la rencontre, et l'argument était : deux réponses du
+    Maître du Jeu DANS LE MÊME SUJET doivent se distinguer en remontant
+    le fil.
+
+    Ici cet argument ne s'applique pas. Le laboratoire vit dans t99, un
+    sujet dédié : il n'y a ni rencontre ni fouille dedans, et tous les
+    messages du Maître du Jeu y sont des retours de laboratoire. Rien à
+    distinguer.
+
+    ET IL Y A UNE RAISON DE PRENDRE CELUI-LÀ plutôt qu'un autre : le
+    cadre du laboratoire côté joueur — `.wm-reveil`, celui où il clique
+    pour composer son panier — est passé à `--wm-fond-terre` ce matin.
+    La demande et la réponse portent donc le même fond dans le même
+    sujet, ce qui est exact : c'est une conversation avec le même
+    laboratoire.
+
+    PAS DE JETON INVENTÉ. `--wm-fond-surface-haute` aurait été le
+    troisième fond disponible, mais il n'est qu'à cinq points de
+    `--wm-fond-surface` : sur un cadre, ça ne fait pas un fond, ça fait
+    un doute. C'est exactement ce qu'on a corrigé sur `.wm-reveil` ce
+    matin. */
+#modernbb .wm-combat--laboratoire {
+  border-color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+/*  LE SURTITRE PREND L'ACCENT, comme dans la rencontre et pour la même
+    raison : sur le fond terre, le pâle devient illisible. */
+#modernbb .wm-combat--laboratoire .wm-combat__surtitre {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+/*  UN RÉVEIL : LE SPRITE, PUIS CE QU'ON EN DIT.
+
+    En ligne et pas en colonne — le sprite illustre les deux phrases
+    posées à côté, et il a la hauteur de leur bloc. C'est la différence
+    avec la vignette de la fouille, qui est seule sur sa ligne parce
+    qu'une image de 64 px à côté de deux lignes de texte laisse un trou
+    sous elle. Ici l'image fait 96 et le texte deux lignes : les deux
+    hauteurs se répondent.
+
+    `flex: none` SUR LE SPRITE ET `min-width: 0` SUR LE TEXTE : sans le
+    second, un nom d'espèce long pousse la carte plus large que le
+    message et le sujet se met à défiler de côté. */
+#modernbb .wm-labo__reveil {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-14, 14px);
+}
+
+/*  UN FILET ENTRE DEUX RÉVEILS, et seulement entre : un panier de cinq
+    fossiles rend cinq blocs dans un seul message, et sans séparation on
+    lit dix phrases d'affilée sans savoir laquelle va avec laquelle.
+
+    EN HAUT, JAMAIS À GAUCHE. */
+#modernbb .wm-labo__reveil + .wm-labo__reveil {
+  padding-top: var(--wm-espace-12, 12px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LA VIGNETTE PORTE LE SPRITE ET SA BULLE.
+
+    ELLE N'EST PAS LE REPÈRE DE LA BULLE, et c'est une correction : une
+    bulle centrée sur une vignette de 96 px collée au bord gauche du
+    message sortait de douze pixels à gauche de la page — mesuré par le
+    harnais, pas deviné. Le repère est le BLOC, qui fait toute la
+    largeur du message ; la bulle s'y aligne à gauche et ne peut plus
+    déborder. La vignette garde l'ouverture au survol et au clavier. */
+#modernbb .wm-labo__vignette {
+  display: inline-flex;
+  flex: none;
+}
+
+/*  Une case focalisable doit le dire. Le contour du système est gardé
+    tel quel : le redessiner, c'est risquer de le rendre invisible sur
+    un des deux thèmes. */
+#modernbb .wm-labo__vignette:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  ── LA BULLE DU POKÉMON RÉVEILLÉ, 14 DÉCEMBRE ─────────────────────
+
+    « Tu peux mettre une infobulle au pokémon qu'on récupère ? »
+
+    ELLE S'OUVRE AU SURVOL ET AU CLAVIER, SANS JAVASCRIPT : un message
+    est du HTML posé dans un sujet, personne ne vient l'animer après
+    coup. `:focus-within` fait le travail de `:hover` pour qui tabule.
+
+    `visibility` EN PLUS DE `opacity` : une bulle à `opacity: 0` reste
+    là et capte le survol. C'est la leçon de `.wm-combat__camp`, et on
+    la reprend au lieu de la réapprendre. */
+#modernbb .wm-labo__vignette .wm-infobulle {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(100% + var(--wm-espace-8, 8px));
+  left: 0;
+  max-width: 100%;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 20px rgb(46 32 24 / 18%);
+  visibility: hidden;
+  transition: opacity 120ms ease-out, visibility 0s linear 120ms;
+}
+
+#modernbb .wm-labo__vignette:hover .wm-infobulle,
+#modernbb .wm-labo__vignette:focus-within .wm-infobulle {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 120ms ease-out;
+}
+
+/*  `width` ET `height` SONT AUSSI DANS LA BALISE : ModernBB pose
+    `height: auto` sur les images d'un message, et sans dimensions
+    déclarées le texte saute quand l'image arrive. */
+#modernbb .wm-labo__sprite {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+#modernbb .wm-labo__dit {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+
+/*  LA PREMIÈRE PHRASE PORTE L'INFORMATION — le fossile, l'espèce, le
+    niveau, les traits. Elle se lit comme le titre d'un encadré, sans en
+    être un : c'est une phrase, et elle finit par un point. */
+#modernbb .wm-labo__quoi {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.45;
+}
+
+/*  LA SECONDE DIT OÙ LE POKÉMON EST ALLÉ. Information de second rang :
+    on la lit une fois, et on y revient rarement. */
+#modernbb .wm-labo__suite {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.5;
+}
+
+/*  UN REFUS N'A PAS DE SPRITE : rien n'a été réveillé. Il garde donc le
+    même empilement de phrases, sans la colonne de gauche. */
+#modernbb .wm-labo__refus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+
+/*  LE CODE, HORS DE L'ENCADRÉ ET EN PETIT. Il est là pour être recopié
+    quand un joueur conteste, pas pour être lu à chaque passage.
+
+    `tabular-nums` PARCE QU'UN CODE SE COMPARE CARACTÈRE PAR CARACTÈRE
+    avec celui qu'on a sous les yeux. */
+#modernbb .wm-labo__code {
+  margin: var(--wm-espace-8, 8px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+}
+
+/*  AU TÉLÉPHONE, LE BLOC S'EMPILE.
+
+    Le sprite réduit à 72 px ne suffisait pas : mesuré à 320 px, il
+    restait 146 px au texte, soit six lignes pour une phrase qui nomme
+    un fossile, une espèce, un niveau et un sexe. C'est le harnais qui
+    l'a dit, et la réparation n'était pas d'abaisser le seuil du
+    harnais.
+
+    EN COLONNE, LE TEXTE REPREND TOUTE LA LARGEUR — 228 px au lieu de
+    146. Le sprite passe au-dessus, centré : il ressemble alors à la
+    vignette de la fouille, et c'est très bien, c'est la disposition qui
+    marche quand il n'y a pas la place de mettre deux choses côte à
+    côte. */
+@media (max-width: 420px) {
+  #modernbb .wm-labo__reveil {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-labo__sprite {
+    width: 72px;
+    height: 72px;
+  }
+
+  /*  C'EST LA VIGNETTE QUI SE CENTRE, pas le sprite : elle porte la
+      bulle, et un sprite centré dans une vignette alignée à gauche
+      ferait s'ouvrir la bulle de travers. */
+  #modernbb .wm-labo__vignette {
+    align-self: center;
+  }
 }
 
 /*  LE SURTITRE, COMME LES TITRES DE BLOC DE LA CARTE DE DRESSEUR :

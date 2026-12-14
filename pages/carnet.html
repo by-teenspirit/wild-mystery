@@ -1913,16 +1913,17 @@
             <div class="wm-carnet__bloc">
               <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
                 <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
-                <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte">
-                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="1"
-                    aria-pressed="true">Boîte 1</button>
-                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="2"
-                    aria-pressed="false">Boîte 2</button>
-                  <button type="button" class="wm-boites__onglet" data-wm-boites-onglet="3"
-                    aria-pressed="false">Boîte 3</button>
-                </div>
+                <!--  LES ONGLETS SE DESSINENT EN JS depuis le 14 décembre :
+                      ils étaient trois, écrits ici, et la base en donne
+                      quinze. Chacun porte son remplissage. -->
+                <div class="wm-boites__onglets" role="group" aria-label="Quelle boîte"
+                  data-wm-boites-onglets></div>
               </div>
               <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
+              <!--  L'ACCUSÉ DE RANGEMENT. `aria-live` pour qu'il s'entende
+                    sans déplacer le focus — un glisser-déposer ne doit
+                    jamais voler le focus en cours de geste. -->
+              <p class="wm-boites__mot" data-wm-boites-mot aria-live="polite"></p>
 
               <div class="wm-boites__plan">
                 <ul class="wm-boites__grille" data-wm-boites-grille></ul>

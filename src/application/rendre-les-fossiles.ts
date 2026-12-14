@@ -85,6 +85,12 @@ import {
   blocDeResurrection,
   redigerLeBilanDuLaboratoire,
 } from "./resurrection.ts";
+import {
+  blocMontre,
+  blocRefuseMontre,
+  redigerLeMessageDuLaboratoire,
+} from "./message-de-laboratoire.ts";
+import { annoncer } from "./annonce.ts";
 import type {
   AnalyseAAnnoncer,
   Fossiles,
@@ -147,6 +153,21 @@ export class RendreLesFossiles {
         s'en soucient pas n'ont donc rien à monter. */
     private readonly combien = 10,
     private readonly traits: TraitsDesEspeces | null = null,
+    /*  LA RACINE DU DÉPÔT, pour l'adresse des sprites — celle que la
+        tâche tient de `WM_RACINE_DONNEES`, comme la rencontre.
+
+        ELLE ARRIVE EN DERNIER, APRÈS `traits`, et c'est une règle
+        qu'on a payée : le 14 décembre, le même paramètre glissé avant
+        `combien` dans `PosterLesFouilles` a décalé tous les appels
+        existants et sorti un `TS2345`. Un paramètre facultatif se
+        pose à la fin.
+
+        SANS ELLE, LE MESSAGE SORT EN TEXTE PUR — exactement ce qui
+        était posté jusqu'au 14 décembre. Les essais et les harnais qui
+        ne se soucient pas de la mise en forme n'ont donc rien à
+        monter, et c'est ce qui rend la bascule mesurable : les deux
+        formes se comparent dans la même suite. */
+    private readonly racine: string | null = null,
   ) {}
 
   async executer(): Promise<PassageDeLaboratoire> {
@@ -199,20 +220,41 @@ export class RendreLesFossiles {
       //
       //  Dans cet ordre parce qu'un groupe s'annonce entier : il faut
       //  les avoir tous avant d'écrire une ligne.
-      const blocs: (readonly string[])[] = [];
-      const faits: { analyse: AnalyseAAnnoncer; verdict: VerdictDeFossile }[] = [];
+      //  ── UNE SEULE LISTE, ET LE CORPS SE COMPOSE À LA FIN ──────────
+      //
+      //  Il y avait ici deux tableaux poussés en parallèle — les blocs
+      //  de texte et les verdicts —, et rien n'obligeait le second à
+      //  suivre le premier. Depuis qu'il existe deux mises en forme,
+      //  ce parallélisme serait devenu trois tableaux à tenir
+      //  d'accord. Les verdicts suffisent : le corps se rédige une
+      //  fois qu'on les a tous, ce qui était déjà la règle du groupe.
+      const faits: {
+        analyse: AnalyseAAnnoncer;
+        verdict: VerdictDeFossile;
+        /*  LE TALENT TIRÉ, pour l'infobulle (14 décembre). On le garde
+            ICI parce que le tirage se fait dans cette boucle et que le
+            verdict ne le rend pas : la base reçoit `talentId`, l'écrit
+            dans le pokémon, et n'en reparle pas. Le reprendre dans la
+            base demanderait une migration pour une ligne de bulle. */
+        talentId: number;
+      }[] = [];
       let incomplet = false;
 
       for (const analyse of groupe) {
         const { analyseId } = analyse;
         let verdict;
+        //  LE TIRAGE EST DÉCLARÉ HORS DU `try` parce qu'on le relit
+        //  plus bas : son `talentId` part dans l'infobulle, et le
+        //  verdict ne le rend pas. Dans le `try`, il mourait avec le
+        //  bloc.
+        let reveil;
         try {
           //  LE TIRAGE EST FAIT ICI, AVANT L'APPEL, et pas en SQL : même
           //  règle qu'à la capture depuis la 0086. L'espèce vient de la
           //  file (0105) parce que le sexe se tire sur SON taux de
           //  genre ; quand elle manque, c'est le cas `impossible` et il
           //  n'y a rien à tirer.
-          const reveil = analyse.especeId === null
+          reveil = analyse.especeId === null
             ? undefined
             : reveiller(analyseId, lesTraits === null ? null : lesTraits(analyse.especeId));
           verdict = await this.fossiles.rendre(analyseId, reveil);
@@ -238,31 +280,15 @@ export class RendreLesFossiles {
           continue;
         }
 
-        blocs.push(
-          verdict.etat === "rendue"
-            ? blocDeResurrection({
-              pseudo,
-              fossile: analyse.fossile,
-              //  TOUT CE QUE LE MESSAGE DIT VIENT DU VERDICT. Voir
-              //  l'en-tête de `resurrection.ts` : une constante de notre
-              //  côté a annoncé un niveau 15 sur un pokémon de niveau 5.
-              espece: verdict.espece,
-              niveau: verdict.niveau,
-              sexe: verdict.sexe,
-              chromatique: verdict.chromatique,
-              ou: verdict.ou,
-            })
-            : blocDeRefus(analyse.fossile, verdict.detail),
-        );
-        faits.push({ analyse, verdict });
+        faits.push({ analyse, verdict, talentId: reveil?.talentId ?? 0 });
       }
 
       //  UN GROUPE INCOMPLET N'EST PAS ANNONCÉ. Le passage suivant le
       //  reprendra en entier, et les verdicts déjà rendus seront rejoués
       //  à l'identique.
-      if (incomplet || blocs.length === 0) continue;
+      if (incomplet || faits.length === 0) continue;
 
-      const corps = redigerLeBilanDuLaboratoire(pseudo, blocs, code);
+      const corps = await this.corps(pseudo, faits, code);
 
       try {
         //  SI C'EST `annoncee` QUI ÉCHOUE, le message est parti et les
@@ -306,5 +332,104 @@ export class RendreLesFossiles {
 
     await this.journal.noter(TACHE, rendus.length + refuses.length, erreurs);
     return { rendus, refuses, bloquees, erreurs };
+  }
+
+  /*  ── LE CORPS DU MESSAGE, DANS L'UNE OU L'AUTRE FORME ────────────
+
+      « Améliore visuellement, affiche le pokémon en question, fais une
+      card comme d'habitude » — 14 décembre.
+
+      LES DEUX FORMES DISENT LES MÊMES PHRASES. `resurrection.ts` les
+      porte, `message-de-laboratoire.ts` ne fait que les disposer, et
+      `message-de-laboratoire.test.ts` le vérifie en les lui
+      redemandant plutôt qu'en les recopiant. Ce qui change ici est
+      l'habillage, jamais le texte.
+
+      POURQUOI LA FORME NUE SURVIT : sans racine, il n'y a pas
+      d'adresse de sprite, et une carte sans image n'est plus une
+      carte. C'est aussi ce qui permet aux essais existants de rester
+      tels quels — ils mesurent les phrases, et ils continuent de les
+      trouver. */
+  private async corps(
+    pseudo: string,
+    faits: readonly {
+      analyse: AnalyseAAnnoncer;
+      verdict: VerdictDeFossile;
+      talentId: number;
+    }[],
+    code: string,
+  ): Promise<string> {
+    //  DANS UNE VARIABLE LOCALE, et pas `this.racine` relu dans la
+    //  fermeture : TypeScript ne restreint pas un champ de classe à
+    //  travers une closure, et il aurait fallu un `as string` — une
+    //  affirmation qui dit au vérificateur de se taire plutôt que de
+    //  lui donner de quoi conclure.
+    const racine = this.racine;
+
+    /*  ── CE QUE LA BULLE DEMANDE, CHERCHÉ UNE FOIS PAR BLOC ────────
+
+        « Tu peux mettre une infobulle au pokémon qu'on récupère ? » —
+        14 décembre.
+
+        DEUX LECTURES FACULTATIVES, ET AUCUNE N'EST BLOQUANTE : sans
+        les traits, la bulle montre le nom, le niveau et le sexe, et le
+        message part quand même. Un retour de laboratoire ne doit pas
+        attendre un fichier de types.
+
+        EN PARALLÈLE, ET PAS L'UNE APRÈS L'AUTRE : le talent et les
+        types viennent du même objet, et la relève tourne toutes les
+        cinq minutes sur une fonction Edge qu'on ne fait pas traîner. */
+    const traits = this.traits;
+    const bulles = await Promise.all(faits.map(async ({ verdict, talentId }) => {
+      if (traits === null || verdict.etat !== "rendue") return { talent: "", types: [] };
+      const [talent, types] = await Promise.all([
+        traits.nomDuTalent(talentId).catch(() => ""),
+        traits.typesDe(verdict.especeId).catch(() => [] as readonly string[]),
+      ]);
+      return { talent, types };
+    }));
+
+    const blocs = faits.map(({ analyse, verdict }, i) => {
+      if (verdict.etat !== "rendue") {
+        return racine !== null
+          ? blocRefuseMontre(analyse.fossile, verdict.detail)
+          : blocDeRefus(analyse.fossile, verdict.detail);
+      }
+      //  TOUT CE QUE LE MESSAGE DIT VIENT DU VERDICT. Voir l'en-tête de
+      //  `resurrection.ts` : une constante de notre côté a annoncé un
+      //  niveau 15 sur un pokémon de niveau 5.
+      const reveil = {
+        pseudo,
+        fossile: analyse.fossile,
+        espece: verdict.espece,
+        niveau: verdict.niveau,
+        sexe: verdict.sexe,
+        chromatique: verdict.chromatique,
+        ou: verdict.ou,
+      };
+      return racine !== null
+        //  L'ESPÈCE DU SPRITE EST CELLE DU VERDICT, pas celle de la
+        //  file : la file dit laquelle la base CHOISIRA, le verdict dit
+        //  laquelle elle a choisie.
+        ? blocMontre({
+          ...reveil,
+          especeId: verdict.especeId,
+          talent: bulles[i].talent,
+          types: bulles[i].types,
+        }, racine)
+        : blocDeResurrection(reveil);
+    });
+
+    return racine !== null
+      //  LA MÊME OUVERTURE, AU MOT PRÈS. `redigerLeBilanDuLaboratoire`
+      //  écrit « PSEUDO, le laboratoire a terminé. » ; l'annonce met la
+      //  vraie mention à la place du pseudo en majuscules, et c'est ce
+      //  que `annonce.ts` appelle « laisse-le en normal ».
+      ? redigerLeMessageDuLaboratoire(
+        annoncer("laboratoire", "le laboratoire a terminé."),
+        blocs,
+        code,
+      )
+      : redigerLeBilanDuLaboratoire(pseudo, blocs, code);
   }
 }

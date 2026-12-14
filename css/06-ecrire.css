@@ -696,8 +696,31 @@
 
 /*  LE `#444` DE MODERNBB SUR CHAQUE DESCENDANT. Même raison et même
     forme qu'au § 1 de `05` : `:where()` ne pèse rien, donc les règles
-    de couleur qui suivent gardent la main. */
-#modernbb div.post:not([class*="post--"]) :where(p, div, span, strong, em, b, i, dd, dt, li, h2, h3) {
+    de couleur qui suivent gardent la main.
+
+    ── SAUF QUE CELLE-CI PÈSE PLUS QUE SA JUMELLE, ET ÇA SE VOYAIT ────
+
+    Le § 1 de `05` a déjà payé ce piège une fois et retiré son `div`
+    pour retomber à (1,1,0). Ici le sélecteur porte `div.post` ET
+    `:not([class*="post--"])` : il pèse (1,2,1), et il battait
+    `#modernbb .wm-infobulle` en (1,1,0).
+
+    CE QUE ÇA DONNAIT : dans la revue du sujet — les messages
+    précédents affichés sous le formulaire de réponse — et dans la
+    prévisualisation, une infobulle sortait en texte brun sur son fond
+    vert. Illisible. Relevé le 14 décembre en montant la carte du
+    laboratoire, qui est le premier message du Maître du Jeu à porter
+    une bulle.
+
+    ON EXCLUT PLUTÔT QUE DE SURENCHÉRIR. Ajouter une règle plus lourde
+    ailleurs aurait réparé une bulle et laissé la suivante. Ce
+    `:where(:not(…))` ne pèse rien non plus, donc la spécificité ne
+    bouge pas : ModernBB reste repeint, nos composants gardent leurs
+    couleurs. */
+#modernbb div.post:not([class*="post--"])
+  :where(p, div, span, strong, em, b, i, dd, dt, li, h2, h3):where(
+    :not(.wm-infobulle, .wm-infobulle *)
+  ) {
   color: inherit;
 }
 

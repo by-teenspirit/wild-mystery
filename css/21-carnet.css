@@ -3019,9 +3019,97 @@
 
 /* ── la grille et le détail ──────────────────────────────────────── */
 
+/*  ── QUINZE ONGLETS, PAS TROIS (14 décembre) ──────────────────────
+
+    « Fait une quinzaine de boîtes aussi + le taux de remplissage de
+    chaque boîte. »
+
+    Ils tenaient sur une ligne à trois. À quinze, ils passent à la
+    ligne — `wrap` — et chacun porte son compte. Sans le retour, la
+    rangée d'onglets poussait la carte plus large que le carnet. */
 #modernbb .wm-boites__onglets {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+/*  LE NOM ET LE COMPTE, L'UN SOUS L'AUTRE. Côte à côte, l'onglet
+    devient large et quinze onglets prennent quatre lignes. */
+#modernbb .wm-boites__onglet {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+/*  LE COMPTE EST L'INFORMATION DE SECOND RANG : on lit « Boîte 7 »,
+    puis « 12/30 ». `tabular-nums` pour que les chiffres s'alignent
+    d'un onglet à l'autre — c'est une colonne qu'on parcourt du regard
+    pour trouver où il reste de la place. */
+#modernbb .wm-boites__onglet-compte {
+  /*  `--wm-taille-legende`, PAS UN JETON INVENTÉ. J'avais écrit
+      `--wm-taille-mini`, qui n'existe pas : le repli devient alors la
+      seule valeur qui s'applique, et le thème ne peut plus rien
+      changer. C'est la deuxième fois cette semaine — la première était
+      `--wm-filet-doux` — et c'est le garde-fou n° 15 qui l'a dit les
+      deux fois. */
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+/*  UNE BOÎTE PLEINE SE VOIT SANS QU'ON LA LISE. Pas une couleur
+    seule : l'onglet garde son compte écrit, « 30/30 », qui dit la même
+    chose à qui ne distingue pas la teinte. */
+#modernbb .wm-boites__onglet--pleine {
+  border-color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-boites__onglet--pleine .wm-boites__onglet-compte {
+  color: var(--wm-accent-terre, #8b4725);
+  opacity: 1;
+}
+
+/*  ── LE GLISSER-DÉPOSER ───────────────────────────────────────────
+
+    « Tu peux rajouter un drag & drop dans les boîtes pour mettre les
+    pokémons dans le sac ou dans l'équipe ? »
+
+    DEUX ÉTATS, ET DEUX SEULEMENT : ce qu'on tient, et ce qu'on vise.
+    Tout le reste de l'écran ne bouge pas — une grille de trente cases
+    qui s'anime pendant qu'on traverse est illisible. */
+#modernbb .wm-boites__pris {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+/*  LA CASE VISÉE SE SIGNALE PAR SON FILET, pas par un fond : un fond
+    qui change sous un sprite de 56 px le fait disparaître à moitié. */
+#modernbb .wm-boites__vise {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 1px;
+}
+
+/*  L'ACCUSÉ DE RANGEMENT. Il remplace le bouton « valider » qu'on n'a
+    pas mis : dans un glisser-déposer, on relâche et plus rien ne dit
+    si c'est fait. Discret, sous les boîtes, et le geste suivant
+    l'efface. */
+#modernbb .wm-boites__mot {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  AU DOIGT, ON NE GLISSE PAS. Le clic-puis-clic reste le chemin
+    principal sur un écran tactile, et c'est pour ça qu'il n'a pas été
+    retiré. On enlève seulement le curseur de souris, qui n'a aucun
+    sens là. */
+@media (hover: none) {
+  #modernbb .wm-boites__pris {
+    cursor: default;
+  }
 }
 
 #modernbb .wm-boites__plan {

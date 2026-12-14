@@ -59,3 +59,6 @@ __pycache__/
 #  trois pour les regarder côte à côte, et ça ne regarde que la machine
 #  qui les a écrites.
 /pages/arbre-des-paliers-*.html
+
+# Les dumps de la base : données de joueurs, jamais dans le dépôt.
+sauvegarde-*.sql

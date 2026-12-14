@@ -117,7 +117,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-14-a";
+const VERSION = "2026-12-14-b";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -581,6 +581,11 @@ function assembler(reglages: Reglages): Montage {
       //  4 décembre, la 0103 ayant ouvert la porte sans que personne
       //  passe.
       traits,
+      //  LA RACINE DU DÉPÔT, pour le sprite du pokémon réveillé — « fais
+      //  une card comme d'habitude », 14 décembre. Sans elle le message
+      //  repart en texte nu, ce qui était son état jusque-là : la carte
+      //  est un ajout, pas une dépendance.
+      reglages.WM_RACINE_DONNEES,
     ),
     //  Tâche 6 : le palier suit les badges. Elle n'écrit RIEN sur le
     //  forum — le rang affiché se change dans le panneau

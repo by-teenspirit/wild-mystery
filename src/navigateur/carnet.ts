@@ -31,6 +31,13 @@ export interface Dresseur {
   avatar: string | null;
   palier: number | null;
   pokedollars: number;
+  /** Combien de boîtes il a — quinze depuis la `0119`.
+   *
+   *  ABSENT D'UN CARNET LU AVANT LA 0119, et le navigateur retombe
+   *  alors sur une seule boîte plutôt que d'en dessiner quinze dont
+   *  quatorze que `ranger()` refuserait. Même prudence que `reponses`
+   *  et `avatar` : une clef qui manque n'est pas un zéro. */
+  boites?: number;
   lieLe: string | null;
 }
 
@@ -631,4 +638,101 @@ export function chiffre(n: number): string {
     sortie += entier[i];
   }
   return signe + sortie;
+}
+
+/* ── Le remplissage des boîtes ─────────────────────────────────────── */
+/*
+    « Fait une quinzaine de boîtes aussi, on risque d'avoir beaucoup de
+    pokémons + le taux de remplissage de chaque boîte » — 14 décembre.
+
+    QUINZE ONGLETS QUI SE RESSEMBLENT TOUS NE DISENT RIEN. Avec trois
+    boîtes, on ouvrait les trois. Avec quinze, personne ne va cliquer
+    quinze fois pour trouver où il reste de la place : le compte doit se
+    lire sur l'onglet.
+
+    CE CALCUL EST PUR, et c'est ce qui permet de le mesurer sans
+    navigateur : il ne lit ni le DOM, ni l'horloge, ni le réseau.
+*/
+
+/** Trente cases par boîte — « partout et depuis toujours », annexe 17.
+ *
+ *  LE MÊME CHIFFRE QUE `cases_par_boite()` EN SQL. Il vit à deux
+ *  endroits parce que les deux couches en ont besoin sans se parler, et
+ *  `garanties-boites.sql` vérifie que la base refuse bien la case 31 :
+ *  si l'un des deux bouge sans l'autre, un contrôle tombe. */
+export const CASES_PAR_BOITE = 30;
+
+/** Le nombre de boîtes à dessiner, quoi que le carnet ait rendu.
+ *
+ *  SANS LA CLEF, TROIS. Un carnet lu avant la `0119` vient d'une base
+ *  dont la contrainte s'arrêtait à trois boîtes et dont le gabarit en
+ *  dessinait trois : c'est l'état exact d'avant, et c'est celui qu'il
+ *  faut rendre. J'avais mis UNE par prudence — et une prudence qui
+ *  change le comportement d'avant n'est pas de la prudence, c'est une
+ *  régression. Trois harnais l'ont dit en cherchant leur onglet 2.
+ *
+ *  ET ON NE DÉPASSE PAS CE QUE LA BASE ACCEPTE. `joueur.boites` est
+ *  borné à 32 par la `0005` ; dessiner au-delà ferait des onglets que
+ *  `ranger()` refuserait avec BOITE_INCONNUE, c'est-à-dire un écran qui
+ *  ment. */
+export const AVANT_LA_0119 = 3;
+
+export function combienDeBoites(dresseur: Dresseur | null): number {
+  const dit = dresseur?.boites;
+  if (typeof dit !== "number" || !Number.isFinite(dit)) return AVANT_LA_0119;
+  return Math.max(1, Math.min(32, Math.floor(dit)));
+}
+
+export interface RemplissageDeBoite {
+  /** Son numéro, à partir de 1. */
+  numero: number;
+  /** Combien de pokémon elle contient. */
+  pris: number;
+  /** Combien elle peut en contenir. */
+  places: number;
+  /** `true` quand il n'y reste pas une case. */
+  pleine: boolean;
+}
+
+/** Le remplissage de chaque boîte, dans l'ordre.
+ *
+ *  ON COMPTE LES POKÉMON, PAS LES CASES OCCUPÉES. Un pokémon dont la
+ *  `place` est nulle — ça arrive, la colonne est nullable depuis la
+ *  `0001` et `ranger()` s'en sert pour échanger — est bien dans la
+ *  boîte, et il faut qu'il compte : sinon un joueur lirait « 29 / 30 »
+ *  sur une boîte qu'il ne peut plus remplir.
+ *
+ *  UNE BOÎTE HORS BORNES EST IGNORÉE. Si la base portait un `boite_no`
+ *  au-delà de ce que le joueur a — ça ne devrait pas arriver, mais la
+ *  contrainte va jusqu'à 32 et `joueur.boites` peut baisser —, on ne
+ *  dessine pas un onglet pour elle. Le pokémon n'est pas perdu : il est
+ *  dans la base, et le compte des autres boîtes reste juste. */
+export function remplissageDesBoites(
+  pokemon: readonly PokemonDuCarnet[],
+  combien: number,
+  places = CASES_PAR_BOITE,
+): RemplissageDeBoite[] {
+  const comptes = new Map<number, number>();
+  for (const p of pokemon) {
+    if (p.emplacement !== "boite") continue;
+    comptes.set(p.boite, (comptes.get(p.boite) ?? 0) + 1);
+  }
+  const sortie: RemplissageDeBoite[] = [];
+  for (let numero = 1; numero <= combien; numero += 1) {
+    const pris = comptes.get(numero) ?? 0;
+    sortie.push({ numero, pris, places, pleine: pris >= places });
+  }
+  return sortie;
+}
+
+/** La première boîte où il reste de la place, ou `null` si toutes sont
+ *  pleines.
+ *
+ *  UTILE AU DÉPÔT : quand on lâche un pokémon sur un onglet plein, on
+ *  ne le laisse pas tomber dans le vide — on dit où il reste de la
+ *  place. */
+export function premiereBoiteAvecDeLaPlace(
+  remplissage: readonly RemplissageDeBoite[],
+): number | null {
+  return remplissage.find((b) => !b.pleine)?.numero ?? null;
 }

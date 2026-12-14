@@ -81,6 +81,7 @@
     "signalement": "deno run -A outils/signalement.mjs",
     "validation": "deno run -A outils/validation.mjs",
     "fossiles": "deno run -A outils/fossiles.mjs",
+    "retour-du-labo": "deno run -A outils/retour-du-labo.mjs",
     "porte": "deno run -A outils/porte.mjs",
     "fiche-de-liens": "deno run -A outils/fiche-de-liens.mjs",
     "balises": "python3 outils/balises.py && deno run -A outils/balises.mjs",

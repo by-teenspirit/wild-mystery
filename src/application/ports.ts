@@ -447,6 +447,10 @@ export type TraitsDesEspeces = {
   /** Le nom d'un talent, pour l'infobulle. Chaîne vide quand on ne l'a
    *  pas : la base ne garde que l'identifiant. */
   nomDuTalent(id: number): Promise<string>;
+  /** Les types d'une espèce, pour l'infobulle du laboratoire
+   *  (14 décembre). Liste vide quand on ne les a pas — une bulle sans
+   *  les pastilles vaut mieux qu'une bulle absente. */
+  typesDe(especeId: number): Promise<readonly string[]>;
 };
 
 export type CombattantEnJeu = {

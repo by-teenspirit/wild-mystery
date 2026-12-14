@@ -374,7 +374,10 @@ export function enveloppe(
   //  `pension` DEPUIS LA 0108, pour la même raison que `fouille` : un
   //  accusé de réception de la pension est une réponse du Maître du
   //  Jeu, et elle se pose dans le même cadre que les autres.
-  variante: "rencontre" | "tour" | "duel" | "fouille" | "pension",
+  //  `laboratoire` DEPUIS LE 14 DÉCEMBRE, et c'était le dernier message
+  //  du Maître du Jeu à sortir en texte nu pendant que les quatre
+  //  autres avaient leur encadré.
+  variante: "rencontre" | "tour" | "duel" | "fouille" | "pension" | "laboratoire",
   dedans: readonly string[],
 ): string {
   return joindre([

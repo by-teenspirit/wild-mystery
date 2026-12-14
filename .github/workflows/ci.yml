@@ -377,6 +377,17 @@ jobs:
         run: deno task tcard
 
       #  Ajouté le 14 décembre 2026.
+      #  « Affiche le pokémon en question, fais une card comme
+      #  d'habitude » (14 décembre) : un sprite dont la boîte doit
+      #  tenir contre le `height: auto` de ModernBB, un cadre dont le
+      #  fond doit se distinguer d'un encadré sans variante, et une
+      #  infobulle qui s'ouvre au survol ET au clavier. Rien de tout
+      #  ça ne se mesure sans page servie — et c'est ce harnais qui a
+      #  trouvé la bulle illisible dans la revue du sujet.
+      - name: La carte du retour du laboratoire
+        run: deno task retour-du-labo
+
+      #  Ajouté le 14 décembre 2026.
       #  Les six branches et la montée de palier. Un arbre qui se déplie
       #  dans la page, avec des choix ouverts : ce qui se mesure est
       #  qu'un palier atteint ouvre les bons, et eux seuls.

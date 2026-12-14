@@ -751,9 +751,15 @@ export class ForumactifEnPublication implements PosteurSurForum {
     //  apparu » tout seul serait pire que rien.
     //
     //  LES MESSAGES QUI N'ONT PAS ENCORE D'ANNONCE — le bilan, la
-    //  boutique, le laboratoire — gardent l'ancien tag au-dessus. Les
-    //  deux formes cohabitent exprès : une grande migration d'un coup
-    //  aurait voulu dire six phrases écrites sans avoir été demandées.
+    //  boutique — gardent l'ancien tag au-dessus. Les deux formes
+    //  cohabitent exprès : une grande migration d'un coup aurait voulu
+    //  dire six phrases écrites sans avoir été demandées.
+    //
+    //  LE LABORATOIRE EST PASSÉ À L'ANNONCE LE 14 DÉCEMBRE, en même
+    //  temps que sa carte — et c'est ce passage qui supprime la
+    //  redondance qu'on voyait sur /t99#15815 : le tag « @Jake
+    //  Dalziel » au-dessus, puis « JAKE DALZIEL, le laboratoire a
+    //  terminé. » juste en dessous. Une seule mention, dans la phrase.
     const message = porteUneAnnonce(corps)
       ? remplirLeQui(avecMarqueur, mentionne)
       : mentionne === ""

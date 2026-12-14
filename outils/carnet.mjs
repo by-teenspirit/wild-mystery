@@ -83,6 +83,9 @@ const CARNET = {
     avatar: `${BASE}assets/sprites-figes/forum/359.png`,
     palier: 2,
     pokedollars: 1240,
+    //  QUINZE BOÎTES (0119). Le carnet rend le nombre depuis cette
+    //  migration ; le gabarit en portait trois, écrits à la main.
+    boites: 15,
     lieLe: "2026-06-12T09:00:00Z",
   },
   pokemon: [
@@ -2754,8 +2757,8 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
-  //  TRENTE CASES PAR BOÎTE, TROIS BOÎTES, et c'est la boîte 2 qui
-  //  porte le Pokémon rangé — changer d'onglet le montre.
+  //  TRENTE CASES PAR BOÎTE, QUINZE BOÎTES DEPUIS LA 0119, et c'est la
+  //  boîte 2 qui porte le Pokémon rangé — changer d'onglet le montre.
   const { q } = await monter();
   await q.click('[data-wm-carnet-onglet="mes-boites"]');
   await q.waitForTimeout(200);
@@ -2774,7 +2777,9 @@ const PUBLIEE_ET_CHANGEE = {
   dire(
     "LA BOÎTE 1 EST VIDE, LA BOÎTE 2 PORTE LE POKÉMON RANGÉ",
     avant === 0 && apres.pleines === 1 && apres.choisie === "true" &&
-      /1 Pokémon rangé sur 90 places/.test(apres.dit ?? ""),
+      //  450, ET PLUS 90. Le total suivait trois boîtes écrites en dur ;
+      //  il suit maintenant ce que le carnet rend (0119).
+      /1 Pokémon rangé sur 450 places/.test(apres.dit ?? ""),
     JSON.stringify({ avant, ...apres }),
   );
   await q.close();
@@ -6346,7 +6351,22 @@ const INVITES = [
   await q.close();
 }
 
-if (soucis.length > 0) Deno.exit(1);
+/*  ── IL Y AVAIT UN `Deno.exit(1)` ICI, ET IL COUPAIT LE HARNAIS ────
+
+    Relevé le 14 décembre en ajoutant la section des boîtes : elle ne
+    tournait jamais. Ce `exit` datait d'une époque où le fichier
+    s'arrêtait là ; mille sept cents lignes de contrôles ont été
+    ajoutées DERRIÈRE lui depuis.
+
+    CE QU'IL FAISAIT : au premier défaut d'une des sections du haut, le
+    processus mourait sur place — sans bilan, sans « N DÉFAUT(S) », et
+    surtout sans avoir lancé la moitié basse. On croyait lire un
+    harnais qui s'arrête ; on lisait un harnais qui n'a pas fini.
+
+    ET CE QU'IL CACHAIT, qui est pire : il n'y avait AUCUN `exit` à la
+    fin du fichier. Un défaut survenant APRÈS cette ligne laissait donc
+    le processus rendre 0 — un harnais rouge que le CI voyait vert.
+    C'est maintenant la dernière ligne du fichier qui décide. */
 
 {
   //  ── CE QUE LA CARTE SAIT DIRE, APRÈS LE 23 NOVEMBRE ─────────────
@@ -7847,5 +7867,203 @@ console.log("\n── prêts à évoluer ──");
   await q.close();
 }
 
+/*  ── LES QUINZE BOÎTES ET LE GLISSER-DÉPOSER (14 décembre) ─────────
+
+    « Tu peux rajouter un drag & drop dans les boîtes pour mettre les
+    pokémons dans le sac ou dans l'équipe ? » · « Fait une quinzaine de
+    boîtes aussi, on risque d'avoir beaucoup de pokémons + le taux de
+    remplissage de chaque boîte » · « Est-ce qu'il faut valider quelque
+    part ou avoir une info comme quoi c'est enregistré ? »
+
+    CE QUI NE SE MESURE QUE DANS UN NAVIGATEUR : qu'un glisser
+    aboutisse. Le calcul du remplissage est pur et vit dans
+    `src/navigateur/carnet.test.ts` ; ici on regarde si le geste marche,
+    si la case visée se signale, et si la phrase d'accusé arrive.
+
+    `dragTo` DE PLAYWRIGHT FAIT UN VRAI GLISSER HTML5 dans Chromium :
+    `dragstart`, `dragover`, `drop`. Un harnais qui appellerait
+    `dispatchEvent` à la main mesurerait notre propre code d'essai. */
+console.log("\n── les quinze boîtes ──");
+{
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+
+  const onglets = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-boites-onglet]")].map((b) => ({
+      no: b.getAttribute("data-wm-boites-onglet"),
+      nom: b.querySelector(".wm-boites__onglet-nom")?.textContent?.trim(),
+      compte: b.querySelector(".wm-boites__onglet-compte")?.textContent?.trim(),
+      lu: b.getAttribute("aria-label"),
+    }))
+  );
+  dire(
+    "QUINZE ONGLETS, UN PAR BOÎTE",
+    onglets.length === 15 && onglets[0].nom === "Boîte 1" && onglets[14].nom === "Boîte 15",
+    JSON.stringify(onglets.slice(0, 2)),
+  );
+  dire(
+    "CHACUN PORTE SON REMPLISSAGE",
+    onglets.every((o) => /^\d+\/30$/.test(o.compte ?? "")),
+    JSON.stringify(onglets.map((o) => o.compte)),
+  );
+  //  LU À VOIX HAUTE, LES DEUX CHOSES SE SUIVENT : deux `<span>` côte à
+  //  côte se liraient « Boîte 3 12 30 ».
+  dire(
+    "ET IL SE LIT À VOIX HAUTE",
+    /^Boîte 1, \d+ sur 30$/.test(onglets[0].lu ?? ""),
+    onglets[0].lu ?? "",
+  );
+
+  const total = await q.evaluate(() =>
+    document.querySelector("[data-wm-boites-dit]")?.textContent?.trim() ?? ""
+  );
+  //  LE TOTAL SUIT LE NOMBRE DE BOÎTES : il disait « sur 90 places »,
+  //  trois fois trente, écrit en dur.
+  dire("LE TOTAL COMPTE QUINZE BOÎTES", /450 places/.test(total), total);
+
+  await q.close();
+}
+
+{
+  //  ── LE GLISSER D'UNE CASE DE BOÎTE VERS L'ÉQUIPE ────────────────
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+
+  //  LA BOÎTE 2 PORTE LE POKÉMON RANGÉ, et c'est la 1 qui s'ouvre. Un
+  //  harnais qui cherche une case pleine sans changer d'onglet ne
+  //  trouve rien — et c'est ce qu'il a fait au premier passage.
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(200);
+
+  const depart = q.locator(".wm-boites__case:not(.wm-boites__case--vide)").first();
+  const arrivee = q.locator(".wm-boites__place--vide").first();
+  const combien = await depart.count();
+  if (combien === 0) {
+    dire("un pokémon en boîte à saisir", false, "le décor n'en porte aucun");
+  } else {
+    //  LA CASE EST BIEN SAISISSABLE : sans `draggable`, le navigateur
+    //  n'émet jamais `dragstart` et le harnais passerait au vert sur un
+    //  glisser qui ne commence pas.
+    dire(
+      "LE POKÉMON D'UNE BOÎTE EST SAISISSABLE",
+      (await depart.getAttribute("draggable")) === "true",
+      String(await depart.getAttribute("draggable")),
+    );
+
+    await depart.dragTo(arrivee);
+    await q.waitForTimeout(350);
+
+    const appel = appels.find((a) => a.ou === "ranger");
+    dire(
+      "LE DÉPÔT APPELLE `ranger()`, VERS L'ÉQUIPE",
+      appel !== undefined && appel.corps?.p?.emplacement === "equipe",
+      JSON.stringify(appel?.corps ?? null),
+    );
+
+    //  ── L'ACCUSÉ ───────────────────────────────────────────────────
+    //
+    //  « Est-ce qu'il faut valider quelque part ou avoir une info comme
+    //  quoi c'est enregistré ? » La réponse est : pas de bouton, une
+    //  phrase. Elle doit nommer le pokémon — on peut en déplacer trois
+    //  de suite — et dire où il est allé.
+    const mot = await q.evaluate(() =>
+      document.querySelector("[data-wm-boites-mot]")?.textContent?.trim() ?? ""
+    );
+    dire(
+      "ET L'ÉCRAN DIT QUE C'EST ENREGISTRÉ, AVEC LE NOM ET LA PLACE",
+      mot.length > 10 && /équipe/.test(mot) && /place \d/.test(mot),
+      mot,
+    );
+    dire(
+      "LA PHRASE S'ENTEND SANS VOLER LE FOCUS",
+      (await q.evaluate(() =>
+        document.querySelector("[data-wm-boites-mot]")?.getAttribute("aria-live")
+      )) === "polite",
+      "aria-live",
+    );
+  }
+  await q.close();
+}
+
+{
+  //  ── DÉPOSER SUR UN ONGLET RANGE DANS CETTE BOÎTE ────────────────
+  //
+  //  C'est le geste qui rend quinze boîtes utilisables : sans lui,
+  //  ranger dans la boîte 12 demanderait d'ouvrir la 12, de revenir
+  //  chercher le pokémon, et d'y retourner.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+
+  const depart = q.locator(".wm-boites__place:not(.wm-boites__place--vide)").first();
+  const onglet12 = q.locator('[data-wm-boites-onglet="12"]');
+  await depart.dragTo(onglet12);
+  await q.waitForTimeout(350);
+
+  const appel = appels.find((a) => a.ou === "ranger");
+  dire(
+    "DÉPOSER SUR L'ONGLET 12 RANGE DANS LA BOÎTE 12",
+    appel !== undefined && appel.corps?.p?.emplacement === "boite" &&
+      appel.corps?.p?.boiteNo === 12,
+    JSON.stringify(appel?.corps ?? null),
+  );
+  dire(
+    "ET IL VA DANS UNE CASE LIBRE DE CETTE BOÎTE",
+    typeof appel?.corps?.p?.position === "number" && appel.corps.p.position >= 1 &&
+      appel.corps.p.position <= 30,
+    String(appel?.corps?.p?.position),
+  );
+  await q.close();
+}
+
+{
+  //  ── UN POKÉMON EN PENSION NE SE SAISIT PAS ──────────────────────
+  //
+  //  `ranger()` le refuserait (EN_PENSION, migration 0035), et un
+  //  pokémon qu'on peut attraper mais pas déposer est pire qu'un
+  //  pokémon qu'on ne peut pas attraper.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+  const enPension = q.locator(".wm-boites__place--pension").first();
+  dire(
+    "CELUI QUI EST EN PENSION NE SE GLISSE PAS",
+    (await enPension.count()) > 0 &&
+      (await enPension.getAttribute("draggable")) !== "true",
+    String(await enPension.getAttribute("draggable")),
+  );
+  await q.close();
+}
+
+{
+  //  ── LE CLIC N'A PAS DISPARU ─────────────────────────────────────
+  //
+  //  Un glisser ne marche ni au doigt sur la plupart des navigateurs
+  //  mobiles, ni au clavier, et la moitié des joueurs lit le carnet sur
+  //  son téléphone. Les deux chemins doivent coexister.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(200);
+  await q.locator(".wm-boites__case:not(.wm-boites__case--vide)").first().click();
+  await q.waitForTimeout(150);
+  await q.locator(".wm-boites__place--vide").first().click();
+  await q.waitForTimeout(350);
+  dire(
+    "ET LE CLIC-PUIS-CLIC MARCHE TOUJOURS",
+    appels.some((a) => a.ou === "ranger"),
+    JSON.stringify(appels.map((a) => a.ou)),
+  );
+  await q.close();
+}
+
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);
+for (const s of soucis) console.log("  · " + s);
+//  LE VERDICT EST ICI, ET NULLE PART AILLEURS. Voir le commentaire du
+//  milieu de fichier : tant qu'il vivait là-haut, un défaut d'en bas
+//  passait pour un succès.
+if (soucis.length > 0) Deno.exit(1);

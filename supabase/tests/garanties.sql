@@ -1580,10 +1580,13 @@ begin
   v := 'passé';
   begin
     perform ranger('{"pokemonId":"cccc0035-0000-0000-0000-000000000003",
-                     "emplacement":"boite","boiteNo":9,"position":1}'::jsonb);
+                     "emplacement":"boite","boiteNo":16,"position":1}'::jsonb);
   exception when others then v := SQLERRM;
   end;
-  insert into range_vu values ('neuvieme_boite', v);
+  --  SEIZE, ET PLUS NEUF (0119). La neuvième boîte EXISTE depuis que
+  --  tout le monde en a quinze ; la borne est maintenant celle du
+  --  joueur, et `garanties-boites.sql` l'éprouve des deux côtés.
+  insert into range_vu values ('boite_de_trop', v);
 
   v := 'passé';
   begin
@@ -1615,8 +1618,8 @@ select matches((select valeur from range_vu where quoi = 'pas_le_sien'), 'PAS_TO
 select matches((select valeur from range_vu where quoi = 'septieme_place'), 'PLACE_HORS_EQUIPE',
   'il n''y a pas de septième place dans l''équipe');
 
-select matches((select valeur from range_vu where quoi = 'neuvieme_boite'), 'BOITE_INCONNUE',
-  'ni de neuvième boîte');
+select matches((select valeur from range_vu where quoi = 'boite_de_trop'), 'BOITE_INCONNUE',
+  'ni de boîte au-delà de ce que le joueur en a');
 
 select matches((select valeur from range_vu where quoi = 'pension_a_la_main'), 'DESTINATION_INCONNUE',
   'ET ON NE SE MET PAS EN PENSION TOUT SEUL : ça se paie chez le gérant');

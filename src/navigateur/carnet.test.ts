@@ -14,6 +14,7 @@ import {
   avecLePseudoDuForum,
   badgesAffiches,
   chiffre,
+  combienDeBoites,
   compteDeBadges,
   compteDuPokedex,
   equipeAffichee,
@@ -29,6 +30,8 @@ import {
   ouLaTrouver,
   pokedexAffiche,
   type PokemonDuCarnet,
+  premiereBoiteAvecDeLaPlace,
+  remplissageDesBoites,
   sacRange,
 } from "./carnet.ts";
 
@@ -400,4 +403,107 @@ Deno.test("un pseudo inchangé rend le carnet tel quel, sans copie", () => {
   //  Pas par économie : une copie à chaque passage ferait repeindre
   //  des écrans qui n'ont pas changé.
   assertEquals(avecLePseudoDuForum(CARNET, { id: 42, pseudo: "Ancien Pseudo" }), CARNET);
+});
+
+/* ── Le remplissage des boîtes (14 décembre) ──────────────────────── */
+/*
+    « Fait une quinzaine de boîtes aussi + le taux de remplissage de
+    chaque boîte. »
+
+    CE QUI SE MESURE ICI est le calcul, pas l'écran : combien d'onglets
+    dessiner, et ce qu'on écrit dessus. Le glisser-déposer se mesure
+    dans un navigateur, et c'est `outils/boites.mjs` qui s'en charge.
+*/
+
+function enBoite(id: string, boite: number, place: number | null): PokemonDuCarnet {
+  return {
+    id,
+    especeId: 25,
+    surnom: null,
+    niveau: 5,
+    xp: 0,
+    sexe: "m",
+    obscur: false,
+    etoiles: 0,
+    emplacement: "boite",
+    boite,
+    place,
+    captureLe: null,
+    captureDans: null,
+    enPension: false,
+  };
+}
+
+Deno.test("SANS LA CLEF, TROIS BOÎTES — L'ÉTAT D'AVANT LA 0119", () => {
+  //  Un carnet lu avant la 0119 n'a pas `boites`. Il vient d'une base
+  //  dont la contrainte s'arrêtait à trois et dont le gabarit en
+  //  dessinait trois : c'est l'état exact d'avant, et c'est celui qu'il
+  //  faut rendre. Un repli à UNE boîte serait une régression déguisée
+  //  en prudence.
+  assertEquals(combienDeBoites(null), 3);
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: undefined }), 3);
+});
+
+Deno.test("QUINZE QUAND LA BASE DIT QUINZE", () => {
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: 15 }), 15);
+});
+
+Deno.test("ON NE DESSINE PAS AU-DELÀ DE CE QUE LA BASE ACCEPTE", () => {
+  //  `joueur.boites` est borné à 32 par la 0005.
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: 99 }), 32);
+  //  ET JAMAIS MOINS D'UNE : zéro onglet laisserait un joueur devant
+  //  une grille sans moyen d'y ranger quoi que ce soit. Un chiffre
+  //  ABSURDE est borné ; un chiffre ABSENT retombe sur l'état d'avant,
+  //  qui est trois — les deux cas ne se confondent pas.
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: 0 }), 1);
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: -4 }), 1);
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: 2.7 }), 2);
+  assertEquals(combienDeBoites({ ...DRESSEUR, boites: NaN }), 3);
+});
+
+Deno.test("CHAQUE BOÎTE DIT COMBIEN ELLE PORTE", () => {
+  const r = remplissageDesBoites(
+    [enBoite("a", 1, 1), enBoite("b", 1, 2), enBoite("c", 3, 1)],
+    3,
+  );
+  assertEquals(r.map((b) => [b.numero, b.pris]), [[1, 2], [2, 0], [3, 1]]);
+  assertEquals(r.every((b) => b.places === 30), true);
+  assertEquals(r.some((b) => b.pleine), false);
+});
+
+Deno.test("UN POKÉMON SANS PLACE COMPTE QUAND MÊME", () => {
+  //  `position` est nullable depuis la 0001, et `ranger()` s'en sert
+  //  pour échanger deux cases. Ne pas le compter ferait lire
+  //  « 29 / 30 » sur une boîte qu'on ne peut plus remplir.
+  const r = remplissageDesBoites([enBoite("a", 2, null)], 2);
+  assertEquals(r[1].pris, 1);
+});
+
+Deno.test("UNE BOÎTE PLEINE LE DIT", () => {
+  const trente = Array.from({ length: 30 }, (_, i) => enBoite(`p${i}`, 1, i + 1));
+  const r = remplissageDesBoites(trente, 2);
+  assertEquals(r[0].pleine, true);
+  assertEquals(r[1].pleine, false);
+  assertEquals(premiereBoiteAvecDeLaPlace(r), 2);
+});
+
+Deno.test("TOUTES PLEINES : IL N'Y A PLUS DE PLACE, ET ON LE DIT", () => {
+  const pleines = Array.from({ length: 60 }, (_, i) => enBoite(`p${i}`, i < 30 ? 1 : 2, null));
+  const r = remplissageDesBoites(pleines, 2);
+  assertEquals(premiereBoiteAvecDeLaPlace(r), null);
+});
+
+Deno.test("CE QUI N'EST PAS EN BOÎTE NE COMPTE PAS", () => {
+  const equipe: PokemonDuCarnet = { ...enBoite("e", 1, 1), emplacement: "equipe", boite: 0 };
+  const r = remplissageDesBoites([equipe, enBoite("a", 1, 2)], 1);
+  assertEquals(r[0].pris, 1);
+});
+
+Deno.test("UNE BOÎTE HORS BORNES N'A PAS D'ONGLET", () => {
+  //  Elle ne devrait pas exister — mais `boite_no` va jusqu'à 32 et
+  //  `joueur.boites` peut baisser. Le pokémon n'est pas perdu : le
+  //  compte des autres boîtes reste juste.
+  const r = remplissageDesBoites([enBoite("a", 20, 1), enBoite("b", 2, 1)], 3);
+  assertEquals(r.length, 3);
+  assertEquals(r[1].pris, 1);
 });

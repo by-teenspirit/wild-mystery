@@ -48,8 +48,10 @@ import {
   badgesAffiches,
   type Carnet,
   type CaseDePokedex,
+  CASES_PAR_BOITE,
   chiffre,
   type ClefDOnglet,
+  combienDeBoites,
   compteDeBadges,
   compteDuPokedex,
   equipeAffichee,
@@ -63,6 +65,7 @@ import {
   ouLaTrouver,
   pokedexAffiche,
   PokemonDuCarnet,
+  remplissageDesBoites,
   sacRange,
 } from "../../navigateur/carnet.ts";
 
@@ -1274,7 +1277,14 @@ export function direLeSouci(doc: Document, mot: string): void {
     sur rien de tout ça pour protéger quoi que ce soit.
 */
 
-export const CASES_PAR_BOITE = 30;
+/*  TRENTE CASES, ET UNE SEULE DÉFINITION. Elle vivait ici ; depuis le
+    14 décembre elle vit dans `navigateur/carnet.ts`, avec le calcul du
+    remplissage qui s'en sert. On la réexporte parce que des appelants
+    la prennent d'ici — mais on ne la REDÉFINIT pas : « une valeur qui
+    vit à deux endroits finit par y valoir deux choses », et cette
+    leçon-là a déjà coûté un message annonçant un niveau 15 sur un
+    pokémon de niveau 5. */
+export { CASES_PAR_BOITE };
 
 /** Ce que l'onglet demande au serveur quand on range. */
 export type Rangeur = (
@@ -1368,6 +1378,86 @@ export function poserMesBoites(
   let boiteOuverte = 1;
   let choisi: string | null = null;
 
+  /*  ── LE GLISSER-DÉPOSER (14 décembre) ──────────────────────────
+
+      « Tu peux rajouter un drag & drop dans les boîtes pour mettre les
+      pokémons dans le sac ou dans l'équipe ? »
+
+      IL S'AJOUTE AU CLIC, IL NE LE REMPLACE PAS. Un glisser ne marche
+      ni au doigt sur la plupart des navigateurs mobiles, ni au clavier,
+      et la moitié des joueurs lit le carnet sur son téléphone. Les deux
+      gestes appellent le même `bouger`.
+
+      L'IDENTIFIANT VOYAGE DANS UNE VARIABLE, pas seulement dans le
+      `dataTransfer`. Safari vide le transfert pendant `dragover`, donc
+      on ne peut pas y lire l'identifiant pour décider si une case
+      accepte le dépôt — et c'est justement à ce moment-là qu'il faut
+      le savoir. Le transfert est quand même rempli : c'est lui qui
+      donne au navigateur son image de glisse. */
+  let glisse: string | null = null;
+
+  /** Ce que le serveur vient de répondre au dernier rangement.
+   *
+   *  PAS DE BOUTON « VALIDER » : dans un glisser-déposer, un bouton de
+   *  validation est une faute — on relâche, et plus rien ne dit si
+   *  c'est fait. La phrase le dit, et le geste suivant l'efface. */
+  let motDuRangement = "";
+
+  /** Rend un bouton saisissable à la souris.
+   *
+   *  `enPension` NE L'EST PAS : `ranger()` refuserait, et un pokémon
+   *  qu'on peut attraper mais pas déposer est pire qu'un pokémon qu'on
+   *  ne peut pas attraper. */
+  const aSaisir = (bouton: HTMLElement, id: string, bougeable: boolean) => {
+    if (!bougeable) return;
+    bouton.draggable = true;
+    bouton.addEventListener("dragstart", (e) => {
+      glisse = id;
+      bouton.classList.add("wm-boites__pris");
+      //  LE TRANSFERT EST QUAND MÊME REMPLI : c'est lui qui donne au
+      //  navigateur l'image qui suit le curseur, et c'est lui qu'un
+      //  autre onglet lirait.
+      (e as DragEvent).dataTransfer?.setData("text/plain", id);
+      if ((e as DragEvent).dataTransfer !== null) {
+        (e as DragEvent).dataTransfer!.effectAllowed = "move";
+      }
+    });
+    bouton.addEventListener("dragend", () => {
+      glisse = null;
+      bouton.classList.remove("wm-boites__pris");
+      for (const v of doc.querySelectorAll(".wm-boites__vise")) {
+        v.classList.remove("wm-boites__vise");
+      }
+    });
+  };
+
+  /** Rend une case réceptive au dépôt.
+   *
+   *  `preventDefault` SUR `dragover` EST CE QUI AUTORISE LE DÉPÔT —
+   *  sans lui le navigateur refuse, sans rien dire, et on cherche
+   *  longtemps pourquoi « ça ne marche pas ». */
+  const aRecevoir = (cible: HTMLElement, ou: () => Parameters<Rangeur>[1] | null) => {
+    cible.addEventListener("dragover", (e) => {
+      if (glisse === null) return;
+      e.preventDefault();
+      if ((e as DragEvent).dataTransfer !== null) {
+        (e as DragEvent).dataTransfer!.dropEffect = "move";
+      }
+      cible.classList.add("wm-boites__vise");
+    });
+    cible.addEventListener("dragleave", () => cible.classList.remove("wm-boites__vise"));
+    cible.addEventListener("drop", (e) => {
+      e.preventDefault();
+      cible.classList.remove("wm-boites__vise");
+      const id = glisse ?? (e as DragEvent).dataTransfer?.getData("text/plain") ?? "";
+      glisse = null;
+      if (id === "") return;
+      const vers = ou();
+      if (vers === null) return;
+      void bouger(id, vers);
+    });
+  };
+
   const peindre = () => {
     const dansLEquipe = c.pokemon.filter((p) => p.emplacement === "equipe");
     const enPension = dansLEquipe.filter((p) => p.enPension).length;
@@ -1404,6 +1494,7 @@ export function poserMesBoites(
           if (choisi === null) return;
           void bouger(choisi, { emplacement: "equipe", boiteNo: 0, position: place });
         });
+        aRecevoir(bouton, () => ({ emplacement: "equipe", boiteNo: 0, position: place }));
       } else {
         if (p.enPension) bouton.classList.add("wm-boites__place--pension");
         bouton.append(
@@ -1421,6 +1512,11 @@ export function poserMesBoites(
           choisi = p.id;
           peindre();
         });
+        aSaisir(bouton, p.id, !p.enPension);
+        //  UNE PLACE OCCUPÉE REÇOIT AUSSI : `ranger()` échange les deux
+        //  depuis la 0035, et c'est ce qu'on attend en lâchant un
+        //  pokémon sur un autre.
+        aRecevoir(bouton, () => ({ emplacement: "equipe", boiteNo: 0, position: place }));
       }
       li.append(bouton);
       equipe.append(li);
@@ -1431,18 +1527,92 @@ export function poserMesBoites(
       (p) => p.emplacement === "boite" && p.boite === boiteOuverte,
     );
     const tous = c.pokemon.filter((p) => p.emplacement === "boite").length;
+    const combien = combienDeBoites(c.dresseur);
+    const remplissage = remplissageDesBoites(c.pokemon, combien, CASES_PAR_BOITE);
     const ditBoite = doc.querySelector("[data-wm-boites-dit]");
     if (ditBoite !== null) {
+      //  LE TOTAL SUIT LE NOMBRE DE BOÎTES. Il disait « sur 90 places »
+      //  en dur — trois fois trente — et il en annonçait trois alors
+      //  que la base en donne quinze depuis la 0119.
       ditBoite.textContent = tous === 0
         ? "Tes boîtes sont vides."
-        : `${tous} Pokémon rangé${tous > 1 ? "s" : ""} sur ${3 * CASES_PAR_BOITE} places.`;
+        : `${tous} Pokémon rangé${tous > 1 ? "s" : ""} sur ` +
+          `${combien * CASES_PAR_BOITE} places.`;
     }
-    for (const b of doc.querySelectorAll("[data-wm-boites-onglet]")) {
-      b.setAttribute(
-        "aria-pressed",
-        b.getAttribute("data-wm-boites-onglet") === String(boiteOuverte) ? "true" : "false",
-      );
+
+    /*  ── LES ONGLETS SE DESSINENT ICI, PLUS DANS LE GABARIT ────────
+
+        « Fait une quinzaine de boîtes aussi + le taux de remplissage de
+        chaque boîte » — 14 décembre.
+
+        Ils étaient trois, écrits à la main dans `pages/carnet.html`.
+        Quinze onglets dans une page qui a 128 000 caractères, c'est du
+        poids pour rien et une vérité de plus à tenir d'accord avec la
+        base. Le nombre vient de `carnet()` depuis la 0119.
+
+        LE COMPTE SE LIT SUR L'ONGLET, et c'est tout l'objet de la
+        demande : avec trois boîtes on les ouvrait toutes, avec quinze
+        personne ne va cliquer quinze fois pour trouver où il reste de
+        la place.
+
+        L'ANCIEN GABARIT CONTINUE DE MARCHER : sans le conteneur, on
+        repeint les onglets déjà là, comme avant. */
+    const porteOnglets = doc.querySelector("[data-wm-boites-onglets]");
+    if (porteOnglets !== null) {
+      porteOnglets.textContent = "";
+      for (const boite of remplissage) {
+        const b = el(doc, "button", "wm-boites__onglet");
+        b.type = "button";
+        b.setAttribute("data-wm-boites-onglet", String(boite.numero));
+        b.setAttribute("aria-pressed", boite.numero === boiteOuverte ? "true" : "false");
+        if (boite.pleine) b.classList.add("wm-boites__onglet--pleine");
+        b.append(
+          el(doc, "span", "wm-boites__onglet-nom", `Boîte ${boite.numero}`),
+          el(doc, "span", "wm-boites__onglet-compte", `${boite.pris}/${boite.places}`),
+        );
+        //  LE NOM LU À VOIX HAUTE DIT LES DEUX CHOSES : « Boîte 3, 12
+        //  sur 30 ». Deux `<span>` côte à côte se liraient « Boîte 3
+        //  12 30 ».
+        b.setAttribute(
+          "aria-label",
+          `Boîte ${boite.numero}, ${boite.pris} sur ${boite.places}`,
+        );
+        b.addEventListener("click", () => {
+          boiteOuverte = boite.numero;
+          peindre();
+        });
+        /*  DÉPOSER SUR UN ONGLET RANGE DANS CETTE BOÎTE, à la première
+            case libre. C'est le geste qui rend quinze boîtes
+            utilisables : sans lui, ranger un pokémon dans la boîte 12
+            demanderait d'ouvrir la 12, de revenir, de le choisir, et
+            d'y retourner.
+
+            UNE BOÎTE PLEINE NE REÇOIT PAS, et le dit. */
+        aRecevoir(b, () => {
+          const place = caseLibreDeLaBoite(c.pokemon, boite.numero);
+          if (place === null) {
+            motDuRangement = `La boîte ${boite.numero} est pleine.`;
+            peindre();
+            return null;
+          }
+          return { emplacement: "boite", boiteNo: boite.numero, position: place };
+        });
+        porteOnglets.append(b);
+      }
+    } else {
+      for (const b of doc.querySelectorAll("[data-wm-boites-onglet]")) {
+        b.setAttribute(
+          "aria-pressed",
+          b.getAttribute("data-wm-boites-onglet") === String(boiteOuverte) ? "true" : "false",
+        );
+      }
     }
+
+    //  L'ACCUSÉ DE RANGEMENT, là où le geste a eu lieu. `aria-live`
+    //  est sur le gabarit : la phrase arrive sans qu'on déplace le
+    //  focus, ce qu'un glisser-déposer ne doit jamais faire.
+    const mot = doc.querySelector("[data-wm-boites-mot]");
+    if (mot !== null) mot.textContent = motDuRangement;
 
     grille.textContent = "";
     for (let place = 1; place <= CASES_PAR_BOITE; place++) {
@@ -1465,6 +1635,11 @@ export function poserMesBoites(
             position: place,
           });
         });
+        aRecevoir(bouton, () => ({
+          emplacement: "boite",
+          boiteNo: boiteOuverte,
+          position: place,
+        }));
       } else {
         bouton.append(sprite(doc, decor, p.especeId, ""));
         bouton.setAttribute("aria-label", nomAffiche(p, decor.especes));
@@ -1472,6 +1647,12 @@ export function poserMesBoites(
           choisi = p.id;
           peindre();
         });
+        aSaisir(bouton, p.id, !p.enPension);
+        aRecevoir(bouton, () => ({
+          emplacement: "boite",
+          boiteNo: boiteOuverte,
+          position: place,
+        }));
       }
       li.append(bouton);
       grille.append(li);
@@ -1711,8 +1892,31 @@ export function poserMesBoites(
    *  base vient peut-être de refuser — « un appel bricolé ne passe
    *  pas » vaut aussi pour un appel honnête qui arrive trop tard. */
   const bouger: Rangeur = async (id, vers) => {
+    const avantLui = c.pokemon.find((x) => x.id === id);
     const fait = await ranger(id, vers);
-    if (!fait) return false;
+    /*  ── CE QUI S'EST PASSÉ, ÉCRIT SOUS LES BOÎTES ─────────────────
+
+        « Est-ce qu'il faut valider quelque part ou avoir une info comme
+        quoi c'est enregistré ? » — 14 décembre.
+
+        PAS DE BOUTON. L'écriture part au moment du dépôt, et l'écran ne
+        bouge QU'APRÈS la réponse de la base : il n'y a donc rien à
+        annuler si elle refuse, et rien à valider si elle accepte. Ce
+        qui manquait, c'est la phrase.
+
+        ELLE NOMME LE POKÉMON ET SA DESTINATION, parce que « enregistré »
+        tout seul ne dit pas lequel : on peut en déplacer trois de
+        suite. */
+    const nom = avantLui === undefined ? "Le Pokémon" : nomAffiche(avantLui, decor.especes);
+    if (!fait) {
+      motDuRangement = `${nom} n'a pas pu être déplacé. ` +
+        "Recharge la page si ça se répète.";
+      peindre();
+      return false;
+    }
+    motDuRangement = vers.emplacement === "equipe"
+      ? `${nom} est dans ton équipe, place ${vers.position}.`
+      : `${nom} est en boîte ${vers.boiteNo}, case ${vers.position}.`;
     const p = c.pokemon.find((x) => x.id === id);
     const occupant = c.pokemon.find((x) =>
       x.id !== id && x.emplacement === vers.emplacement &&

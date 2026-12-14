@@ -43,6 +43,7 @@ import type { TraitsDEspece } from "../../domaine/rencontre.ts";
 
 const GENRES = "data/genres.json";
 const TALENTS = "data/talents.json";
+const FICHES = "data/especes-fiches.json";
 
 export class TraitsIllisibles extends Error {
   constructor(fichier: string, detail: string) {
@@ -100,6 +101,34 @@ export function genresDepuis(texte: string): ReadonlyMap<number, number> {
   }
   if (sortie.size === 0) throw new TraitsIllisibles(GENRES, "aucune espèce");
   return sortie;
+}
+
+/** Les types de chaque espèce, lus dans `data/especes-fiches.json`.
+ *
+ *  LE FICHIER PORTE BIEN PLUS QUE ÇA — les PV, l'attaque, la défense,
+ *  le taux de capture, le stade. On n'en garde que les types : c'est
+ *  tout ce que l'infobulle du laboratoire montre, et garder le reste
+ *  ferait vivre en mémoire 955 fiches entières pour deux mots.
+ *
+ *  UNE ESPÈCE SANS TYPES LISIBLES EST SAUTÉE, pas rejetée. Le fichier
+ *  est dérivé de PokéAPI par un outil ; une entrée malformée ne doit
+ *  pas priver les 954 autres de leur infobulle. */
+export function typesDepuis(texte: string): ReadonlyMap<number, readonly string[]> {
+  const brut = racine(FICHES, texte).fiches;
+  if (brut === null || typeof brut !== "object") {
+    throw new TraitsIllisibles(FICHES, "la clef « fiches » manque ou n'est pas un objet");
+  }
+  const par = new Map<number, readonly string[]>();
+  for (const [clef, fiche] of Object.entries(brut as Record<string, unknown>)) {
+    const id = Number(clef);
+    if (!Number.isInteger(id) || id <= 0) continue;
+    if (fiche === null || typeof fiche !== "object") continue;
+    const types = (fiche as { types?: unknown }).types;
+    if (!Array.isArray(types)) continue;
+    const propres = types.filter((t): t is string => typeof t === "string" && t.trim() !== "");
+    if (propres.length > 0) par.set(id, propres);
+  }
+  return par;
 }
 
 export function talentsDepuis(
@@ -189,5 +218,41 @@ export class TraitsEnFichiers {
     if (!Number.isInteger(id) || id <= 0) return "";
     const { noms } = await this.#charger();
     return noms.get(id) ?? "";
+  }
+
+  /*  ── LES TYPES, POUR L'INFOBULLE DU LABORATOIRE (14 décembre) ────
+
+      « Tu peux mettre une infobulle au pokémon qu'on récupère ? »
+
+      Un joueur qui réveille un fossile reçoit une espèce qu'il n'a
+      souvent jamais vue. Le sexe et le talent se tirent déjà ici ; les
+      types manquaient, et ce sont eux qu'on regarde en premier sur un
+      pokémon inconnu.
+
+      ── UN TROISIÈME FICHIER, ET UNE LECTURE À PART ─────────────────
+
+      `data/especes-fiches.json` fait 140 ko et ne sert qu'à ça côté
+      relève. Il a donc SA PROPRE PROMESSE, hors du `Promise.all` des
+      deux autres : si les fiches sont illisibles, le sexe et le talent
+      doivent continuer de se tirer. Les coller dans la même attente
+      aurait fait tomber le tirage pour une ligne d'infobulle.
+
+      LA PROMESSE EST GARDÉE, pas son résultat — règle du dossier,
+      celle que `comptoirs.ts` ne suivait pas et qu'on a corrigée le
+      13 décembre : deux appels simultanés doivent partager UNE
+      lecture, et garder le résultat ne les empêche pas de partir à
+      deux. */
+  #fiches: Promise<ReadonlyMap<number, readonly string[]>> | null = null;
+
+  async typesDe(especeId: number): Promise<readonly string[]> {
+    if (!Number.isInteger(especeId) || especeId <= 0) return [];
+    if (this.#fiches === null) {
+      this.#fiches = this.lire(this.racineDesDonnees + FICHES)
+        .then(typesDepuis)
+        //  SANS LES FICHES, PAS DE TYPES, ET RIEN DE CASSÉ. L'infobulle
+        //  montre alors le reste ; elle n'a jamais été obligatoire.
+        .catch(() => new Map<number, readonly string[]>());
+    }
+    return (await this.#fiches).get(especeId) ?? [];
   }
 }

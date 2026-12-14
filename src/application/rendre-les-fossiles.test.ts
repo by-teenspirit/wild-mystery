@@ -13,7 +13,7 @@
 //      correction du 2 octobre, troisième table.
 // ════════════════════════════════════════════════════════════════════
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import type { AnalyseAAnnoncer, Fossiles, PosteurSurForum, VerdictDeFossile } from "./ports.ts";
 import { JournalEnMemoire } from "../adaptateurs/en-memoire/releve.ts";
 import { ESSAIS_AVANT_DE_CRIER, RendreLesFossiles, TACHE } from "./rendre-les-fossiles.ts";
@@ -523,4 +523,98 @@ Deno.test("ET LA LIMITE SE COMPTE EN DEMANDES, PAS EN ANALYSES", async () => {
   assertEquals(forum.vus.length, 1);
   assertEquals(passage.rendus.length, 5);
   assertEquals(labo.file.map((a) => a.analyseId), ["v1"]);
+});
+
+//  ── LA CARTE, ET CE QU'ELLE NE DOIT PAS CHANGER ─────────────────────
+//
+//  « Améliore visuellement, affiche le pokémon en question, fais une
+//  card comme d'habitude » — 14 décembre, sur /t99#15814.
+//
+//  La forme nue est mesurée par tous les essais au-dessus, qui montent
+//  le cas d'usage sans racine. Ceux-ci montent le même cas d'usage AVEC
+//  une racine, et comparent les deux corps : l'habillage change, les
+//  phrases non. C'est la seule chose qui puisse casser sans qu'on s'en
+//  aperçoive — un encadré se voit à l'œil, une phrase perdue dans un
+//  message de production, non.
+
+const RACINE = "https://by-teenspirit.github.io/wild-mystery/";
+
+Deno.test("AVEC UNE RACINE, LE MESSAGE EST UNE CARTE", async () => {
+  const forum = posteur(() => 20001);
+  await new RendreLesFossiles(
+    new LaboEnMemoire().ajouter("a1", RENDUE),
+    forum,
+    new JournalEnMemoire(),
+    10,
+    null,
+    RACINE,
+  ).executer();
+
+  const corps = forum.vus[0].corps;
+  assertStringIncludes(corps, '<div class="wm-combat wm-combat--laboratoire">');
+  //  LE SPRITE DE L'ESPÈCE DU VERDICT, 139, et pas celle de la file.
+  assertStringIncludes(corps, "139.png");
+  assertStringIncludes(corps, 'alt="Amonistar"');
+  //  LE CODE RESTE RECOPIABLE, hors de l'encadré.
+  assertStringIncludes(corps, "CODE : WM-ACDE-FGH");
+});
+
+Deno.test("ET ELLE DIT EXACTEMENT LES MÊMES PHRASES QUE LA FORME NUE", async () => {
+  const nu = posteur(() => 20001);
+  await new RendreLesFossiles(
+    new LaboEnMemoire().ajouter("a1", RENDUE),
+    nu,
+    new JournalEnMemoire(),
+  ).executer();
+
+  const carte = posteur(() => 20001);
+  await new RendreLesFossiles(
+    new LaboEnMemoire().ajouter("a1", RENDUE),
+    carte,
+    new JournalEnMemoire(),
+    10,
+    null,
+    RACINE,
+  ).executer();
+
+  //  LES PHRASES DU CORPS NU, UNE PAR LIGNE, DOIVENT TOUTES SE
+  //  RETROUVER DANS LA CARTE. On ne les écrit pas ici : on les prend
+  //  dans le message que la forme nue vient de produire, donc une
+  //  retouche de `resurrection.ts` ne demande aucune mise à jour.
+  const phrases = nu.vus[0].corps
+    .split("\n")
+    .map((l) => l.trim())
+    //  L'OUVERTURE EST LA SEULE À CHANGER : « ANNA, le laboratoire a
+    //  terminé. » devient la mention suivie de la même phrase, et
+    //  `annonce.ts` dit pourquoi. Le `CODE :` est repris tel quel plus
+    //  bas, donc on le laisse aussi au contrôle d'au-dessus.
+    .filter((l) => l !== "" && !l.includes("laboratoire a terminé") && !l.startsWith("CODE :"));
+
+  assert(phrases.length >= 2, `la forme nue n'a produit que ${phrases.length} phrase(s)`);
+  for (const p of phrases) {
+    assertStringIncludes(carte.vus[0].corps, p);
+  }
+});
+
+Deno.test("UN REFUS HABILLÉ N'A PAS DE SPRITE", async () => {
+  const forum = posteur(() => 20001);
+  await new RendreLesFossiles(
+    new LaboEnMemoire().ajouter("a1", {
+      etat: "refusee",
+      analyseId: "a1",
+      motif: "FOSSILE_ABSENT",
+      detail: "Le fossile n'est plus dans ton sac.",
+      deja: false,
+    }),
+    forum,
+    new JournalEnMemoire(),
+    10,
+    null,
+    RACINE,
+  ).executer();
+
+  const corps = forum.vus[0].corps;
+  assertStringIncludes(corps, "wm-labo__refus");
+  assert(!corps.includes("<img"), `un refus a sorti une image : ${corps}`);
+  assertStringIncludes(corps, "Le fossile n'est plus dans ton sac.");
 });

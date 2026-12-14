@@ -8,7 +8,13 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assert, assertEquals, assertThrows } from "@std/assert";
-import { genresDepuis, talentsDepuis, TraitsEnFichiers, TraitsIllisibles } from "./traits.ts";
+import {
+  genresDepuis,
+  talentsDepuis,
+  TraitsEnFichiers,
+  TraitsIllisibles,
+  typesDepuis,
+} from "./traits.ts";
 
 const DEPOT = new URL("../../../", import.meta.url);
 
@@ -123,4 +129,95 @@ Deno.test("LES DEUX FICHIERS NE SONT LUS QU'UNE FOIS", async () => {
   await traits.pourLeTirage();
   await traits.nomDuTalent(65);
   assertEquals(vus.length, 2, vus.join(" | "));
+});
+
+//  ── LES TYPES, POUR L'INFOBULLE DU LABORATOIRE (14 décembre) ────────
+//
+//  « Tu peux mettre une infobulle au pokémon qu'on récupère ? »
+//
+//  CE TROISIÈME FICHIER EST LU À PART des deux autres, exprès : il ne
+//  sert qu'à l'affichage, et son absence ne doit pas empêcher le sexe
+//  et le talent de se tirer. C'est la première chose que ces contrôles
+//  éprouvent.
+
+Deno.test("LES VRAIS TYPES DU DÉPÔT SE LISENT", async () => {
+  const traits = new TraitsEnFichiers(vraiLecteur);
+  //  LILIA, 345 : l'espèce du réveil qui a demandé cette bulle.
+  const lilia = await traits.typesDe(345);
+  assert(lilia.length > 0, "Lilia n'a aucun type");
+  //  ON NE RECOPIE PAS LES TYPES ICI : on vérifie qu'ils viennent bien
+  //  du fichier, et qu'ils ont la forme attendue par le message
+  //  (minuscules sans espace, comme les pastilles les écrivent).
+  for (const t of lilia) assert(/^[a-z]+$/.test(t), `type mal formé : ${t}`);
+});
+
+Deno.test("UN NUMÉRO QUI N'EST PAS UNE ESPÈCE REND UNE LISTE VIDE", async () => {
+  const traits = new TraitsEnFichiers(vraiLecteur);
+  assertEquals(await traits.typesDe(0), []);
+  assertEquals(await traits.typesDe(-3), []);
+  assertEquals(await traits.typesDe(1.5), []);
+  //  `Debugant` vit hors du Pokédex : pas de fiche, pas de types, pas
+  //  de bulle — et surtout pas d'erreur.
+  assertEquals(await traits.typesDe(999999), []);
+});
+
+Deno.test("DES FICHES ILLISIBLES NE CASSENT PAS LE TIRAGE", async () => {
+  //  C'EST LE CONTRÔLE QUI JUSTIFIE LA LECTURE SÉPARÉE. Le fichier des
+  //  fiches échoue, les deux autres passent : le sexe et le talent
+  //  doivent continuer de se tirer, et seule la bulle y perd.
+  const traits = new TraitsEnFichiers((chemin) =>
+    chemin.includes("especes-fiches") ? Promise.reject(new Error("404")) : vraiLecteur(chemin)
+  );
+  assertEquals(await traits.typesDe(345), []);
+  const tirer = await traits.pourLeTirage();
+  assert(tirer(345) !== null, "le tirage est tombé avec les fiches");
+  assert(
+    (await traits.nomDuTalent(65)).length > 0,
+    "le nom du talent est tombé avec les fiches",
+  );
+});
+
+Deno.test("LE FICHIER DES FICHES N'EST LU QU'UNE FOIS", async () => {
+  //  MÊME DISCIPLINE QUE LES DEUX AUTRES : la promesse est gardée, pas
+  //  son résultat, donc deux appels simultanés partagent UNE lecture.
+  //  C'est la règle du dossier, celle que `comptoirs.ts` ne suivait pas
+  //  et qu'on a corrigée le 13 décembre.
+  const vus: string[] = [];
+  const traits = new TraitsEnFichiers((chemin) => {
+    vus.push(chemin);
+    return vraiLecteur(chemin);
+  });
+  const [a, b] = await Promise.all([traits.typesDe(345), traits.typesDe(347)]);
+  await traits.typesDe(1);
+  assertEquals(vus.filter((c) => c.includes("especes-fiches")).length, 1, vus.join(" | "));
+  assert(a.length > 0 && b.length > 0);
+});
+
+Deno.test("UNE FICHE ABÎMÉE EST SAUTÉE, LES AUTRES PASSENT", () => {
+  const par = typesDepuis(JSON.stringify({
+    fiches: {
+      "1": { types: ["plante", "poison"] },
+      "2": { types: "plante" },
+      "3": { types: [] },
+      "4": null,
+      "zero": { types: ["feu"] },
+      "-5": { types: ["eau"] },
+      "6": { types: ["acier", 42, "  "] },
+    },
+  }));
+  assertEquals(par.get(1), ["plante", "poison"]);
+  //  CE QUI N'EST PAS UNE LISTE, CE QUI EST VIDE, CE QUI N'EST PAS UN
+  //  NUMÉRO D'ESPÈCE : sauté, pas rejeté. Une entrée abîmée ne doit pas
+  //  priver les 954 autres de leur bulle.
+  assertEquals(par.get(2), undefined);
+  assertEquals(par.get(3), undefined);
+  assertEquals(par.get(4), undefined);
+  assertEquals(par.get(-5), undefined);
+  //  ET LES BRIBES D'UNE LISTE MIXTE SONT GARDÉES, nettoyées.
+  assertEquals(par.get(6), ["acier"]);
+});
+
+Deno.test("UN FICHIER DE FICHES SANS SA CLEF SE PLAINT", () => {
+  assertThrows(() => typesDepuis(JSON.stringify({ autre: {} })), TraitsIllisibles);
+  assertThrows(() => typesDepuis("pas du json"), TraitsIllisibles);
 });

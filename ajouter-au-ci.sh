@@ -158,6 +158,17 @@ MANQUANTS = [
         "      #  voie.",
     ),
     (
+        "retour-du-labo",
+        "La carte du retour du laboratoire",
+        "« Affiche le pokémon en question, fais une card comme\n"
+        "      #  d'habitude » (14 décembre) : un sprite dont la boîte doit\n"
+        "      #  tenir contre le `height: auto` de ModernBB, un cadre dont le\n"
+        "      #  fond doit se distinguer d'un encadré sans variante, et une\n"
+        "      #  infobulle qui s'ouvre au survol ET au clavier. Rien de tout\n"
+        "      #  ça ne se mesure sans page servie — et c'est ce harnais qui a\n"
+        "      #  trouvé la bulle illisible dans la revue du sujet.",
+    ),
+    (
         "validation",
         "Valider une présentation",
         "Le code de validation, le dé chromatique et ce que le staff\n"

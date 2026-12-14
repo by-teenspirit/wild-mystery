@@ -200,7 +200,7 @@
       18 novembre.  */
   --wm-sexe-femelle:           #e9a0bd;
   --wm-sexe-male:              #8fc4e8;
-  --wm-infobulle-doux:         #d8cabd;
+  --wm-infobulle-doux:         #ece3da;
 
   /*  LES DEUX TAGS DE PENSION. « Que les tags pension & élevage aient
       un fond d'une couleur différente » — 8 décembre. Deux paires, et
@@ -437,7 +437,7 @@ body.wm-sombre {
       redéfinit son voisin.  */
   --wm-sexe-femelle:           #e9a0bd;
   --wm-sexe-male:              #8fc4e8;
-  --wm-infobulle-doux:         #d8cabd;
+  --wm-infobulle-doux:         #ece3da;
   --wm-tag-pension-fond:       #2b3a44;
   --wm-tag-pension-texte:      #8fc9e2;
   --wm-tag-elevage-fond:       #343d2e;
