@@ -376,6 +376,77 @@ jobs:
       - name: La carte dresseur
         run: deno task tcard
 
+      #  Ajouté le 14 décembre 2026.
+      #  Les six branches et la montée de palier. Un arbre qui se déplie
+      #  dans la page, avec des choix ouverts : ce qui se mesure est
+      #  qu'un palier atteint ouvre les bons, et eux seuls.
+      - name: L arbre des paliers
+        run: deno task arbre
+
+      #  Ajouté le 14 décembre 2026.
+      #  La codebox, la citation, le spoiler, le hide et le code. Cinq
+      #  balises que ModernBB rend à sa façon et qu'on rhabille :
+      #  rien de tout ça ne se vérifie sans navigateur.
+      - name: Les balises du message
+        run: deno task balises
+
+      #  Ajouté le 14 décembre 2026.
+      #  Les badges sont nos propres dessins, pas ceux du jeu. Ce harnais
+      #  mesure leur place dans la fiche et dans la liste.
+      - name: Les champions d arene
+        run: deno task champions
+
+      #  Ajouté le 14 décembre 2026.
+      #  Les dates se lisent dans l'ordre et au bon fuseau. Un décalage
+      #  d'un jour ne se voit que dans une page rendue.
+      - name: La chronologie
+        run: deno task chrono
+
+      #  Ajouté le 14 décembre 2026.
+      #  L'état d'un défi et ce qu'il ouvre. Trois états, et le passage
+      #  de l'un à l'autre.
+      - name: Les defis
+        run: deno task defis
+
+      #  Ajouté le 14 décembre 2026.
+      #  Les listes à puces et numérotées dans un message, que ModernBB
+      #  réécrit. « Je veux pas de tableau, que du flexbox » : c'est
+      #  ici que ça se vérifie.
+      - name: Les listes
+        run: deno task listes
+
+      #  Ajouté le 14 décembre 2026.
+      #  Le panneau de modération, qui est l'un des templates changés
+      #  depuis 2019 — donc celui dont le DOM nous surprend le plus.
+      - name: Les outils de moderation
+        run: deno task moderation
+
+      #  Ajouté le 14 décembre 2026.
+      #  Le bloc des présents, et les couleurs de groupe. Elles viennent
+      #  du forum et non du code : une couleur qui se perd ne se voit
+      #  qu'à l'écran.
+      - name: Qui est en ligne
+        run: deno task qui-est-en-ligne
+
+      #  Ajouté le 14 décembre 2026.
+      #  L'ordre des annexes et leurs liens. Quatorze pages dont l'ordre
+      #  est une décision, pas un hasard.
+      - name: Le sommaire
+        run: deno task sommaire
+
+      #  Ajouté le 14 décembre 2026.
+      #  Les compteurs du forum et leur mise en forme. Des nombres qui
+      #  changent de largeur font sauter la ligne.
+      - name: Les statistiques
+        run: deno task statistiques
+
+      #  Ajouté le 14 décembre 2026.
+      #  La bascule claire/sombre. `outils/contraste.mjs` mesure le
+      #  contraste des pages entières ; celui-ci mesure que la
+      #  bascule elle-même fonctionne, ce qui n'est pas la même chose.
+      - name: Le theme sombre
+        run: deno task theme
+
       #  Ajouté le 1er décembre.
       #  « Un compteur de quand va passer la prochaine relève, mais
       #  seulement quand on vient de poster un message qui attend une
