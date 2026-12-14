@@ -2330,6 +2330,56 @@ elif ! python3 outils/zones-sql.py --verifier; then
   gronde "les zones et leur seed ne correspondent pas"
 fi
 
+echo "── 44. toute fonction appelée par le relais prend « p » ────────"
+# `src/adaptateurs/supabase/appel.ts` envoie TOUS les appels sous la même
+# forme : `body: JSON.stringify({ p: argument })`. PostgREST cherche donc
+# `<fonction>(p …)`, et une fonction SQL déclarée sans argument est
+# introuvable — HTTP 404, PGRST202.
+#
+# CE N'EST PAS UN PROBLÈME DE CACHE, et c'est ce qui rend la règle utile :
+# le message dit « not found in the schema cache », on lance un
+# `notify pgrst, 'reload schema'`, et rien ne change. Il faut lire la
+# ligne suivante — « searched for the function … WITH PARAMETER P » —
+# pour voir que la fonction demandée n'existe pas.
+#
+# `medailles_sans_compteur` a crié toutes les cinq minutes pendant des
+# semaines. `joueurs_a_relever` avait le même défaut et n'avait pas
+# encore crié : sa tâche ne tourne qu'une fois par semaine, et son
+# échec passe pour « rien à relever ». Les deux sont réparées par la
+# 0118 ; cette règle est là pour la troisième.
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "   python3 absent du PATH — signatures non vérifiées"
+else
+  if ! python3 - <<'FINPY'
+import re, pathlib, glob, sys
+
+appelees = set()
+for f in glob.glob("src/**/*.ts", recursive=True):
+    if ".test." in f:
+        continue
+    t = pathlib.Path(f).read_text()
+    appelees |= set(re.findall(r'appeler\(\s*"([a-z_]+)"', t))
+    appelees |= set(re.findall(r'const nom = "([a-z_]+)"', t))
+
+sig = {}
+for f in sorted(glob.glob("supabase/migrations/*.sql")):
+    t = pathlib.Path(f).read_text()
+    for m in re.finditer(r"create or replace function ([a-z_]+)\(([^)]*)\)", t):
+        sig[m.group(1)] = m.group(2).strip()
+
+fautives = [n for n in sorted(appelees) if n in sig and sig[n] == ""]
+for n in fautives:
+    print(f"   \u2717 {n}() ne prend aucun argument, et le relais l'appelle")
+print(f"   {len(appelees)} fonctions appelées par le relais")
+sys.exit(1 if fautives else 0)
+FINPY
+  then
+    echo "   le relais les appellerait en { p: … } : PostgREST rendrait 404."
+    echo "   donne-leur « p jsonb default '{}'::jsonb », comme les autres."
+    fautes=$((fautes + 1))
+  fi
+fi
+
 echo "── 43. chaque fossile a les images que la fouille demande ──────"
 # LE MESSAGE D'UNE FOUILLE MONTRE LE FOSSILE TROUVÉ, et son image vient
 # du dépôt — pas de PokéAPI, qui n'en a aucune au commit épinglé et pas

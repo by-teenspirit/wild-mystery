@@ -19,6 +19,10 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { appelPostgrest } from "../../../src/adaptateurs/supabase/appel.ts";
+//  LE PORT, PAS L'ADAPTATEUR : ce fichier construit les adaptateurs mais
+//  déclare ses dépendances par leurs ports, et le journal ne fait pas
+//  exception.
+import type { JournalDeReleve } from "../../../src/application/ports.ts";
 import { RegistreSupabase } from "../../../src/adaptateurs/supabase/registre.ts";
 import {
   BilansEnAttenteSupabase,
@@ -113,7 +117,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-12-a";
+const VERSION = "2026-12-14-a";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -215,6 +219,11 @@ type Montage = {
    *  Le comptoir était écrit et éprouvé depuis le 11 décembre. Il
    *  n'était appelé par rien — c'est ce que cette ligne corrige. */
   readonly fossilesARecevoir: RecevoirLesFossiles;
+  /** Le journal, pour que le comptoir s'y inscrive comme les autres
+   *  tâches. Les autres reçoivent le leur dans leur constructeur ; le
+   *  comptoir n'en prend pas, parce qu'il ne POSTE rien — mais il lit,
+   *  et ce qu'il lit doit se relire. */
+  readonly journal: JournalDeReleve;
   /** Les sujets où il va lire, depuis `data/laboratoires.json`. Pas une
    *  constante : le sujet peut être déplacé ou doublé sans toucher au
    *  code, comme pour les comptoirs de boutique. */
@@ -552,6 +561,7 @@ function assembler(reglages: Reglages): Montage {
       new DemandesSupabase(appeler),
       signataire,
     ),
+    journal: new JournalSupabase(appeler),
     laboratoires: new LaboratoiresEnFichiers(
       lecteurHttp(),
       reglages.WM_RACINE_DONNEES,
@@ -662,6 +672,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     sujetDuCarnet,
     cartes,
     fossilesARecevoir,
+    journal,
     laboratoires,
     fossilesARendre,
     pokedex,
@@ -790,6 +801,33 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     } catch (e) {
       comptoir.erreurs.push(`data/laboratoires.json : ${(e as Error).message}`);
     }
+
+    //  ── ET IL SE JOURNALISE COMME LES AUTRES ─────────────────────────
+    //
+    //  OUBLIÉ LE 12 DÉCEMBRE, et ça a coûté une enquête. Ses chiffres
+    //  partaient dans la réponse HTTP du relais, que personne ne relit :
+    //  `releve_journal` portait bien une ligne `fossiles` à chaque
+    //  passage — celle du laboratoire, qui ANNONCE —, et rien du tout
+    //  sur le comptoir, qui LIT. Le 14, devant un panier resté sans
+    //  réponse, la question « est-ce qu'il a seulement tourné ? » n'avait
+    //  aucune réponse en base.
+    //
+    //  `traites` COMPTE LES DEMANDES MISES EN FILE, pas les messages lus :
+    //  c'est le chiffre qui se compare à `fossiles` juste en dessous, les
+    //  demandes entrant ici et sortant là.
+    //
+    //  LES ÉCARTS VONT AVEC LES ERREURS, et c'est voulu : un panier
+    //  refusé par le domaine n'est pas une panne, mais sans cette ligne
+    //  personne ne saurait que le sien a été écarté — et c'est
+    //  exactement la question qu'un joueur pose au staff.
+    await journal.noter(
+      "comptoir-fossile",
+      comptoir.demandes,
+      [
+        ...comptoir.erreurs,
+        ...comptoir.ecartees.map((quoi) => `écarté : ${quoi}`),
+      ],
+    );
 
     //  ── LE LABORATOIRE AVANT LE POKÉDEX, ET C'EST UN CHOIX ───────────
     //

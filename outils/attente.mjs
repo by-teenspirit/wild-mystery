@@ -201,30 +201,35 @@ console.log("\nUNE FOUILLE QUI ATTEND SA RÉPONSE");
     `${avant.gauche}/${avant.large} puis ${apres.gauche}/${apres.large}`,
   );
 
-  //  ── LE ZÉRO, ET LE TOUR SUIVANT ─────────────────────────────────
+  //  ── LE ZÉRO, ET CE QUI SE PASSE APRÈS ───────────────────────────
   await p.clock.fastForward(131_000);
   apres = await releve(p);
   dire(
-    "À ZÉRO, ELLE ANNONCE LE PASSAGE",
-    apres.texte === PHRASES.pendant,
+    "À ZÉRO, ELLE DIT QUE LE MAÎTRE DU JEU EST PASSÉ",
+    apres.texte === PHRASES.apres,
     apres.texte,
   );
   dire("ET PREND LA COULEUR DU PASSAGE", apres.passe === true);
-  await p.clock.fastForward(10_000);
+
+  //  ── ET ELLE S'ARRÊTE LÀ (14 décembre) ───────────────────────────
+  //
+  //  Elle repartait sur le tour suivant, et la phrase d'alors le
+  //  permettait — « la réponse arrive dans un instant » disait
+  //  d'attendre. Celle de Callista est un constat et un conseil :
+  //  « s'il n'est pas intervenu, n'hésite pas à prévenir le staff ».
+  //  Repartir sur « passera dans 4 min 50 s » juste après reviendrait à
+  //  dire d'attendre encore, après lui avoir dit d'aller voir le staff.
+  //
+  //  DIX MINUTES D'UN COUP, soit deux tours entiers : la phrase ne doit
+  //  pas bouger d'un mot.
+  await p.clock.fastForward(600_000);
   apres = await releve(p);
   dire(
-    "LA PHRASE TIENT PENDANT QUE LA RELÈVE TRAVAILLE",
-    apres.texte === PHRASES.pendant,
+    "DIX MINUTES PLUS TARD, ELLE DIT ENCORE LA MÊME CHOSE",
+    apres.texte === PHRASES.apres,
     apres.texte,
   );
-  await p.clock.fastForward(15_000);
-  apres = await releve(p);
-  dire(
-    "PUIS LE COMPTEUR REPART SUR LE TOUR SUIVANT",
-    apres.texte === PHRASES.avant("4 min 35 s"),
-    apres.texte,
-  );
-  dire("ET LÂCHE LA COULEUR DU PASSAGE", apres.passe === false);
+  dire("ET GARDE LA COULEUR DU PASSAGE", apres.passe === true);
   await p.close();
 }
 

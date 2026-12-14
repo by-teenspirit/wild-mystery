@@ -1007,6 +1007,17 @@ Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau et mes 3 Morceaux
       //  aussi d'une citation.
       marqueur: c.querySelector(".wm-marqueur")?.textContent ?? "",
       marqueurVu: (c.querySelector(".wm-marqueur")?.getBoundingClientRect().height ?? 0) > 0,
+      //  LES TROIS FONDS, demandés le 14 décembre. Ce qui compte n'est
+      //  pas leur valeur — elle changera — mais leur ÉTAGEMENT : la
+      //  page, puis le cadre, puis les pièces. Trois niveaux, chacun
+      //  distinct du précédent.
+      fond: getComputedStyle(c).backgroundColor,
+      fondDesPieces: [
+        ...new Set(
+          [...c.querySelectorAll(".wm-reveil__piece")]
+            .map((li) => getComputedStyle(li).backgroundColor),
+        ),
+      ],
     }));
     return {
       cartes,
@@ -1017,6 +1028,7 @@ Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau et mes 3 Morceaux
       enClair: [...document.querySelectorAll(".postbody .content")]
         .filter((c) => /\[\[WM-FOSSILE:/.test(c.innerText ?? "")).length,
       phrases: (document.body.textContent.match(/Je souhaite ramener/g) ?? []).length,
+      fondPage: getComputedStyle(document.body).backgroundColor,
     };
   });
 
@@ -1052,6 +1064,35 @@ Je souhaite ramener Galvagon à la vie avec mon Fossile Oiseau et mes 3 Morceaux
   //  LA PHRASE RESTE : c'est elle qu'on lit sans JavaScript, et c'est
   //  elle qui part dans une citation.
   ok("et la phrase du joueur reste", vu.phrases === 2, `${vu.phrases}`);
+
+  //  ── LES TROIS ÉTAGES DU CADRE (14 décembre) ─────────────────────
+  //
+  //  « Tu peux mettre un fond pour le card du labo. » Elle était
+  //  blanche sur une page couleur sable : visible, mais comme un
+  //  encart neutre plutôt que comme une des cartes du jeu.
+  //
+  //  CE QUI SE MESURE EST L'ÉTAGEMENT, pas la teinte — elle changera.
+  //  La page, puis le cadre, puis les pièces : trois niveaux, chacun
+  //  distinct du précédent. Les pièces sont passées de
+  //  `surface-haute` à `surface` en même temps, parce que la première
+  //  n'est qu'à cinq points de la teinte de terre que le cadre vient
+  //  de prendre : sans ce décalage, une paire cessait de se lire comme
+  //  deux morceaux.
+  ok(
+    "le cadre du labo ne porte plus le fond de la page",
+    vu.cartes.every((c) => c.fond !== vu.fondPage),
+    `${vu.cartes[0]?.fond} contre ${vu.fondPage}`,
+  );
+  ok(
+    "les pièces se détachent du cadre",
+    vu.cartes.every((c) => c.fondDesPieces.length === 1 && c.fondDesPieces[0] !== c.fond),
+    vu.cartes.map((c) => `${c.fondDesPieces.join("/")} dans ${c.fond}`).join(" · "),
+  );
+  ok(
+    "et les deux cartes sont habillées pareil",
+    new Set(vu.cartes.map((c) => c.fond)).size === 1,
+    [...new Set(vu.cartes.map((c) => c.fond))].join(" / "),
+  );
   ok("la console est muette", erreurs.length === 0, erreurs.join(" | "));
 
   if (Deno.args.includes("--photo")) {

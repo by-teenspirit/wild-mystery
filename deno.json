@@ -68,6 +68,7 @@
     "champions": "python3 outils/champions.py && deno run -A outils/champions.mjs",
     "arbre": "deno run -A outils/arbre.mjs",
     "repertoire": "deno run -A outils/repertoire.mjs",
+    "qui-est-en-ligne": "deno run -A outils/qui-est-en-ligne.mjs",
     "statistiques": "deno run -A outils/statistiques.mjs",
     "recherche": "deno run -A outils/recherche.mjs",
     "faq": "deno run -A outils/faq.mjs",

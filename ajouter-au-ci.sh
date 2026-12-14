@@ -38,6 +38,7 @@ F=.github/workflows/ci.yml
 
 python3 - <<'PY'
 import pathlib
+from datetime import date as _date
 
 f = pathlib.Path(".github/workflows/ci.yml")
 s = f.read_text()
@@ -77,6 +78,61 @@ MANQUANTS = [
         "      #  passe tombé sous son champ, le bouton social flottant à\n"
         "      #  464 px du bord — et une position ne se vérifie qu'avec un\n"
         "      #  moteur.",
+    ),
+    (
+        "arbre",
+        "L arbre des paliers",
+        "Les six branches et la montée de palier. Un arbre qui se déplie\n      #  dans la page, avec des choix ouverts : ce qui se mesure est\n      #  qu'un palier atteint ouvre les bons, et eux seuls.",
+    ),
+    (
+        "balises",
+        "Les balises du message",
+        "La codebox, la citation, le spoiler, le hide et le code. Cinq\n      #  balises que ModernBB rend à sa façon et qu'on rhabille :\n      #  rien de tout ça ne se vérifie sans navigateur.",
+    ),
+    (
+        "champions",
+        "Les champions d arene",
+        "Les badges sont nos propres dessins, pas ceux du jeu. Ce harnais\n      #  mesure leur place dans la fiche et dans la liste.",
+    ),
+    (
+        "chrono",
+        "La chronologie",
+        "Les dates se lisent dans l'ordre et au bon fuseau. Un décalage\n      #  d'un jour ne se voit que dans une page rendue.",
+    ),
+    (
+        "defis",
+        "Les defis",
+        "L'état d'un défi et ce qu'il ouvre. Trois états, et le passage\n      #  de l'un à l'autre.",
+    ),
+    (
+        "listes",
+        "Les listes",
+        "Les listes à puces et numérotées dans un message, que ModernBB\n      #  réécrit. « Je veux pas de tableau, que du flexbox » : c'est\n      #  ici que ça se vérifie.",
+    ),
+    (
+        "moderation",
+        "Les outils de moderation",
+        "Le panneau de modération, qui est l'un des templates changés\n      #  depuis 2019 — donc celui dont le DOM nous surprend le plus.",
+    ),
+    (
+        "qui-est-en-ligne",
+        "Qui est en ligne",
+        "Le bloc des présents, et les couleurs de groupe. Elles viennent\n      #  du forum et non du code : une couleur qui se perd ne se voit\n      #  qu'à l'écran.",
+    ),
+    (
+        "sommaire",
+        "Le sommaire",
+        "L'ordre des annexes et leurs liens. Quatorze pages dont l'ordre\n      #  est une décision, pas un hasard.",
+    ),
+    (
+        "statistiques",
+        "Les statistiques",
+        "Les compteurs du forum et leur mise en forme. Des nombres qui\n      #  changent de largeur font sauter la ligne.",
+    ),
+    (
+        "theme",
+        "Le theme sombre",
+        "La bascule claire/sombre. `outils/contraste.mjs` mesure le\n      #  contraste des pages entières ; celui-ci mesure que la\n      #  bascule elle-même fonctionne, ce qui n'est pas la même chose.",
     ),
     (
         "attente",
@@ -208,6 +264,18 @@ MANQUANTS = [
     ),
 ]
 
+#  LA DATE EST CELLE DU JOUR OÙ LE SCRIPT TOURNE. Elle était écrite en
+#  dur — « le 1er décembre » — et chaque harnais ajouté depuis portait
+#  cette date-là dans le CI. Un commentaire qui ment sur sa propre date
+#  est pire qu'un commentaire absent : on s'en sert pour dater une
+#  régression.
+MOIS = [
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+]
+_a = _date.today()
+LE_JOUR = f"{'1er' if _a.day == 1 else _a.day} {MOIS[_a.month - 1]} {_a.year}"
+
 ancre = """      - name: La carte dresseur
         run: deno task tcard
 """
@@ -218,7 +286,7 @@ for tache, nom, pourquoi in MANQUANTS:
         print(f"   {tache} : déjà là")
         continue
     ajouts += f"""
-      #  Ajouté le 1er décembre.
+      #  Ajouté le {LE_JOUR}.
       #  {pourquoi}
       - name: {nom}
         run: deno task {tache}

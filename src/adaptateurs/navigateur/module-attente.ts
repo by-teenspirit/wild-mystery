@@ -65,20 +65,12 @@ import { messageQuiAttend, type MessageVu } from "../../navigateur/attente-de-re
  *  ne les lit. */
 export const PHRASES = {
   avant: (restant: string) => `Le Maître du Jeu passera dans ton sujet dans ${restant}.`,
-  //  LA MÊME PHRASE AU PRÉSENT. Celle du dessus est de Callista, mot
-  //  pour mot ; celle-ci n'en change que le temps du verbe, parce que
-  //  les deux se suivent à l'écran et qu'une voix différente au moment
-  //  du passage se remarquerait.
-  pendant: "Le Maître du Jeu passe dans ton sujet.",
+  //  LES DEUX SONT DE CALLISTA, mot pour mot. Seule la majuscule
+  //  d'ouverture est de moi : elle l'a écrite en bas de casse dans une
+  //  phrase de chat, et la première est capitale.
+  apres: "Le Maître du Jeu est passé dans ton sujet. S'il n'est pas intervenu, " +
+    "n'hésite pas à prévenir le staff.",
 };
-
-/** Combien de temps « La relève passe » reste affiché avant que le
- *  compteur reparte sur le tour suivant.
- *
- *  VINGT SECONDES, ET LE CHIFFRE VIENT DU JOURNAL : les passages
- *  relevés tiennent entre cinq et sept secondes. Vingt laisse de la
- *  marge sans laisser la phrase traîner une minute. */
-const PASSAGE_AFFICHE = 20_000;
 
 /** Le battement. Une seconde, parce que les secondes sont affichées. */
 const BATTEMENT = 1000;
@@ -187,35 +179,51 @@ export function poserLAttenteDeReleve(
   ligne.appendChild(texte);
   corps.appendChild(ligne);
 
-  let cible = prochaineReleve(horloge());
-  let passageDepuis: number | null = null;
+  const cible = prochaineReleve(horloge());
+  let fini = false;
 
   function dire(): void {
-    const t = horloge();
-    if (passageDepuis !== null) {
-      if (t - passageDepuis < PASSAGE_AFFICHE) return;
-      //  LE TOUR SUIVANT, calculé sur l'heure COURANTE et non sur
-      //  `cible + PAS` : un onglet mis en veille ne bat pas, et au
-      //  réveil `cible + PAS` pourrait être déjà passé lui aussi.
-      cible = prochaineReleve(t);
-      passageDepuis = null;
-    }
-    const reste = cible - t;
+    if (fini) return;
+    const reste = cible - horloge();
     if (reste > 0) {
       texte.textContent = PHRASES.avant(direLeRestant(reste));
-      ligne.classList.remove("wm-attente--passe");
       return;
     }
-    texte.textContent = PHRASES.pendant;
+    //  ── À ZÉRO, LA LIGNE S'ARRÊTE LÀ ────────────────────────────────
+    //
+    //  Elle repartait sur le tour suivant jusqu'au 14 décembre, et la
+    //  phrase d'alors le permettait : « La relève passe. La réponse
+    //  arrive dans un instant. » disait d'attendre.
+    //
+    //  CELLE DE CALLISTA DIT AUTRE CHOSE. « Le Maître du Jeu EST PASSÉ
+    //  dans ton sujet. S'il n'est pas intervenu, n'hésite pas à
+    //  prévenir le staff. » C'est un constat et un conseil : repartir
+    //  sur « passera dans 4 min 50 s » juste après reviendrait à dire
+    //  au joueur d'attendre encore, alors qu'on vient de lui dire d'
+    //  aller voir le staff.
+    //
+    //  ET LA LIGNE N'A PAS À VIVRE PLUS LONGTEMPS. Quand la réponse
+    //  arrive, elle devient le dernier message du sujet et
+    //  `module-reveil.ts` recharge la page : la ligne disparaît d'elle-
+    //  même. Si elle reste, c'est précisément le cas que la phrase
+    //  traite.
+    texte.textContent = PHRASES.apres;
     ligne.classList.add("wm-attente--passe");
-    passageDepuis = t;
+    fini = true;
+    arreter(battement);
   }
+
+  //  LE BATTEMENT EST DÉCLARÉ AVANT `dire()`, qui l'arrête lui-même à
+  //  zéro. `let` et non `const` : la toute première lecture peut déjà
+  //  être à zéro — un joueur qui poste à 09:04:59 —, et `dire()` doit
+  //  pouvoir arrêter un battement qui n'existe pas encore sans lever.
+  let battement = 0;
 
   //  ON DIT AVANT DE BATTRE : sinon la ligne reste vide une seconde,
   //  et une ligne vide qui apparaît sous un message ressemble à un
   //  défaut d'affichage.
   dire();
-  const battement = battre(dire, BATTEMENT);
+  if (!fini) battement = battre(dire, BATTEMENT);
 
   return () => {
     arreter(battement);

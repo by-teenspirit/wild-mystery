@@ -99,7 +99,6 @@ select ok(
 );
 
 
-rollback;
 
 --  ON REPART PROPRE. Le bloc ci-dessus nettoie ses deux lignes avant
 --  de mesurer ; il les nettoie aussi après, et c'est ce qui le rend
