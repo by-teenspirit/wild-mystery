@@ -29745,6 +29745,44 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: var(--wm-texte-doux, #6e5749);
 }
 
+#modernbb .wm-fossiles__compte--morceaux {
+  right: auto;
+  left: -2px;
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-fossiles__compte--deux {
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+#modernbb .wm-fossiles__compte--deux .wm-fossiles__part {
+  opacity: 0.75;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-fossiles__morceau--absent {
+  opacity: 0.34;
+  filter: grayscale(1) contrast(0.7);
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"] .wm-fossiles__morceau--absent {
+  opacity: 0.16;
+  filter: none;
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent) {
+  opacity: 1;
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent)
+  .wm-fossiles__nom,
+#modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent)
+  .wm-fossiles__espece {
+  opacity: 0.55;
+}
+
 #modernbb .postbody .content .wm-fossiles p,
 #modernbb .wm-fossiles p {
   margin: 0;

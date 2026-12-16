@@ -112,6 +112,76 @@
   background: var(--wm-texte-doux, #6e5749);
 }
 
+/*  ── TROIS PASTILLES POUR TROIS CHOSES, 16 DÉCEMBRE ────────────────
+
+    « C'est pas clair entre le nombre de morceaux que j'ai et le
+    nombre de fossiles complets que j'ai. » Et elle avait les deux
+    sous les yeux : Nautile portait « ×2 » pour deux MORCEAUX sur
+    trois, Fossile Dôme portait « ×2 » pour deux FOSSILES.
+
+    LA POSITION PORTE LE SENS AUTANT QUE LE TEXTE. Les entiers restent
+    à droite, là où le « ×N » a toujours été ; l'avancée en morceaux
+    prend la gauche et l'encre douce ; quand on a les deux, une seule
+    pastille centrée les porte. Trois places, trois natures, et rien à
+    lire pour les distinguer de loin. */
+#modernbb .wm-fossiles__compte--morceaux {
+  right: auto;
+  left: -2px;
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+/*  LA PASTILLE DES DEUX EST CENTRÉE, et c'est le seul cas où elle
+    quitte un coin : elle est plus large que les autres, et la coller
+    à droite la ferait déborder du cadre sur les cases étroites. */
+#modernbb .wm-fossiles__compte--deux {
+  right: 50%;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+/*  LA FRACTION S'EFFACE DEVANT L'ENTIER : c'est le fossile utilisable
+    qu'on cherche d'abord, l'avancée vient après. */
+#modernbb .wm-fossiles__compte--deux .wm-fossiles__part {
+  opacity: 0.75;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  ── CE QUI MANQUE RESTE DESSINÉ ───────────────────────────────────
+
+    Les trois images d'un fossile sont trois PORTIONS superposées à la
+    même place : réunies, elles redonnent le fossile entier. Les
+    dessiner toutes, et laisser en creux celles qu'on n'a pas, montre
+    la forme qui vient au lieu d'un simple chiffre.
+
+    DEUX INTENSITÉS, ET C'EST VOULU. Sur une case entamée, le creux se
+    voit — c'est là qu'on veut lire la progression. Sur une case où on
+    n'a rien, il s'efface : une case vide ne doit pas attirer l'œil
+    plus fort qu'une case où il ne manque qu'un morceau. */
+#modernbb .wm-fossiles__morceau--absent {
+  opacity: 0.34;
+  filter: grayscale(1) contrast(0.7);
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"] .wm-fossiles__morceau--absent {
+  opacity: 0.16;
+  filter: none;
+}
+
+/*  ET LA CASE VIDE NE S'ATTÉNUE PLUS DEUX FOIS. Le creux porte déjà
+    l'absence ; lui ajouter l'opacité de la case rendait le fossile
+    illisible, au point qu'on ne distinguait plus de quel fossile il
+    s'agissait. Le gris reste sur les mots, qui en ont besoin. */
+#modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent) {
+  opacity: 1;
+}
+
+#modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent)
+  .wm-fossiles__nom,
+#modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent)
+  .wm-fossiles__espece {
+  opacity: 0.55;
+}
+
 /*  ── LES MARGES DE `p`, LE PIÈGE DÉJÀ VU TROIS FOIS ────────────────
 
     `05-sujet.css` écrit `#modernbb .postbody .content p { margin: 0 0

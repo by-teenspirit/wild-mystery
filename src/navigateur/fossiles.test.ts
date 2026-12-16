@@ -16,6 +16,7 @@ import {
   messageDesDemandes,
   pairesDesFossiles,
   plancheDesFossiles,
+  texteDuCompte,
 } from "./fossiles.ts";
 
 //  LE DÉCOR PREND SES NUMÉROS DANS LE VRAI `data/fossiles.json` : le
@@ -68,25 +69,56 @@ Deno.test("LA PLANCHE MONTRE LES ONZE, QU'ON LES AIT OU NON", () => {
   //  ce qui EXISTE et ce qu'on cherche.
   const vide = plancheDesFossiles(LUS, []);
   assertEquals(vide.length, 2);
-  assertEquals(vide.map((c) => compteDeLaCase(c)), ["×0", "×0"]);
+  assertEquals(vide.map((c) => texteDuCompte(compteDeLaCase(c))), ["0/3", "0/3"]);
   assertEquals(vide.map((c) => cequOnADeLaCase(c)), ["rien", "rien"]);
   assertEquals(vide.map((c) => c.avecQuoi), [null, null]);
 });
 
-Deno.test("LE COMPTE EST CELUI DES MORCEAUX, ET L'ENTIER L'EMPORTE", () => {
+Deno.test("UNE FRACTION POUR LES MORCEAUX, UN « × » POUR LES ENTIERS", () => {
+  //  ── LE DÉFAUT QUE CES DEUX LIGNES MESURENT ────────────────────
+  //
+  //  « C'est pas clair entre le nombre de morceaux que j'ai et le
+  //  nombre de fossiles complets que j'ai. » — 16 décembre. Les deux
+  //  rendaient « ×2 » : le même signe pour deux morceaux sur trois et
+  //  pour deux fossiles entiers.
   const p = plancheDesFossiles(LUS, [
     { objetId: 991105, quantite: 2 },
     { objetId: 991001, quantite: 1 },
   ]);
-  //  DEUX MORCEAUX D'AMBRE : « ×2 », en couleur, et pas encore
-  //  réveillable — il en faut trois.
-  assertEquals(compteDeLaCase(p[1]), "×2");
+  //  DEUX MORCEAUX D'AMBRE : la fraction dit le compte ET le but.
+  assertEquals(texteDuCompte(compteDeLaCase(p[1])), "2/3");
   assertEquals(cequOnADeLaCase(p[1]), "morceaux");
   assertEquals(p[1].avecQuoi, null);
   //  UN FOSSILE RACINE ENTIER : « ×1 », et réveillable tout de suite.
-  assertEquals(compteDeLaCase(p[0]), "×1");
+  assertEquals(texteDuCompte(compteDeLaCase(p[0])), "×1");
   assertEquals(cequOnADeLaCase(p[0]), "entier");
   assertEquals(p[0].avecQuoi, "entier");
+});
+
+Deno.test("LES DEUX ENSEMBLE S'ÉCRIVENT ENSEMBLE", () => {
+  //  ── LE CAS QUI ÉTAIT MUET ─────────────────────────────────────
+  //
+  //  L'ancien compte rendait les entiers DÈS QU'IL Y EN AVAIT. Un
+  //  joueur avec un fossile entier et deux morceaux voyait « ×1 » et
+  //  rien d'autre : ses deux morceaux disparaissaient du tableau de
+  //  bord, alors qu'ils sont à un morceau d'un second fossile.
+  const p = plancheDesFossiles(LUS, [
+    { objetId: 991005, quantite: 1 },
+    { objetId: 991105, quantite: 2 },
+  ]);
+  const n = compteDeLaCase(p[1]);
+  assertEquals(n.entiers, 1);
+  assertEquals(n.morceaux, { a: 2, requis: 3 });
+  assertEquals(texteDuCompte(n), "2/3 + ×1");
+});
+
+Deno.test("UN ENTIER SANS MORCEAU N'AFFICHE PAS DE FRACTION", () => {
+  //  « 0/3 » à côté de « ×2 » ferait croire à un manque alors qu'il
+  //  n'y a rien à compléter : on a le fossile.
+  const p = plancheDesFossiles(LUS, [{ objetId: 991001, quantite: 2 }]);
+  const n = compteDeLaCase(p[0]);
+  assertEquals(n.morceaux, null);
+  assertEquals(texteDuCompte(n), "×2");
 });
 
 Deno.test("TROIS MORCEAUX SUFFISENT, ET L'ENTIER PASSE AVANT", () => {
@@ -102,9 +134,10 @@ Deno.test("TROIS MORCEAUX SUFFISENT, ET L'ENTIER PASSE AVANT", () => {
     { objetId: 991105, quantite: 3 },
   ]);
   assertEquals(deux[1].avecQuoi, "entier");
-  //  ET LE COMPTE MONTRE L'ENTIER : afficher « ×3 » à côté d'un
-  //  fossile entier qu'on possède serait faux.
-  assertEquals(compteDeLaCase(deux[1]), "×1");
+  //  ET LE COMPTE MONTRE LES DEUX : l'entier qu'on possède, ET les
+  //  trois morceaux qui en feraient un second. Afficher « ×1 » seul
+  //  effaçait trois morceaux du tableau de bord.
+  assertEquals(texteDuCompte(compteDeLaCase(deux[1])), "3/3 + ×1");
 });
 
 Deno.test("UNE LIGNE DE SAC À ZÉRO OU ABÎMÉE NE COMPTE PAS", () => {
@@ -112,7 +145,7 @@ Deno.test("UNE LIGNE DE SAC À ZÉRO OU ABÎMÉE NE COMPTE PAS", () => {
     { objetId: 991105, quantite: 0 },
     { objetId: 991105, quantite: -4 },
   ]);
-  assertEquals(compteDeLaCase(p[1]), "×0");
+  assertEquals(texteDuCompte(compteDeLaCase(p[1])), "0/3");
 });
 
 //  ── UN PANIER, 9 DÉCEMBRE 2026 ────────────────────────────────────

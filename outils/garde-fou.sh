@@ -309,19 +309,41 @@ echo "── 8. le paquet livré est celui des sources ────────�
 # novembre. La règle existait, elle ne regardait simplement pas ce
 # fichier-là. Une garde qui ne couvre pas le cas qui est déjà arrivé
 # n'est pas une garde.
-for src in js/wild-mystery.ts js/annexes.ts js/carnet.ts js/carte.ts; do
+# ── ET LE PAQUET DES HARNAIS, 16 DÉCEMBRE ──────────────────────────
+#
+# `js/harnais-sommaire.js` n'était pas dans cette liste. Il n'est pas
+# servi aux joueurs, donc il paraissait sans enjeu — sauf qu'il est le
+# code que les harnais MESURENT. Le 16 décembre il avait deux jours de
+# retard : le harnais des fossiles a passé 58 contrôles au vert sur du
+# code que plus personne n'exécutait.
+#
+# UN FAUX VERT EST PIRE QU'UN ROUGE. Un rouge se répare ; un vert qui
+# ne mesure rien donne la permission de livrer.
+#
+# IL SE CONSTRUIT SANS `--minify` — c'est sa tâche qui le dit — donc la
+# comparaison doit employer la même commande, sinon elle gronderait
+# toujours.
+for src in js/wild-mystery.ts js/annexes.ts js/carnet.ts js/carte.ts js/harnais-sommaire.ts; do
   [ -f "$src" ] || continue
   livre="${src%.ts}.js"
+  if [ "$src" = "js/harnais-sommaire.ts" ]; then
+    petit=""
+    quoi="deno task harnais"
+  else
+    petit="--minify"
+    quoi="deno task construire"
+  fi
   if ! command -v deno > /dev/null 2>&1; then
     echo "   $livre : non vérifié, deno n'est pas sur ce poste"
   elif [ ! -f "$livre" ]; then
-    gronde "$livre manque — lance « deno task construire »"
+    gronde "$livre manque — lance « $quoi »"
   else
     paquet=$(mktemp -d)
-    if deno bundle --platform browser --format iife --minify \
+    # shellcheck disable=SC2086
+    if deno bundle --platform browser --format iife $petit \
       -o "$paquet/w.js" "$src" > /dev/null 2>&1; then
       if ! cmp -s "$livre" "$paquet/w.js"; then
-        gronde "$livre ne correspond pas aux sources — relance « deno task construire » et commite"
+        gronde "$livre ne correspond pas aux sources — relance « $quoi » et commite"
       else
         echo "   $livre : à jour"
       fi

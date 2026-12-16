@@ -50,6 +50,7 @@ import {
   pairesDesFossiles,
   plancheDesFossiles,
   SUJET_FOSSILES,
+  texteDuCompte,
 } from "../../navigateur/fossiles.ts";
 
 /** Où la planche se pose. Callista colle ce noeud dans son message :
@@ -134,28 +135,73 @@ function cadreDuFossile(
     return true;
   };
 
-  if (c.entiers === 0 && c.morceaux > 0) {
+  //  ── LA PASTILLE PREND LA FORME DE CE QU'ELLE COMPTE ───────────────
+  //
+  //  Trois classes pour trois choses : les entiers à droite, l'avancée
+  //  en morceaux à gauche, et les deux ensemble au milieu. La feuille
+  //  n'a pas à deviner le cas depuis le texte.
+  const poserLeCompte = (): void => {
+    const n = compteDeLaCase(c);
+    if (n.entiers !== null && n.morceaux !== null) {
+      //  DEUX MORCEAUX DE TEXTE, PAS UNE CHAÎNE : la fraction s'efface
+      //  devant l'entier, et une seule chaîne ne permettrait pas de
+      //  donner deux graisses sans injecter du HTML.
+      const pastille = el(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+      pastille.append(
+        el(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`),
+        doc.createTextNode(` + ×${n.entiers}`),
+      );
+      cadre.append(pastille);
+      return;
+    }
+    const classe = n.morceaux !== null
+      ? "wm-fossiles__compte wm-fossiles__compte--morceaux"
+      : "wm-fossiles__compte";
+    cadre.append(el(doc, "span", classe, texteDuCompte(n)));
+  };
+
+  //  ── LA PILE RECONSTITUE LE FOSSILE ────────────────────────────────
+  //
+  //  Les trois images d'un fossile ne sont pas trois vignettes : ce
+  //  sont trois PORTIONS, superposées à la même place, qui redonnent
+  //  le fossile entier une fois réunies.
+  //
+  //  ON LES DESSINE DONC TOUTES LES TROIS, et celles qu'on n'a pas
+  //  restent en creux. La case montre alors ce qui manque À L'IMAGE,
+  //  pas seulement un chiffre — c'est ce qu'elle a retenu le 16
+  //  décembre, et la fraction à côté dit le compte exact.
+  //
+  //  Y COMPRIS QUAND ON N'A RIEN : le fossile en creux montre le but.
+  //  L'ancienne case y posait la vignette entière en couleur, passée
+  //  au gris par la feuille — ce qui se lisait comme une image qui
+  //  n'avait pas chargé.
+  if (c.entiers === 0) {
     const pile = el(doc, "div", "wm-fossiles__pile");
-    const combien = Math.min(c.morceaux, c.requis);
-    for (let n = 1; n <= combien; n++) {
+    for (let n = 1; n <= c.requis; n++) {
       const a = decor.adresseDeFossile(c.fossile.clef, n as 1 | 2 | 3);
       if (a === null) continue;
       const img = doc.createElement("img");
       img.src = a;
       img.alt = "";
       img.loading = "lazy";
-      img.className = "wm-fossiles__morceau";
+      img.className = n <= c.morceaux
+        ? "wm-fossiles__morceau"
+        : "wm-fossiles__morceau wm-fossiles__morceau--absent";
       pile.append(img);
     }
     if (pile.childElementCount > 0) {
       cadre.append(pile);
-      cadre.append(el(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+      poserLeCompte();
       return cadre;
     }
   }
 
+  //  UN ENTIER EN MAIN SE MONTRE ENTIER. Ses morceaux, s'il y en a,
+  //  sont dits par la pastille et non par l'image : empiler une
+  //  reconstitution par-dessus un fossile qu'on possède déjà ne dirait
+  //  rien de plus et brouillerait les deux.
   pose(decor.adresseDeFossile(c.fossile.clef, "entier"), "wm-fossiles__image");
-  cadre.append(el(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+  poserLeCompte();
   return cadre;
 }
 
@@ -191,39 +237,33 @@ export function caseDuFossile(
   //  partir une demande que la base refuse par « MOITIE_SEULE », et le
   //  joueur attendrait une réponse pour rien. Ce qu'elle dit à la
   //  place, c'est où aller la combiner.
+  //  ── ET ELLE NE LE DIT QUE QUAND C'EST UTILE ───────────────────
+  //
+  //  Les deux autres phrases qu'elle portait — « 3 morceaux, ou le
+  //  fossile entier » et « encore 1 morceau » — répétaient la
+  //  fraction qui est juste au-dessus, sur la vignette. Celle-ci ne
+  //  répète rien : aucun chiffre ne dit qu'une moitié prête attend sa
+  //  jumelle, et c'est la seule chose qu'un joueur a besoin de lire
+  //  ici.
   if (c.fossile.moitie !== null) {
     li.dataset.wmMoitie = c.fossile.moitie;
-    li.append(
-      el(
-        doc,
-        "p",
-        "wm-fossiles__manque",
-        c.avecQuoi !== null
-          ? "prêt — il lui faut son autre moitié"
-          : c.morceaux === 0
-          ? `${c.requis} morceaux, ou le fossile entier`
-          : `encore ${c.requis - c.morceaux} morceau${c.requis - c.morceaux > 1 ? "x" : ""}`,
-      ),
-    );
+    if (c.avecQuoi !== null) {
+      li.append(el(doc, "p", "wm-fossiles__manque", "prêt — il lui faut son autre moitié"));
+    }
     return li;
   }
 
-  //  CE QU'IL MANQUE, DIT EN CLAIR. « ×2 » seul ne dit pas combien il
-  //  en faut : à quinze cases, on ne va pas rouvrir le règlement.
-  if (c.avecQuoi === null) {
-    const reste = c.requis - c.morceaux;
-    li.append(
-      el(
-        doc,
-        "p",
-        "wm-fossiles__manque",
-        c.morceaux === 0
-          ? `${c.requis} morceaux, ou le fossile entier`
-          : `encore ${reste} morceau${reste > 1 ? "x" : ""}`,
-      ),
-    );
-    return li;
-  }
+  //  ── « ENCORE 1 MORCEAU » EST PARTI, 16 DÉCEMBRE ───────────────────
+  //
+  //  Cette phrase existait parce que « ×2 » ne disait pas combien il en
+  //  faut. La fraction le dit : « 2/3 » porte le compte ET le but, et
+  //  la pile montre la part qui manque. Garder les deux ferait répéter
+  //  la même chose à deux endroits de la même case.
+  //
+  //  LA LIGNE RESTE POUR LES MOITIÉS, juste au-dessus : là elle ne
+  //  compte pas, elle dit où aller — une moitié seule ne réveille rien,
+  //  et aucun chiffre ne l'explique.
+  if (c.avecQuoi === null) return li;
 
   //  LE SIGNAL DU BOUTON EST À PART. `data-wm-a` dit ce qu'on a dans
   //  le sac ; il ne dit pas si ça suffit — deux morceaux et trois

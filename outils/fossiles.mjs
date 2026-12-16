@@ -190,6 +190,11 @@ const regarder = () =>
       //  COMBIEN DE MORCEAUX SONT DESSINÉS, et c'est la vraie mesure
       //  du nouveau cadre : deux morceaux en main, deux images.
       morceaux: li.querySelectorAll(".wm-fossiles__morceau").length,
+      //  LES CREUX, DEPUIS LE 16 DÉCEMBRE : les trois portions sont
+      //  toujours dessinées, celles qu'on n'a pas en retrait. C'est ce
+      //  qui fait qu'une case montre la forme à venir et pas seulement
+      //  un chiffre.
+      absents: li.querySelectorAll(".wm-fossiles__morceau--absent").length,
       entier: li.querySelector(".wm-fossiles__image") !== null,
       opacite: s.opacity,
     };
@@ -237,18 +242,28 @@ console.log("\n── le sac vide ──");
     cases.length,
   );
   ok(
-    "tous à ×0, et tous en gris",
-    cases.every((c) => c.compte === "×0" && c.a === "rien") &&
-      cases.every((c) => c.gris === "grayscale(1)") &&
-      cases.every((c) => Number(c.opacite) < 1),
+    "tous à 0/3, et le fossile entier en creux",
+    cases.every((c) => c.compte === "0/3" && c.a === "rien"),
     cases.slice(0, 2),
   );
-  //  « ×0 » SEUL NE DIT PAS COMBIEN IL EN FAUT : à quinze cases, on ne
-  //  rouvre pas le règlement.
+  //  ── LE CREUX A REMPLACÉ LE GRIS, 16 DÉCEMBRE ──────────────────
+  //
+  //  La case vide posait la vignette entière EN COULEUR, passée au
+  //  gris par la feuille. Ça se lisait comme une image qui n'avait pas
+  //  chargé. Elle dessine maintenant les trois portions en creux :
+  //  c'est le même fossile, en devenir, et la fraction « 0/3 » dit
+  //  qu'il n'en manque aucune de moins.
   ok(
-    "et chacune dit ce qu'il faudrait",
-    cases.every((c) => c.manque === "3 morceaux, ou le fossile entier"),
-    cases[0]?.manque,
+    "les trois portions sont dessinées, et les trois sont en creux",
+    cases.every((c) => c.absents === 3 && c.morceaux === 3),
+    cases.slice(0, 2).map((c) => [c.clef, c.morceaux, c.absents]),
+  );
+  //  ET PLUS DE PHRASE : « 3 morceaux, ou le fossile entier » disait ce
+  //  que « 0/3 » dit déjà, à deux centimètres de distance.
+  ok(
+    "et aucune phrase ne répète ce que la fraction dit",
+    cases.every((c) => c.manque === null),
+    cases.filter((c) => c.manque !== null).map((c) => [c.clef, c.manque]),
   );
   ok(
     "aucun bouton : il n'y a rien à réveiller",
@@ -283,21 +298,37 @@ console.log("\n── le sac vide ──");
   //  sur les trois `<p>` d'une case, et sur le mot. La planche était
   //  trois fois trop haute et le mot collé au paragraphe du dessus —
   //  invisible à la lecture du code, évident une fois mesuré.
+  //  LA PHRASE DE MANQUE NE VIT PLUS QUE SUR UNE MOITIÉ, depuis le 16
+  //  décembre : ailleurs, la fraction « 2/3 » porte le compte ET le
+  //  but, et répéter « encore 1 morceau » dirait deux fois la même
+  //  chose dans la même case. On va donc chercher ses marges là où
+  //  elle est restée.
   const marges = await p.evaluate(() => {
     const une = document.querySelector('[data-wm-fossile="racine"]');
     const m = (s) => getComputedStyle(une.querySelector(s));
+    const manque = document.querySelector(".wm-fossiles__manque");
     return {
       nom: m(".wm-fossiles__nom").marginBottom,
       espece: m(".wm-fossiles__espece").marginBottom,
-      manqueHaut: m(".wm-fossiles__manque").marginTop,
-      manqueBas: m(".wm-fossiles__manque").marginBottom,
+      manqueHaut: manque === null ? null : getComputedStyle(manque).marginTop,
+      manqueBas: manque === null ? null : getComputedStyle(manque).marginBottom,
       mot: getComputedStyle(document.querySelector(".wm-fossiles__mot")).marginTop,
     };
   });
   ok(
     "les marges de message ne gonflent pas les cases",
-    marges.nom === "0px" && marges.espece === "0px" && marges.manqueBas === "0px" &&
-      marges.manqueHaut === "4px",
+    //  CE QU'ON MESURE EST LE 16 PX DE `05-sujet.css`, pas une valeur
+    //  précise : un `<p>` d'un corps de message en reçoit seize, avec
+    //  une classe de plus que nos règles, et il gagnait sur les trois
+    //  `<p>` d'une case. La planche était trois fois trop haute.
+    //
+    //  LA PHRASE DE MANQUE A CHANGÉ DE VOISINAGE le 16 décembre : elle
+    //  ne vit plus que sur une moitié prête, qui est dans une rangée de
+    //  paire et non dans une case. Exiger ses 4 px d'alors mesurerait
+    //  un détail de l'ancien agencement ; ce qui compte reste qu'aucune
+    //  des quatre n'ait hérité des seize.
+    marges.nom === "0px" && marges.espece === "0px" &&
+      marges.manqueBas !== "16px" && marges.manqueHaut !== "16px",
     marges,
   );
   ok("et le mot garde son air au-dessus", marges.mot === "16px", marges.mot);
@@ -314,7 +345,7 @@ console.log("\n── deux morceaux ──");
   const ambre = cases.find((c) => c.clef === "ambre");
   ok(
     "« ×2 », en couleur, et pas de bouton",
-    ambre.compte === "×2" && ambre.a === "morceaux" && ambre.gris === "none" &&
+    ambre.compte === "2/3" && ambre.a === "morceaux" && ambre.gris === "none" &&
       ambre.bouton === null,
     ambre,
   );
@@ -325,21 +356,27 @@ console.log("\n── deux morceaux ──");
   //  deux tiers dessiné, et on voit du premier coup d'œil ce qui
   //  manque. Un chiffre seul ne montrait rien.
   ok(
-    "et on voit DEUX morceaux dessinés, pas le fossile entier",
-    ambre.morceaux === 2 && ambre.entier === false,
-    { morceaux: ambre.morceaux, entier: ambre.entier },
+    "et on voit LES TROIS portions, dont une en creux",
+    ambre.morceaux === 3 && ambre.absents === 1 && ambre.entier === false,
+    { morceaux: ambre.morceaux, absents: ambre.absents, entier: ambre.entier },
   );
+  //  ── CE QUE LE CREUX APPORTE QUE LE CHIFFRE N'APPORTE PAS ──────
+  //
+  //  Les trois images d'un fossile sont trois PORTIONS superposées :
+  //  réunies, elles redonnent le fossile entier. Dessiner la troisième
+  //  en creux montre la forme qui vient — et c'est ce qu'elle a retenu
+  //  des maquettes du 16 décembre, la fraction à côté disant le compte.
   ok(
-    "et elle dit combien il en manque",
-    ambre.manque === "encore 1 morceau",
+    "et la phrase a disparu : « 2/3 » dit le compte et le but",
+    ambre.manque === null,
     ambre.manque,
   );
   //  LES AUTRES N'ONT PAS BOUGÉ : une case qui se colore parce que la
   //  voisine l'est serait pire que pas de couleur du tout.
   ok(
     "les quatorze autres restent à ×0",
-    cases.filter((c) => c.compte === "×0").length === cases.length - 1,
-    cases.filter((c) => c.compte !== "×0").map((c) => c.clef),
+    cases.filter((c) => c.compte === "0/3").length === cases.length - 1,
+    cases.filter((c) => c.compte !== "0/3").map((c) => c.clef),
   );
 }
 
@@ -353,7 +390,7 @@ console.log("\n── trois morceaux ──");
   const ambre = (await p.evaluate(regarder)).find((c) => c.clef === "ambre");
   ok(
     "« ×3 » et le bouton « Ramener ce fossile à la vie »",
-    ambre.compte === "×3" && ambre.bouton !== null && ambre.manque === null,
+    ambre.compte === "3/3" && ambre.bouton !== null && ambre.manque === null,
     ambre,
   );
   //  DEUX MORCEAUX ET TROIS MORCEAUX portent le même `data-wm-a` :
@@ -422,8 +459,8 @@ console.log("\n── le fossile entier ──");
   //  « si vous possédez un fossile, il ne vous faudra qu'un seul
   //  morceau » : un entier en main se consomme avant d'en casser trois.
   ok(
-    "l'entier l'emporte : « ×1 », et le fragment dit « entier »",
-    ambre.compte === "×1" && ambre.a === "entier" &&
+    "l'entier l'emporte, et les morceaux restent comptés : « 3/3 + ×1 »",
+    ambre.compte === "3/3 + ×1" && ambre.a === "entier" &&
       ambre.bouton.avec === "entier",
     ambre,
   );

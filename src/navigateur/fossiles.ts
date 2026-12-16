@@ -209,12 +209,51 @@ export function pairesDesFossiles(
   return cases;
 }
 
-/** Le compte à afficher sur une case : « ×2 », et rien d'autre.
+/** Ce qu'une case a : des entiers, une avancée en morceaux, ou les deux.
  *
- *  L'ENTIER L'EMPORTE QUAND ON EN A UN : montrer « ×0 » à côté d'un
- *  fossile entier qu'on possède serait faux. */
-export function compteDeLaCase(c: CaseDeFossile): string {
-  return `×${c.entiers > 0 ? c.entiers : c.morceaux}`;
+ *  ── « ×2 » DISAIT DEUX CHOSES OPPOSÉES ──────────────────────────────
+ *
+ *  « C'est pas clair entre le nombre de morceaux que j'ai et le nombre
+ *  de fossiles complets que j'ai. » — 16 décembre, et elle avait les
+ *  deux cas sous les yeux : Nautile portait « ×2 » pour deux MORCEAUX
+ *  sur trois, Fossile Dôme portait « ×2 » pour deux FOSSILES. Le même
+ *  signe, deux sens contraires.
+ *
+ *  PIRE, LE TROISIÈME CAS ÉTAIT MUET : l'ancien compte rendait les
+ *  entiers DÈS QU'IL Y EN AVAIT, donc un joueur avec un entier et deux
+ *  morceaux voyait « ×1 » et rien d'autre. Ses deux morceaux
+ *  disparaissaient du tableau de bord.
+ *
+ *  LES DEUX COMPTES SONT DONC RENDUS SÉPARÉMENT, et c'est l'affichage
+ *  qui décide de la forme : « ×2 » pour des entiers, « 2/3 » pour une
+ *  avancée, « 2/3 + ×1 » quand on a les deux. Une fraction ne se
+ *  confond pas avec une multiplication. */
+export interface CompteDeCase {
+  /** Combien de fossiles entiers, ou `null` s'il n'y en a aucun. */
+  readonly entiers: number | null;
+  /** L'avancée en morceaux, ou `null` quand elle n'apprend rien.
+   *
+   *  ELLE N'APPREND RIEN DANS UN SEUL CAS : des entiers en main et
+   *  zéro morceau. Écrire « 0/3 » à côté de « ×2 » ferait croire à un
+   *  manque alors qu'il n'y a rien à compléter. */
+  readonly morceaux: { readonly a: number; readonly requis: number } | null;
+}
+
+export function compteDeLaCase(c: CaseDeFossile): CompteDeCase {
+  return {
+    entiers: c.entiers > 0 ? c.entiers : null,
+    morceaux: c.morceaux > 0 || c.entiers === 0 ? { a: c.morceaux, requis: c.requis } : null,
+  };
+}
+
+/** Le compte en toutes lettres : « ×2 », « 2/3 », « 2/3 + ×1 », « 0/3 ». */
+export function texteDuCompte(n: CompteDeCase): string {
+  const f = n.morceaux === null ? null : `${n.morceaux.a}/${n.morceaux.requis}`;
+  const e = n.entiers === null ? null : `×${n.entiers}`;
+  if (f !== null && e !== null) return `${f} + ${e}`;
+  //  L'UN DES DEUX EST TOUJOURS LÀ : `compteDeLaCase` ne rend jamais
+  //  deux `null`. Sans entier, les morceaux sont écrits même à zéro.
+  return (f ?? e) as string;
 }
 
 /** Ce qu'une case montre : un fossile entier, des morceaux, ou rien. */

@@ -3708,7 +3708,19 @@ ${MOT_DE_CLOTURE}`;
     return cases;
   }
   function compteDeLaCase(c) {
-    return `\xD7${c.entiers > 0 ? c.entiers : c.morceaux}`;
+    return {
+      entiers: c.entiers > 0 ? c.entiers : null,
+      morceaux: c.morceaux > 0 || c.entiers === 0 ? {
+        a: c.morceaux,
+        requis: c.requis
+      } : null
+    };
+  }
+  function texteDuCompte(n) {
+    const f = n.morceaux === null ? null : `${n.morceaux.a}/${n.morceaux.requis}`;
+    const e = n.entiers === null ? null : `\xD7${n.entiers}`;
+    if (f !== null && e !== null) return `${f} + ${e}`;
+    return f ?? e;
   }
   function cequOnADeLaCase(c) {
     if (c.entiers > 0) return "entier";
@@ -3830,27 +3842,37 @@ ${MOT_DE_CLOTURE}`;
       cadre2.append(img);
       return true;
     };
-    if (c.entiers === 0 && c.morceaux > 0) {
+    const poserLeCompte = () => {
+      const n = compteDeLaCase(c);
+      if (n.entiers !== null && n.morceaux !== null) {
+        const pastille = el3(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+        pastille.append(el3(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
+        cadre2.append(pastille);
+        return;
+      }
+      const classe = n.morceaux !== null ? "wm-fossiles__compte wm-fossiles__compte--morceaux" : "wm-fossiles__compte";
+      cadre2.append(el3(doc, "span", classe, texteDuCompte(n)));
+    };
+    if (c.entiers === 0) {
       const pile = el3(doc, "div", "wm-fossiles__pile");
-      const combien = Math.min(c.morceaux, c.requis);
-      for (let n = 1; n <= combien; n++) {
+      for (let n = 1; n <= c.requis; n++) {
         const a = decor.adresseDeFossile(c.fossile.clef, n);
         if (a === null) continue;
         const img = doc.createElement("img");
         img.src = a;
         img.alt = "";
         img.loading = "lazy";
-        img.className = "wm-fossiles__morceau";
+        img.className = n <= c.morceaux ? "wm-fossiles__morceau" : "wm-fossiles__morceau wm-fossiles__morceau--absent";
         pile.append(img);
       }
       if (pile.childElementCount > 0) {
         cadre2.append(pile);
-        cadre2.append(el3(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+        poserLeCompte();
         return cadre2;
       }
     }
     pose(decor.adresseDeFossile(c.fossile.clef, "entier"), "wm-fossiles__image");
-    cadre2.append(el3(doc, "span", "wm-fossiles__compte", compteDeLaCase(c)));
+    poserLeCompte();
     return cadre2;
   }
   function caseDuFossile(doc, c, decor) {
@@ -3864,14 +3886,12 @@ ${MOT_DE_CLOTURE}`;
     }
     if (c.fossile.moitie !== null) {
       li.dataset.wmMoitie = c.fossile.moitie;
-      li.append(el3(doc, "p", "wm-fossiles__manque", c.avecQuoi !== null ? "pr\xEAt \u2014 il lui faut son autre moiti\xE9" : c.morceaux === 0 ? `${c.requis} morceaux, ou le fossile entier` : `encore ${c.requis - c.morceaux} morceau${c.requis - c.morceaux > 1 ? "x" : ""}`));
+      if (c.avecQuoi !== null) {
+        li.append(el3(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
+      }
       return li;
     }
-    if (c.avecQuoi === null) {
-      const reste = c.requis - c.morceaux;
-      li.append(el3(doc, "p", "wm-fossiles__manque", c.morceaux === 0 ? `${c.requis} morceaux, ou le fossile entier` : `encore ${reste} morceau${reste > 1 ? "x" : ""}`));
-      return li;
-    }
+    if (c.avecQuoi === null) return li;
     li.dataset.wmPret = "oui";
     li.append(boutonDeChoix(doc, {
       clef: c.fossile.clef,
