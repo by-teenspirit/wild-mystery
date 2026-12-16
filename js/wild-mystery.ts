@@ -69,6 +69,7 @@ import {
   lireMaPension,
   messageDeConfier,
   messageDeReprendre,
+  nomsDEspeces,
 } from "../src/navigateur/pension-planche.ts";
 import {
   CIBLE as CIBLE_DES_FOSSILES,
@@ -1245,20 +1246,19 @@ async function poserLaPension(): Promise<void> {
       que le carnet. Il n'est chargé QUE si la planche a quelque chose
       à nommer : sur un sujet de pension sans personne, c'est une
       requête de moins.  */
-  let noms: Record<string, string> | null = null;
+  let noms = new Map<number, string>();
   if (RACINE !== null && (ma.aConfier.length > 0 || ma.sejours.length > 0)) {
     const lu = await fetch(`${RACINE}especes.json`, { credentials: "omit" })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
-    const brut = (lu as { especes?: unknown } | null)?.especes;
-    if (Array.isArray(brut)) {
-      noms = {};
-      for (const e of brut) {
-        if (Array.isArray(e) && e.length >= 2) noms[String(e[0])] = String(e[1]);
-      }
-    }
+    //  LA LECTURE VIT DANS `pension-planche.ts`, et elle y est mesurée
+    //  contre le VRAI fichier. Écrite ici, elle attendait un tableau de
+    //  paires quand `especes.json` porte un objet — et la planche a
+    //  affiché « Pokémon niv. 20 » sur le forum pendant que tout
+    //  passait au vert.
+    noms = nomsDEspeces(lu);
   }
-  const nomDEspece = (especeId: number): string | null => noms?.[String(especeId)] ?? null;
+  const nomDEspece = (especeId: number): string | null => noms.get(especeId) ?? null;
 
   poserLaPlancheDeDepot(document, ma, decor, nomDEspece, connecte);
   poserLaReprise(document, ma, decor, nomDEspece, connecte);

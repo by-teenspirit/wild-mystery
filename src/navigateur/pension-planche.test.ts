@@ -18,6 +18,7 @@ import {
   lireMaPension,
   messageDeConfier,
   messageDeReprendre,
+  nomsDEspeces,
   type PokemonAConfier,
   prixDeLaReprise,
   type SejourEnCours,
@@ -187,4 +188,41 @@ Deno.test("LE PRIX EST CELUI QUE LA BASE PRENDRA", () => {
   assertStringIncludes(prixDeLaReprise(sejour({ accepte: false })), "Gratuit");
   assertStringIncludes(prixDeLaReprise(sejour({ niveaux: 3, tarif: 1200 })), "₽");
   assertStringIncludes(prixDeLaReprise(sejour({ niveaux: 3, tarif: 1200 })), "1");
+});
+
+Deno.test("LES NOMS D'ESPÈCE SE LISENT DU VRAI FICHIER", async () => {
+  //  LE VRAI `data/especes.json`, PAS UN DÉCOR. C'est tout l'objet de
+  //  cet essai : le décor que j'aurais écrit aurait eu la forme que je
+  //  croyais — un tableau de paires — et la planche a affiché
+  //  « Pokémon » sur le forum pendant que tout passait au vert.
+  const brut = JSON.parse(
+    await Deno.readTextFile(new URL("../../data/especes.json", import.meta.url)),
+  );
+  const noms = nomsDEspeces(brut);
+  assert(noms.size > 900, `seulement ${noms.size} espèces`);
+  assertEquals(noms.get(1), "Bulbizarre");
+  //  LES DEUX DE LA PLANCHE DU FORUM, celles qui disaient « Pokémon ».
+  assertEquals(noms.get(359), "Absol");
+  assertEquals(noms.get(345), "Lilia");
+});
+
+Deno.test("ET LA FORME EN TABLEAU DE PAIRES AUSSI", () => {
+  //  Un outil qui régénère ce fichier pourrait choisir l'une ou
+  //  l'autre forme ; les deux coûtent la même chose à lire.
+  const noms = nomsDEspeces({ especes: [["7", "Carapuce"], ["25", "Pikachu"]] });
+  assertEquals(noms.get(7), "Carapuce");
+  assertEquals(noms.get(25), "Pikachu");
+});
+
+Deno.test("UN FICHIER ABSURDE REND UNE CARTE VIDE, PAS UNE ERREUR", () => {
+  for (const brut of [null, 42, "non", {}, { especes: null }, { especes: 7 }]) {
+    assertEquals(nomsDEspeces(brut).size, 0);
+  }
+  //  ET LES ENTRÉES ABÎMÉES SONT SAUTÉES, pas rejetées : une ligne
+  //  cassée ne doit pas priver les 954 autres de leur nom.
+  const noms = nomsDEspeces({
+    especes: { "0": "Rien", "-3": "Non", "7": "", "25": "Pikachu" },
+  });
+  assertEquals(noms.size, 1);
+  assertEquals(noms.get(25), "Pikachu");
 });

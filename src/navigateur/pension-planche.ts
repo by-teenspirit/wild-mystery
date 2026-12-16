@@ -311,3 +311,44 @@ export function prixDeLaReprise(s: SejourEnCours): string {
   if (!s.accepte || s.niveaux === 0) return "Gratuit : il n'a encore rien gagné.";
   return `${s.tarif.toLocaleString("fr-FR").replace(/ | /g, " ")} ₽`;
 }
+
+/*  ── LES NOMS D'ESPÈCE, LUS DU VRAI FICHIER ───────────────────────
+
+    `data/especes.json` porte `especes` comme un OBJET — `{"1":
+    "Bulbizarre", "2": "Herbizarre", …}` — et pas comme une liste de
+    paires.
+
+    JE L'AI LU DE TRAVERS, et la planche a affiché « Pokémon niv. 20 »
+    au lieu de « Absol niv. 20 » sur le vrai forum. La sortie que
+    j'avais sous les yeux, `["1", "Bulbizarre"]`, était celle de
+    `list(dict.items())[0]` — la forme d'un dictionnaire, pas d'un
+    tableau.
+
+    CETTE LECTURE VIT DONC ICI, et plus dans `js/wild-mystery.ts` : un
+    module du navigateur se mesure, un script de page non. L'essai qui
+    l'accompagne ouvre le VRAI `data/especes.json` plutôt qu'un décor
+    écrit à la main — un décor que j'aurais écrit aurait eu la forme
+    que je croyais. */
+export function nomsDEspeces(brut: unknown): Map<number, string> {
+  const noms = new Map<number, string>();
+  if (brut === null || typeof brut !== "object") return noms;
+  const dedans = (brut as { especes?: unknown }).especes;
+  if (dedans === null || dedans === undefined) return noms;
+
+  //  LES DEUX FORMES SONT ACCEPTÉES. L'objet est celle du fichier
+  //  d'aujourd'hui ; le tableau de paires est celle que je croyais, et
+  //  la supporter ne coûte rien — un outil qui régénère ce fichier
+  //  pourrait très bien choisir l'une ou l'autre.
+  const paires: [unknown, unknown][] = Array.isArray(dedans)
+    ? dedans.filter((x): x is [unknown, unknown] => Array.isArray(x) && x.length >= 2)
+      .map((x) => [x[0], x[1]])
+    : Object.entries(dedans as Record<string, unknown>);
+
+  for (const [clef, nom] of paires) {
+    const id = Number(clef);
+    if (!Number.isInteger(id) || id <= 0) continue;
+    if (typeof nom !== "string" || nom.trim() === "") continue;
+    noms.set(id, nom);
+  }
+  return noms;
+}
