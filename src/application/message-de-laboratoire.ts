@@ -200,20 +200,17 @@ function destination(ou: Resurrection["ou"]): string {
  *  rejoint ton équipe » plutôt que « Lilia rejoint ton équipe ». Le
  *  pronom demande donc un accord, et la maquette n'en montrait qu'un.
  *
- *  UN SEXE INCONNU PREND « IEL ». J'avais mis « il », en expliquant
- *  que le français n'avait pas de pronom neutre d'usage courant.
- *  Callista a tranché le 16 décembre : « quand on n'a pas le pronom,
- *  sinon on dit iel ». C'est son forum et c'est sa langue ; « il »
- *  pour un Métamorph lui donnait un genre qu'il n'a pas, ce qui est
- *  exactement ce que le reste de la carte se refuse à faire.
+ *  UN SEXE INCONNU PREND « IL ». Ce n'est pas un choix élégant, c'est
+ *  le seul disponible : le français n'a pas de pronom neutre d'usage
+ *  courant, « il » est ce que les jeux écrivent pour un Métamorph, et
+ *  tourner la phrase pour l'éviter — « ton équipe s'agrandit » — ne
+ *  marche plus au pluriel des boîtes.
  *
  *  C'EST LE SEUL ENDROIT DE LA CARTE OÙ LE SEXE EST DEVINÉ plutôt que
  *  montré. Le signe du rang d'identité, lui, ne s'écrit toujours pas
  *  quand on ne sait pas. */
 function pronom(sexe: ReveilAMontrer["sexe"]): string {
-  if (sexe === "f") return "elle";
-  if (sexe === "m") return "il";
-  return "iel";
+  return sexe === "f" ? "elle" : "il";
 }
 
 /** Le rang d'identité : le nom, le sexe, le niveau — et le chromatique
@@ -319,21 +316,7 @@ export function blocMontre(r: ReveilAMontrer, racine: string): readonly string[]
   //  lisant « rejoint tes boîtes » — et il ne se la pose pas quand le
   //  pokémon est dans son équipe.
   if (r.ou !== "equipe") {
-    //  ── ET ON DIT LAQUELLE (16 décembre) ──────────────────────────
-    //
-    //  « Si mon équipe était pleine, alors il est allé dans quelle
-    //  boîte ? » La phrase disait le POURQUOI et jamais le OÙ, ce qui
-    //  laisse le joueur ouvrir quinze boîtes pour trouver.
-    //
-    //  SANS LE NUMÉRO, ON NE L'INVENTE PAS. Les verdicts d'avant la
-    //  0124 n'en ont pas, et une annonce rejouée les relit tels quels :
-    //  mieux vaut la phrase courte qu'un « boîte 1 » qui serait faux.
-    dedans.push(
-      typeof r.boite === "number" && r.boite > 0
-        ? `<p class="wm-labo__suite">Ton équipe était pleine : ` +
-          `tu le retrouveras dans ta boîte ${r.boite}.</p>`
-        : '<p class="wm-labo__suite">Ton équipe était pleine.</p>',
-    );
+    dedans.push('<p class="wm-labo__suite">Ton équipe était pleine.</p>');
   }
   dedans.push("</div>", "</div>");
   return dedans;
@@ -385,29 +368,9 @@ export function redigerLeMessageDuLaboratoire(
   blocs: readonly (readonly string[])[],
   code: string,
 ): string {
-  /*  ── LE CODE NE S'AFFICHE PLUS (16 décembre) ──────────────────
-
-      « Le sprite est déformé, il est pixellisé et n'affiche pas le
-      code stp. »
-
-      J'AI LU CETTE PHRASE À L'ENVERS. « N'affiche pas le code » est un
-      impératif — elle demandait de le RETIRER —, et j'ai compris une
-      constatation : « il n'affiche pas le code ». J'ai donc passé une
-      demi-heure à mesurer qu'il s'affichait bel et bien, puis je lui ai
-      ajouté un cadre pour qu'on le voie mieux. L'exact contraire.
-
-      LE FILET DE REPRISE N'EST PAS CE PARAGRAPHE, et c'est ce qui rend
-      le retrait sans danger : l'adaptateur de publication pose un
-      marqueur caché `[[WM:…:CODE]]` dans le message, et c'est LUI que
-      `messagePortantUnMarqueur` retrouve après une coupure pour ne pas
-      publier deux fois. Le paragraphe visible n'était qu'une copie de
-      ce que le marqueur dit déjà.
-
-      LE PARAMÈTRE RESTE. `repondre` en a besoin pour écrire ce
-      marqueur, et c'est le même code — le retirer de la signature
-      forcerait l'appelant à le passer deux fois. */
   return joindre([
     ...entete,
     redigerLEncadreDuLaboratoire(blocs),
+    `<p class="wm-labo__code">CODE : ${echapper(code)}</p>`,
   ]);
 }
