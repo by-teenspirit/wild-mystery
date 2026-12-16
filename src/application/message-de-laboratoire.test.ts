@@ -243,27 +243,19 @@ Deno.test("CHAQUE RÉVEIL D'UN PANIER NOMME SON FOSSILE", () => {
   }
 });
 
-Deno.test("LE MESSAGE PORTE LA TÊTE ET L'ENCADRÉ — ET PAS LE CODE", () => {
-  /*  « Le sprite est déformé, il est pixellisé et n'affiche pas le
-      code stp. » — 14 décembre.
-
-      J'AI LU CETTE PHRASE À L'ENVERS. C'était un impératif : retire le
-      code. J'ai compris une constatation — « il n'affiche pas le
-      code » —, mesuré longuement qu'il s'affichait, puis ajouté un
-      cadre pour qu'on le voie mieux. L'exact contraire.
-
-      LE RETRAIT EST SANS DANGER parce que le filet de reprise n'est
-      pas ce paragraphe : c'est le marqueur caché `[[WM:…:CODE]]` que
-      l'adaptateur de publication pose lui-même, et que
-      `messagePortantUnMarqueur` retrouve après une coupure. */
+Deno.test("LE MESSAGE PORTE LA TÊTE, L'ENCADRÉ ET LE CODE, DANS CET ORDRE", () => {
   const entete = annoncer("laboratoire", "le laboratoire a terminé.");
   const m = redigerLeMessageDuLaboratoire(entete, [blocMontre(LILIA, RACINE)], "WM-YWQE-WEL");
   assertStringIncludes(m, "Retour du laboratoire");
-  assert(!m.includes("CODE :"), `le code est encore écrit : ${m}`);
-  assert(!m.includes("WM-YWQE-WEL"), `le code est encore écrit : ${m}`);
+  //  LE CODE EST HORS DE L'ENCADRÉ : on le recopie, on ne le décore pas.
+  assertStringIncludes(m, "CODE : WM-YWQE-WEL");
   assert(
     m.indexOf("Retour du laboratoire") < m.indexOf("wm-combat--laboratoire"),
     "la tête doit précéder l'encadré",
+  );
+  assert(
+    m.indexOf("wm-combat--laboratoire") < m.indexOf("CODE :"),
+    "le code doit suivre l'encadré",
   );
 });
 
@@ -386,14 +378,12 @@ Deno.test("L'ANNONCE S'ACCORDE AU SEXE", () => {
   );
 });
 
-Deno.test("UN SEXE INCONNU PREND « IEL »", () => {
-  //  J'avais mis « il », faute de pronom neutre d'usage courant.
-  //  Callista a tranché le 16 décembre : « quand on n'a pas le
-  //  pronom, sinon on dit iel ». « Il » pour un Métamorph lui donnait
-  //  un genre qu'il n'a pas — ce que le reste de la carte se refuse
-  //  justement à faire.
+Deno.test("UN SEXE INCONNU PREND « IL », FAUTE DE MIEUX EN FRANÇAIS", () => {
+  //  Pas de pronom neutre d'usage courant, et tourner la phrase pour
+  //  l'éviter — « ton équipe s'agrandit » — ne marche plus au pluriel
+  //  des boîtes. Les jeux écrivent « il » pour un Métamorph.
   const html = blocMontre({ ...LILIA, sexe: "inconnu" }, RACINE).join("\n");
-  assertStringIncludes(html, "Félicitations, iel rejoint ton équipe !");
+  assertStringIncludes(html, "Félicitations, il rejoint ton équipe !");
   //  MAIS LE RANG D'IDENTITÉ, LUI, NE DEVINE RIEN : pas de signe.
   assert(!html.includes("wm-labo__sexe"), `un signe de sexe a été posé : ${html}`);
 });

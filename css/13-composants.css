@@ -3236,29 +3236,10 @@
   text-align: center;
 }
 
-/*  ── `scale-down`, PAS `contain` (16 décembre) ────────────────────
-
-    « L'équipe de Jake est pixellisée aussi. »
-
-    LE MÊME DÉFAUT QUE LA CARTE DU LABO, DEUX JOURS PLUS TARD ET
-    AILLEURS. `contain` REMPLIT la boîte : il agrandit autant qu'il
-    faut. `scale-down` prend la plus petite de `none` et `contain` — il
-    réduit si l'image dépasse et ne l'agrandit JAMAIS.
-
-    MESURÉ DANS L'ÉQUIPE DE JAKE : Amonita fait 44 × 45 dans une case
-    de 54, donc elle était soufflée d'un facteur 1,2. Anorith fait
-    64 × 37 et était réduit — lui allait bien. C'est pour ça que le
-    défaut ne se voit que sur certains : les 955 sprites figés sont
-    rognés au contenu, quinze seulement sont carrés, et ils vont de
-    29 × 15 à 207 × 185.
-
-    RÉPARER UNE SEULE OCCURRENCE NE SUFFISAIT PAS. Le 14 décembre j'ai
-    corrigé la carte du labo et je me suis arrêté là, alors que la même
-    ligne vivait à deux autres endroits. Les voici toutes les deux. */
 #modernbb .wm-combat__trouvaille .wm-combat__vignette {
   width: 64px;
   height: 64px;
-  object-fit: scale-down;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 

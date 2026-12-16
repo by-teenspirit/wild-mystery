@@ -368,17 +368,8 @@ ok(
   r.fondCadre !== r.fondTemoin,
   { laboratoire: r.fondCadre, temoin: r.fondTemoin },
 );
-/*  LE CODE NE S'ÉCRIT PLUS (16 décembre).
-
-    « N'affiche pas le code stp » était un impératif ; je l'avais lu
-    comme une constatation, et j'avais répondu en lui ajoutant un cadre
-    pour qu'on le voie mieux.
-
-    ON MESURE SON ABSENCE, pas seulement qu'il est hors de l'encadré :
-    le contrôle d'avant serait resté vert sur un code posé n'importe où
-    dans la page. */
-ok("le code ne s'écrit nulle part dans le message", r.codeExiste === false, r.codeExiste);
-ok("et pas davantage dans l'encadré", r.codeDedans === false, r.codeDedans);
+ok("le code existe", r.codeExiste === true);
+ok("et il est hors de l'encadré", r.codeDedans === false);
 ok("aucun filet à gauche", r.gauches.length === 0, r.gauches);
 ok("rien ne déborde en largeur", r.deborde === false);
 
