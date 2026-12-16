@@ -3259,7 +3259,6 @@
   width: 64px;
   height: 64px;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 /*  ══════════════════════════════════════════════════════════════════
@@ -3416,6 +3415,24 @@
     carte était la seule du projet en `contain` ; la réparation n'est
     pas une trouvaille, c'est un alignement sur la règle de la maison.
 
+    ET LE 16 AU SOIR, LA SUITE : « l'équipe de Jake est pixellisée
+    aussi ». Celle-là n'était PAS un agrandissement. Absol fait 59×92
+    dans une case de 42 : il est RÉDUIT, et `image-rendering: pixelated`
+    sur une réduction prend le plus proche voisin, c'est-à-dire jette
+    une ligne de pixels sur deux. `scale-down` n'y change rien.
+
+    DONC `pixelated` EST PARTI DES DIX-HUIT BLOCS. Il ne sert qu'à
+    garder les pixels francs quand on agrandit ; depuis qu'ils sont tous
+    en `scale-down`, aucun ne peut plus agrandir, et il ne restait que
+    le mal. Seules les médailles le gardent : leur image fait 30 px dans
+    une case de 30 px, et il n'y est qu'une protection contre une
+    largeur imposée par un thème.
+
+    J'AVAIS CORRIGÉ LE DIAGNOSTIC, PAS CE QU'ELLE AVAIT SIGNALÉ. « Le
+    sprite est haché » et « le sprite est agrandi » mènent à deux
+    correctifs différents, et j'ai livré le second en croyant traiter le
+    premier.
+
     LA BOÎTE RESTE À 96 : c'est elle qui réserve la place, donc le
     texte ne saute pas quand le sprite arrive, et les cartes d'un
     panier de cinq gardent leurs rangs alignés même si les cinq
@@ -3425,7 +3442,6 @@
   height: 96px;
   flex: none;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 /*  PAS DE `gap` ICI : chaque rang porte sa propre marge haute, parce
@@ -3972,7 +3988,6 @@
   background: var(--wm-fond-douce, #f3e1d2);
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 /*  UNE CASE SANS SPRITE GARDE SA COLONNE. L'espèce de test n'en a
@@ -4294,7 +4309,6 @@
   height: 56px !important;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-bilanp__nom {

@@ -2588,7 +2588,6 @@ html:has(body.wm-sombre) {
   width: 56px;
   height: 56px;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-bilan__objet-image {
@@ -2866,7 +2865,6 @@ html:has(body.wm-sombre) {
   height: 100%;
   padding: 6px;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-profil__case:has(img) {
@@ -6704,7 +6702,6 @@ body:has(#modernbb .wm-carnet) {
   height: 76px;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-equipe__sprite--vide {
@@ -7683,7 +7680,6 @@ body:has(#modernbb .wm-carnet) {
 #modernbb .wm-boutique__sprite {
   width: 40px;
   height: 40px;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -8098,7 +8094,6 @@ body:has(#modernbb .wm-carnet) {
 #modernbb .wm-commande__sprite {
   width: 40px;
   height: 40px !important;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -10087,7 +10082,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   flex: 0 0 auto;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-recap__texte {
@@ -12202,7 +12196,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 64px;
   height: 64px;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-combat--laboratoire {
@@ -12261,7 +12254,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   height: 96px;
   flex: none;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-labo__dit {
@@ -12505,7 +12497,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   background: var(--wm-fond-douce, #f3e1d2);
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-combat__camp:not(:has(.wm-combat__sprite)) {
@@ -12712,7 +12703,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   height: 56px !important;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-bilanp__nom {
@@ -16772,7 +16762,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   height: 56px !important;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-tcard__pkmn--libre .wm-tcard__sprite {
@@ -17289,7 +17278,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 88%;
   height: 88% !important;
   max-height: 100%;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -19976,7 +19964,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 56px;
   height: 56px;
   padding: 6px;
-  image-rendering: pixelated;
   object-fit: scale-down;
   object-position: bottom;
 }
@@ -20162,7 +20149,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-boites__case img {
   width: 80%;
   height: 80%;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -20179,7 +20165,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   box-sizing: border-box;
   width: 96px;
   height: 96px;
-  image-rendering: pixelated;
   object-fit: scale-down;
   object-position: bottom;
 }
@@ -26945,7 +26930,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 96px;
   height: 96px !important;
   margin: 0 auto var(--wm-espace-6, 6px);
-  image-rendering: pixelated;
   object-fit: scale-down;
   object-position: bottom;
 }
@@ -30407,7 +30391,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-pension__sprite {
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -30574,7 +30557,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   height: 64px;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-pension__carte .wm-pension__nom {

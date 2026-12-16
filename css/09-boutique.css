@@ -146,13 +146,15 @@
     deviennent une bouillie. En pixels nets, ils restent ce qu'ils
     sont — des sprites. */
 /*  `scale-down` ET PAS `contain` : un sprite plus petit que sa case
-    serait agrandi, et `image-rendering: pixelated` à un facteur qui
-    n'est pas entier donne des blocs inégaux. Règle 46 du garde-fou,
-    écrite le 16 décembre après l'avoir trouvé à SEPT endroits. */
+    serait agrandi. Règle 46 du garde-fou, écrite le 16 décembre après
+    l'avoir trouvé à SEPT endroits.
+
+    ET PLUS DE `image-rendering: pixelated` : il ne sert qu'à garder les
+    pixels francs quand on AGRANDIT, et `scale-down` ne grandit jamais.
+    Ici il ne faisait donc que hacher les réductions. Règle 46 bis. */
 #modernbb .wm-boutique__sprite {
   width: 40px;
   height: 40px;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -815,13 +817,15 @@
 /*  `!important` CONTRE MODERNBB, qui pose `height: auto` sur les images
     d'un message (planche 102) : sans lui le sprite s'étire. */
 /*  `scale-down` ET PAS `contain` : un sprite plus petit que sa case
-    serait agrandi, et `image-rendering: pixelated` à un facteur qui
-    n'est pas entier donne des blocs inégaux. Règle 46 du garde-fou,
-    écrite le 16 décembre après l'avoir trouvé à SEPT endroits. */
+    serait agrandi. Règle 46 du garde-fou, écrite le 16 décembre après
+    l'avoir trouvé à SEPT endroits.
+
+    ET PLUS DE `image-rendering: pixelated` : il ne sert qu'à garder les
+    pixels francs quand on AGRANDIT, et `scale-down` ne grandit jamais.
+    Ici il ne faisait donc que hacher les réductions. Règle 46 bis. */
 #modernbb .wm-commande__sprite {
   width: 40px;
   height: 40px !important;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 

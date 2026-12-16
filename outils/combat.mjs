@@ -901,9 +901,25 @@ dire(
   posees.length === 3 && posees.every((v) => v.centree),
   posees.map((v, i) => `${i + 1}:${v.centree}`).join(" "),
 );
+//  ── ET ELLE N'EST PLUS PIXELISÉE, 16 DÉCEMBRE ──────────────────────
+//
+//  Ce contrôle exigeait l'inverse : « un sprite de 30 px agrandi
+//  autrement bave ». C'était vrai du temps où la boîte agrandissait.
+//
+//  DEUX CHOSES ONT CHANGÉ. `scale-down` (14 décembre) empêche tout
+//  agrandissement : l'objet reste à ses 30 px au milieu des 64, donc
+//  il n'y a plus rien à garder net. Et `pixelated` est parti des
+//  dix-huit blocs (16 décembre) parce que sur une RÉDUCTION il jette
+//  une ligne de pixels sur deux — c'est ce qui hachait l'équipe de
+//  Jake.
+//
+//  ACCESSOIREMENT, L'ANCIEN ÉTAT N'ÉTAIT PAS BON NON PLUS : 30 px
+//  dans 64 fait un facteur 2,13, et `pixelated` à un facteur qui n'est
+//  pas entier donne des blocs de un et deux pixels en alternance. Pour
+//  l'agrandir proprement il faudrait une boîte de 60 px — ×2 pile.
 dire(
-  "ELLE EST PIXELISÉE — un sprite de 30 px agrandi autrement bave",
-  vig !== null && vig.pixelisee,
+  "ELLE N'EST PLUS PIXELISÉE — `scale-down` ne l'agrandit pas, il n'y a rien à garder net",
+  vig !== null && !vig.pixelisee,
   vig === null ? "—" : `image-rendering=${vig.pixelisee ? "pixelated" : "lissé"}`,
 );
 dire(

@@ -561,7 +561,6 @@
   width: 56px;
   height: 56px;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-bilan__objet-image {
@@ -1009,7 +1008,6 @@
   height: 100%;
   padding: 6px;
   object-fit: scale-down;
-  image-rendering: pixelated;
 }
 
 /*  ── LES SIX CASES RESTENT, MÊME VIDES ─────────────────────────────

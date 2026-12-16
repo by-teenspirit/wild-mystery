@@ -1385,7 +1385,6 @@
   width: 96px;
   height: 96px !important;
   margin: 0 auto var(--wm-espace-6, 6px);
-  image-rendering: pixelated;
   object-fit: scale-down;
   object-position: bottom;
 }

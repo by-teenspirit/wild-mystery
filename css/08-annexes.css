@@ -2101,7 +2101,6 @@ body:has(#modernbb .wm-carnet) {
       le premier — « pourquoi certains comme Couaneton sont plus
       gros ? ». Un sprite est du dessin au pixel : lissé, il devient
       flou ; `pixelated` garde ses bords nets quand il est réduit. */
-  image-rendering: pixelated;
 }
 
 /*  LA BOÎTE VIDE GARDE EXACTEMENT LA MÊME HAUTEUR. Sans elle, la case

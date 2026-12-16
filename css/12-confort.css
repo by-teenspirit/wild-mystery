@@ -875,7 +875,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   flex: 0 0 auto;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-recap__texte {

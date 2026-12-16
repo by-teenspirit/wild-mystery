@@ -95,13 +95,15 @@
 }
 
 /*  `scale-down` ET PAS `contain` : un sprite plus petit que sa case
-    serait agrandi, et `image-rendering: pixelated` à un facteur qui
-    n'est pas entier donne des blocs inégaux. Règle 46 du garde-fou,
-    écrite le 16 décembre après l'avoir trouvé à SEPT endroits. */
+    serait agrandi. Règle 46 du garde-fou, écrite le 16 décembre après
+    l'avoir trouvé à SEPT endroits.
+
+    ET PLUS DE `image-rendering: pixelated` : il ne sert qu'à garder les
+    pixels francs quand on AGRANDIT, et `scale-down` ne grandit jamais.
+    Ici il ne faisait donc que hacher les réductions. Règle 46 bis. */
 #modernbb .wm-pension__sprite {
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
   object-fit: scale-down;
 }
 
@@ -318,7 +320,6 @@
   height: 64px;
   object-fit: scale-down;
   object-position: bottom;
-  image-rendering: pixelated;
 }
 
 #modernbb .wm-pension__carte .wm-pension__nom {
