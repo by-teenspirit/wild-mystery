@@ -49,11 +49,13 @@ const LILIA: ReveilAMontrer = {
 
 Deno.test("LA CARTE PORTE TOUS LES FAITS DU RÉVEIL", () => {
   const html = blocMontre({ ...LILIA, chromatique: true }, RACINE).join("\n");
-  //  L'espèce, deux fois : dans l'annonce et dans le nom.
+  //  L'ESPÈCE DEUX FOIS SEULEMENT depuis la variante B : le rang
+  //  d'identité et l'alternative de l'image. L'annonce ne la répète
+  //  plus — c'était le défaut que cette variante corrige.
   assertEquals(
     html.match(/Lilia/g)?.length,
-    3,
-    "l'espèce doit être dans l'annonce, le nom et l'alternative",
+    2,
+    "l'espèce doit être dans le rang d'identité et dans l'alternative",
   );
   assertStringIncludes(html, "Niv. 5");
   assertStringIncludes(html, 'data-wm-sexe="m"');
@@ -62,12 +64,12 @@ Deno.test("LA CARTE PORTE TOUS LES FAITS DU RÉVEIL", () => {
   assertStringIncludes(html, "ton équipe");
 });
 
-Deno.test("LES QUATRE RANGS SORTENT DANS L'ORDRE DEMANDÉ", () => {
-  //  « Félicitations, Anorith rejoint ton équipe ! Et ensuite, mettre
-  //  le nom du pokémon, et affiche en dessous, son sexe et son
-  //  niveau de manière hiérarchique. »
+Deno.test("LES TROIS RANGS SORTENT DANS L'ORDRE DEMANDÉ", () => {
+  //  VARIANTE B, choisie sur maquette le 16 décembre : l'annonce, puis
+  //  une seule ligne d'identité « Lilia ♂ Niv. 5 », puis la
+  //  provenance.
   const html = blocMontre(LILIA, RACINE).join("\n");
-  const rangs = ["wm-labo__bravo", "wm-labo__nom", "wm-labo__traits", "wm-labo__venu"];
+  const rangs = ["wm-labo__bravo", "wm-labo__identite", "wm-labo__nom", "wm-labo__venu"];
   const places = rangs.map((r) => html.indexOf(r));
   for (const [i, place] of places.entries()) {
     assert(place >= 0, `le rang ${rangs[i]} est absent`);
@@ -82,7 +84,7 @@ Deno.test("LES QUATRE RANGS SORTENT DANS L'ORDRE DEMANDÉ", () => {
 
 Deno.test("L'ANNONCE EST CELLE QU'ELLE A ÉCRITE", () => {
   const html = blocMontre(LILIA, RACINE).join("\n");
-  assertStringIncludes(html, "Félicitations, Lilia rejoint ton équipe !");
+  assertStringIncludes(html, "Félicitations, il rejoint ton équipe !");
 });
 
 Deno.test("LE SEXE ET LE NIVEAU SONT SÉPARÉS PAR UNE ESPACE DU HTML", () => {
@@ -92,7 +94,7 @@ Deno.test("LE SEXE ET LE NIVEAU SONT SÉPARÉS PAR UNE ESPACE DU HTML", () => {
   const html = blocMontre(LILIA, RACINE).join("\n");
   assertStringIncludes(html, "</span> <span");
   const sansBalises = html.replace(/<[^>]*>/g, "");
-  assertStringIncludes(sansBalises, "♂ Niv. 5");
+  assertStringIncludes(sansBalises, "Lilia ♂ Niv. 5");
 });
 
 Deno.test("LE SPRITE VIENT DE L'ESPÈCE DU VERDICT", () => {
@@ -122,7 +124,8 @@ Deno.test("SANS SPRITE, LA CARTE TIENT DEBOUT", () => {
   assert(!html.includes("<img"), `une image est partie sans adresse : ${html}`);
   //  LES QUATRE RANGS RESTENT : c'est le texte qui porte l'annonce,
   //  pas l'image.
-  assertStringIncludes(html, "Félicitations, Debugant rejoint ton équipe !");
+  assertStringIncludes(html, "Félicitations, il rejoint ton équipe !");
+  assertStringIncludes(html, "Debugant");
   assertStringIncludes(html, "Niv. 5");
   assertStringIncludes(html, "Fossile Racine");
 });
@@ -354,6 +357,55 @@ Deno.test("SANS SPRITE, PAS DE BULLE NON PLUS", () => {
   const html = blocMontre({ ...AVEC_BULLE, especeId: 0 }, RACINE).join("\n");
   assert(!html.includes("wm-infobulle"), `une bulle sans sprite : ${html}`);
   //  LES QUATRE RANGS RESTENT.
-  assertStringIncludes(html, "Félicitations, Lilia rejoint ton équipe !");
+  assertStringIncludes(html, "Félicitations, il rejoint ton équipe !");
   assertStringIncludes(html, "Niv. 5");
+});
+
+//  ── LE PRONOM DE L'ANNONCE (16 décembre) ────────────────────────────
+//
+//  La variante B ne répète plus le nom dans l'annonce, donc elle porte
+//  un pronom — et un pronom français s'accorde. C'est le SEUL endroit
+//  de la carte où le sexe est deviné plutôt que montré.
+
+Deno.test("L'ANNONCE S'ACCORDE AU SEXE", () => {
+  assertStringIncludes(
+    blocMontre(LILIA, RACINE).join("\n"),
+    "Félicitations, il rejoint ton équipe !",
+  );
+  assertStringIncludes(
+    blocMontre({ ...LILIA, sexe: "f" }, RACINE).join("\n"),
+    "Félicitations, elle rejoint ton équipe !",
+  );
+});
+
+Deno.test("UN SEXE INCONNU PREND « IL », FAUTE DE MIEUX EN FRANÇAIS", () => {
+  //  Pas de pronom neutre d'usage courant, et tourner la phrase pour
+  //  l'éviter — « ton équipe s'agrandit » — ne marche plus au pluriel
+  //  des boîtes. Les jeux écrivent « il » pour un Métamorph.
+  const html = blocMontre({ ...LILIA, sexe: "inconnu" }, RACINE).join("\n");
+  assertStringIncludes(html, "Félicitations, il rejoint ton équipe !");
+  //  MAIS LE RANG D'IDENTITÉ, LUI, NE DEVINE RIEN : pas de signe.
+  assert(!html.includes("wm-labo__sexe"), `un signe de sexe a été posé : ${html}`);
+});
+
+Deno.test("LE NOM VIT DANS LE RANG D'IDENTITÉ, PAS DANS SON PROPRE PARAGRAPHE", () => {
+  //  VARIANTE B : « Lilia ♂ Niv. 5 » sur une ligne. Le nom est un
+  //  `<span>` de la ligne, et non plus un `<p>` à lui seul.
+  const html = blocMontre(LILIA, RACINE).join("\n");
+  assertStringIncludes(html, '<p class="wm-labo__identite">');
+  assertStringIncludes(html, '<span class="wm-labo__nom">Lilia</span>');
+  assert(
+    !html.includes('<p class="wm-labo__nom">'),
+    `le nom a gardé son paragraphe d'avant : ${html}`,
+  );
+});
+
+Deno.test("ET LE CHROMATIQUE FERME LA LIGNE, APRÈS LE NIVEAU", () => {
+  const html = blocMontre({ ...LILIA, chromatique: true }, RACINE).join("\n");
+  const ligne = /<p class="wm-labo__identite">([\s\S]*?)<\/p>/.exec(html);
+  assert(ligne !== null, "le rang d'identité est introuvable");
+  assert(
+    ligne[1].indexOf("wm-labo__niveau") < ligne[1].indexOf("wm-labo__chromatique"),
+    `le chromatique passe avant le niveau : ${ligne[1]}`,
+  );
 });

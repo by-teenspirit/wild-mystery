@@ -3440,39 +3440,55 @@
   line-height: 1.45;
 }
 
-/*  LE NOM. Le rang le plus gros de la carte — c'est la réponse à
-    « qu'est-ce que j'ai eu ? », et on doit la lire sans s'arrêter.
+/*  ── LE RANG D'IDENTITÉ : « Lilia ♂ Niv. 5 » ──────────────────────
 
-    `line-height: 1.15` PARCE QU'UN SEUL MOT N'A PAS D'INTERLIGNE à
-    gérer : la valeur de corps de texte lui mettrait de l'air en haut
-    et en bas et le décollerait de son rang de traits. */
-#modernbb .wm-labo__nom {
-  margin: var(--wm-espace-2, 2px) 0 0;
-  color: var(--wm-encre, #2e2018);
-  font-size: var(--wm-taille-titre-section, 19px);
-  font-weight: var(--wm-graisse-gras, 700);
-  line-height: 1.15;
-}
+    Choisi sur maquette le 16 décembre, parmi cinq hiérarchies — c'est
+    la variante B.
 
-/*  LES TRAITS. Une ligne de pastilles, pas une phrase.
+    `baseline` ET PAS `center` : trois tailles sur une ligne — 21, 17 et
+    12,5 px — centrées l'une sur l'autre flottent les unes par rapport
+    aux autres. Alignées sur leur ligne d'écriture, elles se lisent
+    comme une seule suite.
 
-    `flex-wrap` PARCE QUE TROIS PASTILLES ET UN TÉLÉPHONE : à 320 px,
-    « ♀ Niv. 100 Chromatique » ne tient pas sur une ligne à côté d'un
-    sprite, et un mot coupé vaut mieux qu'une carte qui défile de côté. */
-#modernbb .wm-labo__traits {
+    `flex-wrap` PARCE QU'UN TÉLÉPHONE : à 320 px, « Ptéraquatique ♀
+    Niv. 100 Chromatique » ne tient pas à côté d'un sprite de 96. Il
+    passe alors à la ligne plutôt que de faire défiler la carte de
+    côté. */
+#modernbb .wm-labo__identite {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  margin: var(--wm-espace-6, 6px) 0 0;
-  gap: var(--wm-espace-6, 6px);
-  font-size: var(--wm-taille-petit, 11.5px);
+  align-items: baseline;
+  margin: var(--wm-espace-2, 2px) 0 0;
+  gap: var(--wm-espace-8, 8px);
+}
+
+/*  LE NOM MÈNE LA LIGNE. C'est la réponse à « qu'est-ce que j'ai
+    eu ? », et elle doit se lire sans s'arrêter.
+
+    `line-height: 1.1` PARCE QU'UN SEUL MOT N'A PAS D'INTERLIGNE à
+    gérer : la valeur de corps de texte lui mettrait de l'air en haut
+    et en bas et décollerait la ligne de son annonce. */
+#modernbb .wm-labo__nom {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-chapo, 21px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.1;
 }
 
 /*  LE SIGNE DU SEXE PREND SA COULEUR, comme dans la bulle. Deux
-    pastilles grises côte à côte se liraient comme une seule. */
+    pastilles grises côte à côte se liraient comme une seule.
+
+    `--wm-taille-titre-carte` (16 px) ENTRE LE NOM ET LE NIVEAU : plus
+    petit, le signe disparaît à côté d'un nom de 21 ; plus gros, il se
+    lit avant le nom, ce qui n'est pas la hiérarchie demandée.
+
+    ET C'EST UN JETON QUI EXISTE. Deux jetons inventés ont déjà coûté
+    un passage de garde-fou sur ce projet — `--wm-filet-doux` et
+    `--wm-taille-mini` —, et j'en ai écrit deux de plus ici avant de
+    relire `jetons.css`. L'échelle n'a pas de 17 ni de 12,5. */
 #modernbb .wm-labo__sexe {
   color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-normal, 13.5px);
+  font-size: var(--wm-taille-titre-carte, 16px);
   line-height: 1;
 }
 
@@ -3484,8 +3500,11 @@
   color: var(--wm-accent-terre, #8b4725);
 }
 
+/*  LE NIVEAU FERME LA LIGNE, en texte doux : c'est une donnée, pas une
+    annonce, et elle ne doit pas concurrencer le nom. */
 #modernbb .wm-labo__niveau {
-  color: var(--wm-texte-corps, #4e3b30);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-demi, 600);
   letter-spacing: 0.02em;
 }

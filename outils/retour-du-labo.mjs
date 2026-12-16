@@ -250,7 +250,7 @@ const releve = () =>
       //  UNE HIÉRARCHIE SE MESURE EN PIXELS, pas en classes CSS. Un
       //  essai unitaire dit que les quatre `<p>` sont dans l'ordre ;
       //  lui seul peut dire que le nom est plus gros que l'annonce.
-      rangs: ["bravo", "nom", "traits", "venu"].map((n) => {
+      rangs: ["bravo", "identite", "venu"].map((n) => {
         const e = vu(`.wm-labo__${n}`);
         return e === null ? null : {
           n,
@@ -258,6 +258,21 @@ const releve = () =>
           encre: getComputedStyle(e).color,
           haut: e.getBoundingClientRect().top,
           texte: e.innerText.replace(/\s+/g, " ").trim(),
+        };
+      }),
+      //  ── LES TROIS MORCEAUX DE LA LIGNE D'IDENTITÉ ─────────────
+      //
+      //  La variante B les met sur UNE SEULE ligne : ce ne sont plus
+      //  trois rangs qu'on compare de haut en bas, mais trois
+      //  morceaux d'une même suite. C'est là que l'écart doit se voir,
+      //  donc c'est là qu'on mesure.
+      trio: ["nom", "sexe", "niveau"].map((n) => {
+        const e = vu(`.wm-labo__identite .wm-labo__${n}`);
+        return e === null ? null : {
+          n,
+          taille: parseFloat(getComputedStyle(e).fontSize),
+          encre: getComputedStyle(e).color,
+          gauche: e.getBoundingClientRect().left,
         };
       }),
       //  LE CODE HORS DU CADRE : on le cherche DANS le cadre, et on
@@ -369,43 +384,83 @@ ok("rien ne déborde en largeur", r.deborde === false);
     une hiérarchie — et ça passerait au vert dans `*.test.ts`. */
 console.log("\n── les quatre rangs ──");
 {
-  const [bravo, nom, traits, venu] = r.rangs ?? [];
-  ok("les quatre rangs sont posés", (r.rangs ?? []).every((x) => x !== null), r.rangs);
-  ok("l'annonce félicite et nomme la destination", /^Félicitations, Lilia rejoint ton équipe !$/.test(bravo?.texte ?? ""), bravo?.texte);
-  ok("le nom est seul sur son rang", nom?.texte === "Lilia", nom?.texte);
-  ok("les traits disent le sexe puis le niveau", /^♂ Niv\. 5$/.test(traits?.texte ?? ""), traits?.texte);
-  ok("la provenance nomme le fossile", venu?.texte === "Depuis ton Fossile Racine.", venu?.texte);
+  const [bravo, identite, venu] = r.rangs ?? [];
+  ok("les trois rangs sont posés", (r.rangs ?? []).every((x) => x !== null), r.rangs);
+  //  VARIANTE B : l'annonce ne nomme plus le pokémon, elle porte un
+  //  pronom accordé. Le rang d'identité dit qui, sur une seule ligne.
+  ok(
+    "l'annonce félicite sans répéter le nom",
+    /^Félicitations, il rejoint ton équipe !$/.test(bravo?.texte ?? ""),
+    bravo?.texte,
+  );
+  ok(
+    "le rang d'identité tient le nom, le sexe et le niveau",
+    /^Lilia ♂ Niv\. 5$/.test(identite?.texte ?? ""),
+    identite?.texte,
+  );
+  ok(
+    "la provenance nomme le fossile",
+    venu?.texte === "Depuis ton Fossile Racine.",
+    venu?.texte,
+  );
+
+  /*  ── LA HIÉRARCHIE SE MESURE DANS LA LIGNE, PAS ENTRE LES RANGS ──
+
+      La variante B met le nom, le sexe et le niveau sur UNE SEULE
+      ligne. Les trois tailles ne sont donc plus trois rangs empilés
+      qu'on compare de haut en bas : ce sont trois morceaux d'une même
+      suite, et c'est là que l'écart doit se voir.
+
+      ON MESURE DONC LES TROIS `<span>` directement. Un essai unitaire
+      dit qu'ils sont dans l'ordre ; lui seul peut dire que le nom
+      l'emporte sur le niveau. */
+  const trio = Object.fromEntries((r.trio ?? []).filter(Boolean).map((x) => [x.n, x]));
 
   //  L'ÉCART DOIT SE VOIR SANS COMPARER : on exige un tiers de plus,
-  //  pas un pixel de plus. Deux rangs à 13,5 et 14 px se liraient
+  //  pas un pixel de plus. Deux morceaux à 13,5 et 14 px se liraient
   //  comme un seul.
   ok(
     "le nom l'emporte nettement sur l'annonce",
-    (nom?.taille ?? 0) >= (bravo?.taille ?? 0) * 1.33,
-    { annonce: bravo?.taille, nom: nom?.taille },
+    (trio.nom?.taille ?? 0) >= (bravo?.taille ?? 0) * 1.33,
+    { annonce: bravo?.taille, nom: trio.nom?.taille },
   );
   ok(
-    "et les traits se rangent nettement sous le nom",
-    (traits?.taille ?? 1e9) <= (nom?.taille ?? 0) * 0.7,
-    { nom: nom?.taille, traits: traits?.taille },
+    "et le niveau se range nettement sous le nom",
+    (trio.niveau?.taille ?? 1e9) <= (trio.nom?.taille ?? 0) * 0.7,
+    { nom: trio.nom?.taille, niveau: trio.niveau?.taille },
+  );
+  //  LE SIGNE DU SEXE TIENT LE MILIEU : plus petit, il disparaît à côté
+  //  du nom ; plus gros, il se lit avant lui.
+  ok(
+    "le signe du sexe tient entre les deux",
+    (trio.sexe?.taille ?? 0) < (trio.nom?.taille ?? 0) &&
+      (trio.sexe?.taille ?? 0) > (trio.niveau?.taille ?? 1e9),
+    { nom: trio.nom?.taille, sexe: trio.sexe?.taille, niveau: trio.niveau?.taille },
+  );
+  //  ET ILS SE SUIVENT DE GAUCHE À DROITE, dans l'ordre demandé —
+  //  « son sexe et son niveau », après le nom.
+  ok(
+    "le nom, puis le sexe, puis le niveau",
+    (trio.nom?.gauche ?? 0) < (trio.sexe?.gauche ?? 0) &&
+      (trio.sexe?.gauche ?? 0) < (trio.niveau?.gauche ?? 0),
+    { nom: trio.nom?.gauche, sexe: trio.sexe?.gauche, niveau: trio.niveau?.gauche },
   );
   ok(
     "la provenance est le rang le plus discret",
-    (venu?.taille ?? 1e9) <= (traits?.taille ?? 0),
-    { traits: traits?.taille, provenance: venu?.taille },
+    (venu?.taille ?? 1e9) <= (trio.niveau?.taille ?? 0),
+    { niveau: trio.niveau?.taille, provenance: venu?.taille },
   );
   ok(
-    "les quatre rangs s'empilent de haut en bas",
-    (bravo?.haut ?? 0) < (nom?.haut ?? 0) && (nom?.haut ?? 0) < (traits?.haut ?? 0) &&
-      (traits?.haut ?? 0) < (venu?.haut ?? 0),
+    "les trois rangs s'empilent de haut en bas",
+    (bravo?.haut ?? 0) < (identite?.haut ?? 0) && (identite?.haut ?? 0) < (venu?.haut ?? 0),
     (r.rangs ?? []).map((x) => [x?.n, Math.round(x?.haut ?? -1)]),
   );
-  //  L'ANNONCE PREND L'ACCENT, LE NOM PREND L'ENCRE : deux rangs de la
-  //  même couleur à deux tailles, c'est un titre et son sous-titre ;
+  //  L'ANNONCE PREND L'ACCENT, LE NOM PREND L'ENCRE : deux morceaux de
+  //  la même couleur à deux tailles, c'est un titre et son sous-titre ;
   //  ce qu'on veut, c'est une phrase et une étiquette.
-  ok("l'annonce et le nom n'ont pas la même encre", bravo?.encre !== nom?.encre, {
+  ok("l'annonce et le nom n'ont pas la même encre", bravo?.encre !== trio.nom?.encre, {
     annonce: bravo?.encre,
-    nom: nom?.encre,
+    nom: trio.nom?.encre,
   });
 }
 
@@ -429,9 +484,8 @@ console.log("\n── l'infobulle ──");
   ok("mais fermée au repos", avant?.visibilite === "hidden", avant);
   ok(
     "elle porte le talent et les types",
-    (avant?.texte ?? "").includes("Succion") && TYPES_DE_LILIA.every((t) =>
-      (avant?.texte ?? "").toLowerCase().includes(t)
-    ),
+    (avant?.texte ?? "").includes("Succion") &&
+      TYPES_DE_LILIA.every((t) => (avant?.texte ?? "").toLowerCase().includes(t)),
     avant?.texte,
   );
 
@@ -631,7 +685,12 @@ await p.goto("https://exemple.test/un", { waitUntil: "load" });
   //  qui n'aurait repeint aucun texte. C'est le NOM qu'on mesure
   //  maintenant : le rang le plus gros, celui qu'on verrait en premier
   //  s'il restait noir sur fond nuit.
-  const encre = (etat) => etat.rangs?.find((x) => x?.n === "nom")?.encre ?? null;
+  //  LE NOM A QUITTÉ `rangs` POUR `trio` avec la variante B : il n'est
+  //  plus un rang, il est un morceau de la ligne d'identité. Le
+  //  contrôle visait donc `null !== null` et serait repassé au vert
+  //  sur un thème sombre qui n'aurait repeint aucun texte — la même
+  //  panne silencieuse que `encreQuoi` deux jours plus tôt.
+  const encre = (etat) => etat.trio?.find((x) => x?.n === "nom")?.encre ?? null;
   ok(
     "et l'encre du nom change aussi",
     encre(sombre) !== null && encre(sombre) !== encre(clair),

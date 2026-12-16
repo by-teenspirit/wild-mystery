@@ -192,8 +192,40 @@ function destination(ou: Resurrection["ou"]): string {
   return ou === "equipe" ? "ton équipe" : "tes boîtes";
 }
 
-/** Le rang des traits : le sexe, puis le niveau, puis le chromatique
+/** Le pronom de l'annonce, accordé au sexe.
+ *
+ *  ── UNE DÉCISION QUE JE N'AI PAS PU ÉVITER (16 décembre) ────────────
+ *
+ *  La variante choisie ne répète plus le nom dans l'annonce : « il
+ *  rejoint ton équipe » plutôt que « Lilia rejoint ton équipe ». Le
+ *  pronom demande donc un accord, et la maquette n'en montrait qu'un.
+ *
+ *  UN SEXE INCONNU PREND « IL ». Ce n'est pas un choix élégant, c'est
+ *  le seul disponible : le français n'a pas de pronom neutre d'usage
+ *  courant, « il » est ce que les jeux écrivent pour un Métamorph, et
+ *  tourner la phrase pour l'éviter — « ton équipe s'agrandit » — ne
+ *  marche plus au pluriel des boîtes.
+ *
+ *  C'EST LE SEUL ENDROIT DE LA CARTE OÙ LE SEXE EST DEVINÉ plutôt que
+ *  montré. Le signe du rang d'identité, lui, ne s'écrit toujours pas
+ *  quand on ne sait pas. */
+function pronom(sexe: ReveilAMontrer["sexe"]): string {
+  return sexe === "f" ? "elle" : "il";
+}
+
+/** Le rang d'identité : le nom, le sexe, le niveau — et le chromatique
  *  s'il y a lieu.
+ *
+ *  ── UNE SEULE LIGNE, CHOISIE SUR MAQUETTE (16 décembre) ─────────────
+ *
+ *  Cinq hiérarchies lui ont été montrées ; celle-ci est la B. « Lilia ♂
+ *  Niv. 5 » est la forme qu'on lit partout ailleurs dans les jeux, et
+ *  elle tient sur un téléphone sans rien plier — ce que la colonne de
+ *  trois rangs ne garantissait pas.
+ *
+ *  LE NOM N'EST PLUS RÉPÉTÉ. L'annonce dit « il rejoint ton équipe », le
+ *  rang dit qui. Deux fois le même mot à deux lignes d'écart était le
+ *  défaut de la version d'avant.
  *
  *  L'ORDRE EST CELUI QU'ELLE A DEMANDÉ — « son sexe et son niveau ».
  *
@@ -207,8 +239,8 @@ function destination(ou: Resurrection["ou"]): string {
  *  LE CHROMATIQUE EST UN TRAIT, PAS UNE DÉCORATION. Il était noyé dans
  *  la phrase (« ..., mâle, CHROMATIQUE. ») ; c'est la seule chose de
  *  cette carte qu'un joueur raconte ensuite à quelqu'un d'autre. */
-function rangDesTraits(r: ReveilAMontrer): readonly string[] {
-  const bouts: string[] = [];
+function rangDIdentite(r: ReveilAMontrer): readonly string[] {
+  const bouts: string[] = [`<span class="wm-labo__nom">${echapper(r.espece)}</span>`];
   if (r.sexe === "m" || r.sexe === "f") {
     bouts.push(
       `<span class="wm-labo__sexe" data-wm-sexe="${r.sexe}"` +
@@ -267,17 +299,16 @@ export function blocMontre(r: ReveilAMontrer, racine: string): readonly string[]
 
   dedans.push(
     '<div class="wm-labo__dit">',
-    //  L'ANNONCE D'ABORD, et elle nomme déjà le pokémon : c'est elle
-    //  qu'on lit en diagonale en remontant le sujet.
-    `<p class="wm-labo__bravo">Félicitations, ${echapper(r.espece)} rejoint ` +
+    //  L'ANNONCE D'ABORD. Elle ne nomme plus le pokémon — le rang
+    //  d'en dessous s'en charge — donc elle porte un pronom accordé.
+    `<p class="wm-labo__bravo">Félicitations, ${pronom(r.sexe)} rejoint ` +
       `${destination(r.ou)} !</p>`,
-    //  LE NOM SEUL, EN GROS. Il répète l'annonce, et c'est le but :
-    //  l'annonce est une phrase, le nom est une étiquette — on ne lit
-    //  pas une phrase pour savoir ce qu'on vient d'avoir.
-    `<p class="wm-labo__nom">${echapper(r.espece)}</p>`,
+    //  LE RANG D'IDENTITÉ : « Lilia ♂ Niv. 5 », sur une seule ligne.
+    //
     //  L'ESPACE EST DANS LE HTML, PAS DANS LE CSS : sans feuille de
-    //  style, `join(" ")` donne « ♂ Niv. 5 » et pas « ♂Niv. 5 ».
-    `<p class="wm-labo__traits">${rangDesTraits(r).join(" ")}</p>`,
+    //  style, `join(" ")` donne « Lilia ♂ Niv. 5 » et pas
+    //  « Lilia♂Niv. 5 ». C'est la leçon de `bilan.ts`, 7 décembre.
+    `<p class="wm-labo__identite">${rangDIdentite(r).join(" ")}</p>`,
     `<p class="wm-labo__venu">Depuis ton ${echapper(r.fossile)}.</p>`,
   );
   //  LA RAISON NE S'ÉCRIT QUE QUAND IL Y EN A UNE. « Ton équipe était

@@ -12278,26 +12278,24 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: 1.45;
 }
 
-#modernbb .wm-labo__nom {
-  margin: var(--wm-espace-2, 2px) 0 0;
-  color: var(--wm-encre, #2e2018);
-  font-size: var(--wm-taille-titre-section, 19px);
-  font-weight: var(--wm-graisse-gras, 700);
-  line-height: 1.15;
-}
-
-#modernbb .wm-labo__traits {
+#modernbb .wm-labo__identite {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  margin: var(--wm-espace-6, 6px) 0 0;
-  gap: var(--wm-espace-6, 6px);
-  font-size: var(--wm-taille-petit, 11.5px);
+  align-items: baseline;
+  margin: var(--wm-espace-2, 2px) 0 0;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-labo__nom {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-chapo, 21px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.1;
 }
 
 #modernbb .wm-labo__sexe {
   color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-normal, 13.5px);
+  font-size: var(--wm-taille-titre-carte, 16px);
   line-height: 1;
 }
 
@@ -12310,7 +12308,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-labo__niveau {
-  color: var(--wm-texte-corps, #4e3b30);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-demi, 600);
   letter-spacing: 0.02em;
 }
