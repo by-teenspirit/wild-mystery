@@ -3373,25 +3373,152 @@
 
 /*  `width` ET `height` SONT AUSSI DANS LA BALISE : ModernBB pose
     `height: auto` sur les images d'un message, et sans dimensions
-    déclarées le texte saute quand l'image arrive. */
+    déclarées le texte saute quand l'image arrive.
+
+    ── `scale-down` ET SURTOUT PAS `contain` (14 décembre, le soir) ───
+
+    « Le sprite est déformé, il est pixellisé. »
+
+    IL L'ÉTAIT. `contain` REMPLIT la boîte : il agrandit autant que
+    nécessaire pour qu'une dimension touche les 96 px. `scale-down`
+    prend la plus petite de `none` et `contain` — donc il réduit si
+    l'image dépasse, et ne l'agrandit JAMAIS.
+
+    CE QUE LA MESURE A DIT, et c'est la raison pour laquelle le défaut
+    était invisible en relisant le code : les 955 sprites figés sont
+    rognés au contenu, et QUINZE SEULEMENT SONT CARRÉS. Ils vont de
+    29×15 à 207×185. Anorith fait 64×37 : dans une boîte de 96,
+    `contain` le soufflait d'un facteur 1,5. Avec
+    `image-rendering: pixelated`, un facteur qui n'est pas entier donne
+    des blocs de un et deux pixels en alternance — c'est exactement ce
+    qu'elle a vu, et le mot « déformé » était le bon.
+
+    LA FICHE DE COMBAT ET LE BILAN ÉCRIVAIENT DÉJÀ `scale-down`. Cette
+    carte était la seule du projet en `contain` ; la réparation n'est
+    pas une trouvaille, c'est un alignement sur la règle de la maison.
+
+    LA BOÎTE RESTE À 96 : c'est elle qui réserve la place, donc le
+    texte ne saute pas quand le sprite arrive, et les cartes d'un
+    panier de cinq gardent leurs rangs alignés même si les cinq
+    sprites ont cinq tailles. */
 #modernbb .wm-labo__sprite {
   width: 96px;
   height: 96px;
   flex: none;
-  object-fit: contain;
+  object-fit: scale-down;
   image-rendering: pixelated;
 }
 
+/*  PAS DE `gap` ICI : chaque rang porte sa propre marge haute, parce
+    que les écarts ne sont pas égaux — le nom se colle à son annonce,
+    les traits s'en détachent. Un `gap` s'ajouterait aux marges et
+    rendrait les quatre écarts indéchiffrables. */
 #modernbb .wm-labo__dit {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
 }
 
-/*  LA PREMIÈRE PHRASE PORTE L'INFORMATION — le fossile, l'espèce, le
-    niveau, les traits. Elle se lit comme le titre d'un encadré, sans en
-    être un : c'est une phrase, et elle finit par un point. */
+/*  ── LES QUATRE RANGS (14 décembre, le soir) ───────────────────────
+
+    « Félicitations, Anorith rejoint ton équipe ! Et ensuite, mettre le
+    nom du pokémon, et affiche en dessous, son sexe et son niveau de
+    manière hiérarchique. »
+
+    QUATRE TAILLES POUR QUATRE RANGS, et l'écart entre deux rangs
+    voisins doit se voir sans comparer : 13,5 → 19 → 11,5 → 10,5. Une
+    hiérarchie où deux rangs se ressemblent n'est pas une hiérarchie,
+    c'est une liste. */
+
+/*  L'ANNONCE. En accent terre, comme le surtitre de la rencontre : ce
+    n'est pas une donnée, c'est ce que le laboratoire dit au joueur. */
+#modernbb .wm-labo__bravo {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.45;
+}
+
+/*  LE NOM. Le rang le plus gros de la carte — c'est la réponse à
+    « qu'est-ce que j'ai eu ? », et on doit la lire sans s'arrêter.
+
+    `line-height: 1.15` PARCE QU'UN SEUL MOT N'A PAS D'INTERLIGNE à
+    gérer : la valeur de corps de texte lui mettrait de l'air en haut
+    et en bas et le décollerait de son rang de traits. */
+#modernbb .wm-labo__nom {
+  margin: var(--wm-espace-2, 2px) 0 0;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.15;
+}
+
+/*  LES TRAITS. Une ligne de pastilles, pas une phrase.
+
+    `flex-wrap` PARCE QUE TROIS PASTILLES ET UN TÉLÉPHONE : à 320 px,
+    « ♀ Niv. 100 Chromatique » ne tient pas sur une ligne à côté d'un
+    sprite, et un mot coupé vaut mieux qu'une carte qui défile de côté. */
+#modernbb .wm-labo__traits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: var(--wm-espace-6, 6px) 0 0;
+  gap: var(--wm-espace-6, 6px);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LE SIGNE DU SEXE PREND SA COULEUR, comme dans la bulle. Deux
+    pastilles grises côte à côte se liraient comme une seule. */
+#modernbb .wm-labo__sexe {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1;
+}
+
+#modernbb .wm-labo__sexe[data-wm-sexe="m"] {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-labo__sexe[data-wm-sexe="f"] {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-labo__niveau {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-demi, 600);
+  letter-spacing: 0.02em;
+}
+
+/*  LE CHROMATIQUE SE VOIT DE LOIN, et c'est le seul endroit de la
+    carte où on force le regard : c'est l'information rare. */
+#modernbb .wm-labo__chromatique {
+  padding: 1px var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-accent-terre, #8b4725);
+  border-radius: var(--wm-rayon-xs, 4px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/*  LA PROVENANCE. Le rang le plus discret : il ne sert qu'à apparier
+    une réponse avec sa demande dans un panier de cinq fossiles. */
+#modernbb .wm-labo__venu {
+  margin: var(--wm-espace-6, 6px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+/*  LA PREMIÈRE PHRASE D'UN REFUS — « Vieil Ambre : le laboratoire n'a
+    pas pu l'analyser. »
+
+    ELLE N'EST PLUS UTILISÉE PAR LE RÉVEIL depuis les quatre rangs du
+    14 décembre au soir, mais `blocRefuseMontre` l'écrit toujours : un
+    refus n'a ni nom à mettre en gros ni traits à aligner, il a trois
+    phrases. La règle reste donc, et la supprimer aurait sorti les
+    refus de leur mise en page sans que rien ne le dise. */
 #modernbb .wm-labo__quoi {
   margin: 0;
   color: var(--wm-encre, #2e2018);
@@ -3400,13 +3527,22 @@
   line-height: 1.45;
 }
 
-/*  LA SECONDE DIT OÙ LE POKÉMON EST ALLÉ. Information de second rang :
-    on la lit une fois, et on y revient rarement. */
+/*  LA RAISON, QUAND IL Y EN A UNE : « Ton équipe était pleine. »
+    Et les deux phrases qui suivent le titre d'un refus.
+
+    `margin-top` ET PAS `0` : dans le réveil, elle vient après le rang
+    de provenance, et deux lignes collées se liraient comme une seule.
+    Dans le refus, les `<p>` se suivent et ont besoin du même écart. */
 #modernbb .wm-labo__suite {
-  margin: 0;
+  margin: var(--wm-espace-6, 6px) 0 0;
   color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: 1.5;
+}
+
+/*  SAUF LA PREMIÈRE D'UN REFUS, qui suit immédiatement son titre. */
+#modernbb .wm-labo__quoi + .wm-labo__suite {
+  margin-top: var(--wm-espace-4, 4px);
 }
 
 /*  UN REFUS N'A PAS DE SPRITE : rien n'a été réveillé. Il garde donc le
@@ -3414,19 +3550,43 @@
 #modernbb .wm-labo__refus {
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
 }
 
 /*  LE CODE, HORS DE L'ENCADRÉ ET EN PETIT. Il est là pour être recopié
     quand un joueur conteste, pas pour être lu à chaque passage.
 
     `tabular-nums` PARCE QU'UN CODE SE COMPARE CARACTÈRE PAR CARACTÈRE
-    avec celui qu'on a sous les yeux. */
+    avec celui qu'on a sous les yeux.
+
+    ── « N'AFFICHE PAS LE CODE » (14 décembre, le soir) ───────────────
+
+    IL S'AFFICHAIT. Mesuré dans son navigateur sur /t99#15817 :
+    `display: block`, `visibility: visible`, `opacity: 1`, une boîte de
+    800×16 qui portait bien « CODE : WM-HT37-7DF ». Le code n'était pas
+    caché — il était INVISIBLE, ce qui n'est pas la même panne : du
+    11,5 px en texte doux, sans cadre, sur le fond de la page, cent
+    quatre-vingt-dix pixels sous un encadré qui attire tout le regard.
+    Elle a lu la carte et il n'était pas dedans.
+
+    LA RÉPARATION N'EST PAS DE LE RENTRER DANS L'ENCADRÉ : il reste
+    dehors, pour la raison écrite plus haut. Elle est de lui donner un
+    BORD, pour qu'il se lise comme un objet qu'on recopie et plus comme
+    une ligne de texte oubliée sous une carte. Il ne grossit pas et il
+    ne crie pas ; il existe.
+
+    `inline-block` POUR QUE LE CADRE S'ARRÊTE AU CODE : en bloc, il
+    faisait 800 px de large pour quinze caractères. */
 #modernbb .wm-labo__code {
-  margin: var(--wm-espace-8, 8px) 0 0;
-  color: var(--wm-texte-doux, #6e5749);
+  display: inline-block;
+  margin: var(--wm-espace-10, 10px) 0 0;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-petit, 11.5px);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
 }
 
 /*  AU TÉLÉPHONE, LE BLOC S'EMPILE.

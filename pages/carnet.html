@@ -1893,10 +1893,46 @@
               <p class="wm-carnet__surtitre">Le carnet de bord</p>
               <h1 class="wm-carnet__titre">Mes <b>boîtes</b></h1>
               <p class="wm-carnet__chapo">
-            Tout ce que tu as attrapé et que tu n'emmènes pas. Trois boîtes de
+            Tout ce que tu as attrapé et que tu n'emmènes pas. Quinze boîtes de
             trente places — c'est ici, et nulle part ailleurs, que tu changes
             ton équipe.
           </p>
+              <!--  ── LA SAUVEGARDE SE DIT AVANT LE GESTE, PAS APRÈS ───
+
+                    « Tu peux préciser dans le sac qu'il y a une sauvegarde
+                    automatique quand on déplace un pokémon ? » — 14 décembre.
+
+                    L'ACCUSÉ EXISTE DÉJÀ, plus bas : il nomme le pokémon et sa
+                    nouvelle place dès que la base a répondu. Mais il arrive
+                    APRÈS, et la question « est-ce que c'est enregistré ? » se
+                    pose AVANT de lâcher le pokémon — c'est elle qui fait
+                    hésiter, et qui fait chercher un bouton qui n'existe pas.
+
+                    ICI ET PAS DANS LE BLOC DES BOÎTES : on déplace aussi
+                    depuis l'équipe, juste en dessous. Une règle posée dans
+                    une seule des deux moitiés ne vaudrait que pour elle. -->
+              <p class="wm-carnet__regle">
+            Rien à valider : chaque déplacement part dans ta sauvegarde au
+            moment où tu lâches le Pokémon.
+          </p>
+              <!--  ── CE QUI ATTEND UNE PLACE (0122, 15 décembre) ──────
+
+                    « Les capacités en attente, plus visibles. »
+
+                    ELLES L'ÉTAIENT DÉJÀ — dans le panneau de détail d'UN
+                    pokémon, qu'il faut ouvrir pour le voir. Un joueur qui
+                    monte trois pokémons de niveau en un week-end n'a aucune
+                    raison de rouvrir les trois fiches pour découvrir qu'il a
+                    six capacités à ranger.
+
+                    AUCUN APPEL DE PLUS : `carnet_interieur` rend déjà
+                    `enAttente` par pokémon depuis la 0087. C'est une
+                    addition, pas une requête.
+
+                    IL RESTE VIDE QUAND IL N'Y A RIEN, et le script le cache :
+                    un bandeau « 0 capacité en attente » prendrait la place et
+                    ne dirait rien. -->
+              <p class="wm-carnet__alerte" data-wm-boites-attente hidden></p>
             </header>
 
             <!-- ── l'équipe ───────────────────────────────────────────── -->

@@ -2419,6 +2419,68 @@ for f in json.load(open('data/fossiles.json'))['fossiles']:
   fi
 fi
 
+echo "── 45. les trois catalogues du sac ne se marchent pas dessus ───"
+#
+#  POURQUOI CETTE GARDE EXISTE (15 décembre)
+#
+#  Le sac du carnet colle TROIS catalogues bout à bout : la boutique
+#  (`data/objets.json`, plage 990000), les trente fossiles
+#  (`data/fossiles.json`, plages 991001 et 991101) et les cent CT
+#  (`data/ct.json`, plage 992000).
+#
+#  `sacRange` les range dans une `Map` par identifiant. DEUX OBJETS AU
+#  MÊME NUMÉRO, et le second efface le premier en silence : une case du
+#  sac montrerait le mauvais nom et la mauvaise image, sans qu'aucun
+#  essai ne tombe — les trois fichiers sont justes séparément.
+#
+#  Les plages sont écrites dans `data/fossiles.json` (`_identifiants`)
+#  et dans `ct-du-sac.ts`, mais RIEN NE LES FAISAIT RESPECTER. Le
+#  troisième catalogue est arrivé le 14 décembre ; c'est le moment où
+#  une collision devient possible pour de bon.
+if ! python3 - <<'PY'
+import json, sys
+
+def lire(c):
+    with open(c, encoding="utf-8") as f:
+        return json.load(f)
+
+numeros = {}
+doublons = []
+
+def poser(source, identifiant, nom):
+    if identifiant in numeros:
+        doublons.append(f"{identifiant} : « {numeros[identifiant][1]} » ({numeros[identifiant][0]}) "
+                        f"et « {nom} » ({source})")
+    else:
+        numeros[identifiant] = (source, nom)
+
+objets = lire("data/objets.json")
+for o in objets.get("objets", []) + objets.get("horsBoutique", []):
+    poser("objets.json", o["id"], o.get("nom", "?"))
+
+for f in lire("data/fossiles.json")["fossiles"]:
+    poser("fossiles.json", f["id"], f["objet"])
+    poser("fossiles.json", f["morceauId"], "Morceau de " + f["objet"])
+
+#  LES CENT CT SE DÉRIVENT, elles n'ont pas d'identifiant écrit : le
+#  calcul est celui de `ct-du-sac.ts`, et on le refait ici plutôt que de
+#  lire la liste — c'est la formule qui pourrait entrer en collision.
+PREMIER_OBJET_DE_CT = 992000
+for m in lire("data/ct.json").get("ct", []):
+    poser("ct.json", PREMIER_OBJET_DE_CT + m["numero"], f"CT{m['numero']:02d}")
+
+if doublons:
+    print("::error::deux objets du sac portent le même numéro — le second efface le premier dans le carnet")
+    for d in doublons[:10]:
+        print("   " + d)
+    sys.exit(1)
+
+print(f"   {len(numeros)} objets, aucun numéro en double")
+PY
+then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

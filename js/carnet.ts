@@ -111,6 +111,7 @@ import {
 import { avecLePseudoDuForum, type Carnet } from "../src/navigateur/carnet.ts";
 import { lireLesEvolutions } from "../src/navigateur/evolutions.ts";
 import { ctDepuis, objetsDesCt } from "../src/navigateur/ct-du-sac.ts";
+import { fossilesDepuis, objetsDesFossiles } from "../src/navigateur/fossiles-du-sac.ts";
 import {
   demandeurDuNavigateur,
   profilQuiRegarde,
@@ -342,29 +343,42 @@ async function lire(nom: string): Promise<unknown> {
 }
 
 async function decorDuCarnet(): Promise<Decor> {
-  const [especes, objets, ct, arenes, dex, groupes, couverture, evolutions] = await Promise
-    .all([
-      lire("especes.json"),
-      lire("objets.json"),
-      //  ── LES CENT CT NE SONT PAS DANS `objets.json` ──────────────
-      //
-      //  Elles vivent dans `ct.json`, avec leur capacité, leur type et
-      //  leur puissance, parce que la boutique spéciale en a besoin.
-      //  Le sac, lui, ne savait pas les nommer : une CT achetée
-      //  tombait dans « Pas encore au catalogue », avec son numéro
-      //  d'objet pour tout nom. Mesuré le 3 décembre, sur un sac qui
-      //  en contenait trois.
-      lire("ct.json"),
-      lire("arenes.json"),
-      lire("pokedex-carnet.json"),
-      lire("groupes.json"),
-      lire("sprites-couverture.json"),
-      //  QUI PEUT ÉVOLUER. Le fichier est lu ICI, dans le navigateur,
-      //  comme la 0073 le disait déjà : aucune table ne le porte, et le
-      //  dupliquer en base ferait deux vérités à tenir d'accord. Une
-      //  lecture ratée ne coûte que les deux blocs d'agrément.
-      lire("evolutions.json"),
-    ]);
+  const [especes, objets, ct, fossiles, arenes, dex, groupes, couverture, evolutions] =
+    await Promise
+      .all([
+        lire("especes.json"),
+        lire("objets.json"),
+        //  ── LES CENT CT NE SONT PAS DANS `objets.json` ──────────────
+        //
+        //  Elles vivent dans `ct.json`, avec leur capacité, leur type et
+        //  leur puissance, parce que la boutique spéciale en a besoin.
+        //  Le sac, lui, ne savait pas les nommer : une CT achetée
+        //  tombait dans « Pas encore au catalogue », avec son numéro
+        //  d'objet pour tout nom. Mesuré le 3 décembre, sur un sac qui
+        //  en contenait trois.
+        lire("ct.json"),
+        //  ── NI LES TRENTE FOSSILES (14 décembre) ────────────────────
+        //
+        //  « Dans les objets, les fossiles et morceaux de fossile
+        //  s'affichent mal. » Mesuré dans son sac : dix cases sur
+        //  quatorze en « Objet n° 991003 », sans image, dans « Pas
+        //  encore au catalogue ».
+        //
+        //  MÊME CAUSE QUE LES CT, SIX JOURS PLUS TARD : `objets.json`
+        //  tient la BOUTIQUE, et les fossiles ne se vendent pas. La
+        //  base les connaît pourtant tous les trente depuis le
+        //  7 octobre — c'est le navigateur qui ne les lisait nulle part.
+        lire("fossiles.json"),
+        lire("arenes.json"),
+        lire("pokedex-carnet.json"),
+        lire("groupes.json"),
+        lire("sprites-couverture.json"),
+        //  QUI PEUT ÉVOLUER. Le fichier est lu ICI, dans le navigateur,
+        //  comme la 0073 le disait déjà : aucune table ne le porte, et le
+        //  dupliquer en base ferait deux vérités à tenir d'accord. Une
+        //  lecture ratée ne coûte que les deux blocs d'agrément.
+        lire("evolutions.json"),
+      ]);
   const liste = (d: unknown, clef: string): unknown[] => {
     if (typeof d !== "object" || d === null) return [];
     const v = (d as Record<string, unknown>)[clef];
@@ -372,11 +386,13 @@ async function decorDuCarnet(): Promise<Decor> {
   };
   return {
     especes: especesDepuis(especes),
-    //  LES DEUX CATALOGUES BOUT À BOUT. `sacRange` range par famille,
-    //  et les CT ont la leur depuis aujourd'hui.
+    //  LES TROIS CATALOGUES BOUT À BOUT. `sacRange` range par famille,
+    //  les CT ont la leur depuis le 3 décembre, les fossiles depuis le
+    //  14 — et sa poche « Les fossiles » existait déjà, vide.
     objets: [
       ...liste(objets, "objets") as Decor["objets"],
       ...objetsDesCt(ctDepuis(ct)),
+      ...objetsDesFossiles(fossilesDepuis(fossiles)),
     ],
     arenes: liste(arenes, "arenes") as Decor["arenes"],
     pokedex: liste(dex, "especes") as Decor["pokedex"],
@@ -921,6 +937,63 @@ async function ouvrirLeCarnet(): Promise<void> {
         const dit = await r.json().catch(() => null);
         return dit !== null && dit.appris === true;
       },
+      //  ── LA GESTION DES CAPACITÉS (0122, 15 décembre) ───────────
+      //
+      //  LES TROIS PASSENT PAR DES FONCTIONS, comme tout le reste : le
+      //  navigateur n'a aucun droit d'écriture sur `pokemon_capacite`.
+      //
+      //  TROIS ISSUES DISTINCTES POUR L'OUBLI, et elles se disent
+      //  différemment : le nom de ce qui a été oublié, `null` pour une
+      //  case qui était déjà vide — ce qui n'est PAS une erreur, deux
+      //  clics ne doivent pas crier —, et `undefined` quand l'appel
+      //  lui-même a échoué.
+      oublier: async (pokemonId, position) => {
+        const r = await appelerAvecLeJeton(
+          config,
+          laissez.jeton,
+          "oublier_une_capacite",
+          { pokemonId, position },
+        ).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : l'oubli a été refusé —", r?.status);
+          return undefined;
+        }
+        const dit = await r.json().catch(() => null);
+        if (dit === null) return undefined;
+        return dit.oublie === true && typeof dit.nom === "string" ? dit.nom : null;
+      },
+      deplacer: async (pokemonId, de, vers) => {
+        const r = await appelerAvecLeJeton(
+          config,
+          laissez.jeton,
+          "deplacer_une_capacite",
+          { pokemonId, de, vers },
+        ).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : le déplacement a été refusé —", r?.status);
+          return undefined;
+        }
+        const dit = await r.json().catch(() => null);
+        if (dit === null || dit.deplace !== true) return undefined;
+        return { echange: dit.echange === true };
+      },
+      //  LE PLAN NE SE CHARGE QUE SUR DEMANDE : c'est un appel de plus
+      //  pour une liste qu'on regarde une fois. `[]` sur un échec —
+      //  la liste se dira vide, ce qui est préférable à une page qui
+      //  tombe pour un agrément.
+      aVenir: async (pokemonId) => {
+        const r = await appelerAvecLeJeton(
+          config,
+          laissez.jeton,
+          "capacites_a_venir",
+          { pokemonId },
+        ).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : le plan n'a pas pu être lu —", r?.status);
+          return [];
+        }
+        return await r.json().catch(() => []);
+      },
       //  ON RELIT LE CARNET ENTIER après une écriture : la CT a
       //  quitté le sac, la capacité a changé de liste, et peut-être
       //  qu'une autre case s'est libérée. Reconstituer tout ça dans
@@ -971,6 +1044,34 @@ async function ouvrirLeCarnet(): Promise<void> {
       //  boîtes » part du Pokémon, « Mon sac » part de l'objet, et
       //  c'est la même question par les deux bouts.
       attaques,
+      //  ── LE SURNOM S'ÉCRIT (0121, 14 décembre) ──────────────────
+      //
+      //  MÊME CHEMIN QUE `ranger` : par la fonction, jamais par la
+      //  table. Le navigateur n'a aucun droit d'écriture sur
+      //  `pokemon` — un `update` ouvert par RLS laisserait changer
+      //  `niveau` dans la même requête.
+      //
+      //  ON REND CE QUE LA BASE A GARDÉ, pas ce qui a été tapé :
+      //  `renommer_un_pokemon` renvoie le surnom nettoyé, et c'est
+      //  lui que l'écran réaffiche. `undefined` dit que l'appel a
+      //  échoué, ce qui n'est pas la même chose qu'un surnom effacé.
+      async (pokemonId, surnom) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "renommer_un_pokemon", {
+          pokemonId,
+          surnom,
+        }).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : le renommage a été refusé —", r?.status);
+          return undefined;
+        }
+        //  `renommer_un_pokemon` REND `{renomme, surnom}` : on lit le
+        //  surnom, et `null` est une réponse valable — c'est ce que la
+        //  base garde quand on efface. Un corps illisible vaut `null`
+        //  aussi : le nom d'espèce revient, ce qui est au pire une
+        //  seconde de retard sur un rechargement.
+        const corps = await r.json().catch(() => null) as { surnom?: unknown } | null;
+        return typeof corps?.surnom === "string" ? corps.surnom : null;
+      },
     );
     //  ÉCRIRE SE MONTE APRÈS LE DESSIN, et son échec ne doit pas
     //  emporter le carnet : un onglet qui ne se branche pas est un

@@ -43,7 +43,6 @@ import {
   redigerLeMessageDuLaboratoire,
 } from "../src/application/message-de-laboratoire.ts";
 import { annoncer } from "../src/application/annonce.ts";
-import { blocDeResurrection } from "../src/application/resurrection.ts";
 
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
@@ -228,12 +227,39 @@ const releve = () =>
       alt: img === null ? null : img.getAttribute("alt"),
       declare: img === null ? null : [img.getAttribute("width"), img.getAttribute("height")],
       imgBoite: boite(img),
+      //  ── CE QU'IL FAUT POUR ATTRAPER UN AGRANDISSEMENT ──────────
+      //
+      //  La taille du FICHIER, pas celle de la boîte. Les 955 sprites
+      //  figés sont rognés au contenu : quinze seulement sont carrés,
+      //  et ils vont de 29 × 15 à 207 × 185. Une boîte carrée de 96
+      //  est donc plus grande que la plupart des fichiers, et c'est
+      //  exactement la situation où `contain` souffle l'image.
+      naturelle: img === null ? null : [img.naturalWidth, img.naturalHeight],
+      ajustement: img === null ? null : getComputedStyle(img).objectFit,
       ditBoite: boite(dit),
       cadreBoite: boite(cadre),
       fondCadre: style(cadre, "backgroundColor"),
       fondPage: getComputedStyle(document.body).backgroundColor,
       fondTemoin: style(vu("#temoin"), "backgroundColor"),
-      encreQuoi: style(vu(".wm-labo__quoi"), "color"),
+      //  ── LES QUATRE RANGS, 14 DÉCEMBRE AU SOIR ──────────────────
+      //
+      //  « Félicitations, Anorith rejoint ton équipe ! Et ensuite,
+      //  mettre le nom du pokémon, et affiche en dessous, son sexe et
+      //  son niveau de manière hiérarchique. »
+      //
+      //  UNE HIÉRARCHIE SE MESURE EN PIXELS, pas en classes CSS. Un
+      //  essai unitaire dit que les quatre `<p>` sont dans l'ordre ;
+      //  lui seul peut dire que le nom est plus gros que l'annonce.
+      rangs: ["bravo", "nom", "traits", "venu"].map((n) => {
+        const e = vu(`.wm-labo__${n}`);
+        return e === null ? null : {
+          n,
+          taille: parseFloat(getComputedStyle(e).fontSize),
+          encre: getComputedStyle(e).color,
+          haut: e.getBoundingClientRect().top,
+          texte: e.innerText.replace(/\s+/g, " ").trim(),
+        };
+      }),
       //  LE CODE HORS DU CADRE : on le cherche DANS le cadre, et on
       //  veut ne rien trouver.
       codeDedans: cadre === null ? null : cadre.querySelector(".wm-labo__code") !== null,
@@ -270,6 +296,44 @@ ok(
   Math.round(r.imgBoite?.width ?? 0) === 96 && Math.round(r.imgBoite?.height ?? 0) === 96,
   r.imgBoite,
 );
+
+/*  ── LE SPRITE NE DOIT JAMAIS ÊTRE AGRANDI (14 décembre, le soir) ──
+
+    « Le sprite est déformé, il est pixellisé. »
+
+    IL L'ÉTAIT, ET CE HARNAIS NE LE VOYAIT PAS. Il vérifiait que la
+    boîte faisait 96 × 96 — elle les faisait. Ce qu'il ne regardait
+    jamais, c'est la taille du FICHIER posé dedans : Lilia fait 74 × 68,
+    Anorith 64 × 37. `object-fit: contain` remplit la boîte, donc il
+    soufflait Anorith d'un facteur 1,5, et `image-rendering: pixelated`
+    à 1,5 donne des blocs de un et deux pixels en alternance.
+
+    LES DEUX CONTRÔLES SE TIENNENT L'UN L'AUTRE, et c'est voulu :
+
+    — le premier établit que la boîte est PLUS GRANDE que le fichier,
+      donc que l'agrandissement est un risque réel et pas une crainte
+      théorique. Si quelqu'un ramène un jour la boîte à la taille des
+      sprites, ce contrôle tombe et dit que la prémisse a changé ;
+
+    — le second exige `scale-down`, le seul ajustement qui réduit sans
+      jamais agrandir. Remettre `contain` le fait tomber.
+
+    UN SEUL DES DEUX NE PROUVERAIT RIEN : exiger `scale-down` sur une
+    boîte à la taille du fichier serait une formalité sans objet. */
+{
+  const [nw, nh] = r.naturelle ?? [0, 0];
+  const facteur = Math.min((r.imgBoite?.width ?? 0) / nw, (r.imgBoite?.height ?? 0) / nh);
+  ok(
+    "la boîte est plus grande que le fichier — l'agrandissement est un vrai risque",
+    nw > 0 && nh > 0 && facteur > 1,
+    { fichier: r.naturelle, boite: [r.imgBoite?.width, r.imgBoite?.height], facteur },
+  );
+  ok(
+    "donc l'ajustement réduit sans jamais agrandir (`scale-down`, pas `contain`)",
+    r.ajustement === "scale-down",
+    { ajustement: r.ajustement, auraitSoufle: `× ${facteur.toFixed(2)}` },
+  );
+}
 //  LE SPRITE À GAUCHE, LE TEXTE À CÔTÉ, SUR LA MÊME LIGNE : c'est la
 //  différence avec la vignette de la fouille, centrée et seule.
 ok(
@@ -294,11 +358,55 @@ ok("et il est hors de l'encadré", r.codeDedans === false);
 ok("aucun filet à gauche", r.gauches.length === 0, r.gauches);
 ok("rien ne déborde en largeur", r.deborde === false);
 
-//  LES DEUX PHRASES SE LISENT, et on ne les recopie pas : on les
-//  redemande à `resurrection.ts`, donc une retouche de sa prose ne
-//  demande aucune mise à jour ici.
-for (const phrase of blocDeResurrection(LILIA)) {
-  ok(`la page dit « ${phrase.slice(0, 34)}… »`, r.texte.includes(phrase), r.texte.slice(0, 220));
+/*  ── LA HIÉRARCHIE SE MESURE EN PIXELS ─────────────────────────────
+
+    « Affiche en dessous son sexe et son niveau de manière
+    hiérarchique. »
+
+    CE QU'UN ESSAI UNITAIRE NE PEUT PAS DIRE : que le nom est plus gros
+    que l'annonce, et les traits plus petits que le nom. Quatre `<p>`
+    dans l'ordre avec quatre tailles identiques, c'est une liste, pas
+    une hiérarchie — et ça passerait au vert dans `*.test.ts`. */
+console.log("\n── les quatre rangs ──");
+{
+  const [bravo, nom, traits, venu] = r.rangs ?? [];
+  ok("les quatre rangs sont posés", (r.rangs ?? []).every((x) => x !== null), r.rangs);
+  ok("l'annonce félicite et nomme la destination", /^Félicitations, Lilia rejoint ton équipe !$/.test(bravo?.texte ?? ""), bravo?.texte);
+  ok("le nom est seul sur son rang", nom?.texte === "Lilia", nom?.texte);
+  ok("les traits disent le sexe puis le niveau", /^♂ Niv\. 5$/.test(traits?.texte ?? ""), traits?.texte);
+  ok("la provenance nomme le fossile", venu?.texte === "Depuis ton Fossile Racine.", venu?.texte);
+
+  //  L'ÉCART DOIT SE VOIR SANS COMPARER : on exige un tiers de plus,
+  //  pas un pixel de plus. Deux rangs à 13,5 et 14 px se liraient
+  //  comme un seul.
+  ok(
+    "le nom l'emporte nettement sur l'annonce",
+    (nom?.taille ?? 0) >= (bravo?.taille ?? 0) * 1.33,
+    { annonce: bravo?.taille, nom: nom?.taille },
+  );
+  ok(
+    "et les traits se rangent nettement sous le nom",
+    (traits?.taille ?? 1e9) <= (nom?.taille ?? 0) * 0.7,
+    { nom: nom?.taille, traits: traits?.taille },
+  );
+  ok(
+    "la provenance est le rang le plus discret",
+    (venu?.taille ?? 1e9) <= (traits?.taille ?? 0),
+    { traits: traits?.taille, provenance: venu?.taille },
+  );
+  ok(
+    "les quatre rangs s'empilent de haut en bas",
+    (bravo?.haut ?? 0) < (nom?.haut ?? 0) && (nom?.haut ?? 0) < (traits?.haut ?? 0) &&
+      (traits?.haut ?? 0) < (venu?.haut ?? 0),
+    (r.rangs ?? []).map((x) => [x?.n, Math.round(x?.haut ?? -1)]),
+  );
+  //  L'ANNONCE PREND L'ACCENT, LE NOM PREND L'ENCRE : deux rangs de la
+  //  même couleur à deux tailles, c'est un titre et son sous-titre ;
+  //  ce qu'on veut, c'est une phrase et une étiquette.
+  ok("l'annonce et le nom n'ont pas la même encre", bravo?.encre !== nom?.encre, {
+    annonce: bravo?.encre,
+    nom: nom?.encre,
+  });
 }
 
 //  ── LA BULLE S'OUVRE SANS JAVASCRIPT ──────────────────────────────
@@ -517,10 +625,17 @@ await p.goto("https://exemple.test/un", { waitUntil: "load" });
     sombre.fondCadre !== sombre.fondTemoin,
     { laboratoire: sombre.fondCadre, temoin: sombre.fondTemoin },
   );
+  //  `encreQuoi` VISAIT `.wm-labo__quoi`, QUI A QUITTÉ LE RÉVEIL le
+  //  14 décembre au soir — il ne reste que dans les refus. Le contrôle
+  //  visait donc `null !== null` et passait au vert sur un thème sombre
+  //  qui n'aurait repeint aucun texte. C'est le NOM qu'on mesure
+  //  maintenant : le rang le plus gros, celui qu'on verrait en premier
+  //  s'il restait noir sur fond nuit.
+  const encre = (etat) => etat.rangs?.find((x) => x?.n === "nom")?.encre ?? null;
   ok(
-    "et l'encre de la phrase change aussi",
-    sombre.encreQuoi !== clair.encreQuoi,
-    { clair: clair.encreQuoi, sombre: sombre.encreQuoi },
+    "et l'encre du nom change aussi",
+    encre(sombre) !== null && encre(sombre) !== encre(clair),
+    { clair: encre(clair), sombre: encre(sombre) },
   );
   ok("le sprite a toujours chargé", sombre.chargee === true);
 }

@@ -68,6 +68,38 @@ import {
   remplissageDesBoites,
   sacRange,
 } from "../../navigateur/carnet.ts";
+import {
+  aChange,
+  demandeDeRenommage,
+  motDuRenommage,
+  restant,
+  SURNOM_MAXIMUM,
+  trop,
+} from "../../navigateur/surnom.ts";
+import {
+  type CapaciteDuPlan,
+  cePlacementDonne,
+  combienEnAttente,
+  lirePlan,
+  motDeLOubli,
+  motDesEnAttente,
+  motDuDeplacement,
+  peutOublier,
+  planTrie,
+  pourquoiPasOublier,
+} from "../../navigateur/capacites.ts";
+
+/** Le mot qu'on montre pour chacun des quatre états du plan.
+ *
+ *  `connue` ET `a_venir` SONT MUETS : la première est déjà dans les
+ *  quatre cases juste au-dessus, la seconde se lit dans son niveau.
+ *  N'écrire que ce qui appelle une action garde la liste lisible. */
+const MOT_DE_L_ETAT: Readonly<Record<string, string>> = {
+  en_attente: "attend une place",
+  apprenable: "apprenable",
+  connue: "",
+  a_venir: "",
+};
 
 export interface Decor {
   especes: ReadonlyMap<number, string>;
@@ -134,6 +166,34 @@ function sprite(doc: Document, decor: Decor, id: number, classe: string): HTMLEl
   //  navigateur les demande tous à l'ouverture de la page.
   img.loading = "lazy";
   return img;
+}
+
+/** L'adresse de la vignette d'un objet du sac, ou `null` quand on n'en
+ *  connaît aucune.
+ *
+ *  ── DEUX SOURCES, ET L'ORDRE COMPTE (14 décembre) ─────────────────
+ *
+ *  « Dans les objets, les fossiles et morceaux de fossile s'affichent
+ *  mal. » Relevé dans son sac : dix cases sur quatorze portaient « Ob »
+ *  et un numéro, parce que les trente fossiles n'ont pas de vignette
+ *  chez PokéAPI — voir `fossiles-du-sac.ts` pour le détail.
+ *
+ *  1 · L'IMAGE DU DÉPÔT, quand l'objet en déclare une. C'est le cas
+ *      des trente fossiles, et d'eux seuls pour l'instant.
+ *  2 · LA VIGNETTE POKÉAPI, par le slug, pour tous les autres.
+ *
+ *  `null` AU LIEU D'UNE ADRESSE DOUTEUSE : l'appelant pose alors les
+ *  deux premières lettres du nom. Une image cassée est pire que pas
+ *  d'image, et c'est déjà le raisonnement d'`adresseDObjet`.
+ *
+ *  LE DÉPÔT PEUT MANQUER — page ouverte autrement, script recopié à la
+ *  main. On retombe alors sur le slug, ce qui vaut mieux que rien pour
+ *  les objets qui en ont un. */
+function vignetteDeLObjet(objet: ObjetDuCatalogue, decor: Decor): string | null {
+  if (objet.image !== undefined && objet.image !== "" && decor.depot !== null) {
+    return `${decor.depot}${objet.image}`;
+  }
+  return objet.slug === "" ? null : decor.sprites?.adresseDObjet(objet.slug) ?? null;
 }
 
 /* ── la barre latérale ────────────────────────────────────────────── */
@@ -750,7 +810,7 @@ export function poserMonSac(
 
     //  L'IMAGE EN GRAND, dans son cadre, comme la fiche du Pokédex.
     const cadre = el(doc, "p", "wm-carnet__sac-cadre");
-    const adresse = objet.slug === "" ? null : decor.sprites?.adresseDObjet(objet.slug) ?? null;
+    const adresse = vignetteDeLObjet(objet, decor);
     if (adresse !== null) {
       const img = el(doc, "img", "wm-carnet__sac-grande");
       img.src = adresse;
@@ -929,9 +989,7 @@ export function poserMonSac(
       //  qu'une image et un chiffre, et une grille de trente carrés ne
       //  se parcourt pas au lecteur d'écran sans ça.
       b.setAttribute("aria-label", `${objet.nom}, ${quantite} en stock`);
-      const adresse = objet.slug === ""
-        ? null
-        : decor.sprites?.adresseDObjet(objet.slug) ?? null;
+      const adresse = vignetteDeLObjet(objet, decor);
       if (adresse !== null) {
         const img = el(doc, "img");
         img.src = adresse;
@@ -1343,6 +1401,27 @@ export type ActionsDAttaque = {
   ): Promise<{ apprise: boolean; raison?: string; capacite?: string } | null>;
   /** Rend `true` si la capacité a bien été posée. */
   apprendre(pokemonId: string, capaciteId: number, position: number): Promise<boolean>;
+  /*  ── LA GESTION, 0122 (15 décembre) ───────────────────────────────
+
+      « Puis la gestion des capacités. »
+
+      LES TROIS SONT FACULTATIVES, et c'est la même raison que
+      `renommer` : l'onglet se monte aussi dans les harnais et dans les
+      pages sans laissez-passer. Un bouton qui ne peut rien faire est
+      pire que pas de bouton, donc sans elles on ne les dessine pas.  */
+  /** Libère une case. Rend le nom de la capacité oubliée, `null` si la
+   *  case était déjà vide, et `undefined` si l'appel a échoué — trois
+   *  issues distinctes, parce qu'elles se disent différemment. */
+  oublier?(pokemonId: string, position: number): Promise<string | null | undefined>;
+  /** Change une capacité de case. Rend `echange` pour que la phrase
+   *  dise ce qui s'est passé, ou `undefined` sur un échec. */
+  deplacer?(
+    pokemonId: string,
+    de: number,
+    vers: number,
+  ): Promise<{ echange: boolean } | undefined>;
+  /** Le plan d'apprentissage de l'espèce, vu depuis CE pokémon. */
+  aVenir?(pokemonId: string): Promise<unknown>;
   /** Relit le carnet entier après une écriture. */
   relire(): Promise<Carnet | null>;
 };
@@ -1363,12 +1442,24 @@ export function ligneDeChiffres(c: {
   return bouts.join(" · ");
 }
 
+/** Ce que l'onglet demande au serveur quand on renomme.
+ *
+ *  Il rend LE SURNOM TEL QUE LA BASE L'A GARDÉ, ou `undefined` si
+ *  l'appel a échoué. Pas un booléen : `renommer_un_pokemon` renvoie le
+ *  texte nettoyé, et c'est lui qu'on affiche — sinon le joueur
+ *  garderait à l'écran un surnom que personne d'autre ne voit. */
+export type Renommeur = (
+  pokemonId: string,
+  surnom: string | null,
+) => Promise<string | null | undefined>;
+
 export function poserMesBoites(
   doc: Document,
   c: Carnet,
   decor: Decor,
   ranger: Rangeur,
   attaques?: ActionsDAttaque,
+  renommer?: Renommeur,
 ): void {
   const equipe = doc.querySelector("[data-wm-boites-equipe]");
   const grille = doc.querySelector("[data-wm-boites-grille]");
@@ -1463,6 +1554,20 @@ export function poserMesBoites(
     const enPension = dansLEquipe.filter((p) => p.enPension).length;
     const compte = doc.querySelector("[data-wm-boites-compte]");
     if (compte !== null) compte.textContent = `${dansLEquipe.length} / 6`;
+
+    /*  ── LE BANDEAU DES CAPACITÉS EN ATTENTE (0122) ──────────────
+
+        Il compte sur TOUT le carnet, équipe et boîtes confondues :
+        la question est « ai-je quelque chose à ranger ? », et elle ne
+        se pose pas boîte par boîte.
+
+        `hidden` PLUTÔT QU'UNE PHRASE À ZÉRO : voir le gabarit.  */
+    const attente = doc.querySelector("[data-wm-boites-attente]");
+    if (attente instanceof HTMLElement) {
+      const mot = motDesEnAttente(combienEnAttente(c.pokemon));
+      attente.textContent = mot ?? "";
+      attente.hidden = mot === null;
+    }
 
     const dit = doc.querySelector("[data-wm-boites-equipe-dit]");
     if (dit !== null) {
@@ -1714,12 +1819,37 @@ export function poserMesBoites(
     const sortie: HTMLElement[] = [];
     const titre = (mot: string) => el(doc, "p", "wm-boites__attaques-titre", mot);
 
+    /*  ── LE GESTE EN COURS SUR LES CASES (0122, 15 décembre) ──────
+
+        DEUX CHEMINS, COMME POUR LES POKÉMONS : le glisser-déposer, et
+        le clic-puis-clic. Le second n'est pas une politesse — un
+        glisser ne marche ni au doigt sur la plupart des navigateurs
+        mobiles, ni au clavier, et la moitié des joueurs lit le carnet
+        sur son téléphone. C'est écrit en toutes lettres dans le
+        harnais des boîtes depuis le 14 décembre.
+
+        `glisseAttaque` EN VARIABLE et pas dans le `dataTransfer` :
+        Safari vide le transfert pendant `dragover`, et c'est la leçon
+        du glisser-déposer des boîtes, payée le même jour. */
+    const demander = async (de: number, vers: number) => {
+      const a = p.capacites?.find((x) => x.position === de);
+      const prevu = cePlacementDonne(p.capacites, de, vers);
+      if (a === undefined || prevu === null || attaques?.deplacer === undefined) return;
+      const fait = await attaques.deplacer(p.id, de, vers);
+      dernierMot = fait === undefined
+        ? `${a.nom} n'a pas pu être déplacée. Recharge la page.`
+        : motDuDeplacement(a.nom, vers, fait.echange);
+      await relireEtRepeindre();
+    };
+
     //  ── les quatre cases ─────────────────────────────────────────
     sortie.push(titre("Ses attaques"));
     const liste = el(doc, "ul", "wm-boites__attaques");
+    const bougeable = attaques?.deplacer !== undefined;
     for (let i = 1; i <= 4; i++) {
       const a = p.capacites.find((x) => x.position === i);
       const li = el(doc, "li", "wm-boites__attaque");
+      li.setAttribute("data-wm-case", String(i));
       if (a === undefined) {
         li.classList.add("wm-boites__attaque--vide");
         li.append(el(doc, "span", "wm-boites__attaque-nom", "Case libre"));
@@ -1729,10 +1859,161 @@ export function poserMesBoites(
           el(doc, "span", "wm-boites__attaque-nom", a.nom),
           el(doc, "span", "wm-boites__attaque-chiffres", ligneDeChiffres(a)),
         );
+        //  OUBLIER : UN BOUTON PAR CASE PLEINE, et il porte le nom de
+        //  ce qu'on perd. La 0122 refuse la dernière ; `peutOublier`
+        //  redit le même refus pour que le bouton soit gris AVANT le
+        //  clic, et `pourquoiPasOublier` l'écrit dans l'étiquette —
+        //  un bouton gris sans explication se lit comme une panne.
+        if (attaques?.oublier !== undefined) {
+          const possible = peutOublier(p.capacites, i);
+          const o = el(doc, "button", "wm-boites__attaque-oubli", "Oublier");
+          o.type = "button";
+          o.disabled = !possible;
+          o.setAttribute(
+            "aria-label",
+            possible ? `Oublier ${a.nom}` : pourquoiPasOublier(p.capacites, i) ?? "",
+          );
+          if (!possible) o.title = pourquoiPasOublier(p.capacites, i) ?? "";
+          o.addEventListener("click", (e) => {
+            e.stopPropagation();
+            void (async () => {
+              o.disabled = true;
+              const nom = await attaques.oublier!(p.id, i);
+              dernierMot = nom === undefined
+                ? `${a.nom} n'a pas pu être oubliée. Recharge la page.`
+                : nom === null
+                ? "Cette case était déjà vide."
+                : motDeLOubli(nom);
+              await relireEtRepeindre();
+            })();
+          });
+          li.append(o);
+        }
+      }
+
+      if (bougeable) {
+        li.classList.add("wm-boites__attaque--bougeable");
+        if (a !== undefined) {
+          li.draggable = true;
+          li.addEventListener("dragstart", (e) => {
+            glisseAttaque = i;
+            li.classList.add("wm-boites__attaque--prise");
+            (e as DragEvent).dataTransfer?.setData("text/plain", String(i));
+          });
+          li.addEventListener("dragend", () => {
+            glisseAttaque = null;
+            li.classList.remove("wm-boites__attaque--prise");
+            for (const v of liste.querySelectorAll(".wm-boites__attaque--visee")) {
+              v.classList.remove("wm-boites__attaque--visee");
+            }
+          });
+        }
+        li.addEventListener("dragover", (e) => {
+          if (glisseAttaque === null || glisseAttaque === i) return;
+          e.preventDefault();
+          li.classList.add("wm-boites__attaque--visee");
+        });
+        li.addEventListener("dragleave", () => {
+          li.classList.remove("wm-boites__attaque--visee");
+        });
+        li.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const de = glisseAttaque;
+          glisseAttaque = null;
+          li.classList.remove("wm-boites__attaque--visee");
+          if (de !== null) void demander(de, i);
+        });
+
+        //  LE CLIC-PUIS-CLIC. Premier clic sur une case pleine : on la
+        //  prend. Second clic ailleurs : on la pose. Un second clic sur
+        //  la même case repose — sinon on reste coincé.
+        li.addEventListener("click", () => {
+          if (prisAttaque === null) {
+            if (a === undefined) return;
+            prisAttaque = i;
+            peindreLeDetail();
+            return;
+          }
+          const de = prisAttaque;
+          prisAttaque = null;
+          if (de === i) {
+            peindreLeDetail();
+            return;
+          }
+          void demander(de, i);
+        });
+        if (prisAttaque === i) li.classList.add("wm-boites__attaque--prise");
       }
       liste.append(li);
     }
     sortie.push(liste);
+    if (bougeable) {
+      sortie.push(el(
+        doc,
+        "p",
+        "wm-boites__dit",
+        prisAttaque === null
+          ? "Glisse une attaque pour changer son ordre, ou clique-la puis clique sa nouvelle case."
+          : "Clique la case où tu veux la poser.",
+      ));
+    }
+
+    /*  ── CE QU'IL APPRENDRA (0122) ────────────────────────────────
+
+        « Voir ce qui arrive plus tard. »
+
+        LE PLAN NE SE CHARGE PAS TOUT SEUL. C'est un appel de plus, et
+        la liste se regarde une fois — l'ouvrir d'office le ferait
+        payer à chaque ouverture d'un pokémon par tout le monde.
+        `data/capacites-par-espece.json` l'aurait donné sans réseau,
+        mais il pèse 403 ko : le marché est pire. */
+    if (attaques?.aVenir !== undefined) {
+      if (planAffiche === null) {
+        const voir = el(doc, "button", "wm-carnet__bouton", "Voir ce qu'il apprendra");
+        voir.type = "button";
+        voir.addEventListener("click", () => {
+          void (async () => {
+            voir.disabled = true;
+            voir.textContent = "Un instant…";
+            const plan = lirePlan(await attaques.aVenir!(p.id));
+            planAffiche = { pokemonId: p.id, plan };
+            peindreLeDetail();
+          })();
+        });
+        sortie.push(voir);
+      } else if (planAffiche.pokemonId === p.id) {
+        sortie.push(titre("Ce qu'il apprend en montant"));
+        if (planAffiche.plan.length === 0) {
+          sortie.push(el(
+            doc,
+            "p",
+            "wm-boites__dit",
+            "Son espèce n'apprend rien par la montée de niveau. Les CT restent possibles.",
+          ));
+        } else {
+          const plan = el(doc, "ul", "wm-boites__plan-capacites");
+          for (const c of planTrie(planAffiche.plan)) {
+            const li = el(doc, "li", "wm-boites__plan-ligne");
+            li.setAttribute("data-wm-etat", c.etat);
+            if (c.type !== "") li.setAttribute("data-wm-type", c.type);
+            li.append(
+              el(doc, "span", "wm-boites__plan-niveau", `Niv. ${c.niveau}`),
+              el(doc, "span", "wm-boites__plan-nom", c.nom),
+              el(doc, "span", "wm-boites__plan-etat", MOT_DE_L_ETAT[c.etat] ?? ""),
+            );
+            plan.append(li);
+          }
+          sortie.push(plan);
+        }
+        const fermer = el(doc, "button", "wm-carnet__bouton", "Masquer");
+        fermer.type = "button";
+        fermer.addEventListener("click", () => {
+          planAffiche = null;
+          peindreLeDetail();
+        });
+        sortie.push(fermer);
+      }
+    }
 
     //  ── ce qui attend une place ──────────────────────────────────
     //
@@ -1819,6 +2100,171 @@ export function poserMesBoites(
     return sortie;
   };
 
+  /*  ── LE NOM, ET LE SURNOM QUI SE CHANGE (14 décembre) ────────────
+
+      « Permet aussi l'édition du surnom. »
+
+      LE CHAMP REMPLACE LE NOM, il ne s'ajoute pas en dessous. Un
+      formulaire ouvert en permanence dans un panneau de détail prend
+      la place de ce qu'on est venu lire ; un nom qu'on peut cliquer
+      pour l'écrire est la forme qu'on connaît partout ailleurs.
+
+      PAS DE BOUTON « VALIDER » SÉPARÉ DU CHAMP : Entrée enregistre,
+      Échap annule, et le bouton est là pour ceux qui ne le savent pas.
+      C'est la même décision que le glisser-déposer des boîtes — « dans
+      un glisser-déposer, un bouton de validation est une faute ».
+
+      LE COMPTEUR DESCEND PENDANT LA FRAPPE. La base refuse au-delà de
+      trente ; l'écran le dit avant qu'on ait fini d'écrire, ce qui est
+      la seule différence utile entre les deux bornes.
+
+      SANS `renommer`, ON N'AFFICHE PAS LE BOUTON. L'onglet se monte
+      aussi dans les harnais et dans les pages qui n'ont pas de
+      laissez-passer : un bouton qui ne peut rien faire est pire que
+      pas de bouton. */
+  let enTrainDeRenommer = false;
+
+  /*  ── L'ÉTAT DES CAPACITÉS (0122, 15 décembre) ──────────────────
+
+      TROIS VARIABLES, ET AUCUNE N'EST DE L'ÉTAT DE DONNÉES : ce sont
+      des gestes en cours. Elles vivent ici, dans la fermeture de
+      l'onglet, et pas dans `c.pokemon` — le carnet relu par
+      `relireEtRepeindre` ne doit pas les écraser.  */
+  /** La case qu'on est en train de glisser, ou `null`. En variable et
+   *  pas dans le `dataTransfer` : Safari le vide pendant `dragover`. */
+  let glisseAttaque: number | null = null;
+  /** La case prise au premier clic, pour le chemin sans glisser. */
+  let prisAttaque: number | null = null;
+  /** Le plan d'apprentissage affiché, et de QUI : sans le pokémon, on
+   *  montrerait celui du précédent après un changement de sélection. */
+  let planAffiche: { pokemonId: string; plan: CapaciteDuPlan[] } | null = null;
+
+  const blocDuNom = (p: PokemonDuCarnet): Node[] => {
+    const espece = decor.especes.get(p.especeId) ?? "ce Pokémon";
+
+    if (!enTrainDeRenommer) {
+      /*  LE BOUTON EST LE FRÈRE DU NOM, PAS SON ENFANT.
+
+          C'est un défaut payé le 15 décembre, et il est instructif :
+          la première version mettait le bouton DANS `.wm-boites__detail-nom`.
+          Le harnais lit ce nœud avec `textContent` depuis des
+          semaines — il s'est mis à lire « EnBoiteRenommer », et le
+          contrôle du détail est tombé alors que rien de ce qu'il
+          mesurait n'avait changé.
+
+          La réparation n'était pas d'assouplir le contrôle. Un nœud
+          qui porte un nom doit porter LE NOM ; c'est la ligne qui
+          porte les deux. */
+      const ligne = el(doc, "div", "wm-boites__nom-ligne");
+      ligne.append(el(doc, "p", "wm-boites__detail-nom", nomAffiche(p, decor.especes)));
+      if (renommer !== undefined) {
+        const changer = el(doc, "button", "wm-boites__renommer");
+        changer.type = "button";
+        changer.textContent = p.surnom === null || p.surnom === "" ? "Surnommer" : "Renommer";
+        //  L'ÉTIQUETTE NOMME LE POKÉMON : dans une liste de boutons lue
+        //  au lecteur d'écran, trois « Renommer » de suite ne disent
+        //  pas lequel.
+        changer.setAttribute("aria-label", `Renommer ${nomAffiche(p, decor.especes)}`);
+        changer.addEventListener("click", () => {
+          enTrainDeRenommer = true;
+          dernierMot = "";
+          peindreLeDetail();
+          detail.querySelector<HTMLInputElement>("[data-wm-surnom]")?.select();
+        });
+        ligne.append(changer);
+      }
+      return [ligne];
+    }
+
+    const forme = el(doc, "div", "wm-boites__surnom");
+    const champ = doc.createElement("input");
+    champ.type = "text";
+    champ.className = "wm-boites__surnom-champ";
+    champ.value = p.surnom ?? "";
+    champ.setAttribute("data-wm-surnom", "");
+    champ.setAttribute("aria-label", `Surnom de ${espece}`);
+    //  `maxLength` N'EST PAS LA BORNE, c'est une commodité : il empêche
+    //  de taper au-delà, mais un collage le contourne sur certains
+    //  navigateurs. Le vrai refus est dans `trop()` et dans la base.
+    champ.maxLength = SURNOM_MAXIMUM;
+    champ.placeholder = espece;
+
+    const compteur = el(doc, "span", "wm-boites__surnom-compteur");
+    const boutons = el(doc, "div", "wm-boites__surnom-boutons");
+    const garder = el(doc, "button", "wm-carnet__bouton wm-carnet__bouton--plein");
+    garder.type = "button";
+    garder.textContent = "Enregistrer";
+    const laisser = el(doc, "button", "wm-carnet__bouton");
+    laisser.type = "button";
+    laisser.textContent = "Annuler";
+
+    const rafraichir = () => {
+      const reste = restant(champ.value);
+      compteur.textContent = String(reste);
+      compteur.classList.toggle("wm-boites__surnom-compteur--trop", reste < 0);
+      garder.disabled = trop(champ.value);
+    };
+
+    const fermer = () => {
+      enTrainDeRenommer = false;
+      peindreLeDetail();
+    };
+
+    const envoyer = () => {
+      if (trop(champ.value)) return;
+      //  ON N'APPELLE PAS LA BASE POUR RIEN : ouvrir le champ et le
+      //  refermer sans rien taper ne doit rien écrire.
+      if (!aChange(champ.value, p.surnom)) {
+        fermer();
+        return;
+      }
+      const demande = demandeDeRenommage(p.id, champ.value);
+      garder.disabled = true;
+      void (async () => {
+        const rendu = await renommer!(demande.pokemonId, demande.surnom);
+        if (rendu === undefined) {
+          dernierMot = "Le surnom n'a pas pu être enregistré. Réessaie dans un moment.";
+          garder.disabled = false;
+          return;
+        }
+        //  CE QUE LA BASE A GARDÉ, pas ce qui a été tapé : c'est elle
+        //  qui a fait le ménage, et c'est la seule façon de le voir.
+        p.surnom = rendu;
+        dernierMot = motDuRenommage(espece, rendu);
+        fermer();
+      })();
+    };
+
+    champ.addEventListener("input", rafraichir);
+    champ.addEventListener("keydown", (e) => {
+      const touche = (e as KeyboardEvent).key;
+      if (touche === "Enter") {
+        e.preventDefault();
+        envoyer();
+      } else if (touche === "Escape") {
+        e.preventDefault();
+        fermer();
+      }
+    });
+    garder.addEventListener("click", envoyer);
+    laisser.addEventListener("click", fermer);
+
+    boutons.append(garder, laisser);
+    forme.append(champ, compteur, boutons);
+    rafraichir();
+    //  LA RÈGLE SOUS LE CHAMP, comme celle des boîtes : elle répond à
+    //  « est-ce que je peux l'enlever ? », qui est la question suivante.
+    return [
+      forme,
+      el(
+        doc,
+        "p",
+        "wm-boites__dit",
+        `Laisse le champ vide pour revenir à ${espece}.`,
+      ),
+    ];
+  };
+
   const peindreLeDetail = () => {
     detail.textContent = "";
     const p = c.pokemon.find((x) => x.id === choisi);
@@ -1826,10 +2272,8 @@ export function poserMesBoites(
       detail.append(el(doc, "p", "wm-boites__dit", "Choisis un Pokémon pour le déplacer."));
       return;
     }
-    detail.append(
-      sprite(doc, decor, p.especeId, ""),
-      el(doc, "p", "wm-boites__detail-nom", nomAffiche(p, decor.especes)),
-    );
+    detail.append(sprite(doc, decor, p.especeId, ""));
+    detail.append(...blocDuNom(p));
 
     const faits = el(doc, "dl", "wm-boites__faits");
     const fait = (mot: string, valeur: string) => {
@@ -1935,9 +2379,22 @@ export function poserMesBoites(
       peindre();
       return false;
     }
+    /*  « ENREGISTRÉ » EN TOUTES LETTRES, 14 décembre au soir.
+
+        « Tu peux préciser dans le sac qu'il y a une sauvegarde
+        automatique quand on déplace un pokémon ? »
+
+        La phrase disait déjà OÙ le pokémon avait atterri — « Lilia est
+        dans ton équipe, place 2. » —, ce qui prouve que la base a
+        répondu, mais seulement à qui sait que l'écran ne bouge qu'après
+        sa réponse. Personne ne sait ça. Le mot manquait.
+
+        LA RÈGLE EST AUSSI ÉCRITE AU-DESSUS DU BLOC, avant le geste :
+        les deux ne font pas double emploi, l'une rassure avant de
+        lâcher, l'autre confirme après. */
     motDuRangement = vers.emplacement === "equipe"
-      ? `${nom} est dans ton équipe, place ${vers.position}.`
-      : `${nom} est en boîte ${vers.boiteNo}, case ${vers.position}.`;
+      ? `${nom} est dans ton équipe, place ${vers.position}. Enregistré.`
+      : `${nom} est en boîte ${vers.boiteNo}, case ${vers.position}. Enregistré.`;
     const p = c.pokemon.find((x) => x.id === id);
     const occupant = c.pokemon.find((x) =>
       x.id !== id && x.emplacement === vers.emplacement &&

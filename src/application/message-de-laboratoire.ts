@@ -17,10 +17,38 @@
 //  seul message du Maître du Jeu à sortir en paragraphes nus. Le
 //  joueur ouvre son sujet et voit quatre cartes et une ligne de texte.
 //
-//  LA PHRASE RESTE LA PHRASE. C'est tout l'enjeu : `resurrection.ts`
-//  garde les mots, ce fichier ne fait que les disposer. Un lecteur
-//  sans CSS lit les mêmes phrases dans le même ordre — un `<div>` et
-//  des `<p>` ne cachent rien.
+//  LA PHRASE RESTAIT LA PHRASE — jusqu'au 14 décembre au soir.
+//
+//  ── LA CARTE COMPOSE, ELLE NE RECOPIE PLUS (14 décembre, le soir) ───
+//
+//  « Tu peux mettre plutôt : félicitations, Anorith rejoint ton
+//  équipe ! Et ensuite, mettre le nom du pokémon, et affiche en
+//  dessous, son sexe et son niveau de manière hiérarchique ? »
+//
+//  Ce fichier a cessé d'empiler les deux phrases de `blocDeResurrection`
+//  pour composer QUATRE RANGS : l'annonce, le nom, les traits, la
+//  provenance. Une phrase, ça se lit d'un bout à l'autre ; quatre rangs,
+//  ça se survole — et un retour du laboratoire se survole.
+//
+//  ON N'A PAS CASSÉ « UNE SEULE VÉRITÉ » POUR AUTANT, et c'est la
+//  question qu'il faut se poser avant d'accepter ce changement. Les
+//  FAITS viennent toujours du même objet `Resurrection` : l'espèce, le
+//  niveau, le sexe, le chromatique, le fossile, la destination. Ce qui
+//  diverge, c'est la mise en page, et c'est le travail de ce fichier.
+//  Ce qui ne doit JAMAIS diverger, c'est une valeur — et aucune valeur
+//  n'est recalculée ici.
+//
+//  LE BILAN EN TEXTE GARDE SES PHRASES. `redigerLeBilanDuLaboratoire`
+//  ne bouge pas : c'est la version sans racine, et c'est aussi ce qui
+//  est déjà posté dans les vieux sujets. Deux formulations existent
+//  donc, l'une en carte et l'autre en texte. C'est assumé et borné :
+//  elles disent les mêmes faits, et en production la racine est
+//  toujours là.
+//
+//  SANS CSS, LES QUATRE RANGS RESTENT QUATRE PHRASES lisibles dans
+//  l'ordre — c'est pour ça que les traits sont séparés par une espace
+//  écrite dans le HTML et pas par une marge. La leçon est celle de
+//  `bilan.ts`, 7 décembre : « CAPTURÉFarfuretniv. 19 ».
 //
 //  ── POURQUOI LE SPRITE VIENT DU VERDICT ─────────────────────────────
 //
@@ -53,7 +81,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
-import { blocDeRefus, blocDeResurrection, type Resurrection } from "./resurrection.ts";
+import { blocDeRefus, type Resurrection } from "./resurrection.ts";
 import { adresseDuSpriteFige } from "./sprite.ts";
 
 /** Ce qu'il faut pour dessiner un réveil : les mots de `resurrection.ts`
@@ -104,7 +132,15 @@ function bulle(r: ReveilAMontrer): string | null {
 
   //  RIEN À AJOUTER, PAS DE BULLE. Une bulle vide qui s'ouvre au
   //  survol est pire qu'aucune : elle promet une information.
-  if (talent === "" && types.length === 0 && !sexeConnu) return null;
+  //
+  //  LE SEXE NE JUSTIFIE PLUS UNE BULLE DEPUIS LE SOIR DU 14 DÉCEMBRE.
+  //  Il est écrit en clair sur la carte, dans le rang des traits ; une
+  //  bulle qui ne porterait que lui ferait survoler pour relire ce
+  //  qu'on a déjà sous les yeux. Seuls le TALENT et les TYPES, qui ne
+  //  sont nulle part ailleurs, ouvrent encore la bulle. C'est la règle
+  //  d'origine de cette bulle, appliquée à la carte telle qu'elle est
+  //  maintenant.
+  if (talent === "" && types.length === 0) return null;
 
   const morceaux: string[] = [
     '<span class="wm-infobulle" role="tooltip">',
@@ -147,15 +183,62 @@ function bulle(r: ReveilAMontrer): string | null {
   return joindre(morceaux);
 }
 
-/** Le bloc d'un pokémon réveillé : le sprite à gauche, les deux phrases
- *  à droite.
+/** Où le pokémon est allé, dit du point de vue du joueur.
  *
- *  LES DEUX PHRASES SONT CELLES DE `blocDeResurrection`, dans l'ordre
- *  où il les rend. La première nomme le fossile, l'espèce, le niveau et
- *  les traits ; la seconde dit où le pokémon est allé. On ne les coupe
- *  pas, on ne les reformule pas : on les met dans deux paragraphes. */
+ *  « Tes boîtes » AU PLURIEL depuis la `0119` : il y en a quinze, et
+ *  le carnet dit laquelle. Le singulier de `resurrection.ts` datait du
+ *  temps où il y en avait trois. */
+function destination(ou: Resurrection["ou"]): string {
+  return ou === "equipe" ? "ton équipe" : "tes boîtes";
+}
+
+/** Le rang des traits : le sexe, puis le niveau, puis le chromatique
+ *  s'il y a lieu.
+ *
+ *  L'ORDRE EST CELUI QU'ELLE A DEMANDÉ — « son sexe et son niveau ».
+ *
+ *  LE SIGNE SE VOIT, LE MOT S'ENTEND, comme dans la bulle : un lecteur
+ *  d'écran dit « ordinal masculin » pour ♂. Le `role="img"` et
+ *  l'`aria-label` sont ce qui rend le signe prononçable.
+ *
+ *  UN SEXE INCONNU N'ÉCRIT RIEN : « un ? à la place du sexe d'un
+ *  Métamorph dirait qu'il en a un qu'on ignore ; il n'en a pas. »
+ *
+ *  LE CHROMATIQUE EST UN TRAIT, PAS UNE DÉCORATION. Il était noyé dans
+ *  la phrase (« ..., mâle, CHROMATIQUE. ») ; c'est la seule chose de
+ *  cette carte qu'un joueur raconte ensuite à quelqu'un d'autre. */
+function rangDesTraits(r: ReveilAMontrer): readonly string[] {
+  const bouts: string[] = [];
+  if (r.sexe === "m" || r.sexe === "f") {
+    bouts.push(
+      `<span class="wm-labo__sexe" data-wm-sexe="${r.sexe}"` +
+        ` role="img" aria-label="${r.sexe === "f" ? "Femelle" : "Mâle"}">` +
+        `${r.sexe === "f" ? "♀" : "♂"}</span>`,
+    );
+  }
+  bouts.push(`<span class="wm-labo__niveau">Niv. ${r.niveau}</span>`);
+  if (r.chromatique) {
+    bouts.push('<span class="wm-labo__chromatique">Chromatique</span>');
+  }
+  return bouts;
+}
+
+/** Le bloc d'un pokémon réveillé : le sprite à gauche, quatre rangs à
+ *  droite.
+ *
+ *  ── POURQUOI LE FOSSILE RESTE ÉCRIT ─────────────────────────────────
+ *
+ *  Elle n'a pas demandé ce rang-là, et on l'a gardé pour une raison
+ *  qui ne se voit pas sur un fossile tout seul : UN PANIER EN REND
+ *  CINQ D'UN COUP, dans un seul message. Sans le nom du fossile, le
+ *  joueur qui a envoyé un Fossile Griffe, un Fossile Racine et un Vieil
+ *  Ambre lit trois félicitations et ne sait plus laquelle répond à
+ *  quoi. C'est le rang le plus discret de la carte, et c'est voulu.
+ *
+ *  « DEPUIS TON FOSSILE GRIFFE. » ET PAS « RÉVEILLÉ DEPUIS » : le
+ *  participe s'accorderait avec le sexe du pokémon, et on ne va pas
+ *  conjuguer une carte. */
 export function blocMontre(r: ReveilAMontrer, racine: string): readonly string[] {
-  const [quoi, suite] = blocDeResurrection(r);
   const adresse = adresseDuSpriteFige(racine, r.especeId);
 
   const dedans: string[] = ['<div class="wm-labo__reveil">'];
@@ -184,11 +267,27 @@ export function blocMontre(r: ReveilAMontrer, racine: string): readonly string[]
 
   dedans.push(
     '<div class="wm-labo__dit">',
-    `<p class="wm-labo__quoi">${echapper(quoi)}</p>`,
-    `<p class="wm-labo__suite">${echapper(suite)}</p>`,
-    "</div>",
-    "</div>",
+    //  L'ANNONCE D'ABORD, et elle nomme déjà le pokémon : c'est elle
+    //  qu'on lit en diagonale en remontant le sujet.
+    `<p class="wm-labo__bravo">Félicitations, ${echapper(r.espece)} rejoint ` +
+      `${destination(r.ou)} !</p>`,
+    //  LE NOM SEUL, EN GROS. Il répète l'annonce, et c'est le but :
+    //  l'annonce est une phrase, le nom est une étiquette — on ne lit
+    //  pas une phrase pour savoir ce qu'on vient d'avoir.
+    `<p class="wm-labo__nom">${echapper(r.espece)}</p>`,
+    //  L'ESPACE EST DANS LE HTML, PAS DANS LE CSS : sans feuille de
+    //  style, `join(" ")` donne « ♂ Niv. 5 » et pas « ♂Niv. 5 ».
+    `<p class="wm-labo__traits">${rangDesTraits(r).join(" ")}</p>`,
+    `<p class="wm-labo__venu">Depuis ton ${echapper(r.fossile)}.</p>`,
   );
+  //  LA RAISON NE S'ÉCRIT QUE QUAND IL Y EN A UNE. « Ton équipe était
+  //  pleine » est la réponse à la question que le joueur se pose en
+  //  lisant « rejoint tes boîtes » — et il ne se la pose pas quand le
+  //  pokémon est dans son équipe.
+  if (r.ou !== "equipe") {
+    dedans.push('<p class="wm-labo__suite">Ton équipe était pleine.</p>');
+  }
+  dedans.push("</div>", "</div>");
   return dedans;
 }
 

@@ -559,7 +559,29 @@ Deno.test("AVEC UNE RACINE, LE MESSAGE EST UNE CARTE", async () => {
   assertStringIncludes(corps, "CODE : WM-ACDE-FGH");
 });
 
-Deno.test("ET ELLE DIT EXACTEMENT LES MÊMES PHRASES QUE LA FORME NUE", async () => {
+Deno.test("ET ELLE DIT LES MÊMES FAITS QUE LA FORME NUE", async () => {
+  /*  ── CE CONTRÔLE A CHANGÉ DE NATURE LE 14 DÉCEMBRE AU SOIR ───────
+
+      IL COMPARAIT LES PHRASES. Il prenait le corps nu, le découpait en
+      lignes, et exigeait de retrouver chacune mot pour mot dans la
+      carte. C'était le bon contrôle tant que la carte RECOPIAIT les
+      phrases de `resurrection.ts` : aucune prose n'était écrite ici,
+      donc une retouche de sa formulation ne demandait rien.
+
+      LA CARTE COMPOSE MAINTENANT quatre rangs — « félicitations,
+      Anorith rejoint ton équipe ! », le nom, les traits, la
+      provenance. Les deux formes ne partagent plus une seule phrase,
+      et le contrôle d'avant ne pouvait que tomber.
+
+      CE QU'IL MESURE À LA PLACE : que les deux formes disent les mêmes
+      FAITS. C'est la seule chose qui ne doit jamais diverger — une
+      carte qui annoncerait un niveau 15 là où le texte dit 5 serait la
+      panne du 4 décembre, celle qui a fait écrire en toutes lettres
+      dans `resurrection.ts` qu'une valeur ne vit qu'à un endroit.
+
+      LES FAITS VIENNENT DU VERDICT, pas d'une liste écrite ici : si la
+      base ajoute un trait au verdict, il manquera dans cette liste et
+      il faudra le décider — c'est un rappel, pas un oubli silencieux. */
   const nu = posteur(() => 20001);
   await new RendreLesFossiles(
     new LaboEnMemoire().ajouter("a1", RENDUE),
@@ -577,23 +599,29 @@ Deno.test("ET ELLE DIT EXACTEMENT LES MÊMES PHRASES QUE LA FORME NUE", async ()
     RACINE,
   ).executer();
 
-  //  LES PHRASES DU CORPS NU, UNE PAR LIGNE, DOIVENT TOUTES SE
-  //  RETROUVER DANS LA CARTE. On ne les écrit pas ici : on les prend
-  //  dans le message que la forme nue vient de produire, donc une
-  //  retouche de `resurrection.ts` ne demande aucune mise à jour.
-  const phrases = nu.vus[0].corps
-    .split("\n")
-    .map((l) => l.trim())
-    //  L'OUVERTURE EST LA SEULE À CHANGER : « ANNA, le laboratoire a
-    //  terminé. » devient la mention suivie de la même phrase, et
-    //  `annonce.ts` dit pourquoi. Le `CODE :` est repris tel quel plus
-    //  bas, donc on le laisse aussi au contrôle d'au-dessus.
-    .filter((l) => l !== "" && !l.includes("laboratoire a terminé") && !l.startsWith("CODE :"));
+  const nuCorps = nu.vus[0].corps;
+  const carteCorps = carte.vus[0].corps;
 
-  assert(phrases.length >= 2, `la forme nue n'a produit que ${phrases.length} phrase(s)`);
-  for (const p of phrases) {
-    assertStringIncludes(carte.vus[0].corps, p);
+  //  L'ESPÈCE ET LE NIVEAU, EN TOUTES LETTRES DES DEUX CÔTÉS.
+  for (const fait of [RENDUE.espece, String(RENDUE.niveau)]) {
+    assertStringIncludes(nuCorps, fait);
+    assertStringIncludes(carteCorps, fait);
   }
+
+  //  LE SEXE : « femelle » en texte, le signe ♀ sur la carte. Deux
+  //  écritures, un seul fait — et c'est précisément ce qu'on vérifie.
+  assertStringIncludes(nuCorps, "femelle");
+  assertStringIncludes(carteCorps, 'data-wm-sexe="f"');
+
+  //  LA DESTINATION : les deux doivent parler de l'équipe, et aucun
+  //  des deux de la boîte.
+  for (const corps of [nuCorps, carteCorps]) {
+    assertStringIncludes(corps, "équipe");
+    assert(!/boîte/.test(corps), `un pokémon de l'équipe annoncé en boîte : ${corps}`);
+  }
+
+  //  LE FOSSILE, qui apparie la réponse à la demande dans un panier.
+  assertStringIncludes(carteCorps, "Fossile");
 });
 
 Deno.test("UN REFUS HABILLÉ N'A PAS DE SPRITE", async () => {

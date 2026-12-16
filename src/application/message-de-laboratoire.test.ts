@@ -6,7 +6,7 @@ import {
   redigerLEncadreDuLaboratoire,
   type ReveilAMontrer,
 } from "./message-de-laboratoire.ts";
-import { blocDeRefus, blocDeResurrection } from "./resurrection.ts";
+import { blocDeRefus } from "./resurrection.ts";
 import { annoncer } from "./annonce.ts";
 import { adresseDuSpriteFige } from "./sprite.ts";
 
@@ -27,21 +27,72 @@ const LILIA: ReveilAMontrer = {
 
 //  ── CE QU'ON MESURE, ET POURQUOI ────────────────────────────────────
 //
-//  UNE SEULE CHOSE AVANT TOUTES LES AUTRES : que la carte ne change pas
-//  les mots. `resurrection.ts` porte les phrases, ce fichier les
-//  dispose, et la frontière doit tenir — sinon on se retrouve avec deux
-//  versions d'une même annonce qui divergent au fil des retouches.
+//  CE FICHIER A CHANGÉ DE CONTRAT LE 14 DÉCEMBRE AU SOIR, et il faut
+//  le dire franchement parce que c'est un recul apparent.
 //
-//  Les contrôles ne recopient donc AUCUNE prose : ils appellent
-//  `blocDeResurrection` et vérifient que ce qu'il rend se retrouve dans
-//  la carte, échappé. Une phrase réécrite d'un côté casse le contrôle
-//  sans qu'on ait à le mettre à jour.
+//  AVANT : les contrôles ne recopiaient aucune prose. Ils appelaient
+//  `blocDeResurrection` et vérifiaient que ses phrases se retrouvaient
+//  mot pour mot dans la carte. Une phrase réécrite d'un côté cassait le
+//  contrôle sans qu'on ait à le toucher — c'était bien, et ça tenait
+//  tant que la carte RECOPIAIT les phrases.
+//
+//  MAINTENANT la carte COMPOSE : quatre rangs au lieu de deux phrases.
+//  Il n'y a plus de source à comparer, donc il faut écrire la prose
+//  attendue ici. Ce qu'on perd, on le sait : une retouche de
+//  formulation devra être reportée dans ce fichier.
+//
+//  CE QU'ON NE PERD PAS, ET C'EST L'ESSENTIEL : les FAITS. Chaque
+//  contrôle ci-dessous part du `ReveilAMontrer` et vérifie que ce qu'il
+//  porte — l'espèce, le niveau, le sexe, le chromatique, le fossile, la
+//  destination — ressort dans la carte. C'est la seule chose qui ne
+//  doit jamais diverger, et elle est mesurée.
 
-Deno.test("LA CARTE NE CHANGE PAS LES MOTS DU RÉVEIL", () => {
+Deno.test("LA CARTE PORTE TOUS LES FAITS DU RÉVEIL", () => {
+  const html = blocMontre({ ...LILIA, chromatique: true }, RACINE).join("\n");
+  //  L'espèce, deux fois : dans l'annonce et dans le nom.
+  assertEquals(
+    html.match(/Lilia/g)?.length,
+    3,
+    "l'espèce doit être dans l'annonce, le nom et l'alternative",
+  );
+  assertStringIncludes(html, "Niv. 5");
+  assertStringIncludes(html, 'data-wm-sexe="m"');
+  assertStringIncludes(html, "Chromatique");
+  assertStringIncludes(html, "Fossile Racine");
+  assertStringIncludes(html, "ton équipe");
+});
+
+Deno.test("LES QUATRE RANGS SORTENT DANS L'ORDRE DEMANDÉ", () => {
+  //  « Félicitations, Anorith rejoint ton équipe ! Et ensuite, mettre
+  //  le nom du pokémon, et affiche en dessous, son sexe et son
+  //  niveau de manière hiérarchique. »
   const html = blocMontre(LILIA, RACINE).join("\n");
-  for (const phrase of blocDeResurrection(LILIA)) {
-    assertStringIncludes(html, phrase);
+  const rangs = ["wm-labo__bravo", "wm-labo__nom", "wm-labo__traits", "wm-labo__venu"];
+  const places = rangs.map((r) => html.indexOf(r));
+  for (const [i, place] of places.entries()) {
+    assert(place >= 0, `le rang ${rangs[i]} est absent`);
   }
+  for (let i = 1; i < places.length; i++) {
+    assert(
+      places[i - 1] < places[i],
+      `${rangs[i]} passe avant ${rangs[i - 1]} : la hiérarchie est dans le désordre`,
+    );
+  }
+});
+
+Deno.test("L'ANNONCE EST CELLE QU'ELLE A ÉCRITE", () => {
+  const html = blocMontre(LILIA, RACINE).join("\n");
+  assertStringIncludes(html, "Félicitations, Lilia rejoint ton équipe !");
+});
+
+Deno.test("LE SEXE ET LE NIVEAU SONT SÉPARÉS PAR UNE ESPACE DU HTML", () => {
+  //  LA LEÇON DE `bilan.ts`, 7 DÉCEMBRE : sans feuille de style, trois
+  //  `<span>` collés donnent « CAPTURÉFarfuretniv. 19 ». Ici, un
+  //  lecteur sans CSS doit lire « ♂ Niv. 5 » et pas « ♂Niv. 5 ».
+  const html = blocMontre(LILIA, RACINE).join("\n");
+  assertStringIncludes(html, "</span> <span");
+  const sansBalises = html.replace(/<[^>]*>/g, "");
+  assertStringIncludes(sansBalises, "♂ Niv. 5");
 });
 
 Deno.test("LE SPRITE VIENT DE L'ESPÈCE DU VERDICT", () => {
@@ -69,9 +120,11 @@ Deno.test("SANS SPRITE, LA CARTE TIENT DEBOUT", () => {
   //  pas des numéros d'espèce. Pas d'image plutôt qu'une image cassée.
   const html = blocMontre({ ...LILIA, especeId: 0, espece: "Debugant" }, RACINE).join("\n");
   assert(!html.includes("<img"), `une image est partie sans adresse : ${html}`);
-  for (const phrase of blocDeResurrection({ ...LILIA, espece: "Debugant" })) {
-    assertStringIncludes(html, phrase);
-  }
+  //  LES QUATRE RANGS RESTENT : c'est le texte qui porte l'annonce,
+  //  pas l'image.
+  assertStringIncludes(html, "Félicitations, Debugant rejoint ton équipe !");
+  assertStringIncludes(html, "Niv. 5");
+  assertStringIncludes(html, "Fossile Racine");
 });
 
 Deno.test("UNE RACINE VIDE N'EN POSE PAS NON PLUS", () => {
@@ -79,26 +132,61 @@ Deno.test("UNE RACINE VIDE N'EN POSE PAS NON PLUS", () => {
   assert(!html.includes("<img"), `une image est partie sans racine : ${html}`);
 });
 
-Deno.test("LA BOÎTE ET L'ÉQUIPE DISENT CHACUNE LEUR PHRASE", () => {
+Deno.test("LA BOÎTE ET L'ÉQUIPE NE DISENT PAS LA MÊME CHOSE", () => {
   const equipe = blocMontre({ ...LILIA, ou: "equipe" }, RACINE).join("\n");
   const boite = blocMontre({ ...LILIA, ou: "boite" }, RACINE).join("\n");
-  assertStringIncludes(equipe, blocDeResurrection({ ...LILIA, ou: "equipe" })[1]);
-  assertStringIncludes(boite, blocDeResurrection({ ...LILIA, ou: "boite" })[1]);
-  assert(equipe !== boite);
+
+  assertStringIncludes(equipe, "rejoint ton équipe !");
+  assertStringIncludes(boite, "rejoint tes boîtes !");
+
+  //  LA RAISON NE S'ÉCRIT QUE QUAND IL Y EN A UNE : « rejoint ton
+  //  équipe » n'appelle aucune explication, « rejoint tes boîtes » si.
+  assertStringIncludes(boite, "Ton équipe était pleine.");
+  assert(
+    !equipe.includes("Ton équipe était pleine"),
+    `une équipe pleine annoncée alors que le pokémon y est : ${equipe}`,
+  );
 });
 
-Deno.test("LE CHROMATIQUE ET LE SEXE RESTENT DANS LA PREMIÈRE PHRASE", () => {
-  const cas: ReveilAMontrer[] = [
-    { ...LILIA, sexe: "f", chromatique: true },
-    { ...LILIA, sexe: "inconnu", chromatique: false },
-  ];
-  for (const r of cas) {
-    const html = blocMontre(r, RACINE).join("\n");
-    assertStringIncludes(html, blocDeResurrection(r)[0]);
-  }
+Deno.test("LES BOÎTES SONT AU PLURIEL — IL Y EN A QUINZE DEPUIS LA 0119", () => {
+  const boite = blocMontre({ ...LILIA, ou: "boite" }, RACINE).join("\n");
+  assert(
+    !/rejoint ta boîte/.test(boite),
+    `le singulier d'avant la 0119 est revenu : ${boite}`,
+  );
+});
+
+Deno.test("UN SEXE INCONNU N'ÉCRIT AUCUN SIGNE, MAIS GARDE LE NIVEAU", () => {
+  //  « Un ? à la place du sexe d'un Métamorph dirait qu'il en a un
+  //  qu'on ignore ; il n'en a pas. »
+  const html = blocMontre({ ...LILIA, sexe: "inconnu" }, RACINE).join("\n");
+  assert(!html.includes("wm-labo__sexe"), `un signe de sexe a été posé : ${html}`);
+  assertStringIncludes(html, "Niv. 5");
+});
+
+Deno.test("LE SIGNE DU SEXE SE VOIT ET S'ENTEND SUR LA CARTE", () => {
+  const male = blocMontre(LILIA, RACINE).join("\n");
+  assertStringIncludes(male, 'class="wm-labo__sexe" data-wm-sexe="m"');
+  assertStringIncludes(male, 'aria-label="Mâle"');
+  assertStringIncludes(male, "♂");
+
+  const femelle = blocMontre({ ...LILIA, sexe: "f" }, RACINE).join("\n");
+  assertStringIncludes(femelle, 'aria-label="Femelle"');
+  assertStringIncludes(femelle, "♀");
+});
+
+Deno.test("LE CHROMATIQUE EST UNE PASTILLE, ET IL N'APPARAÎT QUE S'IL EST VRAI", () => {
+  const banal = blocMontre(LILIA, RACINE).join("\n");
+  assert(!banal.includes("Chromatique"), `un chromatique est apparu de nulle part : ${banal}`);
+
+  const rare = blocMontre({ ...LILIA, chromatique: true }, RACINE).join("\n");
+  assertStringIncludes(rare, '<span class="wm-labo__chromatique">Chromatique</span>');
 });
 
 Deno.test("UN REFUS N'A PAS DE SPRITE, ET GARDE SES TROIS PHRASES", () => {
+  //  LE REFUS N'A PAS CHANGÉ : pas de nom à mettre en gros, pas de
+  //  traits à aligner — trois phrases. Il appelle donc toujours
+  //  `blocDeRefus`, et le contrôle peut encore comparer à la source.
   const detail = "Le fossile n'est plus dans ton sac.";
   const html = blocRefuseMontre("Vieil Ambre", detail).join("\n");
   assert(!html.includes("<img"), `un refus a sorti une image : ${html}`);
@@ -135,6 +223,23 @@ Deno.test("UN PANIER REND UN BLOC PAR DEMANDE, DANS L'ORDRE REÇU", () => {
   assertEquals(html.match(/wm-combat__surtitre/g)?.length, 1);
 });
 
+Deno.test("CHAQUE RÉVEIL D'UN PANIER NOMME SON FOSSILE", () => {
+  //  C'EST TOUTE LA RAISON D'ÊTRE DU RANG DE PROVENANCE. Elle ne l'a
+  //  pas demandé ; sans lui, trois félicitations d'affilée ne se
+  //  rattachent à aucune des trois demandes.
+  const html = redigerLEncadreDuLaboratoire([
+    blocMontre(LILIA, RACINE),
+    blocMontre(
+      { ...LILIA, fossile: "Fossile Griffe", espece: "Anorith", especeId: 347 },
+      RACINE,
+    ),
+    blocMontre({ ...LILIA, fossile: "Vieil Ambre", espece: "Ptéra", especeId: 142 }, RACINE),
+  ]);
+  for (const fossile of ["Fossile Racine", "Fossile Griffe", "Vieil Ambre"]) {
+    assertStringIncludes(html, `Depuis ton ${fossile}.`);
+  }
+});
+
 Deno.test("LE MESSAGE PORTE LA TÊTE, L'ENCADRÉ ET LE CODE, DANS CET ORDRE", () => {
   const entete = annoncer("laboratoire", "le laboratoire a terminé.");
   const m = redigerLeMessageDuLaboratoire(entete, [blocMontre(LILIA, RACINE)], "WM-YWQE-WEL");
@@ -161,6 +266,7 @@ Deno.test("UN NOM D'ESPÈCE N'INJECTE RIEN", () => {
   ).join("\n");
   assert(!html.includes("<script>"), `une balise a traversé : ${html}`);
   assertStringIncludes(html, "&lt;script&gt;");
+  assertStringIncludes(html, "Fossile &quot;Racine&quot;");
 });
 
 //  ── L'INFOBULLE, 14 DÉCEMBRE ────────────────────────────────────────
@@ -170,6 +276,12 @@ Deno.test("UN NOM D'ESPÈCE N'INJECTE RIEN", () => {
 //  CE QU'ELLE DOIT APPORTER, et c'est tout l'enjeu : les types et le
 //  talent, qui ne sont écrits nulle part ailleurs. Une bulle qui
 //  répéterait l'espèce et le niveau ferait un survol pour rien.
+//
+//  LE SEXE A CHANGÉ DE CAMP LE SOIR MÊME. Il justifiait une bulle tant
+//  qu'il n'était écrit que dans la phrase ; il est maintenant dans le
+//  rang des traits, en clair, sous le nom. Une bulle qui ne porterait
+//  que lui est devenue exactement ce qu'on refusait : un survol pour
+//  relire ce qu'on a déjà sous les yeux.
 
 const AVEC_BULLE: ReveilAMontrer = {
   ...LILIA,
@@ -188,34 +300,24 @@ Deno.test("LA BULLE PORTE LE TALENT ET LES TYPES", () => {
   assertStringIncludes(html, ">Roche<");
 });
 
-Deno.test("LE SEXE SE VOIT ET S'ENTEND", () => {
-  const male = blocMontre(AVEC_BULLE, RACINE).join("\n");
-  assertStringIncludes(male, 'data-wm-sexe="m"');
-  assertStringIncludes(male, 'aria-label="Mâle"');
-  assertStringIncludes(male, "♂");
-
-  const femelle = blocMontre({ ...AVEC_BULLE, sexe: "f" }, RACINE).join("\n");
-  assertStringIncludes(femelle, 'aria-label="Femelle"');
-  assertStringIncludes(femelle, "♀");
+Deno.test("UN SEXE CONNU NE SUFFIT PLUS À OUVRIR UNE BULLE", () => {
+  //  LILIA a un sexe et rien d'autre : ni talent, ni types. Avant les
+  //  quatre rangs, elle avait une bulle qui disait « Lilia · Niv. 5 ·
+  //  ♂ » — trois choses maintenant écrites sur la carte.
+  const html = blocMontre(LILIA, RACINE).join("\n");
+  assert(!html.includes("wm-infobulle"), `une bulle qui répète la carte : ${html}`);
+  //  ET PAS DE `tabindex` : on ne met pas une étape de tabulation sur
+  //  une image qui n'ouvre rien.
+  assert(!html.includes("tabindex"), `une tabulation sans bulle : ${html}`);
+  //  MAIS LE SEXE EST BIEN LÀ, dans le rang des traits.
+  assertStringIncludes(html, "wm-labo__sexe");
 });
 
-Deno.test("UN SEXE INCONNU N'ÉCRIT PAS DE SIGNE", () => {
-  //  « Un ? à la place du sexe d'un Métamorph dirait qu'il en a un
-  //  qu'on ignore ; il n'en a pas. »
+Deno.test("UN SEXE INCONNU N'ÉCRIT PAS DE SIGNE DANS LA BULLE NON PLUS", () => {
   const html = blocMontre({ ...AVEC_BULLE, sexe: "inconnu" }, RACINE).join("\n");
   assert(!html.includes("wm-infobulle__sexe"), `un signe de sexe a été posé : ${html}`);
   //  MAIS LA BULLE EXISTE QUAND MÊME : elle a les types et le talent.
   assertStringIncludes(html, "wm-infobulle");
-});
-
-Deno.test("SANS RIEN À AJOUTER, PAS DE BULLE NI DE TABULATION", () => {
-  //  Ni talent, ni types, ni sexe connu : la bulle n'aurait que
-  //  l'espèce et le niveau, déjà écrits dans la phrase juste à côté.
-  const html = blocMontre({ ...LILIA, sexe: "inconnu" }, RACINE).join("\n");
-  assert(!html.includes("wm-infobulle"), `une bulle vide a été posée : ${html}`);
-  //  ET PAS DE `tabindex` : on ne met pas une étape de tabulation sur
-  //  une image qui n'ouvre rien.
-  assert(!html.includes("tabindex"), `une tabulation sans bulle : ${html}`);
 });
 
 Deno.test("LA BULLE EST FOCALISABLE QUAND ELLE EXISTE", () => {
@@ -240,13 +342,18 @@ Deno.test("UN TALENT VIDE NE FAIT PAS DE LIGNE", () => {
   assertStringIncludes(html, 'data-wm-type="roche"');
 });
 
+Deno.test("UN TALENT SEUL SUFFIT À OUVRIR LA BULLE", () => {
+  const html = blocMontre({ ...LILIA, talent: "Armurbaston", types: [] }, RACINE).join("\n");
+  assertStringIncludes(html, "wm-infobulle");
+  assertStringIncludes(html, "Armurbaston");
+});
+
 Deno.test("SANS SPRITE, PAS DE BULLE NON PLUS", () => {
   //  La bulle vit sur la vignette ; sans image, il n'y a pas de
   //  vignette, et une bulle accrochée à rien ne s'ouvrirait jamais.
   const html = blocMontre({ ...AVEC_BULLE, especeId: 0 }, RACINE).join("\n");
   assert(!html.includes("wm-infobulle"), `une bulle sans sprite : ${html}`);
-  //  LES PHRASES RESTENT.
-  for (const phrase of blocDeResurrection(AVEC_BULLE)) {
-    assertStringIncludes(html, phrase);
-  }
+  //  LES QUATRE RANGS RESTENT.
+  assertStringIncludes(html, "Félicitations, Lilia rejoint ton équipe !");
+  assertStringIncludes(html, "Niv. 5");
 });

@@ -361,6 +361,63 @@
   line-height: 1.35;
 }
 
+/*  ── UNE RÈGLE DE LA PAGE, SOUS SON CHAPÔ ─────────────────────────
+
+    « Tu peux préciser dans le sac qu'il y a une sauvegarde automatique
+    quand on déplace un pokémon ? » — 14 décembre.
+
+    CE N'EST PAS UN CHAPÔ : le chapô raconte ce qu'on regarde, la règle
+    dit comment ça marche. Elle est donc plus petite, droite, et dans
+    la police du corps — si elle gardait la serif italique du chapô,
+    elle se lirait comme la suite de la phrase du dessus et se
+    sauterait avec.
+
+    `max-width` EN `ch` : une règle d'une phrase qui court sur toute la
+    largeur d'un carnet se lit mal, et elle doit se lire une fois, vite.
+
+    PAS DE FILET À GAUCHE. « Ne mets ça nulle part, ce n'est pas beau. »
+    C'est le point qui marque, et il ne coûte pas une bordure. */
+#modernbb .wm-carnet__regle {
+  max-width: 62ch;
+  margin: var(--wm-espace-10, 10px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wm-carnet__regle::before {
+  margin-right: var(--wm-espace-6, 6px);
+  color: var(--wm-accent-primaire, #275e7a);
+  content: "•";
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  ── UNE CHOSE QUI ATTEND LE JOUEUR ───────────────────────────────
+
+    « Les capacités en attente, plus visibles » — 15 décembre.
+
+    CE N'EST NI UNE RÈGLE NI UN CHAPÔ : c'est quelque chose à faire. Il
+    porte donc un fond et un bord, ce qu'aucune des deux autres n'a —
+    une phrase de plus dans la même encre se serait lue comme du décor
+    et aurait manqué son seul but.
+
+    `inline-block` POUR QUE LE CADRE S'ARRÊTE AU TEXTE : en bloc, il
+    ferait toute la largeur du carnet pour six mots.
+
+    PAS DE ROUGE. Il ne s'est rien passé de grave — un pokémon a appris
+    quelque chose, c'est même plutôt une bonne nouvelle. */
+#modernbb .wm-carnet__alerte {
+  display: inline-block;
+  margin: var(--wm-espace-10, 10px) 0 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
 /* ── 4 · les blocs ────────────────────────────────────────────────── */
 
 #modernbb .wm-carnet__bloc {
@@ -3276,11 +3333,111 @@
   object-position: bottom;
 }
 
-#modernbb .wm-boites__detail-nom {
+/*  LA LIGNE PORTE LE NOM ET SON BOUTON ; LE NOM NE PORTE QUE LE NOM.
+
+    Les deux étaient confondus dans une première version, et le harnais
+    lisait « EnBoiteRenommer » là où il lisait « EnBoite » depuis des
+    semaines. Un nœud qui porte un nom doit porter le nom. */
+#modernbb .wm-boites__nom-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   margin: 6px 0;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-boites__detail-nom {
+  margin: 0;
+  color: var(--wm-texte-titre);
   font-family: var(--wm-police-titre);
   font-size: var(--wm-taille-titre-carte, 16px);
+}
+
+/*  ── LE SURNOM S'ÉCRIT (14 décembre) ──────────────────────────────
+
+    « Permet aussi l'édition du surnom. »
+
+    LE BOUTON SE TIENT SUR LA LIGNE DU NOM, à côté de lui, et il est
+    DISCRET : il n'est pas la raison d'ouvrir ce panneau. En gros et en
+    plein, il tirerait l'œil avant le niveau et les attaques.
+
+    `baseline` ET PAS `center` : le nom est en 16 px et le bouton en
+    10,5 — centrés l'un sur l'autre, ils flottent ; alignés sur leur
+    ligne d'écriture, ils se lisent comme une seule phrase. */
+#modernbb .wm-boites__renommer {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-boites__renommer:hover {
+  text-decoration: underline;
+}
+
+#modernbb .wm-boites__renommer:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  LE CHAMP PREND LA PLACE DU NOM, il ne s'ajoute pas sous lui : un
+    formulaire ouvert en permanence dans un panneau de détail prend la
+    place de ce qu'on est venu lire. */
+#modernbb .wm-boites__surnom {
+  display: grid;
+  margin: 6px 0;
+  gap: var(--wm-espace-6, 6px);
+  grid-template-columns: 1fr auto;
+}
+
+#modernbb .wm-boites__surnom-champ {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-titre);
+  font-family: var(--wm-police-titre);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-boites__surnom-champ:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 1px;
+}
+
+/*  LE COMPTEUR DESCEND PENDANT LA FRAPPE, et il passe en accent fort
+    quand il devient négatif — il dit alors DE COMBIEN on dépasse, ce
+    qu'un compteur bloqué à zéro ne dirait pas.
+
+    `tabular-nums` POUR QU'IL NE SAUTE PAS entre 10 et 9. */
+#modernbb .wm-boites__surnom-compteur {
+  align-self: center;
+  min-width: 2.5ch;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+#modernbb .wm-boites__surnom-compteur--trop {
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-boites__surnom-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  grid-column: 1 / -1;
 }
 
 /*  ── LES ATTAQUES, DANS LE DÉTAIL D'UN POKÉMON ──────────────────────
@@ -3328,6 +3485,133 @@
       ligne. */
   background: var(--wm-fond-douce);
   color: var(--wm-texte-corps);
+}
+
+/*  ── LES CASES SE RÉORDONNENT (0122, 15 décembre) ─────────────────
+
+    « Réordonner les quatre cases », au glisser comme au clic.
+
+    `cursor: grab` DIT CE QU'ON PEUT FAIRE AVANT L'ESSAI. Sans lui,
+    rien dans une liste ne laisse deviner qu'elle se réarrange — et un
+    joueur qui ne sait pas qu'un geste existe ne le tente pas. */
+#modernbb .wm-boites__attaque--bougeable:not(.wm-boites__attaque--vide) {
+  cursor: grab;
+}
+
+#modernbb .wm-boites__attaque--prise {
+  cursor: grabbing;
+  opacity: 0.55;
+}
+
+/*  LA CASE VISÉE SE SIGNALE PAR UN CONTOUR, pas par un fond : les
+    cases portent déjà la couleur de leur type, et la repeindre en
+    survol ferait croire que le type a changé.
+
+    `outline` ET PAS `border` : une bordure décalerait la ligne de deux
+    pixels au passage du curseur, et les quatre sauteraient. */
+#modernbb .wm-boites__attaque--visee {
+  outline: 2px dashed var(--wm-accent-primaire, #275e7a);
+  outline-offset: -2px;
+}
+
+/*  LE BOUTON D'OUBLI EST DISCRET ET AU BOUT DE LA LIGNE : on vient
+    lire ses attaques, pas en supprimer. Il ne doit se voir que si on
+    le cherche.
+
+    `margin-left: auto` LE POUSSE À DROITE dans la ligne en flex, sans
+    toucher à la répartition du nom et des chiffres. */
+#modernbb .wm-boites__attaque-oubli {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-boites__attaque-oubli:hover:not(:disabled) {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/*  GRISÉ QUAND C'EST LA DERNIÈRE, et le `title` dit pourquoi. Un
+    bouton gris sans explication se lit comme une panne ; avec elle,
+    c'est une règle. */
+#modernbb .wm-boites__attaque-oubli:disabled {
+  cursor: not-allowed;
+  opacity: 0.3;
+}
+
+#modernbb .wm-boites__attaque-oubli:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+/*  ── LE PLAN D'APPRENTISSAGE ──────────────────────────────────────
+
+    « Voir ce qui arrive plus tard. »
+
+    TROIS COLONNES : le niveau, le nom, l'état. Le niveau d'abord parce
+    que c'est par lui qu'on cherche — « qu'est-ce qu'il a au 25 ? ».
+
+    `auto 1fr auto` ET PAS TROIS FRACTIONS : le niveau et l'état font
+    la largeur de leur texte, et le nom prend tout le reste. Trois
+    colonnes égales laisseraient un trou derrière « Niv. 5 ». */
+#modernbb .wm-boites__plan-capacites {
+  display: grid;
+  margin: var(--wm-espace-8, 8px) 0 0;
+  padding: 0;
+  gap: 2px;
+  grid-template-columns: auto 1fr auto;
+  list-style: none;
+}
+
+#modernbb .wm-boites__plan-ligne {
+  display: grid;
+  padding: 4px 8px;
+  border-radius: var(--wm-rayon-xs, 4px);
+  gap: var(--wm-espace-8, 8px);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-boites__plan-niveau {
+  color: var(--wm-texte-doux, #6e5749);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#modernbb .wm-boites__plan-nom {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-boites__plan-etat {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/*  CE QU'IL SAIT DÉJÀ S'EFFACE, CE QU'IL PEUT APPRENDRE RESSORT.
+
+    La liste sert à répondre à « que puis-je faire, et quand ? ». Les
+    quatre états n'ont donc pas le même poids : les deux sur lesquels
+    on peut agir gardent l'encre pleine, les deux autres reculent. */
+#modernbb .wm-boites__plan-ligne[data-wm-etat="connue"] {
+  opacity: 0.45;
+}
+
+#modernbb .wm-boites__plan-ligne[data-wm-etat="en_attente"] {
+  background: var(--wm-fond-douce, #f3e1d2);
+  font-weight: var(--wm-graisse-demi, 600);
 }
 
 #modernbb .wm-boites__attaque[data-wm-type="normal"] {

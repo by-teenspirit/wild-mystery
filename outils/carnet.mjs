@@ -398,7 +398,22 @@ const RETOUR_MORT = "#error=access_denied&error_code=otp_expired";
 
 async function monter(
   {
-    reponse = CARNET,
+    /*  ── UNE COPIE PAR MONTAGE, ET PAS LE DÉCOR LUI-MÊME ───────
+
+        `CARNET` est une constante de module : tous les montages la
+        partageaient. Tant qu'aucun décor n'écrivait dedans, ça ne se
+        voyait pas.
+
+        LE DÉCOR DES CAPACITÉS ÉCRIT (15 décembre) : il retire la
+        capacité qu'on oublie, pour que la relecture qui suit montre le
+        résultat. Le bloc d'oubli a donc amputé le pokémon pour TOUS
+        les blocs suivants — et celui du déplacement a cliqué sur une
+        « Case libre » en croyant prendre une attaque. Cinq contrôles
+        rouges, dans un code qui marchait.
+
+        `structuredClone` À CHAQUE APPEL : une valeur par défaut est
+        évaluée à chaque montage, donc chacun repart du décor intact. */
+    reponse = structuredClone(CARNET),
     compte = MEMBRE,
     laissez = "bon",
     fragment = "",
@@ -575,7 +590,7 @@ async function monter(
     if (u.pathname.endsWith("/rest/v1/rpc/ranger")) {
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: "ranger", corps });
-      const vise = (CARNET.pokemon ?? []).find((k) => k.id === corps.p?.pokemonId);
+      const vise = (reponse.pokemon ?? []).find((k) => k.id === corps.p?.pokemonId);
       if (vise?.enPension) {
         return route.fulfill({
           status: 400,
@@ -586,6 +601,158 @@ async function monter(
       return route.fulfill({
         contentType: "application/json",
         body: JSON.stringify({ range: true, echange: false }),
+      });
+    }
+
+    /*  ── RENOMMER (0121, 14 décembre) ─────────────────────────────
+
+        « Permet aussi l'édition du surnom. »
+
+        LE DÉCOR REFAIT LE MÉNAGE DE LA BASE, il ne renvoie pas ce
+        qu'on lui a donné. C'est tout l'enjeu de ce qui est mesuré en
+        bas : l'écran doit réafficher CE QUE LA BASE A GARDÉ, et pas la
+        saisie. Un décor qui renverrait la saisie telle quelle
+        laisserait passer une page qui ignore la réponse — et le joueur
+        garderait à l'écran un surnom que personne d'autre ne voit.
+
+        LE MÉNAGE EST VOLONTAIREMENT RÉÉCRIT ICI, en JavaScript nu,
+        plutôt qu'importé de `surnom.ts` : importer la fonction qu'on
+        mesure ferait passer le contrôle même si les deux ménages
+        divergeaient. C'est `surnom.test.ts` qui garde les deux
+        d'accord avec le SQL. */
+    if (u.pathname.endsWith("/rest/v1/rpc/renommer_un_pokemon")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "renommer", corps });
+      const brut = corps.p?.surnom;
+      const propre = typeof brut !== "string"
+        ? null
+        : (brut.replace(/[\s 　﻿]+/g, " ").trim() || null);
+      if (propre !== null && propre.length > 30) {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "P0001", message: "SURNOM_TROP_LONG" }),
+        });
+      }
+      const vise = (reponse.pokemon ?? []).find((k) => k.id === corps.p?.pokemonId);
+      if (vise !== undefined) vise.surnom = propre;
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ renomme: true, surnom: propre }),
+      });
+    }
+
+    /*  ── LA GESTION DES CAPACITÉS (0122, 15 décembre) ─────────────
+
+        LE DÉCOR REFUSE COMME LA BASE REFUSE, et c'est tout l'intérêt :
+        la dernière capacité ne s'oublie pas (`DERNIERE_CAPACITE`), et
+        une case de départ vide ne se déplace pas. Un décor qui dirait
+        oui à tout ne prouverait que ma politesse côté page — « c'est
+        exactement le travers qui m'a coûté deux soirées cette
+        semaine », écrit plus haut pour `ranger`, et il vaut ici mot
+        pour mot.
+
+        LE DÉCOR ÉCRIT DANS `CARNET`, donc la relecture qui suit chaque
+        geste montre le résultat. Sans ça, l'écran repeindrait
+        l'ancien état et les contrôles d'après mesureraient le vide. */
+    if (u.pathname.endsWith("/rest/v1/rpc/oublier_une_capacite")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "oublier", corps });
+      const pok = (reponse.pokemon ?? []).find((k) => k.id === corps.p?.pokemonId);
+      const liste = pok?.capacites ?? [];
+      const place = liste.find((c) => c.position === corps.p?.position);
+      if (place === undefined) {
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({ oublie: false, raison: "CASE_DEJA_VIDE" }),
+        });
+      }
+      if (liste.length <= 1) {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "P0001", message: "DERNIERE_CAPACITE" }),
+        });
+      }
+      pok.capacites = liste.filter((c) => c.position !== corps.p.position);
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ oublie: true, nom: place.nom, position: place.position }),
+      });
+    }
+
+    if (u.pathname.endsWith("/rest/v1/rpc/deplacer_une_capacite")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "deplacer", corps });
+      const { pokemonId, de, vers } = corps.p ?? {};
+      const pok = (reponse.pokemon ?? []).find((k) => k.id === pokemonId);
+      const liste = pok?.capacites ?? [];
+      const source = liste.find((c) => c.position === de);
+      if (source === undefined) {
+        return route.fulfill({
+          status: 400,
+          contentType: "application/json",
+          body: JSON.stringify({ code: "P0001", message: "CASE_DE_DEPART_VIDE" }),
+        });
+      }
+      const cible = liste.find((c) => c.position === vers);
+      source.position = vers;
+      if (cible !== undefined) cible.position = de;
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ deplace: true, echange: cible !== undefined }),
+      });
+    }
+
+    //  LE PLAN. Quatre états, pour que le tri et les teintes se
+    //  mesurent : il ne sert à rien de rendre quatre lignes « à venir ».
+    if (u.pathname.endsWith("/rest/v1/rpc/capacites_a_venir")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "aVenir", corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify([
+          {
+            capaciteId: 801,
+            nom: "Plan Connue",
+            niveau: 1,
+            etat: "connue",
+            type: "normal",
+            puissance: 40,
+            pp: 35,
+            categorie: "physique",
+          },
+          {
+            capaciteId: 802,
+            nom: "Plan A Venir",
+            niveau: 40,
+            etat: "a_venir",
+            type: "normal",
+            puissance: 70,
+            pp: 10,
+            categorie: "speciale",
+          },
+          {
+            capaciteId: 803,
+            nom: "Plan Apprenable",
+            niveau: 3,
+            etat: "apprenable",
+            type: "glace",
+            puissance: 60,
+            pp: 15,
+            categorie: "speciale",
+          },
+          {
+            capaciteId: 804,
+            nom: "Plan En Attente",
+            niveau: 20,
+            etat: "en_attente",
+            type: "feu",
+            puissance: 90,
+            pp: 10,
+            categorie: "physique",
+          },
+        ]),
       });
     }
 
@@ -8131,6 +8298,394 @@ console.log("\n── les quinze boîtes ──");
     appels.some((a) => a.ou === "ranger"),
     JSON.stringify(appels.map((a) => a.ou)),
   );
+  await q.close();
+}
+
+/*  ════════════════════════════════════════════════════════════════
+    LE SURNOM S'ÉCRIT (0121, 14 décembre)
+
+    « Permet aussi l'édition du surnom. »
+
+    CE QUE `surnom.test.ts` NE PEUT PAS DIRE : que le champ s'ouvre,
+    que le compteur descend, qu'Entrée enregistre, et surtout que
+    l'écran réaffiche CE QUE LA BASE A GARDÉ plutôt que la saisie. Les
+    quatre sont des questions de page, pas de fonction pure.
+    ════════════════════════════════════════════════════════════════ */
+console.log("\n── le surnom s'écrit ──");
+
+/** Ouvre « Mes boîtes », choisit le premier pokémon de l'équipe et
+ *  déplie le champ de surnom. */
+async function ouvrirLeSurnom() {
+  const monte = await monter();
+  const { q } = monte;
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+  await q.locator(".wm-boites__place:not(.wm-boites__place--vide)").first().click();
+  await q.waitForTimeout(200);
+  return monte;
+}
+
+{
+  const { q } = await ouvrirLeSurnom();
+  const bouton = q.locator(".wm-boites__renommer");
+  dire(
+    "LE BOUTON DE RENOMMAGE EST LÀ",
+    (await bouton.count()) === 1,
+    String(await bouton.count()),
+  );
+
+  await bouton.first().click();
+  await q.waitForTimeout(150);
+  const champ = q.locator("[data-wm-surnom]");
+  dire("LE CHAMP S'OUVRE", (await champ.count()) === 1);
+  //  LE CHAMP REMPLACE LE NOM, il ne s'ajoute pas sous lui.
+  dire(
+    "ET IL PREND LA PLACE DU NOM",
+    (await q.locator(".wm-boites__detail-nom").count()) === 0,
+    String(await q.locator(".wm-boites__detail-nom").count()),
+  );
+
+  //  LE COMPTEUR DESCEND PENDANT LA FRAPPE, et c'est la seule
+  //  différence utile entre la borne de l'écran et celle de la base.
+  await champ.fill("Lili");
+  await q.waitForTimeout(100);
+  dire(
+    "LE COMPTEUR DESCEND AVEC LA FRAPPE",
+    (await q.locator(".wm-boites__surnom-compteur").textContent())?.trim() === "26",
+    (await q.locator(".wm-boites__surnom-compteur").textContent())?.trim(),
+  );
+  await q.close();
+}
+
+{
+  const { q, appels } = await ouvrirLeSurnom();
+  await q.locator(".wm-boites__renommer").first().click();
+  await q.waitForTimeout(150);
+  //  LE MÉNAGE SE VOIT : on tape des espaces, la base les mange, et
+  //  c'est SA réponse qui doit s'afficher.
+  await q.locator("[data-wm-surnom]").fill("  Lili   la   grande  ");
+  await q.locator("[data-wm-surnom]").press("Enter");
+  await q.waitForTimeout(400);
+
+  const envoi = appels.find((a) => a.ou === "renommer");
+  dire(
+    "ENTRÉE ENVOIE À `renommer_un_pokemon`",
+    envoi !== undefined,
+    JSON.stringify(
+      appels.map((a) => a.ou),
+    ),
+  );
+  //  LA SAISIE BRUTE PART, pas notre version nettoyée : c'est la base
+  //  qui tranche, et elle doit voir ce que le joueur a tapé.
+  dire(
+    "ET LA SAISIE BRUTE PART, PAS NOTRE MÉNAGE",
+    envoi?.corps?.p?.surnom === "  Lili   la   grande  ",
+    JSON.stringify(envoi?.corps?.p?.surnom),
+  );
+
+  const nom = (await q.locator(".wm-boites__detail-nom").first().textContent())?.trim() ?? "";
+  dire(
+    "LE CHAMP SE REFERME APRÈS L'ENVOI",
+    (await q.locator("[data-wm-surnom]").count()) === 0,
+  );
+  //  LE CONTRÔLE QUI COMPTE LE PLUS DE LA SECTION.
+  dire(
+    "ET L'ÉCRAN AFFICHE CE QUE LA BASE A GARDÉ, PAS LA SAISIE",
+    nom.includes("Lili la grande") && !nom.includes("   "),
+    nom,
+  );
+  dire(
+    "ON DIT QUE C'EST ENREGISTRÉ",
+    ((await q.locator(".wm-boites__dit--fort").textContent()) ?? "").includes("Enregistré."),
+    await q.locator(".wm-boites__dit--fort").textContent(),
+  );
+  await q.close();
+}
+
+{
+  const { q, appels } = await ouvrirLeSurnom();
+  await q.locator(".wm-boites__renommer").first().click();
+  await q.waitForTimeout(150);
+  await q.locator("[data-wm-surnom]").press("Escape");
+  await q.waitForTimeout(250);
+  dire("ÉCHAP REFERME SANS RIEN ÉCRIRE", (await q.locator("[data-wm-surnom]").count()) === 0);
+  //  ON N'APPELLE PAS LA BASE POUR RIEN : ouvrir et refermer ne doit
+  //  rien écrire. C'est le cas le plus fréquent de tous.
+  dire(
+    "ET AUCUN APPEL N'EST PARTI",
+    !appels.some((a) => a.ou === "renommer"),
+    JSON.stringify(appels.map((a) => a.ou)),
+  );
+  await q.close();
+}
+
+{
+  const { q, appels } = await ouvrirLeSurnom();
+  await q.locator(".wm-boites__renommer").first().click();
+  await q.waitForTimeout(150);
+  //  `maxLength` EMPÊCHE DE TAPER AU-DELÀ, mais pas de coller : on
+  //  passe donc par le presse-papier du DOM pour atteindre le cas que
+  //  la borne doit attraper.
+  await q.evaluate(() => {
+    const c = document.querySelector("[data-wm-surnom]");
+    c.value = "a".repeat(35);
+    c.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await q.waitForTimeout(150);
+  const compteur = (await q.locator(".wm-boites__surnom-compteur").textContent())?.trim();
+  dire("LE COMPTEUR DIT DE COMBIEN ON DÉPASSE", compteur === "-5", compteur);
+  dire(
+    "IL CHANGE DE COULEUR",
+    await q.locator(".wm-boites__surnom-compteur--trop").count() === 1,
+  );
+  //  ET LE BOUTON NE PART PAS. La base refuserait de toute façon ;
+  //  l'intérêt est de ne pas faire écrire pour rien.
+  dire(
+    "ET LE BOUTON D'ENREGISTREMENT EST BLOQUÉ",
+    await q.locator(".wm-boites__surnom-boutons button").first().isDisabled(),
+  );
+  await q.locator("[data-wm-surnom]").press("Enter");
+  await q.waitForTimeout(300);
+  dire(
+    "ENTRÉE N'ENVOIE RIEN NON PLUS",
+    !appels.some((a) => a.ou === "renommer"),
+    JSON.stringify(appels.map((a) => a.ou)),
+  );
+  await q.close();
+}
+
+{
+  const { q } = await ouvrirLeSurnom();
+  await q.locator(".wm-boites__renommer").first().click();
+  await q.waitForTimeout(150);
+  await q.locator("[data-wm-surnom]").fill("");
+  await q.locator("[data-wm-surnom]").press("Enter");
+  await q.waitForTimeout(400);
+  //  UN POKÉMON SANS SURNOM REPREND SON NOM D'ESPÈCE. C'est
+  //  `nomAffiche()` qui le fait, et c'est pour ça qu'il n'y a pas de
+  //  second bouton « enlever le surnom ».
+  const nom = (await q.locator(".wm-boites__detail-nom").first().textContent())?.trim() ?? "";
+  dire(
+    "UN CHAMP VIDE REND SON NOM D'ESPÈCE AU POKÉMON",
+    nom !== "" && !nom.includes("Lili"),
+    nom,
+  );
+  await q.close();
+}
+
+/*  ════════════════════════════════════════════════════════════════
+    LA GESTION DES CAPACITÉS (0122, 15 décembre)
+
+    « Puis la gestion des capacités » — quatre choix : oublier,
+    réordonner, voir ce qui arrive plus tard, et rendre les capacités
+    en attente plus visibles.
+
+    CE QUE `capacites.test.ts` NE PEUT PAS DIRE : que le bouton d'oubli
+    est gris sur la dernière, qu'un glisser réordonne vraiment, que le
+    plan se charge au clic et pas avant, et que le bandeau d'attente
+    est là. Les quatre sont des questions de page.
+    ════════════════════════════════════════════════════════════════ */
+console.log("\n── la gestion des capacités ──");
+
+/*  Ouvre « Mes boîtes » et choisit le pokémon de l'équipe à l'indice
+    donné, parmi les PLACES OCCUPÉES.
+
+    LES INDICES SONT CEUX DU DÉCOR, relus plutôt que devinés : l'équipe
+    a trois places prises sur six — 0 a ses quatre cases et une capacité
+    en attente, 1 n'a aucune capacité, 2 en a deux. Le premier jet
+    visait l'indice 3, qui n'existe pas : trente secondes d'attente puis
+    un « Timeout » au milieu du harnais. On compte les cases pleines,
+    pas les numéros de place. */
+const AUX_QUATRE_CASES = 0;
+const A_DEUX_CAPACITES = 2;
+async function ouvrirUnPokemon(indice = 0) {
+  const monte = await monter();
+  const { q } = monte;
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+  await q.locator(".wm-boites__place:not(.wm-boites__place--vide)").nth(indice).click();
+  await q.waitForTimeout(250);
+  return monte;
+}
+
+{
+  //  ── LE BANDEAU D'ATTENTE ───────────────────────────────────────
+  //
+  //  Le décor porte une capacité en attente sur le premier pokémon :
+  //  le bandeau doit se voir SANS ouvrir une seule fiche, puisque
+  //  c'est toute la raison de son existence.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(250);
+  const bandeau = q.locator("[data-wm-boites-attente]");
+  dire("LE BANDEAU D'ATTENTE EST VISIBLE SANS OUVRIR DE FICHE", await bandeau.isVisible());
+  dire(
+    "ET IL DIT COMBIEN",
+    /capacité|capacités/.test((await bandeau.textContent()) ?? ""),
+    await bandeau.textContent(),
+  );
+  await q.close();
+}
+
+{
+  //  ── OUBLIER ────────────────────────────────────────────────────
+  const { q, appels } = await ouvrirUnPokemon(AUX_QUATRE_CASES);
+  const oublis = q.locator(".wm-boites__attaque-oubli");
+  dire(
+    "CHAQUE CASE PLEINE A SON BOUTON D'OUBLI",
+    (await oublis.count()) === 4,
+    String(await oublis.count()),
+  );
+  dire("ET AUCUN N'EST GRIS QUAND IL Y EN A QUATRE", !(await oublis.first().isDisabled()));
+
+  const avant = await q.locator(".wm-boites__attaque:not(.wm-boites__attaque--vide)").count();
+  await oublis.first().click();
+  await q.waitForTimeout(450);
+  dire(
+    "LE CLIC APPELLE `oublier_une_capacite`",
+    appels.some((a) => a.ou === "oublier"),
+    JSON.stringify(appels.map((a) => a.ou)),
+  );
+  const apres = await q.locator(".wm-boites__attaque:not(.wm-boites__attaque--vide)").count();
+  dire("ET UNE CASE S'EST LIBÉRÉE", apres === avant - 1, `${avant} → ${apres}`);
+  //  LA PHRASE NOMME CE QUI A ÉTÉ OUBLIÉ : « c'est fait » ne dirait
+  //  pas laquelle, et on peut en oublier deux de suite.
+  const mot = (await q.locator(".wm-boites__dit--fort").textContent()) ?? "";
+  dire(
+    "ON DIT LAQUELLE, ET QUE C'EST ENREGISTRÉ",
+    /a été oubliée\. Enregistré\./.test(mot),
+    mot,
+  );
+  await q.close();
+}
+
+{
+  //  ── LA DERNIÈRE NE S'OUBLIE PAS ────────────────────────────────
+  //
+  //  LE CONTRÔLE QUI PROTÈGE LE COMBAT. On vide jusqu'à n'en laisser
+  //  qu'une, et le dernier bouton doit alors être gris AVANT le clic.
+  const { q, appels } = await ouvrirUnPokemon(A_DEUX_CAPACITES);
+  //  IL EN A DEUX : un seul oubli suffit à atteindre le cas limite.
+  await q.locator(".wm-boites__attaque-oubli:not([disabled])").first().click();
+  await q.waitForTimeout(450);
+  const restant = q.locator(".wm-boites__attaque-oubli");
+  dire(
+    "IL NE RESTE QU'UNE CAPACITÉ",
+    (await restant.count()) === 1,
+    String(await restant.count()),
+  );
+  dire("ET SON BOUTON D'OUBLI EST GRIS", await restant.first().isDisabled());
+  dire(
+    "AVEC LA RAISON ÉCRITE DESSUS",
+    ((await restant.first().getAttribute("title")) ?? "").includes("sans aucune attaque"),
+    await restant.first().getAttribute("title"),
+  );
+  const combienAvant = appels.filter((a) => a.ou === "oublier").length;
+  await restant.first().click({ force: true });
+  await q.waitForTimeout(350);
+  dire(
+    "ET LE CLIC NE PART PAS",
+    appels.filter((a) => a.ou === "oublier").length === combienAvant,
+    `${combienAvant} → ${appels.filter((a) => a.ou === "oublier").length}`,
+  );
+  await q.close();
+}
+
+{
+  //  ── RÉORDONNER, AU CLIC ────────────────────────────────────────
+  //
+  //  LE CHEMIN SANS GLISSER, et il n'est pas secondaire : un glisser
+  //  ne marche ni au doigt sur la plupart des navigateurs mobiles, ni
+  //  au clavier, et la moitié des joueurs lit le carnet sur son
+  //  téléphone.
+  const { q, appels } = await ouvrirUnPokemon(AUX_QUATRE_CASES);
+  const cases = q.locator(".wm-boites__attaque");
+  const premier = (await cases.nth(0).locator(".wm-boites__attaque-nom").textContent())?.trim();
+  await cases.nth(0).click();
+  await q.waitForTimeout(150);
+  dire(
+    "LE PREMIER CLIC PREND LA CASE",
+    (await q.locator(".wm-boites__attaque--prise").count()) === 1,
+  );
+  await cases.nth(2).click();
+  await q.waitForTimeout(450);
+  const envoi = appels.find((a) => a.ou === "deplacer");
+  dire(
+    "LE SECOND CLIC APPELLE `deplacer_une_capacite`",
+    envoi !== undefined,
+    JSON.stringify(appels.map((a) => a.ou)),
+  );
+  dire(
+    "AVEC LES DEUX CASES",
+    envoi?.corps?.p?.de === 1 && envoi?.corps?.p?.vers === 3,
+    JSON.stringify(envoi?.corps?.p),
+  );
+  //  LE CONTRÔLE QUI COMPTE : la capacité est VRAIMENT en case 3, et
+  //  les quatre sont toujours là. La fonction SQL supprime puis
+  //  réinsère — une erreur d'ordre se verrait ici.
+  const enTrois = (await cases.nth(2).locator(".wm-boites__attaque-nom").textContent())?.trim();
+  dire(
+    "ET ELLE A VRAIMENT CHANGÉ DE CASE",
+    enTrois === premier,
+    `${premier} → case 3 : ${enTrois}`,
+  );
+  dire(
+    "SANS QU'AUCUNE NE SE PERDE",
+    (await q.locator(".wm-boites__attaque:not(.wm-boites__attaque--vide)").count()) === 4,
+  );
+  await q.close();
+}
+
+{
+  //  ── LE PLAN D'APPRENTISSAGE ────────────────────────────────────
+  const { q, appels } = await ouvrirUnPokemon(AUX_QUATRE_CASES);
+  dire(
+    "LE PLAN NE SE CHARGE PAS TOUT SEUL",
+    !appels.some((a) => a.ou === "aVenir"),
+    JSON.stringify(appels.map((a) => a.ou)),
+  );
+  const voir = q.locator("button", { hasText: "Voir ce qu'il apprendra" });
+  dire("LE BOUTON EST LÀ", (await voir.count()) === 1);
+  await voir.first().click();
+  await q.waitForTimeout(500);
+  dire("LE CLIC APPELLE `capacites_a_venir`", appels.some((a) => a.ou === "aVenir"));
+
+  const lignes = q.locator(".wm-boites__plan-ligne");
+  dire("LES QUATRE LIGNES SONT LÀ", (await lignes.count()) === 4, String(await lignes.count()));
+  //  C'EST L'ACTION QUI ORDONNE, PAS LE NIVEAU : en attente, puis
+  //  apprenable, puis à venir, puis connue. Un tri par niveau seul
+  //  mettrait l'apprenable de niveau 3 au milieu du connu.
+  const ordre = await lignes.evaluateAll((ns) => ns.map((n) => n.dataset.wmEtat));
+  dire(
+    "ET L'ORDRE EST CELUI DE L'ACTION",
+    JSON.stringify(ordre) === JSON.stringify(["en_attente", "apprenable", "a_venir", "connue"]),
+    JSON.stringify(ordre),
+  );
+  //  CE QU'IL SAIT DÉJÀ S'EFFACE : la liste répond à « que puis-je
+  //  faire », pas à « qu'ai-je déjà ».
+  const opacite = await lignes.last().evaluate((n) => getComputedStyle(n).opacity);
+  dire("CE QUI EST DÉJÀ CONNU RECULE", Number(opacite) < 0.6, opacite);
+
+  await q.locator("button", { hasText: "Masquer" }).first().click();
+  await q.waitForTimeout(200);
+  dire("ET IL SE REFERME", (await q.locator(".wm-boites__plan-ligne").count()) === 0);
+  await q.close();
+}
+
+if (Deno.args.includes("--photo")) {
+  //  CE QUE LE HARNAIS NE PEUT QUE MESURER, on le regarde : un bouton
+  //  d'oubli bien placé dans le DOM peut quand même écraser le nom de
+  //  l'attaque, et une liste bien triée peut être illisible.
+  const { q } = await ouvrirUnPokemon(AUX_QUATRE_CASES);
+  await q.locator("button", { hasText: "Voir ce qu'il apprendra" }).first().click();
+  await q.waitForTimeout(500);
+  for (const theme of ["clair", "sombre"]) {
+    await q.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);
+    await q.waitForTimeout(120);
+    const panneau = q.locator("[data-wm-boites-detail]");
+    await panneau.screenshot({ path: `${R}apercu-capacites-${theme}.png` });
+    console.log(`photo : apercu-capacites-${theme}.png`);
+  }
   await q.close();
 }
 

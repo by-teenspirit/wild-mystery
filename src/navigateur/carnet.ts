@@ -397,6 +397,26 @@ export interface ObjetDuCatalogue {
    *  objet, et `objets.json` ne la porte pas encore. Quand elle est
    *  absente, la ligne se dessine sans — pas avec un texte inventé. */
   aQuoiCaSert?: string;
+  /** Facultatif : le chemin d'une image DU DÉPÔT, relatif à sa racine
+   *  — « img/fossiles/racine/entier.png ».
+   *
+   *  ── POURQUOI UN SECOND CHEMIN À CÔTÉ DU SLUG (14 décembre) ──────
+   *
+   *  « Dans les objets, les fossiles et morceaux de fossile
+   *  s'affichent mal. »
+   *
+   *  Presque tous les objets prennent leur vignette chez PokéAPI, par
+   *  leur slug — c'est ce que `Sprites.adresseDObjet` sait faire. LES
+   *  TRENTE FOSSILES NE LE PEUVENT PAS : la carte des vignettes ne les
+   *  connaît pas (elle est bâtie sur `data/objets.json`, où ils ne
+   *  sont pas), et les quatre de Galar n'ont pas d'image au commit
+   *  épinglé. Ils ont en revanche les dessins de Callista dans le
+   *  dépôt, depuis le 7 décembre.
+   *
+   *  QUAND IL EST LÀ, IL GAGNE sur le slug : un objet qui porte une
+   *  image de chez nous n'a aucune raison d'aller en chercher une
+   *  ailleurs. Quand il manque, rien ne change pour les autres. */
+  image?: string;
 }
 
 export interface SectionDuSac {
