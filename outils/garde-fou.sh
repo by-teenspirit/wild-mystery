@@ -2524,6 +2524,53 @@ if ! python3 outils/garde-decors.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 48. La sonde des migrations n'a pas pris de retard"
+#
+#  CELLE ÉCRITE À LA MAIN S'EST ARRÊTÉE À LA 0025 SUR 124. Elle a donc
+#  passé quatre-vingt-dix-neuf migrations à répondre « ✓ appliquée »
+#  sur un dixième de la base et rien du reste — à dire « tout va bien »
+#  à une question qu'elle ne posait plus.
+#
+#  Une liste tenue à la main ne vieillit pas d'un coup : elle vieillit
+#  sans prévenir. Celle-ci s'engendre, et cette règle refuse qu'on
+#  ajoute une migration sans la régénérer.
+avant="$(cat outils/sonde-des-migrations.sql 2>/dev/null || true)"
+if ! python3 outils/sonde-des-migrations.py >/tmp/sonde.log 2>&1; then
+  echo "::error::outils/sonde-des-migrations.py a échoué"
+  cat /tmp/sonde.log
+  fautes=$((fautes + 1))
+elif [ "$avant" != "$(cat outils/sonde-des-migrations.sql)" ]; then
+  echo "::error::outils/sonde-des-migrations.sql est en retard sur supabase/migrations/"
+  echo "   lance « python3 outils/sonde-des-migrations.py » et commite le résultat"
+  fautes=$((fautes + 1))
+else
+  echo "   $(sed -n 's/^--  \([0-9]*\) repères.*/\1 repères/p' outils/sonde-des-migrations.sql | head -1) à jour"
+fi
+
+echo "── 49. La garantie des droits n'a pas pris de retard"
+#
+#  LE 15 DÉCEMBRE, `journal_dernieres` A PERDU SON DROIT `anon` sans
+#  que rien ne crie. pgTAP tourne en `postgres`, qui a tous les droits
+#  et ne se pose jamais la question ; un droit perdu ne casse donc pas
+#  un essai, il casse une page, chez un joueur, sans message.
+#
+#  `garanties-droits.sql` ferme ce trou dans les deux sens — ce que le
+#  navigateur appelle doit être appelable, ce que la relève appelle ne
+#  doit l'être par personne d'autre — et cette règle refuse qu'elle
+#  prenne du retard sur le code.
+avant_d="$(cat supabase/tests/garanties-droits.sql 2>/dev/null || true)"
+if ! python3 outils/garde-droits.py >/tmp/droits.log 2>&1; then
+  echo "::error::outils/garde-droits.py a échoué"
+  cat /tmp/droits.log
+  fautes=$((fautes + 1))
+elif [ "$avant_d" != "$(cat supabase/tests/garanties-droits.sql)" ]; then
+  echo "::error::supabase/tests/garanties-droits.sql est en retard sur le code"
+  echo "   lance « python3 outils/garde-droits.py » et commite le résultat"
+  fautes=$((fautes + 1))
+else
+  echo "   $(cat /tmp/droits.log)"
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."
