@@ -2593,6 +2593,26 @@ else
   echo "   $(cat /tmp/droits.log)"
 fi
 
+echo "── 50. La fonction Edge emporte bien le code qu'on vient d'écrire"
+#
+#  LE 16 DÉCEMBRE, SEPT LOTS ONT ÉTÉ POUSSÉS ET TAGUÉS, et les cartes
+#  du laboratoire ont continué de sortir à l'ANCIENNE forme — avec le
+#  code en clair qu'on venait justement d'enlever. La relève tournait
+#  pourtant : elle répondait en une minute.
+#
+#  `supabase functions deploy` AVAIT RÉPONDU « No change found ». La
+#  fonction importe quatre-vingt-un fichiers de `src/`, et le CLI ne
+#  regarde que `supabase/functions/`. Aucun des sept lots n'avait
+#  touché `index.ts`, donc rien n'est parti.
+#
+#  LE RAPPEL ÉCRIT N'AVAIT PAS SUFFI : `index.ts` dit « à incrémenter à
+#  chaque envoi » depuis le 2 octobre, et la planche 131 l'a redit le
+#  10 décembre. Un geste qu'il faut penser à faire est un geste qu'on
+#  oublie — celui-ci se fait tout seul ou le CI devient rouge.
+if ! python3 outils/empreinte-releve.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

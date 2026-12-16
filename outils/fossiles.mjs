@@ -195,6 +195,10 @@ const regarder = () =>
       //  qui fait qu'une case montre la forme à venir et pas seulement
       //  un chiffre.
       absents: li.querySelectorAll(".wm-fossiles__morceau--absent").length,
+      //  LA LARGEUR RENDUE, pas la naturelle : les quinze vignettes du
+      //  dépôt vont de 32×32 à 160×160, et c'est la case qui doit les
+      //  ramener toutes à la même taille.
+      large: img === null ? null : Math.round(img.getBoundingClientRect().width),
       entier: li.querySelector(".wm-fossiles__image") !== null,
       opacite: s.opacity,
     };
@@ -1182,6 +1186,37 @@ if (Deno.args.includes("--photo")) {
     await p.screenshot({ path: `${R}apercu-fossiles-${theme}.png`, fullPage: true });
     console.log(`photo : apercu-fossiles-${theme}.png`);
   }
+}
+
+// ── TOUS À LA MÊME TAILLE, 16 DÉCEMBRE ──────────────────────────────
+//
+//  « On peut faire en sorte que les fossiles aient tous la même
+//  taille ? » Ils ne l'étaient pas : les vignettes du dépôt vont de
+//  32×32 à 160×160, et `max-width` laissait une image plus petite que
+//  sa boîte à SA taille. Fossile Plaque s'affichait à 32 px à côté
+//  d'un Vieil Ambre à 72, dans des cases identiques.
+//
+//  ── ET CE CONTRÔLE A D'ABORD ÉTÉ UN FAUX VERT ──────────────────────
+//
+//  Je l'avais posé sur le sac vide. Depuis le 16 décembre, une case
+//  vide dessine ses trois portions en creux — et les portions sont
+//  déjà uniformes, leur règle écrit `width: 100%`. Il ne touchait donc
+//  JAMAIS `.wm-fossiles__image`, et il passait au vert même avec le
+//  défaut remis. Il mesure maintenant des ENTIERS, et les trois
+//  extrêmes du dépôt : 32, 40 et 160 pixels de source.
+console.log("\n── la même taille pour tous ──");
+{
+  await p.evaluate(
+    ([f, ...ids]) =>
+      globalThis.wmPoserLaPlanche(f, ids.map((id) => ({ objetId: id, quantite: 1 }))),
+    [FOSSILES, 991008, 991001, 991005, 991010],
+  );
+  const vus = (await p.evaluate(regarder)).filter((c) => c.entier);
+  ok(
+    "quatre entiers de 32, 40, 160 et 160 pixels s'affichent à la même largeur",
+    vus.length === 4 && new Set(vus.map((c) => c.large)).size === 1,
+    { combien: vus.length, largeurs: [...new Set(vus.map((c) => c.large))] },
+  );
 }
 
 await nav.close();

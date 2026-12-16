@@ -83,12 +83,34 @@
   justify-content: center;
 }
 
+/*  ── TOUS À LA MÊME TAILLE, 16 DÉCEMBRE ───────────────────────────
+
+    « On peut faire en sorte que les fossiles aient tous la même
+    taille ? » Et non, ils ne l'avaient pas : les quinze vignettes vont
+    de 32×32 à 160×160, et `max-width` laisse une image plus petite que
+    sa boîte à SA taille. Fossile Plaque s'affichait donc à 32 px à
+    côté d'un Vieil Ambre à 72 — dans des cases identiques.
+
+    LES MORCEAUX, EUX, ÉTAIENT DÉJÀ UNIFORMES : leur règle écrit
+    `width: 100%`. C'est pour ça qu'une case de morceaux paraissait
+    plus grande que la case d'entier d'à côté, alors que c'est le même
+    fossile.
+
+    `width` ET PAS `height` : ModernBB force `height: auto !important`
+    sur les images d'un message, et on ne lutte pas contre un
+    `!important` — on donne la largeur, la hauteur suit. Les quinze
+    vignettes sont carrées et le cadre l'est aussi, donc la largeur
+    suffit à les aligner.
+
+    `contain` RESTE EN FILET : le jour où une vignette ne serait pas
+    carrée, elle tiendrait dans la boîte au lieu de s'étirer. Il ne
+    peut plus souffler personne depuis que `pixelated` est parti des
+    dix-huit blocs — c'est le hachage qui rendait l'agrandissement
+    visible, pas l'agrandissement lui-même. */
 #modernbb .wm-fossiles__image {
+  width: 100%;
   max-width: 100%;
   max-height: 100%;
-  /*  LES VIGNETTES D'OBJET SONT PETITES ET CARRÉES, et ModernBB force
-      `height: auto !important` sur les images d'un message : on ne
-      lutte pas, on laisse la boîte décider et l'image tenir dedans. */
   object-fit: contain;
 }
 

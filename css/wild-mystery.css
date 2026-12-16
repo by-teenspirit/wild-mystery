@@ -29722,6 +29722,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-fossiles__image {
+  width: 100%;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;

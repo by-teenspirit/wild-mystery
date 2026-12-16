@@ -117,7 +117,32 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-14-b";
+const VERSION = "2026-12-16-a";
+
+/** L'empreinte du code que cette fonction emporte vraiment.
+ *
+ *  ── POURQUOI ELLE EXISTE ────────────────────────────────────────
+ *
+ *  Le 16 décembre, sept lots ont été poussés et tagués, et les cartes
+ *  du laboratoire ont continué de sortir à l'ANCIENNE forme — avec le
+ *  code en clair qu'on venait justement d'enlever. La relève tournait
+ *  pourtant : elle répondait en une minute.
+ *
+ *  `supabase functions deploy` avait répondu « No change found ».
+ *  Aucun des sept lots n'avait touché CE fichier, et le CLI ne regarde
+ *  que `supabase/functions/`.
+ *
+ *  LE RAPPEL ÉCRIT N'AVAIT PAS SUFFI. Le commentaire ci-dessus dit « à
+ *  incrémenter à chaque envoi » depuis le 2 octobre, et la planche 131
+ *  l'a redit le 10 décembre. Un geste qu'il faut penser à faire est un
+ *  geste qu'on oublie.
+ *
+ *  CETTE LIGNE EST ENGENDRÉE : `outils/empreinte-releve.py` demande à
+ *  Deno le graphe réel des modules, garde les quatre-vingt-un fichiers
+ *  de `src/`, et résume leur contenu. Un import qui change change
+ *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
+ *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
+const EMPREINTE = "c7827f5e8931ed81";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -660,7 +685,15 @@ Deno.serve(async (requete: Request): Promise<Response> => {
 
   // Sans cette clé, n'importe qui pourrait déclencher la relève en boucle.
   if (!memeCle(requete.headers.get("x-wm-cle") ?? "", reglages.WM_CLE_DE_RELEVE)) {
-    return json({ version: VERSION, erreur: "clé de relève absente ou fausse" }, 401);
+    //  L'EMPREINTE VOYAGE AVEC LA VERSION, et c'est le seul endroit
+    //  où elle sort : un refus de clé ne révèle rien et dit déjà le
+    //  numéro. Pouvoir lire l'empreinte EN LIGNE répond à la question
+    //  du 16 décembre — « est-ce bien le code d'aujourd'hui qui
+    //  tourne ? » — sans avoir à deviner depuis la forme d'une carte.
+    return json(
+      { version: VERSION, empreinte: EMPREINTE, erreur: "clé de relève absente ou fausse" },
+      401,
+    );
   }
 
   const {
