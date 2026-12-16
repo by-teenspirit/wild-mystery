@@ -2865,7 +2865,7 @@ html:has(body.wm-sombre) {
   width: 100%;
   height: 100%;
   padding: 6px;
-  object-fit: contain;
+  object-fit: scale-down;
   image-rendering: pixelated;
 }
 
@@ -7684,7 +7684,7 @@ body:has(#modernbb .wm-carnet) {
   width: 40px;
   height: 40px;
   image-rendering: pixelated;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 
 #modernbb .wm-boutique__ct {
@@ -8099,7 +8099,7 @@ body:has(#modernbb .wm-carnet) {
   width: 40px;
   height: 40px !important;
   image-rendering: pixelated;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 
 #modernbb .wm-commande__dit {
@@ -12201,7 +12201,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-combat__trouvaille .wm-combat__vignette {
   width: 64px;
   height: 64px;
-  object-fit: contain;
+  object-fit: scale-down;
   image-rendering: pixelated;
 }
 
@@ -17290,7 +17290,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   height: 88% !important;
   max-height: 100%;
   image-rendering: pixelated;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 
 #modernbb .wm-tcard__dex-case--inconnu img {
@@ -20163,7 +20163,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 80%;
   height: 80%;
   image-rendering: pixelated;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 
 #modernbb .wm-boites__detail {
@@ -30408,7 +30408,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 
 #modernbb .wm-pension__corps {
