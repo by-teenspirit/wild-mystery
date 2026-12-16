@@ -1179,6 +1179,13 @@ export type VerdictDeFossile =
     readonly chromatique: boolean;
     /** `equipe` s'il restait une place, `boite` sinon (`0103`). */
     readonly ou: "equipe" | "boite";
+    /** Le numéro de la boîte quand `ou` vaut `boite` — la `0124`.
+     *
+     *  FACULTATIF PARCE QUE LES VERDICTS D'AVANT NE L'ONT PAS : ils
+     *  sont relus tels quels quand une annonce est rejouée, et la
+     *  carte doit alors se taire sur le numéro plutôt que d'en
+     *  inventer un. */
+    readonly boite?: number;
     /** Vrai si la base avait déjà rendu ce verdict et vient de le
      *  rejouer : on ne fait que reposter l'annonce. Compté à part,
      *  sinon une coupure réseau gonflerait le compte des réanimations

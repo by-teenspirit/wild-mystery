@@ -91,6 +91,13 @@ export function verdictDepuis(recu: unknown): VerdictDeFossile {
       //  dans son équipe le voit tout de suite ; l'inverse l'envoie
       //  croire qu'il n'a rien reçu.
       ou: o.ou === "equipe" ? "equipe" : "boite",
+      //  LA BOÎTE, QUAND LA 0124 L'A MISE DANS LE VERDICT. Les
+      //  verdicts d'avant n'ont pas ce champ, et une annonce rejouée
+      //  les relit tels quels : `undefined` plutôt qu'un 1 inventé,
+      //  et la carte se tait alors sur le numéro.
+      boite: Number.isSafeInteger(o.boite) && (o.boite as number) > 0
+        ? o.boite as number
+        : undefined,
       deja,
     };
   }

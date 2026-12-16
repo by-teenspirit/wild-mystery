@@ -2481,6 +2481,31 @@ then
   fautes=$((fautes + 1))
 fi
 
+echo "── 46. un sprite ne s'agrandit jamais ──────────────────────────"
+#
+#  POURQUOI CETTE GARDE EXISTE (16 décembre)
+#
+#  « Le sprite est déformé, il est pixellisé », puis deux jours plus
+#  tard « l'équipe de Jake est pixellisée aussi ». Deux fois le même
+#  défaut, à deux endroits, et la première réparation n'a pas cherché
+#  les autres.
+#
+#  `object-fit: contain` REMPLIT la boîte : il agrandit autant qu'il
+#  faut pour qu'une dimension la touche. `scale-down` prend la plus
+#  petite de `none` et `contain` — il réduit, et n'agrandit jamais.
+#
+#  LES DEUX NE SE DISTINGUENT QUE SUR UNE IMAGE PLUS PETITE QUE SA
+#  BOÎTE, et c'est tout le problème : les 955 sprites figés sont rognés
+#  au contenu, quinze seulement sont carrés, et ils vont de 29x15 à
+#  207x185. Selon l'espèce, la même règle réduit ou souffle.
+#
+#  ON NE REGARDE QUE LES BLOCS QUI PIXELLISENT. `image-rendering:
+#  pixelated` est la marque d'un sprite ; une photo ou un logo en
+#  `contain` ne regarde pas cette garde.
+if ! python3 outils/garde-sprites.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

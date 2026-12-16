@@ -406,6 +406,10 @@ export class RendreLesFossiles {
         sexe: verdict.sexe,
         chromatique: verdict.chromatique,
         ou: verdict.ou,
+        //  LA BOÎTE VIENT DU VERDICT ELLE AUSSI, par la 0124. Même
+        //  raison que l'espèce juste en dessous : c'est la base qui a
+        //  choisi la case, pas nous.
+        boite: verdict.boite,
       };
       return racine !== null
         //  L'ESPÈCE DU SPRITE EST CELLE DU VERDICT, pas celle de la

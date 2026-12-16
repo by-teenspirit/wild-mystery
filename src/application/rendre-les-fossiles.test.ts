@@ -555,8 +555,21 @@ Deno.test("AVEC UNE RACINE, LE MESSAGE EST UNE CARTE", async () => {
   //  LE SPRITE DE L'ESPÈCE DU VERDICT, 139, et pas celle de la file.
   assertStringIncludes(corps, "139.png");
   assertStringIncludes(corps, 'alt="Amonistar"');
-  //  LE CODE RESTE RECOPIABLE, hors de l'encadré.
-  assertStringIncludes(corps, "CODE : WM-ACDE-FGH");
+  /*  LE CODE NE S'ÉCRIT PLUS DANS LE MESSAGE, depuis le 16 décembre.
+
+      « N'affiche pas le code stp » était un impératif, et je l'avais
+      lu comme une constatation — j'avais donc ajouté un cadre pour
+      qu'on le voie mieux.
+
+      CE QUI RESTE, ET QUI SUFFIT : l'adaptateur de publication pose
+      un marqueur caché `[[WM:…:CODE]]` dans le message, et c'est lui
+      que `messagePortantUnMarqueur` retrouve après une coupure. Le
+      paragraphe visible n'était qu'une copie de ce marqueur. */
+  assert(!corps.includes("CODE :"), `le code est encore écrit : ${corps}`);
+  assert(!corps.includes("WM-ACDE-FGH"), `le code est encore écrit : ${corps}`);
+  //  MAIS IL EST TOUJOURS PASSÉ À `repondre`, qui en a besoin pour
+  //  écrire ce marqueur.
+  assertEquals(forum.vus[0].code, "WM-ACDE-FGH");
 });
 
 Deno.test("ET ELLE DIT LES MÊMES FAITS QUE LA FORME NUE", async () => {
@@ -568,10 +581,10 @@ Deno.test("ET ELLE DIT LES MÊMES FAITS QUE LA FORME NUE", async () => {
       phrases de `resurrection.ts` : aucune prose n'était écrite ici,
       donc une retouche de sa formulation ne demandait rien.
 
-      LA CARTE COMPOSE MAINTENANT quatre rangs — « félicitations,
-      Anorith rejoint ton équipe ! », le nom, les traits, la
-      provenance. Les deux formes ne partagent plus une seule phrase,
-      et le contrôle d'avant ne pouvait que tomber.
+      LA CARTE COMPOSE MAINTENANT ses propres rangs — l'annonce, la
+      ligne d'identité « Lilia ♂ Niv. 5 », la provenance. Les deux
+      formes ne partagent plus une seule phrase, et le contrôle
+      d'avant ne pouvait que tomber.
 
       CE QU'IL MESURE À LA PLACE : que les deux formes disent les mêmes
       FAITS. C'est la seule chose qui ne doit jamais diverger — une

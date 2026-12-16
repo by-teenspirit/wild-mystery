@@ -62,6 +62,21 @@ export type Resurrection = {
   readonly sexe: "m" | "f" | "inconnu";
   readonly chromatique: boolean;
   readonly ou: "equipe" | "boite";
+  /** Le numéro de la boîte, quand `ou` vaut `boite`.
+   *
+   *  ── « IL EST ALLÉ DANS QUELLE BOÎTE ? » (16 décembre) ───────────
+   *
+   *  Elle a posé la question en lisant la carte, et la réponse était :
+   *  dans aucune. L'équipe pleine posait le pokémon en
+   *  `emplacement = 'boite'` avec une position NULL et le `boite_no`
+   *  par défaut — compté par le carnet, invisible dans sa grille,
+   *  impossible à glisser. La `0124` choisit vraiment une case et met
+   *  la boîte ici pour qu'on puisse la nommer.
+   *
+   *  FACULTATIF PARCE QUE LES VIEUX VERDICTS NE L'ONT PAS. Ceux déjà
+   *  enregistrés dans `analyse_fossile.verdict` sont relus tels quels
+   *  si une annonce est rejouée ; la carte doit savoir se taire. */
+  readonly boite?: number;
 };
 
 /*  LE SEXE EN TOUTES LETTRES, et pas en symbole : ♂ et ♀ ne se lisent

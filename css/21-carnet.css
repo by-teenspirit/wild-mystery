@@ -3289,11 +3289,15 @@
   border-color: var(--wm-accent-primaire);
 }
 
+/*  `scale-down` ET PAS `contain` : un sprite plus petit que sa case
+    serait agrandi, et `image-rendering: pixelated` à un facteur qui
+    n'est pas entier donne des blocs inégaux. Règle 46 du garde-fou,
+    écrite le 16 décembre après l'avoir trouvé à SEPT endroits. */
 #modernbb .wm-boites__case img {
   width: 80%;
   height: 80%;
   image-rendering: pixelated;
-  object-fit: contain;
+  object-fit: scale-down;
 }
 
 #modernbb .wm-boites__detail {
