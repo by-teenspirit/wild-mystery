@@ -122,14 +122,12 @@ ${corps}
 }
 
 const UN = page(
-  redigerLeMessageDuLaboratoire(ENTETE, [blocMontre(LILIA, RACINE)], "WM-YWQE-WEL"),
+  redigerLeMessageDuLaboratoire(ENTETE, [blocMontre(LILIA, RACINE)]),
 );
 const DEUX = page(
   redigerLeMessageDuLaboratoire(
     ENTETE,
-    [blocMontre(LILIA, RACINE), blocMontre(ANORITH, RACINE)],
-    "WM-ACDE-FGH",
-  ),
+    [blocMontre(LILIA, RACINE), blocMontre(ANORITH, RACINE)]),
 );
 /*  LA REVUE DU SUJET ET LA PRÉVISUALISATION : le même message, dans un
     `div.post` SANS numéro. C'est là que l'infobulle sortait illisible,
@@ -141,13 +139,11 @@ function pageEnRevue(corps) {
 const REFUS = page(
   redigerLeMessageDuLaboratoire(
     ENTETE,
-    [blocRefuseMontre("Vieil Ambre", "Le fossile n'est plus dans ton sac.")],
-    "WM-REFU-SEE",
-  ),
+    [blocRefuseMontre("Vieil Ambre", "Le fossile n'est plus dans ton sac.")]),
 );
 
 const REVUE = pageEnRevue(
-  redigerLeMessageDuLaboratoire(ENTETE, [blocMontre(LILIA, RACINE)], "WM-YWQE-WEL"),
+  redigerLeMessageDuLaboratoire(ENTETE, [blocMontre(LILIA, RACINE)]),
 );
 
 let passes = 0;
@@ -368,8 +364,17 @@ ok(
   r.fondCadre !== r.fondTemoin,
   { laboratoire: r.fondCadre, temoin: r.fondTemoin },
 );
-ok("le code existe", r.codeExiste === true);
-ok("et il est hors de l'encadré", r.codeDedans === false);
+/*  LE CODE NE S'ÉCRIT PLUS (16 décembre).
+
+    « N'affiche pas le code stp » était un impératif ; je l'avais lu
+    comme une constatation, et j'avais répondu en lui ajoutant un cadre
+    pour qu'on le voie mieux.
+
+    ON MESURE SON ABSENCE, pas seulement qu'il est hors de l'encadré :
+    le contrôle d'avant serait resté vert sur un code posé n'importe où
+    dans la page. */
+ok("le code ne s'écrit nulle part dans le message", r.codeExiste === false, r.codeExiste);
+ok("et pas davantage dans l'encadré", r.codeDedans === false, r.codeDedans);
 ok("aucun filet à gauche", r.gauches.length === 0, r.gauches);
 ok("rien ne déborde en largeur", r.deborde === false);
 

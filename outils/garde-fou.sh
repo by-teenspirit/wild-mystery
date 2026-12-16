@@ -2506,6 +2506,24 @@ if ! python3 outils/garde-sprites.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 47. Un fichier de data/ lu par le navigateur a un essai qui l'ouvre"
+#
+#  TROIS PANNES DE LA SEMAINE VENAIENT D'UN DÉCOR ÉCRIT À LA MAIN :
+#  `especes.json` porte un objet `{id: nom}`, mon décor portait un
+#  tableau de paires, l'essai passait au vert, et la pension affichait
+#  « Pokémon niv. 20 » en production.
+#
+#  UN DÉCOR A LA FORME QU'ON CROIT, PAS CELLE DU FICHIER. Un essai qui
+#  ouvre le vrai fichier échoue le jour où le fichier change de forme,
+#  ce qui est exactement le jour où il faut le savoir.
+#
+#  LA GARDE COMPTE LES DEUX CÔTÉS : les `data/x.json` que `js/` va
+#  chercher, et ceux qu'un `*.test.ts` de `src/` ouvre. Le jour où un
+#  nouveau fichier part en ligne sans essai, le CI devient rouge.
+if ! python3 outils/garde-decors.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

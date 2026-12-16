@@ -432,7 +432,6 @@ export class RendreLesFossiles {
       ? redigerLeMessageDuLaboratoire(
         annoncer("laboratoire", "le laboratoire a terminé."),
         blocs,
-        code,
       )
       : redigerLeBilanDuLaboratoire(pseudo, blocs, code);
   }
