@@ -102,6 +102,11 @@ export class PosterLesFouilles {
       motifsSansImage.push(raison(e));
     }
 
+    //  LA PIÈCE NE DÉPEND DE RIEN : le dessin est dans le dépôt, donc
+    //  elle reste bonne les jours où le catalogue et la table des
+    //  fossiles tombent tous les deux.
+    const piece = this.adresses?.pokedollars?.() ?? null;
+
     const aPoster = await this.file.aPoster(this.combien);
 
     //  ── ON POSTE SANS IMAGE, MAIS ON LE DIT ───────────────────────
@@ -138,7 +143,7 @@ export class PosterLesFouilles {
         const messageId = await this.forum.repondre(
           f.sujetId,
           f.mentionne,
-          redigerLaFouille(f, adresseDe),
+          redigerLaFouille(f, adresseDe, piece),
           code,
         );
         await this.file.postee(f.messageId, messageId);

@@ -164,6 +164,26 @@ const PREMIER_MORCEAU = "centre-1.png";
  *  Les trois sources peuvent manquer indépendamment, et chaque manque
  *  ne coûte que les images qu'elle portait — jamais une fouille qui
  *  reste en file. */
+/** L'adresse de la pièce, pour une fouille qui rapporte des ₽.
+ *
+ *  ── POURQUOI ELLE N'EST PAS DANS LE COMPOSEUR ───────────────────
+ *
+ *  Le composeur répond à un IDENTIFIANT d'objet ; les pokédollars
+ *  n'en ont pas — ce n'est pas un objet du sac, c'est une somme
+ *  inscrite au registre. Lui inventer un numéro pour le faire entrer
+ *  dans la table aurait donné un identifiant qui ne correspond à rien
+ *  en base, et que quelqu'un aurait fini par chercher.
+ *
+ *  ELLE NE DÉPEND NI DU RÉSEAU NI DU CATALOGUE : le dessin est dans
+ *  le dépôt, neuf cents octets de SVG, à une adresse fixe. Elle ne
+ *  peut donc pas manquer pour les raisons qui font manquer les
+ *  autres. */
+export function adresseDesPokedollars(racineDuDepot: string | null): string | null {
+  if (racineDuDepot === null || racineDuDepot === "") return null;
+  const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+  return `${base}img/fouille/pokedollars.svg`;
+}
+
 export function composerLesAdresses(
   carte: CarteDesVignettes | null,
   fossiles: readonly Fossile[] | null,

@@ -14,6 +14,7 @@
 import { assertEquals } from "@std/assert";
 import {
   adresseDeLaVignette,
+  adresseDesPokedollars,
   adresseParIdentifiant,
   composerLesAdresses,
   lireLaCarteDesVignettes,
@@ -197,4 +198,28 @@ Deno.test("CE QUE PERSONNE NE CONNAÎT REND NULL, Y COMPRIS RIEN DU TOUT", () =>
   const rien = composerLesAdresses(null, null, null);
   assertEquals(rien(990010), null);
   assertEquals(rien(991008), null);
+});
+
+Deno.test("LA PIÈCE DES POKÉDOLLARS VIT DANS LE DÉPÔT, PAS CHEZ POKÉAPI", () => {
+  //  ── « CE SERAIT BIEN D'AVOIR UNE IMAGE MÊME SI C'EST DES
+  //  POKÉDOLLARS » (17 décembre) ───────────────────────────────────
+  //
+  //  Elle ne passe par aucune des deux sources : des pokédollars ne
+  //  sont pas un objet du catalogue et n'ont pas d'identifiant. C'est
+  //  un dessin à moi, à une adresse fixe, d'où cette fonction à part.
+  assertEquals(
+    adresseDesPokedollars("https://exemple.test/wild-mystery/"),
+    "https://exemple.test/wild-mystery/img/fouille/pokedollars.svg",
+  );
+  //  LA BARRE FINALE EST POSÉE SI ELLE MANQUE. `WM_RACINE_DONNEES` est
+  //  écrite à la main dans les secrets, et s'écrit des deux façons ;
+  //  sans ça une racine sur deux donnerait « …wild-mysteryimg/ ».
+  assertEquals(
+    adresseDesPokedollars("https://exemple.test/wild-mystery"),
+    "https://exemple.test/wild-mystery/img/fouille/pokedollars.svg",
+  );
+  //  SANS RACINE, PAS D'ADRESSE — et non une adresse relative, qui
+  //  serait résolue contre le forum et n'y trouverait rien.
+  assertEquals(adresseDesPokedollars(null), null);
+  assertEquals(adresseDesPokedollars(""), null);
 });

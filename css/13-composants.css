@@ -3236,6 +3236,72 @@
   text-align: center;
 }
 
+/*  ── LE BUTIN D'UNE FOUILLE, EN BANDEAU (17 décembre) ─────────────
+
+    « Ce serait bien d'avoir une image même si c'est des
+    pokédollars », puis « je verrais bien l'image à gauche dans un
+    encadré sable foncé et carré arrondi ».
+
+    CE QUI CHANGE VRAIMENT N'EST PAS L'IMAGE, C'EST LA FORME. Une
+    fouille à objet montrait sa vignette centrée et une fouille à
+    pokédollars ne montrait rien : deux mises en page pour la même
+    action, et la seconde paraissait ratée à côté de la première.
+    Les quatre issues qui rapportent quelque chose se lisent
+    maintenant pareil, et c'est le contenu de l'écrin qui change.
+
+    DU FLEXBOX, PAS UNE GRILLE À DEUX COLONNES : il n'y a qu'une
+    rangée, et le texte doit pouvoir passer SOUS l'écrin sur un
+    téléphone sans qu'une colonne vide reste à l'écran. */
+/*  LA RANGÉE TIENT À TOUTES LES LARGEURS. Une première version la
+    cassait en colonne sous 480 px ; à 390, l'écrin et son écart
+    prennent 82 px et laissent 308 px au texte, ce qui suffit. Passer
+    en colonne remettait l'image centrée au-dessus du texte —
+    exactement la forme qu'on venait de quitter. */
+#modernbb .wm-combat__butin {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 0;
+}
+
+/*  L'ÉCRIN NE SE RÉTRÉCIT JAMAIS : `flex: 0 0 auto`. Sans lui, un nom
+    d'objet long le comprimait et la vignette se retrouvait ovale. */
+#modernbb .wm-combat__ecrin {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+
+/*  48 DANS 68 : la vignette garde ses marges, et `scale-down` lui
+    interdit de grandir — les sources vont de 30 à 160 pixels. */
+#modernbb .wm-combat__ecrin img {
+  width: 48px;
+  height: 48px;
+  object-fit: scale-down;
+}
+
+/*  `min-width: 0` SUR LE CÔTÉ TEXTE : sans lui, un élément flex refuse
+    de descendre sous la largeur de son contenu, et un nom d'objet long
+    pousse la carte hors de l'écran au lieu de revenir à la ligne. */
+#modernbb .wm-combat__dit {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#modernbb .wm-combat__dit > p {
+  margin: 0;
+}
+
+/*  SUR UN TÉLÉPHONE, L'ÉCRIN PASSE AU-DESSUS. À 360 px, 68 px d'écrin
+    plus 14 de gouttière laissent moins de 280 px au texte, et « Tu
+    fouilles Plage Grain de Sel. » s'y casse en quatre lignes. */
 /*  ── `scale-down`, PAS `contain` (16 décembre) ────────────────────
 
     « L'équipe de Jake est pixellisée aussi. »

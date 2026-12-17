@@ -37,6 +37,7 @@ import { redigerLeTour } from "../src/application/message-de-tour.ts";
 import { redigerLeBilan } from "../src/application/bilan.ts";
 import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.ts";
 import {
+  adresseDesPokedollars,
   composerLesAdresses,
   lireLaCarteDesVignettes,
 } from "../src/application/vignette-objet.ts";
@@ -224,11 +225,15 @@ const TABLE_FOSSILES = JSON.parse(
 //  une image vide est pire que pas de mesure — c'est ce que la première
 //  version de ces contrôles faisait, en ne regardant que la première
 //  des trois.
+const DEPOT_DU_HARNAIS = "https://by-teenspirit.github.io/wild-mystery/";
 const ADRESSE_DOBJET = composerLesAdresses(
   CARTE_VIGNETTES,
   TABLE_FOSSILES,
-  "https://by-teenspirit.github.io/wild-mystery/",
+  DEPOT_DU_HARNAIS,
 );
+//  LA PIÈCE DES POKÉDOLLARS (17 décembre). Elle ne vient d'aucune des
+//  deux sources : c'est un dessin du dépôt, à une adresse fixe.
+const PIECE = adresseDesPokedollars(DEPOT_DU_HARNAIS);
 
 //  Potion, Fossile Plaque et son morceau : les trois identifiants
 //  viennent de `data/objets.json` et `data/fossiles.json`.
@@ -250,7 +255,7 @@ const FOUILLES = ISSUES.map((issue) =>
     }[issue] ?? null,
     objetId: OBJET_ID[issue] ?? null,
     espece: issue === "fossile" ? "Carapagos" : null,
-  }, ADRESSE_DOBJET)
+  }, ADRESSE_DOBJET, PIECE)
 ).join("\n");
 
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -782,12 +787,14 @@ const fouille = await p.evaluate(() => {
     //  LA VIGNETTE DE CE QU'ON TROUVE AU SOL (11 décembre). Une par
     //  bloc au plus, et seulement là où la carte connaît l'objet.
     vignettes: blocs.map((b) => {
-      const i = b.querySelector(".wm-combat__vignette");
+      const ecrin = b.querySelector(".wm-combat__ecrin");
+      const i = ecrin === null ? null : ecrin.querySelector("img");
       if (i === null) return null;
       const r = i.getBoundingClientRect();
       const g = getComputedStyle(i);
-      const pere = b.querySelector(".wm-combat__trouvaille");
-      const rp = pere.getBoundingClientRect();
+      const re = ecrin.getBoundingClientRect();
+      const dit = b.querySelector(".wm-combat__dit");
+      const rd = dit === null ? null : dit.getBoundingClientRect();
       return {
         //  LA BOÎTE EST CELLE QU'ON A DEMANDÉE. ModernBB pose
         //  `height: auto` sur les images d'un message : sans règle qui
@@ -798,8 +805,18 @@ const fouille = await p.evaluate(() => {
         //  CHARGÉE : `naturalWidth` à zéro voudrait dire que la mesure
         //  ci-dessus ne dit rien du tout.
         chargee: i.complete && i.naturalWidth > 0,
-        //  CENTRÉE DANS SON PARAGRAPHE, à deux pixels près.
-        centree: Math.abs((r.left + r.right) / 2 - (rp.left + rp.right) / 2) <= 2,
+        //  L'ÉCRIN, ET L'IMAGE AU MILIEU (17 décembre). « Je verrais
+        //  bien l'image à gauche dans un encadré sable foncé et carré
+        //  arrondi. »
+        ecrinLarge: Math.round(re.width),
+        ecrinHaut: Math.round(re.height),
+        ecrinRond: Number.parseFloat(getComputedStyle(ecrin).borderTopLeftRadius),
+        ecrinFond: getComputedStyle(ecrin).backgroundColor,
+        //  AU MILIEU DE SON ÉCRIN, à deux pixels près, sur les deux axes.
+        posee: Math.abs((r.left + r.right) / 2 - (re.left + re.right) / 2) <= 2 &&
+          Math.abs((r.top + r.bottom) / 2 - (re.top + re.bottom) / 2) <= 2,
+        //  ET À GAUCHE DU TEXTE, c'est tout le point du bandeau.
+        aGauche: rd !== null && re.right <= rd.left + 1,
         pixelisee: g.imageRendering === "pixelated",
         //  DÉCORATIVE : le nom est déjà écrit juste à côté.
         alt: i.getAttribute("alt"),
@@ -856,13 +873,13 @@ dire(
 //  l'encadré. »
 //
 //  L'ORDRE DES CINQ EST CELUI D'`ISSUES` : bredouille, pokédollars,
-//  objet, morceau, fossile. Les TROIS qui donnent un objet en ont une
-//  depuis que le composeur connaît les deux sources ; les deux autres
-//  ne doivent pas en avoir — un sprite sous « tu ne trouves rien » se
-//  lirait comme un gain.
-const AVEC_VIGNETTE = [false, false, true, true, true];
+//  objet, morceau, fossile. QUATRE EN ONT UNE DEPUIS LE 17 DÉCEMBRE :
+//  « ce serait bien d'avoir une image même si c'est des pokédollars ».
+//  La bredouille reste la seule sans — un sprite sous « tu ne trouves
+//  rien » se lirait comme un gain, et il n'y a rien à montrer.
+const AVEC_VIGNETTE = [false, true, true, true, true];
 dire(
-  "LA VIGNETTE EST LÀ OÙ LA CARTE CONNAÎT L'OBJET, ET NULLE PART AILLEURS",
+  "UNE IMAGE PARTOUT OÙ LA FOUILLE RAPPORTE, ET PAS SUR LA BREDOUILLE",
   fouille.vignettes.every((v, i) => (v !== null) === AVEC_VIGNETTE[i]),
   fouille.vignettes.map((v, i) => `${ISSUES[i]}=${v === null ? "—" : "image"}`).join(" "),
 );
@@ -871,12 +888,15 @@ const posees = fouille.vignettes.filter((v) => v !== null);
 //  les fossiles n'ont aucune image chez PokéAPI au commit épinglé, et
 //  les quatre de Galar n'en ont pas du tout. Un fossile dont l'adresse
 //  partirait chez PokéAPI serait un cadre vide, en silence.
+//  ET LA PIÈCE EST LA QUATRIÈME SOURCE : ni la carte ni la table des
+//  fossiles ne la connaissent, elle vit à une adresse fixe du dépôt.
 dire(
-  "L'OBJET VA CHEZ POKÉAPI, LE FOSSILE ET SON MORCEAU DANS LE DÉPÔT",
-  posees.length === 3 &&
-    posees[0].src.includes("raw.githubusercontent.com/PokeAPI") &&
-    posees[1].src.includes("img/fossiles/plaque/centre-1.png") &&
-    posees[2].src.includes("img/fossiles/plaque/entier.png"),
+  "CHAQUE IMAGE PART À SA SOURCE : LA PIÈCE, POKÉAPI, PUIS LE DÉPÔT",
+  posees.length === 4 &&
+    posees[0].src.includes("img/fouille/pokedollars.svg") &&
+    posees[1].src.includes("raw.githubusercontent.com/PokeAPI") &&
+    posees[2].src.includes("img/fossiles/plaque/centre-1.png") &&
+    posees[3].src.includes("img/fossiles/plaque/entier.png"),
   posees.map((v) => v.src.split("/").slice(-2).join("/")).join(" · "),
 );
 const vig = fouille.vignettes[2];
@@ -889,17 +909,44 @@ dire(
   vig === null ? "pas de vignette montée" : `chargée=${vig.chargee}`,
 );
 dire(
-  "SA BOÎTE FAIT 64 × 64, malgré le `height: auto` de ModernBB",
-  vig !== null && vig.large === 64 && vig.haut === 64,
+  "SA BOÎTE FAIT 48 × 48, malgré le `height: auto` de ModernBB",
+  vig !== null && vig.large === 48 && vig.haut === 48,
   vig === null ? "—" : `${vig.large} × ${vig.haut}`,
 );
-//  LE CENTRAGE VAUT POUR LES TROIS : il tient à la règle du
-//  paragraphe, pas à l'image, et une boîte de 64 px est réservée même
-//  quand l'image n'arrive pas.
+//  ── L'ÉCRIN (17 décembre) ─────────────────────────────────────────
+//
+//  « Je verrais bien l'image à gauche dans un encadré sable foncé et
+//  carré arrondi. » Les trois mots se mesurent séparément : le carré,
+//  l'arrondi, et le sable qui n'est pas celui de l'encadré autour.
+//
+//  68 CONTRE 48 : l'image garde 10 px de marge de chaque côté, sans
+//  quoi un sprite carré toucherait les bords de son écrin.
 dire(
-  "ELLES SONT CENTRÉES, SEULES SUR LEUR LIGNE",
-  posees.length === 3 && posees.every((v) => v.centree),
-  posees.map((v, i) => `${i + 1}:${v.centree}`).join(" "),
+  "L'ÉCRIN EST UN CARRÉ ARRONDI DE 68, ET L'IMAGE EST AU MILIEU",
+  posees.length === 4 &&
+    posees.every((v) =>
+      v.ecrinLarge === 68 && v.ecrinHaut === 68 && v.ecrinRond >= 10 && v.posee
+    ),
+  posees.map((v) => `${v.ecrinLarge}×${v.ecrinHaut} r${v.ecrinRond} ${v.posee}`).join(" · "),
+);
+//  SON FOND EST PLUS FONCÉ QUE CELUI DU BLOC — « écrin plus foncé » :
+//  c'est le jeton `--wm-fond-ecrin`, et il doit se détacher de
+//  l'encadré qui le porte, pas seulement de la page.
+dire(
+  "LE FOND DE L'ÉCRIN N'EST PAS CELUI DE L'ENCADRÉ",
+  posees.length === 4 &&
+    posees.every((v, i) => v.ecrinFond !== fouille.fonds[i + 1]),
+  posees.map((v) => v.ecrinFond).join(" · "),
+);
+//  ── ET L'IMAGE EST À GAUCHE DU TEXTE, pas centrée au-dessus ───────
+//
+//  C'est le changement de forme du 17 décembre : la vignette était
+//  seule sur sa ligne, au milieu. Si le bandeau retombait en colonne
+//  sur un écran large, ce contrôle serait le seul à le dire.
+dire(
+  "L'IMAGE EST À GAUCHE, LE TEXTE À CÔTÉ",
+  posees.length === 4 && posees.every((v) => v.aGauche),
+  posees.map((v, i) => `${i + 1}:${v.aGauche}`).join(" "),
 );
 //  ── ET ELLE N'EST PLUS PIXELISÉE, 16 DÉCEMBRE ──────────────────────
 //

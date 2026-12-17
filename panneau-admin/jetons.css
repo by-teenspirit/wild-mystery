@@ -47,6 +47,14 @@
   --wm-fond-douce:         #f3e1d2;
   --wm-fond-nuit:          #3a2a22;
   --wm-fond-terre:         #f8eae1;
+  /*  L'ÉCRIN D'UNE TROUVAILLE (17 décembre). Un cran SOUS le fond de
+      page, et c'est tout l'intérêt : posé sur une carte, il doit se
+      voir sans faire un trou. `--wm-fond-douce` a été essayé d'abord
+      et l'écrin y disparaissait — même famille, pas assez d'écart.
+
+      IL NE PORTE JAMAIS DE TEXTE, seulement une vignette, donc aucun
+      rapport de contraste ne s'applique à lui. */
+  --wm-fond-ecrin:         #e3c9b4;
 
   /*  ── LES TROIS PALIERS ─────────────────────────────────────────
 
@@ -345,6 +353,11 @@ body.wm-sombre {
   --wm-fond-douce:            #1f1613;
   --wm-fond-nuit:             #120c0a;
   --wm-fond-terre:            #33211a;
+  /*  L'ÉCRIN, DE NUIT : un cran AU-DESSUS de la surface, là où en
+      plein jour il est un cran en dessous du fond. Un écrin se
+      distingue de ce qui l'entoure ; dans le sombre, se distinguer
+      veut dire s'éclaircir. */
+  --wm-fond-ecrin:            #3a2a23;
   /*  LES TROIS PALIERS, ÉCLAIRCIS. Mêmes teintes, remontées pour
       tenir sur les fonds sombres : 5,4 / 6,3 / 5,1. */
   --wm-palier-1:              #7fb98f;

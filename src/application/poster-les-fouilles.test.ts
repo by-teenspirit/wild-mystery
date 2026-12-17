@@ -307,7 +307,10 @@ Deno.test("UN COMPOSEUR QUI ÉCHOUE LAISSE PARTIR LA FOUILLE", async () => {
 });
 
 Deno.test("UNE FOURNÉE SANS RIEN À MONTRER NE GRONDE PAS", async () => {
-  //  Une bredouille et des pokédollars n'attendent aucune image.
+  //  Ni l'une ni l'autre n'attend d'image du composeur : la
+  //  bredouille n'a rien à montrer, et la pièce des pokédollars vit
+  //  dans le dépôt, à une adresse qui ne peut pas échouer.
+  //
   //  Gronder pour elles noierait le journal cinq minutes sur cinq —
   //  et un journal qu'on n'ouvre plus ne sert à rien, ce qui est
   //  exactement comment `staff : LISTE_VIDE` a tenu des jours.

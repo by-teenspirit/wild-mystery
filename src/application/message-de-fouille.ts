@@ -90,16 +90,47 @@ function trouvaille(nom: string): string {
  *  juste à côté, en toutes lettres. Le répéter dans l'`alt` le ferait
  *  dire deux fois par un lecteur d'écran ; l'image est une illustration,
  *  pas une information. */
-function vignette(
+/** Le butin en bandeau : l'écrin à gauche, ce qu'on en dit à droite.
+ *
+ *  ── CE QUI A CHANGÉ LE 17 DÉCEMBRE ────────────────────────────────
+ *
+ *  « Ce serait bien d'avoir une image même si c'est des pokédollars »,
+ *  puis « je verrais bien l'image à gauche dans un encadré sable foncé
+ *  et carré arrondi ».
+ *
+ *  LE VRAI DÉFAUT N'ÉTAIT PAS L'IMAGE MANQUANTE, C'ÉTAIT DEUX FORMES.
+ *  Une fouille à objet posait sa vignette au centre et une fouille à
+ *  pokédollars n'avait rien : la même action rendait deux mises en
+ *  page, et la seconde avait l'air ratée à côté de la première. Les
+ *  quatre issues qui rapportent quelque chose passent maintenant par
+ *  ici, et c'est le contenu de l'écrin qui change.
+ *
+ *  SANS ADRESSE, PAS D'ÉCRIN VIDE : les lignes de texte sont rendues
+ *  seules. Un cadre sable autour de rien se lirait comme une image qui
+ *  n'a pas chargé — c'est exactement ce que la case vide des fossiles
+ *  faisait avant qu'on la reprenne hier. */
+function butin(
+  adresse: string | null,
+  lignes: readonly string[],
+): readonly string[] {
+  if (adresse === null) return lignes;
+  return [
+    '<div class="wm-combat__butin">',
+    '<div class="wm-combat__ecrin">',
+    `<img src="${echapper(adresse)}" alt="" loading="lazy" width="48" height="48">`,
+    "</div>",
+    '<div class="wm-combat__dit">',
+    ...lignes,
+    "</div>",
+    "</div>",
+  ];
+}
+
+function adresseDuButin(
   objetId: number | null | undefined,
   adresseDe: AdresseDUnObjet | null,
-): readonly string[] {
-  const adresse = adresseDe === null ? null : adresseDe(objetId);
-  if (adresse === null) return [];
-  return [
-    `<p class="wm-combat__trouvaille"><img class="wm-combat__vignette" ` +
-    `src="${echapper(adresse)}" alt="" loading="lazy" width="64" height="64"></p>`,
-  ];
+): string | null {
+  return adresseDe === null ? null : adresseDe(objetId);
 }
 
 const RAPPEL =
@@ -118,6 +149,7 @@ const TROUVE = "tu as trouvé quelque chose au sol !";
 export function redigerLaFouille(
   f: FouilleEnAttente,
   adresseDe: AdresseDUnObjet | null = null,
+  adressePokedollars: string | null = null,
 ): string {
   const zone = echapper(f.zone);
   const dedans: string[] = [
@@ -137,38 +169,56 @@ export function redigerLaFouille(
       ]);
 
     case "pokedollars":
+      //  LE MONTANT QUITTE LE TITRE pour descendre à la place où les
+      //  autres issues disent ce qu'elles ont donné. Le laisser en
+      //  haut ET en bas le ferait lire deux fois.
       dedans.push(
-        `<p class="wm-combat__titre">Tu fouilles ${zone} et trouves ` +
-          `${pokedollars(f.montant ?? 0)}.</p>`,
+        ...butin(adressePokedollars, [
+          `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+          `<p class="wm-combat__recit">Tu trouves ${pokedollars(f.montant ?? 0)}.</p>`,
+        ]),
       );
+      //  SANS PIÈCE, LA PHRASE D'AVANT. `butin` rend les deux lignes
+      //  nues quand il n'a pas d'adresse, et « Tu fouilles la zone. »
+      //  seule ne dit pas ce qu'on a trouvé.
+      if (adressePokedollars === null) {
+        dedans.length = 1;
+        dedans.push(
+          `<p class="wm-combat__titre">Tu fouilles ${zone} et trouves ` +
+            `${pokedollars(f.montant ?? 0)}.</p>`,
+        );
+      }
       break;
 
     case "objet":
       dedans.push(
-        `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
-        ...vignette(f.objetId, adresseDe),
-        `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un objet")}</p>`,
+        ...butin(adresseDuButin(f.objetId, adresseDe), [
+          `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+          `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un objet")}</p>`,
+        ]),
       );
       break;
 
     case "morceau":
       dedans.push(
-        `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
-        ...vignette(f.objetId, adresseDe),
-        `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un morceau de fossile")}</p>`,
-        //  TROIS MORCEAUX FONT UN FOSSILE, et c'est une règle du jeu
-        //  qu'on ne peut pas deviner en regardant l'objet.
-        '<p class="wm-combat__recit">Trois morceaux d\'un même fossile en font ' +
+        ...butin(adresseDuButin(f.objetId, adresseDe), [
+          `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+          `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un morceau de fossile")}</p>`,
+          //  TROIS MORCEAUX FONT UN FOSSILE, et c'est une règle du jeu
+          //  qu'on ne peut pas deviner en regardant l'objet.
+          '<p class="wm-combat__recit">Trois morceaux d\'un même fossile en font ' +
           "un entier.</p>",
+        ]),
       );
       break;
 
     case "fossile":
       dedans.push(
-        `<p class="wm-combat__titre">Tu fouilles ${zone} et déterres un ` +
+        ...butin(adresseDuButin(f.objetId, adresseDe), [
+          `<p class="wm-combat__titre">Tu fouilles ${zone} et déterres un ` +
           "fossile entier.</p>",
-        ...vignette(f.objetId, adresseDe),
-        `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un fossile")}</p>`,
+          `<p class="wm-combat__recit">${trouvaille(f.objet ?? "un fossile")}</p>`,
+        ]),
       );
       //  L'ESPÈCE, QUAND LA BASE LA CONNAÎT. Elle vient de
       //  `fossile_espece` ; sans elle, pas de phrase inventée.

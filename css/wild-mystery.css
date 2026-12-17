@@ -12192,6 +12192,41 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   text-align: center;
 }
 
+#modernbb .wm-combat__butin {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 0;
+}
+
+#modernbb .wm-combat__ecrin {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+
+#modernbb .wm-combat__ecrin img {
+  width: 48px;
+  height: 48px;
+  object-fit: scale-down;
+}
+
+#modernbb .wm-combat__dit {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#modernbb .wm-combat__dit > p {
+  margin: 0;
+}
+
 #modernbb .wm-combat__trouvaille .wm-combat__vignette {
   width: 64px;
   height: 64px;

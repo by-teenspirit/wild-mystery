@@ -1568,6 +1568,12 @@ export interface AdressesDObjets {
    *  dans le journal ne permettait de savoir laquelle des deux
    *  sources était tombée. */
   readonly motifs?: readonly string[];
+  /** L'adresse de la pièce des pokédollars, ou `null`.
+   *
+   *  ELLE NE PASSE PAS PAR `composer()` : le dessin est dans le dépôt
+   *  et ne dépend ni du réseau ni du catalogue, donc elle reste bonne
+   *  les jours où les deux autres sources tombent. */
+  pokedollars?(): string | null;
 }
 
 // ── la pension ──────────────────────────────────────────────────────

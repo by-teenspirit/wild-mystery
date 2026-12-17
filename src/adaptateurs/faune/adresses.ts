@@ -27,7 +27,11 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { AdressesDObjets, TableDesFossiles } from "../../application/ports.ts";
-import { type AdresseDUnObjet, composerLesAdresses } from "../../application/vignette-objet.ts";
+import {
+  adresseDesPokedollars,
+  type AdresseDUnObjet,
+  composerLesAdresses,
+} from "../../application/vignette-objet.ts";
 import type { VignettesEnFichiers } from "./vignettes.ts";
 
 export class AdressesEnFichiers implements AdressesDObjets {
@@ -70,6 +74,11 @@ export class AdressesEnFichiers implements AdressesDObjets {
   composer(): Promise<AdresseDUnObjet | null> {
     if (this.#compose === null) this.#compose = this.#charger();
     return this.#compose;
+  }
+
+  /** Aucune lecture, aucun réseau : le dessin est dans le dépôt. */
+  pokedollars(): string | null {
+    return adresseDesPokedollars(this.racineDuDepot);
   }
 
   async #charger(): Promise<AdresseDUnObjet | null> {

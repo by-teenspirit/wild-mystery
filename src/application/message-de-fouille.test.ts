@@ -2,7 +2,7 @@ import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { redigerLaFouille } from "./message-de-fouille.ts";
 import type { FouilleEnAttente } from "./ports.ts";
 import type { Fossile } from "../domaine/fossile.ts";
-import { composerLesAdresses } from "./vignette-objet.ts";
+import { adresseDesPokedollars, composerLesAdresses } from "./vignette-objet.ts";
 
 const BASE: FouilleEnAttente = {
   messageId: 15756,
@@ -166,6 +166,7 @@ const FOSSILES: Fossile[] = [{
 }];
 
 const ADRESSE = composerLesAdresses(CARTE, FOSSILES, DEPOT);
+const PIECE = adresseDesPokedollars(DEPOT) as string;
 
 Deno.test("UN OBJET DU CATALOGUE PORTE SON SPRITE POKÉAPI", () => {
   const m = redigerLaFouille(
@@ -173,7 +174,7 @@ Deno.test("UN OBJET DU CATALOGUE PORTE SON SPRITE POKÉAPI", () => {
     ADRESSE,
   );
   assertStringIncludes(m, `${BASE_POKEAPI}/potion.png`);
-  assertStringIncludes(m, 'class="wm-combat__vignette"');
+  assertStringIncludes(m, 'class="wm-combat__ecrin"');
   //  LE NOM RESTE ÉCRIT : l'image illustre, elle ne remplace pas.
   assertStringIncludes(m, "Tu trouves : Potion.");
 });
@@ -222,8 +223,11 @@ Deno.test("L'IMAGE EST DÉCORATIVE, ET DIMENSIONNÉE DANS LA BALISE", () => {
   //  LES DIMENSIONS SONT DANS LA BALISE : ModernBB pose `height: auto`
   //  sur les images d'un message, et sans largeur ni hauteur la ligne
   //  saute quand l'image arrive.
-  assertStringIncludes(m, 'width="64"');
-  assertStringIncludes(m, 'height="64"');
+  //
+  //  48 DEPUIS LE 17 DÉCEMBRE, et plus 64 : l'image vit maintenant
+  //  dans un écrin de 68, où elle garde ses marges.
+  assertStringIncludes(m, 'width="48"');
+  assertStringIncludes(m, 'height="48"');
   assertStringIncludes(m, 'loading="lazy"');
 });
 
@@ -253,18 +257,56 @@ Deno.test("SANS COMPOSEUR, SANS IDENTIFIANT OU SANS IMAGE : AUCUNE BALISE", () =
   }
 });
 
-Deno.test("LA BREDOUILLE ET LES POKÉDOLLARS N'ONT PAS DE VIGNETTE", () => {
+Deno.test("LA BREDOUILLE N'A RIEN À MONTRER, MÊME AVEC UN IDENTIFIANT", () => {
   //  Un identifiant posé sur une bredouille n'a pas de sens, mais la
   //  base pourrait en rendre un ; le message ne doit pas afficher le
   //  sprite d'un objet qu'on n'a pas trouvé.
   const bredouille = redigerLaFouille(
     { ...BASE, issue: "bredouille", objetId: 990020 },
     ADRESSE,
+    PIECE,
   );
   assertEquals(bredouille.includes("<img"), false);
+  //  ET PAS D'ÉCRIN NON PLUS : un cadre sable autour de rien se lirait
+  //  comme une image qui n'a pas chargé.
+  assertEquals(bredouille.includes("wm-combat__ecrin"), false);
+});
+
+Deno.test("LES POKÉDOLLARS ONT LEUR PIÈCE, ET LE MONTANT DESCEND", () => {
+  //  ── « CE SERAIT BIEN D'AVOIR UNE IMAGE MÊME SI C'EST DES
+  //  POKÉDOLLARS » (17 décembre) ───────────────────────────────────
+  //
+  //  Cet essai garantissait l'inverse : `sous.includes("<img") ===
+  //  false`. Deux fouilles d'affilée n'avaient rendu que des ₽, et le
+  //  message était le seul de la famille à n'avoir aucune image — ce
+  //  qui le faisait passer pour cassé à côté des autres.
   const sous = redigerLaFouille(
     { ...BASE, issue: "pokedollars", montant: 60, objetId: 990020 },
     ADRESSE,
+    PIECE,
+  );
+  assertStringIncludes(sous, PIECE);
+  assertStringIncludes(sous, 'class="wm-combat__ecrin"');
+  //  LE MONTANT DESCEND SOUS LE TITRE, là où les autres issues disent
+  //  ce qu'elles ont donné — et il n'est plus dans le titre, sans quoi
+  //  on le lirait deux fois.
+  assertStringIncludes(sous, '<p class="wm-combat__titre">Tu fouilles Steppes Arides.</p>');
+  assertStringIncludes(sous, "Tu trouves 60 ₽.");
+
+  //  L'IDENTIFIANT D'OBJET RESTE IGNORÉ : des ₽ ne sont pas un objet,
+  //  et le sprite d'une Potion n'aurait rien à faire là.
+  assertEquals(sous.includes("potion.png"), false);
+});
+
+Deno.test("SANS PIÈCE, LES POKÉDOLLARS GARDENT LA PHRASE D'AVANT", () => {
+  //  La pièce vit dans le dépôt, donc son adresse dépend de la racine
+  //  des données. Si elle manque, « Tu fouilles la zone. » tout seul
+  //  ne dirait plus ce qu'on a trouvé : on revient à la phrase pleine.
+  const sous = redigerLaFouille(
+    { ...BASE, issue: "pokedollars", montant: 60 },
+    ADRESSE,
+    null,
   );
   assertEquals(sous.includes("<img"), false);
+  assertStringIncludes(sous, "Tu fouilles Steppes Arides et trouves 60 ₽.");
 });
