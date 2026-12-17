@@ -109,6 +109,45 @@ Deno.test("lireLesSujetsRemues · garde le plus grand identifiant par sujet", ()
   ]);
 });
 
+Deno.test("lireLesSujetsRemues · UN SUJET À PLUSIEURS PAGES, LE CAS DU 17 DÉCEMBRE", () => {
+  //  ── LES FORMES SONT RELEVÉES, PAS INVENTÉES ───────────────────────
+  //
+  //  Copiées de `/f32-` le 17 décembre, telles que Forumactif les sert.
+  //  Un sujet d'une page donne DEUX formes du même lien, `/t99-` et
+  //  `/t99p0-` ; dès la deuxième page, les liens vers les messages
+  //  récents ne portent plus que `pNN` — et c'est là que l'ancien motif
+  //  devenait aveugle, parce qu'il exigeait un tiret juste après les
+  //  chiffres.
+  const page = `
+    <a href="/t99-ramener-un-fossile-a-la-vie#15843">dernier</a>
+    <a href="/t99p0-ramener-un-fossile-a-la-vie#15843">dernier</a>
+    <a href="/t1036-fouille#15841">avant-dernière page</a>
+    <a href="/t1036p0-fouille#15841">avant-dernière page</a>
+    <a href="/t1036p25-fouille#15845">page 2</a>
+    <a href="/t1036p25-fouille#15846">page 2, le dernier</a>`;
+  assertEquals(lireLesSujetsRemues(page), [
+    { sujetId: 99, dernierMessageId: 15843 },
+    //  15846 ET NON 15841 : c'est tout l'écart. Avec 15841, le curseur
+    //  du forum 32 étant à 15844, le sujet était sauté par
+    //  `dernierMessageId <= curseur` — cinq heures sans un passage, et
+    //  pas une ligne d'erreur pour le dire.
+    { sujetId: 1036, dernierMessageId: 15846 },
+  ]);
+});
+
+Deno.test("lireLesSujetsRemues · `pNN` NE DEVIENT PAS UNE PARTIE DE L'IDENTIFIANT", () => {
+  //  Le groupe de `pNN` est non capturant : sans ça `m[2]` serait la
+  //  page et le message tomberait à `NaN`, ce qui aurait remplacé un
+  //  sujet muet par un sujet faux.
+  assertEquals(lireLesSujetsRemues(`<a href="/t7p100-x#99">d</a>`), [
+    { sujetId: 7, dernierMessageId: 99 },
+  ]);
+  //  ET UNE LETTRE QUI N'EST PAS `p` NE PASSE PAS : `/t7zz-` n'est pas
+  //  une adresse de Forumactif, et l'accepter élargirait le motif à des
+  //  liens dont on ne sait rien.
+  assertEquals(lireLesSujetsRemues(`<a href="/t7zz-x#99">d</a>`), []);
+});
+
 Deno.test("l'adaptateur ne garde que ce qui est arrivé après le dernier vu", async () => {
   const forum = new ForumactifEnLecture((_chemin: string) => Promise.resolve(PAGE));
   assertEquals((await forum.messagesDuSujet(813, 0)).map((m) => m.id), [12485, 15263, 15543]);

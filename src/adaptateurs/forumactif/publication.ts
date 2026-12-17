@@ -312,7 +312,11 @@ export function champsDuSujet(
  *  expression donnerait le numéro de message, qui ne sert à rien ici. */
 export function idDuSujetCree(emplacement: string | null): number | null {
   if (emplacement === null) return null;
-  const m = emplacement.match(/\/t(\d+)-/);
+  //  `pNN` TOLÉRÉ par principe : un sujet qui vient de naître n'a
+  //  qu'une page, donc l'en-tête `Location` ne devrait jamais le
+  //  porter. Mais c'est exactement ce que six lectures supposaient
+  //  avant le 19 novembre.
+  const m = emplacement.match(/\/t(\d+)(?:p\d+)?-/);
   if (m === null) return null;
   const id = Number(m[1]);
   return Number.isInteger(id) && id > 0 ? id : null;
@@ -691,7 +695,9 @@ export class ForumactifEnPublication implements PosteurSurForum {
     const reponse = await this.lirePage(`/f${forumId}-`);
     const cherche = titre.trim().toLowerCase();
     for (
-      const m of reponse.corps.matchAll(/<a[^>]+href="\/t(\d+)-[^"]*"[^>]*>([^<]*)<\/a>/gi)
+      const m of reponse.corps.matchAll(
+        /<a[^>]+href="\/t(\d+)(?:p\d+)?-[^"]*"[^>]*>([^<]*)<\/a>/gi,
+      )
     ) {
       const lu = m[2].replace(/&amp;/g, "&").replace(/&#039;/g, "'").trim().toLowerCase();
       if (lu === cherche) return Number(m[1]);

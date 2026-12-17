@@ -300,7 +300,27 @@ export async function messagePortantUnMarqueur(
   return null;
 }
 
-const SUJET_ET_DERNIER = /href="\/t(\d+)-[^"#]*#(\d+)"/g;
+//  ── `pNN` EST FACULTATIF, ET C'EST TOUT LE PIÈGE (17 décembre) ─────
+//
+//  Le 19 novembre, six LECTURES s'étaient tues le jour où un sujet a
+//  dépassé vingt-cinq messages : elles demandaient `/t<id>-` et rien
+//  d'autre. La planche 103 les répare et finit par la leçon — « une
+//  adresse de page est une hypothèse sur la taille des données ».
+//
+//  CELLE-CI EST LA SEPTIÈME, par l'autre face : elle ne demande pas
+//  une adresse, elle en RECONNAÎT une dans la page d'un forum. Et sur
+//  cette page, le lien du dernier message d'un sujet à plusieurs pages
+//  porte `pNN` : `/t1036p25-fouille#15846`. Sans `(?:p\d+)?`, le
+//  tiret attendu juste après les chiffres manque, le lien n'est pas
+//  reconnu, et le sujet garde le dernier identifiant de sa PREMIÈRE
+//  page.
+//
+//  CE QUE ÇA A COÛTÉ, mesuré sur `/f32-` le 17 décembre : t1036 lu à
+//  15841 alors que son dernier message est 15846, avec le curseur à
+//  15844. Donc `dernierMessageId <= curseur`, donc `continue`, donc un
+//  sujet sauté à chaque passage — sans une erreur, cinq heures durant.
+//  Onze liens ancrés sur la page, quatre reconnus.
+const SUJET_ET_DERNIER = /href="\/t(\d+)(?:p\d+)?-[^"#]*#(\d+)"/g;
 
 /**
  * Repère ce qui a bougé, à partir d'une page de forum.

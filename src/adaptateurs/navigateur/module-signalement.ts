@@ -72,7 +72,9 @@ function numeroDuProfil(href: string | null): number | null {
  *  et le staff recevrait un signalement vide. */
 function nomDeLaPage(): string | null {
   const chemin = location.pathname;
-  if (!/^\/t\d+-/.test(chemin)) return null;
+  //  `pNN` TOLÉRÉ, comme `module-mention.ts` le fait déjà : sans ça le
+  //  signalement s'éteignait sur la page 2 d'un sujet.
+  if (!/^\/t\d+(?:p\d+)?-/.test(chemin)) return null;
   const corps = document.querySelector(".post .content");
   if (corps === null) return null;
   const html = corps.innerHTML;

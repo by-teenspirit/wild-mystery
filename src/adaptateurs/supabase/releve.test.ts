@@ -15,7 +15,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 import { CatalogueSupabase, EtatDuJeuSupabase, HeuresSupabase } from "./jeu.ts";
-import { JournalSupabase, SuiviSupabase, VerrouSupabase } from "./releve.ts";
+import { decalageEnEntier, JournalSupabase, SuiviSupabase, VerrouSupabase } from "./releve.ts";
 
 function repond(valeurs: Record<string, unknown>): {
   appel: AppelSql;
@@ -69,6 +69,35 @@ Deno.test("journal · aucun passage encore noté rend null", async () => {
 Deno.test("journal · une date illisible lève au lieu de passer pour 1970", async () => {
   const { appel } = repond({ releve_dernier_passage: { passeLe: "hier soir" } });
   await assertRejects(() => new JournalSupabase(appel).dernierPassage(), AppelEchoue);
+});
+
+Deno.test("journal · UN DÉCALAGE SANS SES MINUTES EST UNE DATE JUSTE", async () => {
+  //  ── LA PANNE DU 10 AU 17 DÉCEMBRE ─────────────────────────────────
+  //
+  //  `to_char(…, 'OF')` rend `+00` quand les minutes sont nulles, et
+  //  `new Date("…+00")` rend `Invalid Date`. `rp` et `ménage` levaient
+  //  donc à chaque passage, étaient sautées, et ne notaient plus leur
+  //  passage — ce qui figeait la date au jour de la panne. Une semaine.
+  //
+  //  C'est la valeur relevée dans la réponse de la relève le 17.
+  const { appel } = repond({
+    releve_dernier_passage: { passeLe: "2026-12-10T17:40:11+00" },
+  });
+  const quand = await new JournalSupabase(appel).dernierPassage("rp");
+  assert(quand !== null);
+  assertEquals(quand.toISOString(), "2026-12-10T17:40:11.000Z");
+});
+
+Deno.test("journal · LES MINUTES DÉJÀ ÉCRITES NE BOUGENT PAS", () => {
+  //  L'Inde est à +05:30 : si la normalisation touchait un décalage
+  //  complet, elle décalerait la date d'une demi-heure. Et `Z` n'est
+  //  pas un décalage chiffré — il doit traverser tel quel.
+  assertEquals(decalageEnEntier("2026-12-10T17:40:11+05:30"), "2026-12-10T17:40:11+05:30");
+  assertEquals(decalageEnEntier("2026-12-10T17:40:11Z"), "2026-12-10T17:40:11Z");
+  assertEquals(decalageEnEntier("2026-12-10T17:40:11-03"), "2026-12-10T17:40:11-03:00");
+  //  ET CE QUI N'EST PAS UNE DATE RESTE INTOUCHÉ, pour continuer de
+  //  lever plus haut plutôt que d'être rafistolé ici.
+  assertEquals(decalageEnEntier("hier soir"), "hier soir");
 });
 
 Deno.test("journal · sans erreur, on écrit null et pas un tableau vide", async () => {

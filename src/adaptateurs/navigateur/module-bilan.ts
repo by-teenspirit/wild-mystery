@@ -126,7 +126,11 @@ function sectionDuBilan(
  *  `/t976-test2` → 976. C'est le même nombre que `registre.sujet_id` :
  *  la relève écrit l'identifiant que Forumactif donne au sujet. */
 export function sujetDepuisAdresse(chemin: string): number | null {
-  const trouve = /^\/t(\d+)-/.exec(chemin);
+  //  `pNN` TOLÉRÉ : sur la page 2 d'un sujet le chemin est
+  //  `/t1036p25-fouille`, et sans ça le bouton disparaissait du sujet
+  //  le jour où il passait à vingt-six messages. Voir la planche 103
+  //  et le motif de `lecture.ts`.
+  const trouve = /^\/t(\d+)(?:p\d+)?-/.exec(chemin);
   return trouve === null ? null : Number(trouve[1]);
 }
 

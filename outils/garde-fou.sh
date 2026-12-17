@@ -2613,6 +2613,30 @@ if ! python3 outils/empreinte-releve.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 51. Un motif d'adresse de sujet laisse passer « pNN »"
+#
+#  DEUX FOIS LE MÊME DÉFAUT, À UN MOIS D'ÉCART.
+#
+#  Le 19 novembre, six LECTURES demandaient « /t<id>- » et rien
+#  d'autre ; le jour où un sujet a dépassé vingt-cinq messages, elles
+#  se sont tues ensemble. Planche 103, qui finit par la leçon : « une
+#  adresse de page est une hypothèse sur la taille des données ».
+#
+#  Le 17 décembre, une RECONNAISSANCE a fait la même chose par l'autre
+#  face. « SUJET_ET_DERNIER » exigeait un tiret juste après les
+#  chiffres ; t1036 est passé en page 2, le lien de son dernier message
+#  est devenu « /t1036p25-fouille#15846 », la relève a lu 15841 au lieu
+#  de 15846, et le curseur du forum 32 étant à 15844, le sujet a été
+#  sauté cinq heures durant.
+#
+#  LES DEUX FOIS, LA PANNE ÉTAIT MUETTE : un sujet sauté ne se
+#  distingue pas, dans un journal, d'un sujet sans rien de neuf. C'est
+#  ce qui justifie une règle plutôt qu'une relecture — la leçon était
+#  écrite depuis un mois et ne m'a pas fait chercher cette face-là.
+if ! python3 outils/garde-pagination.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

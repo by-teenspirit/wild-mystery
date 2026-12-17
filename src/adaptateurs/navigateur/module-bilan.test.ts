@@ -9,6 +9,12 @@ import { pseudoLu, sujetDepuisAdresse } from "./module-bilan.ts";
 Deno.test("l'identifiant du sujet se lit dans l'adresse", () => {
   assertEquals(sujetDepuisAdresse("/t976-test2"), 976);
   assertEquals(sujetDepuisAdresse("/t1-un-sujet-au-titre-tres-long"), 1);
+  //  LA PAGE 2 EST LE MÊME SUJET (17 décembre). Sans `pNN`, le bouton
+  //  disparaissait du sujet le jour où il passait à vingt-six messages
+  //  — en silence, puisqu'un `null` ici veut dire « cette page n'est
+  //  pas un sujet ».
+  assertEquals(sujetDepuisAdresse("/t1036p25-fouille"), 1036);
+  assertEquals(sujetDepuisAdresse("/t1036p0-fouille"), 1036);
 });
 
 Deno.test("une adresse qui n'est pas celle d'un sujet rend null", () => {

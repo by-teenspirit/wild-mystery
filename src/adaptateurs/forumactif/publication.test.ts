@@ -758,6 +758,10 @@ Deno.test("l'identifiant lu après une création est celui du SUJET", () => {
   //  PAS CELUI DU MESSAGE. Les deux sont dans le même `Location`, et
   //  noter le mauvais en base ferait pointer la carte sur rien.
   assertEquals(idDuSujetCree("/t1003-carte-eliott-vanner#15601"), 1003);
+  //  `pNN` TOLÉRÉ : un sujet qui naît n'a qu'une page, donc l'en-tête
+  //  ne devrait jamais le porter — mais c'est précisément ce que six
+  //  lectures supposaient avant le 19 novembre.
+  assertEquals(idDuSujetCree("/t1003p25-carte-eliott-vanner#15601"), 1003);
   assertEquals(idDuMessagePoste("/t1003-carte-eliott-vanner#15601"), 15601);
   assertEquals(idDuSujetCree("/post?mode=newtopic"), null);
   assertEquals(idDuSujetCree(null), null);

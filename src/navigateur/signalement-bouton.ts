@@ -89,7 +89,12 @@ export function lireLeFragment(hash: string): Bagage | null {
   if (typeof brut !== "object" || brut === null) return null;
   const d = brut as { f?: unknown; n?: unknown };
   if (typeof d.f !== "string" || typeof d.n !== "string") return null;
-  if (!/^\/t\d+-[\w-]*$/.test(d.f)) return null;
+  //  `pNN` TOLÉRÉ (17 décembre). Une fiche vit sur la première page de
+  //  son sujet, donc son chemin ne devrait jamais porter `pNN` — mais
+  //  c'est le genre de « ne devrait jamais » qui a coûté six lectures
+  //  muettes le 19 novembre. Le motif reste aussi strict : il accepte
+  //  une forme d'adresse de plus, pas n'importe quoi.
+  if (!/^\/t\d+(?:p\d+)?-[\w-]*$/.test(d.f)) return null;
   if (d.n.includes("<") || d.n.length > 80) return null;
   return { fiche: d.f, nom: d.n };
 }

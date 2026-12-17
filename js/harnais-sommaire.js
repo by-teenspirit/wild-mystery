@@ -3353,7 +3353,7 @@ ${MOT_DE_CLOTURE}`;
     return sortie;
   }
   function sujetDepuisAdresse(chemin) {
-    const trouve = /^\/t(\d+)-/.exec(chemin);
+    const trouve = /^\/t(\d+)(?:p\d+)?-/.exec(chemin);
     return trouve === null ? null : Number(trouve[1]);
   }
   function pseudoLu(brut) {

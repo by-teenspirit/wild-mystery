@@ -40,6 +40,31 @@ export class VerrouSupabase implements Verrou {
   }
 }
 
+/** Pose les minutes d'un décalage horaire qui n'a que ses heures.
+ *
+ *  ── « date illisible : 2026-12-10T17:40:11+00 », 17 DÉCEMBRE ───────
+ *
+ *  `releve_dernier_passage` écrit la date avec `to_char(…, 'OF')`
+ *  depuis la migration 0005. `OF` rend `+05:30` quand il y a des
+ *  minutes et `+00` quand il n'y en a pas — et `new Date("…+00")` rend
+ *  `Invalid Date`, là où `+00:00` et `Z` se lisent tous les deux.
+ *
+ *  LE DÉFAUT A DORMI CINQ SEMAINES. Tant que `releve_journal` n'avait
+ *  aucune ligne pour une tâche, `max()` valait `null`, la fonction
+ *  rendait `passeLe: null`, et le code au-dessus rendait `null` sans
+ *  broncher. La première ligne de `rp` est arrivée le 10 décembre :
+ *  depuis, `rp` et `ménage` étaient sautés à CHAQUE passage, et la
+ *  date restait figée au 10 puisque ces deux tâches ne notaient plus
+ *  leur passage. Une panne qui s'entretient toute seule.
+ *
+ *  LA MIGRATION 0125 RÉPARE LA SOURCE. Ceci reste quand même : la
+ *  fonction Edge se déploie sans la base, les deux ne sont jamais à la
+ *  même version à la même seconde, et un décalage sans ses minutes est
+ *  une date juste — pas une donnée douteuse qu'on aurait à refuser. */
+export function decalageEnEntier(quand: string): string {
+  return quand.replace(/([+-]\d{2})$/, "$1:00");
+}
+
 export class JournalSupabase implements JournalDeReleve {
   constructor(private readonly appeler: AppelSql) {}
 
@@ -57,7 +82,7 @@ export class JournalSupabase implements JournalDeReleve {
         `passeLe : texte ou null attendu, reçu ${JSON.stringify(quand)}`,
       );
     }
-    const date = new Date(quand);
+    const date = new Date(decalageEnEntier(quand));
     if (Number.isNaN(date.getTime())) {
       throw new AppelEchoue(nom, `date illisible : ${quand}`);
     }
