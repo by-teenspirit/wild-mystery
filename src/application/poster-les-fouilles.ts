@@ -91,13 +91,41 @@ export class PosterLesFouilles {
     //  un message sans sprite vaut mieux qu'une fouille qui reste en
     //  file.
     let adresseDe: AdresseDUnObjet | null = null;
+    const motifsSansImage: string[] = [];
     try {
       adresseDe = this.adresses === null ? null : await this.adresses.composer();
-    } catch {
+      if (adresseDe === null && this.adresses !== null) {
+        motifsSansImage.push(...(this.adresses.motifs ?? ["raison inconnue"]));
+      }
+    } catch (e) {
       adresseDe = null;
+      motifsSansImage.push(raison(e));
     }
 
-    for (const f of await this.file.aPoster(this.combien)) {
+    const aPoster = await this.file.aPoster(this.combien);
+
+    //  ── ON POSTE SANS IMAGE, MAIS ON LE DIT ───────────────────────
+    //
+    //  « Quand la fouille passe, on peut avoir les sprites de ce qu'on
+    //  trouve ? » — 17 décembre. Le code en pose un depuis le 11, et
+    //  deux fouilles qui avaient trouvé un objet étaient parties sans.
+    //
+    //  LE CHOIX DE POSTER QUAND MÊME EST LE BON : une fouille qui
+    //  reste en file est pire qu'une fouille sans sprite. Mais trois
+    //  `catch` superposés en faisaient un silence, et un silence ne se
+    //  répare pas — on ne le voit jamais.
+    //
+    //  ON NE CRIE QUE SI ÇA COMPTE : une fournée de bredouilles et de
+    //  pokédollars n'attend aucune image, et gronder pour elle
+    //  noierait le journal cinq minutes sur cinq.
+    const SANS_IMAGE = new Set(["bredouille", "pokedollars"]);
+    if (motifsSansImage.length > 0 && aPoster.some((f) => !SANS_IMAGE.has(f.issue))) {
+      erreurs.push(
+        `aucune image pour cette fournée : ${motifsSansImage.join(" · ")}`,
+      );
+    }
+
+    for (const f of aPoster) {
       try {
         //  LE CODE EST DÉRIVÉ DU MESSAGE DU JOUEUR, donc stable. Un
         //  reposté après incident porte le même code que celui qui

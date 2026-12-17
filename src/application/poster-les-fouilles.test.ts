@@ -223,7 +223,10 @@ Deno.test("ON NE PREND QUE CE QU'ON A DEMANDÉ", async () => {
 
 class AdressesEnMemoire implements AdressesDObjets {
   appels = 0;
-  constructor(private readonly quoi: AdresseDUnObjet | null | Error) {}
+  constructor(
+    private readonly quoi: AdresseDUnObjet | null | Error,
+    readonly motifs: readonly string[] = [],
+  ) {}
   composer(): Promise<AdresseDUnObjet | null> {
     this.appels++;
     return this.quoi instanceof Error ? Promise.reject(this.quoi) : Promise.resolve(this.quoi);
@@ -285,10 +288,70 @@ Deno.test("UN COMPOSEUR QUI ÉCHOUE LAISSE PARTIR LA FOUILLE", async () => {
   const r = await poster.executer();
 
   assertEquals(r.publiees.length, 1);
-  assertEquals(r.erreurs.length, 0);
   assertEquals(file.echecs.length, 0, "la fouille est restée en file pour une image");
   assertEquals(forum.vus[0].corps.includes("<img"), false);
   assertStringIncludes(forum.vus[0].corps, "Tu trouves : Potion.");
+
+  //  ── ET ELLE DIT POURQUOI, 17 DÉCEMBRE ───────────────────────────
+  //
+  //  Cet essai exigeait `erreurs.length === 0` : le silence était
+  //  GARANTI. Deux fouilles sont parties sans sprite les 16 et 17
+  //  décembre, et rien dans le journal ne disait laquelle des deux
+  //  sources était tombée — ni même qu'il en manquait une.
+  //
+  //  LA FOUILLE PART TOUJOURS, c'était le bon choix et il ne change
+  //  pas. Mais poster sans image est un fait, et un fait se note.
+  assertEquals(r.erreurs.length, 1, `le motif manque : ${JSON.stringify(r.erreurs)}`);
+  assertStringIncludes(r.erreurs[0], "aucune image");
+  assertStringIncludes(r.erreurs[0], "HTTP 404");
+});
+
+Deno.test("UNE FOURNÉE SANS RIEN À MONTRER NE GRONDE PAS", async () => {
+  //  Une bredouille et des pokédollars n'attendent aucune image.
+  //  Gronder pour elles noierait le journal cinq minutes sur cinq —
+  //  et un journal qu'on n'ouvre plus ne sert à rien, ce qui est
+  //  exactement comment `staff : LISTE_VIDE` a tenu des jours.
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 15757, issue: "bredouille" })
+    .ajouter({ messageId: 15758, issue: "pokedollars", montant: 40 });
+  const forum = posteur(() => 15801);
+  const poster = new PosterLesFouilles(
+    file,
+    forum,
+    signataire,
+    new JournalEnMemoire(),
+    10,
+    new AdressesEnMemoire(new Error("HTTP 404")),
+  );
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 2);
+  assertEquals(r.erreurs, [], "rien à montrer, rien à signaler");
+});
+
+Deno.test("UN COMPOSEUR QUI REND `null` DIT SES MOTIFS", async () => {
+  //  LE CAS QUI A VRAIMENT EU LIEU : `composer()` ne jette pas, il
+  //  rend `null` — ses deux lectures sont tombées, et chacune avait
+  //  son propre `catch(() => null)`. L'appelant ne voyait donc
+  //  AUCUNE exception, et son `try` ne servait à rien.
+  const file = new FileEnMemoire()
+    .ajouter({ messageId: 15759, issue: "fossile", objet: "Fossile Nautile", objetId: 991001 });
+  const forum = posteur(() => 15802);
+  const poster = new PosterLesFouilles(
+    file,
+    forum,
+    signataire,
+    new JournalEnMemoire(),
+    10,
+    new AdressesEnMemoire(null, ["table des fossiles : HTTP 404"]),
+  );
+
+  const r = await poster.executer();
+
+  assertEquals(r.publiees.length, 1);
+  assertEquals(r.erreurs.length, 1);
+  assertStringIncludes(r.erreurs[0], "table des fossiles : HTTP 404");
 });
 
 Deno.test("SANS COMPOSEUR, LE MESSAGE EST CELUI D'AVANT", async () => {

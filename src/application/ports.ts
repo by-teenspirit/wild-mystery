@@ -1560,6 +1560,14 @@ export interface VignettesDObjets {
  *  image. */
 export interface AdressesDObjets {
   composer(): Promise<AdresseDUnObjet | null>;
+  /** Pourquoi la composition n'a rien donné, s'il y a lieu.
+   *
+   *  LU APRÈS `composer()`, ET SEULEMENT S'IL REND `null`. Le 17
+   *  décembre, deux fouilles ont trouvé un objet et sont parties sans
+   *  image : trois `catch` superposés avalaient le motif, et rien
+   *  dans le journal ne permettait de savoir laquelle des deux
+   *  sources était tombée. */
+  readonly motifs?: readonly string[];
 }
 
 // ── la pension ──────────────────────────────────────────────────────

@@ -33,6 +33,30 @@ import type { VignettesEnFichiers } from "./vignettes.ts";
 export class AdressesEnFichiers implements AdressesDObjets {
   #compose: Promise<AdresseDUnObjet | null> | null = null;
 
+  /** Pourquoi la composition n'a pas abouti, s'il y a lieu.
+   *
+   *  ── TROIS SILENCES SUPERPOSÉS, 17 DÉCEMBRE ─────────────────────
+   *
+   *  « Quand la fouille passe, on peut avoir les sprites de ce qu'on
+   *  trouve ? » Le code en pose un depuis le 11 décembre — pour un
+   *  objet, un morceau ou un fossile. Deux fouilles d'affilée en
+   *  avaient trouvé un, et les deux messages sont partis sans image.
+   *
+   *  RIEN NE L'AVAIT DIT, parce que trois filets avalaient le motif :
+   *  les deux `catch` de `#charger` ci-dessous, et le `try` de
+   *  `PosterLesFouilles` autour de `composer()`. Chacun est défendable
+   *  seul — « un message sans sprite vaut mieux qu'une fouille qui
+   *  reste en file » — et ensemble ils transforment une panne en
+   *  absence d'image que personne ne remarque.
+   *
+   *  LE CHOIX RESTE LE MÊME : on poste sans image. Mais on dit
+   *  pourquoi, et le journal de la relève porte la phrase. */
+  #motifs: readonly string[] = [];
+
+  get motifs(): readonly string[] {
+    return this.#motifs;
+  }
+
   constructor(
     private readonly vignettes: VignettesEnFichiers,
     private readonly fossiles: TableDesFossiles,
@@ -53,11 +77,30 @@ export class AdressesEnFichiers implements AdressesDObjets {
     //  en série elles ajouteraient un aller-retour à chaque passage.
     //  `catch` par lecture, pas autour des deux : un fichier illisible
     //  ne doit pas emporter l'autre.
+    const motifs: string[] = [];
     const [carte, table] = await Promise.all([
-      this.vignettes.carte().catch(() => null),
-      this.fossiles.fossiles().catch(() => null),
+      this.vignettes.carte().catch((e: unknown) => {
+        motifs.push(`vignettes des objets : ${(e as Error).message}`);
+        return null;
+      }),
+      this.fossiles.fossiles().catch((e: unknown) => {
+        motifs.push(`table des fossiles : ${(e as Error).message}`);
+        return null;
+      }),
     ]);
-    if (carte === null && table === null) return null;
+    this.#motifs = motifs;
+    if (carte === null && table === null) {
+      //  LES DEUX SONT TOMBÉES : il n'y aura d'image pour rien. Si
+      //  aucune n'a jeté, les deux fichiers se lisent et se sont rendus
+      //  vides — ce qui est une panne aussi, et d'un autre genre.
+      if (motifs.length === 0) {
+        this.#motifs = [
+          "les deux sources se lisent mais ne donnent aucune adresse " +
+          `(racine « ${this.racineDuDepot} »)`,
+        ];
+      }
+      return null;
+    }
     return composerLesAdresses(carte, table, this.racineDuDepot);
   }
 }
