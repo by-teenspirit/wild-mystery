@@ -414,15 +414,58 @@ export type Identifiants = {
 export class ForumactifEnPublication implements PosteurSurForum {
   private readonly bocal = new Bocal();
 
+  /**  L'instant du dernier envoi réussi, pour tenir l'anti-flood.
+   *
+   *   ── LA PANNE DU 16 DÉCEMBRE ───────────────────────────────────
+   *
+   *   « J'ai lancé la fouille et le fossile en même temps et j'ai
+   *   l'impression que le Maître du Jeu n'est passé que sur un des
+   *   deux. » Il était passé sur les deux : le journal montre les
+   *   quinze tâches à chaque passage. Mais la tâche `fossiles` criait
+   *   `Publication refusée par le forum : statut 200, et le message
+   *   n'est pas dans le sujet` — deux passages de suite.
+   *
+   *   LA FOUILLE PART EN SIXIÈME TÂCHE, LE FOSSILE EN ONZIÈME, à
+   *   quelques dixièmes de seconde d'écart. Forumactif impose un
+   *   intervalle minimum entre deux messages d'un même compte, et
+   *   avale le second en répondant 200. C'est écrit dans la planche 52
+   *   depuis des mois : « à mesurer, puis à espacer dans la fonction
+   *   Edge ». Mesuré : dix secondes sur ce forum.
+   *
+   *   ON ATTEND ENTRE DEUX ENVOIS, JAMAIS AVANT LE PREMIER : un
+   *   passage qui ne publie qu'une fois ne perd pas une seconde, et
+   *   c'est le cas le plus fréquent. */
+  private dernierEnvoi = 0;
+
   /**
    * @param transport   le réseau, injecté : ce fichier se teste sans lui
    * @param identifiants ceux du compte de publication (Maître du Jeu).
    *        Ils viennent des secrets de la fonction Edge, jamais du dépôt.
+   * @param antiFlood   l'intervalle minimum entre deux envois, en
+   *        millisecondes. Réglé dans le panneau d'administration du
+   *        forum ; dix secondes ici, avec une seconde de marge.
+   * @param dormir      l'attente, injectée pour que les essais ne
+   *        passent pas onze secondes à ne rien faire.
    */
   constructor(
     private readonly transport: Transport,
     private readonly identifiants: Identifiants,
+    private readonly antiFlood = 11_000,
+    private readonly dormir: (ms: number) => Promise<void> = (ms) =>
+      new Promise((r) => setTimeout(r, ms)),
   ) {}
+
+  /** Attend ce qu'il faut pour que le forum accepte le prochain envoi.
+   *
+   *  LE TEMPS DÉJÀ ÉCOULÉ COMPTE : entre deux publications il y a eu un
+   *  GET du formulaire, parfois une relecture du sujet. Attendre dix
+   *  secondes PLEINES après chacune ajouterait une attente que le forum
+   *  ne demande pas. */
+  private async laisserPasserLAntiFlood(): Promise<void> {
+    if (this.dernierEnvoi === 0) return;
+    const reste = this.antiFlood - (Date.now() - this.dernierEnvoi);
+    if (reste > 0) await this.dormir(reste);
+  }
 
   /** Se connecte. Appelée paresseusement, et une seconde fois si la
    *  session tombe en cours de relève. */
@@ -669,6 +712,12 @@ export class ForumactifEnPublication implements PosteurSurForum {
     const deja = await this.sujetPortantLeTitre(forumId, titre);
     if (deja !== null) return deja;
 
+    //  CRÉER UN SUJET EST UN ENVOI COMME UN AUTRE aux yeux de
+    //  l'anti-flood : le forum compte les messages du compte, pas les
+    //  sortes de messages. Un sujet créé juste après une réponse se
+    //  ferait avaler de la même façon.
+    await this.laisserPasserLAntiFlood();
+
     const formulaire = await this.formulaireDeSujet(forumId);
 
     let reponse: Reponse;
@@ -687,6 +736,7 @@ export class ForumactifEnPublication implements PosteurSurForum {
     }
 
     this.bocal.avaler(reponse.cookies);
+    this.dernierEnvoi = Date.now();
 
     const id = idDuSujetCree(reponse.emplacement);
     if (id !== null) return id;
@@ -781,6 +831,13 @@ export class ForumactifEnPublication implements PosteurSurForum {
     const deja = await this.messagePortantLeCode(sujetId, code);
     if (deja !== null) return deja;
 
+    //  L'ATTENTE VIENT AVANT LE FORMULAIRE, et c'est voulu : `lt` est
+    //  l'identifiant du dernier message au moment où le formulaire est
+    //  servi, et Forumactif refuse un envoi dont le `lt` a vieilli.
+    //  Dormir APRÈS l'avoir demandé donnerait dix secondes à un joueur
+    //  pour poster entre les deux, et un refus de plus.
+    await this.laisserPasserLAntiFlood();
+
     const formulaire = await this.formulaire(sujetId);
 
     let reponse: Reponse;
@@ -801,6 +858,11 @@ export class ForumactifEnPublication implements PosteurSurForum {
     }
 
     this.bocal.avaler(reponse.cookies);
+    //  L'HORLOGE PART DÈS QUE LE FORUM A RÉPONDU, qu'il ait accepté ou
+    //  refusé : un envoi refusé pour cause d'anti-flood compte quand
+    //  même comme un envoi aux yeux du forum, et repartir aussitôt
+    //  après se ferait avaler pareil.
+    this.dernierEnvoi = Date.now();
 
     const id = idDuMessagePoste(reponse.emplacement);
     if (id !== null) return id;

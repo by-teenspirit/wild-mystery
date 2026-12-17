@@ -310,7 +310,7 @@ Deno.test("estLaPageDeConnexion · reconnaît l'écran de connexion", () => {
 
 Deno.test("repondre · se connecte, relit le formulaire, poste, rend l'id", async () => {
   const forum = fauxForum({ sessionExigee: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
 
   const id = await p.repondre(813, "Dresseuse", "Bilan du sujet.", CODE);
 
@@ -344,7 +344,7 @@ Deno.test("repondre · se connecte, relit le formulaire, poste, rend l'id", asyn
 
 Deno.test("repondre · ne se reconnecte pas pour le deuxième message", async () => {
   const forum = fauxForum({ sessionExigee: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await p.repondre(813, "A", "Bilan du sujet.", CODE);
   await p.repondre(813, "B", "Bilan du sujet.", "WM-ACDE-FGH");
   assertEquals(forum.journal.filter((l) => l === "POST /login").length, 1);
@@ -354,7 +354,7 @@ Deno.test("repondre · relit le formulaire à CHAQUE envoi, jamais en cache", as
   // C'est tout l'enjeu de `lt` : un formulaire réemployé fait refuser
   // l'envoi dès qu'un joueur a posté entre les deux.
   const forum = fauxForum();
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await p.repondre(813, "", "Bilan du sujet.", CODE);
   await p.repondre(813, "", "Bilan du sujet.", "WM-ACDE-FGH");
   assertEquals(forum.journal.filter((l) => l.startsWith("GET /post?")).length, 2);
@@ -362,7 +362,7 @@ Deno.test("repondre · relit le formulaire à CHAQUE envoi, jamais en cache", as
 
 Deno.test("repondre · sans personne à mentionner, le corps part tel quel", async () => {
   const forum = fauxForum();
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await p.repondre(813, "", "Juste un mot.", CODE);
   assert(!forum.posteCorps?.startsWith("@"), forum.posteCorps ?? "rien");
 });
@@ -383,7 +383,7 @@ Deno.test("repondre · une session tombée en cours de route est reprise une foi
     return vrai.transport(r);
   };
 
-  const p = new ForumactifEnPublication(transport, COMPTE);
+  const p = new ForumactifEnPublication(transport, COMPTE, 0);
   assertEquals(await p.repondre(813, "", "Bilan du sujet.", CODE), 15264);
   // Deux connexions : la paresseuse, puis celle de la reprise.
   assertEquals(vrai.journal.filter((l) => l === "POST /login").length, 2);
@@ -417,7 +417,7 @@ Deno.test("repondre · une session qui retombe aussitôt n'est pas reprise sans 
       emplacement: null,
     });
   };
-  const p = new ForumactifEnPublication(transport, COMPTE);
+  const p = new ForumactifEnPublication(transport, COMPTE, 0);
   await assertRejects(() => p.repondre(813, "", "Bilan du sujet.", CODE), ConnexionRefusee);
 });
 
@@ -465,7 +465,7 @@ Deno.test("repondre · un bilan déjà dans le sujet n'est PAS reposté", async 
     });
   };
 
-  const p = new ForumactifEnPublication(transport, COMPTE);
+  const p = new ForumactifEnPublication(transport, COMPTE, 0);
   const id = await p.repondre(813, "Dresseuse", "Bilan du sujet.", CODE);
 
   assertEquals(id, 15264, "on rend l'identifiant du message DÉJÀ publié");
@@ -510,14 +510,14 @@ Deno.test("repondre · la lecture préalable suit la redirection de Forumactif",
     return Promise.reject(new Error(`chemin inattendu : ${r.chemin}`));
   };
 
-  const p = new ForumactifEnPublication(transport, COMPTE);
+  const p = new ForumactifEnPublication(transport, COMPTE, 0);
   assertEquals(await p.repondre(813, "", "Bilan du sujet.", CODE), 15264);
   assert(vus.includes("GET /t813-un-sujet"), vus.join(" · "));
 });
 
 Deno.test("un mot de passe faux est reconnu malgré le statut 200", async () => {
   const forum = fauxForum({ sessionExigee: true, motDePasseFaux: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   const e = await assertRejects(
     () => p.repondre(813, "", "Bilan du sujet.", CODE),
     ConnexionRefusee,
@@ -527,7 +527,7 @@ Deno.test("un mot de passe faux est reconnu malgré le statut 200", async () => 
 
 Deno.test("une connexion sans cookie est refusée au lieu de continuer à vide", async () => {
   const forum = fauxForum({ sessionExigee: true, aucunCookie: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await assertRejects(() => p.repondre(813, "", "Bilan du sujet.", CODE), ConnexionRefusee);
 });
 
@@ -537,7 +537,7 @@ Deno.test("une coupure APRÈS enregistrement ne reposte pas : on retrouve le mes
   // Le cas qui justifie ce fichier. Le POST jette, mais le message est
   // passé. Sans le filet, la relève suivante poste un second bilan.
   const forum = fauxForum({ coupureApresEnregistrement: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
 
   const id = await p.repondre(813, "", "Bilan du sujet.", CODE);
 
@@ -573,7 +573,7 @@ Deno.test("une coupure AVANT enregistrement est signalée comme incertaine, pas 
       emplacement: null,
     });
   };
-  const p = new ForumactifEnPublication(transport, COMPTE);
+  const p = new ForumactifEnPublication(transport, COMPTE, 0);
   const e = await assertRejects(
     () => p.repondre(813, "", "Bilan du sujet.", CODE),
     PublicationIncertaine,
@@ -583,7 +583,7 @@ Deno.test("une coupure AVANT enregistrement est signalée comme incertaine, pas 
 
 Deno.test("un refus clair du forum est un refus, pas une incertitude", async () => {
   const forum = fauxForum({ refusSansLocation: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await assertRejects(() => p.repondre(813, "", "Bilan du sujet.", CODE), PublicationRefusee);
 });
 
@@ -591,7 +591,7 @@ Deno.test("un lt périmé fait refuser l'envoi, et on ne le prend pas pour un su
   // Le formulaire annonce 15263, le forum en attend 99999 : c'est
   // exactement ce qui arrive quand un joueur poste entre les deux.
   const forum = fauxForum({ lt: 15263, ltAttendu: 99999 });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await assertRejects(() => p.repondre(813, "", "Bilan du sujet.", CODE), PublicationRefusee);
 });
 
@@ -601,7 +601,7 @@ Deno.test("le marqueur est posé par l'adaptateur, donc le filet n'est jamais in
   // pouvoir servir. C'est l'adaptateur qui l'écrit désormais : un corps
   // sans le moindre marqueur se retrouve quand même après une coupure.
   const forum = fauxForum({ coupureApresEnregistrement: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
 
   const id = await p.repondre(813, "", "un bilan sans le moindre marqueur", CODE);
 
@@ -611,7 +611,7 @@ Deno.test("le marqueur est posé par l'adaptateur, donc le filet n'est jamais in
 
 Deno.test("avec deux marqueurs, on ne tranche pas tout seul", async () => {
   const forum = fauxForum({ refusSansLocation: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   // Le joueur a recopié un marqueur dans son message : avec celui que
   // l'adaptateur ajoute, il y en a deux, et on ne tranche pas tout seul.
   const corps = `Bilan. [[WM:eyJhIjoyfQ:WM-ACDE-FGH]]`;
@@ -624,7 +624,7 @@ Deno.test("un mot de passe faux est annoncé comme tel, pas comme une absence de
   // Le 2 octobre, l'ordre inverse a fait chercher du côté des cookies
   // pendant une heure pour un simple refus d'identifiants.
   const forum = fauxForum({ sessionExigee: true, motDePasseFaux: true });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   const e = await assertRejects(
     () => p.repondre(813, "", "Bilan du sujet.", CODE),
     ConnexionRefusee,
@@ -647,7 +647,7 @@ Deno.test("le message d'erreur rapporte ce que le forum a répondu", async () =>
       emplacement: null,
     });
   };
-  const p = new ForumactifEnPublication(transport, COMPTE);
+  const p = new ForumactifEnPublication(transport, COMPTE, 0);
   const e = await assertRejects(
     () => p.repondre(813, "", "Bilan du sujet.", CODE),
     ConnexionRefusee,
@@ -769,7 +769,7 @@ Deno.test("repondre · un pseudo à chevrons ne casse pas la balise du tag", asy
   //  le jour-là, un `<` non échappé transformerait le tag en balise
   //  ouverte, donc la carte entière en texte.
   const forum = fauxForum({ sessionExigee: false });
-  const p = new ForumactifEnPublication(forum.transport, COMPTE);
+  const p = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   await p.repondre(813, '<b>Dresseuse</b> & "co"', "Bilan du sujet.", CODE);
   assert(
     forum.posteCorps?.startsWith(
@@ -826,7 +826,7 @@ Deno.test("repondre · un corps qui porte son annonce ne reçoit pas de second t
   //  LE DÉFAUT QU'ON ÉVITE : le nom du joueur deux fois de suite, une
   //  fois en tag et une fois dans la phrase.
   const forum = fauxForum();
-  const quoi = new ForumactifEnPublication(forum.transport, COMPTE);
+  const quoi = new ForumactifEnPublication(forum.transport, COMPTE, 0);
   return quoi.repondre(
     996,
     "Dresseuse",
@@ -840,4 +840,89 @@ Deno.test("repondre · un corps qui porte son annonce ne reçoit pas de second t
     assert(corps.startsWith('<p class="wm-mj__titre">'), corps);
     assert(corps.includes('@"Dresseuse", tu as trouvé'), corps);
   });
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  L'ANTI-FLOOD DE FORUMACTIF
+//
+//  « J'ai lancé la fouille et le fossile en même temps et j'ai
+//  l'impression que le Maître du Jeu n'est passé que sur un des deux. »
+//  — 16 décembre.
+//
+//  IL ÉTAIT PASSÉ SUR LES DEUX : le journal montre les quinze tâches à
+//  chaque passage, et la dernière est toujours `staff`. Mais la tâche
+//  `fossiles` criait, deux passages de suite, « Publication refusée par
+//  le forum : statut 200, et le message n'est pas dans le sujet ».
+//
+//  LA FOUILLE PART EN SIXIÈME TÂCHE, LE FOSSILE EN ONZIÈME, à quelques
+//  dixièmes de seconde d'écart. Forumactif impose dix secondes entre
+//  deux messages d'un même compte et avale le second en répondant 200.
+//
+//  C'ÉTAIT ÉCRIT DANS LA PLANCHE 52 DEPUIS DES MOIS : « Forumactif
+//  impose souvent un intervalle minimum entre deux messages d'un même
+//  compte. Une relève qui clôture six sujets d'affilée le rencontrera.
+//  À mesurer, puis à espacer dans la fonction Edge. » Mesuré le 16,
+//  espacé le 16.
+// ════════════════════════════════════════════════════════════════════
+
+Deno.test("anti-flood · le premier envoi ne fait attendre personne", async () => {
+  const forum = fauxForum();
+  const siestes: number[] = [];
+  const quoi = new ForumactifEnPublication(
+    forum.transport,
+    COMPTE,
+    11_000,
+    (ms) => {
+      siestes.push(ms);
+      return Promise.resolve();
+    },
+  );
+  await quoi.repondre(996, "Jake", "<p>le premier</p>", "WM-AAAA-AAA");
+  //  LE CAS LE PLUS FRÉQUENT, ET IL NE DOIT RIEN COÛTER : un passage
+  //  qui ne publie qu'une fois.
+  assertEquals(siestes, []);
+});
+
+Deno.test("anti-flood · le second attend ce qui manque, et pas plus", async () => {
+  const forum = fauxForum();
+  const siestes: number[] = [];
+  const quoi = new ForumactifEnPublication(
+    forum.transport,
+    COMPTE,
+    11_000,
+    (ms) => {
+      siestes.push(ms);
+      return Promise.resolve();
+    },
+  );
+  await quoi.repondre(996, "Jake", "<p>la fouille</p>", "WM-AAAA-AAA");
+  await quoi.repondre(99, "Jake", "<p>le fossile</p>", "WM-BBBB-BBB");
+
+  assertEquals(siestes.length, 1, "le second envoi doit avoir attendu une fois");
+  //  CE QUI S'EST DÉJÀ ÉCOULÉ COMPTE : entre les deux il y a eu un GET
+  //  du formulaire. On attend le RESTE, pas onze secondes pleines.
+  assert(
+    siestes[0] > 0 && siestes[0] <= 11_000,
+    `attente hors bornes : ${siestes[0]} ms`,
+  );
+});
+
+Deno.test("anti-flood · un envoi refusé fait attendre le suivant quand même", async () => {
+  //  UN REFUS COMPTE COMME UN ENVOI aux yeux du forum : repartir
+  //  aussitôt après se ferait avaler pareil, et c'est exactement la
+  //  boucle qu'on a vue à 16:45 puis 16:50.
+  const forum = fauxForum({ refusSansLocation: true });
+  const siestes: number[] = [];
+  const quoi = new ForumactifEnPublication(
+    forum.transport,
+    COMPTE,
+    11_000,
+    (ms) => {
+      siestes.push(ms);
+      return Promise.resolve();
+    },
+  );
+  await quoi.repondre(996, "Jake", "<p>celui qui tombe</p>", "WM-AAAA-AAA").catch(() => {});
+  await quoi.repondre(99, "Jake", "<p>le suivant</p>", "WM-BBBB-BBB").catch(() => {});
+  assertEquals(siestes.length, 1, "le second doit attendre même après un refus");
 });

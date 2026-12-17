@@ -176,8 +176,40 @@ export class AdministrateursForumactif {
     //  sur une page tant qu'il ne compte pas des centaines de membres,
     //  et un groupe d'administratrices qui en compterait des centaines
     //  serait un problème plus grave que celui-là.
-    return membresDuGroupe(
-      await this.lireConnectee(`/g${GROUPE_ADMINISTRATEURS}-`),
-    );
+    const page = await this.lireConnectee(`/g${GROUPE_ADMINISTRATEURS}-`);
+    const gens = membresDuGroupe(page);
+
+    //  ── UNE LISTE VIDE DOIT DIRE POURQUOI, 16 DÉCEMBRE ──────────────
+    //
+    //  `staff : LISTE_VIDE` criait à CHAQUE passage, toutes les cinq
+    //  minutes, depuis des jours. Le message ne disait rien d'autre
+    //  que « c'est vide » : impossible de savoir si la page n'avait pas
+    //  été lue, si la session était tombée, ou si le gabarit avait
+    //  changé. Une erreur qui revient sans jamais aider devient du
+    //  bruit, et on cesse de lire le journal avec elle.
+    //
+    //  CE QUI A ÉTÉ MESURÉ LE 16 : la page du groupe rend bien ses six
+    //  membres pour une administratrice connectée, et rend
+    //  « Informations » avec zéro membre pour un visiteur sans session.
+    //  La différence entre les deux se lit en trois nombres — et ces
+    //  trois nombres partent maintenant dans le journal.
+    //
+    //  ON NE REND PLUS UNE LISTE VIDE : la base la refuserait de toute
+    //  façon par `LISTE_VIDE`, un aller-retour plus tard et sans rien
+    //  de plus à dire. Autant crier ici, où l'on sait ce qu'on a lu.
+    if (gens.size === 0) {
+      const titre = /<title>([^<]*)<\/title>/.exec(page)?.[1]?.trim() ?? "(sans titre)";
+      const marques = (page.match(/wm-groupe__nom/g) ?? []).length;
+      throw new Error(
+        `/g${GROUPE_ADMINISTRATEURS}- ne donne aucun membre — ` +
+          `page de ${page.length} octets, titre « ${titre} », ` +
+          `${marques} fois wm-groupe__nom. ` +
+          (marques === 0
+            ? "Sans cette classe, soit le gabarit `groupcp_info_body` n'est pas collé, " +
+              "soit la page a été servie à un visiteur déconnecté."
+            : "La classe est là mais aucun lien `/uN` ne suit : le gabarit a changé de forme."),
+      );
+    }
+    return gens;
   }
 }
