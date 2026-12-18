@@ -266,3 +266,24 @@ Deno.test("une ligne d'objet nulle ou négative est refusée", () => {
     "nul ou négatif",
   );
 });
+
+Deno.test("UN TAUX D'ŒUF FAIT SORTIR DES ŒUFS, ET SEULEMENT SA PART", () => {
+  /*  La part `oeuf` est absente de `data/butin.json` tant que la
+      clôture ne sait pas poser d'œuf : la tranche vaut donc zéro, et
+      `?? 0` est le seul chemin qu'on emprunte en production. Cet essai
+      prend l'AUTRE, celui du jour où la part arrivera — 5 %, le
+      chiffre retenu le 18 décembre : « un œuf toutes les 20 fouilles ».
+
+      ON COMPTE AU LIEU DE DEVINER : mille graines, et la part observée
+      doit tomber sur les 5 % annoncés. Un essai qui vérifie juste
+      qu'une graine choisie rend « oeuf » ne dirait pas si la tranche
+      mord sur celle du voisin.  */
+  const taux = { ...TAUX, bredouille: 15, oeuf: 5 };
+  let oeufs = 0;
+  for (let g = 1; g <= 1000; g += 1) {
+    if (fouiller(g, 1, taux, BUTIN).genre === "oeuf") oeufs += 1;
+  }
+  //  5 % sur mille tirages : on tolère l'écart d'échantillonnage, pas
+  //  une tranche qui déborde ou qui manque.
+  assertEquals(oeufs > 30 && oeufs < 75, true, `${oeufs} œufs sur 1000`);
+});

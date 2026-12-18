@@ -8,6 +8,8 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { actionDe } from "../domaine/action.ts";
+import { lireLaReprise } from "../domaine/depot-en-pension.ts";
 import {
   fragmentDeConfier,
   fragmentDeReprendre,
@@ -180,10 +182,32 @@ Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
     messageDesDepots([P1], NOM),
     `[[WM-PENSION:${ID}@25:23:m:]]`,
   );
-  assertStringIncludes(
-    messageDeReprendre(ID2, "Pika"),
-    `[[WM-ACTION:reprendre:${ID2}]]`,
+  /*  ── CE QUE CET ESSAI AFFIRMAIT, ET QUI ÉTAIT FAUX ──────────────
+
+      Il exigeait `[[WM-ACTION:reprendre:<uuid>]]`, donc il tenait en
+      place le défaut au lieu de l'attraper : `actionDe` refuse
+      « reprendre » avec un argument et rend `null`, et un message sans
+      action n'est jamais traité. La reprise ne marchait pas, et
+      l'essai était vert.
+
+      ON MESURE DÉSORMAIS CE QUI COMPTE : que le serveur sache lire le
+      message. C'est `actionDe` qui le dit, pas la forme du texte.  */
+  assertEquals(
+    actionDe(messageDeReprendre(ID2, "Pika")),
+    { type: "reprendre" },
   );
+  //  ET LE MARQUEUR DÉCORATIF PORTE LE POKÉMON, quand on le connaît.
+  const avec = messageDeReprendre(ID2, "Pika", {
+    especeId: 25,
+    niveau: 23,
+    surnom: "Pika",
+  });
+  assertEquals(actionDe(avec), { type: "reprendre" });
+  assertStringIncludes(avec, `[[WM-REPRISE:${ID2}@25:23::Pika]]`);
+  assertEquals(lireLaReprise(avec)?.depots[0].especeId, 25);
+  //  SANS LUI, LE MESSAGE PART QUAND MÊME : la reprise ne dépend pas
+  //  de l'image.
+  assertEquals(messageDeReprendre(ID2, "Pika").includes("WM-REPRISE"), false);
 });
 
 Deno.test("LE PRIX EST CELUI QUE LA BASE PRENDRA", () => {

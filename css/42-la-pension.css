@@ -569,11 +569,20 @@
 
     LES JETONS SONT CEUX DE L'ÉCRIN DE LA FOUILLE, posé la veille. Un
     seul dessin, une seule paire de couleurs à tenir d'accord. */
+/*  ── L'ÉCRIN SABLE FONCÉ (18 décembre) ─────────────────────────────
+
+    « Une ligne par pokémon, (C) c'est très bien. Par contre un contour
+    avec un fond sable foncé. »
+
+    `--wm-fond-ecrin` est ce sable-là : le même que l'écrin de la pièce
+    de pokédollars, choisi le 17 décembre après un « écrin plus foncé ».
+    Le contour prend `--wm-bord-net` plutôt que `--wm-bord-fin` : sur
+    un fond déjà sombre, le filet clair disparaissait. */
 #modernbb .postbody .content .wm-depot {
   margin: var(--wm-espace-12, 12px) 0 0;
   padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-md, 8px);
 }
 
@@ -591,46 +600,74 @@
     grille à deux colonnes casserait la lecture en colonne sur
     téléphone pour ne gagner qu'une ligne. */
 #modernbb .postbody .content .wm-depot__liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-8, 8px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/*  ── UNE LIGNE, COMME CELLE DES PENSIONNAIRES ──────────────────────
+
+    Même sprite de 36, même pastille, même filet entre deux que la
+    liste en haut du sujet. Deux endroits qui parlent des mêmes
+    Pokémon finissent par se ressembler, ou l'un des deux a tort.
+
+    PAS DE FILET AU-DESSUS DE LA PREMIÈRE : le surtitre fait déjà la
+    séparation, et un trait de plus juste sous lui ferait deux règles
+    parallèles à trois pixels d'écart. */
 #modernbb .postbody .content .wm-depot__un {
   display: flex;
   align-items: center;
-  gap: var(--wm-espace-12, 12px);
-  margin: 0;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-6, 6px) 0;
 }
 
-/*  L'ÉCRIN DE LA FOUILLE, en plus petit : 44 dans 60 au lieu de 48
-    dans 68. Deux rangées côte à côte doivent tenir sans pousser le
-    message. */
-#modernbb .postbody .content .wm-depot__ecrin {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  height: 60px;
-  background: var(--wm-fond-ecrin, #e3c9b4);
-  border-radius: var(--wm-rayon-lg, 10px);
+#modernbb .postbody .content .wm-depot__un + .wm-depot__un {
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
 }
 
-#modernbb .postbody .content .wm-depot__ecrin img {
-  width: 44px;
-  height: 44px;
+/*  `scale-down` ET PAS `contain` : un sprite plus petit que sa case ne
+    doit pas être agrandi — le garde-fou 46 le vérifie. */
+#modernbb .postbody .content .wm-depot__sprite {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  /*  PAS DE `image-rendering: pixelated` ICI, et le garde-fou 46 me
+      l'a repris : il ne sert qu'à l'AGRANDISSEMENT d'un sprite. Les
+      sprites du forum font 96 ; réduits à 36, `pixelated` les hache
+      au lieu de les lisser. */
   object-fit: scale-down;
 }
 
-#modernbb .postbody .content .wm-depot__dit {
-  min-width: 0;
-  font-size: var(--wm-taille-normal, 13.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
-  color: var(--wm-texte-corps, #4e3b30);
+#modernbb .postbody .content .wm-depot__nom {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .postbody .content .wm-depot__pastille {
+  padding: 1px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-xs, 4px);
+  /*  SUR L'ÉCRIN, LA PASTILLE PREND LA SURFACE : `--wm-fond-douce` est
+      trop proche du sable foncé et la pastille s'y effaçait. */
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/*  L'ESPÈCE FILE À DROITE, sous un surnom seulement. `margin-left:
+    auto` plutôt qu'un `justify-content: space-between` : les trois
+    premiers éléments restent collés les uns aux autres. */
+#modernbb .postbody .content .wm-depot__apres {
+  margin-left: auto;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: right;
 }
 
 /*  ── LA TÊTE DE LA PLANCHE : ONGLETS ET RECHERCHE ───────────────────

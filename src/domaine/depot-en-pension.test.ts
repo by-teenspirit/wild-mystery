@@ -12,6 +12,7 @@ import { assertEquals } from "@std/assert";
 import {
   type DepotDemande,
   DEPOTS_PAR_MESSAGE_MAX,
+  lireLaReprise,
   lireLesDepots,
   marqueurDeDepotPose,
 } from "./depot-en-pension.ts";
@@ -258,4 +259,33 @@ Deno.test("UN SURNOM VIDE EST UN PAS-DE-SURNOM", () => {
   //  alignés ; un Pokémon sans surnom laisse la sienne vide. L'encart
   //  doit alors montrer l'espèce, pas un titre blanc.
   assertEquals(lireLesDepots(`[[WM-PENSION:${A}@25:17:m:]]`)?.depots[0].surnom, null);
+});
+
+Deno.test("LA REPRISE SE LIT DANS LA MÊME GRAMMAIRE QUE LE DÉPÔT", () => {
+  /*  Un seul lecteur pour les deux marqueurs : le jour où la grammaire
+      du dépôt gagne une place, la reprise la gagne aussi, sans que
+      personne ait à y penser. C'était la raison de les fondre.  */
+  const lu = lireLaReprise(`Je souhaite reprendre Pika.
+
+[[WM-ACTION:reprendre]]
+[[WM-REPRISE:${A}@25:23::Pika]]`);
+  assertEquals(lu?.depots.length, 1);
+  assertEquals(lu?.depots[0].pokemonId, A);
+  assertEquals(lu?.depots[0].especeId, 25);
+  assertEquals(lu?.depots[0].niveau, 23);
+  assertEquals(lu?.depots[0].surnom, "Pika");
+  //  LE SEXE MANQUE ET C'EST NORMAL : `ma_pension` ne le rend pas pour
+  //  un séjour, et on n'invente pas un sexe pour faire joli.
+  assertEquals(lu?.depots[0].sexe, null);
+});
+
+Deno.test("LES DEUX MARQUEURS NE SE CONFONDENT PAS", () => {
+  //  Un message de dépôt ne doit pas dessiner un encart de reprise, ni
+  //  l'inverse : c'est le même corps de grammaire, pas le même jeton.
+  const depot = `[[WM-PENSION:${A}@25:23:m:]]`;
+  const reprise = `[[WM-REPRISE:${A}@25:23::]]`;
+  assertEquals(lireLaReprise(depot), null);
+  assertEquals(lireLesDepots(reprise), null);
+  assertEquals(lireLaReprise(reprise)?.depots.length, 1);
+  assertEquals(lireLesDepots(depot)?.depots.length, 1);
 });

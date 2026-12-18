@@ -109,17 +109,48 @@ function chez(c: PensionEnAttente["charge"]): string {
  *  une image qui n'a pas chargé. C'est la règle tranchée pour la
  *  bredouille, et elle vaut ici — une file d'avant la 0108, une espèce
  *  de test hors Pokédex, une racine de données absente. */
-function enEcrin(adresse: string | null, lignes: readonly string[]): readonly string[] {
-  if (adresse === null) return lignes;
+/** Le Pokémon sur une ligne, puis ce qu'on a à en dire.
+ *
+ *  ── LA MÊME LIGNE QUE DANS SON MESSAGE À ELLE (18 décembre) ─────────
+ *
+ *  « Une ligne par pokémon, (C) c'est très bien. Par contre un contour
+ *  avec un fond sable foncé. »
+ *
+ *  Ce sont les classes `wm-depot__*` — celles de l'encart que la
+ *  planche pose sous le message du joueur. Deux endroits qui parlent du
+ *  même Pokémon, à deux messages d'écart : ils se ressemblent, ou l'un
+ *  des deux a tort.
+ *
+ *  L'ANCIENNE VERSION ÉTAIT UN ÉCRIN DE 48 px avec le texte à droite,
+ *  dans un `wm-combat__butin`. Elle venait de la fouille, où il y a un
+ *  objet à montrer ; ici il y a un Pokémon à nommer, ce qui n'est pas
+ *  la même chose. */
+function enLigne(
+  adresse: string | null,
+  nom: string,
+  niveau: number | null | undefined,
+  lignes: readonly string[],
+): readonly string[] {
+  if (adresse === null && nom === "") return lignes;
+  const ligne = ['<li class="wm-depot__un">'];
+  if (adresse !== null) {
+    ligne.push(
+      `<img class="wm-depot__sprite" src="${echapper(adresse)}" alt="" ` +
+        `loading="lazy" width="36" height="36">`,
+    );
+  }
+  ligne.push(`<b class="wm-depot__nom">${echapper(nom === "" ? "Ton Pokémon" : nom)}</b>`);
+  if (typeof niveau === "number" && Number.isFinite(niveau)) {
+    ligne.push(`<span class="wm-depot__pastille">Niv. ${niveau}</span>`);
+  }
+  ligne.push("</li>");
   return [
-    '<div class="wm-combat__butin">',
-    '<div class="wm-combat__ecrin">',
-    `<img src="${echapper(adresse)}" alt="" loading="lazy" width="48" height="48">`,
+    '<div class="wm-depot">',
+    '<ul class="wm-depot__liste">',
+    ...ligne,
+    "</ul>",
     "</div>",
-    '<div class="wm-combat__dit">',
     ...lignes,
-    "</div>",
-    "</div>",
   ];
 }
 
@@ -132,7 +163,19 @@ export function redigerLaPension(
   const c = p.charge;
   const nom = nomDuPokemon(c);
   const ou = chez(c);
-  const dedans: string[] = ['<p class="wm-combat__surtitre">Pension</p>'];
+  /*  ── PLUS DE SURTITRE « PENSION » ICI (18 décembre) ──────────────
+
+      « j'aime pas l'affichage des deux blocs quand je poste et quand
+      le Maître du Jeu passe. »
+
+      Le mot était écrit DEUX FOIS : une fois comme titre du message
+      (`TITRES.pension`), une fois comme surtitre de l'encadré, trois
+      lignes plus bas. Et l'encadré, posé dans un message qui est déjà
+      un bloc, faisait un cadre dans un cadre.
+
+      Le titre du message suffit à nommer la section. Ce qui reste ici,
+      c'est ce qui s'est passé.  */
+  const dedans: string[] = [];
   //  L'OUVERTURE D'UNE PENSION N'A PAS DE POKÉMON — c'est le seul des
   //  quatre gestes qui parle du gérant et pas d'un pensionnaire.
   const sprite = racineDuDepot === null || p.quoi === "ouverte" ||
@@ -152,11 +195,11 @@ export function redigerLaPension(
           ou === "" ? "" : ` ${ou}`
         }.</p>`,
       );
-      if (c.niveau !== undefined && c.niveau !== null) {
-        dedans.push(
-          `<p class="wm-combat__recit">Il est parti au niveau ${c.niveau}.</p>`,
-        );
-      }
+      /*  PLUS DE « Il est parti au niveau 12 » : la pastille de la
+          ligne, juste au-dessus, dit « Niv. 12 ». Le défaut du
+          18 décembre au matin, sur le message de dépôt — « le nom et
+          le niveau ne sont pas écrits deux fois » —, s'était
+          réinstallé ici par l'autre porte.  */
       //  LE RYTHME ET LE PLAFOND ENSEMBLE : l'un sans l'autre laisse
       //  croire qu'un séjour de six mois donne dix-huit niveaux.
       if (c.joursParNiveau !== undefined && c.joursParNiveau !== null) {
@@ -289,10 +332,14 @@ export function redigerLaPension(
   //  LE SURTITRE RESTE AU-DESSUS DU BANDEAU : il nomme l'encadré, pas
   //  le Pokémon. Le glisser dans l'écrin le ferait lire comme une
   //  légende de l'image.
-  const [surtitre, ...reste] = dedans;
+  /*  LE TITRE DU MESSAGE RESTE AU-DESSUS, la ligne du Pokémon vient
+      ensuite, et les récits dessous. Un seul encadré, celui de la
+      ligne : le message lui-même ne porte plus de cadre.  */
   return joindre([
     ...annoncer("pension", PHRASES[p.quoi]),
-    enveloppe("pension", [surtitre, ...enEcrin(sprite, reste)]),
+    enveloppe("pension", [
+      ...enLigne(sprite, nom, c.niveau, dedans),
+    ]),
   ]);
 }
 

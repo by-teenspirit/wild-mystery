@@ -157,10 +157,17 @@
     "inconnu"
   ];
   var MARQUEUR_DE_DEPOT = /\[\[WM-PENSION:([^\]]+)\]\]/;
+  var MARQUEUR_DE_REPRISE = /\[\[WM-REPRISE:([^\]]+)\]\]/;
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DEPOTS_PAR_MESSAGE_MAX = 2;
+  function lireLaReprise(texte3) {
+    return lireAvec(MARQUEUR_DE_REPRISE, texte3);
+  }
   function lireLesDepots(texte3) {
-    const m = MARQUEUR_DE_DEPOT.exec(texte3);
+    return lireAvec(MARQUEUR_DE_DEPOT, texte3);
+  }
+  function lireAvec(marqueur, texte3) {
+    const m = marqueur.exec(texte3);
     if (m === null) return null;
     const depots = [];
     const ecartees = [];
@@ -235,49 +242,35 @@
       espece: null
     };
   }
-  function identite(doc, d, espece) {
-    const p = el(doc, "p", "wm-labo__identite");
-    const bouts = [];
+  function ligneDuDepot(doc, d, { nomDEspece, spriteDe }) {
+    const li = el(doc, "li", "wm-depot__un");
+    const adresse2 = d.especeId === null ? null : spriteDe(d.especeId);
+    const { nom, espece } = nomEtEspece(d, nomDEspece);
+    if (adresse2 !== null) {
+      const img = doc.createElement("img");
+      img.className = "wm-depot__sprite";
+      img.src = adresse2;
+      img.alt = "";
+      img.loading = "lazy";
+      img.width = 36;
+      img.height = 36;
+      li.append(img);
+    }
+    li.append(el(doc, "b", "wm-depot__nom", nom));
     if (d.niveau !== null) {
-      bouts.push(el(doc, "span", "wm-labo__niveau", `Niv. ${d.niveau}`));
+      li.append(el(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
     }
     if (d.sexe === "m" || d.sexe === "f") {
       const s = el(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
       s.setAttribute("data-wm-sexe", d.sexe);
       s.setAttribute("role", "img");
       s.setAttribute("aria-label", d.sexe === "f" ? "Femelle" : "M\xE2le");
-      bouts.push(s);
+      li.append(s);
     }
     if (espece !== null) {
-      bouts.push(el(doc, "span", "wm-labo__espece", espece));
+      li.append(el(doc, "span", "wm-depot__apres", espece));
     }
-    for (const [i, b] of bouts.entries()) {
-      if (i > 0) p.append(doc.createTextNode(" "));
-      p.append(b);
-    }
-    return p;
-  }
-  function blocDuDepot(doc, d, { nomDEspece, spriteDe }) {
-    const bloc2 = el(doc, "div", "wm-labo__reveil");
-    const adresse2 = d.especeId === null ? null : spriteDe(d.especeId);
-    const { nom, espece } = nomEtEspece(d, nomDEspece);
-    if (adresse2 !== null) {
-      const vignette2 = el(doc, "span", "wm-labo__vignette");
-      const img = doc.createElement("img");
-      img.className = "wm-labo__sprite";
-      img.src = adresse2;
-      img.alt = "";
-      img.loading = "lazy";
-      img.width = 96;
-      img.height = 96;
-      vignette2.append(img);
-      bloc2.append(vignette2);
-    }
-    const dit = el(doc, "div", "wm-labo__dit");
-    dit.append(el(doc, "p", "wm-labo__nom", nom));
-    dit.append(identite(doc, d, espece));
-    bloc2.append(dit);
-    return bloc2;
+    return li;
   }
   function legendes(corps) {
     const trouvees = [];
@@ -308,36 +301,68 @@
     }
     return trouvees;
   }
-  function dessinerLesDepots({ doc, nomDEspece, spriteDe }) {
+  function dessinerLesDepots(d) {
+    return dessiner(d, {
+      jeton: "[[WM-PENSION:",
+      lire: lireLesDepots,
+      titre: (n) => n === 1 ? "D\xE9p\xF4t en pension" : `D\xE9p\xF4t en pension \xB7 ${n}`
+    });
+  }
+  function dessinerLesReprises(d) {
+    return dessiner(d, {
+      jeton: "[[WM-REPRISE:",
+      lire: lireLaReprise,
+      titre: (n) => n === 1 ? "Reprise de pension" : `Reprise de pension \xB7 ${n}`
+    });
+  }
+  function dessiner({ doc, nomDEspece, spriteDe }, quoi) {
     let posees = 0;
     for (const corps of doc.querySelectorAll(CORPS)) {
       const marqueurs = [
         ...corps.querySelectorAll(".wm-marqueur")
       ];
-      const porteur = marqueurs.find((m) => (m.textContent ?? "").includes("[[WM-PENSION:"));
+      const porteur = marqueurs.find((m) => (m.textContent ?? "").includes(quoi.jeton));
       if (porteur === void 0) continue;
       if (corps.querySelector(".wm-depot") !== null) continue;
-      const lu3 = lireLesDepots(marqueurs.map((m) => m.textContent ?? "").join("\n"));
+      const lu3 = quoi.lire(marqueurs.map((m) => m.textContent ?? "").join("\n"));
       if (lu3 === null || lu3.depots.length === 0) continue;
       const encart = el(doc, "div", "wm-depot");
-      encart.append(el(doc, "p", "wm-depot__surtitre", lu3.depots.length === 1 ? "D\xE9p\xF4t en pension" : `D\xE9p\xF4t en pension \xB7 ${lu3.depots.length}`));
+      encart.append(el(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
+      const liste = el(doc, "ul", "wm-depot__liste");
       for (const d of lu3.depots) {
-        encart.append(blocDuDepot(doc, d, {
+        liste.append(ligneDuDepot(doc, d, {
           nomDEspece,
           spriteDe
         }));
       }
+      encart.append(liste);
       porteur.after(encart);
       if (lu3.depots.every((d) => d.niveau !== null)) {
         for (const l of legendes(corps)) l.hide();
+        replierLesSauts(corps);
       }
       posees += 1;
     }
     return posees;
   }
+  function replierLesSauts(corps) {
+    let suite = 0;
+    for (const n of [
+      ...corps.childNodes
+    ]) {
+      if (n.nodeType === 1 && n.hidden) continue;
+      if (n.nodeType === 3 && (n.textContent ?? "").trim() === "") continue;
+      if (n.nodeName === "BR") {
+        suite += 1;
+        if (suite > 2) n.hidden = true;
+        continue;
+      }
+      suite = 0;
+    }
+  }
 
   // src/adaptateurs/navigateur/marqueurs.ts
-  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
   var CORPS2 = ".postbody .content";
   function masquerDansUnNoeud(texte3, doc) {
     const contenu = texte3.data;
@@ -1972,7 +1997,7 @@
   }
   function lirePreLien(html) {
     const modele = lire3(html, "modele") === "groupe" ? "groupe" : "classique";
-    const identite2 = Object.fromEntries(IDENTITE.map((c) => [
+    const identite = Object.fromEntries(IDENTITE.map((c) => [
       c.clef,
       lire3(html, c.clef)
     ]));
@@ -1996,7 +2021,7 @@
       //  les deux balises sont distinctes, donc aucune des deux ne
       //  mange l'autre.
       avatarCredit: lire3(html, "avatar-credit"),
-      identite: identite2,
+      identite,
       caractere: lire3(html, "caractere"),
       histoire: lireHistoire(html),
       //  AU MOINS UN BLOC, toujours : un pré-lien relu sans aucun lien
@@ -4878,18 +4903,20 @@ ${MOT_DE_CLOTURE}`;
     poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
     poserLaReprise(document, ma, connecte);
   };
-  g.wmDessinerLesDepots = () => {
+  g.wmDessinerLesDepots = () => dessinerLesDepots(dependancesDePension());
+  g.wmDessinerLesReprises = () => dessinerLesReprises(dependancesDePension());
+  function dependancesDePension() {
     masquerLesMarqueurs(document);
     const noms = {
       359: "Absol",
       408: "Kranidos"
     };
-    return dessinerLesDepots({
+    return {
       doc: document,
       nomDEspece: (id) => noms[id] ?? null,
       spriteDe: (id) => `/sprites/${id}.png`
-    });
-  };
+    };
+  }
   g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte3) => {
     const zone = document.querySelector("#text_editor_textarea");
     if (zone === null) return false;

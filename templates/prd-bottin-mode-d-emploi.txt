@@ -1,0 +1,17 @@
+LE BOTTIN DES FACECLAIMS — À REMPLIR À LA MAIN
+
+Dans le message, cherche « Réservation des faceclaims ». Sous ton texte,
+une lettre puis ses réservations, de A à Z. Chaque faceclaim se range à la
+lettre de son premier mot, tel qu'il est écrit.
+
+1. UNE LETTRE — à coller juste avant la première réservation qui commence
+   par elle (remplace A) :
+
+<p style="margin:16px 0 6px;color:#1f5470;font-family:Georgia, 'Times New Roman', Times, serif;font-size:17px;font-weight:600;line-height:1.2">A</p>
+
+2. UNE RÉSERVATION — à coller sous sa lettre (remplace les trois textes) :
+
+<div style="display:flex;justify-content:space-between;gap:10px;padding:0 0 4px;font-size:11px;line-height:1.6"><span><strong>Nom du faceclaim</strong> — pseudo PRD</span><span>personnage visé</span></div>
+
+La lettre A et sa ligne d'exemple montrent la forme : remplace-les par ta
+première vraie réservation.

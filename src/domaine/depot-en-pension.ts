@@ -117,6 +117,24 @@ export type LectureDesDepots = {
 
 const MARQUEUR_DE_DEPOT = /\[\[WM-PENSION:([^\]]+)\]\]/;
 
+/*  ── LE MARQUEUR DE LA REPRISE (18 décembre) ─────────────────────────
+ *
+ *  « quand je veux reprendre mon pokémon, le message qui s'affiche
+ *  n'affiche même pas mon pokémon. »
+ *
+ *  LA REPRISE N'A PAS DE MARQUEUR DE JEU À ELLE : le serveur retrouve
+ *  le séjour par le sujet et le lecteur — « tu n'as rien en pension sur
+ *  ce sujet ». Le `[[WM-ACTION:reprendre]]` suffit, et il ne porte
+ *  AUCUN argument : l'analyseur des actions refuse un `reprendre:<id>`
+ *  et rend `null`, donc le message n'était pas lu du tout. C'est le
+ *  défaut trouvé en mesurant, pas en relisant.
+ *
+ *  Celui-ci est donc PUREMENT DÉCORATIF : il porte de quoi dessiner la
+ *  ligne du Pokémon qu'on reprend, dans la même grammaire que le dépôt
+ *  pour qu'un seul lecteur les serve tous les deux. Le serveur ne le
+ *  lit jamais ; s'il disparaît, la reprise marche encore, sans image. */
+const MARQUEUR_DE_REPRISE = /\[\[WM-REPRISE:([^\]]+)\]\]/;
+
 /** La forme d'un identifiant de Pokémon.
  *
  *  ON VÉRIFIE LA FORME ICI, et on ne la devine pas plus loin : un
@@ -158,8 +176,17 @@ export function marqueurDeDepotPose(corps: string): string | null {
  *
  *  `null` est le cas NORMAL et de très loin le plus fréquent : la
  *  plupart des messages d'un sujet de pension ne sont pas des dépôts. */
+/** Les Pokémon qu'on reprend, dans la grammaire du dépôt. */
+export function lireLaReprise(texte: string): LectureDesDepots | null {
+  return lireAvec(MARQUEUR_DE_REPRISE, texte);
+}
+
 export function lireLesDepots(texte: string): LectureDesDepots | null {
-  const m = MARQUEUR_DE_DEPOT.exec(texte);
+  return lireAvec(MARQUEUR_DE_DEPOT, texte);
+}
+
+function lireAvec(marqueur: RegExp, texte: string): LectureDesDepots | null {
+  const m = marqueur.exec(texte);
   if (m === null) return null;
 
   const depots: DepotDemande[] = [];

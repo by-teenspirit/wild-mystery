@@ -425,6 +425,23 @@ export function marqueurDesDepots(
   return `[[WM-PENSION:${dits.join("|")}]]`;
 }
 
+/** Le marqueur décoratif de la reprise : même corps, autre nom.
+ *
+ *  Il ne porte AUCUNE instruction — `[[WM-ACTION:reprendre]]` le fait,
+ *  et lui seul. Celui-ci dit de quoi dessiner la ligne, pour que le
+ *  message de reprise montre le Pokémon comme celui du dépôt. */
+export function marqueurDeLaReprise(
+  repris: readonly {
+    readonly id: string;
+    readonly especeId: number;
+    readonly niveau?: number;
+    readonly sexe?: Sexe | null;
+    readonly surnom?: string | null;
+  }[],
+): string {
+  return marqueurDesDepots(repris).replace("WM-PENSION:", "WM-REPRISE:");
+}
+
 /** Le message entier : la phrase, la liste, puis le marqueur.
  *
  *  ── DU TEXTE, ET RIEN QUE DU TEXTE (18 décembre) ────────────────────
@@ -493,7 +510,18 @@ export function phraseDesPlaces(p: MaPension): string | null {
     `Reprends-en au moins un pour en déposer un autre.`;
 }
 
-export function messageDeReprendre(pensionId: string, nom: string): string {
+export function messageDeReprendre(
+  pensionId: string,
+  nom: string,
+  /** De quoi dessiner la ligne. `null` quand on ne sait pas : le
+   *  message part sans image, et la reprise marche quand même. */
+  repris: {
+    readonly especeId: number;
+    readonly niveau?: number;
+    readonly sexe?: Sexe | null;
+    readonly surnom?: string | null;
+  } | null = null,
+): string {
   /*  ── LA LIGNE DE LA CARTE DRESSEUR EST PARTIE (18 décembre) ──────
 
       « Lien vers la carte dresseur : réponse ici. » venait du temps où
@@ -507,7 +535,25 @@ export function messageDeReprendre(pensionId: string, nom: string): string {
 
       MÊME FORME QUE LE DÉPÔT : une phrase qui dit ce qu'on demande, le
       nom du Pokémon dedans, et le marqueur en dessous.  */
-  return `Je souhaite reprendre ${nom}.\n\n[[WM-ACTION:reprendre:${pensionId}]]`;
+  /*  ── LE MARQUEUR NE PORTE PLUS D'IDENTIFIANT (18 décembre) ───────
+
+      `[[WM-ACTION:reprendre:<uuid>]]` ÉTAIT REFUSÉ PAR L'ANALYSEUR.
+      `actionDe` n'accepte « reprendre » que nu : avec un argument elle
+      rend `null`, et un message sans action n'est pas traité du tout.
+      La reprise ne pouvait donc PAS fonctionner, et personne ne l'avait
+      vu parce qu'il n'y a rien à voir — pas d'erreur, pas de refus, le
+      Maître du Jeu ne passe simplement jamais.
+
+      Mesuré, pas relu : `actionDe` sur le message que le bouton écrit
+      rend `null`.
+
+      L'IDENTIFIANT NE MANQUE À PERSONNE : le serveur retrouve le séjour
+      par le sujet et le lecteur. Il reste dans le marqueur décoratif,
+      qui sert à dessiner.  */
+  const marqueur = repris === null
+    ? ""
+    : `\n${marqueurDeLaReprise([{ id: pensionId, ...repris }])}`;
+  return `Je souhaite reprendre ${nom}.\n\n[[WM-ACTION:reprendre]]${marqueur}`;
 }
 
 /*  ── `etatDuSejour` A ÉTÉ RETIRÉ LE 18 DÉCEMBRE ─────────────────────

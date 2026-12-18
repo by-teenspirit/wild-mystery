@@ -14,7 +14,10 @@ import {
   poserLaSuivante,
   poserLeSommaire,
 } from "../src/adaptateurs/navigateur/module-annexes.ts";
-import { dessinerLesDepots } from "../src/adaptateurs/navigateur/module-depot.ts";
+import {
+  dessinerLesDepots,
+  dessinerLesReprises,
+} from "../src/adaptateurs/navigateur/module-depot.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
@@ -222,15 +225,26 @@ g.wmPoserLaPlancheDePension = (brut: any, connecte: boolean): void => {
     attend un `<span class="wm-marqueur" hidden>` et pas un nœud de
     texte. Un harnais qui lui donnerait le marqueur en clair mesurerait
     un chemin que personne n'emprunte. */
-g.wmDessinerLesDepots = (): number => {
+g.wmDessinerLesDepots = (): number => dessinerLesDepots(dependancesDePension());
+
+/*  L'ENCART D'UN MESSAGE DE REPRISE : mêmes dépendances, même dessin,
+    autre marqueur. Si les deux divergeaient un jour, le harnais le
+    dirait, parce qu'il les mesure côte à côte. */
+g.wmDessinerLesReprises = (): number => dessinerLesReprises(dependancesDePension());
+
+function dependancesDePension(): {
+  doc: Document;
+  nomDEspece: (id: number) => string | null;
+  spriteDe: (id: number) => string;
+} {
   masquerLesMarqueurs(document);
   const noms: Record<number, string> = { 359: "Absol", 408: "Kranidos" };
-  return dessinerLesDepots({
+  return {
     doc: document,
     nomDEspece: (id: number) => noms[id] ?? null,
     spriteDe: (id: number) => `/sprites/${id}.png`,
-  });
-};
+  };
+}
 
 // deno-lint-ignore no-explicit-any
 g.wmRemplirLaReponse = (fossiles: any): boolean =>

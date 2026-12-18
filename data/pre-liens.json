@@ -1,0 +1,37 @@
+{
+  "_": "Les pré-liens de t1009, relevés sur le forum le 18 décembre 2026, au caractère près (coquilles comprises). On corrige sur le forum, puis ici.",
+  "intro": [
+    "Sur Wild Mystery, vous avez la possibilité d'interpréter un Champion d'Arène ou de Colosseum, un personnage issu de la franchise Pokémon, ou bien entendu, un personnage entièrement inventé. Nous avons également imaginé quelques pré-liens directement liés à l'intrigue générale du forum, afin de vous proposer de nouvelles pistes pour faire évoluer vos personnages et prendre part aux événements qui agitent Rhode.",
+    "Ces pré-liens constituent avant tout des lignes directrices que vous êtes libres de vous approprier. Nous vous demandons simplement de prévenir le staff lorsque vous souhaitez en interpréter un, afin que nous puissions l'indiquer comme joué et vous ajouter à la liste des personnages concernés. Cela permettra aux autres membres de découvrir les liens déjà pris et, pourquoi pas, de faire évoluer leurs propres personnages autour de cette intrigue… et du vôtre !"
+  ],
+  "intrigues": [
+    {
+      "titre": "Les Meurtres du Canyon",
+      "histoire": [
+        "Tout a commencé en 2021, avec la découverte d'un squelette dans le désert de Rhode. Un meurtre qui pourtant n'a jamais été élucidé, si ce n'est le nom de la victime : Myrin Valrieth. Un homme qu'on aurait pu qualifier de quelconque, travaillant à la Tour Titanite, jusqu'à ce qu'il ne disparaisse du jour au lendemain. Le corps, retrouvé quelques semaines après, n'était pas compatible avec une mort accidentelle. Si les enquêteurs ont travaillé sans relâche, les preuves avaient été impeccablement effacées, conduisant à un classement sans suite au plus grand dam des proches de Myrin.",
+        "Si ça n'avait été que ce meurtre-là, probablement que la région aurait pu s'en remettre. Mais dans les années qui ont suivi, d'autres disparitions eurent lieu au sein du Canyon Leckro : dresseurs aguerris, promeneurs, curieux… Certains corps furent retrouvés, mais d'autres malheureusement jamais, et le Canyon garde à ce jour une réputation plutôt morbide. Aujourd'hui encore, certains habitants refusent de laisser cette affaire tomber dans l'oubli. Proches des victimes, enquêteurs, journalistes ou simples témoins : les Meurtres du Canyon ont laissé derrière eux bien des histoires inachevées."
+      ],
+      "roles": [
+        ["Journalistes", "F/M - ENTRE 25 ET 60 ANS", "Journalistes, chroniqueurs ou reporters, ils ont suivi les affaires du Canyon Leckro de près, parfois pendant plusieurs années. Certains cherchent encore à comprendre ce qui s'est réellement passé, tandis que d'autres se sont tellement investis dans ces affaires que cela en est devenu trop lourd à porter, détruisant leur vie privée."],
+        ["Enquêteurs", "F/M - ENTRE 30 ET 60 ANS", "Policiers, détectives ou anciens membres des forces de l'ordre, ils ont participé aux investigations autour des disparitions et des meurtres du Canyon. Pour certains, le classement sans suite reste un échec difficile à accepter, les poussant alors soit à quitter les forces de l'ordre, soit leur famille, incapable de rester auprès de leurs proches."],
+        ["Proches des victimes", "F/M - ÂGE LIBRE", "Famille, amis ou connaissances des personnes disparues ou retrouvées mortes dans le Canyon Leckro, ils ont tous été touchés par ces événements. Certains cherchent encore des réponses, tandis que d'autres tentent simplement de faire leur deuil."],
+        ["Témoins et habitués du Canyon", "F/M - ÂGE LIBRE", "Ils vivent à proximité du Canyon Leckro, le fréquentent régulièrement ou ont été témoins de certains événements. Une disparition, une découverte macabre ou une rencontre inquiétante : chacun a peut-être une histoire à raconter."],
+        ["Clan de la nuit", "F/M - ENTRE 21 ET 50 ANS", "Certains soupçonnent le Clan de la Nuit d'avoir un lien avec les meurtres et se méfient de ses membres, tandis que d'autres appartiennent au mouvement et se montrent particulièrement fascinés par ces affaires. Une curiosité parfois mal interprétée, qui pourrait bien attirer l'attention et éveiller quelques soupçons."]
+      ]
+    },
+    {
+      "titre": "La découverte du Laboratoire Secret",
+      "histoire": [
+        "Tout a commencé en juin 2026, lors d'une expédition sur la tristement célèbre Île Ténébra. Deux rangers y ont découvert une porte souterraine dissimulée, donnant accès aux vestiges d'un laboratoire qui semblait avoir été abandonné depuis quelques mois. À l'intérieur, des dizaines de Pokémon, dont certains encore inconnus dans la région, se sont échappés à l'ouverture des cages, non sans avoir blessé leurs sauveteurs dans la mêlée.",
+        "Cette découverte n'a pas tardé à bouleverser le quotidien des habitants. Face aux risques que pouvait représenter la présence de ces Pokémon potentiellement Obscurs et craignant un possible retour du Groupe Ombre, le Président Michael a décidé de renforcer les mesures de sécurité et d'encadrer davantage les dresseurs. Il a alors placé en quarantaine la quasi-totalité des Pokémon domestiqués, n'autorisant chaque dresseur à conserver qu'un seul Pokémon à ses côtés, après vérification de son statut non-Obscur. Cette décision fut loin de faire l'unanimité. Certains y voient une précaution nécessaire, quand d'autres dénoncent une nouvelle atteinte à leurs libertés. Et vous, comment votre dresseur a-t-il été affecté par ces événements ?"
+      ],
+      "roles": [
+        ["Couple de Rangers", "ÂGE ET GENRE LIBRE", "Ils sont ceux qui ont découvert le laboratoire secret de l'Île Ténébra et permis la libération des Pokémon qui y étaient retenus. Blessés lors de la mêlée, cette expédition a profondément marqué leur quotidien et pourrait bien avoir changé leur vision de leur métier."],
+        ["Victimes de Pokémon", "ÂGE ET GENRE LIBRE", "Attaqués par l'un des Pokémon libérés du laboratoire ou par un Pokémon sauvage particulièrement virulent, ils ont fait les frais des récents événements de Rhode. Certains en gardent des séquelles, d'autres une méfiance qu'ils auront bien du mal à oublier."],
+        ["Curieux et scientifiques", "ÂGE ET GENRE LIBRE", "Depuis la découverte du laboratoire, les questions ne manquent pas et certains habitants comptent bien obtenir des réponses. Passionnés, scientifiques, chercheurs amateurs ou simples curieux, ils s'intéressent de près aux Pokémon découverts sur l'Île Ténébra et aux expériences qui auraient pu y être menées, bien que l'accès au laboratoire secret leur est en général refusé.."],
+        ["Opposants aux restrictions", "ÂGE ET GENRE LIBRE", "La mise en quarantaine des Pokémon domestiqués et les nouvelles restrictions imposées par Michael sont loin de faire l'unanimité. Directement concernés ou simplement opposés à ces décisions, ils n'entendent pas laisser le Président décider seul de l'avenir des dresseurs de Rhode."],
+        ["Défenseur des Pokémon", "ÂGE ET GENRE LIBRE", "Pour eux, les Pokémon ne devraient pas avoir à subir les conséquences des expériences menées sur l'Île Ténébra. Sensibles à leur sort, ils souhaitent avant tout protéger les créatures libérées ainsi que celles mises en quarantaine et défendre leur liberté, quitte à s'opposer aux décisions prises au nom de la sécurité de tous."]
+      ]
+    }
+  ]
+}

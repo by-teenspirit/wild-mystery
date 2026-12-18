@@ -142,9 +142,18 @@
 /*  `:not(.spoiler):not(.hidecode)` — LES QUATRE PARTAGENT `.codebox`.
     Sans ce filtre, le spoiler et le caché héritent de la police
     mono et du fond du code, et leur texte courant devient illisible. */
+/*  ── LA HAUTEUR EST SUR LE `code`, PAS SUR LE `dd` (18 décembre) ──
+
+    « améliore l'interlignage et la hauteur du bloc "code". Il doit
+    avoir une hauteur max et un déroulement overflow auto. »
+
+    C'ÉTAIT DÉJÀ ÉCRIT ICI, ET ÇA NE SERVAIT À RIEN. Mesuré sur t1001 :
+    le `dd` plafonnait bien à 420 px, mais c'est le `code` à
+    l'intérieur qui porte le texte, et lui n'avait pas de plafond. Le
+    `dd` se contentait donc de la hauteur de son enfant.
+
+    Le plafond descend sur le `code`, et le `dd` le laisse passer. */
 #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
-  overflow: auto;
-  max-height: 420px;
   padding: 0;
   /*  `surface` ET PAS `page` : en thème clair, `--wm-fond-page` vaut
       #eecfb5 — plus SOMBRE que la carte, pas plus clair. Le bloc de
@@ -163,7 +172,27 @@
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-normal, 1.65);
   tab-size: 2;
-  white-space: pre;
+  /*  ── `pre-wrap`, PAS `pre` ───────────────────────────────────────
+
+      Un bloc de code ne plie pas, dit la règle. Sauf que Forumactif
+      MANGE LES RETOURS À LA LIGNE du code collé : mesuré sur t1001,
+      la fiche de personnage arrive en UNE SEULE LIGNE de 34 627 px
+      pour une boîte de 780. En `pre`, c'est un ruban qui défile sur
+      quarante-quatre écrans, et la hauteur max ne mord jamais —
+      il n'y a qu'une ligne à plafonner.
+
+      `pre-wrap` garde l'indentation là où il en reste et replie le
+      reste dans la boîte. `anywhere` parce qu'une ligne de HTML sans
+      espace — une longue URL, un attribut `style` — ne casserait
+      nulle part autrement et redéborderait à droite.
+
+      Le même bloc, après : 935 px de haut, plafonné à 420, qui
+      défile verticalement et plus du tout horizontalement. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 420px;
 }
 
 /*  ── « TOUT SÉLECTIONNER » DEVIENT UN BOUTON ─────────────────────
@@ -275,11 +304,11 @@
 
 /* ── 6 · À L'ÉTROIT ───────────────────────────────────────────────── */
 
-/*  LE CODE NE PLIE PAS — c'est tout l'intérêt d'un bloc de code — donc
-    il défile. Mais il ne doit pas élargir la page pour autant : la
-    boîte garde sa largeur, et le débordement reste à l'intérieur. */
+/*  SUR UN TÉLÉPHONE, 420 px DE CODE PRENNENT TOUT L'ÉCRAN. Le plafond
+    descend à 300, et la boîte garde sa largeur : le repli se fait à
+    l'intérieur, jamais en élargissant la page. */
 @media (max-width: 640px) {
-  #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
+  #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
     max-height: 300px;
   }
 

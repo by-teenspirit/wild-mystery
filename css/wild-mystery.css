@@ -30815,8 +30815,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .postbody .content .wm-depot {
   margin: var(--wm-espace-12, 12px) 0 0;
   padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-md, 8px);
 }
 
@@ -30831,9 +30831,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .postbody .content .wm-depot__liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-8, 8px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -30842,32 +30839,46 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .postbody .content .wm-depot__un {
   display: flex;
   align-items: center;
-  gap: var(--wm-espace-12, 12px);
-  margin: 0;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-6, 6px) 0;
 }
 
-#modernbb .postbody .content .wm-depot__ecrin {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  height: 60px;
-  background: var(--wm-fond-ecrin, #e3c9b4);
-  border-radius: var(--wm-rayon-lg, 10px);
+#modernbb .postbody .content .wm-depot__un + .wm-depot__un {
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
 }
 
-#modernbb .postbody .content .wm-depot__ecrin img {
-  width: 44px;
-  height: 44px;
+#modernbb .postbody .content .wm-depot__sprite {
+  width: 36px;
+  height: 36px;
+  flex: none;
   object-fit: scale-down;
 }
 
-#modernbb .postbody .content .wm-depot__dit {
-  min-width: 0;
-  font-size: var(--wm-taille-normal, 13.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
-  color: var(--wm-texte-corps, #4e3b30);
+#modernbb .postbody .content .wm-depot__nom {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .postbody .content .wm-depot__pastille {
+  padding: 1px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+#modernbb .postbody .content .wm-depot__apres {
+  margin-left: auto;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: right;
 }
 
 #modernbb .wm-pension__tete {
@@ -31460,8 +31471,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
-  overflow: auto;
-  max-height: 420px;
   padding: 0;
   background: var(--wm-fond-surface, #fffbf7);
 }
@@ -31474,7 +31483,11 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-normal, 1.65);
   tab-size: 2;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: 420px;
 }
 
 #modernbb .content dl.codebox > dt .selectCode {
@@ -31549,7 +31562,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 @media (max-width: 640px) {
-  #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
+  #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
     max-height: 300px;
   }
 

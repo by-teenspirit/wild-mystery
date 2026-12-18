@@ -39,7 +39,11 @@
 //  masquage-là sait désormais traiter les nœuds de texte entre `<br>`.
 // ════════════════════════════════════════════════════════════════════
 
-import { type DepotDemande, lireLesDepots } from "../../domaine/depot-en-pension.ts";
+import {
+  type DepotDemande,
+  lireLaReprise,
+  lireLesDepots,
+} from "../../domaine/depot-en-pension.ts";
 
 /** Le corps d'un message, tel que ModernBB le rend. */
 const CORPS = ".postbody .content";
@@ -75,74 +79,63 @@ function nomEtEspece(
   return { nom: espece ?? "Pokémon", espece: null };
 }
 
-/** Le rang d'identité : niveau, sexe, espèce.
+/** La ligne d'un dépôt : vignette, nom, niveau, sexe.
  *
- *  ── SON ORDRE, PAS CELUI DU LABORATOIRE ─────────────────────────────
+ *  ── UNE LIGNE PAR POKÉMON, PAS UNE CARTE (18 décembre) ──────────────
  *
- *  « nom en avant, niveau actuel, sexe, surnom si y'en a un ». Le
- *  laboratoire met le sexe avant le niveau ; ici c'est l'inverse, parce
- *  que c'est ce qu'elle a demandé. Les classes restent les siennes —
- *  c'est le dessin qu'on partage, pas l'ordre des mots.
+ *  « Une ligne par pokémon, (C) c'est très bien. Par contre un contour
+ *  avec un fond sable foncé. »
  *
- *  LE SEXE N'EST PAS INVENTÉ. `inconnu`, ou rien du tout dans un vieux
- *  marqueur, ne donne PAS « ♂ » : il ne donne rien. Dire le mauvais
- *  sexe d'un personnage est pire que ne rien dire. */
-function identite(doc: Document, d: DepotDemande, espece: string | null): HTMLElement {
-  const p = el(doc, "p", "wm-labo__identite");
-  const bouts: HTMLElement[] = [];
+ *  La version d'avant posait un bloc par Pokémon, avec une vignette de
+ *  72 px et deux rangs de texte — la carte du laboratoire. Dans un
+ *  message qui en annonce deux, ça faisait deux pavés sous trois lignes
+ *  de prose, et un cadre dans un cadre.
+ *
+ *  LA LIGNE EST CELLE DE LA LISTE DES PENSIONNAIRES, en haut du même
+ *  sujet : même sprite de 36, même pastille, même filet entre deux.
+ *  Deux endroits qui parlent des mêmes Pokémon finissent par se
+ *  ressembler, ou l'un des deux a tort. */
+function ligneDuDepot(
+  doc: Document,
+  d: DepotDemande,
+  { nomDEspece, spriteDe }: Omit<Dependances, "doc">,
+): HTMLElement {
+  const li = el(doc, "li", "wm-depot__un");
+  const adresse = d.especeId === null ? null : spriteDe(d.especeId);
+  const { nom, espece } = nomEtEspece(d, nomDEspece);
+
+  if (adresse !== null) {
+    const img = doc.createElement("img");
+    img.className = "wm-depot__sprite";
+    img.src = adresse;
+    //  L'ALT EST VIDE : le nom est écrit juste à côté.
+    img.alt = "";
+    img.loading = "lazy";
+    img.width = 36;
+    img.height = 36;
+    li.append(img);
+  }
+
+  li.append(el(doc, "b", "wm-depot__nom", nom));
 
   if (d.niveau !== null) {
-    bouts.push(el(doc, "span", "wm-labo__niveau", `Niv. ${d.niveau}`));
+    li.append(el(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
   }
+  //  LE SEXE N'EST PAS INVENTÉ : `inconnu`, ou rien dans un vieux
+  //  marqueur, ne donne pas « ♂ ».
   if (d.sexe === "m" || d.sexe === "f") {
     const s = el(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "♀" : "♂");
     s.setAttribute("data-wm-sexe", d.sexe);
     s.setAttribute("role", "img");
     s.setAttribute("aria-label", d.sexe === "f" ? "Femelle" : "Mâle");
-    bouts.push(s);
+    li.append(s);
   }
+  //  L'ESPÈCE PART À DROITE, et seulement sous un surnom : sans
+  //  surnom, le nom EST l'espèce.
   if (espece !== null) {
-    bouts.push(el(doc, "span", "wm-labo__espece", espece));
+    li.append(el(doc, "span", "wm-depot__apres", espece));
   }
-
-  for (const [i, b] of bouts.entries()) {
-    if (i > 0) p.append(doc.createTextNode(" "));
-    p.append(b);
-  }
-  return p;
-}
-
-/** Le bloc d'un dépôt : le sprite à gauche, la carte à droite. */
-function blocDuDepot(
-  doc: Document,
-  d: DepotDemande,
-  { nomDEspece, spriteDe }: Omit<Dependances, "doc">,
-): HTMLElement {
-  const bloc = el(doc, "div", "wm-labo__reveil");
-  const adresse = d.especeId === null ? null : spriteDe(d.especeId);
-  const { nom, espece } = nomEtEspece(d, nomDEspece);
-
-  if (adresse !== null) {
-    const vignette = el(doc, "span", "wm-labo__vignette");
-    const img = doc.createElement("img");
-    img.className = "wm-labo__sprite";
-    img.src = adresse;
-    //  L'ALT EST VIDE : le nom est écrit juste à côté, en toutes
-    //  lettres. Le répéter ferait lire deux fois la même chose à un
-    //  lecteur d'écran.
-    img.alt = "";
-    img.loading = "lazy";
-    img.width = 96;
-    img.height = 96;
-    vignette.append(img);
-    bloc.append(vignette);
-  }
-
-  const dit = el(doc, "div", "wm-labo__dit");
-  dit.append(el(doc, "p", "wm-labo__nom", nom));
-  dit.append(identite(doc, d, espece));
-  bloc.append(dit);
-  return bloc;
+  return li;
 }
 
 /** Les légendes de la prose, où qu'elles soient dans le corps.
@@ -190,7 +183,40 @@ function legendes(corps: Element): readonly { hide(): void }[] {
 }
 
 /** Pose l'encart sous chaque message de dépôt, et rend combien. */
-export function dessinerLesDepots({ doc, nomDEspece, spriteDe }: Dependances): number {
+export function dessinerLesDepots(d: Dependances): number {
+  return dessiner(d, {
+    jeton: "[[WM-PENSION:",
+    lire: lireLesDepots,
+    titre: (n) => (n === 1 ? "Dépôt en pension" : `Dépôt en pension · ${n}`),
+  });
+}
+
+/** L'encart du message de reprise.
+ *
+ *  ── IL N'EXISTAIT PAS (18 décembre) ─────────────────────────────────
+ *
+ *  « quand je veux reprendre mon pokémon, le message qui s'affiche
+ *  n'affiche même pas mon pokémon. »
+ *
+ *  Le dépôt avait son encart depuis le matin, la reprise n'avait rien.
+ *  Même dessin, même classes, autre titre : les deux messages d'un même
+ *  séjour doivent se ressembler. */
+export function dessinerLesReprises(d: Dependances): number {
+  return dessiner(d, {
+    jeton: "[[WM-REPRISE:",
+    lire: lireLaReprise,
+    titre: (n) => (n === 1 ? "Reprise de pension" : `Reprise de pension · ${n}`),
+  });
+}
+
+function dessiner(
+  { doc, nomDEspece, spriteDe }: Dependances,
+  quoi: {
+    readonly jeton: string;
+    readonly lire: (texte: string) => { readonly depots: readonly DepotDemande[] } | null;
+    readonly titre: (combien: number) => string;
+  },
+): number {
   let posees = 0;
 
   for (const corps of doc.querySelectorAll(CORPS)) {
@@ -201,12 +227,12 @@ export function dessinerLesDepots({ doc, nomDEspece, spriteDe }: Dependances): n
         lit », leçon du 23 novembre.  */
     const marqueurs = [...corps.querySelectorAll(".wm-marqueur")];
     const porteur = marqueurs
-      .find((m) => (m.textContent ?? "").includes("[[WM-PENSION:"));
+      .find((m) => (m.textContent ?? "").includes(quoi.jeton));
     if (porteur === undefined) continue;
     //  DÉJÀ POSÉ : la relève repasse, le module aussi.
     if (corps.querySelector(".wm-depot") !== null) continue;
 
-    const lu = lireLesDepots(marqueurs.map((m) => m.textContent ?? "").join("\n"));
+    const lu = quoi.lire(marqueurs.map((m) => m.textContent ?? "").join("\n"));
     if (lu === null || lu.depots.length === 0) continue;
 
     const encart = el(doc, "div", "wm-depot");
@@ -214,11 +240,13 @@ export function dessinerLesDepots({ doc, nomDEspece, spriteDe }: Dependances): n
       doc,
       "p",
       "wm-depot__surtitre",
-      lu.depots.length === 1 ? "Dépôt en pension" : `Dépôt en pension · ${lu.depots.length}`,
+      quoi.titre(lu.depots.length),
     ));
+    const liste = el(doc, "ul", "wm-depot__liste");
     for (const d of lu.depots) {
-      encart.append(blocDuDepot(doc, d, { nomDEspece, spriteDe }));
+      liste.append(ligneDuDepot(doc, d, { nomDEspece, spriteDe }));
     }
+    encart.append(liste);
 
     porteur.after(encart);
 
@@ -228,9 +256,46 @@ export function dessinerLesDepots({ doc, nomDEspece, spriteDe }: Dependances): n
         on la garde, quitte à lire le nom deux fois.  */
     if (lu.depots.every((d) => d.niveau !== null)) {
       for (const l of legendes(corps)) l.hide();
+      replierLesSauts(corps);
     }
     posees += 1;
   }
 
   return posees;
+}
+
+/** Replie les sauts de ligne restés en trop après un masquage.
+ *
+ *  ── LE TROU QUE LES LÉGENDES LAISSENT ───────────────────────────────
+ *
+ *  Le message s'écrit « phrase ⏎⏎ légende ⏎ légende ⏎⏎ marqueur ». On
+ *  masque les deux légendes et le `<br>` qui suit chacune — mais les
+ *  deux d'avant et celui d'après restent, et ça fait un blanc de
+ *  quarante pixels entre la phrase et l'encart.
+ *
+ *  ON NE SUPPRIME RIEN : on masque les `<br>` AU-DELÀ DE DEUX dans une
+ *  même suite. Deux sauts, c'est un paragraphe ; au-delà, c'est le
+ *  creux laissé par ce qu'on vient de cacher.
+ *
+ *  LE TEXTE DE LA JOUEUSE N'EST PAS TOUCHÉ : seuls les sauts le sont,
+ *  et seulement ceux qui bordent un masquage — ailleurs dans le
+ *  message, une suite de trois sauts volontaires est... masquée aussi,
+ *  oui, et c'est le compromis. Un message de dépôt n'est pas un RP :
+ *  il fait trois lignes et il est écrit par la planche. */
+function replierLesSauts(corps: Element): void {
+  let suite = 0;
+  for (const n of [...corps.childNodes]) {
+    //  Un nœud masqué ne compte pas : il n'occupe aucune place, donc il
+    //  n'interrompt pas la suite de sauts qui l'entoure.
+    if (n.nodeType === 1 && (n as HTMLElement).hidden) continue;
+    //  Un texte vide non plus — Forumactif en laisse entre les balises.
+    if (n.nodeType === 3 && (n.textContent ?? "").trim() === "") continue;
+
+    if (n.nodeName === "BR") {
+      suite += 1;
+      if (suite > 2) (n as HTMLElement).hidden = true;
+      continue;
+    }
+    suite = 0;
+  }
 }

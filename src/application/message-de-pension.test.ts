@@ -52,7 +52,7 @@ const CHEZ_AULNE = {
 Deno.test("UN DÉPÔT DIT LE RYTHME, LE PLAFOND ET LE TARIF", () => {
   const m = redigerLaPension(ligne("confie", CHEZ_AULNE));
   assertStringIncludes(m, "Pikuchu (Pikachu) est en pension à la pension d'Aulne.");
-  assertStringIncludes(m, "Il est parti au niveau 12.");
+  assertStringIncludes(m, "Niv. 12");
   //  LE RYTHME SANS LE PLAFOND LAISSERAIT CROIRE qu'un séjour de six
   //  mois donne dix-huit niveaux. Les deux vont ensemble.
   assertStringIncludes(m, "Un niveau tous les 10 jours, jusqu'à 10 niveaux.");
@@ -207,22 +207,27 @@ Deno.test("LE PENSIONNAIRE A SON SPRITE DANS UN ÉCRIN", () => {
     ligne("confie", { ...CHEZ_AULNE, especeId: 25 }),
     DEPOT,
   );
-  assertStringIncludes(m, 'class="wm-combat__butin"');
-  assertStringIncludes(m, 'class="wm-combat__ecrin"');
+  assertStringIncludes(m, 'class="wm-depot__liste"');
+  assertStringIncludes(m, 'class="wm-depot__un"');
   assertStringIncludes(m, "assets/sprites-figes/forum/25.png");
-  //  48 COMME L'ÉCRIN DE LA FOUILLE : ModernBB pose `height: auto` sur
-  //  les images d'un message, et sans dimensions la ligne saute quand
-  //  l'image arrive.
-  assertStringIncludes(m, 'width="48"');
+  //  36 COMME DANS LA LISTE DES PENSIONNAIRES : ModernBB pose
+  //  `height: auto` sur les images d'un message, et sans dimensions la
+  //  ligne saute quand l'image arrive.
+  assertStringIncludes(m, 'width="36"');
   assertStringIncludes(m, 'alt=""');
-  //  LE SURTITRE RESTE AU-DESSUS : il nomme l'encadré, pas le Pokémon.
-  //  Dans l'écrin, il se lirait comme une légende de l'image.
-  const iSurtitre = m.indexOf("wm-combat__surtitre");
-  const iButin = m.indexOf("wm-combat__butin");
-  assertEquals(iSurtitre < iButin, true, "le surtitre précède le bandeau");
-  //  ET LE TEXTE EST TOUJOURS LÀ : l'écrin l'entoure, il ne le remplace
-  //  pas.
-  assertStringIncludes(m, "Il est parti au niveau 12.");
+  //  LE MOT « PENSION » N'EST ÉCRIT QU'UNE FOIS : le titre du message.
+  //  Le surtitre de l'encadré le répétait trois lignes plus bas.
+  assertEquals(m.includes("wm-combat__surtitre"), false);
+  assertEquals(m.split("Pension").length - 1, 1, m);
+  //  LA LIGNE VIENT AVANT CE QU'ON EN DIT.
+  assertEquals(
+    m.indexOf("wm-depot__liste") < m.indexOf("wm-combat__titre"),
+    true,
+    "la ligne précède le récit",
+  );
+  //  LE NIVEAU EST SUR LA PASTILLE, ET NULLE PART AILLEURS.
+  assertStringIncludes(m, '<span class="wm-depot__pastille">Niv. 12</span>');
+  assertEquals(m.includes("parti au niveau"), false);
 });
 
 Deno.test("SANS RACINE OU SANS ESPÈCE, PAS D'ÉCRIN VIDE", () => {
@@ -239,7 +244,7 @@ Deno.test("SANS RACINE OU SANS ESPÈCE, PAS D'ÉCRIN VIDE", () => {
     const m = redigerLaPension(ligne("confie", quoi), racine);
     assertEquals(m.includes("wm-combat__ecrin"), false);
     assertEquals(m.includes("<img"), false);
-    assertStringIncludes(m, "Il est parti au niveau 12.");
+    assertStringIncludes(m, "Niv. 12");
   }
 });
 

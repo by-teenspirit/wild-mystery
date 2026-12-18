@@ -958,13 +958,13 @@ console.log("── l'encart d'un message de dépôt ──");
       const corps = document.querySelector("#wm-essai-depot .content");
       return {
         encarts: document.querySelectorAll(".wm-depot").length,
-        noms: [...document.querySelectorAll(".wm-depot .wm-labo__nom")]
+        noms: [...document.querySelectorAll(".wm-depot__nom")]
           .map((n) => n.textContent),
-        identites: [...document.querySelectorAll(".wm-depot .wm-labo__identite")]
-          .map((n) => n.textContent.replace(/\s+/g, " ").trim()),
+        pastilles: [...document.querySelectorAll(".wm-depot__pastille")]
+          .map((n) => n.textContent),
         sexes: [...document.querySelectorAll(".wm-depot .wm-labo__sexe")]
           .map((n) => n.getAttribute("data-wm-sexe")),
-        especes: [...document.querySelectorAll(".wm-depot .wm-labo__espece")]
+        especes: [...document.querySelectorAll(".wm-depot__apres")]
           .map((n) => n.textContent),
         sprites: [...document.querySelectorAll(".wm-depot img")].map((i) =>
           i.getAttribute("src")
@@ -988,10 +988,14 @@ console.log("── l'encart d'un message de dépôt ──");
           return lu.replace(/\s+/g, " ").trim();
         })(),
         marqueurs: document.querySelectorAll(".wm-marqueur").length,
-        hauteurVignette: e === null ? 0 : Math.round(
-          document.querySelector(".wm-depot .wm-labo__vignette")
-            ?.getBoundingClientRect().height ?? 0,
+        hauteurSprite: e === null ? 0 : Math.round(
+          document.querySelector(".wm-depot__sprite")?.getBoundingClientRect().height ?? 0,
         ),
+        //  L'ÉCRIN SABLE FONCÉ ET SON CONTOUR : c'est ce qu'elle a
+        //  demandé, donc c'est ce qu'on mesure — la couleur calculée,
+        //  pas la présence d'une classe.
+        fond: e === null ? "" : getComputedStyle(e).backgroundColor,
+        contour: e === null ? "" : getComputedStyle(e).borderTopWidth,
       };
     });
 
@@ -1034,9 +1038,14 @@ console.log("── l'encart d'un message de dépôt ──");
     JSON.stringify(vu.noms),
   );
   dire(
-    "LE NIVEAU ET LE SEXE SUIVENT, DANS CET ORDRE",
-    vu.identites[0] === "Niv. 20 ♀" && vu.identites[1].startsWith("Niv. 5 ♂"),
-    JSON.stringify(vu.identites),
+    "LE NIVEAU EST UNE PASTILLE SUR LA LIGNE",
+    JSON.stringify(vu.pastilles) === JSON.stringify(["Niv. 20", "Niv. 5"]),
+    JSON.stringify(vu.pastilles),
+  );
+  dire(
+    "LE SEXE SUIT, ET IL N'EST PAS INVENTÉ",
+    JSON.stringify(vu.sexes) === JSON.stringify(["f", "m"]),
+    JSON.stringify(vu.sexes),
   );
   dire(
     "L'ESPÈCE N'APPARAÎT QUE SOUS UN SURNOM",
@@ -1052,15 +1061,17 @@ console.log("── l'encart d'un message de dépôt ──");
     vu.reste === "Je souhaite déposer 2 pokémons en pension :",
     `reste : « ${vu.reste} »`,
   );
-  /*  72 PX, PAS 96 : l'attribut `height` du sprite dit 96, et le CSS du
-      laboratoire le ramène à 72. C'est voulu — c'est LE MÊME dessin que
-      la carte du fossile, et c'était tout l'intérêt de reprendre ses
-      classes. Ce qui compte, c'est qu'elle ait une hauteur : une
-      vignette à 0 est un cadre autour de rien.  */
   dire(
-    "LA VIGNETTE A LA TAILLE DU LABORATOIRE",
-    vu.hauteurVignette === 72,
-    `${vu.hauteurVignette} px`,
+    "LE SPRITE FAIT 36, COMME DANS LA LISTE DES PENSIONNAIRES",
+    vu.hauteurSprite === 36,
+    `${vu.hauteurSprite} px`,
+  );
+  /*  « Par contre un contour avec un fond sable foncé » — 18 décembre.
+      `--wm-fond-ecrin` vaut #e3c9b4, soit rgb(227, 201, 180).  */
+  dire(
+    "L'ENCART A SON ÉCRIN SABLE FONCÉ ET SON CONTOUR",
+    vu.fond === "rgb(227, 201, 180)" && vu.contour === "1px",
+    `${vu.fond} · contour ${vu.contour}`,
   );
 
   //  DEUX PASSAGES NE POSENT PAS DEUX ENCARTS — défaut du 23 novembre
@@ -1103,11 +1114,14 @@ console.log("── l'encart d'un message de dépôt ──");
     ancien.encarts === 1 && ancien.reste.includes("Absol, niveau 20."),
     `reste : « ${ancien.reste} »`,
   );
+  /*  AUCUNE PASTILLE, PAS UNE PASTILLE VIDE. La version en carte
+      posait un rang d'identité même sans rien à y mettre, et laissait
+      deux paragraphes blancs sous les noms. La ligne n'ajoute
+      l'élément que s'il a quelque chose à dire.  */
   dire(
-    "ET LA CARTE NE DIT NI NIVEAU NI SEXE QU'ELLE N'A PAS",
-    JSON.stringify(ancien.identites) === JSON.stringify(["", ""]) &&
-      ancien.sexes.length === 0,
-    JSON.stringify(ancien.identites),
+    "SANS NIVEAU NI SEXE, LA LIGNE N'AJOUTE RIEN DE VIDE",
+    ancien.pastilles.length === 0 && ancien.sexes.length === 0,
+    JSON.stringify(ancien.pastilles),
   );
 
   //  UN MARQUEUR SANS ESPÈCE : pas de vignette vide. Un cadre autour de
@@ -1116,7 +1130,7 @@ console.log("── l'encart d'un message de dépôt ──");
   const vieux = await lire();
   dire(
     "UN MARQUEUR SANS ESPÈCE DONNE UN ENCART SANS VIGNETTE VIDE",
-    vieux.encarts === 1 && vieux.sprites.length === 0 && vieux.hauteurVignette === 0,
+    vieux.encarts === 1 && vieux.sprites.length === 0 && vieux.hauteurSprite === 0,
     JSON.stringify(vieux.sprites),
   );
   dire(
@@ -1132,8 +1146,8 @@ console.log("── l'encart d'un message de dépôt ──");
   const sansSexe = await lire();
   dire(
     "UN SEXE INCONNU NE DEVIENT PAS UN SIGNE",
-    sansSexe.sexes.length === 0 && sansSexe.identites[0] === "Niv. 20",
-    `${JSON.stringify(sansSexe.sexes)} · ${JSON.stringify(sansSexe.identites)}`,
+    sansSexe.sexes.length === 0 && sansSexe.pastilles[0] === "Niv. 20",
+    `${JSON.stringify(sansSexe.sexes)} · ${JSON.stringify(sansSexe.pastilles)}`,
   );
 
   /*  UN SURNOM EST ÉCRIT PAR UN JOUEUR, donc il peut porter du HTML.
@@ -1153,7 +1167,7 @@ console.log("── l'encart d'un message de dépôt ──");
       CE QUI SE MESURE, C'EST LE DOM : combien de balises `<img>` (une
       seule, le sprite), et si un élément porte vraiment l'attribut.  */
   const injecte = await p.evaluate(() => ({
-    nom: document.querySelector("#wm-essai-depot .wm-labo__nom")?.textContent ?? "",
+    nom: document.querySelector("#wm-essai-depot .wm-depot__nom")?.textContent ?? "",
     images: document.querySelectorAll("#wm-essai-depot .wm-depot img").length,
     onerror: [...document.querySelectorAll("#wm-essai-depot .wm-depot *")]
       .some((n) => n.hasAttribute("onerror")),
@@ -1338,6 +1352,82 @@ console.log("── la section « Rendez-moi mon Pokémon » ──");
 }
 
 console.log("");
+/*  ══ L'ENCART DE LA REPRISE ══════════════════════════════════════════
+
+    « quand je veux reprendre mon pokémon, le message qui s'affiche
+    n'affiche même pas mon pokémon » — 18 décembre. Il n'existait pas :
+    le dépôt avait le sien depuis le matin, la reprise n'avait rien.
+
+    ON MESURE LES DEUX CÔTE À CÔTE, parce que la faute de la journée a
+    été de ne changer qu'un seul des deux messages d'un même séjour. */
+console.log("── l'encart d'un message de reprise ──");
+
+const REPRIS = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+await p.evaluate((a) => {
+  const d = document.createElement("div");
+  d.id = "wm-essai-reprise";
+  d.className = "post postbody";
+  d.innerHTML = '<div class="content">Je souhaite reprendre Lilia.<br><br>' +
+    "[[WM-ACTION:reprendre]]<br>[[WM-REPRISE:" + a + "@359:5::Lilia]]</div>";
+  document.body.append(d);
+}, REPRIS);
+
+const posesDeReprise = await p.evaluate(() => globalThis.wmDessinerLesReprises());
+dire("UN ENCART DE REPRISE EST POSÉ", posesDeReprise === 1, `posés : ${posesDeReprise}`);
+
+const vuReprise = await p.evaluate(() => {
+  const e = document.querySelector("#wm-essai-reprise .wm-depot");
+  return {
+    surtitre: e?.querySelector(".wm-depot__surtitre")?.textContent ?? "",
+    nom: e?.querySelector(".wm-depot__nom")?.textContent ?? "",
+    pastille: e?.querySelector(".wm-depot__pastille")?.textContent ?? "",
+    espece: e?.querySelector(".wm-depot__apres")?.textContent ?? "",
+    sexes: e === null ? -1 : e.querySelectorAll(".wm-labo__sexe").length,
+    fond: e === null ? "" : getComputedStyle(e).backgroundColor,
+    /*  `innerText` ET PAS `textContent` : le second lit aussi ce qui
+        est masqué, et il voyait donc toujours les marqueurs. Première
+        version de cet essai, et c'est exactement la faute déjà faite
+        le matin sur l'encart du dépôt. On mesure ce que la joueuse
+        voit, et on vérifie à part que les marqueurs RESTENT. */
+    vuParLaJoueuse: document.querySelector("#wm-essai-reprise .content").innerText,
+    marqueursGardes: document.querySelectorAll(
+      "#wm-essai-reprise .wm-marqueur",
+    ).length,
+  };
+});
+
+dire(
+  "IL DIT « REPRISE », PAS « DÉPÔT »",
+  vuReprise.surtitre === "Reprise de pension",
+  vuReprise.surtitre,
+);
+dire(
+  "LE POKÉMON Y EST, AVEC SON NIVEAU",
+  vuReprise.nom === "Lilia" && vuReprise.pastille === "Niv. 5",
+  `${vuReprise.nom} · ${vuReprise.pastille}`,
+);
+dire("L'ESPÈCE SUIT, À DROITE", vuReprise.espece === "Absol", vuReprise.espece);
+/*  `ma_pension` NE REND PAS LE SEXE d'un séjour : le marqueur part avec
+    la place vide, et la ligne ne doit rien inventer pour la combler. */
+dire("AUCUN SEXE INVENTÉ", vuReprise.sexes === 0, `${vuReprise.sexes} marque(s)`);
+dire(
+  "MÊME ÉCRIN SABLE FONCÉ QUE LE DÉPÔT",
+  vuReprise.fond === "rgb(227, 201, 180)",
+  vuReprise.fond,
+);
+dire(
+  "AUCUN MARQUEUR N'EST LU PAR LA JOUEUSE",
+  !vuReprise.vuParLaJoueuse.includes("[[WM-"),
+  JSON.stringify(vuReprise.vuParLaJoueuse),
+);
+/*  ILS RESTENT DANS LA PAGE : « un module qui consomme le DOM casse
+    celui qui le lit ». Les deux, action et décor.  */
+dire(
+  "MAIS LES DEUX SONT TOUJOURS LÀ, MASQUÉS",
+  vuReprise.marqueursGardes === 2,
+  `${vuReprise.marqueursGardes} marqueur(s)`,
+);
+
 console.log("── sans laissez-passer ──");
 {
   await p.evaluate(() => globalThis.wmPoserLaPlancheDePension(null, false));

@@ -98,7 +98,10 @@ import {
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { Bourse } from "../src/navigateur/boutique.ts";
 import { dessinerLesCommandes } from "../src/adaptateurs/navigateur/module-commandes.ts";
-import { dessinerLesDepots } from "../src/adaptateurs/navigateur/module-depot.ts";
+import {
+  dessinerLesDepots,
+  dessinerLesReprises,
+} from "../src/adaptateurs/navigateur/module-depot.ts";
 
 /** LA BOURSE DU JOUEUR, partagée par les deux rayons.
  *
@@ -1316,11 +1319,13 @@ async function poserLaPension(): Promise<void> {
   //  dans des endroits différents du sujet. Posé là parce que c'est
   //  ici qu'on a les noms d'espèces et le composeur de sprites — les
   //  relire ailleurs ferait deux chargements du même fichier.
-  dessinerLesDepots({
+  const dependances = {
     doc: document,
     nomDEspece,
-    spriteDe: (especeId) => decor.spriteDEspece(especeId),
-  });
+    spriteDe: (especeId: number) => decor.spriteDEspece(especeId),
+  };
+  dessinerLesDepots(dependances);
+  dessinerLesReprises(dependances);
 }
 
 /** Dit pourquoi le message de dépôt n'a pas pu être écrit.
@@ -1409,7 +1414,14 @@ async function texteDeLaReprise(
   //  planche. Sans ni l'un ni l'autre, « ton Pokémon » vaut mieux
   //  qu'un identifiant dans une phrase.
   const nom = s.surnom ?? noms.get(s.especeId) ?? "ton Pokémon";
-  return messageDeReprendre(s.pensionId, nom);
+  //  LE SÉJOUR PORTE DÉJÀ DE QUOI DESSINER : espèce, niveau, surnom. Il
+  //  n'a pas le sexe — `ma_pension` ne le rend pas pour les séjours —
+  //  et on ne l'invente pas : la ligne s'en passe.
+  return messageDeReprendre(s.pensionId, nom, {
+    especeId: s.especeId,
+    niveau: s.niveau,
+    surnom: s.surnom,
+  });
 }
 
 async function texteDesDepots(
