@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""La mise à jour PRD : personnages jouables, champions, pré-liens et
-réservation des faceclaims, en un seul message pour Pub RPG Design.
+"""La mise à jour PRD : personnages jouables, champions et pré-liens, en
+un seul message pour Pub RPG Design.
 
 LE THÈME EST CELUI DE L'ANNEXE DES POKÉMON OBSCURS (`prd-annexe-obscurs.html`),
 au caractère près : « on va partir sur ce thème » (18 décembre). Les
@@ -14,8 +14,6 @@ Les champions portent la photographie de leur arène. Aucune image d'IA
 (PRD les refuse), aucune photo de personne réelle : les faceclaims
 restent des noms.
 
-LE BOTTIN SE REMPLIT À LA MAIN (choix du 18 décembre) :
-`templates/prd-bottin-mode-d-emploi.txt` donne la lettre et la ligne à copier.
 
     python3 outils/prd-personnages.py
 """
@@ -27,7 +25,6 @@ import sys
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, "templates", "prd-personnages.html")
-MODE_D_EMPLOI = os.path.join(RACINE, "templates", "prd-bottin-mode-d-emploi.txt")
 LIMITE = 65535
 
 POKEMON = (
@@ -77,8 +74,6 @@ TYPES = {
     "spectre": ("Spectre", "#6f5999"), "tenebres": ("Ténèbres", "#686169"),
     "vol": ("Vol", "#506a8e"),
 }
-
-A_ECRIRE = "À toi d'écrire"
 
 # LA PHOTO D'UNE ARÈNE, en tête de sa carte : elle déborde le rembourrage
 # de la carte (16 px 18 px) pour toucher ses bords, et garde le haut de
@@ -276,51 +271,6 @@ def pre_liens() -> list[str]:
     return [pli("Les pré-liens", compte, dedans)]
 
 
-LETTRE = ("margin:16px 0 6px;color:#1f5470;font-family:Georgia, 'Times New Roman', Times, "
-          "serif;font-size:17px;font-weight:600;line-height:1.2")
-RESERVATION = ("display:flex;justify-content:space-between;gap:10px;padding:0 0 4px;"
-               "font-size:11px;line-height:1.6")
-
-
-def lettre(l: str) -> str:
-    return b("p", LETTRE, l)
-
-
-def reservation(faceclaim: str, pseudo: str, personnage: str) -> str:
-    return b("div", RESERVATION,
-             f"<span><strong>{e(faceclaim)}</strong> — {e(pseudo)}</span>"
-             f"<span>{e(personnage)}</span>")
-
-
-def faceclaims() -> list[str]:
-    #  OUVERTE AU CHARGEMENT : c'est l'appel du message.
-    return [pli("Réservation des faceclaims", "Le bottin, de A à Z", [bloc([
-        b("p", P1, A_ECRIRE),
-        lettre("A"),
-        reservation("Nom du faceclaim", "pseudo PRD", "personnage visé"),
-    ])], ouvert=True)]
-
-
-MODE = f"""LE BOTTIN DES FACECLAIMS — À REMPLIR À LA MAIN
-
-Dans le message, cherche « Réservation des faceclaims ». Sous ton texte,
-une lettre puis ses réservations, de A à Z. Chaque faceclaim se range à la
-lettre de son premier mot, tel qu'il est écrit.
-
-1. UNE LETTRE — à coller juste avant la première réservation qui commence
-   par elle (remplace A) :
-
-{lettre("A")}
-
-2. UNE RÉSERVATION — à coller sous sa lettre (remplace les trois textes) :
-
-{reservation("Nom du faceclaim", "pseudo PRD", "personnage visé")}
-
-La lettre A et sa ligne d'exemple montrent la forme : remplace-les par ta
-première vraie réservation.
-"""
-
-
 def construire() -> str:
     intro = lire("pre-liens.json")["intro"][0]
     return b("div", FOND, " ".join([
@@ -331,7 +281,6 @@ def construire() -> str:
             *personnages(),
             *champions(),
             *pre_liens(),
-            *faceclaims(),
             b("p", PIED, "Wild Mystery — forum RPG Pokémon"),
         ])),
     ]))
@@ -344,8 +293,6 @@ def main() -> int:
         return 1
     with open(SORTIE, "w", encoding="utf-8") as f:
         f.write(page + "\n")
-    with open(MODE_D_EMPLOI, "w", encoding="utf-8") as f:
-        f.write(MODE)
     print(f"   prd-personnages : {len(page)} caractères, {LIMITE - len(page)} de marge")
     return 0
 

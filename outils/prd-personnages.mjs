@@ -53,7 +53,7 @@ dire(
 //  LE THÈME EST CELUI DES OBSCURS : chaque `style` du message existe tel
 //  quel dans l'annexe, sauf la couleur des cartes et les six ajouts
 //  nommés ici — le texte long d'une carte, la lettre et la ligne du
-//  bottin, la photo d'arène, et les sept styles des pliages.
+//  la photo d'arène, les tags et les styles des pliages.
 const TAG_FORT =
   "display:inline-block;margin:0 4px 8px 0;padding:0 7px;border-radius:9px;background:#fffbf7;color:X;font-size:10px;font-weight:700;text-transform:uppercase";
 const AJOUTS = new Set([
@@ -69,8 +69,6 @@ const AJOUTS = new Set([
   "margin:0;padding:0;border:0;background:none;color:#8b4725;font-family:Georgia, 'Times New Roman', Times, serif;font-size:13px;font-weight:600;line-height:1.3;text-transform:none;letter-spacing:normal;display:inline",
   "display:block;margin:4px 0 0;color:#6e5749;font-family:'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size:10px;font-weight:400;letter-spacing:0.08em;text-transform:uppercase;line-height:1.5",
   "margin:14px 0 0",
-  "margin:16px 0 6px;color:#1f5470;font-family:Georgia, 'Times New Roman', Times, serif;font-size:17px;font-weight:600;line-height:1.2",
-  "display:flex;justify-content:space-between;gap:10px;padding:0 0 4px;font-size:11px;line-height:1.6",
   "display:block;width:calc(100% + 36px);max-width:none;height:110px;object-fit:cover;object-position:top center;margin:-16px -18px 12px;border:0;border-radius:12px 12px 0 0",
 ]);
 const stylesTheme = new Set([...theme.matchAll(/style="([^"]*)"/g)].map((m) => m[1]));
@@ -93,7 +91,7 @@ await p.setContent(
   `<body style="margin:0;background:#1a1210;padding:20px"><div style="width:550px">${message}</div></body>`,
 );
 
-//  AU CHARGEMENT : tout est fermé, sauf la réservation des faceclaims.
+//  AU CHARGEMENT : tout est fermé.
 const plis = await p.evaluate(() =>
   [...document.querySelectorAll("details")].map((d) => ({
     titre: d.querySelector("summary h2, summary h3").textContent,
@@ -104,10 +102,10 @@ const plis = await p.evaluate(() =>
   }))
 );
 console.log("\n── les pliages ──");
-dire("six pliages : quatre sections et deux intrigues", plis.length === 6, `${plis.length}`);
+dire("cinq pliages : trois sections et deux intrigues", plis.length === 5, `${plis.length}`);
 dire(
-  "seule la réservation des faceclaims est ouverte au chargement",
-  plis.filter((x) => x.ouvert).map((x) => x.titre).join() === "Réservation des faceclaims",
+  "tout est fermé au chargement",
+  plis.every((x) => !x.ouvert),
   JSON.stringify(plis.filter((x) => x.ouvert).map((x) => x.titre)),
 );
 dire("fermé, un pliage cache bien son contenu", plis.every((x) => x.cache));
@@ -164,13 +162,12 @@ console.log("\n── le message, rendu ──");
 dire("550 px de large", m.largeur === 550, `${m.largeur}`);
 dire("rien ne dépasse du cadre", m.deborde === 0, `${m.deborde}`);
 dire(
-  "les cinq sections, dans l'ordre",
+  "les sections et les intrigues, dans l'ordre",
   JSON.stringify(m.h2) === JSON.stringify([
     "Les Personnages du jeu",
     "Les Champions d'Arène",
     "Les pré-liens",
     ...preLiens.intrigues.map((i) => i.titre),
-    "Réservation des faceclaims",
   ]),
   JSON.stringify(m.h2),
 );
@@ -207,8 +204,8 @@ dire(
   `pire ${Math.min(...m.contrastes)}`,
 );
 dire(
-  "le bottin est prêt à remplir",
-  /Le bottin|Réservation des faceclaims/.test(m.textes) && m.textes.includes("pseudo PRD"),
+  "plus de bloc de réservation",
+  !/faceclaims|bottin/i.test(m.h2.join()) && !m.textes.includes("pseudo PRD"),
 );
 
 if (Deno.args.includes("--photo")) {
