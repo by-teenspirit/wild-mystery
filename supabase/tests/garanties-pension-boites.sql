@@ -25,7 +25,7 @@
 --  se nettoie à la main, en bas.
 -- ════════════════════════════════════════════════════════════════════
 
-select plan(13);
+select plan(17);
 
 -- ── le décor ────────────────────────────────────────────────────────
 
@@ -220,11 +220,104 @@ select results_eq(
   'et celui qui occupait la case y est toujours'
 );
 
+-- ── 4 · LE PLAFOND DES DÉPÔTS, LU AU MÊME ENDROIT PAR TOUT LE MONDE ─
+--
+--  « Max 2, sachant que si y'en a déjà 1, on peut en déposer qu'un »
+--  — 17 décembre. La planche borne son choix multiple avec ce nombre,
+--  donc il doit SORTIR de la base : il était écrit en dur dans le
+--  déclencheur de la 0002 et dans `confier_un_pokemon`, et le recopier
+--  dans le navigateur en aurait fait un troisième exemplaire.
+--
+--  UNE JOUEUSE À PART POUR CE BLOC. La première a déjà des séjours
+--  ouverts par les contrôles d'au-dessus : compter sur son état ferait
+--  dépendre ce plafond de l'ordre des tests, et une ligne de pension
+--  posée à la main pour arriver à deux casserait les contrôles d'avant
+--  le jour où ils changent.
+insert into joueur (id, forum_user_id, pseudo, groupe, auth_id, courriel, lie_le, pokedollars)
+values ('eeee0126-0000-0000-0000-000000000001', 9386, 'Plafonneuse', 'doux',
+        'eeee0126-0000-0000-0000-0000000000f1', 'plafonneuse@exemple.fr', now(), 5000)
+  on conflict (id) do nothing;
+
+insert into pokemon (id, joueur_id, espece_id, emplacement, position, boite_no, niveau)
+values ('eeee0126-0000-0000-0000-00000000000a',
+        'eeee0126-0000-0000-0000-000000000001', 9380, 'equipe', 1, 1, 11),
+       ('eeee0126-0000-0000-0000-00000000000b',
+        'eeee0126-0000-0000-0000-000000000001', 9380, 'equipe', 2, 1, 12),
+       ('eeee0126-0000-0000-0000-00000000000c',
+        'eeee0126-0000-0000-0000-000000000001', 9380, 'equipe', 3, 1, 13)
+  on conflict (id) do nothing;
+
+select is(
+  pension_depots_max(),
+  2,
+  'le plafond des dépôts vaut deux, et le nombre n''est écrit qu''à cet endroit'
+);
+
+--  LES DEUX PREMIERS PASSENT, LE TROISIÈME EST NOMMÉ. On les confie
+--  par la fonction elle-même, et pas en insérant dans `pension` : ce
+--  qu'on mesure est justement ce qu'elle refuse.
+insert into pension_vu
+select 'plafond_1', confier_un_pokemon(jsonb_build_object(
+  'sujetId', 91028, 'messageId', 910021,
+  'joueurId', 'eeee0126-0000-0000-0000-000000000001',
+  'pokemonId', 'eeee0126-0000-0000-0000-00000000000a'));
+insert into pension_vu
+select 'plafond_2', confier_un_pokemon(jsonb_build_object(
+  'sujetId', 91028, 'messageId', 910022,
+  'joueurId', 'eeee0126-0000-0000-0000-000000000001',
+  'pokemonId', 'eeee0126-0000-0000-0000-00000000000b'));
+insert into pension_vu
+select 'plafond_3', confier_un_pokemon(jsonb_build_object(
+  'sujetId', 91028, 'messageId', 910023,
+  'joueurId', 'eeee0126-0000-0000-0000-000000000001',
+  'pokemonId', 'eeee0126-0000-0000-0000-00000000000c'));
+
+select results_eq(
+  $$ select valeur ->> 'confie' from pension_vu
+      where quoi in ('plafond_1', 'plafond_2') order by quoi $$,
+  $$ values ('true'::text), ('true'::text) $$,
+  'les deux premiers dépôts passent'
+);
+
+select is(
+  (select valeur ->> 'raison' from pension_vu where quoi = 'plafond_3'),
+  'PENSION_PLEINE',
+  'au-delà du plafond, le refus est NOMMÉ — pas une exception du déclencheur'
+);
+
+--  ET LA PLANCHE PEUT LE LIRE. Sans cette clef, le navigateur n'a pas
+--  d'autre choix que de réécrire le 2 chez lui.
+--
+--  LE PLAFOND DES NIVEAUX N'EST PAS CELUI-CI : l'un vaut dix et
+--  l'autre deux. Les confondre ouvrirait la pension à dix Pokémon ou
+--  plafonnerait les séjours à deux niveaux, et les deux passeraient
+--  inaperçus un moment — d'où les deux lus dans le même contrôle.
+--  `false` ET PAS `true` : `true` veut dire « jusqu'à la fin de la
+--  transaction », et ce fichier n'en ouvre aucune — le réglage ne
+--  survivrait donc pas à sa propre instruction. C'est la forme exacte
+--  du `begin;` manquant du 16 décembre, où `set local role` n'avait
+--  aucun effet et laissait les mesures se faire en `postgres`.
+select set_config('request.jwt.claims',
+  '{"sub":"eeee0126-0000-0000-0000-0000000000f1"}', false);
+
+select results_eq(
+  $$ select (ma_pension(jsonb_build_object('sujetId', 91028))) ->> 'depotsMax',
+            (ma_pension(jsonb_build_object('sujetId', 91028))) ->> 'plafond' $$,
+  $$ values ('2'::text, '10'::text) $$,
+  'ma_pension rend depotsMax (2), distinct du plafond des niveaux (10)'
+);
+
+select set_config('request.jwt.claims', null, false);
+
 -- ── le décor s'en va ────────────────────────────────────────────────
-delete from pension where joueur_id = 'eeee0120-0000-0000-0000-000000000001';
-delete from pokemon where joueur_id = 'eeee0120-0000-0000-0000-000000000001';
+select set_config('request.jwt.claims', null, false);
+delete from pension where joueur_id in ('eeee0120-0000-0000-0000-000000000001',
+                                        'eeee0126-0000-0000-0000-000000000001');
+delete from pokemon where joueur_id in ('eeee0120-0000-0000-0000-000000000001',
+                                        'eeee0126-0000-0000-0000-000000000001');
 delete from pension_gerance where id = 'eeee0120-0000-0000-0000-00000000000e';
-delete from joueur where id = 'eeee0120-0000-0000-0000-000000000001';
+delete from joueur where id in ('eeee0120-0000-0000-0000-000000000001',
+                               'eeee0126-0000-0000-0000-000000000001');
 delete from espece where id = 9380;
 
 select * from finish();

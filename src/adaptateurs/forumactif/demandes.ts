@@ -29,6 +29,7 @@ import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
 import { empreinteReclamee } from "../../domaine/reclamation.ts";
 import { marqueurDeReveilPose } from "../../domaine/fossile.ts";
+import { marqueurDeDepotPose } from "../../domaine/depot-en-pension.ts";
 
 /** `[cloture]`, avec ou sans accent, avec ou sans espaces, en n'importe
  *  quelle casse. Un joueur tape ce qu'il tape, et l'éditeur de Forumactif
@@ -166,6 +167,56 @@ export function paniersDeFossiles(
     .sort((a, b) => a.id - b.id)
     .flatMap((m) => {
       const marqueur = marqueurDeReveilPose(m.corps);
+      if (marqueur === null) return [];
+      return [{
+        messageId: m.id,
+        auteurId: m.auteurId,
+        auteurPseudo: m.auteurPseudo,
+        marqueur,
+      }];
+    });
+}
+
+// ── le comptoir de la pension ───────────────────────────────────────
+
+/** Un dépôt en pension, tel qu'un joueur l'a posté.
+ *
+ *  LE MÊME MOULE QUE LE PANIER DE FOSSILES, et pour les mêmes raisons :
+ *  le HTML s'arrête ici, la grammaire se lit dans le domaine, et
+ *  `messageId` est la moitié de la clef qui rend la relecture
+ *  inoffensive. */
+export type DepotEnPensionLu = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  /** Le `[[WM-PENSION:…]]` du message, entier. Cette couche sait OÙ est
+   *  le marqueur, pas ce qu'il veut dire. */
+  readonly marqueur: string;
+};
+
+/**
+ * Les dépôts en pension posés dans une liste de messages.
+ *
+ * L'ORDRE EST CONTRACTUEL, comme pour les paniers : la relève avance
+ * son curseur message par message. Les rendre dans le désordre ferait
+ * avancer le curseur par-dessus un message pas encore traité, et la
+ * demande d'un joueur disparaîtrait sans trace — c'est exactement la
+ * forme de la panne du 17 décembre, où un sujet sauté ressemblait à un
+ * sujet sans rien de neuf.
+ *
+ * UN DÉPÔT PAR MESSAGE AU PLUS, et c'est `marqueurDeDepotPose` qui s'en
+ * charge : la planche écrit UN marqueur, qui porte lui-même plusieurs
+ * identifiants. Deux marqueurs dans un message voudraient dire que
+ * quelqu'un l'a écrit à la main ; le second est ignoré plutôt
+ * qu'interprété.
+ */
+export function depotsEnPension(
+  messages: readonly MessageAvecCorps[],
+): readonly DepotEnPensionLu[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const marqueur = marqueurDeDepotPose(m.corps);
       if (marqueur === null) return [];
       return [{
         messageId: m.id,

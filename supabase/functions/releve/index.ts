@@ -117,7 +117,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-17-c";
+const VERSION = "2026-12-17-d";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -142,7 +142,7 @@ const VERSION = "2026-12-17-c";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "50218a2f675e4290";
+const EMPREINTE = "c63a29be6f29b5ff";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -416,6 +416,15 @@ function assembler(reglages: Reglages): Montage {
     //  6 décembre : la base savait déposer depuis la 0065, et aucune
     //  ligne du dépôt ne l'appelait.
     pensions,
+    //  LE LECTEUR DES DÉPÔTS À PLUSIEURS (17 décembre). C'est le même
+    //  `forumEnLecture` que plus haut : il sait lire un sujet page par
+    //  page depuis le 19 novembre, et `depotsDuSujet` s'appuie dessus.
+    //
+    //  SANS CE PORT, LA PLANCHE ÉCRIRAIT UN MARQUEUR QUE PERSONNE NE
+    //  LIT — un message posté, aucun dépôt, aucun refus, aucune trace.
+    //  C'est la panne du 7 décembre dans sa forme exacte : « aucune
+    //  ligne du dépôt n'appelait confier_un_pokemon ».
+    forumEnLecture,
   );
 
   const parcourir = new ParcourirLesZones(
@@ -510,6 +519,14 @@ function assembler(reglages: Reglages): Montage {
     forumEnEcriture,
     signataire,
     new JournalSupabase(appeler),
+    //  `combien` À SA VALEUR PAR DÉFAUT : il est positionnel, et la
+    //  racine vient après lui. Le sauter aurait fait lire la racine
+    //  comme un nombre.
+    10,
+    //  LA RACINE DU DÉPÔT, pour le sprite du pensionnaire (17
+    //  décembre). Sans elle, le message part sans image — l'état
+    //  d'avant, et pas un écrin vide.
+    reglages.WM_RACINE_DONNEES,
   );
 
   //  LA RAISON D'UN REFUS (0099). La quatrième file, et la même forme

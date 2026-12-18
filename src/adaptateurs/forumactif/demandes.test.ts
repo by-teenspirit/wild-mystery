@@ -17,6 +17,7 @@ import {
   actionsDemandees,
   demandeLaCloture,
   demandesDeCloture,
+  depotsEnPension,
   paniersPoses,
 } from "./demandes.ts";
 
@@ -244,4 +245,55 @@ Deno.test("un panier n'est ni une action ni une clôture", () => {
   assertEquals(paniersPoses(messages).map((l) => l.messageId), [3]);
   assertEquals(actionsDemandees(messages).map((l) => l.messageId), [2]);
   assertEquals(demandesDeCloture(messages).map((d) => d.messageId), [1]);
+});
+
+// ── les dépôts en pension (17 décembre) ─────────────────────────────
+
+Deno.test("depotsEnPension · L'ORDRE EST CELUI DU SUJET, PAS CELUI DE LA LISTE", () => {
+  //  La relève avance son curseur message par message et s'arrête au
+  //  premier qui a eu un incident. Les rendre dans le désordre ferait
+  //  avancer le curseur par-dessus un message pas encore traité, et la
+  //  demande d'un joueur disparaîtrait sans trace — la forme exacte de
+  //  la panne du 17 décembre au matin.
+  const A = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+  const B = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
+  const lus = depotsEnPension([
+    { id: 120, auteurId: 4, auteurPseudo: "Jake", corps: `x [[WM-PENSION:${B}]]` },
+    { id: 90, auteurId: 5, auteurPseudo: "Erin", corps: `y [[WM-PENSION:${A}]]` },
+    { id: 100, auteurId: 6, auteurPseudo: "Xaden", corps: "rien à demander ici" },
+  ]);
+  assertEquals(lus.map((d) => d.messageId), [90, 120]);
+  //  LE MARQUEUR PART ENTIER, et la grammaire se lit dans le domaine :
+  //  cette couche sait OÙ il est, pas ce qu'il veut dire.
+  assertEquals(lus[0].marqueur, `[[WM-PENSION:${A}]]`);
+  assertEquals(lus[0].auteurPseudo, "Erin");
+});
+
+Deno.test("depotsEnPension · UN MESSAGE SANS MARQUEUR N'APPARAÎT PAS", () => {
+  //  La plupart des messages d'un sujet de pension sont des réponses
+  //  de joueurs. Les faire remonter obligerait la couche au-dessus à
+  //  les écarter une seconde fois.
+  assertEquals(
+    depotsEnPension([
+      { id: 1, auteurId: 4, auteurPseudo: "Jake", corps: "bonjour" },
+      { id: 2, auteurId: 4, auteurPseudo: "Jake", corps: "[[WM-ACTION:confier:1]]" },
+    ]),
+    [],
+  );
+});
+
+Deno.test("depotsEnPension · UN SEUL MARQUEUR PAR MESSAGE, LE SECOND EST IGNORÉ", () => {
+  //  La planche écrit UN marqueur, qui porte lui-même plusieurs
+  //  identifiants. Deux marqueurs veulent dire que quelqu'un a écrit le
+  //  message à la main : le second est ignoré plutôt qu'interprété.
+  const A = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+  const B = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
+  const lus = depotsEnPension([{
+    id: 7,
+    auteurId: 4,
+    auteurPseudo: "Jake",
+    corps: `[[WM-PENSION:${A}]] et aussi [[WM-PENSION:${B}]]`,
+  }]);
+  assertEquals(lus.length, 1);
+  assertEquals(lus[0].marqueur, `[[WM-PENSION:${A}]]`);
 });

@@ -170,11 +170,18 @@ export class PensionsSupabase implements Pensions, PensionsEnAttente {
     };
   }
 
+  /** `d` PART TEL QUEL À LA BASE, position ou identifiant.
+   *
+   *  `confier_un_pokemon` lit l'un ou l'autre (0108 pour la position,
+   *  0120 pour l'identifiant) et tranche elle-même. Choisir ici lequel
+   *  envoyer mettrait la règle à deux endroits, et celui-ci partirait
+   *  en ligne séparément de l'autre. */
   async confier(d: {
     readonly sujetId: number;
     readonly messageId: number;
     readonly joueurId: string;
-    readonly position: number;
+    readonly position?: number;
+    readonly pokemonId?: string;
   }): Promise<DepotEnPension> {
     const v = verdict(
       await this.appeler("confier_un_pokemon", d),

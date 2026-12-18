@@ -4129,7 +4129,8 @@ ${MOT_DE_CLOTURE}`;
     sejours: [],
     joursParNiveau: null,
     tarif: null,
-    plafond: null
+    plafond: null,
+    depotsMax: null
   };
   function texteOuNul(x) {
     return typeof x === "string" && x.trim() !== "" ? x : null;
@@ -4188,7 +4189,12 @@ ${MOT_DE_CLOTURE}`;
       sejours,
       joursParNiveau: typeof o.joursParNiveau === "number" ? o.joursParNiveau : null,
       tarif: typeof o.tarif === "number" ? o.tarif : null,
-      plafond: typeof o.plafond === "number" ? o.plafond : null
+      plafond: typeof o.plafond === "number" ? o.plafond : null,
+      //  ABSENT D'UNE BASE PAS ENCORE MIGRÉE, et c'est pour ça que
+      //  `placesRestantes` rend `null` plutôt que zéro dans ce cas : une
+      //  planche qui bloquerait tout parce qu'une clef manque serait pire
+      //  qu'une planche qui laisse la base refuser.
+      depotsMax: typeof o.depotsMax === "number" ? o.depotsMax : null
     };
   }
   function groupesAConfier(liste) {
@@ -4225,11 +4231,22 @@ ${MOT_DE_CLOTURE}`;
   }
   var CONFIER = "wm-confier=";
   var REPRENDRE = "wm-reprendre=";
-  function fragmentDeConfier(pokemonId) {
-    return `#${CONFIER}${pokemonId}`;
+  var SEPARE = ",";
+  function fragmentDesConfies(pokemonIds) {
+    return `#${CONFIER}${pokemonIds.join(SEPARE)}`;
   }
   function fragmentDeReprendre(pensionId) {
     return `#${REPRENDRE}${pensionId}`;
+  }
+  function placesRestantes(p) {
+    if (p.depotsMax === null) return null;
+    return Math.max(0, p.depotsMax - p.sejours.length);
+  }
+  function phraseDesPlaces(p) {
+    const reste = placesRestantes(p);
+    if (reste === null || reste > 0) return null;
+    const n = p.sejours.length;
+    return `Tu as d\xE9j\xE0 ${n} Pok\xE9mon en pension, c'est le maximum. Reprends-en au moins un pour en d\xE9poser un autre.`;
   }
   function etatDuSejour(s, joursParNiveau, plafond) {
     if (!s.accepte) return "En attente que le g\xE9rant le prenne.";
@@ -4347,21 +4364,57 @@ ${MOT_DE_CLOTURE}`;
       cible.append(el4(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
       return;
     }
-    const enCours = ma.sejours.length;
-    if (enCours >= 2) {
-      cible.append(el4(doc, "p", "wm-pension__mot wm-pension__mot--fort", "Tu as d\xE9j\xE0 deux Pok\xE9mon en pension : reprends-en un avant d'en d\xE9poser un autre."));
+    const restantes = placesRestantes(ma) ?? 1;
+    const plein = phraseDesPlaces(ma);
+    if (plein !== null) {
+      cible.append(el4(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
     }
+    const choisis = /* @__PURE__ */ new Set();
+    const barre = el4(doc, "div", "wm-pension__barre");
+    const compte = el4(doc, "span", "wm-pension__compte", "");
+    const partir = el4(doc, "button", "wm-pension__deposer", "D\xE9poser");
+    partir.type = "button";
+    const cartes = [];
+    const rafraichir = () => {
+      const n = choisis.size;
+      partir.disabled = n === 0;
+      partir.textContent = n === 0 ? "D\xE9poser" : n === 1 ? "D\xE9poser ce Pok\xE9mon" : `D\xE9poser ces ${n} Pok\xE9mon`;
+      compte.textContent = restantes === 0 ? "" : n >= restantes ? `Tu as choisi le maximum : ${restantes} ${restantes > 1 ? "places" : "place"}.` : `Tu peux en choisir ${restantes - n} de plus.`;
+      for (const c of cartes) {
+        const pris = choisis.has(c.id);
+        c.bouton.setAttribute("aria-pressed", pris ? "true" : "false");
+        c.bouton.classList.toggle("wm-pension__carte--choisie", pris);
+        c.bouton.disabled = !pris && n >= restantes;
+      }
+    };
+    partir.addEventListener("click", () => {
+      if (choisis.size === 0) return;
+      location.href = decor.adresseDeReponse + fragmentDesConfies([
+        ...choisis
+      ]);
+    });
     for (const g2 of groupes) {
       cible.append(el4(doc, "p", "wm-pension__titre", g2.titre));
       const ul = el4(doc, "ul", "wm-pension__choix");
       for (const p of g2.pokemon) {
         const li = el4(doc, "li", "");
         const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
-        const bloque = p.empeche !== null || enCours >= 2;
-        const carte = el4(doc, bloque ? "span" : "a", "wm-pension__carte");
+        const bloque = p.empeche !== null || restantes === 0;
+        const carte = el4(doc, bloque ? "span" : "button", "wm-pension__carte");
         if (bloque) carte.classList.add("wm-pension__carte--bloquee");
         else {
-          carte.href = decor.adresseDeReponse + fragmentDeConfier(p.id);
+          const b = carte;
+          b.type = "button";
+          b.setAttribute("aria-pressed", "false");
+          b.addEventListener("click", () => {
+            if (choisis.has(p.id)) choisis.delete(p.id);
+            else if (choisis.size < restantes) choisis.add(p.id);
+            rafraichir();
+          });
+          cartes.push({
+            id: p.id,
+            bouton: b
+          });
         }
         const img = vignette(doc, decor, p.especeId, nom);
         if (img !== null) carte.append(img);
@@ -4374,6 +4427,11 @@ ${MOT_DE_CLOTURE}`;
         ul.append(li);
       }
       cible.append(ul);
+    }
+    if (restantes > 0) {
+      barre.append(compte, partir);
+      cible.append(barre);
+      rafraichir();
     }
   }
   function poserLaReprise(doc, ma, decor, nomDEspece, connecte) {

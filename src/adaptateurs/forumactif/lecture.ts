@@ -39,6 +39,8 @@ import { type Marqueur, marqueursDe } from "./marqueur.ts";
 import {
   actionsDemandees,
   demandesDeCloture,
+  type DepotEnPensionLu,
+  depotsEnPension,
   type PanierDeFossilesLu,
   paniersDeFossiles,
   paniersPoses,
@@ -417,6 +419,18 @@ export class ForumactifEnLecture
   ): Promise<readonly PanierDeFossilesLu[]> {
     const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
     return paniersDeFossiles(nouveaux);
+  }
+
+  /** Les dépôts en pension posés dans un sujet après un identifiant.
+   *
+   *  `messagesApres` ET PAS UNE LECTURE DE LA PREMIÈRE PAGE : c'est la
+   *  leçon du 19 novembre, et t1028 a déjà plusieurs pages. */
+  async depotsDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DepotEnPensionLu[]> {
+    const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
+    return depotsEnPension(nouveaux);
   }
 
   async messagesDuSujet(

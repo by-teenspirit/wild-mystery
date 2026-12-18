@@ -193,3 +193,64 @@ Deno.test("LE SURNOM D'UN JOUEUR EST ÉCHAPPÉ", () => {
   assertEquals(m.includes("<script>"), false, m);
   assertStringIncludes(m, "&lt;script&gt;");
 });
+
+// ── l'écrin du pensionnaire (17 décembre) ───────────────────────────
+
+const DEPOT = "https://exemple.test/wild-mystery/";
+
+Deno.test("LE PENSIONNAIRE A SON SPRITE DANS UN ÉCRIN", () => {
+  //  « Et on a la card du pokémon qu'on dépose. » Le message de pension
+  //  était le seul de la famille sans aucune image, alors que la base
+  //  envoyait `especeId` depuis la 0108 : c'est le type de la charge
+  //  qui ne le déclarait pas.
+  const m = redigerLaPension(
+    ligne("confie", { ...CHEZ_AULNE, especeId: 25 }),
+    DEPOT,
+  );
+  assertStringIncludes(m, 'class="wm-combat__butin"');
+  assertStringIncludes(m, 'class="wm-combat__ecrin"');
+  assertStringIncludes(m, "assets/sprites-figes/forum/25.png");
+  //  48 COMME L'ÉCRIN DE LA FOUILLE : ModernBB pose `height: auto` sur
+  //  les images d'un message, et sans dimensions la ligne saute quand
+  //  l'image arrive.
+  assertStringIncludes(m, 'width="48"');
+  assertStringIncludes(m, 'alt=""');
+  //  LE SURTITRE RESTE AU-DESSUS : il nomme l'encadré, pas le Pokémon.
+  //  Dans l'écrin, il se lirait comme une légende de l'image.
+  const iSurtitre = m.indexOf("wm-combat__surtitre");
+  const iButin = m.indexOf("wm-combat__butin");
+  assertEquals(iSurtitre < iButin, true, "le surtitre précède le bandeau");
+  //  ET LE TEXTE EST TOUJOURS LÀ : l'écrin l'entoure, il ne le remplace
+  //  pas.
+  assertStringIncludes(m, "Il est parti au niveau 12.");
+});
+
+Deno.test("SANS RACINE OU SANS ESPÈCE, PAS D'ÉCRIN VIDE", () => {
+  //  Un cadre autour de rien se lit comme une image qui n'a pas chargé
+  //  — la règle tranchée pour la bredouille le matin même. Trois façons
+  //  d'en arriver là, et les trois rendent le message d'avant.
+  for (
+    const [quoi, racine] of [
+      [{ ...CHEZ_AULNE, especeId: 25 }, null],
+      [{ ...CHEZ_AULNE }, DEPOT],
+      [{ ...CHEZ_AULNE, especeId: null }, DEPOT],
+    ] as const
+  ) {
+    const m = redigerLaPension(ligne("confie", quoi), racine);
+    assertEquals(m.includes("wm-combat__ecrin"), false);
+    assertEquals(m.includes("<img"), false);
+    assertStringIncludes(m, "Il est parti au niveau 12.");
+  }
+});
+
+Deno.test("UNE PENSION QUI S'OUVRE N'A PAS DE PENSIONNAIRE", () => {
+  //  C'est le seul des quatre gestes qui parle du gérant et pas d'un
+  //  Pokémon : un sprite y serait celui de personne. La base peut
+  //  pourtant rendre un `especeId` dans la charge — on ne s'y fie pas.
+  const m = redigerLaPension(
+    ligne("ouverte", { especeId: 25, tarif: 300 }),
+    DEPOT,
+  );
+  assertEquals(m.includes("wm-combat__ecrin"), false);
+  assertStringIncludes(m, "Ta pension est ouverte.");
+});

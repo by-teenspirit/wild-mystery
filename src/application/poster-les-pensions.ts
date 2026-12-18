@@ -63,6 +63,16 @@ export class PosterLesPensions {
     private readonly signataire: Signataire,
     private readonly journal: JournalDeReleve,
     private readonly combien = 10,
+    /** La racine du dépôt, pour le sprite du pensionnaire.
+     *
+     *  APRÈS `combien`, ET C'EST VOULU : une dizaine d'essais
+     *  construisent cette classe sans elle, et la glisser avant aurait
+     *  fait lire un nombre comme une racine à l'exécution — la faute
+     *  exacte qu'on a faite sur le posteur de fouilles.
+     *
+     *  `null` LAISSE LE MESSAGE SANS IMAGE, c'est-à-dire l'état
+     *  d'avant le 17 décembre. */
+    private readonly racineDuDepot: string | null = null,
   ) {}
 
   async executer(): Promise<PensionsDuPassage> {
@@ -94,7 +104,7 @@ export class PosterLesPensions {
         const messageId = await this.forum.repondre(
           p.sujetId,
           p.mentionne,
-          redigerLaPension(p),
+          redigerLaPension(p, this.racineDuDepot),
           code,
         );
         await this.file.postee(p.messageId, messageId);

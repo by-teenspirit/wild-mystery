@@ -41,6 +41,7 @@
 
 import type { PensionEnAttente } from "./ports.ts";
 import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
+import { adresseDuSpriteFige } from "./sprite.ts";
 import { annoncer } from "./annonce.ts";
 
 /** Les Pokédollars, écrits comme partout ailleurs : espace insécable
@@ -91,11 +92,53 @@ function chez(c: PensionEnAttente["charge"]): string {
   return c.publique === true ? "à la pension d'Aulne" : "";
 }
 
-export function redigerLaPension(p: PensionEnAttente): string {
+/** Le bandeau d'un Pokémon : son sprite à gauche, le texte à côté.
+ *
+ *  ── « ET ON A LA CARD DU POKÉMON QU'ON DÉPOSE » (17 décembre) ───────
+ *
+ *  Le message de pension était le seul de la famille sans aucune image,
+ *  alors que la base envoyait `especeId` depuis la 0108 : c'est le type
+ *  de la charge qui ne le déclarait pas.
+ *
+ *  LES MÊMES CLASSES QUE L'ÉCRIN DE LA FOUILLE, posé le matin même.
+ *  Elles ne parlent pas de fouille, elles parlent d'un bandeau — en
+ *  créer une deuxième paire ferait deux CSS à tenir d'accord pour un
+ *  seul dessin.
+ *
+ *  SANS SPRITE, PAS D'ÉCRIN VIDE : un cadre autour de rien se lit comme
+ *  une image qui n'a pas chargé. C'est la règle tranchée pour la
+ *  bredouille, et elle vaut ici — une file d'avant la 0108, une espèce
+ *  de test hors Pokédex, une racine de données absente. */
+function enEcrin(adresse: string | null, lignes: readonly string[]): readonly string[] {
+  if (adresse === null) return lignes;
+  return [
+    '<div class="wm-combat__butin">',
+    '<div class="wm-combat__ecrin">',
+    `<img src="${echapper(adresse)}" alt="" loading="lazy" width="48" height="48">`,
+    "</div>",
+    '<div class="wm-combat__dit">',
+    ...lignes,
+    "</div>",
+    "</div>",
+  ];
+}
+
+export function redigerLaPension(
+  p: PensionEnAttente,
+  /** La racine du dépôt, pour le sprite. `null` quand la relève ne la
+   *  connaît pas : le message part alors sans image, comme avant. */
+  racineDuDepot: string | null = null,
+): string {
   const c = p.charge;
   const nom = nomDuPokemon(c);
   const ou = chez(c);
   const dedans: string[] = ['<p class="wm-combat__surtitre">Pension</p>'];
+  //  L'OUVERTURE D'UNE PENSION N'A PAS DE POKÉMON — c'est le seul des
+  //  quatre gestes qui parle du gérant et pas d'un pensionnaire.
+  const sprite = racineDuDepot === null || p.quoi === "ouverte" ||
+      c.especeId === undefined || c.especeId === null
+    ? null
+    : adresseDuSpriteFige(racineDuDepot, c.especeId);
 
   switch (p.quoi) {
     case "confie": {
@@ -233,7 +276,14 @@ export function redigerLaPension(p: PensionEnAttente): string {
     }
   }
 
-  return joindre([...annoncer("pension", PHRASES[p.quoi]), enveloppe("pension", dedans)]);
+  //  LE SURTITRE RESTE AU-DESSUS DU BANDEAU : il nomme l'encadré, pas
+  //  le Pokémon. Le glisser dans l'écrin le ferait lire comme une
+  //  légende de l'image.
+  const [surtitre, ...reste] = dedans;
+  return joindre([
+    ...annoncer("pension", PHRASES[p.quoi]),
+    enveloppe("pension", [surtitre, ...enEcrin(sprite, reste)]),
+  ]);
 }
 
 /** Les quatre gestes que ce fichier sait écrire. Si la base en rend un

@@ -1231,6 +1231,30 @@ export interface LecteurDeDemandesDeFossile {
   ): Promise<readonly DemandeDeFossileLue[]>;
 }
 
+// ── le comptoir de la pension ───────────────────────────────────────
+
+/** Un dépôt en pension, tel qu'un joueur l'a posté.
+ *
+ *  LE HTML S'ARRÊTE DANS L'ADAPTATEUR, comme pour les paniers de
+ *  fossiles : la couche application ne reçoit que le marqueur, et c'est
+ *  le domaine qui en lit la grammaire. */
+export type DepotEnPensionLu = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  /** Le `[[WM-PENSION:…]]` du message, tel quel. */
+  readonly marqueur: string;
+};
+
+export interface LecteurDeDepotsEnPension {
+  /** Les dépôts posés dans un sujet après un identifiant donné, dans
+   *  l'ordre où ils ont été postés. */
+  depotsDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DepotEnPensionLu[]>;
+}
+
 /** Jusqu'où la relève a lu un SUJET.
  *
  *  `releve` suit les forums ; celui-ci suit un sujet précis, et les deux
@@ -1647,16 +1671,27 @@ export interface Pensions {
     readonly tarif: number;
   }): Promise<OuvertureDePension>;
 
-  /** « Je confie celui de la case N. »
+  /** « Je confie celui-là. »
    *
-   *  LA POSITION, PAS L'IDENTIFIANT : c'est la case que le joueur a
-   *  cliquée, et la base la résout elle-même (0108) plutôt que de nous
-   *  faire lire son équipe pour un aller-retour de plus. */
+   *  DEUX FAÇONS DE LE DÉSIGNER, ET UNE SEULE À LA FOIS.
+   *
+   *  `position` est la case d'équipe que le joueur a cliquée, et la
+   *  base la résout elle-même (0108) plutôt que de nous faire lire son
+   *  équipe pour un aller-retour de plus. C'est ce que porte
+   *  `[[WM-ACTION:confier:N]]`, et des messages en portent encore.
+   *
+   *  `pokemonId` est arrivé avec les boîtes (0120) : un Pokémon rangé
+   *  n'a pas de case d'équipe, donc la position ne pouvait pas le
+   *  désigner. C'est ce que porte `[[WM-PENSION:…]]` depuis le 17
+   *  décembre, et c'est la seule forme qui permet d'en déposer deux
+   *  d'un coup — deux cases, ça se dit ; deux cases dont une boîte,
+   *  non. */
   confier(d: {
     readonly sujetId: number;
     readonly messageId: number;
     readonly joueurId: string;
-    readonly position: number;
+    readonly position?: number;
+    readonly pokemonId?: string;
   }): Promise<DepotEnPension>;
 
   /** « Je prends ce qui attend. » Le gérant, chez lui. */
@@ -1712,6 +1747,14 @@ export type PensionEnAttente = {
   readonly charge: {
     readonly pokemon?: string | null;
     readonly espece?: string | null;
+    /** Le numéro d'espèce, et il ne sert qu'à UNE chose : l'adresse du
+     *  sprite — comme celui de la carte de rencontre.
+     *
+     *  LA BASE L'ENVOIE DEPUIS LA 0108 (`'especeId', e.id`) ; c'est ce
+     *  type qui ne le déclarait pas, donc le message de pension était
+     *  le seul de la famille sans aucune image. Facultatif parce
+     *  qu'une file remplie avant la 0108 ne le porte pas. */
+    readonly especeId?: number | null;
     readonly niveau?: number | null;
     readonly tarif?: number | null;
     readonly joursParNiveau?: number | null;

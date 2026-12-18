@@ -9,6 +9,7 @@ import type {
   Combats,
   Defis,
   DepotEnPension,
+  DepotEnPensionLu,
   EtatDuJeu,
   EtatDuJoueur,
   Faune,
@@ -16,6 +17,7 @@ import type {
   FouillesDuJeu,
   Horloge,
   LecteurDActions,
+  LecteurDeDepotsEnPension,
   OuvertureDeDefi,
   OuvertureDeDuel,
   OuvertureDePension,
@@ -180,6 +182,7 @@ type Decor = {
   fouilles?: FouillesEspion;
   refus?: RefusEspion;
   pensions?: PensionsEspion | null;
+  depots?: LecteurDeDepotsEnPension | null;
 };
 
 /** La pension, espionnée.
@@ -216,9 +219,22 @@ class PensionsEspion implements Pensions {
   }
 
   confier(
-    d: { sujetId: number; messageId: number; joueurId: string; position: number },
+    d: {
+      sujetId: number;
+      messageId: number;
+      joueurId: string;
+      position?: number;
+      pokemonId?: string;
+    },
   ): Promise<DepotEnPension> {
-    this.gestes.push({ quoi: `confier:${d.position}`, messageId: d.messageId });
+    //  LA TRACE DIT CE QUI A DÉSIGNÉ LE POKÉMON — la case ou son
+    //  identifiant. Les deux chemins passent par ici, et un essai qui
+    //  ne les distinguerait pas laisserait passer un dépôt multiple
+    //  qui retomberait sur `position`.
+    this.gestes.push({
+      quoi: d.pokemonId === undefined ? `confier:${d.position}` : `confier-id:${d.pokemonId}`,
+      messageId: d.messageId,
+    });
     return Promise.resolve({
       pensionId: this.refus === null || this.refus === "DEJA_LU" ? "p-1" : null,
       confie: this.refus === null,
@@ -390,6 +406,10 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     //  `undefined` LAISSE LE DÉFAUT, comme pour les défis : « cette
     //  relève ne sert pas la pension » est un cas qu'on mesure.
     d.pensions,
+    //  `undefined` LAISSE LE DÉFAUT : « cette relève ne lit pas les
+    //  dépôts à plusieurs » est un cas qu'on mesure, comme pour les
+    //  défis et la pension.
+    d.depots,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -1340,4 +1360,141 @@ Deno.test("UN ACCUSÉ QUI NE SE DEMANDE PAS N'EMPORTE PAS LE DÉPÔT", async () 
   assertEquals(pensions.gestes.length, 1, "le dépôt a bien été fait");
   assertEquals(bilan.erreurs.length, 1);
   assertStringIncludes(bilan.erreurs[0], "la pension a bien fait son travail");
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  LE DÉPÔT À PLUSIEURS — 17 décembre
+//
+//  « Comme les fossiles, on peut en déposer plusieurs. Max 2. »
+// ════════════════════════════════════════════════════════════════════
+
+const PK_A = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+const PK_B = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
+
+/** Un lecteur de dépôts qui rend ce qu'on lui a donné. */
+class DepotsFixes implements LecteurDeDepotsEnPension {
+  constructor(private readonly lus: readonly DepotEnPensionLu[]) {}
+  depotsDuSujet(): Promise<readonly DepotEnPensionLu[]> {
+    return Promise.resolve(this.lus);
+  }
+}
+
+function depotLu(messageId: number, marqueur: string): DepotEnPensionLu {
+  //  LE COMPTE 3 EST CELUI QUE `JeuFixe` LIE À UN JOUEUR, comme pour
+  //  `action()` : un dépôt posté par un compte sans fiche est un cas à
+  //  part, et il a son propre essai.
+  return { messageId, auteurId: 3, auteurPseudo: "Anna", marqueur };
+}
+
+Deno.test("UN MESSAGE, DEUX DÉPÔTS, DEUX APPELS ET DEUX ACCUSÉS", async () => {
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([], {
+    pensions,
+    depots: new DepotsFixes([depotLu(16010, `[[WM-PENSION:${PK_A}|${PK_B}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(bilan.erreurs, []);
+  //  PAR IDENTIFIANT, ET PAS PAR CASE. Un Pokémon rangé en boîte n'a
+  //  pas de case d'équipe : retomber sur `position` déposerait celui
+  //  de la case 1 à sa place, sans rien dire.
+  assertEquals(pensions.gestes.map((g) => g.quoi), [
+    `confier-id:${PK_A}`,
+    `confier-id:${PK_B}`,
+  ]);
+  //  DEUX ACCUSÉS : la file de la base en met un par dépôt, donc le
+  //  Maître du Jeu poste deux messages. C'est assumé — les regrouper
+  //  serait un chantier SQL pour peu de gain, et deux cards lisibles
+  //  valent mieux qu'une card double.
+  assertEquals(pensions.dits.length, 2);
+});
+
+Deno.test("UN DÉPÔT REFUSÉ N'EMPORTE PAS L'AUTRE, ET SON RANG LE DÉSIGNE", async () => {
+  //  Le plafond ne se compte PAS ici : entre deux appels, le nombre de
+  //  séjours change, et `confier_un_pokemon` le relit à chaque fois.
+  //  Ce qu'on mesure, c'est que le refus du premier laisse passer le
+  //  second — un Pokémon au combat n'a aucune raison d'emporter
+  //  l'autre.
+  const pensions = new PensionsEspion("PENSION_PLEINE");
+  const { tache, zone } = monter([], {
+    pensions,
+    depots: new DepotsFixes([depotLu(16020, `[[WM-PENSION:${PK_A}|${PK_B}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(pensions.gestes.length, 2, "les deux ont été tentés");
+  assertEquals(pensions.dits, [], "rien à accuser : rien n'a été fait");
+  assertEquals(bilan.erreurs.length, 2);
+  //  LE RANG DÉSIGNE LA LIGNE DU MESSAGE DU JOUEUR. Sans lui, deux
+  //  refus se liraient comme deux fois la même phrase.
+  assertStringIncludes(bilan.erreurs[0], "dépôt 1");
+  assertStringIncludes(bilan.erreurs[1], "dépôt 2");
+  assertStringIncludes(bilan.erreurs[0], "reprends-en un d'abord");
+});
+
+Deno.test("RELIRE LE MESSAGE NE DÉPOSE PAS DEUX FOIS", async () => {
+  //  La relève relit : un passage coupé au milieu laisse un message
+  //  déjà traité dans la fenêtre du suivant. `DEJA_LU` est le cas
+  //  NORMAL, donc pas une ligne d'erreur — mais l'accusé est redemandé,
+  //  parce qu'on ne sait pas s'il est parti la fois d'avant.
+  const pensions = new PensionsEspion("DEJA_LU");
+  const { tache, zone } = monter([], {
+    pensions,
+    depots: new DepotsFixes([depotLu(16030, `[[WM-PENSION:${PK_A}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(bilan.erreurs, [], "relire n'est pas une erreur");
+  assertEquals(pensions.dits.length, 1, "l'accusé est redemandé");
+});
+
+Deno.test("UNE DEMANDE ÉCARTÉE EST NOMMÉE, ET L'AUTRE PASSE QUAND MÊME", async () => {
+  //  L'éditeur de Forumactif a déjà coupé des blocs. Un identifiant
+  //  abîmé doit être dit — pas envoyé à la base pour en revenir en
+  //  « invalid input syntax for type uuid », qui ne dit rien au joueur.
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([], {
+    pensions,
+    depots: new DepotsFixes([depotLu(16040, `[[WM-PENSION:abime|${PK_B}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(pensions.gestes.map((g) => g.quoi), [`confier-id:${PK_B}`]);
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "n'est pas un identifiant");
+});
+
+Deno.test("SANS LECTEUR, LE MARQUEUR N'EST PAS LU — ET RIEN N'EST FAIT À MOITIÉ", async () => {
+  //  C'est l'état d'avant le 17 décembre, et il doit rester propre :
+  //  une relève qui ne sert pas les dépôts à plusieurs n'en fait aucun,
+  //  plutôt que d'en faire un sur deux.
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([], { pensions });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(pensions.gestes, []);
+  assertEquals(bilan.erreurs, []);
+});
+
+Deno.test("UN DÉPÔT SANS JOUEUR LIÉ EST DIT, PAS TENTÉ", async () => {
+  //  Cas normal : quelqu'un sans fiche validée a cliqué. Ce n'est pas
+  //  une panne du sujet, et ça ne doit pas partir à la base.
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([], {
+    pensions,
+    //  UNE TABLE VIDE : aucun compte du forum n'est lié à un joueur.
+    jeu: new JeuFixe(new Map()),
+    depots: new DepotsFixes([depotLu(16050, `[[WM-PENSION:${PK_A}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(pensions.gestes, []);
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "n'est lié à aucun joueur");
 });

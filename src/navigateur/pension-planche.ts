@@ -75,7 +75,16 @@ export type MaPension = {
   readonly sejours: readonly SejourEnCours[];
   readonly joursParNiveau: number | null;
   readonly tarif: number | null;
+  /** Le plafond des NIVEAUX d'un séjour — dix. */
   readonly plafond: number | null;
+  /** Le plafond du NOMBRE de dépôts, toutes pensions confondues — deux.
+   *
+   *  DEUX PLAFONDS, DEUX NOMS. `plafond` était déjà pris par celui des
+   *  niveaux quand celui-ci a eu besoin de sortir de la base, le 17
+   *  décembre. Les confondre ouvrirait la pension à dix Pokémon ou
+   *  plafonnerait les séjours à deux niveaux — deux pannes qui
+   *  passeraient inaperçues un moment. */
+  readonly depotsMax: number | null;
 };
 
 const VIDE: MaPension = {
@@ -84,6 +93,7 @@ const VIDE: MaPension = {
   joursParNiveau: null,
   tarif: null,
   plafond: null,
+  depotsMax: null,
 };
 
 function texteOuNul(x: unknown): string | null {
@@ -156,6 +166,11 @@ export function lireMaPension(brut: unknown): MaPension {
     joursParNiveau: typeof o.joursParNiveau === "number" ? o.joursParNiveau : null,
     tarif: typeof o.tarif === "number" ? o.tarif : null,
     plafond: typeof o.plafond === "number" ? o.plafond : null,
+    //  ABSENT D'UNE BASE PAS ENCORE MIGRÉE, et c'est pour ça que
+    //  `placesRestantes` rend `null` plutôt que zéro dans ce cas : une
+    //  planche qui bloquerait tout parce qu'une clef manque serait pire
+    //  qu'une planche qui laisse la base refuser.
+    depotsMax: typeof o.depotsMax === "number" ? o.depotsMax : null,
   };
 }
 
@@ -222,8 +237,29 @@ const REPRENDRE = "wm-reprendre=";
  *  `marqueurs.ts` applique aux codes. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/*  ── PLUSIEURS DÉPÔTS DANS UN FRAGMENT (17 décembre) ──────────────
+
+    « Comme les fossiles, on peut en déposer plusieurs. » Le panier du
+    laboratoire emmène son contenu entier sur la page de réponse depuis
+    le 8 décembre ; le dépôt fait pareil.
+
+    LA VIRGULE, ET PAS LA BARRE. `|` traverse un fragment, mais les
+    navigateurs ne sont pas d'accord sur son encodage dans la barre
+    d'adresse, et un fragment recopié à la main par un joueur doit
+    rester lisible. Le marqueur du message, lui, garde `|` : il n'est
+    jamais dans une adresse.
+
+    UN SEUL IDENTIFIANT GARDE LA MÊME FORME QU'AVANT, donc un lien déjà
+    ouvert dans un onglet continue de marcher. */
+const SEPARE = ",";
+
 export function fragmentDeConfier(pokemonId: string): string {
   return `#${CONFIER}${pokemonId}`;
+}
+
+/** Le fragment de plusieurs dépôts, dans l'ordre choisi. */
+export function fragmentDesConfies(pokemonIds: readonly string[]): string {
+  return `#${CONFIER}${pokemonIds.join(SEPARE)}`;
 }
 
 export function fragmentDeReprendre(pensionId: string): string {
@@ -237,8 +273,25 @@ function lire(hash: string, prefixe: string): string | null {
   return UUID.test(id) ? id : null;
 }
 
-export function lireLeConfier(hash: string): string | null {
-  return lire(hash, CONFIER);
+/** Les identifiants d'un fragment de dépôt, dans l'ordre.
+ *
+ *  LISTE VIDE PLUTÔT QUE `null` quand rien ne va : l'appelant boucle
+ *  dessus, et un `null` l'obligerait à distinguer deux riens.
+ *
+ *  UN SEUL ABÎMÉ N'EMPORTE PAS LES AUTRES — même règle que le marqueur
+ *  du message, pour la même raison : un joueur qui en dépose deux doit
+ *  obtenir celui qui se lit. */
+export function lireLesConfies(hash: string): readonly string[] {
+  const brut = decodeURIComponent(hash.replace(/^#/, ""));
+  if (!brut.startsWith(CONFIER)) return [];
+  const vus: string[] = [];
+  for (const un of brut.slice(CONFIER.length).split(SEPARE)) {
+    const id = un.trim();
+    if (!UUID.test(id)) continue;
+    if (vus.some((x) => x.toLowerCase() === id.toLowerCase())) continue;
+    vus.push(id);
+  }
+  return vus;
 }
 
 export function lireLeReprendre(hash: string): string | null {
@@ -257,8 +310,181 @@ export function lireLeReprendre(hash: string): string | null {
     l'écrire. */
 export const LIGNE_DU_LIEN = "Lien vers la carte dresseur : réponse ici.";
 
-export function messageDeConfier(pokemonId: string): string {
-  return `${LIGNE_DU_LIEN}\n[[WM-ACTION:confier:${pokemonId}]]`;
+//  `messageDeConfier` A ÉTÉ RETIRÉE LE 17 DÉCEMBRE, et pas laissée
+//  « au cas où » : plus rien ne l'écrivait, et une fonction qui écrit
+//  un message que personne ne poste est exactement ce qu'on a retiré du
+//  laboratoire le 16. Le marqueur qu'elle produisait,
+//  `[[WM-ACTION:confier:…]]`, continue d'être LU — des messages en
+//  portent, et un message posté ne se réécrit pas.
+//
+//  `lireLeConfier` est partie avec elle : `lireLesConfies` lit la même
+//  chose et davantage.
+
+/*  ── CE QUE LE MESSAGE DE DÉPÔT DIT, DEPUIS LE 17 DÉCEMBRE ────────
+
+    « Quand je clique sur le pokémon, ça me génère un message où je
+    dois donner le lien de ma carte dresseur. J'aimerai que ce soit :
+    Je souhaite déposer tel pokémon. »
+
+    LA LIGNE DU LIEN S'EN VA. Elle venait de la codebox que la planche
+    a remplacée, et son commentaire ci-dessus dit « c'est le staff qui
+    la lit ». Mais elle n'a jamais porté de lien : elle dit « réponse
+    ici », et c'était au joueur de la remplir. Ce que le staff lisait,
+    c'était une consigne vide. La card en dessous dit désormais DE QUEL
+    Pokémon il s'agit, ce que le lien d'une carte dresseur ne disait
+    pas.
+
+    LA FORME EST CELLE DU PANIER DE FOSSILES, et c'est voulu : « Je
+    souhaite ramener Ptéra à la vie » au singulier, une liste chiffrée
+    au-delà. Le staff lit déjà cette forme-là cent fois.
+
+    LE MARQUEUR RESTE EN DERNIER, après une ligne vide : c'est la place
+    qu'il a dans le panier, et un joueur qui écrit sous le texte ne
+    doit pas se retrouver à écrire entre la phrase et le bloc. */
+
+/** L'échappement du HTML qu'on écrit dans un message.
+ *
+ *  LOCAL, COMME DANS `fiche.ts` — et pas importé de
+ *  `application/fiche-de-combat.ts` : la couche navigateur ne dépend
+ *  pas de la couche application, et quatre `replace` ne valent pas de
+ *  percer cette cloison.
+ *
+ *  UN SURNOM EST ÉCRIT PAR UN JOUEUR. Il peut contenir `<`, `&` ou un
+ *  guillemet, et le recopier tel quel dans un attribut `src` ou entre
+ *  deux balises ferait du message de dépôt un endroit où l'on injecte
+ *  du HTML dans le sujet de quelqu'un d'autre. */
+function echapper(texte: string): string {
+  return texte
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Ce qu'il faut pour écrire une card : le strict nécessaire. */
+export type PokemonADeposer = {
+  readonly id: string;
+  readonly especeId: number;
+  readonly surnom: string | null;
+  readonly niveau: number;
+};
+
+/** Le marqueur du message, celui que la relève relira.
+ *
+ *  `|` ICI ET VIRGULE DANS LE FRAGMENT : le marqueur ne voyage pas
+ *  dans une adresse, donc il garde la barre du panier de fossiles. La
+ *  grammaire se lit dans `src/domaine/depot-en-pension.ts`, et elle
+ *  n'est écrite qu'ici. */
+export function marqueurDesDepots(pokemonIds: readonly string[]): string {
+  return `[[WM-PENSION:${pokemonIds.join("|")}]]`;
+}
+
+/** La card d'un Pokémon qu'on dépose.
+ *
+ *  ── POURQUOI DU HTML DANS UN MESSAGE DE JOUEUR ──────────────────────
+ *
+ *  Parce qu'il s'affiche : la carte dresseur et la fiche de
+ *  présentation de ce forum sont du HTML, et `barre-de-balises.ts` en
+ *  écrit depuis le 1er décembre. C'est relevé dans `ecrire.ts`, pas
+ *  supposé.
+ *
+ *  LES CLASSES SONT CELLES DE L'ÉCRIN DE LA FOUILLE, posées le même
+ *  jour. Elles ne parlent pas de pension, elles parlent d'un bandeau —
+ *  une image à gauche, du texte à côté. En créer une deuxième paire
+ *  aurait fait deux CSS à tenir d'accord pour un seul dessin.
+ *
+ *  SANS SPRITE, PAS D'ÉCRIN VIDE. Un cadre autour de rien se lit comme
+ *  une image qui n'a pas chargé — c'est la règle qu'on a tranchée pour
+ *  la bredouille le matin même. */
+export function cardDUnDepot(
+  p: PokemonADeposer,
+  nom: string,
+  adresseDuSprite: string | null,
+): string {
+  const dit = [
+    `<p class="wm-combat__titre">${echapper(nom)}</p>`,
+    `<p class="wm-combat__recit">Niveau ${p.niveau}.</p>`,
+  ];
+  if (adresseDuSprite === null) return dit.join("");
+  return [
+    '<div class="wm-combat__butin">',
+    '<div class="wm-combat__ecrin">',
+    `<img src="${echapper(adresseDuSprite)}" alt="" loading="lazy" width="48" height="48">`,
+    "</div>",
+    '<div class="wm-combat__dit">',
+    ...dit,
+    "</div>",
+    "</div>",
+  ].join("");
+}
+
+/** Le message entier : la phrase, les cards, puis le marqueur. */
+export function messageDesDepots(
+  depots: readonly PokemonADeposer[],
+  nomDe: (p: PokemonADeposer) => string,
+  spriteDe: (especeId: number) => string | null,
+): string {
+  if (depots.length === 0) return "";
+  const cards = depots.map((p) => cardDUnDepot(p, nomDe(p), spriteDe(p.especeId)));
+  const marqueur = marqueurDesDepots(depots.map((p) => p.id));
+
+  //  ── LA PHRASE AUSSI (essai du 17 décembre) ────────────────────────
+  //
+  //  Première version : seule la card échappait le nom. La phrase
+  //  écrivait le surnom tel quel, donc un surnom portant une balise en
+  //  posait une dans le sujet du gérant — et l'essai a compté DEUX
+  //  `<img` là où il n'en attendait qu'un, celui du sprite.
+  //
+  //  LE MESSAGE EST DU HTML D'UN BOUT À L'AUTRE, y compris sa première
+  //  ligne. Échapper la card et pas la phrase, c'était échapper
+  //  l'endroit où j'avais pensé au danger.
+  if (depots.length === 1) {
+    return [
+      `Je souhaite déposer ${echapper(nomDe(depots[0]))} en pension.`,
+      "",
+      cards[0],
+      "",
+      marqueur,
+    ].join("\n");
+  }
+  return [
+    `Je souhaite déposer ${depots.length} pokémons en pension :`,
+    ...depots.map((p) => `— ${echapper(nomDe(p))}, niveau ${p.niveau}.`),
+    "",
+    ...cards,
+    "",
+    marqueur,
+  ].join("\n");
+}
+
+/** Ce qu'il reste de places, toutes pensions confondues.
+ *
+ *  `null` QUAND LA BASE NE L'A PAS DIT : une base pas encore migrée ne
+ *  rend pas `depotsMax`, et dans ce cas la planche ne doit ni bloquer
+ *  (elle empêcherait un dépôt légitime) ni inventer un plafond. Elle
+ *  laisse faire, et c'est la base qui refusera — avec sa phrase. */
+export function placesRestantes(p: MaPension): number | null {
+  if (p.depotsMax === null) return null;
+  return Math.max(0, p.depotsMax - p.sejours.length);
+}
+
+/** La phrase à afficher quand il n'y a plus de place, ou `null`.
+ *
+ *  « Si y'en a 2, il faut faire un message pour dire qu'il y a déjà 2
+ *  pokémons en pension et qu'il faut en retirer au moins 1 pour en
+ *  mettre un autre » — 17 décembre.
+ *
+ *  ELLE SE DIT ICI ET LÀ-BAS. Le Maître du Jeu a déjà la sienne depuis
+ *  le 3 décembre — « tu as déjà deux Pokémon en pension ; reprends-en
+ *  un d'abord » — et elle reste : elle répond à un message déjà posté,
+ *  par exemple écrit à la main. Celle-ci évite d'avoir à le poster
+ *  pour l'apprendre, et c'est cinq minutes d'attente en moins. */
+export function phraseDesPlaces(p: MaPension): string | null {
+  const reste = placesRestantes(p);
+  if (reste === null || reste > 0) return null;
+  const n = p.sejours.length;
+  return `Tu as déjà ${n} Pokémon en pension, c'est le maximum. ` +
+    `Reprends-en au moins un pour en déposer un autre.`;
 }
 
 export function messageDeReprendre(pensionId: string): string {

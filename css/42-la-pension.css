@@ -297,12 +297,100 @@
   border-radius: var(--wm-rayon-md, 8px);
 }
 
+/*  LA CARTE EST UN BOUTON DEPUIS LE 17 DÉCEMBRE — elle se coche et se
+    décoche, elle ne mène plus nulle part. Un bouton arrive avec le
+    fond, la bordure et la police du navigateur : on les reprend, sans
+    quoi la planche change d'allure d'un navigateur à l'autre. */
+#modernbb button.wm-pension__carte {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /*  AU SURVOL, LE FILET PREND L'ACCENT — pas le fond : un fond qui
     change sous un sprite de 64 px le fait disparaître à moitié, et
     c'est la leçon des cases de boîte. */
-#modernbb a.wm-pension__carte:hover,
-#modernbb a.wm-pension__carte:focus-visible {
+#modernbb button.wm-pension__carte:hover,
+#modernbb button.wm-pension__carte:focus-visible {
   border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+/*  COCHÉE : LE FILET DOUBLE ET LE FOND MONTE D'UN TON. Deux signaux
+    plutôt qu'un, parce qu'un seul filet coloré ne se distingue pas du
+    survol — et qu'au clavier, la carte survolée et la carte choisie
+    peuvent être deux cartes différentes.
+
+    `inset` PLUTÔT QU'UNE BORDURE PLUS ÉPAISSE : une bordure qui passe
+    de 1 à 2 px décale la carte d'un pixel, et toute la rangée bouge au
+    moment du clic. */
+#modernbb button.wm-pension__carte--choisie {
+  background: var(--wm-fond-douce, #f3e1d2);
+  border-color: var(--wm-accent-primaire, #275e7a);
+  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
+}
+
+/*  FERMÉE PARCE QU'ON EST AU MAXIMUM — et non parce que ce Pokémon-là
+    ne peut pas partir. D'où l'opacité ici, là où la carte bloquée garde
+    la sienne : il n'y a rien à lire sur celle-ci, le compteur de la
+    barre dit déjà pourquoi. */
+#modernbb button.wm-pension__carte:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/*  ── LA BARRE DE VALIDATION ────────────────────────────────────────
+
+    « Comme les fossiles, on peut en déposer plusieurs » : on coche
+    puis on valide, donc il faut un endroit où valider. Sous les
+    cartes — un bouton posé au-dessus de ce qu'il valide se lit comme
+    un titre. */
+#modernbb .wm-pension__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--wm-espace-10, 10px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LE COMPTEUR À GAUCHE, et il pousse le bouton à droite : « tu peux en
+    choisir 1 de plus » répond à la question qu'on se pose en regardant
+    les cartes, pas après avoir trouvé le bouton. */
+#modernbb .wm-pension__compte {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-pension__deposer {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
+  font: inherit;
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-fond-surface, #fffbf7);
+  cursor: pointer;
+  background: var(--wm-accent-primaire, #275e7a);
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-md, 8px);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/*  DÉSACTIVÉ TANT QUE RIEN N'EST COCHÉ : il reste visible et lisible,
+    pour dire ce qui arrivera, mais il ne se presse pas. */
+#modernbb .wm-pension__deposer:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+#modernbb .wm-pension__deposer:hover:not(:disabled),
+#modernbb .wm-pension__deposer:focus-visible:not(:disabled) {
+  background: var(--wm-encre, #2e2018);
+  border-color: var(--wm-encre, #2e2018);
 }
 
 /*  CE QUI NE PEUT PAS PARTIR RESTE LISIBLE. Pas d'opacité à 40 % : le

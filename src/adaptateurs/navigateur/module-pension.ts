@@ -47,10 +47,12 @@ import {
 } from "../../navigateur/pension.ts";
 import {
   etatDuSejour,
-  fragmentDeConfier,
   fragmentDeReprendre,
+  fragmentDesConfies,
   groupesAConfier,
   type MaPension,
+  phraseDesPlaces,
+  placesRestantes,
   prixDeLaReprise,
 } from "../../navigateur/pension-planche.ts";
 
@@ -321,17 +323,82 @@ export function poserLaPlancheDeDepot(
     return;
   }
 
-  //  DEUX AU MAXIMUM, et on le dit AVANT de cliquer. Le découvrir
-  //  après avoir posté, c'est un message pour rien.
-  const enCours = ma.sejours.length;
-  if (enCours >= 2) {
-    cible.append(el(
-      doc,
-      "p",
-      "wm-pension__mot wm-pension__mot--fort",
-      "Tu as déjà deux Pokémon en pension : reprends-en un avant d'en déposer un autre.",
-    ));
+  /*  ── LE PLAFOND VIENT DE LA BASE (17 décembre) ───────────────────
+
+      Il y avait un `2` écrit ici, en plus de celui du déclencheur de
+      la 0002 et de celui de `confier_un_pokemon` : trois exemplaires
+      de la même règle, dont celui-ci partait en ligne séparément des
+      deux autres. `pension_depots_max()` est la seule vérité depuis la
+      0126, et `ma_pension` la rend.
+
+      ET ON LE DIT AVANT DE CLIQUER. Le découvrir après avoir posté,
+      c'est un message pour rien — et cinq minutes d'attente, puisque
+      le Maître du Jeu ne passe que toutes les cinq minutes.
+
+      `?? 1` QUAND LA BASE NE L'A PAS DIT : une base pas encore migrée
+      ne rend pas `depotsMax`. Bloquer serait empêcher un dépôt
+      légitime ; inventer deux serait réécrire la règle ici. Un à la
+      fois, et la base tranche — avec sa phrase.  */
+  const restantes = placesRestantes(ma) ?? 1;
+  const plein = phraseDesPlaces(ma);
+  if (plein !== null) {
+    cible.append(el(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
   }
+
+  /*  ── LE CHOIX MULTIPLE ───────────────────────────────────────────
+
+      « Comme les fossiles, on peut en déposer plusieurs. » Le panier
+      du laboratoire coche puis valide depuis le 8 décembre ; le dépôt
+      fait pareil, et pour la même raison — un clic par Pokémon, c'est
+      un message par Pokémon, et le staff recevait trois sujets pour
+      trois fossiles.
+
+      UNE SEULE FAÇON DE FAIRE, MÊME QUAND IL NE RESTE QU'UNE PLACE :
+      un lien direct quand il reste une place et une sélection quand il
+      en reste deux, ce serait deux gestes à apprendre pour la même
+      chose.  */
+  const choisis = new Set<string>();
+  const barre = el(doc, "div", "wm-pension__barre");
+  const compte = el(doc, "span", "wm-pension__compte", "");
+  const partir = el(doc, "button", "wm-pension__deposer", "Déposer") as HTMLButtonElement;
+  partir.type = "button";
+
+  const cartes: { readonly id: string; readonly bouton: HTMLButtonElement }[] = [];
+
+  const rafraichir = () => {
+    const n = choisis.size;
+    partir.disabled = n === 0;
+    partir.textContent = n === 0
+      ? "Déposer"
+      : n === 1
+      ? "Déposer ce Pokémon"
+      : `Déposer ces ${n} Pokémon`;
+    //  CE QUI RESTE, EN TOUTES LETTRES. « 1 place sur 2 » dit à la fois
+    //  ce qu'on peut faire et pourquoi on ne peut pas en faire plus,
+    //  là où une carte simplement grisée ne dit ni l'un ni l'autre.
+    compte.textContent = restantes === 0
+      ? ""
+      : n >= restantes
+      ? `Tu as choisi le maximum : ${restantes} ${restantes > 1 ? "places" : "place"}.`
+      : `Tu peux en choisir ${restantes - n} de plus.`;
+    //  AU MAXIMUM, LES AUTRES SE FERMENT — mais pas celles qui sont
+    //  déjà cochées : il faut pouvoir en décocher une pour en choisir
+    //  une autre, sinon le seul recours est de recharger la page.
+    for (const c of cartes) {
+      const pris = choisis.has(c.id);
+      c.bouton.setAttribute("aria-pressed", pris ? "true" : "false");
+      c.bouton.classList.toggle("wm-pension__carte--choisie", pris);
+      c.bouton.disabled = !pris && n >= restantes;
+    }
+  };
+
+  partir.addEventListener("click", () => {
+    if (choisis.size === 0) return;
+    //  L'ORDRE EST CELUI DES COCHES, et le `Set` le garde. C'est lui
+    //  que le marqueur portera, et c'est à lui que « le dépôt 2 a été
+    //  refusé » renverra.
+    location.href = decor.adresseDeReponse + fragmentDesConfies([...choisis]);
+  });
 
   for (const g of groupes) {
     cible.append(el(doc, "p", "wm-pension__titre", g.titre));
@@ -339,16 +406,28 @@ export function poserLaPlancheDeDepot(
     for (const p of g.pokemon) {
       const li = el(doc, "li", "");
       const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
-      const bloque = p.empeche !== null || enCours >= 2;
+      const bloque = p.empeche !== null || restantes === 0;
 
-      //  BLOQUÉ : UN `<span>`, PAS UN LIEN MORT. Un `<a>` sans `href`
-      //  n'est pas focalisable et se lit quand même comme un lien ;
-      //  mieux vaut qu'il n'en soit pas un.
-      const carte = el(doc, bloque ? "span" : "a", "wm-pension__carte");
+      /*  BLOQUÉ : UN `<span>`, PAS UN BOUTON MORT. Un bouton désactivé
+          se lit quand même comme quelque chose qu'on pourrait presser,
+          et celui-ci ne le sera jamais tant que le Pokémon est au
+          combat ou la pension pleine.
+
+          DISPONIBLE : UN `<button>`, PLUS UN `<a>`. Une carte qui se
+          coche et se décoche n'est pas une adresse — un lien aurait
+          promis une page, et le clic du milieu en aurait ouvert une.  */
+      const carte = el(doc, bloque ? "span" : "button", "wm-pension__carte");
       if (bloque) carte.classList.add("wm-pension__carte--bloquee");
       else {
-        (carte as HTMLAnchorElement).href = decor.adresseDeReponse +
-          fragmentDeConfier(p.id);
+        const b = carte as HTMLButtonElement;
+        b.type = "button";
+        b.setAttribute("aria-pressed", "false");
+        b.addEventListener("click", () => {
+          if (choisis.has(p.id)) choisis.delete(p.id);
+          else if (choisis.size < restantes) choisis.add(p.id);
+          rafraichir();
+        });
+        cartes.push({ id: p.id, bouton: b });
       }
 
       const img = vignette(doc, decor, p.especeId, nom);
@@ -367,6 +446,15 @@ export function poserLaPlancheDeDepot(
       ul.append(li);
     }
     cible.append(ul);
+  }
+
+  //  LA BARRE EN DERNIER, sous les cartes : on choisit puis on valide,
+  //  et un bouton posé au-dessus de ce qu'il valide se lit comme un
+  //  titre.
+  if (restantes > 0) {
+    barre.append(compte, partir);
+    cible.append(barre);
+    rafraichir();
   }
 }
 

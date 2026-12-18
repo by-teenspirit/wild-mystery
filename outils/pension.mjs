@@ -437,7 +437,12 @@ const MA_PENSION = {
   ],
   joursParNiveau: 10,
   tarif: 300,
+  //  LE PLAFOND DES NIVEAUX D'UN SÉJOUR — dix.
   plafond: 10,
+  //  ET CELUI DU NOMBRE DE DÉPÔTS — deux (0126). Deux noms, parce que
+  //  les confondre ouvrirait la pension à dix Pokémon ou plafonnerait
+  //  les séjours à deux niveaux.
+  depotsMax: 2,
 };
 
 console.log("");
@@ -455,8 +460,22 @@ await p.waitForTimeout(150);
         href: c.getAttribute("href"),
         nom: c.querySelector(".wm-pension__nom")?.textContent,
         bloquee: c.classList.contains("wm-pension__carte--bloquee"),
+        choisie: c.classList.contains("wm-pension__carte--choisie"),
+        presse: c.getAttribute("aria-pressed"),
+        ferme: c.disabled === true,
         texte: c.innerText.replace(/\s+/g, " ").trim(),
       })),
+      //  LA BARRE DE VALIDATION (17 décembre) : on coche, puis on
+      //  valide. Sans elle, les cartes se cochent et rien ne part.
+      barre: (() => {
+        const b = dans.querySelector(".wm-pension__deposer");
+        const c = dans.querySelector(".wm-pension__compte");
+        return b === null ? null : {
+          texte: b.textContent,
+          ferme: b.disabled === true,
+          compte: c?.textContent ?? "",
+        };
+      })(),
       //  LES MARGES DU MESSAGE : c'est le piège que ce harnais existe
       //  pour attraper, et il vaut pour les nouveaux paragraphes aussi.
       margeDuSous: (() => {
@@ -474,11 +493,16 @@ await p.waitForTimeout(150);
   );
   //  CELUI-LÀ EST LA DEMANDE : un pokémon de BOÎTE doit être
   //  déposable, et il ne l'était pas avant la 0120.
+  //
+  //  UN BOUTON DEPUIS LE 17 DÉCEMBRE, ET PLUS UN LIEN. La carte se
+  //  coche et se décoche — « comme les fossiles, on peut en déposer
+  //  plusieurs » —, donc elle ne mène nulle part : un lien aurait
+  //  promis une page, et le clic du milieu en aurait ouvert une.
   const deLaBoite = vu.cartes[2];
   dire(
-    "LE POKÉMON DE LA BOÎTE EST UN VRAI LIEN VERS LA RÉPONSE",
-    deLaBoite?.balise === "A" &&
-      deLaBoite.href === "/post?t=1028&mode=reply#wm-confier=aaaaaaaa-0000-0000-0000-000000000003",
+    "LE POKÉMON DE LA BOÎTE SE COCHE, ET N'EST PAS UN LIEN",
+    deLaBoite?.balise === "BUTTON" && deLaBoite.href === null &&
+      deLaBoite.presse === "false" && deLaBoite.ferme === false,
     JSON.stringify(deLaBoite),
   );
   dire(
@@ -508,6 +532,124 @@ await p.waitForTimeout(150);
     String(vu.margeDuSous),
   );
   dire("rien ne déborde", vu.deborde === false);
+}
+
+console.log("");
+console.log("");
+console.log("── le choix multiple (17 décembre) ──");
+{
+  //  UN SÉJOUR EN COURS SUR DEUX PLACES : il reste UNE place, et c'est
+  //  le cas que la demande nomme — « si y'en a déjà 1, on peut en
+  //  déposer qu'un ».
+  const lire = () =>
+    p.evaluate(() => {
+      const dans = document.querySelector("[data-wm-pension-confier]");
+      const cartes = [...dans.querySelectorAll(".wm-pension__carte")];
+      const b = dans.querySelector(".wm-pension__deposer");
+      return {
+        choisies: cartes.filter((c) => c.classList.contains("wm-pension__carte--choisie"))
+          .length,
+        fermees: cartes.filter((c) => c.disabled === true).length,
+        presse: cartes.map((c) => c.getAttribute("aria-pressed")),
+        bouton: b?.textContent ?? null,
+        boutonFerme: b?.disabled === true,
+        compte: dans.querySelector(".wm-pension__compte")?.textContent ?? "",
+      };
+    });
+
+  const avant = await lire();
+  dire(
+    "AU DÉPART, RIEN N'EST COCHÉ ET LE BOUTON NE PART PAS",
+    avant.choisies === 0 && avant.boutonFerme === true,
+    JSON.stringify(avant),
+  );
+  //  LE COMPTEUR DIT CE QUI RESTE, et c'est la réponse à la question
+  //  qu'on se pose en regardant les cartes — pas après avoir trouvé le
+  //  bouton.
+  dire(
+    "ET LE COMPTEUR DIT COMBIEN DE PLACES IL RESTE",
+    /1 de plus/.test(avant.compte),
+    avant.compte,
+  );
+
+  //  ON COCHE LE POKÉMON DE LA BOÎTE.
+  await p.evaluate(() =>
+    document.querySelectorAll(".wm-pension__carte")[2].dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    )
+  );
+  const apres = await lire();
+  dire(
+    "COCHÉE, LA CARTE LE DIT AU LECTEUR D'ÉCRAN AUSSI",
+    apres.choisies === 1 && apres.presse[2] === "true",
+    JSON.stringify(apres.presse),
+  );
+  dire(
+    "ET LE BOUTON DIT CE QU'IL VA FAIRE",
+    apres.boutonFerme === false && /ce Pokémon/.test(apres.bouton ?? ""),
+    `${apres.bouton} (fermé : ${apres.boutonFerme})`,
+  );
+  //  AU MAXIMUM, LES AUTRES SE FERMENT — c'est le plafond de la base,
+  //  lu par la planche et pas recopié dedans.
+  dire(
+    "AU MAXIMUM, LES AUTRES SE FERMENT — SAUF CELLE QUI EST COCHÉE",
+    apres.fermees === 1 && apres.presse[0] === "false",
+    `fermées : ${apres.fermees}`,
+  );
+  dire(
+    "ET LE COMPTEUR DIT QUE C'EST LE MAXIMUM",
+    /maximum/.test(apres.compte),
+    apres.compte,
+  );
+
+  //  DÉCOCHER DOIT ROUVRIR LES AUTRES : sans ça, le seul recours pour
+  //  changer d'avis serait de recharger la page.
+  await p.evaluate(() =>
+    document.querySelectorAll(".wm-pension__carte")[2].dispatchEvent(
+      new MouseEvent("click", { bubbles: true }),
+    )
+  );
+  const rouvert = await lire();
+  dire(
+    "DÉCOCHER ROUVRE LES AUTRES",
+    rouvert.choisies === 0 && rouvert.fermees === 0 && rouvert.boutonFerme === true,
+    JSON.stringify(rouvert),
+  );
+}
+
+console.log("");
+console.log("── la pension pleine ──");
+{
+  //  DEUX SÉJOURS SUR DEUX PLACES : « si y'en a 2, il faut faire un
+  //  message pour dire qu'il y a déjà 2 pokémons en pension et qu'il
+  //  faut en retirer au moins 1 ».
+  const pleine = {
+    ...MA_PENSION,
+    sejours: [MA_PENSION.sejours[0], { ...MA_PENSION.sejours[0], pensionId: "bbbbbbbb-2" }],
+  };
+  await p.evaluate((ma) => globalThis.wmPoserLaPlancheDePension(ma, true), pleine);
+  await p.waitForTimeout(120);
+  const vu = await p.evaluate(() => {
+    const dans = document.querySelector("[data-wm-pension-confier]");
+    return {
+      mot: dans.querySelector(".wm-pension__mot--fort")?.textContent ?? "",
+      boutons: dans.querySelectorAll("button.wm-pension__carte").length,
+      barre: dans.querySelector(".wm-pension__deposer") !== null,
+      bloquees: dans.querySelectorAll(".wm-pension__carte--bloquee").length,
+    };
+  });
+  dire(
+    "LA PLANCHE LE DIT AVANT DE CLIQUER, ET NOMME LE GESTE À FAIRE",
+    /déjà 2 Pokémon/.test(vu.mot) && /Reprends-en au moins un/.test(vu.mot),
+    vu.mot,
+  );
+  //  AUCUN BOUTON ET AUCUNE BARRE : cocher n'aurait aucun sens, et une
+  //  barre vide ferait chercher ce qu'on a mal fait.
+  dire(
+    "ET PLUS RIEN NE SE COCHE — NI CARTE, NI BARRE",
+    vu.boutons === 0 && vu.barre === false && vu.bloquees === 3,
+    JSON.stringify(vu),
+  );
 }
 
 console.log("");

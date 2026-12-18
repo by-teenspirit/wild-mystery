@@ -12,14 +12,18 @@ import {
   etatDuSejour,
   fragmentDeConfier,
   fragmentDeReprendre,
+  fragmentDesConfies,
   groupesAConfier,
-  lireLeConfier,
   lireLeReprendre,
+  lireLesConfies,
   lireMaPension,
-  messageDeConfier,
   messageDeReprendre,
+  messageDesDepots,
   nomsDEspeces,
+  phraseDesPlaces,
+  placesRestantes,
   type PokemonAConfier,
+  type PokemonADeposer,
   prixDeLaReprise,
   type SejourEnCours,
 } from "./pension-planche.ts";
@@ -116,14 +120,14 @@ Deno.test("CE QUI NE PEUT PAS PARTIR RESTE DANS LA LISTE", () => {
 });
 
 Deno.test("LE FRAGMENT PORTE L'IDENTIFIANT, ET SE RELIT", () => {
-  assertEquals(lireLeConfier(fragmentDeConfier(ID)), ID);
+  assertEquals(lireLesConfies(fragmentDeConfier(ID)), [ID]);
   assertEquals(lireLeReprendre(fragmentDeReprendre(ID2)), ID2);
 });
 
 Deno.test("UN FRAGMENT DE REPRISE N'EST PAS UN FRAGMENT DE DÉPÔT", () => {
   //  CELUI-LÀ COMPTE : un fragment de reprise lu par le dépôt écrirait
   //  le mauvais marqueur, et le joueur l'enverrait sans comprendre.
-  assertEquals(lireLeConfier(fragmentDeReprendre(ID)), null);
+  assertEquals(lireLesConfies(fragmentDeReprendre(ID)), []);
   assertEquals(lireLeReprendre(fragmentDeConfier(ID)), null);
 });
 
@@ -139,17 +143,27 @@ Deno.test("CE QUI N'EST PAS UN UUID NE TRAVERSE PAS", () => {
       "#",
     ]
   ) {
-    assertEquals(lireLeConfier(faux), null, faux);
+    assertEquals(lireLesConfies(faux), [], faux);
   }
 });
 
-Deno.test("LES DEUX MESSAGES GARDENT LA LIGNE DU SUJET", () => {
-  //  Elle était dans la codebox que la planche remplace, et c'est le
-  //  staff qui la lit.
-  for (const m of [messageDeConfier(ID), messageDeReprendre(ID2)]) {
-    assertStringIncludes(m, "Lien vers la carte dresseur");
-  }
-  assertStringIncludes(messageDeConfier(ID), `[[WM-ACTION:confier:${ID}]]`);
+Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
+  //  ── CE QUI A CHANGÉ LE 17 DÉCEMBRE, ET CE QUI N'A PAS CHANGÉ ──────
+  //
+  //  La ligne « Lien vers la carte dresseur » venait de la codebox que
+  //  la planche a remplacée. Le dépôt la perd : elle n'a jamais porté
+  //  de lien — elle dit « réponse ici », et c'était au joueur de la
+  //  remplir —, et la card dit maintenant DE QUEL Pokémon il s'agit.
+  //
+  //  LA REPRISE LA GARDE. On n'a demandé que le dépôt, et changer le
+  //  message de reprise au passage serait changer un texte que
+  //  personne n'a demandé de changer.
+  assertStringIncludes(messageDeReprendre(ID2), "Lien vers la carte dresseur");
+  assertEquals(
+    messageDesDepots([P1], NOM, SPRITE).includes("Lien vers la carte dresseur"),
+    false,
+  );
+  assertStringIncludes(messageDesDepots([P1], NOM, SPRITE), `[[WM-PENSION:${ID}]]`);
   assertStringIncludes(messageDeReprendre(ID2), `[[WM-ACTION:reprendre:${ID2}]]`);
 });
 
@@ -225,4 +239,150 @@ Deno.test("UN FICHIER ABSURDE REND UNE CARTE VIDE, PAS UNE ERREUR", () => {
   });
   assertEquals(noms.size, 1);
   assertEquals(noms.get(25), "Pikachu");
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  LE DÉPÔT MULTIPLE ET SA CARD — 17 décembre
+// ════════════════════════════════════════════════════════════════════
+
+const P1: PokemonADeposer = { id: ID, especeId: 25, surnom: null, niveau: 23 };
+const P2: PokemonADeposer = {
+  id: "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35",
+  especeId: 133,
+  surnom: "Bouboule",
+  niveau: 17,
+};
+const NOM = (p: PokemonADeposer) => p.surnom ?? (p.especeId === 25 ? "Pikachu" : "Évoli");
+const SPRITE = (id: number) => `https://exemple.test/img/${id}.png`;
+
+Deno.test("UN SEUL DÉPÔT : LA PHRASE, LA CARD, LE MARQUEUR", () => {
+  const m = messageDesDepots([P1], NOM, SPRITE);
+  //  LA LIGNE DE LA CARTE DRESSEUR N'Y EST PLUS. Elle disait « réponse
+  //  ici » et n'a jamais porté de lien ; la card dit de quel Pokémon
+  //  il s'agit, ce que le lien ne disait pas.
+  assertEquals(m.includes("Lien vers la carte dresseur"), false);
+  assertStringIncludes(m, "Je souhaite déposer Pikachu en pension.");
+  assertStringIncludes(m, 'class="wm-combat__ecrin"');
+  assertStringIncludes(m, "https://exemple.test/img/25.png");
+  assertStringIncludes(m, "Niveau 23.");
+  //  LE MARQUEUR EN DERNIER, après une ligne vide : c'est sa place dans
+  //  le panier de fossiles, et un joueur qui écrit sous le texte ne
+  //  doit pas écrire entre la phrase et le bloc.
+  assertEquals(m.endsWith(`[[WM-PENSION:${ID}]]`), true);
+  assertStringIncludes(m, `\n\n[[WM-PENSION:`);
+});
+
+Deno.test("DEUX DÉPÔTS : LA LISTE CHIFFRÉE, COMME LE PANIER", () => {
+  //  « Comme les fossiles » — donc la forme du panier : une phrase au
+  //  singulier, une liste chiffrée au-delà. Le nombre est ce que le
+  //  staff doit voir en premier.
+  const m = messageDesDepots([P1, P2], NOM, SPRITE);
+  assertStringIncludes(m, "Je souhaite déposer 2 pokémons en pension :");
+  assertStringIncludes(m, "— Pikachu, niveau 23.");
+  assertStringIncludes(m, "— Bouboule, niveau 17.");
+  //  LES DEUX CARDS, DANS L'ORDRE CHOISI.
+  const a = m.indexOf("img/25.png");
+  const b = m.indexOf("img/133.png");
+  assertEquals(a > 0 && b > a, true, "la card du premier vient avant celle du second");
+  assertEquals(m.endsWith(`[[WM-PENSION:${ID}|${P2.id}]]`), true);
+});
+
+Deno.test("SANS SPRITE, PAS D'ÉCRIN VIDE", () => {
+  //  Un cadre autour de rien se lit comme une image qui n'a pas chargé
+  //  — la règle tranchée pour la bredouille le matin même. Le nom et le
+  //  niveau restent : c'est l'information, l'image est l'illustration.
+  const m = messageDesDepots([P1], NOM, () => null);
+  assertEquals(m.includes("wm-combat__ecrin"), false);
+  assertEquals(m.includes("<img"), false);
+  assertStringIncludes(m, "Niveau 23.");
+  assertStringIncludes(m, "Je souhaite déposer Pikachu en pension.");
+});
+
+Deno.test("UN SURNOM N'INJECTE PAS DE HTML DANS LE SUJET DE QUELQU'UN D'AUTRE", () => {
+  //  Un surnom est écrit par un joueur. Recopié tel quel, il ferait du
+  //  message de dépôt un endroit d'où l'on pose des balises dans le
+  //  sujet du gérant.
+  const vilain: PokemonADeposer = {
+    ...P1,
+    surnom: '<img src=x onerror="alert(1)">',
+  };
+  const m = messageDesDepots([vilain], (p) => p.surnom ?? "", SPRITE);
+  //  LE TEXTE « onerror » RESTE, ÉCHAPPÉ — c'est le surnom, et il doit
+  //  s'afficher tel que le joueur l'a écrit. Ce qu'on mesure, c'est
+  //  qu'il ne NAÎT aucune balise de lui : une seule `<img` dans le
+  //  message, celle du sprite, et pas un guillemet qui sort de son
+  //  attribut.
+  assertEquals((m.match(/<img/g) ?? []).length, 1, "une seule balise image : le sprite");
+  assertEquals(m.includes('onerror="'), false, "aucun attribut ne se referme");
+  assertStringIncludes(m, "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+});
+
+Deno.test("AUCUN DÉPÔT N'ÉCRIT RIEN", () => {
+  //  Et pas une phrase vide suivie d'un marqueur vide, qui serait un
+  //  message posté pour rien dans le sujet du gérant.
+  assertEquals(messageDesDepots([], NOM, SPRITE), "");
+});
+
+Deno.test("LE FRAGMENT PORTE PLUSIEURS IDENTIFIANTS, ET LES RELIT", () => {
+  assertEquals(lireLesConfies(fragmentDesConfies([ID, P2.id])), [ID, P2.id]);
+  //  UN SEUL GARDE LA FORME D'AVANT : un lien ouvert dans un onglet
+  //  continue de marcher.
+  assertEquals(lireLesConfies(fragmentDeConfier(ID)), [ID]);
+  //  UN ABÎMÉ N'EMPORTE PAS LES AUTRES, même règle que le marqueur.
+  assertEquals(lireLesConfies(`#wm-confier=pas-un-uuid,${P2.id}`), [P2.id]);
+  //  LE MÊME DEUX FOIS NE COMPTE QU'UNE : sans ça le message
+  //  demanderait deux dépôts du même Pokémon et la base refuserait le
+  //  second avec « il est déjà en pension ».
+  assertEquals(lireLesConfies(`#wm-confier=${ID},${ID.toUpperCase()}`), [ID]);
+  //  ET UN FRAGMENT DE REPRISE NE SE LIT PAS COMME UN DÉPÔT.
+  assertEquals(lireLesConfies(fragmentDeReprendre(ID)), []);
+});
+
+Deno.test("LES PLACES QUI RESTENT, ET LA PHRASE QUAND IL N'Y EN A PLUS", () => {
+  const base = { aConfier: [], joursParNiveau: 10, tarif: 0, plafond: 10 };
+  const sejour = (id: string): SejourEnCours => ({
+    pensionId: id,
+    pokemonId: id,
+    especeId: 25,
+    surnom: null,
+    niveau: 20,
+    tarif: 0,
+    publique: true,
+    gerant: null,
+    accepte: true,
+    jours: 3,
+    niveaux: 0,
+    reprenableIci: true,
+  });
+
+  assertEquals(placesRestantes({ ...base, sejours: [], depotsMax: 2 }), 2);
+  assertEquals(placesRestantes({ ...base, sejours: [sejour("a")], depotsMax: 2 }), 1);
+  assertEquals(
+    placesRestantes({ ...base, sejours: [sejour("a"), sejour("b")], depotsMax: 2 }),
+    0,
+  );
+  //  JAMAIS NÉGATIF : un séjour de plus que le plafond est possible —
+  //  une ligne posée à la main, un plafond baissé — et « −1 place »
+  //  n'aurait aucun sens à l'écran.
+  assertEquals(
+    placesRestantes({
+      ...base,
+      sejours: [sejour("a"), sejour("b"), sejour("c")],
+      depotsMax: 2,
+    }),
+    0,
+  );
+  //  SANS `depotsMax`, ON NE SAIT PAS : une base pas encore migrée ne
+  //  le rend pas, et bloquer sur une clef absente empêcherait un dépôt
+  //  légitime. La base refusera, avec sa phrase.
+  assertEquals(placesRestantes({ ...base, sejours: [], depotsMax: null }), null);
+
+  assertEquals(phraseDesPlaces({ ...base, sejours: [], depotsMax: 2 }), null);
+  assertEquals(phraseDesPlaces({ ...base, sejours: [sejour("a")], depotsMax: 2 }), null);
+  assertEquals(
+    phraseDesPlaces({ ...base, sejours: [sejour("a"), sejour("b")], depotsMax: 2 }),
+    "Tu as déjà 2 Pokémon en pension, c'est le maximum. " +
+      "Reprends-en au moins un pour en déposer un autre.",
+  );
+  assertEquals(phraseDesPlaces({ ...base, sejours: [sejour("a")], depotsMax: null }), null);
 });

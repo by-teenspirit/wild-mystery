@@ -30615,9 +30615,70 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   border-radius: var(--wm-rayon-md, 8px);
 }
 
-#modernbb a.wm-pension__carte:hover,
-#modernbb a.wm-pension__carte:focus-visible {
+#modernbb button.wm-pension__carte {
+  width: 100%;
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#modernbb button.wm-pension__carte:hover,
+#modernbb button.wm-pension__carte:focus-visible {
   border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb button.wm-pension__carte--choisie {
+  background: var(--wm-fond-douce, #f3e1d2);
+  border-color: var(--wm-accent-primaire, #275e7a);
+  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb button.wm-pension__carte:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+#modernbb .wm-pension__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--wm-espace-10, 10px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-pension__compte {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-pension__deposer {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
+  font: inherit;
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-fond-surface, #fffbf7);
+  cursor: pointer;
+  background: var(--wm-accent-primaire, #275e7a);
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-md, 8px);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#modernbb .wm-pension__deposer:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+#modernbb .wm-pension__deposer:hover:not(:disabled),
+#modernbb .wm-pension__deposer:focus-visible:not(:disabled) {
+  background: var(--wm-encre, #2e2018);
+  border-color: var(--wm-encre, #2e2018);
 }
 
 #modernbb .wm-pension__carte--bloquee {

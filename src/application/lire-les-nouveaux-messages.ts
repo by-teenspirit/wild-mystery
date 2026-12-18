@@ -51,6 +51,7 @@
 
 import type { Evenement } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
+import { lireLesDepots } from "../domaine/depot-en-pension.ts";
 import { quelFossile } from "../domaine/fossile.ts";
 import { estUneDemandeDePension } from "../domaine/action.ts";
 import { fouiller } from "../domaine/fouille.ts";
@@ -62,12 +63,14 @@ import type { Action } from "../domaine/action.ts";
 import type {
   ActionLue,
   Combats,
+  DepotEnPensionLu,
   EtatDuJeu,
   Faune,
   FouilleResolue,
   FouillesDuJeu,
   Horloge,
   LecteurDActions,
+  LecteurDeDepotsEnPension,
   Pensions,
   RefusDuJeu,
   Registre,
@@ -232,6 +235,21 @@ export class LireLesNouveauxMessages {
     //  Sans ce port, les quatre verbes sont notés au journal et rien ne
     //  se passe — c'est-à-dire le comportement d'avant aujourd'hui.
     private readonly pensions: Pensions | null = null,
+    //  ── LES DÉPÔTS À PLUSIEURS, FACULTATIFS POUR LA MÊME RAISON ─────
+    //
+    //  « Comme les fossiles, on peut en déposer plusieurs. Max 2. »
+    //  — 17 décembre.
+    //
+    //  `[[WM-ACTION:confier:N]]` NE POUVAIT PAS LE FAIRE : `action.ts`
+    //  pose « une seule action par message », et c'est elle qui rend un
+    //  message relu inoffensif. Le panier de fossiles a reçu son propre
+    //  marqueur le 8 décembre pour cette raison exacte ; le dépôt reçoit
+    //  le sien.
+    //
+    //  Sans ce lecteur, les `[[WM-PENSION:…]]` ne sont pas lus du tout
+    //  — c'est-à-dire le comportement d'avant aujourd'hui, et non un
+    //  dépôt à moitié fait.
+    private readonly depots: LecteurDeDepotsEnPension | null = null,
   ) {}
 
   /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
@@ -309,6 +327,35 @@ export class LireLesNouveauxMessages {
         //  Une action perdue n'emporte pas les suivantes : le joueur
         //  d'après n'a rien fait de mal.
         erreurs.push(`message ${lue.messageId} (sujet ${sujetId}) : ${raison(e)}`);
+      }
+    }
+
+    //  ── LES DÉPÔTS EN PENSION, APRÈS LES ACTIONS ────────────────────
+    //
+    //  DEUX LECTURES DU MÊME SUJET, ET C'EST ASSUMÉ. `actionsDuSujet` et
+    //  `depotsDuSujet` relisent chacune les mêmes pages. Les fondre en
+    //  une demanderait que l'adaptateur rende les deux à la fois,
+    //  c'est-à-dire que la couche application sache qu'un marqueur et
+    //  une action vivent dans le même corps — exactement ce que le
+    //  panier de fossiles a refusé de faire le 8 décembre.
+    //
+    //  LE COÛT EST BORNÉ : seuls les sujets remués sont relus, et
+    //  `messagesApres` ne descend que les pages qui portent du neuf.
+    //
+    //  ELLES NE SE MARCHENT PAS DESSUS : un message porte un
+    //  `[[WM-ACTION:…]]` ou un `[[WM-PENSION:…]]`, jamais les deux, la
+    //  planche n'écrivant que l'un ou l'autre. Un message qui porterait
+    //  les deux a été écrit à la main et subirait les deux — ce qui est
+    //  ce qu'il demande.
+    if (this.depots !== null) {
+      for (const lu of await this.depots.depotsDuSujet(sujetId, depuisMessageId)) {
+        try {
+          await this.resoudreLesDepots(lu, sujetId, erreurs);
+        } catch (e) {
+          erreurs.push(
+            `message ${lu.messageId} (sujet ${sujetId}) : ${raison(e)}`,
+          );
+        }
       }
     }
 
@@ -623,6 +670,99 @@ export class LireLesNouveauxMessages {
         );
       },
     );
+  }
+
+  /** Les dépôts d'un seul message, dans l'ordre du marqueur.
+   *
+   *  ── CE QUI EST VÉRIFIÉ, ET PAR QUI ──────────────────────────────
+   *
+   *  La grammaire ici (le domaine), le plafond là-bas (la base). On ne
+   *  compte PAS les séjours avant d'appeler : deux dépôts dans le même
+   *  message, c'est deux appels, et entre les deux le compte change.
+   *  Le vérifier ici donnerait un plafond juste à la première ligne et
+   *  faux à la seconde — alors que `confier_un_pokemon` le relit à
+   *  chaque fois.
+   *
+   *  LA PLANCHE LE SAIT AUSSI, et c'est voulu : elle borne le choix
+   *  pour éviter d'attendre cinq minutes un refus. Mais elle ne le
+   *  GARANTIT pas — un message écrit à la main passe à côté d'elle.
+   *
+   *  ── LE RANG SERT ICI ─────────────────────────────────────────────
+   *
+   *  « Le dépôt 2 a été refusé » désigne la deuxième ligne du message
+   *  du joueur. Sans lui, deux refus dans un message se liraient comme
+   *  deux fois la même phrase.
+   */
+  private async resoudreLesDepots(
+    lu: DepotEnPensionLu,
+    sujetId: number,
+    erreurs: string[],
+  ): Promise<void> {
+    if (this.pensions === null) {
+      erreurs.push(
+        `message ${lu.messageId} : un dépôt en pension a été demandé, ` +
+          `mais la pension n'est pas servie par cette relève`,
+      );
+      return;
+    }
+
+    const joueurId = await this.jeu.joueurDuCompte(lu.auteurId);
+    if (joueurId === null) {
+      //  Cas normal : quelqu'un sans fiche validée a cliqué.
+      erreurs.push(
+        `message ${lu.messageId} : ${lu.auteurPseudo} (compte ${lu.auteurId}) ` +
+          `n'est lié à aucun joueur, dépôt ignoré`,
+      );
+      return;
+    }
+
+    const lecture = lireLesDepots(lu.marqueur);
+    if (lecture === null) {
+      //  L'adaptateur a trouvé un marqueur que le domaine ne lit pas :
+      //  les deux expressions ne sont plus d'accord. Ça ne doit pas
+      //  arriver, donc ça se dit — en silence, ce serait une demande
+      //  perdue sans trace.
+      erreurs.push(
+        `message ${lu.messageId} : marqueur de dépôt illisible ` +
+          `(${lu.marqueur.slice(0, 60)})`,
+      );
+      return;
+    }
+    for (const dit of lecture.ecartees) {
+      erreurs.push(`message ${lu.messageId} : ${dit}`);
+    }
+
+    for (const d of lecture.depots) {
+      const quoi = { sujetId, messageId: lu.messageId, joueurId };
+      const r = await this.pensions.confier({ ...quoi, pokemonId: d.pokemonId });
+
+      //  `DEJA_LU` EST LE CAS NORMAL, PAS UN REFUS — la relève relit.
+      //  On ne pousse aucune ligne d'erreur, mais on redemande l'accusé,
+      //  parce qu'on ne sait pas s'il est parti la fois d'avant.
+      if (!r.confie && r.raison !== "DEJA_LU") {
+        erreurs.push(
+          `message ${lu.messageId}, dépôt ${d.rang} : ` +
+            `${phraseDeRefusDePension(r.raison, { type: "confier" })}`,
+        );
+        //  ON CONTINUE SUR LE SUIVANT. Un dépôt refusé parce que ce
+        //  Pokémon-là est au combat n'a aucune raison d'emporter
+        //  l'autre — et au plafond, le second sera refusé tout seul,
+        //  par la base, avec sa propre phrase.
+        continue;
+      }
+
+      //  L'ACCUSÉ NE DOIT RIEN EMPORTER S'IL ÉCHOUE : la leçon du
+      //  3 décembre. Le dépôt est fait ; si la file refuse l'accusé, le
+      //  joueur voit son séjour dans son carnet.
+      await this.pensions.dire({ ...quoi, quoi: "confie", pensionId: r.pensionId })
+        .catch((e: unknown) => {
+          erreurs.push(
+            `message ${lu.messageId}, dépôt ${d.rang} : la pension a bien ` +
+              `fait son travail, mais l'accusé du Maître du Jeu n'a pas pu ` +
+              `être demandé (${raison(e)})`,
+          );
+        });
+    }
   }
 
   /** Une fouille rend UNE chose : rien, des Pokédollars, un objet, un

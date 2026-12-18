@@ -64,11 +64,11 @@ import {
 } from "../src/adaptateurs/navigateur/module-pension.ts";
 import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
 import {
-  lireLeConfier,
   lireLeReprendre,
+  lireLesConfies,
   lireMaPension,
-  messageDeConfier,
   messageDeReprendre,
+  messageDesDepots,
   nomsDEspeces,
 } from "../src/navigateur/pension-planche.ts";
 import {
@@ -1180,11 +1180,36 @@ async function poserLaPension(): Promise<void> {
   //  attend SCEditor, qui se monte après nous — c'est la leçon du
   //  8 décembre, et on ne la réapprend pas.
   if (surLaReponse) {
-    const quoi = lireLeConfier(location.hash) ?? lireLeReprendre(location.hash);
-    if (quoi === null) return;
-    const texte = lireLeConfier(location.hash) !== null
-      ? messageDeConfier(quoi)
-      : messageDeReprendre(quoi);
+    const confies = lireLesConfies(location.hash);
+    const repris = lireLeReprendre(location.hash);
+    if (confies.length === 0 && repris === null) return;
+
+    /*  ── LE DÉPÔT RELIT `ma_pension`, LA REPRISE NON ────────────────
+
+        Le fragment ne porte que des identifiants, et c'est voulu :
+        y écrire le nom, le niveau et l'espèce en ferait une seconde
+        vérité, recopiée dans une adresse, qui serait fausse dès qu'un
+        Pokémon monte d'un niveau entre le clic et l'envoi.
+
+        DONC ON RELIT. Le sujet est dans `?t=`, le Pokémon est encore
+        dans `aConfier` — il n'est pas déposé tant que le message n'est
+        pas posté —, et `especes.json` donne les noms. Un aller-retour
+        de plus sur une page qu'on vient d'ouvrir à dessein.
+
+        LA REPRISE N'EN A PAS BESOIN : son message ne porte ni card ni
+        nom, et lui faire payer la lecture serait payer pour rien.  */
+    let texte: string;
+    if (confies.length > 0) {
+      texte = await texteDesDepots(p.get("t"), confies);
+      //  RIEN À ÉCRIRE PLUTÔT QU'UN MESSAGE FAUX : si la lecture
+      //  échoue, mieux vaut un éditeur vide — le joueur voit qu'il
+      //  manque quelque chose — qu'un marqueur sans sa phrase, posté
+      //  dans le sujet du gérant.
+      if (texte === "") return;
+    } else {
+      texte = messageDeReprendre(repris as string);
+    }
+
     //  LE FRAGMENT PART TOUT DE SUITE : rechargée, la page le rejouerait
     //  et doublerait le texte.
     history.replaceState(null, "", location.pathname + location.search);
@@ -1262,6 +1287,68 @@ async function poserLaPension(): Promise<void> {
 
   poserLaPlancheDeDepot(document, ma, decor, nomDEspece, connecte);
   poserLaReprise(document, ma, decor, nomDEspece, connecte);
+}
+
+/** Le texte d'un message de dépôt, nom et sprite compris.
+ *
+ *  `""` QUAND ON NE PEUT PAS L'ÉCRIRE EN ENTIER. Pas de message à
+ *  moitié : un marqueur sans sa phrase serait posté dans le sujet du
+ *  gérant et n'y dirait rien de lisible.
+ *
+ *  LES POKÉMON SONT PRIS DANS L'ORDRE DU FRAGMENT, qui est celui que le
+ *  joueur a coché. Les trier par espèce ou par niveau ferait que
+ *  « le dépôt 2 a été refusé » ne désignerait pas sa deuxième ligne. */
+async function texteDesDepots(
+  t: string | null,
+  ids: readonly string[],
+): Promise<string> {
+  const sujet = t === null ? null : Number.parseInt(t, 10);
+  if (sujet === null || !Number.isInteger(sujet)) return "";
+  const config = await configSupabase();
+  if (config === null) return "";
+
+  const mien = await appeler(config, "ma_pension", { sujetId: sujet })
+    .catch(() => null);
+  if (mien === null) return "";
+  const ma = lireMaPension(mien);
+
+  //  CE QUI EST ENCORE À CONFIER, dans l'ordre du fragment. Un
+  //  identifiant qui n'y est plus — déposé depuis un autre onglet,
+  //  parti au combat — est sauté : la base le refuserait de toute
+  //  façon, et l'écrire dans la phrase annoncerait un dépôt qui
+  //  n'aurait pas lieu.
+  const aDeposer = ids
+    .map((id) => ma.aConfier.find((x) => x.id === id && x.empeche === null))
+    .filter((x): x is NonNullable<typeof x> => x !== undefined)
+    .map((x) => ({
+      id: x.id,
+      especeId: x.especeId,
+      surnom: x.surnom,
+      niveau: x.niveau,
+    }));
+  if (aDeposer.length === 0) return "";
+
+  /*  LES NOMS VIENNENT DU MÊME FICHIER QUE LA PLANCHE, et la lecture
+      vit dans `pension-planche.ts` où elle est mesurée contre le vrai
+      fichier — la leçon du 14 décembre, où une lecture écrite ici
+      attendait un tableau de paires et affichait « Pokémon niv. 20 »
+      pendant que tout passait au vert.  */
+  let noms = new Map<number, string>();
+  if (RACINE !== null) {
+    const lu = await fetch(`${RACINE}especes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    noms = nomsDEspeces(lu);
+  }
+
+  return messageDesDepots(
+    aDeposer,
+    (x) => x.surnom ?? noms.get(x.especeId) ?? `Pokémon niv. ${x.niveau}`,
+    (especeId) =>
+      DEPOT === null || !Number.isInteger(especeId) || especeId <= 0
+        ? null
+        : `${DEPOT}assets/sprites-figes/forum/${especeId}.png`,
+  );
 }
 
 async function poserLesTerritoires(): Promise<void> {
