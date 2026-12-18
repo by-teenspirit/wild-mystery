@@ -344,16 +344,16 @@ const range = await p.evaluate(() => {
       (mention.compareDocumentPosition(premiere) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
     ouverts: fiches.filter((f) => f.querySelector(".wm-lexique__bascule")?.hasAttribute("open"))
       .length,
-    //  EN HAUT À GAUCHE DE L'IMAGE, et au-dessus d'elle.
+    //  EN HAUT À DROITE DE L'IMAGE, et au-dessus d'elle.
     coins: fiches.map((f) => {
       const a = f.querySelector(".wm-lexique__affiche").getBoundingClientRect();
       const t = f.querySelector(".wm-lexique__ia-texte").getBoundingClientRect();
       const x = t.left + t.width / 2, y = t.top + t.height / 2;
       const dessus = document.elementFromPoint(x, y);
       return {
-        gauche: Math.round(t.left - a.left),
+        droite: Math.round(a.right - t.right),
         haut: Math.round(t.top - a.top),
-        moitie: t.left + t.width < a.left + a.width / 2 &&
+        moitie: t.left > a.left + a.width / 2 &&
           t.top + t.height < a.top + a.height / 2,
         cible: Math.round(f.querySelector(".wm-lexique__ia").getBoundingClientRect().height),
         cliquable: dessus === null || f.querySelector(".wm-lexique__ia").contains(dessus) ||
@@ -415,11 +415,11 @@ dire(
 dire("et elle est en tête, hors de tout pliage", range.mentionEnTete);
 dire("les onze boutons sont FERMÉS au chargement", range.ouverts === 0, `${range.ouverts}`);
 dire(
-  "chaque bouton est EN HAUT À GAUCHE de son image",
+  "chaque bouton est EN HAUT À DROITE de son image",
   range.coins.every((c) =>
-    c.moitie && c.gauche >= 0 && c.gauche <= 12 && c.haut >= 0 && c.haut <= 12
+    c.moitie && c.droite >= 0 && c.droite <= 12 && c.haut >= 0 && c.haut <= 12
   ),
-  JSON.stringify(range.coins.map((c) => [c.gauche, c.haut])),
+  JSON.stringify(range.coins.map((c) => [c.droite, c.haut])),
 );
 dire(
   "sa zone cliquable fait au moins 44 px",

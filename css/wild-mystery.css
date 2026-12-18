@@ -23793,7 +23793,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   position: absolute;
   z-index: 2;
   top: 0;
-  left: 0;
+  right: 0;
   margin: 0;
 }
 
@@ -23803,6 +23803,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   min-height: var(--wm-cible-tactile, 44px);
   box-sizing: border-box;
   align-items: flex-start;
+  justify-content: flex-end;
   padding: var(--wm-espace-8, 8px);
   cursor: pointer;
   list-style: none;
