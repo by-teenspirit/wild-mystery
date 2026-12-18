@@ -14,6 +14,8 @@ import {
   poserLaSuivante,
   poserLeSommaire,
 } from "../src/adaptateurs/navigateur/module-annexes.ts";
+import { dessinerLesDepots } from "../src/adaptateurs/navigateur/module-depot.ts";
+import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
@@ -202,6 +204,22 @@ g.wmPoserLaPlancheDePension = (brut: any, connecte: boolean): void => {
   const nom = (id: number) => noms[id] ?? null;
   poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
   poserLaReprise(document, ma, decor, nom, connecte);
+};
+
+/*  L'ENCART D'UN MESSAGE DE DÉPÔT (18 décembre).
+
+    `masquerLesMarqueurs` D'ABORD, comme dans la vraie page : le module
+    attend un `<span class="wm-marqueur" hidden>` et pas un nœud de
+    texte. Un harnais qui lui donnerait le marqueur en clair mesurerait
+    un chemin que personne n'emprunte. */
+g.wmDessinerLesDepots = (): number => {
+  masquerLesMarqueurs(document);
+  const noms: Record<number, string> = { 359: "Absol", 408: "Kranidos" };
+  return dessinerLesDepots({
+    doc: document,
+    nomDEspece: (id: number) => noms[id] ?? null,
+    spriteDe: (id: number) => `/sprites/${id}.png`,
+  });
 };
 
 // deno-lint-ignore no-explicit-any

@@ -46,6 +46,26 @@ export type DepotDemande = {
   /** Sa place dans le marqueur, à partir de 1. */
   readonly rang: number;
   readonly pokemonId: string;
+  /** Le numéro d'espèce, QUAND le marqueur le porte.
+   *
+   *  ── UNE INDICATION D'AFFICHAGE, ET RIEN D'AUTRE ─────────────────
+   *
+   *  Elle sert à une seule chose : dessiner le sprite dans l'encart du
+   *  message, chez QUELQU'UN QUI N'A PAS LE DROIT de lire la boîte de
+   *  l'auteur. Un visiteur qui ouvre le sujet ne peut pas interroger
+   *  la base sur les Pokémon d'un autre, et c'est bien ainsi — donc
+   *  l'image doit voyager avec le message.
+   *
+   *  LA RELÈVE NE LA LIT PAS. Elle appelle `confier_un_pokemon` avec
+   *  l'identifiant, et la base retrouve l'espèce elle-même. Si les
+   *  deux divergeaient — un marqueur recopié à la main, par exemple —
+   *  c'est la base qui a raison, et le seul dégât est un sprite faux
+   *  dans un vieux message.
+   *
+   *  `null` QUAND ELLE MANQUE : les marqueurs écrits avant le
+   *  18 décembre n'en portent pas, et un message posté ne se réécrit
+   *  pas. L'encart se dessinera sans image. */
+  readonly especeId: number | null;
 };
 
 /** Ce que la relève tire d'un message.
@@ -112,7 +132,14 @@ export function lireLesDepots(texte: string): LectureDesDepots | null {
   const ecartees: string[] = [];
 
   for (const [i, brut] of m[1].split("|").entries()) {
-    const id = brut.trim();
+    //  `<identifiant>@<espèce>` : tout ce qui suit l'arobase est
+    //  l'indication d'affichage. Elle est facultative, et une
+    //  indication abîmée ne fait pas tomber le dépôt — c'est une
+    //  image, pas une donnée de jeu.
+    const [avant, apres] = brut.split("@");
+    const id = avant.trim();
+    const espece = apres === undefined ? null : Number.parseInt(apres.trim(), 10);
+    const especeId = espece !== null && Number.isInteger(espece) && espece > 0 ? espece : null;
     if (depots.length >= DEPOTS_PAR_MESSAGE_MAX) {
       ecartees.push(
         `dépôt ${i + 1} : au-delà des ${DEPOTS_PAR_MESSAGE_MAX} d'un message`,
@@ -131,7 +158,7 @@ export function lireLesDepots(texte: string): LectureDesDepots | null {
       ecartees.push(`dépôt ${i + 1} : « ${id} » est déjà dans ce message`);
       continue;
     }
-    depots.push({ rang: depots.length + 1, pokemonId: id });
+    depots.push({ rang: depots.length + 1, pokemonId: id, especeId });
   }
 
   return { depots, ecartees };

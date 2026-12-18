@@ -375,8 +375,20 @@ export type PokemonADeposer = {
  *  dans une adresse, donc il garde la barre du panier de fossiles. La
  *  grammaire se lit dans `src/domaine/depot-en-pension.ts`, et elle
  *  n'est écrite qu'ici. */
-export function marqueurDesDepots(pokemonIds: readonly string[]): string {
-  return `[[WM-PENSION:${pokemonIds.join("|")}]]`;
+export function marqueurDesDepots(
+  depots: readonly { readonly id: string; readonly especeId: number }[],
+): string {
+  //  ── `<identifiant>@<espèce>` DEPUIS LE 18 DÉCEMBRE ───────────────
+  //
+  //  L'espèce est une INDICATION D'AFFICHAGE : elle sert à dessiner le
+  //  sprite de l'encart chez quelqu'un qui n'a pas le droit de lire la
+  //  boîte de l'auteur. La relève ne la lit pas — elle appelle
+  //  `confier_un_pokemon` avec l'identifiant, et la base retrouve
+  //  l'espèce elle-même. Si les deux divergeaient, la base a raison.
+  const dits = depots.map((d) =>
+    Number.isInteger(d.especeId) && d.especeId > 0 ? `${d.id}@${d.especeId}` : d.id
+  );
+  return `[[WM-PENSION:${dits.join("|")}]]`;
 }
 
 /** Le message entier : la phrase, la liste, puis le marqueur.
@@ -404,7 +416,7 @@ export function messageDesDepots(
   nomDe: (p: PokemonADeposer) => string,
 ): string {
   if (depots.length === 0) return "";
-  const marqueur = marqueurDesDepots(depots.map((p) => p.id));
+  const marqueur = marqueurDesDepots(depots);
 
   if (depots.length === 1) {
     return `Je souhaite déposer ${nomDe(depots[0])} en pension.\n\n${marqueur}`;

@@ -440,3 +440,76 @@
   color: var(--wm-accent-terre, #8b4725);
   font-weight: var(--wm-graisse-gras, 700);
 }
+
+/*  ── L'ENCART D'UN MESSAGE DE DÉPÔT ─────────────────────────────────
+
+    Le message est du texte ; cet encart est dessiné par-dessus, à
+    l'affichage (`module-depot.ts`). C'est le choix du 18 décembre :
+    « on peut retirer le HTML, comme dans les fossiles, mais ce serait
+    bien d'afficher quand même en encart joli ».
+
+    LES JETONS SONT CEUX DE L'ÉCRIN DE LA FOUILLE, posé la veille. Un
+    seul dessin, une seule paire de couleurs à tenir d'accord. */
+#modernbb .postbody .content .wm-depot {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .postbody .content .wm-depot__surtitre {
+  margin: 0 0 var(--wm-espace-10, 10px);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-surtitre, 1.4);
+  color: var(--wm-accent-terre, #8b4725);
+  text-transform: uppercase;
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+}
+
+/*  UNE LISTE, PAS UNE GRILLE : deux pensionnaires au maximum, et une
+    grille à deux colonnes casserait la lecture en colonne sur
+    téléphone pour ne gagner qu'une ligne. */
+#modernbb .postbody .content .wm-depot__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .postbody .content .wm-depot__un {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  margin: 0;
+}
+
+/*  L'ÉCRIN DE LA FOUILLE, en plus petit : 44 dans 60 au lieu de 48
+    dans 68. Deux rangées côte à côte doivent tenir sans pousser le
+    message. */
+#modernbb .postbody .content .wm-depot__ecrin {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .postbody .content .wm-depot__ecrin img {
+  width: 44px;
+  height: 44px;
+  object-fit: scale-down;
+}
+
+#modernbb .postbody .content .wm-depot__dit {
+  min-width: 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  color: var(--wm-texte-corps, #4e3b30);
+}

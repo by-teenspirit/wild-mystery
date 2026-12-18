@@ -150,6 +150,156 @@
     return true;
   }
 
+  // src/domaine/depot-en-pension.ts
+  var MARQUEUR_DE_DEPOT = /\[\[WM-PENSION:([^\]]+)\]\]/;
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var DEPOTS_PAR_MESSAGE_MAX = 2;
+  function lireLesDepots(texte3) {
+    const m = MARQUEUR_DE_DEPOT.exec(texte3);
+    if (m === null) return null;
+    const depots = [];
+    const ecartees = [];
+    for (const [i, brut] of m[1].split("|").entries()) {
+      const [avant, apres] = brut.split("@");
+      const id = avant.trim();
+      const espece = apres === void 0 ? null : Number.parseInt(apres.trim(), 10);
+      const especeId = espece !== null && Number.isInteger(espece) && espece > 0 ? espece : null;
+      if (depots.length >= DEPOTS_PAR_MESSAGE_MAX) {
+        ecartees.push(`d\xE9p\xF4t ${i + 1} : au-del\xE0 des ${DEPOTS_PAR_MESSAGE_MAX} d'un message`);
+        continue;
+      }
+      if (!UUID.test(id)) {
+        ecartees.push(`d\xE9p\xF4t ${i + 1} : \xAB ${brut} \xBB n'est pas un identifiant`);
+        continue;
+      }
+      if (depots.some((d) => d.pokemonId.toLowerCase() === id.toLowerCase())) {
+        ecartees.push(`d\xE9p\xF4t ${i + 1} : \xAB ${id} \xBB est d\xE9j\xE0 dans ce message`);
+        continue;
+      }
+      depots.push({
+        rang: depots.length + 1,
+        pokemonId: id,
+        especeId
+      });
+    }
+    return {
+      depots,
+      ecartees
+    };
+  }
+
+  // src/adaptateurs/navigateur/module-depot.ts
+  var CORPS = ".postbody .content";
+  var LIGNE = /^\s*—\s*(.+?)\s*$/;
+  function el(doc, nom, classe, texte3) {
+    const e = doc.createElement(nom);
+    e.className = classe;
+    if (texte3 !== void 0) e.textContent = texte3;
+    return e;
+  }
+  function rangee(doc, dit, especeId, spriteDe) {
+    const li = el(doc, "li", "wm-depot__un");
+    const adresse2 = especeId === null ? null : spriteDe(especeId);
+    if (adresse2 !== null) {
+      const ecrin = el(doc, "span", "wm-depot__ecrin");
+      const img = doc.createElement("img");
+      img.src = adresse2;
+      img.alt = "";
+      img.loading = "lazy";
+      img.width = 44;
+      img.height = 44;
+      ecrin.append(img);
+      li.append(ecrin);
+    }
+    li.append(el(doc, "span", "wm-depot__dit", dit));
+    return li;
+  }
+  function dessinerLesDepots({ doc, nomDEspece, spriteDe }) {
+    let posees = 0;
+    for (const corps of doc.querySelectorAll(CORPS)) {
+      const masques = [
+        ...corps.querySelectorAll(".wm-marqueur")
+      ].map((m) => m.textContent ?? "");
+      const porteur = [
+        ...corps.querySelectorAll(".wm-marqueur")
+      ].find((m) => (m.textContent ?? "").includes("[[WM-PENSION:"));
+      if (porteur === void 0) continue;
+      if (corps.querySelector(".wm-depot") !== null) continue;
+      const lu3 = lireLesDepots(masques.join("\n"));
+      if (lu3 === null || lu3.depots.length === 0) continue;
+      const paragraphes = [
+        ...corps.querySelectorAll("p, div")
+      ].filter((n) => n.children.length === 0);
+      const lignes = [];
+      for (const n of paragraphes) {
+        const m = LIGNE.exec(n.textContent ?? "");
+        if (m !== null) lignes.push({
+          noeud: n,
+          dit: m[1]
+        });
+      }
+      const apparie = lignes.length === lu3.depots.length;
+      const encart = el(doc, "div", "wm-depot");
+      encart.append(el(doc, "p", "wm-depot__surtitre", lu3.depots.length === 1 ? "D\xE9p\xF4t en pension" : `D\xE9p\xF4t en pension \xB7 ${lu3.depots.length}`));
+      const liste = el(doc, "ul", "wm-depot__liste");
+      for (const [i, d] of lu3.depots.entries()) {
+        const dit = apparie ? lignes[i].dit : d.especeId === null ? "Pok\xE9mon" : nomDEspece(d.especeId) ?? "Pok\xE9mon";
+        liste.append(rangee(doc, dit, d.especeId, spriteDe));
+      }
+      encart.append(liste);
+      porteur.after(encart);
+      if (apparie) {
+        for (const l of lignes) l.noeud.hidden = true;
+      }
+      posees += 1;
+    }
+    return posees;
+  }
+
+  // src/adaptateurs/navigateur/marqueurs.ts
+  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  var CORPS2 = ".postbody .content";
+  function masquerDansUnNoeud(texte3, doc) {
+    const contenu = texte3.data;
+    MARQUEUR.lastIndex = 0;
+    if (!MARQUEUR.test(contenu)) return;
+    MARQUEUR.lastIndex = 0;
+    const morceaux = doc.createDocumentFragment();
+    let curseur = 0;
+    for (const trouve of contenu.matchAll(MARQUEUR)) {
+      const debut = trouve.index ?? 0;
+      if (debut > curseur) {
+        morceaux.appendChild(doc.createTextNode(contenu.slice(curseur, debut)));
+      }
+      const cache = doc.createElement("span");
+      cache.className = "wm-marqueur";
+      cache.hidden = true;
+      cache.textContent = trouve[0];
+      morceaux.appendChild(cache);
+      curseur = debut + trouve[0].length;
+    }
+    if (curseur < contenu.length) {
+      morceaux.appendChild(doc.createTextNode(contenu.slice(curseur)));
+    }
+    texte3.replaceWith(morceaux);
+  }
+  function masquerLesMarqueurs(doc) {
+    let masques = 0;
+    for (const corps of doc.querySelectorAll(CORPS2)) {
+      const parcours = doc.createTreeWalker(corps, NodeFilter.SHOW_TEXT);
+      const textes = [];
+      while (parcours.nextNode()) textes.push(parcours.currentNode);
+      for (const texte3 of textes) {
+        MARQUEUR.lastIndex = 0;
+        const combien = (texte3.data.match(MARQUEUR) ?? []).length;
+        if (combien === 0) continue;
+        masquerDansUnNoeud(texte3, doc);
+        masques += combien;
+      }
+    }
+    return masques;
+  }
+
   // src/navigateur/theme.ts
   var CHOIX_PAR_DEFAUT = "systeme";
   var CLASSE_SOMBRE = "wm-sombre";
@@ -998,7 +1148,7 @@
   }
 
   // src/adaptateurs/navigateur/module-profil-jeu.ts
-  var MARQUEUR = ".wm-profil-page__jeu[data-wm-membre]";
+  var MARQUEUR2 = ".wm-profil-page__jeu[data-wm-membre]";
   async function lire2(racine, nom) {
     return await fetch(`${racine}${nom}`, {
       credentials: "omit"
@@ -1017,7 +1167,7 @@
     return li;
   }
   async function poserSonJeu(doc, acces, racineDesDonnees, decor) {
-    const section = doc.querySelector(MARQUEUR);
+    const section = doc.querySelector(MARQUEUR2);
     if (section === null) return false;
     const forumUserId = Number(section.dataset.wmMembre);
     if (!Number.isInteger(forumUserId) || forumUserId <= 0) return false;
@@ -1383,7 +1533,7 @@
       }
     };
   }
-  function el(doc, balise2, classe = "", texte3 = "") {
+  function el2(doc, balise2, classe = "", texte3 = "") {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte3 !== "") e.textContent = texte3;
@@ -1398,20 +1548,20 @@
     return svg2;
   }
   function petitBouton(doc, texte3, clic, classe) {
-    const b = el(doc, "button", classe, texte3);
+    const b = el2(doc, "button", classe, texte3);
     b.type = "button";
     b.addEventListener("click", clic);
     return b;
   }
   function menu(doc, zone, intitule, dessin, valeurs, balises, suffixePx = false) {
-    const boite = el(doc, "span", "wmf-form__outil");
+    const boite = el2(doc, "span", "wmf-form__outil");
     boite.appendChild(icone(doc, dessin));
-    const m = el(doc, "select", "wmf-form__outil-menu");
+    const m = el2(doc, "select", "wmf-form__outil-menu");
     m.title = intitule;
     m.setAttribute("aria-label", intitule);
-    m.appendChild(el(doc, "option", "", intitule));
+    m.appendChild(el2(doc, "option", "", intitule));
     for (const v of valeurs) {
-      const o = el(doc, "option", "", suffixePx ? `${v} px` : v);
+      const o = el2(doc, "option", "", suffixePx ? `${v} px` : v);
       o.value = v;
       m.appendChild(o);
     }
@@ -1433,8 +1583,8 @@
       return;
     }
     zone.garderLaSelection();
-    const boite = el(doc, "div", "wmf-form__lien");
-    const champ2 = el(doc, "input", "inputbox");
+    const boite = el2(doc, "div", "wmf-form__lien");
+    const champ2 = el2(doc, "input", "inputbox");
     champ2.type = "url";
     champ2.placeholder = "https://\u2026";
     const pourLImage = b.demande === "image";
@@ -1468,18 +1618,18 @@
     champ2.focus();
   }
   function poserLaBarreDeBalises(doc, zone) {
-    const barre = el(doc, "div", "wmf-form__balises");
+    const barre = el2(doc, "div", "wmf-form__balises");
     barre.setAttribute("role", "group");
     barre.setAttribute("aria-label", "Mettre en forme le texte");
     const separateur = () => {
-      const trait = el(doc, "span", "wmf-form__balises-trait");
+      const trait = el2(doc, "span", "wmf-form__balises-trait");
       trait.setAttribute("aria-hidden", "true");
       barre.appendChild(trait);
     };
     for (const b of BALISES) {
       if (b.groupe === true) separateur();
       const nom = b.titre ?? b.mot;
-      const bouton2 = el(doc, "button", "wmf-form__balise");
+      const bouton2 = el2(doc, "button", "wmf-form__balise");
       bouton2.type = "button";
       bouton2.title = nom;
       bouton2.setAttribute("aria-label", nom);
@@ -1505,7 +1655,7 @@
       `<span style="font-family:${v}">`,
       "</span>"
     ]));
-    const couleur = el(doc, "input", "wmf-form__couleur");
+    const couleur = el2(doc, "input", "wmf-form__couleur");
     couleur.type = "color";
     couleur.value = "#275e7a";
     couleur.title = "Couleur";
@@ -1517,7 +1667,7 @@
     });
     barre.appendChild(couleur);
     separateur();
-    const propre = el(doc, "button", "wmf-form__balise");
+    const propre = el2(doc, "button", "wmf-form__balise");
     propre.type = "button";
     propre.title = "Supprimer le formatage du texte";
     propre.setAttribute("aria-label", "Supprimer le formatage du texte");
@@ -1800,7 +1950,7 @@
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
-  function el2(doc, balise2, classe, texte3) {
+  function el3(doc, balise2, classe, texte3) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte3 !== void 0) e.textContent = texte3;
@@ -1824,7 +1974,7 @@
     return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
   }
   function boutonPlat(doc, texte3, quoi) {
-    const b = el2(doc, "button", "wmp-form__bouton", texte3);
+    const b = el3(doc, "button", "wmp-form__bouton", texte3);
     b.type = "button";
     b.addEventListener("click", quoi);
     return b;
@@ -1871,14 +2021,14 @@
     return svg2;
   }
   function boutonAjouter(doc, texte3, quoi) {
-    const b = el2(doc, "button", "wmp-form__ajouter");
+    const b = el3(doc, "button", "wmp-form__ajouter");
     b.type = "button";
     b.append(plusDessine(doc), doc.createTextNode(texte3));
     b.addEventListener("click", quoi);
     return b;
   }
   function boutonCroix(doc, titre, quoi) {
-    const b = el2(doc, "button", "wmp-form__croix");
+    const b = el3(doc, "button", "wmp-form__croix");
     b.type = "button";
     b.title = titre;
     b.setAttribute("aria-label", titre);
@@ -1887,16 +2037,16 @@
     return b;
   }
   function poserLaConfirmation(doc) {
-    const boite = el2(doc, "dialog", "wmp-form__confirme");
-    const texte3 = el2(doc, "p", "wmp-form__confirme-dit");
-    const rangee = el2(doc, "div", "wmp-form__confirme-boutons");
-    const non = el2(doc, "button", "wmp-form__bouton", "Annuler");
+    const boite = el3(doc, "dialog", "wmp-form__confirme");
+    const texte3 = el3(doc, "p", "wmp-form__confirme-dit");
+    const rangee2 = el3(doc, "div", "wmp-form__confirme-boutons");
+    const non = el3(doc, "button", "wmp-form__bouton", "Annuler");
     non.type = "button";
-    const oui = el2(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
+    const oui = el3(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
     oui.type = "button";
     oui.textContent = "Supprimer";
-    rangee.append(non, oui);
-    boite.append(texte3, rangee);
+    rangee2.append(non, oui);
+    boite.append(texte3, rangee2);
     let fait = null;
     const fermer = () => {
       fait = null;
@@ -1939,11 +2089,11 @@
     };
     let dernier = "";
     let arrete = false;
-    const cadre2 = el2(doc, "div", "wmp-form");
+    const cadre2 = el3(doc, "div", "wmp-form");
     cadre2.id = ID;
-    const dit = el2(doc, "p", "wmp-form__dit");
+    const dit = el3(doc, "p", "wmp-form__dit");
     dit.setAttribute("role", "status");
-    const leBloc = el2(doc, "div", "wmp-form__bloc");
+    const leBloc = el3(doc, "div", "wmp-form__bloc");
     const rendre = () => brouillon.lire();
     const ecrire = () => {
       if (arrete) return;
@@ -2204,26 +2354,26 @@
     };
     const equiperLesBlocs = () => {
       leBloc.querySelectorAll(".wmp__lien").forEach((bloc2, rang) => {
-        const barre = el2(doc, "div", "wmp-form__outils wmp-form__outils--lien");
+        const barre = el3(doc, "div", "wmp-form__outils wmp-form__outils--lien");
         barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)));
         bloc2.append(barre);
         bloc2.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
       });
       const liens = leBloc.querySelector(".wmp__liens");
       if (liens === null) return;
-      const rangee = el2(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
+      const rangee2 = el3(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
       for (const n of COLONNES) {
-        rangee.append(boutonChoix(doc, n === 1 ? "en colonne" : `${n} colonnes`, vue.colonnes === n, () => choisirLesColonnes(n)));
+        rangee2.append(boutonChoix(doc, n === 1 ? "en colonne" : `${n} colonnes`, vue.colonnes === n, () => choisirLesColonnes(n)));
       }
       const bandeau = liens.querySelector(".wmp__bandeau");
-      if (bandeau === null) liens.prepend(rangee);
-      else bandeau.after(rangee);
+      if (bandeau === null) liens.prepend(rangee2);
+      else bandeau.after(rangee2);
       liens.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
     };
     const equiperLHistoire = () => {
       const bloc2 = leBloc.querySelector(".wmp__histoire");
       if (bloc2 === null) return;
-      const barre = el2(doc, "div", "wmp-form__outils");
+      const barre = el3(doc, "div", "wmp-form__outils");
       barre.append(boutonPlat(doc, "en un pav\xE9", () => choisirLHistoire("pave")), boutonPlat(doc, "en chronologie", () => choisirLHistoire("chronologie")));
       bloc2.prepend(barre);
       if (vue.histoire.mode !== "chronologie") return;
@@ -2252,9 +2402,9 @@
       })));
       equiper();
     }
-    const tete = el2(doc, "div", "wmp-form__tete");
-    tete.appendChild(el2(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
-    const choix = el2(doc, "div", "wmp-form__onglets");
+    const tete = el3(doc, "div", "wmp-form__tete");
+    tete.appendChild(el3(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
+    const choix = el3(doc, "div", "wmp-form__onglets");
     choix.setAttribute("role", "group");
     choix.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
     for (const [m, mot2] of [
@@ -2267,7 +2417,7 @@
         "Pr\xE9-lien de groupe"
       ]
     ]) {
-      const b = el2(doc, "button", "wmp-form__onglet", mot2);
+      const b = el3(doc, "button", "wmp-form__onglet", mot2);
       b.type = "button";
       b.dataset.wmpModele = m;
       b.addEventListener("click", () => choisirLeModele(m));
@@ -2277,10 +2427,10 @@
     tete.appendChild(choix);
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
-    const ligneDuTitre = el2(doc, "div", "wmp-form__sujet");
-    const etiquette = el2(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    const ligneDuTitre = el3(doc, "div", "wmp-form__sujet");
+    const etiquette = el3(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
     etiquette.htmlFor = "wmp-titre-du-sujet";
-    const champDuTitre = el2(doc, "input", "inputbox");
+    const champDuTitre = el3(doc, "input", "inputbox");
     champDuTitre.id = "wmp-titre-du-sujet";
     champDuTitre.type = "text";
     champDuTitre.value = sujetNatif?.value ?? "";
@@ -3823,14 +3973,14 @@ ${MOT_DE_CLOTURE}`;
 
   // src/adaptateurs/navigateur/module-fossiles.ts
   var CIBLE = "[data-wm-fossiles]";
-  function el3(doc, balise2, classe, texte3) {
+  function el4(doc, balise2, classe, texte3) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte3 !== void 0) e.textContent = texte3;
     return e;
   }
   function cadreDuFossile(doc, c, decor) {
-    const cadre2 = el3(doc, "div", "wm-fossiles__cadre");
+    const cadre2 = el4(doc, "div", "wm-fossiles__cadre");
     cadre2.dataset.wmA = cequOnADeLaCase(c);
     const pose = (adresse2, classe) => {
       if (adresse2 === null) return false;
@@ -3845,16 +3995,16 @@ ${MOT_DE_CLOTURE}`;
     const poserLeCompte = () => {
       const n = compteDeLaCase(c);
       if (n.entiers !== null && n.morceaux !== null) {
-        const pastille = el3(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
-        pastille.append(el3(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
+        const pastille = el4(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+        pastille.append(el4(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
         cadre2.append(pastille);
         return;
       }
       const classe = n.morceaux !== null ? "wm-fossiles__compte wm-fossiles__compte--morceaux" : "wm-fossiles__compte";
-      cadre2.append(el3(doc, "span", classe, texteDuCompte(n)));
+      cadre2.append(el4(doc, "span", classe, texteDuCompte(n)));
     };
     if (c.entiers === 0) {
-      const pile = el3(doc, "div", "wm-fossiles__pile");
+      const pile = el4(doc, "div", "wm-fossiles__pile");
       for (let n = 1; n <= c.requis; n++) {
         const a = decor.adresseDeFossile(c.fossile.clef, n);
         if (a === null) continue;
@@ -3876,18 +4026,18 @@ ${MOT_DE_CLOTURE}`;
     return cadre2;
   }
   function caseDuFossile(doc, c, decor) {
-    const li = el3(doc, "li", "wm-fossiles__case");
+    const li = el4(doc, "li", "wm-fossiles__case");
     li.dataset.wmA = cequOnADeLaCase(c);
     li.dataset.wmFossile = c.fossile.clef;
     li.append(cadreDuFossile(doc, c, decor));
-    li.append(el3(doc, "p", "wm-fossiles__nom", c.fossile.objet));
+    li.append(el4(doc, "p", "wm-fossiles__nom", c.fossile.objet));
     if (c.fossile.espece !== "") {
-      li.append(el3(doc, "p", "wm-fossiles__espece", c.fossile.espece));
+      li.append(el4(doc, "p", "wm-fossiles__espece", c.fossile.espece));
     }
     if (c.fossile.moitie !== null) {
       li.dataset.wmMoitie = c.fossile.moitie;
       if (c.avecQuoi !== null) {
-        li.append(el3(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
+        li.append(el4(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
       }
       return li;
     }
@@ -3914,23 +4064,23 @@ ${MOT_DE_CLOTURE}`;
     return b;
   }
   function rangeeDeLaPaire(doc, c, decor) {
-    const li = el3(doc, "li", "wm-paires__ligne");
+    const li = el4(doc, "li", "wm-paires__ligne");
     li.dataset.wmPaire = `${c.paire.haut}+${c.paire.bas}`;
     if (c.prete) li.dataset.wmPret = "oui";
-    const deux = el3(doc, "div", "wm-paires__deux");
+    const deux = el4(doc, "div", "wm-paires__deux");
     deux.append(cadreDuFossile(doc, c.haut, decor));
-    deux.append(el3(doc, "span", "wm-paires__plus", "+"));
+    deux.append(el4(doc, "span", "wm-paires__plus", "+"));
     deux.append(cadreDuFossile(doc, c.bas, decor));
     li.append(deux);
-    const dit = el3(doc, "div", "wm-paires__dit");
-    dit.append(el3(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
-    dit.append(el3(doc, "p", "wm-fossiles__espece", c.paire.espece));
+    const dit = el4(doc, "div", "wm-paires__dit");
+    dit.append(el4(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
+    dit.append(el4(doc, "p", "wm-fossiles__espece", c.paire.espece));
     if (!c.prete) {
       const manque = [
         c.haut,
         c.bas
       ].filter((x) => x.avecQuoi === null).map((x) => x.fossile.objet).join(" et ");
-      dit.append(el3(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
+      dit.append(el4(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
     }
     li.append(dit);
     if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
@@ -3949,18 +4099,18 @@ ${MOT_DE_CLOTURE}`;
     const hote = doc.querySelector(CIBLE);
     if (hote === null) return 0;
     if (lus.fossiles.length === 0) {
-      hote.replaceChildren(el3(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
+      hote.replaceChildren(el4(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
       return 0;
     }
-    const liste = el3(doc, "ul", "wm-fossiles");
+    const liste = el4(doc, "ul", "wm-fossiles");
     const planche = plancheDesFossiles(lus, sac ?? []);
     for (const c of planche) liste.append(caseDuFossile(doc, c, decor));
-    const mot2 = el3(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
+    const mot2 = el4(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
     hote.replaceChildren(mot2, liste);
     const paires = pairesDesFossiles(lus, sac ?? []);
     if (paires.length > 0) {
-      hote.append(el3(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el3(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
-      const l = el3(doc, "ul", "wm-paires");
+      hote.append(el4(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el4(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
+      const l = el4(doc, "ul", "wm-paires");
       for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
       hote.append(l);
     }
@@ -3971,9 +4121,9 @@ ${MOT_DE_CLOTURE}`;
     const boutons = Array.from(hote.querySelectorAll("button[data-wm-choix]"));
     if (boutons.length === 0) return false;
     const choisis = /* @__PURE__ */ new Map();
-    const barre = el3(doc, "div", "wm-fossiles__panier");
+    const barre = el4(doc, "div", "wm-fossiles__panier");
     barre.hidden = true;
-    const compte = el3(doc, "p", "wm-fossiles__combien");
+    const compte = el4(doc, "p", "wm-fossiles__combien");
     const partir = doc.createElement("a");
     partir.className = "wm-fossiles__partir";
     barre.append(compte, partir);
@@ -4270,16 +4420,16 @@ ${MOT_DE_CLOTURE}`;
 
   // src/adaptateurs/navigateur/module-pension.ts
   var CIBLE2 = "[data-wm-pension]";
-  function el4(doc, balise2, classe, texte3) {
+  function el5(doc, balise2, classe, texte3) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte3 !== void 0) e.textContent = texte3;
     return e;
   }
   function ligneDuTableau(doc, l, decor) {
-    const li = el4(doc, "li", "wm-pension__ligne");
+    const li = el5(doc, "li", "wm-pension__ligne");
     li.dataset.wmA = l.enAttente ? "attente" : l.auPlafond ? "plafond" : "en-cours";
-    const cadre2 = el4(doc, "div", "wm-pension__cadre");
+    const cadre2 = el5(doc, "div", "wm-pension__cadre");
     const adresse2 = decor.spriteDEspece(l.especeId);
     if (adresse2 !== null) {
       const img = doc.createElement("img");
@@ -4290,17 +4440,17 @@ ${MOT_DE_CLOTURE}`;
       cadre2.append(img);
     }
     li.append(cadre2);
-    const corps = el4(doc, "div", "wm-pension__corps");
-    corps.append(el4(doc, "p", "wm-pension__nom", l.nom));
+    const corps = el5(doc, "div", "wm-pension__corps");
+    corps.append(el5(doc, "p", "wm-pension__nom", l.nom));
     if (l.espece !== l.nom && l.espece !== "") {
-      corps.append(el4(doc, "p", "wm-pension__espece", l.espece));
+      corps.append(el5(doc, "p", "wm-pension__espece", l.espece));
     }
-    corps.append(el4(doc, "p", "wm-pension__dresseur", l.pseudo));
+    corps.append(el5(doc, "p", "wm-pension__dresseur", l.pseudo));
     li.append(corps);
-    const etat = el4(doc, "div", "wm-pension__etat");
-    etat.append(el4(doc, "p", "wm-pension__niveau", l.niveauxGagnes === 0 ? `niv. ${l.niveauAuDepot}` : `niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
-    etat.append(el4(doc, "p", "wm-pension__sejour", l.sejour));
-    etat.append(el4(doc, "p", "wm-pension__gain", gainEnClair(l)));
+    const etat = el5(doc, "div", "wm-pension__etat");
+    etat.append(el5(doc, "p", "wm-pension__niveau", l.niveauxGagnes === 0 ? `niv. ${l.niveauAuDepot}` : `niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
+    etat.append(el5(doc, "p", "wm-pension__sejour", l.sejour));
+    etat.append(el5(doc, "p", "wm-pension__gain", gainEnClair(l)));
     li.append(etat);
     return li;
   }
@@ -4310,21 +4460,21 @@ ${MOT_DE_CLOTURE}`;
     cible.textContent = "";
     cible.classList.add("wm-pension");
     if (pensionnaires === null) {
-      cible.append(el4(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
+      cible.append(el5(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
       return;
     }
     const lignes = tableauDesPensionnaires(pensionnaires, rythme);
     if (lignes.length === 0) {
-      cible.append(el4(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
+      cible.append(el5(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
       return;
     }
     const combien = lignes.length;
     const attente = lignes.filter((l) => l.enAttente).length;
-    cible.append(el4(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
-    const ul = el4(doc, "ul", "wm-pension__liste");
+    cible.append(el5(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
+    const ul = el5(doc, "ul", "wm-pension__liste");
     for (const l of lignes) ul.append(ligneDuTableau(doc, l, decor));
     cible.append(ul);
-    cible.append(el4(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
+    cible.append(el5(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
@@ -4356,23 +4506,23 @@ ${MOT_DE_CLOTURE}`;
     cible.textContent = "";
     cible.classList.add("wm-pension__planche");
     if (!connecte) {
-      cible.append(el4(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
+      cible.append(el5(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
       return;
     }
     const groupes = groupesAConfier(ma.aConfier);
     if (groupes.length === 0) {
-      cible.append(el4(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
+      cible.append(el5(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
       return;
     }
     const restantes = placesRestantes(ma) ?? 1;
     const plein = phraseDesPlaces(ma);
     if (plein !== null) {
-      cible.append(el4(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
+      cible.append(el5(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
     }
     const choisis = /* @__PURE__ */ new Set();
-    const barre = el4(doc, "div", "wm-pension__barre");
-    const compte = el4(doc, "span", "wm-pension__compte", "");
-    const partir = el4(doc, "button", "wm-pension__deposer", "D\xE9poser");
+    const barre = el5(doc, "div", "wm-pension__barre");
+    const compte = el5(doc, "span", "wm-pension__compte", "");
+    const partir = el5(doc, "button", "wm-pension__deposer", "D\xE9poser");
     partir.type = "button";
     const cartes = [];
     const rafraichir = () => {
@@ -4394,13 +4544,13 @@ ${MOT_DE_CLOTURE}`;
       ]);
     });
     for (const g2 of groupes) {
-      cible.append(el4(doc, "p", "wm-pension__titre", g2.titre));
-      const ul = el4(doc, "ul", "wm-pension__choix");
+      cible.append(el5(doc, "p", "wm-pension__titre", g2.titre));
+      const ul = el5(doc, "ul", "wm-pension__choix");
       for (const p of g2.pokemon) {
-        const li = el4(doc, "li", "");
+        const li = el5(doc, "li", "");
         const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
         const bloque = p.empeche !== null || restantes === 0;
-        const carte = el4(doc, bloque ? "span" : "button", "wm-pension__carte");
+        const carte = el5(doc, bloque ? "span" : "button", "wm-pension__carte");
         if (bloque) carte.classList.add("wm-pension__carte--bloquee");
         else {
           const b = carte;
@@ -4418,10 +4568,10 @@ ${MOT_DE_CLOTURE}`;
         }
         const img = vignette(doc, decor, p.especeId, nom);
         if (img !== null) carte.append(img);
-        carte.append(el4(doc, "span", "wm-pension__nom", nom));
-        carte.append(el4(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
+        carte.append(el5(doc, "span", "wm-pension__nom", nom));
+        carte.append(el5(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
         if (p.empeche !== null) {
-          carte.append(el4(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
+          carte.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
         }
         li.append(carte);
         ul.append(li);
@@ -4440,19 +4590,19 @@ ${MOT_DE_CLOTURE}`;
     cible.textContent = "";
     cible.classList.add("wm-pension__reprises");
     if (!connecte) {
-      cible.append(el4(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
+      cible.append(el5(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
       return;
     }
     if (ma.sejours.length === 0) {
-      cible.append(el4(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
+      cible.append(el5(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
       return;
     }
-    const ul = el4(doc, "ul", "wm-pension__choix");
+    const ul = el5(doc, "ul", "wm-pension__choix");
     for (const s of ma.sejours) {
-      const li = el4(doc, "li", "");
+      const li = el5(doc, "li", "");
       const nom = nomDuPokemon(s.surnom, nomDEspece(s.especeId));
       const ici = s.reprenableIci && s.accepte;
-      const carte = el4(doc, ici ? "a" : "span", "wm-pension__carte");
+      const carte = el5(doc, ici ? "a" : "span", "wm-pension__carte");
       if (ici) {
         carte.href = decor.adresseDeReponse + fragmentDeReprendre(s.pensionId);
       } else {
@@ -4460,11 +4610,11 @@ ${MOT_DE_CLOTURE}`;
       }
       const img = vignette(doc, decor, s.especeId, nom);
       if (img !== null) carte.append(img);
-      carte.append(el4(doc, "span", "wm-pension__nom", nom));
-      carte.append(el4(doc, "span", "wm-pension__sous", etatDuSejour(s, ma.joursParNiveau, ma.plafond)));
-      carte.append(el4(doc, "span", "wm-pension__sous wm-pension__sous--prix", prixDeLaReprise(s)));
+      carte.append(el5(doc, "span", "wm-pension__nom", nom));
+      carte.append(el5(doc, "span", "wm-pension__sous", etatDuSejour(s, ma.joursParNiveau, ma.plafond)));
+      carte.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--prix", prixDeLaReprise(s)));
       if (!s.reprenableIci) {
-        carte.append(el4(doc, "span", "wm-pension__sous wm-pension__sous--bloque", s.gerant === null ? "d\xE9pos\xE9 dans une autre pension" : `chez ${s.gerant}`));
+        carte.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--bloque", s.gerant === null ? "d\xE9pos\xE9 dans une autre pension" : `chez ${s.gerant}`));
       }
       li.append(carte);
       ul.append(li);
@@ -4534,6 +4684,18 @@ ${MOT_DE_CLOTURE}`;
     const nom = (id) => noms[id] ?? null;
     poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
     poserLaReprise(document, ma, decor, nom, connecte);
+  };
+  g.wmDessinerLesDepots = () => {
+    masquerLesMarqueurs(document);
+    const noms = {
+      359: "Absol",
+      408: "Kranidos"
+    };
+    return dessinerLesDepots({
+      doc: document,
+      nomDEspece: (id) => noms[id] ?? null,
+      spriteDe: (id) => `/sprites/${id}.png`
+    });
   };
   g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte3) => {
     const zone = document.querySelector("#text_editor_textarea");

@@ -97,6 +97,7 @@ import {
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { Bourse } from "../src/navigateur/boutique.ts";
 import { dessinerLesCommandes } from "../src/adaptateurs/navigateur/module-commandes.ts";
+import { dessinerLesDepots } from "../src/adaptateurs/navigateur/module-depot.ts";
 
 /** LA BOURSE DU JOUEUR, partagée par les deux rayons.
  *
@@ -1271,8 +1272,21 @@ async function poserLaPension(): Promise<void> {
       que le carnet. Il n'est chargé QUE si la planche a quelque chose
       à nommer : sur un sujet de pension sans personne, c'est une
       requête de moins.  */
+  //  ── L'ENCART DES MESSAGES DE DÉPÔT ───────────────────────────────
+  //
+  //  Il se dessine pour TOUT LE MONDE, connecté ou non : le marqueur
+  //  porte l'espèce, donc aucun droit n'est en jeu. D'où le `||` : on
+  //  charge aussi les noms d'espèces quand il y a un dépôt à habiller,
+  //  même si la planche, elle, n'a rien à montrer à ce visiteur.
+  const unDepotAHabiller = document.querySelector(".postbody .content .wm-marqueur") !== null &&
+    [...document.querySelectorAll(".postbody .content .wm-marqueur")]
+      .some((m) => (m.textContent ?? "").includes("[[WM-PENSION:"));
+
   let noms = new Map<number, string>();
-  if (RACINE !== null && (ma.aConfier.length > 0 || ma.sejours.length > 0)) {
+  if (
+    RACINE !== null &&
+    (ma.aConfier.length > 0 || ma.sejours.length > 0 || unDepotAHabiller)
+  ) {
     const lu = await fetch(`${RACINE}especes.json`, { credentials: "omit" })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
@@ -1287,6 +1301,16 @@ async function poserLaPension(): Promise<void> {
 
   poserLaPlancheDeDepot(document, ma, decor, nomDEspece, connecte);
   poserLaReprise(document, ma, decor, nomDEspece, connecte);
+
+  //  APRÈS LA PLANCHE, et l'ordre ne compte pas : les deux écrivent
+  //  dans des endroits différents du sujet. Posé là parce que c'est
+  //  ici qu'on a les noms d'espèces et le composeur de sprites — les
+  //  relire ailleurs ferait deux chargements du même fichier.
+  dessinerLesDepots({
+    doc: document,
+    nomDEspece,
+    spriteDe: (especeId) => decor.spriteDEspece(especeId),
+  });
 }
 
 /** Dit pourquoi le message de dépôt n'a pas pu être écrit.

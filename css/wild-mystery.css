@@ -30721,6 +30721,64 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+#modernbb .postbody .content .wm-depot {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .postbody .content .wm-depot__surtitre {
+  margin: 0 0 var(--wm-espace-10, 10px);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-surtitre, 1.4);
+  color: var(--wm-accent-terre, #8b4725);
+  text-transform: uppercase;
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+}
+
+#modernbb .postbody .content .wm-depot__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .postbody .content .wm-depot__un {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  margin: 0;
+}
+
+#modernbb .postbody .content .wm-depot__ecrin {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .postbody .content .wm-depot__ecrin img {
+  width: 44px;
+  height: 44px;
+  object-fit: scale-down;
+}
+
+#modernbb .postbody .content .wm-depot__dit {
+  min-width: 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
 
 #modernbb .wm-fdl {
   display: flex;

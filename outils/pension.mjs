@@ -722,6 +722,124 @@ console.log("── la pension pleine ──");
 }
 
 console.log("");
+console.log("── l'encart d'un message de dépôt ──");
+{
+  /*  « On peut retirer le HTML, comme dans les fossiles, mais ce
+      serait bien d'afficher quand même en encart joli » — 18 décembre.
+
+      LE MESSAGE EST DU TEXTE, et l'encart se dessine par-dessus. On
+      pose donc ici un vrai bloc de message, avec son marqueur EN
+      CLAIR : c'est `masquerLesMarqueurs` qui l'enferme, comme dans la
+      vraie page, et le module le lit là.  */
+  const A = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+  const B = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
+
+  const poser = (corps) =>
+    p.evaluate((c) => {
+      const vieux = document.querySelector(".postbody");
+      if (vieux !== null) vieux.remove();
+      const bloc = document.createElement("div");
+      bloc.className = "postbody";
+      bloc.innerHTML = `<div class="content">${c}</div>`;
+      document.body.append(bloc);
+      return globalThis.wmDessinerLesDepots();
+    }, corps);
+
+  const lire = () =>
+    p.evaluate(() => {
+      const e = document.querySelector(".wm-depot");
+      return {
+        encarts: document.querySelectorAll(".wm-depot").length,
+        dits: [...document.querySelectorAll(".wm-depot__dit")].map((d) => d.textContent),
+        sprites: [...document.querySelectorAll(".wm-depot img")].map((i) =>
+          i.getAttribute("src")
+        ),
+        caches: [...document.querySelectorAll(".postbody .content p")]
+          .filter((n) => n.hidden).length,
+        marqueurs: document.querySelectorAll(".wm-marqueur").length,
+        enClair: (document.querySelector(".postbody .content")?.innerText ?? "")
+          .includes("[[WM-PENSION"),
+        hauteurEcrin: e === null
+          ? 0
+          : Math.round(
+            document.querySelector(".wm-depot__ecrin")?.getBoundingClientRect().height ?? 0,
+          ),
+      };
+    });
+
+  const deux = `<p>Je souhaite déposer 2 pokémons en pension :</p>` +
+    `<p>— Absol, niveau 20.</p><p>— Kranidos, niveau 5.</p>` +
+    `<p>[[WM-PENSION:${A}@359|${B}@408]]</p>`;
+  const poses = await poser(deux);
+  const vu = await lire();
+
+  dire("UN ENCART EST POSÉ, ET UN SEUL", poses === 1 && vu.encarts === 1, `posés : ${poses}`);
+  //  LE MARQUEUR NE DOIT PLUS S'AFFICHER : il ne l'était pas dans le
+  //  motif de `marqueurs.ts` jusqu'au 18 décembre, et sortait en clair
+  //  sous le message posté.
+  dire(
+    "LE MARQUEUR EST MASQUÉ, ET IL RESTE DANS LA PAGE",
+    vu.enClair === false && vu.marqueurs === 1,
+    `en clair : ${vu.enClair} · marqueurs : ${vu.marqueurs}`,
+  );
+  dire(
+    "LES DEUX SPRITES, DANS L'ORDRE DU MARQUEUR",
+    JSON.stringify(vu.sprites) === JSON.stringify(["/sprites/359.png", "/sprites/408.png"]),
+    JSON.stringify(vu.sprites),
+  );
+  //  LA PROSE DE LA JOUEUSE EST REPRISE TELLE QUELLE, pas reconstruite.
+  dire(
+    "L'ENCART REPREND LE TEXTE DES LIGNES",
+    JSON.stringify(vu.dits) === JSON.stringify(["Absol, niveau 20.", "Kranidos, niveau 5."]),
+    JSON.stringify(vu.dits),
+  );
+  //  ET LES LIGNES PARTENT, puisqu'elles sont redites juste en dessous.
+  //  C'est tout le défaut du 18 décembre : « pourquoi est-ce que j'ai
+  //  autant de choses ».
+  dire("LES LIGNES REPRISES SONT CACHÉES, ET PAS LE RESTE", vu.caches === 2, `cachées : ${vu.caches}`);
+  dire("L'ÉCRIN FAIT BIEN 60", vu.hauteurEcrin === 60, `${vu.hauteurEcrin} px`);
+
+  //  DEUX PASSAGES NE POSENT PAS DEUX ENCARTS — défaut du 23 novembre
+  //  sur la boutique : « trois cartes au lieu de deux ».
+  const encore = await p.evaluate(() => globalThis.wmDessinerLesDepots());
+  const apres = await lire();
+  dire(
+    "UN SECOND PASSAGE NE REDESSINE RIEN",
+    encore === 0 && apres.encarts === 1,
+    `posés : ${encore} · encarts : ${apres.encarts}`,
+  );
+
+  //  UN MESSAGE RETOUCHÉ GARDE SON TEXTE ENTIER : si les comptes ne
+  //  tombent pas, on ne cache RIEN. Un encart sans légendes vaut mieux
+  //  qu'un message amputé.
+  await poser(
+    `<p>Je souhaite déposer 2 pokémons en pension :</p><p>— Absol, niveau 20.</p>` +
+      `<p>[[WM-PENSION:${A}@359|${B}@408]]</p>`,
+  );
+  const retouche = await lire();
+  dire(
+    "UN MESSAGE RETOUCHÉ N'EST PAS AMPUTÉ",
+    retouche.caches === 0 &&
+      JSON.stringify(retouche.dits) === JSON.stringify(["Absol", "Kranidos"]),
+    `cachées : ${retouche.caches} · ${JSON.stringify(retouche.dits)}`,
+  );
+
+  //  UN MARQUEUR D'AVANT LE 18 : pas d'écrin vide. Un cadre autour de
+  //  rien se lit comme une image qui n'a pas chargé.
+  await poser(`<p>Je souhaite déposer Absol en pension.</p><p>[[WM-PENSION:${A}]]</p>`);
+  const vieux = await lire();
+  dire(
+    "UN MARQUEUR SANS ESPÈCE DONNE UN ENCART SANS ÉCRIN VIDE",
+    vieux.encarts === 1 && vieux.sprites.length === 0 && vieux.hauteurEcrin === 0,
+    JSON.stringify(vieux.sprites),
+  );
+
+  //  ET UN MARQUEUR D'UNE AUTRE FAMILLE NE DÉCLENCHE PAS CELUI-CI.
+  const rien = await poser(`<p>mon panier</p><p>[[WM-PANIER:990020x3]]</p>`);
+  dire("UN AUTRE MARQUEUR NE DÉCLENCHE RIEN", rien === 0, `posés : ${rien}`);
+}
+
+console.log("");
 console.log("── les boutons de reprise ──");
 {
   const vu = await p.evaluate(() => {
