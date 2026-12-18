@@ -1289,6 +1289,28 @@ async function poserLaPension(): Promise<void> {
   poserLaReprise(document, ma, decor, nomDEspece, connecte);
 }
 
+/** Dit pourquoi le message de dépôt n'a pas pu être écrit.
+ *
+ *  ── UNE SORTIE MUETTE EST UNE PANNE QU'ON NE TROUVE PAS ─────────────
+ *
+ *  `texteDesDepots` rendait `""` par cinq portes et n'en nommait
+ *  aucune. Le 18 décembre, il a fallu mesurer les entrées de
+ *  performance du navigateur pour seulement savoir que l'appel était
+ *  parti — pour une faute d'un mot.
+ *
+ *  C'est la troisième fois en deux jours : `staff : LISTE_VIDE` criait
+ *  sans qu'on sache quoi, et un sujet sauté ressemblait à un sujet sans
+ *  rien de neuf. Un éditeur vide ressemble à un script qui n'a pas
+ *  tourné. Chacune de ces trois pannes aurait pris une minute avec une
+ *  phrase.
+ *
+ *  `console.warn` ET PAS UN BLOC À L'ÉCRAN : c'est un cas qui ne doit
+ *  pas arriver, pas un message à un joueur. Le préfixe est celui du
+ *  reste du script, pour qu'un F12 filtre tout d'un coup. */
+function pourquoiRien(raison: string): void {
+  console.warn(`wild-mystery : dépôt en pension non écrit — ${raison}`);
+}
+
 /** Le texte d'un message de dépôt, nom et sprite compris.
  *
  *  `""` QUAND ON NE PEUT PAS L'ÉCRIRE EN ENTIER. Pas de message à
@@ -1303,13 +1325,38 @@ async function texteDesDepots(
   ids: readonly string[],
 ): Promise<string> {
   const sujet = t === null ? null : Number.parseInt(t, 10);
-  if (sujet === null || !Number.isInteger(sujet)) return "";
+  if (sujet === null || !Number.isInteger(sujet)) {
+    pourquoiRien(`le sujet de la page est illisible (t=${t})`);
+    return "";
+  }
   const config = await configSupabase();
-  if (config === null) return "";
+  if (config === null) {
+    pourquoiRien("la configuration Supabase n'a pas pu être lue");
+    return "";
+  }
 
-  const mien = await appeler(config, "ma_pension", { sujetId: sujet })
+  /*  ── `avecLeLaissez`, ET SURTOUT PAS `appeler` ───────────────────
+
+      Première version : `appeler(config, "ma_pension", …)`. L'appel
+      partait, répondait, et rendait DES LISTES VIDES — c'est écrit
+      trois lignes plus bas dans ce fichier, à l'endroit où la planche
+      du sujet s'en sert pour savoir si le joueur est connecté :
+
+        « ma_pension rend des listes vides sans laissez-passer, et
+          c'est indistinguable d'un joueur sans pokémon. »
+
+      Résultat : les deux identifiants du fragment n'étaient dans
+      aucune liste, et l'éditeur restait vide sans un mot. J'avais lu
+      ce commentaire en écrivant la fonction juste au-dessus.  */
+  const mien = await avecLeLaissez(config, "ma_pension", { sujetId: sujet })
     .catch(() => null);
-  if (mien === null) return "";
+  if (mien === null || mien === undefined) {
+    //  `undefined` VEUT DIRE « PAS DE LAISSEZ-PASSER », et c'est le cas
+    //  le plus probable : le carnet n'est pas connecté sur cet
+    //  appareil. Ça se dit, parce qu'un éditeur vide ne le dit pas.
+    pourquoiRien("le carnet n'est pas connecté, ou la pension n'a pas répondu");
+    return "";
+  }
   const ma = lireMaPension(mien);
 
   //  CE QUI EST ENCORE À CONFIER, dans l'ordre du fragment. Un
@@ -1326,7 +1373,13 @@ async function texteDesDepots(
       surnom: x.surnom,
       niveau: x.niveau,
     }));
-  if (aDeposer.length === 0) return "";
+  if (aDeposer.length === 0) {
+    pourquoiRien(
+      `aucun des ${ids.length} Pokémon demandés n'est confiable ici ` +
+        `(${ma.aConfier.length} confiable(s) dans la réponse)`,
+    );
+    return "";
+  }
 
   /*  LES NOMS VIENNENT DU MÊME FICHIER QUE LA PLANCHE, et la lecture
       vit dans `pension-planche.ts` où elle est mesurée contre le vrai

@@ -618,6 +618,75 @@ console.log("── le choix multiple (17 décembre) ──");
 }
 
 console.log("");
+console.log("── des boîtes pleines ──");
+{
+  /*  « Comment est l'affichage du sujet si j'ai beaucoup de pokémons
+      dans chaque boîte ? » — 18 décembre.
+
+      ON LE MESURE, on ne l'estime pas. La planche liste TOUT ce qui
+      est confiable, groupé par boîte : avec huit boîtes de trente, ça
+      fait deux cent quarante cartes dans un message de forum. */
+  const pokemon = (i, boite) => ({
+    id: `aaaaaaaa-0000-0000-0000-${String(i).padStart(12, "0")}`,
+    especeId: 25,
+    surnom: null,
+    niveau: 10 + (i % 40),
+    ou: boite === 0 ? "equipe" : "boite",
+    boite,
+    place: i,
+    empeche: null,
+  });
+
+  const mesures = [];
+  for (const [combien, boites] of [[6, 1], [30, 1], [30, 4], [30, 8]]) {
+    const aConfier = [];
+    for (let b = 0; b < boites; b++) {
+      for (let i = 1; i <= combien; i++) {
+        aConfier.push(pokemon(b * 100 + i, b === 0 ? 0 : b));
+      }
+    }
+    await p.evaluate(
+      (m) => globalThis.wmPoserLaPlancheDePension(m, true),
+      { ...MA_PENSION, aConfier, sejours: [] },
+    );
+    await p.waitForTimeout(80);
+    const vu = await p.evaluate(() => {
+      const dans = document.querySelector("[data-wm-pension-confier]");
+      return {
+        hauteur: Math.round(dans.getBoundingClientRect().height),
+        cartes: dans.querySelectorAll(".wm-pension__carte").length,
+        deborde: document.documentElement.scrollWidth >
+          document.documentElement.clientWidth,
+        //  LA BARRE DOIT RESTER ATTEIGNABLE : si elle est à 9 000 px du
+        //  haut, elle existe et personne ne la trouve.
+        barreY: Math.round(
+          dans.querySelector(".wm-pension__deposer")?.getBoundingClientRect().top ?? -1,
+        ),
+      };
+    });
+    mesures.push({ combien, boites, ...vu });
+    console.log(
+      `     ${String(combien).padStart(2)} par boîte × ${boites} → ` +
+        `${String(vu.cartes).padStart(3)} cartes, ${String(vu.hauteur).padStart(5)} px de haut`,
+    );
+  }
+
+  //  RIEN NE DÉBORDE, À AUCUNE TAILLE. C'est la grille qui le tient :
+  //  elle enroule, elle ne pousse pas la page.
+  dire(
+    "MÊME À DEUX CENT QUARANTE CARTES, LA PAGE NE DÉBORDE PAS DE CÔTÉ",
+    mesures.every((m) => m.deborde === false),
+    mesures.map((m) => `${m.cartes}:${m.deborde}`).join(" "),
+  );
+  //  ET TOUTES LES CARTES SONT LÀ — aucune n'est coupée en silence.
+  dire(
+    "TOUT CE QUI EST CONFIABLE EST AFFICHÉ, RIEN N'EST COUPÉ",
+    mesures.every((m) => m.cartes === m.combien * m.boites),
+    mesures.map((m) => `${m.combien}×${m.boites}=${m.cartes}`).join(" "),
+  );
+}
+
+console.log("");
 console.log("── la pension pleine ──");
 {
   //  DEUX SÉJOURS SUR DEUX PLACES : « si y'en a 2, il faut faire un
