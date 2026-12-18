@@ -47,6 +47,15 @@ export type TauxDeFouille = {
   readonly fossileEntier: number;
   readonly morceauDeFossile: number;
   readonly objet: number;
+  /** La part des œufs, en pourcentage (18 décembre).
+   *
+   *  ── FACULTATIVE, ET C'EST VOULU ─────────────────────────────────
+   *
+   *  Des taux écrits avant ce jour-là n'en portent pas, et ils doivent
+   *  continuer de marcher : `data/butin.json` est relu par des essais,
+   *  des harnais et un garde-fou. Absente, elle vaut zéro — aucun œuf,
+   *  et la part retombe sur les pokédollars, comme avant. */
+  readonly oeuf?: number;
 };
 
 /** Une ligne de la table d'objets d'une zone. Le pourcentage est ABSOLU
@@ -67,7 +76,12 @@ export type Trouvaille =
   | { readonly genre: "bredouille" }
   | { readonly genre: "pokedollars"; readonly montant: number }
   | { readonly genre: "objet"; readonly objetId: number }
-  | { readonly genre: "fossile"; readonly entier: boolean };
+  | { readonly genre: "fossile"; readonly entier: boolean }
+  /** Un œuf. La fouille ne dit PAS ce qu'il y a dedans : l'espèce se
+   *  tire à l'éclosion, des semaines plus tard, dans `oeuf.ts`. Ce
+   *  qu'elle sait, c'est où il a été trouvé — et c'est l'appelant qui
+   *  le pose, puisqu'il connaît la zone. */
+  | { readonly genre: "oeuf" };
 
 /** Les bornes par palier. Elles montent franchement : un joueur de
  *  palier 3 fouille des endroits où personne d'autre ne peut aller, ça
@@ -112,7 +126,13 @@ export function estUnPalier(valeur: number): valeur is Palier {
  * ligne ; on ne compte pas sur lui pour s'en apercevoir en production.
  */
 export function verifieLesTaux(taux: TauxDeFouille, butin: readonly LigneDeButin[]): void {
-  const parts = [taux.bredouille, taux.fossileEntier, taux.morceauDeFossile, taux.objet];
+  const parts = [
+    taux.bredouille,
+    taux.fossileEntier,
+    taux.morceauDeFossile,
+    taux.objet,
+    taux.oeuf ?? 0,
+  ];
   if (parts.some((p) => !Number.isFinite(p) || p < 0)) {
     throw new TauxInvalides(`une part est négative ou absente (${parts.join(", ")})`);
   }
@@ -165,6 +185,15 @@ export function fouiller(
 
   seuil += taux.morceauDeFossile;
   if (sort < seuil) return { genre: "fossile", entier: false };
+
+  /*  ── L'ŒUF AVANT LES OBJETS, ET SANS IMPORTANCE ──────────────────
+
+      L'ordre des tranches ne change aucune probabilité : chacune
+      occupe sa part de l'intervalle, où qu'elle soit. Il est ici
+      parce que c'est là que la liste reste lisible — le rare d'abord,
+      le courant ensuite.  */
+  seuil += taux.oeuf ?? 0;
+  if (sort < seuil) return { genre: "oeuf" };
 
   seuil += taux.objet;
   if (sort < seuil) {

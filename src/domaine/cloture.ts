@@ -31,7 +31,11 @@ export type Evenement =
   | { readonly type: "xp"; readonly pokemonId: string; readonly gain: number }
   | { readonly type: "objet_utilise"; readonly objetId: number; readonly quantite: number }
   | { readonly type: "objet_trouve"; readonly objetId: number; readonly quantite: number }
-  | { readonly type: "pokedollars"; readonly montant: number };
+  | { readonly type: "pokedollars"; readonly montant: number }
+  /** Un œuf trouvé à la fouille (18 décembre). Il porte SA ZONE, parce
+   *  que c'est elle qui décide de ce qui en sortira des semaines plus
+   *  tard — et que l'œuf, lui, ne saura plus où il a été ramassé. */
+  | { readonly type: "oeuf_trouve"; readonly zoneId: number };
 
 export type LigneRegistre = {
   readonly messageId: number;

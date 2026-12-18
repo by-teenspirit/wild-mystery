@@ -41,6 +41,13 @@ export function versColonnes(evenement: Evenement): Colonnes {
   switch (evenement.type) {
     case "croise":
       return { type: "croise", charge: { especeId: evenement.especeId } };
+    //  ── L'ŒUF PORTE SA ZONE, ET RIEN D'AUTRE ─────────────────────
+    //
+    //  Pas d'espèce : elle se tire à l'éclosion. Ce que le registre
+    //  retient, c'est d'où il vient — la seule chose que l'œuf ne
+    //  pourra plus dire tout seul dans six semaines.
+    case "oeuf_trouve":
+      return { type: "oeuf_trouve", charge: { zoneId: evenement.zoneId } };
     case "capture":
       //  ── LES CLÉS FACULTATIVES SONT LE PIÈGE DE CE FICHIER ────────
       //

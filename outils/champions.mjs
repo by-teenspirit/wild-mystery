@@ -330,13 +330,37 @@ dire(
 console.log("\n── les onze images sont rangées ──");
 
 const range = await p.evaluate(() => {
-  const d = document.querySelector(".wm-arenes");
   const fiches = [...document.querySelectorAll(".wm-lexique__fiche")];
   const affiche = fiches[0].querySelector(".wm-lexique__affiche").getBoundingClientRect();
+  const mention = document.querySelector(".wm-arenes__mention");
+  const premiere = document.querySelector(".wm-lexique__fiche");
   return {
-    bouton: d?.querySelector(".wm-arenes__bouton")?.textContent?.trim() ?? null,
-    mention: d?.querySelector(".wm-arenes__mention")?.textContent?.trim() ?? null,
-    ouvert: d?.hasAttribute("open") ?? null,
+    ancienBouton: document.querySelector(".wm-arenes, .wm-arenes__bouton") !== null,
+    boutons: fiches.map((f) => f.querySelector(".wm-lexique__ia")?.textContent?.trim() ?? null),
+    mention: mention?.textContent?.trim() ?? null,
+    //  LA MENTION SE LIT AVANT LA PREMIÈRE FICHE, et hors de tout
+    //  pliage : sinon on peut ouvrir une image sans l'avoir lue.
+    mentionEnTete: mention !== null && mention.closest("details") === null &&
+      (mention.compareDocumentPosition(premiere) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    ouverts: fiches.filter((f) => f.querySelector(".wm-lexique__bascule")?.hasAttribute("open"))
+      .length,
+    //  EN HAUT À GAUCHE DE L'IMAGE, et au-dessus d'elle.
+    coins: fiches.map((f) => {
+      const a = f.querySelector(".wm-lexique__affiche").getBoundingClientRect();
+      const t = f.querySelector(".wm-lexique__ia-texte").getBoundingClientRect();
+      const x = t.left + t.width / 2, y = t.top + t.height / 2;
+      const dessus = document.elementFromPoint(x, y);
+      return {
+        gauche: Math.round(t.left - a.left),
+        haut: Math.round(t.top - a.top),
+        moitie: t.left + t.width < a.left + a.width / 2 &&
+          t.top + t.height < a.top + a.height / 2,
+        cible: Math.round(f.querySelector(".wm-lexique__ia").getBoundingClientRect().height),
+        cliquable: dessus === null || f.querySelector(".wm-lexique__ia").contains(dessus) ||
+          // hors de l'écran, elementFromPoint ne voit rien : on ne le compte pas
+          y < 0 || y > innerHeight,
+      };
+    }),
     //  AUCUNE IMAGE D'IA VISIBLE : c'est l'état par défaut, donc
     //  celui qu'on voit si quoi que ce soit échoue.
     imagesVues: fiches.filter((f) =>
@@ -373,17 +397,39 @@ const range = await p.evaluate(() => {
   };
 });
 
+dire("l'ancien bouton unique a disparu", range.ancienBouton === false);
 dire(
-  "UN SEUL BOUTON, et il dit à quoi il sert",
-  range.bouton === "Montrer comment on visualise les arènes",
-  `${range.bouton}`,
+  "UN BOUTON « illustration IA » SUR CHACUNE DES ONZE FICHES",
+  range.boutons.length === 11 && range.boutons.every((b) => b === "illustration IA"),
+  JSON.stringify(range.boutons),
 );
 dire(
-  "LA MENTION DIT QUE LES IMAGES SONT FAITES PAR UNE IA",
-  range.mention !== null && /intelligence artificielle/.test(range.mention),
+  "LA MENTION EST LE TEXTE DE CALLISTA, mot pour mot",
+  range.mention ===
+    'Le bouton "illustration IA" sur chaque arène vous permet de visualiser les lieux afin ' +
+      "que vous puissiez en faire des descriptions fidèles. Ce sont des images générées par " +
+      "IA, ce ne sont pas des illustrations du forum. Elles ont simplement pour but de vous " +
+      "montrer notre vision des lieux.",
   `${range.mention}`,
 );
-dire("et il est FERMÉ au chargement", range.ouvert === false, `${range.ouvert}`);
+dire("et elle est en tête, hors de tout pliage", range.mentionEnTete);
+dire("les onze boutons sont FERMÉS au chargement", range.ouverts === 0, `${range.ouverts}`);
+dire(
+  "chaque bouton est EN HAUT À GAUCHE de son image",
+  range.coins.every((c) =>
+    c.moitie && c.gauche >= 0 && c.gauche <= 12 && c.haut >= 0 && c.haut <= 12
+  ),
+  JSON.stringify(range.coins.map((c) => [c.gauche, c.haut])),
+);
+dire(
+  "sa zone cliquable fait au moins 44 px",
+  range.coins.every((c) => c.cible >= 44),
+  JSON.stringify(range.coins.map((c) => c.cible)),
+);
+dire(
+  "et rien ne passe dessus — ni l'image ni le bandeau",
+  range.coins.every((c) => c.cliquable),
+);
 dire(
   "aucune des onze images d'IA n'est visible",
   range.imagesVues === 0,
@@ -531,8 +577,30 @@ dire(
 // ── ET OUVERT, L'AFFICHE REPREND SA FORME DU 10 NOVEMBRE ────────────
 console.log("\n── et quand on demande à voir ──");
 
+//  UN VRAI CLIC SUR UN SEUL BOUTON : il révèle l'image de SA fiche, et
+//  aucune autre.
+await p.locator(".wm-lexique__fiche").nth(3).locator(".wm-lexique__ia").click();
+const seul = await p.evaluate(() =>
+  [...document.querySelectorAll(".wm-lexique__fiche")].map((f) => ({
+    image: getComputedStyle(f.querySelector(".wm-lexique__image")).display !== "none",
+    photo: getComputedStyle(f.querySelector(".wm-lexique__photo")).display !== "none",
+  }))
+);
+dire(
+  "UN CLIC RÉVÈLE L'IMAGE DE SA FICHE, et d'aucune autre",
+  seul.every((f, i) => i === 3 ? f.image && !f.photo : !f.image && f.photo),
+  JSON.stringify(seul.map((f) => (f.image ? "IA" : "photo"))),
+);
+await p.locator(".wm-lexique__fiche").nth(3).locator(".wm-lexique__ia").click();
+const referme = await p.evaluate(() => {
+  const f = document.querySelectorAll(".wm-lexique__fiche")[3];
+  return getComputedStyle(f.querySelector(".wm-lexique__photo")).display !== "none" &&
+    getComputedStyle(f.querySelector(".wm-lexique__image")).display === "none";
+});
+dire("un second clic rend la photo", referme);
+
 const vu = await p.evaluate(() => {
-  document.querySelector(".wm-arenes").setAttribute("open", "");
+  for (const d of document.querySelectorAll(".wm-lexique__bascule")) d.setAttribute("open", "");
   const fiches = [...document.querySelectorAll(".wm-lexique__fiche")];
   return {
     imagesVues: fiches.filter((f) =>
@@ -822,12 +890,18 @@ for (const s of soucis) {
 //  seule photo ne dirait pas si la fiche sans image tient debout.
 if (Deno.args.includes("--photo")) {
   await p.evaluate(() => {
-    document.querySelector(".wm-arenes")?.removeAttribute("open");
+    for (const d of document.querySelectorAll(".wm-lexique__bascule")) {
+      d.removeAttribute("open");
+    }
     globalThis.scrollTo(0, 0);
   });
   await p.waitForTimeout(120);
   await p.screenshot({ path: R + "apercu-champions-range.png", fullPage: true });
-  await p.evaluate(() => document.querySelector(".wm-arenes")?.setAttribute("open", ""));
+  await p.evaluate(() => {
+    for (const d of document.querySelectorAll(".wm-lexique__bascule")) {
+      d.setAttribute("open", "");
+    }
+  });
   await p.waitForTimeout(200);
   await p.screenshot({ path: R + "apercu-champions-montre.png", fullPage: true });
   console.log("\n   deux photos : apercu-champions-range.png et -montre.png");

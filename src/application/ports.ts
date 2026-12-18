@@ -886,7 +886,7 @@ export type FouilleEnAttente = {
   readonly essais: number;
   /** Le nom de la zone, pour la phrase. */
   readonly zone: string;
-  readonly issue: "bredouille" | "pokedollars" | "objet" | "morceau" | "fossile";
+  readonly issue: "bredouille" | "pokedollars" | "objet" | "morceau" | "fossile" | "oeuf";
   /** Pour `pokedollars`, et pour elle seule. */
   readonly montant?: number | null;
   /** Le nom de l'objet trouvé, pour les trois issues qui en donnent un. */

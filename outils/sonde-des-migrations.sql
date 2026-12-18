@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0130 ».
+--  ligne, « la base porte les 0001 à 0131 ».
 --
---  298 repères, tirés de 130 migrations.
+--  303 repères, tirés de 131 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -185,6 +185,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0126', 'fonction', 'pension_depots_max', ''),
   ('0128', 'fonction', 'pensions_a_relire', ''),
   ('0130', 'fonction', 'pension_jours_factures', ''),
+  ('0131', 'fonction', 'faire_eclore', ''),
+  ('0131', 'fonction', 'mes_oeufs', ''),
+  ('0131', 'fonction', 'poser_un_oeuf', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -253,6 +256,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0120', 'colonne', 'pension', 'venait_boite'),
   ('0120', 'colonne', 'pension', 'venait_de'),
   ('0120', 'colonne', 'pension', 'venait_position'),
+  ('0131', 'colonne', 'pokemon', 'nature'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -309,7 +313,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0108', 'table', 'pension_annonce', ''),
   ('0110', 'table', 'fiche_bloc', ''),
   ('0113', 'table', 'revente', ''),
-  ('0116', 'table', 'releve_sujet', '')
+  ('0116', 'table', 'releve_sujet', ''),
+  ('0131', 'table', 'oeuf', '')
 ),
 manquant as (
   select * from attendu a
@@ -333,5 +338,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0130 — rien ne manque'
+  'la base porte les 0001 à 0131 — rien ne manque'
 ) as "où en est la base";

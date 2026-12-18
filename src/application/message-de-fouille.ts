@@ -150,6 +150,10 @@ export function redigerLaFouille(
   f: FouilleEnAttente,
   adresseDe: AdresseDUnObjet | null = null,
   adressePokedollars: string | null = null,
+  /** L'image de l'œuf, dessinée pour ce forum (`img/fouille/oeuf.svg`).
+   *  `null` quand la racine n'est pas connue : le message tient debout
+   *  sans, comme pour les pokédollars. */
+  adresseDeLOeuf: string | null = null,
 ): string {
   const zone = echapper(f.zone);
   const dedans: string[] = [
@@ -212,6 +216,30 @@ export function redigerLaFouille(
       );
       break;
 
+    case "oeuf":
+      /*  ── CE QU'ON NE DIT PAS ENCORE ─────────────────────────────
+
+          Ni l'espèce, ni le sexe, ni rien : tout ça se tire à
+          L'ÉCLOSION, des semaines plus tard. Un message de fouille qui
+          annoncerait « tu trouves un œuf de Pikachu » enlèverait tout
+          l'intérêt de l'apporter chez Aulne.
+
+          CE QU'ON DIT, C'EST OÙ ALLER. Un objet qu'on ramasse sans
+          savoir quoi en faire reste au fond du sac.  */
+      dedans.push(
+        ...butin(adresseDeLOeuf, [
+          `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
+          '<p class="wm-combat__recit">Tu trouves <b>un œuf</b>.</p>',
+          '<p class="wm-combat__recit">Personne ne sait ce qu\'il y a dedans — ' +
+          "mais il vient d'ici, et ça finira par se voir.</p>",
+        ]),
+      );
+      dedans.push(
+        '<p class="wm-combat__appel">Porte-le à la pension d\'Aulne pour le ' +
+          "faire éclore. Un œuf par semaine.</p>",
+      );
+      break;
+
     case "fossile":
       dedans.push(
         ...butin(adresseDuButin(f.objetId, adresseDe), [
@@ -248,6 +276,7 @@ export const ISSUES = [
   "objet",
   "morceau",
   "fossile",
+  "oeuf",
 ] as const;
 
 export type Issue = typeof ISSUES[number];

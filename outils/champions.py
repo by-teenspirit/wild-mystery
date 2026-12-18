@@ -238,36 +238,20 @@ def message_du_lexique(d, arenes):
     w('  <p class="wm-annonce__soustitre">Onze caractères à interpréter</p>')
     w('  <h2 class="wm-annonce__titre">Lexique des champions</h2>')
 
-    #  ── LES ONZE ILLUSTRATIONS SONT RANGÉES, 7 DÉCEMBRE 2026 ──────
+    #  ── UN BOUTON PAR FICHE, 18 DÉCEMBRE 2026 ─────────────────────
     #
-    #  « sur les forums, ils n'aiment pas forcément l'usage de l'IA,
-    #  surtout en image. Ainsi, on va modifier les images […] tu vas
-    #  les mettre de côté et ajouter un bouton pour montrer comme on
-    #  visualise les arènes. On précise que les images sont faites en
-    #  IA mais permettent d'illustrer notre vision. »
+    #  « Il faudrait avoir un bouton en haut à gauche de chaque image :
+    #  "illustration IA". Et du coup, enlever la façon dont c'est fait
+    #  actuellement. Le bouton révèle l'autre image, c'est tout. »
     #
-    #  UN SEUL BOUTON POUR LES ONZE, et pas un par fiche : c'est une
-    #  déclaration sur la façon de travailler, et elle se fait une
-    #  fois. Onze boutons auraient fait onze petits aveux.
-    #
-    #  `<details>` ET PAS UNE CASE À COCHER : c'est la forme qui
-    #  survit à l'éditeur de Forumactif, celle de la FAQ, et elle
-    #  marche SANS JavaScript. Le bouton et la mention sont dans le
-    #  même bloc, donc on ne peut pas voir les images sans lire d'où
-    #  elles viennent.
-    #
-    #  LE `<details>` EST FRÈRE DE LA LISTE, et c'est ce qui permet au
-    #  CSS d'atteindre les images : `[open] ~ .wm-lexique`. Le déplacer
-    #  dans le bloc casserait la bascule — il n'y a pas de sélecteur
-    #  de parent.
-    w('  <details class="wm-arenes">')
-    w('    <summary class="wm-arenes__bouton">Montrer comment on '
-      'visualise les arènes</summary>')
-    w('    <p class="wm-arenes__mention">Ces onze images ont été '
-      "produites par une intelligence artificielle. Elles ne sont pas "
-      "des illustrations du forum : elles montrent comment nous voyons "
-      "ces lieux, et rien de plus.</p>")
-    w("  </details>")
+    #  Le bouton unique du 7 décembre est retiré. La mention reste en
+    #  tête, hors de tout pliage : elle se lit avant la première fiche.
+    #  Son texte est celui de Callista, mot pour mot.
+    w('  <p class="wm-arenes__mention">Le bouton "illustration IA" sur '
+      "chaque arène vous permet de visualiser les lieux afin que vous "
+      "puissiez en faire des descriptions fidèles. Ce sont des images "
+      "générées par IA, ce ne sont pas des illustrations du forum. Elles "
+      "ont simplement pour but de vous montrer notre vision des lieux.</p>")
 
     w('  <ul class="wm-lexique">')
     for a in arenes:
@@ -285,15 +269,25 @@ def message_du_lexique(d, arenes):
         #  milieu. Elle est en portrait, et le nom se pose DESSUS, sur
         #  un dégradé — la forme de la fiche de contexte.
         w('      <div class="wm-lexique__affiche">')
+        #  ── LE BOUTON, AVANT LES DEUX IMAGES ─────────────────────
+        #
+        #  `<details>` ET PAS UNE CASE À COCHER : c'est la forme qui
+        #  survit à l'éditeur de Forumactif, et elle marche SANS
+        #  JavaScript. Il est FRÈRE des images et les précède : c'est
+        #  ce qui permet au CSS de les atteindre (`[open] ~`). Placé
+        #  après elles, la bascule ne marcherait plus.
+        w('        <details class="wm-lexique__bascule">')
+        w('          <summary class="wm-lexique__ia">'
+          '<span class="wm-lexique__ia-texte">illustration IA</span></summary>')
+        w("        </details>")
         #  ── DEUX IMAGES, ET UNE SEULE SE VOIT À LA FOIS ─────────
         #
         #  LA PHOTO D'ABORD, parce que c'est elle qu'on voit en
         #  arrivant. L'image produite par IA ne se montre qu'une fois
-        #  le bouton ouvert, à côté de la phrase qui dit d'où elle
-        #  vient — on ne peut pas tomber dessus sans l'avoir lue.
+        #  le bouton de SA fiche ouvert.
         #
         #  LES DEUX SONT DANS LE HTML, et c'est voulu : la bascule est
-        #  une règle CSS (`[open] ~ .wm-lexique`), pas du JavaScript.
+        #  une règle CSS (`[open] ~ .wm-lexique__image`), pas du JS.
         #  Un sujet de forum doit tenir sans lui, et celui-ci tient.
         #
         #  LES DEUX `alt` SONT VIDES : le titre posé par-dessus nomme

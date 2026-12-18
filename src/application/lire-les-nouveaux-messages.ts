@@ -866,6 +866,22 @@ export class LireLesNouveauxMessages {
           fouille: { ...quoi, issue: "objet", objetId: trouvaille.objetId },
         };
 
+      /*  ── L'ŒUF (18 décembre) ───────────────────────────────────
+
+          Il passe par le REGISTRE comme les objets, et pas par un
+          appel direct : le registre est ce qui survit à une clôture
+          ratée, et un œuf écrit hors de lui disparaîtrait avec la
+          transaction.
+
+          IL PORTE SA ZONE. La fouille sait où elle a eu lieu ; l'œuf,
+          dans six semaines, ne le saura plus — et c'est la zone qui
+          décide de ce qui en sortira.  */
+      case "oeuf":
+        return {
+          evenements: [{ type: "oeuf_trouve", zoneId: zone.forumId }],
+          fouille: { ...quoi, issue: "oeuf" },
+        };
+
       case "fossile": {
         const quel = quelFossile(
           lue.messageId,
