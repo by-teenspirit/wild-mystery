@@ -160,10 +160,10 @@ Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
   //  personne n'a demandé de changer.
   assertStringIncludes(messageDeReprendre(ID2), "Lien vers la carte dresseur");
   assertEquals(
-    messageDesDepots([P1], NOM, SPRITE).includes("Lien vers la carte dresseur"),
+    messageDesDepots([P1], NOM).includes("Lien vers la carte dresseur"),
     false,
   );
-  assertStringIncludes(messageDesDepots([P1], NOM, SPRITE), `[[WM-PENSION:${ID}]]`);
+  assertStringIncludes(messageDesDepots([P1], NOM), `[[WM-PENSION:${ID}]]`);
   assertStringIncludes(messageDeReprendre(ID2), `[[WM-ACTION:reprendre:${ID2}]]`);
 });
 
@@ -253,21 +253,22 @@ const P2: PokemonADeposer = {
   niveau: 17,
 };
 const NOM = (p: PokemonADeposer) => p.surnom ?? (p.especeId === 25 ? "Pikachu" : "Évoli");
-const SPRITE = (id: number) => `https://exemple.test/img/${id}.png`;
 
-Deno.test("UN SEUL DÉPÔT : LA PHRASE, LA CARD, LE MARQUEUR", () => {
-  const m = messageDesDepots([P1], NOM, SPRITE);
+Deno.test("UN SEUL DÉPÔT : LA PHRASE, PUIS LE MARQUEUR", () => {
+  const m = messageDesDepots([P1], NOM);
   //  LA LIGNE DE LA CARTE DRESSEUR N'Y EST PLUS. Elle disait « réponse
-  //  ici » et n'a jamais porté de lien ; la card dit de quel Pokémon
-  //  il s'agit, ce que le lien ne disait pas.
+  //  ici » et n'a jamais porté de lien.
   assertEquals(m.includes("Lien vers la carte dresseur"), false);
   assertStringIncludes(m, "Je souhaite déposer Pikachu en pension.");
-  assertStringIncludes(m, 'class="wm-combat__ecrin"');
-  assertStringIncludes(m, "https://exemple.test/img/25.png");
-  assertStringIncludes(m, "Niveau 23.");
-  //  LE MARQUEUR EN DERNIER, après une ligne vide : c'est sa place dans
-  //  le panier de fossiles, et un joueur qui écrit sous le texte ne
-  //  doit pas écrire entre la phrase et le bloc.
+  //  ── ET PLUS UNE BALISE (18 décembre) ─────────────────────────────
+  //
+  //  « Pourquoi est-ce que j'ai autant de choses quand je veux rajouter
+  //  un pokémon en pension ? » — le HTML des cards s'affichait en clair
+  //  dans l'éditeur pendant qu'elle écrivait. L'encart n'est pas perdu :
+  //  il se dessine à l'affichage, depuis le marqueur.
+  assertEquals(/<[a-z]/i.test(m), false, "aucune balise dans le message");
+  //  LE MARQUEUR EN DERNIER, après une ligne vide : un joueur qui écrit
+  //  sous le texte ne doit pas écrire entre la phrase et le bloc.
   assertEquals(m.endsWith(`[[WM-PENSION:${ID}]]`), true);
   assertStringIncludes(m, `\n\n[[WM-PENSION:`);
 });
@@ -276,51 +277,51 @@ Deno.test("DEUX DÉPÔTS : LA LISTE CHIFFRÉE, COMME LE PANIER", () => {
   //  « Comme les fossiles » — donc la forme du panier : une phrase au
   //  singulier, une liste chiffrée au-delà. Le nombre est ce que le
   //  staff doit voir en premier.
-  const m = messageDesDepots([P1, P2], NOM, SPRITE);
+  const m = messageDesDepots([P1, P2], NOM);
   assertStringIncludes(m, "Je souhaite déposer 2 pokémons en pension :");
   assertStringIncludes(m, "— Pikachu, niveau 23.");
   assertStringIncludes(m, "— Bouboule, niveau 17.");
-  //  LES DEUX CARDS, DANS L'ORDRE CHOISI.
-  const a = m.indexOf("img/25.png");
-  const b = m.indexOf("img/133.png");
-  assertEquals(a > 0 && b > a, true, "la card du premier vient avant celle du second");
+  assertEquals(/<[a-z]/i.test(m), false, "aucune balise dans le message");
+  //  L'ORDRE EST CELUI DES COCHES, et c'est à lui que « le dépôt 2 a
+  //  été refusé » renverra.
+  assertEquals(m.indexOf("Pikachu") < m.indexOf("Bouboule"), true);
   assertEquals(m.endsWith(`[[WM-PENSION:${ID}|${P2.id}]]`), true);
 });
 
-Deno.test("SANS SPRITE, PAS D'ÉCRIN VIDE", () => {
-  //  Un cadre autour de rien se lit comme une image qui n'a pas chargé
-  //  — la règle tranchée pour la bredouille le matin même. Le nom et le
-  //  niveau restent : c'est l'information, l'image est l'illustration.
-  const m = messageDesDepots([P1], NOM, () => null);
-  assertEquals(m.includes("wm-combat__ecrin"), false);
-  assertEquals(m.includes("<img"), false);
-  assertStringIncludes(m, "Niveau 23.");
-  assertStringIncludes(m, "Je souhaite déposer Pikachu en pension.");
+Deno.test("LE NOM ET LE NIVEAU NE SONT PAS ÉCRITS DEUX FOIS", () => {
+  //  Le défaut du 18 décembre : la liste disait « Absol, niveau 20 » et
+  //  la card redisait « Absol / Niveau 20 » juste en dessous. Une
+  //  information, une place.
+  const m = messageDesDepots([P1, P2], NOM);
+  assertEquals((m.match(/Pikachu/g) ?? []).length, 1);
+  assertEquals((m.match(/niveau 23/gi) ?? []).length, 1);
 });
 
-Deno.test("UN SURNOM N'INJECTE PAS DE HTML DANS LE SUJET DE QUELQU'UN D'AUTRE", () => {
-  //  Un surnom est écrit par un joueur. Recopié tel quel, il ferait du
-  //  message de dépôt un endroit d'où l'on pose des balises dans le
-  //  sujet du gérant.
+Deno.test("UN SURNOM NE PEUT PLUS RIEN INJECTER, PUISQU'IL N'Y A PLUS DE HTML", () => {
+  //  Tant que le message portait des balises, un surnom devait être
+  //  échappé — et l'avoir oublié dans la phrase était une vraie faille
+  //  le 17 décembre. En texte pur, la question ne se pose plus : le
+  //  surnom est du texte parmi du texte.
+  //
+  //  L'ESSAI RESTE, parce que c'est la REGLE qu'il garde : si quelqu'un
+  //  remet une balise ici, il tombe.
   const vilain: PokemonADeposer = {
     ...P1,
     surnom: '<img src=x onerror="alert(1)">',
   };
-  const m = messageDesDepots([vilain], (p) => p.surnom ?? "", SPRITE);
-  //  LE TEXTE « onerror » RESTE, ÉCHAPPÉ — c'est le surnom, et il doit
-  //  s'afficher tel que le joueur l'a écrit. Ce qu'on mesure, c'est
-  //  qu'il ne NAÎT aucune balise de lui : une seule `<img` dans le
-  //  message, celle du sprite, et pas un guillemet qui sort de son
-  //  attribut.
-  assertEquals((m.match(/<img/g) ?? []).length, 1, "une seule balise image : le sprite");
-  assertEquals(m.includes('onerror="'), false, "aucun attribut ne se referme");
-  assertStringIncludes(m, "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+  const m = messageDesDepots([vilain], (p) => p.surnom ?? "");
+  assertEquals(m.includes("<img"), true, "le surnom est recopié tel quel…");
+  assertEquals(
+    m.startsWith('Je souhaite déposer <img src=x onerror="alert(1)"> en pension.'),
+    true,
+    "…dans du texte, que l'éditeur échappera lui-même",
+  );
 });
 
 Deno.test("AUCUN DÉPÔT N'ÉCRIT RIEN", () => {
   //  Et pas une phrase vide suivie d'un marqueur vide, qui serait un
   //  message posté pour rien dans le sujet du gérant.
-  assertEquals(messageDesDepots([], NOM, SPRITE), "");
+  assertEquals(messageDesDepots([], NOM), "");
 });
 
 Deno.test("LE FRAGMENT PORTE PLUSIEURS IDENTIFIANTS, ET LES RELIT", () => {

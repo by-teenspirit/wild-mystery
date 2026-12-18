@@ -379,79 +379,39 @@ export function marqueurDesDepots(pokemonIds: readonly string[]): string {
   return `[[WM-PENSION:${pokemonIds.join("|")}]]`;
 }
 
-/** La card d'un Pokémon qu'on dépose.
+/** Le message entier : la phrase, la liste, puis le marqueur.
  *
- *  ── POURQUOI DU HTML DANS UN MESSAGE DE JOUEUR ──────────────────────
+ *  ── DU TEXTE, ET RIEN QUE DU TEXTE (18 décembre) ────────────────────
  *
- *  Parce qu'il s'affiche : la carte dresseur et la fiche de
- *  présentation de ce forum sont du HTML, et `barre-de-balises.ts` en
- *  écrit depuis le 1er décembre. C'est relevé dans `ecrire.ts`, pas
- *  supposé.
+ *  Première version : chaque Pokémon avait sa card en HTML, écrite
+ *  dans l'éditeur. Deux défauts, vus dès le premier vrai dépôt.
  *
- *  LES CLASSES SONT CELLES DE L'ÉCRIN DE LA FOUILLE, posées le même
- *  jour. Elles ne parlent pas de pension, elles parlent d'un bandeau —
- *  une image à gauche, du texte à côté. En créer une deuxième paire
- *  aurait fait deux CSS à tenir d'accord pour un seul dessin.
+ *  LE HTML S'AFFICHE EN CLAIR PENDANT QU'ON ÉCRIT. « Pourquoi est-ce
+ *  que j'ai autant de choses quand je veux rajouter un pokémon en
+ *  pension ? » — et c'était trois lignes de balises sous deux lignes
+ *  de texte.
  *
- *  SANS SPRITE, PAS D'ÉCRIN VIDE. Un cadre autour de rien se lit comme
- *  une image qui n'a pas chargé — c'est la règle qu'on a tranchée pour
- *  la bredouille le matin même. */
-export function cardDUnDepot(
-  p: PokemonADeposer,
-  nom: string,
-  adresseDuSprite: string | null,
-): string {
-  const dit = [
-    `<p class="wm-combat__titre">${echapper(nom)}</p>`,
-    `<p class="wm-combat__recit">Niveau ${p.niveau}.</p>`,
-  ];
-  if (adresseDuSprite === null) return dit.join("");
-  return [
-    '<div class="wm-combat__butin">',
-    '<div class="wm-combat__ecrin">',
-    `<img src="${echapper(adresseDuSprite)}" alt="" loading="lazy" width="48" height="48">`,
-    "</div>",
-    '<div class="wm-combat__dit">',
-    ...dit,
-    "</div>",
-    "</div>",
-  ].join("");
-}
-
-/** Le message entier : la phrase, les cards, puis le marqueur. */
+ *  ET LA LISTE DISAIT DÉJÀ TOUT. « Absol, niveau 20 » dans la liste,
+ *  « Absol / Niveau 20 » dans la card : la même chose deux fois.
+ *
+ *  L'ENCART N'EST PAS PERDU POUR AUTANT, il change de place : le
+ *  message porte le marqueur, et `module-depot.ts` dessine l'encart à
+ *  l'affichage — exactement ce que `module-commandes.ts` fait du
+ *  panier depuis le 11 décembre. Le message reste lisible dans
+ *  l'éditeur, et joli dans le sujet. */
 export function messageDesDepots(
   depots: readonly PokemonADeposer[],
   nomDe: (p: PokemonADeposer) => string,
-  spriteDe: (especeId: number) => string | null,
 ): string {
   if (depots.length === 0) return "";
-  const cards = depots.map((p) => cardDUnDepot(p, nomDe(p), spriteDe(p.especeId)));
   const marqueur = marqueurDesDepots(depots.map((p) => p.id));
 
-  //  ── LA PHRASE AUSSI (essai du 17 décembre) ────────────────────────
-  //
-  //  Première version : seule la card échappait le nom. La phrase
-  //  écrivait le surnom tel quel, donc un surnom portant une balise en
-  //  posait une dans le sujet du gérant — et l'essai a compté DEUX
-  //  `<img` là où il n'en attendait qu'un, celui du sprite.
-  //
-  //  LE MESSAGE EST DU HTML D'UN BOUT À L'AUTRE, y compris sa première
-  //  ligne. Échapper la card et pas la phrase, c'était échapper
-  //  l'endroit où j'avais pensé au danger.
   if (depots.length === 1) {
-    return [
-      `Je souhaite déposer ${echapper(nomDe(depots[0]))} en pension.`,
-      "",
-      cards[0],
-      "",
-      marqueur,
-    ].join("\n");
+    return `Je souhaite déposer ${nomDe(depots[0])} en pension.\n\n${marqueur}`;
   }
   return [
     `Je souhaite déposer ${depots.length} pokémons en pension :`,
-    ...depots.map((p) => `— ${echapper(nomDe(p))}, niveau ${p.niveau}.`),
-    "",
-    ...cards,
+    ...depots.map((p) => `— ${nomDe(p)}, niveau ${p.niveau}.`),
     "",
     marqueur,
   ].join("\n");

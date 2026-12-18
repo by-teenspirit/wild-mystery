@@ -1394,13 +1394,13 @@ async function texteDesDepots(
     noms = nomsDEspeces(lu);
   }
 
+  //  PLUS DE SPRITE ICI depuis le 18 décembre : le message est du
+  //  texte, et c'est `module-depot.ts` qui dessine l'encart à
+  //  l'affichage. Le sprite se compose là-bas, au moment où on sait
+  //  quoi montrer.
   return messageDesDepots(
     aDeposer,
     (x) => x.surnom ?? noms.get(x.especeId) ?? `Pokémon niv. ${x.niveau}`,
-    (especeId) =>
-      DEPOT === null || !Number.isInteger(especeId) || especeId <= 0
-        ? null
-        : `${DEPOT}assets/sprites-figes/forum/${especeId}.png`,
   );
 }
 
