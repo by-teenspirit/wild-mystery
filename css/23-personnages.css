@@ -516,6 +516,11 @@
   white-space: nowrap;
 }
 
+#modernbb .wm-poste__etat--reserve {
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
+}
+
 #modernbb .wm-poste__fleche {
   color: var(--wm-accent-primaire, #275e7a);
   font-weight: var(--wm-graisse-gras, 700);
@@ -1188,6 +1193,15 @@
   border-color: transparent;
   background: var(--wm-texte-sur-nuit, #fffbf7);
   color: var(--wm-fond-nuit, #3a2a22);
+}
+
+/*  RÉSERVÉ A SA COULEUR (18 décembre : « affiche une autre couleur
+    quand c'est réservé »). La paire ambre des raretés, celle de « peu
+    commun » : ni le vert de l'invitation, ni le crème du joué. */
+#modernbb .wm-lexique__etat--reserve {
+  border-color: transparent;
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
 }
 
 #modernbb .wm-lexique__nom {

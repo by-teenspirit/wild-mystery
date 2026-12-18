@@ -23090,6 +23090,11 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   white-space: nowrap;
 }
 
+#modernbb .wm-poste__etat--reserve {
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
+}
+
 #modernbb .wm-poste__fleche {
   color: var(--wm-accent-primaire, #275e7a);
   font-weight: var(--wm-graisse-gras, 700);
@@ -23536,6 +23541,12 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   border-color: transparent;
   background: var(--wm-texte-sur-nuit, #fffbf7);
   color: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-lexique__etat--reserve {
+  border-color: transparent;
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
 }
 
 #modernbb .wm-lexique__nom {

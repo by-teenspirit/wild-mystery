@@ -24,6 +24,11 @@ const postes = lire("templates/champions-1-postes.min.html");
 const lexique = lire("templates/champions-2-lexique.min.html");
 const donnees = JSON.parse(lire("data/champions.json"));
 const arenes = JSON.parse(lire("data/arenes.json")).arenes;
+//  LES TROIS ÉTATS SE COMPTENT DANS LES DONNÉES, pas en dur : réserver
+//  un poste ne doit pas casser le harnais, seulement changer ce qu'il
+//  attend.
+const statuts = Object.values(donnees.champions).map((c) => c.statut);
+const combien = (s) => statuts.filter((x) => x === s).length;
 
 //  ── LES RÈGLES DE MODERNBB, RELEVÉES SUR LE FORUM ─────────────────
 //
@@ -163,9 +168,10 @@ dire(
 dire("ses quatre conditions sont dans quatre cadres", p1.cadres === 4, `${p1.cadres} cadres`);
 dire("AUCUN ÉTAT N'EST COLLÉ À SON PALIER", p1.colles.length === 0, JSON.stringify(p1.colles));
 dire(
-  "un seul poste est pris, les dix autres sont vacants",
-  p1.etats.filter((x) => x === "poste pris").length === 1 &&
-    p1.etats.filter((x) => x === "poste vacant").length === 10,
+  "chaque poste dit son état : pris, réservé ou vacant, comme les données",
+  p1.etats.filter((x) => x === "poste pris").length === combien("joue") &&
+    p1.etats.filter((x) => x === "poste réservé").length === combien("reserve") &&
+    p1.etats.filter((x) => x === "poste vacant").length === combien("libre"),
   JSON.stringify([...new Set(p1.etats)]),
 );
 //  LES DEUX TITRES COMPTENT EUX-MÊMES. « Sept arènes » et « Quatre
@@ -225,6 +231,7 @@ const p2 = await p.evaluate(() => {
         (et.compareDocumentPosition(nom) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
     }),
     joues: fiches.filter((f) => f.querySelector(".wm-lexique__etat--joue")).length,
+    reserves: fiches.filter((f) => f.querySelector(".wm-lexique__etat--reserve")).length,
     //  La clé doit peser MOINS que ce qu'elle annonce : c'est toute la
     //  hiérarchie qu'on est venu réparer.
     tailleCle: parseFloat(getComputedStyle(corps.querySelector(".wm-lexique__cle")).fontSize),
@@ -303,7 +310,11 @@ dire(
   `${p2.largeurs.length} largeur(s) : ${JSON.stringify(p2.largeurs)}`,
 );
 dire("l'état se lit avant le nom", p2.etatAvantNom);
-dire("un seul champion est marqué joué", p2.joues === 1, `${p2.joues}`);
+dire(
+  "les fiches jouées et réservées sont celles des données",
+  p2.joues === combien("joue") && p2.reserves === combien("reserve"),
+  `${p2.joues} jouée(s), ${p2.reserves} réservée(s)`,
+);
 dire("chaque fiche porte sa pastille de type", p2.sansPastille === 0);
 dire(
   "LA CLÉ PÈSE MOINS QUE SA VALEUR, et elle est en capitales",
@@ -854,7 +865,7 @@ const sombre = await p.evaluate(() => {
     //  faut mesurer : « Libre » n'a qu'un contour, donc son texte se
     //  lit sur le dégradé, pas sur un fond à lui.
     etat: (() => {
-      const j = document.querySelector(".wm-lexique__etat--joue");
+      const j = document.querySelector(".wm-lexique__etat--joue, .wm-lexique__etat--reserve");
       const s = getComputedStyle(j);
       return rap(s.color, s.backgroundColor);
     })(),

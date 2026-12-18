@@ -140,7 +140,6 @@ def message_des_postes(d, arenes):
         w('  <ul class="wm-postes">')
         for a in lot:
             ch = d["champions"].get(a["slug"], {})
-            pris = ch.get("statut") == "joue"
             #  CHAQUE POSTE MÈNE À SON FORUM D'ARÈNE, et pas au sujet
             #  de défi : on lit cette liste pour savoir où le rôle se
             #  joue, pas pour aller le combattre. L'adresse vient de
@@ -153,8 +152,9 @@ def message_des_postes(d, arenes):
               f'<b class="wm-poste__nom">{e(a["nom"])}</b>'
               f'<span class="wm-poste__ville">{e(a["ville"])} · niveau '
               f'{a["niveau"]} · palier {a["palier"]}</span></span>'
-              f'<span class="wm-poste__etat">poste '
-              f'{"pris" if pris else "vacant"}</span>'
+              '<span class="wm-poste__etat'
+              f'{" wm-poste__etat--reserve" if ch.get("statut") == "reserve" else ""}">poste '
+              f'{POSTES.get(ch.get("statut"), "vacant")}</span>'
               '<span class="wm-poste__fleche" aria-hidden="true">→</span>'
               "</a></li>")
         w("  </ul>")
@@ -179,6 +179,8 @@ TYPE_IMG = "https://by-teenspirit.github.io/wild-mystery/img/types/{}.png"
 #  Elle est nommée par le SLUG de l'arène (`acier`, pas `metal` ;
 #  `electrik`, pas `electrique`) : deux vocabulaires pour une même
 #  chose, et on cherche longtemps pourquoi une seule image manque.
+ETATS = {"libre": "Libre", "joue": "Joué", "reserve": "Réservé"}
+POSTES = {"joue": "pris", "reserve": "réservé"}
 ARENE_IMG = "https://by-teenspirit.github.io/wild-mystery/img/arenes/{}.jpg"
 
 
@@ -258,7 +260,6 @@ def message_du_lexique(d, arenes):
         ch = d["champions"].get(a["slug"])
         if ch is None:
             continue
-        pris = ch["statut"] == "joue"
         w('    <li class="wm-lexique__fiche">')
 
         #  ── L'AFFICHE ────────────────────────────────────────────
@@ -298,9 +299,11 @@ def message_du_lexique(d, arenes):
         w(f'        <img class="wm-lexique__image" src="{e(ch["image"])}" '
           'alt="" loading="lazy">')
         w('        <div class="wm-lexique__bandeau">')
+        #  TROIS ÉTATS : libre, joué, réservé (18 décembre : « le
+        #  champion ténèbres est réservé », puis le Colosseum Dragon).
+        statut = ch["statut"] if ch["statut"] in ETATS else "libre"
         w('          <p class="wm-lexique__etat wm-lexique__etat--'
-          f'{"joue" if pris else "libre"}">'
-          f'{"Joué" if pris else "Libre"}</p>')
+          f'{statut}">{ETATS[statut]}</p>')
         w(f'          <h3 class="wm-lexique__nom">{e(ch["nomDuPoste"])}</h3>')
         w('          <p class="wm-lexique__repere">' + pastille(a["type"])
           + f'<span class="wm-lexique__niveau">niveau {a["niveau"]} · '

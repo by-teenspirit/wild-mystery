@@ -111,7 +111,7 @@
   "tenebres": {
    "nomDuPoste": "Arène de l'Île Ténèbra",
    "image": "https://images4.imgbox.com/99/89/amtxpdih_o.png",
-   "statut": "joue",
+   "statut": "reserve",
    "age": "Entre 25 et 50 ans.",
    "traits": "Taciturne, calculateur, indépendant, sarcastique, méfiant",
    "affinites": "Arène de la Tour Titanite et Colosseum de Titanite.",
@@ -120,7 +120,7 @@
   "dragon": {
    "nomDuPoste": "Colosseum de Titanite",
    "image": "https://images4.imgbox.com/a9/ba/PkcjOfh4_o.png",
-   "statut": "libre",
+   "statut": "reserve",
    "age": "Entre 35 et 55 ans.",
    "traits": "Fier, ambitieux, autoritaire, courageux, exigeant",
    "affinites": "Arène de la Tour Titanite et Colosseum de Phenacit.",

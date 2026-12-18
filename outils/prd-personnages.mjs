@@ -20,6 +20,8 @@ const theme = lire("templates/prd-annexe-obscurs.html");
 const preLiens = JSON.parse(lire("data/pre-liens.json"));
 const personnages = JSON.parse(lire("data/personnages.json")).celebrites.fiches;
 const champions = JSON.parse(lire("data/champions.json")).champions;
+const ombre = JSON.parse(lire("data/groupe-ombre.json"));
+const ouvertes = ombre.places.filter((pl) => pl.statut !== "pris");
 
 let fautes = 0;
 const dire = (quoi, ok, detail = "") => {
@@ -55,10 +57,13 @@ dire(
 //  nommés ici — le texte long d'une carte, la lettre et la ligne du
 //  la photo d'arène, les tags et les styles des pliages.
 const TAG_FORT =
-  "display:inline-block;margin:0 4px 8px 0;padding:0 7px;border-radius:9px;background:#fffbf7;color:X;font-size:10px;font-weight:700;text-transform:uppercase";
+  "padding:0 7px;border-radius:9px;background:#fffbf7;color:X;font-size:10px;font-weight:700;text-transform:uppercase";
 const AJOUTS = new Set([
-  "display:inline-block;margin:0 4px 4px 0;padding:0 7px;border-radius:9px;background:#fff3;font-size:10px",
-  "display:inline-block;margin:0 4px 8px 0;padding:0 6px;border-radius:9px;border:1px solid #fff9;font-size:10px;font-weight:700;text-transform:uppercase",
+  "padding:0 6px;border-radius:9px;background:#f3c969;color:#2e2018;font-size:10px;font-weight:700;text-transform:uppercase",
+  "padding:0 7px;border-radius:9px;background:#fff3;font-size:10px",
+  "padding:0 6px;border-radius:9px;border:1px solid #fff9;font-size:10px;font-weight:700;text-transform:uppercase",
+  "display:flex;flex-wrap:wrap;gap:4px;margin:0",
+  "display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px",
   "margin:9px 0 2px;font-size:10px;font-weight:700;text-transform:uppercase;opacity:.7",
   "margin:0",
   "margin:9px 0 0;font-size:10px",
@@ -102,7 +107,7 @@ const plis = await p.evaluate(() =>
   }))
 );
 console.log("\n── les pliages ──");
-dire("cinq pliages : trois sections et deux intrigues", plis.length === 5, `${plis.length}`);
+dire("six pliages : quatre sections et deux intrigues", plis.length === 6, `${plis.length}`);
 dire(
   "tout est fermé au chargement",
   plis.every((x) => !x.ouvert),
@@ -146,6 +151,15 @@ const m = await p.evaluate(() => {
     return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
   });
   return {
+    //  LES TAGS D'ÉTAT (cerclés), lus dans le DOM : le texte de la page
+    //  contient aussi ces mots ailleurs (« Eudes a toujours été réservé »).
+    etats: [...racine.querySelectorAll(
+      'span[style*="border:1px solid #fff9"], span[style*="background:#f3c969"]',
+    )].map((t) => t.textContent.trim()),
+    //  UN TAG RÉSERVÉ EST DORÉ, et seul un tag réservé l'est.
+    dores: [...racine.querySelectorAll('span[style*="background:#f3c969"]')].map((t) =>
+      t.textContent.trim()
+    ),
     tags: [...racine.querySelectorAll('span[style*="background:#fff3"]')].map((t) =>
       t.textContent.trim()
     ),
@@ -166,6 +180,7 @@ dire(
   JSON.stringify(m.h2) === JSON.stringify([
     "Les Personnages du jeu",
     "Les Champions d'Arène",
+    "Le Groupe Ombre",
     "Les pré-liens",
     ...preLiens.intrigues.map((i) => i.titre),
   ]),
@@ -174,14 +189,15 @@ dire(
 const jouables = personnages.filter((f) => f.statut === "jouable");
 const roles = preLiens.intrigues.flatMap((i) => i.roles);
 dire(
-  "une carte par jouable, par champion et par pré-lien",
-  m.cartes === jouables.length + Object.keys(champions).length + roles.length,
+  "une carte par jouable, par champion, par place ouverte et par pré-lien",
+  m.cartes === jouables.length + Object.keys(champions).length + ouvertes.length + roles.length,
   `${m.cartes}`,
 );
 const plat = (t) => t.replace(/\s+/g, " ");
 const manquants = [
   ...jouables.map((f) => f.texte),
   ...preLiens.intrigues.flatMap((i) => i.histoire),
+  ...ombre.paragraphes,
   ...roles.map((r) => r[2]),
 ].filter((t) => !plat(m.textes).includes(plat(t)));
 dire("LES TEXTES SONT RENDUS MOT POUR MOT", manquants.length === 0, JSON.stringify(manquants));
@@ -202,6 +218,31 @@ dire(
   "le crème tient les 4,5 sur chaque carte",
   m.contrastes.every((c) => c >= 4.5),
   `pire ${Math.min(...m.contrastes)}`,
+);
+//  LES RÉSERVATIONS SE VOIENT, ET LES PLACES PRISES NE SE VOIENT PAS.
+const reservesChampions = Object.values(champions).filter((c) => c.statut === "reserve").length;
+dire(
+  "un tag « Poste réservé » par champion réservé",
+  m.etats.filter((t) => t === "Poste réservé").length === reservesChampions &&
+    reservesChampions === 2,
+  `${reservesChampions}`,
+);
+dire(
+  "le Groupe Ombre montre ses places libres et sa place réservée, pas les prises",
+  m.etats.filter((t) => t === "Place libre").length ===
+      ouvertes.filter((pl) => pl.statut === "libre").length &&
+    m.etats.filter((t) => t === "Réservé").length ===
+      ouvertes.filter((pl) => pl.statut === "reserve").length &&
+    !/Ozias|Boss du Groupe/.test(m.textes),
+  JSON.stringify(m.etats.filter((t) => /libre|réserv/i.test(t))),
+);
+dire(
+  "« réservé » a sa couleur : tous les tags dorés le sont, et eux seuls",
+  m.dores.length ===
+      reservesChampions + ouvertes.filter((pl) => pl.statut === "reserve").length &&
+    m.dores.every((t) => /^(Poste réservé|Réservé)$/.test(t)) &&
+    m.etats.filter((t) => /réservé/i.test(t)).length === m.dores.length,
+  JSON.stringify(m.dores),
 );
 dire(
   "plus de bloc de réservation",

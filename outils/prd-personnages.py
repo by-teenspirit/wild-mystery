@@ -120,26 +120,33 @@ def carte(couleur: str, entete: str, nom: str, sous: str, corps: list[str],
 #
 # COURTS EXPRÈS : un tag se répète une centaine de fois et le message
 # est plafonné à 65 535 caractères. La couleur vient de la carte.
-TAG = ("display:inline-block;margin:0 4px 4px 0;padding:0 7px;border-radius:9px;"
-       "background:#fff3;font-size:10px")
-TAG_FORT = ("display:inline-block;margin:0 4px 8px 0;padding:0 7px;border-radius:9px;"
-            "background:#fffbf7;color:{};font-size:10px;font-weight:700;"
-            "text-transform:uppercase")
-TAG_CREUX = ("display:inline-block;margin:0 4px 8px 0;padding:0 6px;border-radius:9px;"
-             "border:1px solid #fff9;font-size:10px;font-weight:700;text-transform:uppercase")
+# LES TAGS SONT DES ENFANTS DE FLEX : l'écart se pose une fois sur la
+# rangée, et chaque tag n'a plus que son dessin.
+RANGEE_TAGS = "display:flex;flex-wrap:wrap;gap:4px;margin:0"
+RANGEE_TETE = "display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px"
+TAG = "padding:0 7px;border-radius:9px;background:#fff3;font-size:10px"
+TAG_FORT = ("padding:0 7px;border-radius:9px;background:#fffbf7;color:{};font-size:10px;"
+            "font-weight:700;text-transform:uppercase")
+TAG_CREUX = ("padding:0 6px;border-radius:9px;border:1px solid #fff9;font-size:10px;"
+             "font-weight:700;text-transform:uppercase")
+# RÉSERVÉ A SA COULEUR : un tag doré plein, à part du contour blanc des
+# autres états.
+TAG_RESERVE = ("padding:0 6px;border-radius:9px;background:#f3c969;color:#2e2018;"
+               "font-size:10px;font-weight:700;text-transform:uppercase")
 RUBRIQUE = "margin:9px 0 2px;font-size:10px;font-weight:700;text-transform:uppercase;opacity:.7"
 VALEUR = "margin:0"
 RECIT = "margin:9px 0 0;font-size:10px"
 
 
 def tags_de_tete(forts: list[tuple[str, str]], creux: list[str]) -> str:
-    return b("p", "margin:0", "".join(
+    return b("p", RANGEE_TETE, "".join(
         [b("span", TAG_FORT.format(c), e(t)) for t, c in forts]
-        + [b("span", TAG_CREUX, e(t)) for t in creux]))
+        + [b("span", TAG_RESERVE if t.lower().endswith(("réservé", "réservée")) else TAG_CREUX,
+                 e(t)) for t in creux]))
 
 
 def tags(mots: list[str]) -> str:
-    return b("p", "margin:0", "".join(b("span", TAG, e(m)) for m in mots))
+    return b("p", RANGEE_TAGS, "".join(b("span", TAG, e(m)) for m in mots))
 
 
 def rubrique(titre: str, contenu: str) -> list[str]:
@@ -226,7 +233,7 @@ def champions() -> list[str]:
     for c in d["conditions"]:
         regles.append(b("p", PN, f"<strong>{e(c['titre'])}</strong> {e(c['texte'])}"))
     arenes = sorted(lire("arenes.json")["arenes"], key=lambda a: a["niveau"])
-    cartes, vacants = [], 0
+    cartes, vacants, reserves = [], 0, 0
     for a in arenes:
         ch = d["champions"].get(a["slug"])
         if ch is None:
@@ -238,17 +245,43 @@ def champions() -> list[str]:
             *rubrique("Affinités", b("p", VALEUR, e(ch["affinites"].rstrip(".")))),
             *rubrique("Rivalités", b("p", VALEUR, e(ch["rivalites"].rstrip(".")))),
         ]
-        pris = ch["statut"] == "joue"
-        vacants += 0 if pris else 1
-        entete = tags_de_tete([(nom_type, couleur)], ["Poste pris" if pris else "Poste vacant"])
+        etat = {"joue": "Poste pris", "reserve": "Poste réservé"}.get(ch["statut"], "Poste vacant")
+        vacants += 1 if ch["statut"] == "libre" else 0
+        reserves += 1 if ch["statut"] == "reserve" else 0
+        entete = tags_de_tete([(nom_type, couleur)], [etat])
         cartes.append(carte(couleur, entete, ch["nomDuPoste"],
                             f'{a["ville"]} · niveau {a["niveau"]} · palier {a["palier"]}',
                             corps, PHOTO.format(a["slug"])))
     genres = [a["genre"] for a in arenes]
     compte = (f'{pluriel(genres.count("arene"), "arène")} · '
               f'{pluriel(genres.count("colosseum"), "colosseum")} · '
-              f'{pluriel(vacants, "poste vacant")}')
+              f'{pluriel(vacants, "poste vacant")}'
+              + (f' · {pluriel(reserves, "réservé")}' if reserves else ""))
     return [pli("Les Champions d'Arène", compte, [bloc(regles), rangee(cartes)])]
+
+
+# LE GROUPE OMBRE : les places qui peuvent se prendre, et la réservée.
+# Une place prise ne s'affiche pas, le Boss non plus (il ne se joue pas).
+OMBRE = "#3b2f45"
+RANGS = {"Admins": "Admin", "Lieutenants": "Lieutenant",
+         "Scientifiques": "Scientifique", "Sbires": "Sbire"}
+
+
+def groupe_ombre() -> list[str]:
+    d = lire("groupe-ombre.json")
+    ouvertes = [pl for pl in d["places"] if pl["statut"] != "pris"]
+    cartes = []
+    for pl in ouvertes:
+        rang = RANGS[pl["rang"]]
+        nom = rang if pl["poste"] == rang else f'{rang} {pl["poste"]}'
+        etat = "Réservé" if pl["statut"] == "reserve" else "Place libre"
+        cartes.append(carte(OMBRE, tags_de_tete([(pl["rang"], OMBRE)], [etat]), nom, "", []))
+    libres = sum(pl["statut"] == "libre" for pl in ouvertes)
+    reservees = sum(pl["statut"] == "reserve" for pl in ouvertes)
+    compte = pluriel(libres, "place libre") + (
+        f' · {pluriel(reservees, "réservée")}' if reservees else "")
+    return [pli("Le Groupe Ombre", compte,
+                [bloc(paragraphes(d["paragraphes"])), rangee(cartes)])]
 
 
 def pre_liens() -> list[str]:
@@ -280,6 +313,7 @@ def construire() -> str:
             b("p", CHAPO, e(intro)),
             *personnages(),
             *champions(),
+            *groupe_ombre(),
             *pre_liens(),
             b("p", PIED, "Wild Mystery — forum RPG Pokémon"),
         ])),

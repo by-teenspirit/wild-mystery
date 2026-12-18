@@ -1,0 +1,18 @@
+{
+  "_": "Les places du Groupe Ombre, relevées le 18 décembre 2026 sur l'annexe 07 (/h7-organisations-pokemons-obscurs), textes au caractère près. Le Boss n'y figure pas : son identité est inconnue, il ne se joue pas. `statut` : libre, reserve ou pris. L'Admin Second est réservé (Callista, 18 décembre).",
+  "paragraphes": [
+    "La hiérarchie du Groupe Ombre s'organise autour de son Boss, qui dirige l'ensemble de l'organisation depuis l'ombre, et de deux administrateurs chargés de superviser ses activités. L'Admin Premier assure la direction des opérations sur le terrain et coordonne les différentes missions, tandis que l'Admin Second le seconde dans ses fonctions et participe à la gestion de l'organisation. Les lieutenants occupent un rôle intermédiaire, encadrant les sbires et veillant au bon déroulement des opérations. Enfin, les scientifiques sont responsables des recherches et des expériences menées au sein des laboratoires, notamment celles liées aux Pokémon Obscurs.",
+    "Rejoindre le Groupe Ombre ne se fait pas sur simple demande. L'organisation ne recrute pas ouvertement et seuls les individus repérés par un membre déjà établi peuvent espérer intégrer ses rangs. C'est à ce dernier de prendre contact discrètement avec la personne qu'il estime digne de confiance et de lui permettre de rejoindre l'organisation. Quant au Boss, il demeure une figure totalement inaccessible : son identité est inconnue et même les administrateurs ne savent pas qui se cache derrière ce titre. Toute communication avec lui passe nécessairement par les échelons supérieurs de l'organisation.",
+    "Les postes à responsabilités, tels que ceux de lieutenant ou d'admin, ne sont toutefois pas accessibles à tous. Il faut généralement avoir grandi au sein de l'organisation grâce à des proches déjà membres, avoir participé activement à son renouveau ou avoir été personnellement repéré par un administrateur qui voit en vous un potentiel particulièrement important. L'ancienneté, l'implication et la confiance accordée par les dirigeants jouent donc un rôle essentiel dans l'évolution de chaque membre. Un sbire, même particulièrement investi, ne peut prétendre automatiquement à une fonction supérieure."
+  ],
+  "places": [
+    { "rang": "Admins", "poste": "Premier", "statut": "pris" },
+    { "rang": "Admins", "poste": "Second", "statut": "reserve" },
+    { "rang": "Lieutenants", "poste": "Premier", "statut": "libre" },
+    { "rang": "Lieutenants", "poste": "Second", "statut": "libre" },
+    { "rang": "Scientifiques", "poste": "Objets", "statut": "libre" },
+    { "rang": "Scientifiques", "poste": "Pokémon", "statut": "libre" },
+    { "rang": "Sbires", "poste": "Sbire", "statut": "libre" },
+    { "rang": "Sbires", "poste": "Sbire", "statut": "libre" }
+  ]
+}
