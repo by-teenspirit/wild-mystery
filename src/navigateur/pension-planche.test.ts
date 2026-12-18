@@ -13,6 +13,7 @@ import {
   fragmentDeReprendre,
   fragmentDesConfies,
   groupesAConfier,
+  joursFactures,
   lireLeReprendre,
   lireLesConfies,
   lireMaPension,
@@ -150,15 +151,27 @@ Deno.test("CE QUI N'EST PAS UN UUID NE TRAVERSE PAS", () => {
 Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
   //  ── CE QUI A CHANGÉ LE 17 DÉCEMBRE, ET CE QUI N'A PAS CHANGÉ ──────
   //
-  //  La ligne « Lien vers la carte dresseur » venait de la codebox que
-  //  la planche a remplacée. Le dépôt la perd : elle n'a jamais porté
-  //  de lien — elle dit « réponse ici », et c'était au joueur de la
-  //  remplir —, et la card dit maintenant DE QUEL Pokémon il s'agit.
-  //
-  //  LA REPRISE LA GARDE. On n'a demandé que le dépôt, et changer le
-  //  message de reprise au passage serait changer un texte que
-  //  personne n'a demandé de changer.
-  assertStringIncludes(messageDeReprendre(ID2), "Lien vers la carte dresseur");
+  /*  ── « LA REPRISE LA GARDE » : J'AVAIS ÉCRIT ÇA ICI ──────────────
+
+      Mot pour mot : « On n'a demandé que le dépôt, et changer le
+      message de reprise au passage serait changer un texte que
+      personne n'a demandé de changer. »
+
+      La prudence était défendable, le résultat non : la ligne morte
+      est restée dans UN des deux chemins, et la joueuse l'a lue dans
+      son éditeur en cliquant sur « Reprendre » — « Lien vers la carte
+      dresseur : réponse ici. » au-dessus d'un marqueur, sans rien qui
+      dise de quel Pokémon il s'agit.
+
+      LA LEÇON N'EST PAS « IL FALLAIT TOUT CHANGER TOUT DE SUITE »,
+      c'est qu'une ligne retirée d'un seul côté se signale. Les deux
+      messages ont la même forme depuis le 18 décembre : une phrase qui
+      nomme, puis le marqueur.  */
+  assertEquals(
+    messageDeReprendre(ID2, "Pika").includes("Lien vers la carte dresseur"),
+    false,
+  );
+  assertStringIncludes(messageDeReprendre(ID2, "Pika"), "Je souhaite reprendre Pika.");
   assertEquals(
     messageDesDepots([P1], NOM).includes("Lien vers la carte dresseur"),
     false,
@@ -167,7 +180,10 @@ Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
     messageDesDepots([P1], NOM),
     `[[WM-PENSION:${ID}@25:23:m:]]`,
   );
-  assertStringIncludes(messageDeReprendre(ID2), `[[WM-ACTION:reprendre:${ID2}]]`);
+  assertStringIncludes(
+    messageDeReprendre(ID2, "Pika"),
+    `[[WM-ACTION:reprendre:${ID2}]]`,
+  );
 });
 
 Deno.test("LE PRIX EST CELUI QUE LA BASE PRENDRA", () => {
@@ -176,8 +192,27 @@ Deno.test("LE PRIX EST CELUI QUE LA BASE PRENDRA", () => {
   //  le joueur découvre le prix après avoir envoyé.
   assertStringIncludes(prixDeLaReprise(sejour({ niveaux: 0 })), "Gratuit");
   assertStringIncludes(prixDeLaReprise(sejour({ accepte: false })), "Gratuit");
-  assertStringIncludes(prixDeLaReprise(sejour({ niveaux: 3, tarif: 1200 })), "₽");
-  assertStringIncludes(prixDeLaReprise(sejour({ niveaux: 3, tarif: 1200 })), "1");
+  /*  ── CENT PAR JOUR, DEPUIS LE 18 DÉCEMBRE ───────────────────────
+
+      Le tarif n'est plus une somme forfaitaire : c'est un prix PAR
+      JOUR de garde. Vingt-trois jours à 100, c'est 2 300 ₽.  */
+  /*  ON COMPARE SANS LES ESPACES : `toLocaleString("fr-FR")` sépare
+      les milliers par une insécable étroite selon la plateforme, et un
+      essai qui code en dur laquelle mesure le navigateur, pas le
+      prix. */
+  const sansEspaces = (x: string) => x.replace(/\s|\u202f|\u00a0/g, "");
+  assertEquals(
+    sansEspaces(prixDeLaReprise(sejour({ niveaux: 2, jours: 23, tarif: 100 }), 10, 10)),
+    "2300₽",
+  );
+  /*  ET LE COMPTEUR S'ARRÊTE AU PLAFOND : dix niveaux chez Aulne,
+      c'est cent jours. Un séjour oublié six mois coûte ces cent
+      jours-là, pas cent quatre-vingts.  */
+  assertEquals(
+    sansEspaces(prixDeLaReprise(sejour({ niveaux: 10, jours: 180, tarif: 100 }), 10, 10)),
+    "10000₽",
+  );
+  assertEquals(joursFactures(sejour({ niveaux: 10, jours: 180 }), 10, 10), 100);
 });
 
 Deno.test("LES NOMS D'ESPÈCE SE LISENT DU VRAI FICHIER", async () => {

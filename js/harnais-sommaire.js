@@ -4507,9 +4507,16 @@ ${MOT_DE_CLOTURE}`;
     const n = p.sejours.length;
     return `Tu as d\xE9j\xE0 ${n} Pok\xE9mon en pension, c'est le maximum. Reprends-en au moins un pour en d\xE9poser un autre.`;
   }
-  function prixDeLaReprise(s) {
+  function joursFactures(s, joursParNiveau, plafond) {
+    if (!s.accepte || s.niveaux === 0) return 0;
+    if (joursParNiveau === null || plafond === null) return s.jours;
+    if (joursParNiveau <= 0 || plafond <= 0) return s.jours;
+    return Math.min(s.jours, joursParNiveau * plafond);
+  }
+  function prixDeLaReprise(s, joursParNiveau = null, plafond = null) {
     if (!s.accepte || s.niveaux === 0) return "Gratuit : il n'a encore rien gagn\xE9.";
-    return `${s.tarif.toLocaleString("fr-FR").replace(/ | /g, " ")} \u20BD`;
+    const du = s.tarif * joursFactures(s, joursParNiveau, plafond);
+    return `${du.toLocaleString("fr-FR").replace(/ | /g, " ")} \u20BD`;
   }
   function sexeOuNul(brut) {
     return brut === "m" || brut === "f" || brut === "inconnu" ? brut : null;
@@ -4787,7 +4794,9 @@ ${MOT_DE_CLOTURE}`;
       const ici = s.reprenableIci && s.accepte;
       par.set(s.pensionId, {
         adresse: ici ? decor.adresseDeReponse + fragmentDeReprendre(s.pensionId) : null,
-        prix: prixDeLaReprise(s),
+        //  LE RYTHME ET LE PLAFOND VIENNENT DE `ma_pension` : le prix
+        //  dépend des jours facturés, qui s'arrêtent au plafond.
+        prix: prixDeLaReprise(s, ma.joursParNiveau, ma.plafond),
         empeche: ici ? null : !s.accepte ? "pas encore pris par la pension" : s.gerant === null ? "d\xE9pos\xE9 dans une autre pension" : `chez ${s.gerant}`
       });
     }

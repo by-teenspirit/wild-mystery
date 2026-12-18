@@ -56,7 +56,7 @@ Deno.test("UN DÉPÔT DIT LE RYTHME, LE PLAFOND ET LE TARIF", () => {
   //  LE RYTHME SANS LE PLAFOND LAISSERAIT CROIRE qu'un séjour de six
   //  mois donne dix-huit niveaux. Les deux vont ensemble.
   assertStringIncludes(m, "Un niveau tous les 10 jours, jusqu'à 10 niveaux.");
-  assertStringIncludes(m, "Tarif : 500 ₽, payés à la reprise.");
+  assertStringIncludes(m, "Tarif : 500 ₽ par jour de garde, payés à la reprise");
 });
 
 Deno.test("CHEZ AULNE, IL N'Y A PERSONNE À ATTENDRE", () => {
@@ -141,7 +141,7 @@ Deno.test("UNE PENSION OUVERTE DIT CE QU'ELLE RAPPORTE, PAS CE QU'ELLE COÛTE", 
     gerant: "Jake Dalziel",
   }));
   assertStringIncludes(m, "Ta pension est ouverte.");
-  assertStringIncludes(m, "Tarif : 300 ₽, que tu touches à la reprise.");
+  assertStringIncludes(m, "Tarif : 300 ₽ par jour de garde, que tu touches à la reprise.");
   assertStringIncludes(m, "Les dépôts attendent que tu les prennes.");
 });
 

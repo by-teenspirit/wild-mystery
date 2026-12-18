@@ -1198,8 +1198,11 @@ async function poserLaPension(): Promise<void> {
         pas posté —, et `especes.json` donne les noms. Un aller-retour
         de plus sur une page qu'on vient d'ouvrir à dessein.
 
-        LA REPRISE N'EN A PAS BESOIN : son message ne porte ni card ni
-        nom, et lui faire payer la lecture serait payer pour rien.  */
+        LA REPRISE LIT MAINTENANT AUSSI (18 décembre). Son message
+        portait « Lien vers la carte dresseur : réponse ici. », une
+        phrase sans objet au-dessus du marqueur ; il dit désormais
+        « Je souhaite reprendre Lilia. », et ce nom-là vient de la même
+        lecture. Ce n'est plus payer pour rien.  */
     let texte: string;
     if (confies.length > 0) {
       texte = await texteDesDepots(p.get("t"), confies);
@@ -1209,7 +1212,8 @@ async function poserLaPension(): Promise<void> {
       //  dans le sujet du gérant.
       if (texte === "") return;
     } else {
-      texte = messageDeReprendre(repris as string);
+      texte = await texteDeLaReprise(p.get("t"), repris as string);
+      if (texte === "") return;
     }
 
     //  LE FRAGMENT PART TOUT DE SUITE : rechargée, la page le rejouerait
@@ -1350,6 +1354,64 @@ function pourquoiRien(raison: string): void {
  *  LES POKÉMON SONT PRIS DANS L'ORDRE DU FRAGMENT, qui est celui que le
  *  joueur a coché. Les trier par espèce ou par niveau ferait que
  *  « le dépôt 2 a été refusé » ne désignerait pas sa deuxième ligne. */
+/** Le message de reprise : la phrase, le nom, puis le marqueur.
+ *
+ *  ── POURQUOI ELLE RELIT, COMME LE DÉPÔT ─────────────────────────────
+ *
+ *  Le nom du Pokémon n'est pas dans le fragment — on n'y met qu'un
+ *  identifiant, parce qu'un surnom est du texte libre et qu'une adresse
+ *  n'est pas l'endroit où le faire voyager. Il faut donc le demander.
+ *
+ *  SI LA LECTURE ÉCHOUE, ON N'ÉCRIT RIEN et `pourquoiRien` dit
+ *  pourquoi : un éditeur qui se remplit à moitié ferait poster une
+ *  demande sans nom, et un éditeur vide sans un mot est ce qui a coûté
+ *  une heure le 18 au matin. */
+async function texteDeLaReprise(
+  t: string | null,
+  pensionId: string,
+): Promise<string> {
+  const sujet = t === null ? null : Number.parseInt(t, 10);
+  if (sujet === null || !Number.isInteger(sujet)) {
+    pourquoiRien(`le sujet de la page est illisible (t=${t})`);
+    return "";
+  }
+  const config = await configSupabase();
+  if (config === null) {
+    pourquoiRien("la configuration Supabase n'a pas pu être lue");
+    return "";
+  }
+  //  `avecLeLaissez` ET PAS `appeler` : sans laissez-passer,
+  //  `ma_pension` rend des listes vides, et on ne trouverait jamais le
+  //  séjour. C'est la faute du matin, et elle ne se refait pas ici.
+  const mien = await avecLeLaissez(config, "ma_pension", { sujetId: sujet })
+    .catch(() => null);
+  if (mien === null || mien === undefined) {
+    pourquoiRien("le carnet n'est pas connecté, ou la pension n'a pas répondu");
+    return "";
+  }
+  const ma = lireMaPension(mien);
+  const s = ma.sejours.find((x) => x.pensionId === pensionId);
+  if (s === undefined) {
+    pourquoiRien(
+      `le séjour ${pensionId} n'est pas dans les ${ma.sejours.length} de ce carnet`,
+    );
+    return "";
+  }
+
+  let noms = new Map<number, string>();
+  if (RACINE !== null) {
+    const lu = await fetch(`${RACINE}especes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    noms = nomsDEspeces(lu);
+  }
+  //  LE SURNOM D'ABORD, L'ESPÈCE SINON — la règle du reste de la
+  //  planche. Sans ni l'un ni l'autre, « ton Pokémon » vaut mieux
+  //  qu'un identifiant dans une phrase.
+  const nom = s.surnom ?? noms.get(s.especeId) ?? "ton Pokémon";
+  return messageDeReprendre(s.pensionId, nom);
+}
+
 async function texteDesDepots(
   t: string | null,
   ids: readonly string[],

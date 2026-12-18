@@ -183,7 +183,7 @@ essai("`rendre_pension` : le rythme de la pension, dix niveaux au plafond", asyn
     `insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
                           niveau_au_depot, tarif)
      values ('${PENSION}', '${ANNA}', '${POKEMON}',
-             now() - interval '35 days', now() - interval '35 days', 1, 500)`,
+             now() - interval '35 days', now() - interval '35 days', 1, 100)`,
   );
   //  `gerant_id` EST NUL : c'est la pension publique, donc dix jours
   //  par niveau. 35 jours en donnent trois.
@@ -218,7 +218,7 @@ essai("`rendre_pension` refuse un second retrait, en le disant", async (url) => 
     `insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
                           niveau_au_depot, tarif)
      values ('${PENSION}', '${ANNA}', '${POKEMON}', now() - interval '12 days',
-             now() - interval '12 days', 1, 500)`,
+             now() - interval '12 days', 1, 100)`,
   );
   await psql(url, `select rendre_pension(jsonb_build_object('pensionId','${PENSION}'))`);
   assertEquals(
@@ -242,7 +242,7 @@ essai(
       `insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
                           niveau_au_depot, tarif)
      values ('${PENSION}', '${ANNA}', '${POKEMON}', now() - interval '9 days',
-             now() - interval '9 days', 1, 500)`,
+             now() - interval '9 days', 1, 100)`,
     );
     const avant = await psql(url, `select pokedollars from joueur where id = '${ANNA}'`);
     assertEquals(
@@ -265,7 +265,7 @@ essai("un Pokémon qui attend à la porte ne se reprend pas", async (url) => {
   await psql(
     url,
     `insert into pension (id, joueur_id, pokemon_id, depose_le, niveau_au_depot, tarif)
-     values ('${PENSION}', '${ANNA}', '${POKEMON}', now() - interval '30 days', 1, 500)`,
+     values ('${PENSION}', '${ANNA}', '${POKEMON}', now() - interval '30 days', 1, 100)`,
   );
   assertEquals(
     await psql(
@@ -644,7 +644,7 @@ essai("`pensionnaires_du_sujet` dit la MÊME chose que `rendre_pension`", async 
      insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
                           niveau_au_depot, tarif, sujet_id)
      values ('${PENSION}', '${ANNA}', '${POKEMON}',
-             now() - interval '35 days', now() - interval '35 days', 1, 500, ${SUJET})`,
+             now() - interval '35 days', now() - interval '35 days', 1, 100, ${SUJET})`,
   );
 
   const lu = await psql(
@@ -659,7 +659,9 @@ essai("`pensionnaires_du_sujet` dit la MÊME chose que `rendre_pension`", async 
   //  l'essai du retrait juste au-dessus, et c'est voulu.
   assertEquals(liste[0].niveauxGagnes, 3);
   assertEquals(liste[0].niveauAuDepot, 1);
-  assertEquals(liste[0].tarif, 500);
+  //  LE TARIF EST UN PRIX PAR JOUR depuis la 0130 : c'est celui de la
+  //  ligne de pension, pas la somme que la reprise prélèvera.
+  assertEquals(liste[0].tarif, 100);
 
   //  ET MAINTENANT ON REND, et le chiffre doit être le même.
   const rendu = await psql(
@@ -903,6 +905,91 @@ essai("une case vide se refuse, et le dit", async (url) => {
   );
 });
 
+essai("LE TARIF SE COMPTE PAR JOUR, ET PAS AVANT LE 1er NIVEAU (0130)", async (url) => {
+  /*  « La valeur sera 100 par jour » — 18 décembre. Trois règles
+      tranchées avec elle, et cet essai les mesure toutes les trois
+      contre la vraie fonction, parce que c'est elle qui prélève.  */
+  assertEquals(await psql(url, `select pension_jours_factures(null, 3, 0)`), "0");
+  assertEquals(await psql(url, `select pension_jours_factures(null, 23, 2)`), "23");
+  //  LE PLAFOND EN JOURS SE DÉDUIT : 10 niveaux × 10 jours chez Aulne.
+  //  Un séjour oublié six mois ne se facture pas 180 jours.
+  assertEquals(await psql(url, `select pension_jours_factures(null, 180, 10)`), "100");
+});
+
+essai("LA REPRISE PRÉLÈVE LES JOURS, PAS UN FORFAIT (0130)", async (url) => {
+  /*  LE PRIX ANNONCÉ ET LE PRIX PRÉLEVÉ sortent de la même fonction :
+      `prixDeLaReprise` côté planche, `pension_jours_factures` ici. Cet
+      essai garde le second ; le premier est mesuré dans
+      `pension-planche.test.ts`, avec les mêmes nombres.  */
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 100);
+     insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
+                          niveau_au_depot, tarif, sujet_id, message_id)
+       values ('${PENSION}', '${ANNA}', '${POKEMON}',
+               now() - interval '23 days', now() - interval '23 days',
+               1, 100, 1028, 95020);
+     update joueur set pokedollars = 100000 where id = '${ANNA}'`,
+  );
+  const r = JSON.parse(
+    await psql(
+      url,
+      `select rendre_pension(jsonb_build_object(
+         'pensionId', '${PENSION}', 'joueurId', '${ANNA}',
+         'sujetId', 1028, 'messageId', 95021))::text`,
+    ),
+  ) as Record<string, unknown>;
+
+  assertEquals(r.rendu, true);
+  assertEquals(r.niveaux, 2, "23 jours chez Aulne : deux niveaux");
+  assertEquals(r.joursFactures, 23);
+  //  23 JOURS À 100, c'est 2 300 — et pas 100.
+  //
+  //  LE CHAMP S'APPELLE `paye`, PAS `tarif` : `tarif` est le nom du
+  //  montant dans le REFUS (`ARGENT_INSUFFISANT`), `paye` celui du
+  //  montant réellement prélevé. Je les avais confondus en écrivant
+  //  cet essai, et il a rendu `undefined`.
+  assertEquals(r.paye, 2300);
+  assertEquals(r.parJour, 100);
+  assertEquals(
+    await psql(url, `select pokedollars from joueur where id = '${ANNA}'`),
+    "97700",
+  );
+});
+
+essai("UN SÉJOUR SANS NIVEAU NE COÛTE RIEN (0130)", async (url) => {
+  //  La règle de l'annexe V1, que la 0065 tenait déjà et que « 100 par
+  //  jour » ne renverse pas : on paie ce qu'on a obtenu.
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 100);
+     insert into pension (id, joueur_id, pokemon_id, depose_le, accepte_le,
+                          niveau_au_depot, tarif, sujet_id, message_id)
+       values ('${PENSION}', '${ANNA}', '${POKEMON}',
+               now() - interval '3 days', now() - interval '3 days',
+               1, 100, 1028, 95022);
+     update joueur set pokedollars = 5000 where id = '${ANNA}'`,
+  );
+  const r = JSON.parse(
+    await psql(
+      url,
+      `select rendre_pension(jsonb_build_object(
+         'pensionId', '${PENSION}', 'joueurId', '${ANNA}',
+         'sujetId', 1028, 'messageId', 95023))::text`,
+    ),
+  ) as Record<string, unknown>;
+  assertEquals(r.rendu, true);
+  assertEquals(r.niveaux, 0);
+  assertEquals(r.paye, 0);
+  assertEquals(
+    await psql(url, `select pokedollars from joueur where id = '${ANNA}'`),
+    "5000",
+    "pas un pokédollar prélevé",
+  );
+});
+
 essai("`rendre_pension` se résout depuis le sujet seul (0108)", async (url) => {
   //  LE BLOC `reprendre` N'A AUCUN ARGUMENT, et c'était une décision :
   //  « nommer lequel aurait demandé une liste au joueur, et une liste
@@ -915,7 +1002,7 @@ essai("`rendre_pension` se résout depuis le sujet seul (0108)", async (url) => 
                           niveau_au_depot, tarif, sujet_id, message_id)
        values ('${PENSION}', '${ANNA}', '${POKEMON}',
                now() - interval '25 days', now() - interval '25 days',
-               1, 500, 1028, 95004)`,
+               1, 100, 1028, 95004)`,
   );
 
   const r = await psql(

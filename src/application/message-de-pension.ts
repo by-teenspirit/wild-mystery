@@ -170,10 +170,20 @@ export function redigerLaPension(
         );
       }
       if (c.tarif !== undefined && c.tarif !== null) {
+        /*  ── « PAR JOUR » DEPUIS LE 18 DÉCEMBRE (0130) ─────────────
+
+            Le tarif était une somme forfaitaire par séjour ; c'est
+            maintenant un prix par JOUR de garde. Écrire « Tarif :
+            100 ₽ » sans le dire laisserait croire qu'un séjour de
+            trois mois coûte cent pokédollars.
+
+            ET ON DIT QUAND ÇA COMMENCE À COURIR, parce que la règle
+            n'est pas devinable : rien n'est dû tant qu'aucun niveau
+            n'est tombé.  */
         dedans.push(
           `<p class="wm-combat__recit">Tarif : ${
             pokedollars(c.tarif)
-          }, payés à la reprise.</p>`,
+          } par jour de garde, payés à la reprise — rien tant qu'il n'a pas gagné de niveau.</p>`,
         );
       }
       //  CHEZ UN GÉRANT, LE SÉJOUR N'A PAS COMMENCÉ. C'est la seule
@@ -254,7 +264,7 @@ export function redigerLaPension(
         dedans.push(
           `<p class="wm-combat__recit">Tarif : ${
             pokedollars(c.tarif)
-          }, que tu touches à la reprise.</p>`,
+          } par jour de garde, que tu touches à la reprise.</p>`,
         );
       }
       if (c.joursParNiveau !== undefined && c.joursParNiveau !== null) {

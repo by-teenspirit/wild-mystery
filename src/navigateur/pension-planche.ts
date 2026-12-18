@@ -317,7 +317,18 @@ export function lireLeReprendre(hash: string): string | null {
     LE MARQUEUR PORTE L'IDENTIFIANT. `confier_un_pokemon` sait le lire
     depuis la 0108 ; c'est le formulaire qui n'avait jamais su
     l'écrire. */
-export const LIGNE_DU_LIEN = "Lien vers la carte dresseur : réponse ici.";
+
+/*  ── `LIGNE_DU_LIEN` A ÉTÉ RETIRÉE LE 18 DÉCEMBRE ───────────────────
+
+    « Lien vers la carte dresseur : réponse ici. » Elle venait du temps
+    où le staff validait les dépôts à la main et avait besoin du lien
+    pour vérifier. La relève lit la base, pas la carte.
+
+    LE DÉPÔT S'EN EST DÉBARRASSÉ LE MATIN, LA REPRISE PAS. Elle est
+    restée dans `messageDeReprendre`, et la joueuse l'a lue dans son
+    éditeur en cliquant sur « Reprendre » — une phrase sans objet
+    au-dessus d'un marqueur. Une ligne morte retirée à moitié est une
+    ligne morte qui ressort par l'autre porte.  */
 
 //  `messageDeConfier` A ÉTÉ RETIRÉE LE 17 DÉCEMBRE, et pas laissée
 //  « au cas où » : plus rien ne l'écrivait, et une fonction qui écrit
@@ -482,8 +493,21 @@ export function phraseDesPlaces(p: MaPension): string | null {
     `Reprends-en au moins un pour en déposer un autre.`;
 }
 
-export function messageDeReprendre(pensionId: string): string {
-  return `${LIGNE_DU_LIEN}\n[[WM-ACTION:reprendre:${pensionId}]]`;
+export function messageDeReprendre(pensionId: string, nom: string): string {
+  /*  ── LA LIGNE DE LA CARTE DRESSEUR EST PARTIE (18 décembre) ──────
+
+      « Lien vers la carte dresseur : réponse ici. » venait du temps où
+      le staff passait à la main et avait besoin du lien pour vérifier.
+      La relève lit la base, pas la carte : la ligne ne servait plus
+      qu'à faire poster une phrase incompréhensible.
+
+      Le message de dépôt s'en est débarrassé le matin même ; j'avais
+      laissé celui-ci derrière, et c'est ce que la joueuse a vu dans son
+      éditeur en cliquant sur « Reprendre ».
+
+      MÊME FORME QUE LE DÉPÔT : une phrase qui dit ce qu'on demande, le
+      nom du Pokémon dedans, et le marqueur en dessous.  */
+  return `Je souhaite reprendre ${nom}.\n\n[[WM-ACTION:reprendre:${pensionId}]]`;
 }
 
 /*  ── `etatDuSejour` A ÉTÉ RETIRÉ LE 18 DÉCEMBRE ─────────────────────
@@ -499,15 +523,59 @@ export function messageDeReprendre(pensionId: string): string {
     `lireLeConfier`). La phrase vit maintenant dans
     `compteurDuSejour` et `prochainEnClair`, dans `pension.ts`.  */
 
+/** Les jours que la pension fait payer, à ce stade du séjour.
+ *
+ *  ── TROIS RÈGLES, ET ELLES VIENNENT D'ELLE ──────────────────────────
+ *
+ *  18 décembre, « la valeur sera 100 par jour ». Ce qui a été tranché
+ *  en même temps, parce que « par jour » ne suffisait pas à décider :
+ *
+ *  · AVANT LE PREMIER NIVEAU, RIEN N'EST DÛ. Un séjour de trois jours
+ *    qui n'a rien donné ne se paie pas — c'est la règle de l'annexe V1
+ *    que `rendre_pension` tient depuis la 0065, et elle ne change pas :
+ *    « régler la somme demandée » vient APRÈS « lorsque les niveaux
+ *    sont atteints ».
+ *  · LE COMPTEUR S'ARRÊTE AU PLAFOND. Dix niveaux chez Aulne, c'est
+ *    cent jours ; au-delà le Pokémon ne gagne plus rien, donc il ne
+ *    coûte plus rien. Sans ça un séjour oublié six mois se chiffrerait
+ *    en dizaines de milliers.
+ *  · LE TARIF EST CELUI DE CETTE PENSION-LÀ. Aulne est à 100 ; un
+ *    gérant joueur garde le sien, libre.
+ *
+ *  LE PLAFOND EN JOURS SE DÉDUIT, il ne s'écrit pas : `plafond` niveaux
+ *  à `joursParNiveau` jours pièce. Le poser en dur ferait un second
+ *  nombre à tenir d'accord avec les deux autres. */
+export function joursFactures(
+  s: SejourEnCours,
+  joursParNiveau: number | null,
+  plafond: number | null,
+): number {
+  if (!s.accepte || s.niveaux === 0) return 0;
+  if (joursParNiveau === null || plafond === null) return s.jours;
+  if (joursParNiveau <= 0 || plafond <= 0) return s.jours;
+  return Math.min(s.jours, joursParNiveau * plafond);
+}
+
 /** Ce que coûte la reprise, dit avant de cliquer.
  *
- *  ON PAIE CE QU'ON A OBTENU : zéro niveau, zéro pokédollar, et
- *  `rendre_pension` le tient depuis la 0065. Le bouton doit dire la
- *  même chose que la base fera, sinon le joueur découvre le prix après
- *  avoir envoyé. */
-export function prixDeLaReprise(s: SejourEnCours): string {
+ *  LE BOUTON DIT CE QUE LA BASE FERA, sinon le joueur découvre le prix
+ *  après avoir envoyé. `rendre_pension` applique les mêmes trois règles
+ *  depuis la 0130. */
+export function prixDeLaReprise(
+  s: SejourEnCours,
+  joursParNiveau: number | null = null,
+  plafond: number | null = null,
+): string {
+  /*  LA GRATUITÉ SE DÉCIDE SUR LE NIVEAU, PAS SUR LE NOMBRE DE JOURS.
+
+      Première version : `if (jours === 0) return "Gratuit"`. Ça
+      confondait deux choses — « rien n'est dû parce qu'aucun niveau
+      n'est tombé » et « le compte de jours vaut zéro ». Un essai l'a
+      attrapée tout de suite : un séjour à trois niveaux dont la durée
+      n'était pas renseignée s'annonçait gratuit.  */
   if (!s.accepte || s.niveaux === 0) return "Gratuit : il n'a encore rien gagné.";
-  return `${s.tarif.toLocaleString("fr-FR").replace(/ | /g, " ")} ₽`;
+  const du = s.tarif * joursFactures(s, joursParNiveau, plafond);
+  return `${du.toLocaleString("fr-FR").replace(/ | /g, " ")} ₽`;
 }
 
 /*  ── LES NOMS D'ESPÈCE, LUS DU VRAI FICHIER ───────────────────────

@@ -687,7 +687,9 @@ export function reprisesDuLecteur(
     const ici = s.reprenableIci && s.accepte;
     par.set(s.pensionId, {
       adresse: ici ? decor.adresseDeReponse + fragmentDeReprendre(s.pensionId) : null,
-      prix: prixDeLaReprise(s),
+      //  LE RYTHME ET LE PLAFOND VIENNENT DE `ma_pension` : le prix
+      //  dépend des jours facturés, qui s'arrêtent au plafond.
+      prix: prixDeLaReprise(s, ma.joursParNiveau, ma.plafond),
       empeche: ici
         ? null
         : !s.accepte
