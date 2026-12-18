@@ -37,6 +37,7 @@ function pk(reste: Partial<PokemonAConfier> = {}): PokemonAConfier {
     especeId: 25,
     surnom: null,
     niveau: 12,
+    sexe: null,
     ou: "equipe",
     boite: 0,
     place: 1,
@@ -163,7 +164,10 @@ Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
     messageDesDepots([P1], NOM).includes("Lien vers la carte dresseur"),
     false,
   );
-  assertStringIncludes(messageDesDepots([P1], NOM), `[[WM-PENSION:${ID}@25]]`);
+  assertStringIncludes(
+    messageDesDepots([P1], NOM),
+    `[[WM-PENSION:${ID}@25:23:m:]]`,
+  );
   assertStringIncludes(messageDeReprendre(ID2), `[[WM-ACTION:reprendre:${ID2}]]`);
 });
 
@@ -245,12 +249,19 @@ Deno.test("UN FICHIER ABSURDE REND UNE CARTE VIDE, PAS UNE ERREUR", () => {
 //  LE DÉPÔT MULTIPLE ET SA CARD — 17 décembre
 // ════════════════════════════════════════════════════════════════════
 
-const P1: PokemonADeposer = { id: ID, especeId: 25, surnom: null, niveau: 23 };
+const P1: PokemonADeposer = {
+  id: ID,
+  especeId: 25,
+  surnom: null,
+  niveau: 23,
+  sexe: "m",
+};
 const P2: PokemonADeposer = {
   id: "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35",
   especeId: 133,
   surnom: "Bouboule",
   niveau: 17,
+  sexe: "f",
 };
 const NOM = (p: PokemonADeposer) => p.surnom ?? (p.especeId === 25 ? "Pikachu" : "Évoli");
 
@@ -269,7 +280,7 @@ Deno.test("UN SEUL DÉPÔT : LA PHRASE, PUIS LE MARQUEUR", () => {
   assertEquals(/<[a-z]/i.test(m), false, "aucune balise dans le message");
   //  LE MARQUEUR EN DERNIER, après une ligne vide : un joueur qui écrit
   //  sous le texte ne doit pas écrire entre la phrase et le bloc.
-  assertEquals(m.endsWith(`[[WM-PENSION:${ID}@25]]`), true);
+  assertEquals(m.endsWith(`[[WM-PENSION:${ID}@25:23:m:]]`), true);
   assertStringIncludes(m, `\n\n[[WM-PENSION:`);
 });
 
@@ -285,7 +296,10 @@ Deno.test("DEUX DÉPÔTS : LA LISTE CHIFFRÉE, COMME LE PANIER", () => {
   //  L'ORDRE EST CELUI DES COCHES, et c'est à lui que « le dépôt 2 a
   //  été refusé » renverra.
   assertEquals(m.indexOf("Pikachu") < m.indexOf("Bouboule"), true);
-  assertEquals(m.endsWith(`[[WM-PENSION:${ID}@25|${P2.id}@133]]`), true);
+  assertEquals(
+    m.endsWith(`[[WM-PENSION:${ID}@25:23:m:|${P2.id}@133:17:f:Bouboule]]`),
+    true,
+  );
 });
 
 Deno.test("LE NOM ET LE NIVEAU NE SONT PAS ÉCRITS DEUX FOIS", () => {

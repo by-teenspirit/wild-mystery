@@ -106,6 +106,17 @@ export type BilanDeLecture = {
   readonly traitees: number;
   readonly erreurs: readonly string[];
   readonly lignes: readonly LigneEcrite[];
+  /** Le plus grand identifiant de message LU pendant ce passage, ou
+   *  `depuisMessageId` si le sujet n'avait rien de neuf.
+   *
+   *  ── POUR LES APPELANTS QUI PORTENT LEUR PROPRE CURSEUR ──────────
+   *
+   *  `ParcourirLesZones` n'en a pas besoin : il tient son curseur
+   *  depuis la liste des sujets du forum, qui lui donne déjà le
+   *  dernier message de chacun. La tâche de la pension, elle, lit UN
+   *  sujet et n'a pas cette liste — sans ce nombre, elle relirait le
+   *  même message à chaque passage, ou devrait le deviner. */
+  readonly dernierLu: number;
 };
 
 function raison(e: unknown): string {
@@ -313,14 +324,28 @@ export class LireLesNouveauxMessages {
    * lit ce qui est arrivé après, et rien d'autre.
    */
   async executerSur(
-    zone: ZoneSauvage,
+    /*  ── `null` : CE SUJET N'EST PAS UNE ZONE (18 décembre) ───────
+
+        Le comptoir de la pension est relu par sa propre tâche, comme
+        le laboratoire et la boutique, et son sujet n'appartient à
+        aucune zone sauvage — t1028 vit dans /f14-samaragd, que la
+        relève ne parcourt pas.
+
+        LA ZONE NE SERT QU'À DEUX VERBES, `fouiller` et `rechercher`.
+        Les actions de pension n'en ont aucun besoin, et les deux
+        autres n'ont rien à faire dans un comptoir : sans zone, elles
+        sont refusées avec leur raison plutôt que de faire tomber le
+        passage.  */
+    zone: ZoneSauvage | null,
     sujetId: number,
     depuisMessageId: number,
   ): Promise<BilanDeLecture> {
     const erreurs: string[] = [];
     const lignes: LigneEcrite[] = [];
 
+    let dernierLu = depuisMessageId;
     for (const lue of await this.actions.actionsDuSujet(sujetId, depuisMessageId)) {
+      dernierLu = Math.max(dernierLu, lue.messageId);
       try {
         lignes.push(...await this.inscrireUneAction(zone, sujetId, lue, erreurs));
       } catch (e) {
@@ -349,6 +374,7 @@ export class LireLesNouveauxMessages {
     //  ce qu'il demande.
     if (this.depots !== null) {
       for (const lu of await this.depots.depotsDuSujet(sujetId, depuisMessageId)) {
+        dernierLu = Math.max(dernierLu, lu.messageId);
         try {
           await this.resoudreLesDepots(lu, sujetId, erreurs);
         } catch (e) {
@@ -359,7 +385,7 @@ export class LireLesNouveauxMessages {
       }
     }
 
-    return { traitees: lignes.length, erreurs, lignes };
+    return { traitees: lignes.length, erreurs, lignes, dernierLu };
   }
 
   /** Rend les lignes écrites — souvent une, parfois zéro, parfois deux.
@@ -370,7 +396,7 @@ export class LireLesNouveauxMessages {
    *  `(message_id, type)` de la base l'autorise justement parce que les
    *  deux lignes ne sont pas du même type. */
   private async inscrireUneAction(
-    zone: ZoneSauvage,
+    zone: ZoneSauvage | null,
     sujetId: number,
     lue: ActionLue,
     erreurs: string[],
@@ -448,7 +474,7 @@ export class LireLesNouveauxMessages {
    *  Tout le hasard est ici, et il est entièrement déterminé par
    *  l'identifiant du message. */
   private async resoudre(
-    zone: ZoneSauvage,
+    zone: ZoneSauvage | null,
     lue: ActionLue,
     joueurId: string,
     erreurs: string[],
@@ -493,6 +519,18 @@ export class LireLesNouveauxMessages {
     if (estUneDemandeDePension(lue.action)) {
       await this.resoudreLaPension(lue, lue.action, joueurId, erreurs);
       await this.direLeRefus(lue, joueurId, erreurs, avant);
+      return { evenements: [], fouille: null };
+    }
+
+    /*  SANS ZONE, ON NE FOUILLE PAS, ET ON LE DIT. Un `fouiller` écrit
+        à la main dans le sujet de la pension est une demande qui n'a
+        pas de sens — mais c'est au journal de le dire, pas à une
+        exception de faire tomber le reste du passage.  */
+    if (zone === null) {
+      erreurs.push(
+        `message ${lue.messageId} : « ${lue.action.type} » demande une zone, ` +
+          `et ce sujet n'en est pas une`,
+      );
       return { evenements: [], fouille: null };
     }
 

@@ -22,14 +22,34 @@
 //  qu'`action.ts` dit de `chercher:<lieu>`, lu alors que les lieux
 //  n'existent plus.
 //
-//  ── CE QUE LE MARQUEUR PORTE, ET RIEN DE PLUS ───────────────────────
+//  ── CE QUE LE MARQUEUR PORTE ────────────────────────────────────────
 //
-//      [[WM-PENSION:3f2a…-…|8c71…-…]]
+//      [[WM-PENSION:3f2a…-…@25:17:f:Pika|8c71…-…@132]]
 //
-//  Des identifiants de Pokémon, séparés par `|`. Pas l'espèce, pas le
-//  niveau, pas le surnom : tout ça se retrouve en base, et l'écrire
-//  dans le message ferait une deuxième vérité à tenir d'accord — la
-//  règle que `marqueurDeFossile` s'est déjà donnée.
+//  Des dépôts séparés par `|`. Chacun porte un identifiant de Pokémon
+//  et, après l'arobase, SA CARTE : espèce, niveau, sexe, surnom —
+//  chaque morceau facultatif, chaque morceau indépendant.
+//
+//  ── POURQUOI LA CARTE VOYAGE AVEC LE MESSAGE ────────────────────────
+//
+//  Parce que celui qui lit n'a pas le droit de la demander. Un
+//  visiteur qui ouvre t1028 ne peut pas interroger la base sur les
+//  Pokémon d'un autre joueur, et c'est bien ainsi. Sans ces quatre
+//  morceaux dans le message, l'encart ne pourrait montrer qu'un numéro
+//  d'identifiant — ce que personne ne veut lire.
+//
+//  CE N'EST PAS UNE DEUXIÈME VÉRITÉ. La relève n'en lit rien : elle
+//  appelle `confier_un_pokemon` avec l'identifiant seul, et la base
+//  retrouve tout elle-même. Si un surnom change après coup, le vieux
+//  message montre le vieux surnom, comme une photo — et c'est le
+//  comportement voulu, pas un décalage à réparer.
+//
+//  ── LE SURNOM EST DU TEXTE LIBRE, DONC IL EST ENCODÉ ────────────────
+//
+//  `encodeURIComponent` échappe `: , @ ] %` et l'espace, donc aucun
+//  surnom ne peut casser la grammaire ni fermer le marqueur. Un
+//  encodage abîmé ne fait pas tomber le dépôt : le surnom devient
+//  `null`, et l'encart montre l'espèce.
 //
 //  ── LE RANG N'EST PAS DÉCORATIF ─────────────────────────────────────
 //
@@ -41,11 +61,25 @@
 //  ne peut pas.
 // ════════════════════════════════════════════════════════════════════
 
-/** Un dépôt demandé : quel Pokémon, et sa place dans le marqueur. */
+/** Les trois valeurs que la base donne (migration 0127). */
+export type Sexe = "m" | "f" | "inconnu";
+
+const SEXES: readonly string[] = ["m", "f", "inconnu"];
+
+/** Un dépôt demandé : quel Pokémon, sa carte, et sa place. */
 export type DepotDemande = {
   /** Sa place dans le marqueur, à partir de 1. */
   readonly rang: number;
   readonly pokemonId: string;
+  /** Le niveau au moment du dépôt, QUAND le marqueur le porte.
+   *  Comme l'espèce : une indication d'affichage, jamais relue par la
+   *  base. Un niveau qui monte ensuite ne réécrit pas le message. */
+  readonly niveau: number | null;
+  /** `m`, `f` ou `inconnu` — les valeurs de la base (0127). */
+  readonly sexe: Sexe | null;
+  /** Le surnom au moment du dépôt, décodé. `null` s'il n'y en avait
+   *  pas, ou si l'encodage était abîmé. */
+  readonly surnom: string | null;
   /** Le numéro d'espèce, QUAND le marqueur le porte.
    *
    *  ── UNE INDICATION D'AFFICHAGE, ET RIEN D'AUTRE ─────────────────
@@ -132,14 +166,26 @@ export function lireLesDepots(texte: string): LectureDesDepots | null {
   const ecartees: string[] = [];
 
   for (const [i, brut] of m[1].split("|").entries()) {
-    //  `<identifiant>@<espèce>` : tout ce qui suit l'arobase est
-    //  l'indication d'affichage. Elle est facultative, et une
-    //  indication abîmée ne fait pas tomber le dépôt — c'est une
-    //  image, pas une donnée de jeu.
-    const [avant, apres] = brut.split("@");
-    const id = avant.trim();
-    const espece = apres === undefined ? null : Number.parseInt(apres.trim(), 10);
-    const especeId = espece !== null && Number.isInteger(espece) && espece > 0 ? espece : null;
+    /*  `<identifiant>@<espèce>:<niveau>:<sexe>:<surnom>` : tout ce qui
+        suit l'arobase est la carte. Elle est facultative, et chaque
+        morceau tombe tout seul — un surnom mal encodé ne doit pas
+        emporter le niveau, et rien de tout ça ne doit emporter le
+        dépôt : c'est une image, pas une donnée de jeu.
+
+        `split("@", 2)` NE SUFFIRAIT PAS en JavaScript : la limite y
+        jette la fin au lieu de la garder. Un surnom encodé ne contient
+        pas d'arobase (`%40`), mais un identifiant abîmé collé à la
+        main, si — et il doit être écarté comme identifiant, pas coupé
+        en silence. On prend donc la PREMIÈRE arobase, et le reste tel
+        quel.  */
+    const coupe = brut.indexOf("@");
+    const id = (coupe < 0 ? brut : brut.slice(0, coupe)).trim();
+    const carte = coupe < 0 ? [] : brut.slice(coupe + 1).split(":");
+    const especeId = entierPositifOuNul(carte[0]);
+    const niveau = entierPositifOuNul(carte[1]);
+    const sexeLu = carte[2]?.trim();
+    const sexe = sexeLu !== undefined && SEXES.includes(sexeLu) ? sexeLu as Sexe : null;
+    const surnom = surnomDecode(carte[3]);
     if (depots.length >= DEPOTS_PAR_MESSAGE_MAX) {
       ecartees.push(
         `dépôt ${i + 1} : au-delà des ${DEPOTS_PAR_MESSAGE_MAX} d'un message`,
@@ -158,8 +204,38 @@ export function lireLesDepots(texte: string): LectureDesDepots | null {
       ecartees.push(`dépôt ${i + 1} : « ${id} » est déjà dans ce message`);
       continue;
     }
-    depots.push({ rang: depots.length + 1, pokemonId: id, especeId });
+    depots.push({
+      rang: depots.length + 1,
+      pokemonId: id,
+      especeId,
+      niveau,
+      sexe,
+      surnom,
+    });
   }
 
   return { depots, ecartees };
+}
+
+/** Un morceau de carte qui doit être un entier strictement positif. */
+function entierPositifOuNul(brut: string | undefined): number | null {
+  if (brut === undefined) return null;
+  const n = Number.parseInt(brut.trim(), 10);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+/** Le surnom, décodé — ou `null` si l'encodage est abîmé.
+ *
+ *  `decodeURIComponent` JETTE sur une séquence incomplète (« %E0 » tout
+ *  seul, « % » isolé). Le laisser passer ferait tomber la lecture du
+ *  marqueur entière, et avec elle un dépôt parfaitement valide, pour un
+ *  surnom. */
+function surnomDecode(brut: string | undefined): string | null {
+  if (brut === undefined) return null;
+  try {
+    const propre = decodeURIComponent(brut).trim();
+    return propre === "" ? null : propre;
+  } catch {
+    return null;
+  }
 }

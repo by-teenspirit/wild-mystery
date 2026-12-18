@@ -687,6 +687,189 @@ console.log("── des boîtes pleines ──");
 }
 
 console.log("");
+console.log("── les onglets et la recherche ──");
+{
+  /*  « J'aime bien mettre les onglets de boîte + la recherche »
+      — 18 décembre, après la mesure des boîtes pleines.
+
+      LE DÉCOR : l'équipe, puis deux boîtes. On nomme les espèces pour
+      pouvoir chercher par nom. */
+  const pk = (i, boite, especeId) => ({
+    id: `aaaaaaaa-0000-0000-0000-${String(i).padStart(12, "0")}`,
+    especeId,
+    surnom: null,
+    niveau: 10 + i,
+    ou: boite === 0 ? "equipe" : "boite",
+    boite,
+    place: i,
+    empeche: null,
+  });
+  //  25 Pikachu · 359 Absol · 345 Lilia, les trois que le harnais nomme.
+  const aConfier = [
+    pk(1, 0, 25),
+    pk(2, 0, 359),
+    pk(3, 4, 345),
+    pk(4, 4, 25),
+    pk(5, 7, 359),
+  ];
+  await p.evaluate(
+    (m) => globalThis.wmPoserLaPlancheDePension(m, true),
+    { ...MA_PENSION, aConfier, sejours: [] },
+  );
+  await p.waitForTimeout(100);
+
+  const lire = () =>
+    p.evaluate(() => {
+      const dans = document.querySelector("[data-wm-pension-confier]");
+      const visibles = [...dans.querySelectorAll(".wm-pension__choix > li")]
+        .filter((li) => !li.hidden)
+        .map((li) => li.querySelector(".wm-pension__nom")?.textContent ?? "");
+      return {
+        onglets: [...dans.querySelectorAll(".wm-pension__onglet")].map((b) => ({
+          nom: b.querySelector(".wm-pension__onglet-nom")?.textContent,
+          compte: b.querySelector(".wm-pension__onglet-compte")?.textContent,
+          ouvert: b.getAttribute("aria-pressed") === "true",
+        })),
+        visibles,
+        titresVisibles: [...dans.querySelectorAll(".wm-pension__groupe")]
+          .filter((g) => !g.hidden)
+          .map((g) => g.querySelector(".wm-pension__titre")?.textContent),
+        recherche: dans.querySelector(".wm-pension__chercher") !== null,
+        vide: dans.querySelector(".wm-pension__mot--vide")?.hidden === false,
+        choisies: dans.querySelectorAll(".wm-pension__carte--choisie").length,
+      };
+    });
+
+  const debut = await lire();
+  dire(
+    "UN ONGLET PAR GROUPE, AVEC SON COMPTE",
+    JSON.stringify(debut.onglets.map((o) => `${o.nom}:${o.compte}`)) ===
+      JSON.stringify(["Ton équipe:2", "Boîte 4:2", "Boîte 7:1"]),
+    JSON.stringify(debut.onglets),
+  );
+  //  AU DÉPART, LE PREMIER GROUPE — et lui seul. C'est tout l'objet :
+  //  ne plus dérouler quinze boîtes d'un coup.
+  dire(
+    "AU DÉPART, SEUL LE PREMIER GROUPE EST MONTRÉ",
+    debut.onglets[0].ouvert === true && debut.visibles.length === 2 &&
+      JSON.stringify(debut.titresVisibles) === JSON.stringify(["Ton équipe"]),
+    `${debut.visibles.length} visibles · ${JSON.stringify(debut.titresVisibles)}`,
+  );
+  //  SUR CINQ POKÉMON, PAS DE RECHERCHE : elle coûterait une ligne et
+  //  ne ferait rien gagner.
+  dire("SOUS TREIZE POKÉMON, PAS DE CHAMP DE RECHERCHE", debut.recherche === false, "");
+
+  //  ON COCHE DANS L'ÉQUIPE, PUIS ON CHANGE D'ONGLET.
+  await p.evaluate(() => {
+    const dans = document.querySelector("[data-wm-pension-confier]");
+    dans.querySelectorAll(".wm-pension__carte")[0]
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    [...dans.querySelectorAll(".wm-pension__onglet")][1]
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  const apresOnglet = await lire();
+  dire(
+    "CHANGER D'ONGLET MONTRE L'AUTRE BOÎTE",
+    JSON.stringify(apresOnglet.titresVisibles) === JSON.stringify(["Boîte 4"]) &&
+      apresOnglet.onglets[1].ouvert === true,
+    JSON.stringify(apresOnglet.titresVisibles),
+  );
+  /*  ET LA SÉLECTION SURVIT. C'est la raison d'être de la
+      construction unique : on dépose un Pokémon de l'équipe ET un de
+      la boîte 4, donc il FAUT changer d'onglet entre les deux coches.
+      Reconstruire les cartes perdrait la première.  */
+  dire(
+    "LA COCHE FAITE DANS L'AUTRE ONGLET SURVIT",
+    apresOnglet.choisies === 1,
+    `cochées : ${apresOnglet.choisies}`,
+  );
+}
+
+console.log("");
+console.log("── la recherche, sur des boîtes pleines ──");
+{
+  //  AU-DELÀ DE DOUZE, LE CHAMP APPARAÎT. On remplit pour de bon.
+  const aConfier = [];
+  for (let b = 0; b <= 3; b++) {
+    for (let i = 1; i <= 8; i++) {
+      aConfier.push({
+        id: `bbbbbbbb-0000-0000-0000-${String(b * 10 + i).padStart(12, "0")}`,
+        //  Une seule Lilia dans toute la réserve, en boîte 3 : c'est
+        //  elle qu'on cherchera.
+        especeId: b === 3 && i === 5 ? 345 : 25,
+        surnom: null,
+        niveau: 10 + i,
+        ou: b === 0 ? "equipe" : "boite",
+        boite: b,
+        place: i,
+        empeche: null,
+      });
+    }
+  }
+  await p.evaluate(
+    (m) => globalThis.wmPoserLaPlancheDePension(m, true),
+    { ...MA_PENSION, aConfier, sejours: [] },
+  );
+  await p.waitForTimeout(100);
+
+  const taper = (mot) =>
+    p.evaluate((m) => {
+      const c = document.querySelector(".wm-pension__chercher");
+      c.value = m;
+      c.dispatchEvent(new Event("input", { bubbles: true }));
+      const dans = document.querySelector("[data-wm-pension-confier]");
+      return {
+        visibles: [...dans.querySelectorAll(".wm-pension__choix > li")]
+          .filter((li) => !li.hidden)
+          .map((li) => li.querySelector(".wm-pension__nom")?.textContent ?? ""),
+        titres: [...dans.querySelectorAll(".wm-pension__groupe")]
+          .filter((g) => !g.hidden)
+          .map((g) => g.querySelector(".wm-pension__titre")?.textContent),
+        ongletAllume: [...dans.querySelectorAll(".wm-pension__onglet")]
+          .some((b) => b.getAttribute("aria-pressed") === "true"),
+        vide: dans.querySelector(".wm-pension__mot--vide")?.hidden === false,
+      };
+    }, mot);
+
+  const champ = await p.evaluate(() =>
+    document.querySelector(".wm-pension__chercher") !== null
+  );
+  dire("AU-DELÀ DE DOUZE POKÉMON, LE CHAMP DE RECHERCHE APPARAÎT", champ === true, "");
+
+  /*  LA RECHERCHE TRAVERSE LES ONGLETS. C'est tout son intérêt : un
+      nom qu'on a en tête sans savoir dans quelle boîte il est rangé.
+      S'il fallait d'abord trouver la bonne boîte, le champ ne
+      servirait à rien.  */
+  const lilia = await taper("lilia");
+  dire(
+    "LA RECHERCHE TRAVERSE LES BOÎTES, ET DIT D'OÙ VIENT LE RÉSULTAT",
+    lilia.visibles.length === 1 && /Lilia/.test(lilia.visibles[0]) &&
+      JSON.stringify(lilia.titres) === JSON.stringify(["Boîte 3"]),
+    `${JSON.stringify(lilia.visibles)} dans ${JSON.stringify(lilia.titres)}`,
+  );
+  //  ET AUCUN ONGLET N'EST ALLUMÉ PENDANT UNE RECHERCHE : en laisser
+  //  un dirait que la liste vient de lui, alors qu'elle vient de
+  //  partout.
+  dire("PENDANT UNE RECHERCHE, AUCUN ONGLET N'EST ALLUMÉ", lilia.ongletAllume === false, "");
+
+  const rien = await taper("zzzz");
+  dire(
+    "UNE RECHERCHE SANS RÉSULTAT LE DIT, AU LIEU DE LAISSER DU VIDE",
+    rien.vide === true && rien.visibles.length === 0,
+    `vide : ${rien.vide}`,
+  );
+
+  //  EFFACER LA RECHERCHE REVIENT À L'ONGLET OUVERT, et pas à tout.
+  const efface = await taper("");
+  dire(
+    "EFFACER LA RECHERCHE REVIENT À L'ONGLET, PAS À TOUT",
+    JSON.stringify(efface.titres) === JSON.stringify(["Ton équipe"]) &&
+      efface.ongletAllume === true,
+    JSON.stringify(efface.titres),
+  );
+}
+
+console.log("");
 console.log("── la pension pleine ──");
 {
   //  DEUX SÉJOURS SUR DEUX PLACES : « si y'en a 2, il faut faire un
@@ -724,8 +907,9 @@ console.log("── la pension pleine ──");
 console.log("");
 console.log("── l'encart d'un message de dépôt ──");
 {
-  /*  « On peut retirer le HTML, comme dans les fossiles, mais ce
-      serait bien d'afficher quand même en encart joli » — 18 décembre.
+  /*  « affiche plutôt la carte comme pour quand on reçoit un fossile :
+      nom en avant, niveau actuel, sexe, surnom si y'en a un »
+      — 18 décembre.
 
       LE MESSAGE EST DU TEXTE, et l'encart se dessine par-dessus. On
       pose donc ici un vrai bloc de message, avec son marqueur EN
@@ -734,42 +918,80 @@ console.log("── l'encart d'un message de dépôt ──");
   const A = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
   const B = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
 
+  /*  ── LE BLOC D'ESSAI A SON PROPRE COIN ────────────────────────────
+
+      La première version faisait `document.querySelector(".postbody")
+      .remove()`, et ÇA SUPPRIMAIT CELUI DE LA PAGE : la planche de la
+      pension vit dedans, dans `.postbody .content`, avec ses trois
+      points d'ancrage. Le bloc des boutons de reprise tombait ensuite
+      sur un `null`, vingt contrôles plus loin, sans rapport visible
+      avec ce qui l'avait cassé.
+
+      On pose donc le nôtre dans un conteneur à nous, qu'on est seul à
+      viser.  */
   const poser = (corps) =>
     p.evaluate((c) => {
-      const vieux = document.querySelector(".postbody");
-      if (vieux !== null) vieux.remove();
-      const bloc = document.createElement("div");
-      bloc.className = "postbody";
-      bloc.innerHTML = `<div class="content">${c}</div>`;
-      document.body.append(bloc);
+      document.querySelector("#wm-essai-depot")?.remove();
+      const coin = document.createElement("div");
+      coin.id = "wm-essai-depot";
+      coin.innerHTML = `<div class="postbody"><div class="content">${c}</div></div>`;
+      document.body.append(coin);
       return globalThis.wmDessinerLesDepots();
     }, corps);
 
   const lire = () =>
     p.evaluate(() => {
-      const e = document.querySelector(".wm-depot");
+      const e = document.querySelector("#wm-essai-depot .wm-depot");
+      const corps = document.querySelector("#wm-essai-depot .content");
       return {
         encarts: document.querySelectorAll(".wm-depot").length,
-        dits: [...document.querySelectorAll(".wm-depot__dit")].map((d) => d.textContent),
+        noms: [...document.querySelectorAll(".wm-depot .wm-labo__nom")]
+          .map((n) => n.textContent),
+        identites: [...document.querySelectorAll(".wm-depot .wm-labo__identite")]
+          .map((n) => n.textContent.replace(/\s+/g, " ").trim()),
+        sexes: [...document.querySelectorAll(".wm-depot .wm-labo__sexe")]
+          .map((n) => n.getAttribute("data-wm-sexe")),
+        especes: [...document.querySelectorAll(".wm-depot .wm-labo__espece")]
+          .map((n) => n.textContent),
         sprites: [...document.querySelectorAll(".wm-depot img")].map((i) =>
           i.getAttribute("src")
         ),
-        caches: [...document.querySelectorAll(".postbody .content p")]
-          .filter((n) => n.hidden).length,
+        /*  CE QUI RESTE DE LA PROSE, une fois l'encart posé et les
+            légendes masquées. `innerText` ne rend pas ce qui est
+            `hidden`, donc c'est ce que la joueuse voit — MAIS L'ENCART
+            EST DEDANS, puisqu'on le pose dans le corps du message.
+
+            Première version de cet essai : elle comparait la prose
+            attendue à « la phrase PLUS toute la carte », et criait au
+            défaut alors que le masquage marchait. On retire donc
+            l'encart de la mesure, le temps de lire.  */
+        reste: (() => {
+          if (corps === null) return "";
+          const copie = corps.cloneNode(true);
+          copie.querySelector(".wm-depot")?.remove();
+          corps.append(copie);
+          const lu = copie.innerText;
+          copie.remove();
+          return lu.replace(/\s+/g, " ").trim();
+        })(),
         marqueurs: document.querySelectorAll(".wm-marqueur").length,
-        enClair: (document.querySelector(".postbody .content")?.innerText ?? "")
-          .includes("[[WM-PENSION"),
-        hauteurEcrin: e === null
-          ? 0
-          : Math.round(
-            document.querySelector(".wm-depot__ecrin")?.getBoundingClientRect().height ?? 0,
-          ),
+        hauteurVignette: e === null ? 0 : Math.round(
+          document.querySelector(".wm-depot .wm-labo__vignette")
+            ?.getBoundingClientRect().height ?? 0,
+        ),
       };
     });
 
-  const deux = `<p>Je souhaite déposer 2 pokémons en pension :</p>` +
-    `<p>— Absol, niveau 20.</p><p>— Kranidos, niveau 5.</p>` +
-    `<p>[[WM-PENSION:${A}@359|${B}@408]]</p>`;
+  /*  ── LES LIGNES SÉPARÉES PAR DES `<br>` ───────────────────────────
+
+      C'EST LA FORME DU VRAI FORUM, mesurée sur #15851 : Forumactif ne
+      met pas les lignes dans des `<p>`, il les sépare par des `<br>`.
+      Ce sont donc des NŒUDS DE TEXTE nus. La première version de
+      l'encart ne voyait que les `<p>`, et les légendes restaient
+      visibles sous la carte.  */
+  const deux = `Je souhaite déposer 2 pokémons en pension :<br><br>` +
+    `— Absol, niveau 20.<br>— Kranidos, niveau 5.<br><br>` +
+    `[[WM-PENSION:${A}@359:20:f:|${B}@408:5:m:Cailloux]]`;
   const poses = await poser(deux);
   const vu = await lire();
 
@@ -779,25 +1001,54 @@ console.log("── l'encart d'un message de dépôt ──");
   //  sous le message posté.
   dire(
     "LE MARQUEUR EST MASQUÉ, ET IL RESTE DANS LA PAGE",
-    vu.enClair === false && vu.marqueurs === 1,
-    `en clair : ${vu.enClair} · marqueurs : ${vu.marqueurs}`,
+    vu.reste.includes("[[WM-PENSION") === false && vu.marqueurs === 1,
+    `reste : ${vu.reste} · marqueurs : ${vu.marqueurs}`,
   );
   dire(
     "LES DEUX SPRITES, DANS L'ORDRE DU MARQUEUR",
     JSON.stringify(vu.sprites) === JSON.stringify(["/sprites/359.png", "/sprites/408.png"]),
     JSON.stringify(vu.sprites),
   );
-  //  LA PROSE DE LA JOUEUSE EST REPRISE TELLE QUELLE, pas reconstruite.
+  /*  ── LA CARTE VIENT DU MARQUEUR, PLUS DE LA PROSE ─────────────────
+
+      Le nom en avant, puis le niveau et le sexe. Absol n'a pas de
+      surnom : son nom EST son espèce, et l'espèce ne se redit pas en
+      dessous. Kranidos en a un : « Cailloux » mène, et « Kranidos »
+      redescend d'un rang.  */
   dire(
-    "L'ENCART REPREND LE TEXTE DES LIGNES",
-    JSON.stringify(vu.dits) === JSON.stringify(["Absol, niveau 20.", "Kranidos, niveau 5."]),
-    JSON.stringify(vu.dits),
+    "LE NOM MÈNE : LE SURNOM S'IL Y EN A UN, L'ESPÈCE SINON",
+    JSON.stringify(vu.noms) === JSON.stringify(["Absol", "Cailloux"]),
+    JSON.stringify(vu.noms),
   );
-  //  ET LES LIGNES PARTENT, puisqu'elles sont redites juste en dessous.
-  //  C'est tout le défaut du 18 décembre : « pourquoi est-ce que j'ai
-  //  autant de choses ».
-  dire("LES LIGNES REPRISES SONT CACHÉES, ET PAS LE RESTE", vu.caches === 2, `cachées : ${vu.caches}`);
-  dire("L'ÉCRIN FAIT BIEN 60", vu.hauteurEcrin === 60, `${vu.hauteurEcrin} px`);
+  dire(
+    "LE NIVEAU ET LE SEXE SUIVENT, DANS CET ORDRE",
+    vu.identites[0] === "Niv. 20 ♀" && vu.identites[1].startsWith("Niv. 5 ♂"),
+    JSON.stringify(vu.identites),
+  );
+  dire(
+    "L'ESPÈCE N'APPARAÎT QUE SOUS UN SURNOM",
+    JSON.stringify(vu.especes) === JSON.stringify(["Kranidos"]),
+    JSON.stringify(vu.especes),
+  );
+  /*  ET LES LÉGENDES PARTENT, puisqu'elles sont redites par la carte.
+      C'est le défaut du 18 décembre, « pourquoi est-ce que j'ai autant
+      de choses », et sa rechute sur #15851 où elles revenaient parce
+      qu'elles n'étaient pas dans des `<p>`.  */
+  dire(
+    "LES LÉGENDES EN NŒUDS DE TEXTE SONT MASQUÉES",
+    vu.reste === "Je souhaite déposer 2 pokémons en pension :",
+    `reste : « ${vu.reste} »`,
+  );
+  /*  72 PX, PAS 96 : l'attribut `height` du sprite dit 96, et le CSS du
+      laboratoire le ramène à 72. C'est voulu — c'est LE MÊME dessin que
+      la carte du fossile, et c'était tout l'intérêt de reprendre ses
+      classes. Ce qui compte, c'est qu'elle ait une hauteur : une
+      vignette à 0 est un cadre autour de rien.  */
+  dire(
+    "LA VIGNETTE A LA TAILLE DU LABORATOIRE",
+    vu.hauteurVignette === 72,
+    `${vu.hauteurVignette} px`,
+  );
 
   //  DEUX PASSAGES NE POSENT PAS DEUX ENCARTS — défaut du 23 novembre
   //  sur la boutique : « trois cartes au lieu de deux ».
@@ -809,29 +1060,95 @@ console.log("── l'encart d'un message de dépôt ──");
     `posés : ${encore} · encarts : ${apres.encarts}`,
   );
 
-  //  UN MESSAGE RETOUCHÉ GARDE SON TEXTE ENTIER : si les comptes ne
-  //  tombent pas, on ne cache RIEN. Un encart sans légendes vaut mieux
-  //  qu'un message amputé.
+  //  LES LÉGENDES EN `<p>` MARCHENT ENCORE : un message retouché dans
+  //  l'éditeur visuel peut les emballer, et les deux formes vivent.
   await poser(
-    `<p>Je souhaite déposer 2 pokémons en pension :</p><p>— Absol, niveau 20.</p>` +
-      `<p>[[WM-PENSION:${A}@359|${B}@408]]</p>`,
+    `<p>Je souhaite déposer 2 pokémons en pension :</p>` +
+      `<p>— Absol, niveau 20.</p><p>— Kranidos, niveau 5.</p>` +
+      `<p>[[WM-PENSION:${A}@359:20:f:|${B}@408:5:m:Cailloux]]</p>`,
   );
-  const retouche = await lire();
+  const enP = await lire();
   dire(
-    "UN MESSAGE RETOUCHÉ N'EST PAS AMPUTÉ",
-    retouche.caches === 0 &&
-      JSON.stringify(retouche.dits) === JSON.stringify(["Absol", "Kranidos"]),
-    `cachées : ${retouche.caches} · ${JSON.stringify(retouche.dits)}`,
+    "LES LÉGENDES EN PARAGRAPHES AUSSI",
+    enP.reste === "Je souhaite déposer 2 pokémons en pension :",
+    `reste : « ${enP.reste} »`,
   );
 
-  //  UN MARQUEUR D'AVANT LE 18 : pas d'écrin vide. Un cadre autour de
+  /*  ── UN VIEUX MARQUEUR GARDE SA PROSE ─────────────────────────────
+
+      `@359` sans niveau : la carte ne peut pas dire « Niv. 20 », donc
+      la légende « — Absol, niveau 20. » en dit PLUS qu'elle. On la
+      garde, quitte à lire le nom deux fois — c'est le cas du dépôt
+      posté le 18 à 10:53, qui attend toujours son passage.  */
+  await poser(
+    `Je souhaite déposer 2 pokémons en pension :<br>— Absol, niveau 20.<br>` +
+      `— Kranidos, niveau 5.<br>[[WM-PENSION:${A}@359|${B}@408]]`,
+  );
+  const ancien = await lire();
+  dire(
+    "SANS NIVEAU DANS LE MARQUEUR, LA PROSE RESTE",
+    ancien.encarts === 1 && ancien.reste.includes("Absol, niveau 20."),
+    `reste : « ${ancien.reste} »`,
+  );
+  dire(
+    "ET LA CARTE NE DIT NI NIVEAU NI SEXE QU'ELLE N'A PAS",
+    JSON.stringify(ancien.identites) === JSON.stringify(["", ""]) &&
+      ancien.sexes.length === 0,
+    JSON.stringify(ancien.identites),
+  );
+
+  //  UN MARQUEUR SANS ESPÈCE : pas de vignette vide. Un cadre autour de
   //  rien se lit comme une image qui n'a pas chargé.
   await poser(`<p>Je souhaite déposer Absol en pension.</p><p>[[WM-PENSION:${A}]]</p>`);
   const vieux = await lire();
   dire(
-    "UN MARQUEUR SANS ESPÈCE DONNE UN ENCART SANS ÉCRIN VIDE",
-    vieux.encarts === 1 && vieux.sprites.length === 0 && vieux.hauteurEcrin === 0,
+    "UN MARQUEUR SANS ESPÈCE DONNE UN ENCART SANS VIGNETTE VIDE",
+    vieux.encarts === 1 && vieux.sprites.length === 0 && vieux.hauteurVignette === 0,
     JSON.stringify(vieux.sprites),
+  );
+  dire(
+    "ET IL SE RABAT SUR « Pokémon » PLUTÔT QUE SUR RIEN",
+    JSON.stringify(vieux.noms) === JSON.stringify(["Pokémon"]),
+    JSON.stringify(vieux.noms),
+  );
+
+  /*  UN SEXE INVENTÉ N'EST PAS AFFICHÉ. `inconnu` ne donne pas « ♂ » :
+      dire le mauvais sexe d'un personnage est pire que ne rien dire —
+      c'est la règle du « iel » du 10 décembre.  */
+  await poser(`Je souhaite déposer Absol en pension.<br>[[WM-PENSION:${A}@359:20:inconnu:]]`);
+  const sansSexe = await lire();
+  dire(
+    "UN SEXE INCONNU NE DEVIENT PAS UN SIGNE",
+    sansSexe.sexes.length === 0 && sansSexe.identites[0] === "Niv. 20",
+    `${JSON.stringify(sansSexe.sexes)} · ${JSON.stringify(sansSexe.identites)}`,
+  );
+
+  /*  UN SURNOM EST ÉCRIT PAR UN JOUEUR, donc il peut porter du HTML.
+      Il arrive ici encodé, et il est posé par `textContent` : il ne
+      doit jamais devenir une balise dans le sujet de quelqu'un.  */
+  const vilain = '<img src=x onerror="alert(1)">';
+  await poser(
+    `Je souhaite déposer Absol en pension.<br>` +
+      `[[WM-PENSION:${A}@359:20:f:${encodeURIComponent(vilain)}]]`,
+  );
+  /*  ── CHERCHER « onerror » DANS DU TEXTE NE PROUVE RIEN ────────────
+
+      Je l'ai déjà écrit à l'envers une fois cette semaine : un surnom
+      ÉCHAPPÉ contient toujours le mot `onerror=`, puisque c'est ce que
+      la joueuse a tapé. L'essai criait au défaut sur un code juste.
+
+      CE QUI SE MESURE, C'EST LE DOM : combien de balises `<img>` (une
+      seule, le sprite), et si un élément porte vraiment l'attribut.  */
+  const injecte = await p.evaluate(() => ({
+    nom: document.querySelector("#wm-essai-depot .wm-labo__nom")?.textContent ?? "",
+    images: document.querySelectorAll("#wm-essai-depot .wm-depot img").length,
+    onerror: [...document.querySelectorAll("#wm-essai-depot .wm-depot *")]
+      .some((n) => n.hasAttribute("onerror")),
+  }));
+  dire(
+    "UN SURNOM N'INJECTE PAS DE BALISE",
+    injecte.nom === vilain && injecte.images === 1 && injecte.onerror === false,
+    `images : ${injecte.images} · onerror : ${injecte.onerror} · « ${injecte.nom} »`,
   );
 
   //  ET UN MARQUEUR D'UNE AUTRE FAMILLE NE DÉCLENCHE PAS CELUI-CI.

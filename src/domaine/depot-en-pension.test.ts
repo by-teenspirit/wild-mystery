@@ -10,10 +10,23 @@
 
 import { assertEquals } from "@std/assert";
 import {
+  type DepotDemande,
   DEPOTS_PAR_MESSAGE_MAX,
   lireLesDepots,
   marqueurDeDepotPose,
 } from "./depot-en-pension.ts";
+/** Un dépôt dont le marqueur ne portait pas de carte.
+ *
+ *  LES TROIS `null` SONT LE POINT, pas du bruit : un vieux marqueur
+ *  — ceux déjà postés sur le forum — n'a ni niveau, ni sexe, ni
+ *  surnom, et la lecture doit le rendre entier quand même. */
+function sansCarte(
+  rang: number,
+  pokemonId: string,
+  especeId: number | null = null,
+): DepotDemande {
+  return { rang, pokemonId, especeId, niveau: null, sexe: null, surnom: null };
+}
 
 const A = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
 const B = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
@@ -31,7 +44,7 @@ Deno.test("SANS MARQUEUR, C'EST `null` — ET C'EST LE CAS NORMAL", () => {
 
 Deno.test("UN SEUL DÉPÔT", () => {
   assertEquals(lireLesDepots(`Je souhaite déposer Pikachu.\n[[WM-PENSION:${A}]]`), {
-    depots: [{ rang: 1, pokemonId: A, especeId: null }],
+    depots: [sansCarte(1, A)],
     ecartees: [],
   });
 });
@@ -43,8 +56,8 @@ Deno.test("DEUX DÉPÔTS, DANS L'ORDRE DU MESSAGE", () => {
   //  de son message.
   assertEquals(lireLesDepots(`[[WM-PENSION:${A}|${B}]]`), {
     depots: [
-      { rang: 1, pokemonId: A, especeId: null },
-      { rang: 2, pokemonId: B, especeId: null },
+      sansCarte(1, A),
+      sansCarte(2, B),
     ],
     ecartees: [],
   });
@@ -69,7 +82,7 @@ Deno.test("UN IDENTIFIANT ABÎMÉ EST ÉCARTÉ AVEC SON RANG, PAS ENVOYÉ À LA 
   //  qui en dépose deux et dont un marqueur est abîmé doit obtenir
   //  l'autre, pas un refus des deux.
   const lu = lireLesDepots(`[[WM-PENSION:3f2a|${B}]]`);
-  assertEquals(lu?.depots, [{ rang: 1, pokemonId: B, especeId: null }]);
+  assertEquals(lu?.depots, [sansCarte(1, B)]);
   assertEquals(lu?.ecartees, ["dépôt 1 : « 3f2a » n'est pas un identifiant"]);
 });
 
@@ -82,7 +95,7 @@ Deno.test("LE MÊME POKÉMON DEUX FOIS NE PART PAS DEUX FOIS", () => {
   //  LA CASSE NE SAUVE PAS LE DOUBLON : Postgres compare les uuid par
   //  leur valeur, pas par leur écriture.
   const lu = lireLesDepots(`[[WM-PENSION:${A}|${A.toUpperCase()}]]`);
-  assertEquals(lu?.depots, [{ rang: 1, pokemonId: A, especeId: null }]);
+  assertEquals(lu?.depots, [sansCarte(1, A)]);
   assertEquals(lu?.ecartees, [`dépôt 2 : « ${A.toUpperCase()} » est déjà dans ce message`]);
 });
 
@@ -118,8 +131,8 @@ Deno.test("L'ESPÈCE VOYAGE AVEC LE MARQUEUR, POUR LE SEUL SPRITE", () => {
   //  l'identifiant, et la base retrouve l'espèce elle-même.
   assertEquals(lireLesDepots(`[[WM-PENSION:${A}@359|${B}@408]]`), {
     depots: [
-      { rang: 1, pokemonId: A, especeId: 359 },
-      { rang: 2, pokemonId: B, especeId: 408 },
+      sansCarte(1, A, 359),
+      sansCarte(2, B, 408),
     ],
     ecartees: [],
   });
@@ -147,4 +160,102 @@ Deno.test("UN MARQUEUR D'AVANT LE 18 DÉCEMBRE SE LIT ENCORE", () => {
   const lu = lireLesDepots(`[[WM-PENSION:${A}|${B}]]`);
   assertEquals(lu?.depots.map((d) => d.especeId), [null, null]);
   assertEquals(lu?.depots.map((d) => d.pokemonId), [A, B]);
+});
+
+// ────────────────────────────────────────────────────────────────────
+//  LA CARTE DANS LE MARQUEUR (18 décembre)
+//
+//  « affiche plutôt la carte comme pour quand on reçoit un fossile :
+//  nom en avant, niveau actuel, sexe, surnom si y'en a un ». Les
+//  quatre morceaux voyagent avec le message, parce que celui qui lit
+//  n'a pas le droit de les demander à la base.
+// ────────────────────────────────────────────────────────────────────
+
+Deno.test("LA CARTE COMPLÈTE SE RELIT MORCEAU PAR MORCEAU", () => {
+  const lu = lireLesDepots(`[[WM-PENSION:${A}@25:17:f:Pika]]`);
+  assertEquals(lu?.depots, [{
+    rang: 1,
+    pokemonId: A,
+    especeId: 25,
+    niveau: 17,
+    sexe: "f",
+    surnom: "Pika",
+  }]);
+});
+
+Deno.test("UN VIEUX MARQUEUR SE LIT ENCORE, SANS SA CARTE", () => {
+  //  ── CE N'EST PAS DE LA COMPATIBILITÉ POUR LA FORME ───────────────
+  //
+  //  Le dépôt du 18 décembre à 10:53 est POSTÉ, avec `@25` et rien de
+  //  plus, et il attend toujours son passage. Si cette lecture-là
+  //  cassait, la première chose que ferait la nouvelle tâche serait de
+  //  l'écarter. Un message posté ne se réécrit pas.
+  assertEquals(lireLesDepots(`[[WM-PENSION:${A}@25]]`)?.depots, [
+    sansCarte(1, A, 25),
+  ]);
+  assertEquals(lireLesDepots(`[[WM-PENSION:${A}]]`)?.depots, [sansCarte(1, A)]);
+});
+
+Deno.test("UN MORCEAU ABÎMÉ N'EMPORTE PAS LES AUTRES", () => {
+  //  Chaque morceau tombe tout seul : un niveau illisible laisse le
+  //  sexe, un sexe inventé laisse le surnom. C'est une image, et une
+  //  image à moitié juste vaut mieux qu'un dépôt refusé.
+  const lu = lireLesDepots(`[[WM-PENSION:${A}@25:abc:hélicoptère:Pika]]`);
+  assertEquals(lu?.depots[0].especeId, 25);
+  assertEquals(lu?.depots[0].niveau, null);
+  assertEquals(lu?.depots[0].sexe, null);
+  assertEquals(lu?.depots[0].surnom, "Pika");
+  assertEquals(lu?.ecartees, [], "le dépôt lui-même passe");
+});
+
+Deno.test("UN SURNOM N'A PAS DE QUOI CASSER LA GRAMMAIRE", () => {
+  //  ── LE SURNOM EST DU TEXTE QUE LE JOUEUR CHOISIT ─────────────────
+  //
+  //  « Pika:17|x@y » dans un surnom écrirait un second dépôt, ou
+  //  fermerait le marqueur. `encodeURIComponent` échappe les cinq
+  //  caractères de la grammaire, donc il n'y a rien à échapper deux
+  //  fois ailleurs.
+  const vilain = "Pika:17|x@y]]";
+  const lu = lireLesDepots(
+    `[[WM-PENSION:${A}@25:17:m:${encodeURIComponent(vilain)}]]`,
+  );
+  assertEquals(lu?.depots.length, 1, "un seul dépôt, pas deux");
+  assertEquals(lu?.depots[0].surnom, vilain);
+  assertEquals(lu?.depots[0].niveau, 17, "la grammaire a tenu");
+});
+
+Deno.test("UN ENCODAGE ABÎMÉ NE FAIT PAS TOMBER LE DÉPÔT", () => {
+  //  `decodeURIComponent("%E0")` JETTE. Non rattrapé, il emporterait la
+  //  lecture du marqueur entière — et donc un dépôt valide, pour un
+  //  surnom.
+  const lu = lireLesDepots(`[[WM-PENSION:${A}@25:17:m:%E0]]`);
+  assertEquals(lu?.depots[0].surnom, null);
+  assertEquals(lu?.depots[0].niveau, 17);
+});
+
+Deno.test("ON COUPE À LA PREMIÈRE AROBASE, PAS À LA DERNIÈRE", () => {
+  /*  ── L'ESSAI QUE J'AVAIS ÉCRIT À L'ENVERS ────────────────────────
+
+      J'avais asserté que `<uuid>@x@25:17` était écarté. Il ne l'est
+      pas, et il a raison de ne pas l'être : l'IDENTIFIANT y est
+      parfaitement valide, c'est la CARTE qui est abîmée. Écarter le
+      dépôt reviendrait à perdre un Pokémon pour une image.
+
+      Ce que la règle protège vraiment, c'est l'autre sens : une
+      arobase AVANT l'identifiant. Couper à la dernière ferait passer
+      `x@<uuid>` pour un dépôt de `<uuid>`, en silence.  */
+  const bonId = lireLesDepots(`[[WM-PENSION:${A}@x@25:17]]`);
+  assertEquals(bonId?.depots.length, 1, "l'identifiant est bon");
+  assertEquals(bonId?.depots[0].especeId, null, "la carte, non");
+
+  const mauvaisId = lireLesDepots(`[[WM-PENSION:x@${A}@25]]`);
+  assertEquals(mauvaisId?.depots, []);
+  assertEquals(mauvaisId?.ecartees.length, 1);
+});
+
+Deno.test("UN SURNOM VIDE EST UN PAS-DE-SURNOM", () => {
+  //  La planche écrit toujours les quatre places pour garder les rangs
+  //  alignés ; un Pokémon sans surnom laisse la sienne vide. L'encart
+  //  doit alors montrer l'espèce, pas un titre blanc.
+  assertEquals(lireLesDepots(`[[WM-PENSION:${A}@25:17:m:]]`)?.depots[0].surnom, null);
 });

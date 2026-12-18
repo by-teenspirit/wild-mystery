@@ -513,3 +513,98 @@
   line-height: var(--wm-interligne-courant, 1.5);
   color: var(--wm-texte-corps, #4e3b30);
 }
+
+/*  ── LA TÊTE DE LA PLANCHE : ONGLETS ET RECHERCHE ───────────────────
+
+    « J'aime bien mettre les onglets de boîte + la recherche »
+    — 18 décembre, après la mesure : huit boîtes de trente faisaient
+    15 854 px de planche, soit dix-huit écrans de téléphone. */
+#modernbb .wm-pension__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  margin-bottom: var(--wm-espace-12, 12px);
+}
+
+/*  LES ONGLETS ENROULENT ET NE DÉFILENT PAS. Quinze boîtes font deux
+    rangées de pastilles, qu'on lit d'un coup ; un défilement
+    horizontal cacherait les dernières derrière un geste. */
+#modernbb .wm-pension__onglets {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  min-width: 0;
+}
+
+#modernbb .wm-pension__onglet {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--wm-espace-6, 6px);
+  padding: 5px 11px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#modernbb .wm-pension__onglet[aria-pressed="true"] {
+  color: var(--wm-texte-inverse, #fffbf7);
+  background: var(--wm-accent-primaire, #275e7a);
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-pension__onglet:hover:not([aria-pressed="true"]),
+#modernbb .wm-pension__onglet:focus-visible:not([aria-pressed="true"]) {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+/*  LE COMPTE EST PLUS PÂLE QUE LE NOM : il renseigne, il n'appelle
+    pas. Dans l'onglet ouvert il suit la couleur du texte, sinon il
+    disparaîtrait sur le fond d'accent. */
+#modernbb .wm-pension__onglet-compte {
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-pension__onglet[aria-pressed="true"] .wm-pension__onglet-compte {
+  color: inherit;
+  opacity: 0.8;
+}
+
+#modernbb .wm-pension__chercher {
+  flex: 0 1 200px;
+  min-width: 140px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#modernbb .wm-pension__chercher:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  outline: none;
+}
+
+/*  LE TITRE D'UN GROUPE PENDANT UNE RECHERCHE : c'est lui qui dit d'où
+    vient chaque résultat, puisque la recherche traverse les onglets. */
+#modernbb .wm-pension__groupe[hidden] {
+  display: none;
+}
+
+#modernbb .wm-pension__mot--vide {
+  font-style: italic;
+  color: var(--wm-texte-doux, #6e5749);
+}

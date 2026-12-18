@@ -18,9 +18,7 @@
   const scripts = q("script[src]").map((x) => x.src)
     .filter((x) => x.indexOf("/js/wild-mystery.js") >= 0);
   const script = scripts.length ? scripts[scripts.length - 1] : null;
-  const racine = script
-    ? script.slice(0, script.lastIndexOf("/js/")) + "/data/"
-    : null;
+  const racine = script ? script.slice(0, script.lastIndexOf("/js/")) + "/data/" : null;
 
   //  2 · LE NUMÉRO DU SUJET, lu dans l'adresse.
   const sujet = (/\/t(\d+)/.exec(location.pathname) || [])[1] || null;
@@ -30,9 +28,7 @@
   const ariane = q(".sub-header-path a[href], .wm-sujet__ariane a[href]")
     .map((a) => a.getAttribute("href") || "")
     .filter((h) => /^\/f\d+-/.test(h));
-  const forum = ariane.length
-    ? Number(/^\/f(\d+)-/.exec(ariane[ariane.length - 1])[1])
-    : null;
+  const forum = ariane.length ? Number(/^\/f(\d+)-/.exec(ariane[ariane.length - 1])[1]) : null;
 
   const lire = (f) =>
     racine === null ? Promise.resolve(null) : fetch(racine + f)

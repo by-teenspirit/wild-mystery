@@ -2637,6 +2637,25 @@ if ! python3 outils/garde-pagination.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 52. Une famille de marqueurs est déclarée partout"
+#
+#  UN MARQUEUR EST ÉCRIT PAR UN BOUTON ET RELU PAR LA RELÈVE. Entre
+#  les deux, il doit être connu de deux autres endroits qui n'ont rien
+#  à voir avec celui qui l'écrit : le masquage, sans quoi il s'affiche
+#  EN CLAIR sous le message, et le compte à rebours, sans quoi le
+#  joueur ne sait pas qu'on l'a entendu.
+#
+#  LES DEUX OUBLIS SONT MUETS. `WM-PANIER` le 11 décembre, oublié dans
+#  le masquage. `WM-PENSION` les 17 et 18, oublié dans les deux — « il
+#  manque le compte à rebours dans ce sujet quand je poste ». Et la
+#  règle, le jour où elle est née, en a trouvé un troisième que
+#  personne ne cherchait : `WM-CARNET`, dont le fichier affirmait en
+#  commentaire que « notre CSS les masque déjà », ce qu'un CSS ne sait
+#  pas faire.
+if ! python3 outils/garde-marqueurs.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

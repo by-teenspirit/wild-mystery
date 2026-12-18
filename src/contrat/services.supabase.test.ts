@@ -766,6 +766,122 @@ essai("`confier_un_pokemon` accepte une case d'équipe (0108)", async (url) => {
   );
 });
 
+essai("DEUX DÉPÔTS DANS UN SEUL MESSAGE FONT DEUX LIGNES (0129)", async (url) => {
+  /*  ── L'ESSAI QUI MANQUAIT ─────────────────────────────────────────
+
+      18 décembre, message 15851 : deux Pokémon demandés, UN SEUL en
+      pension, aucune erreur, aucun refus, curseur avancé. Le second
+      avait disparu en silence.
+
+      `confier_un_pokemon` cherchait `where message_id = v_message` : le
+      second appel trouvait la ligne du PREMIER et répondait `DEJA_LU`,
+      que la relève lit comme « ce message est déjà traité ».
+
+      J'avais construit « Max 2 par message » — la planche à choix
+      multiple, le domaine, le message à deux lignes, l'encart à deux
+      cartes — sans jamais poser deux dépôts dans un message ici.  */
+  const DEUXIEME = "cccc1111-0000-0000-0000-0000000000a9";
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 500);
+     insert into pokemon (id, joueur_id, espece_id, niveau, xp, emplacement, position)
+       values ('${DEUXIEME}', '${ANNA}', ${AMONITA}, 3, 0, 'equipe', 2);`,
+  );
+
+  const un = JSON.parse(
+    await psql(
+      url,
+      `select confier_un_pokemon(jsonb_build_object(
+         'sujetId', 1028, 'messageId', 95010, 'pokemonId', '${POKEMON}',
+         'joueurId', '${ANNA}'))::text`,
+    ),
+  ) as Record<string, unknown>;
+  const deux = JSON.parse(
+    await psql(
+      url,
+      `select confier_un_pokemon(jsonb_build_object(
+         'sujetId', 1028, 'messageId', 95010, 'pokemonId', '${DEUXIEME}',
+         'joueurId', '${ANNA}'))::text`,
+    ),
+  ) as Record<string, unknown>;
+
+  assertEquals(un.confie, true, "le premier dépôt");
+  assertEquals(deux.confie, true, "LE SECOND AUSSI, dans le même message");
+  //  DEUX LIGNES, ET DEUX PENSIONS DISTINCTES : un seul identifiant
+  //  rendu deux fois voudrait dire qu'on a relu la même ligne.
+  assertEquals(un.pensionId === deux.pensionId, false);
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from pension
+        where joueur_id = '${ANNA}' and message_id = 95010`,
+    ),
+    "2",
+  );
+});
+
+essai("LE MÊME MESSAGE RELU NE DÉPOSE RIEN DE PLUS (0129)", async (url) => {
+  /*  LA PROTECTION CONTRE LE REJEU N'EST PAS LEVÉE, elle est précisée :
+      la clé passe du message au couple (message, Pokémon). C'est ce que
+      le commentaire de la 0065 voulait dire — « sans ça le Pokémon
+      partirait deux fois » — et il le disait trop large.  */
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+     values (null, 1028, 95001, 500)`,
+  );
+  const appel = `select confier_un_pokemon(jsonb_build_object(
+     'sujetId', 1028, 'messageId', 95011, 'pokemonId', '${POKEMON}',
+     'joueurId', '${ANNA}'))::text`;
+
+  assertEquals(
+    (JSON.parse(await psql(url, appel)) as Record<string, unknown>).confie,
+    true,
+  );
+  const rejeu = JSON.parse(await psql(url, appel)) as Record<string, unknown>;
+  assertEquals(rejeu.confie, false);
+  assertEquals(rejeu.raison, "DEJA_LU");
+  assertEquals(
+    await psql(url, `select count(*) from pension where message_id = 95011`),
+    "1",
+  );
+});
+
+essai("LE PLAFOND DE DEUX TIENT DANS UN MÊME MESSAGE (0129)", async (url) => {
+  /*  Le danger du couple (message, Pokémon) : trois dépôts d'un coup
+      passeraient si le plafond n'était compté qu'une fois. Il est
+      recompté à chaque appel, donc le troisième voit les deux lignes
+      que les précédents viennent d'écrire.
+
+      LA PLANCHE EN REFUSE DÉJÀ TROIS, mais la planche est du JavaScript
+      chez le joueur : c'est la base qui tient la règle.  */
+  const B = "cccc1111-0000-0000-0000-0000000000b2";
+  const C = "cccc1111-0000-0000-0000-0000000000b3";
+  await psql(
+    url,
+    `insert into pension_gerance (gerant_id, sujet_id, message_id, tarif)
+       values (null, 1028, 95001, 500);
+     insert into pokemon (id, joueur_id, espece_id, niveau, xp, emplacement, position)
+       values ('${B}', '${ANNA}', ${AMONITA}, 3, 0, 'equipe', 2),
+              ('${C}', '${ANNA}', ${AMONITA}, 4, 0, 'equipe', 3);`,
+  );
+  const confier = (qui: string) =>
+    psql(
+      url,
+      `select confier_un_pokemon(jsonb_build_object(
+         'sujetId', 1028, 'messageId', 95012, 'pokemonId', '${qui}',
+         'joueurId', '${ANNA}'))->>'raison'`,
+    );
+  await confier(POKEMON);
+  await confier(B);
+  assertEquals(await confier(C), "PENSION_PLEINE");
+  assertEquals(
+    await psql(url, `select count(*) from pension where message_id = 95012`),
+    "2",
+  );
+});
+
 essai("une case vide se refuse, et le dit", async (url) => {
   await psql(
     url,

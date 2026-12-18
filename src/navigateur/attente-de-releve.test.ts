@@ -84,3 +84,32 @@ Deno.test("un visiteur sans compte ne voit jamais de compteur", () => {
 Deno.test("et un sujet vide ne casse rien", () => {
   assertEquals(messageQuiAttend([], MOI), null);
 });
+
+/*  ── CHAQUE FAMILLE QUI DEMANDE UNE RÉACTION A SON COMPTEUR ─────────
+
+    18 décembre : « il manque le compte à rebours dans ce sujet quand je
+    poste ». Le dépôt en pension posait bien son marqueur, et rien ne
+    s'affichait : `WM-PENSION` n'était pas dans la liste d'attente.
+
+    LE GARDE-FOU 52 ATTRAPE LA DÉCLARATION, pas le comportement : il
+    vérifie qu'une famille écrite dans `src/` est déclarée ici et dans
+    `marqueurs.ts`, ce qui est une règle de cohérence, pas une mesure de
+    ce que voit la joueuse. Les deux manquaient, et c'est la seconde qui
+    décrit la panne telle qu'elle l'a vue.
+
+    LA LISTE EST ÉCRITE À LA MAIN, exprès. La dériver des deux fichiers
+    ferait un essai qui ne peut plus échouer : il resterait vert le jour
+    où une famille disparaît des deux côtés à la fois.  */
+Deno.test("LE DÉPÔT EN PENSION ET LE CARNET ATTENDENT AUSSI", () => {
+  assertEquals(
+    attendUneReaction("[[WM-PENSION:3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42@25:17:f:]]"),
+    true,
+  );
+  assertEquals(attendUneReaction("[[WM-CARNET:une-cle]]"), true);
+});
+
+Deno.test("UN MARQUEUR D'UNE FAMILLE INCONNUE N'ATTEND RIEN", () => {
+  //  Le compteur annoncerait un passage qui n'aura pas lieu, et la
+  //  joueuse attendrait pour rien — plus mauvais que pas de compteur.
+  assertEquals(attendUneReaction("[[WM-INVENTE:quoi]]"), false);
+});

@@ -996,7 +996,10 @@ Deno.test("un sujet sans aucune action rend un bilan vide, sans erreur", () => {
   //  Le cas le plus fréquent de la relève, et il doit être muet : la
   //  plupart des messages d'un RP ne demandent rien.
   return monter([]).tache.executerSur(ZONE, 976, 0).then((b) => {
-    assertEquals(b, { traitees: 0, erreurs: [], lignes: [] });
+    //  `dernierLu` RESTE LE CURSEUR D'ENTRÉE quand rien n'a été lu :
+    //  un appelant qui porte son propre curseur ne doit pas le voir
+    //  reculer à zéro parce que le sujet était calme.
+    assertEquals(b, { traitees: 0, erreurs: [], lignes: [], dernierLu: 0 });
   });
 });
 

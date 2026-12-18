@@ -40,6 +40,7 @@ import type {
   PriseEnPension,
   RepriseDePension,
 } from "../../application/ports.ts";
+import type { SujetsDePension } from "../../application/lire-la-pension.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 
 const FILE = "pensions_a_annoncer";
@@ -283,5 +284,43 @@ export class PensionsSupabase implements Pensions, PensionsEnAttente {
       erreur,
     });
     return typeof recu === "number" ? recu : 0;
+  }
+}
+
+/** Où la relève doit relire les demandes de pension.
+ *
+ *  ── LA LISTE VIENT DE LA BASE, JAMAIS D'UN RÉGLAGE ──────────────────
+ *
+ *  Un sujet de pension s'ouvre et se ferme. Un numéro écrit dans un
+ *  secret survivrait à sa fermeture, et la relève continuerait de lire
+ *  un sujet mort pendant que le vivant serait ignoré.
+ *
+ *  `pensions_a_relire()` ne rend aujourd'hui que la pension PUBLIQUE
+ *  (0128) — choix du 18 décembre. La forme est déjà celle d'une liste
+ *  pour que l'ouverture aux gérances ne demande qu'un `where` en moins.
+ */
+export class SujetsDePensionSupabase implements SujetsDePension {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async sujets(): Promise<readonly number[]> {
+    const nom = "pensions_a_relire";
+    const recu = await this.appeler(nom, {});
+    if (!Array.isArray(recu)) {
+      throw new AppelEchoue(nom, `tableau attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    const sujets: number[] = [];
+    for (const un of recu) {
+      //  POSTGREST REND UN TABLEAU D'OBJETS pour une fonction qui rend
+      //  un `setof` : `[{ pensions_a_relire: 1028 }]`. On accepte les
+      //  deux formes plutôt que d'en supposer une — c'est la leçon du
+      //  14 décembre, où une lecture attendait des paires et recevait
+      //  un objet, en silence.
+      const brut = typeof un === "number" ? un : (un as Record<string, unknown>)?.[nom];
+      if (typeof brut !== "number" || !Number.isInteger(brut) || brut <= 0) {
+        throw new AppelEchoue(nom, `sujet illisible : ${JSON.stringify(un)}`);
+      }
+      sujets.push(brut);
+    }
+    return sujets;
   }
 }

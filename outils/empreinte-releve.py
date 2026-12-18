@@ -61,10 +61,6 @@ def fichiers_embarques() -> list[str]:
         if not s.startswith(prefixe):
             continue
         relatif = s[len(prefixe):]
-        #  L'ENTRÉE PORTE L'EMPREINTE : l'inclure la rendrait
-        #  impossible à écrire, puisque l'écrire la changerait.
-        if relatif == ENTREE:
-            continue
         gardes.append(relatif)
     return sorted(gardes)
 
@@ -75,7 +71,27 @@ def empreinte(fichiers: list[str]) -> str:
         h.update(relatif.encode("utf-8"))
         h.update(b"\0")
         with open(os.path.join(RACINE, relatif), "rb") as f:
-            h.update(f.read())
+            octets = f.read()
+        #  ── L'ENTRÉE COMPTE AUSSI, SA PROPRE EMPREINTE MISE À PART ──
+        #
+        #  Elle en était EXCLUE jusqu'au 18 décembre, pour une raison
+        #  juste : l'empreinte est écrite dedans, donc l'inclure telle
+        #  quelle la rendrait impossible à calculer — l'écrire la
+        #  changerait, et ainsi de suite.
+        #
+        #  MAIS L'EXCLURE EN ENTIER OUVRAIT UN ANGLE MORT : un changement
+        #  qui ne touche QUE `index.ts` — l'ordre des tâches dans la
+        #  passe, par exemple — ne bougeait pas l'empreinte, et la règle
+        #  50 annonçait « à jour » sur un code qui venait de changer.
+        #  Elle existe précisément parce qu'un déploiement peut répondre
+        #  « No change found » sans que personne s'en aperçoive.
+        #
+        #  On masque donc la seule ligne qui pose problème, et on garde
+        #  tout le reste du fichier.
+        if relatif == ENTREE:
+            octets = MOTIF.sub('const EMPREINTE = "…";', octets.decode("utf-8")) \
+                .encode("utf-8")
+        h.update(octets)
         h.update(b"\0")
     return h.hexdigest()[:16]
 

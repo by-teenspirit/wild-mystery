@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(177);
+select plan(179);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -496,6 +496,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'pensions_a_annoncer reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'pensions_a_annoncer' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'pensions_a_relire reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'pensions_a_relire' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'pensions_a_relire reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'pensions_a_relire' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'pokedex_ranger reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

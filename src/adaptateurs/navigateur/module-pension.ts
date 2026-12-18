@@ -400,8 +400,131 @@ export function poserLaPlancheDeDepot(
     location.href = decor.adresseDeReponse + fragmentDesConfies([...choisis]);
   });
 
+  /*  ── LES ONGLETS ET LA RECHERCHE (18 décembre) ───────────────────
+
+      « Comment est l'affichage du sujet si j'ai beaucoup de pokémons
+      dans chaque boîte ? » — mesuré avant de répondre : six cartes
+      font 487 px, trente en font 2 044, et huit boîtes de trente en
+      font 15 854, soit dix-huit écrans de téléphone, avec la barre
+      « Déposer » tout en bas. Rien ne débordait, rien n'était coupé,
+      et c'était inutilisable au-delà d'une boîte.
+
+      LES DEUX, ET PAS L'UN OU L'AUTRE : « j'aime bien mettre les
+      onglets de boîte + la recherche ». Ils ne servent pas à la même
+      chose — l'onglet pour parcourir, la recherche pour retrouver un
+      nom qu'on a en tête sans savoir où il est rangé.
+
+      ── TOUT EST CONSTRUIT UNE FOIS, PUIS MONTRÉ OU CACHÉ ────────────
+
+      Et c'est la décision qui compte ici. Reconstruire les cartes à
+      chaque onglet perdrait la sélection — or on dépose justement un
+      Pokémon de l'équipe ET un de la boîte 4, ce qui demande de
+      changer d'onglet entre les deux coches. Les boutons gardent donc
+      leur identité, et seule leur visibilité bouge.  */
+  const onglets = el(doc, "div", "wm-pension__onglets");
+  const chercher = doc.createElement("input");
+  chercher.type = "search";
+  chercher.className = "wm-pension__chercher";
+  chercher.placeholder = "Chercher un Pokémon";
+  //  PAS DE `<label>` VISIBLE : la planche vit dans un message de
+  //  forum, où une étiquette de plus ferait une ligne de plus. Le nom
+  //  accessible est porté par l'attribut, qui ne prend pas de place.
+  chercher.setAttribute("aria-label", "Chercher un Pokémon à confier");
+
+  let ongletOuvert = groupes[0].titre;
+  let filtre = "";
+
+  type Rangee = {
+    readonly titre: string;
+    readonly nom: string;
+    readonly li: HTMLElement;
+    readonly groupe: HTMLElement;
+  };
+  const rangees: Rangee[] = [];
+  const boutonsDOnglet: { readonly titre: string; readonly b: HTMLButtonElement }[] = [];
+  const blocs: { readonly titre: string; readonly bloc: HTMLElement }[] = [];
+
+  /*  SANS RIEN À MONTRER, ON LE DIT. Une recherche qui ne rend rien
+      laisse sinon une planche vide, et on cherche ce qu'on a cassé. */
+  const bredouille = el(
+    doc,
+    "p",
+    "wm-pension__mot wm-pension__mot--vide",
+    "Aucun Pokémon de ce nom.",
+  );
+  bredouille.hidden = true;
+
+  const montrer = () => {
+    const cherche = filtre.trim().toLowerCase();
+    let vus = 0;
+    for (const r of rangees) {
+      //  LA RECHERCHE TRAVERSE LES ONGLETS : un nom qu'on tape sans
+      //  savoir dans quelle boîte il est rangé n'aurait aucun sens
+      //  s'il fallait d'abord trouver la bonne boîte.
+      const pris = cherche === ""
+        ? r.titre === ongletOuvert
+        : r.nom.toLowerCase().includes(cherche);
+      r.li.hidden = !pris;
+      if (pris) vus += 1;
+    }
+    for (const g of blocs) {
+      const dedans = rangees.some((r) => r.groupe === g.bloc && !r.li.hidden);
+      g.bloc.hidden = !dedans;
+    }
+    for (const o of boutonsDOnglet) {
+      //  PENDANT UNE RECHERCHE, AUCUN ONGLET N'EST « OUVERT » : en
+      //  laisser un allumé dirait que la liste vient de lui, alors
+      //  qu'elle vient de partout.
+      o.b.setAttribute(
+        "aria-pressed",
+        cherche === "" && o.titre === ongletOuvert ? "true" : "false",
+      );
+    }
+    bredouille.hidden = vus > 0;
+  };
+
   for (const g of groupes) {
-    cible.append(el(doc, "p", "wm-pension__titre", g.titre));
+    const b = el(doc, "button", "wm-pension__onglet") as HTMLButtonElement;
+    b.type = "button";
+    //  LE COMPTE EST DANS L'ONGLET : « Boîte 4 · 12 » dit où regarder
+    //  avant d'y aller, et c'est la leçon des onglets du carnet —
+    //  « je suis pas très fan de l'affichage des onglets des boîtes »,
+    //  14 décembre, où le mot « Boîte » répété quinze fois disait
+    //  moins que le chiffre.
+    b.append(el(doc, "span", "wm-pension__onglet-nom", g.titre));
+    b.append(el(doc, "span", "wm-pension__onglet-compte", String(g.pokemon.length)));
+    b.addEventListener("click", () => {
+      ongletOuvert = g.titre;
+      //  CHANGER D'ONGLET EFFACE LA RECHERCHE : sinon on clique sur
+      //  « Boîte 4 » et il ne se passe rien, parce qu'un filtre posé
+      //  plus tôt masque tout.
+      if (chercher.value !== "") chercher.value = "";
+      filtre = "";
+      montrer();
+    });
+    boutonsDOnglet.push({ titre: g.titre, b });
+    onglets.append(b);
+  }
+
+  chercher.addEventListener("input", () => {
+    filtre = chercher.value;
+    montrer();
+  });
+
+  //  UN SEUL GROUPE : PAS D'ONGLETS. Un onglet unique n'est pas un
+  //  choix, c'est un titre qui se déguise en bouton.
+  const tete = el(doc, "div", "wm-pension__tete");
+  if (groupes.length > 1) tete.append(onglets);
+  //  LA RECHERCHE N'APPARAÎT QUE QUAND IL Y A DE QUOI CHERCHER. Sur
+  //  six Pokémon, elle coûte une ligne et ne fait rien gagner.
+  if (ma.aConfier.length > 12) tete.append(chercher);
+  if (tete.children.length > 0) cible.append(tete);
+
+  for (const g of groupes) {
+    const bloc = el(doc, "div", "wm-pension__groupe");
+    //  LE TITRE RESTE, même avec les onglets : pendant une recherche,
+    //  c'est lui qui dit d'où vient chaque résultat.
+    bloc.append(el(doc, "p", "wm-pension__titre", g.titre));
     const ul = el(doc, "ul", "wm-pension__choix");
     for (const p of g.pokemon) {
       const li = el(doc, "li", "");
@@ -444,9 +567,14 @@ export function poserLaPlancheDeDepot(
       }
       li.append(carte);
       ul.append(li);
+      rangees.push({ titre: g.titre, nom, li, groupe: bloc });
     }
-    cible.append(ul);
+    bloc.append(ul);
+    blocs.push({ titre: g.titre, bloc });
+    cible.append(bloc);
   }
+  cible.append(bredouille);
+  montrer();
 
   //  LA BARRE EN DERNIER, sous les cartes : on choisit puis on valide,
   //  et un bouton posé au-dessus de ce qu'il valide se lit comme un

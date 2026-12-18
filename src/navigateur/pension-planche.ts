@@ -32,12 +32,20 @@
 //  plus le même Pokémon.
 // ════════════════════════════════════════════════════════════════════
 
+import type { Sexe } from "../domaine/depot-en-pension.ts";
+
 /** Un Pokémon qu'on peut confier, tel que `ma_pension` le rend. */
 export type PokemonAConfier = {
   readonly id: string;
   readonly especeId: number;
   readonly surnom: string | null;
   readonly niveau: number;
+  /** `m`, `f` ou `inconnu` — ce que la base rend depuis la 0127.
+   *
+   *  LA VALEUR N'EST PAS TRADUITE ICI. « iel » quand on ne sait pas,
+   *  c'est une décision d'affichage, et elle se prend là où on écrit —
+   *  pas dans la lecture. */
+  readonly sexe: Sexe | null;
   readonly ou: "equipe" | "boite";
   /** Le numéro de boîte, ou `0` pour l'équipe. */
   readonly boite: number;
@@ -128,6 +136,7 @@ export function lireMaPension(brut: unknown): MaPension {
         especeId: entier(p.especeId),
         surnom: texteOuNul(p.surnom),
         niveau: entier(p.niveau),
+        sexe: sexeOuNul(p.sexe),
         ou,
         boite: entier(p.boite),
         place: typeof p.place === "number" ? Math.trunc(p.place) : null,
@@ -342,31 +351,28 @@ export const LIGNE_DU_LIEN = "Lien vers la carte dresseur : réponse ici.";
     qu'il a dans le panier, et un joueur qui écrit sous le texte ne
     doit pas se retrouver à écrire entre la phrase et le bloc. */
 
-/** L'échappement du HTML qu'on écrit dans un message.
- *
- *  LOCAL, COMME DANS `fiche.ts` — et pas importé de
- *  `application/fiche-de-combat.ts` : la couche navigateur ne dépend
- *  pas de la couche application, et quatre `replace` ne valent pas de
- *  percer cette cloison.
- *
- *  UN SURNOM EST ÉCRIT PAR UN JOUEUR. Il peut contenir `<`, `&` ou un
- *  guillemet, et le recopier tel quel dans un attribut `src` ou entre
- *  deux balises ferait du message de dépôt un endroit où l'on injecte
- *  du HTML dans le sujet de quelqu'un d'autre. */
-function echapper(texte: string): string {
-  return texte
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+/*  ── L'ÉCHAPPEMENT A DÉMÉNAGÉ, IL N'A PAS DISPARU ───────────────────
 
-/** Ce qu'il faut pour écrire une card : le strict nécessaire. */
+    `echapper` vivait ici du temps où la planche écrivait des cards en
+    HTML dans l'éditeur. Depuis le 18 décembre le message est du TEXTE,
+    et la carte se dessine à l'affichage par `module-depot.ts`, qui pose
+    le surnom avec `textContent` — c'est-à-dire sans jamais l'analyser
+    comme du balisage.
+
+    LE DANGER N'A PAS BOUGÉ pour autant : un surnom est écrit par un
+    joueur, et il peut porter `<img src=x onerror=…>`. Ce qui a bougé,
+    c'est l'endroit où on s'en protège, et le harnais le mesure là-bas
+    (« UN SURNOM N'INJECTE PAS DE BALISE »).  */
+
+/** Ce qu'il faut pour écrire un dépôt : sa carte, et rien d'autre. */
 export type PokemonADeposer = {
   readonly id: string;
   readonly especeId: number;
   readonly surnom: string | null;
   readonly niveau: number;
+  /** `null` quand la base ne l'a pas dit — avant la 0127, ou pour une
+   *  espèce asexuée. L'encart écrit « iel » dans ce cas. */
+  readonly sexe?: Sexe | null;
 };
 
 /** Le marqueur du message, celui que la relève relira.
@@ -376,18 +382,35 @@ export type PokemonADeposer = {
  *  grammaire se lit dans `src/domaine/depot-en-pension.ts`, et elle
  *  n'est écrite qu'ici. */
 export function marqueurDesDepots(
-  depots: readonly { readonly id: string; readonly especeId: number }[],
+  depots: readonly {
+    readonly id: string;
+    readonly especeId: number;
+    readonly niveau?: number;
+    readonly sexe?: Sexe | null;
+    readonly surnom?: string | null;
+  }[],
 ): string {
-  //  ── `<identifiant>@<espèce>` DEPUIS LE 18 DÉCEMBRE ───────────────
-  //
-  //  L'espèce est une INDICATION D'AFFICHAGE : elle sert à dessiner le
-  //  sprite de l'encart chez quelqu'un qui n'a pas le droit de lire la
-  //  boîte de l'auteur. La relève ne la lit pas — elle appelle
-  //  `confier_un_pokemon` avec l'identifiant, et la base retrouve
-  //  l'espèce elle-même. Si les deux divergeaient, la base a raison.
-  const dits = depots.map((d) =>
-    Number.isInteger(d.especeId) && d.especeId > 0 ? `${d.id}@${d.especeId}` : d.id
-  );
+  /*  ── `<identifiant>@<espèce>:<niveau>:<sexe>:<surnom>` ────────────
+
+      TOUT CE QUI SUIT L'AROBASE EST UNE IMAGE. Ça sert à dessiner la
+      carte de l'encart chez quelqu'un qui n'a pas le droit de lire la
+      boîte de l'auteur — un visiteur ne peut pas interroger la base
+      sur les Pokémon d'un autre. La relève n'en lit rien : elle appelle
+      `confier_un_pokemon` avec l'identifiant seul, et la base retrouve
+      tout elle-même. Si les deux divergeaient, la base a raison.
+
+      LES QUATRE PLACES SONT TOUJOURS ÉCRITES quand il y a une carte,
+      même vides, pour que les rangs restent alignés : sans ça, un
+      Pokémon sans surnom décalerait le sexe à la place du surnom.  */
+  const dits = depots.map((d) => {
+    if (!Number.isInteger(d.especeId) || d.especeId <= 0) return d.id;
+    const niveau = Number.isInteger(d.niveau) && (d.niveau ?? 0) > 0 ? String(d.niveau) : "";
+    //  LE SURNOM EST DU TEXTE LIBRE, donc il est encodé : `: , @ ] %`
+    //  et l'espace y passent, et aucun surnom ne peut casser la
+    //  grammaire ni fermer le marqueur.
+    const surnom = encodeURIComponent(d.surnom?.trim() ?? "");
+    return `${d.id}@${d.especeId}:${niveau}:${d.sexe ?? ""}:${surnom}`;
+  });
   return `[[WM-PENSION:${dits.join("|")}]]`;
 }
 
@@ -549,4 +572,13 @@ export function nomsDEspeces(brut: unknown): Map<number, string> {
     noms.set(id, nom);
   }
   return noms;
+}
+
+/** Le sexe tel que la base le rend, ou `null` pour tout le reste.
+ *
+ *  UNE VALEUR INATTENDUE DEVIENT `null`, elle ne devient pas « m ». Un
+ *  Pokémon dont on ne sait pas dire le sexe se lit « iel » ; un Pokémon
+ *  qu'on appelle « il » par défaut se lit comme une erreur. */
+function sexeOuNul(brut: unknown): Sexe | null {
+  return brut === "m" || brut === "f" || brut === "inconnu" ? brut : null;
 }

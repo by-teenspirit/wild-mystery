@@ -3610,6 +3610,21 @@
   letter-spacing: 0.02em;
 }
 
+/*  L'ESPÈCE SOUS LE SURNOM (18 décembre).
+
+    Elle n'apparaît QUE quand le nom mis en avant est un surnom : sans
+    surnom, le nom EST l'espèce, et la répéter en petit juste en dessous
+    dirait deux fois la même chose.
+
+    MÊME POIDS QUE LE NIVEAU, sans les majuscules : c'est une donnée du
+    même rang, pas un second titre. L'espacement des lettres du niveau
+    ne lui va pas — un nom propre espacé se lit comme un sigle. */
+#modernbb .wm-labo__espece {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
 /*  LE CHROMATIQUE SE VOIT DE LOIN, et c'est le seul endroit de la
     carte où on force le regard : c'est l'information rare. */
 #modernbb .wm-labo__chromatique {

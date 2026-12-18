@@ -12341,6 +12341,12 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   letter-spacing: 0.02em;
 }
 
+#modernbb .wm-labo__espece {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
 #modernbb .wm-labo__chromatique {
   padding: 1px var(--wm-espace-6, 6px);
   border: 1px solid var(--wm-accent-terre, #8b4725);
@@ -30777,6 +30783,88 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: var(--wm-interligne-courant, 1.5);
   color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-pension__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  margin-bottom: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-pension__onglets {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  min-width: 0;
+}
+
+#modernbb .wm-pension__onglet {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--wm-espace-6, 6px);
+  padding: 5px 11px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#modernbb .wm-pension__onglet[aria-pressed="true"] {
+  color: var(--wm-texte-inverse, #fffbf7);
+  background: var(--wm-accent-primaire, #275e7a);
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-pension__onglet:hover:not([aria-pressed="true"]),
+#modernbb .wm-pension__onglet:focus-visible:not([aria-pressed="true"]) {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-pension__onglet-compte {
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-pension__onglet[aria-pressed="true"] .wm-pension__onglet-compte {
+  color: inherit;
+  opacity: 0.8;
+}
+
+#modernbb .wm-pension__chercher {
+  flex: 0 1 200px;
+  min-width: 140px;
+  padding: 5px 11px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#modernbb .wm-pension__chercher:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  outline: none;
+}
+
+#modernbb .wm-pension__groupe[hidden] {
+  display: none;
+}
+
+#modernbb .wm-pension__mot--vide {
+  font-style: italic;
+  color: var(--wm-texte-doux, #6e5749);
 }
 
 

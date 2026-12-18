@@ -71,12 +71,20 @@
  *  Trouvés en écrivant le compte à rebours, qui lit les marqueurs
  *  d'attente et s'étonnait de n'en masquer qu'une partie.
  *
+ *  `WM-CARNET` AJOUTÉ LE 18 DÉCEMBRE AUSSI, et celui-là traînait
+ *  depuis bien plus longtemps : `reclamation.ts` affirme en
+ *  commentaire que « notre CSS les masque déjà aux lecteurs », ce
+ *  qu'un CSS ne sait pas faire — on ne cache pas un texte d'après son
+ *  contenu. Quarante-huit caractères hexadécimaux s'affichaient donc
+ *  sous le message de réclamation. Trouvé par la règle 52, pas par une
+ *  relecture.
+ *
  *  `WM-PENSION` AJOUTÉ LE 18 DÉCEMBRE, et il manquait depuis la veille :
  *  le marqueur du dépôt à plusieurs s'affichait en clair sous le
  *  message du joueur. Même oubli que `WM-PANIER` le 11 décembre — un
  *  marqueur qui naît ailleurs ne se masque pas tout seul. */
 export const MARQUEUR =
-  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
 
 /** Les blocs de message de ModernBB, et rien d'autre : on ne va pas
  *  réécrire le texte de toute la page. */

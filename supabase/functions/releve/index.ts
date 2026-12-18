@@ -72,7 +72,10 @@ import {
   FossilesSupabase,
 } from "../../../src/adaptateurs/supabase/fossile.ts";
 import { FouillesSupabase } from "../../../src/adaptateurs/supabase/fouille.ts";
-import { PensionsSupabase } from "../../../src/adaptateurs/supabase/pension.ts";
+import {
+  PensionsSupabase,
+  SujetsDePensionSupabase,
+} from "../../../src/adaptateurs/supabase/pension.ts";
 import { RefusSupabase } from "../../../src/adaptateurs/supabase/refus.ts";
 import { TraitsEnFichiers } from "../../../src/adaptateurs/faune/traits.ts";
 import {
@@ -86,6 +89,7 @@ import {
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
 import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouveaux-messages.ts";
+import { LireLaPension } from "../../../src/application/lire-la-pension.ts";
 import { ParcourirLesZones } from "../../../src/application/parcourir-les-zones.ts";
 import { PosterLesBilans } from "../../../src/application/poster-les-bilans.ts";
 import { PosterLesFouilles } from "../../../src/application/poster-les-fouilles.ts";
@@ -117,7 +121,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-17-d";
+const VERSION = "2026-12-18-b";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -142,7 +146,7 @@ const VERSION = "2026-12-17-d";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "44f5894b02121893";
+const EMPREINTE = "39c68c9ae5d3bf56";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -244,6 +248,17 @@ type Montage = {
    *  Le comptoir était écrit et éprouvé depuis le 11 décembre. Il
    *  n'était appelé par rien — c'est ce que cette ligne corrige. */
   readonly fossilesARecevoir: RecevoirLesFossiles;
+  /** Tâche 4 ter : le comptoir de la pension. Il LIT le sujet de la
+   *  pension publique et y résout les dépôts et les reprises.
+   *
+   *  ── LE SEUL COMPTOIR QUI N'EN AVAIT PAS ──────────────────────────
+   *
+   *  Sa lecture était accrochée au balayage des zones, et t1028 vit
+   *  dans /f14-samaragd, que la relève ne parcourt pas. Le dépôt n'a
+   *  donc jamais fonctionné de bout en bout — ni par le marqueur, ni
+   *  par l'action. Mesuré le 18 décembre, sur un dépôt resté sans
+   *  réponse. */
+  readonly pensionARelire: LireLaPension;
   /** Le journal, pour que le comptoir s'y inscrive comme les autres
    *  tâches. Les autres reçoivent le leur dans leur constructeur ; le
    *  comptoir n'en prend pas, parce qu'il ne POSTE rien — mais il lit,
@@ -596,6 +611,16 @@ function assembler(reglages: Reglages): Montage {
     //  tâche 5 juste en dessous s'en charge. Mettre en file et annoncer
     //  sont deux gestes, et les joindre rendrait le verdict avant que
     //  la base l'ait accepté.
+    /*  LE COMPTOIR DE LA PENSION, avec le MÊME `lecture` que le
+        balayage des zones : il sait déjà résoudre `confier`,
+        `reprendre` et les dépôts. Seule la façon de trouver le sujet
+        change — par la base, plutôt que par la liste des forums
+        parcourus. */
+    pensionARelire: new LireLaPension(
+      new SujetsDePensionSupabase(appeler),
+      lecture,
+      new CurseurSupabase(appeler),
+    ),
     fossilesARecevoir: new RecevoirLesFossiles(
       forumEnLecture,
       new CurseurSupabase(appeler),
@@ -727,6 +752,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     sujetDuCarnet,
     cartes,
     fossilesARecevoir,
+    pensionARelire,
     journal,
     laboratoires,
     fossilesARendre,
@@ -775,6 +801,48 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  ce qu'il a trouvé. Cinq minutes de silence, c'est ce qu'elle a
     //  lu comme une panne.
     const fouillesDites = await fouilles.executer();
+    /*  ── LE COMPTOIR DE LA PENSION (18 décembre) ────────────────────
+
+        « Le Maître du Jeu n'est pas passé » — sur un dépôt posté dans
+        t1028, qui vit dans /f14-samaragd. Les curseurs de la relève
+        couvrent sept forums, et f14 n'en fait pas partie : la lecture
+        des dépôts, accrochée au balayage des zones, n'a jamais été
+        appelée sur le sujet de la pension.
+
+        LE DÉPÔT N'A DONC JAMAIS MARCHÉ DE BOUT EN BOUT, ni par
+        `[[WM-PENSION:…]]`, ni par `[[WM-ACTION:confier:…]]` — et
+        `reprendre` non plus, lu au même endroit.
+
+        C'ÉTAIT LE SEUL COMPTOIR SANS SA TÂCHE. La boutique a la sienne,
+        le laboratoire la sienne, le carnet la sienne. Celle-ci lit le
+        même sujet à chaque passage, avec le curseur par sujet que les
+        autres utilisent déjà.
+
+        ── ET IL LIT AVANT QUE LE POSTEUR PARLE ───────────────────────
+
+        PREMIÈRE VERSION : je l'avais mis cent trente lignes plus bas,
+        après `pensions.executer()`. Mesuré sur le dépôt de Lilia : le
+        comptoir l'a résolu à 12:00:14, le posteur était passé à
+        12:00:11, et l'accusé a attendu la passe de 12:05.
+
+        LA RÈGLE ÉTAIT ÉCRITE TROIS LIGNES AU-DESSUS DU POSTEUR, depuis
+        la 0108 : « juste après le message d'un joueur : juste après,
+        c'est ce passage — pas le suivant ». Je l'ai lue en plaçant mon
+        bloc, et je l'ai quand même mis après.
+
+        DONC CE BLOC RESTE AVANT `pensions.executer()`. Le déplacer plus
+        bas remet cinq minutes de silence sur chaque dépôt.  */
+    const pension = { sujets: 0, traitees: 0, erreurs: [] as string[] };
+    try {
+      const bilan = await pensionARelire.passer();
+      pension.sujets = bilan.sujets;
+      pension.traitees = bilan.traitees;
+      pension.erreurs.push(...bilan.erreurs);
+    } catch (e) {
+      pension.erreurs.push(`pension : ${(e as Error).message}`);
+    }
+    await journal.noter("comptoir-pension", pension.traitees, pension.erreurs);
+
     //  ET L'ACCUSÉ DE LA PENSION, dans le même passage (0108). « Juste
     //  après le message d'un joueur » : juste après, c'est ce passage —
     //  pas le suivant.
@@ -988,6 +1056,9 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  et sortent là, au même tour depuis le 12 décembre.
       fossiles_demandes: comptoir.demandes,
       fossiles_messages_lus: comptoir.messages,
+      pension_sujets_relus: pension.sujets,
+      pension_traitees: pension.traitees,
+      pension_en_echec: pension.erreurs,
       //  CE QUE LE DOMAINE A REFUSÉ, tel quel : un fossile inconnu, une
       //  paire impossible, seize demandes d'un coup. Ce n'est pas une
       //  panne, c'est un joueur qui s'est trompé — mais sans cette

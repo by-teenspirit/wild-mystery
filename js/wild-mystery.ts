@@ -1396,6 +1396,10 @@ async function texteDesDepots(
       especeId: x.especeId,
       surnom: x.surnom,
       niveau: x.niveau,
+      //  LE SEXE VIENT DE LA 0127, et il voyage dans le marqueur pour
+      //  que l'encart le montre chez quelqu'un qui n'a pas le droit de
+      //  lire la boîte de l'auteur.
+      sexe: x.sexe,
     }));
   if (aDeposer.length === 0) {
     pourquoiRien(

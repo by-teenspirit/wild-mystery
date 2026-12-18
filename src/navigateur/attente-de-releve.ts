@@ -31,16 +31,18 @@
 //      point, le compteur se rallumerait sous chaque bilan, pour
 //      annoncer une réponse à une réponse.
 //
-//  ── LES QUATRE MARQUEURS QUI ATTENDENT ──────────────────────────────
+//  ── LES SIX MARQUEURS QUI ATTENDENT ─────────────────────────────────
 //
 //  · `[[WM-ACTION:<verbe>]]`  — fouiller, combattre, clôturer…
 //  · `[[WM-FOSSILE:…]]`       — le panier du laboratoire
 //  · `[[WM-PANIER:…]]`        — le panier de la boutique
 //  · `[[WM-REVENTE:…]]`       — le comptoir de rachat
+//  · `[[WM-PENSION:…]]`       — le dépôt en pension
+//  · `[[WM-CARNET:…]]`        — la réclamation d'un carnet
 //
-//  Les quatre sont écrits par un bouton, jamais à la main, et les
-//  quatre sont relus par une tâche de la relève. C'est ce qui les
-//  distingue d'un `[[WM:…]]`, qui est une trace laissée APRÈS coup.
+//  Les six sont écrits par un bouton, jamais à la main, et les six
+//  sont relus par une tâche de la relève. C'est ce qui les distingue
+//  d'un `[[WM:…]]`, qui est une trace laissée APRÈS coup.
 //
 //  LE QUATRIÈME MANQUAIT, et le trou valait d'être noté : la demande
 //  dit « boutique », et la boutique a DEUX rayons depuis le 8 décembre
@@ -48,6 +50,18 @@
 //  lit tous les deux pour `ServirUneCommande` ; les séparer ici
 //  n'aurait laissé sans compteur que la moitié des commandes, celle
 //  qu'on remarque le moins.
+//
+//  ── ET LE CINQUIÈME MANQUAIT AUSSI (18 décembre) ────────────────────
+//
+//  « Il manque le compte à rebours dans ce sujet quand je poste. »
+//  `WM-PENSION` était né la veille et n'avait été déclaré qu'à moitié :
+//  ni ici, ni dans le masquage de `adaptateurs/navigateur/marqueurs.ts`
+//  — où il sortait donc en clair sous le message.
+//
+//  TROISIÈME OUBLI DU MÊME GENRE EN UN JOUR, après `pNN` et le
+//  laissez-passer. La règle 52 du garde-fou le refuse maintenant : une
+//  famille écrite par un bouton doit être connue du masquage ET du
+//  compte à rebours.
 // ════════════════════════════════════════════════════════════════════
 
 /** Ce qu'il faut savoir d'un message pour décider. Volontairement
@@ -66,7 +80,7 @@ export type MessageVu = {
     même précaution que dans `adaptateurs/navigateur/marqueurs.ts`, et
     pour la même raison. */
 const EN_ATTENTE =
-  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
+  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
 
 /** Le marqueur que la relève pose au bas de ses propres messages. */
 const REPONSE_DE_LA_RELEVE = /\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/;
