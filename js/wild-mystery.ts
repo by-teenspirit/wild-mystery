@@ -61,6 +61,7 @@ import {
   poserLaPlancheDeDepot,
   poserLaReprise,
   poserLeTableau,
+  reprisesDuLecteur,
 } from "../src/adaptateurs/navigateur/module-pension.ts";
 import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
 import {
@@ -1258,11 +1259,16 @@ async function poserLaPension(): Promise<void> {
     adresseDeReponse: `/post?t=${sujet}&mode=reply`,
   };
 
+  /*  LE TABLEAU PORTE LES BOUTONS DE REPRISE depuis le 18 décembre,
+      donc il a besoin de `ma` — qui est lu plus haut. Sans laissez-
+      passer, `ma.sejours` est vide et la table de reprises l'est
+      aussi : la liste reste publique et sans bouton.  */
   poserLeTableau(
     document,
     liste === null ? null : pensionnairesDepuis(liste),
     rythme,
     decor,
+    reprisesDuLecteur(ma, decor),
   );
   //  CONNECTÉ OU NON : `ma_pension` rend des listes vides sans
   //  laissez-passer, et c'est indistinguable d'un joueur sans pokémon.
@@ -1300,7 +1306,7 @@ async function poserLaPension(): Promise<void> {
   const nomDEspece = (especeId: number): string | null => noms.get(especeId) ?? null;
 
   poserLaPlancheDeDepot(document, ma, decor, nomDEspece, connecte);
-  poserLaReprise(document, ma, decor, nomDEspece, connecte);
+  poserLaReprise(document, ma, connecte);
 
   //  APRÈS LA PLANCHE, et l'ordre ne compte pas : les deux écrivent
   //  dans des endroits différents du sujet. Posé là parce que c'est

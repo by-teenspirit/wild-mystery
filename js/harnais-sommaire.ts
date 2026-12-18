@@ -52,6 +52,7 @@ import {
   poserLaPlancheDeDepot,
   poserLaReprise,
   poserLeTableau,
+  reprisesDuLecteur,
 } from "../src/adaptateurs/navigateur/module-pension.ts";
 import { lireMaPension } from "../src/navigateur/pension-planche.ts";
 import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
@@ -173,15 +174,24 @@ g.wmPoserLaPlanche = (fossiles: any, sac: any): number =>
 //  donner évite de monter un faux Supabase pour mesurer une grille.
 //  `null` est une entrée valable — c'est la base qui n'a pas répondu.
 // deno-lint-ignore no-explicit-any
-g.wmPoserLaPension = (liste: any, rythme: any): void =>
+g.wmPoserLaPension = (liste: any, rythme: any, mien: any = null): void => {
+  //  UN SPRITE PAR ESPÈCE : le harnais sert une image minuscule, et
+  //  c'est la boîte qu'on mesure, pas le dessin.
+  const decor = {
+    spriteDEspece: (id: number) => `/sprites/${id}.png`,
+    adresseDeReponse: "/post?t=1028&mode=reply",
+  };
+  /*  LE TROISIÈME ARGUMENT EST FACULTATIF : sans lui, la table des
+      reprises est vide et la liste s'affiche comme la voit un
+      visiteur. Avec, on mesure les boutons posés sur les lignes.  */
   poserLeTableau(
     document,
     liste === null ? null : pensionnairesDepuis(liste),
     rythme,
-    //  UN SPRITE PAR ESPÈCE : le harnais sert une image minuscule, et
-    //  c'est la boîte qu'on mesure, pas le dessin.
-    { spriteDEspece: (id: number) => `/sprites/${id}.png` },
+    decor,
+    mien === null ? null : reprisesDuLecteur(lireMaPension(mien), decor),
   );
+};
 
 /*  LA PLANCHE DE DÉPÔT ET LES BOUTONS DE REPRISE, pour
     `outils/pension.mjs`. Même raison que le tableau : le harnais
@@ -203,7 +213,7 @@ g.wmPoserLaPlancheDePension = (brut: any, connecte: boolean): void => {
   const noms: Record<number, string> = { 25: "Pikachu", 359: "Absol", 345: "Lilia" };
   const nom = (id: number) => noms[id] ?? null;
   poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
-  poserLaReprise(document, ma, decor, nom, connecte);
+  poserLaReprise(document, ma, connecte);
 };
 
 /*  L'ENCART D'UN MESSAGE DE DÉPÔT (18 décembre).

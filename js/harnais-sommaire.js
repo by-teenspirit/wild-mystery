@@ -4281,6 +4281,30 @@ ${MOT_DE_CLOTURE}`;
   }
 
   // src/navigateur/pension.ts
+  function jaugeDuSejour(rythme, niveauxGagnes, auPlafond, enAttente, joursAvantLeProchain) {
+    if (enAttente) return null;
+    if (auPlafond) {
+      return {
+        quoi: "niveaux",
+        fait: rythme.plafond,
+        sur: rythme.plafond
+      };
+    }
+    if (niveauxGagnes > 0) {
+      return {
+        quoi: "niveaux",
+        fait: niveauxGagnes,
+        sur: rythme.plafond
+      };
+    }
+    const pas = rythme.joursParNiveau;
+    if (pas <= 0 || joursAvantLeProchain === null) return null;
+    return {
+      quoi: "jours",
+      fait: pas - joursAvantLeProchain,
+      sur: pas
+    };
+  }
   var NIVEAU_MAX = 100;
   function entier2(x) {
     return typeof x === "number" && Number.isFinite(x) ? Math.trunc(x) : 0;
@@ -4337,20 +4361,24 @@ ${MOT_DE_CLOTURE}`;
       joursAvantLeProchain,
       auPlafond,
       enAttente,
-      tarif: p.tarif
+      tarif: p.tarif,
+      jauge: jaugeDuSejour(rythme, p.niveauxGagnes, auPlafond, enAttente, joursAvantLeProchain)
     };
+  }
+  function compteurDuSejour(l) {
+    if (l.jauge === null) return "en attente";
+    const unite = l.jauge.quoi === "jours" ? "j" : "niv.";
+    return `${l.jauge.fait} / ${l.jauge.sur} ${unite}`;
+  }
+  function prochainEnClair(l) {
+    if (l.enAttente) return "pas encore pris";
+    if (l.auPlafond) return "plafond atteint, le temps ne compte plus";
+    const reste = l.joursAvantLeProchain;
+    if (reste === null) return "aucun niveau pour l'instant";
+    return l.niveauxGagnes === 0 ? `premier niveau dans ${jourOuJours(reste)}` : `le prochain dans ${jourOuJours(reste)}`;
   }
   function tableauDesPensionnaires(pensionnaires, rythme) {
     return pensionnaires.map((p) => ligneDePensionnaire(p, rythme));
-  }
-  function gainEnClair(l) {
-    if (l.enAttente) return "pas encore pris";
-    if (l.niveauxGagnes === 0) {
-      return l.joursAvantLeProchain === null ? "aucun niveau pour l'instant" : `aucun niveau \u2014 le premier dans ${jourOuJours(l.joursAvantLeProchain)}`;
-    }
-    const gagnes = l.niveauxGagnes === 1 ? "1 niveau" : `${l.niveauxGagnes} niveaux`;
-    if (l.auPlafond) return `${gagnes} \u2014 c'est le plafond`;
-    return `${gagnes} \u2014 le suivant dans ${jourOuJours(l.joursAvantLeProchain ?? 0)}`;
   }
 
   // src/navigateur/pension-planche.ts
@@ -4479,21 +4507,6 @@ ${MOT_DE_CLOTURE}`;
     const n = p.sejours.length;
     return `Tu as d\xE9j\xE0 ${n} Pok\xE9mon en pension, c'est le maximum. Reprends-en au moins un pour en d\xE9poser un autre.`;
   }
-  function etatDuSejour(s, joursParNiveau, plafond) {
-    if (!s.accepte) return "En attente que le g\xE9rant le prenne.";
-    const jours = `${s.jours} jour${s.jours > 1 ? "s" : ""}`;
-    if (plafond !== null && s.niveaux >= plafond) {
-      return `${jours} \xB7 ${s.niveaux} niveaux, c'est le maximum d'un s\xE9jour.`;
-    }
-    if (s.niveaux > 0) {
-      return `${jours} \xB7 ${s.niveaux} niveau${s.niveaux > 1 ? "x" : ""} gagn\xE9${s.niveaux > 1 ? "s" : ""}.`;
-    }
-    if (joursParNiveau !== null && joursParNiveau > 0) {
-      const reste = joursParNiveau - s.jours % joursParNiveau;
-      return `${jours} \xB7 pas encore de niveau, encore ${reste} jour${reste > 1 ? "s" : ""}.`;
-    }
-    return `${jours} \xB7 pas encore de niveau.`;
-  }
   function prixDeLaReprise(s) {
     if (!s.accepte || s.niveaux === 0) return "Gratuit : il n'a encore rien gagn\xE9.";
     return `${s.tarif.toLocaleString("fr-FR").replace(/ | /g, " ")} \u20BD`;
@@ -4510,7 +4523,7 @@ ${MOT_DE_CLOTURE}`;
     if (texte3 !== void 0) e.textContent = texte3;
     return e;
   }
-  function ligneDuTableau(doc, l, decor) {
+  function ligneDuTableau(doc, l, decor, reprise = null) {
     const li = el5(doc, "li", "wm-pension__ligne");
     li.dataset.wmA = l.enAttente ? "attente" : l.auPlafond ? "plafond" : "en-cours";
     const cadre2 = el5(doc, "div", "wm-pension__cadre");
@@ -4525,20 +4538,49 @@ ${MOT_DE_CLOTURE}`;
     }
     li.append(cadre2);
     const corps = el5(doc, "div", "wm-pension__corps");
-    corps.append(el5(doc, "p", "wm-pension__nom", l.nom));
+    const titre = el5(doc, "p", "wm-pension__nom", l.nom);
+    titre.append(el5(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
+    corps.append(titre);
     if (l.espece !== l.nom && l.espece !== "") {
       corps.append(el5(doc, "p", "wm-pension__espece", l.espece));
     }
     corps.append(el5(doc, "p", "wm-pension__dresseur", l.pseudo));
+    if (l.jauge !== null) {
+      const barre = el5(doc, "div", "wm-pension__jauge");
+      if (l.jauge.quoi === "niveaux") {
+        barre.classList.add("wm-pension__jauge--niveaux");
+      }
+      const part = l.jauge.sur <= 0 ? 0 : l.jauge.fait / l.jauge.sur * 100;
+      const dedans = doc.createElement("i");
+      dedans.style.width = `${Math.max(0, Math.min(100, part))}%`;
+      barre.append(dedans);
+      barre.setAttribute("role", "img");
+      barre.setAttribute("aria-label", prochainEnClair(l));
+      corps.append(barre);
+    }
     li.append(corps);
     const etat = el5(doc, "div", "wm-pension__etat");
-    etat.append(el5(doc, "p", "wm-pension__niveau", l.niveauxGagnes === 0 ? `niv. ${l.niveauAuDepot}` : `niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
-    etat.append(el5(doc, "p", "wm-pension__sejour", l.sejour));
-    etat.append(el5(doc, "p", "wm-pension__gain", gainEnClair(l)));
+    etat.append(el5(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
+    etat.append(el5(doc, "p", "wm-pension__gain", prochainEnClair(l)));
     li.append(etat);
+    if (reprise !== null) {
+      li.classList.add("wm-pension__ligne--mienne");
+      const coin = el5(doc, "div", "wm-pension__reprendre");
+      if (reprise.adresse === null) {
+        coin.append(el5(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
+      } else {
+        const lien = doc.createElement("a");
+        lien.className = "wm-pension__bouton";
+        lien.href = reprise.adresse;
+        lien.textContent = "Reprendre";
+        coin.append(lien);
+      }
+      coin.append(el5(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix));
+      li.append(coin);
+    }
     return li;
   }
-  function poserLeTableau(doc, pensionnaires, rythme, decor) {
+  function poserLeTableau(doc, pensionnaires, rythme, decor, miens = null) {
     const cible = doc.querySelector(CIBLE2);
     if (cible === null) return;
     cible.textContent = "";
@@ -4556,7 +4598,9 @@ ${MOT_DE_CLOTURE}`;
     const attente = lignes.filter((l) => l.enAttente).length;
     cible.append(el5(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
     const ul = el5(doc, "ul", "wm-pension__liste");
-    for (const l of lignes) ul.append(ligneDuTableau(doc, l, decor));
+    for (const l of lignes) {
+      ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
+    }
     cible.append(ul);
     cible.append(el5(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
@@ -4737,7 +4781,19 @@ ${MOT_DE_CLOTURE}`;
       rafraichir();
     }
   }
-  function poserLaReprise(doc, ma, decor, nomDEspece, connecte) {
+  function reprisesDuLecteur(ma, decor) {
+    const par = /* @__PURE__ */ new Map();
+    for (const s of ma.sejours) {
+      const ici = s.reprenableIci && s.accepte;
+      par.set(s.pensionId, {
+        adresse: ici ? decor.adresseDeReponse + fragmentDeReprendre(s.pensionId) : null,
+        prix: prixDeLaReprise(s),
+        empeche: ici ? null : !s.accepte ? "pas encore pris par la pension" : s.gerant === null ? "d\xE9pos\xE9 dans une autre pension" : `chez ${s.gerant}`
+      });
+    }
+    return par;
+  }
+  function poserLaReprise(doc, ma, connecte) {
     const cible = doc.querySelector(CIBLE_REPRENDRE);
     if (cible === null) return;
     cible.textContent = "";
@@ -4750,29 +4806,7 @@ ${MOT_DE_CLOTURE}`;
       cible.append(el5(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
       return;
     }
-    const ul = el5(doc, "ul", "wm-pension__choix");
-    for (const s of ma.sejours) {
-      const li = el5(doc, "li", "");
-      const nom = nomDuPokemon(s.surnom, nomDEspece(s.especeId));
-      const ici = s.reprenableIci && s.accepte;
-      const carte = el5(doc, ici ? "a" : "span", "wm-pension__carte");
-      if (ici) {
-        carte.href = decor.adresseDeReponse + fragmentDeReprendre(s.pensionId);
-      } else {
-        carte.classList.add("wm-pension__carte--bloquee");
-      }
-      const img = vignette(doc, decor, s.especeId, nom);
-      if (img !== null) carte.append(img);
-      carte.append(el5(doc, "span", "wm-pension__nom", nom));
-      carte.append(el5(doc, "span", "wm-pension__sous", etatDuSejour(s, ma.joursParNiveau, ma.plafond)));
-      carte.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--prix", prixDeLaReprise(s)));
-      if (!s.reprenableIci) {
-        carte.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--bloque", s.gerant === null ? "d\xE9pos\xE9 dans une autre pension" : `chez ${s.gerant}`));
-      }
-      li.append(carte);
-      ul.append(li);
-    }
-    cible.append(ul);
+    cible.append(el5(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
   }
 
   // js/harnais-sommaire.ts
@@ -4813,16 +4847,13 @@ ${MOT_DE_CLOTURE}`;
     //  n'avait AUCUNE image à poser.
     adresseDeFossile: (clef, quoi) => `/img/fossiles/${clef}/${quoi}.png`
   });
-  g.wmPoserLaPension = (liste, rythme) => poserLeTableau(
-    document,
-    liste === null ? null : pensionnairesDepuis(liste),
-    rythme,
-    //  UN SPRITE PAR ESPÈCE : le harnais sert une image minuscule, et
-    //  c'est la boîte qu'on mesure, pas le dessin.
-    {
-      spriteDEspece: (id) => `/sprites/${id}.png`
-    }
-  );
+  g.wmPoserLaPension = (liste, rythme, mien = null) => {
+    const decor = {
+      spriteDEspece: (id) => `/sprites/${id}.png`,
+      adresseDeReponse: "/post?t=1028&mode=reply"
+    };
+    poserLeTableau(document, liste === null ? null : pensionnairesDepuis(liste), rythme, decor, mien === null ? null : reprisesDuLecteur(lireMaPension(mien), decor));
+  };
   g.wmPoserLaPlancheDePension = (brut, connecte) => {
     const ma = lireMaPension(brut);
     const decor = {
@@ -4836,7 +4867,7 @@ ${MOT_DE_CLOTURE}`;
     };
     const nom = (id) => noms[id] ?? null;
     poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
-    poserLaReprise(document, ma, decor, nom, connecte);
+    poserLaReprise(document, ma, connecte);
   };
   g.wmDessinerLesDepots = () => {
     masquerLesMarqueurs(document);

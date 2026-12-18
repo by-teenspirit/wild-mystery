@@ -12,10 +12,12 @@
 
 import { assertEquals } from "@std/assert";
 import {
+  compteurDuSejour,
   gainEnClair,
   ligneDePensionnaire,
   type Pensionnaire,
   pensionnairesDepuis,
+  prochainEnClair,
   tableauDesPensionnaires,
 } from "./pension.ts";
 
@@ -166,4 +168,77 @@ Deno.test("le tableau garde l'ordre de la base", () => {
     AULNE,
   );
   assertEquals(t.map((l) => l.pseudo), ["Anna", "Boris"]);
+});
+
+// ────────────────────────────────────────────────────────────────────
+//  LA BARRE DU SÉJOUR (18 décembre)
+//
+//  « L'information qu'on vient chercher tient en trois lignes de gris
+//  alignées à droite. » La barre la donne d'un coup d'œil — et elle se
+//  calcule ici, avec les mêmes nombres que les phrases d'à côté, pour
+//  qu'elle ne puisse pas les contredire.
+// ────────────────────────────────────────────────────────────────────
+
+Deno.test("AVANT LE PREMIER NIVEAU, LA BARRE COMPTE LES JOURS", () => {
+  const neuf = ligneDePensionnaire({ ...PRIS, jours: 0, niveauxGagnes: 0 }, AULNE);
+  assertEquals(neuf.jauge, { quoi: "jours", fait: 0, sur: 10 });
+  assertEquals(compteurDuSejour(neuf), "0 / 10 j");
+  assertEquals(prochainEnClair(neuf), "premier niveau dans 10 jours");
+
+  //  AU SIXIÈME JOUR, SIX DIXIÈMES : la barre avance tous les jours,
+  //  pas seulement quand un niveau tombe. C'est ce qui la rend utile
+  //  entre deux paliers.
+  const encours = ligneDePensionnaire({ ...PRIS, jours: 6, niveauxGagnes: 0 }, AULNE);
+  assertEquals(encours.jauge, { quoi: "jours", fait: 6, sur: 10 });
+});
+
+Deno.test("DÈS LE PREMIER NIVEAU, ELLE COMPTE LES NIVEAUX", () => {
+  //  L'UNITÉ CHANGE EN COURS DE ROUTE, et c'est voulu : à partir du
+  //  premier niveau, la limite qui compte est le plafond, pas la
+  //  prochaine échéance.
+  const l = ligneDePensionnaire({ ...PRIS, jours: 23, niveauxGagnes: 2 }, AULNE);
+  assertEquals(l.jauge, { quoi: "niveaux", fait: 2, sur: 10 });
+  assertEquals(compteurDuSejour(l), "2 / 10 niv.");
+  assertEquals(prochainEnClair(l), "le prochain dans 7 jours");
+});
+
+Deno.test("AU PLAFOND, LA BARRE EST PLEINE ET LE TEMPS NE COMPTE PLUS", () => {
+  const l = ligneDePensionnaire({ ...PRIS, jours: 400, niveauxGagnes: 10 }, AULNE);
+  assertEquals(l.jauge, { quoi: "niveaux", fait: 10, sur: 10 });
+  assertEquals(compteurDuSejour(l), "10 / 10 niv.");
+  assertEquals(prochainEnClair(l), "plafond atteint, le temps ne compte plus");
+});
+
+Deno.test("UN SÉJOUR PAS ENCORE PRIS N'A PAS DE BARRE", () => {
+  //  ── UNE BARRE À ZÉRO MENTIRAIT ──────────────────────────────────
+  //
+  //  L'horloge part de `accepte_le`, pas du dépôt : chez un gérant
+  //  joueur, un Pokémon peut attendre des jours avant d'être pris. Une
+  //  barre vide se lit « ça a commencé, il ne s'est rien passé », alors
+  //  que rien n'a commencé.
+  const l = ligneDePensionnaire({ ...PRIS, acceptePar: null }, AULNE);
+  assertEquals(l.jauge, null);
+  assertEquals(compteurDuSejour(l), "en attente");
+  assertEquals(prochainEnClair(l), "pas encore pris");
+});
+
+Deno.test("LA BARRE NE CONTREDIT JAMAIS LA PHRASE D'À CÔTÉ", () => {
+  /*  LE DANGER DE DEUX CALCULS : une barre pleine sous « le prochain
+      dans 3 jours », ou l'inverse. Les deux sortent des mêmes nombres,
+      et cet essai le vérifie sur toute la durée d'un séjour plutôt que
+      sur trois cas choisis.  */
+  for (let jours = 0; jours <= 120; jours += 1) {
+    const gagnes = Math.min(AULNE.plafond, Math.floor(jours / AULNE.joursParNiveau));
+    const l = ligneDePensionnaire({ ...PRIS, jours, niveauxGagnes: gagnes }, AULNE);
+    const j = l.jauge;
+    if (j === null) throw new Error(`jour ${jours} : pas de barre`);
+    assertEquals(j.fait <= j.sur, true, `jour ${jours} : ${j.fait} sur ${j.sur}`);
+    assertEquals(j.fait >= 0, true, `jour ${jours} : ${j.fait}`);
+    //  PLEINE SI ET SEULEMENT SI LE TEMPS NE COMPTE PLUS.
+    assertEquals(
+      j.fait === j.sur && j.quoi === "niveaux",
+      l.auPlafond,
+      `jour ${jours} : barre ${j.fait}/${j.sur} contre auPlafond=${l.auPlafond}`,
+    );
+  }
 });

@@ -74,6 +74,59 @@ export interface LignePensionnaire {
   readonly auPlafond: boolean;
   readonly enAttente: boolean;
   readonly tarif: number;
+  /** De quoi dessiner la barre du séjour, ou `null` quand il n'y a
+   *  rien à mesurer — un séjour que la pension n'a pas encore pris.
+   *
+   *  ── POURQUOI LE DOMAINE ET PAS LE CSS ──────────────────────────
+   *
+   *  La part remplie se calcule à partir des mêmes nombres que les
+   *  phrases juste à côté. Les faire ailleurs, c'est se préparer à
+   *  une barre à moitié pleine sous un texte qui dit « plafond
+   *  atteint ». */
+  readonly jauge: JaugeDeSejour | null;
+}
+
+/** La barre du séjour : ce qu'elle compte, et où elle en est.
+ *
+ *  ── ELLE CHANGE D'UNITÉ EN COURS DE ROUTE ───────────────────────────
+ *
+ *  Avant le premier niveau, il n'y a rien à montrer en niveaux : la
+ *  barre compte les JOURS qui restent à faire. Dès le premier gagné,
+ *  elle passe aux NIVEAUX, parce que c'est la limite qui compte à
+ *  partir de là — dix au maximum, quelle que soit la durée.
+ *
+ *  Une seule barre, deux significations, et c'est voulu : le joueur
+ *  regarde toujours « combien il reste avant que ça s'arrête ». */
+export type JaugeDeSejour = {
+  readonly quoi: "jours" | "niveaux";
+  readonly fait: number;
+  readonly sur: number;
+};
+
+/** La barre d'un séjour, à partir de ce qu'on sait de lui. */
+function jaugeDuSejour(
+  rythme: RythmeDePension,
+  niveauxGagnes: number,
+  auPlafond: boolean,
+  enAttente: boolean,
+  joursAvantLeProchain: number | null,
+): JaugeDeSejour | null {
+  //  RIEN À MESURER TANT QUE LA PENSION N'A PAS PRIS : l'horloge part
+  //  de `accepte_le`, pas du dépôt. Une barre à zéro ferait croire
+  //  qu'elle tourne.
+  if (enAttente) return null;
+  if (auPlafond) {
+    return { quoi: "niveaux", fait: rythme.plafond, sur: rythme.plafond };
+  }
+  if (niveauxGagnes > 0) {
+    return { quoi: "niveaux", fait: niveauxGagnes, sur: rythme.plafond };
+  }
+  //  AVANT LE PREMIER NIVEAU, on compte les jours du palier en cours.
+  //  `joursAvantLeProchain` vaut le pas entier au jour zéro, donc la
+  //  barre part bien de vide.
+  const pas = rythme.joursParNiveau;
+  if (pas <= 0 || joursAvantLeProchain === null) return null;
+  return { quoi: "jours", fait: pas - joursAvantLeProchain, sur: pas };
 }
 
 /** Le niveau le plus haut du jeu. Même valeur que `rendre_pension`,
@@ -159,7 +212,43 @@ export function ligneDePensionnaire(
     auPlafond,
     enAttente,
     tarif: p.tarif,
+    jauge: jaugeDuSejour(
+      rythme,
+      p.niveauxGagnes,
+      auPlafond,
+      enAttente,
+      joursAvantLeProchain,
+    ),
   };
+}
+
+/** Ce que la colonne de droite annonce en gros : « 0 / 10 j ».
+ *
+ *  ── UN SEUL CHIFFRE, PARCE QUE LE NIVEAU A DÉMÉNAGÉ ─────────────────
+ *
+ *  « niv. 5 » était ici, tout à droite, loin du nom auquel il
+ *  appartient. Il est passé en pastille à côté du nom (18 décembre), et
+ *  la colonne n'a plus qu'une chose à dire : où en est le temps. */
+export function compteurDuSejour(l: LignePensionnaire): string {
+  if (l.jauge === null) return "en attente";
+  const unite = l.jauge.quoi === "jours" ? "j" : "niv.";
+  return `${l.jauge.fait} / ${l.jauge.sur} ${unite}`;
+}
+
+/** La ligne sous le compteur : ce qui arrive ensuite.
+ *
+ *  Plus courte que `gainEnClair`, qui disait AUSSI le nombre de niveaux
+ *  gagnés — ce que la barre et le compteur montrent maintenant. Répéter
+ *  « 2 niveaux » sous un compteur qui affiche « 2 / 10 niv. » ne donne
+ *  rien de plus à lire. */
+export function prochainEnClair(l: LignePensionnaire): string {
+  if (l.enAttente) return "pas encore pris";
+  if (l.auPlafond) return "plafond atteint, le temps ne compte plus";
+  const reste = l.joursAvantLeProchain;
+  if (reste === null) return "aucun niveau pour l'instant";
+  return l.niveauxGagnes === 0
+    ? `premier niveau dans ${jourOuJours(reste)}`
+    : `le prochain dans ${jourOuJours(reste)}`;
 }
 
 /** Le tableau entier, dans l'ordre où la base l'a rendu — le plus

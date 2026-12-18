@@ -39,14 +39,14 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
-  gainEnClair,
+  compteurDuSejour,
   type LignePensionnaire,
   type Pensionnaire,
+  prochainEnClair,
   type RythmeDePension,
   tableauDesPensionnaires,
 } from "../../navigateur/pension.ts";
 import {
-  etatDuSejour,
   fragmentDeReprendre,
   fragmentDesConfies,
   groupesAConfier,
@@ -83,10 +83,35 @@ export interface DecorDePension {
  *
  *  L'ÉTAT EST UN ATTRIBUT, pas une classe de plus : `data-wm-a` vaut
  *  « attente », « plafond » ou « en-cours », et la feuille décide. */
+/** Ce qu'il faut pour poser le bouton de reprise sur une ligne.
+ *
+ *  ── POURQUOI IL REMONTE ICI (18 décembre) ───────────────────────────
+ *
+ *  Un pensionnaire à moi apparaissait DEUX FOIS sur la page : en haut
+ *  dans la liste publique, et tout en bas dans une petite carte seule
+ *  au milieu d'une rangée vide. Même Pokémon, même séjour, deux
+ *  endroits, et il fallait descendre pour agir.
+ *
+ *  LA JONCTION EST `pensionId`, qui est des deux côtés : la liste
+ *  publique vient de `pensionnaires_du_sujet`, la reprise de
+ *  `ma_pension`, et elles ne se connaissent pas autrement. */
+/** Les reprises du lecteur, rangées par identifiant de séjour. */
+export type ReprisesParPension = ReadonlyMap<string, ReprisePossible>;
+
+export type ReprisePossible = {
+  /** L'adresse de la réponse pré-remplie, ou `null` si on ne peut pas
+   *  reprendre d'ici. */
+  readonly adresse: string | null;
+  readonly prix: string;
+  /** Pourquoi on ne peut pas reprendre d'ici, ou `null`. */
+  readonly empeche: string | null;
+};
+
 export function ligneDuTableau(
   doc: Document,
   l: LignePensionnaire,
   decor: DecorDePension,
+  reprise: ReprisePossible | null = null,
 ): HTMLElement {
   const li = el(doc, "li", "wm-pension__ligne");
   li.dataset.wmA = l.enAttente ? "attente" : l.auPlafond ? "plafond" : "en-cours";
@@ -104,32 +129,77 @@ export function ligneDuTableau(
   li.append(cadre);
 
   const corps = el(doc, "div", "wm-pension__corps");
-  corps.append(el(doc, "p", "wm-pension__nom", l.nom));
+  /*  ── LE NIVEAU CONTRE LE NOM, PAS AU BOUT DE LA LIGNE ────────────
+
+      Il vivait dans la colonne de droite, à toute la largeur du nom
+      auquel il appartient. Collé en pastille, il se lit avec lui.  */
+  const titre = el(doc, "p", "wm-pension__nom", l.nom);
+  titre.append(el(
+    doc,
+    "span",
+    "wm-pension__pastille",
+    l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} → ${l.niveau}`,
+  ));
+  corps.append(titre);
   //  L'ESPÈCE N'EST PAS RÉPÉTÉE quand elle sert déjà de nom : « Pikachu
   //  / Pikachu » sur deux lignes se lit comme une erreur d'affichage.
   if (l.espece !== l.nom && l.espece !== "") {
     corps.append(el(doc, "p", "wm-pension__espece", l.espece));
   }
   corps.append(el(doc, "p", "wm-pension__dresseur", l.pseudo));
+  if (l.jauge !== null) {
+    const barre = el(doc, "div", "wm-pension__jauge");
+    if (l.jauge.quoi === "niveaux") {
+      barre.classList.add("wm-pension__jauge--niveaux");
+    }
+    //  LA PART EST CALCULÉE DANS LE DOMAINE, pas ici : la barre et la
+    //  phrase d'à côté sortent des mêmes nombres, donc elles ne
+    //  peuvent pas se contredire.
+    const part = l.jauge.sur <= 0 ? 0 : (l.jauge.fait / l.jauge.sur) * 100;
+    const dedans = doc.createElement("i");
+    dedans.style.width = `${Math.max(0, Math.min(100, part))}%`;
+    barre.append(dedans);
+    barre.setAttribute("role", "img");
+    barre.setAttribute("aria-label", prochainEnClair(l));
+    corps.append(barre);
+  }
   li.append(corps);
 
+  /*  ── LA COLONNE NE DIT PLUS QUE LE TEMPS ────────────────────────
+
+      Elle portait le niveau, la durée et le gain, sur trois lignes de
+      gris. Le niveau est passé en pastille contre le nom, et la durée
+      est devenue la barre : il ne reste que le compteur et ce qui
+      arrive ensuite.  */
   const etat = el(doc, "div", "wm-pension__etat");
-  //  LE NIVEAU D'ABORD, parce que c'est ce qu'on vient voir. « 12 → 15 »
-  //  dit le départ et l'arrivée en trois caractères, là où « niveau 15
-  //  (+3) » demande une soustraction.
-  etat.append(
-    el(
-      doc,
-      "p",
-      "wm-pension__niveau",
-      l.niveauxGagnes === 0
-        ? `niv. ${l.niveauAuDepot}`
-        : `niv. ${l.niveauAuDepot} → ${l.niveau}`,
-    ),
-  );
-  etat.append(el(doc, "p", "wm-pension__sejour", l.sejour));
-  etat.append(el(doc, "p", "wm-pension__gain", gainEnClair(l)));
+  etat.append(el(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
+  etat.append(el(doc, "p", "wm-pension__gain", prochainEnClair(l)));
   li.append(etat);
+
+  /*  ── ET LA REPRISE, QUAND C'EST LE MIEN ──────────────────────────
+
+      La colonne n'apparaît que pour les séjours du lecteur : sur la
+      ligne de quelqu'un d'autre, il n'y a rien à proposer, et la
+      grille reste à trois colonnes.  */
+  if (reprise !== null) {
+    li.classList.add("wm-pension__ligne--mienne");
+    const coin = el(doc, "div", "wm-pension__reprendre");
+    if (reprise.adresse === null) {
+      coin.append(
+        el(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"),
+      );
+    } else {
+      const lien = doc.createElement("a");
+      lien.className = "wm-pension__bouton";
+      lien.href = reprise.adresse;
+      lien.textContent = "Reprendre";
+      coin.append(lien);
+    }
+    coin.append(
+      el(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix),
+    );
+    li.append(coin);
+  }
 
   return li;
 }
@@ -147,6 +217,10 @@ export function poserLeTableau(
   pensionnaires: readonly Pensionnaire[] | null,
   rythme: RythmeDePension,
   decor: DecorDePension,
+  /** Les séjours du lecteur, pour poser le bouton sur SES lignes.
+   *  `null` quand le carnet n'est pas connecté : la liste reste
+   *  publique et purement informative. */
+  miens: ReprisesParPension | null = null,
 ): void {
   const cible = doc.querySelector<HTMLElement>(CIBLE);
   if (cible === null) return;
@@ -191,7 +265,9 @@ export function poserLeTableau(
   );
 
   const ul = el(doc, "ul", "wm-pension__liste");
-  for (const l of lignes) ul.append(ligneDuTableau(doc, l, decor));
+  for (const l of lignes) {
+    ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
+  }
   cible.append(ul);
 
   //  LE RYTHME EST DIT UNE FOIS, EN PIED. Il explique tous les chiffres
@@ -591,18 +667,65 @@ export function poserLaPlancheDeDepot(
  *  UN BOUTON PAR SÉJOUR, et il nomme le Pokémon : « rendez-moi mon
  *  Pokémon » sans dire lequel prenait le plus ancien, et le joueur qui
  *  en a deux n'avait aucun moyen de choisir. */
+/** Les reprises du lecteur, prêtes à poser sur les lignes du tableau.
+ *
+ *  ── CE QUI DÉCIDE DE L'ÉTAT DU BOUTON ───────────────────────────────
+ *
+ *  · pas encore pris par la pension → rien à reprendre, on le dit ;
+ *  · déposé ailleurs                → le bouton est mort, et il dit où ;
+ *  · sinon                          → un lien vers la réponse remplie.
+ *
+ *  C'EST LA MÊME LECTURE QUE L'ANCIENNE CARTE, déplacée telle quelle :
+ *  `reprenableIci && accepte` était déjà la condition du lien, et
+ *  `prixDeLaReprise` déjà la phrase du dessous. */
+export function reprisesDuLecteur(
+  ma: MaPension,
+  decor: DecorDeLaPlanche,
+): ReprisesParPension {
+  const par = new Map<string, ReprisePossible>();
+  for (const s of ma.sejours) {
+    const ici = s.reprenableIci && s.accepte;
+    par.set(s.pensionId, {
+      adresse: ici ? decor.adresseDeReponse + fragmentDeReprendre(s.pensionId) : null,
+      prix: prixDeLaReprise(s),
+      empeche: ici
+        ? null
+        : !s.accepte
+        ? "pas encore pris par la pension"
+        : s.gerant === null
+        ? "déposé dans une autre pension"
+        : `chez ${s.gerant}`,
+    });
+  }
+  return par;
+}
+
+/** La section « Rendez-moi mon Pokémon ».
+ *
+ *  ── ELLE NE PORTE PLUS LES BOUTONS (18 décembre) ────────────────────
+ *
+ *  Elle dessinait une carte par séjour : sprite, nom, état, prix. Les
+ *  mêmes Pokémon étaient déjà listés en haut de page, dans le tableau
+ *  des pensionnaires — même séjour, deux endroits, et il fallait
+ *  descendre pour agir.
+ *
+ *  LES BOUTONS SONT REMONTÉS SUR LA LIGNE. Cette section garde son
+ *  texte, qui explique ce que la reprise fait et ce qu'elle coûte, et
+ *  dit où aller. Ce qui ne demande pas d'explication — le bouton — est
+ *  là où se trouve déjà le Pokémon.
+ *
+ *  ELLE NE DISPARAÎT PAS pour autant : un carnet déconnecté ou un
+ *  joueur sans pensionnaire n'aurait, sinon, aucune réponse à « et moi,
+ *  comment je reprends le mien ? ». */
 export function poserLaReprise(
   doc: Document,
   ma: MaPension,
-  decor: DecorDeLaPlanche,
-  nomDEspece: (especeId: number) => string | null,
   connecte: boolean,
 ): void {
   const cible = doc.querySelector<HTMLElement>(CIBLE_REPRENDRE);
   if (cible === null) return;
   cible.textContent = "";
   cible.classList.add("wm-pension__reprises");
-
   if (!connecte) {
     cible.append(el(
       doc,
@@ -612,53 +735,18 @@ export function poserLaReprise(
     ));
     return;
   }
-
   if (ma.sejours.length === 0) {
     cible.append(el(doc, "p", "wm-pension__mot", "Tu n'as aucun Pokémon en pension."));
     return;
   }
-
-  const ul = el(doc, "ul", "wm-pension__choix");
-  for (const s of ma.sejours) {
-    const li = el(doc, "li", "");
-    const nom = nomDuPokemon(s.surnom, nomDEspece(s.especeId));
-    //  AILLEURS : on reprend son Pokémon là où on l'a laissé. Le
-    //  montrer quand même répond à « pourquoi on me refuse le
-    //  troisième ».
-    const ici = s.reprenableIci && s.accepte;
-    const carte = el(doc, ici ? "a" : "span", "wm-pension__carte");
-    if (ici) {
-      (carte as HTMLAnchorElement).href = decor.adresseDeReponse +
-        fragmentDeReprendre(s.pensionId);
-    } else {
-      carte.classList.add("wm-pension__carte--bloquee");
-    }
-
-    const img = vignette(doc, decor, s.especeId, nom);
-    if (img !== null) carte.append(img);
-    carte.append(el(doc, "span", "wm-pension__nom", nom));
-    carte.append(el(
-      doc,
-      "span",
-      "wm-pension__sous",
-      etatDuSejour(s, ma.joursParNiveau, ma.plafond),
-    ));
-    carte.append(el(
-      doc,
-      "span",
-      "wm-pension__sous wm-pension__sous--prix",
-      prixDeLaReprise(s),
-    ));
-    if (!s.reprenableIci) {
-      carte.append(el(
-        doc,
-        "span",
-        "wm-pension__sous wm-pension__sous--bloque",
-        s.gerant === null ? "déposé dans une autre pension" : `chez ${s.gerant}`,
-      ));
-    }
-    li.append(carte);
-    ul.append(li);
-  }
-  cible.append(ul);
+  //  ON DIT COMBIEN ET OÙ. « Le bouton est plus haut » sans dire
+  //  combien laisserait chercher lequel.
+  cible.append(el(
+    doc,
+    "p",
+    "wm-pension__mot",
+    ma.sejours.length === 1
+      ? "Ton Pokémon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise."
+      : `Tes ${ma.sejours.length} Pokémon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`,
+  ));
 }

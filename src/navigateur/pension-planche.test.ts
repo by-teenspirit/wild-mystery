@@ -9,7 +9,6 @@
 
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import {
-  etatDuSejour,
   fragmentDeConfier,
   fragmentDeReprendre,
   fragmentDesConfies,
@@ -169,33 +168,6 @@ Deno.test("LA REPRISE GARDE SA LIGNE, LE DÉPÔT NE L'A PLUS", () => {
     `[[WM-PENSION:${ID}@25:23:m:]]`,
   );
   assertStringIncludes(messageDeReprendre(ID2), `[[WM-ACTION:reprendre:${ID2}]]`);
-});
-
-Deno.test("UN SÉJOUR DIT SES JOURS ET SES NIVEAUX", () => {
-  assertStringIncludes(etatDuSejour(sejour({ jours: 23, niveaux: 2 }), 10, 10), "23 jours");
-  assertStringIncludes(etatDuSejour(sejour({ jours: 23, niveaux: 2 }), 10, 10), "2 niveaux");
-  //  LE SINGULIER AUSSI : « 1 jours » se remarque.
-  assertStringIncludes(etatDuSejour(sejour({ jours: 1, niveaux: 0 }), 10, 10), "1 jour ");
-});
-
-Deno.test("ZÉRO NIVEAU DIT COMBIEN DE JOURS IL RESTE", () => {
-  //  « 3 jours, pas encore de niveau » laisse le joueur compter
-  //  lui-même. On compte pour lui.
-  const dit = etatDuSejour(sejour({ jours: 3, niveaux: 0 }), 10, 10);
-  assertStringIncludes(dit, "encore 7 jours");
-});
-
-Deno.test("AU PLAFOND, ON LE DIT", () => {
-  //  Sinon c'est un pokémon oublié dans une pension qui ne rapporte
-  //  plus rien.
-  const dit = etatDuSejour(sejour({ jours: 200, niveaux: 10 }), 10, 10);
-  assertStringIncludes(dit, "maximum");
-});
-
-Deno.test("UN SÉJOUR PAS ENCORE PRIS LE DIT, ET NE COMPTE RIEN", () => {
-  const dit = etatDuSejour(sejour({ accepte: false, jours: 0 }), 7, 10);
-  assertStringIncludes(dit, "attente");
-  assert(!dit.includes("niveau gagné"));
 });
 
 Deno.test("LE PRIX EST CELUI QUE LA BASE PRENDRA", () => {

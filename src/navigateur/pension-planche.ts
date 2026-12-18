@@ -486,41 +486,18 @@ export function messageDeReprendre(pensionId: string): string {
   return `${LIGNE_DU_LIEN}\n[[WM-ACTION:reprendre:${pensionId}]]`;
 }
 
-/** Ce qu'on écrit sous un séjour : son âge et ce qu'il a rapporté.
- *
- *  « Savoir depuis combien de jours il est là, combien de niveau il a
- *  gagné » — 14 décembre.
- *
- *  ZÉRO NIVEAU SE DIT AUSSI, et avec le temps qu'il reste à attendre :
- *  « 3 jours, pas encore de niveau » laisse le joueur compter
- *  lui-même ; « encore 7 jours avant le premier » répond.
- *
- *  AU PLAFOND, ON LE DIT. Dix niveaux au maximum par séjour : passé
- *  là, le temps ne rapporte plus rien et le joueur doit le savoir — ce
- *  serait autrement un Pokémon oublié dans une pension qui ne donne
- *  plus rien. */
-export function etatDuSejour(
-  s: SejourEnCours,
-  joursParNiveau: number | null,
-  plafond: number | null,
-): string {
-  if (!s.accepte) return "En attente que le gérant le prenne.";
+/*  ── `etatDuSejour` A ÉTÉ RETIRÉ LE 18 DÉCEMBRE ─────────────────────
 
-  const jours = `${s.jours} jour${s.jours > 1 ? "s" : ""}`;
-  if (plafond !== null && s.niveaux >= plafond) {
-    return `${jours} · ${s.niveaux} niveaux, c'est le maximum d'un séjour.`;
-  }
-  if (s.niveaux > 0) {
-    return `${jours} · ${s.niveaux} niveau${s.niveaux > 1 ? "x" : ""} gagné${
-      s.niveaux > 1 ? "s" : ""
-    }.`;
-  }
-  if (joursParNiveau !== null && joursParNiveau > 0) {
-    const reste = joursParNiveau - (s.jours % joursParNiveau);
-    return `${jours} · pas encore de niveau, encore ${reste} jour${reste > 1 ? "s" : ""}.`;
-  }
-  return `${jours} · pas encore de niveau.`;
-}
+    Il écrivait la phrase des cartes de reprise : « 23 jours · 2 niveaux
+    gagnés. » Ces cartes n'existent plus — les boutons sont remontés sur
+    les lignes du tableau des pensionnaires, qui disent la même chose
+    avec leur compteur et leur barre.
+
+    IL NE RESTAIT PLUS QUE SES PROPRES ESSAIS POUR L'APPELER. Une
+    fonction qui n'est vivante que par ses tests est du code mort avec
+    un alibi, et on en a déjà enterré deux ici (`messageDeConfier`,
+    `lireLeConfier`). La phrase vit maintenant dans
+    `compteurDuSejour` et `prochainEnClair`, dans `pension.ts`.  */
 
 /** Ce que coûte la reprise, dit avant de cliquer.
  *

@@ -177,11 +177,14 @@ async function monter(largeur = 1100) {
   return p;
 }
 
-/** Monte le tableau par la porte du harnais, avec la liste donnée. */
-const poser = (p, liste, rythme = RYTHME) =>
+/** Monte le tableau par la porte du harnais, avec la liste donnée.
+ *
+ *  `mien` est ce que `ma_pension` rendrait au lecteur : sans lui, la
+ *  liste s'affiche comme la voit un visiteur, sans bouton. */
+const poser = (p, liste, rythme = RYTHME, mien = null) =>
   p.evaluate(
-    ([l, r]) => globalThis.wmPoserLaPension(l, r),
-    [liste, rythme],
+    ([l, r, m]) => globalThis.wmPoserLaPension(l, r, m),
+    [liste, rythme, mien],
   );
 
 // ── 1 · le tableau se pose ──────────────────────────────────────────
@@ -234,23 +237,32 @@ dire(
 // ── 3 · RIEN DE FAUX N'EST ANNONCÉ ─────────────────────────────────
 console.log("\n── CE QUI ATTEND NE PROMET AUCUN NIVEAU ───────────────");
 const dits = await p.evaluate(() =>
-  [...document.querySelectorAll(".wm-pension__ligne")].map((l) => ({
-    etat: l.dataset.wmA,
-    nom: l.querySelector(".wm-pension__nom")?.textContent.trim(),
-    espece: l.querySelector(".wm-pension__espece")?.textContent.trim() ?? null,
-    niveau: l.querySelector(".wm-pension__niveau")?.textContent.trim(),
-    sejour: l.querySelector(".wm-pension__sejour")?.textContent.trim(),
-    gain: l.querySelector(".wm-pension__gain")?.textContent.trim(),
-  }))
+  [...document.querySelectorAll(".wm-pension__ligne")].map((l) => {
+    //  LE NOM SE LIT SANS SA PASTILLE : depuis le 18 décembre le niveau
+    //  vit DANS le `__nom`, et un `textContent` brut rendrait
+    //  « PikaNiv. 12 → 15 ». On enlève la pastille d'une copie plutôt
+    //  que de découper la chaîne — un découpage se tromperait le jour
+    //  où un surnom contient « Niv. ».
+    const titre = l.querySelector(".wm-pension__nom")?.cloneNode(true) ?? null;
+    titre?.querySelector(".wm-pension__pastille")?.remove();
+    return {
+      etat: l.dataset.wmA,
+      nom: titre?.textContent.trim(),
+      pastille: l.querySelector(".wm-pension__pastille")?.textContent.trim() ?? null,
+      espece: l.querySelector(".wm-pension__espece")?.textContent.trim() ?? null,
+      compteur: l.querySelector(".wm-pension__compteur")?.textContent.trim(),
+      gain: l.querySelector(".wm-pension__gain")?.textContent.trim(),
+    };
+  })
 );
 dire(
-  "Anna : 12 → 15, 35 jours",
-  dits[0].niveau === "niv. 12 → 15" && dits[0].sejour === "35 jours",
+  "Anna : 12 → 15, trois niveaux sur dix",
+  dits[0].pastille === "Niv. 12 → 15" && dits[0].compteur === "3 / 10 niv.",
   JSON.stringify(dits[0]),
 );
 dire(
   "et le suivant dans 5 jours, pas dans 10",
-  dits[0].gain === "3 niveaux — le suivant dans 5 jours",
+  dits[0].gain === "le prochain dans 5 jours",
   dits[0].gain,
 );
 dire(
@@ -260,14 +272,15 @@ dire(
 );
 dire(
   "en attente : « en attente », et PAS « 0 niveau »",
-  dits[2].sejour === "en attente" && dits[2].gain === "pas encore pris" &&
-    dits[2].niveau === "niv. 5",
+  dits[2].compteur === "en attente" && dits[2].gain === "pas encore pris" &&
+    dits[2].pastille === "Niv. 5",
   JSON.stringify(dits[2]),
 );
 dire(
   "au plafond : on ne promet plus de suivant",
-  dits[3].gain === "10 niveaux — c'est le plafond",
-  dits[3].gain,
+  dits[3].gain === "plafond atteint, le temps ne compte plus" &&
+    dits[3].compteur === "10 / 10 niv.",
+  `${dits[3].compteur} · ${dits[3].gain}`,
 );
 
 // ── 4 · LE PIÈGE DE SPÉCIFICITÉ, SIXIÈME PASSAGE ───────────────────
@@ -1157,34 +1170,171 @@ console.log("── l'encart d'un message de dépôt ──");
 }
 
 console.log("");
-console.log("── les boutons de reprise ──");
+console.log("── la ligne du pensionnaire : pastille, barre, bouton ──");
 {
-  const vu = await p.evaluate(() => {
-    const dans = document.querySelector("[data-wm-pension-reprendre]");
-    const c = dans.querySelector(".wm-pension__carte");
+  /*  ── CE QUE LA LIGNE DIT, ET OÙ ───────────────────────────────────
+
+      18 décembre. Trois retouches sur la même ligne :
+      · le niveau passe en pastille contre le nom ;
+      · une barre dit où en est le séjour ;
+      · le bouton de reprise remonte depuis la carte du bas.  */
+  const q = await monter();
+  await poser(q, LISTE);
+  const vu = await q.evaluate(() => {
+    const l = [...document.querySelectorAll(".wm-pension__ligne")];
     return {
-      balise: c?.tagName,
-      href: c?.getAttribute("href"),
-      texte: c?.innerText.replace(/\s+/g, " ").trim(),
+      pastilles: l.map((n) => n.querySelector(".wm-pension__pastille")?.textContent ?? null),
+      //  LA PASTILLE EST DANS LE NOM, pas à côté : c'est ce qui la fait
+      //  suivre le nom quand la ligne se replie sur mobile.
+      dansLeNom: l.every((n) =>
+        n.querySelector(".wm-pension__pastille") === null ||
+        n.querySelector(".wm-pension__nom .wm-pension__pastille") !== null
+      ),
+      compteurs: l.map((n) => n.querySelector(".wm-pension__compteur")?.textContent ?? null),
+      gains: l.map((n) => n.querySelector(".wm-pension__gain")?.textContent ?? null),
+      parts: l.map((n) => n.querySelector(".wm-pension__jauge > i")?.style.width ?? null),
+      teintes: l.map((n) =>
+        n.querySelector(".wm-pension__jauge")?.classList.contains("wm-pension__jauge--niveaux") ?? null
+      ),
+      hauteurs: l.map((n) =>
+        Math.round(n.querySelector(".wm-pension__jauge")?.getBoundingClientRect().height ?? 0)
+      ),
+      //  AUCUN BOUTON SANS LECTEUR : la liste est publique.
+      boutons: document.querySelectorAll(".wm-pension__bouton").length,
+      ancienNiveau: document.querySelectorAll(".wm-pension__niveau").length,
+    };
+  });
+
+  dire(
+    "LE NIVEAU EST UNE PASTILLE, ET ELLE EST DANS LE NOM",
+    vu.dansLeNom && vu.pastilles[0] === "Niv. 12 → 15",
+    `${JSON.stringify(vu.pastilles)} · dans le nom : ${vu.dansLeNom}`,
+  );
+  dire(
+    "L'ANCIENNE COLONNE DU NIVEAU A DISPARU",
+    vu.ancienNiveau === 0,
+    `${vu.ancienNiveau} reste(s)`,
+  );
+  dire(
+    "LA COLONNE NE DIT PLUS QUE LE TEMPS",
+    vu.compteurs[0] === "3 / 10 niv." && vu.gains[0] === "le prochain dans 5 jours",
+    `${JSON.stringify(vu.compteurs[0])} · ${JSON.stringify(vu.gains[0])}`,
+  );
+  /*  LA BARRE EST UN FILET DE 3 PX, et sa part sort du domaine : 3
+      niveaux sur 10, c'est 30 %. Mesurer le pourcentage écrit plutôt
+      que de recalculer évite l'essai qui recopie le code.  */
+  dire(
+    "LA BARRE EST REMPLIE DE CE QUE DIT LE COMPTEUR",
+    vu.parts[0] === "30%",
+    `${JSON.stringify(vu.parts)}`,
+  );
+  dire(
+    "ELLE FAIT TROIS PIXELS, PAS UNE JAUGE DE JEU",
+    vu.hauteurs.every((h) => h === 3 || h === 0),
+    `${JSON.stringify(vu.hauteurs)}`,
+  );
+  /*  DEUX TEINTES PARCE QU'ELLE CHANGE D'UNITÉ : bleu tant qu'elle
+      compte les jours, terre dès qu'elle compte les niveaux. Un même
+      bleu laisserait croire l'échelle continue.  */
+  dire(
+    "LA TEINTE DIT L'UNITÉ",
+    vu.teintes[0] === true,
+    `${JSON.stringify(vu.teintes)}`,
+  );
+  dire(
+    "SANS LECTEUR, AUCUN BOUTON : LA LISTE EST PUBLIQUE",
+    vu.boutons === 0,
+    `${vu.boutons} bouton(s)`,
+  );
+
+  /*  ── ET AVEC MES SÉJOURS, LE BOUTON SUR MA LIGNE ─────────────────
+
+      La jonction est `pensionId` : la liste publique vient de
+      `pensionnaires_du_sujet`, la reprise de `ma_pension`, et rien
+      d'autre ne les relie.  */
+  const MIEN = {
+    joursParNiveau: 10,
+    plafond: 10,
+    tarif: 500,
+    aConfier: [],
+    sejours: [
+      {
+        pensionId: LISTE[0].pensionId,
+        pokemonId: "cccc1111-0000-0000-0000-00000000aaa1",
+        especeId: 25,
+        surnom: "Pika",
+        niveau: 15,
+        tarif: 500,
+        publique: true,
+        gerant: null,
+        accepte: true,
+        jours: 35,
+        niveaux: 3,
+        reprenableIci: true,
+      },
+    ],
+  };
+  await poser(q, LISTE, RYTHME, MIEN);
+  const miennes = await q.evaluate(() => {
+    const l = [...document.querySelectorAll(".wm-pension__ligne")];
+    const a = document.querySelector(".wm-pension__ligne--mienne a.wm-pension__bouton");
+    return {
+      marquees: l.filter((n) => n.classList.contains("wm-pension__ligne--mienne")).length,
+      lien: a?.getAttribute("href") ?? null,
+      sous: document.querySelector(".wm-pension__sous-bouton")?.textContent ?? null,
+      //  LA QUATRIÈME PISTE N'EXISTE QUE SUR MA LIGNE : une colonne
+      //  vide sur chaque ligne d'autrui creuserait un couloir.
+      pistes: l.map((n) => getComputedStyle(n).gridTemplateColumns.split(" ").length),
     };
   });
   dire(
-    "UN BOUTON PAR SÉJOUR, VERS LA RÉPONSE, AVEC SON IDENTIFIANT",
-    vu.balise === "A" &&
-      vu.href === "/post?t=1028&mode=reply#wm-reprendre=bbbbbbbb-0000-0000-0000-000000000001",
-    JSON.stringify(vu),
+    "UNE SEULE LIGNE EST LA MIENNE, ET ELLE PORTE LE LIEN",
+    miennes.marquees === 1 && (miennes.lien ?? "").includes("#wm-reprendre="),
+    `${miennes.marquees} marquée(s) · ${miennes.lien}`,
   );
-  //  « Savoir depuis combien de jours il est là, combien de niveau il a
-  //  gagné » — la demande, mot pour mot.
   dire(
-    "IL NOMME LE POKÉMON, SES JOURS ET SES NIVEAUX",
-    /Pika/.test(vu.texte ?? "") && /23 jours/.test(vu.texte ?? "") &&
-      /2 niveaux/.test(vu.texte ?? ""),
-    vu.texte ?? "",
+    "LE PRIX EST SOUS LE BOUTON",
+    (miennes.sous ?? "").includes("₽"),
+    `${JSON.stringify(miennes.sous)}`,
   );
-  //  LE PRIX AVANT DE CLIQUER : le découvrir après avoir envoyé, c'est
-  //  un message pour rien.
-  dire("ET CE QUE LA REPRISE COÛTE", /300/.test(vu.texte ?? ""), vu.texte ?? "");
+  dire(
+    "LES LIGNES DES AUTRES RESTENT À TROIS COLONNES",
+    miennes.pistes.filter((n) => n === 4).length === 1,
+    `${JSON.stringify(miennes.pistes)}`,
+  );
+  await q.close();
+}
+
+console.log("");
+console.log("── la section « Rendez-moi mon Pokémon » ──");
+{
+  /*  ── ELLE NE PORTE PLUS LES BOUTONS (18 décembre) ────────────────
+
+      Elle dessinait une carte par séjour — sprite, nom, état, prix —
+      sous un second portrait du Pokémon déjà listé en haut. Les
+      boutons sont remontés sur les lignes du tableau ; il reste ici le
+      texte qui explique la reprise, et une phrase qui dit où aller.
+
+      CE QUE CES CONTRÔLES GARDENT, c'est qu'elle ne devienne pas vide :
+      un titre « Rendez-moi mon Pokémon » suivi de rien se lit comme
+      une panne.  */
+  const vu = await p.evaluate(() => {
+    const dans = document.querySelector("[data-wm-pension-reprendre]");
+    return {
+      cartes: dans.querySelectorAll(".wm-pension__carte").length,
+      mot: dans.querySelector(".wm-pension__mot")?.textContent.trim() ?? "",
+      vide: dans.textContent.trim() === "",
+    };
+  });
+  dire("PLUS AUCUNE CARTE EN DOUBLE", vu.cartes === 0, `${vu.cartes} carte(s)`);
+  dire("ET LA SECTION N'EST PAS VIDE POUR AUTANT", vu.vide === false, vu.mot);
+  //  ON DIT COMBIEN ET OÙ : « le bouton est plus haut » sans dire
+  //  combien laisserait chercher lequel.
+  dire(
+    "ELLE DIT COMBIEN ET OÙ",
+    /en haut/.test(vu.mot) && /bouton/.test(vu.mot),
+    vu.mot,
+  );
 }
 
 console.log("");

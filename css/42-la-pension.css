@@ -147,8 +147,18 @@
   text-align: right;
 }
 
-#modernbb .postbody .content .wm-pension__niveau,
-#modernbb .wm-pension .wm-pension__niveau {
+/*  ── LE COMPTEUR REMPLACE LE NIVEAU DANS CETTE COLONNE ─────────────
+
+    `wm-pension__niveau` disait « niv. 5 » tout à droite, à toute la
+    largeur du nom auquel il appartient. Le niveau est passé en pastille
+    contre le nom (18 décembre), et la colonne ne porte plus que le
+    compteur du séjour — « 0 / 10 j », « 2 / 10 niv. ».
+
+    `tabular-nums` EST CE QUI COMPTE ICI : sans lui, les chiffres de
+    largeurs différentes font danser la colonne d'une ligne à l'autre,
+    et une liste de pensionnaires ne se lit plus en diagonale. */
+#modernbb .postbody .content .wm-pension__compteur,
+#modernbb .wm-pension .wm-pension__compteur {
   margin: 0;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-normal, 13.5px);
@@ -156,6 +166,115 @@
   font-weight: var(--wm-graisse-demi, 600);
   line-height: var(--wm-interligne-section, 1.2);
   white-space: nowrap;
+}
+
+/*  ── LA PASTILLE DU NIVEAU ─────────────────────────────────────────
+
+    Elle suit le nom sur la même ligne, et elle est TAILLE LÉGENDE
+    contre un nom de 16 : assez petite pour ne pas lui disputer la
+    place, assez contrastée pour se lire.
+
+    `vertical-align` À DEUX PIXELS, parce que le nom est en serif et la
+    pastille en sans : leurs lignes de base ne tombent pas au même
+    endroit, et sans ce décalage la pastille pend sous le nom. */
+#modernbb .postbody .content .wm-pension__pastille,
+#modernbb .wm-pension .wm-pension__pastille {
+  display: inline-block;
+  margin-left: var(--wm-espace-8, 8px);
+  padding: 1px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.04em;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+/*  ── LA BARRE DU SÉJOUR ────────────────────────────────────────────
+
+    « L'information qu'on vient chercher tient en trois lignes de gris
+    alignées à droite. » La barre la donne d'un coup d'œil.
+
+    TROIS PIXELS, PAS HUIT : c'est un filet, pas une jauge de jeu
+    vidéo. Au même poids que le trait sous les titres de section, elle
+    se lit comme une mesure et pas comme un élément d'interface.
+
+    DEUX TEINTES, PARCE QU'ELLE CHANGE D'UNITÉ : bleu tant qu'elle
+    compte les jours avant le premier niveau, terre dès qu'elle compte
+    les niveaux gagnés. Le changement de couleur dit qu'on a changé
+    d'échelle, ce qu'un même bleu laisserait croire continu. */
+#modernbb .wm-pension__jauge {
+  overflow: hidden;
+  height: 3px;
+  margin-top: var(--wm-espace-6, 6px);
+  border-radius: 2px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-pension__jauge > i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-pension__jauge--niveaux > i {
+  background: var(--wm-accent-terre, #8b4725);
+}
+
+/*  ── LE BOUTON DE REPRISE, SUR LA LIGNE ────────────────────────────
+
+    Il vivait dans une carte, tout en bas du sujet, à côté d'un second
+    portrait du même Pokémon. Il est ici depuis le 18 décembre, sur la
+    ligne où le Pokémon est déjà.
+
+    LA COLONNE N'EXISTE QUE POUR MES LIGNES : `wm-pension__ligne--mienne`
+    ajoute la quatrième piste, et les lignes des autres restent à
+    trois. Une colonne vide sur chaque ligne d'autrui creuserait un
+    couloir au milieu de la liste. */
+#modernbb .wm-pension__ligne--mienne {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+#modernbb .wm-pension__reprendre {
+  padding-left: var(--wm-espace-12, 12px);
+  text-align: right;
+}
+
+#modernbb .wm-pension__bouton {
+  display: inline-block;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#modernbb a.wm-pension__bouton:hover,
+#modernbb a.wm-pension__bouton:focus-visible {
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+
+/*  CE QUI NE SE CLIQUE PAS NE RESSEMBLE PAS À CE QUI SE CLIQUE : le
+    bouton bloqué perd son fond, et la raison est écrite dessous. */
+#modernbb .wm-pension__bouton--bloque {
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .postbody .content .wm-pension__sous-bouton,
+#modernbb .wm-pension .wm-pension__sous-bouton {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
 }
 
 #modernbb .postbody .content .wm-pension__sejour,
