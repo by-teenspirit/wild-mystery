@@ -32389,9 +32389,10 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   tab-size: 2;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  overflow-y: auto;
-  overflow-x: hidden;
-  max-height: 420px;
+  box-sizing: border-box;
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 #modernbb .content dl.codebox > dt .selectCode {
@@ -32423,7 +32424,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .content dl.codebox.spoiler > dt.spoiler_title {
   display: flex;
-  min-height: 44px;
+  min-height: 48px;
   box-sizing: border-box;
   align-items: center;
   justify-content: flex-end;
@@ -32442,11 +32443,26 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .content dl.codebox.spoiler > dt.spoiler_title::after {
-  color: var(--wm-accent-terre, #8b4725);
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
   content: "Afficher ▸";
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1;
+}
+
+#modernbb .content dl.codebox.spoiler > dt.spoiler_title:hover::after {
+  filter: brightness(1.08);
+}
+
+#modernbb .content dl.codebox.spoiler > dt.spoiler_title:focus-visible {
+  outline: 2px solid var(--wm-accent-terre, #8b4725);
+  outline-offset: 2px;
 }
 
 #modernbb .content dl.codebox.spoiler:has(> dd[style*="block"])
@@ -32477,19 +32493,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .content dl.codebox.hidecode > dt:empty::before {
-  content: "Réservé";
+  content: "Hide";
 }
 
 #modernbb .content dl.codebox.hidecode > dd {
   color: var(--wm-texte-doux, #6e5749);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-normal, 13.5px);
-  font-style: italic;
 }
 
 @media (max-width: 640px) {
   #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
-    max-height: 300px;
+    max-height: 260px;
   }
 
   #modernbb .content blockquote,

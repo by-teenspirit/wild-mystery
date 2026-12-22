@@ -167,6 +167,7 @@ console.log("\n── les étiquettes ──");
       spEtiquette: avant(sp.querySelector(".spoiler_title")).content,
       spTop: avant(sp.querySelector(".spoiler_title")).top,
       hideEtiquette: avant(dtHide).content,
+      hideItalique: getComputedStyle(hi.querySelector(":scope > dd")).fontStyle,
       hideACheval: aCheval(boite(dtHide), boite(hi)),
       couleurs: [
         getComputedStyle(cite).backgroundColor,
@@ -203,9 +204,11 @@ console.log("\n── les étiquettes ──");
   //  Le `dt` du bloc caché est VIDE : on lui écrit son étiquette.
   dire(
     "le bloc caché s'annonce, alors que son en-tête est vide",
-    lu.hideEtiquette.includes("Réservé") && lu.hideACheval,
+    lu.hideEtiquette.includes("Hide") && lu.hideACheval,
     `${lu.hideEtiquette} · à cheval : ${lu.hideACheval}`,
   );
+  //  « Ne mets pas automatiquement en italic en 'hide' » — 22 décembre.
+  dire("le hide n'impose pas d'italique", lu.hideItalique === "normal", lu.hideItalique);
   dire("une citation sans auteur n'a pas d'étiquette", lu.sansAuteurCite);
 }
 
@@ -219,6 +222,8 @@ console.log("\n── le spoiler ──");
       fleche: getComputedStyle(ferme, "::after").content,
       curseur: getComputedStyle(ferme).cursor,
       hauteur: Math.round(ferme.getBoundingClientRect().height),
+      boutonFond: getComputedStyle(ferme, "::after").backgroundColor,
+      boutonTexte: getComputedStyle(ferme, "::after").color,
       dOuvert: getComputedStyle(ouvert, "::after").content,
     };
   });
@@ -226,6 +231,13 @@ console.log("\n── le spoiler ──");
     "la ligne dit « Afficher », se clique, et fait 44 px",
     lu.fleche.includes("Afficher") && lu.curseur === "pointer" && lu.hauteur >= 44,
     `${lu.fleche} · ${lu.hauteur} px`,
+  );
+  //  « on voit mal le bouton pour afficher » — 22 décembre. Un mot en
+  //  couleur au bout de la ligne ne suffisait pas : c'est un bouton plein.
+  dire(
+    "« AFFICHER » EST UN BOUTON PLEIN, PAS UN MOT EN COULEUR",
+    lu.boutonFond !== "rgba(0, 0, 0, 0)" && lu.boutonFond !== lu.boutonTexte,
+    `${lu.boutonTexte} sur ${lu.boutonFond}`,
   );
   //  LE PLI EST FAIT PAR LE SCRIPT DE FORUMACTIF, qui bascule un
   //  `display` en style en ligne. On ne sait pas d'avance s'il le pose
@@ -251,15 +263,28 @@ console.log("\n── la ligne trop longue ──");
     await p.waitForTimeout(100);
     const lu = await p.evaluate(() => {
       const code = document.querySelector("dl.codebox:not(.spoiler):not(.hidecode) code");
+      //  UN CODE COURT GARDE SA TAILLE, UN CODE LONG S'ARRÊTE ET DÉFILE.
+      //  « la hauteur fixe, c'est que si le code est long » — 22 décembre.
+      const court = code.getBoundingClientRect().height;
+      const avant = code.textContent;
+      code.textContent = Array.from({ length: 60 }, (_, i) => `ligne ${i + 1}`).join("\n");
+      const long = code.getBoundingClientRect().height;
+      const defile = code.scrollHeight > code.clientHeight;
+      code.textContent = avant;
       return {
+        court: Math.round(court),
+        long: Math.round(long),
+        defile,
         pageDeborde: document.documentElement.scrollWidth > window.innerWidth + 1,
         codeDeborde: code.scrollWidth > code.clientWidth + 1,
         defileEnHauteur: getComputedStyle(code).overflowY,
+
       };
     });
     dire(
-      `à ${large} px, la page ne s'élargit pas, le code se replie et défile en hauteur`,
-      !lu.pageDeborde && !lu.codeDeborde && lu.defileEnHauteur === "auto",
+      `à ${large} px, la page ne s'élargit pas ; un code court garde sa taille, un long s'arrête et défile`,
+      !lu.pageDeborde && !lu.codeDeborde && lu.defileEnHauteur === "auto" &&
+        lu.court < 200 && lu.long === (large === 820 ? 320 : 260) && lu.defile,
       JSON.stringify(lu),
     );
   }

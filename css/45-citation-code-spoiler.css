@@ -40,7 +40,7 @@
        citation  bleu         --wm-accent-primaire
        code      brun nuit    --wm-fond-nuit
        spoiler   terracotta   --wm-accent-terre
-       réservé   gris         --wm-texte-pale
+       hide      gris         --wm-texte-pale
 
    AVANT, les quatre portaient la même bande sable en capitales : on ne
    savait pas lequel était lequel sans lire.
@@ -232,9 +232,16 @@
       nulle part autrement. */
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  overflow-y: auto;
-  overflow-x: hidden;
-  max-height: 420px;
+  /*  ── UN PLAFOND, ET ÇA DÉFILE (22 décembre) ─────────────────────
+
+      « la hauteur fixe, c'est que si le code est long ». Un code court
+      garde sa taille ; un code long s'arrête à 320 px et défile à
+      l'intérieur. `overflow: auto` et pas `overflow-y` seul : la
+      barre n'apparaît que s'il y a de quoi défiler. */
+  box-sizing: border-box;
+  max-height: 320px;
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 
 /*  ── « TOUT SÉLECTIONNER » EST LA SECONDE ÉTIQUETTE ──────────────
@@ -282,7 +289,7 @@
     redit déjà ; le lecteur d'écran l'entend toujours. */
 #modernbb .content dl.codebox.spoiler > dt.spoiler_title {
   display: flex;
-  min-height: 44px;
+  min-height: 48px;
   box-sizing: border-box;
   align-items: center;
   justify-content: flex-end;
@@ -300,12 +307,33 @@
   content: "Spoiler";
 }
 
+/*  « AFFICHER » EST UN BOUTON, PAS UN MOT (22 décembre).
+
+    « on voit mal le bouton pour afficher » : en simple texte
+    terracotta au bout de la ligne, il se perdait. Il prend la forme
+    d'un vrai bouton plein, de la couleur de l'étiquette — c'est la
+    seule chose qu'on peut faire de ce bloc fermé. */
 #modernbb .content dl.codebox.spoiler > dt.spoiler_title::after {
-  color: var(--wm-accent-terre, #8b4725);
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
   content: "Afficher ▸";
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1;
+}
+
+#modernbb .content dl.codebox.spoiler > dt.spoiler_title:hover::after {
+  filter: brightness(1.08);
+}
+
+#modernbb .content dl.codebox.spoiler > dt.spoiler_title:focus-visible {
+  outline: 2px solid var(--wm-accent-terre, #8b4725);
+  outline-offset: 2px;
 }
 
 /*  ── « MASQUER » QUAND C'EST OUVERT, SI ON PEUT LE SAVOIR ────────
@@ -336,7 +364,9 @@
 /*  SON EN-TÊTE EST VIDE. Relevé le 9 décembre : le `dt` du
     `.hidecode` ne contient rien — Forumactif met le message (« il faut
     avoir posté pour voir ») dans le `dd`, ou le contenu lui-même si on
-    y a droit. On lui écrit son étiquette.
+    y a droit. On lui écrit son étiquette : « Hide », le nom du BBCode
+    que les joueurs tapent (« marque 'hide' plutôt que réservé », 22
+    décembre).
 
     LE CADRE EN POINTILLÉS dit « fermé » sans cadenas à dessiner. */
 #modernbb .content dl.codebox.hidecode {
@@ -350,24 +380,25 @@
 }
 
 #modernbb .content dl.codebox.hidecode > dt:empty::before {
-  content: "Réservé";
+  content: "Hide";
 }
 
 #modernbb .content dl.codebox.hidecode > dd {
   color: var(--wm-texte-doux, #6e5749);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-normal, 13.5px);
-  font-style: italic;
+  /*  PAS D'ITALIQUE IMPOSÉ (22 décembre) : le contenu d'un hide est un
+      texte du joueur, avec sa propre mise en forme. */
 }
 
 /* ── 6 · À L'ÉTROIT ───────────────────────────────────────────────── */
 
-/*  SUR UN TÉLÉPHONE, 420 px DE CODE PRENNENT TOUT L'ÉCRAN. Le plafond
-    descend à 300, et la boîte garde sa largeur : le repli se fait à
+/*  SUR UN TÉLÉPHONE, 320 px DE CODE PRENNENT TOUT L'ÉCRAN. Le plafond
+    descend à 260, et la boîte garde sa largeur : le repli se fait à
     l'intérieur, jamais en élargissant la page. */
 @media (max-width: 640px) {
   #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
-    max-height: 300px;
+    max-height: 260px;
   }
 
   #modernbb .content blockquote,
