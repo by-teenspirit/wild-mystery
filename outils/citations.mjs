@@ -36,15 +36,21 @@ const lire = (c) => readFileSync(R + c, "utf8");
 
 //  LE DOM DE FORUMACTIF, RECOPIÉ. Les `id` sont ceux que donne la
 //  prévisualisation ; un message posté porte les mêmes classes.
+//
+//  REVU SUR t1001 LE 22 DÉCEMBRE, connecté, sur un message posté :
+//  le code porte `class="hljs sql"`, le spoiler fermé porte
+//  `hidden="until-found"` et l'ouvert ne l'a plus, le `dt` du hide a
+//  `style="border: none;"`. La prévisualisation du 9 ne montrait rien
+//  de tout ça.
 const MESSAGE = `
 <blockquote><div><cite>Maître du Jeu a écrit:</cite><br>Une citation sur deux lignes, pour voir comment elle respire.<br>La seconde ligne.</div></blockquote>
 <blockquote><div>Une citation sans auteur, donc sans bande.</div></blockquote>
-<dl class="codebox"><dt>Code:<span class="selectCode"><a href="#">Tout sélectionner</a></span></dt><dd><code>&lt;div class="exemple"&gt;
+<dl class="codebox"><dt>Code:<span class="selectCode"><a href="#">Tout sélectionner</a></span></dt><dd><code class="hljs sql">&lt;div class="exemple"&gt;
   du code indenté, avec une ligne vraiment très longue pour voir si la page s'élargit ou si le bloc défile tout seul
 &lt;/div&gt;</code></dd></dl>
-<dl class="codebox spoiler"><dt class="spoiler_title" style="cursor: pointer;">Spoiler:</dt><dd><div class="spoiler_content">Ce qui est caché derrière le spoiler, en texte courant.</div></dd></dl>
-<dl class="codebox spoiler" id="ouvert"><dt class="spoiler_title" style="cursor: pointer;">Spoiler:</dt><dd style="display: block;"><div class="spoiler_content">Celui-ci est ouvert.</div></dd></dl>
-<dl class="codebox hidecode"><dt></dt><dd>Ce qui est réservé à ceux qui ont répondu.</dd></dl>
+<dl class="codebox spoiler"><dt style="cursor: pointer;" class="spoiler_title">Spoiler:</dt><dd><div class="spoiler_content" hidden="until-found">Ce qui est caché derrière le spoiler, en texte courant.</div></dd></dl>
+<dl class="codebox spoiler" id="ouvert"><dt style="cursor: pointer;" class="spoiler_title">Spoiler:</dt><dd><div class="spoiler_content hidden">Celui-ci est ouvert.</div></dd></dl>
+<dl class="codebox hidecode"><dt style="border: none;"></dt><dd>Ce qui est réservé à ceux qui ont répondu.</dd></dl>
 <blockquote><div><cite>Quelqu'un a écrit:</cite><br>Une citation qui en contient une autre.<blockquote><div><cite>Un autre a écrit:</cite><br>La citation imbriquée.</div></blockquote></div></blockquote>
 `;
 
@@ -52,6 +58,10 @@ const PAGE = (large) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Blocs</title>
 <style>${lire("panneau-admin/jetons.css")}</style>
 <style>${lire("css/wild-mystery.css")}</style>
+<style>/* LA RÈGLE DE MODERNBB, relevée sur t1001 le 22 décembre : c'est
+elle qui collait la dernière ligne au bord. Le banc la porte pour que
+la nôtre ait à la battre, comme en vrai. */
+code.hljs{margin:-6px 0 -18px!important}</style>
 <style>html,body{margin:0}body{background:var(--wm-fond-page)}
 .enveloppe{max-width:${large}px;margin:0 auto;padding:16px}</style>
 </head><body id="modernbb"><div id="container"><div id="main-content">
@@ -270,11 +280,21 @@ console.log("\n── la ligne trop longue ──");
       code.textContent = Array.from({ length: 60 }, (_, i) => `ligne ${i + 1}`).join("\n");
       const long = code.getBoundingClientRect().height;
       const defile = code.scrollHeight > code.clientHeight;
+      //  « le bloc est collé à la dernière ligne » — 22 décembre. On
+      //  défile jusqu'en bas et on mesure l'air entre la dernière ligne
+      //  et le bas de la carte.
+      code.scrollTop = code.scrollHeight;
+      const r = document.createRange();
+      r.selectNodeContents(code);
+      const lignes = r.getClientRects();
+      const derniere = lignes[lignes.length - 1].bottom;
+      const air = Math.round(code.closest("dl").getBoundingClientRect().bottom - derniere);
       code.textContent = avant;
       return {
         court: Math.round(court),
         long: Math.round(long),
         defile,
+        air,
         pageDeborde: document.documentElement.scrollWidth > window.innerWidth + 1,
         codeDeborde: code.scrollWidth > code.clientWidth + 1,
         defileEnHauteur: getComputedStyle(code).overflowY,
@@ -284,7 +304,8 @@ console.log("\n── la ligne trop longue ──");
     dire(
       `à ${large} px, la page ne s'élargit pas ; un code court garde sa taille, un long s'arrête et défile`,
       !lu.pageDeborde && !lu.codeDeborde && lu.defileEnHauteur === "auto" &&
-        lu.court < 200 && lu.long === (large === 820 ? 320 : 260) && lu.defile,
+        lu.court < 200 && lu.long === (large === 820 ? 320 : 260) && lu.defile &&
+        lu.air >= 12,
       JSON.stringify(lu),
     );
   }

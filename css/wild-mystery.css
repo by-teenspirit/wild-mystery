@@ -32374,14 +32374,15 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
   overflow: hidden;
-  padding: 0;
+  padding: 0 0 16px;
   border-radius: inherit;
   background: var(--wm-fond-surface, #fffbf7);
 }
 
 #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
   display: block;
-  padding: 22px 16px 14px;
+  margin: 0 !important;
+  padding: 22px 16px 0;
   color: var(--wm-texte-corps, #4e3b30);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: var(--wm-taille-petit, 11.5px);
@@ -32465,6 +32466,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   outline-offset: 2px;
 }
 
+#modernbb .content dl.codebox.spoiler:has(.spoiler_content:not([hidden]))
+  > dt.spoiler_title::after,
 #modernbb .content dl.codebox.spoiler:has(> dd[style*="block"])
   > dt.spoiler_title::after,
 #modernbb .content dl.codebox.spoiler:has(.spoiler_content[style*="block"])

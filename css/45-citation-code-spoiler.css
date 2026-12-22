@@ -202,7 +202,14 @@
     que le fond du code ne sorte pas par les angles. */
 #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) > dd {
   overflow: hidden;
-  padding: 0;
+  /*  ── LA MARGE DU BAS EST SUR LE `dd`, PAS SUR LE `code` (22 déc.) ─
+
+      « le bloc est collé à la dernière ligne ». Le `code` défile, et
+      le retrait du bas d'une boîte qui défile se perd selon le
+      navigateur : la dernière ligne finissait contre le bord. Le
+      `dd`, lui, ne défile pas : sa marge reste sous la fenêtre de
+      défilement quoi qu'il arrive, que le code soit court ou long. */
+  padding: 0 0 16px;
   border-radius: inherit;
   /*  `surface` ET PAS `page` : en thème clair, `--wm-fond-page` vaut
       #eecfb5 — plus SOMBRE que la carte, pas plus clair. */
@@ -211,7 +218,21 @@
 
 #modernbb .content dl.codebox:not(.spoiler):not(.hidecode) code {
   display: block;
-  padding: 22px 16px 14px;
+  /*  ── LA MARGE NÉGATIVE DE MODERNBB, EN `!important` (22 déc.) ───
+
+      « le bloc est collé à la dernière ligne ». Relevé sur t1001,
+      connecté : le code d'un message posté porte `class="hljs sql"`
+      (highlight.js), et la feuille de ModernBB pose
+      `code.hljs { margin: -6px 0 -18px !important }`. Ces 18 px
+      négatifs avalaient toute la marge du bas : 1 px d'air entre la
+      dernière ligne et le bord. Un `!important` ne se bat qu'avec un
+      autre. Avec : 21 px, code court ou long.
+
+      La prévisualisation du 9 décembre ne montrait pas `hljs` : le
+      banc ne pouvait pas le voir. Il porte maintenant la classe et la
+      règle de ModernBB. */
+  margin: 0 !important;
+  padding: 22px 16px 0;
   color: var(--wm-texte-corps, #4e3b30);
   /*  EN DUR, ET C'EST VOULU : la charte n'a pas de jeton de police
       mono — elle n'en avait jamais eu l'usage avant ce bloc. */
@@ -336,12 +357,18 @@
   outline-offset: 2px;
 }
 
-/*  ── « MASQUER » QUAND C'EST OUVERT, SI ON PEUT LE SAVOIR ────────
+/*  ── « MASQUER » QUAND C'EST OUVERT ─────────────────────────────
 
-    Le pli est fait par le script de Forumactif, qui bascule un
-    `display` en style en ligne, sur le `dd` ou sur `.spoiler_content`
-    — les deux sont visés. Si aucun ne correspond, la ligne continue
-    de dire « Afficher » et rien d'autre ne casse. */
+    RELEVÉ SUR t1001 LE 22 DÉCEMBRE, connecté, en cliquant : fermé,
+    `.spoiler_content` porte `hidden="until-found"` ; ouvert, l'attribut
+    disparaît (et une classe `hidden` arrive, à contresens — on ne s'y
+    fie pas). C'est donc l'ABSENCE de l'attribut qui dit « ouvert ».
+
+    Les deux règles d'avant (un `display: block` en style en ligne)
+    restent : c'était la supposition du 9 décembre, et elles ne
+    coûtent rien si une autre version du script revient à ça. */
+#modernbb .content dl.codebox.spoiler:has(.spoiler_content:not([hidden]))
+  > dt.spoiler_title::after,
 #modernbb .content dl.codebox.spoiler:has(> dd[style*="block"])
   > dt.spoiler_title::after,
 #modernbb .content dl.codebox.spoiler:has(.spoiler_content[style*="block"])
