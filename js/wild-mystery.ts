@@ -174,6 +174,11 @@ import {
   rendreLesSprites,
 } from "../src/adaptateurs/navigateur/module-combat.ts";
 import { poserLaPaginationDuBas } from "../src/adaptateurs/navigateur/module-pagination.ts";
+import {
+  aDesCampsAMarquer,
+  marquerLesCamps,
+} from "../src/adaptateurs/navigateur/dex-du-sujet.ts";
+import { dexDuJoueur } from "../src/adaptateurs/navigateur/dex-du-joueur.ts";
 import { type CarteDeCouverture, Sprites } from "../src/navigateur/sprites.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
@@ -1650,6 +1655,14 @@ async function rendreLesSpritesDesCartes(): Promise<void> {
   });
 }
 
+/** La Poké Ball devant les Pokémon d'en face que le lecteur a déjà
+ *  croisés ou pris. Aucun appel sans carte de combat dans la page. */
+async function marquerLeDexDuSujet(): Promise<void> {
+  if (!aDesCampsAMarquer(document)) return;
+  const dex = await dexDuJoueur({ acces: await configSupabase() });
+  if (dex !== null) marquerLesCamps(document, dex);
+}
+
 async function poserLeJeuDuProfil(): Promise<void> {
   if (RACINE === null) return;
   //  PAS DE SECTION, PAS D'APPEL : ce module tourne sur toutes les
@@ -1902,6 +1915,7 @@ desQueLeCorpsEstLa(() => {
   //  passage. Il ne demande qu'un fichier et ne touche rien d'autre,
   //  donc il part tôt et sans rien attendre.
   rendreLesSpritesDesCartes().catch(() => {});
+  marquerLeDexDuSujet().catch(() => {});
   //  LA JAUGE DE PV EST SYNCHRONE ET NE DEMANDE RIEN AU RÉSEAU : elle
   //  lit le chiffre écrit dans la carte. Elle est donc à part du
   //  rendu des sprites, qui attend la carte de couverture — et elle

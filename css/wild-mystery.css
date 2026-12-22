@@ -12561,6 +12561,93 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   white-space: nowrap;
 }
 
+#modernbb .wm-combat__nom:has(> .wm-combat__dex) {
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-combat__nom-texte {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-combat__dex {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  cursor: help;
+}
+
+#modernbb .wm-combat__dex-balle {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#modernbb .wm-combat__dex-haut {
+  fill: #d8342c;
+}
+
+#modernbb .wm-combat__dex-bas,
+#modernbb .wm-combat__dex-bouton {
+  fill: #ffffff;
+}
+
+#modernbb .wm-combat__dex-trait,
+#modernbb .wm-combat__dex-tour,
+#modernbb .wm-combat__dex-bouton {
+  stroke: #1f1712;
+  stroke-width: 1.4;
+}
+
+#modernbb .wm-combat__dex-trait,
+#modernbb .wm-combat__dex-tour {
+  fill: none;
+}
+
+#modernbb .wm-combat__dex[data-wm-dex="croise"] .wm-combat__dex-balle {
+  filter: grayscale(1);
+}
+
+#modernbb .wm-combat__dex-mot {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#modernbb .wm-combat__dex:hover .wm-combat__dex-mot {
+  z-index: 4;
+  top: calc(100% + var(--wm-espace-6, 6px));
+  left: calc(-1 * var(--wm-espace-6, 6px));
+  overflow: visible;
+  width: auto;
+  height: auto;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-encre, #2e2018);
+  box-shadow: 0 4px 12px rgb(46 32 24 / 22%);
+  clip-path: none;
+  color: var(--wm-fond-surface, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.3;
+}
+
+#modernbb .wm-combat__camp:has(.wm-combat__dex:hover) .wm-infobulle {
+  opacity: 0;
+  visibility: hidden;
+}
+
 #modernbb .wm-combat__niveau {
   margin: calc(-1 * var(--wm-espace-4, 4px)) 0 0;
   color: var(--wm-texte-pale, #69564c);

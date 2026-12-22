@@ -2784,6 +2784,13 @@ async function monterAvecScript(
     //  demanderait une fois par message ferait vingt-cinq requêtes sur
     //  une vraie page de sujet.
     equipes,
+    //  ── LE POKÉDEX DE QUI LIT ───────────────────────────────────
+    //
+    //  Les lignes de `carnet_de_la_session`, ou `null` pour un
+    //  lecteur sans laissez-passer. Avec elles, le harnais pose le
+    //  laissez-passer et sert le profil du forum : les trois choses
+    //  que `dex-du-joueur.ts` demande, dans son ordre.
+    dex = null,
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: largeur, height: 900 } });
@@ -2838,6 +2845,19 @@ async function monterAvecScript(
       return route.fulfill({
         contentType: "application/json",
         body: JSON.stringify(equipes?.carte ?? null),
+      });
+    }
+    if (chemin.endsWith("/rpc/carnet_de_la_session") && dex !== null) {
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ pokedex: dex }),
+      });
+    }
+    if (chemin === "/profile" && dex !== null) {
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: '<script>_userdata["session_logged_in"] = 1;' +
+          '_userdata["user_id"] = 4;</script>',
       });
     }
     if (chemin.endsWith("/rpc/mon_sujet")) {
@@ -2903,7 +2923,7 @@ async function monterAvecScript(
   //  sort avant tout réseau — c'est voulu, et c'est aussi ce qui fait
   //  qu'un harnais qui l'oublierait mesurerait une page sans
   //  récapitulatif en croyant mesurer un récapitulatif.
-  if (recap !== null) {
+  if (recap !== null || dex !== null) {
     await q.evaluate(() =>
       localStorage.setItem(
         "wm.carnet.laissez",
@@ -4341,7 +4361,124 @@ dire(
     posee.sauvage.tailleNiveau < posee.sauvage.tailleChiffre,
   `niveau ${posee.sauvage?.tailleNiveau}px`,
 );
+const sansBalle = await avecCarte.evaluate(() =>
+  document.querySelectorAll(".wm-combat__dex").length
+);
+dire(
+  "SANS CARNET, AUCUNE POKÉ BALL — ni « vu » ni « jamais vu »",
+  sansBalle === 0,
+  String(sansBalle),
+);
 await avecCarte.close();
+
+//  ══════════════════════════════════════════════════════════════════
+//  LA POKÉ BALL DEVANT LE NOM
+//
+//  « Rajoute un signe quand on a déjà rencontré ou déjà capturé un
+//  pokémon dans un sujet » (22 décembre). Ponyta est le sauvage de la
+//  carte d'octobre, Salamèche le Pokémon du joueur. Trois carnets :
+//  Ponyta pris, Ponyta seulement croisé, Ponyta inconnu. Salamèche est
+//  pris dans les trois, et ne doit JAMAIS porter de balle.
+//  ══════════════════════════════════════════════════════════════════
+console.log("\n── LA POKÉ BALL DEVANT LE NOM ─────────────────────────");
+const LE = "2026-12-01T10:00:00Z";
+const SALAMECHE = { especeId: 4, croiseLe: LE, attrapeLe: LE, fois: 1 };
+const balles = {};
+for (
+  const [cas, dex] of [
+    ["pris", [SALAMECHE, { especeId: 77, croiseLe: LE, attrapeLe: LE, fois: 2 }]],
+    ["croise", [SALAMECHE, { especeId: 77, croiseLe: LE, attrapeLe: null, fois: 1 }]],
+    ["inconnu", [SALAMECHE]],
+  ]
+) {
+  const q = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+    carte: true,
+    dex,
+  });
+  await q.waitForFunction(
+    (attendu) => document.querySelectorAll(".wm-combat__dex").length === attendu,
+    cas === "inconnu" ? 0 : 1,
+    { timeout: 3000 },
+  ).catch(() => {});
+  balles[cas] = await q.evaluate(() => {
+    const lire = (camp) => {
+      const b = document.querySelector(`.wm-combat__camp--${camp} .wm-combat__dex`);
+      if (b === null) return null;
+      const r = b.getBoundingClientRect();
+      const nom = b.closest(".wm-combat__nom");
+      return {
+        etat: b.dataset.wmDex,
+        mot: b.textContent.trim(),
+        texteDuNom: nom?.querySelector(".wm-combat__nom-texte")?.textContent.trim(),
+        premier: nom?.firstElementChild === b,
+        filtre: getComputedStyle(b.querySelector(".wm-combat__dex-balle")).filter,
+        haut: getComputedStyle(b.querySelector(".wm-combat__dex-haut")).fill,
+        largeur: Math.round(r.width),
+      };
+    };
+    return { sauvage: lire("sauvage"), mien: lire("mien") };
+  });
+  if (cas !== "inconnu") {
+    await q.hover(".wm-combat__camp--sauvage .wm-combat__dex");
+    await q.waitForTimeout(200);
+    balles[cas].survol = await q.evaluate(() => {
+      const mot = document.querySelector(".wm-combat__camp--sauvage .wm-combat__dex-mot");
+      const r = mot.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const bulle = document.querySelector(".wm-combat__camp--sauvage .wm-infobulle");
+      return {
+        texte: mot.textContent.trim(),
+        largeur: Math.round(r.width),
+        dessus: mot.contains(document.elementFromPoint(x, y)),
+        statsCachees: bulle === null || getComputedStyle(bulle).visibility === "hidden",
+      };
+    });
+  }
+  if (cas !== "inconnu" && Deno.args.includes("--photo")) {
+    const camp = await q.$(".wm-combat__duel");
+    for (const theme of ["clair", "sombre"]) {
+      await q.evaluate(
+        (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+        theme,
+      );
+      await camp?.screenshot({ path: `${R}apercu-dex-${cas}-${theme}.png` });
+    }
+  }
+  await q.close();
+}
+dire(
+  "UN SAUVAGE PRIS PORTE UNE POKÉ BALL EN COULEUR, devant son nom",
+  balles.pris.sauvage?.etat === "attrape" && balles.pris.sauvage.premier &&
+    balles.pris.sauvage.filtre === "none" && balles.pris.sauvage.haut === "rgb(216, 52, 44)" &&
+    balles.pris.sauvage.largeur > 8 && balles.pris.sauvage.mot === "Déjà capturé" &&
+    balles.pris.sauvage.texteDuNom === "Ponyta",
+  JSON.stringify(balles.pris.sauvage),
+);
+dire(
+  "UN SAUVAGE SEULEMENT CROISÉ PORTE LA MÊME BALLE, EN NOIR ET BLANC",
+  balles.croise.sauvage?.etat === "croise" && balles.croise.sauvage.filtre === "grayscale(1)" &&
+    balles.croise.sauvage.mot === "Déjà rencontré",
+  JSON.stringify(balles.croise.sauvage),
+);
+for (const [cas, mot] of [["pris", "Déjà capturé"], ["croise", "Déjà rencontré"]]) {
+  const v = balles[cas].survol;
+  dire(
+    `AU SURVOL DE LA BALLE, « ${mot} » S'AFFICHE, en entier et par-dessus le reste`,
+    v?.texte === mot && v.largeur > 40 && v.dessus && v.statsCachees,
+    JSON.stringify(v),
+  );
+}
+dire(
+  "UN SAUVAGE INCONNU N'EN PORTE AUCUNE",
+  balles.inconnu.sauvage === null,
+  JSON.stringify(balles.inconnu),
+);
+dire(
+  "LE POKÉMON DU JOUEUR N'EN PORTE JAMAIS, même pris",
+  balles.pris.mien === null && balles.croise.mien === null && balles.inconnu.mien === null,
+  JSON.stringify([balles.pris.mien, balles.croise.mien, balles.inconnu.mien]),
+);
 
 await p.close();
 //  ══════════════════════════════════════════════════════════════════

@@ -4112,6 +4112,102 @@
   white-space: nowrap;
 }
 
+/*  ── LA POKÉ BALL DEVANT LE NOM ─────────────────────────────────
+
+    « Une pokéball en couleur ou en noir et blanc » : en couleur quand
+    l'espèce est dans le Pokédex de qui lit, en noir et blanc quand il
+    l'a seulement croisée. Les couleurs sont celles de la balle, pas du
+    thème : elle reste rouge et blanche en sombre comme en clair. */
+#modernbb .wm-combat__nom:has(> .wm-combat__dex) {
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-combat__nom-texte {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-combat__dex {
+  position: relative;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  cursor: help;
+}
+
+#modernbb .wm-combat__dex-balle {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#modernbb .wm-combat__dex-haut {
+  fill: #d8342c;
+}
+
+#modernbb .wm-combat__dex-bas,
+#modernbb .wm-combat__dex-bouton {
+  fill: #ffffff;
+}
+
+#modernbb .wm-combat__dex-trait,
+#modernbb .wm-combat__dex-tour,
+#modernbb .wm-combat__dex-bouton {
+  stroke: #1f1712;
+  stroke-width: 1.4;
+}
+
+#modernbb .wm-combat__dex-trait,
+#modernbb .wm-combat__dex-tour {
+  fill: none;
+}
+
+#modernbb .wm-combat__dex[data-wm-dex="croise"] .wm-combat__dex-balle {
+  filter: grayscale(1);
+}
+
+#modernbb .wm-combat__dex-mot {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*  AU SURVOL, LE MOT SORT : « Déjà capturé » ou « Déjà rencontré »,
+    sous la balle. La bulle des statistiques de la case se retire
+    pendant ce temps, sinon les deux s'ouvrent ensemble. */
+#modernbb .wm-combat__dex:hover .wm-combat__dex-mot {
+  z-index: 4;
+  top: calc(100% + var(--wm-espace-6, 6px));
+  left: calc(-1 * var(--wm-espace-6, 6px));
+  overflow: visible;
+  width: auto;
+  height: auto;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-encre, #2e2018);
+  box-shadow: 0 4px 12px rgb(46 32 24 / 22%);
+  clip-path: none;
+  color: var(--wm-fond-surface, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.3;
+}
+
+#modernbb .wm-combat__camp:has(.wm-combat__dex:hover) .wm-infobulle {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /*  LE NIVEAU EST UN SOUS-TITRE, donc petit, pâle et serré sous le
     nom : la rangée de la grille lui donnait autant d'air qu'au reste,
     et il flottait comme une information à part. */
@@ -5468,7 +5564,6 @@
 /*  LA DESCRIPTION OUVERTE PREND TOUTE LA LARGEUR, sous les deux
     colonnes : la serrer dans la première en ferait une colonne de
     quarante caractères. */
-
 
 #modernbb .wm-lieu__faits {
   display: flex;
