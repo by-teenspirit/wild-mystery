@@ -5,6 +5,9 @@
 //
 //  COUVRE : src/adaptateurs/navigateur/module-sprites-nets.ts
 //           (la règle pure est dans src/navigateur/sprite-net.test.ts)
+//           src/adaptateurs/navigateur/module-style-des-sprites.ts
+//           (la règle pure est dans src/navigateur/style-des-sprites.test.ts)
+//           et le choix du style dans le panneau de confort
 //
 //  « tu peux regarder les sprites pour améliorer leur affichage partout
 //  sur le forum et qu'ils ne soient pas pixellisés ? » puis « ultra
@@ -196,6 +199,240 @@ for (const densite of [2, 1]) {
     "ET ELLE EST RÉGLÉE QUAND ELLE APPARAÎT",
     vu.plie.echelle !== null && juste("plie"),
     `${vu.plie.echelle} · ${vu.plie.dessin.join("×")}`,
+  );
+  await ctx.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  LE STYLE CHOISI PAR LE JOUEUR, sur toute la page
+//
+//  « j'aimerai laisser la possibilité aux joueurs de choisir la version
+//  des sprites qu'ils veulent afficher (et d'avoir un aperçu avec un
+//  pokémon), pour tout le forum » — 22 décembre.
+// ════════════════════════════════════════════════════════════════════
+
+const entree2 = join(dossier, "entree-style.ts");
+writeFileSync(
+  entree2,
+  [
+    `import { poserLesSpritesNets } from "${R}src/adaptateurs/navigateur/module-sprites-nets.ts";`,
+    `import { poserLeStyleDesSprites } from "${R}src/adaptateurs/navigateur/module-style-des-sprites.ts";`,
+    `import { poserLAccessibilite } from "${R}src/adaptateurs/navigateur/module-confort.ts";`,
+    `import { racineDesDonnees, adresseDuScript } from "${R}src/adaptateurs/navigateur/catalogue.ts";`,
+    `import { Preferences } from "${R}src/navigateur/preferences.ts";`,
+    `import { StockageLocal } from "${R}src/adaptateurs/navigateur/stockage.ts";`,
+    `const prefs = new Preferences(new StockageLocal());`,
+    `poserLAccessibilite(document, prefs);`,
+    `poserLesSpritesNets(document);`,
+    `poserLeStyleDesSprites(document, prefs, racineDesDonnees(adresseDuScript(document)));`,
+  ].join("\n"),
+);
+const sortie2 = join(dossier, "style.js");
+const fait2 = await new Deno.Command("deno", {
+  args: ["bundle", "--platform", "browser", "--format", "iife", "-o", sortie2, entree2],
+  cwd: R,
+}).output();
+if (!fait2.success) {
+  console.log(new TextDecoder().decode(fait2.stderr));
+  Deno.exit(1);
+}
+const STYLE = readFileSync(sortie2, "utf8");
+
+const CARTE = JSON.parse(readFileSync(R + "data/sprites-couverture.json", "utf8"));
+const BASE = CARTE.base;
+const fige = (style, n) => `${PAGES}assets/sprites-figes/${style}/${n}.png`;
+const fin = (a, n) => a.split("/").slice(-n).join("/");
+
+//  CE QUE LA PAGE MONTRE, écrit comme les modules l'écrivent : un figé
+//  du forum (pension, équipe), un gif d'Ultra-Soleil (une zone), un
+//  chromatique, un objet, un avatar.
+const PAGE2 = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+body{margin:0;padding:20px;font:14px system-ui}
+#modernbb > img{width:56px;height:56px;object-fit:scale-down}
+</style></head><body id="modernbb">
+<div class="wm-coin"></div>
+<img id="fige" src="${fige("forum", 133)}" alt="">
+<img id="anime" src="${BASE}/versions/generation-vii/ultra-sun-ultra-moon/25.gif" alt="">
+<img id="brillant" src="${fige("forum-chromatique", 133)}" alt="">
+<img id="objet" src="https://raw.githubusercontent.com/PokeAPI/sprites/x/sprites/items/potion.png" alt="">
+<img id="avatar" src="${PAGES}img/accueil/mascotte.png" alt="">
+<script src="${PAGES}js/wild-mystery.js"></script>
+<script>${STYLE}</script>
+</body></html>`;
+
+const PNG = readFileSync(R + "assets/sprites-figes/forum/25.png");
+
+for (const mouvement of ["normal", "réduit"]) {
+  console.log(`\n── le style des sprites, mouvement ${mouvement} ──`);
+  const ctx = await nav.newContext({
+    deviceScaleFactor: 2,
+    viewport: { width: 700, height: 600 },
+    reducedMotion: mouvement === "réduit" ? "reduce" : "no-preference",
+  });
+  const p = await ctx.newPage();
+  const cartes = [];
+  await p.route("**/*", (route) => {
+    const u = new URL(route.request().url());
+    if (u.href === `${PAGES}banc.html`) {
+      return route.fulfill({ body: PAGE2, contentType: "text/html" });
+    }
+    if (u.href === `${PAGES}js/wild-mystery.js`) {
+      return route.fulfill({ body: "", contentType: "text/javascript" });
+    }
+    if (u.pathname.endsWith("/data/sprites-couverture.json")) {
+      cartes.push(u.href);
+      return route.fulfill({
+        body: readFileSync(R + "data/sprites-couverture.json"),
+        contentType: "application/json",
+      });
+    }
+    if (u.href.startsWith(PAGES)) {
+      try {
+        return route.fulfill({
+          body: readFileSync(R + u.pathname.replace("/wild-mystery/", "")),
+          contentType: "image/png",
+        });
+      } catch {
+        return route.fulfill({ status: 404, body: "" });
+      }
+    }
+    //  PokeAPI : une image quelconque suffit, c'est l'ADRESSE qu'on mesure.
+    return route.fulfill({ body: PNG, contentType: "image/png" });
+  });
+  await p.goto(`${PAGES}banc.html`);
+  await p.waitForTimeout(200);
+
+  const src = () =>
+    p.evaluate(() =>
+      Object.fromEntries(
+        ["fige", "anime", "brillant", "objet", "avatar"].map((
+          id,
+        ) => [id, document.getElementById(id).getAttribute("src")]),
+      )
+    );
+  const attendre = (motif) =>
+    p.waitForFunction(
+      (m) => new RegExp(m).test(document.getElementById("fige").getAttribute("src")),
+      motif,
+      { timeout: 3000 },
+    ).catch(() => {});
+  const avant = await src();
+
+  dire(
+    "PAR DÉFAUT, LE STYLE DU FORUM, ET AUCUNE CARTE CHARGÉE",
+    cartes.length === 0,
+    `${cartes.length} requête(s)`,
+  );
+
+  const panneau = await p.evaluate(() => {
+    const radios = [...document.querySelectorAll('.wm-confort__styles [role="radio"]')];
+    return {
+      groupe: document.querySelector(".wm-confort__styles")?.getAttribute("role"),
+      radios: radios.map((
+        r,
+      ) => [r.dataset.wmStyle, r.getAttribute("aria-checked"), r.tabIndex]),
+      apercus: radios.map((r) => r.querySelector("img").getAttribute("src")),
+    };
+  });
+  dire(
+    "LE PANNEAU PROPOSE TROIS STYLES, en groupe radio, le forum coché",
+    panneau.groupe === "radiogroup" && panneau.radios.length === 3 &&
+      panneau.radios[0].join() === "forum,true,0" && panneau.radios[1][1] === "false",
+    JSON.stringify(panneau.radios),
+  );
+  const bouge = mouvement === "normal";
+  dire(
+    bouge
+      ? "CHAQUE STYLE A SON APERÇU ANIMÉ, du même Pokémon"
+      : "MOINS DE MOUVEMENT : les aperçus sont figés",
+    new Set(panneau.apercus).size === 3 &&
+      panneau.apercus.every((a) => /\/133\.(gif|png)$/.test(a)) &&
+      (bouge
+        ? panneau.apercus[0].endsWith("ultra-sun-ultra-moon/133.gif")
+        : panneau.apercus[0].endsWith("sprites-figes/forum/133.png")),
+    panneau.apercus.map((a) => fin(a, 2)).join(" · "),
+  );
+
+  await p.click(".wm-confort__bouton");
+  await p.click('[data-wm-style="retro"]');
+  await attendre("/retro/");
+  let apres = await src();
+  dire(
+    "UN CLIC SUR NOIR ET BLANC : le figé passe en Noir et Blanc",
+    apres.fige === fige("retro", 133),
+    fin(apres.fige, 2),
+  );
+  dire(
+    bouge
+      ? "L'ANIMÉ RESTE ANIMÉ, dans le nouveau style"
+      : "MOINS DE MOUVEMENT : l'animé devient figé",
+    bouge
+      ? apres.anime === `${BASE}/versions/generation-v/black-white/animated/25.gif`
+      : apres.anime === fige("retro", 25),
+    fin(apres.anime, 3),
+  );
+  dire(
+    "LE CHROMATIQUE, L'OBJET ET L'AVATAR NE BOUGENT PAS",
+    apres.brillant === avant.brillant && apres.objet === avant.objet &&
+      apres.avatar === avant.avatar,
+  );
+  dire("la carte n'est chargée qu'une fois", cartes.length === 1, `${cartes.length}`);
+  const apercus2 = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-confort__apercu")].map((i) => i.getAttribute("src"))
+  );
+  dire("LES APERÇUS GARDENT CHACUN LEUR STYLE", apercus2.join() === panneau.apercus.join());
+
+  //  UN MODULE REPEINT UNE IMAGE pendant que le style est choisi.
+  await p.evaluate((a) => {
+    document.getElementById("fige").setAttribute("src", a);
+  }, fige("forum", 359));
+  await attendre("/retro/359");
+  apres = await src();
+  dire(
+    "UNE IMAGE REPEINTE PAR UN MODULE SUIT LE STYLE",
+    apres.fige === fige("retro", 359),
+    fin(apres.fige, 2),
+  );
+
+  await p.focus('[data-wm-style="retro"]');
+  await p.keyboard.press("ArrowRight");
+  await attendre("/versions/");
+  const clavier = await p.evaluate(() => ({
+    choisi: document.querySelector('[role="radio"][aria-checked="true"]')?.dataset.wmStyle,
+    focus: document.activeElement?.dataset?.wmStyle,
+  }));
+  apres = await src();
+  const gba = CARTE.styles["gba-ds"].especes["359"].fige;
+  dire(
+    "AU CLAVIER, la flèche passe à Émeraude, et le focus suit",
+    clavier.choisi === "gba-ds" && clavier.focus === "gba-ds" &&
+      apres.fige === `${BASE}/${gba}`,
+    `${JSON.stringify(clavier)} · ${fin(apres.fige, 3)}`,
+  );
+
+  await p.click('[data-wm-style="forum"]');
+  await attendre("/forum/359");
+  apres = await src();
+  dire(
+    "RETOUR AU STYLE DU FORUM, sans recharger",
+    //  SOUS « MOINS DE MOUVEMENT », l'animé revient FIGÉ : la demande du
+    //  joueur vaut aussi pour le style du forum.
+    apres.fige === fige("forum", 359) &&
+      apres.anime === (bouge ? avant.anime : fige("forum", 25)),
+    fin(apres.fige, 2),
+  );
+
+  await p.click('[data-wm-style="retro"]');
+  await p.reload();
+  await attendre("/retro/");
+  apres = await src();
+  const coche = await p.evaluate(() =>
+    document.querySelector('[role="radio"][aria-checked="true"]')?.dataset.wmStyle
+  );
+  dire(
+    "LE CHOIX EST GARDÉ D'UNE PAGE À L'AUTRE",
+    apres.fige === fige("retro", 133) && coche === "retro",
+    `${coche} · ${fin(apres.fige, 2)}`,
   );
   await ctx.close();
 }

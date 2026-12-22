@@ -52,6 +52,10 @@ import {
   phraseDeCompteur,
 } from "../../navigateur/confort.ts";
 import type { Preferences } from "../../navigateur/preferences.ts";
+import type { StyleDeSprite } from "../../navigateur/sprites.ts";
+import { adresseDeLApercu, STYLES_PROPOSES } from "../../navigateur/style-des-sprites.ts";
+import { adresseDuScript, racineDesDonnees } from "./catalogue.ts";
+import { EVENEMENT_STYLE } from "./module-style-des-sprites.ts";
 
 function element(doc: Document, balise: string, classe: string, texte?: string): HTMLElement {
   const e = doc.createElement(balise);
@@ -234,6 +238,12 @@ export function poserLAccessibilite(
     panneau.appendChild(b);
   }
 
+  //  ── LE STYLE DES SPRITES (22 décembre) ─────────────────────────
+  //  Voir `blocDesSprites` plus bas. Sans adresse de dépôt (une page
+  //  de test sans nos scripts), pas d'aperçu possible : pas de bloc.
+  const depot = racineDesDonnees(adresseDuScript(doc))?.replace(/data\/$/, "") ?? null;
+  if (depot !== null) panneau.appendChild(blocDesSprites(doc, prefs, depot));
+
   const montrer = (ouvert: boolean): void => {
     panneau.hidden = !ouvert;
     bouton.setAttribute("aria-expanded", String(ouvert));
@@ -261,6 +271,96 @@ export function poserLAccessibilite(
   coin.appendChild(ancre);
   rafraichir(prefs.conforts());
   return panneau;
+}
+
+// ── le style des sprites ────────────────────────────────────────────
+
+/**
+ * Le choix du style des sprites, avec un aperçu du même Pokémon dans
+ * chaque style.
+ *
+ * « j'aimerai laisser la possibilité aux joueurs de choisir la version
+ * des sprites qu'ils veulent afficher (et d'avoir un aperçu avec un
+ * pokémon), pour tout le forum » — 22 décembre.
+ *
+ * DANS LE PANNEAU DE CONFORT, parce qu'il est sur toutes les pages : le
+ * coin d'outils du forum, la barre des annexes, le carnet. Un réglage
+ * qui vaut pour tout le forum se règle là où on le trouve partout.
+ *
+ * UN GROUPE DE BOUTONS RADIO, pas trois interrupteurs : un seul style à
+ * la fois. Les flèches changent de choix, comme dans tout groupe radio,
+ * et seul le choix courant est dans l'ordre de tabulation.
+ *
+ * LE CHOIX S'APPLIQUE TOUT DE SUITE : le réglage est rangé, puis
+ * `EVENEMENT_STYLE` part, et `module-style-des-sprites.ts` réécrit les
+ * sprites de la page sans la recharger.
+ */
+function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLElement {
+  const bloc = element(doc, "div", "wm-confort__sprites");
+  const titre = element(doc, "p", "wm-confort__titre", "Sprites");
+  titre.id = "wm-confort-sprites-titre";
+  const groupe = element(doc, "div", "wm-confort__styles");
+  groupe.setAttribute("role", "radiogroup");
+  groupe.setAttribute("aria-labelledby", titre.id);
+
+  //  L'APERÇU BOUGE SI LE JOUEUR N'A PAS DEMANDÉ MOINS DE MOUVEMENT —
+  //  la même règle que les sprites eux-mêmes.
+  const bouge = !(doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
+    false);
+
+  const choix: { style: StyleDeSprite; bouton: HTMLButtonElement }[] = [];
+  const marquer = (actif: StyleDeSprite): void => {
+    for (const c of choix) {
+      const oui = c.style === actif;
+      c.bouton.setAttribute("aria-checked", String(oui));
+      c.bouton.tabIndex = oui ? 0 : -1;
+      c.bouton.classList.toggle("wm-confort__style--choisi", oui);
+    }
+  };
+  const choisir = (style: StyleDeSprite, focus: boolean): void => {
+    prefs.poserStyleDeSprite(style);
+    marquer(style);
+    if (focus) choix.find((c) => c.style === style)?.bouton.focus();
+    doc.dispatchEvent(new CustomEvent(EVENEMENT_STYLE, { detail: style }));
+  };
+
+  for (const { style, nom, detail } of STYLES_PROPOSES) {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "wm-confort__style";
+    b.setAttribute("role", "radio");
+    b.dataset.wmStyle = style;
+    const img = doc.createElement("img");
+    img.className = "wm-confort__apercu";
+    img.src = adresseDeLApercu(style, bouge, depot);
+    //  L'IMAGE EST DÉCORATIVE : le nom du style dit tout. Et elle montre
+    //  SON style, jamais celui du joueur — la réécriture ne la touche pas.
+    img.alt = "";
+    img.dataset.wmSpriteFixe = "";
+    b.append(
+      img,
+      element(doc, "span", "wm-confort__style-nom", nom),
+      element(doc, "span", "wm-confort__style-detail", detail),
+    );
+    b.addEventListener("click", () => choisir(style, false));
+    b.addEventListener("keydown", (e) => {
+      const k = (e as KeyboardEvent).key;
+      const pas = k === "ArrowRight" || k === "ArrowDown"
+        ? 1
+        : k === "ArrowLeft" || k === "ArrowUp"
+        ? -1
+        : 0;
+      if (pas === 0) return;
+      e.preventDefault();
+      const i = choix.findIndex((c) => c.style === style);
+      choisir(choix[(i + pas + choix.length) % choix.length].style, true);
+    });
+    choix.push({ style, bouton: b });
+    groupe.appendChild(b);
+  }
+  marquer(prefs.styleDeSprite());
+  bloc.append(titre, groupe);
+  return bloc;
 }
 
 // ── l'encart de notifications ───────────────────────────────────────

@@ -135,6 +135,7 @@ outils/garde-marqueurs.py
 outils/garde-migrations-essais.py
 outils/garde-migrations.py
 outils/garde-pagination.py
+outils/garde-redefinitions.py
 outils/garde-sprites.py
 outils/genres.py
 outils/groupes.mjs
@@ -321,6 +322,7 @@ src/adaptateurs/navigateur/module-reveil.ts
 src/adaptateurs/navigateur/module-revente.ts
 src/adaptateurs/navigateur/module-signalement.ts
 src/adaptateurs/navigateur/module-sprites-nets.ts
+src/adaptateurs/navigateur/module-style-des-sprites.ts
 src/adaptateurs/navigateur/module-switcheroo.ts
 src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
@@ -606,6 +608,8 @@ src/navigateur/sprite-net.test.ts
 src/navigateur/sprite-net.ts
 src/navigateur/sprites.test.ts
 src/navigateur/sprites.ts
+src/navigateur/style-des-sprites.test.ts
+src/navigateur/style-des-sprites.ts
 src/navigateur/sujets.test.ts
 src/navigateur/sujets.ts
 src/navigateur/surnom.test.ts

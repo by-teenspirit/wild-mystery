@@ -45,6 +45,7 @@ import {
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
+import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { adresseDuScript, racineDesDonnees } from "../src/adaptateurs/navigateur/catalogue.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
@@ -95,6 +96,15 @@ poserLAccessibilite(document, prefs);
 //  Chaque sprite de la page s'affiche à une échelle nette : voir
 //  `module-sprites-nets.ts`.
 poserLesSpritesNets(document);
+
+//  ── LE STYLE DES SPRITES CHOISI PAR LE JOUEUR (22 décembre) ────────
+//  Ne charge rien tant qu'on garde le style du forum : voir
+//  `module-style-des-sprites.ts`.
+poserLeStyleDesSprites(
+  document,
+  new Preferences(new StockageLocal()),
+  racineDesDonnees(adresseDuScript(document)),
+);
 
 //  ── LES INFOBULLES DES ÉQUIPES ──────────────────────────────────────
 //
