@@ -32614,6 +32614,146 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   color: var(--wm-texte-doux, #6e5749);
 }
 
+#modernbb .content .wm-eclosion {
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 10px;
+  padding: 22px 18px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+#modernbb .content .wm-eclosion__sprite {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+#modernbb .content .wm-eclosion__nom {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chapo, 21px);
+  line-height: var(--wm-interligne-titre, 1.1);
+  color: var(--wm-encre, #2e2018);
+  margin: 4px 0 10px;
+}
+
+#modernbb .content .wm-eclosion__traits {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+#modernbb .content .wm-eclosion__trait {
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .content .wm-eclosion--chroma {
+  background: linear-gradient(160deg, #2b4a5c 0%, #26546a 58%, #2f6475 100%);
+  border-color: #1d3d4d;
+  position: relative;
+  overflow: hidden;
+}
+
+#modernbb .content .wm-eclosion--chroma::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 74% 72%, rgba(255, 255, 255, 0.12), transparent 42%);
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__mot,
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__sprite,
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__nom,
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__traits {
+  position: relative;
+  z-index: 1;
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__mot {
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  line-height: var(--wm-interligne-surtitre, 1.4);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfe6f0;
+  margin: 0 0 6px;
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__nom {
+  color: #fff;
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__sprite {
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__trait {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #eaf5fa;
+}
+
+#modernbb .content .wm-pension__oeufs {
+  margin-top: 14px;
+}
+
+#modernbb .content .wm-pension__liste-oeufs {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modernbb .content .wm-pension__oeuf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--wm-fond-terre, #f8eae1);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .content .wm-pension__oeuf-image {
+  width: 36px;
+  height: 36px;
+  object-fit: scale-down;
+  flex: none;
+}
+
+#modernbb .content .wm-pension__oeuf-nom {
+  font-size: var(--wm-taille-titre-carte, 16px);
+  line-height: var(--wm-interligne-carte, 1.25);
+  color: var(--wm-encre, #2e2018);
+  min-width: 0;
+}
+
+#modernbb .content .wm-pension__oeuf .wm-pension__bouton,
+#modernbb .content .wm-pension__oeuf-attente {
+  margin-left: auto;
+}
+
+#modernbb .content .wm-pension__oeuf-attente {
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+  color: var(--wm-accent-terre, #8b4725);
+  white-space: nowrap;
+}
+
 
 #modernbb .wm-fdl {
   display: flex;

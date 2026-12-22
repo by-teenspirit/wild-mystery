@@ -4749,6 +4749,7 @@ ${MOT_DE_CLOTURE}`;
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
+  var CIBLE_OEUFS = "[data-wm-pension-oeufs]";
   function pourquoiPasLui(code) {
     if (code === "EN_COMBAT") return "il est au combat";
     if (code === "DEJA_EN_PENSION") return "il est d\xE9j\xE0 en pension";
@@ -4973,6 +4974,67 @@ ${MOT_DE_CLOTURE}`;
     }
     cible.append(el5(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
   }
+  function poserLesOeufs(doc, oeufs, joursAvantLaProchaine, decor, nomDeZone, connecte) {
+    const propre = doc.querySelector(CIBLE_OEUFS);
+    const souche = propre ?? doc.querySelector(CIBLE_REPRENDRE);
+    if (souche === null) return;
+    let cible = propre ?? souche.querySelector(".wm-pension__oeufs");
+    if (cible === null) {
+      cible = doc.createElement("div");
+      souche.append(cible);
+    }
+    cible.textContent = "";
+    cible.className = "wm-pension__oeufs";
+    if (!connecte) {
+      cible.append(el5(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour faire \xE9clore un \u0153uf."));
+      return;
+    }
+    if (oeufs.length === 0) {
+      cible.append(el5(doc, "p", "wm-pension__mot", "Tu n'as aucun \u0153uf \xE0 faire \xE9clore."));
+      return;
+    }
+    cible.append(el5(doc, "p", "wm-pension__surtitre", "Tes \u0153ufs"));
+    const peut = joursAvantLaProchaine <= 0;
+    const liste = el5(doc, "ul", "wm-pension__liste-oeufs");
+    for (const o of oeufs) {
+      const li = el5(doc, "li", "wm-pension__oeuf");
+      if (decor.spriteDOeuf !== null && decor.spriteDOeuf !== void 0) {
+        const image = doc.createElement("img");
+        image.className = "wm-pension__oeuf-image";
+        image.src = decor.spriteDOeuf;
+        image.alt = "";
+        image.width = 36;
+        image.height = 36;
+        li.append(image);
+      }
+      li.append(el5(doc, "b", "wm-pension__oeuf-nom", nomDUnOeuf(o, nomDeZone)));
+      if (peut) {
+        const lien = doc.createElement("a");
+        lien.className = "wm-pension__bouton";
+        lien.href = decor.adresseDeReponse + fragmentDeLaDemande({
+          eclore: o.id
+        });
+        lien.textContent = "Faire \xE9clore";
+        lien.dataset.wmOeuf = o.id;
+        li.append(lien);
+      } else {
+        li.append(el5(doc, "span", "wm-pension__oeuf-attente", joursAvantLaProchaine === 1 ? "Encore un jour" : `Encore ${joursAvantLaProchaine} jours`));
+      }
+      liste.append(li);
+    }
+    cible.append(liste);
+    if (!peut) {
+      cible.append(el5(doc, "p", "wm-pension__mot", "Un \u0153uf par semaine : le prochain attendra la fin du d\xE9lai."));
+    }
+  }
+  function nomDUnOeuf(o, nomDeZone) {
+    if (o.origine === "sauvage" && o.zoneId !== null) {
+      const zone = nomDeZone(o.zoneId);
+      return zone === null ? "Un \u0153uf trouv\xE9 en zone sauvage" : `Un \u0153uf de ${zone}`;
+    }
+    if (o.origine === "elevage") return "Un \u0153uf d'\xE9levage";
+    return "Un \u0153uf myst\xE8re";
+  }
 
   // js/harnais-sommaire.ts
   var g = globalThis;
@@ -5033,6 +5095,35 @@ ${MOT_DE_CLOTURE}`;
     const nom = (id) => noms[id] ?? null;
     poserLaPlancheDeDepot(document, ma, decor, nom, connecte);
     poserLaReprise(document, ma, connecte);
+  };
+  g.wmPoserLesOeufs = (img, jours = 0) => {
+    poserLesOeufs(document, [
+      {
+        id: "a1",
+        origine: "sauvage",
+        zoneId: 32,
+        mereEspeceId: null
+      },
+      {
+        id: "a2",
+        origine: "elevage",
+        zoneId: null,
+        mereEspeceId: 3
+      },
+      {
+        id: "a3",
+        origine: "mystere",
+        zoneId: null,
+        mereEspeceId: null
+      }
+    ], jours, {
+      adresseDeReponse: "/post?t=1028&mode=reply",
+      spriteDOeuf: img,
+      //  La liste des œufs ne s'en sert pas, mais le décor est partagé
+      //  avec la planche : on le fournit entier plutôt que d'élargir le
+      //  type pour un seul appel.
+      spriteDEspece: () => null
+    }, (zoneId) => zoneId === 32 ? "la Plage de Grain de Sel" : null, true);
   };
   g.wmDessinerLesDepots = () => dessinerLesDepots(dependancesDePension());
   g.wmDessinerLesReprises = () => dessinerLesReprises(dependancesDePension());

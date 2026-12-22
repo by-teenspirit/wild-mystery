@@ -327,54 +327,82 @@ export function redigerLaPension(
     }
 
     case "eclosion": {
-      /*  ── CE QUE LA JOUEUSE VEUT SAVOIR, DANS CET ORDRE ────────────
+      /*  ── LA SCÈNE DE L'ÉCLOSION (22 décembre 2026) ────────────────
 
-          Qui est né, à quoi il ressemble, et où le trouver. Le reste —
-          l'œuf, la zone, le message d'origine — est derrière elle.
+          Callista a choisi le traitement D sur quatre : le Pokémon au
+          centre, en grand, et un fond qui change quand il est
+          chromatique.
 
-          LE NIVEAU N'EST PAS ÉCRIT : il est toujours 1, et la ligne
-          au-dessus porte sa pastille. Le défaut du 18 décembre, deux
-          fois réparé, ne revient pas par cette porte-ci.  */
-      /*  LE NOM EST SUR LA LIGNE, PAS DANS LE TITRE. Le répéter
-          mettait « Bulbi (Bulbizarre) » deux fois à trois centimètres
-          d'écart — vu au rendu, pas deviné. Troisième fois que ce
-          défaut revient par une porte différente.
+          UN SEUL BLOC, DEUX PEAUX. Les quatre maquettes montraient la
+          scène chromatique à part ; les fondre évite deux mises en
+          page à tenir d'accord — et la joie d'un chromatique se dit
+          par la couleur, pas par une disposition différente.
 
-          LE PRONOM SUIT LA RÈGLE DU 16 DÉCEMBRE : « quand on n'a pas
-          le pronom, sinon on dit iel ».  */
-      const lui = c.sexe === "f" ? "Elle" : c.sexe === "m" ? "Il" : "Iel";
-      dedans.push(
-        `<p class="wm-combat__titre">${lui} sort de son œuf !</p>`,
+          LE SPRITE PASSE DE 36 À 96 px. C'est le seul moment du jeu où
+          on découvre une tête qu'on n'a pas choisie ; la ligne du
+          dépôt, elle, rappelle un Pokémon qu'on connaît déjà.
+
+          LES TRAITS DEVIENNENT DES PASTILLES. En prose, ils faisaient
+          quatre paragraphes pour douze mots. */
+      const chroma = c.chromatique === true;
+      const scene: string[] = [
+        `<div class="wm-eclosion${chroma ? " wm-eclosion--chroma" : ""}">`,
+      ];
+
+      /*  LE MOT « CHROMATIQUE » EN TOUTES LETTRES, au-dessus et en
+          premier. C'est la seule chose de ce message qui ne se
+          rattrape pas : qui ne sait pas qu'il en a eu un ne le
+          regardera jamais. La couleur seule ne suffit pas à le dire —
+          elle ne se voit que si on a déjà vu l'autre. */
+      if (chroma) {
+        scene.push('<p class="wm-eclosion__mot">Chromatique</p>');
+      }
+
+      if (racineDuDepot !== null && typeof c.especeId === "number") {
+        scene.push(
+          `<img class="wm-eclosion__sprite" src="${
+            echapper(sprite ?? "")
+          }" alt="" loading="lazy" width="96" height="96">`,
+        );
+      }
+
+      scene.push(
+        `<p class="wm-eclosion__nom">${nom === "" ? "Ton Pokémon" : echapper(nom)}</p>`,
       );
 
-      /*  LE CHROMATIQUE SE DIT, ET IL SE DIT EN PREMIER. C'est la seule
-          chose de ce message qui ne se rattrape pas : un joueur qui ne
-          sait pas qu'il en a eu un ne le regardera jamais. */
-      if (c.chromatique === true) {
-        dedans.push(
-          `<p class="wm-combat__recit"><b>${lui} est chromatique.</b></p>`,
-        );
+      /*  LES PASTILLES, DANS L'ORDRE OÙ ON LES REGARDE : ce qu'il est,
+          puis où il est. `place` vaut zéro pour la boîte — il n'y a
+          pas de position numérotée là-bas —, donc on ne l'écrit pas. */
+      const pastilles: string[] = ["Niv. 1"];
+      if (c.sexe === "f") pastilles.push("♀");
+      else if (c.sexe === "m") pastilles.push("♂");
+      if (typeof c.nature === "string" && c.nature !== "") {
+        pastilles.push(echapper(c.nature));
       }
-      if (c.nature !== undefined && c.nature !== null && c.nature !== "") {
-        dedans.push(
-          `<p class="wm-combat__recit">Nature ${echapper(c.nature)}.</p>`,
-        );
-      }
-
-      /*  OÙ IL EST ALLÉ : « il va soit dans la boîte, soit dans
-          l'équipe à la réception, en fonction de la place qu'il
-          reste ». La joueuse ne l'a pas choisi, donc on le lui dit —
-          c'est la leçon du 17 décembre, « si mon équipe était pleine,
-          alors il est allé dans quelle boîte ? ».  */
       if (c.ou === "equipe") {
-        dedans.push(
-          `<p class="wm-combat__recit">${lui} rejoint ton équipe${
-            typeof c.place === "number" ? `, en ${c.place}ᵉ position` : ""
-          }.</p>`,
+        pastilles.push(
+          typeof c.place === "number" && c.place > 0 ? `Équipe · ${c.place}ᵉ` : "Équipe",
         );
       } else if (c.ou === "boite") {
+        pastilles.push("Boîte");
+      }
+      scene.push(
+        '<p class="wm-eclosion__traits">' +
+          pastilles.map((x) => `<span class="wm-eclosion__trait">${x}</span>`).join("") +
+          "</p>",
+      );
+
+      scene.push("</div>");
+      dedans.push(scene.join(""));
+
+      /*  L'ÉQUIPE PLEINE SE DIT EN TOUTES LETTRES, hors de la scène :
+          « si mon équipe était pleine, alors il est allé dans quelle
+          boîte ? » — 17 décembre. Une pastille « Boîte » répond où, pas
+          pourquoi. */
+      if (c.ou === "boite") {
+        const lui = c.sexe === "f" ? "elle" : c.sexe === "m" ? "il" : "iel";
         dedans.push(
-          `<p class="wm-combat__recit">Ton équipe était pleine : ${lui.toLowerCase()} t'attend dans ta boîte.</p>`,
+          `<p class="wm-combat__recit">Ton équipe était pleine : ${lui} t'attend dans ta boîte.</p>`,
         );
       }
 
@@ -394,11 +422,19 @@ export function redigerLaPension(
   /*  LE TITRE DU MESSAGE RESTE AU-DESSUS, la ligne du Pokémon vient
       ensuite, et les récits dessous. Un seul encadré, celui de la
       ligne : le message lui-même ne porte plus de cadre.  */
+  /*  L'ÉCLOSION NE PASSE PAS PAR LA LIGNE. Les quatre autres gestes
+      montrent le Pokémon sur une ligne — sprite à gauche, nom et
+      pastille de niveau à droite. L'éclosion, elle, EST une image :
+      le nouveau-né au centre, en grand, sur un fond qui change s'il
+      est chromatique. L'envelopper dans la ligne mettrait deux fois
+      le même sprite à trois centimètres d'écart, et c'est exactement
+      le défaut qui est déjà revenu trois fois par trois portes. */
+  const corps = p.quoi === "eclosion"
+    ? dedans
+    : enLigne(sprite, nom, c.niveau, dedans);
   return joindre([
     ...annoncer("pension", PHRASES[p.quoi]),
-    enveloppe("pension", [
-      ...enLigne(sprite, nom, c.niveau, dedans),
-    ]),
+    enveloppe("pension", [...corps]),
   ]);
 }
 

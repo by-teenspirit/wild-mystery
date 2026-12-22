@@ -54,6 +54,7 @@ import { lireLesFossiles } from "../src/navigateur/fossiles.ts";
 import {
   poserLaPlancheDeDepot,
   poserLaReprise,
+  poserLesOeufs,
   poserLeTableau,
   reprisesDuLecteur,
 } from "../src/adaptateurs/navigateur/module-pension.ts";
@@ -225,6 +226,30 @@ g.wmPoserLaPlancheDePension = (brut: any, connecte: boolean): void => {
     attend un `<span class="wm-marqueur" hidden>` et pas un nœud de
     texte. Un harnais qui lui donnerait le marqueur en clair mesurerait
     un chemin que personne n'emprunte. */
+g.wmPoserLesOeufs = (img: string, jours = 0): void => {
+  //  DEUX ŒUFS ET DEUX ÉTATS : un prêt, un en attente. Un décor qui ne
+  //  montre qu'un seul cas ne dirait pas si l'autre tient.
+  poserLesOeufs(
+    document,
+    [
+      { id: "a1", origine: "sauvage", zoneId: 32, mereEspeceId: null },
+      { id: "a2", origine: "elevage", zoneId: null, mereEspeceId: 3 },
+      { id: "a3", origine: "mystere", zoneId: null, mereEspeceId: null },
+    ],
+    jours,
+    {
+      adresseDeReponse: "/post?t=1028&mode=reply",
+      spriteDOeuf: img,
+      //  La liste des œufs ne s'en sert pas, mais le décor est partagé
+      //  avec la planche : on le fournit entier plutôt que d'élargir le
+      //  type pour un seul appel.
+      spriteDEspece: () => null,
+    },
+    (zoneId) => (zoneId === 32 ? "la Plage de Grain de Sel" : null),
+    true,
+  );
+};
+
 g.wmDessinerLesDepots = (): number => dessinerLesDepots(dependancesDePension());
 
 /*  L'ENCART D'UN MESSAGE DE REPRISE : mêmes dépendances, même dessin,

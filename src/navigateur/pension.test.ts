@@ -15,6 +15,7 @@ import {
   compteurDuSejour,
   gainEnClair,
   ligneDePensionnaire,
+  lireMesOeufs,
   type Pensionnaire,
   pensionnairesDepuis,
   prochainEnClair,
@@ -241,4 +242,45 @@ Deno.test("LA BARRE NE CONTREDIT JAMAIS LA PHRASE D'À CÔTÉ", () => {
       `jour ${jours} : barre ${j.fait}/${j.sur} contre auPlafond=${l.auPlafond}`,
     );
   }
+});
+
+Deno.test("LES ŒUFS SE LISENT, ET CE QU'ON NE COMPREND PAS EST SAUTÉ", () => {
+  const lu = lireMesOeufs({
+    oeufs: [
+      { id: "a1", origine: "sauvage", zoneId: 304, mereEspeceId: null },
+      { id: "a2", origine: "elevage", zoneId: null, mereEspeceId: 3 },
+      //  SAUTÉS : un bouton qui ne marcherait pas, et une origine qu'on
+      //  ne sait pas honorer.
+      { id: "", origine: "sauvage", zoneId: 304 },
+      { id: "a4", origine: "venu-d-ailleurs" },
+      "pas un objet",
+    ],
+    joursAvantLaProchaine: 4,
+  });
+  assertEquals(lu.oeufs.map((o) => o.id), ["a1", "a2"]);
+  assertEquals(lu.oeufs[0].zoneId, 304);
+  assertEquals(lu.oeufs[1].mereEspeceId, 3);
+  assertEquals(lu.joursAvantLaProchaine, 4);
+});
+
+Deno.test("SANS LAISSEZ-PASSER, UNE LISTE VIDE PLUTÔT QU'UNE ERREUR", () => {
+  //  `mes_oeufs` rend `{oeufs: [], peutEclore: false}` à qui n'est pas
+  //  reconnu. C'est ce qu'un visiteur doit voir.
+  assertEquals(lireMesOeufs({ oeufs: [], peutEclore: false }).oeufs, []);
+  assertEquals(lireMesOeufs(null).oeufs, []);
+  assertEquals(lireMesOeufs("non").oeufs, []);
+});
+
+Deno.test("UN DÉLAI ILLISIBLE VAUT ZÉRO, PAS UN BOUTON ÉTEINT", () => {
+  /*  Mieux vaut un refus au journal qu'un bouton éteint à tort, qui
+      ferait croire à un délai qui n'existe pas.  */
+  assertEquals(lireMesOeufs({ oeufs: [] }).joursAvantLaProchaine, 0);
+  assertEquals(
+    lireMesOeufs({ oeufs: [], joursAvantLaProchaine: "quatre" }).joursAvantLaProchaine,
+    0,
+  );
+  assertEquals(
+    lireMesOeufs({ oeufs: [], joursAvantLaProchaine: -2 }).joursAvantLaProchaine,
+    0,
+  );
 });

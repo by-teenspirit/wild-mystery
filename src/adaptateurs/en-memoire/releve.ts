@@ -36,13 +36,6 @@ export class FauneEnMemoire implements Faune {
     return Promise.resolve(this.parents.get(especeId) ?? null);
   }
 
-  /** Les stades, à poser au besoin. Vide : « on ne sait pas ». */
-  readonly stades = new Map<number, number>();
-
-  stadeDe(especeId: number): Promise<number | null> {
-    return Promise.resolve(this.stades.get(especeId) ?? null);
-  }
-
   tableDe(_forumId: number, _condition: string): Promise<readonly EntreeDeTable[]> {
     return Promise.resolve([]);
   }

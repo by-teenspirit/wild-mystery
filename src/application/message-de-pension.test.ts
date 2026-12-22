@@ -302,7 +302,7 @@ Deno.test("UNE PENSION QUI S'OUVRE N'A PAS DE PENSIONNAIRE", () => {
   assertStringIncludes(m, "Ta pension est ouverte.");
 });
 
-Deno.test("L'ANNONCE D'UNE ÉCLOSION DIT QUI, COMMENT, ET OÙ", () => {
+Deno.test("LA SCÈNE DE L'ÉCLOSION MONTRE LE POKÉMON EN GRAND", () => {
   const m = redigerLaPension({
     messageId: 90011,
     sujetId: 1028,
@@ -313,38 +313,85 @@ Deno.test("L'ANNONCE D'UNE ÉCLOSION DIT QUI, COMMENT, ET OÙ", () => {
       pokemon: "Bulbi",
       espece: "Bulbizarre",
       especeId: 1,
-      niveau: 1,
-      chromatique: true,
+      chromatique: false,
       nature: "Jovial",
       ou: "equipe",
       place: 3,
       sexe: "f",
     },
-  });
+  }, DEPOT);
 
-  //  LE NOM EST SUR LA LIGNE, PAS DANS LE TITRE : le répéter le mettait
-  //  deux fois à trois centimètres d'écart. Le titre prend le pronom,
-  //  et « f » donne « Elle ».
-  assertStringIncludes(m, '<b class="wm-depot__nom">Bulbi (Bulbizarre)</b>');
-  assertStringIncludes(m, "Elle sort de son œuf !");
-  assertStringIncludes(m, "Elle est chromatique.");
+  assertStringIncludes(m, 'class="wm-eclosion"');
+  //  96 px, contre 36 sur la ligne d'un dépôt : c'est le seul moment du
+  //  jeu où on découvre une tête qu'on n'a pas choisie.
+  assertStringIncludes(m, 'width="96"');
+  assertStringIncludes(m, "Bulbi (Bulbizarre)");
+  //  LES QUATRE PASTILLES, DANS L'ORDRE : ce qu'il est, puis où il est.
+  assertStringIncludes(m, ">Niv. 1</span>");
+  assertStringIncludes(m, ">♀</span>");
+  assertStringIncludes(m, ">Jovial</span>");
+  assertStringIncludes(m, ">Équipe · 3ᵉ</span>");
+  /*  PAS DE LIGNE AU-DESSUS : la scène montre déjà le Pokémon. Le nom
+      écrit deux fois à trois centimètres d'écart était le défaut vu au
+      rendu le 22 décembre.  */
+  assertEquals(m.includes("wm-depot__liste"), false, m);
   assertEquals(m.split("Bulbi (Bulbizarre)").length - 1, 1, m);
-  //  LE CHROMATIQUE SE DIT, et en premier : c'est la seule chose de ce
-  //  message qui ne se rattrape pas.
-  assertEquals(
-    m.indexOf("chromatique") < m.indexOf("Nature Jovial"),
-    true,
-    m,
-  );
-  assertStringIncludes(m, "Nature Jovial.");
-  assertStringIncludes(m, "Elle rejoint ton équipe, en 3ᵉ position");
-  assertStringIncludes(m, "Un œuf par semaine");
-  //  LE NIVEAU N'EST PAS ÉCRIT DEUX FOIS : la pastille de la ligne le
-  //  porte déjà, et le défaut du 18 décembre ne revient pas par ici.
-  assertEquals(m.includes("niveau 1"), false, m);
+  //  ET RIEN DE LA PEAU SOMBRE : celui-ci n'est pas chromatique.
+  assertEquals(m.includes("wm-eclosion--chroma"), false);
+  assertEquals(m.includes("Chromatique"), false);
 });
 
-Deno.test("UNE ÉQUIPE PLEINE SE DIT, ELLE NE SE DEVINE PAS", () => {
+Deno.test("UN CHROMATIQUE CHANGE DE PEAU, ET LE DIT EN TOUTES LETTRES", () => {
+  /*  « le dernier » — le traitement D, choisi le 22 décembre.
+
+      LE MOT COMPTE AUTANT QUE LA COULEUR : une teinte ne se lit que
+      par comparaison, et qui n'a jamais vu l'autre version ne saura
+      pas qu'il vient d'avoir quelque chose de rare.  */
+  const m = redigerLaPension({
+    messageId: 90012,
+    sujetId: 1028,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    quoi: "eclosion",
+    charge: {
+      pokemon: null,
+      espece: "Salamèche",
+      especeId: 4,
+      chromatique: true,
+      nature: "Pressé",
+      ou: "boite",
+      sexe: "m",
+    },
+  }, DEPOT);
+
+  assertStringIncludes(m, "wm-eclosion--chroma");
+  assertStringIncludes(m, ">Chromatique</p>");
+  //  LE MOT VIENT AVANT LE SPRITE : on le lit d'abord.
+  assertEquals(m.indexOf("Chromatique") < m.indexOf("wm-eclosion__sprite"), true, m);
+  //  SANS SURNOM, L'ESPÈCE TIENT LA PLACE.
+  assertStringIncludes(m, ">Salamèche</p>");
+  assertStringIncludes(m, ">♂</span>");
+});
+
+Deno.test("UNE ÉCLOSION SANS NATURE NI SEXE RESTE LISIBLE", () => {
+  //  Les deux sont facultatifs : une annonce qui les perd doit dire
+  //  moins, pas dire faux.
+  const m = redigerLaPension({
+    messageId: 90014,
+    sujetId: 1028,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    quoi: "eclosion",
+    charge: { pokemon: "Pika", especeId: 25 },
+  });
+
+  assertStringIncludes(m, ">Pika</p>");
+  assertStringIncludes(m, ">Niv. 1</span>");
+  assertEquals(m.includes("♀") || m.includes("♂"), false);
+  assertStringIncludes(m, "Un œuf par semaine");
+});
+
+Deno.test("L'ÉQUIPE PLEINE SE DIT EN TOUTES LETTRES, PAS QU'EN PASTILLE", () => {
   /*  « si mon équipe était pleine, alors il est allé dans quelle
       boîte ? » — 17 décembre. La question ne doit pas se reposer.  */
   const m = redigerLaPension({
@@ -360,27 +407,13 @@ Deno.test("UNE ÉQUIPE PLEINE SE DIT, ELLE NE SE DEVINE PAS", () => {
   assertStringIncludes(m, "boîte");
   //  SANS SEXE, « IEL » — la règle du 16 décembre, et pas un « il »
   //  qui donnerait un genre qu'on n'a pas.
-  assertStringIncludes(m, "Iel sort de son œuf !");
   assertStringIncludes(m, "iel t'attend dans ta boîte");
-  //  SANS SURNOM, L'ESPÈCE TIENT LA LIGNE : pas de blanc.
-  assertStringIncludes(m, '<b class="wm-depot__nom">Salamèche</b>');
-});
+  /*  SANS SURNOM, L'ESPÈCE PORTE LA SCÈNE : pas de blanc.
 
-Deno.test("UNE ÉCLOSION SANS CHROMATIQUE NI NATURE RESTE LISIBLE", () => {
-  //  Les deux sont facultatifs dans la charge : une annonce qui les
-  //  perd doit dire moins, pas dire faux.
-  const m = redigerLaPension({
-    messageId: 90013,
-    sujetId: 1028,
-    mentionne: "Jake Dalziel",
-    essais: 0,
-    quoi: "eclosion",
-    charge: { pokemon: "Pika", especeId: 25 },
-  });
-
-  assertStringIncludes(m, "Iel sort de son œuf !");
-  assertStringIncludes(m, '<b class="wm-depot__nom">Pika</b>');
-  assertEquals(m.includes("chromatique"), false);
-  assertEquals(m.includes("Nature"), false);
-  assertStringIncludes(m, "Un œuf par semaine");
+      L'ÉCLOSION NE PASSE PLUS PAR LA LIGNE DE DÉPÔT depuis le
+      traitement chromatique : le nom est au centre de la scène
+      (`wm-eclosion__nom`) et non dans `wm-depot__nom`. Cet essai
+      attendait l'ancien encadré ; il a tenu la fusion en échec jusqu'à
+      ce qu'on le relise, ce qui est exactement son métier.  */
+  assertStringIncludes(m, '<p class="wm-eclosion__nom">Salamèche</p>');
 });

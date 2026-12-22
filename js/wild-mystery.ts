@@ -23,8 +23,6 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { Preferences } from "../src/navigateur/preferences.ts";
-import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
-import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { CoinOutils } from "../src/adaptateurs/navigateur/coin-outils.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
@@ -156,7 +154,6 @@ import { poserLeSwitcheroo } from "../src/adaptateurs/navigateur/module-switcher
 import {
   rangerLePreambuleDuForum,
   refaireLeFilDAriane,
-  replierLesRaccourcis,
 } from "../src/adaptateurs/navigateur/module-forum.ts";
 import {
   monterLeFilDAriane,
@@ -242,20 +239,6 @@ const DEPOT = racineDuDepot(adresseDuScript(document));
 //  dès que ce script est analysé, donc avant que la barre n'existe.
 //  Elle se libère plus bas, rangée ou non.
 attendreLaToolbar(document);
-
-//  ── LES SPRITES NETS (22 décembre) ─────────────────────────────────
-//  Chaque sprite de la page s'affiche à une échelle nette : voir
-//  `module-sprites-nets.ts`.
-poserLesSpritesNets(document);
-
-//  ── LE STYLE DES SPRITES CHOISI PAR LE JOUEUR (22 décembre) ────────
-//  Ne charge rien tant qu'on garde le style du forum : voir
-//  `module-style-des-sprites.ts`.
-poserLeStyleDesSprites(
-  document,
-  new Preferences(new StockageLocal()),
-  racineDesDonnees(adresseDuScript(document)),
-);
 
 //  Le `<body>` existe dès que notre script s'exécute si le `<script>` est
 //  placé en fin de corps ; on se garde du cas contraire sans attendre
@@ -1978,9 +1961,6 @@ desQueLeCorpsEstLa(() => {
   //  ET LE FIL D'ARIANE PERD SES « :: ». Ce sont des nœuds de texte
   //  servis par `{NAV_CAT_DESC}` : aucune feuille ne les atteint.
   refaireLeFilDAriane(document);
-  //  LES QUATRE RACCOURCIS PASSENT DERRIÈRE UN BOUTON « Raccourcis »,
-  //  piste C du 22 décembre.
-  replierLesRaccourcis(document);
   //  LES DEUX NOMBRES DES BANDES DE CATÉGORIE, tout de suite et sans
   //  réseau : ils se lisent dans la page. Rien n'en dépend — sans eux
   //  la bande garde son titre entre ses filets.

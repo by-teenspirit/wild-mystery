@@ -353,70 +353,26 @@ Deno.test("UN SEUL ŒUF PAR MESSAGE, LE PREMIER", () => {
   );
 });
 
-Deno.test("UNE LIGNÉE INCOMPLÈTE SORT DU TIRAGE, SA PART AUX AUTRES", () => {
-  /*  « rosabyss hors des oeufs » — 22 décembre 2026.
+Deno.test("UNE LIGNÉE INCOMPLÈTE FAIT REFUSER, PAS NAÎTRE", () => {
+  /*  Mesuré le 22 décembre sur la vraie donnée : Rosabyss (368) est
+      dans l'Océan Mystérieux à 5,7 %, et sa lignée manque — Coquiperl
+      a deux branches, la donnée n'en porte qu'une. Sans ce refus, un
+      œuf de cette zone ferait naître un stade 2 au niveau 1.
 
-      Mesuré sur la vraie donnée : Rosabyss (368) est dans l'Océan
-      Mystérieux à 5,7 %, et sa lignée manque — Coquiperl a deux
-      branches, `data/evolutions.json` n'en porte qu'une. Sans ce
-      filtre, un œuf de cette zone ferait naître un stade 2 au
-      niveau 1.
-
-      ON L'ÉCARTE PLUTÔT QUE DE REFUSER : refuser bloquerait un œuf sur
-      dix-sept dans cette zone, pour une espèce que le jeu ne tient pas
-      à faire naître.  */
-  const table: readonly EntreeDeTable[] = [
-    { especeId: 368, niveauMin: 40, niveauMax: 50, rarete: "commun", pourcentage: 50 },
-    { especeId: 1, niveauMin: 2, niveauMax: 5, rarete: "commun", pourcentage: 50 },
-  ];
-  const stadeDe = (id: number): number => (id === 368 ? 2 : 1);
-  //  CENT TIRAGES, ET JAMAIS 368 : une part de 50 % qui sortirait
-  //  encore se verrait tout de suite.
-  const sorties = new Set<number>();
-  for (let i = 1; i <= 100; i += 1) {
-    sorties.add(especeQuiSort(`oeuf-${i}`, table, () => null, stadeDe));
-  }
-  assertEquals([...sorties], [1]);
-});
-
-Deno.test("LES PROPORTIONS RELATIVES DES AUTRES NE BOUGENT PAS", () => {
-  /*  Écarter une espèce remet les pourcentages à l'échelle sur ce qui
-      reste. Deux espèces à 10 et 30 restent à un contre trois une fois
-      la troisième partie.  */
-  const table: readonly EntreeDeTable[] = [
-    { especeId: 368, niveauMin: 40, niveauMax: 50, rarete: "commun", pourcentage: 60 },
-    { especeId: 1, niveauMin: 2, niveauMax: 5, rarete: "commun", pourcentage: 10 },
-    { especeId: 4, niveauMin: 2, niveauMax: 5, rarete: "commun", pourcentage: 30 },
-  ];
-  const stadeDe = (id: number): number => (id === 368 ? 2 : 1);
-  let un = 0, quatre = 0;
-  for (let i = 1; i <= 2000; i += 1) {
-    const sorti = especeQuiSort(`p-${i}`, table, () => null, stadeDe);
-    if (sorti === 1) un += 1;
-    else if (sorti === 4) quatre += 1;
-  }
-  assertEquals(un + quatre, 2000);
-  //  Un contre trois, à l'écart d'échantillonnage près.
-  const part = quatre / (un + quatre);
-  assertEquals(part > 0.7 && part < 0.8, true, `${part}`);
-});
-
-Deno.test("UNE ZONE OÙ RIEN NE REMONTE FAIT REFUSER", () => {
-  //  Là, il n'y a rien à faire naître : mieux vaut un refus bruyant
-  //  qu'un Pokémon tiré d'une table vide.
+      L'ŒUF RESTE POSÉ : un refus se répare, un Pokémon mal né non.  */
   const table: readonly EntreeDeTable[] = [
     { especeId: 368, niveauMin: 40, niveauMax: 50, rarete: "commun", pourcentage: 100 },
   ];
   assertThrows(
     () => especeQuiSort("un-oeuf", table, () => null, () => 2),
     OeufInvalide,
-    "remonte à un stade 1",
+    "de stade 2",
   );
 });
 
-Deno.test("SANS LE STADE, ON N'ÉCARTE RIEN", () => {
-  //  L'argument est facultatif : les décors qui n'ont pas les fiches
-  //  d'espèces ne doivent pas se mettre à filtrer.
+Deno.test("SANS LE STADE, ON NE REFUSE RIEN", () => {
+  //  L'argument est facultatif : les essais et les décors qui n'ont pas
+  //  les fiches d'espèces ne doivent pas se mettre à refuser.
   const table: readonly EntreeDeTable[] = [
     { especeId: 368, niveauMin: 40, niveauMax: 50, rarete: "commun", pourcentage: 100 },
   ];
