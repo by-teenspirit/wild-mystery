@@ -3135,6 +3135,11 @@
   opacity: 0.5;
 }
 
+#modernbb .wm-boites__case--pension img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
 #modernbb .wm-boites__portrait {
   display: flex;
   flex: none;

@@ -101,7 +101,15 @@ def signature(corps):
     sans = re.sub(r"/\*.*?\*/", "", sans, flags=re.S)
     #  Le `search_path` est lu à part : ses `'public', 'extensions'`
     #  ne sont pas des clés JSON.
-    cles = set(re.findall(r"'(\w+)',\s", re.sub(r"(?im)^.*search_path.*$", "", sans)))
+    sans_chemin = re.sub(r"(?im)^.*search_path.*$", "", sans)
+    #  UNE VALEUR N'EST PAS UNE CLÉ : `emplacement = 'boite',` ou
+    #  `else 'boite' end,` affectent une chaîne. Sans ce filtre, la 0137
+    #  « perdait » une clé `boite` que la 0130 n'a jamais rendue.
+    cles = {
+        m.group(1)
+        for m in re.finditer(r"'(\w+)',\s", sans_chemin)
+        if not re.search(r"(=|\bthen|\belse)\s*$", sans_chemin[max(0, m.start() - 12):m.start()], re.I)
+    }
     colonnes = set()
     for m in re.finditer(r"insert\s+into\s+(\w+)\s*\(([^)]*)\)", sans, re.I):
         for c in m.group(2).split(","):

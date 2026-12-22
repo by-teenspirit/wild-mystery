@@ -737,7 +737,7 @@ begin
   insert into interdit values
     ('lire le catalogue', (select count(*)::text from objet)),
     ('lire sa fiche',     (select count(*)::text from joueur));
-  update pokemon set emplacement = 'boite' where joueur_id = joueur_courant();
+  update pokemon set emplacement = emplacement where joueur_id = joueur_courant();
   insert into interdit values ('ranger ses Pokémon', 'permis');
   reset role;
 end $$;
@@ -3459,8 +3459,15 @@ $$, 'UN resultat MAL FORMÉ NE BLOQUE PAS LA CLÔTURE : le bonus se tait, le RP 
 --  (AU PASSAGE : le `coalesce(…, '[]')` de la 0063 se protégeait d'un
 --  NULL que la colonne refuse — `cloture.resultat` est NOT NULL. Il
 --  reste, il ne coûte rien, mais ce n'est pas lui qui protégeait.)
+update pokemon set etoiles = 2, obscur = false
+ where joueur_id = '11111111-1111-1111-1111-111111111111'
+   and emplacement = 'equipe' and position = 5;
 insert into pokemon (joueur_id, espece_id, emplacement, position, niveau, etoiles, obscur)
-values ('11111111-1111-1111-1111-111111111111', 1, 'equipe', 5, 5, 2, false);
+select '11111111-1111-1111-1111-111111111111', 1, 'equipe', 5, 5, 2, false
+ where not exists (
+   select 1 from pokemon
+    where joueur_id = '11111111-1111-1111-1111-111111111111'
+      and emplacement = 'equipe' and position = 5);
 
 insert into cloture (sujet_id, clos_par, resultat, code)
 values (7103, '11111111-1111-1111-1111-111111111111',

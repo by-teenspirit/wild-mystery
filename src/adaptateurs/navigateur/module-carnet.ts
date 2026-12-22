@@ -1902,18 +1902,24 @@ export function poserMesBoites(
         bouton.append(sprite(doc, decor, p.especeId, ""), niveau);
         bouton.setAttribute(
           "aria-label",
-          `${nomAffiche(p, decor.especes)}, niveau ${p.niveau}`,
+          `${nomAffiche(p, decor.especes)}, niveau ${p.niveau}` +
+            (p.enPension ? ", en pension" : ""),
         );
         bouton.addEventListener("click", () => {
           choisi = p.id;
           peindre();
         });
         aSaisir(bouton, p.id, !p.enPension);
-        aRecevoir(bouton, () => ({
-          emplacement: "boite",
-          boiteNo: boiteOuverte,
-          position: place,
-        }));
+        //  SA CASE L'ATTEND (0138) : on ne dépose rien dessus.
+        if (p.enPension) {
+          bouton.classList.add("wm-boites__case--pension");
+        } else {
+          aRecevoir(bouton, () => ({
+            emplacement: "boite",
+            boiteNo: boiteOuverte,
+            position: place,
+          }));
+        }
       }
       li.append(bouton);
       grille.append(li);

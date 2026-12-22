@@ -135,6 +135,8 @@ outils/garde-marqueurs.py
 outils/garde-migrations-essais.py
 outils/garde-migrations.py
 outils/garde-pagination.py
+outils/garde-redefinitions-essais.py
+outils/garde-redefinitions.py
 outils/garde-sprites.py
 outils/genres.py
 outils/groupes.mjs
@@ -321,6 +323,7 @@ src/adaptateurs/navigateur/module-reveil.ts
 src/adaptateurs/navigateur/module-revente.ts
 src/adaptateurs/navigateur/module-signalement.ts
 src/adaptateurs/navigateur/module-sprites-nets.ts
+src/adaptateurs/navigateur/module-style-des-sprites.ts
 src/adaptateurs/navigateur/module-switcheroo.ts
 src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
@@ -606,6 +609,8 @@ src/navigateur/sprite-net.test.ts
 src/navigateur/sprite-net.ts
 src/navigateur/sprites.test.ts
 src/navigateur/sprites.ts
+src/navigateur/style-des-sprites.test.ts
+src/navigateur/style-des-sprites.ts
 src/navigateur/sujets.test.ts
 src/navigateur/sujets.ts
 src/navigateur/surnom.test.ts
@@ -759,6 +764,7 @@ supabase/migrations/0134_d_ou_vient_un_pokemon_et_le_tri_des_boites.sql
 supabase/migrations/0135_le_maitre_du_jeu_annonce_les_eclosions.sql
 supabase/migrations/0136_la_cloture_pose_de_nouveau_les_oeufs.sql
 supabase/migrations/0137_la_pension_rend_sa_case.sql
+supabase/migrations/0138_une_case_pour_chaque_pokemon.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -778,4 +784,5 @@ supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-rls.sql
 supabase/tests/garanties-surnom.sql
+supabase/tests/garanties-une-case-pour-chacun.sql
 supabase/tests/garanties.sql

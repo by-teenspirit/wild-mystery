@@ -3167,6 +3167,39 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
+  //  ── EN PENSION, IL RESTE À SA CASE, GRISÉ (0138) ─────────────────
+  //
+  //  « je vois pas mes pokémons dans la boîte quand ils sont en pension
+  //  mais je vois leur nombre ». La base le rend à sa case ; la grille
+  //  le dessine grisé, et l'onglet compte ce qu'elle dessine.
+  const reponse = structuredClone(CARNET);
+  reponse.pokemon.find((k) => k.id === "p4").enPension = true;
+  const { q } = await monter({ reponse });
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(150);
+  const vu = await q.evaluate(() => {
+    const cases = [...document.querySelectorAll(".wm-boites__case:not(.wm-boites__case--vide)")];
+    const grise = document.querySelector(".wm-boites__case--pension");
+    const img = grise?.querySelector("img");
+    return {
+      dessines: cases.length,
+      compte: document.querySelector('[data-wm-boites-onglet="2"] .wm-boites__boite-compte')
+        ?.textContent?.trim(),
+      label: grise?.getAttribute("aria-label") ?? null,
+      filtre: img ? getComputedStyle(img).filter : null,
+    };
+  });
+  dire(
+    "UN POKÉMON EN PENSION SE VOIT DANS SA BOÎTE, GRISÉ, ET L'ONGLET COMPTE CE QU'ON VOIT",
+    vu.dessines === 1 && vu.compte === "1" &&
+      /en pension/.test(vu.label ?? "") && /grayscale/.test(vu.filtre ?? ""),
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  ── LE SURNOM GARDE SON ESPÈCE, ET L'ORIGINE SE DIT (0134) ──────
   const reponse = structuredClone(CARNET);
   const enBoite = reponse.pokemon.find((k) => k.id === "p4");

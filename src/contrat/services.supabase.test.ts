@@ -201,7 +201,10 @@ essai("`rendre_pension` : le rythme de la pension, dix niveaux au plafond", asyn
   );
   //  Niveau 4, et l'XP remontée au seuil du niveau atteint : sinon un
   //  pokémon sorti de pension redescendrait au premier gain d'XP.
-  assertEquals(apres, "4 1000 boite nulle");
+  //  ET IL A UNE CASE (0138) : la première libre, puisque ce séjour ne
+  //  dit pas d'où il venait. « En boîte sans case », c'était un Pokémon
+  //  que l'onglet comptait et que la grille ne montrait pas.
+  assertEquals(apres, "4 1000 boite 1");
 
   //  Le pokémon QUITTE l'équipe. Une place se libère, et il ne peut pas
   //  être en pension et au combat.

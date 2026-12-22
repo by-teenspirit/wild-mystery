@@ -2721,7 +2721,11 @@ echo "── 56 et 57. Ce qu'une migration redéfinit, elle ne le perd pas"
 #  clés, les colonnes, le `search_path` que la version précédente avait
 #  et que la nouvelle aurait perdus, et les fonctions recopiées depuis
 #  la base. Le pourquoi est en tête de `outils/garde-redefinitions.py`.
-if ! python3 outils/garde-redefinitions.py; then
+if ! python3 outils/garde-redefinitions-essais.py >/tmp/garde-redefinitions.log 2>&1; then
+  echo "::error::les essais de outils/garde-redefinitions.py échouent"
+  tail -20 /tmp/garde-redefinitions.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-redefinitions.py; then
   fautes=$((fautes + 1))
 fi
 
