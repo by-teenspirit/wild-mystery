@@ -9,20 +9,23 @@ Deno.test("un sprite plus petit que sa case garde ×1, et c'est net partout", ()
   assertEquals(a?.nette, true);
 });
 
-Deno.test("un petit sprite dans une grande case passe à ×2, pas à ×2,18", () => {
+Deno.test("JAMAIS AGRANDI : un petit sprite dans une grande case reste à ×1", () => {
   const a = affichageNet(t(40, 44), t(96, 96), 2);
-  assertEquals([a?.largeur, a?.hauteur, a?.echelle, a?.nette], [80, 88, 2, true]);
+  assertEquals([a?.largeur, a?.hauteur, a?.echelle, a?.nette], [40, 44, 1, true]);
 });
 
-Deno.test("sur Retina, ×1,5 est une échelle nette ; sur un écran ordinaire, non", () => {
-  assertEquals(affichageNet(t(60, 60), t(96, 96), 2)?.echelle, 1.5);
-  assertEquals(affichageNet(t(60, 60), t(96, 96), 2)?.nette, true);
-  assertEquals(affichageNet(t(60, 60), t(96, 96), 1)?.echelle, 1);
-});
-
-Deno.test("POUR AGRANDIR, jamais d'échelle bâtarde : ×1, pas ×1,4", () => {
-  const a = affichageNet(t(40, 40), t(56, 56), 1);
-  assertEquals([a?.echelle, a?.nette], [1, true]);
+Deno.test("jamais agrandi, quelle que soit la densité de l'écran", () => {
+  for (const d of [1, 1.25, 1.5, 2, 3]) {
+    for (
+      const [image, case_] of [[t(60, 60), t(96, 96)], [t(20, 20), t(200, 200)], [
+        t(38, 38),
+        t(48, 48),
+      ]]
+    ) {
+      const a = affichageNet(image, case_, d);
+      assertEquals(a !== null && a.echelle <= 1, true, `×${a?.echelle} à la densité ${d}`);
+    }
+  }
 });
 
 Deno.test("Absol recadré (57 × 92) dans une case de 46 : ½ net, car il ne perd presque rien", () => {
@@ -40,10 +43,9 @@ Deno.test("½ n'est pas net sur un écran ordinaire", () => {
   assertEquals(affichageNet(t(57, 92), t(46, 46), 1)?.nette, false);
 });
 
-Deno.test("un zoom du navigateur à 1,5 : on reste sur des échelles entières", () => {
+Deno.test("un zoom du navigateur à 1,5 : le sprite reste à ×1", () => {
   const a = affichageNet(t(20, 20), t(56, 56), 1.5);
-  assertEquals(a?.echelle, 2);
-  assertEquals(a?.nette, true);
+  assertEquals(a?.echelle, 1);
 });
 
 Deno.test("une case dont on ne connaît pas la taille, ou une image pas chargée : rien", () => {

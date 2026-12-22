@@ -2708,11 +2708,13 @@
 
   // src/navigateur/confort.ts
   var CONFORTS = [
-    "animations",
-    "texte",
     "espacement",
+    "dyslexie",
+    "gauche",
+    "contraste",
     "liens",
-    "dyslexie"
+    "focus",
+    "animations"
   ];
   function estUnConfort(v) {
     return typeof v === "string" && CONFORTS.includes(v);
@@ -2729,12 +2731,36 @@
   function texteDesConforts(actifs) {
     return CONFORTS.filter((c) => actifs.includes(c)).join(",");
   }
+  var TAILLES2 = [
+    1,
+    1.15,
+    1.3,
+    1.5
+  ];
+  var TAILLE_PAR_DEFAUT = 1;
+  function estUneTaille(v) {
+    return typeof v === "number" && TAILLES2.includes(v);
+  }
+  function tailleDepuis(brut, ancienConfort = null) {
+    if (typeof brut === "string" && brut.trim() !== "") {
+      const n = Number(brut.trim());
+      return estUneTaille(n) ? n : TAILLE_PAR_DEFAUT;
+    }
+    if (typeof ancienConfort === "string" && ancienConfort.split(",").some((m) => m.trim() === "texte")) {
+      return 1.15;
+    }
+    return TAILLE_PAR_DEFAUT;
+  }
+  function texteDeLaTaille(t) {
+    return String(t);
+  }
 
   // src/navigateur/preferences.ts
   var CLE_THEME = "wm.theme";
   var CLE_SPRITES = "wm.sprites";
   var CLE_CONFORT = "wm.confort";
   var CLE_CARTE = "wm.carte";
+  var CLE_TAILLE = "wm.taille";
   var Preferences = class {
     stockage;
     constructor(stockage) {
@@ -2782,6 +2808,18 @@
     }
     poserConforts(actifs) {
       this.ecrire(CLE_CONFORT, texteDesConforts(actifs));
+    }
+    /** La taille du texte. Qui avait coché l'ancien « grossir le texte »
+     *  le retrouve au premier palier (voir `tailleDepuis`). */
+    taille() {
+      try {
+        return tailleDepuis(this.stockage.lire(CLE_TAILLE), this.stockage.lire(CLE_CONFORT));
+      } catch {
+        return TAILLE_PAR_DEFAUT;
+      }
+    }
+    poserTaille(t) {
+      this.ecrire(CLE_TAILLE, texteDeLaTaille(t));
     }
     /** Ce qu'on a choisi sur la carte des territoires : filtre, options,
      *  vue de la colonne et tri. Champ par champ, comme les conforts. */

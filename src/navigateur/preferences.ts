@@ -19,7 +19,15 @@
 
 import { CHOIX_PAR_DEFAUT, type ChoixDeTheme, estUnChoixDeTheme } from "./theme.ts";
 import { estUnStyleDeSprite, STYLE_PAR_DEFAUT, type StyleDeSprite } from "./sprites.ts";
-import { type Confort, confortsDepuis, texteDesConforts } from "./confort.ts";
+import {
+  type Confort,
+  confortsDepuis,
+  type Taille,
+  TAILLE_PAR_DEFAUT,
+  tailleDepuis,
+  texteDeLaTaille,
+  texteDesConforts,
+} from "./confort.ts";
 import { type ReglagesDeCarte, reglagesDepuis, texteDesReglages } from "./carte-reglages.ts";
 
 /** Le port. `localStorage` le remplit, un `Map` le remplit aussi. */
@@ -32,6 +40,7 @@ export const CLE_THEME = "wm.theme";
 export const CLE_SPRITES = "wm.sprites";
 export const CLE_CONFORT = "wm.confort";
 export const CLE_CARTE = "wm.carte";
+export const CLE_TAILLE = "wm.taille";
 
 export class Preferences {
   constructor(private readonly stockage: Stockage) {}
@@ -88,6 +97,20 @@ export class Preferences {
 
   poserConforts(actifs: readonly Confort[]): void {
     this.ecrire(CLE_CONFORT, texteDesConforts(actifs));
+  }
+
+  /** La taille du texte. Qui avait coché l'ancien « grossir le texte »
+   *  le retrouve au premier palier (voir `tailleDepuis`). */
+  taille(): Taille {
+    try {
+      return tailleDepuis(this.stockage.lire(CLE_TAILLE), this.stockage.lire(CLE_CONFORT));
+    } catch {
+      return TAILLE_PAR_DEFAUT;
+    }
+  }
+
+  poserTaille(t: Taille): void {
+    this.ecrire(CLE_TAILLE, texteDeLaTaille(t));
   }
 
   /** Ce qu'on a choisi sur la carte des territoires : filtre, options,

@@ -153,7 +153,13 @@ export function poserLesSpritesNets(doc: Document = document): void {
     //  `contain` ET PAS `fill` : la boîte de contenu a exactement la
     //  taille du dessin, les deux rendent pareil — mais `contain` dit
     //  ce qu'on veut, et ne déformerait rien si un arrondi se glissait.
-    st.objectFit = "contain";
+    //  `scale-down` ET PAS `contain` (22 décembre). Les deux peignent la
+    //  même chose tant que la boîte est celle qu'on vient de calculer.
+    //  Mais quand le style des sprites change l'image AVANT qu'on
+    //  repasse, la boîte est celle de l'ancienne : `contain` agrandissait
+    //  la nouvelle pour la remplir (×1,22 relevé par le guetteur des
+    //  harnais), `scale-down` s'arrête à sa taille.
+    st.objectFit = "scale-down";
     st.imageRendering = a.nette ? "pixelated" : "auto";
     img.dataset.wmSpriteNet = String(a.echelle);
   }

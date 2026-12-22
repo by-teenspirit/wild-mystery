@@ -158,6 +158,7 @@ export async function ouvrirChromium(chromium, options = {}) {
 // ════════════════════════════════════════════════════════════════════
 
 import { FAMILLES, FEUILLE, servirLesPolices } from "./polices.mjs";
+import { bilan, guetter, poser, relever } from "./jamais-agrandi.mjs";
 
 /*  ── PAS D'`addInitScript` : IL NE TOURNE PAS ICI ──────────────────
 
@@ -297,6 +298,70 @@ async function apresNavigation(page) {
 /** Enveloppe le navigateur pour que chaque page serve les polices et
  *  les attende avant qu'un harnais ne mesure quoi que ce soit. */
 function habiller(nav) {
+  /*  ── ET AUCUN SPRITE AGRANDI, SUR AUCUNE PAGE ─────────────────────
+      Voir `jamais-agrandi.mjs`. Chaque page, qu'elle vienne de
+      `nav.newPage` ou d'un contexte, reçoit le guetteur après chaque
+      navigation ; on relève tout avant de fermer, et un seul sprite
+      agrandi fait échouer le harnais, quoi qu'il affiche ensuite. */
+  const guetterLaPage = (page) => {
+    guetter(page);
+    for (const nom of ["goto", "setContent", "reload"]) {
+      const vrai = page[nom].bind(page);
+      page[nom] = async (...b) => {
+        const r = await vrai(...b);
+        await poser(page);
+        return r;
+      };
+    }
+    for (const nom of ["waitForTimeout"]) {
+      //  Relevé au fil de l'eau : une page qu'un harnais ferme sans
+      //  passer par nous a quand même parlé.
+      const vrai = page[nom].bind(page);
+      page[nom] = async (...b) => {
+        const r = await vrai(...b);
+        if (nom === "waitForTimeout") await relever();
+        return r;
+      };
+    }
+    const vraiClose = page.close.bind(page);
+    page.close = async (...b) => {
+      await relever();
+      return vraiClose(...b);
+    };
+  };
+  const vraiNewContext = nav.newContext.bind(nav);
+  nav.newContext = async (...a) => {
+    const ctx = await vraiNewContext(...a);
+    const vraiCtxPage = ctx.newPage.bind(ctx);
+    ctx.newPage = async (...b) => {
+      const page = await vraiCtxPage(...b);
+      guetterLaPage(page);
+      return page;
+    };
+    const vraiCtxClose = ctx.close.bind(ctx);
+    ctx.close = async (...b) => {
+      await relever();
+      return vraiCtxClose(...b);
+    };
+    return ctx;
+  };
+  const vraiClose = nav.close.bind(nav);
+  nav.close = async (...a) => {
+    await relever();
+    const r = await vraiClose(...a);
+    const agrandis = bilan();
+    if (agrandis.length > 0) {
+      for (const [k, e] of agrandis) console.log(`  DÉFAUT sprite agrandi ×${e} — ${k}`);
+      console.log(
+        `  ${agrandis.length} sprite(s) peint(s) plus grand(s) que leur image : DÉFAUT.`,
+      );
+      Deno.exitCode = 1;
+      const vraiExit = Deno.exit;
+      Deno.exit = () => vraiExit(1);
+    }
+    return r;
+  };
+
   const vraiNewPage = nav.newPage.bind(nav);
   nav.newPage = async (...a) => {
     const page = await vraiNewPage(...a);
@@ -310,6 +375,7 @@ function habiller(nav) {
         return r;
       };
     }
+    guetterLaPage(page);
     return page;
   };
   return nav;

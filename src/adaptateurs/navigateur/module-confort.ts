@@ -46,13 +46,20 @@ import {
   type Compteur,
   type Confort,
   CONFORTS,
+  DETAIL_DE_CONFORT,
   type Encart,
   encartDepuis,
+  GROUPES_DE_CONFORTS,
   LIBELLE_DE_CONFORT,
+  nomDeTaille,
   phraseDeCompteur,
+  type Taille,
+  TAILLE_PAR_DEFAUT,
+  TAILLES,
 } from "../../navigateur/confort.ts";
+import { poserLaTailleDuTexte } from "./module-taille-du-texte.ts";
 import type { Preferences } from "../../navigateur/preferences.ts";
-import type { StyleDeSprite } from "../../navigateur/sprites.ts";
+import { STYLE_PAR_DEFAUT, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
   adresseDeLApercu,
   PHRASE_DU_REPLI,
@@ -115,66 +122,65 @@ export function appliquerLesConforts(doc: Document, actifs: readonly Confort[]):
   }
 }
 
+/** Les classes ET la taille : tout ce que le joueur a réglé, sur un
+ *  document. Sert à la page, et à la chatbox, qui en est un autre. */
+function appliquerTout(doc: Document, prefs: Preferences): void {
+  appliquerLesConforts(doc, prefs.conforts());
+  poserLaTailleDuTexte(doc, prefs.taille());
+}
+
+let identifiants = 0;
+const unId = (racine: string): string => `${racine}-${++identifiants}`;
+
 /**
- * Ajoute au coin d'outils UN BOUTON qui ouvre les trois réglages.
+ * Ajoute au coin d'outils UN BOUTON qui ouvre les réglages.
  *
  * Rend le panneau posé, ou `null` si le coin n'existe pas : il est posé
  * par `CoinOutils`, et sans lui il n'y a nulle part où le mettre. On
  * n'en crée pas un second.
  *
- * ── POURQUOI UN BOUTON ET PLUS TROIS ───────────────────────────────
+ * ── POURQUOI UN BOUTON ET PAS LES RÉGLAGES DÉPLIÉS ─────────────────
  *
- * Les trois interrupteurs étaient dépliés en permanence, dans un bloc
- * de 208 px accroché à un coin de 92 px : il **dépassait** du coin, et
- * il occupait un tiers de la hauteur d'un écran de téléphone pour des
- * réglages qu'on touche une fois.
- *
- * C'est aussi la forme que prennent tous les widgets d'accessibilité
- * qu'on croise ailleurs — un pictogramme, et un panneau qui s'ouvre.
- * Ça se reconnaît sans explication, ce qui vaut mieux qu'une invention
- * à nous.
+ * Les interrupteurs étaient dépliés en permanence, dans un bloc de
+ * 208 px accroché à un coin de 92 px : il **dépassait** du coin, et il
+ * occupait un tiers de la hauteur d'un écran de téléphone pour des
+ * réglages qu'on touche une fois. C'est aussi la forme de tous les
+ * widgets d'accessibilité qu'on croise ailleurs — un pictogramme, et un
+ * panneau qui s'ouvre.
  *
  * ── CE QUI EN FAIT UN VRAI PANNEAU, PAS UNE DIV QU'ON MONTRE ───────
  *
- * Un menu qu'on ouvre sans pouvoir le fermer au clavier est un piège
- * pour qui n'a pas de souris — et sur un panneau d'accessibilité, ce
- * serait une faute particulière. Donc :
- *
  *   · le bouton porte `aria-expanded`, qui dit l'état à voix haute ;
- *   · Échap referme et **rend le focus au bouton**, sinon le curseur
- *     reste dans un panneau invisible ;
+ *   · Échap referme et **rend le focus au bouton** ;
  *   · un clic à côté referme aussi ;
- *   · le panneau est `hidden` quand il est fermé, pas seulement
- *     transparent : un lecteur d'écran ne doit pas lire trois
- *     interrupteurs qui ne sont pas là.
+ *   · le panneau est `hidden` quand il est fermé ;
+ *   · chaque interrupteur porte `aria-pressed`, et sa ligne
+ *     d'explication lui est liée par `aria-describedby` : un lecteur
+ *     d'écran la lit après le libellé ;
+ *   · la taille et les sprites sont des groupes radio : les flèches
+ *     changent de choix, un seul arrêt de tabulation par groupe ;
+ *   · « Tout remettre par défaut » s'annonce dans une région polie,
+ *     puisque rien d'autre ne change sous le doigt.
  */
 export function poserLAccessibilite(
   doc: Document,
   prefs: Preferences,
 ): HTMLElement | null {
+  //  Les réglages valent AVANT le panneau, et même sans lui : une annexe
+  //  sans barre, une page de test. Les poser ici, puis seulement
+  //  chercher où mettre le bouton.
+  appliquerTout(doc, prefs);
+  poserLeConfortDansLaChatbox(doc, prefs);
+
   //  ── DEUX HÔTES POSSIBLES, ET UN SEUL À LA FOIS ────────────────────
   //
-  //  Le coin d'outils sur le forum ; la barre de retour sur une annexe.
-  //  Les quatorze pages d'annexe sont servies par le système de pages
-  //  HTML de Forumactif : `overall_header` ne les habille pas, elles ne
-  //  chargent que `js/annexes.js`, et il n'y a donc PAS de coin
-  //  d'outils dessus. Mesuré le 8 novembre sur la page des arènes en ligne :
-  //  zéro `.wm-coin`, zéro réglage de confort.
-  //
-  //  On ne pose pas un coin d'outils rien que pour ça : la barre de
-  //  l'annexe porte déjà le bouton de thème, et un second bloc flottant
-  //  avec un second thème ferait chercher le réglage dans celui qui ne
-  //  l'a pas — c'est l'argument écrit en tête de ce fichier, et il vaut
-  //  dans les deux sens.
+  //  Le coin d'outils sur le forum ; la barre de retour sur une annexe
+  //  (servie par le système de pages HTML de Forumactif, sans
+  //  `overall_header`, donc sans coin — mesuré le 8 novembre).
   const coin = doc.querySelector(".wm-coin") ?? doc.querySelector(".wm-retour");
   if (coin === null) return null;
-  //  SUR UNE ANNEXE, LE BOUTON SUIT LA BARRE : c'est un lien de barre,
-  //  pas un bouton de coin. Les deux classes sont posées, celle qui ne
-  //  correspond à rien ne peint rien.
   const dansLaBarre = coin.classList.contains("wm-retour");
 
-  //  Une ancre en position relative : le panneau se place par rapport à
-  //  ELLE et pas à l'écran, donc il suit le coin où qu'il soit.
   const ancre = element(doc, "div", "wm-confort");
 
   const bouton = doc.createElement("button");
@@ -185,23 +191,8 @@ export function poserLAccessibilite(
   bouton.setAttribute("aria-expanded", "false");
   bouton.setAttribute("aria-controls", "wm-confort-panneau");
   bouton.appendChild(pictoAccessibilite(doc));
-  //  Le libellé est visible ET annoncé, comme les autres boutons du
-  //  coin. « Confort » et pas « Accessibilité » : il reste lisible dans
-  //  les 92 px du coin.
-  //
-  //  ── ET IL S'ÉCRIT EN MINUSCULES ────────────────────────────────
-  //
-  //  « Le mot confort dans les annexes, ne le mets pas en majuscule »,
-  //  13 novembre. Il était écrit « CONFORT » EN DUR, et c'est le seul
-  //  du forum à l'être : dans la barre des annexes il tombait à côté
-  //  de « Personnages », « Messagerie » et « Sombre », tous en casse
-  //  normale, et criait tout seul.
-  //
-  //  Le coin ne change pas pour autant : `.wm-coin__bouton` met déjà
-  //  ses quatre étiquettes en capitales par la feuille, et
-  //  `text-transform` s'hérite. La capitale redevient donc une
-  //  décision d'affichage, prise là où elle vaut — ce qu'elle aurait
-  //  dû être depuis le début.
+  //  « Confort » en casse normale : la capitale du coin est une décision
+  //  de sa feuille (13 novembre).
   bouton.appendChild(
     element(doc, "span", dansLaBarre ? "wm-confort__mot" : "wm-coin__texte", "Confort"),
   );
@@ -211,9 +202,70 @@ export function poserLAccessibilite(
   panneau.id = "wm-confort-panneau";
   panneau.hidden = true;
   panneau.setAttribute("role", "group");
-  panneau.setAttribute("aria-label", "Confort de lecture");
-  panneau.appendChild(element(doc, "p", "wm-confort__titre", "Confort de lecture"));
+  const titre = element(
+    doc,
+    "p",
+    "wm-confort__titre wm-confort__titre--panneau",
+    "Confort de lecture",
+  );
+  titre.id = unId("wm-confort-titre");
+  panneau.setAttribute("aria-labelledby", titre.id);
+  panneau.appendChild(titre);
 
+  //  L'annonce de « tout remettre par défaut ». Vide le reste du temps.
+  const annonce = element(doc, "p", "wm-confort__annonce");
+  annonce.setAttribute("role", "status");
+  annonce.setAttribute("aria-live", "polite");
+
+  // ── la taille du texte ──────────────────────────────────────────
+  const blocTaille = element(doc, "div", "wm-confort__section");
+  const titreTaille = element(doc, "p", "wm-confort__titre", "Taille du texte");
+  titreTaille.id = unId("wm-confort-taille");
+  const paliers = element(doc, "div", "wm-confort__paliers");
+  paliers.setAttribute("role", "radiogroup");
+  paliers.setAttribute("aria-labelledby", titreTaille.id);
+  const boutonsTaille = new Map<Taille, HTMLButtonElement>();
+  const marquerTaille = (t: Taille): void => {
+    for (const [v, b] of boutonsTaille) {
+      b.setAttribute("aria-checked", String(v === t));
+      b.tabIndex = v === t ? 0 : -1;
+      b.classList.toggle("wm-confort__palier--choisi", v === t);
+    }
+  };
+  const choisirTaille = (t: Taille, focus: boolean): void => {
+    prefs.poserTaille(t);
+    marquerTaille(t);
+    poserLaTailleDuTexte(doc, t);
+    poserLeConfortDansLaChatbox(doc, prefs);
+    if (focus) boutonsTaille.get(t)?.focus();
+  };
+  for (const t of TAILLES) {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "wm-confort__palier";
+    b.setAttribute("role", "radio");
+    //  Le « A » grandit d'un palier à l'autre : la taille se voit avant
+    //  de se lire. Il est décoratif, le pourcentage est le nom.
+    const a = element(doc, "span", "wm-confort__palier-a", "A");
+    a.setAttribute("aria-hidden", "true");
+    a.dataset.wmTailleFixe = "";
+    a.style.fontSize = `${Math.round(12 * t)}px`;
+    b.append(a, element(doc, "span", "wm-confort__palier-nom", nomDeTaille(t)));
+    b.addEventListener("click", () => choisirTaille(t, false));
+    b.addEventListener("keydown", (e) => {
+      const pas = pasDeFleche((e as KeyboardEvent).key);
+      if (pas === 0) return;
+      e.preventDefault();
+      const i = TAILLES.indexOf(t);
+      choisirTaille(TAILLES[(i + pas + TAILLES.length) % TAILLES.length], true);
+    });
+    boutonsTaille.set(t, b);
+    paliers.appendChild(b);
+  }
+  blocTaille.append(titreTaille, paliers);
+  panneau.appendChild(blocTaille);
+
+  // ── les interrupteurs, par groupe ───────────────────────────────
   const boutons = new Map<Confort, HTMLButtonElement>();
   const rafraichir = (actifs: readonly Confort[]): void => {
     appliquerLesConforts(doc, actifs);
@@ -224,34 +276,82 @@ export function poserLAccessibilite(
     }
   };
 
-  for (const c of CONFORTS) {
-    const b = doc.createElement("button");
-    b.type = "button";
-    b.className = "wm-confort__choix";
-    //  Le libellé EST le texte du bouton, pas seulement un `title` : une
-    //  infobulle ne se lit ni au doigt ni au clavier.
-    b.appendChild(element(doc, "span", "wm-confort__coche"));
-    b.lastElementChild?.setAttribute("aria-hidden", "true");
-    b.appendChild(element(doc, "span", "wm-confort__libelle", LIBELLE_DE_CONFORT[c]));
-    b.addEventListener("click", () => {
-      const suivant = basculerConfort(prefs.conforts(), c);
-      prefs.poserConforts(suivant);
-      rafraichir(suivant);
-    });
-    boutons.set(c, b);
-    panneau.appendChild(b);
+  for (const groupe of GROUPES_DE_CONFORTS) {
+    const section = element(doc, "div", "wm-confort__section");
+    const t = element(doc, "p", "wm-confort__titre", groupe.titre);
+    t.id = unId("wm-confort-groupe");
+    const liste = element(doc, "div", "wm-confort__choix-liste");
+    liste.setAttribute("role", "group");
+    liste.setAttribute("aria-labelledby", t.id);
+    for (const c of groupe.conforts) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "wm-confort__choix";
+      b.dataset.wmConfort = c;
+      const coche = element(doc, "span", "wm-confort__coche");
+      coche.setAttribute("aria-hidden", "true");
+      const textes = element(doc, "span", "wm-confort__textes");
+      //  Le libellé EST le texte du bouton, pas seulement un `title` :
+      //  une infobulle ne se lit ni au doigt ni au clavier.
+      const detail = element(doc, "span", "wm-confort__detail", DETAIL_DE_CONFORT[c]);
+      detail.id = unId("wm-confort-detail");
+      textes.append(element(doc, "span", "wm-confort__libelle", LIBELLE_DE_CONFORT[c]), detail);
+      //  Le détail est DANS le bouton (on le voit), et lié par
+      //  `aria-describedby` : le nom reste le libellé seul, court.
+      b.setAttribute("aria-describedby", detail.id);
+      b.setAttribute("aria-label", LIBELLE_DE_CONFORT[c]);
+      b.append(coche, textes);
+      b.addEventListener("click", () => {
+        const suivant = basculerConfort(prefs.conforts(), c);
+        prefs.poserConforts(suivant);
+        rafraichir(suivant);
+        //  LA TAILLE SE REMESURE : l'interligne qu'elle garde en
+        //  proportion a été lu sous les réglages d'avant — « Aérer »
+        //  décoché le laisserait aéré.
+        poserLaTailleDuTexte(doc, prefs.taille());
+        poserLeConfortDansLaChatbox(doc, prefs);
+        //  Le mouvement change aussi les sprites (figés ou animés) et
+        //  les aperçus du panneau.
+        if (c === "animations") doc.dispatchEvent(new CustomEvent(EVENEMENT_STYLE));
+      });
+      boutons.set(c, b);
+      liste.appendChild(b);
+    }
+    section.append(t, liste);
+    panneau.appendChild(section);
   }
 
   //  ── LE STYLE DES SPRITES (22 décembre) ─────────────────────────
-  //  Voir `blocDesSprites` plus bas. Sans adresse de dépôt (une page
-  //  de test sans nos scripts), pas d'aperçu possible : pas de bloc.
+  //  Sans adresse de dépôt (une page de test sans nos scripts), pas
+  //  d'aperçu possible : pas de bloc.
   const depot = racineDesDonnees(adresseDuScript(doc))?.replace(/data\/$/, "") ?? null;
-  if (depot !== null) panneau.appendChild(blocDesSprites(doc, prefs, depot));
+  const sprites = depot === null ? null : blocDesSprites(doc, prefs, depot);
+  if (sprites !== null) panneau.appendChild(sprites.bloc);
+
+  // ── tout remettre par défaut ────────────────────────────────────
+  const remettre = doc.createElement("button");
+  remettre.type = "button";
+  remettre.className = "wm-confort__remettre";
+  remettre.textContent = "Tout remettre par défaut";
+  remettre.addEventListener("click", () => {
+    prefs.poserConforts([]);
+    rafraichir([]);
+    choisirTaille(TAILLE_PAR_DEFAUT, false);
+    sprites?.choisir(STYLE_PAR_DEFAUT);
+    doc.dispatchEvent(new CustomEvent(EVENEMENT_STYLE));
+    poserLeConfortDansLaChatbox(doc, prefs);
+    //  Vidée puis remplie : une région qui reçoit deux fois le même
+    //  texte ne le relit pas.
+    annonce.textContent = "";
+    doc.defaultView?.setTimeout(() => (annonce.textContent = "Réglages remis par défaut."), 50);
+  });
+  panneau.append(remettre, annonce);
 
   const montrer = (ouvert: boolean): void => {
     panneau.hidden = !ouvert;
     bouton.setAttribute("aria-expanded", String(ouvert));
     ancre.classList.toggle("wm-confort--ouvert", ouvert);
+    if (!ouvert) annonce.textContent = "";
   };
 
   bouton.addEventListener("click", (e) => {
@@ -266,15 +366,106 @@ export function poserLAccessibilite(
     if ((e as KeyboardEvent).key !== "Escape" || panneau.hidden === true) return;
     montrer(false);
     //  LE FOCUS REVIENT AU BOUTON. Sans ça, il reste dans un panneau
-    //  devenu `hidden`, et la tabulation suivante repart du haut de la
-    //  page.
+    //  devenu `hidden`, et la tabulation suivante repart du haut.
     bouton.focus();
   });
 
   ancre.append(bouton, panneau);
   coin.appendChild(ancre);
   rafraichir(prefs.conforts());
+  marquerTaille(prefs.taille());
+  //  Le panneau vient d'arriver dans une page peut-être déjà agrandie :
+  //  il suit, comme tout ce qui arrive après.
   return panneau;
+}
+
+/** Les flèches d'un groupe radio : droite et bas avancent. */
+function pasDeFleche(k: string): number {
+  return k === "ArrowRight" || k === "ArrowDown"
+    ? 1
+    : k === "ArrowLeft" || k === "ArrowUp"
+    ? -1
+    : 0;
+}
+
+// ── la chatbox ──────────────────────────────────────────────────────
+
+/**
+ * Le confort suit le joueur jusque dans la chatbox.
+ *
+ * La chatbox est un `<object>` qui charge `/chatbox/`, un DOCUMENT À
+ * PART (relevé le 8 octobre) : ni notre feuille, ni nos scripts, ni
+ * l'identifiant `modernbb` dont toutes nos règles dépendent. Relevé le
+ * 22 décembre : aucun des réglages ne l'atteignait. Mais il est servi
+ * par le forum lui-même, donc lisible depuis la page.
+ *
+ * On y pose donc les mêmes classes, la même taille, et une feuille
+ * courte écrite ici — COSMÉTIQUE SEULEMENT : Forumactif place les
+ * panneaux de la chatbox en pixels depuis son propre script, et la
+ * feuille ne touche à aucune position.
+ *
+ * Forumactif refait l'intérieur quand on rejoint le chat sans toujours
+ * recharger l'objet : on repasse au `load`, puis toutes les trois
+ * secondes pendant trente secondes. Chaque passage est idempotent.
+ */
+export function poserLeConfortDansLaChatbox(doc: Document, prefs: Preferences): void {
+  const objet = doc.querySelector<HTMLObjectElement | HTMLIFrameElement>(
+    'object[data*="/chatbox"], iframe[src*="/chatbox"]',
+  );
+  if (objet === null) return;
+  const depot = racineDesDonnees(adresseDuScript(doc))?.replace(/data\/$/, "") ?? null;
+  const habiller = (): void => {
+    let cd: Document | null = null;
+    try {
+      cd = objet.contentDocument;
+    } catch {
+      return; //  une autre origine : on n'y touche pas
+    }
+    if (cd === null || cd.body === null) return;
+    if (cd.getElementById("wm-confort-chatbox") === null) {
+      const feuille = cd.createElement("style");
+      feuille.id = "wm-confort-chatbox";
+      feuille.textContent = feuilleDeLaChatbox(depot);
+      cd.head?.appendChild(feuille);
+    }
+    appliquerTout(cd, prefs);
+  };
+  habiller();
+  if (objet.dataset.wmConfort === "1") return;
+  objet.dataset.wmConfort = "1";
+  objet.addEventListener("load", habiller);
+  //  Dix passages, à trois secondes : un minuteur qui se rappelle lui-
+  //  même plutôt qu'un intervalle qu'il faudrait savoir arrêter.
+  const fen = doc.defaultView;
+  const encore = (reste: number): void => {
+    if (reste <= 0 || fen === null) return;
+    fen.setTimeout(() => {
+      habiller();
+      encore(reste - 1);
+    }, 3000);
+  };
+  encore(10);
+}
+
+/** Les règles de confort de la chatbox. Pas de `#modernbb` là-bas :
+ *  les sélecteurs partent de `body.chatbox`. */
+export function feuilleDeLaChatbox(depot: string | null): string {
+  const C = CLASSE_DE_CONFORT;
+  const police = depot === null ? "" : `
+@font-face{font-family:"OpenDyslexic";font-weight:400;font-display:swap;src:url("${depot}assets/polices/opendyslexic-regular.woff2") format("woff2")}
+@font-face{font-family:"OpenDyslexic";font-weight:700;font-display:swap;src:url("${depot}assets/polices/opendyslexic-bold.woff2") format("woff2")}`;
+  const icones =
+    ':not([class^="ion-"]):not([class*=" ion-"]):not(.material-symbols-outlined):not(.fa)';
+  return `${police}
+body.${C.espacement} *${icones}{letter-spacing:.12em!important;word-spacing:.16em!important;line-height:1.6!important}
+body.${C.dyslexie} *${icones}{font-family:"OpenDyslexic","Nunito Sans",system-ui,sans-serif!important}
+body.${C.gauche} :is([style*="justify"],[align="justify"]){text-align:start!important;text-align-last:auto!important}
+body.${C.contraste}{--wm-texte-doux:var(--wm-texte-corps);--wm-texte-pale:var(--wm-texte-corps)}
+body.${C.contraste} :is(.date-and-time,.chatbox-date,.msg){opacity:1!important}
+body.${C.liens} a{text-decoration:underline!important}
+body.${C.focus} :focus-visible{outline:3px solid currentcolor!important;outline-offset:2px!important}
+body.${C.animations} *,body.${C.animations} *::before,body.${C.animations} *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+`;
 }
 
 // ── le style des sprites ────────────────────────────────────────────
@@ -299,8 +490,12 @@ export function poserLAccessibilite(
  * `EVENEMENT_STYLE` part, et `module-style-des-sprites.ts` réécrit les
  * sprites de la page sans la recharger.
  */
-function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLElement {
-  const bloc = element(doc, "div", "wm-confort__sprites");
+function blocDesSprites(
+  doc: Document,
+  prefs: Preferences,
+  depot: string,
+): { bloc: HTMLElement; choisir: (style: StyleDeSprite) => void } {
+  const bloc = element(doc, "div", "wm-confort__sprites wm-confort__section");
   const titre = element(doc, "p", "wm-confort__titre", "Sprites");
   titre.id = "wm-confort-sprites-titre";
   const groupe = element(doc, "div", "wm-confort__styles");
@@ -308,9 +503,10 @@ function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLE
   groupe.setAttribute("aria-labelledby", titre.id);
 
   //  L'APERÇU BOUGE SI LE JOUEUR N'A PAS DEMANDÉ MOINS DE MOUVEMENT —
-  //  la même règle que les sprites eux-mêmes.
-  const bouge = !(doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
-    false);
+  //  à son système OU au panneau — la même règle que les sprites.
+  const bouge = (): boolean =>
+    !(doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false) &&
+    !(doc.body?.classList.contains(CLASSE_DE_CONFORT.animations) ?? false);
 
   const choix: { style: StyleDeSprite; bouton: HTMLButtonElement }[] = [];
   const marquer = (actif: StyleDeSprite): void => {
@@ -341,7 +537,7 @@ function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLE
     //  `display: none`, et une image paresseuse n'y est pas demandée.
     img.loading = "lazy";
     img.decoding = "async";
-    img.src = adresseDeLApercu(style, bouge, depot);
+    img.src = adresseDeLApercu(style, bouge(), depot);
     //  L'IMAGE EST DÉCORATIVE : le nom du style dit tout. Et elle montre
     //  SON style, jamais celui du joueur — la réécriture ne la touche pas.
     img.alt = "";
@@ -353,12 +549,7 @@ function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLE
     );
     b.addEventListener("click", () => choisir(style, false));
     b.addEventListener("keydown", (e) => {
-      const k = (e as KeyboardEvent).key;
-      const pas = k === "ArrowRight" || k === "ArrowDown"
-        ? 1
-        : k === "ArrowLeft" || k === "ArrowUp"
-        ? -1
-        : 0;
+      const pas = pasDeFleche((e as KeyboardEvent).key);
       if (pas === 0) return;
       e.preventDefault();
       const i = choix.findIndex((c) => c.style === style);
@@ -368,12 +559,26 @@ function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLE
     groupe.appendChild(b);
   }
   marquer(prefs.styleDeSprite());
+  //  Le mouvement se règle sans recharger : les aperçus suivent.
+  doc.addEventListener(EVENEMENT_STYLE, () => {
+    for (const { style, bouton } of choix) {
+      const img = bouton.querySelector("img");
+      const voulue = adresseDeLApercu(style, bouge(), depot);
+      if (img !== null && img.getAttribute("src") !== voulue) img.src = voulue;
+    }
+  });
   //  « informe le joueur que pour certaines générations, quand un style
   //  n'a pas un Pokémon, il prend le sprite de la génération suivante »
   //  — 22 décembre. La phrase est la sienne.
   const repli = element(doc, "p", "wm-confort__repli", PHRASE_DU_REPLI);
   bloc.append(titre, groupe, repli);
-  return bloc;
+  return {
+    bloc,
+    choisir: (style) => {
+      prefs.poserStyleDeSprite(style);
+      marquer(style);
+    },
+  };
 }
 
 // ── l'encart de notifications ───────────────────────────────────────

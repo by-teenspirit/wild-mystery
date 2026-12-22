@@ -151,7 +151,7 @@ const ferme = await p.evaluate(() => {
   };
 });
 dire("le panneau est caché au départ", ferme.cache === true && ferme.visible === false);
-dire("et il porte bien les cinq réglages", ferme.choix === 5, JSON.stringify(ferme));
+dire("et il porte bien les sept réglages", ferme.choix === 7, JSON.stringify(ferme));
 
 // ── il s'ouvre, ET IL NE DÉPASSE PAS ────────────────────────────────
 async function ouvrirEtMesurer() {
@@ -188,11 +188,11 @@ dire("et il ne fait rien déborder horizontalement", !ouvert.debordDuDocument);
 // ── un réglage se coche, et ça se voit sur la page ──────────────────
 const coche = await p.evaluate(() => {
   const choix = [...document.querySelectorAll(".wm-confort__choix")];
-  const grossir = choix.find((c) => /Grossir/i.test(c.textContent));
+  const grossir = choix.find((c) => /Souligner/i.test(c.textContent));
   grossir.click();
   return {
     presse: grossir.getAttribute("aria-pressed"),
-    classeSurLeCorps: document.body.classList.contains("wm-texte-large"),
+    classeSurLeCorps: document.body.classList.contains("wm-liens-soulignes"),
     //  La clé est celle de `src/navigateur/preferences.ts` — `wm.confort` —
     //  et on la lit telle quelle plutôt que de deviner : une clé
     //  devinée ferait passer le test en ne vérifiant rien.
@@ -498,6 +498,493 @@ dire(
   tchat !== null && tchat.droite <= 64,
   JSON.stringify({ borddroit: tchat?.droite, colonne: 49, morsure: (tchat?.droite ?? 0) - 49 }),
 );
+
+// ════════════════════════════════════════════════════════════════════
+//  LE PANNEAU COMPLET, MESURÉ PARTOUT (22 décembre)
+//
+//  « tu pourras vérifier après que le confort de lecture fonctionne
+//  concrètement partout ? et rend le accessibles à un maximum de
+//  personnes s'il te plaît, j'aimerai quelque chose de complet ».
+//
+//  CE QUE L'AUDIT DU FORUM A TROUVÉ, et que ce bloc interdit :
+//
+//    · « Souligner tous les liens » : 0 % des liens du forum ;
+//    · « Réduire les animations » : aucune animation arrêtée ;
+//      — les deux règles visaient `#modernbb` DANS le corps, alors que
+//      sur le forum `#modernbb` EST le corps ;
+//    · « Grossir le texte » : 42 % du profil, 44 % de la messagerie ;
+//    · « Police pour la dyslexie » : la carte de dresseur et les
+//      annonces restaient en Roboto ;
+//    · la chatbox : rien du tout.
+//
+//  On monte donc TROIS DOCUMENTS : une page du forum (`<body
+//  id="modernbb">`), une annexe (`<div id="modernbb">` dans le corps),
+//  et une chatbox (un `<object>` de la même origine). Chaque réglage
+//  est mesuré dans chacun, sur des éléments que d'autres feuilles ont
+//  dessinés EN DUR — c'est là que ça ratait.
+// ════════════════════════════════════════════════════════════════════
+
+const DUR = `<style>
+  .dur-police{font-family:Roboto,sans-serif}
+  .dur-taille{font-size:11px}
+  .dur-interligne{line-height:12px;letter-spacing:0}
+  .anime{transition:opacity 2s linear;animation:wm-essai 3s infinite}
+  @keyframes wm-essai{to{opacity:.5}}
+</style>`;
+const CONTENU = `
+<p class="dur-police">Une ligne écrite en Roboto par sa propre feuille.</p>
+<p class="dur-taille">Une ligne écrite à 11 px en dur.</p>
+<p class="dur-interligne">Une ligne à l'interligne en pixels.</p>
+<div style="text-align: justify">Un message justifié par la balise du forum, assez long pour que la justification se voie sur deux lignes au moins dans la colonne.</div>
+<p><span id="size" style="font-size:20px">un [size] écrit en ligne par un joueur</span> et <em class="relatif" style="font-size:1.5em">un enfant en em</em></p>
+<p><a href="/t1-un-sujet" id="lien">un lien dans le message</a></p>
+<button type="button" id="cible">un bouton qu'on atteint au clavier</button>
+<div class="anime" id="anime">qui bouge</div>
+<object id="frame_chatbox" data="/chatbox/?page=front&" type="text/html" width="400" height="160"></object>`;
+const FORUM = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
+<style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style>${DUR}</head>
+<body id="modernbb"><div id="page-body"><div class="postbody"><div class="content">${CONTENU}</div></div></div>
+<script src="/js/wild-mystery.js"></script></body></html>`;
+const ANNEXE = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
+<style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style>${DUR}</head>
+<body><div id="modernbb"><nav class="wm-retour"><a class="wm-retour__lien" href="/">Accueil</a></nav>
+<main class="wm-annexe"><div id="page-body">${CONTENU}</div></main></div>
+<script src="/js/annexes.js"></script></body></html>`;
+const CHATBOX = `<!doctype html><html><head><meta charset="utf-8">
+<style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
+<style>body{font:12px Roboto,sans-serif} .msg{line-height:14px}</style></head>
+<body class="chatbox"><div id="chatbox"><p class="msg"><a href="/u1" id="pseudo">Jake</a> : bonjour à tous</p></div></body></html>`;
+
+async function monter(html, largeur = 1280) {
+  const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 } });
+  const q = await ctx.newPage();
+  q.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  await q.route("**/*", (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname.includes("opendyslexic")) {
+      return r.fulfill({
+        contentType: "font/woff2",
+        body: readFileSync(
+          R +
+            `assets/polices/opendyslexic-${
+              u.pathname.includes("bold") ? "bold" : "regular"
+            }.woff2`,
+        ),
+      });
+    }
+    if (u.pathname.startsWith("/js/")) {
+      return r.fulfill({
+        contentType: "text/javascript",
+        body: readFileSync(R + u.pathname.slice(1), "utf8"),
+      });
+    }
+    if (/(monomer|switcheroo)\.js/.test(u.pathname) || u.pathname.endsWith(".json")) {
+      return r.fulfill({ contentType: "text/javascript", body: "" });
+    }
+    if (u.pathname.startsWith("/chatbox")) {
+      return r.fulfill({ contentType: "text/html; charset=utf-8", body: CHATBOX });
+    }
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: html });
+  });
+  return { ctx, q };
+}
+
+/** Ce que les réglages ont fait, lu dans la page et dans la chatbox. */
+const MESURE = () => {
+  const s = (e) => getComputedStyle(e);
+  const q = (x) => document.querySelector(x);
+  const cb = q("#frame_chatbox")?.contentDocument ?? null;
+  const n = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
+  const dur = q(".dur-interligne");
+  return {
+    classes: document.body.className,
+    lien: s(q("#lien")).textDecorationLine,
+    police: s(q(".dur-police")).fontFamily,
+    taille: n(s(q(".dur-taille")).fontSize),
+    tailleSize: n(s(q("#size")).fontSize),
+    tailleEm: n(s(q(".relatif")).fontSize),
+    interligne: Number((n(s(dur).lineHeight) / n(s(dur).fontSize)).toFixed(2)),
+    lettre: Number((n(s(dur).letterSpacing) / n(s(dur).fontSize)).toFixed(3)),
+    justifie: s(q('[style*="justify"]')).textAlign,
+    anime: [s(q("#anime")).transitionDuration, s(q("#anime")).animationDuration].join(" "),
+    chatbox: cb === null || cb.body === null ? null : {
+      classes: cb.body.className,
+      feuille: cb.getElementById("wm-confort-chatbox") !== null,
+      lien: getComputedStyle(cb.getElementById("pseudo")).textDecorationLine,
+      police: getComputedStyle(cb.querySelector(".msg")).fontFamily,
+      taille: n(getComputedStyle(cb.querySelector(".msg")).fontSize),
+    },
+  };
+};
+
+const cocher = (q, quoi) =>
+  q.evaluate((quoi) => {
+    for (const libelle of quoi) {
+      const b = [...document.querySelectorAll(".wm-confort__choix")].find((c) =>
+        c.getAttribute("aria-label") === libelle
+      );
+      b?.click();
+    }
+  }, quoi);
+const palier = (q, nom) =>
+  q.evaluate((nom) => {
+    [...document.querySelectorAll(".wm-confort__palier")].find((b) =>
+      b.textContent.includes(nom)
+    )
+      ?.click();
+  }, nom);
+
+for (const [nom, html] of [["LE FORUM", FORUM], ["UNE ANNEXE", ANNEXE]]) {
+  console.log(`\n── le panneau complet, sur ${nom.toLowerCase()} ──`);
+  const { ctx, q } = await monter(html);
+  await q.goto("https://exemple.test/");
+  await q.waitForFunction(() => document.querySelector(".wm-confort__panneau") !== null, null, {
+    timeout: 5000,
+  }).catch(() => {});
+  await q.waitForTimeout(400);
+  const avant = await q.evaluate(MESURE);
+
+  //  LA STRUCTURE, ce qu'un lecteur d'écran en entend.
+  const structure = await q.evaluate(() => {
+    const pan = document.querySelector("#wm-confort-panneau");
+    const choix = [...pan.querySelectorAll(".wm-confort__choix")];
+    const groupes = [...pan.querySelectorAll('.wm-confort__choix-liste[role="group"]')];
+    const paliers = [...pan.querySelectorAll('.wm-confort__paliers [role="radio"]')];
+    return {
+      nomDuPanneau: document.getElementById(pan.getAttribute("aria-labelledby") ?? "")
+        ?.textContent,
+      choix: choix.length,
+      decrits: choix.filter((c) =>
+        (document.getElementById(c.getAttribute("aria-describedby") ?? "")?.textContent ?? "")
+          .length > 10
+      ).length,
+      presses: choix.filter((c) =>
+        c.getAttribute("aria-pressed") === "false"
+      ).length,
+      groupes: groupes.map((g) =>
+        document.getElementById(g.getAttribute("aria-labelledby"))?.textContent
+      ),
+      paliers: paliers.map((b) =>
+        `${b.textContent.replace(/^A/, "")}:${b.getAttribute("aria-checked")}:${b.tabIndex}`
+      ),
+      radiogroup: pan.querySelector(".wm-confort__paliers")?.getAttribute("role"),
+      remettre: pan.querySelector(".wm-confort__remettre")?.textContent,
+      statut: pan.querySelector('[role="status"]')?.getAttribute("aria-live"),
+    };
+  });
+  dire(
+    `${nom} : SEPT RÉGLAGES EN TROIS GROUPES NOMMÉS, chacun décrit et à l'état dit`,
+    structure.choix === 7 && structure.decrits === 7 && structure.presses === 7 &&
+      structure.groupes.join() === "Lecture,Affichage,Mouvement" &&
+      structure.nomDuPanneau === "Confort de lecture",
+    JSON.stringify(structure),
+  );
+  dire(
+    `${nom} : LA TAILLE EST UN GROUPE RADIO DE QUATRE PALIERS, 100 % coché`,
+    structure.radiogroup === "radiogroup" &&
+      structure.paliers.join(" ") ===
+        "100 %:true:0 115 %:false:-1 130 %:false:-1 150 %:false:-1",
+    structure.paliers.join(" "),
+  );
+  dire(
+    `${nom} : un bouton pour tout remettre, et une région qui l'annonce`,
+    structure.remettre === "Tout remettre par défaut" && structure.statut === "polite",
+  );
+
+  //  CHAQUE RÉGLAGE, mesuré sur ce que d'autres feuilles ont écrit en dur.
+  await cocher(q, [
+    "Aérer le texte",
+    "Police pour la dyslexie",
+    "Ne plus justifier le texte",
+    "Souligner tous les liens",
+    "Réduire les animations",
+  ]);
+  await palier(q, "130 %");
+  await q.waitForTimeout(500);
+  const apres = await q.evaluate(MESURE);
+  const mesures = JSON.stringify({ avant, apres });
+  dire(
+    `${nom} : LES LIENS SE SOULIGNENT`,
+    apres.lien.includes("underline") && !avant.lien.includes("underline"),
+    mesures,
+  );
+  dire(
+    `${nom} : LA POLICE PASSE, même sur une feuille qui écrit Roboto en dur`,
+    apres.police.startsWith('"OpenDyslexic"') || apres.police.startsWith("OpenDyslexic"),
+    apres.police,
+  );
+  dire(
+    `${nom} : L'INTERLIGNE ÉCRIT EN PIXELS S'AÈRE AUSSI (≥ 1,5 ; interlettre ≥ 0,12)`,
+    apres.interligne >= 1.5 && apres.lettre >= 0.12,
+    mesures,
+  );
+  dire(
+    `${nom} : LE TEXTE JUSTIFIÉ PAR UN MESSAGE SE RANGE À GAUCHE`,
+    apres.justifie === "start" && avant.justifie === "justify",
+    `${avant.justifie} → ${apres.justifie}`,
+  );
+  dire(
+    `${nom} : LES ANIMATIONS S'ARRÊTENT`,
+    apres.anime === "1e-05s 1e-05s",
+    `${avant.anime} → ${apres.anime}`,
+  );
+  dire(
+    `${nom} : À 130 %, UN TEXTE ÉCRIT À 11 PX EN DUR PASSE À 14,3`,
+    Math.abs(apres.taille - 14.3) < 0.15,
+    `${avant.taille} → ${apres.taille}`,
+  );
+  dire(
+    `${nom} : un [size] en ligne grossit aussi, et un enfant en em ne grossit pas deux fois`,
+    Math.abs(apres.tailleSize - 26) < 0.15 &&
+      Math.abs(apres.tailleEm / avant.tailleEm - 1.3) < 0.02,
+    `size ${avant.tailleSize} → ${apres.tailleSize} · em ${avant.tailleEm} → ${apres.tailleEm}`,
+  );
+
+  //  TOUT LE TEXTE DE LA PAGE, pas trois exemples : chaque élément qui
+  //  porte du texte visible est à 130 % de ce qu'il était.
+  const partout = await q.evaluate(async () => {
+    const lire = () =>
+      [...document.querySelectorAll("#page-body *, .wm-retour *, .wm-coin *")].filter((e) =>
+        e.closest("[data-wm-taille-fixe], .wm-coin__texte, svg, .material-symbols-outlined") ===
+          null &&
+        [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== "")
+      );
+    const elements = lire();
+    const maintenant = elements.map((e) => parseFloat(getComputedStyle(e).fontSize));
+    return { elements: elements.length, maintenant };
+  });
+  //  Le même relevé à 100 % pour comparer, sur les mêmes éléments.
+  await palier(q, "100 %");
+  await q.waitForTimeout(200);
+  const base = await q.evaluate(() =>
+    [...document.querySelectorAll("#page-body *, .wm-retour *, .wm-coin *")].filter((e) =>
+      e.closest("[data-wm-taille-fixe], .wm-coin__texte, svg, .material-symbols-outlined") ===
+        null &&
+      [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== "")
+    ).map((e) => parseFloat(getComputedStyle(e).fontSize))
+  );
+  const rates = partout.maintenant.filter((t, i) => Math.abs(t - base[i] * 1.3) > 0.15).length;
+  //  LES ÉTIQUETTES DU COIN GARDENT LEUR TAILLE : à 130 %, « CONFORT »
+  //  sortait de l'écran. Elles sont exclues du relevé ci-dessus, et on
+  //  vérifie ici qu'elles tiennent dans leur bouton.
+  const coin = await q.evaluate(() =>
+    [...document.querySelectorAll(".wm-coin__texte")].map((e) => ({
+      taille: getComputedStyle(e).fontSize,
+      dedans: e.getBoundingClientRect().right <=
+        e.closest("button").getBoundingClientRect().right + 0.5,
+    }))
+  );
+  dire(
+    `${nom} : à 130 %, les étiquettes du coin gardent leur taille et tiennent dans leur bouton`,
+    coin.every((c) => c.dedans),
+    JSON.stringify(coin),
+  );
+  dire(
+    `${nom} : TOUT LE TEXTE GROSSIT DE 30 %, sans exception`,
+    partout.elements > 10 && rates === 0 && base.length === partout.elements,
+    `${partout.elements} éléments · ${rates} raté(s)`,
+  );
+  const retour = await q.evaluate(MESURE);
+  dire(
+    `${nom} : À 100 %, TOUT REVIENT, [size] du joueur compris`,
+    retour.taille === avant.taille && retour.tailleSize === 20 &&
+      retour.tailleEm === avant.tailleEm,
+    JSON.stringify({ taille: retour.taille, size: retour.tailleSize, em: retour.tailleEm }),
+  );
+  dire(
+    `${nom} : et le [size] reste écrit en ligne, tel que le joueur l'a mis`,
+    await q.evaluate(() =>
+      document.querySelector("#size").getAttribute("style").replace(/\s/g, "") ===
+        "font-size:20px;"
+    ),
+  );
+
+  //  CE QUI ARRIVE APRÈS : une infobulle, un message qu'on ajoute.
+  await palier(q, "150 %");
+  await q.evaluate(() => {
+    const d = document.createElement("div");
+    d.className = "dur-taille";
+    d.id = "arrive";
+    d.innerHTML = 'arrivé après <b style="font-size:2em">gras en em</b>';
+    document.querySelector("#page-body").appendChild(d);
+  });
+  await q.waitForTimeout(200);
+  const arrive = await q.evaluate(() => ({
+    d: parseFloat(getComputedStyle(document.getElementById("arrive")).fontSize),
+    b: parseFloat(getComputedStyle(document.querySelector("#arrive b")).fontSize),
+  }));
+  dire(
+    `${nom} : CE QUI ARRIVE APRÈS GROSSIT UNE FOIS, et une seule`,
+    Math.abs(arrive.d - 16.5) < 0.15 && Math.abs(arrive.b - 33) < 0.2,
+    JSON.stringify(arrive),
+  );
+
+  //  LE CLAVIER : les flèches changent de palier, le focus suit.
+  const clavier = await q.evaluate(() => {
+    //  Le panneau OUVERT : on ne met pas le focus dans ce qui est caché.
+    if (document.querySelector("#wm-confort-panneau").hidden) {
+      document.querySelector(".wm-confort__bouton").click();
+    }
+    const coche = document.querySelector('.wm-confort__palier[aria-checked="true"]');
+    coche.focus();
+    coche.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    const maintenant = document.querySelector('.wm-confort__palier[aria-checked="true"]');
+    return { nom: maintenant.textContent, focus: document.activeElement === maintenant };
+  });
+  dire(
+    `${nom} : les flèches changent de palier, et le focus suit`,
+    clavier.nom.endsWith("130 %") && clavier.focus,
+    JSON.stringify(clavier),
+  );
+
+  //  LE REPÈRE CLAVIER, au vrai clavier (Tab), pas au `focus()`.
+  await cocher(q, ["Repère clavier bien visible"]);
+  await q.evaluate(() => document.activeElement?.blur());
+  await q.evaluate(() => document.querySelector("#lien").focus());
+  await q.keyboard.press("Tab");
+  const repere = await q.evaluate(() => {
+    const e = document.activeElement;
+    const s = getComputedStyle(e);
+    return {
+      id: e.id,
+      largeur: parseFloat(s.outlineWidth),
+      style: s.outlineStyle,
+      ombre: s.boxShadow !== "none",
+    };
+  });
+  dire(
+    `${nom} : LE REPÈRE CLAVIER FAIT 3 PX ET UN LISERÉ`,
+    repere.id === "cible" && repere.largeur === 3 && repere.style === "solid" && repere.ombre,
+    JSON.stringify(repere),
+  );
+
+  //  LE CONTRASTE COCHÉ À LA MAIN fait ce que fait celui du système.
+  await cocher(q, ["Contraste renforcé"]);
+  const contrasteMain = await q.evaluate(() => {
+    const c = getComputedStyle(document.body);
+    return {
+      pale: c.getPropertyValue("--wm-texte-pale").trim(),
+      corps: c.getPropertyValue("--wm-texte-corps").trim(),
+      filet: c.getPropertyValue("--wm-bord-fin").trim(),
+      encre: c.getPropertyValue("--wm-encre").trim(),
+    };
+  });
+  dire(
+    `${nom} : CONTRASTE RENFORCÉ COCHÉ : le pâle rejoint le corps, les filets passent à l'encre`,
+    contrasteMain.pale === contrasteMain.corps && contrasteMain.filet === contrasteMain.encre,
+    JSON.stringify(contrasteMain),
+  );
+
+  //  LA CHATBOX, document à part, reçoit tout.
+  await q.waitForFunction(
+    () =>
+      document.querySelector("#frame_chatbox")?.contentDocument?.getElementById(
+        "wm-confort-chatbox",
+      ) != null,
+    null,
+    { timeout: 5000 },
+  ).catch(() => {});
+  const cb = (await q.evaluate(MESURE)).chatbox;
+  dire(
+    `${nom} : LA CHATBOX SUIT : classes, feuille, liens soulignés, police, taille`,
+    cb !== null && cb.feuille && cb.classes.includes("wm-liens-soulignes") &&
+      cb.lien.includes("underline") &&
+      cb.police.includes("OpenDyslexic") && Math.abs(cb.taille - 12 * 1.3) < 0.15,
+    JSON.stringify(cb),
+  );
+
+  //  RETENU D'UNE PAGE À L'AUTRE.
+  await q.reload();
+  await q.waitForFunction(() => document.querySelector(".wm-confort__panneau") !== null, null, {
+    timeout: 5000,
+  }).catch(() => {});
+  await q.waitForTimeout(300);
+  const recharge = await q.evaluate(MESURE);
+  dire(
+    `${nom} : APRÈS UN RECHARGEMENT, TOUT EST LÀ`,
+    recharge.lien.includes("underline") && Math.abs(recharge.taille - 14.3) < 0.15 &&
+      recharge.classes.includes("wm-contraste"),
+    JSON.stringify({ classes: recharge.classes, taille: recharge.taille }),
+  );
+
+  //  TOUT REMETTRE.
+  await q.evaluate(() => document.querySelector(".wm-confort__remettre").click());
+  await q.waitForTimeout(200);
+  const remis = await q.evaluate(() => ({
+    ...(() => {
+      const c = document.body.className.split(/\s+/).filter((x) =>
+        /^wm-(texte|police|sans|liens|contraste|focus)/.test(x)
+      );
+      return { classes: c };
+    })(),
+    taille: parseFloat(getComputedStyle(document.querySelector(".dur-taille")).fontSize),
+    annonce: document.querySelector('.wm-confort__panneau [role="status"]').textContent,
+    retenu: [localStorage.getItem("wm.confort"), localStorage.getItem("wm.taille")],
+  }));
+  dire(
+    `${nom} : TOUT REMETTRE PAR DÉFAUT efface tout, et le dit`,
+    remis.classes.length === 0 && remis.taille === 11 &&
+      remis.annonce === "Réglages remis par défaut." &&
+      remis.retenu.join() === ",1",
+    JSON.stringify(remis),
+  );
+  await ctx.close();
+}
+
+//  QUI AVAIT COCHÉ L'ANCIEN « GROSSIR LE TEXTE » le retrouve.
+{
+  const { ctx, q } = await monter(FORUM);
+  await q.goto("https://exemple.test/");
+  await q.evaluate(() => {
+    localStorage.setItem("wm.confort", "texte,liens");
+    localStorage.removeItem("wm.taille");
+  });
+  await q.reload();
+  await q.waitForTimeout(400);
+  const migre = await q.evaluate(() => ({
+    taille: parseFloat(getComputedStyle(document.querySelector(".dur-taille")).fontSize),
+    coche: document.querySelector('.wm-confort__palier[aria-checked="true"]')?.textContent,
+    lien: getComputedStyle(document.querySelector("#lien")).textDecorationLine,
+  }));
+  dire(
+    "L'ANCIEN « GROSSIR LE TEXTE » DEVIENT LE PALIER 115 %, sans rien perdre d'autre",
+    Math.abs(migre.taille - 12.7) < 0.15 && migre.coche?.endsWith("115 %") &&
+      migre.lien.includes("underline"),
+    JSON.stringify(migre),
+  );
+  await ctx.close();
+}
+
+//  À 400 % DE ZOOM (une fenêtre de 320 px), LE PANNEAU SE LIT ENCORE :
+//  il défile en lui-même, et son dernier bouton s'atteint.
+{
+  const { ctx, q } = await monter(FORUM, 320);
+  await q.setViewportSize({ width: 320, height: 256 });
+  await q.goto("https://exemple.test/");
+  await q.waitForTimeout(400);
+  const zoom = await q.evaluate(() => {
+    document.querySelector(".wm-confort__bouton").click();
+    const pan = document.querySelector("#wm-confort-panneau");
+    const r = pan.getBoundingClientRect();
+    const dernier = pan.querySelector(".wm-confort__remettre");
+    dernier.scrollIntoView({ block: "nearest" });
+    const d = dernier.getBoundingClientRect();
+    return {
+      dedans: r.left >= 0 && r.right <= innerWidth && r.top >= 0,
+      defile: pan.scrollHeight > pan.clientHeight && getComputedStyle(pan).overflowY === "auto",
+      dernierVisible: d.bottom <= r.bottom + 1 && d.top >= r.top - 1,
+      largeur: Math.round(r.width),
+    };
+  });
+  dire(
+    "À 400 % (320 × 256), LE PANNEAU TIENT, DÉFILE, ET SON DERNIER BOUTON S'ATTEINT",
+    zoom.dedans && zoom.defile && zoom.dernierVisible,
+    JSON.stringify(zoom),
+  );
+  await ctx.close();
+}
 
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);

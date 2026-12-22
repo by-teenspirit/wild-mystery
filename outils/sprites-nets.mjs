@@ -161,11 +161,20 @@ for (const densite of [2, 1]) {
       vu.marge.boite.join() === "56,56" && vu.ptera.boite.join() === "56,56",
     ["absol", "sol", "marge", "ptera"].map((k) => vu[k].boite.join("×")).join(" · "),
   );
+  //  « Vérifie partout qu'ils ne sont agrandis nulle part » — 22 décembre.
   dire(
-    "un petit sprite dans une grande case passe à ×2",
-    vu.sol.echelle === "2" &&
-      vu.sol.dessin.join() === `${vu.sol.nat[0] * 2},${vu.sol.nat[1] * 2}`,
+    "JAMAIS AGRANDI : un petit sprite dans une grande case reste à sa taille",
+    vu.sol.echelle === "1" && vu.sol.dessin.join() === vu.sol.nat.join(),
     `${vu.sol.nat.join("×")} → ${vu.sol.dessin.join("×")}`,
+  );
+  dire(
+    "AUCUN SPRITE DE LA PAGE N'EST PEINT PLUS GRAND QUE SON IMAGE",
+    ["absol", "sol", "marge", "ptera", "plie"].every((k) =>
+      vu[k].dessin[0] === 0 || vu[k].dessin[0] <= vu[k].nat[0] + 0.5
+    ),
+    ["absol", "sol", "marge", "ptera"].map((k) => `${k} ${echelle(vu[k]).toFixed(2)}`).join(
+      " · ",
+    ),
   );
   dire(
     "UN SPRITE POSÉ AU SOL Y RESTE",
@@ -184,7 +193,7 @@ for (const densite of [2, 1]) {
     densite === 2 ? vu.absol.rendu === "pixelated" : vu.absol.rendu !== "pixelated",
     `${vu.absol.echelle} · ${vu.absol.rendu}`,
   );
-  dire("×2 est net partout", vu.sol.rendu === "pixelated", vu.sol.rendu);
+  dire("×1 est net partout", vu.sol.rendu === "pixelated", vu.sol.rendu);
   dire("un avatar n'est pas un sprite : on n'y touche pas", vu.avatar.echelle === null);
   dire("une image cachée attend d'avoir une case", vu.plie.echelle === null);
 
@@ -318,9 +327,14 @@ for (const mouvement of ["normal", "réduit"]) {
     ).catch(() => {});
   const avant = await src();
 
+  //  SOUS « MOINS DE MOUVEMENT », LA CARTE EST CHARGÉE (22 décembre) :
+  //  elle sert à figer les gifs que Forumactif pose lui-même dans les
+  //  zones et les messages. Sinon, rien à charger.
   dire(
-    "PAR DÉFAUT, LE STYLE DU FORUM, ET AUCUNE CARTE CHARGÉE",
-    cartes.length === 0,
+    mouvement === "normal"
+      ? "PAR DÉFAUT, LE STYLE DU FORUM, ET AUCUNE CARTE CHARGÉE"
+      : "MOINS DE MOUVEMENT : la carte est chargée, pour figer les gifs du forum",
+    mouvement === "normal" ? cartes.length === 0 : cartes.length === 1,
     `${cartes.length} requête(s)`,
   );
 
@@ -407,7 +421,8 @@ for (const mouvement of ["normal", "réduit"]) {
   await p.keyboard.press("ArrowRight");
   await attendre("/gen6/|/versions/");
   const clavier = await p.evaluate(() => ({
-    choisi: document.querySelector('[role="radio"][aria-checked="true"]')?.dataset.wmStyle,
+    choisi: document.querySelector('.wm-confort__styles [role="radio"][aria-checked="true"]')
+      ?.dataset.wmStyle,
     focus: document.activeElement?.dataset?.wmStyle,
   }));
   apres = await src();
@@ -436,13 +451,52 @@ for (const mouvement of ["normal", "réduit"]) {
   await attendre("/retro/");
   apres = await src();
   const coche = await p.evaluate(() =>
-    document.querySelector('[role="radio"][aria-checked="true"]')?.dataset.wmStyle
+    document.querySelector('.wm-confort__styles [role="radio"][aria-checked="true"]')?.dataset
+      .wmStyle
   );
   dire(
     "LE CHOIX EST GARDÉ D'UNE PAGE À L'AUTRE",
     apres.fige === fige("retro", 133) && coche === "retro",
     `${coche} · ${fin(apres.fige, 2)}`,
   );
+
+  //  « RÉDUIRE LES ANIMATIONS » FIGE LES SPRITES (22 décembre), même au
+  //  style du forum, sans recharger — et les décocher les rend animés.
+  if (bouge) {
+    await p.click(".wm-confort__bouton"); //  rouvert : la page a été rechargée
+    await p.click('[data-wm-style="forum"]');
+    await attendre("/forum/");
+    const gel = async (oui) => {
+      await p.evaluate((oui) => {
+        document.body.classList.toggle("wm-sans-animation", oui);
+        document.dispatchEvent(new CustomEvent("wm:style-des-sprites"));
+      }, oui);
+      await p.waitForFunction(
+        (oui) =>
+          /sprites-figes\/forum\/25\.png$/.test(
+            document.getElementById("anime").getAttribute("src"),
+          ) === oui,
+        oui,
+        { timeout: 3000 },
+      ).catch(() => {});
+      return await p.evaluate(() => ({
+        anime: document.getElementById("anime").getAttribute("src"),
+        apercu: document.querySelector('[data-wm-style="forum"] img').getAttribute("src"),
+      }));
+    };
+    const fige1 = await gel(true);
+    dire(
+      "« RÉDUIRE LES ANIMATIONS » FIGE LE SPRITE ANIMÉ ET L'APERÇU, au style du forum",
+      fige1.anime === fige("forum", 25) && fige1.apercu.endsWith("apercus/forum-fige.png"),
+      `${fin(fige1.anime, 2)} · ${fin(fige1.apercu, 1)}`,
+    );
+    const anime1 = await gel(false);
+    dire(
+      "et le décocher le rend animé",
+      anime1.anime === avant.anime && anime1.apercu.endsWith("apercus/forum-anime.gif"),
+      `${fin(anime1.anime, 3)} · ${fin(anime1.apercu, 1)}`,
+    );
+  }
   await ctx.close();
 }
 

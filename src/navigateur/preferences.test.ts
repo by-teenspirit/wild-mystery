@@ -1,7 +1,9 @@
 import { assertEquals } from "@std/assert";
 import {
   CLE_CARTE,
+  CLE_CONFORT,
   CLE_SPRITES,
+  CLE_TAILLE,
   CLE_THEME,
   Preferences,
   type Stockage,
@@ -105,4 +107,25 @@ Deno.test("un stockage qui refuse rend les réglages de carte par défaut", () =
   stockage.refuseLEcriture = true;
   prefs.poserReglagesDeCarte({ ...REGLAGES_PAR_DEFAUT, qui: true });
   assertEquals(prefs.reglagesDeCarte(), REGLAGES_PAR_DEFAUT);
+});
+
+Deno.test("LA TAILLE DU TEXTE se pose et se relit, à part des conforts", () => {
+  const { stockage, prefs } = monter();
+  assertEquals(prefs.taille(), 1);
+  prefs.poserConforts(["liens"]);
+  prefs.poserTaille(1.3);
+  assertEquals([prefs.taille(), prefs.conforts()], [1.3, ["liens"]]);
+  assertEquals(stockage.contenu.get(CLE_TAILLE), "1.3");
+});
+
+Deno.test("l'ancien « grossir le texte » coché devient le palier 115 %", () => {
+  const { stockage, prefs } = monter();
+  stockage.contenu.set(CLE_CONFORT, "animations,texte");
+  assertEquals([prefs.taille(), prefs.conforts()], [1.15, ["animations"]]);
+});
+
+Deno.test("un stockage qui refuse rend la taille par défaut", () => {
+  const { stockage, prefs } = monter();
+  stockage.refuseLaLecture = true;
+  assertEquals(prefs.taille(), 1);
 });

@@ -2769,6 +2769,17 @@ elif ! python3 outils/garde-soulignement.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 60. Ce que nos feuilles justifient, « Ne plus justifier » le reprend"
+#
+#  Le réglage de confort liste une à une les classes que nos feuilles
+#  justifient (feuille 12, section 2 quater). Une feuille qui en justifie
+#  une nouvelle sans l'y ajouter laisserait ce texte justifié sous le
+#  réglage — et personne ne coche ce réglage pour vérifier.
+if ! python3 outils/garde-justifier.py; then
+  echo "::error::une classe justifiée échappe à « Ne plus justifier le texte »"
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

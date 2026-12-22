@@ -1199,3 +1199,28 @@ html:has(body.wm-sombre) {
 }
 
 /* ── 14 · la page « Informations » ────────────────────────────────── */
+
+/* ── 15 · un sprite n'est jamais agrandi ──────────────────────────── */
+
+/*  « fait attention, des fois tu fais agrandir les sprites. Vérifie
+    partout qu'ils ne sont agrandis nulle part » — 22 décembre.
+
+    `module-sprites-nets.ts` ne pose jamais une échelle au-dessus de 1,
+    mais il passe APRÈS la feuille : entre le chargement d'une image et
+    son passage — et à chaque changement de style —, c'est la feuille
+    qui peint. Et la feuille avait des cases en `contain` ou en `cover`
+    plus grandes que leur sprite : le guetteur des harnais en a trouvé
+    trente-huit dans le carnet, agrandis de 2 à 17 %.
+
+    `scale-down` est `contain` qui s'arrête à la taille d'origine : il
+    réduit ce qui déborde, il n'agrandit jamais. `!important` parce que
+    la règle doit gagner contre tous les `contain` et `cover` posés
+    feuille par feuille, et contre le `contain` en ligne du module, qui
+    revient au même puisque sa boîte n'est jamais plus grande que
+    l'image. Un portrait qui était recadré en `cover` montre maintenant
+    tout le Pokémon, à sa taille. */
+#modernbb img[src*="/sprites-figes/"],
+#modernbb img[src*="/PokeAPI/sprites"],
+#modernbb img[src*="/assets/apercus/"] {
+  object-fit: scale-down !important;
+}

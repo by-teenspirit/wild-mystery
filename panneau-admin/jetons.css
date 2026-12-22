@@ -590,6 +590,18 @@ body.wm-police-dyslexie {
   }
 }
 
+/* Le même, coché dans le panneau de confort (« Contraste renforcé »,
+   22 décembre) : pour qui n'a pas la main sur les réglages de son
+   système. `body.wm-contraste` et pas `body#modernbb.wm-contraste` : sur
+   les annexes et le carnet, le corps n'a pas l'identifiant `modernbb`,
+   et la chatbox non plus. */
+body.wm-contraste {
+  --wm-bord-fin:   var(--wm-bord-net, #d9c3b1);
+  --wm-bord-net:   var(--wm-encre, #2e2018);
+  --wm-texte-doux: var(--wm-texte-corps, #4e3b30);
+  --wm-texte-pale: var(--wm-texte-corps, #4e3b30);
+}
+
 
 /* ════════════════════════════════════════════════════════════════════
    La chatbox

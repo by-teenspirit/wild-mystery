@@ -132,6 +132,7 @@ outils/gabarits-dans-leur-sujet.py
 outils/garde-decors.py
 outils/garde-droits.py
 outils/garde-fou.sh
+outils/garde-justifier.py
 outils/garde-marqueurs.py
 outils/garde-migrations-essais.py
 outils/garde-migrations.py
@@ -145,6 +146,7 @@ outils/genres.py
 outils/groupes.mjs
 outils/hors-nature.py
 outils/icones.py
+outils/jamais-agrandi.mjs
 outils/jetons.py
 outils/les-identifiants.py
 outils/lignees-des-oeufs.py
@@ -329,6 +331,7 @@ src/adaptateurs/navigateur/module-signalement.ts
 src/adaptateurs/navigateur/module-sprites-nets.ts
 src/adaptateurs/navigateur/module-style-des-sprites.ts
 src/adaptateurs/navigateur/module-switcheroo.ts
+src/adaptateurs/navigateur/module-taille-du-texte.ts
 src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
 src/adaptateurs/navigateur/module-theme-annexe.ts

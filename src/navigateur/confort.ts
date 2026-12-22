@@ -1,8 +1,26 @@
 // ════════════════════════════════════════════════════════════════════
 //  src/navigateur/confort.ts
 //
-//  Les trois réglages d'accessibilité, et ce que l'encart de
-//  notifications a le droit d'afficher. Pur — aucun DOM, aucun réseau.
+//  Les réglages d'accessibilité, la taille du texte, et ce que l'encart
+//  de notifications a le droit d'afficher. Pur — aucun DOM, aucun réseau.
+//
+//  ── LE 22 DÉCEMBRE : « QUELQUE CHOSE DE COMPLET » ────────────────────
+//
+//  « rend le accessibles à un maximum de personnes s'il te plaît,
+//  j'aimerai quelque chose de complet ». Trois réglages s'ajoutent, et
+//  chacun répond à un besoin qu'on peut nommer :
+//
+//    · ne plus justifier — le texte justifié ouvre des trous irréguliers
+//      entre les mots, et c'est la première gêne citée par les lecteurs
+//      dyslexiques (WCAG 1.4.8) ;
+//    · contraste renforcé — le même que `prefers-contrast: more`, pour
+//      qui n'a pas la main sur les réglages de son système ;
+//    · repère clavier bien visible — qui navigue au clavier doit voir où
+//      il est (WCAG 2.4.7, et 2.4.13 pour l'épaisseur).
+//
+//  Et « grossir le texte » devient une taille à quatre paliers : une
+//  case ne suffit pas à une basse vision, et l'ancien réglage ne
+//  touchait pas la moitié du forum.
 //
 //  ── CINQ RÉGLAGES, ET CHACUN A ÉTÉ DISCUTÉ ──────────────────────────
 //
@@ -37,35 +55,65 @@
 // ════════════════════════════════════════════════════════════════════
 
 export const CONFORTS = [
-  "animations",
-  "texte",
   "espacement",
-  "liens",
   "dyslexie",
+  "gauche",
+  "contraste",
+  "liens",
+  "focus",
+  "animations",
 ] as const;
 
 export type Confort = typeof CONFORTS[number];
 
 /** La classe que chaque réglage pose sur `body`. */
 export const CLASSE_DE_CONFORT: Readonly<Record<Confort, string>> = {
-  animations: "wm-sans-animation",
-  texte: "wm-texte-large",
   espacement: "wm-texte-aere",
-  liens: "wm-liens-soulignes",
   dyslexie: "wm-police-dyslexie",
+  gauche: "wm-sans-justifier",
+  contraste: "wm-contraste",
+  liens: "wm-liens-soulignes",
+  focus: "wm-focus-visible",
+  animations: "wm-sans-animation",
 };
 
 /** Ce que le bouton annonce. Au présent, et à la première personne du
  *  joueur : il décrit l'état, pas l'action. */
 export const LIBELLE_DE_CONFORT: Readonly<Record<Confort, string>> = {
-  animations: "Réduire les animations",
-  texte: "Grossir le texte",
   //  « Aérer » et pas « augmenter l'interlignage » : le réglage touche
   //  trois espacements à la fois, et c'est le résultat qu'on nomme.
   espacement: "Aérer le texte",
-  liens: "Souligner tous les liens",
   dyslexie: "Police pour la dyslexie",
+  gauche: "Ne plus justifier le texte",
+  contraste: "Contraste renforcé",
+  liens: "Souligner tous les liens",
+  focus: "Repère clavier bien visible",
+  animations: "Réduire les animations",
 };
+
+/** Une ligne sous chaque libellé : ce que le réglage change, dit
+ *  simplement. Un réglage dont on ne sait pas ce qu'il fait ne se coche
+ *  pas — et c'est la personne qui en a le plus besoin qui hésite le
+ *  plus. */
+export const DETAIL_DE_CONFORT: Readonly<Record<Confort, string>> = {
+  espacement: "Plus d'espace entre les lignes, les lettres et les mots.",
+  dyslexie: "Des lettres plus faciles à distinguer.",
+  gauche: "Tout le texte aligné à gauche, sans trous entre les mots.",
+  contraste: "Les textes pâles et les filets deviennent foncés.",
+  liens: "Les liens se repèrent sans leur couleur.",
+  focus: "Un cadre épais autour de ce que le clavier a choisi.",
+  animations: "Plus rien ne bouge, sprites compris.",
+};
+
+/** Les réglages par groupe, dans l'ordre du panneau. */
+export const GROUPES_DE_CONFORTS: readonly {
+  readonly titre: string;
+  readonly conforts: readonly Confort[];
+}[] = [
+  { titre: "Lecture", conforts: ["espacement", "dyslexie", "gauche"] },
+  { titre: "Affichage", conforts: ["contraste", "liens", "focus"] },
+  { titre: "Mouvement", conforts: ["animations"] },
+];
 
 export function estUnConfort(v: unknown): v is Confort {
   return typeof v === "string" && (CONFORTS as readonly string[]).includes(v);
@@ -75,7 +123,8 @@ export function estUnConfort(v: unknown): v is Confort {
  *
  *  Tolérante : une chaîne vide, un nom inconnu, un doublon, un espace en
  *  trop ne font rien perdre. Le pire cas est un réglage oublié, jamais
- *  une page cassée. */
+ *  une page cassée. (« texte », l'ancien « grossir le texte », est
+ *  devenu une taille à part — voir `tailleDepuis`.) */
 export function confortsDepuis(brut: unknown): readonly Confort[] {
   if (typeof brut !== "string") return [];
   const vus = new Set<Confort>();
@@ -101,6 +150,67 @@ export function basculerConfort(
   return actifs.includes(lequel)
     ? actifs.filter((c) => c !== lequel)
     : CONFORTS.filter((c) => c === lequel || actifs.includes(c));
+}
+
+// ── la taille du texte ──────────────────────────────────────────────
+
+/**
+ * Quatre paliers, et pas une case « grossir ».
+ *
+ * L'ANCIEN RÉGLAGE NE GROSSISSAIT PAS LE FORUM. Il redéfinissait les
+ * jetons de taille ; or les infobulles, la carte de dresseur, les
+ * annonces et tout ce que sert ModernBB écrivent leurs tailles en
+ * pixels. Relevé sur le forum le 22 décembre : 42 % du texte du profil
+ * grossissait, 44 % de la messagerie. La taille passe donc par
+ * `module-taille-du-texte.ts`, qui agrandit CHAQUE texte de la page.
+ *
+ * Les paliers : 115 % est le pas qu'on remarque, 150 % celui que
+ * demande une basse vision sans aller jusqu'au zoom du navigateur, qui
+ * reste la vraie réponse au-delà — et qui marche, lui, sur tout.
+ */
+export const TAILLES = [1, 1.15, 1.3, 1.5] as const;
+
+export type Taille = typeof TAILLES[number];
+
+export const TAILLE_PAR_DEFAUT: Taille = 1;
+
+export function nomDeTaille(t: Taille): string {
+  return `${Math.round(t * 100)} %`;
+}
+
+export function estUneTaille(v: unknown): v is Taille {
+  return typeof v === "number" && (TAILLES as readonly number[]).includes(v);
+}
+
+/**
+ * La taille retenue.
+ *
+ * `ancienConfort` est la chaîne des conforts d'avant le 22 décembre :
+ * qui avait coché « grossir le texte » (`texte`) le retrouve au premier
+ * palier, plutôt que de voir son réglage disparaître sans un mot.
+ */
+export function tailleDepuis(brut: unknown, ancienConfort: unknown = null): Taille {
+  if (typeof brut === "string" && brut.trim() !== "") {
+    const n = Number(brut.trim());
+    return estUneTaille(n) ? n : TAILLE_PAR_DEFAUT;
+  }
+  if (
+    typeof ancienConfort === "string" &&
+    ancienConfort.split(",").some((m) => m.trim() === "texte")
+  ) {
+    return 1.15;
+  }
+  return TAILLE_PAR_DEFAUT;
+}
+
+export function texteDeLaTaille(t: Taille): string {
+  return String(t);
+}
+
+/** La taille d'un texte à un palier, arrondie au dixième de pixel. */
+export function tailleAgrandie(base: number, t: Taille): number {
+  if (!Number.isFinite(base) || base <= 0) return base;
+  return Math.round(base * t * 10) / 10;
 }
 
 // ── l'encart de notifications ───────────────────────────────────────

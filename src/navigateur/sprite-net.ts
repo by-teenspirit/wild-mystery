@@ -56,9 +56,15 @@ export type Affichage = {
   nette: boolean;
 };
 
-/** On n'agrandit pas au-delà : un sprite de 20 px montré à ×6 n'est
- *  plus un sprite, c'est une mosaïque. */
-const PLAFOND = 4;
+/** **UN SPRITE N'EST JAMAIS AGRANDI.** Il peut être réduit pour tenir
+ *  dans sa case, jamais montré plus grand que sa taille d'origine.
+ *
+ *  « fait attention, des fois tu fais agrandir les sprites. Vérifie
+ *  partout qu'ils ne sont agrandis nulle part » — 22 décembre. Le
+ *  plafond était à ×4 : un sprite de 40 px dans une case de 96 sortait
+ *  à ×2, en gros pixels. Une case plus grande que son sprite garde du
+ *  vide autour, placé selon `object-position`. */
+const PLAFOND = 1;
 
 /** La part de taille qu'on accepte de perdre pour être net. */
 const TOLERANCE = 0.75;

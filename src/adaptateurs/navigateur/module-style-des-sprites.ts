@@ -36,6 +36,7 @@ import {
   type StyleDeSprite,
 } from "../../navigateur/sprites.ts";
 import { adresseDansLeStyle } from "../../navigateur/style-des-sprites.ts";
+import { CLASSE_DE_CONFORT } from "../../navigateur/confort.ts";
 
 /** L'événement que le panneau de confort envoie quand le joueur choisit. */
 export const EVENEMENT_STYLE = "wm:style-des-sprites";
@@ -58,20 +59,36 @@ export function poserLeStyleDesSprites(
   html.dataset.wmStyleDesSprites = "1";
 
   const depot = racine.replace(/data\/$/, "");
-  const mouvementRefuse = fen.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  //  LE MOUVEMENT EST REFUSÉ PAR LE SYSTÈME OU PAR LE PANNEAU. « Réduire
+  //  les animations » fige les sprites comme `prefers-reduced-motion`
+  //  (22 décembre) : un réglage qui arrête tout sauf ce qui bouge le
+  //  plus n'a pas tenu sa promesse. Il se lit à chaque passage, puisque
+  //  le joueur peut le cocher sans recharger la page.
+  const systeme = fen.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  const mouvementRefuse = (): boolean =>
+    systeme || (doc.body?.classList.contains(CLASSE_DE_CONFORT.animations) ?? false);
 
+  let carte: CarteDeCouverture | null = null;
   let sprites: Sprites | null = null;
-  let enChargement: Promise<Sprites | null> | null = null;
+  let refusQuandConstruit = false;
+  let enChargement: Promise<CarteDeCouverture | null> | null = null;
   /** Vrai dès qu'on a réécrit une image : revenir au style du forum
    *  doit alors remettre les origines, même sans carte. */
   let aTouche = false;
 
-  const laCarte = (): Promise<Sprites | null> => {
-    if (sprites !== null) return Promise.resolve(sprites);
+  const laCarte = async (): Promise<Sprites | null> => {
     enChargement ??= charger(`${racine}sprites-couverture.json`)
-      .then((c) => (sprites = new Sprites(c as CarteDeCouverture, mouvementRefuse)))
+      .then((c) => (carte = c as CarteDeCouverture))
       .catch(() => null);
-    return enChargement;
+    await enChargement;
+    if (carte === null) return null;
+    //  Reconstruite quand le refus du mouvement a changé : c'est elle
+    //  qui choisit entre l'animé et le figé.
+    if (sprites === null || refusQuandConstruit !== mouvementRefuse()) {
+      refusQuandConstruit = mouvementRefuse();
+      sprites = new Sprites(carte, refusQuandConstruit);
+    }
+    return sprites;
   };
 
   const regler = (img: HTMLImageElement, style: StyleDeSprite): void => {
@@ -106,15 +123,18 @@ export function poserLeStyleDesSprites(
 
   const appliquer = async (racine_: ParentNode = doc): Promise<void> => {
     const style = prefs.styleDeSprite();
-    if (style === "forum" && !aTouche) return; // rien à faire, rien à charger
-    if (style !== "forum") await laCarte();
+    //  Mouvement refusé : même au style du forum, les gifs posés par
+    //  Forumactif (zones, messages) passent à leur figé.
+    const fige = mouvementRefuse();
+    if (style === "forum" && !aTouche && !fige) return; // rien à faire, rien à charger
+    if (style !== "forum" || fige || aTouche) await laCarte();
     for (const img of toutes(racine_)) regler(img, style);
   };
 
   //  CE QUI ARRIVE APRÈS COUP : les modules dessinent par le réseau, et
   //  repeignent leurs fiches. On regarde les ajouts et les adresses.
   new fen.MutationObserver((changements) => {
-    if (prefs.styleDeSprite() === "forum" && !aTouche) return;
+    if (prefs.styleDeSprite() === "forum" && !aTouche && !mouvementRefuse()) return;
     for (const c of changements) {
       if (c.type === "attributes") {
         const img = c.target as HTMLImageElement;
