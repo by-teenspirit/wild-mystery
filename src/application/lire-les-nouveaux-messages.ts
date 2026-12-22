@@ -55,6 +55,12 @@ import { lireLesDepots } from "../domaine/depot-en-pension.ts";
 import { quelFossile } from "../domaine/fossile.ts";
 import { estUneDemandeDePension } from "../domaine/action.ts";
 import { fouiller } from "../domaine/fouille.ts";
+import {
+  eclore,
+  especeQuiSort,
+  lireLaDemandeDEclosion,
+  remonterAuStade1,
+} from "../domaine/oeuf.ts";
 import { conditionDeLaZone, estLaNuit, tempsDuJour } from "../domaine/meteo.ts";
 import { tirerUneRencontre } from "../domaine/rencontre.ts";
 import { estUneDemandeDeCombat, type JouerUnTour } from "./jouer-un-tour.ts";
@@ -63,6 +69,7 @@ import type { Action } from "../domaine/action.ts";
 import type {
   ActionLue,
   Combats,
+  DemandeDEclosionLue,
   DepotEnPensionLu,
   EtatDuJeu,
   Faune,
@@ -70,7 +77,10 @@ import type {
   FouillesDuJeu,
   Horloge,
   LecteurDActions,
+  LecteurDeDemandesDEclosion,
   LecteurDeDepotsEnPension,
+  OeufEnAttente,
+  Oeufs,
   Pensions,
   RefusDuJeu,
   Registre,
@@ -261,6 +271,21 @@ export class LireLesNouveauxMessages {
     //  — c'est-à-dire le comportement d'avant aujourd'hui, et non un
     //  dépôt à moitié fait.
     private readonly depots: LecteurDeDepotsEnPension | null = null,
+    /*  ── LES ŒUFS, FACULTATIFS COMME LE RESTE (22 décembre 2026) ─────
+
+        « on doit pouvoir demander à le faire éclore dans la pension de
+        Mr Aulne ».
+
+        DEUX PORTS, PARCE QUE CE SONT DEUX CHOSES : lire les demandes
+        dans le sujet, et faire éclore en base. La pension a la même
+        paire pour la même raison — un décor d'essai qui veut vérifier
+        la lecture n'a pas à savoir éclore.
+
+        Sans eux, les `[[WM-OEUF:…]]` ne sont pas lus du tout. C'est le
+        comportement d'avant aujourd'hui, et non une éclosion à moitié
+        faite. */
+    private readonly demandesDOeuf: LecteurDeDemandesDEclosion | null = null,
+    private readonly oeufs: Oeufs | null = null,
   ) {}
 
   /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
@@ -385,7 +410,209 @@ export class LireLesNouveauxMessages {
       }
     }
 
+    /*  ── LES DEMANDES D'ÉCLOSION, APRÈS LES DÉPÔTS ───────────────────
+
+        « je veux pouvoir reprendre ou déposer un pokémon dans le même
+        sujet, et même faire éclore un oeuf si je veux » — 22 décembre.
+
+        TROISIÈME LECTURE DU MÊME SUJET, pour la raison déjà écrite
+        au-dessus : fondre les trois demanderait que la couche
+        application sache qu'une action et deux marqueurs vivent dans le
+        même corps.
+
+        APRÈS LES DÉPÔTS, et l'ordre compte ici aussi : l'éclosion pose
+        un Pokémon dans l'équipe ou la boîte, et un dépôt fait dans le
+        même message libère justement la place. Reprise → dépôt →
+        éclosion est l'ordre où chaque geste prépare le suivant. */
+    if (this.demandesDOeuf !== null) {
+      for (
+        const lu of await this.demandesDOeuf.demandesDEclosionDuSujet(
+          sujetId,
+          depuisMessageId,
+        )
+      ) {
+        dernierLu = Math.max(dernierLu, lu.messageId);
+        try {
+          await this.faireEclore(lu, sujetId, erreurs);
+        } catch (e) {
+          erreurs.push(
+            `message ${lu.messageId} (sujet ${sujetId}) : ${raison(e)}`,
+          );
+        }
+      }
+    }
+
     return { traitees: lignes.length, erreurs, lignes, dernierLu };
+  }
+
+  /** Fait éclore l'œuf qu'un message désigne.
+   *
+   *  ── L'ESPÈCE SE DÉCIDE ICI, PAS EN BASE ─────────────────────────────
+   *
+   *  « le pokémon qui sort est Nv. 1 et correspond à un pokémon de la
+   *  zone dans laquelle il a été trouvé. »
+   *
+   *  C'est la même répartition que pour la rencontre : le domaine tire,
+   *  la base enregistre. `faire_eclore` reçoit une espèce décidée, et
+   *  c'est pour ça qu'elle peut être rejouée sans retirer au sort. */
+  private async faireEclore(
+    lu: DemandeDEclosionLue,
+    sujetId: number,
+    erreurs: string[],
+  ): Promise<void> {
+    if (this.oeufs === null) {
+      erreurs.push(
+        `message ${lu.messageId} : une éclosion a été demandée, ` +
+          `mais les œufs ne sont pas servis par cette relève`,
+      );
+      return;
+    }
+
+    const joueurId = await this.jeu.joueurDuCompte(lu.auteurId);
+    if (joueurId === null) {
+      //  Cas normal : quelqu'un sans fiche validée a cliqué.
+      erreurs.push(
+        `message ${lu.messageId} : ${lu.auteurPseudo} (compte ${lu.auteurId}) ` +
+          `n'est lié à aucun joueur, éclosion ignorée`,
+      );
+      return;
+    }
+
+    const oeufId = lireLaDemandeDEclosion(lu.marqueur);
+    if (oeufId === null) {
+      //  L'adaptateur a trouvé un marqueur que le domaine ne lit pas :
+      //  les deux expressions ne sont plus d'accord. Ça ne doit pas
+      //  arriver, et si ça arrive il faut le savoir.
+      erreurs.push(
+        `message ${lu.messageId} : marqueur d'œuf illisible — ` +
+          `l'adaptateur et le domaine ne lisent pas la même chose`,
+      );
+      return;
+    }
+
+    /*  L'ŒUF DOIT ÊTRE À ELLE. On le cherche dans SES œufs plutôt que
+        de le lire en base par son seul identifiant : un identifiant
+        recopié depuis le message de quelqu'un d'autre ferait éclore
+        l'œuf du voisin. La base le refuserait par RLS, mais une
+        défense qui n'existe qu'au dernier étage finit par être la
+        seule.  */
+    const sien = await this.oeufs.oeufDuJoueur(oeufId, joueurId);
+    if (sien === null) {
+      erreurs.push(
+        `message ${lu.messageId} : cet œuf n'est pas dans les tiens, ` +
+          `ou il est déjà éclos`,
+      );
+      return;
+    }
+
+    const especeId = await this.especeDeLOeuf(sien);
+    if (especeId === null) {
+      erreurs.push(
+        `message ${lu.messageId} : on ne sait pas quelle espèce doit sortir ` +
+          `de cet œuf (origine ${sien.origine})`,
+      );
+      return;
+    }
+
+    /*  LES TRAITS SONT FACULTATIFS, comme pour la rencontre : sans eux
+        le sexe est « inconnu » et le talent `0`, plutôt qu'inventés. */
+    const lesTraits = this.traits === null
+      ? null
+      : (await this.traits.pourLeTirage())(especeId);
+    const ne = eclore(oeufId, especeId, lesTraits);
+
+    const faite = await this.oeufs.faireEclore({
+      oeufId,
+      joueurId,
+      especeId: ne.especeId,
+      sexe: ne.sexe,
+      chromatique: ne.chromatique,
+      nature: ne.nature,
+      talentId: ne.talentId,
+      messageId: lu.messageId,
+      sujetId,
+    });
+
+    if (faite.quoi === "refus") {
+      //  LE PLUS COURANT EST « UN PAR SEMAINE », et ce n'est pas une
+      //  panne : c'est la règle. Elle part au journal comme les autres
+      //  refus, avec le nombre de jours à attendre.
+      erreurs.push(
+        `message ${lu.messageId} : éclosion refusée (${faite.code})` +
+          (faite.joursRestants > 0 ? `, encore ${faite.joursRestants} jour(s)` : ""),
+      );
+      return;
+    }
+
+    /*  RIEN À RENDRE : l'éclosion n'est pas une ligne de registre.
+        Le registre sert la clôture d'un sujet de RP ; ici le Pokémon
+        existe DÉJÀ — `faire_eclore` l'a écrit. Ce qui reste à faire,
+        c'est l'annoncer, et c'est la FILE DU GÉRANT qui s'en charge,
+        celle-là même qui porte les dépôts et les reprises.
+
+        Réutiliser `pension_annonce` plutôt que d'ouvrir une file à
+        l'œuf : l'éclosion a lieu à la pension, elle se réessaie comme
+        les autres, et le jour où la file gagne un garde-fou l'éclosion
+        l'a aussi. Une seconde file aurait été un second endroit à
+        tenir d'accord.  */
+  }
+
+  /** L'espèce qui doit sortir, selon l'origine de l'œuf.
+   *
+   *  TROIS ORIGINES, TROIS RÉPONSES, et seule la première est servie
+   *  aujourd'hui :
+   *
+   *    sauvage   tirée dans la table de sa zone, remontée au stade 1
+   *    elevage   « il sera identique à sa mère » — on remonte la mère
+   *    mystere   « n'importe quel pokémon de stade 1 » : pas de zone,
+   *              donc pas de table ; la règle reste à écrire
+   *
+   *  « on gèrera ce genre d'obtention nous-mêmes pour le moment » le dit
+   *  des œufs d'élevage : le staff les pose à la main. On sert quand
+   *  même l'élevage ici, parce qu'une fois l'œuf posé l'éclosion suit le
+   *  même chemin. */
+  private async especeDeLOeuf(oeuf: OeufEnAttente): Promise<number | null> {
+    const parentDe = (id: number): number | null => this.parents.get(id) ?? null;
+    const stadeDe = (id: number): number | null => this.stades.get(id) ?? null;
+
+    if (oeuf.origine === "elevage") {
+      if (oeuf.mereEspeceId === null) return null;
+      await this.lignéeDe(oeuf.mereEspeceId);
+      return remonterAuStade1(oeuf.mereEspeceId, parentDe);
+    }
+    if (oeuf.origine !== "sauvage" || oeuf.zoneId === null) return null;
+
+    const conditions = await this.faune.conditionsDe(oeuf.zoneId);
+    if (conditions.length === 0) return null;
+    //  LA PREMIÈRE CONDITION, pas un tirage entre elles : un œuf n'a pas
+    //  de moment. Prendre « jour » quand il existe garde le résultat
+    //  stable d'un passage à l'autre.
+    const table = await this.faune.tableDe(oeuf.zoneId, conditions[0]);
+    for (const e of table) await this.lignéeDe(e.especeId);
+
+    return especeQuiSort(oeuf.id, table, parentDe, stadeDe);
+  }
+
+  /*  LES LIGNÉES ET LES STADES, CHARGÉS À LA DEMANDE ET GARDÉS.
+      `especeQuiSort` les interroge de façon synchrone — c'est du domaine
+      —, donc il faut les avoir sous la main avant de l'appeler. */
+  private readonly parents = new Map<number, number | null>();
+  private readonly stades = new Map<number, number | null>();
+
+  private async lignéeDe(especeId: number): Promise<void> {
+    let ici: number | null = especeId;
+    for (let pas = 0; pas < 10 && ici !== null; pas += 1) {
+      if (!this.stades.has(ici)) {
+        this.stades.set(ici, await this.faune.stadeDe(ici));
+      }
+      if (this.parents.has(ici)) {
+        ici = this.parents.get(ici) ?? null;
+        continue;
+      }
+      const avant: number | null = await this.faune.prevolutionDe(ici);
+      this.parents.set(ici, avant);
+      ici = avant;
+    }
   }
 
   /** Rend les lignes écrites — souvent une, parfois zéro, parfois deux.

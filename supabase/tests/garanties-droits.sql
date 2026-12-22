@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(179);
+select plan(184);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -108,6 +108,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler repertoire')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'repertoire' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler trier_les_boites')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'trier_les_boites' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler utiliser_une_ct')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -353,6 +357,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'etat_du_joueur' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'faire_eclore reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'faire_eclore' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'faire_eclore reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'faire_eclore' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'fermer_un_defi reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'fermer_un_defi' limit 1;
@@ -432,6 +444,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'menage_oublier_les_abandons reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'menage_oublier_les_abandons' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'oeuf_du_joueur reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'oeuf_du_joueur' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'oeuf_du_joueur reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'oeuf_du_joueur' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'ouvrir_un_combat reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

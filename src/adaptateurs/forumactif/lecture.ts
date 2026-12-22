@@ -38,6 +38,8 @@ import type {
 import { type Marqueur, marqueursDe } from "./marqueur.ts";
 import {
   actionsDemandees,
+  type DemandeDEclosionLue,
+  demandesDEclosion,
   demandesDeCloture,
   type DepotEnPensionLu,
   depotsEnPension,
@@ -431,6 +433,18 @@ export class ForumactifEnLecture
   ): Promise<readonly DepotEnPensionLu[]> {
     const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
     return depotsEnPension(nouveaux);
+  }
+
+  async demandesDEclosionDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDEclosionLue[]> {
+    /*  TROISIÈME DESCENTE DU MÊME SUJET dans une passe, après les
+        actions et les dépôts. `messagesApres` ne télécharge que les
+        pages qui portent du neuf, et un sujet calme n'en a aucune : le
+        coût est celui d'un index, pas d'une relecture. */
+    const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
+    return demandesDEclosion(nouveaux);
   }
 
   async messagesDuSujet(

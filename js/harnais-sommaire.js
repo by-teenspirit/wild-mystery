@@ -4481,6 +4481,12 @@ ${MOT_DE_CLOTURE}`;
     return pensionnaires.map((p) => ligneDePensionnaire(p, rythme));
   }
 
+  // src/domaine/rencontre.ts
+  var CHANCE_CHROMATIQUE = 1 / 512;
+
+  // src/domaine/oeuf.ts
+  var DELAI_ENTRE_DEUX_ECLOSIONS = 7 * 24 * 60 * 60 * 1e3;
+
   // src/navigateur/pension-planche.ts
   var VIDE3 = {
     aConfier: [],
@@ -4598,6 +4604,7 @@ ${MOT_DE_CLOTURE}`;
     return `#${REPRENDRE}${pensionId}`;
   }
   var ENTRE_CLES = "&";
+  var ECLORE = "wm-eclore=";
   function fragmentDeLaDemande(d) {
     const cles = [];
     if (d.reprendre !== null && d.reprendre !== void 0 && d.reprendre !== "") {
@@ -4605,6 +4612,9 @@ ${MOT_DE_CLOTURE}`;
     }
     if (d.confier !== void 0 && d.confier.length > 0) {
       cles.push(`${CONFIER}${d.confier.join(SEPARE)}`);
+    }
+    if (d.eclore !== null && d.eclore !== void 0 && d.eclore !== "") {
+      cles.push(`${ECLORE}${d.eclore}`);
     }
     return cles.length === 0 ? "" : `#${cles.join(ENTRE_CLES)}`;
   }

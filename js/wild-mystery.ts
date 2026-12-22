@@ -23,6 +23,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { Preferences } from "../src/navigateur/preferences.ts";
+import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { CoinOutils } from "../src/adaptateurs/navigateur/coin-outils.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
@@ -239,6 +240,11 @@ const DEPOT = racineDuDepot(adresseDuScript(document));
 //  dès que ce script est analysé, donc avant que la barre n'existe.
 //  Elle se libère plus bas, rangée ou non.
 attendreLaToolbar(document);
+
+//  ── LES SPRITES NETS (22 décembre) ─────────────────────────────────
+//  Chaque sprite de la page s'affiche à une échelle nette : voir
+//  `module-sprites-nets.ts`.
+poserLesSpritesNets(document);
 
 //  Le `<body>` existe dès que notre script s'exécute si le `<script>` est
 //  placé en fin de corps ; on se garde du cas contraire sans attendre

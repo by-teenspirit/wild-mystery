@@ -2876,8 +2876,8 @@ const PUBLIEE_ET_CHANGEE = {
   dire(
     "L'ÉQUIPE MONTRE SES SIX PLACES, ET CELUI EN PENSION GARDE LA SIENNE",
     vu.compte === "3 / 6" && vu.places.length === 6 &&
-      vu.places[1].pension === true && vu.places[1].sous === "en pension" &&
-      vu.places[1].mort === true && vu.places[2].nom === "libre" &&
+      vu.places[1].pension === true && vu.places[1].sous === "En pension" &&
+      vu.places[1].mort === true && vu.places[2].nom === "Place libre" &&
       vu.cases === 30 && /en pension/.test(vu.dit ?? ""),
     JSON.stringify(vu),
   );
@@ -2963,7 +2963,7 @@ const PUBLIEE_ET_CHANGEE = {
   await q.waitForTimeout(150);
   const vu = await q.evaluate(() => ({
     nom: document.querySelector(".wm-boites__detail-nom")?.textContent?.trim(),
-    bouton: document.querySelector("[data-wm-boites-bouger]")?.textContent?.trim(),
+    bouton: document.querySelector("[data-wm-boites-equipe-vers]")?.textContent?.trim(),
     dit: document.querySelector(".wm-boites__detail .wm-boites__dit")?.textContent?.trim(),
     scene: document.querySelector(".wm-boites__faits a")?.getAttribute("href"),
   }));
@@ -3086,7 +3086,7 @@ const PUBLIEE_ET_CHANGEE = {
   await q.click('[data-wm-boites-onglet="2"]');
   await q.waitForTimeout(150);
   await q.click(".wm-boites__case:not(.wm-boites__case--vide)");
-  await q.click("[data-wm-boites-bouger]");
+  await q.click("[data-wm-boites-equipe-vers]");
   await q.waitForTimeout(300);
   const appel = appels.find((a) => a.ou === "ranger");
   const noms = await q.evaluate(() =>
@@ -3131,8 +3131,164 @@ const PUBLIEE_ET_CHANGEE = {
   );
   dire(
     "UN POKÉMON EN PENSION EST REFUSÉ PAR LA BASE, ET RESTE À SA PLACE",
-    refus.statut === 400 && /EN_PENSION/.test(refus.corps) && places[1] === "en pension",
+    refus.statut === 400 && /EN_PENSION/.test(refus.corps) && places[1] === "En pension",
     JSON.stringify({ refus, places }),
+  );
+  await q.close();
+}
+
+{
+  //  ── PASSER D'UNE BOÎTE À L'AUTRE, DEPUIS LA FICHE (22 décembre) ──
+  //
+  //  « Je voudrais aussi passer un pokémon d'une boîte à l'autre. » La
+  //  fiche propose la boîte ; sa propre boîte est grisée, et le choix
+  //  part par `ranger()` vers la première case libre de celle choisie.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__case:not(.wm-boites__case--vide)");
+  await q.waitForTimeout(150);
+  const grise = await q.evaluate(() =>
+    document.querySelector('.wm-boites__vers-boite option[value="2"]')?.disabled
+  );
+  await q.selectOption(".wm-boites__vers-boite", "7");
+  await q.click("[data-wm-boites-bouger]");
+  await q.waitForTimeout(300);
+  const appel = appels.find((a) => a.ou === "ranger");
+  dire(
+    "LA FICHE RANGE DANS LA BOÎTE CHOISIE, À SA PREMIÈRE CASE LIBRE",
+    grise === true && appel?.corps?.p?.pokemonId === "p4" &&
+      appel?.corps?.p?.emplacement === "boite" && appel?.corps?.p?.boiteNo === 7 &&
+      appel?.corps?.p?.position === 1,
+    JSON.stringify({ grise, corps: appel?.corps?.p }),
+  );
+  await q.close();
+}
+
+{
+  //  ── LE SURNOM GARDE SON ESPÈCE, ET L'ORIGINE SE DIT (0134) ──────
+  const reponse = structuredClone(CARNET);
+  const enBoite = reponse.pokemon.find((k) => k.id === "p4");
+  enBoite.origine = "oeuf";
+  const { q } = await monter({ reponse });
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__case:not(.wm-boites__case--vide)");
+  await q.waitForTimeout(150);
+  const vu = await q.evaluate(() => ({
+    nom: document.querySelector(".wm-boites__detail-nom")?.textContent?.trim(),
+    espece: document.querySelector(".wm-boites__detail-espece")?.textContent?.trim(),
+    faits: [...document.querySelectorAll(".wm-boites__faits dt")].map((d) => d.textContent),
+    scene: document.querySelector(".wm-boites__faits a") !== null,
+  }));
+  dire(
+    "UN SURNOMMÉ GARDE SON ESPÈCE À CÔTÉ DU SURNOM",
+    vu.nom === "EnBoite" && typeof vu.espece === "string" && vu.espece !== "",
+    JSON.stringify(vu),
+  );
+  dire(
+    "UN ŒUF SE DIT « ÉCLOS LE », ET N'A PAS DE SCÈNE DE CAPTURE",
+    JSON.stringify(vu.faits) === JSON.stringify(["Origine", "Éclos le"]) && !vu.scene,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  ── LA RECHERCHE (22 décembre) ──────────────────────────────────
+  //
+  //  Elle cherche dans LES QUINZE BOÎTES, pas dans celle qui est
+  //  ouverte : « EnBoite » vit en boîte 2 et on est sur la 1.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(150);
+  await q.fill("[data-wm-boites-cherche]", "enbo");
+  await q.waitForTimeout(150);
+  const trouve = await q.evaluate(() => ({
+    titre: document.querySelector("[data-wm-boites-titre]")?.textContent,
+    compte: document.querySelector("[data-wm-boites-remplie]")?.textContent,
+    cases: [...document.querySelectorAll(".wm-boites__grille .wm-boites__case")]
+      .map((b) => b.querySelector(".wm-boites__case-boite")?.textContent),
+    point: [...document.querySelectorAll(".wm-boites__boite--trouve")]
+      .map((b) => b.getAttribute("data-wm-boites-onglet")),
+  }));
+  dire(
+    "LA RECHERCHE TROUVE DANS TOUTES LES BOÎTES, ET DIT LAQUELLE",
+    trouve.titre === "Recherche" && trouve.compte === "1 résultat" &&
+      JSON.stringify(trouve.cases) === '["B2"]' && JSON.stringify(trouve.point) === '["2"]',
+    JSON.stringify(trouve),
+  );
+  await q.fill("[data-wm-boites-niv-min]", "10");
+  await q.waitForTimeout(150);
+  const filtre = await q.evaluate(() => ({
+    cases: document.querySelectorAll(".wm-boites__grille .wm-boites__case").length,
+    rien: document.querySelector(".wm-boites__rien")?.textContent,
+  }));
+  dire(
+    "LE NIVEAU FILTRE AUSSI — il est niveau 9, « niveau 10 au moins » l'écarte",
+    filtre.cases === 0 && /Aucun/.test(filtre.rien ?? ""),
+    JSON.stringify(filtre),
+  );
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(150);
+  const apres = await q.evaluate(() => ({
+    titre: document.querySelector("[data-wm-boites-titre]")?.textContent,
+    champ: document.querySelector("[data-wm-boites-cherche]")?.value,
+    cases: document.querySelectorAll(".wm-boites__grille .wm-boites__case").length,
+  }));
+  dire(
+    "CLIQUER UNE BOÎTE VIDE LA RECHERCHE ET L'OUVRE",
+    apres.titre === "Boîte 2" && apres.champ === "" && apres.cases === 30,
+    JSON.stringify(apres),
+  );
+  await q.close();
+}
+
+{
+  //  ── LE TRI RANGE VRAIMENT (0134) ────────────────────────────────
+  //
+  //  Le décor répond comme `trier_les_boites` : les nouvelles places.
+  //  L'écran doit les appliquer, pas se contenter de l'appel.
+  const { q, appels } = await monter();
+  await q.route("**/rest/v1/rpc/trier_les_boites", async (route) => {
+    const corps = JSON.parse(route.request().postData() ?? "{}");
+    appels.push({ ou: "trier", corps });
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        tries: 1,
+        ordre: corps.p?.ordre,
+        boite: corps.p?.boite,
+        places: [{ id: "p4", boite: 2, place: 1 }],
+      }),
+    });
+  });
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(150);
+  await q.click("[data-wm-boites-trier] summary");
+  await q.selectOption("[data-wm-boites-ordre]", "niveau");
+  await q.click("[data-wm-boites-trier-ok]");
+  await q.waitForTimeout(300);
+  const appel = appels.find((a) => a.ou === "trier");
+  const vu = await q.evaluate(() => ({
+    premiere: document.querySelector(".wm-boites__grille li:first-child .wm-boites__case")
+      ?.getAttribute("aria-label"),
+    mot: document.querySelector("[data-wm-boites-mot]")?.textContent,
+  }));
+  dire(
+    "TRIER APPELLE `trier_les_boites` AVEC L'ORDRE, LA BOÎTE ET LE JOUEUR",
+    appel?.corps?.p?.ordre === "niveau" && appel?.corps?.p?.boite === 2 &&
+      typeof appel?.corps?.p?.joueurId === "string",
+    JSON.stringify(appel?.corps?.p ?? null),
+  );
+  dire(
+    "ET L'ÉCRAN APPLIQUE LES PLACES RENDUES, PUIS DIT QUE C'EST ENREGISTRÉ",
+    /^EnBoite/.test(vu.premiere ?? "") &&
+      /Boîte 2 triée par niveau\. Enregistré\./.test(vu.mot ?? ""),
+    JSON.stringify(vu),
   );
   await q.close();
 }
@@ -8639,16 +8795,16 @@ async function ouvrirUnPokemon(indice = 0) {
 {
   //  ── LE PLAN D'APPRENTISSAGE ────────────────────────────────────
   const { q, appels } = await ouvrirUnPokemon(AUX_QUATRE_CASES);
+  //  « J'aimerais bien afficher toujours les capacités que l'on peut
+  //  apprendre » (22 décembre) : plus de bouton, le plan se demande à
+  //  l'ouverture de la fiche.
+  await q.waitForTimeout(500);
   dire(
-    "LE PLAN NE SE CHARGE PAS TOUT SEUL",
-    !appels.some((a) => a.ou === "aVenir"),
+    "LE PLAN SE CHARGE À L'OUVERTURE DE LA FICHE, SANS BOUTON",
+    appels.some((a) => a.ou === "aVenir") &&
+      (await q.locator("button", { hasText: "Voir ce qu'il apprendra" }).count()) === 0,
     JSON.stringify(appels.map((a) => a.ou)),
   );
-  const voir = q.locator("button", { hasText: "Voir ce qu'il apprendra" });
-  dire("LE BOUTON EST LÀ", (await voir.count()) === 1);
-  await voir.first().click();
-  await q.waitForTimeout(500);
-  dire("LE CLIC APPELLE `capacites_a_venir`", appels.some((a) => a.ou === "aVenir"));
 
   const lignes = q.locator(".wm-boites__plan-ligne");
   dire("LES QUATRE LIGNES SONT LÀ", (await lignes.count()) === 4, String(await lignes.count()));
@@ -8666,9 +8822,14 @@ async function ouvrirUnPokemon(indice = 0) {
   const opacite = await lignes.last().evaluate((n) => getComputedStyle(n).opacity);
   dire("CE QUI EST DÉJÀ CONNU RECULE", Number(opacite) < 0.6, opacite);
 
-  await q.locator("button", { hasText: "Masquer" }).first().click();
-  await q.waitForTimeout(200);
-  dire("ET IL SE REFERME", (await q.locator(".wm-boites__plan-ligne").count()) === 0);
+  //  UNE FOIS PAR POKÉMON : repeindre la fiche ne redemande rien.
+  await q.locator(".wm-boites__attaque:not(.wm-boites__attaque--vide)").first().click();
+  await q.waitForTimeout(300);
+  dire(
+    "ET UNE SEULE FOIS PAR POKÉMON, MÊME QUAND LA FICHE SE REPEINT",
+    appels.filter((a) => a.ou === "aVenir").length === 1,
+    String(appels.filter((a) => a.ou === "aVenir").length),
+  );
   await q.close();
 }
 
@@ -8677,7 +8838,6 @@ if (Deno.args.includes("--photo")) {
   //  d'oubli bien placé dans le DOM peut quand même écraser le nom de
   //  l'attaque, et une liste bien triée peut être illisible.
   const { q } = await ouvrirUnPokemon(AUX_QUATRE_CASES);
-  await q.locator("button", { hasText: "Voir ce qu'il apprendra" }).first().click();
   await q.waitForTimeout(500);
   for (const theme of ["clair", "sombre"]) {
     await q.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);

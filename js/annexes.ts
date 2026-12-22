@@ -44,6 +44,7 @@ import {
 } from "../src/adaptateurs/navigateur/module-repertoire.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
+import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { adresseDuScript, racineDesDonnees } from "../src/adaptateurs/navigateur/catalogue.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
@@ -89,6 +90,11 @@ poserLeTheme(document, prefs);
 //  deux visent la même barre, et on veut le thème en premier — c'est
 //  celui qu'on cherche le plus souvent.
 poserLAccessibilite(document, prefs);
+
+//  ── LES SPRITES NETS (22 décembre) ─────────────────────────────────
+//  Chaque sprite de la page s'affiche à une échelle nette : voir
+//  `module-sprites-nets.ts`.
+poserLesSpritesNets(document);
 
 //  ── LES INFOBULLES DES ÉQUIPES ──────────────────────────────────────
 //

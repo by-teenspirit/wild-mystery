@@ -33,6 +33,17 @@
 import { adresseDuSprite } from "./module-faune.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
+import {
+  chercheQuelqueChose,
+  correspond,
+  type CritereDeRecherche,
+  niveauLu,
+  type OrdreDeTri,
+  ORDRES_DE_TRI,
+  origineDite,
+  placesTriees,
+  RECHERCHE_VIDE,
+} from "../../navigateur/boites.ts";
 import { adresseDuForum } from "../../navigateur/carte.ts";
 import { FAMILLE_CT, numeroDeCt } from "../../navigateur/ct-du-sac.ts";
 import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
@@ -1442,6 +1453,42 @@ export function ligneDeChiffres(c: {
   return bouts.join(" · ");
 }
 
+/** Les types d'une espèce, lus dans le Pokédex du décor. */
+function typesDe(decor: Decor, especeId: number): string[] {
+  return decor.pokedex.find((e) => e.id === especeId)?.types ?? [];
+}
+
+/** Les pastilles de type, avec le nom écrit : « ne jamais coder un
+ *  type par la couleur seule ». */
+function pastillesDeType(doc: Document, types: readonly string[]): HTMLElement {
+  const bloc = el(doc, "span", "wm-boites__types");
+  for (const t of types.slice(0, 2)) {
+    const p = el(doc, "span", `wm-type wm-type--${t}`, t.charAt(0).toUpperCase() + t.slice(1));
+    p.setAttribute("data-wm-type", t);
+    bloc.append(p);
+  }
+  return bloc;
+}
+
+/** ♀ ou ♂, avec le mot pour qui ne lit pas le signe. Rien pour une
+ *  espèce sans sexe. */
+function signeDuSexe(doc: Document, sexe: string | null): HTMLElement | null {
+  if (sexe !== "m" && sexe !== "f") return null;
+  const s = el(doc, "span", "wm-boites__sexe", sexe === "f" ? "♀" : "♂");
+  s.setAttribute("data-wm-sexe", sexe);
+  s.title = sexe === "f" ? "Femelle" : "Mâle";
+  s.setAttribute("aria-label", s.title);
+  return s;
+}
+
+/** Le sprite posé sur son disque : la même pièce dans l'équipe et
+ *  dans le détail, à deux tailles. */
+function portrait(doc: Document, decor: Decor, especeId: number, classe: string): HTMLElement {
+  const disque = el(doc, "span", `wm-boites__portrait ${classe}`);
+  disque.append(sprite(doc, decor, especeId, ""));
+  return disque;
+}
+
 /** Ce que l'onglet demande au serveur quand on renomme.
  *
  *  Il rend LE SURNOM TEL QUE LA BASE L'A GARDÉ, ou `undefined` si
@@ -1453,6 +1500,10 @@ export type Renommeur = (
   surnom: string | null,
 ) => Promise<string | null | undefined>;
 
+/** Ce que l'onglet demande au serveur pour trier (0134). Rend la
+ *  réponse de `trier_les_boites`, ou `null` si l'appel a échoué. */
+export type Trieur = (ordre: OrdreDeTri, boite: number | null) => Promise<unknown | null>;
+
 export function poserMesBoites(
   doc: Document,
   c: Carnet,
@@ -1460,6 +1511,7 @@ export function poserMesBoites(
   ranger: Rangeur,
   attaques?: ActionsDAttaque,
   renommer?: Renommeur,
+  trier?: Trieur,
 ): void {
   const equipe = doc.querySelector("[data-wm-boites-equipe]");
   const grille = doc.querySelector("[data-wm-boites-grille]");
@@ -1468,6 +1520,8 @@ export function poserMesBoites(
 
   let boiteOuverte = 1;
   let choisi: string | null = null;
+  let critere: CritereDeRecherche = RECHERCHE_VIDE;
+  const typesParEspece = new Map(decor.pokedex.map((e) => [e.id, e.types]));
 
   /*  ── LE GLISSER-DÉPOSER (14 décembre) ──────────────────────────
 
@@ -1590,10 +1644,9 @@ export function poserMesBoites(
       bouton.type = "button";
       if (p === undefined) {
         bouton.classList.add("wm-boites__place--vide");
-        bouton.append(
-          el(doc, "span", "wm-boites__nom", "libre"),
-          el(doc, "span", "wm-boites__sous", "—"),
-        );
+        const plus = el(doc, "span", "wm-boites__plus", "+");
+        plus.setAttribute("aria-hidden", "true");
+        bouton.append(plus, el(doc, "span", "wm-boites__nom", "Place libre"));
         //  UNE PLACE LIBRE REÇOIT CE QUI EST CHOISI DANS LA BOÎTE.
         bouton.addEventListener("click", () => {
           if (choisi === null) return;
@@ -1602,16 +1655,25 @@ export function poserMesBoites(
         aRecevoir(bouton, () => ({ emplacement: "equipe", boiteNo: 0, position: place }));
       } else {
         if (p.enPension) bouton.classList.add("wm-boites__place--pension");
-        bouton.append(
-          sprite(doc, decor, p.especeId, ""),
-          el(doc, "span", "wm-boites__nom", nomAffiche(p, decor.especes)),
-          el(
-            doc,
-            "span",
-            "wm-boites__sous",
-            p.enPension ? "en pension" : `niv. ${p.niveau}`,
-          ),
+        //  UN SURNOMMÉ GARDE SON ESPÈCE SOUS SON NOM : « Onix · Niv. 26 ».
+        const surnomme = (p.surnom ?? "").trim() !== "";
+        const espece = decor.especes.get(p.especeId) ?? "";
+        const sous = el(
+          doc,
+          "span",
+          "wm-boites__sous",
+          p.enPension
+            ? "En pension"
+            : surnomme && espece !== ""
+            ? `${espece} · Niv. ${p.niveau}`
+            : `Niv. ${p.niveau}`,
         );
+        const sexe = signeDuSexe(doc, p.sexe);
+        if (sexe !== null && !p.enPension) sous.append(sexe);
+        const texte = el(doc, "span", "wm-boites__place-texte");
+        texte.append(el(doc, "span", "wm-boites__nom", nomAffiche(p, decor.especes)), sous);
+        bouton.append(portrait(doc, decor, p.especeId, "wm-boites__portrait--equipe"), texte);
+        if (p.id === choisi) bouton.setAttribute("aria-current", "true");
         bouton.disabled = p.enPension;
         bouton.addEventListener("click", () => {
           choisi = p.id;
@@ -1634,6 +1696,32 @@ export function poserMesBoites(
     const tous = c.pokemon.filter((p) => p.emplacement === "boite").length;
     const combien = combienDeBoites(c.dresseur);
     const remplissage = remplissageDesBoites(c.pokemon, combien, CASES_PAR_BOITE);
+    //  LA BOÎTE OUVERTE SE NOMME AU-DESSUS DE SA GRILLE, avec son compte.
+    const cherche = chercheQuelqueChose(critere);
+    const trouves = cherche
+      ? c.pokemon
+        .filter((p) =>
+          p.emplacement === "boite" &&
+          correspond(
+            p,
+            decor.especes.get(p.especeId) ?? "",
+            typesParEspece.get(p.especeId) ?? [],
+            critere,
+          )
+        )
+        .sort((a, b) => a.boite - b.boite || (a.place ?? 0) - (b.place ?? 0))
+      : [];
+    const titre = doc.querySelector("[data-wm-boites-titre]");
+    if (titre !== null) titre.textContent = cherche ? "Recherche" : `Boîte ${boiteOuverte}`;
+    const remplie = doc.querySelector("[data-wm-boites-remplie]");
+    if (remplie !== null) {
+      const ici = remplissage.find((b) => b.numero === boiteOuverte);
+      remplie.textContent = cherche
+        ? `${trouves.length} résultat${trouves.length > 1 ? "s" : ""}`
+        : ici === undefined
+        ? ""
+        : `${ici.pris} / ${ici.places}`;
+    }
     const ditBoite = doc.querySelector("[data-wm-boites-dit]");
     if (ditBoite !== null) {
       //  LE TOTAL SUIT LE NOMBRE DE BOÎTES. Il disait « sur 90 places »
@@ -1669,8 +1757,15 @@ export function poserMesBoites(
         const b = el(doc, "button", "wm-boites__boite");
         b.type = "button";
         b.setAttribute("data-wm-boites-onglet", String(boite.numero));
-        b.setAttribute("aria-pressed", boite.numero === boiteOuverte ? "true" : "false");
+        b.setAttribute(
+          "aria-pressed",
+          !cherche && boite.numero === boiteOuverte ? "true" : "false",
+        );
         if (boite.pleine) b.classList.add("wm-boites__boite--pleine");
+        //  UN POINT SUR LES BOÎTES OÙ LA RECHERCHE A TROUVÉ QUELQUE CHOSE.
+        if (trouves.some((p) => p.boite === boite.numero)) {
+          b.classList.add("wm-boites__boite--trouve");
+        }
         /*  ── TROIS MORCEAUX : LE NUMÉRO, LA JAUGE, LE COMPTE ───────
 
             Première version : quinze pastilles rondes portant « Boîte
@@ -1705,6 +1800,7 @@ export function poserMesBoites(
         );
         b.addEventListener("click", () => {
           boiteOuverte = boite.numero;
+          viderLaRecherche();
           peindre();
         });
         /*  DÉPOSER SUR UN ONGLET RANGE DANS CETTE BOÎTE, à la première
@@ -1741,6 +1837,40 @@ export function poserMesBoites(
     if (mot !== null) mot.textContent = motDuRangement;
 
     grille.textContent = "";
+    grille.toggleAttribute("data-wm-recherche", cherche);
+    if (cherche) {
+      //  LES RÉSULTATS DES QUINZE BOÎTES, chacun avec le numéro de la
+      //  sienne. On choisit, puis on range depuis la fiche.
+      for (const p of trouves) {
+        const li = el(doc, "li");
+        const bouton = el(doc, "button", "wm-boites__case");
+        bouton.type = "button";
+        bouton.setAttribute("aria-current", p.id === choisi ? "true" : "false");
+        const niveau = el(doc, "span", "wm-boites__case-niveau", String(p.niveau));
+        niveau.setAttribute("aria-hidden", "true");
+        const ou = el(doc, "span", "wm-boites__case-boite", `B${p.boite}`);
+        ou.setAttribute("aria-hidden", "true");
+        bouton.append(sprite(doc, decor, p.especeId, ""), niveau, ou);
+        bouton.setAttribute(
+          "aria-label",
+          `${nomAffiche(p, decor.especes)}, niveau ${p.niveau}, boîte ${p.boite}`,
+        );
+        bouton.addEventListener("click", () => {
+          choisi = p.id;
+          peindre();
+        });
+        aSaisir(bouton, p.id, !p.enPension);
+        li.append(bouton);
+        grille.append(li);
+      }
+      if (trouves.length === 0) {
+        grille.append(
+          el(doc, "li", "wm-boites__rien", "Aucun Pokémon ne répond à cette recherche."),
+        );
+      }
+      peindreLeDetail();
+      return;
+    }
     for (let place = 1; place <= CASES_PAR_BOITE; place++) {
       const p = dedans.find((x) => x.place === place);
       const li = el(doc, "li");
@@ -1767,8 +1897,13 @@ export function poserMesBoites(
           position: place,
         }));
       } else {
-        bouton.append(sprite(doc, decor, p.especeId, ""));
-        bouton.setAttribute("aria-label", nomAffiche(p, decor.especes));
+        const niveau = el(doc, "span", "wm-boites__case-niveau", String(p.niveau));
+        niveau.setAttribute("aria-hidden", "true");
+        bouton.append(sprite(doc, decor, p.especeId, ""), niveau);
+        bouton.setAttribute(
+          "aria-label",
+          `${nomAffiche(p, decor.especes)}, niveau ${p.niveau}`,
+        );
         bouton.addEventListener("click", () => {
           choisi = p.id;
           peindre();
@@ -1960,58 +2095,44 @@ export function poserMesBoites(
 
     /*  ── CE QU'IL APPRENDRA (0122) ────────────────────────────────
 
-        « Voir ce qui arrive plus tard. »
-
-        LE PLAN NE SE CHARGE PAS TOUT SEUL. C'est un appel de plus, et
-        la liste se regarde une fois — l'ouvrir d'office le ferait
-        payer à chaque ouverture d'un pokémon par tout le monde.
-        `data/capacites-par-espece.json` l'aurait donné sans réseau,
-        mais il pèse 403 ko : le marché est pire. */
+        « J'aimerais bien afficher toujours les capacités que l'on peut
+        apprendre » — 22 décembre. Le plan se demande à l'ouverture de
+        la fiche, une fois par Pokémon : la réponse est gardée tant que
+        la page est ouverte. */
     if (attaques?.aVenir !== undefined) {
-      if (planAffiche === null) {
-        const voir = el(doc, "button", "wm-carnet__bouton", "Voir ce qu'il apprendra");
-        voir.type = "button";
-        voir.addEventListener("click", () => {
+      sortie.push(titre("Ce qu'il apprend en montant"));
+      const plan = plans.get(p.id);
+      if (plan === undefined) {
+        sortie.push(el(doc, "p", "wm-boites__dit", "Un instant…"));
+        if (!plansDemandes.has(p.id)) {
+          plansDemandes.add(p.id);
+          const aVenir = attaques.aVenir;
           void (async () => {
-            voir.disabled = true;
-            voir.textContent = "Un instant…";
-            const plan = lirePlan(await attaques.aVenir!(p.id));
-            planAffiche = { pokemonId: p.id, plan };
-            peindreLeDetail();
+            plans.set(p.id, lirePlan(await aVenir(p.id)));
+            if (choisi === p.id) peindreLeDetail();
           })();
-        });
-        sortie.push(voir);
-      } else if (planAffiche.pokemonId === p.id) {
-        sortie.push(titre("Ce qu'il apprend en montant"));
-        if (planAffiche.plan.length === 0) {
-          sortie.push(el(
-            doc,
-            "p",
-            "wm-boites__dit",
-            "Son espèce n'apprend rien par la montée de niveau. Les CT restent possibles.",
-          ));
-        } else {
-          const plan = el(doc, "ul", "wm-boites__plan-capacites");
-          for (const c of planTrie(planAffiche.plan)) {
-            const li = el(doc, "li", "wm-boites__plan-ligne");
-            li.setAttribute("data-wm-etat", c.etat);
-            if (c.type !== "") li.setAttribute("data-wm-type", c.type);
-            li.append(
-              el(doc, "span", "wm-boites__plan-niveau", `Niv. ${c.niveau}`),
-              el(doc, "span", "wm-boites__plan-nom", c.nom),
-              el(doc, "span", "wm-boites__plan-etat", MOT_DE_L_ETAT[c.etat] ?? ""),
-            );
-            plan.append(li);
-          }
-          sortie.push(plan);
         }
-        const fermer = el(doc, "button", "wm-carnet__bouton", "Masquer");
-        fermer.type = "button";
-        fermer.addEventListener("click", () => {
-          planAffiche = null;
-          peindreLeDetail();
-        });
-        sortie.push(fermer);
+      } else if (plan.length === 0) {
+        sortie.push(el(
+          doc,
+          "p",
+          "wm-boites__dit",
+          "Son espèce n'apprend rien par la montée de niveau. Les CT restent possibles.",
+        ));
+      } else {
+        const liste = el(doc, "ul", "wm-boites__plan-capacites");
+        for (const c of planTrie(plan)) {
+          const li = el(doc, "li", "wm-boites__plan-ligne");
+          li.setAttribute("data-wm-etat", c.etat);
+          if (c.type !== "") li.setAttribute("data-wm-type", c.type);
+          li.append(
+            el(doc, "span", "wm-boites__plan-niveau", `Niv. ${c.niveau}`),
+            el(doc, "span", "wm-boites__plan-nom", c.nom),
+            el(doc, "span", "wm-boites__plan-etat", MOT_DE_L_ETAT[c.etat] ?? ""),
+          );
+          liste.append(li);
+        }
+        sortie.push(liste);
       }
     }
 
@@ -2137,7 +2258,10 @@ export function poserMesBoites(
   let prisAttaque: number | null = null;
   /** Le plan d'apprentissage affiché, et de QUI : sans le pokémon, on
    *  montrerait celui du précédent après un changement de sélection. */
-  let planAffiche: { pokemonId: string; plan: CapaciteDuPlan[] } | null = null;
+  //  LE PLAN DE CHAQUE POKÉMON OUVERT, et ceux déjà demandés : un seul
+  //  appel par Pokémon tant que la page vit.
+  const plans = new Map<string, CapaciteDuPlan[]>();
+  const plansDemandes = new Set<string>();
 
   const blocDuNom = (p: PokemonDuCarnet): Node[] => {
     const espece = decor.especes.get(p.especeId) ?? "ce Pokémon";
@@ -2157,6 +2281,11 @@ export function poserMesBoites(
           porte les deux. */
       const ligne = el(doc, "div", "wm-boites__nom-ligne");
       ligne.append(el(doc, "p", "wm-boites__detail-nom", nomAffiche(p, decor.especes)));
+      //  AVEC UN SURNOM, L'ESPÈCE RESTE ÉCRITE à côté, en petit : « Caillou
+      //  · Onix ». Le surnom seul faisait oublier ce qu'on regardait.
+      if ((p.surnom ?? "").trim() !== "") {
+        ligne.append(el(doc, "span", "wm-boites__detail-espece", espece));
+      }
       if (renommer !== undefined) {
         const changer = el(doc, "button", "wm-boites__renommer");
         changer.type = "button";
@@ -2268,12 +2397,31 @@ export function poserMesBoites(
   const peindreLeDetail = () => {
     detail.textContent = "";
     const p = c.pokemon.find((x) => x.id === choisi);
+    //  AU TÉLÉPHONE, LA FICHE S'OUVRE PAR-DESSUS quand un Pokémon est
+    //  choisi, et ce bouton la referme. Ailleurs, la feuille le cache.
+    detail.toggleAttribute("data-wm-ouvert", p !== undefined);
     if (p === undefined) {
       detail.append(el(doc, "p", "wm-boites__dit", "Choisis un Pokémon pour le déplacer."));
       return;
     }
-    detail.append(sprite(doc, decor, p.especeId, ""));
-    detail.append(...blocDuNom(p));
+    const fermer = el(doc, "button", "wm-boites__fermer", "Fermer");
+    fermer.type = "button";
+    fermer.addEventListener("click", () => {
+      choisi = null;
+      peindre();
+    });
+    detail.append(fermer);
+    //  ── LA TÊTE : LE PORTRAIT, LE NOM, ET CE QUI LE DIT D'UN COUP ─
+    const tete = el(doc, "div", "wm-boites__tete");
+    const texte = el(doc, "div", "wm-boites__tete-texte");
+    const etiquettes = el(doc, "div", "wm-boites__etiquettes");
+    etiquettes.append(el(doc, "span", "wm-boites__niveau", `Niv. ${p.niveau}`));
+    const sexe = signeDuSexe(doc, p.sexe);
+    if (sexe !== null) etiquettes.append(sexe);
+    etiquettes.append(pastillesDeType(doc, typesDe(decor, p.especeId)));
+    texte.append(...blocDuNom(p), etiquettes);
+    tete.append(portrait(doc, decor, p.especeId, "wm-boites__portrait--detail"), texte);
+    detail.append(tete);
 
     const faits = el(doc, "dl", "wm-boites__faits");
     const fait = (mot: string, valeur: string) => {
@@ -2281,13 +2429,18 @@ export function poserMesBoites(
       ligne.append(el(doc, "dt", undefined, mot), el(doc, "dd", undefined, valeur));
       faits.append(ligne);
     };
-    fait("Niveau", String(p.niveau));
-    fait("Attrapé le", p.captureLe === null ? "—" : jour(p.captureLe));
+    //  D'OÙ IL VIENT (0134) : « Attrapé le » n'est vrai que d'une
+    //  capture. Un œuf éclos, un fossile, un starter le disent autrement.
+    const origine = origineDite(p.origine);
+    if (origine.mot !== null) fait("Origine", origine.mot);
+    fait(origine.date, p.captureLe === null ? "—" : jour(p.captureLe));
     //  LE LIEU DE CAPTURE N'EST PAS STOCKÉ : la base garde le SUJET
     //  (`capture_dans`), pas la zone. La planche 72 l'avait relevé comme
     //  une divergence ; tant qu'elle n'est pas comblée, on montre la
     //  scène, qui est vraie, plutôt qu'un lieu qu'on devinerait.
-    if (p.captureDans !== null) {
+    //  LA SCÈNE N'EXISTE QUE POUR UNE CAPTURE : pour un œuf, la base
+    //  garde un numéro de MESSAGE dans la même colonne, pas un sujet.
+    if (p.captureDans !== null && (p.origine === undefined || p.origine === "capture")) {
       const ligne = el(doc, "div");
       const dd = el(doc, "dd");
       const a = el(doc, "a", undefined, "la scène");
@@ -2309,30 +2462,62 @@ export function poserMesBoites(
       return;
     }
 
-    const bouton = el(doc, "button", "wm-carnet__bouton wm-carnet__bouton--plein");
-    bouton.type = "button";
-    bouton.setAttribute("data-wm-boites-bouger", "");
+    /*  ── RANGER DANS UNE AUTRE BOÎTE (22 décembre) ──────────────
+
+        « Je voudrais aussi passer un pokémon d'une boîte à l'autre,
+        comment je fais ? » Le glisser sur le numéro d'une boîte le
+        faisait déjà, mais rien ne le disait. La fiche propose la boîte,
+        et la boîte ouverte d'abord. Une boîte pleine est grisée. */
+    const remplissage = remplissageDesBoites(
+      c.pokemon,
+      combienDeBoites(c.dresseur),
+      CASES_PAR_BOITE,
+    );
+    const vers = el(doc, "div", "wm-boites__vers");
+    const choix = doc.createElement("select");
+    choix.className = "wm-boites__vers-boite";
+    choix.setAttribute("aria-label", "Boîte où le ranger");
+    for (const b of remplissage) {
+      const o = doc.createElement("option");
+      o.value = String(b.numero);
+      o.textContent = `Boîte ${b.numero} · ${b.pris}/${b.places}`;
+      o.disabled = b.pleine || (p.emplacement === "boite" && p.boite === b.numero);
+      choix.append(o);
+    }
+    const parDefaut = remplissage.find((b) =>
+      b.numero === boiteOuverte && !b.pleine &&
+      !(p.emplacement === "boite" && p.boite === b.numero)
+    ) ?? remplissage.find((b) =>
+      !b.pleine && !(p.emplacement === "boite" && p.boite === b.numero)
+    );
+    if (parDefaut !== undefined) choix.value = String(parDefaut.numero);
+    const ranger = el(doc, "button", "wm-carnet__bouton", "Ranger →");
+    ranger.type = "button";
+    ranger.setAttribute("data-wm-boites-bouger", "");
+    ranger.disabled = parDefaut === undefined;
+    ranger.addEventListener("click", () => {
+      const n = Number(choix.value);
+      const libre = caseLibreDeLaBoite(c.pokemon, n);
+      if (libre === null) return;
+      void bouger(p.id, { emplacement: "boite", boiteNo: n, position: libre });
+    });
+    vers.append(el(doc, "span", "wm-boites__vers-mot", "Ranger dans"), choix, ranger);
+
     if (p.emplacement === "equipe") {
-      const libre = caseLibreDeLaBoite(c.pokemon, boiteOuverte);
-      bouton.textContent = `Ranger dans la boîte ${boiteOuverte} →`;
-      bouton.disabled = libre === null;
-      bouton.addEventListener("click", () => {
-        if (libre === null) return;
-        void bouger(p.id, { emplacement: "boite", boiteNo: boiteOuverte, position: libre });
-      });
-      detail.append(bouton);
+      detail.append(vers);
       detail.append(el(
         doc,
         "p",
         "wm-boites__dit",
-        libre === null
-          ? `La boîte ${boiteOuverte} est pleine.`
-          : `Il ira à la case ${libre}. Tu peux aussi cliquer une case vide.`,
+        "Il ira à la première case libre. Tu peux aussi le glisser sur une case vide, ou sur le numéro d'une boîte.",
       ));
       return;
     }
 
     const libre = placeLibreDeLEquipe(c.pokemon);
+    const bouton = el(doc, "button", "wm-carnet__bouton wm-carnet__bouton--plein");
+    bouton.type = "button";
+    bouton.setAttribute("data-wm-boites-equipe-vers", "");
     bouton.textContent = "Mettre dans l'équipe →";
     bouton.disabled = libre === null;
     bouton.addEventListener("click", () => {
@@ -2348,6 +2533,7 @@ export function poserMesBoites(
         ? "Ton équipe est au complet. Range-en un d'abord."
         : "Une place est libre, tu peux la prendre tout de suite.",
     ));
+    detail.append(vers);
   };
 
   /** Le déplacement, et ce qu'on fait de l'état local après.
@@ -2421,6 +2607,147 @@ export function poserMesBoites(
       boiteOuverte = Number(b.getAttribute("data-wm-boites-onglet")) || 1;
       peindre();
     });
+  }
+
+  /*  ── CHERCHER ET TRIER (22 décembre) ────────────────────────────
+
+      « Est-ce qu'on peut ajouter une recherche aussi ? en fonction du
+      nom du pokémon, de son niveau, de son type », puis « est-ce qu'on
+      peut rajouter quelque chose pour trier ses boîtes ? » et « vraiment
+      ranger ».
+
+      LA BARRE SE DESSINE UNE FOIS : la repeindre à chaque frappe ferait
+      perdre le curseur du champ. */
+  const outils = doc.querySelector("[data-wm-boites-outils]");
+  const champTexte = doc.createElement("input");
+  const champType = doc.createElement("select");
+  const champMin = doc.createElement("input");
+  const champMax = doc.createElement("input");
+  const viderLaRecherche = () => {
+    critere = RECHERCHE_VIDE;
+    champTexte.value = "";
+    champType.value = "";
+    champMin.value = "";
+    champMax.value = "";
+  };
+  if (outils !== null) {
+    outils.textContent = "";
+    const recherche = el(doc, "div", "wm-boites__recherche");
+    recherche.setAttribute("role", "search");
+    champTexte.type = "search";
+    champTexte.className = "wm-boites__cherche";
+    champTexte.placeholder = "Nom ou surnom";
+    champTexte.setAttribute("aria-label", "Chercher un Pokémon par son nom ou son surnom");
+    champTexte.setAttribute("data-wm-boites-cherche", "");
+    champType.className = "wm-boites__filtre";
+    champType.setAttribute("aria-label", "Type");
+    champType.setAttribute("data-wm-boites-type", "");
+    const tous = doc.createElement("option");
+    tous.value = "";
+    tous.textContent = "Tous les types";
+    champType.append(tous);
+    const types = [...new Set(decor.pokedex.flatMap((e) => e.types))].sort((a, b) =>
+      a.localeCompare(b, "fr")
+    );
+    for (const t of types) {
+      const o = doc.createElement("option");
+      o.value = t;
+      o.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+      champType.append(o);
+    }
+    for (
+      const [champ, mot, cle] of [
+        [champMin, "Niv. min", "min"],
+        [champMax, "Niv. max", "max"],
+      ] as const
+    ) {
+      champ.type = "number";
+      champ.min = "1";
+      champ.max = "100";
+      champ.inputMode = "numeric";
+      champ.className = "wm-boites__niv";
+      champ.placeholder = mot;
+      champ.setAttribute(
+        "aria-label",
+        mot === "Niv. min" ? "Niveau minimum" : "Niveau maximum",
+      );
+      champ.setAttribute(`data-wm-boites-niv-${cle}`, "");
+    }
+    const relire = () => {
+      critere = {
+        texte: champTexte.value,
+        type: champType.value,
+        niveauMin: niveauLu(champMin.value),
+        niveauMax: niveauLu(champMax.value),
+      };
+      peindre();
+    };
+    for (const champ of [champTexte, champMin, champMax]) {
+      champ.addEventListener("input", relire);
+    }
+    champType.addEventListener("change", relire);
+    recherche.append(champTexte, champType, champMin, champMax);
+    outils.append(recherche);
+
+    //  LE TRI RANGE VRAIMENT : `trier_les_boites` écrit les nouvelles
+    //  cases dans la base, et l'écran applique celles qu'elle rend.
+    if (trier !== undefined) {
+      const tri = el(doc, "details", "wm-boites__trier");
+      tri.setAttribute("data-wm-boites-trier", "");
+      tri.append(el(doc, "summary", undefined, "Trier"));
+      const corps = el(doc, "div", "wm-boites__trier-corps");
+      const ordre = doc.createElement("select");
+      ordre.className = "wm-boites__filtre";
+      ordre.setAttribute("aria-label", "Trier par");
+      ordre.setAttribute("data-wm-boites-ordre", "");
+      for (const o of ORDRES_DE_TRI) {
+        const opt = doc.createElement("option");
+        opt.value = o.cle;
+        opt.textContent = o.mot;
+        ordre.append(opt);
+      }
+      const portee = doc.createElement("select");
+      portee.className = "wm-boites__filtre";
+      portee.setAttribute("aria-label", "Quelles boîtes");
+      portee.setAttribute("data-wm-boites-portee", "");
+      for (const [v, mot] of [["une", "La boîte ouverte"], ["toutes", "Toutes les boîtes"]]) {
+        const opt = doc.createElement("option");
+        opt.value = v;
+        opt.textContent = mot;
+        portee.append(opt);
+      }
+      const go = el(doc, "button", "wm-carnet__bouton wm-carnet__bouton--plein", "Ranger");
+      go.type = "button";
+      go.setAttribute("data-wm-boites-trier-ok", "");
+      go.addEventListener("click", () => {
+        void (async () => {
+          const cle = ordre.value as OrdreDeTri;
+          const une = portee.value === "une";
+          go.disabled = true;
+          const places = placesTriees(await trier(cle, une ? boiteOuverte : null));
+          go.disabled = false;
+          const mot = ORDRES_DE_TRI.find((o) => o.cle === cle)?.mot.toLowerCase() ?? cle;
+          if (places === null) {
+            motDuRangement = "Le tri n'a pas pu se faire. Recharge la page si ça se répète.";
+          } else {
+            for (const pl of places) {
+              const k = c.pokemon.find((x) => x.id === pl.id);
+              if (k === undefined) continue;
+              k.boite = pl.boite;
+              k.place = pl.place;
+            }
+            motDuRangement = une
+              ? `Boîte ${boiteOuverte} triée par ${mot}. Enregistré.`
+              : `Tes boîtes sont triées par ${mot}. Enregistré.`;
+            tri.open = false;
+          }
+          peindre();
+        })();
+      });
+      corps.append(ordre, portee, go);
+      tri.append(corps);
+      outils.append(tri);
+    }
   }
 
   peindre();

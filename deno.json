@@ -90,6 +90,7 @@
     "pension": "deno run -A outils/pension.mjs",
     "previsualisation": "deno run -A outils/previsualisation.mjs",
     "citations": "deno run -A outils/citations.mjs",
+    "sprites-nets": "deno run -A outils/sprites-nets.mjs",
     "demandes": "deno run -A outils/demandes.mjs",
     "attente": "deno run -A outils/attente.mjs"
   },

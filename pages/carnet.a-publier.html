@@ -1056,8 +1056,10 @@
               <ol class="wm-blocs" data-wm-blocs></ol>
               <div class="wm-blocs__ajout">
                 <label class="wm-blocs__ajout-mot" for="wm-blocs-ajout">Ajouter un bloc</label>
-                <select class="wm-blocs__choix" id="wm-blocs-ajout" data-wm-blocs-ajout-genre></select>
-                <button type="button" class="wm-carnet__bouton" data-wm-blocs-ajouter>Ajouter</button>
+                <select class="wm-blocs__choix" id="wm-blocs-ajout"
+                  data-wm-blocs-ajout-genre></select>
+                <button type="button" class="wm-carnet__bouton"
+                  data-wm-blocs-ajouter>Ajouter</button>
               </div>
             </div>
 
@@ -1237,28 +1239,30 @@
               <p class="wm-carnet__alerte" data-wm-boites-attente hidden></p>
             </header>
 
-            <div class="wm-carnet__bloc">
-              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-                <h2 class="wm-carnet__bloc-titre">L'équipe du moment</h2>
-                <span class="wm-liens__compte" data-wm-boites-compte></span>
-              </div>
-              <p class="wm-carnet__bloc-dit" data-wm-boites-equipe-dit></p>
-              <ul class="wm-boites__equipe" data-wm-boites-equipe></ul>
-            </div>
-
-            <div class="wm-carnet__bloc">
-              <div class="wm-carnet__bloc-tete wm-histoire__tete-a-bascule">
-                <h2 class="wm-carnet__bloc-titre">Les boîtes</h2>
-              </div>
-              <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
-
+            <div class="wm-carnet__bloc wm-boites__bloc">
               <p class="wm-boites__mot" data-wm-boites-mot aria-live="polite"></p>
-
-              <div class="wm-boites__plan">
-
-                <div class="wm-boites__colonne" role="group" aria-label="Quelle boîte"
-                  data-wm-boites-onglets></div>
-                <ul class="wm-boites__grille" data-wm-boites-grille></ul>
+              <div class="wm-boites__ecran">
+                <div class="wm-boites__colonnes">
+                  <section class="wm-boites__cote-equipe">
+                    <div class="wm-boites__cote-tete">
+                      <h2 class="wm-carnet__bloc-titre">L'équipe</h2>
+                      <span class="wm-liens__compte" data-wm-boites-compte></span>
+                    </div>
+                    <p class="wm-carnet__bloc-dit" data-wm-boites-equipe-dit></p>
+                    <ul class="wm-boites__equipe" data-wm-boites-equipe></ul>
+                  </section>
+                  <section class="wm-boites__cote-boite">
+                    <div class="wm-boites__cote-tete">
+                      <h2 class="wm-carnet__bloc-titre" data-wm-boites-titre>Les boîtes</h2>
+                      <span class="wm-boites__remplie" data-wm-boites-remplie></span>
+                    </div>
+                    <div class="wm-boites__outils" data-wm-boites-outils></div>
+                    <div class="wm-boites__colonne" role="group" aria-label="Quelle boîte"
+                      data-wm-boites-onglets></div>
+                    <ul class="wm-boites__grille" data-wm-boites-grille></ul>
+                    <p class="wm-carnet__bloc-dit" data-wm-boites-dit></p>
+                  </section>
+                </div>
                 <aside class="wm-boites__detail" data-wm-boites-detail
                   aria-live="polite"></aside>
               </div>

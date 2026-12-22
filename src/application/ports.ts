@@ -329,6 +329,14 @@ export interface Faune {
    *  CE FICHIER VA DANS L'AUTRE SENS : il dit vers quoi une espèce
    *  évolue. L'adaptateur l'inverse une fois, pas à chaque appel. */
   prevolutionDe(especeId: number): Promise<number | null>;
+
+  /** Le stade d'une espèce — 1, 2 ou 3 —, ou `null` si on ne l'a pas.
+   *
+   *  À CÔTÉ DE `prevolutionDe` PARCE QUE C'EST LA MÊME QUESTION : où en
+   *  est cette espèce dans sa lignée. L'éclosion a besoin des deux, et
+   *  les séparer sur deux ports ferait deux décors à monter pour un
+   *  seul essai. */
+  stadeDe(especeId: number): Promise<number | null>;
 }
 
 // ── la trace des passages de la relève ──────────────────────────────
@@ -1259,6 +1267,89 @@ export type DepotEnPensionLu = {
   readonly marqueur: string;
 };
 
+/** Une demande d'éclosion lue dans un sujet. */
+export type DemandeDEclosionLue = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  /** Le `[[WM-OEUF:…]]` du message, tel quel. */
+  readonly marqueur: string;
+};
+
+export interface LecteurDeDemandesDEclosion {
+  /** Les demandes d'éclosion posées dans un sujet après un identifiant
+   *  donné, dans l'ordre. Même forme que les dépôts : la relève les lit
+   *  au même endroit et dans la même passe. */
+  demandesDEclosionDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDEclosionLue[]>;
+}
+
+/** Un œuf tel que la base le rend. */
+export type OeufEnAttente = {
+  readonly id: string;
+  /** La zone où il a été trouvé, pour un œuf sauvage. `null` pour un
+   *  œuf d'élevage ou de mystère, dont l'espèce vient d'ailleurs. */
+  readonly zoneId: number | null;
+  readonly origine: "sauvage" | "elevage" | "mystere";
+  /** L'espèce de la mère, pour un œuf d'élevage : « il sera identique à
+   *  sa mère ». */
+  readonly mereEspeceId: number | null;
+};
+
+export interface Oeufs {
+  /** L'œuf que ce joueur possède sous cet identifiant, ou `null`.
+   *
+   *  ── CIBLÉE, PAS UNE LISTE ───────────────────────────────────────
+   *
+   *  La relève n'a besoin que d'un œuf : celui que le message désigne.
+   *  Et elle a besoin de savoir qu'il est bien à lui — un identifiant
+   *  recopié depuis le message d'un autre ferait éclore l'œuf du
+   *  voisin.
+   *
+   *  LES DEUX QUESTIONS SE POSENT ENSEMBLE, dans la même requête : une
+   *  lecture puis une comparaison dans le code laisserait un interstice
+   *  entre les deux, et surtout deux endroits à tenir d'accord. */
+  oeufDuJoueur(oeufId: string, joueurId: string): Promise<OeufEnAttente | null>;
+
+  /** « Fais éclore celui-là. »
+   *
+   *  L'ESPÈCE EST DÉCIDÉE DEHORS : le domaine la tire dans la table de
+   *  la zone et remonte la lignée. La base enregistre, elle ne choisit
+   *  pas — c'est la même répartition que pour la rencontre.
+   *
+   *  LES SEPT JOURS SONT VÉRIFIÉS PAR LA BASE, pas ici : deux relèves
+   *  qui se chevauchent feraient passer deux éclosions dans la même
+   *  semaine si le contrôle vivait dans le code. */
+  faireEclore(d: {
+    readonly oeufId: string;
+    readonly joueurId: string;
+    readonly especeId: number;
+    readonly sexe: string;
+    readonly chromatique: boolean;
+    readonly nature: string;
+    readonly talentId: number;
+    readonly messageId: number;
+    /** Le sujet où l'éclosion a été demandée — t1028 —, et surtout pas
+     *  celui de la zone : c'est là que la réponse doit s'afficher. */
+    readonly sujetId: number;
+  }): Promise<EclosionFaite>;
+}
+
+/** Ce que la base répond à une demande d'éclosion. */
+export type EclosionFaite =
+  | {
+    readonly quoi: "eclos";
+    /** Où il est allé : l'équipe s'il restait une place, la boîte
+     *  sinon. « il va soit dans la boîte, soit dans l'équipe à la
+     *  réception, en fonction de la place qu'il reste. » */
+    readonly ou: "equipe" | "boite";
+    readonly place: number;
+    readonly pokemonId: string;
+  }
+  | { readonly quoi: "refus"; readonly code: string; readonly joursRestants: number };
+
 export interface LecteurDeDepotsEnPension {
   /** Les dépôts posés dans un sujet après un identifiant donné, dans
    *  l'ordre où ils ont été postés. */
@@ -1739,7 +1830,7 @@ export interface Pensions {
     readonly sujetId: number;
     readonly messageId: number;
     readonly joueurId: string;
-    readonly quoi: "confie" | "pris" | "rendu" | "ouverte";
+    readonly quoi: "confie" | "pris" | "rendu" | "ouverte" | "eclosion";
     readonly pensionId?: string | null;
   }): Promise<void>;
 }
@@ -1756,8 +1847,24 @@ export type PensionEnAttente = {
   readonly sujetId: number;
   readonly mentionne: string;
   readonly essais: number;
-  readonly quoi: "confie" | "pris" | "rendu" | "ouverte";
+  readonly quoi: "confie" | "pris" | "rendu" | "ouverte" | "eclosion";
   readonly charge: {
+    /*  ── CE QUE PORTE UNE ÉCLOSION (22 décembre 2026) ──────────────
+
+        « on va procéder comme la pension pour le message à afficher
+        dans un encart et la réponse du Maître du Jeu dans un encart
+        joli. » Donc la même file, la même charge, trois places de
+        plus. */
+    readonly chromatique?: boolean | null;
+    readonly nature?: string | null;
+    /** Où le nouveau-né est allé : « il va soit dans la boîte, soit
+     *  dans l'équipe à la réception, en fonction de la place qu'il
+     *  reste ». Elle ne l'a pas choisi, donc on le lui dit. */
+    readonly ou?: "equipe" | "boite" | null;
+    readonly place?: number | null;
+    /** Son sexe, pour le pronom. « Quand on n'a pas le pronom, sinon on
+     *  dit iel » — 16 décembre. */
+    readonly sexe?: string | null;
     readonly pokemon?: string | null;
     readonly espece?: string | null;
     /** Le numéro d'espèce, et il ne sert qu'à UNE chose : l'adresse du

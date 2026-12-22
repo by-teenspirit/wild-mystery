@@ -30,6 +30,7 @@ import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
 import { empreinteReclamee } from "../../domaine/reclamation.ts";
 import { marqueurDeReveilPose } from "../../domaine/fossile.ts";
 import { marqueurDeDepotPose } from "../../domaine/depot-en-pension.ts";
+import { lireLaDemandeDEclosion } from "../../domaine/oeuf.ts";
 
 /** `[cloture]`, avec ou sans accent, avec ou sans espaces, en n'importe
  *  quelle casse. Un joueur tape ce qu'il tape, et l'éditeur de Forumactif
@@ -185,6 +186,16 @@ export function paniersDeFossiles(
  *  le HTML s'arrête ici, la grammaire se lit dans le domaine, et
  *  `messageId` est la moitié de la clef qui rend la relecture
  *  inoffensive. */
+/** Une demande d'éclosion lue dans un message. Même forme que
+ *  `DepotEnPensionLu`, pour la même raison : la relève n'a besoin que
+ *  de qui a demandé, dans quel message, et de quoi relire le marqueur. */
+export type DemandeDEclosionLue = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  readonly marqueur: string;
+};
+
 export type DepotEnPensionLu = {
   readonly messageId: number;
   readonly auteurId: number;
@@ -210,6 +221,34 @@ export type DepotEnPensionLu = {
  * quelqu'un l'a écrit à la main ; le second est ignoré plutôt
  * qu'interprété.
  */
+/** Les demandes d'éclosion d'une liste de messages.
+ *
+ *  LE MÊME DESSIN QUE `depotsEnPension`, et c'est voulu : les deux
+ *  lisent un marqueur à charge utile dans le corps d'un message, trient
+ *  par identifiant et rendent de quoi retrouver l'auteur. Les fondre
+ *  demanderait de passer une expression régulière en argument — un
+ *  paramètre de plus pour économiser huit lignes, et une indirection
+ *  entre la famille de marqueurs et ce qu'elle produit. */
+export function demandesDEclosion(
+  messages: readonly MessageAvecCorps[],
+): readonly DemandeDEclosionLue[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const oeufId = lireLaDemandeDEclosion(m.corps);
+      if (oeufId === null) return [];
+      return [{
+        messageId: m.id,
+        auteurId: m.auteurId,
+        auteurPseudo: m.auteurPseudo,
+        //  ON REPOSE LE MARQUEUR PLUTÔT QUE DE DÉCOUPER LE CORPS : la
+        //  couche application le relit avec le même lecteur du domaine,
+        //  et les deux ne peuvent donc pas diverger.
+        marqueur: `[[WM-OEUF:${oeufId}]]`,
+      }];
+    });
+}
+
 export function depotsEnPension(
   messages: readonly MessageAvecCorps[],
 ): readonly DepotEnPensionLu[] {

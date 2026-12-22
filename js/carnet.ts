@@ -68,6 +68,7 @@ import { poserLeLienDEvitement } from "../src/adaptateurs/navigateur/module-navi
 import { poserLAccessibilite } from "../src/adaptateurs/navigateur/module-confort.ts";
 import { aidesDepuis, poserLesAides } from "../src/adaptateurs/navigateur/module-aide.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
+import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import {
   adresseDuScript,
@@ -217,6 +218,11 @@ function repeindreLesNouvelles(
 //  visent la même barre, et on veut le thème en premier — c'est celui
 //  qu'on cherche le plus souvent.
 poserLAccessibilite(document, PREFS);
+
+//  ── LES SPRITES NETS (22 décembre) ─────────────────────────────────
+//  Chaque sprite de la page s'affiche à une échelle nette : voir
+//  `module-sprites-nets.ts`.
+poserLesSpritesNets(document);
 
 //  ── LE LIEN D'ÉVITEMENT, QUI N'EXISTAIT PAS ICI ────────────────────
 //
@@ -1071,6 +1077,22 @@ async function ouvrirLeCarnet(): Promise<void> {
         //  seconde de retard sur un rechargement.
         const corps = await r.json().catch(() => null) as { surnom?: unknown } | null;
         return typeof corps?.surnom === "string" ? corps.surnom : null;
+      },
+      //  ── TRIER LES BOÎTES (0134, 22 décembre) ───────────────────
+      //
+      //  MÊME CHEMIN QUE `ranger` : par la fonction, qui vérifie que les
+      //  boîtes sont bien celles du joueur et rend les nouvelles cases.
+      async (ordre, boite) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "trier_les_boites", {
+          joueurId: carnet.dresseur?.joueurId,
+          ordre,
+          boite,
+        }).catch(() => null);
+        if (r === null || !r.ok) {
+          console.error("wm/carnet : le tri a été refusé —", r?.status);
+          return null;
+        }
+        return await r.json().catch(() => null);
       },
     );
     //  ÉCRIRE SE MONTE APRÈS LE DESSIN, et son échec ne doit pas

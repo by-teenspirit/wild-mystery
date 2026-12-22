@@ -3002,136 +3002,262 @@
     déjà beaucoup.
 */
 
+/*  ── L'ÉCRAN DES BOÎTES (22 décembre) ────────────────────────────
+
+    « J'aime bien l'affichage de Pokémon Home mais tout le monde n'a pas
+    des écrans aussi larges », et dans les deux premières propositions
+    « quand on clique sur Onix, ses infos s'affichent en bas à droite ».
+
+    TROIS COLONNES SUR UN GRAND ÉCRAN : l'équipe, la boîte, la fiche.
+    Quand le carnet a moins de 1000 px, l'équipe passe au-dessus de la boîte et la
+    fiche reste à droite des deux, collée en haut quand on défile. Au
+    téléphone, la fiche s'ouvre par-dessus, en bas de l'écran. */
+/*  LA PLACE QUE LE CARNET DONNE, PAS LA LARGEUR DE L'ÉCRAN : la page
+    du carnet a ses marges et sa colonne, et c'est elle qui décide si
+    trois colonnes tiennent. */
+#modernbb .wm-boites__bloc {
+  container: boites / inline-size;
+}
+
+#modernbb .wm-boites__ecran {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+#modernbb .wm-boites__colonnes {
+  display: contents;
+}
+
+#modernbb .wm-boites__cote-equipe {
+  flex: 0 0 220px;
+  min-width: 0;
+}
+
+#modernbb .wm-boites__cote-boite {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 18px;
+  border-right: 1px solid var(--wm-fond-douce);
+  border-left: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-boites__cote-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+#modernbb .wm-boites__cote-tete h2 {
+  margin: 0;
+}
+
+#modernbb .wm-boites__remplie {
+  color: var(--wm-texte-doux);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/*  ── L'ÉQUIPE : SIX LIGNES ─────────────────────────────────────── */
+
 #modernbb .wm-boites__equipe {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
+#modernbb .wm-boites__equipe > li {
+  display: flex;
+}
+
 #modernbb .wm-boites__place {
   display: flex;
-  flex: 1 1 8rem;
-  flex-direction: column;
-  gap: 4px;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 60px;
   align-items: center;
-  padding: 12px 8px;
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-  background: var(--wm-fond-surface-haute);
+  padding: 6px 10px;
+  gap: 10px;
   border: 1px solid var(--wm-fond-douce);
   border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute);
+  color: var(--wm-texte-corps);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+#modernbb .wm-boites__place:hover:not(:disabled) {
+  border-color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-boites__place[aria-current="true"] {
+  border-color: var(--wm-accent-primaire);
+  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire);
 }
 
 #modernbb .wm-boites__place--vide {
+  justify-content: center;
+  border: 1.5px dashed var(--wm-bord-net);
+  background: none;
+  color: var(--wm-texte-doux);
   cursor: default;
-  background: transparent;
-  border-style: dashed;
+  gap: 6px;
 }
 
-/*  UN POKÉMON EN PENSION RESTE À SA PLACE, EN TRANSPARENCE : « il
-    occupe la place tant qu'il n'est pas récupéré, c'est plus clair que
-    de le faire disparaître ». Et la mention est écrite, pas seulement
-    suggérée par l'opacité. */
+#modernbb .wm-boites__place.wm-boites__place--vide .wm-boites__nom {
+  color: var(--wm-texte-doux);
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+}
+
+#modernbb .wm-boites__plus {
+  font-size: 16px;
+  line-height: 1;
+}
+
+/*  EN PENSION, C'EST LE SPRITE QUI S'EFFACE, PAS LE TEXTE : le nom et
+    la mention restent lisibles. */
 #modernbb .wm-boites__place--pension {
   cursor: not-allowed;
-  opacity: 0.55;
 }
 
-/*  ── LA PLACE D'ÉQUIPE DÉFORMAIT SON SPRITE ────────────────────────
+#modernbb .wm-boites__place--pension .wm-boites__portrait img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
 
-    « Tu pourrais afficher correctement les sprites de l'équipe ? » —
-    1er décembre. Mesuré sur la page : l'image était bien à 56 × 56,
-    mais SANS `object-fit`, donc à `fill` — la valeur par défaut. Absol
-    fait 59 × 92 : il était écrasé de 92 à 56 de haut et étiré de 59 à
-    56 de large. La case de boîte juste en dessous avait `contain`
-    depuis le début ; c'est cette règle-ci qui l'avait oublié.
+#modernbb .wm-boites__portrait {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 50%;
+}
 
-    `scale-down` ET PAS `contain`, comme `.wm-carnet__sprite` : les
-    sprites sont rognés au plus près de la bête, et `contain`
-    agrandirait les petits jusqu'à les rendre flous. */
-#modernbb .wm-boites__place img {
+#modernbb .wm-boites__portrait--equipe {
+  width: 46px;
+  height: 46px;
+}
+
+/*  `scale-down` : un sprite plus petit que sa case n'est pas agrandi
+    (règle 46 du garde-fou). */
+#modernbb .wm-boites__portrait img {
   box-sizing: border-box;
-  width: 56px;
-  height: 56px;
-  padding: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
   object-fit: scale-down;
   object-position: bottom;
 }
 
-#modernbb .wm-boites__nom {
-  font-family: var(--wm-police-titre);
-  font-size: var(--wm-taille-normal, 13.5px);
+#modernbb .wm-boites__place .wm-boites__nom {
+  display: block;
+  overflow: hidden;
   color: var(--wm-texte-titre);
+  font-family: var(--wm-police-titre);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-boites__place-texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
 }
 
 #modernbb .wm-boites__sous {
-  font-size: var(--wm-taille-legende, 10.5px);
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--wm-texte-doux);
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: 700;
 }
 
-/* ── la grille et le détail ──────────────────────────────────────── */
+#modernbb .wm-boites__place--pension .wm-boites__sous {
+  align-self: flex-start;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--wm-fond-douce);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 
-/*  ── LA COLONNE DES BOÎTES (14 décembre) ──────────────────────────
+#modernbb .wm-boites__sexe {
+  font-weight: 800;
+}
 
-    « Fait une quinzaine de boîtes aussi + le taux de remplissage de
-    chaque boîte », puis « je suis pas très fan de l'affichage des
-    onglets des boîtes ».
+#modernbb .wm-boites__sexe[data-wm-sexe="m"] {
+  color: #2c6f9e;
+}
 
-    PREMIÈRE VERSION : quinze pastilles rondes portant « Boîte N » et
-    « 12/30 », sur deux lignes. Le mot « Boîte » quinze fois pour dire
-    ce que le numéro dit déjà, et une rangée qui mangeait la hauteur du
-    bloc avant même la grille.
+#modernbb .wm-boites__sexe[data-wm-sexe="f"] {
+  color: #b4446a;
+}
 
-    CELLE-CI EST LA DISPOSITION D'UN VRAI PC : la liste à gauche, la
-    grille à côté. Les quinze se lisent d'un coup d'œil, et les jauges
-    se comparent verticalement — c'est précisément le geste qu'on vient
-    faire, chercher où il reste de la place. */
+#modernbb .wm-boites__types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/*  ── LES QUINZE BOÎTES : UN NUMÉRO ET SA JAUGE ───────────────────
+
+    « J'aime pas la bordure arrondie en bas des boîtes » (22 décembre) :
+    le remplissage était un trait collé au bord de l'onglet. Il devient
+    une petite jauge sous le numéro, dans l'onglet. */
 #modernbb .wm-boites__colonne {
   display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: 2px;
-  width: 132px;
+  margin-bottom: 12px;
+  gap: 4px;
 }
 
 #modernbb .wm-boites__boite {
-  display: grid;
+  display: flex;
   box-sizing: border-box;
-  width: 100%;
-  padding: 5px 7px;
-  gap: 7px;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
   align-items: center;
-  grid-template-columns: 18px 1fr 20px;
-  font: inherit;
-  font-size: var(--wm-taille-petit, 11.5px);
-  color: var(--wm-texte-corps);
-  text-align: left;
-  cursor: pointer;
-  background: none;
+  padding: 5px 0 6px;
+  gap: 4px;
   border: 0;
   border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute);
+  color: var(--wm-texte-corps);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 #modernbb .wm-boites__boite:hover {
-  background: var(--wm-fond-surface-haute);
+  background: var(--wm-fond-douce);
 }
 
-/*  LE NUMÉRO EN CHIFFRES TABULAIRES : sur quinze lignes empilées, un
-    « 1 » et un « 11 » doivent commencer au même pixel. */
 #modernbb .wm-boites__boite-n {
   font-weight: var(--wm-graisse-gras, 700);
   font-variant-numeric: tabular-nums;
 }
 
 #modernbb .wm-boites__boite-jauge {
-  height: 4px;
+  width: 60%;
+  height: 3px;
   overflow: hidden;
-  background: var(--wm-fond-douce);
   border-radius: 999px;
+  background: var(--wm-fond-douce);
 }
 
 #modernbb .wm-boites__boite-jauge > span {
@@ -3140,20 +3266,20 @@
   background: var(--wm-accent-primaire);
 }
 
+/*  LE COMPTE EST LU À VOIX HAUTE PAR L'ÉTIQUETTE DU BOUTON, et écrit
+    en clair au-dessus de la grille pour la boîte ouverte : sur quinze
+    onglets étroits, il ne ferait que serrer le numéro. */
 #modernbb .wm-boites__boite-compte {
-  color: var(--wm-texte-doux);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/*  LA BOÎTE OUVERTE EST PLEINE, pas soulignée : c'est la seule ligne
-    de la colonne qu'on doit retrouver sans la chercher. */
 #modernbb .wm-boites__boite[aria-pressed="true"] {
-  color: var(--wm-texte-inverse);
   background: var(--wm-accent-primaire);
-}
-
-#modernbb .wm-boites__boite[aria-pressed="true"] .wm-boites__boite-compte {
   color: var(--wm-texte-inverse);
 }
 
@@ -3165,46 +3291,8 @@
   background: var(--wm-texte-inverse);
 }
 
-/*  UNE BOÎTE PLEINE SE VOIT SANS QU'ON LA LISE — et son compte reste
-    écrit, « 30 », qui dit la même chose à qui ne distingue pas la
-    teinte. */
 #modernbb .wm-boites__boite--pleine .wm-boites__boite-jauge > span {
   background: var(--wm-accent-terre, #8b4725);
-}
-
-/*  AU TÉLÉPHONE, LA COLONNE DEVIENT UNE RANGÉE QUI DÉFILE.
-
-    Quinze lignes empilées au-dessus de la grille, c'est un écran
-    entier de navigation avant d'atteindre ce qu'on vient voir. En
-    rangée, elles se parcourent du pouce, et `scroll-snap` cale chaque
-    boîte sous le doigt. */
-@media (max-width: 760px) {
-  #modernbb .wm-boites__colonne {
-    width: 100%;
-    flex-direction: row;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scroll-snap-type: x proximity;
-  }
-
-  #modernbb .wm-boites__boite {
-    width: auto;
-    flex: 0 0 auto;
-    grid-template-columns: auto;
-    justify-items: center;
-    gap: 3px;
-    padding: 6px 9px;
-    scroll-snap-align: start;
-  }
-
-  #modernbb .wm-boites__boite-jauge {
-    width: 24px;
-  }
-
-  #modernbb .wm-boites__boite-compte {
-    text-align: center;
-  }
 }
 
 /*  ── LE GLISSER-DÉPOSER ───────────────────────────────────────────
@@ -3248,93 +3336,316 @@
   }
 }
 
-#modernbb .wm-boites__plan {
+/*  ── CHERCHER ET TRIER ─────────────────────────────────────────── */
+
+#modernbb .wm-boites__outils {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
   align-items: flex-start;
-  margin-top: 12px;
+  margin-bottom: 10px;
+  gap: 8px;
 }
 
-#modernbb .wm-boites__grille {
-  display: grid;
-  flex: 1 1 22rem;
-  grid-template-columns: repeat(8, 1fr);
+#modernbb .wm-boites__recherche {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-wrap: wrap;
   gap: 6px;
+}
+
+#modernbb .wm-boites__cherche,
+#modernbb .wm-boites__filtre,
+#modernbb .wm-boites__niv {
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-boites__cherche {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+
+#modernbb .wm-boites__filtre {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/*  SANS LES FLÈCHES DU CHAMP NUMÉRIQUE : elles mangeaient la moitié
+    de la case, et « Niv. min » se lisait « Niv. m ». */
+#modernbb .wm-boites__niv {
+  flex: 0 0 5.1rem;
+  width: 5.1rem;
+  padding: 0 8px;
+  appearance: textfield;
+}
+
+#modernbb .wm-boites__niv::-webkit-inner-spin-button,
+#modernbb .wm-boites__niv::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+#modernbb :is(.wm-boites__cherche, .wm-boites__filtre, .wm-boites__niv):focus-visible {
+  outline: 2px solid var(--wm-accent-primaire);
+  outline-offset: 1px;
+}
+
+#modernbb .wm-boites__trier {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+#modernbb .wm-boites__trier summary {
+  display: flex;
+  min-height: 34px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  color: var(--wm-texte-corps);
+  cursor: pointer;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+  list-style: none;
+}
+
+#modernbb .wm-boites__trier summary::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-boites__trier[open] summary {
+  border-color: var(--wm-accent-primaire);
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-boites__trier-corps {
+  display: flex;
+  z-index: 5;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  flex-direction: column;
+  width: 220px;
+  padding: 12px;
+  gap: 8px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface);
+  box-shadow: 0 8px 24px rgb(46 32 24 / 18%);
+}
+
+/*  UN POINT SUR UNE BOÎTE OÙ LA RECHERCHE A TROUVÉ QUELQUE CHOSE. */
+#modernbb .wm-boites__boite {
+  position: relative;
+}
+
+#modernbb .wm-boites__boite--trouve::after {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wm-accent-terre, #8b4725);
+  content: "";
+}
+
+#modernbb .wm-boites__case-boite {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+#modernbb .wm-boites__rien {
+  flex: 1 1 100%;
+  padding: 24px 0;
+  color: var(--wm-texte-doux);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: center;
+}
+
+/*  ── RANGER DANS UNE AUTRE BOÎTE, depuis la fiche ──────────────── */
+
+#modernbb .wm-boites__vers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+  gap: 6px;
+}
+
+#modernbb .wm-boites__vers-mot {
+  color: var(--wm-texte-doux);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+}
+
+#modernbb .wm-boites__vers-boite {
+  flex: 1 1 8rem;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-boites__detail > .wm-carnet__bouton--plein {
+  width: 100%;
+  margin-top: 14px;
+}
+
+#modernbb .wm-boites__detail-espece {
+  color: var(--wm-texte-doux);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+}
+
+/*  ── LA GRILLE : SIX COLONNES, CINQ RANGÉES ────────────────────── */
+
+#modernbb .wm-boites__grille {
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
   padding: 0;
+  gap: 6px;
   list-style: none;
+}
+
+#modernbb .wm-boites__grille > li {
+  display: flex;
+  flex: 0 0 calc((100% - 5 * 6px) / 6);
 }
 
 #modernbb .wm-boites__case {
   display: flex;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
   align-items: center;
   justify-content: center;
-  width: 100%;
   padding: 0;
-  aspect-ratio: 1;
-  cursor: pointer;
-  background: var(--wm-fond-terre);
   border: 2px solid transparent;
-  border-radius: var(--wm-rayon-sm, 6px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-terre);
+  cursor: pointer;
+  aspect-ratio: 1;
+}
+
+#modernbb .wm-boites__case:hover:not(.wm-boites__case--vide) {
+  border-color: var(--wm-bord-net);
 }
 
 #modernbb .wm-boites__case--vide {
+  border: 1px dashed var(--wm-bord-net);
+  background: none;
   cursor: default;
-  background: var(--wm-fond-surface-haute);
 }
 
 #modernbb .wm-boites__case[aria-current="true"] {
   border-color: var(--wm-accent-primaire);
 }
 
-/*  `scale-down` ET PAS `contain` : un sprite plus petit que sa case
-    serait agrandi. Règle 46 du garde-fou, écrite le 16 décembre après
-    l'avoir trouvé à SEPT endroits.
-
-    ET PLUS DE `image-rendering: pixelated` : il ne sert qu'à garder les
-    pixels francs quand on AGRANDIT, et `scale-down` ne grandit jamais.
-    Ici il ne faisait donc que hacher les réductions. Règle 46 bis. */
 #modernbb .wm-boites__case img {
-  width: 80%;
-  height: 80%;
+  width: 78%;
+  height: 78%;
   object-fit: scale-down;
 }
+
+#modernbb .wm-boites__case-niveau {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-doux);
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/*  ── LA FICHE ───────────────────────────────────────────────────── */
 
 #modernbb .wm-boites__detail {
-  flex: 1 1 15rem;
-  padding: 16px;
-  text-align: center;
-  background: var(--wm-fond-surface-haute);
+  position: sticky;
+  top: 16px;
+  box-sizing: border-box;
+  flex: 0 0 330px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 18px 18px;
   border: 1px solid var(--wm-fond-douce);
-  border-radius: var(--wm-rayon-md, 8px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface);
+  text-align: left;
 }
 
-/*  LE SPRITE DU DÉTAIL NE S'ÉTIRE PAS.
+#modernbb .wm-boites__detail > .wm-boites__dit:only-child {
+  padding-top: 18px;
+}
 
-    « Quand je clique sur un pokémon, son sprite est étiré dans les
-    infos du pokémon » — 14 décembre.
+#modernbb .wm-boites__fermer {
+  display: none;
+}
 
-    C'EST EXACTEMENT LE DÉFAUT DU 1er DÉCEMBRE, à douze lignes d'ici :
-    une boîte carrée déclarée en `width`/`height` sans `object-fit`
-    vaut `fill`, donc le dessin est tiré aux quatre coins de la case.
-    Absol fait 59 × 92 ; dans un carré de 96, il est élargi de 59 à 96
-    et écrasé de 92 à 96.
+#modernbb .wm-boites__tete {
+  display: flex;
+  align-items: center;
+  margin: 0 -18px 14px;
+  padding: 18px;
+  gap: 14px;
+  background: var(--wm-fond-terre);
+}
 
-    `scale-down` ET `object-position: bottom`, comme la place
-    d'équipe : un pokémon se tient sur ses pattes, pas au milieu d'un
-    carré. La règle d'à côté avait été corrigée ; celle-ci est restée,
-    parce que personne n'avait ouvert le détail depuis.
-
-    PAS DE `padding` ICI : la place d'équipe en a un pour que le dessin
-    respire dans une case de 56 px ; à 96 px dans un panneau qui a déjà
-    son propre rembourrage, il ne ferait que rapetisser le sprite. */
-#modernbb .wm-boites__detail img {
-  box-sizing: border-box;
+#modernbb .wm-boites__portrait--detail {
   width: 96px;
   height: 96px;
-  object-fit: scale-down;
-  object-position: bottom;
+  background: var(--wm-fond-surface);
+}
+
+#modernbb .wm-boites__portrait--detail img {
+  padding: 10px;
+}
+
+#modernbb .wm-boites__tete-texte {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+}
+
+#modernbb .wm-boites__etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+#modernbb .wm-boites__niveau {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
 }
 
 /*  LA LIGNE PORTE LE NOM ET SON BOUTON ; LE NOM NE PORTE QUE LE NOM.
@@ -3478,10 +3789,10 @@
 
 #modernbb .wm-boites__attaque {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 2px 10px;
   align-items: baseline;
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 6px 10px;
   border-radius: var(--wm-rayon-sm, 6px);
   /*  LA TEINTE DU TYPE, comme les pastilles de 13-composants.css. Le
@@ -3701,10 +4012,16 @@
 }
 
 #modernbb .wm-boites__attaque-nom {
+  flex: none;
   font-weight: 700;
 }
 
 #modernbb .wm-boites__attaque-chiffres {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--wm-taille-petit, 11.5px);
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
@@ -3734,34 +4051,34 @@
 
 #modernbb .wm-boites__faits {
   display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin: 12px 0;
+  margin: 0 0 12px;
   padding: 0;
-  text-align: left;
+  gap: 8px;
 }
 
 #modernbb .wm-boites__faits div {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: space-between;
-  padding: 6px 0;
-  border-top: 1px solid var(--wm-fond-douce);
+  flex: 1 1 0;
+  flex-direction: column;
+  padding: 8px 10px;
+  gap: 2px;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute);
 }
 
 #modernbb .wm-boites__faits dt {
-  font-size: var(--wm-taille-surtitre, 10.5px);
-  letter-spacing: 0.16px;
-  text-transform: uppercase;
   color: var(--wm-texte-doux);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 #modernbb .wm-boites__faits dd {
   margin: 0;
-  font-size: var(--wm-taille-normal, 13.5px);
-  text-align: right;
   color: var(--wm-texte-corps);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: 700;
 }
 
 #modernbb .wm-boites__dit {
@@ -3770,16 +4087,98 @@
   color: var(--wm-texte-doux);
 }
 
+/*  CARNET MOYEN : l'équipe au-dessus de la boîte, et la fiche à
+    droite des deux. */
+@container boites (max-width: 1000px) {
+  #modernbb .wm-boites__colonnes {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    gap: 18px;
+  }
+
+  #modernbb .wm-boites__cote-equipe {
+    flex: none;
+  }
+
+  #modernbb .wm-boites__cote-boite {
+    flex: none;
+    padding: 0;
+    border: 0;
+  }
+
+  #modernbb .wm-boites__equipe {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wm-boites__equipe > li {
+    flex: 1 1 calc((100% - 12px) / 3);
+    min-width: 0;
+  }
+}
+
+@container boites (max-width: 820px) {
+  #modernbb .wm-boites__equipe > li {
+    flex: 1 1 calc((100% - 6px) / 2);
+  }
+}
+
+/*  TÉLÉPHONE : une colonne, et la fiche s'ouvre par-dessus, en bas de
+    l'écran, quand un Pokémon est choisi. */
 @media (max-width: 760px) {
-  /*  « Sous 760 px, la grille passe à cinq colonnes et le détail
-      s'ouvre en panneau sous la grille. » */
-  #modernbb .wm-boites__grille {
-    flex: 1 1 100%;
-    grid-template-columns: repeat(5, 1fr);
+  #modernbb .wm-boites__ecran {
+    flex-direction: column;
+  }
+
+  #modernbb .wm-boites__colonnes {
+    width: 100%;
+  }
+
+  #modernbb .wm-boites__equipe > li {
+    flex: 1 1 calc((100% - 6px) / 2);
+  }
+
+  #modernbb .wm-boites__colonne {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-boites__boite {
+    flex: 0 0 34px;
   }
 
   #modernbb .wm-boites__detail {
-    flex: 1 1 100%;
+    display: none;
+  }
+
+  #modernbb .wm-boites__detail[data-wm-ouvert] {
+    display: block;
+    z-index: 50;
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: 75vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -8px 30px rgb(46 32 24 / 25%);
+  }
+
+  #modernbb .wm-boites__fermer {
+    display: block;
+    margin: 10px auto 0;
+    padding: 4px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--wm-fond-douce);
+    color: var(--wm-texte-corps);
+    cursor: pointer;
+    font: inherit;
+    font-size: var(--wm-taille-petit, 11.5px);
+    font-weight: 700;
   }
 }
 

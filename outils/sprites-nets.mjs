@@ -1,0 +1,208 @@
+// ════════════════════════════════════════════════════════════════════
+//  outils/sprites-nets.mjs — les sprites à une échelle nette
+//
+//      deno run -A outils/sprites-nets.mjs
+//
+//  COUVRE : src/adaptateurs/navigateur/module-sprites-nets.ts
+//           (la règle pure est dans src/navigateur/sprite-net.test.ts)
+//
+//  « tu peux regarder les sprites pour améliorer leur affichage partout
+//  sur le forum et qu'ils ne soient pas pixellisés ? » puis « ultra
+//  soleil recadré » — 22 décembre.
+//
+//  ── CE QUE LE BANC MESURE ──────────────────────────────────────────
+//
+//  1. Un sprite n'est jamais affiché à une échelle bâtarde (59 %, 1,7) :
+//     ×1, ×2… ou ½, ⅓.
+//  2. `pixelated` n'est posé que quand c'est sans perte : ½ sur un écran
+//     Retina oui, sur un écran ordinaire non.
+//  3. LA CASE NE BOUGE PAS : la boîte de l'image garde la taille que le
+//     CSS lui donnait.
+//  4. Un sprite posé au sol (`object-position: bottom`) reste au sol.
+//  5. La marge que le CSS donnait à l'image est gardée.
+//  6. Une image cachée au chargement est réglée quand elle apparaît.
+//  7. Ce qui n'est pas un sprite (un avatar) n'est pas touché.
+//
+//  Les sprites sont les VRAIS fichiers recadrés du dépôt, servis à
+//  l'adresse de GitHub Pages par une route : le module reconnaît un
+//  sprite à son adresse, et le banc doit lui montrer la vraie.
+// ════════════════════════════════════════════════════════════════════
+
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { chromium } from "npm:playwright@1.56.0";
+import { ouvrirChromium } from "./chromium.mjs";
+
+const R = new URL("..", import.meta.url).pathname;
+const PAGES = "https://by-teenspirit.github.io/wild-mystery/";
+
+//  LE MODULE SEUL, empaqueté comme le seront les scripts du forum.
+const dossier = mkdtempSync(join(tmpdir(), "sprites-nets-"));
+const entree = join(dossier, "entree.ts");
+writeFileSync(
+  entree,
+  `import { poserLesSpritesNets } from "${R}src/adaptateurs/navigateur/module-sprites-nets.ts";\n` +
+    `poserLesSpritesNets(document);\n`,
+);
+const sortie = join(dossier, "module.js");
+const fait = await new Deno.Command("deno", {
+  args: ["bundle", "--platform", "browser", "--format", "iife", "-o", sortie, entree],
+  cwd: R,
+}).output();
+if (!fait.success) {
+  console.log(new TextDecoder().decode(fait.stderr));
+  Deno.exit(1);
+}
+const MODULE = readFileSync(sortie, "utf8");
+
+const sprite = (n) => `${PAGES}assets/sprites-figes/forum/${n}.png`;
+
+const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+body{margin:0;padding:20px;font:14px system-ui}
+.case{display:inline-flex;margin:8px;background:#eee}
+.case img{width:56px;height:56px;object-fit:scale-down}
+#sol img{width:96px;height:96px;object-fit:scale-down;object-position:bottom}
+#marge img{width:56px;height:56px;padding:6px;box-sizing:border-box;object-fit:scale-down}
+#ptera img{width:56px;height:56px;object-fit:scale-down}
+#avatar img{width:56px;height:56px;object-fit:cover}
+</style></head><body>
+<div class="case" id="absol"><img src="${sprite(359)}" alt=""></div>
+<div class="case" id="sol"><img src="${sprite(436)}" alt=""></div>
+<div class="case" id="marge"><img src="${sprite(25)}" alt=""></div>
+<div class="case" id="ptera"><img src="${sprite(142)}" alt=""></div>
+<div id="plie" hidden><div class="case"><img src="${sprite(6)}" alt=""></div></div>
+<div class="case" id="avatar"><img src="${PAGES}img/accueil/mascotte.png" alt=""></div>
+<script>${MODULE}</script>
+</body></html>`;
+
+let passes = 0;
+const soucis = [];
+const dire = (quoi, ok, detail) => {
+  if (ok) passes += 1;
+  else soucis.push(quoi);
+  console.log(`  ${ok ? "ok  " : "·   "} ${quoi}${detail === undefined ? "" : ` — ${detail}`}`);
+};
+
+const nav = await ouvrirChromium(chromium);
+
+for (const densite of [2, 1]) {
+  console.log(`\n── écran de densité ${densite} ──`);
+  const ctx = await nav.newContext({
+    deviceScaleFactor: densite,
+    viewport: { width: 700, height: 500 },
+  });
+  const p = await ctx.newPage();
+  await p.route(`${PAGES}**`, (route) => {
+    const chemin = new URL(route.request().url()).pathname.replace("/wild-mystery/", "");
+    route.fulfill({ body: readFileSync(R + chemin), contentType: "image/png" });
+  });
+  await p.setContent(PAGE);
+  await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+  await p.waitForTimeout(100);
+
+  const lire = () =>
+    p.evaluate(() => {
+      const un = (sel) => {
+        const img = document.querySelector(`${sel} img`);
+        const s = getComputedStyle(img);
+        const pad = ["Top", "Right", "Bottom", "Left"].map((c) => parseFloat(s[`padding${c}`]));
+        return {
+          boite: [img.offsetWidth, img.offsetHeight],
+          dessin: [img.offsetWidth - pad[1] - pad[3], img.offsetHeight - pad[0] - pad[2]],
+          nat: [img.naturalWidth, img.naturalHeight],
+          pad,
+          rendu: s.imageRendering,
+          echelle: img.dataset.wmSpriteNet ?? null,
+        };
+      };
+      return {
+        absol: un("#absol"),
+        sol: un("#sol"),
+        marge: un("#marge"),
+        ptera: un("#ptera"),
+        plie: un("#plie"),
+        avatar: un("#avatar"),
+      };
+    });
+
+  let vu = await lire();
+  const echelle = (v) => v.dessin[0] / v.nat[0];
+
+  //  NET OU LISSÉ, JAMAIS LES DEUX À MOITIÉ : soit chaque pixel tombe sur
+  //  un nombre entier de pixels de l'écran et l'image est `pixelated`,
+  //  soit c'est une réduction légère, gardée lissée (voir la règle du
+  //  quart dans sprite-net.ts). Un agrandissement n'est JAMAIS bâtard.
+  const juste = (k) => {
+    const e = echelle(vu[k]);
+    const nette = Math.abs(e * densite - Math.round(e * densite)) < 0.02;
+    return (nette && vu[k].rendu === "pixelated") || (e < 1 && vu[k].rendu !== "pixelated");
+  };
+  dire(
+    "NET ET `pixelated`, OU RÉDUIT ET LISSÉ — jamais agrandi de travers",
+    ["absol", "sol", "marge", "ptera"].every(juste),
+    ["absol", "sol", "marge", "ptera"].map((k) =>
+      `${k} ${echelle(vu[k]).toFixed(2)} ${vu[k].rendu}`
+    )
+      .join(" · "),
+  );
+  dire(
+    "les proportions sont gardées",
+    ["absol", "sol", "marge", "ptera"].every((k) =>
+      Math.abs(vu[k].dessin[0] / vu[k].dessin[1] - vu[k].nat[0] / vu[k].nat[1]) < 0.03
+    ),
+  );
+  dire(
+    "LA CASE NE BOUGE PAS",
+    vu.absol.boite.join() === "56,56" && vu.sol.boite.join() === "96,96" &&
+      vu.marge.boite.join() === "56,56" && vu.ptera.boite.join() === "56,56",
+    ["absol", "sol", "marge", "ptera"].map((k) => vu[k].boite.join("×")).join(" · "),
+  );
+  dire(
+    "un petit sprite dans une grande case passe à ×2",
+    vu.sol.echelle === "2" &&
+      vu.sol.dessin.join() === `${vu.sol.nat[0] * 2},${vu.sol.nat[1] * 2}`,
+    `${vu.sol.nat.join("×")} → ${vu.sol.dessin.join("×")}`,
+  );
+  dire(
+    "UN SPRITE POSÉ AU SOL Y RESTE",
+    vu.sol.pad[2] === 0 && vu.sol.pad[0] > 0,
+    `haut ${vu.sol.pad[0]} · bas ${vu.sol.pad[2]}`,
+  );
+  dire(
+    "LA MARGE DU CSS EST GARDÉE",
+    vu.marge.pad.every((x) => x >= 6),
+    vu.marge.pad.join(" "),
+  );
+  dire(
+    densite === 2
+      ? "½ EST NET SUR UN ÉCRAN RETINA : `pixelated`"
+      : "½ N'EST PAS NET SUR UN ÉCRAN ORDINAIRE : lissage gardé",
+    densite === 2 ? vu.absol.rendu === "pixelated" : vu.absol.rendu !== "pixelated",
+    `${vu.absol.echelle} · ${vu.absol.rendu}`,
+  );
+  dire("×2 est net partout", vu.sol.rendu === "pixelated", vu.sol.rendu);
+  dire("un avatar n'est pas un sprite : on n'y touche pas", vu.avatar.echelle === null);
+  dire("une image cachée attend d'avoir une case", vu.plie.echelle === null);
+
+  //  UN ONGLET FERMÉ, comme ceux du carnet : `hidden`, donc
+  //  `display: none` et aucune case à mesurer.
+  await p.evaluate(() => {
+    document.getElementById("plie").hidden = false;
+  });
+  await p.waitForTimeout(150);
+  vu = await lire();
+  dire(
+    "ET ELLE EST RÉGLÉE QUAND ELLE APPARAÎT",
+    vu.plie.echelle !== null && juste("plie"),
+    `${vu.plie.echelle} · ${vu.plie.dessin.join("×")}`,
+  );
+  await ctx.close();
+}
+
+await nav.close();
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
+for (const s of soucis) console.log("  · " + s);
+if (soucis.length > 0) Deno.exit(1);

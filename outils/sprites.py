@@ -310,7 +310,14 @@ def figer(octets, destination):
     ouvre déjà sur la première, mais l'écrire dit que c'est un choix."""
     image = Image.open(io.BytesIO(octets))
     image.seek(0)
-    image.convert("RGBA").save(destination, "PNG", optimize=True)
+    image = image.convert("RGBA")
+    #  RECADRÉE AU PLUS PRÈS (22 décembre) : le canevas d'un gif est
+    #  souvent bien plus grand que le Pokémon. Voir
+    #  `outils/recadrer-sprites.py`, qui rattrape les fichiers existants.
+    boite = image.getbbox()
+    if boite is not None:
+        image = image.crop(boite)
+    image.save(destination, "PNG", optimize=True)
     return os.path.getsize(destination)
 
 

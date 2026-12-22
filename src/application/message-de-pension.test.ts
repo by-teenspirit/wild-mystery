@@ -259,3 +259,86 @@ Deno.test("UNE PENSION QUI S'OUVRE N'A PAS DE PENSIONNAIRE", () => {
   assertEquals(m.includes("wm-combat__ecrin"), false);
   assertStringIncludes(m, "Ta pension est ouverte.");
 });
+
+Deno.test("L'ANNONCE D'UNE ÉCLOSION DIT QUI, COMMENT, ET OÙ", () => {
+  const m = redigerLaPension({
+    messageId: 90011,
+    sujetId: 1028,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    quoi: "eclosion",
+    charge: {
+      pokemon: "Bulbi",
+      espece: "Bulbizarre",
+      especeId: 1,
+      niveau: 1,
+      chromatique: true,
+      nature: "Jovial",
+      ou: "equipe",
+      place: 3,
+      sexe: "f",
+    },
+  });
+
+  //  LE NOM EST SUR LA LIGNE, PAS DANS LE TITRE : le répéter le mettait
+  //  deux fois à trois centimètres d'écart. Le titre prend le pronom,
+  //  et « f » donne « Elle ».
+  assertStringIncludes(m, '<b class="wm-depot__nom">Bulbi (Bulbizarre)</b>');
+  assertStringIncludes(m, "Elle sort de son œuf !");
+  assertStringIncludes(m, "Elle est chromatique.");
+  assertEquals(m.split("Bulbi (Bulbizarre)").length - 1, 1, m);
+  //  LE CHROMATIQUE SE DIT, et en premier : c'est la seule chose de ce
+  //  message qui ne se rattrape pas.
+  assertEquals(
+    m.indexOf("chromatique") < m.indexOf("Nature Jovial"),
+    true,
+    m,
+  );
+  assertStringIncludes(m, "Nature Jovial.");
+  assertStringIncludes(m, "Elle rejoint ton équipe, en 3ᵉ position");
+  assertStringIncludes(m, "Un œuf par semaine");
+  //  LE NIVEAU N'EST PAS ÉCRIT DEUX FOIS : la pastille de la ligne le
+  //  porte déjà, et le défaut du 18 décembre ne revient pas par ici.
+  assertEquals(m.includes("niveau 1"), false, m);
+});
+
+Deno.test("UNE ÉQUIPE PLEINE SE DIT, ELLE NE SE DEVINE PAS", () => {
+  /*  « si mon équipe était pleine, alors il est allé dans quelle
+      boîte ? » — 17 décembre. La question ne doit pas se reposer.  */
+  const m = redigerLaPension({
+    messageId: 90012,
+    sujetId: 1028,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    quoi: "eclosion",
+    charge: { pokemon: null, espece: "Salamèche", especeId: 4, ou: "boite" },
+  });
+
+  assertStringIncludes(m, "Ton équipe était pleine");
+  assertStringIncludes(m, "boîte");
+  //  SANS SEXE, « IEL » — la règle du 16 décembre, et pas un « il »
+  //  qui donnerait un genre qu'on n'a pas.
+  assertStringIncludes(m, "Iel sort de son œuf !");
+  assertStringIncludes(m, "iel t'attend dans ta boîte");
+  //  SANS SURNOM, L'ESPÈCE TIENT LA LIGNE : pas de blanc.
+  assertStringIncludes(m, '<b class="wm-depot__nom">Salamèche</b>');
+});
+
+Deno.test("UNE ÉCLOSION SANS CHROMATIQUE NI NATURE RESTE LISIBLE", () => {
+  //  Les deux sont facultatifs dans la charge : une annonce qui les
+  //  perd doit dire moins, pas dire faux.
+  const m = redigerLaPension({
+    messageId: 90013,
+    sujetId: 1028,
+    mentionne: "Jake Dalziel",
+    essais: 0,
+    quoi: "eclosion",
+    charge: { pokemon: "Pika", especeId: 25 },
+  });
+
+  assertStringIncludes(m, "Iel sort de son œuf !");
+  assertStringIncludes(m, '<b class="wm-depot__nom">Pika</b>');
+  assertEquals(m.includes("chromatique"), false);
+  assertEquals(m.includes("Nature"), false);
+  assertStringIncludes(m, "Un œuf par semaine");
+});

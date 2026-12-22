@@ -480,6 +480,12 @@ jobs:
       - name: La citation, le code, le spoiler et le caché
         run: deno task citations
 
+      #  Ajouté le 22 décembre. Les sprites à une échelle nette : jamais
+      #  59 %, `pixelated` seulement quand c'est sans perte, la case ne
+      #  bouge pas, un sprite posé au sol y reste.
+      - name: Les sprites nets
+        run: deno task sprites-nets
+
       #  Ajouté le 1er décembre.
       #  Même oubli, même jour. Dix-neuf mesures sur la liste repliée
       #  des demandes : les familles alignées, une famille qui ne se

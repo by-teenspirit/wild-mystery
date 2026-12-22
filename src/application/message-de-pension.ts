@@ -66,6 +66,7 @@ const PHRASES = {
   pris: "le séjour commence.",
   rendu: "ton Pokémon est de retour.",
   ouverte: "ta pension est ouverte.",
+  eclosion: "ton œuf a éclos !",
 } as const;
 
 /** Le nom du Pokémon tel qu'on l'écrit : son surnom s'il en a un, sinon
@@ -324,6 +325,67 @@ export function redigerLaPension(
       //  pension qui demande quelqu'un en face.
       dedans.push(
         '<p class="wm-combat__appel">Les dépôts attendent que tu les prennes.</p>',
+      );
+      break;
+    }
+
+    case "eclosion": {
+      /*  ── CE QUE LA JOUEUSE VEUT SAVOIR, DANS CET ORDRE ────────────
+
+          Qui est né, à quoi il ressemble, et où le trouver. Le reste —
+          l'œuf, la zone, le message d'origine — est derrière elle.
+
+          LE NIVEAU N'EST PAS ÉCRIT : il est toujours 1, et la ligne
+          au-dessus porte sa pastille. Le défaut du 18 décembre, deux
+          fois réparé, ne revient pas par cette porte-ci.  */
+      /*  LE NOM EST SUR LA LIGNE, PAS DANS LE TITRE. Le répéter
+          mettait « Bulbi (Bulbizarre) » deux fois à trois centimètres
+          d'écart — vu au rendu, pas deviné. Troisième fois que ce
+          défaut revient par une porte différente.
+
+          LE PRONOM SUIT LA RÈGLE DU 16 DÉCEMBRE : « quand on n'a pas
+          le pronom, sinon on dit iel ».  */
+      const lui = c.sexe === "f" ? "Elle" : c.sexe === "m" ? "Il" : "Iel";
+      dedans.push(
+        `<p class="wm-combat__titre">${lui} sort de son œuf !</p>`,
+      );
+
+      /*  LE CHROMATIQUE SE DIT, ET IL SE DIT EN PREMIER. C'est la seule
+          chose de ce message qui ne se rattrape pas : un joueur qui ne
+          sait pas qu'il en a eu un ne le regardera jamais. */
+      if (c.chromatique === true) {
+        dedans.push(
+          `<p class="wm-combat__recit"><b>${lui} est chromatique.</b></p>`,
+        );
+      }
+      if (c.nature !== undefined && c.nature !== null && c.nature !== "") {
+        dedans.push(
+          `<p class="wm-combat__recit">Nature ${echapper(c.nature)}.</p>`,
+        );
+      }
+
+      /*  OÙ IL EST ALLÉ : « il va soit dans la boîte, soit dans
+          l'équipe à la réception, en fonction de la place qu'il
+          reste ». La joueuse ne l'a pas choisi, donc on le lui dit —
+          c'est la leçon du 17 décembre, « si mon équipe était pleine,
+          alors il est allé dans quelle boîte ? ».  */
+      if (c.ou === "equipe") {
+        dedans.push(
+          `<p class="wm-combat__recit">${lui} rejoint ton équipe${
+            typeof c.place === "number" ? `, en ${c.place}ᵉ position` : ""
+          }.</p>`,
+        );
+      } else if (c.ou === "boite") {
+        dedans.push(
+          `<p class="wm-combat__recit">Ton équipe était pleine : ${lui.toLowerCase()} t'attend dans ta boîte.</p>`,
+        );
+      }
+
+      //  LA RÈGLE DE LA SEMAINE, rappelée ici et nulle part ailleurs :
+      //  c'est le moment où elle compte, puisqu'elle vient de se
+      //  déclencher.
+      dedans.push(
+        '<p class="wm-combat__appel">Un œuf par semaine : le prochain attendra sept jours.</p>',
       );
       break;
     }

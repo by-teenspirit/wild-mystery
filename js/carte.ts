@@ -26,6 +26,7 @@ import {
   racineDuDepot,
 } from "../src/adaptateurs/navigateur/catalogue.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
+import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { dexDuJoueur } from "../src/adaptateurs/navigateur/dex-du-joueur.ts";
 import { configDepuis, type ConfigSupabase } from "../src/adaptateurs/navigateur/registre.ts";
@@ -88,3 +89,8 @@ async function poser(): Promise<void> {
 //  n'affiche donc aucune erreur — il manquerait une carte, pas le
 //  contenu.
 poser().catch(() => {});
+
+//  ── LES SPRITES NETS (22 décembre) ─────────────────────────────────
+//  Chaque sprite de la page s'affiche à une échelle nette : voir
+//  `module-sprites-nets.ts`.
+poserLesSpritesNets(document);

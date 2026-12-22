@@ -11,12 +11,14 @@ import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { actionDe } from "../domaine/action.ts";
 import { lireLaReprise } from "../domaine/depot-en-pension.ts";
 import {
+  fragmentDEclore,
   fragmentDeConfier,
   fragmentDeLaDemande,
   fragmentDeReprendre,
   fragmentDesConfies,
   groupesAConfier,
   joursFactures,
+  lireLEclosion,
   lireLeReprendre,
   lireLesConfies,
   lireMaPension,
@@ -502,4 +504,57 @@ Deno.test("UNE SEULE DEMANDE DONNE LE MÊME MESSAGE QU'AVANT", () => {
     messageDeReprendre(ID2, "Lilia"),
   );
   assertEquals(messageDeLaDemande({}, () => ""), "");
+});
+
+Deno.test("LE FRAGMENT PORTE LES TROIS GESTES", () => {
+  /*  « je veux pouvoir reprendre ou déposer un pokémon dans le même
+      sujet, et même faire éclore un oeuf si je veux » — 22 décembre.
+
+      La grammaire du matin était faite pour ça : `lire` cherche sa clé
+      parmi les autres, donc la troisième n'a rien demandé de neuf.  */
+  const f = fragmentDeLaDemande({ reprendre: ID2, confier: [ID], eclore: ID3 });
+  assertEquals(f, `#wm-reprendre=${ID2}&wm-confier=${ID}&wm-eclore=${ID3}`);
+  assertEquals(lireLeReprendre(f), ID2);
+  assertEquals(lireLesConfies(f), [ID]);
+  assertEquals(lireLEclosion(f), ID3);
+});
+
+Deno.test("CHAQUE GESTE SEUL GARDE SA FORME", () => {
+  assertEquals(fragmentDeLaDemande({ eclore: ID3 }), `#wm-eclore=${ID3}`);
+  assertEquals(fragmentDeLaDemande({ eclore: ID3 }), fragmentDEclore(ID3));
+  //  ET LES CLÉS NE SE CONFONDENT PAS ENTRE ELLES.
+  assertEquals(lireLEclosion(`#wm-reprendre=${ID2}`), null);
+  assertEquals(lireLEclosion(`#wm-confier=${ID}`), null);
+  assertEquals(lireLeReprendre(`#wm-eclore=${ID3}`), null);
+  assertEquals(lireLesConfies(`#wm-eclore=${ID3}`), []);
+});
+
+Deno.test("LE MESSAGE DIT LES TROIS, DANS L'ORDRE DE LA RELÈVE", () => {
+  const m = messageDeLaDemande({
+    reprise: { pensionId: ID2, nom: "Lilia" },
+    repris: { especeId: 359, niveau: 5, surnom: "Lilia" },
+    depots: [{ id: ID, especeId: 25, niveau: 12, surnom: null }],
+    eclore: { oeufId: ID3, nom: "mon œuf de la Plage de Grain de Sel" },
+  }, () => "Pikachu");
+
+  /*  REPRISE → DÉPÔT → ÉCLOSION. Chaque geste prépare le suivant : la
+      reprise libère une place à la pension, le dépôt en libère une dans
+      l'équipe, et l'éclosion vient la prendre. C'est aussi l'ordre où
+      `executerSur` les traite.  */
+  assertEquals(
+    m.indexOf("reprendre Lilia") < m.indexOf("déposer Pikachu") &&
+      m.indexOf("déposer Pikachu") < m.indexOf("faire éclore"),
+    true,
+    m,
+  );
+  assertStringIncludes(m, "[[WM-ACTION:reprendre]]");
+  assertStringIncludes(m, `[[WM-PENSION:${ID}@25:12::]]`);
+  assertStringIncludes(m, `[[WM-OEUF:${ID3}]]`);
+});
+
+Deno.test("UNE ÉCLOSION SEULE DONNE SON MESSAGE À ELLE", () => {
+  const m = messageDeLaDemande({
+    eclore: { oeufId: ID3, nom: "mon œuf" },
+  }, () => "");
+  assertEquals(m, `Je souhaite faire éclore mon œuf.\n\n[[WM-OEUF:${ID3}]]`);
 });

@@ -56,6 +56,8 @@ export interface PokemonDuCarnet {
   place: number | null;
   captureLe: string | null;
   captureDans: number | null;
+  /** Comment il est arrivé (0134). Absent d'un carnet lu avant. */
+  origine?: string;
   enPension: boolean;
   /** Les quatre cases, dans leur ordre. Vide tant que la 0091 n'est
    *  pas passée — le script n'affiche alors aucun bloc d'attaques,
