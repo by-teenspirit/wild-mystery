@@ -74,6 +74,10 @@ class FauneFixe implements Faune {
   conditionsDe(): Promise<readonly string[]> {
     return Promise.resolve(this.conditions);
   }
+  prevolutionDe(_especeId: number): Promise<number | null> {
+    return Promise.resolve(null);
+  }
+
   tableDe(_forumId: number, _condition: string): Promise<readonly EntreeDeTable[]> {
     return Promise.resolve(this.table);
   }
@@ -199,6 +203,31 @@ class PensionsEspion implements Pensions {
     pensionId: string | null | undefined;
   }[] = [];
 
+  /*  REFUSER UN SEUL GESTE (22 décembre).
+   *
+   *  `refus` vaut pour TOUS les appels, et c'est ce qu'il fallait tant
+   *  qu'un message ne demandait qu'une chose. Un message qui reprend
+   *  ET qui dépose en demande deux : pour mesurer que l'échec de l'une
+   *  n'emporte pas l'autre, il faut pouvoir n'en refuser qu'une.
+   *
+   *  Sans ça, mon premier essai mesurait l'espion et pas le code — il
+   *  refusait les deux gestes et je lisais ça comme une dépendance
+   *  entre eux.  */
+  private seulement: string | null = null;
+
+  /** Ne refuse que ce geste-là. À appeler après le constructeur. */
+  refuserSeulement(geste: "ouvrir" | "confier" | "prendre" | "reprendre"): this {
+    this.seulement = geste;
+    return this;
+  }
+
+  /** Le code de refus qui s'applique à ce geste, ou `null`. */
+  private refusDe(geste: string): string | null {
+    if (this.refus === null) return null;
+    if (this.seulement !== null && this.seulement !== geste) return null;
+    return this.refus;
+  }
+
   constructor(
     /** Ce que la base répondra : `null` pour un succès, sinon le code
      *  de refus. `DEJA_LU` compte parmi les cas normaux. */
@@ -212,9 +241,9 @@ class PensionsEspion implements Pensions {
   ): Promise<OuvertureDePension> {
     this.gestes.push({ quoi: "ouvrir", messageId: d.messageId });
     return Promise.resolve({
-      geranceId: this.refus === null ? "g-1" : null,
-      ouverte: this.refus === null,
-      raison: this.refus,
+      geranceId: this.refusDe("ouvrir") === null ? "g-1" : null,
+      ouverte: this.refusDe("ouvrir") === null,
+      raison: this.refusDe("ouvrir"),
     });
   }
 
@@ -236,9 +265,11 @@ class PensionsEspion implements Pensions {
       messageId: d.messageId,
     });
     return Promise.resolve({
-      pensionId: this.refus === null || this.refus === "DEJA_LU" ? "p-1" : null,
-      confie: this.refus === null,
-      raison: this.refus,
+      pensionId: this.refusDe("confier") === null || this.refusDe("confier") === "DEJA_LU"
+        ? "p-1"
+        : null,
+      confie: this.refusDe("confier") === null,
+      raison: this.refusDe("confier"),
       accepte: true,
     });
   }
@@ -248,9 +279,9 @@ class PensionsEspion implements Pensions {
   ): Promise<PriseEnPension> {
     this.gestes.push({ quoi: "prendre", messageId: d.messageId });
     return Promise.resolve({
-      pensionId: this.refus === null ? "p-1" : null,
-      pris: this.refus === null,
-      raison: this.refus,
+      pensionId: this.refusDe("prendre") === null ? "p-1" : null,
+      pris: this.refusDe("prendre") === null,
+      raison: this.refusDe("prendre"),
     });
   }
 
@@ -259,9 +290,9 @@ class PensionsEspion implements Pensions {
   ): Promise<RepriseDePension> {
     this.gestes.push({ quoi: "reprendre", messageId: d.messageId });
     return Promise.resolve({
-      pensionId: this.refus === null ? "p-1" : null,
-      rendu: this.refus === null,
-      raison: this.refus,
+      pensionId: this.refusDe("reprendre") === null ? "p-1" : null,
+      rendu: this.refusDe("reprendre") === null,
+      raison: this.refusDe("reprendre"),
       tarif: null,
       solde: null,
     });
@@ -1500,4 +1531,83 @@ Deno.test("UN DÉPÔT SANS JOUEUR LIÉ EST DIT, PAS TENTÉ", async () => {
   assertEquals(pensions.gestes, []);
   assertEquals(bilan.erreurs.length, 1);
   assertStringIncludes(bilan.erreurs[0], "n'est lié à aucun joueur");
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  REPRENDRE ET DÉPOSER DANS LE MÊME MESSAGE — 22 décembre 2026
+//
+//  « est-ce que tu peux faire en sorte qu'en un seul message je puisse
+//  reprendre un pokémon et en déposer un autre si je veux ? »
+//
+//  LE COMMENTAIRE DE `executerSur` L'AFFIRMAIT DÉJÀ : « un message qui
+//  porterait les deux subirait les deux — ce qui est ce qu'il
+//  demande ». Une affirmation dans un commentaire n'est pas une mesure.
+//  Ces essais la font.
+// ════════════════════════════════════════════════════════════════════
+
+Deno.test("UN MESSAGE QUI REPREND ET QUI DÉPOSE FAIT LES DEUX", async () => {
+  const pensions = new PensionsEspion();
+  const { tache, zone } = monter([action(16020, { type: "reprendre" })], {
+    pensions,
+    depots: new DepotsFixes([depotLu(16020, `[[WM-PENSION:${PK_A}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(bilan.erreurs, []);
+  /*  L'ORDRE COMPTE, ET IL EST BON. La reprise libère la place, le
+      dépôt la prend. Dans l'autre sens, un joueur qui a déjà deux
+      Pokémon en pension recevrait `PENSION_PLEINE` — « reprends-en un
+      d'abord » — pour un message qui fait précisément ça.
+
+      Ce n'est pas un hasard : les actions sont lues avant les dépôts
+      dans `executerSur`. Mais rien ne le disait, donc rien ne
+      l'empêchait de s'inverser au prochain remaniement.  */
+  assertEquals(pensions.gestes.map((g) => g.quoi), [
+    "reprendre",
+    `confier-id:${PK_A}`,
+  ]);
+});
+
+Deno.test("LE CURSEUR N'AVANCE QU'UNE FOIS POUR CE MESSAGE", async () => {
+  //  Le même message est lu par les deux boucles. S'il comptait deux
+  //  fois, `dernierLu` serait juste — mais `traitees` mentirait, et
+  //  c'est ce chiffre qui dit au staff ce qui s'est passé.
+  const { tache, zone } = monter([action(16020, { type: "reprendre" })], {
+    pensions: new PensionsEspion(),
+    depots: new DepotsFixes([depotLu(16020, `[[WM-PENSION:${PK_A}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(bilan.dernierLu, 16020);
+  assertEquals(bilan.erreurs, []);
+});
+
+Deno.test("UNE REPRISE REFUSÉE N'EMPORTE PAS LE DÉPÔT", async () => {
+  /*  Les deux gestes du message sont INDÉPENDANTS. Si la reprise
+      échoue — rien en pension sur ce sujet —, le dépôt doit quand même
+      partir : le joueur a demandé deux choses, pas une transaction.
+
+      C'est la même règle que « une action perdue n'emporte pas les
+      suivantes », appliquée à l'intérieur d'un message.  */
+  const pensions = new PensionsEspion("RIEN_EN_PENSION_ICI").refuserSeulement(
+    "reprendre",
+  );
+  const { tache, zone } = monter([action(16020, { type: "reprendre" })], {
+    pensions,
+    depots: new DepotsFixes([depotLu(16020, `[[WM-PENSION:${PK_A}]]`)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 16000);
+
+  assertEquals(pensions.gestes.map((g) => g.quoi), [
+    "reprendre",
+    `confier-id:${PK_A}`,
+  ]);
+  //  LE REFUS EST DIT, ET IL NE PARLE QUE DE LA REPRISE. Une seule
+  //  ligne : le dépôt, lui, est passé.
+  assertEquals(bilan.erreurs, [
+    "message 16020 : tu n'as rien en pension sur ce sujet",
+  ]);
 });

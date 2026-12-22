@@ -166,6 +166,77 @@ export function estNonLu(alt: string, adresse: string): boolean {
   return /\bnew\b|nouveaux?\b/i.test(tout);
 }
 
+//  ── QUAND ÇA A ÉTÉ ÉCRIT ─────────────────────────────────────────────
+//
+//  « C'est incompréhensible » (22 décembre) : dix-sept bulles avec
+//  « Mer 9 Déc 2026 - 16:08 ». La carte dit maintenant « il y a 4 j »,
+//  et seulement pour les lieux qui ont bougé dans le mois.
+
+const MOIS: Readonly<Record<string, number>> = {
+  janv: 0,
+  jan: 0,
+  fev: 1,
+  fevr: 1,
+  mars: 2,
+  mar: 2,
+  avr: 3,
+  mai: 4,
+  juin: 5,
+  juil: 6,
+  aout: 7,
+  sept: 8,
+  sep: 8,
+  oct: 9,
+  nov: 10,
+  dec: 11,
+};
+
+const sansAccents = (t: string): string =>
+  t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Le jour d'un « dernier message » de Forumactif, à minuit : « Mer 9
+ *  Déc 2026 - 16:08 », « Aujourd'hui à 12:35 », « Hier à 9:02 ».
+ *  `null` pour ce qu'on ne sait pas lire. */
+export function jourDuMessage(quand: string | undefined, maintenant: Date): Date | null {
+  const t = sansAccents((quand ?? "").trim());
+  const aMinuit = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  if (t.startsWith("aujourd")) return aMinuit(maintenant);
+  if (t.startsWith("hier")) {
+    const h = aMinuit(maintenant);
+    h.setDate(h.getDate() - 1);
+    return h;
+  }
+  const m = t.match(/(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})/);
+  if (m === null) return null;
+  const mois = MOIS[m[2]];
+  if (mois === undefined) return null;
+  return new Date(Number(m[3]), mois, Number(m[1]));
+}
+
+/** Combien de jours pleins depuis ce message, ou `null`. */
+export function joursDepuis(quand: string | undefined, maintenant: Date): number | null {
+  const jour = jourDuMessage(quand, maintenant);
+  if (jour === null) return null;
+  const auj = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+  return Math.max(0, Math.round((auj.getTime() - jour.getTime()) / 86_400_000));
+}
+
+/** Au-delà, un lieu n'a plus d'avatar sur la carte : un message vieux
+ *  de plus d'un mois ne dit pas qui écrit en ce moment. */
+export const JOURS_ACTIFS = 30;
+
+/** « aujourd'hui », « hier », « il y a 4 j », « il y a 3 sem. »,
+ *  « il y a 2 mois », « il y a 6 ans ». */
+export function ilYA(jours: number): string {
+  if (jours <= 0) return "aujourd'hui";
+  if (jours === 1) return "hier";
+  if (jours < 14) return `il y a ${jours} j`;
+  if (jours < 60) return `il y a ${Math.round(jours / 7)} sem.`;
+  if (jours < 365) return `il y a ${Math.round(jours / 30)} mois`;
+  const ans = Math.floor(jours / 365);
+  return ans === 1 ? "il y a 1 an" : `il y a ${ans} ans`;
+}
+
 /** Les initiales d'un personnage, pour un avatar qui ne charge pas.
  *  « Maître du Jeu » → « MJ » : les petits mots ne comptent pas. */
 export function initiales(nom: string): string {

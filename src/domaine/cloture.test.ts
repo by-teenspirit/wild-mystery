@@ -272,3 +272,45 @@ Deno.test("L'ÉCLAT, LE SEXE ET LE TALENT SUIVENT LA CAPTURE JUSQU'À LA BOÎTE"
     { especeId: 19, niveau: 3 },
   ]);
 });
+
+Deno.test("UN ŒUF TROUVÉ ENTRE DANS LES EFFETS AVEC SA ZONE", () => {
+  /*  « Si l'on fouille et que l'on tombe sur un oeuf, on doit pouvoir
+      demander à le faire éclore » — 18 décembre 2026.
+
+      LA ZONE EST TOUT CE QU'ON GARDE. L'espèce se tire à l'éclosion,
+      des jours plus tard, dans la table de rencontre de cette
+      zone-là.  */
+  const v = evaluerCloture([ligne(3, { type: "oeuf_trouve", zoneId: 304 })], etat());
+  assert(v.possible);
+  assertEquals(v.effets.oeufs, [{ zoneId: 304, messageId: 3 }]);
+  //  ET RIEN D'AUTRE NE BOUGE : un œuf ne coûte pas, ne rapporte pas
+  //  de pokédollars et ne remplit pas le sac.
+  assertEquals(v.effets.pokedollars, 0);
+  assertEquals(v.effets.captures, []);
+});
+
+Deno.test("DEUX ŒUFS DE DEUX ZONES RESTENT DEUX LIGNES", () => {
+  /*  Les confondre en « deux œufs » ferait éclore le second dans la
+      table du premier. C'est la raison pour laquelle `captures` est
+      une liste et pas un compteur, appliquée ici.  */
+  const v = evaluerCloture([
+    ligne(3, { type: "oeuf_trouve", zoneId: 304 }),
+    ligne(5, { type: "oeuf_trouve", zoneId: 311 }),
+  ], etat());
+  assert(v.possible);
+  assertEquals(v.effets.oeufs, [
+    { zoneId: 304, messageId: 3 },
+    { zoneId: 311, messageId: 5 },
+  ]);
+});
+
+Deno.test("DEUX ŒUFS DE LA MÊME ZONE AUSSI", () => {
+  //  Deux œufs de la même zone donneront deux Pokémon tirés
+  //  séparément : les dédoublonner en perdrait un.
+  const v = evaluerCloture([
+    ligne(3, { type: "oeuf_trouve", zoneId: 304 }),
+    ligne(5, { type: "oeuf_trouve", zoneId: 304 }),
+  ], etat());
+  assert(v.possible);
+  assertEquals(v.effets.oeufs.length, 2);
+});

@@ -31,6 +31,9 @@ export type EffetsEnJson = {
   readonly xpParPokemon: readonly { pokemonId: string; gain: number }[];
   readonly especesCroisees: readonly number[];
   readonly pokedollars: number;
+  /** Les œufs trouvés, par leur zone. Vide le plus souvent : la part
+   *  `oeuf` de la fouille est de 5 %. */
+  readonly oeufs: readonly { zoneId: number; messageId: number }[];
 };
 
 function objets(m: ReadonlyMap<number, number>): { objetId: number; quantite: number }[] {
@@ -45,6 +48,10 @@ export function versJson(effets: Effets): EffetsEnJson {
     xpParPokemon: [...effets.xpParPokemon].map(([pokemonId, gain]) => ({ pokemonId, gain })),
     especesCroisees: [...effets.especesCroisees],
     pokedollars: effets.pokedollars,
+    //  LA ZONE VOYAGE, PAS L'ESPÈCE. Elle sera lue à l'éclosion, des
+    //  jours plus tard : « correspond à un pokémon de la zone dans
+    //  laquelle il a été trouvé ».
+    oeufs: effets.oeufs.map((o) => ({ zoneId: o.zoneId, messageId: o.messageId })),
   };
 }
 

@@ -362,7 +362,7 @@
   }
 
   // src/adaptateurs/navigateur/marqueurs.ts
-  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
   var CORPS2 = ".postbody .content";
   function masquerDansUnNoeud(texte3, doc) {
     const contenu = texte3.data;
@@ -3325,7 +3325,8 @@
     const captures = [];
     const manques = [];
     let pokedollars2 = 0;
-    for (const { evenement: e } of ordre) {
+    const oeufs = [];
+    for (const { evenement: e, messageId } of ordre) {
       switch (e.type) {
         case "croise":
           if (!croisees.includes(e.especeId)) croisees.push(e.especeId);
@@ -3373,6 +3374,12 @@
         case "pokedollars":
           pokedollars2 += e.montant;
           break;
+        case "oeuf_trouve":
+          oeufs.push({
+            zoneId: e.zoneId,
+            messageId
+          });
+          break;
       }
     }
     if (captures.length > etat.placesEnBoite) {
@@ -3397,7 +3404,8 @@
         xpParPokemon: xp,
         objetsConsommes: consommes,
         objetsAjoutes: ajoutes,
-        pokedollars: pokedollars2
+        pokedollars: pokedollars2,
+        oeufs
       }
     };
   }
@@ -4589,6 +4597,17 @@ ${MOT_DE_CLOTURE}`;
   function fragmentDeReprendre(pensionId) {
     return `#${REPRENDRE}${pensionId}`;
   }
+  var ENTRE_CLES = "&";
+  function fragmentDeLaDemande(d) {
+    const cles = [];
+    if (d.reprendre !== null && d.reprendre !== void 0 && d.reprendre !== "") {
+      cles.push(`${REPRENDRE}${d.reprendre}`);
+    }
+    if (d.confier !== void 0 && d.confier.length > 0) {
+      cles.push(`${CONFIER}${d.confier.join(SEPARE)}`);
+    }
+    return cles.length === 0 ? "" : `#${cles.join(ENTRE_CLES)}`;
+  }
   function placesRestantes(p) {
     if (p.depotsMax === null) return null;
     return Math.max(0, p.depotsMax - p.sejours.length);
@@ -4672,9 +4691,12 @@ ${MOT_DE_CLOTURE}`;
         lien.className = "wm-pension__bouton";
         lien.href = reprise.adresse;
         lien.textContent = "Reprendre";
+        lien.dataset.wmPension = reprise.pensionId;
         coin.append(lien);
       }
-      coin.append(el5(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix));
+      const sous = el5(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
+      sous.dataset.wmSeul = reprise.empeche ?? reprise.prix;
+      coin.append(sous);
       li.append(coin);
     }
     return li;
@@ -4762,6 +4784,25 @@ ${MOT_DE_CLOTURE}`;
         c.bouton.setAttribute("aria-pressed", pris ? "true" : "false");
         c.bouton.classList.toggle("wm-pension__carte--choisie", pris);
         c.bouton.disabled = !pris && n >= restantes;
+      }
+      joindreAuxReprises();
+    };
+    const joindreAuxReprises = () => {
+      const pris = [
+        ...choisis
+      ];
+      for (const lien of doc.querySelectorAll("a.wm-pension__bouton[data-wm-pension]")) {
+        const a = lien;
+        const pensionId = a.dataset.wmPension;
+        if (pensionId === void 0) continue;
+        a.href = decor.adresseDeReponse + fragmentDeLaDemande({
+          reprendre: pensionId,
+          confier: pris
+        });
+        const sous = a.closest(".wm-pension__reprendre")?.querySelector(".wm-pension__sous-bouton");
+        if (sous === null || sous === void 0) continue;
+        const seul = sous.dataset.wmSeul ?? sous.textContent ?? "";
+        sous.textContent = pris.length === 0 ? seul : `${seul} \u2014 et d\xE9pose ${pris.length === 1 ? "le Pok\xE9mon choisi" : `les ${pris.length} choisis`}`;
       }
     };
     partir.addEventListener("click", () => {
@@ -4885,6 +4926,7 @@ ${MOT_DE_CLOTURE}`;
     for (const s of ma.sejours) {
       const ici = s.reprenableIci && s.accepte;
       par.set(s.pensionId, {
+        pensionId: s.pensionId,
         adresse: ici ? decor.adresseDeReponse + fragmentDeReprendre(s.pensionId) : null,
         //  LE RYTHME ET LE PLAFOND VIENNENT DE `ma_pension` : le prix
         //  dépend des jours facturés, qui s'arrêtent au plafond.

@@ -75,6 +75,27 @@ export type Effets = {
   readonly objetsConsommes: ReadonlyMap<number, number>;
   readonly objetsAjoutes: ReadonlyMap<number, number>;
   readonly pokedollars: number;
+  /** Les œufs trouvés, par la zone où ils l'ont été (22 décembre 2026).
+   *
+   *  ── UNE LISTE, PAS UN COMPTEUR ──────────────────────────────────
+   *
+   *  Deux œufs trouvés dans deux zones différentes ne sont pas « deux
+   *  œufs » : l'espèce qui en sortira dépend de la zone, et la
+   *  confondre ferait éclore un Pokémon de la mauvaise table. C'est la
+   *  même raison qui a fait garder `captures` en liste plutôt qu'en
+   *  nombre.
+   *
+   *  L'ESPÈCE N'EST PAS DÉCIDÉE ICI. « le pokémon qui sort est Nv. 1 et
+   *  correspond à un pokémon de la zone dans laquelle il a été
+   *  trouvé » : le tirage a lieu à l'éclosion, des jours plus tard. Un
+   *  œuf pose une PROMESSE, pas un Pokémon. */
+  readonly oeufs: readonly {
+    readonly zoneId: number;
+    /** Le message où il a été trouvé. C'est la clé d'idempotence :
+     *  `appliquer_cloture` traite un sujet entier, donc sans lui une
+     *  clôture rejouée poserait l'œuf une seconde fois. */
+    readonly messageId: number;
+  }[];
 };
 
 export type Verdict =
@@ -162,8 +183,9 @@ function rejouer(
   }[] = [];
   const manques: Manque[] = [];
   let pokedollars = 0;
+  const oeufs: { zoneId: number; messageId: number }[] = [];
 
-  for (const { evenement: e } of ordre) {
+  for (const { evenement: e, messageId } of ordre) {
     switch (e.type) {
       case "croise":
         if (!croisees.includes(e.especeId)) croisees.push(e.especeId);
@@ -214,6 +236,15 @@ function rejouer(
       case "pokedollars":
         pokedollars += e.montant;
         break;
+
+      case "oeuf_trouve":
+        /*  LE MESSAGE VOYAGE AVEC L'ŒUF, et c'est le seul effet qui le
+            fasse. `appliquer_cloture` traite un SUJET ENTIER : sans le
+            message, deux œufs trouvés dans le même sujet seraient
+            indiscernables, et une clôture rejouée en poserait d'autres.
+            `oeuf_un_par_message` a besoin de cette clé.  */
+        oeufs.push({ zoneId: e.zoneId, messageId });
+        break;
     }
   }
 
@@ -242,6 +273,7 @@ function rejouer(
       objetsConsommes: consommes,
       objetsAjoutes: ajoutes,
       pokedollars,
+      oeufs,
     },
   };
 }

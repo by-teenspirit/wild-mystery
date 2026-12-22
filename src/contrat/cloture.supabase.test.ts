@@ -219,6 +219,7 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
             objetsConsommes: new Map(),
             objetsAjoutes: new Map([[POTION, 1]]),
             pokedollars: -999_999,
+            oeufs: [],
           },
         }],
         "WM-ACDE-FGK",

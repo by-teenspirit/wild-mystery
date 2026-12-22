@@ -10,7 +10,9 @@ import {
   estNonLu,
   FILTRES,
   garde,
+  ilYA,
   initiales,
+  joursDepuis,
   motDuFiltre,
   parActivite,
   REGLAGES_PAR_DEFAUT,
@@ -173,4 +175,33 @@ Deno.test("une ville est ouverte, une zone demande son palier", () => {
   assertEquals(estAccessible(LIGUE, 2), false);
   assertEquals(estAccessible(LIGUE, 3), true);
   assertEquals(estAccessible(lieu(1, "zone"), 1), true);
+});
+
+const LE_22 = new Date(2026, 11, 22, 15, 0);
+
+Deno.test("la date d'un dernier message se lit dans les trois formes du forum", () => {
+  assertEquals(joursDepuis("Mer 9 Déc 2026 - 16:08", LE_22), 13);
+  assertEquals(joursDepuis("Aujourd'hui à 12:35", LE_22), 0);
+  assertEquals(joursDepuis("Hier à 9:02", LE_22), 1);
+  assertEquals(joursDepuis("Sam 28 Nov 2020 - 19:25", LE_22), 2215);
+  assertEquals(joursDepuis("Lun 9 Nov 2026 - 12:23", LE_22), 43);
+  assertEquals(joursDepuis("Jeu 1 Janv 2026 - 8:00", LE_22), 355);
+  assertEquals(joursDepuis("Dim 2 Août 2026 - 8:00", LE_22), 142);
+});
+
+Deno.test("une date qu'on ne sait pas lire ne vaut rien, plutôt qu'un âge faux", () => {
+  assertEquals(joursDepuis("", LE_22), null);
+  assertEquals(joursDepuis(undefined, LE_22), null);
+  assertEquals(joursDepuis("9 Brumaire 2026", LE_22), null);
+});
+
+Deno.test("l'âge se dit en court", () => {
+  assertEquals(ilYA(0), "aujourd'hui");
+  assertEquals(ilYA(1), "hier");
+  assertEquals(ilYA(4), "il y a 4 j");
+  assertEquals(ilYA(13), "il y a 13 j");
+  assertEquals(ilYA(21), "il y a 3 sem.");
+  assertEquals(ilYA(90), "il y a 3 mois");
+  assertEquals(ilYA(400), "il y a 1 an");
+  assertEquals(ilYA(2215), "il y a 6 ans");
 });

@@ -47,9 +47,11 @@
 import { graineDepuis, suiteAleatoire } from "./alea.ts";
 import {
   CHANCE_CHROMATIQUE,
+  type EntreeDeTable,
   type Sexe,
   tirerLeSexe,
   tirerLeTalent,
+  tirerUneRencontre,
   type TraitsDEspece,
 } from "./rencontre.ts";
 
@@ -221,6 +223,102 @@ export function joursAvantLaProchaine(
  *  choix de l'espèce dépend de l'étiquette et de la faune, qui ne sont
  *  pas du domaine. Ce que le domaine tranche, c'est ce qui s'ajoute à
  *  une espèce donnée. */
+/*  ── LA DEMANDE D'ÉCLOSION (22 décembre 2026) ────────────────────────
+ *
+ *  « on doit pouvoir demander à le faire éclore dans la pension de
+ *  Mr Aulne ».
+ *
+ *  PAS DE NOUVEAU VERBE D'ACTION, mais un marqueur à charge utile, sur
+ *  le modèle de `[[WM-PENSION:…]]`. La raison est que la demande doit
+ *  DIRE QUEL ŒUF : la joueuse peut en avoir plusieurs, et « le plus
+ *  ancien » serait un choix pris à sa place. `actionDe` ne lit que des
+ *  entiers en argument, jamais un UUID — lui en apprendre un pour ce
+ *  seul cas ouvrirait une grammaire à deux formes.
+ *
+ *  UN SEUL ŒUF PAR MESSAGE, contrairement au dépôt qui en prend deux.
+ *  La règle des sept jours n'en autorise qu'un par semaine de toute
+ *  façon : accepter une liste ferait écrire une demande dont le serveur
+ *  refuserait tout sauf le premier élément. */
+const MARQUEUR_D_OEUF = /\[\[WM-OEUF:([0-9a-fA-F-]{36})\]\]/;
+
+/** L'œuf dont un message demande l'éclosion, ou `null`. */
+export function lireLaDemandeDEclosion(texte: string): string | null {
+  const m = MARQUEUR_D_OEUF.exec(texte);
+  return m === null ? null : m[1].toLowerCase();
+}
+
+/** Le marqueur à écrire pour demander une éclosion. */
+export function marqueurDEclosion(oeufId: string): string {
+  if (!/^[0-9a-fA-F-]{36}$/.test(oeufId)) {
+    throw new OeufInvalide(`identifiant ${oeufId}`);
+  }
+  return `[[WM-OEUF:${oeufId.toLowerCase()}]]`;
+}
+
+/** L'espèce qui sortira d'un œuf sauvage, tirée dans sa zone.
+ *
+ *  ── LE TIRAGE A LIEU À L'ÉCLOSION, PAS À LA PONTE ───────────────────
+ *
+ *  « le pokémon qui sort est Nv. 1 et correspond à un pokémon de la
+ *  zone dans laquelle il a été trouvé. Si ce pokémon est trouvé dans
+ *  les zones sauvages de palier 2 ou 3, on fera éclore son stade 1
+ *  d'évolution et pas sa dernière évolution. » — 18 décembre 2026.
+ *
+ *  LA GRAINE EST CELLE DE L'ŒUF, suffixée. `eclore` tire déjà quatre
+ *  nombres sur `oeuf:<id>` — chromatique, sexe, talent, nature. Tirer
+ *  l'espèce sur la MÊME suite ferait dépendre les quatre autres du
+ *  moment où on a inséré celui-ci : n'importe quel remaniement
+ *  changerait rétroactivement le sexe d'œufs déjà posés. Un suffixe
+ *  propre les rend indépendants, comme la graine `:fossile` de la
+ *  fouille.
+ *
+ *  ON REMONTE TOUJOURS, SANS LIRE LE PALIER. Mesuré le 18 décembre : le
+ *  palier 1 ne contient que des espèces de stade 1, à deux exceptions
+ *  près. Donc remonter est sans effet là où ce n'est pas demandé, et la
+ *  règle n'a pas besoin de connaître le palier — une donnée de moins à
+ *  faire voyager, et une de moins à désaccorder. */
+export function especeQuiSort(
+  oeufId: string,
+  table: readonly EntreeDeTable[],
+  parentDe: (id: number) => number | null,
+  /** Le stade d'une espèce, quand on le connaît. Fourni, il fait
+   *  REFUSER une remontée qui n'aboutit pas au stade 1. */
+  stadeDe: (id: number) => number | null = () => null,
+): number {
+  if (typeof oeufId !== "string" || oeufId.trim() === "") {
+    throw new OeufInvalide("identifiant vide");
+  }
+  if (table.length === 0) {
+    throw new OeufInvalide("table de rencontre vide");
+  }
+  const tiree = tirerUneRencontre(table, `oeuf:${oeufId}:espece`);
+  const depart = remonterAuStade1(tiree.especeId, parentDe);
+
+  /*  ── ON REFUSE PLUTÔT QUE DE FAIRE NAÎTRE UN STADE 2 ───────────────
+
+      `remonterAuStade1` suit `data/evolutions.json` de proche en
+      proche. Si un maillon y manque, elle S'ARRÊTE AU MILIEU et rend
+      une espèce parfaitement valide — simplement pas la bonne. Rien ne
+      crie : la base l'enregistre, et c'est la joueuse qui trouve un
+      Pokémon de stade 2 au niveau 1 dans sa boîte.
+
+      MESURÉ LE 22 DÉCEMBRE : une espèce des zones est dans ce cas,
+      Rosabyss (368), dans l'Océan Mystérieux à 5,7 %. Coquiperl a deux
+      branches — Serpang et Rosabyss — et la donnée n'en porte qu'une.
+
+      L'ŒUF N'EST PAS PERDU : il reste posé, non éclos, et la relève
+      crie. Le jour où la lignée est complétée, le passage suivant le
+      fait éclore. Un refus se répare ; un Pokémon mal né, non. */
+  const stade = stadeDe(depart);
+  if (stade !== null && stade !== 1) {
+    throw new OeufInvalide(
+      `la lignée de ${tiree.especeId} remonte à ${depart}, de stade ${stade} ` +
+        `— un maillon manque dans les évolutions`,
+    );
+  }
+  return depart;
+}
+
 export function eclore(
   oeufId: string,
   especeAEclore: number,

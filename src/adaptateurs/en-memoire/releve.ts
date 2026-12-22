@@ -26,6 +26,16 @@ export class FauneEnMemoire implements Faune {
     return Promise.resolve([]);
   }
 
+  /*  LES LIGNÉES, POUR L'ÉCLOSION DES ŒUFS. Vide par défaut : une faune
+      de bac à sable n'a pas de lignées tant qu'on ne lui en donne pas,
+      et `remonterAuStade1` rend alors l'espèce telle quelle — ce qui
+      est le bon comportement pour un stade 1. */
+  readonly parents = new Map<number, number>();
+
+  prevolutionDe(especeId: number): Promise<number | null> {
+    return Promise.resolve(this.parents.get(especeId) ?? null);
+  }
+
   tableDe(_forumId: number, _condition: string): Promise<readonly EntreeDeTable[]> {
     return Promise.resolve([]);
   }

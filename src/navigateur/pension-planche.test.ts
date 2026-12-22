@@ -12,6 +12,7 @@ import { actionDe } from "../domaine/action.ts";
 import { lireLaReprise } from "../domaine/depot-en-pension.ts";
 import {
   fragmentDeConfier,
+  fragmentDeLaDemande,
   fragmentDeReprendre,
   fragmentDesConfies,
   groupesAConfier,
@@ -19,6 +20,7 @@ import {
   lireLeReprendre,
   lireLesConfies,
   lireMaPension,
+  messageDeLaDemande,
   messageDeReprendre,
   messageDesDepots,
   nomsDEspeces,
@@ -32,6 +34,7 @@ import {
 
 const ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 const ID2 = "11111111-2222-3333-4444-555555555555";
+const ID3 = "99999999-8888-7777-6666-555544443333";
 
 function pk(reste: Partial<PokemonAConfier> = {}): PokemonAConfier {
   return {
@@ -431,4 +434,72 @@ Deno.test("LES PLACES QUI RESTENT, ET LA PHRASE QUAND IL N'Y EN A PLUS", () => {
       "Reprends-en au moins un pour en déposer un autre.",
   );
   assertEquals(phraseDesPlaces({ ...base, sejours: [sejour("a")], depotsMax: null }), null);
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  REPRENDRE ET DÉPOSER DANS LE MÊME MESSAGE — 22 décembre 2026
+// ════════════════════════════════════════════════════════════════════
+
+Deno.test("LE FRAGMENT PORTE LES DEUX CLÉS, ET CHACUNE SE RELIT", () => {
+  const f = fragmentDeLaDemande({ reprendre: ID2, confier: [ID, ID3] });
+  assertEquals(f, `#wm-reprendre=${ID2}&wm-confier=${ID},${ID3}`);
+  //  LA REPRISE EST RELUE MÊME EN PREMIÈRE PLACE, le dépôt même en
+  //  seconde : c'est tout l'objet du changement, `lire` cherchait sa
+  //  clé en tête du fragment.
+  assertEquals(lireLeReprendre(f), ID2);
+  assertEquals(lireLesConfies(f), [ID, ID3]);
+});
+
+Deno.test("LES FRAGMENTS À UNE SEULE CLÉ GARDENT LEUR FORME D'AVANT", () => {
+  /*  Un lien déjà ouvert dans un onglet doit continuer de marcher. La
+      même précaution qu'à l'arrivée de la virgule le 18 décembre.  */
+  assertEquals(fragmentDeLaDemande({ reprendre: ID2 }), `#wm-reprendre=${ID2}`);
+  assertEquals(fragmentDeLaDemande({ confier: [ID] }), `#wm-confier=${ID}`);
+  assertEquals(fragmentDeLaDemande({ confier: [ID] }), fragmentDeConfier(ID));
+  assertEquals(fragmentDeLaDemande({ reprendre: ID2 }), fragmentDeReprendre(ID2));
+  //  RIEN DE DEMANDÉ, RIEN D'ÉCRIT : pas un `#` orphelin, qui ferait
+  //  sauter la page en haut sans rien demander.
+  assertEquals(fragmentDeLaDemande({}), "");
+  assertEquals(fragmentDeLaDemande({ reprendre: null, confier: [] }), "");
+});
+
+Deno.test("UNE CLÉ ABSENTE NE SE CONFOND PAS AVEC L'AUTRE", () => {
+  //  `wm-confier=` et `wm-reprendre=` ne se préfixent pas l'une
+  //  l'autre, mais c'est le genre de chose qu'on croit jusqu'à ce
+  //  qu'un nom change.
+  assertEquals(lireLeReprendre(`#wm-confier=${ID}`), null);
+  assertEquals(lireLesConfies(`#wm-reprendre=${ID2}`), []);
+});
+
+Deno.test("LE MESSAGE DIT LES DEUX DEMANDES, DANS CET ORDRE", () => {
+  const m = messageDeLaDemande({
+    reprise: { pensionId: ID2, nom: "Lilia" },
+    repris: { especeId: 359, niveau: 5, surnom: "Lilia" },
+    depots: [{ id: ID, especeId: 25, niveau: 12, surnom: null }],
+  }, () => "Pikachu");
+
+  //  LA REPRISE D'ABORD : c'est l'ordre où la relève les traite, et le
+  //  seul qui se lise — « je reprends puis je dépose ».
+  assertEquals(m.indexOf("reprendre Lilia") < m.indexOf("déposer Pikachu"), true, m);
+  //  LES DEUX MARQUEURS SONT LÀ, celui que le serveur lit et celui qui
+  //  décore.
+  assertStringIncludes(m, "[[WM-ACTION:reprendre]]");
+  assertStringIncludes(m, `[[WM-REPRISE:${ID2}@359:5::Lilia]]`);
+  assertStringIncludes(m, `[[WM-PENSION:${ID}@25:12::]]`);
+  //  ET LE MARQUEUR DE LA REPRISE NE PORTE TOUJOURS PAS D'IDENTIFIANT :
+  //  `actionDe` le refuserait, et le message ne serait pas traité.
+  assertEquals(m.includes("reprendre:"), false, m);
+});
+
+Deno.test("UNE SEULE DEMANDE DONNE LE MÊME MESSAGE QU'AVANT", () => {
+  const depots = [{ id: ID, especeId: 25, niveau: 12, surnom: null }];
+  assertEquals(
+    messageDeLaDemande({ depots }, () => "Pikachu"),
+    messageDesDepots(depots, () => "Pikachu"),
+  );
+  assertEquals(
+    messageDeLaDemande({ reprise: { pensionId: ID2, nom: "Lilia" } }, () => ""),
+    messageDeReprendre(ID2, "Lilia"),
+  );
+  assertEquals(messageDeLaDemande({}, () => ""), "");
 });

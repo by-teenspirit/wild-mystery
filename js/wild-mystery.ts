@@ -174,11 +174,6 @@ import {
   rendreLesSprites,
 } from "../src/adaptateurs/navigateur/module-combat.ts";
 import { poserLaPaginationDuBas } from "../src/adaptateurs/navigateur/module-pagination.ts";
-import {
-  aDesCampsAMarquer,
-  marquerLesCamps,
-} from "../src/adaptateurs/navigateur/dex-du-sujet.ts";
-import { dexDuJoueur } from "../src/adaptateurs/navigateur/dex-du-joueur.ts";
 import { type CarteDeCouverture, Sprites } from "../src/navigateur/sprites.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
@@ -1211,18 +1206,38 @@ async function poserLaPension(): Promise<void> {
         phrase sans objet au-dessus du marqueur ; il dit désormais
         « Je souhaite reprendre Lilia. », et ce nom-là vient de la même
         lecture. Ce n'est plus payer pour rien.  */
-    let texte: string;
-    if (confies.length > 0) {
-      texte = await texteDesDepots(p.get("t"), confies);
-      //  RIEN À ÉCRIRE PLUTÔT QU'UN MESSAGE FAUX : si la lecture
-      //  échoue, mieux vaut un éditeur vide — le joueur voit qu'il
-      //  manque quelque chose — qu'un marqueur sans sa phrase, posté
-      //  dans le sujet du gérant.
-      if (texte === "") return;
-    } else {
-      texte = await texteDeLaReprise(p.get("t"), repris as string);
-      if (texte === "") return;
+    /*  ── LES DEUX, SI LE FRAGMENT PORTE LES DEUX (22 décembre) ────
+
+        « est-ce que tu peux faire en sorte qu'en un seul message je
+        puisse reprendre un pokémon et en déposer un autre si je
+        veux ? »
+
+        C'était un `if/else` : le dépôt OU la reprise, parce qu'un
+        fragment ne portait qu'une clé. Il peut en porter deux, donc on
+        écrit les deux morceaux et on les colle.
+
+        RIEN À ÉCRIRE PLUTÔT QU'UN MESSAGE FAUX : si une lecture
+        échoue, mieux vaut un éditeur vide — la joueuse voit qu'il
+        manque quelque chose — qu'un marqueur sans sa phrase, posté
+        dans le sujet du gérant. Ça vaut pour CHAQUE morceau demandé :
+        un dépôt illisible ne part pas avec une reprise lisible, sinon
+        le message demanderait moins que ce qu'elle a coché, sans le
+        dire.  */
+    const morceaux: string[] = [];
+    if (repris !== null) {
+      const dit = await texteDeLaReprise(p.get("t"), repris);
+      if (dit === "") return;
+      morceaux.push(dit);
     }
+    if (confies.length > 0) {
+      const dit = await texteDesDepots(p.get("t"), confies);
+      if (dit === "") return;
+      morceaux.push(dit);
+    }
+    if (morceaux.length === 0) return;
+    //  LA REPRISE D'ABORD, comme la relève les traite : elle libère la
+    //  place que le dépôt vient prendre.
+    const texte = morceaux.join("\n\n");
 
     //  LE FRAGMENT PART TOUT DE SUITE : rechargée, la page le rejouerait
     //  et doublerait le texte.
@@ -1655,14 +1670,6 @@ async function rendreLesSpritesDesCartes(): Promise<void> {
   });
 }
 
-/** La Poké Ball devant les Pokémon d'en face que le lecteur a déjà
- *  croisés ou pris. Aucun appel sans carte de combat dans la page. */
-async function marquerLeDexDuSujet(): Promise<void> {
-  if (!aDesCampsAMarquer(document)) return;
-  const dex = await dexDuJoueur({ acces: await configSupabase() });
-  if (dex !== null) marquerLesCamps(document, dex);
-}
-
 async function poserLeJeuDuProfil(): Promise<void> {
   if (RACINE === null) return;
   //  PAS DE SECTION, PAS D'APPEL : ce module tourne sur toutes les
@@ -1915,7 +1922,6 @@ desQueLeCorpsEstLa(() => {
   //  passage. Il ne demande qu'un fichier et ne touche rien d'autre,
   //  donc il part tôt et sans rien attendre.
   rendreLesSpritesDesCartes().catch(() => {});
-  marquerLeDexDuSujet().catch(() => {});
   //  LA JAUGE DE PV EST SYNCHRONE ET NE DEMANDE RIEN AU RÉSEAU : elle
   //  lit le chiffre écrit dans la carte. Elle est donc à part du
   //  rendu des sprites, qui attend la carte de couverture — et elle

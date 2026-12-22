@@ -316,6 +316,19 @@ export interface Faune {
   /** La table d'une zone, pour une condition. Déjà vérifiée par le
    *  domaine au chargement. */
   tableDe(forumId: number, condition: string): Promise<readonly EntreeDeTable[]>;
+
+  /** L'espèce dont celle-ci évolue, ou `null` si elle n'évolue de rien.
+   *
+   *  ── POUR L'ÉCLOSION DES ŒUFS (22 décembre 2026) ─────────────────
+   *
+   *  « Si ce pokémon est trouvé dans les zones sauvages de palier 2 ou
+   *  3, on fera éclore son stade 1 d'évolution et pas sa dernière
+   *  évolution. » `remonterAuStade1` a besoin de remonter la lignée, et
+   *  c'est la faune qui tient `data/evolutions.json`.
+   *
+   *  CE FICHIER VA DANS L'AUTRE SENS : il dit vers quoi une espèce
+   *  évolue. L'adaptateur l'inverse une fois, pas à chaque appel. */
+  prevolutionDe(especeId: number): Promise<number | null>;
 }
 
 // ── la trace des passages de la relève ──────────────────────────────

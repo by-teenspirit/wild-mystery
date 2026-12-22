@@ -494,3 +494,69 @@ Deno.test("et il y en a bien un par lecteur de fichier", async () => {
   }
   assertEquals(combien >= 6, true, `${combien} chemin(s) trouvé(s)`);
 });
+
+Deno.test("LA LIGNÉE SE REMONTE : évolutions.json lu à l'envers", async () => {
+  /*  Le fichier dit « 1 évolue vers 2 » ; l'éclosion demande « 2 vient
+      de 1 ». L'adaptateur retourne la table une fois.  */
+  const faune = new FauneEnFichiers(async (chemin) => {
+    if (chemin.endsWith("evolutions.json")) {
+      return JSON.stringify({
+        evolutions: {
+          "1": [{ vers: 2, nom: "Herbizarre", par: "niveau", niveau: 16 }],
+          "2": [{ vers: 3, nom: "Florizarre", par: "niveau", niveau: 32 }],
+          //  ÉVOLI ET SES HUIT BRANCHES : une espèce peut évoluer vers
+          //  plusieurs, mais chacune d'elles n'a qu'un parent.
+          "133": [
+            { vers: 134, nom: "Aquali", par: "objet", objetId: null },
+            { vers: 135, nom: "Voltali", par: "objet", objetId: null },
+          ],
+        },
+      });
+    }
+    throw new Error(`pas prévu : ${chemin}`);
+  });
+
+  assertEquals(await faune.prevolutionDe(2), 1);
+  assertEquals(await faune.prevolutionDe(3), 2);
+  assertEquals(await faune.prevolutionDe(134), 133);
+  assertEquals(await faune.prevolutionDe(135), 133);
+  //  UN DÉPART DE LIGNÉE N'A PAS DE PARENT, et ce n'est pas une erreur :
+  //  `remonterAuStade1` s'arrête là.
+  assertEquals(await faune.prevolutionDe(1), null);
+  assertEquals(await faune.prevolutionDe(999), null);
+});
+
+Deno.test("LE FICHIER DES ÉVOLUTIONS N'EST LU QU'UNE FOIS", async () => {
+  //  955 espèces et 539 chemins : relire à chaque éclosion serait
+  //  inutile, et la relève en traite plusieurs par passage.
+  let lectures = 0;
+  const faune = new FauneEnFichiers(async (chemin) => {
+    if (chemin.endsWith("evolutions.json")) {
+      lectures += 1;
+      return JSON.stringify({ evolutions: { "1": [{ vers: 2 }] } });
+    }
+    throw new Error(`pas prévu : ${chemin}`);
+  });
+  await faune.prevolutionDe(2);
+  await faune.prevolutionDe(2);
+  await faune.prevolutionDe(3);
+  assertEquals(lectures, 1);
+});
+
+Deno.test("UN evolutions.json ABÎMÉ CRIE AU LIEU DE SE TAIRE", async () => {
+  /*  Une table qu'on ne lit pas ferait éclore tous les œufs à leur
+      dernière évolution, sans que rien ne le dise. Mieux vaut un refus
+      bruyant.  */
+  for (
+    const brut of [
+      "[]",
+      JSON.stringify({ pasDEvolutions: {} }),
+      JSON.stringify({ evolutions: { "1": "pas un tableau" } }),
+      JSON.stringify({ evolutions: { "1": [{ vers: "deux" }] } }),
+      JSON.stringify({ evolutions: { "zéro": [{ vers: 2 }] } }),
+    ]
+  ) {
+    const faune = new FauneEnFichiers(async () => brut);
+    await assertRejects(() => faune.prevolutionDe(2));
+  }
+});

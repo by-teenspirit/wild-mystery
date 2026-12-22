@@ -1360,6 +1360,104 @@ console.log("");
 
     ON MESURE LES DEUX CÔTE À CÔTE, parce que la faute de la journée a
     été de ne changer qu'un seul des deux messages d'un même séjour. */
+/*  ══ LE LIEN « REPRENDRE » EMPORTE LES DÉPÔTS COCHÉS ═════════════════
+
+    « est-ce que tu peux faire en sorte qu'en un seul message je puisse
+    reprendre un pokémon et en déposer un autre si je veux ? »
+    — 22 décembre 2026.
+
+    ON MESURE L'ADRESSE, pas la présence d'un bouton : c'est elle qui
+    décide ce que la page de réponse écrira. */
+console.log("── un seul message pour reprendre et déposer ──");
+
+/*  LES DEUX MONTAGES, parce que les deux contrôles vivent dans deux
+    sections montées par deux portes : le tableau des séjours porte les
+    liens « Reprendre », la planche porte les cartes à cocher. C'est
+    tout l'intérêt de l'essai — vérifier qu'elles se parlent. */
+const MIEN_ET_A_CONFIER = {
+  ...MA_PENSION,
+  //  LA JONCTION EST `pensionId` : la liste publique vient de
+  //  `pensionnaires_du_sujet`, la reprise de `ma_pension`, et rien
+  //  d'autre ne les relie. Sans ça, aucune ligne n'est « mienne » et
+  //  il n'y a pas de bouton à mesurer — ce que la sonde a dit avant
+  //  que je croie mesurer autre chose.
+  sejours: [{ ...MA_PENSION.sejours[0], pensionId: LISTE[0].pensionId }],
+};
+await poser(p, LISTE, RYTHME, MIEN_ET_A_CONFIER);
+await p.evaluate(
+  (ma) => globalThis.wmPoserLaPlancheDePension(ma, true),
+  MIEN_ET_A_CONFIER,
+);
+await p.waitForTimeout(150);
+
+/*  CE QUE LA PAGE PORTE, AVANT D'AFFIRMER QUOI QUE CE SOIT SUR UNE
+    ADRESSE. Sans ce contrôle, les trois suivants échouaient en disant
+    « l'adresse ne porte pas la reprise » — alors qu'il n'y avait
+    AUCUN lien : les deux décors ne se joignaient pas par `pensionId`.
+    Un essai qui ne vérifie pas son propre décor accuse le code. */
+const monte = await p.evaluate(() => ({
+  miennes: document.querySelectorAll(".wm-pension__ligne--mienne").length,
+  liens: document.querySelectorAll("a[data-wm-pension]").length,
+  cartes: document.querySelectorAll(".wm-pension__carte").length,
+}));
+dire(
+  "LE DÉCOR TIENT : UNE LIGNE À MOI, SON LIEN, ET DES CARTES",
+  monte.miennes === 1 && monte.liens === 1 && monte.cartes > 0,
+  JSON.stringify(monte),
+);
+
+const avantCoche = await p.evaluate(() => {
+  const a = document.querySelector("a.wm-pension__bouton[data-wm-pension]");
+  const sous = a?.closest(".wm-pension__reprendre")
+    ?.querySelector(".wm-pension__sous-bouton");
+  return { href: a?.getAttribute("href") ?? "", sous: sous?.textContent ?? "" };
+});
+dire(
+  "SANS RIEN DE COCHÉ, L'ADRESSE NE PORTE QUE LA REPRISE",
+  avantCoche.href.includes("wm-reprendre=") && !avantCoche.href.includes("wm-confier="),
+  avantCoche.href,
+);
+
+const apresCoche = await p.evaluate(() => {
+  const cartes = [...document.querySelectorAll(".wm-pension__carte:not([disabled])")];
+  cartes[0]?.click();
+  const a = document.querySelector("a.wm-pension__bouton[data-wm-pension]");
+  const sous = a?.closest(".wm-pension__reprendre")
+    ?.querySelector(".wm-pension__sous-bouton");
+  return {
+    coches: cartes.length,
+    href: a?.getAttribute("href") ?? "",
+    sous: sous?.textContent ?? "",
+  };
+});
+dire(
+  "UNE FOIS COCHÉ, ELLE PORTE LES DEUX CLÉS",
+  apresCoche.href.includes("wm-reprendre=") && apresCoche.href.includes("wm-confier="),
+  apresCoche.href,
+);
+/*  ELLE LE DIT. Une adresse qui change en silence ferait poster autre
+    chose que ce qu'on croyait demander — le défaut de la semaine. */
+dire(
+  "ET LA LIGNE SOUS LE BOUTON L'ANNONCE",
+  apresCoche.sous.includes("et dépose"),
+  apresCoche.sous,
+);
+
+const apresDecoche = await p.evaluate(() => {
+  document.querySelector(".wm-pension__carte--choisie")?.click();
+  const a = document.querySelector("a.wm-pension__bouton[data-wm-pension]");
+  const sous = a?.closest(".wm-pension__reprendre")
+    ?.querySelector(".wm-pension__sous-bouton");
+  return { href: a?.getAttribute("href") ?? "", sous: sous?.textContent ?? "" };
+});
+/*  DÉCOCHER REVIENT EN ARRIÈRE : sans ça, la ligne garderait « et
+    dépose le Pokémon choisi » pour une adresse qui n'en porte plus. */
+dire(
+  "DÉCOCHER REMET L'ADRESSE ET LA LIGNE COMME AVANT",
+  apresDecoche.href === avantCoche.href && apresDecoche.sous === avantCoche.sous,
+  `${apresDecoche.href} · ${apresDecoche.sous}`,
+);
+
 console.log("── l'encart d'un message de reprise ──");
 
 const REPRIS = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";

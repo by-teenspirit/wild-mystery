@@ -94,7 +94,10 @@ import {
   estNonLu,
   type Filtre,
   garde,
+  ilYA,
   initiales,
+  JOURS_ACTIFS,
+  joursDepuis,
   motDuFiltre,
   type Option,
   OPTIONS,
@@ -1007,6 +1010,13 @@ function dessinerLaCarte(
   };
 
   // ── les étiquettes ───────────────────────────────────────────────
+  /** Quelqu'un a-t-il écrit ici dans le mois ? C'est ce qui donne un
+   *  avatar au lieu quand « Qui écrit » est allumé. */
+  const aEcritDansLeMois = (c: Comptage | undefined): boolean => {
+    const jours = joursDepuis(c?.quand, new Date());
+    return (c?.qui ?? "") !== "" && jours !== null && jours <= JOURS_ACTIFS;
+  };
+
   const agencerLesEtiquettes = (): void => {
     const max = sujetsMax(comptages.values());
     const boites = [];
@@ -1018,6 +1028,7 @@ function dessinerLaCarte(
         compte: avecOutils && reglages.activite,
         cadenas: verrouille(lieu),
         nom: !avecOutils || reglages.noms || survole === lieu.forumId,
+        qui: avecOutils && reglages.qui && garde(lieu, reglages.filtre) && aEcritDansLeMois(c),
       };
       e.agencer(montre, c?.sujets ?? 0, chaleur(c?.sujets, max));
       boites.push({ cle: lieu.forumId, ...e.boite() });
@@ -1050,10 +1061,11 @@ function dessinerLaCarte(
         g.dataset.wmChaleur = String(chaleur(c?.sujets, max));
         g.toggleAttribute("data-wm-verrouille", verrouille(lieu));
         g.toggleAttribute("data-wm-non-lu", c?.nonLu === true);
-        //  « Qui écrit » montre le dernier à avoir écrit, quelle que soit
-        //  la date : réservé à aujourd'hui et hier, il ne montrait rien
-        //  dès que le forum restait calme deux jours.
-        g.toggleAttribute("data-wm-ecrit", (c?.qui ?? "") !== "");
+        //  « Qui écrit » : les lieux où quelqu'un a écrit dans le mois.
+        //  Aujourd'hui et hier seulement, la carte restait vide dès que
+        //  le forum se taisait deux jours ; sans limite, elle portait
+        //  dix-sept bulles et un message de 2020.
+        g.toggleAttribute("data-wm-ecrit", aEcritDansLeMois(c));
       }
     }
     agencerLesEtiquettes();
@@ -1592,7 +1604,12 @@ function dessinerLaCarte(
         ? sien
         : chiffresEnClair(c) ?? "—";
       //  Un lieu sans réponse n'écrit RIEN sous son nom.
-      p.dernier.textContent = derniereReponse(c) ?? "";
+      //  La date courte, comme sur la carte : « Mar 17 Nov 2026 - 10:41 »
+      //  se coupait en « Mar 17 Nov 20… » dans la tuile.
+      const jours = joursDepuis(c?.quand, new Date());
+      p.dernier.textContent = derniereReponse(
+        c === undefined || jours === null ? c : { ...c, quand: ilYA(jours) },
+      ) ?? "";
       poserLAvatar(doc, p.avatar, c);
     }
     for (const [id, e] of etiquettes) e.qui(comptages.get(id));
@@ -1681,7 +1698,7 @@ type Etiquette = {
   readonly groupe: SVGElement;
   /** Replace les morceaux selon ce qui est montré. */
   readonly agencer: (
-    montre: { compte: boolean; cadenas: boolean; nom: boolean },
+    montre: { compte: boolean; cadenas: boolean; nom: boolean; qui: boolean },
     sujets: number,
     chaleur: number,
   ) => void;
@@ -1738,28 +1755,49 @@ function poserLEtiquette(doc: Document, defs: SVGElement, lieu: Lieu): Etiquette
   nouveau.appendChild(svg(doc, "circle", { class: "wm-carte__point", r: "6" }));
   groupe.appendChild(nouveau);
 
-  //  « QUI ÉCRIT » : une bulle avec l'avatar, le nom et l'heure.
+  //  « QUI ÉCRIT » : l'avatar rond DANS la pastille du nom, au bout,
+  //  et au survol du lieu une bulle au-dessus de lui, « Jake Dalziel ·
+  //  il y a 4 j ». Posé à côté, il flottait : « ça donne pas
+  //  l'impression que ça aille ensemble » (22 décembre).
+  const RAYON_AVATAR = ville ? 8 : 9;
   const bulle = svg(doc, "g", { class: "wm-carte__qui" });
-  const bulleFond = svg(doc, "rect", { class: "wm-carte__qui-fond", rx: "17", height: "34" });
+  const avatar = svg(doc, "g", { class: "wm-carte__qui-avatar" });
+  const bulleTexte = svg(doc, "g", { class: "wm-carte__qui-bulle" });
+  const bulleFond = svg(doc, "rect", { class: "wm-carte__qui-fond", rx: "8", height: "34" });
   const coupe = svg(doc, "clipPath", { id: `wm-carte-avatar-${lieu.forumId}` });
-  const coupeRond = svg(doc, "circle", { r: "13" });
+  const coupeRond = svg(doc, "circle", { r: String(RAYON_AVATAR) });
   coupe.appendChild(coupeRond);
   defs.appendChild(coupe);
-  const pastilleAvatar = svg(doc, "circle", { class: "wm-carte__qui-rond", r: "13" });
+  const pastilleAvatar = svg(doc, "circle", {
+    class: "wm-carte__qui-rond",
+    r: String(RAYON_AVATAR),
+  });
   const initialesMot = svg(doc, "text", {
     class: "wm-carte__qui-initiales",
     "text-anchor": "middle",
   });
   const image = svg(doc, "image", {
     class: "wm-carte__qui-image",
-    width: "26",
-    height: "26",
+    width: String(RAYON_AVATAR * 2),
+    height: String(RAYON_AVATAR * 2),
     preserveAspectRatio: "xMidYMid slice",
     "clip-path": `url(#wm-carte-avatar-${lieu.forumId})`,
   });
-  const quiNom = svg(doc, "text", { class: "wm-carte__qui-nom" }) as SVGTextElement;
-  const quiQuand = svg(doc, "text", { class: "wm-carte__qui-quand" }) as SVGTextElement;
-  bulle.append(bulleFond, pastilleAvatar, initialesMot, image, quiNom, quiQuand);
+  const quiNom = svg(doc, "text", {
+    class: "wm-carte__qui-nom",
+    "text-anchor": "middle",
+  }) as SVGTextElement;
+  const quiQuand = svg(doc, "text", {
+    class: "wm-carte__qui-quand",
+    "text-anchor": "middle",
+  }) as SVGTextElement;
+  const anneau = svg(doc, "circle", {
+    class: "wm-carte__qui-anneau",
+    r: String(RAYON_AVATAR),
+  });
+  avatar.append(pastilleAvatar, initialesMot, image, anneau);
+  bulleTexte.append(bulleFond, quiNom, quiQuand);
+  bulle.append(avatar, bulleTexte);
   groupe.appendChild(bulle);
 
   const a = lieu.ancre;
@@ -1768,33 +1806,32 @@ function poserLEtiquette(doc: Document, defs: SVGElement, lieu: Lieu): Etiquette
   let cy = ville ? (posee?.y ?? a.y) : (posee ?? a).y;
   let gauche = 0;
   let large = 0;
+  let avatarX = 0;
   const HAUT = ville ? 22 : 24;
 
   const placerLaBulle = (): void => {
-    const wNom = largeurDe(quiNom, 70);
-    const wQuand = largeurDe(quiQuand, 60);
-    const w = 4 + 26 + 7 + Math.max(wNom, wQuand) + 12;
-    //  Au-dessus d'une zone ; à gauche de l'épingle d'une ville, pour
-    //  ne pas couvrir les noms voisins.
-    const x = ville ? a.x - RAYON_EPINGLE - 8 - w : gauche + large / 2 - w / 2;
-    const y = ville ? a.y - 17 : cy - HAUT / 2 - 6 - 34;
-    bulleFond.setAttribute("x", String(x));
-    bulleFond.setAttribute("y", String(y));
-    bulleFond.setAttribute("width", String(w));
-    const ax = x + 4 + 13;
-    const ay = y + 17;
-    for (const n of [pastilleAvatar, coupeRond]) {
+    //  L'avatar se colle à droite de la pastille, un peu plus loin que
+    //  le point des nouveaux messages qui mord sur son coin.
+    const ax = avatarX;
+    const ay = cy;
+    for (const n of [pastilleAvatar, coupeRond, anneau]) {
       n.setAttribute("cx", String(ax));
       n.setAttribute("cy", String(ay));
     }
     initialesMot.setAttribute("x", String(ax));
     initialesMot.setAttribute("y", String(ay + 3.5));
-    image.setAttribute("x", String(ax - 13));
-    image.setAttribute("y", String(ay - 13));
-    quiNom.setAttribute("x", String(x + 4 + 26 + 7));
+    image.setAttribute("x", String(ax - RAYON_AVATAR));
+    image.setAttribute("y", String(ay - RAYON_AVATAR));
+
+    const w = 10 + Math.max(largeurDe(quiNom, 70), largeurDe(quiQuand, 50)) + 10;
+    const x = ax - w / 2;
+    const y = ay - RAYON_AVATAR - 6 - 34;
+    bulleFond.setAttribute("x", String(x));
+    bulleFond.setAttribute("y", String(y));
+    bulleFond.setAttribute("width", String(w));
+    for (const t of [quiNom, quiQuand]) t.setAttribute("x", String(ax));
     quiNom.setAttribute("y", String(y + 15));
-    quiQuand.setAttribute("x", String(x + 4 + 26 + 7));
-    quiQuand.setAttribute("y", String(y + 27));
+    quiQuand.setAttribute("y", String(y + 28));
   };
 
   let dernier: Parameters<Etiquette["agencer"]> | null = null;
@@ -1813,11 +1850,12 @@ function poserLEtiquette(doc: Document, defs: SVGElement, lieu: Lieu): Etiquette
     if (montre.nom) morceaux.push(wNom);
     if (montre.compte) morceaux.push(wCompte);
     if (montre.cadenas) morceaux.push(18);
+    if (montre.qui) morceaux.push(RAYON_AVATAR * 2);
     const ecarts = Math.max(0, morceaux.length - 1) * 5;
     const bordG = ville ? 9 : 3;
-    const bordD = montre.nom || montre.compte ? (ville ? 9 : 8) : 3;
+    const bordD = montre.qui ? 3 : montre.nom || montre.compte ? (ville ? 9 : 8) : 3;
     large = bordG + morceaux.reduce((s, m) => s + m, 0) + ecarts + bordD;
-    if (ville && !montre.nom && !montre.compte && !montre.cadenas) large = 0;
+    if (ville && !montre.nom && !montre.compte && !montre.cadenas && !montre.qui) large = 0;
     gauche = ville ? cx : cx - large / 2;
 
     fond.setAttribute("x", String(gauche));
@@ -1848,7 +1886,11 @@ function poserLEtiquette(doc: Document, defs: SVGElement, lieu: Lieu): Etiquette
       compteMot.setAttribute("y", String(cy + 4));
       x += wCompte + 5;
     }
-    if (montre.cadenas) cadenas.setAttribute("transform", `translate(${x + 9} ${cy})`);
+    if (montre.cadenas) {
+      cadenas.setAttribute("transform", `translate(${x + 9} ${cy})`);
+      x += 18 + 5;
+    }
+    if (montre.qui) avatarX = x + RAYON_AVATAR;
 
     const px = ville ? a.x + 9 : gauche + large - 4;
     const py = ville ? a.y - 9 : cy - HAUT / 2 + 3;
@@ -1870,7 +1912,8 @@ function poserLEtiquette(doc: Document, defs: SVGElement, lieu: Lieu): Etiquette
     qui: (c) => {
       const qui = (c?.qui ?? "").trim();
       quiNom.textContent = qui;
-      quiQuand.textContent = (c?.quand ?? "").trim();
+      const jours = joursDepuis(c?.quand, new Date());
+      quiQuand.textContent = jours === null ? "" : ilYA(jours);
       initialesMot.textContent = initiales(qui);
       if (c?.avatar !== undefined && c.avatar !== "") {
         image.setAttribute("href", c.avatar);

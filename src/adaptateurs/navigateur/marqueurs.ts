@@ -79,6 +79,10 @@
  *  sous le message de réclamation. Trouvé par la règle 52, pas par une
  *  relecture.
  *
+ *  `WM-OEUF` AJOUTÉ LE 22 DÉCEMBRE, et la règle 52 l'a réclamé avant
+ *  que j'y pense — pour la deuxième fois en quatre jours. C'est ce
+ *  qu'on attend d'un garde-fou.
+ *
  *  `WM-REPRISE` AJOUTÉ LE 18 DÉCEMBRE, dans le même mouvement que son
  *  écriture : le garde-fou 52 refuse une famille déclarée à moitié, et
  *  il a refusé celle-ci avant que je l'oublie.
@@ -88,7 +92,7 @@
  *  message du joueur. Même oubli que `WM-PANIER` le 11 décembre — un
  *  marqueur qui naît ailleurs ne se masque pas tout seul. */
 export const MARQUEUR =
-  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
 
 /** Les blocs de message de ModernBB, et rien d'autre : on ne va pas
  *  réécrire le texte de toute la page. */

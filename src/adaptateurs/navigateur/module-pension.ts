@@ -47,6 +47,7 @@ import {
   tableauDesPensionnaires,
 } from "../../navigateur/pension.ts";
 import {
+  fragmentDeLaDemande,
   fragmentDeReprendre,
   fragmentDesConfies,
   groupesAConfier,
@@ -99,6 +100,10 @@ export interface DecorDePension {
 export type ReprisesParPension = ReadonlyMap<string, ReprisePossible>;
 
 export type ReprisePossible = {
+  /** Le séjour dont on parle. Il est déjà la clé de la map, mais la
+   *  ligne du tableau reçoit la valeur seule — et elle en a besoin
+   *  depuis que le lien emporte aussi les dépôts choisis. */
+  readonly pensionId: string;
   /** L'adresse de la réponse pré-remplie, ou `null` si on ne peut pas
    *  reprendre d'ici. */
   readonly adresse: string | null;
@@ -193,11 +198,20 @@ export function ligneDuTableau(
       lien.className = "wm-pension__bouton";
       lien.href = reprise.adresse;
       lien.textContent = "Reprendre";
+      /*  L'IDENTIFIANT RESTE SUR LE LIEN (22 décembre). La section du
+          dessous réécrit cette adresse à chaque coche pour y joindre
+          les dépôts choisis : « en un seul message je puisse reprendre
+          un pokémon et en déposer un autre ». Elle a besoin de savoir
+          de quel séjour parle ce lien, et le relire depuis le
+          fragment serait lire sa propre écriture.  */
+      lien.dataset.wmPension = reprise.pensionId;
       coin.append(lien);
     }
-    coin.append(
-      el(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix),
-    );
+    const sous = el(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
+    //  CE QUE DIT CETTE LIGNE QUAND RIEN N'EST COCHÉ, pour pouvoir y
+    //  revenir quand on décoche tout.
+    sous.dataset.wmSeul = reprise.empeche ?? reprise.prix;
+    coin.append(sous);
     li.append(coin);
   }
 
@@ -466,6 +480,50 @@ export function poserLaPlancheDeDepot(
       c.bouton.classList.toggle("wm-pension__carte--choisie", pris);
       c.bouton.disabled = !pris && n >= restantes;
     }
+    joindreAuxReprises();
+  };
+
+  /*  ── LE LIEN « REPRENDRE » EMPORTE CE QUI EST COCHÉ ────────────────
+
+      « est-ce que tu peux faire en sorte qu'en un seul message je
+      puisse reprendre un pokémon et en déposer un autre si je
+      veux ? » — 22 décembre 2026.
+
+      PAS DE TROISIÈME BOUTON. On aurait pu ajouter « Reprendre et
+      déposer » à côté des deux autres ; ce serait un geste de plus à
+      apprendre pour une chose que les deux existants savent déjà
+      faire. Alors c'est le lien du séjour qui grossit : il part avec
+      la reprise seule, ou avec la reprise ET les dépôts cochés.
+
+      ET IL LE DIT. Une adresse qui change en silence ferait poster
+      autre chose que ce qu'on croyait demander — c'est exactement le
+      défaut qu'on a passé la semaine à réparer. La ligne sous le
+      bouton annonce donc ce qu'il emmène.
+
+      ON ÉCRIT DANS LE DOM DE L'AUTRE SECTION, et c'est le point
+      discutable. Les séjours sont en haut, les cartes en bas, et les
+      deux sont construits par deux fonctions qui ne se connaissent
+      pas. Passer un rappel de l'une à l'autre demanderait de les faire
+      se connaître pour de bon ; les estampilles `data-wm-pension` les
+      laissent étrangères, au prix d'un `querySelectorAll`. */
+  const joindreAuxReprises = () => {
+    const pris = [...choisis];
+    for (const lien of doc.querySelectorAll("a.wm-pension__bouton[data-wm-pension]")) {
+      const a = lien as HTMLAnchorElement;
+      const pensionId = a.dataset.wmPension;
+      if (pensionId === undefined) continue;
+      a.href = decor.adresseDeReponse +
+        fragmentDeLaDemande({ reprendre: pensionId, confier: pris });
+      const sous = a.closest(".wm-pension__reprendre")
+        ?.querySelector(".wm-pension__sous-bouton") as HTMLElement | null;
+      if (sous === null || sous === undefined) continue;
+      const seul = sous.dataset.wmSeul ?? sous.textContent ?? "";
+      sous.textContent = pris.length === 0
+        ? seul
+        : `${seul} — et dépose ${
+          pris.length === 1 ? "le Pokémon choisi" : `les ${pris.length} choisis`
+        }`;
+    }
   };
 
   partir.addEventListener("click", () => {
@@ -686,6 +744,7 @@ export function reprisesDuLecteur(
   for (const s of ma.sejours) {
     const ici = s.reprenableIci && s.accepte;
     par.set(s.pensionId, {
+      pensionId: s.pensionId,
       adresse: ici ? decor.adresseDeReponse + fragmentDeReprendre(s.pensionId) : null,
       //  LE RYTHME ET LE PLAFOND VIENNENT DE `ma_pension` : le prix
       //  dépend des jours facturés, qui s'arrêtent au plafond.

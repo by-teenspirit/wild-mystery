@@ -275,11 +275,58 @@ export function fragmentDeReprendre(pensionId: string): string {
   return `#${REPRENDRE}${pensionId}`;
 }
 
+/*  ── DEUX DEMANDES DANS UN SEUL FRAGMENT (22 décembre 2026) ─────────
+
+    « est-ce que tu peux faire en sorte qu'en un seul message je puisse
+    reprendre un pokémon et en déposer un autre si je veux ? »
+
+    Le fragment portait UNE clé, et `lire` exigeait qu'il COMMENCE par
+    elle. Il en porte maintenant autant qu'on veut, séparées par `&`,
+    comme une chaîne de requête — parce que c'est ce que c'est.
+
+    UN FRAGMENT À UNE SEULE CLÉ GARDE LA MÊME FORME, donc un lien déjà
+    ouvert dans un onglet continue de marcher. C'est la même précaution
+    qu'à l'arrivée de la virgule, le 18.
+
+    `&` ET PAS `,` : la virgule sépare déjà les identifiants à
+    l'intérieur d'une clé. Deux niveaux, deux séparateurs. */
+const ENTRE_CLES = "&";
+
 function lire(hash: string, prefixe: string): string | null {
+  for (const part of parts(hash)) {
+    if (!part.startsWith(prefixe)) continue;
+    const id = decodeURIComponent(part.slice(prefixe.length));
+    return UUID.test(id) ? id : null;
+  }
+  return null;
+}
+
+function parts(hash: string): readonly string[] {
   const brut = hash.startsWith("#") ? hash.slice(1) : hash;
-  if (!brut.startsWith(prefixe)) return null;
-  const id = decodeURIComponent(brut.slice(prefixe.length));
-  return UUID.test(id) ? id : null;
+  return brut.split(ENTRE_CLES);
+}
+
+/** Le fragment d'une demande qui reprend, qui dépose, ou les deux.
+ *
+ *  LA REPRISE EN PREMIER, comme la relève la traite : elle libère la
+ *  place que le dépôt vient prendre. L'ordre du fragment n'a aucune
+ *  portée côté serveur — c'est `executerSur` qui décide —, mais le
+ *  joueur lit son propre message, et « je reprends puis je dépose »
+ *  se lit mieux que l'inverse. */
+export function fragmentDeLaDemande(
+  d: {
+    readonly reprendre?: string | null;
+    readonly confier?: readonly string[];
+  },
+): string {
+  const cles: string[] = [];
+  if (d.reprendre !== null && d.reprendre !== undefined && d.reprendre !== "") {
+    cles.push(`${REPRENDRE}${d.reprendre}`);
+  }
+  if (d.confier !== undefined && d.confier.length > 0) {
+    cles.push(`${CONFIER}${d.confier.join(SEPARE)}`);
+  }
+  return cles.length === 0 ? "" : `#${cles.join(ENTRE_CLES)}`;
 }
 
 /** Les identifiants d'un fragment de dépôt, dans l'ordre.
@@ -291,10 +338,14 @@ function lire(hash: string, prefixe: string): string | null {
  *  du message, pour la même raison : un joueur qui en dépose deux doit
  *  obtenir celui qui se lit. */
 export function lireLesConfies(hash: string): readonly string[] {
-  const brut = decodeURIComponent(hash.replace(/^#/, ""));
-  if (!brut.startsWith(CONFIER)) return [];
+  //  LA CLÉ N'EST PLUS FORCÉMENT LA PREMIÈRE : un fragment peut porter
+  //  la reprise avant elle. On la cherche au lieu de la supposer en
+  //  tête — c'est le même changement que dans `lire`.
+  const cle = parts(hash).map((x) => decodeURIComponent(x))
+    .find((x) => x.startsWith(CONFIER));
+  if (cle === undefined) return [];
   const vus: string[] = [];
-  for (const un of brut.slice(CONFIER.length).split(SEPARE)) {
+  for (const un of cle.slice(CONFIER.length).split(SEPARE)) {
     const id = un.trim();
     if (!UUID.test(id)) continue;
     if (vus.some((x) => x.toLowerCase() === id.toLowerCase())) continue;
@@ -478,6 +529,53 @@ export function messageDesDepots(
     "",
     marqueur,
   ].join("\n");
+}
+
+/** Le message d'une demande qui reprend, qui dépose, ou les deux.
+ *
+ *  ── UN SEUL MESSAGE POUR DEUX GESTES (22 décembre 2026) ─────────────
+ *
+ *  « est-ce que tu peux faire en sorte qu'en un seul message je puisse
+ *  reprendre un pokémon et en déposer un autre si je veux ? »
+ *
+ *  LA RELÈVE SAVAIT DÉJÀ LE LIRE. Elle parcourt les actions, puis les
+ *  dépôts : un message qui porte les deux subit les deux, et dans le
+ *  bon ordre — la reprise libère la place que le dépôt vient prendre.
+ *  Mesuré le 22 décembre, pas supposé : trois essais dans
+ *  `lire-les-nouveaux-messages.test.ts`.
+ *
+ *  Ce qui manquait, c'était de quoi l'ÉCRIRE.
+ *
+ *  LES DEUX GESTES SONT INDÉPENDANTS : si la reprise est refusée, le
+ *  dépôt part quand même. Le message dit donc deux phrases, et pas une
+ *  seule qui les lierait. */
+export function messageDeLaDemande(
+  d: {
+    readonly reprise?: { readonly pensionId: string; readonly nom: string } | null;
+    readonly repris?: {
+      readonly especeId: number;
+      readonly niveau?: number;
+      readonly sexe?: Sexe | null;
+      readonly surnom?: string | null;
+    } | null;
+    readonly depots?: readonly PokemonADeposer[];
+  },
+  nomDe: (p: PokemonADeposer) => string,
+): string {
+  const morceaux: string[] = [];
+
+  if (d.reprise !== null && d.reprise !== undefined) {
+    morceaux.push(
+      messageDeReprendre(d.reprise.pensionId, d.reprise.nom, d.repris ?? null),
+    );
+  }
+  const depots = d.depots ?? [];
+  if (depots.length > 0) morceaux.push(messageDesDepots(depots, nomDe));
+
+  //  UNE LIGNE VIDE ENTRE LES DEUX, parce que Forumactif sépare les
+  //  lignes par des `<br>` et que deux demandes collées se liraient
+  //  comme une seule phrase coupée.
+  return morceaux.join("\n\n");
 }
 
 /** Ce qu'il reste de places, toutes pensions confondues.

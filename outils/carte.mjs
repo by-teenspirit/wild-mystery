@@ -1353,29 +1353,53 @@ dire(
   JSON.stringify(dessous),
 );
 
-//  « "Qui écrit" n'a pas l'air de fonctionner. » Les derniers messages
-//  du jeu d'essai datent d'avril 2024, comme ceux du forum dataient de
-//  plusieurs jours : l'option doit les montrer quand même, un par lieu
-//  qui a un dernier message.
+//  « Qui écrit » (22 décembre, « c'est incompréhensible ») : un avatar
+//  rond à côté du nom, seulement là où quelqu'un a écrit dans le mois.
+//  Le jeu d'essai n'a qu'un message récent, celui de Samaragd
+//  (« Aujourd'hui à 16:21 ») ; les autres datent d'avril 2024 et ne
+//  doivent RIEN montrer. Au survol, la bulle dit qui et quand, en court.
 await p.click('.wm-carte__option[data-wm-option="qui"]');
 await p.waitForTimeout(150);
-const qui = await p.evaluate(() => {
-  const vues = [...document.querySelectorAll(".wm-carte__qui")].filter((b) =>
-    getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width > 0
+const vus = () =>
+  p.evaluate(() =>
+    [...document.querySelectorAll(".wm-carte__lieu--nom")]
+      .filter((g) => {
+        const a = g.querySelector(".wm-carte__qui-avatar");
+        return a !== null &&
+          getComputedStyle(g.querySelector(".wm-carte__qui")).display !== "none" &&
+          a.getBoundingClientRect().width > 0;
+      })
+      .map((g) => g.dataset.wmForum)
+  );
+const avatars = await vus();
+const bulleCachee = await p.evaluate(() =>
+  getComputedStyle(
+    document.querySelector('.wm-carte__lieu--nom[data-wm-forum="14"] .wm-carte__qui-bulle'),
+  )
+    .display === "none"
+);
+await p.hover('.wm-carte__lieu--nom[data-wm-forum="14"] .wm-carte__pastille-nom');
+await p.waitForTimeout(150);
+const survol = await p.evaluate(() => {
+  const b = document.querySelector(
+    '.wm-carte__lieu--nom[data-wm-forum="14"] .wm-carte__qui-bulle',
   );
   return {
-    bulles: vues.length,
-    attendues: [...document.querySelectorAll(".wm-carte__entree-dernier")]
-      .filter((d) => d.textContent.trim() !== "").length,
-    noms: [
-      ...new Set(vues.map((b) => b.querySelector(".wm-carte__qui-nom")?.textContent.trim())),
-    ],
+    montree: getComputedStyle(b).display !== "none",
+    nom: b.querySelector(".wm-carte__qui-nom").textContent,
+    quand: b.querySelector(".wm-carte__qui-quand").textContent,
   };
 });
+await p.mouse.move(2, 2);
 dire(
-  "« QUI ÉCRIT » MONTRE LE DERNIER À AVOIR ÉCRIT DANS CHAQUE LIEU, même un vieux message",
-  qui.bulles > 0 && qui.bulles === qui.attendues && qui.noms.includes("Maître du Jeu"),
-  JSON.stringify(qui),
+  "« QUI ÉCRIT » NE MONTRE QUE LES LIEUX OÙ L'ON A ÉCRIT DANS LE MOIS — un avatar, pas une bulle",
+  JSON.stringify(avatars) === '["14"]' && bulleCachee,
+  JSON.stringify({ avatars, bulleCachee }),
+);
+dire(
+  "AU SURVOL DU LIEU, LA BULLE DIT QUI ET QUAND, EN COURT",
+  survol.montree && survol.nom === "Jake Dalziel" && survol.quand === "aujourd'hui",
+  JSON.stringify(survol),
 );
 await p.click('.wm-carte__option[data-wm-option="qui"]');
 await p.waitForTimeout(100);

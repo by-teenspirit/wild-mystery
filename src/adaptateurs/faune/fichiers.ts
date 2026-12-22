@@ -152,6 +152,55 @@ export class FauneEnFichiers implements Faune {
     private readonly racine = "",
   ) {}
 
+  // ── les lignées ────────────────────────────────────────────────────
+
+  /*  `data/evolutions.json` VA DANS L'AUTRE SENS : il dit vers quoi une
+      espèce évolue. L'éclosion a besoin de l'inverse — de quoi une
+      espèce évolue —, donc on retourne la table UNE FOIS et on la
+      garde, comme les zones.
+
+      UNE ESPÈCE PEUT AVOIR PLUSIEURS ÉVOLUTIONS (Évoli en a huit), mais
+      une espèce n'a jamais qu'UN parent : l'inversion ne perd rien. Si
+      la donnée en annonçait deux, on garderait le premier et on le
+      dirait, plutôt que de choisir en silence. */
+  private parents: Promise<ReadonlyMap<number, number>> | null = null;
+
+  private lesParents(): Promise<ReadonlyMap<number, number>> {
+    if (this.parents === null) this.parents = this.chargerLesParents();
+    return this.parents;
+  }
+
+  private async chargerLesParents(): Promise<ReadonlyMap<number, number>> {
+    const chemin = "data/evolutions.json";
+    const racine = objet(analyse(chemin, await this.lire(this.racine + chemin)));
+    exige(racine !== null, chemin, "la racine n'est pas un objet");
+    const table = objet(racine.evolutions);
+    exige(table !== null, chemin, "la clé « evolutions » n'est pas un objet");
+
+    const parents = new Map<number, number>();
+    for (const [depuis, liste] of Object.entries(table)) {
+      const de = Number(depuis);
+      exige(Number.isInteger(de) && de > 0, chemin, `clé « ${depuis} »`);
+      exige(Array.isArray(liste), chemin, `les évolutions de ${de}`);
+      for (const une of liste as unknown[]) {
+        const o = objet(une);
+        exige(o !== null, chemin, `une évolution de ${de}`);
+        const vers = Number(o.vers);
+        exige(Number.isInteger(vers) && vers > 0, chemin, `« vers » de ${de}`);
+        //  LE PREMIER PARENT GAGNE, et c'est volontaire : deux parents
+        //  pour une même espèce voudraient dire que la donnée est
+        //  abîmée, et on préfère un résultat stable à un refus qui
+        //  casserait toutes les éclosions d'un coup.
+        if (!parents.has(vers)) parents.set(vers, de);
+      }
+    }
+    return parents;
+  }
+
+  async prevolutionDe(especeId: number): Promise<number | null> {
+    return (await this.lesParents()).get(especeId) ?? null;
+  }
+
   // ── zones ──────────────────────────────────────────────────────────
 
   private lesZones(): Promise<readonly ZoneDuFichier[]> {

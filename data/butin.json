@@ -1,12 +1,13 @@
 {
- "_": "Ce qu'une fouille donne, zone par zone. Écrit par outils/butin.py, qui dit en en-tête ses quatre règles et d'où chacune vient. Les objets et leurs prix sont ceux de data/objets.json ; les taux de fossile ceux de data/fossiles.json ; le type dominant de chaque zone est MESURÉ sur ses espèces. Seule la part « objet » (25 %) est un nombre neuf.",
- "_aRelire": "Trois nombres sont des règles de jeu : la part objet (25 %), et les deux chances de fossile, qui sont marquées « arbitraires » dans fossiles.json depuis le 7 octobre. Les changer ici se fait en une ligne.",
+ "_": "Ce qu'une fouille donne, zone par zone. Écrit par outils/butin.py, qui dit en en-tête ses quatre règles et d'où chacune vient. Les objets et leurs prix sont ceux de data/objets.json ; les taux de fossile ceux de data/fossiles.json ; le type dominant de chaque zone est MESURÉ sur ses espèces. Les parts « objet » (25 %) et « oeuf » (5 %) sont les deux nombres neufs.",
+ "_aRelire": "Quatre nombres sont des règles de jeu : la part objet (25 %), la part oeuf (5 %, soit un oeuf toutes les vingt fouilles), et les deux chances de fossile, marquées « arbitraires » dans fossiles.json depuis le 7 octobre. Les changer ici se fait en une ligne.",
  "fouille": {
   "bredouille": 20.0,
   "fossileEntier": 0.2,
   "morceauDeFossile": 10.0,
   "objet": 25.0,
-  "pokedollars": 44.8
+  "oeuf": 5.0,
+  "pokedollars": 39.8
  },
  "pokedollarsParPalier": {
   "1": [

@@ -99,6 +99,23 @@ SORTIE = RACINE / "data" / "butin.json"
 PART_BREDOUILLE = 20.0
 PART_OBJET = 25.0
 
+#  ── LA PART DE L'ŒUF, 5 % (22 décembre 2026) ─────────────────────────
+#
+#  « Il faudrait que tu me redonnes les taux de fouille aussi pour tomber
+#  par trop souvent mais assez quand même sur un oeuf. » Choisi le
+#  18 décembre : « 5 % — un œuf toutes les 20 fouilles ».
+#
+#  ELLE ÉTAIT À ZÉRO JUSQU'ICI, et volontairement : rien ne savait poser
+#  un œuf avant la migration 0132, donc en mettre en circulation aurait
+#  produit des fouilles qui annoncent un objet que la base n'enregistre
+#  pas. La part arrive le jour où la clôture sait quoi en faire.
+#
+#  ELLE SE PRÉLÈVE SUR LES POKÉDOLLARS, qui sont le reste. Les quatre
+#  autres parts sont des règles de jeu ou viennent d'un autre fichier ;
+#  les toucher pour faire de la place serait changer deux choses en
+#  croyant n'en changer qu'une.
+PART_OEUF = 5.0
+
 #  Règle 2 : ce que chaque palier ouvre, par slug du catalogue. Un palier
 #  hérite des précédents.
 PAR_PALIER = {
@@ -202,7 +219,9 @@ def construire() -> dict:
 
     entier = fossiles["chanceDEntier"] * 100
     morceau = fossiles["chanceDeMorceau"] * 100
-    pokedollars = round(100 - PART_BREDOUILLE - PART_OBJET - entier - morceau, 4)
+    pokedollars = round(
+        100 - PART_BREDOUILLE - PART_OBJET - PART_OEUF - entier - morceau, 4
+    )
     if pokedollars <= 0:
         raise SystemExit("REFUS : les parts dépassent 100 — il ne reste rien aux Pokédollars")
 
@@ -212,18 +231,21 @@ def construire() -> dict:
             "en en-tête ses quatre règles et d'où chacune vient. Les objets et leurs prix "
             "sont ceux de data/objets.json ; les taux de fossile ceux de "
             "data/fossiles.json ; le type dominant de chaque zone est MESURÉ sur ses "
-            "espèces. Seule la part « objet » (25 %) est un nombre neuf."
+            "espèces. Les parts « objet » (25 %) et « oeuf » (5 %) sont les deux "
+            "nombres neufs."
         ),
         "_aRelire": (
-            "Trois nombres sont des règles de jeu : la part objet (25 %), et les deux "
-            "chances de fossile, qui sont marquées « arbitraires » dans fossiles.json "
-            "depuis le 7 octobre. Les changer ici se fait en une ligne."
+            "Quatre nombres sont des règles de jeu : la part objet (25 %), la part "
+            "oeuf (5 %, soit un oeuf toutes les vingt fouilles), et les deux chances de "
+            "fossile, marquées « arbitraires » dans fossiles.json depuis le 7 octobre. "
+            "Les changer ici se fait en une ligne."
         ),
         "fouille": {
             "bredouille": PART_BREDOUILLE,
             "fossileEntier": round(entier, 4),
             "morceauDeFossile": round(morceau, 4),
             "objet": PART_OBJET,
+            "oeuf": PART_OEUF,
             "pokedollars": pokedollars,
         },
         #  Les Pokédollars ne dépendent pas de la zone mais du palier, et
@@ -296,6 +318,7 @@ def main() -> int:
     f = d["fouille"]
     print(
         f"{SORTIE.name} : bredouille {f['bredouille']} % · objet {f['objet']} % · "
+        f"oeuf {f['oeuf']} % · "
         f"fossile {f['fossileEntier']} % · morceau {f['morceauDeFossile']} % · "
         f"pokédollars {f['pokedollars']} %"
     )

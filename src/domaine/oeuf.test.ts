@@ -10,7 +10,10 @@ import { assert, assertEquals, assertThrows } from "@std/assert";
 import {
   DELAI_ENTRE_DEUX_ECLOSIONS,
   eclore,
+  especeQuiSort,
   joursAvantLaProchaine,
+  lireLaDemandeDEclosion,
+  marqueurDEclosion,
   natureDePokemonDepuis,
   NATURES_DE_POKEMON,
   OeufInvalide,
@@ -18,6 +21,7 @@ import {
   remonterAuStade1,
   tirerLaNature,
 } from "./oeuf.ts";
+import type { EntreeDeTable } from "./rencontre.ts";
 import type { TraitsDEspece } from "./rencontre.ts";
 
 //  Bulbizarre → Herbizarre → Florizarre, et Évoli qui n'évolue de rien.
@@ -226,4 +230,151 @@ Deno.test("UNE NATURE VENUE DE LA BASE SE RELIT, OU SE REFUSE", () => {
   assertEquals(natureDePokemonDepuis(""), null);
   assertEquals(natureDePokemonDepuis(null), null);
   assertEquals(natureDePokemonDepuis(42), null);
+});
+
+// ════════════════════════════════════════════════════════════════════
+//  L'ESPÈCE QUI SORT, TIRÉE DANS LA ZONE — 22 décembre 2026
+// ════════════════════════════════════════════════════════════════════
+
+//  Une table de palier 3 : trois dernières évolutions, dont chacune
+//  remonte à un stade 1 différent. C'est le cas que la règle vise —
+//  « on fera éclore son stade 1 d'évolution et pas sa dernière
+//  évolution ».
+const TABLE_P3: readonly EntreeDeTable[] = [
+  { especeId: 3, niveauMin: 50, niveauMax: 55, rarete: "commun", pourcentage: 40 },
+  { especeId: 6, niveauMin: 50, niveauMax: 55, rarete: "commun", pourcentage: 40 },
+  { especeId: 9, niveauMin: 50, niveauMax: 55, rarete: "rare", pourcentage: 20 },
+];
+//  3←2←1, 6←5←4, 9←8←7 : les trois lignées de départ. Les deux
+//  premières sont déjà déclarées en tête de ce fichier ; on les
+//  complète plutôt que d'en poser un second jeu, qui divergerait.
+const PARENTS_P3: Record<number, number> = { ...PARENTS, 9: 8, 8: 7 };
+const parentDeP3 = (id: number): number | null => PARENTS_P3[id] ?? null;
+
+Deno.test("L'ŒUF D'UNE ZONE DE PALIER 3 REND UN STADE 1", () => {
+  /*  ON TIRE BEAUCOUP, parce qu'un seul tirage ne dirait pas si la
+      remontée marche pour les trois lignées ou seulement celle qu'on
+      est tombé dessus.  */
+  const sorties = new Set<number>();
+  for (let i = 1; i <= 300; i += 1) {
+    sorties.add(especeQuiSort(`oeuf-${i}`, TABLE_P3, parentDeP3));
+  }
+  //  Les trois départs, et RIEN D'AUTRE : jamais un 3, un 6 ni un 9.
+  assertEquals([...sorties].sort((a, b) => a - b), [1, 4, 7]);
+});
+
+Deno.test("LE MÊME ŒUF REND TOUJOURS LA MÊME ESPÈCE", () => {
+  //  L'éclosion peut être rejouée — une relève qui repasse, un
+  //  déploiement au milieu. Deux espèces pour un œuf, ce serait deux
+  //  Pokémon ou un refus incompréhensible.
+  const a = especeQuiSort("3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42", TABLE_P3, parentDeP3);
+  const b = especeQuiSort("3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42", TABLE_P3, parentDeP3);
+  assertEquals(a, b);
+});
+
+Deno.test("L'ESPÈCE NE DÉPEND PAS DES AUTRES TIRAGES DE L'ŒUF", () => {
+  /*  LA GRAINE EST SUFFIXÉE `:espece`, à part des quatre nombres que
+      `eclore` tire sur `oeuf:<id>`. Si elles partageaient la suite,
+      insérer un tirage changerait le sexe d'œufs déjà posés.
+
+      On le mesure en vérifiant que les deux ne bougent pas ensemble :
+      deux œufs qui sortent la même espèce n'ont pas forcément le même
+      sexe, et réciproquement.  */
+  const paires = new Set<string>();
+  for (let i = 1; i <= 120; i += 1) {
+    const id = `graine-${i}`;
+    const espece = especeQuiSort(id, TABLE_P3, parentDeP3);
+    //  QUATRE HUITIÈMES, pas 50 : `tirerLeSexe` lit un huitième, et
+    //  tout ce qui sort de 0..8 rend « inconnu ». Ma première version
+    //  écrivait 50 et mesurait donc trois fois « inconnu » — l'essai
+    //  passait à côté de ce qu'il croyait vérifier.
+    const ne = eclore(id, espece, { tauxDeGenre: 4, talents: [65, 94] });
+    paires.add(`${espece}/${ne.sexe}`);
+  }
+  //  Trois espèces × deux sexes : si les deux suites étaient liées, on
+  //  ne verrait pas les six combinaisons.
+  assertEquals(paires.size, 6, [...paires].sort().join(" "));
+});
+
+Deno.test("UNE TABLE VIDE OU UN IDENTIFIANT VIDE SONT REFUSÉS", () => {
+  //  Mieux vaut un refus bruyant qu'un Pokémon tiré d'une zone qu'on
+  //  n'a pas su lire.
+  assertThrows(() => especeQuiSort("", TABLE_P3, parentDeP3), OeufInvalide);
+  assertThrows(() => especeQuiSort("x", [], parentDeP3), OeufInvalide);
+});
+
+Deno.test("UN STADE 1 DE PALIER 1 SORT TEL QUEL", () => {
+  /*  Mesuré le 18 décembre : le palier 1 ne contient que des espèces de
+      stade 1, à deux exceptions près. La remontée y est donc sans
+      effet — c'est pour ça que la règle n'a pas besoin de lire le
+      palier.  */
+  const table: readonly EntreeDeTable[] = [
+    { especeId: 1, niveauMin: 2, niveauMax: 5, rarete: "commun", pourcentage: 100 },
+  ];
+  assertEquals(especeQuiSort("peu-importe", table, parentDeP3), 1);
+});
+
+Deno.test("LE MARQUEUR D'ÉCLOSION S'ÉCRIT ET SE RELIT", () => {
+  const id = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+  const m = marqueurDEclosion(id);
+  assertEquals(m, `[[WM-OEUF:${id}]]`);
+  assertEquals(lireLaDemandeDEclosion(`Je voudrais le faire éclore.\n\n${m}`), id);
+});
+
+Deno.test("IL SE LIT EN MAJUSCULES, ET IL S'ÉCRIT EN MINUSCULES", () => {
+  /*  Forumactif ne change pas la casse du texte, mais un joueur qui
+      recopie un marqueur à la main, ou un éditeur qui met en forme,
+      peut la changer. On accepte à la lecture ce qu'on n'écrit pas.  */
+  const bas = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+  assertEquals(lireLaDemandeDEclosion(`[[WM-OEUF:${bas.toUpperCase()}]]`), bas);
+  assertEquals(marqueurDEclosion(bas.toUpperCase()), `[[WM-OEUF:${bas}]]`);
+});
+
+Deno.test("UN MARQUEUR ABÎMÉ NE DEMANDE RIEN", () => {
+  /*  Mieux vaut ne rien lire qu'un identifiant tronqué : faire éclore
+      le mauvais œuf ne se répare pas.  */
+  assertEquals(lireLaDemandeDEclosion("[[WM-OEUF:pas-un-uuid]]"), null);
+  assertEquals(lireLaDemandeDEclosion("[[WM-OEUF:]]"), null);
+  assertEquals(lireLaDemandeDEclosion("rien du tout"), null);
+  //  UN IDENTIFIANT TROP COURT est refusé à l'écriture aussi, plutôt
+  //  que posté dans le sujet du gérant.
+  assertThrows(() => marqueurDEclosion("trop-court"), OeufInvalide);
+});
+
+Deno.test("UN SEUL ŒUF PAR MESSAGE, LE PREMIER", () => {
+  /*  La règle des sept jours n'en autorise qu'un par semaine : lire une
+      liste ferait écrire une demande dont tout serait refusé sauf le
+      premier élément, sans que personne ne comprenne pourquoi.  */
+  const a = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+  const b = "8c71f0d2-6e3a-4b91-9d47-2f8a0c6b1e35";
+  assertEquals(
+    lireLaDemandeDEclosion(`[[WM-OEUF:${a}]]\n[[WM-OEUF:${b}]]`),
+    a,
+  );
+});
+
+Deno.test("UNE LIGNÉE INCOMPLÈTE FAIT REFUSER, PAS NAÎTRE", () => {
+  /*  Mesuré le 22 décembre sur la vraie donnée : Rosabyss (368) est
+      dans l'Océan Mystérieux à 5,7 %, et sa lignée manque — Coquiperl
+      a deux branches, la donnée n'en porte qu'une. Sans ce refus, un
+      œuf de cette zone ferait naître un stade 2 au niveau 1.
+
+      L'ŒUF RESTE POSÉ : un refus se répare, un Pokémon mal né non.  */
+  const table: readonly EntreeDeTable[] = [
+    { especeId: 368, niveauMin: 40, niveauMax: 50, rarete: "commun", pourcentage: 100 },
+  ];
+  assertThrows(
+    () => especeQuiSort("un-oeuf", table, () => null, () => 2),
+    OeufInvalide,
+    "de stade 2",
+  );
+});
+
+Deno.test("SANS LE STADE, ON NE REFUSE RIEN", () => {
+  //  L'argument est facultatif : les essais et les décors qui n'ont pas
+  //  les fiches d'espèces ne doivent pas se mettre à refuser.
+  const table: readonly EntreeDeTable[] = [
+    { especeId: 368, niveauMin: 40, niveauMax: 50, rarete: "commun", pourcentage: 100 },
+  ];
+  assertEquals(especeQuiSort("un-oeuf", table, () => null), 368);
 });

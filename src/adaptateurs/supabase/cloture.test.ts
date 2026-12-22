@@ -171,6 +171,7 @@ Deno.test("appliquer · envoie la charge attendue par appliquer_cloture", async 
         xpParPokemon: [],
         especesCroisees: [],
         pokedollars: 0,
+        oeufs: [],
       },
     }],
   });

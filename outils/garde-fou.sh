@@ -2656,6 +2656,46 @@ if ! python3 outils/garde-marqueurs.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 54. Tout ce qu'un œuf peut sortir remonte à un stade 1"
+#
+#  « on fera éclore son stade 1 d'évolution et pas sa dernière
+#  évolution » — 18 décembre 2026.
+#
+#  `remonterAuStade1` suit `data/evolutions.json` de proche en proche.
+#  Un maillon manquant l'arrête AU MILIEU, et elle rend une espèce
+#  valide — simplement pas la bonne. Rien ne crie : la base
+#  l'enregistre, et c'est la joueuse qui trouve un Pokémon de stade 2
+#  au niveau 1 dans sa boîte.
+#
+#  Un trou est connu et toléré par son nom : Rosabyss, dans l'Océan
+#  Mystérieux. Le script crie si un autre apparaît, ET si celui-là est
+#  réparé sans que la tolérance soit retirée.
+if ! python3 outils/lignees-des-oeufs.py; then
+  fautes=$((fautes + 1))
+fi
+
+echo "── 53. La branche dit elle-même quels fichiers elle contient"
+#
+#  `outils/comparer-socle.sh` compare l'arbre local à `socle-v2` en
+#  partant des fichiers QU'IL A. Il voit donc ce qu'on a changé et ce
+#  qu'on n'a jamais livré — mais pas CE QUI EXISTE EN LIGNE ET PAS CHEZ
+#  NOUS.
+#
+#  Le 22 décembre, trois tours perdus là-dessus : l'autre conversation
+#  avait ajouté `src/navigateur/carte-reglages.ts`, la comparaison
+#  s'est tue, et c'est le type-check qui a fini par parler. C'est le
+#  trou des sept fichiers du 17 décembre pris par l'autre face — là on
+#  livrait du vide, ici on travaillait sur un arbre amputé.
+#
+#  L'API de GitHub n'est pas joignable depuis le conteneur (403), donc
+#  la branche porte sa propre liste et la comparaison la télécharge
+#  comme n'importe quel fichier. UNE LISTE QUI DORT SERAIT PIRE QUE
+#  PAS DE LISTE : elle dirait « rien ne manque » en se taisant sur le
+#  neuf. C'est pour ça qu'elle est vérifiée ici, à chaque passage.
+if ! python3 outils/manifeste.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."
