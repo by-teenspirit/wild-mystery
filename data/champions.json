@@ -40,7 +40,8 @@
   "feu": {
    "nomDuPoste": "Arène de la Station Service",
    "image": "https://images4.imgbox.com/8a/4e/4fP2mu5C_o.png",
-   "statut": "libre",
+   "statut": "reserve",
+   "reservePar": "Scarounine",
    "age": "Entre 35 et 60 ans.",
    "traits": "Passionné, impulsif, extraverti, audacieux, compétitif.",
    "affinites": "Colosseum de Titanite et Colosseum de Targare.",
