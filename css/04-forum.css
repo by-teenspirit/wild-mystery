@@ -235,6 +235,14 @@
 #modernbb .pagination > a,
 #modernbb .pagination > a:hover {
   display: inline;
+  /*  NI MARGE NI FLOTTEMENT : la feuille de Forumactif pose
+      `float: right; margin-top: 5px` sur ce lien, et la hauteur
+      plancher des pastilles collait son texte en haut d'une boîte de
+      32. La phrase tombait sous l'axe des numéros, relevé sur
+      /t1020-test le 22 décembre. */
+  float: none;
+  min-height: 0;
+  margin: 0;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -1831,10 +1839,9 @@
     haut, et une liste qui se lit de haut en bas ne l'est pas. */
 #modernbb .wm-raccourcis__liste a {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  gap: var(--wm-espace-2, 2px);
+  gap: var(--wm-espace-10, 10px);
   padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
   border-radius: var(--wm-rayon-md, 8px);
   color: var(--wm-encre, #2e2018);
@@ -1846,6 +1853,34 @@
   background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-accent-fort, #1f5470);
   text-decoration: none;
+}
+
+/*  L'icône à gauche, le nom et son aide empilés à droite. */
+#modernbb .wm-raccourcis__textes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+}
+
+/*  LES ICÔNES SONT AU TRAIT, en terre : la couleur vive de la page,
+    celle du bouton « Poster un nouveau sujet ». Une case vide garde la
+    même largeur quand une adresse n'a pas d'icône. */
+#modernbb .wm-raccourcis__icone {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--wm-accent-terre, #8b4725);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+#modernbb .wm-raccourcis__bouton .wm-raccourcis__icone {
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
 }
 
 #modernbb .wm-raccourcis__nom {

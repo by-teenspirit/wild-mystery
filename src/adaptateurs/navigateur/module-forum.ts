@@ -1,5 +1,10 @@
 import { FIL_D_ARIANE } from "./catalogue.ts";
-import { aideDuRaccourci, NOM_DU_BOUTON } from "../../navigateur/raccourcis.ts";
+import {
+  aideDuRaccourci,
+  ICONE_DU_BOUTON,
+  iconeDuRaccourci,
+  NOM_DU_BOUTON,
+} from "../../navigateur/raccourcis.ts";
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 // ════════════════════════════════════════════════════════════════════
@@ -200,6 +205,24 @@ export function refaireLeFilDAriane(doc: Document): number {
   return poses;
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+
+/** Une icône au trait, décorative : le nom du lien dit déjà tout, un
+ *  lecteur d'écran n'a pas à l'entendre deux fois. */
+function icone(doc: Document, traces: readonly string[]): SVGSVGElement {
+  const svg = doc.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("class", `${CLASSE_MENU}__icone`);
+  for (const d of traces) {
+    const trace = doc.createElementNS(SVG, "path");
+    trace.setAttribute("d", d);
+    svg.appendChild(trace);
+  }
+  return svg;
+}
+
 /** Le menu posé à la place de la barre des raccourcis. Exportée parce
  *  que le harnais la cherche, et qu'il doit chercher LA valeur du code. */
 export const CLASSE_MENU = "wm-raccourcis";
@@ -233,22 +256,31 @@ export function replierLesRaccourcis(doc: Document): boolean {
   menu.className = CLASSE_MENU;
   const bouton = doc.createElement("summary");
   bouton.className = `${CLASSE_MENU}__bouton`;
-  bouton.textContent = NOM_DU_BOUTON;
+  bouton.append(icone(doc, ICONE_DU_BOUTON), NOM_DU_BOUTON);
   const liste = doc.createElement("div");
   liste.className = `${CLASSE_MENU}__liste`;
 
   for (const lien of liens) {
+    const adresse = lien.getAttribute("href") ?? "";
+    const textes = doc.createElement("span");
+    textes.className = `${CLASSE_MENU}__textes`;
     const nom = doc.createElement("span");
     nom.className = `${CLASSE_MENU}__nom`;
     nom.textContent = lien.textContent?.trim() ?? "";
-    lien.replaceChildren(nom);
-    const aide = aideDuRaccourci(lien.getAttribute("href") ?? "");
+    textes.appendChild(nom);
+    const aide = aideDuRaccourci(adresse);
     if (aide !== null) {
       const ligne = doc.createElement("span");
       ligne.className = `${CLASSE_MENU}__aide`;
       ligne.textContent = aide;
-      lien.appendChild(ligne);
+      textes.appendChild(ligne);
     }
+    //  SANS ICÔNE CONNUE, une case vide de même largeur : les noms
+    //  restent alignés d'un lien à l'autre.
+    const traces = iconeDuRaccourci(adresse);
+    const dessin = traces === null ? doc.createElement("span") : icone(doc, traces);
+    if (traces === null) dessin.setAttribute("class", `${CLASSE_MENU}__icone`);
+    lien.replaceChildren(dessin, textes);
     liste.appendChild(lien);
   }
 

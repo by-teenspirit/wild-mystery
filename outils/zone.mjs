@@ -1338,6 +1338,14 @@ const menuOuvert = await p1.evaluate(() => {
   const liens = [...liste.querySelectorAll("a")];
   return {
     listeVisible: r(liste).height > 0,
+    //  LES ICÔNES : une par lien, et l'éclair du bouton, toutes cachées
+    //  aux lecteurs d'écran.
+    icones: liens.map((a) => {
+      const s = a.querySelector("svg.wm-raccourcis__icone");
+      return s !== null && s.getAttribute("aria-hidden") === "true" &&
+        s.querySelectorAll("path").length > 0 && Math.round(r(s).width) === 18;
+    }),
+    iconeDuBouton: bouton.querySelector("svg.wm-raccourcis__icone[aria-hidden='true']") !== null,
     liens: liens.map((a) => ({
       href: a.getAttribute("href"),
       nom: a.querySelector(".wm-raccourcis__nom")?.textContent ?? null,
@@ -1353,6 +1361,11 @@ dire(
   menuOuvert.listeVisible && menuOuvert.liens.length === 4 &&
     menuOuvert.liens.every((l) => /^\/search\?search_id=\w+$/.test(l.href) && l.nom && l.aide),
   JSON.stringify(menuOuvert.liens),
+);
+dire(
+  "CHAQUE RACCOURCI A SON ICÔNE, ET LE BOUTON LA SIENNE",
+  menuOuvert.icones.length === 4 && menuOuvert.icones.every(Boolean) && menuOuvert.iconeDuBouton,
+  JSON.stringify({ icones: menuOuvert.icones, bouton: menuOuvert.iconeDuBouton }),
 );
 dire(
   "la liste se déplie SOUS le bouton, calée sur son bord droit, par-dessus la page",

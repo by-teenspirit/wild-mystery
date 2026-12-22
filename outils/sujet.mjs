@@ -4222,6 +4222,12 @@ dire(
 //  22 décembre, sur /t1036p25- : les deux `<strong>` de la phrase
 //  prenaient la pastille pleine de la page courante, et débordaient
 //  de la pilule du lien qui les porte.
+//  LA FEUILLE DE FORUMACTIF POUSSE LA PHRASE, et le harnais ne la
+//  charge pas. On pose sa règle, relevée sur /t1020-test le 22
+//  décembre, le temps de mesurer.
+const feuilleFA = await cinqPages.addStyleTag({
+  content: ".pagination > a { float: right; font-size: 1.3rem; margin-top: 5px; }",
+});
 const phrase = await cinqPages.evaluate(() => {
   const bloc = document.querySelector(".topic-actions .pagination");
   const ouvreur = bloc?.querySelector(":scope > a");
@@ -4257,7 +4263,19 @@ const phrase = await cinqPages.evaluate(() => {
   const fleche = bloc.querySelector(".pag-img");
   const avant = fleche == null ? null : getComputedStyle(fleche, "::before");
   const image = fleche?.querySelector("img");
+  //  LA PHRASE SUR L'AXE DES NUMÉROS : le milieu du mot « Page »
+  //  contre le milieu de la pastille de la page courante.
+  let axe = null;
+  if (mot !== undefined && courante != null) {
+    const p = document.createRange();
+    p.selectNodeContents(mot);
+    const m = p.getBoundingClientRect();
+    axe = Math.round(
+      Math.abs((m.top + m.height / 2) - (r(courante).top + r(courante).height / 2)),
+    );
+  }
   return {
+    axe,
     fleche: avant === null ? null : {
       dessinee: avant.content !== "none" && avant.borderRightWidth === "2px",
       couleurDuLien: avant.borderRightColor === getComputedStyle(fleche).color,
@@ -4281,6 +4299,12 @@ dire(
     phrase.fondsDesChiffres.every((f) => f === "rgba(0, 0, 0, 0)") &&
     phrase.chiffresDansLeLien && phrase.fondDuLien === "rgba(0, 0, 0, 0)",
   JSON.stringify(phrase),
+);
+await feuilleFA.evaluate((e) => e.remove());
+dire(
+  "« Page 5 sur 5 » est sur l'axe des numéros, même sous la feuille de Forumactif",
+  phrase !== null && phrase.axe !== null && phrase.axe <= 1,
+  String(phrase?.axe),
 );
 dire(
   "les mots restent séparés : « Page 5 sur 5 », pas « Page5sur5 »",
