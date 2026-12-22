@@ -19,6 +19,7 @@ import {
   rubriquesEnAttente,
   sectionsDuBilan,
 } from "./bilan.ts";
+import { composerLesAdresses } from "./vignette-objet.ts";
 
 const RACINE = "https://exemple.test/wm/";
 
@@ -464,4 +465,35 @@ Deno.test("   un objet sans image n'en invente pas une", () => {
   //  rubrique en texte le nommait juste en dessous. Cette rubrique
   //  n'existe plus, donc le retirer le ferait disparaître du bilan.
   assertStringIncludes(lu(texte), "Pomme Sucrée × 1");
+});
+
+// ── les images des fossiles ─────────────────────────────────────────
+
+Deno.test("LE MORCEAU DE FOSSILE A SON IMAGE quand on passe le composeur", () => {
+  //  22 décembre : « normalement on a 3 images pour les morceaux de
+  //  fossiles ». Elles sont dans le dépôt, mais la carte des vignettes
+  //  (PokéAPI) ne les connaît pas. Le composeur, si.
+  const adresse = composerLesAdresses(
+    null,
+    [{ id: 991008, morceauId: 991108, clef: "plaque" }],
+    "https://exemple.test/wm/",
+  );
+  const l = ligne({
+    ajoutes: [{ objet: "Morceau de Fossile Plaque", quantite: 1, objetId: 991108 }],
+  });
+  const trouve = sectionsDuBilan(l, adresse).find((s) => s.titre === "TROUVÉ");
+  assertEquals(
+    trouve?.objets?.[0].adresse,
+    "https://exemple.test/wm/img/fossiles/plaque/centre-1.png",
+  );
+});
+
+Deno.test("avec la seule carte des vignettes, le morceau reste sans image, comme avant", () => {
+  //  L'ancien appel continue de marcher : un appelant qui ne passe que
+  //  la carte n'a pas changé de comportement.
+  const l = ligne({
+    ajoutes: [{ objet: "Morceau de Fossile Plaque", quantite: 1, objetId: 991108 }],
+  });
+  const trouve = sectionsDuBilan(l, null).find((s) => s.titre === "TROUVÉ");
+  assertEquals(trouve?.objets?.[0].adresse, null);
 });

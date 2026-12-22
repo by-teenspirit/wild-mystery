@@ -186,7 +186,9 @@ export function adresseDesPokedollars(racineDuDepot: string | null): string | nu
 
 export function composerLesAdresses(
   carte: CarteDesVignettes | null,
-  fossiles: readonly Fossile[] | null,
+  //  LES TROIS CHAMPS DONT ON SE SERT, et pas plus : le navigateur lit
+  //  `data/fossiles.json` dans sa propre forme, qui les porte aussi.
+  fossiles: readonly Pick<Fossile, "id" | "morceauId" | "clef">[] | null,
   racineDuDepot: string | null,
 ): AdresseDUnObjet {
   //  DEUX TABLES PLATES, CONSTRUITES UNE FOIS. Le composeur est appelé

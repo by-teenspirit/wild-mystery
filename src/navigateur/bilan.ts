@@ -62,9 +62,12 @@ export function evenementDepuis(type: unknown, charge: unknown): Evenement | nul
     case "capture": {
       const especeId = entierPositif(c.especeId);
       const niveau = entierPositif(c.niveau);
-      return especeId === null || niveau === null
-        ? null
-        : { type: "capture", especeId, niveau };
+      if (especeId === null || niveau === null) return null;
+      //  LE SEXE EST DANS LA CHARGE DEPUIS LA 0086, et cette lecture
+      //  l'écartait : le bilan ne pouvait pas l'écrire sous la capture.
+      //  Seules les deux valeurs connues passent ; une autre est tue.
+      const sexe = c.sexe === "m" || c.sexe === "f" ? c.sexe : undefined;
+      return { type: "capture", especeId, niveau, ...(sexe === undefined ? {} : { sexe }) };
     }
     case "xp": {
       const pokemonId = texte(c.pokemonId);
@@ -183,6 +186,9 @@ export function ligneEnAttente(
       nom: nomme(c.especeId, noms.especes),
       especeId: c.especeId,
       niveau: c.niveau,
+      //  LE SEXE TRAVERSE quand le registre le porte : le bilan en
+      //  écran de fin de combat l'écrit sous la capture.
+      ...(c.sexe === undefined ? {} : { sexe: c.sexe }),
     })),
     croisees: e.especesCroisees.map((id) => ({
       nom: nomme(id, noms.especes),

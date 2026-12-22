@@ -412,3 +412,35 @@ Deno.test("les deux états disent que rien ne part sans le joueur", () => {
     );
   }
 });
+
+Deno.test("LE SEXE D'UNE CAPTURE TRAVERSE, de la charge jusqu'à la colonne", () => {
+  //  22 décembre : le bilan en écran de fin de combat écrit « niv. 12 ·
+  //  ♀ » sous la capture. La charge le porte depuis la 0086 ; c'est
+  //  cette lecture qui l'écartait.
+  assertEquals(evenementDepuis("capture", { especeId: 749, niveau: 12, sexe: "f" }), {
+    type: "capture",
+    especeId: 749,
+    niveau: 12,
+    sexe: "f",
+  });
+  //  Une valeur inconnue est tue, et la capture reste.
+  assertEquals(evenementDepuis("capture", { especeId: 749, niveau: 12, sexe: "x" }), {
+    type: "capture",
+    especeId: 749,
+    niveau: 12,
+  });
+
+  const lignes = lignesDepuis([
+    brut(ANNA, 1, "capture", { especeId: 749, niveau: 12, sexe: "m" }),
+    brut(ANNA, 2, "capture", { especeId: 132, niveau: 30 }),
+  ]).map((l) => l.ligne);
+  const l = ligneEnAttente("Anna", lignes, {
+    especes: new Map([[749, "Tiboudet"], [132, "Métamorph"]]),
+    objets: new Map(),
+    pokemon: new Map(),
+  });
+  assertEquals(l.captures, [
+    { nom: "Tiboudet", especeId: 749, niveau: 12, sexe: "m" },
+    { nom: "Métamorph", especeId: 132, niveau: 30 },
+  ]);
+});

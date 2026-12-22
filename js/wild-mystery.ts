@@ -443,6 +443,20 @@ async function poserLaBarre(): Promise<void> {
     résultat — un refus vaut réponse, et on ne redemande pas. */
 let vignettesEnCours: Promise<CarteDesVignettes | null> | null = null;
 
+/** La liste des fossiles, lue une fois par page.
+ *
+ *  Le bilan du sujet s'en sert pour les images des morceaux. Un échec
+ *  rend une liste vide, et les morceaux s'affichent sans image, comme
+ *  avant : rien ne casse. */
+let fossilesEnCours: Promise<ReturnType<typeof lireLesFossiles>> | null = null;
+function listeDesFossiles(): Promise<ReturnType<typeof lireLesFossiles>> {
+  fossilesEnCours ??= fetch(`${RACINE}fossiles.json`, { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)
+    .then((brut) => lireLesFossiles(brut));
+  return fossilesEnCours;
+}
+
 function carteDesVignettes(): Promise<CarteDesVignettes | null> {
   vignettesEnCours ??= fetch(`${RACINE}vignettes-objets.json`, { credentials: "omit" })
     .then((r) => (r.ok ? r.json() : null))
@@ -731,6 +745,9 @@ async function poserLeModule(): Promise<void> {
   //  Le brouillon, s'il y en a un. **Absent est fréquent et normal** : un
   //  visiteur déconnecté, un sujet verrouillé. Le module s'affiche quand
   //  même — il se lit —, simplement sans bouton de clôture.
+  let sujetEnCours: ReturnType<typeof monSujet> | null = null;
+  const sujetUneFois = (id: number) => (sujetEnCours ??= monSujet(id, config));
+
   await poserLeBilan({
     doc: document,
     registre: new RegistreDistant(config),
@@ -741,11 +758,23 @@ async function poserLeModule(): Promise<void> {
     //  les chercher au même endroit. Deux décors séparés finissent par
     //  ne plus pointer pareil — c'est ce qui est arrivé aux sprites
     //  entre le message posté et le panneau.
-    decor: { depot: DEPOT, vignettes: await carteDesVignettes() },
+    decor: {
+      depot: DEPOT,
+      vignettes: await carteDesVignettes(),
+      //  LES IMAGES DES FOSSILES ET DE LEURS MORCEAUX, qui ne sont pas
+      //  dans la carte des vignettes. Sans elles, un morceau trouvé
+      //  restait une carte sans image (22 décembre).
+      fossiles: (await listeDesFossiles()).fossiles,
+    },
     //  LES NOMS DU SUJET ENTIER, depuis la 0104. Même défaut que le
     //  récapitulatif, et même source : sans ça, page 25, les joueurs
     //  des pages précédentes disparaissent du bilan.
-    pseudosDuSujet: async (id) => (await monSujet(id, config))?.pseudos ?? [],
+    pseudosDuSujet: async (id) => (await sujetUneFois(id))?.pseudos ?? [],
+    //  L'ÉQUIPE, POUR LES JAUGES DE L'ÉCRAN DE FIN DE COMBAT. Le même
+    //  appel que les pseudos : `mon_sujet` rend les deux, et on ne le
+    //  fait qu'une fois.
+    moi: pseudoDuCompte(),
+    equipeDuSujet: async (id) => (await sujetUneFois(id))?.equipe ?? null,
   });
 }
 

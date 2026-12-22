@@ -2737,15 +2737,14 @@ html:has(body.wm-sombre) {
 #modernbb .wm-bilan {
   margin: 0 0 var(--wm-espace-18, 18px);
   padding: var(--wm-espace-18, 18px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-nuit, #3a2a22);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
 }
 
 #modernbb .wm-bilan__titre {
-  margin: 0 0 var(--wm-espace-16, 16px);
-  color: var(--wm-texte-doux, #6e5749);
+  margin: 0 0 var(--wm-espace-14, 14px);
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
 
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-etiquette, 10px);
@@ -2756,21 +2755,22 @@ html:has(body.wm-sombre) {
 
 #modernbb .wm-bilan__colonnes {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--wm-espace-18, 18px);
 }
 
 #modernbb .wm-bilan__colonne {
-  flex: 1 1 260px;
   min-width: 0;
-  padding: var(--wm-espace-14, 14px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bilan__colonne + .wm-bilan__colonne {
+  padding-top: var(--wm-espace-18, 18px);
+  border-top: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
 }
 
 #modernbb .wm-bilan__pseudo {
-  margin: 0 0 var(--wm-espace-10, 10px);
-  color: var(--wm-encre, #2e2018);
+  margin: 0 0 var(--wm-espace-12, 12px);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
 
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
@@ -2779,10 +2779,27 @@ html:has(body.wm-sombre) {
   line-height: var(--wm-interligne-carte, 1.25);
 }
 
+#modernbb .wm-bilan__corps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-18, 18px) var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-bilan__equipe {
+  flex: 3 1 300px;
+  min-width: 0;
+}
+
+#modernbb .wm-bilan__butin {
+  flex: 2 1 240px;
+  min-width: 0;
+}
+
 #modernbb .wm-bilan__section {
-  padding-top: var(--wm-espace-8, 8px);
-  margin: 0 0 var(--wm-espace-4, 4px);
-  color: var(--wm-texte-doux, #6e5749);
+  margin: 0 0 var(--wm-espace-6, 6px);
+  padding-top: var(--wm-espace-10, 10px);
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
@@ -2790,14 +2807,148 @@ html:has(body.wm-sombre) {
   text-transform: uppercase;
 }
 
-#modernbb .wm-bilan__pseudo + .wm-bilan__section {
+#modernbb .wm-bilan__equipe > .wm-bilan__section,
+#modernbb .wm-bilan__butin > .wm-bilan__section:first-child {
   padding-top: 0;
+}
+
+#modernbb .wm-bilan__gains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-bilan__gain {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 7%, transparent);
+}
+
+#modernbb .wm-bilan__gain-sprite {
+  display: block;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  object-fit: scale-down;
+}
+
+#modernbb .wm-bilan__gains--seul .wm-bilan__gain {
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-bilan__gains--seul .wm-bilan__gain-sprite {
+  width: 88px;
+  height: 88px;
+}
+
+#modernbb .wm-bilan__gains--seul .wm-bilan__gain-nom {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-bilan__gain-corps {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilan__gain-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  margin: 0;
+}
+
+#modernbb .wm-bilan__gain-nom {
+  min-width: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-carte, 1.25);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-bilan__gain-niveau {
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-bilan__gain-pastille {
+  align-self: center;
+  padding: 2px var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 30%, transparent);
+  color: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 40%, var(--wm-texte-sur-nuit, #fffbf7));
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+}
+
+#modernbb .wm-bilan__jauge {
+  display: flex;
+  gap: 3px;
+}
+
+#modernbb .wm-bilan__segment {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#modernbb .wm-bilan__barre {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 14%, transparent);
+}
+
+#modernbb .wm-bilan__acquis,
+#modernbb .wm-bilan__gagne {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+#modernbb .wm-bilan__acquis {
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 42%, transparent);
+}
+
+#modernbb .wm-bilan__gagne {
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 60%, var(--wm-texte-sur-nuit, #fffbf7));
+}
+
+#modernbb .wm-bilan__palier {
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+#modernbb .wm-bilan__gain-suite {
+  margin: 0;
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--wm-interligne-etiquette, 1.3);
 }
 
 #modernbb .wm-bilan__prises,
 #modernbb .wm-bilan__objets {
   display: flex;
-  margin: 0 0 var(--wm-espace-10, 10px);
+  margin: 0 0 var(--wm-espace-4, 4px);
   flex-wrap: wrap;
   gap: var(--wm-espace-6, 6px);
 }
@@ -2813,14 +2964,19 @@ html:has(body.wm-sombre) {
   padding: var(--wm-espace-8, 8px);
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
   border-radius: var(--wm-rayon-sm, 6px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 7%, transparent);
   text-align: center;
 }
 
 #modernbb .wm-bilan__prise {
   width: 92px;
+}
+
+#modernbb .wm-bilan__prise--capture {
+  border-color: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 60%, var(--wm-texte-sur-nuit, #fffbf7));
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 22%, transparent);
 }
 
 #modernbb .wm-bilan__objet {
@@ -2845,7 +3001,7 @@ html:has(body.wm-sombre) {
 #modernbb .wm-bilan__nom,
 #modernbb .wm-bilan__objet-nom {
   max-width: 100%;
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   line-height: var(--wm-interligne-etiquette, 1.3);
@@ -2854,58 +3010,47 @@ html:has(body.wm-sombre) {
 
 #modernbb .wm-bilan__legende,
 #modernbb .wm-bilan__objet-dit {
-  color: var(--wm-texte-doux, #6e5749);
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
   font-size: var(--wm-taille-etiquette, 10px);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
-#modernbb .wm-bilan__rubriques {
-  margin: 0;
-}
-
-#modernbb .wm-bilan__etiquette {
-  margin-top: var(--wm-espace-8, 8px);
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
-#modernbb .wm-bilan__etiquette:first-child {
-  margin-top: 0;
-}
-
-#modernbb .wm-bilan__valeur {
-  margin: 0;
-  font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
-  overflow-wrap: break-word;
-}
-
 #modernbb .wm-bilan__rien {
   margin: 0;
-  color: var(--wm-texte-pale, #69564c);
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-petit, 11.5px);
   font-style: italic;
 }
 
+#modernbb .wm-bilan__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-18, 18px);
+  margin-top: var(--wm-espace-18, 18px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
+}
+
 #modernbb .wm-bilan__note {
-  margin: var(--wm-espace-16, 16px) 0 0;
-  padding-top: var(--wm-espace-12, 12px);
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
-  color: var(--wm-texte-doux, #6e5749);
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 84%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
 #modernbb .wm-bilan__cloture {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  margin-top: var(--wm-espace-12, 12px);
+  min-width: 0;
 }
 
 #modernbb .wm-bilan__bouton {
@@ -2913,10 +3058,10 @@ html:has(body.wm-sombre) {
   min-height: 40px;
   margin: 0;
   padding: 9px 16px;
-  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border: 1.5px solid var(--wm-chiffre-sur-nuit, #d99e80);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-chiffre-sur-nuit, #d99e80);
+  color: var(--wm-fond-nuit, #3a2a22);
   cursor: pointer;
 
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
@@ -2926,13 +3071,14 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb .wm-bilan__bouton--pose {
-  border-color: var(--wm-accent-primaire, #275e7a);
-  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-accent-fort, #1f5470);
+  background: transparent;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  box-shadow: inset 0 0 0 1px var(--wm-chiffre-sur-nuit, #d99e80);
+  border-color: var(--wm-chiffre-sur-nuit, #d99e80);
 }
 
 #modernbb .wm-bilan__bouton:focus-visible {
-  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline: 2px solid var(--wm-chiffre-sur-nuit, #d99e80);
   outline-offset: 2px;
 }
 
@@ -2940,7 +3086,7 @@ html:has(body.wm-sombre) {
   flex: 1 1 200px;
   min-width: 0;
   margin: 0;
-  color: var(--wm-texte-doux, #6e5749);
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-legende, 10.5px);
   line-height: 1.45;
 }

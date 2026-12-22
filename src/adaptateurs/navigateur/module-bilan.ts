@@ -20,13 +20,26 @@
 //  ligne de script (`45-…` §6).
 // ════════════════════════════════════════════════════════════════════
 
+import type { ObjetDessine, SpriteDuBilan } from "../../application/bilan.ts";
 import {
-  rubriquesEnAttente,
-  type SectionDuBilan,
-  sectionsDuBilan,
-} from "../../application/bilan.ts";
-import type { CarteDesVignettes } from "../../application/vignette-objet.ts";
-import type { NomDeJoueur } from "../../navigateur/recap.ts";
+  adresseDesPokedollars,
+  type CarteDesVignettes,
+  composerLesAdresses,
+} from "../../application/vignette-objet.ts";
+import type { Fossile } from "../../navigateur/fossiles.ts";
+import { type MembreDuRecap, type NomDeJoueur, nomDuMembre } from "../../navigateur/recap.ts";
+import {
+  type CaptureDuBilan,
+  ecartDePokedollars,
+  etiquetteDuSegment,
+  jaugeEnMots,
+  niveauxDuGain,
+  pastilleDuGain,
+  type PokemonGagnant,
+  suiteDuGain,
+  type VueDuBilan,
+  vueDuBilan,
+} from "../../navigateur/vue-du-bilan.ts";
 import { adresseDuSprite } from "./module-recap.ts";
 import {
   aNommer,
@@ -43,82 +56,213 @@ import type { Catalogue } from "./catalogue.ts";
 import type { Brouillon } from "./editeur.ts";
 import type { LectureDuRegistre } from "./registre.ts";
 
-/** Une section du bilan : son titre, puis ses cartes.
- *
- *  ── UNE SEULE FOIS, ET PLUS DEUX ────────────────────────────────────
- *
- *  « tu affiches à la fois en texte et en card+sprite les pokémons, ça
- *  fait doublon. bien séparer les pokémons vus & capturés ainsi que les
- *  objets utilisés et trouvés. » — 7 décembre 2026.
- *
- *  Ce module avait exactement le même défaut que le message posté :
- *  une rangée de cartes, puis les mêmes noms en rubriques juste en
- *  dessous. Les deux sont réparés par la même fonction —
- *  `sectionsDuBilan` vit dans `application/bilan.ts` et sert les deux,
- *  comme `spritesDuBilan` et `objetsDuBilan` avant elle.
- *
- *  UNE CARTE SANS IMAGE RESTE UNE CARTE. C'était l'inverse avant : un
- *  Pokémon hors Pokédex ou un objet sans vignette étaient retirés de
- *  la rangée, parce qu'une rubrique en texte les nommait à côté. Cette
- *  rubrique n'existe plus, donc les retirer les ferait disparaître. */
-function sectionDuBilan(
+// ── L'ÉCRAN DE FIN DE COMBAT ─────────────────────────────────────────
+//
+//  La piste C du 22 décembre : « on va faire C ». Un bloc sombre
+//  au-dessus du premier message, l'équipe à gauche avec une jauge par
+//  Pokémon, ce que le sujet a rapporté et coûté à droite.
+//
+//  LES SPRITES RESTENT, TOUS : « c'est important pour moi d'afficher
+//  les sprites ». Une capture, un gain, un objet, une espèce croisée
+//  ont chacun leur image quand elle existe. Une carte sans image reste
+//  une carte : son nom suffit à la dire.
+//
+//  CE QUI EST MONTRÉ EST DÉCIDÉ AILLEURS. `vueDuBilan` range, ces
+//  fonctions-ci ne font que poser. Les essais lisent la vue ; le
+//  harnais du sujet lit la page (`outils/sujet.mjs`, « bilan C »).
+
+function image(doc: Document, classe: string, adresse: string): HTMLImageElement {
+  const img = doc.createElement("img");
+  img.className = classe;
+  img.src = adresse;
+  img.alt = "";
+  img.loading = "lazy";
+  return img;
+}
+
+function spriteDe(
   doc: Document,
-  decor: DecorDuBilan,
-  s: SectionDuBilan,
-): readonly HTMLElement[] {
-  const sortie: HTMLElement[] = [
-    element(doc, "p", "wm-bilan__section", s.titre),
-  ];
+  decor: DecorDuBilan | null,
+  especeId: number | null,
+  classe: string,
+): HTMLImageElement | null {
+  if (decor === null || especeId === null) return null;
+  const adresse = adresseDuSprite(decor.depot, especeId);
+  return adresse === null ? null : image(doc, classe, adresse);
+}
 
-  if (s.pokemons !== undefined) {
-    const bande = element(doc, "div", "wm-bilan__prises");
-    for (const v of s.pokemons) {
-      const prise = element(doc, "span", "wm-bilan__prise");
-      const adresse = v.especeId === null ? null : adresseDuSprite(decor.depot, v.especeId);
-      if (adresse !== null) {
-        const img = doc.createElement("img");
-        img.className = "wm-bilan__sprite";
-        img.src = adresse;
-        //  VIDE : le nom est écrit juste à côté, et le répéter ferait
-        //  bégayer un lecteur d'écran.
-        img.alt = "";
-        img.loading = "lazy";
-        prise.appendChild(img);
-      }
-      prise.appendChild(element(doc, "span", "wm-bilan__nom", v.nom));
-      if (v.legende !== "") {
-        prise.appendChild(element(doc, "span", "wm-bilan__legende", v.legende));
-      }
-      bande.appendChild(prise);
+/** Une ligne de l'équipe : le sprite, le nom, les niveaux, la jauge. */
+function ligneDeGain(
+  doc: Document,
+  decor: DecorDuBilan | null,
+  g: PokemonGagnant,
+): HTMLElement {
+  const ligne = element(doc, "div", "wm-bilan__gain");
+  const sprite = spriteDe(doc, decor, g.especeId, "wm-bilan__gain-sprite");
+  if (sprite !== null) ligne.appendChild(sprite);
+
+  const corps = element(doc, "div", "wm-bilan__gain-corps");
+  const tete = element(doc, "p", "wm-bilan__gain-tete");
+  tete.appendChild(element(doc, "span", "wm-bilan__gain-nom", g.nom));
+  const niveaux = niveauxDuGain(g.jauge);
+  if (niveaux !== null) {
+    tete.appendChild(element(doc, "span", "wm-bilan__gain-niveau", niveaux));
+  }
+  const pastille = pastilleDuGain(g.jauge);
+  if (pastille !== null) {
+    tete.appendChild(element(doc, "span", "wm-bilan__gain-pastille", pastille));
+  }
+  corps.appendChild(tete);
+
+  if (g.jauge !== null) {
+    //  UN SEGMENT PAR NIVEAU TRAVERSÉ, et la jauge se lit en entier
+    //  pour un lecteur d'écran : les segments, eux, se taisent.
+    const jauge = element(doc, "div", "wm-bilan__jauge");
+    jauge.setAttribute("role", "img");
+    jauge.setAttribute("aria-label", jaugeEnMots(g) ?? "");
+    for (const s of g.jauge.segments) {
+      const segment = element(doc, "div", "wm-bilan__segment");
+      if (s.jusqua !== undefined) segment.classList.add("wm-bilan__segment--plie");
+      segment.setAttribute("aria-hidden", "true");
+      const barre = element(doc, "div", "wm-bilan__barre");
+      const acquis = element(doc, "span", "wm-bilan__acquis");
+      acquis.style.width = `${s.acquis}%`;
+      const gagne = element(doc, "span", "wm-bilan__gagne");
+      gagne.style.width = `${s.gagne}%`;
+      barre.append(acquis, gagne);
+      segment.append(barre, element(doc, "span", "wm-bilan__palier", etiquetteDuSegment(s)));
+      jauge.appendChild(segment);
     }
-    sortie.push(bande);
+    corps.appendChild(jauge);
   }
 
-  if (s.objets !== undefined) {
-    const bande = element(doc, "div", "wm-bilan__objets");
-    for (const o of s.objets) {
-      const case_ = element(doc, "span", "wm-bilan__objet");
-      if (o.adresse !== null) {
-        const img = doc.createElement("img");
-        img.className = "wm-bilan__objet-image";
-        img.src = o.adresse;
-        img.alt = "";
-        img.loading = "lazy";
-        case_.appendChild(img);
-      }
-      case_.append(
-        element(doc, "span", "wm-bilan__objet-nom", o.nom),
-        //  LE SENS EST DANS LE TITRE DE LA SECTION : « TROUVÉ » au-dessus
-        //  de l'une, « UTILISÉ » au-dessus de l'autre. L'écrire aussi sur
-        //  chaque carte était le même doublon, en plus petit.
-        element(doc, "span", "wm-bilan__objet-dit", `× ${o.quantite}`),
-      );
-      bande.appendChild(case_);
-    }
-    sortie.push(bande);
+  corps.appendChild(element(doc, "p", "wm-bilan__gain-suite", suiteDuGain(g)));
+  ligne.appendChild(corps);
+  return ligne;
+}
+
+function titreDeSection(doc: Document, titre: string): HTMLElement {
+  return element(doc, "p", "wm-bilan__section", titre);
+}
+
+/** Une carte de Pokémon : capturé ou croisé. */
+function carteDePokemon(
+  doc: Document,
+  decor: DecorDuBilan | null,
+  p: CaptureDuBilan | SpriteDuBilan,
+  classe: string,
+): HTMLElement {
+  const carte = element(doc, "span", classe);
+  const sprite = spriteDe(doc, decor, p.especeId, "wm-bilan__sprite");
+  if (sprite !== null) carte.appendChild(sprite);
+  carte.appendChild(element(doc, "span", "wm-bilan__nom", p.nom));
+  if (p.legende !== "") carte.appendChild(element(doc, "span", "wm-bilan__legende", p.legende));
+  return carte;
+}
+
+function carteDObjet(doc: Document, o: ObjetDessine): HTMLElement {
+  const carte = element(doc, "span", "wm-bilan__objet");
+  if (o.adresse !== null) carte.appendChild(image(doc, "wm-bilan__objet-image", o.adresse));
+  carte.append(
+    element(doc, "span", "wm-bilan__objet-nom", o.nom),
+    element(doc, "span", "wm-bilan__objet-dit", `× ${o.quantite}`),
+  );
+  return carte;
+}
+
+/** Les pokédollars, en carte comme un objet : ils ont leur image.
+ *
+ *  CE N'EST PAS UN SOLDE. Le module ne connaît pas la bourse et ne doit
+ *  pas la montrer : rien n'est versé avant la clôture. */
+function carteDePokedollars(doc: Document, decor: DecorDuBilan | null, n: number): HTMLElement {
+  const carte = element(doc, "span", "wm-bilan__objet wm-bilan__objet--argent");
+  const adresse = adresseDesPokedollars(decor?.depot ?? null);
+  if (adresse !== null) carte.appendChild(image(doc, "wm-bilan__objet-image", adresse));
+  carte.append(
+    element(doc, "span", "wm-bilan__objet-nom", "Pokédollars"),
+    element(doc, "span", "wm-bilan__objet-dit", ecartDePokedollars(n)),
+  );
+  return carte;
+}
+
+/** La colonne d'un joueur : l'équipe, puis ce qu'il a pris et laissé. */
+function colonneDuJoueur(
+  doc: Document,
+  decor: DecorDuBilan | null,
+  v: VueDuBilan,
+  mien: boolean,
+): HTMLElement {
+  const colonne = element(doc, "article", "wm-bilan__colonne");
+  colonne.appendChild(element(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
+
+  if (v.vide) {
+    //  Nommé mais rien à verser : on le dit, comme le fait le message
+    //  posté. Une colonne vide ressemblerait à un bogue.
+    colonne.appendChild(element(doc, "p", "wm-bilan__rien", "Rien à verser pour l'instant."));
+    return colonne;
   }
 
-  return sortie;
+  const corps = element(doc, "div", "wm-bilan__corps");
+
+  if (v.gains.length > 0) {
+    const equipe = element(doc, "div", "wm-bilan__equipe");
+    equipe.appendChild(titreDeSection(doc, mien ? "Ton équipe" : "Son équipe"));
+    //  UN SEUL POKÉMON A GAGNÉ : il a la place, en grand. Trois l'ont
+    //  fait : trois lignes, le plus gros gain en haut.
+    const liste = element(doc, "div", "wm-bilan__gains");
+    //  SEULEMENT DANS SA PROPRE COLONNE : chez un autre joueur, on n'a
+    //  ni son sprite ni sa jauge, et « un de ses Pokémon » en grand
+    //  titre prenait toute la place pour ne rien dire.
+    if (v.gains.length === 1 && mien) liste.classList.add("wm-bilan__gains--seul");
+    for (const g of v.gains) liste.appendChild(ligneDeGain(doc, decor, g));
+    equipe.appendChild(liste);
+    corps.appendChild(equipe);
+  }
+
+  const butin = element(doc, "div", "wm-bilan__butin");
+  const bande = (classe: string, cartes: readonly HTMLElement[]) => {
+    const b = element(doc, "div", classe);
+    b.append(...cartes);
+    return b;
+  };
+
+  if (v.captures.length > 0) {
+    butin.append(
+      titreDeSection(doc, "Capturé"),
+      bande(
+        "wm-bilan__prises",
+        v.captures.map((c) =>
+          carteDePokemon(doc, decor, c, "wm-bilan__prise wm-bilan__prise--capture")
+        ),
+      ),
+    );
+  }
+
+  const gagne = v.gagne.map((o) => carteDObjet(doc, o));
+  if (v.pokedollars > 0) gagne.push(carteDePokedollars(doc, decor, v.pokedollars));
+  if (gagne.length > 0) {
+    butin.append(titreDeSection(doc, "Gagné"), bande("wm-bilan__objets", gagne));
+  }
+
+  const depense = v.depense.map((o) => carteDObjet(doc, o));
+  if (v.pokedollars < 0) depense.push(carteDePokedollars(doc, decor, v.pokedollars));
+  if (depense.length > 0) {
+    butin.append(titreDeSection(doc, "Dépensé"), bande("wm-bilan__objets", depense));
+  }
+
+  if (v.croises.length > 0) {
+    butin.append(
+      titreDeSection(doc, "Croisé"),
+      bande(
+        "wm-bilan__prises",
+        v.croises.map((c) => carteDePokemon(doc, decor, c, "wm-bilan__prise")),
+      ),
+    );
+  }
+
+  if (butin.childElementCount > 0) corps.appendChild(butin);
+  colonne.appendChild(corps);
+  return colonne;
 }
 
 /** L'identifiant du sujet, lu dans l'adresse.
@@ -246,11 +390,26 @@ export type Dependances = {
    *  reste exactement celui d'avant le 3 décembre — les rubriques
    *  écrites, et rien de plus. */
   readonly decor?: DecorDuBilan | null;
+  /** Le pseudo du compte qui regarde, pour trouver SA colonne. */
+  readonly moi?: string | null;
+  /** Son équipe, telle que `mon_sujet` la rend : le niveau et
+   *  l'expérience de chacun, de quoi dessiner les jauges.
+   *
+   *  FACULTATIF, ET SON ABSENCE NE COÛTE QUE LES JAUGES : les gains
+   *  s'écrivent quand même, « +285 XP », sans barre. */
+  readonly equipeDuSujet?: (sujetId: number) => Promise<readonly MembreDuRecap[] | null>;
 };
 
 export type DecorDuBilan = {
   readonly depot: string | null;
   readonly vignettes?: CarteDesVignettes | null;
+  /** Les fossiles, pour l'image d'un fossile entier ou d'un morceau.
+   *
+   *  « Normalement on a 3 images pour les morceaux de fossiles, je les
+   *  avais fournies » — 22 décembre. Elles sont dans `img/fossiles/`,
+   *  pas dans la carte des vignettes : sans cette liste, un morceau
+   *  trouvé s'affichait sans image. */
+  readonly fossiles?: readonly Pick<Fossile, "id" | "morceauId" | "clef">[] | null;
 };
 
 /** Le bouton de clôture du module (règle 6 de la planche 45).
@@ -332,7 +491,16 @@ function amenerAlaReponse(doc: Document): void {
  * ce qui est le bon moment pour le découvrir.
  */
 export async function poserLeBilan(
-  { doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet }: Dependances,
+  {
+    doc,
+    registre,
+    catalogue,
+    brouillon = null,
+    decor = null,
+    pseudosDuSujet,
+    moi = null,
+    equipeDuSujet,
+  }: Dependances,
 ): Promise<boolean> {
   const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
   if (sujetId === null) return false;
@@ -372,15 +540,35 @@ export async function poserLeBilan(
   //  aperçu de ce qui sera versé.
   //  UN RÉPERTOIRE ILLISIBLE NE FAIT PAS TOMBER LE BILAN : on
   //  retombe sur les pseudos de la page, qui valent mieux que rien.
-  const noms = pseudosDuSujet === undefined
-    ? []
-    : await pseudosDuSujet(sujetId).catch(() => []);
+  const [noms, equipe] = await Promise.all([
+    pseudosDuSujet === undefined ? [] : pseudosDuSujet(sujetId).catch(() => []),
+    equipeDuSujet === undefined ? null : equipeDuSujet(sujetId).catch(() => null),
+  ]);
+
+  //  ── « TON POKÉMON », C'ÉTAIT UNE CARTE VIDE ───────────────────────
+  //
+  //  Ce module passait une carte des Pokémon vide : chaque gain
+  //  d'expérience s'écrivait « ton Pokémon », faute de nom. L'équipe de
+  //  `mon_sujet` porte l'identifiant de chacun, et c'est celui du
+  //  registre. On ne nomme que les siens : c'est la seule équipe qu'on
+  //  a, et les identifiants ne se croisent pas d'un joueur à l'autre.
+  const pokemon = new Map<string, { nom: string; especeId: number }>();
+  for (const m of equipe ?? []) {
+    if (m.pokemonId !== undefined) {
+      pokemon.set(m.pokemonId, { nom: nomDuMembre(m), especeId: m.especeId });
+    }
+  }
+
   const colonnes = colonnesDuBilan(
     lignes,
     pseudoParJoueur(lignes, lecteurDePseudos(doc), repertoireDesJoueurs(noms)),
-    { especes, objets, pokemon: new Map() },
+    { especes, objets, pokemon },
   );
   if (colonnes.length === 0) return false;
+
+  const adresse = decor === null
+    ? () => null
+    : composerLesAdresses(decor.vignettes ?? null, decor.fossiles ?? null, decor.depot);
 
   const module = element(doc, "section", "wm-bilan");
   module.setAttribute("aria-label", "Bilan du sujet");
@@ -388,69 +576,25 @@ export async function poserLeBilan(
 
   const grille = element(doc, "div", "wm-bilan__colonnes");
   for (const { ligne } of colonnes) {
-    const colonne = element(doc, "article", "wm-bilan__colonne");
-    //  L'AROBASE EST ÉCRITE ICI, EXPRÈS. Elle arrivait jusque-là par
-    //  accident, collée au pseudo lu dans le thème ; maintenant que la
-    //  lecture la retire, c'est l'affichage qui la pose. À l'écran,
-    //  rien ne bouge — et le pseudo, lui, est redevenu un pseudo.
-    colonne.appendChild(element(doc, "h3", "wm-bilan__pseudo", `@${ligne.pseudo}`));
-
-    //  ── LES IMAGES D'ABORD, LES MOTS ENSUITE ──────────────────────
-    //
-    //  « c'est ici que je voulais tous les sprites » — 3 décembre, en
-    //  pointant ce module. Les deux autres endroits qui disent la même
-    //  chose les avaient déjà : le bilan POSTÉ et le panneau « où j'en
-    //  suis ». Celui-ci était resté aux rubriques seules.
-    //
-    //  LES MÊMES FONCTIONS QUE LE MESSAGE POSTÉ, pas une seconde
-    //  façon de choisir quoi montrer : `spritesDuBilan` et
-    //  `objetsDuBilan` vivent dans `application/bilan.ts` et servent
-    //  les deux. Deux listes écrites séparément finiraient par ne plus
-    //  dire la même chose — c'est exactement ce qui est arrivé aux
-    //  adresses de sprite entre le message et le panneau.
-    const sections = decor === null ? [] : sectionsDuBilan(ligne, decor.vignettes ?? null);
-    for (const s of sections) {
-      for (const noeud of sectionDuBilan(doc, decor as DecorDuBilan, s)) {
-        colonne.appendChild(noeud);
-      }
-    }
-
-    //  ── ET LES POKÉDOLLARS, QUI N'ONT PAS DE CARTE ────────────────
-    //
-    //  La seule rubrique qui reste en texte, parce qu'elle ne nomme
-    //  rien. Ici c'est un ÉCART en attente — « +350 » — et pas un
-    //  solde : rien n'est acquis avant la clôture.
-    const rubriques = rubriquesEnAttente(ligne)
-      .filter((x) => x.etiquette === "POKÉDOLLARS");
-    if (sections.length === 0 && rubriques.length === 0) {
-      //  Nommé mais rien à verser : on le dit, comme le fait le message
-      //  posté. Une colonne vide ressemblerait à un bogue.
-      colonne.appendChild(
-        element(doc, "p", "wm-bilan__rien", "Rien à verser pour l'instant."),
-      );
-    } else if (rubriques.length > 0) {
-      const liste = element(doc, "dl", "wm-bilan__rubriques");
-      for (const { etiquette, valeur } of rubriques) {
-        liste.appendChild(element(doc, "dt", "wm-bilan__etiquette", etiquette));
-        liste.appendChild(element(doc, "dd", "wm-bilan__valeur", valeur));
-      }
-      colonne.appendChild(liste);
-    }
-    grille.appendChild(colonne);
+    const mien = moi !== null && ligne.pseudo === moi;
+    grille.appendChild(
+      colonneDuJoueur(doc, decor, vueDuBilan(ligne, mien ? equipe : null, adresse, mien), mien),
+    );
   }
   module.appendChild(grille);
 
+  const pied = element(doc, "div", "wm-bilan__pied");
   //  La phrase qui empêche le malentendu le plus coûteux du projet.
-  module.appendChild(element(
+  pied.appendChild(element(
     doc,
     "p",
     "wm-bilan__note",
     "Rien n'est acquis tant que le sujet n'est pas clôturé.",
   ));
-
   //  Le bouton ferme le module : c'est la dernière chose qu'on lit, et
   //  c'est la seule qu'on puisse faire depuis ici.
-  if (brouillon !== null) module.appendChild(boutonDeCloture(doc, brouillon));
+  if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
+  module.appendChild(pied);
 
   ancre.parentNode?.insertBefore(module, ancre);
   return true;

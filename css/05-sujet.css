@@ -435,18 +435,31 @@
 
     C'est NOTRE balisage, pas celui de ModernBB : rien à défaire ici, on
     écrit directement ce qu'on veut. */
+/*  ── L'ÉCRAN DE FIN DE COMBAT, 22 DÉCEMBRE 2026 ─────────────────────
+
+    « On va faire C. » Le module est devenu un bloc sombre, le même
+    fond de nuit que le bandeau des catégories : c'est la fin d'une
+    scène, et elle doit se distinguer du premier message qu'elle
+    précède. L'équipe à gauche, une jauge par Pokémon ; ce que le
+    sujet a rapporté et coûté à droite.
+
+    TOUT LE TEXTE EST TIRÉ DE `texte-sur-nuit`, adouci par mélange
+    avec le fond quand il est secondaire. Mesuré : le texte doux, à
+    72 %, tient 7,4 sur `fond-nuit` en clair et 9,8 en sombre. Le
+    bandeau garde une seule teinte de chiffres, `chiffre-sur-nuit`,
+    pour la même raison que dans `03-index` : il est sombre dans les
+    deux modes. */
 #modernbb .wm-bilan {
   margin: 0 0 var(--wm-espace-18, 18px);
   padding: var(--wm-espace-18, 18px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-nuit, #3a2a22);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
 }
 
 #modernbb .wm-bilan__titre {
-  margin: 0 0 var(--wm-espace-16, 16px);
-  color: var(--wm-texte-doux, #6e5749);
+  margin: 0 0 var(--wm-espace-14, 14px);
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
 
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-etiquette, 10px);
@@ -455,26 +468,27 @@
   text-transform: uppercase;
 }
 
-/*  Une colonne par joueur (`45-…` règle 5). Elles se partagent la
-    largeur et passent à la ligne : un multi à quatre tient sur deux
-    rangées plutôt que de rétrécir jusqu'à l'illisible. */
+/*  UNE COLONNE PAR JOUEUR (`45-…` règle 5), mais larges : chacune
+    porte deux blocs côte à côte, l'équipe et le butin. Deux joueurs
+    sur un écran étroit s'empilent plutôt que de tasser leurs jauges. */
 #modernbb .wm-bilan__colonnes {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--wm-espace-18, 18px);
 }
 
 #modernbb .wm-bilan__colonne {
-  flex: 1 1 260px;
   min-width: 0;
-  padding: var(--wm-espace-14, 14px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bilan__colonne + .wm-bilan__colonne {
+  padding-top: var(--wm-espace-18, 18px);
+  border-top: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
 }
 
 #modernbb .wm-bilan__pseudo {
-  margin: 0 0 var(--wm-espace-10, 10px);
-  color: var(--wm-encre, #2e2018);
+  margin: 0 0 var(--wm-espace-12, 12px);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
 
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
@@ -483,20 +497,29 @@
   line-height: var(--wm-interligne-carte, 1.25);
 }
 
-/*  ── LE TITRE D'UNE SECTION, 7 DÉCEMBRE 2026 ──────────────────────
+/*  L'équipe à gauche, plus large : c'est ce qu'on vient voir. Le
+    butin à droite, et dessous quand la place manque. */
+#modernbb .wm-bilan__corps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-18, 18px) var(--wm-espace-24, 24px);
+}
 
-    « bien séparer les pokémons vus & capturés ainsi que les objets
-    utilisés et trouvés. »
+#modernbb .wm-bilan__equipe {
+  flex: 3 1 300px;
+  min-width: 0;
+}
 
-    CE MODULE AVAIT LE MÊME DOUBLON que le message posté : une rangée
-    de cartes, puis les mêmes noms en rubriques juste en dessous. Il
-    est réparé par la même fonction — `sectionsDuBilan` sert les deux.
+#modernbb .wm-bilan__butin {
+  flex: 2 1 240px;
+  min-width: 0;
+}
 
-    PLUS PETIT QUE LE PSEUDO, qui est ici un vrai titre de colonne. */
 #modernbb .wm-bilan__section {
-  padding-top: var(--wm-espace-8, 8px);
-  margin: 0 0 var(--wm-espace-4, 4px);
-  color: var(--wm-texte-doux, #6e5749);
+  margin: 0 0 var(--wm-espace-6, 6px);
+  padding-top: var(--wm-espace-10, 10px);
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
@@ -504,15 +527,158 @@
   text-transform: uppercase;
 }
 
-#modernbb .wm-bilan__pseudo + .wm-bilan__section {
+#modernbb .wm-bilan__equipe > .wm-bilan__section,
+#modernbb .wm-bilan__butin > .wm-bilan__section:first-child {
   padding-top: 0;
 }
 
-/*  ── LES IMAGES DU MODULE, COMME CELLES DU MESSAGE POSTÉ ──────────
+/*  ── L'ÉQUIPE ─────────────────────────────────────────────────────
 
-    « c'est ici que je voulais tous les sprites » — 3 décembre, en
-    pointant `wm-bilan__colonnes`. Les deux autres endroits qui disent
-    la même chose les avaient déjà.
+    « Montre le niveau du pokémon, ce qu'il a gagné en xp sur une
+    jauge et combien de niveaux. » Une ligne par Pokémon : son sprite,
+    son nom, « niv. 20 → 22 », une pastille « +2 niveaux », puis la
+    jauge — un segment par niveau traversé. */
+#modernbb .wm-bilan__gains {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-bilan__gain {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 7%, transparent);
+}
+
+#modernbb .wm-bilan__gain-sprite {
+  display: block;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  object-fit: scale-down;
+}
+
+/*  UN SEUL POKÉMON A GAGNÉ : il prend la place, en grand. */
+#modernbb .wm-bilan__gains--seul .wm-bilan__gain {
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-bilan__gains--seul .wm-bilan__gain-sprite {
+  width: 88px;
+  height: 88px;
+}
+
+#modernbb .wm-bilan__gains--seul .wm-bilan__gain-nom {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-bilan__gain-corps {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilan__gain-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  margin: 0;
+}
+
+#modernbb .wm-bilan__gain-nom {
+  min-width: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-carte, 1.25);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-bilan__gain-niveau {
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  font-variant-numeric: tabular-nums;
+}
+
+/*  LE VERT DE LA JAUGE ET DE LA PASTILLE est le palier 1, éclairci par
+    mélange avec le texte : le vert pur du thème clair (#3f7d52) ne se
+    voit pas sur la nuit, mesuré à 2,0. Mélangé à 60 %, il tient 4,9
+    — et il reste le vert qui veut dire « on y va » partout ailleurs. */
+#modernbb .wm-bilan__gain-pastille {
+  align-self: center;
+  padding: 2px var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 30%, transparent);
+  color: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 40%, var(--wm-texte-sur-nuit, #fffbf7));
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+}
+
+/*  UN SEGMENT PAR NIVEAU. Gris : ce que le Pokémon avait déjà. Vert :
+    ce que le sujet lui a donné. Le numéro du niveau sous chacun. */
+#modernbb .wm-bilan__jauge {
+  display: flex;
+  gap: 3px;
+}
+
+#modernbb .wm-bilan__segment {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#modernbb .wm-bilan__barre {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 14%, transparent);
+}
+
+#modernbb .wm-bilan__acquis,
+#modernbb .wm-bilan__gagne {
+  display: block;
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+#modernbb .wm-bilan__acquis {
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 42%, transparent);
+}
+
+#modernbb .wm-bilan__gagne {
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 60%, var(--wm-texte-sur-nuit, #fffbf7));
+}
+
+#modernbb .wm-bilan__palier {
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+#modernbb .wm-bilan__gain-suite {
+  margin: 0;
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--wm-interligne-etiquette, 1.3);
+}
+
+/*  ── LE BUTIN ─────────────────────────────────────────────────────
 
     LES MESURES SONT CELLES DU BILAN POSTÉ, au pixel : 92 de large et
     56 de sprite pour une prise, 76 et 32 pour un objet. Un même gain
@@ -525,7 +691,7 @@
 #modernbb .wm-bilan__prises,
 #modernbb .wm-bilan__objets {
   display: flex;
-  margin: 0 0 var(--wm-espace-10, 10px);
+  margin: 0 0 var(--wm-espace-4, 4px);
   flex-wrap: wrap;
   gap: var(--wm-espace-6, 6px);
 }
@@ -541,14 +707,20 @@
   padding: var(--wm-espace-8, 8px);
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
   border-radius: var(--wm-rayon-sm, 6px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 7%, transparent);
   text-align: center;
 }
 
 #modernbb .wm-bilan__prise {
   width: 92px;
+}
+
+/*  UNE CAPTURE SE DISTINGUE D'UNE RENCONTRE : le cadre vert. */
+#modernbb .wm-bilan__prise--capture {
+  border-color: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 60%, var(--wm-texte-sur-nuit, #fffbf7));
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 22%, transparent);
 }
 
 #modernbb .wm-bilan__objet {
@@ -573,7 +745,7 @@
 #modernbb .wm-bilan__nom,
 #modernbb .wm-bilan__objet-nom {
   max-width: 100%;
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   line-height: var(--wm-interligne-etiquette, 1.3);
@@ -582,54 +754,41 @@
 
 #modernbb .wm-bilan__legende,
 #modernbb .wm-bilan__objet-dit {
-  color: var(--wm-texte-doux, #6e5749);
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
   font-size: var(--wm-taille-etiquette, 10px);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
 
-/*  Les mêmes paires étiquette/valeur que le message posté à la clôture.
-    Une `dl` parce que c'en est une : l'étiquette définit la valeur. */
-#modernbb .wm-bilan__rubriques {
-  margin: 0;
-}
-
-#modernbb .wm-bilan__etiquette {
-  margin-top: var(--wm-espace-8, 8px);
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
-#modernbb .wm-bilan__etiquette:first-child {
-  margin-top: 0;
-}
-
-#modernbb .wm-bilan__valeur {
-  margin: 0;
-  font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
-  overflow-wrap: break-word;
-}
-
 #modernbb .wm-bilan__rien {
   margin: 0;
-  color: var(--wm-texte-pale, #69564c);
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-petit, 11.5px);
   font-style: italic;
 }
 
-/*  LA PHRASE QUI ÉVITE LE MALENTENDU LE PLUS COÛTEUX DU PROJET. Un
+/*  ── LE PIED : LA PHRASE, PUIS LE BOUTON ──────────────────────────
+
+    LA PHRASE QUI ÉVITE LE MALENTENDU LE PLUS COÛTEUX DU PROJET. Un
     joueur qui lit « 2 Poké Ball » au-dessus de son RP doit comprendre
     que rien n'a bougé dans son sac. Elle n'est donc pas une note de bas
-    de page qu'on met en gris clair : elle se lit. */
+    de page qu'on met en pâle : elle se lit. */
+#modernbb .wm-bilan__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-18, 18px);
+  margin-top: var(--wm-espace-18, 18px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
+}
+
 #modernbb .wm-bilan__note {
-  margin: var(--wm-espace-16, 16px) 0 0;
-  padding-top: var(--wm-espace-12, 12px);
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
-  color: var(--wm-texte-doux, #6e5749);
+  flex: 1 1 240px;
+  min-width: 0;
+  margin: 0;
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 84%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-courant, 1.5);
 }
@@ -640,17 +799,19 @@
     pas de bouton. Un visiteur déconnecté lit le bilan sans voir une
     action qu'il ne peut pas faire.
 
-    DÉLIBÉRÉMENT PLUS DISCRET QUE CELUI DE LA BARRE. Celui-ci est posé à
-    côté d'un bilan chiffré, en haut du sujet, et « clôturer » sonne
-    définitif : il ne doit pas attirer le clic, il doit être trouvable
-    quand on le cherche. D'où `flex: 0 0 auto` — il prend sa largeur, pas
-    toute la rangée comme dans la barre. */
+    PLEIN, ET DANS LA TEINTE DES CHIFFRES DU BLOC : c'est la seule
+    action. Pas `accent-terre`, essayé d'abord : il change avec le
+    thème (#e0906a en sombre), et le texte clair n'y tenait plus que
+    2,1. `chiffre-sur-nuit` ne change pas, et le texte de nuit posé
+    dessus tient 6,0 en clair, 8,5 en sombre. */
 #modernbb .wm-bilan__cloture {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  margin-top: var(--wm-espace-12, 12px);
+  min-width: 0;
 }
 
 #modernbb .wm-bilan__bouton {
@@ -658,10 +819,10 @@
   min-height: 40px;
   margin: 0;
   padding: 9px 16px;
-  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border: 1.5px solid var(--wm-chiffre-sur-nuit, #d99e80);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-chiffre-sur-nuit, #d99e80);
+  color: var(--wm-fond-nuit, #3a2a22);
   cursor: pointer;
 
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
@@ -670,32 +831,25 @@
   line-height: 1.3;
 }
 
-/*  Posé : le mot est dans la réponse. Le même état visuel que la barre —
-    les deux boutons font la même chose, ils doivent se ressembler. */
+/*  Posé : le mot est dans la réponse. Le bouton se creuse — fond de
+    nuit, bord clair —, pour dire qu'un second clic le retire. */
 #modernbb .wm-bilan__bouton--pose {
-  border-color: var(--wm-accent-primaire, #275e7a);
-  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-accent-fort, #1f5470);
+  background: transparent;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  box-shadow: inset 0 0 0 1px var(--wm-chiffre-sur-nuit, #d99e80);
+  border-color: var(--wm-chiffre-sur-nuit, #d99e80);
 }
 
 #modernbb .wm-bilan__bouton:focus-visible {
-  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline: 2px solid var(--wm-chiffre-sur-nuit, #d99e80);
   outline-offset: 2px;
 }
 
-/*  `texte-doux` ET PAS `texte-pale`, mesuré et pas choisi.
-
-    La note de la barre d'actions utilise `texte-pale` et passe — mais à
-    4,55 sur sa surface, c'est-à-dire de justesse. Le module est posé sur
-    `fond-surface-haute`, plus clair d'un cran : le même jeton y tombe à
-    4,16 en thème sombre, sous les 4,5 exigés à 10,5 px. C'est aussi le
-    jeton de l'autre note du module, et deux notes du même bloc n'ont
-    aucune raison d'être de deux gris différents. */
 #modernbb .wm-bilan__cloture-note {
   flex: 1 1 200px;
   min-width: 0;
   margin: 0;
-  color: var(--wm-texte-doux, #6e5749);
+  color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 72%, var(--wm-fond-nuit, #3a2a22));
   font-size: var(--wm-taille-legende, 10.5px);
   line-height: 1.45;
 }

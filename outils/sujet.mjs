@@ -2866,6 +2866,14 @@ async function monterAvecScript(
         body: JSON.stringify(recap?.sujet ?? null),
       });
     }
+    //  LES NOMS D'OBJETS DU BILAN, quand le scénario en donne. Sans
+    //  route, la page de sujet répondait à leur place.
+    if (chemin.endsWith("/rest/v1/objet")) {
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(recap?.objets ?? []),
+      });
+    }
     //  LE REGISTRE EST SERVI VIDE PAR DÉFAUT : un sujet neuf n'a pas
     //  de lignes, et c'est le cas ordinaire.
     if (chemin.endsWith("/registre")) {
@@ -4359,6 +4367,339 @@ dire(
   JSON.stringify(rienPose),
 );
 await seulePage.close();
+
+//  ══════════════════════════════════════════════════════════════════
+//  LE BILAN DU SUJET EN ÉCRAN DE FIN DE COMBAT
+//
+//  « On va faire C » — 22 décembre. Rien ne mesurait le DOM de ce
+//  module avant : ses essais lisaient l'adresse et le pseudo, jamais
+//  ce qu'il pose. Trois défauts y vivaient sans qu'aucun contrôle les
+//  voie — « ton Pokémon » à la place du nom, un morceau de fossile
+//  sans image, et un sexe de capture lu puis jeté.
+//
+//  ICI, AVANT LE COMBAT, ET PAS PLUS BAS : le harnais s'arrête dans
+//  le bloc du combat sur un survol qui expire, et tout ce qui est
+//  écrit après ce point ne tourne pas.
+//  ══════════════════════════════════════════════════════════════════
+{
+  console.log("\n── LE BILAN DU SUJET, ÉCRAN DE FIN DE COMBAT ─────────────");
+
+  const MOI = "aaaa0000-0000-0000-0000-00000000000a";
+  const LUI = "bbbb0000-0000-0000-0000-00000000000b";
+  const MORCEAU = JSON.parse(readFileSync(R + "data/fossiles.json", "utf8")).fossiles[0];
+  const FIN_DE_COMBAT = {
+    sujet: {
+      //  TROIS POKÉMON QUI GAGNENT, dans l'ordre de l'équipe — pas dans
+      //  celui des gains : c'est le module qui doit trier.
+      equipe: [
+        {
+          position: 1,
+          especeId: 140,
+          nom: "Kabuto",
+          surnom: null,
+          niveau: 5,
+          pv: 20,
+          pvMax: 20,
+          combat: false,
+          pokemonId: "p-kabuto",
+          xp: 1620,
+        },
+        {
+          position: 2,
+          especeId: 359,
+          nom: "Absol",
+          surnom: null,
+          niveau: 20,
+          pv: 60,
+          pvMax: 60,
+          combat: false,
+          pokemonId: "p-absol",
+          xp: 22470,
+        },
+        {
+          position: 3,
+          especeId: 347,
+          nom: "Anorith",
+          surnom: null,
+          niveau: 5,
+          pv: 22,
+          pvMax: 22,
+          combat: false,
+          pokemonId: "p-anorith",
+          xp: 1500,
+        },
+      ],
+      combat: null,
+      pseudos: [],
+    },
+    registre: [
+      { joueur_id: MOI, message_id: 15501, type: "croise", charge: { especeId: 749 } },
+      { joueur_id: MOI, message_id: 15501, type: "croise", charge: { especeId: 324 } },
+      {
+        joueur_id: MOI,
+        message_id: 15501,
+        type: "capture",
+        charge: { especeId: 749, niveau: 12, sexe: "f" },
+      },
+      {
+        joueur_id: MOI,
+        message_id: 15501,
+        type: "xp",
+        charge: { pokemonId: "p-kabuto", gain: 150 },
+      },
+      {
+        joueur_id: MOI,
+        message_id: 15501,
+        type: "xp",
+        charge: { pokemonId: "p-absol", gain: 3750 },
+      },
+      {
+        joueur_id: MOI,
+        message_id: 15501,
+        type: "xp",
+        charge: { pokemonId: "p-anorith", gain: 700 },
+      },
+      {
+        joueur_id: MOI,
+        message_id: 15501,
+        type: "objet_trouve",
+        charge: { objetId: MORCEAU.morceauId, quantite: 1 },
+      },
+      {
+        joueur_id: MOI,
+        message_id: 15501,
+        type: "objet_utilise",
+        charge: { objetId: 17, quantite: 1 },
+      },
+      { joueur_id: MOI, message_id: 15501, type: "pokedollars", charge: { montant: 30 } },
+      //  UN SECOND JOUEUR, dont on n'a pas l'équipe : son gain s'écrit
+      //  sans jauge, et sans le « ton » qui serait faux chez lui.
+      {
+        joueur_id: LUI,
+        message_id: 15500,
+        type: "xp",
+        charge: { pokemonId: "p-autre", gain: 40 },
+      },
+    ],
+    objets: [{ id: MORCEAU.morceauId, nom: `Morceau de ${MORCEAU.objet}` }, {
+      id: 17,
+      nom: "Potion",
+    }],
+  };
+
+  const fin = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+    recap: FIN_DE_COMBAT,
+    compte: "Compte de test",
+  });
+  await fin.waitForTimeout(600);
+  const lu = await fin.evaluate(() => {
+    const m = document.querySelector(".wm-bilan");
+    if (m === null) return { pose: false };
+    const colonnes = [...m.querySelectorAll(".wm-bilan__colonne")];
+    const mienne = colonnes.find((c) =>
+      c.querySelector(".wm-bilan__pseudo")?.textContent === "@Compte de test"
+    );
+    const autre = colonnes.find((c) => c !== mienne);
+    const txt = (e, s) => e?.querySelector(s)?.textContent ?? null;
+    const gains = [...(mienne?.querySelectorAll(".wm-bilan__gain") ?? [])].map((g) => ({
+      nom: txt(g, ".wm-bilan__gain-nom"),
+      niveau: txt(g, ".wm-bilan__gain-niveau"),
+      pastille: txt(g, ".wm-bilan__gain-pastille"),
+      segments: [...g.querySelectorAll(".wm-bilan__segment")].map((s) => ({
+        palier: txt(s, ".wm-bilan__palier"),
+        acquis: s.querySelector(".wm-bilan__acquis").style.width,
+        gagne: s.querySelector(".wm-bilan__gagne").style.width,
+      })),
+      suite: txt(g, ".wm-bilan__gain-suite"),
+      sprite: !!g.querySelector(".wm-bilan__gain-sprite"),
+      jaugeDite: g.querySelector(".wm-bilan__jauge")?.getAttribute("aria-label") ?? null,
+    }));
+    const sections = (c) =>
+      Object.fromEntries(
+        [...(c?.querySelectorAll(".wm-bilan__butin > .wm-bilan__section") ?? [])]
+          .map((t) => [
+            t.textContent,
+            [...t.nextElementSibling.children].map((k) => ({
+              nom: txt(k, ".wm-bilan__nom, .wm-bilan__objet-nom"),
+              dit: txt(k, ".wm-bilan__legende, .wm-bilan__objet-dit"),
+              image: k.querySelector("img")?.getAttribute("src") ?? null,
+              capture: k.classList.contains("wm-bilan__prise--capture"),
+            })),
+          ]),
+      );
+    const equipe = mienne?.querySelector(".wm-bilan__equipe")?.getBoundingClientRect();
+    const butin = mienne?.querySelector(".wm-bilan__butin")?.getBoundingClientRect();
+    const s = getComputedStyle(m);
+    return {
+      pose: true,
+      fond: s.backgroundColor,
+      texte: getComputedStyle(m.querySelector(".wm-bilan__gain-suite")).color,
+      doux: getComputedStyle(m.querySelector(".wm-bilan__section")).color,
+      titreEquipe: txt(mienne, ".wm-bilan__equipe > .wm-bilan__section"),
+      gains,
+      sections: sections(mienne),
+      autre: {
+        titre: txt(autre, ".wm-bilan__equipe > .wm-bilan__section"),
+        nom: txt(autre, ".wm-bilan__gain-nom"),
+        jauge: !!autre?.querySelector(".wm-bilan__jauge"),
+        enGrand: !!autre?.querySelector(".wm-bilan__gains--seul"),
+        suite: txt(autre, ".wm-bilan__gain-suite"),
+      },
+      coteACote: equipe !== undefined && butin !== undefined &&
+        equipe.right <= butin.left + 1 && Math.abs(equipe.top - butin.top) < 4,
+      deborde: m.scrollWidth > m.clientWidth + 1,
+      note: txt(m, ".wm-bilan__pied .wm-bilan__note"),
+      avantLePremier: m.nextElementSibling?.matches('[class*="post--"]') ?? false,
+    };
+  });
+
+  function rapport(a, b) {
+    const lum = (c) => {
+      //  `color-mix` SE REND EN `color(srgb 0.8 0.75 0.7)`, de 0 à 1,
+      //  et pas en `rgb(…)` de 0 à 255 : les deux formes se lisent.
+      const echelle = c.startsWith("color(") ? 1 : 255;
+      const [r, g, bl] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => {
+        const x = v / echelle;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    };
+    const [h, l] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (h + 0.05) / (l + 0.05);
+  }
+
+  dire(
+    "LE BILAN SE POSE, AVANT LE PREMIER MESSAGE",
+    lu.pose && lu.avantLePremier,
+    JSON.stringify(lu.pose),
+  );
+  dire("IL EST SOMBRE : le fond de nuit", lu.fond === "rgb(58, 42, 34)", lu.fond);
+  dire(
+    "LE TEXTE SE LIT SUR LA NUIT (4,5 au moins, le secondaire compris)",
+    rapport(lu.texte, lu.fond) >= 4.5 && rapport(lu.doux, lu.fond) >= 4.5,
+    `${rapport(lu.texte, lu.fond).toFixed(2)} / ${rapport(lu.doux, lu.fond).toFixed(2)}`,
+  );
+  dire("SA COLONNE DIT « TON ÉQUIPE »", lu.titreEquipe === "Ton équipe", lu.titreEquipe);
+  dire(
+    "TROIS POKÉMON, NOMMÉS, LE PLUS GROS GAIN EN HAUT — plus de « ton Pokémon »",
+    JSON.stringify(lu.gains.map((g) => g.nom)) ===
+        JSON.stringify(["Absol", "Anorith", "Kabuto"]) &&
+      lu.gains.every((g) => g.sprite),
+    JSON.stringify(lu.gains.map((g) => g.nom)),
+  );
+  const [absol, anorith, kabuto] = lu.gains;
+  dire(
+    "DEUX NIVEAUX : « niv. 20 → 22 », la pastille, trois segments",
+    absol?.niveau === "niv. 20 → 22" && absol?.pastille === "+2 niveaux" &&
+      JSON.stringify(absol?.segments) === JSON.stringify([
+          { palier: "20", acquis: "70%", gagne: "30%" },
+          { palier: "21", acquis: "0%", gagne: "100%" },
+          { palier: "22", acquis: "0%", gagne: "40%" },
+        ]),
+    JSON.stringify(absol),
+  );
+  dire(
+    "LA SUITE DIT CE QUI RESTE AVANT LE NIVEAU D'APRÈS",
+    /^\+3.750 XP · encore 1.380 XP avant le niveau 23$/.test(absol?.suite ?? "") &&
+      (absol?.jaugeDite ?? "").startsWith("Absol, niv. 20 → 22"),
+    absol?.suite,
+  );
+  dire(
+    "UN NIVEAU : « +1 niveau », au singulier",
+    anorith?.niveau === "niv. 5 → 6" && anorith?.pastille === "+1 niveau" &&
+      anorith?.segments.length === 2,
+    JSON.stringify(anorith),
+  );
+  dire(
+    "PAS DE NIVEAU GAGNÉ : un seul segment, pas de pastille",
+    kabuto?.niveau === "niv. 5" && kabuto?.pastille === null && kabuto?.segments.length === 1,
+    JSON.stringify(kabuto),
+  );
+  dire(
+    "LES QUATRE SECTIONS, DANS L'ORDRE : capturé, gagné, dépensé, croisé",
+    JSON.stringify(Object.keys(lu.sections)) ===
+      JSON.stringify(["Capturé", "Gagné", "Dépensé", "Croisé"]),
+    JSON.stringify(Object.keys(lu.sections)),
+  );
+  const capture = lu.sections["Capturé"]?.[0];
+  dire(
+    "LA CAPTURE A SON SPRITE, SON NIVEAU ET SON SEXE",
+    capture?.dit === "niv. 12 · ♀" && capture?.capture === true && capture?.image !== null,
+    JSON.stringify(capture),
+  );
+  const morceau = lu.sections["Gagné"]?.find((o) => o.nom?.startsWith("Morceau"));
+  dire(
+    "LE MORCEAU DE FOSSILE A SON IMAGE, celle qu'elle a fournie",
+    (morceau?.image ?? "").endsWith(`img/fossiles/${MORCEAU.clef}/centre-1.png`),
+    JSON.stringify(morceau),
+  );
+  dire(
+    "LES POKÉDOLLARS SONT DANS « GAGNÉ », avec leur signe",
+    lu.sections["Gagné"]?.some((o) => o.nom === "Pokédollars" && o.dit === "+30 ₽") === true,
+    JSON.stringify(lu.sections["Gagné"]),
+  );
+  dire(
+    "« DÉPENSÉ » A LA POTION",
+    lu.sections["Dépensé"]?.[0]?.nom === "Potion",
+    JSON.stringify(lu.sections["Dépensé"]),
+  );
+  dire(
+    "« CROISÉ » N'A PAS L'ESPÈCE CAPTURÉE",
+    JSON.stringify(lu.sections["Croisé"]?.map((c) => c.nom)) === JSON.stringify(["Chartor"]),
+    JSON.stringify(lu.sections["Croisé"]?.map((c) => c.nom)),
+  );
+  dire(
+    "CHEZ L'AUTRE JOUEUR : « son équipe », pas de jauge, pas de « ton »",
+    lu.autre.titre === "Son équipe" && lu.autre.nom === "un de ses Pokémon" &&
+      lu.autre.jauge === false && lu.autre.enGrand === false && lu.autre.suite === "+40 XP",
+    JSON.stringify(lu.autre),
+  );
+  dire("L'ÉQUIPE À GAUCHE, LE BUTIN À DROITE, à 1 440", lu.coteACote, "");
+  dire("RIEN NE DÉBORDE DU BLOC", !lu.deborde, "");
+  dire(
+    "LA PHRASE DE LA CLÔTURE EST TOUJOURS LÀ, dans le pied",
+    lu.note === "Rien n'est acquis tant que le sujet n'est pas clôturé.",
+    lu.note,
+  );
+  await fin.screenshot({
+    path: "/tmp/bilan-c-1440.png",
+    fullPage: false,
+    clip: await fin.evaluate(() => {
+      const r = document.querySelector(".wm-bilan").getBoundingClientRect();
+      return {
+        x: 0,
+        y: Math.max(0, r.top + scrollY - 10),
+        width: 1440,
+        height: Math.min(900, r.height + 20),
+      };
+    }),
+  }).catch(() => {});
+  await fin.close();
+
+  //  ÉTROIT : l'équipe et le butin s'empilent, et rien ne déborde.
+  const finEtroite = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+    recap: FIN_DE_COMBAT,
+    compte: "Compte de test",
+    largeur: 390,
+  });
+  await finEtroite.waitForTimeout(600);
+  const etroit = await finEtroite.evaluate(() => {
+    const m = document.querySelector(".wm-bilan");
+    const e = m?.querySelector(".wm-bilan__equipe")?.getBoundingClientRect();
+    const b = m?.querySelector(".wm-bilan__butin")?.getBoundingClientRect();
+    return {
+      empile: e !== undefined && b !== undefined && b.top >= e.bottom - 1,
+      deborde: m === null || m.scrollWidth > m.clientWidth + 1,
+    };
+  });
+  dire(
+    "À 390 : L'ÉQUIPE PUIS LE BUTIN, SANS DÉBORDER",
+    etroit.empile && !etroit.deborde,
+    JSON.stringify(etroit),
+  );
+  await finEtroite.screenshot({ path: "/tmp/bilan-c-390.png", fullPage: true }).catch(() => {});
+  await finEtroite.close();
+}
 
 //  ══════════════════════════════════════════════════════════════════
 //  LES CARTES DÉJÀ POSTÉES : LE SPRITE ET LA JAUGE

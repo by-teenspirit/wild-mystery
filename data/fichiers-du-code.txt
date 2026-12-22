@@ -576,6 +576,8 @@ src/navigateur/fossiles.test.ts
 src/navigateur/fossiles.ts
 src/navigateur/infobulle.test.ts
 src/navigateur/infobulle.ts
+src/navigateur/jauge-d-experience.test.ts
+src/navigateur/jauge-d-experience.ts
 src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
 src/navigateur/navigation.test.ts
@@ -634,6 +636,8 @@ src/navigateur/validation.test.ts
 src/navigateur/validation.ts
 src/navigateur/vie.test.ts
 src/navigateur/vie.ts
+src/navigateur/vue-du-bilan.test.ts
+src/navigateur/vue-du-bilan.ts
 src/navigateur/zone.test.ts
 src/navigateur/zone.ts
 supabase/diagnostic-releve.sql

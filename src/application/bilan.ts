@@ -19,7 +19,11 @@
  *  — l'espèce de test — et la fiche n'affiche alors pas d'image. */
 import { echapper, joindre } from "./fiche-de-combat.ts";
 import { adresseDuSpriteFige } from "./sprite.ts";
-import { adresseParIdentifiant, type CarteDesVignettes } from "./vignette-objet.ts";
+import {
+  type AdresseDUnObjet,
+  adresseParIdentifiant,
+  type CarteDesVignettes,
+} from "./vignette-objet.ts";
 
 export type PokemonDuBilan = {
   readonly nom: string;
@@ -52,7 +56,11 @@ export type ObjetDuBilan = {
 
 export type LigneDeBilan = {
   readonly pseudo: string;
-  readonly captures: readonly (PokemonDuBilan & { readonly niveau: number })[];
+  readonly captures: readonly (PokemonDuBilan & {
+    readonly niveau: number;
+    /** Décidé à la rencontre. Absent quand l'espèce n'en a pas. */
+    readonly sexe?: "m" | "f";
+  })[];
   /** LE NOM, PAS L'IDENTIFIANT — et c'était une faute, trouvée le
    *  18 novembre. `Effets.xpParPokemon` est indexée par `pokemonId`, et
    *  cette ligne la recopiait telle quelle sous un champ `pokemon` : le
@@ -209,9 +217,20 @@ export type SectionDuBilan = {
     niveau n'a rien à voir avec un Farfuret croisé. */
 export function sectionsDuBilan(
   l: Omit<LigneDeBilan, "pokedollarsAvant" | "pokedollarsApres">,
-  vignettes: CarteDesVignettes | null = null,
+  vignettes: CarteDesVignettes | AdresseDUnObjet | null = null,
 ): readonly SectionDuBilan[] {
   const sortie: SectionDuBilan[] = [];
+  //  ── UNE CARTE, OU LE COMPOSEUR ENTIER ─────────────────────────────
+  //
+  //  « Normalement on a 3 images pour les morceaux de fossiles, je les
+  //  avais fournies » — 22 décembre. Elles sont dans `img/fossiles/`,
+  //  et `composerLesAdresses` les trouve. Mais cette fonction ne lisait
+  //  que la carte des vignettes, celle de PokéAPI, où les fossiles ne
+  //  sont pas : le morceau de Fossile Plaque n'avait pas d'image. Un
+  //  appelant qui passe le composeur a maintenant les deux sources.
+  const adresse: AdresseDUnObjet = typeof vignettes === "function"
+    ? vignettes
+    : (id) => adresseParIdentifiant(vignettes, id);
 
   if (l.captures.length > 0) {
     sortie.push({
@@ -272,7 +291,7 @@ export function sectionsDuBilan(
     sortie.push({
       titre,
       objets: liste.map((o) => ({
-        adresse: adresseParIdentifiant(vignettes, o.objetId ?? null),
+        adresse: adresse(o.objetId ?? null),
         nom: o.objet,
         quantite: o.quantite,
       })),
