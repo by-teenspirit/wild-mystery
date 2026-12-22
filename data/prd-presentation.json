@@ -1,0 +1,176 @@
+{
+  "_": "Le premier message du sujet PRD (t145696), textes de Callista relevés au caractère près le 22 décembre 2026 depuis son HTML. Ne pas réécrire : on corrige ici, puis on régénère.",
+  "surtitre": "Projet · Pokémon · région originale",
+  "titre": "Wild Mystery",
+  "intro": [
+    "Je vous présente Wild Mystery, la V2 d'un forum qu'on avait construit avec Foxblida/Plumtys à l'époque. Aujourd'hui, avec mes connaissances en développement, je me suis dit que ce serait une bonne idée de reprendre le forum mais de faire en sorte d'automatiser certaines choses : les apparitions en zone sauvage, les captures, l'expérience, l'inventaire, la boutique, les pensions.",
+    "Concrètement, vous n'avez plus de dés à lancer ni de calculatrice à ouvrir, et vous n'attendez pas qu'un staffien passe valider votre résultat. Vous écrivez votre message, et le serveur s'occupe du reste.",
+    "Pour ce projet, j'aurai besoin quand même d'avis et de coups de main alors si vous voulez faire partie du projet, n'hésite pas !"
+  ],
+  "contexte": [
+    "Rhode est une région désertique que tout le monde avait abandonnée. Il y a quinze ans, un groupe y régnait et transformait les Pokémon qui y vivaient en machines de guerre. C'est l'affaire des Pokémon Obscurs, que vous connaissez peut-être. Quand le Groupe Ombre est tombé face à Michael, la région est retournée dans l'oubli.",
+    "Michael a passé les dix années suivantes à la rendre vivable. Il y a introduit des couples de Pokémon importés de Kanto, de Johto, de Galar. Aujourd'hui les villes sont tenues, les colosseums pleins, et les zones sauvages abritent des espèces venues de toutes les régions connues. Quelques arènes ont ouvert récemment et commencent à attirer du monde.",
+    "Un laboratoire secret est découvert sur l'Île Ténèbra par un couple de rangers, contenant des centaines de Pokémon inconnus et enfermés. La découverte éveille des soupçons, la population se demande si le Groupe Ombre a réellement cessé d'exister."
+  ],
+  "apports": {
+    "sous_titre": "Ce que le forum fait tout seul",
+    "points": [
+      "En zone sauvage, tu peux demander une apparition après chacun de tes messages. Le Pokémon sort avec son niveau, son sexe, ses types, et un signe si tu l'as déjà rencontré.",
+      "Tes Pokémon gagnent de l'expérience et montent de niveau à chaque capture et à chaque combat, sans que tu aies à le noter.",
+      "Un objet acheté en boutique arrive directement dans ton inventaire.",
+      "Rien n'est acquis avant la clôture du RP. Un bilan automatique s'affiche au-dessus du sujet et récapitule ce que tu as croisé, capturé, dépensé et trouvé. Tout tombe d'un coup quand tu clôtures.",
+      "Tu as un carnet de bord en pleine page, visible de toi seule ou de toi seul : tes RP, ta fiche de liens, un éditeur de texte avec mode focus et sprints d'écriture, tes boîtes, ton équipe, ton inventaire, ton Pokédex.",
+      "Dix-sept zones sauvages réparties en trois paliers, avec des niveaux recommandés et non imposés.",
+      "Tu peux créer ton élevage, tenir une pension et fixer tes tarifs.",
+      "Les fossiles se trouvent en zone sauvage et deviennent des Pokémon au laboratoire.",
+      "Tu peux échanger tes Pokémon avec d'autres dresseurs, et acheter au Marchand de Rhode qui passe chaque mois avec huit nouvelles espèces.",
+      "Les postes de champion d'arène et de colosseum sont jouables, et le Groupe Ombre aussi."
+    ],
+    "etats": {
+      "7": "Œufs en cours",
+      "9": "À venir"
+    }
+  },
+  "clans": {
+    "sous_titre": "À choisir au moment de la validation",
+    "liste": [
+      [
+        "Ho-Oh",
+        "les aventuriers et les dresseurs de combat, qui visent la Ligue Finale et le Mont Bataille"
+      ],
+      [
+        "Reshiram",
+        "les champions d'arène, le Conseil 4, le Maître de Rhode"
+      ],
+      [
+        "Deoxys",
+        "les scientifiques, archéologues, paléontologues et professeurs"
+      ],
+      [
+        "Xerneas",
+        "les éleveuses et éleveurs, les gérants de pension, les soigneurs"
+      ],
+      [
+        "Zamazenta",
+        "les pompiers, les policières et policiers, les infirmiers"
+      ],
+      [
+        "Mew",
+        "les métiers civils : pâtissiers, écrivaines, acteurs, et tout le reste"
+      ]
+    ]
+  },
+  "avancement": [
+    [
+      "Le monde, ses villes, ses dix-sept zones",
+      100
+    ],
+    [
+      "Le Pokédex de Rhode, 933 entrées réparties par zone",
+      100
+    ],
+    [
+      "Le graphisme",
+      100
+    ],
+    [
+      "La boutique, la pension, le laboratoire",
+      80
+    ],
+    [
+      "Les annexes rédigées",
+      80
+    ],
+    [
+      "Le codage du forum",
+      80
+    ],
+    [
+      "Le carnet de bord et ses sept onglets",
+      70
+    ],
+    [
+      "Les sujets annexes",
+      60
+    ],
+    [
+      "L'automatisation de certains sujets",
+      50
+    ]
+  ],
+  "annexes": {
+    "texte": "Je dévoilerai une annexe complète à chaque mise à jour, plutôt qu'un simple up. Le lien apparaîtra ici au fur et à mesure.",
+    "liste": [
+      {
+        "titre": "Contexte & chronologie",
+        "etat": "page 2",
+        "lien": "https://www.pub-rpg-design.com/t145696p15-wild-mystery-forum-pokemon-avec-systeme-automatise#2527922"
+      },
+      {
+        "titre": "Élevages et pensions",
+        "etat": "à venir",
+        "lien": null
+      },
+      {
+        "titre": "Système de capture et de combat",
+        "etat": "à venir",
+        "lien": null
+      },
+      {
+        "titre": "La carte et les dix-sept zones",
+        "etat": "à venir",
+        "lien": null
+      },
+      {
+        "titre": "Les trois paliers",
+        "etat": "à venir",
+        "lien": null
+      },
+      {
+        "titre": "Le Groupe Ombre et les organisations",
+        "etat": "page 2",
+        "lien": "https://www.pub-rpg-design.com/t145696p15-wild-mystery-forum-pokemon-avec-systeme-automatise#2530026"
+      },
+      {
+        "titre": "Les Pokémon Obscurs",
+        "etat": "page 2",
+        "lien": "https://www.pub-rpg-design.com/t145696p15-wild-mystery-forum-pokemon-avec-systeme-automatise#2530851"
+      },
+      {
+        "titre": "Les arènes et les colosseums",
+        "etat": "à venir",
+        "lien": null
+      }
+    ]
+  },
+  "recherches": [
+    "N'importe qui pour questionner mes annexes.",
+    "Mes idées, réfléchir ensemble pour faire un projet vraiment intéressant. Si tu ne veux pas administrer mais donner ton point de vue et tes idées, tu es le bienvenu. Si c'est le contraire, ou les deux, c'est pareil !"
+  ],
+  "prevenus": {
+    "texte": "Un petit mot et je vous ajoute ! Je vous taguerai lors de chaque annexe qui arrive + vous serez les premiers à tester le système de jeu.",
+    "liste": [
+      "Plumtys",
+      "HIPPOGRIFFE",
+      "Virevolte",
+      "Ekko",
+      "wooden spoon",
+      "Scarounine",
+      "thanat'os",
+      "Maidey",
+      "Dreamzz",
+      "EndlessNightmare",
+      "meeko",
+      "CaptnBebop"
+    ]
+  },
+  "credits": {
+    "design": "teenspirit",
+    "projet": [
+      "Plumyts",
+      "teenspirit"
+    ]
+  },
+  "_clans": "Les six clans du message d'origine ne sont plus ceux du forum : la section affiche les six natures de data/groupes.json (correction du 22 décembre). Gardé ici pour mémoire, pas affiché.",
+  "_corrections": "22 décembre, validées par Callista : « quinze ans » ; le laboratoire repris du moment « Juin 2026 » de la chronologie (data/contexte.json) ; « ses attaques » retiré (le jeu ne les affiche pas) ; « sept onglets » et « ta fiche de liens » ; pastilles « Œufs en cours » (07) et « À venir » (09) ; nouveaux pourcentages, maquettes retirées, deux lignes ajoutées. Puis : « un couple de rangers » ; « Groupe Ombre » partout ; la ligne Groupe Ombre / Pokémon Obscurs coupée en deux, un lien chacune ; « Le graphisme »."
+}

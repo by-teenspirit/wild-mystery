@@ -1,0 +1,50 @@
+{
+  "_": "Les avatars réservés, affichés dans le premier message du sujet PRD. Une ligne par réservation, dans n'importe quel ordre : le générateur trie et pose les lettres. Puis : python3 outils/prd-presentation.py « personnage » peut rester vide.",
+  "reservations": [
+    {
+      "faceclaim": "Elizabeth Olsen",
+      "pseudo": "Plumtys",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Joseph Zada",
+      "pseudo": "Plumtys",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Finn Cole",
+      "pseudo": "Plumtys",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Florence Pugh",
+      "pseudo": "mangue.",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Ruaridh Mollica",
+      "pseudo": "mangue.",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Andy Biersack",
+      "pseudo": "Ekko",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Chris Hemsworth",
+      "pseudo": "Ekko",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Casey Deidrick",
+      "pseudo": "Ekko",
+      "personnage": ""
+    },
+    {
+      "faceclaim": "Boyd Holbrook",
+      "pseudo": "teenspirit",
+      "personnage": ""
+    }
+  ]
+}

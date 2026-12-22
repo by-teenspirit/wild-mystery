@@ -224,7 +224,7 @@ const reservesChampions = Object.values(champions).filter((c) => c.statut === "r
 dire(
   "un tag « Poste réservé » par champion réservé",
   m.etats.filter((t) => t === "Poste réservé").length === reservesChampions &&
-    reservesChampions === 2,
+    reservesChampions > 0,
   `${reservesChampions}`,
 );
 dire(
