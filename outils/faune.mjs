@@ -288,7 +288,7 @@ await p.waitForSelector(".wm-carte", { timeout: 15000 });
     const repli = document.querySelector("[data-wm-faune-repli]");
     return {
       carte: document.querySelectorAll(".wm-carte").length,
-      formes: document.querySelectorAll(".wm-carte__lieu").length,
+      formes: document.querySelectorAll(".wm-carte__lieu:not(.wm-carte__lieu--nom)").length,
       repliCache: repli !== null && getComputedStyle(repli).display === "none",
       //  LA CLASSE, PAS LA RÈGLE : si le repli disparaissait par une
       //  règle visant `.wm-faune-repli` tout court, il disparaîtrait

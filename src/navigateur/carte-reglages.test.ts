@@ -8,7 +8,6 @@ import {
   compteParFiltre,
   estAccessible,
   estNonLu,
-  estRecent,
   FILTRES,
   garde,
   initiales,
@@ -155,14 +154,6 @@ Deno.test("l'icône de la ligne dit si c'est lu", () => {
   assertEquals(estNonLu("Nouveaux messages", ""), true);
   assertEquals(estNonLu("", ""), false);
   assertEquals(estNonLu("Verrouillé", "locked.png"), false);
-});
-
-Deno.test("aujourd'hui et hier sont récents, une date ne l'est pas", () => {
-  assertEquals(estRecent("Aujourd'hui à 16:21"), true);
-  assertEquals(estRecent("Aujourd’hui à 9:05"), true);
-  assertEquals(estRecent("Hier à 19:00"), true);
-  assertEquals(estRecent("Mar 17 Nov - 10:41"), false);
-  assertEquals(estRecent(undefined), false);
 });
 
 Deno.test("les initiales sautent les petits mots", () => {

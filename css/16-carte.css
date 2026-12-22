@@ -837,7 +837,7 @@
   pointer-events: none;
 }
 
-#modernbb .wm-carte--qui .wm-carte__lieu[data-wm-recent]:not(.wm-carte__lieu--hors-filtre) .wm-carte__qui {
+#modernbb .wm-carte--qui .wm-carte__lieu[data-wm-ecrit]:not(.wm-carte__lieu--hors-filtre) .wm-carte__qui {
   display: inline;
 }
 

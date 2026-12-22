@@ -92,7 +92,6 @@ import {
   compteParFiltre,
   estAccessible,
   estNonLu,
-  estRecent,
   type Filtre,
   garde,
   initiales,
@@ -643,6 +642,14 @@ function dessinerLaCarte(
   );
 
   const formes = new Map<number, SVGElement>();
+  //  « Certains noms passent sous les territoires. » Une étiquette
+  //  posée dans le groupe de son lieu est recouverte par tous les lieux
+  //  dessinés après lui. Les noms vivent donc dans un calque à part,
+  //  au-dessus de toutes les formes, chacun dans un JUMEAU du groupe de
+  //  son lieu : mêmes classes, mêmes attributs, pour que les règles
+  //  `.wm-carte__lieu[…] .wm-carte__pastille-nom` tiennent toujours.
+  const noms = new Map<number, SVGElement>();
+  const calqueDesNoms = svg(doc, "g", { class: "wm-carte__noms" });
   const territoires = new Map<number, SVGPathElement>();
   const etiquettes = new Map<number, Etiquette>();
   const entrees = new Map<number, HTMLElement>();
@@ -713,13 +720,28 @@ function dessinerLaCarte(
       });
       g.appendChild(m);
     }
+    const jumeau = svg(doc, "g", {
+      class: "wm-carte__lieu wm-carte__lieu--nom",
+      "data-wm-forum": String(lieu.forumId),
+      "data-wm-famille": cleDeFamille(lieu),
+      "aria-hidden": "true",
+      ...(vif ? {} : { "data-wm-inerte": "1" }),
+    });
     const etiquette = poserLEtiquette(doc, defs, lieu);
-    g.appendChild(etiquette.groupe);
+    jumeau.appendChild(etiquette.groupe);
+    calqueDesNoms.appendChild(jumeau);
     etiquettes.set(lieu.forumId, etiquette);
     dessin.appendChild(g);
     formes.set(lieu.forumId, g);
+    noms.set(lieu.forumId, jumeau);
   }
+  dessin.appendChild(calqueDesNoms);
   cadre.appendChild(dessin);
+
+  /** Le groupe d'un lieu et le jumeau qui porte son nom : tout ce qui
+   *  change l'un change l'autre. */
+  const lesDeux = (id: number): SVGElement[] =>
+    [formes.get(id), noms.get(id)].filter((x): x is SVGElement => x !== undefined);
 
   // ── ce que la carte montre ───────────────────────────────────────
   const boutonsDOption = new Map<Option, HTMLButtonElement>();
@@ -919,7 +941,11 @@ function dessinerLaCarte(
 
   const allumer = (forumId: number, oui: boolean): void => {
     survole = oui ? forumId : (survole === forumId ? null : survole);
-    for (const [id, g] of formes) g.classList.toggle("wm-carte__lieu--survole", id === survole);
+    for (const id of formes.keys()) {
+      for (const g of lesDeux(id)) {
+        g.classList.toggle("wm-carte__lieu--survole", id === survole);
+      }
+    }
     //  Noms cachés : le lieu survolé dans la liste montre le sien.
     if (avecOutils && !reglages.noms) agencerLesEtiquettes();
   };
@@ -1018,14 +1044,17 @@ function dessinerLaCarte(
     racine.classList.toggle("wm-carte--mon-palier", avecOutils && reglages.monPalier);
 
     for (const lieu of carte.lieux) {
-      const g = formes.get(lieu.forumId);
-      if (g === undefined) continue;
       const c = comptages.get(lieu.forumId);
-      g.classList.toggle("wm-carte__lieu--hors-filtre", !garde(lieu, reglages.filtre));
-      g.dataset.wmChaleur = String(chaleur(c?.sujets, max));
-      g.toggleAttribute("data-wm-verrouille", verrouille(lieu));
-      g.toggleAttribute("data-wm-non-lu", c?.nonLu === true);
-      g.toggleAttribute("data-wm-recent", estRecent(c?.quand) && (c?.qui ?? "") !== "");
+      for (const g of lesDeux(lieu.forumId)) {
+        g.classList.toggle("wm-carte__lieu--hors-filtre", !garde(lieu, reglages.filtre));
+        g.dataset.wmChaleur = String(chaleur(c?.sujets, max));
+        g.toggleAttribute("data-wm-verrouille", verrouille(lieu));
+        g.toggleAttribute("data-wm-non-lu", c?.nonLu === true);
+        //  « Qui écrit » montre le dernier à avoir écrit, quelle que soit
+        //  la date : réservé à aujourd'hui et hier, il ne montrait rien
+        //  dès que le forum restait calme deux jours.
+        g.toggleAttribute("data-wm-ecrit", (c?.qui ?? "") !== "");
+      }
     }
     agencerLesEtiquettes();
 
@@ -1345,7 +1374,9 @@ function dessinerLaCarte(
     const lieu = parId.get(forumId);
     if (lieu === undefined) return;
     choisi = forumId;
-    for (const [id, g] of formes) g.classList.toggle("wm-carte__lieu--choisi", id === forumId);
+    for (const id of formes.keys()) {
+      for (const g of lesDeux(id)) g.classList.toggle("wm-carte__lieu--choisi", id === forumId);
+    }
     for (const [id, b] of entrees) {
       const sienne = id === forumId;
       b.classList.toggle("wm-carte__entree--choisie", sienne);
@@ -1366,6 +1397,13 @@ function dessinerLaCarte(
     //  carte à moitié allumée.
     options.surChoix?.(forumId);
   };
+
+  //  Le nom est dans un autre calque que sa forme : survoler l'un
+  //  allume l'autre, comme quand ils étaient dans le même groupe.
+  for (const [id, jumeau] of noms) {
+    jumeau.addEventListener("pointerenter", () => allumer(id, true));
+    jumeau.addEventListener("pointerleave", () => allumer(id, false));
+  }
 
   //  LE CLAVIER OUVRE LA FORME. Le clic à la souris, lui, ne passe
   //  PAS par ici : voir le pointeur capturé, plus bas.

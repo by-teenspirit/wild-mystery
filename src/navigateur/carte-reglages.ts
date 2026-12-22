@@ -166,12 +166,6 @@ export function estNonLu(alt: string, adresse: string): boolean {
   return /\bnew\b|nouveaux?\b/i.test(tout);
 }
 
-/** Le dernier message est-il d'aujourd'hui ou d'hier ? C'est ce que
- *  Forumactif écrit en clair à la place de la date. */
-export function estRecent(quand: string | undefined): boolean {
-  return quand !== undefined && /aujourd['’]hui|\bhier\b/i.test(quand);
-}
-
 /** Les initiales d'un personnage, pour un avatar qui ne charge pas.
  *  « Maître du Jeu » → « MJ » : les petits mots ne comptent pas. */
 export function initiales(nom: string): string {

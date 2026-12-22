@@ -223,7 +223,7 @@ const pose = await p.evaluate(() => {
   const vu = (n) => n !== null && n.getClientRects().length > 0;
   return {
     titre: c.querySelector(".wm-carte__titre")?.textContent.trim(),
-    formes: document.querySelectorAll(".wm-carte__lieu").length,
+    formes: document.querySelectorAll(".wm-carte__lieu:not(.wm-carte__lieu--nom)").length,
     entrees: document.querySelectorAll(".wm-carte__entree").length,
     groupes: [...document.querySelectorAll(".wm-carte__groupe-mot")].map((m) =>
       m.textContent.trim()
@@ -277,7 +277,7 @@ const mots = await p.evaluate(() => ({
   entrees: [...document.querySelectorAll(".wm-carte__entree")].map((a) =>
     a.getAttribute("aria-label")
   ),
-  noms: [...document.querySelectorAll(".wm-carte__lieu")].map((g) =>
+  noms: [...document.querySelectorAll(".wm-carte__lieu:not(.wm-carte__lieu--nom)")].map((g) =>
     g.getAttribute("aria-label")
   ),
 }));
@@ -374,7 +374,8 @@ const pyrite = await p.evaluate(() => {
     dernierQui: pan.querySelector(".wm-carte__dernier-qui")?.textContent.trim(),
     dernierFleche: pan.querySelector(".wm-carte__dernier .wm-carte__fleche") !== null,
     avatar: pan.querySelector(".wm-carte__dernier-avatar") !== null,
-    choisie: document.querySelectorAll(".wm-carte__lieu--choisi").length,
+    choisie:
+      document.querySelectorAll(".wm-carte__lieu--choisi:not(.wm-carte__lieu--nom)").length,
     entreeChoisie: document.querySelector(".wm-carte__entree--choisie")?.dataset.wmForum,
   };
 });
@@ -746,7 +747,7 @@ dire(
 //  rempli, et croyait tester le clic.
 const clic = async (famille) => {
   await p.evaluate((f) => {
-    const lieu = [...document.querySelectorAll(".wm-carte__lieu")]
+    const lieu = [...document.querySelectorAll(".wm-carte__lieu:not(.wm-carte__lieu--nom)")]
       .find((e) => e.getAttribute("data-wm-famille") === f);
     const id = lieu?.getAttribute("data-wm-forum");
     const entree = [...document.querySelectorAll(".wm-carte__entree")]
@@ -856,7 +857,9 @@ dire("dans l'autre sens aussi", rx >= -0.5 && ry >= -0.5, retour);
 
 // ── 8 · le clavier ──────────────────────────────────────────────────
 const clavier = await p.evaluate(() => {
-  const g = document.querySelector('.wm-carte__lieu[data-wm-forum="37"]');
+  const g = document.querySelector(
+    '.wm-carte__lieu:not(.wm-carte__lieu--nom)[data-wm-forum="37"]',
+  );
   g.focus();
   g.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   return document.querySelector(".wm-carte__panneau-mot")?.textContent.trim();
@@ -926,7 +929,7 @@ dire(
 //  la photo, parce que le voile est peint au-dessus d'elle.
 const banniere = await p.evaluate(() => {
   const ouvrir = (famille) => {
-    const lieu = [...document.querySelectorAll(".wm-carte__lieu")]
+    const lieu = [...document.querySelectorAll(".wm-carte__lieu:not(.wm-carte__lieu--nom)")]
       .find((e) => e.getAttribute("data-wm-famille") === famille);
     const id = lieu?.getAttribute("data-wm-forum");
     [...document.querySelectorAll(".wm-carte__entree")]
@@ -1304,7 +1307,9 @@ const etat = () =>
       filtre: presses(".wm-carte__filtre"),
       options: presses(".wm-carte__option"),
       classes: [...r.classList].filter((c) => c.startsWith("wm-carte--")).sort(),
-      horsFiltre: document.querySelectorAll(".wm-carte__lieu--hors-filtre").length,
+      horsFiltre:
+        document.querySelectorAll(".wm-carte__lieu--hors-filtre:not(.wm-carte__lieu--nom)")
+          .length,
       entreesVues: [...document.querySelectorAll(".wm-carte__entree")]
         .filter((a) => a.closest("[hidden]") === null).length,
       ongletActif: document.querySelector('.wm-carte__vue[aria-selected="true"]')?.textContent
@@ -1322,10 +1327,63 @@ dire(
   JSON.stringify(defaut),
 );
 
+//  « Certains noms passent sous les territoires. » Au centre de chaque
+//  nom affiché, ce qu'on touche doit être le nom, pas une forme posée
+//  après lui.
+const dessous = await p.evaluate(() =>
+  [...document.querySelectorAll(".wm-carte__pastille-nom")]
+    .filter((n) =>
+      getComputedStyle(n).display !== "none" && n.getBoundingClientRect().width > 0
+    )
+    .map((n) => {
+      const r = n.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      const haut = document.elementFromPoint(x, y);
+      const dehors = x < 0 || y < 0 || x > innerWidth || y > innerHeight;
+      return dehors || haut?.closest(".wm-carte__noms") !== null
+        ? null
+        : n.closest("[data-wm-forum]")?.getAttribute("data-wm-forum");
+    })
+    .filter((f) => f !== null)
+);
+dire(
+  "AUCUN NOM N'EST RECOUVERT PAR UN TERRITOIRE",
+  dessous.length === 0,
+  JSON.stringify(dessous),
+);
+
+//  « "Qui écrit" n'a pas l'air de fonctionner. » Les derniers messages
+//  du jeu d'essai datent d'avril 2024, comme ceux du forum dataient de
+//  plusieurs jours : l'option doit les montrer quand même, un par lieu
+//  qui a un dernier message.
+await p.click('.wm-carte__option[data-wm-option="qui"]');
+await p.waitForTimeout(150);
+const qui = await p.evaluate(() => {
+  const vues = [...document.querySelectorAll(".wm-carte__qui")].filter((b) =>
+    getComputedStyle(b).display !== "none" && b.getBoundingClientRect().width > 0
+  );
+  return {
+    bulles: vues.length,
+    attendues: [...document.querySelectorAll(".wm-carte__entree-dernier")]
+      .filter((d) => d.textContent.trim() !== "").length,
+    noms: [
+      ...new Set(vues.map((b) => b.querySelector(".wm-carte__qui-nom")?.textContent.trim())),
+    ],
+  };
+});
+dire(
+  "« QUI ÉCRIT » MONTRE LE DERNIER À AVOIR ÉCRIT DANS CHAQUE LIEU, même un vieux message",
+  qui.bulles > 0 && qui.bulles === qui.attendues && qui.noms.includes("Maître du Jeu"),
+  JSON.stringify(qui),
+);
+await p.click('.wm-carte__option[data-wm-option="qui"]');
+await p.waitForTimeout(100);
+
 const nonLus = await p.evaluate(() => ({
-  carte: [...document.querySelectorAll(".wm-carte__lieu[data-wm-non-lu]")].map((g) =>
-    g.dataset.wmForum
-  ),
+  carte: [
+    ...document.querySelectorAll(".wm-carte__lieu:not(.wm-carte__lieu--nom)[data-wm-non-lu]"),
+  ].map((g) => g.dataset.wmForum),
   tags: [...document.querySelectorAll(".wm-carte__tag--nouveau")]
     .filter((t) => !t.hidden)
     .map((t) => t.closest(".wm-carte__entree")?.dataset.wmForum),
