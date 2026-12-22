@@ -1535,6 +1535,45 @@ html:has(body.wm-sombre) {
   color: var(--wm-texte-inverse, #fffbf7);
 }
 
+#modernbb .pagination > a,
+#modernbb .pagination > a:hover {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-pale, #69564c);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+#modernbb .pagination > a:hover {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .pagination > a strong,
+#modernbb .pagination > span:not(:has(a)) strong {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .pagination {
+  font-size: 0;
+}
+
+#modernbb .pagination > a,
+#modernbb .pagination > span {
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .pagination > a + span {
+  margin-left: var(--wm-espace-10, 10px);
+}
+
 #modernbb .sort-form {
   display: flex;
   flex-wrap: wrap;

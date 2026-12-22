@@ -213,6 +213,64 @@
   color: var(--wm-texte-inverse, #fffbf7);
 }
 
+/*  ── « PAGE 2 SUR 2 » ÉTAIT EN MORCEAUX, 22 DÉCEMBRE ───────────────
+
+    Relevé sur /t1036p25- : la phrase est servie DANS UN LIEN, celui
+    qui ouvre « Aller à la page » —
+    `<a href="javascript:Pagination();">Page <strong>2</strong> sur
+    <strong>2</strong></a> •`. La règle du 30 octobre ne pensait qu'au
+    `<span>` d'un sujet d'une page. Ici le lien prenait sa pilule, et
+    ses deux `<strong>` prenaient chacun la pastille pleine de la page
+    courante : deux ronds de 32 qui débordaient d'une pilule de 34.
+
+    Une phrase reste une phrase, qu'elle soit dans le lien ou dans le
+    span sans lien du sujet d'une page. Ses chiffres sont en gras, pas
+    en pastille. Seul le `<strong>` d'à côté des numéros est la page
+    courante. */
+#modernbb .pagination > a,
+#modernbb .pagination > a:hover {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-pale, #69564c);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+#modernbb .pagination > a:hover {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .pagination > a strong,
+#modernbb .pagination > span:not(:has(a)) strong {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LE « • » QUI SUIT LA PHRASE est un nœud de texte nu, enfant direct
+    du bloc : aucun sélecteur ne l'atteint. On éteint la taille du
+    bloc, et chaque enfant remet la sienne — la phrase et les numéros
+    l'ont déjà, au-dessus. L'écart vient du `gap`. */
+#modernbb .pagination {
+  font-size: 0;
+}
+
+#modernbb .pagination > a,
+#modernbb .pagination > span {
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .pagination > a + span {
+  margin-left: var(--wm-espace-10, 10px);
+}
+
+
 /* ── 5 · le tri ───────────────────────────────────────────────────── */
 
 /*  `02` lui a donné sa surface (`.module`). Il lui manque sa mise en

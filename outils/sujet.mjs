@@ -4216,6 +4216,56 @@ dire(
   pagesBas.hautes === 1,
   `${pagesBas.hautes} barre(s) d'actions`,
 );
+
+//  ── « PAGE 5 SUR 5 » EST UNE PHRASE, PAS TROIS PASTILLES ──────────
+//
+//  22 décembre, sur /t1036p25- : les deux `<strong>` de la phrase
+//  prenaient la pastille pleine de la page courante, et débordaient
+//  de la pilule du lien qui les porte.
+const phrase = await cinqPages.evaluate(() => {
+  const bloc = document.querySelector(".topic-actions .pagination");
+  const ouvreur = bloc?.querySelector(":scope > a");
+  if (bloc == null || ouvreur == null) return null;
+  const r = (e) => e.getBoundingClientRect();
+  const chiffres = [...ouvreur.querySelectorAll("strong")];
+  const puce = [...bloc.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes("\u2022"));
+  let largeurPuce = null;
+  if (puce !== undefined) {
+    const plage = document.createRange();
+    plage.selectNodeContents(puce);
+    largeurPuce = Math.round(plage.getBoundingClientRect().width);
+  }
+  const courante = bloc.querySelector(":scope > span strong");
+  return {
+    chiffres: chiffres.length,
+    fondsDesChiffres: chiffres.map((s) => getComputedStyle(s).backgroundColor),
+    chiffresDansLeLien: chiffres.every((s) =>
+      r(s).top >= r(ouvreur).top - 1 && r(s).bottom <= r(ouvreur).bottom + 1
+    ),
+    fondDuLien: getComputedStyle(ouvreur).backgroundColor,
+    largeurPuce,
+    courantePleine: courante == null ? null : getComputedStyle(courante).backgroundColor,
+  };
+});
+
+dire(
+  "« PAGE 5 SUR 5 » SE LIT COMME UNE PHRASE : chiffres en gras, sans pastille",
+  phrase !== null && phrase.chiffres === 2 &&
+    phrase.fondsDesChiffres.every((f) => f === "rgba(0, 0, 0, 0)") &&
+    phrase.chiffresDansLeLien && phrase.fondDuLien === "rgba(0, 0, 0, 0)",
+  JSON.stringify(phrase),
+);
+dire(
+  "et la page courante, elle, garde sa pastille pleine",
+  phrase !== null && phrase.courantePleine !== null &&
+    phrase.courantePleine !== "rgba(0, 0, 0, 0)",
+  String(phrase?.courantePleine),
+);
+dire(
+  "la puce « • » ne se voit plus, et il y en avait bien une",
+  phrase !== null && phrase.largeurPuce === 0,
+  String(phrase?.largeurPuce),
+);
 await cinqPages.close();
 
 //  ── ET SUR UN SUJET D'UNE SEULE PAGE, RIEN ──────────────────────
