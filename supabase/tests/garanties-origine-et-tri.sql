@@ -1,15 +1,16 @@
 -- ════════════════════════════════════════════════════════════════════
---  D'où vient un Pokémon, et des boîtes qui se trient (migration 0134)
+--  D'où vient un Pokémon, et des boîtes qui se trient (0134, 0136)
 --
 --  « Et si on a obtenu le pokémon autrement que attrapé, comment ça
 --  s'affiche ? » puis « vraiment range r » — 22 décembre.
 --
 --  ── CE QUI SE MESURE ─────────────────────────────────────────────────
 --
---  L'origine : la colonne refuse une valeur inconnue, et le carnet la
---  rend. Chaque fonction qui crée un Pokémon l'écrit : c'est mesuré sur
---  leur définition, parce que les appeler demande chacune un décor
---  entier (un RP clos, une analyse de fossile, une fiche, un œuf).
+--  L'origine : la colonne refuse une valeur inconnue, le carnet la rend,
+--  et les trois déclencheurs l'écrivent — starter, capture, œuf,
+--  fossile. On mesure LES GESTES que font les fonctions (créer, noter
+--  dans l'œuf, noter dans le verdict), pas leur corps : c'est ce qui
+--  permet à une autre migration de les réécrire sans tout casser.
 --
 --  Le tri : l'ordre demandé, le pensionnaire qui ne bouge pas, une seule
 --  boîte qui n'emmène pas les autres, et les refus — un joueur qui
@@ -21,7 +22,7 @@
 --  se nettoie à la main, en bas.
 -- ════════════════════════════════════════════════════════════════════
 
-select plan(17);
+select plan(18);
 
 -- ── le décor ────────────────────────────────────────────────────────
 
@@ -66,10 +67,18 @@ values ('eeee0134-0000-0000-0000-00000000000e', 'eeee0134-0000-0000-0000-0000000
 
 -- ── 1 · l'origine ───────────────────────────────────────────────────
 
+--  LE PREMIER POKÉMON DU JOUEUR EST SON STARTER : « Mérisier », case 3,
+--  posé avant les autres dans le décor.
 select is(
   (select origine from pokemon where id = 'eeee0134-0000-0000-0000-00000000000a'),
+  'starter',
+  'LE PREMIER POKÉMON D''UN JOUEUR EST SON STARTER'
+);
+
+select is(
+  (select origine from pokemon where id = 'eeee0134-0000-0000-0000-00000000000b'),
   'autre',
-  'UN POKÉMON POSÉ À LA MAIN EST « autre »'
+  'UN POKÉMON POSÉ À LA MAIN ENSUITE, SANS SUJET, EST « autre »'
 );
 
 select throws_ok(
@@ -84,25 +93,68 @@ select is(
      from jsonb_array_elements(
        carnet_interieur('eeee0134-0000-0000-0000-000000000001') -> 'pokemon') e
     where e ->> 'id' = 'eeee0134-0000-0000-0000-00000000000a'),
-  'autre',
+  'starter',
   'LE CARNET REND L''ORIGINE'
 );
 
-select ok(
-  (select prosrc ~ '''capture''' from pg_proc where oid = 'appliquer_cloture(jsonb)'::regprocedure),
-  'UNE CAPTURE EN RP ÉCRIT « capture »'
+--  UNE CAPTURE EN RP : un sujet de capture suffit.
+insert into pokemon (id, joueur_id, espece_id, emplacement, position, boite_no, capture_dans)
+values ('eeee0134-0000-0000-0000-000000000c01', 'eeee0134-0000-0000-0000-000000000001',
+        9561, 'boite', 25, 9, 913401);
+select is(
+  (select origine from pokemon where id = 'eeee0134-0000-0000-0000-000000000c01'),
+  'capture',
+  'UN POKÉMON CRÉÉ AVEC UN SUJET DE CAPTURE EST « capture »'
 );
-select ok(
-  (select prosrc ~ '''fossile''\s*\)' from pg_proc where oid = 'rendre_fossile(jsonb)'::regprocedure),
-  'UN FOSSILE RENDU ÉCRIT « fossile »'
+
+--  UN ŒUF : `faire_eclore` crée le Pokémon avec un numéro de message,
+--  puis le note dans l'œuf. C'est ce second geste qui dit « oeuf ».
+insert into pokemon (id, joueur_id, espece_id, emplacement, position, boite_no, capture_dans)
+values ('eeee0134-0000-0000-0000-000000000c02', 'eeee0134-0000-0000-0000-000000000001',
+        9562, 'boite', 26, 9, 913402);
+insert into oeuf (id, joueur_id, origine)
+values ('eeee0134-0000-0000-0000-000000000e01', 'eeee0134-0000-0000-0000-000000000001', 'mystere');
+update oeuf set pokemon_id = 'eeee0134-0000-0000-0000-000000000c02'
+ where id = 'eeee0134-0000-0000-0000-000000000e01';
+select is(
+  (select origine from pokemon where id = 'eeee0134-0000-0000-0000-000000000c02'),
+  'oeuf',
+  'UN ŒUF QUI NOTE SON POKÉMON LE DIT « oeuf »'
 );
-select ok(
-  (select prosrc ~ '''starter''' from pg_proc where oid = 'valider_le_personnage(jsonb)'::regprocedure),
-  'LE STARTER ÉCRIT « starter »'
+
+--  UN FOSSILE : `rendre_fossile` écrit le Pokémon dans le verdict.
+insert into pokemon (id, joueur_id, espece_id, emplacement, position, boite_no)
+values ('eeee0134-0000-0000-0000-000000000c03', 'eeee0134-0000-0000-0000-000000000001',
+        9563, 'boite', 27, 9);
+insert into analyse_fossile (id, joueur_id, objet_id, message_id, code)
+values ('eeee0134-0000-0000-0000-000000000f01', 'eeee0134-0000-0000-0000-000000000001',
+        (select min(id) from objet), 913403, 'ESSAI-0134');
+update analyse_fossile
+   set etat = 'rendue',
+       verdict = jsonb_build_object('pokemonId', 'eeee0134-0000-0000-0000-000000000c03')
+ where id = 'eeee0134-0000-0000-0000-000000000f01';
+select is(
+  (select origine from pokemon where id = 'eeee0134-0000-0000-0000-000000000c03'),
+  'fossile',
+  'UN FOSSILE RENDU DIT « fossile »'
 );
+
+--  LES TROIS SONT REMIS À LEUR PLACE : le tri du dessous compte les
+--  Pokémon des boîtes 1 à 15.
+delete from oeuf where id = 'eeee0134-0000-0000-0000-000000000e01';
+delete from analyse_fossile where id = 'eeee0134-0000-0000-0000-000000000f01';
+delete from pokemon where id in ('eeee0134-0000-0000-0000-000000000c01',
+                                 'eeee0134-0000-0000-0000-000000000c02',
+                                 'eeee0134-0000-0000-0000-000000000c03');
+
+--  LA CLÔTURE POSE ENCORE LES ŒUFS. La 0134 l'avait reposée depuis une
+--  copie antérieure à la 0132 et le bloc des œufs avait disparu, sans
+--  qu'aucun essai ne le voie. C'est le corps qu'on mesure ici, parce que
+--  c'est exactement lui qui s'était perdu : la 0136 le rétablit.
 select ok(
-  (select prosrc ~ '''oeuf''\s*\)' from pg_proc where oid = 'faire_eclore(jsonb)'::regprocedure),
-  'UN ŒUF ÉCLOS ÉCRIT « oeuf »'
+  (select prosrc ~* 'insert into oeuf' from pg_proc
+    where oid = 'appliquer_cloture(jsonb)'::regprocedure),
+  'LA CLÔTURE POSE ENCORE LES ŒUFS TROUVÉS À LA FOUILLE (0132, rétablie par la 0136)'
 );
 
 -- ── 2 · trier une boîte ─────────────────────────────────────────────

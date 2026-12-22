@@ -755,6 +755,7 @@ supabase/migrations/0132_la_cloture_pose_les_oeufs.sql
 supabase/migrations/0133_le_carnet_rend_de_nouveau_les_capacites.sql
 supabase/migrations/0134_d_ou_vient_un_pokemon_et_le_tri_des_boites.sql
 supabase/migrations/0135_le_maitre_du_jeu_annonce_les_eclosions.sql
+supabase/migrations/0136_la_cloture_pose_de_nouveau_les_oeufs.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
