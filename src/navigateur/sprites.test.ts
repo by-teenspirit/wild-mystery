@@ -117,8 +117,13 @@ Deno.test("ce qui n'est pas un sprite n'est pas réécrit", () => {
 });
 
 Deno.test("un style venu du stockage est validé avant d'être cru", () => {
-  for (const bon of ["forum", "retro", "gba-ds"]) assert(estUnStyleDeSprite(bon));
-  for (const mauvais of ["", "FORUM", "gen3", null, 1]) {
+  for (const bon of ["forum", "retro", "gba-ds", "gen1", "gen3", "showdown"]) {
+    assert(estUnStyleDeSprite(bon));
+  }
+  //  « gen5 » est Noir et Blanc, qui s'appelle « retro » depuis
+  //  octobre ; la 8ᵉ n'a que des icônes ; le chromatique n'est pas un
+  //  style qu'on choisit.
+  for (const mauvais of ["", "FORUM", "gen5", "gen8", "forum-chromatique", null, 1]) {
     assertFalse(estUnStyleDeSprite(mauvais), String(mauvais));
   }
 });

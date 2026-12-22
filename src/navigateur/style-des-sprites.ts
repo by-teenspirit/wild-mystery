@@ -45,7 +45,8 @@ export type SpriteLu = { especeId: number; anime: boolean };
  *  pas des sprites de style, et ne doivent pas être réécrits. */
 const SOURCES =
   /\/sprites\/pokemon\/((?:versions\/[^?#]+?)|other\/showdown)\/(\d+)\.(gif|png)(?:[?#].*)?$/;
-const FIGES = /\/assets\/sprites-figes\/(forum|retro|gba-ds)\/(\d+)\.png(?:[?#].*)?$/;
+const FIGES =
+  /\/assets\/sprites-figes\/(forum|retro|gba-ds|gen1|gen2|gen3|gen4|gen6|gen9|showdown)\/(\d+)\.png(?:[?#].*)?$/;
 
 /** Le Pokémon et le mouvement d'une adresse de sprite, ou `null` si ce
  *  n'est pas un sprite de style (chromatique compris). */
@@ -56,7 +57,9 @@ export function lireLeSprite(adresse: string): SpriteLu | null {
   if (s === null) return null;
   //  LE CHROMATIQUE RESTE CHROMATIQUE : son dossier porte `/shiny`.
   if (/(^|\/)shiny(\/|$)/.test(s[1])) return null;
-  return { especeId: Number(s[2]), anime: s[3] === "gif" };
+  //  UN PNG PEUT BOUGER : Émeraude, Platine et Heartgold rangent leurs
+  //  animations en APNG, dans un dossier `animated`.
+  return { especeId: Number(s[2]), anime: s[3] === "gif" || /(^|\/)animated(\/|$)/.test(s[1]) };
 }
 
 /**
@@ -84,49 +87,51 @@ export function adresseDansLeStyle(
   return neuve === adresse ? null : neuve;
 }
 
-/** Les styles proposés au joueur, dans l'ordre du panneau. */
+/** Les styles proposés au joueur, dans l'ordre des générations. */
 export const STYLES_PROPOSES: readonly {
   readonly style: StyleDeSprite;
   readonly nom: string;
   readonly detail: string;
 }[] = [
-  { style: "forum", nom: "Ultra-Soleil", detail: "3D animée" },
-  { style: "retro", nom: "Noir et Blanc", detail: "pixel art animé" },
-  { style: "gba-ds", nom: "Émeraude", detail: "pixel art fixe" },
+  { style: "gen1", nom: "Rouge / Bleu", detail: "1re gén." },
+  { style: "gen2", nom: "Cristal", detail: "2e gén., animé" },
+  { style: "gba-ds", nom: "Émeraude", detail: "3e gén." },
+  { style: "gen3", nom: "Émeraude", detail: "3e gén., animé" },
+  { style: "gen4", nom: "Platine", detail: "4e gén., animé" },
+  { style: "retro", nom: "Noir et Blanc", detail: "5e gén., animé" },
+  { style: "gen6", nom: "X / Y", detail: "6e gén." },
+  { style: "forum", nom: "Ultra-Soleil", detail: "7e gén., animé" },
+  { style: "gen9", nom: "Écarlate / Violet", detail: "9e gén." },
+  { style: "showdown", nom: "Showdown", detail: "toutes, animé" },
 ];
+
+/** Ce que le panneau dit sous les styles, mot pour mot — 22 décembre. */
+export const PHRASE_DU_REPLI =
+  "Pour certaines générations, quand un style n'a pas un Pokémon, il prend le sprite de la génération suivante, en restant le plus longtemps possible dans le même genre de dessin.";
 
 /** Le Pokémon de l'aperçu. Évoli : il existe dans les trois styles
  *  sans repli, et il ne dit rien de l'équipe de personne. */
 export const ESPECE_DE_L_APERCU = 133;
 
-/** Le dépôt de sprites épinglé, le même que `data/sprites-couverture.json`
- *  (`base`). L'essai compare les deux : un commit avancé d'un côté et
- *  pas de l'autre se verrait tout de suite. */
-export const BASE_POKEAPI =
-  "https://raw.githubusercontent.com/PokeAPI/sprites/bfb75391935310368065096fa08c51e8970bc43e/sprites/pokemon";
+/*  LES APERÇUS SONT DES COPIES RECADRÉES, rangées dans `assets/apercus/`
+    par `outils/apercus-sprites.py`. Les images de PokeAPI posent Évoli
+    sur des toiles de 64 à 256 px : dans une case de 48, Rouge/Bleu ou
+    Écarlate/Violet tombaient au tiers des autres, et l'aperçu disait
+    « ce style est petit » alors qu'il ne l'est pas.
 
-/*  LES ADRESSES DE L'APERÇU, ÉCRITES ICI ET NON CALCULÉES : le panneau
-    doit montrer les trois styles dès qu'il s'ouvre, sans aller chercher
-    600 Ko de carte pour trois images. L'essai les recalcule depuis la
-    carte et refuse le moindre écart. */
-const APERCU: Readonly<Record<StyleDeSprite, { anime: string; fige: string }>> = {
-  "forum": {
-    anime: "versions/generation-vii/ultra-sun-ultra-moon/133.gif",
-    fige: "assets/sprites-figes/forum/133.png",
-  },
-  "retro": {
-    anime: "versions/generation-v/black-white/animated/133.gif",
-    fige: "assets/sprites-figes/retro/133.png",
-  },
-  "gba-ds": {
-    anime: "versions/generation-iii/emerald/133.png",
-    fige: "versions/generation-iii/emerald/133.png",
-  },
-};
+    Le panneau doit les montrer dès qu'il s'ouvre, sans aller chercher
+    la carte de 1,6 Mo : leurs adresses se déduisent du style seul.
+    L'essai vérifie que chaque fichier existe. */
+const APERCU_EN_GIF: ReadonlySet<StyleDeSprite> = new Set<StyleDeSprite>([
+  "forum",
+  "gen2",
+  "retro",
+  "showdown",
+]);
 
 /** L'adresse de l'aperçu d'un style. Animé sauf si le joueur a demandé
  *  moins de mouvement — la même règle que partout ailleurs. */
 export function adresseDeLApercu(style: StyleDeSprite, anime: boolean, depot: string): string {
-  const chemin = anime ? APERCU[style].anime : APERCU[style].fige;
-  return chemin.startsWith("assets/") ? `${depot}${chemin}` : `${BASE_POKEAPI}/${chemin}`;
+  const ext = anime && APERCU_EN_GIF.has(style) ? "gif" : "png";
+  return `${depot}assets/apercus/${style}-${anime ? "anime" : "fige"}.${ext}`;
 }

@@ -18,7 +18,24 @@
 //  c'est une demande qu'on honore.
 // ════════════════════════════════════════════════════════════════════
 
-export type StyleDeSprite = "forum" | "retro" | "gba-ds";
+/** Les styles que le joueur peut choisir. Les trois premiers datent
+ *  d'octobre ; les sept autres, un par génération, du 22 décembre
+ *  (« mets tout dans le panneau »). Les clés d'octobre ne changent
+ *  pas : elles sont rangées dans les préférences des joueurs. */
+export const STYLES_DE_SPRITE = [
+  "forum",
+  "retro",
+  "gba-ds",
+  "gen1",
+  "gen2",
+  "gen3",
+  "gen4",
+  "gen6",
+  "gen9",
+  "showdown",
+] as const;
+
+export type StyleDeSprite = typeof STYLES_DE_SPRITE[number];
 
 export const STYLE_PAR_DEFAUT: StyleDeSprite = "forum";
 
@@ -55,7 +72,7 @@ const BOUGE: ReadonlySet<Emplacement> = new Set<Emplacement>([
 ]);
 
 export function estUnStyleDeSprite(valeur: unknown): valeur is StyleDeSprite {
-  return valeur === "forum" || valeur === "retro" || valeur === "gba-ds";
+  return (STYLES_DE_SPRITE as readonly unknown[]).includes(valeur);
 }
 
 export type EntreeDeCouverture = {

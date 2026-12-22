@@ -945,6 +945,18 @@
   }
 
   // src/navigateur/sprites.ts
+  var STYLES_DE_SPRITE = [
+    "forum",
+    "retro",
+    "gba-ds",
+    "gen1",
+    "gen2",
+    "gen3",
+    "gen4",
+    "gen6",
+    "gen9",
+    "showdown"
+  ];
   var STYLE_PAR_DEFAUT = "forum";
   var VARIANTE_CHROMATIQUE = "forum-chromatique";
   var BOUGE = /* @__PURE__ */ new Set([
@@ -953,7 +965,7 @@
     "zone"
   ]);
   function estUnStyleDeSprite(valeur) {
-    return valeur === "forum" || valeur === "retro" || valeur === "gba-ds";
+    return STYLES_DE_SPRITE.includes(valeur);
   }
   var StyleInconnu = class extends Error {
     constructor(style) {

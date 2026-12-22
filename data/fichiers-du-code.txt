@@ -62,6 +62,7 @@ outils/annexe-progression.py
 outils/annexe-staff.py
 outils/annexes.py
 outils/annonces.mjs
+outils/apercus-sprites.py
 outils/arbre.mjs
 outils/arbre.py
 outils/arenes.mjs

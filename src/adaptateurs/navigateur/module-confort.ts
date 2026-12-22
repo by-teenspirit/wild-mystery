@@ -53,7 +53,11 @@ import {
 } from "../../navigateur/confort.ts";
 import type { Preferences } from "../../navigateur/preferences.ts";
 import type { StyleDeSprite } from "../../navigateur/sprites.ts";
-import { adresseDeLApercu, STYLES_PROPOSES } from "../../navigateur/style-des-sprites.ts";
+import {
+  adresseDeLApercu,
+  PHRASE_DU_REPLI,
+  STYLES_PROPOSES,
+} from "../../navigateur/style-des-sprites.ts";
 import { adresseDuScript, racineDesDonnees } from "./catalogue.ts";
 import { EVENEMENT_STYLE } from "./module-style-des-sprites.ts";
 
@@ -332,6 +336,11 @@ function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLE
     b.dataset.wmStyle = style;
     const img = doc.createElement("img");
     img.className = "wm-confort__apercu";
+    //  DIX APERÇUS, DONT DES APNG DE TRENTE KILOS : ils ne se chargent
+    //  qu'à l'ouverture du panneau. Fermé, le panneau est en
+    //  `display: none`, et une image paresseuse n'y est pas demandée.
+    img.loading = "lazy";
+    img.decoding = "async";
     img.src = adresseDeLApercu(style, bouge, depot);
     //  L'IMAGE EST DÉCORATIVE : le nom du style dit tout. Et elle montre
     //  SON style, jamais celui du joueur — la réécriture ne la touche pas.
@@ -359,7 +368,11 @@ function blocDesSprites(doc: Document, prefs: Preferences, depot: string): HTMLE
     groupe.appendChild(b);
   }
   marquer(prefs.styleDeSprite());
-  bloc.append(titre, groupe);
+  //  « informe le joueur que pour certaines générations, quand un style
+  //  n'a pas un Pokémon, il prend le sprite de la génération suivante »
+  //  — 22 décembre. La phrase est la sienne.
+  const repli = element(doc, "p", "wm-confort__repli", PHRASE_DU_REPLI);
+  bloc.append(titre, groupe, repli);
   return bloc;
 }
 

@@ -10125,6 +10125,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-confort__styles {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--wm-espace-6, 6px);
 }
 
@@ -10133,7 +10134,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   box-sizing: border-box;
   min-width: 0;
   min-height: 44px;
-  flex: 1 1 0;
+  flex: 0 0 calc((100% - 2 * var(--wm-espace-6, 6px)) / 3);
   flex-direction: column;
   align-items: center;
   gap: 2px;
@@ -10170,6 +10171,15 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   font-size: var(--wm-taille-legende, 10.5px);
   font-weight: var(--wm-graisse-gras, 700);
   line-height: 1.2;
+}
+
+#modernbb .wm-confort__repli {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  padding: 0 var(--wm-espace-4, 4px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: 1.45;
 }
 
 #modernbb .wm-confort__style-detail {

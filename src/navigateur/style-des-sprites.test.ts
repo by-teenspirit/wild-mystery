@@ -1,10 +1,8 @@
 import { assert, assertEquals } from "@std/assert";
-import { type CarteDeCouverture, Sprites } from "./sprites.ts";
+import { type CarteDeCouverture, Sprites, STYLES_DE_SPRITE } from "./sprites.ts";
 import {
   adresseDansLeStyle,
   adresseDeLApercu,
-  BASE_POKEAPI,
-  ESPECE_DE_L_APERCU,
   lireLeSprite,
   STYLES_PROPOSES,
 } from "./style-des-sprites.ts";
@@ -71,7 +69,9 @@ Deno.test("un figé du forum devient le figé du style choisi", () => {
   );
   assertEquals(
     adresseDansLeStyle(`${DEPOT}assets/sprites-figes/forum/133.png`, sprites, "gba-ds", DEPOT),
-    `${B}/versions/generation-iii/emerald/133.png`,
+    //  UN STYLE FIXE SERT SA COPIE RECADRÉE, plus l'image de PokeAPI et
+    //  son vide (22 décembre).
+    `${DEPOT}assets/sprites-figes/gba-ds/133.png`,
   );
 });
 
@@ -83,7 +83,7 @@ Deno.test("un animé reste animé si le style bouge, et devient fixe sinon", () 
   );
   assertEquals(
     adresseDansLeStyle(anime, sprites, "gba-ds", DEPOT),
-    `${B}/versions/generation-iii/emerald/133.png`,
+    `${DEPOT}assets/sprites-figes/gba-ds/133.png`,
   );
 });
 
@@ -114,23 +114,59 @@ Deno.test("MOINS DE MOUVEMENT : un animé devient figé, quel que soit le style"
   );
 });
 
-Deno.test("LES ADRESSES DE L'APERÇU sont celles que la carte donnerait", () => {
-  assertEquals(BASE_POKEAPI, CARTE.base);
+Deno.test("CHAQUE APERÇU EXISTE, animé et figé, pour chaque style proposé", async () => {
   for (const { style } of STYLES_PROPOSES) {
     for (const anime of [true, false]) {
-      const attendu = sprites.adresse(ESPECE_DE_L_APERCU, style, anime ? "zone" : "pokedex");
-      assert(attendu !== null);
-      const complet = attendu.startsWith("assets/") ? `${DEPOT}${attendu}` : attendu;
-      assertEquals(
-        adresseDeLApercu(style, anime, DEPOT),
-        complet,
-        `${style} ${anime ? "animé" : "figé"}`,
-      );
+      const adresse = adresseDeLApercu(style, anime, DEPOT);
+      const fichier = adresse.replace(DEPOT, "");
+      const info = await Deno.stat(fichier);
+      assert(info.isFile && info.size > 0, fichier);
     }
   }
 });
 
-Deno.test("les trois styles proposés sont les trois que la carte connaît", () => {
-  assertEquals(STYLES_PROPOSES.map((s) => s.style).sort(), ["forum", "gba-ds", "retro"]);
-  for (const { style } of STYLES_PROPOSES) assert(CARTE.styles[style] !== undefined);
+Deno.test("UN APERÇU ANIMÉ BOUGE : le gif ou l'APNG a plus d'une image", async () => {
+  //  On compte les images sans décoder : un gif porte un bloc 0x2C par
+  //  image, un APNG un tronçon `fcTL` par image.
+  for (const style of ["forum", "gen2", "gen3", "gen4", "retro", "showdown"] as const) {
+    const octets = await Deno.readFile(adresseDeLApercu(style, true, DEPOT).replace(DEPOT, ""));
+    const texte = new TextDecoder("latin1").decode(octets);
+    const images = texte.startsWith("GIF")
+      ? texte.split("\x00\x2c").length - 1
+      : texte.split("fcTL").length - 1;
+    assert(images > 1, `${style} : ${images} image(s)`);
+  }
+});
+
+Deno.test("LE PANNEAU PROPOSE TOUS LES STYLES, et la carte les connaît tous", () => {
+  assertEquals(
+    STYLES_PROPOSES.map((s) => s.style).sort(),
+    [...STYLES_DE_SPRITE].sort(),
+  );
+  for (const { style } of STYLES_PROPOSES) {
+    assert(CARTE.styles[style] !== undefined, style);
+    //  AUCUN TROU : le repli couvre chaque espèce du Pokédex.
+    assertEquals(Object.keys(CARTE.styles[style].especes).length, 955, style);
+  }
+});
+
+Deno.test("UN APNG D'ÉMERAUDE est un sprite animé, et il se fige dans son style", () => {
+  const apng = `${B}/versions/generation-iii/emerald/animated/133.png`;
+  assertEquals(lireLeSprite(apng), { especeId: 133, anime: true });
+  assertEquals(
+    adresseDansLeStyle(`${DEPOT}assets/sprites-figes/gen3/133.png`, sprites, "forum", DEPOT),
+    `${DEPOT}assets/sprites-figes/forum/133.png`,
+  );
+  assertEquals(
+    adresseDansLeStyle(apng, sprites, "gen4", DEPOT),
+    `${B}/versions/generation-iv/platinum/animated/133.png`,
+  );
+});
+
+Deno.test("LE REPLI RESTE DANS LE PIXEL ART : Carchacrok en Rouge / Bleu", () => {
+  //  Rouge/Bleu n'a que 151 Pokémon. Carchacrok (445) passe au pixel
+  //  art de Platine, pas à la 3D de Showdown — et il est servi recadré.
+  const entree = CARTE.styles["gen1"].especes["445"];
+  assertEquals(entree.source, "versions/generation-iv/platinum/445.png");
+  assertEquals(sprites.adresse(445, "gen1", "pokedex"), "assets/sprites-figes/gen1/445.png");
 });

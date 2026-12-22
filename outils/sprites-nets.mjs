@@ -332,12 +332,15 @@ for (const mouvement of ["normal", "réduit"]) {
         r,
       ) => [r.dataset.wmStyle, r.getAttribute("aria-checked"), r.tabIndex]),
       apercus: radios.map((r) => r.querySelector("img").getAttribute("src")),
+      repli: document.querySelector(".wm-confort__repli")?.textContent ?? "",
     };
   });
+  const forum = panneau.radios.findIndex((r) => r[0] === "forum");
   dire(
-    "LE PANNEAU PROPOSE TROIS STYLES, en groupe radio, le forum coché",
-    panneau.groupe === "radiogroup" && panneau.radios.length === 3 &&
-      panneau.radios[0].join() === "forum,true,0" && panneau.radios[1][1] === "false",
+    "LE PANNEAU PROPOSE LES DIX STYLES, en groupe radio, le forum coché",
+    panneau.groupe === "radiogroup" && panneau.radios.length === 10 &&
+      panneau.radios[forum].join() === "forum,true,0" &&
+      panneau.radios.filter((r) => r[1] === "true").length === 1,
     JSON.stringify(panneau.radios),
   );
   const bouge = mouvement === "normal";
@@ -345,12 +348,18 @@ for (const mouvement of ["normal", "réduit"]) {
     bouge
       ? "CHAQUE STYLE A SON APERÇU ANIMÉ, du même Pokémon"
       : "MOINS DE MOUVEMENT : les aperçus sont figés",
-    new Set(panneau.apercus).size === 3 &&
-      panneau.apercus.every((a) => /\/133\.(gif|png)$/.test(a)) &&
+    new Set(panneau.apercus).size === 10 &&
+      panneau.apercus.every((a) => a.includes("/assets/apercus/")) &&
       (bouge
-        ? panneau.apercus[0].endsWith("ultra-sun-ultra-moon/133.gif")
-        : panneau.apercus[0].endsWith("sprites-figes/forum/133.png")),
+        ? panneau.apercus[forum].endsWith("apercus/forum-anime.gif")
+        : panneau.apercus[forum].endsWith("apercus/forum-fige.png")),
     panneau.apercus.map((a) => fin(a, 2)).join(" · "),
+  );
+  //  « informe le joueur que pour certaines générations, quand un style
+  //  n'a pas un Pokémon, il prend le sprite de la génération suivante »
+  dire(
+    "LE PANNEAU DIT CE QUE FAIT LE REPLI",
+    panneau.repli.includes("il prend le sprite de la génération suivante"),
   );
 
   await p.click(".wm-confort__bouton");
@@ -396,17 +405,17 @@ for (const mouvement of ["normal", "réduit"]) {
 
   await p.focus('[data-wm-style="retro"]');
   await p.keyboard.press("ArrowRight");
-  await attendre("/versions/");
+  await attendre("/gen6/|/versions/");
   const clavier = await p.evaluate(() => ({
     choisi: document.querySelector('[role="radio"][aria-checked="true"]')?.dataset.wmStyle,
     focus: document.activeElement?.dataset?.wmStyle,
   }));
   apres = await src();
-  const gba = CARTE.styles["gba-ds"].especes["359"].fige;
+  const gba = CARTE.styles["gen6"].especes["359"].fige;
   dire(
-    "AU CLAVIER, la flèche passe à Émeraude, et le focus suit",
-    clavier.choisi === "gba-ds" && clavier.focus === "gba-ds" &&
-      apres.fige === `${BASE}/${gba}`,
+    "AU CLAVIER, la flèche passe à X / Y, et le focus suit",
+    clavier.choisi === "gen6" && clavier.focus === "gen6" &&
+      apres.fige === (gba.startsWith("assets/") ? `${PAGES}${gba}` : `${BASE}/${gba}`),
     `${JSON.stringify(clavier)} · ${fin(apres.fige, 3)}`,
   );
 

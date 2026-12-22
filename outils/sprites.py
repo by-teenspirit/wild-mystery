@@ -154,6 +154,94 @@ STYLES = {
             ("other/showdown", "gif"),
         ],
     },
+    #  ── UNE GÉNÉRATION PAR STYLE (22 décembre) ─────────────────────
+    #
+    #  « tu pourrais ajouter plus de générations dans le panneau ? »,
+    #  puis « mets tout dans le panneau ». Les dossiers sont relevés
+    #  dans l'arbre du dépôt au commit épinglé, pas devinés.
+    #
+    #  LE REPLI RESTE DANS LE MÊME GENRE DE DESSIN AUSSI LONGTEMPS QUE
+    #  POSSIBLE. Rouge/Bleu n'a que 151 Pokémon : le 152ᵉ ne passe pas
+    #  en 3D, il prend le pixel art de la génération suivante, puis de
+    #  la suivante — la 3D de Showdown n'arrive qu'en dernier, pour les
+    #  Pokémon qu'aucun pixel art n'a jamais dessinés.
+    #
+    #  LA 8ᵉ GÉNÉRATION MANQUE : le dépôt n'a d'Épée/Bouclier que des
+    #  icônes de 68 px, pas des sprites.
+    "gen1": {
+        "titre": "Rouge / Bleu",
+        "anime": False,
+        "sources": [
+            ("versions/generation-i/red-blue/transparent", "png"),
+            ("versions/generation-ii/crystal/transparent", "png"),
+            ("versions/generation-iii/emerald", "png"),
+            ("versions/generation-iv/platinum", "png"),
+            ("versions/generation-v/black-white/animated", "gif"),
+            ("other/showdown", "gif"),
+        ],
+    },
+    "gen2": {
+        "titre": "Cristal",
+        "anime": True,
+        "sources": [
+            ("versions/generation-ii/crystal/animated", "gif"),
+            ("versions/generation-iii/emerald/animated", "png"),
+            ("versions/generation-iv/platinum/animated", "png"),
+            ("versions/generation-v/black-white/animated", "gif"),
+            ("other/showdown", "gif"),
+        ],
+    },
+    #  ÉMERAUDE EXISTE DEUX FOIS : `gba-ds`, fixe, choisi par des joueurs
+    #  depuis octobre, et celui-ci, animé. « garde les deux pour
+    #  émeraude ».
+    "gen3": {
+        "titre": "Émeraude animé",
+        "anime": True,
+        "sources": [
+            ("versions/generation-iii/emerald/animated", "png"),
+            ("versions/generation-iv/platinum/animated", "png"),
+            ("versions/generation-v/black-white/animated", "gif"),
+            ("other/showdown", "gif"),
+        ],
+    },
+    "gen4": {
+        "titre": "Platine",
+        "anime": True,
+        "sources": [
+            ("versions/generation-iv/platinum/animated", "png"),
+            ("versions/generation-iv/heartgold-soulsilver/animated", "png"),
+            ("versions/generation-v/black-white/animated", "gif"),
+            ("other/showdown", "gif"),
+        ],
+    },
+    "gen6": {
+        "titre": "X / Y",
+        "anime": False,
+        "sources": [
+            ("versions/generation-vi/x-y", "png"),
+            ("versions/generation-vi/omegaruby-alphasapphire", "png"),
+            ("versions/generation-vii/ultra-sun-ultra-moon", "gif"),
+            ("other/showdown", "gif"),
+        ],
+    },
+    #  `other/home` AURAIT ÉTÉ LE REPLI NATUREL, et il pèse cent kilos
+    #  par image (512 px) : une grille de Pokédex en ferait quinze
+    #  mégas. Showdown, figé, pèse trois kilos.
+    "gen9": {
+        "titre": "Écarlate / Violet",
+        "anime": False,
+        "sources": [
+            ("versions/generation-ix/scarlet-violet", "png"),
+            ("other/showdown", "gif"),
+        ],
+    },
+    "showdown": {
+        "titre": "Showdown",
+        "anime": True,
+        "sources": [
+            ("other/showdown", "gif"),
+        ],
+    },
 }
 
 
@@ -317,6 +405,11 @@ def figer(octets, destination):
     boite = image.getbbox()
     if boite is not None:
         image = image.crop(boite)
+    #  ÉCARLATE/VIOLET DESSINE EN 256 px. Une case de forum en fait 56 :
+    #  au-delà de 128, on ne garde que du poids.
+    if max(image.size) > 128:
+        r = 128 / max(image.size)
+        image = image.resize((round(image.width * r), round(image.height * r)), Image.LANCZOS)
     image.save(destination, "PNG", optimize=True)
     return os.path.getsize(destination)
 
@@ -336,7 +429,14 @@ def traiter(espece, style, reprendre=True):
         return espece, {"manquant": True}
 
     fiche = {"source": chemin}
-    if extension == "gif":
+    #  UN PNG PEUT ÊTRE ANIMÉ : Émeraude, Platine et Heartgold rangent
+    #  leurs animations en APNG, dans un dossier `animated`. Il se fige
+    #  comme un gif — sinon une grille de Pokédex se mettrait à bouger.
+    #  ET UN PNG FIXE SE COPIE AUSSI, RECADRÉ (22 décembre) : Rouge/Bleu
+    #  pose un Pokémon de 40 px sur une toile de 96, Écarlate/Violet sur
+    #  256. Servi tel quel, il tombait au quart de sa case. Seuls les
+    #  styles fixes sont concernés : les animés ont déjà leur figé.
+    if extension == "gif" or "/animated" in chemin or not STYLES[style]["anime"]:
         dossier = os.path.join(RACINE, "assets", "sprites-figes", style)
         os.makedirs(dossier, exist_ok=True)
         poids = figer(octets, os.path.join(dossier, f"{espece}.png"))
