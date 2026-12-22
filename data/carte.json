@@ -79,7 +79,11 @@
     "y": 543
    },
    "forme": "M 659.984 521.072 C 656.225 540.118 684 560.619 716.653 587.152 C 726.473 595.132 881.956 657.528 888.707 657.528 C 906.288 657.528 873.55 629.269 879.501 612.725 C 883.071 602.801 890.556 600.494 896.89 592.062 C 910.116 574.456 926.096 565.378 925.327 543.371 C 924.602 522.593 904.47 518.468 888.707 504.91 C 867.886 487.001 866.068 484.768 838.789 481.588 C 822.679 479.709 796.578 479.301 782.324 471.563 C 769.994 464.87 774.507 446.265 760.638 444.149 C 757.637 443.691 752.414 451.001 749.795 452.537 C 728.519 465.016 723.77 470.869 705.196 481.588 C 681.575 495.219 663.052 505.524 659.984 521.072 Z",
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/libra-echoue.jpg"
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/libra-echoue.jpg",
+   "etiquette": {
+    "x": 762,
+    "y": 508
+   }
   },
   {
    "forumId": 38,
@@ -135,7 +139,11 @@
     "y": 465
    },
    "forme": "M 704.583 464.812 C 704.583 486.054 676.097 503.273 640.957 503.273 C 605.818 503.273 577.332 486.054 577.332 464.812 C 577.332 443.57 605.818 426.35 640.957 426.35 C 676.097 426.35 704.583 443.57 704.583 464.812 Z",
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/oasis-perdue.jpg"
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/oasis-perdue.jpg",
+   "etiquette": {
+    "x": 632,
+    "y": 488
+   }
   },
   {
    "forumId": 105,
@@ -149,7 +157,11 @@
     "y": 908
    },
    "forme": "M 743.167 911.333 C 741.657 897.078 748.806 887.219 760.556 879.009 C 769.563 872.715 784.456 882.326 787.766 871.848 C 788.945 868.115 786.417 865.499 787.766 861.824 C 790.549 854.238 800.912 858.983 806.587 853.231 C 811.106 848.652 809.613 843.047 814.361 838.706 C 820.254 833.319 826.173 834.735 833.797 832.364 C 839.372 830.63 842.381 829.155 848.117 828.068 C 863.981 825.06 873.423 829.114 889.239 832.364 C 898.635 834.295 905.476 832.718 912.97 838.706 C 918.355 843.009 918.872 847.708 922.995 853.231 C 930.958 863.898 941.225 866.335 945.294 879.009 C 948.469 888.898 946.474 895.285 945.294 905.605 C 944.044 916.54 946.618 925.324 938.748 933.019 C 935.289 936.4 930.488 935.149 928.109 939.361 C 925.752 943.535 929.892 947.186 928.109 951.636 C 924.785 959.934 913.673 954.837 907.242 961.046 C 903.781 964.388 903.662 967.858 900.081 971.071 C 891.766 978.531 883.217 977.22 872.054 976.799 C 859.303 976.318 853.215 970.317 840.957 966.775 C 832.616 964.364 826.823 965.673 819.476 961.046 C 811.546 956.053 811.848 948.032 804.337 942.429 C 796.345 936.468 790.396 934.898 780.605 933.019 C 770.719 931.12 763.397 938.301 754.828 933.019 C 746.642 927.973 744.179 920.895 743.167 911.333 Z",
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/volcan-sombre.jpg"
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/volcan-sombre.jpg",
+   "etiquette": {
+    "x": 858,
+    "y": 842
+   }
   },
   {
    "forumId": 35,
@@ -205,7 +217,11 @@
     "y": 436
    },
    "forme": "M 774.345 442.717 C 791.326 411.825 805.922 395.261 835.311 375.409 C 853.167 363.348 863.884 347.303 885.025 351.473 C 900.309 354.488 911.64 360.759 916.939 375.409 C 920.228 384.5 914.927 390.708 916.939 400.164 C 921.439 421.305 961.635 423.206 952.332 442.717 C 937.602 473.609 924.714 473.609 898.322 491.408 C 879.343 504.207 865.163 476.632 842.471 473.609 C 825.365 471.33 813.542 481.668 798.281 473.609 C 784.786 466.482 766.994 456.091 774.345 442.717 Z",
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/planque-snatch.jpg"
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/planque-snatch.jpg",
+   "etiquette": {
+    "x": 848,
+    "y": 394
+   }
   },
   {
    "forumId": 46,
@@ -219,7 +235,11 @@
     "y": 184
    },
    "forme": "M 282.897 176.966 C 276.656 159.227 283.417 146.016 293.126 129.912 C 298.128 121.615 299.673 112.279 309.288 111.09 C 320.963 109.646 323.119 123.533 329.541 133.39 C 341.093 151.118 353.375 165.972 344.885 185.354 C 339.921 196.687 334.177 204.433 322.176 207.449 C 303.345 212.182 289.341 195.282 282.897 176.966 Z",
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/relique-sacree.jpg"
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/relique-sacree.jpg",
+   "etiquette": {
+    "x": 363,
+    "y": 146
+   }
   },
   {
    "forumId": 37,
@@ -260,7 +280,8 @@
     "x": 610,
     "y": 109
    },
-   "forme": "M 546.236 93.085 C 542.313 112.695 555.724 125.266 571.399 137.684 C 590.535 152.843 609.666 157.421 632.774 149.55 C 656.145 141.589 680.895 125.676 674.304 101.882 C 667.984 79.062 641.346 82.64 617.84 79.787 C 589.606 76.36 551.815 65.196 546.236 93.085 Z"
+   "forme": "M 546.236 93.085 C 542.313 112.695 555.724 125.266 571.399 137.684 C 590.535 152.843 609.666 157.421 632.774 149.55 C 656.145 141.589 680.895 125.676 674.304 101.882 C 667.984 79.062 641.346 82.64 617.84 79.787 C 589.606 76.36 551.815 65.196 546.236 93.085 Z",
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/mont-bataille.jpg"
   },
   {
    "forumId": 16,
@@ -271,7 +292,8 @@
    "ancre": {
     "x": 735,
     "y": 300
-   }
+   },
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/tour-titanite.jpg"
   },
   {
    "forumId": 12,
@@ -283,10 +305,7 @@
     "x": 800,
     "y": 545
    },
-   "etiquette": {
-    "x": 800,
-    "y": 561
-   }
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/pyrite.jpg"
   },
   {
    "forumId": 15,
@@ -297,7 +316,8 @@
    "ancre": {
     "x": 800,
     "y": 600
-   }
+   },
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/suerebe.jpg"
   },
   {
    "forumId": 5,
@@ -309,10 +329,7 @@
     "x": 650,
     "y": 455
    },
-   "etiquette": {
-    "x": 650,
-    "y": 471
-   }
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/phenacit.jpg"
   },
   {
    "forumId": 18,
@@ -324,10 +341,7 @@
     "x": 800,
     "y": 430
    },
-   "etiquette": {
-    "x": 800,
-    "y": 446
-   }
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/station-service.jpg"
   },
   {
    "forumId": 13,
@@ -338,7 +352,8 @@
    "ancre": {
     "x": 405,
     "y": 800
-   }
+   },
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/port-amaree.jpg"
   },
   {
    "forumId": 14,
@@ -350,10 +365,7 @@
     "x": 270,
     "y": 200
    },
-   "etiquette": {
-    "x": 224,
-    "y": 160
-   }
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/samaragd.jpg"
   },
   {
    "forumId": 17,
@@ -365,11 +377,7 @@
     "x": 850,
     "y": 905
    },
-   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/ile-tenebra.jpg",
-   "etiquette": {
-    "x": 850,
-    "y": 921
-   }
+   "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/ile-tenebra.jpg"
   }
  ],
  "_mer": "ÉCRIT PAR `outils/carte-mer.py`. Les bandes vont de la PLUS PROCHE de la côte à la plus lointaine ; le module les peint dans l'ordre inverse, la plus lointaine d'abord, pour qu'elles s'emboîtent.",

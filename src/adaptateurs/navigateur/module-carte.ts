@@ -82,10 +82,29 @@ import {
   type Lieu,
   nombreDans,
   ordreDeDessin,
+  ranger,
   type Vue,
   ZOOM_MAX,
   ZOOM_MIN,
 } from "../../navigateur/carte.ts";
+import {
+  chaleur,
+  compteParFiltre,
+  estAccessible,
+  estNonLu,
+  estRecent,
+  type Filtre,
+  garde,
+  initiales,
+  motDuFiltre,
+  type Option,
+  OPTIONS,
+  parActivite,
+  REGLAGES_PAR_DEFAUT,
+  type ReglagesDeCarte,
+  sujetsMax,
+  type VueDeColonne,
+} from "../../navigateur/carte-reglages.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -138,6 +157,18 @@ export function comptagesDe(doc: Document | DocumentFragment): Map<number, Compt
       "dd.lastpost a:not(.last-post-icon)",
     );
     const avatar = ligne.querySelector<HTMLImageElement>("dd.lastpost img");
+    //  ── NOUVEAUX MESSAGES, LUS SUR L'ICÔNE DE LA LIGNE ───────────────
+    //
+    //  Forumactif le dit par l'image de statut : son texte de
+    //  remplacement, son adresse, ou le fond en ligne du `<dl>` avant
+    //  que `module-categories` ne la sorte dans une pastille.
+    const statut = [
+      ...Array.from(ligne.querySelectorAll<HTMLImageElement>("dl.icon img"))
+        .filter((i) => i.closest("dd.lastpost") === null)
+        .map((i) => `${i.alt} ${i.getAttribute("src") ?? ""}`),
+      ligne.querySelector("dl.icon")?.getAttribute("style") ?? "",
+    ].join(" ");
+    const nonLu = estNonLu(statut, "");
 
     //  ── LE DERNIER MESSAGE SE LIT DANS LES DEUX FORMES ──────────────
     //
@@ -219,6 +250,7 @@ export function comptagesDe(doc: Document | DocumentFragment): Map<number, Compt
       ...(quand === "" ? {} : { quand }),
       ...(description === "" ? {} : { description }),
       ...(sousForums.length === 0 ? {} : { sousForums }),
+      ...(nonLu ? { nonLu } : {}),
     });
   }
   return sortie;
@@ -266,22 +298,6 @@ export type Pose = {
   /** Pose les comptages arrivés après coup. */
   readonly enrichir: (comptages: Map<number, Comptage>) => void;
 };
-
-function legende(doc: Document, carte: Carte): HTMLElement {
-  //  LA LÉGENDE N'EST PAS DÉCORATIVE. C'est elle qui apprend le code
-  //  couleur ; sans elle, les quatre teintes sont quatre teintes.
-  const bloc = el(doc, "ul", "wm-carte__legende");
-  const vues = new Map<string, Lieu>();
-  for (const l of carte.lieux) if (!vues.has(cleDeFamille(l))) vues.set(cleDeFamille(l), l);
-  for (const [cle, lieu] of vues) {
-    const item = el(doc, "li", "wm-carte__legende-item");
-    item.dataset.wmFamille = cle;
-    item.appendChild(el(doc, "span", "wm-carte__pastille"));
-    item.appendChild(el(doc, "span", "wm-carte__legende-mot", familleDe(lieu)));
-    bloc.appendChild(item);
-  }
-  return bloc;
-}
 
 /** Pose l'hôte de la carte au bon endroit de l'index, s'il n'y est pas.
  *
@@ -384,6 +400,16 @@ export type OptionsDeCarte = {
    *  ici ». Elles restent sur le dessin parce qu'elles situent les
    *  zones les unes par rapport aux autres. */
   readonly sansVilles?: boolean;
+  /** Les réglages du joueur : où les lire, où les retenir. Leur
+   *  présence ouvre les outils de l'index — les options de la carte,
+   *  l'onglet Activité et le tri. L'annexe n'en a pas. */
+  readonly reglages?: {
+    readonly lire: () => ReglagesDeCarte;
+    readonly poser: (r: ReglagesDeCarte) => void;
+  };
+  /** Le palier du compte connecté, demandé la première fois qu'on
+   *  allume « Mon palier ». `null` hors connexion. */
+  readonly palierDuJoueur?: () => Promise<number | null>;
 };
 
 export function poserLaCarte(
@@ -430,32 +456,21 @@ function dessinerLaCarte(
   options: OptionsDeCarte,
 ): Pose {
   const racine = el(doc, "section", "wm-carte");
-  //  ── IL N'Y A PLUS DE « CARTE EN LARGE » ─────────────────────────
-  //
-  //  Elle a vécu une journée. Le 4 novembre, « je trouve la carte
-  //  petite » : on avait répondu en couchant la colonne sous le dessin,
-  //  pour que le cadre prenne les 880 pixels entiers. Le 5, « garde-la
-  //  à gauche et pas au centre comme avant, ne réduis pas sa taille,
-  //  remets la liste des lieux à droite ».
-  //
-  //  Les deux demandes ne se contredisent pas, et c'est la leçon : la
-  //  carte n'était pas petite parce que la colonne était à côté, elle
-  //  était petite parce que la PAGE faisait 880. L'annexe est passée en
-  //  pleine largeur depuis, et le panneau a disparu — le cadre a donc
-  //  gagné trois cents pixels sans qu'on touche à la disposition, qui
-  //  est redevenue celle de l'index. Une classe de moins à tenir.
   racine.setAttribute("aria-label", "La carte de Rhode");
+  const avecOutils = options.reglages !== undefined;
+  let reglages: ReglagesDeCarte = options.reglages?.lire() ?? REGLAGES_PAR_DEFAUT;
+  const retenir = (): void => options.reglages?.poser(reglages);
 
-  // ── le titre ─────────────────────────────────────────────────────
+  // ── le titre et les filtres ──────────────────────────────────────
   //
-  //  « il faut un titre à cette map ». Un `h2` : la carte remplace deux
-  //  catégories, qui en portaient chacune un, et un bloc sans titre
-  //  dans le plan du document est un bloc qu'un lecteur d'écran ne sait
-  //  pas annoncer.
+  //  « il faut un titre à cette map ». Les filtres sont à côté, et ils
+  //  remplacent la légende : chaque bouton porte la couleur ET le mot
+  //  de sa famille, et le nombre de lieux qu'il garde.
   const tete = el(doc, "header", "wm-carte__tete");
-  tete.appendChild(el(doc, "p", "wm-carte__surtitre", "Les territoires"));
-  tete.appendChild(el(doc, "h2", "wm-carte__titre", "La carte de Rhode"));
-  tete.appendChild(
+  const titres = el(doc, "div", "wm-carte__titres");
+  titres.appendChild(el(doc, "p", "wm-carte__surtitre", "Les territoires"));
+  titres.appendChild(el(doc, "h2", "wm-carte__titre", "La carte de Rhode"));
+  titres.appendChild(
     el(
       doc,
       "p",
@@ -464,6 +479,42 @@ function dessinerLaCarte(
         "depuis la liste.",
     ),
   );
+  tete.appendChild(titres);
+
+  //  CE QU'ON PEUT CHOISIR. Avec `sansVilles`, une ville est dessinée
+  //  mais inerte : ni tabulation, ni rôle de bouton, ni clic.
+  const choisissable = (lieu: Lieu): boolean =>
+    options.sansVilles !== true || lieu.type !== "ville";
+  const listes = carte.lieux.filter(choisissable);
+
+  const filtres = el(doc, "div", "wm-carte__filtres");
+  filtres.setAttribute("role", "group");
+  filtres.setAttribute("aria-label", "Filtrer les territoires");
+  const boutonsDeFiltre = new Map<Filtre, HTMLButtonElement>();
+  for (const [filtre, n] of compteParFiltre(listes)) {
+    const b = el(doc, "button", "wm-carte__filtre");
+    b.type = "button";
+    b.dataset.wmFiltre = filtre;
+    if (filtre !== "tout") {
+      const p = el(doc, "span", "wm-carte__pastille");
+      p.setAttribute("aria-hidden", "true");
+      b.dataset.wmFamille = filtre;
+      b.appendChild(p);
+    }
+    b.appendChild(el(doc, "span", "wm-carte__filtre-mot", motDuFiltre(filtre)));
+    b.appendChild(el(doc, "span", "wm-carte__filtre-compte", String(n)));
+    b.addEventListener("click", () => {
+      reglages = { ...reglages, filtre };
+      retenir();
+      appliquer();
+    });
+    filtres.appendChild(b);
+    boutonsDeFiltre.set(filtre, b);
+  }
+  //  UN FILTRE ENREGISTRÉ QUI N'EXISTE PLUS ICI — « Villes » sur
+  //  l'annexe, qui n'en liste pas — retombe sur « Tout ».
+  if (!boutonsDeFiltre.has(reglages.filtre)) reglages = { ...reglages, filtre: "tout" };
+  tete.appendChild(filtres);
   racine.appendChild(tete);
 
   const corps = el(doc, "div", "wm-carte__corps");
@@ -476,28 +527,41 @@ function dessinerLaCarte(
     //  Le repère, lisible depuis le dehors : le harnais en a besoin
     //  pour vérifier les bornes sans les réciter.
     "data-wm-repere": `${carte.repere.largeur} ${carte.repere.hauteur}`,
-    //  Le dessin est décoratif en lui-même : tout ce qu'il dit est
-    //  repris en texte dans la liste à droite. Le groupe des formes,
-    //  lui, est bien exposé — ce sont des boutons.
     role: "application",
     "aria-label": "Carte de Rhode. Les mêmes lieux sont listés à droite.",
   });
+  const defs = svg(doc, "defs", {});
+  //  LES HACHURES D'UNE ZONE FERMÉE. Pas un voile sombre : grisée, une
+  //  zone se lisait comme « la mienne » — l'inverse de ce qu'elle dit.
+  const hachures = svg(doc, "pattern", {
+    id: "wm-carte-hachures",
+    width: "14",
+    height: "14",
+    patternUnits: "userSpaceOnUse",
+    patternTransform: "rotate(45)",
+  });
+  hachures.appendChild(
+    svg(doc, "rect", { class: "wm-carte__hachures-fond", width: "14", height: "14" }),
+  );
+  hachures.appendChild(
+    svg(doc, "line", {
+      class: "wm-carte__hachures-trait",
+      x1: "0",
+      y1: "0",
+      x2: "0",
+      y2: "14",
+    }),
+  );
+  defs.appendChild(hachures);
+  dessin.appendChild(defs);
+
   //  ── LA MER, AVANT TOUT LE RESTE ───────────────────────────────────
   //
-  //  Elle est DANS le SVG, pas en image de fond sur le cadre : elle se
-  //  déplace et se zoome avec la carte, elle est calée sur la côte par
-  //  construction, et elle prend ses couleurs des jetons — donc elle a
-  //  un thème sombre. Voir `Mer` dans `carte.ts`.
-  //
-  //  L'ORDRE EST CELUI D'UN EMPILEMENT, PAS D'UNE LISTE. Les bandes
-  //  sont emboîtées : la plus lointaine contient toutes les autres. On
-  //  les peint donc de la plus lointaine à la plus proche, chacune
-  //  recouvrant le centre de la précédente. Peintes dans l'autre sens,
-  //  on ne verrait que la plus lointaine.
+  //  Dans le SVG : elle se déplace et se zoome avec la carte, et elle a
+  //  un thème sombre. Les bandes sont emboîtées, donc peintes de la
+  //  plus lointaine à la plus proche.
   if (carte.mer !== undefined) {
     const mer = svg(doc, "g", { class: "wm-carte__mer", "aria-hidden": "true" });
-    //  Le fond couvre tout le repère : au zoom maximum la vue reste
-    //  dedans (`borner` s'en assure), donc il n'y a jamais de trou.
     mer.appendChild(
       svg(doc, "rect", {
         class: "wm-carte__mer-fond",
@@ -507,14 +571,6 @@ function dessinerLaCarte(
         height: String(carte.repere.hauteur),
       }),
     );
-    //  ── LE DÉGRADÉ EST CALCULÉ ICI, PAS ÉNUMÉRÉ DANS LA FEUILLE ───
-    //
-    //  Neuf bandes, donc neuf teintes. Les écrire une par une dans la
-    //  feuille voudrait dire la rouvrir à chaque fois qu'on change le
-    //  nombre de paliers — et se tromper d'un cran sans que rien ne
-    //  crie. On pose le TAUX DE MÉLANGE sur chaque bande, la feuille
-    //  n'a plus qu'une règle, et le nombre de paliers vit dans
-    //  `outils/carte-mer.py`, là où il est décidé.
     const bandes = [...carte.mer.bandes].reverse();
     const PROFOND = 58;
     const SURFACE = 17;
@@ -548,23 +604,13 @@ function dessinerLaCarte(
     dessin.appendChild(mer);
   }
 
-  //  LA TERRE, PUIS LES ÎLES. Même classe, donc même teinte et même
-  //  trait de côte : une île est du continent détaché, pas autre
-  //  chose. Sans elles, l'Île Ténèbra serait une épingle posée sur
-  //  l'eau.
   for (const d of [carte.terre, ...carte.iles]) {
     if (d !== "") dessin.appendChild(svg(doc, "path", { class: "wm-carte__terre", d }));
   }
   //  ── LA CARTE PEINTE, PAR-DESSUS LE DESSIN ─────────────────────
   //
-  //  Elle est DANS le SVG, pas en fond du cadre : elle se déplace et
-  //  se zoome avec la carte, et elle est calée au repère près. Posée
-  //  en fond CSS, elle aurait dérivé du dessin à chaque largeur
-  //  d'écran — le SVG s'échelonne en `meet`, un fond en `cover`.
-  //
-  //  LE VECTORIEL RESTE DESSOUS. L'image se pose au-dessus de la mer
-  //  et de la terre, pas à leur place : le jour où l'adresse tombe,
-  //  on retrouve la carte dessinée au lieu d'un trou.
+  //  Le vectoriel reste dessous : si l'image ne vient pas, on retire
+  //  `--peinte` et la carte dessinée repasse devant.
   if (carte.fond !== "") {
     const image = svg(doc, "image", {
       class: "wm-carte__peinte",
@@ -575,22 +621,7 @@ function dessinerLaCarte(
       height: String(carte.repere.hauteur),
       preserveAspectRatio: "none",
     });
-    //  `xlink:href` en plus de `href` : Safari a longtemps ignoré le
-    //  second dans un SVG en ligne, et un fond qui manque sur un
-    //  navigateur entier se remarque.
     image.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", carte.fond);
-    //  ── SI LA PEINTURE NE VIENT PAS, LE DESSIN REVIENT ───────────
-    //
-    //  Sous `--peinte`, la feuille cache la mer vectorielle et vide
-    //  les territoires : la peinture porte son propre océan, et deux
-    //  fonds l'un sur l'autre ne se fondent pas — c'est le défaut du
-    //  9 octobre.
-    //
-    //  Mais une image qui ne charge pas laisserait alors un cadre
-    //  bleu uni. On retire donc la classe, et toute la carte dessinée
-    //  repasse devant : mer, bandes, rides, terre et aplats de
-    //  palier. C'est exactement la version d'avant la peinture, et
-    //  elle marche.
     image.addEventListener("error", () => {
       racine.classList.remove("wm-carte--peinte");
       image.remove();
@@ -598,20 +629,24 @@ function dessinerLaCarte(
     dessin.appendChild(image);
     racine.classList.add("wm-carte--peinte");
   }
+  //  LE VOILE DES FILTRES : il assombrit la peinture, et seuls les
+  //  lieux gardés passent devant.
+  dessin.appendChild(
+    svg(doc, "rect", {
+      class: "wm-carte__voile",
+      x: "0",
+      y: "0",
+      width: String(carte.repere.largeur),
+      height: String(carte.repere.hauteur),
+      "aria-hidden": "true",
+    }),
+  );
 
   const formes = new Map<number, SVGElement>();
+  const territoires = new Map<number, SVGPathElement>();
+  const etiquettes = new Map<number, Etiquette>();
   const entrees = new Map<number, HTMLElement>();
-
-  //  LES TERRITOIRES D'ABORD, LES ÉPINGLES ENSUITE. Dans un SVG, c'est
-  //  l'ordre du document qui fait l'empilement, et `ordreDeDessin` est
-  //  la seule chose qui empêche une tache de recouvrir le nom d'un
-  //  point — c'est arrivé à « Mont Bataille », voir la fonction.
-  //  CE QU'ON PEUT CHOISIR. Avec `sansVilles`, une ville est dessinée
-  //  mais inerte : ni tabulation, ni rôle de bouton, ni clic. Un
-  //  élément qui s'annonce « bouton » et ne fait rien est pire qu'un
-  //  élément muet.
-  const choisissable = (lieu: Lieu): boolean =>
-    options.sansVilles !== true || lieu.type !== "ville";
+  const parId = new Map(carte.lieux.map((l) => [l.forumId, l]));
 
   for (const lieu of ordreDeDessin(carte.lieux)) {
     const vif = choisissable(lieu);
@@ -621,156 +656,242 @@ function dessinerLaCarte(
       "data-wm-famille": cleDeFamille(lieu),
       ...(vif ? { tabindex: "0", role: "button" } : { "data-wm-inerte": "1" }),
       //  LE PALIER EST DANS LE NOM ACCESSIBLE, pas seulement dans la
-      //  couleur. « Canyon Lekro, palier 2 » se lit ; une tache ocre,
-      //  non.
+      //  couleur.
       "aria-label": `${lieu.nom}, ${familleDe(lieu).toLowerCase()}`,
     });
     if (lieu.forme !== undefined) {
-      g.appendChild(svg(doc, "path", { class: "wm-carte__forme", d: lieu.forme }));
+      //  ── UN TERRITOIRE : SON APLAT, SON TRAIT, SES HACHURES ────────
+      //
+      //  « Tu peux éviter que les territoires se chevauchent ? » Le
+      //  tracé est le sien et ne bouge pas : c'est le DESSIN qui se
+      //  retient. Le trait est posé à l'intérieur de la forme (coupé
+      //  par elle-même), et le masque retire une bande au bord et la
+      //  place des zones plus petites posées dessus. Deux voisines ne
+      //  se touchent plus, et Relique Sacrée n'est plus recouverte par
+      //  Monts Enneigés.
+      const id = lieu.forumId;
+      const coupe = svg(doc, "clipPath", { id: `wm-carte-coupe-${id}` });
+      coupe.appendChild(svg(doc, "path", { d: lieu.forme }));
+      defs.appendChild(coupe);
+      const terr = svg(doc, "g", {
+        class: "wm-carte__territoire",
+        mask: `url(#wm-carte-masque-${id})`,
+      });
+      const fond = svg(doc, "path", { class: "wm-carte__forme", d: lieu.forme });
+      terr.appendChild(fond);
+      terr.appendChild(
+        svg(doc, "path", {
+          class: "wm-carte__verrou",
+          d: lieu.forme,
+          fill: "url(#wm-carte-hachures)",
+        }),
+      );
+      terr.appendChild(
+        svg(doc, "path", {
+          class: "wm-carte__trait",
+          d: lieu.forme,
+          "clip-path": `url(#wm-carte-coupe-${id})`,
+        }),
+      );
+      g.appendChild(terr);
+      territoires.set(id, fond as SVGPathElement);
     } else {
       g.appendChild(
         svg(doc, "circle", {
           class: "wm-carte__epingle",
           cx: String(lieu.ancre.x),
           cy: String(lieu.ancre.y),
-          r: "9",
+          r: String(RAYON_EPINGLE),
         }),
       );
+      //  La maison : une ville est un endroit où l'on habite.
+      const m = svg(doc, "path", {
+        class: "wm-carte__maison",
+        d: "M-6 0.5 L0 -5 L6 0.5 M-4.2 -0.8 V5.5 H4.2 V-0.8",
+        transform: `translate(${lieu.ancre.x} ${lieu.ancre.y})`,
+        "aria-hidden": "true",
+      });
+      g.appendChild(m);
     }
-    //  LE NOM N'EST PAS FORCÉMENT SUR LE LIEU. Vingt-six étiquettes
-    //  sur 1000 × 640 se chevauchent ; `data/carte.json` porte une
-    //  position écartée pour chacune, calculée une fois. Sans elle,
-    //  on retombe sur l'ancre.
-    const ou = lieu.etiquette ?? lieu.ancre;
-    const mot = svg(doc, "text", {
-      class: "wm-carte__nom",
-      x: String(ou.x),
-      y: String(ou.y + (lieu.forme === undefined ? 26 : 4)),
-      "text-anchor": "middle",
-    });
-    mot.textContent = lieu.nom;
-    g.appendChild(mot);
+    const etiquette = poserLEtiquette(doc, defs, lieu);
+    g.appendChild(etiquette.groupe);
+    etiquettes.set(lieu.forumId, etiquette);
     dessin.appendChild(g);
     formes.set(lieu.forumId, g);
   }
   cadre.appendChild(dessin);
 
-  // ── la colonne de droite, sur toute la hauteur ───────────────────
-  //
-  //  « le panneau de droite doit prendre toute la hauteur ». Le panneau
-  //  ne flotte plus SUR la carte : il tient le haut d'une colonne qui
-  //  monte du bord haut au bord bas du cadre, et la liste occupe ce qui
-  //  reste en défilant.
-  const colonne = el(doc, "div", "wm-carte__colonne");
+  // ── ce que la carte montre ───────────────────────────────────────
+  const boutonsDOption = new Map<Option, HTMLButtonElement>();
+  const echelle = el(doc, "div", "wm-carte__echelle");
+  const noteDuPalier = el(doc, "p", "wm-carte__palier-note");
+  if (avecOutils) {
+    const barreDOptions = el(doc, "div", "wm-carte__options");
+    barreDOptions.setAttribute("role", "group");
+    barreDOptions.setAttribute("aria-label", "Ce que la carte montre");
+    for (const option of OPTIONS) {
+      const b = el(doc, "button", "wm-carte__option");
+      b.type = "button";
+      b.dataset.wmOption = option;
+      const t = el(doc, "span", "wm-carte__temoin");
+      t.setAttribute("aria-hidden", "true");
+      b.appendChild(t);
+      b.appendChild(el(doc, "span", "wm-carte__option-mot", MOT_D_OPTION[option]));
+      b.addEventListener("click", () => {
+        reglages = { ...reglages, [option]: !reglages[option] };
+        retenir();
+        appliquer();
+      });
+      barreDOptions.appendChild(b);
+      boutonsDOption.set(option, b);
+    }
+    cadre.appendChild(barreDOptions);
 
-  //  `null` SUR L'ANNEXE, et il n'est alors pas construit du tout :
-  //  voir `sansPanneau`. Les deux fonctions qui l'écrivent rendent la
-  //  main sur ce `null`, plus bas.
+    //  L'ÉCHELLE DE L'ACTIVITÉ : quatre teintes, du plus calme au plus
+    //  animé, et le nombre de sujets du lieu le plus actif.
+    echelle.appendChild(el(doc, "span", "wm-carte__echelle-titre", "Sujets par lieu"));
+    const teintes = el(doc, "span", "wm-carte__echelle-teintes");
+    teintes.setAttribute("aria-hidden", "true");
+    for (const n of [1, 2, 3, 4]) {
+      const s = el(doc, "span", "wm-carte__echelle-teinte");
+      s.dataset.wmChaleur = String(n);
+      teintes.appendChild(s);
+    }
+    echelle.appendChild(teintes);
+    const bornes = el(doc, "span", "wm-carte__echelle-bornes");
+    bornes.appendChild(el(doc, "span", "", "peu"));
+    bornes.appendChild(el(doc, "span", "wm-carte__echelle-max", ""));
+    echelle.appendChild(bornes);
+    cadre.appendChild(echelle);
+    noteDuPalier.setAttribute("aria-live", "polite");
+    cadre.appendChild(noteDuPalier);
+  }
+
+  // ── la colonne de droite, sur toute la hauteur ───────────────────
+  const colonne = el(doc, "div", "wm-carte__colonne");
   const panneau = options.sansPanneau === true ? null : el(doc, "div", "wm-carte__panneau");
   if (panneau !== null) {
-    //  `polite` et pas `assertive` : le panneau se remplit au clic, donc
-    //  l'utilisateur sait déjà qu'il vient de se passer quelque chose.
     panneau.setAttribute("aria-live", "polite");
     colonne.appendChild(panneau);
   }
 
-  // ── la liste : groupée, et chaque entrée entre dans le forum ─────
+  //  ── LIEUX OU ACTIVITÉ, ET LE TRI ──────────────────────────────────
+  const onglets = el(doc, "div", "wm-carte__onglets");
+  const choixDeVue = el(doc, "div", "wm-carte__vues");
+  choixDeVue.setAttribute("role", "tablist");
+  choixDeVue.setAttribute("aria-label", "La colonne");
+  const boutonsDeVue = new Map<VueDeColonne, HTMLButtonElement>();
+  for (const [vue, mot] of [["lieux", "Lieux"], ["activite", "Activité"]] as const) {
+    const b = el(doc, "button", "wm-carte__vue", mot);
+    b.type = "button";
+    b.id = `wm-carte-onglet-${vue}`;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", `wm-carte-vue-${vue}`);
+    b.addEventListener("click", () => {
+      reglages = { ...reglages, vue };
+      retenir();
+      appliquer();
+    });
+    choixDeVue.appendChild(b);
+    boutonsDeVue.set(vue, b);
+  }
+  onglets.appendChild(choixDeVue);
+  const tri = el(doc, "button", "wm-carte__tri");
+  tri.type = "button";
+  tri.addEventListener("click", () => {
+    reglages = { ...reglages, tri: reglages.tri === "actifs" ? "famille" : "actifs" };
+    retenir();
+    appliquer();
+  });
+  onglets.appendChild(tri);
+  if (avecOutils) colonne.appendChild(onglets);
+
+  // ── la liste : chaque entrée entre dans le forum ─────────────────
   const bloc = el(doc, "div", "wm-carte__liste-cadre");
-  bloc.appendChild(legende(doc, { ...carte, lieux: carte.lieux.filter(choisissable) }));
-  const chiffresDesEntrees = new Map<number, HTMLElement>();
-  const derniersDesEntrees = new Map<number, HTMLElement>();
+  bloc.id = "wm-carte-vue-lieux";
+  if (avecOutils) {
+    bloc.setAttribute("role", "tabpanel");
+    bloc.setAttribute("aria-labelledby", "wm-carte-onglet-lieux");
+  }
+  const items = new Map<number, HTMLLIElement>();
+  const parties = new Map<number, PartiesDEntree>();
 
-  //  LA LISTE NE REPREND QUE CE QU'ON PEUT CHOISIR. Avec `sansVilles`,
-  //  les huit villes restent sur le dessin et sortent de la liste :
-  //  « une liste des zones, en fonction des paliers et le nombre
-  //  d'espèce » — une ville n'est pas une zone et n'a pas d'espèce.
-  for (const groupe of grouper(carte.lieux.filter(choisissable))) {
-    const section = el(doc, "section", "wm-carte__groupe");
-    section.dataset.wmFamille = groupe.cle;
-    const titre = el(doc, "h3", "wm-carte__groupe-titre");
-    titre.appendChild(el(doc, "span", "wm-carte__puce"));
-    titre.appendChild(el(doc, "span", "wm-carte__groupe-mot", groupe.titre));
-    titre.appendChild(
-      el(doc, "span", "wm-carte__groupe-compte", String(groupe.lieux.length)),
-    );
-    section.appendChild(titre);
-
-    const liste = el(doc, "ul", "wm-carte__liste");
-    for (const lieu of groupe.lieux) {
-      const item = el(doc, "li", "wm-carte__item");
-      //  UN LIEN, PAS UN BOUTON. « Cliquer sur la catégorie à droite
-      //  nous fait rentrer dans la catégorie » : c'est une navigation,
-      //  donc un `a[href]` — qui s'ouvre dans un onglet au clic du
-      //  milieu, se copie, et s'annonce comme un lien. Le panneau, lui,
-      //  se remplit depuis la carte et au survol d'une entrée.
-      const entree = doc.createElement("a");
-      entree.className = "wm-carte__entree";
-      entree.href = adresseDuForum(lieu.forumId);
-      entree.dataset.wmForum = String(lieu.forumId);
-      entree.dataset.wmFamille = cleDeFamille(lieu);
-
-      //  ── L'IMAGE DE FOND ────────────────────────────────────────
-      //
-      //  « Peut-être afficher la liste des territoires, avec une image
-      //  de fond » — 4 décembre. Les images existent depuis le
-      //  8 octobre dans `data/carte.json` ; seul le panneau les
-      //  montrait, c'est-à-dire après un clic.
-      //
-      //  UN NŒUD À PART, ET PAS UN `background-image` SUR L'ENTRÉE :
-      //  le texte doit rester lisible par-dessus, donc l'image a son
-      //  voile, et un voile se pose sur un élément qu'on peut
-      //  empiler. Huit des vingt-six lieux n'ont pas d'image — les
-      //  villes — et leur entrée se dessine simplement sans.
-      if (lieu.image !== undefined && lieu.image !== "") {
-        const fond = el(doc, "span", "wm-carte__entree-fond");
-        fond.style.backgroundImage = `url("${lieu.image}")`;
-        fond.setAttribute("aria-hidden", "true");
-        entree.appendChild(fond);
-      }
-
-      const corps = el(doc, "span", "wm-carte__entree-corps");
-      const nom = el(doc, "span", "wm-carte__entree-nom", lieu.nom);
-      corps.appendChild(nom);
-      //  ── LA DERNIÈRE RÉPONSE, SOUS LE NOM ───────────────────────
-      //
-      //  C'est la demande elle-même : « on a l'habitude de voir les
-      //  dernières catégories où y'a eu une réponse ». Vide au
-      //  premier rendu — le relevé de l'index arrive après — et
-      //  rempli par `enrichir`.
-      const dernier = el(doc, "span", "wm-carte__entree-dernier");
-      corps.appendChild(dernier);
-      const chiffres = el(
-        doc,
-        "span",
-        "wm-carte__entree-chiffres",
-        options.chiffreDe?.(lieu.forumId) ?? "—",
-      );
-      corps.appendChild(chiffres);
-      entree.appendChild(corps);
-      const fleche = el(doc, "span", "wm-carte__entree-fleche", "→");
-      fleche.setAttribute("aria-hidden", "true");
-      entree.appendChild(fleche);
-      //  Le palier est déjà dans le titre du groupe juste au-dessus ;
-      //  ici il repart dans le nom accessible, parce qu'une entrée
-      //  atteinte à la tabulation s'annonce seule.
-      //  CE QUE FAIT LE PROCHAIN CLIC, ÉCRIT. À la souris, la flèche
-      //  qui apparaît sur l'entrée choisie dit « maintenant j'entre » ;
-      //  au clavier, rien ne le dirait. `choisir` réécrit cette
-      //  étiquette.
-      entree.setAttribute(
-        "aria-label",
-        `${lieu.nom}, ${familleDe(lieu).toLowerCase()} — voir le détail`,
-      );
-      item.appendChild(entree);
-      liste.appendChild(item);
-      entrees.set(lieu.forumId, entree);
-      chiffresDesEntrees.set(lieu.forumId, chiffres);
-      derniersDesEntrees.set(lieu.forumId, dernier);
+  for (const lieu of ranger(listes)) {
+    const item = el(doc, "li", "wm-carte__item");
+    //  UN LIEN, PAS UN BOUTON : c'est une navigation, qui s'ouvre dans
+    //  un onglet au clic du milieu et marche sans JavaScript.
+    const entree = doc.createElement("a");
+    entree.className = "wm-carte__entree";
+    entree.href = adresseDuForum(lieu.forumId);
+    entree.dataset.wmForum = String(lieu.forumId);
+    entree.dataset.wmFamille = cleDeFamille(lieu);
+    if (lieu.image !== undefined && lieu.image !== "") {
+      const fond = el(doc, "span", "wm-carte__entree-fond");
+      fond.style.backgroundImage = `url("${lieu.image}")`;
+      fond.setAttribute("aria-hidden", "true");
+      entree.appendChild(fond);
     }
-    section.appendChild(liste);
-    bloc.appendChild(section);
+
+    const corpsDEntree = el(doc, "span", "wm-carte__entree-corps");
+    const haut = el(doc, "span", "wm-carte__entree-tete");
+    const tag = el(doc, "span", "wm-carte__tag", familleDe(lieu));
+    tag.dataset.wmFamille = cleDeFamille(lieu);
+    haut.appendChild(tag);
+    haut.appendChild(el(doc, "span", "wm-carte__entree-nom", lieu.nom));
+    const nouveau = el(doc, "span", "wm-carte__tag wm-carte__tag--nouveau", "Nouveau");
+    nouveau.hidden = true;
+    haut.appendChild(nouveau);
+    const cadenas = cadenasHtml(doc);
+    cadenas.hidden = true;
+    haut.appendChild(cadenas);
+    corpsDEntree.appendChild(haut);
+
+    const bas = el(doc, "span", "wm-carte__entree-bas");
+    const avatar = el(doc, "span", "wm-carte__avatar");
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.hidden = true;
+    bas.appendChild(avatar);
+    const textes = el(doc, "span", "wm-carte__entree-textes");
+    //  LA DERNIÈRE RÉPONSE, SOUS LE NOM : « on a l'habitude de voir les
+    //  dernières catégories où y'a eu une réponse ». Remplie par
+    //  `enrichir`.
+    const dernier = el(doc, "span", "wm-carte__entree-dernier");
+    textes.appendChild(dernier);
+    const chiffres = el(
+      doc,
+      "span",
+      "wm-carte__entree-chiffres",
+      options.chiffreDe?.(lieu.forumId) ?? "—",
+    );
+    textes.appendChild(chiffres);
+    bas.appendChild(textes);
+    corpsDEntree.appendChild(bas);
+    entree.appendChild(corpsDEntree);
+    const fleche = el(doc, "span", "wm-carte__entree-fleche", "→");
+    fleche.setAttribute("aria-hidden", "true");
+    entree.appendChild(fleche);
+    entree.setAttribute(
+      "aria-label",
+      `${lieu.nom}, ${familleDe(lieu).toLowerCase()} — voir le détail`,
+    );
+    entree.addEventListener("pointerenter", () => allumer(lieu.forumId, true));
+    entree.addEventListener("pointerleave", () => allumer(lieu.forumId, false));
+    item.appendChild(entree);
+    items.set(lieu.forumId, item);
+    entrees.set(lieu.forumId, entree);
+    parties.set(lieu.forumId, { nouveau, cadenas, avatar, dernier, chiffres });
   }
   colonne.appendChild(bloc);
+
+  //  ── LE GRAPHIQUE DE L'ACTIVITÉ ────────────────────────────────────
+  //
+  //  « Un petit graphique du nombre de sujets dans chaque territoire,
+  //  pour voir rapidement les territoires où y'a le plus de RP. »
+  const activite = el(doc, "div", "wm-carte__activite");
+  activite.id = "wm-carte-vue-activite";
+  activite.setAttribute("role", "tabpanel");
+  activite.setAttribute("aria-labelledby", "wm-carte-onglet-activite");
+  if (avecOutils) colonne.appendChild(activite);
 
   corps.appendChild(cadre);
   corps.appendChild(colonne);
@@ -781,22 +902,279 @@ function dessinerLaCarte(
   const comptages = new Map<number, Comptage>();
   let vue: Vue = { x: 0, y: 0, largeur: carte.repere.largeur, hauteur: carte.repere.hauteur };
   let choisi: number | null = null;
+  let survole: number | null = null;
+  let palier: number | null | undefined = undefined;
+  let palierDemande = false;
 
   const poserLaVue = (): void => {
     dessin.setAttribute("viewBox", `${vue.x} ${vue.y} ${vue.largeur} ${vue.hauteur}`);
   };
 
-  const parId = new Map(carte.lieux.map((l) => [l.forumId, l]));
-
-  //  ZÉRO N'EST PAS « JE NE SAIS PAS ». Un forum vide dit « 0 sujets »,
-  //  un relevé qui n'est pas arrivé dit qu'il n'est pas arrivé. Les
-  //  confondre ferait croire le forum vide pendant une panne réseau.
   const dit = (n: number | null, un: string, plusieurs: string): string =>
     n === null ? `— ${plusieurs}` : `${n} ${n === 1 ? un : plusieurs}`;
 
-  /** Ce que le panneau montre avant le premier clic. Il occupe toute la
-   *  hauteur de la colonne : le laisser vide ferait un trou, et un trou
-   *  ne dit pas quoi faire. */
+  const verrouille = (lieu: Lieu): boolean =>
+    avecOutils && reglages.monPalier && typeof palier === "number" &&
+    !estAccessible(lieu, palier);
+
+  const allumer = (forumId: number, oui: boolean): void => {
+    survole = oui ? forumId : (survole === forumId ? null : survole);
+    for (const [id, g] of formes) g.classList.toggle("wm-carte__lieu--survole", id === survole);
+    //  Noms cachés : le lieu survolé dans la liste montre le sien.
+    if (avecOutils && !reglages.noms) agencerLesEtiquettes();
+  };
+
+  // ── les masques des territoires ──────────────────────────────────
+  //
+  //  Ils se calculent UNE FOIS, sur les boîtes réelles des formes : une
+  //  zone ne se fait masquer que par les zones plus petites qui la
+  //  touchent. Le SVG doit être dans le document — `getBBox` rend zéro
+  //  sur un nœud détaché, et c'est le cas ici.
+  const poserLesMasques = (): void => {
+    const boites = new Map<
+      number,
+      DOMRect | { x: number; y: number; width: number; height: number }
+    >();
+    for (const [id, p] of territoires) {
+      try {
+        boites.set(id, p.getBBox());
+      } catch {
+        boites.set(id, { x: 0, y: 0, width: 0, height: 0 });
+      }
+    }
+    const touche = (
+      a: { x: number; y: number; width: number; height: number },
+      b: { x: number; y: number; width: number; height: number },
+    ): boolean =>
+      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height &&
+      b.y < a.y + a.height;
+    for (const [id, p] of territoires) {
+      const masque = svg(doc, "mask", {
+        id: `wm-carte-masque-${id}`,
+        maskUnits: "userSpaceOnUse",
+        x: "0",
+        y: "0",
+        width: String(carte.repere.largeur),
+        height: String(carte.repere.hauteur),
+      });
+      masque.appendChild(
+        svg(doc, "rect", {
+          x: "0",
+          y: "0",
+          width: String(carte.repere.largeur),
+          height: String(carte.repere.hauteur),
+          fill: "#fff",
+        }),
+      );
+      const d = p.getAttribute("d") ?? "";
+      masque.appendChild(svg(doc, "path", { class: "wm-carte__marge", d }));
+      const a = boites.get(id);
+      for (const [autre, q] of territoires) {
+        const b = boites.get(autre);
+        if (autre === id || a === undefined || b === undefined) continue;
+        if (b.width * b.height >= a.width * a.height || !touche(a, b)) continue;
+        const dq = q.getAttribute("d") ?? "";
+        masque.appendChild(svg(doc, "path", { class: "wm-carte__retrait", d: dq }));
+      }
+      defs.appendChild(masque);
+    }
+  };
+
+  // ── les étiquettes ───────────────────────────────────────────────
+  const agencerLesEtiquettes = (): void => {
+    const max = sujetsMax(comptages.values());
+    const boites = [];
+    for (const lieu of carte.lieux) {
+      const e = etiquettes.get(lieu.forumId);
+      if (e === undefined) continue;
+      const c = comptages.get(lieu.forumId);
+      const montre = {
+        compte: avecOutils && reglages.activite,
+        cadenas: verrouille(lieu),
+        nom: !avecOutils || reglages.noms || survole === lieu.forumId,
+      };
+      e.agencer(montre, c?.sujets ?? 0, chaleur(c?.sujets, max));
+      boites.push({ cle: lieu.forumId, ...e.boite() });
+    }
+    //  LES PASTILLES QUI SE MARCHERAIENT DESSUS s'écartent en hauteur.
+    //  Les étiquettes de `data/carte.json` sont déjà placées pour ne pas
+    //  se toucher : ceci ne rattrape que ce qu'ajoutent les compteurs et
+    //  les cadenas.
+    for (const [id, dy] of ecarterLesEtiquettes(boites)) etiquettes.get(id)?.decaler(dy);
+  };
+
+  // ── appliquer les réglages ───────────────────────────────────────
+  const appliquer = (): void => {
+    const max = sujetsMax(comptages.values());
+    racine.dataset.wmFiltre = reglages.filtre;
+    for (const [f, b] of boutonsDeFiltre) {
+      b.setAttribute("aria-pressed", String(f === reglages.filtre));
+    }
+    for (const [o, b] of boutonsDOption) b.setAttribute("aria-pressed", String(reglages[o]));
+    racine.classList.toggle("wm-carte--sans-noms", avecOutils && !reglages.noms);
+    racine.classList.toggle("wm-carte--activite", avecOutils && reglages.activite);
+    racine.classList.toggle("wm-carte--nouveaux", !avecOutils || reglages.nouveaux);
+    racine.classList.toggle("wm-carte--qui", avecOutils && reglages.qui);
+    racine.classList.toggle("wm-carte--mon-palier", avecOutils && reglages.monPalier);
+
+    for (const lieu of carte.lieux) {
+      const g = formes.get(lieu.forumId);
+      if (g === undefined) continue;
+      const c = comptages.get(lieu.forumId);
+      g.classList.toggle("wm-carte__lieu--hors-filtre", !garde(lieu, reglages.filtre));
+      g.dataset.wmChaleur = String(chaleur(c?.sujets, max));
+      g.toggleAttribute("data-wm-verrouille", verrouille(lieu));
+      g.toggleAttribute("data-wm-non-lu", c?.nonLu === true);
+      g.toggleAttribute("data-wm-recent", estRecent(c?.quand) && (c?.qui ?? "") !== "");
+    }
+    agencerLesEtiquettes();
+
+    // la liste
+    for (const lieu of listes) {
+      const item = items.get(lieu.forumId);
+      const p = parties.get(lieu.forumId);
+      if (item === undefined || p === undefined) continue;
+      item.hidden = !garde(lieu, reglages.filtre);
+      const c = comptages.get(lieu.forumId);
+      p.nouveau.hidden = !(c?.nonLu === true && (!avecOutils || reglages.nouveaux));
+      p.cadenas.hidden = !verrouille(lieu);
+    }
+    rangerLaListe();
+
+    // la colonne
+    const vueActive: VueDeColonne = avecOutils ? reglages.vue : "lieux";
+    for (const [v, b] of boutonsDeVue) {
+      b.setAttribute("aria-selected", String(v === vueActive));
+      b.tabIndex = v === vueActive ? 0 : -1;
+    }
+    bloc.hidden = vueActive !== "lieux";
+    activite.hidden = vueActive !== "activite";
+    tri.hidden = vueActive !== "lieux";
+    tri.textContent = reglages.tri === "actifs" ? "Les plus actifs" : "Par famille";
+    tri.setAttribute(
+      "aria-label",
+      `Trier la liste — ${
+        reglages.tri === "actifs" ? "les plus actifs d'abord" : "par famille"
+      }`,
+    );
+    dessinerLActivite(max);
+
+    // l'échelle et le palier
+    const borne = echelle.querySelector(".wm-carte__echelle-max");
+    if (borne !== null) borne.textContent = `${max} ${max === 1 ? "sujet" : "sujets"}`;
+    if (avecOutils && reglages.monPalier) {
+      if (!palierDemande && options.palierDuJoueur !== undefined) {
+        palierDemande = true;
+        options.palierDuJoueur().then((p) => {
+          palier = p;
+          appliquer();
+        }).catch(() => {
+          palier = null;
+          appliquer();
+        });
+      }
+      noteDuPalier.replaceChildren();
+      if (typeof palier === "number") {
+        noteDuPalier.appendChild(el(doc, "span", "", `Ton palier : ${palier}`));
+        noteDuPalier.appendChild(cadenasHtml(doc));
+        noteDuPalier.appendChild(el(doc, "span", "", "pas encore accessible"));
+      } else if (palier === null || options.palierDuJoueur === undefined) {
+        noteDuPalier.textContent = "Connecte-toi pour voir ton palier.";
+      } else {
+        noteDuPalier.textContent = "Ton palier…";
+      }
+    }
+  };
+
+  /** Range les entrées de la liste : par famille, ou des plus actives
+   *  aux moins actives. Ce sont les MÊMES nœuds qu'on déplace, pas des
+   *  copies : leur état et leurs écouteurs suivent. */
+  const rangerLaListe = (): void => {
+    const sections: HTMLElement[] = [];
+    const section = (cle: string, titre: string, lieux: readonly Lieu[]): void => {
+      const visibles = lieux.filter((l) => items.get(l.forumId)?.hidden === false);
+      if (visibles.length === 0) return;
+      const s = el(doc, "section", "wm-carte__groupe");
+      s.dataset.wmFamille = cle;
+      const t = el(doc, "h3", "wm-carte__groupe-titre");
+      if (cle !== "actifs") t.appendChild(el(doc, "span", "wm-carte__puce"));
+      t.appendChild(el(doc, "span", "wm-carte__groupe-mot", titre));
+      t.appendChild(el(doc, "span", "wm-carte__groupe-compte", String(visibles.length)));
+      s.appendChild(t);
+      const ul = el(doc, "ul", "wm-carte__liste");
+      for (const l of lieux) {
+        const it = items.get(l.forumId);
+        if (it !== undefined) ul.appendChild(it);
+      }
+      s.appendChild(ul);
+      sections.push(s);
+    };
+    if (avecOutils && reglages.tri === "actifs") {
+      const n = (l: Lieu): number => comptages.get(l.forumId)?.sujets ?? 0;
+      section("actifs", "Les plus actifs", [...ranger(listes)].sort((a, b) => n(b) - n(a)));
+    } else {
+      for (const g of grouper(listes)) section(g.cle, g.titre, g.lieux);
+    }
+    bloc.replaceChildren(...sections);
+    if (sections.length === 0) {
+      bloc.appendChild(el(doc, "p", "wm-carte__vide", "Aucun lieu dans ce filtre."));
+    }
+  };
+
+  const dessinerLActivite = (max: number): void => {
+    if (!avecOutils) return;
+    activite.replaceChildren();
+    activite.appendChild(el(doc, "h3", "wm-carte__activite-titre", "Sujets par lieu"));
+    const gardes = listes.filter((l) => garde(l, reglages.filtre));
+    const actifs = parActivite(gardes, comptages);
+    const liste = el(doc, "ol", "wm-carte__barres");
+    for (const lieu of actifs) {
+      const n = comptages.get(lieu.forumId)?.sujets ?? 0;
+      const li = el(doc, "li", "wm-carte__barre");
+      const a = doc.createElement("a");
+      a.className = "wm-carte__barre-lien";
+      a.href = adresseDuForum(lieu.forumId);
+      a.dataset.wmForum = String(lieu.forumId);
+      a.setAttribute(
+        "aria-label",
+        `${lieu.nom}, ${familleDe(lieu).toLowerCase()} — ${n} ${n === 1 ? "sujet" : "sujets"}`,
+      );
+      const rond = el(doc, "span", "wm-carte__rond", MARQUE[cleDeFamille(lieu)] ?? "");
+      rond.dataset.wmFamille = cleDeFamille(lieu);
+      rond.setAttribute("aria-hidden", "true");
+      a.appendChild(rond);
+      const nom = el(doc, "span", "wm-carte__barre-nom");
+      nom.appendChild(el(doc, "span", "wm-carte__barre-mot", lieu.nom));
+      if (verrouille(lieu)) nom.appendChild(cadenasHtml(doc));
+      a.appendChild(nom);
+      const piste = el(doc, "span", "wm-carte__barre-piste");
+      piste.setAttribute("aria-hidden", "true");
+      const plein = el(doc, "span", "wm-carte__barre-plein");
+      plein.dataset.wmChaleur = String(chaleur(n, max));
+      plein.style.width = `${Math.max(4, Math.round((n / Math.max(1, max)) * 100))}%`;
+      piste.appendChild(plein);
+      a.appendChild(piste);
+      a.appendChild(el(doc, "span", "wm-carte__barre-chiffre", String(n)));
+      a.addEventListener("pointerenter", () => allumer(lieu.forumId, true));
+      a.addEventListener("pointerleave", () => allumer(lieu.forumId, false));
+      li.appendChild(a);
+      liste.appendChild(li);
+    }
+    activite.appendChild(liste);
+    const calmes = gardes.length - actifs.length;
+    if (calmes > 0) {
+      activite.appendChild(
+        el(
+          doc,
+          "p",
+          "wm-carte__activite-calmes",
+          `${calmes} ${calmes === 1 ? "lieu" : "lieux"} sans sujet pour l'instant.`,
+        ),
+      );
+    }
+  };
+
+  /** Ce que le panneau montre avant le premier clic. */
   const inviterLePanneau = (): void => {
     if (panneau === null) return;
     panneau.replaceChildren();
@@ -1075,7 +1453,13 @@ function dessinerLaCarte(
     //  JavaScript, ce qui saute tout le trajet du pointeur. C'est un
     //  test qui contourne le code, et il a laissé passer une panne
     //  complète. Il clique à la souris maintenant.
-    if ((ev.target as Element | null)?.closest?.(".wm-carte__zoom") !== null) return;
+    //  Même chose pour les interrupteurs et les encarts posés sur la
+    //  carte : ce sont des boutons, pas de la carte à traîner.
+    if (
+      (ev.target as Element | null)?.closest?.(
+        ".wm-carte__zoom, .wm-carte__options, .wm-carte__echelle, .wm-carte__palier-note",
+      ) !== null
+    ) return;
     attrape = { x: ev.clientX, y: ev.clientY };
     depart = { x: ev.clientX, y: ev.clientY };
     vise = null;
@@ -1150,88 +1534,31 @@ function dessinerLaCarte(
 
   //  ── PAS DE ZOOM À LA MOLETTE ──────────────────────────────────
   //
-  //  Essayé le 9 octobre, retiré le jour même : « enlève le zoom à la
-  //  souris sur la carte, c'est infernal. »
-  //
-  //  Je l'avais écarté au départ en disant qu'une carte qui avale le
-  //  défilement enferme le lecteur, puis je me suis convaincu qu'en
-  //  rendant la main au bout de la course ça passerait. Non : avant
-  //  d'arriver au bout, chaque coup de molette sur la carte zoome au
-  //  lieu de descendre la page, et on ne veut presque jamais ça. Les
-  //  deux boutons suffisent, et ils s'atteignent au clavier.
-
-  //  ── LES ÉTIQUETTES QUI SE MARCHAIENT DESSUS ───────────────────
-  //
-  //  « Le titre "Samaragd" et "Fleuve Paisible" se chevauchent. »
-  //
-  //  ON MESURE, ON NE DEVINE PAS. `getBBox` rend la boîte réelle du
-  //  texte en unités de carte — police, graisse et contour compris.
-  //  C'est la seule façon d'attraper un chevauchement qui dépend d'une
-  //  police qu'on ne contrôle pas entièrement ; une cote écrite à la
-  //  main dans `data/carte.json` serait juste aujourd'hui et fausse au
-  //  prochain nom un peu long.
-  //
-  //  Il faut que le SVG soit DANS le document — `getBBox` rend zéro
-  //  sur un nœud détaché. C'est le cas ici : `hote.replaceChildren`
-  //  est passé bien avant.
-  //
-  //  La règle, elle, est dans `carte.ts` et se teste sans navigateur.
-  const ecarterLesNoms = (): void => {
-    const noms = Array.from(dessin.querySelectorAll<SVGTextElement>(".wm-carte__nom"));
-    const boites = [];
-    for (let i = 0; i < noms.length; i += 1) {
-      let b;
-      try {
-        b = noms[i].getBBox();
-      } catch {
-        //  Un SVG caché n'a pas de boîte. On ne décale rien plutôt
-        //  que de décaler au hasard.
-        return;
-      }
-      if (b.width === 0) return;
-      boites.push({ cle: i, x: b.x, y: b.y, largeur: b.width, hauteur: b.height });
-    }
-    for (const [i, dy] of ecarterLesEtiquettes(boites)) {
-      const n = noms[i];
-      const y = Number(n.getAttribute("y") ?? "0");
-      n.setAttribute("y", String(y + dy));
-      //  Le déplacement se voit : sans ça on chercherait pourquoi un
-      //  nom n'est pas tout à fait où `data/carte.json` le met.
-      n.dataset.wmEcarte = String(Math.round(dy));
-    }
-  };
+  //  Retiré le 9 octobre : « enlève le zoom à la souris sur la carte,
+  //  c'est infernal ». Les deux boutons suffisent, et ils s'atteignent
+  //  au clavier.
 
   poserLaVue();
-  ecarterLesNoms();
+  poserLesMasques();
+  appliquer();
   inviterLePanneau();
 
   const enrichir = (nouveaux: Map<number, Comptage>): void => {
     for (const [id, c] of nouveaux) comptages.set(id, c);
-    //  Les chiffres de la liste, posés au passage : c'est ce qui donne
-    //  sa hiérarchie à la colonne. Un lieu sans relevé garde son tiret.
-    for (const [id, n] of chiffresDesEntrees) {
+    for (const [id, p] of parties) {
       //  LE CHIFFRE DONNÉ PAR L'APPELANT L'EMPORTE : il sait quelque
-      //  chose que les comptages ne disent pas, et il ne doit pas se
-      //  faire écraser par un relevé qui arrive après lui.
+      //  chose que les comptages ne disent pas.
       const sien = options.chiffreDe?.(id);
-      if (sien !== undefined && sien !== null) {
-        n.textContent = sien;
-        continue;
-      }
       const c = comptages.get(id);
-      n.textContent = chiffresEnClair(c) ?? "—";
+      p.chiffres.textContent = sien !== undefined && sien !== null
+        ? sien
+        : chiffresEnClair(c) ?? "—";
+      //  Un lieu sans réponse n'écrit RIEN sous son nom.
+      p.dernier.textContent = derniereReponse(c) ?? "";
+      poserLAvatar(doc, p.avatar, c);
     }
-    //  ── ET LA DERNIÈRE RÉPONSE SOUS CHAQUE NOM ──────────────────
-    //
-    //  Elle ne se lit que sur l'index : c'est pour ça qu'elle arrive
-    //  ici et pas au dessin. Un lieu sans réponse — ou dont le relevé
-    //  n'est pas venu — n'écrit RIEN : vingt-six tirets ne disent
-    //  rien de plus que vingt-six vides, et font du bruit.
-    for (const [id, n] of derniersDesEntrees) {
-      n.textContent = derniereReponse(comptages.get(id)) ?? "";
-    }
-    //  Le panneau ouvert se redessine : sinon il garde ses tirets
-    //  alors que les chiffres viennent d'arriver.
+    for (const [id, e] of etiquettes) e.qui(comptages.get(id));
+    appliquer();
     if (choisi !== null) {
       const l = parId.get(choisi);
       if (l !== undefined) remplirLePanneau(l);
@@ -1239,4 +1566,282 @@ function dessinerLaCarte(
   };
 
   return { racine, choisir, enrichir };
+}
+
+// ── les morceaux ────────────────────────────────────────────────────
+
+const RAYON_EPINGLE = 13;
+
+const MOT_D_OPTION: Readonly<Record<Option, string>> = {
+  noms: "Noms",
+  nouveaux: "Nouveaux messages",
+  activite: "Activité",
+  qui: "Qui écrit",
+  monPalier: "Mon palier",
+};
+
+/** Ce qu'on écrit dans le rond d'une zone : son palier, ou L pour la Ligue. */
+const MARQUE: Readonly<Record<string, string>> = {
+  ville: "V",
+  palier1: "1",
+  palier2: "2",
+  palier3: "3",
+  ligue: "L",
+};
+
+type PartiesDEntree = {
+  readonly nouveau: HTMLElement;
+  readonly cadenas: HTMLElement;
+  readonly avatar: HTMLElement;
+  readonly dernier: HTMLElement;
+  readonly chiffres: HTMLElement;
+};
+
+const CADENAS = "M-3.6 -0.6 h7.2 v5.6 h-7.2 z M-2.2 -0.6 v-2 a2.2 2.2 0 0 1 4.4 0 v2";
+
+/** Le cadenas d'un lieu pas encore ouvert, en HTML. */
+function cadenasHtml(doc: Document): HTMLElement {
+  const c = el(doc, "span", "wm-carte__cadenas");
+  c.setAttribute("role", "img");
+  c.setAttribute("aria-label", "Pas encore accessible");
+  const s = svg(doc, "svg", { viewBox: "-6 -6 12 12", "aria-hidden": "true" });
+  s.appendChild(svg(doc, "path", { d: CADENAS }));
+  c.appendChild(s);
+  return c;
+}
+
+/** L'avatar du dernier posteur dans une tuile : son image, ou ses
+ *  initiales si le forum n'en donne pas. */
+function poserLAvatar(doc: Document, ou: HTMLElement, c: Comptage | undefined): void {
+  ou.replaceChildren();
+  const qui = (c?.qui ?? "").trim();
+  if (qui === "") {
+    ou.hidden = true;
+    return;
+  }
+  ou.hidden = false;
+  ou.title = qui;
+  if (c?.avatar !== undefined && c.avatar !== "") {
+    const img = doc.createElement("img");
+    img.src = c.avatar;
+    img.alt = "";
+    img.loading = "lazy";
+    img.addEventListener("error", () => {
+      img.remove();
+      ou.textContent = initiales(qui);
+    });
+    ou.appendChild(img);
+  } else {
+    ou.textContent = initiales(qui);
+  }
+}
+
+/** Une étiquette de la carte : la pastille du nom, et ce qui s'y
+ *  accroche. Elle se dessine en SVG pour suivre le zoom et le
+ *  déplacement sans rien recalculer. */
+type Etiquette = {
+  readonly groupe: SVGElement;
+  /** Replace les morceaux selon ce qui est montré. */
+  readonly agencer: (
+    montre: { compte: boolean; cadenas: boolean; nom: boolean },
+    sujets: number,
+    chaleur: number,
+  ) => void;
+  /** La boîte de la pastille, pour l'écartement. */
+  readonly boite: () => { x: number; y: number; largeur: number; hauteur: number };
+  readonly decaler: (dy: number) => void;
+  /** Pose le dernier posteur dans sa bulle. */
+  readonly qui: (c: Comptage | undefined) => void;
+};
+
+/** Largeur d'un texte SVG mesurée, ou estimée s'il n'est pas rendu. */
+function largeurDe(t: SVGTextElement, repli: number): number {
+  try {
+    const w = t.getBBox().width;
+    return w > 0 ? w : repli;
+  } catch {
+    return repli;
+  }
+}
+
+function poserLEtiquette(doc: Document, defs: SVGElement, lieu: Lieu): Etiquette {
+  const ville = lieu.forme === undefined;
+  const groupe = svg(doc, "g", { class: "wm-carte__etiquette" });
+  const fond = svg(doc, "rect", { class: "wm-carte__pastille-nom", rx: "12" });
+  groupe.appendChild(fond);
+  const rond = svg(doc, "circle", { class: "wm-carte__rond-carte", r: "10" });
+  const rondMot = svg(doc, "text", { class: "wm-carte__rond-mot", "text-anchor": "middle" });
+  rondMot.textContent = MARQUE[cleDeFamille(lieu)] ?? "";
+  if (!ville) {
+    groupe.appendChild(rond);
+    groupe.appendChild(rondMot);
+  }
+  const nom = svg(doc, "text", { class: "wm-carte__nom" }) as SVGTextElement;
+  nom.textContent = lieu.nom;
+  groupe.appendChild(nom);
+
+  const compte = svg(doc, "g", { class: "wm-carte__compte" });
+  const compteFond = svg(doc, "rect", { rx: "8", height: "16" });
+  const compteMot = svg(doc, "text", { "text-anchor": "middle" }) as SVGTextElement;
+  compte.append(compteFond, compteMot);
+  groupe.appendChild(compte);
+
+  const cadenas = svg(doc, "g", { class: "wm-carte__cadenas-carte" });
+  cadenas.appendChild(svg(doc, "circle", { r: "9" }));
+  cadenas.appendChild(svg(doc, "path", { d: CADENAS }));
+  groupe.appendChild(cadenas);
+
+  //  LA PASTILLE DES NOUVEAUX MESSAGES, sur le coin de l'étiquette — ou
+  //  sur l'épingle d'une ville. L'onde est une seconde pastille qui
+  //  grandit et s'efface ; la feuille l'arrête pour qui réduit les
+  //  animations.
+  const nouveau = svg(doc, "g", { class: "wm-carte__nouveau", "aria-hidden": "true" });
+  nouveau.appendChild(svg(doc, "circle", { class: "wm-carte__onde", r: "6" }));
+  nouveau.appendChild(svg(doc, "circle", { class: "wm-carte__point", r: "6" }));
+  groupe.appendChild(nouveau);
+
+  //  « QUI ÉCRIT » : une bulle avec l'avatar, le nom et l'heure.
+  const bulle = svg(doc, "g", { class: "wm-carte__qui" });
+  const bulleFond = svg(doc, "rect", { class: "wm-carte__qui-fond", rx: "17", height: "34" });
+  const coupe = svg(doc, "clipPath", { id: `wm-carte-avatar-${lieu.forumId}` });
+  const coupeRond = svg(doc, "circle", { r: "13" });
+  coupe.appendChild(coupeRond);
+  defs.appendChild(coupe);
+  const pastilleAvatar = svg(doc, "circle", { class: "wm-carte__qui-rond", r: "13" });
+  const initialesMot = svg(doc, "text", {
+    class: "wm-carte__qui-initiales",
+    "text-anchor": "middle",
+  });
+  const image = svg(doc, "image", {
+    class: "wm-carte__qui-image",
+    width: "26",
+    height: "26",
+    preserveAspectRatio: "xMidYMid slice",
+    "clip-path": `url(#wm-carte-avatar-${lieu.forumId})`,
+  });
+  const quiNom = svg(doc, "text", { class: "wm-carte__qui-nom" }) as SVGTextElement;
+  const quiQuand = svg(doc, "text", { class: "wm-carte__qui-quand" }) as SVGTextElement;
+  bulle.append(bulleFond, pastilleAvatar, initialesMot, image, quiNom, quiQuand);
+  groupe.appendChild(bulle);
+
+  const a = lieu.ancre;
+  const posee = lieu.etiquette;
+  const cx = ville ? (posee?.x ?? a.x + 17) : (posee ?? a).x;
+  let cy = ville ? (posee?.y ?? a.y) : (posee ?? a).y;
+  let gauche = 0;
+  let large = 0;
+  const HAUT = ville ? 22 : 24;
+
+  const placerLaBulle = (): void => {
+    const wNom = largeurDe(quiNom, 70);
+    const wQuand = largeurDe(quiQuand, 60);
+    const w = 4 + 26 + 7 + Math.max(wNom, wQuand) + 12;
+    //  Au-dessus d'une zone ; à gauche de l'épingle d'une ville, pour
+    //  ne pas couvrir les noms voisins.
+    const x = ville ? a.x - RAYON_EPINGLE - 8 - w : gauche + large / 2 - w / 2;
+    const y = ville ? a.y - 17 : cy - HAUT / 2 - 6 - 34;
+    bulleFond.setAttribute("x", String(x));
+    bulleFond.setAttribute("y", String(y));
+    bulleFond.setAttribute("width", String(w));
+    const ax = x + 4 + 13;
+    const ay = y + 17;
+    for (const n of [pastilleAvatar, coupeRond]) {
+      n.setAttribute("cx", String(ax));
+      n.setAttribute("cy", String(ay));
+    }
+    initialesMot.setAttribute("x", String(ax));
+    initialesMot.setAttribute("y", String(ay + 3.5));
+    image.setAttribute("x", String(ax - 13));
+    image.setAttribute("y", String(ay - 13));
+    quiNom.setAttribute("x", String(x + 4 + 26 + 7));
+    quiNom.setAttribute("y", String(y + 15));
+    quiQuand.setAttribute("x", String(x + 4 + 26 + 7));
+    quiQuand.setAttribute("y", String(y + 27));
+  };
+
+  let dernier: Parameters<Etiquette["agencer"]> | null = null;
+  const agencer: Etiquette["agencer"] = (montre, sujets, chaleurDuLieu) => {
+    dernier = [montre, sujets, chaleurDuLieu];
+    nom.style.display = montre.nom ? "" : "none";
+    const wNom = montre.nom ? largeurDe(nom, lieu.nom.length * 7.3) : 0;
+    compteMot.textContent = String(sujets);
+    const wCompte = montre.compte ? Math.max(18, largeurDe(compteMot, 8) + 10) : 0;
+    compte.style.display = montre.compte ? "" : "none";
+    compte.setAttribute("data-wm-chaleur", String(chaleurDuLieu));
+    cadenas.style.display = montre.cadenas ? "" : "none";
+
+    const morceaux: number[] = [];
+    if (!ville) morceaux.push(20);
+    if (montre.nom) morceaux.push(wNom);
+    if (montre.compte) morceaux.push(wCompte);
+    if (montre.cadenas) morceaux.push(18);
+    const ecarts = Math.max(0, morceaux.length - 1) * 5;
+    const bordG = ville ? 9 : 3;
+    const bordD = montre.nom || montre.compte ? (ville ? 9 : 8) : 3;
+    large = bordG + morceaux.reduce((s, m) => s + m, 0) + ecarts + bordD;
+    if (ville && !montre.nom && !montre.compte && !montre.cadenas) large = 0;
+    gauche = ville ? cx : cx - large / 2;
+
+    fond.setAttribute("x", String(gauche));
+    fond.setAttribute("y", String(cy - HAUT / 2));
+    fond.setAttribute("width", String(large));
+    fond.setAttribute("height", String(HAUT));
+    fond.setAttribute("rx", String(HAUT / 2));
+    fond.style.display = large === 0 ? "none" : "";
+
+    let x = gauche + bordG;
+    if (!ville) {
+      rond.setAttribute("cx", String(x + 10));
+      rond.setAttribute("cy", String(cy));
+      rondMot.setAttribute("x", String(x + 10));
+      rondMot.setAttribute("y", String(cy + 4));
+      x += 20 + 5;
+    }
+    if (montre.nom) {
+      nom.setAttribute("x", String(x));
+      nom.setAttribute("y", String(cy + 4.5));
+      x += wNom + 5;
+    }
+    if (montre.compte) {
+      compteFond.setAttribute("x", String(x));
+      compteFond.setAttribute("y", String(cy - 8));
+      compteFond.setAttribute("width", String(wCompte));
+      compteMot.setAttribute("x", String(x + wCompte / 2));
+      compteMot.setAttribute("y", String(cy + 4));
+      x += wCompte + 5;
+    }
+    if (montre.cadenas) cadenas.setAttribute("transform", `translate(${x + 9} ${cy})`);
+
+    const px = ville ? a.x + 9 : gauche + large - 4;
+    const py = ville ? a.y - 9 : cy - HAUT / 2 + 3;
+    nouveau.setAttribute("transform", `translate(${px} ${py})`);
+    placerLaBulle();
+  };
+
+  return {
+    groupe,
+    agencer,
+    boite: () => ({ x: gauche, y: cy - HAUT / 2, largeur: large, hauteur: HAUT }),
+    decaler: (dy) => {
+      if (dy === 0 || dernier === null) return;
+      cy += dy;
+      groupe.dataset.wmEcarte = String(Math.round(dy));
+      nom.dataset.wmEcarte = String(Math.round(dy));
+      agencer(...dernier);
+    },
+    qui: (c) => {
+      const qui = (c?.qui ?? "").trim();
+      quiNom.textContent = qui;
+      quiQuand.textContent = (c?.quand ?? "").trim();
+      initialesMot.textContent = initiales(qui);
+      if (c?.avatar !== undefined && c.avatar !== "") {
+        image.setAttribute("href", c.avatar);
+        image.style.display = "";
+      } else {
+        image.removeAttribute("href");
+        image.style.display = "none";
+      }
+      placerLaBulle();
+    },
+  };
 }

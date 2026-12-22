@@ -1017,7 +1017,7 @@ else
                minifier-le-code annexe-contexte annexe-carte annexe-arenes annexe-groupes \
                annexe-personnages \
                annexe-credits \
-               ct carte-zones \
+               ct carte-zones carte-vignettes \
                equipes-de-champions hors-nature \
                vignettes-objets logo-annexes; do
     # LA PHRASE NE DEVINE PLUS LA CAUSE.

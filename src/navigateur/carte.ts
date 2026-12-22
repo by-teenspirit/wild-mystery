@@ -506,6 +506,8 @@ export type Comptage = {
   readonly description?: string;
   /** Les sous-forums, tels que la ligne les liste. */
   readonly sousForums?: readonly { readonly titre: string; readonly url: string }[];
+  /** Des messages que le compte connecté n'a pas lus. */
+  readonly nonLu?: boolean;
 };
 
 /** Lit un nombre dans un libellé de ModernBB — « 26 Sujets » → 26.

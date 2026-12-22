@@ -15326,8 +15326,202 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-carte__tete {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-carte__titres {
+  display: flex;
   flex-direction: column;
   gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wm-carte__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carte__filtre {
+  display: flex;
+  min-height: 36px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 7px 0 13px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: 7px;
+}
+
+#modernbb .wm-carte__filtre-compte {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--wm-espace-6, 6px);
+  border-radius: 999px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+}
+
+#modernbb .wm-carte__filtre[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-carte__filtre[aria-pressed="true"] .wm-carte__filtre-compte {
+  background: color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 22%, transparent);
+}
+
+#modernbb .wm-carte__filtre[aria-pressed="true"] .wm-carte__pastille {
+  box-shadow: 0 0 0 1.5px var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-carte__filtre:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-carte__options {
+  position: absolute;
+  z-index: 2;
+  top: var(--wm-espace-14, 14px);
+  right: var(--wm-espace-14, 14px);
+  display: flex;
+  max-width: calc(100% - 28px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carte__option {
+  display: flex;
+  min-height: 34px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: 7px;
+}
+
+#modernbb .wm-carte__temoin {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+#modernbb .wm-carte__option[aria-pressed="true"] .wm-carte__temoin {
+  background: var(--wm-palier-1, #3f7d52);
+  box-shadow: none;
+}
+
+#modernbb .wm-carte__option:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-carte__echelle {
+  position: absolute;
+  z-index: 2;
+  top: var(--wm-espace-14, 14px);
+  left: var(--wm-espace-14, 14px);
+  display: none;
+  flex-direction: column;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carte--activite .wm-carte__echelle {
+  display: flex;
+}
+
+#modernbb .wm-carte__echelle-titre {
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carte__echelle-teintes {
+  display: flex;
+  gap: 3px;
+}
+
+#modernbb .wm-carte__echelle-teinte {
+  width: 34px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+#modernbb .wm-carte__echelle-bornes {
+  display: flex;
+  justify-content: space-between;
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-carte__palier-note {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--wm-espace-14, 14px);
+  left: 50%;
+  display: none;
+  align-items: center;
+  margin: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-6, 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+#modernbb .wm-carte--mon-palier .wm-carte__palier-note {
+  display: flex;
+}
+
+#modernbb .wm-carte__palier-note .wm-carte__cadenas {
+  background: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-carte__palier-note .wm-carte__cadenas path {
+  stroke: var(--wm-fond-surface, #fffbf7);
 }
 
 #modernbb .wm-carte__surtitre {
@@ -15427,121 +15621,364 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   cursor: pointer;
 }
 
-#modernbb .wm-carte__forme {
-  fill: var(--wm-accent-terre, #8b4725);
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 1.5;
-  transition: opacity 0.15s ease, stroke-width 0.15s ease;
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 42%, transparent);
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-2, #a05e18) 56%, transparent);
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-3, #b1402f) 70%, transparent);
-}
-
-#modernbb .wm-carte__epingle {
-  fill: var(--wm-accent-primaire, #275e7a);
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 3;
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__epingle {
-  fill: var(--wm-encre, #2e2018);
-}
-
-#modernbb .wm-carte__nom {
-  fill: var(--wm-encre, #2e2018);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: 13px;
-  font-weight: var(--wm-graisse-gras, 700);
-  paint-order: stroke;
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 3.5;
-  pointer-events: none;
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__nom {
-  fill: var(--wm-texte-inverse, #fffbf7);
-  stroke: var(--wm-encre, #2e2018);
-}
-
-#modernbb .wm-carte__lieu:hover .wm-carte__forme,
-#modernbb .wm-carte__lieu:focus-visible .wm-carte__forme {
-  opacity: 0.75;
-}
-
-#modernbb .wm-carte__lieu--choisi .wm-carte__forme,
-#modernbb .wm-carte__lieu--choisi .wm-carte__epingle {
-  stroke: var(--wm-encre, #2e2018);
-  stroke-width: 3;
-}
-
-#modernbb .wm-carte__lieu--choisi .wm-carte__nom {
-  fill: var(--wm-encre, #2e2018);
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 4.5;
-}
-
 #modernbb .wm-carte__lieu:focus,
 #modernbb .wm-carte__lieu:focus-visible {
   outline: none;
 }
 
-#modernbb .wm-carte__lieu:focus-visible .wm-carte__forme,
-#modernbb .wm-carte__lieu:focus-visible .wm-carte__epingle {
-  stroke: var(--wm-accent-primaire, #275e7a);
-  stroke-width: 4;
+#modernbb .wm-carte__forme {
+  fill: var(--wm-accent-terre, #8b4725);
+  fill-opacity: 0.15;
+  stroke: none;
+  transition: fill-opacity 0.15s ease;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__mer {
+#modernbb .wm-carte__trait {
+  fill: none;
+  stroke: var(--wm-accent-terre, #8b4725);
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+  stroke-width: 12.4;
+}
+
+#modernbb .wm-carte__marge,
+#modernbb .wm-carte__retrait {
+  fill: none;
+  stroke: #000;
+  stroke-linejoin: round;
+  stroke-width: 10;
+}
+
+#modernbb .wm-carte__retrait {
+  fill: #000;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__forme {
+  fill: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__trait {
+  stroke: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__forme {
+  fill: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__trait {
+  stroke: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__forme {
+  fill: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__trait {
+  stroke: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__forme {
+  fill: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__trait {
+  stroke: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-carte__lieu:is(:hover, :focus-visible, .wm-carte__lieu--survole) .wm-carte__forme {
+  fill-opacity: 0.4;
+}
+
+#modernbb .wm-carte__lieu:is(:hover, :focus-visible, .wm-carte__lieu--survole) .wm-carte__trait,
+#modernbb .wm-carte__lieu--choisi .wm-carte__trait {
+  stroke-width: 14.8;
+}
+
+#modernbb .wm-carte__lieu--choisi .wm-carte__forme {
+  fill-opacity: 0.32;
+}
+
+#modernbb .wm-carte__verrou {
   display: none;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille] .wm-carte__forme {
+#modernbb .wm-carte__lieu[data-wm-verrouille] .wm-carte__verrou {
+  display: inline;
+}
+
+#modernbb .wm-carte__hachures-fond {
+  fill: var(--wm-encre, #2e2018);
+  fill-opacity: 0.18;
+}
+
+#modernbb .wm-carte__hachures-trait {
+  stroke: var(--wm-texte-sur-nuit, #fffbf7);
+  stroke-opacity: 0.55;
+  stroke-width: 3;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille] .wm-carte__forme {
   fill: transparent;
-  stroke: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 30%, transparent);
-  stroke-width: 1.2;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__lieu:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
-  opacity: 1;
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille] .wm-carte__trait {
+  stroke: transparent;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier1"]:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier1"]:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 22%, transparent);
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="1"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="1"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="1"],
+#modernbb .wm-carte__compte[data-wm-chaleur="1"] rect {
+  fill: #f6d7a8;
+  background: #f6d7a8;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier2"]:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier2"]:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-2, #a05e18) 22%, transparent);
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="2"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="2"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="2"],
+#modernbb .wm-carte__compte[data-wm-chaleur="2"] rect {
+  fill: #e9a25c;
+  background: #e9a25c;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier3"]:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier3"]:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-3, #b1402f) 22%, transparent);
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="3"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="3"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="3"],
+#modernbb .wm-carte__compte[data-wm-chaleur="3"] rect {
+  fill: #c8622a;
+  background: #c8622a;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__lieu--choisi .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 22%, transparent);
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="4"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="4"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="4"],
+#modernbb .wm-carte__compte[data-wm-chaleur="4"] rect {
+  fill: #8e2f17;
+  background: #8e2f17;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu:not([data-wm-chaleur="0"]) .wm-carte__forme {
+  fill-opacity: 0.55;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille]:not([data-wm-chaleur="0"]) .wm-carte__trait {
+  stroke: var(--wm-texte-sur-nuit, #fffbf7);
+  stroke-opacity: 0.6;
+}
+
+#modernbb .wm-carte__voile {
+  fill: #140c08;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#modernbb .wm-carte:not([data-wm-filtre="tout"]) .wm-carte__voile,
+#modernbb .wm-carte--activite .wm-carte__voile {
+  opacity: 0.45;
+}
+
+#modernbb .wm-carte__lieu--hors-filtre:not([data-wm-famille="ville"]) {
+  display: none;
+}
+
+#modernbb .wm-carte__lieu--hors-filtre[data-wm-famille="ville"] {
+  opacity: 0.3;
+}
+
+#modernbb .wm-carte__lieu--hors-filtre .wm-carte__etiquette {
+  display: none;
+}
+
+#modernbb .wm-carte__epingle {
+  fill: #275e7a;
   stroke: var(--wm-texte-sur-nuit, #fffbf7);
   stroke-width: 3;
 }
 
-#modernbb .wm-carte--peinte .wm-carte__nom {
-  fill: var(--wm-encre, #2e2018);
+#modernbb .wm-carte__maison {
+  fill: none;
+  pointer-events: none;
   stroke: var(--wm-texte-sur-nuit, #fffbf7);
-  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+#modernbb .wm-carte__lieu--choisi .wm-carte__epingle,
+#modernbb .wm-carte__lieu:focus-visible .wm-carte__epingle {
+  stroke: var(--wm-encre, #2e2018);
+  stroke-width: 4;
+}
+
+#modernbb .wm-carte__pastille-nom {
+  fill: #fffbf7;
+  fill-opacity: 0.94;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ville"] .wm-carte__pastille-nom {
+  fill: #275e7a;
+  fill-opacity: 1;
+}
+
+#modernbb .wm-carte__nom {
+  fill: #2e2018;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ville"] .wm-carte__nom {
+  fill: #fffbf7;
+}
+
+#modernbb .wm-carte__rond-carte {
+  fill: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__rond-carte {
+  fill: #3f7d52;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__rond-carte {
+  fill: #a05e18;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__rond-carte {
+  fill: #b1402f;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__rond-carte {
+  fill: #2e2018;
+}
+
+#modernbb .wm-carte__rond-mot,
+#modernbb .wm-carte__compte text {
+  fill: #fffbf7;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte__compte[data-wm-chaleur="0"] rect,
+#modernbb .wm-carte__compte[data-wm-chaleur="1"] rect,
+#modernbb .wm-carte__compte[data-wm-chaleur="2"] rect {
+  fill: #eadacd;
+}
+
+#modernbb .wm-carte__compte[data-wm-chaleur="0"] text,
+#modernbb .wm-carte__compte[data-wm-chaleur="1"] text,
+#modernbb .wm-carte__compte[data-wm-chaleur="2"] text {
+  fill: #2e2018;
+}
+
+#modernbb .wm-carte__cadenas-carte circle {
+  fill: #2e2018;
+}
+
+#modernbb .wm-carte__cadenas-carte path {
+  fill: none;
+  stroke: #fffbf7;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+#modernbb .wm-carte__lieu--choisi .wm-carte__pastille-nom,
+#modernbb .wm-carte__lieu:focus-visible .wm-carte__pastille-nom {
+  stroke: var(--wm-encre, #2e2018);
+  stroke-width: 2.5;
+}
+
+#modernbb .wm-carte--sans-noms .wm-carte__lieu[data-wm-famille="ville"]:not(.wm-carte__lieu--survole) .wm-carte__pastille-nom {
+  display: none;
+}
+
+#modernbb .wm-carte__nouveau {
+  display: none;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte--nouveaux .wm-carte__lieu[data-wm-non-lu] .wm-carte__nouveau {
+  display: inline;
+}
+
+#modernbb .wm-carte__point {
+  fill: var(--wm-danger-interdite, #a64430);
+  stroke: #fffbf7;
+  stroke-width: 2;
+}
+
+#modernbb .wm-carte__onde {
+  fill: var(--wm-danger-interdite, #a64430);
+  animation: wm-carte-onde 2.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes wm-carte-onde {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-carte__onde {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+#modernbb .wm-carte__qui {
+  display: none;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte--qui .wm-carte__lieu[data-wm-recent]:not(.wm-carte__lieu--hors-filtre) .wm-carte__qui {
+  display: inline;
+}
+
+#modernbb .wm-carte__qui-fond {
+  fill: #fffbf7;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+#modernbb .wm-carte__qui-rond {
+  fill: #275e7a;
+}
+
+#modernbb .wm-carte__qui-initiales {
+  fill: #fffbf7;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#modernbb .wm-carte__qui-nom,
+#modernbb .wm-carte__qui-quand {
+  fill: #2e2018;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+#modernbb .wm-carte__qui-quand {
+  fill: #6e5749;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#modernbb .wm-carte--peinte .wm-carte__mer {
+  display: none;
 }
 
 #modernbb .wm-carte__peinte {
@@ -15551,6 +15988,11 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-carte--peinte .wm-carte__cadre {
   background-color: var(--wm-carte-marge-peinte, #014389);
   background-image: none;
+}
+
+#modernbb .wm-carte--peinte:not([data-wm-filtre="tout"]) .wm-carte__cadre,
+#modernbb .wm-carte--peinte.wm-carte--activite .wm-carte__cadre {
+  background-color: color-mix(in srgb, var(--wm-carte-marge-peinte, #014389) 55%, #140c08);
 }
 
 #modernbb .wm-carte__zoom {
@@ -15890,35 +16332,78 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   text-overflow: ellipsis;
 }
 
-#modernbb .wm-carte__liste-cadre {
+#modernbb .wm-carte__colonne {
+  padding: var(--wm-espace-12, 12px);
+  box-sizing: border-box;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+
+#modernbb .wm-carte__panneau--vide {
+  border-color: color-mix(in srgb, var(--wm-encre, #2e2018) 28%, transparent);
+}
+
+#modernbb .wm-carte__panneau--vide .wm-carte__invite {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-carte__onglets {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carte__vues {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-encre, #2e2018) 12%, transparent);
+}
+
+#modernbb .wm-carte__vue,
+#modernbb .wm-carte__tri {
+  min-height: 32px;
+  padding: 0 var(--wm-espace-14, 14px);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carte__vue[aria-selected="true"] {
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+#modernbb .wm-carte__tri {
+  margin-left: auto;
+  padding: 0 var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-carte__vue:focus-visible,
+#modernbb .wm-carte__tri:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-carte__liste-cadre,
+#modernbb .wm-carte__activite {
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--wm-espace-10, 10px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  padding: 0 var(--wm-espace-4, 4px) 0 3px;
 }
 
-#modernbb .wm-carte__legende {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 0 var(--wm-espace-10, 10px);
-  padding: 0 0 var(--wm-espace-10, 10px);
-  gap: var(--wm-espace-8, 8px);
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
-  list-style: none;
-}
-
-#modernbb .wm-carte__legende-item {
-  display: flex;
-  gap: var(--wm-espace-6, 6px);
-  align-items: center;
-  color: var(--wm-texte-doux, #6e5749);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  text-transform: uppercase;
+#modernbb .wm-carte__liste-cadre[hidden],
+#modernbb .wm-carte__activite[hidden],
+#modernbb .wm-carte__tri[hidden] {
+  display: none;
 }
 
 #modernbb .wm-carte__pastille,
@@ -15926,51 +16411,49 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   width: 10px;
   height: 10px;
   flex: none;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: 3px;
+  box-sizing: border-box;
+  border-radius: 4px;
   background: var(--wm-accent-terre, #8b4725);
+  box-shadow: 0 0 0 1.5px var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb [data-wm-famille="palier1"] .wm-carte__pastille,
-#modernbb [data-wm-famille="palier1"] .wm-carte__puce {
+#modernbb [data-wm-famille="palier1"] :is(.wm-carte__pastille, .wm-carte__puce),
+#modernbb [data-wm-famille="palier1"].wm-carte__pastille {
   background: var(--wm-palier-1, #3f7d52);
 }
 
-#modernbb [data-wm-famille="palier2"] .wm-carte__pastille,
-#modernbb [data-wm-famille="palier2"] .wm-carte__puce {
+#modernbb [data-wm-famille="palier2"] :is(.wm-carte__pastille, .wm-carte__puce) {
   background: var(--wm-palier-2, #a05e18);
 }
 
-#modernbb [data-wm-famille="palier3"] .wm-carte__pastille,
-#modernbb [data-wm-famille="palier3"] .wm-carte__puce {
+#modernbb [data-wm-famille="palier3"] :is(.wm-carte__pastille, .wm-carte__puce) {
   background: var(--wm-palier-3, #b1402f);
 }
 
-#modernbb [data-wm-famille="ville"] .wm-carte__pastille,
-#modernbb [data-wm-famille="ville"] .wm-carte__puce {
+#modernbb [data-wm-famille="ville"] :is(.wm-carte__pastille, .wm-carte__puce) {
   border-radius: 999px;
   background: var(--wm-accent-primaire, #275e7a);
 }
 
-#modernbb [data-wm-famille="ligue"] .wm-carte__pastille,
-#modernbb [data-wm-famille="ligue"] .wm-carte__puce {
+#modernbb [data-wm-famille="ligue"] :is(.wm-carte__pastille, .wm-carte__puce) {
   border-radius: 999px;
   background: var(--wm-encre, #2e2018);
 }
 
 #modernbb .wm-carte__groupe + .wm-carte__groupe {
-  margin-top: var(--wm-espace-12, 12px);
+  margin-top: var(--wm-espace-14, 14px);
 }
 
 #modernbb .wm-carte__groupe-titre {
   display: flex;
   position: sticky;
+  z-index: 2;
   top: 0;
-  margin: 0 0 var(--wm-espace-4, 4px);
+  margin: 0 0 var(--wm-espace-6, 6px);
   gap: var(--wm-espace-6, 6px);
   align-items: center;
   padding: var(--wm-espace-4, 4px) 0;
-  background: var(--wm-fond-surface, #fffbf7);
+  background: var(--wm-fond-ecrin, #e3c9b4);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-etiquette, 10px);
@@ -15985,7 +16468,6 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-carte__groupe-compte {
   margin-left: auto;
-  color: var(--wm-texte-doux, #6e5749);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-petit, 11.5px);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
@@ -16000,17 +16482,29 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   list-style: none;
 }
 
+#modernbb .wm-carte__item[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__vide {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
 #modernbb .wm-carte__entree {
   position: relative;
   display: flex;
   overflow: hidden;
   box-sizing: border-box;
+  min-height: 72px;
   align-items: center;
   padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border: 1px solid color-mix(in srgb, var(--wm-encre, #2e2018) 22%, transparent);
   border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-texte-corps, #4e3b30);
+  background: #241813;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #fffbf7;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   gap: var(--wm-espace-8, 8px);
   text-decoration: none;
@@ -16027,9 +16521,9 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   position: absolute;
   background: linear-gradient(
     to right,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 94%, transparent) 0%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 80%, transparent) 50%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 55%, transparent) 100%
+    rgba(36, 24, 19, 0.95) 0%,
+    rgba(36, 24, 19, 0.9) 70%,
+    rgba(36, 24, 19, 0.5) 100%
   );
   content: "";
   inset: 0;
@@ -16039,7 +16533,23 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   position: relative;
   display: flex;
   min-width: 0;
+  max-width: 84%;
   flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-carte__entree-tete,
+#modernbb .wm-carte__entree-bas {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+#modernbb .wm-carte__entree-textes {
+  display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 2px;
 }
@@ -16047,18 +16557,18 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-carte__entree-nom {
   overflow: hidden;
   min-width: 0;
-  color: var(--wm-encre, #2e2018);
+  color: #fffbf7;
   font-size: var(--wm-taille-normal, 13.5px);
-  font-weight: var(--wm-graisse-demi, 600);
+  font-weight: var(--wm-graisse-gras, 700);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 #modernbb .wm-carte__entree-dernier {
   overflow: hidden;
-  color: var(--wm-texte-doux, #6e5749);
+  color: #ecdccf;
   font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
+  line-height: var(--wm-interligne-carte, 1.25);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -16068,7 +16578,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-carte__entree-chiffres {
-  color: var(--wm-texte-doux, #6e5749);
+  color: #ecdccf;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-etiquette, 10px);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
@@ -16076,27 +16586,165 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   white-space: nowrap;
 }
 
+#modernbb .wm-carte__avatar {
+  display: flex;
+  overflow: hidden;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 251, 247, 0.85);
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: #fffbf7;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carte__avatar[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb .wm-carte__tag {
+  display: inline-flex;
+  height: 18px;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--wm-accent-terre, #8b4725);
+  box-shadow: inset 0 0 0 1px rgba(255, 251, 247, 0.28), 0 1px 2px rgba(0, 0, 0, 0.35);
+  color: #fffbf7;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-4, 4px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#modernbb .wm-carte__tag[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="ville"] {
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="palier1"] {
+  background: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="palier2"] {
+  background: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="palier3"] {
+  background: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="ligue"] {
+  background: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-carte__tag--nouveau {
+  background: var(--wm-danger-interdite, #a64430);
+  animation: wm-carte-pouls 2.4s ease-out infinite;
+}
+
+#modernbb .wm-carte__tag--nouveau::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fffbf7;
+  content: "";
+}
+
+@keyframes wm-carte-pouls {
+  0% {
+    box-shadow: 0 0 0 0 rgba(166, 68, 48, 0.6);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(166, 68, 48, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-carte__tag--nouveau {
+    animation: none;
+  }
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="ville"],
+#modernbb.wm-sombre .wm-carte__avatar {
+  background: color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 55%, var(--wm-fond-page,
+    #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="palier1"] {
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 55%, var(--wm-fond-page, #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="palier2"] {
+  background: color-mix(in srgb, var(--wm-palier-2, #a05e18) 55%, var(--wm-fond-page, #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="palier3"] {
+  background: color-mix(in srgb, var(--wm-palier-3, #b1402f) 55%, var(--wm-fond-page, #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag--nouveau {
+  background: color-mix(in srgb, var(--wm-danger-interdite, #a64430) 55%, var(--wm-fond-page,
+    #eecfb5));
+}
+
+#modernbb .wm-carte__cadenas {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(255, 251, 247, 0.92);
+}
+
+#modernbb .wm-carte__cadenas[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__cadenas svg {
+  width: 12px;
+  height: 12px;
+}
+
+#modernbb .wm-carte__cadenas path {
+  fill: none;
+  stroke: #2e2018;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
 #modernbb .wm-carte__entree-fleche {
   position: relative;
   flex: none;
-  color: var(--wm-accent-fort, #1f5470);
-  font-size: var(--wm-taille-petit, 11.5px);
-  opacity: 0;
+  margin-left: auto;
+  color: #fffbf7;
+  font-size: var(--wm-taille-normal, 13.5px);
+  opacity: 0.55;
   transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-#modernbb .wm-carte__entree:hover,
-#modernbb .wm-carte__entree:focus-visible {
-  border-color: var(--wm-accent-primaire, #275e7a);
-}
-
-#modernbb .wm-carte__entree:hover .wm-carte__entree-fond::after {
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 92%, transparent) 0%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 72%, transparent) 55%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 35%, transparent) 100%
-  );
 }
 
 #modernbb .wm-carte__entree:hover .wm-carte__entree-fleche,
@@ -16106,15 +16754,136 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   transform: translateX(2px);
 }
 
+#modernbb .wm-carte__entree:hover,
 #modernbb .wm-carte__entree--choisie {
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-encre, #2e2018);
-  font-weight: var(--wm-graisse-gras, 700);
+  box-shadow: 0 0 0 2px var(--wm-accent-primaire, #275e7a), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 #modernbb .wm-carte__entree:focus-visible {
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
-  outline-offset: -2px;
+  outline-offset: 2px;
+}
+
+#modernbb .wm-carte__activite-titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carte__barres {
+  display: flex;
+  padding: 0;
+  margin: 0;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+}
+
+#modernbb .wm-carte__barre-lien {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 2px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  gap: var(--wm-espace-8, 8px);
+  text-decoration: none;
+}
+
+#modernbb .wm-carte__barre-lien:hover,
+#modernbb .wm-carte__barre-lien:focus-visible {
+  background: color-mix(in srgb, var(--wm-encre, #2e2018) 8%, transparent);
+}
+
+#modernbb .wm-carte__rond {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: #fffbf7;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="palier1"] {
+  background: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="palier2"] {
+  background: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="palier3"] {
+  background: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="ligue"] {
+  background: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb.wm-sombre .wm-carte__rond:is([data-wm-famille="palier1"], [data-wm-famille="palier2"], [data-wm-famille="palier3"], [data-wm-famille="ville"]) {
+  color: var(--wm-fond-page, #eecfb5);
+}
+
+#modernbb .wm-carte__barre-nom {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 132px;
+  align-items: center;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: 5px;
+}
+
+#modernbb .wm-carte__barre-mot {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-carte__barre-nom .wm-carte__cadenas {
+  width: 16px;
+  height: 16px;
+}
+
+#modernbb .wm-carte__barre-piste {
+  display: flex;
+  overflow: hidden;
+  height: 10px;
+  flex: 1 1 auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-encre, #2e2018) 14%, transparent);
+}
+
+#modernbb .wm-carte__barre-plein {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+#modernbb .wm-carte__barre-chiffre {
+  flex: 0 0 24px;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+#modernbb .wm-carte__activite-calmes {
+  margin: var(--wm-espace-8, 8px) var(--wm-espace-6, 6px) 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
 #modernbb .wm-carte-remplacee {

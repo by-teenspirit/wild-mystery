@@ -37,9 +37,15 @@ import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 
+/** Les forums qui ont un message non lu : ModernBB le dit par l'image
+ *  de la ligne, « New » au lieu de « No-new ». */
+const NON_LUS = new Set([14]);
+
 /** Une ligne de forum, au balisage de ModernBB. */
 const ligne = (f, nom, desc, sujets, messages, sousForums = []) => `
-  <li class="row"><dl class="icon">
+  <li class="row"><dl class="icon"><dd class="dterm-icone"><img src="https://x/${
+  NON_LUS.has(f) ? "new" : "no-new"
+}.png" alt="WILD MYSTERY ${NON_LUS.has(f) ? "New" : "No-new"}"></dd>
     <dd class="dterm"><div style="display: block; margin : 0 0px 0 45px;"><h3 class="hierarchy"><a href="/f${f}-${
   nom.toLowerCase().replace(/[^a-z]+/g, "-")
 }" class="forumtitle">${nom}</a></h3>${desc}<br><br>${
@@ -47,7 +53,11 @@ const ligne = (f, nom, desc, sujets, messages, sousForums = []) => `
 }<strong></strong></div></dd>
     <dd class="topics">${sujets} <dfn>Sujets</dfn></dd>
     <dd class="posts">${messages} <dfn>Messages</dfn></dd>
-    <dd class="lastpost"><span class="lastpost-avatar"><img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='35'%20height='56'%3E%3C/svg%3E" alt="avatar"></span><span class="lastpost-infos"><a href="/t1-un-sujet" title="Un sujet">Un sujet de ${nom}</a><br>Mar 2 Avr 2024 - 18:50<br>Maître du Jeu&nbsp;<a href="/t1-un-sujet#1" class="last-post-icon"><img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='9'%20height='9'%3E%3C/svg%3E" alt=""></a></span></dd>
+    <dd class="lastpost"><span class="lastpost-avatar"><img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='35'%20height='56'%3E%3C/svg%3E" alt="avatar"></span><span class="lastpost-infos"><a href="/t1-un-sujet" title="Un sujet">Un sujet de ${nom}</a><br>${
+  NON_LUS.has(f) ? "Aujourd'hui à 16:21" : "Mar 2 Avr 2024 - 18:50"
+}<br>${
+  NON_LUS.has(f) ? "Jake Dalziel" : "Maître du Jeu"
+}&nbsp;<a href="/t1-un-sujet#1" class="last-post-icon"><img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='9'%20height='9'%3E%3C/svg%3E" alt=""></a></span></dd>
   </dl></li>`;
 
 const bloc = (titre, lignes) => `
@@ -254,9 +264,10 @@ dire(
 
 // ── 2 · LE PALIER EST ÉCRIT, PAS SEULEMENT COLORÉ ───────────────────
 const mots = await p.evaluate(() => ({
-  legende: [...document.querySelectorAll(".wm-carte__legende-mot")].map((m) =>
-    m.textContent.trim()
-  ),
+  filtres: [...document.querySelectorAll(".wm-carte__filtre")].map((b) => ({
+    mot: b.querySelector(".wm-carte__filtre-mot")?.textContent.trim(),
+    compte: Number(b.querySelector(".wm-carte__filtre-compte")?.textContent.trim()),
+  })),
   groupes: [...document.querySelectorAll(".wm-carte__groupe-mot")].map((m) =>
     m.textContent.trim()
   ),
@@ -271,9 +282,16 @@ const mots = await p.evaluate(() => ({
   ),
 }));
 dire(
-  "LA LÉGENDE NOMME LES QUATRE FAMILLES",
-  ["Ville", "Palier 1", "Palier 2", "Palier 3", "Ligue"].every((m) => mots.legende.includes(m)),
-  JSON.stringify(mots.legende),
+  "LES FILTRES NOMMENT CHAQUE FAMILLE, et chacun dit combien il garde de lieux",
+  JSON.stringify(mots.filtres) === JSON.stringify([
+    { mot: "Tout", compte: 26 },
+    { mot: "Villes", compte: 8 },
+    { mot: "Palier 1", compte: 6 },
+    { mot: "Palier 2", compte: 6 },
+    { mot: "Palier 3", compte: 5 },
+    { mot: "Ligue", compte: 1 },
+  ]),
+  JSON.stringify(mots.filtres),
 );
 dire(
   "LA LISTE EST GROUPÉE PAR FAMILLE, et chaque groupe est titré",
@@ -1269,6 +1287,141 @@ dire(
   "LE NOM TIENT LE 4,5 SUR LA PHOTO, mesuré au pixel et pas supposé",
   lisibilite !== null && lisibilite.pire >= 4.5,
   JSON.stringify(lisibilite),
+);
+
+// ── LES RÉGLAGES DE LA CARTE ─────────────────────────────────────────
+//
+//  Filtres, interrupteurs, onglet Activité et tri, puis la même page
+//  rechargée : ce que le joueur a choisi doit l'attendre.
+const etat = () =>
+  p.evaluate(() => {
+    const r = document.querySelector(".wm-carte");
+    const presses = (sel) =>
+      [...document.querySelectorAll(sel)]
+        .filter((b) => b.getAttribute("aria-pressed") === "true")
+        .map((b) => b.dataset.wmFiltre ?? b.dataset.wmOption);
+    return {
+      filtre: presses(".wm-carte__filtre"),
+      options: presses(".wm-carte__option"),
+      classes: [...r.classList].filter((c) => c.startsWith("wm-carte--")).sort(),
+      horsFiltre: document.querySelectorAll(".wm-carte__lieu--hors-filtre").length,
+      entreesVues: [...document.querySelectorAll(".wm-carte__entree")]
+        .filter((a) => a.closest("[hidden]") === null).length,
+      ongletActif: document.querySelector('.wm-carte__vue[aria-selected="true"]')?.textContent
+        .trim(),
+      barres: document.querySelectorAll(".wm-carte__barre-lien").length,
+      premiere: document.querySelector(".wm-carte__entree")?.dataset.wmForum,
+    };
+  });
+
+const defaut = await etat();
+dire(
+  "PAR DÉFAUT, SEULS LES NOMS ET LES NOUVEAUX MESSAGES SONT ALLUMÉS",
+  JSON.stringify(defaut.filtre) === '["tout"]' &&
+    JSON.stringify(defaut.options) === '["noms","nouveaux"]',
+  JSON.stringify(defaut),
+);
+
+const nonLus = await p.evaluate(() => ({
+  carte: [...document.querySelectorAll(".wm-carte__lieu[data-wm-non-lu]")].map((g) =>
+    g.dataset.wmForum
+  ),
+  tags: [...document.querySelectorAll(".wm-carte__tag--nouveau")]
+    .filter((t) => !t.hidden)
+    .map((t) => t.closest(".wm-carte__entree")?.dataset.wmForum),
+}));
+dire(
+  "UN FORUM NON LU EST REPÉRÉ, et lui seul porte le tag Nouveau",
+  JSON.stringify(nonLus.carte) === '["14"]' && JSON.stringify(nonLus.tags) === '["14"]',
+  JSON.stringify(nonLus),
+);
+
+await p.click('.wm-carte__filtre[data-wm-filtre="palier1"]');
+await p.click('.wm-carte__option[data-wm-option="activite"]');
+await p.click('.wm-carte__vue[role="tab"]:not([aria-selected="true"])');
+await p.waitForTimeout(150);
+const filtre = await etat();
+dire(
+  "LE FILTRE PALIER 1 ÉTEINT LES VINGT AUTRES LIEUX, sur la carte et dans la liste",
+  filtre.horsFiltre === 20 && JSON.stringify(filtre.filtre) === '["palier1"]',
+  JSON.stringify(filtre),
+);
+dire(
+  "L'ACTIVITÉ COLORE LA CARTE et son onglet compte les sujets des lieux gardés",
+  filtre.classes.includes("wm-carte--activite") && filtre.ongletActif === "Activité" &&
+    filtre.barres === 6,
+  JSON.stringify(filtre),
+);
+
+await p.reload();
+await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
+await p.waitForTimeout(700);
+const relu = await etat();
+dire(
+  "APRÈS RECHARGEMENT, LES CHOIX DU JOUEUR SONT LÀ",
+  JSON.stringify(relu.filtre) === '["palier1"]' && relu.options.includes("activite") &&
+    relu.ongletActif === "Activité",
+  JSON.stringify(relu),
+);
+
+await p.click('.wm-carte__filtre[data-wm-filtre="tout"]');
+await p.click('.wm-carte__vue[role="tab"]:not([aria-selected="true"])');
+await p.click(".wm-carte__tri");
+await p.waitForTimeout(120);
+const trie = await etat();
+dire(
+  "LE TRI « LES PLUS ACTIFS » MET EN TÊTE LE LIEU QUI A LE PLUS DE SUJETS",
+  trie.premiere === "9" && trie.entreesVues === 26,
+  JSON.stringify(trie),
+);
+await p.click(".wm-carte__tri");
+await p.click('.wm-carte__option[data-wm-option="activite"]');
+await p.waitForTimeout(120);
+
+//  ── LES TAGS TIENNENT LE 4,5, EN CLAIR COMME EN SOMBRE ─────────────
+//
+//  Leur fond est plein : la couleur calculée suffit, pas besoin de
+//  photo. En sombre, les jetons de palier deviennent clairs et le tag
+//  passe par `color-mix` : c'est là qu'il pourrait tomber.
+const tags = {};
+for (const theme of ["clair", "sombre"]) {
+  await p.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);
+  await p.waitForTimeout(60);
+  tags[theme] = await p.evaluate(() => {
+    const rgb = (t) => {
+      const n = (t.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+      return t.startsWith("color(") ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3);
+    };
+    const lum = (c) =>
+      c.map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const rapport = (a, b) => {
+      const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+      return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+    };
+    const vus = [...document.querySelectorAll(".wm-carte__tag")].filter((t) => !t.hidden);
+    const mesures = vus.map((t) => {
+      const st = getComputedStyle(t);
+      return {
+        famille: t.dataset.wmFamille ?? "nouveau",
+        rapport: rapport(rgb(st.color), rgb(st.backgroundColor)),
+      };
+    });
+    return { n: mesures.length, pire: Math.min(...mesures.map((m) => m.rapport)), mesures };
+  });
+}
+await p.evaluate(() => document.body.classList.remove("wm-sombre"));
+dire(
+  "CHAQUE TAG DE TUILE TIENT LE 4,5 EN CLAIR",
+  tags.clair.n === 27 && tags.clair.pire >= 4.5,
+  JSON.stringify({ n: tags.clair.n, pire: tags.clair.pire }),
+);
+dire(
+  "ET EN SOMBRE",
+  tags.sombre.n === 27 && tags.sombre.pire >= 4.5,
+  JSON.stringify({ n: tags.sombre.n, pire: tags.sombre.pire }),
 );
 
 if (Deno.args.includes("--photo")) {

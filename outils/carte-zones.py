@@ -468,68 +468,98 @@ def largeur_du_nom(nom):
 
 
 #: La marge autour d'une étiquette. Elle paie l'estimation ci-dessus
-#: ET l'air qu'il faut entre deux mots pour qu'on les lise comme deux.
-MARGE = 7
+#: ET l'air qu'il faut entre deux pastilles pour qu'on les lise comme deux.
+MARGE = 4
 
-#: La même, en hauteur. ELLE N'EST PAS DÉCORATIVE : sans elle, deux
-#: boîtes qui se suivent d'un pixel passent le test et se touchent à
-#: l'écran — « Samaragd » posé sur « Montagnes Embrumées », « Volcan
-#: Sombre » sur « Île Ténèbra ». Deux lignes de 13 px qui se frôlent
-#: se lisent comme une bouillie.
-MARGE_HAUTE = 6
+#: ── LES NOMS SONT DES PASTILLES DEPUIS LE 18 DÉCEMBRE ─────────────
+#:
+#: Une zone : une pastille centrée sur son étiquette, le rond du palier
+#: à gauche du nom. Une ville : une épingle sur l'ancre, et la pastille
+#: du nom collée à sa DROITE — l'étiquette d'une ville est le milieu du
+#: bord gauche de sa pastille.
+HAUTEUR_ZONE = 24
+HAUTEUR_VILLE = 22
+#: Le rond du palier, son écart et les bords : ce que la pastille
+#: d'une zone ajoute au nom.
+AUTOUR_ZONE = 37
+AUTOUR_VILLE = 18
+RAYON_EPINGLE = 13
+#: Ce qui sépare l'épingle de la pastille de son nom.
+APRES_EPINGLE = 17
 
-#: Ce que le module ajoute sous une épingle et sous un contour. On
-#: raisonne ici sur la boîte RÉELLE du texte, donc il faut le reprendre.
-SOUS_EPINGLE = 26
-SOUS_CONTOUR = 4
 
-#: La hauteur d'une ligne de 13 px, boîte comprise.
-HAUTEUR = 15
+def boite_zone(x, y, nom):
+    demi = (largeur_du_nom(nom) + AUTOUR_ZONE) / 2 + MARGE
+    return (x - demi, y - HAUTEUR_ZONE / 2 - MARGE, x + demi, y + HAUTEUR_ZONE / 2 + MARGE)
 
 
-def boite(x, y, nom, epingle):
-    """La boîte du texte, telle que le module la dessine."""
-    demi = largeur_du_nom(nom) / 2 + MARGE
-    base = y + (SOUS_EPINGLE if epingle else SOUS_CONTOUR)
+def boite_ville(x, y, nom):
+    """La pastille d'une ville, dont (x, y) est le milieu du bord gauche.
+
+    PAS DE MARGE À GAUCHE : de ce côté-là il y a son épingle, à
+    `APRES_EPINGLE` unités, et c'est voulu."""
     return (
-        x - demi,
-        base - HAUTEUR + 3 - MARGE_HAUTE,
-        x + demi,
-        base + 3 + MARGE_HAUTE,
+        x,
+        y - HAUTEUR_VILLE / 2 - MARGE,
+        x + largeur_du_nom(nom) + AUTOUR_VILLE + MARGE,
+        y + HAUTEUR_VILLE / 2 + MARGE,
     )
+
+
+def boite_epingle(a):
+    r = RAYON_EPINGLE + 1
+    return (a["x"] - r, a["y"] - r, a["x"] + r, a["y"] + r)
 
 
 def se_touchent(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-#: Les places essayées pour le nom d'une ville, DANS CET ORDRE. La
-#: première est celle d'aujourd'hui : une ville qui ne gêne personne
-#: ne reçoit pas de clé `etiquette`, et le fichier reste lisible.
-PLACES = [
-    (0, 0),
-    (0, 16),
-    (0, -40),
-    (0, -54),
-    (0, 32),
-    (-46, -8),
-    (46, -8),
-    (-46, 16),
-    (46, 16),
-    (-46, -40),
-    (46, -40),
-    (0, 48),
-    (-70, 0),
-    (70, 0),
-]
+#: ── LES NOMS DE ZONE DÉPLACÉS À SA DEMANDE ────────────────────────
+#:
+#: « Décale le titre du volcan sombre pour qu'il soit davantage sur le
+#: volcan », « mets davantage le label du libra échoué sur le
+#: territoire, pareil pour l'oasis perdue » — 18 décembre. Planque
+#: Snatch et Relique Sacrée cédaient la place aux épingles de Station
+#: Service et de Samaragd.
+#:
+#: Le reste des noms de zone reste où elle les a écrits.
+DEPLACES = {
+    "Volcan Sombre": (858, 842),
+    "Libra Échoué": (762, 508),
+    "Oasis Perdue": (632, 488),
+    "Planque Snatch": (848, 394),
+    "Relique Sacrée": (363, 146),
+}
+
+
+def places_de_ville(nom):
+    """Les places essayées pour la pastille d'une ville, DANS CET ORDRE,
+    relatives à la place par défaut (à droite de l'épingle). La première
+    est celle par défaut : une ville qui ne gêne personne ne reçoit pas
+    de clé `etiquette`, et le fichier reste lisible."""
+    large = largeur_du_nom(nom) + AUTOUR_VILLE
+    gauche = -(2 * APRES_EPINGLE + large + MARGE)
+    centre = -(APRES_EPINGLE + large / 2)
+    return [
+        (0, 0),
+        (round(gauche), 0),
+        (round(centre), 28),
+        (round(centre), -28),
+        (0, 26),
+        (0, -26),
+        (round(gauche), 26),
+        (round(gauche), -26),
+    ]
 
 
 def ecarter_les_noms(carte):
-    """Pose une `etiquette` sur les villes dont le nom en chevauchait
-    un autre, et rend la liste de celles qui ont bougé.
+    """Pose les étiquettes : celles des zones déplacées à sa demande,
+    puis celle des villes dont la pastille en chevauchait une autre.
+    Rend la liste de ce qui a bougé.
 
-    LES ZONES D'ABORD, TOUTES : leurs boîtes sont des obstacles fixes,
-    jamais des candidates. Les villes ensuite, dans l'ordre du fichier,
+    LES ZONES D'ABORD, TOUTES, ET LES ÉPINGLES : leurs boîtes sont des
+    obstacles fixes. Les villes ensuite, dans l'ordre du fichier,
     chacune contre tout ce qui est déjà posé — un ordre stable, sinon
     `--verifier` ne vaudrait rien.
     """
@@ -539,16 +569,22 @@ def ecarter_les_noms(carte):
         lieu.pop("etiquette", None)
         a = lieu["ancre"]
         if lieu.get("forme"):
-            posees.append(boite(a["x"], a["y"], lieu["nom"], False))
+            if lieu["nom"] in DEPLACES:
+                x, y = DEPLACES[lieu["nom"]]
+                lieu["etiquette"] = {"x": x, "y": y}
+            ou = lieu.get("etiquette", a)
+            posees.append(boite_zone(ou["x"], ou["y"], lieu["nom"]))
         else:
             villes.append(lieu)
+            posees.append(boite_epingle(a))
 
     bouges = []
     for lieu in villes:
         a = lieu["ancre"]
-        for dx, dy in PLACES:
-            x, y = a["x"] + dx, a["y"] + dy
-            b = boite(x, y, lieu["nom"], True)
+        x0, y0 = a["x"] + APRES_EPINGLE, a["y"]
+        for dx, dy in places_de_ville(lieu["nom"]):
+            x, y = x0 + dx, y0 + dy
+            b = boite_ville(x, y, lieu["nom"])
             if b[0] < 2 or b[2] > 998 or b[1] < 2 or b[3] > 998:
                 continue
             if any(se_touchent(b, p) for p in posees):
@@ -562,7 +598,7 @@ def ecarter_les_noms(carte):
             #  AUCUNE PLACE LIBRE : on garde la sienne plutôt que de
             #  l'envoyer n'importe où. Le nom se chevauchera, et la
             #  ligne imprimée plus bas le dira — un silence serait pire.
-            posees.append(boite(a["x"], a["y"], lieu["nom"], True))
+            posees.append(boite_ville(x0, y0, lieu["nom"]))
             bouges.append(f"{lieu['nom']} : AUCUNE PLACE LIBRE")
     return bouges
 
@@ -577,8 +613,14 @@ def noms_qui_se_touchent(carte):
     """
     boites = []
     for lieu in carte["lieux"]:
-        ou = lieu.get("etiquette", lieu["ancre"])
-        boites.append((lieu["nom"], boite(ou["x"], ou["y"], lieu["nom"], not lieu.get("forme"))))
+        a = lieu["ancre"]
+        if lieu.get("forme"):
+            ou = lieu.get("etiquette", a)
+            boites.append((lieu["nom"], boite_zone(ou["x"], ou["y"], lieu["nom"])))
+        else:
+            ou = lieu.get("etiquette", {"x": a["x"] + APRES_EPINGLE, "y": a["y"]})
+            boites.append((lieu["nom"], boite_ville(ou["x"], ou["y"], lieu["nom"])))
+            boites.append((f"l'épingle de {lieu['nom']}", boite_epingle(a)))
     touches = []
     for i, (na, a) in enumerate(boites):
         for nb, b in boites[i + 1:]:
@@ -606,13 +648,17 @@ def apercu(carte):
     #  justement pas ce qu'`ecarter_les_noms` vient de corriger.
     for lieu in carte["lieux"]:
         a = lieu["ancre"]
-        ou = lieu.get("etiquette", a)
-        bas = ou["y"] + (SOUS_CONTOUR if lieu.get("forme") else SOUS_EPINGLE)
+        if lieu.get("forme"):
+            b = boite_zone(*(lambda o: (o["x"], o["y"]))(lieu.get("etiquette", a)), lieu["nom"])
+        else:
+            defaut = {"x": a["x"] + APRES_EPINGLE, "y": a["y"]}
+            b = boite_ville(*(lambda o: (o["x"], o["y"]))(lieu.get("etiquette", defaut)), lieu["nom"])
         out.append(
             f'<circle cx="{a["x"]}" cy="{a["y"]}" r="4" fill="#b4543a"/>'
-            f'<text x="{ou["x"]}" y="{bas}" font-family="sans-serif" '
-            f'font-size="13" font-weight="700" text-anchor="middle" fill="#fdf6e8" '
-            f'paint-order="stroke" stroke="#33261d" stroke-width="3">'
+            f'<rect x="{b[0]}" y="{b[1]}" width="{b[2] - b[0]}" height="{b[3] - b[1]}" '
+            f'rx="10" fill="#fffbf7" fill-opacity="0.9"/>'
+            f'<text x="{(b[0] + b[2]) / 2}" y="{(b[1] + b[3]) / 2 + 4}" font-family="sans-serif" '
+            f'font-size="13" font-weight="700" text-anchor="middle" fill="#2e2018">'
             f'{lieu["nom"]}</text>'
         )
     out.append("</svg>")

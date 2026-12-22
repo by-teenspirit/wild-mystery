@@ -1,5 +1,12 @@
 import { assertEquals } from "@std/assert";
-import { CLE_SPRITES, CLE_THEME, Preferences, type Stockage } from "./preferences.ts";
+import {
+  CLE_CARTE,
+  CLE_SPRITES,
+  CLE_THEME,
+  Preferences,
+  type Stockage,
+} from "./preferences.ts";
+import { REGLAGES_PAR_DEFAUT } from "./carte-reglages.ts";
 
 class StockageEnMemoire implements Stockage {
   readonly contenu = new Map<string, string>();
@@ -72,4 +79,30 @@ Deno.test("un stockage qui refuse l'écriture ne casse pas la page non plus", ()
   stockage.refuseLEcriture = true;
   prefs.poserTheme("sombre");
   assertEquals(prefs.theme(), "systeme");
+});
+
+Deno.test("les réglages de la carte se posent et se relisent", () => {
+  const { prefs } = monter();
+  assertEquals(prefs.reglagesDeCarte(), REGLAGES_PAR_DEFAUT);
+  const choisis = { ...REGLAGES_PAR_DEFAUT, filtre: "ville", activite: true } as const;
+  prefs.poserReglagesDeCarte(choisis);
+  assertEquals(prefs.reglagesDeCarte(), choisis);
+});
+
+Deno.test("les réglages de la carte ne touchent ni au thème ni aux sprites", () => {
+  const { stockage, prefs } = monter();
+  prefs.poserTheme("sombre");
+  prefs.poserReglagesDeCarte({ ...REGLAGES_PAR_DEFAUT, noms: false });
+  assertEquals(prefs.theme(), "sombre");
+  assertEquals(stockage.contenu.has(CLE_CARTE), true);
+});
+
+Deno.test("un stockage qui refuse rend les réglages de carte par défaut", () => {
+  const { stockage, prefs } = monter();
+  stockage.refuseLaLecture = true;
+  assertEquals(prefs.reglagesDeCarte(), REGLAGES_PAR_DEFAUT);
+  stockage.refuseLaLecture = false;
+  stockage.refuseLEcriture = true;
+  prefs.poserReglagesDeCarte({ ...REGLAGES_PAR_DEFAUT, qui: true });
+  assertEquals(prefs.reglagesDeCarte(), REGLAGES_PAR_DEFAUT);
 });

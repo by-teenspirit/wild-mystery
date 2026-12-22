@@ -890,6 +890,60 @@
     return signe + sortie;
   }
 
+  // src/navigateur/carte-reglages.ts
+  var FILTRES = [
+    "tout",
+    "ville",
+    "palier1",
+    "palier2",
+    "palier3",
+    "ligue"
+  ];
+  var VUES_DE_COLONNE = [
+    "lieux",
+    "activite"
+  ];
+  var TRIS = [
+    "famille",
+    "actifs"
+  ];
+  var REGLAGES_PAR_DEFAUT = {
+    filtre: "tout",
+    noms: true,
+    nouveaux: true,
+    activite: false,
+    qui: false,
+    monPalier: false,
+    vue: "lieux",
+    tri: "famille"
+  };
+  var parmi = (liste, v) => typeof v === "string" && liste.includes(v);
+  function reglagesDepuis(brut) {
+    if (brut === null) return REGLAGES_PAR_DEFAUT;
+    let lu3;
+    try {
+      lu3 = JSON.parse(brut);
+    } catch {
+      return REGLAGES_PAR_DEFAUT;
+    }
+    if (typeof lu3 !== "object" || lu3 === null || Array.isArray(lu3)) return REGLAGES_PAR_DEFAUT;
+    const o = lu3;
+    const oui = (cle) => typeof o[cle] === "boolean" ? o[cle] : REGLAGES_PAR_DEFAUT[cle];
+    return {
+      filtre: parmi(FILTRES, o.filtre) ? o.filtre : REGLAGES_PAR_DEFAUT.filtre,
+      noms: oui("noms"),
+      nouveaux: oui("nouveaux"),
+      activite: oui("activite"),
+      qui: oui("qui"),
+      monPalier: oui("monPalier"),
+      vue: parmi(VUES_DE_COLONNE, o.vue) ? o.vue : REGLAGES_PAR_DEFAUT.vue,
+      tri: parmi(TRIS, o.tri) ? o.tri : REGLAGES_PAR_DEFAUT.tri
+    };
+  }
+  function texteDesReglages(r) {
+    return JSON.stringify(r);
+  }
+
   // src/navigateur/sprites.ts
   var STYLE_PAR_DEFAUT = "forum";
   var VARIANTE_CHROMATIQUE = "forum-chromatique";
@@ -2188,7 +2242,7 @@
     if (avant !== "" && !ressembleAUnPreLien(avant)) return false;
     const lue = avant === "" ? preLienVide() : lirePreLien(avant);
     let vue = lue;
-    const garde = {
+    const garde2 = {
       pave: lue.histoire.mode === "pave" ? lue.histoire.texte : "",
       moments: lue.histoire.mode === "chronologie" ? lue.histoire.moments : []
     };
@@ -2237,7 +2291,7 @@
         attentes: valeur
       };
       else if (clef === "h-texte") {
-        garde.pave = valeur;
+        garde2.pave = valeur;
         vue = {
           ...vue,
           histoire: {
@@ -2252,7 +2306,7 @@
           ...m,
           [champ2]: valeur
         } : m);
-        garde.moments = moments;
+        garde2.moments = moments;
         vue = {
           ...vue,
           histoire: {
@@ -2362,20 +2416,20 @@
         ...vue,
         histoire: mode === "pave" ? {
           mode: "pave",
-          texte: garde.pave
+          texte: garde2.pave
         } : {
           mode: "chronologie",
           //  UN MOMENT DE DÉPART : une chronologie vide n'a rien à
           //  cliquer, et on ne devine pas à quoi ressemble ce qu'on
           //  ajoute.
-          moments: garde.moments.length === 0 ? [
+          moments: garde2.moments.length === 0 ? [
             {
               date: "",
               texte: "",
               image: "",
               credit: ""
             }
-          ] : garde.moments
+          ] : garde2.moments
         }
       };
       peindre();
@@ -2392,7 +2446,7 @@
           credit: ""
         }
       ];
-      garde.moments = moments;
+      garde2.moments = moments;
       vue = {
         ...vue,
         histoire: {
@@ -2406,7 +2460,7 @@
     const retirerUnMoment = (rang) => {
       if (vue.histoire.mode !== "chronologie") return;
       const moments = vue.histoire.moments.filter((_, i) => i !== rang);
-      garde.moments = moments;
+      garde2.moments = moments;
       vue = {
         ...vue,
         histoire: {
@@ -2588,6 +2642,7 @@
   var CLE_THEME = "wm.theme";
   var CLE_SPRITES = "wm.sprites";
   var CLE_CONFORT = "wm.confort";
+  var CLE_CARTE = "wm.carte";
   var Preferences = class {
     stockage;
     constructor(stockage) {
@@ -2635,6 +2690,18 @@
     }
     poserConforts(actifs) {
       this.ecrire(CLE_CONFORT, texteDesConforts(actifs));
+    }
+    /** Ce qu'on a choisi sur la carte des territoires : filtre, options,
+     *  vue de la colonne et tri. Champ par champ, comme les conforts. */
+    reglagesDeCarte() {
+      try {
+        return reglagesDepuis(this.stockage.lire(CLE_CARTE));
+      } catch {
+        return reglagesDepuis(null);
+      }
+    }
+    poserReglagesDeCarte(r) {
+      this.ecrire(CLE_CARTE, texteDesReglages(r));
     }
   };
 

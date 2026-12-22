@@ -20,6 +20,7 @@
 import { CHOIX_PAR_DEFAUT, type ChoixDeTheme, estUnChoixDeTheme } from "./theme.ts";
 import { estUnStyleDeSprite, STYLE_PAR_DEFAUT, type StyleDeSprite } from "./sprites.ts";
 import { type Confort, confortsDepuis, texteDesConforts } from "./confort.ts";
+import { type ReglagesDeCarte, reglagesDepuis, texteDesReglages } from "./carte-reglages.ts";
 
 /** Le port. `localStorage` le remplit, un `Map` le remplit aussi. */
 export interface Stockage {
@@ -30,6 +31,7 @@ export interface Stockage {
 export const CLE_THEME = "wm.theme";
 export const CLE_SPRITES = "wm.sprites";
 export const CLE_CONFORT = "wm.confort";
+export const CLE_CARTE = "wm.carte";
 
 export class Preferences {
   constructor(private readonly stockage: Stockage) {}
@@ -86,5 +88,19 @@ export class Preferences {
 
   poserConforts(actifs: readonly Confort[]): void {
     this.ecrire(CLE_CONFORT, texteDesConforts(actifs));
+  }
+
+  /** Ce qu'on a choisi sur la carte des territoires : filtre, options,
+   *  vue de la colonne et tri. Champ par champ, comme les conforts. */
+  reglagesDeCarte(): ReglagesDeCarte {
+    try {
+      return reglagesDepuis(this.stockage.lire(CLE_CARTE));
+    } catch {
+      return reglagesDepuis(null);
+    }
+  }
+
+  poserReglagesDeCarte(r: ReglagesDeCarte): void {
+    this.ecrire(CLE_CARTE, texteDesReglages(r));
   }
 }

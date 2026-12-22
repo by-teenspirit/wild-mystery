@@ -77,8 +77,213 @@
     ni dans la page, ni dans le plan du document. */
 #modernbb .wm-carte__tete {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-carte__titres {
+  display: flex;
   flex-direction: column;
   gap: var(--wm-espace-2, 2px);
+}
+
+/*  ── LES FILTRES ───────────────────────────────────────────────────
+
+    « J'aimerais afficher sur la map de manière plus évidente les villes
+    et les paliers. » Un bouton par famille, avec sa couleur, son mot et
+    le nombre de lieux qu'il garde dans une pastille. Ils remplacent la
+    légende. */
+#modernbb .wm-carte__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carte__filtre {
+  display: flex;
+  min-height: 36px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 7px 0 13px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: 7px;
+}
+
+#modernbb .wm-carte__filtre-compte {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--wm-espace-6, 6px);
+  border-radius: 999px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+}
+
+#modernbb .wm-carte__filtre[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-carte__filtre[aria-pressed="true"] .wm-carte__filtre-compte {
+  background: color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 22%, transparent);
+}
+
+#modernbb .wm-carte__filtre[aria-pressed="true"] .wm-carte__pastille {
+  box-shadow: 0 0 0 1.5px var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-carte__filtre:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  ── CE QUE LA CARTE MONTRE ────────────────────────────────────────
+
+    Les interrupteurs, posés sur la carte en haut à droite. Le témoin
+    est plein quand c'est allumé — et `aria-pressed` le dit à voix
+    haute. */
+#modernbb .wm-carte__options {
+  position: absolute;
+  z-index: 2;
+  top: var(--wm-espace-14, 14px);
+  right: var(--wm-espace-14, 14px);
+  display: flex;
+  max-width: calc(100% - 28px);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carte__option {
+  display: flex;
+  min-height: 34px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: 7px;
+}
+
+#modernbb .wm-carte__temoin {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+#modernbb .wm-carte__option[aria-pressed="true"] .wm-carte__temoin {
+  background: var(--wm-palier-1, #3f7d52);
+  box-shadow: none;
+}
+
+#modernbb .wm-carte__option:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-carte__echelle {
+  position: absolute;
+  z-index: 2;
+  top: var(--wm-espace-14, 14px);
+  left: var(--wm-espace-14, 14px);
+  display: none;
+  flex-direction: column;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carte--activite .wm-carte__echelle {
+  display: flex;
+}
+
+#modernbb .wm-carte__echelle-titre {
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carte__echelle-teintes {
+  display: flex;
+  gap: 3px;
+}
+
+#modernbb .wm-carte__echelle-teinte {
+  width: 34px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+#modernbb .wm-carte__echelle-bornes {
+  display: flex;
+  justify-content: space-between;
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-carte__palier-note {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--wm-espace-14, 14px);
+  left: 50%;
+  display: none;
+  align-items: center;
+  margin: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-6, 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+#modernbb .wm-carte--mon-palier .wm-carte__palier-note {
+  display: flex;
+}
+
+#modernbb .wm-carte__palier-note .wm-carte__cadenas {
+  background: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-carte__palier-note .wm-carte__cadenas path {
+  stroke: var(--wm-fond-surface, #fffbf7);
 }
 
 #modernbb .wm-carte__surtitre {
@@ -270,192 +475,408 @@
   cursor: pointer;
 }
 
-#modernbb .wm-carte__forme {
-  fill: var(--wm-accent-terre, #8b4725);
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 1.5;
-  transition: opacity 0.15s ease, stroke-width 0.15s ease;
-}
-
-/*  ── LES TROIS PALIERS, VERT · ORANGE · ROUGE ──────────────────────
-
-    « Palier 1 : vert, palier 2 : orange, palier 3 : rouge »,
-    9 octobre. Avant, c'était une seule teinte à trois opacités —
-    0,30 / 0,52 / 0,78 — ce qui disait « plus ou moins » et pas
-    « lequel ». Trois couleurs disent lequel.
-
-    L'OPACITÉ RESTE, EN PLUS DE LA TEINTE, et elle monte dans le même
-    sens : en noir et blanc, ou pour qui ne distingue pas le vert du
-    rouge, le palier 3 reste le plus dense. Le mot est écrit à côté
-    partout où la couleur sert. */
-#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 42%, transparent);
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-2, #a05e18) 56%, transparent);
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-3, #b1402f) 70%, transparent);
-}
-
-/*  Les villes sont des ÉPINGLES, pas des territoires : une ville est
-    un point où l'on va, pas une étendue où l'on erre. Et elles
-    prennent l'accent plutôt que la terre, parce qu'elles ne sont pas
-    du même ordre que les zones. */
-#modernbb .wm-carte__epingle {
-  fill: var(--wm-accent-primaire, #275e7a);
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 3;
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__epingle {
-  fill: var(--wm-encre, #2e2018);
-}
-
-#modernbb .wm-carte__nom {
-  fill: var(--wm-encre, #2e2018);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: 13px;
-  font-weight: var(--wm-graisse-gras, 700);
-  paint-order: stroke;
-  /*  LE NOM SE LIT SUR N'IMPORTE QUEL FOND. Un contour clair peint
-      SOUS le glyphe — c'est ce que fait `paint-order: stroke` — vaut
-      mieux qu'un rectangle derrière chaque mot : il épouse la lettre
-      et ne mange pas la carte. */
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 3.5;
-  pointer-events: none;
-}
-
-#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__nom {
-  fill: var(--wm-texte-inverse, #fffbf7);
-  stroke: var(--wm-encre, #2e2018);
-}
-
-#modernbb .wm-carte__lieu:hover .wm-carte__forme,
-#modernbb .wm-carte__lieu:focus-visible .wm-carte__forme {
-  opacity: 0.75;
-}
-
-/*  LE LIEU CHOISI SE VOIT AUTREMENT QUE PAR SA COULEUR : il prend un
-    liseré d'encre. Sur une carte où quatre teintes servent déjà à
-    dire le palier, une cinquième pour dire « choisi » serait une de
-    trop. */
-#modernbb .wm-carte__lieu--choisi .wm-carte__forme,
-#modernbb .wm-carte__lieu--choisi .wm-carte__epingle {
-  stroke: var(--wm-encre, #2e2018);
-  stroke-width: 3;
-}
-
-#modernbb .wm-carte__lieu--choisi .wm-carte__nom {
-  fill: var(--wm-encre, #2e2018);
-  stroke: var(--wm-fond-surface, #fffbf7);
-  stroke-width: 4.5;
-}
-
-/*  LE HALO DE FOCUS SUIT LA SILHOUETTE, PAS LA BOÎTE. Un `outline`
-    sur un groupe SVG dessine le rectangle englobant : sur la Forêt
-    Marécageuse, qui couvre un quart du continent, ça donnait un grand
-    cadre noir en travers de la carte. Un `stroke` épais sous le trait
-    normal épouse la forme. */
 #modernbb .wm-carte__lieu:focus,
 #modernbb .wm-carte__lieu:focus-visible {
-  /*  `:focus` AUSSI, et pas seulement `:focus-visible` : sur un
-      groupe SVG focalisable, Chromium dessine son anneau par défaut
-      dès le `:focus`, y compris après un clic à la souris. On a
-      cherché d'où venait ce grand cadre noir en travers du canyon. */
   outline: none;
 }
 
-#modernbb .wm-carte__lieu:focus-visible .wm-carte__forme,
+/*  ── UN TERRITOIRE : UN APLAT LÉGER ET UN TRAIT FIN ────────────────
+
+    « On essaye de faire plus léger encore » — 18 décembre. Le trait
+    est posé à l'intérieur de la forme : le module le coupe par la
+    forme elle-même et le masque retire une bande de 5 unités au bord.
+    Deux voisines ne se touchent donc plus, et la largeur visible du
+    trait est `stroke-width / 2 - 5`. */
+#modernbb .wm-carte__forme {
+  fill: var(--wm-accent-terre, #8b4725);
+  fill-opacity: 0.15;
+  stroke: none;
+  transition: fill-opacity 0.15s ease;
+}
+
+#modernbb .wm-carte__trait {
+  fill: none;
+  stroke: var(--wm-accent-terre, #8b4725);
+  stroke-linejoin: round;
+  stroke-opacity: 0.85;
+  stroke-width: 12.4;
+}
+
+#modernbb .wm-carte__marge,
+#modernbb .wm-carte__retrait {
+  fill: none;
+  stroke: #000;
+  stroke-linejoin: round;
+  stroke-width: 10;
+}
+
+#modernbb .wm-carte__retrait {
+  fill: #000;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__forme {
+  fill: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__trait {
+  stroke: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__forme {
+  fill: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__trait {
+  stroke: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__forme {
+  fill: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__trait {
+  stroke: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__forme {
+  fill: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__trait {
+  stroke: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-carte__lieu:is(:hover, :focus-visible, .wm-carte__lieu--survole) .wm-carte__forme {
+  fill-opacity: 0.4;
+}
+
+#modernbb .wm-carte__lieu:is(:hover, :focus-visible, .wm-carte__lieu--survole) .wm-carte__trait,
+#modernbb .wm-carte__lieu--choisi .wm-carte__trait {
+  stroke-width: 14.8;
+}
+
+#modernbb .wm-carte__lieu--choisi .wm-carte__forme {
+  fill-opacity: 0.32;
+}
+
+/*  ── UNE ZONE PAS ENCORE OUVERTE ───────────────────────────────────
+
+    Des hachures claires, et un cadenas à côté du nom. Grisée, elle se
+    lisait comme « mon palier » — l'inverse de ce qu'elle veut dire. */
+#modernbb .wm-carte__verrou {
+  display: none;
+}
+
+#modernbb .wm-carte__lieu[data-wm-verrouille] .wm-carte__verrou {
+  display: inline;
+}
+
+#modernbb .wm-carte__hachures-fond {
+  fill: var(--wm-encre, #2e2018);
+  fill-opacity: 0.18;
+}
+
+#modernbb .wm-carte__hachures-trait {
+  stroke: var(--wm-texte-sur-nuit, #fffbf7);
+  stroke-opacity: 0.55;
+  stroke-width: 3;
+}
+
+/*  ── L'ACTIVITÉ, EN QUATRE TEINTES ─────────────────────────────────
+
+    Elles ne suivent pas le thème : elles se posent sur la peinture,
+    qui ne change pas non plus. Du sable au brun, la clarté baisse en
+    même temps que la teinte fonce — on les distingue en noir et blanc. */
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille] .wm-carte__forme {
+  fill: transparent;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille] .wm-carte__trait {
+  stroke: transparent;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="1"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="1"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="1"],
+#modernbb .wm-carte__compte[data-wm-chaleur="1"] rect {
+  fill: #f6d7a8;
+  background: #f6d7a8;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="2"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="2"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="2"],
+#modernbb .wm-carte__compte[data-wm-chaleur="2"] rect {
+  fill: #e9a25c;
+  background: #e9a25c;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="3"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="3"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="3"],
+#modernbb .wm-carte__compte[data-wm-chaleur="3"] rect {
+  fill: #c8622a;
+  background: #c8622a;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille][data-wm-chaleur="4"] .wm-carte__forme,
+#modernbb .wm-carte__echelle-teinte[data-wm-chaleur="4"],
+#modernbb .wm-carte__barre-plein[data-wm-chaleur="4"],
+#modernbb .wm-carte__compte[data-wm-chaleur="4"] rect {
+  fill: #8e2f17;
+  background: #8e2f17;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu:not([data-wm-chaleur="0"]) .wm-carte__forme {
+  fill-opacity: 0.55;
+}
+
+#modernbb .wm-carte--activite .wm-carte__lieu[data-wm-famille]:not([data-wm-chaleur="0"]) .wm-carte__trait {
+  stroke: var(--wm-texte-sur-nuit, #fffbf7);
+  stroke-opacity: 0.6;
+}
+
+/*  ── LES FILTRES ───────────────────────────────────────────────────
+
+    Un voile assombrit la peinture, et seuls les lieux gardés passent
+    devant. Les villes hors filtre restent à demi visibles : elles
+    situent les zones. */
+#modernbb .wm-carte__voile {
+  fill: #140c08;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+#modernbb .wm-carte:not([data-wm-filtre="tout"]) .wm-carte__voile,
+#modernbb .wm-carte--activite .wm-carte__voile {
+  opacity: 0.45;
+}
+
+#modernbb .wm-carte__lieu--hors-filtre:not([data-wm-famille="ville"]) {
+  display: none;
+}
+
+#modernbb .wm-carte__lieu--hors-filtre[data-wm-famille="ville"] {
+  opacity: 0.3;
+}
+
+#modernbb .wm-carte__lieu--hors-filtre .wm-carte__etiquette {
+  display: none;
+}
+
+/*  ── LES VILLES SONT DES ÉPINGLES ──────────────────────────────────
+
+    Un point où l'on va, pas une étendue où l'on erre. La maison dit
+    « ville » sans couleur. */
+#modernbb .wm-carte__epingle {
+  fill: #275e7a;
+  stroke: var(--wm-texte-sur-nuit, #fffbf7);
+  stroke-width: 3;
+}
+
+#modernbb .wm-carte__maison {
+  fill: none;
+  pointer-events: none;
+  stroke: var(--wm-texte-sur-nuit, #fffbf7);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+#modernbb .wm-carte__lieu--choisi .wm-carte__epingle,
 #modernbb .wm-carte__lieu:focus-visible .wm-carte__epingle {
-  stroke: var(--wm-accent-primaire, #275e7a);
+  stroke: var(--wm-encre, #2e2018);
   stroke-width: 4;
+}
+
+/*  ── LES NOMS SONT DES PASTILLES ───────────────────────────────────
+
+    « Chaque texte doit être lisible et accessible. » Le contour peint
+    sous le glyphe ne suffisait pas en thème sombre : le nom clair se
+    posait sur un contour clair. Une pastille claire porte une encre
+    foncée, dans les deux thèmes — elle se pose sur la peinture, pas
+    sur la page. */
+#modernbb .wm-carte__pastille-nom {
+  fill: #fffbf7;
+  fill-opacity: 0.94;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ville"] .wm-carte__pastille-nom {
+  fill: #275e7a;
+  fill-opacity: 1;
+}
+
+#modernbb .wm-carte__nom {
+  fill: #2e2018;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ville"] .wm-carte__nom {
+  fill: #fffbf7;
+}
+
+#modernbb .wm-carte__rond-carte {
+  fill: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier1"] .wm-carte__rond-carte {
+  fill: #3f7d52;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier2"] .wm-carte__rond-carte {
+  fill: #a05e18;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="palier3"] .wm-carte__rond-carte {
+  fill: #b1402f;
+}
+
+#modernbb .wm-carte__lieu[data-wm-famille="ligue"] .wm-carte__rond-carte {
+  fill: #2e2018;
+}
+
+#modernbb .wm-carte__rond-mot,
+#modernbb .wm-carte__compte text {
+  fill: #fffbf7;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte__compte[data-wm-chaleur="0"] rect,
+#modernbb .wm-carte__compte[data-wm-chaleur="1"] rect,
+#modernbb .wm-carte__compte[data-wm-chaleur="2"] rect {
+  fill: #eadacd;
+}
+
+#modernbb .wm-carte__compte[data-wm-chaleur="0"] text,
+#modernbb .wm-carte__compte[data-wm-chaleur="1"] text,
+#modernbb .wm-carte__compte[data-wm-chaleur="2"] text {
+  fill: #2e2018;
+}
+
+#modernbb .wm-carte__cadenas-carte circle {
+  fill: #2e2018;
+}
+
+#modernbb .wm-carte__cadenas-carte path {
+  fill: none;
+  stroke: #fffbf7;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+#modernbb .wm-carte__lieu--choisi .wm-carte__pastille-nom,
+#modernbb .wm-carte__lieu:focus-visible .wm-carte__pastille-nom {
+  stroke: var(--wm-encre, #2e2018);
+  stroke-width: 2.5;
+}
+
+#modernbb .wm-carte--sans-noms .wm-carte__lieu[data-wm-famille="ville"]:not(.wm-carte__lieu--survole) .wm-carte__pastille-nom {
+  display: none;
+}
+
+/*  ── LES NOUVEAUX MESSAGES ─────────────────────────────────────────
+
+    Une pastille rouge sur le coin de l'étiquette, et une onde légère
+    qui s'arrête pour qui réduit les animations. */
+#modernbb .wm-carte__nouveau {
+  display: none;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte--nouveaux .wm-carte__lieu[data-wm-non-lu] .wm-carte__nouveau {
+  display: inline;
+}
+
+#modernbb .wm-carte__point {
+  fill: var(--wm-danger-interdite, #a64430);
+  stroke: #fffbf7;
+  stroke-width: 2;
+}
+
+#modernbb .wm-carte__onde {
+  fill: var(--wm-danger-interdite, #a64430);
+  animation: wm-carte-onde 2.4s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes wm-carte-onde {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-carte__onde {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/*  ── QUI ÉCRIT ─────────────────────────────────────────────────────
+
+    La bulle du dernier posteur, sur les lieux qui ont bougé aujourd'hui
+    ou hier. */
+#modernbb .wm-carte__qui {
+  display: none;
+  pointer-events: none;
+}
+
+#modernbb .wm-carte--qui .wm-carte__lieu[data-wm-recent]:not(.wm-carte__lieu--hors-filtre) .wm-carte__qui {
+  display: inline;
+}
+
+#modernbb .wm-carte__qui-fond {
+  fill: #fffbf7;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+#modernbb .wm-carte__qui-rond {
+  fill: #275e7a;
+}
+
+#modernbb .wm-carte__qui-initiales {
+  fill: #fffbf7;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+#modernbb .wm-carte__qui-nom,
+#modernbb .wm-carte__qui-quand {
+  fill: #2e2018;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+#modernbb .wm-carte__qui-quand {
+  fill: #6e5749;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 /*  ── QUAND LA CARTE EST PEINTE ─────────────────────────────────────
 
-    Les territoires cessent d'être des aplats : c'est la peinture
-    qu'on regarde, et un voile de couleur par-dessus la salirait. Ils
-    restent des SURFACES CLIQUABLES — `fill: transparent` et non
-    `fill: none`, parce que `none` ne reçoit pas le pointeur et la
-    carte deviendrait inerte.
-
-    La zone choisie se dit alors par un liseré clair et un voile très
-    léger : assez pour la trouver, pas assez pour repeindre le biome
-    qu'elle désigne. */
-/*  ── LA PEINTURE PORTE SON PROPRE OCÉAN ───────────────────────────
-
-    « Les paths "mer bande" et la carte elle-même : ça ne se fond pas
-    du tout », 9 octobre.
-
-    Il n'y avait rien à fondre — il y avait UN FOND DE TROP. La mer
-    vectorielle (neuf bandes de profondeur et vingt-neuf rides) a été
-    dessinée quand la carte était un dessin ; la peinture, elle, a sa
-    mer peinte dedans. Les deux se touchent forcément mal : l'une est
-    un aplat en dégradé de jetons, l'autre une aquarelle.
-
-    Alors on n'en garde qu'une. Sous `--peinte`, la mer vectorielle ne
-    se dessine plus.
-
-    ELLE N'EST PAS SUPPRIMÉE POUR AUTANT, et c'est le point : si
-    l'image ne charge pas, le module retire `--peinte` et toute la
-    carte dessinée revient — mer, bandes, rides et terre. On ne tombe
-    pas sur un cadre vide, on tombe sur la version d'avant. */
+    La peinture porte son propre océan : la mer vectorielle ne se
+    dessine plus. Elle revient si l'image ne charge pas. */
 #modernbb .wm-carte--peinte .wm-carte__mer {
   display: none;
-}
-
-#modernbb .wm-carte--peinte .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille] .wm-carte__forme {
-  fill: transparent;
-  stroke: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 30%, transparent);
-  stroke-width: 1.2;
-}
-
-/*  ── LE SURVOL PREND LA COULEUR DU PALIER, EN LÉGER ────────────────
-
-    « Est-ce qu'on peut avoir une couleur légère au survol ? »
-    Oui, et autant qu'elle dise quelque chose : c'est la teinte du
-    palier, à 22 %. On apprend la zone et sa difficulté du même geste,
-    et sur la peinture 22 % se voit sans rien salir.
-
-    Le voile blanc d'avant disait seulement « vous êtes ici ». */
-#modernbb .wm-carte--peinte .wm-carte__lieu:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 16%, transparent);
-  opacity: 1;
-}
-
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier1"]:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier1"]:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 22%, transparent);
-}
-
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier2"]:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier2"]:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-2, #a05e18) 22%, transparent);
-}
-
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier3"]:hover .wm-carte__forme,
-#modernbb .wm-carte--peinte .wm-carte__lieu[data-wm-famille="palier3"]:focus-visible .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-palier-3, #b1402f) 22%, transparent);
-}
-
-#modernbb .wm-carte--peinte .wm-carte__lieu--choisi .wm-carte__forme {
-  fill: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 22%, transparent);
-  stroke: var(--wm-texte-sur-nuit, #fffbf7);
-  stroke-width: 3;
-}
-
-/*  Le nom sur la peinture a besoin d'un contour plus épais : sous lui
-    il peut y avoir n'importe quoi, de la neige au basalte. */
-#modernbb .wm-carte--peinte .wm-carte__nom {
-  fill: var(--wm-encre, #2e2018);
-  stroke: var(--wm-texte-sur-nuit, #fffbf7);
-  stroke-width: 4.5;
 }
 
 #modernbb .wm-carte__peinte {
@@ -476,6 +897,14 @@
 #modernbb .wm-carte--peinte .wm-carte__cadre {
   background-color: var(--wm-carte-marge-peinte, #014389);
   background-image: none;
+}
+
+/*  Les bandes de part et d'autre de la peinture prennent le voile des
+    filtres avec elle : sinon deux colonnes claires encadrent une carte
+    assombrie. */
+#modernbb .wm-carte--peinte:not([data-wm-filtre="tout"]) .wm-carte__cadre,
+#modernbb .wm-carte--peinte.wm-carte--activite .wm-carte__cadre {
+  background-color: color-mix(in srgb, var(--wm-carte-marge-peinte, #014389) 55%, #140c08);
 }
 
 /* ── 3 · le zoom ──────────────────────────────────────────────────── */
@@ -923,37 +1352,82 @@
   text-overflow: ellipsis;
 }
 
-/* ── 6 · la légende et la liste ───────────────────────────────────── */
+/* ── 6 · la colonne : le sable, les onglets, la liste ─────────────── */
 
-#modernbb .wm-carte__liste-cadre {
+/*  « Un fond sablé foncé dans la colonne de droite. » L'écrin : un cran
+    sous la surface en clair, un cran au-dessus en sombre. */
+#modernbb .wm-carte__colonne {
+  padding: var(--wm-espace-12, 12px);
+  box-sizing: border-box;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+
+#modernbb .wm-carte__panneau--vide {
+  border-color: color-mix(in srgb, var(--wm-encre, #2e2018) 28%, transparent);
+}
+
+#modernbb .wm-carte__panneau--vide .wm-carte__invite {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-carte__onglets {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carte__vues {
+  display: flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-encre, #2e2018) 12%, transparent);
+}
+
+#modernbb .wm-carte__vue,
+#modernbb .wm-carte__tri {
+  min-height: 32px;
+  padding: 0 var(--wm-espace-14, 14px);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carte__vue[aria-selected="true"] {
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+#modernbb .wm-carte__tri {
+  margin-left: auto;
+  padding: 0 var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-carte__vue:focus-visible,
+#modernbb .wm-carte__tri:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-carte__liste-cadre,
+#modernbb .wm-carte__activite {
   overflow-y: auto;
   flex: 1 1 auto;
   min-height: 0;
-  padding: var(--wm-espace-10, 10px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  padding: 0 var(--wm-espace-4, 4px) 0 3px;
 }
 
-#modernbb .wm-carte__legende {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 0 var(--wm-espace-10, 10px);
-  padding: 0 0 var(--wm-espace-10, 10px);
-  gap: var(--wm-espace-8, 8px);
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
-  list-style: none;
-}
-
-#modernbb .wm-carte__legende-item {
-  display: flex;
-  gap: var(--wm-espace-6, 6px);
-  align-items: center;
-  color: var(--wm-texte-doux, #6e5749);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  text-transform: uppercase;
+#modernbb .wm-carte__liste-cadre[hidden],
+#modernbb .wm-carte__activite[hidden],
+#modernbb .wm-carte__tri[hidden] {
+  display: none;
 }
 
 #modernbb .wm-carte__pastille,
@@ -961,66 +1435,49 @@
   width: 10px;
   height: 10px;
   flex: none;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: 3px;
+  box-sizing: border-box;
+  border-radius: 4px;
   background: var(--wm-accent-terre, #8b4725);
+  box-shadow: 0 0 0 1.5px var(--wm-fond-surface, #fffbf7);
 }
 
-/*  La légende et les puces disent la MÊME couleur que la carte — une
-    pastille verte en marge d'une zone verte, sinon la légende ne
-    légende rien. Pleines ici, parce qu'elles sont petites : à 10 px,
-    une couleur diluée n'est plus une couleur. */
-#modernbb [data-wm-famille="palier1"] .wm-carte__pastille,
-#modernbb [data-wm-famille="palier1"] .wm-carte__puce {
+#modernbb [data-wm-famille="palier1"] :is(.wm-carte__pastille, .wm-carte__puce),
+#modernbb [data-wm-famille="palier1"].wm-carte__pastille {
   background: var(--wm-palier-1, #3f7d52);
 }
 
-#modernbb [data-wm-famille="palier2"] .wm-carte__pastille,
-#modernbb [data-wm-famille="palier2"] .wm-carte__puce {
+#modernbb [data-wm-famille="palier2"] :is(.wm-carte__pastille, .wm-carte__puce) {
   background: var(--wm-palier-2, #a05e18);
 }
 
-#modernbb [data-wm-famille="palier3"] .wm-carte__pastille,
-#modernbb [data-wm-famille="palier3"] .wm-carte__puce {
+#modernbb [data-wm-famille="palier3"] :is(.wm-carte__pastille, .wm-carte__puce) {
   background: var(--wm-palier-3, #b1402f);
 }
 
-#modernbb [data-wm-famille="ville"] .wm-carte__pastille,
-#modernbb [data-wm-famille="ville"] .wm-carte__puce {
+#modernbb [data-wm-famille="ville"] :is(.wm-carte__pastille, .wm-carte__puce) {
   border-radius: 999px;
   background: var(--wm-accent-primaire, #275e7a);
 }
 
-#modernbb [data-wm-famille="ligue"] .wm-carte__pastille,
-#modernbb [data-wm-famille="ligue"] .wm-carte__puce {
+#modernbb [data-wm-famille="ligue"] :is(.wm-carte__pastille, .wm-carte__puce) {
   border-radius: 999px;
   background: var(--wm-encre, #2e2018);
 }
 
-/*  ── LA HIÉRARCHIE DE LA LISTE ─────────────────────────────────────
-
-    « Pour la liste : améliore la hiérarchie, et l'affichage. »
-
-    Vingt-six entrées plates, chacune répétant son palier à droite,
-    c'est vingt-six fois le même mot à relire. Un titre par famille le
-    dit UNE fois ; les entrées n'ont plus qu'à porter leur nom et leurs
-    chiffres, et la colonne se parcourt des yeux au lieu de se lire.
-
-    Le titre colle en haut pendant qu'on défile : à mi-liste, on sait
-    toujours dans quel palier on est. */
 #modernbb .wm-carte__groupe + .wm-carte__groupe {
-  margin-top: var(--wm-espace-12, 12px);
+  margin-top: var(--wm-espace-14, 14px);
 }
 
 #modernbb .wm-carte__groupe-titre {
   display: flex;
   position: sticky;
+  z-index: 2;
   top: 0;
-  margin: 0 0 var(--wm-espace-4, 4px);
+  margin: 0 0 var(--wm-espace-6, 6px);
   gap: var(--wm-espace-6, 6px);
   align-items: center;
   padding: var(--wm-espace-4, 4px) 0;
-  background: var(--wm-fond-surface, #fffbf7);
+  background: var(--wm-fond-ecrin, #e3c9b4);
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   font-size: var(--wm-taille-etiquette, 10px);
@@ -1033,18 +1490,13 @@
   min-width: 0;
 }
 
-/*  Le nombre de lieux du groupe, en Fraunces : c'est un chiffre, et
-    tous les chiffres du forum sont en Fraunces. */
 #modernbb .wm-carte__groupe-compte {
   margin-left: auto;
-  color: var(--wm-texte-doux, #6e5749);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-petit, 11.5px);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
 }
 
-/*  LES TUILES SE SUIVENT AVEC UN ÉCART : collées, leurs bordures se
-    doublaient et la colonne ressemblait à un tableau. */
 #modernbb .wm-carte__liste {
   display: flex;
   padding: 0;
@@ -1054,55 +1506,40 @@
   list-style: none;
 }
 
-/*  ── UNE ENTRÉE EST UN LIEN ────────────────────────────────────────
+#modernbb .wm-carte__item[hidden] {
+  display: none;
+}
 
-    « Cliquer sur la catégorie à droite nous fait rentrer dans la
-    catégorie. » Donc un `a[href]` : il s'ouvre dans un onglet au clic
-    du milieu, se copie, s'annonce comme un lien, et marche sans
-    JavaScript. Le panneau, lui, se remplit au survol et au focus. */
-/*  ── L'ENTRÉE EST DEVENUE UNE CARTE, LE 4 DÉCEMBRE ─────────────────
+#modernbb .wm-carte__vide {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
 
-    « On a l'habitude de voir les dernières catégories où y'a eu une
-    réponse. Avec le modèle actuel, on est obligé de cliquer sur
-    chaque zone pour avoir cette info. Peut-être afficher la liste des
-    territoires, avec une image de fond, et le dernier message en
-    petit […] en petit le nombre de sujets et de messages. »
+/*  ── UNE TUILE : LA PHOTO, UN VOILE SOMBRE, LE TEXTE CLAIR ─────────
 
-    LA DONNÉE ÉTAIT DÉJÀ RELEVÉE, et c'est ce qui rend cette demande
-    peu coûteuse : l'index écrit le dernier posteur et sa date sur
-    chaque ligne de forum, `comptagesDe` les lisait depuis le
-    8 octobre, et seul le panneau les montrait. Vingt-six zones,
-    vingt-six clics.
-
-    UNE LIGNE DEVIENT DONC TROIS, et l'entrée passe de 28 px à une
-    tuile. On garde le lien : « cliquer sur la catégorie à droite nous
-    fait rentrer dans la catégorie » tient toujours. */
+    LE VOILE EST LE MÊME DANS LES DEUX THÈMES, et le texte aussi : ce
+    qui décide de la lisibilité est la photo dessous, pas la page. Le
+    texte ne dépasse pas les 84 % de gauche, là où le voile est le plus
+    dense. Un liseré et une ombre détachent la tuile du sable. */
 #modernbb .wm-carte__entree {
   position: relative;
   display: flex;
   overflow: hidden;
   box-sizing: border-box;
+  min-height: 72px;
   align-items: center;
   padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border: 1px solid color-mix(in srgb, var(--wm-encre, #2e2018) 22%, transparent);
   border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-texte-corps, #4e3b30);
+  background: #241813;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #fffbf7;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
   gap: var(--wm-espace-8, 8px);
   text-decoration: none;
 }
 
-/*  ── L'IMAGE, DERRIÈRE, ET SON VOILE ───────────────────────────────
-
-    `position: absolute` et `inset: 0` plutôt qu'un `background-image`
-    sur l'entrée : il faut un VOILE entre la photo et le texte, et un
-    voile se pose sur un élément. Sans lui, le nom d'une zone claire
-    disparaît sur un ciel clair — mesuré sur les Steppes Arides.
-
-    LE DEGRADÉ VA DE GAUCHE À DROITE : le texte est à gauche, la photo
-    reste lisible à droite. On ne la cache pas, on lui fait de la
-    place. */
 #modernbb .wm-carte__entree-fond {
   position: absolute;
   background-position: center;
@@ -1110,52 +1547,39 @@
   inset: 0;
 }
 
-/*  ── LE BOUT DROIT DU VOILE PASSE DE 28 % À 55 % ───────────────────
-
-    À 28 %, c'est presque la photo nue. Mesuré le 9 décembre sur les
-    trois photos de zone du dépôt, avec un nom long :
-
-        Canyon Lekro       2,71   ← sous les 4,5 exigés
-        Forêt Marécageuse  4,55   ← d'un cheveu
-        Océan Mystérieux   6,02   ← parce que sa photo est claire
-
-    La règle tenait par chance, photo par photo, et la prochaine photo
-    sombre la faisait tomber.
-
-    Et le nom VA JUSQUE-LÀ : `.wm-carte__entree-nom` est `flex: 1 1
-    auto` avec `text-overflow: ellipsis`, donc sa boîte occupe toute la
-    colonne et un nom long s'écrit jusqu'au bord avant d'être coupé.
-
-    À 55 % : **5,99 · 8,89 · 7,76**. Le dégradé garde sa forme — 94 % à
-    gauche, 80 % au milieu — et seul son bout droit s'épaissit, donc la
-    photo se voit toujours là où elle se voyait.
-
-    POURQUOI LE HARNAIS NE L'AVAIT PAS DIT : `outils/carte.mjs` ne
-    mesure qu'une tuile, celle du forum 9 — Forêt Marécageuse, celle
-    qui passait d'un cheveu. Et il échantillonnait en pleine ligne de
-    texte, donc il lisait l'encre au lieu du fond. Les deux sont
-    corrigés ; les autres tuiles, elles, ne sont toujours pas
-    mesurées. */
 #modernbb .wm-carte__entree-fond::after {
   position: absolute;
   background: linear-gradient(
     to right,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 94%, transparent) 0%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 80%, transparent) 50%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 55%, transparent) 100%
+    rgba(36, 24, 19, 0.95) 0%,
+    rgba(36, 24, 19, 0.9) 70%,
+    rgba(36, 24, 19, 0.5) 100%
   );
   content: "";
   inset: 0;
 }
 
-/*  LE CORPS PASSE DEVANT L'IMAGE. Sans `position: relative`, il
-    resterait dans le flux, c'est-à-dire derrière un frère
-    positionné. */
 #modernbb .wm-carte__entree-corps {
   position: relative;
   display: flex;
   min-width: 0;
+  max-width: 84%;
   flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-carte__entree-tete,
+#modernbb .wm-carte__entree-bas {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+#modernbb .wm-carte__entree-textes {
+  display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 2px;
 }
@@ -1163,22 +1587,18 @@
 #modernbb .wm-carte__entree-nom {
   overflow: hidden;
   min-width: 0;
-  color: var(--wm-encre, #2e2018);
+  color: #fffbf7;
   font-size: var(--wm-taille-normal, 13.5px);
-  font-weight: var(--wm-graisse-demi, 600);
+  font-weight: var(--wm-graisse-gras, 700);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/*  LA DERNIÈRE RÉPONSE : « le dernier message en petit ». Elle est
-    vide tant que le relevé de l'index n'est pas arrivé, et elle le
-    reste pour un forum où personne n'a écrit — `:empty` la retire du
-    flux pour que la tuile ne garde pas une ligne blanche. */
 #modernbb .wm-carte__entree-dernier {
   overflow: hidden;
-  color: var(--wm-texte-doux, #6e5749);
+  color: #ecdccf;
   font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
+  line-height: var(--wm-interligne-carte, 1.25);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1187,11 +1607,8 @@
   display: none;
 }
 
-/*  Le nombre de sujets, posé par `enrichir` : c'est lui qui dit où ça
-    joue. Un tiret tant que le relevé n'est pas arrivé — zéro n'est pas
-    « je ne sais pas ». */
 #modernbb .wm-carte__entree-chiffres {
-  color: var(--wm-texte-doux, #6e5749);
+  color: #ecdccf;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-etiquette, 10px);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
@@ -1199,30 +1616,173 @@
   white-space: nowrap;
 }
 
+/*  L'avatar du dernier posteur, rond, collé à gauche sous l'étiquette,
+    aussi haut que les deux lignes qu'il précède. */
+#modernbb .wm-carte__avatar {
+  display: flex;
+  overflow: hidden;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 251, 247, 0.85);
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: #fffbf7;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carte__avatar[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*  ── LES ÉTIQUETTES : PALIER, VILLE, LIGUE, NOUVEAU ────────────────
+
+    Une seule forme pour toutes, le mot en capitales. Le blanc dessus
+    tient 4,5 dans les deux thèmes : en sombre, les jetons de palier
+    sont éclaircis pour les fonds sombres, donc on les refonce ici. */
+#modernbb .wm-carte__tag {
+  display: inline-flex;
+  height: 18px;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--wm-accent-terre, #8b4725);
+  box-shadow: inset 0 0 0 1px rgba(255, 251, 247, 0.28), 0 1px 2px rgba(0, 0, 0, 0.35);
+  color: #fffbf7;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-4, 4px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#modernbb .wm-carte__tag[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="ville"] {
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="palier1"] {
+  background: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="palier2"] {
+  background: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="palier3"] {
+  background: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__tag[data-wm-famille="ligue"] {
+  background: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-carte__tag--nouveau {
+  background: var(--wm-danger-interdite, #a64430);
+  animation: wm-carte-pouls 2.4s ease-out infinite;
+}
+
+#modernbb .wm-carte__tag--nouveau::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #fffbf7;
+  content: "";
+}
+
+@keyframes wm-carte-pouls {
+  0% {
+    box-shadow: 0 0 0 0 rgba(166, 68, 48, 0.6);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(166, 68, 48, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-carte__tag--nouveau {
+    animation: none;
+  }
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="ville"],
+#modernbb.wm-sombre .wm-carte__avatar {
+  background: color-mix(in srgb, var(--wm-accent-primaire, #275e7a) 55%, var(--wm-fond-page,
+    #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="palier1"] {
+  background: color-mix(in srgb, var(--wm-palier-1, #3f7d52) 55%, var(--wm-fond-page, #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="palier2"] {
+  background: color-mix(in srgb, var(--wm-palier-2, #a05e18) 55%, var(--wm-fond-page, #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag[data-wm-famille="palier3"] {
+  background: color-mix(in srgb, var(--wm-palier-3, #b1402f) 55%, var(--wm-fond-page, #eecfb5));
+}
+
+#modernbb.wm-sombre .wm-carte__tag--nouveau {
+  background: color-mix(in srgb, var(--wm-danger-interdite, #a64430) 55%, var(--wm-fond-page,
+    #eecfb5));
+}
+
+/*  Le cadenas d'une zone pas encore ouverte, en HTML. */
+#modernbb .wm-carte__cadenas {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(255, 251, 247, 0.92);
+}
+
+#modernbb .wm-carte__cadenas[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carte__cadenas svg {
+  width: 12px;
+  height: 12px;
+}
+
+#modernbb .wm-carte__cadenas path {
+  fill: none;
+  stroke: #2e2018;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
 #modernbb .wm-carte__entree-fleche {
   position: relative;
   flex: none;
-  color: var(--wm-accent-fort, #1f5470);
-  font-size: var(--wm-taille-petit, 11.5px);
-  opacity: 0;
+  margin-left: auto;
+  color: #fffbf7;
+  font-size: var(--wm-taille-normal, 13.5px);
+  opacity: 0.55;
   transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-#modernbb .wm-carte__entree:hover,
-#modernbb .wm-carte__entree:focus-visible {
-  border-color: var(--wm-accent-primaire, #275e7a);
-}
-
-/*  AU SURVOL, L'IMAGE SE DÉCOUVRE UN PEU — le voile s'éclaircit. La
-    tuile survolée est celle qu'on regarde ; c'est le seul moment où
-    la photo vaut mieux que le texte. */
-#modernbb .wm-carte__entree:hover .wm-carte__entree-fond::after {
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 92%, transparent) 0%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 72%, transparent) 55%,
-    color-mix(in srgb, var(--wm-fond-surface, #fffbf7) 35%, transparent) 100%
-  );
 }
 
 #modernbb .wm-carte__entree:hover .wm-carte__entree-fleche,
@@ -1232,15 +1792,140 @@
   transform: translateX(2px);
 }
 
+#modernbb .wm-carte__entree:hover,
 #modernbb .wm-carte__entree--choisie {
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-encre, #2e2018);
-  font-weight: var(--wm-graisse-gras, 700);
+  box-shadow: 0 0 0 2px var(--wm-accent-primaire, #275e7a), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 #modernbb .wm-carte__entree:focus-visible {
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
-  outline-offset: -2px;
+  outline-offset: 2px;
+}
+
+/*  ── LE GRAPHIQUE DE L'ACTIVITÉ ────────────────────────────────────
+
+    « L'activité se compte vraiment au nombre de sujets. » Une barre par
+    lieu, du plus animé au plus calme, avec le chiffre à droite. */
+#modernbb .wm-carte__activite-titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carte__barres {
+  display: flex;
+  padding: 0;
+  margin: 0;
+  flex-direction: column;
+  gap: 2px;
+  list-style: none;
+}
+
+#modernbb .wm-carte__barre-lien {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 2px var(--wm-espace-6, 6px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  gap: var(--wm-espace-8, 8px);
+  text-decoration: none;
+}
+
+#modernbb .wm-carte__barre-lien:hover,
+#modernbb .wm-carte__barre-lien:focus-visible {
+  background: color-mix(in srgb, var(--wm-encre, #2e2018) 8%, transparent);
+}
+
+#modernbb .wm-carte__rond {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: #fffbf7;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="palier1"] {
+  background: var(--wm-palier-1, #3f7d52);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="palier2"] {
+  background: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="palier3"] {
+  background: var(--wm-palier-3, #b1402f);
+}
+
+#modernbb .wm-carte__rond[data-wm-famille="ligue"] {
+  background: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb.wm-sombre .wm-carte__rond:is([data-wm-famille="palier1"], [data-wm-famille="palier2"], [data-wm-famille="palier3"], [data-wm-famille="ville"]) {
+  color: var(--wm-fond-page, #eecfb5);
+}
+
+#modernbb .wm-carte__barre-nom {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 132px;
+  align-items: center;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: 5px;
+}
+
+#modernbb .wm-carte__barre-mot {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-carte__barre-nom .wm-carte__cadenas {
+  width: 16px;
+  height: 16px;
+}
+
+#modernbb .wm-carte__barre-piste {
+  display: flex;
+  overflow: hidden;
+  height: 10px;
+  flex: 1 1 auto;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-encre, #2e2018) 14%, transparent);
+}
+
+#modernbb .wm-carte__barre-plein {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+#modernbb .wm-carte__barre-chiffre {
+  flex: 0 0 24px;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+#modernbb .wm-carte__activite-calmes {
+  margin: var(--wm-espace-8, 8px) var(--wm-espace-6, 6px) 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
 /* ── 7 · les catégories que la carte remplace ─────────────────────── */

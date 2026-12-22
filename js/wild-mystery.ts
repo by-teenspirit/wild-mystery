@@ -1521,7 +1521,15 @@ async function poserLesTerritoires(): Promise<void> {
   if (donnees === null) return;
 
   const deLaPage = comptagesDe(document);
-  const pose = poserLaCarte(document, donnees);
+  const pose = poserLaCarte(document, donnees, {
+    //  « Garder pour le joueur les informations qu'il a sélectionnées » :
+    //  dans ce navigateur, comme le thème.
+    reglages: {
+      lire: () => prefs.reglagesDeCarte(),
+      poser: (r) => prefs.poserReglagesDeCarte(r),
+    },
+    palierDuJoueur: palierDuCompte,
+  });
   if (pose === null) return;
   pose.enrichir(deLaPage);
 
@@ -1533,6 +1541,19 @@ async function poserLesTerritoires(): Promise<void> {
     .filter((h) => /\/f(96|97|98)-/.test(h));
   if (paliers.length === 0) return;
   pose.enrichir(await comptagesDesPaliers(document, paliers));
+}
+
+/** Le palier du compte connecté, lu par `carte_dresseur` comme sur son
+ *  profil. `null` hors connexion, sans compte de jeu, ou si Supabase ne
+ *  répond pas : la carte le dit, et ne grise rien. */
+async function palierDuCompte(): Promise<number | null> {
+  const forumUserId = identifiantDuCompte();
+  if (forumUserId === null) return null;
+  const config = await configSupabase();
+  if (config === null) return null;
+  const brut = await appeler(config, "carte_dresseur", { forumUserId }).catch(() => null);
+  const palier = (brut as { palier?: unknown } | null)?.palier;
+  return typeof palier === "number" && Number.isInteger(palier) ? palier : null;
 }
 
 /** « Qui est en ligne ? », maquette `390:3387`.
