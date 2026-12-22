@@ -227,8 +227,14 @@
     span sans lien du sujet d'une page. Ses chiffres sont en gras, pas
     en pastille. Seul le `<strong>` d'à côté des numéros est la page
     courante. */
+/*  EN LIGNE, PAS EN FLEX. La règle des pastilles fait du lien une
+    boîte souple ; dans une boîte souple, les espaces au bord de
+    chaque morceau de texte tombent, et on lisait « Page2sur2 ».
+    Relevé sur le forum le 22 décembre, juste après le premier
+    correctif. */
 #modernbb .pagination > a,
 #modernbb .pagination > a:hover {
+  display: inline;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -268,6 +274,89 @@
 
 #modernbb .pagination > a + span {
   margin-left: var(--wm-espace-10, 10px);
+}
+
+/*  ── LES FLÈCHES SONT DESSINÉES, PLUS DES IMAGES ───────────────────
+
+    « Le bouton pour aller à la page suivante n'est pas joli et pas
+    aligné » — 22 décembre, sur /t1020-test.
+
+    Deux causes. La feuille de Forumactif pose `margin-top: 9px` sur
+    l'image : dans une pastille centrée, elle tombait cinq pixels sous
+    les chiffres. Et l'image elle-même est le petit bitmap noir de
+    ModernBB, d'une autre famille que tout le reste de la page.
+
+    On dessine un chevron dans la couleur du texte de la pastille, qui
+    suit donc le survol et le thème sombre. L'image reste dans la page,
+    réduite à un pixel invisible : c'est son `alt` (« Suivant »,
+    « Précédent ») que lit un lecteur d'écran, le chevron n'a pas de
+    nom. */
+#modernbb .pagination .pag-img {
+  position: relative;
+}
+
+#modernbb .pagination .pag-img img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/*  Un coin de deux bords tourné : son centre visuel est décalé vers
+    la pointe, d'où le pixel rendu par `translate`. */
+#modernbb .pagination .pag-img::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-1px) rotate(-45deg);
+}
+
+#modernbb .pagination .pag-img:has(img[src*="left"])::before {
+  transform: translateX(1px) rotate(135deg);
+}
+
+/*  ── LES PAGES D'UN SUJET, DANS SA LIGNE DE LISTE ──────────────────
+
+    « Améliore la pagination ici aussi » — 22 décembre, sur /f36.
+
+    Dans la liste des sujets, Forumactif sert les pages d'un sujet
+    long sous son auteur, dans un `<strong class="pagination">`, avec
+    15 px de retrait à gauche venus de sa feuille. Nos pastilles de 32
+    y faisaient deux gros boutons décalés sous « par Jake Dalziel ».
+
+    Ici ce n'est pas la navigation de la page, c'est un raccourci dans
+    une ligne : plus petit, aligné sur le texte, et annoncé pour qu'on
+    ne le prenne pas pour un compteur. */
+#modernbb strong.pagination {
+  margin-top: var(--wm-espace-6, 6px);
+  padding: 0;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb strong.pagination::before {
+  content: "Pages";
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#modernbb strong.pagination > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb strong.pagination a {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 var(--wm-espace-6, 6px);
+  font-size: var(--wm-taille-legende, 10.5px);
 }
 
 

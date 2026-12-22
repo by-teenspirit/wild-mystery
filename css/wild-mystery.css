@@ -1537,6 +1537,7 @@ html:has(body.wm-sombre) {
 
 #modernbb .pagination > a,
 #modernbb .pagination > a:hover {
+  display: inline;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -1572,6 +1573,60 @@ html:has(body.wm-sombre) {
 
 #modernbb .pagination > a + span {
   margin-left: var(--wm-espace-10, 10px);
+}
+
+#modernbb .pagination .pag-img {
+  position: relative;
+}
+
+#modernbb .pagination .pag-img img {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+#modernbb .pagination .pag-img::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateX(-1px) rotate(-45deg);
+}
+
+#modernbb .pagination .pag-img:has(img[src*="left"])::before {
+  transform: translateX(1px) rotate(135deg);
+}
+
+#modernbb strong.pagination {
+  margin-top: var(--wm-espace-6, 6px);
+  padding: 0;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb strong.pagination::before {
+  content: "Pages";
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#modernbb strong.pagination > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb strong.pagination a {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 var(--wm-espace-6, 6px);
+  font-size: var(--wm-taille-legende, 10.5px);
 }
 
 #modernbb .sort-form {

@@ -190,6 +190,13 @@ function listeDesSujets() {
       "topics_list_box.row.TOPIC_TITLE": s.titre,
       "topics_list_box.row.L_BY": "par",
       "topics_list_box.row.TOPIC_AUTHOR": s.auteur,
+      //  LES PAGES D'UN SUJET LONG, relevées sur /f36 le 22 décembre :
+      //  un `<strong class="pagination">` sous l'auteur. Une seule
+      //  ligne les porte, comme sur le forum.
+      "topics_list_box.row.GOTO_PAGE_NEW": i === 0
+        ? '<strong class="pagination"><span><a href="/t900-un-sujet">1</a>' +
+          '<span class="page-sep">, </span><a href="/t900p25-un-sujet">2</a></span></strong>'
+        : "",
       "topics_list_box.row.REPLIES": s.reponses,
       "topics_list_box.row.VIEWS": s.vues,
       "topics_list_box.row.topic.avatar.LAST_POST_AVATAR": `<img src="${PIXEL}" alt="" />`,
@@ -659,6 +666,48 @@ const lignes = await p1.evaluate(() =>
 );
 
 dire("les cinq lignes sont traitées", lignes.length === 5, `${lignes.length}`);
+
+//  ── LES PAGES D'UN SUJET, DANS SA LIGNE ──────────────────────────
+//
+//  « Améliore la pagination ici aussi », 22 décembre, sur /f36 : deux
+//  pastilles de 32 décalées sous l'auteur.
+//  LE RETRAIT VIENT DE LA FEUILLE DE FORUMACTIF, que le harnais ne
+//  charge pas. On pose sa règle, relevée sur /f36, le temps de mesurer :
+//  sans elle, « alignées sur l'auteur » passerait sans rien prouver.
+const feuilleFA = await p1.addStyleTag({ content: ".pagination { padding-left: 15px; }" });
+const pagesDeLigne = await p1.evaluate(() => {
+  const bloc = document.querySelector("ul.topics li.row strong.pagination");
+  const auteur = bloc?.parentElement?.querySelector(".topic-author");
+  if (bloc == null || auteur == null) return null;
+  const liens = [...bloc.querySelectorAll("a")];
+  const r = (e) => e.getBoundingClientRect();
+  const plage = document.createRange();
+  plage.selectNodeContents(auteur);
+  return {
+    etiquette: getComputedStyle(bloc, "::before").content,
+    hauteurs: liens.map((a) => Math.round(r(a).height)),
+    //  LE DÉBUT DU CONTENU, pas le bord de la boîte : le retrait de
+    //  Forumactif est un `padding`, il pousse l'intérieur sans bouger
+    //  le bord.
+    ecartAGauche: Math.round(
+      r(bloc).left + parseFloat(getComputedStyle(bloc).paddingLeft) -
+        plage.getBoundingClientRect().left,
+    ),
+    sousLAuteur: Math.round(r(bloc).top) >= Math.round(r(auteur).bottom),
+  };
+});
+await feuilleFA.evaluate((e) => e.remove());
+dire(
+  "LES PAGES D'UN SUJET SONT ANNONCÉES « PAGES », en pastilles de 24",
+  pagesDeLigne !== null && pagesDeLigne.etiquette === '"Pages"' &&
+    pagesDeLigne.hauteurs.length === 2 && pagesDeLigne.hauteurs.every((h) => h === 24),
+  JSON.stringify(pagesDeLigne),
+);
+dire(
+  "et elles sont alignées sur l'auteur, sans retrait",
+  pagesDeLigne !== null && pagesDeLigne.sousLAuteur && Math.abs(pagesDeLigne.ecartAGauche) <= 4,
+  JSON.stringify(pagesDeLigne),
+);
 for (const [i, attendu] of SUJETS.map((s) => s.attendu).entries()) {
   const l = lignes[i];
   if (l === undefined) continue;
@@ -766,7 +815,9 @@ const gabarit = await p1.evaluate(() => ({
   blocs: Array.from(document.querySelectorAll("#info_open .block .h3")).map((b) =>
     b.textContent.trim()
   ),
-  pagination: document.querySelector(".pagination")?.textContent?.trim() ?? "",
+  //  LA PAGINATION DU FORUM, pas celle d'une ligne de sujet, qui est un
+  //  `<strong class="pagination">` et vient plus haut dans la page.
+  pagination: document.querySelector(".pagination:not(strong)")?.textContent?.trim() ?? "",
 }));
 
 dire(

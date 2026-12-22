@@ -4228,7 +4228,9 @@ const phrase = await cinqPages.evaluate(() => {
   if (bloc == null || ouvreur == null) return null;
   const r = (e) => e.getBoundingClientRect();
   const chiffres = [...ouvreur.querySelectorAll("strong")];
-  const puce = [...bloc.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes("\u2022"));
+  const puce = [...bloc.childNodes].find((n) =>
+    n.nodeType === 3 && n.textContent.includes("\u2022")
+  );
   let largeurPuce = null;
   if (puce !== undefined) {
     const plage = document.createRange();
@@ -4236,7 +4238,32 @@ const phrase = await cinqPages.evaluate(() => {
     largeurPuce = Math.round(plage.getBoundingClientRect().width);
   }
   const courante = bloc.querySelector(":scope > span strong");
+  //  L'ESPACE ENTRE « Page » ET LE CHIFFRE. Une boîte souple le
+  //  mange : le texte s'arrête au « e », et le chiffre colle derrière.
+  const mot = [...ouvreur.childNodes].find((n) =>
+    n.nodeType === 3 && n.textContent.includes("Page")
+  );
+  let espace = null;
+  if (mot !== undefined && chiffres[0] !== undefined) {
+    const plage = document.createRange();
+    //  JUSQU'AU « e » SEULEMENT : une plage qui prend l'espace finit
+    //  au bord du chiffre, et mesure zéro dans les deux cas.
+    const fin = mot.textContent.indexOf("Page") + 4;
+    plage.setStart(mot, fin - 4);
+    plage.setEnd(mot, fin);
+    espace = Math.round(r(chiffres[0]).left - plage.getBoundingClientRect().right);
+  }
+  //  LA FLÈCHE EST DESSINÉE, et l'image ne reste que pour son `alt`.
+  const fleche = bloc.querySelector(".pag-img");
+  const avant = fleche == null ? null : getComputedStyle(fleche, "::before");
+  const image = fleche?.querySelector("img");
   return {
+    fleche: avant === null ? null : {
+      dessinee: avant.content !== "none" && avant.borderRightWidth === "2px",
+      couleurDuLien: avant.borderRightColor === getComputedStyle(fleche).color,
+      imageCachee: image != null && r(image).width <= 1 && image.getAttribute("alt") !== "",
+    },
+    espace,
     chiffres: chiffres.length,
     fondsDesChiffres: chiffres.map((s) => getComputedStyle(s).backgroundColor),
     chiffresDansLeLien: chiffres.every((s) =>
@@ -4256,10 +4283,25 @@ dire(
   JSON.stringify(phrase),
 );
 dire(
+  "les mots restent séparés : « Page 5 sur 5 », pas « Page5sur5 »",
+  phrase !== null && phrase.espace !== null && phrase.espace >= 2,
+  String(phrase?.espace),
+);
+dire(
   "et la page courante, elle, garde sa pastille pleine",
   phrase !== null && phrase.courantePleine !== null &&
     phrase.courantePleine !== "rgba(0, 0, 0, 0)",
   String(phrase?.courantePleine),
+);
+dire(
+  "LA FLÈCHE « PRÉCÉDENT » EST UN CHEVRON DESSINÉ, de la couleur de sa pastille",
+  phrase?.fleche != null && phrase.fleche.dessinee && phrase.fleche.couleurDuLien,
+  JSON.stringify(phrase?.fleche),
+);
+dire(
+  "et l'image de Forumactif ne se voit plus, mais garde son nom pour un lecteur d'écran",
+  phrase?.fleche != null && phrase.fleche.imageCachee,
+  JSON.stringify(phrase?.fleche),
 );
 dire(
   "la puce « • » ne se voit plus, et il y en avait bien une",
