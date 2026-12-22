@@ -137,6 +137,8 @@ outils/garde-migrations.py
 outils/garde-pagination.py
 outils/garde-redefinitions-essais.py
 outils/garde-redefinitions.py
+outils/garde-soulignement-essais.py
+outils/garde-soulignement.py
 outils/garde-sprites.py
 outils/genres.py
 outils/groupes.mjs

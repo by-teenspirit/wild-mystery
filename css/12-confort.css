@@ -462,7 +462,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-notifs__lien:hover,
 #modernbb .wm-notifs__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  La pastille du nombre. Elle est `aria-hidden` : la phrase à côté le

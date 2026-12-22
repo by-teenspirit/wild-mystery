@@ -146,8 +146,8 @@
 
 #modernbb table.forumline td a:hover,
 #modernbb table.forumline td a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /* ── 3 · les barres ───────────────────────────────────────────────── */

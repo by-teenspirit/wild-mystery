@@ -590,7 +590,7 @@
 
 #modernbb .wm-membres__col--liens a:hover {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /* ── 4 · l'en-tête de colonnes ────────────────────────────────────── */
@@ -677,7 +677,8 @@
 }
 
 #modernbb .wm-membres__nom:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  LA SECONDE LIGNE — « niveau 14 · 2 badges ». Elle arrive de
@@ -1004,7 +1005,8 @@
 }
 
 #modernbb .wm-groupe__nom:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  Une ligne de la carte : la clé à gauche, la valeur à droite, et le
@@ -1066,7 +1068,7 @@
 
 #modernbb .wm-groupe__liens a:hover {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /*  LA CASE DE SÉLECTION du modérateur. Elle n'apparaît que pour lui —
@@ -1271,7 +1273,8 @@
 }
 
 #modernbb .wm-groupes__nom:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-groupes__icone img {

@@ -688,24 +688,35 @@ const pagesDeLigne = await p1.evaluate(() => {
     hauteurs: liens.map((a) => Math.round(r(a).height)),
     //  LE DÉBUT DU CONTENU, pas le bord de la boîte : le retrait de
     //  Forumactif est un `padding`, il pousse l'intérieur sans bouger
-    //  le bord.
-    ecartAGauche: Math.round(
+    //  le bord. Mesuré depuis la FIN du texte de l'auteur, puisque les
+    //  pages le suivent sur sa ligne.
+    apresLAuteur: Math.round(
       r(bloc).left + parseFloat(getComputedStyle(bloc).paddingLeft) -
-        plage.getBoundingClientRect().left,
+        plage.getBoundingClientRect().right,
     ),
-    sousLAuteur: Math.round(r(bloc).top) >= Math.round(r(auteur).bottom),
+    //  « pas bien aligné » : le milieu des pastilles sur le milieu du
+    //  texte de l'auteur.
+    ecartVertical: Math.round(Math.abs(
+      (r(liens[0]).top + r(liens[0]).height / 2) -
+        (plage.getBoundingClientRect().top + plage.getBoundingClientRect().height / 2),
+    )),
   };
 });
 await feuilleFA.evaluate((e) => e.remove());
 dire(
-  "LES PAGES D'UN SUJET SONT ANNONCÉES « PAGES », en pastilles de 24",
+  "LES PAGES D'UN SUJET SONT ANNONCÉES « PAGES », en pastilles de 22",
   pagesDeLigne !== null && pagesDeLigne.etiquette === '"Pages"' &&
-    pagesDeLigne.hauteurs.length === 2 && pagesDeLigne.hauteurs.every((h) => h === 24),
+    pagesDeLigne.hauteurs.length === 2 && pagesDeLigne.hauteurs.every((h) => h === 22),
   JSON.stringify(pagesDeLigne),
 );
 dire(
-  "et elles sont alignées sur l'auteur, sans retrait",
-  pagesDeLigne !== null && pagesDeLigne.sousLAuteur && Math.abs(pagesDeLigne.ecartAGauche) <= 4,
+  "et elles suivent l'auteur SUR SA LIGNE, à 12 px, sans le retrait de Forumactif",
+  pagesDeLigne !== null && pagesDeLigne.apresLAuteur >= 10 && pagesDeLigne.apresLAuteur <= 16,
+  JSON.stringify(pagesDeLigne),
+);
+dire(
+  "centrées sur le texte de l'auteur",
+  pagesDeLigne !== null && pagesDeLigne.ecartVertical <= 1,
   JSON.stringify(pagesDeLigne),
 );
 for (const [i, attendu] of SUJETS.map((s) => s.attendu).entries()) {

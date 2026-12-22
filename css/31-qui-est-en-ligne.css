@@ -120,8 +120,8 @@
 
 #modernbb table.table1:has(th.active) tbody td a:hover,
 #modernbb table.table1:has(th.active) tbody td a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 @media (max-width: 620px) {

@@ -314,7 +314,7 @@
 #modernbb .wm-faune__visite-lien:hover,
 #modernbb .wm-faune__visite-lien:focus-visible {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-faune__visite-fleche {

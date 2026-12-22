@@ -1364,7 +1364,8 @@
 
 #modernbb .wm-profil-page__panneau .stats-field a:hover,
 #modernbb .wm-profil-page__panneau .stats-field a:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /* ── 9 · la feuille de personnage, hors du profil ─────────────────── */

@@ -370,8 +370,8 @@
 
 #modernbb a.wm-repertoire__vers-compte:hover,
 #modernbb a.wm-repertoire__vers-compte:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  AU FIL DE L'EAU, PAS JUSTIFIÉ. La page d'annexe justifie son texte,

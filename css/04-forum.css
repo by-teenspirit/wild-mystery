@@ -331,8 +331,27 @@
     Ici ce n'est pas la navigation de la page, c'est un raccourci dans
     une ligne : plus petit, aligné sur le texte, et annoncé pour qu'on
     ne le prenne pas pour un compteur. */
+/*  SUR LA LIGNE DE L'AUTEUR, PAS DESSOUS. « C'est éloigné et pas bien
+    aligné », 22 décembre : sur sa propre ligne, l'étiquette et ses
+    pastilles flottaient à 6 px sous « par Jake Dalziel », et leur
+    hauteur de 24 ne tombait sur aucune ligne de texte.
+
+    La cellule passe en flex qui revient à la ligne : le titre (et la
+    description, quand il y en a une) prend toute la largeur, l'auteur
+    et ses pages partagent la ligne suivante, centrés l'un sur l'autre. */
+#modernbb .dterm:has(> strong.pagination) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .dterm:has(> strong.pagination) > :not(.topic-author):not(.pagination) {
+  flex-basis: 100%;
+}
+
 #modernbb strong.pagination {
-  margin-top: var(--wm-espace-6, 6px);
+  margin-top: 2px;
   padding: 0;
   gap: var(--wm-espace-6, 6px);
 }
@@ -353,8 +372,9 @@
 }
 
 #modernbb strong.pagination a {
-  min-width: 24px;
-  min-height: 24px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0;
   padding: 0 var(--wm-espace-6, 6px);
   font-size: var(--wm-taille-legende, 10.5px);
 }

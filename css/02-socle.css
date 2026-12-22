@@ -528,9 +528,12 @@ body,
   margin: 0;
 }
 
+/*  LA FEUILLE DE FORUMACTIF LES SOULIGNE au survol. « Quand on clique
+    sur un lien, change seulement la couleur », 22 décembre. */
 #modernbb a.forumtitle:hover,
 #modernbb a.topictitle:hover {
   color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /* ── 3 · les petits textes ────────────────────────────────────────── */

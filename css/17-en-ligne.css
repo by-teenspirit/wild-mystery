@@ -147,7 +147,8 @@
 }
 
 #modernbb .wm-enligne__gens-lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  ── LA COULEUR DE SON GROUPE ──────────────────────────────────────

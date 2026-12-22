@@ -121,7 +121,8 @@
 
 #modernbb a.wm-nav__lien:hover,
 #modernbb a.wm-nav__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 /*  La page courante : **le gras, et rien d'autre.** Le filet sous le
@@ -169,7 +170,8 @@
 
 #modernbb button.wm-nav__compte:hover .wm-nav__pseudo,
 #modernbb button.wm-nav__compte:focus-visible .wm-nav__pseudo {
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 /*  24 px, rond. Le cadre reste visible sans image : un compte sans
@@ -328,16 +330,18 @@
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #fa_notifications:hover,
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #fa_notifications:focus-visible {
   background: transparent;
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 /*  Ouverte, leur script met `#fa_right` en `.notification` et leur
-    feuille peint la cloche en blanc sur blanc. On reprend la main : un
-    soulignement, qui se lit dans les deux thèmes. */
+    feuille peint la cloche en blanc sur blanc. On reprend la main : la
+    couleur du survol, qui se lit dans les deux thèmes. Plus de
+    soulignement, ni ici ni au survol (22 décembre). */
 #modernbb .wm-nav__droite #fa_toolbar #fa_right.notification > #fa_notifications {
   background: transparent;
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 /*  La pastille du compteur, posée dans le flux à droite du mot — pas en
@@ -538,7 +542,8 @@
 
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_list a:hover,
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_list a:focus-visible {
-  text-decoration: underline !important;
+  color: var(--wm-accent-terre, #8b4725) !important;
+  text-decoration: none !important;
 }
 
 /*  Leur feuille fixe la largeur du texte d'une notification à `27em`,
@@ -878,7 +883,8 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
 #modernbb a.wm-panneau__lien:hover,
 #modernbb a.wm-panneau__lien:focus-visible {
   background: var(--wm-fond-surface, #fffbf7);
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  L'icône est en `accent/terre`, la seule couleur vive du panneau. */

@@ -5849,7 +5849,8 @@
 
 #modernbb a.wm-zonerp__sujet:hover,
 #modernbb a.wm-zonerp__sujet:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-zonerp__fleche {

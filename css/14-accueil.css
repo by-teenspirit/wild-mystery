@@ -702,7 +702,8 @@
 
 #modernbb .wm-accueil__lien:hover,
 #modernbb .wm-accueil__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /* ── 4 · les liens rapides ────────────────────────────────────────── */
@@ -1192,7 +1193,8 @@
 
 #modernbb a.wm-accueil__fiche-pseudo:hover,
 #modernbb a.wm-accueil__fiche-pseudo:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  LA PRÉSENCE EST UN ÉTAT, PAS UNE COMMANDE. C'était la pastille de

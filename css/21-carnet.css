@@ -3697,7 +3697,8 @@
 }
 
 #modernbb .wm-boites__renommer:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-boites__renommer:focus-visible {
@@ -3856,7 +3857,8 @@
 
 #modernbb .wm-boites__attaque-oubli:hover:not(:disabled) {
   opacity: 1;
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  GRISÉ QUAND C'EST LA DERNIÈRE, et le `title` dit pourquoi. Un
@@ -4374,7 +4376,8 @@
 
 #modernbb .wm-rp__carte-titre:hover,
 #modernbb .wm-rp__carte-titre:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  ── LE LIEU, ET DE QUELLE FAMILLE ────────────────────────────────
@@ -4448,7 +4451,7 @@
 #modernbb .wm-rp__colonne-nom:hover,
 #modernbb .wm-rp__colonne-nom:focus-visible {
   color: var(--wm-encre, #2e2018);
-  text-decoration: underline dotted;
+  text-decoration: none;
 }
 
 #modernbb .wm-rp__colonne-champ {
@@ -4898,7 +4901,8 @@
 
 #modernbb a.wm-rp__sms-titre:hover,
 #modernbb a.wm-rp__sms-titre:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  L'EXTRAIT TIENT SUR DEUX LIGNES, et il est coupé plutôt que de

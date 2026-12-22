@@ -376,6 +376,7 @@ body,
 #modernbb a.forumtitle:hover,
 #modernbb a.topictitle:hover {
   color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .gensmall,
@@ -1601,8 +1602,19 @@ html:has(body.wm-sombre) {
   transform: translateX(1px) rotate(135deg);
 }
 
+#modernbb .dterm:has(> strong.pagination) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .dterm:has(> strong.pagination) > :not(.topic-author):not(.pagination) {
+  flex-basis: 100%;
+}
+
 #modernbb strong.pagination {
-  margin-top: var(--wm-espace-6, 6px);
+  margin-top: 2px;
   padding: 0;
   gap: var(--wm-espace-6, 6px);
 }
@@ -1623,8 +1635,9 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb strong.pagination a {
-  min-width: 24px;
-  min-height: 24px;
+  min-width: 22px;
+  min-height: 22px;
+  margin: 0;
   padding: 0 var(--wm-espace-6, 6px);
   font-size: var(--wm-taille-legende, 10.5px);
 }
@@ -3848,7 +3861,7 @@ html:has(body.wm-sombre) {
 
 #modernbb .wm-sujet__ariane a:hover {
   color: var(--wm-accent-primaire, #275e7a);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-sujet__veille {
@@ -3903,7 +3916,7 @@ html:has(body.wm-sombre) {
 
 #modernbb .wm-sujet__actions .wm-sujet__ariane a:hover {
   color: var(--wm-accent-primaire, #275e7a);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-sujet__boutons .wm-sujet__nouveau {
@@ -5129,7 +5142,7 @@ html:has(body.wm-sombre) {
 
 #modernbb .wm-membres__col--liens a:hover {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-membres__entete {
@@ -5201,7 +5214,8 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb .wm-membres__nom:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-membres__sous {
@@ -5438,7 +5452,8 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb .wm-groupe__nom:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-groupe__ligne {
@@ -5497,7 +5512,7 @@ html:has(body.wm-sombre) {
 
 #modernbb .wm-groupe__liens a:hover {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-groupe__choix {
@@ -5658,7 +5673,8 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb .wm-groupes__nom:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-groupes__icone img {
@@ -5812,7 +5828,8 @@ body:has(#modernbb .wm-carnet) {
 #modernbb a.wm-retour__lien:focus-visible,
 #modernbb button.wm-retour__lien:hover,
 #modernbb button.wm-retour__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-pied-annexe {
@@ -6046,7 +6063,8 @@ body:has(#modernbb .wm-carnet) {
 #modernbb a.wm-annexe__lien:hover,
 #modernbb a.wm-annexe__lien:focus-visible {
   background: rgba(255, 255, 255, 0.1);
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 #modernbb .wm-annexe__entree--a-venir .wm-annexe__lien {
@@ -6292,7 +6310,8 @@ body:has(#modernbb .wm-carnet) {
 #modernbb a.wm-suivante__bouton:hover,
 #modernbb a.wm-suivante__bouton:focus-visible {
   background: var(--wm-fond-surface-haute, #fcf4ec);
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-suivante__etiquette {
@@ -8712,7 +8731,8 @@ body:has(#modernbb .wm-carnet) {
 
 #modernbb a.wm-nav__lien:hover,
 #modernbb a.wm-nav__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 #modernbb a.wm-nav__lien--courant {
@@ -8742,7 +8762,8 @@ body:has(#modernbb .wm-carnet) {
 
 #modernbb button.wm-nav__compte:hover .wm-nav__pseudo,
 #modernbb button.wm-nav__compte:focus-visible .wm-nav__pseudo {
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 #modernbb .wm-nav__avatar {
@@ -8835,13 +8856,14 @@ body:has(#modernbb .wm-carnet) {
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #fa_notifications:hover,
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #fa_notifications:focus-visible {
   background: transparent;
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 #modernbb .wm-nav__droite #fa_toolbar #fa_right.notification > #fa_notifications {
   background: transparent;
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 #modernbb .wm-nav__compteur,
@@ -8929,7 +8951,8 @@ body:has(#modernbb .wm-carnet) {
 
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_list a:hover,
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_list a:focus-visible {
-  text-decoration: underline !important;
+  color: var(--wm-accent-terre, #8b4725) !important;
+  text-decoration: none !important;
 }
 
 #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_list li .contentText {
@@ -9109,7 +9132,8 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
 #modernbb a.wm-panneau__lien:hover,
 #modernbb a.wm-panneau__lien:focus-visible {
   background: var(--wm-fond-surface, #fffbf7);
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-nav__icone {
@@ -9899,7 +9923,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-notifs__lien:hover,
 #modernbb .wm-notifs__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-notifs__nombre {
@@ -13875,7 +13900,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb a.wm-zonerp__sujet:hover,
 #modernbb a.wm-zonerp__sujet:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-zonerp__fleche {
@@ -14135,7 +14161,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-accueil__lien:hover,
 #modernbb .wm-accueil__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-accueil__liens {
@@ -14424,7 +14451,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb a.wm-accueil__fiche-pseudo:hover,
 #modernbb a.wm-accueil__fiche-pseudo:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-accueil__fiche-presence {
@@ -17295,7 +17323,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-enligne__gens-lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-enligne__gens-lien[data-wm-groupe-colore],
@@ -21614,7 +21643,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 }
 
 #modernbb .wm-boites__renommer:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-boites__renommer:focus-visible {
@@ -21731,7 +21761,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-boites__attaque-oubli:hover:not(:disabled) {
   opacity: 1;
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-boites__attaque-oubli:disabled {
@@ -22191,7 +22222,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-rp__carte-titre:hover,
 #modernbb .wm-rp__carte-titre:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-rp__carte-lieu {
@@ -22252,7 +22284,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-rp__colonne-nom:hover,
 #modernbb .wm-rp__colonne-nom:focus-visible {
   color: var(--wm-encre, #2e2018);
-  text-decoration: underline dotted;
+  text-decoration: none;
 }
 
 #modernbb .wm-rp__colonne-champ {
@@ -22586,7 +22618,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb a.wm-rp__sms-titre:hover,
 #modernbb a.wm-rp__sms-titre:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-rp__sms-extrait {
@@ -23568,7 +23601,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-faune__visite-lien:hover,
 #modernbb .wm-faune__visite-lien:focus-visible {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-faune__visite-fleche {
@@ -26083,7 +26116,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .wm-profil-page__panneau .stats-field a:hover,
 #modernbb .wm-profil-page__panneau .stats-field a:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb :is(.column1, .column2, .panel-left, .panel-right) {
@@ -26253,7 +26287,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb .mcp-main a:hover,
 #modernbb .mcp-main a.topictitle:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .mcp-main table.table1 td.posts {
@@ -26973,8 +27008,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb a.wm-repertoire__vers-compte:hover,
 #modernbb a.wm-repertoire__vers-compte:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .wm-annexe p.wm-repertoire__caractere {
@@ -27312,8 +27347,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb table.forumline td a:hover,
 #modernbb table.forumline td a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 #modernbb .stat-bar img[src*="vote_lcap"],
@@ -27639,8 +27674,8 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 
 #modernbb table.table1:has(th.active) tbody td a:hover,
 #modernbb table.table1:has(th.active) tbody td a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 @media (max-width: 620px) {
@@ -30359,7 +30394,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-bulle__lien:hover,
 #modernbb .wm-bulle__lien:focus-visible {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-fete {
@@ -30402,7 +30437,7 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
 #modernbb .wm-fete__fermer:hover,
 #modernbb .wm-fete__fermer:focus-visible {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-cadre {

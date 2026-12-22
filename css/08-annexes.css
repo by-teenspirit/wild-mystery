@@ -180,7 +180,8 @@ body:has(#modernbb .wm-carnet) {
 #modernbb a.wm-retour__lien:focus-visible,
 #modernbb button.wm-retour__lien:hover,
 #modernbb button.wm-retour__lien:focus-visible {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  LE PIED PORTE LE LIEN OBLIGATOIRE, et rien de plus : une page
@@ -733,7 +734,8 @@ body:has(#modernbb .wm-carnet) {
 #modernbb a.wm-annexe__lien:hover,
 #modernbb a.wm-annexe__lien:focus-visible {
   background: rgba(255, 255, 255, 0.1);
-  text-decoration: underline;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
 }
 
 /*  Une page pas encore créée. La maquette ne montre pas cet état — chez
@@ -1111,7 +1113,8 @@ body:has(#modernbb .wm-carnet) {
 #modernbb a.wm-suivante__bouton:hover,
 #modernbb a.wm-suivante__bouton:focus-visible {
   background: var(--wm-fond-surface-haute, #fcf4ec);
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  L'étiquette « ANNEXE SUIVANTE » devant le titre de la page suivante. */

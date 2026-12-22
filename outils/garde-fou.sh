@@ -2755,6 +2755,20 @@ else
   fautes=$((fautes + 1))
 fi
 
+echo "── 59. Un lien survolé ou cliqué change de couleur, il ne se souligne pas"
+#
+#  « Quand on clique sur un lien, change seulement la couleur mais enlève
+#  le soulignement », 22 décembre. Trente-trois règles le faisaient,
+#  dans seize feuilles écrites chacune sans voir les autres. Le réglage
+#  de confort « liens soulignés » souligne au repos : il n'est pas visé.
+if ! python3 outils/garde-soulignement-essais.py >/tmp/garde-soulignement.log 2>&1; then
+  echo "::error::les essais de outils/garde-soulignement.py échouent"
+  tail -20 /tmp/garde-soulignement.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-soulignement.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

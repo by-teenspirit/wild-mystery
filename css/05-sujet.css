@@ -2687,7 +2687,7 @@
 
 #modernbb .wm-sujet__ariane a:hover {
   color: var(--wm-accent-primaire, #275e7a);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 #modernbb .wm-sujet__veille {
@@ -2772,7 +2772,7 @@
 
 #modernbb .wm-sujet__actions .wm-sujet__ariane a:hover {
   color: var(--wm-accent-primaire, #275e7a);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /*  ── « NOUVEAU » EST L'ACTION, « RÉPONDRE » LA SECONDE ────────────

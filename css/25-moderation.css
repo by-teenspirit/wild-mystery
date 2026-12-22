@@ -122,7 +122,8 @@
 
 #modernbb .mcp-main a:hover,
 #modernbb .mcp-main a.topictitle:hover {
-  text-decoration: underline;
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
 }
 
 /*  Les réponses et la case à cocher sont des chiffres et un contrôle,

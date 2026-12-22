@@ -164,7 +164,7 @@
 #modernbb .wm-bulle__lien:hover,
 #modernbb .wm-bulle__lien:focus-visible {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /* ── 2 · le pop-up d'anniversaire ─────────────────────────────────── */
@@ -225,7 +225,7 @@
 #modernbb .wm-fete__fermer:hover,
 #modernbb .wm-fete__fermer:focus-visible {
   color: var(--wm-accent-fort, #1f5470);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /* ── 3 · le cadre allégé ──────────────────────────────────────────── */
