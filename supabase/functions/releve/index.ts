@@ -121,7 +121,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-22-g";
+const VERSION = "2026-12-22-h";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -146,7 +146,7 @@ const VERSION = "2026-12-22-g";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "cfa7c031d263dfbe";
+const EMPREINTE = "6ee0b17698f6d7ab";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -465,7 +465,9 @@ function assembler(reglages: Reglages): Montage {
       //  `alt=""` : une image cassée sans texte de remplacement ne
       //  laisse rien du tout à l'écran.
       reglages.WM_RACINE_DONNEES,
-      vignettes,
+      //  LE COMPOSEUR, PLUS LA SEULE CARTE (22 décembre) : c'est lui
+      //  qui connaît les images des fossiles et de leurs morceaux.
+      adressesDObjets,
     ),
     lecture,
     new JournalSupabase(appeler),

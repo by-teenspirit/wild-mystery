@@ -6,7 +6,8 @@
 //  lui, est déjà testé dans src/domaine/cloture.test.ts.
 // ════════════════════════════════════════════════════════════════════
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { composerLesAdresses } from "./vignette-objet.ts";
 import {
   CatalogueEnMemoire,
   ClotureEnMemoire,
@@ -296,4 +297,93 @@ Deno.test("le bilan mis en file nomme le joueur, pas son identifiant", async () 
   const corps = c.cloture.bilan(SUJET) ?? "";
   assert(corps.includes("CALLISTE VANNE"), corps);
   assertEquals(corps.includes(ANNA), false, "aucun UUID dans un message de joueur");
+});
+
+// ── le bilan posté : les fossiles, les œufs, le sexe ────────────────
+
+function monterAvecImages(images: ConstructorParameters<typeof CloturerUnSujet>[7]): {
+  cas: CloturerUnSujet;
+  registre: RegistreEnMemoire;
+  jeu: EtatDuJeuEnMemoire;
+  cloture: ClotureEnMemoire;
+} {
+  const registre = new RegistreEnMemoire();
+  const jeu = new EtatDuJeuEnMemoire();
+  const cloture = new ClotureEnMemoire();
+  const catalogue = new CatalogueEnMemoire()
+    .objet(BALL, "Poké Ball")
+    .objet(991108, "Morceau de Fossile Plaque");
+  const cas = new CloturerUnSujet(
+    registre,
+    jeu,
+    cloture,
+    new ForumEnMemoire(),
+    catalogue,
+    new SignataireDeTest(),
+    "https://exemple.test/wm/",
+    images,
+  );
+  return { cas, registre, jeu, cloture };
+}
+
+async function inscrireLaFouille(registre: RegistreEnMemoire): Promise<void> {
+  await registre.inscrire(SUJET, ANNA, 8001, {
+    type: "objet_trouve",
+    objetId: 991108,
+    quantite: 1,
+  }, "WM-ACDE-FGH");
+  await registre.inscrire(SUJET, ANNA, 8002, { type: "oeuf_trouve", zoneId: 3 }, "WM-ACDE-FGJ");
+  await registre.inscrire(SUJET, ANNA, 8003, {
+    type: "capture",
+    especeId: 749,
+    niveau: 12,
+    sexe: "f",
+  }, "WM-ACDE-FGK");
+}
+
+Deno.test("LE BILAN POSTÉ MONTRE LE MORCEAU DE FOSSILE, L'ŒUF ET LE SEXE", async () => {
+  //  22 décembre. Le composeur d'adresses connaît `img/fossiles/` ; la
+  //  carte des vignettes seule, non. L'œuf était versé sans être dit.
+  const { cas, registre, jeu, cloture } = monterAvecImages({
+    composer: () =>
+      Promise.resolve(
+        composerLesAdresses(
+          null,
+          [{ id: 991008, morceauId: 991108, clef: "plaque" }],
+          "https://exemple.test/wm/",
+        ),
+      ),
+    pokedollars: () => null,
+  });
+  jeu.poser(ANNA, sacAvec(0));
+  await inscrireLaFouille(registre);
+
+  assertEquals((await cas.executer(DEMANDE)).issue, "close");
+  const bilan = cloture.bilan(SUJET) ?? "";
+  assertStringIncludes(bilan, "https://exemple.test/wm/img/fossiles/plaque/centre-1.png");
+  assertStringIncludes(bilan, "https://exemple.test/wm/img/fouille/oeuf.svg");
+  assertStringIncludes(bilan, "Œuf");
+  assertStringIncludes(bilan, "niv. 12 · ♀");
+});
+
+Deno.test("la carte seule marche encore, et un composeur qui tombe n'empêche pas la clôture", async () => {
+  {
+    const { cas, registre, jeu, cloture } = monterAvecImages({
+      carte: () => Promise.resolve(null),
+    });
+    jeu.poser(ANNA, sacAvec(0));
+    await inscrireLaFouille(registre);
+    assertEquals((await cas.executer(DEMANDE)).issue, "close");
+    assertStringIncludes(cloture.bilan(SUJET) ?? "", "Morceau de Fossile Plaque");
+  }
+  {
+    const { cas, registre, jeu, cloture } = monterAvecImages({
+      composer: () => Promise.reject(new Error("fichier illisible")),
+      pokedollars: () => null,
+    });
+    jeu.poser(ANNA, sacAvec(0));
+    await inscrireLaFouille(registre);
+    assertEquals((await cas.executer(DEMANDE)).issue, "close");
+    assert(!(cloture.bilan(SUJET) ?? "").includes("img/fossiles"));
+  }
 });

@@ -16,7 +16,9 @@
 import { evaluerCloture, type Manque, type Verdict } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { type LigneDeBilan, redigerLeBilan, redigerLeRefus } from "./bilan.ts";
+import type { AdresseDUnObjet, CarteDesVignettes } from "./vignette-objet.ts";
 import type {
+  AdressesDObjets,
   Catalogue,
   Cloture,
   EtatDuJeu,
@@ -91,7 +93,11 @@ export class CloturerUnSujet {
      *  au sol, de ce que j'ai dans mon sac, de ce que j'ai
      *  consommé. » Les images d'objets ne sont pas chez nous : il
      *  faut savoir où elles sont et lesquelles existent. */
-    private readonly vignettes: VignettesDObjets | null = null,
+    //
+    //  OU LE COMPOSEUR ENTIER (22 décembre) : la carte seule ne connaît
+    //  pas `img/fossiles/`, et un morceau de fossile sortait sans image
+    //  du bilan posté. La relève passe le composeur.
+    private readonly vignettes: VignettesDObjets | AdressesDObjets | null = null,
   ) {}
 
   async executer(demande: DemandeDeCloture): Promise<Resultat> {
@@ -145,7 +151,7 @@ export class CloturerUnSujet {
       //  réseau, et un fichier d'images qui ne répond pas ne doit pas
       //  empêcher une clôture. Le port rend `null`, le bilan s'écrit
       //  sans vignettes.
-      (await this.vignettes?.carte()) ?? null,
+      await this.images(),
     );
 
     try {
@@ -208,6 +214,7 @@ export class CloturerUnSujet {
           nom: await this.catalogue.nomEspece(c.especeId),
           especeId: c.especeId,
           niveau: c.niveau,
+          ...(c.sexe === undefined ? {} : { sexe: c.sexe }),
         }))),
         croisees: await Promise.all(
           e.especesCroisees.map(async (id) => ({
@@ -246,11 +253,24 @@ export class CloturerUnSujet {
         ),
         pokedollarsAvant: avant.pokedollars,
         pokedollarsApres: avant.pokedollars + e.pokedollars,
+        ...(e.oeufs.length > 0 ? { oeufs: e.oeufs.length } : {}),
       });
       // `verdicts` n'est pas lu ici : il l'est plus haut pour décider.
       void verdicts;
     }
     return lignes;
+  }
+
+  /** Les images du bilan : le composeur s'il y en a un, la carte
+   *  sinon, et rien si la lecture tombe. */
+  private async images(): Promise<CarteDesVignettes | AdresseDUnObjet | null> {
+    const v = this.vignettes;
+    if (v === null) return null;
+    try {
+      return "composer" in v ? await v.composer() : await v.carte();
+    } catch {
+      return null;
+    }
   }
 
   private async manquesLisibles(

@@ -80,6 +80,12 @@ export function evenementDepuis(type: unknown, charge: unknown): Evenement | nul
       const quantite = entierPositif(c.quantite);
       return objetId === null || quantite === null ? null : { type, objetId, quantite };
     }
+    case "oeuf_trouve": {
+      //  LUS DEPUIS LE 22 DÉCEMBRE : la relève les écrivait, le bilan
+      //  du sujet les sautait comme un type inconnu.
+      const zoneId = entierPositif(c.zoneId);
+      return zoneId === null ? null : { type: "oeuf_trouve", zoneId };
+    }
     case "pokedollars": {
       const montant = entier(c.montant);
       return montant === null ? null : { type: "pokedollars", montant };
@@ -222,6 +228,7 @@ export function ligneEnAttente(
       objetId: id,
     })),
     pokedollars: e.pokedollars,
+    ...(e.oeufs.length > 0 ? { oeufs: e.oeufs.length } : {}),
   };
 }
 

@@ -20,6 +20,7 @@
 import { echapper, joindre } from "./fiche-de-combat.ts";
 import { adresseDuSpriteFige } from "./sprite.ts";
 import {
+  adresseDeLOeuf,
   type AdresseDUnObjet,
   adresseParIdentifiant,
   type CarteDesVignettes,
@@ -76,6 +77,17 @@ export type LigneDeBilan = {
   readonly croisees: readonly PokemonDuBilan[];
   readonly pokedollarsAvant: number;
   readonly pokedollarsApres: number;
+  /** Les œufs trouvés dans le sujet, comptés.
+   *
+   *  « Les œufs trouvés n'apparaissent pas encore dans le bilan » —
+   *  22 décembre. Ils étaient au registre et versés à la clôture, mais
+   *  aucune des deux vues ne les montrait. UN NOMBRE ET PAS UNE LISTE :
+   *  l'espèce n'est tirée qu'à l'éclosion, donc deux œufs ne se
+   *  distinguent en rien.
+   *
+   *  FACULTATIF pour ne pas réécrire chaque ligne de bilan des essais :
+   *  absent vaut zéro. */
+  readonly oeufs?: number;
 };
 
 /** Les milliers séparés par une espace insécable fine, comme dans la
@@ -181,6 +193,14 @@ export type SectionDuBilan = {
   readonly objets?: readonly ObjetDessine[];
 };
 
+/** « niv. 12 · ♀ » — le sexe seulement quand l'espèce en a un.
+ *
+ *  ICI, POUR LES DEUX VUES : le message posté et l'écran de fin de
+ *  combat écrivent la même légende sous une capture. */
+export function legendeDeCapture(niveau: number, sexe?: "m" | "f"): string {
+  return sexe === undefined ? `niv. ${niveau}` : `niv. ${niveau} · ${sexe === "m" ? "♂" : "♀"}`;
+}
+
 /*  ── CINQ SECTIONS, ET PLUS DEUX RANGÉES PLUS CINQ LIGNES ──────────
 
     « Dans le bilan du sujet, tu affiches à la fois en texte et en
@@ -218,6 +238,9 @@ export type SectionDuBilan = {
 export function sectionsDuBilan(
   l: Omit<LigneDeBilan, "pokedollarsAvant" | "pokedollarsApres">,
   vignettes: CarteDesVignettes | AdresseDUnObjet | null = null,
+  /** L'image de l'œuf (`adresseDeLOeuf`), ou `null` : l'œuf garde
+   *  sa carte, sans dessin. */
+  imageDeLOeuf: string | null = null,
 ): readonly SectionDuBilan[] {
   const sortie: SectionDuBilan[] = [];
   //  ── UNE CARTE, OU LE COMPOSEUR ENTIER ─────────────────────────────
@@ -238,7 +261,7 @@ export function sectionsDuBilan(
       pokemons: l.captures.map((c) => ({
         especeId: c.especeId,
         nom: c.nom,
-        legende: `niv. ${c.niveau}`,
+        legende: legendeDeCapture(c.niveau, c.sexe),
       })),
     });
   }
@@ -287,15 +310,19 @@ export function sectionsDuBilan(
       ["UTILISÉ", l.consommes],
     ] as const
   ) {
-    if (liste.length === 0) continue;
-    sortie.push({
-      titre,
-      objets: liste.map((o) => ({
-        adresse: adresse(o.objetId ?? null),
-        nom: o.objet,
-        quantite: o.quantite,
-      })),
-    });
+    const objets: ObjetDessine[] = liste.map((o) => ({
+      adresse: adresse(o.objetId ?? null),
+      nom: o.objet,
+      quantite: o.quantite,
+    }));
+    //  L'ŒUF EST UNE TROUVAILLE, avec les objets : on le trouve au sol
+    //  en fouillant, comme eux. Il ne va pas dans le sac mais en boîte,
+    //  et sa carte le dit en se nommant « Œuf ».
+    if (titre === "TROUVÉ" && (l.oeufs ?? 0) > 0) {
+      objets.push({ adresse: imageDeLOeuf, nom: "Œuf", quantite: l.oeufs ?? 0 });
+    }
+    if (objets.length === 0) continue;
+    sortie.push({ titre, objets });
   }
 
   return sortie;
@@ -402,7 +429,9 @@ export function rubriquesEnAttente(l: LigneEnAttente): readonly Rubrique[] {
 export function redigerLeBilan(
   lignes: readonly LigneDeBilan[],
   racine: string,
-  vignettes: CarteDesVignettes | null = null,
+  //  LE COMPOSEUR ENTIER, depuis le 22 décembre : c'est lui qui connaît
+  //  `img/fossiles/`. La carte seule reste acceptée.
+  vignettes: CarteDesVignettes | AdresseDUnObjet | null = null,
 ): string {
   const dedans: string[] = [
     '<p class="wm-bilanp__titre">Sujet clôturé. Tout est versé, d\'un seul coup.</p>',
@@ -423,7 +452,7 @@ export function redigerLeBilan(
     //  « CAPTURÉ » suivi de « Farfuret niv. 19 » se lit encore, et
     //  c'est toute la raison pour laquelle on peut retirer les lignes
     //  qui disaient la même chose en dessous.
-    const sections = sectionsDuBilan(l, vignettes);
+    const sections = sectionsDuBilan(l, vignettes, adresseDeLOeuf(racine));
     for (const s of sections) {
       dedans.push(`<p class="wm-bilanp__section">${echapper(s.titre)}</p>`);
       if (s.pokemons !== undefined) {

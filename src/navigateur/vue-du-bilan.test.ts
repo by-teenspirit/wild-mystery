@@ -1,6 +1,6 @@
 import { assertEquals } from "@std/assert";
 import type { LigneEnAttente } from "../application/bilan.ts";
-import { composerLesAdresses } from "../application/vignette-objet.ts";
+import { adresseDeLOeuf, composerLesAdresses } from "../application/vignette-objet.ts";
 import type { MembreDuRecap } from "./recap.ts";
 import { pokedollars } from "../application/bilan.ts";
 import { jaugeDuGain } from "./jauge-d-experience.ts";
@@ -251,4 +251,32 @@ Deno.test("la jauge se dit en mots pour qui ne la voit pas", () => {
 Deno.test("LES POKÉDOLLARS : le signe, puis le symbole", () => {
   assertEquals(ecartDePokedollars(30), "+30 ₽");
   assertEquals(ecartDePokedollars(-1240), `−${pokedollars(1240)} ₽`);
+});
+
+Deno.test("L'ŒUF EST DANS « GAGNÉ », avec son dessin, et compte pour ne pas être vide", () => {
+  const v = vueDuBilan(
+    ligne({ oeufs: 1 }),
+    null,
+    ADRESSE,
+    true,
+    adresseDeLOeuf("https://exemple.test/wm/"),
+  );
+  assertEquals(v.gagne, [{
+    adresse: "https://exemple.test/wm/img/fouille/oeuf.svg",
+    nom: "Œuf",
+    quantite: 1,
+  }]);
+  assertEquals(v.vide, false);
+  //  Sans racine, l'œuf garde sa carte, sans dessin.
+  assertEquals(vueDuBilan(ligne({ oeufs: 2 }), null, ADRESSE, true).gagne, [{
+    adresse: null,
+    nom: "Œuf",
+    quantite: 2,
+  }]);
+  assertEquals(adresseDeLOeuf(null), null);
+  assertEquals(adresseDeLOeuf(""), null);
+  assertEquals(
+    adresseDeLOeuf("https://exemple.test/wm"),
+    "https://exemple.test/wm/img/fouille/oeuf.svg",
+  );
 });

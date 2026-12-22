@@ -22,6 +22,7 @@
 
 import type { ObjetDessine, SpriteDuBilan } from "../../application/bilan.ts";
 import {
+  adresseDeLOeuf,
   adresseDesPokedollars,
   type CarteDesVignettes,
   composerLesAdresses,
@@ -58,7 +59,7 @@ import type { LectureDuRegistre } from "./registre.ts";
 
 // ── L'ÉCRAN DE FIN DE COMBAT ─────────────────────────────────────────
 //
-//  La piste C du 22 décembre : « on va faire C ». Un bloc sombre
+//  La piste C du 22 décembre : « on va faire C », en clair. Un bloc
 //  au-dessus du premier message, l'équipe à gauche avec une jauge par
 //  Pokémon, ce que le sujet a rapporté et coûté à droite.
 //
@@ -578,7 +579,18 @@ export async function poserLeBilan(
   for (const { ligne } of colonnes) {
     const mien = moi !== null && ligne.pseudo === moi;
     grille.appendChild(
-      colonneDuJoueur(doc, decor, vueDuBilan(ligne, mien ? equipe : null, adresse, mien), mien),
+      colonneDuJoueur(
+        doc,
+        decor,
+        vueDuBilan(
+          ligne,
+          mien ? equipe : null,
+          adresse,
+          mien,
+          adresseDeLOeuf(decor?.depot ?? null),
+        ),
+        mien,
+      ),
     );
   }
   module.appendChild(grille);

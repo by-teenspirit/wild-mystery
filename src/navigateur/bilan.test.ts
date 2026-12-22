@@ -444,3 +444,21 @@ Deno.test("LE SEXE D'UNE CAPTURE TRAVERSE, de la charge jusqu'à la colonne", ()
     { nom: "Métamorph", especeId: 132, niveau: 30 },
   ]);
 });
+
+Deno.test("UN ŒUF TROUVÉ SE LIT ET SE COMPTE", () => {
+  //  22 décembre : la relève les écrivait, ce bilan les sautait.
+  assertEquals(evenementDepuis("oeuf_trouve", { zoneId: 3 }), {
+    type: "oeuf_trouve",
+    zoneId: 3,
+  });
+  assertEquals(evenementDepuis("oeuf_trouve", {}), null);
+
+  const lignes = lignesDepuis([
+    brut(ANNA, 1, "oeuf_trouve", { zoneId: 3 }),
+    brut(ANNA, 2, "oeuf_trouve", { zoneId: 3 }),
+  ]).map((l) => l.ligne);
+  const vide = { especes: new Map(), objets: new Map(), pokemon: new Map() };
+  assertEquals(ligneEnAttente("Anna", lignes, vide).oeufs, 2);
+  //  SANS ŒUF, PAS DE CLÉ : absent vaut zéro.
+  assertEquals("oeufs" in ligneEnAttente("Anna", [], vide), false);
+});

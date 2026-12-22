@@ -25,6 +25,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
+  legendeDeCapture,
   type LigneEnAttente,
   type ObjetDessine,
   pokedollars,
@@ -70,11 +71,9 @@ export type VueDuBilan = {
  *  pas le tien. */
 export const POKEMON_D_UN_AUTRE = "un de ses Pokémon";
 
-const SEXE: Readonly<Record<"m" | "f", string>> = { m: "♂", f: "♀" };
-
-export function legendeDeCapture(niveau: number, sexe?: "m" | "f"): string {
-  return sexe === undefined ? `niv. ${niveau}` : `niv. ${niveau} · ${SEXE[sexe]}`;
-}
+/** La légende d'une capture vient du bilan posté : les deux vues
+ *  l'écrivent pareil. Réexportée pour les appelants d'ici. */
+export { legendeDeCapture };
 
 /**
  * La vue d'un joueur.
@@ -87,8 +86,10 @@ export function vueDuBilan(
   equipe: readonly MembreDuRecap[] | null,
   adresse: AdresseDUnObjet,
   mien: boolean,
+  /** L'image de l'œuf, ou `null`. */
+  imageDeLOeuf: string | null = null,
 ): VueDuBilan {
-  const sections = sectionsDuBilan(ligne, adresse);
+  const sections = sectionsDuBilan(ligne, adresse, imageDeLOeuf);
   const section = (titre: string) => sections.find((s) => s.titre === titre);
 
   const gains = ligne.experience

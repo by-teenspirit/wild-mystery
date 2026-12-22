@@ -184,6 +184,17 @@ export function adresseDesPokedollars(racineDuDepot: string | null): string | nu
   return `${base}img/fouille/pokedollars.svg`;
 }
 
+/** L'image de l'œuf, dessinée pour ce forum.
+ *
+ *  À CÔTÉ DES POKÉDOLLARS ET POUR LA MÊME RAISON : le dessin est dans
+ *  le dépôt, il n'a ni identifiant d'objet ni vignette. Le bilan du
+ *  sujet s'en sert pour un œuf trouvé (22 décembre). */
+export function adresseDeLOeuf(racineDuDepot: string | null): string | null {
+  if (racineDuDepot === null || racineDuDepot === "") return null;
+  const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+  return `${base}img/fouille/oeuf.svg`;
+}
+
 export function composerLesAdresses(
   carte: CarteDesVignettes | null,
   //  LES TROIS CHAMPS DONT ON SE SERT, et pas plus : le navigateur lit

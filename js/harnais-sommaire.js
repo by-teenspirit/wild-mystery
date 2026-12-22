@@ -2876,6 +2876,11 @@
     const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
     return `${base}img/fouille/pokedollars.svg`;
   }
+  function adresseDeLOeuf(racineDuDepot) {
+    if (racineDuDepot === null || racineDuDepot === "") return null;
+    const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+    return `${base}img/fouille/oeuf.svg`;
+  }
   function composerLesAdresses(carte, fossiles, racineDuDepot) {
     const parFossile = /* @__PURE__ */ new Map();
     if (fossiles !== null && racineDuDepot !== null && racineDuDepot !== "") {
@@ -2932,7 +2937,10 @@
     }
     return sortie;
   }
-  function sectionsDuBilan(l, vignettes = null) {
+  function legendeDeCapture(niveau, sexe) {
+    return sexe === void 0 ? `niv. ${niveau}` : `niv. ${niveau} \xB7 ${sexe === "m" ? "\u2642" : "\u2640"}`;
+  }
+  function sectionsDuBilan(l, vignettes = null, imageDeLOeuf = null) {
     const sortie = [];
     const adresse2 = typeof vignettes === "function" ? vignettes : (id) => adresseParIdentifiant(vignettes, id);
     if (l.captures.length > 0) {
@@ -2941,7 +2949,7 @@
         pokemons: l.captures.map((c) => ({
           especeId: c.especeId,
           nom: c.nom,
-          legende: `niv. ${c.niveau}`
+          legende: legendeDeCapture(c.niveau, c.sexe)
         }))
       });
     }
@@ -2986,14 +2994,22 @@
         l.consommes
       ]
     ]) {
-      if (liste.length === 0) continue;
+      const objets = liste.map((o) => ({
+        adresse: adresse2(o.objetId ?? null),
+        nom: o.objet,
+        quantite: o.quantite
+      }));
+      if (titre === "TROUV\xC9" && (l.oeufs ?? 0) > 0) {
+        objets.push({
+          adresse: imageDeLOeuf,
+          nom: "\u0152uf",
+          quantite: l.oeufs ?? 0
+        });
+      }
+      if (objets.length === 0) continue;
       sortie.push({
         titre,
-        objets: liste.map((o) => ({
-          adresse: adresse2(o.objetId ?? null),
-          nom: o.objet,
-          quantite: o.quantite
-        }))
+        objets
       });
     }
     return sortie;
@@ -3537,15 +3553,8 @@
 
   // src/navigateur/vue-du-bilan.ts
   var POKEMON_D_UN_AUTRE = "un de ses Pok\xE9mon";
-  var SEXE = {
-    m: "\u2642",
-    f: "\u2640"
-  };
-  function legendeDeCapture(niveau, sexe) {
-    return sexe === void 0 ? `niv. ${niveau}` : `niv. ${niveau} \xB7 ${SEXE[sexe]}`;
-  }
-  function vueDuBilan(ligne, equipe, adresse2, mien) {
-    const sections = sectionsDuBilan(ligne, adresse2);
+  function vueDuBilan(ligne, equipe, adresse2, mien, imageDeLOeuf = null) {
+    const sections = sectionsDuBilan(ligne, adresse2, imageDeLOeuf);
     const section = (titre) => sections.find((s) => s.titre === titre);
     const gains = ligne.experience.filter((x) => x.gain > 0).map((x) => {
       const membre = mien && x.pokemonId !== void 0 ? equipe?.find((m) => m.pokemonId === x.pokemonId) : void 0;
@@ -3783,6 +3792,13 @@
           quantite
         };
       }
+      case "oeuf_trouve": {
+        const zoneId = entierPositif(c.zoneId);
+        return zoneId === null ? null : {
+          type: "oeuf_trouve",
+          zoneId
+        };
+      }
       case "pokedollars": {
         const montant = entier(c.montant);
         return montant === null ? null : {
@@ -3897,7 +3913,10 @@
         quantite,
         objetId: id
       })),
-      pokedollars: e.pokedollars
+      pokedollars: e.pokedollars,
+      ...e.oeufs.length > 0 ? {
+        oeufs: e.oeufs.length
+      } : {}
     };
   }
   function pseudoParJoueur(lignes, pseudoDuMessage, pseudoDuJoueur = () => null) {
@@ -4189,7 +4208,7 @@ ${MOT_DE_CLOTURE}`;
     const grille = element3(doc, "div", "wm-bilan__colonnes");
     for (const { ligne } of colonnes) {
       const mien = moi !== null && ligne.pseudo === moi;
-      grille.appendChild(colonneDuJoueur(doc, decor, vueDuBilan(ligne, mien ? equipe : null, adresse2, mien), mien));
+      grille.appendChild(colonneDuJoueur(doc, decor, vueDuBilan(ligne, mien ? equipe : null, adresse2, mien, adresseDeLOeuf(decor?.depot ?? null)), mien));
     }
     module.appendChild(grille);
     const pied = element3(doc, "div", "wm-bilan__pied");

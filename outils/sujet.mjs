@@ -4472,6 +4472,7 @@ await seulePage.close();
         charge: { objetId: 17, quantite: 1 },
       },
       { joueur_id: MOI, message_id: 15501, type: "pokedollars", charge: { montant: 30 } },
+      { joueur_id: MOI, message_id: 15501, type: "oeuf_trouve", charge: { zoneId: 3 } },
       //  UN SECOND JOUEUR, dont on n'a pas l'équipe : son gain s'écrit
       //  sans jauge, et sans le « ton » qui serait faux chez lui.
       {
@@ -4533,6 +4534,8 @@ await seulePage.close();
     return {
       pose: true,
       fond: s.backgroundColor,
+      coinsHauts: [s.borderTopLeftRadius, s.borderTopRightRadius],
+      coinsBas: [s.borderBottomLeftRadius, s.borderBottomRightRadius],
       texte: getComputedStyle(m.querySelector(".wm-bilan__gain-suite")).color,
       doux: getComputedStyle(m.querySelector(".wm-bilan__section")).color,
       titreEquipe: txt(mienne, ".wm-bilan__equipe > .wm-bilan__section"),
@@ -4573,9 +4576,18 @@ await seulePage.close();
     lu.pose && lu.avantLePremier,
     JSON.stringify(lu.pose),
   );
-  dire("IL EST SOMBRE : le fond de nuit", lu.fond === "rgb(58, 42, 34)", lu.fond);
   dire(
-    "LE TEXTE SE LIT SUR LA NUIT (4,5 au moins, le secondaire compris)",
+    "IL EST EN CLAIR : la surface haute du forum (« affiche-le en clair »)",
+    lu.fond === "rgb(252, 244, 236)",
+    lu.fond,
+  );
+  dire(
+    "PAS D'ARRONDI EN HAUT, l'arrondi reste en bas",
+    lu.coinsHauts.every((r) => r === "0px") && lu.coinsBas.every((r) => r !== "0px"),
+    JSON.stringify([lu.coinsHauts, lu.coinsBas]),
+  );
+  dire(
+    "LE TEXTE SE LIT SUR LE FOND (4,5 au moins, le secondaire compris)",
     rapport(lu.texte, lu.fond) >= 4.5 && rapport(lu.doux, lu.fond) >= 4.5,
     `${rapport(lu.texte, lu.fond).toFixed(2)} / ${rapport(lu.doux, lu.fond).toFixed(2)}`,
   );
@@ -4636,6 +4648,13 @@ await seulePage.close();
   dire(
     "LES POKÉDOLLARS SONT DANS « GAGNÉ », avec leur signe",
     lu.sections["Gagné"]?.some((o) => o.nom === "Pokédollars" && o.dit === "+30 ₽") === true,
+    JSON.stringify(lu.sections["Gagné"]),
+  );
+  dire(
+    "L'ŒUF TROUVÉ EST DANS « GAGNÉ », avec son dessin",
+    lu.sections["Gagné"]?.some((o) =>
+      o.nom === "Œuf" && o.dit === "× 1" && (o.image ?? "").endsWith("img/fouille/oeuf.svg")
+    ) === true,
     JSON.stringify(lu.sections["Gagné"]),
   );
   dire(
