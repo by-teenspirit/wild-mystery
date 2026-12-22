@@ -132,6 +132,8 @@ outils/garde-decors.py
 outils/garde-droits.py
 outils/garde-fou.sh
 outils/garde-marqueurs.py
+outils/garde-migrations-essais.py
+outils/garde-migrations.py
 outils/garde-pagination.py
 outils/garde-sprites.py
 outils/genres.py

@@ -2696,6 +2696,25 @@ if ! python3 outils/manifeste.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 55. Une migration repart de la dernière version de ce qu'elle réécrit"
+#
+#  22 décembre : deux conversations en même temps. La 0134 a reposé
+#  `appliquer_cloture` depuis une copie antérieure à la 0132 (la
+#  clôture ne posait plus les œufs), la 0135 a reposé `faire_eclore`
+#  sans la ligne que la 0134 y mettait, et deux fichiers portaient le
+#  numéro 0133. Aucun essai n'a rougi.
+#
+#  Depuis la 0137, une redéfinition écrit « repart de la NNNN » au-dessus
+#  d'elle, et NNNN doit être la dernière version. Un retour en arrière
+#  nomme ce qu'il défait.
+if ! python3 outils/garde-migrations-essais.py >/tmp/garde-migrations.log 2>&1; then
+  echo "::error::les essais de outils/garde-migrations.py échouent"
+  tail -20 /tmp/garde-migrations.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-migrations.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."
