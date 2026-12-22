@@ -23,6 +23,8 @@
 //     mets ça nulle part, ce n'est pas beau. »
 //  3. LE CODE DÉFILE SANS ÉLARGIR LA PAGE.
 //  4. « Tout sélectionner » est à droite, détaché du mot « Code ».
+//  5. (22 décembre, « la B ») CHAQUE BLOC A SON ÉTIQUETTE SUR LE BORD,
+//     à cheval sur le filet du haut, et une couleur à lui.
 // ════════════════════════════════════════════════════════════════════
 
 import { readFileSync } from "node:fs";
@@ -134,54 +136,77 @@ console.log("\n── chacun le sien ──");
   );
 }
 
-// ── 3 · L'EN-TÊTE DE CHACUN ─────────────────────────────────────────
-console.log("\n── les bandes ──");
+// ── 3 · L'ÉTIQUETTE DE CHACUN ───────────────────────────────────────
+console.log("\n── les étiquettes ──");
 {
   const lu = await p.evaluate(() => {
-    const cite = document.querySelector("blockquote cite");
-    const dtCode = document.querySelector("dl.codebox:not(.spoiler):not(.hidecode) > dt");
+    const boite = (e) => e.getBoundingClientRect();
+    const q = document.querySelector("blockquote");
+    const cite = q.querySelector("cite");
+    const code = document.querySelector("dl.codebox:not(.spoiler):not(.hidecode)");
     const sel = document.querySelector(".selectCode");
-    const dtHide = document.querySelector("dl.hidecode > dt");
+    const sp = document.querySelector("dl.spoiler:not(#ouvert)");
+    const hi = document.querySelector("dl.hidecode");
+    const dtHide = hi.querySelector(":scope > dt");
     const sansAuteur = document.querySelectorAll("blockquote")[1];
+    //  « À CHEVAL » : le bord du haut de la carte passe entre le haut
+    //  et le bas de l'étiquette.
+    const aCheval = (etq, carte) => etq.top < carte.top && etq.bottom > carte.top;
+    //  Les étiquettes du code et du spoiler sont des `::before` : on
+    //  lit leur `top` calculé, pas leur boîte, qu'on n'a pas.
+    const avant = (e) => getComputedStyle(e, "::before");
     return {
-      citeHaut: Math.round(cite.getBoundingClientRect().top),
-      texteHaut: Math.round(
-        cite.parentNode.getBoundingClientRect().top,
-      ),
+      citeACheval: aCheval(boite(cite), boite(q)),
       citeCapitales: getComputedStyle(cite).textTransform,
       citeStyle: getComputedStyle(cite).fontStyle,
-      selDroite: Math.round(
-        dtCode.getBoundingClientRect().right - sel.getBoundingClientRect().right,
-      ),
-      selLargeur: Math.round(sel.getBoundingClientRect().width),
-      hideEtiquette: getComputedStyle(dtHide, "::before").content,
-      hideHauteur: Math.round(dtHide.getBoundingClientRect().height),
+      selACheval: aCheval(boite(sel), boite(code)),
+      selDroite: Math.round(boite(code).right - boite(sel).right),
+      selLargeur: Math.round(boite(sel).width),
+      codeEtiquette: avant(code.querySelector(":scope > dt")).content,
+      codeTop: avant(code.querySelector(":scope > dt")).top,
+      spEtiquette: avant(sp.querySelector(".spoiler_title")).content,
+      spTop: avant(sp.querySelector(".spoiler_title")).top,
+      hideEtiquette: avant(dtHide).content,
+      hideACheval: aCheval(boite(dtHide), boite(hi)),
+      couleurs: [
+        getComputedStyle(cite).backgroundColor,
+        avant(code.querySelector(":scope > dt")).backgroundColor,
+        avant(sp.querySelector(".spoiler_title")).backgroundColor,
+        getComputedStyle(dtHide).backgroundColor,
+      ],
       sansAuteurCite: sansAuteur.querySelector("cite") === null,
     };
   });
-  //  `cite` EST EN LIGNE par défaut, posé dans un `div` avec le texte
-  //  juste après : sans `order`, il resterait au fil de la phrase.
   dire(
-    "L'AUTEUR EST UNE BANDE EN TÊTE, PAS UN BOUT DE PHRASE",
-    lu.citeHaut - lu.texteHaut <= 2 && lu.citeStyle === "normal" &&
-      lu.citeCapitales === "uppercase",
-    `${lu.citeHaut - lu.texteHaut} px · ${lu.citeStyle} · ${lu.citeCapitales}`,
+    "L'AUTEUR EST UNE ÉTIQUETTE À CHEVAL SUR LE BORD, PAS UN BOUT DE PHRASE",
+    lu.citeACheval && lu.citeStyle === "normal" && lu.citeCapitales === "uppercase",
+    `${lu.citeACheval} · ${lu.citeStyle} · ${lu.citeCapitales}`,
+  );
+  dire(
+    "le code et le spoiler ont leur étiquette sur le bord",
+    lu.codeEtiquette.includes("Code") && lu.spEtiquette.includes("Spoiler") &&
+      lu.codeTop === "-11px" && lu.spTop === "-11px",
+    `${lu.codeEtiquette} ${lu.codeTop} · ${lu.spEtiquette} ${lu.spTop}`,
+  );
+  dire(
+    "CHAQUE ÉTIQUETTE A SA COULEUR",
+    new Set(lu.couleurs).size === 4,
+    lu.couleurs.join(" · "),
   );
   //  Forumactif colle `.selectCode` au mot « Code: » — relevé tel quel
   //  le 9 décembre : « Code:CATCH IT ! » en un seul bloc.
   dire(
-    "« TOUT SÉLECTIONNER » EST UN BOUTON, À DROITE DE LA BANDE",
-    lu.selDroite >= 6 && lu.selDroite <= 20 && lu.selLargeur > 40,
+    "« TOUT SÉLECTIONNER » EST UN BOUTON, SUR LE BORD À DROITE",
+    lu.selACheval && lu.selDroite >= 6 && lu.selDroite <= 20 && lu.selLargeur > 40,
     `${lu.selDroite} px du bord, ${lu.selLargeur} px de large`,
   );
-  //  Le `dt` du bloc caché est VIDE : une bande de 8 px au-dessus d'un
-  //  bloc ne veut rien dire, on lui écrit son étiquette.
+  //  Le `dt` du bloc caché est VIDE : on lui écrit son étiquette.
   dire(
     "le bloc caché s'annonce, alors que son en-tête est vide",
-    lu.hideEtiquette.includes("Réservé") && lu.hideHauteur > 14,
-    `${lu.hideEtiquette} · ${lu.hideHauteur} px`,
+    lu.hideEtiquette.includes("Réservé") && lu.hideACheval,
+    `${lu.hideEtiquette} · à cheval : ${lu.hideACheval}`,
   );
-  dire("une citation sans auteur n'a pas de bande", lu.sansAuteurCite);
+  dire("une citation sans auteur n'a pas d'étiquette", lu.sansAuteurCite);
 }
 
 // ── 4 · LE SPOILER SE PLIE ──────────────────────────────────────────
@@ -193,23 +218,31 @@ console.log("\n── le spoiler ──");
     return {
       fleche: getComputedStyle(ferme, "::after").content,
       curseur: getComputedStyle(ferme).cursor,
-      tFerme: getComputedStyle(ferme, "::after").transform,
-      tOuvert: getComputedStyle(ouvert, "::after").transform,
+      hauteur: Math.round(ferme.getBoundingClientRect().height),
+      dOuvert: getComputedStyle(ouvert, "::after").content,
     };
   });
-  dire("la ligne porte une flèche et se clique", lu.fleche.includes("▸") && lu.curseur === "pointer");
+  dire(
+    "la ligne dit « Afficher », se clique, et fait 44 px",
+    lu.fleche.includes("Afficher") && lu.curseur === "pointer" && lu.hauteur >= 44,
+    `${lu.fleche} · ${lu.hauteur} px`,
+  );
   //  LE PLI EST FAIT PAR LE SCRIPT DE FORUMACTIF, qui bascule un
   //  `display` en style en ligne. On ne sait pas d'avance s'il le pose
   //  sur le `dd` ou sur `.spoiler_content` : les deux sont visés, et
   //  le banc monte le cas `dd[style*="block"]` pour le vérifier.
   dire(
-    "ET ELLE TOURNE QUAND LE SPOILER EST OUVERT",
-    lu.tFerme !== lu.tOuvert && lu.tOuvert !== "none",
-    `${lu.tFerme} → ${lu.tOuvert}`,
+    "ET ELLE DIT « MASQUER » QUAND LE SPOILER EST OUVERT",
+    lu.dOuvert.includes("Masquer"),
+    `${lu.fleche} → ${lu.dOuvert}`,
   );
 }
 
-// ── 5 · LE CODE DÉFILE SANS ÉLARGIR LA PAGE ─────────────────────────
+// ── 5 · LE CODE SE REPLIE SANS ÉLARGIR LA PAGE ──────────────────────
+//
+//  DEPUIS LE 18 DÉCEMBRE, le code se replie (`pre-wrap`) et défile en
+//  hauteur. Ce banc mesurait encore l'ancien défilement horizontal, et
+//  échouait pour ça : corrigé le 22 décembre.
 console.log("\n── la ligne trop longue ──");
 {
   for (const large of [820, 360]) {
@@ -217,16 +250,16 @@ console.log("\n── la ligne trop longue ──");
     await p.setContent(PAGE(large));
     await p.waitForTimeout(100);
     const lu = await p.evaluate(() => {
-      const dd = document.querySelector("dl.codebox:not(.spoiler):not(.hidecode) > dd");
+      const code = document.querySelector("dl.codebox:not(.spoiler):not(.hidecode) code");
       return {
         pageDeborde: document.documentElement.scrollWidth > window.innerWidth + 1,
-        ddDefile: dd.scrollWidth > dd.clientWidth,
-        ddOverflow: getComputedStyle(dd).overflowX,
+        codeDeborde: code.scrollWidth > code.clientWidth + 1,
+        defileEnHauteur: getComputedStyle(code).overflowY,
       };
     });
     dire(
-      `à ${large} px, la page ne s'élargit pas et c'est le bloc qui défile`,
-      !lu.pageDeborde && lu.ddDefile && lu.ddOverflow === "auto",
+      `à ${large} px, la page ne s'élargit pas, le code se replie et défile en hauteur`,
+      !lu.pageDeborde && !lu.codeDeborde && lu.defileEnHauteur === "auto",
       JSON.stringify(lu),
     );
   }
