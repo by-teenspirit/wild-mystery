@@ -291,32 +291,45 @@ export function especeQuiSort(
   if (table.length === 0) {
     throw new OeufInvalide("table de rencontre vide");
   }
-  const tiree = tirerUneRencontre(table, `oeuf:${oeufId}:espece`);
-  const depart = remonterAuStade1(tiree.especeId, parentDe);
-
-  /*  ── ON REFUSE PLUTÔT QUE DE FAIRE NAÎTRE UN STADE 2 ───────────────
+  /*  ── CE QUI NE REMONTE PAS À UN STADE 1 SORT DU TIRAGE ─────────────
 
       `remonterAuStade1` suit `data/evolutions.json` de proche en
       proche. Si un maillon y manque, elle S'ARRÊTE AU MILIEU et rend
       une espèce parfaitement valide — simplement pas la bonne. Rien ne
-      crie : la base l'enregistre, et c'est la joueuse qui trouve un
-      Pokémon de stade 2 au niveau 1 dans sa boîte.
+      crierait : la base l'enregistrerait, et c'est la joueuse qui
+      trouverait un Pokémon de stade 2 au niveau 1 dans sa boîte.
 
-      MESURÉ LE 22 DÉCEMBRE : une espèce des zones est dans ce cas,
-      Rosabyss (368), dans l'Océan Mystérieux à 5,7 %. Coquiperl a deux
-      branches — Serpang et Rosabyss — et la donnée n'en porte qu'une.
+      MESURÉ LE 22 DÉCEMBRE sur les 955 espèces : UNE SEULE est dans ce
+      cas parmi celles des zones, Rosabyss (368), dans l'Océan
+      Mystérieux à 5,7 %. Coquiperl a deux branches — Serpang et
+      Rosabyss — et la donnée n'en porte qu'une.
 
-      L'ŒUF N'EST PAS PERDU : il reste posé, non éclos, et la relève
-      crie. Le jour où la lignée est complétée, le passage suivant le
-      fait éclore. Un refus se répare ; un Pokémon mal né, non. */
-  const stade = stadeDe(depart);
-  if (stade !== null && stade !== 1) {
+      « rosabyss hors des oeufs » — 22 décembre. Donc on l'ÉCARTE du
+      tirage au lieu de refuser l'éclosion : sa part revient aux autres
+      espèces de la zone, et l'œuf éclôt normalement. Refuser aurait
+      bloqué un œuf sur dix-sept dans cette zone, pour une espèce que le
+      jeu ne tient pas à faire naître.
+
+      LA RENORMALISATION EST FAITE PAR `tirerUneRencontre`, qui exige
+      que les pourcentages fassent 100 : on les remet à l'échelle sur ce
+      qui reste. Les proportions RELATIVES des autres ne bougent pas. */
+  const retenues = table.filter((e) => {
+    const stade = stadeDe(remonterAuStade1(e.especeId, parentDe));
+    return stade === null || stade === 1;
+  });
+  if (retenues.length === 0) {
     throw new OeufInvalide(
-      `la lignée de ${tiree.especeId} remonte à ${depart}, de stade ${stade} ` +
-        `— un maillon manque dans les évolutions`,
+      "aucune espèce de cette zone ne remonte à un stade 1",
     );
   }
-  return depart;
+  const total = retenues.reduce((s, e) => s + e.pourcentage, 0);
+  const remises = retenues.map((e) => ({
+    ...e,
+    pourcentage: (e.pourcentage * 100) / total,
+  }));
+
+  const tiree = tirerUneRencontre(remises, `oeuf:${oeufId}:espece`);
+  return remonterAuStade1(tiree.especeId, parentDe);
 }
 
 export function eclore(

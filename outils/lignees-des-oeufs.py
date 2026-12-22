@@ -29,10 +29,17 @@ clés et ne mesurait rien. Un contrôle vide qui se déclare content est
 pire que pas de contrôle — d'où le refus en dessous de cent espèces.
 
 Coquiperl a DEUX branches, Serpang et Rosabyss ; `data/evolutions.json`
-n'en porte qu'une. En attendant que la lignée soit complétée,
-`especeQuiSort` REFUSE d'éclore quand la remontée n'aboutit pas à un
-stade 1 : l'œuf reste posé et la relève crie, plutôt qu'un Pokémon de
-stade 2 au niveau 1 dans la boîte d'un joueur.
+n'en porte qu'une.
+
+TRANCHÉ LE 22 DÉCEMBRE : « rosabyss hors des oeufs ». `especeQuiSort`
+l'ÉCARTE du tirage, et sa part revient aux autres espèces de la zone.
+L'œuf éclôt normalement ; il ne fera simplement jamais naître de
+Rosabyss. Refuser l'éclosion aurait bloqué un œuf sur dix-sept dans
+cette zone, pour une espèce que le jeu ne tient pas à faire naître.
+
+Cette règle reste donc un COMPTEUR, pas une barrière : elle dit combien
+d'espèces sont écartées, et crie si ce nombre change sans qu'on l'ait
+décidé.
 
     python3 outils/lignees-des-oeufs.py
 """
@@ -114,7 +121,10 @@ def main() -> int:
     #  SON NOM, comme la dette de la règle 22 : la règle crie si un
     #  autre apparaît, ET si celui-ci disparaît — une tolérance qui
     #  survit à ce qu'elle tolérait finit par couvrir autre chose.
-    TOLERES = {368: "Rosabyss — Coquiperl a deux branches, la donnée n'en porte qu'une"}
+    TOLERES = {
+        368: "Rosabyss — écartée du tirage des œufs le 22 décembre, "
+        "Coquiperl a deux branches et la donnée n'en porte qu'une"
+    }
 
     fautes: list[str] = []
     for espece in sorted(des_zones):
@@ -168,7 +178,7 @@ def main() -> int:
     print(
         f"   lignées : les {len(des_zones)} espèces des zones remontent à un stade 1"
         + (
-            f", sauf {len(tolerees)} tolérée(s) : "
+            f", sauf {len(tolerees)} écartée(s) du tirage : "
             + " · ".join(f"{e} ({TOLERES[e]})" for e in tolerees)
             if tolerees
             else ""

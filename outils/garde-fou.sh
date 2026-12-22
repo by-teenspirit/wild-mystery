@@ -2696,6 +2696,79 @@ if ! python3 outils/manifeste.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 55. Une migration repart de la dernière version de ce qu'elle réécrit"
+#
+#  22 décembre : deux conversations en même temps. La 0134 a reposé
+#  `appliquer_cloture` depuis une copie antérieure à la 0132 (la
+#  clôture ne posait plus les œufs), la 0135 a reposé `faire_eclore`
+#  sans la ligne que la 0134 y mettait, et deux fichiers portaient le
+#  numéro 0133. Aucun essai n'a rougi.
+#
+#  Depuis la 0137, une redéfinition écrit « repart de la NNNN » au-dessus
+#  d'elle, et NNNN doit être la dernière version. Un retour en arrière
+#  nomme ce qu'il défait.
+if ! python3 outils/garde-migrations-essais.py >/tmp/garde-migrations.log 2>&1; then
+  echo "::error::les essais de outils/garde-migrations.py échouent"
+  tail -20 /tmp/garde-migrations.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-migrations.py; then
+  fautes=$((fautes + 1))
+fi
+
+echo "── 56 et 57. Ce qu'une migration redéfinit, elle ne le perd pas"
+#  À CÔTÉ DE LA 55, qui vérifie ce qu'une migration DÉCLARE (de quelle
+#  version elle repart) : celle-ci vérifie ce qu'elle CONTIENT — les
+#  clés, les colonnes, le `search_path` que la version précédente avait
+#  et que la nouvelle aurait perdus, et les fonctions recopiées depuis
+#  la base. Le pourquoi est en tête de `outils/garde-redefinitions.py`.
+if ! python3 outils/garde-redefinitions-essais.py >/tmp/garde-redefinitions.log 2>&1; then
+  echo "::error::les essais de outils/garde-redefinitions.py échouent"
+  tail -20 /tmp/garde-redefinitions.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-redefinitions.py; then
+  fautes=$((fautes + 1))
+fi
+
+echo "── 58. Les scripts construits sont ceux de leurs sources"
+#  LE CI LE VÉRIFIE DÉJÀ, mais au moment du push. Quand deux
+#  conversations travaillent dans le même dépôt, l'une construit les
+#  scripts avec les sources de l'autre à moitié écrites, et le commit
+#  part avec des scripts qui ne correspondent à rien. Ici, on reconstruit
+#  et on compare AVANT le commit. Si ça diffère, les scripts viennent
+#  d'être reconstruits : il reste à les commiter AVEC leurs sources.
+avant_scripts=$(mktemp -d)
+cp js/wild-mystery.js js/annexes.js js/carnet.js js/carte.js "$avant_scripts"/
+if deno task construire >/dev/null 2>&1; then
+  ecarts=""
+  for f in wild-mystery annexes carnet carte; do
+    cmp -s "js/$f.js" "$avant_scripts/$f.js" || ecarts="$ecarts js/$f.js"
+  done
+  if [ -n "$ecarts" ]; then
+    echo "::error::scripts en retard sur leurs sources :$ecarts"
+    echo "   ils viennent d'être reconstruits : commite-les avec les sources qui les ont changés"
+    fautes=$((fautes + 1))
+  else
+    echo "   les quatre scripts construits correspondent à leurs sources"
+  fi
+else
+  echo "::error::« deno task construire » échoue : une source ne compile pas"
+  fautes=$((fautes + 1))
+fi
+
+echo "── 59. Un lien survolé ou cliqué change de couleur, il ne se souligne pas"
+#
+#  « Quand on clique sur un lien, change seulement la couleur mais enlève
+#  le soulignement », 22 décembre. Trente-trois règles le faisaient,
+#  dans seize feuilles écrites chacune sans voir les autres. Le réglage
+#  de confort « liens soulignés » souligne au repos : il n'est pas visé.
+if ! python3 outils/garde-soulignement-essais.py >/tmp/garde-soulignement.log 2>&1; then
+  echo "::error::les essais de outils/garde-soulignement.py échouent"
+  tail -20 /tmp/garde-soulignement.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-soulignement.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

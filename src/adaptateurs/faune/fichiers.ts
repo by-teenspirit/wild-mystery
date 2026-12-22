@@ -201,6 +201,43 @@ export class FauneEnFichiers implements Faune {
     return (await this.lesParents()).get(especeId) ?? null;
   }
 
+  /*  LE STADE VIENT DES FICHES, pas des évolutions : une espèce sans
+      évolution connue a quand même un stade, et c'est justement le cas
+      qui nous intéresse — celui où la remontée s'est arrêtée trop
+      tôt. */
+  private fiches: Promise<ReadonlyMap<number, number>> | null = null;
+
+  private lesFiches(): Promise<ReadonlyMap<number, number>> {
+    if (this.fiches === null) this.fiches = this.chargerLesFiches();
+    return this.fiches;
+  }
+
+  private async chargerLesFiches(): Promise<ReadonlyMap<number, number>> {
+    const chemin = "data/especes-fiches.json";
+    const racine = objet(analyse(chemin, await this.lire(this.racine + chemin)));
+    exige(racine !== null, chemin, "la racine n'est pas un objet");
+    const fiches = objet(racine.fiches);
+    exige(fiches !== null, chemin, "la clé « fiches » n'est pas un objet");
+
+    const stades = new Map<number, number>();
+    for (const [espece, fiche] of Object.entries(fiches)) {
+      const id = Number(espece);
+      exige(Number.isInteger(id) && id > 0, chemin, `clé « ${espece} »`);
+      const o = objet(fiche);
+      exige(o !== null, chemin, `la fiche de ${id}`);
+      //  UN STADE MANQUANT N'EST PAS UNE FAUTE : on ne l'inscrit pas, et
+      //  `stadeDe` rendra `null`, ce qui veut dire « on ne sait pas ».
+      if (typeof o.stade === "number" && Number.isInteger(o.stade)) {
+        stades.set(id, o.stade);
+      }
+    }
+    return stades;
+  }
+
+  async stadeDe(especeId: number): Promise<number | null> {
+    return (await this.lesFiches()).get(especeId) ?? null;
+  }
+
   // ── zones ──────────────────────────────────────────────────────────
 
   private lesZones(): Promise<readonly ZoneDuFichier[]> {

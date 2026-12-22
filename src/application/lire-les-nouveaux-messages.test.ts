@@ -8,8 +8,10 @@ import type {
   ActionLue,
   Combats,
   Defis,
+  DemandeDEclosionLue,
   DepotEnPension,
   DepotEnPensionLu,
+  EclosionFaite,
   EtatDuJeu,
   EtatDuJoueur,
   Faune,
@@ -17,7 +19,10 @@ import type {
   FouillesDuJeu,
   Horloge,
   LecteurDActions,
+  LecteurDeDemandesDEclosion,
   LecteurDeDepotsEnPension,
+  OeufEnAttente,
+  Oeufs,
   OuvertureDeDefi,
   OuvertureDeDuel,
   OuvertureDePension,
@@ -75,6 +80,10 @@ class FauneFixe implements Faune {
     return Promise.resolve(this.conditions);
   }
   prevolutionDe(_especeId: number): Promise<number | null> {
+    return Promise.resolve(null);
+  }
+
+  stadeDe(_especeId: number): Promise<number | null> {
     return Promise.resolve(null);
   }
 
@@ -187,6 +196,8 @@ type Decor = {
   refus?: RefusEspion;
   pensions?: PensionsEspion | null;
   depots?: LecteurDeDepotsEnPension | null;
+  demandesDOeuf?: LecteurDeDemandesDEclosion | null;
+  oeufs?: OeufsEspion | null;
 };
 
 /** La pension, espionnée.
@@ -441,6 +452,8 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     //  dépôts à plusieurs » est un cas qu'on mesure, comme pour les
     //  défis et la pension.
     d.depots,
+    d.demandesDOeuf,
+    d.oeufs,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -1610,4 +1623,207 @@ Deno.test("UNE REPRISE REFUSÉE N'EMPORTE PAS LE DÉPÔT", async () => {
   assertEquals(bilan.erreurs, [
     "message 16020 : tu n'as rien en pension sur ce sujet",
   ]);
+});
+
+// ── les œufs ────────────────────────────────────────────────────────
+
+class DemandesDOeufFixes implements LecteurDeDemandesDEclosion {
+  constructor(private readonly lues: readonly DemandeDEclosionLue[]) {}
+  demandesDEclosionDuSujet(): Promise<readonly DemandeDEclosionLue[]> {
+    return Promise.resolve(this.lues);
+  }
+}
+
+function demandeDOeuf(messageId: number, oeufId: string): DemandeDEclosionLue {
+  return {
+    messageId,
+    auteurId: 3,
+    auteurPseudo: "Anna",
+    marqueur: `[[WM-OEUF:${oeufId}]]`,
+  };
+}
+
+/** Ce que la base a reçu, et ce qu'elle a répondu. */
+class OeufsEspion implements Oeufs {
+  readonly eclosions: { oeufId: string; especeId: number; messageId: number }[] = [];
+
+  constructor(
+    private readonly aMoi: readonly OeufEnAttente[] = [],
+    private readonly reponse: EclosionFaite = {
+      quoi: "eclos",
+      ou: "equipe",
+      place: 2,
+      pokemonId: "aa000000-0000-0000-0000-000000000001",
+    },
+  ) {}
+
+  oeufDuJoueur(oeufId: string): Promise<OeufEnAttente | null> {
+    //  Le décor fait ce que la requête fait : il ne rend que ce qui est
+    //  à lui, et `aMoi` dit ce qui l'est.
+    return Promise.resolve(this.aMoi.find((o) => o.id === oeufId) ?? null);
+  }
+
+  faireEclore(d: {
+    readonly oeufId: string;
+    readonly especeId: number;
+    readonly messageId: number;
+  }): Promise<EclosionFaite> {
+    this.eclosions.push({
+      oeufId: d.oeufId,
+      especeId: d.especeId,
+      messageId: d.messageId,
+    });
+    return Promise.resolve(this.reponse);
+  }
+}
+
+/*  UNE FAUNE QUI A DES LIGNÉES, contrairement à `FauneFixe` : l'œuf doit
+    remonter au stade 1, donc le décor doit porter de quoi remonter. */
+class FauneAvecLignees extends FauneFixe {
+  override conditionsDe(): Promise<readonly string[]> {
+    return Promise.resolve(["jour"]);
+  }
+  override tableDe(): Promise<readonly EntreeDeTable[]> {
+    return Promise.resolve([
+      { especeId: 3, niveauMin: 50, niveauMax: 55, rarete: "commun", pourcentage: 100 },
+    ]);
+  }
+  override prevolutionDe(especeId: number): Promise<number | null> {
+    const parents: Record<number, number> = { 3: 2, 2: 1 };
+    return Promise.resolve(parents[especeId] ?? null);
+  }
+  override stadeDe(especeId: number): Promise<number | null> {
+    const stades: Record<number, number> = { 1: 1, 2: 2, 3: 3 };
+    return Promise.resolve(stades[especeId] ?? null);
+  }
+}
+
+const OEUF = "3f2a9c4e-1b7d-4a2f-8e60-5c9d1a3b7e42";
+const SAUVAGE: OeufEnAttente = {
+  id: OEUF,
+  zoneId: 304,
+  origine: "sauvage",
+  mereEspeceId: null,
+};
+
+Deno.test("UN ŒUF SAUVAGE ÉCLÔT AU STADE 1 DE SA ZONE", async () => {
+  /*  « le pokémon qui sort est Nv. 1 et correspond à un pokémon de la
+      zone dans laquelle il a été trouvé. Si ce pokémon est trouvé dans
+      les zones sauvages de palier 2 ou 3, on fera éclore son stade 1
+      d'évolution et pas sa dernière évolution. »
+
+      La table du décor ne porte QUE l'espèce 3, de stade 3. Ce qui doit
+      sortir est 1.  */
+  const oeufs = new OeufsEspion([SAUVAGE]);
+  const { tache, zone } = monter([], {
+    faune: new FauneAvecLignees(),
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+    oeufs,
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 17000);
+
+  assertEquals(bilan.erreurs, []);
+  assertEquals(oeufs.eclosions, [{ oeufId: OEUF, especeId: 1, messageId: 17010 }]);
+  //  LE CURSEUR AVANCE, comme pour les deux autres boucles.
+  assertEquals(bilan.dernierLu, 17010);
+});
+
+Deno.test("UN ŒUF QUI N'EST PAS LE SIEN N'ÉCLÔT PAS", async () => {
+  /*  Un identifiant recopié depuis le message de quelqu'un d'autre
+      ferait éclore l'œuf du voisin. La base le refuserait par RLS, mais
+      une défense qui n'existe qu'au dernier étage finit par être la
+      seule.  */
+  const oeufs = new OeufsEspion([]);
+  const { tache, zone } = monter([], {
+    faune: new FauneAvecLignees(),
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+    oeufs,
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 17000);
+
+  assertEquals(oeufs.eclosions, []);
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "pas dans les tiens");
+});
+
+Deno.test("UN REFUS DE LA BASE EST DIT, PAS AVALÉ", async () => {
+  //  « Les joueurs n'ont le droit de faire éclore qu'un oeuf par
+  //  semaine » : le refus le plus courant n'est pas une panne, c'est la
+  //  règle. Il part au journal avec les jours restants.
+  const oeufs = new OeufsEspion([SAUVAGE], {
+    quoi: "refus",
+    code: "DEJA_UN_CETTE_SEMAINE",
+    joursRestants: 4,
+  });
+  const { tache, zone } = monter([], {
+    faune: new FauneAvecLignees(),
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+    oeufs,
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 17000);
+
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "DEJA_UN_CETTE_SEMAINE");
+  assertStringIncludes(bilan.erreurs[0], "4 jour(s)");
+});
+
+Deno.test("SANS LE PORT DES ŒUFS, LA DEMANDE EST SIGNALÉE", async () => {
+  //  Le comportement d'avant : rien ne se passe, et on le dit. Pas une
+  //  éclosion à moitié faite.
+  const { tache, zone } = monter([], {
+    faune: new FauneAvecLignees(),
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 17000);
+
+  assertEquals(bilan.erreurs.length, 1);
+  assertStringIncludes(bilan.erreurs[0], "pas servis par cette relève");
+});
+
+Deno.test("UN ŒUF DE MYSTÈRE SANS ZONE EST SIGNALÉ, PAS DEVINÉ", async () => {
+  /*  « soit un oeuf mystère (oeuf donné par le staff à la suite d'un
+      évent), il peut faire apparaître n'importe quel pokémon de
+      stade 1 » : « n'importe lequel » est une règle qui reste à écrire,
+      et on ne la devine pas.  */
+  const oeufs = new OeufsEspion([{
+    id: OEUF,
+    zoneId: null,
+    origine: "mystere",
+    mereEspeceId: null,
+  }]);
+  const { tache, zone } = monter([], {
+    faune: new FauneAvecLignees(),
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+    oeufs,
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 17000);
+
+  assertEquals(oeufs.eclosions, []);
+  assertStringIncludes(bilan.erreurs[0], "origine mystere");
+});
+
+Deno.test("UN ŒUF D'ÉLEVAGE SORT LE STADE 1 DE SA MÈRE", async () => {
+  //  « Si c'est un oeuf d'élevage, il sera identique à sa mère. » La
+  //  mère est de stade 3 ici ; ce qui sort est son départ de lignée.
+  const oeufs = new OeufsEspion([{
+    id: OEUF,
+    zoneId: null,
+    origine: "elevage",
+    mereEspeceId: 3,
+  }]);
+  const { tache, zone } = monter([], {
+    faune: new FauneAvecLignees(),
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+    oeufs,
+  });
+
+  const bilan = await tache.executerSur(zone, 1028, 17000);
+
+  assertEquals(bilan.erreurs, []);
+  assertEquals(oeufs.eclosions[0].especeId, 1);
 });
