@@ -774,6 +774,7 @@ async function poserLeModule(): Promise<void> {
     //  appel que les pseudos : `mon_sujet` rend les deux, et on ne le
     //  fait qu'une fois.
     moi: pseudoDuCompte(),
+    monAvatar: avatarDuCompte(),
     equipeDuSujet: async (id) => (await sujetUneFois(id))?.equipe ?? null,
   });
 }

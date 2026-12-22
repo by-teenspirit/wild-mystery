@@ -4497,9 +4497,16 @@ await seulePage.close();
     const m = document.querySelector(".wm-bilan");
     if (m === null) return { pose: false };
     const colonnes = [...m.querySelectorAll(".wm-bilan__colonne")];
-    const mienne = colonnes.find((c) =>
-      c.querySelector(".wm-bilan__pseudo")?.textContent === "@Compte de test"
-    );
+    //  DEUX JOUEURS, DONC DES ONGLETS : chaque panneau se retrouve par
+    //  l'onglet qui le nomme.
+    const onglets = [...m.querySelectorAll(".wm-bilan__onglet")];
+    const panneauDe = (nom) => {
+      const o = onglets.find((b) =>
+        b.querySelector(".wm-bilan__onglet-nom")?.textContent === nom
+      );
+      return o ? document.getElementById(o.getAttribute("aria-controls")) : null;
+    };
+    const mienne = panneauDe("Compte de test");
     const autre = colonnes.find((c) => c !== mienne);
     const txt = (e, s) => e?.querySelector(s)?.textContent ?? null;
     const gains = [...(mienne?.querySelectorAll(".wm-bilan__gain") ?? [])].map((g) => ({
@@ -4530,9 +4537,24 @@ await seulePage.close();
       );
     const equipe = mienne?.querySelector(".wm-bilan__equipe")?.getBoundingClientRect();
     const butin = mienne?.querySelector(".wm-bilan__butin")?.getBoundingClientRect();
-    const s = getComputedStyle(m);
+    const cadre = m.querySelector(".wm-bilan__cadre");
+    const s = getComputedStyle(cadre);
     return {
       pose: true,
+      onglets: onglets.map((o) => ({
+        nom: o.querySelector(".wm-bilan__onglet-nom")?.textContent,
+        resume: o.querySelector(".wm-bilan__onglet-resume")?.textContent,
+        ouvert: o.getAttribute("aria-selected"),
+        bulle: !!o.querySelector(".wm-bilan__bulle"),
+        panneauVisible: !document.getElementById(o.getAttribute("aria-controls"))?.hidden,
+      })),
+      titreCache: getComputedStyle(m.querySelector(".wm-bilan__titre")).position === "absolute",
+      pseudoDansLePanneau: !!mienne?.querySelector(".wm-bilan__pseudo"),
+      ongletSurLeCadre: (() => {
+        const o = onglets[0]?.getBoundingClientRect();
+        const c = cadre.getBoundingClientRect();
+        return o !== undefined && Math.abs(o.bottom - c.top) <= 1.5;
+      })(),
       fond: s.backgroundColor,
       coinsHauts: [s.borderTopLeftRadius, s.borderTopRightRadius],
       coinsBas: [s.borderBottomLeftRadius, s.borderBottomRightRadius],
@@ -4550,7 +4572,7 @@ await seulePage.close();
       },
       coteACote: equipe !== undefined && butin !== undefined &&
         equipe.right <= butin.left + 1 && Math.abs(equipe.top - butin.top) < 4,
-      deborde: m.scrollWidth > m.clientWidth + 1,
+      deborde: cadre.scrollWidth > cadre.clientWidth + 1,
       note: txt(m, ".wm-bilan__pied .wm-bilan__note"),
       avantLePremier: m.nextElementSibling?.matches('[class*="post--"]') ?? false,
     };
@@ -4590,6 +4612,25 @@ await seulePage.close();
     "LE TEXTE SE LIT SUR LE FOND (4,5 au moins, le secondaire compris)",
     rapport(lu.texte, lu.fond) >= 4.5 && rapport(lu.doux, lu.fond) >= 4.5,
     `${rapport(lu.texte, lu.fond).toFixed(2)} / ${rapport(lu.doux, lu.fond).toFixed(2)}`,
+  );
+  dire(
+    "DEUX JOUEURS : UN ONGLET CHACUN, LE SIEN EN PREMIER ET OUVERT",
+    lu.onglets.length === 2 && lu.onglets[0].nom === "Compte de test" &&
+      lu.onglets[0].ouvert === "true" && lu.onglets[0].panneauVisible &&
+      lu.onglets[1].ouvert === "false" && !lu.onglets[1].panneauVisible,
+    JSON.stringify(lu.onglets),
+  );
+  dire(
+    "CHAQUE ONGLET A SA BULLE ET SON RÉSUMÉ",
+    lu.onglets.every((o) => o.bulle) &&
+      lu.onglets[0].resume === "toi · 1 capture · +3 niveaux" &&
+      lu.onglets[1].resume === "+40 XP",
+    JSON.stringify(lu.onglets.map((o) => o.resume)),
+  );
+  dire(
+    "L'ONGLET OUVERT TOUCHE LE BILAN, le titre et le pseudo ne se répètent pas",
+    lu.ongletSurLeCadre && lu.titreCache && !lu.pseudoDansLePanneau,
+    JSON.stringify([lu.ongletSurLeCadre, lu.titreCache, lu.pseudoDansLePanneau]),
   );
   dire("SA COLONNE DIT « TON ÉQUIPE »", lu.titreEquipe === "Ton équipe", lu.titreEquipe);
   dire(
@@ -4680,6 +4721,30 @@ await seulePage.close();
     lu.note === "Rien n'est acquis tant que le sujet n'est pas clôturé.",
     lu.note,
   );
+  //  CLIQUER, PUIS LES FLÈCHES : l'autre onglet s'ouvre, le sien se
+  //  ferme ; la flèche gauche y revient et y met le focus.
+  await fin.click(".wm-bilan__onglet:nth-child(2)");
+  const apresClic = await fin.evaluate(() =>
+    [...document.querySelectorAll(".wm-bilan__onglet")].map((o) => [
+      o.getAttribute("aria-selected"),
+      !document.getElementById(o.getAttribute("aria-controls")).hidden,
+    ])
+  );
+  await fin.keyboard.press("ArrowLeft");
+  const apresFleche = await fin.evaluate(() => ({
+    ouvert: document.querySelector(
+      '.wm-bilan__onglet[aria-selected="true"] .wm-bilan__onglet-nom',
+    )
+      ?.textContent,
+    focus: document.activeElement?.classList.contains("wm-bilan__onglet") &&
+      document.activeElement.getAttribute("aria-selected") === "true",
+  }));
+  dire(
+    "UN CLIC OUVRE L'AUTRE ONGLET, LA FLÈCHE REVIENT AU SIEN",
+    JSON.stringify(apresClic) === JSON.stringify([["false", false], ["true", true]]) &&
+      apresFleche.ouvert === "Compte de test" && apresFleche.focus === true,
+    JSON.stringify({ apresClic, apresFleche }),
+  );
   await fin.screenshot({
     path: "/tmp/bilan-c-1440.png",
     fullPage: false,
@@ -4703,17 +4768,27 @@ await seulePage.close();
   });
   await finEtroite.waitForTimeout(600);
   const etroit = await finEtroite.evaluate(() => {
-    const m = document.querySelector(".wm-bilan");
+    const m = document.querySelector(".wm-bilan__cadre");
     const e = m?.querySelector(".wm-bilan__equipe")?.getBoundingClientRect();
     const b = m?.querySelector(".wm-bilan__butin")?.getBoundingClientRect();
+    const o = [...document.querySelectorAll(".wm-bilan__onglet")].map((x) =>
+      x.getBoundingClientRect()
+    );
+    const c = m?.getBoundingClientRect();
     return {
       empile: e !== undefined && b !== undefined && b.top >= e.bottom - 1,
       deborde: m === null || m.scrollWidth > m.clientWidth + 1,
+      //  LES ONGLETS SUR UNE RANGÉE, posés sur le bilan, sans sortir de
+      //  l'écran : à la ligne, le premier restait suspendu en l'air.
+      ongletsPoses: o.length === 2 && c !== undefined &&
+        o.every((r) =>
+          r.bottom >= c.top - 1.5 && r.bottom <= c.top + 1.5 && r.right <= innerWidth
+        ),
     };
   });
   dire(
-    "À 390 : L'ÉQUIPE PUIS LE BUTIN, SANS DÉBORDER",
-    etroit.empile && !etroit.deborde,
+    "À 390 : LES ONGLETS SUR UNE RANGÉE, L'ÉQUIPE PUIS LE BUTIN, SANS DÉBORDER",
+    etroit.empile && !etroit.deborde && etroit.ongletsPoses,
     JSON.stringify(etroit),
   );
   await finEtroite.screenshot({ path: "/tmp/bilan-c-390.png", fullPage: true }).catch(() => {});

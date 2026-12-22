@@ -7,11 +7,14 @@ import { jaugeDuGain } from "./jauge-d-experience.ts";
 import {
   ecartDePokedollars,
   etiquetteDuSegment,
+  initialeDe,
   jaugeEnMots,
   legendeDeCapture,
   niveauxDuGain,
+  ordreDesOnglets,
   pastilleDuGain,
   POKEMON_D_UN_AUTRE,
+  resumeDuJoueur,
   suiteDuGain,
   vueDuBilan,
 } from "./vue-du-bilan.ts";
@@ -278,5 +281,88 @@ Deno.test("L'ŒUF EST DANS « GAGNÉ », avec son dessin, et compte pour ne pas 
   assertEquals(
     adresseDeLOeuf("https://exemple.test/wm"),
     "https://exemple.test/wm/img/fouille/oeuf.svg",
+  );
+});
+
+// ── les onglets ─────────────────────────────────────────────────────
+
+Deno.test("SON ONGLET EN PREMIER, les autres dans l'ordre d'entrée", () => {
+  const vues = [{ pseudo: "Erin" }, { pseudo: "Jake" }, { pseudo: "Maître du Jeu" }];
+  assertEquals(ordreDesOnglets(vues, "Jake").map((v) => v.pseudo), [
+    "Jake",
+    "Erin",
+    "Maître du Jeu",
+  ]);
+  //  Qui n'a pas de colonne voit l'ordre tel quel.
+  assertEquals(ordreDesOnglets(vues, "Visiteuse").map((v) => v.pseudo), [
+    "Erin",
+    "Jake",
+    "Maître du Jeu",
+  ]);
+  assertEquals(ordreDesOnglets(vues, null), vues);
+});
+
+Deno.test("la bulle sans avatar porte l'initiale", () => {
+  assertEquals(initialeDe("jake Dalziel"), "J");
+  assertEquals(initialeDe("  Érin"), "É");
+  assertEquals(initialeDe(""), "?");
+});
+
+Deno.test("LE RÉSUMÉ D'UN ONGLET : deux morceaux au plus, dans l'ordre de ce qui compte", () => {
+  const mienne = vueDuBilan(
+    ligne({
+      captures: [{ nom: "Tiboudet", especeId: 749, niveau: 12 }],
+      experience: [
+        { nom: "ton Pokémon", especeId: null, pokemonId: "a", gain: 3750 },
+        { nom: "ton Pokémon", especeId: null, pokemonId: "n", gain: 700 },
+      ],
+      ajoutes: [{ objet: "Réveil", quantite: 2 }],
+    }),
+    [
+      membre({ pokemonId: "a", xp: 22470 }),
+      membre({ pokemonId: "n", niveau: 5, xp: 1500, nom: "Anorith", especeId: 347 }),
+    ],
+    ADRESSE,
+    true,
+  );
+  assertEquals(resumeDuJoueur(mienne, true), "toi · 1 capture · +3 niveaux");
+
+  //  Sans jauge, le gain se dit en XP ; puis les trouvailles.
+  const autre = vueDuBilan(
+    ligne({
+      experience: [{ nom: "ton Pokémon", especeId: null, pokemonId: "x", gain: 40 }],
+      ajoutes: [{ objet: "Réveil", quantite: 2 }],
+      croisees: [{ nom: "Chartor", especeId: 324 }],
+    }),
+    null,
+    ADRESSE,
+    false,
+  );
+  assertEquals(resumeDuJoueur(autre, false), "+40 XP · 2 trouvailles");
+
+  const croiseur = vueDuBilan(
+    ligne({ croisees: [{ nom: "Chartor", especeId: 324 }, { nom: "Limonde", especeId: 1 }] }),
+    null,
+    ADRESSE,
+    false,
+  );
+  assertEquals(resumeDuJoueur(croiseur, false), "2 croisés");
+
+  //  Des gains sans niveau gagné : le total d'XP.
+  const petit = vueDuBilan(
+    ligne({ experience: [{ nom: "x", especeId: null, pokemonId: "a", gain: 10 }] }),
+    [membre({ pokemonId: "a", xp: 21000 })],
+    ADRESSE,
+    true,
+  );
+  assertEquals(resumeDuJoueur(petit, true), "toi · +10 XP");
+
+  assertEquals(
+    resumeDuJoueur(vueDuBilan(ligne(), null, ADRESSE, false), false),
+    "rien à verser",
+  );
+  assertEquals(
+    resumeDuJoueur(vueDuBilan(ligne(), null, ADRESSE, true), true),
+    "toi · rien à verser",
   );
 });

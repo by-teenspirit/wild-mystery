@@ -33,10 +33,13 @@ import {
   type CaptureDuBilan,
   ecartDePokedollars,
   etiquetteDuSegment,
+  initialeDe,
   jaugeEnMots,
   niveauxDuGain,
+  ordreDesOnglets,
   pastilleDuGain,
   type PokemonGagnant,
+  resumeDuJoueur,
   suiteDuGain,
   type VueDuBilan,
   vueDuBilan,
@@ -192,9 +195,13 @@ function colonneDuJoueur(
   decor: DecorDuBilan | null,
   v: VueDuBilan,
   mien: boolean,
+  //  DANS UN ONGLET, LE PSEUDO EST DÉJÀ ÉCRIT sur l'onglet : le redire
+  //  en tête du panneau, c'est le doublon qu'elle a demandé de retirer
+  //  le 7 décembre.
+  avecPseudo = true,
 ): HTMLElement {
   const colonne = element(doc, "article", "wm-bilan__colonne");
-  colonne.appendChild(element(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
+  if (avecPseudo) colonne.appendChild(element(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
 
   if (v.vide) {
     //  Nommé mais rien à verser : on le dit, comme le fait le message
@@ -339,6 +346,23 @@ function sansDecor(nom: Element | null): string {
   return copie.textContent ?? "";
 }
 
+/** L'avatar de chaque auteur de la page, par pseudo.
+ *
+ *  POUR LA BULLE DES ONGLETS. Forumactif pose l'avatar du posteur dans
+ *  `.postprofile-avatar` ; un joueur qui n'a écrit que sur une autre
+ *  page du sujet n'en a pas ici, et sa bulle porte son initiale. */
+export function lecteurDAvatars(doc: Document): ReadonlyMap<string, string> {
+  const avatars = new Map<string, string>();
+  for (const post of doc.querySelectorAll<HTMLElement>('[class*="post--"]')) {
+    const pseudo = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
+    const src = post.querySelector<HTMLImageElement>(".postprofile-avatar img")?.getAttribute(
+      "src",
+    );
+    if (pseudo !== "" && src && !avatars.has(pseudo)) avatars.set(pseudo, src);
+  }
+  return avatars;
+}
+
 export function lecteurDePseudos(doc: Document): (messageId: number) => string | null {
   const pseudos = new Map<number, string>();
   for (const post of doc.querySelectorAll<HTMLElement>('[class*="post--"]')) {
@@ -393,6 +417,9 @@ export type Dependances = {
   readonly decor?: DecorDuBilan | null;
   /** Le pseudo du compte qui regarde, pour trouver SA colonne. */
   readonly moi?: string | null;
+  /** Son avatar, lu dans `_userdata` : sa bulle a une image même s'il
+   *  n'a rien posté sur cette page. */
+  readonly monAvatar?: string | null;
   /** Son équipe, telle que `mon_sujet` la rend : le niveau et
    *  l'expérience de chacun, de quoi dessiner les jauges.
    *
@@ -500,6 +527,7 @@ export async function poserLeBilan(
     decor = null,
     pseudosDuSujet,
     moi = null,
+    monAvatar = null,
     equipeDuSujet,
   }: Dependances,
 ): Promise<boolean> {
@@ -573,27 +601,114 @@ export async function poserLeBilan(
 
   const module = element(doc, "section", "wm-bilan");
   module.setAttribute("aria-label", "Bilan du sujet");
-  module.appendChild(element(doc, "h2", "wm-bilan__titre", "Bilan du sujet"));
+  const cadre = element(doc, "div", "wm-bilan__cadre");
+  const titre = element(doc, "h2", "wm-bilan__titre", "Bilan du sujet");
+  cadre.appendChild(titre);
 
-  const grille = element(doc, "div", "wm-bilan__colonnes");
-  for (const { ligne } of colonnes) {
-    const mien = moi !== null && ligne.pseudo === moi;
-    grille.appendChild(
-      colonneDuJoueur(
-        doc,
-        decor,
-        vueDuBilan(
+  const vues = ordreDesOnglets(
+    colonnes.map(({ ligne }) => {
+      const mien = moi !== null && ligne.pseudo === moi;
+      return {
+        pseudo: ligne.pseudo,
+        mien,
+        vue: vueDuBilan(
           ligne,
           mien ? equipe : null,
           adresse,
           mien,
           adresseDeLOeuf(decor?.depot ?? null),
         ),
-        mien,
-      ),
-    );
+      };
+    }),
+    moi,
+  );
+
+  const grille = element(doc, "div", "wm-bilan__colonnes");
+  if (vues.length === 1) {
+    const [{ vue, mien }] = vues;
+    grille.appendChild(colonneDuJoueur(doc, decor, vue, mien));
+  } else {
+    //  ── UN ONGLET PAR JOUEUR (piste D, 22 décembre) ─────────────────
+    //
+    //  « Si je suis le joueur, je vois MON onglet en premier, ouvert. »
+    //  Le titre du bloc se tait à l'écran : les onglets disent déjà de
+    //  qui on lit le bilan. Il reste pour les lecteurs d'écran.
+    titre.classList.add("wm-bilan__titre--cache");
+    module.classList.add("wm-bilan--onglets");
+    const avatars = lecteurDAvatars(doc);
+    const onglets = element(doc, "div", "wm-bilan__onglets");
+    onglets.setAttribute("role", "tablist");
+    onglets.setAttribute("aria-label", "Joueurs du sujet");
+    const boutons: HTMLButtonElement[] = [];
+    const panneaux: HTMLElement[] = [];
+
+    const ouvrir = (n: number, focus: boolean) => {
+      boutons.forEach((b, k) => {
+        b.setAttribute("aria-selected", String(k === n));
+        b.tabIndex = k === n ? 0 : -1;
+        panneaux[k].hidden = k !== n;
+      });
+      if (focus) boutons[n].focus();
+    };
+
+    vues.forEach(({ pseudo, mien, vue }, n) => {
+      const id = `wm-bilan-onglet-${n}`;
+      const bouton = doc.createElement("button");
+      bouton.type = "button";
+      bouton.className = "wm-bilan__onglet";
+      bouton.id = id;
+      bouton.setAttribute("role", "tab");
+      bouton.setAttribute("aria-controls", `${id}-panneau`);
+      const src = (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null;
+      if (src !== null) {
+        bouton.appendChild(image(doc, "wm-bilan__bulle", src));
+      } else {
+        const lettre = element(
+          doc,
+          "span",
+          "wm-bilan__bulle wm-bilan__bulle--lettre",
+          initialeDe(pseudo),
+        );
+        lettre.setAttribute("aria-hidden", "true");
+        bouton.appendChild(lettre);
+      }
+      const textes = element(doc, "span", "wm-bilan__onglet-textes");
+      textes.append(
+        element(doc, "span", "wm-bilan__onglet-nom", pseudo),
+        element(doc, "span", "wm-bilan__onglet-resume", resumeDuJoueur(vue, mien)),
+      );
+      bouton.appendChild(textes);
+      bouton.addEventListener("click", () => ouvrir(n, false));
+      //  LES FLÈCHES, DÉBUT ET FIN, comme tout groupe d'onglets : un
+      //  seul arrêt de tabulation pour la rangée, on se déplace dedans.
+      bouton.addEventListener("keydown", (e: KeyboardEvent) => {
+        const cible = e.key === "ArrowRight"
+          ? (n + 1) % vues.length
+          : e.key === "ArrowLeft"
+          ? (n - 1 + vues.length) % vues.length
+          : e.key === "Home"
+          ? 0
+          : e.key === "End"
+          ? vues.length - 1
+          : null;
+        if (cible === null) return;
+        e.preventDefault();
+        ouvrir(cible, true);
+      });
+      boutons.push(bouton);
+      onglets.appendChild(bouton);
+
+      const panneau = colonneDuJoueur(doc, decor, vue, mien, false);
+      panneau.id = `${id}-panneau`;
+      panneau.setAttribute("role", "tabpanel");
+      panneau.setAttribute("aria-labelledby", id);
+      panneaux.push(panneau);
+      grille.appendChild(panneau);
+    });
+    ouvrir(0, false);
+    module.appendChild(onglets);
   }
-  module.appendChild(grille);
+  cadre.appendChild(grille);
 
   const pied = element(doc, "div", "wm-bilan__pied");
   //  La phrase qui empêche le malentendu le plus coûteux du projet.
@@ -606,7 +721,8 @@ export async function poserLeBilan(
   //  Le bouton ferme le module : c'est la dernière chose qu'on lit, et
   //  c'est la seule qu'on puisse faire depuis ici.
   if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
-  module.appendChild(pied);
+  cadre.appendChild(pied);
+  module.appendChild(cadre);
 
   ancre.parentNode?.insertBefore(module, ancre);
   return true;

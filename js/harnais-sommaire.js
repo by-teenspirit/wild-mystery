@@ -3616,6 +3616,35 @@
   function ecartDePokedollars(n) {
     return `${n > 0 ? "+" : "\u2212"}${pokedollars(Math.abs(n))} \u20BD`;
   }
+  function ordreDesOnglets(vues, moi) {
+    const mienne = vues.find((v) => moi !== null && v.pseudo === moi);
+    return mienne === void 0 ? vues : [
+      mienne,
+      ...vues.filter((v) => v !== mienne)
+    ];
+  }
+  function initialeDe(pseudo) {
+    const premiere = [
+      ...pseudo.trim()
+    ][0];
+    return premiere === void 0 ? "?" : premiere.toLocaleUpperCase("fr-FR");
+  }
+  function pluriel(n, un, plusieurs) {
+    return `${pokedollars(n)} ${n > 1 ? plusieurs : un}`;
+  }
+  function resumeDuJoueur(v, mien) {
+    const niveaux = v.gains.reduce((n, g2) => n + (g2.jauge?.niveauxGagnes ?? 0), 0);
+    const xp = v.gains.reduce((n, g2) => n + g2.gain, 0);
+    const trouvailles = v.gagne.reduce((n, o) => n + o.quantite, 0);
+    const morceaux = [
+      v.captures.length > 0 ? pluriel(v.captures.length, "capture", "captures") : null,
+      niveaux > 0 ? `+${pluriel(niveaux, "niveau", "niveaux")}` : xp > 0 ? `+${pokedollars(xp)} XP` : null,
+      trouvailles > 0 ? pluriel(trouvailles, "trouvaille", "trouvailles") : null,
+      v.croises.length > 0 ? pluriel(v.croises.length, "crois\xE9", "crois\xE9s") : null
+    ].filter((m) => m !== null).slice(0, 2);
+    const dit = morceaux.length === 0 ? "rien \xE0 verser" : morceaux.join(" \xB7 ");
+    return mien ? `toi \xB7 ${dit}` : dit;
+  }
 
   // src/domaine/cloture.ts
   function ajoute(m, cle, n) {
@@ -4056,9 +4085,9 @@ ${MOT_DE_CLOTURE}`;
     carte.append(element3(doc, "span", "wm-bilan__objet-nom", "Pok\xE9dollars"), element3(doc, "span", "wm-bilan__objet-dit", ecartDePokedollars(n)));
     return carte;
   }
-  function colonneDuJoueur(doc, decor, v, mien) {
+  function colonneDuJoueur(doc, decor, v, mien, avecPseudo = true) {
     const colonne = element3(doc, "article", "wm-bilan__colonne");
-    colonne.appendChild(element3(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
+    if (avecPseudo) colonne.appendChild(element3(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
     if (v.vide) {
       colonne.appendChild(element3(doc, "p", "wm-bilan__rien", "Rien \xE0 verser pour l'instant."));
       return colonne;
@@ -4111,6 +4140,15 @@ ${MOT_DE_CLOTURE}`;
     const copie = nom.cloneNode(true);
     for (const pose of copie.querySelectorAll("[class*='wm-']")) pose.remove();
     return copie.textContent ?? "";
+  }
+  function lecteurDAvatars(doc) {
+    const avatars = /* @__PURE__ */ new Map();
+    for (const post of doc.querySelectorAll('[class*="post--"]')) {
+      const pseudo = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
+      const src = post.querySelector(".postprofile-avatar img")?.getAttribute("src");
+      if (pseudo !== "" && src && !avatars.has(pseudo)) avatars.set(pseudo, src);
+    }
+    return avatars;
   }
   function lecteurDePseudos(doc) {
     const pseudos = /* @__PURE__ */ new Map();
@@ -4165,7 +4203,7 @@ ${MOT_DE_CLOTURE}`;
     } catch {
     }
   }
-  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet, moi = null, equipeDuSujet }) {
+  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet, moi = null, monAvatar = null, equipeDuSujet }) {
     const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
     if (sujetId === null) return false;
     const ancre = premierMessage(doc);
@@ -4204,17 +4242,82 @@ ${MOT_DE_CLOTURE}`;
     const adresse2 = decor === null ? () => null : composerLesAdresses(decor.vignettes ?? null, decor.fossiles ?? null, decor.depot);
     const module = element3(doc, "section", "wm-bilan");
     module.setAttribute("aria-label", "Bilan du sujet");
-    module.appendChild(element3(doc, "h2", "wm-bilan__titre", "Bilan du sujet"));
-    const grille = element3(doc, "div", "wm-bilan__colonnes");
-    for (const { ligne } of colonnes) {
+    const cadre2 = element3(doc, "div", "wm-bilan__cadre");
+    const titre = element3(doc, "h2", "wm-bilan__titre", "Bilan du sujet");
+    cadre2.appendChild(titre);
+    const vues = ordreDesOnglets(colonnes.map(({ ligne }) => {
       const mien = moi !== null && ligne.pseudo === moi;
-      grille.appendChild(colonneDuJoueur(doc, decor, vueDuBilan(ligne, mien ? equipe : null, adresse2, mien, adresseDeLOeuf(decor?.depot ?? null)), mien));
+      return {
+        pseudo: ligne.pseudo,
+        mien,
+        vue: vueDuBilan(ligne, mien ? equipe : null, adresse2, mien, adresseDeLOeuf(decor?.depot ?? null))
+      };
+    }), moi);
+    const grille = element3(doc, "div", "wm-bilan__colonnes");
+    if (vues.length === 1) {
+      const [{ vue, mien }] = vues;
+      grille.appendChild(colonneDuJoueur(doc, decor, vue, mien));
+    } else {
+      titre.classList.add("wm-bilan__titre--cache");
+      module.classList.add("wm-bilan--onglets");
+      const avatars = lecteurDAvatars(doc);
+      const onglets = element3(doc, "div", "wm-bilan__onglets");
+      onglets.setAttribute("role", "tablist");
+      onglets.setAttribute("aria-label", "Joueurs du sujet");
+      const boutons = [];
+      const panneaux = [];
+      const ouvrir = (n, focus) => {
+        boutons.forEach((b, k) => {
+          b.setAttribute("aria-selected", String(k === n));
+          b.tabIndex = k === n ? 0 : -1;
+          panneaux[k].hidden = k !== n;
+        });
+        if (focus) boutons[n].focus();
+      };
+      vues.forEach(({ pseudo, mien, vue }, n) => {
+        const id = `wm-bilan-onglet-${n}`;
+        const bouton2 = doc.createElement("button");
+        bouton2.type = "button";
+        bouton2.className = "wm-bilan__onglet";
+        bouton2.id = id;
+        bouton2.setAttribute("role", "tab");
+        bouton2.setAttribute("aria-controls", `${id}-panneau`);
+        const src = (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null;
+        if (src !== null) {
+          bouton2.appendChild(image(doc, "wm-bilan__bulle", src));
+        } else {
+          const lettre = element3(doc, "span", "wm-bilan__bulle wm-bilan__bulle--lettre", initialeDe(pseudo));
+          lettre.setAttribute("aria-hidden", "true");
+          bouton2.appendChild(lettre);
+        }
+        const textes = element3(doc, "span", "wm-bilan__onglet-textes");
+        textes.append(element3(doc, "span", "wm-bilan__onglet-nom", pseudo), element3(doc, "span", "wm-bilan__onglet-resume", resumeDuJoueur(vue, mien)));
+        bouton2.appendChild(textes);
+        bouton2.addEventListener("click", () => ouvrir(n, false));
+        bouton2.addEventListener("keydown", (e) => {
+          const cible = e.key === "ArrowRight" ? (n + 1) % vues.length : e.key === "ArrowLeft" ? (n - 1 + vues.length) % vues.length : e.key === "Home" ? 0 : e.key === "End" ? vues.length - 1 : null;
+          if (cible === null) return;
+          e.preventDefault();
+          ouvrir(cible, true);
+        });
+        boutons.push(bouton2);
+        onglets.appendChild(bouton2);
+        const panneau = colonneDuJoueur(doc, decor, vue, mien, false);
+        panneau.id = `${id}-panneau`;
+        panneau.setAttribute("role", "tabpanel");
+        panneau.setAttribute("aria-labelledby", id);
+        panneaux.push(panneau);
+        grille.appendChild(panneau);
+      });
+      ouvrir(0, false);
+      module.appendChild(onglets);
     }
-    module.appendChild(grille);
+    cadre2.appendChild(grille);
     const pied = element3(doc, "div", "wm-bilan__pied");
     pied.appendChild(element3(doc, "p", "wm-bilan__note", "Rien n'est acquis tant que le sujet n'est pas cl\xF4tur\xE9."));
     if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
-    module.appendChild(pied);
+    cadre2.appendChild(pied);
+    module.appendChild(cadre2);
     ancre.parentNode?.insertBefore(module, ancre);
     return true;
   }

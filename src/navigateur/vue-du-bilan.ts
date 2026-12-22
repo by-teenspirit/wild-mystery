@@ -188,3 +188,58 @@ export function jaugeEnMots(g: PokemonGagnant): string | null {
 export function ecartDePokedollars(n: number): string {
   return `${n > 0 ? "+" : "−"}${pokedollars(Math.abs(n))} ₽`;
 }
+
+// ── Les onglets ─────────────────────────────────────────────────────
+//
+//  « Code la D » — 22 décembre. À deux joueurs ou plus, un onglet par
+//  joueur. « Si je suis le joueur, je vois MON onglet en premier,
+//  ouvert. »
+
+/** Les joueurs dans l'ordre de leurs onglets : le sien d'abord, les
+ *  autres dans l'ordre où ils sont entrés dans le sujet. Le premier est
+ *  celui qui s'ouvre.
+ *
+ *  UN VISITEUR OU LE MAÎTRE DU JEU, qui n'a pas de colonne, voit l'ordre
+ *  d'entrée tel quel, et le premier joueur ouvert. */
+export function ordreDesOnglets<T extends { readonly pseudo: string }>(
+  vues: readonly T[],
+  moi: string | null,
+): readonly T[] {
+  const mienne = vues.find((v) => moi !== null && v.pseudo === moi);
+  return mienne === undefined ? vues : [mienne, ...vues.filter((v) => v !== mienne)];
+}
+
+/** La lettre de la bulle quand le personnage n'a pas d'avatar sur la
+ *  page : la première lettre de son pseudo, en capitale. */
+export function initialeDe(pseudo: string): string {
+  const premiere = [...pseudo.trim()][0];
+  return premiere === undefined ? "?" : premiere.toLocaleUpperCase("fr-FR");
+}
+
+function pluriel(n: number, un: string, plusieurs: string): string {
+  return `${pokedollars(n)} ${n > 1 ? plusieurs : un}`;
+}
+
+/** La ligne sous le nom d'un onglet : ce qu'il y a dedans, en deux
+ *  morceaux au plus, pour savoir où cliquer sans ouvrir.
+ *
+ *  L'ORDRE DIT CE QUI COMPTE : une capture d'abord, puis ce que
+ *  l'équipe a gagné — en niveaux quand on les connaît, en XP sinon —,
+ *  puis les trouvailles, puis les espèces croisées. */
+export function resumeDuJoueur(v: VueDuBilan, mien: boolean): string {
+  const niveaux = v.gains.reduce((n, g) => n + (g.jauge?.niveauxGagnes ?? 0), 0);
+  const xp = v.gains.reduce((n, g) => n + g.gain, 0);
+  const trouvailles = v.gagne.reduce((n, o) => n + o.quantite, 0);
+  const morceaux = [
+    v.captures.length > 0 ? pluriel(v.captures.length, "capture", "captures") : null,
+    niveaux > 0
+      ? `+${pluriel(niveaux, "niveau", "niveaux")}`
+      : xp > 0
+      ? `+${pokedollars(xp)} XP`
+      : null,
+    trouvailles > 0 ? pluriel(trouvailles, "trouvaille", "trouvailles") : null,
+    v.croises.length > 0 ? pluriel(v.croises.length, "croisé", "croisés") : null,
+  ].filter((m): m is string => m !== null).slice(0, 2);
+  const dit = morceaux.length === 0 ? "rien à verser" : morceaux.join(" · ");
+  return mien ? `toi · ${dit}` : dit;
+}
