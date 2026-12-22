@@ -1964,7 +1964,7 @@ html:has(body.wm-sombre) {
   user-select: none;
 }
 
-#modernbb .wm-forum__raccourcis {
+#modernbb .wm-forum__raccourcis:not(:has(.wm-raccourcis)) {
   gap: 0;
   align-items: stretch;
   overflow: hidden;
@@ -1973,7 +1973,7 @@ html:has(body.wm-sombre) {
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
 
-#modernbb .wm-forum__raccourcis a {
+#modernbb .wm-forum__raccourcis > a {
   display: flex;
   align-items: center;
   padding: 0 var(--wm-espace-14, 14px);
@@ -1987,11 +1987,11 @@ html:has(body.wm-sombre) {
   white-space: nowrap;
 }
 
-#modernbb .wm-forum__raccourcis a:first-child {
+#modernbb .wm-forum__raccourcis > a:first-child {
   border-left: 0;
 }
 
-#modernbb .wm-forum__raccourcis a:hover {
+#modernbb .wm-forum__raccourcis > a:hover {
   background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-accent-terre, #8b4725);
 }
@@ -2086,7 +2086,7 @@ html:has(body.wm-sombre) {
   margin: 0;
 }
 
-#modernbb .wm-forum__raccourcis a {
+#modernbb .wm-forum__raccourcis > a {
   align-self: stretch;
   min-height: 38px;
   padding: 0 var(--wm-espace-16, 16px);
@@ -2331,10 +2331,117 @@ html:has(body.wm-sombre) {
   display: none;
 }
 
-#modernbb .wm-forum__raccourcis a,
+#modernbb .wm-forum__raccourcis > a,
 #modernbb .wm-forum .topic-actions.bottom .topic-actions-buttons a {
   justify-content: center;
   text-align: center;
+}
+
+#modernbb .wm-forum__raccourcis:has(.wm-raccourcis) {
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+#modernbb .wm-raccourcis {
+  position: relative;
+}
+
+#modernbb .wm-raccourcis__bouton {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: 0 var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  list-style: none;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+#modernbb .wm-raccourcis__bouton::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-raccourcis__bouton::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#modernbb .wm-raccourcis[open] > .wm-raccourcis__bouton::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+#modernbb .wm-raccourcis__bouton:hover,
+#modernbb .wm-raccourcis[open] > .wm-raccourcis__bouton {
+  border-color: var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-raccourcis__bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-raccourcis__liste {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--wm-espace-8, 8px));
+  right: 0;
+  display: flex;
+  width: 280px;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  padding: var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-raccourcis:not([open]) > .wm-raccourcis__liste {
+  display: none;
+}
+
+#modernbb .wm-raccourcis__liste a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--wm-espace-2, 2px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-md, 8px);
+  color: var(--wm-encre, #2e2018);
+  text-decoration: none;
+}
+
+#modernbb .wm-raccourcis__liste a:hover,
+#modernbb .wm-raccourcis__liste a:focus-visible {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
+}
+
+#modernbb .wm-raccourcis__nom {
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-raccourcis__aide {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 #modernbb .jumpbox select,

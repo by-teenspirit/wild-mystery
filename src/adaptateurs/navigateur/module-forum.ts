@@ -1,4 +1,5 @@
 import { FIL_D_ARIANE } from "./catalogue.ts";
+import { aideDuRaccourci, NOM_DU_BOUTON } from "../../navigateur/raccourcis.ts";
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 // ════════════════════════════════════════════════════════════════════
@@ -197,4 +198,72 @@ export function refaireLeFilDAriane(doc: Document): number {
     poses++;
   }
   return poses;
+}
+
+/** Le menu posé à la place de la barre des raccourcis. Exportée parce
+ *  que le harnais la cherche, et qu'il doit chercher LA valeur du code. */
+export const CLASSE_MENU = "wm-raccourcis";
+
+/**
+ * Replie les quatre raccourcis de recherche derrière un seul bouton.
+ *
+ * « Raccourcis », 22 décembre : la piste C, un bouton qui déplie la
+ * liste, chaque lien avec une ligne qui dit ce qu'il cherche.
+ *
+ * UN `<details>`, PAS UN MENU ÉCRIT À LA MAIN. Le navigateur sait déjà
+ * l'ouvrir au clavier, l'annoncer comme dépliable et le garder ouvert
+ * ou fermé ; on n'ajoute que ce qu'il ne fait pas : se refermer quand
+ * on clique ailleurs, ou sur Échap.
+ *
+ * LES LIENS SONT DÉPLACÉS, PAS RECOPIÉS. Ce sont ceux du gabarit, avec
+ * leurs adresses : une copie laisserait deux jeux de liens dans la
+ * page. Sans ce script, la barre du gabarit reste telle quelle, et elle
+ * est déjà lisible.
+ *
+ * Rend `true` s'il a replié, `false` hors d'une page de forum, sans
+ * barre, ou au second passage.
+ */
+export function replierLesRaccourcis(doc: Document): boolean {
+  const barre = doc.querySelector(".wm-forum .wm-forum__raccourcis");
+  if (barre === null || barre.querySelector(`.${CLASSE_MENU}`) !== null) return false;
+  const liens = [...barre.querySelectorAll<HTMLAnchorElement>(":scope > a")];
+  if (liens.length === 0) return false;
+
+  const menu = doc.createElement("details");
+  menu.className = CLASSE_MENU;
+  const bouton = doc.createElement("summary");
+  bouton.className = `${CLASSE_MENU}__bouton`;
+  bouton.textContent = NOM_DU_BOUTON;
+  const liste = doc.createElement("div");
+  liste.className = `${CLASSE_MENU}__liste`;
+
+  for (const lien of liens) {
+    const nom = doc.createElement("span");
+    nom.className = `${CLASSE_MENU}__nom`;
+    nom.textContent = lien.textContent?.trim() ?? "";
+    lien.replaceChildren(nom);
+    const aide = aideDuRaccourci(lien.getAttribute("href") ?? "");
+    if (aide !== null) {
+      const ligne = doc.createElement("span");
+      ligne.className = `${CLASSE_MENU}__aide`;
+      ligne.textContent = aide;
+      lien.appendChild(ligne);
+    }
+    liste.appendChild(lien);
+  }
+
+  menu.append(bouton, liste);
+  barre.appendChild(menu);
+
+  //  SE REFERMER : un clic hors du menu, ou Échap depuis dedans. Échap
+  //  rend le focus au bouton, pour qu'on ne le perde pas dans la page.
+  doc.addEventListener("click", (e) => {
+    if (menu.open && e.target instanceof Node && !menu.contains(e.target)) menu.open = false;
+  });
+  menu.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    bouton.focus();
+  });
+  return true;
 }

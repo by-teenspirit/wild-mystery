@@ -156,6 +156,7 @@ import { poserLeSwitcheroo } from "../src/adaptateurs/navigateur/module-switcher
 import {
   rangerLePreambuleDuForum,
   refaireLeFilDAriane,
+  replierLesRaccourcis,
 } from "../src/adaptateurs/navigateur/module-forum.ts";
 import {
   monterLeFilDAriane,
@@ -1977,6 +1978,9 @@ desQueLeCorpsEstLa(() => {
   //  ET LE FIL D'ARIANE PERD SES « :: ». Ce sont des nœuds de texte
   //  servis par `{NAV_CAT_DESC}` : aucune feuille ne les atteint.
   refaireLeFilDAriane(document);
+  //  LES QUATRE RACCOURCIS PASSENT DERRIÈRE UN BOUTON « Raccourcis »,
+  //  piste C du 22 décembre.
+  replierLesRaccourcis(document);
   //  LES DEUX NOMBRES DES BANDES DE CATÉGORIE, tout de suite et sans
   //  réseau : ils se lisent dans la page. Rien n'en dépend — sans eux
   //  la bande garde son titre entre ses filets.

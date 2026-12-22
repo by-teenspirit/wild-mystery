@@ -591,6 +591,8 @@ src/navigateur/preferences.test.ts
 src/navigateur/preferences.ts
 src/navigateur/questionnaire.test.ts
 src/navigateur/questionnaire.ts
+src/navigateur/raccourcis.test.ts
+src/navigateur/raccourcis.ts
 src/navigateur/recap.test.ts
 src/navigateur/recap.ts
 src/navigateur/redaction.test.ts

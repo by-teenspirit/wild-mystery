@@ -379,7 +379,6 @@
   font-size: var(--wm-taille-legende, 10.5px);
 }
 
-
 /* ── 5 · le tri ───────────────────────────────────────────────────── */
 
 /*  `02` lui a donné sa surface (`.module`). Il lui manque sa mise en
@@ -988,7 +987,7 @@
     famille que le bouton d'en face — même hauteur, même rayon — et un
     filet entre chaque, pour qu'on lise quatre choix et pas une phrase
     coupée. */
-#modernbb .wm-forum__raccourcis {
+#modernbb .wm-forum__raccourcis:not(:has(.wm-raccourcis)) {
   gap: 0;
   align-items: stretch;
   overflow: hidden;
@@ -997,7 +996,7 @@
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
 
-#modernbb .wm-forum__raccourcis a {
+#modernbb .wm-forum__raccourcis > a {
   display: flex;
   align-items: center;
   padding: 0 var(--wm-espace-14, 14px);
@@ -1011,11 +1010,11 @@
   white-space: nowrap;
 }
 
-#modernbb .wm-forum__raccourcis a:first-child {
+#modernbb .wm-forum__raccourcis > a:first-child {
   border-left: 0;
 }
 
-#modernbb .wm-forum__raccourcis a:hover {
+#modernbb .wm-forum__raccourcis > a:hover {
   background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-accent-terre, #8b4725);
 }
@@ -1188,7 +1187,7 @@
     boîte en ligne de 15 px de haut posée dans une barre de 53, donc
     ni centré ni cliquable sur toute sa case. Il devient une cellule
     qui prend toute la hauteur, avec de quoi respirer autour du mot. */
-#modernbb .wm-forum__raccourcis a {
+#modernbb .wm-forum__raccourcis > a {
   align-self: stretch;
   min-height: 38px;
   padding: 0 var(--wm-espace-16, 16px);
@@ -1725,10 +1724,138 @@
     calé à gauche de sa case, entre deux rembourrages pourtant égaux.
     Invisible sur une case ajustée au mot, voyant dès que deux cases
     voisines n'ont pas la même longueur de texte. */
-#modernbb .wm-forum__raccourcis a,
+#modernbb .wm-forum__raccourcis > a,
 #modernbb .wm-forum .topic-actions.bottom .topic-actions-buttons a {
   justify-content: center;
   text-align: center;
+}
+
+/*  ── 15.8 · LES RACCOURCIS DERRIÈRE UN SEUL BOUTON ───────────────
+
+    « Raccourcis », 22 décembre : la piste C. La barre de quatre cases
+    devient un bouton, de la même famille que « Poster un nouveau
+    sujet » en face — 40 px, même rayon, mêmes capitales — et la liste
+    se déplie dessous, chaque lien avec une ligne qui dit ce qu'il
+    cherche. `replierLesRaccourcis` pose le `<details>` ; sans script,
+    la barre ci-dessus reste en place.
+
+    Les liens de la barre sont ses ENFANTS DIRECTS (`> a`) : une fois
+    déplacés dans la liste, ils ne le sont plus, et ses règles les
+    lâchent. */
+#modernbb .wm-forum__raccourcis:has(.wm-raccourcis) {
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+#modernbb .wm-raccourcis {
+  position: relative;
+}
+
+#modernbb .wm-raccourcis__bouton {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: 0 var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  list-style: none;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+#modernbb .wm-raccourcis__bouton::-webkit-details-marker {
+  display: none;
+}
+
+/*  Le chevron, dessiné comme ceux de la pagination : il pointe vers le
+    bas fermé, vers le haut ouvert. */
+#modernbb .wm-raccourcis__bouton::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+#modernbb .wm-raccourcis[open] > .wm-raccourcis__bouton::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+#modernbb .wm-raccourcis__bouton:hover,
+#modernbb .wm-raccourcis[open] > .wm-raccourcis__bouton {
+  border-color: var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-raccourcis__bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/*  LA LISTE PASSE PAR-DESSUS LA PAGE, alignée sur le bord droit du
+    bouton : c'est là qu'il est, contre le bord de la colonne. */
+#modernbb .wm-raccourcis__liste {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--wm-espace-8, 8px));
+  right: 0;
+  display: flex;
+  width: 280px;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  padding: var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  FERMÉ, ELLE N'EXISTE PAS. Un `<details>` fermé devrait cacher tout
+    ce qui n'est pas son `<summary>`, mais le `display: flex` du dessus
+    l'emporte : le harnais l'a vue ouverte au chargement. On le dit. */
+#modernbb .wm-raccourcis:not([open]) > .wm-raccourcis__liste {
+  display: none;
+}
+
+/*  CALÉS À GAUCHE : les liens d'une barre d'actions sont centrés plus
+    haut, et une liste qui se lit de haut en bas ne l'est pas. */
+#modernbb .wm-raccourcis__liste a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: var(--wm-espace-2, 2px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-md, 8px);
+  color: var(--wm-encre, #2e2018);
+  text-decoration: none;
+}
+
+#modernbb .wm-raccourcis__liste a:hover,
+#modernbb .wm-raccourcis__liste a:focus-visible {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
+}
+
+#modernbb .wm-raccourcis__nom {
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-raccourcis__aide {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 /*  ── 15.7 · LA FLÈCHE DU SÉLECTEUR DE FORUM ──────────────────────

@@ -902,8 +902,12 @@ const releve = await p1.evaluate(() => {
       const b = document.querySelector(".wm-zone");
       return b === null ? null : Math.round(b.getBoundingClientRect().bottom);
     })(),
-    raccourcisFond: getComputedStyle(document.querySelector(".wm-forum__raccourcis"))
-      .backgroundColor,
+    //  LA BARRE EST DEVENUE UN BOUTON (piste C, 22 décembre) : c'est
+    //  lui qui porte le fond, et la barre qui le contient n'en a plus.
+    raccourcisFond: getComputedStyle(
+      document.querySelector(".wm-raccourcis__bouton") ??
+        document.querySelector(".wm-forum__raccourcis"),
+    ).backgroundColor,
     basAffichage: bas === null ? null : getComputedStyle(bas).display,
     blocsY: blocs.map((b) => Math.round(b.getBoundingClientRect().y)),
     bordureTitre: blocs.length === 0
@@ -942,7 +946,7 @@ dire(
 //  Le rapprochement du fil est vérifié plus bas, au second relevé : il
 //  n'est plus « sous » le bandeau, il est DEDANS.
 dire(
-  "LES RACCOURCIS ONT UNE BARRE, ILS NE FLOTTENT PLUS",
+  "LES RACCOURCIS ONT UN BOUTON PLEIN, ILS NE FLOTTENT PLUS",
   releve.raccourcisFond !== "rgba(0, 0, 0, 0)",
   releve.raccourcisFond,
 );
@@ -1305,11 +1309,78 @@ dire(
     Math.abs(deux.boutonH - deux.barreH) <= 1,
   `bouton ${deux.boutonH} px · barre ${deux.barreH} px`,
 );
+//  ── LES RACCOURCIS DERRIÈRE UN SEUL BOUTON ───────────────────────
+//
+//  « Raccourcis », 22 décembre : la piste C. Fermé, on ne voit que le
+//  bouton ; ouvert, la liste des quatre, chacun avec sa ligne d'aide.
+const menuFerme = await p1.evaluate(() => {
+  const menu = document.querySelector(".wm-raccourcis");
+  const liste = menu?.querySelector(".wm-raccourcis__liste");
+  return menu == null || liste == null ? null : {
+    ouvert: menu.open,
+    listeVisible: liste.getClientRects().length > 0 && liste.getBoundingClientRect().height > 0,
+    bouton: menu.querySelector("summary")?.textContent ?? null,
+    liensHorsDuMenu: document.querySelectorAll(".wm-forum__raccourcis > a").length,
+  };
+});
 dire(
-  "LES RACCOURCIS REMPLISSENT LEUR BARRE",
-  deux.raccourciH !== null && deux.barreH !== null && deux.raccourciH >= 38 &&
-    Math.abs(deux.raccourciH - deux.barreH) <= 2,
-  `lien ${deux.raccourciH} px dans une barre de ${deux.barreH}`,
+  "LES RACCOURCIS SONT REPLIÉS DERRIÈRE UN BOUTON « Raccourcis », fermé au chargement",
+  menuFerme !== null && menuFerme.bouton === "Raccourcis" && !menuFerme.ouvert &&
+    !menuFerme.listeVisible && menuFerme.liensHorsDuMenu === 0,
+  JSON.stringify(menuFerme),
+);
+
+await p1.click(".wm-raccourcis__bouton");
+const menuOuvert = await p1.evaluate(() => {
+  const r = (e) => e.getBoundingClientRect();
+  const bouton = document.querySelector(".wm-raccourcis__bouton");
+  const liste = document.querySelector(".wm-raccourcis__liste");
+  const liens = [...liste.querySelectorAll("a")];
+  return {
+    listeVisible: r(liste).height > 0,
+    liens: liens.map((a) => ({
+      href: a.getAttribute("href"),
+      nom: a.querySelector(".wm-raccourcis__nom")?.textContent ?? null,
+      aide: a.querySelector(".wm-raccourcis__aide")?.textContent ?? null,
+    })),
+    sousLeBouton: Math.round(r(liste).top) >= Math.round(r(bouton).bottom),
+    bordDroit: Math.round(Math.abs(r(liste).right - r(bouton).right)),
+    devant: getComputedStyle(liste).position === "absolute",
+  };
+});
+dire(
+  "OUVERT, LES QUATRE LIENS DU GABARIT, CHACUN AVEC SA LIGNE D'AIDE",
+  menuOuvert.listeVisible && menuOuvert.liens.length === 4 &&
+    menuOuvert.liens.every((l) => /^\/search\?search_id=\w+$/.test(l.href) && l.nom && l.aide),
+  JSON.stringify(menuOuvert.liens),
+);
+dire(
+  "la liste se déplie SOUS le bouton, calée sur son bord droit, par-dessus la page",
+  menuOuvert.sousLeBouton && menuOuvert.bordDroit <= 1 && menuOuvert.devant,
+  JSON.stringify(menuOuvert),
+);
+
+await p1.click(".wm-zone__titre");
+const apresClicAilleurs = await p1.evaluate(() =>
+  document.querySelector(".wm-raccourcis").open
+);
+dire(
+  "un clic ailleurs dans la page le referme",
+  apresClicAilleurs === false,
+  String(apresClicAilleurs),
+);
+
+await p1.click(".wm-raccourcis__bouton");
+await p1.focus(".wm-raccourcis__liste a");
+await p1.keyboard.press("Escape");
+const apresEchap = await p1.evaluate(() => ({
+  ouvert: document.querySelector(".wm-raccourcis").open,
+  focus: document.activeElement?.className ?? null,
+}));
+dire(
+  "Échap le referme et rend le focus au bouton",
+  apresEchap.ouvert === false && apresEchap.focus === "wm-raccourcis__bouton",
+  JSON.stringify(apresEchap),
 );
 dire(
   "LES DEUX ACTIONS DU BAS ONT LA MÊME BARRE",
