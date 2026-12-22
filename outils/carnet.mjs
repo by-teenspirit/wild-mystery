@@ -712,7 +712,9 @@ async function monter(
       appels.push({ ou: "oeufs" });
       return route.fulfill({
         contentType: "application/json",
-        body: JSON.stringify(oeufs ?? { oeufs: [], peutEclore: true, joursAvantLaProchaine: 0 }),
+        body: JSON.stringify(
+          oeufs ?? { oeufs: [], peutEclore: true, joursAvantLaProchaine: 0 },
+        ),
       });
     }
 
@@ -3177,56 +3179,99 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
-  //  ── LES ŒUFS, SOUS L'ÉQUIPE (22 décembre) ──────────────────────
+  //  ── LA BOÎTE DES ŒUFS (22 décembre) ────────────────────────────
   //
-  //  « affiche les oeufs dans mes boîtes ». Un sauvage nommé par sa
-  //  zone, un d'élevage par sa mère, un mystère sans provenance — et la
-  //  semaine qui reste se dit.
+  //  « faudrait faire une boîte oeuf pour mettre les oeufs dedans ».
+  //  Un onglet après la boîte 15, une grille comme les autres, et la
+  //  fiche d'un œuf à droite.
   const oeufs = {
     oeufs: [
-      { id: "aaaaaaaa-0000-4000-8000-000000000001", origine: "sauvage", zoneId: 9, mereEspeceId: null, trouveLe: "2026-12-22T19:06:24Z" },
-      { id: "aaaaaaaa-0000-4000-8000-000000000002", origine: "elevage", zoneId: null, mereEspeceId: 25, trouveLe: "2026-12-20T10:00:00Z" },
-      { id: "aaaaaaaa-0000-4000-8000-000000000003", origine: "mystere", zoneId: null, mereEspeceId: null, trouveLe: "2026-12-21T10:00:00Z" },
+      {
+        id: "aaaaaaaa-0000-4000-8000-000000000001",
+        origine: "sauvage",
+        zoneId: 9,
+        mereEspeceId: null,
+        trouveLe: "2026-12-22T19:06:24Z",
+      },
+      {
+        id: "aaaaaaaa-0000-4000-8000-000000000002",
+        origine: "elevage",
+        zoneId: null,
+        mereEspeceId: 25,
+        trouveLe: "2026-12-20T10:00:00Z",
+      },
+      {
+        id: "aaaaaaaa-0000-4000-8000-000000000003",
+        origine: "mystere",
+        zoneId: null,
+        mereEspeceId: null,
+        trouveLe: "2026-12-21T10:00:00Z",
+      },
     ],
     peutEclore: false,
     joursAvantLaProchaine: 3,
   };
   const { q } = await monter({ oeufs });
   await q.click('[data-wm-carnet-onglet="mes-boites"]');
-  await q.waitForTimeout(400);
-  const vu = await q.evaluate(() => {
-    const bloc = document.querySelector("[data-wm-boites-oeufs]");
+  await q.waitForSelector('[data-wm-boites-onglet="oeufs"]', { timeout: 3000 }).catch(() => {});
+  const onglet = await q.evaluate(() =>
+    document.querySelector('[data-wm-boites-onglet="oeufs"]')?.getAttribute("aria-label") ??
+      null
+  );
+  await q.click('[data-wm-boites-onglet="oeufs"]');
+  await q.waitForTimeout(150);
+  const boite = await q.evaluate(() => ({
+    titre: document.querySelector("[data-wm-boites-titre]")?.textContent,
+    remplie: document.querySelector("[data-wm-boites-remplie]")?.textContent,
+    outilsCaches: document.querySelector("[data-wm-boites-outils]")?.hidden,
+    oeufs: [...document.querySelectorAll(".wm-boites__case--oeuf")].map((b) =>
+      b.getAttribute("aria-label")
+    ),
+    vides: document.querySelectorAll(".wm-boites__case--vide").length,
+    presse: document.querySelector('[data-wm-boites-onglet="oeufs"]')?.getAttribute(
+      "aria-pressed",
+    ),
+  }));
+  dire(
+    "LA BOÎTE DES ŒUFS A SON ONGLET ET SA GRILLE, sans les outils de tri",
+    onglet === "Œufs, 3" && boite.titre === "Œufs" && boite.remplie === "3 œufs" &&
+      boite.outilsCaches === true && boite.presse === "true" &&
+      boite.oeufs.join("|") === "Œuf sauvage|Œuf d'élevage|Œuf mystère" && boite.vides === 27,
+    JSON.stringify({ onglet, ...boite }),
+  );
+  await q.click(".wm-boites__case--oeuf");
+  await q.waitForTimeout(150);
+  const fiche = await q.evaluate(() => {
+    const d = document.querySelector("[data-wm-boites-detail]");
     return {
-      cache: bloc?.hidden ?? null,
-      compte: document.querySelector("[data-wm-boites-oeufs-compte]")?.textContent,
-      dit: document.querySelector("[data-wm-boites-oeufs-dit]")?.textContent,
-      cartes: [...document.querySelectorAll("[data-wm-boites-oeufs-liste] .wm-oeuf")].map((c) => ({
-        classe: c.className,
-        mots: [...c.querySelectorAll(".wm-oeuf__titre, .wm-oeuf__sous")].map((s) => s.textContent),
-        dessin: c.querySelector("svg.wm-oeuf__dessin") !== null,
-      })),
+      nom: d?.querySelector(".wm-boites__detail-nom")?.textContent,
+      faits: [...(d?.querySelectorAll(".wm-boites__faits div") ?? [])].map((l) =>
+        l.textContent
+      ),
+      dit: d?.querySelector(".wm-boites__dit")?.textContent,
+      dessin: d?.querySelector("svg.wm-oeuf__dessin") !== null,
     };
   });
   dire(
-    "LES ŒUFS SE VOIENT SOUS L'ÉQUIPE, nommés par leur zone ou leur mère, et la semaine se dit",
-    vu.cache === false && vu.compte === "3" && vu.dit === "Prochaine éclosion dans 3 jours." &&
-      vu.cartes.length === 3 && vu.cartes.every((c) => c.dessin) &&
-      vu.cartes[0].mots.join("|") === "Œuf sauvage|Forêt Marécageuse|Trouvé le 22 déc." &&
-      vu.cartes[1].mots[1] === "Mère : Pikachu" &&
-      vu.cartes[2].classe.includes("wm-oeuf--mystere") && vu.cartes[2].mots.length === 2,
-    JSON.stringify(vu),
+    "UN ŒUF CHOISI A SA FICHE : sa zone, sa date, et le délai de la semaine",
+    fiche.nom === "Œuf sauvage" && fiche.dessin &&
+      fiche.faits.join("|") === "ZoneForêt Marécageuse|Trouvé le22 déc." &&
+      fiche.dit === "Prochaine éclosion dans 3 jours.",
+    JSON.stringify(fiche),
   );
   await q.close();
 }
 
 {
-  //  SANS ŒUF, PAS DE BLOC : un titre « Les œufs » sur une liste vide
-  //  ne dirait rien.
+  //  SANS ŒUF, PAS D'ONGLET : une boîte vide qu'on ne peut pas remplir
+  //  d'ici ne dirait rien.
   const { q } = await monter();
   await q.click('[data-wm-carnet-onglet="mes-boites"]');
   await q.waitForTimeout(300);
-  const cache = await q.evaluate(() => document.querySelector("[data-wm-boites-oeufs]")?.hidden);
-  dire("sans œuf, le bloc reste caché", cache === true, String(cache));
+  const onglet = await q.evaluate(() =>
+    document.querySelector('[data-wm-boites-onglet="oeufs"]')
+  );
+  dire("sans œuf, pas d'onglet « Œufs »", onglet === null, String(onglet));
   await q.close();
 }
 
@@ -3243,7 +3288,9 @@ const PUBLIEE_ET_CHANGEE = {
   await q.click('[data-wm-boites-onglet="2"]');
   await q.waitForTimeout(150);
   const vu = await q.evaluate(() => {
-    const cases = [...document.querySelectorAll(".wm-boites__case:not(.wm-boites__case--vide)")];
+    const cases = [
+      ...document.querySelectorAll(".wm-boites__case:not(.wm-boites__case--vide)"),
+    ];
     const grise = document.querySelector(".wm-boites__case--pension");
     const img = grise?.querySelector("img");
     return {
@@ -3252,13 +3299,27 @@ const PUBLIEE_ET_CHANGEE = {
         ?.textContent?.trim(),
       label: grise?.getAttribute("aria-label") ?? null,
       filtre: img ? getComputedStyle(img).filter : null,
+      etiquette: grise?.querySelector(".wm-boites__case-pension")?.textContent ?? null,
     };
   });
   dire(
     "UN POKÉMON EN PENSION SE VOIT DANS SA BOÎTE, GRISÉ, ET L'ONGLET COMPTE CE QU'ON VOIT",
     vu.dessines === 1 && vu.compte === "1" &&
-      /en pension/.test(vu.label ?? "") && /grayscale/.test(vu.filtre ?? ""),
+      /en pension/.test(vu.label ?? "") && /grayscale/.test(vu.filtre ?? "") &&
+      vu.etiquette === "Pension",
     JSON.stringify(vu),
+  );
+  await q.click(".wm-boites__case--pension");
+  await q.waitForTimeout(150);
+  const phrase = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-boites-detail] .wm-boites__dit")]
+      .map((p) => p.textContent).find((t) => /pension/.test(t ?? "")) ?? null
+  );
+  dire(
+    "SA FICHE DIT QU'IL GARDE SA CASE DANS SA BOÎTE, pas « dans l'équipe »",
+    phrase ===
+      "Il est en pension : il garde sa case dans la boîte 2 jusqu'à ce que tu le récupères.",
+    String(phrase),
   );
   await q.close();
 }

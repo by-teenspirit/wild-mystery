@@ -79,8 +79,15 @@ import {
   remplissageDesBoites,
   sacRange,
 } from "../../navigateur/carnet.ts";
-import { type MesOeufs, type Noms, pourquoiPasEncore } from "../../navigateur/oeufs.ts";
-import { carteDOeuf } from "./carte-d-oeuf.ts";
+import {
+  type MesOeufs,
+  type Noms,
+  pourquoiPasEncore,
+  provenanceDeLOeuf,
+  titreDeLOeuf,
+  trouveLe,
+} from "../../navigateur/oeufs.ts";
+import { dessinDOeuf } from "./carte-d-oeuf.ts";
 import {
   aChange,
   demandeDeRenommage,
@@ -1506,28 +1513,14 @@ export type Renommeur = (
  *  réponse de `trier_les_boites`, ou `null` si l'appel a échoué. */
 export type Trieur = (ordre: OrdreDeTri, boite: number | null) => Promise<unknown | null>;
 
-/** Les œufs du joueur, sous l'équipe. Le bloc reste caché quand il
- *  n'y en a aucun. */
-export function poserLesOeufs(doc: Document, mes: MesOeufs, noms: Noms): void {
-  const bloc = doc.querySelector<HTMLElement>("[data-wm-boites-oeufs]");
-  const liste = doc.querySelector("[data-wm-boites-oeufs-liste]");
-  if (bloc === null || liste === null) return;
-  bloc.hidden = mes.oeufs.length === 0;
-  const compte = doc.querySelector("[data-wm-boites-oeufs-compte]");
-  if (compte !== null) compte.textContent = String(mes.oeufs.length);
-  const dit = doc.querySelector("[data-wm-boites-oeufs-dit]");
-  if (dit instanceof HTMLElement) {
-    const premier = mes.oeufs.find((o) => o.origine !== "mystere");
-    const attente = premier === undefined ? null : pourquoiPasEncore(premier, mes);
-    dit.textContent = attente ?? "";
-    dit.hidden = attente === null;
-  }
-  liste.replaceChildren(...mes.oeufs.map((o) => {
-    const li = el(doc, "li");
-    li.append(carteDOeuf(doc, o, noms));
-    return li;
-  }));
-}
+/** Ce que « Mes boîtes » laisse faire une fois posé : recevoir les
+ *  œufs, qui sont lus à part. */
+export type BoitesPosees = {
+  readonly poserLesOeufs: (mes: MesOeufs, noms: Noms) => void;
+};
+
+/** La boîte des œufs, qu'aucune boîte de la base ne numérote. */
+const BOITE_DES_OEUFS = 0;
 
 export function poserMesBoites(
   doc: Document,
@@ -1537,14 +1530,20 @@ export function poserMesBoites(
   attaques?: ActionsDAttaque,
   renommer?: Renommeur,
   trier?: Trieur,
-): void {
+): BoitesPosees {
   const equipe = doc.querySelector("[data-wm-boites-equipe]");
   const grille = doc.querySelector("[data-wm-boites-grille]");
   const detail = doc.querySelector("[data-wm-boites-detail]");
-  if (equipe === null || grille === null || detail === null) return;
+  if (equipe === null || grille === null || detail === null) {
+    return { poserLesOeufs: () => {} };
+  }
 
   let boiteOuverte = 1;
   let choisi: string | null = null;
+  //  LA BOÎTE DES ŒUFS (22 décembre) porte le numéro 0, qu'aucune boîte
+  //  de la base ne porte. Ses œufs arrivent après le carnet.
+  let oeufs: { readonly mes: MesOeufs; readonly noms: Noms } | null = null;
+  let oeufChoisi: string | null = null;
   let critere: CritereDeRecherche = RECHERCHE_VIDE;
   const typesParEspece = new Map(decor.pokedex.map((e) => [e.id, e.types]));
 
@@ -1737,12 +1736,24 @@ export function poserMesBoites(
         .sort((a, b) => a.boite - b.boite || (a.place ?? 0) - (b.place ?? 0))
       : [];
     const titre = doc.querySelector("[data-wm-boites-titre]");
-    if (titre !== null) titre.textContent = cherche ? "Recherche" : `Boîte ${boiteOuverte}`;
+    const dansLesOeufs = !cherche && boiteOuverte === BOITE_DES_OEUFS;
+    if (titre !== null) {
+      titre.textContent = cherche
+        ? "Recherche"
+        : dansLesOeufs
+        ? "Œufs"
+        : `Boîte ${boiteOuverte}`;
+    }
+    const outils = doc.querySelector<HTMLElement>("[data-wm-boites-outils]");
+    if (outils !== null) outils.hidden = dansLesOeufs;
     const remplie = doc.querySelector("[data-wm-boites-remplie]");
     if (remplie !== null) {
       const ici = remplissage.find((b) => b.numero === boiteOuverte);
+      const n = oeufs?.mes.oeufs.length ?? 0;
       remplie.textContent = cherche
         ? `${trouves.length} résultat${trouves.length > 1 ? "s" : ""}`
+        : dansLesOeufs
+        ? `${n} œuf${n > 1 ? "s" : ""}`
         : ici === undefined
         ? ""
         : `${ici.pris} / ${ici.places}`;
@@ -1752,6 +1763,7 @@ export function poserMesBoites(
       //  LE TOTAL SUIT LE NOMBRE DE BOÎTES. Il disait « sur 90 places »
       //  en dur — trois fois trente — et il en annonçait trois alors
       //  que la base en donne quinze depuis la 0119.
+      (ditBoite as HTMLElement).hidden = dansLesOeufs;
       ditBoite.textContent = tous === 0
         ? "Tes boîtes sont vides."
         : `${tous} Pokémon rangé${tous > 1 ? "s" : ""} sur ` +
@@ -1846,6 +1858,22 @@ export function poserMesBoites(
         });
         porteOnglets.append(b);
       }
+      const n = oeufs?.mes.oeufs.length ?? 0;
+      if (n > 0) {
+        const b = el(doc, "button", "wm-boites__boite wm-boites__boite--oeufs");
+        b.type = "button";
+        b.setAttribute("data-wm-boites-onglet", "oeufs");
+        b.setAttribute("aria-pressed", dansLesOeufs ? "true" : "false");
+        b.setAttribute("aria-label", `Œufs, ${n}`);
+        b.append(dessinDOeuf(doc), el(doc, "span", "wm-boites__boite-compte", String(n)));
+        b.addEventListener("click", () => {
+          boiteOuverte = BOITE_DES_OEUFS;
+          choisi = null;
+          viderLaRecherche();
+          peindre();
+        });
+        porteOnglets.append(b);
+      }
     } else {
       for (const b of doc.querySelectorAll("[data-wm-boites-onglet]")) {
         b.setAttribute(
@@ -1896,6 +1924,33 @@ export function poserMesBoites(
       peindreLeDetail();
       return;
     }
+    if (dansLesOeufs && oeufs !== null) {
+      const lesOeufs = oeufs.mes.oeufs;
+      for (let place = 1; place <= Math.max(CASES_PAR_BOITE, lesOeufs.length); place++) {
+        const o = lesOeufs[place - 1];
+        const li = el(doc, "li");
+        const bouton = el(doc, "button", "wm-boites__case");
+        bouton.type = "button";
+        if (o === undefined) {
+          bouton.classList.add("wm-boites__case--vide");
+          bouton.disabled = true;
+          bouton.setAttribute("aria-label", `Case ${place}, libre`);
+        } else {
+          bouton.classList.add("wm-boites__case--oeuf", `wm-oeuf--${o.origine}`);
+          bouton.setAttribute("aria-current", o.id === oeufChoisi ? "true" : "false");
+          bouton.setAttribute("aria-label", titreDeLOeuf(o));
+          bouton.append(dessinDOeuf(doc));
+          bouton.addEventListener("click", () => {
+            oeufChoisi = o.id;
+            peindre();
+          });
+        }
+        li.append(bouton);
+        grille.append(li);
+      }
+      peindreLeDetail();
+      return;
+    }
     for (let place = 1; place <= CASES_PAR_BOITE; place++) {
       const p = dedans.find((x) => x.place === place);
       const li = el(doc, "li");
@@ -1935,9 +1990,11 @@ export function poserMesBoites(
           peindre();
         });
         aSaisir(bouton, p.id, !p.enPension);
-        //  SA CASE L'ATTEND (0138) : on ne dépose rien dessus.
+        //  SA CASE L'ATTEND (0138) : on ne dépose rien dessus. ET ON LE
+        //  DIT EN TOUTES LETTRES : grisé seul, il avait l'air endormi.
         if (p.enPension) {
           bouton.classList.add("wm-boites__case--pension");
+          bouton.append(el(doc, "span", "wm-boites__case-pension", "Pension"));
         } else {
           aRecevoir(bouton, () => ({
             emplacement: "boite",
@@ -2425,9 +2482,63 @@ export function poserMesBoites(
     ];
   };
 
+  /** La fiche d'un œuf : d'où il vient, quand il a été trouvé, et
+   *  quand il pourra éclore. */
+  const peindreLOeuf = () => {
+    const o = oeufs?.mes.oeufs.find((x) => x.id === oeufChoisi);
+    detail.toggleAttribute("data-wm-ouvert", o !== undefined);
+    if (o === undefined || oeufs === null) {
+      detail.append(el(doc, "p", "wm-boites__dit", "Choisis un œuf."));
+      return;
+    }
+    const fermer = el(doc, "button", "wm-boites__fermer", "Fermer");
+    fermer.type = "button";
+    fermer.addEventListener("click", () => {
+      oeufChoisi = null;
+      peindre();
+    });
+    detail.append(fermer);
+    const tete = el(doc, "div", `wm-boites__tete wm-oeuf--${o.origine}`);
+    const grand = el(doc, "span", "wm-boites__oeuf-grand");
+    grand.append(dessinDOeuf(doc));
+    const texte = el(doc, "div", "wm-boites__tete-texte");
+    texte.append(el(doc, "p", "wm-boites__detail-nom", titreDeLOeuf(o)));
+    tete.append(grand, texte);
+    detail.append(tete);
+    const faits = el(doc, "dl", "wm-boites__faits");
+    const fait = (mot: string, valeur: string) => {
+      const ligne = el(doc, "div");
+      ligne.append(el(doc, "dt", undefined, mot), el(doc, "dd", undefined, valeur));
+      faits.append(ligne);
+    };
+    const d = provenanceDeLOeuf(o, oeufs.noms);
+    if (d !== null) {
+      fait(o.origine === "sauvage" ? "Zone" : "Parent", d.replace(/^Mère : /, ""));
+    }
+    const quand = trouveLe(o);
+    if (quand !== null) fait("Trouvé le", quand.replace(/^Trouvé le /, ""));
+    detail.append(faits);
+    detail.append(el(
+      doc,
+      "p",
+      "wm-boites__dit",
+      pourquoiPasEncore(o, oeufs.mes) ??
+        "Il peut éclore : demande-le depuis le sujet de la pension.",
+    ));
+    const ligne = el(doc, "p", "wm-boites__oeuf-lien");
+    const lien = el(doc, "a", "wm-carnet__ailleurs", "La pension →");
+    lien.href = "/f18-station-service";
+    ligne.append(lien);
+    detail.append(ligne);
+  };
+
   const peindreLeDetail = () => {
     detail.textContent = "";
     const p = c.pokemon.find((x) => x.id === choisi);
+    if (p === undefined && boiteOuverte === BOITE_DES_OEUFS && oeufs !== null) {
+      peindreLOeuf();
+      return;
+    }
     //  AU TÉLÉPHONE, LA FICHE S'OUVRE PAR-DESSUS quand un Pokémon est
     //  choisi, et ce bouton la referme. Ailleurs, la feuille le cache.
     detail.toggleAttribute("data-wm-ouvert", p !== undefined);
@@ -2488,7 +2599,9 @@ export function poserMesBoites(
         doc,
         "p",
         "wm-boites__dit",
-        "Il est en pension : il garde sa place dans l'équipe jusqu'à ce que tu le récupères.",
+        p.emplacement === "equipe"
+          ? "Il est en pension : il garde sa place dans l'équipe jusqu'à ce que tu le récupères."
+          : `Il est en pension : il garde sa case dans la boîte ${p.boite} jusqu'à ce que tu le récupères.`,
       ));
       return;
     }
@@ -2782,4 +2895,11 @@ export function poserMesBoites(
   }
 
   peindre();
+  return {
+    poserLesOeufs: (mes, noms) => {
+      oeufs = { mes, noms };
+      if (mes.oeufs.length === 0 && boiteOuverte === BOITE_DES_OEUFS) boiteOuverte = 1;
+      peindre();
+    },
+  };
 }

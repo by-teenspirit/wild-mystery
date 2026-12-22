@@ -3063,39 +3063,53 @@
 
 /*  ── L'ÉQUIPE : SIX LIGNES ─────────────────────────────────────── */
 
-#modernbb .wm-boites__oeufs {
+#modernbb .wm-boites__boite--oeufs .wm-oeuf__dessin {
+  width: 14px;
+  height: 17px;
+}
+
+#modernbb .wm-boites__case--oeuf .wm-oeuf__dessin {
+  width: 44%;
+  height: auto;
+}
+
+#modernbb .wm-boites__oeuf-lien {
   display: flex;
-  flex-direction: column;
-  margin-top: 18px;
+  margin: 12px 0 0;
 }
 
-#modernbb .wm-boites__oeufs[hidden] {
-  display: none;
-}
-
-#modernbb .wm-boites__oeufs-liste {
+#modernbb .wm-boites__oeuf-grand {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
 }
 
-#modernbb .wm-boites__oeufs-lien {
-  align-self: flex-start;
-  margin-top: 10px;
+#modernbb .wm-boites__oeuf-grand .wm-oeuf__dessin {
+  width: 44px;
+  height: 53px;
 }
 
-#modernbb .wm-boites__oeufs .wm-carnet__bloc-dit {
-  margin: 4px 0 0;
+#modernbb .wm-boites__case--pension {
+  position: relative;
 }
 
-#modernbb .wm-boites__oeufs-liste > li {
-  padding: 8px 10px;
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
+#modernbb .wm-boites__case-pension {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+  font-size: 9px;
+  font-weight: var(--wm-graisse-demi, 600);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 #modernbb .wm-boites__equipe {

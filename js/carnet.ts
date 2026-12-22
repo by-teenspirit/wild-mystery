@@ -56,7 +56,6 @@ import {
   poserLaBarre,
   poserLeCompteDesRp,
   poserLesNouvelles,
-  poserLesOeufs,
   poserLesOnglets,
   poserLEtat,
   poserMesBoites,
@@ -1042,7 +1041,7 @@ async function ouvrirLeCarnet(): Promise<void> {
     //  n'a de droit d'écriture ni sur `position` ni sur `boite_no`
     //  (0008, 0035). Ce qui est grisé dans l'écran est une politesse,
     //  ce qui refuse est dans la base.
-    poserMesBoites(
+    const boites = poserMesBoites(
       document,
       carnet,
       decor,
@@ -1126,7 +1125,7 @@ async function ouvrirLeCarnet(): Promise<void> {
       const zones = mes.oeufs.some((o) => o.origine === "sauvage")
         ? nomsDeZones(await lire("zones.json"))
         : new Map<number, string>();
-      poserLesOeufs(document, mes, {
+      boites.poserLesOeufs(mes, {
         zone: (id) => zones.get(id) ?? null,
         espece: (id) => decor.especes.get(id) ?? null,
       });
