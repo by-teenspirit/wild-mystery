@@ -104,6 +104,48 @@ Deno.test("UNE REPRISE DIT LES JOURS, LES NIVEAUX ET LA SOMME", () => {
   assertStringIncludes(m, "dans ta boîte");
 });
 
+Deno.test("UNE REPRISE QUI RETROUVE SA CASE EN ÉQUIPE LE DIT", () => {
+  const m = redigerLaPension(ligne("rendu", {
+    ...CHEZ_AULNE,
+    niveau: 14,
+    jours: 25,
+    niveaux: 2,
+    paye: 500,
+    ou: "equipe",
+    place: 3,
+  }));
+  assertStringIncludes(m, "Il a retrouvé sa place dans ton équipe.");
+  assertEquals(m.includes("remets-le"), false);
+});
+
+Deno.test("UNE REPRISE QUI RETROUVE SA CASE EN BOÎTE NOMME LA BOÎTE", () => {
+  const m = redigerLaPension(ligne("rendu", {
+    ...CHEZ_AULNE,
+    niveau: 14,
+    jours: 25,
+    niveaux: 2,
+    paye: 500,
+    ou: "boite",
+    place: 7,
+    boite: 4,
+  }));
+  assertStringIncludes(m, "Il a retrouvé sa place dans ta boîte 4.");
+});
+
+Deno.test("UNE REPRISE SANS PLACE GARDE LA PHRASE DU CARNET", () => {
+  const m = redigerLaPension(ligne("rendu", {
+    ...CHEZ_AULNE,
+    niveau: 14,
+    jours: 25,
+    niveaux: 2,
+    paye: 500,
+    ou: "boite",
+    place: null,
+    boite: 2,
+  }));
+  assertStringIncludes(m, "remets-le dans ton équipe depuis ton carnet de bord.");
+});
+
 Deno.test("ZÉRO NIVEAU, ZÉRO POKÉDOLLAR — ET ON DIT POURQUOI", () => {
   //  La règle de la 0065. Sans la phrase, un joueur qui reprend au
   //  bout de trois jours croit à une erreur de caisse.

@@ -104,6 +104,7 @@ alter table oeuf enable row level security;
 --  Pas « les œufs sont publics », contrairement aux pensionnaires : un
 --  œuf non éclos est une surprise à venir, et la liste de ceux d'un
 --  autre joueur n'a aucune raison d'être lisible.
+drop policy if exists "mes œufs sont à moi" on oeuf;
 create policy "mes œufs sont à moi" on oeuf
   for select using (joueur_id = joueur_courant());
 

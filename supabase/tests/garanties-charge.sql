@@ -30,6 +30,8 @@
 --     stable à l'octet près entre 50 et 450. Un carnet plein fait donc
 --     130 Ko — c'est ce qu'un joueur télécharge en ouvrant son sac sur
 --     son téléphone, et le jour où ce chiffre double, il faut le savoir.
+--     22 décembre : 358 octets, avec `enAttente`, `ctPossibles` et
+--     `origine` en plus. Limite portée de 350 à 400.
 --
 --  PLAGE 9500-9519. La voisine : 9460-9479 pour RLS.
 -- ════════════════════════════════════════════════════════════════════
@@ -99,8 +101,8 @@ select cmp_ok(
 
 select cmp_ok(
   (select octets / 450 from mesure where combien = 450),
-  '<', 350,
-  'UN POKÉMON PÈSE MOINS DE 350 OCTETS DANS LE CARNET'
+  '<', 400,
+  'UN POKÉMON PÈSE MOINS DE 400 OCTETS DANS LE CARNET'
 );
 
 select cmp_ok(

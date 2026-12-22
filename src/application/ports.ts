@@ -1862,6 +1862,8 @@ export type PensionEnAttente = {
      *  reste ». Elle ne l'a pas choisi, donc on le lui dit. */
     readonly ou?: "equipe" | "boite" | null;
     readonly place?: number | null;
+    /** La boîte où une reprise l'a remis, quand `ou` vaut « boite » (0137). */
+    readonly boite?: number | null;
     /** Son sexe, pour le pronom. « Quand on n'a pas le pronom, sinon on
      *  dit iel » — 16 décembre. */
     readonly sexe?: string | null;

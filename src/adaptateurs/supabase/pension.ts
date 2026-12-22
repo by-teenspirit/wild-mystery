@@ -122,6 +122,13 @@ export function pensionDepuis(brut: unknown): PensionEnAttente {
       niveaux: nombreOuRien(c.niveaux),
       paye: nombreOuRien(c.paye),
       jours: nombreOuRien(c.jours),
+      especeId: nombreOuRien(c.especeId),
+      sexe: texteOuRien(c.sexe),
+      chromatique: ouiNonOuRien(c.chromatique),
+      nature: texteOuRien(c.nature),
+      ou: c.ou === "equipe" || c.ou === "boite" ? c.ou : null,
+      place: nombreOuRien(c.place),
+      boite: nombreOuRien(c.boite),
     },
   };
 }

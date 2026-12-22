@@ -295,10 +295,7 @@ export function redigerLaPension(
           }</p>`,
         );
       }
-      dedans.push(
-        '<p class="wm-combat__appel">Il est dans ta boîte ; remets-le dans ' +
-          "ton équipe depuis ton carnet de bord.</p>",
-      );
+      dedans.push(ouIlRevient(c));
       break;
     }
 
@@ -408,6 +405,19 @@ export function redigerLaPension(
 /** Les quatre gestes que ce fichier sait écrire. Si la base en rend un
  *  autre, l'adaptateur lève — mieux vaut un accusé qui reste en file
  *  qu'un message vide posté dans un sujet. */
+/** Où le Pokémon est revenu (0137) : sa case, s'il l'a retrouvée. Une
+ *  annonce d'avant la 0137 ne le dit pas, et garde la phrase d'avant. */
+function ouIlRevient(c: PensionEnAttente["charge"]): string {
+  if (c.ou === "equipe") {
+    return '<p class="wm-combat__appel">Il a retrouvé sa place dans ton équipe.</p>';
+  }
+  if (c.ou === "boite" && typeof c.place === "number" && typeof c.boite === "number") {
+    return `<p class="wm-combat__appel">Il a retrouvé sa place dans ta boîte ${c.boite}.</p>`;
+  }
+  return '<p class="wm-combat__appel">Il est dans ta boîte ; remets-le dans ' +
+    "ton équipe depuis ton carnet de bord.</p>";
+}
+
 export const GESTES = ["confie", "pris", "rendu", "ouverte"] as const;
 
 export type Geste = typeof GESTES[number];

@@ -98,6 +98,34 @@ Deno.test("UNE CHARGE VIDE PASSE, ET NE DEVIENT PAS DES ZÉROS", () => {
   assertEquals(sans.charge.tarif, null);
 });
 
+Deno.test("LA CHARGE GARDE OÙ IL EST REVENU, ET CE QU'UNE ÉCLOSION DIT", () => {
+  const lue = pensionDepuis({
+    ...COMPLET,
+    charge: {
+      ...COMPLET.charge,
+      ou: "boite",
+      place: 7,
+      boite: 4,
+      especeId: 25,
+      sexe: "f",
+      chromatique: true,
+      nature: "Hardi",
+    },
+  });
+  assertEquals(lue.charge.ou, "boite");
+  assertEquals(lue.charge.place, 7);
+  assertEquals(lue.charge.boite, 4);
+  assertEquals(lue.charge.especeId, 25);
+  assertEquals(lue.charge.sexe, "f");
+  assertEquals(lue.charge.chromatique, true);
+  assertEquals(lue.charge.nature, "Hardi");
+});
+
+Deno.test("UN « OÙ » INCONNU NE PASSE PAS", () => {
+  const lue = pensionDepuis({ ...COMPLET, charge: { ...COMPLET.charge, ou: "pension" } });
+  assertEquals(lue.charge.ou, null);
+});
+
 Deno.test("ZÉRO N'EST PAS « RIEN »", () => {
   //  LE PIÈGE DE LA REPRISE. « Zéro niveau, zéro pokédollar » est la
   //  règle de la 0065, et il faut que le message puisse l'écrire :

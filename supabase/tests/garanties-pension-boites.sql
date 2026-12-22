@@ -25,7 +25,7 @@
 --  se nettoie à la main, en bas.
 -- ════════════════════════════════════════════════════════════════════
 
-select plan(17);
+select plan(18);
 
 -- ── le décor ────────────────────────────────────────────────────────
 
@@ -169,6 +169,24 @@ select results_eq(
       where id = 'eeee0120-0000-0000-0000-00000000000a' $$,
   $$ values ('boite'::text, 4::smallint, 7::smallint) $$,
   'ET IL RETROUVE SA CASE : boîte 4, case 7'
+);
+
+--  ET L'ANNONCE DU MAÎTRE DU JEU PORTE LA BOÎTE ET LA CASE (0137).
+select pension_dire(jsonb_build_object(
+  'sujetId', 91028, 'messageId', 910005,
+  'joueurId', 'eeee0120-0000-0000-0000-000000000001',
+  'quoi', 'rendu',
+  'pensionId', (select id from pension
+                 where pokemon_id = 'eeee0120-0000-0000-0000-00000000000a')
+));
+
+select is(
+  (select charge - 'pokemon' - 'espece' - 'especeId' - 'niveau' - 'tarif'
+                 - 'joursParNiveau' - 'plafond' - 'publique' - 'gerant'
+                 - 'niveaux' - 'paye' - 'jours'
+     from pension_annonce where message_id = 910005),
+  '{"ou": "boite", "boite": 4, "place": 7}'::jsonb,
+  'l''annonce de reprise dit où il est revenu : boîte 4, case 7'
 );
 
 --  LE MESSAGE DOIT POUVOIR LE DIRE : « il a retrouvé sa place » n'est
