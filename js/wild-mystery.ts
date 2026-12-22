@@ -23,6 +23,8 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { Preferences } from "../src/navigateur/preferences.ts";
+import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
+import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { CoinOutils } from "../src/adaptateurs/navigateur/coin-outils.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
@@ -60,14 +62,23 @@ import {
   CIBLE_REPRENDRE,
   poserLaPlancheDeDepot,
   poserLaReprise,
+  poserLesOeufsALaPension,
   poserLeTableau,
   reprisesDuLecteur,
 } from "../src/adaptateurs/navigateur/module-pension.ts";
 import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
 import {
+  lireMesOeufs,
+  type MesOeufs,
+  nomDansLaDemande,
+  nomsDeZones,
+} from "../src/navigateur/oeufs.ts";
+import {
+  lireLEclosion,
   lireLeReprendre,
   lireLesConfies,
   lireMaPension,
+  messageDEclosion,
   messageDeReprendre,
   messageDesDepots,
   nomsDEspeces,
@@ -154,6 +165,7 @@ import { poserLeSwitcheroo } from "../src/adaptateurs/navigateur/module-switcher
 import {
   rangerLePreambuleDuForum,
   refaireLeFilDAriane,
+  replierLesRaccourcis,
 } from "../src/adaptateurs/navigateur/module-forum.ts";
 import {
   monterLeFilDAriane,
@@ -174,6 +186,11 @@ import {
   rendreLesSprites,
 } from "../src/adaptateurs/navigateur/module-combat.ts";
 import { poserLaPaginationDuBas } from "../src/adaptateurs/navigateur/module-pagination.ts";
+import {
+  aDesCampsAMarquer,
+  marquerLesCamps,
+} from "../src/adaptateurs/navigateur/dex-du-sujet.ts";
+import { dexDuJoueur } from "../src/adaptateurs/navigateur/dex-du-joueur.ts";
 import { type CarteDeCouverture, Sprites } from "../src/navigateur/sprites.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
@@ -239,6 +256,20 @@ const DEPOT = racineDuDepot(adresseDuScript(document));
 //  dès que ce script est analysé, donc avant que la barre n'existe.
 //  Elle se libère plus bas, rangée ou non.
 attendreLaToolbar(document);
+
+//  ── LES SPRITES NETS (22 décembre) ─────────────────────────────────
+//  Chaque sprite de la page s'affiche à une échelle nette : voir
+//  `module-sprites-nets.ts`.
+poserLesSpritesNets(document);
+
+//  ── LE STYLE DES SPRITES CHOISI PAR LE JOUEUR (22 décembre) ────────
+//  Ne charge rien tant qu'on garde le style du forum : voir
+//  `module-style-des-sprites.ts`.
+poserLeStyleDesSprites(
+  document,
+  new Preferences(new StockageLocal()),
+  racineDesDonnees(adresseDuScript(document)),
+);
 
 //  Le `<body>` existe dès que notre script s'exécute si le `<script>` est
 //  placé en fin de corps ; on se garde du cas contraire sans attendre
@@ -1187,7 +1218,8 @@ async function poserLaPension(): Promise<void> {
   if (surLaReponse) {
     const confies = lireLesConfies(location.hash);
     const repris = lireLeReprendre(location.hash);
-    if (confies.length === 0 && repris === null) return;
+    const eclore = lireLEclosion(location.hash);
+    if (confies.length === 0 && repris === null && eclore === null) return;
 
     /*  ── LE DÉPÔT RELIT `ma_pension`, LA REPRISE NON ────────────────
 
@@ -1234,6 +1266,12 @@ async function poserLaPension(): Promise<void> {
       if (dit === "") return;
       morceaux.push(dit);
     }
+    //  L'ÉCLOSION EN DERNIER, comme la relève la traite.
+    if (eclore !== null) {
+      const dit = await texteDeLEclosion(eclore);
+      if (dit === "") return;
+      morceaux.push(dit);
+    }
     if (morceaux.length === 0) return;
     //  LA REPRISE D'ABORD, comme la relève les traite : elle libère la
     //  place que le dépôt vient prendre.
@@ -1264,6 +1302,11 @@ async function poserLaPension(): Promise<void> {
     //  comme le récapitulatif du sujet.
     avecLeLaissez(config, "ma_pension", { sujetId: sujet }).catch(() => null),
   ]);
+  const oeufs = lireMesOeufs(
+    mien === null || mien === undefined
+      ? null
+      : await avecLeLaissez(config, "mes_oeufs", {}).catch(() => null),
+  );
 
   const ma = lireMaPension(mien);
   const rythme = {
@@ -1318,7 +1361,8 @@ async function poserLaPension(): Promise<void> {
   let noms = new Map<number, string>();
   if (
     RACINE !== null &&
-    (ma.aConfier.length > 0 || ma.sejours.length > 0 || unDepotAHabiller)
+    (ma.aConfier.length > 0 || ma.sejours.length > 0 || unDepotAHabiller ||
+      oeufs.oeufs.some((o) => o.origine === "elevage"))
   ) {
     const lu = await fetch(`${RACINE}especes.json`, { credentials: "omit" })
       .then((r) => (r.ok ? r.json() : null))
@@ -1334,6 +1378,13 @@ async function poserLaPension(): Promise<void> {
 
   poserLaPlancheDeDepot(document, ma, decor, nomDEspece, connecte);
   poserLaReprise(document, ma, connecte);
+  poserLesOeufsALaPension(
+    document,
+    oeufs,
+    await nomsPourLesOeufs(oeufs, nomDEspece),
+    decor,
+    connecte,
+  );
 
   //  APRÈS LA PLANCHE, et l'ordre ne compte pas : les deux écrivent
   //  dans des endroits différents du sujet. Posé là parce que c'est
@@ -1346,6 +1397,48 @@ async function poserLaPension(): Promise<void> {
   };
   dessinerLesDepots(dependances);
   dessinerLesReprises(dependances);
+}
+
+/** Les noms dont une carte d'œuf a besoin. `zones.json` n'est lu que
+ *  s'il y a un œuf sauvage à nommer. */
+async function nomsPourLesOeufs(
+  mes: MesOeufs,
+  nomDEspece: (especeId: number) => string | null,
+): Promise<{ zone: (id: number) => string | null; espece: (id: number) => string | null }> {
+  const zones = RACINE !== null && mes.oeufs.some((o) => o.origine === "sauvage")
+    ? nomsDeZones(
+      await fetch(`${RACINE}zones.json`, { credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    )
+    : new Map<number, string>();
+  return { zone: (id) => zones.get(id) ?? null, espece: nomDEspece };
+}
+
+/** Le message d'éclosion, relu dans `mes_oeufs` comme la reprise relit
+ *  `ma_pension` : le fragment ne porte que l'identifiant. */
+async function texteDeLEclosion(oeufId: string): Promise<string> {
+  const config = await configSupabase();
+  if (config === null) {
+    pourquoiRien("la configuration Supabase est introuvable");
+    return "";
+  }
+  const mes = lireMesOeufs(await avecLeLaissez(config, "mes_oeufs", {}).catch(() => null));
+  const oeuf = mes.oeufs.find((o) => o.id === oeufId);
+  if (oeuf === undefined) {
+    pourquoiRien(`l'œuf ${oeufId} n'est pas dans les tiens, ou il est déjà éclos`);
+    return "";
+  }
+  let especes = new Map<number, string>();
+  if (RACINE !== null && oeuf.origine === "elevage") {
+    especes = nomsDEspeces(
+      await fetch(`${RACINE}especes.json`, { credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    );
+  }
+  const noms = await nomsPourLesOeufs(mes, (id) => especes.get(id) ?? null);
+  return messageDEclosion(oeuf.id, nomDansLaDemande(oeuf, noms));
 }
 
 /** Dit pourquoi le message de dépôt n'a pas pu être écrit.
@@ -1670,6 +1763,14 @@ async function rendreLesSpritesDesCartes(): Promise<void> {
   });
 }
 
+/** La Poké Ball devant les Pokémon d'en face que le lecteur a déjà
+ *  croisés ou pris. Aucun appel sans carte de combat dans la page. */
+async function marquerLeDexDuSujet(): Promise<void> {
+  if (!aDesCampsAMarquer(document)) return;
+  const dex = await dexDuJoueur({ acces: await configSupabase() });
+  if (dex !== null) marquerLesCamps(document, dex);
+}
+
 async function poserLeJeuDuProfil(): Promise<void> {
   if (RACINE === null) return;
   //  PAS DE SECTION, PAS D'APPEL : ce module tourne sur toutes les
@@ -1922,6 +2023,7 @@ desQueLeCorpsEstLa(() => {
   //  passage. Il ne demande qu'un fichier et ne touche rien d'autre,
   //  donc il part tôt et sans rien attendre.
   rendreLesSpritesDesCartes().catch(() => {});
+  marquerLeDexDuSujet().catch(() => {});
   //  LA JAUGE DE PV EST SYNCHRONE ET NE DEMANDE RIEN AU RÉSEAU : elle
   //  lit le chiffre écrit dans la carte. Elle est donc à part du
   //  rendu des sprites, qui attend la carte de couverture — et elle
@@ -1961,6 +2063,9 @@ desQueLeCorpsEstLa(() => {
   //  ET LE FIL D'ARIANE PERD SES « :: ». Ce sont des nœuds de texte
   //  servis par `{NAV_CAT_DESC}` : aucune feuille ne les atteint.
   refaireLeFilDAriane(document);
+  //  LES QUATRE RACCOURCIS PASSENT DERRIÈRE UN BOUTON « Raccourcis »,
+  //  piste C du 22 décembre.
+  replierLesRaccourcis(document);
   //  LES DEUX NOMBRES DES BANDES DE CATÉGORIE, tout de suite et sans
   //  réseau : ils se lisent dans la page. Rien n'en dépend — sans eux
   //  la bande garde son titre entre ses filets.

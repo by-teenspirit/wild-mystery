@@ -46,7 +46,10 @@ import {
   type RythmeDePension,
   tableauDesPensionnaires,
 } from "../../navigateur/pension.ts";
+import { type MesOeufs, type Noms, pourquoiPasEncore } from "../../navigateur/oeufs.ts";
+import { carteDOeuf } from "./carte-d-oeuf.ts";
 import {
+  fragmentDEclore,
   fragmentDeLaDemande,
   fragmentDeReprendre,
   fragmentDesConfies,
@@ -810,4 +813,41 @@ export function poserLaReprise(
       ? "Ton Pokémon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise."
       : `Tes ${ma.sejours.length} Pokémon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`,
   ));
+}
+
+/** Les œufs du lecteur, sous la planche de dépôt, chacun avec son
+ *  bouton « Faire éclore » — ou la raison pour laquelle il n'en a pas.
+ *
+ *  « affiche les oeufs dans mes boîtes + dans la pension pour pouvoir
+ *  les faire éclore de là-bas » — 22 décembre 2026. */
+export function poserLesOeufsALaPension(
+  doc: Document,
+  mes: MesOeufs,
+  noms: Noms,
+  decor: DecorDeLaPlanche,
+  connecte: boolean,
+): void {
+  const cible = doc.querySelector<HTMLElement>(CIBLE_CONFIER);
+  if (cible === null || !connecte || mes.oeufs.length === 0) return;
+  const bloc = el(doc, "div", "wm-pension__oeufs");
+  bloc.append(el(doc, "p", "wm-pension__titre", "Tes œufs"));
+  const ul = el(doc, "ul", "wm-pension__oeufs-liste");
+  for (const o of mes.oeufs) {
+    const li = el(doc, "li", "");
+    li.append(carteDOeuf(doc, o, noms));
+    const pas = pourquoiPasEncore(o, mes);
+    if (pas === null) {
+      const lien = doc.createElement("a");
+      lien.className = "wm-pension__bouton";
+      lien.dataset.wmEclore = o.id;
+      lien.href = decor.adresseDeReponse + fragmentDEclore(o.id);
+      lien.textContent = "Faire éclore";
+      li.append(lien);
+    } else {
+      li.append(el(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
+    }
+    ul.append(li);
+  }
+  bloc.append(ul);
+  cible.append(bloc);
 }

@@ -1543,6 +1543,69 @@ console.log("── sans laissez-passer ──");
   );
 }
 
+/*  ── LES ŒUFS SOUS LA PLANCHE (22 décembre) ──────────────────────
+
+    « affiche les oeufs […] dans la pension pour pouvoir les faire
+    éclore de là-bas ». Un lien par œuf qui peut éclore, vers la page de
+    réponse avec son fragment ; la raison sinon.  */
+const MES_OEUFS = {
+  oeufs: [
+    { id: "cccccccc-0000-4000-8000-000000000001", origine: "sauvage", zoneId: 9, mereEspeceId: null, trouveLe: "2026-12-22T19:06:24Z" },
+    { id: "cccccccc-0000-4000-8000-000000000002", origine: "elevage", zoneId: null, mereEspeceId: 25, trouveLe: "2026-12-20T10:00:00Z" },
+    { id: "cccccccc-0000-4000-8000-000000000003", origine: "mystere", zoneId: null, mereEspeceId: null, trouveLe: "2026-12-21T10:00:00Z" },
+  ],
+  peutEclore: true,
+  joursAvantLaProchaine: 0,
+};
+
+console.log("");
+console.log("── les œufs ──");
+async function oeufsVus(mes, connecte) {
+  await p.evaluate((ma) => globalThis.wmPoserLaPlancheDePension(ma, true), MA_PENSION);
+  await p.evaluate(([m, c]) => globalThis.wmPoserLesOeufsALaPension(m, c), [mes, connecte]);
+  await p.waitForTimeout(100);
+  return await p.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-pension-confier] .wm-pension__oeufs");
+    return {
+      titre: bloc?.querySelector(".wm-pension__titre")?.textContent ?? null,
+      lignes: [...(bloc?.querySelectorAll(".wm-pension__oeufs-liste > li") ?? [])].map((li) => ({
+        titre: li.querySelector(".wm-oeuf__titre")?.textContent,
+        lien: li.querySelector("a.wm-pension__bouton")?.getAttribute("href") ?? null,
+        reprise: li.querySelector("a[data-wm-pension]") !== null,
+        pas: li.querySelector(".wm-pension__sous--bloque")?.textContent ?? null,
+      })),
+    };
+  });
+}
+{
+  const vu = await oeufsVus(MES_OEUFS, true);
+  dire(
+    "LES ŒUFS SONT SOUS LA PLANCHE, ET CHACUN QUI PEUT ÉCLORE A SON LIEN",
+    vu.titre === "Tes œufs" && vu.lignes.length === 3 &&
+      vu.lignes[0].lien === "/post?t=1028&mode=reply#wm-eclore=cccccccc-0000-4000-8000-000000000001" &&
+      vu.lignes[1].lien === "/post?t=1028&mode=reply#wm-eclore=cccccccc-0000-4000-8000-000000000002" &&
+      vu.lignes.every((l) => !l.reprise),
+    JSON.stringify(vu),
+  );
+  dire(
+    "L'ŒUF MYSTÈRE N'A PAS DE LIEN, IL DIT POURQUOI",
+    vu.lignes[2].lien === null && /mystère/.test(vu.lignes[2].pas ?? ""),
+    JSON.stringify(vu.lignes[2]),
+  );
+}
+{
+  const vu = await oeufsVus({ ...MES_OEUFS, peutEclore: false, joursAvantLaProchaine: 3 }, true);
+  dire(
+    "UN PAR SEMAINE : AUCUN LIEN, ET LE DÉLAI SE DIT",
+    vu.lignes.every((l) => l.lien === null) && vu.lignes[0].pas === "Prochaine éclosion dans 3 jours.",
+    JSON.stringify(vu.lignes),
+  );
+}
+{
+  const vu = await oeufsVus(MES_OEUFS, false);
+  dire("un visiteur déconnecté ne voit aucun œuf", vu.titre === null, JSON.stringify(vu));
+}
+
 if (Deno.args.includes("--photo")) {
   await p.evaluate((ma) => globalThis.wmPoserLaPlancheDePension(ma, true), MA_PENSION);
   await p.waitForTimeout(150);

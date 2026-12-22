@@ -10,6 +10,7 @@
 //  Elle n'est jamais servie au forum : `overall_header` ne charge que
 //  `wild-mystery.js`.
 // ════════════════════════════════════════════════════════════════════
+import { lireMesOeufs } from "../src/navigateur/oeufs.ts";
 import {
   poserLaSuivante,
   poserLeSommaire,
@@ -54,7 +55,7 @@ import { lireLesFossiles } from "../src/navigateur/fossiles.ts";
 import {
   poserLaPlancheDeDepot,
   poserLaReprise,
-  poserLesOeufs,
+  poserLesOeufsALaPension,
   poserLeTableau,
   reprisesDuLecteur,
 } from "../src/adaptateurs/navigateur/module-pension.ts";
@@ -220,36 +221,34 @@ g.wmPoserLaPlancheDePension = (brut: any, connecte: boolean): void => {
   poserLaReprise(document, ma, connecte);
 };
 
+/*  LES ŒUFS SOUS LA PLANCHE (22 décembre), avec la réponse brute de
+    `mes_oeufs`, comme la planche reçoit celle de `ma_pension`. */
+// deno-lint-ignore no-explicit-any
+g.wmPoserLesOeufsALaPension = (brut: any, connecte: boolean): void => {
+  const decor = {
+    spriteDEspece: (id: number) => `/sprites/${id}.png`,
+    adresseDeReponse: "/post?t=1028&mode=reply",
+  };
+  const especes: Record<number, string> = { 25: "Pikachu" };
+  const zones: Record<number, string> = { 9: "Forêt Marécageuse" };
+  poserLesOeufsALaPension(
+    document,
+    lireMesOeufs(brut),
+    {
+      zone: (id) => zones[id] ?? null,
+      espece: (id) => especes[id] ?? null,
+    },
+    decor,
+    connecte,
+  );
+};
+
 /*  L'ENCART D'UN MESSAGE DE DÉPÔT (18 décembre).
 
     `masquerLesMarqueurs` D'ABORD, comme dans la vraie page : le module
     attend un `<span class="wm-marqueur" hidden>` et pas un nœud de
     texte. Un harnais qui lui donnerait le marqueur en clair mesurerait
     un chemin que personne n'emprunte. */
-g.wmPoserLesOeufs = (img: string, jours = 0): void => {
-  //  DEUX ŒUFS ET DEUX ÉTATS : un prêt, un en attente. Un décor qui ne
-  //  montre qu'un seul cas ne dirait pas si l'autre tient.
-  poserLesOeufs(
-    document,
-    [
-      { id: "a1", origine: "sauvage", zoneId: 32, mereEspeceId: null },
-      { id: "a2", origine: "elevage", zoneId: null, mereEspeceId: 3 },
-      { id: "a3", origine: "mystere", zoneId: null, mereEspeceId: null },
-    ],
-    jours,
-    {
-      adresseDeReponse: "/post?t=1028&mode=reply",
-      spriteDOeuf: img,
-      //  La liste des œufs ne s'en sert pas, mais le décor est partagé
-      //  avec la planche : on le fournit entier plutôt que d'élargir le
-      //  type pour un seul appel.
-      spriteDEspece: () => null,
-    },
-    (zoneId) => (zoneId === 32 ? "la Plage de Grain de Sel" : null),
-    true,
-  );
-};
-
 g.wmDessinerLesDepots = (): number => dessinerLesDepots(dependancesDePension());
 
 /*  L'ENCART D'UN MESSAGE DE REPRISE : mêmes dépendances, même dessin,

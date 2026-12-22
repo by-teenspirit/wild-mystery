@@ -79,6 +79,8 @@ import {
   remplissageDesBoites,
   sacRange,
 } from "../../navigateur/carnet.ts";
+import { type MesOeufs, type Noms, pourquoiPasEncore } from "../../navigateur/oeufs.ts";
+import { carteDOeuf } from "./carte-d-oeuf.ts";
 import {
   aChange,
   demandeDeRenommage,
@@ -1503,6 +1505,29 @@ export type Renommeur = (
 /** Ce que l'onglet demande au serveur pour trier (0134). Rend la
  *  réponse de `trier_les_boites`, ou `null` si l'appel a échoué. */
 export type Trieur = (ordre: OrdreDeTri, boite: number | null) => Promise<unknown | null>;
+
+/** Les œufs du joueur, sous l'équipe. Le bloc reste caché quand il
+ *  n'y en a aucun. */
+export function poserLesOeufs(doc: Document, mes: MesOeufs, noms: Noms): void {
+  const bloc = doc.querySelector<HTMLElement>("[data-wm-boites-oeufs]");
+  const liste = doc.querySelector("[data-wm-boites-oeufs-liste]");
+  if (bloc === null || liste === null) return;
+  bloc.hidden = mes.oeufs.length === 0;
+  const compte = doc.querySelector("[data-wm-boites-oeufs-compte]");
+  if (compte !== null) compte.textContent = String(mes.oeufs.length);
+  const dit = doc.querySelector("[data-wm-boites-oeufs-dit]");
+  if (dit instanceof HTMLElement) {
+    const premier = mes.oeufs.find((o) => o.origine !== "mystere");
+    const attente = premier === undefined ? null : pourquoiPasEncore(premier, mes);
+    dit.textContent = attente ?? "";
+    dit.hidden = attente === null;
+  }
+  liste.replaceChildren(...mes.oeufs.map((o) => {
+    const li = el(doc, "li");
+    li.append(carteDOeuf(doc, o, noms));
+    return li;
+  }));
+}
 
 export function poserMesBoites(
   doc: Document,

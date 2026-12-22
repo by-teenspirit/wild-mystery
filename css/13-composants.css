@@ -5914,3 +5914,67 @@
 #modernbb .wm-attente--passe {
   color: var(--wm-accent-terre, #8b4725);
 }
+
+/* ── un œuf (22 décembre) : la carte partagée par le carnet et la pension ── */
+
+#modernbb .wm-oeuf {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-oeuf__dessin {
+  flex: none;
+  width: 28px;
+  height: 34px;
+}
+
+#modernbb .wm-oeuf__coque {
+  fill: var(--wm-groupe-doux-fond, #d4edd4);
+  stroke: var(--wm-groupe-doux-texte, #1b741b);
+  stroke-width: 1.5;
+}
+
+#modernbb .wm-oeuf__tache {
+  fill: var(--wm-groupe-doux-texte, #1b741b);
+  opacity: 0.55;
+}
+
+#modernbb .wm-oeuf--elevage .wm-oeuf__coque {
+  fill: var(--wm-groupe-brave-fond, #edd4e0);
+  stroke: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-oeuf--elevage .wm-oeuf__tache {
+  fill: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-oeuf--mystere .wm-oeuf__coque {
+  fill: var(--wm-groupe-malin-fond, #e1d4ed);
+  stroke: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-oeuf--mystere .wm-oeuf__tache {
+  fill: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-oeuf__mots {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+#modernbb .wm-oeuf__titre {
+  color: var(--wm-encre, #2e2018);
+  font-size: 14px;
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.3;
+}
+
+#modernbb .wm-oeuf__sous {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12px;
+  line-height: 1.35;
+}

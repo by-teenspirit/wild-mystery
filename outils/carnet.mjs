@@ -462,6 +462,8 @@ async function monter(
     //  en mémoire pour qu'on puisse dire « après le champ rempli, la
     //  base a reçu ceci ».
     monEcriture = { mots: {}, rp: {}, objectifs: {} },
+    //  LA RÉPONSE DE `mes_oeufs` (22 décembre) ; rien par défaut.
+    oeufs = null,
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -706,6 +708,14 @@ async function monter(
 
     //  LE PLAN. Quatre états, pour que le tri et les teintes se
     //  mesurent : il ne sert à rien de rendre quatre lignes « à venir ».
+    if (u.pathname.endsWith("/rest/v1/rpc/mes_oeufs")) {
+      appels.push({ ou: "oeufs" });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(oeufs ?? { oeufs: [], peutEclore: true, joursAvantLaProchaine: 0 }),
+      });
+    }
+
     if (u.pathname.endsWith("/rest/v1/rpc/capacites_a_venir")) {
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: "aVenir", corps });
@@ -3167,6 +3177,60 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
+  //  ── LES ŒUFS, SOUS L'ÉQUIPE (22 décembre) ──────────────────────
+  //
+  //  « affiche les oeufs dans mes boîtes ». Un sauvage nommé par sa
+  //  zone, un d'élevage par sa mère, un mystère sans provenance — et la
+  //  semaine qui reste se dit.
+  const oeufs = {
+    oeufs: [
+      { id: "aaaaaaaa-0000-4000-8000-000000000001", origine: "sauvage", zoneId: 9, mereEspeceId: null, trouveLe: "2026-12-22T19:06:24Z" },
+      { id: "aaaaaaaa-0000-4000-8000-000000000002", origine: "elevage", zoneId: null, mereEspeceId: 25, trouveLe: "2026-12-20T10:00:00Z" },
+      { id: "aaaaaaaa-0000-4000-8000-000000000003", origine: "mystere", zoneId: null, mereEspeceId: null, trouveLe: "2026-12-21T10:00:00Z" },
+    ],
+    peutEclore: false,
+    joursAvantLaProchaine: 3,
+  };
+  const { q } = await monter({ oeufs });
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => {
+    const bloc = document.querySelector("[data-wm-boites-oeufs]");
+    return {
+      cache: bloc?.hidden ?? null,
+      compte: document.querySelector("[data-wm-boites-oeufs-compte]")?.textContent,
+      dit: document.querySelector("[data-wm-boites-oeufs-dit]")?.textContent,
+      cartes: [...document.querySelectorAll("[data-wm-boites-oeufs-liste] .wm-oeuf")].map((c) => ({
+        classe: c.className,
+        mots: [...c.querySelectorAll(".wm-oeuf__titre, .wm-oeuf__sous")].map((s) => s.textContent),
+        dessin: c.querySelector("svg.wm-oeuf__dessin") !== null,
+      })),
+    };
+  });
+  dire(
+    "LES ŒUFS SE VOIENT SOUS L'ÉQUIPE, nommés par leur zone ou leur mère, et la semaine se dit",
+    vu.cache === false && vu.compte === "3" && vu.dit === "Prochaine éclosion dans 3 jours." &&
+      vu.cartes.length === 3 && vu.cartes.every((c) => c.dessin) &&
+      vu.cartes[0].mots.join("|") === "Œuf sauvage|Forêt Marécageuse|Trouvé le 22 déc." &&
+      vu.cartes[1].mots[1] === "Mère : Pikachu" &&
+      vu.cartes[2].classe.includes("wm-oeuf--mystere") && vu.cartes[2].mots.length === 2,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  SANS ŒUF, PAS DE BLOC : un titre « Les œufs » sur une liste vide
+  //  ne dirait rien.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(300);
+  const cache = await q.evaluate(() => document.querySelector("[data-wm-boites-oeufs]")?.hidden);
+  dire("sans œuf, le bloc reste caché", cache === true, String(cache));
+  await q.close();
+}
+
+{
   //  ── EN PENSION, IL RESTE À SA CASE, GRISÉ (0138) ─────────────────
   //
   //  « je vois pas mes pokémons dans la boîte quand ils sont en pension
@@ -4140,7 +4204,10 @@ const { q: p, appels } = await monter();
     //
     //  LE CHIFFRE MONTE À CHAQUE LECTURE AJOUTÉE, et c'est voulu — ce
     //  qu'il tient, c'est qu'aucune ne reparte au second clic.
-    apresLePremierTour === avant + 16 && appels.length === apresLePremierTour &&
+    //
+    //  DIX-SEPT DEPUIS LE 22 DÉCEMBRE : « Mes boîtes » lit `mes_oeufs` à
+    //  sa première ouverture.
+    apresLePremierTour === avant + 17 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),

@@ -48,6 +48,7 @@
 //  ça, la page s'ouvre toute seule — sur tous ses personnages et sur
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
+import { lireMesOeufs, nomsDeZones } from "../src/navigateur/oeufs.ts";
 import {
   type ActionsDAttaque,
   type Decor,
@@ -55,6 +56,7 @@ import {
   poserLaBarre,
   poserLeCompteDesRp,
   poserLesNouvelles,
+  poserLesOeufs,
   poserLesOnglets,
   poserLEtat,
   poserMesBoites,
@@ -350,6 +352,9 @@ function brancherLaBarre(doc: Document): void {
 }
 
 brancherLaBarre(document);
+
+/** Lit les œufs, une seule fois ; posé quand le carnet est chargé. */
+let chargerLesOeufs: () => void = () => {};
 
 async function lire(nom: string): Promise<unknown> {
   if (RACINE === null) return null;
@@ -1105,6 +1110,27 @@ async function ouvrirLeCarnet(): Promise<void> {
         return await r.json().catch(() => null);
       },
     );
+    //  LES ŒUFS (22 décembre), une lecture à part : si elle échoue, le
+    //  bloc reste caché et le carnet n'a rien perdu. ELLE ATTEND QU'ON
+    //  OUVRE « MES BOÎTES » : le carnet s'ouvre toujours en un appel.
+    let oeufsDemandes = false;
+    chargerLesOeufs = () => {
+      if (oeufsDemandes) return;
+      oeufsDemandes = true;
+      void chargerLesOeufsMaintenant();
+    };
+    const chargerLesOeufsMaintenant = async () => {
+      const r = await appelerAvecLeJeton(config, laissez.jeton, "mes_oeufs").catch(() => null);
+      if (r === null || !r.ok) return;
+      const mes = lireMesOeufs(await r.json().catch(() => null));
+      const zones = mes.oeufs.some((o) => o.origine === "sauvage")
+        ? nomsDeZones(await lire("zones.json"))
+        : new Map<number, string>();
+      poserLesOeufs(document, mes, {
+        zone: (id) => zones.get(id) ?? null,
+        espece: (id) => decor.especes.get(id) ?? null,
+      });
+    };
     //  ÉCRIRE SE MONTE APRÈS LE DESSIN, et son échec ne doit pas
     //  emporter le carnet : un onglet qui ne se branche pas est un
     //  onglet vide, pas une page morte. Il le dit dans la console.
@@ -1198,7 +1224,10 @@ async function ouvrirLeCarnet(): Promise<void> {
     poserLEtat(document, "pret");
     //  LA BARRE SUIT L'ONGLET OUVERT, et elle ne pouvait pas le faire
     //  avant d'avoir le dresseur à écrire dedans.
-    poserLesOnglets(document, (actif) => poserLaBarre(document, carnet, actif, decor));
+    poserLesOnglets(document, (actif) => {
+      poserLaBarre(document, carnet, actif, decor);
+      if (actif === "mes-boites") chargerLesOeufs();
+    });
   } catch (e) {
     console.error("wm/carnet : la base a répondu, c'est le dessin qui a lâché —", e);
     poserLEtat(document, "dehors");

@@ -33,6 +33,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { Sexe } from "../domaine/depot-en-pension.ts";
+import { marqueurDEclosion } from "../domaine/oeuf.ts";
 
 /** Un Pokémon qu'on peut confier, tel que `ma_pension` le rend. */
 export type PokemonAConfier = {
@@ -292,6 +293,11 @@ export function fragmentDeReprendre(pensionId: string): string {
     l'intérieur d'une clé. Deux niveaux, deux séparateurs. */
 const ENTRE_CLES = "&";
 
+/*  LA TROISIÈME CLÉ, pour l'éclosion. Même forme que les deux autres,
+    donc `lire` et `fragmentDeLaDemande` n'ont rien appris de neuf : la
+    grammaire du 22 décembre au matin était faite pour ça. */
+const ECLORE = "wm-eclore=";
+
 function lire(hash: string, prefixe: string): string | null {
   for (const part of parts(hash)) {
     if (!part.startsWith(prefixe)) continue;
@@ -317,6 +323,14 @@ export function fragmentDeLaDemande(
   d: {
     readonly reprendre?: string | null;
     readonly confier?: readonly string[];
+    /** L'œuf à faire éclore (22 décembre 2026).
+     *
+     *  « je veux pouvoir reprendre ou déposer un pokémon dans le même
+     *  sujet, et même faire éclore un oeuf si je veux. »
+     *
+     *  UN SEUL, comme le marqueur : la règle des sept jours n'en
+     *  autorise qu'un par semaine. */
+    readonly eclore?: string | null;
   },
 ): string {
   const cles: string[] = [];
@@ -326,7 +340,20 @@ export function fragmentDeLaDemande(
   if (d.confier !== undefined && d.confier.length > 0) {
     cles.push(`${CONFIER}${d.confier.join(SEPARE)}`);
   }
+  if (d.eclore !== null && d.eclore !== undefined && d.eclore !== "") {
+    cles.push(`${ECLORE}${d.eclore}`);
+  }
   return cles.length === 0 ? "" : `#${cles.join(ENTRE_CLES)}`;
+}
+
+/** L'œuf qu'un fragment demande de faire éclore, ou `null`. */
+export function lireLEclosion(hash: string): string | null {
+  return lire(hash, ECLORE);
+}
+
+/** Le fragment d'une demande d'éclosion seule. */
+export function fragmentDEclore(oeufId: string): string {
+  return `#${ECLORE}${oeufId}`;
 }
 
 /** Les identifiants d'un fragment de dépôt, dans l'ordre.
@@ -559,6 +586,10 @@ export function messageDeLaDemande(
       readonly surnom?: string | null;
     } | null;
     readonly depots?: readonly PokemonADeposer[];
+    /** L'œuf à faire éclore, et comment l'appeler dans la phrase :
+     *  « mon œuf trouvé à la Plage de Grain de Sel », que la planche
+     *  compose, parce qu'un œuf n'a pas de nom. */
+    readonly eclore?: { readonly oeufId: string; readonly nom: string } | null;
   },
   nomDe: (p: PokemonADeposer) => string,
 ): string {
@@ -572,10 +603,23 @@ export function messageDeLaDemande(
   const depots = d.depots ?? [];
   if (depots.length > 0) morceaux.push(messageDesDepots(depots, nomDe));
 
+  /*  L'ÉCLOSION EN DERNIER, comme la relève la traite : elle pose un
+      Pokémon dans l'équipe ou la boîte, et un dépôt fait dans le même
+      message libère justement la place. Reprise → dépôt → éclosion est
+      l'ordre où chaque geste prépare le suivant. */
+  if (d.eclore !== null && d.eclore !== undefined) {
+    morceaux.push(messageDEclosion(d.eclore.oeufId, d.eclore.nom));
+  }
+
   //  UNE LIGNE VIDE ENTRE LES DEUX, parce que Forumactif sépare les
   //  lignes par des `<br>` et que deux demandes collées se liraient
   //  comme une seule phrase coupée.
   return morceaux.join("\n\n");
+}
+
+/** La demande d'éclosion seule : la phrase, puis le marqueur. */
+export function messageDEclosion(oeufId: string, nom: string): string {
+  return [`Je souhaite faire éclore ${nom}.`, "", marqueurDEclosion(oeufId)].join("\n");
 }
 
 /** Ce qu'il reste de places, toutes pensions confondues.

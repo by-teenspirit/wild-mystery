@@ -3063,6 +3063,41 @@
 
 /*  ── L'ÉQUIPE : SIX LIGNES ─────────────────────────────────────── */
 
+#modernbb .wm-boites__oeufs {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+}
+
+#modernbb .wm-boites__oeufs[hidden] {
+  display: none;
+}
+
+#modernbb .wm-boites__oeufs-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-boites__oeufs-lien {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+#modernbb .wm-boites__oeufs .wm-carnet__bloc-dit {
+  margin: 4px 0 0;
+}
+
+#modernbb .wm-boites__oeufs-liste > li {
+  padding: 8px 10px;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
 #modernbb .wm-boites__equipe {
   display: flex;
   flex-direction: column;
