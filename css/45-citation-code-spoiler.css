@@ -76,6 +76,23 @@
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
+/*  ── LE FILIGRANE DE MODERNBB S'EN VA (22 décembre) ──────────────
+
+    « y'a un truc en fond qui gène aussi ». Relevé sur t1001,
+    connecté : ModernBB dessine dans le `::before` de chaque bloc une
+    grande icône Ionicons (‹ › pour le code, un guillemet pour la
+    citation…), en absolu en haut à droite, noire à 10 %. Elle passait
+    derrière le bouton « Afficher » du spoiler et derrière « Catch it ».
+    L'étiquette dit déjà ce qu'est le bloc : l'icône n'a plus de rôle.
+
+    Le `::before` des `dt` (les étiquettes du code et du spoiler)
+    n'est pas visé : seul celui de la carte elle-même. */
+#modernbb .content blockquote::before,
+#modernbb .content dl.codebox::before {
+  display: none;
+  content: none;
+}
+
 /*  L'ÉTIQUETTE. Une pilule posée sur le filet du haut : `top: -11px`
     est la moitié de sa hauteur, elle est donc coupée en deux par le
     bord. Petites capitales espacées, le surtitre des annonces.

@@ -32296,6 +32296,12 @@ body.wm-liens-soulignes #modernbb a:not(.wm-suivante__bouton):not(.wm-panneau__l
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
+#modernbb .content blockquote::before,
+#modernbb .content dl.codebox::before {
+  display: none;
+  content: none;
+}
+
 #modernbb .content blockquote cite,
 #modernbb .content dl.codebox.hidecode > dt,
 #modernbb .content dl.codebox:not(.hidecode) > dt::before {

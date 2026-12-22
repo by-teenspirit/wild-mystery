@@ -61,7 +61,10 @@ const PAGE = (large) =>
 <style>/* LA RÈGLE DE MODERNBB, relevée sur t1001 le 22 décembre : c'est
 elle qui collait la dernière ligne au bord. Le banc la porte pour que
 la nôtre ait à la battre, comme en vrai. */
-code.hljs{margin:-6px 0 -18px!important}</style>
+code.hljs{margin:-6px 0 -18px!important}
+/* LE FILIGRANE DE MODERNBB, relevé le même jour : une icône Ionicons
+dans le ::before de chaque bloc, en haut à droite. */
+blockquote::before,dl.codebox::before{content:"\\f271";position:absolute;top:8px;right:12px;font-size:40px;color:rgba(0,0,0,.1)}</style>
 <style>html,body{margin:0}body{background:var(--wm-fond-page)}
 .enveloppe{max-width:${large}px;margin:0 auto;padding:16px}</style>
 </head><body id="modernbb"><div id="container"><div id="main-content">
@@ -220,6 +223,13 @@ console.log("\n── les étiquettes ──");
   //  « Ne mets pas automatiquement en italic en 'hide' » — 22 décembre.
   dire("le hide n'impose pas d'italique", lu.hideItalique === "normal", lu.hideItalique);
   dire("une citation sans auteur n'a pas d'étiquette", lu.sansAuteurCite);
+  //  « y'a un truc en fond qui gène aussi » — 22 décembre.
+  const filigranes = await p.evaluate(() =>
+    [...document.querySelectorAll(".content blockquote, .content dl.codebox")]
+      .map((e) => getComputedStyle(e, "::before").display)
+      .filter((d) => d !== "none").length
+  );
+  dire("LE FILIGRANE DE MODERNBB NE PASSE PLUS DERRIÈRE LES BLOCS", filigranes === 0, `${filigranes} restant(s)`);
 }
 
 // ── 4 · LE SPOILER SE PLIE ──────────────────────────────────────────
