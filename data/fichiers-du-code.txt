@@ -877,6 +877,7 @@ supabase/migrations/0148_les_comptes_sur_la_carte.sql
 supabase/migrations/0149_l_echange_miracle.sql
 supabase/migrations/0150_les_demandes_de_rp.sql
 supabase/migrations/0151_naitre_avec_ses_attaques.sql
+supabase/migrations/0152_l_annonce_nomme_le_nouveau_ne.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

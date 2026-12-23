@@ -1,6 +1,6 @@
 --  0151 : personne n'arrive sans attaque.
 begin;
-select plan(5);
+select plan(6);
 
 insert into joueur (id, forum_user_id, pseudo, groupe, courriel, lie_le)
 values ('dddd0151-0000-0000-0000-000000000001', 9511, 'Couveuse', 'hardi', 'c@exemple.fr', now());
@@ -22,6 +22,13 @@ select is(
   'UN POKÉMON ÉCLOS NAÎT AVEC SES ATTAQUES DE DÉPART');
 select cmp_ok(array_length(capacites_de_depart(191, 1::smallint), 1), '>=', 1,
   'et il y en a au moins une');
+
+--  0152 : le Maître du Jeu sait qui il annonce.
+select is(
+  (select (charge->>'pokemon') || ' ' || (charge->>'niveau') from pension_annonce
+    where message_id = 915101),
+  (select nom_fr || ' 1' from espece where id = 191),
+  'L''ANNONCE PORTE LE NOM ET LE NIVEAU DU NOUVEAU-NÉ');
 
 --  LES DEUX AUTRES PORTES : leur corps pose les attaques.
 select ok(prosrc like '%poser_les_capacites%', 'LA CAPTURE AUSSI')
