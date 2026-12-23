@@ -31317,6 +31317,31 @@ body.wm-focus-visible #modernbb :focus-visible {
   font-size: var(--wm-taille-etiquette, 10px);
 }
 
+#modernbb .wm-staff__clos {
+  margin-bottom: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-staff__clos-titre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-staff__clos-ligne[data-wm-etat="refuse"] .wm-staff__clos-etat,
+#modernbb .wm-staff__clos-ligne[data-wm-etat="abandonne"] .wm-staff__clos-etat {
+  color: var(--wm-danger-interdite, #a64430);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__clos-ligne[data-wm-etat="verrouille"] .wm-staff__clos-etat {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb button.wm-staff__ranger {
+  margin-left: auto;
+}
+
 
 #modernbb a.wm-signaler {
   display: inline-flex;

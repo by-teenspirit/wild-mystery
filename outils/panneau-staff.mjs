@@ -130,8 +130,14 @@ ${
  *  autrement à la relecture qu'au premier coup. */
 async function monter(
   nav,
-  { laissez = true, hote = true, reponses = {}, sujets = {} } = {},
+  { laissez = true, hote = true, reponses: donnees = {}, sujets = {} } = {},
 ) {
+  //  LA LISTE DES SUJETS CLOS SE CHARGE AU MONTAGE (0143). Par défaut
+  //  elle est vide, et ses appels vont dans `listes`, pas dans
+  //  `envois` : les contrôles des médailles comptent leurs appels, et
+  //  n'ont pas à savoir qu'une autre section du panneau lit la base.
+  const reponses = { sujets_clos_a_ranger: [], ...donnees };
+  const listes = [];
   const p = await nav.newPage({ viewport: { width: 1000, height: 1000 } });
   const erreurs = [];
   const envois = [];
@@ -143,12 +149,12 @@ async function monter(
     if (u.href.startsWith(BASE + "/rest/v1/rpc/")) {
       const fonction = u.pathname.split("/").pop();
       const corps = JSON.parse(r.request().postData() ?? "{}");
-      envois.push({
+      (fonction === "sujets_clos_a_ranger" ? listes : envois).push({
         fonction,
         p: corps.p ?? null,
         auth: r.request().headers()["authorization"] ?? null,
       });
-      const combien = envois.filter((e) => e.fonction === fonction).length;
+      const combien = [...envois, ...listes].filter((e) => e.fonction === fonction).length;
       let quoi = reponses[fonction];
       if (typeof quoi === "function") quoi = quoi(combien);
       if (quoi === undefined) return r.fulfill({ status: 404, body: "{}" });
@@ -243,7 +249,7 @@ async function monter(
   }
   await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
   await p.waitForTimeout(250);
-  return { p, erreurs, envois };
+  return { p, erreurs, envois, listes };
 }
 
 const chercher = async (p, saisi) => {
@@ -790,6 +796,120 @@ console.log("\n── la mise en page tient ──");
     );
     ok(`rien ne déborde à ${largeur}`, trop.length === 0, trop);
   }
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── les sujets clôturés à ranger (0143) ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const clos = (n) => [
+    {
+      sujetId: 1033,
+      titre: "test fouille new",
+      closLe: "2026-12-23T10:05:00+00:00",
+      mentionne: "Jake Dalziel",
+      bilanPoste: true,
+      verrouilleLe: "2026-12-23T10:10:00+00:00",
+      erreur: null,
+      essais: 0,
+    },
+    {
+      sujetId: 1034,
+      titre: "Un titre de RP qui est vraiment très long, bien plus long que la ligne",
+      closLe: "2026-12-23T11:00:00+00:00",
+      mentionne: "",
+      bilanPoste: true,
+      verrouilleLe: null,
+      erreur: "ModerationImpossible : pas de bouton « Verrouiller »",
+      essais: 10,
+    },
+  ].slice(n === 1 ? 0 : 1);
+  const { p, envois, listes, erreurs } = await monter(nav, {
+    reponses: {
+      sujets_clos_a_ranger: clos,
+      ranger_un_sujet: true,
+      medailles_a_decerner: vuDeBase(),
+    },
+  });
+  const vu = await p.evaluate(() => {
+    const lignes = [...document.querySelectorAll(".wm-staff__clos-ligne")];
+    return {
+      avantLaBarre: document.querySelector(".wm-staff__clos")?.nextElementSibling
+        ?.classList.contains("wm-staff__barre"),
+      lignes: lignes.map((l) => [
+        l.dataset.wmEtat,
+        l.querySelector("a")?.getAttribute("href"),
+        l.querySelector(".wm-staff__clos-etat")?.textContent,
+      ]),
+      date: lignes[0]?.querySelector(".wm-staff__date")?.textContent,
+    };
+  });
+  ok("la liste se charge seule, en tête du panneau", vu.avantLaBarre === true, vu);
+  ok(
+    "chaque sujet clos a son lien et son état",
+    JSON.stringify(vu.lignes) ===
+      JSON.stringify([
+        ["verrouille", "/t1033-", "verrouillé"],
+        ["abandonne", "/t1034-", "à verrouiller à la main — ModerationImpossible : pas de bouton « Verrouiller »"],
+      ]),
+    vu.lignes,
+  );
+  ok("la date est lisible", vu.date === "23/12/2026", vu.date);
+  const appel = listes[0];
+  ok("la liste part avec le jeton de la session", appel?.auth === "Bearer jeton-du-staff", appel);
+
+  for (const largeur of [740, 390]) {
+    await p.setViewportSize({ width: largeur, height: 1200 });
+    await p.waitForTimeout(80);
+    const trop = await p.evaluate(() =>
+      [...document.querySelectorAll(".wm-staff__clos, .wm-staff__clos *")]
+        .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+        .map((e) => e.className)
+    );
+    ok(`la liste ne déborde pas à ${largeur}`, trop.length === 0, trop);
+  }
+
+  await p.click('.wm-staff__clos-ligne[data-wm-sujet="1033"] .wm-staff__ranger');
+  await p.waitForTimeout(250);
+  const range = envois.find((e) => e.fonction === "ranger_un_sujet");
+  ok(
+    "« Rangé » n'envoie que le sujet : qui a rangé se lit dans la session",
+    JSON.stringify(range?.p) === JSON.stringify({ sujetId: 1033 }),
+    range,
+  );
+  const restent = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__clos-ligne")].map((l) => l.dataset.wmSujet)
+  );
+  ok("et la liste se relit : le sujet rangé s'en va", JSON.stringify(restent) === '["1034"]', restent);
+  ok("une seule relecture", listes.length === 2, listes.length);
+  ok("et aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav);
+  const mot = await p.evaluate(() => document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent);
+  ok("rien à ranger le dit", mot === "Rien à ranger.", mot);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, { reponses: { sujets_clos_a_ranger: { refus: "PAS_STAFF" } } });
+  const vu = await p.evaluate(() => ({
+    mot: document.querySelector(".wm-staff__clos .wm-staff__mot--refus")?.textContent ?? "",
+    barre: document.querySelectorAll(".wm-staff__barre").length,
+  }));
+  ok("un refus de la base se dit dans la section", vu.mot.includes("pas reconnu comme staff"), vu);
+  ok("sans emporter le reste du panneau", vu.barre === 1, vu);
+  await p.close();
+}
+
+{
+  const { p, envois, listes } = await monter(nav, { laissez: false });
+  const mot = await p.evaluate(() => document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent);
+  ok("sans session, la section demande d'ouvrir le carnet", (mot ?? "").includes("carnet"), mot);
+  ok("et n'appelle pas la base", envois.length + listes.length === 0, { envois, listes });
   await p.close();
 }
 

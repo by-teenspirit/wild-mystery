@@ -34,7 +34,14 @@
 //    deux bilans.
 // ════════════════════════════════════════════════════════════════════
 
-import type { PosteurSurForum } from "../../application/ports.ts";
+import type { ModerateurSurForum, PosteurSurForum } from "../../application/ports.ts";
+import { titreMarque } from "../../application/verrouiller-les-sujets.ts";
+import {
+  champsDeLEdition,
+  etatDuVerrou,
+  lireLeFormulaireDEdition,
+  ModerationImpossible,
+} from "./moderation.ts";
 import { ecrireUnMarqueur, marqueursDe } from "./marqueur.ts";
 import { messagePortantUnMarqueur } from "./lecture.ts";
 //  L'ÉCHAPPEMENT EST CELUI DES CARTES, pas un second écrit ici : une
@@ -415,7 +422,7 @@ export type Identifiants = {
   readonly motDePasse: string;
 };
 
-export class ForumactifEnPublication implements PosteurSurForum {
+export class ForumactifEnPublication implements PosteurSurForum, ModerateurSurForum {
   private readonly bocal = new Bocal();
 
   /**  L'instant du dernier envoi réussi, pour tenir l'anti-flood.
@@ -621,6 +628,99 @@ export class ForumactifEnPublication implements PosteurSurForum {
       throw new Error(`${chemin} : HTTP ${reponse.statut}`);
     }
     return reponse.corps;
+  }
+
+  /** Une page lue avec la session, en se reconnectant UNE fois si le
+   *  forum a resservi l'écran de connexion : sans ça, une session tombée
+   *  se lirait « pas de formulaire d'édition », et on chercherait du
+   *  mauvais côté. */
+  private async pageAvecSession(chemin: string): Promise<string> {
+    await this.assurerLaSession();
+    let reponse = await this.lirePage(chemin);
+    if (estLaPageDeConnexion(reponse.corps)) {
+      await this.seConnecter();
+      reponse = await this.lirePage(chemin);
+      if (estLaPageDeConnexion(reponse.corps)) {
+        throw new ConnexionRefusee("session perdue juste après la connexion");
+      }
+    }
+    if (reponse.statut >= 400) throw new Error(`${chemin} : HTTP ${reponse.statut}`);
+    return reponse.corps;
+  }
+
+  /**
+   * Pose la marque devant le titre du sujet, en modifiant LE MESSAGE DU
+   * BILAN — voir `moderation.ts` pour le pourquoi.
+   *
+   * ── LE MESSAGE EST RENVOYÉ À L'IDENTIQUE, ET SEULEMENT S'IL EST À NOUS
+   *
+   * On vérifie qu'il porte le marqueur de ce sujet avant de le renvoyer.
+   * Un identifiant de message faux dans la base ne doit jamais faire
+   * réécrire le message d'un joueur.
+   *
+   * ── ET ON RELIT APRÈS ───────────────────────────────────────────────
+   *
+   * Forumactif répond 302 qu'il ait pris le titre ou non. Le seul
+   * témoin fiable est le formulaire relu : son titre a changé, ou pas.
+   */
+  async marquerLeTitre(sujetId: number, messageId: number, marque: string): Promise<void> {
+    const chemin = `/post?p=${messageId}&mode=editpost`;
+    const f = lireLeFormulaireDEdition(await this.pageAvecSession(chemin));
+    const voulu = titreMarque(f.titreDuSujet, marque);
+    if (voulu === f.titreDuSujet.trim()) return;
+
+    const charge = chargeDuMarqueur(sujetId);
+    if (!marqueursDe(f.message).some((m) => m.charge === charge)) {
+      throw new ModerationImpossible(
+        `le message ${messageId} ne porte pas le marqueur du sujet ${sujetId} : ` +
+          `ce n'est pas son bilan, on ne le renvoie pas`,
+      );
+    }
+
+    await this.laisserPasserLAntiFlood();
+    const reponse = await this.transport({
+      chemin: "/post",
+      methode: "POST",
+      cookie: this.bocal.entete(),
+      corps: { encodage: "multipart", champs: champsDeLEdition(f, voulu) },
+    });
+    this.bocal.avaler(reponse.cookies);
+    this.dernierEnvoi = Date.now();
+
+    const apres = lireLeFormulaireDEdition(await this.pageAvecSession(chemin));
+    if (apres.titreDuSujet.trim() !== voulu) {
+      throw new ModerationImpossible(
+        `le titre n'a pas changé (statut ${reponse.statut}, le forum dit ` +
+          `« ${messageDuForum(reponse.corps)} »)`,
+      );
+    }
+  }
+
+  /**
+   * Verrouille le sujet par le bouton du modérateur.
+   *
+   * LE LIEN EST RELU À CHAQUE FOIS : son `tid` est un jeton de session.
+   * Pas de bouton du tout, c'est que le compte n'a pas le droit — une
+   * erreur nommée, que le panneau du staff affiche telle quelle.
+   */
+  async verrouiller(sujetId: number): Promise<void> {
+    const chemin = `/t${sujetId}-`;
+    const avant = etatDuVerrou(await this.pageAvecSession(chemin), sujetId);
+    if (avant.etat === "verrouille") return;
+    if (avant.etat === "sans-droit") {
+      throw new ModerationImpossible(
+        `pas de bouton « Verrouiller » pour le Maître du Jeu sur le sujet ${sujetId} : ` +
+          `il lui faut les droits de modération sur ce forum`,
+      );
+    }
+    const reponse = await this.lirePage(avant.lien);
+    const apres = etatDuVerrou(await this.pageAvecSession(chemin), sujetId);
+    if (apres.etat === "ouvert") {
+      throw new ModerationImpossible(
+        `le verrou n'a pas pris (statut ${reponse.statut}, le forum dit ` +
+          `« ${messageDuForum(reponse.corps)} »)`,
+      );
+    }
   }
 
   /** Cherche dans le sujet un message portant ce code de marqueur, et

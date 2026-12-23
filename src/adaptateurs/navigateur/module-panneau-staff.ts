@@ -39,13 +39,18 @@ import {
   ancreDuMessage,
   autresPages,
   dateAcceptable,
+  dateCourte,
   dateDuJour,
   enClair,
+  etatDuSujetClos,
   type JoueurVu,
+  lireLesSujetsARanger,
   type MedailleACocher,
+  nomDuSujetClos,
   numeroDeMembre,
   numeroDeProfil,
   parCategorie,
+  type SujetARanger,
   SUJETS_SUIVIS,
   type SujetSuivi,
 } from "../../navigateur/panneau-staff.ts";
@@ -373,6 +378,107 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     void chercher(numero);
   });
 
-  corps.append(barre, motDErreur, panneau);
+  //  ── LES SUJETS CLÔTURÉS À RANGER (0143) ─────────────────────────
+  //
+  //  « Ajouter un tag pour qu'on le déplace nous-mêmes, et afficher ça
+  //  dans le panneau staff » — 23 décembre. La relève pose
+  //  « [Clôturé] » et le verrou ; le staff déplace le sujet, puis
+  //  clique « Rangé », et la ligne s'en va.
+  //
+  //  LA LISTE SE CHARGE SEULE, au montage, sans attendre de recherche :
+  //  c'est ce qu'on vient voir en ouvrant le panneau. Sans session,
+  //  elle le dit chez elle, et ne remplace pas le reste du panneau.
+  const clos = elem("section", "wm-staff__rayon wm-staff__clos");
+
+  function dessinerLesClos(sujets: readonly SujetARanger[]): void {
+    const titre = elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger");
+    if (sujets.length > 0) titre.append(elem("span", "wm-staff__compte", ` ${sujets.length}`));
+    clos.replaceChildren(titre);
+    if (sujets.length === 0) {
+      clos.append(elem("p", "wm-staff__mot", "Rien à ranger."));
+      return;
+    }
+    const liste = elem("ul", "wm-staff__liste");
+    for (const s of sujets) {
+      const etat = etatDuSujetClos(s);
+      const li = elem("li", "wm-staff__ligne wm-staff__clos-ligne");
+      li.dataset.wmEtat = etat.cle;
+      li.dataset.wmSujet = String(s.sujetId);
+      const lien = document.createElement("a");
+      lien.className = "wm-staff__nom wm-staff__clos-titre";
+      lien.href = `/t${s.sujetId}-`;
+      lien.textContent = nomDuSujetClos(s);
+      const ranger = elem("button", "wm-staff__donner wm-staff__ranger", "Rangé");
+      (ranger as HTMLButtonElement).type = "button";
+      ranger.setAttribute("aria-label", `Marquer « ${nomDuSujetClos(s)} » comme rangé`);
+      ranger.addEventListener("click", async () => {
+        (ranger as HTMLButtonElement).disabled = true;
+        try {
+          const laissez = await laissezUtilisable({}, acces);
+          if (laissez === null) throw new Error("Ouvre ton carnet d'abord.");
+          await appel(acces, laissez.jeton, "ranger_un_sujet", { sujetId: s.sujetId });
+          //  ON RELIT, comme pour les médailles : un autre membre du
+          //  staff a pu ranger un sujet entre-temps.
+          await chargerLesClos();
+        } catch (e) {
+          (ranger as HTMLButtonElement).disabled = false;
+          montrerLeRefus(e instanceof Error ? e.message : String(e));
+        }
+      });
+      li.append(
+        lien,
+        elem("span", "wm-staff__date", dateCourte(s.closLe)),
+        elem("span", "wm-staff__exigence wm-staff__clos-etat", etat.texte),
+        ranger,
+      );
+      liste.append(li);
+    }
+    clos.append(liste);
+  }
+
+  async function chargerLesClos(): Promise<void> {
+    const titre = elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger");
+    const laissez = await laissezUtilisable({}, acces);
+    if (laissez === null) {
+      clos.replaceChildren(
+        titre,
+        elem("p", "wm-staff__mot", "Ouvre ton carnet pour voir les sujets à ranger."),
+      );
+      return;
+    }
+    try {
+      const sujets = lireLesSujetsARanger(
+        await appel(acces, laissez.jeton, "sujets_clos_a_ranger", {}),
+      );
+      if (sujets === null) {
+        clos.replaceChildren(
+          titre,
+          elem(
+            "p",
+            "wm-staff__mot wm-staff__mot--refus",
+            "La base a répondu quelque chose d'illisible.",
+          ),
+        );
+        return;
+      }
+      dessinerLesClos(sujets);
+    } catch (e) {
+      clos.replaceChildren(
+        titre,
+        elem(
+          "p",
+          "wm-staff__mot wm-staff__mot--refus",
+          e instanceof Error ? e.message : String(e),
+        ),
+      );
+    }
+  }
+
+  clos.append(
+    elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger"),
+    elem("p", "wm-staff__mot", "on regarde…"),
+  );
+  corps.append(clos, barre, motDErreur, panneau);
   hote.replaceChildren(corps);
+  void chargerLesClos();
 }

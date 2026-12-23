@@ -416,6 +416,34 @@ export interface BilansEnAttente {
   echoue(sujetId: number, erreur: string): Promise<number>;
 }
 
+// ── les verrous des sujets clos (0143) ──────────────────────────────
+
+/** Un sujet clos dont le bilan est posté, et qui attend son verrou.
+ *
+ *  « Faudra verrouiller le sujet quand il est clôturé » — 23 décembre.
+ *  `messageId` est celui du bilan : c'est en modifiant SON message que
+ *  le Maître du Jeu change le titre du sujet, sans toucher au premier
+ *  message, qui est celui d'un joueur. */
+export type SujetAVerrouiller = {
+  readonly sujetId: number;
+  readonly messageId: number;
+  readonly essais: number;
+};
+
+export interface VerrousEnAttente {
+  aVerrouiller(combien: number): Promise<readonly SujetAVerrouiller[]>;
+  verrouille(sujetId: number): Promise<void>;
+  echoue(sujetId: number, erreur: string): Promise<number>;
+}
+
+/** Ce que le Maître du Jeu fait en modérateur : marquer le titre et
+ *  verrouiller. Les deux sont idempotents — un titre déjà marqué ne se
+ *  marque pas deux fois, un sujet déjà verrouillé reste verrouillé. */
+export interface ModerateurSurForum {
+  marquerLeTitre(sujetId: number, messageId: number, marque: string): Promise<void>;
+  verrouiller(sujetId: number): Promise<void>;
+}
+
 // ── les combats ─────────────────────────────────────────────────────
 
 /** Ce que la base répond quand on ouvre un combat.

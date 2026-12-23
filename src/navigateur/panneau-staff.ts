@@ -240,3 +240,85 @@ export function autresPages(
   }
   return suite;
 }
+
+// ── les sujets clôturés à ranger (0143) ─────────────────────────────
+//
+//  « Ajouter un tag pour qu'on le déplace nous-mêmes, et afficher ça
+//  dans le panneau staff » — 23 décembre. Le tag est « [Clôturé] »
+//  devant le titre ; cette liste dit au staff ce qui attend d'être
+//  déplacé, et si le verrou a tenu.
+
+export type SujetARanger = {
+  readonly sujetId: number;
+  readonly titre: string | null;
+  readonly closLe: string;
+  readonly mentionne: string;
+  readonly bilanPoste: boolean;
+  readonly verrouilleLe: string | null;
+  readonly erreur: string | null;
+  readonly essais: number;
+};
+
+/** La réponse de `sujets_clos_a_ranger`, ou null si elle est illisible.
+ *  Une ligne illisible est sautée, pas la liste entière. */
+export function lireLesSujetsARanger(brut: unknown): SujetARanger[] | null {
+  if (!Array.isArray(brut)) return null;
+  const sortie: SujetARanger[] = [];
+  for (const b of brut) {
+    if (typeof b !== "object" || b === null) continue;
+    const d = b as Record<string, unknown>;
+    const id = Number(d.sujetId);
+    if (!Number.isInteger(id) || id <= 0) continue;
+    const texte = (v: unknown) => (typeof v === "string" && v !== "" ? v : null);
+    sortie.push({
+      sujetId: id,
+      titre: texte(d.titre),
+      closLe: typeof d.closLe === "string" ? d.closLe : "",
+      mentionne: typeof d.mentionne === "string" ? d.mentionne : "",
+      bilanPoste: d.bilanPoste === true,
+      verrouilleLe: texte(d.verrouilleLe),
+      erreur: texte(d.erreur),
+      essais: Number.isFinite(Number(d.essais)) ? Number(d.essais) : 0,
+    });
+  }
+  return sortie;
+}
+
+export type EtatDuSujetClos = {
+  readonly cle: "attend-bilan" | "en-cours" | "verrouille" | "refuse" | "abandonne";
+  readonly texte: string;
+};
+
+/** Le plafond d'essais de la relève — le même que dans la 0143. */
+export const ESSAIS_DE_VERROU = 10;
+
+/** Ce que le staff doit savoir du verrou, en une ligne.
+ *
+ *  UN REFUS DIT POURQUOI : « droit refusé » sans la raison envoie
+ *  chercher partout. Et au dixième essai, la relève a lâché — c'est au
+ *  staff de verrouiller à la main, et la ligne le dit. */
+export function etatDuSujetClos(s: SujetARanger): EtatDuSujetClos {
+  if (s.verrouilleLe !== null) return { cle: "verrouille", texte: "verrouillé" };
+  if (!s.bilanPoste) return { cle: "attend-bilan", texte: "bilan pas encore posté" };
+  if (s.erreur !== null && s.essais >= ESSAIS_DE_VERROU) {
+    return {
+      cle: "abandonne",
+      texte: `à verrouiller à la main — ${s.erreur}`,
+    };
+  }
+  if (s.erreur !== null) {
+    return { cle: "refuse", texte: `verrou refusé (essai ${s.essais}) — ${s.erreur}` };
+  }
+  return { cle: "en-cours", texte: "verrou au prochain passage" };
+}
+
+/** `2026-12-23T10:05:00+00:00` → `23/12/2026`. */
+export function dateCourte(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m === null ? "" : `${m[3]}/${m[2]}/${m[1]}`;
+}
+
+/** Le nom à afficher : le titre du RP s'il est connu, sinon le numéro. */
+export function nomDuSujetClos(s: SujetARanger): string {
+  return s.titre ?? `Sujet ${s.sujetId}`;
+}

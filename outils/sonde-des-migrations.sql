@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0142 ».
+--  ligne, « la base porte les 0001 à 0143 ».
 --
---  341 repères, tirés de 142 migrations.
+--  351 repères, tirés de 143 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -215,6 +215,11 @@ with attendu (migration, genre, nom, detail) as (values
   ('0140', 'fonction', 'marche_traiter', ''),
   ('0140', 'fonction', 'mon_marche', ''),
   ('0142', 'fonction', 'est_un_sujet_de_service', ''),
+  ('0143', 'fonction', 'cloture_verrou_echoue', ''),
+  ('0143', 'fonction', 'cloture_verrouillee', ''),
+  ('0143', 'fonction', 'clotures_a_verrouiller', ''),
+  ('0143', 'fonction', 'ranger_un_sujet', ''),
+  ('0143', 'fonction', 'sujets_clos_a_ranger', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -290,6 +295,11 @@ with attendu (migration, genre, nom, detail) as (values
   ('0141', 'colonne', 'marche_annonce', 'rang'),
   ('0141', 'colonne', 'marche_geste', 'rang'),
   ('0141', 'colonne', 'marche_proposition', 'rang'),
+  ('0143', 'colonne', 'cloture', 'range_le'),
+  ('0143', 'colonne', 'cloture', 'range_par'),
+  ('0143', 'colonne', 'cloture', 'verrou_derniere_erreur'),
+  ('0143', 'colonne', 'cloture', 'verrou_essais'),
+  ('0143', 'colonne', 'cloture', 'verrouille_le'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -376,5 +386,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0142 — rien ne manque'
+  'la base porte les 0001 à 0143 — rien ne manque'
 ) as "où en est la base";

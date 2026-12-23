@@ -17,6 +17,8 @@ import type {
   BilanEnAttente,
   BilansEnAttente,
   Cloture,
+  SujetAVerrouiller,
+  VerrousEnAttente,
   Versement,
 } from "../../application/ports.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
@@ -151,6 +153,47 @@ export class BilansEnAttenteSupabase implements BilansEnAttente {
 
   async echoue(sujetId: number, erreur: string): Promise<number> {
     const recu = await this.appeler("cloture_bilan_echoue", { sujetId, erreur });
+    return typeof recu === "number" ? recu : 0;
+  }
+}
+
+/** La file des sujets clos à verrouiller (0143).
+ *
+ *  UN SUJET SANS MESSAGE DE BILAN EST ILLISIBLE, et c'est voulu : c'est
+ *  en modifiant ce message que le titre change. La base ne le rend pas
+ *  sans lui ; s'il manquait quand même, mieux vaut lever ici que
+ *  modifier le premier message, qui est celui d'un joueur. */
+export class VerrousSupabase implements VerrousEnAttente {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async aVerrouiller(combien: number): Promise<readonly SujetAVerrouiller[]> {
+    const nom = "clotures_a_verrouiller";
+    const recu = await this.appeler(nom, { combien });
+    if (!Array.isArray(recu)) {
+      throw new AppelEchoue(nom, `tableau attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    return recu.map((brut) => {
+      const o = brut as Record<string, unknown>;
+      if (
+        typeof o.sujetId !== "number" || typeof o.messageId !== "number" ||
+        !Number.isInteger(o.messageId) || o.messageId <= 0
+      ) {
+        throw new AppelEchoue(nom, `sujet à verrouiller illisible : ${JSON.stringify(brut)}`);
+      }
+      return {
+        sujetId: o.sujetId,
+        messageId: o.messageId,
+        essais: typeof o.essais === "number" ? o.essais : 0,
+      };
+    });
+  }
+
+  async verrouille(sujetId: number): Promise<void> {
+    await this.appeler("cloture_verrouillee", { sujetId });
+  }
+
+  async echoue(sujetId: number, erreur: string): Promise<number> {
+    const recu = await this.appeler("cloture_verrou_echoue", { sujetId, erreur });
     return typeof recu === "number" ? recu : 0;
   }
 }

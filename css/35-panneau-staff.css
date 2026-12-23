@@ -289,3 +289,37 @@
   margin-left: auto;
   font-size: var(--wm-taille-etiquette, 10px);
 }
+
+/*  ── LES SUJETS CLÔTURÉS À RANGER ──────────────────────────────────
+
+    « Afficher ça dans le panneau staff » — 23 décembre. Une ligne par
+    sujet clos : son nom (le lien), la date, ce que dit le verrou, et
+    « Rangé ». La liste vient en tête : c'est ce qu'on ouvre le panneau
+    pour voir. */
+#modernbb .wm-staff__clos {
+  margin-bottom: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-staff__clos-titre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*  CE QUI DEMANDE UNE MAIN SE VOIT. Un verrou refusé, ou abandonné
+    par la relève au dixième essai, est le seul cas où le staff doit
+    faire plus que déplacer le sujet. */
+#modernbb .wm-staff__clos-ligne[data-wm-etat="refuse"] .wm-staff__clos-etat,
+#modernbb .wm-staff__clos-ligne[data-wm-etat="abandonne"] .wm-staff__clos-etat {
+  color: var(--wm-danger-interdite, #a64430);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__clos-ligne[data-wm-etat="verrouille"] .wm-staff__clos-etat {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb button.wm-staff__ranger {
+  margin-left: auto;
+}

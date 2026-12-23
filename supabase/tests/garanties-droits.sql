@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(194);
+select plan(202);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -113,6 +113,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'ranger' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler ranger_un_sujet')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'ranger_un_sujet' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler renommer_un_pokemon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'renommer_un_pokemon' limit 1;
@@ -120,6 +124,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler repertoire')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'repertoire' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler sujets_clos_a_ranger')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'sujets_clos_a_ranger' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler trier_les_boites')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -340,6 +348,30 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'cloture_deja reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'cloture_deja' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'cloture_verrou_echoue reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'cloture_verrou_echoue' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'cloture_verrou_echoue reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'cloture_verrou_echoue' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'cloture_verrouillee reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'cloture_verrouillee' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'cloture_verrouillee reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'cloture_verrouillee' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'clotures_a_verrouiller reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'clotures_a_verrouiller' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'clotures_a_verrouiller reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'clotures_a_verrouiller' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'clotures_sans_bilan reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

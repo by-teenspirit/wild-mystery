@@ -10,7 +10,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { type Effets, evaluerCloture, type LigneRegistre } from "../../domaine/cloture.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
-import { chargeDeCloture, ClotureSupabase, versJson } from "./cloture.ts";
+import { chargeDeCloture, ClotureSupabase, VerrousSupabase, versJson } from "./cloture.ts";
 
 const ANNA = "11111111-1111-1111-1111-111111111111";
 const BORIS = "22222222-2222-2222-2222-222222222222";
@@ -200,4 +200,45 @@ Deno.test("appliquer · un refus de la base remonte tel quel", async () => {
       ),
     AppelEchoue,
   );
+});
+
+// ── la file des verrous (0141) ──────────────────────────────────────
+
+Deno.test("LA FILE DES VERROUS SE LIT, avec le message du bilan", async () => {
+  const { appel, vus } = espionne({
+    clotures_a_verrouiller: [{ sujetId: 1033, messageId: 15869, essais: 2 }, {
+      sujetId: 1034,
+      messageId: 15900,
+    }],
+  });
+  const file = new VerrousSupabase(appel);
+  assertEquals(await file.aVerrouiller(5), [
+    { sujetId: 1033, messageId: 15869, essais: 2 },
+    { sujetId: 1034, messageId: 15900, essais: 0 },
+  ]);
+  assertEquals(vus, [{ fonction: "clotures_a_verrouiller", argument: { combien: 5 } }]);
+});
+
+Deno.test("UN SUJET SANS MESSAGE DE BILAN EST REFUSÉ : on ne touche pas au message d'un joueur", async () => {
+  for (
+    const brut of [{ sujetId: 1 }, { sujetId: 1, messageId: 0 }, { sujetId: "1", messageId: 2 }]
+  ) {
+    const { appel } = espionne({ clotures_a_verrouiller: [brut] });
+    await assertRejects(() => new VerrousSupabase(appel).aVerrouiller(1), AppelEchoue);
+  }
+  const { appel } = espionne({ clotures_a_verrouiller: { pas: "un tableau" } });
+  await assertRejects(() => new VerrousSupabase(appel).aVerrouiller(1), AppelEchoue);
+});
+
+Deno.test("le verrou posé et l'échec se notent", async () => {
+  const { appel, vus } = espionne({ cloture_verrou_echoue: 3 });
+  const file = new VerrousSupabase(appel);
+  await file.verrouille(1033);
+  assertEquals(await file.echoue(1033, "pas le droit"), 3);
+  assertEquals(vus, [
+    { fonction: "cloture_verrouillee", argument: { sujetId: 1033 } },
+    { fonction: "cloture_verrou_echoue", argument: { sujetId: 1033, erreur: "pas le droit" } },
+  ]);
+  const vide = espionne({});
+  assertEquals(await new VerrousSupabase(vide.appel).echoue(1, "x"), 0);
 });

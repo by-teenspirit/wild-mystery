@@ -3,12 +3,18 @@ import {
   ancreDuMessage,
   autresPages,
   dateAcceptable,
+  dateCourte,
   dateDuJour,
   enClair,
+  ESSAIS_DE_VERROU,
+  etatDuSujetClos,
+  lireLesSujetsARanger,
   type MedailleACocher,
+  nomDuSujetClos,
   numeroDeMembre,
   numeroDeProfil,
   parCategorie,
+  type SujetARanger,
   SUJETS_SUIVIS,
 } from "./panneau-staff.ts";
 
@@ -176,4 +182,60 @@ Deno.test("les trois sujets suivis sont ceux du staff", () => {
   //  ici ferait lire une liste de sujets et n'y trouverait jamais
   //  personne, en silence.
   assertEquals(SUJETS_SUIVIS.every((s) => /^\/t\d+-/.test(s.chemin)), true);
+});
+
+// ── les sujets clôturés à ranger ────────────────────────────────────
+
+const CLOS: SujetARanger = {
+  sujetId: 1033,
+  titre: "test fouille new",
+  closLe: "2026-12-23T10:05:00+00:00",
+  mentionne: "Jake Dalziel",
+  bilanPoste: true,
+  verrouilleLe: null,
+  erreur: null,
+  essais: 0,
+};
+
+Deno.test("LA LISTE DES SUJETS CLOS SE LIT, et une ligne illisible est sautée", () => {
+  assertEquals(
+    lireLesSujetsARanger([
+      { ...CLOS },
+      { sujetId: "x" },
+      null,
+      { sujetId: 7, titre: "", essais: "n" },
+    ]),
+    [CLOS, {
+      sujetId: 7,
+      titre: null,
+      closLe: "",
+      mentionne: "",
+      bilanPoste: false,
+      verrouilleLe: null,
+      erreur: null,
+      essais: 0,
+    }],
+  );
+  assertEquals(lireLesSujetsARanger({ pas: "une liste" }), null);
+});
+
+Deno.test("L'ÉTAT DU VERROU DIT QUOI FAIRE, et pourquoi quand il refuse", () => {
+  assertEquals(etatDuSujetClos(CLOS).cle, "en-cours");
+  assertEquals(etatDuSujetClos({ ...CLOS, bilanPoste: false }).cle, "attend-bilan");
+  assertEquals(etatDuSujetClos({ ...CLOS, verrouilleLe: "2026-12-23" }).texte, "verrouillé");
+  assertEquals(
+    etatDuSujetClos({ ...CLOS, erreur: "pas le droit", essais: 2 }).texte,
+    "verrou refusé (essai 2) — pas le droit",
+  );
+  assertEquals(
+    etatDuSujetClos({ ...CLOS, erreur: "pas le droit", essais: ESSAIS_DE_VERROU }),
+    { cle: "abandonne", texte: "à verrouiller à la main — pas le droit" },
+  );
+});
+
+Deno.test("la date et le nom", () => {
+  assertEquals(dateCourte(CLOS.closLe), "23/12/2026");
+  assertEquals(dateCourte(""), "");
+  assertEquals(nomDuSujetClos(CLOS), "test fouille new");
+  assertEquals(nomDuSujetClos({ ...CLOS, titre: null }), "Sujet 1033");
 });

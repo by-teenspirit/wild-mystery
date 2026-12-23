@@ -27,6 +27,7 @@ import { RegistreSupabase } from "../../../src/adaptateurs/supabase/registre.ts"
 import {
   BilansEnAttenteSupabase,
   ClotureSupabase,
+  VerrousSupabase,
 } from "../../../src/adaptateurs/supabase/cloture.ts";
 import {
   CartesDeRencontreSupabase,
@@ -98,6 +99,7 @@ import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouve
 import { LireLaPension } from "../../../src/application/lire-la-pension.ts";
 import { ParcourirLesZones } from "../../../src/application/parcourir-les-zones.ts";
 import { PosterLesBilans } from "../../../src/application/poster-les-bilans.ts";
+import { VerrouillerLesSujets } from "../../../src/application/verrouiller-les-sujets.ts";
 import { PosterLesFouilles } from "../../../src/application/poster-les-fouilles.ts";
 import { PosterLesPensions } from "../../../src/application/poster-les-pensions.ts";
 import { PosterLesRefus } from "../../../src/application/poster-les-refus.ts";
@@ -128,7 +130,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-qui-a-ouvert";
+const VERSION = "2026-12-23-verrous";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -153,7 +155,7 @@ const VERSION = "2026-12-23-qui-a-ouvert";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "84a5c409f6224809";
+const EMPREINTE = "039c7cfde3c1287b";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -219,6 +221,9 @@ type Montage = {
    *  séparée, et c'est le fond de la correction du 2 octobre : la clôture
    *  est le seul point de non-retour, la publication se repasse. */
   readonly bilans: PosterLesBilans;
+  /** Après le bilan, le sujet se ferme : « [Clôturé] » devant le titre,
+   *  puis le verrou (0143). */
+  readonly verrous: VerrouillerLesSujets;
   readonly rencontres: PosterLesRencontres;
   readonly tours: PosterLesTours;
   /** La réponse d'une fouille, postée sous le message qui l'a demandée.
@@ -500,6 +505,16 @@ function assembler(reglages: Reglages): Montage {
     new JournalSupabase(appeler),
   );
 
+  //  LE VERROU DES SUJETS CLOS. Le Maître du Jeu fait ici le geste d'un
+  //  modérateur : il lui en faut les droits sur le forum, sans quoi
+  //  chaque sujet échoue dix fois puis s'affiche dans le panneau du
+  //  staff avec l'erreur.
+  const verrous = new VerrouillerLesSujets(
+    new VerrousSupabase(appeler),
+    forumEnEcriture,
+    new JournalSupabase(appeler),
+  );
+
   //  LES CARTES DE RENCONTRE. Même forme que les bilans, et pour la
   //  même raison : ouvrir un combat et poster sa carte ne sont pas
   //  atomiques, donc le combat est le point de non-retour et la carte
@@ -595,6 +610,7 @@ function assembler(reglages: Reglages): Montage {
   return {
     parcourir,
     bilans,
+    verrous,
     rencontres,
     tours,
     fouilles: fouillesAPoster,
@@ -780,6 +796,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
   const {
     parcourir,
     bilans,
+    verrous,
     rencontres,
     tours,
     fouilles,
@@ -827,6 +844,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     // minutes.
     const bilan = await parcourir.executer();
     const repris = await bilans.executer();
+    //  LE VERROU JUSTE APRÈS LE BILAN, dans le même passage : un sujet
+    //  verrouillé avant son bilan ne pourrait plus le recevoir, et la
+    //  file (0143) ne rend que des sujets dont le bilan est posté.
+    const verrouilles = await verrous.executer();
 
     //  LES CARTES DE RENCONTRE PARTENT APRÈS LE PARCOURS, dans le même
     //  passage : un Pokémon qui apparaît voit sa carte postée quelques
@@ -1087,6 +1108,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       cartesPubliees: cartesPosees.publiees,
       bilans_publies: repris.publies.length,
       bilans_en_echec: repris.erreurs,
+      verrous_poses: verrouilles.verrouilles.length,
+      verrous_en_echec: verrouilles.erreurs,
       cartes_de_combat: cartesDeCombat.publiees.length,
       cartes_de_combat_en_echec: cartesDeCombat.erreurs,
       tours_de_combat: toursJoues.publies.length,

@@ -253,12 +253,15 @@ src/adaptateurs/faune/vignettes.test.ts
 src/adaptateurs/faune/vignettes.ts
 src/adaptateurs/forumactif/demandes.test.ts
 src/adaptateurs/forumactif/demandes.ts
+src/adaptateurs/forumactif/fixtures/moderation.ts
 src/adaptateurs/forumactif/lecture.test.ts
 src/adaptateurs/forumactif/lecture.ts
 src/adaptateurs/forumactif/marqueur.test.ts
 src/adaptateurs/forumactif/marqueur.ts
 src/adaptateurs/forumactif/membres.test.ts
 src/adaptateurs/forumactif/membres.ts
+src/adaptateurs/forumactif/moderation.test.ts
+src/adaptateurs/forumactif/moderation.ts
 src/adaptateurs/forumactif/presentations.test.ts
 src/adaptateurs/forumactif/presentations.ts
 src/adaptateurs/forumactif/publication.test.ts
@@ -476,6 +479,8 @@ src/application/synchroniser-le-palier.test.ts
 src/application/synchroniser-le-palier.ts
 src/application/tenir-le-marche.test.ts
 src/application/tenir-le-marche.ts
+src/application/verrouiller-les-sujets.test.ts
+src/application/verrouiller-les-sujets.ts
 src/application/vignette-objet.test.ts
 src/application/vignette-objet.ts
 src/contrat/appel-psql.ts
@@ -823,6 +828,7 @@ supabase/migrations/0139_un_visage_se_retient_et_l_adresse_se_precise.sql
 supabase/migrations/0140_le_marche_des_dresseurs.sql
 supabase/migrations/0141_plusieurs_gestes_dans_un_message.sql
 supabase/migrations/0142_un_sujet_de_service_n_est_pas_un_rp.sql
+supabase/migrations/0143_un_sujet_clos_se_verrouille.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -845,5 +851,6 @@ supabase/tests/garanties-rls.sql
 supabase/tests/garanties-sujets-de-service.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
+supabase/tests/garanties-verrous.sql
 supabase/tests/garanties-visages-retenus.sql
 supabase/tests/garanties.sql
