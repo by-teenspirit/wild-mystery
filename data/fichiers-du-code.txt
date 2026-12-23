@@ -829,6 +829,7 @@ supabase/migrations/0140_le_marche_des_dresseurs.sql
 supabase/migrations/0141_plusieurs_gestes_dans_un_message.sql
 supabase/migrations/0142_un_sujet_de_service_n_est_pas_un_rp.sql
 supabase/migrations/0143_un_sujet_clos_se_verrouille.sql
+supabase/migrations/0144_seuls_les_rp_vont_dans_mes_rp.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -848,7 +849,7 @@ supabase/tests/garanties-marche.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-rls.sql
-supabase/tests/garanties-sujets-de-service.sql
+supabase/tests/garanties-seuls-les-rp.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
 supabase/tests/garanties-verrous.sql
