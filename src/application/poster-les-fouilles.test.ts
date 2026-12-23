@@ -333,6 +333,30 @@ Deno.test("UNE FOURNÉE SANS RIEN À MONTRER NE GRONDE PAS", async () => {
   assertEquals(r.erreurs, [], "rien à montrer, rien à signaler");
 });
 
+Deno.test("L'ŒUF TROUVÉ AU SOL PART AVEC SON DESSIN", async () => {
+  //  23 décembre : le message savait montrer l'œuf, mais la tâche ne
+  //  lui passait jamais son adresse. L'œuf partait sans image alors que
+  //  `img/fouille/oeuf.svg` était dans le dépôt.
+  const file = new FileEnMemoire().ajouter({ messageId: 15760, issue: "oeuf" });
+  const forum = posteur(() => 15803);
+  const adresses = Object.assign(new AdressesEnMemoire(ADRESSE), {
+    oeuf: () => "https://exemple.test/img/fouille/oeuf.svg",
+  });
+  const poster = new PosterLesFouilles(
+    file,
+    forum,
+    signataire,
+    new JournalEnMemoire(),
+    10,
+    adresses,
+  );
+
+  const r = await poster.executer();
+
+  assertEquals(r.erreurs, []);
+  assertStringIncludes(forum.vus[0].corps, 'src="https://exemple.test/img/fouille/oeuf.svg"');
+});
+
 Deno.test("UN COMPOSEUR QUI REND `null` DIT SES MOTIFS", async () => {
   //  LE CAS QUI A VRAIMENT EU LIEU : `composer()` ne jette pas, il
   //  rend `null` — ses deux lectures sont tombées, et chacune avait

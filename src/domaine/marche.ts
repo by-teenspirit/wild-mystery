@@ -192,7 +192,9 @@ function voeuLu(champs: readonly string[], de: number): Voeu {
   if (especeId !== null) {
     return { quoi: "espece", especeId, niveau: entier(champs[de + 1], 1, 100) ?? 1 };
   }
-  const type = champs[de + 2] ?? "";
+  //  Lu seulement dans une annonce dont le prix (champ 9) est lisible :
+  //  le champ du type (8) existe donc toujours, vide au pire.
+  const type = champs[de + 2];
   return TYPE.test(type) ? { quoi: "type", type } : { quoi: "tout" };
 }
 
@@ -202,15 +204,19 @@ export const GESTES_MAX = 10;
 /** Les gestes d'un message, dans l'ordre. UN MARQUEUR ABÎMÉ GARDE SA
  *  PLACE : le retirer décalerait le rang des suivants. */
 export function lireLesGestes(texte: string): readonly (Geste | "illisible")[] {
-  return [...texte.matchAll(/\[\[WM-MARCHE:[^\]]*\]\]/g)]
-    .map((m) => lireLeGeste(m[0]) ?? "illisible");
+  return [...texte.matchAll(/\[\[WM-MARCHE:([^\]]*)\]\]/g)].map((m) => lireUnMarqueur(m[1]));
 }
 
 /** Lit le geste d'un message. */
 export function lireLeGeste(texte: string): Lecture {
   const m = MARQUEUR.exec(texte);
-  if (m === null) return null;
-  const [quoi, ...c] = m[1].split(",");
+  return m === null ? null : lireUnMarqueur(m[1]);
+}
+
+/** Ce qu'il y a entre « [[WM-MARCHE: » et « ]] ». Un marqueur trouvé
+ *  est toujours un geste ou « illisible », jamais rien. */
+function lireUnMarqueur(contenu: string): Geste | "illisible" {
+  const [quoi, ...c] = contenu.split(",");
   const uuid = (i: number): string | null => UUID.test(c[i] ?? "") ? c[i] : null;
 
   switch (quoi) {

@@ -349,7 +349,6 @@
   var combienDuStaff = (s) => s.champions.length + s.jouables.length + s.intrigues.reduce((n, i) => n + i.roles.length, 0);
 
   // src/domaine/marche.ts
-  var MARQUEUR = /\[\[WM-MARCHE:([^\]]*)\]\]/;
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var TYPE = /^[a-z]{3,12}$/;
   var MOT_MAX = 200;
@@ -447,7 +446,7 @@
         niveau: entier(champs[de + 1], 1, 100) ?? 1
       };
     }
-    const type = champs[de + 2] ?? "";
+    const type = champs[de + 2];
     return TYPE.test(type) ? {
       quoi: "type",
       type
@@ -458,13 +457,11 @@
   var GESTES_MAX = 10;
   function lireLesGestes(texte6) {
     return [
-      ...texte6.matchAll(/\[\[WM-MARCHE:[^\]]*\]\]/g)
-    ].map((m) => lireLeGeste(m[0]) ?? "illisible");
+      ...texte6.matchAll(/\[\[WM-MARCHE:([^\]]*)\]\]/g)
+    ].map((m) => lireUnMarqueur(m[1]));
   }
-  function lireLeGeste(texte6) {
-    const m = MARQUEUR.exec(texte6);
-    if (m === null) return null;
-    const [quoi, ...c] = m[1].split(",");
+  function lireUnMarqueur(contenu) {
+    const [quoi, ...c] = contenu.split(",");
     const uuid = (i) => UUID.test(c[i] ?? "") ? c[i] : null;
     switch (quoi) {
       case "annonce": {
@@ -4072,16 +4069,16 @@ ${MOT_DE_CLOTURE}`;
   };
 
   // src/adaptateurs/navigateur/marqueurs.ts
-  var MARQUEUR2 = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
   var CORPS3 = ".postbody .content";
   function masquerDansUnNoeud(texte6, doc) {
     const contenu = texte6.data;
-    MARQUEUR2.lastIndex = 0;
-    if (!MARQUEUR2.test(contenu)) return;
-    MARQUEUR2.lastIndex = 0;
+    MARQUEUR.lastIndex = 0;
+    if (!MARQUEUR.test(contenu)) return;
+    MARQUEUR.lastIndex = 0;
     const morceaux = doc.createDocumentFragment();
     let curseur = 0;
-    for (const trouve of contenu.matchAll(MARQUEUR2)) {
+    for (const trouve of contenu.matchAll(MARQUEUR)) {
       const debut = trouve.index ?? 0;
       if (debut > curseur) {
         morceaux.appendChild(doc.createTextNode(contenu.slice(curseur, debut)));
@@ -4105,8 +4102,8 @@ ${MOT_DE_CLOTURE}`;
       const textes = [];
       while (parcours.nextNode()) textes.push(parcours.currentNode);
       for (const texte6 of textes) {
-        MARQUEUR2.lastIndex = 0;
-        const combien = (texte6.data.match(MARQUEUR2) ?? []).length;
+        MARQUEUR.lastIndex = 0;
+        const combien = (texte6.data.match(MARQUEUR) ?? []).length;
         if (combien === 0) continue;
         masquerDansUnNoeud(texte6, doc);
         masques += combien;
@@ -5035,7 +5032,7 @@ ${MOT_DE_CLOTURE}`;
   }
 
   // src/adaptateurs/navigateur/module-profil-jeu.ts
-  var MARQUEUR3 = ".wm-profil-page__jeu[data-wm-membre]";
+  var MARQUEUR2 = ".wm-profil-page__jeu[data-wm-membre]";
   async function lire3(racine, nom) {
     return await fetch(`${racine}${nom}`, {
       credentials: "omit"
@@ -5063,7 +5060,7 @@ ${MOT_DE_CLOTURE}`;
   }
   async function poserSonJeu(doc, acces, racineDesDonnees, decor) {
     direLeSolde(doc, null);
-    const section = doc.querySelector(MARQUEUR3);
+    const section = doc.querySelector(MARQUEUR2);
     if (section === null) return false;
     const forumUserId = Number(section.dataset.wmMembre);
     if (!Number.isInteger(forumUserId) || forumUserId <= 0) return false;
@@ -7398,7 +7395,7 @@ ${MOT_DE_CLOTURE}`;
       filtre = chercher.value;
       montrer();
     });
-    const tete = el7(doc, "div", "wm-pension__tete");
+    const tete = el7(doc, "div", "wm-pension__entete");
     if (groupes.length > 1) tete.append(onglets);
     if (ma.aConfier.length > 12) tete.append(chercher);
     if (tete.children.length > 0) cible2.append(tete);

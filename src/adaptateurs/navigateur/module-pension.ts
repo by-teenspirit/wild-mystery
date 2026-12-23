@@ -651,7 +651,7 @@ export function poserLaPlancheDeDepot(
 
   //  UN SEUL GROUPE : PAS D'ONGLETS. Un onglet unique n'est pas un
   //  choix, c'est un titre qui se déguise en bouton.
-  const tete = el(doc, "div", "wm-pension__tete");
+  const tete = el(doc, "div", "wm-pension__entete");
   if (groupes.length > 1) tete.append(onglets);
   //  LA RECHERCHE N'APPARAÎT QUE QUAND IL Y A DE QUOI CHERCHER. Sur
   //  six Pokémon, elle coûte une ligne et ne fait rien gagner.

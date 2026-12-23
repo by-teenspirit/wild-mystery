@@ -106,6 +106,7 @@ export class PosterLesFouilles {
     //  elle reste bonne les jours où le catalogue et la table des
     //  fossiles tombent tous les deux.
     const piece = this.adresses?.pokedollars?.() ?? null;
+    const oeuf = this.adresses?.oeuf?.() ?? null;
 
     const aPoster = await this.file.aPoster(this.combien);
 
@@ -143,7 +144,7 @@ export class PosterLesFouilles {
         const messageId = await this.forum.repondre(
           f.sujetId,
           f.mentionne,
-          redigerLaFouille(f, adresseDe, piece),
+          redigerLaFouille(f, adresseDe, piece, oeuf),
           code,
         );
         await this.file.postee(f.messageId, messageId);

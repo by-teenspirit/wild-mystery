@@ -121,3 +121,36 @@ Deno.test("une réponse écrite avant les rangs vise la première proposition", 
     1,
   );
 });
+
+Deno.test("CE QUI MANQUE OU DÉBORDE DANS UN MARQUEUR se lit sans rien inventer", () => {
+  //  Une réponse sans proposition lisible : on ne sait pas à qui répondre.
+  for (
+    const brut of [
+      `[[WM-MARCHE:repond,accepte,0,37,14,f,,140,5,m,,X]]`,
+      `[[WM-MARCHE:repond,refuse,12,37,14,f,,140]]`,
+      `[[WM-MARCHE:retire]]`,
+    ]
+  ) assertEquals(lireLeGeste(brut), "illisible", brut);
+
+  //  Un retrait écrit sans le champ du surnom : pas de surnom.
+  assertEquals(lireLeGeste(`[[WM-MARCHE:retire,${A},37,14,m]]`), {
+    quoi: "retire",
+    annonceId: A,
+    carte: { especeId: 37, niveau: 14, sexe: "m", surnom: null },
+  });
+
+  const voeu = (brut: string) => {
+    const lu = lireLeGeste(brut);
+    return lu !== null && lu !== "illisible" && lu.quoi === "annonce" ? lu.voeu : lu;
+  };
+  //  Une espèce voulue sans niveau lisible : le premier niveau.
+  assertEquals(voeu(`[[WM-MARCHE:annonce,echange,${A},37,14,f,,140,x,,0,]]`), {
+    quoi: "espece",
+    especeId: 140,
+    niveau: 1,
+  });
+  //  Un type qui n'en est pas un : l'échange reste ouvert à tout.
+  assertEquals(voeu(`[[WM-MARCHE:annonce,echange,${A},37,14,f,,0,0,Roche!,0,]]`), {
+    quoi: "tout",
+  });
+});

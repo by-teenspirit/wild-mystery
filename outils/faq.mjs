@@ -295,7 +295,13 @@ const haut = await p.evaluate(() => {
   const r = a.getBoundingClientRect();
   return { h: Math.round(r.height), align: getComputedStyle(a).alignItems };
 });
-ok("et le chevron reste en haut d'une question longue", haut.align === "flex-start", haut);
+//  « flex-start » se relit « flow-start » depuis Chromium 158 : même
+//  valeur, autre orthographe. Les deux disent « en haut ».
+ok(
+  "et le chevron reste en haut d'une question longue",
+  haut.align === "flex-start" || haut.align === "flow-start",
+  haut,
+);
 
 await nav.close();
 console.log(

@@ -28,6 +28,7 @@
 
 import type { AdressesDObjets, TableDesFossiles } from "../../application/ports.ts";
 import {
+  adresseDeLOeuf,
   adresseDesPokedollars,
   type AdresseDUnObjet,
   composerLesAdresses,
@@ -79,6 +80,11 @@ export class AdressesEnFichiers implements AdressesDObjets {
   /** Aucune lecture, aucun réseau : le dessin est dans le dépôt. */
   pokedollars(): string | null {
     return adresseDesPokedollars(this.racineDuDepot);
+  }
+
+  /** Aucune lecture non plus : le dessin de l'œuf est dans le dépôt. */
+  oeuf(): string | null {
+    return adresseDeLOeuf(this.racineDuDepot);
   }
 
   async #charger(): Promise<AdresseDUnObjet | null> {

@@ -155,7 +155,7 @@ const VERSION = "2026-12-23-verrous";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "039c7cfde3c1287b";
+const EMPREINTE = "2cd0c161ae7f2f28";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 

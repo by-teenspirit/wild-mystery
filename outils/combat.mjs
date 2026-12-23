@@ -37,6 +37,7 @@ import { redigerLeTour } from "../src/application/message-de-tour.ts";
 import { redigerLeBilan } from "../src/application/bilan.ts";
 import { ISSUES, redigerLaFouille } from "../src/application/message-de-fouille.ts";
 import {
+  adresseDeLOeuf,
   adresseDesPokedollars,
   composerLesAdresses,
   lireLaCarteDesVignettes,
@@ -173,7 +174,7 @@ const BILAN = redigerLeBilan([
   },
 ], RACINE);
 
-//  ── LES CINQ RÉPONSES D'UNE FOUILLE ───────────────────────────────
+//  ── LES SIX RÉPONSES D'UNE FOUILLE ─────────────────────────────
 //
 //  « La fouille ne fonctionne pas » — 3 décembre. Elle fonctionnait, et
 //  elle ne disait rien. Ces cinq messages sont ce qu'elle dit
@@ -238,28 +239,36 @@ const ADRESSE_DOBJET = composerLesAdresses(
 //  LA PIÈCE DES POKÉDOLLARS (17 décembre). Elle ne vient d'aucune des
 //  deux sources : c'est un dessin du dépôt, à une adresse fixe.
 const PIECE = adresseDesPokedollars(DEPOT_DU_HARNAIS);
+//  L'ŒUF (23 décembre), autre dessin du dépôt. La relève le passe
+//  maintenant à la fouille ; le harnais fait de même.
+const OEUF = adresseDeLOeuf(DEPOT_DU_HARNAIS);
 
 //  Potion, Fossile Plaque et son morceau : les trois identifiants
 //  viennent de `data/objets.json` et `data/fossiles.json`.
 const OBJET_ID = { objet: 990020, morceau: 991108, fossile: 991008 };
 
 const FOUILLES = ISSUES.map((issue) =>
-  redigerLaFouille({
-    messageId: 15756,
-    sujetId: 1020,
-    mentionne: "Jake Dalziel",
-    essais: 0,
-    zone: "Steppes Arides",
-    issue,
-    montant: issue === "pokedollars" ? 12400 : null,
-    objet: {
-      objet: "Potion",
-      morceau: "Morceau de Fossile Plaque",
-      fossile: "Fossile Plaque",
-    }[issue] ?? null,
-    objetId: OBJET_ID[issue] ?? null,
-    espece: issue === "fossile" ? "Carapagos" : null,
-  }, ADRESSE_DOBJET, PIECE)
+  redigerLaFouille(
+    {
+      messageId: 15756,
+      sujetId: 1020,
+      mentionne: "Jake Dalziel",
+      essais: 0,
+      zone: "Steppes Arides",
+      issue,
+      montant: issue === "pokedollars" ? 12400 : null,
+      objet: {
+        objet: "Potion",
+        morceau: "Morceau de Fossile Plaque",
+        fossile: "Fossile Plaque",
+      }[issue] ?? null,
+      objetId: OBJET_ID[issue] ?? null,
+      espece: issue === "fossile" ? "Carapagos" : null,
+    },
+    ADRESSE_DOBJET,
+    PIECE,
+    OEUF,
+  )
 ).join("\n");
 
 const page = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -753,7 +762,7 @@ dire(
 );
 await p.close();
 
-// ── 3 bis · LES CINQ RÉPONSES DE FOUILLE ────────────────────────────
+// ── 3 bis · LES SIX RÉPONSES DE FOUILLE───────────────────────────
 //
 //  « La fouille ne fonctionne pas » — 3 décembre. Elle fonctionnait :
 //  rien n'était jamais posté. Ce qui se mesure ici est donc le message
@@ -834,7 +843,11 @@ const fouille = await p.evaluate(() => {
     fondPage: getComputedStyle(document.body).backgroundColor,
   };
 });
-dire("LES CINQ ISSUES SONT MONTÉES", fouille.combien === 5, `${fouille.combien} blocs`);
+dire(
+  `LES ${ISSUES.length} ISSUES SONT MONTÉES`,
+  fouille.combien === ISSUES.length,
+  `${fouille.combien} blocs`,
+);
 dire(
   "CHACUNE SE DÉTACHE DU MESSAGE — fond, filet, marge intérieure",
   fouille.habilles === fouille.combien,
@@ -850,12 +863,12 @@ dire(
   fouille.surtitres.every((t) => t === "uppercase"),
   fouille.surtitres.join(", "),
 );
-//  LA ZONE EST NOMMÉE DANS LES CINQ. C'est elle qui rattache la réponse
+//  LA ZONE EST NOMMÉE DANS TOUTES. C'est elle qui rattache la réponse
 //  au geste, dans un sujet qui contient dix messages.
 dire(
-  "LA ZONE EST NOMMÉE DANS LES CINQ",
+  "LA ZONE EST NOMMÉE DANS TOUTES",
   fouille.textes.every((t) => t.includes("Steppes Arides")),
-  `${fouille.textes.filter((t) => t.includes("Steppes Arides")).length}/5`,
+  `${fouille.textes.filter((t) => t.includes("Steppes Arides")).length}/${ISSUES.length}`,
 );
 //  ET LA BREDOUILLE SE LIT COMME UN RÉSULTAT, pas comme une panne.
 dire(
@@ -881,7 +894,8 @@ dire(
 //  « ce serait bien d'avoir une image même si c'est des pokédollars ».
 //  La bredouille reste la seule sans — un sprite sous « tu ne trouves
 //  rien » se lirait comme un gain, et il n'y a rien à montrer.
-const AVEC_VIGNETTE = [false, true, true, true, true];
+//  L'ŒUF EST LA SIXIÈME ISSUE, avec son dessin (23 décembre).
+const AVEC_VIGNETTE = [false, true, true, true, true, true];
 dire(
   "UNE IMAGE PARTOUT OÙ LA FOUILLE RAPPORTE, ET PAS SUR LA BREDOUILLE",
   fouille.vignettes.every((v, i) => (v !== null) === AVEC_VIGNETTE[i]),
@@ -896,11 +910,12 @@ const posees = fouille.vignettes.filter((v) => v !== null);
 //  fossiles ne la connaissent, elle vit à une adresse fixe du dépôt.
 dire(
   "CHAQUE IMAGE PART À SA SOURCE : LA PIÈCE, POKÉAPI, PUIS LE DÉPÔT",
-  posees.length === 4 &&
+  posees.length === 5 &&
     posees[0].src.includes("img/fouille/pokedollars.svg") &&
     posees[1].src.includes("raw.githubusercontent.com/PokeAPI") &&
     posees[2].src.includes("img/fossiles/plaque/centre-1.png") &&
-    posees[3].src.includes("img/fossiles/plaque/entier.png"),
+    posees[3].src.includes("img/fossiles/plaque/entier.png") &&
+    posees[4].src.includes("img/fouille/oeuf.svg"),
   posees.map((v) => v.src.split("/").slice(-2).join("/")).join(" · "),
 );
 const vig = fouille.vignettes[2];
@@ -927,7 +942,7 @@ dire(
 //  quoi un sprite carré toucherait les bords de son écrin.
 dire(
   "L'ÉCRIN EST UN CARRÉ ARRONDI DE 68, ET L'IMAGE EST AU MILIEU",
-  posees.length === 4 &&
+  posees.length === 5 &&
     posees.every((v) =>
       v.ecrinLarge === 68 && v.ecrinHaut === 68 && v.ecrinRond >= 10 && v.posee
     ),
@@ -938,7 +953,7 @@ dire(
 //  l'encadré qui le porte, pas seulement de la page.
 dire(
   "LE FOND DE L'ÉCRIN N'EST PAS CELUI DE L'ENCADRÉ",
-  posees.length === 4 &&
+  posees.length === 5 &&
     posees.every((v, i) => v.ecrinFond !== fouille.fonds[i + 1]),
   posees.map((v) => v.ecrinFond).join(" · "),
 );
@@ -949,7 +964,7 @@ dire(
 //  sur un écran large, ce contrôle serait le seul à le dire.
 dire(
   "L'IMAGE EST À GAUCHE, LE TEXTE À CÔTÉ",
-  posees.length === 4 && posees.every((v) => v.aGauche),
+  posees.length === 5 && posees.every((v) => v.aGauche),
   posees.map((v, i) => `${i + 1}:${v.aGauche}`).join(" "),
 );
 //  ── ET ELLE N'EST PLUS PIXELISÉE, 16 DÉCEMBRE ──────────────────────
@@ -986,10 +1001,10 @@ dire(
   fouille.fonds.every((f) => f !== fouille.fondPage),
   `${fouille.fonds[0]} contre ${fouille.fondPage}`,
 );
-//  ET LES CINQ ONT LE MÊME : cinq réponses du même geste, cinq fonds
+//  ET TOUTES ONT LE MÊME : six réponses du même geste, six fonds
 //  différents se remarqueraient.
 dire(
-  "LES CINQ ISSUES PARTAGENT LE MÊME FOND",
+  "TOUTES LES ISSUES PARTAGENT LE MÊME FOND",
   new Set(fouille.fonds).size === 1,
   [...new Set(fouille.fonds)].join(" / "),
 );
@@ -1199,7 +1214,9 @@ const d = await p.evaluate(() => {
       r.setStart(n, i);
       r.setEnd(n, i + 1);
       const y = r.getBoundingClientRect().top;
-      if (haut !== null && y > haut + 2 && texte[i - 1] !== " " && texte[i] !== " ") return true;
+      if (haut !== null && y > haut + 2 && texte[i - 1] !== " " && texte[i] !== " ") {
+        return true;
+      }
       haut = y;
     }
     return false;
@@ -1214,7 +1231,11 @@ const d = await p.evaluate(() => {
       .filter(casse).map((e) => e.textContent),
   };
 });
-dire("UN BLOC PAR JOUEUR, NOMMÉ AVEC SON ARROBASE", d.blocs === 3 && d.pseudo === "@Jake Dalziel", JSON.stringify(d));
+dire(
+  "UN BLOC PAR JOUEUR, NOMMÉ AVEC SON ARROBASE",
+  d.blocs === 3 && d.pseudo === "@Jake Dalziel",
+  JSON.stringify(d),
+);
 dire("L'ÉQUIPE À GAUCHE, LE RESTE À DROITE", d.coteACote, "");
 dire("AUCUN NOM COUPÉ en « Tib… »", d.nomsCoupes.length === 0, d.nomsCoupes.join(", "));
 dire("AUCUN NOM CASSÉ AU MILIEU D'UN MOT", d.motsCasses.length === 0, d.motsCasses.join(", "));

@@ -157,3 +157,18 @@ Deno.test("LE CHEMIN DEMANDÉ PORTE LA RACINE", async () => {
   await a.composer();
   assertEquals(l.appels, [`${DEPOT}data/vignettes-objets.json`]);
 });
+
+Deno.test("LA PIÈCE ET L'ŒUF NE LISENT RIEN : leurs dessins sont dans le dépôt", () => {
+  //  Ni le catalogue ni la table des fossiles ne sont lus, même s'ils
+  //  sont illisibles : ces deux adresses tiennent les jours où les
+  //  autres sources tombent.
+  const l = lecteur(new Error("HTTP 404"));
+  const a = new AdressesEnFichiers(
+    new VignettesEnFichiers(l.lire),
+    new TableEnMemoire([PLAQUE]),
+    DEPOT,
+  );
+  assertEquals(a.pokedollars(), `${DEPOT}img/fouille/pokedollars.svg`);
+  assertEquals(a.oeuf(), `${DEPOT}img/fouille/oeuf.svg`);
+  assertEquals(l.appels, []);
+});

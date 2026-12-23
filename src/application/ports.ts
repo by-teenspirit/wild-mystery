@@ -1848,6 +1848,10 @@ export interface AdressesDObjets {
    *  et ne dépend ni du réseau ni du catalogue, donc elle reste bonne
    *  les jours où les deux autres sources tombent. */
   pokedollars?(): string | null;
+  /** L'adresse du dessin de l'œuf, ou `null`. Même raison que la pièce :
+   *  le dessin est dans le dépôt. Sans elle, l'œuf trouvé au sol partait
+   *  sans image alors que `img/fouille/oeuf.svg` existait (23 décembre). */
+  oeuf?(): string | null;
 }
 
 // ── la pension ──────────────────────────────────────────────────────

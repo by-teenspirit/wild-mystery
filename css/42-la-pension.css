@@ -674,8 +674,13 @@
 
     « J'aime bien mettre les onglets de boîte + la recherche »
     — 18 décembre, après la mesure : huit boîtes de trente faisaient
-    15 854 px de planche, soit dix-huit écrans de téléphone. */
-#modernbb .wm-pension__tete {
+    15 854 px de planche, soit dix-huit écrans de téléphone.
+
+    `__entete` ET PAS `__tete` (23 décembre) : `__tete` est déjà
+    l'en-tête d'une carte de la liste des pensions (13-composants). Le
+    même nom passait sa tête en `wrap`, et les marques tombaient sous
+    le nom. */
+#modernbb .wm-pension__entete {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
