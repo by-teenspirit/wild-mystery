@@ -323,7 +323,7 @@ echo "── 8. le paquet livré est celui des sources ────────�
 # IL SE CONSTRUIT SANS `--minify` — c'est sa tâche qui le dit — donc la
 # comparaison doit employer la même commande, sinon elle gronderait
 # toujours.
-for src in js/wild-mystery.ts js/annexes.ts js/carnet.ts js/carte.ts js/harnais-sommaire.ts; do
+for src in js/wild-mystery.ts js/annexes.ts js/carnet.ts js/carte.ts js/partenaire.ts js/harnais-sommaire.ts; do
   [ -f "$src" ] || continue
   livre="${src%.ts}.js"
   if [ "$src" = "js/harnais-sommaire.ts" ]; then
@@ -2737,10 +2737,10 @@ echo "── 58. Les scripts construits sont ceux de leurs sources"
 #  et on compare AVANT le commit. Si ça diffère, les scripts viennent
 #  d'être reconstruits : il reste à les commiter AVEC leurs sources.
 avant_scripts=$(mktemp -d)
-cp js/wild-mystery.js js/annexes.js js/carnet.js js/carte.js "$avant_scripts"/
+cp js/wild-mystery.js js/annexes.js js/carnet.js js/carte.js js/partenaire.js "$avant_scripts"/
 if deno task construire >/dev/null 2>&1; then
   ecarts=""
-  for f in wild-mystery annexes carnet carte; do
+  for f in wild-mystery annexes carnet carte partenaire; do
     cmp -s "js/$f.js" "$avant_scripts/$f.js" || ecarts="$ecarts js/$f.js"
   done
   if [ -n "$ecarts" ]; then
@@ -2748,10 +2748,23 @@ if deno task construire >/dev/null 2>&1; then
     echo "   ils viennent d'être reconstruits : commite-les avec les sources qui les ont changés"
     fautes=$((fautes + 1))
   else
-    echo "   les quatre scripts construits correspondent à leurs sources"
+    echo "   les cinq scripts construits correspondent à leurs sources"
   fi
 else
   echo "::error::« deno task construire » échoue : une source ne compile pas"
+  fautes=$((fautes + 1))
+fi
+
+echo "── 62. La fiche des partenaires suit ses données"
+#
+#  Elle s'affiche sur les forums des autres. Un avantage de groupe ou une
+#  adresse d'annexe qui change sans qu'on régénère la page, et c'est chez
+#  eux que notre fiche ment.
+if ! python3 outils/fiche-partenaire-essais.py >/tmp/fiche-partenaire.log 2>&1; then
+  echo "::error::les essais de outils/fiche-partenaire.py échouent"
+  tail -20 /tmp/fiche-partenaire.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/fiche-partenaire.py --verifier; then
   fautes=$((fautes + 1))
 fi
 

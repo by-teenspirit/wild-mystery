@@ -1,0 +1,465 @@
+/*  La fiche affichée chez les partenaires, dans une iframe.
+    Les couleurs viennent de `panneau-admin/jetons.css` : la fiche suit
+    les thèmes clair et sombre du forum. Aucun tableau, que du flexbox. */
+
+@font-face {
+  font-family: "Fraunces";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../assets/polices/fraunces-latin-opsz-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("../assets/polices/nunito-sans-latin-opsz-normal.woff2") format("woff2");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  --fp-surface: var(--wm-fond-surface);
+  --fp-titre: var(--wm-accent-fort);
+  --fp-contour: color-mix(in srgb, var(--wm-accent-terre) 45%, var(--wm-fond-page));
+
+  margin: 0;
+  background: transparent;
+  color: var(--wm-encre);
+  font-family: var(--wm-police-corps);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+body.wm-sombre {
+  --fp-surface: var(--wm-fond-surface-haute);
+}
+
+p,
+h1,
+h2,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+
+/*  Le cadre garde ses coins ronds, c'est l'intérieur qui défile. */
+.fp {
+  width: 100%;
+  max-width: 580px;
+  height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 2px solid var(--fp-contour);
+  border-radius: 20px;
+  background: var(--wm-fond-page);
+}
+
+.fp__defile {
+  height: 100%;
+  overflow: hidden auto;
+  scrollbar-color: var(--fp-contour) transparent;
+  scrollbar-width: thin;
+}
+
+.fp__corps {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 26px 30px 32px;
+}
+
+.fp h1,
+.fp h2 {
+  color: var(--fp-titre);
+  font-family: var(--wm-police-titre);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.fp-contexte,
+.fp__corps > section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── le jour et la nuit ─────────────────────────────────────────── */
+
+.fp-tete {
+  position: relative;
+  overflow: hidden;
+}
+
+.fp-tete > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fp-tete > .fp-tete__nuit {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  clip-path: inset(0 54.5% 0 0);
+}
+
+.fp-tete__trait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #fffbf7;
+  stroke-width: 2.5;
+  pointer-events: none;
+}
+
+.fp-tirette {
+  position: absolute;
+  inset: 0 0 60px;
+  width: 100%;
+  height: calc(100% - 60px);
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.fp-poignee {
+  position: absolute;
+  top: 67%;
+  display: flex;
+  width: 40px;
+  height: 40px;
+  margin-left: -20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fffbf7;
+  color: #2e2018;
+  pointer-events: none;
+}
+
+.fp-poignee path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fp-moment {
+  position: absolute;
+  bottom: 12px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+  font: 700 13.5px var(--wm-police-corps);
+}
+
+.fp-moment--nuit {
+  left: 30px;
+  background: #1a1210;
+  color: #f2e4d8;
+}
+
+.fp-moment--jour {
+  right: 30px;
+  background: #fffbf7;
+  color: #2e2018;
+}
+
+/* ── les liens ──────────────────────────────────────────────────── */
+
+.fp-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.fp-lien {
+  flex: 1 1 140px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--fp-surface);
+  color: var(--fp-titre);
+  text-align: center;
+  text-decoration: none;
+}
+
+.fp-lien__photo {
+  display: block;
+  height: 84px;
+  overflow: hidden;
+}
+
+.fp-lien__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.fp-lien:hover img {
+  transform: scale(1.08);
+}
+
+.fp-lien__titre {
+  display: block;
+  padding: 0 8px;
+  font-family: var(--wm-police-titre);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 42px;
+}
+
+/* ── les infos ──────────────────────────────────────────────────── */
+
+.fp-infos {
+  padding: 8px 0;
+  border-radius: 10px;
+  background: var(--fp-surface);
+  line-height: 1.4;
+}
+
+.fp-infos div {
+  display: flex;
+  gap: 10px;
+  padding: 6px 18px;
+}
+
+.fp-infos dt {
+  flex: none;
+  width: 118px;
+  color: var(--fp-titre);
+  font-weight: 700;
+}
+
+/* ── les groupes : fond clair, contour foncé, comme au QEEL ─────── */
+
+.fp-groupes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fp-groupe {
+  display: flex;
+  min-height: 92px;
+  align-items: center;
+  overflow: hidden;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.fp-groupe--hardi {
+  background: var(--wm-groupe-hardi-fond);
+  color: var(--wm-groupe-hardi-texte);
+}
+
+.fp-groupe--serieux {
+  background: var(--wm-groupe-serieux-fond);
+  color: var(--wm-groupe-serieux-texte);
+}
+
+.fp-groupe--malin {
+  background: var(--wm-groupe-malin-fond);
+  color: var(--wm-groupe-malin-texte);
+}
+
+.fp-groupe--doux {
+  background: var(--wm-groupe-doux-fond);
+  color: var(--wm-groupe-doux-texte);
+}
+
+.fp-groupe--brave {
+  background: var(--wm-groupe-brave-fond);
+  color: var(--wm-groupe-brave-texte);
+}
+
+.fp-groupe--jovial {
+  background: var(--wm-groupe-jovial-fond);
+  color: var(--wm-groupe-jovial-texte);
+}
+
+.fp-groupe__image {
+  display: flex;
+  flex: none;
+  width: 118px;
+  height: 88px;
+  align-self: flex-end;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.fp-groupe__image img {
+  width: auto;
+  height: 98px;
+  margin-top: 3px;
+  transition: transform 0.25s;
+}
+
+.fp-groupe:hover img {
+  transform: translateY(-5px);
+}
+
+.fp-groupe__mots {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 14px 10px 4px;
+}
+
+.fp-groupe__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.fp-groupe__nom {
+  font-family: var(--wm-police-titre);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.fp-groupe__traits {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.fp-groupe__avantage {
+  color: var(--wm-encre);
+  line-height: 1.35;
+}
+
+/* ── le jeu ─────────────────────────────────────────────────────── */
+
+.fp-jeu {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 0;
+  line-height: 1.45;
+  list-style: none;
+}
+
+.fp-jeu li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fp-jeu__image {
+  display: flex;
+  flex: none;
+  width: 52px;
+  justify-content: center;
+}
+
+.fp-jeu__image img {
+  max-width: 100%;
+  max-height: 50px;
+}
+
+.fp-jeu__niveau {
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: var(--fp-titre);
+  color: var(--wm-fond-page);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* ── le clavier, le téléphone, le mouvement ─────────────────────── */
+
+.fp a:focus-visible,
+.fp-moment:focus-visible,
+.fp-tirette:focus-visible + .fp-poignee {
+  outline: 3px solid var(--fp-titre);
+  outline-offset: 2px;
+}
+
+.fp__defile:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 460px) {
+  .fp__corps {
+    padding: 22px 16px 26px;
+  }
+
+  .fp h1,
+  .fp h2 {
+    font-size: 23px;
+  }
+
+  .fp-moment {
+    height: 34px;
+    padding: 0 12px;
+  }
+
+  .fp-moment--nuit {
+    left: 14px;
+  }
+
+  .fp-moment--jour {
+    right: 14px;
+  }
+
+  .fp-tirette {
+    inset: 0 0 50px;
+    height: calc(100% - 50px);
+  }
+
+  .fp-poignee {
+    top: 8%;
+  }
+
+  .fp-lien {
+    flex-basis: 120px;
+  }
+
+  .fp-infos div {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fp-groupe__image {
+    width: 84px;
+    height: 76px;
+  }
+
+  .fp-groupe__image img {
+    height: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-lien__photo img,
+  .fp-groupe__image img {
+    transition: none;
+  }
+}

@@ -47,6 +47,7 @@ js/annexes.ts
 js/carnet.ts
 js/carte.ts
 js/harnais-sommaire.ts
+js/partenaire.ts
 js/wild-mystery.ts
 outils/a-coller.py
 outils/a-publier.mjs
@@ -123,6 +124,9 @@ outils/faune-par-zone.py
 outils/faune.mjs
 outils/fiche-ailleurs.py
 outils/fiche-de-liens.mjs
+outils/fiche-partenaire-essais.py
+outils/fiche-partenaire.mjs
+outils/fiche-partenaire.py
 outils/fiche.mjs
 outils/forger-le-messenger.py
 outils/formulaires.mjs
@@ -556,6 +560,8 @@ src/navigateur/compte-du-forum.test.ts
 src/navigateur/compte-du-forum.ts
 src/navigateur/confort.test.ts
 src/navigateur/confort.ts
+src/navigateur/couture-de-la-fiche.test.ts
+src/navigateur/couture-de-la-fiche.ts
 src/navigateur/ct-du-sac.test.ts
 src/navigateur/ct-du-sac.ts
 src/navigateur/dex.test.ts

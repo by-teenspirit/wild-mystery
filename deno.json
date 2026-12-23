@@ -17,7 +17,7 @@
     "test:adaptateurs": "deno test --allow-read src/adaptateurs/",
     "test:tout": "deno test --allow-env --allow-read --allow-net --allow-run src/",
     "css": "bash outils/css.sh",
-    "construire": "deno bundle --platform browser --format iife --minify -o js/wild-mystery.js js/wild-mystery.ts && deno bundle --platform browser --format iife --minify -o js/annexes.js js/annexes.ts && deno bundle --platform browser --format iife --minify -o js/carnet.js js/carnet.ts && deno bundle --platform browser --format iife --minify -o js/carte.js js/carte.ts",
+    "construire": "deno bundle --platform browser --format iife --minify -o js/wild-mystery.js js/wild-mystery.ts && deno bundle --platform browser --format iife --minify -o js/annexes.js js/annexes.ts && deno bundle --platform browser --format iife --minify -o js/carnet.js js/carnet.ts && deno bundle --platform browser --format iife --minify -o js/carte.js js/carte.ts && deno bundle --platform browser --format iife --minify -o js/partenaire.js js/partenaire.ts",
     "test:navigateur": "deno test --allow-env --allow-read=assets/apercus,data/accueil.json,data/zones.json,data/arbre.json,data/arenes.json,data/balises.json,data/ct.json,data/especes.json,data/fossiles.json,data/groupes.json,data/pokedex-carnet.json,data/sprites-couverture.json,img/accueil,img/fossiles,supabase/migrations,supabase/seeds/fossiles.sql,templates/carte-dresseur.a-coller.min.html src/navigateur/",
     "harnais": "deno bundle --platform browser --format iife -o js/harnais-sommaire.js js/harnais-sommaire.ts",
     "chrono": "deno run -A outils/chrono.mjs",
@@ -51,6 +51,7 @@
     "carte-bouton": "deno run -A outils/carte-bouton.mjs",
     "poster": "deno run -A outils/poster.mjs",
     "fiche": "deno run -A outils/fiche.mjs",
+    "fiche-partenaire": "python3 outils/fiche-partenaire.py && deno run -A outils/fiche-partenaire.mjs",
     "etat": "bash outils/etat.sh",
     "apercu": "deno run -A outils/sujet.mjs --apercu",
     "a-publier": "deno run -A outils/a-publier.mjs",
@@ -112,7 +113,8 @@
       "js/annexes.js",
       "js/harnais-sommaire.js",
       "js/carnet.js",
-      "js/carte.js"
+      "js/carte.js",
+      "js/partenaire.js"
     ]
   },
   "lint": {
@@ -138,7 +140,8 @@
       "js/annexes.js",
       "js/harnais-sommaire.js",
       "js/carnet.js",
-      "js/carte.js"
+      "js/carte.js",
+      "js/partenaire.js"
     ]
   },
   "test": {

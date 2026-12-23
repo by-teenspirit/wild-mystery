@@ -1,0 +1,49 @@
+{
+  "_": "La fiche que nos partenaires affichent chez eux, dans une iframe. SOURCE UNIQUE de ses textes : `outils/fiche-partenaire.py` en tire `partenaire/index.html`. On change une ligne ici, on relance l'outil, on pousse, et la fiche change sur tous les forums à la fois.",
+  "_groupes": "Les avantages et les couleurs des groupes NE SONT PAS ICI. Les avantages viennent de `data/groupes.json`, les couleurs de `panneau-admin/jetons.css`. Ici on ne garde que les trois traits et les mots à mettre en gras : si un mot en gras n'est plus dans l'avantage, l'outil refuse.",
+  "_annexe": "Un lien vers une annexe donne son slug de `data/annexes.json`, jamais son adresse.",
+  "forum": "https://mysteryinrhode.forumactif.com",
+  "accroche": "Rhode est une région désertique que tout le monde avait abandonnée.",
+  "contexte": [
+    "Il y a quinze ans, un groupe y régnait et transformait les Pokémon qui y vivaient en machines de guerre. C'est l'affaire des Pokémon Obscurs, que vous connaissez peut-être. Quand le Groupe Ombre est tombé face à Michael, la région est retournée dans l'oubli.",
+    "Michael a passé les dix années suivantes à la rendre vivable. Aujourd'hui les villes sont tenues, les colosseums pleins, et les zones sauvages abritent des espèces venues de toutes les régions connues.",
+    "Un laboratoire secret est découvert sur l'Île Ténébra par un couple de rangers, contenant des centaines de Pokémon inconnus et enfermés. La découverte éveille des soupçons, la population se demande si le Groupe Ombre a réellement cessé d'exister."
+  ],
+  "liens": [
+    { "titre": "Le contexte", "annexe": "contexte", "image": "partenaire/img/lien-contexte.jpg" },
+    { "titre": "Le règlement", "annexe": "reglement", "image": "partenaire/img/lien-reglement.jpg" },
+    { "titre": "La région", "annexe": "la-region-et-ses-zones", "image": "partenaire/img/lien-region.jpg" },
+    { "titre": "Pré-liens", "adresse": "/f6-pre-liens", "image": "partenaire/img/lien-pre-liens.jpg" },
+    { "titre": "Le bottin", "adresse": "/t51-bottin-des-avatars", "image": "partenaire/img/lien-bottin.jpg" },
+    { "titre": "Zone invités", "adresse": "/f54-zone-invites", "image": "partenaire/img/lien-zone-invites.jpg" }
+  ],
+  "infos": [
+    ["Avatars", "réels, 200 × 320 ou 400 × 640"],
+    ["Activité", "1 rp/mois pour chacun de vos personnages"],
+    ["Longueur", "aucun minimum de mots, 100 pour une capture en solo"],
+    ["Personnages", "à partir de 16 ans"],
+    ["Doubles comptes", "les bienvenus"]
+  ],
+  "groupes": {
+    "titre": "Les groupes",
+    "texte": "Ton personnage rejoint un groupe selon son caractère, pas selon son métier ni son camp. Chaque groupe lui donne un avantage en jeu.",
+    "liste": {
+      "hardi": { "traits": "obstiné, endurant, bon perdant", "gras": ["relancer une fois"], "image": "img/natures/keldeo.png" },
+      "serieux": { "traits": "observateur, précis, intègre", "gras": ["environ 10 % de rares au lieu de 5 %"], "image": "img/natures/uxie.png" },
+      "malin": { "traits": "débrouillard, rapide, inventif", "gras": ["l'expérience", "monte de 10 %"], "image": "img/natures/hoopa.png" },
+      "doux": { "traits": "attentif, patient, généreux", "gras": ["15 % de pokédollars en plus"], "image": "img/natures/shaymin.png" },
+      "brave": { "traits": "fiable, courageux, protecteur", "gras": ["tient un tour de plus"], "image": "img/natures/cresselia.png" },
+      "jovial": { "traits": "curieux, enthousiaste, optimiste", "gras": ["de 10 à 20 %", "de 0,2 à 0,4 %"], "image": "img/natures/celebi.png" }
+    }
+  },
+  "jeu": {
+    "titre": "Ce que le forum fait tout seul",
+    "liste": [
+      { "texte": "En zone sauvage, tu peux demander une apparition après chacun de tes messages.", "image": "assets/groupes/sabelette.png" },
+      { "texte": "Tes Pokémon gagnent de l'expérience et montent de niveau à chaque capture et à chaque combat, sans que tu aies à le noter.", "etiquette": "N. 24" },
+      { "texte": "Un objet acheté en boutique arrive directement dans ton inventaire.", "image": "img/fouille/pokedollars.svg" },
+      { "texte": "Les fossiles se trouvent en zone sauvage et deviennent des Pokémon au laboratoire.", "image": "img/fossiles/crane/entier.png" },
+      { "texte": "Les postes de champion d'arène et de colosseum sont jouables, et le Groupe Ombre aussi.", "image": "img/badges/roche.png" }
+    ]
+  }
+}

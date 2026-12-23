@@ -53,6 +53,7 @@ DERIVES = {
     "js/annexes.js",
     "js/carnet.js",
     "js/carte.js",
+    "js/partenaire.js",
     "js/harnais-sommaire.js",
     "css/wild-mystery.css",
 }
