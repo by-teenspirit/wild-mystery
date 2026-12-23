@@ -568,6 +568,9 @@ jobs:
       - name: Le tableau des pensionnaires
         run: deno task pension
 
+      - name: Le marché des dresseurs
+        run: deno task marche
+
       #  Ajouté le 1er décembre.
       #  `wm-pliable` n'a pas une ligne de JavaScript — c'est le
       #  `<details>` natif, habillé — donc tout ce qu'il y a à garder
