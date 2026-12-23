@@ -17,6 +17,7 @@ import {
   actionsDemandees,
   demandeLaCloture,
   demandesDeCloture,
+  demandesDeRpDes,
   depotsEnPension,
   gestesDuMarche,
   paniersPoses,
@@ -326,4 +327,25 @@ Deno.test("CITER UNE ANNONCE NE LA REPOSTE PAS, même citée dans une citation",
     [1, 2],
     "DEUX GESTES DANS UN MESSAGE ONT CHACUN LEUR RANG",
   );
+});
+
+// ── les demandes de RP (t311) ───────────────────────────────────────
+
+const UNE_DEMANDE = "[[WM-PARTENAIRE:partenaire,combat,0,,]]";
+
+Deno.test("LES DEMANDES DE RP : une par message, dans l'ordre, et pas celles qui sont citées", () => {
+  const lus = demandesDeRpDes([
+    { id: 12, auteurId: 4, auteurPseudo: "Jake", corps: `Je cherche !<br>${UNE_DEMANDE}` },
+    { id: 11, auteurId: 5, auteurPseudo: "Erin", corps: "<p>Moi, je veux bien.</p>" },
+    {
+      id: 13,
+      auteurId: 6,
+      auteurPseudo: "Xaden",
+      corps: `<blockquote><cite>Jake</cite>${UNE_DEMANDE}</blockquote>Moi aussi !`,
+    },
+    { id: 10, auteurId: 5, auteurPseudo: "Erin", corps: "[[WM-PARTENAIRE:abîmé]]" },
+  ]);
+  assertEquals(lus.map((l) => l.messageId), [10, 12]);
+  assertEquals(lus[0].demande, "illisible");
+  assertEquals(lus[1].auteurId, 4);
 });

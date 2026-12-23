@@ -377,7 +377,16 @@ export function enveloppe(
   //  `laboratoire` DEPUIS LE 14 DÉCEMBRE, et c'était le dernier message
   //  du Maître du Jeu à sortir en texte nu pendant que les quatre
   //  autres avaient leur encadré.
-  variante: "rencontre" | "tour" | "duel" | "fouille" | "pension" | "laboratoire" | "marche",
+  //  `miracle` DEPUIS LA 0149, pour l'échange miracle (t93).
+  variante:
+    | "rencontre"
+    | "tour"
+    | "duel"
+    | "fouille"
+    | "pension"
+    | "laboratoire"
+    | "marche"
+    | "miracle",
   dedans: readonly string[],
 ): string {
   return joindre([

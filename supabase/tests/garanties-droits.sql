@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(204);
+select plan(212);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -132,6 +132,14 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler repertoire')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'repertoire' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler rp_demande_geste')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demande_geste' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler rp_demandes_du_sujet')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demandes_du_sujet' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler sujets_clos_a_ranger')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -796,6 +804,30 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'renommer_les_joueurs reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'renommer_les_joueurs' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'rp_demande_deposer reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demande_deposer' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'rp_demande_deposer reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demande_deposer' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'rp_demande_rejointe reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demande_rejointe' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'rp_demande_rejointe reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demande_rejointe' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'rp_demandes_libres_ouvertes reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demandes_libres_ouvertes' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'rp_demandes_libres_ouvertes reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'rp_demandes_libres_ouvertes' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'suivre_les_presentations reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

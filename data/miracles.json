@@ -1,0 +1,7 @@
+{
+  "_": "Les échanges miracle : les sujets où la relève lit les demandes d'échange miracle. Relevé sur le forum le 23 décembre 2026.",
+  "_pourquoi": "Même raison que data/marches.json : ce n'est pas une constante du code. La page reconnaît le sujet à `[data-wm-miracle]` dans le premier message, jamais à `t93`. Le curseur est tenu PAR SUJET.",
+  "miracles": [
+    { "sujetId": 93, "nom": "L'échange miracle" }
+  ]
+}

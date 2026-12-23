@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { Geste } from "../domaine/marche.ts";
+import type { DemandeDeRp } from "../domaine/demandes-de-rp.ts";
 import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
 import type { Fossile, ReglesDeFossile, Reveil } from "../domaine/fossile.ts";
@@ -2043,4 +2044,46 @@ export interface PensionsEnAttente {
   aPoster(combien: number): Promise<readonly PensionEnAttente[]>;
   postee(messageId: number, posteMessageId: number): Promise<void>;
   echouee(messageId: number, erreur: string): Promise<number>;
+}
+
+// ── les demandes de RP (t311, 0149) ─────────────────────────────────
+
+/** Une demande lue dans un message de t311. */
+export type DemandeDeRpLue = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  readonly demande: DemandeDeRp | "illisible";
+};
+
+export interface LecteurDesDemandesDeRp {
+  /** Les demandes postées après un message, et le dernier message lu
+   *  (`null` s'il n'y a rien de neuf). */
+  demandesDeRp(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<{ readonly demandes: readonly DemandeDeRpLue[]; readonly dernier: number | null }>;
+  /** Les comptes qui ont écrit sur la première page d'un sujet. */
+  auteursDuSujet(sujetId: number): Promise<readonly number[]>;
+}
+
+/** Un RP libre encore au tableau. */
+export type RpLibreOuvert = {
+  readonly messageId: number;
+  readonly rpSujetId: number;
+  readonly forumUserId: number;
+};
+
+export interface RegistreDesDemandesDeRp {
+  /** Vrai si la demande est nouvelle. */
+  deposer(
+    sujetId: number,
+    lue: DemandeDeRpLue & { readonly demande: DemandeDeRp },
+  ): Promise<boolean>;
+  libresOuverts(): Promise<readonly RpLibreOuvert[]>;
+  rejointe(messageId: number): Promise<void>;
+}
+
+export interface SujetsDesDemandesDeRp {
+  sujets(): Promise<readonly number[]>;
 }

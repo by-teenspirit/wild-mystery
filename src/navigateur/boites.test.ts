@@ -12,6 +12,7 @@ import {
 Deno.test("chaque origine a son mot et sa date", () => {
   assertEquals(origineDite("capture"), { mot: "Capturé", date: "Attrapé le" });
   assertEquals(origineDite("oeuf").date, "Éclos le");
+  assertEquals(origineDite("miracle"), { mot: "Reçu à l'échange miracle", date: "Reçu le" });
   assertEquals(origineDite("fossile").date, "Ressuscité le");
   assertEquals(origineDite("starter").mot, "Son starter");
   assertEquals(origineDite("ancienne_equipe").date, "Retrouvé le");

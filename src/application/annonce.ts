@@ -74,6 +74,8 @@ export const TITRES = {
   //  dans la phrase juste en dessous.
   pension: "Pension",
   marche: "Marché des dresseurs",
+  //  Le nom du sujet t93, tel qu'il est sur le forum.
+  miracle: "L'échange miracle",
 } as const;
 
 export type Titre = keyof typeof TITRES;

@@ -86,6 +86,7 @@
     "porte": "deno run -A outils/porte.mjs",
     "fiche-de-liens": "deno run -A outils/fiche-de-liens.mjs",
     "tuto-fiche-de-liens": "deno run -A outils/tuto-fiche-de-liens.mjs",
+    "demandes-de-rp": "deno run -A outils/demandes-de-rp.mjs",
     "balises": "python3 outils/balises.py && deno run -A outils/balises.mjs",
     "listes": "python3 outils/listes.py && deno run -A outils/listes.mjs",
     "pliable": "deno run -A outils/pliable.mjs",

@@ -467,16 +467,16 @@
       case "annonce": {
         const sorte = c[0];
         const pokemonId = uuid(1);
-        const carte = carteLue(c, 2);
+        const carte2 = carteLue(c, 2);
         const prix = entier(c[9], 0, PRIX_MAX);
         if (sorte !== "echange" && sorte !== "vente" && sorte !== "don") return "illisible";
-        if (pokemonId === null || carte === null || prix === null) return "illisible";
+        if (pokemonId === null || carte2 === null || prix === null) return "illisible";
         if (sorte === "vente" && prix < 1) return "illisible";
         return {
           quoi,
           sorte,
           pokemonId,
-          carte,
+          carte: carte2,
           voeu: sorte === "echange" ? voeuLu(c, 6) : {
             quoi: "tout"
           },
@@ -487,29 +487,29 @@
       case "propose": {
         const annonceId = uuid(0);
         const pokemonId = uuid(1);
-        const carte = carteLue(c, 2);
+        const carte2 = carteLue(c, 2);
         const contre = carteLue(c, 6);
-        if (annonceId === null || pokemonId === null || carte === null || contre === null) {
+        if (annonceId === null || pokemonId === null || carte2 === null || contre === null) {
           return "illisible";
         }
         return {
           quoi,
           annonceId,
           pokemonId,
-          carte,
+          carte: carte2,
           contre,
           pseudo: decoder(c[10])
         };
       }
       case "prend": {
         const annonceId = uuid(0);
-        const carte = carteLue(c, 1);
+        const carte2 = carteLue(c, 1);
         const prix = entier(c[5], 0, PRIX_MAX);
-        if (annonceId === null || carte === null || prix === null) return "illisible";
+        if (annonceId === null || carte2 === null || prix === null) return "illisible";
         return {
           quoi,
           annonceId,
-          carte,
+          carte: carte2,
           prix,
           pseudo: decoder(c[6])
         };
@@ -517,27 +517,27 @@
       case "repond": {
         const reponse = c[0];
         const propositionId = entier(c[1], 1, Number.MAX_SAFE_INTEGER);
-        const carte = carteLue(c, 2);
+        const carte2 = carteLue(c, 2);
         const contre = carteLue(c, 6);
         if (reponse !== "accepte" && reponse !== "refuse") return "illisible";
-        if (propositionId === null || carte === null || contre === null) return "illisible";
+        if (propositionId === null || carte2 === null || contre === null) return "illisible";
         return {
           quoi,
           reponse,
           propositionId,
           propositionRang: entier(c[11], 1, 999) ?? 1,
-          carte,
+          carte: carte2,
           contre,
           pseudo: decoder(c[10])
         };
       }
       case "retire": {
         const annonceId = uuid(0);
-        const carte = carteLue(c, 1);
-        return annonceId === null || carte === null ? "illisible" : {
+        const carte2 = carteLue(c, 1);
+        return annonceId === null || carte2 === null ? "illisible" : {
           quoi,
           annonceId,
-          carte
+          carte: carte2
         };
       }
       default:
@@ -575,11 +575,11 @@
     const o = objet2(brut);
     const annonces = liste2(o.annonces).flatMap((x) => {
       const a = objet2(x);
-      const carte = carteDepuis(a.carte);
+      const carte2 = carteDepuis(a.carte);
       const sorte = a.sorte;
       const messageId = entier2(a.messageId);
       if (sorte !== "echange" && sorte !== "vente" && sorte !== "don") return [];
-      if (carte === null || messageId === null || texte(a.id) === "") return [];
+      if (carte2 === null || messageId === null || texte(a.id) === "") return [];
       return [
         {
           id: texte(a.id),
@@ -587,7 +587,7 @@
           sorte,
           pseudo: texte(a.pseudo),
           forumUserId: entier2(a.forumUserId) ?? 0,
-          carte,
+          carte: carte2,
           voeuEspeceId: entier2(a.voeuEspeceId),
           voeuEspece: texte(a.voeuEspece) || null,
           voeuNiveau: entier2(a.voeuNiveau) ?? 1,
@@ -621,11 +621,11 @@
       pokedollars: entier2(o.pokedollars) ?? 0,
       pokemon: liste2(o.pokemon).flatMap((x) => {
         const p = objet2(x);
-        const carte = carteDepuis(p);
-        if (carte === null || texte(p.id) === "") return [];
+        const carte2 = carteDepuis(p);
+        if (carte2 === null || texte(p.id) === "") return [];
         return [
           {
-            ...carte,
+            ...carte2,
             id: texte(p.id),
             rang: p.ou === "equipe" ? "\xC9quipe" : p.ou === "pension" ? "Pension" : `Bo\xEEte ${entier2(p.boite) ?? 1}`,
             empeche: texte(p.empeche) || null
@@ -996,12 +996,12 @@ ${ecrireLeGeste(g2)}`;
     if (seuls.length > 0) {
       const grille = el(doc, "div", "wm-prl__galerie");
       for (const p of seuls) {
-        const carte = el(doc, "article", "wm-prl__carte wm-prl__portrait");
+        const carte2 = el(doc, "article", "wm-prl__carte wm-prl__portrait");
         const dit = el(doc, "div", "wm-prl__dit");
         dit.append(...ligne(doc, "wm-prl__debut wm-prl__debut--5", p.histoire), lien(doc, p.adresse, "Lire le pr\xE9-lien", p.titre));
         const nom = el(doc, "h4", "wm-prl__nom", p.titre);
-        carte.append(affiche(doc, p.image, "portrait", nom, p.age), dit);
-        grille.append(carte);
+        carte2.append(affiche(doc, p.image, "portrait", nom, p.age), dit);
+        grille.append(carte2);
       }
       const place = el(doc, "a", "wm-prl__place");
       place.href = ecrire;
@@ -1014,12 +1014,12 @@ ${ecrireLeGeste(g2)}`;
     if (groupes.length > 0) {
       const cartes = groupes.map((g2) => {
         const persos = g2.groupe ?? [];
-        const carte = el(doc, "article", "wm-prl__carte wm-prl__groupe");
+        const carte2 = el(doc, "article", "wm-prl__carte wm-prl__groupe");
         const entete = el(doc, "div", "wm-prl__entete");
         const nom = el(doc, "div");
         nom.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", g2.titre), ...ligne(doc, "wm-prl__info", persos.length === 0 ? "" : compter(persos.length, "personnage")));
         entete.append(nom, lien(doc, g2.adresse, "Lire le pr\xE9-lien", g2.titre));
-        carte.append(entete, ...ligne(doc, "wm-prl__debut", g2.histoire));
+        carte2.append(entete, ...ligne(doc, "wm-prl__debut", g2.histoire));
         const grille = el(doc, "div", "wm-prl__galerie");
         for (const p of persos) {
           const un = el(doc, "div", "wm-prl__membre");
@@ -1031,21 +1031,21 @@ ${ecrireLeGeste(g2)}`;
           }
           grille.append(un);
         }
-        if (persos.length > 0) carte.append(grille);
-        return carte;
+        if (persos.length > 0) carte2.append(grille);
+        return carte2;
       });
       blocs.push(rayon("Un groupe", groupes.length, ...cartes));
     }
     return blocs;
   }
   function fiche(doc, p, ou, mot3, faits = [], etat = []) {
-    const carte = el(doc, "article", "wm-prl__carte wm-prl__fiche");
+    const carte2 = el(doc, "article", "wm-prl__carte wm-prl__fiche");
     const pied = el(doc, "div", "wm-prl__pied");
     pied.append(...etat, lien(doc, ou, mot3, p.nom));
     const dit = el(doc, "div", "wm-prl__dit");
     dit.append(el(doc, "h4", "wm-prl__nom", p.nom), ...ligne(doc, "wm-prl__info", p.info), ...faits, ...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte), pied);
-    carte.append(cadre2(doc, p.image, "fiche"), dit);
-    return carte;
+    carte2.append(cadre2(doc, p.image, "fiche"), dit);
+    return carte2;
   }
   function leRegistre(doc, s, photo) {
     const rayon = (mot3, combien, ...dedans) => {
@@ -1096,7 +1096,7 @@ ${ecrireLeGeste(g2)}`;
     }
     if (s.intrigues.length > 0) {
       rayons.push(rayon("Li\xE9s \xE0 l'intrigue", compter(s.intrigues.reduce((n, i) => n + i.roles.length, 0), "r\xF4le"), ...s.intrigues.map((i) => {
-        const carte = el(doc, "article", "wm-prl__carte wm-prl__groupe");
+        const carte2 = el(doc, "article", "wm-prl__carte wm-prl__groupe");
         const roles = el(doc, "div", "wm-prl__roles");
         for (const r of i.roles) {
           const un = el(doc, "div", "wm-prl__role");
@@ -1107,8 +1107,8 @@ ${ecrireLeGeste(g2)}`;
         }
         const entete = el(doc, "div", "wm-prl__entete");
         entete.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", i.titre), lien(doc, INTRIGUES, "Voir le sujet", i.titre));
-        carte.append(entete, ...ligne(doc, "wm-prl__debut", i.histoire), roles);
-        return carte;
+        carte2.append(entete, ...ligne(doc, "wm-prl__debut", i.histoire), roles);
+        return carte2;
       })));
     }
     return rayons;
@@ -1202,15 +1202,15 @@ ${ecrireLeGeste(g2)}`;
       parIdentifiant
     };
   }
-  function adresseParIdentifiant(carte, objetId) {
-    if (carte === null || objetId === null || objetId === void 0) return null;
-    return adresseDeLaVignette(carte, carte.parIdentifiant.get(objetId));
+  function adresseParIdentifiant(carte2, objetId) {
+    if (carte2 === null || objetId === null || objetId === void 0) return null;
+    return adresseDeLaVignette(carte2, carte2.parIdentifiant.get(objetId));
   }
-  function adresseDeLaVignette(carte, slug2) {
-    if (carte === null || slug2 === void 0) return null;
+  function adresseDeLaVignette(carte2, slug2) {
+    if (carte2 === null || slug2 === void 0) return null;
     const propre = slug2.trim();
-    if (propre === "" || !carte.slugs.includes(propre)) return null;
-    return `${carte.base}/${propre}.png`;
+    if (propre === "" || !carte2.slugs.includes(propre)) return null;
+    return `${carte2.base}/${propre}.png`;
   }
   var PREMIER_MORCEAU = "centre-1.png";
   function adresseDesPokedollars(racineDuDepot) {
@@ -1223,7 +1223,7 @@ ${ecrireLeGeste(g2)}`;
     const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
     return `${base}img/fouille/oeuf.svg`;
   }
-  function composerLesAdresses(carte, fossiles, racineDuDepot) {
+  function composerLesAdresses(carte2, fossiles, racineDuDepot) {
     const parFossile = /* @__PURE__ */ new Map();
     if (fossiles !== null && racineDuDepot !== null && racineDuDepot !== "") {
       const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
@@ -1234,7 +1234,7 @@ ${ecrireLeGeste(g2)}`;
     }
     return (objetId) => {
       if (objetId === null || objetId === void 0) return null;
-      const duCatalogue = adresseParIdentifiant(carte, objetId);
+      const duCatalogue = adresseParIdentifiant(carte2, objetId);
       if (duCatalogue !== null) return duCatalogue;
       return parFossile.get(objetId) ?? null;
     };
@@ -2413,25 +2413,25 @@ ${MOT_DE_CLOTURE}`;
     return element2(doc, "p", "wm-bilan__section", titre2);
   }
   function carteDePokemon(doc, decor, p, classe) {
-    const carte = element2(doc, "span", classe);
+    const carte2 = element2(doc, "span", classe);
     const sprite3 = spriteDe(doc, decor, p.especeId, "wm-bilan__sprite");
-    if (sprite3 !== null) carte.appendChild(sprite3);
-    carte.appendChild(element2(doc, "span", "wm-bilan__nom", p.nom));
-    if (p.legende !== "") carte.appendChild(element2(doc, "span", "wm-bilan__legende", p.legende));
-    return carte;
+    if (sprite3 !== null) carte2.appendChild(sprite3);
+    carte2.appendChild(element2(doc, "span", "wm-bilan__nom", p.nom));
+    if (p.legende !== "") carte2.appendChild(element2(doc, "span", "wm-bilan__legende", p.legende));
+    return carte2;
   }
   function carteDObjet(doc, o) {
-    const carte = element2(doc, "span", "wm-bilan__objet");
-    if (o.adresse !== null) carte.appendChild(image2(doc, "wm-bilan__objet-image", o.adresse));
-    carte.append(element2(doc, "span", "wm-bilan__objet-nom", o.nom), element2(doc, "span", "wm-bilan__objet-dit", `\xD7 ${o.quantite}`));
-    return carte;
+    const carte2 = element2(doc, "span", "wm-bilan__objet");
+    if (o.adresse !== null) carte2.appendChild(image2(doc, "wm-bilan__objet-image", o.adresse));
+    carte2.append(element2(doc, "span", "wm-bilan__objet-nom", o.nom), element2(doc, "span", "wm-bilan__objet-dit", `\xD7 ${o.quantite}`));
+    return carte2;
   }
   function carteDePokedollars(doc, decor, n) {
-    const carte = element2(doc, "span", "wm-bilan__objet wm-bilan__objet--argent");
+    const carte2 = element2(doc, "span", "wm-bilan__objet wm-bilan__objet--argent");
     const adresse2 = adresseDesPokedollars(decor?.depot ?? null);
-    if (adresse2 !== null) carte.appendChild(image2(doc, "wm-bilan__objet-image", adresse2));
-    carte.append(element2(doc, "span", "wm-bilan__objet-nom", "Pok\xE9dollars"), element2(doc, "span", "wm-bilan__objet-dit", ecartDePokedollars(n)));
-    return carte;
+    if (adresse2 !== null) carte2.appendChild(image2(doc, "wm-bilan__objet-image", adresse2));
+    carte2.append(element2(doc, "span", "wm-bilan__objet-nom", "Pok\xE9dollars"), element2(doc, "span", "wm-bilan__objet-dit", ecartDePokedollars(n)));
+    return carte2;
   }
   function colonneDuJoueur(doc, decor, v, mien, avecPseudo = true) {
     const colonne = element2(doc, "article", "wm-bilan__colonne");
@@ -3050,7 +3050,7 @@ ${MOT_DE_CLOTURE}`;
       });
       return g2;
     };
-    const champ2 = (mot4, entree) => {
+    const champ3 = (mot4, entree) => {
       const l = el2(doc, "label", "wm-marche__etiquette", mot4);
       entree.classList.add("wm-marche__champ");
       entree.addEventListener("input", () => rafraichir());
@@ -3088,9 +3088,9 @@ ${MOT_DE_CLOTURE}`;
     mot3.rows = 2;
     mot3.maxLength = MOT_MAX;
     const blocEspece = el2(doc, "div", "wm-marche__champs");
-    blocEspece.append(champ2("Quel Pok\xE9mon", espece), champ2("Niveau minimum", niveau), especes);
+    blocEspece.append(champ3("Quel Pok\xE9mon", espece), champ3("Niveau minimum", niveau), especes);
     const blocType = el2(doc, "div", "wm-marche__champs");
-    blocType.append(champ2("Quel type", type));
+    blocType.append(champ3("Quel type", type));
     const blocVoeu = el2(doc, "div", "wm-marche__groupe");
     blocVoeu.append(question("En \xE9change de"), groupe([
       [
@@ -3107,7 +3107,7 @@ ${MOT_DE_CLOTURE}`;
       ]
     ], () => veut, (v) => veut = v), blocEspece, blocType);
     const blocPrix = el2(doc, "div", "wm-marche__champs");
-    blocPrix.append(champ2("\xC0 quel prix, en \u20BD", prix));
+    blocPrix.append(champ3("\xC0 quel prix, en \u20BD", prix));
     const apercu = el2(doc, "div", "wm-marche__apercu");
     const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       const g2 = geste();
@@ -3117,7 +3117,7 @@ ${MOT_DE_CLOTURE}`;
       const nom = choisi === null ? "" : nomDe(choisi);
       choisi = null;
       mot3.value = "";
-      choix2.replaceWith(choix2 = nouveauChoix());
+      choix3.replaceWith(choix3 = nouveauChoix());
       rafraichir();
       dire(`${nom} est dans ta r\xE9ponse. Tu peux en ajouter un autre, ou l'envoyer.`, "oui");
     });
@@ -3198,17 +3198,17 @@ ${MOT_DE_CLOTURE}`;
       rafraichir();
       if (erreur !== null) dire(erreur, "non");
     });
-    let choix2 = nouveauChoix();
+    let choix3 = nouveauChoix();
     const pied = el2(doc, "div", "wm-marche__pied");
     pied.append(avis, bouton(doc, "Fermer", fermer, "creux"), ok);
-    f.append(question("Lequel ?"), choix2, question("Je veux"), groupe([
+    f.append(question("Lequel ?"), choix3, question("Je veux"), groupe([
       "echange",
       "vente",
       "don"
     ].map((s) => [
       s,
       SORTES[s].choix
-    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ2("Un mot, si tu veux", mot3), apercu, pied, el2(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
+    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ3("Un mot, si tu veux", mot3), apercu, pied, el2(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
     rafraichir();
     return f;
   }
@@ -3499,7 +3499,7 @@ ${MOT_DE_CLOTURE}`;
             pokemon(g2.carte)
           ];
       }
-      const carte = el2(doc, "div", `wm-troc wm-troc--${sorte}`);
+      const carte2 = el2(doc, "div", `wm-troc wm-troc--${sorte}`);
       const tete = el2(doc, "div", "wm-troc__tete");
       tete.append(el2(doc, "p", "wm-troc__titre", titre2));
       const face = el2(doc, "div", "wm-troc__face");
@@ -3507,9 +3507,9 @@ ${MOT_DE_CLOTURE}`;
       if (cotes.length > 1) {
         face.append(signe(doc, sorte, sorte === "don" ? "\u2192" : "\u21C4"), poserLeCote(cotes[1]));
       }
-      carte.append(tete, face);
+      carte2.append(tete, face);
       if (g2.quoi === "annonce" && g2.mot !== "") {
-        carte.append(el2(doc, "p", "wm-marche__citation", g2.mot));
+        carte2.append(el2(doc, "p", "wm-marche__citation", g2.mot));
       }
       const vu = d.etat.messages.get(clefDuGeste(id, rang)) ?? null;
       const etat = etatDit(g2, vu?.etat ?? null);
@@ -3530,22 +3530,502 @@ ${MOT_DE_CLOTURE}`;
           dit.textContent = mot3;
         };
         pied.append(dit, bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
-        carte.append(pied);
+        carte2.append(pied);
       } else if (etat.length > 0 && etat.length <= 20) {
         tete.append(el2(doc, "p", "wm-troc__etat", etat.replace(/\.$/, "")));
       } else if (etat !== "") {
         const pied = el2(doc, "div", "wm-marche__pied");
         pied.append(el2(doc, "p", "wm-marche__avis", etat));
-        carte.append(pied);
+        carte2.append(pied);
       }
       if (marqueur !== null) cacherLaPhrase(doc, marqueur, phraseDuGeste(g2, nommer(d)));
-      rangeePour(doc, corps, marqueur).append(carte);
+      rangeePour(doc, corps, marqueur).append(carte2);
       if (vu !== null && vu.etat !== INCONNU) {
         corps.closest(".post")?.querySelector(".wm-attente")?.remove();
       }
       posees += 1;
     }
     return posees;
+  }
+
+  // src/domaine/demandes-de-rp.ts
+  var TYPES_DE_RP = [
+    "capture",
+    "combat",
+    "normal"
+  ];
+  var IDEE_MAX = 3e3;
+  var TITRE_MAX = 160;
+  var AVATAR_MAX = 500;
+  function encoder2(texte6) {
+    return encodeURIComponent(texte6).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function avatarSur(brut) {
+    const a = (brut ?? "").trim();
+    if (a === "" || a.length > AVATAR_MAX) return null;
+    if (/^https:\/\/[^\s"'<>]+$/i.test(a)) return a;
+    if (/^\/[^/\s"'<>][^\s"'<>]*$/.test(a)) return a;
+    return null;
+  }
+  function ecrireLaDemande(d) {
+    const avatar = encoder2(avatarSur(d.avatar) ?? "");
+    const champs = d.quoi === "partenaire" ? [
+      d.type,
+      d.contexte ? 1 : 0,
+      encoder2(d.contexte ? d.idee.trim().slice(0, IDEE_MAX) : ""),
+      avatar
+    ] : [
+      d.type,
+      d.sujetId,
+      encoder2(d.titre.trim().slice(0, TITRE_MAX)),
+      encoder2(d.lieu.trim().slice(0, TITRE_MAX)),
+      avatar
+    ];
+    return `[[WM-PARTENAIRE:${[
+      d.quoi,
+      ...champs
+    ].join(",")}]]`;
+  }
+
+  // src/navigateur/demandes-de-rp.ts
+  var NOM_DU_TYPE = {
+    capture: "Capture",
+    combat: "Combat",
+    normal: "Normal"
+  };
+  function lireLeTableau(brut) {
+    if (!Array.isArray(brut)) return null;
+    return brut.flatMap((l) => {
+      const o = l ?? {};
+      const type = o.type;
+      if (typeof o.messageId !== "number" || !TYPES_DE_RP.includes(type) || o.quoi !== "partenaire" && o.quoi !== "libre" || typeof o.forumUserId !== "number" || typeof o.deposeLe !== "string") {
+        return [];
+      }
+      const texte6 = (v) => typeof v === "string" ? v : "";
+      return [
+        {
+          messageId: o.messageId,
+          quoi: o.quoi,
+          type,
+          contexte: o.contexte === true,
+          idee: texte6(o.idee),
+          pseudo: texte6(o.pseudo),
+          forumUserId: o.forumUserId,
+          avatar: avatarSur(texte6(o.avatar)),
+          deposeLe: o.deposeLe,
+          trouve: o.trouve === true,
+          rpSujetId: typeof o.rpSujetId === "number" ? o.rpSujetId : null,
+          rpTitre: texte6(o.rpTitre),
+          rpLieu: texte6(o.rpLieu)
+        }
+      ];
+    });
+  }
+  function depuisQuand(deposeLe, maintenant) {
+    const t = Date.parse(deposeLe);
+    if (Number.isNaN(t)) return "";
+    const minutes = Math.max(0, Math.floor((maintenant - t) / 6e4));
+    if (minutes < 1) return "\xE0 l'instant";
+    if (minutes < 60) return `il y a ${minutes} minute${minutes > 1 ? "s" : ""}`;
+    const heures = Math.floor(minutes / 60);
+    if (heures < 24) return `il y a ${heures} heure${heures > 1 ? "s" : ""}`;
+    const jours = Math.floor(heures / 24);
+    return `il y a ${jours} jour${jours > 1 ? "s" : ""}`;
+  }
+  function filtrer(cartes, f) {
+    return f === "tout" ? cartes : cartes.filter((c) => c.type === f);
+  }
+  function compter2(cartes) {
+    const n = {
+      tout: cartes.length,
+      capture: 0,
+      combat: 0,
+      normal: 0
+    };
+    for (const c of cartes) n[c.type] += 1;
+    return n;
+  }
+  function parPartie(cartes) {
+    return {
+      partenaires: cartes.filter((c) => c.quoi === "partenaire"),
+      libres: cartes.filter((c) => c.quoi === "libre")
+    };
+  }
+  function gestesPossibles(c, moi) {
+    if (moi === null || moi !== c.forumUserId || c.trouve) return [];
+    return c.quoi === "partenaire" ? [
+      "trouve",
+      "retire"
+    ] : [
+      "retire"
+    ];
+  }
+  function sujetColle(texte6) {
+    const t = texte6.trim();
+    const m = /(?:^|\/)t(\d{1,9})(?:[-#?p/]|$)/.exec(t) ?? /^(\d{1,9})$/.exec(t);
+    if (m === null) return null;
+    const n = Number(m[1]);
+    return n > 0 ? n : null;
+  }
+  function messageDeLaDemande(d, adresseDuSujet2 = "") {
+    const phrase = d.quoi === "partenaire" ? `Je cherche un partenaire pour un RP ${NOM_DU_TYPE[d.type].toLowerCase()}.
+
+` + (d.contexte && d.idee.trim() !== "" ? `Mon id\xE9e de contexte :
+${d.idee.trim()}` : "Pas d'id\xE9e de contexte : on l'invente ensemble.") : `Je propose un RP libre (${NOM_DU_TYPE[d.type].toLowerCase()}), \xE0 rejoindre : [url=${adresseDuSujet2 || `/t${d.sujetId}-`}]${d.titre || `t${d.sujetId}`}[/url]` + (d.lieu ? ` \u2014 ${d.lieu}` : "") + ".";
+    return `${phrase}
+
+${ecrireLaDemande(d)}`;
+  }
+
+  // src/navigateur/tableau-des-rp.ts
+  function adresseDuSujet(sujetId, messageId) {
+    const base = `/t${sujetId}-`;
+    return messageId === null || messageId === void 0 ? base : `${base}#${messageId}`;
+  }
+
+  // src/adaptateurs/navigateur/module-demandes-de-rp.ts
+  var TABLEAU2 = "[data-wm-demandes-rp]";
+  var FORMULAIRE = "wm-demandes-rp-formulaire";
+  function el3(doc, tag, classe, texte6) {
+    const e = doc.createElement(tag);
+    e.className = classe;
+    if (texte6 !== void 0) e.textContent = texte6;
+    return e;
+  }
+  function initiales(pseudo) {
+    return pseudo.split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0]).join("").toUpperCase() || "?";
+  }
+  function teinte(pseudo) {
+    let h = 0;
+    for (const c of pseudo) h = (h * 31 + c.charCodeAt(0)) % 997;
+    return h % 4;
+  }
+  function carte(d, c, apres) {
+    const { doc } = d;
+    const li = el3(doc, "li", "wm-demandes-rp__carte");
+    li.dataset.wmDemande = String(c.messageId);
+    if (c.trouve) li.classList.add("wm-demandes-rp__carte--trouvee");
+    if (d.moi !== null && d.moi === c.forumUserId) {
+      li.classList.add("wm-demandes-rp__carte--mienne");
+    }
+    const qui = el3(doc, "div", "wm-demandes-rp__qui");
+    if (c.avatar !== null) {
+      const img = el3(doc, "img", "wm-demandes-rp__avatar");
+      img.src = c.avatar;
+      img.alt = "";
+      img.loading = "lazy";
+      qui.append(img);
+    } else {
+      qui.append(el3(doc, "span", `wm-demandes-rp__avatar wm-demandes-rp__avatar--initiales wm-demandes-rp__avatar--${teinte(c.pseudo)}`, initiales(c.pseudo)));
+    }
+    const mots = el3(doc, "div", "wm-demandes-rp__qui-mots");
+    const nom = el3(doc, "a", "wm-demandes-rp__nom", c.pseudo);
+    nom.href = `/u${c.forumUserId}`;
+    mots.append(nom, el3(doc, "span", "wm-demandes-rp__depuis", depuisQuand(c.deposeLe, d.maintenant)));
+    qui.append(mots, el3(doc, "span", `wm-demandes-rp__type wm-demandes-rp__type--${c.type}`, NOM_DU_TYPE[c.type]));
+    li.append(qui);
+    if (c.quoi === "partenaire") {
+      if (c.contexte && c.idee !== "") {
+        li.append(el3(doc, "p", "wm-demandes-rp__mot", "Son id\xE9e de contexte"));
+        const idee = el3(doc, "p", "wm-demandes-rp__idee", c.idee);
+        li.append(idee);
+        if (c.idee.length > 260) {
+          idee.classList.add("wm-demandes-rp__idee--repliee");
+          const plus = el3(doc, "button", "wm-demandes-rp__plus", "Lire la suite");
+          plus.type = "button";
+          plus.addEventListener("click", () => {
+            const repliee = idee.classList.toggle("wm-demandes-rp__idee--repliee");
+            plus.textContent = repliee ? "Lire la suite" : "Replier";
+          });
+          li.append(plus);
+        }
+      } else {
+        li.append(el3(doc, "p", "wm-demandes-rp__sans", "Pas d'id\xE9e de contexte : \xE0 inventer ensemble."));
+      }
+    } else if (c.rpSujetId !== null) {
+      const rp = el3(doc, "a", "wm-demandes-rp__rp");
+      rp.href = adresseDuSujet(c.rpSujetId);
+      rp.append(el3(doc, "b", "wm-demandes-rp__rp-titre", c.rpTitre || `Sujet t${c.rpSujetId}`));
+      if (c.rpLieu !== "") rp.append(el3(doc, "span", "wm-demandes-rp__rp-lieu", c.rpLieu));
+      li.append(rp);
+    }
+    const pied = el3(doc, "div", "wm-demandes-rp__pied");
+    const dit = el3(doc, "p", "wm-demandes-rp__dit");
+    dit.setAttribute("aria-live", "polite");
+    const gestes = gestesPossibles(c, d.moi);
+    if (c.trouve) {
+      pied.append(el3(doc, "span", "wm-demandes-rp__trouve", "\u2713 A trouv\xE9 un partenaire"));
+    } else if (gestes.length > 0) {
+      for (const g2 of gestes) {
+        const b = el3(doc, "button", "wm-demandes-rp__bouton", g2 === "trouve" ? "J'ai trouv\xE9" : "Retirer");
+        b.type = "button";
+        b.dataset.wmGeste = g2;
+        b.addEventListener("click", () => {
+          for (const x of pied.querySelectorAll("button")) {
+            x.disabled = true;
+          }
+          void d.geste(c.messageId, g2).then((fait) => {
+            if (!fait) {
+              dit.textContent = "\xC7a n'a pas march\xE9. V\xE9rifie que ton carnet est connect\xE9, et r\xE9essaie.";
+              for (const x of pied.querySelectorAll("button")) {
+                x.disabled = false;
+              }
+              return;
+            }
+            apres(c.messageId, g2);
+          });
+        });
+        pied.append(b);
+      }
+    } else if (c.quoi === "partenaire") {
+      const r = el3(doc, "a", "wm-demandes-rp__lien", "Lui r\xE9pondre \u2192");
+      r.href = `/post?p=${c.messageId}&mode=quote`;
+      pied.append(r);
+    } else if (c.rpSujetId !== null) {
+      const r = el3(doc, "a", "wm-demandes-rp__lien", "Rejoindre ce RP \u2192");
+      r.href = adresseDuSujet(c.rpSujetId);
+      pied.append(r);
+    }
+    li.append(pied, dit);
+    return li;
+  }
+  function poserLeTableauDesDemandes(d) {
+    const ou = d.doc.querySelector(TABLEAU2);
+    if (ou === null) return false;
+    ou.replaceChildren();
+    if (d.cartes === null) {
+      ou.append(el3(d.doc, "p", "wm-demandes-rp__vide", "Le tableau ne se charge pas pour le moment. Recharge la page dans un instant."));
+      return true;
+    }
+    const cartes = [
+      ...d.cartes
+    ];
+    let filtre = "tout";
+    const barre = el3(d.doc, "div", "wm-demandes-rp__barre");
+    const filtres = el3(d.doc, "div", "wm-demandes-rp__filtres");
+    filtres.setAttribute("role", "group");
+    filtres.setAttribute("aria-label", "Filtrer par type de RP");
+    barre.append(filtres);
+    if (d.formulaire) {
+      const deposer = el3(d.doc, "a", "wm-demandes-rp__deposer", "\uFF0B D\xE9poser ma demande");
+      deposer.href = `#${FORMULAIRE}`;
+      barre.append(deposer);
+    }
+    const corps = el3(d.doc, "div", "wm-demandes-rp__corps");
+    ou.append(barre, corps);
+    const peindre = () => {
+      const n = compter2(cartes);
+      filtres.replaceChildren();
+      for (const f of [
+        "tout",
+        ...TYPES_DE_RP
+      ]) {
+        const b = el3(d.doc, "button", "wm-demandes-rp__filtre");
+        b.type = "button";
+        b.dataset.wmFiltre = f;
+        b.setAttribute("aria-pressed", String(f === filtre));
+        b.append(f === "tout" ? "Tout" : NOM_DU_TYPE[f], el3(d.doc, "span", "wm-demandes-rp__compte", String(n[f])));
+        b.addEventListener("click", () => {
+          filtre = f;
+          peindre();
+        });
+        filtres.append(b);
+      }
+      corps.replaceChildren();
+      const { partenaires, libres } = parPartie(filtrer(cartes, filtre));
+      for (const [titre2, liste3, mot3, vide] of [
+        [
+          "Cherchent un partenaire",
+          partenaires,
+          "demande",
+          "Personne ne cherche de partenaire pour l'instant."
+        ],
+        [
+          "RP libres \xE0 rejoindre",
+          libres,
+          "sujet",
+          "Aucun RP libre \xE0 rejoindre pour l'instant."
+        ]
+      ]) {
+        const partie = el3(d.doc, "section", "wm-demandes-rp__partie");
+        const h = el3(d.doc, "h3", "wm-demandes-rp__titre", titre2);
+        h.append(el3(d.doc, "span", "wm-demandes-rp__combien", `${liste3.length} ${mot3}${liste3.length > 1 ? "s" : ""}`));
+        partie.append(h);
+        if (liste3.length === 0) partie.append(el3(d.doc, "p", "wm-demandes-rp__vide", vide));
+        else {
+          const ul = el3(d.doc, "ul", "wm-demandes-rp__grille");
+          for (const c of liste3) ul.append(carte(d, c, apres));
+          partie.append(ul);
+        }
+        corps.append(partie);
+      }
+    };
+    const apres = (messageId, geste) => {
+      const i = cartes.findIndex((c) => c.messageId === messageId);
+      if (i < 0) return;
+      if (geste === "retire") cartes.splice(i, 1);
+      else cartes[i] = {
+        ...cartes[i],
+        trouve: true
+      };
+      peindre();
+    };
+    peindre();
+    return true;
+  }
+  function choix2(doc, nom, options, defaut) {
+    const bloc2 = el3(doc, "div", "wm-demandes-rp__choix");
+    bloc2.setAttribute("role", "radiogroup");
+    const ecouteurs = [];
+    for (const [valeur, texte6] of options) {
+      const label = el3(doc, "label", "wm-demandes-rp__option");
+      const input = el3(doc, "input", "wm-demandes-rp__radio");
+      input.type = "radio";
+      input.name = nom;
+      input.value = valeur;
+      input.checked = valeur === defaut;
+      input.addEventListener("change", () => ecouteurs.forEach((f) => f()));
+      label.append(input, el3(doc, "span", "wm-demandes-rp__option-mot", texte6));
+      bloc2.append(label);
+    }
+    return {
+      bloc: bloc2,
+      valeur: () => bloc2.querySelector(`input[name="${nom}"]:checked`)?.value ?? defaut,
+      surChange: (f) => ecouteurs.push(f)
+    };
+  }
+  function champ(doc, titre2, dedans, aide) {
+    const c = el3(doc, "div", "wm-demandes-rp__champ");
+    c.append(el3(doc, "p", "wm-demandes-rp__etiquette", titre2), dedans);
+    if (aide !== void 0) c.append(el3(doc, "p", "wm-demandes-rp__aide", aide));
+    return c;
+  }
+  function poserLeFormulaireDeDemande(d) {
+    const { doc } = d;
+    if (doc.getElementById(FORMULAIRE) !== null) return false;
+    const editeur = doc.querySelector("#text_editor_textarea");
+    const form = editeur?.closest("form") ?? null;
+    if (form === null) return false;
+    const bloc2 = el3(doc, "div", "wm-demandes-rp__formulaire");
+    bloc2.id = FORMULAIRE;
+    const onglets = el3(doc, "div", "wm-demandes-rp__onglets");
+    onglets.setAttribute("role", "tablist");
+    const ongletP = el3(doc, "button", "wm-demandes-rp__onglet", "Je cherche un partenaire");
+    const ongletL = el3(doc, "button", "wm-demandes-rp__onglet", "Je propose un RP libre");
+    for (const o of [
+      ongletP,
+      ongletL
+    ]) {
+      o.type = "button";
+      o.setAttribute("role", "tab");
+    }
+    onglets.append(ongletP, ongletL);
+    const types = TYPES_DE_RP.map((t) => [
+      t,
+      NOM_DU_TYPE[t]
+    ]);
+    const panP = el3(doc, "div", "wm-demandes-rp__panneau");
+    const typeP = choix2(doc, "wm-rp-type", types, "capture");
+    const ctx = choix2(doc, "wm-rp-contexte", [
+      [
+        "oui",
+        "Oui"
+      ],
+      [
+        "non",
+        "Non, on l'invente ensemble"
+      ]
+    ], "non");
+    const idee = el3(doc, "textarea", "wm-demandes-rp__zone");
+    idee.maxLength = IDEE_MAX;
+    idee.rows = 6;
+    idee.placeholder = "Raconte ton id\xE9e : le lieu, ce qui se passe, ce que ton personnage cherche\u2026";
+    const champIdee = champ(doc, "Ton id\xE9e", idee, "Aussi long que tu veux. Le tableau en montre le d\xE9but, et le reste se d\xE9plie.");
+    const montrerIdee = () => champIdee.hidden = ctx.valeur() !== "oui";
+    ctx.surChange(montrerIdee);
+    montrerIdee();
+    panP.append(champ(doc, "Quel RP ?", typeP.bloc), champ(doc, "As-tu une id\xE9e de contexte ?", ctx.bloc), champIdee);
+    const panL = el3(doc, "div", "wm-demandes-rp__panneau");
+    const adresse2 = el3(doc, "input", "wm-demandes-rp__ligne");
+    adresse2.type = "url";
+    adresse2.placeholder = "https://mysteryinrhode.forumactif.com/t1050-\u2026";
+    const typeL = choix2(doc, "wm-rp-type-libre", types, "normal");
+    panL.append(champ(doc, "L'adresse de ton sujet", adresse2, "Il quitte le tableau d\xE8s que quelqu'un y r\xE9pond, ou quand il est cl\xF4tur\xE9."), champ(doc, "Quel RP ?", typeL.bloc));
+    const pied = el3(doc, "div", "wm-demandes-rp__ligne-pied");
+    const dit = el3(doc, "p", "wm-demandes-rp__aide", "Ta demande s'\xE9crit dans le message. Tu relis, tu envoies, et elle arrive au tableau au prochain passage.");
+    dit.setAttribute("aria-live", "polite");
+    const ecrire = el3(doc, "button", "wm-demandes-rp__ecrire", "\xC9crire ma demande");
+    ecrire.type = "button";
+    pied.append(dit, ecrire);
+    let libre = false;
+    const montrer = () => {
+      panP.hidden = libre;
+      panL.hidden = !libre;
+      ongletP.setAttribute("aria-selected", String(!libre));
+      ongletL.setAttribute("aria-selected", String(libre));
+      ecrire.textContent = libre ? "\xC9crire ma proposition" : "\xC9crire ma demande";
+    };
+    ongletP.addEventListener("click", () => {
+      libre = false;
+      montrer();
+    });
+    ongletL.addEventListener("click", () => {
+      libre = true;
+      montrer();
+    });
+    montrer();
+    const ajouter2 = (texte6) => {
+      const avant = d.brouillon.lire().trim();
+      d.brouillon.ecrire(avant === "" ? texte6 : `${avant}
+
+${texte6}`);
+    };
+    ecrire.addEventListener("click", () => {
+      if (!libre) {
+        const avecIdee = ctx.valeur() === "oui";
+        if (avecIdee && idee.value.trim() === "") {
+          dit.textContent = "\xC9cris ton id\xE9e, ou choisis \xAB Non, on l'invente ensemble \xBB.";
+          idee.focus();
+          return;
+        }
+        ajouter2(messageDeLaDemande({
+          quoi: "partenaire",
+          type: typeP.valeur(),
+          contexte: avecIdee,
+          idee: avecIdee ? idee.value : "",
+          avatar: d.avatar
+        }));
+        dit.textContent = "Ta demande est dans le message. Relis-la, et envoie.";
+        return;
+      }
+      const sujetId = sujetColle(adresse2.value);
+      if (sujetId === null) {
+        dit.textContent = "Colle l'adresse de ton sujet, celle qui commence par /t et un num\xE9ro.";
+        adresse2.focus();
+        return;
+      }
+      ecrire.disabled = true;
+      dit.textContent = "Je lis ton sujet\u2026";
+      void d.lireLeSujet(sujetId).then((lu3) => {
+        ecrire.disabled = false;
+        if (lu3 === null) {
+          dit.textContent = "Ce sujet ne s'ouvre pas. V\xE9rifie l'adresse.";
+          return;
+        }
+        ajouter2(messageDeLaDemande({
+          quoi: "libre",
+          type: typeL.valeur(),
+          sujetId,
+          titre: lu3.titre,
+          lieu: lu3.lieu,
+          avatar: d.avatar
+        }, lu3.adresse));
+        dit.textContent = "Ta proposition est dans le message. Relis-la, et envoie.";
+      });
+    });
+    bloc2.append(onglets, panP, panL, pied);
+    form.before(bloc2);
+    return true;
   }
 
   // src/navigateur/oeufs.ts
@@ -3803,12 +4283,12 @@ ${MOT_DE_CLOTURE}`;
     for (const [i, brut] of m[1].split("|").entries()) {
       const coupe = brut.indexOf("@");
       const id = (coupe < 0 ? brut : brut.slice(0, coupe)).trim();
-      const carte = coupe < 0 ? [] : brut.slice(coupe + 1).split(":");
-      const especeId = entierPositifOuNul(carte[0]);
-      const niveau = entierPositifOuNul(carte[1]);
-      const sexeLu = carte[2]?.trim();
+      const carte2 = coupe < 0 ? [] : brut.slice(coupe + 1).split(":");
+      const especeId = entierPositifOuNul(carte2[0]);
+      const niveau = entierPositifOuNul(carte2[1]);
+      const sexeLu = carte2[2]?.trim();
       const sexe = sexeLu !== void 0 && SEXES.includes(sexeLu) ? sexeLu : null;
-      const surnom = surnomDecode(carte[3]);
+      const surnom = surnomDecode(carte2[3]);
       if (depots.length >= DEPOTS_PAR_MESSAGE_MAX) {
         ecartees.push(`d\xE9p\xF4t ${i + 1} : au-del\xE0 des ${DEPOTS_PAR_MESSAGE_MAX} d'un message`);
         continue;
@@ -3853,7 +4333,7 @@ ${MOT_DE_CLOTURE}`;
   // src/adaptateurs/navigateur/module-depot.ts
   var CORPS2 = ".postbody .content";
   var LIGNE = /^\s*—\s*(.+?)\s*$/;
-  function el3(doc, nom, classe, texte6) {
+  function el4(doc, nom, classe, texte6) {
     const e = doc.createElement(nom);
     e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
@@ -3872,7 +4352,7 @@ ${MOT_DE_CLOTURE}`;
     };
   }
   function ligneDuDepot(doc, d, { nomDEspece, spriteDe: spriteDe2 }) {
-    const li = el3(doc, "li", "wm-depot__un");
+    const li = el4(doc, "li", "wm-depot__un");
     const adresse2 = d.especeId === null ? null : spriteDe2(d.especeId);
     const { nom, espece } = nomEtEspece(d, nomDEspece);
     if (adresse2 !== null) {
@@ -3885,19 +4365,19 @@ ${MOT_DE_CLOTURE}`;
       img.height = 36;
       li.append(img);
     }
-    li.append(el3(doc, "b", "wm-depot__nom", nom));
+    li.append(el4(doc, "b", "wm-depot__nom", nom));
     if (d.niveau !== null) {
-      li.append(el3(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
+      li.append(el4(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
     }
     if (d.sexe === "m" || d.sexe === "f") {
-      const s = el3(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
+      const s = el4(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
       s.setAttribute("data-wm-sexe", d.sexe);
       s.setAttribute("role", "img");
       s.setAttribute("aria-label", d.sexe === "f" ? "Femelle" : "M\xE2le");
       li.append(s);
     }
     if (espece !== null) {
-      li.append(el3(doc, "span", "wm-depot__apres", espece));
+      li.append(el4(doc, "span", "wm-depot__apres", espece));
     }
     return li;
   }
@@ -3955,9 +4435,9 @@ ${MOT_DE_CLOTURE}`;
       if (corps.querySelector(".wm-depot") !== null) continue;
       const lu3 = quoi.lire(marqueurs.map((m) => m.textContent ?? "").join("\n"));
       if (lu3 === null || lu3.depots.length === 0) continue;
-      const encart = el3(doc, "div", "wm-depot");
-      encart.append(el3(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
-      const liste3 = el3(doc, "ul", "wm-depot__liste");
+      const encart = el4(doc, "div", "wm-depot");
+      encart.append(el4(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
+      const liste3 = el4(doc, "ul", "wm-depot__liste");
       for (const d of lu3.depots) {
         liste3.append(ligneDuDepot(doc, d, {
           nomDEspece,
@@ -4003,11 +4483,11 @@ ${MOT_DE_CLOTURE}`;
     }
     return null;
   }
-  function instance(champ2) {
+  function instance(champ3) {
     const jq = jQueryDe(globalThis);
     if (jq === null) return null;
     try {
-      const sur2 = jq(champ2);
+      const sur2 = jq(champ3);
       if (typeof sur2?.sceditor !== "function") return null;
       const trouvee = sur2.sceditor("instance");
       return trouvee && typeof trouvee.val === "function" ? trouvee : null;
@@ -4017,14 +4497,14 @@ ${MOT_DE_CLOTURE}`;
   }
   var BrouillonForumactif = class _BrouillonForumactif {
     #champ;
-    constructor(champ2) {
-      this.#champ = champ2;
+    constructor(champ3) {
+      this.#champ = champ3;
     }
     /** Rend null s'il n'y a pas de formulaire de réponse sur cette page —
      *  ce qui est le cas de la plupart des pages du forum. */
     static surLaPage(doc) {
-      const champ2 = doc.querySelector(CHAMP);
-      return champ2 ? new _BrouillonForumactif(champ2) : null;
+      const champ3 = doc.querySelector(CHAMP);
+      return champ3 ? new _BrouillonForumactif(champ3) : null;
     }
     lire() {
       return instance(this.#champ)?.val() ?? this.#champ.value;
@@ -4069,7 +4549,7 @@ ${MOT_DE_CLOTURE}`;
   };
 
   // src/adaptateurs/navigateur/marqueurs.ts
-  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
   var CORPS3 = ".postbody .content";
   function masquerDansUnNoeud(texte6, doc) {
     const contenu = texte6.data;
@@ -4118,15 +4598,15 @@ ${MOT_DE_CLOTURE}`;
   function estUnChoixDeTheme(valeur) {
     return valeur === "clair" || valeur === "sombre" || valeur === "systeme";
   }
-  function themeApplique(choix2, systemeEstSombre2) {
-    if (choix2 === "systeme") return systemeEstSombre2 ? "sombre" : "clair";
-    return choix2;
+  function themeApplique(choix3, systemeEstSombre2) {
+    if (choix3 === "systeme") return systemeEstSombre2 ? "sombre" : "clair";
+    return choix3;
   }
   function destination(applique) {
     return applique === "clair" ? "sombre" : "clair";
   }
-  function choixApresClic(choix2, systemeEstSombre2) {
-    return destination(themeApplique(choix2, systemeEstSombre2));
+  function choixApresClic(choix3, systemeEstSombre2) {
+    return destination(themeApplique(choix3, systemeEstSombre2));
   }
 
   // src/adaptateurs/navigateur/coin-outils.ts
@@ -4315,7 +4795,7 @@ ${MOT_DE_CLOTURE}`;
   function sansLeLibelle(texte6) {
     return texte6.replace(/^[^:]*:\s*/, "").trim();
   }
-  function champ(racine, libelle2) {
+  function champ2(racine, libelle2) {
     for (const dl of Array.from(racine.querySelectorAll("dl"))) {
       const dt = dl.querySelector("dt");
       if (dt === null) continue;
@@ -4381,13 +4861,13 @@ ${MOT_DE_CLOTURE}`;
     const identifiant = identifiantDuProfil(doc.location?.pathname ?? "");
     const page = doc.createElement("div");
     page.className = "wm-profil-page";
-    const carte = doc.createElement("section");
-    carte.className = "wm-profil-page__carte";
+    const carte2 = doc.createElement("section");
+    carte2.className = "wm-profil-page__carte";
     const avatar = droite?.querySelector(".mod-login-avatar img") ?? null;
     if (avatar !== null) {
       avatar.removeAttribute("style");
       avatar.classList.add("wm-profil-page__avatar");
-      carte.appendChild(avatar);
+      carte2.appendChild(avatar);
     }
     const ident = doc.createElement("div");
     ident.className = "wm-profil-page__ident";
@@ -4419,11 +4899,11 @@ ${MOT_DE_CLOTURE}`;
     ident.appendChild(tete);
     const chiffres = doc.createElement("ul");
     chiffres.className = "wm-profil-page__chiffres";
-    const messages2 = champ(gauche, "Messages post\xE9s");
+    const messages2 = champ2(gauche, "Messages post\xE9s");
     if (messages2 !== null) {
       chiffres.appendChild(chiffre(doc, messages2.textContent?.trim() ?? "", "messages"));
     }
-    const inscription = champ(gauche, "Date d'inscription");
+    const inscription = champ2(gauche, "Date d'inscription");
     if (inscription !== null) {
       chiffres.appendChild(chiffre(doc, inscription.textContent?.trim() ?? "", "inscrit\xB7e le"));
     }
@@ -4453,8 +4933,8 @@ ${MOT_DE_CLOTURE}`;
       actions.appendChild(bouton2(doc, `/sta/${encodeURIComponent(pseudo)}`, "Ses sujets", true));
     }
     if (actions.children.length > 0) ident.appendChild(actions);
-    carte.appendChild(ident);
-    page.appendChild(carte);
+    carte2.appendChild(ident);
+    page.appendChild(carte2);
     const principal = doc.createElement("div");
     principal.className = "wm-profil-page__principal";
     const onglets = Array.from(gauche.querySelectorAll("#tabs li"));
@@ -4683,8 +5163,8 @@ ${MOT_DE_CLOTURE}`;
   var Sprites = class {
     carte;
     mouvementRefuse;
-    constructor(carte, mouvementRefuse = false) {
-      this.carte = carte;
+    constructor(carte2, mouvementRefuse = false) {
+      this.carte = carte2;
       this.mouvementRefuse = mouvementRefuse;
     }
     /** Vrai si l'image doit être animée à cet endroit, dans ce style. */
@@ -4986,10 +5466,10 @@ ${MOT_DE_CLOTURE}`;
     }
     return bloc2;
   }
-  function poserLEquipe(carte, donnees, especes, types, decor) {
-    const liste3 = carte.querySelector("[data-wm-tcard-equipe]");
+  function poserLEquipe(carte2, donnees, especes, types, decor) {
+    const liste3 = carte2.querySelector("[data-wm-tcard-equipe]");
     if (liste3 === null) return;
-    const doc = carte.ownerDocument;
+    const doc = carte2.ownerDocument;
     const places = Array(PLACES).fill(null);
     for (const p of donnees.equipe) {
       const i = p.place !== null && p.place >= 1 && p.place <= PLACES ? p.place - 1 : places.indexOf(null);
@@ -5427,7 +5907,7 @@ ${MOT_DE_CLOTURE}`;
       }
     };
   }
-  function el4(doc, balise2, classe = "", texte6 = "") {
+  function el5(doc, balise2, classe = "", texte6 = "") {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== "") e.textContent = texte6;
@@ -5442,20 +5922,20 @@ ${MOT_DE_CLOTURE}`;
     return svg2;
   }
   function petitBouton(doc, texte6, clic, classe) {
-    const b = el4(doc, "button", classe, texte6);
+    const b = el5(doc, "button", classe, texte6);
     b.type = "button";
     b.addEventListener("click", clic);
     return b;
   }
   function menu(doc, zone, intitule, dessin, valeurs, balises, suffixePx = false) {
-    const boite = el4(doc, "span", "wmf-form__outil");
+    const boite = el5(doc, "span", "wmf-form__outil");
     boite.appendChild(icone(doc, dessin));
-    const m = el4(doc, "select", "wmf-form__outil-menu");
+    const m = el5(doc, "select", "wmf-form__outil-menu");
     m.title = intitule;
     m.setAttribute("aria-label", intitule);
-    m.appendChild(el4(doc, "option", "", intitule));
+    m.appendChild(el5(doc, "option", "", intitule));
     for (const v of valeurs) {
-      const o = el4(doc, "option", "", suffixePx ? `${v} px` : v);
+      const o = el5(doc, "option", "", suffixePx ? `${v} px` : v);
       o.value = v;
       m.appendChild(o);
     }
@@ -5477,20 +5957,20 @@ ${MOT_DE_CLOTURE}`;
       return;
     }
     zone.garderLaSelection();
-    const boite = el4(doc, "div", "wmf-form__lien");
-    const champ2 = el4(doc, "input", "inputbox");
-    champ2.type = "url";
-    champ2.placeholder = "https://\u2026";
+    const boite = el5(doc, "div", "wmf-form__lien");
+    const champ3 = el5(doc, "input", "inputbox");
+    champ3.type = "url";
+    champ3.placeholder = "https://\u2026";
     const pourLImage = b.demande === "image";
-    champ2.setAttribute("aria-label", pourLImage ? "L'adresse de l'image" : "L'adresse du lien");
+    champ3.setAttribute("aria-label", pourLImage ? "L'adresse de l'image" : "L'adresse du lien");
     const fermer = () => {
       boite.remove();
       zone.focus();
     };
     const poser = () => {
-      const ou = adresseDeLien(champ2.value);
+      const ou = adresseDeLien(champ3.value);
       if (ou === "") {
-        champ2.focus();
+        champ3.focus();
         return;
       }
       boite.remove();
@@ -5498,7 +5978,7 @@ ${MOT_DE_CLOTURE}`;
       if (pourLImage) zone.entourer(`<img src="${ou}" />`, "");
       else zone.entourer(`<a href="${ou}">`, "</a>");
     };
-    champ2.addEventListener("keydown", (e) => {
+    champ3.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         poser();
@@ -5507,23 +5987,23 @@ ${MOT_DE_CLOTURE}`;
         fermer();
       }
     });
-    boite.append(champ2, petitBouton(doc, pourLImage ? "Poser l'image" : "Poser le lien", poser, "button2 wmf-form__poser"), petitBouton(doc, "Annuler", fermer, "button2 wmf-form__annuler"));
+    boite.append(champ3, petitBouton(doc, pourLImage ? "Poser l'image" : "Poser le lien", poser, "button2 wmf-form__poser"), petitBouton(doc, "Annuler", fermer, "button2 wmf-form__annuler"));
     barre.after(boite);
-    champ2.focus();
+    champ3.focus();
   }
   function poserLaBarreDeBalises(doc, zone) {
-    const barre = el4(doc, "div", "wmf-form__balises");
+    const barre = el5(doc, "div", "wmf-form__balises");
     barre.setAttribute("role", "group");
     barre.setAttribute("aria-label", "Mettre en forme le texte");
     const separateur = () => {
-      const trait = el4(doc, "span", "wmf-form__balises-trait");
+      const trait = el5(doc, "span", "wmf-form__balises-trait");
       trait.setAttribute("aria-hidden", "true");
       barre.appendChild(trait);
     };
     for (const b of BALISES) {
       if (b.groupe === true) separateur();
       const nom = b.titre ?? b.mot;
-      const bouton3 = el4(doc, "button", "wmf-form__balise");
+      const bouton3 = el5(doc, "button", "wmf-form__balise");
       bouton3.type = "button";
       bouton3.title = nom;
       bouton3.setAttribute("aria-label", nom);
@@ -5549,7 +6029,7 @@ ${MOT_DE_CLOTURE}`;
       `<span style="font-family:${v}">`,
       "</span>"
     ]));
-    const couleur = el4(doc, "input", "wmf-form__couleur");
+    const couleur = el5(doc, "input", "wmf-form__couleur");
     couleur.type = "color";
     couleur.value = "#275e7a";
     couleur.title = "Couleur";
@@ -5561,7 +6041,7 @@ ${MOT_DE_CLOTURE}`;
     });
     barre.appendChild(couleur);
     separateur();
-    const propre = el4(doc, "button", "wmf-form__balise");
+    const propre = el5(doc, "button", "wmf-form__balise");
     propre.type = "button";
     propre.title = "Supprimer le formatage du texte";
     propre.setAttribute("aria-label", "Supprimer le formatage du texte");
@@ -5588,7 +6068,7 @@ ${MOT_DE_CLOTURE}`;
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
-  function el5(doc, balise2, classe, texte6) {
+  function el6(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
@@ -5612,7 +6092,7 @@ ${MOT_DE_CLOTURE}`;
     return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
   }
   function boutonPlat(doc, texte6, quoi) {
-    const b = el5(doc, "button", "wmp-form__bouton", texte6);
+    const b = el6(doc, "button", "wmp-form__bouton", texte6);
     b.type = "button";
     b.addEventListener("click", quoi);
     return b;
@@ -5659,14 +6139,14 @@ ${MOT_DE_CLOTURE}`;
     return svg2;
   }
   function boutonAjouter(doc, texte6, quoi) {
-    const b = el5(doc, "button", "wmp-form__ajouter");
+    const b = el6(doc, "button", "wmp-form__ajouter");
     b.type = "button";
     b.append(plusDessine(doc), doc.createTextNode(texte6));
     b.addEventListener("click", quoi);
     return b;
   }
   function boutonCroix(doc, titre2, quoi) {
-    const b = el5(doc, "button", "wmp-form__croix");
+    const b = el6(doc, "button", "wmp-form__croix");
     b.type = "button";
     b.title = titre2;
     b.setAttribute("aria-label", titre2);
@@ -5675,12 +6155,12 @@ ${MOT_DE_CLOTURE}`;
     return b;
   }
   function poserLaConfirmation(doc) {
-    const boite = el5(doc, "dialog", "wmp-form__confirme");
-    const texte6 = el5(doc, "p", "wmp-form__confirme-dit");
-    const rangee = el5(doc, "div", "wmp-form__confirme-boutons");
-    const non = el5(doc, "button", "wmp-form__bouton", "Annuler");
+    const boite = el6(doc, "dialog", "wmp-form__confirme");
+    const texte6 = el6(doc, "p", "wmp-form__confirme-dit");
+    const rangee = el6(doc, "div", "wmp-form__confirme-boutons");
+    const non = el6(doc, "button", "wmp-form__bouton", "Annuler");
     non.type = "button";
-    const oui = el5(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
+    const oui = el6(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
     oui.type = "button";
     oui.textContent = "Supprimer";
     rangee.append(non, oui);
@@ -5727,11 +6207,11 @@ ${MOT_DE_CLOTURE}`;
     };
     let dernier = "";
     let arrete = false;
-    const cadre3 = el5(doc, "div", "wmp-form");
+    const cadre3 = el6(doc, "div", "wmp-form");
     cadre3.id = ID2;
-    const dit = el5(doc, "p", "wmp-form__dit");
+    const dit = el6(doc, "p", "wmp-form__dit");
     dit.setAttribute("role", "status");
-    const leBloc = el5(doc, "div", "wmp-form__bloc");
+    const leBloc = el6(doc, "div", "wmp-form__bloc");
     const rendre = () => brouillon.lire();
     const ecrire = () => {
       if (arrete) return;
@@ -5780,10 +6260,10 @@ ${MOT_DE_CLOTURE}`;
         };
       } else if (clef.startsWith("m-")) {
         if (vue.histoire.mode !== "chronologie") return;
-        const champ2 = clef.slice(2);
+        const champ3 = clef.slice(2);
         const moments = vue.histoire.moments.map((m, i) => i === rang ? {
           ...m,
-          [champ2]: valeur
+          [champ3]: valeur
         } : m);
         garde2.moments = moments;
         vue = {
@@ -5798,19 +6278,19 @@ ${MOT_DE_CLOTURE}`;
         avatarCredit: valeur
       };
       else if (clef.startsWith("p-")) {
-        const champ2 = {
+        const champ3 = {
           "p-image": "image",
           "p-nom": "nom",
           "p-intitule": "intitule",
           "p-description": "description",
           "p-credit": "credit"
         }[clef];
-        if (champ2 === void 0) return;
+        if (champ3 === void 0) return;
         vue = {
           ...vue,
           personnes: vue.personnes.map((x, i) => i === rang ? {
             ...x,
-            [champ2]: valeur
+            [champ3]: valeur
           } : x)
         };
       } else if (IDENTITE.some((c) => c.clef === clef)) {
@@ -6000,18 +6480,18 @@ ${MOT_DE_CLOTURE}`;
       peindre();
       ecrire();
     };
-    const groupeDeChoix = (nom, choix3) => {
-      const g2 = el5(doc, "div", "wmp-form__choix");
+    const groupeDeChoix = (nom, choix4) => {
+      const g2 = el6(doc, "div", "wmp-form__choix");
       g2.setAttribute("role", "group");
       g2.setAttribute("aria-label", nom);
-      for (const [mot3, choisi, quoi] of choix3) g2.append(boutonChoix(doc, mot3, choisi, quoi));
+      for (const [mot3, choisi, quoi] of choix4) g2.append(boutonChoix(doc, mot3, choisi, quoi));
       return g2;
     };
     const poserLEntete = (bloc2, ...reglages) => {
-      const entete = el5(doc, "div", "wmp-form__entete");
+      const entete = el6(doc, "div", "wmp-form__entete");
       const bandeau = bloc2.querySelector(".wmp__bandeau");
       if (bandeau !== null) entete.append(bandeau);
-      const outils = el5(doc, "div", "wmp-form__outils");
+      const outils = el6(doc, "div", "wmp-form__outils");
       outils.append(...reglages);
       entete.append(outils);
       bloc2.prepend(entete);
@@ -6083,11 +6563,11 @@ ${MOT_DE_CLOTURE}`;
       })));
       equiper();
     }
-    const tete = el5(doc, "div", "wmp-form__tete");
-    tete.appendChild(el5(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
-    const choix2 = el5(doc, "div", "wmp-form__onglets");
-    choix2.setAttribute("role", "group");
-    choix2.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
+    const tete = el6(doc, "div", "wmp-form__tete");
+    tete.appendChild(el6(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
+    const choix3 = el6(doc, "div", "wmp-form__onglets");
+    choix3.setAttribute("role", "group");
+    choix3.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
     for (const [m, mot3] of [
       [
         "classique",
@@ -6098,20 +6578,20 @@ ${MOT_DE_CLOTURE}`;
         "Pr\xE9-lien de groupe"
       ]
     ]) {
-      const b = el5(doc, "button", "wmp-form__onglet", mot3);
+      const b = el6(doc, "button", "wmp-form__onglet", mot3);
       b.type = "button";
       b.dataset.wmpModele = m;
       b.addEventListener("click", () => choisirLeModele(m));
       onglets.push(b);
-      choix2.append(b);
+      choix3.append(b);
     }
-    tete.appendChild(choix2);
+    tete.appendChild(choix3);
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
-    const ligneDuTitre = el5(doc, "div", "wmp-form__sujet");
-    const etiquette = el5(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    const ligneDuTitre = el6(doc, "div", "wmp-form__sujet");
+    const etiquette = el6(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
     etiquette.htmlFor = "wmp-titre-du-sujet";
-    const champDuTitre = el5(doc, "input", "inputbox");
+    const champDuTitre = el6(doc, "input", "inputbox");
     champDuTitre.id = "wmp-titre-du-sujet";
     champDuTitre.type = "text";
     champDuTitre.value = sujetNatif?.value ?? "";
@@ -6215,8 +6695,8 @@ ${MOT_DE_CLOTURE}`;
     theme() {
       return this.lire(CLE_THEME, estUnChoixDeTheme, CHOIX_PAR_DEFAUT);
     }
-    poserTheme(choix2) {
-      this.ecrire(CLE_THEME, choix2);
+    poserTheme(choix3) {
+      this.ecrire(CLE_THEME, choix3);
     }
     styleDeSprite() {
       return this.lire(CLE_SPRITES, estUnStyleDeSprite, STYLE_PAR_DEFAUT);
@@ -6613,14 +7093,14 @@ ${MOT_DE_CLOTURE}`;
 
   // src/adaptateurs/navigateur/module-fossiles.ts
   var CIBLE = "[data-wm-fossiles]";
-  function el6(doc, balise2, classe, texte6) {
+  function el7(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
   function cadreDuFossile(doc, c, decor) {
-    const cadre3 = el6(doc, "div", "wm-fossiles__cadre");
+    const cadre3 = el7(doc, "div", "wm-fossiles__cadre");
     cadre3.dataset.wmA = cequOnADeLaCase(c);
     const pose = (adresse2, classe) => {
       if (adresse2 === null) return false;
@@ -6635,16 +7115,16 @@ ${MOT_DE_CLOTURE}`;
     const poserLeCompte = () => {
       const n = compteDeLaCase(c);
       if (n.entiers !== null && n.morceaux !== null) {
-        const pastille2 = el6(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
-        pastille2.append(el6(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
+        const pastille2 = el7(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+        pastille2.append(el7(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
         cadre3.append(pastille2);
         return;
       }
       const classe = n.morceaux !== null ? "wm-fossiles__compte wm-fossiles__compte--morceaux" : "wm-fossiles__compte";
-      cadre3.append(el6(doc, "span", classe, texteDuCompte(n)));
+      cadre3.append(el7(doc, "span", classe, texteDuCompte(n)));
     };
     if (c.entiers === 0) {
-      const pile = el6(doc, "div", "wm-fossiles__pile");
+      const pile = el7(doc, "div", "wm-fossiles__pile");
       for (let n = 1; n <= c.requis; n++) {
         const a = decor.adresseDeFossile(c.fossile.clef, n);
         if (a === null) continue;
@@ -6666,18 +7146,18 @@ ${MOT_DE_CLOTURE}`;
     return cadre3;
   }
   function caseDuFossile(doc, c, decor) {
-    const li = el6(doc, "li", "wm-fossiles__case");
+    const li = el7(doc, "li", "wm-fossiles__case");
     li.dataset.wmA = cequOnADeLaCase(c);
     li.dataset.wmFossile = c.fossile.clef;
     li.append(cadreDuFossile(doc, c, decor));
-    li.append(el6(doc, "p", "wm-fossiles__nom", c.fossile.objet));
+    li.append(el7(doc, "p", "wm-fossiles__nom", c.fossile.objet));
     if (c.fossile.espece !== "") {
-      li.append(el6(doc, "p", "wm-fossiles__espece", c.fossile.espece));
+      li.append(el7(doc, "p", "wm-fossiles__espece", c.fossile.espece));
     }
     if (c.fossile.moitie !== null) {
       li.dataset.wmMoitie = c.fossile.moitie;
       if (c.avecQuoi !== null) {
-        li.append(el6(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
+        li.append(el7(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
       }
       return li;
     }
@@ -6704,23 +7184,23 @@ ${MOT_DE_CLOTURE}`;
     return b;
   }
   function rangeeDeLaPaire(doc, c, decor) {
-    const li = el6(doc, "li", "wm-paires__ligne");
+    const li = el7(doc, "li", "wm-paires__ligne");
     li.dataset.wmPaire = `${c.paire.haut}+${c.paire.bas}`;
     if (c.prete) li.dataset.wmPret = "oui";
-    const deux = el6(doc, "div", "wm-paires__deux");
+    const deux = el7(doc, "div", "wm-paires__deux");
     deux.append(cadreDuFossile(doc, c.haut, decor));
-    deux.append(el6(doc, "span", "wm-paires__plus", "+"));
+    deux.append(el7(doc, "span", "wm-paires__plus", "+"));
     deux.append(cadreDuFossile(doc, c.bas, decor));
     li.append(deux);
-    const dit = el6(doc, "div", "wm-paires__dit");
-    dit.append(el6(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
-    dit.append(el6(doc, "p", "wm-fossiles__espece", c.paire.espece));
+    const dit = el7(doc, "div", "wm-paires__dit");
+    dit.append(el7(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
+    dit.append(el7(doc, "p", "wm-fossiles__espece", c.paire.espece));
     if (!c.prete) {
       const manque = [
         c.haut,
         c.bas
       ].filter((x) => x.avecQuoi === null).map((x) => x.fossile.objet).join(" et ");
-      dit.append(el6(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
+      dit.append(el7(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
     }
     li.append(dit);
     if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
@@ -6739,18 +7219,18 @@ ${MOT_DE_CLOTURE}`;
     const hote = doc.querySelector(CIBLE);
     if (hote === null) return 0;
     if (lus.fossiles.length === 0) {
-      hote.replaceChildren(el6(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
+      hote.replaceChildren(el7(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
       return 0;
     }
-    const liste3 = el6(doc, "ul", "wm-fossiles");
+    const liste3 = el7(doc, "ul", "wm-fossiles");
     const planche = plancheDesFossiles(lus, sac ?? []);
     for (const c of planche) liste3.append(caseDuFossile(doc, c, decor));
-    const mot3 = el6(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
+    const mot3 = el7(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
     hote.replaceChildren(mot3, liste3);
     const paires = pairesDesFossiles(lus, sac ?? []);
     if (paires.length > 0) {
-      hote.append(el6(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el6(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
-      const l = el6(doc, "ul", "wm-paires");
+      hote.append(el7(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el7(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
+      const l = el7(doc, "ul", "wm-paires");
       for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
       hote.append(l);
     }
@@ -6761,9 +7241,9 @@ ${MOT_DE_CLOTURE}`;
     const boutons = Array.from(hote.querySelectorAll("button[data-wm-choix]"));
     if (boutons.length === 0) return false;
     const choisis = /* @__PURE__ */ new Map();
-    const barre = el6(doc, "div", "wm-fossiles__panier");
+    const barre = el7(doc, "div", "wm-fossiles__panier");
     barre.hidden = true;
-    const compte = el6(doc, "p", "wm-fossiles__combien");
+    const compte = el7(doc, "p", "wm-fossiles__combien");
     const partir = doc.createElement("a");
     partir.className = "wm-fossiles__partir";
     barre.append(compte, partir);
@@ -6985,10 +7465,10 @@ ${MOT_DE_CLOTURE}`;
     return e;
   }
   function carteDOeuf(doc, o, noms) {
-    const carte = doc.createElement("div");
-    carte.className = `wm-oeuf wm-oeuf--${o.origine}`;
-    carte.dataset.wmOeuf = o.id;
-    carte.append(dessinDOeuf(doc));
+    const carte2 = doc.createElement("div");
+    carte2.className = `wm-oeuf wm-oeuf--${o.origine}`;
+    carte2.dataset.wmOeuf = o.id;
+    carte2.append(dessinDOeuf(doc));
     const mots = doc.createElement("div");
     mots.className = "wm-oeuf__mots";
     mots.append(texte4(doc, "span", "wm-oeuf__titre", titreDeLOeuf(o)));
@@ -6996,8 +7476,8 @@ ${MOT_DE_CLOTURE}`;
     if (d !== null) mots.append(texte4(doc, "span", "wm-oeuf__sous", d));
     const quand = trouveLe(o);
     if (quand !== null) mots.append(texte4(doc, "span", "wm-oeuf__sous", quand));
-    carte.append(mots);
-    return carte;
+    carte2.append(mots);
+    return carte2;
   }
 
   // src/domaine/rencontre.ts
@@ -7167,16 +7647,16 @@ ${MOT_DE_CLOTURE}`;
 
   // src/adaptateurs/navigateur/module-pension.ts
   var CIBLE2 = "[data-wm-pension]";
-  function el7(doc, balise2, classe, texte6) {
+  function el8(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
   function ligneDuTableau(doc, l, decor, reprise = null) {
-    const li = el7(doc, "li", "wm-pension__ligne");
+    const li = el8(doc, "li", "wm-pension__ligne");
     li.dataset.wmA = l.enAttente ? "attente" : l.auPlafond ? "plafond" : "en-cours";
-    const cadre3 = el7(doc, "div", "wm-pension__cadre");
+    const cadre3 = el8(doc, "div", "wm-pension__cadre");
     const adresse2 = decor.spriteDEspece(l.especeId);
     if (adresse2 !== null) {
       const img = doc.createElement("img");
@@ -7187,16 +7667,16 @@ ${MOT_DE_CLOTURE}`;
       cadre3.append(img);
     }
     li.append(cadre3);
-    const corps = el7(doc, "div", "wm-pension__corps");
-    const titre2 = el7(doc, "p", "wm-pension__nom", l.nom);
-    titre2.append(el7(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
+    const corps = el8(doc, "div", "wm-pension__corps");
+    const titre2 = el8(doc, "p", "wm-pension__nom", l.nom);
+    titre2.append(el8(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
     corps.append(titre2);
     if (l.espece !== l.nom && l.espece !== "") {
-      corps.append(el7(doc, "p", "wm-pension__espece", l.espece));
+      corps.append(el8(doc, "p", "wm-pension__espece", l.espece));
     }
-    corps.append(el7(doc, "p", "wm-pension__dresseur", l.pseudo));
+    corps.append(el8(doc, "p", "wm-pension__dresseur", l.pseudo));
     if (l.jauge !== null) {
-      const barre = el7(doc, "div", "wm-pension__jauge");
+      const barre = el8(doc, "div", "wm-pension__jauge");
       if (l.jauge.quoi === "niveaux") {
         barre.classList.add("wm-pension__jauge--niveaux");
       }
@@ -7209,15 +7689,15 @@ ${MOT_DE_CLOTURE}`;
       corps.append(barre);
     }
     li.append(corps);
-    const etat = el7(doc, "div", "wm-pension__etat");
-    etat.append(el7(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
-    etat.append(el7(doc, "p", "wm-pension__gain", prochainEnClair(l)));
+    const etat = el8(doc, "div", "wm-pension__etat");
+    etat.append(el8(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
+    etat.append(el8(doc, "p", "wm-pension__gain", prochainEnClair(l)));
     li.append(etat);
     if (reprise !== null) {
       li.classList.add("wm-pension__ligne--mienne");
-      const coin = el7(doc, "div", "wm-pension__reprendre");
+      const coin = el8(doc, "div", "wm-pension__reprendre");
       if (reprise.adresse === null) {
-        coin.append(el7(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
+        coin.append(el8(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
       } else {
         const lien2 = doc.createElement("a");
         lien2.className = "wm-pension__bouton";
@@ -7226,7 +7706,7 @@ ${MOT_DE_CLOTURE}`;
         lien2.dataset.wmPension = reprise.pensionId;
         coin.append(lien2);
       }
-      const sous = el7(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
+      const sous = el8(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
       sous.dataset.wmSeul = reprise.empeche ?? reprise.prix;
       coin.append(sous);
       li.append(coin);
@@ -7239,23 +7719,23 @@ ${MOT_DE_CLOTURE}`;
     cible2.textContent = "";
     cible2.classList.add("wm-pension");
     if (pensionnaires === null) {
-      cible2.append(el7(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
+      cible2.append(el8(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
       return;
     }
     const lignes = tableauDesPensionnaires(pensionnaires, rythme);
     if (lignes.length === 0) {
-      cible2.append(el7(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
+      cible2.append(el8(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
       return;
     }
     const combien = lignes.length;
     const attente = lignes.filter((l) => l.enAttente).length;
-    cible2.append(el7(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
-    const ul = el7(doc, "ul", "wm-pension__liste");
+    cible2.append(el8(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
+    const ul = el8(doc, "ul", "wm-pension__liste");
     for (const l of lignes) {
       ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
     }
     cible2.append(ul);
-    cible2.append(el7(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
+    cible2.append(el8(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
@@ -7288,23 +7768,23 @@ ${MOT_DE_CLOTURE}`;
     cible2.textContent = "";
     cible2.classList.add("wm-pension__planche");
     if (!connecte) {
-      cible2.append(el7(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
+      cible2.append(el8(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
       return;
     }
     const groupes = groupesAConfier(ma.aConfier);
     if (groupes.length === 0) {
-      cible2.append(el7(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
+      cible2.append(el8(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
       return;
     }
     const restantes = placesRestantes(ma) ?? 1;
     const plein = phraseDesPlaces(ma);
     if (plein !== null) {
-      cible2.append(el7(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
+      cible2.append(el8(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
     }
     const choisis = /* @__PURE__ */ new Set();
-    const barre = el7(doc, "div", "wm-pension__barre");
-    const compte = el7(doc, "span", "wm-pension__compte", "");
-    const partir = el7(doc, "button", "wm-pension__deposer", "D\xE9poser");
+    const barre = el8(doc, "div", "wm-pension__barre");
+    const compte = el8(doc, "span", "wm-pension__compte", "");
+    const partir = el8(doc, "button", "wm-pension__deposer", "D\xE9poser");
     partir.type = "button";
     const cartes = [];
     const rafraichir = () => {
@@ -7344,7 +7824,7 @@ ${MOT_DE_CLOTURE}`;
         ...choisis
       ]);
     });
-    const onglets = el7(doc, "div", "wm-pension__onglets");
+    const onglets = el8(doc, "div", "wm-pension__onglets");
     const chercher = doc.createElement("input");
     chercher.type = "search";
     chercher.className = "wm-pension__chercher";
@@ -7355,7 +7835,7 @@ ${MOT_DE_CLOTURE}`;
     const rangees = [];
     const boutonsDOnglet = [];
     const blocs = [];
-    const bredouille = el7(doc, "p", "wm-pension__mot wm-pension__mot--vide", "Aucun Pok\xE9mon de ce nom.");
+    const bredouille = el8(doc, "p", "wm-pension__mot wm-pension__mot--vide", "Aucun Pok\xE9mon de ce nom.");
     bredouille.hidden = true;
     const montrer = () => {
       const cherche = filtre.trim().toLowerCase();
@@ -7375,10 +7855,10 @@ ${MOT_DE_CLOTURE}`;
       bredouille.hidden = vus > 0;
     };
     for (const g2 of groupes) {
-      const b = el7(doc, "button", "wm-pension__onglet");
+      const b = el8(doc, "button", "wm-pension__onglet");
       b.type = "button";
-      b.append(el7(doc, "span", "wm-pension__onglet-nom", g2.titre));
-      b.append(el7(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
+      b.append(el8(doc, "span", "wm-pension__onglet-nom", g2.titre));
+      b.append(el8(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
       b.addEventListener("click", () => {
         ongletOuvert = g2.titre;
         if (chercher.value !== "") chercher.value = "";
@@ -7395,22 +7875,22 @@ ${MOT_DE_CLOTURE}`;
       filtre = chercher.value;
       montrer();
     });
-    const tete = el7(doc, "div", "wm-pension__entete");
+    const tete = el8(doc, "div", "wm-pension__entete");
     if (groupes.length > 1) tete.append(onglets);
     if (ma.aConfier.length > 12) tete.append(chercher);
     if (tete.children.length > 0) cible2.append(tete);
     for (const g2 of groupes) {
-      const bloc2 = el7(doc, "div", "wm-pension__groupe");
-      bloc2.append(el7(doc, "p", "wm-pension__titre", g2.titre));
-      const ul = el7(doc, "ul", "wm-pension__choix");
+      const bloc2 = el8(doc, "div", "wm-pension__groupe");
+      bloc2.append(el8(doc, "p", "wm-pension__titre", g2.titre));
+      const ul = el8(doc, "ul", "wm-pension__choix");
       for (const p of g2.pokemon) {
-        const li = el7(doc, "li", "");
+        const li = el8(doc, "li", "");
         const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
         const bloque = p.empeche !== null || restantes === 0;
-        const carte = el7(doc, bloque ? "span" : "button", "wm-pension__carte");
-        if (bloque) carte.classList.add("wm-pension__carte--bloquee");
+        const carte2 = el8(doc, bloque ? "span" : "button", "wm-pension__carte");
+        if (bloque) carte2.classList.add("wm-pension__carte--bloquee");
         else {
-          const b = carte;
+          const b = carte2;
           b.type = "button";
           b.setAttribute("aria-pressed", "false");
           b.addEventListener("click", () => {
@@ -7424,13 +7904,13 @@ ${MOT_DE_CLOTURE}`;
           });
         }
         const img = vignette(doc, decor, p.especeId, nom);
-        if (img !== null) carte.append(img);
-        carte.append(el7(doc, "span", "wm-pension__nom", nom));
-        carte.append(el7(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
+        if (img !== null) carte2.append(img);
+        carte2.append(el8(doc, "span", "wm-pension__nom", nom));
+        carte2.append(el8(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
         if (p.empeche !== null) {
-          carte.append(el7(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
+          carte2.append(el8(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
         }
-        li.append(carte);
+        li.append(carte2);
         ul.append(li);
         rangees.push({
           titre: g2.titre,
@@ -7475,23 +7955,23 @@ ${MOT_DE_CLOTURE}`;
     cible2.textContent = "";
     cible2.classList.add("wm-pension__reprises");
     if (!connecte) {
-      cible2.append(el7(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
+      cible2.append(el8(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
       return;
     }
     if (ma.sejours.length === 0) {
-      cible2.append(el7(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
+      cible2.append(el8(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
       return;
     }
-    cible2.append(el7(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
+    cible2.append(el8(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
   }
   function poserLesOeufsALaPension(doc, mes, noms, decor, connecte) {
     const cible2 = doc.querySelector(CIBLE_CONFIER);
     if (cible2 === null || !connecte || mes.oeufs.length === 0) return;
-    const bloc2 = el7(doc, "div", "wm-pension__oeufs");
-    bloc2.append(el7(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
-    const ul = el7(doc, "ul", "wm-pension__oeufs-liste");
+    const bloc2 = el8(doc, "div", "wm-pension__oeufs");
+    bloc2.append(el8(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
+    const ul = el8(doc, "ul", "wm-pension__oeufs-liste");
     for (const o of mes.oeufs) {
-      const li = el7(doc, "li", "");
+      const li = el8(doc, "li", "");
       li.append(carteDOeuf(doc, o, noms));
       const pas = pourquoiPasEncore(o, mes);
       if (pas === null) {
@@ -7502,18 +7982,12 @@ ${MOT_DE_CLOTURE}`;
         lien2.textContent = "Faire \xE9clore";
         li.append(lien2);
       } else {
-        li.append(el7(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
+        li.append(el8(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
       }
       ul.append(li);
     }
     bloc2.append(ul);
     cible2.append(bloc2);
-  }
-
-  // src/navigateur/tableau-des-rp.ts
-  function adresseDuSujet(sujetId, messageId) {
-    const base = `/t${sujetId}-`;
-    return messageId === null || messageId === void 0 ? base : `${base}#${messageId}`;
   }
 
   // src/navigateur/engagements.ts
@@ -7787,6 +8261,24 @@ ${texte6}`;
       photo: (slug2) => `/img/arenes/${slug2}.jpg`
     });
     return lues;
+  };
+  g.wmPoserLesDemandes = (brut, moi, maintenant, avatar) => {
+    masquerLesMarqueurs(document);
+    const brouillon = BrouillonForumactif.surLaPage(document);
+    const formulaire2 = brouillon !== null && moi !== null && poserLeFormulaireDeDemande({
+      doc: document,
+      brouillon,
+      avatar,
+      lireLeSujet: (id) => g.wmLireLeSujet(id)
+    });
+    return poserLeTableauDesDemandes({
+      doc: document,
+      cartes: lireLeTableau(brut),
+      moi,
+      maintenant,
+      formulaire: formulaire2,
+      geste: (messageId, geste) => g.wmGeste(messageId, geste)
+    });
   };
   g.wmPoserLeMarche = (brut, mien, moi, especes) => {
     masquerLesMarqueurs(document);

@@ -39,6 +39,7 @@
 //  · `[[WM-REVENTE:…]]`       — le comptoir de rachat
 //  · `[[WM-PENSION:…]]`       — le dépôt en pension
 //  · `[[WM-CARNET:…]]`        — la réclamation d'un carnet
+//  · `[[WM-PARTENAIRE:…]]`    — une demande de RP sur t311 (23 décembre)
 //
 //  Les six sont écrits par un bouton, jamais à la main, et les six
 //  sont relus par une tâche de la relève. C'est ce qui les distingue
@@ -80,7 +81,7 @@ export type MessageVu = {
     même précaution que dans `adaptateurs/navigateur/marqueurs.ts`, et
     pour la même raison. */
 const EN_ATTENTE =
-  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
+  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
 
 /** Le marqueur que la relève pose au bas de ses propres messages. */
 const REPONSE_DE_LA_RELEVE = /\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/;

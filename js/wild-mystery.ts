@@ -213,9 +213,9 @@ import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import {
-  direQuiPosteLesCartes,
   ecrire,
   editeurDeLaPage,
+  guetterLeBoutonDeLaCarte,
   quiRegarde,
 } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
 import {
@@ -231,6 +231,13 @@ import {
   type RouagesDeLaFichePubliee,
 } from "../src/adaptateurs/navigateur/fiche-publiee.ts";
 import { estSaFiche } from "../src/navigateur/fiche-de-liens.ts";
+import {
+  poserLeFormulaireDeDemande,
+  poserLeTableauDesDemandes,
+  TABLEAU as TABLEAU_DES_DEMANDES,
+} from "../src/adaptateurs/navigateur/module-demandes-de-rp.ts";
+import { lireLeTableau } from "../src/navigateur/demandes-de-rp.ts";
+import { sujetsDeDemandesDepuis } from "../src/adaptateurs/faune/demandes-de-rp.ts";
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
@@ -1997,6 +2004,33 @@ async function poserLesEquipesDesMessages(): Promise<void> {
   );
 }
 
+/** Le bouton qui écrit sa carte de dresseur, sur `/f45`.
+ *
+ *  ELLE NE COÛTE RIEN AILLEURS : le module sort sur l'adresse avant de
+ *  toucher à quoi que ce soit, et `arenes.json` n'est lu qu'au clic.
+ *
+ *  LA RÈGLE DU PROJET TIENT : le joueur clique, le script écrit, le
+ *  joueur envoie. Aucun robot ne poste à sa place. */
+function poserLaCarteAEcrire(): void {
+  if (RACINE === null) return;
+  //  ON GUETTE L'ÉDITEUR. Il est monté par le script de Forumactif,
+  //  APRÈS nous : un seul essai au chargement ne trouvait rien et le
+  //  bouton n'arrivait jamais — « le message qui s'ouvre est vide »,
+  //  1er décembre. Même raison et même borne que `guetterLEditeur`.
+  guetterLeBoutonDeLaCarte({
+    doc: document,
+    arenes: async () => {
+      const r = await fetch(`${RACINE}arenes.json`, { credentials: "omit" });
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.json();
+    },
+    //  LA MÊME FONCTION QUE LA BARRE DE NAVIGATION, avec son cache :
+    //  deux lectures du même profil pour la même image feraient deux
+    //  requêtes, et la seconde dirait la même chose.
+    avatar: avatarDe,
+  });
+}
+
 /** Le bouton qui écrit sa fiche de liens, sur `/f78`.
  *
  *  « Qu'on poste ici : f78 quand on a cliqué sur "poster ma fiche de
@@ -2076,6 +2110,67 @@ function poserLaFichePubliee(): void {
   if (estSaFiche(compte, premierMessageDe(document))) {
     reconnaitreSaFiche(rouages).catch(() => {});
   }
+}
+
+/** LES DEMANDES DE RP (0149, t311) : le tableau du premier message, et
+ *  le formulaire au-dessus de la réponse rapide.
+ *
+ *  Le tableau se reconnaît à son balisage ; le formulaire, à la liste
+ *  `data/demandes-de-rp.json`, lue seulement s'il y a une réponse rapide
+ *  sur la page — le tableau n'est que sur la première. */
+async function poserLesDemandesDeRp(): Promise<void> {
+  const sujetId = sujetDeLAdresse(location.pathname);
+  if (sujetId === null) return;
+  const tableau = document.querySelector(TABLEAU_DES_DEMANDES) !== null;
+  const brouillon = BrouillonForumactif.surLaPage(document);
+  const moi = identifiantDuCompte();
+  let formulaire = false;
+  if (brouillon !== null && moi !== null && RACINE !== null) {
+    const liste = await fetch(`${RACINE}demandes-de-rp.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.text() : "{}"))
+      .catch(() => "{}");
+    let sujets: readonly number[] = [];
+    try {
+      sujets = sujetsDeDemandesDepuis(liste);
+    } catch { /* liste illisible : pas de formulaire */ }
+    if (sujets.includes(sujetId)) {
+      formulaire = poserLeFormulaireDeDemande({
+        doc: document,
+        brouillon,
+        avatar: avatarDuCompte(),
+        lireLeSujet: async (id) => {
+          const r = await fetch(`/t${id}-`, { credentials: "same-origin" }).catch(() => null);
+          if (r === null || !r.ok) return null;
+          const page = new DOMParser().parseFromString(await r.text(), "text/html");
+          const ariane = [...page.querySelectorAll('.wm-sujet__ariane a[href^="/f"]')];
+          const titre = (page.querySelector(".wm-sujet__titre, h1")?.textContent ?? page.title)
+            .trim();
+          return {
+            titre,
+            lieu: (ariane[ariane.length - 1]?.textContent ?? "").trim(),
+            adresse: new URL(r.url, location.href).pathname,
+          };
+        },
+      });
+    }
+  }
+  if (!tableau) return;
+  const config = await configSupabase();
+  const brut = config === null
+    ? null
+    : await appeler(config, "rp_demandes_du_sujet", { sujetId }).catch(() => null);
+  poserLeTableauDesDemandes({
+    doc: document,
+    cartes: lireLeTableau(brut),
+    moi,
+    maintenant: Date.now(),
+    formulaire: formulaire || document.getElementById("wm-demandes-rp-formulaire") !== null,
+    geste: async (messageId, geste) => {
+      if (config === null) return false;
+      const fait = await avecLeLaissez(config, "rp_demande_geste", { messageId, geste });
+      return (fait as { ok?: unknown } | undefined)?.ok === true;
+    },
+  });
 }
 
 async function poserLesPresents(): Promise<void> {
@@ -2327,7 +2422,7 @@ desQueLeCorpsEstLa(() => {
   //  nous, et une panne ne les vide pas, elle les laisse vieilles.
   poserLaCarteDresseur().catch(() => {});
   poserLesEquipesDesMessages().catch(() => {});
-  direQuiPosteLesCartes(document);
+  poserLaCarteAEcrire();
   poserLaFicheAEcrire();
   poserLaFichePubliee();
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
@@ -2405,6 +2500,7 @@ desQueLeCorpsEstLa(() => {
 
   //  LE MARCHÉ : il ne fait rien hors d'un sujet qui en porte un.
   poserLeMarche().catch(() => {});
+  poserLesDemandesDeRp().catch(() => {});
 
   //  LE RÉPERTOIRE DES PRÉ-LIENS : rien non plus hors de son sujet.
   poserLesPreLiens().catch(() => {});

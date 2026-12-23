@@ -23,12 +23,14 @@ import type {
   ActionLue,
   CommandeLue,
   DemandeDeClotureLue,
+  DemandeDeRpLue,
   GesteLu,
   LecteurDActions,
   LecteurDeCommandes,
   LecteurDeDemandes,
   LecteurDeForum,
   LecteurDeReclamations,
+  LecteurDesDemandesDeRp,
   LecteurDesPseudos,
   LecteurDesSujetsDUnMembre,
   LecteurDuMarche,
@@ -43,6 +45,7 @@ import {
   type DemandeDEclosionLue,
   demandesDEclosion,
   demandesDeCloture,
+  demandesDeRpDes,
   type DepotEnPensionLu,
   depotsEnPension,
   gestesDuMarche,
@@ -361,6 +364,7 @@ export class ForumactifEnLecture
     LecteurDeReclamations,
     LecteurDesSujetsDUnMembre,
     LecteurDuMarche,
+    LecteurDesDemandesDeRp,
     LecteurDesPseudos {
   constructor(private readonly recuperer: Recuperateur) {}
 
@@ -444,6 +448,26 @@ export class ForumactifEnLecture
     depuisMessageId: number,
   ): Promise<readonly GesteLu[]> {
     return gestesDuMarche(await messagesApres(this.recuperer, sujetId, depuisMessageId));
+  }
+
+  async demandesDeRp(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<
+    { readonly demandes: readonly DemandeDeRpLue[]; readonly dernier: number | null }
+  > {
+    const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
+    return {
+      demandes: demandesDeRpDes(nouveaux),
+      dernier: nouveaux.length === 0 ? null : Math.max(...nouveaux.map((m) => m.id)),
+    };
+  }
+
+  /** La première page suffit : on cherche si QUELQU'UN D'AUTRE a écrit,
+   *  et une réponse arrive en deuxième message. */
+  async auteursDuSujet(sujetId: number): Promise<readonly number[]> {
+    const html = await this.recuperer(cheminDuSujet(sujetId, 0));
+    return lireLesMessages(html, sujetId).map((m) => m.auteurId);
   }
 
   async demandesDEclosionDuSujet(

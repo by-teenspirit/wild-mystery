@@ -22,6 +22,11 @@ import {
   poserLeTableauDuMarche,
 } from "../src/adaptateurs/navigateur/module-marche.ts";
 import { lireLeMarche, lireMonMarche } from "../src/navigateur/marche.ts";
+import { lireLeTableau } from "../src/navigateur/demandes-de-rp.ts";
+import {
+  poserLeFormulaireDeDemande,
+  poserLeTableauDesDemandes,
+} from "../src/adaptateurs/navigateur/module-demandes-de-rp.ts";
 import { lireMesOeufs } from "../src/navigateur/oeufs.ts";
 import {
   poserLaSuivante,
@@ -387,6 +392,40 @@ g.wmPoserLesPreLiens = async (donnees: any): Promise<unknown> => {
     photo: (slug) => `/img/arenes/${slug}.jpg`,
   });
   return lues;
+};
+
+/*  LES DEMANDES DE RP (23 décembre), pour `outils/demandes-de-rp.mjs` :
+    la réponse brute de `rp_demandes_du_sujet`, par sa vraie porte. Les
+    gestes et la lecture d'un sujet passent par des globales que le banc
+    pose, pour qu'il voie ce qui est demandé. */
+g.wmPoserLesDemandes = (
+  // deno-lint-ignore no-explicit-any
+  brut: any,
+  moi: number | null,
+  maintenant: number,
+  avatar: string | null,
+): boolean => {
+  masquerLesMarqueurs(document);
+  const brouillon = BrouillonForumactif.surLaPage(document);
+  const formulaire = brouillon !== null && moi !== null &&
+    poserLeFormulaireDeDemande({
+      doc: document,
+      brouillon,
+      avatar,
+      lireLeSujet: (id) =>
+        (g.wmLireLeSujet as (
+          id: number,
+        ) => Promise<{ titre: string; lieu: string; adresse: string } | null>)(id),
+    });
+  return poserLeTableauDesDemandes({
+    doc: document,
+    cartes: lireLeTableau(brut),
+    moi,
+    maintenant,
+    formulaire,
+    geste: (messageId, geste) =>
+      (g.wmGeste as (m: number, x: "trouve" | "retire") => Promise<boolean>)(messageId, geste),
+  });
 };
 
 /*  LE MARCHÉ (23 décembre), pour `outils/marche.mjs` : les réponses

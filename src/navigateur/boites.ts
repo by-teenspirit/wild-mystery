@@ -14,6 +14,7 @@ export type Origine =
   | "fossile"
   | "ancienne_equipe"
   | "echange"
+  | "miracle"
   | "autre";
 
 const ORIGINES: Readonly<Record<Origine, { mot: string; date: string }>> = {
@@ -23,6 +24,8 @@ const ORIGINES: Readonly<Record<Origine, { mot: string; date: string }>> = {
   fossile: { mot: "Ressuscité d'un fossile", date: "Ressuscité le" },
   ancienne_equipe: { mot: "Son ancienne équipe", date: "Retrouvé le" },
   echange: { mot: "Reçu d'un autre dresseur", date: "Reçu le" },
+  //  0149 : l'échange miracle (t93).
+  miracle: { mot: "Reçu à l'échange miracle", date: "Reçu le" },
   autre: { mot: "Obtenu autrement", date: "Obtenu le" },
 };
 

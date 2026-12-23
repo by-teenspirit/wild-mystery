@@ -25,7 +25,8 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { lireLesGestes } from "../../domaine/marche.ts";
-import type { GesteLu } from "../../application/ports.ts";
+import type { DemandeDeRpLue, GesteLu } from "../../application/ports.ts";
+import { lireLaDemande } from "../../domaine/demandes-de-rp.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
@@ -303,6 +304,21 @@ export function gestesDuMarche(
         geste,
       }))
     );
+}
+
+/** Les demandes de RP de t311 (0149), une par message au plus. Une
+ *  demande citée n'est pas reposée. */
+export function demandesDeRpDes(
+  messages: readonly MessageAvecCorps[],
+): readonly DemandeDeRpLue[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const demande = lireLaDemande(sansCitations(m.corps));
+      return demande === null
+        ? []
+        : [{ messageId: m.id, auteurId: m.auteurId, auteurPseudo: m.auteurPseudo, demande }];
+    });
 }
 
 // ── les actions ─────────────────────────────────────────────────────

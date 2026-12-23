@@ -93,6 +93,9 @@ import {
 import { MarcheSupabase } from "../../../src/adaptateurs/supabase/marche.ts";
 import { MarchesEnFichier } from "../../../src/adaptateurs/faune/marches.ts";
 import { TenirLeMarche } from "../../../src/application/tenir-le-marche.ts";
+import { MiracleSupabase } from "../../../src/adaptateurs/supabase/miracle.ts";
+import { MiraclesEnFichier } from "../../../src/adaptateurs/faune/miracles.ts";
+import { TenirLEchangeMiracle } from "../../../src/application/tenir-l-echange-miracle.ts";
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
 import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouveaux-messages.ts";
@@ -155,7 +158,7 @@ const VERSION = "2026-12-23-verrous";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "2cd0c161ae7f2f28";
+const EMPREINTE = "80362ec9ba17f649";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -307,6 +310,8 @@ type Montage = {
   readonly visages: RetenirLesVisages;
   /** Tâche 13 : le marché des dresseurs. */
   readonly marche: TenirLeMarche;
+  /** Tâche 14 : l'échange miracle (t93). */
+  readonly miracle: TenirLEchangeMiracle;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -732,6 +737,18 @@ function assembler(reglages: Reglages): Montage {
       new JournalSupabase(appeler),
       reglages.WM_RACINE_DONNEES,
     ),
+    miracle: new TenirLEchangeMiracle(
+      new MiraclesEnFichier(lecteurHttp(), reglages.WM_RACINE_DONNEES),
+      forumEnLecture,
+      faune,
+      traits,
+      new MiracleSupabase(appeler),
+      forumEnEcriture,
+      new CurseurSupabase(appeler),
+      signataire,
+      new JournalSupabase(appeler),
+      reglages.WM_RACINE_DONNEES,
+    ),
     medailles: new DecernerLesMedailles(
       new MedaillesSupabase(appeler),
       new JournalSupabase(appeler),
@@ -818,6 +835,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     staff,
     visages,
     marche,
+    miracle,
     menage,
     rp,
     verrou,
@@ -951,6 +969,9 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  LE MARCHÉ JUSTE APRÈS LA BOUTIQUE : ce sont les deux tâches qui
     //  déplacent de l'argent. Il ne lève jamais.
     const echanges = await marche.executer();
+    //  L'ÉCHANGE MIRACLE JUSTE APRÈS : il déplace un Pokémon, et un
+    //  Pokémon annoncé au marché ne peut pas partir. Il ne lève jamais.
+    const miracles = await miracle.executer();
 
     //  ── LE COMPTOIR AVANT LE LABORATOIRE, DANS LE MÊME PASSAGE ───────
     //
@@ -1127,6 +1148,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       marche_conclus: echanges.conclus,
       marche_refuses: echanges.refuses,
       marche_en_echec: echanges.erreurs,
+      miracle_traites: miracles.traites,
+      miracle_echanges: miracles.echanges,
+      miracle_refuses: miracles.refuses,
+      miracle_en_echec: miracles.erreurs,
       //  LE COMPTOIR : ce qu'on a MIS EN FILE ce passage-ci. À lire avec
       //  `fossiles_rendus` juste en dessous : les demandes entrent ici
       //  et sortent là, au même tour depuis le 12 décembre.
