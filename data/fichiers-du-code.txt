@@ -700,6 +700,8 @@ src/navigateur/repertoire.test.ts
 src/navigateur/repertoire.ts
 src/navigateur/reveil.test.ts
 src/navigateur/reveil.ts
+src/navigateur/sac-de-jeu.test.ts
+src/navigateur/sac-de-jeu.ts
 src/navigateur/session-de-jeu.test.ts
 src/navigateur/session-de-jeu.ts
 src/navigateur/signalement-bouton.test.ts

@@ -54,9 +54,19 @@ import {
   engagementsDepuis,
   manquera,
   nomDuSujet,
-  phrasesDuSac,
 } from "../../navigateur/engagements.ts";
 import { FAMILLE_CT, numeroDeCt } from "../../navigateur/ct-du-sac.ts";
+import {
+  casesVides,
+  jaugeDuSac,
+  legendeDuSac,
+  lignesDeLOnglet,
+  marqueDeLaFamille,
+  ongletsDuSac,
+  ongletVoisin,
+  soldeDuSac,
+  TOUT,
+} from "../../navigateur/sac-de-jeu.ts";
 import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
@@ -89,6 +99,7 @@ import {
   PokemonDuCarnet,
   remplissageDesBoites,
   sacRange,
+  type SectionDuSac,
 } from "../../navigateur/carnet.ts";
 import {
   type MesOeufs,
@@ -799,7 +810,18 @@ export function poserMonSac(
     }
   }
 
-  let choisi: number | null = null;
+  //  L'ONGLET ET L'OBJET CHOISIS SURVIVENT À UN REPEINT : apprendre une
+  //  CT relit le carnet et repose le sac, et revenir à « Tout » sur le
+  //  premier objet ferait perdre sa place au joueur au milieu du geste.
+  //  Ils vivent sur l'hôte, pas dans une variable de module : deux
+  //  carnets dans la même page (le harnais en monte) ne se mélangent pas.
+  const onglets = ongletsDuSac(sections);
+  const ongletVoulu = hote instanceof HTMLElement ? hote.dataset.wmOnglet ?? TOUT : TOUT;
+  let onglet = onglets.some((o) => o.cle === ongletVoulu && (o.n > 0 || o.cle === TOUT))
+    ? ongletVoulu
+    : TOUT;
+  const choisiAvant = hote instanceof HTMLElement ? Number(hote.dataset.wmChoisi) : NaN;
+  let choisi: number | null = Number.isInteger(choisiAvant) ? choisiAvant : null;
   let dernierMot = "";
 
   const relireEtRepeindre = async (): Promise<void> => {
@@ -858,28 +880,51 @@ export function poserMonSac(
       el(doc, "p", "wm-carnet__sac-nom", objet.nom),
       el(doc, "p", "wm-carnet__sac-combien", `Tu en as ${quantite}.`),
     );
+    //  LA JAUGE : ce qui est engagé, ce qui reste libre (piste F du
+    //  canvas « Mon sac », 23 décembre). Elle est là même quand rien
+    //  n'est engagé — une barre toute verte dit « tout est libre » mieux
+    //  qu'une barre absente.
+    //
     //  OÙ IL EST ENGAGÉ (23 décembre). « Comment va-t-on gérer le sac à
     //  travers les divers sujets ouverts ? » : rien n'est réservé, la
     //  première clôture consomme — et la fiche le dit, sujet par sujet,
     //  avant qu'un refus de clôture ne l'apprenne au joueur.
     const engage = engagements?.get(objet.id);
-    for (const phrase of phrasesDuSac(engage)) {
-      dedans.push(el(
+    const j = jaugeDuSac(quantite, engage);
+    const barre = el(doc, "p", "wm-carnet__sac-jauge");
+    barre.setAttribute("aria-hidden", "true");
+    const pris = el(doc, "span", "wm-carnet__sac-jauge-engage");
+    pris.style.width = `${Math.round(j.part * 100)}%`;
+    barre.append(pris);
+    dedans.push(
+      barre,
+      el(
         doc,
         "p",
-        manquera(engage as Engagement) > 0 && phrase.startsWith("Il en manquera")
-          ? "wm-carnet__sac-dit wm-carnet__sac-dit--manque"
-          : "wm-carnet__sac-dit",
-        phrase,
-      ));
-    }
+        j.manque > 0 ? "wm-carnet__sac-dit wm-carnet__sac-dit--manque" : "wm-carnet__sac-dit",
+        j.texte + ".",
+      ),
+    );
     if (engage !== undefined) {
+      if (j.manque > 0) {
+        dedans.push(el(
+          doc,
+          "p",
+          "wm-carnet__sac-dit",
+          "La première clôture prendra ce qu'il y a, les suivantes attendront un rachat.",
+        ));
+      }
+      dedans.push(el(doc, "p", "wm-carnet__sac-titre", "Engagé dans"));
       const ou = el(doc, "ul", "wm-carnet__sac-engage");
       for (const sj of engage.sujets) {
         const li = el(doc, "li");
         const a = el(doc, "a", "", nomDuSujet(sj)) as HTMLAnchorElement;
         a.href = adresseDuSujet(sj.sujetId);
-        li.append(a, doc.createTextNode(` ×${sj.quantite}`));
+        li.append(
+          a,
+          doc.createTextNode(" "),
+          el(doc, "span", "wm-carnet__sac-engage-n", `×${sj.quantite}`),
+        );
         ou.append(li);
       }
       dedans.push(ou);
@@ -1036,46 +1081,153 @@ export function poserMonSac(
     return sortie;
   };
 
-  hote.replaceChildren(...sections.flatMap((s) => {
-    const titre = el(doc, "p", "wm-carnet__famille", s.titre);
-    const grille = el(doc, "ul", "wm-carnet__cases");
-    grille.append(...s.lignes.map(({ objet, quantite }) => {
+  /*  ── LA GRILLE DE JEU (piste F, 23 décembre) ────────────────────
+
+      Les poches en onglets au-dessus, l'argent à droite ; une grille de
+      cases toutes pareilles, chacune avec son nom, sa quantité en haut à
+      droite et la marque de sa poche en haut à gauche ; les cases vides
+      dessinées jusqu'au bout de la ligne ; la légende dessous. La fiche
+      garde sa place à droite : choisir un objet ne déplace plus rien.
+
+      LA BARRE ET LE PIED ENCADRENT LA GRILLE ET LA FICHE. Ils sont posés
+      autour de `.wm-carnet__sac` par le script, une fois, pour que la
+      page HTML du forum n'ait pas à être recollée. */
+  const cadre = hote.closest(".wm-carnet__sac");
+  const barre = cadre === null ? null : avant(cadre, "wm-carnet__sac-barre", "div");
+  const pied = cadre === null ? null : apres(cadre, "wm-carnet__sac-pied", "div");
+
+  const peindreLaBarre = (): void => {
+    if (barre === null) return;
+    const liste = el(doc, "div", "wm-carnet__sac-onglets");
+    liste.setAttribute("role", "tablist");
+    liste.setAttribute("aria-label", "Les poches du sac");
+    for (const o of onglets) {
+      const b = el(doc, "button", "wm-carnet__sac-onglet", o.mot);
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", o.cle === onglet ? "true" : "false");
+      b.dataset.wmPoche = o.cle;
+      b.append(el(doc, "small", "wm-carnet__sac-onglet-n", String(o.n)));
+      //  UNE POCHE VIDE SE VOIT, ET NE S'OUVRE PAS : il n'y a rien à
+      //  montrer dedans, et la grille vide se lirait comme une panne.
+      if (o.n === 0 && o.cle !== TOUT) b.disabled = true;
+      b.addEventListener("click", () => changerDOnglet(o.cle));
+      liste.append(b);
+    }
+    const fleche = (sens: 1 | -1, mot: string, signe: string): HTMLElement => {
+      const f = el(doc, "button", "wm-carnet__sac-fleche", signe);
+      f.type = "button";
+      f.setAttribute("aria-label", mot);
+      f.addEventListener("click", () => changerDOnglet(ongletVoisin(onglets, onglet, sens)));
+      return f;
+    };
+    const total = onglets.find((o) => o.cle === TOUT)?.n ?? 0;
+    barre.replaceChildren(
+      fleche(-1, "Poche précédente", "‹"),
+      liste,
+      fleche(1, "Poche suivante", "›"),
+      el(doc, "p", "wm-carnet__sac-solde", soldeDuSac(c.dresseur?.pokedollars ?? 0, total)),
+    );
+  };
+
+  const changerDOnglet = (cle: string): void => {
+    onglet = cle;
+    if (hote instanceof HTMLElement) hote.dataset.wmOnglet = cle;
+    const montrees = lignesDeLOnglet(sections, onglet);
+    if (!montrees.some((l) => l.objet.id === choisi)) choisir(montrees[0]?.objet.id ?? null);
+    peindreLaBarre();
+    peindreLaGrille();
+    peindreLaFiche();
+  };
+
+  const choisir = (id: number | null): void => {
+    choisi = id;
+    dernierMot = "";
+    if (hote instanceof HTMLElement) {
+      if (id === null) delete hote.dataset.wmChoisi;
+      else hote.dataset.wmChoisi = String(id);
+    }
+  };
+
+  let colonnes = 0;
+  const grille = el(doc, "ul", "wm-carnet__cases");
+
+  /** Les cases vides au bout de la grille. Leur nombre dépend du
+   *  nombre de colonnes, qui dépend de la largeur : on le relit à
+   *  chaque changement de taille, et sur un onglet caché (largeur
+   *  nulle) on part de cinq, la largeur du carnet sur un ordinateur. */
+  const remplir = (): void => {
+    const lues = getComputedStyle(grille).gridTemplateColumns.split(" ")
+      .filter((x) => x !== "" && x !== "none").length;
+    const n = lues > 0 ? lues : 5;
+    if (n === colonnes && grille.querySelector(".wm-carnet__case-vide") !== null) return;
+    colonnes = n;
+    for (const v of [...grille.querySelectorAll(".wm-carnet__case-vide")]) v.remove();
+    const pleines = grille.querySelectorAll("li:not(.wm-carnet__case-vide)").length;
+    for (let i = 0; i < casesVides(pleines, n); i += 1) {
+      const li = el(doc, "li", "wm-carnet__case-vide");
+      li.setAttribute("aria-hidden", "true");
+      grille.append(li);
+    }
+  };
+
+  const peindreLaGrille = (): void => {
+    const montrees = lignesDeLOnglet(sections, onglet);
+    grille.replaceChildren(...montrees.map(({ objet, quantite }) => {
       const li = el(doc, "li");
       const b = el(doc, "button", "wm-carnet__case-objet");
       b.type = "button";
       b.setAttribute("aria-pressed", choisi === objet.id ? "true" : "false");
-      //  LE NOM ET LA QUANTITÉ DANS L'ÉTIQUETTE : un carré ne porte
-      //  qu'une image et un chiffre, et une grille de trente carrés ne
-      //  se parcourt pas au lecteur d'écran sans ça.
-      //  UNE CASE QUI MANQUERA SE MARQUE, et l'étiquette le dit : la
-      //  marque seule ne se voit pas au lecteur d'écran.
-      const manque = engagements?.has(objet.id)
-        ? manquera(engagements.get(objet.id) as Engagement)
-        : 0;
+      //  LE NOM ET LA QUANTITÉ DANS L'ÉTIQUETTE : le nom est écrit sur
+      //  la case, mais l'étiquette lit les deux d'un trait, et dit ce
+      //  qui manquera — une marque ne se voit pas au lecteur d'écran.
+      const e = engagements?.get(objet.id);
+      const manque = e === undefined ? 0 : manquera(e);
       b.setAttribute(
         "aria-label",
         manque > 0
           ? `${objet.nom}, ${quantite} en stock, il en manquera ${manque} pour tes sujets ouverts`
+          : e !== undefined
+          ? `${objet.nom}, ${quantite} en stock, dont ${e.engage} engagé${
+            e.engage > 1 ? "s" : ""
+          } dans tes sujets ouverts`
           : `${objet.nom}, ${quantite} en stock`,
       );
       if (manque > 0) b.classList.add("wm-carnet__case-objet--manque");
+      const marque = marqueDeLaFamille(objet.famille);
+      b.append(
+        el(doc, "span", `wm-carnet__case-marque wm-carnet__case-marque--${marque.forme}`),
+      );
+      if (e !== undefined) {
+        b.append(el(
+          doc,
+          "span",
+          manque > 0
+            ? "wm-carnet__case-engage wm-carnet__case-engage--manque"
+            : "wm-carnet__case-engage",
+        ));
+      }
+      const image = el(doc, "span", "wm-carnet__case-image");
       const adresse = vignetteDeLObjet(objet, decor);
       if (adresse !== null) {
         const img = el(doc, "img");
         img.src = adresse;
         img.alt = "";
         img.loading = "lazy";
-        b.append(img);
+        image.append(img);
       } else {
-        //  SANS VIGNETTE, LES PREMIÈRES LETTRES : un carré vide ne se
-        //  distingue pas du carré d'à côté.
-        b.append(el(doc, "span", "wm-carnet__case-faute", objet.nom.slice(0, 2)));
+        //  SANS VIGNETTE, LES PREMIÈRES LETTRES : une case vide ne se
+        //  distingue pas de la case d'à côté.
+        image.append(el(doc, "span", "wm-carnet__case-faute", objet.nom.slice(0, 2)));
       }
-      b.append(el(doc, "span", "wm-carnet__case-combien", String(quantite)));
+      b.append(
+        image,
+        el(doc, "span", "wm-carnet__case-nom", objet.nom),
+        el(doc, "span", "wm-carnet__case-combien", String(quantite)),
+      );
       b.addEventListener("click", () => {
-        choisi = objet.id;
-        dernierMot = "";
-        for (const autre of hote.querySelectorAll("[aria-pressed='true']")) {
+        choisir(objet.id);
+        for (const autre of grille.querySelectorAll("[aria-pressed='true']")) {
           autre.setAttribute("aria-pressed", "false");
         }
         b.setAttribute("aria-pressed", "true");
@@ -1084,10 +1236,78 @@ export function poserMonSac(
       li.append(b);
       return li;
     }));
-    return [titre, grille];
-  }));
+    colonnes = 0;
+    remplir();
+    peindreLePied(montrees);
+  };
 
+  const peindreLePied = (montrees: SectionDuSac["lignes"]): void => {
+    if (pied === null) return;
+    const legende = el(doc, "ul", "wm-carnet__sac-legende");
+    legende.setAttribute("aria-label", "Légende des marques");
+    for (const m of legendeDuSac(montrees)) {
+      const li = el(doc, "li");
+      li.append(
+        el(doc, "span", `wm-carnet__case-marque wm-carnet__case-marque--${m.forme}`),
+        doc.createTextNode(m.mot),
+      );
+      legende.append(li);
+    }
+    if (engagements !== undefined && montrees.some((l) => engagements.has(l.objet.id))) {
+      const li = el(doc, "li");
+      li.append(el(doc, "span", "wm-carnet__case-engage"), doc.createTextNode("engagé"));
+      legende.append(li);
+    }
+    pied.replaceChildren(
+      el(
+        doc,
+        "p",
+        "wm-carnet__sac-consigne",
+        montrees.length === 0
+          ? "Rien dans cette poche."
+          : "Clique une case pour voir sa fiche.",
+      ),
+      legende,
+    );
+  };
+
+  //  UN OBJET EST TOUJOURS CHOISI quand le sac n'est pas vide : la fiche
+  //  a sa colonne, et une colonne vide à côté d'une grille pleine se lit
+  //  comme une panne. On garde le choix d'avant s'il est encore là.
+  const visibles = lignesDeLOnglet(sections, onglet);
+  if (!visibles.some((l) => l.objet.id === choisi)) choisir(visibles[0]?.objet.id ?? null);
+
+  hote.replaceChildren(grille);
+  peindreLaBarre();
+  peindreLaGrille();
   peindreLaFiche();
+
+  //  LA LARGEUR CHANGE — fenêtre, barre repliée, onglet qu'on ouvre —
+  //  et le nombre de colonnes avec elle.
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => remplir()).observe(grille);
+  }
+}
+
+/** L'élément de classe `classe` juste avant `ici`, créé s'il manque.
+ *  Le sac le pose une fois et le repeint ensuite. */
+function avant(ici: Element, classe: string, balise: string): HTMLElement {
+  const deja = ici.previousElementSibling;
+  if (deja instanceof HTMLElement && deja.classList.contains(classe)) return deja;
+  const neuf = ici.ownerDocument.createElement(balise);
+  neuf.className = classe;
+  ici.before(neuf);
+  return neuf;
+}
+
+/** Même chose, juste après. */
+function apres(ici: Element, classe: string, balise: string): HTMLElement {
+  const deja = ici.nextElementSibling;
+  if (deja instanceof HTMLElement && deja.classList.contains(classe)) return deja;
+  const neuf = ici.ownerDocument.createElement(balise);
+  neuf.className = classe;
+  ici.after(neuf);
+  return neuf;
 }
 
 /* ── Mon Pokédex ──────────────────────────────────────────────────── */

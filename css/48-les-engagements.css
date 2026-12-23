@@ -74,23 +74,14 @@
 
 /* ── 2 · « Mon sac », dans le carnet ──────────────────────────────── */
 
-/*  LA CASE QUI MANQUERA : un cadre ambre et un point dans le coin haut
-    gauche (le chiffre est en bas à droite, « comme dans les jeux »).
+/*  LA CASE QUI MANQUERA : un cadre ambre. Le point, lui, est un
+    élément de la case depuis la grille de jeu (23 décembre) — voir
+    `.wm-carnet__case-engage` dans la feuille 21 : il marque aussi ce
+    qui est simplement engagé, et pas seulement ce qui manquera.
     L'étiquette de la case le dit en toutes lettres pour le lecteur
     d'écran. */
 #modernbb button.wm-carnet__case-objet--manque {
   border-color: var(--wm-danger-dangereuse, #8d5d27);
-}
-
-#modernbb button.wm-carnet__case-objet--manque::before {
-  position: absolute;
-  top: var(--wm-espace-6, 6px);
-  left: var(--wm-espace-6, 6px);
-  width: var(--wm-espace-8, 8px);
-  height: var(--wm-espace-8, 8px);
-  border-radius: 50%;
-  background: var(--wm-danger-dangereuse, #8d5d27);
-  content: "";
 }
 
 #modernbb .wm-carnet__sac-dit--manque {

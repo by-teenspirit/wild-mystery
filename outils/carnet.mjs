@@ -4809,29 +4809,87 @@ for (
 }
 
 {
+  /*  ── LE SAC EST UNE GRILLE DE JEU (piste F, 23 décembre) ─────────
+
+      « J'aimerai améliorer l'affichage du sac », avec quatre captures
+      d'inventaires de jeux, et la piste F choisie sur le canvas : les
+      poches en onglets, l'argent, des cases toutes pareilles qui portent
+      leur nom, les cases vides jusqu'au bout de la ligne, la légende,
+      et une fiche qui garde sa place.  */
   await p.click("[data-wm-carnet-onglet='mon-sac']");
-  await p.waitForTimeout(80);
-  const vu = await p.evaluate(() => ({
-    familles: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__famille")]
-      .map((e) => e.textContent.trim()),
-    //  LE NOM EST DANS L'ÉTIQUETTE : un carré ne porte qu'une image et
-    //  un chiffre, et c'est précisément ce qu'on vérifie.
-    objets: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")]
-      .map((e) => e.getAttribute("aria-label") ?? ""),
-    quantites: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-combien")]
-      .map((e) => e.textContent.trim()),
-    //  LA FICHE EST FERMÉE TANT QU'ON N'A RIEN CHOISI : un panneau
-    //  vide à droite d'une grille se lit comme une panne.
-    ficheFermee: document.querySelector("[data-wm-carnet-sac-fiche]")?.hidden === true,
-  }));
+  await p.waitForTimeout(150);
+  const vu = await p.evaluate(() => {
+    const cases = [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")];
+    const vides = [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-vide")];
+    const tailles = [...cases, ...vides].map((e) => {
+      const r = e.getBoundingClientRect();
+      return `${Math.round(r.width)}x${Math.round(r.height)}`;
+    });
+    const grille = document.querySelector("[data-wm-carnet-sac] .wm-carnet__cases");
+    const colonnes = getComputedStyle(grille).gridTemplateColumns.split(" ").length;
+    const f = document.querySelector("[data-wm-carnet-sac-fiche]");
+    return {
+      onglets: [...document.querySelectorAll(".wm-carnet__sac-onglet")].map((b) =>
+        `${b.firstChild.textContent}:${b.querySelector("small")?.textContent}${
+          b.disabled ? "-" : ""
+        }${b.getAttribute("aria-selected") === "true" ? "*" : ""}`
+      ),
+      solde: document.querySelector(".wm-carnet__sac-solde")?.textContent ?? "",
+      objets: cases.map((e) => e.getAttribute("aria-label") ?? ""),
+      noms: cases.map((e) => e.querySelector(".wm-carnet__case-nom")?.textContent ?? ""),
+      quantites: cases.map((e) => e.querySelector(".wm-carnet__case-combien")?.textContent ?? ""),
+      marques: cases.map((e) =>
+        e.querySelector(".wm-carnet__case-marque")?.className.split("--")[1] ?? ""
+      ),
+      vides: vides.length,
+      colonnes,
+      tailles: [...new Set(tailles)],
+      choisi: cases.findIndex((e) => e.getAttribute("aria-pressed") === "true"),
+      ficheOuverte: f?.hidden === false,
+      legende: [...document.querySelectorAll(".wm-carnet__sac-legende li")].map((l) =>
+        l.textContent.trim()
+      ),
+      consigne: document.querySelector(".wm-carnet__sac-consigne")?.textContent ?? "",
+      barreAvant: document.querySelector(".wm-carnet__sac")?.previousElementSibling
+        ?.classList.contains("wm-carnet__sac-barre") ?? false,
+      piedApres: document.querySelector(".wm-carnet__sac")?.nextElementSibling
+        ?.classList.contains("wm-carnet__sac-pied") ?? false,
+    };
+  });
   dire(
-    "le sac est une grille de carrés rangée par poche, le nombre en bas à droite",
-    vu.familles.length === 3 && vu.familles[0] === "Pour attraper" &&
-      vu.familles[1] === "Pour soigner" && vu.familles[2] === "Les CT" &&
-      vu.objets.length === 4 &&
+    "les poches sont des onglets, « Tout » ouvert, une poche vide grisée",
+    vu.onglets[0] === "Tout:4*" && vu.onglets.includes("Attraper:2") &&
+      vu.onglets.includes("Soigner:1") && vu.onglets.includes("CT:1") &&
+      vu.onglets.includes("Fossiles:0-") && vu.barreAvant &&
+      /^\d[\d\u202f]* ₽ · 4 objets$/.test(vu.solde),
+    JSON.stringify({ onglets: vu.onglets, solde: vu.solde }),
+  );
+  dire(
+    "chaque case porte son nom, sa quantité et la marque de sa poche",
+    vu.objets.length === 4 &&
       vu.objets.some((l) => l.startsWith("Poké Ball, 4 en stock")) &&
-      vu.quantites.includes("4") && vu.ficheFermee,
-    JSON.stringify(vu),
+      vu.noms.includes("Poké Ball") && vu.quantites.includes("4") &&
+      vu.marques.includes("rond") && vu.marques.includes("carre") &&
+      vu.marques.includes("barre"),
+    JSON.stringify({ noms: vu.noms, quantites: vu.quantites, marques: vu.marques }),
+  );
+  dire(
+    "LES CASES VIDES VONT AU BOUT DE LA LIGNE, au moins quatre lignes, toutes de la même taille",
+    vu.vides > 0 && (vu.objets.length + vu.vides) % vu.colonnes === 0 &&
+      (vu.objets.length + vu.vides) / vu.colonnes >= 4 &&
+      vu.tailles.length === 1 && vu.tailles[0] === "104x104",
+    JSON.stringify({ vides: vu.vides, colonnes: vu.colonnes, tailles: vu.tailles }),
+  );
+  dire(
+    "LA FICHE EST OUVERTE SUR LE PREMIER OBJET : elle a sa place, elle n'est jamais vide",
+    vu.choisi === 0 && vu.ficheOuverte,
+    JSON.stringify({ choisi: vu.choisi, ficheOuverte: vu.ficheOuverte }),
+  );
+  dire(
+    "le pied dit quoi faire à la souris, et la légende ne nomme que les marques montrées",
+    vu.piedApres && vu.consigne === "Clique une case pour voir sa fiche." &&
+      vu.legende.join(" | ") === "attraper | soigner | CT | engagé",
+    JSON.stringify({ consigne: vu.consigne, legende: vu.legende }),
   );
 
   //  ── LA CT A UN NOM, ET ELLE N'EST PAS DANS `objets.json` ────────
@@ -4843,11 +4901,34 @@ for (
   dire(
     "une CT du sac porte son nom, pas son numéro d'objet",
     vu.objets.some((l) => l.startsWith("CT02 — Jackpot, 1 en stock")) &&
-      !vu.familles.includes("Pas encore au catalogue"),
+      !vu.onglets.some((o) => o.startsWith("Hors catalogue")),
     JSON.stringify(vu.objets),
   );
 
-  //  ── CLIQUER UN CARRÉ OUVRE SA FICHE ─────────────────────────────
+  //  ── UN ONGLET NE MONTRE QUE SA POCHE ; LES FLÈCHES SAUTENT LES VIDES
+  await p.click(".wm-carnet__sac-onglet[data-wm-poche='soin']");
+  await p.waitForTimeout(80);
+  const soin = await p.evaluate(() => ({
+    noms: [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-nom")].map((e) =>
+      e.textContent
+    ),
+    fiche: document.querySelector("[data-wm-carnet-sac-fiche] .wm-carnet__sac-nom")
+      ?.textContent ?? "",
+  }));
+  await p.click(".wm-carnet__sac-fleche[aria-label='Poche suivante']");
+  await p.waitForTimeout(80);
+  const suivante = await p.evaluate(() =>
+    document.querySelector(".wm-carnet__sac-onglet[aria-selected='true']")?.dataset.wmPoche
+  );
+  await p.click(".wm-carnet__sac-onglet[data-wm-poche='tout']");
+  await p.waitForTimeout(80);
+  dire(
+    "un onglet ne montre que sa poche, la fiche suit, et « › » saute les poches vides",
+    soin.noms.join(",") === "Potion" && soin.fiche === "Potion" && suivante === "ct",
+    JSON.stringify({ soin, suivante }),
+  );
+
+  //  ── CLIQUER UNE CASE OUVRE SA FICHE ─────────────────────────────
   //
   //  « A droite, les infos de l'objet, une petite description, son
   //  image en plus grand. » — 3 décembre.
@@ -4861,15 +4942,16 @@ for (
       nom: f?.querySelector(".wm-carnet__sac-nom")?.textContent?.trim() ?? "",
       combien: f?.querySelector(".wm-carnet__sac-combien")?.textContent?.trim() ?? "",
       grande: f?.querySelector(".wm-carnet__sac-grande") !== null,
+      jauge: f?.querySelector(".wm-carnet__sac-jauge") !== null,
       choisi: document.querySelectorAll(
         "[data-wm-carnet-sac] .wm-carnet__case-objet[aria-pressed='true']",
       ).length,
     };
   });
   dire(
-    "cliquer un carré ouvre la fiche de l'objet, avec son image en grand",
+    "cliquer une case ouvre la fiche de l'objet, avec son image et sa jauge",
     ouverte.visible && ouverte.poche === "Pour attraper" && ouverte.nom !== "" &&
-      /^Tu en as \d+\.$/.test(ouverte.combien) && ouverte.grande &&
+      /^Tu en as \d+\.$/.test(ouverte.combien) && ouverte.grande && ouverte.jauge &&
       ouverte.choisi === 1,
     JSON.stringify(ouverte),
   );
@@ -4877,23 +4959,28 @@ for (
   //  ── CE QUE LES SUJETS OUVERTS ENGAGENT (23 décembre) ────────────
   //
   //  « comment va-t-on gérer la gestion du sac à travers les divers
-  //  sujets ouverts par le joueur ? » Rien n'est réservé ; la case qui
-  //  manquera se marque, et la fiche dit où l'objet est engagé.
+  //  sujets ouverts par le joueur ? » Rien n'est réservé ; la case
+  //  engagée porte un point, celle qui manquera un point sombre et un
+  //  cadre, et la fiche dit où l'objet est engagé.
   const engage = await p.evaluate(() => {
     const cases = [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")];
-    const ball = cases.find((c) =>
-      (c.getAttribute("aria-label") ?? "").startsWith("Poké Ball")
-    );
-    const potion = cases.find((c) => (c.getAttribute("aria-label") ?? "").startsWith("Potion"));
+    const trouve = (nom) =>
+      cases.find((c) => (c.getAttribute("aria-label") ?? "").startsWith(nom));
+    const ball = trouve("Poké Ball");
+    const sup = trouve("Super Ball");
+    const potion = trouve("Potion");
+    ball?.click();
     const f = document.querySelector("[data-wm-carnet-sac-fiche]");
     return {
       ballMarquee: ball?.classList.contains("wm-carnet__case-objet--manque") ?? false,
+      ballPoint: ball?.querySelector(".wm-carnet__case-engage--manque") !== null,
       ballEtiquette: ball?.getAttribute("aria-label") ?? "",
+      superPoint: sup?.querySelector(".wm-carnet__case-engage:not(.wm-carnet__case-engage--manque)") !==
+        null,
+      superEtiquette: sup?.getAttribute("aria-label") ?? "",
       potionMarquee: potion?.classList.contains("wm-carnet__case-objet--manque") ?? true,
-      point: ball === undefined ? "" : getComputedStyle(ball, "::before").content,
-      phrases: [...(f?.querySelectorAll(".wm-carnet__sac-dit") ?? [])].map((e) =>
-        e.textContent.trim()
-      ),
+      potionPoint: potion?.querySelector(".wm-carnet__case-engage") !== null,
+      jauge: f?.querySelector(".wm-carnet__sac-jauge-engage")?.style.width ?? "",
       manque: f?.querySelector(".wm-carnet__sac-dit--manque")?.textContent.trim() ?? "",
       liens: [...(f?.querySelectorAll(".wm-carnet__sac-engage a") ?? [])].map((a) =>
         `${a.textContent.trim()}→${a.getAttribute("href")}`
@@ -4904,16 +4991,17 @@ for (
     };
   });
   dire(
-    "LA CASE QUI MANQUERA SE MARQUE, et son étiquette le dit ; celle qui suffit, non",
-    engage.ballMarquee && !engage.potionMarquee && engage.point === '""' &&
+    "LA CASE QUI MANQUERA SE MARQUE, celle qui est engagée a son point, et les étiquettes le disent",
+    engage.ballMarquee && engage.ballPoint && !engage.potionMarquee && !engage.potionPoint &&
+      engage.superPoint &&
       engage.ballEtiquette ===
-        "Poké Ball, 4 en stock, il en manquera 2 pour tes sujets ouverts",
+        "Poké Ball, 4 en stock, il en manquera 2 pour tes sujets ouverts" &&
+      engage.superEtiquette === "Super Ball, 5 en stock, dont 1 engagé dans tes sujets ouverts",
     JSON.stringify(engage),
   );
   dire(
     "LA FICHE DIT OÙ L'OBJET EST ENGAGÉ, et combien il en manquera",
-    engage.phrases.includes("Engagé dans tes sujets ouverts : 6.") &&
-      engage.manque.startsWith("Il en manquera 2 :") &&
+    engage.jauge === "100%" && engage.manque === "4 engagés · il en manquera 2." &&
       engage.liens.join(" ") === "Au sommet du Mont→/t1040- Forêt d'Émeraude→/t1052-" &&
       engage.lignes.join(" | ") === "Au sommet du Mont ×4 | Forêt d'Émeraude ×2",
     JSON.stringify(engage),

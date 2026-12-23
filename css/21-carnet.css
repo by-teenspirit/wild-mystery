@@ -872,30 +872,51 @@
   margin-top: 0;
 }
 
-/*  LES CARRÉS. `auto-fill` et pas un nombre de colonnes : la poche des
-    CT en compte cent, celle des fossiles trois, et la grille doit tenir
-    des deux côtés sans qu'on écrive un chiffre. */
+/*  ── LA GRILLE DE JEU (piste F, 23 décembre) ──────────────────────
+
+    « J'aimerai améliorer l'affichage du sac », avec quatre captures
+    d'inventaires de jeux. Les cases font TOUTES la même taille, portent
+    leur nom, et la grille dessine ses cases vides jusqu'au bout de la
+    ligne. La quantité passe en haut à droite : le bas de la case est au
+    nom. Les couleurs et les polices restent celles du carnet — « t'es
+    pas obligé de mettre en bleu et changer la typo ». */
 #modernbb .wm-carnet__cases {
   display: grid;
   gap: var(--wm-espace-8, 8px);
-  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  grid-template-columns: repeat(auto-fill, 104px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+#modernbb button.wm-carnet__case-objet,
+#modernbb .wm-carnet__case-vide {
+  box-sizing: border-box;
+  width: 104px;
+  height: 104px;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
 #modernbb button.wm-carnet__case-objet {
   position: relative;
   display: flex;
-  width: 100%;
-  aspect-ratio: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--wm-espace-8, 8px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
+  gap: var(--wm-espace-6, 6px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-6, 6px);
   background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
   cursor: pointer;
+}
+
+/*  LA CASE VIDE se lit comme une place, pas comme un objet : plus
+    pâle, sans bord marqué, et elle ne se clique pas. */
+#modernbb .wm-carnet__case-vide {
+  border-color: var(--wm-fond-douce, #f3e1d2);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
 }
 
 #modernbb button.wm-carnet__case-objet:hover,
@@ -904,37 +925,247 @@
 }
 
 #modernbb button.wm-carnet__case-objet[aria-pressed="true"] {
-  border-color: var(--wm-accent-primaire, #275e7a);
+  border: 2px solid var(--wm-accent-terre, #8b4725);
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
-#modernbb .wm-carnet__case-objet img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+#modernbb .wm-carnet__case-image {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
 }
 
-/*  LES DEUX PREMIÈRES LETTRES QUAND IL N'Y A PAS DE VIGNETTE : un carré
-    vide ne se distingue pas du carré d'à côté, et le sac en aligne
-    trente. */
+/*  LE SPRITE N'EST JAMAIS AGRANDI (planche 136) : il est réduit s'il
+    dépasse la place, et laissé à sa taille sinon. */
+#modernbb .wm-carnet__case-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: scale-down;
+}
+
+#modernbb .wm-carnet__case-nom {
+  display: flex;
+  height: 2.5em;
+  align-items: center;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/*  LES DEUX PREMIÈRES LETTRES QUAND IL N'Y A PAS DE VIGNETTE : une case
+    vide ne se distingue pas de la case d'à côté. */
 #modernbb .wm-carnet__case-faute {
   color: var(--wm-texte-doux, #6e5749);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-section, 19px);
 }
 
-/*  LE NOMBRE EN BAS À DROITE, comme dans les jeux. Il est POSÉ SUR le
-    carré et pas dessous : une ligne de texte sous chaque case ferait
-    des carrés qui ne sont plus carrés. */
+/*  LE NOMBRE EN HAUT À DROITE : le bas de la case porte le nom. */
 #modernbb .wm-carnet__case-combien {
   position: absolute;
-  right: var(--wm-espace-4, 4px);
-  bottom: var(--wm-espace-2, 2px);
-  color: var(--wm-encre, #2e2018);
-  font-size: var(--wm-taille-etiquette, 10px);
+  top: var(--wm-espace-6, 6px);
+  right: var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
   line-height: 1;
-  text-shadow: 0 0 3px var(--wm-fond-surface, #fffbf7);
+}
+
+/*  ── LES MARQUES DE POCHE ──────────────────────────────────────────
+
+    En haut à gauche de chaque case, et dans la légende sous la grille.
+    UNE FORME PAR POCHE, pas seulement une couleur : deux marques
+    qu'on ne distingue qu'à la teinte ne se distinguent pas pour tout le
+    monde. */
+#modernbb .wm-carnet__case-marque {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  flex: none;
+  background: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-carnet__case-objet .wm-carnet__case-marque {
+  position: absolute;
+  top: var(--wm-espace-8, 8px);
+  left: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carnet__case-marque--rond {
+  border: 2px solid var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+  background: transparent;
+}
+
+#modernbb .wm-carnet__case-marque--carre {
+  border-radius: 2px;
+  background: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb .wm-carnet__case-marque--losange {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+}
+
+#modernbb .wm-carnet__case-marque--triangle {
+  background: transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 9px solid var(--wm-accent-primaire, #275e7a);
+  border-left: 5px solid transparent;
+  width: 10px;
+  height: 9px;
+}
+
+#modernbb .wm-carnet__case-marque--anneau {
+  border: 3px double var(--wm-accent-primaire, #275e7a);
+  border-radius: 50%;
+  background: transparent;
+}
+
+#modernbb .wm-carnet__case-marque--barre {
+  width: 11px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-carnet__case-marque--point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+/*  LE POINT « ENGAGÉ », juste à droite de la marque. Ambre quand
+    l'objet est engagé dans un sujet ouvert ; plus sombre quand il en
+    manquera (voir la feuille 48). */
+#modernbb .wm-carnet__case-engage {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wm-palier-2, #a05e18);
+}
+
+#modernbb .wm-carnet__case-objet .wm-carnet__case-engage {
+  position: absolute;
+  top: var(--wm-espace-8, 8px);
+  left: 22px;
+}
+
+#modernbb .wm-carnet__case-engage--manque {
+  background: var(--wm-danger-dangereuse, #8d5d27);
+}
+
+/*  ── LA BARRE : LES POCHES ET L'ARGENT ────────────────────────────── */
+#modernbb .wm-carnet__sac-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  margin-bottom: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-carnet__sac-onglets {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-2, 2px);
+  min-width: 0;
+}
+
+#modernbb button.wm-carnet__sac-onglet {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
+}
+
+#modernbb button.wm-carnet__sac-onglet[aria-selected="true"] {
+  border-bottom-color: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb button.wm-carnet__sac-onglet:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+#modernbb .wm-carnet__sac-onglet-n {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+#modernbb button.wm-carnet__sac-fleche {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+#modernbb .wm-carnet__sac-solde {
+  margin: 0 0 0 auto;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  ── LE PIED : CE QU'ON FAIT, ET LA LÉGENDE ────────────────────────
+
+    « T'es pas obligé d'utiliser les mêmes touches que sur les jeux » :
+    une phrase, à la souris, pas des touches de manette. */
+#modernbb .wm-carnet__sac-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  margin-top: var(--wm-espace-16, 16px);
+  padding-top: var(--wm-espace-12, 12px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-carnet__sac-consigne {
+  margin: 0;
+}
+
+#modernbb .wm-carnet__sac-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-12, 12px);
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-carnet__sac-legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
 }
 
 /*  ── LA FICHE DE L'OBJET ───────────────────────────────────────────
@@ -945,7 +1176,8 @@
     onglets. */
 #modernbb .wm-carnet__sac-fiche {
   box-sizing: border-box;
-  flex: 0 0 292px;
+  flex: 1 1 292px;
+  max-width: 420px;
   padding: var(--wm-espace-16, 16px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
@@ -995,6 +1227,22 @@
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
   text-align: center;
+}
+
+/*  LA JAUGE de la fiche : la part engagée, le reste est libre. Le
+    texte qui la suit dit les mêmes chiffres — la barre ne parle jamais
+    seule. */
+#modernbb .wm-carnet__sac-jauge {
+  display: flex;
+  height: 10px;
+  margin: 0 0 var(--wm-espace-6, 6px);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb .wm-carnet__sac-jauge-engage {
+  background: var(--wm-palier-2, #a05e18);
 }
 
 #modernbb .wm-carnet__sac-dit {
