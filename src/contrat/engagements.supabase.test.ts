@@ -27,7 +27,10 @@ const AUTH_AUTRE = "eeee9999-0000-0000-0000-0000000144b2";
 const COMPTE_SACHA = 96144;
 const AUTRE = "eeee1111-0000-0000-0000-0000000144b2";
 const COMPTE_AUTRE = 96145;
-const ZONE = 9;
+//  Une zone à elle, loin des 18 zones semées : la zone 9 existe dans le
+//  catalogue (Forêt Marécageuse) et `on conflict do nothing` gardait son
+//  nom. Rouge sur une base semée, vert sur une base vide.
+const ZONE = 914490;
 /** Trois sujets de Sacha et un de l'autre, dans une plage à eux. */
 const MONT = 914401;
 const FORET = 914402;
