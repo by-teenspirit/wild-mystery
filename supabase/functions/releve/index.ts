@@ -124,7 +124,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-visages";
+const VERSION = "2026-12-23-ct";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -149,7 +149,7 @@ const VERSION = "2026-12-23-visages";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "96eee51aab3f629c";
+const EMPREINTE = "e950456d41fd68e5";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -566,8 +566,8 @@ function assembler(reglages: Reglages): Montage {
   //  Tâche 3 : la boutique. Elle tient SON curseur, celui du forum qui
   //  porte le comptoir — `ParcourirLesZones` tient ceux des zones, et
   //  deux tâches qui avancent le même curseur se voleraient des
-  //  messages. C'est pour ça que `data/comptoirs.json` refuse deux
-  //  comptoirs dans un même forum.
+  //  messages. Un second comptoir dans le même forum se souvient donc
+  //  par sujet : voir `parSujet` dans `data/comptoirs.json`.
   const boutique = new ServirUneCommande(
     forumEnLecture,
     new BoutiqueSupabase(appeler),
@@ -575,6 +575,7 @@ function assembler(reglages: Reglages): Montage {
     new SuiviSupabase(appeler),
     new JournalSupabase(appeler),
     signataire,
+    new CurseurSupabase(appeler),
   );
 
   return {

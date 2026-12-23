@@ -129,6 +129,9 @@ export function etatDuBouton(
   //  sert à commander et à vendre, et « Commander — 2 articles » sous
   //  un rayon de vente dirait l'inverse de ce qu'il fait.
   verbe = "Commander",
+  /** Ce qu'il manque pour payer. 0 quand ça passe, et quand on ne
+   *  connaît pas le solde : on ne bloque pas sur une ignorance. */
+  manque = 0,
 ): EtatDuBouton {
   const n = nombreDArticles(panier);
   //  « Panier vide » SOUS UN COMPTOIR DE RACHAT DISAIT FAUX : on n'y
@@ -140,6 +143,7 @@ export function etatDuBouton(
       libelle: verbe === "Vendre" ? "Rien à vendre" : "Panier vide",
     };
   }
+  if (manque > 0) return { actif: false, libelle: `Il te manque ${pokedollars(manque)}` };
   const articles = n === 1 ? "1 article" : `${n} articles`;
   return {
     actif: true,

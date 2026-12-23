@@ -9,5 +9,14 @@
    "nom": "Boutique de Rhode",
    "_": "Le catalogue général, 34 articles. Dans « Le Marché de Rhode » (f3), sous « Station Service » (f18). Le premier message est écrit par `python3 outils/objets.py --forum`."
   }
+ ],
+ "_parSujet": "Les comptoirs qui vivent dans le forum d'un autre. Leur lecture se souvient par sujet, donc ils ne se volent rien. Un comptoir de plus dans f3 s'ajoute ici.",
+ "parSujet": [
+  {
+   "sujetId": 72,
+   "forumId": 3,
+   "nom": "Boutique Spéciale",
+   "_": "Les cent CT, sorties de t977 le 7 décembre. Oubliée ici jusqu'au 23 : ses commandes n'étaient lues par personne."
+  }
  ]
 }

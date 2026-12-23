@@ -303,9 +303,17 @@ function poserUnRayon(
     }
   };
 
+  /** Ce qu'il manque pour payer ce panier. 0 sans solde connu. */
+  const manque = (): number => {
+    const enPoche = laBourse?.solde ?? null;
+    return enPoche === null
+      ? 0
+      : Math.max(0, -(enPoche + rayon.sens * totalDuPanier(panier, catalogue)));
+  };
+
   const compteurs: (() => void)[] = [];
   const rafraichir = () => {
-    const { actif, libelle } = etatDuBouton(panier, catalogue, rayon.verbe);
+    const { actif, libelle } = etatDuBouton(panier, catalogue, rayon.verbe, manque());
     bouton.textContent = libelle;
     bouton.disabled = !actif;
     for (const c of compteurs) c();
@@ -321,10 +329,11 @@ function poserUnRayon(
    *  un test sur un libellé se casse le jour où le bouton change de
    *  mot.
    *
-   *  « IL TE MANQUE » PLUTÔT QU'UN BOUTON GRISÉ : le serveur refusera
-   *  de toute façon, et dire le chiffre qui manque vaut mieux que
-   *  d'empêcher le clic sans expliquer. Le joueur peut vouloir
-   *  préparer son panier et vendre d'abord. */
+   *  « IL TE MANQUE », ET LE BOUTON S'ÉTEINT DEPUIS LE 23 DÉCEMBRE :
+   *  « il faut vérifier que j'ai assez d'argent avant de demander ». On
+   *  le laissait cliquable le 8, pour préparer son panier et vendre
+   *  d'abord — mais dans un même message l'achat passe avant la vente,
+   *  donc cette commande-là était refusée à tous les coups. */
   function redireLaBourse(): void {
     const enPoche = laBourse?.solde ?? null;
     bourse.hidden = enPoche === null;
@@ -349,7 +358,11 @@ function poserUnRayon(
    *  `poserLePanier` REMPLACE le bloc présent au lieu de l'empiler :
    *  écrire deux fois ne commande pas deux fois. */
   const ecrire = () => {
-    brouillon.ecrire(rayon.poser(brouillon.lire(), lignesDuPanier(panier, catalogue)));
+    //  UN PANIER QU'ON NE PEUT PAS PAYER NE PART PAS, même par le bouton
+    //  « Envoyer » du forum : zéro ligne retire aussi le bloc écrit avant
+    //  que le panier ne devienne trop cher.
+    const lignes = manque() > 0 ? [] : lignesDuPanier(panier, catalogue);
+    brouillon.ecrire(rayon.poser(brouillon.lire(), lignes));
   };
 
   for (

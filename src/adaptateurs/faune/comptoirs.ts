@@ -90,6 +90,33 @@ export function comptoirsDepuis(texte: string, ou = FICHIER): readonly Comptoir[
     forums.add(forumId);
     sortie.push({ sujetId, forumId });
   }
+
+  //  ── CEUX QUI PARTAGENT UN FORUM, 23 DÉCEMBRE ────────────────────
+  //
+  //  Ils se souviennent par sujet (voir `Comptoir.parSujet`), donc le
+  //  forum peut être le même. DANS UNE LISTE À PART : la relève déjà en
+  //  ligne lit `comptoirs` seul et refuserait tout le fichier si un forum
+  //  y paraissait deux fois. Ici, elle ignore ce qu'elle ne connaît pas,
+  //  et la boutique générale continue de servir en attendant le
+  //  déploiement.
+  const parSujet = (brut as { parSujet?: unknown }).parSujet ?? [];
+  if (!Array.isArray(parSujet)) {
+    throw new DonneesIllisibles(ou, "« parSujet » doit être un tableau");
+  }
+  for (const [i, c] of parSujet.entries()) {
+    const ligne = `parSujet[${i}]`;
+    if (c === null || typeof c !== "object") {
+      throw new DonneesIllisibles(ou, `${ligne} : objet attendu`);
+    }
+    const o = c as Record<string, unknown>;
+    const sujetId = entier(o.sujetId, `${ligne}.sujetId`, ou);
+    const forumId = entier(o.forumId, `${ligne}.forumId`, ou);
+    if (sujets.has(sujetId)) {
+      throw new DonneesIllisibles(ou, `${ligne} : le sujet ${sujetId} est en double`);
+    }
+    sujets.add(sujetId);
+    sortie.push({ sujetId, forumId, parSujet: true });
+  }
   return sortie;
 }
 

@@ -48,6 +48,7 @@ export interface CtDuCatalogue {
   readonly puissance?: number;
   readonly precision?: number;
   readonly pp?: number;
+  readonly prix?: number;
 }
 
 /** Le numéro de CT d'un objet, ou `null` si ce n'en est pas une.
@@ -150,7 +151,22 @@ export function ctDepuis(brut: unknown): CtDuCatalogue[] {
       puissance: typeof o.puissance === "number" ? o.puissance : undefined,
       precision: typeof o.precision === "number" ? o.precision : undefined,
       pp: typeof o.pp === "number" ? o.pp : undefined,
+      prix: typeof o.prix === "number" ? o.prix : undefined,
     });
   }
   return sortie;
+}
+
+/** Les CT comme la boutique les nomme et les chiffre, pour dessiner une
+ *  commande. Même nom et même disque que dans le sac. */
+export function ctDeLaBoutique(
+  ct: readonly CtDuCatalogue[],
+): { id: number; nom: string; slug: string; prix: number | null }[] {
+  const prix = new Map(ct.map((m) => [PREMIER_OBJET_DE_CT + m.numero, m.prix ?? null]));
+  return objetsDesCt(ct).map((o) => ({
+    id: o.id,
+    nom: o.nom,
+    slug: o.slug,
+    prix: prix.get(o.id) ?? null,
+  }));
 }

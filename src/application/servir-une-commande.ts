@@ -56,6 +56,7 @@ import {
 import {
   type Boutique,
   type CommandeLue,
+  type CurseurDeSujet,
   type JournalDeReleve,
   type LecteurDeCommandes,
   type PosteurSurForum,
@@ -93,6 +94,11 @@ export class CompteNonLie extends Error {
 export type Comptoir = {
   readonly sujetId: number;
   readonly forumId: number;
+  /** Vrai quand un autre comptoir vit déjà dans ce forum : la lecture se
+   *  souvient alors par SUJET. La boutique spéciale (t72) est dans le même
+   *  forum que la générale, et un curseur commun aurait sauté ses
+   *  commandes. Absent : par forum, comme t977 depuis octobre. */
+  readonly parSujet?: true;
 };
 
 export type CommandeServie = {
@@ -130,14 +136,25 @@ export class ServirUneCommande {
     private readonly suivi: SuiviDesForums,
     private readonly journal: JournalDeReleve,
     private readonly signataire: Signataire,
+    private readonly curseurs: CurseurDeSujet,
   ) {}
+
+  private jusquOu(c: Comptoir): Promise<number> {
+    return c.parSujet ? this.curseurs.ou(c.sujetId) : this.suivi.dernierMessageLu(c.forumId);
+  }
+
+  private avancer(c: Comptoir, messageId: number): Promise<void> {
+    return c.parSujet
+      ? this.curseurs.avance(c.sujetId, messageId)
+      : this.suivi.avancer(c.forumId, messageId);
+  }
 
   async executer(comptoir: Comptoir): Promise<PassageDeBoutique> {
     const servies: CommandeServie[] = [];
     const refusees: CommandeRefusee[] = [];
     const erreurs: string[] = [];
 
-    const depuis = await this.suivi.dernierMessageLu(comptoir.forumId);
+    const depuis = await this.jusquOu(comptoir);
     const commandes = [...await this.lecteur.commandesDuSujet(comptoir.sujetId, depuis)]
       //  L'ORDRE EST LA SEULE CHOSE QUI COMPTE ICI. Le curseur avance
       //  message par message ; traiter le 15 552 avant le 15 551
@@ -155,7 +172,7 @@ export class ServirUneCommande {
         );
         break;
       }
-      await this.suivi.avancer(comptoir.forumId, commande.messageId);
+      await this.avancer(comptoir, commande.messageId);
     }
 
     await this.journal.noter(TACHE, servies.length + refusees.length, erreurs);

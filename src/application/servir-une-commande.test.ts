@@ -17,6 +17,7 @@ import type { LignePanier } from "../domaine/panier.ts";
 import {
   type Boutique,
   type CommandeLue,
+  type CurseurDeSujet,
   type LecteurDeCommandes,
   type PosteurSurForum,
   type Signataire,
@@ -140,6 +141,17 @@ function posteur(
   };
 }
 
+class CurseursEnMemoire implements CurseurDeSujet {
+  readonly ous = new Map<number, number>();
+  ou(sujetId: number): Promise<number> {
+    return Promise.resolve(this.ous.get(sujetId) ?? 0);
+  }
+  avance(sujetId: number, messageId: number): Promise<void> {
+    this.ous.set(sujetId, messageId);
+    return Promise.resolve();
+  }
+}
+
 class SuiviEnMemoire implements SuiviDesForums {
   readonly curseurs = new Map<number, number>();
   constructor(depart = 0) {
@@ -210,6 +222,7 @@ function monter(
     boutique?: BoutiqueEnMemoire;
     poste?: ReturnType<typeof posteur>;
     suivi?: SuiviEnMemoire;
+    curseurs?: CurseursEnMemoire;
   } = {},
 ): Montage {
   const boutique = options.boutique ?? new BoutiqueEnMemoire();
@@ -223,6 +236,7 @@ function monter(
     suivi,
     journal,
     signataire,
+    options.curseurs ?? new CurseursEnMemoire(),
   );
   return { tache, boutique, poste, suivi, journal };
 }
@@ -276,6 +290,7 @@ Deno.test("on ne relit que ce qui est après le curseur", async () => {
     suivi,
     new JournalEnMemoire(),
     signataire,
+    new CurseursEnMemoire(),
   );
 
   await tache.executer(COMPTOIR);
@@ -591,4 +606,32 @@ Deno.test("le reçu de vente dit ce qu'on touche et ce qui part", async () => {
   //  reçus dans le même sujet doit les distinguer d'un coup d'œil.
   assert(/REPRIS POUR : 100 ₽/.test(corps), corps);
   assert(/Les objets ont quitté ton sac/.test(corps), corps);
+});
+
+// ── DEUX COMPTOIRS DANS LE MÊME FORUM ───────────────────────────────
+
+Deno.test("LA BOUTIQUE SPÉCIALE EST SERVIE, même après une commande plus récente à la générale", async () => {
+  //  t72 et t977 sont tous deux dans f3. Avec un seul curseur, la
+  //  commande 15866 de t72 aurait été sautée dès que t977 en aurait servi
+  //  une plus récente. Elle ne l'était même pas : t72 n'était nulle part,
+  //  et Jake a attendu une réponse qui ne serait jamais venue.
+  const suivi = new SuiviEnMemoire();
+  const curseurs = new CurseursEnMemoire();
+  const { tache, boutique } = monter(
+    [commande(15870, PANIER), { ...commande(15866, PANIER), sujetId: 72 }],
+    { suivi, curseurs },
+  );
+
+  await tache.executer(COMPTOIR);
+  const speciale = await tache.executer({
+    sujetId: 72,
+    forumId: COMPTOIR.forumId,
+    parSujet: true,
+  });
+
+  assertEquals(speciale.servies.map((s) => s.messageId), [15866]);
+  assertEquals(boutique.appels.map((a) => a.messageId), [15870, 15866]);
+  //  CHACUN SA MÉMOIRE : aucun des deux n'a touché à celle de l'autre.
+  assertEquals(suivi.curseurs.get(COMPTOIR.forumId), 15870);
+  assertEquals([...curseurs.ous], [[72, 15866]]);
 });

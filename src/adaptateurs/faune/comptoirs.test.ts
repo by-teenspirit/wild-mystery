@@ -25,7 +25,10 @@ Deno.test("le fichier du dépôt est lisible", async () => {
   const comptoirs = await new ComptoirsEnFichiers(
     (chemin) => Deno.readTextFile(chemin),
   ).comptoirs();
-  assertEquals(comptoirs, [{ sujetId: 977, forumId: 3 }]);
+  assertEquals(comptoirs, [
+    { sujetId: 977, forumId: 3 },
+    { sujetId: 72, forumId: 3, parSujet: true },
+  ]);
 });
 
 Deno.test("les champs décoratifs sont ignorés", () => {
@@ -70,6 +73,15 @@ Deno.test("DEUX COMPTOIRS DANS LE MÊME FORUM SONT REFUSÉS", () => {
     DonneesIllisibles,
     "se voleraient leur curseur",
   );
+});
+
+Deno.test("UN COMPTOIR PAR SUJET PEUT PARTAGER LE FORUM D'UN AUTRE, pas son sujet", () => {
+  const deux = (sujet: number) =>
+    comptoirsDepuis(
+      `{"comptoirs":[{"sujetId":977,"forumId":3}],"parSujet":[{"sujetId":${sujet},"forumId":3}]}`,
+    );
+  assertEquals(deux(72)[1], { sujetId: 72, forumId: 3, parSujet: true });
+  assertThrows(() => deux(977), DonneesIllisibles, "en double");
 });
 
 Deno.test("un sujet en double est refusé", () => {

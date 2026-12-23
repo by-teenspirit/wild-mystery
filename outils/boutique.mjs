@@ -1335,6 +1335,44 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
   await p.close();
 }
 
+//  LA BOUTIQUE SPÉCIALE N'A PAS DE COMPTOIR DE RACHAT, et c'est ce qui la
+//  laissait muette : ni solde, ni carte. « Quand je poste une demande,
+//  pourquoi je vois rien ? » — message 15866, 23 décembre.
+console.log("\n── LA BOUTIQUE SPÉCIALE, SANS COMPTOIR DE RACHAT ──────");
+{
+  const sansRachat = CT.replace(/wm-revente/g, "wm-rien");
+  const p = await monter({
+    sac: SAC,
+    rayon: sansRachat,
+    messages: `<div class="post post--16008"><div class="postbody"><div class="content">
+<br><br>[[WM-PANIER:992097x1]]</div></div></div>`,
+  });
+  await p.waitForTimeout(700);
+  //  L'IMAGE EST DIFFÉRÉE (`lazy`) : on va la voir avant de la mesurer.
+  await p.locator(".post--16008 .wm-commande__sprite").scrollIntoViewIfNeeded();
+  await p.waitForTimeout(700);
+  const vu = await p.evaluate(() => ({
+    revente: document.querySelector(".wm-revente") !== null,
+    solde: (document.querySelector(".wm-boutique__bourse")?.textContent ?? "")
+      .replace(/[\u202f\u00a0]/g, " "),
+    nom: document.querySelector(".post--16008 .wm-commande__nom")?.textContent ?? null,
+    prix: (document.querySelector(".post--16008 .wm-commande__total")?.textContent ?? "")
+      .replace(/[\u202f\u00a0]/g, " "),
+    image: document.querySelector(".post--16008 .wm-commande__sprite")?.naturalWidth ?? 0,
+  }));
+  dire("le solde s'y affiche", !vu.revente && vu.solde === "Tu as 4 200 ₽.", vu.solde);
+  dire(
+    "UNE COMMANDE DE CT S'Y VOIT, avec son nom, son prix et son disque",
+    /^CT97 — /.test(vu.nom ?? "") && /^[\d ]+ ₽$/.test(vu.prix) && vu.prix !== "0 ₽" &&
+      vu.image > 0,
+    JSON.stringify(vu),
+  );
+  await pas(p, 992000, "+", 1);
+  const b = await bouton(p);
+  dire("et une CT trop chère éteint le bouton", b.eteint, JSON.stringify(b));
+  await p.close();
+}
+
 console.log("\n── LA BOURSE ──────────────────────────────────────────");
 {
   const p = await monter({ sac: SAC });
@@ -1402,13 +1440,21 @@ console.log("\n── LA BOURSE ────────────────
   //  ici, pas chez un joueur.
   dire("et elle reste lisible en rouge", vu.contraste >= 4.5, `${vu.contraste}`);
 
-  //  LE BOUTON RESTE CLIQUABLE : le serveur refusera de toute façon,
-  //  et le joueur peut vouloir préparer son panier puis vendre
-  //  d'abord. Un bouton grisé sans explication ne dit pas pourquoi.
-  const actif = await p.evaluate(() =>
-    !document.querySelector(".wm-boutique .wm-boutique__valider").disabled
+  //  « Il faut vérifier que j'ai assez d'argent avant de demander » —
+  //  23 décembre. Il était cliquable jusque-là, et la demande partait
+  //  se faire refuser.
+  const eteint = await bouton(p);
+  dire(
+    "le bouton s'éteint, et dit combien il manque",
+    eteint.eteint && eteint.libelle.replace(/[\u202f\u00a0]/g, " ") === "Il te manque 2 000 ₽",
+    JSON.stringify(eteint),
   );
-  dire("le bouton n'est pas grisé pour autant", actif === true);
+  await envoyer(p);
+  dire(
+    "ET « ENVOYER » NE FAIT PAS PARTIR CE PANIER NON PLUS",
+    !(await p.evaluate(() => document.querySelector("#text_editor_textarea").value))
+      .includes("WM-PANIER"),
+  );
 
   //  ── LE RAYON DE VENTE COMPTE DANS L'AUTRE SENS ────────────────
   const vente = await p.evaluate(() => {

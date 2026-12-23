@@ -115,6 +115,17 @@ Deno.test("le bouton dit combien et combien ça coûte", () => {
   assert(deux.libelle.includes(pokedollars(400)), deux.libelle);
 });
 
+Deno.test("SANS ASSEZ D'ARGENT, le bouton s'éteint et dit combien il manque", () => {
+  const panier = ajuster(PANIER_VIDE, 990001, 2);
+  const court = etatDuBouton(panier, CATALOGUE, "Commander", 150);
+  assertEquals(court, { actif: false, libelle: `Il te manque ${pokedollars(150)}` });
+  //  UN PANIER VIDE N'A RIEN À PAYER : il garde son mot à lui.
+  assertEquals(
+    etatDuBouton(PANIER_VIDE, CATALOGUE, "Commander", 150).libelle,
+    "Panier vide",
+  );
+});
+
 Deno.test("le séparateur des milliers est une espace FINE insécable", () => {
   //  Déjà payé ailleurs : un test qui écrit une espace ordinaire tombe,
   //  et on cherche longtemps pourquoi deux chaînes identiques à l'œil ne

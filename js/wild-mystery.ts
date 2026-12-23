@@ -112,6 +112,7 @@ import {
   poserLaRevente,
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { Bourse } from "../src/navigateur/boutique.ts";
+import { ctDeLaBoutique, ctDepuis } from "../src/navigateur/ct-du-sac.ts";
 import { expliquerLesFaits } from "../src/adaptateurs/navigateur/module-faits-de-ct.ts";
 import { dessinerLesCommandes } from "../src/adaptateurs/navigateur/module-commandes.ts";
 import {
@@ -497,13 +498,16 @@ async function remplirPuisPoserLeComptoir(brouillon: Brouillon | null): Promise<
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
   };
-  const [objets, vignettes, dits, acces] = await Promise.all([
+  const [objets, vignettes, dits, cent, acces] = await Promise.all([
     fichier("objets.json"),
     fichier("vignettes-objets.json"),
     //  CE QUE FAIT CHAQUE OBJET. Le catalogue du message les porte
     //  depuis le 8 décembre ; le comptoir les lit au même endroit,
     //  pour que les deux rayons disent la même chose du même objet.
     fichier("descriptions-objets.json"),
+    //  LES CT NE SONT PAS DANS `objets.json` : sans elles, une commande
+    //  de la boutique spéciale se dessinait « objet 992097 ».
+    fichier("ct.json"),
     configSupabase(),
   ]);
 
@@ -560,7 +564,11 @@ async function remplirPuisPoserLeComptoir(brouillon: Brouillon | null): Promise<
   //  là où on lui a parlé. `dessinerLesCommandes` ne fait rien sur un
   //  message qui ne porte ni bloc ni reçu, donc le passer sur toute la
   //  page ne coûte rien.
-  dessinerLesCommandes({ doc: document, catalogue, spriteDe });
+  dessinerLesCommandes({
+    doc: document,
+    catalogue: [...catalogue, ...ctDeLaBoutique(ctDepuis(cent))],
+    spriteDe,
+  });
   //  LE SOLDE ARRIVE ICI, et les deux rayons l'apprennent — « est-ce
   //  qu'on peut afficher aussi combien j'ai de pokédollars », 8
   //  décembre. Le rayon d'achat s'est posé bien avant, sans réseau :
@@ -1992,7 +2000,12 @@ desQueLeCorpsEstLa(() => {
   //  dans le navigateur avant toute chose, et rend `null` sans avoir
   //  rien demandé à personne. Le bloc garde alors la phrase de repli
   //  que le message porte déjà.
-  if (document.querySelector(".wm-revente") !== null) {
+  //
+  //  `.wm-boutique` AUSSI, 23 décembre : la boutique spéciale n'a pas de
+  //  comptoir de rachat, donc rien ne se passait chez elle — ni le solde,
+  //  ni le dessin des commandes. « Quand je poste une demande, pourquoi
+  //  je vois rien ? »
+  if (document.querySelector(".wm-revente, .wm-boutique") !== null) {
     remplirPuisPoserLeComptoir(brouillonDeLaPage).catch(() => {});
   }
   //  LE PANNEAU DU STAFF ne se pose que là où le balisage l'appelle —
