@@ -383,6 +383,9 @@ function pageDeSujet({ ariane = ARIANE_ZONE, pageUnique = false } = {}) {
     { cle: `<span class="label">Niveau :</span>`, valeur: "24" },
     { cle: "Badges :", valeur: "3" },
     { cle: `<span class="label">Argent :</span>`, valeur: "12 480 ₽" },
+    //  LES POINTS DE FORUMACTIF, sous le nom que le panneau leur donne :
+    //  c'est ce que `/t977` servait le 23 décembre.
+    { cle: `<span class="label">₽okédollars :</span>`, valeur: "832" },
   ];
   //  La boucle des messages est déjà dépliée : le bloc des champs
   //  existe donc une fois PAR MESSAGE, et `repeteBloc` n'en traite
@@ -1468,8 +1471,8 @@ dire(
 );
 
 dire(
-  "LES TROIS CHAMPS DU PROFIL SONT MONTÉS",
-  fiche.combien === 3,
+  "LES QUATRE CHAMPS DU PROFIL SONT MONTÉS",
+  fiche.combien === 4,
   `${fiche.combien} champ(s)`,
 );
 
@@ -2726,7 +2729,7 @@ dire(
 
 dire(
   "RIEN NE S'EST PERDU : FICHE, CHAMPS ET BADGES SONT CHACUN DANS LE LEUR",
-  contenus !== null && contenus.fiche && contenus.champs === 3 &&
+  contenus !== null && contenus.fiche && contenus.champs === 4 &&
     contenus.badges === 11 && dossier?.rangSansBadge === true,
   JSON.stringify(contenus),
 );
@@ -3445,6 +3448,32 @@ console.log("\n── L'ÉQUIPE DANS LA COLONNE DE GAUCHE ───────�
       vu?.cases[0].obscur === false,
     JSON.stringify({ alt: images[3]?.alt, teintes: vu?.cases.map((c) => c.obscur) }),
   );
+  //  « Ce serait bien de voir les pokédollars dans les sujets » — 23
+  //  décembre. Les points de Forumactif disaient 832 dans l'onglet.
+  const argent = await q.evaluate(() => {
+    const s = document.querySelector(".post .wm-profil__equipe .wm-profil__solde");
+    const col = document.querySelector(".post .postprofile").getBoundingClientRect();
+    const r = s?.getBoundingClientRect();
+    return {
+      dit: s?.innerText.replace(/[\u202f\u00a0]/g, " ").replace(/\s+/g, " ").trim() ?? null,
+      soldes: document.querySelectorAll(".wm-profil__solde").length,
+      tient: r !== undefined && r.width > 0 && r.left >= col.left && r.right <= col.right,
+      points: [...document.querySelectorAll(".wm-profil__champ")]
+        .filter((c) => c.textContent.includes("832")).length,
+    };
+  });
+  dire(
+    "LE SOLDE DU JEU EST SOUS L'ÉQUIPE, sur chaque message",
+    /^pokédollars 1 500 ₽$/i.test(argent.dit ?? "") && argent.soldes === 2 && argent.tient,
+    JSON.stringify(argent),
+  );
+  dire("   et les points de Forumactif ne le contredisent plus", argent.points === 0);
+  if (Deno.args.includes("--photo-solde")) {
+    for (const t of ["clair", "sombre"]) {
+      await q.evaluate((s) => document.body.classList.toggle("wm-sombre", s), t === "sombre");
+      await q.locator(".post .postprofile").first().screenshot({ path: `/tmp/solde-${t}.png` });
+    }
+  }
   dire(
     "   les six carrés restent, le trou de la place 3 compris",
     vu?.cases.length === 6 && vu.cases.every((c) => c.vue === true),

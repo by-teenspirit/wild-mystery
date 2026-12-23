@@ -278,6 +278,29 @@ function remplacerLeBloc(
   return false;
 }
 
+/** Retire les retours à la ligne collés à une carte.
+ *
+ *  « Y'a beaucoup de décalage des blocs sur cette réponse » — 23
+ *  décembre, message 15863 : six `<br>` avant la commande, deux entre
+ *  elle et la vente. Ils séparaient des marqueurs, qu'on ne voit plus ;
+ *  la carte a sa propre marge.
+ *
+ *  ON S'ARRÊTE AU PREMIER MOT DU JOUEUR : ses paragraphes à lui gardent
+ *  leurs blancs. Les marqueurs masqués, eux, se traversent. */
+function resserrerAutourDe(carte: HTMLElement): void {
+  for (const cote of ["previousSibling", "nextSibling"] as const) {
+    let n: ChildNode | null = carte[cote];
+    while (n !== null) {
+      const suivant: ChildNode | null = n[cote];
+      const vide = n.nodeType === 3 && (n.textContent ?? "").trim() === "";
+      const masque = n instanceof Element && n.classList.contains("wm-marqueur");
+      if (vide || n.nodeName === "BR") n.remove();
+      else if (!masque && n.nodeType !== 8) break;
+      n = suivant;
+    }
+  }
+}
+
 /**
  * Dessine les commandes et les reçus de la page. Rend le nombre de
  * cartes posées.
@@ -321,7 +344,12 @@ export function dessinerLesCommandes({ doc, catalogue, spriteDe }: Dependances):
         touche = true;
       }
     }
-    if (touche) continue;
+    if (touche) {
+      //  APRÈS LES DEUX : le blanc entre l'achat et la vente touche
+      //  l'un et l'autre.
+      for (const c of corps.querySelectorAll<HTMLElement>(".wm-commande")) resserrerAutourDe(c);
+      continue;
+    }
 
     const recu = lireUnRecu(texte);
     if (recu === null) continue;

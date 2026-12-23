@@ -608,6 +608,8 @@ src/navigateur/pension.test.ts
 src/navigateur/pension.ts
 src/navigateur/personnages.test.ts
 src/navigateur/personnages.ts
+src/navigateur/points-du-forum.test.ts
+src/navigateur/points-du-forum.ts
 src/navigateur/pre-lien.test.ts
 src/navigateur/pre-lien.ts
 src/navigateur/preferences.test.ts

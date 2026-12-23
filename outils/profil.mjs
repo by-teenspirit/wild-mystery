@@ -925,6 +925,17 @@ await p.evaluate(() => document.body.classList.remove("wm-sombre"));
     };
   });
   ok("elle n'est plus cachée", jeu.cachee === false, jeu.cachee);
+
+  //  UN SEUL SOLDE SUR LA PAGE. Le 23 décembre, « ₽okédollars : 832 »
+  //  (les points de Forumactif) contredisait « 30 » vingt lignes plus bas.
+  const solde = await p.evaluate(() => {
+    const dl = document.getElementById("field_id-13");
+    return {
+      dit: dl?.querySelector("dd")?.innerText.replace(/[\u202f\u00a0]/g, " ").trim() ?? null,
+      vu: dl !== null && getComputedStyle(dl).display !== "none",
+    };
+  });
+  ok("la ligne « ₽okédollars » dit le solde du jeu", solde.dit === "3 240 ₽" && solde.vu, solde);
   ok("elle porte son titre", jeu.titre === "Son jeu", jeu.titre);
 
   //  ── ET SON TITRE EST DANS NOTRE TYPO ────────────────────────────

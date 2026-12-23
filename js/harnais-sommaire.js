@@ -1398,6 +1398,17 @@
     };
   }
 
+  // src/navigateur/points-du-forum.ts
+  function estLeCompteurDePoints(libelle2) {
+    const mot2 = libelle2.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return /^\s*[p₽]?okedollars?\s*:?\s*$/.test(mot2);
+  }
+
+  // src/navigateur/boutique.ts
+  function pokedollars(montant) {
+    return `${montant.toLocaleString("fr-FR")} \u20BD`;
+  }
+
   // src/adaptateurs/navigateur/module-profil-jeu.ts
   var MARQUEUR2 = ".wm-profil-page__jeu[data-wm-membre]";
   async function lire2(racine, nom) {
@@ -1417,7 +1428,16 @@
     li.append(b, s);
     return li;
   }
+  function direLeSolde(doc, solde) {
+    for (const dl of doc.querySelectorAll(".wm-profil-page__champs dl")) {
+      if (!estLeCompteurDePoints(dl.querySelector("dt")?.textContent ?? "")) continue;
+      dl.classList.toggle("wm-profil-page__points", solde === null);
+      const valeur = dl.querySelector(".field_uneditable") ?? dl.querySelector("dd");
+      if (solde !== null && valeur !== null) valeur.textContent = pokedollars(solde);
+    }
+  }
   async function poserSonJeu(doc, acces, racineDesDonnees, decor) {
+    direLeSolde(doc, null);
     const section = doc.querySelector(MARQUEUR2);
     if (section === null) return false;
     const forumUserId = Number(section.dataset.wmMembre);
@@ -1427,6 +1447,7 @@
     }).catch(() => null);
     if (brut === null || typeof brut !== "object") return false;
     const d = brut;
+    direLeSolde(doc, d.pokedollars);
     const [especesBrut, typesBrut] = await Promise.all([
       lire2(racineDesDonnees, "especes.json"),
       lire2(racineDesDonnees, "especes-fiches.json")
@@ -2899,7 +2920,7 @@
   }
 
   // src/application/bilan.ts
-  function pokedollars(n) {
+  function pokedollars2(n) {
     const signe = n < 0 ? "-" : "";
     const chiffres = Math.abs(n).toString();
     const groupes = [];
@@ -3020,7 +3041,7 @@
       const signe = l.pokedollars > 0 ? "+" : "\u2212";
       sortie.push({
         etiquette: "POK\xC9DOLLARS",
-        valeur: `${signe}${pokedollars(Math.abs(l.pokedollars))}`
+        valeur: `${signe}${pokedollars2(Math.abs(l.pokedollars))}`
       });
     }
     return sortie;
@@ -3601,10 +3622,10 @@
     return j.niveauxGagnes === 1 ? "+1 niveau" : `+${j.niveauxGagnes} niveaux`;
   }
   function suiteDuGain(g2) {
-    const gain = `+${pokedollars(g2.gain)} XP`;
+    const gain = `+${pokedollars2(g2.gain)} XP`;
     if (g2.jauge === null) return gain;
     if (g2.jauge.resteAvantLeSuivant === null) return `${gain} \xB7 niveau maximum`;
-    return `${gain} \xB7 encore ${pokedollars(g2.jauge.resteAvantLeSuivant)} XP avant le niveau ${g2.jauge.niveauApres + 1}`;
+    return `${gain} \xB7 encore ${pokedollars2(g2.jauge.resteAvantLeSuivant)} XP avant le niveau ${g2.jauge.niveauApres + 1}`;
   }
   function etiquetteDuSegment(s) {
     return s.jusqua === void 0 ? String(s.niveau) : `${s.niveau}\u2013${s.jusqua}`;
@@ -3614,7 +3635,7 @@
     return niveaux === null ? null : `${g2.nom}, ${niveaux}, ${suiteDuGain(g2)}`;
   }
   function ecartDePokedollars(n) {
-    return `${n > 0 ? "+" : "\u2212"}${pokedollars(Math.abs(n))} \u20BD`;
+    return `${n > 0 ? "+" : "\u2212"}${pokedollars2(Math.abs(n))} \u20BD`;
   }
   function ordreDesOnglets(vues, moi) {
     const mienne = vues.find((v) => moi !== null && v.pseudo === moi);
@@ -3630,7 +3651,7 @@
     return premiere === void 0 ? "?" : premiere.toLocaleUpperCase("fr-FR");
   }
   function pluriel(n, un, plusieurs) {
-    return `${pokedollars(n)} ${n > 1 ? plusieurs : un}`;
+    return `${pokedollars2(n)} ${n > 1 ? plusieurs : un}`;
   }
   function resumeDuJoueur(v, mien) {
     return resumeDesComptes({
@@ -3644,7 +3665,7 @@
   function resumeDesComptes(c, mien) {
     const morceaux = [
       c.captures > 0 ? pluriel(c.captures, "capture", "captures") : null,
-      c.niveaux > 0 ? `+${pluriel(c.niveaux, "niveau", "niveaux")}` : c.xp > 0 ? `+${pokedollars(c.xp)} XP` : null,
+      c.niveaux > 0 ? `+${pluriel(c.niveaux, "niveau", "niveaux")}` : c.xp > 0 ? `+${pokedollars2(c.xp)} XP` : null,
       c.trouvailles > 0 ? pluriel(c.trouvailles, "trouvaille", "trouvailles") : null,
       c.croises > 0 ? pluriel(c.croises, "crois\xE9", "crois\xE9s") : null
     ].filter((m) => m !== null).slice(0, 2);
@@ -3686,7 +3707,7 @@
     const croisees = [];
     const captures = [];
     const manques = [];
-    let pokedollars2 = 0;
+    let pokedollars3 = 0;
     const oeufs = [];
     for (const { evenement: e, messageId } of ordre) {
       switch (e.type) {
@@ -3734,7 +3755,7 @@
           break;
         }
         case "pokedollars":
-          pokedollars2 += e.montant;
+          pokedollars3 += e.montant;
           break;
         case "oeuf_trouve":
           oeufs.push({
@@ -3751,10 +3772,10 @@
         disponible: etat.placesEnBoite
       });
     }
-    if (etat.pokedollars + pokedollars2 < 0) {
+    if (etat.pokedollars + pokedollars3 < 0) {
       manques.push({
         quoi: "argent",
-        demande: -pokedollars2,
+        demande: -pokedollars3,
         disponible: etat.pokedollars
       });
     }
@@ -3766,7 +3787,7 @@
         xpParPokemon: xp,
         objetsConsommes: consommes,
         objetsAjoutes: ajoutes,
-        pokedollars: pokedollars2,
+        pokedollars: pokedollars3,
         oeufs
       }
     };

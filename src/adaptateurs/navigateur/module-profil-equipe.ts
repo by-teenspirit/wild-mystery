@@ -78,6 +78,8 @@
 import { type Acces, appeler } from "./supabase.ts";
 import { especesDepuis } from "./catalogue.ts";
 import { adresseDuSprite } from "./module-faune.ts";
+import { estLeCompteurDePoints } from "../../navigateur/points-du-forum.ts";
+import { pokedollars } from "../../navigateur/boutique.ts";
 import type { CarteDresseur, DecorDesSprites, PokemonDeLaCarte } from "./module-tcard.ts";
 
 const MARQUEUR = "[data-wm-equipe]";
@@ -284,6 +286,38 @@ export function poserUnBloc(
   return poses;
 }
 
+/** Le solde du jeu, sous les six carrés.
+ *
+ *  « Ce serait bien de voir les pokédollars dans les sujets surtout » —
+ *  23 décembre. Il est HORS DES ONGLETS, comme l'équipe : rien à ouvrir
+ *  pour le lire. Il vient de la même réponse que l'équipe, donc il ne
+ *  coûte aucun appel de plus. */
+export function poserLeSolde(bloc: Element, solde: unknown): void {
+  bloc.querySelector(".wm-profil__solde")?.remove();
+  //  PAS DE NOMBRE, PAS DE LIGNE : « 0 ₽ » voudrait dire qu'il est ruiné.
+  if (typeof solde !== "number" || !Number.isFinite(solde)) return;
+  const doc = bloc.ownerDocument;
+  const p = doc.createElement("p");
+  p.className = "wm-profil__solde";
+  const mot = doc.createElement("span");
+  mot.className = "wm-profil__cle";
+  mot.textContent = "Pokédollars";
+  const nombre = doc.createElement("strong");
+  nombre.className = "wm-profil__argent";
+  nombre.textContent = pokedollars(solde);
+  p.append(mot, nombre);
+  bloc.append(p);
+}
+
+/** Retire les points de Forumactif des champs du profil. Ils portent le
+ *  nom de l'argent du jeu sans en être : voir `points-du-forum.ts`. */
+export function retirerLesPoints(doc: Document): void {
+  for (const champ of doc.querySelectorAll(".wm-profil__panneau .wm-profil__champ")) {
+    const cle = champ.querySelector(".wm-profil__cle")?.textContent ?? "";
+    if (estLeCompteurDePoints(cle)) champ.remove();
+  }
+}
+
 /** Les blocs de la page, par dresseur.
  *
  *  Un identifiant qui n'en est pas un est ÉCARTÉ et pas deviné :
@@ -317,6 +351,7 @@ export async function poserLesEquipes(
   racineDesDonnees: string,
   decor: DecorDesSprites,
 ): Promise<number> {
+  retirerLesPoints(doc);
   const groupes = parDresseur(doc);
   if (groupes.size === 0) return 0;
 
@@ -345,6 +380,7 @@ export async function poserLesEquipes(
     for (const b of blocs) {
       b.removeAttribute("data-wm-equipe-sans-compte");
       poses += poserUnBloc(b, d.equipe ?? [], especes, decor);
+      poserLeSolde(b, d.pokedollars);
     }
   }));
   return poses;

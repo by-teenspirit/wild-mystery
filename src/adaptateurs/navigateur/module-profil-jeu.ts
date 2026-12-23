@@ -50,6 +50,8 @@ import {
   typesDepuis,
 } from "./module-tcard.ts";
 import { chiffre } from "../../navigateur/carnet.ts";
+import { estLeCompteurDePoints } from "../../navigateur/points-du-forum.ts";
+import { pokedollars } from "../../navigateur/boutique.ts";
 
 const MARQUEUR = ".wm-profil-page__jeu[data-wm-membre]";
 
@@ -72,6 +74,24 @@ function chiffreDuJeu(doc: Document, nombre: string, mot: string): HTMLLIElement
   return li;
 }
 
+/** La ligne « ₽okédollars » du profil dit le solde du jeu.
+ *
+ *  Forumactif y écrit ses points à lui : 832 pour Jake le 23 décembre,
+ *  quand il en avait 30 à dépenser, écrits vingt lignes plus bas. Deux
+ *  soldes sur la même page, dont un faux.
+ *
+ *  SANS RÉPONSE DE LA BASE, LA LIGNE SE CACHE : mieux vaut pas de solde
+ *  que celui d'à côté. Elle reste dans la page, parce que le script
+ *  d'édition de Forumactif cherche chaque champ par son `id`. */
+export function direLeSolde(doc: Document, solde: number | null): void {
+  for (const dl of doc.querySelectorAll<HTMLElement>(".wm-profil-page__champs dl")) {
+    if (!estLeCompteurDePoints(dl.querySelector("dt")?.textContent ?? "")) continue;
+    dl.classList.toggle("wm-profil-page__points", solde === null);
+    const valeur = dl.querySelector(".field_uneditable") ?? dl.querySelector("dd");
+    if (solde !== null && valeur !== null) valeur.textContent = pokedollars(solde);
+  }
+}
+
 /**
  * Remplit « son jeu » sur une page de profil. Rend `true` si la
  * section a été remplie.
@@ -87,6 +107,7 @@ export async function poserSonJeu(
   racineDesDonnees: string,
   decor: DecorDesSprites,
 ): Promise<boolean> {
+  direLeSolde(doc, null);
   const section = doc.querySelector<HTMLElement>(MARQUEUR);
   if (section === null) return false;
   const forumUserId = Number(section.dataset.wmMembre);
@@ -95,6 +116,7 @@ export async function poserSonJeu(
   const brut = await appeler(acces, "carte_dresseur", { forumUserId }).catch(() => null);
   if (brut === null || typeof brut !== "object") return false;
   const d = brut as CarteDresseur;
+  direLeSolde(doc, d.pokedollars);
 
   //  LES DEUX FICHIERS NE SONT LUS QU'ICI, après la réponse : sur une
   //  page de profil sans compte de jeu, ils ne coûtent rien.

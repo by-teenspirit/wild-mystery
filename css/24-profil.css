@@ -1207,6 +1207,12 @@
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+/*  LES POINTS DE FORUMACTIF, tant qu'on n'a pas le vrai solde. Voir
+    `direLeSolde`, module-profil-jeu.ts. */
+#modernbb .wm-profil-page__champs .wm-profil-page__points {
+  display: none;
+}
+
 /*  Les trois chiffres du jeu ne sont pas ceux de la carte : ils sont
     sur une surface claire et alignés à gauche, pas centrés dans une
     colonne étroite. */

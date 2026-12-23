@@ -1535,6 +1535,28 @@
   gap: var(--wm-espace-8, 8px);
 }
 
+/*  LE SOLDE, SOUS LES SIX CARRÉS et aligné sur eux : 184 de large. */
+#modernbb .postprofile-equipe .wm-profil__solde {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  box-sizing: border-box;
+  max-width: 184px;
+  margin: var(--wm-espace-8, 8px) auto 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-profil__argent {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  white-space: nowrap;
+}
+
 /* ── 12 · la section des messages ──────────────────────────────────── */
 
 /*  Le même bandeau qu'à l'index et sur la page d'une zone : la règle

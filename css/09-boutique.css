@@ -835,7 +835,9 @@
     C'est le sous-total qui va à droite, pas le nombre. */
 #modernbb .wm-commande__dit {
   display: flex;
-  flex: 0 1 auto;
+  /*  IL PREND LA PLACE QUI RESTE, et les nombres tombent l'un sous
+      l'autre : collé au nom, « ×1 » changeait de place à chaque ligne. */
+  flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
 }

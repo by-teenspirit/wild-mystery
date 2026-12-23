@@ -99,6 +99,9 @@ Bonjour, je prends ça.<br><br>[[WM-PANIER:990001x3;990020x1]]
   <div class="post post--16003"><div class="postbody"><div class="content">
 [[WM-REVENTE:990001x2]]
   </div></div></div>
+  <div class="post post--16005"><div class="postbody"><div class="content"><div>
+<br><br><br><br><br><br>[[WM-PANIER:990020x1]]<br><br>[[WM-REVENTE:990020x12;990001x1]]<br><br>Merci !<br><br>À bientôt.
+  </div></div></div></div>
   <div class="post post--16004"><div class="postbody"><div class="content">
 <p><a class="wm-tag mentiontag" href="/u4">@Jake Dalziel</a></p>
 ${RECU_SERVI}
@@ -1116,8 +1119,8 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
   });
 
   dire(
-    "TROIS CARTES, ET PAS UNE DE PLUS",
-    vu.combienDeCartes === 3,
+    "CINQ CARTES, ET PAS UNE DE PLUS",
+    vu.combienDeCartes === 5,
     `${vu.combienDeCartes}`,
   );
   dire("plus aucun bloc en clair", vu.blocsEnClair === 0, `${vu.blocsEnClair}`);
@@ -1131,6 +1134,34 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
     `${vu.marqueursCaches} masqué(s), ${vu.marqueursVisibles} visible(s)`,
   );
   dire("le mot du joueur est gardé", vu.sonMot === true);
+
+  //  « Y'a beaucoup de décalage des blocs sur cette réponse » — le
+  //  message 15863, 23 décembre : six retours à la ligne avant la
+  //  commande, deux avant la vente.
+  const serre = await p.evaluate(() => {
+    const corps = document.querySelector(".post--16005 .content");
+    const cartes = [...corps.querySelectorAll(".wm-commande")]
+      .map((c) => c.getBoundingClientRect());
+    return {
+      dessus: Math.round(cartes[0].top - corps.getBoundingClientRect().top),
+      entre: Math.round(cartes[1].top - cartes[0].bottom),
+      //  LE BLANC DU JOUEUR, entre ses deux phrases, est à lui.
+      siens: corps.querySelectorAll("br").length,
+      nombres: [...corps.querySelectorAll(".wm-commande--vente .wm-commande__combien")]
+        .map((e) => Math.round(e.getBoundingClientRect().right)),
+    };
+  });
+  dire(
+    "AUCUN BLANC AVANT LA COMMANDE NI ENTRE LES DEUX CARTES",
+    serre.dessus <= 16 && serre.entre <= 24,
+    JSON.stringify(serre),
+  );
+  dire("   et les retours à la ligne du joueur restent", serre.siens === 2, `${serre.siens}`);
+  dire(
+    "   et les nombres tombent l'un sous l'autre",
+    new Set(serre.nombres).size === 1,
+    JSON.stringify(serre.nombres),
+  );
 
   dire(
     "L'ACHAT dit ce qu'il achète, avec ses nombres",

@@ -3486,6 +3486,27 @@ html:has(body.wm-sombre) {
   gap: var(--wm-espace-8, 8px);
 }
 
+#modernbb .postprofile-equipe .wm-profil__solde {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  box-sizing: border-box;
+  max-width: 184px;
+  margin: var(--wm-espace-8, 8px) auto 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-profil__argent {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  white-space: nowrap;
+}
+
 #modernbb .wm-sujet__section {
   margin-top: var(--wm-espace-20, 20px);
 }
@@ -8601,7 +8622,7 @@ body:has(#modernbb .wm-carnet) {
 
 #modernbb .wm-commande__dit {
   display: flex;
-  flex: 0 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
 }
@@ -26749,6 +26770,10 @@ body.wm-focus-visible #modernbb :focus-visible {
   padding: var(--wm-espace-24, 24px);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-profil-page__champs .wm-profil-page__points {
+  display: none;
 }
 
 #modernbb .wm-profil-page__chiffres--jeu {
