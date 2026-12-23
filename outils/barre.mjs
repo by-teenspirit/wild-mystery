@@ -124,6 +124,7 @@ const page = (
   forum = "f9-foret-marecageuse",
   enveloppe = false,
   fil = true,
+  messages = "",
 ) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8">
 <style>html,body{margin:0;min-height:100%}</style>
@@ -138,6 +139,7 @@ const page = (
 ${fil ? chemin(forum) : ""}
 <div id="page-body">
   <div class="post post--15552"><div class="postbody"><div class="content">Un message de RP.</div></div></div>
+  ${messages}
   ${formulaire(quick, enveloppe).replace("></textarea>", `>${texte}</textarea>`)}
 </div>
 </div>
@@ -218,6 +220,9 @@ async function monter(
     //  création.
     adresse = "/t996-test",
     fil = true,
+    //  D'AUTRES MESSAGES SUR LA PAGE, en HTML : une demande de clôture
+    //  déjà postée, citée ou non.
+    messages = "",
   } = {},
 ) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
@@ -283,7 +288,7 @@ async function monter(
     }
     return r.fulfill({
       contentType: "text/html; charset=utf-8",
-      body: page(quick, texte, forum, enveloppe, fil),
+      body: page(quick, texte, forum, enveloppe, fil, messages),
     });
   });
   await p.goto("http://wild-mystery.test" + adresse);
@@ -1839,6 +1844,39 @@ dire(
   JSON.stringify(cloturePendant.note.slice(0, 90)),
 );
 await p.close();
+
+//  ══════════════════════════════════════════════════════════════════
+//  UNE CLÔTURE NE SE DEMANDE QU'UNE FOIS (23 décembre)
+//
+//  « on doit pas pouvoir demander plusieurs fois une clôture ». Un
+//  `[cloture]` déjà posté dans un message de la page retire le bouton,
+//  et la barre dit pourquoi. Une demande CITÉE ne compte pas.
+//  ══════════════════════════════════════════════════════════════════
+console.log("\n── UNE CLÔTURE DÉJÀ DEMANDÉE ──────────────────────────");
+{
+  const boutons = (q) =>
+    q.evaluate(() => [...document.querySelectorAll(".wm-barre__bouton")].map((b) => b.textContent.trim()));
+  const deja = (q) =>
+    q.evaluate(() => document.querySelector(".wm-barre__deja")?.textContent ?? null);
+  const demandee = `<div class="post post--15553"><div class="postbody"><div class="content">On s'arrête là.<br>[cloture]</div></div></div>`;
+  const citee = `<div class="post post--15553"><div class="postbody"><div class="content"><blockquote><cite>Jake</cite>On s'arrête là.<br>[cloture]</blockquote>Déjà ?</div></div></div>`;
+
+  let q = await monter({ messages: demandee });
+  dire("UNE CLÔTURE DÉJÀ DEMANDÉE RETIRE LE BOUTON", !(await boutons(q)).includes(CLOTURER),
+    JSON.stringify(await boutons(q)));
+  dire("ET LA BARRE DIT POURQUOI", /déjà demandée/.test((await deja(q)) ?? ""), String(await deja(q)));
+  dire("les autres choix restent", (await boutons(q)).includes(RIEN) && (await boutons(q)).includes(FOUILLER));
+  await q.close();
+
+  q = await monter({ messages: citee });
+  dire("UNE DEMANDE CITÉE NE COMPTE PAS : le bouton reste", (await boutons(q)).includes(CLOTURER));
+  dire("…et rien n'est dit", (await deja(q)) === null);
+  await q.close();
+
+  q = await monter();
+  dire("SANS DEMANDE, LE BOUTON EST LÀ", (await boutons(q)).includes(CLOTURER) && (await deja(q)) === null);
+  await q.close();
+}
 
 await nav.close();
 

@@ -25,9 +25,15 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { lireLesGestes } from "../../domaine/marche.ts";
-import type { DemandeDeMiracleLue, DemandeDeRpLue, GesteLu } from "../../application/ports.ts";
+import type {
+  DemandeDeMiracleLue,
+  DemandeDeRpLue,
+  DemandeDuRefugeLue,
+  GesteLu,
+} from "../../application/ports.ts";
 import { lireLaDemande } from "../../domaine/demandes-de-rp.ts";
 import { lireLaDemande as lireLaDemandeDeMiracle } from "../../domaine/miracle.ts";
+import { lireLaDemande as lireLaDemandeDuRefuge } from "../../domaine/refuge.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
@@ -332,6 +338,22 @@ export function demandesDeMiracle(
     .sort((a, b) => a.id - b.id)
     .flatMap((m) => {
       const demande = lireLaDemandeDeMiracle(sansCitations(m.corps));
+      return demande === null
+        ? []
+        : [{ messageId: m.id, auteurId: m.auteurId, auteurPseudo: m.auteurPseudo, demande }];
+    });
+}
+
+/** Les demandes d'adoption au refuge, dans l'ordre où elles ont été
+ *  postées : le premier qui demande l'a. Une demande CITÉE n'en est pas
+ *  une. */
+export function demandesDuRefuge(
+  messages: readonly MessageAvecCorps[],
+): readonly DemandeDuRefugeLue[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const demande = lireLaDemandeDuRefuge(sansCitations(m.corps));
       return demande === null
         ? []
         : [{ messageId: m.id, auteurId: m.auteurId, auteurPseudo: m.auteurPseudo, demande }];

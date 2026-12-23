@@ -87,3 +87,27 @@ export function habillerLesClotures(doc: Document): number {
   }
   return poses;
 }
+
+/** Vrai si un message de la page demande déjà la clôture.
+ *
+ *  « on doit pas pouvoir demander plusieurs fois une clôture » —
+ *  23 décembre 2026. La relève n'en lit qu'une par sujet, et la base
+ *  ne clôt qu'une fois ; une seconde demande ne ferait rien, sinon un
+ *  second bandeau. C'est la barre qui ne la propose plus.
+ *
+ *  LE MOT HABILLÉ COMPTE AUSSI : après `habillerLesClotures`, il vit
+ *  dans un `.wm-marqueur` caché, et c'est toujours une demande. CE QUI
+ *  EST CITÉ NE COMPTE PAS : citer la demande d'un autre n'en refait
+ *  pas une, et la relève fait la même différence. */
+export function clotureDejaDemandee(doc: Document): boolean {
+  const motif = new RegExp(EST_UNE_CLOTURE.source, "i");
+  for (const corps of doc.querySelectorAll(CORPS)) {
+    const parcours = doc.createTreeWalker(corps, NodeFilter.SHOW_TEXT);
+    while (parcours.nextNode()) {
+      const t = parcours.currentNode as Text;
+      if (t.parentElement?.closest("blockquote, cite") !== null) continue;
+      if (motif.test(t.data)) return true;
+    }
+  }
+  return false;
+}

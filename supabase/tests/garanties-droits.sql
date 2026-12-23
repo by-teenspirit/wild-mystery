@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(219);
+select plan(229);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -109,6 +109,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'mon_miracle' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mon_refuge')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mon_refuge' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_sujet')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'mon_sujet' limit 1;
@@ -128,6 +132,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler ranger_un_sujet')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'ranger_un_sujet' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler refuge_du_mois')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_du_mois' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler renommer_un_pokemon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -656,6 +664,38 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'rappeler_la_carte reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'rappeler_la_carte' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refuge_adopter reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_adopter' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refuge_adopter reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_adopter' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refuge_annonce reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_annonce' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refuge_annonce reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_annonce' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refuge_etat reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_etat' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refuge_etat reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_etat' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refuge_garnir reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_garnir' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refuge_garnir reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuge_garnir' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'refus_a_echoue reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

@@ -81,7 +81,7 @@ export type MessageVu = {
     même précaution que dans `adaptateurs/navigateur/marqueurs.ts`, et
     pour la même raison. */
 const EN_ATTENTE =
-  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
+  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-REFUGE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
 
 /** Le marqueur que la relève pose au bas de ses propres messages. */
 const REPONSE_DE_LA_RELEVE = /\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/;

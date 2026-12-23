@@ -19,6 +19,7 @@ import {
   demandesDeCloture,
   demandesDeMiracle,
   demandesDeRpDes,
+  demandesDuRefuge,
   depotsEnPension,
   gestesDuMarche,
   paniersPoses,
@@ -351,6 +352,28 @@ Deno.test("CITER UNE DEMANDE D'ÉCHANGE MIRACLE NE LA REPOSTE PAS", () => {
     demandesDeMiracle([{ id: 1, auteurId: 4, auteurPseudo: "Jake", corps }]);
   assertEquals(lire(`<blockquote><cite>Erin</cite>${MIRACLE}</blockquote>Bien joué !`), []);
   assertEquals(lire(`<blockquote>${MIRACLE}</blockquote>${MIRACLE}`).length, 1);
+});
+
+// ── le refuge (t215) ────────────────────────────────────────────────
+
+const ADOPTION = "[[WM-REFUGE:0c1f5ab2-1d2e-4f3a-8b9c-0d1e2f3a4b5c,4,1]]";
+
+Deno.test("LE REFUGE : une demande par message, dans l'ordre, abîmée comprise, citée exclue", () => {
+  const lus = demandesDuRefuge([
+    { id: 22, auteurId: 4, auteurPseudo: "Jake", corps: ADOPTION + ADOPTION },
+    { id: 21, auteurId: 5, auteurPseudo: "Erin", corps: "<p>Il est mignon !</p>" },
+    { id: 20, auteurId: 5, auteurPseudo: "Erin", corps: "[[WM-REFUGE:abîmé]]" },
+    {
+      id: 23,
+      auteurId: 6,
+      auteurPseudo: "Ozias",
+      corps: `<blockquote>${ADOPTION}</blockquote>Bravo`,
+    },
+  ]);
+  assertEquals(lus.map((l) => [l.messageId, l.auteurPseudo]), [[20, "Erin"], [22, "Jake"]]);
+  assertEquals(lus[0].demande, "illisible");
+  const d = lus[1].demande;
+  assertEquals(d === "illisible" ? null : d.especeId, 4);
 });
 
 // ── les demandes de RP (t311) ───────────────────────────────────────

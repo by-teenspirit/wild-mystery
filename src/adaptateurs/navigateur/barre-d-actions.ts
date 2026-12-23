@@ -136,6 +136,7 @@ import {
   sansLaCloture,
 } from "../../navigateur/redaction.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
+import { clotureDejaDemandee } from "./demande-de-cloture.ts";
 import type { Brouillon } from "./editeur.ts";
 
 /** Les quatre choix. `rien` en est un à part entière — c'est celui de
@@ -613,6 +614,11 @@ const NOUVEAU_SUJET: readonly Choix[] = HORS_COMBAT.filter(
  *  minute de retard sur une promesse chiffrée se lit comme une panne.
  *  « Quelques minutes » est vrai même quand le passage a pris du
  *  retard, et c'est ce qu'il faut dire. */
+/** Ce que dit la barre quand la clôture est déjà demandée dans le
+ *  sujet, et que son bouton n'est donc plus là. */
+export const DEJA_DEMANDEE = "La clôture de ce sujet est déjà demandée : le Maître du " +
+  "Jeu passe dans les minutes qui suivent.";
+
 export const ATTENTE = "Le Maître du Jeu répond dans les minutes qui suivent, pas tout de " +
   "suite. Inutile de reposter : un message ne joue qu'un tour.";
 
@@ -746,6 +752,9 @@ export class BarreDActions {
   #defi: EtatDuDefi | null = null;
   /** Le pseudo d'en face, dans un duel. */
   #adverse: string | null = null;
+  /** Un message de la page demande déjà la clôture : « Clôturer le
+   *  sujet » n'est plus proposé. Lu une fois, à la pose. */
+  #clotureDejaDemandee = false;
   /** « Un combat tourne dans ce sujet », dit par la lecture PUBLIQUE —
    *  même quand la barre n'y bascule pas. Voir `poserLeDefi`. */
   #combatDansLeSujet = false;
@@ -782,7 +791,12 @@ export class BarreDActions {
    *  (0060) : un « Défier » pendant un combat serait un bouton qui se
    *  fait refuser. */
   #lesChoix(): readonly Choix[] {
-    const base = JEUX[this.#jeu];
+    //  « ON DOIT PAS POUVOIR DEMANDER PLUSIEURS FOIS UNE CLÔTURE » —
+    //  23 décembre. Une fois demandée dans le sujet, le bouton part, de
+    //  tous les jeux : la relève n'en lit qu'une.
+    const base = this.#clotureDejaDemandee
+      ? JEUX[this.#jeu].filter((c) => c.cle !== "cloture")
+      : JEUX[this.#jeu];
     if (this.#jeu !== "hors" && this.#jeu !== "nouveau") return base;
     //  ── ET UN COMBAT OUVERT SUFFIT, MÊME SI LA BARRE N'Y BASCULE PAS ─
     //
@@ -1050,6 +1064,10 @@ export class BarreDActions {
   /** Construit la barre et l'accroche DANS le formulaire, juste
    *  au-dessus des boutons d'envoi. */
   poser(apres: Element): HTMLElement {
+    //  UNE CLÔTURE DÉJÀ DEMANDÉE SUR LA PAGE retire le bouton. Pas sur
+    //  le formulaire de création : il n'y a pas encore de message.
+    this.#clotureDejaDemandee = this.#depart === "hors" && clotureDejaDemandee(this.#doc);
+
     //  L'ÉTAT DE DÉPART VIENT DU TEXTE. Un brouillon repris, une
     //  modification, un retour de prévisualisation : le bloc peut déjà
     //  être là, et la barre doit s'ouvrir dessus.
@@ -1183,6 +1201,15 @@ export class BarreDActions {
     attente.textContent = ATTENTE;
     this.#attente = attente;
     barre.appendChild(attente);
+
+    //  ET POURQUOI « CLÔTURER » N'EST PAS LÀ : un bouton qui manque sans
+    //  un mot se lit comme une panne.
+    if (this.#clotureDejaDemandee) {
+      const deja = this.#doc.createElement("p");
+      deja.className = "wm-barre__attente wm-barre__deja";
+      deja.textContent = DEJA_DEMANDEE;
+      barre.appendChild(deja);
+    }
 
     const formulaire = apres.closest("form") ?? apres;
     placer(barre, formulaire);

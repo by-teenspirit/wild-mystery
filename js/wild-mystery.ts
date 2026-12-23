@@ -36,6 +36,12 @@ import {
   poserLeGuichetDuMiracle,
 } from "../src/adaptateurs/navigateur/module-miracle.ts";
 import { lireMonMiracle } from "../src/navigateur/miracle.ts";
+import {
+  dessinerLesDemandesDuRefuge,
+  GUICHET as GUICHET_DU_REFUGE,
+  poserLeGuichetDuRefuge,
+} from "../src/adaptateurs/navigateur/module-refuge.ts";
+import { lireLeRefuge, lireMonRefuge } from "../src/navigateur/refuge.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
@@ -1610,6 +1616,39 @@ async function poserLeMiracle(): Promise<void> {
   dessinerLesDemandesDeMiracle(dependances);
 }
 
+/** LE REFUGE (0155) : les pensionnaires du mois dans le premier
+ *  message, et la carte de chaque demande de la page. Rien hors d'un
+ *  sujet qui en porte. */
+async function poserLeRefuge(): Promise<void> {
+  const guichet = document.querySelector(GUICHET_DU_REFUGE) !== null;
+  const demandes = [...document.querySelectorAll(".wm-marqueur")]
+    .some((m) => (m.textContent ?? "").includes("[[WM-REFUGE:"));
+  if (!guichet && !demandes) return;
+  const config = await configSupabase();
+  const moi = identifiantDuCompte();
+  const [refuge, mien, especes] = await Promise.all([
+    config === null ? null : appeler(config, "refuge_du_mois", {}).catch(() => null),
+    config === null || moi === null || !guichet
+      ? null
+      : avecLeLaissez(config, "mon_refuge", { forumUserId: moi }).catch(() => null),
+    fetch(`${RACINE}especes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+  const dependances = {
+    doc: document,
+    refuge: lireLeRefuge(refuge),
+    mien: lireMonRefuge(mien),
+    moi,
+    brouillon: BrouillonForumactif.surLaPage(document),
+    especes: nomsDEspeces(especes),
+    spriteDe: (id: number) =>
+      DEPOT === null ? null : `${DEPOT}assets/sprites-figes/forum/${id}.png`,
+  };
+  poserLeGuichetDuRefuge(dependances);
+  dessinerLesDemandesDuRefuge(dependances);
+}
+
 /** Les noms dont une carte d'œuf a besoin. `zones.json` n'est lu que
  *  s'il y a un œuf sauvage à nommer. */
 async function nomsPourLesOeufs(
@@ -2513,6 +2552,7 @@ desQueLeCorpsEstLa(() => {
 
   //  L'ÉCHANGE MIRACLE : rien non plus hors de son sujet.
   poserLeMiracle().catch(() => {});
+  poserLeRefuge().catch(() => {});
 
   //  LE RÉPERTOIRE DES PRÉ-LIENS : rien non plus hors de son sujet.
   poserLesPreLiens().catch(() => {});

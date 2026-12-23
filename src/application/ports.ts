@@ -16,6 +16,7 @@ import type { DemandeDeRp, TypeDeRp } from "../domaine/demandes-de-rp.ts";
 import type { DemandeDeMiracle, Palier, PokemonDuMiracle } from "../domaine/miracle.ts";
 import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
+import type { DemandeDuRefuge } from "../domaine/refuge.ts";
 import type { Fossile, ReglesDeFossile, Reveil } from "../domaine/fossile.ts";
 import type { LigneDeButin, TauxDeFouille } from "../domaine/fouille.ts";
 import type { AdresseDUnObjet, CarteDesVignettes } from "./vignette-objet.ts";
@@ -2160,4 +2161,102 @@ export type DemandeADire = {
 export interface AnnoncesDesDemandesDeRp {
   aDire(): Promise<readonly DemandeADire[]>;
   dite(messageId: number, quand: DemandeADire["quand"]): Promise<void>;
+}
+
+// ── le refuge de Rhode (t215, 0155) ─────────────────────────────────
+
+/** Une offre du mois, telle que la base la garde. */
+export type OffreDuRefuge = {
+  readonly id: string;
+  readonly palier: 1 | 2 | 3;
+  readonly rang: number;
+  readonly especeId: number;
+  readonly espece: string;
+  readonly niveau: number;
+  readonly prix: number;
+};
+
+export type EtatDuRefuge = {
+  /** `AAAA-MM-01`, le mois de Rhode. */
+  readonly mois: string;
+  readonly garni: boolean;
+  readonly annonce: boolean;
+  readonly offres: readonly OffreDuRefuge[];
+};
+
+/** Ce que la relève tire pour un mois, sans identifiant encore. */
+export type OffreAGarnir = Omit<OffreDuRefuge, "id" | "espece">;
+
+/** L'offre demandée, telle que le refus la rappelle. */
+export type CarteDuRefuge = {
+  readonly especeId: number;
+  readonly espece: string;
+  readonly niveau: number;
+  readonly prix: number;
+  readonly palier: number;
+};
+
+export type VerdictDuRefuge =
+  | {
+    readonly etat: "adoption";
+    readonly recu: CarteDuMarche & { readonly chromatique: boolean };
+    readonly prix: number;
+    readonly solde: number;
+    readonly ou: PlaceDArrivee;
+  }
+  | {
+    readonly etat: "refus";
+    readonly motif: string;
+    readonly carte: CarteDuRefuge | null;
+    /** Qui l'a eu avant, pour `DEJA_ADOPTE`. */
+    readonly par: string | null;
+    /** Le palier du joueur, pour `TROP_HAUT`. */
+    readonly palier: number | null;
+    /** Ce qu'il a, pour `PAS_ASSEZ`. */
+    readonly solde: number | null;
+  };
+
+export type AdoptionDemandee = {
+  readonly sujetId: number;
+  readonly messageId: number;
+  readonly forumUserId: number;
+  readonly offreId: string;
+  readonly especeId: number;
+  readonly tirage: {
+    readonly sexe: string;
+    readonly chromatique: boolean;
+    readonly talentId: number;
+    readonly nature: string;
+  };
+};
+
+export interface Refuge {
+  etat(): Promise<EtatDuRefuge>;
+  /** Vrai si ce passage a garni le mois ; faux s'il l'était déjà. */
+  garnir(mois: string, offres: readonly OffreAGarnir[]): Promise<boolean>;
+  annonce(mois: string): Promise<void>;
+  /** Lève `CompteNonLie` pour un compte sans personnage. */
+  adopter(d: AdoptionDemandee): Promise<VerdictDuRefuge>;
+}
+
+export type DemandeDuRefugeLue = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  readonly demande: DemandeDuRefuge | "illisible";
+};
+
+export interface LecteurDuRefuge {
+  demandesDuRefuge(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDuRefugeLue[]>;
+}
+
+/** Ce que `data/refuges.json` et `data/starters.json` disent. */
+export interface ReglagesDuRefuge {
+  sujets(): Promise<readonly number[]>;
+  prix(): Promise<Readonly<Record<1 | 2 | 3, number>>>;
+  /** Les espèces de base qu'on peut trouver au refuge. */
+  especes(): Promise<readonly number[]>;
 }

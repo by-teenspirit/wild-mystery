@@ -25,6 +25,7 @@ import type {
   DemandeDeClotureLue,
   DemandeDeMiracleLue,
   DemandeDeRpLue,
+  DemandeDuRefugeLue,
   GesteLu,
   LecteurDActions,
   LecteurDeCommandes,
@@ -36,6 +37,7 @@ import type {
   LecteurDesSujetsDUnMembre,
   LecteurDuMarche,
   LecteurDuMiracle,
+  LecteurDuRefuge,
   MessageDuForum,
   ReclamationDeCarnetLue,
   SujetDUnJoueur,
@@ -49,6 +51,7 @@ import {
   demandesDeCloture,
   demandesDeMiracle,
   demandesDeRpDes,
+  demandesDuRefuge,
   type DepotEnPensionLu,
   depotsEnPension,
   gestesDuMarche,
@@ -369,6 +372,7 @@ export class ForumactifEnLecture
     LecteurDuMarche,
     LecteurDesDemandesDeRp,
     LecteurDuMiracle,
+    LecteurDuRefuge,
     LecteurDesPseudos {
   constructor(private readonly recuperer: Recuperateur) {}
 
@@ -479,6 +483,13 @@ export class ForumactifEnLecture
     depuisMessageId: number,
   ): Promise<readonly DemandeDeMiracleLue[]> {
     return demandesDeMiracle(await messagesApres(this.recuperer, sujetId, depuisMessageId));
+  }
+
+  async demandesDuRefuge(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDuRefugeLue[]> {
+    return demandesDuRefuge(await messagesApres(this.recuperer, sujetId, depuisMessageId));
   }
 
   async demandesDEclosionDuSujet(

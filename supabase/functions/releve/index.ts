@@ -96,6 +96,9 @@ import { TenirLeMarche } from "../../../src/application/tenir-le-marche.ts";
 import { MiracleSupabase } from "../../../src/adaptateurs/supabase/miracle.ts";
 import { MiraclesEnFichier } from "../../../src/adaptateurs/faune/miracles.ts";
 import { TenirLEchangeMiracle } from "../../../src/application/tenir-l-echange-miracle.ts";
+import { RefugeSupabase } from "../../../src/adaptateurs/supabase/refuge.ts";
+import { RefugesEnFichier } from "../../../src/adaptateurs/faune/refuges.ts";
+import { TenirLeRefuge } from "../../../src/application/tenir-le-refuge.ts";
 import { TenirLesDemandesDeRp } from "../../../src/application/tenir-les-demandes-de-rp.ts";
 import { RepondreAuxDemandesDeRp } from "../../../src/application/repondre-aux-demandes-de-rp.ts";
 import {
@@ -140,7 +143,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-le-mj-repond-aux-demandes";
+const VERSION = "2026-12-23-le-refuge";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -165,7 +168,7 @@ const VERSION = "2026-12-23-le-mj-repond-aux-demandes";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "53c199cf00a3725e";
+const EMPREINTE = "af7b5bfbc147745f";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -323,6 +326,8 @@ type Montage = {
   readonly partenaires: TenirLesDemandesDeRp;
   /** Tâche 16 : le Maître du Jeu répond aux demandes de t311 (0154). */
   readonly reponses: RepondreAuxDemandesDeRp;
+  /** Tâche 17 : le refuge de Rhode (t215, 0155). */
+  readonly refuge: TenirLeRefuge;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -760,6 +765,18 @@ function assembler(reglages: Reglages): Montage {
       new JournalSupabase(appeler),
       reglages.WM_RACINE_DONNEES,
     ),
+    refuge: new TenirLeRefuge(
+      new RefugesEnFichier(lecteurHttp(), reglages.WM_RACINE_DONNEES),
+      forumEnLecture,
+      faune,
+      traits,
+      new RefugeSupabase(appeler),
+      forumEnEcriture,
+      new CurseurSupabase(appeler),
+      signataire,
+      new JournalSupabase(appeler),
+      reglages.WM_RACINE_DONNEES,
+    ),
     partenaires: new TenirLesDemandesDeRp(
       new SujetsDeDemandesEnFichier(lecteurHttp(), reglages.WM_RACINE_DONNEES),
       forumEnLecture,
@@ -860,6 +877,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     visages,
     marche,
     miracle,
+    refuge,
     partenaires,
     reponses,
     menage,
@@ -998,6 +1016,9 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  L'ÉCHANGE MIRACLE JUSTE APRÈS : il déplace un Pokémon, et un
     //  Pokémon annoncé au marché ne peut pas partir. Il ne lève jamais.
     const miracles = await miracle.executer();
+    //  LE REFUGE : il garnit le mois s'il est neuf, l'annonce, puis fait
+    //  adopter. Il ne lève jamais.
+    const refuges = await refuge.executer();
 
     //  LES DEMANDES DE RP (t311) : rien ne bouge d'argent. Elle ne lève
     //  jamais.
@@ -1186,6 +1207,12 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       miracle_echanges: miracles.echanges,
       miracle_refuses: miracles.refuses,
       miracle_en_echec: miracles.erreurs,
+      refuge_garni: refuges.garni,
+      refuge_annonce: refuges.annonce,
+      refuge_traites: refuges.traites,
+      refuge_adoptions: refuges.adoptions,
+      refuge_refuses: refuges.refuses,
+      refuge_en_echec: refuges.erreurs,
       partenaires_deposees: demandesDeRp.deposees,
       partenaires_rejointes: demandesDeRp.rejointes,
       partenaires_illisibles: demandesDeRp.illisibles,

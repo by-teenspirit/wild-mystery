@@ -1,0 +1,9 @@
+{
+  "_": "Le refuge de Rhode : les sujets où la relève lit les demandes d'adoption, et le prix de chaque palier. Décidé par Callista le 23 décembre 2026 : huit Pokémon par palier chaque mois, des espèces de base de n'importe quelle région (data/starters.json), un prix par palier, une adoption par personnage et par mois.",
+  "_prix": "⟨à confirmer⟩ Les montants sont une proposition : ils reprennent l'étendue des anciens prix du sujet (100 à 300 ₽). C'est le seul endroit où ils sont écrits.",
+  "_pourquoi": "Même raison que data/miracles.json : ce n'est pas une constante du code. La page reconnaît le sujet à `[data-wm-refuge]` dans le premier message, jamais à `t215`.",
+  "refuges": [
+    { "sujetId": 215, "nom": "Le marchand de Pokémon du refuge de Rhode" }
+  ],
+  "prix": { "1": 150, "2": 250, "3": 350 }
+}

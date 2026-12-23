@@ -387,7 +387,8 @@ export function enveloppe(
     | "laboratoire"
     | "marche"
     | "miracle"
-    | "partenaires",
+    | "partenaires"
+    | "refuge",
   dedans: readonly string[],
 ): string {
   return joindre([

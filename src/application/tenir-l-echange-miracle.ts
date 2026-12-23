@@ -25,7 +25,6 @@ import {
   type Palier,
   PALIERS,
   type PokemonDuMiracle,
-  type TableDeZone,
   tableDuPalier,
   tirerLeMiracle,
 } from "../domaine/miracle.ts";
@@ -44,6 +43,7 @@ import type {
   VerdictDuMiracle,
 } from "./ports.ts";
 import { CompteNonLie } from "./servir-une-commande.ts";
+import { zonesDuTirage } from "./zones-du-tirage.ts";
 
 export const TACHE = "miracle";
 
@@ -152,18 +152,7 @@ export class TenirLEchangeMiracle {
   }
 
   private async charger(): Promise<{ tables: Tables; traits: LesTraits }> {
-    const zones: TableDeZone[] = [];
-    for (const z of await this.faune.zonesSauvages()) {
-      if (!z.aUneFaune) continue;
-      const conditions = await this.faune.conditionsDe(z.forumId);
-      if (conditions.length === 0) continue;
-      //  LA PREMIÈRE CONDITION, comme pour un œuf : un échange n'a pas
-      //  de moment, et « jour » garde le résultat stable.
-      zones.push({
-        palier: z.palier,
-        table: await this.faune.tableDe(z.forumId, conditions[0]),
-      });
-    }
+    const zones = await zonesDuTirage(this.faune);
     const tables = {
       1: tableDuPalier(zones, 1),
       2: tableDuPalier(zones, 2),

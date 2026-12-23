@@ -443,6 +443,12 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  fois. Il ne juge pas si l'ouverture est bonne : il oblige à la
     //  défendre par écrit, et la défense est dans la migration.
     "pensionnaires_du_sujet",
+    //  `refuge_du_mois` (0155) : les pensionnaires du mois de t215, sujet
+    //  ouvert à tous — on regarde le refuge avant de s'inscrire. Espèce,
+    //  niveau, prix, et le pseudo de qui a adopté : ce que le Maître du
+    //  Jeu écrit dans le sujet. `mon_refuge` n'y est pas, elle demande
+    //  un jeton.
+    "refuge_du_mois",
     "repertoire",
     //  `rp_demandes_du_sujet` (0150) : le tableau de t311, sujet ouvert à
     //  tous. Ce qu'on écrirait dans le message : le pseudo, le type, l'idée

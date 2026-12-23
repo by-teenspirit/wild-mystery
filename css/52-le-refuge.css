@@ -1,0 +1,37 @@
+/* ════════════════════════════════════════════════════════════════════
+   52 · LE REFUGE DE RHODE (t215)
+
+   Le guichet et les cartes sont ceux du marché (46). Ici, seulement ce
+   qui est à lui : le titre du guichet, le solde, la phrase « tu as déjà
+   adopté », et le bandeau de sa carte.
+
+   TROIS CLASSES DANS CHAQUE SÉLECTEUR, comme le marché : le message
+   règle les marges de ses `p` avec un id et deux classes.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .postbody .content .wm-refuge .wm-refuge__titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .postbody .content .wm-refuge .wm-refuge__solde {
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  DÉJÀ ADOPTÉ CE MOIS-CI, dit avant de laisser choisir. Un encadré à
+    la couleur du bandeau : c'est le même guichet qui parle. */
+#modernbb .postbody .content .wm-refuge .wm-refuge__attente {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  border-radius: var(--wm-rayon-md, 8px);
+  color: var(--wm-rarete-commun-texte, #316f44);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .postbody .content .wm-troc--refuge .wm-troc__tete {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}

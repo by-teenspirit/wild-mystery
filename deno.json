@@ -93,6 +93,7 @@
     "pension": "deno run -A outils/pension.mjs",
     "marche": "deno run -A outils/marche.mjs",
     "miracle": "deno run -A outils/miracle.mjs",
+    "refuge": "deno run -A outils/refuge.mjs",
     "previsualisation": "deno run -A outils/previsualisation.mjs",
     "citations": "deno run -A outils/citations.mjs",
     "sprites-nets": "deno run -A outils/sprites-nets.mjs",

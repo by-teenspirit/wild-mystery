@@ -574,6 +574,9 @@ jobs:
       - name: L'échange miracle
         run: deno task miracle
 
+      - name: Le refuge de Rhode
+        run: deno task refuge
+
       #  Ajouté le 1er décembre.
       #  `wm-pliable` n'a pas une ligne de JavaScript — c'est le
       #  `<details>` natif, habillé — donc tout ce qu'il y a à garder

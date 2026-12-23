@@ -78,6 +78,8 @@ export const TITRES = {
   miracle: "L'échange miracle",
   //  t311, depuis la 0154.
   partenaires: "Demander un RP",
+  //  t215, depuis la 0155.
+  refuge: "Le refuge de Rhode",
 } as const;
 
 export type Titre = keyof typeof TITRES;

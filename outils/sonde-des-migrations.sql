@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0154 ».
+--  ligne, « la base porte les 0001 à 0155 ».
 --
---  373 repères, tirés de 154 migrations.
+--  384 repères, tirés de 155 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -237,6 +237,14 @@ with attendu (migration, genre, nom, detail) as (values
   ('0150', 'fonction', 'rp_demandes_libres_ouvertes', ''),
   ('0154', 'fonction', 'rp_demande_dite', ''),
   ('0154', 'fonction', 'rp_demandes_a_dire', ''),
+  ('0155', 'fonction', 'mon_refuge', ''),
+  ('0155', 'fonction', 'refuge_adopter', ''),
+  ('0155', 'fonction', 'refuge_annonce', ''),
+  ('0155', 'fonction', 'refuge_du_mois', ''),
+  ('0155', 'fonction', 'refuge_etat', ''),
+  ('0155', 'fonction', 'refuge_garnir', ''),
+  ('0155', 'fonction', 'refuge_mois_courant', ''),
+  ('0155', 'fonction', 'refuge_refus', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -384,7 +392,10 @@ with attendu (migration, genre, nom, detail) as (values
   ('0144', 'table', 'forum_de_rp', ''),
   ('0145', 'table', 'sujet_hors_rp', ''),
   ('0149', 'table', 'miracle', ''),
-  ('0150', 'table', 'rp_demande', '')
+  ('0150', 'table', 'rp_demande', ''),
+  ('0155', 'table', 'refuge_adoption', ''),
+  ('0155', 'table', 'refuge_mois', ''),
+  ('0155', 'table', 'refuge_offre', '')
 ),
 manquant as (
   select * from attendu a
@@ -408,5 +419,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0154 — rien ne manque'
+  'la base porte les 0001 à 0155 — rien ne manque'
 ) as "où en est la base";

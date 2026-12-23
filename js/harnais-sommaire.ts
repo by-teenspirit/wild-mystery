@@ -32,6 +32,11 @@ import {
   poserLeGuichetDuMiracle,
 } from "../src/adaptateurs/navigateur/module-miracle.ts";
 import { lireMonMiracle } from "../src/navigateur/miracle.ts";
+import {
+  dessinerLesDemandesDuRefuge,
+  poserLeGuichetDuRefuge,
+} from "../src/adaptateurs/navigateur/module-refuge.ts";
+import { lireLeRefuge, lireMonRefuge } from "../src/navigateur/refuge.ts";
 import { lireMesOeufs } from "../src/navigateur/oeufs.ts";
 import {
   poserLaSuivante,
@@ -449,6 +454,25 @@ g.wmPoserLeMiracle = (mien: any, moi: number | null, especes: any): number => {
   };
   poserLeGuichetDuMiracle(d);
   return dessinerLesDemandesDeMiracle(d);
+};
+
+/*  LE REFUGE (23 décembre), pour `outils/refuge.mjs` : les réponses
+    brutes de `refuge_du_mois` et `mon_refuge`, par leur vraie porte.
+    Rend le nombre de cartes posées dans les messages. */
+// deno-lint-ignore no-explicit-any
+g.wmPoserLeRefuge = (refuge: any, mien: any, moi: number | null, especes: any): number => {
+  masquerLesMarqueurs(document);
+  const d = {
+    doc: document,
+    refuge: lireLeRefuge(refuge),
+    mien: lireMonRefuge(mien),
+    moi,
+    brouillon: BrouillonForumactif.surLaPage(document),
+    especes: new Map<number, string>(especes),
+    spriteDe: (id: number) => `/sprites/${id}.png`,
+  };
+  poserLeGuichetDuRefuge(d);
+  return dessinerLesDemandesDuRefuge(d);
 };
 
 /*  LE MARCHÉ (23 décembre), pour `outils/marche.mjs` : les réponses
