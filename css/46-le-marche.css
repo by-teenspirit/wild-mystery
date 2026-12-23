@@ -171,7 +171,20 @@
   align-items: center;
   justify-content: center;
   background: var(--wm-fond-terre, #f8eae1);
-  border-radius: var(--wm-rayon-md, 8px);
+  border-radius: 50%;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 26px;
+  line-height: 1;
+}
+
+#modernbb .postbody .content .wm-marche__cadre--argent {
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .postbody .content .wm-marche__cadre--don {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
 }
 
 #modernbb .postbody .content .wm-marche__cadre--creux {
@@ -213,21 +226,41 @@
   align-items: center;
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-4, 4px);
   line-height: var(--wm-interligne-carte, 1.25);
-  color: var(--wm-accent-fort, #1f5470);
-}
-
-#modernbb .postbody .content .wm-marche__sorte--vente {
-  color: var(--wm-accent-terre, #8b4725);
-}
-
-#modernbb .postbody .content .wm-marche__sorte--don {
-  color: var(--wm-rarete-commun-texte, #316f44);
+  color: var(--wm-tag-pension-texte, #1f5470);
 }
 
 #modernbb .postbody .content .wm-marche__signe {
-  font-size: 24px;
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+  border-radius: 50%;
+  color: var(--wm-tag-pension-texte, #1f5470);
+  font-size: 19px;
+  font-weight: var(--wm-graisse-gras, 700);
   line-height: 1;
+}
+
+#modernbb .postbody .content .wm-marche__signe svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+#modernbb .postbody .content .wm-marche__faits--types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-6, 6px);
 }
 
 #modernbb .postbody .content .wm-marche__action {
@@ -403,39 +436,128 @@
   color: var(--wm-texte-corps, #4e3b30);
 }
 
-/*  LA CARTE D'UN MESSAGE : les deux mêmes côtés, sans le tableau autour. */
+/*  LA CARTE D'UN MESSAGE : un bandeau à la couleur du geste, et deux
+    ronds face à face comme sur un écran d'échange. Deux cartes qui se
+    suivent se mettent côte à côte. */
+
+#modernbb .postbody .content .wm-troc__cache {
+  display: none;
+}
+
+#modernbb .postbody .content .wm-trocs {
+  display: grid;
+  gap: var(--wm-espace-14, 14px);
+  margin: var(--wm-espace-12, 12px) 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+}
 
 #modernbb .postbody .content .wm-troc {
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
-  margin: var(--wm-espace-12, 12px) 0 0;
+  display: flex;
+  flex-direction: column;
   background: var(--wm-fond-surface, #fffbf7);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-md, 8px);
+  border-radius: var(--wm-rayon-lg, 10px);
   color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: var(--wm-interligne-courant, 1.5);
+  overflow: hidden;
+  text-align: center;
+}
+
+#modernbb .postbody .content .wm-troc__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+  font-weight: var(--wm-graisse-gras, 700);
   text-align: left;
 }
 
-#modernbb .postbody .content .wm-troc__face {
-  display: grid;
-  gap: var(--wm-espace-14, 14px);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+#modernbb .postbody .content .wm-troc .wm-troc__etat {
+  padding: 2px var(--wm-espace-10, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  border-radius: 999px;
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
-#modernbb .postbody .content .wm-marche__titre {
-  color: var(--wm-accent-fort, #1f5470);
-  font-weight: var(--wm-graisse-gras, 700);
-  line-height: var(--wm-interligne-carte, 1.25);
-}
-
-#modernbb .postbody .content .wm-marche__cote + .wm-marche__cote .wm-marche__titre {
+#modernbb .postbody .content .wm-troc--vente .wm-troc__tete,
+#modernbb .postbody .content .wm-troc--vente .wm-marche__signe,
+#modernbb .postbody .content .wm-marche__sorte--vente .wm-marche__signe {
+  background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-accent-terre, #8b4725);
 }
 
+#modernbb .postbody .content .wm-marche__sorte--vente {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .postbody .content .wm-troc--don .wm-troc__tete,
+#modernbb .postbody .content .wm-troc--don .wm-marche__signe,
+#modernbb .postbody .content .wm-marche__sorte--don .wm-marche__signe {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb .postbody .content .wm-marche__sorte--don {
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+/*  LE SIGNE EST À HAUTEUR DES RONDS, pas au milieu de la carte : c'est
+    entre les deux images que l'échange se lit. */
+#modernbb .postbody .content .wm-troc__face {
+  display: grid;
+  flex: 1;
+  align-items: start;
+  justify-content: center;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-12, 12px);
+  grid-template-columns: minmax(0, 220px) 36px minmax(0, 220px);
+}
+
+#modernbb .postbody .content .wm-troc__face > :only-child {
+  grid-column: 1 / -1;
+}
+
+#modernbb .postbody .content .wm-troc__face > .wm-marche__signe {
+  margin-top: 26px;
+}
+
+#modernbb .postbody .content .wm-troc__cote {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .postbody .content .wm-troc__dit {
+  max-width: 100%;
+}
+
+#modernbb .postbody .content .wm-troc .wm-marche__cadre {
+  width: 88px;
+  height: 88px;
+  font-size: 34px;
+}
+
+#modernbb .postbody .content .wm-troc .wm-marche__citation {
+  padding: 0 var(--wm-espace-16, 16px) var(--wm-espace-14, 14px);
+  margin: 0;
+}
+
 #modernbb .postbody .content .wm-troc .wm-marche__pied {
-  padding-top: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  margin: 0;
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .postbody .content .wm-troc .wm-marche__avis {
+  flex: 1 1 130px;
+  text-align: left;
 }
 
 /*  LA LARGEUR QUI COMPTE EST CELLE DE LA LIGNE, pas celle de l'écran :
@@ -466,8 +588,7 @@
 
 @container (max-width: 440px) {
   #modernbb .postbody .content .wm-marche__face,
-  #modernbb .postbody .content .wm-marche__face:has(> .wm-marche__action),
-  #modernbb .postbody .content .wm-troc__face {
+  #modernbb .postbody .content .wm-marche__face:has(> .wm-marche__action) {
     grid-template-columns: minmax(0, 1fr);
   }
 

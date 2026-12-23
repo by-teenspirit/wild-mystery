@@ -574,13 +574,13 @@ ${ecrireLeGeste(g2)}`;
 
   // src/application/bilan.ts
   function pokedollars2(n) {
-    const signe = n < 0 ? "-" : "";
+    const signe2 = n < 0 ? "-" : "";
     const chiffres = Math.abs(n).toString();
     const groupes = [];
     for (let i = chiffres.length; i > 0; i -= 3) {
       groupes.unshift(chiffres.slice(Math.max(0, i - 3), i));
     }
-    return signe + groupes.join("\u202F");
+    return signe2 + groupes.join("\u202F");
   }
   function quantifie(quantite, nom) {
     return quantite === 1 ? `1 ${nom}` : `${quantite} ${nom}`;
@@ -691,10 +691,10 @@ ${ecrireLeGeste(g2)}`;
   function rubriquesEnAttente(l) {
     const sortie = rubriquesCommunes(l);
     if (l.pokedollars !== 0) {
-      const signe = l.pokedollars > 0 ? "+" : "\u2212";
+      const signe2 = l.pokedollars > 0 ? "+" : "\u2212";
       sortie.push({
         etiquette: "POK\xC9DOLLARS",
-        valeur: `${signe}${pokedollars2(Math.abs(l.pokedollars))}`
+        valeur: `${signe2}${pokedollars2(Math.abs(l.pokedollars))}`
       });
     }
     return sortie;
@@ -1713,9 +1713,9 @@ ${MOT_DE_CLOTURE}`;
     if (niveaux !== null) {
       tete.appendChild(element2(doc, "span", "wm-bilan__gain-niveau", niveaux));
     }
-    const pastille = pastilleDuGain(g2.jauge);
-    if (pastille !== null) {
-      tete.appendChild(element2(doc, "span", "wm-bilan__gain-pastille", pastille));
+    const pastille2 = pastilleDuGain(g2.jauge);
+    if (pastille2 !== null) {
+      tete.appendChild(element2(doc, "span", "wm-bilan__gain-pastille", pastille2));
     }
     corps.appendChild(tete);
     if (g2.jauge !== null) {
@@ -2051,6 +2051,31 @@ ${MOT_DE_CLOTURE}`;
       choix: "Le donner"
     }
   };
+  var SVG = "http://www.w3.org/2000/svg";
+  var TRAITS = {
+    "\u21C4": "M3 7h13M12.5 3.5 16 7l-3.5 3.5M17 13H4M7.5 9.5 4 13l3.5 3.5",
+    "\u2192": "M3 10h13M11.5 5.5 16 10l-4.5 4.5"
+  };
+  function signe(doc, sorte, dessin = SORTES[sorte].signe) {
+    const rond = el(doc, "span", "wm-marche__signe");
+    rond.setAttribute("aria-hidden", "true");
+    if (TRAITS[dessin] === void 0) {
+      rond.textContent = dessin;
+      return rond;
+    }
+    const svg2 = doc.createElementNS(SVG, "svg");
+    svg2.setAttribute("viewBox", "0 0 20 20");
+    const trait = doc.createElementNS(SVG, "path");
+    trait.setAttribute("d", TRAITS[dessin]);
+    svg2.append(trait);
+    rond.append(svg2);
+    return rond;
+  }
+  function pastille(doc, type) {
+    const b = el(doc, "span", `wm-type wm-type--${type}`, nomDuType(type));
+    b.setAttribute("data-wm-type", type);
+    return b;
+  }
   var carteDuMessage = (c) => ({
     especeId: c.especeId,
     niveau: c.niveau,
@@ -2190,7 +2215,12 @@ ${MOT_DE_CLOTURE}`;
     const gauche = el(doc, "div", "wm-marche__cote");
     gauche.append(sprite2(d, a.carte.especeId));
     const dit = el(doc, "div", "wm-marche__dit");
-    dit.append(el(doc, "p", "wm-marche__nom", nomDe(a.carte)), el(doc, "p", "wm-marche__faits", faitsDe(a.carte)));
+    const faits = el(doc, "p", "wm-marche__faits wm-marche__faits--types");
+    faits.append(el(doc, "span", "", faitsDe({
+      ...a.carte,
+      types: []
+    })), ...a.carte.types.map((t) => pastille(doc, t)));
+    dit.append(el(doc, "p", "wm-marche__nom", nomDe(a.carte)), faits);
     const par = el(doc, "p", "wm-marche__faits", "par ");
     if (a.forumUserId === d.moi) par.append(el(doc, "b", "wm-marche__qui", "toi"));
     else {
@@ -2201,15 +2231,13 @@ ${MOT_DE_CLOTURE}`;
     dit.append(par);
     gauche.append(dit);
     const sorte = el(doc, "p", `wm-marche__sorte wm-marche__sorte--${a.sorte}`);
-    const signe = el(doc, "span", "wm-marche__signe", SORTES[a.sorte].signe);
-    signe.setAttribute("aria-hidden", "true");
-    sorte.append(signe, SORTES[a.sorte].titre);
+    sorte.append(signe(doc, a.sorte), SORTES[a.sorte].titre);
     const droite = el(doc, "div", "wm-marche__cote");
     if (a.voeuEspeceId !== null) droite.append(sprite2(d, a.voeuEspeceId, true));
     const { quoi, detail } = contreQuoi(a);
     const veut = el(doc, "div", "wm-marche__dit");
     veut.append(el(doc, "p", "wm-marche__nom", quoi));
-    const sous = a.sorte === "vente" && d.mien !== null ? `tu as ${pokedollars(d.mien.pokedollars)}` : detail;
+    const sous = a.sorte === "vente" && d.mien !== null && a.forumUserId !== d.moi ? `tu as ${pokedollars(d.mien.pokedollars)}` : detail;
     if (sous !== "") veut.append(el(doc, "p", "wm-marche__faits", sous));
     droite.append(veut);
     rangee.append(gauche, sorte, droite);
@@ -2620,95 +2648,207 @@ ${MOT_DE_CLOTURE}`;
     ].flatMap((corps) => {
       const id = /^p(\d+)$/.exec(corps.closest(".post")?.id ?? "");
       if (id === null) return [];
-      const texte5 = [
+      const marqueurs = [
         ...corps.querySelectorAll(".wm-marqueur")
-      ].filter((m) => m.closest("blockquote") === null).map((m) => m.textContent ?? "").join("");
+      ].filter((m) => m.closest("blockquote") === null && (m.textContent ?? "").includes("[[WM-MARCHE:"));
+      const texte5 = marqueurs.map((m) => m.textContent ?? "").join("");
       return lireLesGestes(texte5).flatMap((geste, i) => geste === "illisible" ? [] : [
         {
           corps,
           id: Number(id[1]),
           rang: i + 1,
-          geste
+          geste,
+          marqueur: marqueurs[i] ?? null
         }
       ]);
     });
   }
+  var seul = (t) => t.replace(/\s+/g, " ").trim();
+  function cacherLaPhrase(doc, marqueur, phrase) {
+    const vide = (n) => n !== null && (n.nodeName === "BR" || n.nodeType === 3 && seul(n.textContent ?? "") === "");
+    const cacher = (n) => {
+      const cache2 = el(doc, "span", "wm-troc__cache");
+      n.replaceWith(cache2);
+      cache2.append(n);
+    };
+    const sauts = (depart, sens) => {
+      let n = depart[sens];
+      while (vide(n)) {
+        const suivant = n[sens];
+        cacher(n);
+        n = suivant;
+      }
+      return n;
+    };
+    sauts(marqueur, "nextSibling");
+    const texte5 = sauts(marqueur, "previousSibling");
+    if (texte5 === null || texte5.nodeType !== 3) return;
+    const lu3 = seul(texte5.textContent ?? "");
+    if (!lu3.endsWith(seul(phrase))) return;
+    const reste = lu3.slice(0, lu3.length - seul(phrase).length).trim();
+    if (reste !== "" && !reste.startsWith("@")) return;
+    const avant = texte5.previousSibling;
+    const cache = el(doc, "span", "wm-troc__cache", texte5.textContent ?? "");
+    texte5.replaceWith(cache);
+    if (avant !== null && avant.nodeType === 1 && (avant.textContent ?? "").startsWith("@")) {
+      const lien = el(doc, "span", "wm-troc__cache");
+      avant.replaceWith(lien);
+      lien.append(avant);
+      sauts(lien, "previousSibling");
+    } else sauts(cache, "previousSibling");
+  }
+  function rangeePour(doc, corps, marqueur) {
+    if (marqueur === null) {
+      const bout = el(doc, "div", "wm-trocs");
+      corps.append(bout);
+      return bout;
+    }
+    let n = marqueur.previousSibling;
+    while (n !== null) {
+      const classe = n.nodeType === 1 ? n.classList : null;
+      if (classe?.contains("wm-trocs")) return n;
+      const invisible = classe?.contains("wm-troc__cache") || classe?.contains("wm-marqueur") || n.nodeType === 3 && seul(n.textContent ?? "") === "";
+      if (!invisible) break;
+      n = n.previousSibling;
+    }
+    const rangee = el(doc, "div", "wm-trocs");
+    marqueur.after(rangee);
+    return rangee;
+  }
   function dessinerLesTrocs(d) {
     const { doc } = d;
     const nom = (c) => c.surnom ?? d.especes.get(c.especeId) ?? "Pok\xE9mon";
-    const cote = (titre, c, sous) => {
-      const bloc2 = el(doc, "div", "wm-marche__cote");
-      const dit = el(doc, "div", "wm-marche__dit");
-      dit.append(el(doc, "p", "wm-marche__titre", titre), el(doc, "p", "wm-marche__nom", nom(c)), el(doc, "p", "wm-marche__faits", sous ?? faitsDe({
+    const pokemon = (c, titre) => ({
+      titre,
+      rond: sprite2(d, c.especeId),
+      nom: nom(c),
+      sous: faitsDe({
         ...c,
         espece: d.especes.get(c.especeId) ?? "Pok\xE9mon",
         types: [],
         chromatique: false
-      })));
-      bloc2.append(sprite2(d, c.especeId), dit);
-      return bloc2;
+      })
+    });
+    const rond = (glyphe, classe = "creux") => {
+      const r = el(doc, "span", `wm-marche__cadre wm-marche__cadre--${classe}`, glyphe);
+      r.setAttribute("aria-hidden", "true");
+      return r;
     };
-    const mots = (titre, quoi, sous = "") => {
-      const bloc2 = el(doc, "div", "wm-marche__cote");
-      const dit = el(doc, "div", "wm-marche__dit");
-      dit.append(el(doc, "p", "wm-marche__titre", titre), el(doc, "p", "wm-marche__nom", quoi));
-      if (sous !== "") dit.append(el(doc, "p", "wm-marche__faits", sous));
-      bloc2.append(dit);
+    const argent = (prix, sous) => ({
+      rond: rond("\u20BD", "argent"),
+      nom: pokedollars(prix),
+      sous
+    });
+    const voulu = (v) => {
+      if (v.quoi === "espece") {
+        return {
+          rond: sprite2(d, v.especeId, true),
+          nom: d.especes.get(v.especeId) ?? "Pok\xE9mon",
+          sous: v.niveau > 1 ? `\xE0 partir du niveau ${v.niveau}` : "peu importe le niveau"
+        };
+      }
+      if (v.quoi === "tout") {
+        return {
+          rond: rond("?"),
+          nom: "Ouvert \xE0 tout",
+          sous: "fais-lui une proposition"
+        };
+      }
+      const r = rond("?");
+      r.style.color = `var(--wm-type-${v.type}-texte)`;
+      r.style.background = `var(--wm-type-${v.type}-fond)`;
+      return {
+        rond: r,
+        nom: `Un type ${nomDuType(v.type)}`,
+        sous: "n'importe lequel"
+      };
+    };
+    const poserLeCote = (c) => {
+      const bloc2 = el(doc, "div", "wm-troc__cote");
+      const dit = el(doc, "div", "wm-troc__dit");
+      if (c.titre !== void 0) dit.append(el(doc, "p", "wm-marche__faits", c.titre));
+      dit.append(el(doc, "p", "wm-marche__nom", c.nom));
+      if (c.sous !== void 0 && c.sous !== "") {
+        dit.append(el(doc, "p", "wm-marche__faits", c.sous));
+      }
+      bloc2.append(c.rond, dit);
       return bloc2;
     };
     let posees = 0;
     const lus = messagesDuMarche(doc);
     const faits = new Set(lus.map((l) => l.corps).filter((c) => c.querySelector(".wm-troc") !== null));
-    for (const { corps, id, rang, geste: g2 } of lus) {
+    for (const { corps, id, rang, geste: g2, marqueur } of lus) {
       if (faits.has(corps)) continue;
-      const carte = el(doc, "div", "wm-troc");
-      const face = el(doc, "div", "wm-troc__face");
+      const auteur = lecteurDePseudos(doc)(id) ?? "";
+      let sorte = "echange";
+      let titre;
+      let cotes;
       switch (g2.quoi) {
-        case "annonce": {
-          const titre = {
+        case "annonce":
+          sorte = g2.sorte;
+          titre = {
             echange: "\xC0 \xE9changer",
             vente: "\xC0 vendre",
             don: "\xC0 donner"
           }[g2.sorte];
-          face.append(cote(titre, g2.carte));
-          const v = g2.voeu;
-          if (g2.sorte === "vente") face.append(mots("Pour", pokedollars(g2.prix)));
-          else if (g2.sorte === "don") {
-            face.append(mots("Contre", "Rien", "au premier qui le demande"));
-          } else if (v.quoi === "espece") {
-            face.append(cote("Contre", {
-              especeId: v.especeId,
-              niveau: v.niveau,
-              sexe: "inconnu",
-              surnom: null
-            }, v.niveau > 1 ? `\xE0 partir du niveau ${v.niveau}` : "peu importe le niveau"));
-          } else {
-            face.append(v.quoi === "type" ? mots("Contre", `Un type ${nomDuType(v.type)}`) : mots("Contre", "Ouvert \xE0 tout"));
-          }
+          cotes = [
+            pokemon(g2.carte),
+            g2.sorte === "vente" ? argent(g2.prix, "au premier qui l'ach\xE8te") : g2.sorte === "don" ? {
+              rond: rond("\u2661", "don"),
+              nom: "Offert",
+              sous: "au premier qui le demande"
+            } : voulu(g2.voeu)
+          ];
           break;
-        }
         case "propose":
-          face.append(cote("Je donne", g2.carte), cote("Je voudrais", g2.contre));
+          titre = `Proposition \xE0 ${g2.pseudo}`;
+          cotes = [
+            pokemon(g2.carte, "Je donne"),
+            pokemon(g2.contre, "Je voudrais")
+          ];
           break;
         case "prend":
-          face.append(cote(g2.prix > 0 ? "J'ach\xE8te" : "Je demande", g2.carte), mots(g2.prix > 0 ? "Pour" : "Offert par", g2.prix > 0 ? pokedollars(g2.prix) : g2.pseudo));
+          sorte = g2.prix > 0 ? "vente" : "don";
+          titre = g2.prix > 0 ? `Achat \xE0 ${g2.pseudo}` : `Demande \xE0 ${g2.pseudo}`;
+          cotes = [
+            pokemon(g2.carte),
+            g2.prix > 0 ? argent(g2.prix) : {
+              rond: rond("\u2661", "don"),
+              nom: "Offert"
+            }
+          ];
           break;
         case "repond":
-          face.append(cote(g2.reponse === "accepte" ? "J'accepte" : "Non merci", g2.carte), cote(g2.reponse === "accepte" ? "Je donne" : "Je garde", g2.contre));
+          titre = g2.reponse === "accepte" ? `J'accepte l'\xE9change de ${g2.pseudo}` : `Je refuse l'\xE9change de ${g2.pseudo}`;
+          cotes = [
+            pokemon(g2.carte, g2.reponse === "accepte" ? "Je re\xE7ois" : "Non merci"),
+            pokemon(g2.contre, g2.reponse === "accepte" ? "Je donne" : "Je garde")
+          ];
           break;
         case "retire":
-          face.append(cote("Je retire", g2.carte));
+          titre = "Je retire mon annonce";
+          cotes = [
+            pokemon(g2.carte)
+          ];
       }
-      carte.append(face);
+      const carte = el(doc, "div", `wm-troc wm-troc--${sorte}`);
+      const tete = el(doc, "div", "wm-troc__tete");
+      tete.append(el(doc, "p", "wm-troc__titre", titre));
+      const face = el(doc, "div", "wm-troc__face");
+      face.append(poserLeCote(cotes[0]));
+      if (cotes.length > 1) {
+        face.append(signe(doc, sorte, sorte === "don" ? "\u2192" : "\u21C4"), poserLeCote(cotes[1]));
+      }
+      carte.append(tete, face);
       if (g2.quoi === "annonce" && g2.mot !== "") {
         carte.append(el(doc, "p", "wm-marche__citation", g2.mot));
       }
       const vu = d.etat.messages.get(clefDuGeste(id, rang)) ?? null;
-      const pied = el(doc, "div", "wm-marche__pied");
-      const dit = el(doc, "p", "wm-marche__avis", etatDit(g2, vu?.etat ?? null));
-      pied.append(dit);
+      const etat = etatDit(g2, vu?.etat ?? null);
       if (g2.quoi === "propose" && vu?.etat === "attend" && vu.reponseDe !== null && vu.reponseDe === d.moi && d.brouillon !== null) {
-        const auteur = lecteurDePseudos(doc)(id) ?? "";
+        const pied = el(doc, "div", "wm-marche__pied");
+        const dit = el(doc, "p", "wm-marche__avis", "C'est \xE0 toi de r\xE9pondre.");
+        dit.setAttribute("role", "status");
         const repondre = (reponse) => () => {
           const { dit: mot2 } = ajouterALaReponse(d, {
             quoi: "repond",
@@ -2721,11 +2861,17 @@ ${MOT_DE_CLOTURE}`;
           });
           dit.textContent = mot2;
         };
-        dit.textContent = "C'est \xE0 toi de r\xE9pondre.";
-        pied.append(bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
+        pied.append(dit, bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
+        carte.append(pied);
+      } else if (etat.length > 0 && etat.length <= 20) {
+        tete.append(el(doc, "p", "wm-troc__etat", etat.replace(/\.$/, "")));
+      } else if (etat !== "") {
+        const pied = el(doc, "div", "wm-marche__pied");
+        pied.append(el(doc, "p", "wm-marche__avis", etat));
+        carte.append(pied);
       }
-      carte.append(pied);
-      corps.append(carte);
+      if (marqueur !== null) cacherLaPhrase(doc, marqueur, phraseDuGeste(g2, nommer(d)));
+      rangeePour(doc, corps, marqueur).append(carte);
       if (vu !== null && vu.etat !== INCONNU) {
         corps.closest(".post")?.querySelector(".wm-attente")?.remove();
       }
@@ -3316,9 +3462,9 @@ ${MOT_DE_CLOTURE}`;
   }
 
   // src/adaptateurs/navigateur/coin-outils.ts
-  var SVG = "http://www.w3.org/2000/svg";
+  var SVG2 = "http://www.w3.org/2000/svg";
   function svg(enfants, doc) {
-    const racine = doc.createElementNS(SVG, "svg");
+    const racine = doc.createElementNS(SVG2, "svg");
     racine.setAttribute("viewBox", "0 0 16 16");
     racine.setAttribute("aria-hidden", "true");
     racine.setAttribute("focusable", "false");
@@ -3327,7 +3473,7 @@ ${MOT_DE_CLOTURE}`;
   }
   function lune(doc) {
     return svg((d) => {
-      const p = d.createElementNS(SVG, "path");
+      const p = d.createElementNS(SVG2, "path");
       p.setAttribute("d", "M13 9.3A5.6 5.6 0 0 1 6.2 2.6a5.8 5.8 0 1 0 6.8 6.7z");
       p.setAttribute("fill", "currentColor");
       return [
@@ -3337,12 +3483,12 @@ ${MOT_DE_CLOTURE}`;
   }
   function soleil(doc) {
     return svg((d) => {
-      const coeur = d.createElementNS(SVG, "circle");
+      const coeur = d.createElementNS(SVG2, "circle");
       coeur.setAttribute("cx", "8");
       coeur.setAttribute("cy", "8");
       coeur.setAttribute("r", "3.1");
       coeur.setAttribute("fill", "currentColor");
-      const rayons = d.createElementNS(SVG, "circle");
+      const rayons = d.createElementNS(SVG2, "circle");
       rayons.setAttribute("cx", "8");
       rayons.setAttribute("cy", "8");
       rayons.setAttribute("r", "6.2");
@@ -3773,14 +3919,14 @@ ${MOT_DE_CLOTURE}`;
 
   // src/navigateur/carnet.ts
   function chiffre2(n) {
-    const signe = n < 0 ? "-" : "";
+    const signe2 = n < 0 ? "-" : "";
     const entier6 = Math.abs(Math.trunc(n)).toString();
     let sortie = "";
     for (let i = 0; i < entier6.length; i += 1) {
       if (i > 0 && (entier6.length - i) % 3 === 0) sortie += "\u202F";
       sortie += entier6[i];
     }
-    return signe + sortie;
+    return signe2 + sortie;
   }
 
   // src/navigateur/carte-reglages.ts
@@ -4016,11 +4162,11 @@ ${MOT_DE_CLOTURE}`;
       const bloc2 = doc.createElement("p");
       bloc2.className = "wm-tcard__types";
       for (const t of sesTypes.slice(0, 2)) {
-        const pastille = doc.createElement("span");
-        pastille.className = `wm-type wm-type--${t}`;
-        pastille.setAttribute("data-wm-type", t);
-        pastille.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-        bloc2.append(pastille);
+        const pastille2 = doc.createElement("span");
+        pastille2.className = `wm-type wm-type--${t}`;
+        pastille2.setAttribute("data-wm-type", t);
+        pastille2.textContent = t.charAt(0).toUpperCase() + t.slice(1);
+        bloc2.append(pastille2);
       }
       li.append(bloc2);
     }
@@ -4053,12 +4199,12 @@ ${MOT_DE_CLOTURE}`;
     if (p.sexe === "m" || p.sexe === "f") {
       const signes = doc.createElement("div");
       signes.className = "wm-infobulle__signes";
-      const signe = doc.createElement("span");
-      signe.className = "wm-infobulle__sexe";
-      signe.setAttribute("data-wm-sexe", p.sexe);
-      signe.title = p.sexe === "f" ? "Femelle" : "M\xE2le";
-      signe.textContent = p.sexe === "f" ? "\u2640" : "\u2642";
-      signes.append(signe);
+      const signe2 = doc.createElement("span");
+      signe2.className = "wm-infobulle__sexe";
+      signe2.setAttribute("data-wm-sexe", p.sexe);
+      signe2.title = p.sexe === "f" ? "Femelle" : "M\xE2le";
+      signe2.textContent = p.sexe === "f" ? "\u2640" : "\u2642";
+      signes.append(signe2);
       bulle.append(signes);
     }
     if (sesTypes.length > 0) {
@@ -6034,9 +6180,9 @@ ${MOT_DE_CLOTURE}`;
     const poserLeCompte = () => {
       const n = compteDeLaCase(c);
       if (n.entiers !== null && n.morceaux !== null) {
-        const pastille = el5(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
-        pastille.append(el5(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
-        cadre2.append(pastille);
+        const pastille2 = el5(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+        pastille2.append(el5(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
+        cadre2.append(pastille2);
         return;
       }
       const classe = n.morceaux !== null ? "wm-fossiles__compte wm-fossiles__compte--morceaux" : "wm-fossiles__compte";
@@ -6341,13 +6487,13 @@ ${MOT_DE_CLOTURE}`;
   }
 
   // src/adaptateurs/navigateur/carte-d-oeuf.ts
-  var SVG2 = "http://www.w3.org/2000/svg";
+  var SVG3 = "http://www.w3.org/2000/svg";
   function dessinDOeuf(doc) {
-    const svg2 = doc.createElementNS(SVG2, "svg");
+    const svg2 = doc.createElementNS(SVG3, "svg");
     svg2.setAttribute("viewBox", "0 0 40 48");
     svg2.setAttribute("class", "wm-oeuf__dessin");
     svg2.setAttribute("aria-hidden", "true");
-    const coque = doc.createElementNS(SVG2, "path");
+    const coque = doc.createElementNS(SVG3, "path");
     coque.setAttribute("class", "wm-oeuf__coque");
     coque.setAttribute("d", "M20 2C10 2 3 19 3 30c0 10 7.5 16 17 16s17-6 17-16C37 19 30 2 20 2z");
     svg2.append(coque);
@@ -6368,7 +6514,7 @@ ${MOT_DE_CLOTURE}`;
         2.8
       ]
     ]) {
-      const tache = doc.createElementNS(SVG2, "circle");
+      const tache = doc.createElementNS(SVG3, "circle");
       tache.setAttribute("class", "wm-oeuf__tache");
       tache.setAttribute("cx", String(cx));
       tache.setAttribute("cy", String(cy));
@@ -6733,8 +6879,8 @@ ${MOT_DE_CLOTURE}`;
         });
         const sous = a.closest(".wm-pension__reprendre")?.querySelector(".wm-pension__sous-bouton");
         if (sous === null || sous === void 0) continue;
-        const seul = sous.dataset.wmSeul ?? sous.textContent ?? "";
-        sous.textContent = pris.length === 0 ? seul : `${seul} \u2014 et d\xE9pose ${pris.length === 1 ? "le Pok\xE9mon choisi" : `les ${pris.length} choisis`}`;
+        const seul2 = sous.dataset.wmSeul ?? sous.textContent ?? "";
+        sous.textContent = pris.length === 0 ? seul2 : `${seul2} \u2014 et d\xE9pose ${pris.length === 1 ? "le Pok\xE9mon choisi" : `les ${pris.length} choisis`}`;
       }
     };
     partir.addEventListener("click", () => {

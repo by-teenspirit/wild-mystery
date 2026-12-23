@@ -73,12 +73,12 @@ const post = (id, u, nom, corps) => `
   <div id="p${id}" class="post post--${id}"><div class="postprofile"><div class="postprofile-name"><a href="/u${u}">${nom}</a></div></div>
   <div class="postbody"><div class="content">${corps}</div></div></div>`;
 const MESSAGES = [
-  post(9001, ERIN, "Erin Kavanagh", `Je propose Braise à l'échange.<br>${ecrireLeGeste({ quoi: "annonce", sorte: "echange", pokemonId: uuid(1), carte: M(37, 14, "Braise"), voeu: { quoi: "espece", especeId: 140, niveau: 5 }, prix: 0, mot: "Elle a peur du noir." })}`),
+  post(9001, ERIN, "Erin Kavanagh", `J'échange Braise contre Kabuto.<br>${ecrireLeGeste({ quoi: "annonce", sorte: "echange", pokemonId: uuid(1), carte: M(37, 14, "Braise"), voeu: { quoi: "espece", especeId: 140, niveau: 5 }, prix: 0, mot: "Elle a peur du noir." })}`),
   post(9012, JAKE, "Jake Dalziel", `@Erin Kavanagh Je te propose Kabuto contre Braise.<br>${PROPOSE}`),
   post(9013, 13, "Winnifred Sainclair", `<blockquote><cite>Jake</cite>${PROPOSE}</blockquote>Oh, un Kabuto !`),
   post(9014, 2, "Maître du Jeu", recu),
   post(9015, 2, "Maître du Jeu", refus),
-  post(9016, JAKE, "Jake Dalziel", `Je vends Absol.<br>${ecrireLeGeste({ quoi: "annonce", sorte: "vente", pokemonId: uuid(21), carte: M(359, 20), voeu: { quoi: "tout" }, prix: 1200, mot: "" })}<br>Je te propose Ptéra contre Braise.<br>${PROPOSE_PTERA}`),
+  post(9016, JAKE, "Jake Dalziel", `Coucou les amis !<br><br>Je vends Absol pour 1 200 ₽.<br>${ecrireLeGeste({ quoi: "annonce", sorte: "vente", pokemonId: uuid(21), carte: M(359, 20), voeu: { quoi: "tout" }, prix: 1200, mot: "" })}<br>Je te propose Ptéra contre Braise.<br>${PROPOSE_PTERA}`),
 ].join("");
 const ETATS = [
   { messageId: 9001, etat: "ouverte", reponseDe: null },
@@ -135,7 +135,7 @@ console.log("\nLe tableau");
   const marge = await p.locator(".wm-marche__faits").first().evaluate((e) => getComputedStyle(e).marginBottom);
   dire("LES MARGES DU MESSAGE NE PASSENT PAS", marge === "0px", marge);
   const hauteurs = await p.locator(".wm-marche__ligne").evaluateAll((l) => l.map((e) => e.offsetHeight));
-  dire("une ligne reste basse", Math.max(...hauteurs) < 150, hauteurs.join(" "));
+  dire("une ligne reste basse", Math.max(...hauteurs) < 170, hauteurs.join(" "));
   if (PHOTO) await p.locator("#p5000").screenshot({ path: "/tmp/marche-tableau.png" });
 
   await ligne(p, 4).getByRole("button", { name: "Acheter" }).click();
@@ -234,6 +234,10 @@ console.log("\nLes messages");
 {
   const p = await monter();
   dire("QUATRE CARTES, deux dans le même message, et la citation n'en fait pas une", p.cartes === 4 && await p.locator("#p9016 .wm-troc").count() === 2, String(p.cartes));
+  dire("LA PHRASE DU BOUTON NE DOUBLE PLUS LA CARTE", !/Je te propose|Je vends Absol/.test(await p.locator("#p9016 .content").innerText()));
+  dire("CE QUE LE JOUEUR A ÉCRIT RESTE", /Coucou les amis/.test(await p.locator("#p9016").innerText()));
+  const [un, deux] = await p.locator("#p9016 .wm-troc").evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top]; }));
+  dire("DEUX CARTES QUI SE SUIVENT SONT CÔTE À CÔTE", deux[0] > un[0] && deux[1] === un[1], JSON.stringify([un, deux]));
   dire("aucun marqueur en clair", !(await p.locator("#page-body").innerText()).includes("WM-MARCHE"));
   dire("CELUI QUI PROPOSE NE PEUT PAS S'ACCEPTER", await p.locator("#p9012").getByRole("button").count() === 0);
   dire("il lit qu'il attend", /En attente de la réponse de Erin/.test(await p.locator("#p9012").innerText()));
@@ -267,7 +271,7 @@ console.log("\nLes autres regards");
   await c.getByRole("button", { name: "Proposer un de mes Pokémon" }).click();
   dire("sans carnet connecté, on dit quoi faire", /Connecte ton carnet/.test(await c.locator("[data-wm-marche]").innerText()));
   await c.close();
-  for (const largeur of [360, 600, 800, 1000]) {
+  for (const largeur of [360, 600, 800, 1000, 1130]) {
     const t = await monter({ largeur });
     await ligne(t, 1).getByRole("button", { name: "Proposer un échange" }).click();
     const trop = await t.evaluate(() => {
@@ -279,7 +283,7 @@ console.log("\nLes autres regards");
     const nom = await t.locator(".wm-marche__nom").first().evaluate((e) => e.offsetHeight);
     dire(`à ${largeur} px un nom tient sur une ligne`, nom < 30, `${nom} px`);
     dire(`à ${largeur} px rien ne déborde`, trop.length === 0, trop.join(" | "));
-    if (PHOTO) await t.locator("#p5000").screenshot({ path: `/tmp/marche-${largeur}.png` });
+    if (PHOTO) await t.locator("#page-body").screenshot({ path: `/tmp/marche-${largeur}.png` });
     await t.close();
   }
 }

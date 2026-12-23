@@ -121,6 +121,37 @@ const SORTES: Readonly<Record<Sorte, { titre: string; signe: string; choix: stri
   don: { titre: "Don", signe: "♡", choix: "Le donner" },
 };
 
+const SVG = "http://www.w3.org/2000/svg";
+
+const TRAITS: Readonly<Record<string, string>> = {
+  "⇄": "M3 7h13M12.5 3.5 16 7l-3.5 3.5M17 13H4M7.5 9.5 4 13l3.5 3.5",
+  "→": "M3 10h13M11.5 5.5 16 10l-4.5 4.5",
+};
+
+/** Le signe au milieu. LES FLÈCHES SONT DESSINÉES : la police du forum
+ *  n'a pas « ⇄ », chaque machine en prenait un autre, souvent maigre. */
+function signe(doc: Document, sorte: Sorte, dessin: string = SORTES[sorte].signe): HTMLElement {
+  const rond = el(doc, "span", "wm-marche__signe");
+  rond.setAttribute("aria-hidden", "true");
+  if (TRAITS[dessin] === undefined) {
+    rond.textContent = dessin;
+    return rond;
+  }
+  const svg = doc.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 20 20");
+  const trait = doc.createElementNS(SVG, "path");
+  trait.setAttribute("d", TRAITS[dessin]);
+  svg.append(trait);
+  rond.append(svg);
+  return rond;
+}
+
+function pastille(doc: Document, type: string): HTMLElement {
+  const b = el(doc, "span", `wm-type wm-type--${type}`, nomDuType(type));
+  b.setAttribute("data-wm-type", type);
+  return b;
+}
+
 const carteDuMessage = (c: CarteDuMessage): CarteDuMessage => ({
   especeId: c.especeId,
   niveau: c.niveau,
@@ -291,10 +322,12 @@ function faceAFace(d: Dependances, a: Annonce): HTMLElement {
   const gauche = el(doc, "div", "wm-marche__cote");
   gauche.append(sprite(d, a.carte.especeId));
   const dit = el(doc, "div", "wm-marche__dit");
-  dit.append(
-    el(doc, "p", "wm-marche__nom", nomDe(a.carte)),
-    el(doc, "p", "wm-marche__faits", faitsDe(a.carte)),
+  const faits = el(doc, "p", "wm-marche__faits wm-marche__faits--types");
+  faits.append(
+    el(doc, "span", "", faitsDe({ ...a.carte, types: [] })),
+    ...a.carte.types.map((t) => pastille(doc, t)),
   );
+  dit.append(el(doc, "p", "wm-marche__nom", nomDe(a.carte)), faits);
   const par = el(doc, "p", "wm-marche__faits", "par ");
   if (a.forumUserId === d.moi) par.append(el(doc, "b", "wm-marche__qui", "toi"));
   else {
@@ -306,16 +339,14 @@ function faceAFace(d: Dependances, a: Annonce): HTMLElement {
   gauche.append(dit);
 
   const sorte = el(doc, "p", `wm-marche__sorte wm-marche__sorte--${a.sorte}`);
-  const signe = el(doc, "span", "wm-marche__signe", SORTES[a.sorte].signe);
-  signe.setAttribute("aria-hidden", "true");
-  sorte.append(signe, SORTES[a.sorte].titre);
+  sorte.append(signe(doc, a.sorte), SORTES[a.sorte].titre);
 
   const droite = el(doc, "div", "wm-marche__cote");
   if (a.voeuEspeceId !== null) droite.append(sprite(d, a.voeuEspeceId, true));
   const { quoi, detail } = contreQuoi(a);
   const veut = el(doc, "div", "wm-marche__dit");
   veut.append(el(doc, "p", "wm-marche__nom", quoi));
-  const sous = a.sorte === "vente" && d.mien !== null
+  const sous = a.sorte === "vente" && d.mien !== null && a.forumUserId !== d.moi
     ? `tu as ${pokedollars(d.mien.pokedollars)}`
     : detail;
   if (sous !== "") veut.append(el(doc, "p", "wm-marche__faits", sous));
@@ -795,6 +826,8 @@ export type GesteDeLaPage = {
   readonly id: number;
   readonly rang: number;
   readonly geste: Geste;
+  /** Le marqueur masqué : la carte prend sa place dans le message. */
+  readonly marqueur: Element | null;
 };
 
 /** Les gestes de la page : leur corps de message, leur numéro et leur
@@ -804,51 +837,146 @@ export function messagesDuMarche(doc: Document): readonly GesteDeLaPage[] {
   return [...doc.querySelectorAll(CORPS)].flatMap((corps) => {
     const id = /^p(\d+)$/.exec(corps.closest(".post")?.id ?? "");
     if (id === null) return [];
-    const texte = [...corps.querySelectorAll(".wm-marqueur")]
-      .filter((m) => m.closest("blockquote") === null)
-      .map((m) => m.textContent ?? "")
-      .join("");
+    const marqueurs = [...corps.querySelectorAll(".wm-marqueur")]
+      .filter((m) =>
+        m.closest("blockquote") === null && (m.textContent ?? "").includes("[[WM-MARCHE:")
+      );
+    const texte = marqueurs.map((m) => m.textContent ?? "").join("");
     return lireLesGestes(texte).flatMap((geste, i) =>
-      geste === "illisible" ? [] : [{ corps, id: Number(id[1]), rang: i + 1, geste }]
+      geste === "illisible" ? [] : [{
+        corps,
+        id: Number(id[1]),
+        rang: i + 1,
+        geste,
+        marqueur: marqueurs[i] ?? null,
+      }]
     );
   });
 }
 
-/** Dessine la carte de chaque message du marché. Rend leur nombre. */
+const seul = (t: string): string => t.replace(/\s+/g, " ").trim();
+
+/** Retire du regard la phrase que la carte redit, et les sauts de ligne
+ *  autour. CE QUE LE JOUEUR A ÉCRIT LUI-MÊME RESTE : seule la phrase
+ *  exacte de nos boutons s'en va. */
+function cacherLaPhrase(doc: Document, marqueur: Element, phrase: string): void {
+  const vide = (n: ChildNode | null): n is ChildNode =>
+    n !== null &&
+    (n.nodeName === "BR" || (n.nodeType === 3 && seul(n.textContent ?? "") === ""));
+  const cacher = (n: ChildNode): void => {
+    const cache = el(doc, "span", "wm-troc__cache");
+    n.replaceWith(cache);
+    cache.append(n);
+  };
+  const sauts = (depart: Node, sens: "previousSibling" | "nextSibling"): Node | null => {
+    let n = depart[sens] as ChildNode | null;
+    while (vide(n)) {
+      const suivant = n[sens] as ChildNode | null;
+      cacher(n);
+      n = suivant;
+    }
+    return n;
+  };
+  sauts(marqueur, "nextSibling");
+  const texte = sauts(marqueur, "previousSibling");
+  if (texte === null || texte.nodeType !== 3) return;
+  const lu = seul(texte.textContent ?? "");
+  if (!lu.endsWith(seul(phrase))) return;
+  const reste = lu.slice(0, lu.length - seul(phrase).length).trim();
+  if (reste !== "" && !reste.startsWith("@")) return;
+  const avant = texte.previousSibling;
+  const cache = el(doc, "span", "wm-troc__cache", texte.textContent ?? "");
+  (texte as ChildNode).replaceWith(cache);
+  //  LA MENTION est un lien à part, posé par le forum : la carte nomme
+  //  déjà la personne.
+  if (avant !== null && avant.nodeType === 1 && (avant.textContent ?? "").startsWith("@")) {
+    const lien = el(doc, "span", "wm-troc__cache");
+    (avant as ChildNode).replaceWith(lien);
+    lien.append(avant);
+    sauts(lien, "previousSibling");
+  } else sauts(cache, "previousSibling");
+}
+
+/** Où poser la carte : à la suite de la précédente si rien de visible ne
+ *  les sépare, sinon dans une nouvelle rangée. */
+function rangeePour(doc: Document, corps: Element, marqueur: Element | null): Element {
+  if (marqueur === null) {
+    const bout = el(doc, "div", "wm-trocs");
+    corps.append(bout);
+    return bout;
+  }
+  let n = marqueur.previousSibling;
+  while (n !== null) {
+    const classe = n.nodeType === 1 ? (n as Element).classList : null;
+    if (classe?.contains("wm-trocs")) return n as Element;
+    const invisible = classe?.contains("wm-troc__cache") || classe?.contains("wm-marqueur") ||
+      (n.nodeType === 3 && seul(n.textContent ?? "") === "");
+    if (!invisible) break;
+    n = n.previousSibling;
+  }
+  const rangee = el(doc, "div", "wm-trocs");
+  marqueur.after(rangee);
+  return rangee;
+}
+
+/** Un côté de la carte : une image ronde, un nom, un détail. */
+type Cote = {
+  readonly titre?: string;
+  readonly rond: HTMLElement;
+  readonly nom: string;
+  readonly sous?: string;
+};
+
+/** Dessine la carte de chaque geste du marché. Rend leur nombre. */
 export function dessinerLesTrocs(d: Dependances): number {
   const { doc } = d;
   const nom = (c: CarteDuMessage): string => c.surnom ?? d.especes.get(c.especeId) ?? "Pokémon";
-  const cote = (titre: string, c: CarteDuMessage, sous?: string): HTMLElement => {
-    const bloc = el(doc, "div", "wm-marche__cote");
-    const dit = el(doc, "div", "wm-marche__dit");
-    dit.append(
-      el(doc, "p", "wm-marche__titre", titre),
-      el(doc, "p", "wm-marche__nom", nom(c)),
-      el(
-        doc,
-        "p",
-        "wm-marche__faits",
-        sous ??
-          faitsDe({
-            ...c,
-            espece: d.especes.get(c.especeId) ?? "Pokémon",
-            types: [],
-            chromatique: false,
-          }),
-      ),
-    );
-    bloc.append(sprite(d, c.especeId), dit);
-    return bloc;
+  const pokemon = (c: CarteDuMessage, titre?: string): Cote => ({
+    titre,
+    rond: sprite(d, c.especeId),
+    nom: nom(c),
+    sous: faitsDe({
+      ...c,
+      espece: d.especes.get(c.especeId) ?? "Pokémon",
+      types: [],
+      chromatique: false,
+    }),
+  });
+  const rond = (glyphe: string, classe = "creux"): HTMLElement => {
+    const r = el(doc, "span", `wm-marche__cadre wm-marche__cadre--${classe}`, glyphe);
+    r.setAttribute("aria-hidden", "true");
+    return r;
   };
-  const mots = (titre: string, quoi: string, sous = ""): HTMLElement => {
-    const bloc = el(doc, "div", "wm-marche__cote");
-    const dit = el(doc, "div", "wm-marche__dit");
-    dit.append(
-      el(doc, "p", "wm-marche__titre", titre),
-      el(doc, "p", "wm-marche__nom", quoi),
-    );
-    if (sous !== "") dit.append(el(doc, "p", "wm-marche__faits", sous));
-    bloc.append(dit);
+  const argent = (prix: number, sous?: string): Cote => ({
+    rond: rond("₽", "argent"),
+    nom: pokedollars(prix),
+    sous,
+  });
+  const voulu = (v: Extract<Geste, { quoi: "annonce" }>["voeu"]): Cote => {
+    if (v.quoi === "espece") {
+      return {
+        rond: sprite(d, v.especeId, true),
+        nom: d.especes.get(v.especeId) ?? "Pokémon",
+        sous: v.niveau > 1 ? `à partir du niveau ${v.niveau}` : "peu importe le niveau",
+      };
+    }
+    if (v.quoi === "tout") {
+      return { rond: rond("?"), nom: "Ouvert à tout", sous: "fais-lui une proposition" };
+    }
+    const r = rond("?");
+    r.style.color = `var(--wm-type-${v.type}-texte)`;
+    r.style.background = `var(--wm-type-${v.type}-fond)`;
+    return { rond: r, nom: `Un type ${nomDuType(v.type)}`, sous: "n'importe lequel" };
+  };
+  const poserLeCote = (c: Cote): HTMLElement => {
+    const bloc = el(doc, "div", "wm-troc__cote");
+    const dit = el(doc, "div", "wm-troc__dit");
+    if (c.titre !== undefined) dit.append(el(doc, "p", "wm-marche__faits", c.titre));
+    dit.append(el(doc, "p", "wm-marche__nom", c.nom));
+    if (c.sous !== undefined && c.sous !== "") {
+      dit.append(el(doc, "p", "wm-marche__faits", c.sous));
+    }
+    bloc.append(c.rond, dit);
     return bloc;
   };
 
@@ -859,67 +987,76 @@ export function dessinerLesTrocs(d: Dependances): number {
   const faits = new Set(
     lus.map((l) => l.corps).filter((c) => c.querySelector(".wm-troc") !== null),
   );
-  for (const { corps, id, rang, geste: g } of lus) {
+  for (const { corps, id, rang, geste: g, marqueur } of lus) {
     if (faits.has(corps)) continue;
-    const carte = el(doc, "div", "wm-troc");
-    const face = el(doc, "div", "wm-troc__face");
+    const auteur = lecteurDePseudos(doc)(id) ?? "";
+    let sorte: Sorte = "echange";
+    let titre: string;
+    let cotes: readonly Cote[];
     switch (g.quoi) {
-      case "annonce": {
-        const titre = { echange: "À échanger", vente: "À vendre", don: "À donner" }[g.sorte];
-        face.append(cote(titre, g.carte));
-        const v = g.voeu;
-        if (g.sorte === "vente") face.append(mots("Pour", pokedollars(g.prix)));
-        else if (g.sorte === "don") {
-          face.append(mots("Contre", "Rien", "au premier qui le demande"));
-        } else if (v.quoi === "espece") {
-          face.append(cote(
-            "Contre",
-            { especeId: v.especeId, niveau: v.niveau, sexe: "inconnu", surnom: null },
-            v.niveau > 1 ? `à partir du niveau ${v.niveau}` : "peu importe le niveau",
-          ));
-        } else {
-          face.append(
-            v.quoi === "type"
-              ? mots("Contre", `Un type ${nomDuType(v.type)}`)
-              : mots("Contre", "Ouvert à tout"),
-          );
-        }
+      case "annonce":
+        sorte = g.sorte;
+        titre = { echange: "À échanger", vente: "À vendre", don: "À donner" }[g.sorte];
+        cotes = [
+          pokemon(g.carte),
+          g.sorte === "vente"
+            ? argent(g.prix, "au premier qui l'achète")
+            : g.sorte === "don"
+            ? { rond: rond("♡", "don"), nom: "Offert", sous: "au premier qui le demande" }
+            : voulu(g.voeu),
+        ];
         break;
-      }
       case "propose":
-        face.append(cote("Je donne", g.carte), cote("Je voudrais", g.contre));
+        titre = `Proposition à ${g.pseudo}`;
+        cotes = [pokemon(g.carte, "Je donne"), pokemon(g.contre, "Je voudrais")];
         break;
       case "prend":
-        face.append(
-          cote(g.prix > 0 ? "J'achète" : "Je demande", g.carte),
-          mots(g.prix > 0 ? "Pour" : "Offert par", g.prix > 0 ? pokedollars(g.prix) : g.pseudo),
-        );
+        sorte = g.prix > 0 ? "vente" : "don";
+        titre = g.prix > 0 ? `Achat à ${g.pseudo}` : `Demande à ${g.pseudo}`;
+        cotes = [
+          pokemon(g.carte),
+          g.prix > 0 ? argent(g.prix) : { rond: rond("♡", "don"), nom: "Offert" },
+        ];
         break;
       case "repond":
-        face.append(
-          cote(g.reponse === "accepte" ? "J'accepte" : "Non merci", g.carte),
-          cote(g.reponse === "accepte" ? "Je donne" : "Je garde", g.contre),
-        );
+        titre = g.reponse === "accepte"
+          ? `J'accepte l'échange de ${g.pseudo}`
+          : `Je refuse l'échange de ${g.pseudo}`;
+        cotes = [
+          pokemon(g.carte, g.reponse === "accepte" ? "Je reçois" : "Non merci"),
+          pokemon(g.contre, g.reponse === "accepte" ? "Je donne" : "Je garde"),
+        ];
         break;
       case "retire":
-        face.append(cote("Je retire", g.carte));
+        titre = "Je retire mon annonce";
+        cotes = [pokemon(g.carte)];
     }
-    carte.append(face);
+
+    const carte = el(doc, "div", `wm-troc wm-troc--${sorte}`);
+    const tete = el(doc, "div", "wm-troc__tete");
+    tete.append(el(doc, "p", "wm-troc__titre", titre));
+    const face = el(doc, "div", "wm-troc__face");
+    face.append(poserLeCote(cotes[0]));
+    if (cotes.length > 1) {
+      //  LE « ₽ » ET LE CŒUR SONT DÉJÀ DANS LE ROND DE DROITE.
+      face.append(signe(doc, sorte, sorte === "don" ? "→" : "⇄"), poserLeCote(cotes[1]));
+    }
+    carte.append(tete, face);
     if (g.quoi === "annonce" && g.mot !== "") {
       carte.append(el(doc, "p", "wm-marche__citation", g.mot));
     }
 
     const vu = d.etat.messages.get(clefDuGeste(id, rang)) ?? null;
-    const pied = el(doc, "div", "wm-marche__pied");
-    const dit = el(doc, "p", "wm-marche__avis", etatDit(g, vu?.etat ?? null));
-    pied.append(dit);
+    const etat = etatDit(g, vu?.etat ?? null);
     //  SEULE LA PERSONNE CONCERNÉE VOIT LES DEUX BOUTONS. Et ce n'est que
     //  de l'affichage : la base vérifie qui a posté la réponse.
     if (
       g.quoi === "propose" && vu?.etat === "attend" && vu.reponseDe !== null &&
       vu.reponseDe === d.moi && d.brouillon !== null
     ) {
-      const auteur = lecteurDePseudos(doc)(id) ?? "";
+      const pied = el(doc, "div", "wm-marche__pied");
+      const dit = el(doc, "p", "wm-marche__avis", "C'est à toi de répondre.");
+      dit.setAttribute("role", "status");
       const repondre = (reponse: "accepte" | "refuse") => (): void => {
         const { dit: mot } = ajouterALaReponse(d, {
           quoi: "repond",
@@ -934,14 +1071,23 @@ export function dessinerLesTrocs(d: Dependances): number {
         //  laquelle répondre dans le même message.
         dit.textContent = mot;
       };
-      dit.textContent = "C'est à toi de répondre.";
       pied.append(
+        dit,
         bouton(doc, "Accepter", repondre("accepte")),
         bouton(doc, "Refuser", repondre("refuse"), "creux"),
       );
+      carte.append(pied);
+    } else if (etat.length > 0 && etat.length <= 20) {
+      //  UN ÉTAT COURT TIENT DANS LE BANDEAU, sans prendre une ligne.
+      tete.append(el(doc, "p", "wm-troc__etat", etat.replace(/\.$/, "")));
+    } else if (etat !== "") {
+      const pied = el(doc, "div", "wm-marche__pied");
+      pied.append(el(doc, "p", "wm-marche__avis", etat));
+      carte.append(pied);
     }
-    carte.append(pied);
-    corps.append(carte);
+
+    if (marqueur !== null) cacherLaPhrase(doc, marqueur, phraseDuGeste(g, nommer(d)));
+    rangeePour(doc, corps, marqueur).append(carte);
     //  DÉJÀ TRAITÉ : le compte à rebours de la relève n'a plus rien à
     //  annoncer, et il finirait par conseiller d'appeler le staff.
     if (vu !== null && vu.etat !== INCONNU) {
