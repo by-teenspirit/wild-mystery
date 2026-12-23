@@ -112,6 +112,7 @@ import {
   poserLaRevente,
 } from "../src/adaptateurs/navigateur/module-boutique.ts";
 import { Bourse } from "../src/navigateur/boutique.ts";
+import { expliquerLesFaits } from "../src/adaptateurs/navigateur/module-faits-de-ct.ts";
 import { dessinerLesCommandes } from "../src/adaptateurs/navigateur/module-commandes.ts";
 import {
   dessinerLesDepots,
@@ -1979,6 +1980,7 @@ desQueLeCorpsEstLa(() => {
   //  dans la même réponse.
   const brouillonDeLaPage = BrouillonForumactif.surLaPage(document);
   poserLaBoutique({ doc: document, brouillon: brouillonDeLaPage, bourse: BOURSE });
+  expliquerLesFaits(document);
   //  ── LE COMPTOIR DE RACHAT ATTEND LE SAC ─────────────────────────
   //
   //  « tu ne vends que ce que tu as » — 8 décembre. Ses cartes ne sont

@@ -24,7 +24,7 @@
 
 import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
-import { redigerLeRecu } from "../src/application/recu.ts";
+import { redigerLeRecu, redigerLeRefusDeCommande } from "../src/application/recu.ts";
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
@@ -92,7 +92,18 @@ const RECU_SERVI = redigerLeRecu({
   solde: 3300,
 }, "WM-RJCE-VCX").replaceAll("\n", "<br>");
 
+const refus = (raison, code) =>
+  redigerLeRefusDeCommande("Jake Dalziel", raison, code).replaceAll("\n", "<br>");
+
 const MESSAGES = `
+  <div class="post post--16006"><div class="postbody"><div class="content">
+<p><a class="wm-tag mentiontag" href="/u4">@Jake Dalziel</a></p><br>
+${refus("Le panier coûte 3000 ₽ et il reste 30 ₽.", "WM-R7DU-QVH")}
+  </div></div></div>
+  <div class="post post--16007"><div class="postbody"><div class="content">
+<p><a class="wm-tag mentiontag" href="/u4">@Jake Dalziel</a></p><br>
+${refus("Master Ball n'est pas en vente.", "WM-AAAA-BBB")}
+  </div></div></div>
   <div class="post post--16002"><div class="postbody"><div class="content">
 Bonjour, je prends ça.<br><br>[[WM-PANIER:990001x3;990020x1]]
   </div></div></div>
@@ -799,6 +810,55 @@ console.log("\n── LE RÉCAPITULATIF DU PANIER ──────────
   await p.close();
 }
 
+// ── CE QUE VEULENT DIRE LES PASTILLES ──────────────────────────────
+//
+//  « Ajoute des infobulles pour dire à quoi correspond "physique", "40",
+//  "100", "10" » — 23 décembre. On survole pour de vrai, et on touche.
+console.log("\n── LES INFOBULLES DES CT ──────────────────────────────");
+for (const largeur of [1100, 390, 320]) {
+  const p = await monter({ largeur, rayon: CT });
+  const carte = p.locator('li[data-wm-objet="992000"]');
+  await carte.scrollIntoViewIfNeeded();
+  const lues = [];
+  for (const c of [".wm-cat--physique", ".wm-pu", ".wm-pr", ".wm-pp"]) {
+    if (largeur === 1100) await carte.locator(c).hover();
+    else await carte.locator(c).click();
+    await p.waitForTimeout(200);
+    lues.push(
+      await carte.locator(c).evaluate((e) => {
+        const b = e.querySelector(".wm-infobulle");
+        if (b === null) return null;
+        const r = b.getBoundingClientRect();
+        const s = getComputedStyle(b);
+        return {
+          dit: b.innerText.replace(/\s+/g, " ").trim(),
+          vue: s.visibility === "visible" && Number(s.opacity) > 0.9,
+          dedans: r.left >= 0 && r.right <= document.documentElement.clientWidth,
+          seule: [...document.querySelectorAll(".wm-infobulle--fait")]
+            .filter((x) => getComputedStyle(x).visibility === "visible").length === 1,
+        };
+      }),
+    );
+    if (Deno.args.includes("--photo-ct") && c === ".wm-pp") {
+      await p.screenshot({ path: `/tmp/ct-${largeur}.png` });
+    }
+  }
+  dire(
+    `à ${largeur} px, les quatre pastilles s'expliquent, une à la fois, dans l'écran`,
+    lues.every((l) => l !== null && l.vue && l.dedans && l.seule),
+    JSON.stringify(lues.map((l) => [l?.vue, l?.dedans, l?.seule])),
+  );
+  if (largeur === 1100) {
+    dire(
+      "   et chacune dit son nom",
+      ["Attaque physique", "Puissance : 80", "Précision : 85", "PP : 20"]
+        .every((m, i) => lues[i]?.dit.startsWith(m)),
+      JSON.stringify(lues.map((l) => l?.dit)),
+    );
+  }
+  await p.close();
+}
+
 // ── LE SUJET DES CT : CENT FICHES, UN PANIER À LUI ─────────────────
 console.log("\n── LA BOUTIQUE SPÉCIALE ───────────────────────────────");
 {
@@ -1108,9 +1168,9 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
       //  notification.
       mention: document.querySelector(".wm-commande--recu")
         ?.closest(".content")?.querySelector("a.mentiontag")?.textContent ?? null,
-      solde: (document.querySelector(".wm-commande__solde")?.textContent ?? "")
+      solde: (document.querySelector(".wm-commande--recu .wm-commande__solde")?.textContent ?? "")
         .trim().replace(/[\u202f\u00a0]/g, " "),
-      code: (document.querySelector(".wm-commande__code")?.textContent ?? "").trim(),
+      code: (document.querySelector(".wm-commande--recu .wm-commande__code")?.textContent ?? "").trim(),
       //  LE CATALOGUE N'EST PAS UNE COMMANDE. Le premier message porte
       //  trente-quatre cartes d'articles : si le module l'avait pris
       //  pour une commande, on verrait une quatrième carte.
@@ -1119,8 +1179,8 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
   });
 
   dire(
-    "CINQ CARTES, ET PAS UNE DE PLUS",
-    vu.combienDeCartes === 5,
+    "SEPT CARTES, ET PAS UNE DE PLUS",
+    vu.combienDeCartes === 7,
     `${vu.combienDeCartes}`,
   );
   dire("plus aucun bloc en clair", vu.blocsEnClair === 0, `${vu.blocsEnClair}`);
@@ -1134,6 +1194,40 @@ console.log("\n── LES MESSAGES DESSINÉS ───────────�
     `${vu.marqueursCaches} masqué(s), ${vu.marqueursVisibles} visible(s)`,
   );
   dire("le mot du joueur est gardé", vu.sonMot === true);
+
+  //  « La commande pas servie n'est pas codée » — le message 15864, 23
+  //  décembre : il restait en texte entre deux cartes.
+  const non = await p.evaluate(() =>
+    ["16006", "16007"].map((n) => {
+      const corps = document.querySelector(`.post--${n} .content`);
+      const c = corps.querySelector(".wm-commande--refus");
+      return {
+        dit: (c?.innerText ?? "").replace(/[\u202f\u00a0]/g, " ").replace(/\s+/g, " ").trim(),
+        mention: corps.querySelector("a.mentiontag") !== null,
+        police: c === null ? "" : getComputedStyle(c).fontFamily,
+        rouge: c === null
+          ? ""
+          : getComputedStyle(c.querySelector(".wm-commande__surtitre")).color,
+      };
+    })
+  );
+  dire(
+    "LE REFUS EST UNE CARTE, et dit combien il manque",
+    /il te manque 2 970 ₽/i.test(non[0].dit) && /le panier coûte 3 000 ₽/i.test(non[0].dit) &&
+      /tu as 30 ₽/i.test(non[0].dit) && non[0].dit.includes("WM-R7DU-QVH") && non[0].mention,
+    JSON.stringify(non[0]),
+  );
+  dire(
+    "   et une autre raison s'y lit mot pour mot",
+    non[1].dit.includes("Master Ball n'est pas en vente.") && !/manque/i.test(non[1].dit),
+    JSON.stringify(non[1].dit),
+  );
+  dire(
+    "   dans la police du forum, avec sa teinte à lui",
+    /Nunito/.test(non[0].police) && non[0].rouge !== vu.achat.teinte &&
+      non[0].rouge !== vu.vente.teinte,
+    JSON.stringify([non[0].police.slice(0, 20), non[0].rouge]),
+  );
 
   //  « Y'a beaucoup de décalage des blocs sur cette réponse » — le
   //  message 15863, 23 décembre : six retours à la ligne avant la

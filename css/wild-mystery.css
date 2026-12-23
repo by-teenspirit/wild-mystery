@@ -8269,6 +8269,60 @@ body:has(#modernbb .wm-carnet) {
   gap: var(--wm-espace-4, 4px);
 }
 
+#modernbb .wm-boutique__fait {
+  position: relative;
+  cursor: help;
+}
+
+#modernbb .wm-boutique__fait:focus {
+  outline: none;
+}
+
+#modernbb .wm-boutique__fait > .wm-infobulle--fait {
+  position: absolute;
+  z-index: 4;
+  bottom: calc(100% + var(--wm-espace-6, 6px));
+  left: 50%;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  gap: var(--wm-espace-4, 4px);
+  background: var(--wm-fond-nuit, #3a2a22);
+  box-shadow: 0 6px 20px rgb(46 32 24 / 18%);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-weight: var(--wm-graisse-normale, 400);
+  opacity: 0;
+  pointer-events: none;
+  text-transform: none;
+  transform: translateX(-50%);
+  transition: opacity 120ms ease-out, visibility 0s linear 120ms;
+  visibility: hidden;
+  white-space: normal;
+}
+
+#modernbb .wm-boutique__fait:hover > .wm-infobulle--fait,
+#modernbb .wm-boutique__fait:focus > .wm-infobulle--fait {
+  opacity: 1;
+  transition: opacity 120ms ease-out;
+  visibility: visible;
+}
+
+#modernbb .wm-infobulle--fait > .wm-infobulle__nom {
+  color: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-infobulle--fait > .wm-infobulle__dit {
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-boutique__fait > .wm-infobulle--fait {
+    transition: none;
+  }
+}
+
 #modernbb .wm-pu::after,
 #modernbb .wm-pr::after,
 #modernbb .wm-pp::after {
@@ -8553,6 +8607,11 @@ body:has(#modernbb .wm-carnet) {
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+#modernbb .content .wm-commande p {
+  margin: 0;
 }
 
 #modernbb .wm-commande__tete {
@@ -8585,6 +8644,21 @@ body:has(#modernbb .wm-carnet) {
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
   font-weight: var(--wm-graisse-demi, 600);
   line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-commande--refus .wm-commande__surtitre,
+#modernbb .wm-commande--refus .wm-commande__total {
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb .wm-commande__raison {
+  margin: 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
 #modernbb .wm-commande__liste {

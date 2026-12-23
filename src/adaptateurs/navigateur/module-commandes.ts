@@ -39,7 +39,9 @@ import {
   type CommandeAffichee,
   lireLaCommande,
   lireUnRecu,
+  lireUnRefus,
   type RecuLu,
+  type RefusLu,
   type Sorte,
 } from "../../navigateur/commande-affichee.ts";
 import { pokedollars } from "../../navigateur/boutique.ts";
@@ -223,6 +225,37 @@ function carteDeRecu(
   return bloc;
 }
 
+/** La carte d'un refus.
+ *
+ *  CE QUI MANQUE EST LE GRAND CHIFFRE : « coûte 3000 et il reste 30 »
+ *  laissait la soustraction au joueur, et c'est la seule chose dont il a
+ *  besoin pour refaire son panier. */
+function carteDeRefus(doc: Document, r: RefusLu): HTMLElement {
+  const bloc = el(doc, "div", "wm-commande wm-commande--refus");
+  const tete = el(doc, "div", "wm-commande__tete");
+  tete.append(el(doc, "span", "wm-commande__surtitre", r.titre));
+  tete.append(el(doc, "p", "wm-commande__titre", r.pseudo));
+  bloc.append(tete);
+
+  if (r.argent === null) {
+    bloc.append(el(doc, "p", "wm-commande__raison", r.raison));
+  } else {
+    const rangee = (quoi: string, combien: number, classe: string, chiffre: string): void => {
+      const p = el(doc, "p", classe);
+      p.append(el(doc, "span", "wm-commande__quoi", quoi));
+      p.append(el(doc, "span", chiffre, pokedollars(combien)));
+      bloc.append(p);
+    };
+    const { cout, solde } = r.argent;
+    rangee("Le panier coûte", cout, "wm-commande__pied", "wm-commande__solde");
+    rangee("Tu as", solde, "wm-commande__reste", "wm-commande__solde");
+    rangee("Il te manque", cout - solde, "wm-commande__pied", "wm-commande__total");
+  }
+  bloc.append(el(doc, "p", "wm-commande__note", r.consigne));
+  bloc.append(el(doc, "p", "wm-commande__code", r.code));
+  return bloc;
+}
+
 /** Le nœud de texte qui porte un bloc, et le bloc lui-même. */
 function remplacerLeBloc(
   doc: Document,
@@ -352,14 +385,16 @@ export function dessinerLesCommandes({ doc, catalogue, spriteDe }: Dependances):
     }
 
     const recu = lireUnRecu(texte);
-    if (recu === null) continue;
+    const refus = recu === null ? lireUnRefus(texte) : null;
+    if (recu === null && refus === null) continue;
     //  LE REÇU REMPLACE TOUT LE CORPS, et pas un bloc : son texte EST
     //  le message, des neuf lignes à la mention. On garde la mention
     //  en tête — c'est elle qui prévient le joueur.
     const mention = corps.querySelector("a.mentiontag")?.closest("p");
     corps.replaceChildren();
     if (mention !== null && mention !== undefined) corps.append(mention);
-    corps.append(carteDeRecu(doc, recu, slugParNom, spriteDe));
+    if (recu !== null) corps.append(carteDeRecu(doc, recu, slugParNom, spriteDe));
+    else if (refus !== null) corps.append(carteDeRefus(doc, refus));
     posees += 1;
   }
   return posees;

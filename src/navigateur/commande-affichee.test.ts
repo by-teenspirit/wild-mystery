@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
-import { lireLaCommande, lireUnRecu } from "./commande-affichee.ts";
+import { lireLaCommande, lireUnRecu, lireUnRefus } from "./commande-affichee.ts";
 import {
+  redigerLePanierIllisible,
   redigerLeRecu,
   redigerLeRecuDeVente,
   redigerLeRefusDeCommande,
@@ -158,8 +159,6 @@ Deno.test("les milliers se relisent, espace insécable comprise", () => {
 });
 
 Deno.test("un refus n'est pas un reçu", () => {
-  //  Il n'a ni lignes ni total : il porte une phrase à lire, et la
-  //  laisser telle quelle est le bon traitement.
   assertEquals(
     lireUnRecu(redigerLeRefusDeCommande("Jake", "Il te manque 200 ₽.", "WM-Z")),
     null,
@@ -176,4 +175,52 @@ Deno.test("un reçu cité sans son code ne se redessine pas", () => {
   const entier = redigerLeRecu(RECU, "WM-RJCE-VCX");
   const coupe = entier.split("\n").filter((l) => !l.startsWith("CODE :")).join("\n");
   assertEquals(lireUnRecu(coupe), null);
+});
+
+// ── LE REFUS ────────────────────────────────────────────────────────
+
+Deno.test("UN REFUS FAUTE D'ARGENT DIT LES DEUX NOMBRES, tel que la base l'écrit", () => {
+  const lu = lireUnRefus(
+    redigerLeRefusDeCommande(
+      "Jake Dalziel",
+      "Le panier coûte 3000 ₽ et il reste 30 ₽.",
+      "WM-R7DU-QVH",
+    ),
+  );
+  assertEquals(lu?.pseudo, "JAKE DALZIEL");
+  assertEquals(lu?.argent, { cout: 3000, solde: 30 });
+  assertEquals(lu?.consigne.startsWith("Rien n'a été débité"), true);
+  assertEquals(lu?.code, "WM-R7DU-QVH");
+});
+
+Deno.test("LA PHRASE DU REFUS EST BIEN CELLE DE LA MIGRATION", async () => {
+  //  Si la base change sa phrase, la carte perd ses nombres sans bruit.
+  const sql = await Deno.readTextFile(
+    new URL(
+      "../../supabase/migrations/0015_deux_appels_ne_levent_plus.sql",
+      import.meta.url,
+    ),
+  );
+  assertEquals(sql.includes("'Le panier coûte %s ₽ et il reste %s ₽.'"), true);
+});
+
+Deno.test("une autre raison se garde mot pour mot, sans nombres inventés", () => {
+  const lu = lireUnRefus(
+    redigerLeRefusDeCommande("Jake", "Master Ball n'est pas en vente.", "WM-Z"),
+  );
+  assertEquals(lu?.raison, "Master Ball n'est pas en vente.");
+  assertEquals(lu?.argent, null);
+});
+
+Deno.test("un panier illisible a son propre titre", () => {
+  const lu = lireUnRefus(redigerLePanierIllisible("Jake", "Le bloc est coupé.", "WM-Z"));
+  assertEquals(lu?.titre, "Le panier est illisible");
+  assertEquals(lu?.raison, "Le bloc est coupé.");
+});
+
+Deno.test("ni un reçu, ni un refus cité sans son code, ne sont un refus", () => {
+  assertEquals(lireUnRefus(redigerLeRecu(RECU, "WM-RJCE-VCX")), null);
+  const coupe = redigerLeRefusDeCommande("Jake", "Non.", "WM-Z")
+    .split("\n").filter((l) => !l.startsWith("CODE :")).join("\n");
+  assertEquals(lireUnRefus(coupe), null);
 });

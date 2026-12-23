@@ -309,6 +309,7 @@ src/adaptateurs/navigateur/module-confort.ts
 src/adaptateurs/navigateur/module-depot.ts
 src/adaptateurs/navigateur/module-enligne.ts
 src/adaptateurs/navigateur/module-equipe.ts
+src/adaptateurs/navigateur/module-faits-de-ct.ts
 src/adaptateurs/navigateur/module-faune.ts
 src/adaptateurs/navigateur/module-fiche-a-coller.ts
 src/adaptateurs/navigateur/module-fiche.test.ts
@@ -578,6 +579,8 @@ src/navigateur/enligne.test.ts
 src/navigateur/enligne.ts
 src/navigateur/evolutions.test.ts
 src/navigateur/evolutions.ts
+src/navigateur/faits-de-ct.test.ts
+src/navigateur/faits-de-ct.ts
 src/navigateur/faune.test.ts
 src/navigateur/faune.ts
 src/navigateur/fiche-de-liens.test.ts

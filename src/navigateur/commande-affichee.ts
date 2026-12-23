@@ -171,9 +171,8 @@ const LIGNE = /^—\s*(.+?)\s*×(\d+)\s*·\s*([\d   ]+)\s*₽\s*·\s*([\d �
  *  deux n'est pas un reçu — c'est quelqu'un qui cite un reçu, ou un
  *  refus, et on ne le redessine pas.
  *
- *  LE REFUS N'EST PAS UN REÇU et n'a rien à faire ici : il n'a ni
- *  lignes ni total, il porte une phrase à lire. Le laisser tel quel est
- *  le bon traitement. */
+ *  LE REFUS N'EST PAS UN REÇU : il n'a ni lignes ni total. Il se lit
+ *  avec `lireUnRefus`, plus bas. */
 export function lireUnRecu(texte: string): RecuLu | null {
   const lignesBrutes = texte.split("\n").map((l) => l.trim());
 
@@ -216,4 +215,52 @@ export function lireUnRecu(texte: string): RecuLu | null {
   if (code === "") return null;
 
   return { pseudo, sorte, lignes, total, solde, code };
+}
+
+/* ── LE REFUS ────────────────────────────────────────────────────────
+ *
+ *  « La commande pas servie n'est pas codée » — 23 décembre, message
+ *  15864. On l'avait laissé en texte le 8 : entre deux cartes, c'est lui
+ *  qui avait l'air cassé, alors que c'est le message à ne pas rater. */
+
+export type RefusLu = {
+  readonly pseudo: string;
+  readonly titre: string;
+  /** La phrase de la base, telle quelle. */
+  readonly raison: string;
+  /** Ce qu'il faut faire ensuite, écrit par `recu.ts`. */
+  readonly consigne: string;
+  /** Les deux nombres, quand c'est l'argent qui manque. */
+  readonly argent: { readonly cout: number; readonly solde: number } | null;
+  readonly code: string;
+};
+
+const REFUS: readonly (readonly [RegExp, string])[] = [
+  [/^(.+), la commande n'a pas pu être servie\.$/, "La commande n'est pas servie"],
+  [/^(.+), le panier de ce message est illisible\.$/, "Le panier est illisible"],
+];
+
+/** Le refus contenu dans un message, ou `null`. Mêmes ancres que le
+ *  reçu : la phrase d'ouverture et le code. */
+export function lireUnRefus(texte: string): RefusLu | null {
+  const lignes = texte.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+  for (const [forme, titre] of REFUS) {
+    const tete = lignes.findIndex((l) => forme.test(l));
+    const fin = lignes.findIndex((l, i) => i > tete && l.startsWith("CODE :"));
+    if (tete < 0 || fin < 0) continue;
+    const code = lignes[fin].slice("CODE :".length).trim();
+    const milieu = lignes.slice(tete + 1, fin);
+    if (code === "" || milieu.length < 2) continue;
+    const raison = milieu.slice(0, -1).join(" ");
+    const m = /^Le panier coûte ([\d\s]+)₽ et il reste ([\d\s]+)₽\.$/.exec(raison);
+    return {
+      pseudo: forme.exec(lignes[tete])?.[1] ?? "",
+      titre,
+      raison,
+      consigne: milieu[milieu.length - 1],
+      argent: m === null ? null : { cout: nombre(m[1]), solde: nombre(m[2]) },
+      code,
+    };
+  }
+  return null;
 }
