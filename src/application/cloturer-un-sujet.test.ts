@@ -187,12 +187,17 @@ Deno.test("un sujet déjà clos ne se reclôt pas et ne poste rien", async () =>
   assertEquals(forum.postes.length, 0);
 });
 
-Deno.test("un sujet sans aucune ligne de registre n'est pas clos", async () => {
-  const { cas, forum, cloture } = monter();
+Deno.test("UN SUJET SANS AUCUNE LIGNE DE REGISTRE SE CLÔT AU NOM DU DEMANDEUR", async () => {
+  //  23 décembre, /t1027 : le `[cloture]` restait sans réponse, et le RP
+  //  restait « en cours » pour toujours. Il se clôt, sans rien verser.
+  const { cas, jeu, cloture } = monter();
+  jeu.poser(ANNA, sacAvec(0));
   const r = await cas.executer(DEMANDE);
-  assertEquals(r.issue, "rien a clore");
-  assertEquals(forum.postes.length, 0);
-  assertEquals(cloture.verse(SUJET), undefined);
+  assertEquals(r.issue, "close");
+  assertEquals(cloture.verse(SUJET)?.map((v) => v.joueurId), [ANNA]);
+  assert((cloture.bilan(SUJET) ?? "").includes("Rien à verser pour ce sujet."));
+  //  Une seconde demande ne le clôt pas deux fois.
+  assertEquals((await cas.executer(DEMANDE)).issue, "deja close");
 });
 
 Deno.test("un registre vide mais présent clôture sans rien verser", async () => {

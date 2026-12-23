@@ -426,7 +426,7 @@ Deno.test("une demande d'un compte non lié est signalée, pas exécutée", asyn
   assertEquals(c.suivi.curseurs.get(9), 8001);
 });
 
-Deno.test("un sujet sans registre répond « rien a clore », sans erreur", async () => {
+Deno.test("UN SUJET SANS REGISTRE SE CLÔT, sans erreur (23 décembre)", async () => {
   const c = monter([FORET], undefined, new Map([[9, 8000]]));
   c.forum.forumDuSujet.set(7000, 9);
   c.forum.ajouter({
@@ -438,7 +438,7 @@ Deno.test("un sujet sans registre répond « rien a clore », sans erreur", asyn
   });
 
   const bilan = await c.tache.executer();
-  assertEquals(bilan.issues, [{ sujetId: 7000, issue: "rien a clore" }]);
+  assertEquals(bilan.issues.map((i) => [i.sujetId, i.issue]), [[7000, "close"]]);
   assertEquals(bilan.erreurs, []);
 });
 

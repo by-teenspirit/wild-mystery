@@ -42,7 +42,6 @@ export type Resultat =
     readonly versements: readonly Versement[];
   }
   | { readonly issue: "deja close" }
-  | { readonly issue: "rien a clore" }
   | { readonly issue: "refusee"; readonly manques: ReadonlyMap<string, readonly Manque[]> };
 
 export class ClotureEchouee extends Error {
@@ -105,8 +104,22 @@ export class CloturerUnSujet {
 
     if (await this.cloture.deja(sujetId)) return { issue: "deja close" };
 
-    const joueurs = await this.registre.joueursDuSujet(sujetId);
-    if (joueurs.length === 0) return { issue: "rien a clore" };
+    //  ── UN SUJET SANS REGISTRE SE CLÔT AUSSI ─────────────────────────
+    //
+    //  « Corrige » — 23 décembre, /t1027 : un `[cloture]` posté dans un
+    //  sujet où rien n'est inscrit au registre ne recevait AUCUNE réponse.
+    //  Cette fonction rendait « rien a clore » et la relève se taisait.
+    //  Pire, le sujet restait « en cours » pour toujours : un RP n'est
+    //  compté clôturé que s'il a sa ligne dans `cloture` (0073), et c'est
+    //  ce compte que lisent les paliers et les médailles. Un RP d'écriture
+    //  pure, sans fouille ni rencontre, ne pouvait donc jamais finir.
+    //
+    //  Le sujet se clôt maintenant au nom de celui qui le demande, sans
+    //  rien verser, et le bilan le dit : « Rien à verser pour ce sujet. »
+    //  C'est le cas déjà couvert d'un registre présent mais vide d'effets ;
+    //  la base reçoit un versement à effets nuls, qu'elle accepte.
+    const inscrits = await this.registre.joueursDuSujet(sujetId);
+    const joueurs = inscrits.length === 0 ? [demande.demandeurId] : inscrits;
 
     // On évalue TOUT LE MONDE avant de décider quoi que ce soit : un
     // joueur en règle ne doit pas être versé si son partenaire ne l'est
