@@ -36,6 +36,7 @@ import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-sty
 import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { CoinOutils } from "../src/adaptateurs/navigateur/coin-outils.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
+import { habillerLesClotures } from "../src/adaptateurs/navigateur/demande-de-cloture.ts";
 import { poserLAttenteDeReleve } from "../src/adaptateurs/navigateur/module-attente.ts";
 import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
 import { fichiersDe, lireLeBottin } from "../src/adaptateurs/navigateur/bottin-du-forum.ts";
@@ -2011,6 +2012,7 @@ async function poserLesPresents(): Promise<void> {
 desQueLeCorpsEstLa(() => {
   coin.appliquerLeTheme();
   masquerLesMarqueurs(document);
+  habillerLesClotures(document);
   //  ── LE COMPTE À REBOURS DE LA PROCHAINE RELÈVE ──────────────────
   //
   //  APRÈS `masquerLesMarqueurs`, ET PAS AVANT. C'est elle qui enferme

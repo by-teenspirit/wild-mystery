@@ -45,11 +45,16 @@ import { AppelEchoue, type AppelSql } from "./appel.ts";
 
 const FILE = "pensions_a_annoncer";
 
-const GESTES: readonly PensionEnAttente["quoi"][] = [
+/** Les gestes que la file peut porter. `eclosion` manquait le 22
+ *  décembre : la 0135 l'avait ouvert en base et l'application savait
+ *  l'écrire, mais cette liste le refusait, et la file entière cessait
+ *  d'être lue — plus aucune annonce de pension, pas seulement l'œuf. */
+export const GESTES: readonly PensionEnAttente["quoi"][] = [
   "confie",
   "pris",
   "rendu",
   "ouverte",
+  "eclosion",
 ];
 
 function objet(valeur: unknown, quoi: string): Record<string, unknown> {

@@ -269,7 +269,7 @@ export class MedaillesSupabase implements Medailles {
 
   async balayer(): Promise<readonly MedailleDecernee[]> {
     const nom = "balayer_les_medailles";
-    const recu = await this.appeler(nom, { p: {} });
+    const recu = await this.appeler(nom, {});
     if (typeof recu !== "object" || recu === null) {
       throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
     }
@@ -339,12 +339,10 @@ export class StaffSupabase implements Staff {
     if (gens.size === 0) throw new AppelEchoue(nom, "liste vide");
 
     const recu = await this.appeler(nom, {
-      p: {
-        membres: [...gens].map(([forumUserId, pseudo]) => ({
-          forumUserId,
-          pseudo,
-        })),
-      },
+      membres: [...gens].map(([forumUserId, pseudo]) => ({
+        forumUserId,
+        pseudo,
+      })),
     });
     if (typeof recu !== "object" || recu === null) {
       throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
@@ -384,7 +382,10 @@ export class VisagesSupabase implements RegistreDesVisages {
 
   async suivre(presentations: PresentationsDuForum): Promise<VisagesSuivis> {
     const nom = "suivre_les_presentations";
-    const recu = await this.appeler(nom, { p: presentations });
+    //  `appeler` POSE DÉJÀ `{ p: … }`. L'emballer ici une seconde fois
+    //  envoyait `{ p: { p: … } }`, et la base répondait LISTE_ABSENTE à
+    //  chaque passage — 23 décembre, aucun visage retenu.
+    const recu = await this.appeler(nom, presentations);
     if (typeof recu !== "object" || recu === null) {
       throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
     }

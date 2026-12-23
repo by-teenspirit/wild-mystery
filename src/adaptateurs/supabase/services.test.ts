@@ -204,7 +204,7 @@ Deno.test("les visages : les trois listes partent sous « p »", async () => {
     appels.push([nom, args]);
     return Promise.resolve({ retenus: ["Finn Cole"], liberes: [], refuses: [] });
   }).suivre(LUES);
-  assertEquals(appels, [["suivre_les_presentations", { p: LUES }]]);
+  assertEquals(appels, [["suivre_les_presentations", LUES]]);
   assertEquals(lu, { retenus: ["Finn Cole"], liberes: [], refuses: [] });
 });
 
@@ -218,4 +218,20 @@ Deno.test("LES VISAGES : UNE LISTE MANQUANTE EST UNE ERREUR, pas « rien de lib�
   ) {
     await assertRejects(() => new VisagesSupabase(rendant(mauvais)).suivre(LUES), AppelEchoue);
   }
+});
+
+Deno.test("AUCUN ADAPTATEUR N'EMBALLE LUI-MÊME DANS `{ p: … }` : `appeler` le fait", () => {
+  //  Le 23 décembre, `VisagesSupabase` envoyait `{ p: { p: … } }`. Son
+  //  essai passait, parce que le faux `appeler` n'emballe rien. On relit
+  //  donc les adaptateurs eux-mêmes.
+  const dossier = new URL("./", import.meta.url);
+  const fautifs: string[] = [];
+  for (const e of Deno.readDirSync(dossier)) {
+    if (!e.name.endsWith(".ts") || e.name.endsWith(".test.ts")) continue;
+    const texte = Deno.readTextFileSync(new URL(e.name, dossier));
+    for (const m of texte.matchAll(/appeler\(\s*[^,()]+,\s*\{\s*p\s*:/g)) {
+      fautifs.push(`${e.name} : ${m[0]}`);
+    }
+  }
+  assertEquals(fautifs, []);
 });

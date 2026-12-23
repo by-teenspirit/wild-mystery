@@ -1276,9 +1276,9 @@ console.log("\n── les bottins ──");
     visage("Barry Keoghan"),
   );
   ok(
-    "réservé sur PRD puis posté : « En cours », et on voit pour qui il était gardé",
+    "réservé sur PRD puis posté : « En cours », avec le personnage et sans le pseudo",
     visage("Finn Cole")?.pastille === "En cours" &&
-      visage("Finn Cole")?.qui === "Ilan Morel · gardé pour Plumtys",
+      visage("Finn Cole")?.qui === "Ilan Morel",
     visage("Finn Cole"),
   );
   ok(

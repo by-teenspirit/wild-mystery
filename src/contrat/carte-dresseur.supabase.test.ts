@@ -437,6 +437,10 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  défendre par écrit, et la défense est dans la migration.
     "pensionnaires_du_sujet",
     "repertoire",
+    //  `visages_retenus` (0139) : la page des bottins est publique, et un
+    //  visiteur doit voir qu'un visage est pris avant de s'inscrire. Elle
+    //  ne rend que le faceclaim, le personnage et la date de fin.
+    "visages_retenus",
   ]);
 
   const pourAnon = await psql(

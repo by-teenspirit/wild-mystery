@@ -91,7 +91,7 @@ export const MOT_DE_CLOTURE = "[cloture]";
  *  **La même expression que `adaptateurs/forumactif/demandes.ts`**, et ce
  *  n'est pas une coïncidence : ce que le bouton pose doit être exactement
  *  ce que la relève reconnaît. Un test le vérifie. */
-const EST_UNE_CLOTURE = /\[\s*cl[oô]ture\s*\]/i;
+export const EST_UNE_CLOTURE = /\[\s*cl[oô]ture\s*\]/i;
 
 /** Vrai si ce brouillon demande déjà la clôture. */
 export function clotureDemandee(texte: string): boolean {

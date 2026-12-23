@@ -19,7 +19,7 @@
 
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { AppelEchoue } from "./appel.ts";
-import { pensionDepuis, PensionsSupabase } from "./pension.ts";
+import { GESTES, pensionDepuis, PensionsSupabase } from "./pension.ts";
 
 const COMPLET = {
   messageId: 15900,
@@ -276,4 +276,31 @@ Deno.test("L'ÉCHEC REND LE COMPTEUR, SINON LA TÂCHE NE CRIE JAMAIS", async () 
   //  `erreur` ET PAS `raison` : le nom que `fouille_a_echoue` emploie,
   //  et les deux files se lisent côte à côte dans le journal.
   assertEquals((appels[0].charge as { erreur: string }).erreur, "sujet verrouillé");
+});
+
+Deno.test("UNE ÉCLOSION SE LIT DANS LA FILE, au lieu d'en bloquer la lecture", () => {
+  const lue = pensionDepuis({ ...COMPLET, quoi: "eclosion" });
+  assertEquals(lue.quoi, "eclosion");
+});
+
+Deno.test("LA FILE ACCEPTE EXACTEMENT LES GESTES DE L'APPLICATION ET DE LA BASE", async () => {
+  //  Trois couches nomment les gestes : le type de l'application, la
+  //  contrainte de la base, et cette liste. Le 22 décembre, la troisième
+  //  en avait oublié un. On les relit dans leurs fichiers.
+  const ports = await Deno.readTextFile(new URL("../../application/ports.ts", import.meta.url));
+  const type = /readonly quoi: ((?:"[a-z]+"(?: \| )?)+);/.exec(
+    ports.slice(ports.indexOf("PensionEnAttente")),
+  );
+  const duType = [...(type?.[1] ?? "").matchAll(/"([a-z]+)"/g)].map((m) => m[1]).sort();
+  const dossier = new URL("../../../supabase/migrations/", import.meta.url);
+  let contrainte = "";
+  for (const f of [...Deno.readDirSync(dossier)].map((e) => e.name).sort()) {
+    const sql = Deno.readTextFileSync(new URL(f, dossier));
+    const m = /pension_annonce_quoi_check\s+check \(quoi in \(([^)]*)\)\)/.exec(sql);
+    if (m) contrainte = m[1];
+  }
+  const deLaBase = [...contrainte.matchAll(/'([a-z]+)'/g)].map((m) => m[1]).sort();
+  assertEquals(duType.length > 0 && deLaBase.length > 0, true);
+  assertEquals([...GESTES].sort(), duType);
+  assertEquals([...GESTES].sort(), deLaBase);
 });

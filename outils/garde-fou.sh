@@ -2793,6 +2793,19 @@ if ! python3 outils/garde-justifier.py; then
   fautes=$((fautes + 1))
 fi
 
+echo "── 61. La relève branche tous les ports de ce qu'elle construit"
+#
+#  Un port facultatif oublié reste nul, et son geste est sauté en
+#  silence. Trois fois : les pensions le 6 décembre, les dépôts le 17,
+#  les éclosions le 22 (« le MJ est pas passé »).
+if ! python3 outils/garde-ports-essais.py >/tmp/garde-ports.log 2>&1; then
+  echo "::error::les essais de outils/garde-ports.py échouent"
+  tail -20 /tmp/garde-ports.log
+  fautes=$((fautes + 1))
+elif ! python3 outils/garde-ports.py; then
+  fautes=$((fautes + 1))
+fi
+
 echo "────────────────────────────────────────────────────────────────"
 if [ "$fautes" -gt 0 ]; then
   echo "garde-fou : $fautes faute(s)."

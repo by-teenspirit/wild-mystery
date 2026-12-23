@@ -6093,3 +6093,40 @@
   font-size: 12px;
   line-height: 1.35;
 }
+
+/* ── une demande de clôture (23 décembre) : un bandeau à la place de `[cloture]` ── */
+
+#modernbb .wm-cloture-demandee {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  margin: var(--wm-espace-8, 8px) 0;
+}
+
+#modernbb .wm-cloture-demandee::before,
+#modernbb .wm-cloture-demandee::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-cloture-demandee__pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 11px;
+  font-weight: var(--wm-graisse-demi, 600);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-cloture-demandee__icone {
+  width: 12px;
+  height: 12px;
+}

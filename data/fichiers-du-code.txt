@@ -142,6 +142,8 @@ outils/garde-marqueurs.py
 outils/garde-migrations-essais.py
 outils/garde-migrations.py
 outils/garde-pagination.py
+outils/garde-ports-essais.py
+outils/garde-ports.py
 outils/garde-redefinitions-essais.py
 outils/garde-redefinitions.py
 outils/garde-soulignement-essais.py
@@ -278,6 +280,7 @@ src/adaptateurs/navigateur/compte-du-forum.ts
 src/adaptateurs/navigateur/decors-fideles.test.ts
 src/adaptateurs/navigateur/defi-du-sujet.test.ts
 src/adaptateurs/navigateur/defi-du-sujet.ts
+src/adaptateurs/navigateur/demande-de-cloture.ts
 src/adaptateurs/navigateur/dex-du-joueur.test.ts
 src/adaptateurs/navigateur/dex-du-joueur.ts
 src/adaptateurs/navigateur/dex-du-sujet.ts

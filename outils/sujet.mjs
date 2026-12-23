@@ -2771,6 +2771,9 @@ async function monterAvecScript(
     recap = null,
     largeur = 1440,
     action = false,
+    //  `cloture` ajoute `[cloture]` au second message, comme un joueur
+    //  qui demande la clôture (23 décembre).
+    cloture = false,
     compteur = null,
     carte = false,
     pageUnique = false,
@@ -2807,6 +2810,13 @@ async function monterAvecScript(
       MESSAGES[0].corps += CARTE_D_OCTOBRE;
       const html = page(pageDeSujet({ ariane, pageUnique }));
       MESSAGES[0].corps = avant;
+      return html;
+    }
+    if (cloture) {
+      const avant = MESSAGES[1].corps;
+      MESSAGES[1].corps += "<br>[cloture]";
+      const html = page(pageDeSujet({ ariane, pageUnique }));
+      MESSAGES[1].corps = avant;
       return html;
     }
     if (!action) return page(pageDeSujet({ ariane, pageUnique }));
@@ -3187,6 +3197,36 @@ await avecScript.close();
 //  seule l'adresse peut les séparer. Si la barrière tombait, ce décor
 //  poserait ses boutons ici aussi.
 //  ══════════════════════════════════════════════════════════════════
+//  ══════════════════════════════════════════════════════════════════
+//  LA DEMANDE DE CLÔTURE SE VOIT (23 décembre)
+//
+//  « juste un petit truc pour bien montrer qu'on clôt mais sans
+//  forcément de résumé ». Un bandeau à la place du mot, et le mot reste
+//  dans la source, masqué, pour la relève.
+//  ══════════════════════════════════════════════════════════════════
+{
+  const q = await monterAvecScript(ARIANE_ZONE, undefined, { cloture: true });
+  await q.waitForSelector(".wm-cloture-demandee", { timeout: 3000 }).catch(() => {});
+  const vu = await q.evaluate(() => {
+    const b = [...document.querySelectorAll(".wm-cloture-demandee")];
+    const corps = b[0]?.closest(".content");
+    return {
+      bandeaux: b.length,
+      texte: b[0]?.querySelector(".wm-cloture-demandee__pastille")?.textContent ?? null,
+      motVisible: /\[cloture\]/i.test(corps?.innerText ?? ""),
+      motDansLaSource: /\[cloture\]/i.test(corps?.textContent ?? ""),
+      cadenas: b[0]?.querySelector("svg.wm-cloture-demandee__icone") !== null,
+    };
+  });
+  dire(
+    "UNE DEMANDE DE CLÔTURE MONTRE SON BANDEAU, et le mot reste lisible par la relève",
+    vu.bandeaux === 1 && vu.texte === "Clôture demandée" && vu.cadenas &&
+      !vu.motVisible && vu.motDansLaSource,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
 const surLIndex = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/");
 const indexNu = await surLIndex.evaluate(() => {
   const avant = document.querySelectorAll(".sceditor-dropdown.sceditor-mention").length;

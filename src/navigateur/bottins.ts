@@ -222,8 +222,9 @@ export function jourEnClair(iso: string): string {
  *  est validé. Trois lignes pour une personne feraient croire à trois
  *  personnes.
  *
- *  MAIS UN « EN COURS » GARDÉ POUR QUELQU'UN LE DIT. Le script ne sait
- *  pas si c'est la même personne qui poste ; le staff, si. */
+ *  EN COURS, C'EST LE PERSONNAGE QUI COMPTE : « le pseudo ici, on s'en
+ *  fiche » (23 décembre). La ligne dit qui le visage attend, et
+ *  jusqu'à quand. */
 export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
   const lignes = new Map<string, LigneDeVisage>();
   for (const p of s.personnages) {
@@ -242,13 +243,11 @@ export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
     const cle = cleDuNom(r.faceclaim);
     if (cle === "" || lignes.has(cle)) continue;
     const jour = jourEnClair(r.jusquAu);
-    const pour = gardes.get(cle)?.pseudo ?? "";
     lignes.set(cle, {
       quoi: r.faceclaim,
       qui: [
         r.personnage || "présentation postée",
         jour === "" ? "" : `jusqu'au ${jour}`,
-        pour === "" ? "" : `gardé pour ${pour}`,
       ].filter((x) => x !== "").join(" · "),
       compte: 0,
       etat: "en-cours",

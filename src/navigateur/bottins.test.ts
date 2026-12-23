@@ -163,7 +163,7 @@ Deno.test("UN VISAGE, UNE LIGNE : joué, puis en cours, puis réservé", () => {
   assertEquals(bottinDesVisages(SAVOIR).map((v) => [v.quoi, v.etat, v.qui]), [
     ["Boyd Holbrook", "joue", "Jake Dalziel"],
     ["Casey Deidrick", "en-cours", "présentation postée"],
-    ["Finn Cole", "en-cours", "Lou Ferreri · jusqu'au 30 décembre · gardé pour Plumtys"],
+    ["Finn Cole", "en-cours", "Lou Ferreri · jusqu'au 30 décembre"],
     ["Florence Pugh", "joue", "Nora Vasseur"],
     ["Timothée Chalamet", "reserve", "gardé pour Mysterylight"],
   ]);
