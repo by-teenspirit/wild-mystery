@@ -34,6 +34,27 @@ Deno.test("LE VRAI FICHIER DU DÉPÔT SE RELIT", async () => {
   assertEquals(lus[0].sujetId, 99);
 });
 
+Deno.test("CHAQUE LABORATOIRE EST HORS DE « MES RP » : il a sa ligne dans `sujet_hors_rp`", async () => {
+  //  « Ramener un fossile à la vie ne doit pas non plus apparaître dans
+  //  "Mes RP" » — 23 décembre. Un laboratoire est rangé dans un forum de
+  //  ville (f25, sous Samaragd), donc dans un forum de RP : seule sa
+  //  ligne dans `sujet_hors_rp` (0145) l'empêche d'entrer dans le
+  //  carnet. Un laboratoire ajouté au fichier sans sa ligne y entrerait
+  //  en silence.
+  const lus = laboratoiresDepuis(await Deno.readTextFile("data/laboratoires.json"));
+  let sql = "";
+  for await (const f of Deno.readDir("supabase/migrations")) {
+    if (f.name.endsWith(".sql")) {
+      sql += await Deno.readTextFile(`supabase/migrations/${f.name}`);
+    }
+  }
+  const horsRp = new Set<number>();
+  for (const bloc of sql.matchAll(/insert into sujet_hors_rp[^;]*;/gi)) {
+    for (const m of bloc[0].matchAll(/\(\s*(\d+)\s*,/g)) horsRp.add(Number(m[1]));
+  }
+  assertEquals(lus.filter((l) => !horsRp.has(l.sujetId)), []);
+});
+
 Deno.test("un laboratoire se lit", () => {
   assertEquals(
     laboratoiresDepuis('{"laboratoires":[{"sujetId":99,"nom":"Le musée"}]}'),
