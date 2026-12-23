@@ -10,6 +10,13 @@
 //  Elle n'est jamais servie au forum : `overall_header` ne charge que
 //  `wild-mystery.js`.
 // ════════════════════════════════════════════════════════════════════
+import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
+import {
+  forumDuRepertoire,
+  lireLesPreLiens,
+  memoireDeSession,
+  poserLeRepertoireDesPreLiens,
+} from "../src/adaptateurs/navigateur/module-repertoire-des-pre-liens.ts";
 import {
   dessinerLesTrocs,
   poserLeTableauDuMarche,
@@ -336,6 +343,32 @@ g.poserLInfobulle = (r: ReglagesDInfobulle): () => void => poserLInfobulle(r);
 //  qu'il écrit, ce qu'il relit, et le moment où il s'arrête — pas
 //  l'éditeur de Forumactif.
 g.poserLePreLien = (r: DependancesDuPreLien): boolean => poserLePreLien(r);
+
+//  LE RÉPERTOIRE DE t28, pour `outils/pre-liens.mjs` : les pages du
+//  forum sont servies par le harnais, tout le reste est le vrai code.
+// deno-lint-ignore no-explicit-any
+g.wmPoserLesPreLiens = async (donnees: any): Promise<unknown> => {
+  const forumId = forumDuRepertoire(document);
+  if (forumId === null) return null;
+  const lues: string[] = [];
+  const membres = await lireLesPreLiens(
+    forumId,
+    async (adresse) => {
+      lues.push(adresse);
+      const r = await fetch(adresse);
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.text();
+    },
+    memoireDeSession(sessionStorage, Date.now),
+  ).catch(() => null);
+  poserLeRepertoireDesPreLiens({
+    doc: document,
+    membres,
+    staff: preLiensDuStaff(donnees),
+    photo: (slug) => `/img/arenes/${slug}.jpg`,
+  });
+  return lues;
+};
 
 /*  LE MARCHÉ (23 décembre), pour `outils/marche.mjs` : les réponses
     brutes de `marche_du_sujet` et `mon_marche`, par leur vraie porte. */

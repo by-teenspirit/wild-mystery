@@ -44,6 +44,7 @@ css/43-la-fiche-de-liens.css
 css/44-les-demandes.css
 css/45-citation-code-spoiler.css
 css/46-le-marche.css
+css/47-le-repertoire-des-pre-liens.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -345,6 +346,7 @@ src/adaptateurs/navigateur/module-profil.ts
 src/adaptateurs/navigateur/module-questionnaire.ts
 src/adaptateurs/navigateur/module-recap.test.ts
 src/adaptateurs/navigateur/module-recap.ts
+src/adaptateurs/navigateur/module-repertoire-des-pre-liens.ts
 src/adaptateurs/navigateur/module-repertoire.ts
 src/adaptateurs/navigateur/module-reveil.ts
 src/adaptateurs/navigateur/module-revente.ts
@@ -650,6 +652,8 @@ src/navigateur/recap.test.ts
 src/navigateur/recap.ts
 src/navigateur/redaction.test.ts
 src/navigateur/redaction.ts
+src/navigateur/repertoire-des-pre-liens.test.ts
+src/navigateur/repertoire-des-pre-liens.ts
 src/navigateur/repertoire.test.ts
 src/navigateur/repertoire.ts
 src/navigateur/reveil.test.ts

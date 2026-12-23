@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════
 //  outils/pre-liens.mjs — le pré-lien publié, dans un vrai navigateur.
 //
-//  COUVRE : css/39-les-pre-liens.css
+//  COUVRE : css/39-les-pre-liens.css, css/47-le-repertoire-des-pre-liens.css
 //
 //      deno run -A outils/pre-liens.mjs
 //
@@ -968,7 +968,9 @@ const colonnes = await p.evaluate(async () => {
   const b = [...rangee.querySelectorAll("button")];
   const etat = () => ({
     mots: b.map((x) => x.textContent),
-    enfonces: [...document.querySelectorAll("#wm-prelien .wmp__liens .wmp-form__choix:last-child button")]
+    enfonces: [...document.querySelectorAll(
+      "#wm-prelien .wmp__liens .wmp-form__choix:last-child button",
+    )]
       .filter((x) => x.getAttribute("aria-pressed") === "true").length,
     classe: document.querySelector("#wm-prelien .wmp__liens").className,
   });
@@ -991,7 +993,9 @@ const colonnes = await p.evaluate(async () => {
     classeDansLeMessage: globalThis.etatDuBrouillon.texte.includes("wmp__liens--c3"),
     //  ET LE BOUTON ENFONCÉ SE DISTINGUE DES DEUX AUTRES.
     fonds: new Set(
-      [...document.querySelectorAll("#wm-prelien .wmp__liens .wmp-form__choix:last-child button")]
+      [...document.querySelectorAll(
+        "#wm-prelien .wmp__liens .wmp-form__choix:last-child button",
+      )]
         .map((x) => getComputedStyle(x).backgroundColor),
     ).size,
   };
@@ -1123,7 +1127,11 @@ ok(
   noel.haut,
 );
 ok("L'HISTOIRE PREND LA LARGEUR", noel.pave[1] - noel.pave[0] <= 40, noel.pave);
-ok("   « en bloc », plus « en un pavé »", noel.mots.join() === "en bloc,en chronologie", noel.mots);
+ok(
+  "   « en bloc », plus « en un pavé »",
+  noel.mots.join() === "en bloc,en chronologie",
+  noel.mots,
+);
 ok(
   "IMAGE RONDE : POUR TOUS LES LIENS, celui qu'on ajoute après compris",
   noel.rondes.length >= 3 && noel.rondes.every(Boolean),
@@ -1168,6 +1176,206 @@ ok("il le dit", garde.dit.includes("modifié à la main"), garde.dit);
 ok("et il rend le bloc d'édition", garde.boiteRendue, garde);
 
 await photographierLeFormulaire();
+
+// ── 6 · LE RÉPERTOIRE DE t28 ────────────────────────────────────────
+console.log("\n── le répertoire ──");
+const sujetDe = (message) =>
+  `<div class="post post--1"><div class="postbody"><div class="content">${message}</div></div></div>` +
+  //  UNE RÉPONSE QUI CITE UN PRÉ-LIEN n'en est pas un.
+  `<div class="post post--2"><div class="postbody"><div class="content">${GROUPE}</div></div></div>`;
+const LONG = publier({
+  ...LE_CLASSIQUE,
+  titre: "Un ancien collègue du port, celui qui a tout vu et n'a jamais rien dit",
+  avatar: "https://exemple.test/cassee.png",
+  histoire: { mode: "pave", texte: LONGUE },
+});
+const FORUM = {
+  "/f6-": '<a class="topictitle" href="/t28-modele">Modèle</a>' +
+    '<a class="topictitle" href="/t1024-1f-soeur">1F - Soeur</a>' +
+    '<a class="topictitle" href="/t1025-groupe">Groupe</a>' +
+    '<a href="/f6p50-pre-liens">2</a>',
+  "/f6p50-pre-liens": '<a class="topictitle" href="/t1040p25-long">Long</a>' +
+    '<a class="topictitle" href="/t1041-panne">En panne</a><a href="/f6-pre-liens">1</a>',
+  "/t28-modele": sujetDe("<p>Une annonce</p>"),
+  "/t1024-1f-soeur": sujetDe(CLASSIQUE),
+  "/t1025-groupe": sujetDe(GROUPE),
+  "/t1040-long": sujetDe(LONG),
+};
+const DONNEES = Object.fromEntries(
+  [["champions", "champions"], ["arenes", "arenes"], ["personnages", "personnages"], [
+    "preLiens",
+    "pre-liens",
+  ]].map(([c, f]) => [c, JSON.parse(lire(`data/${f}.json`))]),
+);
+const T28 = lire("templates/repertoire-des-pre-liens.a-coller.min.html");
+const r = await nav.newPage({ viewport: { width: 1130, height: 1200 } });
+await r.route("**/*", (q) => {
+  const u = new URL(q.request().url());
+  if (u.pathname === "/t28") {
+    return q.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/jetons.css"><link rel="stylesheet" href="/wild-mystery.css">
+<style>html,body{margin:0}.sujet{max-width:800px;margin:0 auto}</style></head>
+<body id="modernbb"><div class="sujet"><div class="post post--28"><div class="postbody">
+<div class="content">${T28}</div></div></div></div></body></html>`,
+    });
+  }
+  if (u.pathname === "/jetons.css") {
+    return q.fulfill({ contentType: "text/css", body: lire("panneau-admin/jetons.css") });
+  }
+  if (u.pathname === "/wild-mystery.css") {
+    return q.fulfill({ contentType: "text/css", body: lire("css/wild-mystery.css") });
+  }
+  if (u.pathname.startsWith("/img/arenes/")) {
+    return q.fulfill({
+      contentType: "image/jpeg",
+      body: readFileSync(R + u.pathname.slice(1)),
+    });
+  }
+  const page = FORUM[u.pathname];
+  return page === undefined
+    ? q.fulfill({ status: 404, body: "" })
+    : q.fulfill({ contentType: "text/html; charset=utf-8", body: page });
+});
+await r.goto("https://exemple.test/t28", { waitUntil: "load" });
+await r.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+ok(
+  "sans script, le message mène aux quatre endroits",
+  await r.evaluate(() => document.querySelectorAll("[data-wm-pre-liens] a").length) === 4,
+);
+const lues = await r.evaluate((d) => globalThis.wmPoserLesPreLiens(d), DONNEES);
+await r.waitForTimeout(200);
+ok("les deux pages du forum sont lues, chacune une fois", lues.length === 7, lues);
+
+const mesurer = () =>
+  r.evaluate(() => {
+    const vus = (s) =>
+      [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length > 0);
+    const b = (e) => e.getBoundingClientRect();
+    const cote = (s, c) => vus(s).map((e) => Math.round(b(e)[c]));
+    return {
+      onglets: vus(".wm-prl__onglets-bouton").map((e) => [
+        e.textContent,
+        e.getAttribute("aria-pressed"),
+      ]),
+      noms: vus(".wm-prl__carte > .wm-prl__dit > .wm-prl__nom, .wm-prl__nom--grand")
+        .map((e) => e.textContent),
+      membres: vus(".wm-prl__membre").map((e) => e.innerText),
+      hauts: cote(".wm-prl__portrait", "top"),
+      pieds: cote(".wm-prl__portrait", "bottom"),
+      liens: cote(".wm-prl__portrait .wm-prl__lien", "top"),
+      cadres: vus(".wm-prl__cadre--portrait").map((e) => b(e).height / b(e).width),
+      ages: vus(".wm-prl__portrait .wm-prl__info").map((e) => e.textContent),
+      adresses: vus(".wm-prl__lien").map((e) => e.getAttribute("href")),
+      cartes: vus(".wm-prl__carte").length,
+      rayons: vus(".wm-prl__rayon > .wm-prl__titre").map((e) => e.textContent),
+      fiches: vus(".wm-prl__fiche").map((e) => [
+        Math.round(b(e).top),
+        Math.round(b(e).height),
+        e.querySelector(".wm-prl__image") !== null,
+      ]),
+      marges: vus(".wm-prl p").filter((e) => getComputedStyle(e).marginBottom !== "0px")
+        .length,
+      deborde: vus(".wm-prl *").filter((e) =>
+        b(e).right > b(document.querySelector(".wm-prl")).right + 1
+      ).length,
+    };
+  });
+const photo = async (nom) => {
+  if (!Deno.args.includes("--photo")) return;
+  await (await r.$(".sujet")).screenshot({ path: `${R}pre-liens-${nom}.png` });
+};
+const membres = await mesurer();
+await photo("repertoire-membres");
+ok(
+  "EN PREMIER, L'ONGLET DES MEMBRES, et ses pré-liens dans l'ordre du forum",
+  membres.onglets[0][0] === "Ceux des membres 3" && membres.onglets[0][1] === "true" &&
+    membres.onglets[1][0] === "Ceux du staff 27",
+  membres.onglets,
+);
+ok(
+  "le sujet sans pré-lien, celui en panne et la réponse qui cite n'y sont pas",
+  membres.noms.length === 3 && membres.noms[0] === "L'enfant de 2021" &&
+    membres.noms[2] === "La famille Sainclair",
+  membres.noms,
+);
+ok(
+  "un groupe montre ses personnages : nom, info, début du texte",
+  membres.membres.length === 2 && /Winifred\s+la mère\s+Ligne 1/.test(membres.membres[0]),
+  membres.membres,
+);
+ok(
+  "CHAQUE PRÉ-LIEN MÈNE À SON SUJET",
+  membres.adresses.join() === "/t1024-1f-soeur,/t1040-long,/t1025-groupe",
+  membres.adresses,
+);
+const pareils = (l) => new Set(l).size === 1;
+ok(
+  "les cartes d'une rangée ont le même haut, le même pied et leur lien à la même hauteur",
+  pareils(membres.hauts) && pareils(membres.pieds) && pareils(membres.liens),
+  membres,
+);
+ok(
+  "l'avatar garde son 200 × 320, même cassé",
+  membres.cadres.every((c) => Math.abs(c - 1.6) < 0.02),
+  membres.cadres,
+);
+ok("l'âge est écrit", membres.ages.length === 2, membres.ages);
+
+await r.click(".wm-prl__onglets-bouton >> nth=1");
+const staff = await mesurer();
+await photo("repertoire-staff");
+ok(
+  "l'onglet du staff : champions, personnages des jeux, intrigues",
+  staff.rayons.join() === "Champions,Personnages des jeux,Liés à l'intrigue",
+  staff.rayons,
+);
+ok(
+  "les fiches vont par deux, de la même hauteur",
+  staff.fiches.every(([haut, h], i) =>
+    staff.fiches.every(([h2, hh], j) => i === j || haut !== h2 || h === hh)
+  ),
+  staff.fiches,
+);
+ok(
+  "les onze arènes ont leur photo",
+  staff.fiches.slice(0, 11).every((f) => f[2]),
+  staff.fiches,
+);
+ok("chaque fiche du staff a son lien", staff.adresses.length === staff.cartes, staff.adresses);
+await r.click(".wm-prl__filtres-bouton >> nth=2");
+const filtre = await mesurer();
+ok(
+  "un filtre ne laisse que son rayon",
+  filtre.rayons.join() === "Personnages des jeux",
+  filtre,
+);
+await r.click(".wm-prl__filtres-bouton >> nth=0");
+ok("les marges du message ne s'en mêlent pas", membres.marges + staff.marges === 0);
+
+await r.setViewportSize({ width: 390, height: 1200 });
+const etroits = [await mesurer()];
+await photo("repertoire-staff-telephone");
+await r.click(".wm-prl__onglets-bouton >> nth=0");
+etroits.push(await mesurer());
+await photo("repertoire-membres-telephone");
+ok(
+  "RIEN NE DÉBORDE, large ou sur un téléphone",
+  [membres, staff, ...etroits].every((m) => m.deborde === 0),
+  [membres, staff, ...etroits].map((m) => m.deborde),
+);
+if (Deno.args.includes("--photo")) {
+  await r.setViewportSize({ width: 1130, height: 1200 });
+  await r.evaluate(() => {
+    document.documentElement.classList.add("wm-sombre");
+    document.body.classList.add("wm-sombre");
+  });
+  await photo("repertoire-membres-nuit");
+  await r.click(".wm-prl__onglets-bouton >> nth=1");
+  await photo("repertoire-staff-nuit");
+}
+
 await nav.close();
 console.log(
   soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,

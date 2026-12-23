@@ -224,6 +224,13 @@ import {
 import { laissezUtilisable } from "../src/adaptateurs/navigateur/laissez-utilisable.ts";
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
+import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
+import {
+  forumDuRepertoire,
+  lireLesPreLiens,
+  memoireDeSession,
+  poserLeRepertoireDesPreLiens,
+} from "../src/adaptateurs/navigateur/module-repertoire-des-pre-liens.ts";
 import { ressembleAUnPreLien } from "../src/navigateur/pre-lien.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
 
@@ -1459,6 +1466,40 @@ async function poserLaPension(): Promise<void> {
   dessinerLesReprises(dependances);
 }
 
+/** LE RÉPERTOIRE DES PRÉ-LIENS (t28) : le premier message porte le
+ *  numéro du forum à lire. Ailleurs, rien n'est demandé. */
+async function poserLesPreLiens(): Promise<void> {
+  const forumId = forumDuRepertoire(document);
+  if (forumId === null) return;
+  const donnees = (nom: string): Promise<unknown> =>
+    fetch(`${RACINE}${nom}.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  const page = async (adresse: string): Promise<string> => {
+    const r = await fetch(adresse, { credentials: "same-origin" });
+    if (!r.ok) throw new Error(`${adresse} : ${r.status}`);
+    return await r.text();
+  };
+  //  SAFARI EN NAVIGATION PRIVÉE jette rien qu'à nommer le coffre.
+  const coffre = {
+    getItem: (c: string) => sessionStorage.getItem(c),
+    setItem: (c: string, v: string) => sessionStorage.setItem(c, v),
+  };
+  const [membres, champions, arenes, personnages, preLiens] = await Promise.all([
+    lireLesPreLiens(forumId, page, memoireDeSession(coffre, Date.now)).catch(() => null),
+    donnees("champions"),
+    donnees("arenes"),
+    donnees("personnages"),
+    donnees("pre-liens"),
+  ]);
+  poserLeRepertoireDesPreLiens({
+    doc: document,
+    membres,
+    staff: preLiensDuStaff({ champions, arenes, personnages, preLiens }),
+    photo: (slug) => DEPOT === null ? null : `${DEPOT}img/arenes/${slug}.jpg`,
+  });
+}
+
 /** LE MARCHÉ DES DRESSEURS (0140) : le tableau du premier message, et la
  *  carte de chaque annonce, proposition ou réponse de la page.
  *
@@ -2320,6 +2361,9 @@ desQueLeCorpsEstLa(() => {
 
   //  LE MARCHÉ : il ne fait rien hors d'un sujet qui en porte un.
   poserLeMarche().catch(() => {});
+
+  //  LE RÉPERTOIRE DES PRÉ-LIENS : rien non plus hors de son sujet.
+  poserLesPreLiens().catch(() => {});
 
   //  L'accueil en dernier : il remplace un bloc déjà lisible, donc rien
   //  ne presse, et il ne doit pas retarder la barre.
