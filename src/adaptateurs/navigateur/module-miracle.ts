@@ -34,6 +34,7 @@ import {
   pokemonDeLaReponse,
   pourquoiPas,
 } from "../../navigateur/miracle.ts";
+import { choixDePokemon } from "./choix-de-pokemon.ts";
 import type { Brouillon } from "./editeur.ts";
 
 export const GUICHET = "[data-wm-miracle]";
@@ -93,8 +94,6 @@ function mot(doc: Document, texte: string): HTMLElement {
  *  LÀ, grisé, avec sa raison ; le cliquer dit la phrase entière. */
 function choisir(d: Dependances, mien: MonMiracle, b: Brouillon): HTMLElement {
   const { doc } = d;
-  const bloc = el(doc, "div", "wm-marche__choix");
-  const grille = el(doc, "div", "wm-marche__grille");
   const dit = el(doc, "p", "wm-marche__avis", "");
   dit.setAttribute("role", "status");
   const aller = el(
@@ -107,23 +106,14 @@ function choisir(d: Dependances, mien: MonMiracle, b: Brouillon): HTMLElement {
   aller.hidden = true;
   aller.addEventListener("click", () => amenerALaReponse(doc));
 
-  const cartes = mien.pokemon.map((p) => {
-    const c = el(doc, "button", "wm-marche__carte");
-    c.type = "button";
-    //  `aria-disabled` ET PAS `disabled` : il doit rester cliquable pour
-    //  dire pourquoi.
-    if (p.empeche !== null) c.setAttribute("aria-disabled", "true");
-    c.append(
-      sprite(d, p.especeId),
-      el(doc, "b", "wm-marche__carte-nom", nomDe(p)),
-      el(
-        doc,
-        "span",
-        "wm-marche__carte-dit",
-        p.empeche === null ? `niv. ${p.niveau} · ${p.rang}` : pourquoiPas(p.empeche),
-      ),
-    );
-    c.addEventListener("click", () => {
+  //  LES ONGLETS ET LA RECHERCHE DU MARCHÉ : avec cent Pokémon, une seule
+  //  grille ne se parcourt plus. Le rang reste écrit sous le niveau, pour
+  //  qu'une recherche dise d'où vient chacun.
+  const choix = choixDePokemon({
+    doc,
+    spriteDe: d.spriteDe,
+    dit: (p) => p.empeche === null ? `niv. ${p.niveau} · ${p.rang}` : pourquoiPas(p.empeche),
+    surClic: (p) => {
       if (p.empeche !== null) {
         dit.textContent = erreurPour(p);
         aller.hidden = true;
@@ -133,26 +123,21 @@ function choisir(d: Dependances, mien: MonMiracle, b: Brouillon): HTMLElement {
       dit.textContent = `${nomDe(p)} partira quand tu enverras ta réponse.`;
       aller.hidden = false;
       montrer();
-    });
-    grille.append(c);
-    return { p, c };
-  });
+    },
+  }, mien.pokemon);
 
   //  LA RÉPONSE EST LA SEULE VÉRITÉ : effacer la demande à la main
   //  désélectionne la carte.
   function montrer(): void {
-    const choisi = pokemonDeLaReponse(b.lire());
-    for (const { p, c } of cartes) {
-      c.setAttribute("aria-pressed", p.id === choisi ? "true" : "false");
-    }
+    choix.marquer(pokemonDeLaReponse(b.lire()));
   }
   b.surChangement(montrer);
   montrer();
 
   const pied = el(doc, "div", "wm-marche__pied");
   pied.append(dit, aller);
-  bloc.append(grille, pied);
-  return bloc;
+  choix.bloc.append(pied);
+  return choix.bloc;
 }
 
 const carteDe = (p: MonPokemon) => ({

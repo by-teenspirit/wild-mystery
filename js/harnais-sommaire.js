@@ -1177,6 +1177,101 @@ ${ecrireLeGeste(g2)}`;
     return true;
   }
 
+  // src/adaptateurs/navigateur/choix-de-pokemon.ts
+  var RECHERCHE_DES = 12;
+  function el2(doc, nom, classe = "", texte6) {
+    const e = doc.createElement(nom);
+    if (classe !== "") e.className = classe;
+    if (texte6 !== void 0) e.textContent = texte6;
+    return e;
+  }
+  function sprite(o, especeId) {
+    const cadre3 = el2(o.doc, "span", "wm-marche__cadre");
+    const adresse2 = o.spriteDe(especeId);
+    if (adresse2 !== null) {
+      const img = el2(o.doc, "img", "wm-marche__sprite");
+      img.src = adresse2;
+      img.alt = "";
+      img.loading = "lazy";
+      cadre3.append(img);
+    }
+    return cadre3;
+  }
+  function choixDePokemon(o, pokemon) {
+    const { doc } = o;
+    const bloc2 = el2(doc, "div", "wm-marche__choix");
+    const rangs = [
+      ...new Set(pokemon.map((p) => p.rang))
+    ];
+    let rang = rangs[0] ?? "";
+    let filtre = "";
+    let choisi = null;
+    const tete = el2(doc, "div", "wm-marche__rangs");
+    const grille = el2(doc, "div", "wm-marche__grille");
+    const rien = el2(doc, "p", "wm-marche__mot", "Aucun Pok\xE9mon de ce nom.");
+    const cartes = pokemon.map((p) => {
+      const b = el2(doc, "button", "wm-marche__carte");
+      b.type = "button";
+      if (p.empeche !== null) b.setAttribute("aria-disabled", "true");
+      b.append(sprite(o, p.especeId), el2(doc, "b", "wm-marche__carte-nom", nomDe(p)), el2(doc, "span", "wm-marche__carte-dit", o.dit(p)));
+      b.addEventListener("click", () => o.surClic(p));
+      grille.append(b);
+      return {
+        p,
+        b
+      };
+    });
+    const cherche = el2(doc, "input", "wm-marche__champ wm-marche__chercher");
+    const onglets = rangs.map((r) => {
+      const b = el2(doc, "button", "wm-marche__onglet", r);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        rang = r;
+        filtre = "";
+        cherche.value = "";
+        montrer();
+      });
+      if (rangs.length > 1) tete.append(b);
+      return {
+        r,
+        b
+      };
+    });
+    cherche.type = "search";
+    cherche.placeholder = "Chercher un Pok\xE9mon";
+    cherche.setAttribute("aria-label", "Chercher un de mes Pok\xE9mon");
+    cherche.addEventListener("input", () => {
+      filtre = cherche.value.trim().toLowerCase();
+      montrer();
+    });
+    if (pokemon.length > RECHERCHE_DES) tete.append(cherche);
+    function montrer() {
+      let vus = 0;
+      for (const { p, b } of cartes) {
+        const la = filtre === "" ? p.rang === rang : `${nomDe(p)} ${p.espece}`.toLowerCase().includes(filtre);
+        b.hidden = !la;
+        if (la) vus += 1;
+        b.setAttribute("aria-pressed", p.id === choisi ? "true" : "false");
+      }
+      for (const { r, b } of onglets) {
+        b.setAttribute("aria-pressed", filtre === "" && r === rang ? "true" : "false");
+      }
+      rien.hidden = vus > 0;
+    }
+    if (tete.childElementCount > 0) bloc2.append(tete);
+    bloc2.append(grille, rien);
+    montrer();
+    return {
+      bloc: bloc2,
+      marquer(id) {
+        choisi = id;
+        const p = pokemon.find((k) => k.id === id);
+        if (p !== void 0 && filtre === "") rang = p.rang;
+        montrer();
+      }
+    };
+  }
+
   // src/application/vignette-objet.ts
   function lireLaCarteDesVignettes(brut) {
     if (brut === null || typeof brut !== "object") return null;
@@ -1762,7 +1857,7 @@ ${ecrireLeGeste(g2)}`;
     const base = depot.endsWith("/") ? depot : `${depot}/`;
     return `${base}assets/sprites-figes/forum/${especeId}.png`;
   }
-  function sprite(doc, decor, especeId, classe) {
+  function sprite2(doc, decor, especeId, classe) {
     const adresse2 = adresseDuSprite(decor.depot, especeId);
     if (adresse2 === null) return element(doc, "span", classe);
     const img = doc.createElement("img");
@@ -1786,7 +1881,7 @@ ${ecrireLeGeste(g2)}`;
       li.classList.add("wm-recap__membre--combat");
       li.setAttribute("aria-current", "true");
     }
-    li.appendChild(sprite(doc, decor, m.especeId, "wm-recap__sprite"));
+    li.appendChild(sprite2(doc, decor, m.especeId, "wm-recap__sprite"));
     const texte6 = element(doc, "span", "wm-recap__texte");
     texte6.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(m)));
     texte6.appendChild(jauge(doc, m.pv, m.pvMax));
@@ -1833,7 +1928,7 @@ ${ecrireLeGeste(g2)}`;
       section2.dataset.wmFin = b.fini.etat;
       const liste4 = element(doc, "ul", "wm-recap__liste");
       const li = element(doc, "li", "wm-recap__membre");
-      li.appendChild(sprite(doc, decor, b.fini.especeId, "wm-recap__sprite"));
+      li.appendChild(sprite2(doc, decor, b.fini.especeId, "wm-recap__sprite"));
       const texte6 = element(doc, "span", "wm-recap__texte");
       texte6.appendChild(element(doc, "span", "wm-recap__nom", b.fini.nom));
       texte6.appendChild(element(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
@@ -1880,7 +1975,7 @@ ${ecrireLeGeste(g2)}`;
       const liste4 = element(doc, "ul", "wm-recap__liste");
       for (const g2 of b.gains) {
         const li = element(doc, "li", "wm-recap__membre");
-        li.appendChild(sprite(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
+        li.appendChild(sprite2(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
         const texte6 = element(doc, "span", "wm-recap__texte");
         texte6.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
         const boite = element(doc, "span", "wm-recap__jauge");
@@ -2372,8 +2467,8 @@ ${MOT_DE_CLOTURE}`;
   }
   function ligneDeGain(doc, decor, g2) {
     const ligne3 = element2(doc, "div", "wm-bilan__gain");
-    const sprite4 = spriteDe(doc, decor, g2.especeId, "wm-bilan__gain-sprite");
-    if (sprite4 !== null) ligne3.appendChild(sprite4);
+    const sprite5 = spriteDe(doc, decor, g2.especeId, "wm-bilan__gain-sprite");
+    if (sprite5 !== null) ligne3.appendChild(sprite5);
     const corps = element2(doc, "div", "wm-bilan__gain-corps");
     const tete = element2(doc, "p", "wm-bilan__gain-tete");
     tete.appendChild(element2(doc, "span", "wm-bilan__gain-nom", g2.nom));
@@ -2414,8 +2509,8 @@ ${MOT_DE_CLOTURE}`;
   }
   function carteDePokemon(doc, decor, p, classe) {
     const carte2 = element2(doc, "span", classe);
-    const sprite4 = spriteDe(doc, decor, p.especeId, "wm-bilan__sprite");
-    if (sprite4 !== null) carte2.appendChild(sprite4);
+    const sprite5 = spriteDe(doc, decor, p.especeId, "wm-bilan__sprite");
+    if (sprite5 !== null) carte2.appendChild(sprite5);
     carte2.appendChild(element2(doc, "span", "wm-bilan__nom", p.nom));
     if (p.legende !== "") carte2.appendChild(element2(doc, "span", "wm-bilan__legende", p.legende));
     return carte2;
@@ -2678,23 +2773,23 @@ ${MOT_DE_CLOTURE}`;
   // src/adaptateurs/navigateur/module-marche.ts
   var TABLEAU = "[data-wm-marche]";
   var CORPS = ".postbody .content";
-  function el2(doc, nom, classe = "", texte6) {
+  function el3(doc, nom, classe = "", texte6) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
   function bouton(doc, mot4, faire, style = "plein") {
-    const b = el2(doc, "button", `wm-marche__bouton wm-marche__bouton--${style}`, mot4);
+    const b = el3(doc, "button", `wm-marche__bouton wm-marche__bouton--${style}`, mot4);
     b.type = "button";
     b.addEventListener("click", faire);
     return b;
   }
-  function sprite2(d, especeId, creux = false) {
-    const cadre3 = el2(d.doc, "span", "wm-marche__cadre" + (creux ? " wm-marche__cadre--creux" : ""));
+  function sprite3(d, especeId, creux = false) {
+    const cadre3 = el3(d.doc, "span", "wm-marche__cadre" + (creux ? " wm-marche__cadre--creux" : ""));
     const adresse2 = d.spriteDe(especeId);
     if (adresse2 !== null) {
-      const img = el2(d.doc, "img", "wm-marche__sprite");
+      const img = el3(d.doc, "img", "wm-marche__sprite");
       img.src = adresse2;
       img.alt = "";
       img.loading = "lazy";
@@ -2725,7 +2820,7 @@ ${MOT_DE_CLOTURE}`;
     "\u2192": "M3 10h13M11.5 5.5 16 10l-4.5 4.5"
   };
   function signe(doc, sorte, dessin = SORTES[sorte].signe) {
-    const rond = el2(doc, "span", "wm-marche__signe");
+    const rond = el3(doc, "span", "wm-marche__signe");
     rond.setAttribute("aria-hidden", "true");
     if (TRAITS[dessin] === void 0) {
       rond.textContent = dessin;
@@ -2740,7 +2835,7 @@ ${MOT_DE_CLOTURE}`;
     return rond;
   }
   function pastille(doc, type) {
-    const b = el2(doc, "span", `wm-type wm-type--${type}`, nomDuType(type));
+    const b = el3(doc, "span", `wm-type wm-type--${type}`, nomDuType(type));
     b.setAttribute("data-wm-type", type);
     return b;
   }
@@ -2778,150 +2873,89 @@ ${MOT_DE_CLOTURE}`;
   }
   function recapitulatif(d, b) {
     const { doc } = d;
-    const bloc2 = el2(doc, "div", "wm-marche__recap");
+    const bloc2 = el3(doc, "div", "wm-marche__recap");
     bloc2.setAttribute("role", "status");
     const dire = () => {
       const gestes = gestesDeLaReponse(b.lire());
       bloc2.hidden = gestes.length === 0;
       if (gestes.length === 0) return bloc2.replaceChildren();
-      const ul = el2(doc, "ul", "wm-marche__recap-liste");
+      const ul = el3(doc, "ul", "wm-marche__recap-liste");
       for (const g2 of gestes) {
         const phrase = phraseDuGeste(g2, nommer(d));
-        const li = el2(doc, "li", "wm-marche__recap-ligne");
-        const oter = el2(doc, "button", "wm-marche__oter", "\xD7");
+        const li = el3(doc, "li", "wm-marche__recap-ligne");
+        const oter = el3(doc, "button", "wm-marche__oter", "\xD7");
         oter.type = "button";
         oter.setAttribute("aria-label", `Enlever : ${phrase}`);
         oter.addEventListener("click", () => {
           b.ecrire(ecrireLesGestes(b.lire(), enlever(gestesDeLaReponse(b.lire()), g2), nommer(d)));
         });
-        li.append(el2(doc, "span", "", phrase), oter);
+        li.append(el3(doc, "span", "", phrase), oter);
         ul.append(li);
       }
-      bloc2.replaceChildren(el2(doc, "p", "wm-marche__recap-titre", "Dans ta r\xE9ponse"), ul, bouton(doc, "Aller l'envoyer", () => amenerALaReponse(doc), "creux"));
+      bloc2.replaceChildren(el3(doc, "p", "wm-marche__recap-titre", "Dans ta r\xE9ponse"), ul, bouton(doc, "Aller l'envoyer", () => amenerALaReponse(doc), "creux"));
     };
     b.surChangement(dire);
     dire();
     return bloc2;
   }
   function choisir(d, mien, surChoix) {
-    const { doc } = d;
-    const bloc2 = el2(doc, "div", "wm-marche__choix");
-    const rangs = [
-      ...new Set(mien.pokemon.map((p) => p.rang))
-    ];
-    let rang = rangs[0] ?? "";
-    let filtre = "";
-    let choisi = null;
-    const tete = el2(doc, "div", "wm-marche__rangs");
-    const grille = el2(doc, "div", "wm-marche__grille");
-    const rien = el2(doc, "p", "wm-marche__mot", "Aucun Pok\xE9mon de ce nom.");
-    const cartes = mien.pokemon.map((p) => {
-      const b = el2(doc, "button", "wm-marche__carte");
-      b.type = "button";
-      if (p.empeche !== null) {
-        b.setAttribute("aria-disabled", "true");
-      }
-      b.append(sprite2(d, p.especeId), el2(doc, "b", "wm-marche__carte-nom", nomDe(p)));
-      b.append(el2(doc, "span", "wm-marche__carte-dit", p.empeche === null ? `niv. ${p.niveau}` : pourquoiPas(p.empeche)));
-      b.addEventListener("click", () => {
+    const choix3 = choixDePokemon({
+      doc: d.doc,
+      spriteDe: d.spriteDe,
+      dit: (p) => p.empeche === null ? `niv. ${p.niveau}` : pourquoiPas(p.empeche),
+      surClic: (p) => {
         if (p.empeche !== null) return surChoix(null, erreurPour(p));
-        choisi = p.id;
-        montrer();
+        choix3.marquer(p.id);
         surChoix(p, null);
-      });
-      grille.append(b);
-      return {
-        p,
-        b
-      };
-    });
-    const onglets = rangs.map((r) => {
-      const b = el2(doc, "button", "wm-marche__onglet", r);
-      b.type = "button";
-      b.addEventListener("click", () => {
-        rang = r;
-        filtre = "";
-        cherche.value = "";
-        montrer();
-      });
-      if (rangs.length > 1) tete.append(b);
-      return {
-        r,
-        b
-      };
-    });
-    const cherche = el2(doc, "input", "wm-marche__champ wm-marche__chercher");
-    cherche.type = "search";
-    cherche.placeholder = "Chercher un Pok\xE9mon";
-    cherche.setAttribute("aria-label", "Chercher un de mes Pok\xE9mon");
-    cherche.addEventListener("input", () => {
-      filtre = cherche.value.trim().toLowerCase();
-      montrer();
-    });
-    if (mien.pokemon.length > 12) tete.append(cherche);
-    function montrer() {
-      let vus = 0;
-      for (const { p, b } of cartes) {
-        const la = filtre === "" ? p.rang === rang : `${nomDe(p)} ${p.espece}`.toLowerCase().includes(filtre);
-        b.hidden = !la;
-        if (la) vus += 1;
-        b.setAttribute("aria-pressed", p.id === choisi ? "true" : "false");
       }
-      for (const { r, b } of onglets) {
-        b.setAttribute("aria-pressed", filtre === "" && r === rang ? "true" : "false");
-      }
-      rien.hidden = vus > 0;
-    }
-    if (tete.childElementCount > 0) bloc2.append(tete);
-    bloc2.append(grille, rien);
-    montrer();
-    return bloc2;
+    }, mien.pokemon);
+    return choix3.bloc;
   }
   function faceAFace(d, a) {
     const { doc } = d;
-    const rangee = el2(doc, "div", "wm-marche__face");
-    const gauche = el2(doc, "div", "wm-marche__cote");
-    gauche.append(sprite2(d, a.carte.especeId));
-    const dit = el2(doc, "div", "wm-marche__dit");
-    const faits = el2(doc, "p", "wm-marche__faits wm-marche__faits--types");
-    faits.append(el2(doc, "span", "", faitsDe({
+    const rangee = el3(doc, "div", "wm-marche__face");
+    const gauche = el3(doc, "div", "wm-marche__cote");
+    gauche.append(sprite3(d, a.carte.especeId));
+    const dit = el3(doc, "div", "wm-marche__dit");
+    const faits = el3(doc, "p", "wm-marche__faits wm-marche__faits--types");
+    faits.append(el3(doc, "span", "", faitsDe({
       ...a.carte,
       types: []
     })), ...a.carte.types.map((t) => pastille(doc, t)));
-    dit.append(el2(doc, "p", "wm-marche__nom", nomDe(a.carte)), faits);
-    const par = el2(doc, "p", "wm-marche__faits", "par ");
-    if (a.forumUserId === d.moi) par.append(el2(doc, "b", "wm-marche__qui", "toi"));
+    dit.append(el3(doc, "p", "wm-marche__nom", nomDe(a.carte)), faits);
+    const par = el3(doc, "p", "wm-marche__faits", "par ");
+    if (a.forumUserId === d.moi) par.append(el3(doc, "b", "wm-marche__qui", "toi"));
     else {
-      const lien2 = el2(doc, "a", "wm-marche__qui", a.pseudo);
+      const lien2 = el3(doc, "a", "wm-marche__qui", a.pseudo);
       lien2.href = `/u${a.forumUserId}`;
       par.append(lien2);
     }
     dit.append(par);
     gauche.append(dit);
-    const sorte = el2(doc, "p", `wm-marche__sorte wm-marche__sorte--${a.sorte}`);
+    const sorte = el3(doc, "p", `wm-marche__sorte wm-marche__sorte--${a.sorte}`);
     sorte.append(signe(doc, a.sorte), SORTES[a.sorte].titre);
-    const droite = el2(doc, "div", "wm-marche__cote");
-    if (a.voeuEspeceId !== null) droite.append(sprite2(d, a.voeuEspeceId, true));
+    const droite = el3(doc, "div", "wm-marche__cote");
+    if (a.voeuEspeceId !== null) droite.append(sprite3(d, a.voeuEspeceId, true));
     const { quoi, detail } = contreQuoi(a);
-    const veut = el2(doc, "div", "wm-marche__dit");
-    veut.append(el2(doc, "p", "wm-marche__nom", quoi));
+    const veut = el3(doc, "div", "wm-marche__dit");
+    veut.append(el3(doc, "p", "wm-marche__nom", quoi));
     const sous = a.sorte === "vente" && d.mien !== null && a.forumUserId !== d.moi ? `tu as ${pokedollars(d.mien.pokedollars)}` : detail;
-    if (sous !== "") veut.append(el2(doc, "p", "wm-marche__faits", sous));
+    if (sous !== "") veut.append(el3(doc, "p", "wm-marche__faits", sous));
     droite.append(veut);
     rangee.append(gauche, sorte, droite);
     return rangee;
   }
   function ligneDAnnonce(d, a) {
     const { doc } = d;
-    const li = el2(doc, "li", "wm-marche__ligne");
+    const li = el3(doc, "li", "wm-marche__ligne");
     li.dataset.wmAnnonce = a.id;
     const face = faceAFace(d, a);
     li.append(face);
-    if (a.mot !== "") li.append(el2(doc, "p", "wm-marche__citation", a.mot));
+    if (a.mot !== "") li.append(el3(doc, "p", "wm-marche__citation", a.mot));
     if (d.brouillon === null || d.moi === null) return li;
-    const action = el2(doc, "div", "wm-marche__action");
+    const action = el3(doc, "div", "wm-marche__action");
     face.append(action);
-    const ecrit = el2(doc, "p", "wm-marche__avis", "");
+    const ecrit = el3(doc, "p", "wm-marche__avis", "");
     ecrit.setAttribute("role", "status");
     ecrit.hidden = true;
     li.append(ecrit);
@@ -2941,7 +2975,7 @@ ${MOT_DE_CLOTURE}`;
     if (a.forumUserId === d.moi) {
       if (a.propositions > 0) {
         const n = a.propositions;
-        action.append(el2(doc, "p", "wm-marche__faits", `${n} proposition${n > 1 ? "s" : ""} plus bas`));
+        action.append(el3(doc, "p", "wm-marche__faits", `${n} proposition${n > 1 ? "s" : ""} plus bas`));
       }
       action.append(bouton(doc, "Retirer", () => poser({
         quoi: "retire",
@@ -2983,15 +3017,15 @@ ${MOT_DE_CLOTURE}`;
   }
   function tiroirDEchange(d, a, poser) {
     const { doc, mien } = d;
-    const bloc2 = el2(doc, "div", "wm-marche__tiroir");
+    const bloc2 = el3(doc, "div", "wm-marche__tiroir");
     if (mien === null) {
       bloc2.append(sansCarnet(doc));
       return bloc2;
     }
-    bloc2.append(el2(doc, "p", "wm-marche__question", "Lequel tu donnes ?"));
+    bloc2.append(el3(doc, "p", "wm-marche__question", "Lequel tu donnes ?"));
     let choisi = null;
-    const pied = el2(doc, "div", "wm-marche__pied");
-    const avis = el2(doc, "p", "wm-marche__avis", "");
+    const pied = el3(doc, "div", "wm-marche__pied");
+    const avis = el3(doc, "p", "wm-marche__avis", "");
     avis.setAttribute("role", "status");
     const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       if (choisi === null) return;
@@ -3016,25 +3050,25 @@ ${MOT_DE_CLOTURE}`;
     return bloc2;
   }
   function sansCarnet(doc) {
-    return el2(doc, "p", "wm-marche__mot", "Connecte ton carnet de bord sur ce navigateur pour voir tes Pok\xE9mon ici.");
+    return el3(doc, "p", "wm-marche__mot", "Connecte ton carnet de bord sur ce navigateur pour voir tes Pok\xE9mon ici.");
   }
   function formulaire(d, mien, fermer) {
     const { doc } = d;
-    const f = el2(doc, "div", "wm-marche__formulaire");
+    const f = el3(doc, "div", "wm-marche__formulaire");
     let choisi = null;
     let sorte = "echange";
     let veut = "espece";
-    const avis = el2(doc, "p", "wm-marche__avis", "");
+    const avis = el3(doc, "p", "wm-marche__avis", "");
     avis.setAttribute("role", "status");
     const dire = (quoi, ton) => {
       avis.textContent = quoi;
       avis.dataset.wmTon = ton;
     };
-    const question = (mot5) => el2(doc, "p", "wm-marche__question", mot5);
+    const question = (mot5) => el3(doc, "p", "wm-marche__question", mot5);
     const groupe = (options, lire4, poser) => {
-      const g2 = el2(doc, "div", "wm-marche__options");
+      const g2 = el3(doc, "div", "wm-marche__options");
       const bs = options.map(([v, mot5]) => {
-        const b = el2(doc, "button", "wm-marche__onglet", mot5);
+        const b = el3(doc, "button", "wm-marche__onglet", mot5);
         b.type = "button";
         b.addEventListener("click", () => {
           poser(v);
@@ -3051,47 +3085,47 @@ ${MOT_DE_CLOTURE}`;
       return g2;
     };
     const champ3 = (mot5, entree) => {
-      const l = el2(doc, "label", "wm-marche__etiquette", mot5);
+      const l = el3(doc, "label", "wm-marche__etiquette", mot5);
       entree.classList.add("wm-marche__champ");
       entree.addEventListener("input", () => rafraichir());
       l.append(entree);
       return l;
     };
     const nombre2 = (max, valeur = "") => {
-      const i = el2(doc, "input");
+      const i = el3(doc, "input");
       i.type = "number";
       i.min = "1";
       i.max = String(max);
       i.value = valeur;
       return i;
     };
-    const espece = el2(doc, "input");
+    const espece = el3(doc, "input");
     espece.type = "text";
     espece.setAttribute("list", "wm-marche-especes");
     espece.autocomplete = "off";
-    const especes = el2(doc, "datalist");
+    const especes = el3(doc, "datalist");
     especes.id = "wm-marche-especes";
     for (const nom of d.especes.values()) {
-      const o = el2(doc, "option");
+      const o = el3(doc, "option");
       o.value = nom;
       especes.append(o);
     }
     const niveau = nombre2(100, "1");
-    const type = el2(doc, "select");
+    const type = el3(doc, "select");
     for (const [v, nom] of LES_TYPES) {
-      const o = el2(doc, "option", "", nom);
+      const o = el3(doc, "option", "", nom);
       o.value = v;
       type.append(o);
     }
     const prix = nombre2(PRIX_MAX);
-    const mot4 = el2(doc, "textarea");
+    const mot4 = el3(doc, "textarea");
     mot4.rows = 2;
     mot4.maxLength = MOT_MAX;
-    const blocEspece = el2(doc, "div", "wm-marche__champs");
+    const blocEspece = el3(doc, "div", "wm-marche__champs");
     blocEspece.append(champ3("Quel Pok\xE9mon", espece), champ3("Niveau minimum", niveau), especes);
-    const blocType = el2(doc, "div", "wm-marche__champs");
+    const blocType = el3(doc, "div", "wm-marche__champs");
     blocType.append(champ3("Quel type", type));
-    const blocVoeu = el2(doc, "div", "wm-marche__groupe");
+    const blocVoeu = el3(doc, "div", "wm-marche__groupe");
     blocVoeu.append(question("En \xE9change de"), groupe([
       [
         "espece",
@@ -3106,9 +3140,9 @@ ${MOT_DE_CLOTURE}`;
         "Je regarde tout"
       ]
     ], () => veut, (v) => veut = v), blocEspece, blocType);
-    const blocPrix = el2(doc, "div", "wm-marche__champs");
+    const blocPrix = el3(doc, "div", "wm-marche__champs");
     blocPrix.append(champ3("\xC0 quel prix, en \u20BD", prix));
-    const apercu = el2(doc, "div", "wm-marche__apercu");
+    const apercu = el3(doc, "div", "wm-marche__apercu");
     const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       const g2 = geste();
       if (typeof g2 === "string") return dire(g2, "non");
@@ -3168,8 +3202,8 @@ ${MOT_DE_CLOTURE}`;
       apercu.replaceChildren();
       if (choisi === null) return;
       const vu = especeDite(espece.value, d.especes);
-      apercu.append(el2(doc, "p", "wm-marche__question", "Ce que verront les autres"));
-      const boite = el2(doc, "div", "wm-marche__ligne");
+      apercu.append(el3(doc, "p", "wm-marche__question", "Ce que verront les autres"));
+      const boite = el3(doc, "div", "wm-marche__ligne");
       boite.append(faceAFace({
         ...d,
         mien: null
@@ -3190,7 +3224,7 @@ ${MOT_DE_CLOTURE}`;
         propositions: 0
       }));
       const dit = mot4.value.trim();
-      if (dit !== "") boite.append(el2(doc, "p", "wm-marche__citation", dit));
+      if (dit !== "") boite.append(el3(doc, "p", "wm-marche__citation", dit));
       apercu.append(boite);
     }
     const nouveauChoix = () => choisir(d, mien, (p, erreur) => {
@@ -3199,7 +3233,7 @@ ${MOT_DE_CLOTURE}`;
       if (erreur !== null) dire(erreur, "non");
     });
     let choix3 = nouveauChoix();
-    const pied = el2(doc, "div", "wm-marche__pied");
+    const pied = el3(doc, "div", "wm-marche__pied");
     pied.append(avis, bouton(doc, "Fermer", fermer, "creux"), ok);
     f.append(question("Lequel ?"), choix3, question("Je veux"), groupe([
       "echange",
@@ -3208,7 +3242,7 @@ ${MOT_DE_CLOTURE}`;
     ].map((s) => [
       s,
       SORTES[s].choix
-    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ3("Un mot, si tu veux", mot4), apercu, pied, el2(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
+    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ3("Un mot, si tu veux", mot4), apercu, pied, el3(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
     rafraichir();
     return f;
   }
@@ -3251,12 +3285,12 @@ ${MOT_DE_CLOTURE}`;
         ]
       ]
     ];
-    const tete = el2(doc, "div", "wm-marche__tete");
-    const filtres = el2(doc, "div", "wm-marche__options");
+    const tete = el3(doc, "div", "wm-marche__tete");
+    const filtres = el3(doc, "div", "wm-marche__options");
     const boutons = mots.map(([f, mot4]) => {
-      const b = el2(doc, "button", "wm-marche__onglet", mot4);
+      const b = el3(doc, "button", "wm-marche__onglet", mot4);
       b.type = "button";
-      b.append(el2(doc, "span", "wm-marche__compte", String(annonces.filter(garde2[f]).length)));
+      b.append(el3(doc, "span", "wm-marche__compte", String(annonces.filter(garde2[f]).length)));
       b.addEventListener("click", () => {
         filtre = f;
         montrer();
@@ -3268,7 +3302,7 @@ ${MOT_DE_CLOTURE}`;
       };
     });
     if (annonces.length > 0) tete.append(filtres);
-    const place = el2(doc, "div");
+    const place = el3(doc, "div");
     if (d.brouillon !== null && d.moi !== null) {
       let ouvert = false;
       const proposer = bouton(doc, "Proposer un de mes Pok\xE9mon", () => basculer());
@@ -3283,7 +3317,7 @@ ${MOT_DE_CLOTURE}`;
       proposer.setAttribute("aria-expanded", "false");
       tete.append(proposer);
     }
-    const ul = el2(doc, "ul", "wm-marche__liste");
+    const ul = el3(doc, "ul", "wm-marche__liste");
     const lignes = annonces.map((a) => {
       const li = ligneDAnnonce(d, a);
       ul.append(li);
@@ -3292,7 +3326,7 @@ ${MOT_DE_CLOTURE}`;
         li
       };
     });
-    const vide = el2(doc, "p", "wm-marche__mot", "");
+    const vide = el3(doc, "p", "wm-marche__mot", "");
     function montrer() {
       let vus = 0;
       for (const { a, li } of lignes) {
@@ -3335,7 +3369,7 @@ ${MOT_DE_CLOTURE}`;
   function cacherLaPhrase(doc, marqueur, phrase) {
     const vide = (n) => n !== null && (n.nodeName === "BR" || n.nodeType === 3 && seul(n.textContent ?? "") === "");
     const cacher = (n) => {
-      const cache2 = el2(doc, "span", "wm-troc__cache");
+      const cache2 = el3(doc, "span", "wm-troc__cache");
       n.replaceWith(cache2);
       cache2.append(n);
     };
@@ -3356,10 +3390,10 @@ ${MOT_DE_CLOTURE}`;
     const reste = lu3.slice(0, lu3.length - seul(phrase).length).trim();
     if (reste !== "" && !reste.startsWith("@")) return;
     const avant = texte6.previousSibling;
-    const cache = el2(doc, "span", "wm-troc__cache", texte6.textContent ?? "");
+    const cache = el3(doc, "span", "wm-troc__cache", texte6.textContent ?? "");
     texte6.replaceWith(cache);
     if (avant !== null && avant.nodeType === 1 && (avant.textContent ?? "").startsWith("@")) {
-      const lien2 = el2(doc, "span", "wm-troc__cache");
+      const lien2 = el3(doc, "span", "wm-troc__cache");
       avant.replaceWith(lien2);
       lien2.append(avant);
       sauts(lien2, "previousSibling");
@@ -3367,7 +3401,7 @@ ${MOT_DE_CLOTURE}`;
   }
   function rangeePour(doc, corps, marqueur) {
     if (marqueur === null) {
-      const bout = el2(doc, "div", "wm-trocs");
+      const bout = el3(doc, "div", "wm-trocs");
       corps.append(bout);
       return bout;
     }
@@ -3379,7 +3413,7 @@ ${MOT_DE_CLOTURE}`;
       if (!invisible) break;
       n = n.previousSibling;
     }
-    const rangee = el2(doc, "div", "wm-trocs");
+    const rangee = el3(doc, "div", "wm-trocs");
     marqueur.after(rangee);
     return rangee;
   }
@@ -3388,7 +3422,7 @@ ${MOT_DE_CLOTURE}`;
     const nom = (c) => c.surnom ?? d.especes.get(c.especeId) ?? "Pok\xE9mon";
     const pokemon = (c, titre2) => ({
       titre: titre2,
-      rond: sprite2(d, c.especeId),
+      rond: sprite3(d, c.especeId),
       nom: nom(c),
       sous: faitsDe({
         ...c,
@@ -3398,7 +3432,7 @@ ${MOT_DE_CLOTURE}`;
       })
     });
     const rond = (glyphe, classe = "creux") => {
-      const r = el2(doc, "span", `wm-marche__cadre wm-marche__cadre--${classe}`, glyphe);
+      const r = el3(doc, "span", `wm-marche__cadre wm-marche__cadre--${classe}`, glyphe);
       r.setAttribute("aria-hidden", "true");
       return r;
     };
@@ -3410,7 +3444,7 @@ ${MOT_DE_CLOTURE}`;
     const voulu = (v) => {
       if (v.quoi === "espece") {
         return {
-          rond: sprite2(d, v.especeId, true),
+          rond: sprite3(d, v.especeId, true),
           nom: d.especes.get(v.especeId) ?? "Pok\xE9mon",
           sous: v.niveau > 1 ? `\xE0 partir du niveau ${v.niveau}` : "peu importe le niveau"
         };
@@ -3432,12 +3466,12 @@ ${MOT_DE_CLOTURE}`;
       };
     };
     const poserLeCote = (c) => {
-      const bloc2 = el2(doc, "div", "wm-troc__cote");
-      const dit = el2(doc, "div", "wm-troc__dit");
-      if (c.titre !== void 0) dit.append(el2(doc, "p", "wm-marche__faits", c.titre));
-      dit.append(el2(doc, "p", "wm-marche__nom", c.nom));
+      const bloc2 = el3(doc, "div", "wm-troc__cote");
+      const dit = el3(doc, "div", "wm-troc__dit");
+      if (c.titre !== void 0) dit.append(el3(doc, "p", "wm-marche__faits", c.titre));
+      dit.append(el3(doc, "p", "wm-marche__nom", c.nom));
       if (c.sous !== void 0 && c.sous !== "") {
-        dit.append(el2(doc, "p", "wm-marche__faits", c.sous));
+        dit.append(el3(doc, "p", "wm-marche__faits", c.sous));
       }
       bloc2.append(c.rond, dit);
       return bloc2;
@@ -3499,23 +3533,23 @@ ${MOT_DE_CLOTURE}`;
             pokemon(g2.carte)
           ];
       }
-      const carte2 = el2(doc, "div", `wm-troc wm-troc--${sorte}`);
-      const tete = el2(doc, "div", "wm-troc__tete");
-      tete.append(el2(doc, "p", "wm-troc__titre", titre2));
-      const face = el2(doc, "div", "wm-troc__face");
+      const carte2 = el3(doc, "div", `wm-troc wm-troc--${sorte}`);
+      const tete = el3(doc, "div", "wm-troc__tete");
+      tete.append(el3(doc, "p", "wm-troc__titre", titre2));
+      const face = el3(doc, "div", "wm-troc__face");
       face.append(poserLeCote(cotes[0]));
       if (cotes.length > 1) {
         face.append(signe(doc, sorte, sorte === "don" ? "\u2192" : "\u21C4"), poserLeCote(cotes[1]));
       }
       carte2.append(tete, face);
       if (g2.quoi === "annonce" && g2.mot !== "") {
-        carte2.append(el2(doc, "p", "wm-marche__citation", g2.mot));
+        carte2.append(el3(doc, "p", "wm-marche__citation", g2.mot));
       }
       const vu = d.etat.messages.get(clefDuGeste(id, rang)) ?? null;
       const etat = etatDit(g2, vu?.etat ?? null);
       if (g2.quoi === "propose" && vu?.etat === "attend" && vu.reponseDe !== null && vu.reponseDe === d.moi && d.brouillon !== null) {
-        const pied = el2(doc, "div", "wm-marche__pied");
-        const dit = el2(doc, "p", "wm-marche__avis", "C'est \xE0 toi de r\xE9pondre.");
+        const pied = el3(doc, "div", "wm-marche__pied");
+        const dit = el3(doc, "p", "wm-marche__avis", "C'est \xE0 toi de r\xE9pondre.");
         dit.setAttribute("role", "status");
         const repondre = (reponse) => () => {
           const { dit: mot4 } = ajouterALaReponse(d, {
@@ -3532,10 +3566,10 @@ ${MOT_DE_CLOTURE}`;
         pied.append(dit, bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
         carte2.append(pied);
       } else if (etat.length > 0 && etat.length <= 20) {
-        tete.append(el2(doc, "p", "wm-troc__etat", etat.replace(/\.$/, "")));
+        tete.append(el3(doc, "p", "wm-troc__etat", etat.replace(/\.$/, "")));
       } else if (etat !== "") {
-        const pied = el2(doc, "div", "wm-marche__pied");
-        pied.append(el2(doc, "p", "wm-marche__avis", etat));
+        const pied = el3(doc, "div", "wm-marche__pied");
+        pied.append(el3(doc, "p", "wm-marche__avis", etat));
         carte2.append(pied);
       }
       if (marqueur !== null) cacherLaPhrase(doc, marqueur, phraseDuGeste(g2, nommer(d)));
@@ -3686,7 +3720,7 @@ ${ecrireLaDemande(d)}`;
   // src/adaptateurs/navigateur/module-demandes-de-rp.ts
   var TABLEAU2 = "[data-wm-demandes-rp]";
   var FORMULAIRE = "wm-demandes-rp-formulaire";
-  function el3(doc, tag, classe, texte6) {
+  function el4(doc, tag, classe, texte6) {
     const e = doc.createElement(tag);
     e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
@@ -3702,36 +3736,36 @@ ${ecrireLaDemande(d)}`;
   }
   function carte(d, c, apres) {
     const { doc } = d;
-    const li = el3(doc, "li", "wm-demandes-rp__carte");
+    const li = el4(doc, "li", "wm-demandes-rp__carte");
     li.dataset.wmDemande = String(c.messageId);
     if (c.trouve) li.classList.add("wm-demandes-rp__carte--trouvee");
     if (d.moi !== null && d.moi === c.forumUserId) {
       li.classList.add("wm-demandes-rp__carte--mienne");
     }
-    const qui = el3(doc, "div", "wm-demandes-rp__qui");
+    const qui = el4(doc, "div", "wm-demandes-rp__qui");
     if (c.avatar !== null) {
-      const img = el3(doc, "img", "wm-demandes-rp__avatar");
+      const img = el4(doc, "img", "wm-demandes-rp__avatar");
       img.src = c.avatar;
       img.alt = "";
       img.loading = "lazy";
       qui.append(img);
     } else {
-      qui.append(el3(doc, "span", `wm-demandes-rp__avatar wm-demandes-rp__avatar--initiales wm-demandes-rp__avatar--${teinte(c.pseudo)}`, initiales(c.pseudo)));
+      qui.append(el4(doc, "span", `wm-demandes-rp__avatar wm-demandes-rp__avatar--initiales wm-demandes-rp__avatar--${teinte(c.pseudo)}`, initiales(c.pseudo)));
     }
-    const mots = el3(doc, "div", "wm-demandes-rp__qui-mots");
-    const nom = el3(doc, "a", "wm-demandes-rp__nom", c.pseudo);
+    const mots = el4(doc, "div", "wm-demandes-rp__qui-mots");
+    const nom = el4(doc, "a", "wm-demandes-rp__nom", c.pseudo);
     nom.href = `/u${c.forumUserId}`;
-    mots.append(nom, el3(doc, "span", "wm-demandes-rp__depuis", depuisQuand(c.deposeLe, d.maintenant)));
-    qui.append(mots, el3(doc, "span", `wm-demandes-rp__type wm-demandes-rp__type--${c.type}`, NOM_DU_TYPE[c.type]));
+    mots.append(nom, el4(doc, "span", "wm-demandes-rp__depuis", depuisQuand(c.deposeLe, d.maintenant)));
+    qui.append(mots, el4(doc, "span", `wm-demandes-rp__type wm-demandes-rp__type--${c.type}`, NOM_DU_TYPE[c.type]));
     li.append(qui);
     if (c.quoi === "partenaire") {
       if (c.contexte && c.idee !== "") {
-        li.append(el3(doc, "p", "wm-demandes-rp__mot", "Son id\xE9e de contexte"));
-        const idee = el3(doc, "p", "wm-demandes-rp__idee", c.idee);
+        li.append(el4(doc, "p", "wm-demandes-rp__mot", "Son id\xE9e de contexte"));
+        const idee = el4(doc, "p", "wm-demandes-rp__idee", c.idee);
         li.append(idee);
         if (c.idee.length > 260) {
           idee.classList.add("wm-demandes-rp__idee--repliee");
-          const plus = el3(doc, "button", "wm-demandes-rp__plus", "Lire la suite");
+          const plus = el4(doc, "button", "wm-demandes-rp__plus", "Lire la suite");
           plus.type = "button";
           plus.addEventListener("click", () => {
             const repliee = idee.classList.toggle("wm-demandes-rp__idee--repliee");
@@ -3740,24 +3774,24 @@ ${ecrireLaDemande(d)}`;
           li.append(plus);
         }
       } else {
-        li.append(el3(doc, "p", "wm-demandes-rp__sans", "Pas d'id\xE9e de contexte : \xE0 inventer ensemble."));
+        li.append(el4(doc, "p", "wm-demandes-rp__sans", "Pas d'id\xE9e de contexte : \xE0 inventer ensemble."));
       }
     } else if (c.rpSujetId !== null) {
-      const rp = el3(doc, "a", "wm-demandes-rp__rp");
+      const rp = el4(doc, "a", "wm-demandes-rp__rp");
       rp.href = adresseDuSujet(c.rpSujetId);
-      rp.append(el3(doc, "b", "wm-demandes-rp__rp-titre", c.rpTitre || `Sujet t${c.rpSujetId}`));
-      if (c.rpLieu !== "") rp.append(el3(doc, "span", "wm-demandes-rp__rp-lieu", c.rpLieu));
+      rp.append(el4(doc, "b", "wm-demandes-rp__rp-titre", c.rpTitre || `Sujet t${c.rpSujetId}`));
+      if (c.rpLieu !== "") rp.append(el4(doc, "span", "wm-demandes-rp__rp-lieu", c.rpLieu));
       li.append(rp);
     }
-    const pied = el3(doc, "div", "wm-demandes-rp__pied");
-    const dit = el3(doc, "p", "wm-demandes-rp__dit");
+    const pied = el4(doc, "div", "wm-demandes-rp__pied");
+    const dit = el4(doc, "p", "wm-demandes-rp__dit");
     dit.setAttribute("aria-live", "polite");
     const gestes = gestesPossibles(c, d.moi);
     if (c.trouve) {
-      pied.append(el3(doc, "span", "wm-demandes-rp__trouve", "\u2713 A trouv\xE9 un partenaire"));
+      pied.append(el4(doc, "span", "wm-demandes-rp__trouve", "\u2713 A trouv\xE9 un partenaire"));
     } else if (gestes.length > 0) {
       for (const g2 of gestes) {
-        const b = el3(doc, "button", "wm-demandes-rp__bouton", g2 === "trouve" ? "J'ai trouv\xE9" : "Retirer");
+        const b = el4(doc, "button", "wm-demandes-rp__bouton", g2 === "trouve" ? "J'ai trouv\xE9" : "Retirer");
         b.type = "button";
         b.dataset.wmGeste = g2;
         b.addEventListener("click", () => {
@@ -3778,11 +3812,11 @@ ${ecrireLaDemande(d)}`;
         pied.append(b);
       }
     } else if (c.quoi === "partenaire") {
-      const r = el3(doc, "a", "wm-demandes-rp__lien", "Lui r\xE9pondre \u2192");
+      const r = el4(doc, "a", "wm-demandes-rp__lien", "Lui r\xE9pondre \u2192");
       r.href = `/post?p=${c.messageId}&mode=quote`;
       pied.append(r);
     } else if (c.rpSujetId !== null) {
-      const r = el3(doc, "a", "wm-demandes-rp__lien", "Rejoindre ce RP \u2192");
+      const r = el4(doc, "a", "wm-demandes-rp__lien", "Rejoindre ce RP \u2192");
       r.href = adresseDuSujet(c.rpSujetId);
       pied.append(r);
     }
@@ -3794,24 +3828,24 @@ ${ecrireLaDemande(d)}`;
     if (ou === null) return false;
     ou.replaceChildren();
     if (d.cartes === null) {
-      ou.append(el3(d.doc, "p", "wm-demandes-rp__vide", "Le tableau ne se charge pas pour le moment. Recharge la page dans un instant."));
+      ou.append(el4(d.doc, "p", "wm-demandes-rp__vide", "Le tableau ne se charge pas pour le moment. Recharge la page dans un instant."));
       return true;
     }
     const cartes = [
       ...d.cartes
     ];
     let filtre = "tout";
-    const barre = el3(d.doc, "div", "wm-demandes-rp__barre");
-    const filtres = el3(d.doc, "div", "wm-demandes-rp__filtres");
+    const barre = el4(d.doc, "div", "wm-demandes-rp__barre");
+    const filtres = el4(d.doc, "div", "wm-demandes-rp__filtres");
     filtres.setAttribute("role", "group");
     filtres.setAttribute("aria-label", "Filtrer par type de RP");
     barre.append(filtres);
     if (d.formulaire) {
-      const deposer = el3(d.doc, "a", "wm-demandes-rp__deposer", "\uFF0B D\xE9poser ma demande");
+      const deposer = el4(d.doc, "a", "wm-demandes-rp__deposer", "\uFF0B D\xE9poser ma demande");
       deposer.href = `#${FORMULAIRE}`;
       barre.append(deposer);
     }
-    const corps = el3(d.doc, "div", "wm-demandes-rp__corps");
+    const corps = el4(d.doc, "div", "wm-demandes-rp__corps");
     ou.append(barre, corps);
     const peindre = () => {
       const n = compter2(cartes);
@@ -3820,11 +3854,11 @@ ${ecrireLaDemande(d)}`;
         "tout",
         ...TYPES_DE_RP
       ]) {
-        const b = el3(d.doc, "button", "wm-demandes-rp__filtre");
+        const b = el4(d.doc, "button", "wm-demandes-rp__filtre");
         b.type = "button";
         b.dataset.wmFiltre = f;
         b.setAttribute("aria-pressed", String(f === filtre));
-        b.append(f === "tout" ? "Tout" : NOM_DU_TYPE[f], el3(d.doc, "span", "wm-demandes-rp__compte", String(n[f])));
+        b.append(f === "tout" ? "Tout" : NOM_DU_TYPE[f], el4(d.doc, "span", "wm-demandes-rp__compte", String(n[f])));
         b.addEventListener("click", () => {
           filtre = f;
           peindre();
@@ -3847,13 +3881,13 @@ ${ecrireLaDemande(d)}`;
           "Aucun RP libre \xE0 rejoindre pour l'instant."
         ]
       ]) {
-        const partie = el3(d.doc, "section", "wm-demandes-rp__partie");
-        const h = el3(d.doc, "h3", "wm-demandes-rp__titre", titre2);
-        h.append(el3(d.doc, "span", "wm-demandes-rp__combien", `${liste3.length} ${mot4}${liste3.length > 1 ? "s" : ""}`));
+        const partie = el4(d.doc, "section", "wm-demandes-rp__partie");
+        const h = el4(d.doc, "h3", "wm-demandes-rp__titre", titre2);
+        h.append(el4(d.doc, "span", "wm-demandes-rp__combien", `${liste3.length} ${mot4}${liste3.length > 1 ? "s" : ""}`));
         partie.append(h);
-        if (liste3.length === 0) partie.append(el3(d.doc, "p", "wm-demandes-rp__vide", vide));
+        if (liste3.length === 0) partie.append(el4(d.doc, "p", "wm-demandes-rp__vide", vide));
         else {
-          const ul = el3(d.doc, "ul", "wm-demandes-rp__grille");
+          const ul = el4(d.doc, "ul", "wm-demandes-rp__grille");
           for (const c of liste3) ul.append(carte(d, c, apres));
           partie.append(ul);
         }
@@ -3874,18 +3908,18 @@ ${ecrireLaDemande(d)}`;
     return true;
   }
   function choix2(doc, nom, options, defaut) {
-    const bloc2 = el3(doc, "div", "wm-demandes-rp__choix");
+    const bloc2 = el4(doc, "div", "wm-demandes-rp__choix");
     bloc2.setAttribute("role", "radiogroup");
     const ecouteurs = [];
     for (const [valeur, texte6] of options) {
-      const label = el3(doc, "label", "wm-demandes-rp__option");
-      const input = el3(doc, "input", "wm-demandes-rp__radio");
+      const label = el4(doc, "label", "wm-demandes-rp__option");
+      const input = el4(doc, "input", "wm-demandes-rp__radio");
       input.type = "radio";
       input.name = nom;
       input.value = valeur;
       input.checked = valeur === defaut;
       input.addEventListener("change", () => ecouteurs.forEach((f) => f()));
-      label.append(input, el3(doc, "span", "wm-demandes-rp__option-mot", texte6));
+      label.append(input, el4(doc, "span", "wm-demandes-rp__option-mot", texte6));
       bloc2.append(label);
     }
     return {
@@ -3895,9 +3929,9 @@ ${ecrireLaDemande(d)}`;
     };
   }
   function champ(doc, titre2, dedans, aide) {
-    const c = el3(doc, "div", "wm-demandes-rp__champ");
-    c.append(el3(doc, "p", "wm-demandes-rp__etiquette", titre2), dedans);
-    if (aide !== void 0) c.append(el3(doc, "p", "wm-demandes-rp__aide", aide));
+    const c = el4(doc, "div", "wm-demandes-rp__champ");
+    c.append(el4(doc, "p", "wm-demandes-rp__etiquette", titre2), dedans);
+    if (aide !== void 0) c.append(el4(doc, "p", "wm-demandes-rp__aide", aide));
     return c;
   }
   function poserLeFormulaireDeDemande(d) {
@@ -3906,12 +3940,12 @@ ${ecrireLaDemande(d)}`;
     const editeur = doc.querySelector("#text_editor_textarea");
     const form = editeur?.closest("form") ?? null;
     if (form === null) return false;
-    const bloc2 = el3(doc, "div", "wm-demandes-rp__formulaire");
+    const bloc2 = el4(doc, "div", "wm-demandes-rp__formulaire");
     bloc2.id = FORMULAIRE;
-    const onglets = el3(doc, "div", "wm-demandes-rp__onglets");
+    const onglets = el4(doc, "div", "wm-demandes-rp__onglets");
     onglets.setAttribute("role", "tablist");
-    const ongletP = el3(doc, "button", "wm-demandes-rp__onglet", "Je cherche un partenaire");
-    const ongletL = el3(doc, "button", "wm-demandes-rp__onglet", "Je propose un RP libre");
+    const ongletP = el4(doc, "button", "wm-demandes-rp__onglet", "Je cherche un partenaire");
+    const ongletL = el4(doc, "button", "wm-demandes-rp__onglet", "Je propose un RP libre");
     for (const o of [
       ongletP,
       ongletL
@@ -3924,7 +3958,7 @@ ${ecrireLaDemande(d)}`;
       t,
       NOM_DU_TYPE[t]
     ]);
-    const panP = el3(doc, "div", "wm-demandes-rp__panneau");
+    const panP = el4(doc, "div", "wm-demandes-rp__panneau");
     const typeP = choix2(doc, "wm-rp-type", types, "capture");
     const ctx = choix2(doc, "wm-rp-contexte", [
       [
@@ -3936,7 +3970,7 @@ ${ecrireLaDemande(d)}`;
         "Non, on l'invente ensemble"
       ]
     ], "non");
-    const idee = el3(doc, "textarea", "wm-demandes-rp__zone");
+    const idee = el4(doc, "textarea", "wm-demandes-rp__zone");
     idee.maxLength = IDEE_MAX;
     idee.rows = 6;
     idee.placeholder = "Raconte ton id\xE9e : le lieu, ce qui se passe, ce que ton personnage cherche\u2026";
@@ -3945,16 +3979,16 @@ ${ecrireLaDemande(d)}`;
     ctx.surChange(montrerIdee);
     montrerIdee();
     panP.append(champ(doc, "Quel RP ?", typeP.bloc), champ(doc, "As-tu une id\xE9e de contexte ?", ctx.bloc), champIdee);
-    const panL = el3(doc, "div", "wm-demandes-rp__panneau");
-    const adresse2 = el3(doc, "input", "wm-demandes-rp__ligne");
+    const panL = el4(doc, "div", "wm-demandes-rp__panneau");
+    const adresse2 = el4(doc, "input", "wm-demandes-rp__ligne");
     adresse2.type = "url";
     adresse2.placeholder = "https://mysteryinrhode.forumactif.com/t1050-\u2026";
     const typeL = choix2(doc, "wm-rp-type-libre", types, "normal");
     panL.append(champ(doc, "L'adresse de ton sujet", adresse2, "Il quitte le tableau d\xE8s que quelqu'un y r\xE9pond, ou quand il est cl\xF4tur\xE9."), champ(doc, "Quel RP ?", typeL.bloc));
-    const pied = el3(doc, "div", "wm-demandes-rp__ligne-pied");
-    const dit = el3(doc, "p", "wm-demandes-rp__aide", "Ta demande s'\xE9crit dans le message. Tu relis, tu envoies, et elle arrive au tableau au prochain passage.");
+    const pied = el4(doc, "div", "wm-demandes-rp__ligne-pied");
+    const dit = el4(doc, "p", "wm-demandes-rp__aide", "Ta demande s'\xE9crit dans le message. Tu relis, tu envoies, et elle arrive au tableau au prochain passage.");
     dit.setAttribute("aria-live", "polite");
-    const ecrire = el3(doc, "button", "wm-demandes-rp__ecrire", "\xC9crire ma demande");
+    const ecrire = el4(doc, "button", "wm-demandes-rp__ecrire", "\xC9crire ma demande");
     ecrire.type = "button";
     pied.append(dit, ecrire);
     let libre = false;
@@ -4155,17 +4189,17 @@ ${demande}`;
   // src/adaptateurs/navigateur/module-miracle.ts
   var GUICHET = "[data-wm-miracle]";
   var CORPS2 = ".postbody .content";
-  function el4(doc, nom, classe = "", texte6) {
+  function el5(doc, nom, classe = "", texte6) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
-  function sprite3(d, especeId) {
-    const cadre3 = el4(d.doc, "span", "wm-marche__cadre");
+  function sprite4(d, especeId) {
+    const cadre3 = el5(d.doc, "span", "wm-marche__cadre");
     const adresse2 = d.spriteDe(especeId);
     if (adresse2 !== null) {
-      const img = el4(d.doc, "img", "wm-marche__sprite");
+      const img = el5(d.doc, "img", "wm-marche__sprite");
       img.src = adresse2;
       img.alt = "";
       img.loading = "lazy";
@@ -4181,24 +4215,21 @@ ${demande}`;
     doc.querySelector("#text_editor_textarea")?.focus?.();
   }
   function mot2(doc, texte6) {
-    return el4(doc, "p", "wm-marche__mot", texte6);
+    return el5(doc, "p", "wm-marche__mot", texte6);
   }
   function choisir2(d, mien, b) {
     const { doc } = d;
-    const bloc2 = el4(doc, "div", "wm-marche__choix");
-    const grille = el4(doc, "div", "wm-marche__grille");
-    const dit = el4(doc, "p", "wm-marche__avis", "");
+    const dit = el5(doc, "p", "wm-marche__avis", "");
     dit.setAttribute("role", "status");
-    const aller = el4(doc, "button", "wm-marche__bouton wm-marche__bouton--plein", "Aller \xE0 ma r\xE9ponse");
+    const aller = el5(doc, "button", "wm-marche__bouton wm-marche__bouton--plein", "Aller \xE0 ma r\xE9ponse");
     aller.type = "button";
     aller.hidden = true;
     aller.addEventListener("click", () => amenerALaReponse2(doc));
-    const cartes = mien.pokemon.map((p) => {
-      const c = el4(doc, "button", "wm-marche__carte");
-      c.type = "button";
-      if (p.empeche !== null) c.setAttribute("aria-disabled", "true");
-      c.append(sprite3(d, p.especeId), el4(doc, "b", "wm-marche__carte-nom", nomDe(p)), el4(doc, "span", "wm-marche__carte-dit", p.empeche === null ? `niv. ${p.niveau} \xB7 ${p.rang}` : pourquoiPas2(p.empeche)));
-      c.addEventListener("click", () => {
+    const choix3 = choixDePokemon({
+      doc,
+      spriteDe: d.spriteDe,
+      dit: (p) => p.empeche === null ? `niv. ${p.niveau} \xB7 ${p.rang}` : pourquoiPas2(p.empeche),
+      surClic: (p) => {
         if (p.empeche !== null) {
           dit.textContent = erreurPour2(p);
           aller.hidden = true;
@@ -4208,25 +4239,17 @@ ${demande}`;
         dit.textContent = `${nomDe(p)} partira quand tu enverras ta r\xE9ponse.`;
         aller.hidden = false;
         montrer();
-      });
-      grille.append(c);
-      return {
-        p,
-        c
-      };
-    });
-    function montrer() {
-      const choisi = pokemonDeLaReponse(b.lire());
-      for (const { p, c } of cartes) {
-        c.setAttribute("aria-pressed", p.id === choisi ? "true" : "false");
       }
+    }, mien.pokemon);
+    function montrer() {
+      choix3.marquer(pokemonDeLaReponse(b.lire()));
     }
     b.surChangement(montrer);
     montrer();
-    const pied = el4(doc, "div", "wm-marche__pied");
+    const pied = el5(doc, "div", "wm-marche__pied");
     pied.append(dit, aller);
-    bloc2.append(grille, pied);
-    return bloc2;
+    choix3.bloc.append(pied);
+    return choix3.bloc;
   }
   var carteDe = (p) => ({
     especeId: p.especeId,
@@ -4240,7 +4263,7 @@ ${demande}`;
     if (cible2 === null) return false;
     cible2.replaceChildren();
     cible2.classList.add("wm-marche", "wm-miracle");
-    const titre2 = el4(doc, "p", "wm-miracle__titre", "Choisis le Pok\xE9mon \xE0 envoyer");
+    const titre2 = el5(doc, "p", "wm-miracle__titre", "Choisis le Pok\xE9mon \xE0 envoyer");
     cible2.append(titre2);
     if (d.brouillon === null || d.moi === null) {
       cible2.append(mot2(doc, "Connecte-toi pour envoyer un de tes Pok\xE9mon \xE0 l'\xE9change miracle."));
@@ -4251,7 +4274,7 @@ ${demande}`;
       return true;
     }
     if (d.mien.prochain !== null) {
-      const quand = el4(doc, "p", "wm-miracle__attente", `Ton prochain \xE9change miracle sera possible ${jourDit(d.mien.prochain)}.`);
+      const quand = el5(doc, "p", "wm-miracle__attente", `Ton prochain \xE9change miracle sera possible ${jourDit(d.mien.prochain)}.`);
       quand.setAttribute("role", "status");
       cible2.append(quand);
       return true;
@@ -4287,7 +4310,7 @@ ${demande}`;
     const vide = (x) => x.nodeName === "BR" || x.nodeType === 3 && seul2(x.textContent ?? "") === "";
     while (n !== null && vide(n)) {
       const avant2 = n.previousSibling;
-      const cache2 = el4(doc, "span", "wm-troc__cache");
+      const cache2 = el5(doc, "span", "wm-troc__cache");
       n.replaceWith(cache2);
       cache2.append(n);
       n = avant2;
@@ -4297,7 +4320,7 @@ ${demande}`;
     const ou = brut.lastIndexOf(phraseDeLaDemande(nom));
     if (ou < 0 || seul2(brut.slice(ou + phraseDeLaDemande(nom).length)) !== "") return;
     const avant = brut.slice(0, ou);
-    const cache = el4(doc, "span", "wm-troc__cache", brut.slice(ou));
+    const cache = el5(doc, "span", "wm-troc__cache", brut.slice(ou));
     n.replaceWith(...seul2(avant) === "" ? [] : [
       doc.createTextNode(avant)
     ], cache);
@@ -4310,23 +4333,23 @@ ${demande}`;
       const c = demande.carte;
       const espece = d.especes.get(c.especeId) ?? "Pok\xE9mon";
       const nom = c.surnom ?? espece;
-      const carte2 = el4(doc, "div", "wm-troc wm-troc--miracle");
-      const tete = el4(doc, "div", "wm-troc__tete");
-      tete.append(el4(doc, "p", "wm-troc__titre", "\xC0 l'\xE9change miracle"));
-      const face = el4(doc, "div", "wm-troc__face");
+      const carte2 = el5(doc, "div", "wm-troc wm-troc--miracle");
+      const tete = el5(doc, "div", "wm-troc__tete");
+      tete.append(el5(doc, "p", "wm-troc__titre", "\xC0 l'\xE9change miracle"));
+      const face = el5(doc, "div", "wm-troc__face");
       const cote = (rond, titre2, sous) => {
-        const bloc2 = el4(doc, "div", "wm-troc__cote");
-        const dit = el4(doc, "div", "wm-troc__dit");
-        dit.append(el4(doc, "p", "wm-marche__nom", titre2));
-        if (sous !== "") dit.append(el4(doc, "p", "wm-marche__faits", sous));
+        const bloc2 = el5(doc, "div", "wm-troc__cote");
+        const dit = el5(doc, "div", "wm-troc__dit");
+        dit.append(el5(doc, "p", "wm-marche__nom", titre2));
+        if (sous !== "") dit.append(el5(doc, "p", "wm-marche__faits", sous));
         bloc2.append(rond, dit);
         return bloc2;
       };
-      const signe2 = el4(doc, "span", "wm-marche__signe", "\u2192");
+      const signe2 = el5(doc, "span", "wm-marche__signe", "\u2192");
       signe2.setAttribute("aria-hidden", "true");
-      const mystere = el4(doc, "span", "wm-marche__cadre wm-marche__cadre--creux", "?");
+      const mystere = el5(doc, "span", "wm-marche__cadre wm-marche__cadre--creux", "?");
       mystere.setAttribute("aria-hidden", "true");
-      face.append(cote(sprite3(d, c.especeId), nom, faitsDe({
+      face.append(cote(sprite4(d, c.especeId), nom, faitsDe({
         ...c,
         espece,
         types: [],
@@ -4334,7 +4357,7 @@ ${demande}`;
       })), signe2, cote(mystere, "Un Pok\xE9mon au hasard", "de ton palier"));
       carte2.append(tete, face);
       cacherLaPhrase2(doc, marqueur, c.surnom ?? espece);
-      const rangee = el4(doc, "div", "wm-trocs");
+      const rangee = el5(doc, "div", "wm-trocs");
       rangee.append(carte2);
       marqueur.after(rangee);
       posees += 1;
@@ -4647,7 +4670,7 @@ ${demande}`;
   // src/adaptateurs/navigateur/module-depot.ts
   var CORPS3 = ".postbody .content";
   var LIGNE = /^\s*—\s*(.+?)\s*$/;
-  function el5(doc, nom, classe, texte6) {
+  function el6(doc, nom, classe, texte6) {
     const e = doc.createElement(nom);
     e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
@@ -4666,7 +4689,7 @@ ${demande}`;
     };
   }
   function ligneDuDepot(doc, d, { nomDEspece, spriteDe: spriteDe2 }) {
-    const li = el5(doc, "li", "wm-depot__un");
+    const li = el6(doc, "li", "wm-depot__un");
     const adresse2 = d.especeId === null ? null : spriteDe2(d.especeId);
     const { nom, espece } = nomEtEspece(d, nomDEspece);
     if (adresse2 !== null) {
@@ -4679,19 +4702,19 @@ ${demande}`;
       img.height = 36;
       li.append(img);
     }
-    li.append(el5(doc, "b", "wm-depot__nom", nom));
+    li.append(el6(doc, "b", "wm-depot__nom", nom));
     if (d.niveau !== null) {
-      li.append(el5(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
+      li.append(el6(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
     }
     if (d.sexe === "m" || d.sexe === "f") {
-      const s = el5(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
+      const s = el6(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
       s.setAttribute("data-wm-sexe", d.sexe);
       s.setAttribute("role", "img");
       s.setAttribute("aria-label", d.sexe === "f" ? "Femelle" : "M\xE2le");
       li.append(s);
     }
     if (espece !== null) {
-      li.append(el5(doc, "span", "wm-depot__apres", espece));
+      li.append(el6(doc, "span", "wm-depot__apres", espece));
     }
     return li;
   }
@@ -4749,9 +4772,9 @@ ${demande}`;
       if (corps.querySelector(".wm-depot") !== null) continue;
       const lu3 = quoi.lire(marqueurs.map((m) => m.textContent ?? "").join("\n"));
       if (lu3 === null || lu3.depots.length === 0) continue;
-      const encart = el5(doc, "div", "wm-depot");
-      encart.append(el5(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
-      const liste3 = el5(doc, "ul", "wm-depot__liste");
+      const encart = el6(doc, "div", "wm-depot");
+      encart.append(el6(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
+      const liste3 = el6(doc, "ul", "wm-depot__liste");
       for (const d of lu3.depots) {
         liste3.append(ligneDuDepot(doc, d, {
           nomDEspece,
@@ -6221,7 +6244,7 @@ ${demande}`;
       }
     };
   }
-  function el6(doc, balise2, classe = "", texte6 = "") {
+  function el7(doc, balise2, classe = "", texte6 = "") {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== "") e.textContent = texte6;
@@ -6236,20 +6259,20 @@ ${demande}`;
     return svg2;
   }
   function petitBouton(doc, texte6, clic, classe) {
-    const b = el6(doc, "button", classe, texte6);
+    const b = el7(doc, "button", classe, texte6);
     b.type = "button";
     b.addEventListener("click", clic);
     return b;
   }
   function menu(doc, zone, intitule, dessin, valeurs, balises, suffixePx = false) {
-    const boite = el6(doc, "span", "wmf-form__outil");
+    const boite = el7(doc, "span", "wmf-form__outil");
     boite.appendChild(icone(doc, dessin));
-    const m = el6(doc, "select", "wmf-form__outil-menu");
+    const m = el7(doc, "select", "wmf-form__outil-menu");
     m.title = intitule;
     m.setAttribute("aria-label", intitule);
-    m.appendChild(el6(doc, "option", "", intitule));
+    m.appendChild(el7(doc, "option", "", intitule));
     for (const v of valeurs) {
-      const o = el6(doc, "option", "", suffixePx ? `${v} px` : v);
+      const o = el7(doc, "option", "", suffixePx ? `${v} px` : v);
       o.value = v;
       m.appendChild(o);
     }
@@ -6271,8 +6294,8 @@ ${demande}`;
       return;
     }
     zone.garderLaSelection();
-    const boite = el6(doc, "div", "wmf-form__lien");
-    const champ3 = el6(doc, "input", "inputbox");
+    const boite = el7(doc, "div", "wmf-form__lien");
+    const champ3 = el7(doc, "input", "inputbox");
     champ3.type = "url";
     champ3.placeholder = "https://\u2026";
     const pourLImage = b.demande === "image";
@@ -6306,18 +6329,18 @@ ${demande}`;
     champ3.focus();
   }
   function poserLaBarreDeBalises(doc, zone) {
-    const barre = el6(doc, "div", "wmf-form__balises");
+    const barre = el7(doc, "div", "wmf-form__balises");
     barre.setAttribute("role", "group");
     barre.setAttribute("aria-label", "Mettre en forme le texte");
     const separateur = () => {
-      const trait = el6(doc, "span", "wmf-form__balises-trait");
+      const trait = el7(doc, "span", "wmf-form__balises-trait");
       trait.setAttribute("aria-hidden", "true");
       barre.appendChild(trait);
     };
     for (const b of BALISES) {
       if (b.groupe === true) separateur();
       const nom = b.titre ?? b.mot;
-      const bouton3 = el6(doc, "button", "wmf-form__balise");
+      const bouton3 = el7(doc, "button", "wmf-form__balise");
       bouton3.type = "button";
       bouton3.title = nom;
       bouton3.setAttribute("aria-label", nom);
@@ -6343,7 +6366,7 @@ ${demande}`;
       `<span style="font-family:${v}">`,
       "</span>"
     ]));
-    const couleur = el6(doc, "input", "wmf-form__couleur");
+    const couleur = el7(doc, "input", "wmf-form__couleur");
     couleur.type = "color";
     couleur.value = "#275e7a";
     couleur.title = "Couleur";
@@ -6355,7 +6378,7 @@ ${demande}`;
     });
     barre.appendChild(couleur);
     separateur();
-    const propre = el6(doc, "button", "wmf-form__balise");
+    const propre = el7(doc, "button", "wmf-form__balise");
     propre.type = "button";
     propre.title = "Supprimer le formatage du texte";
     propre.setAttribute("aria-label", "Supprimer le formatage du texte");
@@ -6382,7 +6405,7 @@ ${demande}`;
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
-  function el7(doc, balise2, classe, texte6) {
+  function el8(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
@@ -6406,7 +6429,7 @@ ${demande}`;
     return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
   }
   function boutonPlat(doc, texte6, quoi) {
-    const b = el7(doc, "button", "wmp-form__bouton", texte6);
+    const b = el8(doc, "button", "wmp-form__bouton", texte6);
     b.type = "button";
     b.addEventListener("click", quoi);
     return b;
@@ -6453,14 +6476,14 @@ ${demande}`;
     return svg2;
   }
   function boutonAjouter(doc, texte6, quoi) {
-    const b = el7(doc, "button", "wmp-form__ajouter");
+    const b = el8(doc, "button", "wmp-form__ajouter");
     b.type = "button";
     b.append(plusDessine(doc), doc.createTextNode(texte6));
     b.addEventListener("click", quoi);
     return b;
   }
   function boutonCroix(doc, titre2, quoi) {
-    const b = el7(doc, "button", "wmp-form__croix");
+    const b = el8(doc, "button", "wmp-form__croix");
     b.type = "button";
     b.title = titre2;
     b.setAttribute("aria-label", titre2);
@@ -6469,12 +6492,12 @@ ${demande}`;
     return b;
   }
   function poserLaConfirmation(doc) {
-    const boite = el7(doc, "dialog", "wmp-form__confirme");
-    const texte6 = el7(doc, "p", "wmp-form__confirme-dit");
-    const rangee = el7(doc, "div", "wmp-form__confirme-boutons");
-    const non = el7(doc, "button", "wmp-form__bouton", "Annuler");
+    const boite = el8(doc, "dialog", "wmp-form__confirme");
+    const texte6 = el8(doc, "p", "wmp-form__confirme-dit");
+    const rangee = el8(doc, "div", "wmp-form__confirme-boutons");
+    const non = el8(doc, "button", "wmp-form__bouton", "Annuler");
     non.type = "button";
-    const oui = el7(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
+    const oui = el8(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
     oui.type = "button";
     oui.textContent = "Supprimer";
     rangee.append(non, oui);
@@ -6521,11 +6544,11 @@ ${demande}`;
     };
     let dernier = "";
     let arrete = false;
-    const cadre3 = el7(doc, "div", "wmp-form");
+    const cadre3 = el8(doc, "div", "wmp-form");
     cadre3.id = ID2;
-    const dit = el7(doc, "p", "wmp-form__dit");
+    const dit = el8(doc, "p", "wmp-form__dit");
     dit.setAttribute("role", "status");
-    const leBloc = el7(doc, "div", "wmp-form__bloc");
+    const leBloc = el8(doc, "div", "wmp-form__bloc");
     const rendre = () => brouillon.lire();
     const ecrire = () => {
       if (arrete) return;
@@ -6795,17 +6818,17 @@ ${demande}`;
       ecrire();
     };
     const groupeDeChoix = (nom, choix4) => {
-      const g2 = el7(doc, "div", "wmp-form__choix");
+      const g2 = el8(doc, "div", "wmp-form__choix");
       g2.setAttribute("role", "group");
       g2.setAttribute("aria-label", nom);
       for (const [mot4, choisi, quoi] of choix4) g2.append(boutonChoix(doc, mot4, choisi, quoi));
       return g2;
     };
     const poserLEntete = (bloc2, ...reglages) => {
-      const entete = el7(doc, "div", "wmp-form__entete");
+      const entete = el8(doc, "div", "wmp-form__entete");
       const bandeau = bloc2.querySelector(".wmp__bandeau");
       if (bandeau !== null) entete.append(bandeau);
-      const outils = el7(doc, "div", "wmp-form__outils");
+      const outils = el8(doc, "div", "wmp-form__outils");
       outils.append(...reglages);
       entete.append(outils);
       bloc2.prepend(entete);
@@ -6877,9 +6900,9 @@ ${demande}`;
       })));
       equiper();
     }
-    const tete = el7(doc, "div", "wmp-form__tete");
-    tete.appendChild(el7(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
-    const choix3 = el7(doc, "div", "wmp-form__onglets");
+    const tete = el8(doc, "div", "wmp-form__tete");
+    tete.appendChild(el8(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
+    const choix3 = el8(doc, "div", "wmp-form__onglets");
     choix3.setAttribute("role", "group");
     choix3.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
     for (const [m, mot4] of [
@@ -6892,7 +6915,7 @@ ${demande}`;
         "Pr\xE9-lien de groupe"
       ]
     ]) {
-      const b = el7(doc, "button", "wmp-form__onglet", mot4);
+      const b = el8(doc, "button", "wmp-form__onglet", mot4);
       b.type = "button";
       b.dataset.wmpModele = m;
       b.addEventListener("click", () => choisirLeModele(m));
@@ -6902,10 +6925,10 @@ ${demande}`;
     tete.appendChild(choix3);
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
-    const ligneDuTitre = el7(doc, "div", "wmp-form__sujet");
-    const etiquette = el7(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    const ligneDuTitre = el8(doc, "div", "wmp-form__sujet");
+    const etiquette = el8(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
     etiquette.htmlFor = "wmp-titre-du-sujet";
-    const champDuTitre = el7(doc, "input", "inputbox");
+    const champDuTitre = el8(doc, "input", "inputbox");
     champDuTitre.id = "wmp-titre-du-sujet";
     champDuTitre.type = "text";
     champDuTitre.value = sujetNatif?.value ?? "";
@@ -7407,14 +7430,14 @@ ${demande}`;
 
   // src/adaptateurs/navigateur/module-fossiles.ts
   var CIBLE = "[data-wm-fossiles]";
-  function el8(doc, balise2, classe, texte6) {
+  function el9(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
   function cadreDuFossile(doc, c, decor) {
-    const cadre3 = el8(doc, "div", "wm-fossiles__cadre");
+    const cadre3 = el9(doc, "div", "wm-fossiles__cadre");
     cadre3.dataset.wmA = cequOnADeLaCase(c);
     const pose = (adresse2, classe) => {
       if (adresse2 === null) return false;
@@ -7429,16 +7452,16 @@ ${demande}`;
     const poserLeCompte = () => {
       const n = compteDeLaCase(c);
       if (n.entiers !== null && n.morceaux !== null) {
-        const pastille2 = el8(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
-        pastille2.append(el8(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
+        const pastille2 = el9(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+        pastille2.append(el9(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
         cadre3.append(pastille2);
         return;
       }
       const classe = n.morceaux !== null ? "wm-fossiles__compte wm-fossiles__compte--morceaux" : "wm-fossiles__compte";
-      cadre3.append(el8(doc, "span", classe, texteDuCompte(n)));
+      cadre3.append(el9(doc, "span", classe, texteDuCompte(n)));
     };
     if (c.entiers === 0) {
-      const pile = el8(doc, "div", "wm-fossiles__pile");
+      const pile = el9(doc, "div", "wm-fossiles__pile");
       for (let n = 1; n <= c.requis; n++) {
         const a = decor.adresseDeFossile(c.fossile.clef, n);
         if (a === null) continue;
@@ -7460,18 +7483,18 @@ ${demande}`;
     return cadre3;
   }
   function caseDuFossile(doc, c, decor) {
-    const li = el8(doc, "li", "wm-fossiles__case");
+    const li = el9(doc, "li", "wm-fossiles__case");
     li.dataset.wmA = cequOnADeLaCase(c);
     li.dataset.wmFossile = c.fossile.clef;
     li.append(cadreDuFossile(doc, c, decor));
-    li.append(el8(doc, "p", "wm-fossiles__nom", c.fossile.objet));
+    li.append(el9(doc, "p", "wm-fossiles__nom", c.fossile.objet));
     if (c.fossile.espece !== "") {
-      li.append(el8(doc, "p", "wm-fossiles__espece", c.fossile.espece));
+      li.append(el9(doc, "p", "wm-fossiles__espece", c.fossile.espece));
     }
     if (c.fossile.moitie !== null) {
       li.dataset.wmMoitie = c.fossile.moitie;
       if (c.avecQuoi !== null) {
-        li.append(el8(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
+        li.append(el9(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
       }
       return li;
     }
@@ -7498,23 +7521,23 @@ ${demande}`;
     return b;
   }
   function rangeeDeLaPaire(doc, c, decor) {
-    const li = el8(doc, "li", "wm-paires__ligne");
+    const li = el9(doc, "li", "wm-paires__ligne");
     li.dataset.wmPaire = `${c.paire.haut}+${c.paire.bas}`;
     if (c.prete) li.dataset.wmPret = "oui";
-    const deux = el8(doc, "div", "wm-paires__deux");
+    const deux = el9(doc, "div", "wm-paires__deux");
     deux.append(cadreDuFossile(doc, c.haut, decor));
-    deux.append(el8(doc, "span", "wm-paires__plus", "+"));
+    deux.append(el9(doc, "span", "wm-paires__plus", "+"));
     deux.append(cadreDuFossile(doc, c.bas, decor));
     li.append(deux);
-    const dit = el8(doc, "div", "wm-paires__dit");
-    dit.append(el8(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
-    dit.append(el8(doc, "p", "wm-fossiles__espece", c.paire.espece));
+    const dit = el9(doc, "div", "wm-paires__dit");
+    dit.append(el9(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
+    dit.append(el9(doc, "p", "wm-fossiles__espece", c.paire.espece));
     if (!c.prete) {
       const manque = [
         c.haut,
         c.bas
       ].filter((x) => x.avecQuoi === null).map((x) => x.fossile.objet).join(" et ");
-      dit.append(el8(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
+      dit.append(el9(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
     }
     li.append(dit);
     if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
@@ -7533,18 +7556,18 @@ ${demande}`;
     const hote = doc.querySelector(CIBLE);
     if (hote === null) return 0;
     if (lus.fossiles.length === 0) {
-      hote.replaceChildren(el8(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
+      hote.replaceChildren(el9(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
       return 0;
     }
-    const liste3 = el8(doc, "ul", "wm-fossiles");
+    const liste3 = el9(doc, "ul", "wm-fossiles");
     const planche = plancheDesFossiles(lus, sac ?? []);
     for (const c of planche) liste3.append(caseDuFossile(doc, c, decor));
-    const mot4 = el8(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
+    const mot4 = el9(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
     hote.replaceChildren(mot4, liste3);
     const paires = pairesDesFossiles(lus, sac ?? []);
     if (paires.length > 0) {
-      hote.append(el8(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el8(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
-      const l = el8(doc, "ul", "wm-paires");
+      hote.append(el9(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el9(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
+      const l = el9(doc, "ul", "wm-paires");
       for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
       hote.append(l);
     }
@@ -7555,9 +7578,9 @@ ${demande}`;
     const boutons = Array.from(hote.querySelectorAll("button[data-wm-choix]"));
     if (boutons.length === 0) return false;
     const choisis = /* @__PURE__ */ new Map();
-    const barre = el8(doc, "div", "wm-fossiles__panier");
+    const barre = el9(doc, "div", "wm-fossiles__panier");
     barre.hidden = true;
-    const compte = el8(doc, "p", "wm-fossiles__combien");
+    const compte = el9(doc, "p", "wm-fossiles__combien");
     const partir = doc.createElement("a");
     partir.className = "wm-fossiles__partir";
     barre.append(compte, partir);
@@ -7955,16 +7978,16 @@ ${demande}`;
 
   // src/adaptateurs/navigateur/module-pension.ts
   var CIBLE2 = "[data-wm-pension]";
-  function el9(doc, balise2, classe, texte6) {
+  function el10(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
   function ligneDuTableau(doc, l, decor, reprise = null) {
-    const li = el9(doc, "li", "wm-pension__ligne");
+    const li = el10(doc, "li", "wm-pension__ligne");
     li.dataset.wmA = l.enAttente ? "attente" : l.auPlafond ? "plafond" : "en-cours";
-    const cadre3 = el9(doc, "div", "wm-pension__cadre");
+    const cadre3 = el10(doc, "div", "wm-pension__cadre");
     const adresse2 = decor.spriteDEspece(l.especeId);
     if (adresse2 !== null) {
       const img = doc.createElement("img");
@@ -7975,16 +7998,16 @@ ${demande}`;
       cadre3.append(img);
     }
     li.append(cadre3);
-    const corps = el9(doc, "div", "wm-pension__corps");
-    const titre2 = el9(doc, "p", "wm-pension__nom", l.nom);
-    titre2.append(el9(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
+    const corps = el10(doc, "div", "wm-pension__corps");
+    const titre2 = el10(doc, "p", "wm-pension__nom", l.nom);
+    titre2.append(el10(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
     corps.append(titre2);
     if (l.espece !== l.nom && l.espece !== "") {
-      corps.append(el9(doc, "p", "wm-pension__espece", l.espece));
+      corps.append(el10(doc, "p", "wm-pension__espece", l.espece));
     }
-    corps.append(el9(doc, "p", "wm-pension__dresseur", l.pseudo));
+    corps.append(el10(doc, "p", "wm-pension__dresseur", l.pseudo));
     if (l.jauge !== null) {
-      const barre = el9(doc, "div", "wm-pension__jauge");
+      const barre = el10(doc, "div", "wm-pension__jauge");
       if (l.jauge.quoi === "niveaux") {
         barre.classList.add("wm-pension__jauge--niveaux");
       }
@@ -7997,15 +8020,15 @@ ${demande}`;
       corps.append(barre);
     }
     li.append(corps);
-    const etat = el9(doc, "div", "wm-pension__etat");
-    etat.append(el9(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
-    etat.append(el9(doc, "p", "wm-pension__gain", prochainEnClair(l)));
+    const etat = el10(doc, "div", "wm-pension__etat");
+    etat.append(el10(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
+    etat.append(el10(doc, "p", "wm-pension__gain", prochainEnClair(l)));
     li.append(etat);
     if (reprise !== null) {
       li.classList.add("wm-pension__ligne--mienne");
-      const coin = el9(doc, "div", "wm-pension__reprendre");
+      const coin = el10(doc, "div", "wm-pension__reprendre");
       if (reprise.adresse === null) {
-        coin.append(el9(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
+        coin.append(el10(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
       } else {
         const lien2 = doc.createElement("a");
         lien2.className = "wm-pension__bouton";
@@ -8014,7 +8037,7 @@ ${demande}`;
         lien2.dataset.wmPension = reprise.pensionId;
         coin.append(lien2);
       }
-      const sous = el9(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
+      const sous = el10(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
       sous.dataset.wmSeul = reprise.empeche ?? reprise.prix;
       coin.append(sous);
       li.append(coin);
@@ -8027,23 +8050,23 @@ ${demande}`;
     cible2.textContent = "";
     cible2.classList.add("wm-pension");
     if (pensionnaires === null) {
-      cible2.append(el9(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
+      cible2.append(el10(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
       return;
     }
     const lignes = tableauDesPensionnaires(pensionnaires, rythme);
     if (lignes.length === 0) {
-      cible2.append(el9(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
+      cible2.append(el10(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
       return;
     }
     const combien = lignes.length;
     const attente = lignes.filter((l) => l.enAttente).length;
-    cible2.append(el9(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
-    const ul = el9(doc, "ul", "wm-pension__liste");
+    cible2.append(el10(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
+    const ul = el10(doc, "ul", "wm-pension__liste");
     for (const l of lignes) {
       ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
     }
     cible2.append(ul);
-    cible2.append(el9(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
+    cible2.append(el10(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
@@ -8076,23 +8099,23 @@ ${demande}`;
     cible2.textContent = "";
     cible2.classList.add("wm-pension__planche");
     if (!connecte) {
-      cible2.append(el9(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
+      cible2.append(el10(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
       return;
     }
     const groupes = groupesAConfier(ma.aConfier);
     if (groupes.length === 0) {
-      cible2.append(el9(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
+      cible2.append(el10(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
       return;
     }
     const restantes = placesRestantes(ma) ?? 1;
     const plein = phraseDesPlaces(ma);
     if (plein !== null) {
-      cible2.append(el9(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
+      cible2.append(el10(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
     }
     const choisis = /* @__PURE__ */ new Set();
-    const barre = el9(doc, "div", "wm-pension__barre");
-    const compte = el9(doc, "span", "wm-pension__compte", "");
-    const partir = el9(doc, "button", "wm-pension__deposer", "D\xE9poser");
+    const barre = el10(doc, "div", "wm-pension__barre");
+    const compte = el10(doc, "span", "wm-pension__compte", "");
+    const partir = el10(doc, "button", "wm-pension__deposer", "D\xE9poser");
     partir.type = "button";
     const cartes = [];
     const rafraichir = () => {
@@ -8132,7 +8155,7 @@ ${demande}`;
         ...choisis
       ]);
     });
-    const onglets = el9(doc, "div", "wm-pension__onglets");
+    const onglets = el10(doc, "div", "wm-pension__onglets");
     const chercher = doc.createElement("input");
     chercher.type = "search";
     chercher.className = "wm-pension__chercher";
@@ -8143,7 +8166,7 @@ ${demande}`;
     const rangees = [];
     const boutonsDOnglet = [];
     const blocs = [];
-    const bredouille = el9(doc, "p", "wm-pension__mot wm-pension__mot--vide", "Aucun Pok\xE9mon de ce nom.");
+    const bredouille = el10(doc, "p", "wm-pension__mot wm-pension__mot--vide", "Aucun Pok\xE9mon de ce nom.");
     bredouille.hidden = true;
     const montrer = () => {
       const cherche = filtre.trim().toLowerCase();
@@ -8163,10 +8186,10 @@ ${demande}`;
       bredouille.hidden = vus > 0;
     };
     for (const g2 of groupes) {
-      const b = el9(doc, "button", "wm-pension__onglet");
+      const b = el10(doc, "button", "wm-pension__onglet");
       b.type = "button";
-      b.append(el9(doc, "span", "wm-pension__onglet-nom", g2.titre));
-      b.append(el9(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
+      b.append(el10(doc, "span", "wm-pension__onglet-nom", g2.titre));
+      b.append(el10(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
       b.addEventListener("click", () => {
         ongletOuvert = g2.titre;
         if (chercher.value !== "") chercher.value = "";
@@ -8183,19 +8206,19 @@ ${demande}`;
       filtre = chercher.value;
       montrer();
     });
-    const tete = el9(doc, "div", "wm-pension__entete");
+    const tete = el10(doc, "div", "wm-pension__entete");
     if (groupes.length > 1) tete.append(onglets);
     if (ma.aConfier.length > 12) tete.append(chercher);
     if (tete.children.length > 0) cible2.append(tete);
     for (const g2 of groupes) {
-      const bloc2 = el9(doc, "div", "wm-pension__groupe");
-      bloc2.append(el9(doc, "p", "wm-pension__titre", g2.titre));
-      const ul = el9(doc, "ul", "wm-pension__choix");
+      const bloc2 = el10(doc, "div", "wm-pension__groupe");
+      bloc2.append(el10(doc, "p", "wm-pension__titre", g2.titre));
+      const ul = el10(doc, "ul", "wm-pension__choix");
       for (const p of g2.pokemon) {
-        const li = el9(doc, "li", "");
+        const li = el10(doc, "li", "");
         const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
         const bloque = p.empeche !== null || restantes === 0;
-        const carte2 = el9(doc, bloque ? "span" : "button", "wm-pension__carte");
+        const carte2 = el10(doc, bloque ? "span" : "button", "wm-pension__carte");
         if (bloque) carte2.classList.add("wm-pension__carte--bloquee");
         else {
           const b = carte2;
@@ -8213,10 +8236,10 @@ ${demande}`;
         }
         const img = vignette(doc, decor, p.especeId, nom);
         if (img !== null) carte2.append(img);
-        carte2.append(el9(doc, "span", "wm-pension__nom", nom));
-        carte2.append(el9(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
+        carte2.append(el10(doc, "span", "wm-pension__nom", nom));
+        carte2.append(el10(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
         if (p.empeche !== null) {
-          carte2.append(el9(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
+          carte2.append(el10(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
         }
         li.append(carte2);
         ul.append(li);
@@ -8263,23 +8286,23 @@ ${demande}`;
     cible2.textContent = "";
     cible2.classList.add("wm-pension__reprises");
     if (!connecte) {
-      cible2.append(el9(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
+      cible2.append(el10(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
       return;
     }
     if (ma.sejours.length === 0) {
-      cible2.append(el9(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
+      cible2.append(el10(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
       return;
     }
-    cible2.append(el9(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
+    cible2.append(el10(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
   }
   function poserLesOeufsALaPension(doc, mes, noms, decor, connecte) {
     const cible2 = doc.querySelector(CIBLE_CONFIER);
     if (cible2 === null || !connecte || mes.oeufs.length === 0) return;
-    const bloc2 = el9(doc, "div", "wm-pension__oeufs");
-    bloc2.append(el9(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
-    const ul = el9(doc, "ul", "wm-pension__oeufs-liste");
+    const bloc2 = el10(doc, "div", "wm-pension__oeufs");
+    bloc2.append(el10(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
+    const ul = el10(doc, "ul", "wm-pension__oeufs-liste");
     for (const o of mes.oeufs) {
-      const li = el9(doc, "li", "");
+      const li = el10(doc, "li", "");
       li.append(carteDOeuf(doc, o, noms));
       const pas = pourquoiPasEncore(o, mes);
       if (pas === null) {
@@ -8290,7 +8313,7 @@ ${demande}`;
         lien2.textContent = "Faire \xE9clore";
         li.append(lien2);
       } else {
-        li.append(el9(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
+        li.append(el10(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
       }
       ul.append(li);
     }

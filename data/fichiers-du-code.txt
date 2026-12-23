@@ -288,6 +288,7 @@ src/adaptateurs/navigateur/bottin-du-forum.ts
 src/adaptateurs/navigateur/carte-d-oeuf.ts
 src/adaptateurs/navigateur/catalogue.test.ts
 src/adaptateurs/navigateur/catalogue.ts
+src/adaptateurs/navigateur/choix-de-pokemon.ts
 src/adaptateurs/navigateur/coin-outils.ts
 src/adaptateurs/navigateur/combat-du-sujet.test.ts
 src/adaptateurs/navigateur/combat-du-sujet.ts

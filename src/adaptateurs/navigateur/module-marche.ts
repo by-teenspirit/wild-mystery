@@ -52,6 +52,7 @@ import {
   pourquoiPas,
 } from "../../navigateur/marche.ts";
 import { pokedollars } from "../../navigateur/boutique.ts";
+import { type ChoixDePokemon, choixDePokemon } from "./choix-de-pokemon.ts";
 import type { Brouillon } from "./editeur.ts";
 import { lecteurDePseudos } from "./module-bilan.ts";
 
@@ -222,8 +223,7 @@ function recapitulatif(d: Dependances, b: Brouillon): HTMLElement {
 
 // ── choisir un de ses Pokémon ───────────────────────────────────────
 
-/** Les onglets, la recherche et les cartes. Rend de quoi relire le
- *  choix.
+/** Les onglets, la recherche et les cartes (`choix-de-pokemon.ts`).
  *
  *  UN POKÉMON QUI NE PEUT PAS PARTIR RESTE LÀ, grisé, avec sa raison.
  *  Le cliquer dit la phrase entière : « prévoir un message d'erreur ». */
@@ -232,84 +232,17 @@ function choisir(
   mien: MonMarche,
   surChoix: (p: MonPokemon | null, erreur: string | null) => void,
 ): HTMLElement {
-  const { doc } = d;
-  const bloc = el(doc, "div", "wm-marche__choix");
-  const rangs = [...new Set(mien.pokemon.map((p) => p.rang))];
-  let rang = rangs[0] ?? "";
-  let filtre = "";
-  let choisi: string | null = null;
-
-  const tete = el(doc, "div", "wm-marche__rangs");
-  const grille = el(doc, "div", "wm-marche__grille");
-  const rien = el(doc, "p", "wm-marche__mot", "Aucun Pokémon de ce nom.");
-
-  const cartes = mien.pokemon.map((p) => {
-    const b = el(doc, "button", "wm-marche__carte");
-    b.type = "button";
-    if (p.empeche !== null) {
-      //  `aria-disabled` ET PAS `disabled` : il doit rester cliquable
-      //  pour dire pourquoi.
-      b.setAttribute("aria-disabled", "true");
-    }
-    b.append(sprite(d, p.especeId), el(doc, "b", "wm-marche__carte-nom", nomDe(p)));
-    b.append(el(
-      doc,
-      "span",
-      "wm-marche__carte-dit",
-      p.empeche === null ? `niv. ${p.niveau}` : pourquoiPas(p.empeche),
-    ));
-    b.addEventListener("click", () => {
+  const choix: ChoixDePokemon = choixDePokemon({
+    doc: d.doc,
+    spriteDe: d.spriteDe,
+    dit: (p) => p.empeche === null ? `niv. ${p.niveau}` : pourquoiPas(p.empeche),
+    surClic: (p) => {
       if (p.empeche !== null) return surChoix(null, erreurPour(p));
-      choisi = p.id;
-      montrer();
+      choix.marquer(p.id);
       surChoix(p, null);
-    });
-    grille.append(b);
-    return { p, b };
-  });
-
-  const onglets = rangs.map((r) => {
-    const b = el(doc, "button", "wm-marche__onglet", r);
-    b.type = "button";
-    b.addEventListener("click", () => {
-      rang = r;
-      filtre = "";
-      cherche.value = "";
-      montrer();
-    });
-    if (rangs.length > 1) tete.append(b);
-    return { r, b };
-  });
-  const cherche = el(doc, "input", "wm-marche__champ wm-marche__chercher");
-  cherche.type = "search";
-  cherche.placeholder = "Chercher un Pokémon";
-  cherche.setAttribute("aria-label", "Chercher un de mes Pokémon");
-  cherche.addEventListener("input", () => {
-    filtre = cherche.value.trim().toLowerCase();
-    montrer();
-  });
-  if (mien.pokemon.length > 12) tete.append(cherche);
-
-  function montrer(): void {
-    let vus = 0;
-    for (const { p, b } of cartes) {
-      const la = filtre === ""
-        ? p.rang === rang
-        : `${nomDe(p)} ${p.espece}`.toLowerCase().includes(filtre);
-      b.hidden = !la;
-      if (la) vus += 1;
-      b.setAttribute("aria-pressed", p.id === choisi ? "true" : "false");
-    }
-    for (const { r, b } of onglets) {
-      b.setAttribute("aria-pressed", filtre === "" && r === rang ? "true" : "false");
-    }
-    rien.hidden = vus > 0;
-  }
-
-  if (tete.childElementCount > 0) bloc.append(tete);
-  bloc.append(grille, rien);
-  montrer();
-  return bloc;
+    },
+  }, mien.pokemon);
+  return choix.bloc;
 }
 
 // ── une annonce ─────────────────────────────────────────────────────

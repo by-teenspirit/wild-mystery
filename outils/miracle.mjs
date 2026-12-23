@@ -94,6 +94,10 @@ console.log("\nLe guichet");
 {
   const p = await monter();
   dire("trois Pokémon à choisir", await guichet(p).locator(".wm-marche__carte").count() === 3);
+  dire("UN ONGLET PAR RANG, l'équipe d'abord",
+    (await guichet(p).locator(".wm-marche__onglet").allInnerTexts()).join("|") === "Équipe|Boîte 3" &&
+      await guichet(p).locator(".wm-marche__carte:visible").count() === 2);
+  dire("pas de recherche pour trois Pokémon", await guichet(p).locator(".wm-marche__chercher").count() === 0);
   dire("la phrase de repli est partie", !(await guichet(p).innerText()).includes("se charge"));
   dire("LE TEXTE DE CALLISTA EST LÀ", /une fois tous les quinze jours/.test(await p.locator("#p5000").innerText()));
   await p.fill("#text_editor_textarea", "Bonne chance à lui !");
@@ -103,12 +107,14 @@ console.log("\nLe guichet");
     lu !== null && lu !== "illisible" && lu.pokemonId === uuid(1) && lu.carte.surnom === "Braise", JSON.stringify(lu));
   dire("ce que le joueur avait écrit reste", (await ecrit(p)).startsWith("Bonne chance à lui !"));
   dire("et le guichet le dit", /Braise partira quand tu enverras ta réponse/.test(await guichet(p).innerText()));
+  await guichet(p).getByRole("button", { name: "Boîte 3" }).click();
   await guichet(p).getByRole("button", { name: /Kabuto/ }).click();
   lu = lireLaDemande(await ecrit(p));
   dire("UN AUTRE CHOIX REMPLACE LE PREMIER",
     (await ecrit(p)).match(/WM-MIRACLE/g)?.length === 1 && lu?.pokemonId === uuid(3) && !(await ecrit(p)).includes("Braise"),
     await ecrit(p));
   dire("une seule carte est choisie", await guichet(p).locator('.wm-marche__carte[aria-pressed="true"]').count() === 1);
+  await guichet(p).getByRole("button", { name: "Équipe" }).click();
   await guichet(p).getByRole("button", { name: /Magicarpe/ }).click({ force: true });
   dire("UN OBSCUR DIT POURQUOI, et rien ne change",
     /Magicarpe est un Pokémon Obscur/.test(await guichet(p).innerText()) && lireLaDemande(await ecrit(p))?.pokemonId === uuid(3));
@@ -118,6 +124,55 @@ console.log("\nLe guichet");
   const marge = await guichet(p).locator(".wm-miracle__titre").evaluate((e) => getComputedStyle(e).marginBottom);
   dire("LES MARGES DU MESSAGE NE PASSENT PAS", marge === "0px", marge);
   if (PHOTO) await p.locator("#p5000").screenshot({ path: "/tmp/miracle-guichet.png" });
+  await p.close();
+}
+
+console.log("\nCent vingt Pokémon");
+{
+  //  « si j'en ai plus de 100 ? » — six dans l'équipe, le reste dans
+  //  quatre boîtes de trente-six au plus.
+  const nombreux = Array.from({ length: 120 }, (_, i) => {
+    const kabuto = i === 97;
+    return {
+      ...carte(kabuto ? 140 : 16, kabuto ? "Kabuto" : "Roucool", 3 + (i % 20)),
+      id: `c1490000-0000-0000-0000-${String(i).padStart(12, "0")}`,
+      ou: i < 6 ? "equipe" : "boite",
+      boite: i < 6 ? 0 : 1 + Math.floor((i - 6) / 36),
+      empeche: null,
+    };
+  });
+  const p = await monter({ mien: { ...MIEN, pokemon: nombreux } });
+  const g = guichet(p);
+  dire("UN ONGLET PAR RANG : l'équipe et quatre boîtes",
+    (await g.locator(".wm-marche__onglet").allInnerTexts()).join("|") === "Équipe|Boîte 1|Boîte 2|Boîte 3|Boîte 4");
+  dire("on ne voit que l'équipe pour commencer", await g.locator(".wm-marche__carte:visible").count() === 6);
+  await g.getByRole("button", { name: "Boîte 3" }).click();
+  dire("UNE BOÎTE MONTRE SES TRENTE-SIX", await g.locator(".wm-marche__carte:visible").count() === 36);
+  await g.locator(".wm-marche__chercher").fill("kab");
+  dire("CHERCHER PASSE OUTRE L'ONGLET, et le rang reste écrit",
+    await g.locator(".wm-marche__carte:visible").count() === 1 &&
+      /Kabuto\s*niv\. \d+ · Boîte 3/.test(await g.locator(".wm-marche__carte:visible").innerText()));
+  await g.locator(".wm-marche__carte:visible").click();
+  dire("et le choisir écrit la demande", lireLaDemande(await ecrit(p))?.pokemonId === nombreux[97].id);
+  await g.locator(".wm-marche__chercher").fill("dracaufeu");
+  dire("RIEN DE CE NOM, ET ON LE DIT",
+    await g.locator(".wm-marche__carte:visible").count() === 0 && await g.getByText("Aucun Pokémon de ce nom.").isVisible());
+  await g.getByRole("button", { name: "Équipe" }).click();
+  dire("un onglet vide la recherche",
+    await g.locator(".wm-marche__chercher").inputValue() === "" && await g.locator(".wm-marche__carte:visible").count() === 6);
+  await p.fill("#text_editor_textarea", `Revoilà.<br>${await ecrit(p)}`);
+  await p.locator("#text_editor_textarea").dispatchEvent("input");
+  dire("UN CHOIX RELU DANS LA RÉPONSE MONTRE SON ONGLET",
+    await g.locator('.wm-marche__carte[aria-pressed="true"]:visible').count() === 1 &&
+      await g.locator('.wm-marche__onglet[aria-pressed="true"]').innerText() === "Boîte 3");
+  await g.getByRole("button", { name: "Boîte 1" }).click();
+  const [haut, plein] = await g.locator(".wm-marche__grille").evaluate((e) => [
+    e.getBoundingClientRect().height,
+    e.scrollHeight > e.clientHeight,
+  ]);
+  //  330 de hauteur et 2 de marge intérieure en haut et en bas.
+  dire("LA GRILLE NE S'ALLONGE PAS SANS FIN : elle défile", haut <= 334 && plein, `${haut}px`);
+  if (PHOTO) await g.screenshot({ path: "/tmp/miracle-cent.png" });
   await p.close();
 }
 
