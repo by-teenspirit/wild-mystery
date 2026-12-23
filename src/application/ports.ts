@@ -13,6 +13,7 @@
 
 import type { Geste } from "../domaine/marche.ts";
 import type { DemandeDeRp } from "../domaine/demandes-de-rp.ts";
+import type { DemandeDeMiracle, Palier, PokemonDuMiracle } from "../domaine/miracle.ts";
 import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
 import type { Fossile, ReglesDeFossile, Reveil } from "../domaine/fossile.ts";
@@ -1463,6 +1464,61 @@ export interface Marche {
   }): Promise<VerdictDuMarche>;
 }
 
+// ── l'échange miracle (t93) ─────────────────────────────────────────
+
+/** Une demande d'échange miracle, rattachée à son message.
+ *  `illisible` : un marqueur est là, abîmé. Le joueur attend quand même
+ *  une réponse. */
+export type DemandeDeMiracleLue = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  readonly demande: DemandeDeMiracle | "illisible";
+};
+
+export interface LecteurDuMiracle {
+  demandesDeMiracle(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly DemandeDeMiracleLue[]>;
+}
+
+/** Le Pokémon reçu, tel que la base le rend. */
+export type CarteRecueAuMiracle = CarteDuMarche & { readonly chromatique: boolean };
+
+export type VerdictDuMiracle =
+  | {
+    readonly etat: "echange";
+    /** Celui qui est parti. */
+    readonly donne: CarteDuMarche;
+    readonly recu: CarteRecueAuMiracle;
+    /** La place de celui qui est parti, que le nouveau prend. */
+    readonly ou: PlaceDArrivee;
+    /** Le jour où le suivant s'ouvre, en ISO. */
+    readonly prochain: string;
+  }
+  | {
+    readonly etat: "refus";
+    readonly motif: string;
+    readonly carte: CarteDuMarche | null;
+    /** Pour `TROP_TOT` : le jour où revenir, en ISO. */
+    readonly prochain: string | null;
+  };
+
+/** `miracle_echanger`. Rejouable : une demande déjà vue rend son verdict.
+ *
+ *  UN TIRAGE PAR PALIER : c'est la base qui sait le palier du joueur, et
+ *  elle choisit. */
+export interface Miracle {
+  echanger(p: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly forumUserId: number;
+    readonly pokemonId: string;
+    readonly tirages: Readonly<Record<Palier, PokemonDuMiracle>>;
+  }): Promise<VerdictDuMiracle>;
+}
+
 /** Jusqu'où la relève a lu un SUJET.
  *
  *  `releve` suit les forums ; celui-ci suit un sujet précis, et les deux
@@ -2046,7 +2102,7 @@ export interface PensionsEnAttente {
   echouee(messageId: number, erreur: string): Promise<number>;
 }
 
-// ── les demandes de RP (t311, 0149) ─────────────────────────────────
+// ── les demandes de RP (t311, 0150) ─────────────────────────────────
 
 /** Une demande lue dans un message de t311. */
 export type DemandeDeRpLue = {

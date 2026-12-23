@@ -30,6 +30,12 @@ import {
   TABLEAU as TABLEAU_DU_MARCHE,
 } from "../src/adaptateurs/navigateur/module-marche.ts";
 import { clefDuGeste, INCONNU, lireLeMarche, lireMonMarche } from "../src/navigateur/marche.ts";
+import {
+  dessinerLesDemandesDeMiracle,
+  GUICHET as GUICHET_DU_MIRACLE,
+  poserLeGuichetDuMiracle,
+} from "../src/adaptateurs/navigateur/module-miracle.ts";
+import { lireMonMiracle } from "../src/navigateur/miracle.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
@@ -213,9 +219,9 @@ import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import {
+  direQuiPosteLesCartes,
   ecrire,
   editeurDeLaPage,
-  guetterLeBoutonDeLaCarte,
   quiRegarde,
 } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
 import {
@@ -1574,6 +1580,36 @@ async function poserLeMarche(): Promise<void> {
   dessinerLesTrocs(dependances);
 }
 
+/** L'ÉCHANGE MIRACLE (0149) : le guichet du premier message, et la
+ *  carte de chaque demande de la page. Rien hors d'un sujet qui en porte. */
+async function poserLeMiracle(): Promise<void> {
+  const guichet = document.querySelector(GUICHET_DU_MIRACLE) !== null;
+  const demandes = [...document.querySelectorAll(".wm-marqueur")]
+    .some((m) => (m.textContent ?? "").includes("[[WM-MIRACLE:"));
+  if (!guichet && !demandes) return;
+  const config = await configSupabase();
+  const moi = identifiantDuCompte();
+  const [mien, especes] = await Promise.all([
+    config === null || moi === null || !guichet
+      ? null
+      : avecLeLaissez(config, "mon_miracle", { forumUserId: moi }).catch(() => null),
+    fetch(`${RACINE}especes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+  const dependances = {
+    doc: document,
+    mien: lireMonMiracle(mien),
+    moi,
+    brouillon: BrouillonForumactif.surLaPage(document),
+    especes: nomsDEspeces(especes),
+    spriteDe: (id: number) =>
+      DEPOT === null ? null : `${DEPOT}assets/sprites-figes/forum/${id}.png`,
+  };
+  poserLeGuichetDuMiracle(dependances);
+  dessinerLesDemandesDeMiracle(dependances);
+}
+
 /** Les noms dont une carte d'œuf a besoin. `zones.json` n'est lu que
  *  s'il y a un œuf sauvage à nommer. */
 async function nomsPourLesOeufs(
@@ -2004,33 +2040,6 @@ async function poserLesEquipesDesMessages(): Promise<void> {
   );
 }
 
-/** Le bouton qui écrit sa carte de dresseur, sur `/f45`.
- *
- *  ELLE NE COÛTE RIEN AILLEURS : le module sort sur l'adresse avant de
- *  toucher à quoi que ce soit, et `arenes.json` n'est lu qu'au clic.
- *
- *  LA RÈGLE DU PROJET TIENT : le joueur clique, le script écrit, le
- *  joueur envoie. Aucun robot ne poste à sa place. */
-function poserLaCarteAEcrire(): void {
-  if (RACINE === null) return;
-  //  ON GUETTE L'ÉDITEUR. Il est monté par le script de Forumactif,
-  //  APRÈS nous : un seul essai au chargement ne trouvait rien et le
-  //  bouton n'arrivait jamais — « le message qui s'ouvre est vide »,
-  //  1er décembre. Même raison et même borne que `guetterLEditeur`.
-  guetterLeBoutonDeLaCarte({
-    doc: document,
-    arenes: async () => {
-      const r = await fetch(`${RACINE}arenes.json`, { credentials: "omit" });
-      if (!r.ok) throw new Error(String(r.status));
-      return await r.json();
-    },
-    //  LA MÊME FONCTION QUE LA BARRE DE NAVIGATION, avec son cache :
-    //  deux lectures du même profil pour la même image feraient deux
-    //  requêtes, et la seconde dirait la même chose.
-    avatar: avatarDe,
-  });
-}
-
 /** Le bouton qui écrit sa fiche de liens, sur `/f78`.
  *
  *  « Qu'on poste ici : f78 quand on a cliqué sur "poster ma fiche de
@@ -2112,7 +2121,7 @@ function poserLaFichePubliee(): void {
   }
 }
 
-/** LES DEMANDES DE RP (0149, t311) : le tableau du premier message, et
+/** LES DEMANDES DE RP (0150, t311) : le tableau du premier message, et
  *  le formulaire au-dessus de la réponse rapide.
  *
  *  Le tableau se reconnaît à son balisage ; le formulaire, à la liste
@@ -2422,7 +2431,7 @@ desQueLeCorpsEstLa(() => {
   //  nous, et une panne ne les vide pas, elle les laisse vieilles.
   poserLaCarteDresseur().catch(() => {});
   poserLesEquipesDesMessages().catch(() => {});
-  poserLaCarteAEcrire();
+  direQuiPosteLesCartes(document);
   poserLaFicheAEcrire();
   poserLaFichePubliee();
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
@@ -2501,6 +2510,9 @@ desQueLeCorpsEstLa(() => {
   //  LE MARCHÉ : il ne fait rien hors d'un sujet qui en porte un.
   poserLeMarche().catch(() => {});
   poserLesDemandesDeRp().catch(() => {});
+
+  //  L'ÉCHANGE MIRACLE : rien non plus hors de son sujet.
+  poserLeMiracle().catch(() => {});
 
   //  LE RÉPERTOIRE DES PRÉ-LIENS : rien non plus hors de son sujet.
   poserLesPreLiens().catch(() => {});

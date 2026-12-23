@@ -493,3 +493,15 @@ Deno.test("la pagination tronquée d'un très long sujet est suivie", async () =
   assertEquals(lus.map((m) => m.id), [3]);
   assert(demandees.includes("/t1000p50-"), "la dernière page doit être atteinte");
 });
+
+Deno.test("LES AUTEURS D'UN SUJET SE LISENT SUR SA PREMIÈRE PAGE, sans autre requête", async () => {
+  const demandees: string[] = [];
+  const lecteur = new ForumactifEnLecture((chemin) => {
+    demandees.push(chemin);
+    return Promise.resolve(PAGE);
+  });
+  const auteurs = await lecteur.auteursDuSujet(813);
+  assertEquals(auteurs, lireLesMessages(PAGE, 813).map((m) => m.auteurId));
+  assert(auteurs.length > 0);
+  assertEquals(demandees.length, 1);
+});

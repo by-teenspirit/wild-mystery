@@ -17,6 +17,7 @@ import {
   actionsDemandees,
   demandeLaCloture,
   demandesDeCloture,
+  demandesDeMiracle,
   demandesDeRpDes,
   depotsEnPension,
   gestesDuMarche,
@@ -329,6 +330,29 @@ Deno.test("CITER UNE ANNONCE NE LA REPOSTE PAS, même citée dans une citation",
   );
 });
 
+// ── l'échange miracle ───────────────────────────────────────────────
+
+const MIRACLE = "[[WM-MIRACLE:b1490000-0000-0000-0000-0000000000a1,37,14,f,]]";
+
+Deno.test("L'ÉCHANGE MIRACLE : une demande par message, dans l'ordre, abîmée comprise", () => {
+  const lus = demandesDeMiracle([
+    { id: 12, auteurId: 4, auteurPseudo: "Jake", corps: MIRACLE + MIRACLE },
+    { id: 11, auteurId: 5, auteurPseudo: "Erin", corps: "<p>Coucou</p>" },
+    { id: 10, auteurId: 5, auteurPseudo: "Erin", corps: "[[WM-MIRACLE:abîmé]]" },
+  ]);
+  assertEquals(lus.map((l) => [l.messageId, l.auteurPseudo]), [[10, "Erin"], [12, "Jake"]]);
+  assertEquals(lus[0].demande, "illisible");
+  const d = lus[1].demande;
+  assertEquals(d === "illisible" ? null : d.carte.especeId, 37);
+});
+
+Deno.test("CITER UNE DEMANDE D'ÉCHANGE MIRACLE NE LA REPOSTE PAS", () => {
+  const lire = (corps: string) =>
+    demandesDeMiracle([{ id: 1, auteurId: 4, auteurPseudo: "Jake", corps }]);
+  assertEquals(lire(`<blockquote><cite>Erin</cite>${MIRACLE}</blockquote>Bien joué !`), []);
+  assertEquals(lire(`<blockquote>${MIRACLE}</blockquote>${MIRACLE}`).length, 1);
+});
+
 // ── les demandes de RP (t311) ───────────────────────────────────────
 
 const UNE_DEMANDE = "[[WM-PARTENAIRE:partenaire,combat,0,,]]";
@@ -348,4 +372,11 @@ Deno.test("LES DEMANDES DE RP : une par message, dans l'ordre, et pas celles qui
   assertEquals(lus.map((l) => l.messageId), [10, 12]);
   assertEquals(lus[0].demande, "illisible");
   assertEquals(lus[1].auteurId, 4);
+});
+
+Deno.test("UNE DEMANDE DE RP N'EST PAS UNE DEMANDE DE MIRACLE, ni l'inverse", () => {
+  const miracle = "[[WM-MIRACLE:b1490000-0000-0000-0000-0000000000a1,37,14,f,]]";
+  const lus = [{ id: 1, auteurId: 4, auteurPseudo: "Jake", corps: UNE_DEMANDE }];
+  assertEquals(demandesDeMiracle(lus), []);
+  assertEquals(demandesDeRpDes([{ ...lus[0], corps: miracle }]), []);
 });

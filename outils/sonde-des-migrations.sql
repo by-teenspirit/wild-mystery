@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0149 ».
+--  ligne, « la base porte les 0001 à 0150 ».
 --
---  363 repères, tirés de 149 migrations.
+--  369 repères, tirés de 150 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -224,12 +224,17 @@ with attendu (migration, genre, nom, detail) as (values
   ('0146', 'fonction', 'engagements_interieur', ''),
   ('0147', 'fonction', 'fiche_retrouvee', ''),
   ('0148', 'fonction', 'stats_du_joueur', ''),
-  ('0149', 'fonction', 'rp_demande_deposer', ''),
-  ('0149', 'fonction', 'rp_demande_geste', ''),
-  ('0149', 'fonction', 'rp_demande_rejointe', ''),
-  ('0149', 'fonction', 'rp_demande_visible', ''),
-  ('0149', 'fonction', 'rp_demandes_du_sujet', ''),
-  ('0149', 'fonction', 'rp_demandes_libres_ouvertes', ''),
+  ('0149', 'fonction', 'miracle_delai', ''),
+  ('0149', 'fonction', 'miracle_echanger', ''),
+  ('0149', 'fonction', 'miracle_prochain', ''),
+  ('0149', 'fonction', 'miracle_refus', ''),
+  ('0149', 'fonction', 'mon_miracle', ''),
+  ('0150', 'fonction', 'rp_demande_deposer', ''),
+  ('0150', 'fonction', 'rp_demande_geste', ''),
+  ('0150', 'fonction', 'rp_demande_rejointe', ''),
+  ('0150', 'fonction', 'rp_demande_visible', ''),
+  ('0150', 'fonction', 'rp_demandes_du_sujet', ''),
+  ('0150', 'fonction', 'rp_demandes_libres_ouvertes', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -374,7 +379,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0140', 'table', 'marche_proposition', ''),
   ('0144', 'table', 'forum_de_rp', ''),
   ('0145', 'table', 'sujet_hors_rp', ''),
-  ('0149', 'table', 'rp_demande', '')
+  ('0149', 'table', 'miracle', ''),
+  ('0150', 'table', 'rp_demande', '')
 ),
 manquant as (
   select * from attendu a
@@ -398,5 +404,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0149 — rien ne manque'
+  'la base porte les 0001 à 0150 — rien ne manque'
 ) as "où en est la base";

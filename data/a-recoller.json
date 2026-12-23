@@ -623,6 +623,14 @@
       "empreinte": null,
       "le": null,
       "constat": "23 déc. 2026 : le mini tuto, avec les captures du carnet. Jamais confirmé."
+    },
+    "demander-un-rp": {
+      "quoi": "Demander un rp (le tableau des demandes)",
+      "ou": "https://mysteryinrhode.forumactif.com/t311 (1er message)",
+      "fichier": "templates/demander-un-rp.a-coller.min.html",
+      "empreinte": null,
+      "le": null,
+      "constat": "23 déc. 2026 : le tableau des demandes de RP (0150). Jamais confirmé."
     }
   },
   "_constat": "Un `constat` est une mesure prise À LA MAIN sur le forum, un jour donné. L'outil ne lit pas le forum ; quand quelqu'un l'a fait pour lui, ça se note ici, sinon l'observation meurt dans une conversation."

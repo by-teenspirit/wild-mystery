@@ -46,7 +46,8 @@ css/45-citation-code-spoiler.css
 css/46-le-marche.css
 css/47-le-repertoire-des-pre-liens.css
 css/48-les-engagements.css
-css/49-les-demandes-de-rp.css
+css/49-l-echange-miracle.css
+css/50-les-demandes-de-rp.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -173,6 +174,7 @@ outils/messenger-noms.py
 outils/messenger.mjs
 outils/migrations-rejouables.sh
 outils/minifier-le-code.py
+outils/miracle.mjs
 outils/moderation.mjs
 outils/natures.ts
 outils/navigation.mjs
@@ -250,6 +252,8 @@ src/adaptateurs/faune/laboratoires.test.ts
 src/adaptateurs/faune/laboratoires.ts
 src/adaptateurs/faune/marches.test.ts
 src/adaptateurs/faune/marches.ts
+src/adaptateurs/faune/miracles.test.ts
+src/adaptateurs/faune/miracles.ts
 src/adaptateurs/faune/sujet-du-carnet.test.ts
 src/adaptateurs/faune/sujet-du-carnet.ts
 src/adaptateurs/faune/traits.test.ts
@@ -343,6 +347,7 @@ src/adaptateurs/navigateur/module-mention.test.ts
 src/adaptateurs/navigateur/module-mention.ts
 src/adaptateurs/navigateur/module-messagerie.ts
 src/adaptateurs/navigateur/module-messenger.ts
+src/adaptateurs/navigateur/module-miracle.ts
 src/adaptateurs/navigateur/module-navigation.ts
 src/adaptateurs/navigateur/module-pagination.ts
 src/adaptateurs/navigateur/module-panneau-staff.ts
@@ -402,6 +407,8 @@ src/adaptateurs/supabase/fouille.ts
 src/adaptateurs/supabase/jeu.ts
 src/adaptateurs/supabase/marche.test.ts
 src/adaptateurs/supabase/marche.ts
+src/adaptateurs/supabase/miracle.test.ts
+src/adaptateurs/supabase/miracle.ts
 src/adaptateurs/supabase/oeuf.ts
 src/adaptateurs/supabase/pension.test.ts
 src/adaptateurs/supabase/pension.ts
@@ -447,6 +454,8 @@ src/application/message-de-tour.test.ts
 src/application/message-de-tour.ts
 src/application/message-du-marche.test.ts
 src/application/message-du-marche.ts
+src/application/message-du-miracle.test.ts
+src/application/message-du-miracle.ts
 src/application/oublier-les-abandons.test.ts
 src/application/oublier-les-abandons.ts
 src/application/parcourir-les-zones.test.ts
@@ -490,6 +499,8 @@ src/application/suivre-le-staff.test.ts
 src/application/suivre-le-staff.ts
 src/application/synchroniser-le-palier.test.ts
 src/application/synchroniser-le-palier.ts
+src/application/tenir-l-echange-miracle.test.ts
+src/application/tenir-l-echange-miracle.ts
 src/application/tenir-le-marche.test.ts
 src/application/tenir-le-marche.ts
 src/application/tenir-les-demandes-de-rp.test.ts
@@ -515,6 +526,7 @@ src/contrat/infobulle.supabase.test.ts
 src/contrat/journal.supabase.test.ts
 src/contrat/marche.supabase.test.ts
 src/contrat/medailles.supabase.test.ts
+src/contrat/miracle.supabase.test.ts
 src/contrat/mon-ecriture.supabase.test.ts
 src/contrat/mon-sujet.supabase.test.ts
 src/contrat/pokedex.supabase.test.ts
@@ -558,6 +570,8 @@ src/domaine/medailles.test.ts
 src/domaine/medailles.ts
 src/domaine/meteo.test.ts
 src/domaine/meteo.ts
+src/domaine/miracle.test.ts
+src/domaine/miracle.ts
 src/domaine/nature.test.ts
 src/domaine/nature.ts
 src/domaine/oeuf.test.ts
@@ -644,6 +658,8 @@ src/navigateur/marche.test.ts
 src/navigateur/marche.ts
 src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
+src/navigateur/miracle.test.ts
+src/navigateur/miracle.ts
 src/navigateur/navigation.test.ts
 src/navigateur/navigation.ts
 src/navigateur/notifications.test.ts
@@ -858,7 +874,8 @@ supabase/migrations/0145_ramener_un_fossile_n_est_pas_un_rp.sql
 supabase/migrations/0146_ce_que_mes_sujets_ouverts_engagent.sql
 supabase/migrations/0147_la_fiche_publiee_se_retrouve.sql
 supabase/migrations/0148_les_comptes_sur_la_carte.sql
-supabase/migrations/0149_les_demandes_de_rp.sql
+supabase/migrations/0149_l_echange_miracle.sql
+supabase/migrations/0150_les_demandes_de_rp.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -878,6 +895,7 @@ supabase/tests/garanties-droits.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql
+supabase/tests/garanties-miracle.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-rls.sql

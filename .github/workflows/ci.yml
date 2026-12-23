@@ -605,6 +605,9 @@ jobs:
       - name: Le mini tuto des fiches de liens (t125)
         run: deno task tuto-fiche-de-liens
 
+      - name: Les demandes de RP (t311)
+        run: deno task demandes-de-rp
+
       #  Ajoutés le 8 novembre. Le garde-fou n° 22 refuse un harnais
       #  que le CI ne lance pas : un harnais qu'on lance à la main ne
       #  garde rien.

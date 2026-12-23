@@ -25,8 +25,9 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { lireLesGestes } from "../../domaine/marche.ts";
-import type { DemandeDeRpLue, GesteLu } from "../../application/ports.ts";
+import type { DemandeDeMiracleLue, DemandeDeRpLue, GesteLu } from "../../application/ports.ts";
 import { lireLaDemande } from "../../domaine/demandes-de-rp.ts";
+import { lireLaDemande as lireLaDemandeDeMiracle } from "../../domaine/miracle.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
@@ -306,7 +307,7 @@ export function gestesDuMarche(
     );
 }
 
-/** Les demandes de RP de t311 (0149), une par message au plus. Une
+/** Les demandes de RP de t311 (0150), une par message au plus. Une
  *  demande citée n'est pas reposée. */
 export function demandesDeRpDes(
   messages: readonly MessageAvecCorps[],
@@ -315,6 +316,22 @@ export function demandesDeRpDes(
     .sort((a, b) => a.id - b.id)
     .flatMap((m) => {
       const demande = lireLaDemande(sansCitations(m.corps));
+      return demande === null
+        ? []
+        : [{ messageId: m.id, auteurId: m.auteurId, auteurPseudo: m.auteurPseudo, demande }];
+    });
+}
+
+/** Les demandes d'échange miracle, dans l'ordre où elles ont été postées :
+ *  les quinze jours se comptent dans cet ordre. UNE PAR MESSAGE, et une
+ *  demande CITÉE n'en est pas une, pour la même raison qu'au marché. */
+export function demandesDeMiracle(
+  messages: readonly MessageAvecCorps[],
+): readonly DemandeDeMiracleLue[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const demande = lireLaDemandeDeMiracle(sansCitations(m.corps));
       return demande === null
         ? []
         : [{ messageId: m.id, auteurId: m.auteurId, auteurPseudo: m.auteurPseudo, demande }];

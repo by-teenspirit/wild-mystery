@@ -54,7 +54,8 @@
      · css/46-le-marche.css
      · css/47-le-repertoire-des-pre-liens.css
      · css/48-les-engagements.css
-     · css/49-les-demandes-de-rp.css
+     · css/49-l-echange-miracle.css
+     · css/50-les-demandes-de-rp.css
    ════════════════════════════════════════════════════════════════════ */
 
 
@@ -36124,6 +36125,36 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
 #modernbb .wm-carnet__sac-engage a {
   color: var(--wm-accent-primaire, #275e7a);
+}
+
+
+#modernbb .postbody .content .wm-miracle .wm-miracle__titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .postbody .content .wm-miracle .wm-miracle__attente {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
+  border-radius: var(--wm-rayon-md, 8px);
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .postbody .content .wm-troc--miracle .wm-troc__tete,
+#modernbb .postbody .content .wm-troc--miracle .wm-marche__signe {
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+}
+
+#modernbb .postbody .content .wm-troc--miracle .wm-marche__cadre--creux {
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
 

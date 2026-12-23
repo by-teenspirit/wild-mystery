@@ -444,6 +444,10 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  défendre par écrit, et la défense est dans la migration.
     "pensionnaires_du_sujet",
     "repertoire",
+    //  `rp_demandes_du_sujet` (0150) : le tableau de t311, sujet ouvert à
+    //  tous. Ce qu'on écrirait dans le message : le pseudo, le type, l'idée
+    //  de contexte, l'avatar. Ni courriel, ni date de retrait.
+    "rp_demandes_du_sujet",
     //  `visages_retenus` (0139) : la page des bottins est publique, et un
     //  visiteur doit voir qu'un visage est pris avant de s'inscrire. Elle
     //  ne rend que le faceclaim, le personnage et la date de fin.

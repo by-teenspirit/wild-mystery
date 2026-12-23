@@ -87,12 +87,15 @@
  *  écriture : le garde-fou 52 refuse une famille déclarée à moitié, et
  *  il a refusé celle-ci avant que je l'oublie.
  *
+ *  `WM-MIRACLE` AJOUTÉ LE 23 DÉCEMBRE, avec l'échange miracle (t93),
+ *  dans le même mouvement que son écriture.
+ *
  *  `WM-PENSION` AJOUTÉ LE 18 DÉCEMBRE, et il manquait depuis la veille :
  *  le marqueur du dépôt à plusieurs s'affichait en clair sous le
  *  message du joueur. Même oubli que `WM-PANIER` le 11 décembre — un
  *  marqueur qui naît ailleurs ne se masque pas tout seul. */
 export const MARQUEUR =
-  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
 
 /** Les blocs de message de ModernBB, et rien d'autre : on ne va pas
  *  réécrire le texte de toute la page. */

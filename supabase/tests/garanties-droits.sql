@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(212);
+select plan(215);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -104,6 +104,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_marche')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'mon_marche' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mon_miracle')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mon_miracle' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_sujet')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -524,6 +528,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'menage_oublier_les_abandons reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'menage_oublier_les_abandons' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'miracle_echanger reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'miracle_echanger' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'miracle_echanger reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'miracle_echanger' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'oeuf_du_joueur reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

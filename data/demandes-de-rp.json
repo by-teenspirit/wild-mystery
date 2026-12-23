@@ -1,0 +1,5 @@
+{
+  "_": "Les sujets où l'on demande un RP : la relève y lit les demandes, et le premier message montre le tableau. Relevé sur le forum le 23 décembre 2026.",
+  "_pourquoi": "Comme data/marches.json : la page reconnaît le tableau à `[data-wm-demandes-rp]` dans le premier message, jamais à `t311`. Pour en ouvrir un second, on ajoute une ligne ici et on pousse.",
+  "sujets": [{ "sujetId": 311, "nom": "Demander un rp" }]
+}

@@ -418,6 +418,34 @@ function ouIlRevient(c: PensionEnAttente["charge"]): string {
     "ton équipe depuis ton carnet de bord.</p>";
 }
 
-export const GESTES = ["confie", "pris", "rendu", "ouverte"] as const;
+/*  ── LES GESTES QUE LA RELÈVE SAIT ÉCRIRE ──────────────────────────
 
-export type Geste = typeof GESTES[number];
+    CETTE LISTE EST UNE PORTE, pas une documentation.
+    `poster-les-pensions.ts` refuse d'écrire un geste qui n'y figure
+    pas, et laisse son annonce en file plutôt que de poster un encadré
+    vide. C'est voulu : la base peut avoir une migration d'avance sur la
+    fonction Edge.
+
+    Le 23 décembre 2026, « eclosion » manquait ici alors que `PHRASES`
+    et le `switch` plus bas la traitaient depuis cinq jours. Résultat :
+    l'œuf de Callista a éclos pour de bon — Pokémon créé, œuf consommé —
+    et le Maître du Jeu est resté muet pendant quatre jours, avec cette
+    ligne dans le journal à chaque passage :
+
+      « eclosion » n'est pas un geste que cette relève sait écrire
+
+    Aucun essai ne l'a vu, et c'est le plus instructif : il en existait
+    un pour la porte, mais il poussait un FAUX geste (« transmute ») et
+    vérifiait qu'elle le rejette. La porte avait donc l'air juste
+    pendant qu'elle rejetait un vrai geste. Un essai qui ne montre
+    qu'un refus ne dit rien de ce qui doit passer.
+
+    DONC LA LISTE N'EST PLUS ÉCRITE À LA MAIN : elle est lue dans
+    `PHRASES`, qui devient la seule source. Ajouter un geste, c'est
+    ajouter sa phrase — la porte s'ouvre d'elle-même, et le `switch`
+    plus bas ne compile pas tant qu'il ne traite pas le nouveau cas.
+    Un essai de cohérence aurait signalé l'oubli ; ceci le rend
+    impossible. */
+export const GESTES = Object.keys(PHRASES) as readonly Geste[];
+
+export type Geste = keyof typeof PHRASES;

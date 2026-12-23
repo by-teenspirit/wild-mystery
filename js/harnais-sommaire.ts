@@ -27,6 +27,11 @@ import {
   poserLeFormulaireDeDemande,
   poserLeTableauDesDemandes,
 } from "../src/adaptateurs/navigateur/module-demandes-de-rp.ts";
+import {
+  dessinerLesDemandesDeMiracle,
+  poserLeGuichetDuMiracle,
+} from "../src/adaptateurs/navigateur/module-miracle.ts";
+import { lireMonMiracle } from "../src/navigateur/miracle.ts";
 import { lireMesOeufs } from "../src/navigateur/oeufs.ts";
 import {
   poserLaSuivante,
@@ -426,6 +431,24 @@ g.wmPoserLesDemandes = (
     geste: (messageId, geste) =>
       (g.wmGeste as (m: number, x: "trouve" | "retire") => Promise<boolean>)(messageId, geste),
   });
+};
+
+/*  L'ÉCHANGE MIRACLE (23 décembre), pour `outils/miracle.mjs` : la
+    réponse brute de `mon_miracle`, par sa vraie porte. Rend le nombre
+    de cartes posées dans les messages. */
+// deno-lint-ignore no-explicit-any
+g.wmPoserLeMiracle = (mien: any, moi: number | null, especes: any): number => {
+  masquerLesMarqueurs(document);
+  const d = {
+    doc: document,
+    mien: lireMonMiracle(mien),
+    moi,
+    brouillon: BrouillonForumactif.surLaPage(document),
+    especes: new Map<number, string>(especes),
+    spriteDe: (id: number) => `/sprites/${id}.png`,
+  };
+  poserLeGuichetDuMiracle(d);
+  return dessinerLesDemandesDeMiracle(d);
 };
 
 /*  LE MARCHÉ (23 décembre), pour `outils/marche.mjs` : les réponses

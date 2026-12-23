@@ -96,6 +96,9 @@ import { TenirLeMarche } from "../../../src/application/tenir-le-marche.ts";
 import { MiracleSupabase } from "../../../src/adaptateurs/supabase/miracle.ts";
 import { MiraclesEnFichier } from "../../../src/adaptateurs/faune/miracles.ts";
 import { TenirLEchangeMiracle } from "../../../src/application/tenir-l-echange-miracle.ts";
+import { TenirLesDemandesDeRp } from "../../../src/application/tenir-les-demandes-de-rp.ts";
+import { DemandesDeRpSupabase } from "../../../src/adaptateurs/supabase/demandes-de-rp.ts";
+import { SujetsDeDemandesEnFichier } from "../../../src/adaptateurs/faune/demandes-de-rp.ts";
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
 import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouveaux-messages.ts";
@@ -133,7 +136,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-verrous";
+const VERSION = "2026-12-23-miracle-et-partenaires";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -158,7 +161,7 @@ const VERSION = "2026-12-23-verrous";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "80362ec9ba17f649";
+const EMPREINTE = "0c8c495fcf92fe99";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -312,6 +315,8 @@ type Montage = {
   readonly marche: TenirLeMarche;
   /** Tâche 14 : l'échange miracle (t93). */
   readonly miracle: TenirLEchangeMiracle;
+  /** Tâche 15 : les demandes de RP de t311 (0150). */
+  readonly partenaires: TenirLesDemandesDeRp;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -749,6 +754,13 @@ function assembler(reglages: Reglages): Montage {
       new JournalSupabase(appeler),
       reglages.WM_RACINE_DONNEES,
     ),
+    partenaires: new TenirLesDemandesDeRp(
+      new SujetsDeDemandesEnFichier(lecteurHttp(), reglages.WM_RACINE_DONNEES),
+      forumEnLecture,
+      new DemandesDeRpSupabase(appeler),
+      new CurseurSupabase(appeler),
+      new JournalSupabase(appeler),
+    ),
     medailles: new DecernerLesMedailles(
       new MedaillesSupabase(appeler),
       new JournalSupabase(appeler),
@@ -836,6 +848,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     visages,
     marche,
     miracle,
+    partenaires,
     menage,
     rp,
     verrou,
@@ -972,6 +985,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  L'ÉCHANGE MIRACLE JUSTE APRÈS : il déplace un Pokémon, et un
     //  Pokémon annoncé au marché ne peut pas partir. Il ne lève jamais.
     const miracles = await miracle.executer();
+
+    //  LES DEMANDES DE RP (t311) : rien ne bouge d'argent, rien ne se
+    //  poste. Elle ne lève jamais.
+    const demandesDeRp = await partenaires.executer();
 
     //  ── LE COMPTOIR AVANT LE LABORATOIRE, DANS LE MÊME PASSAGE ───────
     //
@@ -1152,6 +1169,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       miracle_echanges: miracles.echanges,
       miracle_refuses: miracles.refuses,
       miracle_en_echec: miracles.erreurs,
+      partenaires_deposees: demandesDeRp.deposees,
+      partenaires_rejointes: demandesDeRp.rejointes,
+      partenaires_illisibles: demandesDeRp.illisibles,
+      partenaires_en_echec: demandesDeRp.erreurs,
       //  LE COMPTOIR : ce qu'on a MIS EN FILE ce passage-ci. À lire avec
       //  `fossiles_rendus` juste en dessous : les demandes entrent ici
       //  et sortent là, au même tour depuis le 12 décembre.

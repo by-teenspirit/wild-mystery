@@ -234,3 +234,47 @@ Deno.test("LA TÂCHE S'ARRÊTE À CE QU'ON LUI DEMANDE", async () => {
   assertEquals(r.publiees.length, 2);
   assertEquals(file.restantes.length, 3);
 });
+
+Deno.test("UNE ÉCLOSION EST POSTÉE, PAS ÉCARTÉE", async () => {
+  /*  LA PANNE DU 23 DÉCEMBRE 2026, EN UN ESSAI.
+
+      « eclosion » manquait dans GESTES alors que le message savait
+      l'écrire. La porte au-dessus l'a donc écartée à chaque passage, en
+      laissant cette ligne dans le journal :
+
+        « eclosion » n'est pas un geste que cette relève sait écrire
+
+      Et pendant ce temps l'œuf de Callista était consommé, le Pokémon
+      né, le Maître du Jeu muet. Quatre jours.
+
+      L'essai voisin, « UN GESTE INCONNU NE POSTE RIEN », poussait un
+      FAUX geste et vérifiait le refus : la porte avait l'air juste
+      pendant qu'elle rejetait un vrai geste. Celui-ci pousse un VRAI
+      geste et vérifie qu'il passe. C'est l'autre moitié, celle qui
+      manquait, et c'est elle qui compte : un refus bien testé ne dit
+      rien de ce qui doit entrer.  */
+  const file = new FileEnMemoire().ajouter({
+    messageId: 15860,
+    quoi: "eclosion",
+    charge: {
+      pokemon: "Tournegrin",
+      espece: "Tournegrin",
+      niveau: 1,
+      sexe: "f",
+      nature: "Jovial",
+      chromatique: false,
+      ou: "equipe",
+      place: 2,
+    },
+  });
+  const forum = posteur(() => 15861);
+  const { poster } = tache(file, forum);
+
+  const r = await poster.executer();
+
+  assertEquals(r.erreurs, [], "aucune erreur : le geste est connu");
+  assertEquals(r.publiees.length, 1, "l'annonce est partie");
+  assertEquals(file.restantes.length, 0, "elle ne reste pas en file");
+  assertStringIncludes(forum.vus[0].corps, "ton œuf a éclos");
+  assertStringIncludes(forum.vus[0].corps, "Tournegrin");
+});
