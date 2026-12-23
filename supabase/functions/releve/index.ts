@@ -77,6 +77,7 @@ import {
   PensionsSupabase,
   SujetsDePensionSupabase,
 } from "../../../src/adaptateurs/supabase/pension.ts";
+import { OeufsSupabase } from "../../../src/adaptateurs/supabase/oeuf.ts";
 import { RefusSupabase } from "../../../src/adaptateurs/supabase/refus.ts";
 import { TraitsEnFichiers } from "../../../src/adaptateurs/faune/traits.ts";
 import {
@@ -124,7 +125,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-ct";
+const VERSION = "2026-12-23-oeufs";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -149,7 +150,7 @@ const VERSION = "2026-12-23-ct";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "e950456d41fd68e5";
+const EMPREINTE = "d2e5914a53700dfe";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -447,6 +448,14 @@ function assembler(reglages: Reglages): Montage {
     //  C'est la panne du 7 décembre dans sa forme exacte : « aucune
     //  ligne du dépôt n'appelait confier_un_pokemon ».
     forumEnLecture,
+    //  LES ÉCLOSIONS (22 décembre). Le lecteur des `[[WM-OEUF:…]]`, puis
+    //  les œufs eux-mêmes. « Il est toujours pas passé » — 23 décembre,
+    //  le message 15860 de /t1028 : la lecture des demandes existait et
+    //  était testée, et la relève la sautait à chaque passage parce que
+    //  ces deux ports restaient nuls ici. Troisième fois que la même
+    //  panne arrive par la même porte, après la pension et les dépôts.
+    forumEnLecture,
+    new OeufsSupabase(appeler),
   );
 
   const parcourir = new ParcourirLesZones(
