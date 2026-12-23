@@ -450,7 +450,7 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
 /*  ── PLUS ÉTROIT ──────────────────────────────────────────────────── */
 /*  ── LE MODE D'EMPLOI, au-dessus du répertoire ─────────────────────
-    Quatre étapes de même taille, puis ce qu'il faut savoir. Il est écrit
+    Quatre blocs de même taille, et le texte de Callista. Il est écrit
     dans le message : ces règles valent aussi sans le script. */
 #modernbb .postbody .content .wm-prl-guide {
   container-type: inline-size;
@@ -507,23 +507,8 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
-#modernbb .postbody .content .wm-prl-guide__savoir {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--wm-espace-14, 14px);
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
-  margin-top: var(--wm-espace-14, 14px);
-  background: var(--wm-fond-douce, #f3e1d2);
-  border-radius: var(--wm-rayon-lg, 10px);
-}
-
-#modernbb .postbody .content .wm-prl-guide__savoir .wm-prl-guide__texte {
-  grid-column: auto;
-}
-
 @container (max-width: 620px) {
-  #modernbb .postbody .content .wm-prl-guide__etapes,
-  #modernbb .postbody .content .wm-prl-guide__savoir {
+  #modernbb .postbody .content .wm-prl-guide__etapes {
     grid-template-columns: minmax(0, 1fr);
   }
 
