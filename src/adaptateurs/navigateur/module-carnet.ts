@@ -2076,6 +2076,10 @@ export function poserMesBoites(
       c.sac.length = 0;
       c.sac.push(...neuf.sac);
     }
+    //  LE PLAN A PU CHANGER (apprise, oubliée, CT) : on le redemande.
+    //  L'ancien reste affiché en attendant, sans clignoter.
+    plansDemandes.clear();
+    apprendALaPlaceDe = null;
     peindre();
   };
 
@@ -2236,17 +2240,17 @@ export function poserMesBoites(
         la page est ouverte. */
     if (attaques?.aVenir !== undefined) {
       sortie.push(titre("Ce qu'il apprend en montant"));
+      if (!plansDemandes.has(p.id)) {
+        plansDemandes.add(p.id);
+        const aVenir = attaques.aVenir;
+        void (async () => {
+          plans.set(p.id, lirePlan(await aVenir(p.id)));
+          if (choisi === p.id) peindreLeDetail();
+        })();
+      }
       const plan = plans.get(p.id);
       if (plan === undefined) {
         sortie.push(el(doc, "p", "wm-boites__dit", "Un instant…"));
-        if (!plansDemandes.has(p.id)) {
-          plansDemandes.add(p.id);
-          const aVenir = attaques.aVenir;
-          void (async () => {
-            plans.set(p.id, lirePlan(await aVenir(p.id)));
-            if (choisi === p.id) peindreLeDetail();
-          })();
-        }
       } else if (plan.length === 0) {
         sortie.push(el(
           doc,
@@ -2263,9 +2267,58 @@ export function poserMesBoites(
           li.append(
             el(doc, "span", "wm-boites__plan-niveau", `Niv. ${c.niveau}`),
             el(doc, "span", "wm-boites__plan-nom", c.nom),
-            el(doc, "span", "wm-boites__plan-etat", MOT_DE_L_ETAT[c.etat] ?? ""),
           );
           liste.append(li);
+          if (c.etat !== "apprenable") {
+            li.append(el(doc, "span", "wm-boites__plan-etat", MOT_DE_L_ETAT[c.etat] ?? ""));
+            continue;
+          }
+
+          /*  « APPRENABLE » EST UN BOUTON (0151, 23 décembre). C'était
+              une étiquette : elle annonçait un geste que rien ne
+              permettait de faire.
+
+              UNE CASE LIBRE : elle s'y pose, en un clic. QUATRE CASES
+              PRISES : le clic ouvre le choix, et chaque bouton nomme ce
+              qu'on perd — comme pour une capacité en attente. */
+          const poser = async (b: HTMLButtonElement, i: number) => {
+            b.disabled = true;
+            const fait = await attaques.apprendre(p.id, c.capaciteId, i);
+            dernierMot = fait
+              ? `${c.nom} est en case ${i}.`
+              : `${c.nom} n'a pas pu être apprise. Recharge la page.`;
+            await relireEtRepeindre();
+          };
+          const libre = [1, 2, 3, 4].find((i) => !p.capacites!.some((x) => x.position === i));
+          const ouvert = libre === undefined && apprendALaPlaceDe === c.capaciteId;
+          const b = el(
+            doc,
+            "button",
+            "wm-boites__plan-apprendre",
+            ouvert ? "Annuler" : "Apprendre",
+          );
+          b.type = "button";
+          b.setAttribute("aria-label", ouvert ? "Annuler" : `Apprendre ${c.nom}`);
+          if (libre === undefined) b.setAttribute("aria-expanded", String(ouvert));
+          b.addEventListener("click", () => {
+            if (libre !== undefined) {
+              void poser(b, libre);
+              return;
+            }
+            apprendALaPlaceDe = ouvert ? null : c.capaciteId;
+            peindreLeDetail();
+          });
+          li.append(b);
+          if (!ouvert) continue;
+
+          const choix = el(doc, "li", "wm-boites__remplacer wm-boites__plan-choix");
+          for (const prise of [...p.capacites].sort((x, y) => x.position - y.position)) {
+            const r = el(doc, "button", "wm-carnet__bouton", `Remplacer ${prise.nom}`);
+            r.type = "button";
+            r.addEventListener("click", () => void poser(r, prise.position));
+            choix.append(r);
+          }
+          liste.append(choix);
         }
         sortie.push(liste);
       }
@@ -2397,6 +2450,9 @@ export function poserMesBoites(
   //  appel par Pokémon tant que la page vit.
   const plans = new Map<string, CapaciteDuPlan[]>();
   const plansDemandes = new Set<string>();
+  /** La capacité « apprenable » dont on choisit la place, quatre cases
+   *  prises. */
+  let apprendALaPlaceDe: number | null = null;
 
   const blocDuNom = (p: PokemonDuCarnet): Node[] => {
     const espece = decor.especes.get(p.especeId) ?? "ce Pokémon";

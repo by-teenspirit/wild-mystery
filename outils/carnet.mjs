@@ -9023,6 +9023,24 @@ async function ouvrirUnPokemon(indice = 0) {
   const opacite = await lignes.last().evaluate((n) => getComputedStyle(n).opacity);
   dire("CE QUI EST DÉJÀ CONNU RECULE", Number(opacite) < 0.6, opacite);
 
+  //  « APPRENABLE » EST UN BOUTON (0151, 23 décembre). Quatre cases
+  //  prises : le premier clic ouvre le choix, il n'écrit rien.
+  const apprendre = q.locator(".wm-boites__plan-apprendre");
+  dire("UNE SEULE LIGNE A SON BOUTON « APPRENDRE »", (await apprendre.count()) === 1);
+  await apprendre.click();
+  dire(
+    "QUATRE CASES PRISES : LE CLIC DEMANDE LAQUELLE REMPLACER",
+    (await q.locator(".wm-boites__plan-choix button").count()) === 4 &&
+      !appels.some((a) => a.ou === "apprendre_une_capacite"),
+  );
+  if (process.env.WM_PHOTO_PLAN) {
+    await q.locator(".wm-boites__plan-capacites").screenshot({
+      path: process.env.WM_PHOTO_PLAN,
+    });
+  }
+  await apprendre.click();
+  dire("ET « ANNULER » REFERME", (await q.locator(".wm-boites__plan-choix").count()) === 0);
+
   //  UNE FOIS PAR POKÉMON : repeindre la fiche ne redemande rien.
   await q.locator(".wm-boites__attaque:not(.wm-boites__attaque--vide)").first().click();
   await q.waitForTimeout(300);
@@ -9032,6 +9050,38 @@ async function ouvrirUnPokemon(indice = 0) {
     String(appels.filter((a) => a.ou === "aVenir").length),
   );
   await q.close();
+}
+
+{
+  //  ── APPRENDRE DEPUIS LE PLAN (0151) ────────────────────────────
+  //  Une case libre : un clic, et elle s'y pose. Ce pokémon tient ses
+  //  cases 1 et 3 : la première libre est la 2.
+  const { q, appels } = await ouvrirUnPokemon(A_DEUX_CAPACITES);
+  await q.waitForTimeout(500);
+  await q.locator(".wm-boites__plan-apprendre").click();
+  await q.waitForTimeout(500);
+  const parti = appels.find((a) => a.ou === "apprendre_une_capacite")?.corps.p;
+  dire(
+    "UNE CASE LIBRE : « APPRENDRE » Y POSE L'ATTAQUE",
+    parti?.capaciteId === 803 && parti?.position === 2,
+    JSON.stringify(parti),
+  );
+  dire(
+    "ET LE PLAN EST REDEMANDÉ APRÈS",
+    appels.filter((a) => a.ou === "aVenir").length === 2,
+    String(appels.filter((a) => a.ou === "aVenir").length),
+  );
+  await q.close();
+  const autre = await ouvrirUnPokemon(AUX_QUATRE_CASES);
+  await autre.q.waitForTimeout(500);
+  await autre.q.locator(".wm-boites__plan-apprendre").click();
+  await autre.q.locator(".wm-boites__plan-choix button").nth(1).click();
+  await autre.q.waitForTimeout(500);
+  dire(
+    "ET REMPLACER VISE LA CASE NOMMÉE",
+    autre.appels.find((a) => a.ou === "apprendre_une_capacite")?.corps.p?.position === 2,
+  );
+  await autre.q.close();
 }
 
 {

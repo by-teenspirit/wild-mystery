@@ -238,14 +238,37 @@ essai("sans case libre et sans position, la fonction refuse", async (url) => {
   assertEquals(await enAttente(url), `${CAPS[4]}@24`);
 });
 
-essai("une capacité qui n'attend pas est refusée", async (url) => {
-  //  Sinon la fonction devient « pose n'importe quelle capacité », et
-  //  le niveau auquel une espèce l'apprend ne veut plus rien dire.
+essai("une capacité que son niveau permet s'apprend sans attendre", async (url) => {
+  //  0151 : le carnet la dit « apprenable », la base tient parole.
   await psql(url, `update pokemon set niveau = 24 where id = '${SIEN}';`);
   const rendu = await apprendre(
     url,
     AUTH,
     `{"pokemonId":"${SIEN}","capaciteId":${CAPS[2]},"position":2}`,
+  );
+  assert(/"appris": true/.test(rendu), rendu);
+  assertEquals(await cases(url), `1=${CAPS[0]} 2=${CAPS[2]}`);
+});
+
+essai("une CT qui n'a pas été payée est refusée", async (url) => {
+  //  Sans quoi la fonction devient « pose n'importe quelle CT », et la
+  //  boutique ne vend plus rien.
+  await psql(
+    url,
+    `insert into ct_espece (numero, espece_id)
+       select numero, (select espece_id from pokemon where id = '${SIEN}')
+         from ct order by numero limit 1 on conflict do nothing;`,
+  );
+  const ct = (await psql(url, "select capacite_id from ct order by numero limit 1;")).trim();
+  const rendu = await apprendre(
+    url,
+    AUTH,
+    `{"pokemonId":"${SIEN}","capaciteId":${ct},"position":2}`,
+  );
+  await psql(
+    url,
+    `delete from ct_espece
+      where espece_id = (select espece_id from pokemon where id = '${SIEN}');`,
   );
   assert(/CAPACITE_PAS_EN_ATTENTE/.test(rendu), rendu);
   assertEquals(await cases(url), `1=${CAPS[0]}`);

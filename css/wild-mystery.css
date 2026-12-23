@@ -22812,6 +22812,38 @@ body.wm-focus-visible #modernbb :focus-visible {
   white-space: nowrap;
 }
 
+#modernbb .wm-boites__plan-apprendre {
+  padding: 4px 10px;
+  border: 1px solid currentcolor;
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: none;
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  white-space: nowrap;
+}
+
+#modernbb .wm-boites__plan-apprendre:hover:not(:disabled) {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-boites__plan-apprendre:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+#modernbb .wm-boites__plan-apprendre:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+#modernbb .wm-boites__plan-choix {
+  grid-column: 1 / -1;
+  list-style: none;
+}
+
 #modernbb .wm-boites__plan-ligne[data-wm-etat="connue"] {
   opacity: 0.45;
 }

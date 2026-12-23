@@ -203,6 +203,20 @@ essai("les deux valeurs traversent les cinq relais", async (url) => {
     `${PIKACHU}:inconnu:nul:false`,
     `${ABSOL}:f:${PRESSION}:true`,
   ]);
+
+  //  ILS ARRIVENT AVEC LEURS ATTAQUES (0151). Jusque-là, un capturé
+  //  entrait en boîte sans une seule.
+  assertEquals(
+    await psql(
+      url,
+      `select count(*) from pokemon k where k.capture_dans = ${SUJET}
+          and (select coalesce(array_agg(c.capacite_id order by c.position), '{}')
+                 from pokemon_capacite c where c.pokemon_id = k.id)
+              = capacites_de_depart(k.espece_id, k.niveau)
+          and exists (select 1 from pokemon_capacite c where c.pokemon_id = k.id);`,
+    ),
+    "2",
+  );
 });
 
 essai("un combat ouvert sans les deux clés ne lève pas", async (url) => {
