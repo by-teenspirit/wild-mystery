@@ -683,6 +683,8 @@ src/navigateur/personnages.test.ts
 src/navigateur/personnages.ts
 src/navigateur/points-du-forum.test.ts
 src/navigateur/points-du-forum.ts
+src/navigateur/pokedex-du-carnet.test.ts
+src/navigateur/pokedex-du-carnet.ts
 src/navigateur/pre-lien.test.ts
 src/navigateur/pre-lien.ts
 src/navigateur/preferences.test.ts

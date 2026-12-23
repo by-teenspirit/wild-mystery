@@ -4837,7 +4837,9 @@ for (
       solde: document.querySelector(".wm-carnet__sac-solde")?.textContent ?? "",
       objets: cases.map((e) => e.getAttribute("aria-label") ?? ""),
       noms: cases.map((e) => e.querySelector(".wm-carnet__case-nom")?.textContent ?? ""),
-      quantites: cases.map((e) => e.querySelector(".wm-carnet__case-combien")?.textContent ?? ""),
+      quantites: cases.map((e) =>
+        e.querySelector(".wm-carnet__case-combien")?.textContent ?? ""
+      ),
       marques: cases.map((e) =>
         e.querySelector(".wm-carnet__case-marque")?.className.split("--")[1] ?? ""
       ),
@@ -4975,8 +4977,9 @@ for (
       ballMarquee: ball?.classList.contains("wm-carnet__case-objet--manque") ?? false,
       ballPoint: ball?.querySelector(".wm-carnet__case-engage--manque") !== null,
       ballEtiquette: ball?.getAttribute("aria-label") ?? "",
-      superPoint: sup?.querySelector(".wm-carnet__case-engage:not(.wm-carnet__case-engage--manque)") !==
-        null,
+      superPoint:
+        sup?.querySelector(".wm-carnet__case-engage:not(.wm-carnet__case-engage--manque)") !==
+          null,
       superEtiquette: sup?.getAttribute("aria-label") ?? "",
       potionMarquee: potion?.classList.contains("wm-carnet__case-objet--manque") ?? true,
       potionPoint: potion?.querySelector(".wm-carnet__case-engage") !== null,
@@ -5069,53 +5072,68 @@ for (
 {
   await p.click("[data-wm-carnet-onglet='mon-pokedex']");
   await p.waitForTimeout(250);
+  //  ── PISTE D (23 décembre) : la grille de A, les zones de B ──────
+  //
+  //  ON NE POSE QUE LA PAGE : quarante cases, plus neuf cent
+  //  cinquante-cinq. Les trois espèces vues du décor (Tutafeh, Onix,
+  //  Crabicoque) vivent toutes aux Steppes Arides : on y va pour
+  //  mesurer les totaux et les trois dessins.
+  await p.click("[data-wm-dex-zone]");
+  await p.click("[data-wm-dex-tuile='zone-36']");
+  await p.waitForTimeout(150);
+  //  SOIXANTE-SIX ESPÈCES AUX STEPPES, DONC DEUX PAGES : Onix est sur
+  //  la première, Tutafeh et Crabicoque sur la seconde.
+  const page1 = await p.evaluate(() =>
+    document.querySelectorAll(".wm-carnet__case--attrape").length
+  );
+  await p.click("[data-wm-dex-page='2']");
+  await p.waitForTimeout(120);
   const vu = await p.evaluate(() => ({
     cases: document.querySelectorAll("[data-wm-carnet-grille] .wm-carnet__case").length,
     attrapees: document.querySelectorAll(".wm-carnet__case--attrape").length,
     croisees: document.querySelectorAll(".wm-carnet__case--croise").length,
+    balles: document.querySelectorAll(".wm-carnet__case--attrape .wm-carnet__case-ball").length,
+    ballesAilleurs: document.querySelectorAll(
+      ".wm-carnet__case:not(.wm-carnet__case--attrape) .wm-carnet__case-ball",
+    ).length,
     compte: document.querySelector("[data-wm-carnet-dex-compte]")?.textContent?.trim() ?? "",
     total: document.querySelector("[data-wm-carnet-dex-total]")?.textContent?.trim() ?? "",
-    //  ── LES TROIS ÉTATS SE DISTINGUENT À L'ŒIL (3 décembre) ──────
-    //
-    //  « Afficher la silhouette de tous les pokémons avant qu'on les
-    //  rencontre. Rencontré : noir et blanc, petite opacité. Capturé :
-    //  couleur, opaque. » Trois dessins du MÊME sprite, et c'est ce
-    //  qu'on mesure : le filtre calculé, pas la classe.
+    nomsCaches: [...document.querySelectorAll(".wm-carnet__case--inconnu .wm-carnet__case-nom")]
+      .every((n) => n.textContent === ""),
+    numeros: [...document.querySelectorAll(".wm-carnet__case-no")].every((n) =>
+      /^N° \d+$/.test(n.textContent ?? "")
+    ),
     peint: (() => {
       const lire = (classe) => {
         const c = document.querySelector(`.wm-carnet__case--${classe} img`);
         if (c === null) return null;
         const st = getComputedStyle(c);
-        return { filtre: st.filter, opacite: st.opacity };
+        return { filtre: st.filter, opacite: st.opacity, fit: st.objectFit };
       };
-      return {
-        inconnu: lire("inconnu"),
-        croise: lire("croise"),
-        attrape: lire("attrape"),
-      };
+      return { inconnu: lire("inconnu"), croise: lire("croise"), attrape: lire("attrape") };
     })(),
     filtres: document.querySelectorAll("[data-wm-carnet-filtres] button").length,
   }));
   dire(
-    //  LE COMPTE SE LIT DANS LE FICHIER, il ne s'écrit pas ici. « 933 »
-    //  était vrai jusqu'au 6 novembre ; le Pokédex en porte 955 depuis
-    //  que les lignées fossiles l'ont rejoint, et ce contrôle criait
-    //  pour une bonne donnée.
-    `le Pokédex montre les ${AU_DEX} espèces, et ses trois états se distinguent : ombre, noir et blanc, couleur`,
-    vu.cases === AU_DEX && vu.attrapees === 2 && vu.croisees === 1 &&
-      vu.compte === `2 / ${AU_DEX}` &&
-      vu.total === String(AU_DEX) &&
-      //  JAMAIS CROISÉE : une ombre pleine.
+    //  LE COMPTE SE LIT DANS LE FICHIER, il ne s'écrit pas ici (955
+    //  depuis le 6 novembre).
+    "le Pokédex dit ses totaux, et ses trois états se distinguent : ombre, noir et blanc, couleur avec Poké Ball",
+    vu.compte === "2" && vu.total === String(AU_DEX).replace(/\B(?=(\d{3})+$)/g, "\u202f") &&
+      page1 === 1 && vu.attrapees === 1 && vu.croisees === 1 && vu.balles === 1 &&
+      vu.ballesAilleurs === 0 &&
+      vu.nomsCaches && vu.numeros &&
       /brightness\(0\)/.test(vu.peint?.inconnu?.filtre ?? "") &&
-      //  CROISÉE : en noir et blanc, et plus pâle.
       /grayscale\(1\)/.test(vu.peint?.croise?.filtre ?? "") &&
       Number(vu.peint?.croise?.opacite) < 1 &&
-      //  ATTRAPÉE : rien du tout, c'est l'image telle quelle.
       vu.peint?.attrape?.filtre === "none" &&
       Number(vu.peint?.attrape?.opacite) === 1 &&
-      vu.filtres === 20,
-    JSON.stringify(vu),
+      vu.peint?.attrape?.fit === "scale-down" &&
+      vu.filtres === 3,
+    JSON.stringify({ page1, ...vu }),
   );
+  //  ET ON REVIENT À TOUT, pour les contrôles suivants.
+  await p.click("[data-wm-dex-retour]");
+  await p.waitForTimeout(120);
 }
 
 {
@@ -5194,65 +5212,134 @@ for (
 }
 
 {
-  //  LES FILTRES CACHENT ET MONTRENT, ILS NE RECHARGENT RIEN.
+  //  ── LES ZONES SONT REPLIÉES, ET S'OUVRENT AU CLIC ──────────────
+  //
+  //  « replis les zones par contre, ça s'ouvre que si on clique » —
+  //  23 décembre. Et les paliers se cochent à plusieurs.
   const avant = appels.length;
-  await p.click("[data-wm-filtre='attrape']");
+  const ferme = await p.evaluate(() => ({
+    cache: document.querySelector("[data-wm-dex-choix]")?.hidden === true,
+    dit: document.querySelector("[data-wm-dex-zone]")?.getAttribute("aria-expanded"),
+    cases: document.querySelectorAll("[data-wm-carnet-grille] li").length,
+    pages: document.querySelectorAll("[data-wm-dex-page]").length,
+  }));
+  await p.click("[data-wm-dex-zone]");
+  const tuiles = () =>
+    p.evaluate(() =>
+      [...document.querySelectorAll("[data-wm-dex-tuile]")].map((b) =>
+        b.getAttribute("data-wm-dex-tuile")
+      )
+    );
+  const toutes = await tuiles();
+  await p.click("[data-wm-dex-paliers] button:has-text('Palier 1')");
+  const palier1 = await tuiles();
+  await p.click("[data-wm-dex-paliers] button:has-text('Ailleurs')");
+  const palier1EtAilleurs = await tuiles();
+  dire(
+    "les zones sont repliées, s'ouvrent au clic, et les paliers cochés les trient",
+    ferme.cache && ferme.dit === "false" && ferme.cases === 40 && ferme.pages >= 3 &&
+      toutes.length === 19 && toutes[0] === "toutes" && toutes.at(-1) === "ailleurs" &&
+      palier1.length === 7 && palier1.includes("zone-36") && !palier1.includes("zone-37") &&
+      palier1EtAilleurs.length === 8 && palier1EtAilleurs.includes("ailleurs"),
+    JSON.stringify({
+      ferme,
+      toutes: toutes.length,
+      palier1,
+      palier1EtAilleurs: palier1EtAilleurs.length,
+    }),
+  );
+  await p.click("[data-wm-dex-tuile='zone-36']");
   await p.waitForTimeout(120);
   const vu = await p.evaluate(() => ({
-    visibles: [...document.querySelectorAll("[data-wm-carnet-grille] li")]
-      .filter((li) => !li.hidden).length,
-    toujoursLa: document.querySelectorAll("[data-wm-carnet-grille] li").length,
+    ferme: document.querySelector("[data-wm-dex-choix]")?.hidden === true,
+    nom: document.querySelector("[data-wm-dex-zone-nom]")?.textContent?.trim() ?? "",
+    resume: document.querySelector("[data-wm-dex-zone-resume]")?.textContent?.trim() ?? "",
+    tete:
+      document.querySelector("[data-wm-dex-tete]")?.textContent?.replace(/\s+/g, " ").trim() ??
+        "",
+    retour: document.querySelector("[data-wm-dex-retour]")?.hidden === false,
+    zones: [...document.querySelectorAll("[data-wm-carnet-grille] .wm-carnet__case")]
+      .every((c) => c.getAttribute("data-wm-zone") === "36"),
     adresse: location.hash,
+    onglets: [...document.querySelectorAll("[data-wm-carnet-page]")]
+      .filter((s) => !s.hidden).map((s) => s.getAttribute("data-wm-carnet-page")),
   }));
   dire(
-    "un filtre cache sans recharger, et s'écrit dans l'adresse",
-    vu.visibles === 2 && vu.toujoursLa === AU_DEX && vu.adresse === "#attrape" &&
-      appels.length === avant,
+    "choisir une zone referme le choix, filtre la grille, la décrit au-dessus et s'écrit dans l'adresse",
+    vu.ferme && vu.nom === "Steppes Arides" && /^3 vus · 2 pris sur \d+$/.test(vu.resume) &&
+      /Steppes Arides/.test(vu.tete) && /niveaux \d+ à \d+/.test(vu.tete) && vu.retour &&
+      vu.zones && vu.adresse === "#zone-36" &&
+      vu.onglets.length === 1 && vu.onglets[0] === "mon-pokedex" && appels.length === avant,
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
   );
 }
 
 {
-  //  ET LE FILTRE NE VOLE PAS L'ONGLET : `#attrape` n'est pas une clef
-  //  d'onglet, donc la page reste sur Mon Pokédex.
-  const vu = await p.evaluate(() => ({
-    visibles: [...document.querySelectorAll("[data-wm-carnet-page]")]
-      .filter((s) => !s.hidden).map((s) => s.getAttribute("data-wm-carnet-page")),
+  //  LES ÉTATS ET LA RECHERCHE. Un nom ne trouve QUE ce qu'on a vu :
+  //  chercher une ombre par son nom, ce serait lire son nom.
+  await p.click("[data-wm-filtre='attrape']");
+  await p.waitForTimeout(100);
+  const attrapees = await p.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-carnet-grille] .wm-carnet__case")].map((c) =>
+      c.getAttribute("data-wm-etat")
+    )
+  );
+  await p.click("[data-wm-filtre='toutes']");
+  await p.click("[data-wm-dex-retour]");
+  await p.fill("[data-wm-dex-cherche]", "onix");
+  await p.waitForTimeout(100);
+  const onix = await p.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-carnet-grille] .wm-carnet__case-nom")].map((n) =>
+      n.textContent
+    )
+  );
+  await p.fill("[data-wm-dex-cherche]", "pikachu");
+  await p.waitForTimeout(100);
+  const ombre = await p.evaluate(() => ({
+    cases: document.querySelectorAll("[data-wm-carnet-grille] li").length,
+    vide: document.querySelector("[data-wm-dex-vide]")?.hidden === false,
   }));
+  await p.fill("[data-wm-dex-cherche]", "");
+  await p.waitForTimeout(100);
   dire(
-    "un fragment de filtre ne renvoie pas sur un autre onglet",
-    vu.visibles.length === 1 && vu.visibles[0] === "mon-pokedex",
-    JSON.stringify(vu),
+    "Attrapées ne montre que les attrapées, un nom ne trouve que ce qu'on a vu",
+    attrapees.length === 2 && attrapees.every((e) => e === "attrape") &&
+      onix.length === 1 && onix[0] === "Onix" && ombre.cases === 0 && ombre.vide,
+    JSON.stringify({ attrapees, onix, ombre }),
   );
 }
 
 {
-  await p.click("[data-wm-filtre='toutes']");
-  await p.waitForTimeout(120);
+  //  ── LA FICHE D'UNE ESPÈCE ATTRAPÉE NE DIT PAS « JAMAIS » ─────────
+  //
+  //  Relevé le 23 décembre sur Absol : Poké Ball dans la grille,
+  //  « Attrapés : jamais » dans la fiche.
+  await p.click("[data-wm-dex-zone]");
+  await p.click("[data-wm-dex-tuile='zone-36']");
   await p.click(".wm-carnet__case--attrape");
   await p.waitForTimeout(120);
   const vu = await p.evaluate(() => {
     const f = document.querySelector("[data-wm-carnet-fiche]");
+    const dl = [...(f?.querySelectorAll("dt") ?? [])].map((
+      e,
+    ) => [e.textContent.trim(), e.nextElementSibling?.textContent?.trim()]);
     return {
       ouverte: f?.hidden === false,
       nom: f?.querySelector(".wm-carnet__fiche-nom")?.textContent?.trim() ?? "",
+      etat: f?.querySelector(".wm-carnet__fiche-etat")?.textContent?.trim() ?? "",
       types: [...(f?.querySelectorAll(".wm-type") ?? [])].map((e) => e.textContent.trim()),
-      lignes: [...(f?.querySelectorAll("dt") ?? [])].map((e) => e.textContent.trim()),
+      lignes: dl.map((x) => x[0]),
+      captures: dl.find((x) => x[0] === "Attrapés")?.[1] ?? null,
       lien: f?.querySelector("a")?.getAttribute("href") ?? null,
+      collee: getComputedStyle(f).position,
     };
   });
-  //  ── LE LIEN MÈNE AU FORUM DE LA ZONE ────────────────────────────
-  //
-  //  « "le voir sur la carte" ça mène à nulle part de concret. à quoi
-  //  sert vraiment ce bouton ? » — 3 décembre. Il menait à l'annexe de
-  //  la région avec un `#zone-9` que cette page n'a jamais porté : on
-  //  atterrissait en haut d'un mur de texte. Le forum de la zone, lui,
-  //  est l'endroit où l'on écrit pour chasser.
   dire(
-    "cliquer une espèce attrapée ouvre sa fiche, avec son type nommé et le lien vers sa zone",
+    "cliquer une espèce attrapée ouvre sa fiche, avec son type, son état, le lien vers sa zone",
     vu.ouverte && vu.nom !== "" && vu.types.length >= 1 && vu.types[0] !== "" &&
+      vu.etat === "Attrapé" && vu.captures !== null && vu.captures !== "jamais" &&
       vu.lignes.includes("Où") && vu.lignes.includes("Niveaux") &&
-      /^\/f\d+-$/.test(vu.lien ?? ""),
+      /^\/f\d+-$/.test(vu.lien ?? "") && vu.collee === "sticky",
     JSON.stringify(vu),
   );
 }
@@ -5260,13 +5347,7 @@ for (
 {
   //  UNE ESPÈCE INCONNUE NE DIT RIEN D'ELLE. Donner sa zone et ses
   //  niveaux avant de l'avoir croisée, c'est donner la réponse.
-  await p.click("[data-wm-filtre='inconnu']");
-  await p.waitForTimeout(150);
-  await p.evaluate(() => {
-    const c = [...document.querySelectorAll("[data-wm-carnet-grille] li")]
-      .find((li) => !li.hidden)?.firstElementChild;
-    c?.click();
-  });
+  await p.click("[data-wm-carnet-grille] .wm-carnet__case--inconnu");
   await p.waitForTimeout(120);
   const vu = await p.evaluate(() => {
     const f = document.querySelector("[data-wm-carnet-fiche]");

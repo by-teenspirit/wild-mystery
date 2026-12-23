@@ -744,49 +744,47 @@
           </p>
             </header>
 
-            <div class="wm-carnet__bloc">
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">
-              <span data-wm-carnet-dex-compte>—</span> espèces attrapées
-            </h2>
-                <div class="wm-carnet__chiffres">
-                  <span
-                    class="wm-carnet__chiffre"><b data-wm-carnet-dex-croisees>—</b><span>croisées</span></span>
-                  <span
-                    class="wm-carnet__chiffre"><b data-wm-carnet-dex-total>—</b><span>en tout</span></span>
+            <!-- ══ PISTE D (23 décembre) : la grille de A, le détail de B ══
+                 Les zones sont repliées dans une seule ligne et ne
+                 s'ouvrent qu'au clic, avec des filtres par palier. Le
+                 dessin est dans `module-carnet.ts`, les règles dans
+                 `src/navigateur/pokedex-du-carnet.ts`. -->
+            <div class="wm-carnet__bloc wm-dex__barre">
+              <button type="button" class="wm-dex__zone-bouton" data-wm-dex-zone
+                aria-expanded="false" aria-controls="wm-dex-choix">
+                <span class="wm-dex__petit">Zone</span>
+                <b data-wm-dex-zone-nom>Toutes les espèces</b>
+                <span class="wm-dex__petit wm-dex__petit--doux" data-wm-dex-zone-palier></span>
+                <span class="wm-dex__fleche" aria-hidden="true"></span>
+              </button>
+              <span class="wm-dex__resume" data-wm-dex-zone-resume></span>
+              <button type="button" class="wm-dex__retour" data-wm-dex-retour hidden>
+                Revenir à toutes les espèces
+              </button>
+              <p class="wm-dex__totaux">
+                <b data-wm-carnet-dex-compte>—</b> attrapées ·
+                <b data-wm-carnet-dex-croisees>—</b> croisées ·
+                <span data-wm-carnet-dex-total>—</span> espèces
+              </p>
+              <div class="wm-dex__choix" id="wm-dex-choix" data-wm-dex-choix hidden>
+                <div class="wm-dex__paliers" role="group" aria-label="Paliers" data-wm-dex-paliers></div>
+                <ul class="wm-dex__zones" data-wm-dex-zones></ul>
+              </div>
+            </div>
+            <div class="wm-carnet__dex">
+              <div class="wm-carnet__bloc wm-dex__liste">
+                <div class="wm-dex__tete" data-wm-dex-tete></div>
+                <div class="wm-dex__outils">
+                  <input type="search" class="wm-dex__cherche" data-wm-dex-cherche
+                    placeholder="Chercher un nom ou un numéro" aria-label="Chercher dans le Pokédex">
+                  <div class="wm-carnet__filtres" role="group" aria-label="Montrer" data-wm-carnet-filtres></div>
                 </div>
-                <p class="wm-carnet__bloc-dit">
-              La barre foncée, ce sont les captures ; la barre pâle, ce que tu
-              as seulement croisé.
-            </p>
-              </div>
-              <div class="wm-carnet__jauge">
-                <span class="wm-carnet__jauge-piste">
-                  <i data-wm-carnet-dex-barre="croisees" style="width: 0; opacity: .45"></i>
-                </span>
-              </div>
-              <div class="wm-carnet__jauge" style="margin-top: 6px">
-                <span class="wm-carnet__jauge-piste">
-                  <i data-wm-carnet-dex-barre="attrapees" style="width: 0"></i>
-                </span>
-              </div>
-            </div>
-
-            <div class="wm-carnet__bloc">
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Les espèces de Rhode</h2>
-                <p class="wm-carnet__bloc-dit">
-              Dans l'ordre du Pokédex régional. Une silhouette grise veut dire
-              « croisé, pas attrapé ». Clique une case pour sa fiche.
-            </p>
-              </div>
-              <div class="wm-carnet__filtres" data-wm-carnet-filtres></div>
-              <div class="wm-carnet__dex">
                 <ul class="wm-carnet__grille" data-wm-carnet-grille></ul>
-                <aside class="wm-carnet__fiche" data-wm-carnet-fiche hidden></aside>
+                <p class="wm-dex__vide" data-wm-dex-vide hidden>Aucune espèce ne répond.</p>
+                <nav class="wm-dex__pages" aria-label="Pages du Pokédex" data-wm-dex-pages></nav>
               </div>
+              <aside class="wm-carnet__fiche" data-wm-carnet-fiche hidden></aside>
             </div>
-
             <!-- ══ LA RÉGION DE RHODE ═══════════════════════════════════
 
                  « Dans la carte et le pokédex, on présente aussi la région

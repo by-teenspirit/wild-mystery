@@ -67,6 +67,22 @@ import {
   soldeDuSac,
   TOUT,
 } from "../../navigateur/sac-de-jeu.ts";
+import {
+  type FiltreDEtat,
+  filtrerLePokedex,
+  ligneDesCaptures,
+  motDuPalier,
+  niveauxDeLaZone,
+  pageDuPokedex,
+  pagesAMontrer,
+  paliersDesTuiles,
+  PAR_PAGE,
+  phraseDeLEtat,
+  resumeDeLaTuile,
+  TOUTES,
+  tuilesDesPaliers,
+  tuilesDuPokedex,
+} from "../../navigateur/pokedex-du-carnet.ts";
 import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
@@ -1343,7 +1359,7 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
     //  aucun sens.
     ligne("Croisée", "pas encore");
   } else {
-    ligne("Attrapés", k.fois === 0 ? "jamais" : `${k.fois} fois`);
+    ligne("Attrapés", ligneDesCaptures(k));
     //  UNE ESPÈCE SANS ZONE NE DIT PAS « zone null ». Soixante-seize
     //  d'entre elles ne vivent nulle part : fossiles, leurs évolutions,
     //  et les formes régionales depuis le 6 novembre. Elles disent par
@@ -1379,6 +1395,9 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
   ];
   if (!inconnue) {
     enfants.push(el(doc, "p", "wm-carnet__fiche-nom", k.espece.nom));
+    enfants.push(
+      el(doc, "p", `wm-carnet__fiche-etat wm-carnet__fiche-etat--${k.etat}`, phraseDeLEtat(k)),
+    );
     const types = el(doc, "div", "wm-carnet__fiche-types");
     for (const t of k.espece.types) {
       const p = el(
@@ -1463,126 +1482,353 @@ function cadreDuPokedex(doc: Document, decor: Decor, k: CaseDePokedex): HTMLElem
   return cadre;
 }
 
-export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
-  const grille = doc.querySelector("[data-wm-carnet-grille]");
-  if (grille === null) return;
-  const cases = pokedexAffiche(decor.pokedex, c.pokedex);
-  const compte = compteDuPokedex(cases);
-
-  const dit = doc.querySelector("[data-wm-carnet-dex-compte]");
-  if (dit !== null) dit.textContent = `${compte.attrapees} / ${compte.enTout}`;
-  const croisees = doc.querySelector("[data-wm-carnet-dex-croisees]");
-  if (croisees !== null) croisees.textContent = String(compte.croisees);
-  const total = doc.querySelector("[data-wm-carnet-dex-total]");
-  if (total !== null) total.textContent = String(compte.enTout);
-
-  for (
-    const [nom, j] of [["attrapees", jauge(compte.attrapees, compte.enTout)], [
-      "croisees",
-      jauge(compte.croisees, compte.enTout),
-    ]] as const
-  ) {
-    const barre = doc.querySelector<HTMLElement>(`[data-wm-carnet-dex-barre="${nom}"]`);
-    if (barre !== null) barre.style.width = `${(j.part * 100).toFixed(2)}%`;
-  }
-
-  grille.replaceChildren(...cases.map((k) => {
-    const li = el(doc, "li");
-    const bouton = el(doc, "button", `wm-carnet__case wm-carnet__case--${k.etat}`);
-    bouton.type = "button";
-    bouton.setAttribute("data-wm-zone", String(k.espece.zone));
-    bouton.setAttribute("data-wm-etat", k.etat);
-    bouton.setAttribute("aria-pressed", "false");
-    if (k.etat === "inconnu") {
-      //  ── LA SILHOUETTE D'UNE ESPÈCE JAMAIS CROISÉE ───────────────
-      //
-      //  « Afficher la silhouette de tous les pokémons avant qu'on les
-      //  rencontre. » — 3 décembre. C'était un point d'interrogation
-      //  jusque-là, et le commentaire d'alors disait pourquoi : « une
-      //  silhouette reconnaissable dirait ce que le joueur n'a pas
-      //  encore croisé ».
-      //
-      //  L'ARGUMENT NE TENAIT PLUS. La liste des neuf cent
-      //  cinquante-cinq espèces de Rhode est un fichier PUBLIC du
-      //  dépôt — `pokedex-carnet.json`, que cette page télécharge pour
-      //  dessiner la grille. Cacher les formes ne cachait rien à qui
-      //  voulait savoir ; ça ne cachait qu'au joueur, et ça lui
-      //  enlevait le plaisir de reconnaître une ombre.
-      //
-      //  LE NOM, LUI, N'EST TOUJOURS PAS DIT : une ombre se devine, un
-      //  nom se lit. C'est la différence entre un indice et la réponse.
-      const ombre = sprite(doc, decor, k.espece.id, "");
-      bouton.append(
-        ombre.tagName === "IMG" ? ombre : el(doc, "span", "", "?"),
-      );
-      bouton.setAttribute("aria-label", `Espèce n° ${k.espece.no}, pas encore croisée`);
-    } else {
-      bouton.append(sprite(doc, decor, k.espece.id, ""));
-      bouton.setAttribute(
-        "aria-label",
-        `${k.espece.nom}, ${k.etat === "attrape" ? "attrapée" : "croisée"}`,
-      );
-    }
-    bouton.addEventListener("click", () => {
-      for (const autre of grille.querySelectorAll("[aria-pressed='true']")) {
-        autre.setAttribute("aria-pressed", "false");
-      }
-      bouton.setAttribute("aria-pressed", "true");
-      poserLaFiche(doc, k, decor);
-    });
-    li.append(bouton);
-    return li;
-  }));
-
-  poserLesFiltres(doc, decor);
+/** La Poké Ball d'une espèce attrapée. Dessinée, pas une image : elle
+ *  doit se voir sur la case même quand le dépôt des sprites ne répond
+ *  pas, et c'est elle qui distingue « attrapée » de « croisée » sans
+ *  compter sur la couleur du sprite. */
+function pokeBall(doc: Document): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = doc.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "wm-carnet__case-ball");
+  svg.setAttribute("aria-hidden", "true");
+  const trait = (e: SVGElement, attrs: Record<string, string>): SVGElement => {
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    svg.append(e);
+    return e;
+  };
+  trait(doc.createElementNS(ns, "circle"), {
+    cx: "8",
+    cy: "8",
+    r: "6.5",
+    class: "wm-ball__fond",
+  });
+  trait(doc.createElementNS(ns, "path"), {
+    d: "M1.5 8a6.5 6.5 0 0 1 13 0z",
+    class: "wm-ball__haut",
+  });
+  trait(doc.createElementNS(ns, "path"), { d: "M1.5 8h13", class: "wm-ball__trait" });
+  trait(doc.createElementNS(ns, "circle"), {
+    cx: "8",
+    cy: "8",
+    r: "2",
+    class: "wm-ball__fond",
+  });
+  return svg;
 }
 
-/** Les filtres cachent et montrent, ils ne rechargent rien (note
- *  389:1143) : les 933 cases sont là depuis le chargement. */
-function poserLesFiltres(doc: Document, decor: Decor): void {
-  const hote = doc.querySelector("[data-wm-carnet-filtres]");
+/** Une case de la grille : la Poké Ball, le sprite, le numéro, le nom. */
+function caseDuPokedex(doc: Document, decor: Decor, k: CaseDePokedex): HTMLButtonElement {
+  const bouton = el(doc, "button", `wm-carnet__case wm-carnet__case--${k.etat}`);
+  bouton.type = "button";
+  bouton.setAttribute("data-wm-zone", String(k.espece.zone));
+  bouton.setAttribute("data-wm-etat", k.etat);
+  bouton.setAttribute("data-wm-espece", String(k.espece.id));
+  bouton.setAttribute("aria-pressed", "false");
+  if (k.etat === "attrape") bouton.append(pokeBall(doc));
+  const cadre = el(doc, "span", "wm-carnet__case-sprite");
+  //  LA SILHOUETTE D'UNE ESPÈCE JAMAIS CROISÉE (3 décembre) : le même
+  //  sprite, éteint en ombre par la feuille. Le nom, lui, n'est pas
+  //  écrit : une ombre se devine, un nom se lit.
+  const image = sprite(doc, decor, k.espece.id, "");
+  cadre.append(image.tagName === "IMG" ? image : el(doc, "span", "", "?"));
+  bouton.append(
+    cadre,
+    el(doc, "span", "wm-carnet__case-no", `N° ${k.espece.no}`),
+    el(doc, "span", "wm-carnet__case-nom", k.etat === "inconnu" ? "" : k.espece.nom),
+  );
+  bouton.setAttribute(
+    "aria-label",
+    k.etat === "inconnu"
+      ? `Espèce n° ${k.espece.no}, pas encore croisée`
+      : `${k.espece.nom}, n° ${k.espece.no}, ${k.etat === "attrape" ? "attrapée" : "croisée"}`,
+  );
+  return bouton;
+}
+
+/** Ce que le joueur a choisi sur l'onglet. Il vit le temps de la page :
+ *  seule la zone s'écrit dans l'adresse, pour qu'un lien soit
+ *  partageable (note 389:1143). */
+interface EtatDuPokedex {
+  zone: string;
+  paliers: Set<number>;
+  etat: FiltreDEtat;
+  recherche: string;
+  page: number;
+  choisi: number | null;
+  ouvert: boolean;
+}
+
+const FILTRES_D_ETAT: { clef: FiltreDEtat; mot: string }[] = [
+  { clef: "toutes", mot: "Toutes" },
+  { clef: "croise", mot: "Croisées" },
+  { clef: "attrape", mot: "Attrapées" },
+];
+
+export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
   const grille = doc.querySelector("[data-wm-carnet-grille]");
-  if (hote === null || grille === null) return;
+  if (!(grille instanceof HTMLElement)) return;
+  const cases = pokedexAffiche(decor.pokedex, c.pokedex);
+  const compte = compteDuPokedex(cases);
+  const tuiles = tuilesDuPokedex(cases, decor.zones);
 
-  const filtres: { clef: string; mot: string }[] = [
-    { clef: "toutes", mot: "Toutes" },
-    ...decor.zones.map((z) => ({ clef: `zone-${z.forumId}`, mot: z.nom })),
-    { clef: "attrape", mot: "Attrapées" },
-    { clef: "inconnu", mot: "Manquantes" },
-  ];
+  const ecrire = (selecteur: string, texte: string) => {
+    const n = doc.querySelector(selecteur);
+    if (n !== null) n.textContent = texte;
+  };
+  ecrire("[data-wm-carnet-dex-compte]", chiffre(compte.attrapees));
+  ecrire("[data-wm-carnet-dex-croisees]", chiffre(compte.croisees));
+  ecrire("[data-wm-carnet-dex-total]", chiffre(compte.enTout));
 
-  const appliquer = (clef: string) => {
-    for (const b of hote.querySelectorAll("[data-wm-filtre]")) {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-wm-filtre") === clef));
-    }
-    for (const li of grille.querySelectorAll<HTMLElement>("li")) {
-      const c = li.firstElementChild;
-      const garde = clef === "toutes" ||
-        (clef.startsWith("zone-") && c?.getAttribute("data-wm-zone") === clef.slice(5)) ||
-        c?.getAttribute("data-wm-etat") === clef;
-      li.hidden = !garde;
-    }
+  //  LE DIÈSE SE RELIT À L'OUVERTURE : `…#zone-36` arrive sur la zone.
+  //  `#attrape` et `#croise` viennent de l'ancien écran, où les états
+  //  étaient des filtres comme les zones ; on les honore encore.
+  const demande = globalThis.location?.hash.replace(/^#/, "") ?? "";
+  const etat: EtatDuPokedex = {
+    zone: tuiles.some((t) => t.clef === demande) ? demande : TOUTES,
+    paliers: new Set(),
+    etat: demande === "attrape" || demande === "croise" ? demande : "toutes",
+    recherche: "",
+    page: 1,
+    choisi: null,
+    ouvert: false,
   };
 
-  hote.replaceChildren(...filtres.map((f) => {
+  const bouton = doc.querySelector<HTMLButtonElement>("[data-wm-dex-zone]");
+  const choix = doc.querySelector<HTMLElement>("[data-wm-dex-choix]");
+  const retour = doc.querySelector<HTMLButtonElement>("[data-wm-dex-retour]");
+  const cherche = doc.querySelector<HTMLInputElement>("[data-wm-dex-cherche]");
+
+  const ouvrir = (oui: boolean) => {
+    etat.ouvert = oui;
+    if (choix !== null) choix.hidden = !oui;
+    bouton?.setAttribute("aria-expanded", String(oui));
+    if (oui) dessinerLeChoix();
+  };
+
+  const allerALaZone = (clef: string) => {
+    etat.zone = clef;
+    etat.page = 1;
+    ouvrir(false);
+    //  `replaceState` et pas `hash` : changer le fragment réveillerait
+    //  le routeur d'onglets, qui croirait qu'on demande un autre onglet.
+    globalThis.history?.replaceState(null, "", `#${clef}`);
+    dessiner();
+  };
+
+  const dessinerLeChoix = () => {
+    const hotePaliers = doc.querySelector("[data-wm-dex-paliers]");
+    const hoteZones = doc.querySelector("[data-wm-dex-zones]");
+    if (hotePaliers === null || hoteZones === null) return;
+    const puce = (mot: string, presse: boolean, agir: () => void) => {
+      const b = el(doc, "button", "wm-carnet__filtre", mot);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(presse));
+      b.addEventListener("click", agir);
+      return b;
+    };
+    //  LES PALIERS SE COCHENT À PLUSIEURS, et « Tous » les décoche.
+    hotePaliers.replaceChildren(
+      puce("Tous les paliers", etat.paliers.size === 0, () => {
+        etat.paliers.clear();
+        dessinerLeChoix();
+      }),
+      ...paliersDesTuiles(tuiles).map((p) =>
+        puce(motDuPalier(p), etat.paliers.has(p), () => {
+          if (etat.paliers.has(p)) etat.paliers.delete(p);
+          else etat.paliers.add(p);
+          dessinerLeChoix();
+        })
+      ),
+    );
+    hoteZones.replaceChildren(
+      ...tuilesDesPaliers(tuiles, etat.paliers).map((t) => {
+        const li = el(doc, "li");
+        const b = el(doc, "button", "wm-dex__tuile");
+        b.type = "button";
+        b.setAttribute("data-wm-dex-tuile", t.clef);
+        b.setAttribute("aria-pressed", String(t.clef === etat.zone));
+        const barre = el(doc, "span", "wm-dex__mini");
+        barre.setAttribute("aria-hidden", "true");
+        const pris = el(doc, "i", "wm-dex__mini-pris");
+        pris.style.width = `${(jauge(t.attrapees, t.especes).part * 100).toFixed(2)}%`;
+        const vus = el(doc, "i", "wm-dex__mini-vus");
+        vus.style.width = `${
+          (jauge(t.croisees - t.attrapees, t.especes).part * 100).toFixed(2)
+        }%`;
+        barre.append(pris, vus);
+        const bas = el(doc, "small", "wm-dex__tuile-bas");
+        bas.append(
+          el(doc, "span", "", resumeDeLaTuile(t)),
+          el(doc, "span", "", `${chiffre(t.especes)} esp.`),
+        );
+        b.append(
+          el(doc, "span", "wm-dex__petit", motDuPalier(t.palier)),
+          el(doc, "b", "wm-dex__tuile-nom", t.nom),
+          barre,
+          bas,
+        );
+        b.addEventListener("click", () => allerALaZone(t.clef));
+        li.append(b);
+        return li;
+      }),
+    );
+  };
+
+  bouton?.addEventListener("click", () => ouvrir(!etat.ouvert));
+  //  ÉCHAP REFERME, et rend la main au bouton qui a ouvert.
+  choix?.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    ouvrir(false);
+    bouton?.focus();
+  });
+  retour?.addEventListener("click", () => allerALaZone(TOUTES));
+  cherche?.addEventListener("input", () => {
+    etat.recherche = cherche.value;
+    etat.page = 1;
+    dessiner();
+  });
+
+  const filtres = doc.querySelector("[data-wm-carnet-filtres]");
+  filtres?.replaceChildren(...FILTRES_D_ETAT.map((f) => {
     const b = el(doc, "button", "wm-carnet__filtre", f.mot);
     b.type = "button";
     b.setAttribute("data-wm-filtre", f.clef);
-    b.setAttribute("aria-pressed", String(f.clef === "toutes"));
     b.addEventListener("click", () => {
-      appliquer(f.clef);
-      //  LE FILTRE S'ÉCRIT DANS L'ADRESSE pour que le lien soit
-      //  partageable (note 389:1143). `replaceState` et pas `hash` :
-      //  changer le fragment déclencherait le routeur d'onglets, qui
-      //  croirait qu'on demande un autre onglet.
-      globalThis.history?.replaceState(null, "", `#${f.clef}`);
+      etat.etat = f.clef;
+      etat.page = 1;
+      dessiner();
     });
     return b;
   }));
 
-  //  ET IL SE RELIT À L'OUVERTURE : `…#zone-34` arrive filtré.
-  const demande = globalThis.location?.hash.replace(/^#/, "") ?? "";
-  if (filtres.some((f) => f.clef === demande)) appliquer(demande);
+  const dessiner = () => {
+    const tuile = tuiles.find((t) => t.clef === etat.zone) ?? tuiles[0];
+    const enZone = tuile.clef !== TOUTES;
+
+    //  ── LA LIGNE DE LA ZONE ────────────────────────────────────────
+    ecrire("[data-wm-dex-zone-nom]", enZone ? tuile.nom : "Toutes les espèces");
+    ecrire("[data-wm-dex-zone-palier]", enZone ? motDuPalier(tuile.palier) : "");
+    ecrire(
+      "[data-wm-dex-zone-resume]",
+      enZone
+        ? `${tuile.croisees} vu${tuile.croisees > 1 ? "s" : ""} · ${tuile.attrapees} pris sur ${
+          chiffre(tuile.especes)
+        }`
+        : "Choisis une zone pour n'en voir que les espèces.",
+    );
+    if (retour !== null) retour.hidden = !enZone;
+
+    //  ── LE DÉTAIL DE LA ZONE, au-dessus de la grille ───────────────
+    const tete = doc.querySelector("[data-wm-dex-tete]");
+    if (tete !== null) {
+      const gauche = el(doc, "div", "wm-dex__tete-titre");
+      gauche.append(
+        el(doc, "span", "wm-dex__petit", motDuPalier(tuile.palier)),
+        el(
+          doc,
+          "h2",
+          "wm-carnet__bloc-titre",
+          `${enZone ? tuile.nom : "Les espèces de Rhode"} · ${chiffre(tuile.especes)} espèces`,
+        ),
+      );
+      const droite = el(doc, "p", "wm-dex__tete-chiffres");
+      const fort = (n: number) => el(doc, "b", "", chiffre(n));
+      droite.append(
+        fort(tuile.croisees),
+        ` croisée${tuile.croisees > 1 ? "s" : ""} · `,
+        fort(tuile.attrapees),
+        ` attrapée${tuile.attrapees > 1 ? "s" : ""}`,
+      );
+      const forum = tuile.clef.startsWith("zone-") ? Number(tuile.clef.slice(5)) : null;
+      const niveaux = forum === null ? null : niveauxDeLaZone(cases, forum);
+      if (niveaux !== null) droite.append(` · niveaux ${niveaux.min} à ${niveaux.max}`);
+      tete.replaceChildren(gauche, droite);
+    }
+
+    for (const b of filtres?.querySelectorAll("[data-wm-filtre]") ?? []) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-wm-filtre") === etat.etat));
+    }
+
+    //  ── LA GRILLE : quarante cases à la fois ───────────────────────
+    //
+    //  ON NE POSE QUE LA PAGE. L'ancien écran posait les neuf cent
+    //  cinquante-cinq cases d'un coup et les cachait par filtre : neuf
+    //  cent cinquante-cinq images demandées à chaque visite de l'onglet.
+    const vues = filtrerLePokedex(cases, etat);
+    const p = pageDuPokedex(vues.length, etat.page);
+    etat.page = p.page;
+    const montrees = vues.slice(p.debut, p.fin);
+    //  UNE FICHE EST TOUJOURS OUVERTE, comme dans le sac : la première
+    //  espèce vue de la page, ou la première tout court.
+    if (!montrees.some((k) => k.espece.id === etat.choisi)) {
+      etat.choisi = (montrees.find((k) => k.etat !== "inconnu") ?? montrees[0])?.espece.id ??
+        null;
+    }
+    grille.replaceChildren(...montrees.map((k) => {
+      const li = el(doc, "li");
+      const b = caseDuPokedex(doc, decor, k);
+      b.setAttribute("aria-pressed", String(k.espece.id === etat.choisi));
+      b.addEventListener("click", () => {
+        etat.choisi = k.espece.id;
+        for (const autre of grille.querySelectorAll("[aria-pressed='true']")) {
+          autre.setAttribute("aria-pressed", "false");
+        }
+        b.setAttribute("aria-pressed", "true");
+        poserLaFiche(doc, k, decor);
+      });
+      li.append(b);
+      return li;
+    }));
+    const vide = doc.querySelector<HTMLElement>("[data-wm-dex-vide]");
+    if (vide !== null) vide.hidden = montrees.length > 0;
+    const choisie = montrees.find((k) => k.espece.id === etat.choisi);
+    const fiche = doc.querySelector<HTMLElement>("[data-wm-carnet-fiche]");
+    if (choisie !== undefined) poserLaFiche(doc, choisie, decor);
+    else if (fiche !== null) fiche.hidden = true;
+
+    //  ── LES PAGES ──────────────────────────────────────────────────
+    const nav = doc.querySelector("[data-wm-dex-pages]");
+    if (nav !== null) {
+      if (p.pages <= 1) nav.replaceChildren();
+      else {
+        const aller = (n: number) => {
+          etat.page = n;
+          dessiner();
+          grille.closest(".wm-dex__liste")?.scrollIntoView?.({ block: "start" });
+        };
+        const fleche = (mot: string, label: string, n: number, eteinte: boolean) => {
+          const b = el(doc, "button", "wm-dex__page wm-dex__page--fleche", mot);
+          b.type = "button";
+          b.setAttribute("aria-label", label);
+          b.disabled = eteinte;
+          b.addEventListener("click", () => aller(n));
+          return b;
+        };
+        nav.replaceChildren(
+          fleche("‹", "Page précédente", p.page - 1, p.page === 1),
+          ...pagesAMontrer(p.page, p.pages).map((n) => {
+            if (n === null) return el(doc, "span", "wm-dex__ellipse", "…");
+            const b = el(doc, "button", "wm-dex__page", String(n));
+            b.type = "button";
+            b.setAttribute("data-wm-dex-page", String(n));
+            if (n === p.page) b.setAttribute("aria-current", "page");
+            b.addEventListener("click", () => aller(n));
+            return b;
+          }),
+          fleche("›", "Page suivante", p.page + 1, p.page === p.pages),
+          el(
+            doc,
+            "span",
+            "wm-dex__pages-dit",
+            `${chiffre(vues.length)} espèces · ${PAR_PAGE} par page`,
+          ),
+        );
+      }
+    }
+  };
+
+  dessiner();
 }
 
 /* ── les onglets ──────────────────────────────────────────────────── */

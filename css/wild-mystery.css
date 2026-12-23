@@ -20705,32 +20705,93 @@ body.wm-focus-visible #modernbb :focus-visible {
 
 #modernbb .wm-carnet__grille {
   display: grid;
-  flex: 1 1 0;
   gap: var(--wm-espace-8, 8px);
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 #modernbb .wm-carnet__case {
+  position: relative;
   display: flex;
-  align-items: center;
   box-sizing: border-box;
-  justify-content: center;
   width: 100%;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-terre, #f8eae1);
-  aspect-ratio: 1;
+  height: 108px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: inherit;
   cursor: pointer;
 }
 
+#modernbb .wm-carnet__case--inconnu {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-carnet__case:hover,
+#modernbb .wm-carnet__case:focus-visible {
+  border-color: var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-carnet__case-sprite {
+  display: flex;
+  width: 64px;
+  height: 56px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
 #modernbb .wm-carnet__case img {
-  width: 76%;
-  height: 76%;
-  object-fit: contain;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: scale-down;
+}
+
+#modernbb .wm-carnet__case-no {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__case-nom {
+  overflow: hidden;
+  max-width: 100%;
+  min-height: 1.3em;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-carnet__case-ball {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 14px;
+  height: 14px;
+}
+
+#modernbb .wm-ball__fond {
+  fill: var(--wm-fond-surface, #fffbf7);
+  stroke: var(--wm-texte-corps, #4e3b30);
+  stroke-width: 1.5;
+}
+
+#modernbb .wm-ball__haut {
+  fill: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb .wm-ball__trait {
+  stroke: var(--wm-texte-corps, #4e3b30);
+  stroke-width: 1.5;
 }
 
 #modernbb .wm-carnet__case--inconnu img {
@@ -20748,11 +20809,13 @@ body.wm-focus-visible #modernbb :focus-visible {
 }
 
 #modernbb .wm-carnet__case[aria-pressed="true"] {
-  border-color: var(--wm-accent-primaire, #275e7a);
+  border: 2px solid var(--wm-accent-terre, #8b4725);
   background: var(--wm-fond-douce, #f3e1d2);
 }
 
 #modernbb .wm-carnet__fiche {
+  position: sticky;
+  top: var(--wm-espace-16, 16px);
   flex: 0 0 292px;
   box-sizing: border-box;
   padding: var(--wm-espace-16, 16px);
@@ -21134,6 +21197,291 @@ body.wm-focus-visible #modernbb :focus-visible {
   display: none;
 }
 
+#modernbb .wm-dex__barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-dex__petit {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-dex__petit--doux {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-dex__zone-bouton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-14, 14px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#modernbb .wm-dex__zone-bouton b {
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-dex__fleche {
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 4px;
+  border-right: 2px solid var(--wm-accent-terre, #8b4725);
+  border-bottom: 2px solid var(--wm-accent-terre, #8b4725);
+  transform: rotate(45deg);
+}
+
+#modernbb .wm-dex__zone-bouton[aria-expanded="true"] .wm-dex__fleche {
+  margin: 4px 2px 0;
+  transform: rotate(-135deg);
+}
+
+#modernbb .wm-dex__resume,
+#modernbb .wm-dex__totaux,
+#modernbb .wm-dex__tete-chiffres,
+#modernbb .wm-dex__pages-dit {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-dex__totaux {
+  margin-left: auto;
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-dex__totaux b,
+#modernbb .wm-dex__tete-chiffres b {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-dex__retour {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+#modernbb .wm-dex__retour[hidden],
+#modernbb .wm-dex__choix[hidden],
+#modernbb .wm-dex__vide[hidden] {
+  display: none;
+}
+
+#modernbb .wm-dex__choix {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+  padding-top: var(--wm-espace-12, 12px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-dex__paliers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-dex__zones {
+  display: grid;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dex__tuile {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 62px;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#modernbb .wm-dex__tuile:hover,
+#modernbb .wm-dex__tuile:focus-visible {
+  border-color: var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-dex__tuile[aria-pressed="true"] {
+  border: 2px solid var(--wm-accent-terre, #8b4725);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-dex__tuile-nom {
+  overflow: hidden;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-dex__mini {
+  display: flex;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-dex__mini-pris {
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-dex__mini-vus {
+  background: var(--wm-accent-primaire, #275e7a);
+  opacity: 0.4;
+}
+
+#modernbb .wm-dex__tuile-bas {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-dex__liste {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+  margin: 0;
+}
+
+#modernbb .wm-dex__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  padding-bottom: var(--wm-espace-12, 12px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-dex__tete-titre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wm-dex__tete-titre h2 {
+  margin: 0;
+}
+
+#modernbb .wm-dex__outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-dex__outils .wm-carnet__filtres {
+  margin: 0;
+}
+
+#modernbb .wm-dex__cherche {
+  min-height: 40px;
+  box-sizing: border-box;
+  flex: 1 1 220px;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-dex__vide {
+  margin: 0;
+  padding: var(--wm-espace-24, 24px) 0;
+  color: var(--wm-texte-doux, #6e5749);
+  text-align: center;
+}
+
+#modernbb .wm-dex__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-dex__page {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
+}
+
+#modernbb .wm-dex__page[aria-current="page"] {
+  border-color: var(--wm-encre, #2e2018);
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-dex__page:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#modernbb .wm-dex__ellipse {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-dex__pages-dit {
+  margin-left: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-carnet__fiche-etat {
+  margin: 0 0 var(--wm-espace-8, 8px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: center;
+}
+
+#modernbb .wm-carnet__fiche-etat--attrape {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
 @media (width <= 760px) {
   #modernbb .wm-carnet {
     flex-direction: column;
@@ -21178,9 +21526,15 @@ body.wm-focus-visible #modernbb :focus-visible {
 
   #modernbb .wm-carnet__dex {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  #modernbb .wm-dex__totaux {
+    margin-left: 0;
   }
 
   #modernbb .wm-carnet__fiche {
+    position: static;
     flex: 1 1 auto;
     width: 100%;
   }
