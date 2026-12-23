@@ -377,3 +377,27 @@ Deno.test("UN RENOMMAGE REFUSÉ FAIT CHERCHER AVEC LES ANCIENS NOMS", async () =
   assertEquals(passage.erreurs.length, 1);
   assert(passage.erreurs[0].includes("renommage"), "l'erreur dit ce qui a été refusé");
 });
+
+Deno.test("CELUI QUI A OUVERT LE SUJET A UN NOM, même s'il n'a pas de carnet", async () => {
+  const forum = new ForumFeint({
+    Scribe: [sujet(978, {
+      dernierAuteur: "Scribe",
+      participants: [{ id: 1, pseudo: "" }, { id: 99, pseudo: "" }],
+    })],
+  });
+  const registre = new RegistreFeint([SCRIBE]);
+  await new ReleverLesRp(
+    forum,
+    registre,
+    new JournalFeint(null),
+    quand,
+    new AnnuaireFeint({ 1: "Arceus", 4: "Scribe" }),
+    new PseudosFeints(),
+  ).executer();
+  assertEquals(registre.recu[0].sujets[0].participants, [
+    { id: 4, pseudo: "Scribe" },
+    { id: 1, pseudo: "Arceus" },
+    //  INCONNU DE L'ANNUAIRE : rien d'inventé, la base garde ce qu'elle a.
+    { id: 99, pseudo: "" },
+  ]);
+});

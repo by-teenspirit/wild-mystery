@@ -134,7 +134,7 @@ export class ReleverLesRp {
       return { tourne: true, joueurs: 0, sujets: 0, renommes: 0, erreurs };
     }
 
-    const { renommes, personnages } = await this.relireLesNoms(aRelever, erreurs);
+    const { renommes, personnages, annuaire } = await this.relireLesNoms(aRelever, erreurs);
 
     for (const j of personnages) {
       try {
@@ -148,7 +148,13 @@ export class ReleverLesRp {
           ...s,
           participants: [
             { id: j.forumUserId, pseudo: j.pseudo },
-            ...s.participants.filter((m) => m.id !== j.forumUserId),
+            //  CELUI QUI A OUVERT N'EST QU'UN NUMÉRO dans la page de
+            //  recherche. Sans son nom, le carnet disait « Sans
+            //  destinataire connu » d'un SMS ouvert par Arceus
+            //  (23 décembre).
+            ...s.participants
+              .filter((m) => m.id !== j.forumUserId)
+              .map((m) => m.pseudo === "" ? { ...m, pseudo: annuaire.get(m.id) ?? "" } : m),
           ],
         }));
         const fait = await this.registre.relever(j.joueurId, avecLui);
@@ -183,6 +189,8 @@ export class ReleverLesRp {
   ): Promise<{
     renommes: number;
     personnages: readonly { joueurId: string; forumUserId: number; pseudo: string }[];
+    /** Vide quand il n'a pas pu être lu. */
+    annuaire: ReadonlyMap<number, string>;
   }> {
     let annuaire: ReadonlyMap<number, string>;
     try {
@@ -191,7 +199,7 @@ export class ReleverLesRp {
       //  ON RELÈVE QUAND MÊME, avec les noms qu'on a. L'annuaire est
       //  une amélioration de la relève, pas sa condition.
       erreurs.push(`rp : annuaire des membres illisible — ${raison(e)}`);
-      return { renommes: 0, personnages: aRelever };
+      return { renommes: 0, personnages: aRelever, annuaire: new Map() };
     }
 
     const changements = [];
@@ -206,11 +214,11 @@ export class ReleverLesRp {
       personnages.push({ ...j, pseudo: frais });
     }
 
-    if (changements.length === 0) return { renommes: 0, personnages };
+    if (changements.length === 0) return { renommes: 0, personnages, annuaire };
 
     try {
       const faits = await this.pseudos.renommer(changements);
-      return { renommes: faits, personnages };
+      return { renommes: faits, personnages, annuaire };
     } catch (e) {
       //  LA BASE A REFUSÉ, DONC ON CHERCHE AVEC LES ANCIENS NOMS. Ce
       //  sont ceux qu'elle a encore, et c'est avec eux que le résultat
@@ -219,7 +227,7 @@ export class ReleverLesRp {
       erreurs.push(
         `rp : ${changements.length} renommage(s) refusé(s) — ${raison(e)}`,
       );
-      return { renommes: 0, personnages: aRelever };
+      return { renommes: 0, personnages: aRelever, annuaire };
     }
   }
 
