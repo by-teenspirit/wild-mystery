@@ -285,10 +285,10 @@
       moment.date.trim(),
       moment.texte
     ].filter((x) => x !== "").join(" : ");
-    const titre = debutDe(p.titre, 80);
+    const titre2 = debutDe(p.titre, 80);
     return {
       adresse: sujet.adresse,
-      titre: titre === "" ? sujet.titre : titre,
+      titre: titre2 === "" ? sujet.titre : titre2,
       histoire: debutDe(histoire, 320),
       image: image(p.avatar),
       age: p.modele === "groupe" ? "" : debutDe(p.identite["i-age"] ?? "", 40),
@@ -965,6 +965,19 @@ ${ecrireLeGeste(g2)}`;
   var ligne = (doc, classe, texte6) => texte6 === "" ? [] : [
     el(doc, "p", classe, texte6)
   ];
+  function titre(doc, mot3, combien) {
+    const t = el(doc, "h3", "wm-prl__titre", mot3);
+    t.append(el(doc, "span", "wm-prl__combien", combien));
+    return t;
+  }
+  var compter = (n, un) => `${n} ${un}${n > 1 ? "s" : ""}`;
+  function affiche(doc, adresse2, classe, nom, info) {
+    const c = cadre2(doc, adresse2, classe);
+    const pied = el(doc, "div", "wm-prl__affiche");
+    pied.append(nom, ...ligne(doc, "wm-prl__info", info));
+    c.append(pied);
+    return c;
+  }
   function laGalerie(doc, lus, ecrire) {
     if (lus.length === 0) {
       const vide = el(doc, "p", "wm-prl__vide", "Aucun membre n'a encore propos\xE9 de pr\xE9-lien. ");
@@ -977,47 +990,70 @@ ${ecrireLeGeste(g2)}`;
     }
     const seuls = lus.filter((p) => p.groupe === null);
     const groupes = lus.filter((p) => p.groupe !== null);
+    const rayon = (mot3, nb, ...dedans) => {
+      const bloc2 = el(doc, "section", "wm-prl__rayon");
+      bloc2.append(titre(doc, mot3, compter(nb, "pr\xE9-lien")), ...dedans);
+      return bloc2;
+    };
     const blocs = [];
     if (seuls.length > 0) {
       const grille = el(doc, "div", "wm-prl__galerie");
       for (const p of seuls) {
         const carte = el(doc, "article", "wm-prl__carte wm-prl__portrait");
         const dit = el(doc, "div", "wm-prl__dit");
-        dit.append(el(doc, "h4", "wm-prl__nom", p.titre), ...ligne(doc, "wm-prl__info", p.age), ...ligne(doc, "wm-prl__debut wm-prl__debut--5", p.histoire), lien(doc, p.adresse, "Lire le pr\xE9-lien", p.titre));
-        carte.append(cadre2(doc, p.image, "portrait"), dit);
+        dit.append(...ligne(doc, "wm-prl__debut wm-prl__debut--5", p.histoire), lien(doc, p.adresse, "Lire le pr\xE9-lien", p.titre));
+        const nom = el(doc, "h4", "wm-prl__nom", p.titre);
+        carte.append(affiche(doc, p.image, "portrait", nom, p.age), dit);
         grille.append(carte);
       }
-      blocs.push(el(doc, "h3", "wm-prl__titre", "Un personnage"), grille);
+      const place = el(doc, "a", "wm-prl__place");
+      place.href = ecrire;
+      const plus = el(doc, "span", "wm-prl__plus", "+");
+      plus.setAttribute("aria-hidden", "true");
+      place.append(plus, el(doc, "span", "wm-prl__nom", "Et le tien ?"), el(doc, "span", "", "Propose un pr\xE9-lien"));
+      grille.append(place);
+      blocs.push(rayon("Un personnage", seuls.length, grille));
     }
     if (groupes.length > 0) {
-      blocs.push(el(doc, "h3", "wm-prl__titre", "Un groupe"));
-      for (const g2 of groupes) {
+      const cartes = groupes.map((g2) => {
+        const persos = g2.groupe ?? [];
         const carte = el(doc, "article", "wm-prl__carte wm-prl__groupe");
+        const entete = el(doc, "div", "wm-prl__entete");
+        const nom = el(doc, "div");
+        nom.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", g2.titre), ...ligne(doc, "wm-prl__info", persos.length === 0 ? "" : compter(persos.length, "personnage")));
+        entete.append(nom, lien(doc, g2.adresse, "Lire le pr\xE9-lien", g2.titre));
+        carte.append(entete, ...ligne(doc, "wm-prl__debut", g2.histoire));
         const grille = el(doc, "div", "wm-prl__galerie");
-        for (const p of g2.groupe ?? []) {
+        for (const p of persos) {
           const un = el(doc, "div", "wm-prl__membre");
-          const dit = el(doc, "div", "wm-prl__dit");
-          dit.append(el(doc, "h5", "wm-prl__nom", p.nom), ...ligne(doc, "wm-prl__info", p.info), ...ligne(doc, "wm-prl__debut wm-prl__debut--3", p.texte));
-          un.append(cadre2(doc, p.image, "membre"), dit);
+          un.append(affiche(doc, p.image, "membre", el(doc, "h5", "wm-prl__nom", p.nom), p.info));
+          if (p.texte !== "") {
+            const dit = el(doc, "div", "wm-prl__dit");
+            dit.append(...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte));
+            un.append(dit);
+          }
           grille.append(un);
         }
-        carte.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", g2.titre), ...ligne(doc, "wm-prl__debut", g2.histoire), grille, lien(doc, g2.adresse, "Lire le pr\xE9-lien", g2.titre));
-        blocs.push(carte);
-      }
+        if (persos.length > 0) carte.append(grille);
+        return carte;
+      });
+      blocs.push(rayon("Un groupe", groupes.length, ...cartes));
     }
     return blocs;
   }
-  function fiche(doc, p, ou, mot3, ...plus) {
+  function fiche(doc, p, ou, mot3, faits = [], etat = []) {
     const carte = el(doc, "article", "wm-prl__carte wm-prl__fiche");
+    const pied = el(doc, "div", "wm-prl__pied");
+    pied.append(...etat, lien(doc, ou, mot3, p.nom));
     const dit = el(doc, "div", "wm-prl__dit");
-    dit.append(el(doc, "h4", "wm-prl__nom", p.nom), ...ligne(doc, "wm-prl__info", p.info), ...plus, ...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte), lien(doc, ou, mot3, p.nom));
+    dit.append(el(doc, "h4", "wm-prl__nom", p.nom), ...ligne(doc, "wm-prl__info", p.info), ...faits, ...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte), pied);
     carte.append(cadre2(doc, p.image, "fiche"), dit);
     return carte;
   }
   function leRegistre(doc, s, photo) {
-    const rayon = (mot3, ...dedans) => {
+    const rayon = (mot3, combien, ...dedans) => {
       const bloc2 = el(doc, "section", "wm-prl__rayon");
-      bloc2.append(el(doc, "h3", "wm-prl__titre", mot3), ...dedans);
+      bloc2.append(titre(doc, mot3, combien), ...dedans);
       return {
         mot: mot3,
         bloc: bloc2
@@ -1030,27 +1066,39 @@ ${ecrireLeGeste(g2)}`;
     };
     const rayons = [];
     if (s.champions.length > 0) {
-      rayons.push(rayon("Champions", paire(s.champions.map((c) => {
+      rayons.push(rayon("Champions", `${compter(s.champions.filter((c) => c.libre).length, "libre")} sur ${s.champions.length}`, paire(s.champions.map((c) => {
         const etat = c.libre ? "Libre" : c.reservePar === null ? "R\xE9serv\xE9" : `R\xE9serv\xE9 par ${c.reservePar}`;
         const faits = el(doc, "p", "wm-prl__faits");
         const type = el(doc, "span", `wm-type wm-type--${c.type}`, nomDuType(c.type));
         type.dataset.wmType = c.type;
         faits.append(type, el(doc, "span", "", c.age));
-        const carte = fiche(doc, {
-          nom: c.nom,
-          image: photo(c.slug),
-          info: etat,
-          texte: c.traits
-        }, CHAMPIONS, "Voir le sujet", faits);
-        carte.classList.add(c.libre ? "wm-prl__fiche--libre" : "wm-prl__fiche--prise");
-        return carte;
+        const pastille2 = el(doc, "span", "wm-prl__etat", etat);
+        if (c.libre) pastille2.classList.add("wm-prl__etat--libre");
+        return fiche(
+          doc,
+          {
+            nom: c.nom,
+            image: photo(c.slug),
+            info: "",
+            texte: c.traits
+          },
+          CHAMPIONS,
+          //  poste est dit aux lecteurs d'écran.
+          "Voir",
+          [
+            faits
+          ],
+          [
+            pastille2
+          ]
+        );
       }))));
     }
     if (s.jouables.length > 0) {
-      rayons.push(rayon("Personnages des jeux", paire(s.jouables.map((p) => fiche(doc, p, JOUABLES, "Voir sa fiche")))));
+      rayons.push(rayon("Personnages des jeux", compter(s.jouables.length, "personnage"), paire(s.jouables.map((p) => fiche(doc, p, JOUABLES, "Voir sa fiche")))));
     }
     if (s.intrigues.length > 0) {
-      rayons.push(rayon("Li\xE9s \xE0 l'intrigue", ...s.intrigues.map((i) => {
+      rayons.push(rayon("Li\xE9s \xE0 l'intrigue", compter(s.intrigues.reduce((n, i) => n + i.roles.length, 0), "r\xF4le"), ...s.intrigues.map((i) => {
         const carte = el(doc, "article", "wm-prl__carte wm-prl__groupe");
         const roles = el(doc, "div", "wm-prl__roles");
         for (const r of i.roles) {
@@ -1060,7 +1108,9 @@ ${ecrireLeGeste(g2)}`;
           un.append(qui, el(doc, "p", "wm-prl__debut wm-prl__debut--3", r.texte));
           roles.append(un);
         }
-        carte.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", i.titre), ...ligne(doc, "wm-prl__debut", i.histoire), roles, lien(doc, INTRIGUES, "Voir le sujet", i.titre));
+        const entete = el(doc, "div", "wm-prl__entete");
+        entete.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", i.titre), lien(doc, INTRIGUES, "Voir le sujet", i.titre));
+        carte.append(entete, ...ligne(doc, "wm-prl__debut", i.histoire), roles);
         return carte;
       })));
     }
@@ -1279,7 +1329,7 @@ ${ecrireLeGeste(g2)}`;
         }))
       });
     }
-    for (const [titre, liste3] of [
+    for (const [titre2, liste3] of [
       [
         "TROUV\xC9",
         l.ajoutes
@@ -1294,7 +1344,7 @@ ${ecrireLeGeste(g2)}`;
         nom: o.objet,
         quantite: o.quantite
       }));
-      if (titre === "TROUV\xC9" && (l.oeufs ?? 0) > 0) {
+      if (titre2 === "TROUV\xC9" && (l.oeufs ?? 0) > 0) {
         objets.push({
           adresse: imageDeLOeuf,
           nom: "\u0152uf",
@@ -1303,7 +1353,7 @@ ${ecrireLeGeste(g2)}`;
       }
       if (objets.length === 0) continue;
       sortie.push({
-        titre,
+        titre: titre2,
         objets
       });
     }
@@ -1390,12 +1440,12 @@ ${ecrireLeGeste(g2)}`;
   function sacDuRecap(sac) {
     const sections = [];
     const vues = /* @__PURE__ */ new Set();
-    for (const [famille, titre] of FAMILLES) {
+    for (const [famille, titre2] of FAMILLES) {
       vues.add(famille);
       const lignes = sac.filter((l) => l.famille === famille && l.quantite > 0);
       if (lignes.length > 0) sections.push({
         famille,
-        titre,
+        titre: titre2,
         lignes
       });
     }
@@ -1606,7 +1656,7 @@ ${ecrireLeGeste(g2)}`;
   var POKEMON_D_UN_AUTRE = "un de ses Pok\xE9mon";
   function vueDuBilan(ligne3, equipe, adresse2, mien, imageDeLOeuf = null) {
     const sections = sectionsDuBilan(ligne3, adresse2, imageDeLOeuf);
-    const section = (titre) => sections.find((s) => s.titre === titre);
+    const section = (titre2) => sections.find((s) => s.titre === titre2);
     const gains = ligne3.experience.filter((x) => x.gain > 0).map((x) => {
       const membre = mien && x.pokemonId !== void 0 ? equipe?.find((m) => m.pokemonId === x.pokemonId) : void 0;
       if (membre !== void 0) {
@@ -1747,9 +1797,9 @@ ${ecrireLeGeste(g2)}`;
     li.appendChild(texte6);
     return li;
   }
-  function bloc(doc, titre) {
+  function bloc(doc, titre2) {
     const section = element(doc, "section", "wm-recap__bloc");
-    section.appendChild(element(doc, "h3", "wm-recap__titre", titre));
+    section.appendChild(element(doc, "h3", "wm-recap__titre", titre2));
     return section;
   }
   function dessinerUnBloc(doc, decor, b) {
@@ -2362,8 +2412,8 @@ ${MOT_DE_CLOTURE}`;
     ligne3.appendChild(corps);
     return ligne3;
   }
-  function titreDeSection(doc, titre) {
-    return element2(doc, "p", "wm-bilan__section", titre);
+  function titreDeSection(doc, titre2) {
+    return element2(doc, "p", "wm-bilan__section", titre2);
   }
   function carteDePokemon(doc, decor, p, classe) {
     const carte = element2(doc, "span", classe);
@@ -2591,8 +2641,8 @@ ${MOT_DE_CLOTURE}`;
     const module = element2(doc, "section", "wm-bilan");
     module.setAttribute("aria-label", "Bilan du sujet");
     const cadre3 = element2(doc, "div", "wm-bilan__cadre");
-    const titre = element2(doc, "h2", "wm-bilan__titre", "Bilan du sujet");
-    cadre3.appendChild(titre);
+    const titre2 = element2(doc, "h2", "wm-bilan__titre", "Bilan du sujet");
+    cadre3.appendChild(titre2);
     const vues = ordreDesOnglets(colonnes.map(({ ligne: ligne3 }) => {
       const mien = moi !== null && ligne3.pseudo === moi;
       return {
@@ -2606,7 +2656,7 @@ ${MOT_DE_CLOTURE}`;
       const [{ vue, mien }] = vues;
       grille.appendChild(colonneDuJoueur(doc, decor, vue, mien));
     } else {
-      titre.classList.add("wm-bilan__titre--cache");
+      titre2.classList.add("wm-bilan__titre--cache");
       module.classList.add("wm-bilan--onglets");
       const avatars = lecteurDAvatars(doc);
       const entrees = vues.map(({ pseudo, mien, vue }) => ({
@@ -3339,8 +3389,8 @@ ${MOT_DE_CLOTURE}`;
   function dessinerLesTrocs(d) {
     const { doc } = d;
     const nom = (c) => c.surnom ?? d.especes.get(c.especeId) ?? "Pok\xE9mon";
-    const pokemon = (c, titre) => ({
-      titre,
+    const pokemon = (c, titre2) => ({
+      titre: titre2,
       rond: sprite2(d, c.especeId),
       nom: nom(c),
       sous: faitsDe({
@@ -3402,12 +3452,12 @@ ${MOT_DE_CLOTURE}`;
       if (faits.has(corps)) continue;
       const auteur = lecteurDePseudos(doc)(id) ?? "";
       let sorte = "echange";
-      let titre;
+      let titre2;
       let cotes;
       switch (g2.quoi) {
         case "annonce":
           sorte = g2.sorte;
-          titre = {
+          titre2 = {
             echange: "\xC0 \xE9changer",
             vente: "\xC0 vendre",
             don: "\xC0 donner"
@@ -3422,7 +3472,7 @@ ${MOT_DE_CLOTURE}`;
           ];
           break;
         case "propose":
-          titre = `Proposition \xE0 ${g2.pseudo}`;
+          titre2 = `Proposition \xE0 ${g2.pseudo}`;
           cotes = [
             pokemon(g2.carte, "Je donne"),
             pokemon(g2.contre, "Je voudrais")
@@ -3430,7 +3480,7 @@ ${MOT_DE_CLOTURE}`;
           break;
         case "prend":
           sorte = g2.prix > 0 ? "vente" : "don";
-          titre = g2.prix > 0 ? `Achat \xE0 ${g2.pseudo}` : `Demande \xE0 ${g2.pseudo}`;
+          titre2 = g2.prix > 0 ? `Achat \xE0 ${g2.pseudo}` : `Demande \xE0 ${g2.pseudo}`;
           cotes = [
             pokemon(g2.carte),
             g2.prix > 0 ? argent(g2.prix) : {
@@ -3440,21 +3490,21 @@ ${MOT_DE_CLOTURE}`;
           ];
           break;
         case "repond":
-          titre = g2.reponse === "accepte" ? `J'accepte l'\xE9change de ${g2.pseudo}` : `Je refuse l'\xE9change de ${g2.pseudo}`;
+          titre2 = g2.reponse === "accepte" ? `J'accepte l'\xE9change de ${g2.pseudo}` : `Je refuse l'\xE9change de ${g2.pseudo}`;
           cotes = [
             pokemon(g2.carte, g2.reponse === "accepte" ? "Je re\xE7ois" : "Non merci"),
             pokemon(g2.contre, g2.reponse === "accepte" ? "Je donne" : "Je garde")
           ];
           break;
         case "retire":
-          titre = "Je retire mon annonce";
+          titre2 = "Je retire mon annonce";
           cotes = [
             pokemon(g2.carte)
           ];
       }
       const carte = el2(doc, "div", `wm-troc wm-troc--${sorte}`);
       const tete = el2(doc, "div", "wm-troc__tete");
-      tete.append(el2(doc, "p", "wm-troc__titre", titre));
+      tete.append(el2(doc, "p", "wm-troc__titre", titre2));
       const face = el2(doc, "div", "wm-troc__face");
       face.append(poserLeCote(cotes[0]));
       if (cotes.length > 1) {
@@ -3595,13 +3645,13 @@ ${MOT_DE_CLOTURE}`;
   function entreeDepuis(brute) {
     if (typeof brute !== "object" || brute === null) return null;
     const r = brute;
-    const titre = texte3(r.titre);
+    const titre2 = texte3(r.titre);
     const slug2 = texte3(r.slug);
-    if (titre === "" || slug2 === "") return null;
+    if (titre2 === "" || slug2 === "") return null;
     return {
       numero: texte3(r.numero),
       slug: slug2,
-      titre,
+      titre: titre2,
       adresse: adresse(r.adresse)
     };
   }
@@ -4346,13 +4396,13 @@ ${MOT_DE_CLOTURE}`;
     ident.className = "wm-profil-page__ident";
     const tete = doc.createElement("div");
     tete.className = "wm-profil-page__tete";
-    const titre = gauche.querySelector("#cp-main h1");
+    const titre2 = gauche.querySelector("#cp-main h1");
     const nom = doc.createElement("h1");
     nom.className = "wm-profil-page__nom";
-    const source = droite?.querySelector(".h3 .usr_grp_clr") ?? titre?.querySelector(".usr_grp_clr") ?? null;
+    const source = droite?.querySelector(".h3 .usr_grp_clr") ?? titre2?.querySelector(".usr_grp_clr") ?? null;
     const colore = source === null ? null : source.cloneNode(true);
     if (colore !== null) nom.appendChild(colore);
-    else nom.textContent = titre?.textContent?.trim() ?? "";
+    else nom.textContent = titre2?.textContent?.trim() ?? "";
     tete.appendChild(nom);
     const bloc2 = droite?.querySelector(".mod-login-rank") ?? null;
     if (bloc2 !== null) {
@@ -4454,9 +4504,9 @@ ${MOT_DE_CLOTURE}`;
     }
     const corps = gauche.querySelector("#cp-main");
     if (corps !== null) {
-      if (titre !== null) {
-        titre.classList.add("wm-profil-page__titre");
-        panneau.insertBefore(titre, panneau.firstChild);
+      if (titre2 !== null) {
+        titre2.classList.add("wm-profil-page__titre");
+        panneau.insertBefore(titre2, panneau.firstChild);
       }
       for (const enfant of Array.from(corps.children)) {
         if (enfant.tagName === "H1") continue;
@@ -5027,9 +5077,9 @@ ${MOT_DE_CLOTURE}`;
       lire3(racineDesDonnees, "especes.json"),
       lire3(racineDesDonnees, "especes-fiches.json")
     ]);
-    const titre = doc.createElement("h2");
-    titre.className = "wm-profil-page__titre";
-    titre.textContent = "Son jeu";
+    const titre2 = doc.createElement("h2");
+    titre2.className = "wm-profil-page__titre";
+    titre2.textContent = "Son jeu";
     const chiffres = doc.createElement("ul");
     chiffres.className = "wm-profil-page__chiffres wm-profil-page__chiffres--jeu";
     chiffres.append(chiffreDuJeu(doc, d.palier === null ? "\u2014" : String(d.palier), "palier"), chiffreDuJeu(doc, chiffre2(d.pokedollars), "pok\xE9dollars"), chiffreDuJeu(doc, String(d.badges.length), "badges gagn\xE9s"));
@@ -5039,7 +5089,7 @@ ${MOT_DE_CLOTURE}`;
     const liste3 = doc.createElement("ul");
     liste3.className = "wm-tcard__equipe";
     liste3.setAttribute("data-wm-tcard-equipe", "");
-    section.replaceChildren(titre, chiffres, mot3, liste3);
+    section.replaceChildren(titre2, chiffres, mot3, liste3);
     poserLEquipe(
       section,
       d,
@@ -5618,11 +5668,11 @@ ${MOT_DE_CLOTURE}`;
     b.addEventListener("click", quoi);
     return b;
   }
-  function boutonCroix(doc, titre, quoi) {
+  function boutonCroix(doc, titre2, quoi) {
     const b = el5(doc, "button", "wmp-form__croix");
     b.type = "button";
-    b.title = titre;
-    b.setAttribute("aria-label", titre);
+    b.title = titre2;
+    b.setAttribute("aria-label", titre2);
     b.append(croixDessinee(doc));
     b.addEventListener("click", quoi);
     return b;
@@ -6074,10 +6124,10 @@ ${MOT_DE_CLOTURE}`;
       if (sujetNatif !== null) sujetNatif.value = champDuTitre.value;
     });
     ligneDuTitre.append(etiquette, champDuTitre);
-    const suivreLeTitre = (titre) => {
+    const suivreLeTitre = (titre2) => {
       if (!titreSuitLeNom) return;
-      champDuTitre.value = titre;
-      if (sujetNatif !== null) sujetNatif.value = titre;
+      champDuTitre.value = titre2;
+      if (sujetNatif !== null) sujetNatif.value = titre2;
     };
     const confirmation = poserLaConfirmation(doc);
     cadre3.append(tete, ligneDuTitre, dit, leBloc, confirmation.n\u0153ud);
@@ -7141,9 +7191,9 @@ ${MOT_DE_CLOTURE}`;
     }
     li.append(cadre3);
     const corps = el7(doc, "div", "wm-pension__corps");
-    const titre = el7(doc, "p", "wm-pension__nom", l.nom);
-    titre.append(el7(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
-    corps.append(titre);
+    const titre2 = el7(doc, "p", "wm-pension__nom", l.nom);
+    titre2.append(el7(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
+    corps.append(titre2);
     if (l.espece !== l.nom && l.espece !== "") {
       corps.append(el7(doc, "p", "wm-pension__espece", l.espece));
     }
@@ -7562,9 +7612,9 @@ ${MOT_DE_CLOTURE}`;
     const noms = await x.nomsDObjets(lignes.map((l) => l.objetId)).catch(() => /* @__PURE__ */ new Map());
     x.doc.querySelector(".wm-engagements")?.remove();
     const encart = element4(x.doc, "aside", "wm-engagements");
-    const titre = element4(x.doc, "p", "wm-engagements__titre", "Ton sac et tes autres sujets");
-    titre.id = "wm-engagements-titre";
-    encart.setAttribute("aria-labelledby", titre.id);
+    const titre2 = element4(x.doc, "p", "wm-engagements__titre", "Ton sac et tes autres sujets");
+    titre2.id = "wm-engagements-titre";
+    encart.setAttribute("aria-labelledby", titre2.id);
     const manque = lignes.some((l) => l.manquera > 0);
     if (manque) encart.classList.add("wm-engagements--manque");
     const liste3 = element4(x.doc, "ul", "wm-engagements__liste");
@@ -7572,7 +7622,7 @@ ${MOT_DE_CLOTURE}`;
       liste3.appendChild(ligne2(x.doc, l, noms.get(l.objetId) ?? `objet n\xB0 ${l.objetId}`));
     }
     const regle = element4(x.doc, "p", "wm-engagements__regle", "Rien n'est r\xE9serv\xE9 : un objet reste dans ton sac jusqu'\xE0 la cl\xF4ture du sujet qui l'utilise.");
-    encart.append(titre, liste3, regle);
+    encart.append(titre2, liste3, regle);
     bilan.after(encart);
     return encart;
   }

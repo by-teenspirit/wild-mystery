@@ -25,18 +25,33 @@
   display: none;
 }
 
-#modernbb .postbody .content .wm-prl p,
 #modernbb .postbody .content .wm-prl h3,
 #modernbb .postbody .content .wm-prl h4,
 #modernbb .postbody .content .wm-prl h5 {
   margin: 0;
 }
 
+/*  LA TAILLE SE REDIT SUR CHAQUE `p` : ModernBB les agrandit d'un
+    cinquième (relevé sur t28 : 16,2 px au lieu de 13,5), et l'âge
+    devenait plus gros que le nom. */
+#modernbb .postbody .content .wm-prl p {
+  margin: 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .postbody .content .wm-prl__page {
+  gap: var(--wm-espace-32, 32px);
+}
+
+#modernbb .postbody .content .wm-prl__rayon {
+  gap: var(--wm-espace-14, 14px);
+}
+
 #modernbb .postbody .content .wm-prl__page,
 #modernbb .postbody .content .wm-prl__rayon {
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-16, 16px);
 }
 
 #modernbb .postbody .content .wm-prl__page {
@@ -121,8 +136,10 @@
   gap: var(--wm-espace-14, 14px);
 }
 
+/*  TOUTES LES FICHES ONT LA MÊME HAUTEUR, d'une rangée à l'autre. */
 #modernbb .postbody .content .wm-prl__registre {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
 }
 
 #modernbb .postbody .content .wm-prl__carte {
@@ -156,7 +173,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
+  gap: var(--wm-espace-6, 6px);
   box-sizing: border-box;
   min-width: 0;
   padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
@@ -175,13 +192,31 @@
     var(--wm-fond-douce, #f3e1d2);
 }
 
+/*  L'AFFICHE : le nom et l'âge sont écrits sur le bas de l'image, sur
+    un voile sombre. Dessous, toute la place est au texte. */
 #modernbb .postbody .content .wm-prl__cadre--portrait,
 #modernbb .postbody .content .wm-prl__cadre--membre {
+  position: relative;
   aspect-ratio: 200 / 320;
 }
 
 #modernbb .postbody .content .wm-prl__cadre--membre {
-  aspect-ratio: 1;
+  aspect-ratio: 200 / 250;
+}
+
+#modernbb .postbody .content .wm-prl__affiche {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 56px var(--wm-espace-14, 14px) var(--wm-espace-12, 12px);
+  background: linear-gradient(transparent, rgb(30 20 15 / 78%) 48px, rgb(30 20 15 / 92%));
+}
+
+#modernbb .postbody .content .wm-prl__affiche .wm-prl__nom,
+#modernbb .postbody .content .wm-prl__affiche .wm-prl__info {
+  color: #fffbf7;
 }
 
 #modernbb .postbody .content .wm-prl__cadre--fiche {
@@ -221,6 +256,28 @@
   overflow-wrap: anywhere;
 }
 
+/*  LE TITRE D'UN RAYON tire un trait jusqu'au bord et dit combien. */
+#modernbb .postbody .content .wm-prl__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .postbody .content .wm-prl__titre::after {
+  flex: 1;
+  height: 1px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .postbody .content .wm-prl__combien {
+  order: 1;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
 #modernbb .postbody .content .wm-prl__nom {
   font-size: 16px;
 }
@@ -234,13 +291,52 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .postbody .content .wm-prl__fiche--libre .wm-prl__info {
-  color: #2f6b3f;
+/*  L'ÉTAT D'UN POSTE, au pied de la fiche en face du lien. */
+#modernbb .postbody .content .wm-prl__etat {
+  padding: 3px var(--wm-espace-10, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  border-radius: 999px;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
-html.wm-sombre #modernbb .postbody .content .wm-prl__fiche--libre .wm-prl__info,
-body.wm-sombre#modernbb .postbody .content .wm-prl__fiche--libre .wm-prl__info {
-  color: #8fcf9f;
+#modernbb .postbody .content .wm-prl__etat--libre {
+  background: #dcebd9;
+  color: #28592f;
+}
+
+html.wm-sombre #modernbb .postbody .content .wm-prl__etat--libre,
+body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
+  background: #243b2a;
+  color: #a5dbb1;
+}
+
+#modernbb .postbody .content .wm-prl__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-6, 6px);
+  padding-top: var(--wm-espace-8, 8px);
+  margin-top: auto;
+}
+
+#modernbb .postbody .content .wm-prl__pied .wm-prl__lien {
+  margin: 0 0 0 auto;
+}
+
+/*  L'ENTÊTE D'UN GROUPE : son titre et son nombre, le lien en face. */
+#modernbb .postbody .content .wm-prl__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .postbody .content .wm-prl__entete .wm-prl__lien {
+  margin: 0;
 }
 
 #modernbb .postbody .content .wm-prl__faits {
@@ -276,20 +372,56 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__fiche--libre .wm-prl__info {
   -webkit-line-clamp: 5;
 }
 
-/*  LE LIEN EST AU PIED DE SA CARTE, à la même hauteur dans toute la
-    rangée, quelle que soit la longueur du texte. */
+/*  LE LIEN EST UN BOUTON, au pied de sa carte : à la même hauteur dans
+    toute la rangée, quelle que soit la longueur du texte. */
 #modernbb .postbody .content .wm-prl__lien {
-  align-self: flex-start;
-  padding: var(--wm-espace-8, 8px) 0 var(--wm-espace-4, 4px);
+  box-sizing: border-box;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
   margin-top: auto;
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-sm, 6px);
   color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-normal, 13.5px);
   font-weight: var(--wm-graisse-gras, 700);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/*  LA DERNIÈRE CASE INVITE À ÉCRIRE LE SIEN. */
+#modernbb .postbody .content .wm-prl__place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wm-espace-6, 6px);
+  box-sizing: border-box;
+  min-height: 200px;
+  padding: var(--wm-espace-16, 16px);
+  border: 2px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  color: var(--wm-texte-corps, #4e3b30);
+  text-align: center;
+  text-decoration: none;
+}
+
+#modernbb .postbody .content .wm-prl__place:hover {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .postbody .content .wm-prl__plus {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: 34px;
+  line-height: 1;
 }
 
 #modernbb .postbody .content .wm-prl__lien:hover {
-  color: var(--wm-accent-fort, #1f5470);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .postbody .content .wm-prl__portrait .wm-prl__dit {
+  gap: var(--wm-espace-12, 12px);
 }
 
 #modernbb .postbody .content .wm-prl__vide {
@@ -317,7 +449,84 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__fiche--libre .wm-prl__info {
 }
 
 /*  ── PLUS ÉTROIT ──────────────────────────────────────────────────── */
+/*  ── LE MODE D'EMPLOI, au-dessus du répertoire ─────────────────────
+    Quatre étapes de même taille, puis ce qu'il faut savoir. Il est écrit
+    dans le message : ces règles valent aussi sans le script. */
+#modernbb .postbody .content .wm-prl-guide {
+  container-type: inline-size;
+  margin: var(--wm-espace-16, 16px) 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  text-align: left;
+}
+
+#modernbb .postbody .content .wm-prl-guide__etapes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .postbody .content .wm-prl-guide__etape {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  align-content: start;
+  align-items: center;
+  box-sizing: border-box;
+  padding: var(--wm-espace-16, 16px);
+  background: var(--wm-fond-terre, #f8eae1);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .postbody .content .wm-prl-guide__rang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--wm-accent-primaire, #275e7a);
+  border-radius: 50%;
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .postbody .content .wm-prl-guide__nom {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 18px;
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-carte, 1.25);
+}
+
+#modernbb .postbody .content .wm-prl-guide__texte {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .postbody .content .wm-prl-guide__savoir {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  margin-top: var(--wm-espace-14, 14px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .postbody .content .wm-prl-guide__savoir .wm-prl-guide__texte {
+  grid-column: auto;
+}
+
 @container (max-width: 620px) {
+  #modernbb .postbody .content .wm-prl-guide__etapes,
+  #modernbb .postbody .content .wm-prl-guide__savoir {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   #modernbb .postbody .content .wm-prl__galerie {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

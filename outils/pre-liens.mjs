@@ -1197,7 +1197,9 @@ const FORUM = {
   "/f6p50-pre-liens": '<a class="topictitle" href="/t1040p25-long">Long</a>' +
     '<a class="topictitle" href="/t1041-panne">En panne</a><a href="/f6-pre-liens">1</a>',
   "/t28-modele": sujetDe("<p>Une annonce</p>"),
-  "/t1024-1f-soeur": sujetDe(CLASSIQUE),
+  "/t1024-1f-soeur": sujetDe(
+    publier({ ...LE_CLASSIQUE, avatar: "https://exemple.test/avatar.jpg" }),
+  ),
   "/t1025-groupe": sujetDe(GROUPE),
   "/t1040-long": sujetDe(LONG),
 };
@@ -1207,6 +1209,7 @@ const DONNEES = Object.fromEntries(
     "pre-liens",
   ]].map(([c, f]) => [c, JSON.parse(lire(`data/${f}.json`))]),
 );
+const lireImage = (c) => readFileSync(R + c);
 const T28 = lire("templates/repertoire-des-pre-liens.a-coller.min.html");
 const r = await nav.newPage({ viewport: { width: 1130, height: 1200 } });
 await r.route("**/*", (q) => {
@@ -1216,7 +1219,10 @@ await r.route("**/*", (q) => {
       contentType: "text/html; charset=utf-8",
       body: `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/jetons.css"><link rel="stylesheet" href="/wild-mystery.css">
-<style>html,body{margin:0}.sujet{max-width:800px;margin:0 auto}</style></head>
+<style>html,body{margin:0}.sujet{max-width:800px;margin:0 auto}
+/*  ModernBB agrandit les paragraphes d'un message : sans cette règle,
+    le harnais voyait 13,5 px là où le forum en montrait 16,2. */
+.content p{font-size:1.2em;line-height:1.4em}</style></head>
 <body id="modernbb"><div class="sujet"><div class="post post--28"><div class="postbody">
 <div class="content">${T28}</div></div></div></div></body></html>`,
     });
@@ -1232,6 +1238,9 @@ await r.route("**/*", (q) => {
       contentType: "image/jpeg",
       body: readFileSync(R + u.pathname.slice(1)),
     });
+  }
+  if (u.pathname === "/avatar.jpg") {
+    return q.fulfill({ contentType: "image/jpeg", body: lireImage("img/arenes/feu.jpg") });
   }
   const page = FORUM[u.pathname];
   return page === undefined
@@ -1259,7 +1268,9 @@ const mesurer = () =>
         e.textContent,
         e.getAttribute("aria-pressed"),
       ]),
-      noms: vus(".wm-prl__carte > .wm-prl__dit > .wm-prl__nom, .wm-prl__nom--grand")
+      noms: vus(
+        ".wm-prl__portrait .wm-prl__nom, .wm-prl__fiche .wm-prl__nom, .wm-prl__nom--grand",
+      )
         .map((e) => e.textContent),
       membres: vus(".wm-prl__membre").map((e) => e.innerText),
       hauts: cote(".wm-prl__portrait", "top"),
@@ -1269,7 +1280,12 @@ const mesurer = () =>
       ages: vus(".wm-prl__portrait .wm-prl__info").map((e) => e.textContent),
       adresses: vus(".wm-prl__lien").map((e) => e.getAttribute("href")),
       cartes: vus(".wm-prl__carte").length,
-      rayons: vus(".wm-prl__rayon > .wm-prl__titre").map((e) => e.textContent),
+      rayons: vus(".wm-prl__rayon > .wm-prl__titre").map((e) => e.firstChild.textContent),
+      tailles: [
+        ...new Set(vus(".wm-prl p, .wm-prl-guide p").map((e) => getComputedStyle(e).fontSize)),
+      ],
+      uneLigne: vus(".wm-prl__etat").map((e) => b(e).bottom > b(e.nextElementSibling).top),
+      etapes: vus(".wm-prl-guide__etape").map((e) => Math.round(b(e).height)),
       fiches: vus(".wm-prl__fiche").map((e) => [
         Math.round(b(e).top),
         Math.round(b(e).height),
@@ -1352,6 +1368,23 @@ ok(
   filtre,
 );
 await r.click(".wm-prl__filtres-bouton >> nth=0");
+ok(
+  "LE FORUM N'AGRANDIT PAS NOS TEXTES : un seul corps, plus petit que les noms",
+  [...membres.tailles, ...staff.tailles].every((t) => t === "13.5px"),
+  [membres.tailles, staff.tailles],
+);
+ok(
+  "le mode d'emploi : quatre étapes, égales par rangée",
+  membres.etapes.length === 4 && membres.etapes[0] === membres.etapes[1] &&
+    membres.etapes[2] === membres.etapes[3],
+  membres.etapes,
+);
+ok(
+  "les onze postes font tous la même hauteur",
+  pareils(staff.fiches.slice(0, 11).map((f) => f[1])),
+  staff.fiches,
+);
+ok("l'état d'un poste et son lien tiennent sur une ligne", staff.uneLigne.every(Boolean));
 ok("les marges du message ne s'en mêlent pas", membres.marges + staff.marges === 0);
 
 await r.setViewportSize({ width: 390, height: 1200 });

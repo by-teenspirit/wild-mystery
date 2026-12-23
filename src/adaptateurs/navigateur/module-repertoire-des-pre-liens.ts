@@ -166,6 +166,30 @@ function lien(doc: Document, adresse: string, mot: string, de: string): HTMLElem
 const ligne = (doc: Document, classe: string, texte: string): HTMLElement[] =>
   texte === "" ? [] : [el(doc, "p", classe, texte)];
 
+/** Le titre d'un rayon, et ce qu'il contient. */
+function titre(doc: Document, mot: string, combien: string): HTMLElement {
+  const t = el(doc, "h3", "wm-prl__titre", mot);
+  t.append(el(doc, "span", "wm-prl__combien", combien));
+  return t;
+}
+
+const compter = (n: number, un: string): string => `${n} ${un}${n > 1 ? "s" : ""}`;
+
+/** L'image, avec le nom et une ligne écrits sur son pied. */
+function affiche(
+  doc: Document,
+  adresse: string | null,
+  classe: string,
+  nom: HTMLElement,
+  info: string,
+): HTMLElement {
+  const c = cadre(doc, adresse, classe);
+  const pied = el(doc, "div", "wm-prl__affiche");
+  pied.append(nom, ...ligne(doc, "wm-prl__info", info));
+  c.append(pied);
+  return c;
+}
+
 function laGalerie(doc: Document, lus: readonly PreLienLu[], ecrire: string): HTMLElement[] {
   if (lus.length === 0) {
     const vide = el(doc, "p", "wm-prl__vide", "Aucun membre n'a encore proposé de pré-lien. ");
@@ -176,6 +200,11 @@ function laGalerie(doc: Document, lus: readonly PreLienLu[], ecrire: string): HT
   }
   const seuls = lus.filter((p) => p.groupe === null);
   const groupes = lus.filter((p) => p.groupe !== null);
+  const rayon = (mot: string, nb: number, ...dedans: readonly HTMLElement[]): HTMLElement => {
+    const bloc = el(doc, "section", "wm-prl__rayon");
+    bloc.append(titre(doc, mot, compter(nb, "pré-lien")), ...dedans);
+    return bloc;
+  };
   const blocs: HTMLElement[] = [];
   if (seuls.length > 0) {
     const grille = el(doc, "div", "wm-prl__galerie");
@@ -183,40 +212,56 @@ function laGalerie(doc: Document, lus: readonly PreLienLu[], ecrire: string): HT
       const carte = el(doc, "article", "wm-prl__carte wm-prl__portrait");
       const dit = el(doc, "div", "wm-prl__dit");
       dit.append(
-        el(doc, "h4", "wm-prl__nom", p.titre),
-        ...ligne(doc, "wm-prl__info", p.age),
         ...ligne(doc, "wm-prl__debut wm-prl__debut--5", p.histoire),
         lien(doc, p.adresse, "Lire le pré-lien", p.titre),
       );
-      carte.append(cadre(doc, p.image, "portrait"), dit);
+      const nom = el(doc, "h4", "wm-prl__nom", p.titre);
+      carte.append(affiche(doc, p.image, "portrait", nom, p.age), dit);
       grille.append(carte);
     }
-    blocs.push(el(doc, "h3", "wm-prl__titre", "Un personnage"), grille);
+    const place = el(doc, "a", "wm-prl__place");
+    place.href = ecrire;
+    const plus = el(doc, "span", "wm-prl__plus", "+");
+    plus.setAttribute("aria-hidden", "true");
+    place.append(
+      plus,
+      el(doc, "span", "wm-prl__nom", "Et le tien ?"),
+      el(doc, "span", "", "Propose un pré-lien"),
+    );
+    grille.append(place);
+    blocs.push(rayon("Un personnage", seuls.length, grille));
   }
   if (groupes.length > 0) {
-    blocs.push(el(doc, "h3", "wm-prl__titre", "Un groupe"));
-    for (const g of groupes) {
+    const cartes = groupes.map((g) => {
+      const persos = g.groupe ?? [];
       const carte = el(doc, "article", "wm-prl__carte wm-prl__groupe");
+      const entete = el(doc, "div", "wm-prl__entete");
+      const nom = el(doc, "div");
+      nom.append(
+        el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", g.titre),
+        ...ligne(
+          doc,
+          "wm-prl__info",
+          persos.length === 0 ? "" : compter(persos.length, "personnage"),
+        ),
+      );
+      entete.append(nom, lien(doc, g.adresse, "Lire le pré-lien", g.titre));
+      carte.append(entete, ...ligne(doc, "wm-prl__debut", g.histoire));
       const grille = el(doc, "div", "wm-prl__galerie");
-      for (const p of g.groupe ?? []) {
+      for (const p of persos) {
         const un = el(doc, "div", "wm-prl__membre");
-        const dit = el(doc, "div", "wm-prl__dit");
-        dit.append(
-          el(doc, "h5", "wm-prl__nom", p.nom),
-          ...ligne(doc, "wm-prl__info", p.info),
-          ...ligne(doc, "wm-prl__debut wm-prl__debut--3", p.texte),
-        );
-        un.append(cadre(doc, p.image, "membre"), dit);
+        un.append(affiche(doc, p.image, "membre", el(doc, "h5", "wm-prl__nom", p.nom), p.info));
+        if (p.texte !== "") {
+          const dit = el(doc, "div", "wm-prl__dit");
+          dit.append(...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte));
+          un.append(dit);
+        }
         grille.append(un);
       }
-      carte.append(
-        el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", g.titre),
-        ...ligne(doc, "wm-prl__debut", g.histoire),
-        grille,
-        lien(doc, g.adresse, "Lire le pré-lien", g.titre),
-      );
-      blocs.push(carte);
-    }
+      if (persos.length > 0) carte.append(grille);
+      return carte;
+    });
+    blocs.push(rayon("Un groupe", groupes.length, ...cartes));
   }
   return blocs;
 }
@@ -227,16 +272,19 @@ function fiche(
   p: Personnage,
   ou: string,
   mot: string,
-  ...plus: readonly HTMLElement[]
+  faits: readonly HTMLElement[] = [],
+  etat: readonly HTMLElement[] = [],
 ): HTMLElement {
   const carte = el(doc, "article", "wm-prl__carte wm-prl__fiche");
+  const pied = el(doc, "div", "wm-prl__pied");
+  pied.append(...etat, lien(doc, ou, mot, p.nom));
   const dit = el(doc, "div", "wm-prl__dit");
   dit.append(
     el(doc, "h4", "wm-prl__nom", p.nom),
     ...ligne(doc, "wm-prl__info", p.info),
-    ...plus,
+    ...faits,
     ...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte),
-    lien(doc, ou, mot, p.nom),
+    pied,
   );
   carte.append(cadre(doc, p.image, "fiche"), dit);
   return carte;
@@ -249,9 +297,9 @@ function leRegistre(
   s: PreLiensDuStaff,
   photo: (slug: string) => string | null,
 ): Rayon[] {
-  const rayon = (mot: string, ...dedans: readonly HTMLElement[]): Rayon => {
+  const rayon = (mot: string, combien: string, ...dedans: readonly HTMLElement[]): Rayon => {
     const bloc = el(doc, "section", "wm-prl__rayon");
-    bloc.append(el(doc, "h3", "wm-prl__titre", mot), ...dedans);
+    bloc.append(titre(doc, mot, combien), ...dedans);
     return { mot, bloc };
   };
   const paire = (cartes: readonly HTMLElement[]): HTMLElement => {
@@ -263,6 +311,9 @@ function leRegistre(
   if (s.champions.length > 0) {
     rayons.push(rayon(
       "Champions",
+      `${
+        compter(s.champions.filter((c) => c.libre).length, "libre")
+      } sur ${s.champions.length}`,
       paire(s.champions.map((c) => {
         const etat = c.libre
           ? "Libre"
@@ -273,27 +324,32 @@ function leRegistre(
         const type = el(doc, "span", `wm-type wm-type--${c.type}`, nomDuType(c.type));
         type.dataset.wmType = c.type;
         faits.append(type, el(doc, "span", "", c.age));
-        const carte = fiche(
+        const pastille = el(doc, "span", "wm-prl__etat", etat);
+        if (c.libre) pastille.classList.add("wm-prl__etat--libre");
+        return fiche(
           doc,
-          { nom: c.nom, image: photo(c.slug), info: etat, texte: c.traits },
+          { nom: c.nom, image: photo(c.slug), info: "", texte: c.traits },
           CHAMPIONS,
-          "Voir le sujet",
-          faits,
+          //  COURT, pour tenir en face de « Réservé par … » : le nom du
+          //  poste est dit aux lecteurs d'écran.
+          "Voir",
+          [faits],
+          [pastille],
         );
-        carte.classList.add(c.libre ? "wm-prl__fiche--libre" : "wm-prl__fiche--prise");
-        return carte;
       })),
     ));
   }
   if (s.jouables.length > 0) {
     rayons.push(rayon(
       "Personnages des jeux",
+      compter(s.jouables.length, "personnage"),
       paire(s.jouables.map((p) => fiche(doc, p, JOUABLES, "Voir sa fiche"))),
     ));
   }
   if (s.intrigues.length > 0) {
     rayons.push(rayon(
       "Liés à l'intrigue",
+      compter(s.intrigues.reduce((n, i) => n + i.roles.length, 0), "rôle"),
       ...s.intrigues.map((i) => {
         const carte = el(doc, "article", "wm-prl__carte wm-prl__groupe");
         const roles = el(doc, "div", "wm-prl__roles");
@@ -307,12 +363,12 @@ function leRegistre(
           un.append(qui, el(doc, "p", "wm-prl__debut wm-prl__debut--3", r.texte));
           roles.append(un);
         }
-        carte.append(
+        const entete = el(doc, "div", "wm-prl__entete");
+        entete.append(
           el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", i.titre),
-          ...ligne(doc, "wm-prl__debut", i.histoire),
-          roles,
           lien(doc, INTRIGUES, "Voir le sujet", i.titre),
         );
+        carte.append(entete, ...ligne(doc, "wm-prl__debut", i.histoire), roles);
         return carte;
       }),
     ));
