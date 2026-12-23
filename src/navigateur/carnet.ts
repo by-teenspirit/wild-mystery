@@ -163,6 +163,10 @@ export interface Carnet {
   /** Ce que le Dashboard annonce. Absent d'un carnet lu avant la
    *  0109 : le bloc reste alors vide, ce qui est le bon défaut. */
   reponses?: SujetAvecReponse[];
+  /** Ce que les sujets ouverts engagent du sac (0144), brut : c'est
+   *  `engagementsDepuis` qui le lit. Absent d'un carnet d'avant la
+   *  0144 : « Mon sac » se lit alors comme avant. */
+  engagements?: unknown;
   dernierJet: Jet | null;
 }
 

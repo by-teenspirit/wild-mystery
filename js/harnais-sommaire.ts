@@ -74,8 +74,27 @@ import {
 } from "../src/adaptateurs/navigateur/module-pension.ts";
 import { lireMaPension } from "../src/navigateur/pension-planche.ts";
 import { pensionnairesDepuis } from "../src/navigateur/pension.ts";
+import { poserLesEngagements } from "../src/adaptateurs/navigateur/module-engagements.ts";
 
 const g = globalThis as unknown as Record<string, unknown>;
+
+//  L'ENCART « TON SAC ET TES AUTRES SUJETS » (23 décembre), monté par
+//  le harnais du carnet : la réponse de la base et les noms d'objets
+//  sont passés par le harnais, le reste est le vrai module.
+g.wmPoserLesEngagements = async (
+  sujetId: number,
+  reponse: unknown,
+  noms: Record<string, string>,
+): Promise<boolean> =>
+  (await poserLesEngagements({
+    doc: document,
+    sujetId,
+    lire: () => Promise.resolve(reponse),
+    nomsDObjets: (ids) =>
+      Promise.resolve(
+        new Map(ids.filter((i) => noms[i] !== undefined).map((i) => [i, noms[i]])),
+      ),
+  })) !== null;
 
 g.wmPoserLeSommaire = (donnees: unknown): boolean => {
   const pose = poserLeSommaire({ doc: document, donnees });

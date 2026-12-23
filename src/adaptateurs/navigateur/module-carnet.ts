@@ -45,6 +45,13 @@ import {
   RECHERCHE_VIDE,
 } from "../../navigateur/boites.ts";
 import { adresseDuForum } from "../../navigateur/carte.ts";
+import {
+  type Engagement,
+  engagementsDepuis,
+  manquera,
+  nomDuSujet,
+  phrasesDuSac,
+} from "../../navigateur/engagements.ts";
 import { FAMILLE_CT, numeroDeCt } from "../../navigateur/ct-du-sac.ts";
 import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
@@ -759,6 +766,9 @@ export function poserMonSac(
   c: Carnet,
   decor: Decor,
   attaques?: ActionsDuSac,
+  /** Ce que les sujets ouverts engagent (0146). Absent = le sac se lit
+   *  comme avant, sans rien dire de plus. */
+  engagements?: ReadonlyMap<number, Engagement>,
 ): void {
   const hote = doc.querySelector("[data-wm-carnet-sac]");
   const fiche = doc.querySelector("[data-wm-carnet-sac-fiche]");
@@ -801,7 +811,8 @@ export function poserMonSac(
     //  main ici serait réécrire la base de tête.
     c.sac = neuf.sac;
     c.pokemon = neuf.pokemon;
-    poserMonSac(doc, c, decor, attaques);
+    c.engagements = neuf.engagements;
+    poserMonSac(doc, c, decor, attaques, engagementsDepuis(neuf.engagements) ?? undefined);
   };
 
   /** Les Pokémon qui peuvent apprendre CETTE CT, l'équipe et les boîtes
@@ -845,6 +856,32 @@ export function poserMonSac(
       el(doc, "p", "wm-carnet__sac-nom", objet.nom),
       el(doc, "p", "wm-carnet__sac-combien", `Tu en as ${quantite}.`),
     );
+    //  OÙ IL EST ENGAGÉ (23 décembre). « Comment va-t-on gérer le sac à
+    //  travers les divers sujets ouverts ? » : rien n'est réservé, la
+    //  première clôture consomme — et la fiche le dit, sujet par sujet,
+    //  avant qu'un refus de clôture ne l'apprenne au joueur.
+    const engage = engagements?.get(objet.id);
+    for (const phrase of phrasesDuSac(engage)) {
+      dedans.push(el(
+        doc,
+        "p",
+        manquera(engage as Engagement) > 0 && phrase.startsWith("Il en manquera")
+          ? "wm-carnet__sac-dit wm-carnet__sac-dit--manque"
+          : "wm-carnet__sac-dit",
+        phrase,
+      ));
+    }
+    if (engage !== undefined) {
+      const ou = el(doc, "ul", "wm-carnet__sac-engage");
+      for (const sj of engage.sujets) {
+        const li = el(doc, "li");
+        const a = el(doc, "a", "", nomDuSujet(sj)) as HTMLAnchorElement;
+        a.href = adresseDuSujet(sj.sujetId);
+        li.append(a, doc.createTextNode(` ×${sj.quantite}`));
+        ou.append(li);
+      }
+      dedans.push(ou);
+    }
     if (objet.aQuoiCaSert !== undefined && objet.aQuoiCaSert !== "") {
       dedans.push(el(doc, "p", "wm-carnet__sac-dit", objet.aQuoiCaSert));
     }
@@ -1008,7 +1045,18 @@ export function poserMonSac(
       //  LE NOM ET LA QUANTITÉ DANS L'ÉTIQUETTE : un carré ne porte
       //  qu'une image et un chiffre, et une grille de trente carrés ne
       //  se parcourt pas au lecteur d'écran sans ça.
-      b.setAttribute("aria-label", `${objet.nom}, ${quantite} en stock`);
+      //  UNE CASE QUI MANQUERA SE MARQUE, et l'étiquette le dit : la
+      //  marque seule ne se voit pas au lecteur d'écran.
+      const manque = engagements?.has(objet.id)
+        ? manquera(engagements.get(objet.id) as Engagement)
+        : 0;
+      b.setAttribute(
+        "aria-label",
+        manque > 0
+          ? `${objet.nom}, ${quantite} en stock, il en manquera ${manque} pour tes sujets ouverts`
+          : `${objet.nom}, ${quantite} en stock`,
+      );
+      if (manque > 0) b.classList.add("wm-carnet__case-objet--manque");
       const adresse = vignetteDeLObjet(objet, decor);
       if (adresse !== null) {
         const img = el(doc, "img");

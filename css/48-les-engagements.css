@@ -1,0 +1,113 @@
+/* ════════════════════════════════════════════════════════════════════
+   47 · Les engagements du sac
+
+   « comment va-t-on gérer la gestion du sac à travers les divers sujets
+   ouverts par le joueur par contre ? » — 23 décembre. Rien n'est
+   réservé, la première clôture consomme ; ces deux pièces le montrent
+   avant qu'un refus de clôture ne l'apprenne au joueur :
+
+     · l'encart « Ton sac et tes autres sujets », sous le bilan d'un
+       sujet (`module-engagements.ts`) ;
+     · la case du sac qui manquera, et la fiche qui dit où l'objet est
+       engagé (`module-carnet.ts`, « Mon sac »).
+
+   LA COULEUR DE CE QUI MANQUERA est celle des zones « dangereuses »
+   (`danger-dangereuse`) : l'ambre, pas le rouge. Rien n'est perdu, le
+   sac est intact ; c'est un « attention », pas un refus. Le texte le dit
+   aussi — la couleur n'est jamais seule.
+
+   PAS DE FILET À GAUCHE (règle de Callista) : l'encart est encadré
+   comme le bilan qu'il suit.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · l'encart sous le bilan ───────────────────────────────────── */
+
+#modernbb .wm-engagements {
+  margin: calc(-1 * var(--wm-espace-8, 8px)) 0 var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-engagements--manque {
+  border-color: var(--wm-danger-dangereuse, #8d5d27);
+}
+
+#modernbb .wm-engagements__titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-engagements__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-engagements__ligne--manque {
+  color: var(--wm-danger-dangereuse, #8d5d27);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-engagements__ou {
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: normal;
+}
+
+#modernbb .wm-engagements__ou a {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-engagements__regle {
+  margin: var(--wm-espace-8, 8px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+/* ── 2 · « Mon sac », dans le carnet ──────────────────────────────── */
+
+/*  LA CASE QUI MANQUERA : un cadre ambre et un point dans le coin haut
+    gauche (le chiffre est en bas à droite, « comme dans les jeux »).
+    L'étiquette de la case le dit en toutes lettres pour le lecteur
+    d'écran. */
+#modernbb button.wm-carnet__case-objet--manque {
+  border-color: var(--wm-danger-dangereuse, #8d5d27);
+}
+
+#modernbb button.wm-carnet__case-objet--manque::before {
+  position: absolute;
+  top: var(--wm-espace-6, 6px);
+  left: var(--wm-espace-6, 6px);
+  width: var(--wm-espace-8, 8px);
+  height: var(--wm-espace-8, 8px);
+  border-radius: 50%;
+  background: var(--wm-danger-dangereuse, #8d5d27);
+  content: "";
+}
+
+#modernbb .wm-carnet__sac-dit--manque {
+  color: var(--wm-danger-dangereuse, #8d5d27);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-carnet__sac-engage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0 0 var(--wm-espace-10, 10px);
+  padding: 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  list-style: none;
+}
+
+#modernbb .wm-carnet__sac-engage a {
+  color: var(--wm-accent-primaire, #275e7a);
+}

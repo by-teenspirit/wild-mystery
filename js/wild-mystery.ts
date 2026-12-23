@@ -111,6 +111,7 @@ import {
 } from "../src/adaptateurs/navigateur/catalogue.ts";
 import { zoneDe } from "../src/navigateur/zone.ts";
 import { configDepuis, RegistreDistant } from "../src/adaptateurs/navigateur/registre.ts";
+import { poserLesEngagements } from "../src/adaptateurs/navigateur/module-engagements.ts";
 import { reveillerLaReleve } from "../src/adaptateurs/navigateur/module-reveil.ts";
 import {
   ongletsDesBilansPostes,
@@ -806,6 +807,20 @@ async function poserLeModule(): Promise<void> {
     monAvatar: avatarDuCompte(),
     equipeDuSujet: async (id) => (await sujetUneFois(id))?.equipe ?? null,
   });
+
+  //  TON SAC ET TES AUTRES SUJETS (23 décembre) : sous le bilan, pour le
+  //  joueur lui-même, ce que ses autres sujets ouverts engagent des
+  //  objets utilisés ici. Par le laissez-passer, comme le carnet.
+  const sujetId = sujetDeLAdresse(location.pathname);
+  const compte = identifiantDuCompte();
+  if (sujetId !== null && compte !== null) {
+    await poserLesEngagements({
+      doc: document,
+      sujetId,
+      lire: () => avecLeLaissez(config, "engagements_de_la_session", { forumUserId: compte }),
+      nomsDObjets: (ids) => new RegistreDistant(config).nomsDObjets(ids),
+    });
+  }
 }
 
 /** Le récapitulatif latéral : « le bilan du sujet qui nous suit, en

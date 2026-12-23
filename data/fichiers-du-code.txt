@@ -45,6 +45,7 @@ css/44-les-demandes.css
 css/45-citation-code-spoiler.css
 css/46-le-marche.css
 css/47-le-repertoire-des-pre-liens.css
+css/48-les-engagements.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -318,6 +319,7 @@ src/adaptateurs/navigateur/module-combat.ts
 src/adaptateurs/navigateur/module-commandes.ts
 src/adaptateurs/navigateur/module-confort.ts
 src/adaptateurs/navigateur/module-depot.ts
+src/adaptateurs/navigateur/module-engagements.ts
 src/adaptateurs/navigateur/module-enligne.ts
 src/adaptateurs/navigateur/module-equipe.ts
 src/adaptateurs/navigateur/module-faits-de-ct.ts
@@ -494,6 +496,7 @@ src/contrat/cloture.supabase.test.ts
 src/contrat/combat-a-deux.supabase.test.ts
 src/contrat/comptoir-fossile.supabase.test.ts
 src/contrat/concurrence.supabase.test.ts
+src/contrat/engagements.supabase.test.ts
 src/contrat/fiche-de-liens.supabase.test.ts
 src/contrat/fossile.supabase.test.ts
 src/contrat/fouille.supabase.test.ts
@@ -600,6 +603,8 @@ src/navigateur/ct-du-sac.test.ts
 src/navigateur/ct-du-sac.ts
 src/navigateur/dex.test.ts
 src/navigateur/dex.ts
+src/navigateur/engagements.test.ts
+src/navigateur/engagements.ts
 src/navigateur/enligne.test.ts
 src/navigateur/enligne.ts
 src/navigateur/evolutions.test.ts
@@ -835,6 +840,7 @@ supabase/migrations/0142_un_sujet_de_service_n_est_pas_un_rp.sql
 supabase/migrations/0143_un_sujet_clos_se_verrouille.sql
 supabase/migrations/0144_seuls_les_rp_vont_dans_mes_rp.sql
 supabase/migrations/0145_ramener_un_fossile_n_est_pas_un_rp.sql
+supabase/migrations/0146_ce_que_mes_sujets_ouverts_engagent.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

@@ -48,6 +48,7 @@
 //  ça, la page s'ouvre toute seule — sur tous ses personnages et sur
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
+import { engagementsDepuis } from "../src/navigateur/engagements.ts";
 import { lireMesOeufs, nomsDeZones } from "../src/navigateur/oeufs.ts";
 import {
   type ActionsDAttaque,
@@ -1024,7 +1025,15 @@ async function ouvrirLeCarnet(): Promise<void> {
         return avecLePseudoDuForum(neuf, compte);
       },
     };
-    poserMonSac(document, carnet, decor, attaques);
+    //  CE QUE LES SUJETS OUVERTS ENGAGENT (0146), dans le carnet
+    //  lui-même : le carnet se charge en UN appel (planche 72).
+    poserMonSac(
+      document,
+      carnet,
+      decor,
+      attaques,
+      engagementsDepuis(carnet.engagements) ?? undefined,
+    );
     poserMonPokedex(document, carnet, decor);
     //  ── LE BLOC « ON T'A RÉPONDU », DÈS L'ARRIVÉE ─────────────────
     //

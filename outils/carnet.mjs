@@ -273,6 +273,32 @@ const CARNET = {
     //  tombait dans « Pas encore au catalogue », sous son numéro.
     { objetId: 992002, quantite: 1 },
   ],
+  //  ── CE QUE LES SUJETS OUVERTS ENGAGENT (0146, 23 décembre) ──────
+  //
+  //  Six Poké Balls engagées pour quatre dans le sac : il en manquera
+  //  deux. Une Potion engagée une fois, pour cinq : rien à signaler
+  //  sur sa case. Dans le carnet lui-même — un seul appel au chargement.
+  engagements: {
+    objets: [
+      {
+        objetId: 990001,
+        enSac: 4,
+        engage: 6,
+        sujets: [
+          { sujetId: 1040, quantite: 4, titre: "Au sommet du Mont", zone: "Mont Bataille" },
+          { sujetId: 1052, quantite: 2, titre: "", zone: "Forêt d'Émeraude" },
+        ],
+      },
+      {
+        objetId: 990002,
+        enSac: 5,
+        engage: 1,
+        sujets: [
+          { sujetId: 1040, quantite: 1, titre: "Au sommet du Mont", zone: "Mont Bataille" },
+        ],
+      },
+    ],
+  },
   pokedex: [
     {
       especeId: 562,
@@ -4782,6 +4808,51 @@ const { q: p, appels } = await monter();
       ouverte.choisi === 1,
     JSON.stringify(ouverte),
   );
+
+  //  ── CE QUE LES SUJETS OUVERTS ENGAGENT (23 décembre) ────────────
+  //
+  //  « comment va-t-on gérer la gestion du sac à travers les divers
+  //  sujets ouverts par le joueur ? » Rien n'est réservé ; la case qui
+  //  manquera se marque, et la fiche dit où l'objet est engagé.
+  const engage = await p.evaluate(() => {
+    const cases = [...document.querySelectorAll("[data-wm-carnet-sac] .wm-carnet__case-objet")];
+    const ball = cases.find((c) =>
+      (c.getAttribute("aria-label") ?? "").startsWith("Poké Ball")
+    );
+    const potion = cases.find((c) => (c.getAttribute("aria-label") ?? "").startsWith("Potion"));
+    const f = document.querySelector("[data-wm-carnet-sac-fiche]");
+    return {
+      ballMarquee: ball?.classList.contains("wm-carnet__case-objet--manque") ?? false,
+      ballEtiquette: ball?.getAttribute("aria-label") ?? "",
+      potionMarquee: potion?.classList.contains("wm-carnet__case-objet--manque") ?? true,
+      point: ball === undefined ? "" : getComputedStyle(ball, "::before").content,
+      phrases: [...(f?.querySelectorAll(".wm-carnet__sac-dit") ?? [])].map((e) =>
+        e.textContent.trim()
+      ),
+      manque: f?.querySelector(".wm-carnet__sac-dit--manque")?.textContent.trim() ?? "",
+      liens: [...(f?.querySelectorAll(".wm-carnet__sac-engage a") ?? [])].map((a) =>
+        `${a.textContent.trim()}→${a.getAttribute("href")}`
+      ),
+      lignes: [...(f?.querySelectorAll(".wm-carnet__sac-engage li") ?? [])].map((l) =>
+        l.textContent.trim()
+      ),
+    };
+  });
+  dire(
+    "LA CASE QUI MANQUERA SE MARQUE, et son étiquette le dit ; celle qui suffit, non",
+    engage.ballMarquee && !engage.potionMarquee && engage.point === '""' &&
+      engage.ballEtiquette ===
+        "Poké Ball, 4 en stock, il en manquera 2 pour tes sujets ouverts",
+    JSON.stringify(engage),
+  );
+  dire(
+    "LA FICHE DIT OÙ L'OBJET EST ENGAGÉ, et combien il en manquera",
+    engage.phrases.includes("Engagé dans tes sujets ouverts : 6.") &&
+      engage.manque.startsWith("Il en manquera 2 :") &&
+      engage.liens.join(" ") === "Au sommet du Mont→/t1040- Forêt d'Émeraude→/t1052-" &&
+      engage.lignes.join(" | ") === "Au sommet du Mont ×4 | Forêt d'Émeraude ×2",
+    JSON.stringify(engage),
+  );
 }
 
 {
@@ -8990,6 +9061,209 @@ async function ouvrirUnPokemon(indice = 0) {
     "ET UNE SEULE FOIS PAR POKÉMON, MÊME QUAND LA FICHE SE REPEINT",
     appels.filter((a) => a.ou === "aVenir").length === 1,
     String(appels.filter((a) => a.ou === "aVenir").length),
+  );
+  await q.close();
+}
+
+{
+  /*  ── L'ENCART « TON SAC ET TES AUTRES SUJETS » (23 décembre) ─────
+
+      « comment va-t-on gérer la gestion du sac à travers les divers
+      sujets ouverts par le joueur ? » Rien n'est réservé ; sous le
+      bilan d'un sujet, le joueur voit ce que ses AUTRES sujets ouverts
+      engagent des objets utilisés ici, et ce qui manquera.
+
+      Ici parce qu'il parle du même sac que « Mon sac ». Le vrai module,
+      monté par le harnais sur une page de sujet ; seules la réponse de
+      la base et les noms d'objets sont posés à la main.  */
+  const SUJET = 1040;
+  const REPONSE = {
+    objets: [
+      //  Engagée ici et ailleurs, et il en manquera : en tête.
+      {
+        objetId: 4,
+        enSac: 1,
+        engage: 3,
+        sujets: [
+          { sujetId: SUJET, quantite: 1, titre: "Au sommet du Mont", zone: "Mont Bataille" },
+          { sujetId: 1052, quantite: 2, titre: "", zone: "Forêt d'Émeraude" },
+        ],
+      },
+      //  Engagée ici seulement, et il y en a assez : elle ne sort pas.
+      {
+        objetId: 17,
+        enSac: 5,
+        engage: 1,
+        sujets: [
+          { sujetId: SUJET, quantite: 1, titre: "Au sommet du Mont", zone: "Mont Bataille" },
+        ],
+      },
+      //  Engagée ici et ailleurs, juste assez : elle sort, sans alerte.
+      {
+        objetId: 30,
+        enSac: 2,
+        engage: 2,
+        sujets: [
+          { sujetId: SUJET, quantite: 1, titre: "Au sommet du Mont", zone: "Mont Bataille" },
+          { sujetId: 1060, quantite: 1, titre: "", zone: "" },
+        ],
+      },
+      //  Pas engagée ici : rien à dire dans CE sujet.
+      {
+        objetId: 50,
+        enSac: 0,
+        engage: 4,
+        sujets: [
+          { sujetId: 1052, quantite: 4, titre: "", zone: "Forêt d'Émeraude" },
+        ],
+      },
+    ],
+  };
+  const NOMS = { 4: "Hyper Ball", 17: "Potion", 30: "Baie Oran", 50: "Super Ball" };
+  const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
+<style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style></head>
+<body id="modernbb"><div id="page-body" style="max-width:760px;padding:20px">
+<section class="wm-bilan"><div class="wm-bilan__cadre">Le bilan du sujet</div></section>
+<div class="post"><p>Le premier message.</p></div></div></body></html>`;
+  const q = await nav.newPage({ viewport: { width: 1000, height: 800 } });
+  await q.setContent(PAGE);
+  await q.addScriptTag({ content: readFileSync(R + "js/harnais-sommaire.js", "utf8") });
+
+  const pose = await q.evaluate(
+    ([s, r, n]) => globalThis.wmPoserLesEngagements(s, r, n),
+    [SUJET, REPONSE, NOMS],
+  );
+  /** Le contraste WCAG du texte d'un élément sur le fond de l'encart. */
+  const lire = () =>
+    q.evaluate(() => {
+      const lum = (c) => {
+        const [r, g, b] = (c.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number).map(
+          (v) => {
+            const x = v / 255;
+            return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          },
+        );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (a, b) => {
+        const [h, l] = [lum(a), lum(b)].sort((x, y) => y - x);
+        return Math.round(((h + 0.05) / (l + 0.05)) * 100) / 100;
+      };
+      const e = document.querySelector(".wm-engagements");
+      const fond = e === null ? "" : getComputedStyle(e).backgroundColor;
+      const de = (sel) => {
+        const x = e?.querySelector(sel);
+        return x === null || x === undefined ? 0 : ratio(getComputedStyle(x).color, fond);
+      };
+      return {
+        nombre: document.querySelectorAll(".wm-engagements").length,
+        apresLeBilan: e?.previousElementSibling?.classList.contains("wm-bilan") ?? false,
+        nom: e === null
+          ? ""
+          : document.getElementById(e.getAttribute("aria-labelledby") ?? "")?.textContent ?? "",
+        balise: e?.tagName.toLowerCase() ?? "",
+        manque: e?.classList.contains("wm-engagements--manque") ?? false,
+        lignes: [...(e?.querySelectorAll(".wm-engagements__ligne") ?? [])].map((l) => ({
+          texte: l.textContent.replace(/\s+/g, " ").trim(),
+          manque: l.classList.contains("wm-engagements__ligne--manque"),
+        })),
+        liens: [...(e?.querySelectorAll("a") ?? [])].map((a) =>
+          `${a.textContent}→${a.getAttribute("href")}`
+        ),
+        regle: e?.querySelector(".wm-engagements__regle")?.textContent ?? "",
+        contrastes: {
+          ligne: de(".wm-engagements__ligne:not(.wm-engagements__ligne--manque)"),
+          manque: de(".wm-engagements__ligne--manque"),
+          lien: de("a"),
+          regle: de(".wm-engagements__regle"),
+        },
+        filetGauche: e === null
+          ? ""
+          : getComputedStyle(e).borderLeftColor === getComputedStyle(e).borderTopColor,
+      };
+    });
+  const vu = await lire();
+  dire(
+    "L'ENCART SE POSE SOUS LE BILAN, nommé, une fois",
+    pose && vu.nombre === 1 && vu.apresLeBilan && vu.balise === "aside" &&
+      vu.nom === "Ton sac et tes autres sujets",
+    JSON.stringify(vu),
+  );
+  dire(
+    "IL NE DIT QUE CE QUI EST ENGAGÉ AILLEURS OU MANQUERA, le manque en tête",
+    vu.lignes.length === 2 &&
+      vu.lignes[0].texte.startsWith(
+        "Hyper Ball : 1 ici · Forêt d'Émeraude ×2 ailleurs · 1 dans ton sac. Il en manquera 2 :",
+      ) &&
+      vu.lignes[0].manque &&
+      vu.lignes[1].texte.startsWith(
+        "Baie Oran : 1 ici · sujet n° 1060 ×1 ailleurs · 2 dans ton sac.",
+      ) &&
+      !vu.lignes[1].manque && vu.manque,
+    JSON.stringify(vu.lignes),
+  );
+  dire(
+    "LES AUTRES SUJETS SONT DES LIENS, et la règle est dite une fois",
+    vu.liens.join(" ") === "Forêt d'Émeraude→/t1052- sujet n° 1060→/t1060-" &&
+      vu.regle.startsWith("Rien n'est réservé"),
+    JSON.stringify({ liens: vu.liens, regle: vu.regle }),
+  );
+  dire(
+    "LE TEXTE DE L'ENCART SE LIT EN CLAIR (≥ 4,5:1), l'alerte comprise, sans filet à gauche seul",
+    Object.values(vu.contrastes).every((c) => c >= 4.5) && vu.filetGauche === true,
+    JSON.stringify(vu.contrastes),
+  );
+  await q.evaluate(() => {
+    document.documentElement.classList.add("wm-sombre");
+    document.body.classList.add("wm-sombre");
+  });
+  const sombre = await lire();
+  dire(
+    "ET EN SOMBRE",
+    Object.values(sombre.contrastes).every((c) => c >= 4.5),
+    JSON.stringify(sombre.contrastes),
+  );
+
+  //  APPELÉ DEUX FOIS (le bilan se repose), TOUJOURS UN SEUL ENCART.
+  await q.evaluate(([s, r, n]) => globalThis.wmPoserLesEngagements(s, r, n), [
+    SUJET,
+    REPONSE,
+    NOMS,
+  ]);
+  dire("appelé deux fois, un seul encart", (await lire()).nombre === 1);
+
+  //  IL SE TAIT QUAND IL N'A RIEN À DIRE : rien d'engagé ailleurs ni de
+  //  manquant ici, pas de laissez-passer (`undefined`), compte inconnu
+  //  (`null`), ou pas de bilan sur la page.
+  const silences = [];
+  for (
+    const [nom, sujet, reponse] of [
+      ["rien d'engagé ailleurs", SUJET, { objets: [REPONSE.objets[1]] }],
+      ["un sujet qui n'engage rien", 7777, REPONSE],
+      ["pas de laissez-passer", SUJET, undefined],
+      ["compte inconnu", SUJET, null],
+    ]
+  ) {
+    await q.evaluate(() => document.querySelector(".wm-engagements")?.remove());
+    const p2 = await q.evaluate(([s, r, n]) => globalThis.wmPoserLesEngagements(s, r, n), [
+      sujet,
+      reponse ?? null,
+      NOMS,
+    ]);
+    silences.push(`${nom}:${p2 || (await lire()).nombre !== 0 ? "PARLE" : "se tait"}`);
+  }
+  await q.evaluate(() => document.querySelector(".wm-bilan")?.remove());
+  const sansBilan = await q.evaluate(([s, r, n]) => globalThis.wmPoserLesEngagements(s, r, n), [
+    SUJET,
+    REPONSE,
+    NOMS,
+  ]);
+  silences.push(`sans bilan:${sansBilan ? "PARLE" : "se tait"}`);
+  dire(
+    "IL SE TAIT QUAND IL N'A RIEN À DIRE",
+    silences.every((x) => x.endsWith("se tait")),
+    silences.join(" · "),
   );
   await q.close();
 }

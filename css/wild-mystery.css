@@ -53,6 +53,7 @@
      · css/45-citation-code-spoiler.css
      · css/46-le-marche.css
      · css/47-le-repertoire-des-pre-liens.css
+     · css/48-les-engagements.css
    ════════════════════════════════════════════════════════════════════ */
 
 
@@ -35727,5 +35728,90 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__fiche--libre .wm-prl__info {
   #modernbb .postbody .content .wm-prl__groupe {
     padding: var(--wm-espace-14, 14px);
   }
+}
+
+
+#modernbb .wm-engagements {
+  margin: calc(-1 * var(--wm-espace-8, 8px)) 0 var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+}
+
+#modernbb .wm-engagements--manque {
+  border-color: var(--wm-danger-dangereuse, #8d5d27);
+}
+
+#modernbb .wm-engagements__titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-engagements__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-engagements__ligne--manque {
+  color: var(--wm-danger-dangereuse, #8d5d27);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-engagements__ou {
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: normal;
+}
+
+#modernbb .wm-engagements__ou a {
+  color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-engagements__regle {
+  margin: var(--wm-espace-8, 8px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+#modernbb button.wm-carnet__case-objet--manque {
+  border-color: var(--wm-danger-dangereuse, #8d5d27);
+}
+
+#modernbb button.wm-carnet__case-objet--manque::before {
+  position: absolute;
+  top: var(--wm-espace-6, 6px);
+  left: var(--wm-espace-6, 6px);
+  width: var(--wm-espace-8, 8px);
+  height: var(--wm-espace-8, 8px);
+  border-radius: 50%;
+  background: var(--wm-danger-dangereuse, #8d5d27);
+  content: "";
+}
+
+#modernbb .wm-carnet__sac-dit--manque {
+  color: var(--wm-danger-dangereuse, #8d5d27);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-carnet__sac-engage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0 0 var(--wm-espace-10, 10px);
+  padding: 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  list-style: none;
+}
+
+#modernbb .wm-carnet__sac-engage a {
+  color: var(--wm-accent-primaire, #275e7a);
 }
 
