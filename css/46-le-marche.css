@@ -8,11 +8,20 @@
    plus faible perd. outils/marche.mjs le mesure.
    ════════════════════════════════════════════════════════════════════ */
 
+/*  LE TABLEAU A SON FOND. « J'aimerais bien qu'il y ait un fond quand
+    même au message principal » (23 décembre) : ses lignes ont la couleur
+    du message, et posées dessus il n'en restait que le contour. Même
+    fond et même bord que `.wm-annonce`. */
 #modernbb .postbody .content .wm-marche {
   display: flex;
   flex-direction: column;
   gap: var(--wm-espace-14, 14px);
+  box-sizing: border-box;
+  padding: var(--wm-espace-16, 16px);
   margin: var(--wm-espace-16, 16px) 0;
+  background: var(--wm-fond-terre, #f8eae1);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
   color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: var(--wm-interligne-courant, 1.5);
@@ -71,7 +80,7 @@
 #modernbb .postbody .content .wm-marche__onglet[aria-pressed="true"] {
   background: var(--wm-fond-nuit, #3a2a22);
   border-color: var(--wm-fond-nuit, #3a2a22);
-  color: var(--wm-texte-inverse, #fffbf7);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
 }
 
 #modernbb .postbody .content .wm-marche__compte {
@@ -358,7 +367,7 @@
   flex-direction: column;
   gap: var(--wm-espace-10, 10px);
   padding: var(--wm-espace-16, 16px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
+  background: var(--wm-fond-surface, #fffbf7);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
 }
@@ -600,6 +609,10 @@
 }
 
 @media (max-width: 700px) {
+  #modernbb .postbody .content .wm-marche {
+    padding: var(--wm-espace-10, 10px);
+  }
+
   #modernbb .postbody .content .wm-marche__tete > .wm-marche__bouton {
     width: 100%;
   }

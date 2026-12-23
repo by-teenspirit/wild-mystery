@@ -124,7 +124,8 @@ const gestes = async (p) => lireLesGestes(await ecrit(p));
 
 console.log("\nLe tableau");
 {
-  const p = await monter();
+  //  1130 PX : la largeur où le message fait 800 px, comme en ligne.
+  const p = await monter({ largeur: 1130 });
   dire("six annonces, dans l'ordre", await p.locator(".wm-marche__ligne").count() === 6);
   dire("la phrase de repli est partie", !(await p.locator("[data-wm-marche]").innerText()).includes("se charge"));
   await p.getByRole("button", { name: /^Ventes/ }).click();
@@ -134,6 +135,8 @@ console.log("\nLe tableau");
     await ligne(p, 3).getByRole("button", { name: /Il te manque 895/ }).isDisabled());
   const marge = await p.locator(".wm-marche__faits").first().evaluate((e) => getComputedStyle(e).marginBottom);
   dire("LES MARGES DU MESSAGE NE PASSENT PAS", marge === "0px", marge);
+  const fonds = await p.evaluate(() => [".wm-marche", ".wm-marche__ligne", ".postbody"].map((c) => getComputedStyle(document.querySelector(c)).backgroundColor));
+  dire("LE TABLEAU A SON FOND, et les lignes ressortent dessus", fonds[0] !== "rgba(0, 0, 0, 0)" && fonds[0] !== fonds[1], fonds.join(" "));
   const hauteurs = await p.locator(".wm-marche__ligne").evaluateAll((l) => l.map((e) => e.offsetHeight));
   dire("une ligne reste basse", Math.max(...hauteurs) < 170, hauteurs.join(" "));
   if (PHOTO) await p.locator("#p5000").screenshot({ path: "/tmp/marche-tableau.png" });
@@ -284,6 +287,12 @@ console.log("\nLes autres regards");
     dire(`à ${largeur} px un nom tient sur une ligne`, nom < 30, `${nom} px`);
     dire(`à ${largeur} px rien ne déborde`, trop.length === 0, trop.join(" | "));
     if (PHOTO) await t.locator("#page-body").screenshot({ path: `/tmp/marche-${largeur}.png` });
+    if (largeur === 1130) {
+      await t.evaluate(() => { document.documentElement.classList.add("wm-sombre"); document.body.classList.add("wm-sombre"); });
+      const clair = await t.locator('.wm-marche__onglet[aria-pressed="true"]').first().evaluate((e) => Math.min(...getComputedStyle(e).color.match(/\d+/g).slice(0, 3).map(Number)));
+      dire("DE NUIT, l'onglet choisi se lit", clair > 150, String(clair));
+      if (PHOTO) await t.locator("#page-body").screenshot({ path: "/tmp/marche-sombre.png" });
+    }
     await t.close();
   }
 }
