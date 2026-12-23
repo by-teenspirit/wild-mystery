@@ -18,6 +18,7 @@ import {
   demandeLaCloture,
   demandesDeCloture,
   depotsEnPension,
+  gestesDuMarche,
   paniersPoses,
 } from "./demandes.ts";
 
@@ -296,4 +297,28 @@ Deno.test("depotsEnPension · UN SEUL MARQUEUR PAR MESSAGE, LE SECOND EST IGNOR�
   }]);
   assertEquals(lus.length, 1);
   assertEquals(lus[0].marqueur, `[[WM-PENSION:${A}]]`);
+});
+
+// ── le marché ───────────────────────────────────────────────────────
+
+const GOUPIX_ANNONCE = "[[WM-MARCHE:retire,b1400000-0000-0000-0000-0000000000a1,37,14,f,]]";
+
+Deno.test("LE MARCHÉ : dans l'ordre des messages, et sans ceux qui n'en parlent pas", () => {
+  const lus = gestesDuMarche([
+    { id: 12, auteurId: 4, auteurPseudo: "Jake", corps: GOUPIX_ANNONCE },
+    { id: 11, auteurId: 5, auteurPseudo: "Erin", corps: "<p>Coucou</p>" },
+    { id: 10, auteurId: 5, auteurPseudo: "Erin", corps: "[[WM-MARCHE:abîmé]]" },
+  ]);
+  assertEquals(lus.map((l) => l.messageId), [10, 12]);
+  assertEquals(lus[0].geste, "illisible");
+});
+
+Deno.test("CITER UNE ANNONCE NE LA REPOSTE PAS, même citée dans une citation", () => {
+  const cite =
+    `<blockquote><cite>Erin</cite><blockquote class="x">${GOUPIX_ANNONCE}</blockquote>` +
+    `${GOUPIX_ANNONCE}</blockquote>Elle est encore là ?`;
+  const lire = (corps: string) =>
+    gestesDuMarche([{ id: 1, auteurId: 4, auteurPseudo: "Jake", corps }]);
+  assertEquals(lire(cite), []);
+  assertEquals(lire(cite + GOUPIX_ANNONCE).length, 1);
 });

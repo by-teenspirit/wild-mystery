@@ -23,6 +23,7 @@ import type {
   ActionLue,
   CommandeLue,
   DemandeDeClotureLue,
+  GesteLu,
   LecteurDActions,
   LecteurDeCommandes,
   LecteurDeDemandes,
@@ -30,6 +31,7 @@ import type {
   LecteurDeReclamations,
   LecteurDesPseudos,
   LecteurDesSujetsDUnMembre,
+  LecteurDuMarche,
   MessageDuForum,
   ReclamationDeCarnetLue,
   SujetDUnJoueur,
@@ -43,6 +45,7 @@ import {
   demandesDeCloture,
   type DepotEnPensionLu,
   depotsEnPension,
+  gestesDuMarche,
   type PanierDeFossilesLu,
   paniersDeFossiles,
   paniersPoses,
@@ -357,6 +360,7 @@ export class ForumactifEnLecture
     LecteurDeCommandes,
     LecteurDeReclamations,
     LecteurDesSujetsDUnMembre,
+    LecteurDuMarche,
     LecteurDesPseudos {
   constructor(private readonly recuperer: Recuperateur) {}
 
@@ -433,6 +437,13 @@ export class ForumactifEnLecture
   ): Promise<readonly DepotEnPensionLu[]> {
     const nouveaux = await messagesApres(this.recuperer, sujetId, depuisMessageId);
     return depotsEnPension(nouveaux);
+  }
+
+  async gestesDuMarche(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly GesteLu[]> {
+    return gestesDuMarche(await messagesApres(this.recuperer, sujetId, depuisMessageId));
   }
 
   async demandesDEclosionDuSujet(

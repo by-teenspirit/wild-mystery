@@ -342,6 +342,7 @@ export type DecorDeLaPlanche = DecorDePension & {
  *  ajouter un avant que ce fichier le sache. */
 export function pourquoiPasLui(code: string): string {
   if (code === "EN_COMBAT") return "il est au combat";
+  if (code === "AU_MARCHE") return "il est au marché";
   if (code === "DEJA_EN_PENSION") return "il est déjà en pension";
   return "il ne peut pas partir pour l'instant";
 }

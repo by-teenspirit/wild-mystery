@@ -10,6 +10,11 @@
 //  Elle n'est jamais servie au forum : `overall_header` ne charge que
 //  `wild-mystery.js`.
 // ════════════════════════════════════════════════════════════════════
+import {
+  dessinerLesTrocs,
+  poserLeTableauDuMarche,
+} from "../src/adaptateurs/navigateur/module-marche.ts";
+import { lireLeMarche, lireMonMarche } from "../src/navigateur/marche.ts";
 import { lireMesOeufs } from "../src/navigateur/oeufs.ts";
 import {
   poserLaSuivante,
@@ -19,6 +24,7 @@ import {
   dessinerLesDepots,
   dessinerLesReprises,
 } from "../src/adaptateurs/navigateur/module-depot.ts";
+import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
@@ -330,3 +336,21 @@ g.poserLInfobulle = (r: ReglagesDInfobulle): () => void => poserLInfobulle(r);
 //  qu'il écrit, ce qu'il relit, et le moment où il s'arrête — pas
 //  l'éditeur de Forumactif.
 g.poserLePreLien = (r: DependancesDuPreLien): boolean => poserLePreLien(r);
+
+/*  LE MARCHÉ (23 décembre), pour `outils/marche.mjs` : les réponses
+    brutes de `marche_du_sujet` et `mon_marche`, par leur vraie porte. */
+// deno-lint-ignore no-explicit-any
+g.wmPoserLeMarche = (brut: any, mien: any, moi: number | null, especes: any): number => {
+  masquerLesMarqueurs(document);
+  const d = {
+    doc: document,
+    etat: lireLeMarche(brut),
+    mien: lireMonMarche(mien),
+    moi,
+    brouillon: BrouillonForumactif.surLaPage(document),
+    especes: new Map<number, string>(especes),
+    spriteDe: (id: number) => `/sprites/${id}.png`,
+  };
+  poserLeTableauDuMarche(d);
+  return dessinerLesTrocs(d);
+};

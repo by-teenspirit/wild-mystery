@@ -43,6 +43,7 @@ css/42-la-pension.css
 css/43-la-fiche-de-liens.css
 css/44-les-demandes.css
 css/45-citation-code-spoiler.css
+css/46-le-marche.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -158,6 +159,7 @@ outils/listes.mjs
 outils/listes.py
 outils/logo-annexes.py
 outils/manifeste.py
+outils/marche.mjs
 outils/medailles.py
 outils/membres.mjs
 outils/messagerie.mjs
@@ -237,6 +239,8 @@ src/adaptateurs/faune/fossiles.test.ts
 src/adaptateurs/faune/fossiles.ts
 src/adaptateurs/faune/laboratoires.test.ts
 src/adaptateurs/faune/laboratoires.ts
+src/adaptateurs/faune/marches.test.ts
+src/adaptateurs/faune/marches.ts
 src/adaptateurs/faune/sujet-du-carnet.test.ts
 src/adaptateurs/faune/sujet-du-carnet.ts
 src/adaptateurs/faune/traits.test.ts
@@ -317,6 +321,8 @@ src/adaptateurs/navigateur/module-fiche.ts
 src/adaptateurs/navigateur/module-forum.ts
 src/adaptateurs/navigateur/module-fossiles.ts
 src/adaptateurs/navigateur/module-infobulle.ts
+src/adaptateurs/navigateur/module-marche.test.ts
+src/adaptateurs/navigateur/module-marche.ts
 src/adaptateurs/navigateur/module-mention.test.ts
 src/adaptateurs/navigateur/module-mention.ts
 src/adaptateurs/navigateur/module-messagerie.ts
@@ -375,6 +381,8 @@ src/adaptateurs/supabase/fossile.ts
 src/adaptateurs/supabase/fouille.test.ts
 src/adaptateurs/supabase/fouille.ts
 src/adaptateurs/supabase/jeu.ts
+src/adaptateurs/supabase/marche.test.ts
+src/adaptateurs/supabase/marche.ts
 src/adaptateurs/supabase/oeuf.ts
 src/adaptateurs/supabase/pension.test.ts
 src/adaptateurs/supabase/pension.ts
@@ -418,6 +426,8 @@ src/application/message-de-refus.test.ts
 src/application/message-de-refus.ts
 src/application/message-de-tour.test.ts
 src/application/message-de-tour.ts
+src/application/message-du-marche.test.ts
+src/application/message-du-marche.ts
 src/application/oublier-les-abandons.test.ts
 src/application/oublier-les-abandons.ts
 src/application/parcourir-les-zones.test.ts
@@ -461,6 +471,8 @@ src/application/suivre-le-staff.test.ts
 src/application/suivre-le-staff.ts
 src/application/synchroniser-le-palier.test.ts
 src/application/synchroniser-le-palier.ts
+src/application/tenir-le-marche.test.ts
+src/application/tenir-le-marche.ts
 src/application/vignette-objet.test.ts
 src/application/vignette-objet.ts
 src/contrat/appel-psql.ts
@@ -477,6 +489,7 @@ src/contrat/fossile.supabase.test.ts
 src/contrat/fouille.supabase.test.ts
 src/contrat/infobulle.supabase.test.ts
 src/contrat/journal.supabase.test.ts
+src/contrat/marche.supabase.test.ts
 src/contrat/medailles.supabase.test.ts
 src/contrat/mon-ecriture.supabase.test.ts
 src/contrat/mon-sujet.supabase.test.ts
@@ -513,6 +526,8 @@ src/domaine/horaire-de-releve.test.ts
 src/domaine/horaire-de-releve.ts
 src/domaine/lignes-commandees.test.ts
 src/domaine/lignes-commandees.ts
+src/domaine/marche.test.ts
+src/domaine/marche.ts
 src/domaine/medailles.test.ts
 src/domaine/medailles.ts
 src/domaine/meteo.test.ts
@@ -595,6 +610,8 @@ src/navigateur/infobulle.test.ts
 src/navigateur/infobulle.ts
 src/navigateur/jauge-d-experience.test.ts
 src/navigateur/jauge-d-experience.ts
+src/navigateur/marche.test.ts
+src/navigateur/marche.ts
 src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
 src/navigateur/navigation.test.ts
@@ -800,6 +817,7 @@ supabase/migrations/0136_la_cloture_pose_de_nouveau_les_oeufs.sql
 supabase/migrations/0137_la_pension_rend_sa_case.sql
 supabase/migrations/0138_une_case_pour_chaque_pokemon.sql
 supabase/migrations/0139_un_visage_se_retient_et_l_adresse_se_precise.sql
+supabase/migrations/0140_le_marche_des_dresseurs.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -815,6 +833,7 @@ supabase/tests/garanties-capacites.sql
 supabase/tests/garanties-charge.sql
 supabase/tests/garanties-curseur.sql
 supabase/tests/garanties-droits.sql
+supabase/tests/garanties-marche.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-rls.sql

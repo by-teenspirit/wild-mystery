@@ -70,6 +70,9 @@ export const PHRASES = {
   //  phrase de chat, et la première est capitale.
   apres: "Le Maître du Jeu est passé dans ton sujet. S'il n'est pas intervenu, " +
     "n'hésite pas à prévenir le staff.",
+  //  AU MARCHÉ, LE SILENCE EST UNE BONNE NOUVELLE : une annonce entre au
+  //  tableau sans qu'il réponde (23 décembre).
+  marche: "Le Maître du Jeu est passé. Recharge la page pour voir où ça en est.",
 };
 
 /** Le battement. Une seconde, parce que les secondes sont affichées. */
@@ -207,7 +210,10 @@ export function poserLAttenteDeReleve(
     //  `module-reveil.ts` recharge la page : la ligne disparaît d'elle-
     //  même. Si elle reste, c'est précisément le cas que la phrase
     //  traite.
-    texte.textContent = PHRASES.apres;
+    texte.textContent = [...corps?.querySelectorAll(".wm-marqueur") ?? []]
+        .some((m) => (m.textContent ?? "").includes("[[WM-MARCHE:"))
+      ? PHRASES.marche
+      : PHRASES.apres;
     ligne.classList.add("wm-attente--passe");
     fini = true;
     arreter(battement);

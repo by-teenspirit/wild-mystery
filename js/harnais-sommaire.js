@@ -1,23 +1,2636 @@
 (() => {
+  // src/domaine/marche.ts
+  var MARQUEUR = /\[\[WM-MARCHE:([^\]]*)\]\]/;
+  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var TYPE = /^[a-z]{3,12}$/;
+  var MOT_MAX = 200;
+  var PRIX_MAX = 9999999;
+  function encoder(texte5) {
+    return encodeURIComponent(texte5).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  }
+  function decoder(brut) {
+    try {
+      return decodeURIComponent(brut ?? "").trim();
+    } catch {
+      return "";
+    }
+  }
+  var carteEcrite = (c) => [
+    c.especeId,
+    c.niveau,
+    c.sexe,
+    encoder(c.surnom ?? "")
+  ];
+  function ecrireLeGeste(g2) {
+    const champs = (() => {
+      switch (g2.quoi) {
+        case "annonce":
+          return [
+            g2.sorte,
+            g2.pokemonId,
+            ...carteEcrite(g2.carte),
+            g2.voeu.quoi === "espece" ? g2.voeu.especeId : 0,
+            g2.voeu.quoi === "espece" ? g2.voeu.niveau : 0,
+            g2.voeu.quoi === "type" ? g2.voeu.type : "",
+            g2.prix,
+            encoder(g2.mot.slice(0, MOT_MAX))
+          ];
+        case "propose":
+          return [
+            g2.annonceId,
+            g2.pokemonId,
+            ...carteEcrite(g2.carte),
+            ...carteEcrite(g2.contre),
+            encoder(g2.pseudo)
+          ];
+        case "prend":
+          return [
+            g2.annonceId,
+            ...carteEcrite(g2.carte),
+            g2.prix,
+            encoder(g2.pseudo)
+          ];
+        case "repond":
+          return [
+            g2.reponse,
+            g2.propositionId,
+            ...carteEcrite(g2.carte),
+            ...carteEcrite(g2.contre),
+            encoder(g2.pseudo)
+          ];
+        case "retire":
+          return [
+            g2.annonceId,
+            ...carteEcrite(g2.carte)
+          ];
+      }
+    })();
+    return `[[WM-MARCHE:${[
+      g2.quoi,
+      ...champs
+    ].join(",")}]]`;
+  }
+  function entier(brut, min, max) {
+    if (brut === void 0 || !/^\d{1,15}$/.test(brut)) return null;
+    const n = Number(brut);
+    return n >= min && n <= max ? n : null;
+  }
+  function carteLue(champs, de) {
+    const especeId = entier(champs[de], 1, 99999);
+    const niveau = entier(champs[de + 1], 1, 100);
+    if (especeId === null || niveau === null) return null;
+    const sexe = champs[de + 2];
+    const surnom = decoder(champs[de + 3]);
+    return {
+      especeId,
+      niveau,
+      sexe: sexe === "m" || sexe === "f" ? sexe : "inconnu",
+      surnom: surnom === "" ? null : surnom
+    };
+  }
+  function voeuLu(champs, de) {
+    const especeId = entier(champs[de], 1, 99999);
+    if (especeId !== null) {
+      return {
+        quoi: "espece",
+        especeId,
+        niveau: entier(champs[de + 1], 1, 100) ?? 1
+      };
+    }
+    const type = champs[de + 2] ?? "";
+    return TYPE.test(type) ? {
+      quoi: "type",
+      type
+    } : {
+      quoi: "tout"
+    };
+  }
+  function lireLeGeste(texte5) {
+    const m = MARQUEUR.exec(texte5);
+    if (m === null) return null;
+    const [quoi, ...c] = m[1].split(",");
+    const uuid = (i) => UUID.test(c[i] ?? "") ? c[i] : null;
+    switch (quoi) {
+      case "annonce": {
+        const sorte = c[0];
+        const pokemonId = uuid(1);
+        const carte = carteLue(c, 2);
+        const prix = entier(c[9], 0, PRIX_MAX);
+        if (sorte !== "echange" && sorte !== "vente" && sorte !== "don") return "illisible";
+        if (pokemonId === null || carte === null || prix === null) return "illisible";
+        if (sorte === "vente" && prix < 1) return "illisible";
+        return {
+          quoi,
+          sorte,
+          pokemonId,
+          carte,
+          voeu: sorte === "echange" ? voeuLu(c, 6) : {
+            quoi: "tout"
+          },
+          prix: sorte === "vente" ? prix : 0,
+          mot: decoder(c[10]).slice(0, MOT_MAX)
+        };
+      }
+      case "propose": {
+        const annonceId = uuid(0);
+        const pokemonId = uuid(1);
+        const carte = carteLue(c, 2);
+        const contre = carteLue(c, 6);
+        if (annonceId === null || pokemonId === null || carte === null || contre === null) {
+          return "illisible";
+        }
+        return {
+          quoi,
+          annonceId,
+          pokemonId,
+          carte,
+          contre,
+          pseudo: decoder(c[10])
+        };
+      }
+      case "prend": {
+        const annonceId = uuid(0);
+        const carte = carteLue(c, 1);
+        const prix = entier(c[5], 0, PRIX_MAX);
+        if (annonceId === null || carte === null || prix === null) return "illisible";
+        return {
+          quoi,
+          annonceId,
+          carte,
+          prix,
+          pseudo: decoder(c[6])
+        };
+      }
+      case "repond": {
+        const reponse = c[0];
+        const propositionId = entier(c[1], 1, Number.MAX_SAFE_INTEGER);
+        const carte = carteLue(c, 2);
+        const contre = carteLue(c, 6);
+        if (reponse !== "accepte" && reponse !== "refuse") return "illisible";
+        if (propositionId === null || carte === null || contre === null) return "illisible";
+        return {
+          quoi,
+          reponse,
+          propositionId,
+          carte,
+          contre,
+          pseudo: decoder(c[10])
+        };
+      }
+      case "retire": {
+        const annonceId = uuid(0);
+        const carte = carteLue(c, 1);
+        return annonceId === null || carte === null ? "illisible" : {
+          quoi,
+          annonceId,
+          carte
+        };
+      }
+      default:
+        return "illisible";
+    }
+  }
+
+  // src/navigateur/boutique.ts
+  function pokedollars(montant) {
+    return `${montant.toLocaleString("fr-FR")} \u20BD`;
+  }
+
+  // src/navigateur/marche.ts
+  var objet = (v) => v !== null && typeof v === "object" && !Array.isArray(v) ? v : {};
+  var liste = (v) => Array.isArray(v) ? v : [];
+  var entier2 = (v) => typeof v === "number" && Number.isInteger(v) ? v : null;
+  var texte = (v) => typeof v === "string" ? v : "";
+  function carteDepuis(v) {
+    const o = objet(v);
+    const especeId = entier2(o.especeId);
+    const niveau = entier2(o.niveau);
+    if (especeId === null || niveau === null || texte(o.espece) === "") return null;
+    return {
+      especeId,
+      espece: texte(o.espece),
+      niveau,
+      sexe: o.sexe === "m" || o.sexe === "f" ? o.sexe : "inconnu",
+      surnom: texte(o.surnom) === "" ? null : texte(o.surnom),
+      types: liste(o.types).filter((t) => typeof t === "string"),
+      chromatique: o.chromatique === true
+    };
+  }
+  function lireLeMarche(brut) {
+    const o = objet(brut);
+    const annonces = liste(o.annonces).flatMap((x) => {
+      const a = objet(x);
+      const carte = carteDepuis(a.carte);
+      const sorte = a.sorte;
+      const messageId = entier2(a.messageId);
+      if (sorte !== "echange" && sorte !== "vente" && sorte !== "don") return [];
+      if (carte === null || messageId === null || texte(a.id) === "") return [];
+      return [
+        {
+          id: texte(a.id),
+          messageId,
+          sorte,
+          pseudo: texte(a.pseudo),
+          forumUserId: entier2(a.forumUserId) ?? 0,
+          carte,
+          voeuEspeceId: entier2(a.voeuEspeceId),
+          voeuEspece: texte(a.voeuEspece) || null,
+          voeuNiveau: entier2(a.voeuNiveau) ?? 1,
+          voeuType: texte(a.voeuType) || null,
+          prix: entier2(a.prix) ?? 0,
+          mot: texte(a.mot),
+          jusquAu: texte(a.jusquAu),
+          propositions: entier2(a.propositions) ?? 0
+        }
+      ];
+    });
+    const messages2 = /* @__PURE__ */ new Map();
+    for (const x of liste(o.messages)) {
+      const m = objet(x);
+      const id = entier2(m.messageId);
+      if (id !== null) messages2.set(id, {
+        etat: texte(m.etat),
+        reponseDe: entier2(m.reponseDe)
+      });
+    }
+    return {
+      annonces,
+      messages: messages2
+    };
+  }
+  function lireMonMarche(brut) {
+    if (brut === null || brut === void 0 || !Array.isArray(objet(brut).pokemon)) return null;
+    const o = objet(brut);
+    return {
+      pokedollars: entier2(o.pokedollars) ?? 0,
+      pokemon: liste(o.pokemon).flatMap((x) => {
+        const p = objet(x);
+        const carte = carteDepuis(p);
+        if (carte === null || texte(p.id) === "") return [];
+        return [
+          {
+            ...carte,
+            id: texte(p.id),
+            rang: p.ou === "equipe" ? "\xC9quipe" : p.ou === "pension" ? "Pension" : `Bo\xEEte ${entier2(p.boite) ?? 1}`,
+            empeche: texte(p.empeche) || null
+          }
+        ];
+      })
+    };
+  }
+  var TYPES = {
+    acier: "Acier",
+    combat: "Combat",
+    dragon: "Dragon",
+    eau: "Eau",
+    electrik: "\xC9lectrik",
+    fee: "F\xE9e",
+    feu: "Feu",
+    glace: "Glace",
+    insecte: "Insecte",
+    normal: "Normal",
+    plante: "Plante",
+    poison: "Poison",
+    psy: "Psy",
+    roche: "Roche",
+    sol: "Sol",
+    spectre: "Spectre",
+    tenebres: "T\xE9n\xE8bres",
+    vol: "Vol"
+  };
+  var LES_TYPES = Object.entries(TYPES);
+  var nomDuType = (t) => TYPES[t] ?? t;
+  var nomDe = (c) => c.surnom ?? c.espece;
+  function faitsDe(c) {
+    return [
+      ...c.surnom === null ? [] : [
+        c.espece
+      ],
+      `Niv. ${c.niveau}`,
+      ...c.sexe === "inconnu" ? [] : [
+        c.sexe === "f" ? "femelle" : "m\xE2le"
+      ],
+      ...c.types.length === 0 ? [] : [
+        c.types.map(nomDuType).join(" et ")
+      ],
+      ...c.chromatique ? [
+        "chromatique"
+      ] : []
+    ].join(", ");
+  }
+  function contreQuoi(a) {
+    if (a.sorte === "vente") return {
+      quoi: pokedollars(a.prix),
+      detail: ""
+    };
+    if (a.sorte === "don") return {
+      quoi: "Rien",
+      detail: "au premier qui le demande"
+    };
+    if (a.voeuEspece !== null) {
+      return {
+        quoi: a.voeuEspece,
+        detail: a.voeuNiveau > 1 ? `\xE0 partir du niveau ${a.voeuNiveau}` : "peu importe le niveau"
+      };
+    }
+    if (a.voeuType !== null) {
+      return {
+        quoi: `Un type ${nomDuType(a.voeuType)}`,
+        detail: "n'importe lequel"
+      };
+    }
+    return {
+      quoi: "Ouvert \xE0 tout",
+      detail: "aucune pr\xE9f\xE9rence"
+    };
+  }
+  function correspond(a, p) {
+    if (a.voeuEspeceId !== null) {
+      return p.especeId === a.voeuEspeceId && p.niveau >= a.voeuNiveau;
+    }
+    return a.voeuType === null ? null : p.types.includes(a.voeuType);
+  }
+  function avisSur(a, p) {
+    const bon = correspond(a, p);
+    if (bon === null) return `${a.pseudo} regarde toutes les propositions.`;
+    return bon ? `${nomDe(p)} est ce que ${a.pseudo} cherche.` : `${nomDe(p)} n'est pas ce que ${a.pseudo} cherche. Tu peux le proposer quand m\xEAme.`;
+  }
+  function pourquoiPas(code) {
+    switch (code) {
+      case "DERNIER":
+        return "ton dernier Pok\xE9mon";
+      case "OBSCUR":
+        return "Obscur";
+      case "EN_PENSION":
+        return "en pension";
+      case "EN_COMBAT":
+        return "au combat";
+      case "AU_MARCHE":
+        return "d\xE9j\xE0 au march\xE9";
+      default:
+        return "indisponible";
+    }
+  }
+  function erreurPour(p) {
+    const nom = nomDe(p);
+    switch (p.empeche) {
+      case "DERNIER":
+        return `${nom} est ton dernier Pok\xE9mon : tu ne peux pas t'en s\xE9parer. Attrapes-en un autre d'abord.`;
+      case "OBSCUR":
+        return `${nom} est un Pok\xE9mon Obscur : il ne se vend ni ne s'\xE9change.`;
+      case "EN_PENSION":
+        return `${nom} est en pension : reprends-le d'abord.`;
+      case "EN_COMBAT":
+        return `${nom} est en plein combat : attends la fin.`;
+      case "AU_MARCHE":
+        return `${nom} est d\xE9j\xE0 au march\xE9 : retire son annonce d'abord.`;
+      default:
+        return `${nom} n'est pas disponible pour l'instant.`;
+    }
+  }
+  var INCONNU = "inconnu";
+  function etatDit(g2, etat) {
+    if (etat === null) {
+      return "Le Ma\xEEtre du Jeu s'en occupe \xE0 son prochain passage.";
+    }
+    if (etat === INCONNU) return "";
+    if (etat === "refus") return "\xC7a n'a pas pu se faire. Le Ma\xEEtre du Jeu t'a r\xE9pondu.";
+    if (g2.quoi === "annonce") {
+      return {
+        ouverte: "Au tableau.",
+        conclue: "Conclu : il a trouv\xE9 quelqu'un.",
+        retiree: "Annonce retir\xE9e.",
+        perimee: "Annonce expir\xE9e apr\xE8s trente jours."
+      }[etat] ?? "";
+    }
+    if (g2.quoi === "propose") {
+      return {
+        attend: `En attente de la r\xE9ponse de ${g2.pseudo}.`,
+        acceptee: "Accept\xE9e : l'\xE9change est fait.",
+        refusee: "Refus\xE9e.",
+        caduque: "L'annonce s'est ferm\xE9e avant la r\xE9ponse."
+      }[etat] ?? "";
+    }
+    if (g2.quoi === "repond") return etat === "echange" ? "L'\xE9change est fait." : "C'est not\xE9.";
+    if (g2.quoi === "retire") return "Annonce retir\xE9e.";
+    return "Conclu.";
+  }
+  var mention = (pseudo) => pseudo === "" ? "" : `@"${pseudo}" `;
+  function texteDuGeste(g2, espece) {
+    const n = (c) => c.surnom ?? espece(c.especeId) ?? "un Pok\xE9mon";
+    const phrase = (() => {
+      switch (g2.quoi) {
+        case "annonce":
+          return g2.sorte === "echange" ? `Je propose ${n(g2.carte)} \xE0 l'\xE9change.` : g2.sorte === "vente" ? `Je vends ${n(g2.carte)}.` : `Je donne ${n(g2.carte)}.`;
+        case "propose":
+          return `${mention(g2.pseudo)}Je te propose ${n(g2.carte)} contre ${n(g2.contre)}.`;
+        case "prend":
+          return g2.prix > 0 ? `${mention(g2.pseudo)}Je t'ach\xE8te ${n(g2.carte)}.` : `${mention(g2.pseudo)}Je veux bien ${n(g2.carte)}.`;
+        case "repond":
+          return g2.reponse === "accepte" ? `${mention(g2.pseudo)}J'accepte ${n(g2.carte)} contre ${n(g2.contre)}.` : `${mention(g2.pseudo)}Non merci pour ${n(g2.carte)}.`;
+        case "retire":
+          return `Je retire l'annonce de ${n(g2.carte)}.`;
+      }
+    })();
+    return `${phrase}
+${ecrireLeGeste(g2)}`;
+  }
+  function poserDansLaReponse(avant, ajout) {
+    const reste = avant.replace(/(?:^|\n)[^\n]*\n?\[\[WM-MARCHE:[^\]]*\]\]/g, "").trim();
+    return reste === "" ? ajout : `${reste}
+
+${ajout}`;
+  }
+  function especeDite(dit, noms) {
+    const clef = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const cherche = clef(dit);
+    if (cherche === "") return null;
+    for (const [id, nom] of noms) if (clef(nom) === cherche) return id;
+    return null;
+  }
+
+  // src/application/vignette-objet.ts
+  function lireLaCarteDesVignettes(brut) {
+    if (brut === null || typeof brut !== "object") return null;
+    const o = brut;
+    const base = typeof o.base === "string" ? o.base.trim() : "";
+    if (base === "") return null;
+    if (!Array.isArray(o.slugs)) return null;
+    const slugs = o.slugs.filter((x) => typeof x === "string" && x !== "");
+    if (slugs.length === 0) return null;
+    const parIdentifiant = /* @__PURE__ */ new Map();
+    const brutId = o.parIdentifiant;
+    if (brutId !== null && typeof brutId === "object" && !Array.isArray(brutId)) {
+      for (const [clef, valeur] of Object.entries(brutId)) {
+        const id = Number(clef);
+        if (Number.isInteger(id) && typeof valeur === "string" && valeur !== "") {
+          parIdentifiant.set(id, valeur);
+        }
+      }
+    }
+    return {
+      base: base.endsWith("/") ? base.slice(0, -1) : base,
+      slugs,
+      parIdentifiant
+    };
+  }
+  function adresseParIdentifiant(carte, objetId) {
+    if (carte === null || objetId === null || objetId === void 0) return null;
+    return adresseDeLaVignette(carte, carte.parIdentifiant.get(objetId));
+  }
+  function adresseDeLaVignette(carte, slug2) {
+    if (carte === null || slug2 === void 0) return null;
+    const propre = slug2.trim();
+    if (propre === "" || !carte.slugs.includes(propre)) return null;
+    return `${carte.base}/${propre}.png`;
+  }
+  var PREMIER_MORCEAU = "centre-1.png";
+  function adresseDesPokedollars(racineDuDepot) {
+    if (racineDuDepot === null || racineDuDepot === "") return null;
+    const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+    return `${base}img/fouille/pokedollars.svg`;
+  }
+  function adresseDeLOeuf(racineDuDepot) {
+    if (racineDuDepot === null || racineDuDepot === "") return null;
+    const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+    return `${base}img/fouille/oeuf.svg`;
+  }
+  function composerLesAdresses(carte, fossiles, racineDuDepot) {
+    const parFossile = /* @__PURE__ */ new Map();
+    if (fossiles !== null && racineDuDepot !== null && racineDuDepot !== "") {
+      const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
+      for (const f of fossiles) {
+        parFossile.set(f.id, `${base}img/fossiles/${f.clef}/entier.png`);
+        parFossile.set(f.morceauId, `${base}img/fossiles/${f.clef}/${PREMIER_MORCEAU}`);
+      }
+    }
+    return (objetId) => {
+      if (objetId === null || objetId === void 0) return null;
+      const duCatalogue = adresseParIdentifiant(carte, objetId);
+      if (duCatalogue !== null) return duCatalogue;
+      return parFossile.get(objetId) ?? null;
+    };
+  }
+
+  // src/application/bilan.ts
+  function pokedollars2(n) {
+    const signe = n < 0 ? "-" : "";
+    const chiffres = Math.abs(n).toString();
+    const groupes = [];
+    for (let i = chiffres.length; i > 0; i -= 3) {
+      groupes.unshift(chiffres.slice(Math.max(0, i - 3), i));
+    }
+    return signe + groupes.join("\u202F");
+  }
+  function quantifie(quantite, nom) {
+    return quantite === 1 ? `1 ${nom}` : `${quantite} ${nom}`;
+  }
+  function enumerer(morceaux) {
+    return morceaux.join(" \xB7 ");
+  }
+  function rubriquesCommunes(l) {
+    const sortie = [];
+    const pose = (etiquette, valeur) => sortie.push({
+      etiquette,
+      valeur
+    });
+    if (l.captures.length > 0) {
+      pose("CAPTUR\xC9", enumerer(l.captures.map((c) => `${c.nom} niv. ${c.niveau}`)));
+    }
+    if (l.croisees.length > 0) {
+      pose("CROIS\xC9", enumerer(l.croisees.map((c) => c.nom)));
+    }
+    if (l.experience.length > 0) {
+      pose("EXP\xC9RIENCE", enumerer(l.experience.map((x) => `${x.nom} +${x.gain}`)));
+    }
+    if (l.ajoutes.length > 0) {
+      pose("AJOUT\xC9 AU SAC", enumerer(l.ajoutes.map((o) => quantifie(o.quantite, o.objet))));
+    }
+    if (l.consommes.length > 0) {
+      pose("CONSOMM\xC9", enumerer(l.consommes.map((o) => quantifie(o.quantite, o.objet))));
+    }
+    return sortie;
+  }
+  function legendeDeCapture(niveau, sexe) {
+    return sexe === void 0 ? `niv. ${niveau}` : `niv. ${niveau} \xB7 ${sexe === "m" ? "\u2642" : "\u2640"}`;
+  }
+  function sectionsDuBilan(l, vignettes = null, imageDeLOeuf = null) {
+    const sortie = [];
+    const adresse2 = typeof vignettes === "function" ? vignettes : (id) => adresseParIdentifiant(vignettes, id);
+    if (l.captures.length > 0) {
+      sortie.push({
+        titre: "CAPTUR\xC9",
+        pokemons: l.captures.map((c) => ({
+          especeId: c.especeId,
+          nom: c.nom,
+          legende: legendeDeCapture(c.niveau, c.sexe)
+        }))
+      });
+    }
+    const prises = new Set(l.captures.map((c) => c.especeId).filter((x) => x !== null));
+    const vues = /* @__PURE__ */ new Set();
+    const croisees = l.croisees.filter((c) => {
+      if (c.especeId === null) return true;
+      if (prises.has(c.especeId) || vues.has(c.especeId)) return false;
+      vues.add(c.especeId);
+      return true;
+    });
+    if (croisees.length > 0) {
+      sortie.push({
+        titre: "CROIS\xC9",
+        //  PAS DE LÉGENDE : le titre de la section la dit déjà, et
+        //  « croisé » écrit sous chaque carte d'une section « CROISÉ »
+        //  est exactement le doublon qu'on vient de retirer.
+        pokemons: croisees.map((c) => ({
+          especeId: c.especeId,
+          nom: c.nom,
+          legende: ""
+        }))
+      });
+    }
+    if (l.experience.length > 0) {
+      sortie.push({
+        titre: "EXP\xC9RIENCE",
+        pokemons: l.experience.map((x) => ({
+          especeId: x.especeId,
+          nom: x.nom,
+          legende: `+${x.gain} XP`
+        }))
+      });
+    }
+    for (const [titre, liste2] of [
+      [
+        "TROUV\xC9",
+        l.ajoutes
+      ],
+      [
+        "UTILIS\xC9",
+        l.consommes
+      ]
+    ]) {
+      const objets = liste2.map((o) => ({
+        adresse: adresse2(o.objetId ?? null),
+        nom: o.objet,
+        quantite: o.quantite
+      }));
+      if (titre === "TROUV\xC9" && (l.oeufs ?? 0) > 0) {
+        objets.push({
+          adresse: imageDeLOeuf,
+          nom: "\u0152uf",
+          quantite: l.oeufs ?? 0
+        });
+      }
+      if (objets.length === 0) continue;
+      sortie.push({
+        titre,
+        objets
+      });
+    }
+    return sortie;
+  }
+  function rubriquesEnAttente(l) {
+    const sortie = rubriquesCommunes(l);
+    if (l.pokedollars !== 0) {
+      const signe = l.pokedollars > 0 ? "+" : "\u2212";
+      sortie.push({
+        etiquette: "POK\xC9DOLLARS",
+        valeur: `${signe}${pokedollars2(Math.abs(l.pokedollars))}`
+      });
+    }
+    return sortie;
+  }
+
+  // src/navigateur/recap.ts
+  function gainDExperience(membre, gain) {
+    const { xp, xpNiveau, xpSuivant } = membre;
+    if (xp === void 0 || xpNiveau === void 0) return null;
+    if (xpSuivant === void 0 || xpSuivant === null) {
+      return {
+        membre,
+        gain,
+        part: 100,
+        partEnAttente: 0,
+        niveauApres: null
+      };
+    }
+    const large = Math.max(1, xpSuivant - xpNiveau);
+    const acquis = Math.max(0, Math.min(large, xp - xpNiveau));
+    const part = Math.round(acquis / large * 100);
+    const enAttente = Math.max(0, Math.min(large - acquis, gain));
+    return {
+      membre,
+      gain,
+      part,
+      partEnAttente: Math.round(enAttente / large * 100),
+      niveauApres: xp + gain >= xpSuivant ? membre.niveau + 1 : null
+    };
+  }
+  function gainsDuSujet(equipe, experience) {
+    const sortie = [];
+    for (const m of equipe) {
+      if (m.pokemonId === void 0) continue;
+      const ligne = experience.find((x) => x.pokemonId === m.pokemonId);
+      if (ligne === void 0 || ligne.gain <= 0) continue;
+      const g2 = gainDExperience(m, ligne.gain);
+      if (g2 !== null) sortie.push(g2);
+    }
+    return sortie;
+  }
+  var FAMILLES = [
+    [
+      "ball",
+      "Pour attraper"
+    ],
+    [
+      "soin",
+      "Pour soigner"
+    ],
+    [
+      "statut",
+      "Contre les statuts"
+    ],
+    [
+      "rappel",
+      "Pour ranimer"
+    ],
+    [
+      "evolution",
+      "Les cailloux \xE9tranges"
+    ],
+    [
+      "tenu",
+      "\xC0 faire tenir"
+    ],
+    [
+      "fossile",
+      "Les fossiles"
+    ]
+  ];
+  function sacDuRecap(sac) {
+    const sections = [];
+    const vues = /* @__PURE__ */ new Set();
+    for (const [famille, titre] of FAMILLES) {
+      vues.add(famille);
+      const lignes = sac.filter((l) => l.famille === famille && l.quantite > 0);
+      if (lignes.length > 0) sections.push({
+        famille,
+        titre,
+        lignes
+      });
+    }
+    const reste = sac.filter((l) => !vues.has(l.famille) && l.quantite > 0);
+    if (reste.length > 0) sections.push({
+      famille: "inconnu",
+      titre: "Le reste",
+      lignes: reste
+    });
+    return sections;
+  }
+  function nomDuMembre(m) {
+    const propre = m.surnom?.trim();
+    return propre ? `${propre} (${m.nom})` : m.nom;
+  }
+  function partDePv(pv, pvMax) {
+    if (!Number.isFinite(pv) || !Number.isFinite(pvMax) || pvMax <= 0) return 0;
+    return Math.max(0, Math.min(100, Math.round(pv / pvMax * 100)));
+  }
+  function etatDePv(pv, pvMax) {
+    if (pv <= 0) return "terre";
+    const part = partDePv(pv, pvMax);
+    if (part <= 20) return "critique";
+    if (part <= 50) return "entame";
+    return "bien";
+  }
+  function placementDuRecap(ancre, fenetre, largeur, ecart) {
+    if (ancre === null || !Number.isFinite(ancre.droite) || !Number.isFinite(fenetre)) {
+      return {
+        pose: false,
+        gauche: 0
+      };
+    }
+    const gauche = Math.round(ancre.droite + ecart);
+    return {
+      pose: gauche + largeur + ecart <= fenetre,
+      gauche
+    };
+  }
+  function etatDuRecap(ancre, fenetre, largeur, ecart, voulu) {
+    const { pose, gauche } = placementDuRecap(ancre, fenetre, largeur, ecart);
+    return {
+      contre: pose ? "messages" : "bord",
+      gauche,
+      //  SANS CHOIX, LA PLACE DÉCIDE : ouvert là où il ne gêne personne,
+      //  replié là où il couvrirait le texte.
+      ouvert: voulu ?? pose
+    };
+  }
+  function titreDuCombat(tour) {
+    return tour <= 0 ? "Rencontre" : `Combat \xB7 tour ${tour}`;
+  }
+  function titreDeLaFin(etat) {
+    switch (etat) {
+      case "capture":
+        return "Captur\xE9";
+      case "fuite":
+        return "Il s'est enfui";
+      case "victoire":
+        return "Mis K.O.";
+      case "defaite":
+        return "Mon Pok\xE9mon est K.O.";
+      case "expire":
+        return "La rencontre a tourn\xE9 court";
+    }
+  }
+  function blocsDuRecap(sujet, mien) {
+    const blocs = [];
+    if (sujet === null) return [
+      {
+        quoi: "carnet"
+      }
+    ];
+    const fini = sujet.fini ?? null;
+    if (sujet !== null && sujet.combat !== null) {
+      blocs.push({
+        quoi: "combat",
+        combat: sujet.combat
+      });
+    } else if (fini !== null) {
+      blocs.push({
+        quoi: "fini",
+        fini
+      });
+    }
+    if (sujet !== null && sujet.equipe.length > 0) {
+      blocs.push({
+        quoi: "equipe",
+        equipe: sujet.equipe
+      });
+    }
+    const sections = sacDuRecap(sujet.sac ?? []);
+    if (sections.length > 0) blocs.push({
+      quoi: "sac",
+      sections
+    });
+    const gains = mien === null ? [] : gainsDuSujet(sujet.equipe, mien.experience);
+    if (gains.length > 0) blocs.push({
+      quoi: "experience",
+      gains
+    });
+    const couverts = new Set(gains.map((g2) => g2.membre.pokemonId));
+    const restantes = mien === null ? null : {
+      ...mien,
+      experience: mien.experience.filter((x) => x.pokemonId === void 0 || !couverts.has(x.pokemonId))
+    };
+    const rubriques = restantes === null ? [] : rubriquesEnAttente(restantes);
+    if (rubriques.length > 0) blocs.push({
+      quoi: "gains",
+      rubriques
+    });
+    return blocs;
+  }
+
+  // src/domaine/experience.ts
+  var NIVEAU_MIN = 1;
+  var NIVEAU_MAX = 100;
+  var BAREME = [
+    4,
+    3,
+    2,
+    1.5,
+    1,
+    1 / 1.5,
+    1 / 2,
+    1 / 3,
+    1 / 4,
+    1 / 5
+  ];
+  var NiveauInvalide = class extends Error {
+    constructor(niveau) {
+      super(`Niveau ${niveau} hors de ${NIVEAU_MIN}\u2013${NIVEAU_MAX}.`);
+      this.name = "NiveauInvalide";
+    }
+  };
+  function exigeNiveau(niveau) {
+    if (!Number.isInteger(niveau) || niveau < NIVEAU_MIN || niveau > NIVEAU_MAX) {
+      throw new NiveauInvalide(niveau);
+    }
+  }
+  function seuil(niveau) {
+    exigeNiveau(niveau);
+    if (niveau === NIVEAU_MIN) return 0;
+    return 100 * niveau * (niveau + 1) / 2;
+  }
+
+  // src/navigateur/jauge-d-experience.ts
+  var SEGMENTS_MAX = 4;
+  function borne(x, bas, haut) {
+    return Math.max(bas, Math.min(haut, x));
+  }
+  function jaugeDuGain(niveau, xp, gain) {
+    if (!Number.isInteger(niveau) || niveau < NIVEAU_MIN || niveau > NIVEAU_MAX) return null;
+    if (!Number.isFinite(xp) || xp < 0) return null;
+    if (!Number.isFinite(gain) || gain <= 0) return null;
+    const apres = xp + gain;
+    let niveauApres = niveau;
+    while (niveauApres < NIVEAU_MAX && apres >= seuil(niveauApres + 1)) niveauApres++;
+    const tous = [];
+    for (let n = niveau; n <= niveauApres; n++) {
+      if (n === NIVEAU_MAX) {
+        tous.push({
+          niveau: n,
+          acquis: 100,
+          gagne: 0
+        });
+        continue;
+      }
+      const bas = seuil(n);
+      const large = seuil(n + 1) - bas;
+      const debut = n === niveau ? borne(xp - bas, 0, large) : 0;
+      const fin = borne(apres - bas, 0, large);
+      const acquis = Math.round(debut / large * 100);
+      const brut = Math.round(fin / large * 100) - acquis;
+      const gagne = fin > debut ? Math.max(1, brut) : 0;
+      tous.push({
+        niveau: n,
+        acquis,
+        gagne: Math.min(gagne, 100 - acquis)
+      });
+    }
+    return {
+      niveauAvant: niveau,
+      niveauApres,
+      niveauxGagnes: niveauApres - niveau,
+      segments: plier(tous),
+      resteAvantLeSuivant: niveauApres === NIVEAU_MAX ? null : seuil(niveauApres + 1) - apres
+    };
+  }
+  function plier(segments) {
+    if (segments.length <= SEGMENTS_MAX) return segments;
+    const premier = segments[0];
+    const dernier = segments[segments.length - 1];
+    const milieu = segments.slice(1, -1);
+    return [
+      premier,
+      {
+        niveau: milieu[0].niveau,
+        jusqua: milieu[milieu.length - 1].niveau,
+        acquis: 0,
+        gagne: 100
+      },
+      dernier
+    ];
+  }
+
+  // src/navigateur/vue-du-bilan.ts
+  var POKEMON_D_UN_AUTRE = "un de ses Pok\xE9mon";
+  function vueDuBilan(ligne, equipe, adresse2, mien, imageDeLOeuf = null) {
+    const sections = sectionsDuBilan(ligne, adresse2, imageDeLOeuf);
+    const section = (titre) => sections.find((s) => s.titre === titre);
+    const gains = ligne.experience.filter((x) => x.gain > 0).map((x) => {
+      const membre = mien && x.pokemonId !== void 0 ? equipe?.find((m) => m.pokemonId === x.pokemonId) : void 0;
+      if (membre !== void 0) {
+        return {
+          nom: nomDuMembre(membre),
+          especeId: membre.especeId,
+          gain: x.gain,
+          jauge: membre.xp === void 0 ? null : jaugeDuGain(membre.niveau, membre.xp, x.gain)
+        };
+      }
+      return {
+        nom: !mien && x.especeId === null ? POKEMON_D_UN_AUTRE : x.nom,
+        especeId: x.especeId,
+        gain: x.gain,
+        jauge: null
+      };
+    }).sort((a, b) => b.gain - a.gain);
+    const captures = ligne.captures.map((c) => ({
+      nom: c.nom,
+      especeId: c.especeId,
+      legende: legendeDeCapture(c.niveau, c.sexe)
+    }));
+    const gagne = section("TROUV\xC9")?.objets ?? [];
+    const depense = section("UTILIS\xC9")?.objets ?? [];
+    const croises = section("CROIS\xC9")?.pokemons ?? [];
+    return {
+      pseudo: ligne.pseudo,
+      gains,
+      captures,
+      gagne,
+      depense,
+      pokedollars: ligne.pokedollars,
+      croises,
+      vide: gains.length === 0 && captures.length === 0 && gagne.length === 0 && depense.length === 0 && croises.length === 0 && ligne.pokedollars === 0
+    };
+  }
+  function niveauxDuGain(j) {
+    if (j === null) return null;
+    return j.niveauxGagnes === 0 ? `niv. ${j.niveauAvant}` : `niv. ${j.niveauAvant} \u2192 ${j.niveauApres}`;
+  }
+  function pastilleDuGain(j) {
+    if (j === null || j.niveauxGagnes === 0) return null;
+    return j.niveauxGagnes === 1 ? "+1 niveau" : `+${j.niveauxGagnes} niveaux`;
+  }
+  function suiteDuGain(g2) {
+    const gain = `+${pokedollars2(g2.gain)} XP`;
+    if (g2.jauge === null) return gain;
+    if (g2.jauge.resteAvantLeSuivant === null) return `${gain} \xB7 niveau maximum`;
+    return `${gain} \xB7 encore ${pokedollars2(g2.jauge.resteAvantLeSuivant)} XP avant le niveau ${g2.jauge.niveauApres + 1}`;
+  }
+  function etiquetteDuSegment(s) {
+    return s.jusqua === void 0 ? String(s.niveau) : `${s.niveau}\u2013${s.jusqua}`;
+  }
+  function jaugeEnMots(g2) {
+    const niveaux = niveauxDuGain(g2.jauge);
+    return niveaux === null ? null : `${g2.nom}, ${niveaux}, ${suiteDuGain(g2)}`;
+  }
+  function ecartDePokedollars(n) {
+    return `${n > 0 ? "+" : "\u2212"}${pokedollars2(Math.abs(n))} \u20BD`;
+  }
+  function ordreDesOnglets(vues, moi) {
+    const mienne = vues.find((v) => moi !== null && v.pseudo === moi);
+    return mienne === void 0 ? vues : [
+      mienne,
+      ...vues.filter((v) => v !== mienne)
+    ];
+  }
+  function initialeDe(pseudo) {
+    const premiere = [
+      ...pseudo.trim()
+    ][0];
+    return premiere === void 0 ? "?" : premiere.toLocaleUpperCase("fr-FR");
+  }
+  function pluriel(n, un, plusieurs) {
+    return `${pokedollars2(n)} ${n > 1 ? plusieurs : un}`;
+  }
+  function resumeDuJoueur(v, mien) {
+    return resumeDesComptes({
+      captures: v.captures.length,
+      niveaux: v.gains.reduce((n, g2) => n + (g2.jauge?.niveauxGagnes ?? 0), 0),
+      xp: v.gains.reduce((n, g2) => n + g2.gain, 0),
+      trouvailles: v.gagne.reduce((n, o) => n + o.quantite, 0),
+      croises: v.croises.length
+    }, mien);
+  }
+  function resumeDesComptes(c, mien) {
+    const morceaux = [
+      c.captures > 0 ? pluriel(c.captures, "capture", "captures") : null,
+      c.niveaux > 0 ? `+${pluriel(c.niveaux, "niveau", "niveaux")}` : c.xp > 0 ? `+${pokedollars2(c.xp)} XP` : null,
+      c.trouvailles > 0 ? pluriel(c.trouvailles, "trouvaille", "trouvailles") : null,
+      c.croises > 0 ? pluriel(c.croises, "crois\xE9", "crois\xE9s") : null
+    ].filter((m) => m !== null).slice(0, 2);
+    const dit = morceaux.length === 0 ? "rien \xE0 verser" : morceaux.join(" \xB7 ");
+    return mien ? `toi \xB7 ${dit}` : dit;
+  }
+
+  // src/adaptateurs/navigateur/module-recap.ts
+  function element(doc, balise2, classe, texte5) {
+    const e = doc.createElement(balise2);
+    e.className = classe;
+    if (texte5 !== void 0) e.textContent = texte5;
+    return e;
+  }
+  function adresseDuSprite(depot, especeId) {
+    if (depot === null || !Number.isInteger(especeId) || especeId <= 0) return null;
+    const base = depot.endsWith("/") ? depot : `${depot}/`;
+    return `${base}assets/sprites-figes/forum/${especeId}.png`;
+  }
+  function sprite(doc, decor, especeId, classe) {
+    const adresse2 = adresseDuSprite(decor.depot, especeId);
+    if (adresse2 === null) return element(doc, "span", classe);
+    const img = doc.createElement("img");
+    img.className = classe;
+    img.src = adresse2;
+    img.alt = "";
+    img.loading = "lazy";
+    return img;
+  }
+  function jauge(doc, pv, pvMax) {
+    const boite = element(doc, "span", "wm-recap__jauge");
+    boite.dataset.wmPv = etatDePv(pv, pvMax);
+    const barre = element(doc, "span", "wm-recap__barre");
+    barre.style.width = `${partDePv(pv, pvMax)}%`;
+    boite.appendChild(barre);
+    return boite;
+  }
+  function ligneDUnMembre(doc, decor, m, seBat) {
+    const li = element(doc, "li", "wm-recap__membre");
+    if (seBat) {
+      li.classList.add("wm-recap__membre--combat");
+      li.setAttribute("aria-current", "true");
+    }
+    li.appendChild(sprite(doc, decor, m.especeId, "wm-recap__sprite"));
+    const texte5 = element(doc, "span", "wm-recap__texte");
+    texte5.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(m)));
+    texte5.appendChild(jauge(doc, m.pv, m.pvMax));
+    texte5.appendChild(element(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
+    li.appendChild(texte5);
+    return li;
+  }
+  function bloc(doc, titre) {
+    const section = element(doc, "section", "wm-recap__bloc");
+    section.appendChild(element(doc, "h3", "wm-recap__titre", titre));
+    return section;
+  }
+  function dessinerUnBloc(doc, decor, b) {
+    if (b.quoi === "carnet") {
+      const section2 = bloc(doc, "Carnet non reli\xE9");
+      section2.classList.add("wm-recap__bloc--alerte");
+      section2.appendChild(element(doc, "p", "wm-recap__alerte-texte", "Ton \xE9quipe, ton sac et ton combat se lisent dans ton carnet, et il n'est pas reli\xE9 \xE0 ce navigateur. Relie-le pour les voir ici."));
+      const lien = doc.createElement("a");
+      lien.className = "wm-recap__alerte-lien";
+      lien.href = "/h17-mon-carnet";
+      lien.textContent = "Relier mon carnet";
+      section2.appendChild(lien);
+      return section2;
+    }
+    if (b.quoi === "combat") {
+      const section2 = bloc(doc, titreDuCombat(b.combat.tour));
+      const liste3 = element(doc, "ul", "wm-recap__liste");
+      const s = b.combat.sauvage;
+      liste3.appendChild(ligneDUnMembre(doc, decor, {
+        position: null,
+        especeId: s.especeId,
+        nom: s.nom,
+        surnom: null,
+        niveau: s.niveau,
+        pv: s.pv,
+        pvMax: s.pvMax,
+        combat: false
+      }, false));
+      section2.appendChild(liste3);
+      return section2;
+    }
+    if (b.quoi === "fini") {
+      const section2 = bloc(doc, titreDeLaFin(b.fini.etat));
+      section2.dataset.wmFin = b.fini.etat;
+      const liste3 = element(doc, "ul", "wm-recap__liste");
+      const li = element(doc, "li", "wm-recap__membre");
+      li.appendChild(sprite(doc, decor, b.fini.especeId, "wm-recap__sprite"));
+      const texte5 = element(doc, "span", "wm-recap__texte");
+      texte5.appendChild(element(doc, "span", "wm-recap__nom", b.fini.nom));
+      texte5.appendChild(element(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
+      li.appendChild(texte5);
+      liste3.appendChild(li);
+      section2.appendChild(liste3);
+      return section2;
+    }
+    if (b.quoi === "equipe") {
+      const section2 = bloc(doc, "Mon \xE9quipe");
+      const liste3 = element(doc, "ul", "wm-recap__liste");
+      for (const m of b.equipe) liste3.appendChild(ligneDUnMembre(doc, decor, m, m.combat));
+      section2.appendChild(liste3);
+      return section2;
+    }
+    if (b.quoi === "sac") {
+      const section2 = bloc(doc, "Mon sac");
+      for (const etagere of b.sections) {
+        section2.appendChild(element(doc, "p", "wm-recap__etagere", etagere.titre));
+        const liste3 = element(doc, "ul", "wm-recap__objets");
+        for (const ligne of etagere.lignes) {
+          const li = element(doc, "li", "wm-recap__objet");
+          const adresse2 = adresseDeLaVignette(decor.vignettes ?? null, ligne.slug);
+          if (adresse2 === null) {
+            li.appendChild(element(doc, "span", "wm-recap__objet-image"));
+          } else {
+            const img = doc.createElement("img");
+            img.className = "wm-recap__objet-image";
+            img.src = adresse2;
+            img.alt = "";
+            img.loading = "lazy";
+            li.appendChild(img);
+          }
+          li.appendChild(element(doc, "span", "wm-recap__objet-nom", ligne.nom));
+          li.appendChild(element(doc, "span", "wm-recap__objet-quantite", `\xD7 ${ligne.quantite}`));
+          liste3.appendChild(li);
+        }
+        section2.appendChild(liste3);
+      }
+      return section2;
+    }
+    if (b.quoi === "experience") {
+      const section2 = bloc(doc, "Exp\xE9rience gagn\xE9e");
+      const liste3 = element(doc, "ul", "wm-recap__liste");
+      for (const g2 of b.gains) {
+        const li = element(doc, "li", "wm-recap__membre");
+        li.appendChild(sprite(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
+        const texte5 = element(doc, "span", "wm-recap__texte");
+        texte5.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
+        const boite = element(doc, "span", "wm-recap__jauge");
+        boite.dataset.wmXp = "oui";
+        const acquis = element(doc, "span", "wm-recap__barre");
+        acquis.style.width = `${g2.part}%`;
+        const attendu = element(doc, "span", "wm-recap__barre wm-recap__barre--attente");
+        attendu.style.width = `${g2.partEnAttente}%`;
+        boite.append(acquis, attendu);
+        texte5.appendChild(boite);
+        const dit = g2.niveauApres === null ? `niv. ${g2.membre.niveau} \xB7 +${g2.gain} XP` : `niv. ${g2.membre.niveau} \u2192 ${g2.niveauApres} \xB7 +${g2.gain} XP`;
+        const ligne = element(doc, "span", "wm-recap__pv", dit);
+        if (g2.niveauApres !== null) ligne.dataset.wmMonte = "oui";
+        texte5.appendChild(ligne);
+        li.appendChild(texte5);
+        liste3.appendChild(li);
+      }
+      section2.appendChild(liste3);
+      section2.appendChild(element(doc, "p", "wm-recap__note", "Ces gains s'appliquent \xE0 la cl\xF4ture du sujet."));
+      return section2;
+    }
+    const section = bloc(doc, "Ce que ce sujet t'a rapport\xE9");
+    const liste2 = element(doc, "dl", "wm-recap__rubriques");
+    for (const { etiquette, valeur } of b.rubriques) {
+      liste2.appendChild(element(doc, "dt", "wm-recap__etiquette", etiquette));
+      liste2.appendChild(element(doc, "dd", "wm-recap__valeur", valeur));
+    }
+    section.appendChild(liste2);
+    return section;
+  }
+  var ANCRES = [
+    ".post",
+    ".wm-sujet__section",
+    "#page-body .wrap"
+  ];
+  function bordDesMessages(doc) {
+    for (const quoi of ANCRES) {
+      const trouves = [
+        ...doc.querySelectorAll(quoi)
+      ];
+      if (trouves.length === 0) continue;
+      const droite = Math.max(...trouves.map((e) => e.getBoundingClientRect().right));
+      if (Number.isFinite(droite) && droite > 0) return droite;
+    }
+    return null;
+  }
+  var LARGEUR = 216;
+  var ECART = 16;
+  var CLE_OUVERT = "wm.recap.ouvert";
+  function choixGarde() {
+    try {
+      const v = localStorage.getItem(CLE_OUVERT);
+      return v === null ? null : v === "oui";
+    } catch {
+      return null;
+    }
+  }
+  function garderLeChoix(ouvert) {
+    try {
+      localStorage.setItem(CLE_OUVERT, ouvert ? "oui" : "non");
+    } catch {
+    }
+  }
+  function ancrerLeRecap(doc, aside) {
+    const bord = bordDesMessages(doc);
+    const e = etatDuRecap(bord === null ? null : {
+      droite: bord
+    }, doc.documentElement.clientWidth, LARGEUR, ECART, choixGarde());
+    aside.dataset.wmPose = "oui";
+    aside.dataset.wmContre = e.contre;
+    aside.dataset.wmOuvert = e.ouvert ? "oui" : "non";
+    if (e.contre === "messages") aside.style.left = `${e.gauche}px`;
+    else aside.style.removeProperty("left");
+    const languette = aside.querySelector(".wm-recap__languette");
+    languette?.setAttribute("aria-expanded", String(e.ouvert));
+    return e.ouvert;
+  }
+  var ID = "wm-recap";
+  async function poserLeRecap(d) {
+    const { doc, decor } = d;
+    const { sujet, mien } = await d.lire();
+    const blocs = blocsDuRecap(sujet, mien);
+    const ancien = doc.getElementById(ID);
+    if (blocs.length === 0) {
+      ancien?.remove();
+      return false;
+    }
+    const aside = element(doc, "aside", "wm-recap");
+    aside.id = ID;
+    aside.setAttribute("aria-label", "O\xF9 j'en suis dans ce sujet");
+    const languette = doc.createElement("button");
+    languette.type = "button";
+    languette.className = "wm-recap__languette";
+    languette.textContent = "O\xF9 j'en suis";
+    languette.setAttribute("aria-expanded", "false");
+    languette.setAttribute("aria-controls", `${ID}-panneau`);
+    languette.addEventListener("click", () => {
+      const ouvert = aside.dataset.wmOuvert !== "oui";
+      aside.dataset.wmOuvert = ouvert ? "oui" : "non";
+      languette.setAttribute("aria-expanded", String(ouvert));
+      garderLeChoix(ouvert);
+    });
+    aside.appendChild(languette);
+    const panneau = element(doc, "div", "wm-recap__panneau");
+    panneau.id = `${ID}-panneau`;
+    for (const b of blocs) panneau.appendChild(dessinerUnBloc(doc, decor, b));
+    aside.appendChild(panneau);
+    if (ancien === null) doc.body.appendChild(aside);
+    else ancien.replaceWith(aside);
+    ancrerLeRecap(doc, aside);
+    return true;
+  }
+
+  // src/domaine/cloture.ts
+  function ajoute(m, cle, n) {
+    m.set(cle, (m.get(cle) ?? 0) + n);
+  }
+  function cumuler(lignes) {
+    return rejouer(lignes, sansContrainte(lignes)).effets;
+  }
+  function sansContrainte(lignes) {
+    const sac = /* @__PURE__ */ new Map();
+    for (const { evenement } of lignes) {
+      if (evenement.type === "objet_utilise") {
+        sac.set(evenement.objetId, Number.MAX_SAFE_INTEGER);
+      }
+    }
+    return {
+      sac,
+      placesEnBoite: Infinity,
+      pokedollars: Infinity
+    };
+  }
+  function rejouer(lignes, etat) {
+    const ordre = [
+      ...lignes
+    ].map((l, i) => ({
+      l,
+      i
+    })).sort((a, b) => a.l.messageId - b.l.messageId || a.i - b.i).map(({ l }) => l);
+    const stock = new Map(etat.sac);
+    const consommes = /* @__PURE__ */ new Map();
+    const ajoutes = /* @__PURE__ */ new Map();
+    const xp = /* @__PURE__ */ new Map();
+    const croisees = [];
+    const captures = [];
+    const manques = [];
+    let pokedollars3 = 0;
+    const oeufs = [];
+    for (const { evenement: e, messageId } of ordre) {
+      switch (e.type) {
+        case "croise":
+          if (!croisees.includes(e.especeId)) croisees.push(e.especeId);
+          break;
+        case "capture":
+          captures.push({
+            especeId: e.especeId,
+            niveau: e.niveau,
+            ...e.chromatique === true ? {
+              chromatique: true
+            } : {},
+            //  LE SEXE ET LE TALENT SUIVENT POUR LA MÊME RAISON : un
+            //  Pokémon capturé est un individu. Son sexe ne se retire pas
+            //  au sort dans la boîte, il se recopie de la rencontre.
+            ...e.sexe !== void 0 ? {
+              sexe: e.sexe
+            } : {},
+            ...e.talentId !== void 0 && e.talentId > 0 ? {
+              talentId: e.talentId
+            } : {}
+          });
+          break;
+        case "xp":
+          xp.set(e.pokemonId, (xp.get(e.pokemonId) ?? 0) + e.gain);
+          break;
+        case "objet_trouve":
+          ajoute(stock, e.objetId, e.quantite);
+          ajoute(ajoutes, e.objetId, e.quantite);
+          break;
+        case "objet_utilise": {
+          const dispo = stock.get(e.objetId) ?? 0;
+          if (dispo < e.quantite) {
+            manques.push({
+              quoi: "objet",
+              objetId: e.objetId,
+              demande: e.quantite,
+              disponible: dispo
+            });
+            break;
+          }
+          stock.set(e.objetId, dispo - e.quantite);
+          ajoute(consommes, e.objetId, e.quantite);
+          break;
+        }
+        case "pokedollars":
+          pokedollars3 += e.montant;
+          break;
+        case "oeuf_trouve":
+          oeufs.push({
+            zoneId: e.zoneId,
+            messageId
+          });
+          break;
+      }
+    }
+    if (captures.length > etat.placesEnBoite) {
+      manques.push({
+        quoi: "place",
+        demande: captures.length,
+        disponible: etat.placesEnBoite
+      });
+    }
+    if (etat.pokedollars + pokedollars3 < 0) {
+      manques.push({
+        quoi: "argent",
+        demande: -pokedollars3,
+        disponible: etat.pokedollars
+      });
+    }
+    return {
+      manques,
+      effets: {
+        especesCroisees: croisees,
+        captures,
+        xpParPokemon: xp,
+        objetsConsommes: consommes,
+        objetsAjoutes: ajoutes,
+        pokedollars: pokedollars3,
+        oeufs
+      }
+    };
+  }
+
+  // src/navigateur/bilan.ts
+  function entier3(valeur) {
+    return typeof valeur === "number" && Number.isFinite(valeur) ? valeur : null;
+  }
+  function entierPositif(valeur) {
+    const n = entier3(valeur);
+    return n !== null && Number.isInteger(n) && n > 0 ? n : null;
+  }
+  function texte2(valeur) {
+    return typeof valeur === "string" && valeur !== "" ? valeur : null;
+  }
+  function evenementDepuis(type, charge) {
+    if (typeof charge !== "object" || charge === null) return null;
+    const c = charge;
+    switch (type) {
+      case "croise": {
+        const especeId = entierPositif(c.especeId);
+        return especeId === null ? null : {
+          type: "croise",
+          especeId
+        };
+      }
+      case "capture": {
+        const especeId = entierPositif(c.especeId);
+        const niveau = entierPositif(c.niveau);
+        if (especeId === null || niveau === null) return null;
+        const sexe = c.sexe === "m" || c.sexe === "f" ? c.sexe : void 0;
+        return {
+          type: "capture",
+          especeId,
+          niveau,
+          ...sexe === void 0 ? {} : {
+            sexe
+          }
+        };
+      }
+      case "xp": {
+        const pokemonId = texte2(c.pokemonId);
+        const gain = entier3(c.gain);
+        return pokemonId === null || gain === null ? null : {
+          type: "xp",
+          pokemonId,
+          gain
+        };
+      }
+      case "objet_trouve":
+      case "objet_utilise": {
+        const objetId = entierPositif(c.objetId);
+        const quantite = entierPositif(c.quantite);
+        return objetId === null || quantite === null ? null : {
+          type,
+          objetId,
+          quantite
+        };
+      }
+      case "oeuf_trouve": {
+        const zoneId = entierPositif(c.zoneId);
+        return zoneId === null ? null : {
+          type: "oeuf_trouve",
+          zoneId
+        };
+      }
+      case "pokedollars": {
+        const montant = entier3(c.montant);
+        return montant === null ? null : {
+          type: "pokedollars",
+          montant
+        };
+      }
+      default:
+        return null;
+    }
+  }
+  function lignesDepuis(donnees) {
+    if (!Array.isArray(donnees)) return [];
+    const sortie = [];
+    for (const brut of donnees) {
+      if (typeof brut !== "object" || brut === null) continue;
+      const r = brut;
+      const joueurId = texte2(r.joueur_id);
+      const messageId = entierPositif(r.message_id);
+      if (joueurId === null || messageId === null) continue;
+      const evenement = evenementDepuis(r.type, r.charge);
+      if (evenement === null) continue;
+      sortie.push({
+        joueurId,
+        ligne: {
+          messageId,
+          evenement
+        }
+      });
+    }
+    return sortie;
+  }
+  function parJoueur(lignes) {
+    const par = /* @__PURE__ */ new Map();
+    for (const { joueurId, ligne } of lignes) {
+      const sien = par.get(joueurId);
+      if (sien === void 0) par.set(joueurId, [
+        ligne
+      ]);
+      else sien.push(ligne);
+    }
+    return par;
+  }
+  function aNommer(effets) {
+    const especes = new Set(effets.especesCroisees);
+    for (const c of effets.captures) especes.add(c.especeId);
+    const objets = /* @__PURE__ */ new Set([
+      ...effets.objetsAjoutes.keys(),
+      ...effets.objetsConsommes.keys()
+    ]);
+    return {
+      especes: [
+        ...especes
+      ],
+      objets: [
+        ...objets
+      ]
+    };
+  }
+  function nomme(id, noms) {
+    return noms.get(id) ?? `#${id}`;
+  }
+  var POKEMON_SANS_NOM = "ton Pok\xE9mon";
+  function ligneEnAttente(pseudo, lignes, noms) {
+    const e = cumuler(lignes);
+    return {
+      pseudo,
+      captures: e.captures.map((c) => ({
+        nom: nomme(c.especeId, noms.especes),
+        especeId: c.especeId,
+        niveau: c.niveau,
+        //  LE SEXE TRAVERSE quand le registre le porte : le bilan en
+        //  écran de fin de combat l'écrit sous la capture.
+        ...c.sexe === void 0 ? {} : {
+          sexe: c.sexe
+        }
+      })),
+      croisees: e.especesCroisees.map((id) => ({
+        nom: nomme(id, noms.especes),
+        especeId: id
+      })),
+      experience: [
+        ...e.xpParPokemon
+      ].map(([pokemonId, gain]) => {
+        const p = noms.pokemon.get(pokemonId);
+        return {
+          nom: p?.nom ?? POKEMON_SANS_NOM,
+          especeId: p?.especeId ?? null,
+          //  L'IDENTIFIANT TRAVERSE, et c'est par lui que le
+          //  récapitulatif apparie le gain avec le membre d'équipe qui
+          //  l'a fait — donc qu'il peut montrer un sprite et une jauge
+          //  au lieu d'écrire « ton Pokémon +285 » (3 décembre).
+          pokemonId,
+          gain
+        };
+      }),
+      //  L'IDENTIFIANT D'OBJET TRAVERSE LUI AUSSI, et pour la même
+      //  raison que celui du Pokémon : c'est par lui qu'on retrouve la
+      //  vignette de l'objet. « C'est ici que je voulais tous les
+      //  sprites » — 3 décembre, en pointant ce module-ci.
+      ajoutes: [
+        ...e.objetsAjoutes
+      ].map(([id, quantite]) => ({
+        objet: nomme(id, noms.objets),
+        quantite,
+        objetId: id
+      })),
+      consommes: [
+        ...e.objetsConsommes
+      ].map(([id, quantite]) => ({
+        objet: nomme(id, noms.objets),
+        quantite,
+        objetId: id
+      })),
+      pokedollars: e.pokedollars,
+      ...e.oeufs.length > 0 ? {
+        oeufs: e.oeufs.length
+      } : {}
+    };
+  }
+  function pseudoParJoueur(lignes, pseudoDuMessage, pseudoDuJoueur = () => null) {
+    const pseudos = /* @__PURE__ */ new Map();
+    for (const { joueurId, ligne } of lignes) {
+      if (pseudos.has(joueurId)) continue;
+      const lu3 = pseudoDuMessage(ligne.messageId) ?? pseudoDuJoueur(joueurId);
+      if (lu3 !== null && lu3 !== "") pseudos.set(joueurId, lu3);
+    }
+    return pseudos;
+  }
+  function repertoireDesJoueurs(noms) {
+    const table = new Map((noms ?? []).map((n) => [
+      n.joueurId,
+      n.pseudo
+    ]));
+    return (joueurId) => table.get(joueurId) ?? null;
+  }
+  function colonnesDuBilan(lignes, pseudos, noms) {
+    const sortie = [];
+    for (const [joueurId, siennes] of parJoueur(lignes)) {
+      const pseudo = pseudos.get(joueurId);
+      if (pseudo === void 0) continue;
+      sortie.push({
+        joueurId,
+        ligne: ligneEnAttente(pseudo, siennes, noms)
+      });
+    }
+    return sortie;
+  }
+  function etatDuBoutonDeCloture(demandee) {
+    return demandee ? {
+      demandee,
+      libelle: "Annuler la cl\xF4ture",
+      note: "C'est \xE9crit dans ta r\xE9ponse. Il reste \xE0 l'envoyer."
+    } : {
+      demandee,
+      libelle: "Cl\xF4turer le sujet",
+      note: "Le mot sera \xE9crit dans ta r\xE9ponse. Rien ne part sans toi."
+    };
+  }
+
+  // src/navigateur/redaction.ts
+  var MOT_DE_CLOTURE = "[cloture]";
+  var EST_UNE_CLOTURE = /\[\s*cl[oô]ture\s*\]/i;
+  function clotureDemandee(texte5) {
+    return EST_UNE_CLOTURE.test(texte5);
+  }
+  function avecLaCloture(texte5) {
+    if (clotureDemandee(texte5)) return texte5;
+    const propre = texte5.replace(/\s+$/, "");
+    return propre === "" ? MOT_DE_CLOTURE : `${propre}
+
+${MOT_DE_CLOTURE}`;
+  }
+  function sansLaCloture(texte5) {
+    return texte5.replace(EST_UNE_CLOTURE, "").replace(/\s+$/, "");
+  }
+  function basculerLaCloture(texte5) {
+    return clotureDemandee(texte5) ? sansLaCloture(texte5) : avecLaCloture(texte5);
+  }
+
+  // src/adaptateurs/navigateur/module-bilan.ts
+  function image(doc, classe, adresse2) {
+    const img = doc.createElement("img");
+    img.className = classe;
+    img.src = adresse2;
+    img.alt = "";
+    img.loading = "lazy";
+    return img;
+  }
+  function spriteDe(doc, decor, especeId, classe) {
+    if (decor === null || especeId === null) return null;
+    const adresse2 = adresseDuSprite(decor.depot, especeId);
+    return adresse2 === null ? null : image(doc, classe, adresse2);
+  }
+  function ligneDeGain(doc, decor, g2) {
+    const ligne = element2(doc, "div", "wm-bilan__gain");
+    const sprite3 = spriteDe(doc, decor, g2.especeId, "wm-bilan__gain-sprite");
+    if (sprite3 !== null) ligne.appendChild(sprite3);
+    const corps = element2(doc, "div", "wm-bilan__gain-corps");
+    const tete = element2(doc, "p", "wm-bilan__gain-tete");
+    tete.appendChild(element2(doc, "span", "wm-bilan__gain-nom", g2.nom));
+    const niveaux = niveauxDuGain(g2.jauge);
+    if (niveaux !== null) {
+      tete.appendChild(element2(doc, "span", "wm-bilan__gain-niveau", niveaux));
+    }
+    const pastille = pastilleDuGain(g2.jauge);
+    if (pastille !== null) {
+      tete.appendChild(element2(doc, "span", "wm-bilan__gain-pastille", pastille));
+    }
+    corps.appendChild(tete);
+    if (g2.jauge !== null) {
+      const jauge2 = element2(doc, "div", "wm-bilan__jauge");
+      jauge2.setAttribute("role", "img");
+      jauge2.setAttribute("aria-label", jaugeEnMots(g2) ?? "");
+      for (const s of g2.jauge.segments) {
+        const segment = element2(doc, "div", "wm-bilan__segment");
+        if (s.jusqua !== void 0) segment.classList.add("wm-bilan__segment--plie");
+        segment.setAttribute("aria-hidden", "true");
+        const barre = element2(doc, "div", "wm-bilan__barre");
+        const acquis = element2(doc, "span", "wm-bilan__acquis");
+        acquis.style.width = `${s.acquis}%`;
+        const gagne = element2(doc, "span", "wm-bilan__gagne");
+        gagne.style.width = `${s.gagne}%`;
+        barre.append(acquis, gagne);
+        segment.append(barre, element2(doc, "span", "wm-bilan__palier", etiquetteDuSegment(s)));
+        jauge2.appendChild(segment);
+      }
+      corps.appendChild(jauge2);
+    }
+    corps.appendChild(element2(doc, "p", "wm-bilan__gain-suite", suiteDuGain(g2)));
+    ligne.appendChild(corps);
+    return ligne;
+  }
+  function titreDeSection(doc, titre) {
+    return element2(doc, "p", "wm-bilan__section", titre);
+  }
+  function carteDePokemon(doc, decor, p, classe) {
+    const carte = element2(doc, "span", classe);
+    const sprite3 = spriteDe(doc, decor, p.especeId, "wm-bilan__sprite");
+    if (sprite3 !== null) carte.appendChild(sprite3);
+    carte.appendChild(element2(doc, "span", "wm-bilan__nom", p.nom));
+    if (p.legende !== "") carte.appendChild(element2(doc, "span", "wm-bilan__legende", p.legende));
+    return carte;
+  }
+  function carteDObjet(doc, o) {
+    const carte = element2(doc, "span", "wm-bilan__objet");
+    if (o.adresse !== null) carte.appendChild(image(doc, "wm-bilan__objet-image", o.adresse));
+    carte.append(element2(doc, "span", "wm-bilan__objet-nom", o.nom), element2(doc, "span", "wm-bilan__objet-dit", `\xD7 ${o.quantite}`));
+    return carte;
+  }
+  function carteDePokedollars(doc, decor, n) {
+    const carte = element2(doc, "span", "wm-bilan__objet wm-bilan__objet--argent");
+    const adresse2 = adresseDesPokedollars(decor?.depot ?? null);
+    if (adresse2 !== null) carte.appendChild(image(doc, "wm-bilan__objet-image", adresse2));
+    carte.append(element2(doc, "span", "wm-bilan__objet-nom", "Pok\xE9dollars"), element2(doc, "span", "wm-bilan__objet-dit", ecartDePokedollars(n)));
+    return carte;
+  }
+  function colonneDuJoueur(doc, decor, v, mien, avecPseudo = true) {
+    const colonne = element2(doc, "article", "wm-bilan__colonne");
+    if (avecPseudo) colonne.appendChild(element2(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
+    if (v.vide) {
+      colonne.appendChild(element2(doc, "p", "wm-bilan__rien", "Rien \xE0 verser pour l'instant."));
+      return colonne;
+    }
+    const corps = element2(doc, "div", "wm-bilan__corps");
+    if (v.gains.length > 0) {
+      const equipe = element2(doc, "div", "wm-bilan__equipe");
+      equipe.appendChild(titreDeSection(doc, mien ? "Ton \xE9quipe" : "Son \xE9quipe"));
+      const liste2 = element2(doc, "div", "wm-bilan__gains");
+      if (v.gains.length === 1 && mien) liste2.classList.add("wm-bilan__gains--seul");
+      for (const g2 of v.gains) liste2.appendChild(ligneDeGain(doc, decor, g2));
+      equipe.appendChild(liste2);
+      corps.appendChild(equipe);
+    }
+    const butin = element2(doc, "div", "wm-bilan__butin");
+    const bande = (classe, cartes) => {
+      const b = element2(doc, "div", classe);
+      b.append(...cartes);
+      return b;
+    };
+    if (v.captures.length > 0) {
+      butin.append(titreDeSection(doc, "Captur\xE9"), bande("wm-bilan__prises", v.captures.map((c) => carteDePokemon(doc, decor, c, "wm-bilan__prise wm-bilan__prise--capture"))));
+    }
+    const gagne = v.gagne.map((o) => carteDObjet(doc, o));
+    if (v.pokedollars > 0) gagne.push(carteDePokedollars(doc, decor, v.pokedollars));
+    if (gagne.length > 0) {
+      butin.append(titreDeSection(doc, "Gagn\xE9"), bande("wm-bilan__objets", gagne));
+    }
+    const depense = v.depense.map((o) => carteDObjet(doc, o));
+    if (v.pokedollars < 0) depense.push(carteDePokedollars(doc, decor, v.pokedollars));
+    if (depense.length > 0) {
+      butin.append(titreDeSection(doc, "D\xE9pens\xE9"), bande("wm-bilan__objets", depense));
+    }
+    if (v.croises.length > 0) {
+      butin.append(titreDeSection(doc, "Crois\xE9"), bande("wm-bilan__prises", v.croises.map((c) => carteDePokemon(doc, decor, c, "wm-bilan__prise"))));
+    }
+    if (butin.childElementCount > 0) corps.appendChild(butin);
+    colonne.appendChild(corps);
+    return colonne;
+  }
+  function sujetDepuisAdresse(chemin) {
+    const trouve = /^\/t(\d+)(?:p\d+)?-/.exec(chemin);
+    return trouve === null ? null : Number(trouve[1]);
+  }
+  function pseudoLu(brut) {
+    return (brut ?? "").replace(/\s+/g, " ").trim().replace(/^@\s*/, "").trim();
+  }
+  function sansDecor(nom) {
+    if (nom === null) return "";
+    const copie = nom.cloneNode(true);
+    for (const pose of copie.querySelectorAll("[class*='wm-']")) pose.remove();
+    return copie.textContent ?? "";
+  }
+  function lecteurDAvatars(doc) {
+    const avatars = /* @__PURE__ */ new Map();
+    for (const post of doc.querySelectorAll('[class*="post--"]')) {
+      const pseudo = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
+      const src = post.querySelector(".postprofile-avatar img")?.getAttribute("src");
+      if (pseudo !== "" && src && !avatars.has(pseudo)) avatars.set(pseudo, src);
+    }
+    return avatars;
+  }
+  function lecteurDePseudos(doc) {
+    const pseudos = /* @__PURE__ */ new Map();
+    for (const post of doc.querySelectorAll('[class*="post--"]')) {
+      const trouve = /post--(\d+)/.exec(post.className);
+      if (trouve === null) continue;
+      const texte5 = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
+      if (texte5 !== "") pseudos.set(Number(trouve[1]), texte5);
+    }
+    return (messageId) => pseudos.get(messageId) ?? null;
+  }
+  function element2(doc, balise2, classe, texte5) {
+    const e = doc.createElement(balise2);
+    e.className = classe;
+    if (texte5 !== void 0) e.textContent = texte5;
+    return e;
+  }
+  function premierMessage(doc) {
+    return doc.querySelector('[class*="post--"]');
+  }
+  function boutonDeCloture(doc, brouillon) {
+    const zone = element2(doc, "div", "wm-bilan__cloture");
+    const bouton3 = doc.createElement("button");
+    bouton3.type = "button";
+    bouton3.className = "wm-bilan__bouton";
+    const note = element2(doc, "p", "wm-bilan__cloture-note");
+    const rafraichir = () => {
+      const { demandee, libelle: libelle2, note: texte5 } = etatDuBoutonDeCloture(clotureDemandee(brouillon.lire()));
+      bouton3.textContent = libelle2;
+      bouton3.setAttribute("aria-pressed", String(demandee));
+      bouton3.classList.toggle("wm-bilan__bouton--pose", demandee);
+      note.textContent = texte5;
+    };
+    bouton3.addEventListener("click", () => {
+      brouillon.ecrire(basculerLaCloture(brouillon.lire()));
+      rafraichir();
+      amenerAlaReponse(doc);
+    });
+    brouillon.surChangement(rafraichir);
+    rafraichir();
+    zone.appendChild(bouton3);
+    zone.appendChild(note);
+    return zone;
+  }
+  function amenerAlaReponse(doc) {
+    const cible = doc.querySelector("#quick_reply") ?? doc.querySelector("form[name=post]") ?? doc.querySelector("#text_editor_textarea");
+    try {
+      cible?.scrollIntoView?.({
+        block: "center"
+      });
+      doc.querySelector("#text_editor_textarea")?.focus?.();
+    } catch {
+    }
+  }
+  function rangeeDOnglets(doc, entrees, prefixe) {
+    const onglets = element2(doc, "div", "wm-bilan__onglets");
+    onglets.setAttribute("role", "tablist");
+    onglets.setAttribute("aria-label", "Joueurs du sujet");
+    const boutons = [];
+    const ouvrir = (n, focus) => {
+      boutons.forEach((b, k) => {
+        b.setAttribute("aria-selected", String(k === n));
+        b.tabIndex = k === n ? 0 : -1;
+        entrees[k].panneau.hidden = k !== n;
+      });
+      if (focus) boutons[n].focus();
+    };
+    entrees.forEach(({ pseudo, resume, avatar, panneau }, n) => {
+      const id = `${prefixe}-${n}`;
+      const bouton3 = doc.createElement("button");
+      bouton3.type = "button";
+      bouton3.className = "wm-bilan__onglet";
+      bouton3.id = id;
+      bouton3.setAttribute("role", "tab");
+      bouton3.setAttribute("aria-controls", `${id}-panneau`);
+      if (avatar !== null) {
+        bouton3.appendChild(image(doc, "wm-bilan__bulle", avatar));
+      } else {
+        const lettre = element2(doc, "span", "wm-bilan__bulle wm-bilan__bulle--lettre", initialeDe(pseudo));
+        lettre.setAttribute("aria-hidden", "true");
+        bouton3.appendChild(lettre);
+      }
+      const textes = element2(doc, "span", "wm-bilan__onglet-textes");
+      textes.append(element2(doc, "span", "wm-bilan__onglet-nom", pseudo), element2(doc, "span", "wm-bilan__onglet-resume", resume));
+      bouton3.appendChild(textes);
+      bouton3.addEventListener("click", () => ouvrir(n, false));
+      bouton3.addEventListener("keydown", (e) => {
+        const cible = e.key === "ArrowRight" ? (n + 1) % entrees.length : e.key === "ArrowLeft" ? (n - 1 + entrees.length) % entrees.length : e.key === "Home" ? 0 : e.key === "End" ? entrees.length - 1 : null;
+        if (cible === null) return;
+        e.preventDefault();
+        ouvrir(cible, true);
+      });
+      panneau.id = `${id}-panneau`;
+      panneau.setAttribute("role", "tabpanel");
+      panneau.setAttribute("aria-labelledby", id);
+      boutons.push(bouton3);
+      onglets.appendChild(bouton3);
+    });
+    ouvrir(0, false);
+    return onglets;
+  }
+  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet, moi = null, monAvatar = null, equipeDuSujet }) {
+    const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
+    if (sujetId === null) return false;
+    const ancre = premierMessage(doc);
+    if (ancre === null) return false;
+    const lignes = lignesDepuis(await registre.lignesDuSujet(sujetId));
+    if (lignes.length === 0) return false;
+    const tout = cumuler([
+      ...parJoueur(lignes).values()
+    ].flat());
+    const quoi = aNommer(tout);
+    const especes = /* @__PURE__ */ new Map();
+    for (const id of quoi.especes) {
+      const nom = await catalogue.nomEspece(id);
+      if (nom !== null) especes.set(id, nom);
+    }
+    const objets = await registre.nomsDObjets(quoi.objets);
+    const [noms, equipe] = await Promise.all([
+      pseudosDuSujet === void 0 ? [] : pseudosDuSujet(sujetId).catch(() => []),
+      equipeDuSujet === void 0 ? null : equipeDuSujet(sujetId).catch(() => null)
+    ]);
+    const pokemon = /* @__PURE__ */ new Map();
+    for (const m of equipe ?? []) {
+      if (m.pokemonId !== void 0) {
+        pokemon.set(m.pokemonId, {
+          nom: nomDuMembre(m),
+          especeId: m.especeId
+        });
+      }
+    }
+    const colonnes = colonnesDuBilan(lignes, pseudoParJoueur(lignes, lecteurDePseudos(doc), repertoireDesJoueurs(noms)), {
+      especes,
+      objets,
+      pokemon
+    });
+    if (colonnes.length === 0) return false;
+    const adresse2 = decor === null ? () => null : composerLesAdresses(decor.vignettes ?? null, decor.fossiles ?? null, decor.depot);
+    const module = element2(doc, "section", "wm-bilan");
+    module.setAttribute("aria-label", "Bilan du sujet");
+    const cadre2 = element2(doc, "div", "wm-bilan__cadre");
+    const titre = element2(doc, "h2", "wm-bilan__titre", "Bilan du sujet");
+    cadre2.appendChild(titre);
+    const vues = ordreDesOnglets(colonnes.map(({ ligne }) => {
+      const mien = moi !== null && ligne.pseudo === moi;
+      return {
+        pseudo: ligne.pseudo,
+        mien,
+        vue: vueDuBilan(ligne, mien ? equipe : null, adresse2, mien, adresseDeLOeuf(decor?.depot ?? null))
+      };
+    }), moi);
+    const grille = element2(doc, "div", "wm-bilan__colonnes");
+    if (vues.length === 1) {
+      const [{ vue, mien }] = vues;
+      grille.appendChild(colonneDuJoueur(doc, decor, vue, mien));
+    } else {
+      titre.classList.add("wm-bilan__titre--cache");
+      module.classList.add("wm-bilan--onglets");
+      const avatars = lecteurDAvatars(doc);
+      const entrees = vues.map(({ pseudo, mien, vue }) => ({
+        pseudo,
+        resume: resumeDuJoueur(vue, mien),
+        avatar: (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null,
+        panneau: colonneDuJoueur(doc, decor, vue, mien, false)
+      }));
+      for (const e of entrees) grille.appendChild(e.panneau);
+      module.appendChild(rangeeDOnglets(doc, entrees, "wm-bilan-onglet"));
+    }
+    cadre2.appendChild(grille);
+    const pied = element2(doc, "div", "wm-bilan__pied");
+    pied.appendChild(element2(doc, "p", "wm-bilan__note", "Rien n'est acquis tant que le sujet n'est pas cl\xF4tur\xE9."));
+    if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
+    cadre2.appendChild(pied);
+    module.appendChild(cadre2);
+    ancre.parentNode?.insertBefore(module, ancre);
+    return true;
+  }
+
+  // src/adaptateurs/navigateur/module-marche.ts
+  var TABLEAU = "[data-wm-marche]";
+  var CORPS = ".postbody .content";
+  function el(doc, nom, classe = "", texte5) {
+    const e = doc.createElement(nom);
+    if (classe !== "") e.className = classe;
+    if (texte5 !== void 0) e.textContent = texte5;
+    return e;
+  }
+  function bouton(doc, mot2, faire, style = "plein") {
+    const b = el(doc, "button", `wm-marche__bouton wm-marche__bouton--${style}`, mot2);
+    b.type = "button";
+    b.addEventListener("click", faire);
+    return b;
+  }
+  function sprite2(d, especeId, creux = false) {
+    const cadre2 = el(d.doc, "span", "wm-marche__cadre" + (creux ? " wm-marche__cadre--creux" : ""));
+    const adresse2 = d.spriteDe(especeId);
+    if (adresse2 !== null) {
+      const img = el(d.doc, "img", "wm-marche__sprite");
+      img.src = adresse2;
+      img.alt = "";
+      img.loading = "lazy";
+      cadre2.append(img);
+    }
+    return cadre2;
+  }
+  var SORTES = {
+    echange: {
+      titre: "\xC9change",
+      signe: "\u21C4",
+      choix: "L'\xE9changer"
+    },
+    vente: {
+      titre: "Vente",
+      signe: "\u20BD",
+      choix: "Le vendre"
+    },
+    don: {
+      titre: "Don",
+      signe: "\u2661",
+      choix: "Le donner"
+    }
+  };
+  var carteDuMessage = (c) => ({
+    especeId: c.especeId,
+    niveau: c.niveau,
+    sexe: c.sexe,
+    surnom: c.surnom
+  });
+  function ecrire(d, geste) {
+    const b = d.brouillon;
+    if (b === null) return;
+    b.ecrire(poserDansLaReponse(b.lire(), texteDuGeste(geste, (id) => d.especes.get(id) ?? null)));
+    const cible = d.doc.querySelector("#quick_reply") ?? d.doc.querySelector("#text_editor_textarea");
+    cible?.scrollIntoView?.({
+      block: "center"
+    });
+    d.doc.querySelector("#text_editor_textarea")?.focus?.();
+  }
+  var ECRIT = "C'est \xE9crit dans ta r\xE9ponse, en bas du sujet. Il ne reste qu'\xE0 l'envoyer.";
+  function choisir(d, mien, surChoix) {
+    const { doc } = d;
+    const bloc2 = el(doc, "div", "wm-marche__choix");
+    const rangs = [
+      ...new Set(mien.pokemon.map((p) => p.rang))
+    ];
+    let rang = rangs[0] ?? "";
+    let filtre = "";
+    let choisi = null;
+    const tete = el(doc, "div", "wm-marche__rangs");
+    const grille = el(doc, "div", "wm-marche__grille");
+    const rien = el(doc, "p", "wm-marche__mot", "Aucun Pok\xE9mon de ce nom.");
+    const cartes = mien.pokemon.map((p) => {
+      const b = el(doc, "button", "wm-marche__carte");
+      b.type = "button";
+      if (p.empeche !== null) {
+        b.setAttribute("aria-disabled", "true");
+      }
+      b.append(sprite2(d, p.especeId), el(doc, "b", "wm-marche__carte-nom", nomDe(p)));
+      b.append(el(doc, "span", "wm-marche__carte-dit", p.empeche === null ? `niv. ${p.niveau}` : pourquoiPas(p.empeche)));
+      b.addEventListener("click", () => {
+        if (p.empeche !== null) return surChoix(null, erreurPour(p));
+        choisi = p.id;
+        montrer();
+        surChoix(p, null);
+      });
+      grille.append(b);
+      return {
+        p,
+        b
+      };
+    });
+    const onglets = rangs.map((r) => {
+      const b = el(doc, "button", "wm-marche__onglet", r);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        rang = r;
+        filtre = "";
+        cherche.value = "";
+        montrer();
+      });
+      if (rangs.length > 1) tete.append(b);
+      return {
+        r,
+        b
+      };
+    });
+    const cherche = el(doc, "input", "wm-marche__champ wm-marche__chercher");
+    cherche.type = "search";
+    cherche.placeholder = "Chercher un Pok\xE9mon";
+    cherche.setAttribute("aria-label", "Chercher un de mes Pok\xE9mon");
+    cherche.addEventListener("input", () => {
+      filtre = cherche.value.trim().toLowerCase();
+      montrer();
+    });
+    if (mien.pokemon.length > 12) tete.append(cherche);
+    function montrer() {
+      let vus = 0;
+      for (const { p, b } of cartes) {
+        const la = filtre === "" ? p.rang === rang : `${nomDe(p)} ${p.espece}`.toLowerCase().includes(filtre);
+        b.hidden = !la;
+        if (la) vus += 1;
+        b.setAttribute("aria-pressed", p.id === choisi ? "true" : "false");
+      }
+      for (const { r, b } of onglets) {
+        b.setAttribute("aria-pressed", filtre === "" && r === rang ? "true" : "false");
+      }
+      rien.hidden = vus > 0;
+    }
+    if (tete.childElementCount > 0) bloc2.append(tete);
+    bloc2.append(grille, rien);
+    montrer();
+    return bloc2;
+  }
+  function faceAFace(d, a) {
+    const { doc } = d;
+    const rangee = el(doc, "div", "wm-marche__face");
+    const gauche = el(doc, "div", "wm-marche__cote");
+    gauche.append(sprite2(d, a.carte.especeId));
+    const dit = el(doc, "div", "wm-marche__dit");
+    dit.append(el(doc, "p", "wm-marche__nom", nomDe(a.carte)), el(doc, "p", "wm-marche__faits", faitsDe(a.carte)));
+    const par = el(doc, "p", "wm-marche__faits", "par ");
+    if (a.forumUserId === d.moi) par.append(el(doc, "b", "wm-marche__qui", "toi"));
+    else {
+      const lien = el(doc, "a", "wm-marche__qui", a.pseudo);
+      lien.href = `/u${a.forumUserId}`;
+      par.append(lien);
+    }
+    dit.append(par);
+    gauche.append(dit);
+    const sorte = el(doc, "p", `wm-marche__sorte wm-marche__sorte--${a.sorte}`);
+    const signe = el(doc, "span", "wm-marche__signe", SORTES[a.sorte].signe);
+    signe.setAttribute("aria-hidden", "true");
+    sorte.append(signe, SORTES[a.sorte].titre);
+    const droite = el(doc, "div", "wm-marche__cote");
+    if (a.voeuEspeceId !== null) droite.append(sprite2(d, a.voeuEspeceId, true));
+    const { quoi, detail } = contreQuoi(a);
+    const veut = el(doc, "div", "wm-marche__dit");
+    veut.append(el(doc, "p", "wm-marche__nom", quoi));
+    const sous = a.sorte === "vente" && d.mien !== null ? `tu as ${pokedollars(d.mien.pokedollars)}` : detail;
+    if (sous !== "") veut.append(el(doc, "p", "wm-marche__faits", sous));
+    droite.append(veut);
+    rangee.append(gauche, sorte, droite);
+    return rangee;
+  }
+  function ligneDAnnonce(d, a) {
+    const { doc } = d;
+    const li = el(doc, "li", "wm-marche__ligne");
+    li.dataset.wmAnnonce = a.id;
+    const face = faceAFace(d, a);
+    li.append(face);
+    if (a.mot !== "") li.append(el(doc, "p", "wm-marche__citation", a.mot));
+    if (d.brouillon === null || d.moi === null) return li;
+    const action = el(doc, "div", "wm-marche__action");
+    face.append(action);
+    const ecrit = el(doc, "p", "wm-marche__avis", "");
+    ecrit.setAttribute("role", "status");
+    ecrit.hidden = true;
+    li.append(ecrit);
+    const poser = (g2) => {
+      ecrire(d, g2);
+      ecrit.textContent = ECRIT;
+      ecrit.hidden = false;
+    };
+    if (a.forumUserId === d.moi) {
+      if (a.propositions > 0) {
+        const n = a.propositions;
+        action.append(el(doc, "p", "wm-marche__faits", `${n} proposition${n > 1 ? "s" : ""} plus bas`));
+      }
+      action.append(bouton(doc, "Retirer", () => poser({
+        quoi: "retire",
+        annonceId: a.id,
+        carte: carteDuMessage(a.carte)
+      }), "creux"));
+      return li;
+    }
+    if (a.sorte !== "echange") {
+      const manque = a.sorte === "vente" && d.mien !== null ? a.prix - d.mien.pokedollars : 0;
+      const b = bouton(doc, manque > 0 ? `Il te manque ${pokedollars(manque)}` : a.sorte === "vente" ? "Acheter" : "Le demander", () => poser({
+        quoi: "prend",
+        annonceId: a.id,
+        carte: carteDuMessage(a.carte),
+        prix: a.prix,
+        pseudo: a.pseudo
+      }));
+      b.disabled = manque > 0;
+      action.append(b);
+      return li;
+    }
+    let tiroir = null;
+    const ouvrir = bouton(doc, "Proposer un \xE9change", () => {
+      if (tiroir !== null) {
+        tiroir.remove();
+        tiroir = null;
+      } else {
+        tiroir = tiroirDEchange(d, a, poser);
+        li.insertBefore(tiroir, ecrit);
+      }
+      ouvrir.textContent = tiroir === null ? "Proposer un \xE9change" : "Fermer";
+      ouvrir.classList.toggle("wm-marche__bouton--plein", tiroir === null);
+      ouvrir.classList.toggle("wm-marche__bouton--creux", tiroir !== null);
+      ouvrir.setAttribute("aria-expanded", tiroir === null ? "false" : "true");
+    });
+    ouvrir.setAttribute("aria-expanded", "false");
+    action.append(ouvrir);
+    return li;
+  }
+  function tiroirDEchange(d, a, poser) {
+    const { doc, mien } = d;
+    const bloc2 = el(doc, "div", "wm-marche__tiroir");
+    if (mien === null) {
+      bloc2.append(sansCarnet(doc));
+      return bloc2;
+    }
+    bloc2.append(el(doc, "p", "wm-marche__question", "Lequel tu donnes ?"));
+    let choisi = null;
+    const pied = el(doc, "div", "wm-marche__pied");
+    const avis = el(doc, "p", "wm-marche__avis", "");
+    avis.setAttribute("role", "status");
+    const ok = bouton(doc, "\xC9crire ma proposition", () => {
+      if (choisi === null) return;
+      poser({
+        quoi: "propose",
+        annonceId: a.id,
+        pokemonId: choisi.id,
+        carte: carteDuMessage(choisi),
+        contre: carteDuMessage(a.carte),
+        pseudo: a.pseudo
+      });
+    });
+    ok.disabled = true;
+    bloc2.append(choisir(d, mien, (p, erreur) => {
+      if (p !== null) choisi = p;
+      ok.disabled = choisi === null;
+      avis.textContent = erreur ?? (choisi === null ? "" : avisSur(a, choisi));
+      avis.dataset.wmTon = erreur !== null ? "non" : choisi !== null && correspond(a, choisi) === true ? "oui" : "";
+    }));
+    pied.append(avis, ok);
+    bloc2.append(pied);
+    return bloc2;
+  }
+  function sansCarnet(doc) {
+    return el(doc, "p", "wm-marche__mot", "Connecte ton carnet de bord sur ce navigateur pour voir tes Pok\xE9mon ici.");
+  }
+  function formulaire(d, mien, fermer) {
+    const { doc } = d;
+    const f = el(doc, "div", "wm-marche__formulaire");
+    let choisi = null;
+    let sorte = "echange";
+    let veut = "espece";
+    const avis = el(doc, "p", "wm-marche__avis", "");
+    avis.setAttribute("role", "status");
+    const dire = (quoi, ton) => {
+      avis.textContent = quoi;
+      avis.dataset.wmTon = ton;
+    };
+    const question = (mot3) => el(doc, "p", "wm-marche__question", mot3);
+    const groupe = (options, lire4, poser) => {
+      const g2 = el(doc, "div", "wm-marche__options");
+      const bs = options.map(([v, mot3]) => {
+        const b = el(doc, "button", "wm-marche__onglet", mot3);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          poser(v);
+          for (const x of bs) x.b.setAttribute("aria-pressed", x.v === lire4() ? "true" : "false");
+          rafraichir();
+        });
+        b.setAttribute("aria-pressed", v === lire4() ? "true" : "false");
+        g2.append(b);
+        return {
+          v,
+          b
+        };
+      });
+      return g2;
+    };
+    const champ2 = (mot3, entree) => {
+      const l = el(doc, "label", "wm-marche__etiquette", mot3);
+      entree.classList.add("wm-marche__champ");
+      entree.addEventListener("input", () => rafraichir());
+      l.append(entree);
+      return l;
+    };
+    const nombre2 = (max, valeur = "") => {
+      const i = el(doc, "input");
+      i.type = "number";
+      i.min = "1";
+      i.max = String(max);
+      i.value = valeur;
+      return i;
+    };
+    const espece = el(doc, "input");
+    espece.type = "text";
+    espece.setAttribute("list", "wm-marche-especes");
+    espece.autocomplete = "off";
+    const especes = el(doc, "datalist");
+    especes.id = "wm-marche-especes";
+    for (const nom of d.especes.values()) {
+      const o = el(doc, "option");
+      o.value = nom;
+      especes.append(o);
+    }
+    const niveau = nombre2(100, "1");
+    const type = el(doc, "select");
+    for (const [v, nom] of LES_TYPES) {
+      const o = el(doc, "option", "", nom);
+      o.value = v;
+      type.append(o);
+    }
+    const prix = nombre2(PRIX_MAX);
+    const mot2 = el(doc, "textarea");
+    mot2.rows = 2;
+    mot2.maxLength = MOT_MAX;
+    const blocEspece = el(doc, "div", "wm-marche__champs");
+    blocEspece.append(champ2("Quel Pok\xE9mon", espece), champ2("Niveau minimum", niveau), especes);
+    const blocType = el(doc, "div", "wm-marche__champs");
+    blocType.append(champ2("Quel type", type));
+    const blocVoeu = el(doc, "div", "wm-marche__groupe");
+    blocVoeu.append(question("En \xE9change de"), groupe([
+      [
+        "espece",
+        "Un Pok\xE9mon pr\xE9cis"
+      ],
+      [
+        "type",
+        "Un type"
+      ],
+      [
+        "tout",
+        "Je regarde tout"
+      ]
+    ], () => veut, (v) => veut = v), blocEspece, blocType);
+    const blocPrix = el(doc, "div", "wm-marche__champs");
+    blocPrix.append(champ2("\xC0 quel prix, en \u20BD", prix));
+    const apercu = el(doc, "div", "wm-marche__apercu");
+    const ok = bouton(doc, "\xC9crire mon annonce", () => {
+      const g2 = geste();
+      if (typeof g2 === "string") return dire(g2, "non");
+      ecrire(d, g2);
+      dire(ECRIT, "oui");
+    });
+    function geste() {
+      if (choisi === null) return "Choisis d'abord un Pok\xE9mon.";
+      const combien = Number(prix.value);
+      if (sorte === "vente" && !(Number.isInteger(combien) && combien >= 1)) {
+        return "\xC9cris un prix.";
+      }
+      if (sorte === "vente" && combien > PRIX_MAX) {
+        return `Le prix ne peut pas d\xE9passer ${pokedollars(PRIX_MAX)}.`;
+      }
+      let voeu = {
+        quoi: "tout"
+      };
+      if (sorte === "echange" && veut === "type") voeu = {
+        quoi: "type",
+        type: type.value
+      };
+      if (sorte === "echange" && veut === "espece") {
+        const especeId = especeDite(espece.value, d.especes);
+        if (especeId === null) {
+          return espece.value.trim() === "" ? "\xC9cris le Pok\xE9mon que tu cherches, ou choisis \xAB Je regarde tout \xBB." : `\xAB ${espece.value.trim()} \xBB n'est pas un Pok\xE9mon que je connais. Prends-le dans la liste.`;
+        }
+        const n = Math.round(Number(niveau.value));
+        voeu = {
+          quoi: "espece",
+          especeId,
+          niveau: Math.min(100, Math.max(1, n || 1))
+        };
+      }
+      return {
+        quoi: "annonce",
+        sorte,
+        pokemonId: choisi.id,
+        carte: carteDuMessage(choisi),
+        voeu,
+        prix: sorte === "vente" ? combien : 0,
+        mot: mot2.value.replace(/\s+/g, " ").trim()
+      };
+    }
+    function rafraichir() {
+      blocVoeu.hidden = sorte !== "echange";
+      blocEspece.hidden = veut !== "espece";
+      blocType.hidden = veut !== "type";
+      blocPrix.hidden = sorte !== "vente";
+      dire("", "");
+      apercu.replaceChildren();
+      if (choisi === null) return;
+      const vu = especeDite(espece.value, d.especes);
+      apercu.append(el(doc, "p", "wm-marche__question", "Ce que verront les autres"));
+      const boite = el(doc, "div", "wm-marche__ligne");
+      boite.append(faceAFace({
+        ...d,
+        mien: null
+      }, {
+        id: "",
+        messageId: 0,
+        sorte,
+        pseudo: "",
+        forumUserId: d.moi ?? 0,
+        carte: choisi,
+        voeuEspeceId: sorte === "echange" && veut === "espece" ? vu : null,
+        voeuEspece: sorte === "echange" && veut === "espece" ? vu === null ? "\u2026" : d.especes.get(vu) ?? "\u2026" : null,
+        voeuNiveau: Number(niveau.value) || 1,
+        voeuType: sorte === "echange" && veut === "type" ? type.value : null,
+        prix: Number(prix.value) || 0,
+        mot: "",
+        jusquAu: "",
+        propositions: 0
+      }));
+      const dit = mot2.value.trim();
+      if (dit !== "") boite.append(el(doc, "p", "wm-marche__citation", dit));
+      apercu.append(boite);
+    }
+    const pied = el(doc, "div", "wm-marche__pied");
+    pied.append(avis, bouton(doc, "Annuler", fermer, "creux"), ok);
+    f.append(question("Lequel ?"), choisir(d, mien, (p, erreur) => {
+      if (p !== null) choisi = p;
+      rafraichir();
+      if (erreur !== null) dire(erreur, "non");
+    }), question("Je veux"), groupe([
+      "echange",
+      "vente",
+      "don"
+    ].map((s) => [
+      s,
+      SORTES[s].choix
+    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ2("Un mot, si tu veux", mot2), apercu, pied, el(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
+    rafraichir();
+    return f;
+  }
+  function poserLeTableauDuMarche(d) {
+    const { doc } = d;
+    const cible = doc.querySelector(TABLEAU);
+    if (cible === null) return false;
+    cible.replaceChildren();
+    cible.classList.add("wm-marche");
+    const { annonces } = d.etat;
+    let filtre = "tout";
+    const garde2 = {
+      tout: () => true,
+      echange: (a) => a.sorte === "echange",
+      vente: (a) => a.sorte === "vente",
+      don: (a) => a.sorte === "don",
+      mien: (a) => a.forumUserId === d.moi
+    };
+    const mots = [
+      [
+        "tout",
+        "Tout"
+      ],
+      [
+        "echange",
+        "\xC9changes"
+      ],
+      [
+        "vente",
+        "Ventes"
+      ],
+      [
+        "don",
+        "Dons"
+      ],
+      ...d.moi === null ? [] : [
+        [
+          "mien",
+          "Les miennes"
+        ]
+      ]
+    ];
+    const tete = el(doc, "div", "wm-marche__tete");
+    const filtres = el(doc, "div", "wm-marche__options");
+    const boutons = mots.map(([f, mot2]) => {
+      const b = el(doc, "button", "wm-marche__onglet", mot2);
+      b.type = "button";
+      b.append(el(doc, "span", "wm-marche__compte", String(annonces.filter(garde2[f]).length)));
+      b.addEventListener("click", () => {
+        filtre = f;
+        montrer();
+      });
+      filtres.append(b);
+      return {
+        f,
+        b
+      };
+    });
+    if (annonces.length > 0) tete.append(filtres);
+    const place = el(doc, "div");
+    if (d.brouillon !== null && d.moi !== null) {
+      let ouvert = false;
+      const proposer = bouton(doc, "Proposer un de mes Pok\xE9mon", () => basculer());
+      const basculer = () => {
+        ouvert = !ouvert;
+        place.replaceChildren(...ouvert ? [
+          d.mien === null ? sansCarnet(doc) : formulaire(d, d.mien, basculer)
+        ] : []);
+        proposer.setAttribute("aria-expanded", ouvert ? "true" : "false");
+        proposer.hidden = ouvert && d.mien !== null;
+      };
+      proposer.setAttribute("aria-expanded", "false");
+      tete.append(proposer);
+    }
+    const ul = el(doc, "ul", "wm-marche__liste");
+    const lignes = annonces.map((a) => {
+      const li = ligneDAnnonce(d, a);
+      ul.append(li);
+      return {
+        a,
+        li
+      };
+    });
+    const vide = el(doc, "p", "wm-marche__mot", "");
+    function montrer() {
+      let vus = 0;
+      for (const { a, li } of lignes) {
+        li.hidden = !garde2[filtre](a);
+        if (!li.hidden) vus += 1;
+      }
+      for (const { f, b } of boutons) {
+        b.setAttribute("aria-pressed", f === filtre ? "true" : "false");
+      }
+      vide.hidden = vus > 0;
+      vide.textContent = annonces.length === 0 ? "Personne ne propose de Pok\xE9mon pour l'instant." : filtre === "mien" ? "Tu n'as aucune annonce en cours." : "Rien de ce c\xF4t\xE9 pour l'instant.";
+    }
+    cible.append(tete, place, ul, vide);
+    montrer();
+    return true;
+  }
+  function messagesDuMarche(doc) {
+    return [
+      ...doc.querySelectorAll(CORPS)
+    ].flatMap((corps) => {
+      const marqueur = [
+        ...corps.querySelectorAll(".wm-marqueur")
+      ].find((m) => (m.textContent ?? "").includes("[[WM-MARCHE:") && m.closest("blockquote") === null);
+      const id = /^p(\d+)$/.exec(corps.closest(".post")?.id ?? "");
+      if (marqueur === void 0 || id === null) return [];
+      const geste = lireLeGeste(marqueur.textContent ?? "");
+      return geste === null || geste === "illisible" ? [] : [
+        {
+          corps,
+          id: Number(id[1]),
+          geste
+        }
+      ];
+    });
+  }
+  function dessinerLesTrocs(d) {
+    const { doc } = d;
+    const nom = (c) => c.surnom ?? d.especes.get(c.especeId) ?? "Pok\xE9mon";
+    const cote = (titre, c, sous) => {
+      const bloc2 = el(doc, "div", "wm-marche__cote");
+      const dit = el(doc, "div", "wm-marche__dit");
+      dit.append(el(doc, "p", "wm-marche__titre", titre), el(doc, "p", "wm-marche__nom", nom(c)), el(doc, "p", "wm-marche__faits", sous ?? faitsDe({
+        ...c,
+        espece: d.especes.get(c.especeId) ?? "Pok\xE9mon",
+        types: [],
+        chromatique: false
+      })));
+      bloc2.append(sprite2(d, c.especeId), dit);
+      return bloc2;
+    };
+    const mots = (titre, quoi, sous = "") => {
+      const bloc2 = el(doc, "div", "wm-marche__cote");
+      const dit = el(doc, "div", "wm-marche__dit");
+      dit.append(el(doc, "p", "wm-marche__titre", titre), el(doc, "p", "wm-marche__nom", quoi));
+      if (sous !== "") dit.append(el(doc, "p", "wm-marche__faits", sous));
+      bloc2.append(dit);
+      return bloc2;
+    };
+    let posees = 0;
+    for (const { corps, id, geste: g2 } of messagesDuMarche(doc)) {
+      if (corps.querySelector(".wm-troc") !== null) continue;
+      const carte = el(doc, "div", "wm-troc");
+      const face = el(doc, "div", "wm-troc__face");
+      switch (g2.quoi) {
+        case "annonce": {
+          const titre = {
+            echange: "\xC0 \xE9changer",
+            vente: "\xC0 vendre",
+            don: "\xC0 donner"
+          }[g2.sorte];
+          face.append(cote(titre, g2.carte));
+          const v = g2.voeu;
+          if (g2.sorte === "vente") face.append(mots("Pour", pokedollars(g2.prix)));
+          else if (g2.sorte === "don") {
+            face.append(mots("Contre", "Rien", "au premier qui le demande"));
+          } else if (v.quoi === "espece") {
+            face.append(cote("Contre", {
+              especeId: v.especeId,
+              niveau: v.niveau,
+              sexe: "inconnu",
+              surnom: null
+            }, v.niveau > 1 ? `\xE0 partir du niveau ${v.niveau}` : "peu importe le niveau"));
+          } else {
+            face.append(v.quoi === "type" ? mots("Contre", `Un type ${nomDuType(v.type)}`) : mots("Contre", "Ouvert \xE0 tout"));
+          }
+          break;
+        }
+        case "propose":
+          face.append(cote("Je donne", g2.carte), cote("Je voudrais", g2.contre));
+          break;
+        case "prend":
+          face.append(cote(g2.prix > 0 ? "J'ach\xE8te" : "Je demande", g2.carte), mots(g2.prix > 0 ? "Pour" : "Offert par", g2.prix > 0 ? pokedollars(g2.prix) : g2.pseudo));
+          break;
+        case "repond":
+          face.append(cote(g2.reponse === "accepte" ? "J'accepte" : "Non merci", g2.carte), cote(g2.reponse === "accepte" ? "Je donne" : "Je garde", g2.contre));
+          break;
+        case "retire":
+          face.append(cote("Je retire", g2.carte));
+      }
+      carte.append(face);
+      if (g2.quoi === "annonce" && g2.mot !== "") {
+        carte.append(el(doc, "p", "wm-marche__citation", g2.mot));
+      }
+      const vu = d.etat.messages.get(id) ?? null;
+      const pied = el(doc, "div", "wm-marche__pied");
+      const dit = el(doc, "p", "wm-marche__avis", etatDit(g2, vu?.etat ?? null));
+      pied.append(dit);
+      if (g2.quoi === "propose" && vu?.etat === "attend" && vu.reponseDe !== null && vu.reponseDe === d.moi && d.brouillon !== null) {
+        const auteur = lecteurDePseudos(doc)(id) ?? "";
+        const repondre = (reponse) => () => {
+          ecrire(d, {
+            quoi: "repond",
+            reponse,
+            propositionId: id,
+            carte: g2.carte,
+            contre: g2.contre,
+            pseudo: auteur
+          });
+          dit.textContent = ECRIT;
+        };
+        dit.textContent = "C'est \xE0 toi de r\xE9pondre.";
+        pied.append(bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
+      }
+      carte.append(pied);
+      corps.append(carte);
+      if (vu !== null && vu.etat !== INCONNU) {
+        corps.closest(".post")?.querySelector(".wm-attente")?.remove();
+      }
+      posees += 1;
+    }
+    return posees;
+  }
+
   // src/navigateur/oeufs.ts
   var AUCUN_OEUF = {
     oeufs: [],
     peutEclore: false,
     joursAvantLaProchaine: 0
   };
-  var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function entierOuRien(v) {
     return typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
   }
   function lireMesOeufs(brut) {
     if (typeof brut !== "object" || brut === null) return AUCUN_OEUF;
     const o = brut;
-    const liste = Array.isArray(o.oeufs) ? o.oeufs : [];
+    const liste2 = Array.isArray(o.oeufs) ? o.oeufs : [];
     const oeufs = [];
-    for (const e of liste) {
+    for (const e of liste2) {
       if (typeof e !== "object" || e === null) continue;
       const r = e;
-      if (typeof r.id !== "string" || !UUID.test(r.id)) continue;
+      if (typeof r.id !== "string" || !UUID2.test(r.id)) continue;
       if (r.origine !== "sauvage" && r.origine !== "elevage" && r.origine !== "mystere") continue;
       oeufs.push({
         id: r.id.toLowerCase(),
@@ -83,21 +2696,21 @@
   var VIDE = {
     sections: []
   };
-  function texte(v) {
+  function texte3(v) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
   }
   function adresse(v) {
-    const a = texte(v);
+    const a = texte3(v);
     return /^\/(?!\/)[^\s]*$/.test(a) ? a : null;
   }
   function entreeDepuis(brute) {
     if (typeof brute !== "object" || brute === null) return null;
     const r = brute;
-    const titre = texte(r.titre);
-    const slug2 = texte(r.slug);
+    const titre = texte3(r.titre);
+    const slug2 = texte3(r.slug);
     if (titre === "" || slug2 === "") return null;
     return {
-      numero: texte(r.numero),
+      numero: texte3(r.numero),
       slug: slug2,
       titre,
       adresse: adresse(r.adresse)
@@ -114,7 +2727,7 @@
       if (!Array.isArray(s.entrees)) continue;
       const entrees = s.entrees.map(entreeDepuis).filter((e) => e !== null);
       if (entrees.length > 0) sections.push({
-        titre: texte(s.titre),
+        titre: texte3(s.titre),
         entrees
       });
     }
@@ -156,14 +2769,14 @@
   }
 
   // src/adaptateurs/navigateur/module-annexes.ts
-  function element(doc, balise2, classe, texte4) {
+  function element3(doc, balise2, classe, texte5) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
+    if (texte5 !== void 0) e.textContent = texte5;
     return e;
   }
   function entreeEnDOM(doc, e) {
-    const li = element(doc, "li", "wm-annexe__entree");
+    const li = element3(doc, "li", "wm-annexe__entree");
     if (e.active) li.classList.add("wm-annexe__entree--active");
     if (e.aVenir) li.classList.add("wm-annexe__entree--a-venir");
     const cliquable = !e.aVenir && !e.active;
@@ -176,13 +2789,13 @@
     return li;
   }
   function sectionEnDOM(doc, s, premiere) {
-    const bloc2 = element(doc, "div", "wm-annexe__section");
+    const bloc2 = element3(doc, "div", "wm-annexe__section");
     if (s.titre !== "" && !premiere) {
-      bloc2.appendChild(element(doc, "p", "wm-annexe__intertitre", s.titre));
+      bloc2.appendChild(element3(doc, "p", "wm-annexe__intertitre", s.titre));
     }
-    const liste = element(doc, "ul", "wm-annexe__liste");
-    for (const e of s.entrees) liste.appendChild(entreeEnDOM(doc, e));
-    bloc2.appendChild(liste);
+    const liste2 = element3(doc, "ul", "wm-annexe__liste");
+    for (const e of s.entrees) liste2.appendChild(entreeEnDOM(doc, e));
+    bloc2.appendChild(liste2);
     return bloc2;
   }
   function poserLeSommaire({ doc, donnees }) {
@@ -191,11 +2804,11 @@
     const sections = sommaireAffiche(sommaireDepuis(donnees), slugDepuisAdresse(doc.location?.pathname ?? ""), pageDeLAdresse(doc.location?.pathname ?? ""));
     if (sections.length === 0) return false;
     trou.textContent = "";
-    const entete = element(doc, "div", "wm-annexe__entete");
-    const logo = element(doc, "div", "wm-annexe__logo");
+    const entete = element3(doc, "div", "wm-annexe__entete");
+    const logo = element3(doc, "div", "wm-annexe__logo");
     logo.setAttribute("aria-hidden", "true");
     entete.appendChild(logo);
-    entete.appendChild(element(doc, "p", "wm-annexe__enseigne", "Les annexes"));
+    entete.appendChild(element3(doc, "p", "wm-annexe__enseigne", "Les annexes"));
     trou.appendChild(entete);
     sections.forEach((s, i) => trou.appendChild(sectionEnDOM(doc, s, i === 0)));
     amenerLActive(trou);
@@ -205,28 +2818,28 @@
     if (sommaire.scrollHeight <= sommaire.clientHeight) return;
     const active = sommaire.querySelector('[aria-current="page"]');
     if (active === null) return;
-    const liste = sommaire.getBoundingClientRect();
+    const liste2 = sommaire.getBoundingClientRect();
     const cible = active.getBoundingClientRect();
-    if (cible.top >= liste.top && cible.bottom <= liste.bottom) return;
-    sommaire.scrollTop += cible.top - liste.top - (sommaire.clientHeight - cible.height) / 2;
+    if (cible.top >= liste2.top && cible.bottom <= liste2.bottom) return;
+    sommaire.scrollTop += cible.top - liste2.top - (sommaire.clientHeight - cible.height) / 2;
   }
   function poserLaSuivante({ doc, donnees }) {
-    const bouton2 = doc.querySelector("a.wm-suivante__bouton");
-    if (bouton2 === null) return false;
+    const bouton3 = doc.querySelector("a.wm-suivante__bouton");
+    if (bouton3 === null) return false;
     const sections = sommaireAffiche(sommaireDepuis(donnees), slugDepuisAdresse(doc.location?.pathname ?? ""), pageDeLAdresse(doc.location?.pathname ?? ""));
     const toutes = sections.flatMap((s) => s.entrees);
     const ici = toutes.findIndex((e) => e.active);
     if (ici === -1) return false;
     const suite = toutes.slice(ici + 1).concat(toutes.slice(0, ici)).find((e) => e.adresse !== null && !e.aVenir);
     if (suite === void 0 || suite.adresse === null) {
-      bouton2.remove();
+      bouton3.remove();
       return false;
     }
-    bouton2.setAttribute("href", suite.adresse);
-    const etiquette = bouton2.querySelector(".wm-suivante__etiquette");
-    bouton2.textContent = "";
-    if (etiquette !== null) bouton2.appendChild(etiquette);
-    bouton2.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
+    bouton3.setAttribute("href", suite.adresse);
+    const etiquette = bouton3.querySelector(".wm-suivante__etiquette");
+    bouton3.textContent = "";
+    if (etiquette !== null) bouton3.appendChild(etiquette);
+    bouton3.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
     return true;
   }
 
@@ -238,16 +2851,16 @@
   ];
   var MARQUEUR_DE_DEPOT = /\[\[WM-PENSION:([^\]]+)\]\]/;
   var MARQUEUR_DE_REPRISE = /\[\[WM-REPRISE:([^\]]+)\]\]/;
-  var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var UUID3 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DEPOTS_PAR_MESSAGE_MAX = 2;
-  function lireLaReprise(texte4) {
-    return lireAvec(MARQUEUR_DE_REPRISE, texte4);
+  function lireLaReprise(texte5) {
+    return lireAvec(MARQUEUR_DE_REPRISE, texte5);
   }
-  function lireLesDepots(texte4) {
-    return lireAvec(MARQUEUR_DE_DEPOT, texte4);
+  function lireLesDepots(texte5) {
+    return lireAvec(MARQUEUR_DE_DEPOT, texte5);
   }
-  function lireAvec(marqueur, texte4) {
-    const m = marqueur.exec(texte4);
+  function lireAvec(marqueur, texte5) {
+    const m = marqueur.exec(texte5);
     if (m === null) return null;
     const depots = [];
     const ecartees = [];
@@ -264,7 +2877,7 @@
         ecartees.push(`d\xE9p\xF4t ${i + 1} : au-del\xE0 des ${DEPOTS_PAR_MESSAGE_MAX} d'un message`);
         continue;
       }
-      if (!UUID2.test(id)) {
+      if (!UUID3.test(id)) {
         ecartees.push(`d\xE9p\xF4t ${i + 1} : \xAB ${brut} \xBB n'est pas un identifiant`);
         continue;
       }
@@ -302,12 +2915,12 @@
   }
 
   // src/adaptateurs/navigateur/module-depot.ts
-  var CORPS = ".postbody .content";
+  var CORPS2 = ".postbody .content";
   var LIGNE = /^\s*—\s*(.+?)\s*$/;
-  function el(doc, nom, classe, texte4) {
+  function el2(doc, nom, classe, texte5) {
     const e = doc.createElement(nom);
     e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
+    if (texte5 !== void 0) e.textContent = texte5;
     return e;
   }
   function nomEtEspece(d, nomDEspece) {
@@ -323,7 +2936,7 @@
     };
   }
   function ligneDuDepot(doc, d, { nomDEspece, spriteDe: spriteDe2 }) {
-    const li = el(doc, "li", "wm-depot__un");
+    const li = el2(doc, "li", "wm-depot__un");
     const adresse2 = d.especeId === null ? null : spriteDe2(d.especeId);
     const { nom, espece } = nomEtEspece(d, nomDEspece);
     if (adresse2 !== null) {
@@ -336,19 +2949,19 @@
       img.height = 36;
       li.append(img);
     }
-    li.append(el(doc, "b", "wm-depot__nom", nom));
+    li.append(el2(doc, "b", "wm-depot__nom", nom));
     if (d.niveau !== null) {
-      li.append(el(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
+      li.append(el2(doc, "span", "wm-depot__pastille", `Niv. ${d.niveau}`));
     }
     if (d.sexe === "m" || d.sexe === "f") {
-      const s = el(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
+      const s = el2(doc, "span", "wm-labo__sexe", d.sexe === "f" ? "\u2640" : "\u2642");
       s.setAttribute("data-wm-sexe", d.sexe);
       s.setAttribute("role", "img");
       s.setAttribute("aria-label", d.sexe === "f" ? "Femelle" : "M\xE2le");
       li.append(s);
     }
     if (espece !== null) {
-      li.append(el(doc, "span", "wm-depot__apres", espece));
+      li.append(el2(doc, "span", "wm-depot__apres", espece));
     }
     return li;
   }
@@ -397,7 +3010,7 @@
   }
   function dessiner({ doc, nomDEspece, spriteDe: spriteDe2 }, quoi) {
     let posees = 0;
-    for (const corps of doc.querySelectorAll(CORPS)) {
+    for (const corps of doc.querySelectorAll(CORPS2)) {
       const marqueurs = [
         ...corps.querySelectorAll(".wm-marqueur")
       ];
@@ -406,16 +3019,16 @@
       if (corps.querySelector(".wm-depot") !== null) continue;
       const lu3 = quoi.lire(marqueurs.map((m) => m.textContent ?? "").join("\n"));
       if (lu3 === null || lu3.depots.length === 0) continue;
-      const encart = el(doc, "div", "wm-depot");
-      encart.append(el(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
-      const liste = el(doc, "ul", "wm-depot__liste");
+      const encart = el2(doc, "div", "wm-depot");
+      encart.append(el2(doc, "p", "wm-depot__surtitre", quoi.titre(lu3.depots.length)));
+      const liste2 = el2(doc, "ul", "wm-depot__liste");
       for (const d of lu3.depots) {
-        liste.append(ligneDuDepot(doc, d, {
+        liste2.append(ligneDuDepot(doc, d, {
           nomDEspece,
           spriteDe: spriteDe2
         }));
       }
-      encart.append(liste);
+      encart.append(liste2);
       porteur.after(encart);
       if (lu3.depots.every((d) => d.niveau !== null)) {
         for (const l of legendes(corps)) l.hide();
@@ -441,17 +3054,95 @@
     }
   }
 
+  // src/adaptateurs/navigateur/editeur.ts
+  var CHAMP = "#text_editor_textarea";
+  var GLOBALES = [
+    "jQuery",
+    "$"
+  ];
+  function jQueryDe(globales) {
+    for (const nom of GLOBALES) {
+      const candidat = globales[nom];
+      if (typeof candidat === "function") return candidat;
+    }
+    return null;
+  }
+  function instance(champ2) {
+    const jq = jQueryDe(globalThis);
+    if (jq === null) return null;
+    try {
+      const sur2 = jq(champ2);
+      if (typeof sur2?.sceditor !== "function") return null;
+      const trouvee = sur2.sceditor("instance");
+      return trouvee && typeof trouvee.val === "function" ? trouvee : null;
+    } catch {
+      return null;
+    }
+  }
+  var BrouillonForumactif = class _BrouillonForumactif {
+    #champ;
+    constructor(champ2) {
+      this.#champ = champ2;
+    }
+    /** Rend null s'il n'y a pas de formulaire de réponse sur cette page —
+     *  ce qui est le cas de la plupart des pages du forum. */
+    static surLaPage(doc) {
+      const champ2 = doc.querySelector(CHAMP);
+      return champ2 ? new _BrouillonForumactif(champ2) : null;
+    }
+    lire() {
+      return instance(this.#champ)?.val() ?? this.#champ.value;
+    }
+    ecrire(texte5) {
+      const edit = instance(this.#champ);
+      if (edit) {
+        edit.val(texte5);
+        edit.updateOriginal?.();
+      } else {
+        this.#champ.value = texte5;
+      }
+      this.#prevenir();
+    }
+    /** Un `input` à la main, **dans les deux chemins**.
+     *
+     *  Deux publics l'écoutent, et aucun des deux ne voit une écriture
+     *  faite en JavaScript : le compteur de mots du forum — un compteur
+     *  figé donne l'impression que rien n'a été écrit — et nos propres
+     *  boutons, depuis que DEUX endroits posent `[cloture]` (la barre sous
+     *  l'éditeur et le module au-dessus du premier message). Sans cet
+     *  événement, cliquer dans l'un laisse l'autre afficher le contraire.
+     *
+     *  Il n'était émis que dans le repli, et ça suffisait tant qu'un seul
+     *  bouton écrivait. */
+    #prevenir() {
+      this.#champ.dispatchEvent(new Event("input", {
+        bubbles: true
+      }));
+    }
+    surChangement(quoi) {
+      const zone = this.#champ.closest("form") ?? this.#champ;
+      for (const quand of [
+        "input",
+        "keyup"
+      ]) {
+        zone.addEventListener(quand, quoi, {
+          passive: true
+        });
+      }
+    }
+  };
+
   // src/adaptateurs/navigateur/marqueurs.ts
-  var MARQUEUR = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
-  var CORPS2 = ".postbody .content";
-  function masquerDansUnNoeud(texte4, doc) {
-    const contenu = texte4.data;
-    MARQUEUR.lastIndex = 0;
-    if (!MARQUEUR.test(contenu)) return;
-    MARQUEUR.lastIndex = 0;
+  var MARQUEUR2 = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  var CORPS3 = ".postbody .content";
+  function masquerDansUnNoeud(texte5, doc) {
+    const contenu = texte5.data;
+    MARQUEUR2.lastIndex = 0;
+    if (!MARQUEUR2.test(contenu)) return;
+    MARQUEUR2.lastIndex = 0;
     const morceaux = doc.createDocumentFragment();
     let curseur = 0;
-    for (const trouve of contenu.matchAll(MARQUEUR)) {
+    for (const trouve of contenu.matchAll(MARQUEUR2)) {
       const debut = trouve.index ?? 0;
       if (debut > curseur) {
         morceaux.appendChild(doc.createTextNode(contenu.slice(curseur, debut)));
@@ -466,19 +3157,19 @@
     if (curseur < contenu.length) {
       morceaux.appendChild(doc.createTextNode(contenu.slice(curseur)));
     }
-    texte4.replaceWith(morceaux);
+    texte5.replaceWith(morceaux);
   }
   function masquerLesMarqueurs(doc) {
     let masques = 0;
-    for (const corps of doc.querySelectorAll(CORPS2)) {
+    for (const corps of doc.querySelectorAll(CORPS3)) {
       const parcours = doc.createTreeWalker(corps, NodeFilter.SHOW_TEXT);
       const textes = [];
       while (parcours.nextNode()) textes.push(parcours.currentNode);
-      for (const texte4 of textes) {
-        MARQUEUR.lastIndex = 0;
-        const combien = (texte4.data.match(MARQUEUR) ?? []).length;
+      for (const texte5 of textes) {
+        MARQUEUR2.lastIndex = 0;
+        const combien = (texte5.data.match(MARQUEUR2) ?? []).length;
         if (combien === 0) continue;
-        masquerDansUnNoeud(texte4, doc);
+        masquerDansUnNoeud(texte5, doc);
         masques += combien;
       }
     }
@@ -565,23 +3256,23 @@
       appliquer(doc, t);
       return t;
     };
-    const bouton2 = doc.createElement("button");
-    bouton2.type = "button";
-    bouton2.className = `wm-retour__lien ${CLASSE_BOUTON}`;
+    const bouton3 = doc.createElement("button");
+    bouton3.type = "button";
+    bouton3.className = `wm-retour__lien ${CLASSE_BOUTON}`;
     const habiller = () => {
       const t = rendre();
       const mot2 = libelle(t);
-      bouton2.textContent = "";
-      bouton2.appendChild(destination(t) === "sombre" ? lune(doc) : soleil(doc));
-      bouton2.appendChild(doc.createTextNode(mot2));
-      bouton2.setAttribute("aria-label", `Passer en th\xE8me ${mot2.toLowerCase()}`);
+      bouton3.textContent = "";
+      bouton3.appendChild(destination(t) === "sombre" ? lune(doc) : soleil(doc));
+      bouton3.appendChild(doc.createTextNode(mot2));
+      bouton3.setAttribute("aria-label", `Passer en th\xE8me ${mot2.toLowerCase()}`);
     };
     habiller();
-    bouton2.addEventListener("click", () => {
+    bouton3.addEventListener("click", () => {
       prefs.poserTheme(choixApresClic(prefs.theme(), systemeEstSombre()));
       habiller();
     });
-    barre.appendChild(bouton2);
+    barre.appendChild(bouton3);
     return true;
   }
 
@@ -603,33 +3294,33 @@
     return balise2.querySelector(INTERDITS) === null;
   }
   function poserEnLigne(doc, balise2) {
-    const bouton2 = doc.createElement("button");
-    bouton2.type = "button";
-    bouton2.className = "wm-tw-mot";
-    bouton2.setAttribute("aria-expanded", "false");
-    bouton2.setAttribute("aria-label", "Passage masqu\xE9, afficher");
-    const texte4 = doc.createElement("span");
-    texte4.className = "wm-tw-mot__texte";
-    texte4.setAttribute("aria-hidden", "true");
-    while (balise2.firstChild !== null) texte4.appendChild(balise2.firstChild);
-    bouton2.appendChild(texte4);
+    const bouton3 = doc.createElement("button");
+    bouton3.type = "button";
+    bouton3.className = "wm-tw-mot";
+    bouton3.setAttribute("aria-expanded", "false");
+    bouton3.setAttribute("aria-label", "Passage masqu\xE9, afficher");
+    const texte5 = doc.createElement("span");
+    texte5.className = "wm-tw-mot__texte";
+    texte5.setAttribute("aria-hidden", "true");
+    while (balise2.firstChild !== null) texte5.appendChild(balise2.firstChild);
+    bouton3.appendChild(texte5);
     let epingle = false;
     const montrer = (ouvert) => {
-      bouton2.classList.toggle("wm-tw-mot--ouvert", ouvert);
-      bouton2.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      texte4.setAttribute("aria-hidden", ouvert ? "false" : "true");
-      if (ouvert) bouton2.removeAttribute("aria-label");
-      else bouton2.setAttribute("aria-label", "Passage masqu\xE9, afficher");
+      bouton3.classList.toggle("wm-tw-mot--ouvert", ouvert);
+      bouton3.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      texte5.setAttribute("aria-hidden", ouvert ? "false" : "true");
+      if (ouvert) bouton3.removeAttribute("aria-label");
+      else bouton3.setAttribute("aria-label", "Passage masqu\xE9, afficher");
     };
-    bouton2.addEventListener("pointerenter", () => montrer(true));
-    bouton2.addEventListener("pointerleave", () => montrer(epingle));
-    bouton2.addEventListener("focus", () => montrer(true));
-    bouton2.addEventListener("blur", () => montrer(epingle));
-    bouton2.addEventListener("click", () => {
+    bouton3.addEventListener("pointerenter", () => montrer(true));
+    bouton3.addEventListener("pointerleave", () => montrer(epingle));
+    bouton3.addEventListener("focus", () => montrer(true));
+    bouton3.addEventListener("blur", () => montrer(epingle));
+    bouton3.addEventListener("click", () => {
       epingle = !epingle;
       montrer(true);
     });
-    return bouton2;
+    return bouton3;
   }
   function poserLesAvertissements(doc) {
     const balises = doc.querySelectorAll(".postbody .content tw, .postbody .content .wm-tw-source");
@@ -648,12 +3339,12 @@
       bloc2.className = "wm-tw";
       const tete = doc.createElement("div");
       tete.className = "wm-tw__tete";
-      const bouton2 = doc.createElement("button");
-      bouton2.type = "button";
-      bouton2.className = "wm-tw__bouton";
-      bouton2.textContent = "Afficher ce passage";
-      bouton2.setAttribute("aria-expanded", "false");
-      bouton2.setAttribute("aria-controls", numero);
+      const bouton3 = doc.createElement("button");
+      bouton3.type = "button";
+      bouton3.className = "wm-tw__bouton";
+      bouton3.textContent = "Afficher ce passage";
+      bouton3.setAttribute("aria-expanded", "false");
+      bouton3.setAttribute("aria-controls", numero);
       const etiquette = doc.createElement("span");
       etiquette.className = "wm-tw__mot";
       etiquette.textContent = mot2;
@@ -662,15 +3353,15 @@
       passage.id = numero;
       passage.setAttribute("aria-hidden", "true");
       while (balise2.firstChild !== null) passage.appendChild(balise2.firstChild);
-      tete.appendChild(bouton2);
+      tete.appendChild(bouton3);
       tete.appendChild(etiquette);
       bloc2.appendChild(tete);
       bloc2.appendChild(passage);
-      bouton2.addEventListener("click", () => {
+      bouton3.addEventListener("click", () => {
         const ouvert = bloc2.classList.toggle("wm-tw--ouvert");
-        bouton2.setAttribute("aria-expanded", ouvert ? "true" : "false");
+        bouton3.setAttribute("aria-expanded", ouvert ? "true" : "false");
         passage.setAttribute("aria-hidden", ouvert ? "false" : "true");
-        bouton2.textContent = ouvert ? "Masquer ce passage" : "Afficher ce passage";
+        bouton3.textContent = ouvert ? "Masquer ce passage" : "Afficher ce passage";
       });
       balise2.replaceWith(bloc2);
       pose += 1;
@@ -685,8 +3376,8 @@
     const n = Number(trouve[1]);
     return Number.isInteger(n) && n > 0 ? n : null;
   }
-  function sansLeLibelle(texte4) {
-    return texte4.replace(/^[^:]*:\s*/, "").trim();
+  function sansLeLibelle(texte5) {
+    return texte5.replace(/^[^:]*:\s*/, "").trim();
   }
   function champ(racine, libelle2) {
     for (const dl of Array.from(racine.querySelectorAll("dl"))) {
@@ -711,10 +3402,10 @@
     if (dt === null) return;
     for (const n of Array.from(dt.childNodes)) {
       if (n.nodeType !== 3) continue;
-      const texte4 = n.textContent ?? "";
-      if (!texte4.includes("*")) continue;
-      const avant = texte4.slice(0, texte4.indexOf("*"));
-      const apres = texte4.slice(texte4.indexOf("*") + 1);
+      const texte5 = n.textContent ?? "";
+      if (!texte5.includes("*")) continue;
+      const avant = texte5.slice(0, texte5.indexOf("*"));
+      const apres = texte5.slice(texte5.indexOf("*") + 1);
       const etoile = dt.ownerDocument.createElement("span");
       etoile.className = "wm-profil-page__requis";
       etoile.textContent = "*";
@@ -735,7 +3426,7 @@
     li.appendChild(s);
     return li;
   }
-  function bouton(doc, adresse2, mot2, calme = false) {
+  function bouton2(doc, adresse2, mot2, calme = false) {
     const a = doc.createElement("a");
     a.href = adresse2;
     a.className = "wm-profil-page__bouton" + (calme ? " wm-profil-page__bouton--calme" : "");
@@ -806,24 +3497,24 @@
     }
     if (chiffres.children.length > 0) ident.appendChild(chiffres);
     if (badges2.length > 0) {
-      const liste = doc.createElement("ul");
-      liste.className = "wm-profil-page__badges";
+      const liste2 = doc.createElement("ul");
+      liste2.className = "wm-profil-page__badges";
       for (const b of Array.from(badges2)) {
         const li = doc.createElement("li");
         li.appendChild(b);
-        liste.appendChild(li);
+        liste2.appendChild(li);
       }
-      ident.appendChild(liste);
+      ident.appendChild(liste2);
     }
     const actions = doc.createElement("div");
     actions.className = "wm-profil-page__actions";
     if (identifiant !== null) {
-      actions.appendChild(bouton(doc, `/privmsg?mode=post&u=${identifiant}`, "Envoyer un message"));
+      actions.appendChild(bouton2(doc, `/privmsg?mode=post&u=${identifiant}`, "Envoyer un message"));
     }
     const pseudo = colore?.textContent?.trim() ?? "";
     if (pseudo !== "") {
-      actions.appendChild(bouton(doc, `/spa/${encodeURIComponent(pseudo)}`, "Voir ses messages", true));
-      actions.appendChild(bouton(doc, `/sta/${encodeURIComponent(pseudo)}`, "Ses sujets", true));
+      actions.appendChild(bouton2(doc, `/spa/${encodeURIComponent(pseudo)}`, "Voir ses messages", true));
+      actions.appendChild(bouton2(doc, `/sta/${encodeURIComponent(pseudo)}`, "Ses sujets", true));
     }
     if (actions.children.length > 0) ident.appendChild(actions);
     carte.appendChild(ident);
@@ -864,13 +3555,13 @@
     panneau.className = "wm-profil-page__panneau";
     const champs = gauche.querySelector("#profile-tab-field-profil");
     if (champs !== null) {
-      const liste = doc.createElement("div");
-      liste.className = "wm-profil-page__champs";
+      const liste2 = doc.createElement("div");
+      liste2.className = "wm-profil-page__champs";
       for (const dl of Array.from(champs.querySelectorAll("dl"))) {
         rangerUnChamp(dl);
-        liste.appendChild(dl);
+        liste2.appendChild(dl);
       }
-      panneau.appendChild(liste);
+      panneau.appendChild(liste2);
     }
     const corps = gauche.querySelector("#cp-main");
     if (corps !== null) {
@@ -961,11 +3652,11 @@
   // src/navigateur/carnet.ts
   function chiffre2(n) {
     const signe = n < 0 ? "-" : "";
-    const entier4 = Math.abs(Math.trunc(n)).toString();
+    const entier6 = Math.abs(Math.trunc(n)).toString();
     let sortie = "";
-    for (let i = 0; i < entier4.length; i += 1) {
-      if (i > 0 && (entier4.length - i) % 3 === 0) sortie += "\u202F";
-      sortie += entier4[i];
+    for (let i = 0; i < entier6.length; i += 1) {
+      if (i > 0 && (entier6.length - i) % 3 === 0) sortie += "\u202F";
+      sortie += entier6[i];
     }
     return signe + sortie;
   }
@@ -997,7 +3688,7 @@
     vue: "lieux",
     tri: "famille"
   };
-  var parmi = (liste, v) => typeof v === "string" && liste.includes(v);
+  var parmi = (liste2, v) => typeof v === "string" && liste2.includes(v);
   function reglagesDepuis(brut) {
     if (brut === null) return REGLAGES_PAR_DEFAUT;
     let lu3;
@@ -1148,7 +3839,7 @@
   };
 
   // src/adaptateurs/navigateur/module-faune.ts
-  function adresseDuSprite(sprites, depot, especeId, style, ou = "pokedex") {
+  function adresseDuSprite2(sprites, depot, especeId, style, ou = "pokedex") {
     if (sprites === null) return null;
     const chemin = sprites.adresse(especeId, style, ou);
     if (chemin === null) return null;
@@ -1171,7 +3862,7 @@
       return li;
     }
     if (p.obscur) li.classList.add("wm-tcard__pkmn--obscur");
-    const adresse2 = decor.depot === null || decor.sprites === null ? null : adresseDuSprite(decor.sprites, decor.depot, p.especeId, decor.style, "trainer-card");
+    const adresse2 = decor.depot === null || decor.sprites === null ? null : adresseDuSprite2(decor.sprites, decor.depot, p.especeId, decor.style, "trainer-card");
     if (adresse2 !== null) {
       const img = doc.createElement("img");
       img.className = "wm-tcard__sprite";
@@ -1249,16 +3940,16 @@
       bulle.append(signes);
     }
     if (sesTypes.length > 0) {
-      const liste = doc.createElement("ul");
-      liste.className = "wm-infobulle__types";
+      const liste2 = doc.createElement("ul");
+      liste2.className = "wm-infobulle__types";
       for (const t of sesTypes.slice(0, 2)) {
         const li = doc.createElement("li");
         li.className = "wm-infobulle__type";
         li.setAttribute("data-wm-type", t);
         li.textContent = t.charAt(0).toUpperCase() + t.slice(1);
-        liste.append(li);
+        liste2.append(li);
       }
-      bulle.append(liste);
+      bulle.append(liste2);
     }
     if (nombre(p.pv) !== null && nombre(p.pvMax) !== null && p.pvMax > 0) {
       const pv = p.pv;
@@ -1291,8 +3982,8 @@
     }
     const attaques = (p.capacites ?? []).slice().sort((a, b) => a.position - b.position);
     if (attaques.length > 0) {
-      const liste = doc.createElement("ul");
-      liste.className = "wm-infobulle__attaques";
+      const liste2 = doc.createElement("ul");
+      liste2.className = "wm-infobulle__attaques";
       for (const c of attaques) {
         const li = doc.createElement("li");
         li.className = "wm-infobulle__attaque";
@@ -1302,9 +3993,9 @@
         const puissance = nombre(c.puissance);
         droite.textContent = puissance !== null && puissance > 0 ? String(puissance) : "Statut";
         li.append(nomC, droite);
-        liste.append(li);
+        liste2.append(li);
       }
-      bulle.append(surtitre(doc, "Attaques"), liste);
+      bulle.append(surtitre(doc, "Attaques"), liste2);
     }
     const etoiles = nombre(p.etoiles);
     if (etoiles !== null) {
@@ -1338,10 +4029,10 @@
     }
     return null;
   }
-  function surtitre(doc, texte4) {
+  function surtitre(doc, texte5) {
     const s = doc.createElement("span");
     s.className = "wm-infobulle__surtitre";
-    s.textContent = texte4;
+    s.textContent = texte5;
     return s;
   }
   function deuxStats(doc, lignes) {
@@ -1360,15 +4051,15 @@
     return bloc2;
   }
   function poserLEquipe(carte, donnees, especes, types, decor) {
-    const liste = carte.querySelector("[data-wm-tcard-equipe]");
-    if (liste === null) return;
+    const liste2 = carte.querySelector("[data-wm-tcard-equipe]");
+    if (liste2 === null) return;
     const doc = carte.ownerDocument;
     const places = Array(PLACES).fill(null);
     for (const p of donnees.equipe) {
       const i = p.place !== null && p.place >= 1 && p.place <= PLACES ? p.place - 1 : places.indexOf(null);
       if (i >= 0 && places[i] === null) places[i] = p;
     }
-    liste.replaceChildren(...places.map((p) => caseDEquipe(doc, p, especes, types, decor)));
+    liste2.replaceChildren(...places.map((p) => caseDEquipe(doc, p, especes, types, decor)));
   }
   function typesDepuis(donnees) {
     const index = /* @__PURE__ */ new Map();
@@ -1404,13 +4095,8 @@
     return /^\s*[p₽]?okedollars?\s*:?\s*$/.test(mot2);
   }
 
-  // src/navigateur/boutique.ts
-  function pokedollars(montant) {
-    return `${montant.toLocaleString("fr-FR")} \u20BD`;
-  }
-
   // src/adaptateurs/navigateur/module-profil-jeu.ts
-  var MARQUEUR2 = ".wm-profil-page__jeu[data-wm-membre]";
+  var MARQUEUR3 = ".wm-profil-page__jeu[data-wm-membre]";
   async function lire2(racine, nom) {
     return await fetch(`${racine}${nom}`, {
       credentials: "omit"
@@ -1438,7 +4124,7 @@
   }
   async function poserSonJeu(doc, acces, racineDesDonnees, decor) {
     direLeSolde(doc, null);
-    const section = doc.querySelector(MARQUEUR2);
+    const section = doc.querySelector(MARQUEUR3);
     if (section === null) return false;
     const forumUserId = Number(section.dataset.wmMembre);
     if (!Number.isInteger(forumUserId) || forumUserId <= 0) return false;
@@ -1461,10 +4147,10 @@
     const mot2 = doc.createElement("p");
     mot2.className = "wm-profil-page__surtitre";
     mot2.textContent = "Son \xE9quipe";
-    const liste = doc.createElement("ul");
-    liste.className = "wm-tcard__equipe";
-    liste.setAttribute("data-wm-tcard-equipe", "");
-    section.replaceChildren(titre, chiffres, mot2, liste);
+    const liste2 = doc.createElement("ul");
+    liste2.className = "wm-tcard__equipe";
+    liste2.setAttribute("data-wm-tcard-equipe", "");
+    section.replaceChildren(titre, chiffres, mot2, liste2);
     poserLEquipe(
       section,
       d,
@@ -1531,9 +4217,9 @@
     }
     return bouts.join(" \xB7 ");
   }
-  function messagesDepuis(texte4) {
-    if (typeof texte4 !== "string") return null;
-    const m = /(\d[\d   ]*)/.exec(texte4);
+  function messagesDepuis(texte5) {
+    if (typeof texte5 !== "string") return null;
+    const m = /(\d[\d   ]*)/.exec(texte5);
     if (m === null) return null;
     const n = Number(m[1].replace(/[  \s]/g, ""));
     return Number.isFinite(n) ? n : null;
@@ -1805,10 +4491,10 @@
       }
     };
   }
-  function el2(doc, balise2, classe = "", texte4 = "") {
+  function el3(doc, balise2, classe = "", texte5 = "") {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte4 !== "") e.textContent = texte4;
+    if (texte5 !== "") e.textContent = texte5;
     return e;
   }
   function icone(doc, dessin) {
@@ -1819,21 +4505,21 @@
     svg2.innerHTML = dessin;
     return svg2;
   }
-  function petitBouton(doc, texte4, clic, classe) {
-    const b = el2(doc, "button", classe, texte4);
+  function petitBouton(doc, texte5, clic, classe) {
+    const b = el3(doc, "button", classe, texte5);
     b.type = "button";
     b.addEventListener("click", clic);
     return b;
   }
   function menu(doc, zone, intitule, dessin, valeurs, balises, suffixePx = false) {
-    const boite = el2(doc, "span", "wmf-form__outil");
+    const boite = el3(doc, "span", "wmf-form__outil");
     boite.appendChild(icone(doc, dessin));
-    const m = el2(doc, "select", "wmf-form__outil-menu");
+    const m = el3(doc, "select", "wmf-form__outil-menu");
     m.title = intitule;
     m.setAttribute("aria-label", intitule);
-    m.appendChild(el2(doc, "option", "", intitule));
+    m.appendChild(el3(doc, "option", "", intitule));
     for (const v of valeurs) {
-      const o = el2(doc, "option", "", suffixePx ? `${v} px` : v);
+      const o = el3(doc, "option", "", suffixePx ? `${v} px` : v);
       o.value = v;
       m.appendChild(o);
     }
@@ -1855,8 +4541,8 @@
       return;
     }
     zone.garderLaSelection();
-    const boite = el2(doc, "div", "wmf-form__lien");
-    const champ2 = el2(doc, "input", "inputbox");
+    const boite = el3(doc, "div", "wmf-form__lien");
+    const champ2 = el3(doc, "input", "inputbox");
     champ2.type = "url";
     champ2.placeholder = "https://\u2026";
     const pourLImage = b.demande === "image";
@@ -1890,25 +4576,25 @@
     champ2.focus();
   }
   function poserLaBarreDeBalises(doc, zone) {
-    const barre = el2(doc, "div", "wmf-form__balises");
+    const barre = el3(doc, "div", "wmf-form__balises");
     barre.setAttribute("role", "group");
     barre.setAttribute("aria-label", "Mettre en forme le texte");
     const separateur = () => {
-      const trait = el2(doc, "span", "wmf-form__balises-trait");
+      const trait = el3(doc, "span", "wmf-form__balises-trait");
       trait.setAttribute("aria-hidden", "true");
       barre.appendChild(trait);
     };
     for (const b of BALISES) {
       if (b.groupe === true) separateur();
       const nom = b.titre ?? b.mot;
-      const bouton2 = el2(doc, "button", "wmf-form__balise");
-      bouton2.type = "button";
-      bouton2.title = nom;
-      bouton2.setAttribute("aria-label", nom);
-      bouton2.appendChild(icone(doc, b.dessin));
-      bouton2.addEventListener("mousedown", (e) => e.preventDefault());
-      bouton2.addEventListener("click", b.demande === void 0 ? () => zone.entourer(b.ouvre, b.ferme) : () => ouvrirLAdresse(doc, zone, barre, b));
-      barre.appendChild(bouton2);
+      const bouton3 = el3(doc, "button", "wmf-form__balise");
+      bouton3.type = "button";
+      bouton3.title = nom;
+      bouton3.setAttribute("aria-label", nom);
+      bouton3.appendChild(icone(doc, b.dessin));
+      bouton3.addEventListener("mousedown", (e) => e.preventDefault());
+      bouton3.addEventListener("click", b.demande === void 0 ? () => zone.entourer(b.ouvre, b.ferme) : () => ouvrirLAdresse(doc, zone, barre, b));
+      barre.appendChild(bouton3);
     }
     barre.appendChild(menu(
       doc,
@@ -1927,7 +4613,7 @@
       `<span style="font-family:${v}">`,
       "</span>"
     ]));
-    const couleur = el2(doc, "input", "wmf-form__couleur");
+    const couleur = el3(doc, "input", "wmf-form__couleur");
     couleur.type = "color";
     couleur.value = "#275e7a";
     couleur.title = "Couleur";
@@ -1939,7 +4625,7 @@
     });
     barre.appendChild(couleur);
     separateur();
-    const propre = el2(doc, "button", "wmf-form__balise");
+    const propre = el3(doc, "button", "wmf-form__balise");
     propre.type = "button";
     propre.title = "Supprimer le formatage du texte";
     propre.setAttribute("aria-label", "Supprimer le formatage du texte");
@@ -2056,11 +4742,11 @@
       c.invite
     ]))
   };
-  function echappe(texte4) {
-    return texte4.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function echappe(texte5) {
+    return texte5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function sur(texte4) {
-    return echappe(texte4).replace(/\r\n|\r|\n/g, "<br />");
+  function sur(texte5) {
+    return echappe(texte5).replace(/\r\n|\r|\n/g, "<br />");
   }
   function debalise(html) {
     return html.replace(/<br\s*\/?>/gi, "\n").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
@@ -2097,15 +4783,15 @@
     return `<div class="wmp__histoire wmp__histoire--chrono">` + bandeau + `<wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
   }
   function publier(p, r = {}) {
-    const ecrire = r.pourEcrire === true;
-    const b = (clef, v) => balise(clef, v, ecrire);
+    const ecrire2 = r.pourEcrire === true;
+    const b = (clef, v) => balise(clef, v, ecrire2);
     const bouts = [];
     bouts.push(`<div class="wmp wmp--${p.modele}">`);
     bouts.push(`<wmp-modele>${p.modele}</wmp-modele>`);
     bouts.push(`<wmp-colonnes>${p.colonnes}</wmp-colonnes>`);
     bouts.push(`<div class="wmp__tete"><div class="wmp__titre">${b("titre", p.titre)}</div><div class="wmp__soustitre">${b("soustitre", p.sousTitre)}</div></div>`);
     if (p.modele === "classique") {
-      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + //  ── PAS D'ESPACE ENTRE L'ÉTIQUETTE ET LA VALEUR ────────────
+      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire2) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + //  ── PAS D'ESPACE ENTRE L'ÉTIQUETTE ET LA VALEUR ────────────
       //
       //  « L'écart entre le champ et le contenu du champ est
       //  bizarre. Mets plutôt un after après le champ et rapproche
@@ -2132,8 +4818,8 @@
       //  en mots.
       `<div class="wmp__info wmp__info--large"><y>${"Caract\xE8re"}</y>${b("caractere", p.caractere)}</div></div></div>`);
     }
-    bouts.push(histoireEnHtml(p.histoire, p.modele, ecrire));
-    bouts.push(`<div class="wmp__liens wmp__liens--c${p.colonnes}"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire)).join("") + `</div>`);
+    bouts.push(histoireEnHtml(p.histoire, p.modele, ecrire2));
+    bouts.push(`<div class="wmp__liens wmp__liens--c${p.colonnes}"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire2)).join("") + `</div>`);
     bouts.push(`<div class="wmp__attentes"><y>CE QUE J'ATTENDS</y> ${b("attentes", p.attentes)}</div>`);
     bouts.push(`</div>`);
     return bouts.join("");
@@ -2207,7 +4893,7 @@
   }
 
   // src/adaptateurs/navigateur/module-pre-lien.ts
-  var ID = "wm-prelien";
+  var ID2 = "wm-prelien";
   var BALISEES = /* @__PURE__ */ new Set([
     "h-texte",
     "m-texte",
@@ -2222,10 +4908,10 @@
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
-  function el3(doc, balise2, classe, texte4) {
+  function el4(doc, balise2, classe, texte5) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
+    if (texte5 !== void 0) e.textContent = texte5;
     return e;
   }
   var HORS_APERCU = "script, iframe, object, embed, link, meta, base, form";
@@ -2245,14 +4931,14 @@
   function lu2(z) {
     return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
   }
-  function boutonPlat(doc, texte4, quoi) {
-    const b = el3(doc, "button", "wmp-form__bouton", texte4);
+  function boutonPlat(doc, texte5, quoi) {
+    const b = el4(doc, "button", "wmp-form__bouton", texte5);
     b.type = "button";
     b.addEventListener("click", quoi);
     return b;
   }
-  function boutonChoix(doc, texte4, choisi, quoi) {
-    const b = boutonPlat(doc, texte4, quoi);
+  function boutonChoix(doc, texte5, choisi, quoi) {
+    const b = boutonPlat(doc, texte5, quoi);
     b.setAttribute("aria-pressed", String(choisi));
     return b;
   }
@@ -2292,15 +4978,15 @@
     }
     return svg2;
   }
-  function boutonAjouter(doc, texte4, quoi) {
-    const b = el3(doc, "button", "wmp-form__ajouter");
+  function boutonAjouter(doc, texte5, quoi) {
+    const b = el4(doc, "button", "wmp-form__ajouter");
     b.type = "button";
-    b.append(plusDessine(doc), doc.createTextNode(texte4));
+    b.append(plusDessine(doc), doc.createTextNode(texte5));
     b.addEventListener("click", quoi);
     return b;
   }
   function boutonCroix(doc, titre, quoi) {
-    const b = el3(doc, "button", "wmp-form__croix");
+    const b = el4(doc, "button", "wmp-form__croix");
     b.type = "button";
     b.title = titre;
     b.setAttribute("aria-label", titre);
@@ -2309,16 +4995,16 @@
     return b;
   }
   function poserLaConfirmation(doc) {
-    const boite = el3(doc, "dialog", "wmp-form__confirme");
-    const texte4 = el3(doc, "p", "wmp-form__confirme-dit");
-    const rangee = el3(doc, "div", "wmp-form__confirme-boutons");
-    const non = el3(doc, "button", "wmp-form__bouton", "Annuler");
+    const boite = el4(doc, "dialog", "wmp-form__confirme");
+    const texte5 = el4(doc, "p", "wmp-form__confirme-dit");
+    const rangee = el4(doc, "div", "wmp-form__confirme-boutons");
+    const non = el4(doc, "button", "wmp-form__bouton", "Annuler");
     non.type = "button";
-    const oui = el3(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
+    const oui = el4(doc, "button", "wmp-form__bouton wmp-form__bouton--danger");
     oui.type = "button";
     oui.textContent = "Supprimer";
     rangee.append(non, oui);
-    boite.append(texte4, rangee);
+    boite.append(texte5, rangee);
     let fait = null;
     const fermer = () => {
       fait = null;
@@ -2339,7 +5025,7 @@
       n\u0153ud: boite,
       demander(question, quoi) {
         fait = quoi;
-        texte4.textContent = question;
+        texte5.textContent = question;
         const b = boite;
         if (typeof b.showModal === "function") b.showModal();
         else boite.setAttribute("open", "");
@@ -2350,7 +5036,7 @@
   function poserLePreLien(d) {
     const { doc, brouillon } = d;
     const boite = doc.querySelector("#postingbox");
-    if (boite === null || doc.getElementById(ID) !== null) return false;
+    if (boite === null || doc.getElementById(ID2) !== null) return false;
     const avant = brouillon.lire().trim();
     if (avant !== "" && !ressembleAUnPreLien(avant)) return false;
     const lue = avant === "" ? preLienVide() : lirePreLien(avant);
@@ -2361,13 +5047,13 @@
     };
     let dernier = "";
     let arrete = false;
-    const cadre2 = el3(doc, "div", "wmp-form");
-    cadre2.id = ID;
-    const dit = el3(doc, "p", "wmp-form__dit");
+    const cadre2 = el4(doc, "div", "wmp-form");
+    cadre2.id = ID2;
+    const dit = el4(doc, "p", "wmp-form__dit");
     dit.setAttribute("role", "status");
-    const leBloc = el3(doc, "div", "wmp-form__bloc");
+    const leBloc = el4(doc, "div", "wmp-form__bloc");
     const rendre = () => brouillon.lire();
-    const ecrire = () => {
+    const ecrire2 = () => {
       if (arrete) return;
       const actuel = rendre();
       if (dernier !== "" && actuel.trim() !== "" && !memePreLien(lirePreLien(actuel), lirePreLien(dernier))) {
@@ -2473,7 +5159,7 @@
         if (lu2(z) === "") z.replaceChildren();
         poser(clef, rang, lu2(z));
         if (ADRESSES.has(clef)) montrerLImage(z, lu2(z));
-        ecrire();
+        ecrire2();
       });
       if (ADRESSES.has(clef)) {
         const recaler = () => {
@@ -2512,7 +5198,7 @@
       };
       marquerLOnglet();
       peindre();
-      ecrire();
+      ecrire2();
     };
     const choisirLesColonnes = (n) => {
       if (vue.colonnes === n) return;
@@ -2521,7 +5207,7 @@
         colonnes: n
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const choisirLHistoire = (mode) => {
       if (vue.histoire.mode === mode) return;
@@ -2546,7 +5232,7 @@
         }
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const ajouterUnMoment = () => {
       if (vue.histoire.mode !== "chronologie") return;
@@ -2568,7 +5254,7 @@
         }
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const retirerUnMoment = (rang) => {
       if (vue.histoire.mode !== "chronologie") return;
@@ -2589,7 +5275,7 @@
         }
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const ajouterUnLien = () => {
       vue = {
@@ -2600,7 +5286,7 @@
         ]
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const retirerUnLien = (rang) => {
       const restants = vue.personnes.filter((_, i) => i !== rang);
@@ -2611,7 +5297,7 @@
         ] : restants
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const changerLaForme = (rang) => {
       vue = {
@@ -2622,18 +5308,18 @@
         } : x)
       };
       peindre();
-      ecrire();
+      ecrire2();
     };
     const equiperLesBlocs = () => {
       leBloc.querySelectorAll(".wmp__lien").forEach((bloc2, rang) => {
-        const barre = el3(doc, "div", "wmp-form__outils wmp-form__outils--lien");
+        const barre = el4(doc, "div", "wmp-form__outils wmp-form__outils--lien");
         barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)));
         bloc2.append(barre);
         bloc2.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
       });
       const liens = leBloc.querySelector(".wmp__liens");
       if (liens === null) return;
-      const rangee = el3(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
+      const rangee = el4(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
       for (const n of COLONNES) {
         rangee.append(boutonChoix(doc, n === 1 ? "en colonne" : `${n} colonnes`, vue.colonnes === n, () => choisirLesColonnes(n)));
       }
@@ -2645,7 +5331,7 @@
     const equiperLHistoire = () => {
       const bloc2 = leBloc.querySelector(".wmp__histoire");
       if (bloc2 === null) return;
-      const barre = el3(doc, "div", "wmp-form__outils");
+      const barre = el4(doc, "div", "wmp-form__outils");
       barre.append(boutonPlat(doc, "en un pav\xE9", () => choisirLHistoire("pave")), boutonPlat(doc, "en chronologie", () => choisirLHistoire("chronologie")));
       bloc2.prepend(barre);
       if (vue.histoire.mode !== "chronologie") return;
@@ -2674,9 +5360,9 @@
       })));
       equiper();
     }
-    const tete = el3(doc, "div", "wmp-form__tete");
-    tete.appendChild(el3(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
-    const choix = el3(doc, "div", "wmp-form__onglets");
+    const tete = el4(doc, "div", "wmp-form__tete");
+    tete.appendChild(el4(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
+    const choix = el4(doc, "div", "wmp-form__onglets");
     choix.setAttribute("role", "group");
     choix.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
     for (const [m, mot2] of [
@@ -2689,7 +5375,7 @@
         "Pr\xE9-lien de groupe"
       ]
     ]) {
-      const b = el3(doc, "button", "wmp-form__onglet", mot2);
+      const b = el4(doc, "button", "wmp-form__onglet", mot2);
       b.type = "button";
       b.dataset.wmpModele = m;
       b.addEventListener("click", () => choisirLeModele(m));
@@ -2699,10 +5385,10 @@
     tete.appendChild(choix);
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
-    const ligneDuTitre = el3(doc, "div", "wmp-form__sujet");
-    const etiquette = el3(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    const ligneDuTitre = el4(doc, "div", "wmp-form__sujet");
+    const etiquette = el4(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
     etiquette.htmlFor = "wmp-titre-du-sujet";
-    const champDuTitre = el3(doc, "input", "inputbox");
+    const champDuTitre = el4(doc, "input", "inputbox");
     champDuTitre.id = "wmp-titre-du-sujet";
     champDuTitre.type = "text";
     champDuTitre.value = sujetNatif?.value ?? "";
@@ -2856,1518 +5542,20 @@
     }
   };
 
-  // src/application/vignette-objet.ts
-  function lireLaCarteDesVignettes(brut) {
-    if (brut === null || typeof brut !== "object") return null;
-    const o = brut;
-    const base = typeof o.base === "string" ? o.base.trim() : "";
-    if (base === "") return null;
-    if (!Array.isArray(o.slugs)) return null;
-    const slugs = o.slugs.filter((x) => typeof x === "string" && x !== "");
-    if (slugs.length === 0) return null;
-    const parIdentifiant = /* @__PURE__ */ new Map();
-    const brutId = o.parIdentifiant;
-    if (brutId !== null && typeof brutId === "object" && !Array.isArray(brutId)) {
-      for (const [clef, valeur] of Object.entries(brutId)) {
-        const id = Number(clef);
-        if (Number.isInteger(id) && typeof valeur === "string" && valeur !== "") {
-          parIdentifiant.set(id, valeur);
-        }
-      }
-    }
-    return {
-      base: base.endsWith("/") ? base.slice(0, -1) : base,
-      slugs,
-      parIdentifiant
-    };
-  }
-  function adresseParIdentifiant(carte, objetId) {
-    if (carte === null || objetId === null || objetId === void 0) return null;
-    return adresseDeLaVignette(carte, carte.parIdentifiant.get(objetId));
-  }
-  function adresseDeLaVignette(carte, slug2) {
-    if (carte === null || slug2 === void 0) return null;
-    const propre = slug2.trim();
-    if (propre === "" || !carte.slugs.includes(propre)) return null;
-    return `${carte.base}/${propre}.png`;
-  }
-  var PREMIER_MORCEAU = "centre-1.png";
-  function adresseDesPokedollars(racineDuDepot) {
-    if (racineDuDepot === null || racineDuDepot === "") return null;
-    const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
-    return `${base}img/fouille/pokedollars.svg`;
-  }
-  function adresseDeLOeuf(racineDuDepot) {
-    if (racineDuDepot === null || racineDuDepot === "") return null;
-    const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
-    return `${base}img/fouille/oeuf.svg`;
-  }
-  function composerLesAdresses(carte, fossiles, racineDuDepot) {
-    const parFossile = /* @__PURE__ */ new Map();
-    if (fossiles !== null && racineDuDepot !== null && racineDuDepot !== "") {
-      const base = racineDuDepot.endsWith("/") ? racineDuDepot : `${racineDuDepot}/`;
-      for (const f of fossiles) {
-        parFossile.set(f.id, `${base}img/fossiles/${f.clef}/entier.png`);
-        parFossile.set(f.morceauId, `${base}img/fossiles/${f.clef}/${PREMIER_MORCEAU}`);
-      }
-    }
-    return (objetId) => {
-      if (objetId === null || objetId === void 0) return null;
-      const duCatalogue = adresseParIdentifiant(carte, objetId);
-      if (duCatalogue !== null) return duCatalogue;
-      return parFossile.get(objetId) ?? null;
-    };
-  }
-
-  // src/application/bilan.ts
-  function pokedollars2(n) {
-    const signe = n < 0 ? "-" : "";
-    const chiffres = Math.abs(n).toString();
-    const groupes = [];
-    for (let i = chiffres.length; i > 0; i -= 3) {
-      groupes.unshift(chiffres.slice(Math.max(0, i - 3), i));
-    }
-    return signe + groupes.join("\u202F");
-  }
-  function quantifie(quantite, nom) {
-    return quantite === 1 ? `1 ${nom}` : `${quantite} ${nom}`;
-  }
-  function enumerer(morceaux) {
-    return morceaux.join(" \xB7 ");
-  }
-  function rubriquesCommunes(l) {
-    const sortie = [];
-    const pose = (etiquette, valeur) => sortie.push({
-      etiquette,
-      valeur
-    });
-    if (l.captures.length > 0) {
-      pose("CAPTUR\xC9", enumerer(l.captures.map((c) => `${c.nom} niv. ${c.niveau}`)));
-    }
-    if (l.croisees.length > 0) {
-      pose("CROIS\xC9", enumerer(l.croisees.map((c) => c.nom)));
-    }
-    if (l.experience.length > 0) {
-      pose("EXP\xC9RIENCE", enumerer(l.experience.map((x) => `${x.nom} +${x.gain}`)));
-    }
-    if (l.ajoutes.length > 0) {
-      pose("AJOUT\xC9 AU SAC", enumerer(l.ajoutes.map((o) => quantifie(o.quantite, o.objet))));
-    }
-    if (l.consommes.length > 0) {
-      pose("CONSOMM\xC9", enumerer(l.consommes.map((o) => quantifie(o.quantite, o.objet))));
-    }
-    return sortie;
-  }
-  function legendeDeCapture(niveau, sexe) {
-    return sexe === void 0 ? `niv. ${niveau}` : `niv. ${niveau} \xB7 ${sexe === "m" ? "\u2642" : "\u2640"}`;
-  }
-  function sectionsDuBilan(l, vignettes = null, imageDeLOeuf = null) {
-    const sortie = [];
-    const adresse2 = typeof vignettes === "function" ? vignettes : (id) => adresseParIdentifiant(vignettes, id);
-    if (l.captures.length > 0) {
-      sortie.push({
-        titre: "CAPTUR\xC9",
-        pokemons: l.captures.map((c) => ({
-          especeId: c.especeId,
-          nom: c.nom,
-          legende: legendeDeCapture(c.niveau, c.sexe)
-        }))
-      });
-    }
-    const prises = new Set(l.captures.map((c) => c.especeId).filter((x) => x !== null));
-    const vues = /* @__PURE__ */ new Set();
-    const croisees = l.croisees.filter((c) => {
-      if (c.especeId === null) return true;
-      if (prises.has(c.especeId) || vues.has(c.especeId)) return false;
-      vues.add(c.especeId);
-      return true;
-    });
-    if (croisees.length > 0) {
-      sortie.push({
-        titre: "CROIS\xC9",
-        //  PAS DE LÉGENDE : le titre de la section la dit déjà, et
-        //  « croisé » écrit sous chaque carte d'une section « CROISÉ »
-        //  est exactement le doublon qu'on vient de retirer.
-        pokemons: croisees.map((c) => ({
-          especeId: c.especeId,
-          nom: c.nom,
-          legende: ""
-        }))
-      });
-    }
-    if (l.experience.length > 0) {
-      sortie.push({
-        titre: "EXP\xC9RIENCE",
-        pokemons: l.experience.map((x) => ({
-          especeId: x.especeId,
-          nom: x.nom,
-          legende: `+${x.gain} XP`
-        }))
-      });
-    }
-    for (const [titre, liste] of [
-      [
-        "TROUV\xC9",
-        l.ajoutes
-      ],
-      [
-        "UTILIS\xC9",
-        l.consommes
-      ]
-    ]) {
-      const objets = liste.map((o) => ({
-        adresse: adresse2(o.objetId ?? null),
-        nom: o.objet,
-        quantite: o.quantite
-      }));
-      if (titre === "TROUV\xC9" && (l.oeufs ?? 0) > 0) {
-        objets.push({
-          adresse: imageDeLOeuf,
-          nom: "\u0152uf",
-          quantite: l.oeufs ?? 0
-        });
-      }
-      if (objets.length === 0) continue;
-      sortie.push({
-        titre,
-        objets
-      });
-    }
-    return sortie;
-  }
-  function rubriquesEnAttente(l) {
-    const sortie = rubriquesCommunes(l);
-    if (l.pokedollars !== 0) {
-      const signe = l.pokedollars > 0 ? "+" : "\u2212";
-      sortie.push({
-        etiquette: "POK\xC9DOLLARS",
-        valeur: `${signe}${pokedollars2(Math.abs(l.pokedollars))}`
-      });
-    }
-    return sortie;
-  }
-
-  // src/navigateur/recap.ts
-  function gainDExperience(membre, gain) {
-    const { xp, xpNiveau, xpSuivant } = membre;
-    if (xp === void 0 || xpNiveau === void 0) return null;
-    if (xpSuivant === void 0 || xpSuivant === null) {
-      return {
-        membre,
-        gain,
-        part: 100,
-        partEnAttente: 0,
-        niveauApres: null
-      };
-    }
-    const large = Math.max(1, xpSuivant - xpNiveau);
-    const acquis = Math.max(0, Math.min(large, xp - xpNiveau));
-    const part = Math.round(acquis / large * 100);
-    const enAttente = Math.max(0, Math.min(large - acquis, gain));
-    return {
-      membre,
-      gain,
-      part,
-      partEnAttente: Math.round(enAttente / large * 100),
-      niveauApres: xp + gain >= xpSuivant ? membre.niveau + 1 : null
-    };
-  }
-  function gainsDuSujet(equipe, experience) {
-    const sortie = [];
-    for (const m of equipe) {
-      if (m.pokemonId === void 0) continue;
-      const ligne = experience.find((x) => x.pokemonId === m.pokemonId);
-      if (ligne === void 0 || ligne.gain <= 0) continue;
-      const g2 = gainDExperience(m, ligne.gain);
-      if (g2 !== null) sortie.push(g2);
-    }
-    return sortie;
-  }
-  var FAMILLES = [
-    [
-      "ball",
-      "Pour attraper"
-    ],
-    [
-      "soin",
-      "Pour soigner"
-    ],
-    [
-      "statut",
-      "Contre les statuts"
-    ],
-    [
-      "rappel",
-      "Pour ranimer"
-    ],
-    [
-      "evolution",
-      "Les cailloux \xE9tranges"
-    ],
-    [
-      "tenu",
-      "\xC0 faire tenir"
-    ],
-    [
-      "fossile",
-      "Les fossiles"
-    ]
-  ];
-  function sacDuRecap(sac) {
-    const sections = [];
-    const vues = /* @__PURE__ */ new Set();
-    for (const [famille, titre] of FAMILLES) {
-      vues.add(famille);
-      const lignes = sac.filter((l) => l.famille === famille && l.quantite > 0);
-      if (lignes.length > 0) sections.push({
-        famille,
-        titre,
-        lignes
-      });
-    }
-    const reste = sac.filter((l) => !vues.has(l.famille) && l.quantite > 0);
-    if (reste.length > 0) sections.push({
-      famille: "inconnu",
-      titre: "Le reste",
-      lignes: reste
-    });
-    return sections;
-  }
-  function nomDuMembre(m) {
-    const propre = m.surnom?.trim();
-    return propre ? `${propre} (${m.nom})` : m.nom;
-  }
-  function partDePv(pv, pvMax) {
-    if (!Number.isFinite(pv) || !Number.isFinite(pvMax) || pvMax <= 0) return 0;
-    return Math.max(0, Math.min(100, Math.round(pv / pvMax * 100)));
-  }
-  function etatDePv(pv, pvMax) {
-    if (pv <= 0) return "terre";
-    const part = partDePv(pv, pvMax);
-    if (part <= 20) return "critique";
-    if (part <= 50) return "entame";
-    return "bien";
-  }
-  function placementDuRecap(ancre, fenetre, largeur, ecart) {
-    if (ancre === null || !Number.isFinite(ancre.droite) || !Number.isFinite(fenetre)) {
-      return {
-        pose: false,
-        gauche: 0
-      };
-    }
-    const gauche = Math.round(ancre.droite + ecart);
-    return {
-      pose: gauche + largeur + ecart <= fenetre,
-      gauche
-    };
-  }
-  function etatDuRecap(ancre, fenetre, largeur, ecart, voulu) {
-    const { pose, gauche } = placementDuRecap(ancre, fenetre, largeur, ecart);
-    return {
-      contre: pose ? "messages" : "bord",
-      gauche,
-      //  SANS CHOIX, LA PLACE DÉCIDE : ouvert là où il ne gêne personne,
-      //  replié là où il couvrirait le texte.
-      ouvert: voulu ?? pose
-    };
-  }
-  function titreDuCombat(tour) {
-    return tour <= 0 ? "Rencontre" : `Combat \xB7 tour ${tour}`;
-  }
-  function titreDeLaFin(etat) {
-    switch (etat) {
-      case "capture":
-        return "Captur\xE9";
-      case "fuite":
-        return "Il s'est enfui";
-      case "victoire":
-        return "Mis K.O.";
-      case "defaite":
-        return "Mon Pok\xE9mon est K.O.";
-      case "expire":
-        return "La rencontre a tourn\xE9 court";
-    }
-  }
-  function blocsDuRecap(sujet, mien) {
-    const blocs = [];
-    if (sujet === null) return [
-      {
-        quoi: "carnet"
-      }
-    ];
-    const fini = sujet.fini ?? null;
-    if (sujet !== null && sujet.combat !== null) {
-      blocs.push({
-        quoi: "combat",
-        combat: sujet.combat
-      });
-    } else if (fini !== null) {
-      blocs.push({
-        quoi: "fini",
-        fini
-      });
-    }
-    if (sujet !== null && sujet.equipe.length > 0) {
-      blocs.push({
-        quoi: "equipe",
-        equipe: sujet.equipe
-      });
-    }
-    const sections = sacDuRecap(sujet.sac ?? []);
-    if (sections.length > 0) blocs.push({
-      quoi: "sac",
-      sections
-    });
-    const gains = mien === null ? [] : gainsDuSujet(sujet.equipe, mien.experience);
-    if (gains.length > 0) blocs.push({
-      quoi: "experience",
-      gains
-    });
-    const couverts = new Set(gains.map((g2) => g2.membre.pokemonId));
-    const restantes = mien === null ? null : {
-      ...mien,
-      experience: mien.experience.filter((x) => x.pokemonId === void 0 || !couverts.has(x.pokemonId))
-    };
-    const rubriques = restantes === null ? [] : rubriquesEnAttente(restantes);
-    if (rubriques.length > 0) blocs.push({
-      quoi: "gains",
-      rubriques
-    });
-    return blocs;
-  }
-
-  // src/adaptateurs/navigateur/module-recap.ts
-  function element2(doc, balise2, classe, texte4) {
-    const e = doc.createElement(balise2);
-    e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
-    return e;
-  }
-  function adresseDuSprite2(depot, especeId) {
-    if (depot === null || !Number.isInteger(especeId) || especeId <= 0) return null;
-    const base = depot.endsWith("/") ? depot : `${depot}/`;
-    return `${base}assets/sprites-figes/forum/${especeId}.png`;
-  }
-  function sprite(doc, decor, especeId, classe) {
-    const adresse2 = adresseDuSprite2(decor.depot, especeId);
-    if (adresse2 === null) return element2(doc, "span", classe);
-    const img = doc.createElement("img");
-    img.className = classe;
-    img.src = adresse2;
-    img.alt = "";
-    img.loading = "lazy";
-    return img;
-  }
-  function jauge(doc, pv, pvMax) {
-    const boite = element2(doc, "span", "wm-recap__jauge");
-    boite.dataset.wmPv = etatDePv(pv, pvMax);
-    const barre = element2(doc, "span", "wm-recap__barre");
-    barre.style.width = `${partDePv(pv, pvMax)}%`;
-    boite.appendChild(barre);
-    return boite;
-  }
-  function ligneDUnMembre(doc, decor, m, seBat) {
-    const li = element2(doc, "li", "wm-recap__membre");
-    if (seBat) {
-      li.classList.add("wm-recap__membre--combat");
-      li.setAttribute("aria-current", "true");
-    }
-    li.appendChild(sprite(doc, decor, m.especeId, "wm-recap__sprite"));
-    const texte4 = element2(doc, "span", "wm-recap__texte");
-    texte4.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(m)));
-    texte4.appendChild(jauge(doc, m.pv, m.pvMax));
-    texte4.appendChild(element2(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
-    li.appendChild(texte4);
-    return li;
-  }
-  function bloc(doc, titre) {
-    const section = element2(doc, "section", "wm-recap__bloc");
-    section.appendChild(element2(doc, "h3", "wm-recap__titre", titre));
-    return section;
-  }
-  function dessinerUnBloc(doc, decor, b) {
-    if (b.quoi === "carnet") {
-      const section2 = bloc(doc, "Carnet non reli\xE9");
-      section2.classList.add("wm-recap__bloc--alerte");
-      section2.appendChild(element2(doc, "p", "wm-recap__alerte-texte", "Ton \xE9quipe, ton sac et ton combat se lisent dans ton carnet, et il n'est pas reli\xE9 \xE0 ce navigateur. Relie-le pour les voir ici."));
-      const lien = doc.createElement("a");
-      lien.className = "wm-recap__alerte-lien";
-      lien.href = "/h17-mon-carnet";
-      lien.textContent = "Relier mon carnet";
-      section2.appendChild(lien);
-      return section2;
-    }
-    if (b.quoi === "combat") {
-      const section2 = bloc(doc, titreDuCombat(b.combat.tour));
-      const liste2 = element2(doc, "ul", "wm-recap__liste");
-      const s = b.combat.sauvage;
-      liste2.appendChild(ligneDUnMembre(doc, decor, {
-        position: null,
-        especeId: s.especeId,
-        nom: s.nom,
-        surnom: null,
-        niveau: s.niveau,
-        pv: s.pv,
-        pvMax: s.pvMax,
-        combat: false
-      }, false));
-      section2.appendChild(liste2);
-      return section2;
-    }
-    if (b.quoi === "fini") {
-      const section2 = bloc(doc, titreDeLaFin(b.fini.etat));
-      section2.dataset.wmFin = b.fini.etat;
-      const liste2 = element2(doc, "ul", "wm-recap__liste");
-      const li = element2(doc, "li", "wm-recap__membre");
-      li.appendChild(sprite(doc, decor, b.fini.especeId, "wm-recap__sprite"));
-      const texte4 = element2(doc, "span", "wm-recap__texte");
-      texte4.appendChild(element2(doc, "span", "wm-recap__nom", b.fini.nom));
-      texte4.appendChild(element2(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
-      li.appendChild(texte4);
-      liste2.appendChild(li);
-      section2.appendChild(liste2);
-      return section2;
-    }
-    if (b.quoi === "equipe") {
-      const section2 = bloc(doc, "Mon \xE9quipe");
-      const liste2 = element2(doc, "ul", "wm-recap__liste");
-      for (const m of b.equipe) liste2.appendChild(ligneDUnMembre(doc, decor, m, m.combat));
-      section2.appendChild(liste2);
-      return section2;
-    }
-    if (b.quoi === "sac") {
-      const section2 = bloc(doc, "Mon sac");
-      for (const etagere of b.sections) {
-        section2.appendChild(element2(doc, "p", "wm-recap__etagere", etagere.titre));
-        const liste2 = element2(doc, "ul", "wm-recap__objets");
-        for (const ligne of etagere.lignes) {
-          const li = element2(doc, "li", "wm-recap__objet");
-          const adresse2 = adresseDeLaVignette(decor.vignettes ?? null, ligne.slug);
-          if (adresse2 === null) {
-            li.appendChild(element2(doc, "span", "wm-recap__objet-image"));
-          } else {
-            const img = doc.createElement("img");
-            img.className = "wm-recap__objet-image";
-            img.src = adresse2;
-            img.alt = "";
-            img.loading = "lazy";
-            li.appendChild(img);
-          }
-          li.appendChild(element2(doc, "span", "wm-recap__objet-nom", ligne.nom));
-          li.appendChild(element2(doc, "span", "wm-recap__objet-quantite", `\xD7 ${ligne.quantite}`));
-          liste2.appendChild(li);
-        }
-        section2.appendChild(liste2);
-      }
-      return section2;
-    }
-    if (b.quoi === "experience") {
-      const section2 = bloc(doc, "Exp\xE9rience gagn\xE9e");
-      const liste2 = element2(doc, "ul", "wm-recap__liste");
-      for (const g2 of b.gains) {
-        const li = element2(doc, "li", "wm-recap__membre");
-        li.appendChild(sprite(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
-        const texte4 = element2(doc, "span", "wm-recap__texte");
-        texte4.appendChild(element2(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
-        const boite = element2(doc, "span", "wm-recap__jauge");
-        boite.dataset.wmXp = "oui";
-        const acquis = element2(doc, "span", "wm-recap__barre");
-        acquis.style.width = `${g2.part}%`;
-        const attendu = element2(doc, "span", "wm-recap__barre wm-recap__barre--attente");
-        attendu.style.width = `${g2.partEnAttente}%`;
-        boite.append(acquis, attendu);
-        texte4.appendChild(boite);
-        const dit = g2.niveauApres === null ? `niv. ${g2.membre.niveau} \xB7 +${g2.gain} XP` : `niv. ${g2.membre.niveau} \u2192 ${g2.niveauApres} \xB7 +${g2.gain} XP`;
-        const ligne = element2(doc, "span", "wm-recap__pv", dit);
-        if (g2.niveauApres !== null) ligne.dataset.wmMonte = "oui";
-        texte4.appendChild(ligne);
-        li.appendChild(texte4);
-        liste2.appendChild(li);
-      }
-      section2.appendChild(liste2);
-      section2.appendChild(element2(doc, "p", "wm-recap__note", "Ces gains s'appliquent \xE0 la cl\xF4ture du sujet."));
-      return section2;
-    }
-    const section = bloc(doc, "Ce que ce sujet t'a rapport\xE9");
-    const liste = element2(doc, "dl", "wm-recap__rubriques");
-    for (const { etiquette, valeur } of b.rubriques) {
-      liste.appendChild(element2(doc, "dt", "wm-recap__etiquette", etiquette));
-      liste.appendChild(element2(doc, "dd", "wm-recap__valeur", valeur));
-    }
-    section.appendChild(liste);
-    return section;
-  }
-  var ANCRES = [
-    ".post",
-    ".wm-sujet__section",
-    "#page-body .wrap"
-  ];
-  function bordDesMessages(doc) {
-    for (const quoi of ANCRES) {
-      const trouves = [
-        ...doc.querySelectorAll(quoi)
-      ];
-      if (trouves.length === 0) continue;
-      const droite = Math.max(...trouves.map((e) => e.getBoundingClientRect().right));
-      if (Number.isFinite(droite) && droite > 0) return droite;
-    }
-    return null;
-  }
-  var LARGEUR = 216;
-  var ECART = 16;
-  var CLE_OUVERT = "wm.recap.ouvert";
-  function choixGarde() {
-    try {
-      const v = localStorage.getItem(CLE_OUVERT);
-      return v === null ? null : v === "oui";
-    } catch {
-      return null;
-    }
-  }
-  function garderLeChoix(ouvert) {
-    try {
-      localStorage.setItem(CLE_OUVERT, ouvert ? "oui" : "non");
-    } catch {
-    }
-  }
-  function ancrerLeRecap(doc, aside) {
-    const bord = bordDesMessages(doc);
-    const e = etatDuRecap(bord === null ? null : {
-      droite: bord
-    }, doc.documentElement.clientWidth, LARGEUR, ECART, choixGarde());
-    aside.dataset.wmPose = "oui";
-    aside.dataset.wmContre = e.contre;
-    aside.dataset.wmOuvert = e.ouvert ? "oui" : "non";
-    if (e.contre === "messages") aside.style.left = `${e.gauche}px`;
-    else aside.style.removeProperty("left");
-    const languette = aside.querySelector(".wm-recap__languette");
-    languette?.setAttribute("aria-expanded", String(e.ouvert));
-    return e.ouvert;
-  }
-  var ID2 = "wm-recap";
-  async function poserLeRecap(d) {
-    const { doc, decor } = d;
-    const { sujet, mien } = await d.lire();
-    const blocs = blocsDuRecap(sujet, mien);
-    const ancien = doc.getElementById(ID2);
-    if (blocs.length === 0) {
-      ancien?.remove();
-      return false;
-    }
-    const aside = element2(doc, "aside", "wm-recap");
-    aside.id = ID2;
-    aside.setAttribute("aria-label", "O\xF9 j'en suis dans ce sujet");
-    const languette = doc.createElement("button");
-    languette.type = "button";
-    languette.className = "wm-recap__languette";
-    languette.textContent = "O\xF9 j'en suis";
-    languette.setAttribute("aria-expanded", "false");
-    languette.setAttribute("aria-controls", `${ID2}-panneau`);
-    languette.addEventListener("click", () => {
-      const ouvert = aside.dataset.wmOuvert !== "oui";
-      aside.dataset.wmOuvert = ouvert ? "oui" : "non";
-      languette.setAttribute("aria-expanded", String(ouvert));
-      garderLeChoix(ouvert);
-    });
-    aside.appendChild(languette);
-    const panneau = element2(doc, "div", "wm-recap__panneau");
-    panneau.id = `${ID2}-panneau`;
-    for (const b of blocs) panneau.appendChild(dessinerUnBloc(doc, decor, b));
-    aside.appendChild(panneau);
-    if (ancien === null) doc.body.appendChild(aside);
-    else ancien.replaceWith(aside);
-    ancrerLeRecap(doc, aside);
-    return true;
-  }
-
-  // src/domaine/experience.ts
-  var NIVEAU_MIN = 1;
-  var NIVEAU_MAX = 100;
-  var BAREME = [
-    4,
-    3,
-    2,
-    1.5,
-    1,
-    1 / 1.5,
-    1 / 2,
-    1 / 3,
-    1 / 4,
-    1 / 5
-  ];
-  var NiveauInvalide = class extends Error {
-    constructor(niveau) {
-      super(`Niveau ${niveau} hors de ${NIVEAU_MIN}\u2013${NIVEAU_MAX}.`);
-      this.name = "NiveauInvalide";
-    }
-  };
-  function exigeNiveau(niveau) {
-    if (!Number.isInteger(niveau) || niveau < NIVEAU_MIN || niveau > NIVEAU_MAX) {
-      throw new NiveauInvalide(niveau);
-    }
-  }
-  function seuil(niveau) {
-    exigeNiveau(niveau);
-    if (niveau === NIVEAU_MIN) return 0;
-    return 100 * niveau * (niveau + 1) / 2;
-  }
-
-  // src/navigateur/jauge-d-experience.ts
-  var SEGMENTS_MAX = 4;
-  function borne(x, bas, haut) {
-    return Math.max(bas, Math.min(haut, x));
-  }
-  function jaugeDuGain(niveau, xp, gain) {
-    if (!Number.isInteger(niveau) || niveau < NIVEAU_MIN || niveau > NIVEAU_MAX) return null;
-    if (!Number.isFinite(xp) || xp < 0) return null;
-    if (!Number.isFinite(gain) || gain <= 0) return null;
-    const apres = xp + gain;
-    let niveauApres = niveau;
-    while (niveauApres < NIVEAU_MAX && apres >= seuil(niveauApres + 1)) niveauApres++;
-    const tous = [];
-    for (let n = niveau; n <= niveauApres; n++) {
-      if (n === NIVEAU_MAX) {
-        tous.push({
-          niveau: n,
-          acquis: 100,
-          gagne: 0
-        });
-        continue;
-      }
-      const bas = seuil(n);
-      const large = seuil(n + 1) - bas;
-      const debut = n === niveau ? borne(xp - bas, 0, large) : 0;
-      const fin = borne(apres - bas, 0, large);
-      const acquis = Math.round(debut / large * 100);
-      const brut = Math.round(fin / large * 100) - acquis;
-      const gagne = fin > debut ? Math.max(1, brut) : 0;
-      tous.push({
-        niveau: n,
-        acquis,
-        gagne: Math.min(gagne, 100 - acquis)
-      });
-    }
-    return {
-      niveauAvant: niveau,
-      niveauApres,
-      niveauxGagnes: niveauApres - niveau,
-      segments: plier(tous),
-      resteAvantLeSuivant: niveauApres === NIVEAU_MAX ? null : seuil(niveauApres + 1) - apres
-    };
-  }
-  function plier(segments) {
-    if (segments.length <= SEGMENTS_MAX) return segments;
-    const premier = segments[0];
-    const dernier = segments[segments.length - 1];
-    const milieu = segments.slice(1, -1);
-    return [
-      premier,
-      {
-        niveau: milieu[0].niveau,
-        jusqua: milieu[milieu.length - 1].niveau,
-        acquis: 0,
-        gagne: 100
-      },
-      dernier
-    ];
-  }
-
-  // src/navigateur/vue-du-bilan.ts
-  var POKEMON_D_UN_AUTRE = "un de ses Pok\xE9mon";
-  function vueDuBilan(ligne, equipe, adresse2, mien, imageDeLOeuf = null) {
-    const sections = sectionsDuBilan(ligne, adresse2, imageDeLOeuf);
-    const section = (titre) => sections.find((s) => s.titre === titre);
-    const gains = ligne.experience.filter((x) => x.gain > 0).map((x) => {
-      const membre = mien && x.pokemonId !== void 0 ? equipe?.find((m) => m.pokemonId === x.pokemonId) : void 0;
-      if (membre !== void 0) {
-        return {
-          nom: nomDuMembre(membre),
-          especeId: membre.especeId,
-          gain: x.gain,
-          jauge: membre.xp === void 0 ? null : jaugeDuGain(membre.niveau, membre.xp, x.gain)
-        };
-      }
-      return {
-        nom: !mien && x.especeId === null ? POKEMON_D_UN_AUTRE : x.nom,
-        especeId: x.especeId,
-        gain: x.gain,
-        jauge: null
-      };
-    }).sort((a, b) => b.gain - a.gain);
-    const captures = ligne.captures.map((c) => ({
-      nom: c.nom,
-      especeId: c.especeId,
-      legende: legendeDeCapture(c.niveau, c.sexe)
-    }));
-    const gagne = section("TROUV\xC9")?.objets ?? [];
-    const depense = section("UTILIS\xC9")?.objets ?? [];
-    const croises = section("CROIS\xC9")?.pokemons ?? [];
-    return {
-      pseudo: ligne.pseudo,
-      gains,
-      captures,
-      gagne,
-      depense,
-      pokedollars: ligne.pokedollars,
-      croises,
-      vide: gains.length === 0 && captures.length === 0 && gagne.length === 0 && depense.length === 0 && croises.length === 0 && ligne.pokedollars === 0
-    };
-  }
-  function niveauxDuGain(j) {
-    if (j === null) return null;
-    return j.niveauxGagnes === 0 ? `niv. ${j.niveauAvant}` : `niv. ${j.niveauAvant} \u2192 ${j.niveauApres}`;
-  }
-  function pastilleDuGain(j) {
-    if (j === null || j.niveauxGagnes === 0) return null;
-    return j.niveauxGagnes === 1 ? "+1 niveau" : `+${j.niveauxGagnes} niveaux`;
-  }
-  function suiteDuGain(g2) {
-    const gain = `+${pokedollars2(g2.gain)} XP`;
-    if (g2.jauge === null) return gain;
-    if (g2.jauge.resteAvantLeSuivant === null) return `${gain} \xB7 niveau maximum`;
-    return `${gain} \xB7 encore ${pokedollars2(g2.jauge.resteAvantLeSuivant)} XP avant le niveau ${g2.jauge.niveauApres + 1}`;
-  }
-  function etiquetteDuSegment(s) {
-    return s.jusqua === void 0 ? String(s.niveau) : `${s.niveau}\u2013${s.jusqua}`;
-  }
-  function jaugeEnMots(g2) {
-    const niveaux = niveauxDuGain(g2.jauge);
-    return niveaux === null ? null : `${g2.nom}, ${niveaux}, ${suiteDuGain(g2)}`;
-  }
-  function ecartDePokedollars(n) {
-    return `${n > 0 ? "+" : "\u2212"}${pokedollars2(Math.abs(n))} \u20BD`;
-  }
-  function ordreDesOnglets(vues, moi) {
-    const mienne = vues.find((v) => moi !== null && v.pseudo === moi);
-    return mienne === void 0 ? vues : [
-      mienne,
-      ...vues.filter((v) => v !== mienne)
-    ];
-  }
-  function initialeDe(pseudo) {
-    const premiere = [
-      ...pseudo.trim()
-    ][0];
-    return premiere === void 0 ? "?" : premiere.toLocaleUpperCase("fr-FR");
-  }
-  function pluriel(n, un, plusieurs) {
-    return `${pokedollars2(n)} ${n > 1 ? plusieurs : un}`;
-  }
-  function resumeDuJoueur(v, mien) {
-    return resumeDesComptes({
-      captures: v.captures.length,
-      niveaux: v.gains.reduce((n, g2) => n + (g2.jauge?.niveauxGagnes ?? 0), 0),
-      xp: v.gains.reduce((n, g2) => n + g2.gain, 0),
-      trouvailles: v.gagne.reduce((n, o) => n + o.quantite, 0),
-      croises: v.croises.length
-    }, mien);
-  }
-  function resumeDesComptes(c, mien) {
-    const morceaux = [
-      c.captures > 0 ? pluriel(c.captures, "capture", "captures") : null,
-      c.niveaux > 0 ? `+${pluriel(c.niveaux, "niveau", "niveaux")}` : c.xp > 0 ? `+${pokedollars2(c.xp)} XP` : null,
-      c.trouvailles > 0 ? pluriel(c.trouvailles, "trouvaille", "trouvailles") : null,
-      c.croises > 0 ? pluriel(c.croises, "crois\xE9", "crois\xE9s") : null
-    ].filter((m) => m !== null).slice(0, 2);
-    const dit = morceaux.length === 0 ? "rien \xE0 verser" : morceaux.join(" \xB7 ");
-    return mien ? `toi \xB7 ${dit}` : dit;
-  }
-
-  // src/domaine/cloture.ts
-  function ajoute(m, cle, n) {
-    m.set(cle, (m.get(cle) ?? 0) + n);
-  }
-  function cumuler(lignes) {
-    return rejouer(lignes, sansContrainte(lignes)).effets;
-  }
-  function sansContrainte(lignes) {
-    const sac = /* @__PURE__ */ new Map();
-    for (const { evenement } of lignes) {
-      if (evenement.type === "objet_utilise") {
-        sac.set(evenement.objetId, Number.MAX_SAFE_INTEGER);
-      }
-    }
-    return {
-      sac,
-      placesEnBoite: Infinity,
-      pokedollars: Infinity
-    };
-  }
-  function rejouer(lignes, etat) {
-    const ordre = [
-      ...lignes
-    ].map((l, i) => ({
-      l,
-      i
-    })).sort((a, b) => a.l.messageId - b.l.messageId || a.i - b.i).map(({ l }) => l);
-    const stock = new Map(etat.sac);
-    const consommes = /* @__PURE__ */ new Map();
-    const ajoutes = /* @__PURE__ */ new Map();
-    const xp = /* @__PURE__ */ new Map();
-    const croisees = [];
-    const captures = [];
-    const manques = [];
-    let pokedollars3 = 0;
-    const oeufs = [];
-    for (const { evenement: e, messageId } of ordre) {
-      switch (e.type) {
-        case "croise":
-          if (!croisees.includes(e.especeId)) croisees.push(e.especeId);
-          break;
-        case "capture":
-          captures.push({
-            especeId: e.especeId,
-            niveau: e.niveau,
-            ...e.chromatique === true ? {
-              chromatique: true
-            } : {},
-            //  LE SEXE ET LE TALENT SUIVENT POUR LA MÊME RAISON : un
-            //  Pokémon capturé est un individu. Son sexe ne se retire pas
-            //  au sort dans la boîte, il se recopie de la rencontre.
-            ...e.sexe !== void 0 ? {
-              sexe: e.sexe
-            } : {},
-            ...e.talentId !== void 0 && e.talentId > 0 ? {
-              talentId: e.talentId
-            } : {}
-          });
-          break;
-        case "xp":
-          xp.set(e.pokemonId, (xp.get(e.pokemonId) ?? 0) + e.gain);
-          break;
-        case "objet_trouve":
-          ajoute(stock, e.objetId, e.quantite);
-          ajoute(ajoutes, e.objetId, e.quantite);
-          break;
-        case "objet_utilise": {
-          const dispo = stock.get(e.objetId) ?? 0;
-          if (dispo < e.quantite) {
-            manques.push({
-              quoi: "objet",
-              objetId: e.objetId,
-              demande: e.quantite,
-              disponible: dispo
-            });
-            break;
-          }
-          stock.set(e.objetId, dispo - e.quantite);
-          ajoute(consommes, e.objetId, e.quantite);
-          break;
-        }
-        case "pokedollars":
-          pokedollars3 += e.montant;
-          break;
-        case "oeuf_trouve":
-          oeufs.push({
-            zoneId: e.zoneId,
-            messageId
-          });
-          break;
-      }
-    }
-    if (captures.length > etat.placesEnBoite) {
-      manques.push({
-        quoi: "place",
-        demande: captures.length,
-        disponible: etat.placesEnBoite
-      });
-    }
-    if (etat.pokedollars + pokedollars3 < 0) {
-      manques.push({
-        quoi: "argent",
-        demande: -pokedollars3,
-        disponible: etat.pokedollars
-      });
-    }
-    return {
-      manques,
-      effets: {
-        especesCroisees: croisees,
-        captures,
-        xpParPokemon: xp,
-        objetsConsommes: consommes,
-        objetsAjoutes: ajoutes,
-        pokedollars: pokedollars3,
-        oeufs
-      }
-    };
-  }
-
-  // src/navigateur/bilan.ts
-  function entier(valeur) {
-    return typeof valeur === "number" && Number.isFinite(valeur) ? valeur : null;
-  }
-  function entierPositif(valeur) {
-    const n = entier(valeur);
-    return n !== null && Number.isInteger(n) && n > 0 ? n : null;
-  }
-  function texte2(valeur) {
-    return typeof valeur === "string" && valeur !== "" ? valeur : null;
-  }
-  function evenementDepuis(type, charge) {
-    if (typeof charge !== "object" || charge === null) return null;
-    const c = charge;
-    switch (type) {
-      case "croise": {
-        const especeId = entierPositif(c.especeId);
-        return especeId === null ? null : {
-          type: "croise",
-          especeId
-        };
-      }
-      case "capture": {
-        const especeId = entierPositif(c.especeId);
-        const niveau = entierPositif(c.niveau);
-        if (especeId === null || niveau === null) return null;
-        const sexe = c.sexe === "m" || c.sexe === "f" ? c.sexe : void 0;
-        return {
-          type: "capture",
-          especeId,
-          niveau,
-          ...sexe === void 0 ? {} : {
-            sexe
-          }
-        };
-      }
-      case "xp": {
-        const pokemonId = texte2(c.pokemonId);
-        const gain = entier(c.gain);
-        return pokemonId === null || gain === null ? null : {
-          type: "xp",
-          pokemonId,
-          gain
-        };
-      }
-      case "objet_trouve":
-      case "objet_utilise": {
-        const objetId = entierPositif(c.objetId);
-        const quantite = entierPositif(c.quantite);
-        return objetId === null || quantite === null ? null : {
-          type,
-          objetId,
-          quantite
-        };
-      }
-      case "oeuf_trouve": {
-        const zoneId = entierPositif(c.zoneId);
-        return zoneId === null ? null : {
-          type: "oeuf_trouve",
-          zoneId
-        };
-      }
-      case "pokedollars": {
-        const montant = entier(c.montant);
-        return montant === null ? null : {
-          type: "pokedollars",
-          montant
-        };
-      }
-      default:
-        return null;
-    }
-  }
-  function lignesDepuis(donnees) {
-    if (!Array.isArray(donnees)) return [];
-    const sortie = [];
-    for (const brut of donnees) {
-      if (typeof brut !== "object" || brut === null) continue;
-      const r = brut;
-      const joueurId = texte2(r.joueur_id);
-      const messageId = entierPositif(r.message_id);
-      if (joueurId === null || messageId === null) continue;
-      const evenement = evenementDepuis(r.type, r.charge);
-      if (evenement === null) continue;
-      sortie.push({
-        joueurId,
-        ligne: {
-          messageId,
-          evenement
-        }
-      });
-    }
-    return sortie;
-  }
-  function parJoueur(lignes) {
-    const par = /* @__PURE__ */ new Map();
-    for (const { joueurId, ligne } of lignes) {
-      const sien = par.get(joueurId);
-      if (sien === void 0) par.set(joueurId, [
-        ligne
-      ]);
-      else sien.push(ligne);
-    }
-    return par;
-  }
-  function aNommer(effets) {
-    const especes = new Set(effets.especesCroisees);
-    for (const c of effets.captures) especes.add(c.especeId);
-    const objets = /* @__PURE__ */ new Set([
-      ...effets.objetsAjoutes.keys(),
-      ...effets.objetsConsommes.keys()
-    ]);
-    return {
-      especes: [
-        ...especes
-      ],
-      objets: [
-        ...objets
-      ]
-    };
-  }
-  function nomme(id, noms) {
-    return noms.get(id) ?? `#${id}`;
-  }
-  var POKEMON_SANS_NOM = "ton Pok\xE9mon";
-  function ligneEnAttente(pseudo, lignes, noms) {
-    const e = cumuler(lignes);
-    return {
-      pseudo,
-      captures: e.captures.map((c) => ({
-        nom: nomme(c.especeId, noms.especes),
-        especeId: c.especeId,
-        niveau: c.niveau,
-        //  LE SEXE TRAVERSE quand le registre le porte : le bilan en
-        //  écran de fin de combat l'écrit sous la capture.
-        ...c.sexe === void 0 ? {} : {
-          sexe: c.sexe
-        }
-      })),
-      croisees: e.especesCroisees.map((id) => ({
-        nom: nomme(id, noms.especes),
-        especeId: id
-      })),
-      experience: [
-        ...e.xpParPokemon
-      ].map(([pokemonId, gain]) => {
-        const p = noms.pokemon.get(pokemonId);
-        return {
-          nom: p?.nom ?? POKEMON_SANS_NOM,
-          especeId: p?.especeId ?? null,
-          //  L'IDENTIFIANT TRAVERSE, et c'est par lui que le
-          //  récapitulatif apparie le gain avec le membre d'équipe qui
-          //  l'a fait — donc qu'il peut montrer un sprite et une jauge
-          //  au lieu d'écrire « ton Pokémon +285 » (3 décembre).
-          pokemonId,
-          gain
-        };
-      }),
-      //  L'IDENTIFIANT D'OBJET TRAVERSE LUI AUSSI, et pour la même
-      //  raison que celui du Pokémon : c'est par lui qu'on retrouve la
-      //  vignette de l'objet. « C'est ici que je voulais tous les
-      //  sprites » — 3 décembre, en pointant ce module-ci.
-      ajoutes: [
-        ...e.objetsAjoutes
-      ].map(([id, quantite]) => ({
-        objet: nomme(id, noms.objets),
-        quantite,
-        objetId: id
-      })),
-      consommes: [
-        ...e.objetsConsommes
-      ].map(([id, quantite]) => ({
-        objet: nomme(id, noms.objets),
-        quantite,
-        objetId: id
-      })),
-      pokedollars: e.pokedollars,
-      ...e.oeufs.length > 0 ? {
-        oeufs: e.oeufs.length
-      } : {}
-    };
-  }
-  function pseudoParJoueur(lignes, pseudoDuMessage, pseudoDuJoueur = () => null) {
-    const pseudos = /* @__PURE__ */ new Map();
-    for (const { joueurId, ligne } of lignes) {
-      if (pseudos.has(joueurId)) continue;
-      const lu3 = pseudoDuMessage(ligne.messageId) ?? pseudoDuJoueur(joueurId);
-      if (lu3 !== null && lu3 !== "") pseudos.set(joueurId, lu3);
-    }
-    return pseudos;
-  }
-  function repertoireDesJoueurs(noms) {
-    const table = new Map((noms ?? []).map((n) => [
-      n.joueurId,
-      n.pseudo
-    ]));
-    return (joueurId) => table.get(joueurId) ?? null;
-  }
-  function colonnesDuBilan(lignes, pseudos, noms) {
-    const sortie = [];
-    for (const [joueurId, siennes] of parJoueur(lignes)) {
-      const pseudo = pseudos.get(joueurId);
-      if (pseudo === void 0) continue;
-      sortie.push({
-        joueurId,
-        ligne: ligneEnAttente(pseudo, siennes, noms)
-      });
-    }
-    return sortie;
-  }
-  function etatDuBoutonDeCloture(demandee) {
-    return demandee ? {
-      demandee,
-      libelle: "Annuler la cl\xF4ture",
-      note: "C'est \xE9crit dans ta r\xE9ponse. Il reste \xE0 l'envoyer."
-    } : {
-      demandee,
-      libelle: "Cl\xF4turer le sujet",
-      note: "Le mot sera \xE9crit dans ta r\xE9ponse. Rien ne part sans toi."
-    };
-  }
-
-  // src/navigateur/redaction.ts
-  var MOT_DE_CLOTURE = "[cloture]";
-  var EST_UNE_CLOTURE = /\[\s*cl[oô]ture\s*\]/i;
-  function clotureDemandee(texte4) {
-    return EST_UNE_CLOTURE.test(texte4);
-  }
-  function avecLaCloture(texte4) {
-    if (clotureDemandee(texte4)) return texte4;
-    const propre = texte4.replace(/\s+$/, "");
-    return propre === "" ? MOT_DE_CLOTURE : `${propre}
-
-${MOT_DE_CLOTURE}`;
-  }
-  function sansLaCloture(texte4) {
-    return texte4.replace(EST_UNE_CLOTURE, "").replace(/\s+$/, "");
-  }
-  function basculerLaCloture(texte4) {
-    return clotureDemandee(texte4) ? sansLaCloture(texte4) : avecLaCloture(texte4);
-  }
-
-  // src/adaptateurs/navigateur/module-bilan.ts
-  function image(doc, classe, adresse2) {
-    const img = doc.createElement("img");
-    img.className = classe;
-    img.src = adresse2;
-    img.alt = "";
-    img.loading = "lazy";
-    return img;
-  }
-  function spriteDe(doc, decor, especeId, classe) {
-    if (decor === null || especeId === null) return null;
-    const adresse2 = adresseDuSprite2(decor.depot, especeId);
-    return adresse2 === null ? null : image(doc, classe, adresse2);
-  }
-  function ligneDeGain(doc, decor, g2) {
-    const ligne = element3(doc, "div", "wm-bilan__gain");
-    const sprite2 = spriteDe(doc, decor, g2.especeId, "wm-bilan__gain-sprite");
-    if (sprite2 !== null) ligne.appendChild(sprite2);
-    const corps = element3(doc, "div", "wm-bilan__gain-corps");
-    const tete = element3(doc, "p", "wm-bilan__gain-tete");
-    tete.appendChild(element3(doc, "span", "wm-bilan__gain-nom", g2.nom));
-    const niveaux = niveauxDuGain(g2.jauge);
-    if (niveaux !== null) {
-      tete.appendChild(element3(doc, "span", "wm-bilan__gain-niveau", niveaux));
-    }
-    const pastille = pastilleDuGain(g2.jauge);
-    if (pastille !== null) {
-      tete.appendChild(element3(doc, "span", "wm-bilan__gain-pastille", pastille));
-    }
-    corps.appendChild(tete);
-    if (g2.jauge !== null) {
-      const jauge2 = element3(doc, "div", "wm-bilan__jauge");
-      jauge2.setAttribute("role", "img");
-      jauge2.setAttribute("aria-label", jaugeEnMots(g2) ?? "");
-      for (const s of g2.jauge.segments) {
-        const segment = element3(doc, "div", "wm-bilan__segment");
-        if (s.jusqua !== void 0) segment.classList.add("wm-bilan__segment--plie");
-        segment.setAttribute("aria-hidden", "true");
-        const barre = element3(doc, "div", "wm-bilan__barre");
-        const acquis = element3(doc, "span", "wm-bilan__acquis");
-        acquis.style.width = `${s.acquis}%`;
-        const gagne = element3(doc, "span", "wm-bilan__gagne");
-        gagne.style.width = `${s.gagne}%`;
-        barre.append(acquis, gagne);
-        segment.append(barre, element3(doc, "span", "wm-bilan__palier", etiquetteDuSegment(s)));
-        jauge2.appendChild(segment);
-      }
-      corps.appendChild(jauge2);
-    }
-    corps.appendChild(element3(doc, "p", "wm-bilan__gain-suite", suiteDuGain(g2)));
-    ligne.appendChild(corps);
-    return ligne;
-  }
-  function titreDeSection(doc, titre) {
-    return element3(doc, "p", "wm-bilan__section", titre);
-  }
-  function carteDePokemon(doc, decor, p, classe) {
-    const carte = element3(doc, "span", classe);
-    const sprite2 = spriteDe(doc, decor, p.especeId, "wm-bilan__sprite");
-    if (sprite2 !== null) carte.appendChild(sprite2);
-    carte.appendChild(element3(doc, "span", "wm-bilan__nom", p.nom));
-    if (p.legende !== "") carte.appendChild(element3(doc, "span", "wm-bilan__legende", p.legende));
-    return carte;
-  }
-  function carteDObjet(doc, o) {
-    const carte = element3(doc, "span", "wm-bilan__objet");
-    if (o.adresse !== null) carte.appendChild(image(doc, "wm-bilan__objet-image", o.adresse));
-    carte.append(element3(doc, "span", "wm-bilan__objet-nom", o.nom), element3(doc, "span", "wm-bilan__objet-dit", `\xD7 ${o.quantite}`));
-    return carte;
-  }
-  function carteDePokedollars(doc, decor, n) {
-    const carte = element3(doc, "span", "wm-bilan__objet wm-bilan__objet--argent");
-    const adresse2 = adresseDesPokedollars(decor?.depot ?? null);
-    if (adresse2 !== null) carte.appendChild(image(doc, "wm-bilan__objet-image", adresse2));
-    carte.append(element3(doc, "span", "wm-bilan__objet-nom", "Pok\xE9dollars"), element3(doc, "span", "wm-bilan__objet-dit", ecartDePokedollars(n)));
-    return carte;
-  }
-  function colonneDuJoueur(doc, decor, v, mien, avecPseudo = true) {
-    const colonne = element3(doc, "article", "wm-bilan__colonne");
-    if (avecPseudo) colonne.appendChild(element3(doc, "h3", "wm-bilan__pseudo", `@${v.pseudo}`));
-    if (v.vide) {
-      colonne.appendChild(element3(doc, "p", "wm-bilan__rien", "Rien \xE0 verser pour l'instant."));
-      return colonne;
-    }
-    const corps = element3(doc, "div", "wm-bilan__corps");
-    if (v.gains.length > 0) {
-      const equipe = element3(doc, "div", "wm-bilan__equipe");
-      equipe.appendChild(titreDeSection(doc, mien ? "Ton \xE9quipe" : "Son \xE9quipe"));
-      const liste = element3(doc, "div", "wm-bilan__gains");
-      if (v.gains.length === 1 && mien) liste.classList.add("wm-bilan__gains--seul");
-      for (const g2 of v.gains) liste.appendChild(ligneDeGain(doc, decor, g2));
-      equipe.appendChild(liste);
-      corps.appendChild(equipe);
-    }
-    const butin = element3(doc, "div", "wm-bilan__butin");
-    const bande = (classe, cartes) => {
-      const b = element3(doc, "div", classe);
-      b.append(...cartes);
-      return b;
-    };
-    if (v.captures.length > 0) {
-      butin.append(titreDeSection(doc, "Captur\xE9"), bande("wm-bilan__prises", v.captures.map((c) => carteDePokemon(doc, decor, c, "wm-bilan__prise wm-bilan__prise--capture"))));
-    }
-    const gagne = v.gagne.map((o) => carteDObjet(doc, o));
-    if (v.pokedollars > 0) gagne.push(carteDePokedollars(doc, decor, v.pokedollars));
-    if (gagne.length > 0) {
-      butin.append(titreDeSection(doc, "Gagn\xE9"), bande("wm-bilan__objets", gagne));
-    }
-    const depense = v.depense.map((o) => carteDObjet(doc, o));
-    if (v.pokedollars < 0) depense.push(carteDePokedollars(doc, decor, v.pokedollars));
-    if (depense.length > 0) {
-      butin.append(titreDeSection(doc, "D\xE9pens\xE9"), bande("wm-bilan__objets", depense));
-    }
-    if (v.croises.length > 0) {
-      butin.append(titreDeSection(doc, "Crois\xE9"), bande("wm-bilan__prises", v.croises.map((c) => carteDePokemon(doc, decor, c, "wm-bilan__prise"))));
-    }
-    if (butin.childElementCount > 0) corps.appendChild(butin);
-    colonne.appendChild(corps);
-    return colonne;
-  }
-  function sujetDepuisAdresse(chemin) {
-    const trouve = /^\/t(\d+)(?:p\d+)?-/.exec(chemin);
-    return trouve === null ? null : Number(trouve[1]);
-  }
-  function pseudoLu(brut) {
-    return (brut ?? "").replace(/\s+/g, " ").trim().replace(/^@\s*/, "").trim();
-  }
-  function sansDecor(nom) {
-    if (nom === null) return "";
-    const copie = nom.cloneNode(true);
-    for (const pose of copie.querySelectorAll("[class*='wm-']")) pose.remove();
-    return copie.textContent ?? "";
-  }
-  function lecteurDAvatars(doc) {
-    const avatars = /* @__PURE__ */ new Map();
-    for (const post of doc.querySelectorAll('[class*="post--"]')) {
-      const pseudo = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
-      const src = post.querySelector(".postprofile-avatar img")?.getAttribute("src");
-      if (pseudo !== "" && src && !avatars.has(pseudo)) avatars.set(pseudo, src);
-    }
-    return avatars;
-  }
-  function lecteurDePseudos(doc) {
-    const pseudos = /* @__PURE__ */ new Map();
-    for (const post of doc.querySelectorAll('[class*="post--"]')) {
-      const trouve = /post--(\d+)/.exec(post.className);
-      if (trouve === null) continue;
-      const texte4 = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
-      if (texte4 !== "") pseudos.set(Number(trouve[1]), texte4);
-    }
-    return (messageId) => pseudos.get(messageId) ?? null;
-  }
-  function element3(doc, balise2, classe, texte4) {
-    const e = doc.createElement(balise2);
-    e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
-    return e;
-  }
-  function premierMessage(doc) {
-    return doc.querySelector('[class*="post--"]');
-  }
-  function boutonDeCloture(doc, brouillon) {
-    const zone = element3(doc, "div", "wm-bilan__cloture");
-    const bouton2 = doc.createElement("button");
-    bouton2.type = "button";
-    bouton2.className = "wm-bilan__bouton";
-    const note = element3(doc, "p", "wm-bilan__cloture-note");
-    const rafraichir = () => {
-      const { demandee, libelle: libelle2, note: texte4 } = etatDuBoutonDeCloture(clotureDemandee(brouillon.lire()));
-      bouton2.textContent = libelle2;
-      bouton2.setAttribute("aria-pressed", String(demandee));
-      bouton2.classList.toggle("wm-bilan__bouton--pose", demandee);
-      note.textContent = texte4;
-    };
-    bouton2.addEventListener("click", () => {
-      brouillon.ecrire(basculerLaCloture(brouillon.lire()));
-      rafraichir();
-      amenerAlaReponse(doc);
-    });
-    brouillon.surChangement(rafraichir);
-    rafraichir();
-    zone.appendChild(bouton2);
-    zone.appendChild(note);
-    return zone;
-  }
-  function amenerAlaReponse(doc) {
-    const cible = doc.querySelector("#quick_reply") ?? doc.querySelector("form[name=post]") ?? doc.querySelector("#text_editor_textarea");
-    try {
-      cible?.scrollIntoView?.({
-        block: "center"
-      });
-      doc.querySelector("#text_editor_textarea")?.focus?.();
-    } catch {
-    }
-  }
-  function rangeeDOnglets(doc, entrees, prefixe) {
-    const onglets = element3(doc, "div", "wm-bilan__onglets");
-    onglets.setAttribute("role", "tablist");
-    onglets.setAttribute("aria-label", "Joueurs du sujet");
-    const boutons = [];
-    const ouvrir = (n, focus) => {
-      boutons.forEach((b, k) => {
-        b.setAttribute("aria-selected", String(k === n));
-        b.tabIndex = k === n ? 0 : -1;
-        entrees[k].panneau.hidden = k !== n;
-      });
-      if (focus) boutons[n].focus();
-    };
-    entrees.forEach(({ pseudo, resume, avatar, panneau }, n) => {
-      const id = `${prefixe}-${n}`;
-      const bouton2 = doc.createElement("button");
-      bouton2.type = "button";
-      bouton2.className = "wm-bilan__onglet";
-      bouton2.id = id;
-      bouton2.setAttribute("role", "tab");
-      bouton2.setAttribute("aria-controls", `${id}-panneau`);
-      if (avatar !== null) {
-        bouton2.appendChild(image(doc, "wm-bilan__bulle", avatar));
-      } else {
-        const lettre = element3(doc, "span", "wm-bilan__bulle wm-bilan__bulle--lettre", initialeDe(pseudo));
-        lettre.setAttribute("aria-hidden", "true");
-        bouton2.appendChild(lettre);
-      }
-      const textes = element3(doc, "span", "wm-bilan__onglet-textes");
-      textes.append(element3(doc, "span", "wm-bilan__onglet-nom", pseudo), element3(doc, "span", "wm-bilan__onglet-resume", resume));
-      bouton2.appendChild(textes);
-      bouton2.addEventListener("click", () => ouvrir(n, false));
-      bouton2.addEventListener("keydown", (e) => {
-        const cible = e.key === "ArrowRight" ? (n + 1) % entrees.length : e.key === "ArrowLeft" ? (n - 1 + entrees.length) % entrees.length : e.key === "Home" ? 0 : e.key === "End" ? entrees.length - 1 : null;
-        if (cible === null) return;
-        e.preventDefault();
-        ouvrir(cible, true);
-      });
-      panneau.id = `${id}-panneau`;
-      panneau.setAttribute("role", "tabpanel");
-      panneau.setAttribute("aria-labelledby", id);
-      boutons.push(bouton2);
-      onglets.appendChild(bouton2);
-    });
-    ouvrir(0, false);
-    return onglets;
-  }
-  async function poserLeBilan({ doc, registre, catalogue, brouillon = null, decor = null, pseudosDuSujet, moi = null, monAvatar = null, equipeDuSujet }) {
-    const sujetId = sujetDepuisAdresse(doc.location?.pathname ?? "");
-    if (sujetId === null) return false;
-    const ancre = premierMessage(doc);
-    if (ancre === null) return false;
-    const lignes = lignesDepuis(await registre.lignesDuSujet(sujetId));
-    if (lignes.length === 0) return false;
-    const tout = cumuler([
-      ...parJoueur(lignes).values()
-    ].flat());
-    const quoi = aNommer(tout);
-    const especes = /* @__PURE__ */ new Map();
-    for (const id of quoi.especes) {
-      const nom = await catalogue.nomEspece(id);
-      if (nom !== null) especes.set(id, nom);
-    }
-    const objets = await registre.nomsDObjets(quoi.objets);
-    const [noms, equipe] = await Promise.all([
-      pseudosDuSujet === void 0 ? [] : pseudosDuSujet(sujetId).catch(() => []),
-      equipeDuSujet === void 0 ? null : equipeDuSujet(sujetId).catch(() => null)
-    ]);
-    const pokemon = /* @__PURE__ */ new Map();
-    for (const m of equipe ?? []) {
-      if (m.pokemonId !== void 0) {
-        pokemon.set(m.pokemonId, {
-          nom: nomDuMembre(m),
-          especeId: m.especeId
-        });
-      }
-    }
-    const colonnes = colonnesDuBilan(lignes, pseudoParJoueur(lignes, lecteurDePseudos(doc), repertoireDesJoueurs(noms)), {
-      especes,
-      objets,
-      pokemon
-    });
-    if (colonnes.length === 0) return false;
-    const adresse2 = decor === null ? () => null : composerLesAdresses(decor.vignettes ?? null, decor.fossiles ?? null, decor.depot);
-    const module = element3(doc, "section", "wm-bilan");
-    module.setAttribute("aria-label", "Bilan du sujet");
-    const cadre2 = element3(doc, "div", "wm-bilan__cadre");
-    const titre = element3(doc, "h2", "wm-bilan__titre", "Bilan du sujet");
-    cadre2.appendChild(titre);
-    const vues = ordreDesOnglets(colonnes.map(({ ligne }) => {
-      const mien = moi !== null && ligne.pseudo === moi;
-      return {
-        pseudo: ligne.pseudo,
-        mien,
-        vue: vueDuBilan(ligne, mien ? equipe : null, adresse2, mien, adresseDeLOeuf(decor?.depot ?? null))
-      };
-    }), moi);
-    const grille = element3(doc, "div", "wm-bilan__colonnes");
-    if (vues.length === 1) {
-      const [{ vue, mien }] = vues;
-      grille.appendChild(colonneDuJoueur(doc, decor, vue, mien));
-    } else {
-      titre.classList.add("wm-bilan__titre--cache");
-      module.classList.add("wm-bilan--onglets");
-      const avatars = lecteurDAvatars(doc);
-      const entrees = vues.map(({ pseudo, mien, vue }) => ({
-        pseudo,
-        resume: resumeDuJoueur(vue, mien),
-        avatar: (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null,
-        panneau: colonneDuJoueur(doc, decor, vue, mien, false)
-      }));
-      for (const e of entrees) grille.appendChild(e.panneau);
-      module.appendChild(rangeeDOnglets(doc, entrees, "wm-bilan-onglet"));
-    }
-    cadre2.appendChild(grille);
-    const pied = element3(doc, "div", "wm-bilan__pied");
-    pied.appendChild(element3(doc, "p", "wm-bilan__note", "Rien n'est acquis tant que le sujet n'est pas cl\xF4tur\xE9."));
-    if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
-    cadre2.appendChild(pied);
-    module.appendChild(cadre2);
-    ancre.parentNode?.insertBefore(module, ancre);
-    return true;
-  }
-
   // src/adaptateurs/navigateur/module-messenger.ts
   var CLASSE_BULLE = "wm-messenger-bulle";
   var ETIQUETTE = "Tchat";
   var SELECTEURS_BOUTON = "#FAM-button, #FAM-button-open";
   function habillerLeBouton(doc) {
-    const bouton2 = doc.querySelector(SELECTEURS_BOUTON);
-    if (bouton2 === null) return false;
-    if (bouton2.classList.contains(CLASSE_BULLE)) return false;
-    bouton2.classList.add(CLASSE_BULLE);
-    bouton2.querySelector(`.${CLASSE_BULLE}__texte, .wm-messenger-range__texte`)?.remove();
-    bouton2.setAttribute("aria-label", ETIQUETTE);
-    bouton2.setAttribute("title", ETIQUETTE);
-    bouton2.setAttribute("role", "button");
-    if (!bouton2.hasAttribute("tabindex")) bouton2.setAttribute("tabindex", "0");
+    const bouton3 = doc.querySelector(SELECTEURS_BOUTON);
+    if (bouton3 === null) return false;
+    if (bouton3.classList.contains(CLASSE_BULLE)) return false;
+    bouton3.classList.add(CLASSE_BULLE);
+    bouton3.querySelector(`.${CLASSE_BULLE}__texte, .wm-messenger-range__texte`)?.remove();
+    bouton3.setAttribute("aria-label", ETIQUETTE);
+    bouton3.setAttribute("title", ETIQUETTE);
+    bouton3.setAttribute("role", "button");
+    if (!bouton3.hasAttribute("tabindex")) bouton3.setAttribute("tabindex", "0");
     return true;
   }
   var SELECTEUR_LOGO = ".wm-nav__logo";
@@ -4512,13 +5700,13 @@ ${MOT_DE_CLOTURE}`;
       const r = f;
       const id = nombre2(r.id);
       const morceauId = nombre2(r.morceauId);
-      const objet = mot2(r.objet);
-      if (id <= 0 || morceauId <= 0 || objet === "") continue;
+      const objet2 = mot2(r.objet);
+      if (id <= 0 || morceauId <= 0 || objet2 === "") continue;
       fossiles.push({
         clef: mot2(r.clef),
         id,
         slug: mot2(r.slug),
-        objet,
+        objet: objet2,
         morceauId,
         especeId: nombre2(r.especeId),
         espece: mot2(r.espece),
@@ -4702,14 +5890,14 @@ ${MOT_DE_CLOTURE}`;
 
   // src/adaptateurs/navigateur/module-fossiles.ts
   var CIBLE = "[data-wm-fossiles]";
-  function el4(doc, balise2, classe, texte4) {
+  function el5(doc, balise2, classe, texte5) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
+    if (texte5 !== void 0) e.textContent = texte5;
     return e;
   }
   function cadreDuFossile(doc, c, decor) {
-    const cadre2 = el4(doc, "div", "wm-fossiles__cadre");
+    const cadre2 = el5(doc, "div", "wm-fossiles__cadre");
     cadre2.dataset.wmA = cequOnADeLaCase(c);
     const pose = (adresse2, classe) => {
       if (adresse2 === null) return false;
@@ -4724,16 +5912,16 @@ ${MOT_DE_CLOTURE}`;
     const poserLeCompte = () => {
       const n = compteDeLaCase(c);
       if (n.entiers !== null && n.morceaux !== null) {
-        const pastille = el4(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
-        pastille.append(el4(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
+        const pastille = el5(doc, "span", "wm-fossiles__compte wm-fossiles__compte--deux");
+        pastille.append(el5(doc, "span", "wm-fossiles__part", `${n.morceaux.a}/${n.morceaux.requis}`), doc.createTextNode(` + \xD7${n.entiers}`));
         cadre2.append(pastille);
         return;
       }
       const classe = n.morceaux !== null ? "wm-fossiles__compte wm-fossiles__compte--morceaux" : "wm-fossiles__compte";
-      cadre2.append(el4(doc, "span", classe, texteDuCompte(n)));
+      cadre2.append(el5(doc, "span", classe, texteDuCompte(n)));
     };
     if (c.entiers === 0) {
-      const pile = el4(doc, "div", "wm-fossiles__pile");
+      const pile = el5(doc, "div", "wm-fossiles__pile");
       for (let n = 1; n <= c.requis; n++) {
         const a = decor.adresseDeFossile(c.fossile.clef, n);
         if (a === null) continue;
@@ -4755,18 +5943,18 @@ ${MOT_DE_CLOTURE}`;
     return cadre2;
   }
   function caseDuFossile(doc, c, decor) {
-    const li = el4(doc, "li", "wm-fossiles__case");
+    const li = el5(doc, "li", "wm-fossiles__case");
     li.dataset.wmA = cequOnADeLaCase(c);
     li.dataset.wmFossile = c.fossile.clef;
     li.append(cadreDuFossile(doc, c, decor));
-    li.append(el4(doc, "p", "wm-fossiles__nom", c.fossile.objet));
+    li.append(el5(doc, "p", "wm-fossiles__nom", c.fossile.objet));
     if (c.fossile.espece !== "") {
-      li.append(el4(doc, "p", "wm-fossiles__espece", c.fossile.espece));
+      li.append(el5(doc, "p", "wm-fossiles__espece", c.fossile.espece));
     }
     if (c.fossile.moitie !== null) {
       li.dataset.wmMoitie = c.fossile.moitie;
       if (c.avecQuoi !== null) {
-        li.append(el4(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
+        li.append(el5(doc, "p", "wm-fossiles__manque", "pr\xEAt \u2014 il lui faut son autre moiti\xE9"));
       }
       return li;
     }
@@ -4793,23 +5981,23 @@ ${MOT_DE_CLOTURE}`;
     return b;
   }
   function rangeeDeLaPaire(doc, c, decor) {
-    const li = el4(doc, "li", "wm-paires__ligne");
+    const li = el5(doc, "li", "wm-paires__ligne");
     li.dataset.wmPaire = `${c.paire.haut}+${c.paire.bas}`;
     if (c.prete) li.dataset.wmPret = "oui";
-    const deux = el4(doc, "div", "wm-paires__deux");
+    const deux = el5(doc, "div", "wm-paires__deux");
     deux.append(cadreDuFossile(doc, c.haut, decor));
-    deux.append(el4(doc, "span", "wm-paires__plus", "+"));
+    deux.append(el5(doc, "span", "wm-paires__plus", "+"));
     deux.append(cadreDuFossile(doc, c.bas, decor));
     li.append(deux);
-    const dit = el4(doc, "div", "wm-paires__dit");
-    dit.append(el4(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
-    dit.append(el4(doc, "p", "wm-fossiles__espece", c.paire.espece));
+    const dit = el5(doc, "div", "wm-paires__dit");
+    dit.append(el5(doc, "p", "wm-fossiles__nom", `${c.haut.fossile.objet} + ${c.bas.fossile.objet}`));
+    dit.append(el5(doc, "p", "wm-fossiles__espece", c.paire.espece));
     if (!c.prete) {
       const manque = [
         c.haut,
         c.bas
       ].filter((x) => x.avecQuoi === null).map((x) => x.fossile.objet).join(" et ");
-      dit.append(el4(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
+      dit.append(el5(doc, "p", "wm-fossiles__manque", `il te manque ${manque}`));
     }
     li.append(dit);
     if (c.prete && c.haut.avecQuoi !== null && c.bas.avecQuoi !== null) {
@@ -4828,18 +6016,18 @@ ${MOT_DE_CLOTURE}`;
     const hote = doc.querySelector(CIBLE);
     if (hote === null) return 0;
     if (lus.fossiles.length === 0) {
-      hote.replaceChildren(el4(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
+      hote.replaceChildren(el5(doc, "p", "wm-fossiles__mot", "La liste des fossiles n'a pas pu \xEAtre lue."));
       return 0;
     }
-    const liste = el4(doc, "ul", "wm-fossiles");
+    const liste2 = el5(doc, "ul", "wm-fossiles");
     const planche = plancheDesFossiles(lus, sac ?? []);
-    for (const c of planche) liste.append(caseDuFossile(doc, c, decor));
-    const mot2 = el4(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
-    hote.replaceChildren(mot2, liste);
+    for (const c of planche) liste2.append(caseDuFossile(doc, c, decor));
+    const mot2 = el5(doc, "p", "wm-fossiles__mot", sac === null ? "Connecte-toi pour voir ce que tu as dans ton sac." : planche.some((c) => c.avecQuoi !== null) ? "En couleur, ce que tu as. Clique sur un fossile que tu peux r\xE9veiller." : "En couleur, ce que tu as. Il te faut trois morceaux, ou un fossile entier.");
+    hote.replaceChildren(mot2, liste2);
     const paires = pairesDesFossiles(lus, sac ?? []);
     if (paires.length > 0) {
-      hote.append(el4(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el4(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
-      const l = el4(doc, "ul", "wm-paires");
+      hote.append(el5(doc, "h3", "wm-paires__titre", "Ceux qui vont par deux"), el5(doc, "p", "wm-fossiles__mot", "Ces quatre-l\xE0 ne r\xE9veillent rien tout seuls. Il en faut un de chaque c\xF4t\xE9, et les deux partent ensemble."));
+      const l = el5(doc, "ul", "wm-paires");
       for (const c of paires) l.append(rangeeDeLaPaire(doc, c, decor));
       hote.append(l);
     }
@@ -4850,14 +6038,14 @@ ${MOT_DE_CLOTURE}`;
     const boutons = Array.from(hote.querySelectorAll("button[data-wm-choix]"));
     if (boutons.length === 0) return false;
     const choisis = /* @__PURE__ */ new Map();
-    const barre = el4(doc, "div", "wm-fossiles__panier");
+    const barre = el5(doc, "div", "wm-fossiles__panier");
     barre.hidden = true;
-    const compte = el4(doc, "p", "wm-fossiles__combien");
+    const compte = el5(doc, "p", "wm-fossiles__combien");
     const partir = doc.createElement("a");
     partir.className = "wm-fossiles__partir";
     barre.append(compte, partir);
     hote.append(barre);
-    const nomDe = (b) => {
+    const nomDe2 = (b) => {
       const li = b.closest("li");
       return li?.querySelector(".wm-fossiles__espece")?.textContent ?? li?.querySelector(".wm-fossiles__nom")?.textContent ?? "ce fossile";
     };
@@ -4885,7 +6073,7 @@ ${MOT_DE_CLOTURE}`;
         } else {
           choisis.set(cle, lu3);
           b.setAttribute("aria-pressed", "true");
-          b.textContent = `${nomDe(b)} est dans la demande \u2014 retirer`;
+          b.textContent = `${nomDe2(b)} est dans la demande \u2014 retirer`;
         }
         redire();
       });
@@ -4913,7 +6101,7 @@ ${MOT_DE_CLOTURE}`;
       }
     };
   }
-  function remplirLaReponse(doc, lus, ecrire) {
+  function remplirLaReponse(doc, lus, ecrire2) {
     const vue = doc.defaultView;
     if (vue === null) return false;
     const p = new URLSearchParams(vue.location.search);
@@ -4921,7 +6109,7 @@ ${MOT_DE_CLOTURE}`;
     const lues = lireLesDemandes(vue.location.hash, lus);
     if (lues === null) return false;
     vue.history.replaceState(null, "", vue.location.pathname + vue.location.search);
-    return ecrire(messageDesDemandes(lues.map((lu3) => ({
+    return ecrire2(messageDesDemandes(lues.map((lu3) => ({
       fossile: lu3.fossile,
       avecQuoi: lu3.avecQuoi,
       seconde: lu3.seconde,
@@ -4955,7 +6143,7 @@ ${MOT_DE_CLOTURE}`;
     };
   }
   var NIVEAU_MAX2 = 100;
-  function entier2(x) {
+  function entier4(x) {
     return typeof x === "number" && Number.isFinite(x) ? Math.trunc(x) : 0;
   }
   function mot(x) {
@@ -4973,15 +6161,15 @@ ${MOT_DE_CLOTURE}`;
       out.push({
         pensionId,
         pseudo,
-        especeId: entier2(r.especeId),
+        especeId: entier4(r.especeId),
         espece: mot(r.espece),
         surnom: mot(r.surnom),
-        niveauAuDepot: entier2(r.niveauAuDepot),
+        niveauAuDepot: entier4(r.niveauAuDepot),
         deposeLe: mot(r.deposeLe),
         acceptePar: typeof r.acceptePar === "string" ? r.acceptePar : null,
-        jours: entier2(r.jours),
-        niveauxGagnes: entier2(r.niveauxGagnes),
-        tarif: entier2(r.tarif)
+        jours: entier4(r.jours),
+        niveauxGagnes: entier4(r.niveauxGagnes),
+        tarif: entier4(r.tarif)
       });
     }
     return out;
@@ -5067,7 +6255,7 @@ ${MOT_DE_CLOTURE}`;
     }
     return svg2;
   }
-  function texte3(doc, tag, classe, contenu) {
+  function texte4(doc, tag, classe, contenu) {
     const e = doc.createElement(tag);
     e.className = classe;
     e.textContent = contenu;
@@ -5080,11 +6268,11 @@ ${MOT_DE_CLOTURE}`;
     carte.append(dessinDOeuf(doc));
     const mots = doc.createElement("div");
     mots.className = "wm-oeuf__mots";
-    mots.append(texte3(doc, "span", "wm-oeuf__titre", titreDeLOeuf(o)));
+    mots.append(texte4(doc, "span", "wm-oeuf__titre", titreDeLOeuf(o)));
     const d = provenanceDeLOeuf(o, noms);
-    if (d !== null) mots.append(texte3(doc, "span", "wm-oeuf__sous", d));
+    if (d !== null) mots.append(texte4(doc, "span", "wm-oeuf__sous", d));
     const quand = trouveLe(o);
-    if (quand !== null) mots.append(texte3(doc, "span", "wm-oeuf__sous", quand));
+    if (quand !== null) mots.append(texte4(doc, "span", "wm-oeuf__sous", quand));
     carte.append(mots);
     return carte;
   }
@@ -5107,7 +6295,7 @@ ${MOT_DE_CLOTURE}`;
   function texteOuNul(x) {
     return typeof x === "string" && x.trim() !== "" ? x : null;
   }
-  function entier3(x, defaut = 0) {
+  function entier5(x, defaut = 0) {
     return typeof x === "number" && Number.isFinite(x) ? Math.trunc(x) : defaut;
   }
   function lireMaPension(brut) {
@@ -5123,12 +6311,12 @@ ${MOT_DE_CLOTURE}`;
         if (id === null || ou === null) continue;
         aConfier.push({
           id,
-          especeId: entier3(p.especeId),
+          especeId: entier5(p.especeId),
           surnom: texteOuNul(p.surnom),
-          niveau: entier3(p.niveau),
+          niveau: entier5(p.niveau),
           sexe: sexeOuNul(p.sexe),
           ou,
-          boite: entier3(p.boite),
+          boite: entier5(p.boite),
           place: typeof p.place === "number" ? Math.trunc(p.place) : null,
           empeche: texteOuNul(p.empeche)
         });
@@ -5144,15 +6332,15 @@ ${MOT_DE_CLOTURE}`;
         sejours.push({
           pensionId,
           pokemonId: texteOuNul(s.pokemonId) ?? "",
-          especeId: entier3(s.especeId),
+          especeId: entier5(s.especeId),
           surnom: texteOuNul(s.surnom),
-          niveau: entier3(s.niveau),
-          tarif: entier3(s.tarif),
+          niveau: entier5(s.niveau),
+          tarif: entier5(s.tarif),
           publique: s.publique === true,
           gerant: texteOuNul(s.gerant),
           accepte: s.accepte === true,
-          jours: entier3(s.jours),
-          niveaux: entier3(s.niveaux),
+          jours: entier5(s.jours),
+          niveaux: entier5(s.niveaux),
           reprenableIci: s.reprenableIci === true
         });
       }
@@ -5170,8 +6358,8 @@ ${MOT_DE_CLOTURE}`;
       depotsMax: typeof o.depotsMax === "number" ? o.depotsMax : null
     };
   }
-  function groupesAConfier(liste) {
-    const equipe = liste.filter((p) => p.ou === "equipe");
+  function groupesAConfier(liste2) {
+    const equipe = liste2.filter((p) => p.ou === "equipe");
     const groupes = [];
     if (equipe.length > 0) {
       groupes.push({
@@ -5182,7 +6370,7 @@ ${MOT_DE_CLOTURE}`;
       });
     }
     const parBoite = /* @__PURE__ */ new Map();
-    for (const p of liste) {
+    for (const p of liste2) {
       if (p.ou !== "boite") continue;
       const deja = parBoite.get(p.boite);
       if (deja === void 0) parBoite.set(p.boite, [
@@ -5256,16 +6444,16 @@ ${MOT_DE_CLOTURE}`;
 
   // src/adaptateurs/navigateur/module-pension.ts
   var CIBLE2 = "[data-wm-pension]";
-  function el5(doc, balise2, classe, texte4) {
+  function el6(doc, balise2, classe, texte5) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte4 !== void 0) e.textContent = texte4;
+    if (texte5 !== void 0) e.textContent = texte5;
     return e;
   }
   function ligneDuTableau(doc, l, decor, reprise = null) {
-    const li = el5(doc, "li", "wm-pension__ligne");
+    const li = el6(doc, "li", "wm-pension__ligne");
     li.dataset.wmA = l.enAttente ? "attente" : l.auPlafond ? "plafond" : "en-cours";
-    const cadre2 = el5(doc, "div", "wm-pension__cadre");
+    const cadre2 = el6(doc, "div", "wm-pension__cadre");
     const adresse2 = decor.spriteDEspece(l.especeId);
     if (adresse2 !== null) {
       const img = doc.createElement("img");
@@ -5276,16 +6464,16 @@ ${MOT_DE_CLOTURE}`;
       cadre2.append(img);
     }
     li.append(cadre2);
-    const corps = el5(doc, "div", "wm-pension__corps");
-    const titre = el5(doc, "p", "wm-pension__nom", l.nom);
-    titre.append(el5(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
+    const corps = el6(doc, "div", "wm-pension__corps");
+    const titre = el6(doc, "p", "wm-pension__nom", l.nom);
+    titre.append(el6(doc, "span", "wm-pension__pastille", l.niveauxGagnes === 0 ? `Niv. ${l.niveauAuDepot}` : `Niv. ${l.niveauAuDepot} \u2192 ${l.niveau}`));
     corps.append(titre);
     if (l.espece !== l.nom && l.espece !== "") {
-      corps.append(el5(doc, "p", "wm-pension__espece", l.espece));
+      corps.append(el6(doc, "p", "wm-pension__espece", l.espece));
     }
-    corps.append(el5(doc, "p", "wm-pension__dresseur", l.pseudo));
+    corps.append(el6(doc, "p", "wm-pension__dresseur", l.pseudo));
     if (l.jauge !== null) {
-      const barre = el5(doc, "div", "wm-pension__jauge");
+      const barre = el6(doc, "div", "wm-pension__jauge");
       if (l.jauge.quoi === "niveaux") {
         barre.classList.add("wm-pension__jauge--niveaux");
       }
@@ -5298,15 +6486,15 @@ ${MOT_DE_CLOTURE}`;
       corps.append(barre);
     }
     li.append(corps);
-    const etat = el5(doc, "div", "wm-pension__etat");
-    etat.append(el5(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
-    etat.append(el5(doc, "p", "wm-pension__gain", prochainEnClair(l)));
+    const etat = el6(doc, "div", "wm-pension__etat");
+    etat.append(el6(doc, "p", "wm-pension__compteur", compteurDuSejour(l)));
+    etat.append(el6(doc, "p", "wm-pension__gain", prochainEnClair(l)));
     li.append(etat);
     if (reprise !== null) {
       li.classList.add("wm-pension__ligne--mienne");
-      const coin = el5(doc, "div", "wm-pension__reprendre");
+      const coin = el6(doc, "div", "wm-pension__reprendre");
       if (reprise.adresse === null) {
-        coin.append(el5(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
+        coin.append(el6(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
       } else {
         const lien = doc.createElement("a");
         lien.className = "wm-pension__bouton";
@@ -5315,7 +6503,7 @@ ${MOT_DE_CLOTURE}`;
         lien.dataset.wmPension = reprise.pensionId;
         coin.append(lien);
       }
-      const sous = el5(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
+      const sous = el6(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
       sous.dataset.wmSeul = reprise.empeche ?? reprise.prix;
       coin.append(sous);
       li.append(coin);
@@ -5328,28 +6516,29 @@ ${MOT_DE_CLOTURE}`;
     cible.textContent = "";
     cible.classList.add("wm-pension");
     if (pensionnaires === null) {
-      cible.append(el5(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
+      cible.append(el6(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
       return;
     }
     const lignes = tableauDesPensionnaires(pensionnaires, rythme);
     if (lignes.length === 0) {
-      cible.append(el5(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
+      cible.append(el6(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
       return;
     }
     const combien = lignes.length;
     const attente = lignes.filter((l) => l.enAttente).length;
-    cible.append(el5(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
-    const ul = el5(doc, "ul", "wm-pension__liste");
+    cible.append(el6(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
+    const ul = el6(doc, "ul", "wm-pension__liste");
     for (const l of lignes) {
       ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
     }
     cible.append(ul);
-    cible.append(el5(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
+    cible.append(el6(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
   function pourquoiPasLui(code) {
     if (code === "EN_COMBAT") return "il est au combat";
+    if (code === "AU_MARCHE") return "il est au march\xE9";
     if (code === "DEJA_EN_PENSION") return "il est d\xE9j\xE0 en pension";
     return "il ne peut pas partir pour l'instant";
   }
@@ -5376,23 +6565,23 @@ ${MOT_DE_CLOTURE}`;
     cible.textContent = "";
     cible.classList.add("wm-pension__planche");
     if (!connecte) {
-      cible.append(el5(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
+      cible.append(el6(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
       return;
     }
     const groupes = groupesAConfier(ma.aConfier);
     if (groupes.length === 0) {
-      cible.append(el5(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
+      cible.append(el6(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
       return;
     }
     const restantes = placesRestantes(ma) ?? 1;
     const plein = phraseDesPlaces(ma);
     if (plein !== null) {
-      cible.append(el5(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
+      cible.append(el6(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
     }
     const choisis = /* @__PURE__ */ new Set();
-    const barre = el5(doc, "div", "wm-pension__barre");
-    const compte = el5(doc, "span", "wm-pension__compte", "");
-    const partir = el5(doc, "button", "wm-pension__deposer", "D\xE9poser");
+    const barre = el6(doc, "div", "wm-pension__barre");
+    const compte = el6(doc, "span", "wm-pension__compte", "");
+    const partir = el6(doc, "button", "wm-pension__deposer", "D\xE9poser");
     partir.type = "button";
     const cartes = [];
     const rafraichir = () => {
@@ -5432,7 +6621,7 @@ ${MOT_DE_CLOTURE}`;
         ...choisis
       ]);
     });
-    const onglets = el5(doc, "div", "wm-pension__onglets");
+    const onglets = el6(doc, "div", "wm-pension__onglets");
     const chercher = doc.createElement("input");
     chercher.type = "search";
     chercher.className = "wm-pension__chercher";
@@ -5443,7 +6632,7 @@ ${MOT_DE_CLOTURE}`;
     const rangees = [];
     const boutonsDOnglet = [];
     const blocs = [];
-    const bredouille = el5(doc, "p", "wm-pension__mot wm-pension__mot--vide", "Aucun Pok\xE9mon de ce nom.");
+    const bredouille = el6(doc, "p", "wm-pension__mot wm-pension__mot--vide", "Aucun Pok\xE9mon de ce nom.");
     bredouille.hidden = true;
     const montrer = () => {
       const cherche = filtre.trim().toLowerCase();
@@ -5463,10 +6652,10 @@ ${MOT_DE_CLOTURE}`;
       bredouille.hidden = vus > 0;
     };
     for (const g2 of groupes) {
-      const b = el5(doc, "button", "wm-pension__onglet");
+      const b = el6(doc, "button", "wm-pension__onglet");
       b.type = "button";
-      b.append(el5(doc, "span", "wm-pension__onglet-nom", g2.titre));
-      b.append(el5(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
+      b.append(el6(doc, "span", "wm-pension__onglet-nom", g2.titre));
+      b.append(el6(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
       b.addEventListener("click", () => {
         ongletOuvert = g2.titre;
         if (chercher.value !== "") chercher.value = "";
@@ -5483,19 +6672,19 @@ ${MOT_DE_CLOTURE}`;
       filtre = chercher.value;
       montrer();
     });
-    const tete = el5(doc, "div", "wm-pension__tete");
+    const tete = el6(doc, "div", "wm-pension__tete");
     if (groupes.length > 1) tete.append(onglets);
     if (ma.aConfier.length > 12) tete.append(chercher);
     if (tete.children.length > 0) cible.append(tete);
     for (const g2 of groupes) {
-      const bloc2 = el5(doc, "div", "wm-pension__groupe");
-      bloc2.append(el5(doc, "p", "wm-pension__titre", g2.titre));
-      const ul = el5(doc, "ul", "wm-pension__choix");
+      const bloc2 = el6(doc, "div", "wm-pension__groupe");
+      bloc2.append(el6(doc, "p", "wm-pension__titre", g2.titre));
+      const ul = el6(doc, "ul", "wm-pension__choix");
       for (const p of g2.pokemon) {
-        const li = el5(doc, "li", "");
+        const li = el6(doc, "li", "");
         const nom = nomDuPokemon(p.surnom, nomDEspece(p.especeId));
         const bloque = p.empeche !== null || restantes === 0;
-        const carte = el5(doc, bloque ? "span" : "button", "wm-pension__carte");
+        const carte = el6(doc, bloque ? "span" : "button", "wm-pension__carte");
         if (bloque) carte.classList.add("wm-pension__carte--bloquee");
         else {
           const b = carte;
@@ -5513,10 +6702,10 @@ ${MOT_DE_CLOTURE}`;
         }
         const img = vignette(doc, decor, p.especeId, nom);
         if (img !== null) carte.append(img);
-        carte.append(el5(doc, "span", "wm-pension__nom", nom));
-        carte.append(el5(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
+        carte.append(el6(doc, "span", "wm-pension__nom", nom));
+        carte.append(el6(doc, "span", "wm-pension__sous", `niv. ${p.niveau}`));
         if (p.empeche !== null) {
-          carte.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
+          carte.append(el6(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pourquoiPasLui(p.empeche)));
         }
         li.append(carte);
         ul.append(li);
@@ -5563,23 +6752,23 @@ ${MOT_DE_CLOTURE}`;
     cible.textContent = "";
     cible.classList.add("wm-pension__reprises");
     if (!connecte) {
-      cible.append(el5(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
+      cible.append(el6(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
       return;
     }
     if (ma.sejours.length === 0) {
-      cible.append(el5(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
+      cible.append(el6(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
       return;
     }
-    cible.append(el5(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
+    cible.append(el6(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
   }
   function poserLesOeufsALaPension(doc, mes, noms, decor, connecte) {
     const cible = doc.querySelector(CIBLE_CONFIER);
     if (cible === null || !connecte || mes.oeufs.length === 0) return;
-    const bloc2 = el5(doc, "div", "wm-pension__oeufs");
-    bloc2.append(el5(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
-    const ul = el5(doc, "ul", "wm-pension__oeufs-liste");
+    const bloc2 = el6(doc, "div", "wm-pension__oeufs");
+    bloc2.append(el6(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
+    const ul = el6(doc, "ul", "wm-pension__oeufs-liste");
     for (const o of mes.oeufs) {
-      const li = el5(doc, "li", "");
+      const li = el6(doc, "li", "");
       li.append(carteDOeuf(doc, o, noms));
       const pas = pourquoiPasEncore(o, mes);
       if (pas === null) {
@@ -5590,7 +6779,7 @@ ${MOT_DE_CLOTURE}`;
         lien.textContent = "Faire \xE9clore";
         li.append(lien);
       } else {
-        li.append(el5(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
+        li.append(el6(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
       }
       ul.append(li);
     }
@@ -5636,12 +6825,12 @@ ${MOT_DE_CLOTURE}`;
     //  n'avait AUCUNE image à poser.
     adresseDeFossile: (clef, quoi) => `/img/fossiles/${clef}/${quoi}.png`
   });
-  g.wmPoserLaPension = (liste, rythme, mien = null) => {
+  g.wmPoserLaPension = (liste2, rythme, mien = null) => {
     const decor = {
       spriteDEspece: (id) => `/sprites/${id}.png`,
       adresseDeReponse: "/post?t=1028&mode=reply"
     };
-    poserLeTableau(document, liste === null ? null : pensionnairesDepuis(liste), rythme, decor, mien === null ? null : reprisesDuLecteur(lireMaPension(mien), decor));
+    poserLeTableau(document, liste2 === null ? null : pensionnairesDepuis(liste2), rythme, decor, mien === null ? null : reprisesDuLecteur(lireMaPension(mien), decor));
   };
   g.wmPoserLaPlancheDePension = (brut, connecte) => {
     const ma = lireMaPension(brut);
@@ -5688,13 +6877,13 @@ ${MOT_DE_CLOTURE}`;
       spriteDe: (id) => `/sprites/${id}.png`
     };
   }
-  g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte4) => {
+  g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte5) => {
     const zone = document.querySelector("#text_editor_textarea");
     if (zone === null) return false;
     const dedans = zone.value.trim();
-    zone.value = dedans === "" ? texte4 : `${dedans}
+    zone.value = dedans === "" ? texte5 : `${dedans}
 
-${texte4}`;
+${texte5}`;
     return true;
   });
   g.wmPoserLeBilan = (decor, lignes, especes, objets) => poserLeBilan({
@@ -5718,4 +6907,18 @@ ${texte4}`;
   }, "/data/", await decorDesSprites("/data/", "/", STYLE_PAR_DEFAUT));
   g.poserLInfobulle = (r) => poserLInfobulle(r);
   g.poserLePreLien = (r) => poserLePreLien(r);
+  g.wmPoserLeMarche = (brut, mien, moi, especes) => {
+    masquerLesMarqueurs(document);
+    const d = {
+      doc: document,
+      etat: lireLeMarche(brut),
+      mien: lireMonMarche(mien),
+      moi,
+      brouillon: BrouillonForumactif.surLaPage(document),
+      especes: new Map(especes),
+      spriteDe: (id) => `/sprites/${id}.png`
+    };
+    poserLeTableauDuMarche(d);
+    return dessinerLesTrocs(d);
+  };
 })();

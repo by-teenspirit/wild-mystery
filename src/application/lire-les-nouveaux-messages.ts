@@ -169,6 +169,7 @@ const REFUS_DE_PENSION: Readonly<Record<string, string>> = {
   PAS_LE_TIEN: "ce Pokémon n'est pas le tien",
   PAS_EN_EQUIPE: "on confie un Pokémon de son équipe, pas de sa boîte",
   EN_COMBAT: "il est en plein combat",
+  AU_MARCHE: "il est annoncé au marché des dresseurs ; retire son annonce d'abord",
   DEJA_EN_PENSION: "il est déjà en pension",
   PENSION_PLEINE: "tu as déjà deux Pokémon en pension ; reprends-en un d'abord",
   //  ── prendre ──

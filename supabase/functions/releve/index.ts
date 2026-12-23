@@ -89,6 +89,9 @@ import {
   StaffSupabase,
   VisagesSupabase,
 } from "../../../src/adaptateurs/supabase/services.ts";
+import { MarcheSupabase } from "../../../src/adaptateurs/supabase/marche.ts";
+import { MarchesEnFichier } from "../../../src/adaptateurs/faune/marches.ts";
+import { TenirLeMarche } from "../../../src/application/tenir-le-marche.ts";
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
 import { LireLesNouveauxMessages } from "../../../src/application/lire-les-nouveaux-messages.ts";
@@ -125,7 +128,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-cloture-vide";
+const VERSION = "2026-12-23-marche";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -150,7 +153,7 @@ const VERSION = "2026-12-23-cloture-vide";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "06945d45a78a7a1b";
+const EMPREINTE = "9f9fa767ddc9fbf9";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -297,6 +300,8 @@ type Montage = {
    *  jours. Lue avec la session du Maître du Jeu : la section est
    *  fermée aux visiteurs. */
   readonly visages: RetenirLesVisages;
+  /** Tâche 13 : le marché des dresseurs. */
+  readonly marche: TenirLeMarche;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -701,6 +706,16 @@ function assembler(reglages: Reglages): Montage {
       new VisagesSupabase(appeler),
       new JournalSupabase(appeler),
     ),
+    marche: new TenirLeMarche(
+      new MarchesEnFichier(lecteurHttp(), reglages.WM_RACINE_DONNEES),
+      forumEnLecture,
+      new MarcheSupabase(appeler),
+      forumEnEcriture,
+      new CurseurSupabase(appeler),
+      signataire,
+      new JournalSupabase(appeler),
+      reglages.WM_RACINE_DONNEES,
+    ),
     medailles: new DecernerLesMedailles(
       new MedaillesSupabase(appeler),
       new JournalSupabase(appeler),
@@ -785,6 +800,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     medailles,
     staff,
     visages,
+    marche,
     menage,
     rp,
     verrou,
@@ -910,6 +926,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  doit être rendu quand même.
       achats.erreurs.push(`data/comptoirs.json : ${(e as Error).message}`);
     }
+
+    //  LE MARCHÉ JUSTE APRÈS LA BOUTIQUE : ce sont les deux tâches qui
+    //  déplacent de l'argent. Il ne lève jamais.
+    const echanges = await marche.executer();
 
     //  ── LE COMPTOIR AVANT LE LABORATOIRE, DANS LE MÊME PASSAGE ───────
     //
@@ -1080,6 +1100,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       commandes_servies: achats.servies,
       commandes_refusees: achats.refusees,
       boutique_en_echec: achats.erreurs,
+      marche_traites: echanges.traites,
+      marche_conclus: echanges.conclus,
+      marche_refuses: echanges.refuses,
+      marche_en_echec: echanges.erreurs,
       //  LE COMPTOIR : ce qu'on a MIS EN FILE ce passage-ci. À lire avec
       //  `fossiles_rendus` juste en dessous : les demandes entrent ici
       //  et sortent là, au même tour depuis le 12 décembre.

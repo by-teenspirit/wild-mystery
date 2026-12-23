@@ -73,6 +73,7 @@ export const TITRES = {
   //  les quatre gestes : c'est la pension qui parle, et le geste se lit
   //  dans la phrase juste en dessous.
   pension: "Pension",
+  marche: "Marché des dresseurs",
 } as const;
 
 export type Titre = keyof typeof TITRES;

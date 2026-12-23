@@ -413,6 +413,10 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  `mon_sujet` depuis la 0054 ; c'est le jeton qui dit qui on est,
     //  et sans jeton elle ne dit rien de personne.
     "ma_pension",
+    //  `marche_du_sujet` (0140) : le tableau du marché, dans un sujet
+    //  ouvert à tous. Espèce, niveau, surnom, prix : ce qu'on écrirait
+    //  dans le message. `mon_marche` n'y est pas, elle demande un jeton.
+    "marche_du_sujet",
     "medailles_du_joueur",
     "mes_joueurs",
     "mon_combat",

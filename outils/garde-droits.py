@@ -60,10 +60,12 @@ PUBLIQUES = {
     "infobulles",
     "journal_dernieres",
     "ma_pension",
+    "marche_du_sujet",
     "mon_combat",
     "mon_sujet",
     "pensionnaires_du_sujet",
     "repertoire",
+    "visages_retenus",
 }
 
 

@@ -22,6 +22,14 @@
 //  mais inoffensif, pas de bloc en bas à droite. Rien ne casse.
 // ════════════════════════════════════════════════════════════════════
 
+import {
+  dessinerLesTrocs,
+  direQueLeMarcheEstFerme,
+  messagesDuMarche,
+  poserLeTableauDuMarche,
+  TABLEAU as TABLEAU_DU_MARCHE,
+} from "../src/adaptateurs/navigateur/module-marche.ts";
+import { INCONNU, lireLeMarche, lireMonMarche } from "../src/navigateur/marche.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
@@ -1450,6 +1458,46 @@ async function poserLaPension(): Promise<void> {
   dessinerLesReprises(dependances);
 }
 
+/** LE MARCHÉ DES DRESSEURS (0140) : le tableau du premier message, et la
+ *  carte de chaque annonce, proposition ou réponse de la page.
+ *
+ *  Le tableau n'est que sur la première page ; les messages, partout. */
+async function poserLeMarche(): Promise<void> {
+  const messages = messagesDuMarche(document).map((m) => m.id);
+  if (messages.length === 0 && document.querySelector(TABLEAU_DU_MARCHE) === null) return;
+  const sujetId = sujetDeLAdresse(location.pathname);
+  const config = await configSupabase();
+  if (sujetId === null || config === null) return direQueLeMarcheEstFerme(document);
+
+  const moi = identifiantDuCompte();
+  const [brut, mien, especes] = await Promise.all([
+    appeler(config, "marche_du_sujet", { sujetId, messages }).catch(() => null),
+    moi === null
+      ? null
+      : avecLeLaissez(config, "mon_marche", { forumUserId: moi }).catch(() => null),
+    fetch(`${RACINE}especes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+  const lu = lireLeMarche(brut);
+  const dependances = {
+    doc: document,
+    etat: brut !== null ? lu : {
+      annonces: [],
+      messages: new Map(messages.map((id) => [id, { etat: INCONNU, reponseDe: null }])),
+    },
+    mien: lireMonMarche(mien),
+    moi,
+    brouillon: BrouillonForumactif.surLaPage(document),
+    especes: nomsDEspeces(especes),
+    spriteDe: (id: number) =>
+      DEPOT === null ? null : `${DEPOT}assets/sprites-figes/forum/${id}.png`,
+  };
+  if (brut === null) direQueLeMarcheEstFerme(document);
+  else poserLeTableauDuMarche(dependances);
+  dessinerLesTrocs(dependances);
+}
+
 /** Les noms dont une carte d'œuf a besoin. `zones.json` n'est lu que
  *  s'il y a un œuf sauvage à nommer. */
 async function nomsPourLesOeufs(
@@ -2263,6 +2311,9 @@ desQueLeCorpsEstLa(() => {
   //  les boutons de reprise. Elle ne fait rien hors d'un sujet de
   //  pension — ses trois cibles n'y existent pas.
   poserLaPension().catch(() => {});
+
+  //  LE MARCHÉ : il ne fait rien hors d'un sujet qui en porte un.
+  poserLeMarche().catch(() => {});
 
   //  L'accueil en dernier : il remplace un bloc déjà lisible, donc rien
   //  ne presse, et il ne doit pas retarder la barre.

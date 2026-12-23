@@ -11,6 +11,7 @@
 //  pas à feindre de savoir poster.
 // ════════════════════════════════════════════════════════════════════
 
+import type { Geste } from "../domaine/marche.ts";
 import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
 import type { Fossile, ReglesDeFossile, Reveil } from "../domaine/fossile.ts";
@@ -1357,6 +1358,77 @@ export interface LecteurDeDepotsEnPension {
     sujetId: number,
     depuisMessageId: number,
   ): Promise<readonly DepotEnPensionLu[]>;
+}
+
+// ── le marché des dresseurs (0140) ─────────────────────────────────
+
+/** Un geste du marché, lu dans un message. */
+export type GesteLu = {
+  readonly messageId: number;
+  readonly auteurId: number;
+  readonly auteurPseudo: string;
+  /** `illisible` : un marqueur est là, abîmé. Le joueur attend quand
+   *  même une réponse. */
+  readonly geste: Geste | "illisible";
+};
+
+export interface LecteurDuMarche {
+  gestesDuMarche(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly GesteLu[]>;
+}
+
+/** Un Pokémon tel que la base le rend aux messages du marché. */
+export type CarteDuMarche = {
+  readonly especeId: number;
+  readonly espece: string;
+  readonly surnom: string | null;
+  readonly niveau: number;
+};
+
+/** Où un Pokémon est arrivé. */
+export type PlaceDArrivee = { readonly equipe: boolean; readonly boite: number };
+
+export type VerdictDuMarche =
+  /** Une annonce, une proposition, un refus, un retrait : ça se voit sur
+   *  la page, et le Maître du Jeu n'a rien à en dire. */
+  | { readonly etat: "annoncee" | "proposee" | "refusee" | "retiree" }
+  | {
+    readonly etat: "vendu" | "donne";
+    readonly carte: CarteDuMarche;
+    readonly prix: number;
+    readonly boite: number;
+    readonly de: string;
+    readonly a: string;
+  }
+  | {
+    readonly etat: "echange";
+    readonly de: string;
+    readonly a: string;
+    /** Celui de l'annonce : il va chez `a`. */
+    readonly carte: CarteDuMarche;
+    readonly ou: PlaceDArrivee;
+    /** Celui qu'on a proposé : il va chez `de`. */
+    readonly carteRecue: CarteDuMarche;
+    readonly ouRecue: PlaceDArrivee;
+  }
+  | {
+    readonly etat: "refus";
+    readonly motif: string;
+    readonly carte: CarteDuMarche | null;
+    readonly prix: number | null;
+    readonly solde: number | null;
+  };
+
+/** `marche_traiter`. Rejouable : un message déjà vu rend son verdict. */
+export interface Marche {
+  traiter(p: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly forumUserId: number;
+    readonly geste: Geste;
+  }): Promise<VerdictDuMarche>;
 }
 
 /** Jusqu'où la relève a lu un SUJET.

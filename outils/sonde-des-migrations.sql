@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0139 ».
+--  ligne, « la base porte les 0001 à 0140 ».
 --
---  318 repères, tirés de 139 migrations.
+--  336 repères, tirés de 140 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -199,6 +199,21 @@ with attendu (migration, genre, nom, detail) as (values
   ('0139', 'fonction', 'delai_de_reservation', ''),
   ('0139', 'fonction', 'suivre_les_presentations', ''),
   ('0139', 'fonction', 'visages_retenus', ''),
+  ('0140', 'fonction', 'au_marche', ''),
+  ('0140', 'fonction', 'marche_annoncer', ''),
+  ('0140', 'fonction', 'marche_arrivee', ''),
+  ('0140', 'fonction', 'marche_carte', ''),
+  ('0140', 'fonction', 'marche_du_sujet', ''),
+  ('0140', 'fonction', 'marche_duree', ''),
+  ('0140', 'fonction', 'marche_empeche', ''),
+  ('0140', 'fonction', 'marche_fermer', ''),
+  ('0140', 'fonction', 'marche_prendre', ''),
+  ('0140', 'fonction', 'marche_proposer', ''),
+  ('0140', 'fonction', 'marche_refus', ''),
+  ('0140', 'fonction', 'marche_repondre', ''),
+  ('0140', 'fonction', 'marche_retirer', ''),
+  ('0140', 'fonction', 'marche_traiter', ''),
+  ('0140', 'fonction', 'mon_marche', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -329,7 +344,10 @@ with attendu (migration, genre, nom, detail) as (values
   ('0113', 'table', 'revente', ''),
   ('0116', 'table', 'releve_sujet', ''),
   ('0131', 'table', 'oeuf', ''),
-  ('0139', 'table', 'presentation_suivie', '')
+  ('0139', 'table', 'presentation_suivie', ''),
+  ('0140', 'table', 'marche_annonce', ''),
+  ('0140', 'table', 'marche_geste', ''),
+  ('0140', 'table', 'marche_proposition', '')
 ),
 manquant as (
   select * from attendu a
@@ -353,5 +371,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0139 — rien ne manque'
+  'la base porte les 0001 à 0140 — rien ne manque'
 ) as "où en est la base";

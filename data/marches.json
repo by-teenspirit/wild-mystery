@@ -1,0 +1,7 @@
+{
+  "_": "Les marchés : les sujets où la relève lit les annonces, les propositions et les demandes des dresseurs. Relevé sur le forum le 23 décembre 2026.",
+  "_pourquoi": "Même raison que data/laboratoires.json : ce n'est pas une constante du code. La page reconnaît le marché à `[data-wm-marche]` dans le premier message, jamais à `t92`. Pour en ouvrir un second, on ajoute une ligne ici et on pousse. Le curseur est tenu PAR SUJET : aucun forum à écrire.",
+  "marches": [
+    { "sujetId": 92, "nom": "Transactions entre dresseurs" }
+  ]
+}

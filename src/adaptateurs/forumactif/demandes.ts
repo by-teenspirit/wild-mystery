@@ -24,6 +24,8 @@
 //  auteur.
 // ════════════════════════════════════════════════════════════════════
 
+import { lireLeGeste } from "../../domaine/marche.ts";
+import type { GesteLu } from "../../application/ports.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
@@ -262,6 +264,43 @@ export function depotsEnPension(
         auteurId: m.auteurId,
         auteurPseudo: m.auteurPseudo,
         marqueur,
+      }];
+    });
+}
+
+// ── le marché des dresseurs ─────────────────────────────────────────
+
+/** Le corps d'un message, sans ce qu'il CITE.
+ *
+ *  Citer une annonce recopie son marqueur : sans ça, répondre « elle est
+ *  encore là ? » en la citant tenterait de la reposter au nom de celui
+ *  qui cite. De l'intérieur vers l'extérieur, pour les citations dans
+ *  des citations. */
+export function sansCitations(corps: string): string {
+  const dedans = /<blockquote\b[^>]*>(?:(?!<\/?blockquote\b)[\s\S])*<\/blockquote>/gi;
+  let avant = corps;
+  for (let i = 0; i < 20; i++) {
+    const apres = avant.replace(dedans, "");
+    if (apres === avant) break;
+    avant = apres;
+  }
+  return avant;
+}
+
+/** Les gestes du marché, dans l'ordre où ils ont été postés : « au
+ *  premier qui le demande » en dépend. */
+export function gestesDuMarche(
+  messages: readonly MessageAvecCorps[],
+): readonly GesteLu[] {
+  return [...messages]
+    .sort((a, b) => a.id - b.id)
+    .flatMap((m) => {
+      const geste = lireLeGeste(sansCitations(m.corps));
+      return geste === null ? [] : [{
+        messageId: m.id,
+        auteurId: m.auteurId,
+        auteurPseudo: m.auteurPseudo,
+        geste,
       }];
     });
 }
