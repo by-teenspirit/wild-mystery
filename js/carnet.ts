@@ -63,7 +63,7 @@ import {
   poserMonJeu,
   poserMonPokedex,
   poserMonSac,
-  reglerLeBoutonDeLaCarte,
+  reglerLeLienDeLaCarte,
 } from "../src/adaptateurs/navigateur/module-carnet.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLeLienDEvitement } from "../src/adaptateurs/navigateur/module-navigation.ts";
@@ -881,15 +881,15 @@ async function ouvrirLeCarnet(): Promise<void> {
     //  SANS `await` : la section du forum est une page de plus à
     //  charger, et « Mon jeu » ne doit pas l'attendre pour s'afficher.
     //  Le bouton part dans son état « poster » et change tout seul
-    //  quand la réponse arrive. Un échec ne dit rien — le bouton reste
-    //  utilisable, il mène juste à un éditeur vide.
+    //  quand la réponse arrive. Un échec ne dit rien — le lien mène
+    //  alors à la section des cartes.
     //
     //  `same-origin` PARCE QUE C'EST UNE PAGE DU FORUM : sans les
     //  cookies, une section fermée aux invités rendrait la page de
     //  connexion. C'est le mot de `js/annexes.ts`, pour le répertoire.
-    void reglerLeBoutonDeLaCarte(
+    void reglerLeLienDeLaCarte(
       document,
-      carnet.dresseur?.forumUserId ?? null,
+      carnet.dresseur?.pseudo ?? null,
       async (chemin) => {
         const r = await fetch(chemin, { credentials: "same-origin" });
         if (!r.ok) return null;

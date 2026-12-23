@@ -31,7 +31,8 @@
 //  l'ancienne, c'est la seule façon de révoquer.
 // ════════════════════════════════════════════════════════════════════
 import { adresseDuSprite } from "./module-faune.ts";
-import { sujetsParCompte } from "./sujets-par-compte.ts";
+import { ADRESSE_DES_CARTES } from "./module-carte-a-coller.ts";
+import { titreDeLaCarte } from "../../application/publier-les-cartes.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import {
   chercheQuelqueChose,
@@ -523,57 +524,55 @@ function poserLeChampDAvatar(
   });
 }
 
-/** La section où vivent les cartes dresseur. Le même chemin que le
- *  bouton du carnet ouvre en `?f=45&mode=newtopic`, et que
- *  `module-carte-a-coller` connaît par son numéro. */
-const SECTION_DES_CARTES = "/f45-cartes-dresseur";
+/*  ── LE LIEN VERS SA TRAINER CARD ──────────────────────────────────
 
-/*  ── LE BOUTON DE LA TRAINER CARD, SELON QU'ELLE EXISTE ────────────
+    LE MAÎTRE DU JEU LA POSTE à la validation (23 décembre) : il n'y a
+    plus rien à poster d'ici, seulement à y aller.
 
-    « Quand la Trainer card est postée : changer le bouton pour
-    "Accéder à ma Trainer Card" » — 1er décembre.
+    LE LIEN EST RÉCRIT PAR LE SCRIPT, et pas seulement dans la page : une
+    page HTML du forum se recolle à la main, et l'ancienne menait à un
+    éditeur.
 
-    ON VA VOIR DANS LA SECTION, et on ne garde rien en base. C'est la
-    décision du 1er décembre pour le répertoire, et elle vaut ici pour
-    la même raison : l'adresse du sujet n'est pas une donnée de jeu,
-    c'est une page du forum. Une colonne `sujet_de_la_carte` serait à
-    remplir, à corriger quand le sujet est déplacé, et à vider quand il
-    est supprimé.
+    ELLE SE RETROUVE PAR SON TITRE, celui que la relève écrit : l'auteur
+    du sujet est le Maître du Jeu, pour toutes les cartes. LES PAGES
+    SUIVANTES SONT LUES AUSSI : une carte ne reçoit jamais de réponse,
+    donc elle ne remonte jamais.
 
-    `sujetsParCompte` EST LE MÊME APPARIEMENT QUE LES PRÉSENTATIONS :
-    une ligne de sujet porte deux liens `/uN`, et c'est celui de
-    `.topic-author` qui dit l'auteur.
+    SANS RÉPONSE, LE LIEN MÈNE À LA SECTION : elle y est, ou elle va y
+    arriver.  */
+const PAGES_DE_CARTES_AU_PLUS = 10;
 
-    SANS RÉPONSE, ON NE TOUCHE À RIEN. Un forum lent, une section
-    renommée : le bouton garde « Poster ma Trainer Card », qui mène à
-    un éditeur vide — désagréable mais réparable. L'inverse, annoncer
-    une carte qui n'existe pas, mène à une page d'erreur.
-
-    LA PREMIÈRE PAGE SEULEMENT, et c'est assez : une section est rangée
-    par date de dernier message, donc sa carte y remonte dès qu'elle
-    bouge. Le répertoire lit ses sections de la même façon.  */
-export async function reglerLeBoutonDeLaCarte(
+export async function reglerLeLienDeLaCarte(
   doc: Document,
-  compte: number | null,
-  sujets?: (chemin: string) => Promise<Document | null>,
+  pseudo: string | null,
+  sujets: (chemin: string) => Promise<Document | null>,
 ): Promise<boolean> {
-  const bouton = doc.querySelector<HTMLAnchorElement>("[data-wm-carnet-poster-carte]");
-  if (bouton === null || sujets === undefined) return false;
-  if (compte === null || !Number.isInteger(compte) || compte <= 0) return false;
-  const page = await sujets(SECTION_DES_CARTES).catch(() => null);
-  if (page === null) return false;
-  const sien = sujetsParCompte(page).get(compte);
-  if (sien === undefined) return false;
-  bouton.textContent = "Accéder à ma Trainer Card";
-  bouton.setAttribute("href", sien);
-  //  ET LA PHRASE CHANGE AVEC LUI : « elle se remplit toute seule
-  //  ensuite » parlait d'un geste à venir.
-  const dit = bouton.parentElement?.querySelector(".wm-carnet__bloc-dit") ?? null;
+  const lien = doc.querySelector<HTMLAnchorElement>("[data-wm-carnet-poster-carte]");
+  if (lien === null) return false;
+  lien.textContent = "Voir ma Trainer Card";
+  lien.setAttribute("href", ADRESSE_DES_CARTES);
+  const dit = lien.parentElement?.querySelector(".wm-carnet__bloc-dit") ?? null;
   if (dit !== null) {
-    dit.textContent = "Elle se remplit toute seule : équipe, badges, pokédollars, " +
-      "Pokédex. Rien à actualiser, rien à reposter.";
+    dit.textContent = "Le Maître du Jeu la crée quand ton personnage est validé. " +
+      "Elle se remplit toute seule, tu n'as rien à poster.";
   }
-  return true;
+  if (pseudo === null || pseudo.trim() === "") return false;
+  const voulu = titreDeLaCarte(pseudo.trim());
+  const pages = [ADRESSE_DES_CARTES];
+  for (let i = 0; i < pages.length && i < PAGES_DE_CARTES_AU_PLUS; i += 1) {
+    const page = await sujets(pages[i]).catch(() => null);
+    if (page === null) return false;
+    for (const a of page.querySelectorAll<HTMLAnchorElement>("a.topictitle")) {
+      if ((a.textContent ?? "").replace(/\s+/g, " ").trim() !== voulu) continue;
+      lien.setAttribute("href", (a.getAttribute("href") ?? "").replace(/[?#].*$/, ""));
+      return true;
+    }
+    for (const a of page.querySelectorAll<HTMLAnchorElement>('a[href*="/f45p"]')) {
+      const suite = (a.getAttribute("href") ?? "").replace(/[?#].*$/, "");
+      if (/^\/f45p\d+-/.test(suite) && !pages.includes(suite)) pages.push(suite);
+    }
+  }
+  return false;
 }
 
 export function poserMonJeu(

@@ -4511,81 +4511,46 @@ const { q: p, appels } = await monter();
   );
 }
 
-/*  ── LE BOUTON DE LA TRAINER CARD ──────────────────────────────────
+/*  ── LE LIEN VERS SA TRAINER CARD ──────────────────────────────────
 
-    « Quand la Trainer card est postée : changer le bouton pour
-    "Accéder à ma Trainer Card" » — 1er décembre.
-
-    TROIS CAS, ET LE TROISIÈME EST CELUI QUI COMPTE : sa carte est là,
-    la carte de quelqu'un d'autre est là, ou la section ne répond pas.
-    Le décor sert DEUX liens `/uN` par ligne — l'auteur et le dernier
-    qui a répondu — parce que c'est ce que fait le vrai forum, et que
-    prendre le premier des deux donnerait un sur deux de travers.  */
-{
-  const { q } = await monter({
-    cartesPostees: [
-      //  La carte d'un autre, d'abord : elle ne doit rien changer.
-      { compte: 9, sujet: "/t999-trainer-card-de-quelqu-un", titre: "Trainer Card de Mo" },
-      {
-        compte: MEMBRE.id,
-        sujet: "/t1021-trainer-card-de-eliott-vanner",
-        titre: "Trainer Card de Eliott Vanner",
-      },
+    « Le maître du jeu » — 23 décembre : c'est lui qui poste les cartes.
+    L'auteur du sujet ne dit donc plus rien, son titre si.  */
+for (
+  const [quoi, cartes, vers] of [
+    [
+      "sa carte, postée par le Maître du Jeu, se retrouve par son titre",
+      [
+        { compte: 3, sujet: "/t999-carte-dresseur-mo", titre: "Carte dresseur — Mo" },
+        {
+          compte: 3,
+          sujet: "/t1021-carte-dresseur-eliott-vanner",
+          titre: "Carte dresseur — Eliott Vanner",
+        },
+      ],
+      "/t1021-carte-dresseur-eliott-vanner",
     ],
-  });
+    [
+      "la carte d'un autre ne devient pas la sienne",
+      [{ compte: 3, sujet: "/t999-carte-dresseur-mo", titre: "Carte dresseur — Mo" }],
+      "/f45-cartes-dresseur",
+    ],
+    ["section muette : le lien mène à la section", null, "/f45-cartes-dresseur"],
+  ]
+) {
+  const { q } = await monter({ cartesPostees: cartes });
   await q.click('[data-wm-carnet-onglet="mon-jeu"]');
   await q.waitForTimeout(500);
   const vu = await q.evaluate(() => {
     const b = document.querySelector("[data-wm-carnet-poster-carte]");
     return {
       mot: b?.textContent?.trim() ?? "",
-      vers: (b?.getAttribute("href") ?? "").split("?")[0],
-      dit: b?.parentElement?.querySelector(".wm-carnet__bloc-dit")?.textContent?.trim() ?? "",
+      vers: b?.getAttribute("href") ?? "",
+      dit: b?.parentElement?.querySelector(".wm-carnet__bloc-dit")?.textContent ?? "",
     };
   });
   dire(
-    "sa carte postée : le bouton y mène, et la phrase ne parle plus d'un geste à venir",
-    vu.mot === "Accéder à ma Trainer Card" &&
-      vu.vers === "/t1021-trainer-card-de-eliott-vanner" &&
-      /rien à reposter/.test(vu.dit),
-    JSON.stringify(vu),
-  );
-  await q.close();
-}
-
-{
-  //  SEULE LA CARTE D'UN AUTRE : on ne la lui propose pas.
-  const { q } = await monter({
-    cartesPostees: [{ compte: 9, sujet: "/t999-ailleurs", titre: "Trainer Card de Mo" }],
-  });
-  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
-  await q.waitForTimeout(500);
-  const vu = await q.evaluate(() => {
-    const b = document.querySelector("[data-wm-carnet-poster-carte]");
-    return { mot: b?.textContent?.trim() ?? "", vers: b?.getAttribute("href") ?? "" };
-  });
-  dire(
-    "la carte d'un autre ne devient pas la sienne",
-    vu.mot === "Poster ma Trainer Card" && vu.vers.includes("mode=newtopic"),
-    JSON.stringify(vu),
-  );
-  await q.close();
-}
-
-{
-  //  LA SECTION NE RÉPOND PAS : on ne touche à rien. Le bouton mène à
-  //  un éditeur vide, ce qui est réparable ; annoncer une carte qui
-  //  n'existe pas mène à une page d'erreur.
-  const { q } = await monter({ cartesPostees: null });
-  await q.click('[data-wm-carnet-onglet="mon-jeu"]');
-  await q.waitForTimeout(500);
-  const vu = await q.evaluate(() => {
-    const b = document.querySelector("[data-wm-carnet-poster-carte]");
-    return { mot: b?.textContent?.trim() ?? "", vers: b?.getAttribute("href") ?? "" };
-  });
-  dire(
-    "section muette : le bouton garde son état « poster »",
-    vu.mot === "Poster ma Trainer Card" && vu.vers.includes("mode=newtopic"),
+    quoi,
+    vu.mot === "Voir ma Trainer Card" && vu.vers === vers && /rien à poster/.test(vu.dit),
     JSON.stringify(vu),
   );
   await q.close();

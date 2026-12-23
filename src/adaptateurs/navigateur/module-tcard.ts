@@ -281,6 +281,17 @@ export function poserLAvatar(carte: Element, avatar: string | null | undefined):
   //  code, et le seul cas à craindre est qu'il n'y en ait pas.
   const img = carte.querySelector(".wm-dresseur__avatar");
   if (img === null) return false;
+  //  LES CARTES DU MAÎTRE DU JEU ONT UN CADRE VIDE, pas une image : la
+  //  relève ne connaît pas l'avatar au moment où elle poste. Écrire un
+  //  `src` sur un `span` n'affiche rien — vu le 23 décembre.
+  if (img.tagName === "SPAN") {
+    const vraie = img.ownerDocument.createElement("img");
+    vraie.className = "wm-dresseur__avatar";
+    vraie.alt = "";
+    vraie.src = adresse;
+    img.replaceWith(vraie);
+    return true;
+  }
   if (img.getAttribute("src") === adresse) return false;
   img.setAttribute("src", adresse);
   return true;

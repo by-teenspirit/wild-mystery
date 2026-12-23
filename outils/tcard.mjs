@@ -33,6 +33,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
+import { corpsDeLaCarte } from "../src/application/publier-les-cartes.ts";
 
 /*  ── CE HARNAIS NE TROUVAIT PLUS CHROMIUM, ET NE LE DISAIT QU'À LUI
     ───────────────────────────────────────────────────────────────────
@@ -2695,6 +2696,29 @@ for (const [ou, largeur, parRangee] of [["large", 0, 4], ["étroite", 340, 2]]) 
     });
     await (await q.$("[data-wm-tcard]")).screenshot({ path: `${R}tcard-stats-${ou}-nuit.png` });
   }
+  await q.close();
+}
+
+//  LA CARTE POSTÉE PAR LE MAÎTRE DU JEU : un cadre vide, et le numéro
+//  du joueur dans le marqueur.
+{
+  const { q, appels } = await monterLaPage({
+    corps: dansUnMessage(corpsDeLaCarte(carteACoprier(), {
+      forumUserId: 42,
+      pseudo: "Erin",
+    })),
+    reponse: { ...REPONSE_CARTE, avatar: "https://exemple.test/erin.jpg" },
+  });
+  const vu = await q.evaluate(() => {
+    const a = document.querySelectorAll("[data-wm-tcard] .wm-dresseur__avatar");
+    return { nb: a.length, balise: a[0]?.tagName, src: a[0]?.getAttribute("src") };
+  });
+  dire(
+    "LA CARTE DU MAÎTRE DU JEU PREND L'AVATAR DU JOUEUR, et son numéro",
+    vu.nb === 1 && vu.balise === "IMG" && vu.src === "https://exemple.test/erin.jpg" &&
+      appels[0]?.p?.forumUserId === 42,
+    JSON.stringify({ vu, appels }),
+  );
   await q.close();
 }
 

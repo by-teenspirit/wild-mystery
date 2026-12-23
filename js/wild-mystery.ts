@@ -213,9 +213,9 @@ import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import {
+  direQuiPosteLesCartes,
   ecrire,
   editeurDeLaPage,
-  guetterLeBoutonDeLaCarte,
   quiRegarde,
 } from "../src/adaptateurs/navigateur/module-carte-a-coller.ts";
 import {
@@ -1997,33 +1997,6 @@ async function poserLesEquipesDesMessages(): Promise<void> {
   );
 }
 
-/** Le bouton qui écrit sa carte de dresseur, sur `/f45`.
- *
- *  ELLE NE COÛTE RIEN AILLEURS : le module sort sur l'adresse avant de
- *  toucher à quoi que ce soit, et `arenes.json` n'est lu qu'au clic.
- *
- *  LA RÈGLE DU PROJET TIENT : le joueur clique, le script écrit, le
- *  joueur envoie. Aucun robot ne poste à sa place. */
-function poserLaCarteAEcrire(): void {
-  if (RACINE === null) return;
-  //  ON GUETTE L'ÉDITEUR. Il est monté par le script de Forumactif,
-  //  APRÈS nous : un seul essai au chargement ne trouvait rien et le
-  //  bouton n'arrivait jamais — « le message qui s'ouvre est vide »,
-  //  1er décembre. Même raison et même borne que `guetterLEditeur`.
-  guetterLeBoutonDeLaCarte({
-    doc: document,
-    arenes: async () => {
-      const r = await fetch(`${RACINE}arenes.json`, { credentials: "omit" });
-      if (!r.ok) throw new Error(String(r.status));
-      return await r.json();
-    },
-    //  LA MÊME FONCTION QUE LA BARRE DE NAVIGATION, avec son cache :
-    //  deux lectures du même profil pour la même image feraient deux
-    //  requêtes, et la seconde dirait la même chose.
-    avatar: avatarDe,
-  });
-}
-
 /** Le bouton qui écrit sa fiche de liens, sur `/f78`.
  *
  *  « Qu'on poste ici : f78 quand on a cliqué sur "poster ma fiche de
@@ -2354,7 +2327,7 @@ desQueLeCorpsEstLa(() => {
   //  nous, et une panne ne les vide pas, elle les laisse vieilles.
   poserLaCarteDresseur().catch(() => {});
   poserLesEquipesDesMessages().catch(() => {});
-  poserLaCarteAEcrire();
+  direQuiPosteLesCartes(document);
   poserLaFicheAEcrire();
   poserLaFichePubliee();
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
