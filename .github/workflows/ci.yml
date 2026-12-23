@@ -571,6 +571,9 @@ jobs:
       - name: Le marché des dresseurs
         run: deno task marche
 
+      - name: L'échange miracle
+        run: deno task miracle
+
       #  Ajouté le 1er décembre.
       #  `wm-pliable` n'a pas une ligne de JavaScript — c'est le
       #  `<details>` natif, habillé — donc tout ce qu'il y a à garder
