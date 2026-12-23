@@ -56,7 +56,8 @@
             g2.propositionId,
             ...carteEcrite(g2.carte),
             ...carteEcrite(g2.contre),
-            encoder(g2.pseudo)
+            encoder(g2.pseudo),
+            g2.propositionRang
           ];
         case "retire":
           return [
@@ -104,6 +105,12 @@
     } : {
       quoi: "tout"
     };
+  }
+  var GESTES_MAX = 10;
+  function lireLesGestes(texte5) {
+    return [
+      ...texte5.matchAll(/\[\[WM-MARCHE:[^\]]*\]\]/g)
+    ].map((m) => lireLeGeste(m[0]) ?? "illisible");
   }
   function lireLeGeste(texte5) {
     const m = MARQUEUR.exec(texte5);
@@ -172,6 +179,7 @@
           quoi,
           reponse,
           propositionId,
+          propositionRang: entier(c[11], 1, 999) ?? 1,
           carte,
           contre,
           pseudo: decoder(c[10])
@@ -197,6 +205,7 @@
   }
 
   // src/navigateur/marche.ts
+  var clefDuGeste = (messageId, rang) => `${messageId}:${rang}`;
   var objet = (v) => v !== null && typeof v === "object" && !Array.isArray(v) ? v : {};
   var liste = (v) => Array.isArray(v) ? v : [];
   var entier2 = (v) => typeof v === "number" && Number.isInteger(v) ? v : null;
@@ -248,7 +257,8 @@
     for (const x of liste(o.messages)) {
       const m = objet(x);
       const id = entier2(m.messageId);
-      if (id !== null) messages2.set(id, {
+      if (id === null) continue;
+      messages2.set(clefDuGeste(id, entier2(m.rang) ?? 1), {
         etat: texte(m.etat),
         reponseDe: entier2(m.reponseDe)
       });
@@ -416,30 +426,80 @@
     return "Conclu.";
   }
   var mention = (pseudo) => pseudo === "" ? "" : `@"${pseudo}" `;
-  function texteDuGeste(g2, espece) {
+  function phraseDuGeste(g2, espece) {
     const n = (c) => c.surnom ?? espece(c.especeId) ?? "un Pok\xE9mon";
-    const phrase = (() => {
-      switch (g2.quoi) {
-        case "annonce":
-          return g2.sorte === "echange" ? `Je propose ${n(g2.carte)} \xE0 l'\xE9change.` : g2.sorte === "vente" ? `Je vends ${n(g2.carte)}.` : `Je donne ${n(g2.carte)}.`;
-        case "propose":
-          return `${mention(g2.pseudo)}Je te propose ${n(g2.carte)} contre ${n(g2.contre)}.`;
-        case "prend":
-          return g2.prix > 0 ? `${mention(g2.pseudo)}Je t'ach\xE8te ${n(g2.carte)}.` : `${mention(g2.pseudo)}Je veux bien ${n(g2.carte)}.`;
-        case "repond":
-          return g2.reponse === "accepte" ? `${mention(g2.pseudo)}J'accepte ${n(g2.carte)} contre ${n(g2.contre)}.` : `${mention(g2.pseudo)}Non merci pour ${n(g2.carte)}.`;
-        case "retire":
-          return `Je retire l'annonce de ${n(g2.carte)}.`;
-      }
-    })();
-    return `${phrase}
+    switch (g2.quoi) {
+      case "annonce":
+        if (g2.sorte === "vente") return `Je vends ${n(g2.carte)} pour ${pokedollars(g2.prix)}.`;
+        if (g2.sorte === "don") return `Je donne ${n(g2.carte)}.`;
+        return g2.voeu.quoi === "espece" ? `J'\xE9change ${n(g2.carte)} contre ${espece(g2.voeu.especeId) ?? "un Pok\xE9mon"}.` : g2.voeu.quoi === "type" ? `J'\xE9change ${n(g2.carte)} contre un type ${nomDuType(g2.voeu.type)}.` : `J'\xE9change ${n(g2.carte)}, ouvert \xE0 tout.`;
+      case "propose":
+        return `Je te propose ${n(g2.carte)} contre ${n(g2.contre)}.`;
+      case "prend":
+        return g2.prix > 0 ? `Je t'ach\xE8te ${n(g2.carte)} pour ${pokedollars(g2.prix)}.` : `Je veux bien ${n(g2.carte)}.`;
+      case "repond":
+        return g2.reponse === "accepte" ? `J'accepte ${n(g2.carte)} contre ${n(g2.contre)}.` : `Non merci pour ${n(g2.carte)}.`;
+      case "retire":
+        return `Je retire l'annonce de ${n(g2.carte)}.`;
+    }
+  }
+  function texteDuGeste(g2, espece) {
+    const qui = "pseudo" in g2 ? mention(g2.pseudo) : "";
+    return `${qui}${phraseDuGeste(g2, espece)}
 ${ecrireLeGeste(g2)}`;
   }
-  function poserDansLaReponse(avant, ajout) {
-    const reste = avant.replace(/(?:^|\n)[^\n]*\n?\[\[WM-MARCHE:[^\]]*\]\]/g, "").trim();
-    return reste === "" ? ajout : `${reste}
-
-${ajout}`;
+  var CITATION = /\[quote[^\]]*\][\s\S]*?\[\/quote\]/gi;
+  function gestesDeLaReponse(texte5) {
+    return lireLesGestes(texte5.replace(CITATION, "")).filter((g2) => g2 !== "illisible");
+  }
+  function ecrireLesGestes(avant, gestes, espece) {
+    const citations = [];
+    const reste = avant.replace(CITATION, (c) => `\0${citations.push(c) - 1}\0`).replace(/(?:^|\n)[^\n]*\n?\[\[WM-MARCHE:[^\]]*\]\]/g, "").trim().replace(/\u0000(\d+)\u0000/g, (_, i) => citations[Number(i)]);
+    return [
+      ...reste === "" ? [] : [
+        reste
+      ],
+      ...gestes.map((g2) => texteDuGeste(g2, espece))
+    ].join("\n\n");
+  }
+  function cible(g2) {
+    switch (g2.quoi) {
+      case "annonce":
+        return `pokemon ${g2.pokemonId}`;
+      case "propose":
+        return `annonce ${g2.annonceId} ${g2.pokemonId}`;
+      case "prend":
+      case "retire":
+        return `annonce ${g2.annonceId}`;
+      case "repond":
+        return `proposition ${g2.propositionId} ${g2.propositionRang}`;
+    }
+  }
+  var enlever = (gestes, g2) => gestes.filter((x) => cible(x) !== cible(g2));
+  function ajouter(gestes, g2, mien) {
+    const autres = enlever(gestes, g2);
+    if (autres.length >= GESTES_MAX) {
+      return `Un message porte ${GESTES_MAX} demandes au plus. Envoie celui-ci, puis continue.`;
+    }
+    if (mien !== null && g2.quoi === "prend" && g2.prix > 0) {
+      const deja = autres.reduce((n, x) => n + (x.quoi === "prend" ? x.prix : 0), 0);
+      const manque = deja + g2.prix - mien.pokedollars;
+      if (manque > 0) {
+        return `Avec ce que tu ach\xE8tes d\xE9j\xE0 dans ce message, il te manque ${pokedollars(manque)}.`;
+      }
+    }
+    if (mien !== null && g2.quoi === "annonce" && g2.sorte !== "echange") {
+      const partis = new Set(autres.flatMap((x) => x.quoi === "annonce" && x.sorte !== "echange" ? [
+        x.pokemonId
+      ] : []));
+      if (!mien.pokemon.some((p) => p.id !== g2.pokemonId && !partis.has(p.id))) {
+        return "Avec les autres de ce message, ce serait ton dernier Pok\xE9mon : garde-en un.";
+      }
+    }
+    return [
+      ...autres,
+      g2
+    ];
   }
   function especeDite(dit, noms) {
     const clef = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -1814,9 +1874,9 @@ ${MOT_DE_CLOTURE}`;
     return zone;
   }
   function amenerAlaReponse(doc) {
-    const cible = doc.querySelector("#quick_reply") ?? doc.querySelector("form[name=post]") ?? doc.querySelector("#text_editor_textarea");
+    const cible2 = doc.querySelector("#quick_reply") ?? doc.querySelector("form[name=post]") ?? doc.querySelector("#text_editor_textarea");
     try {
-      cible?.scrollIntoView?.({
+      cible2?.scrollIntoView?.({
         block: "center"
       });
       doc.querySelector("#text_editor_textarea")?.focus?.();
@@ -1856,10 +1916,10 @@ ${MOT_DE_CLOTURE}`;
       bouton3.appendChild(textes);
       bouton3.addEventListener("click", () => ouvrir(n, false));
       bouton3.addEventListener("keydown", (e) => {
-        const cible = e.key === "ArrowRight" ? (n + 1) % entrees.length : e.key === "ArrowLeft" ? (n - 1 + entrees.length) % entrees.length : e.key === "Home" ? 0 : e.key === "End" ? entrees.length - 1 : null;
-        if (cible === null) return;
+        const cible2 = e.key === "ArrowRight" ? (n + 1) % entrees.length : e.key === "ArrowLeft" ? (n - 1 + entrees.length) % entrees.length : e.key === "Home" ? 0 : e.key === "End" ? entrees.length - 1 : null;
+        if (cible2 === null) return;
         e.preventDefault();
-        ouvrir(cible, true);
+        ouvrir(cible2, true);
       });
       panneau.id = `${id}-panneau`;
       panneau.setAttribute("role", "tabpanel");
@@ -1997,17 +2057,59 @@ ${MOT_DE_CLOTURE}`;
     sexe: c.sexe,
     surnom: c.surnom
   });
-  function ecrire(d, geste) {
+  var nommer = (d) => (id) => d.especes.get(id) ?? null;
+  var AJOUTE = "Ajout\xE9 \xE0 ta r\xE9ponse. Tu peux continuer, ou l'envoyer.";
+  function ajouterALaReponse(d, geste) {
     const b = d.brouillon;
-    if (b === null) return;
-    b.ecrire(poserDansLaReponse(b.lire(), texteDuGeste(geste, (id) => d.especes.get(id) ?? null)));
-    const cible = d.doc.querySelector("#quick_reply") ?? d.doc.querySelector("#text_editor_textarea");
-    cible?.scrollIntoView?.({
+    if (b === null) return {
+      dit: "",
+      ok: false
+    };
+    const suite = ajouter(gestesDeLaReponse(b.lire()), geste, d.mien);
+    if (typeof suite === "string") return {
+      dit: suite,
+      ok: false
+    };
+    b.ecrire(ecrireLesGestes(b.lire(), suite, nommer(d)));
+    return {
+      dit: AJOUTE,
+      ok: true
+    };
+  }
+  function amenerALaReponse(doc) {
+    const cible2 = doc.querySelector("#quick_reply") ?? doc.querySelector("#text_editor_textarea");
+    cible2?.scrollIntoView?.({
       block: "center"
     });
-    d.doc.querySelector("#text_editor_textarea")?.focus?.();
+    doc.querySelector("#text_editor_textarea")?.focus?.();
   }
-  var ECRIT = "C'est \xE9crit dans ta r\xE9ponse, en bas du sujet. Il ne reste qu'\xE0 l'envoyer.";
+  function recapitulatif(d, b) {
+    const { doc } = d;
+    const bloc2 = el(doc, "div", "wm-marche__recap");
+    bloc2.setAttribute("role", "status");
+    const dire = () => {
+      const gestes = gestesDeLaReponse(b.lire());
+      bloc2.hidden = gestes.length === 0;
+      if (gestes.length === 0) return bloc2.replaceChildren();
+      const ul = el(doc, "ul", "wm-marche__recap-liste");
+      for (const g2 of gestes) {
+        const phrase = phraseDuGeste(g2, nommer(d));
+        const li = el(doc, "li", "wm-marche__recap-ligne");
+        const oter = el(doc, "button", "wm-marche__oter", "\xD7");
+        oter.type = "button";
+        oter.setAttribute("aria-label", `Enlever : ${phrase}`);
+        oter.addEventListener("click", () => {
+          b.ecrire(ecrireLesGestes(b.lire(), enlever(gestesDeLaReponse(b.lire()), g2), nommer(d)));
+        });
+        li.append(el(doc, "span", "", phrase), oter);
+        ul.append(li);
+      }
+      bloc2.replaceChildren(el(doc, "p", "wm-marche__recap-titre", "Dans ta r\xE9ponse"), ul, bouton(doc, "Aller l'envoyer", () => amenerALaReponse(doc), "creux"));
+    };
+    b.surChangement(dire);
+    dire();
+    return bloc2;
+  }
   function choisir(d, mien, surChoix) {
     const { doc } = d;
     const bloc2 = el(doc, "div", "wm-marche__choix");
@@ -2128,10 +2230,18 @@ ${MOT_DE_CLOTURE}`;
     ecrit.hidden = true;
     li.append(ecrit);
     const poser = (g2) => {
-      ecrire(d, g2);
-      ecrit.textContent = ECRIT;
+      const { dit, ok } = ajouterALaReponse(d, g2);
+      ecrit.textContent = dit;
+      ecrit.dataset.wmTon = ok ? "oui" : "non";
       ecrit.hidden = false;
+      pose = ok ? g2 : null;
     };
+    let pose = null;
+    d.brouillon?.surChangement(() => {
+      if (pose === null || d.brouillon === null) return;
+      const gestes = gestesDeLaReponse(d.brouillon.lire());
+      if (enlever(gestes, pose).length === gestes.length) ecrit.hidden = true;
+    });
     if (a.forumUserId === d.moi) {
       if (a.propositions > 0) {
         const n = a.propositions;
@@ -2187,7 +2297,7 @@ ${MOT_DE_CLOTURE}`;
     const pied = el(doc, "div", "wm-marche__pied");
     const avis = el(doc, "p", "wm-marche__avis", "");
     avis.setAttribute("role", "status");
-    const ok = bouton(doc, "\xC9crire ma proposition", () => {
+    const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       if (choisi === null) return;
       poser({
         quoi: "propose",
@@ -2303,11 +2413,17 @@ ${MOT_DE_CLOTURE}`;
     const blocPrix = el(doc, "div", "wm-marche__champs");
     blocPrix.append(champ2("\xC0 quel prix, en \u20BD", prix));
     const apercu = el(doc, "div", "wm-marche__apercu");
-    const ok = bouton(doc, "\xC9crire mon annonce", () => {
+    const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       const g2 = geste();
       if (typeof g2 === "string") return dire(g2, "non");
-      ecrire(d, g2);
-      dire(ECRIT, "oui");
+      const { dit, ok: ok2 } = ajouterALaReponse(d, g2);
+      if (!ok2) return dire(dit, "non");
+      const nom = choisi === null ? "" : nomDe(choisi);
+      choisi = null;
+      mot2.value = "";
+      choix.replaceWith(choix = nouveauChoix());
+      rafraichir();
+      dire(`${nom} est dans ta r\xE9ponse. Tu peux en ajouter un autre, ou l'envoyer.`, "oui");
     });
     function geste() {
       if (choisi === null) return "Choisis d'abord un Pok\xE9mon.";
@@ -2381,13 +2497,15 @@ ${MOT_DE_CLOTURE}`;
       if (dit !== "") boite.append(el(doc, "p", "wm-marche__citation", dit));
       apercu.append(boite);
     }
-    const pied = el(doc, "div", "wm-marche__pied");
-    pied.append(avis, bouton(doc, "Annuler", fermer, "creux"), ok);
-    f.append(question("Lequel ?"), choisir(d, mien, (p, erreur) => {
+    const nouveauChoix = () => choisir(d, mien, (p, erreur) => {
       if (p !== null) choisi = p;
       rafraichir();
       if (erreur !== null) dire(erreur, "non");
-    }), question("Je veux"), groupe([
+    });
+    let choix = nouveauChoix();
+    const pied = el(doc, "div", "wm-marche__pied");
+    pied.append(avis, bouton(doc, "Fermer", fermer, "creux"), ok);
+    f.append(question("Lequel ?"), choix, question("Je veux"), groupe([
       "echange",
       "vente",
       "don"
@@ -2400,10 +2518,10 @@ ${MOT_DE_CLOTURE}`;
   }
   function poserLeTableauDuMarche(d) {
     const { doc } = d;
-    const cible = doc.querySelector(TABLEAU);
-    if (cible === null) return false;
-    cible.replaceChildren();
-    cible.classList.add("wm-marche");
+    const cible2 = doc.querySelector(TABLEAU);
+    if (cible2 === null) return false;
+    cible2.replaceChildren();
+    cible2.classList.add("wm-marche");
     const { annonces } = d.etat;
     let filtre = "tout";
     const garde2 = {
@@ -2491,7 +2609,8 @@ ${MOT_DE_CLOTURE}`;
       vide.hidden = vus > 0;
       vide.textContent = annonces.length === 0 ? "Personne ne propose de Pok\xE9mon pour l'instant." : filtre === "mien" ? "Tu n'as aucune annonce en cours." : "Rien de ce c\xF4t\xE9 pour l'instant.";
     }
-    cible.append(tete, place, ul, vide);
+    cible2.append(tete, place, ul, vide);
+    if (d.brouillon !== null) cible2.append(recapitulatif(d, d.brouillon));
     montrer();
     return true;
   }
@@ -2499,19 +2618,19 @@ ${MOT_DE_CLOTURE}`;
     return [
       ...doc.querySelectorAll(CORPS)
     ].flatMap((corps) => {
-      const marqueur = [
-        ...corps.querySelectorAll(".wm-marqueur")
-      ].find((m) => (m.textContent ?? "").includes("[[WM-MARCHE:") && m.closest("blockquote") === null);
       const id = /^p(\d+)$/.exec(corps.closest(".post")?.id ?? "");
-      if (marqueur === void 0 || id === null) return [];
-      const geste = lireLeGeste(marqueur.textContent ?? "");
-      return geste === null || geste === "illisible" ? [] : [
+      if (id === null) return [];
+      const texte5 = [
+        ...corps.querySelectorAll(".wm-marqueur")
+      ].filter((m) => m.closest("blockquote") === null).map((m) => m.textContent ?? "").join("");
+      return lireLesGestes(texte5).flatMap((geste, i) => geste === "illisible" ? [] : [
         {
           corps,
           id: Number(id[1]),
+          rang: i + 1,
           geste
         }
-      ];
+      ]);
     });
   }
   function dessinerLesTrocs(d) {
@@ -2538,8 +2657,10 @@ ${MOT_DE_CLOTURE}`;
       return bloc2;
     };
     let posees = 0;
-    for (const { corps, id, geste: g2 } of messagesDuMarche(doc)) {
-      if (corps.querySelector(".wm-troc") !== null) continue;
+    const lus = messagesDuMarche(doc);
+    const faits = new Set(lus.map((l) => l.corps).filter((c) => c.querySelector(".wm-troc") !== null));
+    for (const { corps, id, rang, geste: g2 } of lus) {
+      if (faits.has(corps)) continue;
       const carte = el(doc, "div", "wm-troc");
       const face = el(doc, "div", "wm-troc__face");
       switch (g2.quoi) {
@@ -2582,22 +2703,23 @@ ${MOT_DE_CLOTURE}`;
       if (g2.quoi === "annonce" && g2.mot !== "") {
         carte.append(el(doc, "p", "wm-marche__citation", g2.mot));
       }
-      const vu = d.etat.messages.get(id) ?? null;
+      const vu = d.etat.messages.get(clefDuGeste(id, rang)) ?? null;
       const pied = el(doc, "div", "wm-marche__pied");
       const dit = el(doc, "p", "wm-marche__avis", etatDit(g2, vu?.etat ?? null));
       pied.append(dit);
       if (g2.quoi === "propose" && vu?.etat === "attend" && vu.reponseDe !== null && vu.reponseDe === d.moi && d.brouillon !== null) {
         const auteur = lecteurDePseudos(doc)(id) ?? "";
         const repondre = (reponse) => () => {
-          ecrire(d, {
+          const { dit: mot2 } = ajouterALaReponse(d, {
             quoi: "repond",
             reponse,
             propositionId: id,
+            propositionRang: rang,
             carte: g2.carte,
             contre: g2.contre,
             pseudo: auteur
           });
-          dit.textContent = ECRIT;
+          dit.textContent = mot2;
         };
         dit.textContent = "C'est \xE0 toi de r\xE9pondre.";
         pied.append(bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
@@ -2819,9 +2941,9 @@ ${MOT_DE_CLOTURE}`;
     const active = sommaire.querySelector('[aria-current="page"]');
     if (active === null) return;
     const liste2 = sommaire.getBoundingClientRect();
-    const cible = active.getBoundingClientRect();
-    if (cible.top >= liste2.top && cible.bottom <= liste2.bottom) return;
-    sommaire.scrollTop += cible.top - liste2.top - (sommaire.clientHeight - cible.height) / 2;
+    const cible2 = active.getBoundingClientRect();
+    if (cible2.top >= liste2.top && cible2.bottom <= liste2.bottom) return;
+    sommaire.scrollTop += cible2.top - liste2.top - (sommaire.clientHeight - cible2.height) / 2;
   }
   function poserLaSuivante({ doc, donnees }) {
     const bouton3 = doc.querySelector("a.wm-suivante__bouton");
@@ -4783,15 +4905,15 @@ ${MOT_DE_CLOTURE}`;
     return `<div class="wmp__histoire wmp__histoire--chrono">` + bandeau + `<wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
   }
   function publier(p, r = {}) {
-    const ecrire2 = r.pourEcrire === true;
-    const b = (clef, v) => balise(clef, v, ecrire2);
+    const ecrire = r.pourEcrire === true;
+    const b = (clef, v) => balise(clef, v, ecrire);
     const bouts = [];
     bouts.push(`<div class="wmp wmp--${p.modele}">`);
     bouts.push(`<wmp-modele>${p.modele}</wmp-modele>`);
     bouts.push(`<wmp-colonnes>${p.colonnes}</wmp-colonnes>`);
     bouts.push(`<div class="wmp__tete"><div class="wmp__titre">${b("titre", p.titre)}</div><div class="wmp__soustitre">${b("soustitre", p.sousTitre)}</div></div>`);
     if (p.modele === "classique") {
-      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire2) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + //  ── PAS D'ESPACE ENTRE L'ÉTIQUETTE ET LA VALEUR ────────────
+      bouts.push(`<div class="wmp__haut"><div class="wmp__avatar">` + cadre("wmp__cadre wmp__cadre--avatar", p.avatar, "avatar", "avatar-credit", p.avatarCredit, ecrire) + `</div><div class="wmp__infos"><div class="wmp__bandeau">SES INFORMATIONS</div>` + //  ── PAS D'ESPACE ENTRE L'ÉTIQUETTE ET LA VALEUR ────────────
       //
       //  « L'écart entre le champ et le contenu du champ est
       //  bizarre. Mets plutôt un after après le champ et rapproche
@@ -4818,8 +4940,8 @@ ${MOT_DE_CLOTURE}`;
       //  en mots.
       `<div class="wmp__info wmp__info--large"><y>${"Caract\xE8re"}</y>${b("caractere", p.caractere)}</div></div></div>`);
     }
-    bouts.push(histoireEnHtml(p.histoire, p.modele, ecrire2));
-    bouts.push(`<div class="wmp__liens wmp__liens--c${p.colonnes}"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire2)).join("") + `</div>`);
+    bouts.push(histoireEnHtml(p.histoire, p.modele, ecrire));
+    bouts.push(`<div class="wmp__liens wmp__liens--c${p.colonnes}"><div class="wmp__bandeau">${p.modele === "groupe" ? "LES PERSONNAGES" : "LES LIENS"}</div>` + p.personnes.map((x) => personneEnHtml(x, ecrire)).join("") + `</div>`);
     bouts.push(`<div class="wmp__attentes"><y>CE QUE J'ATTENDS</y> ${b("attentes", p.attentes)}</div>`);
     bouts.push(`</div>`);
     return bouts.join("");
@@ -5053,7 +5175,7 @@ ${MOT_DE_CLOTURE}`;
     dit.setAttribute("role", "status");
     const leBloc = el4(doc, "div", "wmp-form__bloc");
     const rendre = () => brouillon.lire();
-    const ecrire2 = () => {
+    const ecrire = () => {
       if (arrete) return;
       const actuel = rendre();
       if (dernier !== "" && actuel.trim() !== "" && !memePreLien(lirePreLien(actuel), lirePreLien(dernier))) {
@@ -5159,7 +5281,7 @@ ${MOT_DE_CLOTURE}`;
         if (lu2(z) === "") z.replaceChildren();
         poser(clef, rang, lu2(z));
         if (ADRESSES.has(clef)) montrerLImage(z, lu2(z));
-        ecrire2();
+        ecrire();
       });
       if (ADRESSES.has(clef)) {
         const recaler = () => {
@@ -5198,7 +5320,7 @@ ${MOT_DE_CLOTURE}`;
       };
       marquerLOnglet();
       peindre();
-      ecrire2();
+      ecrire();
     };
     const choisirLesColonnes = (n) => {
       if (vue.colonnes === n) return;
@@ -5207,7 +5329,7 @@ ${MOT_DE_CLOTURE}`;
         colonnes: n
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const choisirLHistoire = (mode) => {
       if (vue.histoire.mode === mode) return;
@@ -5232,7 +5354,7 @@ ${MOT_DE_CLOTURE}`;
         }
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const ajouterUnMoment = () => {
       if (vue.histoire.mode !== "chronologie") return;
@@ -5254,7 +5376,7 @@ ${MOT_DE_CLOTURE}`;
         }
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const retirerUnMoment = (rang) => {
       if (vue.histoire.mode !== "chronologie") return;
@@ -5275,7 +5397,7 @@ ${MOT_DE_CLOTURE}`;
         }
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const ajouterUnLien = () => {
       vue = {
@@ -5286,7 +5408,7 @@ ${MOT_DE_CLOTURE}`;
         ]
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const retirerUnLien = (rang) => {
       const restants = vue.personnes.filter((_, i) => i !== rang);
@@ -5297,7 +5419,7 @@ ${MOT_DE_CLOTURE}`;
         ] : restants
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const changerLaForme = (rang) => {
       vue = {
@@ -5308,7 +5430,7 @@ ${MOT_DE_CLOTURE}`;
         } : x)
       };
       peindre();
-      ecrire2();
+      ecrire();
     };
     const equiperLesBlocs = () => {
       leBloc.querySelectorAll(".wmp__lien").forEach((bloc2, rang) => {
@@ -5567,13 +5689,13 @@ ${MOT_DE_CLOTURE}`;
   }
   function exclureLesDeuxPanneaux(doc) {
     doc.addEventListener("click", (e) => {
-      const cible = e.target;
-      if (!(cible instanceof Element)) return;
-      if (cible.closest(SELECTEURS_BOUTON) !== null && !messengerOuvert(doc)) {
+      const cible2 = e.target;
+      if (!(cible2 instanceof Element)) return;
+      if (cible2.closest(SELECTEURS_BOUTON) !== null && !messengerOuvert(doc)) {
         if (panneauOuvert(doc)) doc.querySelector(SELECTEUR_LOGO)?.click();
         return;
       }
-      if (cible.closest(SELECTEUR_LOGO) !== null && !panneauOuvert(doc)) {
+      if (cible2.closest(SELECTEUR_LOGO) !== null && !panneauOuvert(doc)) {
         if (messengerOuvert(doc)) {
           doc.querySelector(SELECTEURS_BOUTON)?.click();
         }
@@ -6101,7 +6223,7 @@ ${MOT_DE_CLOTURE}`;
       }
     };
   }
-  function remplirLaReponse(doc, lus, ecrire2) {
+  function remplirLaReponse(doc, lus, ecrire) {
     const vue = doc.defaultView;
     if (vue === null) return false;
     const p = new URLSearchParams(vue.location.search);
@@ -6109,7 +6231,7 @@ ${MOT_DE_CLOTURE}`;
     const lues = lireLesDemandes(vue.location.hash, lus);
     if (lues === null) return false;
     vue.history.replaceState(null, "", vue.location.pathname + vue.location.search);
-    return ecrire2(messageDesDemandes(lues.map((lu3) => ({
+    return ecrire(messageDesDemandes(lues.map((lu3) => ({
       fossile: lu3.fossile,
       avecQuoi: lu3.avecQuoi,
       seconde: lu3.seconde,
@@ -6511,28 +6633,28 @@ ${MOT_DE_CLOTURE}`;
     return li;
   }
   function poserLeTableau(doc, pensionnaires, rythme, decor, miens = null) {
-    const cible = doc.querySelector(CIBLE2);
-    if (cible === null) return;
-    cible.textContent = "";
-    cible.classList.add("wm-pension");
+    const cible2 = doc.querySelector(CIBLE2);
+    if (cible2 === null) return;
+    cible2.textContent = "";
+    cible2.classList.add("wm-pension");
     if (pensionnaires === null) {
-      cible.append(el6(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
+      cible2.append(el6(doc, "p", "wm-pension__mot", "La liste des pensionnaires n'a pas pu \xEAtre lue. R\xE9essaie dans un moment."));
       return;
     }
     const lignes = tableauDesPensionnaires(pensionnaires, rythme);
     if (lignes.length === 0) {
-      cible.append(el6(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
+      cible2.append(el6(doc, "p", "wm-pension__mot", "Personne en pension pour l'instant."));
       return;
     }
     const combien = lignes.length;
     const attente = lignes.filter((l) => l.enAttente).length;
-    cible.append(el6(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
+    cible2.append(el6(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
     const ul = el6(doc, "ul", "wm-pension__liste");
     for (const l of lignes) {
       ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
     }
-    cible.append(ul);
-    cible.append(el6(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
+    cible2.append(ul);
+    cible2.append(el6(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";
@@ -6560,23 +6682,23 @@ ${MOT_DE_CLOTURE}`;
     return espece === null ? propre : `${propre} (${espece})`;
   }
   function poserLaPlancheDeDepot(doc, ma, decor, nomDEspece, connecte) {
-    const cible = doc.querySelector(CIBLE_CONFIER);
-    if (cible === null) return;
-    cible.textContent = "";
-    cible.classList.add("wm-pension__planche");
+    const cible2 = doc.querySelector(CIBLE_CONFIER);
+    if (cible2 === null) return;
+    cible2.textContent = "";
+    cible2.classList.add("wm-pension__planche");
     if (!connecte) {
-      cible.append(el6(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
+      cible2.append(el6(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour d\xE9poser un Pok\xE9mon d'ici."));
       return;
     }
     const groupes = groupesAConfier(ma.aConfier);
     if (groupes.length === 0) {
-      cible.append(el6(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
+      cible2.append(el6(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon \xE0 confier pour l'instant."));
       return;
     }
     const restantes = placesRestantes(ma) ?? 1;
     const plein = phraseDesPlaces(ma);
     if (plein !== null) {
-      cible.append(el6(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
+      cible2.append(el6(doc, "p", "wm-pension__mot wm-pension__mot--fort", plein));
     }
     const choisis = /* @__PURE__ */ new Set();
     const barre = el6(doc, "div", "wm-pension__barre");
@@ -6675,7 +6797,7 @@ ${MOT_DE_CLOTURE}`;
     const tete = el6(doc, "div", "wm-pension__tete");
     if (groupes.length > 1) tete.append(onglets);
     if (ma.aConfier.length > 12) tete.append(chercher);
-    if (tete.children.length > 0) cible.append(tete);
+    if (tete.children.length > 0) cible2.append(tete);
     for (const g2 of groupes) {
       const bloc2 = el6(doc, "div", "wm-pension__groupe");
       bloc2.append(el6(doc, "p", "wm-pension__titre", g2.titre));
@@ -6721,13 +6843,13 @@ ${MOT_DE_CLOTURE}`;
         titre: g2.titre,
         bloc: bloc2
       });
-      cible.append(bloc2);
+      cible2.append(bloc2);
     }
-    cible.append(bredouille);
+    cible2.append(bredouille);
     montrer();
     if (restantes > 0) {
       barre.append(compte, partir);
-      cible.append(barre);
+      cible2.append(barre);
       rafraichir();
     }
   }
@@ -6747,23 +6869,23 @@ ${MOT_DE_CLOTURE}`;
     return par;
   }
   function poserLaReprise(doc, ma, connecte) {
-    const cible = doc.querySelector(CIBLE_REPRENDRE);
-    if (cible === null) return;
-    cible.textContent = "";
-    cible.classList.add("wm-pension__reprises");
+    const cible2 = doc.querySelector(CIBLE_REPRENDRE);
+    if (cible2 === null) return;
+    cible2.textContent = "";
+    cible2.classList.add("wm-pension__reprises");
     if (!connecte) {
-      cible.append(el6(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
+      cible2.append(el6(doc, "p", "wm-pension__mot", "Connecte ton carnet de bord pour reprendre un Pok\xE9mon d'ici."));
       return;
     }
     if (ma.sejours.length === 0) {
-      cible.append(el6(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
+      cible2.append(el6(doc, "p", "wm-pension__mot", "Tu n'as aucun Pok\xE9mon en pension."));
       return;
     }
-    cible.append(el6(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
+    cible2.append(el6(doc, "p", "wm-pension__mot", ma.sejours.length === 1 ? "Ton Pok\xE9mon en pension est dans la liste en haut de ce sujet, avec son bouton de reprise." : `Tes ${ma.sejours.length} Pok\xE9mon en pension sont dans la liste en haut de ce sujet, chacun avec son bouton de reprise.`));
   }
   function poserLesOeufsALaPension(doc, mes, noms, decor, connecte) {
-    const cible = doc.querySelector(CIBLE_CONFIER);
-    if (cible === null || !connecte || mes.oeufs.length === 0) return;
+    const cible2 = doc.querySelector(CIBLE_CONFIER);
+    if (cible2 === null || !connecte || mes.oeufs.length === 0) return;
     const bloc2 = el6(doc, "div", "wm-pension__oeufs");
     bloc2.append(el6(doc, "p", "wm-pension__titre", "Tes \u0153ufs"));
     const ul = el6(doc, "ul", "wm-pension__oeufs-liste");
@@ -6784,7 +6906,7 @@ ${MOT_DE_CLOTURE}`;
       ul.append(li);
     }
     bloc2.append(ul);
-    cible.append(bloc2);
+    cible2.append(bloc2);
   }
 
   // js/harnais-sommaire.ts

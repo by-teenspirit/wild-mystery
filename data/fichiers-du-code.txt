@@ -821,6 +821,7 @@ supabase/migrations/0137_la_pension_rend_sa_case.sql
 supabase/migrations/0138_une_case_pour_chaque_pokemon.sql
 supabase/migrations/0139_un_visage_se_retient_et_l_adresse_se_precise.sql
 supabase/migrations/0140_le_marche_des_dresseurs.sql
+supabase/migrations/0141_plusieurs_gestes_dans_un_message.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

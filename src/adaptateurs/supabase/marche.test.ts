@@ -55,7 +55,7 @@ Deno.test("UN VERDICT INCOMPLET LÈVE plutôt que d'écrire « undefined »", ()
 });
 
 Deno.test("un compte sans fiche a son erreur à lui, une panne garde la sienne", async () => {
-  const p = { sujetId: 92, messageId: 1, forumUserId: 4, geste: ANNONCE };
+  const p = { sujetId: 92, messageId: 1, rang: 1, forumUserId: 4, geste: ANNONCE };
   const levant = (m: string) =>
     new MarcheSupabase(() => Promise.reject(new AppelEchoue("marche_traiter", m)));
   await assertRejects(() => levant("COMPTE_NON_LIE 4").traiter(p), CompteNonLie);

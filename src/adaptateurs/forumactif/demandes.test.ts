@@ -321,4 +321,9 @@ Deno.test("CITER UNE ANNONCE NE LA REPOSTE PAS, même citée dans une citation",
     gestesDuMarche([{ id: 1, auteurId: 4, auteurPseudo: "Jake", corps }]);
   assertEquals(lire(cite), []);
   assertEquals(lire(cite + GOUPIX_ANNONCE).length, 1);
+  assertEquals(
+    lire(GOUPIX_ANNONCE + cite + GOUPIX_ANNONCE).map((l) => l.rang),
+    [1, 2],
+    "DEUX GESTES DANS UN MESSAGE ONT CHACUN LEUR RANG",
+  );
 });

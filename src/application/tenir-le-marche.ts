@@ -26,11 +26,8 @@ import type {
   Signataire,
   VerdictDuMarche,
 } from "./ports.ts";
-import {
-  aPrevenir,
-  redigerLeRecuDuMarche,
-  redigerLeRefusDuMarche,
-} from "./message-du-marche.ts";
+import { aPrevenir, redigerLaReponseDuMarche } from "./message-du-marche.ts";
+import { GESTES_MAX } from "../domaine/marche.ts";
 import { CompteNonLie } from "./servir-une-commande.ts";
 
 export const TACHE = "marche";
@@ -80,14 +77,24 @@ export class TenirLeMarche {
       let ouEnEst = `t${sujetId}`;
       try {
         const depuis = await this.curseur.ou(sujetId);
-        for (const lu of await this.forum.gestesDuMarche(sujetId, depuis)) {
-          ouEnEst = `t${sujetId}, message ${lu.messageId} (${lu.auteurPseudo})`;
-          const v = await this.traiter(sujetId, lu);
-          await this.repondre(sujetId, lu, v);
-          await this.curseur.avance(sujetId, lu.messageId);
-          c.traites += 1;
-          if (v.etat === "refus") c.refuses += 1;
-          if (v.etat === "echange" || v.etat === "vendu" || v.etat === "donne") c.conclus += 1;
+        for (const gestes of parMessage(await this.forum.gestesDuMarche(sujetId, depuis))) {
+          const { messageId, auteurPseudo } = gestes[0];
+          ouEnEst = `t${sujetId}, message ${messageId} (${auteurPseudo})`;
+          const verdicts: VerdictDuMarche[] = [];
+          //  L'UN APRÈS L'AUTRE, dans l'ordre du message : vendre puis
+          //  acheter avec cet argent marche, et « le dernier Pokémon »
+          //  se compte après chaque geste.
+          for (const lu of gestes.slice(0, GESTES_MAX)) {
+            verdicts.push(await this.traiter(sujetId, lu));
+          }
+          if (gestes.length > GESTES_MAX) verdicts.push(refus("TROP"));
+          await this.repondre(sujetId, gestes[0], verdicts);
+          await this.curseur.avance(sujetId, messageId);
+          for (const v of verdicts) {
+            c.traites += 1;
+            if (v.etat === "refus") c.refuses += 1;
+            else if (parle(v)) c.conclus += 1;
+          }
         }
       } catch (e) {
         erreurs.push(`${ouEnEst} : ${raison(e)}`);
@@ -104,6 +111,7 @@ export class TenirLeMarche {
       return await this.marche.traiter({
         sujetId,
         messageId: lu.messageId,
+        rang: lu.rang,
         forumUserId: lu.auteurId,
         geste: lu.geste,
       });
@@ -114,26 +122,48 @@ export class TenirLeMarche {
     }
   }
 
-  private async repondre(sujetId: number, lu: GesteLu, v: VerdictDuMarche): Promise<void> {
-    if (
-      v.etat !== "refus" && v.etat !== "echange" && v.etat !== "vendu" && v.etat !== "donne"
-    ) return;
-    //  LE CODE VIENT DU MESSAGE, donc une reprise porte le même : c'est
-    //  ce qui évite deux reçus.
-    const code = codeDepuisEmpreinte(
-      await this.signataire.empreinte(`marche|${lu.messageId}`),
-    );
-    if (v.etat === "refus") {
-      await this.posteur.repondre(sujetId, lu.auteurPseudo, redigerLeRefusDuMarche(v), code);
-    } else {
+  private async repondre(
+    sujetId: number,
+    lu: GesteLu,
+    verdicts: readonly VerdictDuMarche[],
+  ): Promise<void> {
+    const pour = new Map<string, QuiParle[]>();
+    for (const v of verdicts) {
+      if (!parle(v)) continue;
+      const qui = v.etat === "refus" ? lu.auteurPseudo : aPrevenir(v);
+      pour.set(qui, [...pour.get(qui) ?? [], v]);
+    }
+    for (const [i, [qui, siens]] of [...pour].entries()) {
+      //  LE CODE VIENT DU MESSAGE, donc une reprise porte le même : c'est
+      //  ce qui évite deux reçus. Un par personne prévenue.
+      const code = codeDepuisEmpreinte(
+        await this.signataire.empreinte(
+          i === 0 ? `marche|${lu.messageId}` : `marche|${lu.messageId}|${i + 1}`,
+        ),
+      );
       await this.posteur.repondre(
         sujetId,
-        aPrevenir(v),
-        redigerLeRecuDuMarche(v, this.racine),
+        qui,
+        redigerLaReponseDuMarche(siens, this.racine),
         code,
       );
     }
   }
+}
+
+type QuiParle = Extract<VerdictDuMarche, { etat: "refus" | "echange" | "vendu" | "donne" }>;
+
+/** Le Maître du Jeu a-t-il quelque chose à en dire ? */
+function parle(v: VerdictDuMarche): v is QuiParle {
+  return v.etat !== "annoncee" && v.etat !== "proposee" && v.etat !== "refusee" &&
+    v.etat !== "retiree";
+}
+
+/** Les gestes, regroupés par message, dans l'ordre où ils sont lus. */
+function parMessage(lus: readonly GesteLu[]): readonly (readonly GesteLu[])[] {
+  const par = new Map<number, GesteLu[]>();
+  for (const lu of lus) par.set(lu.messageId, [...par.get(lu.messageId) ?? [], lu]);
+  return [...par.values()];
 }
 
 function raison(e: unknown): string {

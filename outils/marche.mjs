@@ -14,8 +14,8 @@
 import { chromium } from "npm:playwright@1.56.0";
 import { existsSync, readFileSync } from "node:fs";
 import { ouvrirChromium } from "./chromium.mjs";
-import { ecrireLeGeste, lireLeGeste } from "../src/domaine/marche.ts";
-import { redigerLeRecuDuMarche, redigerLeRefusDuMarche } from "../src/application/message-du-marche.ts";
+import { ecrireLeGeste, lireLeGeste, lireLesGestes } from "../src/domaine/marche.ts";
+import { redigerLaReponseDuMarche } from "../src/application/message-du-marche.ts";
 
 const R = new URL("..", import.meta.url).pathname;
 const GABARIT = readFileSync(R + "templates/transactions-entre-dresseurs.a-coller.min.html", "utf8");
@@ -56,12 +56,17 @@ const ESPECES = [[37, "Goupix"], [77, "Ponyta"], [129, "Magicarpe"], [133, "Évo
 
 const M = (especeId, niveau, surnom = null) => ({ especeId, niveau, sexe: "f", surnom });
 const PROPOSE = ecrireLeGeste({ quoi: "propose", annonceId: uuid(1), pokemonId: uuid(22), carte: M(140, 5), contre: M(37, 14, "Braise"), pseudo: "Erin Kavanagh" });
-const recu = redigerLeRecuDuMarche({
+const PROPOSE_PTERA = ecrireLeGeste({ quoi: "propose", annonceId: uuid(1), pokemonId: uuid(24), carte: M(142, 5), contre: M(37, 14, "Braise"), pseudo: "Erin Kavanagh" });
+const recu = redigerLaReponseDuMarche([{
   etat: "echange", de: "Erin Kavanagh", a: "Jake Dalziel",
   carte: { especeId: 37, espece: "Goupix", surnom: "Braise", niveau: 14 }, ou: { equipe: false, boite: 3 },
   carteRecue: { especeId: 140, espece: "Kabuto", surnom: null, niveau: 5 }, ouRecue: { equipe: true, boite: 1 },
-}, "/racine/").replace("<wm-qui></wm-qui>", "<a>@Jake Dalziel</a>");
-const refus = redigerLeRefusDuMarche({ etat: "refus", motif: "DERNIER", carte: { especeId: 359, espece: "Absol", surnom: null, niveau: 20 }, prix: null, solde: null })
+}], "/racine/").replace("<wm-qui></wm-qui>", "<a>@Jake Dalziel</a>");
+const REFUS = { etat: "refus", motif: "DERNIER", carte: { especeId: 359, espece: "Absol", surnom: null, niveau: 20 }, prix: null, solde: null };
+const refus = redigerLaReponseDuMarche([
+  { etat: "vendu", carte: { especeId: 133, espece: "Évoli", surnom: null, niveau: 5 }, prix: 300, boite: 1, de: "Jake Dalziel", a: "Erin Kavanagh" },
+  REFUS,
+], "/racine/")
   .replace("<wm-qui></wm-qui>", "<a>@Jake Dalziel</a>");
 
 const post = (id, u, nom, corps) => `
@@ -73,11 +78,12 @@ const MESSAGES = [
   post(9013, 13, "Winnifred Sainclair", `<blockquote><cite>Jake</cite>${PROPOSE}</blockquote>Oh, un Kabuto !`),
   post(9014, 2, "Maître du Jeu", recu),
   post(9015, 2, "Maître du Jeu", refus),
-  post(9016, JAKE, "Jake Dalziel", `Je vends Absol.<br>${ecrireLeGeste({ quoi: "annonce", sorte: "vente", pokemonId: uuid(21), carte: M(359, 20), voeu: { quoi: "tout" }, prix: 1200, mot: "" })}`),
+  post(9016, JAKE, "Jake Dalziel", `Je vends Absol.<br>${ecrireLeGeste({ quoi: "annonce", sorte: "vente", pokemonId: uuid(21), carte: M(359, 20), voeu: { quoi: "tout" }, prix: 1200, mot: "" })}<br>Je te propose Ptéra contre Braise.<br>${PROPOSE_PTERA}`),
 ].join("");
 const ETATS = [
   { messageId: 9001, etat: "ouverte", reponseDe: null },
-  { messageId: 9012, etat: "attend", reponseDe: ERIN },
+  { messageId: 9012, rang: 1, etat: "attend", reponseDe: ERIN },
+  { messageId: 9016, rang: 2, etat: "attend", reponseDe: ERIN },
 ];
 
 const page = (formulaire) => `<!doctype html><html lang="fr"><head><meta charset="utf-8">
@@ -114,6 +120,7 @@ async function monter({ moi = JAKE, mien = MIEN, formulaire = true, largeur = 10
 }
 const ligne = (p, n) => p.locator(`[data-wm-annonce="${uuid(n)}"]`);
 const ecrit = (p) => p.locator("#text_editor_textarea").inputValue();
+const gestes = async (p) => lireLesGestes(await ecrit(p));
 
 console.log("\nLe tableau");
 {
@@ -135,12 +142,23 @@ console.log("\nLe tableau");
   let g = lireLeGeste(await ecrit(p));
   dire("ACHETER ÉCRIT UNE DEMANDE QUE LA RELÈVE SAIT LIRE", g?.quoi === "prend" && g.annonceId === uuid(4) && g.prix === 300, JSON.stringify(g));
   dire("et prévient le vendeur", (await ecrit(p)).startsWith('@"Erin Kavanagh"'));
-  dire("et le dit sur la ligne", /il ne reste qu'à l'envoyer/i.test(await ligne(p, 4).innerText()));
+  dire("et le dit sur la ligne", /Ajouté à ta réponse/.test(await ligne(p, 4).innerText()));
   await ligne(p, 5).getByRole("button", { name: "Le demander" }).click();
-  g = lireLeGeste(await ecrit(p));
-  dire("UN AUTRE CLIC REMPLACE, il n'empile pas", g?.annonceId === uuid(5) && (await ecrit(p)).split("WM-MARCHE").length === 2);
+  g = await gestes(p);
+  dire("UN AUTRE CLIC S'AJOUTE, il ne remplace plus", g.length === 2 && g[1].annonceId === uuid(5), JSON.stringify(g));
+  await ligne(p, 5).getByRole("button", { name: "Le demander" }).click();
+  dire("deux fois le même ne le compte qu'une", (await gestes(p)).length === 2);
   await ligne(p, 6).getByRole("button", { name: "Retirer" }).click();
-  dire("MA PROPRE ANNONCE se retire", lireLeGeste(await ecrit(p))?.quoi === "retire");
+  dire("MA PROPRE ANNONCE se retire", (await gestes(p))[2]?.quoi === "retire");
+  const recap = p.locator(".wm-marche__recap");
+  dire("LE RÉCAPITULATIF DIT LES TROIS", await recap.locator("li").count() === 3);
+  if (PHOTO) await p.locator("#p5000").screenshot({ path: "/tmp/marche-recap.png" });
+  await recap.getByRole("button", { name: /Enlever : Je t'achète Évoli/ }).click();
+  g = await gestes(p);
+  dire("LE × N'ENLÈVE QUE LE SIEN", g.length === 2 && g[0].annonceId === uuid(5) && !(await ecrit(p)).includes("Évoli"), await ecrit(p));
+  dire("et sa ligne cesse de dire « Ajouté »", !/Ajouté/.test(await ligne(p, 4).innerText()) && /Ajouté/.test(await ligne(p, 5).innerText()));
+  await p.locator("#text_editor_textarea").fill("Tout effacé");
+  dire("effacer à la main vide aussi le récapitulatif", !await recap.isVisible());
   await p.close();
 }
 
@@ -149,10 +167,10 @@ console.log("\nProposer un échange");
   const p = await monter();
   const l = ligne(p, 1);
   await l.getByRole("button", { name: "Proposer un échange" }).click();
-  dire("rien n'est choisi : le bouton est éteint", await l.getByRole("button", { name: "Écrire ma proposition" }).isDisabled());
+  dire("rien n'est choisi : le bouton est éteint", await l.getByRole("button", { name: "Ajouter à ma réponse" }).isDisabled());
   await l.getByRole("button", { name: /Absol/ }).click();
   dire("CE N'EST PAS CE QU'ELLE CHERCHE, et ça n'empêche rien",
-    /pas ce que Erin Kavanagh cherche/.test(await l.innerText()) && await l.getByRole("button", { name: "Écrire ma proposition" }).isEnabled());
+    /pas ce que Erin Kavanagh cherche/.test(await l.innerText()) && await l.getByRole("button", { name: "Ajouter à ma réponse" }).isEnabled());
   await l.getByRole("button", { name: /Tournegrin/ }).click({ force: true });
   dire("un Pokémon déjà au marché dit pourquoi", /déjà au marché : retire/.test(await l.innerText()));
   await l.getByRole("button", { name: "Boîte 3" }).click();
@@ -161,7 +179,7 @@ console.log("\nProposer un échange");
   await l.getByRole("button", { name: /Kabuto/ }).click();
   dire("le bon est reconnu", /Kabuto est ce que Erin/.test(await l.innerText()));
   if (PHOTO) await l.screenshot({ path: "/tmp/marche-tiroir.png" });
-  await l.getByRole("button", { name: "Écrire ma proposition" }).click();
+  await l.getByRole("button", { name: "Ajouter à ma réponse" }).click();
   const g = lireLeGeste(await ecrit(p));
   dire("LA PROPOSITION PORTE LES DEUX POKÉMON", g?.quoi === "propose" && g.pokemonId === uuid(22) && g.contre.surnom === "Braise", JSON.stringify(g));
   await p.close();
@@ -172,7 +190,7 @@ console.log("\nProposer un des miens");
   const p = await monter();
   await p.getByRole("button", { name: "Proposer un de mes Pokémon" }).click();
   const f = p.locator(".wm-marche__formulaire");
-  const partir = f.getByRole("button", { name: "Écrire mon annonce" });
+  const partir = f.getByRole("button", { name: "Ajouter à ma réponse" });
   await partir.click();
   dire("SANS POKÉMON, on dit ce qui manque", /Choisis d'abord/.test(await f.innerText()) && await ecrit(p) === "");
   await f.getByRole("button", { name: /Absol/ }).click();
@@ -186,14 +204,18 @@ console.log("\nProposer un des miens");
   await partir.click();
   let g = lireLeGeste(await ecrit(p));
   dire("L'ANNONCE ARRIVE ENTIÈRE", g?.quoi === "annonce" && g.voeu.especeId === 133 && g.voeu.niveau === 5 && g.mot === "Il est doux ;) [b]vraiment[/b]", JSON.stringify(g));
+  dire("LE FORMULAIRE RESTE OUVERT pour le suivant", /Absol est dans ta réponse/.test(await f.innerText()) &&
+    await f.locator('.wm-marche__carte[aria-pressed="true"]').count() === 0);
+  if (PHOTO) await p.locator("#p5000").screenshot({ path: "/tmp/marche-suivant.png" });
+  await f.getByRole("button", { name: /Kabuto/ }).click();
   await f.getByRole("button", { name: "Le vendre" }).click();
   dire("une vente ne demande pas d'espèce", !await f.getByLabel("Quel Pokémon").isVisible());
   await partir.click();
   dire("UNE VENTE SANS PRIX ne s'écrit pas", /Écris un prix/.test(await f.innerText()));
   await f.getByLabel("À quel prix, en ₽").fill("1200");
   await partir.click();
-  g = lireLeGeste(await ecrit(p));
-  dire("avec un prix, si", g?.sorte === "vente" && g.prix === 1200, JSON.stringify(g));
+  g = await gestes(p);
+  dire("UN ÉCHANGE ET UNE VENTE DANS LA MÊME RÉPONSE", g.length === 2 && g[0].sorte === "echange" && g[1].sorte === "vente" && g[1].prix === 1200 && g[1].pokemonId === uuid(22), JSON.stringify(g));
   await p.close();
 }
 {
@@ -211,18 +233,23 @@ console.log("\nProposer un des miens");
 console.log("\nLes messages");
 {
   const p = await monter();
-  dire("TROIS CARTES, et la citation n'en fait pas une", p.cartes === 3, String(p.cartes));
+  dire("QUATRE CARTES, deux dans le même message, et la citation n'en fait pas une", p.cartes === 4 && await p.locator("#p9016 .wm-troc").count() === 2, String(p.cartes));
   dire("aucun marqueur en clair", !(await p.locator("#page-body").innerText()).includes("WM-MARCHE"));
   dire("CELUI QUI PROPOSE NE PEUT PAS S'ACCEPTER", await p.locator("#p9012").getByRole("button").count() === 0);
   dire("il lit qu'il attend", /En attente de la réponse de Erin/.test(await p.locator("#p9012").innerText()));
   dire("pas encore relevé : le Maître du Jeu s'en occupe", /prochain passage/.test(await p.locator("#p9016").innerText()));
   await p.close();
   const q = await monter({ moi: ERIN, mien: null });
+  let g2;
   await q.locator("#p9012").getByRole("button", { name: "Accepter" }).click();
   const g = lireLeGeste(await ecrit(q));
   dire("LA PROPRIÉTAIRE ACCEPTE, même sans carnet connecté", g?.quoi === "repond" && g.reponse === "accepte" && g.propositionId === 9012 && g.pseudo === "Jake Dalziel", JSON.stringify(g));
   await q.locator("#p9012").getByRole("button", { name: "Refuser" }).click();
-  dire("ou change d'avis avant d'envoyer", lireLeGeste(await ecrit(q))?.reponse === "refuse");
+  g2 = await gestes(q);
+  dire("ou change d'avis avant d'envoyer", g2.length === 1 && g2[0].reponse === "refuse");
+  await q.locator("#p9016").getByRole("button", { name: "Accepter" }).click();
+  g2 = await gestes(q);
+  dire("RÉPONDRE À DEUX PROPOSITIONS D'UN COUP, chacune avec son rang", g2.length === 2 && g2[1].propositionId === 9016 && g2[1].propositionRang === 2, JSON.stringify(g2));
   if (PHOTO) await q.locator("#page-body").screenshot({ path: "/tmp/marche-messages.png" });
   await q.close();
 }

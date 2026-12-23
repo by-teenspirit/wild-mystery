@@ -43,43 +43,79 @@ function ligne(c: CarteDuMarche, vers: string, racine: string): string {
 
 const place = (p: PlaceDArrivee): string => p.equipe ? "dans l'équipe" : `boîte ${p.boite}`;
 
-/** Le reçu. La mention va à celui qui n'a PAS posté le dernier message :
- *  c'est lui qui ne sait pas encore. Voir `aPrevenir`. */
-export function redigerLeRecuDuMarche(v: Conclu, racine: string): string {
+/** Le reçu d'un geste : la phrase qui suit le nom, et l'encadré. */
+function recu(v: Conclu, racine: string): Morceau {
   if (v.etat === "echange") {
-    return joindre([
-      ...annoncer("marche", `${echapper(v.de)} a accepté : l'échange est fait.`),
-      enveloppe("marche", [
+    return {
+      phrase: `${v.de} a accepté : l'échange est fait.`,
+      dedans: [
         '<div class="wm-depot"><ul class="wm-depot__liste">',
         ligne(v.carte, `chez ${v.a}, ${place(v.ou)}`, racine),
         ligne(v.carteRecue, `chez ${v.de}, ${place(v.ouRecue)}`, racine),
         "</ul></div>",
         '<p class="wm-combat__appel">Surnoms, niveaux et attaques les suivent.</p>',
-      ]),
-    ]);
+      ],
+    };
   }
   const vendu = v.etat === "vendu";
-  return joindre([
-    ...annoncer(
-      "marche",
-      vendu
-        ? `${echapper(v.a)} t'achète ${echapper(nomDe(v.carte))}.`
-        : `${echapper(v.a)} adopte ${echapper(nomDe(v.carte))}.`,
-    ),
-    enveloppe("marche", [
+  return {
+    phrase: `${v.a} ${vendu ? "t'achète" : "adopte"} ${nomDe(v.carte)}.`,
+    dedans: [
       '<div class="wm-depot"><ul class="wm-depot__liste">',
       ligne(v.carte, `chez ${v.a}, boîte ${v.boite}`, racine),
       "</ul></div>",
-      vendu
-        ? `<p class="wm-combat__recit">${echapper(v.a)} paie ${argent(v.prix)}, ${
-          echapper(v.de)
-        } les reçoit.</p>`
-        : "",
-    ]),
+      ...(vendu
+        ? [
+          `<p class="wm-combat__recit">${echapper(v.a)} paie ${argent(v.prix)}, ${
+            echapper(v.de)
+          } les reçoit.</p>`,
+        ]
+        : []),
+    ],
+  };
+}
+
+type Morceau = { readonly phrase: string; readonly dedans: readonly string[] };
+
+/** Tout ce que le Maître du Jeu a à dire à UNE personne pour un message.
+ *
+ *  UN MESSAGE PAR PERSONNE, pas un par geste : quelqu'un qui achète trois
+ *  Pokémon au même vendeur ne lui vaut pas trois réponses. */
+export function redigerLaReponseDuMarche(
+  verdicts: readonly (Conclu | Refus)[],
+  racine: string,
+): string {
+  const morceaux = verdicts.map((v): Morceau =>
+    v.etat === "refus"
+      ? {
+        phrase: phraseDuRefus(v),
+        dedans: [
+          '<p class="wm-combat__recit">Rien n\'a bougé : ni Pokémon, ni pokédollars.</p>',
+        ],
+      }
+      : recu(v, racine)
+  );
+  if (morceaux.length === 1) {
+    return joindre([
+      ...annoncer("marche", echapper(morceaux[0].phrase)),
+      enveloppe("marche", morceaux[0].dedans),
+    ]);
+  }
+  return joindre([
+    ...annoncer("marche", "voilà ce qui s'est passé."),
+    ...morceaux.map((m) =>
+      enveloppe("marche", [
+        `<p class="wm-combat__titre">${echapper(majuscule(m.phrase))}</p>`,
+        ...m.dedans,
+      ])
+    ),
   ]);
 }
 
-/** Celui que le reçu doit prévenir. */
+const majuscule = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Celui que le reçu doit prévenir : celui qui n'a PAS posté le dernier
+ *  message, donc qui ne sait pas encore. */
 export function aPrevenir(v: Conclu): string {
   return v.etat === "echange" ? v.a : v.de;
 }
@@ -129,6 +165,8 @@ export function phraseDuRefus(r: Refus): string {
       return "cette annonce n'est pas la tienne.";
     case "DEJA_REPONDU":
       return "tu as déjà répondu à cette proposition.";
+    case "TROP":
+      return `un message porte dix demandes au plus. Les dix premières sont passées, refais les autres.`;
     case "COMPTE_NON_LIE":
       return "ce compte du forum n'est rattaché à aucun personnage du jeu. Demande au staff.";
     case "ILLISIBLE":
@@ -136,13 +174,4 @@ export function phraseDuRefus(r: Refus): string {
     default:
       return `ça n'a pas pu se faire (${r.motif}). Préviens le staff.`;
   }
-}
-
-export function redigerLeRefusDuMarche(r: Refus): string {
-  return joindre([
-    ...annoncer("marche", echapper(phraseDuRefus(r))),
-    enveloppe("marche", [
-      '<p class="wm-combat__recit">Rien n\'a bougé : ni Pokémon, ni pokédollars.</p>',
-    ]),
-  ]);
 }

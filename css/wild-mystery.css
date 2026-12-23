@@ -34970,3 +34970,62 @@ body.wm-focus-visible #modernbb :focus-visible {
   }
 }
 
+#modernbb .postbody .content .wm-marche__recap {
+  position: sticky;
+  z-index: 2;
+  bottom: var(--wm-espace-12, 12px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
+  background: var(--wm-fond-nuit, #3a2a22);
+  border-radius: var(--wm-rayon-lg, 10px);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .postbody .content .wm-marche__recap-titre {
+  flex: 1 1 100%;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .postbody .content .wm-marche__recap-liste {
+  max-height: 180px;
+  flex: 1 1 260px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+#modernbb .postbody .content .wm-marche__recap-ligne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .postbody .content .wm-marche__oter {
+  width: 36px;
+  min-height: 36px;
+  flex: none;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-chiffre, 20px);
+  line-height: 1;
+}
+
+#modernbb .postbody .content .wm-marche__oter:hover,
+#modernbb .postbody .content .wm-marche__oter:focus-visible {
+  background: var(--wm-accent-terre, #8b4725);
+  outline: none;
+}
+

@@ -1,16 +1,18 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { type Geste, lireLeGeste } from "../domaine/marche.ts";
 import {
+  ajouter,
   avisSur,
   contreQuoi,
   correspond,
+  ecrireLesGestes,
   erreurPour,
   especeDite,
   etatDit,
   faitsDe,
+  gestesDeLaReponse,
   lireLeMarche,
   lireMonMarche,
-  poserDansLaReponse,
   texteDuGeste,
 } from "./marche.ts";
 
@@ -53,7 +55,7 @@ const nom = (id: number): string | null => id === 37 ? "Goupix" : "Kabuto";
 Deno.test("UNE LIGNE ABÎMÉE N'EMPORTE PAS LE TABLEAU", () => {
   const lu = lireLeMarche(BRUT);
   assertEquals(lu.annonces.length, 1);
-  assertEquals(lu.messages.get(9012), { etat: "attend", reponseDe: 12 });
+  assertEquals(lu.messages.get("9012:1"), { etat: "attend", reponseDe: 12 });
   assertEquals(lireLeMarche(null).annonces, []);
 });
 
@@ -119,16 +121,70 @@ Deno.test("LA PROPOSITION PRÉVIENT LE PROPRIÉTAIRE, et se relit", () => {
   assertEquals(lireLeGeste(texte), PROPOSE);
 });
 
-Deno.test("UN SEUL GESTE PAR MESSAGE, et le texte du joueur reste", () => {
-  const un = poserDansLaReponse("Bonjour à tous !", texteDuGeste(RETIRE, nom));
-  const deux = poserDansLaReponse(un, texteDuGeste(PROPOSE, nom));
-  assertEquals(deux.match(/WM-MARCHE/g)?.length, 1);
-  assert(deux.startsWith("Bonjour à tous !\n\n@"), deux);
-  assert(!deux.includes("Je retire"), "la phrase d'avant part avec son marqueur");
-  assertEquals(
-    poserDansLaReponse(texteDuGeste(RETIRE, nom), texteDuGeste(PROPOSE, nom)),
-    texteDuGeste(PROPOSE, nom),
+Deno.test("PLUSIEURS GESTES DANS UNE RÉPONSE, et le texte du joueur reste", () => {
+  const un = ecrireLesGestes("Bonjour à tous !", [RETIRE], nom);
+  const deux = ecrireLesGestes(un, [...gestesDeLaReponse(un), PROPOSE], nom);
+  assertEquals(gestesDeLaReponse(deux), [RETIRE, PROPOSE]);
+  assert(deux.startsWith("Bonjour à tous !\n\nJe retire"), deux);
+  const moins = ecrireLesGestes(deux, [PROPOSE], nom);
+  assert(!moins.includes("Je retire"), "la phrase part avec son marqueur");
+  assertEquals(ecrireLesGestes(deux, [], nom), "Bonjour à tous !");
+});
+
+Deno.test("CE QUE LE JOUEUR CITE N'EST NI COMPTÉ, NI ABÎMÉ", () => {
+  const cite = `[quote="Erin"]${texteDuGeste(RETIRE, nom)}[/quote]\nElle est encore là ?`;
+  assertEquals(gestesDeLaReponse(cite), []);
+  assert(ecrireLesGestes(cite, [PROPOSE], nom).startsWith(cite));
+});
+
+const vente = (n: number, prix = 10): Geste => ({
+  quoi: "annonce",
+  sorte: "vente",
+  pokemonId: A.slice(0, -1) + n,
+  carte: CARTE,
+  voeu: { quoi: "tout" },
+  prix,
+  mot: "",
+});
+const MIEN = {
+  pokedollars: 305,
+  pokemon: [1, 2].map((n) => ({
+    ...ANNONCE.carte,
+    id: A.slice(0, -1) + n,
+    rang: "Équipe",
+    empeche: null,
+  })),
+};
+
+Deno.test("CHANGER D'AVIS REMPLACE, un autre Pokémon s'ajoute", () => {
+  const un = ajouter([], vente(1, 10), null) as readonly Geste[];
+  assertEquals(ajouter(un, vente(1, 20), null), [vente(1, 20)]);
+  assertEquals((ajouter(un, vente(2), null) as readonly Geste[]).length, 2);
+});
+
+Deno.test("VENDRE TOUS SES POKÉMON DANS UN MESSAGE EST ARRÊTÉ AVANT L'ENVOI", () => {
+  assertStringIncludes(ajouter([vente(1)], vente(2), MIEN) as string, "ton dernier Pokémon");
+  assertEquals((ajouter([], vente(2), MIEN) as readonly Geste[]).length, 1);
+});
+
+Deno.test("L'ARGENT SE COMPTE SUR TOUT LE MESSAGE", () => {
+  const achat = (annonceId: string, prix: number): Geste => ({
+    quoi: "prend",
+    annonceId,
+    carte: CARTE,
+    prix,
+    pseudo: "Erin",
+  });
+  assertStringIncludes(
+    ajouter([achat("a", 300)], achat("b", 10), MIEN) as string,
+    "il te manque 5 ₽",
   );
+});
+
+Deno.test("dix demandes au plus", () => {
+  const dix = Array.from({ length: 10 }, (_, i) => vente(i));
+  assert(typeof ajouter(dix, RETIRE, null) === "string");
+  assert(typeof ajouter(dix, vente(3, 99), null) !== "string", "en remplacer une reste permis");
 });
 
 Deno.test("chaque état a ses mots, y compris avant le passage du Maître du Jeu", () => {

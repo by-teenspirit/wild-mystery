@@ -16,10 +16,11 @@
 //  donc dans le marqueur. LA RELÈVE N'EN LIT RIEN : la base retrouve
 //  tout par l'identifiant.
 //
-//  ── UN GESTE PAR MESSAGE ────────────────────────────────────────────
+//  ── PLUSIEURS GESTES PAR MESSAGE, un marqueur chacun ────────────────
 //
-//  C'est ce qui rend un message relu inoffensif : son numéro suffit à
-//  savoir qu'il a déjà été traité.
+//  « pouvoir tout faire en 1 fois » — 23 décembre. LE RANG EST LA PLACE
+//  DU MARQUEUR dans le message : avec le numéro du message, il suffit à
+//  savoir qu'un geste a déjà été traité.
 //
 //  ── TOUT CE QUI N'EST PAS UNE LETTRE OU UN CHIFFRE EST ENCODÉ ───────
 //
@@ -78,6 +79,8 @@ export type Geste =
     readonly reponse: "accepte" | "refuse";
     /** Le numéro du message qui porte la proposition. */
     readonly propositionId: number;
+    /** Sa place dans ce message, à partir de 1. */
+    readonly propositionRang: number;
     /** Celui qu'on a proposé, et celui qu'on cède. */
     readonly carte: CarteDuMessage;
     readonly contre: CarteDuMessage;
@@ -155,6 +158,7 @@ export function ecrireLeGeste(g: Geste): string {
           ...carteEcrite(g.carte),
           ...carteEcrite(g.contre),
           encoder(g.pseudo),
+          g.propositionRang,
         ];
       case "retire":
         return [g.annonceId, ...carteEcrite(g.carte)];
@@ -192,9 +196,14 @@ function voeuLu(champs: readonly string[], de: number): Voeu {
   return TYPE.test(type) ? { quoi: "type", type } : { quoi: "tout" };
 }
 
-/** Le marqueur posé dans un texte, entier et tel quel, ou `null`. */
-export function marqueurDuMarche(texte: string): string | null {
-  return MARQUEUR.exec(texte)?.[0] ?? null;
+/** Combien de gestes un seul message peut porter. */
+export const GESTES_MAX = 10;
+
+/** Les gestes d'un message, dans l'ordre. UN MARQUEUR ABÎMÉ GARDE SA
+ *  PLACE : le retirer décalerait le rang des suivants. */
+export function lireLesGestes(texte: string): readonly (Geste | "illisible")[] {
+  return [...texte.matchAll(/\[\[WM-MARCHE:[^\]]*\]\]/g)]
+    .map((m) => lireLeGeste(m[0]) ?? "illisible");
 }
 
 /** Lit le geste d'un message. */
@@ -247,7 +256,15 @@ export function lireLeGeste(texte: string): Lecture {
       const contre = carteLue(c, 6);
       if (reponse !== "accepte" && reponse !== "refuse") return "illisible";
       if (propositionId === null || carte === null || contre === null) return "illisible";
-      return { quoi, reponse, propositionId, carte, contre, pseudo: decoder(c[10]) };
+      return {
+        quoi,
+        reponse,
+        propositionId,
+        propositionRang: entier(c[11], 1, 999) ?? 1,
+        carte,
+        contre,
+        pseudo: decoder(c[10]),
+      };
     }
     case "retire": {
       const annonceId = uuid(0);

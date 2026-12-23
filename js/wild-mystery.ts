@@ -29,7 +29,7 @@ import {
   poserLeTableauDuMarche,
   TABLEAU as TABLEAU_DU_MARCHE,
 } from "../src/adaptateurs/navigateur/module-marche.ts";
-import { INCONNU, lireLeMarche, lireMonMarche } from "../src/navigateur/marche.ts";
+import { clefDuGeste, INCONNU, lireLeMarche, lireMonMarche } from "../src/navigateur/marche.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
 import { poserLeStyleDesSprites } from "../src/adaptateurs/navigateur/module-style-des-sprites.ts";
@@ -1464,7 +1464,8 @@ async function poserLaPension(): Promise<void> {
  *
  *  Le tableau n'est que sur la première page ; les messages, partout. */
 async function poserLeMarche(): Promise<void> {
-  const messages = messagesDuMarche(document).map((m) => m.id);
+  const gestes = messagesDuMarche(document);
+  const messages = [...new Set(gestes.map((g) => g.id))];
   if (messages.length === 0 && document.querySelector(TABLEAU_DU_MARCHE) === null) return;
   const sujetId = sujetDeLAdresse(location.pathname);
   const config = await configSupabase();
@@ -1485,7 +1486,10 @@ async function poserLeMarche(): Promise<void> {
     doc: document,
     etat: brut !== null ? lu : {
       annonces: [],
-      messages: new Map(messages.map((id) => [id, { etat: INCONNU, reponseDe: null }])),
+      messages: new Map(gestes.map((g) => [
+        clefDuGeste(g.id, g.rang),
+        { etat: INCONNU, reponseDe: null },
+      ])),
     },
     mien: lireMonMarche(mien),
     moi,

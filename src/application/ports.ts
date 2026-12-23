@@ -1367,6 +1367,8 @@ export type GesteLu = {
   readonly messageId: number;
   readonly auteurId: number;
   readonly auteurPseudo: string;
+  /** Sa place dans le message, à partir de 1. */
+  readonly rang: number;
   /** `illisible` : un marqueur est là, abîmé. Le joueur attend quand
    *  même une réponse. */
   readonly geste: Geste | "illisible";
@@ -1421,11 +1423,12 @@ export type VerdictDuMarche =
     readonly solde: number | null;
   };
 
-/** `marche_traiter`. Rejouable : un message déjà vu rend son verdict. */
+/** `marche_traiter`. Rejouable : un geste déjà vu rend son verdict. */
 export interface Marche {
   traiter(p: {
     readonly sujetId: number;
     readonly messageId: number;
+    readonly rang: number;
     readonly forumUserId: number;
     readonly geste: Geste;
   }): Promise<VerdictDuMarche>;

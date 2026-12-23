@@ -59,6 +59,7 @@ Deno.test({
     const geste = (messageId: number, forumUserId: number) => ({
       sujetId: 914092,
       messageId,
+      rang: 1,
       forumUserId,
     });
     const id = (n: number) =>
@@ -94,6 +95,7 @@ Deno.test({
           quoi: "repond",
           reponse: "accepte",
           propositionId: 9140002,
+          propositionRang: 1,
           carte: CARTE,
           contre: CARTE,
           pseudo: "Jake",
@@ -136,6 +138,68 @@ Deno.test({
         300,
         "LE PRIX EST CELUI DE LA BASE",
       );
+
+      //  DEUX GESTES PAR MESSAGE, de bout en bout : c'est le rang envoyé
+      //  qui les distingue, et `propositionRang` qui dit à laquelle on
+      //  répond.
+      const annonce = (rang: number, sorte: "don" | "echange", pokemonId: string) =>
+        m.traiter({
+          ...geste(9140007, 914102),
+          rang,
+          geste: {
+            quoi: "annonce",
+            sorte,
+            pokemonId,
+            carte: CARTE,
+            voeu: { quoi: "tout" },
+            prix: 0,
+            mot: "",
+          },
+        });
+      await annonce(1, "don", pk(4));
+      await annonce(2, "echange", pk(1));
+      const idAu = (rang: number) =>
+        psql(
+          url,
+          `select id from marche_annonce where message_id = 9140007 and rang = ${rang}`,
+        );
+      const don = await m.traiter({
+        ...geste(9140008, 914101),
+        geste: {
+          quoi: "prend",
+          annonceId: await idAu(1),
+          carte: CARTE,
+          prix: 0,
+          pseudo: "Jake",
+        },
+      });
+      assertEquals(don.etat, "donne");
+      await m.traiter({
+        ...geste(9140008, 914101),
+        rang: 2,
+        geste: {
+          quoi: "propose",
+          annonceId: await idAu(2),
+          pokemonId: pk(3),
+          carte: CARTE,
+          contre: CARTE,
+          pseudo: "Jake",
+        },
+      });
+      const accord = await m.traiter({
+        ...geste(9140009, 914102),
+        geste: {
+          quoi: "repond",
+          reponse: "accepte",
+          propositionId: 9140008,
+          propositionRang: 2,
+          carte: CARTE,
+          contre: CARTE,
+          pseudo: "Erin",
+        },
+      });
+      assertEquals(accord.etat, "echange");
+
       await assertRejects(
         () =>
           m.traiter({

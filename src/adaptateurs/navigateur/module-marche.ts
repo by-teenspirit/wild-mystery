@@ -13,38 +13,43 @@
 //
 //  ── RIEN NE PART SANS LE JOUEUR ─────────────────────────────────────
 //
-//  Chaque bouton écrit dans la réponse rapide et y amène. C'est lui qui
-//  envoie, et c'est la relève qui déplace le Pokémon.
+//  Chaque bouton AJOUTE à la réponse rapide : « pouvoir tout faire en
+//  1 fois ». Un récapitulatif dit ce qu'elle contient. C'est le joueur
+//  qui envoie, et la relève qui déplace les Pokémon.
 // ════════════════════════════════════════════════════════════════════
 
 import {
   type CarteDuMessage,
   type Geste,
-  lireLeGeste,
+  lireLesGestes,
   MOT_MAX,
   PRIX_MAX,
   type Sorte,
   type Voeu,
 } from "../../domaine/marche.ts";
 import {
+  ajouter,
   type Annonce,
   avisSur,
+  clefDuGeste,
   contreQuoi,
   correspond,
+  ecrireLesGestes,
+  enlever,
   erreurPour,
   especeDite,
   etatDit,
   type EtatDuMarche,
   faitsDe,
+  gestesDeLaReponse,
   INCONNU,
   LES_TYPES,
   type MonMarche,
   type MonPokemon,
   nomDe,
   nomDuType,
-  poserDansLaReponse,
+  phraseDuGeste,
   pourquoiPas,
-  texteDuGeste,
 } from "../../navigateur/marche.ts";
 import { pokedollars } from "../../navigateur/boutique.ts";
 import type { Brouillon } from "./editeur.ts";
@@ -123,20 +128,66 @@ const carteDuMessage = (c: CarteDuMessage): CarteDuMessage => ({
   surnom: c.surnom,
 });
 
-/** Écrit le geste dans la réponse et y amène le joueur. */
-function ecrire(d: Dependances, geste: Geste): void {
+const nommer = (d: Dependances) => (id: number): string | null => d.especes.get(id) ?? null;
+
+const AJOUTE = "Ajouté à ta réponse. Tu peux continuer, ou l'envoyer.";
+
+type Reponse = { readonly dit: string; readonly ok: boolean };
+
+/** Ajoute le geste à la réponse, à côté de ceux qui y sont déjà. */
+function ajouterALaReponse(d: Dependances, geste: Geste): Reponse {
   const b = d.brouillon;
-  if (b === null) return;
-  b.ecrire(
-    poserDansLaReponse(b.lire(), texteDuGeste(geste, (id) => d.especes.get(id) ?? null)),
-  );
-  const cible = d.doc.querySelector<HTMLElement>("#quick_reply") ??
-    d.doc.querySelector<HTMLElement>("#text_editor_textarea");
-  cible?.scrollIntoView?.({ block: "center" });
-  d.doc.querySelector<HTMLTextAreaElement>("#text_editor_textarea")?.focus?.();
+  if (b === null) return { dit: "", ok: false };
+  const suite = ajouter(gestesDeLaReponse(b.lire()), geste, d.mien);
+  if (typeof suite === "string") return { dit: suite, ok: false };
+  b.ecrire(ecrireLesGestes(b.lire(), suite, nommer(d)));
+  return { dit: AJOUTE, ok: true };
 }
 
-const ECRIT = "C'est écrit dans ta réponse, en bas du sujet. Il ne reste qu'à l'envoyer.";
+function amenerALaReponse(doc: Document): void {
+  const cible = doc.querySelector<HTMLElement>("#quick_reply") ??
+    doc.querySelector<HTMLElement>("#text_editor_textarea");
+  cible?.scrollIntoView?.({ block: "center" });
+  doc.querySelector<HTMLTextAreaElement>("#text_editor_textarea")?.focus?.();
+}
+
+/** « Dans ta réponse » : ce qu'elle demande, et de quoi en retirer.
+ *
+ *  LA LISTE EST RELUE DANS LA RÉPONSE à chaque changement : effacer une
+ *  ligne à la main la retire d'ici aussi. */
+function recapitulatif(d: Dependances, b: Brouillon): HTMLElement {
+  const { doc } = d;
+  const bloc = el(doc, "div", "wm-marche__recap");
+  bloc.setAttribute("role", "status");
+  const dire = (): void => {
+    const gestes = gestesDeLaReponse(b.lire());
+    bloc.hidden = gestes.length === 0;
+    if (gestes.length === 0) return bloc.replaceChildren();
+    const ul = el(doc, "ul", "wm-marche__recap-liste");
+    for (const g of gestes) {
+      const phrase = phraseDuGeste(g, nommer(d));
+      const li = el(doc, "li", "wm-marche__recap-ligne");
+      const oter = el(doc, "button", "wm-marche__oter", "×");
+      oter.type = "button";
+      oter.setAttribute("aria-label", `Enlever : ${phrase}`);
+      oter.addEventListener("click", () => {
+        b.ecrire(
+          ecrireLesGestes(b.lire(), enlever(gestesDeLaReponse(b.lire()), g), nommer(d)),
+        );
+      });
+      li.append(el(doc, "span", "", phrase), oter);
+      ul.append(li);
+    }
+    bloc.replaceChildren(
+      el(doc, "p", "wm-marche__recap-titre", "Dans ta réponse"),
+      ul,
+      bouton(doc, "Aller l'envoyer", () => amenerALaReponse(doc), "creux"),
+    );
+  };
+  b.surChangement(dire);
+  dire();
+  return bloc;
+}
 
 // ── choisir un de ses Pokémon ───────────────────────────────────────
 
@@ -290,10 +341,19 @@ function ligneDAnnonce(d: Dependances, a: Annonce): HTMLElement {
   ecrit.hidden = true;
   li.append(ecrit);
   const poser = (g: Geste): void => {
-    ecrire(d, g);
-    ecrit.textContent = ECRIT;
+    const { dit, ok } = ajouterALaReponse(d, g);
+    ecrit.textContent = dit;
+    ecrit.dataset.wmTon = ok ? "oui" : "non";
     ecrit.hidden = false;
+    pose = ok ? g : null;
   };
+  //  RETIRÉ DU RÉCAPITULATIF, la ligne cesse de dire « Ajouté ».
+  let pose: Geste | null = null;
+  d.brouillon?.surChangement(() => {
+    if (pose === null || d.brouillon === null) return;
+    const gestes = gestesDeLaReponse(d.brouillon.lire());
+    if (enlever(gestes, pose).length === gestes.length) ecrit.hidden = true;
+  });
 
   if (a.forumUserId === d.moi) {
     if (a.propositions > 0) {
@@ -373,7 +433,7 @@ function tiroirDEchange(
   const pied = el(doc, "div", "wm-marche__pied");
   const avis = el(doc, "p", "wm-marche__avis", "");
   avis.setAttribute("role", "status");
-  const ok = bouton(doc, "Écrire ma proposition", () => {
+  const ok = bouton(doc, "Ajouter à ma réponse", () => {
     if (choisi === null) return;
     poser({
       quoi: "propose",
@@ -504,11 +564,20 @@ function formulaire(d: Dependances, mien: MonMarche, fermer: () => void): HTMLEl
   blocPrix.append(champ("À quel prix, en ₽", prix));
 
   const apercu = el(doc, "div", "wm-marche__apercu");
-  const ok = bouton(doc, "Écrire mon annonce", () => {
+  //  LE FORMULAIRE RESTE OUVERT, vidé de son Pokémon : on enchaîne avec
+  //  le suivant. Le prix et le souhait restent, ils servent souvent deux
+  //  fois.
+  const ok = bouton(doc, "Ajouter à ma réponse", () => {
     const g = geste();
     if (typeof g === "string") return dire(g, "non");
-    ecrire(d, g);
-    dire(ECRIT, "oui");
+    const { dit, ok } = ajouterALaReponse(d, g);
+    if (!ok) return dire(dit, "non");
+    const nom = choisi === null ? "" : nomDe(choisi);
+    choisi = null;
+    mot.value = "";
+    choix.replaceWith(choix = nouveauChoix());
+    rafraichir();
+    dire(`${nom} est dans ta réponse. Tu peux en ajouter un autre, ou l'envoyer.`, "oui");
   });
 
   /** Le geste, ou ce qui manque pour l'écrire. */
@@ -578,15 +647,19 @@ function formulaire(d: Dependances, mien: MonMarche, fermer: () => void): HTMLEl
     apercu.append(boite);
   }
 
-  const pied = el(doc, "div", "wm-marche__pied");
-  pied.append(avis, bouton(doc, "Annuler", fermer, "creux"), ok);
-  f.append(
-    question("Lequel ?"),
+  const nouveauChoix = (): HTMLElement =>
     choisir(d, mien, (p, erreur) => {
       if (p !== null) choisi = p;
       rafraichir();
       if (erreur !== null) dire(erreur, "non");
-    }),
+    });
+  let choix = nouveauChoix();
+
+  const pied = el(doc, "div", "wm-marche__pied");
+  pied.append(avis, bouton(doc, "Fermer", fermer, "creux"), ok);
+  f.append(
+    question("Lequel ?"),
+    choix,
     question("Je veux"),
     groupe<Sorte>(
       (["echange", "vente", "don"] as const).map((s) => [s, SORTES[s].choix] as const),
@@ -695,6 +768,7 @@ export function poserLeTableauDuMarche(d: Dependances): boolean {
       : "Rien de ce côté pour l'instant.";
   }
   cible.append(tete, place, ul, vide);
+  if (d.brouillon !== null) cible.append(recapitulatif(d, d.brouillon));
   montrer();
   return true;
 }
@@ -716,19 +790,27 @@ export function direQueLeMarcheEstFerme(doc: Document): void {
 
 // ── les messages ────────────────────────────────────────────────────
 
-/** Les messages du marché de la page : leur corps, leur geste et leur
- *  numéro. Ce qui est CITÉ ne compte pas. */
-export function messagesDuMarche(
-  doc: Document,
-): readonly { readonly corps: Element; readonly id: number; readonly geste: Geste }[] {
+export type GesteDeLaPage = {
+  readonly corps: Element;
+  readonly id: number;
+  readonly rang: number;
+  readonly geste: Geste;
+};
+
+/** Les gestes de la page : leur corps de message, leur numéro et leur
+ *  place dedans. Ce qui est CITÉ ne compte pas ; ce qui est abîmé garde
+ *  sa place, comme pour la relève. */
+export function messagesDuMarche(doc: Document): readonly GesteDeLaPage[] {
   return [...doc.querySelectorAll(CORPS)].flatMap((corps) => {
-    const marqueur = [...corps.querySelectorAll(".wm-marqueur")].find((m) =>
-      (m.textContent ?? "").includes("[[WM-MARCHE:") && m.closest("blockquote") === null
-    );
     const id = /^p(\d+)$/.exec(corps.closest(".post")?.id ?? "");
-    if (marqueur === undefined || id === null) return [];
-    const geste = lireLeGeste(marqueur.textContent ?? "");
-    return geste === null || geste === "illisible" ? [] : [{ corps, id: Number(id[1]), geste }];
+    if (id === null) return [];
+    const texte = [...corps.querySelectorAll(".wm-marqueur")]
+      .filter((m) => m.closest("blockquote") === null)
+      .map((m) => m.textContent ?? "")
+      .join("");
+    return lireLesGestes(texte).flatMap((geste, i) =>
+      geste === "illisible" ? [] : [{ corps, id: Number(id[1]), rang: i + 1, geste }]
+    );
   });
 }
 
@@ -771,8 +853,14 @@ export function dessinerLesTrocs(d: Dependances): number {
   };
 
   let posees = 0;
-  for (const { corps, id, geste: g } of messagesDuMarche(doc)) {
-    if (corps.querySelector(".wm-troc") !== null) continue;
+  const lus = messagesDuMarche(doc);
+  //  DÉJÀ DESSINÉS : relevé avant de commencer, un message peut porter
+  //  plusieurs cartes.
+  const faits = new Set(
+    lus.map((l) => l.corps).filter((c) => c.querySelector(".wm-troc") !== null),
+  );
+  for (const { corps, id, rang, geste: g } of lus) {
+    if (faits.has(corps)) continue;
     const carte = el(doc, "div", "wm-troc");
     const face = el(doc, "div", "wm-troc__face");
     switch (g.quoi) {
@@ -821,7 +909,7 @@ export function dessinerLesTrocs(d: Dependances): number {
       carte.append(el(doc, "p", "wm-marche__citation", g.mot));
     }
 
-    const vu = d.etat.messages.get(id) ?? null;
+    const vu = d.etat.messages.get(clefDuGeste(id, rang)) ?? null;
     const pied = el(doc, "div", "wm-marche__pied");
     const dit = el(doc, "p", "wm-marche__avis", etatDit(g, vu?.etat ?? null));
     pied.append(dit);
@@ -833,15 +921,18 @@ export function dessinerLesTrocs(d: Dependances): number {
     ) {
       const auteur = lecteurDePseudos(doc)(id) ?? "";
       const repondre = (reponse: "accepte" | "refuse") => (): void => {
-        ecrire(d, {
+        const { dit: mot } = ajouterALaReponse(d, {
           quoi: "repond",
           reponse,
           propositionId: id,
+          propositionRang: rang,
           carte: g.carte,
           contre: g.contre,
           pseudo: auteur,
         });
-        dit.textContent = ECRIT;
+        //  SANS Y EMMENER : il y a peut-être une autre proposition à
+        //  laquelle répondre dans le même message.
+        dit.textContent = mot;
       };
       dit.textContent = "C'est à toi de répondre.";
       pied.append(

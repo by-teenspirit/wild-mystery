@@ -38,6 +38,17 @@ Deno.test("un message du marché est reconnu, avec son numéro", () => {
 Deno.test("UNE ANNONCE CITÉE N'EST PAS UNE ANNONCE", () => {
   assertEquals(lus({ id: "p1", marqueurs: [[RETIRE, true]] }), []);
   assertEquals(lus({ id: "p1", marqueurs: [[RETIRE, true], [RETIRE, false]] }), [1]);
+  assertEquals(
+    messagesDuMarche(
+      page([{
+        id: "p1",
+        marqueurs: [[RETIRE, false], ["[[WM-MARCHE:x]]", false], [RETIRE, false]],
+      }]),
+    )
+      .map((x) => x.rang),
+    [1, 3],
+    "PLUSIEURS GESTES, et un marqueur abîmé garde sa place",
+  );
 });
 
 Deno.test("ni un autre marqueur, ni un marqueur abîmé, ni un bloc sans numéro", () => {

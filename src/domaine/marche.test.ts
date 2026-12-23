@@ -5,7 +5,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assert, assertEquals } from "@std/assert";
-import { ecrireLeGeste, type Geste, lireLeGeste, marqueurDuMarche } from "./marche.ts";
+import { ecrireLeGeste, type Geste, lireLeGeste, lireLesGestes } from "./marche.ts";
 
 const A = "b1400000-0000-0000-0000-0000000000a1";
 const B = "b1400000-0000-0000-0000-0000000000b1";
@@ -53,6 +53,7 @@ const GESTES: readonly Geste[] = [
     quoi: "repond",
     reponse: "refuse",
     propositionId: 15870,
+    propositionRang: 2,
     carte: KABUTO,
     contre: GOUPIX,
     pseudo: "Jake Dalziel",
@@ -77,7 +78,7 @@ Deno.test("RIEN DANS LE MARQUEUR NE PEUT ÊTRE TRANSFORMÉ PAR LE FORUM", () => 
 
 Deno.test("un message sans marqueur n'est pas un geste", () => {
   assertEquals(lireLeGeste("Coucou, il est à vendre ?"), null);
-  assertEquals(marqueurDuMarche("rien"), null);
+  assertEquals(lireLesGestes("rien"), []);
 });
 
 Deno.test("UN MARQUEUR ABÎMÉ EST « illisible », pas absent : on doit répondre", () => {
@@ -103,4 +104,20 @@ Deno.test("un surnom mal encodé disparaît, la vente reste", () => {
     annonceId: A,
     carte: { especeId: 37, niveau: 14, sexe: "inconnu", surnom: null },
   });
+});
+
+Deno.test("PLUSIEURS GESTES DANS UN MESSAGE, et un marqueur abîmé garde sa place", () => {
+  const texte = [ecrireLeGeste(GESTES[0]), "[[WM-MARCHE:zut]]", ecrireLeGeste(GESTES[2])].join(
+    "<br>Et aussi :<br>",
+  );
+  assertEquals(lireLesGestes(texte), [GESTES[0], "illisible", GESTES[2]]);
+});
+
+Deno.test("une réponse écrite avant les rangs vise la première proposition", () => {
+  const vieux = ecrireLeGeste(GESTES[5]).replace(/,2\]\]$/, "]]");
+  const lu = lireLeGeste(vieux);
+  assertEquals(
+    lu !== null && lu !== "illisible" && lu.quoi === "repond" && lu.propositionRang,
+    1,
+  );
 });

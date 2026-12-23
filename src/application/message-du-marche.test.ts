@@ -1,11 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import { porteUneAnnonce } from "./annonce.ts";
-import {
-  aPrevenir,
-  phraseDuRefus,
-  redigerLeRecuDuMarche,
-  redigerLeRefusDuMarche,
-} from "./message-du-marche.ts";
+import { aPrevenir, phraseDuRefus, redigerLaReponseDuMarche } from "./message-du-marche.ts";
 
 const GOUPIX = { especeId: 37, espece: "Goupix", surnom: "<b>Braise", niveau: 14 };
 const PTERA = { especeId: 142, espece: "Ptéra", surnom: null, niveau: 5 };
@@ -30,7 +25,7 @@ Deno.test("le reçu d'un échange dit où chacun est parti, et prévient celui q
     carteRecue: PTERA,
     ouRecue: { equipe: true, boite: 1 },
   };
-  const html = redigerLeRecuDuMarche(v, RACINE);
+  const html = redigerLaReponseDuMarche([v], RACINE);
   assertEquals(aPrevenir(v), "Jake");
   assertStringIncludes(html, "chez Jake, boîte 3");
   assertStringIncludes(html, "chez Erin, dans l'équipe");
@@ -50,8 +45,8 @@ Deno.test("le reçu d'une vente prévient le vendeur, et dit le prix", () => {
     a: "Jake",
   };
   assertEquals(aPrevenir(v), "Erin");
-  assertStringIncludes(redigerLeRecuDuMarche(v, RACINE).replace(/\s/g, " "), "1 200 ₽");
-  assert(!redigerLeRecuDuMarche({ ...v, etat: "donne", prix: 0 }, RACINE).includes("₽"));
+  assertStringIncludes(redigerLaReponseDuMarche([v], RACINE).replace(/\s/g, " "), "1 200 ₽");
+  assert(!redigerLaReponseDuMarche([{ ...v, etat: "donne", prix: 0 }], RACINE).includes("₽"));
 });
 
 Deno.test("SON DERNIER POKÉMON : le refus le nomme et dit quoi faire", () => {
@@ -79,5 +74,15 @@ Deno.test("TOUS LES MOTIFS DE LA BASE ONT LEUR PHRASE", async () => {
   for (const m of motifs) {
     assert(!phraseDuRefus(refus(m)).includes("Préviens le staff"), m);
   }
-  assertStringIncludes(redigerLeRefusDuMarche(refus("DERNIER")), "Rien n'a bougé");
+  assertStringIncludes(redigerLaReponseDuMarche([refus("DERNIER")], RACINE), "Rien n'a bougé");
+});
+
+Deno.test("DEUX GESTES POUR LA MÊME PERSONNE : un seul message, deux encadrés titrés", () => {
+  const html = redigerLaReponseDuMarche([
+    { etat: "vendu", carte: PTERA, prix: 40, boite: 1, de: "Erin", a: "Jake" },
+    refus("PAS_LE_TIEN"),
+  ], RACINE);
+  assertEquals(html.split("wm-mj__titre").length, 2);
+  assertStringIncludes(html, ">Jake t'achète Ptéra.</p>");
+  assertStringIncludes(html, ">Ce Pokémon n'est pas à toi");
 });

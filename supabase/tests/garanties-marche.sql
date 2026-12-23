@@ -7,7 +7,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(56);
+select plan(66);
 
 insert into joueur (id, forum_user_id, pseudo, pokedollars) values
   ('a1400000-0000-0000-0000-000000000001', 914001, 'Anna',  1000),
@@ -161,6 +161,26 @@ select is(pg_temp.geste(9063, 914002, jsonb_build_object('quoi','prend','annonce
 select is(pg_temp.etats(),
   '9001:conclue 9002:refus 9003:refus 9004:refus 9005:refus 9006:refus 9010:refus 9011:refus 9012:refusee 9013:acceptee 9014:refus 9020:refus 9021:refusee 9022:refus 9024:echange 9030:conclue 9031:refus 9032:vendu 9033:refus 9040:conclue 9041:donne 9050:retiree 9051:refus 9060:refus 9061:retiree 9062:perimee 9063:refus',
   'CHAQUE MESSAGE DE LA PAGE SAIT OÙ IL EN EST');
+
+-- ── plusieurs gestes dans un message (0141) ────────────────────────
+insert into pokemon (id, joueur_id, espece_id, niveau, emplacement, position, boite_no) values
+  ('b1400000-0000-0000-0000-0000000000d1', 'a1400000-0000-0000-0000-000000000002', 191, 3, 'boite', 20, 5),
+  ('b1400000-0000-0000-0000-0000000000d2', 'a1400000-0000-0000-0000-000000000002', 179, 4, 'boite', 21, 5);
+select is(pg_temp.annonce(9070, 914002, 'd1', '{"rang":1,"sorte":"vente","prix":40}')->>'etat', 'annoncee', 'un à la vente');
+select is(pg_temp.annonce(9070, 914002, 'd2', '{"rang":2,"sorte":"echange"}')->>'etat', 'annoncee', 'ET UN À L''ÉCHANGE, DANS LE MÊME MESSAGE');
+select is(pg_temp.annonce(9070, 914002, 'd2', '{"rang":2,"sorte":"echange"}')->>'deja', 'true', 'relu, le second est reconnu');
+select is((select string_agg(a->>'sorte', ' ') from jsonb_array_elements(marche_du_sujet('{"sujetId":92}')->'annonces') a),
+  'vente echange', 'les deux sont au tableau, dans l''ordre du message');
+create temp table deux as select rang, id from marche_annonce where message_id = 9070;
+select is(pg_temp.geste(9071, 914001, jsonb_build_object('rang',1,'quoi','prend','annonceId',(select id from deux where rang = 1)))->>'etat', 'vendu', 'Anna en achète un');
+select is(pg_temp.geste(9071, 914001, jsonb_build_object('rang',2,'quoi','propose','annonceId',(select id from deux where rang = 2),'pokemonId','b1400000-0000-0000-0000-0000000000b3'))->>'etat', 'proposee', 'ET PROPOSE UN ÉCHANGE POUR L''AUTRE');
+select is(pg_temp.geste(9072, 914002, '{"quoi":"repond","propositionId":9071,"reponse":"accepte"}')->>'motif', 'PROPOSITION_INCONNUE',
+  'LE PREMIER RANG DE CE MESSAGE N''EST PAS UNE PROPOSITION');
+select is(pg_temp.geste(9073, 914002, '{"quoi":"repond","propositionId":9071,"propositionRang":2,"reponse":"accepte"}')->>'etat', 'echange', 'le second, si');
+select is((select string_agg((m->>'rang') || ':' || (m->>'etat'), ' ' order by m->>'rang')
+  from jsonb_array_elements(marche_du_sujet('{"sujetId":92,"messages":[9071]}')->'messages') m),
+  '1:vendu 2:acceptee', 'CHAQUE GESTE A SON ÉTAT');
+select is(pg_temp.a_qui('d2'), 'Anna equipe 1 1', 'et le Pokémon a bien suivi');
 
 select is(mon_marche('{}'), null, 'SANS CONNEXION, PAS DE POKÉMON À CÉDER');
 select * from finish();

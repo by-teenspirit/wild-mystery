@@ -116,7 +116,12 @@ export function argumentsDuGeste(g: Geste): Record<string, unknown> {
     case "retire":
       return { quoi: g.quoi, annonceId: g.annonceId };
     case "repond":
-      return { quoi: g.quoi, propositionId: g.propositionId, reponse: g.reponse };
+      return {
+        quoi: g.quoi,
+        propositionId: g.propositionId,
+        propositionRang: g.propositionRang,
+        reponse: g.reponse,
+      };
   }
 }
 
@@ -126,6 +131,7 @@ export class MarcheSupabase implements Marche {
   async traiter(p: {
     readonly sujetId: number;
     readonly messageId: number;
+    readonly rang: number;
     readonly forumUserId: number;
     readonly geste: Geste;
   }): Promise<VerdictDuMarche> {
@@ -134,6 +140,7 @@ export class MarcheSupabase implements Marche {
         await this.appeler(NOM, {
           sujetId: p.sujetId,
           messageId: p.messageId,
+          rang: p.rang,
           forumUserId: p.forumUserId,
           ...argumentsDuGeste(p.geste),
         }),

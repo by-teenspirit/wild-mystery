@@ -13,8 +13,9 @@ import { TenirLeMarche } from "./tenir-le-marche.ts";
 
 const A = "b1400000-0000-0000-0000-0000000000a1";
 const CARTE = { especeId: 37, niveau: 14, sexe: "f", surnom: null } as const;
-const lu = (messageId: number, auteurPseudo = "Jake"): GesteLu => ({
+const lu = (messageId: number, auteurPseudo = "Jake", rang = 1): GesteLu => ({
   messageId,
+  rang,
   auteurId: 4,
   auteurPseudo,
   geste: { quoi: "prend", annonceId: A, carte: CARTE, prix: 300, pseudo: "Erin" },
@@ -37,7 +38,7 @@ type Vus = {
 
 function monter(o: {
   gestes: readonly GesteLu[];
-  verdict?: (messageId: number) => VerdictDuMarche | Error;
+  verdict?: (messageId: number, rang: number) => VerdictDuMarche | Error;
   envoi?: (n: number) => Error | null;
   sujets?: () => Promise<readonly number[]>;
 }): { tache: TenirLeMarche; vus: Vus } {
@@ -51,7 +52,7 @@ function monter(o: {
     {
       traiter: (p) => {
         vus.traites.push(p.messageId);
-        const v = o.verdict?.(p.messageId) ?? VENDU;
+        const v = o.verdict?.(p.messageId, p.rang) ?? VENDU;
         return v instanceof Error ? Promise.reject(v) : Promise.resolve(v);
       },
     },
@@ -151,4 +152,52 @@ Deno.test("UN MARQUEUR ABÎMÉ N'ATTEINT PAS LA BASE, mais le joueur a sa répon
 Deno.test("la liste illisible ne lève pas : le reste du passage continue", async () => {
   const { tache } = monter({ gestes: [], sujets: () => Promise.reject(new Error("404")) });
   assertStringIncludes((await tache.executer()).erreurs[0], "404");
+});
+
+Deno.test("PLUSIEURS GESTES : un message par personne, et le curseur une fois à la fin", async () => {
+  const { tache, vus } = monter({
+    gestes: [lu(101), lu(101, "Jake", 2), lu(101, "Jake", 3), lu(101, "Jake", 4)],
+    verdict: (_m, rang) =>
+      rang === 1 || rang === 3
+        ? VENDU
+        : rang === 2
+        ? { etat: "annoncee" }
+        : { etat: "refus", motif: "DERNIER", carte: null, prix: null, solde: null },
+  });
+  assertEquals(await tache.executer(), { traites: 4, conclus: 2, refuses: 1, erreurs: [] });
+  assertEquals(vus.postes.map((p) => p.a), ["Erin", "Jake"]);
+  assert(vus.postes[0].code !== vus.postes[1].code, "deux messages, deux codes");
+  assertEquals(vus.curseur, 101);
+});
+
+Deno.test("LE SECOND MESSAGE NE PART PAS : tout le message d'origine se relit", async () => {
+  let panne = true;
+  const { tache, vus } = monter({
+    gestes: [lu(101), lu(101, "Jake", 2)],
+    verdict: (_m, rang) =>
+      rang === 1
+        ? VENDU
+        : { etat: "refus", motif: "DERNIER", carte: null, prix: null, solde: null },
+    envoi: (n) => panne && n === 1 ? new Error("coupé") : null,
+  });
+  await tache.executer();
+  assertEquals(vus.curseur, 100);
+  panne = false;
+  await tache.executer();
+  assertEquals(vus.curseur, 101);
+  assertEquals(
+    vus.postes[1].code,
+    vus.postes[0].code,
+    "le premier garde son code : pas de doublon",
+  );
+});
+
+Deno.test("au-delà de dix, on le dit", async () => {
+  const { tache, vus } = monter({
+    gestes: Array.from({ length: 12 }, (_, i) => lu(101, "Jake", i + 1)),
+    verdict: () => ({ etat: "annoncee" }),
+  });
+  await tache.executer();
+  assertEquals(vus.traites.length, 10);
+  assertStringIncludes(vus.postes[0].corps, "dix demandes au plus");
 });

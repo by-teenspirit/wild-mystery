@@ -9,6 +9,8 @@ import {
   type CarteDuMessage,
   ecrireLeGeste,
   type Geste,
+  GESTES_MAX,
+  lireLesGestes,
   type Sorte,
 } from "../domaine/marche.ts";
 import { pokedollars } from "./boutique.ts";
@@ -40,8 +42,11 @@ export type EtatDuMessage = { readonly etat: string; readonly reponseDe: number 
 
 export type EtatDuMarche = {
   readonly annonces: readonly Annonce[];
-  readonly messages: ReadonlyMap<number, EtatDuMessage>;
+  /** Par geste : `clefDuGeste(message, rang)`. */
+  readonly messages: ReadonlyMap<string, EtatDuMessage>;
 };
+
+export const clefDuGeste = (messageId: number, rang: number): string => `${messageId}:${rang}`;
 
 export type MonPokemon = CarteLue & {
   readonly id: string;
@@ -108,11 +113,15 @@ export function lireLeMarche(brut: unknown): EtatDuMarche {
       propositions: entier(a.propositions) ?? 0,
     }];
   });
-  const messages = new Map<number, EtatDuMessage>();
+  const messages = new Map<string, EtatDuMessage>();
   for (const x of liste(o.messages)) {
     const m = objet(x);
     const id = entier(m.messageId);
-    if (id !== null) messages.set(id, { etat: texte(m.etat), reponseDe: entier(m.reponseDe) });
+    if (id === null) continue;
+    messages.set(clefDuGeste(id, entier(m.rang) ?? 1), {
+      etat: texte(m.etat),
+      reponseDe: entier(m.reponseDe),
+    });
   }
   return { annonces, messages };
 }
@@ -284,41 +293,122 @@ export function etatDit(g: Geste, etat: string | null): string {
 
 const mention = (pseudo: string): string => pseudo === "" ? "" : `@"${pseudo}" `;
 
-/** Le texte du message : une phrase qu'on lirait sans script, puis le
- *  marqueur. LA MENTION PRÉVIENT L'AUTRE JOUEUR : c'est la forme que le
- *  forum reconnaît, guillemets compris. */
-export function texteDuGeste(g: Geste, espece: (id: number) => string | null): string {
+type Nommer = (especeId: number) => string | null;
+
+/** Ce qu'un geste demande, en une phrase. */
+export function phraseDuGeste(g: Geste, espece: Nommer): string {
   const n = (c: CarteDuMessage): string => c.surnom ?? espece(c.especeId) ?? "un Pokémon";
-  const phrase = ((): string => {
-    switch (g.quoi) {
-      case "annonce":
-        return g.sorte === "echange"
-          ? `Je propose ${n(g.carte)} à l'échange.`
-          : g.sorte === "vente"
-          ? `Je vends ${n(g.carte)}.`
-          : `Je donne ${n(g.carte)}.`;
-      case "propose":
-        return `${mention(g.pseudo)}Je te propose ${n(g.carte)} contre ${n(g.contre)}.`;
-      case "prend":
-        return g.prix > 0
-          ? `${mention(g.pseudo)}Je t'achète ${n(g.carte)}.`
-          : `${mention(g.pseudo)}Je veux bien ${n(g.carte)}.`;
-      case "repond":
-        return g.reponse === "accepte"
-          ? `${mention(g.pseudo)}J'accepte ${n(g.carte)} contre ${n(g.contre)}.`
-          : `${mention(g.pseudo)}Non merci pour ${n(g.carte)}.`;
-      case "retire":
-        return `Je retire l'annonce de ${n(g.carte)}.`;
-    }
-  })();
-  return `${phrase}\n${ecrireLeGeste(g)}`;
+  switch (g.quoi) {
+    case "annonce":
+      if (g.sorte === "vente") return `Je vends ${n(g.carte)} pour ${pokedollars(g.prix)}.`;
+      if (g.sorte === "don") return `Je donne ${n(g.carte)}.`;
+      return g.voeu.quoi === "espece"
+        ? `J'échange ${n(g.carte)} contre ${espece(g.voeu.especeId) ?? "un Pokémon"}.`
+        : g.voeu.quoi === "type"
+        ? `J'échange ${n(g.carte)} contre un type ${nomDuType(g.voeu.type)}.`
+        : `J'échange ${n(g.carte)}, ouvert à tout.`;
+    case "propose":
+      return `Je te propose ${n(g.carte)} contre ${n(g.contre)}.`;
+    case "prend":
+      return g.prix > 0
+        ? `Je t'achète ${n(g.carte)} pour ${pokedollars(g.prix)}.`
+        : `Je veux bien ${n(g.carte)}.`;
+    case "repond":
+      return g.reponse === "accepte"
+        ? `J'accepte ${n(g.carte)} contre ${n(g.contre)}.`
+        : `Non merci pour ${n(g.carte)}.`;
+    case "retire":
+      return `Je retire l'annonce de ${n(g.carte)}.`;
+  }
 }
 
-/** Pose un geste dans la réponse. UN SEUL PAR MESSAGE : celui d'avant
- *  s'en va, avec sa phrase, et ce que le joueur a écrit reste. */
-export function poserDansLaReponse(avant: string, ajout: string): string {
-  const reste = avant.replace(/(?:^|\n)[^\n]*\n?\[\[WM-MARCHE:[^\]]*\]\]/g, "").trim();
-  return reste === "" ? ajout : `${reste}\n\n${ajout}`;
+/** Le texte d'un geste : une phrase qu'on lirait sans script, puis le
+ *  marqueur. LA MENTION PRÉVIENT L'AUTRE JOUEUR : c'est la forme que le
+ *  forum reconnaît, guillemets compris. */
+export function texteDuGeste(g: Geste, espece: Nommer): string {
+  const qui = "pseudo" in g ? mention(g.pseudo) : "";
+  return `${qui}${phraseDuGeste(g, espece)}\n${ecrireLeGeste(g)}`;
+}
+
+// ── la réponse en cours ─────────────────────────────────────────────
+
+const CITATION = /\[quote[^\]]*\][\s\S]*?\[\/quote\]/gi;
+
+/** Les gestes déjà dans la réponse. LA RÉPONSE EST LA SEULE LISTE : si le
+ *  joueur efface une ligne à la main, elle n'y est plus. Ce qu'il CITE
+ *  n'en fait pas partie. */
+export function gestesDeLaReponse(texte: string): readonly Geste[] {
+  return lireLesGestes(texte.replace(CITATION, ""))
+    .filter((g): g is Geste => g !== "illisible");
+}
+
+/** Récrit la réponse avec ces gestes-là, sans toucher à ce que le joueur
+ *  a écrit ni à ce qu'il cite. */
+export function ecrireLesGestes(
+  avant: string,
+  gestes: readonly Geste[],
+  espece: Nommer,
+): string {
+  const citations: string[] = [];
+  const reste = avant
+    .replace(CITATION, (c) => `\u0000${citations.push(c) - 1}\u0000`)
+    .replace(/(?:^|\n)[^\n]*\n?\[\[WM-MARCHE:[^\]]*\]\]/g, "")
+    .trim()
+    // deno-lint-ignore no-control-regex
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => citations[Number(i)]);
+  return [
+    ...(reste === "" ? [] : [reste]),
+    ...gestes.map((g) => texteDuGeste(g, espece)),
+  ].join("\n\n");
+}
+
+/** Sur quoi porte un geste : deux gestes sur la même chose se remplacent.
+ *  Accepter puis refuser, vendre puis donner : c'est changer d'avis. */
+function cible(g: Geste): string {
+  switch (g.quoi) {
+    case "annonce":
+      return `pokemon ${g.pokemonId}`;
+    case "propose":
+      return `annonce ${g.annonceId} ${g.pokemonId}`;
+    case "prend":
+    case "retire":
+      return `annonce ${g.annonceId}`;
+    case "repond":
+      return `proposition ${g.propositionId} ${g.propositionRang}`;
+  }
+}
+
+export const enlever = (gestes: readonly Geste[], g: Geste): readonly Geste[] =>
+  gestes.filter((x) => cible(x) !== cible(g));
+
+/** Ajoute un geste, ou dit pourquoi il ne tient pas avec les autres. */
+export function ajouter(
+  gestes: readonly Geste[],
+  g: Geste,
+  mien: MonMarche | null,
+): readonly Geste[] | string {
+  const autres = enlever(gestes, g);
+  if (autres.length >= GESTES_MAX) {
+    return `Un message porte ${GESTES_MAX} demandes au plus. Envoie celui-ci, puis continue.`;
+  }
+  if (mien !== null && g.quoi === "prend" && g.prix > 0) {
+    const deja = autres.reduce((n, x) => n + (x.quoi === "prend" ? x.prix : 0), 0);
+    const manque = deja + g.prix - mien.pokedollars;
+    if (manque > 0) {
+      return `Avec ce que tu achètes déjà dans ce message, il te manque ${
+        pokedollars(manque)
+      }.`;
+    }
+  }
+  if (mien !== null && g.quoi === "annonce" && g.sorte !== "echange") {
+    const partis = new Set(
+      autres.flatMap((x) => x.quoi === "annonce" && x.sorte !== "echange" ? [x.pokemonId] : []),
+    );
+    if (!mien.pokemon.some((p) => p.id !== g.pokemonId && !partis.has(p.id))) {
+      return "Avec les autres de ce message, ce serait ton dernier Pokémon : garde-en un.";
+    }
+  }
+  return [...autres, g];
 }
 
 /** L'espèce tapée, retrouvée sans se soucier des accents ni des

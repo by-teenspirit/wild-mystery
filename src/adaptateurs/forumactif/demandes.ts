@@ -24,7 +24,7 @@
 //  auteur.
 // ════════════════════════════════════════════════════════════════════
 
-import { lireLeGeste } from "../../domaine/marche.ts";
+import { lireLesGestes } from "../../domaine/marche.ts";
 import type { GesteLu } from "../../application/ports.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
@@ -294,15 +294,15 @@ export function gestesDuMarche(
 ): readonly GesteLu[] {
   return [...messages]
     .sort((a, b) => a.id - b.id)
-    .flatMap((m) => {
-      const geste = lireLeGeste(sansCitations(m.corps));
-      return geste === null ? [] : [{
+    .flatMap((m) =>
+      lireLesGestes(sansCitations(m.corps)).map((geste, i) => ({
         messageId: m.id,
         auteurId: m.auteurId,
         auteurPseudo: m.auteurPseudo,
+        rang: i + 1,
         geste,
-      }];
-    });
+      }))
+    );
 }
 
 // ── les actions ─────────────────────────────────────────────────────
