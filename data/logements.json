@@ -1,0 +1,13 @@
+{
+  "_": "Les types de logement, dans l'ordre où le bottin les range et où la fiche de présentation les propose. En ajouter un, c'est ajouter une ligne ici : la fiche, le bottin et les filtres le prennent tout seuls. `nom` est ce qui s'écrit dans la fiche — ne pas le changer une fois que des personnages y habitent.",
+  "_demandes": "Le sujet où un joueur demande un type qui manque : « permet à la personne de demander d'autres types de logement en le renvoyant vers les demandes » — 23 décembre 2026.",
+  "demandes": "/t995-demandes",
+  "types": [
+    { "nom": "Maison", "pluriel": "Maisons" },
+    { "nom": "Appartement", "pluriel": "Appartements" },
+    { "nom": "Chambre d'hôtel", "pluriel": "Chambres d'hôtel" },
+    { "nom": "Ferme", "pluriel": "Fermes" },
+    { "nom": "Caravane", "pluriel": "Caravanes" },
+    { "nom": "Logement de fonction", "pluriel": "Logements de fonction" }
+  ]
+}

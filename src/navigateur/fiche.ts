@@ -114,6 +114,18 @@ export const IDENTITE: readonly Champ[] = [
     etiquette: "VILLE ET RÉGION D'ORIGINE",
     exemple: "Port-Amarée, Rhode",
   },
+  /*  L'ADRESSE EN TROIS CHAMPS. « Ce serait cool d'être un peu précis
+      sur les lieux d'habitation (la ville, le type d'habitation, le
+      numéro). » — 23 décembre 2026. Trois champs et pas un : le bottin
+      range par ville puis par type, et « maison 7 à Port-Amarée » écrit
+      d'un trait ne se range pas.
+
+      LA VILLE ET LE TYPE SE CHOISISSENT dans l'éditeur, comme l'espèce
+      du starter : tapés, « Port Amarée » et « Port-Amarée » feraient
+      deux villes. */
+  { clef: "h-ville", etiquette: "HABITE À", exemple: "sa ville" },
+  { clef: "h-type", etiquette: "LOGEMENT", exemple: "maison, appartement…" },
+  { clef: "h-numero", etiquette: "NUMÉRO", exemple: "7" },
   { clef: "orientation", etiquette: "ORIENTATION SEXUELLE" },
   { clef: "statut", etiquette: "STATUT CIVIL" },
   { clef: "metier", etiquette: "MÉTIER" },

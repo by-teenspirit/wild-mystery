@@ -3,6 +3,8 @@
 //  navigateur.
 //
 //  COUVRE : src/adaptateurs/navigateur/module-repertoire.ts
+//           src/adaptateurs/navigateur/module-bottins.ts
+//           src/adaptateurs/navigateur/bottin-du-forum.ts
 //           outils/repertoire.py
 //           css/27-repertoire.css
 //
@@ -413,6 +415,10 @@ const ESSAI = {
     lieuDuMetier: i % 3 === 0 ? "" : TOUS_LES_LIEUX[i % TOUS_LES_LIEUX.length][1],
     villeDuMetier: i % 3 === 0 ? "" : TOUS_LES_LIEUX[i % TOUS_LES_LIEUX.length][0],
     pseudoDeLaJoueuse: i % 5 === 4 ? "" : `Joueuse ${Math.floor(i / 2) + 1}`,
+    //  UN SUR QUATRE N'A QUE SA VILLE, comme tous ceux d'avant la 0139 ;
+    //  et les numéros se répètent, pour qu'il y ait des colocations.
+    typeDeLogement: i % 4 === 3 ? "" : ["Maison", "Appartement", "Caravane"][i % 3],
+    numeroDeLogement: i % 4 === 3 ? null : 1 + (i % 7),
   })),
 };
 
@@ -477,7 +483,23 @@ const REPONSE_REPERTOIRE = ESSAI.personnages.map((p) => ({
   lieuDuMetier: p.lieuDuMetier ?? "",
   villeDuMetier: p.villeDuMetier ?? "",
   pseudoDeLaJoueuse: p.pseudoDeLaJoueuse ?? "",
+  typeDeLogement: p.typeDeLogement ?? null,
+  numeroDeLogement: p.numeroDeLogement ?? null,
 }));
+
+/*  LES VISAGES RETENUS, tels que `visages_retenus()` les rend. Finn Cole
+    est aussi dans `data/reservations-avatars.json`, le vrai fichier que
+    le harnais sert : une seule ligne doit sortir. */
+const RETENUS = [
+  {
+    faceclaim: "Barry Keoghan",
+    personnage: "Lou Ferreri",
+    jusquAu: "2026-12-30T10:00:00+00:00",
+  },
+  { faceclaim: "Finn Cole", personnage: "Ilan Morel", jusquAu: null },
+];
+const GARDES = JSON.parse(readFileSync(`${R}data/reservations-avatars.json`, "utf8"))
+  .reservations;
 
 /*  LA SECTION DES PRÉSENTATIONS VALIDÉES, telle que Forumactif la
     rend. DEUX LIENS `/uN` PAR LIGNE, et c'est le piège mesuré sur
@@ -533,6 +555,8 @@ async function ouvrir(
     base = undefined,
     //  `f49` : la section des présentations répond, ou non.
     f49 = true,
+    page = "personnages",
+    retenus = RETENUS,
   } = {},
 ) {
   const p = await nav.newPage({
@@ -550,7 +574,9 @@ async function ouvrir(
     new MutationObserver((lots) => {
       for (const lot of lots) {
         for (const n of lot.removedNodes) {
-          if (n.nodeType !== 1) continue;
+          //  RANGÉ N'EST PAS REMPLACÉ : `module-bottins` déplace la grille
+          //  dans sa page, le nœud reste le même et reste dans le document.
+          if (n.nodeType !== 1 || n.isConnected) continue;
           if (n.matches?.(".wm-bottins")) globalThis.__remplaces.push("bottins");
           if (n.matches?.("[data-wm-repertoire]")) globalThis.__remplaces.push("grille");
         }
@@ -568,7 +594,7 @@ async function ouvrir(
     //  L'appel recevait donc la page HTML, `reponse.json()` échouait,
     //  et le module concluait « aucun personnage validé ». Une heure
     //  pour un motif trop large.
-    if (u === "https://exemple.test/repertoire") {
+    if (u.split("#")[0] === "https://exemple.test/repertoire") {
       return rendre("text/html; charset=utf-8", PAGE);
     }
     //  ── LA BASE, ET LA SECTION DES PRÉSENTATIONS ───────────────
@@ -578,6 +604,15 @@ async function ouvrir(
     if (/\/rpc\/repertoire$/.test(u)) {
       if (base === null) return r.fulfill({ status: 503, body: "" });
       return rendre("application/json", JSON.stringify(base ?? REPONSE_REPERTOIRE));
+    }
+    if (/\/rpc\/visages_retenus$/.test(u)) {
+      return retenus === null
+        ? r.fulfill({ status: 503, body: "" })
+        : rendre("application/json", JSON.stringify(retenus));
+    }
+    const servi_tel_quel = /\/data\/(logements|reservations-avatars)\.json$/.exec(u);
+    if (servi_tel_quel !== null) {
+      return rendre("application/json", lire(`data/${servi_tel_quel[1]}.json`));
     }
     if (/\/data\/supabase\.json$/.test(u)) {
       return rendre("application/json", lire("data/supabase.json"));
@@ -641,7 +676,9 @@ async function ouvrir(
     return r.fulfill({ status: 404, body: "" });
   });
 
-  await p.goto("https://exemple.test/repertoire", { waitUntil: "domcontentloaded" });
+  await p.goto(`https://exemple.test/repertoire${page === "" ? "" : `#${page}`}`, {
+    waitUntil: "domcontentloaded",
+  });
   //  ── ON ATTEND LES CARTES, ET PLUS SEULEMENT LA PAGE ─────────────
   //
   //  Elles arrivent par le réseau depuis la 0083. Sans cette attente,
@@ -661,74 +698,63 @@ async function ouvrir(
   return p;
 }
 
-/** Les bottins de la colonne de gauche, tels qu'ils sont à l'écran. */
+/** Le menu de gauche, et la page de bottin ouverte.
+ *
+ *  ON NE LIT QUE CE QUI SE VOIT : `hidden` ne cache pas un élément en
+ *  `display: flex`, et c'est la faute classique. */
 const regarderLesBottins = () => {
-  const vus = (s) =>
-    Array.from(document.querySelectorAll(s)).filter((e) =>
-      e.getBoundingClientRect().height > 0
-    );
+  const vu = (e) => e !== null && e.getBoundingClientRect().height > 0;
+  const mot = (e) => (e?.textContent ?? "").trim();
+  const dans = (e, s) => Array.from(e.querySelectorAll(s)).filter(vu);
+  const pages = Array.from(document.querySelectorAll(".wm-bottin-page"));
+  const page = pages.find(vu) ?? null;
+  const rang = (l) => ({
+    quoi: mot(l.querySelector(".wm-bottin-rang__quoi")),
+    qui: mot(l.querySelector(".wm-bottin-rang__qui")),
+    pastille: mot(l.querySelector(".wm-bottin-pastille")),
+    lien: l.querySelector("a")?.getAttribute("href") ?? null,
+  });
   return {
-    onglets: Array.from(document.querySelectorAll(".wm-bottins .wm-onglet")).map((b) => ({
-      mot: b.textContent.trim(),
-      choisi: b.getAttribute("aria-selected") === "true",
+    menu: dans(document, ".wm-bottins__entree").map((a) => ({
+      mot: mot(a.firstElementChild),
+      n: mot(a.querySelector(".wm-bottins__combien")),
+      ouvert: a.getAttribute("aria-current") === "page",
+      vers: a.getAttribute("href"),
     })),
-    sections: Array.from(document.querySelectorAll(".wm-bottins [data-wm-sous-onglet]")).map(
-      (x) => ({ cle: x.dataset.wmSousOnglet, vu: x.getBoundingClientRect().height > 0 }),
-    ),
-    //  Ce que chaque liste contient, section par section, qu'elle soit
-    //  ouverte ou non : le contenu est dans la page même replié.
-    listes: Object.fromEntries(
-      Array.from(document.querySelectorAll(".wm-bottins [data-wm-sous-onglet]")).map((x) => [
-        x.dataset.wmSousOnglet,
-        //  LA SECONDE COLONNE MANQUE DANS LE BOTTIN DES
-        //  MULTI-COMPTES : une ligne y porte un nom et rien d'autre.
-        Array.from(x.querySelectorAll(".wm-bottin__ligne")).map((l) => [
-          l.querySelector(".wm-bottin__quoi").textContent.trim(),
-          (l.querySelector(".wm-bottin__qui")?.textContent ?? "").trim(),
-        ]),
-      ]),
-    ),
-    //  `ou` COIFFE DEUX NIVEAUX depuis le 3 décembre : une VILLE dans
-    //  le bottin des métiers, une JOUEUSE dans celui des
-    //  multi-comptes. On les relève séparément, section par section.
-    villes: Array.from(
-      document.querySelectorAll('[data-wm-sous-onglet="metiers"] .wm-bottin__ville'),
-    ).map((v) => ({
-      nom: (v.querySelector(".wm-bottin__ou")?.textContent ?? "").trim(),
-      lieux: Array.from(v.querySelectorAll(".wm-bottin__lieu")).map((l) => ({
-        nom: (l.querySelector(".wm-bottin__lieu-nom")?.childNodes[0]?.textContent ?? "").trim(),
-        genre: (l.querySelector(".wm-bottin__genre")?.textContent ?? "").trim(),
-        libre: l.querySelector(".wm-bottin__libre") !== null,
-        gens: Array.from(l.querySelectorAll(".wm-bottin__ligne")).map((x) => [
-          x.querySelector(".wm-bottin__quoi").textContent.trim(),
-          (x.querySelector(".wm-bottin__qui")?.textContent ?? "").trim(),
+    pages: pages.length,
+    ouvertes: pages.filter(vu).map((x) => x.dataset.wmBottin),
+    dit: mot(page?.querySelector(".wm-bottin-dit") ?? null),
+    rangs: page === null ? [] : dans(page, ".wm-bottin-rang").map(rang),
+    reponses: page === null ? [] : dans(page, ".wm-bottin-reponse").map((l) => ({
+      ou: mot(l.querySelector(".wm-bottin-reponse__ou")),
+      ...rang(l),
+    })),
+    lettres: page === null ? [] : dans(page, ".wm-bottin-lettre__titre").map(mot),
+    villes: page === null ? [] : dans(page, ".wm-bottin-ville").map((v) => ({
+      nom: mot(v.querySelector(".wm-bottin-ville__nom")),
+      vides: mot(v.querySelector(".wm-bottin-vides")),
+      lieux: dans(v, ".wm-bottin-lieu").map((l) => ({
+        nom: mot(l.querySelector(".wm-bottin-lieu__nom")),
+        combien: mot(l.querySelector(".wm-bottin-lieu__combien")),
+        gens: dans(l, ".wm-bottin-rang").map((x) => [
+          mot(x.querySelector(".wm-bottin-rang__quoi")),
+          mot(x.querySelector(".wm-bottin-rang__qui")),
         ]),
       })),
     })),
-    joueuses: Array.from(
-      document.querySelectorAll('[data-wm-sous-onglet="multicomptes"] .wm-bottin__lieu'),
-    ).map((g) => ({
-      nom: (g.querySelector(".wm-bottin__ou")?.textContent ?? "").trim(),
-      siens: Array.from(g.querySelectorAll(".wm-bottin__quoi")).map((x) =>
-        x.textContent.trim()
-      ),
+    quartiers: page === null ? [] : dans(page, ".wm-bottin-quartier").map((q) => ({
+      nom: mot(q.querySelector(".wm-bottin-quartier__nom")),
+      combien: mot(q.querySelector(".wm-bottin-quartier__combien")),
+      rues: dans(q, ".wm-bottin-rue").map((x) => ({
+        type: mot(x.querySelector(".wm-bottin-rue__type")),
+        libre: mot(x.querySelector(".wm-bottin-rue__libre")),
+        portes: dans(x, ".wm-bottin-porte").map((y) => [
+          mot(y.querySelector(".wm-bottin-plaque")),
+          dans(y, ".wm-bottin-habitant .wm-bottin-rang__quoi").map(mot),
+        ]),
+      })),
     })),
-    lignesVues: vus(".wm-bottins .wm-bottin__ligne").length,
-    //  LA COLONNE NE DOIT PAS DÉPASSER LA FENÊTRE : trente noms dans
-    //  une colonne collante sans plafond, et la fin reste sous le bord
-    //  sans moyen d'y arriver.
-    colonne: (() => {
-      const c = document.querySelector(".wm-bottins");
-      if (c === null) return null;
-      return {
-        hauteur: Math.round(c.getBoundingClientRect().height),
-        fenetre: window.innerHeight,
-        //  LE PLAFOND NE SERT QUE S'IL Y A TROP À MONTRER : si le
-        //  contenu tient, la colonne est courte et la règle ne prouve
-        //  rien. On vérifie donc qu'elle DÉBORDE et qu'elle défile.
-        deborde: c.scrollHeight > c.clientHeight + 1,
-      };
-    })(),
+    demande: page?.querySelector(".wm-bottin-demande a")?.getAttribute("href") ?? null,
   };
 };
 
@@ -922,10 +948,10 @@ console.log("\n── sans JavaScript : la page dit où elle en est ──");
   });
   ok(
     "la colonne est vide de noms, et elle DIT qu'elle charge",
-    b.sections.length === 0 && b.lignesVues === 0 &&
+    b.menu.length === 0 && b.pages === 0 &&
       motDesBottins !== null && /se chargent/i.test(motDesBottins.mot) &&
       motDesBottins.vu === true && motDesBottins.poli === "polite",
-    { sections: b.sections.length, etat: motDesBottins },
+    { menu: b.menu.length, etat: motDesBottins },
   );
   await p.close();
 }
@@ -1177,200 +1203,353 @@ await p.waitForTimeout(80);
 //  s'en aperçoit qu'après avoir validé le doublon.
 console.log("\n── les bottins ──");
 {
-  const b = await p.evaluate(regarderLesBottins);
+  //  UNE PAGE À PART, sans adresse de bottin : c'est par là qu'on arrive
+  //  depuis le menu du forum.
+  const b = await ouvrir(nav, { page: "" });
+  const lireB = () => b.evaluate(regarderLesBottins);
+  const aller = async (cle) => {
+    await b.click(`.wm-bottins__entree[href="#${cle}"]`);
+    await b.waitForTimeout(80);
+    return await lireB();
+  };
+  const taper = async (texte) => {
+    await b.fill(".wm-bottin-page:not([hidden]) .wm-bottin-champ__saisie", texte);
+    await b.waitForTimeout(40);
+    return await lireB();
+  };
+  const presser = async (mot) => {
+    await b.locator(".wm-bottin-page:not([hidden]) .wm-bottin-choix__bouton")
+      .getByText(mot, { exact: true }).click();
+    return await lireB();
+  };
 
+  let vu = await lireB();
   ok(
-    "cinq onglets, un seul ouvert : prénoms, noms, avatars, métiers, multi-comptes",
-    b.onglets.map((o) => o.mot).join(",") ===
-        "Prénoms,Noms,Avatars,Métiers,Multi-comptes" &&
-      b.onglets.filter((o) => o.choisi).length === 1 &&
-      b.sections.filter((x) => x.vu).length === 1,
-    { onglets: b.onglets, sections: b.sections },
-  );
-
-  //  LES LISTES SE DÉDUISENT DES PERSONNAGES, et les attendus se
-  //  recalculent ici depuis les données d'essai : une liste écrite à
-  //  la main ne comparerait que deux fautes possibles.
-  const sa = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const range = (l) => [...l].sort((x, y) => sa(x[0]) < sa(y[0]) ? -1 : 1);
-  const attenduPrenoms = range(TOUS.map((g) => [g[0].split(" ")[0], g[0]]));
-  const attenduNoms = range(
-    TOUS.filter((g) => g[0].split(" ").length > 1)
-      .map((g) => [g[0].split(" ").slice(1).join(" "), g[0]]),
-  );
-  const attenduFcs = range(TOUS.filter((g) => g[7] !== "").map((g) => [g[7], g[0]]));
-
-  ok(
-    "le bottin des prénoms a tout le monde, par ordre alphabétique",
-    JSON.stringify(b.listes.prenoms) === JSON.stringify(attenduPrenoms),
-    { vu: b.listes.prenoms, attendu: attenduPrenoms },
+    "huit onglets à gauche, « Tout chercher » ouvert en arrivant",
+    vu.menu.map((m) => m.mot).join(",") ===
+        "Tout chercher,Personnages,Faceclaims,Noms,Prénoms,Métiers,Habitations,Multicomptes" &&
+      vu.menu.filter((m) => m.ouvert).map((m) => m.mot).join() === "Tout chercher" &&
+      vu.ouvertes.join() === "tout-chercher",
+    vu.menu,
   );
   ok(
-    "celui des noms de famille saute ceux qui n'en ont pas",
-    JSON.stringify(b.listes.noms) === JSON.stringify(attenduNoms),
-    { vu: b.listes.noms, attendu: attenduNoms },
-  );
-  //  Gil n'a pas de faceclaim : il ne doit pas apparaître avec une
-  //  ligne vide, qu'on lirait comme un avatar pris par personne.
-  ok(
-    "celui des avatars ne liste que les faceclaims renseignés",
-    JSON.stringify(b.listes.faceclaims) === JSON.stringify(attenduFcs) &&
-      b.listes.faceclaims.every(([q]) => q !== ""),
-    { vu: b.listes.faceclaims, attendu: attenduFcs },
+    "et le menu compte les personnages",
+    vu.menu[1].n === String(TOUS.length) && vu.menu[4].n === String(TOUS.length),
+    vu.menu,
   );
 
-  //  ── LES MÉTIERS : VILLE, PUIS LIEU, PUIS QUI ────────────────────
-  //
-  //  « Tu mets tous les lieux par ville, et toutes les villes
-  //  dedans », et un lieu où personne ne travaille RESTE AFFICHÉ.
-  //  Les attendus viennent du VRAI `data/lieux.json`, pas d'une liste
-  //  écrite ici : c'est ce fichier que la page sert.
+  vu = await taper("nakamura");
+  ok(
+    "la recherche complète trouve la même personne dans plusieurs bottins",
+    ["Faceclaims", "Noms", "Prénoms", "Métiers", "Habitations"].every((m) =>
+      vu.reponses.some((x) => x.ou === m)
+    ) && vu.reponses.every((x) => /nakamura|\bCy\b/i.test(`${x.quoi} ${x.qui}`)),
+    vu.reponses,
+  );
+  vu = await taper("<b>zzz</b>");
+  ok(
+    "et quand rien ne répond, elle dit que c'est libre, texte tapé compris",
+    vu.reponses.length === 0 &&
+      vu.dit === "« <b>zzz</b> » n'est dans aucune liste. C'est libre.",
+    vu.dit,
+  );
+
+  // ── les faceclaims ───────────────────────────────────────────────
+  vu = await aller("faceclaims");
+  const cle = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const attendus = new Set([
+    ...TOUS.map((g) => g[7]).filter((x) => x !== ""),
+    ...RETENUS.map((x) => x.faceclaim),
+    ...GARDES.map((x) => x.faceclaim),
+  ].map(cle));
+  ok(
+    "chaque visage a une ligne et une seule, qu'il soit joué, en cours ou réservé",
+    vu.rangs.length === attendus.size && new Set(vu.rangs.map((x) => cle(x.quoi))).size ===
+        attendus.size,
+    { vus: vu.rangs.length, attendus: attendus.size },
+  );
+  const visage = (nom) => vu.rangs.find((x) => x.quoi === nom);
+  ok(
+    "UNE PRÉSENTATION POSTÉE EST « EN COURS », avec sa date de fin",
+    visage("Barry Keoghan")?.pastille === "En cours" &&
+      visage("Barry Keoghan")?.qui === "Lou Ferreri · jusqu'au 30 décembre",
+    visage("Barry Keoghan"),
+  );
+  ok(
+    "réservé sur PRD puis posté : « En cours », et on voit pour qui il était gardé",
+    visage("Finn Cole")?.pastille === "En cours" &&
+      visage("Finn Cole")?.qui === "Ilan Morel · gardé pour Plumtys",
+    visage("Finn Cole"),
+  );
+  ok(
+    "un visage joué l'emporte sur sa réservation, et mène au compte",
+    visage("Timothée Chalamet")?.pastille === "Joué" &&
+      visage("Timothée Chalamet")?.lien === "/u14",
+    visage("Timothée Chalamet"),
+  );
+  ok(
+    "les lettres sont dans l'ordre",
+    vu.lettres.length > 5 && vu.lettres.join() === [...vu.lettres].sort().join(),
+    vu.lettres,
+  );
+  vu = await presser("En cours");
+  ok("le filtre ne garde que son état", vu.rangs.length === 2, vu.rangs);
+  vu = await taper("chalamet");
+  ok(
+    "UN VISAGE CACHÉ PAR LE FILTRE N'EST PAS DIT LIBRE",
+    vu.rangs.length === 0 && !/libre/i.test(vu.dit),
+    vu.dit,
+  );
+  await presser("Tous");
+  vu = await taper("dev patel");
+  ok("un visage que personne n'a est libre", /C'est libre/.test(vu.dit), vu.dit);
+
+  // ── les noms ─────────────────────────────────────────────────────
+  vu = await aller("prenoms");
+  ok(
+    "le bottin des prénoms a tout le monde",
+    vu.rangs.length === TOUS.length && vu.rangs.every((x) => x.qui.startsWith(x.quoi)),
+    vu.rangs.length,
+  );
+  vu = await aller("noms");
+  ok(
+    "celui des noms saute ceux qui n'en ont pas",
+    vu.rangs.length ===
+      new Set(TOUS.map((g) => g[0].split(" ").slice(1).join(" ")).filter((x) => x !== "")).size,
+    vu.rangs.length,
+  );
+
+  // ── les métiers ──────────────────────────────────────────────────
+  vu = await aller("metiers");
   const LIEUX_JSON = JSON.parse(readFileSync(`${R}data/lieux.json`, "utf8")).villes;
   ok(
-    "les six villes du forum sont là, dans l'ordre du fichier",
-    JSON.stringify(b.villes.map((v) => v.nom)) ===
-      JSON.stringify(LIEUX_JSON.map((v) => v.nom)),
-    { vu: b.villes.map((v) => v.nom), attendu: LIEUX_JSON.map((v) => v.nom) },
+    "les villes du forum sont là, dans l'ordre du fichier",
+    JSON.stringify(vu.villes.map((v) => v.nom)) ===
+      JSON.stringify([...LIEUX_JSON.map((v) => v.nom), "Ailleurs"]),
+    vu.villes.map((v) => v.nom),
   );
   ok(
-    "et chacune montre TOUS ses lieux, y compris ceux où personne ne travaille",
-    b.villes.length === LIEUX_JSON.length &&
-      b.villes.every((v, i) =>
-        JSON.stringify(v.lieux.map((l) => l.nom)) ===
-          JSON.stringify(LIEUX_JSON[i].lieux.map((l) => l.nom))
-      ),
-    b.villes.map((v) => [v.nom, v.lieux.length]),
+    "chaque lieu est quelque part : tenu, ou dans « personne n'y travaille encore »",
+    LIEUX_JSON.every((v, i) =>
+      v.lieux.every((l) =>
+        vu.villes[i].lieux.some((x) => x.nom === l.nom) !== vu.villes[i].vides.includes(l.nom)
+      )
+    ),
+    vu.villes.map((v) => [v.nom, v.lieux.length, v.vides]),
   );
-  //  LA PLACE LIBRE SE DIT, et c'est la moitié de l'intérêt du
-  //  bottin : « où est-ce que je peux faire travailler mon
-  //  personnage ? » ne se répond pas en lisant les lieux occupés.
-  const tousLesLieux = b.villes.flatMap((v) => v.lieux);
-  ok(
-    "un lieu sans personne porte « Personne », et aucune ligne",
-    tousLesLieux.some((l) => l.libre) &&
-      tousLesLieux.every((l) => l.libre === (l.gens.length === 0)),
-    {
-      libres: tousLesLieux.filter((l) => l.libre).length,
-      tenus: tousLesLieux.filter((l) => !l.libre).length,
-    },
-  );
-  //  ET CHAQUE MÉTIER EST SOUS LE LIEU OÙ IL S'EXERCE, qui n'est PAS
-  //  le lieu de vie : c'est toute la raison de la colonne de la 0101.
-  //  LA CLÉ EST LE COUPLE VILLE + LIEU : trois enseignes sont des
-  //  chaînes, et « Le Ronflex Resort » sans sa ville mettait le même
-  //  barman sous Pyrite, Phenacit ET Samaragd. Relevé ici le
-  //  3 décembre, avant la page.
-  const parPersonne = new Map(
+  const travail = new Map(
     ESSAI.personnages.map((x) => [x.nom, [x.metier, x.villeDuMetier, x.lieuDuMetier]]),
   );
   ok(
-    "et chacun est sous le lieu où il TRAVAILLE, pas où il habite",
-    b.villes.every((ville) =>
-      ville.lieux.every((l) =>
-        l.gens.every(([metier, qui]) => {
-          const v = parPersonne.get(qui);
-          return v !== undefined && v[0] === metier && v[1] === ville.nom && v[2] === l.nom;
-        })
+    "chacun est sous le lieu où il TRAVAILLE, pas où il habite, et personne ne manque",
+    vu.villes.slice(0, -1).every((v) =>
+      v.lieux.every((l) =>
+        l.gens.every(([qui, metier]) =>
+          JSON.stringify(travail.get(qui)) === JSON.stringify([metier, v.nom, l.nom])
+        )
       )
-    ) &&
-      tousLesLieux.reduce((n, l) => n + l.gens.length, 0) ===
-        ESSAI.personnages.filter((x) => x.lieuDuMetier !== "").length,
-    tousLesLieux.filter((l) => !l.libre).map((l) => [l.nom, l.gens.length]),
+    ) && vu.villes.flatMap((v) => v.lieux.flatMap((l) => l.gens)).length === TOUS.length,
+    vu.villes.map((v) => [v.nom, v.lieux.map((l) => [l.nom, l.gens.length])]),
   );
-  //  LE GENRE DU LIEU SUIT SON NOM : « Le Phare » seul ne dit pas ce
-  //  qu'on y ferait.
+  vu = await presser("Pyrite");
   ok(
-    "chaque lieu porte son genre, relevé dans le sujet de sa ville",
-    b.villes.every((v, i) => v.lieux.every((l, j) => l.genre === LIEUX_JSON[i].lieux[j].genre)),
-    b.villes[0].lieux.map((l) => [l.nom, l.genre]),
+    "choisir une ville n'en montre qu'une",
+    vu.villes.map((v) => v.nom).join() === "Pyrite",
+    vu,
   );
 
-  //  ── ET QUI EST AUSSI QUI ────────────────────────────────────────
-  //
-  //  « Il manque un bottin des multi-comptes. » Il ne publie que ce
-  //  qui est DÉCLARÉ : une joueuse à un seul personnage n'y est pas,
-  //  et un personnage sans pseudo déclaré n'y est nulle part.
+  // ── les habitations ──────────────────────────────────────────────
+  vu = await aller("habitations");
+  const chez = (q, type, n) =>
+    ESSAI.personnages.filter((x) =>
+      x.lieu === q && x.typeDeLogement === type && String(x.numeroDeLogement) === n
+    ).map((x) => x.nom).sort().join();
+  const PLURIEL = { Maisons: "Maison", Appartements: "Appartement", Caravanes: "Caravane" };
+  const portes = vu.quartiers.flatMap((q) =>
+    q.rues.flatMap((x) => x.portes.map(([n, gens]) => ({ q: q.nom, type: x.type, n, gens })))
+  );
+  ok(
+    "ville, type, numéro : chaque plaque porte ses habitants, tous et eux seuls",
+    portes.filter((x) => x.n !== "").every((x) =>
+      [...x.gens].sort().join() === chez(x.q, PLURIEL[x.type], x.n)
+    ) && portes.flatMap((x) => x.gens).length === TOUS.length,
+    portes,
+  );
+  ok(
+    "il y a des colocations, et elles tiennent sous une seule plaque",
+    portes.some((x) => x.n !== "" && x.gens.length > 1),
+    portes.map((x) => x.gens.length),
+  );
+  ok(
+    "qui n'a que sa ville est dans « Adresse à préciser »",
+    portes.filter((x) => x.type === "Adresse à préciser").flatMap((x) => x.gens).length ===
+      ESSAI.personnages.filter((x) => x.typeDeLogement === "").length,
+    portes.filter((x) => x.n === ""),
+  );
+  ok(
+    "le premier numéro libre n'est pris par personne",
+    vu.quartiers.every((q) =>
+      q.rues.filter((x) => x.libre !== "").every((x) =>
+        !x.portes.some(([n]) => n === /\d+/.exec(x.libre)[0])
+      )
+    ),
+    vu.quartiers.map((q) => q.rues.map((x) => [x.type, x.libre])),
+  );
+  ok(
+    "un type qui manque se demande dans le sujet des demandes",
+    vu.demande === "/t995-demandes",
+    vu.demande,
+  );
+  vu = await presser("Caravanes");
+  ok(
+    "le filtre des logements ne garde que son type",
+    vu.quartiers.length > 0 &&
+      vu.quartiers.every((q) => q.rues.every((x) => x.type === "Caravanes")),
+    vu.quartiers,
+  );
+
+  // ── les multicomptes ─────────────────────────────────────────────
+  vu = await aller("multicomptes");
   const siens = new Map();
   for (const x of ESSAI.personnages) {
     if (x.pseudoDeLaJoueuse === "") continue;
     siens.set(x.pseudoDeLaJoueuse, [...(siens.get(x.pseudoDeLaJoueuse) ?? []), x.nom]);
   }
-  const attenduJoueuses = [...siens.entries()].filter(([, l]) => l.length > 1);
+  const plusieurs = [...siens.values()].filter((l) => l.length > 1).flat();
   ok(
-    "le bottin des multi-comptes ne garde que les joueuses à plusieurs personnages",
-    b.joueuses.length === attenduJoueuses.length &&
-      b.joueuses.every((g) => (siens.get(g.nom) ?? []).length > 1),
-    { vu: b.joueuses.length, attendu: attenduJoueuses.length },
+    "les multicomptes ne gardent que les pseudos déclarés, à deux personnages ou plus",
+    JSON.stringify(vu.rangs.map((x) => x.quoi).sort()) === JSON.stringify(plusieurs.sort()),
+    { vus: vu.rangs.length, attendus: plusieurs.length },
   );
+
+  // ── l'adresse ────────────────────────────────────────────────────
+  await b.goBack();
+  await b.waitForTimeout(80);
+  vu = await lireB();
   ok(
-    "et personne sans pseudo déclaré n'y figure",
-    (() => {
-      const muets = new Set(
-        ESSAI.personnages.filter((x) => x.pseudoDeLaJoueuse === "").map((x) => x.nom),
+    "« Précédent » revient au bottin d'avant, et une seule page est ouverte",
+    vu.ouvertes.join() === "habitations" &&
+      vu.menu.filter((m) => m.ouvert).map((m) => m.vers).join() === "#habitations",
+    vu.ouvertes,
+  );
+
+  // ── ce qui se lit, à toutes les largeurs, dans les deux thèmes ───
+  const lisible = () => {
+    const lum = (c) => {
+      const [r, v, bl] = c.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const f = (x) => {
+        const n = x / 255;
+        return n <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(r) + 0.7152 * f(v) + 0.0722 * f(bl);
+    };
+    const fond = (e) => {
+      for (let x = e; x !== null; x = x.parentElement) {
+        //  LA BANDE DU MENU EST PEINTE PAR `.wm-annexe`, en image de
+        //  fond : `backgroundColor` ne la voit pas.
+        if (x.matches(".wm-bottins")) {
+          return getComputedStyle(x).getPropertyValue("--wm-fond-nuit");
+        }
+        const c = getComputedStyle(x).backgroundColor;
+        const a = /rgba\([^)]*,\s*([\d.]+)\)/.exec(c);
+        if (a === null || Number(a[1]) === 1) return c;
+      }
+      return getComputedStyle(document.documentElement).getPropertyValue("--wm-fond-douce");
+    };
+    const faibles = [];
+    for (const e of document.querySelectorAll(".wm-bottins *, .wm-bottin-page *")) {
+      const texte = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim() !== "");
+      if (!texte || e.getBoundingClientRect().height === 0) continue;
+      if (e.closest(".wm-bottin-page--personnages") !== null) continue;
+      let f = fond(e);
+      if (f.trim().startsWith("#")) {
+        const h = f.trim().slice(1);
+        f = `rgb(${[0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",")})`;
+      }
+      const s = getComputedStyle(e);
+      const [x, y] = [lum(s.color), lum(f)].sort((m, n) => n - m);
+      const c = (x + 0.05) / (y + 0.05);
+      if (c < 4.5) faibles.push(`${e.className} ${c.toFixed(2)} ${s.color} sur ${f}`);
+    }
+    return {
+      faibles: [...new Set(faibles)],
+      debordent: [...document.querySelectorAll("#modernbb *")].filter((e) => {
+        const b = e.getBoundingClientRect();
+        return b.width > 0 && b.right > document.documentElement.clientWidth + 1;
+      }).map((e) => e.className).slice(0, 4),
+      //  `08-annexes.css` JUSTIFIE TOUT PARAGRAPHE D'ANNEXE, et une
+      //  liste justifiée est trouée — relevé le 4 décembre.
+      justifies: [...document.querySelectorAll(".wm-bottin-page :is(p, h2, h3)")]
+        .filter((e) => e.closest(".wm-bottin-page--personnages") === null)
+        .filter((e) => getComputedStyle(e).textAlign === "justify")
+        .map((e) => e.className),
+      coupes: [...document.querySelectorAll(".wm-bottin-page span, .wm-bottin-page h3")]
+        .filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)
+        .map((e) => e.textContent.trim()).slice(0, 4),
+    };
+  };
+  const CLES = [
+    "tout-chercher",
+    "faceclaims",
+    "noms",
+    "metiers",
+    "habitations",
+    "multicomptes",
+  ];
+  for (const largeur of [1440, 1000, 390, 320]) {
+    await b.setViewportSize({ width: largeur, height: 1000 });
+    const defauts = [];
+    for (const theme of ["clair", "sombre"]) {
+      await b.evaluate(
+        (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+        theme,
       );
-      return b.joueuses.flatMap((g) => g.siens).every((n) => !muets.has(n));
-    })(),
-    b.joueuses.flatMap((g) => g.siens).length,
-  );
-
-  //  LE PLAFOND DE HAUTEUR. « Comme si les bottins allaient contenir
-  //  30 à 50 noms » : la colonne est collante, et sans plafond sa fin
-  //  reste sous le bord de la fenêtre sans moyen d'y arriver.
+      for (const c of CLES) {
+        await aller(c);
+        const l = await b.evaluate(lisible);
+        for (const [quoi, liste] of Object.entries(l)) {
+          if (liste.length > 0) defauts.push({ theme, page: c, quoi, liste });
+        }
+        if (Deno.args.includes("--photo") && (largeur === 1440 || largeur === 390)) {
+          await b.screenshot({
+            path: `${R}bottin-${c}-${largeur}-${theme}.png`,
+            fullPage: true,
+          });
+        }
+      }
+    }
+    ok(
+      `à ${largeur} px, tout se lit et rien ne déborde, clair et sombre`,
+      defauts.length === 0,
+      defauts,
+    );
+  }
+  await b.close();
+}
+{
+  //  LES VISAGES RETENUS SONT UN BONUS : la base d'avant la 0139 ne
+  //  connaît pas la fonction, et la page doit tenir.
+  const q = await ouvrir(nav, { retenus: null, page: "faceclaims" });
+  const vu = await q.evaluate(regarderLesBottins);
   ok(
-    "quarante noms dans la colonne : elle défile, elle ne dépasse pas la fenêtre",
-    b.colonne !== null && b.colonne.deborde &&
-      b.colonne.hauteur <= b.colonne.fenetre,
-    b.colonne,
+    "sans `visages_retenus`, le bottin montre les joués et les réservés",
+    vu.rangs.length > 0 && !vu.rangs.some((x) => x.pastille === "En cours"),
+    vu.rangs.length,
   );
-
-  //  ET LES ONGLETS CHANGENT VRAIMENT DE LISTE.
-  await p.click(".wm-bottins .wm-onglet:nth-child(4)");
-  await p.waitForTimeout(120);
-  const apres = await p.evaluate(regarderLesBottins);
+  await q.close();
+}
+{
+  //  PERSONNE N'EST VALIDÉ, mais une présentation est postée.
+  const q = await ouvrir(nav, { base: [], page: "faceclaims" });
+  const vu = await q.evaluate(regarderLesBottins);
   ok(
-    "au clic sur « Métiers », c'est la liste des métiers qui s'ouvre",
-    apres.sections.filter((x) => x.vu).map((x) => x.cle).join() === "metiers" &&
-      apres.villes.length === LIEUX_JSON.length,
-    apres.sections,
+    "UN FORUM SANS PERSONNAGE VALIDÉ MONTRE DÉJÀ LES VISAGES RETENUS",
+    vu.rangs.some((x) => x.quoi === "Barry Keoghan"),
+    vu,
   );
-  await p.click(".wm-bottins .wm-onglet:nth-child(5)");
-  await p.waitForTimeout(120);
-  const encore = await p.evaluate(regarderLesBottins);
-  ok(
-    "et au clic sur « Multi-comptes », c'est celle-là",
-    encore.sections.filter((x) => x.vu).map((x) => x.cle).join() === "multicomptes" &&
-      encore.joueuses.length === attenduJoueuses.length,
-    encore.sections,
-  );
-  await p.click(".wm-bottins .wm-onglet:nth-child(1)");
-  await p.waitForTimeout(120);
+  await q.close();
 }
 
-// ════════════════════════════════════════════════════════════════════
-//  3 ter · LA PAGE SE MET À JOUR SANS ÊTRE RECOLLÉE
-// ════════════════════════════════════════════════════════════════════
-//
-//  « On pourrait avoir plusieurs personnes à valider par semaine. »
-//
-//  ── CE BLOC A CHANGÉ DE SOURCE LE 1er DÉCEMBRE ───────────────────
-//
-//  Il éprouvait la mise à jour depuis `repertoire-contenu.json`, servi
-//  par Pages. Elle marchait — mais ce fichier ne change qu'avec un
-//  `python3 outils/repertoire.py` et un push, donc la boucle était
-//  « un commit par validation ». C'est exactement la question du jour :
-//  « pourquoi quand j'ajoute un personnage dans la DB, le répertoire ne
-//  s'actualise pas ? »
-//
-//  Les cartes viennent maintenant de `repertoire()` (0083). Ce qui
-//  s'éprouve ici est donc la MÊME promesse depuis la base : un
-//  personnage validé apparaît sans que personne recolle rien. Et les
-//  trois cas qui comptent restent les trois mêmes — la réponse arrive,
-//  le réseau se tait, la réponse est abîmée —, parce que les deux
-//  derniers sont ceux qui transforment une commodité en page blanche.
-//
-//  LES BOTTINS, EUX, VIENNENT TOUJOURS DU FICHIER : ils listent aussi
-//  les faceclaims des personnages du jeu et les réservations, qui ne
-//  sont pas dans `joueur`. Leur mise à jour est éprouvée plus bas.
 console.log("\n── la mise à jour sans recollage ──");
 {
   //  UN PERSONNAGE DE PLUS, comme la base le rendrait le lendemain
@@ -1497,13 +1676,12 @@ console.log("\n── la mise à jour sans recollage ──");
       0,
   );
   ok(
-    "la coquille remplacée se remplit quand même, et n'a qu'une barre",
-    b2.listes.prenoms.length === TOUS.length &&
-      b2.onglets.length === 5 &&
+    "la coquille remplacée se remplit quand même, et n'a qu'un menu",
+    b2.menu.length === 8 &&
       await q.evaluate(() =>
-          document.querySelectorAll(".wm-bottins .wm-sous-onglets__barre").length
+          document.querySelectorAll(".wm-bottins .wm-bottins__menu").length
         ) === 1,
-    { prenoms: b2.listes.prenoms.length, onglets: b2.onglets.map((o) => o.mot) },
+    { menu: b2.menu.map((o) => o.mot) },
   );
   //  ── ET RIEN N'A ÉTÉ REMPLACÉ DU TOUT ───────────────────────────
   //
@@ -1537,10 +1715,10 @@ console.log("\n── la mise à jour sans recollage ──");
     "un cadre changé remplace la colonne, et elle se remplit quand même",
     JSON.stringify(await r.evaluate(() => globalThis.__remplaces)) ===
         JSON.stringify(["bottins"]) &&
-      b3.listes.prenoms.length === TOUS.length && b3.onglets.length === 5,
+      b3.menu.length === 8,
     {
       remplaces: await r.evaluate(() => globalThis.__remplaces),
-      prenoms: b3.listes.prenoms.length,
+      menu: b3.menu.length,
     },
   );
   await r.close();
@@ -1552,8 +1730,8 @@ console.log("\n── la mise à jour sans recollage ──");
   const b = await q.evaluate(regarderLesBottins);
   ok(
     "et des bottins abîmés laissent la colonne tranquille",
-    b.sections.length === 5,
-    { sections: b.sections.length },
+    b.menu.length === 8,
+    { menu: b.menu.length },
   );
   await q.close();
 }
@@ -1834,125 +2012,6 @@ console.log("\n── la page sans personne ──");
   );
 }
 
-// ── le bottin des métiers se lit sur une colonne étroite ───────────
-//
-//  « Pour le bottin, la lisibilité des infos qui passent à la ligne
-//  suivante. » — 4 décembre. Deux défauts, et le premier ne venait
-//  pas du bottin : `08-annexes.css` justifie tout `<p>` d'une annexe,
-//  et dans 252 px un nom de deux lignes devient « Le⎵⎵⎵Garage⎵⎵⎵des /
-//  Dunes ». Le second est à lui : le genre du lieu était tronqué à la
-//  place disponible — « GARAGE MÉCA… ».
-{
-  await p.evaluate(() => {
-    const b = Array.from(document.querySelectorAll(".wm-bottins .wm-onglet"))
-      .find((x) => /m[ée]tier/i.test(x.textContent ?? ""));
-    b?.click();
-  });
-  await p.waitForTimeout(150);
-  const lisible = await p.evaluate(() => {
-    const noms = Array.from(document.querySelectorAll(".wm-bottin__lieu-nom"));
-    const genres = Array.from(document.querySelectorAll(".wm-bottin__genre"));
-    return {
-      noms: noms.length,
-      justifies: noms.filter((n) => getComputedStyle(n).textAlign === "justify")
-        .map((n) => n.firstChild?.textContent?.trim()),
-      //  UN GENRE COUPÉ se reconnaît à sa boîte plus étroite que son
-      //  contenu — c'est ce que fait `text-overflow: ellipsis`, et
-      //  aucune propriété ne dit « j'ai tronqué ».
-      coupes: genres.filter((g) => g.scrollWidth > g.clientWidth + 1)
-        .map((g) => g.textContent?.trim()),
-    };
-  });
-  ok(
-    "aucun nom de lieu n'est justifié dans la colonne étroite",
-    lisible.noms > 20 && lisible.justifies.length === 0,
-    lisible,
-  );
-  ok(
-    "et aucun genre de lieu n'est tronqué",
-    lisible.coupes.length === 0,
-    lisible.coupes,
-  );
-}
-
-// ── LES ONGLETS DES BOTTINS NE DEVIENNENT PAS CRÈME SUR CRÈME ─────
-//
-//  « Je trouve que les bottins ne sont pas assez visible, c'est pas
-//  clair. » — 4 décembre. En photographiant la colonne ce jour-là,
-//  l'onglet survolé est sorti EN CRÈME AVEC DU TEXTE CRÈME : mesuré
-//  `rgb(255, 251, 247)` sur `rgb(243, 225, 210)`, contraste **1,24**.
-//
-//  LE PIÈGE EST ENCORE CELUI DE LA SPÉCIFICITÉ, pour la sixième fois.
-//  `13-composants.css` écrit
-//  `#modernbb button.wm-onglet:not(.wm-onglet--actif):hover` — un id,
-//  trois classes et UN TYPE — et la règle des bottins n'avait qu'un
-//  id et trois classes.
-//
-//  CE QU'ON MESURE, ET CE QU'ON NE PEUT PAS MESURER. La colonne est
-//  sombre par un DÉGRADÉ posé sur `.wm-annexe` : aucun ancêtre n'a de
-//  `background-color` sombre, donc remonter les fonds ne donne rien de
-//  juste. On ne mesure donc QUE les onglets qui peignent leur propre
-//  fond opaque — ce sont les seuls qui peuvent se retourner contre
-//  leur texte, et c'est exactement le cas qui s'est produit. Le reste
-//  est déjà tenu par la passe de contraste.
-{
-  const lire = async () =>
-    await p.evaluate(() => {
-      const lum = (c) => {
-        const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
-        const f = (x) => {
-          const s = x / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * f(r) + 0.7152 * f(v) + 0.0722 * f(b);
-      };
-      return Array.from(document.querySelectorAll(".wm-bottins .wm-onglet"))
-        .map((o) => {
-          const s = getComputedStyle(o);
-          const fond = s.backgroundColor;
-          //  TRANSPARENT OU PRESQUE : l'onglet laisse voir la colonne,
-          //  et ce n'est pas lui qui décide du contraste.
-          const alpha = /rgba?\([^)]*,\s*([\d.]+)\)/.exec(fond);
-          const opaque = alpha === null || Number(alpha[1]) > 0.9;
-          if (!opaque) return null;
-          const [x, y] = [lum(s.color), lum(fond)].sort((m, n) => n - m);
-          return {
-            mot: o.textContent.trim(),
-            fond,
-            texte: s.color,
-            c: +((x + 0.05) / (y + 0.05)).toFixed(2),
-          };
-        })
-        .filter((x) => x !== null);
-    });
-
-  const repos = await lire();
-  ok(
-    "au repos, aucun onglet opaque n'est crème sur crème",
-    repos.every((o) => o.c >= 4.5),
-    repos.filter((o) => o.c < 4.5)
-      .map((o) => `${o.mot} ${o.c} (${o.texte} sur ${o.fond})`).join(" · "),
-  );
-
-  //  AU SURVOL, et c'est l'état où le défaut s'est produit. On survole
-  //  chaque onglet par sa POSITION dans la barre : « Noms » est
-  //  contenu dans « Prénoms », donc chercher par le texte en attrape
-  //  deux.
-  const combien = await p.locator(".wm-bottins .wm-onglet").count();
-  const survol = [];
-  for (let i = 0; i < combien; i++) {
-    await p.locator(".wm-bottins .wm-onglet").nth(i).hover();
-    await p.waitForTimeout(50);
-    survol.push(...(await lire()).filter((o) => o.c < 4.5));
-  }
-  ok(
-    "et au survol non plus",
-    survol.length === 0,
-    survol.map((o) => `${o.mot} ${o.c} (${o.texte} sur ${o.fond})`).join(" · "),
-  );
-}
-
-// ── photo ───────────────────────────────────────────────────────────
 if (Deno.args.includes("--photo")) {
   for (const theme of ["clair", "sombre"]) {
     await p.evaluate(
@@ -1964,27 +2023,6 @@ if (Deno.args.includes("--photo")) {
     await p.screenshot({ path: `${R}repertoire-${theme}.png`, fullPage: false });
   }
   console.log("photos : repertoire-<thème>.png");
-  //  ── LE BOTTIN DES MÉTIERS, DE PRÈS ──────────────────────────────
-  //
-  //  « Pour le bottin, la lisibilité des infos qui passent à la ligne
-  //  suivante » — 4 décembre. On ouvre l'onglet et on photographie la
-  //  colonne seule : sur la capture entière, les bottins font 252 px
-  //  de large sur 1 400, et on ne voit rien de ce qui s'y coupe.
-  await p.evaluate(() => {
-    const b = Array.from(document.querySelectorAll(".wm-bottins .wm-onglet"))
-      .find((x) => /m[ée]tier/i.test(x.textContent ?? ""));
-    b?.click();
-  });
-  await p.waitForTimeout(150);
-  for (const theme of ["clair", "sombre"]) {
-    await p.evaluate((t) => document.body.classList.toggle("wm-sombre", t === "sombre"), theme);
-    await p.waitForTimeout(100);
-    const col = await p.$(".wm-bottins");
-    if (col !== null) {
-      await col.screenshot({ path: `${R}apercu-bottin-metiers-${theme}.png` });
-      console.log(`photo : apercu-bottin-metiers-${theme}.png`);
-    }
-  }
 }
 
 await p.close();

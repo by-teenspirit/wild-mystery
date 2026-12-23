@@ -11,7 +11,12 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assertEquals, assertRejects } from "@std/assert";
-import { MenageSupabase, PaliersSupabase, PseudosSupabase } from "./services.ts";
+import {
+  MenageSupabase,
+  PaliersSupabase,
+  PseudosSupabase,
+  VisagesSupabase,
+} from "./services.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 
 function rendant(valeur: unknown): AppelSql {
@@ -187,4 +192,30 @@ Deno.test("LES PSEUDOS : PLUS DE RENOMMÉS QUE D'ENVOYÉS EST IMPOSSIBLE", async
     AppelEchoue,
     "impossible",
   );
+});
+
+// ── les visages ─────────────────────────────────────────────────────
+
+const LUES = { enCours: [], validees: [1015], illisibles: [] };
+
+Deno.test("les visages : les trois listes partent sous « p »", async () => {
+  const appels: unknown[] = [];
+  const lu = await new VisagesSupabase((nom, args) => {
+    appels.push([nom, args]);
+    return Promise.resolve({ retenus: ["Finn Cole"], liberes: [], refuses: [] });
+  }).suivre(LUES);
+  assertEquals(appels, [["suivre_les_presentations", { p: LUES }]]);
+  assertEquals(lu, { retenus: ["Finn Cole"], liberes: [], refuses: [] });
+});
+
+Deno.test("LES VISAGES : UNE LISTE MANQUANTE EST UNE ERREUR, pas « rien de libéré »", async () => {
+  for (
+    const mauvais of [null, "oui", { retenus: [], refuses: [] }, {
+      retenus: [3],
+      liberes: [],
+      refuses: [],
+    }]
+  ) {
+    await assertRejects(() => new VisagesSupabase(rendant(mauvais)).suivre(LUES), AppelEchoue);
+  }
 });

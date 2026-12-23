@@ -39,10 +39,10 @@
 //  raison de les toucher.
 export { sujetsParCompte as presentationsParCompte } from "./sujets-par-compte.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
-import { poserLesSousOnglets } from "./module-annexes.ts";
+import { poserLesBottins } from "./module-bottins.ts";
+import type { Savoir } from "../../navigateur/bottins.ts";
 
 import {
-  bottinsDepuis,
   type Choix,
   type Colonne,
   compte,
@@ -50,13 +50,10 @@ import {
   faitsDuPersonnage,
   type Fiche,
   ficheDuPersonnage,
-  type LigneDeBottin,
   menusAProposer,
   type PersonnageDuRepertoire,
-  personnagesDepuis,
   profilDe,
   retenue,
-  type VilleConnue,
 } from "../../navigateur/repertoire.ts";
 
 const CACHEE = "wm-repertoire__carte--filtree";
@@ -495,191 +492,39 @@ export function carteDuPersonnage(
  *
  *  RIEN À FAIRE HORS DE LA PAGE : pas de `[data-wm-repertoire]`, pas
  *  d'appel. Ce module tourne sur tout le forum. */
-/*  ── LA COLONNE DES BOTTINS, REMPLIE PAR LE MÊME APPEL ─────────────
- *
- *  « les bottins [...] doivent se baser sur le répertoire des
- *  personnages correctement. Pas autre chose. » — 3 décembre.
- *
- *  Les quatre listes se déduisent de `liste`, la même que les cartes,
- *  par `bottinsDepuis`. Aucune requête de plus : c'est la même réponse
- *  de `repertoire()`, lue deux fois.
- *
- *  LA BARRE D'ONGLETS EST REPOSÉE APRÈS, et pas avant : le module des
- *  annexes la construit depuis les titres des sections, qui n'existent
- *  qu'une fois celles-ci écrites. `poserLesSousOnglets` sait qu'on la
- *  rappelle — il garde les groupes déjà posés. */
-const NOMS_DES_BOTTINS: readonly (readonly ["prenoms" | "noms" | "faceclaims", string])[] = [
-  //  L'ORDRE SUIT CELUI DES QUESTIONS qu'on se pose en créant un
-  //  personnage : son prénom, son nom, son avatar, puis sa place, puis
-  //  qui joue quoi.
-  ["prenoms", "Prénoms"],
-  ["noms", "Noms"],
-  ["faceclaims", "Avatars"],
-];
-
-function listeDeBottin(doc: Document, lignes: readonly LigneDeBottin[]): HTMLElement {
-  const ul = elt(doc, "ul", "wm-bottin");
-  for (const l of lignes) {
-    const li = elt(doc, "li", "wm-bottin__ligne");
-    li.append(elt(doc, "span", "wm-bottin__quoi", l.quoi));
-    //  PAS DE SECONDE COLONNE VIDE. Le bottin des multi-comptes n'a
-    //  qu'une valeur par ligne — le nom du personnage —, et un `span`
-    //  vide y laisserait une colonne de rien en face de chaque nom.
-    if (l.qui !== "") li.append(elt(doc, "span", "wm-bottin__qui", l.qui));
-    ul.append(li);
-  }
-  return ul;
-}
-
-function sectionDeBottin(doc: Document, cle: string, mot: string): HTMLElement {
-  const s = doc.createElement("section");
-  s.dataset.wmSousOnglet = cle;
-  s.append(elt(doc, "h2", "", mot));
-  return s;
-}
-
-export function poserLesBottins(
-  doc: Document,
-  liste: readonly PersonnageDuRepertoire[],
-  villes: readonly VilleConnue[] = [],
-): number {
-  const colonne = doc.querySelector<HTMLElement>(".wm-bottins [data-wm-sous-onglets]");
-  if (colonne === null) return 0;
-  const b = bottinsDepuis(liste, villes);
-
-  const sections: HTMLElement[] = [];
-  for (const [cle, mot] of NOMS_DES_BOTTINS) {
-    const lignes = b[cle];
-    //  UNE LISTE VIDE N'A PAS D'ONGLET : un onglet qui ouvre sur rien
-    //  se lit comme une panne, pas comme « personne n'en a encore ».
-    if (lignes.length === 0) continue;
-    const s = sectionDeBottin(doc, cle, mot);
-    //  LE COMPTE N'EST PAS DANS LE TITRE : le module prend le texte du
-    //  titre comme libellé de bouton, et « Prénoms · 37 » sur cinq
-    //  boutons dans 252 px ne tient pas.
-    s.append(
-      elt(doc, "p", "wm-bottin__compte", `${lignes.length} pris`),
-      listeDeBottin(doc, lignes),
-    );
-    sections.push(s);
-  }
-
-  //  ── LES MÉTIERS : VILLE, PUIS LIEU, PUIS QUI ────────────────────
-  //
-  //  Un lieu où personne ne travaille RESTE AFFICHÉ, avec son genre et
-  //  une mention à la place de la liste : c'est la place libre qu'on
-  //  vient chercher. Le compte du haut dit les deux nombres, parce que
-  //  « 3 tenus » seul ne dit pas s'il en reste quarante-cinq.
-  if (b.villes.length > 0) {
-    const s = sectionDeBottin(doc, "metiers", "Métiers");
-    const tousLesLieux = b.villes.flatMap((v) => v.lieux);
-    const tenus = tousLesLieux.filter((l) => l.lignes.length > 0).length;
-    s.append(
-      elt(
-        doc,
-        "p",
-        "wm-bottin__compte",
-        `${tenus} lieu${tenus > 1 ? "x" : ""} tenu${tenus > 1 ? "s" : ""} sur ` +
-          `${tousLesLieux.length}, ${b.villes.length} ville${b.villes.length > 1 ? "s" : ""}`,
-      ),
-    );
-    for (const v of b.villes) {
-      const bloc = elt(doc, "div", "wm-bottin__ville");
-      bloc.append(elt(doc, "p", "wm-bottin__ou", v.nom));
-      for (const l of v.lieux) {
-        const cadre = elt(doc, "div", "wm-bottin__lieu");
-        const titre = elt(doc, "p", "wm-bottin__lieu-nom", l.nom);
-        if (l.genre !== "") {
-          titre.append(elt(doc, "span", "wm-bottin__genre", l.genre));
-        }
-        cadre.append(titre);
-        if (l.lignes.length === 0) {
-          //  « PERSONNE » EST UNE RÉPONSE, et la plus utile des deux.
-          cadre.append(elt(doc, "p", "wm-bottin__libre", "Personne"));
-        } else {
-          cadre.append(listeDeBottin(doc, l.lignes));
-        }
-        bloc.append(cadre);
-      }
-      s.append(bloc);
-    }
-    sections.push(s);
-  }
-
-  //  ── ET QUI EST AUSSI QUI ────────────────────────────────────────
-  if (b.multicomptes.length > 0) {
-    const s = sectionDeBottin(doc, "multicomptes", "Multi-comptes");
-    s.append(
-      elt(
-        doc,
-        "p",
-        "wm-bottin__compte",
-        `${b.multicomptes.length} joueuse${b.multicomptes.length > 1 ? "s" : ""}`,
-      ),
-    );
-    for (const g of b.multicomptes) {
-      const bloc = elt(doc, "div", "wm-bottin__lieu");
-      bloc.append(
-        elt(doc, "p", "wm-bottin__ou", g.joueuse),
-        listeDeBottin(doc, g.personnages.map((n) => ({ quoi: n, qui: "" }))),
-      );
-      s.append(bloc);
-    }
-    sections.push(s);
-  }
-
-  colonne.replaceChildren(...sections);
-  //  LE MOT « LES BOTTINS SE CHARGENT… » S'EN VA, et c'est ici qu'on
-  //  le retire : une règle CSS qui le cacherait dépendrait de
-  //  `:empty`, lequel compte le moindre saut de ligne du gabarit.
-  if (sections.length > 0) {
-    for (const mot of Array.from(doc.querySelectorAll(".wm-bottins .wm-bottin__etat"))) {
-      mot.remove();
-    }
-  }
-  //  LA BARRE D'ONGLETS DE LA FOIS D'AVANT NE VAUT PLUS RIEN : elle
-  //  pointait sur des sections qu'on vient de remplacer. On retire la
-  //  marque pour que le module la refasse.
-  colonne.classList.remove("wm-sous-onglets--posee");
-  for (const vieille of Array.from(colonne.querySelectorAll(".wm-sous-onglets__barre"))) {
-    vieille.remove();
-  }
-  poserLesSousOnglets(doc);
-  return sections.length;
-}
-
 export async function poserLesPersonnages(
-  { doc = document, lire, sujets, groupes, villes }: {
+  { doc = document, lire, sujets, groupes }: {
     doc?: Document;
-    /** `repertoire()`, tel que Supabase le rend. */
-    lire: () => Promise<unknown>;
+    /** Les personnages et tout ce que les bottins savent : UNE lecture,
+     *  pour que la grille et les bottins ne puissent pas se contredire. */
+    lire: () => Promise<Savoir>;
     /** Une section du forum, en page lue, ou `null`. Appelée pour les
      *  présentations validées et pour les pré-liens. */
     sujets: (chemin: string) => Promise<Document | null>;
     /** Les six groupes, clé → nom. Vide : pas de pastille, et la
      *  colonne « Groupe » reste hors des menus. */
     groupes?: ReadonlyMap<string, string>;
-    /** Les villes et leurs lieux, lus dans `data/lieux.json`. Vides :
-     *  le bottin des métiers ne paraît pas, et les quatre autres
-     *  tiennent. */
-    villes?: readonly VilleConnue[];
   },
 ): Promise<number> {
   if (doc.querySelector("[data-wm-repertoire]") === null) return 0;
 
   direLEtat(doc, "charge");
 
-  let liste: PersonnageDuRepertoire[];
+  let savoir: Savoir;
   try {
-    liste = personnagesDepuis(await lire());
+    savoir = await lire();
   } catch {
     direLEtat(doc, "panne");
     return 0;
   }
+  const liste = savoir.personnages;
   if (liste.length === 0) {
     //  VIDE N'EST PAS UNE PANNE, et les deux ne se disent pas pareil :
     //  l'un invite à recharger, l'autre dit qu'il n'y a personne.
     direLEtat(doc, "vide");
+    //  LES BOTTINS SE POSENT QUAND MÊME : personne n'est validé, mais
+    //  des visages peuvent déjà être retenus.
+    poserLesBottins(doc, savoir, groupes);
     return 0;
   }
 
@@ -716,7 +561,7 @@ export async function poserLesPersonnages(
     );
     posees += liste.length;
   }
-  poserLesBottins(doc, liste, villes ?? []);
   poserLeRepertoire(doc);
+  poserLesBottins(doc, savoir, groupes);
   return posees;
 }

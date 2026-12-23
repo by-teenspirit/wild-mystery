@@ -429,6 +429,32 @@
   font-size: var(--wm-taille-normal, 13.5px);
 }
 
+/*  CE QUE DISENT LES BOTTINS, sous le faceclaim et sous l'adresse. Le
+    mot porte le sens, la couleur ne fait que l'appuyer. */
+#modernbb .wmf-form__verdict,
+#modernbb .wmf-form__demande {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  hyphens: none;
+  line-height: var(--wm-interligne-courant, 1.5);
+  text-align: left;
+}
+
+#modernbb .wmf-form__verdict:empty {
+  display: none;
+}
+
+#modernbb .wmf-form__verdict[data-wm-pris="oui"] {
+  color: var(--wm-danger-interdite, #a64430);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wmf-form__demande a {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 /*  LE SÉLECTEUR DE COULEUR EST NATIF : il ouvre la palette du
     système, donc toutes les couleurs, et il se manie au clavier. On
     lui donne la taille d'un bouton, pas celle que les navigateurs

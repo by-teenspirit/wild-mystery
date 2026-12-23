@@ -50,7 +50,8 @@ import { StockageLocal } from "../src/adaptateurs/navigateur/stockage.ts";
 import { adresseDuScript, racineDesDonnees } from "../src/adaptateurs/navigateur/catalogue.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
 import { configDepuis } from "../src/adaptateurs/navigateur/registre.ts";
-import { groupesDepuis, villesDepuis } from "../src/navigateur/repertoire.ts";
+import { groupesDepuis } from "../src/navigateur/repertoire.ts";
+import { fichiersDe, lireLeBottin } from "../src/adaptateurs/navigateur/bottin-du-forum.ts";
 
 const RACINE = racineDesDonnees(adresseDuScript(document));
 
@@ -167,6 +168,7 @@ async function poserLeRepertoireAJour(): Promise<void> {
     direLEtat(document, "panne");
     return;
   }
+  const racine = RACINE;
 
   //  ── LE FICHIER SERVI NE PORTE PLUS QUE DES COQUILLES ──────────────
   //
@@ -214,23 +216,17 @@ async function poserLeRepertoireAJour(): Promise<void> {
       .catch(() => null),
   );
 
-  //  LES VILLES ET LEURS LIEUX, pour le bottin des métiers. Ils ne
-  //  sont pas dans `joueur` : ce sont les quarante-huit lieux des six
-  //  sujets « Liste des commerces et lieux », relevés dans
-  //  `data/lieux.json`. Sans eux, ce bottin-là ne paraît pas et les
-  //  quatre autres tiennent — une panne de fichier n'emporte pas la
-  //  colonne.
-  const villes = villesDepuis(
-    await fetch(`${RACINE}lieux.json`, { credentials: "omit" })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null),
-  );
-
   await poserLesPersonnages({
     doc: document,
     groupes,
-    villes,
-    lire: () => appeler(acces, "repertoire", {}),
+    //  LES PERSONNAGES, LES VISAGES RETENUS ET LES FICHIERS des bottins :
+    //  `bottin-du-forum.ts` les réunit, pour cette page et pour la fiche
+    //  de présentation.
+    lire: () =>
+      lireLeBottin({
+        fichier: fichiersDe(racine),
+        base: (fonction) => appeler(acces, fonction, {}),
+      }),
     //  LES SECTIONS DU FORUM, lues pour apparier les deux boutons du
     //  pied de chaque carte — sa présentation et sa fiche de liens.
     //  `same-origin` parce que ce sont des pages du forum : sans les

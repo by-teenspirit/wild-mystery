@@ -298,6 +298,8 @@ const neufs = [
   "metier",
   "statut",
   "lieuDeVie",
+  "typeDeLogement",
+  "numeroDeLogement",
   "naissance",
   "niveau",
 ];
@@ -323,9 +325,13 @@ dire(
 //  Trouvé en ajoutant `niveau` : la réponse passait au vert sans que
 //  rien n'explique les deux clés nouvelles. Un contrôle qui ne peut
 //  plus échouer est pire qu'un contrôle absent, parce qu'il rassure.
+//
+//  À PARTIR DE LA FONCTION, 23 décembre : la 0139 en définit d'autres
+//  avant elle, et le premier `jsonb_build_object` du fichier était le
+//  leur.
 const rendues = [
   ...new Set(
-    [...(derniereDefinition.match(/jsonb_build_object\(([\s\S]*?)\n  \);/) ?? [, ""])[1]
+    [...(derniereDefinition.slice(derniereDefinition.search(/function (?:public\.)?valider_le_personnage\(/)).match(/jsonb_build_object\(([\s\S]*?)\n  \);/) ?? [, ""])[1]
       .matchAll(/'([A-Za-z]+)',/g)].map((m) => m[1]),
   ),
 ];

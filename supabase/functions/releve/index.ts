@@ -51,6 +51,7 @@ import {
 } from "../../../src/adaptateurs/supabase/releve.ts";
 import { ForumactifEnLecture } from "../../../src/adaptateurs/forumactif/lecture.ts";
 import { AdministrateursForumactif } from "../../../src/adaptateurs/forumactif/membres.ts";
+import { PresentationsForumactif } from "../../../src/adaptateurs/forumactif/presentations.ts";
 import {
   ForumactifEnPublication,
   transportFetch,
@@ -85,6 +86,7 @@ import {
   PseudosSupabase,
   RpSupabase,
   StaffSupabase,
+  VisagesSupabase,
 } from "../../../src/adaptateurs/supabase/services.ts";
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
@@ -102,6 +104,7 @@ import { RangerLePokedex } from "../../../src/application/ranger-le-pokedex.ts";
 import { RendreLesFossiles } from "../../../src/application/rendre-les-fossiles.ts";
 import { RecevoirLesFossiles } from "../../../src/application/recevoir-les-fossiles.ts";
 import { DecernerLesMedailles } from "../../../src/application/decerner-les-medailles.ts";
+import { RetenirLesVisages } from "../../../src/application/retenir-les-visages.ts";
 import { SuivreLeStaff } from "../../../src/application/suivre-le-staff.ts";
 import { SynchroniserLePalier } from "../../../src/application/synchroniser-le-palier.ts";
 import { OublierLesAbandons } from "../../../src/application/oublier-les-abandons.ts";
@@ -121,7 +124,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-a";
+const VERSION = "2026-12-23-visages";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -146,7 +149,7 @@ const VERSION = "2026-12-23-a";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "79141d9203b242c6";
+const EMPREINTE = "96eee51aab3f629c";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -289,6 +292,10 @@ type Montage = {
    *  seule tâche du passage qui DONNE ET RETIRE des droits — d'où le
    *  refus d'appliquer une liste vide, des deux côtés. */
   readonly staff: SuivreLeStaff;
+  /** Tâche 12 : le faceclaim d'une présentation postée se retient sept
+   *  jours. Lue avec la session du Maître du Jeu : la section est
+   *  fermée aux visiteurs. */
+  readonly visages: RetenirLesVisages;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -679,6 +686,11 @@ function assembler(reglages: Reglages): Montage {
       new StaffSupabase(appeler),
       new JournalSupabase(appeler),
     ),
+    visages: new RetenirLesVisages(
+      new PresentationsForumactif((chemin) => forumEnEcriture.lireConnectee(chemin)),
+      new VisagesSupabase(appeler),
+      new JournalSupabase(appeler),
+    ),
     medailles: new DecernerLesMedailles(
       new MedaillesSupabase(appeler),
       new JournalSupabase(appeler),
@@ -762,6 +774,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     palier,
     medailles,
     staff,
+    visages,
     menage,
     rp,
     verrou,
@@ -1000,6 +1013,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  derrière une page du forum.
     const equipe = await staff.executer();
 
+    //  Tâche 12 : les visages. APRÈS LE JEU : une réservation qui attend
+    //  le passage suivant ne coûte rien, un combat si.
+    const reservations = await visages.executer();
+
     //  ── L'OUVERTURE DES CARNETS, AVEC LES TÂCHES QUI N'ÉCRIVENT PAS ──
     //
     //  Elle lit un sujet et dépose des liens en base. Elle ne dépend
@@ -1116,6 +1133,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       staff_sortis: equipe.sortis,
       staff_total: equipe.total,
       staff_en_echec: equipe.erreurs,
+      presentations_en_attente: reservations.presentations,
+      visages_retenus: reservations.retenus.length,
+      visages_liberes: reservations.liberes.length,
+      visages_en_echec: reservations.erreurs,
       //  `false` est la réponse ordinaire : le ménage ne tourne qu'une
       //  fois par semaine, donc 287 passages sur 288 le sautent.
       menage_tourne: nettoyage.tourne,

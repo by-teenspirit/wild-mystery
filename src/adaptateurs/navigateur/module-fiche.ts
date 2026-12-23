@@ -117,6 +117,13 @@ import {
   ressembleAUneFiche,
   type Starter,
 } from "../../navigateur/fiche.ts";
+import {
+  bottinDesVisages,
+  type Savoir,
+  type Verdict,
+  verdictDeLAdresse,
+  verdictDuVisage,
+} from "../../navigateur/bottins.ts";
 import type { Brouillon } from "./editeur.ts";
 
 /** Une espèce choisissable, telle que `data/starters.json` la rend. */
@@ -155,6 +162,10 @@ export type DependancesDeLaFiche = {
    *  lecture qui échoue ne doit pas empêcher le reste du formulaire :
    *  le bloc du starter se dit indisponible, les autres marchent. */
   readonly starters: () => Promise<CatalogueDesStarters>;
+  /** Ce que savent les bottins : les visages pris, les adresses, les
+   *  types de logement. Même règle que pour les espèces : sans réponse,
+   *  la ville et le logement se tapent, et la fiche s'écrit. */
+  readonly bottin?: () => Promise<Savoir>;
 };
 
 const ID = "wm-fiche";
@@ -710,6 +721,7 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
       //  première frappe effacée.
       if (lu(z) === "") z.replaceChildren();
       poser(clef, rang, lu(z));
+      juger();
       ecrire();
     });
   };
@@ -860,6 +872,117 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     //  fois la même règle, c'est une règle qu'on ne lit plus.
   };
 
+  // ── ce que disent les bottins ────────────────────────────────────
+  //
+  //  « Mettre en place la réservation automatique de son faceclaim » —
+  //  23 décembre. La fiche DIT si le visage est libre pendant qu'on
+  //  l'écrit ; elle ne refuse rien, c'est la relève qui le retient une
+  //  fois la fiche postée.
+  let savoir: Savoir | null = null;
+  let villeLibre = false;
+
+  const direSous = (ou: Element | null | undefined, id: string, v: Verdict | null): void => {
+    let p = doc.getElementById(id);
+    if (p === null) {
+      if (ou === null || ou === undefined) return;
+      p = el(doc, "p", "wmf-form__verdict");
+      p.id = id;
+      p.setAttribute("role", "status");
+      ou.after(p);
+    }
+    const mot = v?.mot ?? "";
+    //  ON N'ÉCRIT QUE SI ÇA CHANGE : c'est une région annoncée, et la
+    //  même phrase réécrite à chaque frappe se relirait à voix haute.
+    if (p.textContent !== mot) p.textContent = mot;
+    p.dataset.wmPris = v !== null && !v.libre ? "oui" : "non";
+  };
+
+  const juger = (): void => {
+    if (savoir === null) return;
+    const i = vue.identite;
+    direSous(
+      laFiche.querySelector(".wmf__fc"),
+      "wmf-verdict-visage",
+      verdictDuVisage(vue.joueur["j-avatar"] ?? "", vue.nom, bottinDesVisages(savoir)),
+    );
+    direSous(
+      laFiche.querySelector("wmf-h-numero"),
+      "wmf-verdict-adresse",
+      verdictDeLAdresse(
+        { ville: i["h-ville"] ?? "", type: i["h-type"] ?? "", numero: i["h-numero"] ?? "" },
+        vue.nom,
+        savoir.personnages,
+      ),
+    );
+  };
+
+  /*  LA VILLE ET LE LOGEMENT SE CHOISISSENT : tapés, « Port Amarée » et
+      « Port-Amarée » feraient deux villes dans le bottin. */
+  const menuDe = (
+    clef: string,
+    nomme: string,
+    noms: readonly string[],
+    ailleurs?: { readonly mot: string; readonly clic: () => void },
+  ): void => {
+    const zone = laFiche.querySelector<HTMLElement>(`wmf-${clef}`);
+    if (zone === null || noms.length === 0) return;
+    const deja = (vue.identite[clef] ?? "").trim();
+    const m = el<HTMLSelectElement>(doc, "select", "inputbox wmf-form__menu");
+    m.id = `wmf-${clef}`;
+    m.setAttribute("aria-label", nomme);
+    //  UNE VALEUR HORS LISTE RESTE CHOISIE : rouvrir une vieille fiche ne
+    //  doit pas déménager le personnage.
+    const tous = deja === "" || noms.includes(deja) ? noms : [deja, ...noms];
+    for (const [valeur, mot] of [["", "— à choisir —"], ...tous.map((n) => [n, n])]) {
+      const o = el<HTMLOptionElement>(doc, "option", "", mot);
+      o.value = valeur;
+      o.selected = valeur === deja;
+      m.appendChild(o);
+    }
+    if (ailleurs !== undefined) {
+      const o = el<HTMLOptionElement>(doc, "option", "", ailleurs.mot);
+      o.dataset.wmAilleurs = "oui";
+      m.appendChild(o);
+    }
+    m.addEventListener("change", () => {
+      if (m.selectedOptions[0]?.dataset.wmAilleurs === "oui") return ailleurs?.clic();
+      poser(clef, 0, m.value);
+      juger();
+      ecrire();
+    });
+    zone.replaceWith(m);
+  };
+
+  const equiperLeBottin = (): void => {
+    if (savoir === null) return;
+    if (!villeLibre) {
+      menuDe("h-ville", "La ville où il habite", savoir.villes.map((v) => v.nom), {
+        mot: "Ailleurs, je l'écris",
+        clic: () => {
+          villeLibre = true;
+          poser("h-ville", 0, "");
+          peindre();
+          ecrire();
+          laFiche.querySelector<HTMLElement>("wmf-h-ville")?.focus();
+        },
+      });
+    }
+    const { types, demandes } = savoir.logements;
+    menuDe("h-type", "Son type de logement", types.map((t) => t.nom));
+    const menu = laFiche.querySelector("#wmf-h-type");
+    if (menu !== null && demandes !== "") {
+      const p = el(doc, "p", "wmf-form__demande", "Ton logement n'est pas dans la liste ? ");
+      const a = el<HTMLAnchorElement>(doc, "a", "", "Demande un nouveau type");
+      a.href = demandes;
+      //  DANS UN AUTRE ONGLET : la fiche en cours n'est pas enregistrée.
+      a.target = "_blank";
+      a.rel = "noopener";
+      p.appendChild(a);
+      menu.after(p);
+    }
+    juger();
+  };
+
   const equiper = (): void => {
     for (const [clef, invite] of Object.entries(INVITES)) {
       laFiche
@@ -869,6 +992,7 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     equiperLHistoire();
     equiperLeStarter();
     equiperLOmbre();
+    equiperLeBottin();
   };
 
   //  ── LE REDESSIN NE SE FAIT QUE SUR UN CHANGEMENT DE STRUCTURE ───
@@ -988,6 +1112,17 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     raté.value = "";
     especeMenu.appendChild(raté);
   });
+
+  //  SANS REDESSIN : seules deux zones changent, et quelqu'un écrit
+  //  peut-être déjà à côté. SI C'EST DANS L'UNE DES DEUX, on attend
+  //  qu'il en sorte.
+  void d.bottin?.().then((su) => {
+    savoir = su;
+    const ici = doc.activeElement;
+    if (ici?.matches("wmf-h-ville, wmf-h-type") === true) {
+      ici.addEventListener("blur", equiperLeBottin, { once: true });
+    } else equiperLeBottin();
+  }).catch(() => {});
 
   return true;
 }

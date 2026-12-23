@@ -529,145 +529,310 @@
   text-align: center;
 }
 
-/* ── 5 · les bottins, dans la colonne de gauche ────────────────────
+/* ── 5 · les bottins ───────────────────────────────────────────────
 
-   « En latéral, il faudrait aussi le bottin des faceclaims, le bottin
-   des métiers en fonction des lieux du forum », puis « il faudrait
-   aussi un bottin des noms et des prénoms ».
+   « J'hésite entre garder les bottins à gauche ou faire des onglets »,
+   puis « j'aime bien les onglets à gauche » — 23 décembre 2026.
 
-   ILS NE RÉPONDENT PAS À LA MÊME QUESTION QUE LA GRILLE. La grille
-   montre un personnage et dit tout de lui ; les bottins montrent ce
-   qui est PRIS. « Y a-t-il déjà une Ana ? », « cet avatar est-il
-   libre ? », « il y a déjà qui à Lumirandé ? » sont les questions
-   qu'on se pose AVANT d'écrire une fiche, et aucune ne se répond en
-   faisant défiler des cartes.
+   LA COLONNE EST UN MENU, et les listes ont la grande colonne. Elles
+   tenaient dans 252 px depuis le 12 novembre : on y avait raccourci les
+   genres, monté les opacités et repris le corps trois fois. Le défaut
+   n'était pas dans les réglages, il était dans la place.
 
-   LA COLONNE EMPRUNTE CELLE DU SOMMAIRE DES ANNEXES — même largeur,
-   même fond, même collant — parce que c'est la même place dans la
-   page et que la refaire serait deux colonnes à tenir d'accord. */
+   `wm-bottin-…` AVEC UN TIRET pour tout ce qui vit dans la grande
+   colonne, `wm-bottins__…` pour le menu. */
+
+/*  `border-box`, SINON LE PLAFOND DU SOMMAIRE NE PLAFONNE PAS — mesuré
+    par `deno task contraste`, voir `08-annexes.css` § 2. */
 #modernbb .wm-bottins {
-  /*  TROIS LISTES PEUVENT DÉPASSER L'ÉCRAN, et le sommaire des
-      annexes, lui, ne le peut pas : quatorze entrées tiennent
-      toujours. Collée en haut sans plafond, une colonne plus haute
-      que la fenêtre devient impossible à lire jusqu'au bout — sa fin
-      reste sous le bord. */
-  /*  `border-box`, SINON LE PLAFOND NE PLAFONNE PAS. Le sommaire
-      porte 24 px de rembourrage bas : en `content-box`, un plafond de
-      944 donne une boîte de 968, et 56 + 968 dépasse une fenêtre de
-      1 000. Un `sticky` plus haut que son écran ne peut pas rester
-      épinglé — le navigateur le laisse monter jusqu'à ce qu'on voie
-      son bas. Mesuré par `deno task contraste` : « défile de 78,
-      sommaire à -22, il passe dessous ». Vingt-quatre pixels. */
   box-sizing: border-box;
-  max-height: calc(100vh - 56px);
-  overflow-y: auto;
-  /*  `scrollbar-width` EST PARTI SOUS UNE GARDE, le 17 novembre.
-      Depuis Chrome 121, un élément qui déclare `scrollbar-width` ou
-      `scrollbar-color` voit TOUTES ses règles `::-webkit-scrollbar`
-      ignorées — et `08-annexes.css` en pose sur ce même élément pour
-      que la barre se voie à l'arrêt. Les deux syntaxes ne se
-      complètent pas : la standard gagne et l'autre disparaît. Elle ne
-      va donc plus qu'à Firefox, qui n'a pas l'autre. */
 }
 
-@supports not selector(::-webkit-scrollbar) {
-  #modernbb .wm-bottins {
-    scrollbar-width: thin;
-  }
-}
-
-/*  ── LA BARRE D'ONGLETS, SUR FOND DE NUIT ────────────────────────
-
-    Les boutons de `13-composants` sont faits pour une carte claire :
-    fond crème, texte brun, bord pâle. Posés tels quels sur le bandeau
-    sombre, quatre rectangles blancs écrasaient la colonne entière.
-
-    Ici ils sont CREUX : un bord à peine visible et le texte de la
-    nuit. Celui qui est choisi se remplit de l'accent, comme ailleurs
-    — c'est la même grammaire, lue à l'envers. */
 #modernbb .wm-bottins__onglets {
-  padding: var(--wm-espace-14, 14px) 22px 0;
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-12, 12px) 0;
 }
 
-#modernbb .wm-bottins .wm-sous-onglets__barre {
-  margin-bottom: var(--wm-espace-14, 14px);
+#modernbb .wm-bottins__menu {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
   gap: var(--wm-espace-4, 4px);
+  list-style: none;
 }
 
-#modernbb .wm-bottins .wm-onglet {
-  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
-  border-color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 26%, transparent);
+#modernbb .wm-bottins a.wm-bottins__entree {
+  display: flex;
+  box-sizing: border-box;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--wm-espace-12, 12px);
   border-radius: var(--wm-rayon-sm, 6px);
-  background: transparent;
   color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-12, 12px);
+  text-decoration: none;
 }
 
-/*  ── LE SURVOL, ET LE PIÈGE DE SPÉCIFICITÉ POUR LA SIXIÈME FOIS ───
-
-    `13-composants.css` écrit, pour les onglets des cartes claires :
-
-        #modernbb button.wm-onglet:not(.wm-onglet--actif):hover
-                  { background: var(--wm-fond-douce) }
-
-    Un id, TROIS classes (`.wm-onglet`, `:not(…)`, `:hover`) et UN
-    TYPE. La règle d'ici n'avait qu'un id et trois classes : le type
-    tranche, et le fond crème des cartes gagnait sur le fond de nuit
-    de la colonne. Résultat mesuré le 4 décembre : texte
-    `rgb(255, 251, 247)` sur `rgb(243, 225, 210)`, **contraste 1,24**.
-    L'onglet survolé devenait illisible, et rien ne le voyait parce
-    que la passe de contraste ne regarde que l'état au repos.
-
-    On reprend donc la MÊME forme, plus la classe de la colonne. */
-#modernbb .wm-bottins button.wm-onglet:not(.wm-onglet--actif):hover,
-#modernbb .wm-bottins button.wm-onglet:not(.wm-onglet--actif):focus-visible,
-#modernbb .wm-bottins .wm-onglet:hover {
-  border-color: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 50%, transparent);
+#modernbb .wm-bottins a.wm-bottins__entree:hover,
+#modernbb .wm-bottins a.wm-bottins__entree:focus-visible {
   background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 14%, transparent);
   color: var(--wm-texte-sur-nuit, #fffbf7);
 }
 
-#modernbb .wm-bottins .wm-onglet[aria-selected="true"] {
-  border-color: var(--wm-accent-primaire, #275e7a);
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
+/*  LA PAGE OUVERTE EST CLAIRE SUR LA NUIT, DANS LES DEUX THÈMES. Pas
+    `fond-surface` : en sombre il est brun, et l'onglet ouvert ne se
+    distinguait plus de la colonne. */
+#modernbb .wm-bottins a.wm-bottins__entree[aria-current="page"] {
+  background: var(--wm-texte-sur-nuit, #fffbf7);
+  color: var(--wm-fond-nuit, #3a2a22);
 }
 
-/*  Le compte reste sous la barre, visible une fois l'onglet ouvert :
-    il ne tient pas sur un bouton de 252 px partagé en quatre. */
-/*  ── LA COLONNE DIT QU'ELLE CHARGE, COMME LA GRILLE ───────────────
+#modernbb .wm-bottins__combien {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-demi, 600);
+}
 
-    Les bottins se déduisent des mêmes personnages que les cartes
-    depuis le 3 décembre : sans script, ou le temps que la base
-    réponde, la colonne est vide. Une colonne vide et muette se lit
-    comme une panne. Elle porte donc un mot, et il disparaît dès que
-    le module écrit les sections par-dessus. */
 #modernbb .wm-bottins .wm-bottin__etat {
-  padding: var(--wm-espace-12, 12px) 0 0;
+  padding: 0 24px;
   margin: 0;
   color: var(--wm-texte-sur-nuit, #fffbf7);
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-courant, 1.5);
-  opacity: 0.55;
 }
 
-/*  Il est RETIRÉ par le module, pas caché par une règle. Une première
-    version l'effaçait sur `[data-wm-sous-onglets]:not(:empty)` — et
-    `:empty` compte le moindre saut de ligne du gabarit, donc le mot
-    était caché avant même que la colonne se remplisse. Un sélecteur
-    qui dépend de l'indentation n'est pas un sélecteur. */
+/* ── 5.1 · une page de bottin ────────────────────────────────────── */
 
-#modernbb .wm-bottin__compte {
+/*  `hidden` NE CACHE PAS UN `display: flex`, et c'est la faute
+    classique : on l'écrit. */
+#modernbb .wm-bottin-page[hidden] {
+  display: none;
+}
+
+#modernbb .wm-bottin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-20, 20px);
+}
+
+/*  LES PERSONNAGES GARDENT LEUR MISE EN PAGE D'AVANT. */
+#modernbb .wm-bottin-page--personnages {
+  display: block;
+}
+
+#modernbb .wm-annexe__colonne {
+  scroll-margin-top: 72px;
+}
+
+/*  `#modernbb .wm-annexe p` JUSTIFIE tout paragraphe d'annexe. Dans une
+    liste, une ligne justifiée est trouée. */
+#modernbb .wm-annexe .wm-bottin-page:not(.wm-bottin-page--personnages) :is(p, h2, h3) {
+  margin: 0;
+  hyphens: none;
+  text-align: left;
+}
+
+/*  LE POKÉMON DU DÉCOR S'EN VA DES LISTES. Il se pose dans le coin vide
+    à droite des cartes ; une liste en pleine largeur n'a pas de coin
+    vide, et il passait sous le texte. */
+#modernbb .wm-annexe--bottin .wm-annexe__corps {
+  --annexe-rendu: none;
+}
+
+#modernbb .wm-bottin-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--wm-espace-16, 16px) var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-bottin-tete__mots {
+  min-width: 0;
+  flex: 1 1 340px;
+}
+
+#modernbb .wm-annexe .wm-bottin-tete__mots .wm-annexe__titre {
   margin: 0 0 var(--wm-espace-8, 8px);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-etiquette, 10px);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  line-height: var(--wm-interligne-etiquette, 1.3);
-  opacity: 0.72;
-  text-transform: uppercase;
 }
 
-#modernbb .wm-bottin {
+#modernbb .wm-annexe .wm-bottin-tete__phrase {
+  max-width: 62ch;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+#modernbb .wm-bottin-champ {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 300px;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bottin-champ__mot {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-bottin-champ input.wm-bottin-champ__saisie {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-texte-pale, #69564c);
+  border-radius: var(--wm-rayon-sm, 6px);
+  margin: 0;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  font-size: var(--wm-taille-message, 16px);
+}
+
+#modernbb .wm-bottin-champ input.wm-bottin-champ__saisie::placeholder {
+  color: var(--wm-texte-pale, #69564c);
+  opacity: 1;
+}
+
+/*  « TOUT CHERCHER » EST UN CHAMP AVANT D'ÊTRE UNE PAGE : il prend la
+    largeur, sous le titre. */
+#modernbb .wm-bottin-page--tout-chercher .wm-bottin-tete__mots,
+#modernbb .wm-bottin-page--tout-chercher .wm-bottin-champ {
+  flex: 1 1 100%;
+}
+
+#modernbb .wm-bottin-page--tout-chercher .wm-bottin-champ input.wm-bottin-champ__saisie {
+  min-height: 58px;
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-bottin-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-bottin-choix + .wm-bottin-choix {
+  margin-top: calc(-1 * var(--wm-espace-10, 10px));
+}
+
+#modernbb .wm-bottin-choix button.wm-bottin-choix__bouton {
+  min-height: 38px;
+  padding: 0 var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  margin: 0;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-bottin-choix button.wm-bottin-choix__bouton:hover,
+#modernbb .wm-bottin-choix button.wm-bottin-choix__bouton:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-bottin-choix button.wm-bottin-choix__bouton[aria-pressed="true"] {
+  border-color: var(--wm-encre, #2e2018);
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-annexe .wm-bottin-dit:empty {
+  display: none;
+}
+
+#modernbb .wm-annexe p.wm-bottin-dit {
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-20, 20px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-message, 16px);
+}
+
+#modernbb .wm-annexe p.wm-bottin-dit--libre {
+  border-color: var(--wm-rarete-commun-texte, #316f44);
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-bottin-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-bottin-liste:empty {
+  display: none;
+}
+
+#modernbb .wm-annexe .wm-bottin-page .wm-bottin-note,
+#modernbb .wm-annexe .wm-bottin-page .wm-bottin-demande,
+#modernbb .wm-annexe .wm-bottin-page .wm-bottin-vides {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+#modernbb .wm-annexe .wm-bottin-page .wm-bottin-vides {
+  margin-top: var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-bottin-vides b {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb a.wm-bottin-lien {
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb a.wm-bottin-lien:hover,
+#modernbb a.wm-bottin-lien:focus-visible {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+/* ── 5.2 · une ligne : ce qui est pris, et par qui ───────────────── */
+
+/*  DES COLONNES DE JOURNAL, comme un vrai bottin : une lettre ne se
+    coupe pas en deux. */
+#modernbb .wm-bottin-lettres {
+  column-gap: var(--wm-espace-32, 32px);
+  columns: 290px 3;
+}
+
+#modernbb .wm-bottin-lettre {
+  break-inside: avoid;
+  padding-bottom: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-lettre__titre {
+  padding: 0 0 var(--wm-espace-2, 2px);
+  border-bottom: 1px solid var(--wm-texte-pale, #69564c);
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-section, 1.2);
+}
+
+#modernbb .wm-bottin-rangs,
+#modernbb .wm-bottin-reponses {
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -675,157 +840,324 @@
   list-style: none;
 }
 
-/*  UNE LIGNE = CE QUI EST PRIS, ET PAR QUI. Les deux colonnes sont
-    alignées à gauche l'une sous l'autre plutôt que justifiées aux deux
-    bords : un faceclaim court suivi d'un nom long, justifiés, laissent
-    un trou au milieu qu'on lit comme une colonne de tableau. */
-#modernbb .wm-bottin__ligne {
+#modernbb .wm-bottin-rang {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--wm-espace-8, 8px) 0;
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-bottin-rang + .wm-bottin-rang {
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-bottin-rang__mots {
+  display: flex;
+  min-width: 0;
   flex-direction: column;
-  /*  Plus de retrait horizontal : il est porté par le conteneur des
-      onglets, qui doit aligner la barre et les listes sur le même
-      bord. Deux retraits empilés donnaient 44 px. */
-  padding: var(--wm-espace-6, 6px) 0;
-  gap: 1px;
+  align-items: flex-start;
 }
 
-/*  ── « LES BOTTINS NE SONT PAS ASSEZ VISIBLES, C'EST PAS CLAIR »,
-       4 DÉCEMBRE ──────────────────────────────────────────────────
-
-    Photographié le même jour : quarante entrées empilées à six
-    pixels d'écart, sans aucun trait entre elles, et chaque seconde
-    ligne à 62 % d'opacité sur un fond de nuit. On ne lisait pas une
-    liste de quarante prénoms, on lisait un bloc gris.
-
-    TROIS CHOSES, ET AUCUNE N'EST UNE COULEUR DE PLUS :
-    1 · un filet entre les entrées — c'est lui qui fait voir qu'il y
-        en a quarante et où chacune commence ;
-    2 · les opacités remontent (0,62 → 0,8 ; 0,55 → 0,72 ; 0,4 →
-        0,58). Elles avaient été posées pour du brun sur crème et
-        recopiées telles quelles sur fond de nuit, où le même chiffre
-        enlève beaucoup plus ;
-    3 · l'entrée passe de 11,5 px à 13,5 px. C'est elle qu'on vient
-        chercher — « y a-t-il déjà une Ana ? » — et elle avait la
-        taille d'une mention. */
-#modernbb .wm-bottin__ligne + .wm-bottin__ligne {
-  border-top: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 14%, transparent);
+#modernbb .wm-bottin-page .wm-bottin-rang__quoi {
+  color: var(--wm-encre, #2e2018);
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
-#modernbb .wm-bottin__quoi {
-  color: var(--wm-texte-sur-nuit, #fffbf7);
+#modernbb .wm-bottin-page .wm-bottin-rang__qui {
+  color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-normal, 13.5px);
-  font-weight: var(--wm-graisse-demi, 600);
-  line-height: var(--wm-interligne-section, 1.2);
+  font-weight: var(--wm-graisse-normale, 400);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
-/*  LE PERSONNAGE EST EN SECOND, et plus discret : on cherche le
-    faceclaim ou le prénom, pas qui le porte — on le lit ensuite. */
-#modernbb .wm-bottin__qui {
-  color: var(--wm-texte-sur-nuit, #fffbf7);
+#modernbb .wm-bottin-rang > .wm-bottin-rang__qui {
+  text-align: right;
+}
+
+#modernbb .wm-bottin-page a.wm-bottin-lien:is(.wm-bottin-rang__quoi, .wm-bottin-rang__qui):hover,
+#modernbb .wm-bottin-page a.wm-bottin-lien:is(.wm-bottin-rang__quoi, .wm-bottin-rang__qui):focus-visible {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-bottin-pastille {
+  flex: none;
+  padding: 2px var(--wm-espace-10, 10px);
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  /*  LES DEUX VARIABLES VIENNENT DE `.wm-groupe--…`, `08-annexes.css` :
+      la pastille d'un groupe a ses couleurs dans les deux thèmes. */
+  background: var(--fond-groupe, transparent);
+  color: var(--texte-groupe, var(--wm-texte-corps, #4e3b30));
   font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-etiquette, 1.3);
-  opacity: 0.8;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
-/*  Le nom du lieu ouvre son paquet de métiers. Il est en serif comme
-    les titres, pour ne pas se confondre avec l'intertitre en capitales
-    juste au-dessus. */
-#modernbb .wm-bottin__ou {
-  padding: var(--wm-espace-12, 12px) 0 var(--wm-espace-4, 4px);
-  margin: 0;
-  color: var(--wm-texte-sur-nuit, #fffbf7);
+#modernbb .wm-bottin-pastille--joue {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb .wm-bottin-pastille--en-cours {
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
+}
+
+#modernbb .wm-bottin-pastille--reserve {
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+}
+
+/* ── 5.3 · les cartes : un lieu, un pseudo, un résumé ────────────── */
+
+#modernbb .wm-bottin-lieux {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-bottin-page--tout-chercher .wm-bottin-lieux {
+  align-items: stretch;
+}
+
+/*  TROIS PAR RANGÉE, TOUTES DE LA MÊME LARGEUR. Sans `flex-grow` : une
+    rangée de deux s'étirait et ne tombait plus en face de la rangée du
+    dessus. */
+#modernbb .wm-bottin-lieu {
+  display: flex;
+  box-sizing: border-box;
+  min-width: min(100%, 270px);
+  flex: 0 1 calc((100% - 2 * var(--wm-espace-14, 14px)) / 3);
+  flex-direction: column;
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bottin-lieu__tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: var(--wm-espace-8, 8px);
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-annexe .wm-bottin-page :is(h2, h3).wm-bottin-lieu__nom,
+#modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-ville__nom,
+#modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-quartier__nom {
+  padding: 0;
+  border: 0;
+  color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-normal, 13.5px);
+  font-size: var(--wm-taille-titre-carte, 16px);
   font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
   font-weight: var(--wm-graisse-demi, 600);
-  line-height: var(--wm-interligne-section, 1.2);
+  line-height: var(--wm-interligne-carte, 1.25);
 }
 
-/*  ── LE BOTTIN DES MÉTIERS : VILLE, LIEU, QUI ─────────────────────
-
-    « on va faire un bottin des métiers [...] Tu mets tous les lieux
-    par ville, et toutes les villes dedans. » — 3 décembre. Trois
-    niveaux dans une colonne de 252 px : la ville, le lieu, puis les
-    gens. Un seul retrait les sépare, et il ne se répète pas — à trois
-    retraits emboîtés il ne reste plus de place pour les noms.
-
-    `wm-bottin__ou` sert aux DEUX premiers niveaux : c'était déjà le
-    nom d'un lieu, c'est maintenant celui d'une ville ou d'une
-    joueuse. Il dit « l'en-tête d'un paquet », et c'est le même objet. */
-#modernbb .wm-bottin__ville {
-  padding-bottom: var(--wm-espace-8, 8px);
+#modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-ville__nom {
+  margin-bottom: var(--wm-espace-10, 10px);
+  font-size: var(--wm-taille-chapo, 21px);
 }
 
-/*  ── LE GENRE SUIT LE NOM COMME UN MOT, PAS COMME UN BLOC ─────────
+#modernbb .wm-annexe .wm-bottin-page .wm-bottin-lieu__genre {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  text-transform: lowercase;
+}
 
-    En `flex-wrap`, le genre qui ne tenait pas à côté du nom passait
-    sur une ligne À LUI, calé au même bord gauche. Photographié le
-    4 décembre : « Le Garage des Dunes » puis « GARAGE MÉCANIQUE »
-    en dessous se lisaient comme DEUX lieux, et « Les Galeries
-    Leuphorie » / « centre commercial » pareil.
+#modernbb .wm-bottin-lieu__combien {
+  flex: none;
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
 
-    En flux de texte, le genre est la suite de la phrase : il passe à
-    la ligne au mot près, jamais en bloc, et on voit qu'il appartient
-    au nom qui le précède. Il reste entier — c'est du texte qui
-    s'enroule, pas une boîte qu'on tronque — donc la règle du
-    3 décembre tient toujours. */
-#modernbb .wm-bottin__lieu-nom {
-  display: block;
-  padding: var(--wm-espace-8, 8px) 0 var(--wm-espace-2, 2px) var(--wm-espace-10, 10px);
-  margin: 0;
-  gap: var(--wm-espace-8, 8px);
+#modernbb a.wm-bottin-voir {
+  align-self: flex-start;
+  padding: var(--wm-espace-10, 10px) 0;
+  margin-top: auto;
+}
+
+/* ── 5.4 · la recherche complète ─────────────────────────────────── */
+
+#modernbb .wm-bottin-reponses {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-20, 20px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bottin-reponse {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: var(--wm-espace-12, 12px) 0;
+  gap: var(--wm-espace-2, 2px) var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-bottin-reponse + .wm-bottin-reponse {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-bottin-reponse__ou {
+  flex: 0 0 110px;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-bottin-reponse > .wm-bottin-rang__quoi,
+#modernbb .wm-bottin-reponse > .wm-bottin-rang__qui {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+/* ── 5.5 · les habitations ───────────────────────────────────────── */
+
+#modernbb .wm-bottin-quartiers {
+  column-gap: var(--wm-espace-18, 18px);
+  columns: 370px 2;
+}
+
+#modernbb .wm-bottin-quartier {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  margin-bottom: var(--wm-espace-18, 18px);
+  background: var(--wm-fond-surface, #fffbf7);
+  break-inside: avoid;
+}
+
+#modernbb .wm-bottin-quartier__tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px);
+  background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-petit, 11.5px);
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-quartier__nom {
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: var(--wm-taille-titre-section, 19px);
+}
+
+#modernbb .wm-bottin-quartier__combien {
+  flex: none;
+  font-size: var(--wm-taille-normal, 13.5px);
   font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-bottin-rue {
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px) var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-bottin-rue__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-annexe .wm-bottin-page h3.wm-bottin-rue__type {
+  padding: 0;
+  border: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
-/*  LE GENRE DU LIEU, EN SECOND : « Le Phare » seul ne dit pas ce qu'on
-    y ferait travailler quelqu'un.
-
-    ── IL PASSE À LA LIGNE, IL NE SE COUPE PLUS ──────────────────────
-
-    Il était tronqué à la place disponible, et dans une colonne de
-    252 px ça donnait « GARAGE MÉCA… », « centre comm… », « grand
-    casi… », « station électri… » : quatre lieux sur quarante-huit
-    dont on ne savait plus ce qu'ils étaient. Une information coupée
-    au tiers ne renseigne pas, elle occupe de la place.
-
-    `flex-wrap` SUR LE PARENT : le genre descend sous le nom quand les
-    deux ne tiennent pas côte à côte, et il reste entier. C'est une
-    ligne de plus sur quatre lieux, contre une information perdue sur
-    les quatre. */
-#modernbb .wm-bottin__genre {
-  margin-left: var(--wm-espace-6, 6px);
-  font-weight: var(--wm-graisse-normale, 400);
-  opacity: 0.72;
+#modernbb .wm-bottin-rue__libre {
+  color: var(--wm-rarete-commun-texte, #316f44);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
-/*  « PERSONNE » EST UNE RÉPONSE, et c'est même la plus utile des deux :
-    c'est la place libre qu'on vient chercher. Elle se lit donc, en
-    plus clair, et ne se confond pas avec un nom. */
-#modernbb .wm-bottin__libre {
-  padding: 0 0 0 var(--wm-espace-20, 20px);
-  margin: 0;
+#modernbb .wm-bottin-porte {
+  display: flex;
+  align-items: center;
+  padding: var(--wm-espace-10, 10px) 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-bottin-rue__tete + .wm-bottin-porte,
+#modernbb h3.wm-bottin-rue__type + .wm-bottin-porte {
+  margin-top: var(--wm-espace-6, 6px);
+}
+
+/*  LA PLAQUE DE RUE. Émail bleu, liseré blanc : c'est elle qui fait
+    voir qu'on lit une adresse avant d'avoir lu un mot. Le bleu est celui
+    de la charte, dans les deux thèmes. */
+#modernbb .wm-bottin-plaque {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 54px;
+  height: 42px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--wm-espace-6, 6px);
+  border: 2px solid var(--wm-texte-sur-nuit, #fffbf7);
+  border-radius: 5px;
+  background: var(--wm-carte-bord-peinte, #1a5380);
   color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-style: italic;
-  line-height: var(--wm-interligne-courant, 1.5);
-  opacity: 0.58;
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-affiche, 1);
+  outline: 1px solid var(--wm-carte-bord-peinte, #1a5380);
 }
 
-/*  Les lignes d'un lieu se décalent sous son nom, une fois. */
-#modernbb .wm-bottin__lieu .wm-bottin {
-  padding-left: var(--wm-espace-20, 20px);
+#modernbb .wm-bottin-porte__gens {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bottin-habitant {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-annexe .wm-bottin-quartier > .wm-bottin-note {
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
 }
 
 @media (max-width: 900px) {
-  /*  Sous 900, la colonne du sommaire passe au-dessus du corps et
-      n'est plus collante : le plafond de hauteur n'a plus lieu
-      d'être, et il couperait les bottins en plein milieu. */
-  #modernbb .wm-bottins {
-    max-height: none;
-    overflow-y: visible;
+  /*  LE MENU PASSE AU-DESSUS : deux colonnes, pour que la liste reste à
+      portée sans faire défiler huit lignes. */
+  #modernbb .wm-bottins__menu {
+    flex-flow: row wrap;
+  }
+
+  #modernbb .wm-bottins__menu > li {
+    flex: 1 1 calc(50% - 4px);
+  }
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-bottin-lettres,
+  #modernbb .wm-bottin-quartiers {
+    columns: 1;
+  }
+
+  #modernbb .wm-bottin-lieu,
+  #modernbb .wm-bottin-champ {
+    flex-basis: 100%;
   }
 }
 

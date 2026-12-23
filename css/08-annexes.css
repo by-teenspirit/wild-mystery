@@ -3009,10 +3009,7 @@ body:has(#modernbb .wm-carnet) {
     Le Jackpot de Ténéfix, La Station Pharamp. */
 #modernbb .wm-annexe .wm-defi__liens,
 #modernbb .wm-annexe .wm-discipline__nom,
-#modernbb .wm-annexe .wm-defi__lieu,
-#modernbb .wm-annexe .wm-bottin__ou,
-#modernbb .wm-annexe .wm-bottin__lieu-nom,
-#modernbb .wm-annexe .wm-bottin__libre {
+#modernbb .wm-annexe .wm-defi__lieu {
   text-align: left;
 }
 

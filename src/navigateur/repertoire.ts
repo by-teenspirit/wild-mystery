@@ -277,7 +277,28 @@ export type PersonnageDuRepertoire = {
    *  validation. Jamais déduit d'`auth_id` : un compte secondaire ne
    *  se publie que si on a choisi de le dire (0101). */
   readonly pseudoDeLaJoueuse: string;
+  /** « Maison », « Caravane »… : un nom de `data/logements.json`. Avec
+   *  `lieuDeVie`, qui est la ville, et le numéro, c'est l'adresse
+   *  (0139). */
+  readonly typeDeLogement: string;
+  /** 0 : pas de numéro. */
+  readonly numeroDeLogement: number;
 };
+
+/** Un numéro de rue, ou 0. */
+function numeroDeLogement(brut: unknown): number {
+  return typeof brut === "number" && Number.isInteger(brut) && brut > 0 ? brut : 0;
+}
+
+/** « Maison 7, Port-Amarée ». Ce qui manque ne laisse pas de trou :
+ *  un personnage validé avant la 0139 n'a que sa ville. */
+export function adresseDe(
+  p: Pick<PersonnageDuRepertoire, "lieuDeVie" | "typeDeLogement" | "numeroDeLogement">,
+): string {
+  const chezLui = [p.typeDeLogement, p.numeroDeLogement > 0 ? String(p.numeroDeLogement) : ""]
+    .filter((x) => x !== "").join(" ");
+  return [chezLui, p.lieuDeVie].filter((x) => x !== "").join(", ");
+}
 
 /** La liste rendue par `repertoire()`, vérifiée.
  *
@@ -316,6 +337,8 @@ export function personnagesDepuis(brut: unknown): PersonnageDuRepertoire[] {
       lieuDuMetier: mot(o.lieuDuMetier),
       villeDuMetier: mot(o.villeDuMetier),
       pseudoDeLaJoueuse: mot(o.pseudoDeLaJoueuse),
+      typeDeLogement: mot(o.typeDeLogement),
+      numeroDeLogement: numeroDeLogement(o.numeroDeLogement),
     });
   }
   return sortie;
@@ -332,7 +355,7 @@ export function personnagesDepuis(brut: unknown): PersonnageDuRepertoire[] {
  *  recomposer à chaque lettre se sent. */
 export function texteCherchable(p: PersonnageDuRepertoire): string {
   return sansAccent(
-    [p.nom, p.metier, p.faceclaim, p.lieuDeVie, p.origine, p.statut]
+    [p.nom, p.metier, p.faceclaim, adresseDe(p), p.origine, p.statut]
       .filter((x) => x !== "")
       .join(" "),
   );
@@ -422,254 +445,11 @@ export function faitsDuPersonnage(
     ["Métier", p.metier],
     ["Âge", p.naissance],
     ["Statut", p.statut],
-    ["Vit à", p.lieuDeVie],
+    ["Vit à", adresseDe(p)],
     ["De", p.origine],
   ] as const)
     .filter(([, v]) => v !== "")
     .map(([mot, valeur]) => ({ mot, valeur }));
 }
 
-// ════════════════════════════════════════════════════════════════════
-//  LES BOTTINS
-// ════════════════════════════════════════════════════════════════════
-
-/*  ── POURQUOI ILS SONT ICI, ET PLUS DANS LE GÉNÉRATEUR ─────────────
- *
- *  « les bottins prénoms, noms, avatars doivent se baser sur le
- *  répertoire des personnages correctement. Pas autre chose. »
- *  — 3 décembre.
- *
- *  LA PAGE AVAIT DEUX SOURCES. Depuis le 1er décembre, les cartes
- *  viennent de la base ; les bottins, eux, étaient encore écrits en
- *  dur par `outils/repertoire.py` depuis `data/repertoire.json`. Le
- *  générateur le disait lui-même à chaque passage : « les cartes
- *  viennent de la base (0083) ; 3 personnage(s) dans data/ ne servent
- *  plus qu'aux bottins ». Deux listes qui prétendent dire la même
- *  chose finissent toujours par ne plus la dire : relevé en ligne le
- *  3 décembre, la colonne annonçait trois prénoms pendant que la
- *  grille comptait deux personnages.
- *
- *  LES RÈGLES NE CHANGENT PAS, elles déménagent. Ce sont celles que
- *  `bottins()` appliquait en Python, reprises telles quelles : c'est
- *  le comportement que Callista a validé le 12 novembre, et le
- *  déménagement n'est pas le moment de le discuter. */
-
-export type LigneDeBottin = {
-  /** Ce qui est pris : un prénom, un nom, un faceclaim, un métier. */
-  readonly quoi: string;
-  /** Qui le tient. */
-  readonly qui: string;
-};
-
-/*  ── LE BOTTIN DES MÉTIERS : VILLE, PUIS LIEU, PUIS QUI ────────────
- *
- *  « on va faire un bottin des métiers aussi avec la liste de tous les
- *  lieux sur le forum & les métiers qui sont liés à chaque lieu. [...]
- *  Tu mets tous les lieux par ville, et toutes les villes dedans. »
- *  — 3 décembre. Arbitrage du même jour : « ville → lieu → qui y
- *  travaille », et un lieu où personne ne travaille RESTE AFFICHÉ.
- *
- *  C'EST LA PLACE LIBRE QU'ON VIENT CHERCHER. Un bottin qui ne
- *  montrerait que les lieux occupés répondrait à « qui tient le
- *  Krabby ? » et pas à « où est-ce que je peux faire travailler mon
- *  personnage ? » — qui est la question qu'on se pose AVANT d'écrire
- *  une fiche, comme pour les faceclaims.
- *
- *  LES VILLES ET LES LIEUX VIENNENT DU FORUM, pas de la base : ce sont
- *  les quarante-huit lieux des six sujets « Liste des commerces et
- *  lieux », relevés dans `data/lieux.json`. La base ne porte que le
- *  NOM du lieu où chacun travaille.
- */
-export type LieuDuBottin = {
-  readonly nom: string;
-  readonly genre: string;
-  /** Ceux qui y exercent. Vide : la place est libre, et ça se dit. */
-  readonly lignes: readonly LigneDeBottin[];
-};
-
-export type VilleDuBottin = {
-  readonly nom: string;
-  readonly lieux: readonly LieuDuBottin[];
-};
-
-/** Une ville et ses lieux, tels que `data/lieux.json` les porte. */
-export type VilleConnue = {
-  readonly nom: string;
-  readonly lieux: readonly { readonly nom: string; readonly genre: string }[];
-};
-
-/** Lit `data/lieux.json`. Une forme inattendue rend une liste vide —
- *  le bottin des métiers disparaît alors, il ne plante pas. */
-export function villesDepuis(brut: unknown): VilleConnue[] {
-  const o = typeof brut === "object" && brut !== null
-    ? (brut as Record<string, unknown>).villes
-    : null;
-  if (!Array.isArray(o)) return [];
-  const mot = (x: unknown): string => (typeof x === "string" ? x.trim() : "");
-  const sortie: VilleConnue[] = [];
-  for (const v of o) {
-    if (typeof v !== "object" || v === null) continue;
-    const r = v as Record<string, unknown>;
-    const nom = mot(r.nom);
-    if (nom === "") continue;
-    const lieux = Array.isArray(r.lieux)
-      ? r.lieux
-        .filter((l): l is Record<string, unknown> => typeof l === "object" && l !== null)
-        .map((l) => ({ nom: mot(l.nom), genre: mot(l.genre) }))
-        .filter((l) => l.nom !== "")
-      : [];
-    sortie.push({ nom, lieux });
-  }
-  return sortie;
-}
-
-/*  ── LE BOTTIN DES MULTI-COMPTES ───────────────────────────────────
- *
- *  « Il manque un bottin des multi-comptes. » — 3 décembre.
- *
- *  IL SE FONDE SUR CE QUI EST DÉCLARÉ, jamais sur ce que la base
- *  devine. Deux personnages se retrouvent ensemble parce qu'on a écrit
- *  le même pseudo de joueuse dans les deux fiches à la validation —
- *  et pas parce qu'ils partagent une connexion. Arbitrage de Callista
- *  le 3 décembre, et c'est le seul qui ne publie personne contre son
- *  gré.
- *
- *  UNE JOUEUSE À UN SEUL PERSONNAGE N'EST PAS UN MULTI-COMPTE : elle
- *  n'entre pas dans ce bottin, qui répond à « qui est aussi qui ? ».
- */
-export type GroupeDeComptes = {
-  readonly joueuse: string;
-  readonly personnages: readonly string[];
-};
-
-export type Bottins = {
-  readonly prenoms: readonly LigneDeBottin[];
-  readonly noms: readonly LigneDeBottin[];
-  readonly faceclaims: readonly LigneDeBottin[];
-  /** Les six villes et leurs lieux, ceux où personne ne travaille
-   *  compris. Vide si `data/lieux.json` n'a pas été lu. */
-  readonly villes: readonly VilleDuBottin[];
-  /** Les joueuses qui tiennent au moins deux personnages. */
-  readonly multicomptes: readonly GroupeDeComptes[];
-};
-
-function parQuoi(a: LigneDeBottin, b: LigneDeBottin): number {
-  return sansAccent(a.quoi).localeCompare(sansAccent(b.quoi), "fr");
-}
-
-/** Les cinq listes de la colonne de gauche, déduites des mêmes
- *  personnages que les cartes.
- *
- *  LE PREMIER MOT EST LE PRÉNOM, LE RESTE LE NOM. C'est faux pour qui
- *  en porte deux, et ça se corrige à la lecture — une règle plus
- *  savante se tromperait autrement, sans qu'on sache comment. Un
- *  personnage qui n'a qu'un mot n'a pas de nom de famille : il n'entre
- *  que dans la première liste, il n'invente pas la seconde.
- *
- *  `villesConnues` VIENT DE `data/lieux.json`, pas de la base : ce
- *  sont les lieux des six sujets du forum, et c'est eux qui décident
- *  de ce que la liste MONTRE — y compris les places vides. Sans ce
- *  fichier, le bottin des métiers n'existe pas, et les quatre autres
- *  tiennent. */
-export function bottinsDepuis(
-  liste: readonly PersonnageDuRepertoire[],
-  villesConnues: readonly VilleConnue[] = [],
-): Bottins {
-  const prenoms: LigneDeBottin[] = [];
-  const noms: LigneDeBottin[] = [];
-  const faceclaims: LigneDeBottin[] = [];
-  const parLieu = new Map<string, LigneDeBottin[]>();
-  const parJoueuse = new Map<string, string[]>();
-
-  for (const p of liste) {
-    const nom = p.nom.trim();
-    if (nom === "") continue;
-    const mots = nom.split(/\s+/);
-    prenoms.push({ quoi: mots[0], qui: nom });
-    if (mots.length > 1) noms.push({ quoi: mots.slice(1).join(" "), qui: nom });
-    if (p.faceclaim.trim() !== "") {
-      faceclaims.push({ quoi: p.faceclaim.trim(), qui: nom });
-    }
-    //  LE LIEU DU MÉTIER, ET PLUS LE LIEU DE VIE. Avant la 0101 la
-    //  base ne portait que le second, et le bottin rangeait les gens
-    //  là où ils DORMENT — ce qui ne dit rien de qui tient le bar.
-    //  LA CLÉ EST LE COUPLE VILLE + LIEU, et pas le lieu seul : trois
-    //  enseignes sont des chaînes, et « Le Ronflex Resort » sans sa
-    //  ville montrait le même barman sous Pyrite, Phenacit ET
-    //  Samaragd. Vu le 3 décembre, dans le harnais.
-    const ou = p.lieuDuMetier.trim();
-    const ville = p.villeDuMetier.trim();
-    const metier = p.metier.trim();
-    if (ou !== "" && metier !== "") {
-      const cle = `${ville}\u0000${ou}`;
-      const dedans = parLieu.get(cle) ?? [];
-      dedans.push({ quoi: metier, qui: nom });
-      parLieu.set(cle, dedans);
-    }
-    const joueuse = p.pseudoDeLaJoueuse.trim();
-    if (joueuse !== "") {
-      const siens = parJoueuse.get(joueuse) ?? [];
-      siens.push(nom);
-      parJoueuse.set(joueuse, siens);
-    }
-  }
-
-  prenoms.sort(parQuoi);
-  noms.sort(parQuoi);
-  faceclaims.sort(parQuoi);
-
-  //  ── LES VILLES, DANS L'ORDRE DU FICHIER ──────────────────────────
-  //
-  //  Et pas par ordre alphabétique : `data/lieux.json` suit l'ordre
-  //  des sujets du forum, qui est celui de la carte. Réordonner ici
-  //  ferait une troisième façon de ranger les villes, après la carte
-  //  et le forum.
-  const villes: VilleDuBottin[] = villesConnues.map((v) => ({
-    nom: v.nom,
-    lieux: v.lieux.map((l) => ({
-      nom: l.nom,
-      genre: l.genre,
-      lignes: [...(parLieu.get(`${v.nom}\u0000${l.nom}`) ?? [])].sort(parQuoi),
-    })),
-  }));
-
-  //  ── CE QUI NE TOMBE DANS AUCUNE VILLE ────────────────────────────
-  //
-  //  Un lieu de métier écrit à la main avant la 0101, ou une boutique
-  //  ouverte dans un sujet qu'on n'a pas encore relevé : la fiche
-  //  existe, et la faire disparaître serait pire que la montrer. Elle
-  //  se range dans un dernier bloc, qui n'apparaît que s'il a quelque
-  //  chose dedans — et qui dit, de lui-même, qu'il y a à corriger.
-  const connus = new Set(
-    villesConnues.flatMap((v) => v.lieux.map((l) => `${v.nom}\u0000${l.nom}`)),
-  );
-  const orphelins = [...parLieu.keys()].filter((c) => !connus.has(c));
-  if (orphelins.length > 0) {
-    villes.push({
-      nom: "Hors des sujets de ville",
-      lieux: orphelins
-        .map((c) => ({ cle: c, nom: c.split("\u0000").filter((x) => x !== "").join(" — ") }))
-        .sort((a, b) => sansAccent(a.nom).localeCompare(sansAccent(b.nom), "fr"))
-        .map(({ cle, nom }) => ({
-          nom,
-          genre: "",
-          lignes: [...(parLieu.get(cle) ?? [])].sort(parQuoi),
-        })),
-    });
-  }
-
-  //  ── ET LES JOUEUSES QUI EN TIENNENT PLUSIEURS ────────────────────
-  //
-  //  Une joueuse à un seul personnage n'est pas un multi-compte : elle
-  //  n'a rien à faire dans un bottin qui répond à « qui est aussi
-  //  qui ? ».
-  const multicomptes: GroupeDeComptes[] = [...parJoueuse.entries()]
-    .filter(([, siens]) => siens.length > 1)
-    .map(([joueuse, siens]) => ({
-      joueuse,
-      personnages: [...siens].sort((a, b) => sansAccent(a).localeCompare(sansAccent(b), "fr")),
-    }))
-    .sort((a, b) => sansAccent(a.joueuse).localeCompare(sansAccent(b.joueuse), "fr"));
-
-  return { prenoms, noms, faceclaims, villes, multicomptes };
-}
+//  LES BOTTINS ONT LEUR FICHIER depuis le 23 décembre : `bottins.ts`.

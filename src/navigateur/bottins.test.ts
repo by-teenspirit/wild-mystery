@@ -1,0 +1,326 @@
+import { assertEquals } from "@std/assert";
+import {
+  bottinDesHabitations,
+  bottinDesMetiers,
+  bottinDesMulticomptes,
+  bottinDesNoms,
+  bottinDesPrenoms,
+  bottinDesVisages,
+  chercherPartout,
+  cleDuNom,
+  jourEnClair,
+  logementsDepuis,
+  motDeLEtat,
+  parLettre,
+  repond,
+  reservationsDepuis,
+  retenusDepuis,
+  SANS_LOGEMENTS,
+  type Savoir,
+  toutesLesLignes,
+  verdictDeLAdresse,
+  verdictDuVisage,
+  villesDepuis,
+} from "./bottins.ts";
+import { type PersonnageDuRepertoire, personnagesDepuis } from "./repertoire.ts";
+
+const p = (nom: string, reste: Record<string, unknown> = {}): PersonnageDuRepertoire =>
+  personnagesDepuis([{ nom, ...reste }])[0];
+const chez = (ville: string, type: string, numero: number) => ({
+  lieuDeVie: ville,
+  typeDeLogement: type,
+  numeroDeLogement: numero,
+});
+
+const VILLES = [
+  {
+    nom: "Pyrite",
+    lieux: [{ nom: "Le Ronflex Resort", genre: "hôtel" }, {
+      nom: "Le Galopa Doré",
+      genre: "saloon",
+    }],
+  },
+  {
+    nom: "Port-Amarée",
+    lieux: [{ nom: "Le Club Krabby", genre: "bar" }, {
+      nom: "Le Ronflex Resort",
+      genre: "hôtel",
+    }],
+  },
+];
+const TYPES = [{ nom: "Maison", pluriel: "Maisons" }, {
+  nom: "Caravane",
+  pluriel: "Caravanes",
+}];
+
+const NORA = p("Nora Vasseur", {
+  forumUserId: 21,
+  faceclaim: "Florence Pugh",
+  metier: "Barmaid",
+  lieuDuMetier: "Le Club Krabby",
+  villeDuMetier: "Port-Amarée",
+  pseudoDeLaJoueuse: "noctali",
+  ...chez("Port-Amarée", "Maison", 7),
+});
+const ELIO = p("Élio Vasseur", {
+  forumUserId: 22,
+  metier: "Pianiste",
+  lieuDuMetier: "Le Club Krabby",
+  villeDuMetier: "Port-Amarée",
+  pseudoDeLaJoueuse: "Noctali",
+  ...chez("Port-Amarée", "Maison", 7),
+});
+const JAKE = p("Jake Dalziel", {
+  forumUserId: 4,
+  faceclaim: "Boyd Holbrook",
+  metier: "ranger",
+  lieuDeVie: "Samaragd",
+});
+const SIMON = p("Simon", { forumUserId: 23, ...chez("Port-Amarée", "Maison", 1) });
+const GENS = [NORA, ELIO, JAKE, SIMON];
+
+const SAVOIR: Savoir = {
+  personnages: GENS,
+  retenus: [
+    { faceclaim: "Finn Cole", personnage: "Lou Ferreri", jusquAu: "2026-12-30T10:00:00Z" },
+    { faceclaim: "boyd  holbrook", personnage: "Un double", jusquAu: "" },
+    { faceclaim: "Casey Deidrick", personnage: "", jusquAu: "" },
+  ],
+  reservations: [
+    { faceclaim: "Finn Cole", pseudo: "Plumtys" },
+    { faceclaim: "Florence Pugh", pseudo: "mangue." },
+    { faceclaim: "Timothée Chalamet", pseudo: "Mysterylight" },
+  ],
+  villes: VILLES,
+  logements: { types: TYPES, demandes: "/t995-demandes" },
+};
+
+// ── les fichiers ────────────────────────────────────────────────────
+
+const lire = async (f: string) => JSON.parse(await Deno.readTextFile(f));
+
+Deno.test("LES TROIS VRAIS FICHIERS SE LISENT", async () => {
+  const villes = villesDepuis(await lire("data/lieux.json"));
+  assertEquals(villes.length, 6);
+  assertEquals(villes.every((v) => v.lieux.length > 0), true);
+  const logements = logementsDepuis(await lire("data/logements.json"));
+  assertEquals(logements.types[0], { nom: "Maison", pluriel: "Maisons" });
+  assertEquals(logements.demandes, "/t995-demandes");
+  const reservations = reservationsDepuis(await lire("data/reservations-avatars.json"));
+  assertEquals(reservations.length > 0 && reservations.every((r) => r.pseudo !== ""), true);
+});
+
+Deno.test("UNE FORME ABÎMÉE REND UNE LISTE VIDE, elle ne plante pas", () => {
+  for (const x of [null, 3, "x", [], {}, { villes: 3, types: "a", reservations: {} }]) {
+    assertEquals(villesDepuis(x), []);
+    assertEquals(logementsDepuis(x), SANS_LOGEMENTS);
+    assertEquals(reservationsDepuis(x), []);
+    assertEquals(retenusDepuis(x), []);
+  }
+  assertEquals(villesDepuis({ villes: [{ nom: "" }, null, { nom: "Pyrite" }] }), [{
+    nom: "Pyrite",
+    lieux: [],
+  }]);
+});
+
+Deno.test("l'adresse des demandes ne peut être qu'un sujet du forum", () => {
+  assertEquals(logementsDepuis({ demandes: "javascript:alert(1)" }).demandes, "");
+});
+
+// ── chercher et ranger ──────────────────────────────────────────────
+
+Deno.test("la clé d'un nom est celle de la base", () => {
+  //  LES MÊMES CAS QUE `garanties-visages-retenus.sql`.
+  assertEquals(cleDuNom("  Timothée   CHALAMET "), cleDuNom("timothee chalamet"));
+  assertEquals(cleDuNom("Lupita Nyong'o"), cleDuNom("Lupita Nyong’o"));
+});
+
+Deno.test("la recherche veut tous les mots, dans n'importe quel ordre", () => {
+  assertEquals(repond("amaree 7", "Maison 7, Port-Amarée"), true);
+  assertEquals(repond("amaree 8", "Maison 7, Port-Amarée"), false);
+  assertEquals(repond("  ", "n'importe quoi"), true);
+});
+
+Deno.test("les lignes se rangent sous leur lettre, sans accent", () => {
+  const rangees = parLettre(bottinDesPrenoms(GENS));
+  assertEquals(rangees.map((g) => g.lettre), ["E", "J", "N", "S"]);
+  assertEquals(rangees[0].lignes[0].quoi, "Élio");
+  assertEquals(parLettre([{ quoi: "50 Cent" }, { quoi: "…" }]).map((g) => g.lettre), ["#"]);
+});
+
+// ── les noms ────────────────────────────────────────────────────────
+
+Deno.test("UNE LIGNE PAR FAMILLE, avec tous ses membres", () => {
+  assertEquals(bottinDesNoms(GENS), [
+    { quoi: "Dalziel", qui: "Jake", compte: 4 },
+    { quoi: "Vasseur", qui: "Élio, Nora", compte: 0 },
+  ], "Simon n'a pas de nom de famille, on ne lui en invente pas");
+});
+
+// ── les visages ─────────────────────────────────────────────────────
+
+Deno.test("UN VISAGE, UNE LIGNE : joué, puis en cours, puis réservé", () => {
+  assertEquals(bottinDesVisages(SAVOIR).map((v) => [v.quoi, v.etat, v.qui]), [
+    ["Boyd Holbrook", "joue", "Jake Dalziel"],
+    ["Casey Deidrick", "en-cours", "présentation postée"],
+    ["Finn Cole", "en-cours", "Lou Ferreri · jusqu'au 30 décembre · gardé pour Plumtys"],
+    ["Florence Pugh", "joue", "Nora Vasseur"],
+    ["Timothée Chalamet", "reserve", "gardé pour Mysterylight"],
+  ]);
+  assertEquals(motDeLEtat("en-cours"), "En cours");
+});
+
+Deno.test("une réservation sans pseudo se lit quand même", () => {
+  const s = { ...SAVOIR, retenus: [], reservations: [{ faceclaim: "Dev Patel", pseudo: "" }] };
+  assertEquals(bottinDesVisages(s).find((v) => v.etat === "reserve")?.qui, "gardé");
+});
+
+Deno.test("le jour se dit à l'heure de Paris", () => {
+  assertEquals(jourEnClair("2026-12-31T23:30:00Z"), "1er janvier");
+  assertEquals(jourEnClair("bientôt"), "");
+});
+
+// ── les métiers ─────────────────────────────────────────────────────
+
+Deno.test("PLUSIEURS PERSONNES AU MÊME ENDROIT SONT TOUTES LÀ", () => {
+  const krabby = bottinDesMetiers(GENS, VILLES)[1].lieux[0];
+  assertEquals(krabby.gens.map((g) => g.nom), ["Élio Vasseur", "Nora Vasseur"]);
+});
+
+Deno.test("les lieux vides restent, et une chaîne ne prête pas son personnel", () => {
+  const paul = p("Paul", {
+    metier: "Portier",
+    lieuDuMetier: "Le Ronflex Resort",
+    villeDuMetier: "Pyrite",
+  });
+  const v = bottinDesMetiers([paul], VILLES);
+  assertEquals(v[0].lieux.map((l) => l.gens.length), [1, 0]);
+  assertEquals(v[1].lieux.map((l) => l.gens.length), [0, 0]);
+});
+
+Deno.test("UN MÉTIER SANS LIEU CONNU NE DISPARAÎT PAS", () => {
+  const perdu = p("Ana", {
+    metier: "Fleuriste",
+    lieuDuMetier: "La Serre",
+    villeDuMetier: "Pyrite",
+  });
+  const v = bottinDesMetiers([JAKE, perdu, SIMON], VILLES);
+  assertEquals(v.at(-1)?.nom, "Ailleurs");
+  assertEquals(v.at(-1)?.lieux.map((l) => [l.nom, l.gens.map((g) => g.nom)]), [
+    ["La Serre, Pyrite", ["Ana"]],
+    ["Sans lieu précis", ["Jake Dalziel"]],
+  ]);
+  assertEquals(bottinDesMetiers([NORA], VILLES).length, 2, "et le bloc ne paraît qu'au besoin");
+});
+
+// ── les habitations ─────────────────────────────────────────────────
+
+Deno.test("LES COLOCATAIRES SONT SOUS LE MÊME NUMÉRO", () => {
+  const [port] = bottinDesHabitations(GENS, VILLES, TYPES);
+  assertEquals(port.nom, "Port-Amarée", "les villes habitées d'abord");
+  assertEquals(port.habitants, 3);
+  assertEquals(
+    port.types.map((t) => [
+      t.type.pluriel,
+      t.libre,
+      t.logements.map((l) => [l.numero, l.gens.map((g) => g.nom)]),
+    ]),
+    [["Maisons", 2, [[1, ["Simon"]], [7, ["Élio Vasseur", "Nora Vasseur"]]]]],
+  );
+});
+
+Deno.test("QUI N'A QUE SA VILLE EST À PRÉCISER, dans une ville ajoutée s'il le faut", () => {
+  const v = bottinDesHabitations(GENS, VILLES, TYPES);
+  assertEquals(v.map((x) => x.nom), ["Port-Amarée", "Samaragd", "Pyrite"]);
+  assertEquals(v[1].aPreciser.map((g) => g.nom), ["Jake Dalziel"]);
+  assertEquals([v[2].habitants, v[2].types.length], [0, 0]);
+});
+
+Deno.test("un type retiré de la liste garde ses habitants", () => {
+  const [v] = bottinDesHabitations([p("Ana", chez("Pyrite", "Phare", 2))], VILLES, TYPES);
+  assertEquals(v.types.map((t) => [t.type.pluriel, t.libre]), [["Phare", 1]]);
+});
+
+// ── les multicomptes ────────────────────────────────────────────────
+
+Deno.test("LES MULTICOMPTES SONT CEUX QUI SE DÉCLARENT, à deux ou plus", () => {
+  assertEquals(
+    bottinDesMulticomptes(GENS).map((m) => [m.pseudo, m.personnages.map((x) => x.nom)]),
+    [["noctali", ["Élio Vasseur", "Nora Vasseur"]]],
+  );
+});
+
+// ── la recherche complète ───────────────────────────────────────────
+
+Deno.test("LA RECHERCHE COMPLÈTE TRAVERSE LES SIX BOTTINS", () => {
+  const tout = toutesLesLignes(SAVOIR);
+  assertEquals([...tout].map(([k, l]) => [k, l.length]), [
+    ["faceclaims", 5],
+    ["noms", 2],
+    ["prenoms", 4],
+    ["metiers", 3],
+    ["habitations", 4],
+    ["multicomptes", 1],
+  ]);
+  assertEquals(chercherPartout("nora", tout).map((r) => [r.bottin, r.quoi]), [
+    ["faceclaims", "Florence Pugh"],
+    ["noms", "Vasseur"],
+    ["prenoms", "Nora"],
+    ["metiers", "Barmaid"],
+    ["habitations", "Maison 7, Port-Amarée"],
+    ["multicomptes", "Noctali"],
+  ]);
+  assertEquals(chercherPartout("  ", tout), []);
+  assertEquals(chercherPartout("zzz", tout), []);
+});
+
+// ── ce que la fiche en dit ──────────────────────────────────────────
+
+Deno.test("la fiche dit si le visage est libre, et qui l'a", () => {
+  const v = bottinDesVisages(SAVOIR);
+  const dit = (visage: string, moi = "Ana") => verdictDuVisage(visage, moi, v);
+  assertEquals(dit(" "), null);
+  assertEquals(dit("Dev Patel")?.libre, true);
+  assertEquals(dit("boyd holbrook"), {
+    libre: false,
+    mot: "Déjà pris, joué par Jake Dalziel.",
+  });
+  assertEquals(dit("Finn Cole")?.libre, false);
+  assertEquals(
+    dit("Timothee Chalamet")?.mot,
+    "Réservé, gardé pour Mysterylight. Si c'est toi, tu peux continuer.",
+  );
+});
+
+Deno.test("SON PROPRE VISAGE N'EST PAS « PRIS » quand on rouvre sa fiche", () => {
+  const v = bottinDesVisages(SAVOIR);
+  assertEquals(verdictDuVisage("Finn Cole", "lou ferreri", v), {
+    libre: true,
+    mot: "Il est retenu pour toi jusqu'au 30 décembre.",
+  });
+  assertEquals(verdictDuVisage("Boyd Holbrook", "Jake Dalziel", v)?.libre, true);
+  //  UN PERSONNAGE SANS NOM NE SE RECONNAÎT EN PERSONNE.
+  assertEquals(verdictDuVisage("Casey Deidrick", "", v)?.libre, false);
+});
+
+Deno.test("l'adresse dit avec qui on vivrait", () => {
+  const dit = (ville: string, type: string, numero: string, moi = "Ana") =>
+    verdictDeLAdresse({ ville, type, numero }, moi, GENS)?.mot ?? null;
+  assertEquals(
+    dit("Port-Amarée", "Maison", "7"),
+    "Nora Vasseur et Élio Vasseur habitent déjà ici. Garde ce numéro si vous vivez ensemble.",
+  );
+  assertEquals(
+    dit("Port-Amarée", "Maison", "7", "Nora Vasseur"),
+    "Élio Vasseur habite déjà ici. Garde ce numéro si vous vivez ensemble.",
+  );
+  assertEquals(
+    dit("Port-Amarée", "Maison", "2"),
+    "Personne n'habite encore à cette adresse.",
+  );
+  assertEquals([dit("", "Maison", "2"), dit("Pyrite", "", "2"), dit("Pyrite", "Maison", "")], [
+    null,
+    null,
+    null,
+  ]);
+});

@@ -573,7 +573,10 @@ const pageAvecScript = (corps, message = "", ariane = ARIANE_PRESENTATIONS) =>
 //  SANS CETTE OPTION, LE BANC NE POUVAIT PAS VOIR LE DÉFAUT : son
 //  décor a toujours porté le fil d'Ariane des Présentations, donc le
 //  module trouvait le forum même là où la vraie page ne le donne pas.
-async function monterLaFiche(message = "", { sujetVide = false, sansForum = false } = {}) {
+async function monterLaFiche(
+  message = "",
+  { sujetVide = false, sansForum = false, bottin = null } = {},
+) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1200 } });
   q.on("pageerror", (e) => {
     soucis.push("erreur JS (fiche) : " + e.message);
@@ -592,6 +595,26 @@ async function monterLaFiche(message = "", { sujetVide = false, sansForum = fals
         contentType: "text/javascript; charset=utf-8",
         body: readFileSync(R + "js/wild-mystery.js", "utf8"),
       });
+    }
+    //  LES BOTTINS, AVEC LES VRAIS FICHIERS DU DÉPÔT : un type ajouté à
+    //  `logements.json` est donc mesuré ici.
+    if (bottin !== null) {
+      const vrai = /\/data\/(supabase|lieux|logements|reservations-avatars)\.json$/
+        .exec(u.pathname);
+      if (vrai !== null) {
+        return route.fulfill({
+          contentType: "application/json",
+          body: readFileSync(`${R}data/${vrai[1]}.json`, "utf8"),
+        });
+      }
+      const rpc = /\/rpc\/(repertoire|visages_retenus)$/.exec(u.pathname);
+      if (rpc !== null) {
+        return route.fulfill({
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" },
+          body: JSON.stringify(bottin[rpc[1]]),
+        });
+      }
     }
     //  TOUT LE RESTE EST SERVI VIDE : le paquet va chercher d'autres
     //  fichiers pour d'autres modules, et aucun ne concerne la fiche.
@@ -2333,6 +2356,127 @@ const OUTILS = () => {
     img.dansLeMessage && img.creditDansLeMessage,
     JSON.stringify({ image: img.dansLeMessage, credit: img.creditDansLeMessage }),
   );
+  await q.close();
+}
+
+//  ── LA FICHE DIT SI LE VISAGE EST LIBRE ────────────────────────────
+const VOISIN = {
+  forumUserId: 7,
+  nom: "Ada Okafor",
+  faceclaim: "Dev Patel",
+  lieuDeVie: "Pyrite",
+  typeDeLogement: "Maison",
+  numeroDeLogement: 4,
+};
+const BOTTIN = {
+  repertoire: [VOISIN],
+  visages_retenus: [
+    { faceclaim: "Barry Keoghan", personnage: "Lou Ferreri", jusquAu: "2026-12-30T12:00:00Z" },
+  ],
+};
+console.log("\n── la fiche et les bottins ──");
+{
+  const q = await monterLaFiche("", { bottin: BOTTIN });
+  await q.evaluate(OUTILS);
+  const vu = await q.evaluate(async () => {
+    const dit = (id) => document.getElementById(id)?.textContent ?? null;
+    const choisir = async (id, v) => {
+      const m = document.getElementById(id);
+      m.value = v;
+      m.dispatchEvent(new Event("change", { bubbles: true }));
+      await globalThis.wmPause();
+    };
+    const visage = async (v) => {
+      globalThis.wmTaper("j-avatar", v);
+      await globalThis.wmPause();
+      return {
+        mot: dit("wmf-verdict-visage"),
+        pris: document.getElementById("wmf-verdict-visage")?.dataset.wmPris,
+      };
+    };
+    const s = {
+      villes: [...(document.getElementById("wmf-h-ville")?.options ?? [])].map((o) => o.text),
+      types: [...(document.getElementById("wmf-h-type")?.options ?? [])].map((o) => o.text),
+      demande: document.querySelector(".wmf-form__demande a")?.getAttribute("href"),
+      onglet: document.querySelector(".wmf-form__demande a")?.target,
+    };
+    if (s.villes.length === 0) return s;
+    s.pris = await visage("dev  PATEL");
+    s.enCours = await visage("Barry Keoghan");
+    s.libre = await visage("Hoyeon");
+    s.vide = await visage("");
+    await choisir("wmf-h-ville", "Pyrite");
+    await choisir("wmf-h-type", "Maison");
+    globalThis.wmTaper("h-numero", "4");
+    await globalThis.wmPause();
+    s.adresse = dit("wmf-verdict-adresse");
+    s.message = globalThis.wmMessage();
+    const c = document.querySelector(".wmf__avatar");
+    s.debord = c.scrollWidth - c.clientWidth;
+    const m = document.getElementById("wmf-h-ville");
+    m.selectedIndex = m.options.length - 1;
+    m.dispatchEvent(new Event("change", { bubbles: true }));
+    await globalThis.wmPause();
+    globalThis.wmTaper("h-ville", "Les Monts");
+    await globalThis.wmPause();
+    s.ailleurs = globalThis.wmMessage().includes("<wmf-h-ville>Les Monts</wmf-h-ville>");
+    s.typeGarde = document.getElementById("wmf-h-type")?.value;
+    return s;
+  });
+  dire(
+    "LA VILLE ET LE LOGEMENT SE CHOISISSENT",
+    vu.villes.includes("Pyrite") && (vu.villes.at(-1) ?? "").startsWith("Ailleurs") &&
+      vu.types.includes("Chambre d'hôtel"),
+    JSON.stringify([vu.villes, vu.types]),
+  );
+  dire(
+    "   et un type qui manque se demande, dans un autre onglet",
+    vu.demande === "/t995-demandes" && vu.onglet === "_blank",
+    JSON.stringify([vu.demande, vu.onglet]),
+  );
+  dire(
+    "UN VISAGE JOUÉ EST DIT PRIS, et par qui",
+    vu.pris?.pris === "oui" && vu.pris.mot.includes("Ada Okafor"),
+    JSON.stringify(vu.pris),
+  );
+  dire(
+    "   un visage retenu par une présentation aussi",
+    vu.enCours?.pris === "oui" && vu.enCours.mot.includes("Lou Ferreri"),
+    JSON.stringify(vu.enCours),
+  );
+  dire(
+    "   un visage libre le dit, et un champ vide ne dit rien",
+    vu.libre?.pris === "non" && vu.libre.mot.startsWith("Libre") && vu.vide.mot === "",
+    JSON.stringify([vu.libre, vu.vide]),
+  );
+  dire(
+    "L'ADRESSE DIT QUI Y HABITE, sans refuser",
+    (vu.adresse ?? "").includes("Ada Okafor"),
+    String(vu.adresse),
+  );
+  dire(
+    "   et les trois champs partent dans le message, sans les menus",
+    ["ville>Pyrite<", "type>Maison<", "numero>4<"].every((x) =>
+      (vu.message ?? "").includes(`<wmf-h-${x}`)
+    ) && !/<select|verdict|demande/.test(vu.message ?? ""),
+    (vu.message ?? "").slice(0, 200),
+  );
+  dire(
+    "   une ville hors liste s'écrit, et le logement reste",
+    vu.ailleurs === true && vu.typeGarde === "Maison",
+    JSON.stringify([vu.ailleurs, vu.typeGarde]),
+  );
+  dire("   et rien ne déborde", vu.debord <= 0, String(vu.debord));
+  if (Deno.args.includes("--photo")) {
+    await q.evaluate(() => globalThis.wmTaper("j-avatar", "Dev Patel"));
+    for (const l of [1200, 390]) {
+      await q.setViewportSize({ width: l, height: 1000 });
+      await q.locator("#wmf-verdict-visage").scrollIntoViewIfNeeded();
+      await q.screenshot({ path: `/tmp/fiche-bottin-${l}.png` });
+      await q.locator("#wmf-verdict-adresse").scrollIntoViewIfNeeded();
+      await q.screenshot({ path: `/tmp/fiche-adresse-${l}.png` });
+    }
+  }
   await q.close();
 }
 

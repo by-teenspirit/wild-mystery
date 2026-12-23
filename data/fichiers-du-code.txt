@@ -253,6 +253,8 @@ src/adaptateurs/forumactif/marqueur.test.ts
 src/adaptateurs/forumactif/marqueur.ts
 src/adaptateurs/forumactif/membres.test.ts
 src/adaptateurs/forumactif/membres.ts
+src/adaptateurs/forumactif/presentations.test.ts
+src/adaptateurs/forumactif/presentations.ts
 src/adaptateurs/forumactif/publication.test.ts
 src/adaptateurs/forumactif/publication.ts
 src/adaptateurs/forumactif/recherche.test.ts
@@ -261,6 +263,7 @@ src/adaptateurs/navigateur/auth-supabase.ts
 src/adaptateurs/navigateur/barre-d-actions.ts
 src/adaptateurs/navigateur/barre-de-balises.ts
 src/adaptateurs/navigateur/blocs.ts
+src/adaptateurs/navigateur/bottin-du-forum.ts
 src/adaptateurs/navigateur/carte-d-oeuf.ts
 src/adaptateurs/navigateur/catalogue.test.ts
 src/adaptateurs/navigateur/catalogue.ts
@@ -292,6 +295,7 @@ src/adaptateurs/navigateur/module-attente.test.ts
 src/adaptateurs/navigateur/module-attente.ts
 src/adaptateurs/navigateur/module-bilan.test.ts
 src/adaptateurs/navigateur/module-bilan.ts
+src/adaptateurs/navigateur/module-bottins.ts
 src/adaptateurs/navigateur/module-boutique.ts
 src/adaptateurs/navigateur/module-carnet.ts
 src/adaptateurs/navigateur/module-carte-a-coller.ts
@@ -446,6 +450,8 @@ src/application/rendre-les-fossiles.test.ts
 src/application/rendre-les-fossiles.ts
 src/application/resurrection.test.ts
 src/application/resurrection.ts
+src/application/retenir-les-visages.test.ts
+src/application/retenir-les-visages.ts
 src/application/servir-une-commande.test.ts
 src/application/servir-une-commande.ts
 src/application/sprite.test.ts
@@ -537,6 +543,8 @@ src/navigateur/bilan.test.ts
 src/navigateur/bilan.ts
 src/navigateur/boites.test.ts
 src/navigateur/boites.ts
+src/navigateur/bottins.test.ts
+src/navigateur/bottins.ts
 src/navigateur/boutique.test.ts
 src/navigateur/boutique.ts
 src/navigateur/brouillon.test.ts
@@ -786,6 +794,7 @@ supabase/migrations/0135_le_maitre_du_jeu_annonce_les_eclosions.sql
 supabase/migrations/0136_la_cloture_pose_de_nouveau_les_oeufs.sql
 supabase/migrations/0137_la_pension_rend_sa_case.sql
 supabase/migrations/0138_une_case_pour_chaque_pokemon.sql
+supabase/migrations/0139_un_visage_se_retient_et_l_adresse_se_precise.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -806,4 +815,5 @@ supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-rls.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
+supabase/tests/garanties-visages-retenus.sql
 supabase/tests/garanties.sql

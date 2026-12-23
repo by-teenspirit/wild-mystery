@@ -10,7 +10,7 @@
 
 import { assertEquals } from "@std/assert";
 import {
-  bottinsDepuis,
+  adresseDe,
   compte,
   faitsDuPersonnage,
   type Fiche,
@@ -27,8 +27,6 @@ import {
   texteCherchable,
   trancheDAge,
   valeur,
-  type VilleConnue,
-  villesDepuis,
 } from "./repertoire.ts";
 
 function fiche(
@@ -211,6 +209,8 @@ const JAKE: PersonnageDuRepertoire = {
   lieuDuMetier: "Le Club Krabby",
   villeDuMetier: "Port-Amarée",
   pseudoDeLaJoueuse: "teenspirit",
+  typeDeLogement: "Maison",
+  numeroDeLogement: 12,
 };
 
 const BRUT_JAKE = {
@@ -227,6 +227,8 @@ const BRUT_JAKE = {
   lieuDuMetier: "Le Club Krabby",
   villeDuMetier: "Port-Amarée",
   pseudoDeLaJoueuse: "teenspirit",
+  typeDeLogement: "Maison",
+  numeroDeLogement: 12,
 };
 
 Deno.test("LA RÉPONSE DE repertoire() SE LIT, ET SE MÉFIE DE SA FORME", () => {
@@ -247,6 +249,8 @@ Deno.test("LA RÉPONSE DE repertoire() SE LIT, ET SE MÉFIE DE SA FORME", () => 
     lieuDuMetier: "",
     villeDuMetier: "",
     pseudoDeLaJoueuse: "",
+    typeDeLogement: "",
+    numeroDeLogement: 0,
   }]);
 });
 
@@ -373,162 +377,19 @@ Deno.test("LES FAITS DE LA CARTE, DANS L'ORDRE, ET SANS LES VIDES", () => {
   );
 });
 
-// ── LES BOTTINS, DÉDUITS DE LA MÊME LISTE QUE LES CARTES ────────────
-
-const VILLES: VilleConnue[] = [
-  {
-    nom: "Port-Amarée",
-    lieux: [
-      { nom: "Le Club Krabby", genre: "Bar" },
-      { nom: "Le Phare", genre: "grand phare touristique" },
-    ],
-  },
-  { nom: "Samaragd", lieux: [{ nom: "Le Pain Doré", genre: "boulangerie-pâtisserie" }] },
-];
-
-const TROIS: PersonnageDuRepertoire[] = [
-  {
-    ...JAKE,
-    metier: "barman",
-    lieuDuMetier: "Le Club Krabby",
-    pseudoDeLaJoueuse: "teenspirit",
-  },
-  {
-    ...JAKE,
-    forumUserId: 5,
-    nom: "Erin Kavanagh",
-    faceclaim: "Elizabeth Olsen",
-    metier: "libraire",
-    lieuDeVie: "Lumirandé",
-    lieuDuMetier: "Le Pain Doré",
-    villeDuMetier: "Samaragd",
-    pseudoDeLaJoueuse: "Plumyts",
-  },
-  //  UN SEUL MOT : pas de nom de famille, et pas de faceclaim non plus.
-  {
-    ...JAKE,
-    forumUserId: 1,
-    nom: "Arceus",
-    faceclaim: "",
-    metier: "",
-    lieuDeVie: "",
-    lieuDuMetier: "",
-    villeDuMetier: "",
-    pseudoDeLaJoueuse: "",
-  },
-];
-
-Deno.test("LES BOTTINS VIENNENT DES MÊMES PERSONNAGES QUE LES CARTES", () => {
-  const b = bottinsDepuis(TROIS, VILLES);
-  //  LE PREMIER MOT EST LE PRÉNOM, et tout le monde en a un.
-  assertEquals(b.prenoms.map((l) => l.quoi), ["Arceus", "Erin", "Jake"]);
-  assertEquals(b.prenoms.map((l) => l.qui), ["Arceus", "Erin Kavanagh", "Jake Dalziel"]);
-  //  UN PERSONNAGE QUI N'A QU'UN MOT N'INVENTE PAS DE NOM DE FAMILLE.
-  assertEquals(b.noms.map((l) => l.quoi), ["Dalziel", "Kavanagh"]);
-  //  SANS FACECLAIM, PAS DE LIGNE : un bottin des avatars pris ne
-  //  compte pas les avatars libres.
-  assertEquals(b.faceclaims.map((l) => l.quoi), ["Boyd Holbrook", "Elizabeth Olsen"]);
+Deno.test("L'ADRESSE S'ÉCRIT SANS TROU, quoi qu'il y manque", () => {
+  const a = (lieuDeVie: string, typeDeLogement: string, numeroDeLogement: number) =>
+    adresseDe({ lieuDeVie, typeDeLogement, numeroDeLogement });
+  assertEquals(a("Port-Amarée", "Maison", 7), "Maison 7, Port-Amarée");
+  assertEquals(a("Samaragd", "", 0), "Samaragd", "validé avant la 0139");
+  assertEquals(a("Pyrite", "Caravane", 0), "Caravane, Pyrite");
+  assertEquals(a("", "", 0), "");
 });
 
-Deno.test("LE BOTTIN DES MÉTIERS MONTRE AUSSI LES PLACES LIBRES", () => {
-  const b = bottinsDepuis(TROIS, VILLES);
-  //  LES VILLES DANS L'ORDRE DU FICHIER, qui est celui des sujets du
-  //  forum — et pas un ordre alphabétique inventé ici.
-  assertEquals(b.villes.map((v) => v.nom), ["Port-Amarée", "Samaragd"]);
-  //  LES TROIS LIEUX SONT LÀ, Y COMPRIS CELUI OÙ PERSONNE NE
-  //  TRAVAILLE : c'est la place libre qu'on vient chercher.
-  assertEquals(b.villes[0].lieux.map((l) => l.nom), ["Le Club Krabby", "Le Phare"]);
-  assertEquals(b.villes[0].lieux[0].lignes, [{ quoi: "barman", qui: "Jake Dalziel" }]);
-  assertEquals(b.villes[0].lieux[1].lignes, []);
-  assertEquals(b.villes[1].lieux[0].lignes, [{ quoi: "libraire", qui: "Erin Kavanagh" }]);
-  //  LE GENRE DU LIEU SUIT, parce que « Le Phare » seul ne dit pas ce
-  //  qu'on y ferait.
-  assertEquals(b.villes[0].lieux[1].genre, "grand phare touristique");
-});
-
-Deno.test("UN LIEU DE MÉTIER HORS DES SUJETS NE DISPARAÎT PAS", () => {
-  //  Une fiche validée avant la 0101, ou une boutique ouverte dans un
-  //  sujet qu'on n'a pas relevé : la faire disparaître serait pire que
-  //  la montrer. Elle se range à part, et ce bloc dit de lui-même
-  //  qu'il y a à corriger.
-  const b = bottinsDepuis(
-    [{ ...JAKE, metier: "garde", lieuDuMetier: "La Vieille Tour", villeDuMetier: "Pyrite" }],
-    VILLES,
-  );
-  assertEquals(b.villes.at(-1)?.nom, "Hors des sujets de ville");
-  //  LE COUPLE SE LIT DANS LE NOM, pour qu'on sache quoi corriger.
-  assertEquals(b.villes.at(-1)?.lieux[0].nom, "Pyrite — La Vieille Tour");
-  assertEquals(b.villes.at(-1)?.lieux[0].lignes, [{ quoi: "garde", qui: "Jake Dalziel" }]);
-  //  ET IL N'APPARAÎT PAS QUAND TOUT TOMBE JUSTE.
-  assertEquals(
-    bottinsDepuis(TROIS, VILLES).villes.map((v) => v.nom),
-    ["Port-Amarée", "Samaragd"],
-  );
-});
-
-Deno.test("SANS data/lieux.json, LE BOTTIN DES MÉTIERS N'EXISTE PAS", () => {
-  //  Et les quatre autres tiennent : une panne de fichier ne doit pas
-  //  emporter la colonne entière.
-  const b = bottinsDepuis(TROIS);
-  assertEquals(b.villes.map((v) => v.nom), ["Hors des sujets de ville"]);
-  assertEquals(b.prenoms.length, 3);
-});
-
-Deno.test("LE BOTTIN DES MULTI-COMPTES NE PUBLIE QUE CE QUI EST DÉCLARÉ", () => {
-  const liste: PersonnageDuRepertoire[] = [
-    { ...JAKE, nom: "Erin Kavanagh", pseudoDeLaJoueuse: "Plumyts" },
-    { ...JAKE, nom: "Ozias Abernathy", pseudoDeLaJoueuse: "Plumyts" },
-    //  UNE JOUEUSE À UN SEUL PERSONNAGE N'EST PAS UN MULTI-COMPTE.
-    { ...JAKE, nom: "Jake Dalziel", pseudoDeLaJoueuse: "teenspirit" },
-    //  ET SANS PSEUDO DÉCLARÉ, ON N'EST NULLE PART : c'est le silence
-    //  qu'on a demandé, pas un trou.
-    { ...JAKE, nom: "Winnifred Sainclair", pseudoDeLaJoueuse: "" },
-  ];
-  const b = bottinsDepuis(liste, VILLES);
-  assertEquals(b.multicomptes.length, 1);
-  assertEquals(b.multicomptes[0].joueuse, "Plumyts");
-  assertEquals(b.multicomptes[0].personnages, ["Erin Kavanagh", "Ozias Abernathy"]);
-});
-
-Deno.test("LES BOTTINS SE RANGENT SANS TENIR COMPTE DES ACCENTS", () => {
-  const b = bottinsDepuis([
-    { ...JAKE, nom: "Zoé Abernathy", faceclaim: "Zoe Saldana" },
-    { ...JAKE, nom: "Élia Barrow", faceclaim: "Émilie Dequenne" },
-    { ...JAKE, nom: "Adam Crane", faceclaim: "Adam Driver" },
-  ], VILLES);
-  //  « Élia » SE RANGE ENTRE « Adam » ET « Zoé », et pas après eux :
-  //  un tri brut sur les codes met les majuscules accentuées en
-  //  dernier, et un bottin où É vient après Z ne se parcourt pas.
-  assertEquals(b.prenoms.map((l) => l.quoi), ["Adam", "Élia", "Zoé"]);
-  assertEquals(b.faceclaims.map((l) => l.quoi), [
-    "Adam Driver",
-    "Émilie Dequenne",
-    "Zoe Saldana",
-  ]);
-});
-
-Deno.test("UN RÉPERTOIRE VIDE NE DONNE QUE DES PLACES LIBRES, PAS UNE PANNE", () => {
-  const b = bottinsDepuis([], VILLES);
-  assertEquals(b.prenoms, []);
-  assertEquals(b.noms, []);
-  assertEquals(b.faceclaims, []);
-  assertEquals(b.multicomptes, []);
-  //  LES TROIS LIEUX RESTENT, tous libres : c'est exactement ce que
-  //  dit un forum où personne n'a encore de métier.
-  assertEquals(b.villes.flatMap((v) => v.lieux).length, 3);
-  assertEquals(b.villes.flatMap((v) => v.lieux).every((l) => l.lignes.length === 0), true);
-});
-
-Deno.test("LES LIEUX SE LISENT, ET UNE FORME ABÎMÉE NE PLANTE PAS", () => {
-  assertEquals(villesDepuis({ villes: VILLES }).length, 2);
-  assertEquals(villesDepuis(null), []);
-  assertEquals(villesDepuis({ villes: "pas une liste" }), []);
-  //  UNE VILLE SANS NOM N'EST PAS UNE VILLE, et un lieu sans nom non
-  //  plus : on les écarte au lieu d'afficher des cases vides.
-  assertEquals(
-    villesDepuis({ villes: [{ nom: "", lieux: [] }, { nom: "Pyrite", lieux: [{ nom: "" }] }] }),
-    [{ nom: "Pyrite", lieux: [] }],
-  );
+Deno.test("UN NUMÉRO QUI N'EN EST PAS UN VAUT ZÉRO", () => {
+  const n = (numeroDeLogement: unknown) =>
+    personnagesDepuis([{ nom: "Ana", numeroDeLogement }])[0].numeroDeLogement;
+  assertEquals([n(7), n("7"), n(-1), n(2.5), n(null)], [7, 0, 0, 0, 0]);
 });
 
 Deno.test("la tranche d'âge lit l'âge, pas le jour de la date", () => {

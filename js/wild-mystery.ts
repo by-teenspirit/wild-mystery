@@ -30,6 +30,7 @@ import { CoinOutils } from "../src/adaptateurs/navigateur/coin-outils.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
 import { poserLAttenteDeReleve } from "../src/adaptateurs/navigateur/module-attente.ts";
 import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
+import { fichiersDe, lireLeBottin } from "../src/adaptateurs/navigateur/bottin-du-forum.ts";
 import { lireLesStarters, poserLaFiche } from "../src/adaptateurs/navigateur/module-fiche.ts";
 import { estUneFicheEntiere } from "../src/navigateur/fiche.ts";
 import { BarreDActions } from "../src/adaptateurs/navigateur/barre-d-actions.ts";
@@ -877,6 +878,14 @@ function poserLeFormulaireDeFiche(): void {
       const r = await fetch(`${RACINE}starters.json`, { credentials: "omit" });
       if (!r.ok) throw new Error(String(r.status));
       return lireLesStarters(await r.json());
+    },
+    bottin: async () => {
+      const config = await configSupabase();
+      if (config === null || RACINE === null) throw new Error("BASE_ABSENTE");
+      return await lireLeBottin({
+        fichier: fichiersDe(RACINE),
+        base: (fonction) => appeler(config, fonction, {}),
+      });
     },
   });
 }

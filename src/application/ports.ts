@@ -1640,6 +1640,49 @@ export interface Staff {
   ): Promise<StaffSynchronise>;
 }
 
+// ── les présentations et leurs visages ──────────────────────────────
+
+/** Ce qu'une présentation en attente dit d'elle-même. */
+export type PresentationLue = {
+  readonly sujetId: number;
+  readonly forumUserId: number;
+  readonly personnage: string;
+  /** Vide : le champ n'est pas encore rempli. */
+  readonly faceclaim: string;
+  readonly ville: string;
+  readonly typeDeLogement: string;
+  readonly numeroDeLogement: number | null;
+};
+
+/** Toutes les présentations du forum, à cet instant.
+ *
+ *  LA LISTE EST ENTIÈRE OU ELLE N'EST PAS : une présentation absente
+ *  des trois listes est tenue pour supprimée, et son visage libéré. Un
+ *  lecteur qui n'a pas pu lire la section lève ; il ne rend pas vide. */
+export type PresentationsDuForum = {
+  readonly enCours: readonly PresentationLue[];
+  /** Les sujets de la section des présentations validées. */
+  readonly validees: readonly number[];
+  /** Des sujets qui existent, et dont la page n'a pas pu être lue. */
+  readonly illisibles: readonly number[];
+};
+
+export interface LecteurDesPresentations {
+  presentationsDuForum(): Promise<PresentationsDuForum>;
+}
+
+/** Ce qu'un passage a changé. Les trois listes portent des noms
+ *  d'acteurs, pour que le journal se lise. */
+export type VisagesSuivis = {
+  readonly retenus: readonly string[];
+  readonly liberes: readonly string[];
+  readonly refuses: readonly string[];
+};
+
+export interface RegistreDesVisages {
+  suivre(presentations: PresentationsDuForum): Promise<VisagesSuivis>;
+}
+
 /** Un personnage dont le pseudo a changé côté forum. */
 export type Renommage = {
   readonly forumUserId: number;

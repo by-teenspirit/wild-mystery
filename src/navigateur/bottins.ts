@@ -1,0 +1,547 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/navigateur/bottins.ts — ce que disent les bottins
+//
+//  « On a besoin des bottins de noms, prénoms, métiers, faceclaims et
+//  lieu d'habitation, et des multicomptes aussi. » « Un onglet pour une
+//  recherche complète serait cool, plus une recherche par onglet. » —
+//  23 décembre 2026.
+//
+//  AUCUN DOM ICI. `module-bottins.ts` dessine, ce fichier décide.
+//
+//  ── UNE SEULE SOURCE PAR CHOSE ──────────────────────────────────────
+//
+//  Les personnages viennent de `repertoire()`, les visages retenus de
+//  `visages_retenus()` (0139), les lieux de `data/lieux.json`, les types
+//  de logement de `data/logements.json`, et les réservations faites à la
+//  main sur Pub RPG Design de `data/reservations-avatars.json` — le
+//  fichier d'où sort déjà le message PRD.
+//
+//  LE PREMIER MOT EST LE PRÉNOM, LE RESTE LE NOM. C'est faux pour qui en
+//  porte deux, et ça se corrige à la lecture : une règle plus savante se
+//  tromperait autrement, sans qu'on sache comment.
+// ════════════════════════════════════════════════════════════════════
+
+import { adresseDe, type PersonnageDuRepertoire, sansAccent } from "./repertoire.ts";
+
+const mot = (x: unknown): string => (typeof x === "string" ? x.trim() : "");
+
+function objets(brut: unknown): Record<string, unknown>[] {
+  return Array.isArray(brut)
+    ? brut.filter((x): x is Record<string, unknown> => typeof x === "object" && x !== null)
+    : [];
+}
+
+function champ(brut: unknown, clef: string): unknown {
+  return typeof brut === "object" && brut !== null
+    ? (brut as Record<string, unknown>)[clef]
+    : undefined;
+}
+
+// ── ce que les fichiers et la base rendent ──────────────────────────
+
+export type VilleConnue = {
+  readonly nom: string;
+  readonly lieux: readonly { readonly nom: string; readonly genre: string }[];
+};
+
+/** Lit `data/lieux.json`. Une forme inattendue rend une liste vide. */
+export function villesDepuis(brut: unknown): VilleConnue[] {
+  return objets(champ(brut, "villes")).flatMap((v) => {
+    const nom = mot(v.nom);
+    if (nom === "") return [];
+    const lieux = objets(v.lieux)
+      .map((l) => ({ nom: mot(l.nom), genre: mot(l.genre) }))
+      .filter((l) => l.nom !== "");
+    return [{ nom, lieux }];
+  });
+}
+
+export type TypeDeLogement = { readonly nom: string; readonly pluriel: string };
+
+export type Logements = {
+  readonly types: readonly TypeDeLogement[];
+  /** Le sujet où demander un type qui manque, ou `""`. */
+  readonly demandes: string;
+};
+
+export const SANS_LOGEMENTS: Logements = { types: [], demandes: "" };
+
+/** Lit `data/logements.json`. */
+export function logementsDepuis(brut: unknown): Logements {
+  const types = objets(champ(brut, "types")).flatMap((t) => {
+    const nom = mot(t.nom);
+    return nom === "" ? [] : [{ nom, pluriel: mot(t.pluriel) || nom }];
+  });
+  const demandes = mot(champ(brut, "demandes"));
+  //  UNE ADRESSE DU FORUM, ET RIEN D'AUTRE : elle devient un `href`.
+  return { types, demandes: /^\/t\d+(?:p\d+)?-/.test(demandes) ? demandes : "" };
+}
+
+export type VisageRetenu = {
+  readonly faceclaim: string;
+  readonly personnage: string;
+  /** Une date ISO, ou `""` quand la fiche est validée. */
+  readonly jusquAu: string;
+};
+
+/** Lit la réponse de `visages_retenus()`. */
+export function retenusDepuis(brut: unknown): VisageRetenu[] {
+  return objets(brut).flatMap((r) => {
+    const faceclaim = mot(r.faceclaim);
+    return faceclaim === ""
+      ? []
+      : [{ faceclaim, personnage: mot(r.personnage), jusquAu: mot(r.jusquAu) }];
+  });
+}
+
+export type Reservation = { readonly faceclaim: string; readonly pseudo: string };
+
+/** Lit `data/reservations-avatars.json`. */
+export function reservationsDepuis(brut: unknown): Reservation[] {
+  return objets(champ(brut, "reservations")).flatMap((r) => {
+    const faceclaim = mot(r.faceclaim);
+    return faceclaim === "" ? [] : [{ faceclaim, pseudo: mot(r.pseudo) }];
+  });
+}
+
+/** Tout ce que les bottins savent. */
+export type Savoir = {
+  readonly personnages: readonly PersonnageDuRepertoire[];
+  readonly retenus: readonly VisageRetenu[];
+  readonly reservations: readonly Reservation[];
+  readonly villes: readonly VilleConnue[];
+  readonly logements: Logements;
+};
+
+// ── chercher ────────────────────────────────────────────────────────
+
+/** Deux façons d'écrire le même nom ont la même clé. JUMELLE de
+ *  `cle_de_visage()` dans la 0139 : c'est la base qui tranche, celle-ci
+ *  ne fait que prévenir avant l'envoi. */
+export function cleDuNom(nom: string): string {
+  return sansAccent(nom).replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Tous les mots cherchés sont-ils dans l'un de ces textes ? */
+export function repond(recherche: string, ...textes: readonly string[]): boolean {
+  const dans = cleDuNom(textes.join(" "));
+  return cleDuNom(recherche).split(" ").every((m) => dans.includes(m));
+}
+
+function parOrdre(a: string, b: string): number {
+  return sansAccent(a).localeCompare(sansAccent(b), "fr");
+}
+
+/** Ce qui se lit sur une ligne : ce qui est pris, et par qui. */
+export type Ligne = {
+  readonly quoi: string;
+  readonly qui: string;
+  /** Le numéro du compte, pour que le nom y mène. 0 : pas de lien. */
+  readonly compte: number;
+};
+
+/** Range sous leur première lettre, comme un vrai bottin. */
+export function parLettre<L extends { readonly quoi: string }>(
+  lignes: readonly L[],
+): readonly { readonly lettre: string; readonly lignes: readonly L[] }[] {
+  const groupes = new Map<string, L[]>();
+  for (const l of lignes) {
+    const premiere = (cleDuNom(l.quoi)[0] ?? "").toUpperCase();
+    const lettre = /[A-Z]/.test(premiere) ? premiere : "#";
+    groupes.set(lettre, [...(groupes.get(lettre) ?? []), l]);
+  }
+  return [...groupes].map(([lettre, siennes]) => ({ lettre, lignes: siennes }))
+    .sort((a, b) => a.lettre.localeCompare(b.lettre));
+}
+
+// ── les noms ────────────────────────────────────────────────────────
+
+const prenomDe = (nom: string): string => nom.split(/\s+/)[0];
+const familleDe = (nom: string): string => nom.split(/\s+/).slice(1).join(" ");
+
+export function bottinDesPrenoms(gens: readonly PersonnageDuRepertoire[]): readonly Ligne[] {
+  return gens
+    .map((p) => ({ quoi: prenomDe(p.nom), qui: p.nom, compte: p.forumUserId }))
+    .sort((a, b) => parOrdre(a.quoi, b.quoi));
+}
+
+/** UNE LIGNE PAR FAMILLE, et ses membres en face : c'est la question
+ *  qu'on se pose — « les Dalziel, ils sont combien ? ». Un personnage
+ *  d'un seul mot n'a pas de nom de famille, on ne lui en invente pas. */
+export function bottinDesNoms(gens: readonly PersonnageDuRepertoire[]): readonly Ligne[] {
+  const familles = new Map<string, PersonnageDuRepertoire[]>();
+  for (const p of gens) {
+    const nom = familleDe(p.nom);
+    if (nom === "") continue;
+    const cle = cleDuNom(nom);
+    familles.set(cle, [...(familles.get(cle) ?? []), p]);
+  }
+  return [...familles.values()].map((siens) => ({
+    quoi: familleDe(siens[0].nom),
+    qui: siens.map((p) => prenomDe(p.nom)).sort(parOrdre).join(", "),
+    compte: siens.length === 1 ? siens[0].forumUserId : 0,
+  })).sort((a, b) => parOrdre(a.quoi, b.quoi));
+}
+
+// ── les visages ─────────────────────────────────────────────────────
+
+export const ETATS = ["joue", "en-cours", "reserve"] as const;
+export type EtatDeVisage = typeof ETATS[number];
+
+const MOT_DE_LETAT: Record<EtatDeVisage, string> = {
+  "joue": "Joué",
+  "en-cours": "En cours",
+  "reserve": "Réservé",
+};
+export function motDeLEtat(e: EtatDeVisage): string {
+  return MOT_DE_LETAT[e];
+}
+
+export type LigneDeVisage = Ligne & {
+  readonly etat: EtatDeVisage;
+  readonly jusquAu: string;
+};
+
+/** « 30 décembre ». Vide si la date n'en est pas une.
+ *
+ *  À L'HEURE DE PARIS : c'est celle du forum, et une réservation qui
+ *  finit à 23 h 30 ne doit pas changer de jour selon qui la lit. */
+export function jourEnClair(iso: string): string {
+  const d = Date.parse(iso);
+  return Number.isNaN(d) ? "" : new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Paris",
+  }).format(d).replace(/^1 /, "1er ");
+}
+
+/** Le bottin des faceclaims, UNE LIGNE PAR VISAGE.
+ *
+ *  JOUÉ L'EMPORTE SUR EN COURS, QUI L'EMPORTE SUR RÉSERVÉ : c'est le
+ *  chemin normal du même visage — on le réserve sur PRD, on poste, on
+ *  est validé. Trois lignes pour une personne feraient croire à trois
+ *  personnes.
+ *
+ *  MAIS UN « EN COURS » GARDÉ POUR QUELQU'UN LE DIT. Le script ne sait
+ *  pas si c'est la même personne qui poste ; le staff, si. */
+export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
+  const lignes = new Map<string, LigneDeVisage>();
+  for (const p of s.personnages) {
+    const cle = cleDuNom(p.faceclaim);
+    if (cle === "" || lignes.has(cle)) continue;
+    lignes.set(cle, {
+      quoi: p.faceclaim,
+      qui: p.nom,
+      compte: p.forumUserId,
+      etat: "joue",
+      jusquAu: "",
+    });
+  }
+  const gardes = new Map(s.reservations.map((r) => [cleDuNom(r.faceclaim), r]));
+  for (const r of s.retenus) {
+    const cle = cleDuNom(r.faceclaim);
+    if (cle === "" || lignes.has(cle)) continue;
+    const jour = jourEnClair(r.jusquAu);
+    const pour = gardes.get(cle)?.pseudo ?? "";
+    lignes.set(cle, {
+      quoi: r.faceclaim,
+      qui: [
+        r.personnage || "présentation postée",
+        jour === "" ? "" : `jusqu'au ${jour}`,
+        pour === "" ? "" : `gardé pour ${pour}`,
+      ].filter((x) => x !== "").join(" · "),
+      compte: 0,
+      etat: "en-cours",
+      jusquAu: r.jusquAu,
+    });
+  }
+  for (const [cle, r] of gardes) {
+    if (cle === "" || lignes.has(cle)) continue;
+    lignes.set(cle, {
+      quoi: r.faceclaim,
+      qui: r.pseudo === "" ? "gardé" : `gardé pour ${r.pseudo}`,
+      compte: 0,
+      etat: "reserve",
+      jusquAu: "",
+    });
+  }
+  return [...lignes.values()].sort((a, b) => parOrdre(a.quoi, b.quoi));
+}
+
+// ── les métiers ─────────────────────────────────────────────────────
+
+export type LieuDuBottin = {
+  readonly nom: string;
+  readonly genre: string;
+  /** Tous ceux qui y travaillent : un lieu n'a pas de limite. */
+  readonly gens: readonly PersonnageDuRepertoire[];
+};
+export type VilleDesMetiers = {
+  readonly nom: string;
+  readonly lieux: readonly LieuDuBottin[];
+};
+
+/** Qui travaille où, ville par ville, lieux vides compris.
+ *
+ *  LA CLÉ EST LE COUPLE VILLE + LIEU : « Le Ronflex Resort » existe à
+ *  Pyrite, Phenacit et Samaragd (0101).
+ *
+ *  CE QUI NE TOMBE DANS AUCUN LIEU CONNU S'AFFICHE QUAND MÊME, dans un
+ *  dernier bloc : un métier sans lieu, ou une boutique pas encore
+ *  relevée. Le taire ferait croire que le personnage ne travaille pas. */
+export function bottinDesMetiers(
+  gens: readonly PersonnageDuRepertoire[],
+  villes: readonly VilleConnue[],
+): readonly VilleDesMetiers[] {
+  const actifs = gens.filter((p) => p.metier !== "")
+    .sort((a, b) => parOrdre(a.nom, b.nom));
+  const places = new Set<PersonnageDuRepertoire>();
+  const sortie: VilleDesMetiers[] = villes.map((v) => ({
+    nom: v.nom,
+    lieux: v.lieux.map((l) => {
+      const siens = actifs.filter((p) =>
+        cleDuNom(p.villeDuMetier) === cleDuNom(v.nom) &&
+        cleDuNom(p.lieuDuMetier) === cleDuNom(l.nom)
+      );
+      for (const p of siens) places.add(p);
+      return { ...l, gens: siens };
+    }),
+  }));
+  const ailleurs = new Map<string, PersonnageDuRepertoire[]>();
+  for (const p of actifs) {
+    if (places.has(p)) continue;
+    const ou = [p.lieuDuMetier, p.villeDuMetier].filter((x) => x !== "").join(", ") ||
+      "Sans lieu précis";
+    ailleurs.set(ou, [...(ailleurs.get(ou) ?? []), p]);
+  }
+  if (ailleurs.size > 0) {
+    sortie.push({
+      nom: "Ailleurs",
+      lieux: [...ailleurs].map(([nom, siens]) => ({ nom, genre: "", gens: siens }))
+        .sort((a, b) => parOrdre(a.nom, b.nom)),
+    });
+  }
+  return sortie;
+}
+
+// ── les habitations ─────────────────────────────────────────────────
+
+export type Logement = {
+  readonly numero: number;
+  readonly gens: readonly PersonnageDuRepertoire[];
+};
+export type LogementsDUnType = {
+  readonly type: TypeDeLogement;
+  /** Le plus petit numéro où personne n'habite. */
+  readonly libre: number;
+  readonly logements: readonly Logement[];
+};
+export type VilleDesHabitants = {
+  readonly nom: string;
+  readonly types: readonly LogementsDUnType[];
+  /** Ceux dont on ne sait que la ville. */
+  readonly aPreciser: readonly PersonnageDuRepertoire[];
+  readonly habitants: number;
+};
+
+/** Qui habite où : ville, type, numéro.
+ *
+ *  DEUX PERSONNAGES AU MÊME NUMÉRO VIVENT ENSEMBLE. Ce n'est pas un
+ *  doublon à refuser, c'est une colocation à montrer.
+ *
+ *  LES VILLES CONNUES SONT TOUTES LÀ, même vides, celles qui sont
+ *  habitées d'abord. Une ville qu'on ne connaît pas s'ajoute à la fin
+ *  plutôt que de perdre son habitant. */
+export function bottinDesHabitations(
+  gens: readonly PersonnageDuRepertoire[],
+  villes: readonly VilleConnue[],
+  types: readonly TypeDeLogement[],
+): readonly VilleDesHabitants[] {
+  const loges = gens.filter((p) => p.lieuDeVie !== "")
+    .sort((a, b) => parOrdre(a.nom, b.nom));
+  const noms = new Map(villes.map((v) => [cleDuNom(v.nom), v.nom]));
+  for (const p of loges) {
+    if (!noms.has(cleDuNom(p.lieuDeVie))) noms.set(cleDuNom(p.lieuDeVie), p.lieuDeVie);
+  }
+  const sortie = [...noms].map(([cle, nom]): VilleDesHabitants => {
+    const ici = loges.filter((p) => cleDuNom(p.lieuDeVie) === cle);
+    const precis = ici.filter((p) => p.typeDeLogement !== "" && p.numeroDeLogement > 0);
+    const connus = new Map(types.map((t) => [cleDuNom(t.nom), t]));
+    for (const p of precis) {
+      const c = cleDuNom(p.typeDeLogement);
+      if (!connus.has(c)) connus.set(c, { nom: p.typeDeLogement, pluriel: p.typeDeLogement });
+    }
+    return {
+      nom,
+      types: [...connus].flatMap(([c, type]) => {
+        const siens = precis.filter((p) => cleDuNom(p.typeDeLogement) === c);
+        if (siens.length === 0) return [];
+        const numeros = [...new Set(siens.map((p) => p.numeroDeLogement))].sort((a, b) =>
+          a - b
+        );
+        let libre = 1;
+        while (numeros.includes(libre)) libre += 1;
+        return [{
+          type,
+          libre,
+          logements: numeros.map((numero) => ({
+            numero,
+            gens: siens.filter((p) => p.numeroDeLogement === numero),
+          })),
+        }];
+      }),
+      aPreciser: ici.filter((p) => !precis.includes(p)),
+      habitants: ici.length,
+    };
+  });
+  return [
+    ...sortie.filter((v) => v.habitants > 0),
+    ...sortie.filter((v) => v.habitants === 0),
+  ];
+}
+
+// ── les multicomptes ────────────────────────────────────────────────
+
+export type Multicompte = {
+  readonly pseudo: string;
+  readonly personnages: readonly PersonnageDuRepertoire[];
+};
+
+/** CE QUI EST DÉCLARÉ, JAMAIS CE QUI SE DEVINE : deux personnages se
+ *  retrouvent ensemble parce qu'on a écrit le même pseudo à la
+ *  validation, pas parce qu'ils partagent une connexion (0101). */
+export function bottinDesMulticomptes(
+  gens: readonly PersonnageDuRepertoire[],
+): readonly Multicompte[] {
+  const siens = new Map<string, PersonnageDuRepertoire[]>();
+  for (const p of gens) {
+    const cle = cleDuNom(p.pseudoDeLaJoueuse);
+    if (cle !== "") siens.set(cle, [...(siens.get(cle) ?? []), p]);
+  }
+  return [...siens.values()].filter((l) => l.length > 1)
+    .map((l) => ({
+      pseudo: l[0].pseudoDeLaJoueuse,
+      personnages: [...l].sort((a, b) => parOrdre(a.nom, b.nom)),
+    }))
+    .sort((a, b) => parOrdre(a.pseudo, b.pseudo));
+}
+
+// ── tout, d'un coup ─────────────────────────────────────────────────
+
+export const BOTTINS = [
+  "faceclaims",
+  "noms",
+  "prenoms",
+  "metiers",
+  "habitations",
+  "multicomptes",
+] as const;
+export type CleDeBottin = typeof BOTTINS[number];
+
+export type Sommaire = ReadonlyMap<CleDeBottin, readonly Ligne[]>;
+
+/** Les six bottins, à plat : une ligne par chose prise. C'est ce que
+ *  la recherche complète parcourt, et ce que comptent les onglets. */
+export function toutesLesLignes(s: Savoir): Sommaire {
+  const gens = [...s.personnages].sort((a, b) => parOrdre(a.nom, b.nom));
+  return new Map<CleDeBottin, readonly Ligne[]>([
+    ["faceclaims", bottinDesVisages(s)],
+    ["noms", bottinDesNoms(gens)],
+    ["prenoms", bottinDesPrenoms(gens)],
+    [
+      "metiers",
+      gens.filter((p) => p.metier !== "").map((p) => ({
+        quoi: p.metier,
+        qui: [p.nom, p.lieuDuMetier].filter((x) => x !== "").join(", "),
+        compte: p.forumUserId,
+      })).sort((a, b) => parOrdre(a.quoi, b.quoi)),
+    ],
+    [
+      "habitations",
+      gens.filter((p) => p.lieuDeVie !== "").map((p) => ({
+        quoi: adresseDe(p),
+        qui: p.nom,
+        compte: p.forumUserId,
+      })).sort((a, b) => parOrdre(a.quoi, b.quoi)),
+    ],
+    [
+      "multicomptes",
+      bottinDesMulticomptes(gens).map((m) => ({
+        quoi: m.pseudo,
+        qui: m.personnages.map((p) => p.nom).join(", "),
+        compte: 0,
+      })),
+    ],
+  ]);
+}
+
+export type Reponse = Ligne & { readonly bottin: CleDeBottin };
+
+/** La recherche complète. Une recherche vide ne répond rien : la page
+ *  montre alors le sommaire. */
+export function chercherPartout(recherche: string, sommaire: Sommaire): readonly Reponse[] {
+  if (cleDuNom(recherche) === "") return [];
+  return [...sommaire].flatMap(([bottin, lignes]) =>
+    lignes.filter((l) => repond(recherche, l.quoi, l.qui)).map((l) => ({ ...l, bottin }))
+  );
+}
+
+// ── ce que la fiche de présentation en dit ──────────────────────────
+
+export type Verdict = { readonly libre: boolean; readonly mot: string };
+
+/** Ce visage est-il libre, pour ce personnage-là ?
+ *
+ *  SON PROPRE VISAGE N'EST PAS « PRIS » : en rouvrant sa fiche, on lirait
+ *  sinon que quelqu'un d'autre l'a. On se reconnaît au nom du
+ *  personnage, qui est tout ce que la page publique donne. */
+export function verdictDuVisage(
+  saisie: string,
+  personnage: string,
+  visages: readonly LigneDeVisage[],
+): Verdict | null {
+  const cle = cleDuNom(saisie);
+  if (cle === "") return null;
+  const v = visages.find((x) => cleDuNom(x.quoi) === cle);
+  if (v === undefined) {
+    return { libre: true, mot: "Libre. Il sera retenu 7 jours quand tu posteras ta fiche." };
+  }
+  const moi = cleDuNom(personnage);
+  if (moi !== "" && v.etat === "joue" && cleDuNom(v.qui) === moi) {
+    return { libre: true, mot: "C'est ton faceclaim." };
+  }
+  if (moi !== "" && v.etat === "en-cours" && cleDuNom(v.qui.split(" · ")[0]) === moi) {
+    const jour = jourEnClair(v.jusquAu);
+    return {
+      libre: true,
+      mot: jour === "" ? "Il est retenu pour toi." : `Il est retenu pour toi jusqu'au ${jour}.`,
+    };
+  }
+  return v.etat === "reserve"
+    ? { libre: false, mot: `Réservé, ${v.qui}. Si c'est toi, tu peux continuer.` }
+    : v.etat === "joue"
+    ? { libre: false, mot: `Déjà pris, joué par ${v.qui}.` }
+    : { libre: false, mot: `Déjà pris : ${v.qui}.` };
+}
+
+/** Quelqu'un habite-t-il déjà là ? Ce n'est jamais un refus. */
+export function verdictDeLAdresse(
+  a: { readonly ville: string; readonly type: string; readonly numero: string },
+  personnage: string,
+  gens: readonly PersonnageDuRepertoire[],
+): Verdict | null {
+  const n = Number(/\d+/.exec(a.numero)?.[0] ?? "");
+  if (a.ville.trim() === "" || a.type.trim() === "" || !(n > 0)) return null;
+  const la = gens.filter((p) =>
+    cleDuNom(p.lieuDeVie) === cleDuNom(a.ville) &&
+    cleDuNom(p.typeDeLogement) === cleDuNom(a.type) &&
+    p.numeroDeLogement === n && cleDuNom(p.nom) !== cleDuNom(personnage)
+  ).map((p) => p.nom);
+  if (la.length === 0) return { libre: true, mot: "Personne n'habite encore à cette adresse." };
+  const qui = la.length === 1 ? la[0] : `${la.slice(0, -1).join(", ")} et ${la.at(-1)}`;
+  return {
+    libre: true,
+    mot: `${qui} ${la.length === 1 ? "habite" : "habitent"} déjà ici. ` +
+      "Garde ce numéro si vous vivez ensemble.",
+  };
+}

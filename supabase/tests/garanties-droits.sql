@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(185);
+select plan(188);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -120,6 +120,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler utiliser_une_ct')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'utiliser_une_ct' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler visages_retenus')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'visages_retenus' limit 1;
 
 --  ── 2 · LES LECTURES PUBLIQUES RESTENT PUBLIQUES ──────────────
 select ok(has_function_privilege('anon', p.oid, 'execute'),
@@ -728,6 +732,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'renommer_les_joueurs reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'renommer_les_joueurs' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'suivre_les_presentations reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'suivre_les_presentations' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'suivre_les_presentations reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'suivre_les_presentations' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'synchroniser_le_staff reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

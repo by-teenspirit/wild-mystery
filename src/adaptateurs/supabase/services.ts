@@ -27,12 +27,15 @@ import type {
   Menage,
   MenageFait,
   Paliers,
+  PresentationsDuForum,
   RegistreDesPseudos,
   RegistreDesRp,
+  RegistreDesVisages,
   Renommage,
   Staff,
   StaffSynchronise,
   SujetDUnJoueur,
+  VisagesSuivis,
 } from "../../application/ports.ts";
 import { AppelEchoue, type AppelSql } from "./appel.ts";
 
@@ -364,6 +367,39 @@ export class StaffSupabase implements Staff {
       entres: liste("entres", entres),
       sortis: liste("sortis", sortis),
       total,
+    };
+  }
+}
+
+// ── les visages retenus ─────────────────────────────────────────────
+
+/** `suivre_les_presentations` (migration `0139`).
+ *
+ *  ELLE REÇOIT TOUT, à chaque passage : c'est l'absence d'une
+ *  présentation qui dit qu'elle a été supprimée. Les règles — sept
+ *  jours, premier arrivé, l'ancien gardé si le nouveau est pris — sont
+ *  dans la fonction, et nulle part ici. */
+export class VisagesSupabase implements RegistreDesVisages {
+  constructor(private readonly appeler: AppelSql) {}
+
+  async suivre(presentations: PresentationsDuForum): Promise<VisagesSuivis> {
+    const nom = "suivre_les_presentations";
+    const recu = await this.appeler(nom, { p: presentations });
+    if (typeof recu !== "object" || recu === null) {
+      throw new AppelEchoue(nom, `objet attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    const o = recu as Record<string, unknown>;
+    const liste = (quoi: string): readonly string[] => {
+      const v = o[quoi];
+      if (!Array.isArray(v) || v.some((x) => typeof x !== "string")) {
+        throw new AppelEchoue(nom, `${quoi} illisible : ${JSON.stringify(v)}`);
+      }
+      return v as string[];
+    };
+    return {
+      retenus: liste("retenus"),
+      liberes: liste("liberes"),
+      refuses: liste("refuses"),
     };
   }
 }
