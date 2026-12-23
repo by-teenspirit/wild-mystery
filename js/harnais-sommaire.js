@@ -4994,10 +4994,10 @@ ${MOT_DE_CLOTURE}`;
     avatar: "l'adresse de l'image",
     "avatar-credit": "qui l'a faite",
     caractere: "son caract\xE8re, en quelques lignes",
-    attentes: "ce que tu attends de qui le prendra",
-    "h-texte": "son histoire, d'un seul tenant",
+    attentes: "\xE9cris ici ce que tu attends de qui le prendra",
+    "h-texte": "raconte son histoire ici",
     "m-date": "la date",
-    "m-texte": "ce qui s'est pass\xE9",
+    "m-texte": "raconte ici ce qui s'est pass\xE9 \xE0 cette date",
     "m-image": "l'adresse de l'image",
     "m-credit": "qui l'a faite",
     "p-image": "l'adresse de l'image",
@@ -5010,6 +5010,14 @@ ${MOT_DE_CLOTURE}`;
       c.invite
     ]))
   };
+  function inviteDe(clef, modele) {
+    if (modele === "groupe") {
+      if (clef === "h-texte") return "pr\xE9sente le groupe ici";
+      if (clef === "p-intitule") return "sa place dans le groupe, en deux mots";
+      if (clef === "p-description") return "qui c'est, en d\xE9tail";
+    }
+    return INVITES[clef] ?? "";
+  }
   function echappe(texte5) {
     return texte5.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -5047,7 +5055,9 @@ ${MOT_DE_CLOTURE}`;
     if (h.mode === "pave") {
       return `<div class="wmp__histoire wmp__histoire--pave">` + bandeau + `<wmp-h-mode>pave</wmp-h-mode><div class="wmp__pave">${balise("h-texte", h.texte, pourEcrire)}</div></div>`;
     }
-    const moments = h.moments.map((m) => `<div class="wmp__moment"><div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div><div class="wmp__moment-corps"><div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div>` + cadre("wmp__cadre wmp__cadre--moment", m.image, "m-image", "m-credit", m.credit, pourEcrire) + `</div></div><!--/moment-->`).join("");
+    const moments = h.moments.map((m) => `<div class="wmp__moment"><div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div><div class="wmp__moment-corps">` + //  L'IMAGE VIENT AVANT LE TEXTE, comme dans la présentation : elle
+    //  flotte à gauche et le texte l'habille.
+    cadre("wmp__cadre wmp__cadre--moment", m.image, "m-image", "m-credit", m.credit, pourEcrire) + `<div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div></div></div><!--/moment-->`).join("");
     return `<div class="wmp__histoire wmp__histoire--chrono">` + bandeau + `<wmp-h-mode>chronologie</wmp-h-mode>${moments}</div>`;
   }
   function publier(p, r = {}) {
@@ -5502,6 +5512,10 @@ ${MOT_DE_CLOTURE}`;
       peindre();
       ecrire();
     };
+    const ecrireDans = (clef) => {
+      const zones = leBloc.querySelectorAll(`[data-wmp-zone="${clef}"]`);
+      zones[zones.length - 1]?.focus();
+    };
     const ajouterUnMoment = () => {
       if (vue.histoire.mode !== "chronologie") return;
       const moments = [
@@ -5523,6 +5537,7 @@ ${MOT_DE_CLOTURE}`;
       };
       peindre();
       ecrire();
+      ecrireDans("m-date");
     };
     const retirerUnMoment = (rang) => {
       if (vue.histoire.mode !== "chronologie") return;
@@ -5550,11 +5565,15 @@ ${MOT_DE_CLOTURE}`;
         ...vue,
         personnes: [
           ...vue.personnes,
-          personneVide()
+          {
+            ...personneVide(),
+            ronde: rondes()
+          }
         ]
       };
       peindre();
       ecrire();
+      ecrireDans("p-nom");
     };
     const retirerUnLien = (rang) => {
       const restants = vue.personnes.filter((_, i) => i !== rang);
@@ -5567,50 +5586,84 @@ ${MOT_DE_CLOTURE}`;
       peindre();
       ecrire();
     };
-    const changerLaForme = (rang) => {
+    const rondes = () => vue.personnes.every((x) => x.ronde);
+    const choisirLaForme = (ronde) => {
       vue = {
         ...vue,
-        personnes: vue.personnes.map((x, i) => i === rang ? {
+        personnes: vue.personnes.map((x) => ({
           ...x,
-          ronde: !x.ronde
-        } : x)
+          ronde
+        }))
       };
       peindre();
       ecrire();
     };
+    const groupeDeChoix = (nom, choix2) => {
+      const g2 = el4(doc, "div", "wmp-form__choix");
+      g2.setAttribute("role", "group");
+      g2.setAttribute("aria-label", nom);
+      for (const [mot2, choisi, quoi] of choix2) g2.append(boutonChoix(doc, mot2, choisi, quoi));
+      return g2;
+    };
+    const poserLEntete = (bloc2, ...reglages) => {
+      const entete = el4(doc, "div", "wmp-form__entete");
+      const bandeau = bloc2.querySelector(".wmp__bandeau");
+      if (bandeau !== null) entete.append(bandeau);
+      const outils = el4(doc, "div", "wmp-form__outils");
+      outils.append(...reglages);
+      entete.append(outils);
+      bloc2.prepend(entete);
+    };
     const equiperLesBlocs = () => {
+      const groupe = vue.modele === "groupe";
       leBloc.querySelectorAll(".wmp__lien").forEach((bloc2, rang) => {
-        const barre = el4(doc, "div", "wmp-form__outils wmp-form__outils--lien");
-        barre.append(boutonPlat(doc, vue.personnes[rang]?.ronde ?? false ? "image carr\xE9e" : "image ronde", () => changerLaForme(rang)));
-        bloc2.append(barre);
-        bloc2.prepend(boutonCroix(doc, "Retirer ce lien", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
+        bloc2.append(boutonCroix(doc, groupe ? "Retirer ce personnage" : "Retirer ce lien", () => confirmation.demander(groupe ? "Es-tu s\xFBre de vouloir supprimer ce personnage ?" : "Es-tu s\xFBre de vouloir supprimer ce lien ?", () => retirerUnLien(rang))));
       });
       const liens = leBloc.querySelector(".wmp__liens");
       if (liens === null) return;
-      const rangee = el4(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
-      for (const n of COLONNES) {
-        rangee.append(boutonChoix(doc, n === 1 ? "en colonne" : `${n} colonnes`, vue.colonnes === n, () => choisirLesColonnes(n)));
-      }
-      const bandeau = liens.querySelector(".wmp__bandeau");
-      if (bandeau === null) liens.prepend(rangee);
-      else bandeau.after(rangee);
-      liens.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
+      poserLEntete(liens, groupeDeChoix("La forme des images", [
+        [
+          "images carr\xE9es",
+          !rondes(),
+          () => choisirLaForme(false)
+        ],
+        [
+          "images rondes",
+          rondes(),
+          () => choisirLaForme(true)
+        ]
+      ]), groupeDeChoix("Le nombre de colonnes", COLONNES.map((n) => [
+        n === 1 ? "1 colonne" : `${n} colonnes`,
+        vue.colonnes === n,
+        () => choisirLesColonnes(n)
+      ])));
+      liens.append(boutonAjouter(doc, groupe ? "Ajouter un personnage" : "Ajouter un lien", ajouterUnLien));
     };
     const equiperLHistoire = () => {
       const bloc2 = leBloc.querySelector(".wmp__histoire");
       if (bloc2 === null) return;
-      const barre = el4(doc, "div", "wmp-form__outils");
-      barre.append(boutonPlat(doc, "en un pav\xE9", () => choisirLHistoire("pave")), boutonPlat(doc, "en chronologie", () => choisirLHistoire("chronologie")));
-      bloc2.prepend(barre);
-      if (vue.histoire.mode !== "chronologie") return;
+      const chrono = vue.histoire.mode === "chronologie";
+      poserLEntete(bloc2, groupeDeChoix("La forme du texte", [
+        [
+          "en bloc",
+          !chrono,
+          () => choisirLHistoire("pave")
+        ],
+        [
+          "en chronologie",
+          chrono,
+          () => choisirLHistoire("chronologie")
+        ]
+      ]));
+      if (!chrono) return;
       bloc2.querySelectorAll(".wmp__moment").forEach((m, rang) => {
-        m.prepend(boutonCroix(doc, "Retirer ce moment", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer ce moment ?", () => retirerUnMoment(rang))));
+        m.append(boutonCroix(doc, "Retirer cette date", () => confirmation.demander("Es-tu s\xFBre de vouloir supprimer cette date ?", () => retirerUnMoment(rang))));
       });
-      bloc2.append(boutonAjouter(doc, "Ajouter un moment", ajouterUnMoment));
+      bloc2.append(boutonAjouter(doc, "Ajouter une date", ajouterUnMoment));
     };
     const equiper = () => {
-      for (const [clef, invite] of Object.entries(INVITES)) {
-        leBloc.querySelectorAll(`wmp-${clef}`).forEach((z, rang) => brancher(z, clef, rang, invite));
+      for (const clef of Object.keys(INVITES)) {
+        leBloc.querySelectorAll(`wmp-${clef}`).forEach((z, rang) => brancher(z, clef, rang, inviteDe(clef, vue.modele)));
       }
       equiperLHistoire();
       equiperLesBlocs();

@@ -231,6 +231,7 @@
 /*  DEUX COLONNES DE MÊME HAUTEUR, comme la fiche de présentation : la
     droite s'aligne sur l'image, pas l'inverse. */
 #modernbb .wmp__haut {
+  container-type: inline-size;
   display: flex;
   gap: var(--wm-espace-18, 18px);
   align-items: stretch;
@@ -240,7 +241,6 @@
 #modernbb .wmp__avatar {
   flex: 0 0 auto;
   width: 200px;
-  max-width: 40%;
 }
 
 #modernbb .wmp__cadre--avatar {
@@ -248,69 +248,71 @@
   height: 320px;
 }
 
+/*  ── LA CARTE FAIT LA HAUTEUR DE L'AVATAR, NI PLUS NI MOINS ───────
+
+    « L'avatar est plus petit que le bloc de droite. Attention, l'avatar
+    reste en 200x320. » — 23 décembre. C'est donc la carte qui cède :
+    320 px, les informations rangées en colonnes, et le caractère prend
+    ce qui reste. S'il déborde, il défile. */
 #modernbb .wmp__infos {
-  display: flex;
+  display: grid;
   flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--wm-espace-8, 8px);
+  align-content: start;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto minmax(64px, 1fr);
+  height: 320px;
   min-width: 0;
   box-sizing: border-box;
-  padding: var(--wm-espace-18, 18px);
+  overflow-y: auto;
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
+}
+
+@container (min-width: 860px) {
+  #modernbb .wmp__infos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto minmax(64px, 1fr);
+  }
+}
+
+#modernbb .wmp__infos > .wmp__bandeau,
+#modernbb .wmp__infos > .wmp__info--large {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wmp__infos > .wmp__bandeau {
+  margin-bottom: 0;
 }
 
 /*  UN CHAMP VIDE GARDE SON ÉTIQUETTE. C'est la règle de la fiche de
     présentation, et elle vaut ici pour la même raison : le gabarit
     doit se lire même quand il n'est pas rempli, sinon on ne sait pas
     ce qu'on est censé écrire. */
-/*  ── L'ÉTIQUETTE, SON DEUX-POINTS, ET SA VALEUR EN FACE ───────────
+/*  ── L'ÉTIQUETTE AU-DESSUS, SA VALEUR DESSOUS ─────────────────────
 
-    « L'écart entre le champ et le contenu du champ est bizarre. Mets
-    plutôt un after après le champ et rapproche le contenu du champ.
-    Il est possible ici que les membres remplissent aussi ces
-    informations avec un long texte. Adapte. » — 3 décembre.
+    « Améliore l'affichage des champs, je trouve que c'est pas très
+    lisible » et « j'aime quand tout est aligné ». — 23 décembre.
 
-    TROIS CHOSES, ET LA TROISIÈME EST CELLE QUI SE VOIT LE MOINS.
-
-    1. L'ÉCART. Onze pixels mesurés sur le forum entre « ÂGE » et
-       « 21 ans » : une marge de huit sur l'étiquette plus une espace
-       écrite dans le balisage. L'espace est partie du balisage, la
-       marge devient un `gap` de quatre.
-
-    2. LE DEUX-POINTS. Sans lui, deux bouts de texte côte à côte ne
-       disent pas que l'un nomme l'autre — l'étiquette n'est qu'un
-       mot plus petit. Espace fine insécable devant, comme le veut le
-       français, et il vit dans la feuille parce que c'est de la
-       ponctuation de mise en page : il ne part pas dans le message,
-       donc il ne se relit pas comme une valeur.
-
-    3. LE TEXTE LONG. En ligne, un métier de trois lignes repassait
-       SOUS l'étiquette à partir de la deuxième ligne, et la colonne
-       de texte changeait de bord en cours de route. En flex, la
-       valeur tient sa propre colonne : elle s'aligne sur elle-même,
-       quelle que soit sa longueur. `min-width: 0` est ce qui lui
-       permet de se replier au lieu d'élargir la carte. */
+    En face de son étiquette, chaque champ commençait là où elle
+    finissait : six départs différents sur six lignes. Dessous, ils
+    commencent tous au même endroit et font tous la même largeur. Le
+    deux-points n'a plus rien à séparer. */
 #modernbb .wmp__info {
   display: flex;
-  gap: var(--wm-espace-4, 4px);
-  align-items: baseline;
-  font-size: var(--wm-taille-petit, 11.5px);
-  line-height: 1.5;
-}
-
-#modernbb .wmp__info > y {
-  flex: 0 0 auto;
-}
-
-#modernbb .wmp__info > y::after {
-  content: " :";
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.4;
 }
 
 #modernbb .wmp__info > :not(y) {
   flex: 1 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 #modernbb .wmp__info > y,
@@ -323,26 +325,17 @@
   text-transform: uppercase;
 }
 
-/*  ── LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC ────────────────
-
-    « Caractère : propose un champ plus haut. Comme dans la
-    présentation. Le caractère va avec le reste des infos par contre.
-    Donc ce n'est pas un bloc solitaire. » — 3 décembre.
-
-    Il rejoint la carte d'identité, en dernier, mais il ne se range
-    pas comme les six autres : une étiquette à gauche et deux lignes à
-    droite feraient une colonne de texte de six mots de large. Son
-    étiquette passe donc AU-DESSUS, et il prend la largeur.
-
-    EN COLONNE PLUTÔT QU'EN BLOC : la ligne est maintenant un flex, et
-    `display: block` sur l'étiquette n'y changerait plus rien — c'est
-    la direction du conteneur qui décide. */
+/*  LE CARACTÈRE EST UNE INFORMATION, PAS UN BLOC (3 décembre) : il est
+    dans la carte, en dernier, sur toute la largeur. */
 #modernbb .wmp__info--large {
-  flex-direction: column;
-  align-items: stretch;
-  margin-top: var(--wm-espace-6, 6px);
-  padding-top: var(--wm-espace-10, 10px);
+  min-height: 0;
+  padding-top: var(--wm-espace-8, 8px);
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wmp__info--large > wmp-caractere {
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* ── 5 · les attentes ─────────────────────────────────────────────── */
@@ -384,52 +377,95 @@
   background: var(--wm-fond-surface, #fffbf7);
 }
 
-/*  LE PAVÉ GARDE LES PARAGRAPHES DU JOUEUR. Les sauts de ligne sont
-    publiés en `<br>`, donc rien à faire de plus ici — mais la mesure
-    du texte compte : une histoire sur mille pixels de large ne se lit
-    pas. */
-#modernbb .wmp__pave {
-  max-width: 72ch;
-}
+/*  ── LA CHRONOLOGIE EST CELLE DE LA PRÉSENTATION ──────────────────
 
-/*  ── LE MOMENT SE RANGE COMME CELUI DE LA PRÉSENTATION ────────────
-
-    « Est-ce que tu peux aussi l'affichage exactement comme dans la
-    présentation pour ce bloc ? » La date à gauche, le texte à droite,
-    l'image sous le texte et non à côté : c'est la grammaire de
-    `.wmf__moment`, et deux chronologies différentes dans le même
-    forum se liraient comme deux choses différentes. */
+    « Essaye de reprendre la présentation, c'était mieux fait. »
+    — 23 décembre. Le rail avec son point, la date, puis le texte et son
+    image en flottant : c'est la grille de `.wmf__moment` (§ 32), avec
+    ses mêmes mesures. Le trait est porté par chaque moment, et le
+    dernier n'en tire pas. */
 #modernbb .wmp__moment {
-  display: flex;
+  display: grid;
   position: relative;
-  gap: var(--wm-espace-14, 14px);
-  align-items: flex-start;
-  padding: var(--wm-espace-12, 12px) 0;
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  grid-template-columns: 14px 120px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  padding-bottom: var(--wm-espace-18, 18px);
 }
 
-#modernbb .wmp__moment:first-of-type {
-  border-top: 0;
+#modernbb .wmp__moment::before {
+  grid-row: 2;
+  grid-column: 1;
+  justify-self: center;
+  width: 9px;
+  margin-bottom: calc(-1 * var(--wm-espace-18, 18px) - 10px);
+  background:
+    radial-gradient(
+    circle 4.5px at 50% 11px,
+    var(--wm-accent-primaire, #275e7a) 99%,
+    transparent 100%
+  )
+    no-repeat,
+    linear-gradient(var(--wm-bord-net, #d9c3b1), var(--wm-bord-net, #d9c3b1)) no-repeat;
+  background-position: 0 0, 3.5px 20px;
+  background-size: 9px 20px, 2px calc(100% - 20px);
+  content: "";
+}
+
+#modernbb .wmp__moment:last-of-type {
+  padding-bottom: 0;
+}
+
+#modernbb .wmp__moment:last-of-type::before {
+  align-self: start;
+  height: 20px;
+  margin-bottom: 0;
 }
 
 #modernbb .wmp__moment-date {
-  flex: 0 0 110px;
-  color: var(--wm-accent-terre, #8b4725);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-demi, 600);
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  overflow-wrap: anywhere;
 }
 
 #modernbb .wmp__moment-corps {
-  flex: 1 1 auto;
+  grid-row: 2;
+  grid-column: 3;
   min-width: 0;
 }
 
+#modernbb .wmp__moment-corps::after {
+  display: block;
+  clear: both;
+  content: "";
+}
+
 #modernbb .wmp__cadre--moment {
+  float: left;
   width: 150px;
-  max-width: 100%;
+  max-width: 45%;
   height: 150px;
+  margin: 2px var(--wm-espace-14, 14px) var(--wm-espace-8, 8px) 0;
+}
+
+/*  LES PRÉ-LIENS DÉJÀ POSTÉS ont l'image APRÈS le texte : elle n'a
+    alors personne à habiller, et passe dessous. */
+#modernbb .wmp__moment-texte + .wmp__cadre--moment {
+  float: none;
   margin-top: var(--wm-espace-8, 8px);
+}
+
+/*  UNE DATE SANS IMAGE NE MONTRE PAS DE CADRE VIDE une fois postée. */
+#modernbb .wmp__cadre--moment:not(:has(img)) {
+  display: none;
+}
+
+#modernbb .wmp-form .wmp__cadre--moment {
+  display: block;
 }
 
 /* ── 7 · les blocs de lien ────────────────────────────────────────── */
@@ -489,6 +525,7 @@
 
 #modernbb .wmp__liens > .wmp__bandeau {
   grid-column: 1 / -1;
+  margin-bottom: 0;
 }
 
 /*  ── LE BLOC N'EST JAMAIS PLUS HAUT QUE SON IMAGE ─────────────────
@@ -499,8 +536,8 @@
     colonne de texte à la hauteur de l'image ; sans hauteur fixée sur
     le conteneur, c'est le texte qui gagnerait.
 
-    140 PX, PARCE QU'UNE DESCRIPTION A BESOIN DE QUATRE LIGNES pour
-    dire quelque chose, et qu'une image de 140 reste une vignette. */
+    160 PX : sous le nom et l'intitulé, il reste six lignes à la
+    description. */
 #modernbb .wmp__lien {
   /*  ── LA VIGNETTE DONNE LA HAUTEUR, ET ELLE EST UN JETON LOCAL ───
 
@@ -520,7 +557,7 @@
       hauteur du bloc suit d'elle-même. Mesuré : à trois colonnes
       dans un message de 758 px, la vignette passait bien à 88 et le
       bloc restait à 140. */
-  --wmp-vignette: 116px;
+  --wmp-vignette: 160px;
 
   display: flex;
   position: relative;
@@ -539,25 +576,24 @@
 
 #modernbb .wmp__cadre--lien {
   flex: 0 0 auto;
-  width: var(--wmp-vignette, 116px);
-  height: var(--wmp-vignette, 116px);
+  width: var(--wmp-vignette, 160px);
+  height: var(--wmp-vignette, 160px);
 }
 
 /*  ── EN COLONNE ÉTROITE, LE BLOC ENTIER RÉTRÉCIT ──────────────────
 
     « CE BLOC NE DOIT PAS ÊTRE PLUS HAUT QUE L'IMAGE. » La règle vaut
     aussi à trois colonnes, et c'est pour ça que la hauteur descend
-    AVEC l'image et pas seulement l'image : garder 140 px de haut
-    avec une vignette de 64 ferait exactement le bloc qu'elle refuse.
+    AVEC l'image et pas seulement l'image.
 
     LES DEUX CHIFFRES VONT ENSEMBLE : hauteur = image + les deux fois
     douze pixels de rembourrage. Trois colonnes dans un message de
     758 px donnent des blocs de 243 px, donc le second palier — une
     vignette de 64 et un bloc de 88. C'est un trombinoscope, et c'est
     précisément ce à quoi servent trois colonnes. */
-@container (max-width: 330px) {
+@container (max-width: 420px) {
   #modernbb .wmp__lien > * {
-    --wmp-vignette: 88px;
+    --wmp-vignette: 120px;
   }
 }
 
@@ -570,7 +606,20 @@
 /*  « Carrée ou ronde », et c'est la seule différence entre les deux
     formes : rien d'autre ne bouge. */
 #modernbb .wmp__lien--rond .wmp__cadre--lien {
+  overflow: visible;
   border-radius: 999px;
+}
+
+#modernbb .wmp__lien--rond .wmp__cadre-image {
+  border-radius: 999px;
+}
+
+/*  DANS UN ROND, LE COIN N'EXISTE PAS : le crédit y était coupé. Il se
+    met au milieu. */
+#modernbb .wmp__lien--rond .wmp__credit-tag {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 #modernbb .wmp__lien-texte {
@@ -580,7 +629,7 @@
   /*  LA MÊME HAUTEUR QUE LA VIGNETTE, et c'est elle qui tient la
       promesse : sans plafond, la colonne de texte grandirait avec sa
       description et le bloc redeviendrait plus haut que son image. */
-  height: var(--wmp-vignette, 116px);
+  height: var(--wmp-vignette, 160px);
   min-width: 0;
   /*  `min-height: 0` SUR UN ENFANT DE FLEX QUI DOIT DÉFILER : sans
       lui, la boîte grandit avec son contenu au lieu de le faire
@@ -623,7 +672,7 @@
 #modernbb .wmp__lien-description {
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: var(--wm-espace-6, 6px);
+  margin-top: var(--wm-espace-8, 8px);
   overflow-y: auto;
   color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-petit, 11.5px);
@@ -643,13 +692,14 @@
     flex-direction: column;
   }
 
+  /*  L'AVATAR RESTE EN 200 × 320, même ici. */
   #modernbb .wmp__avatar {
-    width: 100%;
-    max-width: none;
+    align-self: center;
   }
 
-  #modernbb .wmp__cadre--avatar {
-    height: 260px;
+  #modernbb .wmp__infos {
+    grid-template-rows: none;
+    height: auto;
   }
 
   /*  DEUX OU TROIS COLONNES REDEVIENNENT UNE. Le choix de l'auteur
@@ -667,15 +717,23 @@
     --wmp-vignette: 92px;
   }
 
-  /*  LA DATE D'UN MOMENT PASSE AU-DESSUS : 110 px de date plus un
-      texte ne laissent rien au texte sur 390. */
+  /*  LA DATE PASSE AU-DESSUS du texte, le rail reste. */
   #modernbb .wmp__moment {
-    flex-direction: column;
-    gap: var(--wm-espace-6, 6px);
+    grid-template-columns: 14px minmax(0, 1fr);
   }
 
-  #modernbb .wmp__moment-date {
-    flex: 0 0 auto;
+  #modernbb .wmp__moment-corps {
+    grid-row: 3;
+    grid-column: 2;
+  }
+
+  #modernbb .wmp__moment::before {
+    grid-row: 2 / 4;
+  }
+
+  #modernbb .wmp__cadre--moment {
+    width: 110px;
+    height: 110px;
   }
 }
 
@@ -813,21 +871,31 @@
   display: none;
 }
 
+/*  LE NOM DU BLOC À GAUCHE, SES RÉGLAGES À DROITE, sur une ligne. */
+#modernbb .wmp-form__entete {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wmp__liens > .wmp-form__entete {
+  margin-bottom: 0;
+}
+
 #modernbb .wmp-form__outils {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wm-espace-6, 6px);
-  margin-bottom: var(--wm-espace-8, 8px);
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
 }
 
-/*  LES OUTILS D'UN BLOC DE LIEN SONT EN BAS, pas en tête : en tête
-    ils poussaient l'image et le bloc n'avait plus la hauteur de son
-    image. */
-#modernbb .wmp-form__outils--lien {
-  position: absolute;
-  bottom: var(--wm-espace-6, 6px);
-  left: var(--wm-espace-12, 12px);
-  margin-bottom: 0;
+#modernbb .wmp-form__choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
 }
 
 #modernbb .wmp-form__bouton {
@@ -869,15 +937,6 @@
   border-color: transparent;
   background: var(--wm-accent-fort, #1f5470);
   color: var(--wm-texte-inverse, #fffbf7);
-}
-
-/*  LA RANGÉE DES COLONNES TRAVERSE LA GRILLE. Sans ça elle
-    occuperait la première cellule et le premier bloc de lien
-    descendrait d'une rangée pour rien. C'est la règle du bandeau. */
-#modernbb .wmp-form__outils--colonnes {
-  grid-column: 1 / -1;
-  margin-top: calc(-1 * var(--wm-espace-6, 6px));
-  margin-bottom: 0;
 }
 
 #modernbb .wmp-form__bouton--danger {
@@ -940,31 +999,23 @@
   fill: none;
 }
 
-/*  ── RETIRER : UNE CROIX, EN HAUT À DROITE ────────────────────────
+/*  ── RETIRER : UNE BANDE AU BORD DU BLOC, COMME DANS LA PRÉSENTATION
 
-    « Le bouton retirer : fais un vrai bouton avec une croix en haut à
-    droite et enlève le mot "supprimer". »
-
-    LE MOT PART DE L'ÉCRAN, PAS DE L'ÉTIQUETTE : `aria-label` le
-    garde, parce qu'une croix sans nom ne se lit pas à voix haute.
-
-    ELLE EST AU-DESSUS DU CADRE (`z-index`), sinon l'image du bloc lui
-    passerait dessus — un cadre en `overflow: hidden` posé après elle
-    dans le flux la recouvrirait. */
+    En rond dans le coin, la croix tombait sur le nom et forçait les
+    champs à s'arrêter avant elle. En bande sur toute la hauteur, elle a
+    sa place, et on voit que c'est le bloc entier qu'elle retire. Le mot
+    reste dans `aria-label`. */
 #modernbb button.wmp-form__croix {
   display: flex;
-  position: absolute;
-  top: var(--wm-espace-6, 6px);
-  right: var(--wm-espace-6, 6px);
-  z-index: 2;
-  align-items: center;
+  flex: 0 0 28px;
+  align-items: flex-start;
+  align-self: stretch;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
   margin: 0;
-  padding: 0;
+  padding: var(--wm-espace-8, 8px) 0 0;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: 999px;
+  border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-doux, #6e5749);
   cursor: pointer;
@@ -1040,46 +1091,74 @@
 
 /*  ── LES ZONES OÙ L'ON ÉCRIT ──────────────────────────────────────
 
-    Elles ne se distinguent du texte publié que par leur fond et leur
-    contour : c'est le même bloc, et la discrétion est le but. Une
-    bordure franche sur trente champs ferait un formulaire, et c'est
-    précisément ce qu'elle ne voulait pas. */
-#modernbb .wmp-form [data-wmp-zone] {
-  min-width: 2em;
-  min-height: 1.3em;
-  padding: 2px 5px;
-  border-radius: var(--wm-rayon-sm, 6px);
-  background: var(--wm-fond-douce, #f3e1d2);
-  outline: 0;
+    « On voit pas bien où écrire. » — 23 décembre. Les zones étaient
+    sable, sur des blocs sable : la discrétion avait gagné. L'ordre est
+    renversé DANS LE FORMULAIRE SEUL : les blocs prennent la couleur, et
+    tout ce qui est blanc avec un filet s'écrit. */
+#modernbb .wmp-form .wmp {
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wmp-form [data-wmp-zone]:focus-visible {
+#modernbb .wmp-form .wmp__infos,
+#modernbb .wmp-form .wmp__histoire,
+#modernbb .wmp-form .wmp__lien,
+#modernbb .wmp-form .wmp__attentes {
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   background: var(--wm-fond-terre, #f8eae1);
-  box-shadow: inset 0 0 0 1px var(--wm-accent-primaire, #275e7a);
 }
 
-/*  ── L'INVITE NE RESSEMBLE PLUS À UNE RÉPONSE ─────────────────────
+#modernbb .wmp-form [data-wmp-zone] {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  outline: 0;
+  cursor: text;
+}
 
-    « Les champs à remplir ("âge", etc.) sont pré-remplis : mais quand
-    on veut cliquer dedans, on se rend pas compte qu'il faut les
-    modifier, on dirait que c'est déjà écrit et verrouillé. Baisse
-    l'opacité et ne pré-remplis pas avec de vraies infos. »
-    — 3 décembre.
+#modernbb .wmp-form [data-wmp-zone]:hover {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
 
-    DEUX MOITIÉS, ET LES DEUX COMPTENT. Les textes ont changé dans
-    `pre-lien.ts` — « son âge » et non « 26 ans ». L'opacité est
-    ici : `texte-pale` en italique faisait encore une phrase posée, et
-    sur `fond-douce` le contraste était celui d'un texte à lire.
+#modernbb .wmp-form [data-wmp-zone]:focus {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  box-shadow: 0 0 0 1px var(--wm-accent-primaire, #275e7a);
+}
 
-    `opacity` ET PAS UNE COULEUR PLUS CLAIRE : l'invite tombe sur
-    trois fonds différents selon l'endroit, et une couleur fixe
-    disparaîtrait sur l'un ou crierait sur l'autre. */
+/*  L'INVITE N'EST PAS UNE RÉPONSE (3 décembre) : l'italique et
+    l'opacité le disent. Elle reste assez foncée pour se lire. */
 #modernbb .wmp-form [data-wmp-zone]:empty::before {
   content: attr(data-wmp-vide);
   color: var(--wm-texte-pale, #69564c);
   font-style: italic;
   font-weight: var(--wm-graisse-normale, 400);
-  opacity: 0.55;
+  opacity: 0.68;
+}
+
+/*  LES NOMS DES CHAMPS ET DES BLOCS, lisibles et sans capitales. */
+#modernbb .wmp-form .wmp__info > y {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-transform: none;
+}
+
+#modernbb .wmp-form .wmp__bandeau,
+#modernbb .wmp-form .wmp__attentes > y {
+  margin-bottom: 0;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wmp-form .wmp__attentes > y {
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wmp-form .wmp__soustitre {
+  margin-top: var(--wm-espace-8, 8px);
 }
 
 /*  ── DANS LE FORMULAIRE, L'ADRESSE SE VOIT ────────────────────────
@@ -1106,6 +1185,9 @@
 }
 
 #modernbb .wmp-form .wmp__adresse [data-wmp-zone] {
+  min-height: 0;
+  padding: 2px 5px;
+  border: 0;
   /*  `display: block` D'ABORD. `<wmp-avatar>` et `<wmp-p-image>` sont
       des éléments EN LIGNE : `overflow` ne s'applique pas à eux, et
       leur `scrollWidth` vaut leur `clientWidth` quoi qu'on y mette.
@@ -1126,6 +1208,9 @@
 }
 
 #modernbb .wmp-form .wmp__credit-tag [data-wmp-zone] {
+  min-height: 0;
+  padding: 2px 5px;
+  border: 0;
   background: none;
   color: var(--wm-texte-sur-nuit, #fffbf7);
 }
@@ -1133,44 +1218,144 @@
 /*  ── ON ÉDITE LE LIEN TEL QU'IL S'AFFICHERA ───────────────────────
 
     « Les liens, j'aimerais les éditer de la même manière qu'ils vont
-    s'afficher. » — 3 décembre.
+    s'afficher » (3 décembre), et « la description doit faire la hauteur
+    du carré à droite. De l'espace autour du titre du lien » (23
+    décembre). La colonne de texte a la hauteur de l'image : le nom et
+    l'intitulé prennent une ligne chacun, la description tout le reste. */
+#modernbb .wmp-form .wmp__lien-texte {
+  gap: var(--wm-espace-8, 8px);
+}
 
-    Le formulaire dépliait le bloc : `display: block`, hauteur
-    automatique, description sans défilement. C'était un confort de
-    saisie, et il coûtait la seule chose qui compte ici — savoir ce
-    que ça donnera. Un joueur écrivait quatre paragraphes dans une
-    boîte qui s'allongeait, puis découvrait trois lignes et un
-    ascenseur une fois posté.
+#modernbb .wmp-form .wmp__lien-nom,
+#modernbb .wmp-form .wmp__lien-intitule,
+#modernbb .wmp-form .wmp__lien-description {
+  margin: 0;
+}
 
-    LE DÉPLIAGE EST DONC RETIRÉ. Les deux règles qui restent sont ce
-    qu'il faut pour que la saisie reste possible dans la boîte de
-    lecture : un peu de place sous le texte pour la rangée d'outils,
-    et le défilement qui reste. */
-#modernbb .wmp-form .wmp__lien {
-  padding-bottom: var(--wm-espace-24, 24px);
-  height: 164px;
+#modernbb .wmp-form .wmp__lien-nom {
+  overflow: visible;
+  line-height: 1.3;
+}
+
+#modernbb .wmp-form .wmp__lien-nom [data-wmp-zone],
+#modernbb .wmp-form .wmp__lien-intitule [data-wmp-zone] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 #modernbb .wmp-form .wmp__lien-description {
-  min-height: 0;
+  overflow: visible;
 }
 
-/*  LES DEUX GRANDS CHAMPS SONT PLUS HAUTS, et c'est demandé pour les
-    deux : « Caractère : propose un champ plus haut » et « Ce que
-    j'attends : faut que le bloc d'édition soit plus long par contre.
-    Comme dans la présentation aussi. » Quatre lignes chacun, parce
-    qu'au-dessous on écrit dans une fente. */
-#modernbb .wmp-form .wmp__info--large [data-wmp-zone],
+#modernbb .wmp-form .wmp__lien-description [data-wmp-zone] {
+  height: 100%;
+  overflow-y: auto;
+}
+
+/*  EN COLONNE ÉTROITE, la vignette ne descend pas sous ce qu'il faut
+    pour trois champs. */
+@container (max-width: 420px) {
+  #modernbb .wmp-form .wmp__lien > .wmp__cadre--lien {
+    width: 104px;
+    height: 150px;
+  }
+
+  #modernbb .wmp-form .wmp__lien--rond > .wmp__cadre--lien {
+    height: 104px;
+  }
+
+  #modernbb .wmp-form .wmp__lien > .wmp__lien-texte {
+    height: 150px;
+  }
+}
+
+/*  LE CARACTÈRE PREND CE QUI RESTE DE LA CARTE, et la carte fait
+    toujours 320. */
+#modernbb .wmp-form .wmp__infos {
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+}
+
+/*  DEUX LIGNES, PUIS ÇA DÉFILE : un long métier prendrait sinon la
+    place du caractère, puisque la carte ne grandit pas. */
+#modernbb .wmp-form .wmp__info:not(.wmp__info--large) > [data-wmp-zone] {
+  max-height: 50px;
+  overflow-y: auto;
+}
+
+#modernbb .wmp-form .wmp__info--large > .wmf-form__balises {
+  flex: 0 0 auto;
+  margin-bottom: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wmp-form .wmp__info--large > wmp-caractere {
+  flex: 1 1 0;
+  min-height: 44px;
+}
+
 #modernbb .wmp-form .wmp__attentes [data-wmp-zone] {
-  min-height: 6.5em;
+  min-height: 140px;
 }
 
 #modernbb .wmp-form .wmp__pave [data-wmp-zone] {
-  min-height: 10em;
+  min-height: 200px;
 }
 
-/*  LE MOMENT GARDE SA CROIX DANS LE COIN, donc il a besoin de place à
-    droite pour ne pas écrire dessous. */
+/*  LA CHRONOLOGIE : la barre d'outils en tête, puis la date, l'image et
+    le texte sur une même ligne, tous les deux en 150. */
 #modernbb .wmp-form .wmp__moment {
-  padding-right: var(--wm-espace-32, 32px);
+  grid-template-columns: 14px 150px minmax(0, 1fr) 28px;
+}
+
+#modernbb .wmp-form .wmp__moment > .wmf-form__balises {
+  grid-row: 1;
+  grid-column: 2 / -2;
+  margin: 0;
+}
+
+#modernbb .wmp-form .wmp__moment > .wmp-form__croix {
+  grid-row: 1 / -1;
+  grid-column: 4;
+}
+
+#modernbb .wmp-form .wmp__moment::before {
+  background-position: 0 5px, 3.5px 25px;
+  background-size: 9px 20px, 2px calc(100% - 25px);
+}
+
+#modernbb .wmp-form .wmp__moment:last-of-type::before {
+  height: 25px;
+}
+
+#modernbb .wmp-form .wmp__cadre--moment {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+#modernbb .wmp-form .wmp__moment-texte > [data-wmp-zone] {
+  min-height: 150px;
+  overflow: hidden;
+}
+
+#modernbb .wmp-form .wmp__histoire > .wmp-form__ajouter {
+  margin-top: var(--wm-espace-14, 14px);
+}
+
+@media (max-width: 760px) {
+  #modernbb .wmp-form .wmp__moment {
+    grid-template-columns: 14px minmax(0, 1fr) 28px;
+    grid-template-rows: auto auto auto;
+  }
+
+  #modernbb .wmp-form .wmp__moment > .wmp-form__croix {
+    grid-column: 3;
+  }
+
+  #modernbb .wmp-form .wmp__cadre--moment {
+    float: none;
+    width: 150px;
+    max-width: 100%;
+    height: 150px;
+    margin: 0 0 var(--wm-espace-8, 8px);
+  }
 }

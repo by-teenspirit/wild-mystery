@@ -352,7 +352,8 @@ const retours = await p.evaluate(() => {
       const y = d.querySelector("y").getBoundingClientRect();
       const v = d.querySelector(":not(y)").getBoundingClientRect();
       return {
-        ecart: Math.round(v.x - y.right),
+        ecart: Math.round(v.x - y.x),
+        dessous: v.y >= y.bottom,
         //  UNE VALEUR SUR PLUSIEURS LIGNES RESTE DANS SA COLONNE :
         //  elle commence À DROITE de son étiquette, et sa deuxième
         //  ligne aussi — c'est sa largeur qui le dit, puisqu'une
@@ -360,7 +361,6 @@ const retours = await p.evaluate(() => {
         //  carte.
         hauteurValeur: Math.round(v.height),
         largeurValeur: Math.round(v.width),
-        aDroite: v.x > y.x,
       };
     });
   const carte = Math.round(
@@ -375,8 +375,6 @@ const retours = await p.evaluate(() => {
     infos: g("#classique .wmp__infos"),
     //  LE DEUX-POINTS EST DANS LA FEUILLE, donc il se lit sur le
     //  pseudo-élément et PAS dans le texte du message.
-    apres: getComputedStyle(etiquette, "::after").content,
-    dansLeTexte: info.textContent,
     etiquetteFlex: getComputedStyle(etiquette).flex,
     valeurFlex: getComputedStyle(valeur).flex,
     lignes,
@@ -397,20 +395,15 @@ ok(
 );
 //  « Mets plutôt un after après le champ et rapproche le contenu. »
 ok(
-  "L'ÉTIQUETTE PORTE SON DEUX-POINTS, et il vient de la feuille",
-  retours.apres.includes(":") && !retours.dansLeTexte.includes(":"),
-  { apres: retours.apres, texte: retours.dansLeTexte },
-);
-ok(
-  "   et la valeur est collée à l'étiquette",
-  retours.lignes.every((l) => l.ecart >= 0 && l.ecart <= 6),
-  retours.lignes.map((l) => l.ecart),
+  "L'ÉTIQUETTE EST AU-DESSUS de sa valeur, et les deux commencent au même endroit",
+  retours.lignes.every((l) => l.ecart === 0 && l.dessous),
+  retours.lignes,
 );
 //  « Il est possible que les membres remplissent avec un long texte. »
 ok(
-  "   UNE VALEUR LONGUE GARDE SA COLONNE au lieu de repasser sous l'étiquette",
+  "   UNE VALEUR LONGUE RESTE DANS SA COLONNE",
   retours.lignes.some((l) => l.hauteurValeur > 24) &&
-    retours.lignes.every((l) => l.aDroite && l.largeurValeur < retours.carte),
+    retours.lignes.every((l) => l.largeurValeur < retours.carte / 2),
   { lignes: retours.lignes, carte: retours.carte },
 );
 //  « Son histoire : pourquoi y'a aucun habillage ? »
@@ -647,7 +640,7 @@ const bascule = await p.evaluate(async () => {
   await new Promise((r) => setTimeout(r, 20));
   const enGroupe = {
     identiteALEcran: document.querySelectorAll("#wm-prelien .wmp__info").length,
-    bandeau: document.querySelector("#wm-prelien .wmp__liens > .wmp__bandeau").textContent
+    bandeau: document.querySelector("#wm-prelien .wmp__liens .wmp__bandeau").textContent
       .trim(),
     dansLeMessage: globalThis.etatDuBrouillon.texte.includes("26 ans"),
   };
@@ -898,7 +891,9 @@ const commeAffiche = await p.evaluate(() => {
   return {
     formDisplay: d(dansLeForm),
     publieDisplay: d(publie),
-    formDefile: getComputedStyle(dansLeForm.querySelector(".wmp__lien-description")).overflowY,
+    formDefile:
+      getComputedStyle(dansLeForm.querySelector(".wmp__lien-description [data-wmp-zone]"))
+        .overflowY,
     hauteurFixe: getComputedStyle(dansLeForm).height,
     deborde: dansLeForm.scrollHeight > dansLeForm.clientHeight + 1,
   };
@@ -968,22 +963,22 @@ ok(
 console.log("\n── on choisit ses colonnes en écrivant ──");
 const colonnes = await p.evaluate(async () => {
   const pause = () => new Promise((r) => setTimeout(r, 40));
-  const rangee = document.querySelector("#wm-prelien .wmp-form__outils--colonnes");
+  const rangee = document.querySelector("#wm-prelien .wmp__liens .wmp-form__choix:last-child");
   if (rangee === null) return { rangee: false };
   const b = [...rangee.querySelectorAll("button")];
   const etat = () => ({
     mots: b.map((x) => x.textContent),
-    enfonces: [...document.querySelectorAll("#wm-prelien .wmp-form__outils--colonnes button")]
+    enfonces: [...document.querySelectorAll("#wm-prelien .wmp__liens .wmp-form__choix:last-child button")]
       .filter((x) => x.getAttribute("aria-pressed") === "true").length,
     classe: document.querySelector("#wm-prelien .wmp__liens").className,
   });
   const depart = etat();
   //  LA RANGÉE TRAVERSE LA GRILLE : sinon elle occupe la première
   //  cellule et le premier bloc descend d'une rangée pour rien.
-  const traverse = getComputedStyle(rangee).gridColumnStart;
+  const traverse = getComputedStyle(rangee.closest(".wmp-form__entete")).gridColumnStart;
   //  ON CHOISIT TROIS, et ça doit se voir à l'écran ET dans le
   //  message.
-  [...document.querySelectorAll("#wm-prelien .wmp-form__outils--colonnes button")]
+  [...document.querySelectorAll("#wm-prelien .wmp__liens .wmp-form__choix:last-child button")]
     .find((x) => x.textContent.includes("3")).click();
   await pause();
   const apres = etat();
@@ -996,14 +991,14 @@ const colonnes = await p.evaluate(async () => {
     classeDansLeMessage: globalThis.etatDuBrouillon.texte.includes("wmp__liens--c3"),
     //  ET LE BOUTON ENFONCÉ SE DISTINGUE DES DEUX AUTRES.
     fonds: new Set(
-      [...document.querySelectorAll("#wm-prelien .wmp-form__outils--colonnes button")]
+      [...document.querySelectorAll("#wm-prelien .wmp__liens .wmp-form__choix:last-child button")]
         .map((x) => getComputedStyle(x).backgroundColor),
     ).size,
   };
 });
 ok("TROIS BOUTONS PROPOSENT UNE, DEUX, TROIS COLONNES", colonnes.rangee === true, colonnes);
 ok(
-  "   un seul est enfoncé, et c'est « en colonne » au départ",
+  "   un seul est enfoncé, et c'est « 1 colonne » au départ",
   colonnes.depart.enfonces === 1 && colonnes.depart.classe.includes("wmp__liens--c1"),
   colonnes.depart,
 );
@@ -1057,6 +1052,99 @@ ok(
   (apresSortie.infobulle ?? "").endsWith("image-finale.png"),
   apresSortie.infobulle,
 );
+
+console.log("\n── les retours du 23 décembre ──");
+const noel = await p.evaluate(async () => {
+  const pause = () => new Promise((r) => setTimeout(r, 40));
+  const q = (s) => document.querySelector("#wm-prelien " + s);
+  const tous = (s) => [...document.querySelectorAll("#wm-prelien " + s)];
+  const boite = (e) => e.getBoundingClientRect();
+  const clic = async (mot) => {
+    tous("button").find((b) => b.textContent.trim().toLowerCase() === mot).click();
+    await pause();
+  };
+  const vu = {};
+  const mesurerLeHaut = () => ({
+    avatar: [boite(q(".wmp__cadre--avatar")).width, boite(q(".wmp__cadre--avatar")).height],
+    carte: boite(q(".wmp__infos")).height,
+    deborde: q(".wmp__infos").scrollHeight > q(".wmp__infos").clientHeight + 1,
+  });
+  vu.haut = mesurerLeHaut();
+  vu.pave = [boite(q(".wmp__pave wmp-h-texte")).width, boite(q(".wmp__histoire")).width];
+  vu.mots = tous(".wmp__histoire .wmp-form__choix button").map((b) => b.textContent);
+
+  await clic("ajouter un lien");
+  await clic("images rondes");
+  await clic("ajouter un lien");
+  vu.rondes = tous(".wmp__lien").map((l) => l.classList.contains("wmp__lien--rond"));
+  await clic("1 colonne");
+  vu.liens = tous(".wmp__lien").map((l) => ({
+    image: Math.round(boite(l.querySelector(".wmp__cadre--lien")).bottom),
+    description: Math.round(boite(l.querySelector("wmp-p-description")).bottom),
+    haut: Math.round(boite(l.querySelector("wmp-p-description")).height),
+    largeurs: new Set(
+      [...l.querySelectorAll(".wmp__lien-texte [data-wmp-zone]")]
+        .map((z) => Math.round(boite(z).width)),
+    ).size,
+  }));
+
+  const chrono = async () => {
+    await clic("en chronologie");
+    await clic("ajouter une date");
+    return tous(".wmp__moment").map((m) => {
+      const [d, i, t] = ["wmp-m-date", ".wmp__cadre--moment", "wmp-m-texte"]
+        .map((s) => boite(m.querySelector(s)));
+      return {
+        meme: Math.abs(d.top - t.top) <= 1 && Math.abs(i.top - t.top) <= 1,
+        ordre: d.right <= i.left && i.right <= t.left,
+        bas: Math.abs(i.bottom - t.bottom) <= 1,
+        texte: [Math.round(t.width), Math.round(t.height)],
+      };
+    });
+  };
+  vu.chrono = await chrono();
+  vu.curseur = document.activeElement?.dataset.wmpZone;
+  await clic("en bloc");
+  await clic("pré-lien de groupe");
+  vu.groupe = await chrono();
+  vu.ajout = tous(".wmp-form__ajouter").at(-1).textContent;
+  await clic("en bloc");
+  await clic("pré-lien classique");
+  //  CE QUI S'ÉCRIT SE DISTINGUE DE CE QUI L'ENTOURE.
+  vu.fonds = [[".wmp__attentes", "wmp-attentes"], [".wmp__infos", "wmp-i-age"]].map(([b, z]) =>
+    getComputedStyle(q(b)).backgroundColor !== getComputedStyle(q(z)).backgroundColor &&
+    parseFloat(getComputedStyle(q(z)).borderTopWidth) >= 1
+  );
+  return vu;
+});
+ok(
+  "L'AVATAR FAIT 200 × 320 ET LA CARTE FAIT SA HAUTEUR",
+  noel.haut.avatar.join() === "200,320" && noel.haut.carte === 320 && !noel.haut.deborde,
+  noel.haut,
+);
+ok("L'HISTOIRE PREND LA LARGEUR", noel.pave[1] - noel.pave[0] <= 40, noel.pave);
+ok("   « en bloc », plus « en un pavé »", noel.mots.join() === "en bloc,en chronologie", noel.mots);
+ok(
+  "IMAGE RONDE : POUR TOUS LES LIENS, celui qu'on ajoute après compris",
+  noel.rondes.length >= 3 && noel.rondes.every(Boolean),
+  noel.rondes,
+);
+ok(
+  "LA DESCRIPTION DESCEND JUSQU'EN BAS DE L'IMAGE, et les trois champs ont la même largeur",
+  noel.liens.every((l) => l.image === l.description && l.haut >= 60 && l.largeurs === 1),
+  noel.liens,
+);
+for (const [ou, lus] of [["classique", noel.chrono], ["groupe", noel.groupe]]) {
+  ok(
+    `LA CHRONOLOGIE (${ou}) : date, image, texte sur une ligne, et de la place pour écrire`,
+    lus.length >= 2 &&
+      lus.every((m) => m.meme && m.ordre && m.bas && m.texte[0] > 400 && m.texte[1] >= 150),
+    lus,
+  );
+}
+ok("   le curseur va dans la date ajoutée", noel.curseur === "m-date", noel.curseur);
+ok("   un groupe ajoute un personnage", noel.ajout === "Ajouter un personnage", noel.ajout);
+ok("ON VOIT OÙ ÉCRIRE : le champ n'a pas la couleur du bloc", noel.fonds.every(Boolean), noel);
 
 console.log("\n── et il s'arrête si on retouche à la main ──");
 const garde = await p.evaluate(async () => {

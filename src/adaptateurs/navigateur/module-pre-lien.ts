@@ -52,6 +52,7 @@ import {
   COLONNES,
   type Colonnes,
   IDENTITE,
+  inviteDe,
   INVITES,
   lirePreLien,
   type Modele,
@@ -548,6 +549,12 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
     ecrire();
   };
 
+  /** Le curseur va dans ce qu'on vient d'ajouter. */
+  const ecrireDans = (clef: string): void => {
+    const zones = leBloc.querySelectorAll<HTMLElement>(`[data-wmp-zone="${clef}"]`);
+    zones[zones.length - 1]?.focus();
+  };
+
   const ajouterUnMoment = (): void => {
     if (vue.histoire.mode !== "chronologie") return;
     const moments = [...vue.histoire.moments, { date: "", texte: "", image: "", credit: "" }];
@@ -555,6 +562,7 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
     vue = { ...vue, histoire: { mode: "chronologie", moments } };
     peindre();
     ecrire();
+    ecrireDans("m-date");
   };
 
   const retirerUnMoment = (rang: number): void => {
@@ -575,9 +583,10 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
   };
 
   const ajouterUnLien = (): void => {
-    vue = { ...vue, personnes: [...vue.personnes, personneVide()] };
+    vue = { ...vue, personnes: [...vue.personnes, { ...personneVide(), ronde: rondes() }] };
     peindre();
     ecrire();
+    ecrireDans("p-nom");
   };
 
   const retirerUnLien = (rang: number): void => {
@@ -589,87 +598,113 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
     ecrire();
   };
 
-  const changerLaForme = (rang: number): void => {
-    vue = {
-      ...vue,
-      personnes: vue.personnes.map((x, i) => i === rang ? { ...x, ronde: !x.ronde } : x),
-    };
+  /*  « Si on met "image ronde", c'est pour tous les liens, pas un
+      seul. » — 23 décembre. La forme reste écrite sur chaque bloc : les
+      pré-liens déjà postés se relisent sans rien changer. */
+  const rondes = (): boolean => vue.personnes.every((x) => x.ronde);
+  const choisirLaForme = (ronde: boolean): void => {
+    vue = { ...vue, personnes: vue.personnes.map((x) => ({ ...x, ronde })) };
     peindre();
     ecrire();
   };
 
   // ── l'équipement, après chaque peinture ──────────────────────────
 
+  /** Des réglages dont un seul est enfoncé. */
+  const groupeDeChoix = (
+    nom: string,
+    choix: readonly (readonly [mot: string, choisi: boolean, quoi: () => void])[],
+  ): HTMLElement => {
+    const g = el(doc, "div", "wmp-form__choix");
+    g.setAttribute("role", "group");
+    g.setAttribute("aria-label", nom);
+    for (const [mot, choisi, quoi] of choix) g.append(boutonChoix(doc, mot, choisi, quoi));
+    return g;
+  };
+
+  /** Le nom du bloc à gauche, ses réglages à droite, sur une ligne. */
+  const poserLEntete = (bloc: Element, ...reglages: readonly HTMLElement[]): void => {
+    const entete = el(doc, "div", "wmp-form__entete");
+    const bandeau = bloc.querySelector(".wmp__bandeau");
+    if (bandeau !== null) entete.append(bandeau);
+    const outils = el(doc, "div", "wmp-form__outils");
+    outils.append(...reglages);
+    entete.append(outils);
+    bloc.prepend(entete);
+  };
+
   const equiperLesBlocs = (): void => {
+    const groupe = vue.modele === "groupe";
     leBloc.querySelectorAll<HTMLElement>(".wmp__lien").forEach((bloc, rang) => {
-      //  LA FORME RESTE UN BOUTON PLAT, EN BAS : c'est un réglage,
-      //  pas une action. La suppression, elle, monte en croix dans le
-      //  coin — « un vrai bouton avec une croix en haut à droite ».
-      const barre = el(doc, "div", "wmp-form__outils wmp-form__outils--lien");
-      barre.append(
-        boutonPlat(
+      bloc.append(
+        boutonCroix(
           doc,
-          (vue.personnes[rang]?.ronde ?? false) ? "image carrée" : "image ronde",
-          () => changerLaForme(rang),
+          groupe ? "Retirer ce personnage" : "Retirer ce lien",
+          () =>
+            confirmation.demander(
+              groupe
+                ? "Es-tu sûre de vouloir supprimer ce personnage ?"
+                : "Es-tu sûre de vouloir supprimer ce lien ?",
+              () => retirerUnLien(rang),
+            ),
         ),
-      );
-      bloc.append(barre);
-      bloc.prepend(
-        boutonCroix(doc, "Retirer ce lien", () =>
-          confirmation.demander(
-            "Es-tu sûre de vouloir supprimer ce lien ?",
-            () => retirerUnLien(rang),
-          )),
       );
     });
     const liens = leBloc.querySelector(".wmp__liens");
     if (liens === null) return;
-    //  LE CHOIX DES COLONNES MONTE EN TÊTE DU BLOC, juste sous son
-    //  bandeau : c'est un réglage de la liste entière, pas d'un lien.
-    const rangee = el(doc, "div", "wmp-form__outils wmp-form__outils--colonnes");
-    for (const n of COLONNES) {
-      rangee.append(
-        boutonChoix(
-          doc,
-          n === 1 ? "en colonne" : `${n} colonnes`,
-          vue.colonnes === n,
-          () => choisirLesColonnes(n),
+    //  LES DEUX RÉGLAGES VALENT POUR TOUTE LA LISTE, donc ils sont en
+    //  tête de la liste.
+    poserLEntete(
+      liens,
+      groupeDeChoix("La forme des images", [
+        ["images carrées", !rondes(), () => choisirLaForme(false)],
+        ["images rondes", rondes(), () => choisirLaForme(true)],
+      ]),
+      groupeDeChoix(
+        "Le nombre de colonnes",
+        COLONNES.map((n) =>
+          [
+            n === 1 ? "1 colonne" : `${n} colonnes`,
+            vue.colonnes === n,
+            () => choisirLesColonnes(n),
+          ] as const
         ),
-      );
-    }
-    const bandeau = liens.querySelector(".wmp__bandeau");
-    if (bandeau === null) liens.prepend(rangee);
-    else bandeau.after(rangee);
-    liens.append(boutonAjouter(doc, "Ajouter un lien", ajouterUnLien));
+      ),
+    );
+    liens.append(
+      boutonAjouter(doc, groupe ? "Ajouter un personnage" : "Ajouter un lien", ajouterUnLien),
+    );
   };
 
   const equiperLHistoire = (): void => {
     const bloc = leBloc.querySelector<HTMLElement>(".wmp__histoire");
     if (bloc === null) return;
-    const barre = el(doc, "div", "wmp-form__outils");
-    barre.append(
-      boutonPlat(doc, "en un pavé", () => choisirLHistoire("pave")),
-      boutonPlat(doc, "en chronologie", () => choisirLHistoire("chronologie")),
+    const chrono = vue.histoire.mode === "chronologie";
+    poserLEntete(
+      bloc,
+      groupeDeChoix("La forme du texte", [
+        ["en bloc", !chrono, () => choisirLHistoire("pave")],
+        ["en chronologie", chrono, () => choisirLHistoire("chronologie")],
+      ]),
     );
-    bloc.prepend(barre);
-    if (vue.histoire.mode !== "chronologie") return;
+    if (!chrono) return;
     bloc.querySelectorAll<HTMLElement>(".wmp__moment").forEach((m, rang) => {
-      m.prepend(
-        boutonCroix(doc, "Retirer ce moment", () =>
+      m.append(
+        boutonCroix(doc, "Retirer cette date", () =>
           confirmation.demander(
-            "Es-tu sûre de vouloir supprimer ce moment ?",
+            "Es-tu sûre de vouloir supprimer cette date ?",
             () => retirerUnMoment(rang),
           )),
       );
     });
-    bloc.append(boutonAjouter(doc, "Ajouter un moment", ajouterUnMoment));
+    bloc.append(boutonAjouter(doc, "Ajouter une date", ajouterUnMoment));
   };
 
   const equiper = (): void => {
-    for (const [clef, invite] of Object.entries(INVITES)) {
+    for (const clef of Object.keys(INVITES)) {
       leBloc
         .querySelectorAll<HTMLElement>(`wmp-${clef}`)
-        .forEach((z, rang) => brancher(z, clef, rang, invite));
+        .forEach((z, rang) => brancher(z, clef, rang, inviteDe(clef, vue.modele)));
     }
     equiperLHistoire();
     equiperLesBlocs();

@@ -241,10 +241,10 @@ export const INVITES: Readonly<Record<string, string>> = {
   avatar: "l'adresse de l'image",
   "avatar-credit": "qui l'a faite",
   caractere: "son caractère, en quelques lignes",
-  attentes: "ce que tu attends de qui le prendra",
-  "h-texte": "son histoire, d'un seul tenant",
+  attentes: "écris ici ce que tu attends de qui le prendra",
+  "h-texte": "raconte son histoire ici",
   "m-date": "la date",
-  "m-texte": "ce qui s'est passé",
+  "m-texte": "raconte ici ce qui s'est passé à cette date",
   "m-image": "l'adresse de l'image",
   "m-credit": "qui l'a faite",
   "p-image": "l'adresse de l'image",
@@ -254,6 +254,16 @@ export const INVITES: Readonly<Record<string, string>> = {
   "p-description": "ce qui les lie, en détail",
   ...Object.fromEntries(IDENTITE.map((c) => [c.clef, c.invite])),
 };
+
+/** La même chose pour un groupe, là où le mot change. */
+export function inviteDe(clef: string, modele: Modele): string {
+  if (modele === "groupe") {
+    if (clef === "h-texte") return "présente le groupe ici";
+    if (clef === "p-intitule") return "sa place dans le groupe, en deux mots";
+    if (clef === "p-description") return "qui c'est, en détail";
+  }
+  return INVITES[clef] ?? "";
+}
 
 // ── ce qui s'écrit ──────────────────────────────────────────────────
 
@@ -432,7 +442,8 @@ function histoireEnHtml(h: Histoire, modele: Modele, pourEcrire: boolean): strin
     `<div class="wmp__moment">` +
     `<div class="wmp__moment-date">${balise("m-date", m.date, pourEcrire)}</div>` +
     `<div class="wmp__moment-corps">` +
-    `<div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div>` +
+    //  L'IMAGE VIENT AVANT LE TEXTE, comme dans la présentation : elle
+    //  flotte à gauche et le texte l'habille.
     cadre(
       "wmp__cadre wmp__cadre--moment",
       m.image,
@@ -441,6 +452,7 @@ function histoireEnHtml(h: Histoire, modele: Modele, pourEcrire: boolean): strin
       m.credit,
       pourEcrire,
     ) +
+    `<div class="wmp__moment-texte">${balise("m-texte", m.texte, pourEcrire)}</div>` +
     `</div>` +
     `</div><!--/moment-->`
   ).join("");
