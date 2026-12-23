@@ -1771,6 +1771,24 @@ for (const nom of ["a-coller", "compte-de-test"]) {
 // ════════════════════════════════════════════════════════════════════
 
 const REPONSE_CARTE = {
+  stats: {
+    rpClotures: 4,
+    rpAPlusieurs: 3,
+    partenaires: 5,
+    zones: 6,
+    zonesEnTout: 17,
+    memeZone: 2,
+    fouilles: 31,
+    morceaux: 1,
+    captures: 12,
+    chromatiques: 0,
+    typesEnEquipe: 5,
+    combatsGagnes: 9,
+    duelsGagnes: 1,
+    koEncaisses: 2,
+    pensions: 1,
+    depenses: 12450,
+  },
   forumUserId: 4,
   pseudo: "Compte de test",
   groupe: "Dresseur",
@@ -1918,6 +1936,7 @@ const REPONSE_CARTE = {
     collées avant aujourd'hui sont relues par le même code. */
 const REPONSE_ANCIENNE = {
   ...REPONSE_CARTE,
+  stats: undefined,
   equipe: REPONSE_CARTE.equipe.map((p) => ({
     especeId: p.especeId,
     surnom: p.surnom,
@@ -2633,6 +2652,52 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
   await q.close();
 }
 
+//  ── LES COMPTES DES MISSIONS (0148) ──────────────────────────────
+for (const [ou, largeur, parRangee] of [["large", 0, 4], ["étroite", 340, 2]]) {
+  const { q } = await monterLaPage({
+    corps: dansUnMessage(
+      `<div${largeur ? ` style="width:${largeur}px"` : ""}>${carteACoprier()}</div>`,
+    ),
+  });
+  const lu = await q.evaluate(() => {
+    const c = document.querySelector("[data-wm-tcard]");
+    const b = c.querySelector("[data-wm-tcard-stats]");
+    if (b === null) return null;
+    const cases = [...b.querySelectorAll(".wm-tcard__stat")];
+    const r = (e) => e.getBoundingClientRect();
+    const haut = r(cases[0]).top;
+    return {
+      mots: cases.map((e) =>
+        e.children[1].textContent + "=" + e.children[0].textContent.replace(/\s/g, " ")
+      ),
+      rangee: cases.filter((e) => Math.abs(r(e).top - haut) < 1).length,
+      largeurs: new Set(cases.map((e) => Math.round(r(e).width))).size,
+      suivant: b.nextElementSibling?.querySelector("[data-wm-tcard-dex]") !== null,
+      deborde: [...b.querySelectorAll("*")].some((e) =>
+        e.scrollWidth > e.clientWidth + 1 &&
+        getComputedStyle(e).display !== "inline"
+      ),
+    };
+  });
+  dire(
+    `LES COMPTES DES MISSIONS, carte ${ou} : seize cases égales, avant le Pokédex`,
+    lu !== null && lu.mots.length === 16 && lu.mots.includes("zones complètes=0 / 17") &&
+      lu.rangee === parRangee && lu.largeurs <= 2 &&
+      lu.suivant && !lu.deborde && lu.mots.includes("zones visitées=6 / 17") &&
+      lu.mots.includes("₽ dépensés en boutique=12 450"),
+    JSON.stringify(lu),
+  );
+  if (Deno.args.includes("--photo")) {
+    await (await q.$("[data-wm-tcard]")).screenshot({ path: `${R}tcard-stats-${ou}.png` });
+    await q.evaluate(() => {
+      document.documentElement.classList.add("wm-sombre");
+      document.body.classList.add("wm-sombre");
+    });
+    await (await q.$("[data-wm-tcard]")).screenshot({ path: `${R}tcard-stats-${ou}-nuit.png` });
+  }
+  await q.close();
+}
+
 //  DEUX CARTES, UN SEUL AUTEUR : un sujet où le même joueur a répondu
 //  deux fois ne doit pas demander deux fois la même chose.
 {
@@ -2709,8 +2774,14 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       stats: bulles.filter((b) => b.querySelector(".wm-infobulle__stat")).length,
       attaques: bulles.filter((b) => b.querySelector(".wm-infobulle__attaque")).length,
       rangs: bulles.filter((b) => b.querySelector(".wm-infobulle__rang")).length,
+      comptes: document.querySelectorAll("[data-wm-tcard-stats]").length,
     };
   });
+  dire(
+    "   et sans la 0148, pas de bloc de statistiques à zéro",
+    vieille.comptes === 0,
+    vieille.comptes,
+  );
   dire(
     "UNE BASE SANS LA 0097 GARDE SA BULLE D'AVANT : rien d'inventé, rien de cassé",
     vieille.bulles === 3 && vieille.nomme &&
@@ -2725,7 +2796,8 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
 //  chaque page paierait une requête pour rien.
 {
   const { q, appels } = await monterLaPage({
-    corps: `<div class="post post--9001" id="p1"><div class="postbody">un message ordinaire</div></div>`,
+    corps:
+      `<div class="post post--9001" id="p1"><div class="postbody">un message ordinaire</div></div>`,
   });
   dire(
     "une page sans carte ne demande rien à Supabase",

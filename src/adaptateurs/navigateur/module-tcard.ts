@@ -53,6 +53,7 @@ import {
   type EspeceDeRhode,
   type LignePokedex,
   pokedexAffiche,
+  zonesCompletes,
 } from "../../navigateur/carnet.ts";
 import { adresseDuSprite } from "./module-faune.ts";
 import {
@@ -150,6 +151,109 @@ export interface CarteDresseur {
    *  message au moment où on le poste ; celle-ci la remplace à chaque
    *  lecture, pour que la carte suive « Mon jeu ». */
   avatar?: string | null;
+  /** Les comptes des missions et objectifs de palier (0148). Absents
+   *  d'une base qui n'a pas la migration : le bloc ne se pose pas. */
+  stats?: unknown;
+}
+
+/*  ── LES COMPTES DES MISSIONS (0148) ───────────────────────────────
+
+    « Sur les missions de paliers etc. des fois il faut comptabiliser
+    des choses, est-ce que tu pourrais afficher les stats importantes
+    dans la trainer card ? » — 23 décembre.
+
+    LE BLOC EST POSÉ PAR LE SCRIPT, pas écrit dans le code collé : les
+    cartes déjà postées l'ont donc aussi, sans que personne réédite. */
+type Compte = { readonly clef: string; readonly mot: string; readonly surTotal?: string };
+
+const COMPTES: readonly { readonly titre: string; readonly comptes: readonly Compte[] }[] = [
+  {
+    titre: "RP",
+    comptes: [
+      { clef: "rpClotures", mot: "RP clôturés" },
+      { clef: "rpAPlusieurs", mot: "clôturés à plusieurs" },
+      { clef: "partenaires", mot: "partenaires de RP" },
+      { clef: "memeZone", mot: "RP max dans une même zone" },
+    ],
+  },
+  {
+    titre: "Exploration",
+    comptes: [
+      { clef: "zones", mot: "zones visitées", surTotal: "zonesEnTout" },
+      //  CELUI-CI VIENT DU POKÉDEX, pas de la base : les espèces d'une
+      //  zone vivent dans `data/`.
+      { clef: "zonesCompletes", mot: "zones complètes", surTotal: "zonesEnTout" },
+      { clef: "fouilles", mot: "fouilles" },
+      { clef: "morceaux", mot: "morceaux de fossile" },
+    ],
+  },
+  {
+    titre: "Pokémon",
+    comptes: [
+      { clef: "captures", mot: "captures" },
+      { clef: "chromatiques", mot: "chromatiques" },
+      { clef: "typesEnEquipe", mot: "types dans l'équipe" },
+      { clef: "pensions", mot: "dépôts en pension" },
+    ],
+  },
+  {
+    titre: "Combats et dépenses",
+    comptes: [
+      { clef: "combatsGagnes", mot: "combats gagnés" },
+      { clef: "duelsGagnes", mot: "dont duels" },
+      { clef: "koEncaisses", mot: "K.O. encaissés" },
+      { clef: "depenses", mot: "₽ dépensés en boutique" },
+    ],
+  },
+];
+
+/** Pose le bloc des comptes, avant le Pokédex ou à la fin de la carte.
+ *
+ *  UN COMPTE QUE LA BASE NE REND PAS N'EST PAS ÉCRIT À ZÉRO : un zéro
+ *  faux se lirait comme une mission pas commencée. */
+export function poserLesComptes(carte: Element, stats: unknown): boolean {
+  carte.querySelector("[data-wm-tcard-stats]")?.remove();
+  const corps = carte.querySelector(".wm-tcard__corps");
+  if (corps === null || typeof stats !== "object" || stats === null) return false;
+  const lu = stats as Record<string, unknown>;
+  const doc = carte.ownerDocument;
+  const bloc = doc.createElement("section");
+  bloc.className = "wm-tcard__bloc";
+  bloc.setAttribute("data-wm-tcard-stats", "");
+  const tete = doc.createElement("h4");
+  tete.className = "wm-tcard__titre";
+  tete.textContent = "Mes statistiques";
+  bloc.append(tete);
+  for (const { titre, comptes } of COMPTES) {
+    const liste = doc.createElement("ul");
+    liste.className = "wm-tcard__stats";
+    liste.setAttribute("aria-label", titre);
+    for (const { clef, mot, surTotal } of comptes) {
+      const valeur = nombre(lu[clef]);
+      if (valeur === null) continue;
+      const total = surTotal === undefined ? null : nombre(lu[surTotal]);
+      const li = doc.createElement("li");
+      li.className = "wm-tcard__stat";
+      const chiffres = doc.createElement("strong");
+      chiffres.className = "wm-tcard__stat-chiffre";
+      chiffres.textContent = total === null ? chiffre(valeur) : `${valeur} / ${total}`;
+      const dit = doc.createElement("span");
+      dit.className = "wm-tcard__stat-mot";
+      dit.textContent = mot;
+      li.append(chiffres, dit);
+      liste.append(li);
+    }
+    if (liste.childElementCount > 0) {
+      const sous = doc.createElement("span");
+      sous.className = "wm-tcard__soustitre";
+      sous.textContent = titre;
+      bloc.append(sous, liste);
+    }
+  }
+  if (bloc.childElementCount === 1) return false;
+  const dex = carte.querySelector("[data-wm-tcard-dex]")?.closest(".wm-tcard__bloc") ?? null;
+  corps.insertBefore(bloc, dex !== null && dex.parentElement === corps ? dex : null);
+  return true;
 }
 
 /** Repose l'avatar du dresseur, si la base en a un.
@@ -994,6 +1098,18 @@ export function remplirUneCarte(
   poserLAvatar(carte, donnees.avatar);
   poserLEquipe(carte, donnees, contexte.especes, contexte.types, contexte.decor);
   poserLesBadges(carte, donnees, contexte.arenes);
+  poserLesComptes(
+    carte,
+    typeof donnees.stats === "object" && donnees.stats !== null &&
+      (contexte.pokedex?.length ?? 0) > 0
+      ? {
+        ...donnees.stats,
+        zonesCompletes: zonesCompletes(
+          pokedexAffiche([...(contexte.pokedex ?? [])], [...(donnees.pokedex ?? [])]),
+        ),
+      }
+      : donnees.stats,
+  );
   //  LE POKÉDEX N'EST PAS SUR TOUTES LES CARTES : celles collées avant
   //  le 1er décembre n'ont pas le bloc, et `poserLePokedex` sort alors
   //  sans rien faire. Une carte sans Pokédex reste une carte juste.
@@ -1157,18 +1273,14 @@ export async function poserLesCartes(
     for (const saut of c.querySelectorAll("br")) saut.remove();
   }
 
-  //  `pokedex-carnet.json` PÈSE 161 Ko, et il ne sert qu'aux cartes qui
-  //  portent le bloc Pokédex. Celles d'avant le 1er décembre ne l'ont
-  //  pas : on ne demande donc le fichier que si une carte de la page
-  //  l'attend. La carte charge déjà trois cents kilo-octets de données,
-  //  ce n'est pas le moment d'en ajouter pour rien.
-  const unDex = cartes.some((c) => c.querySelector("[data-wm-tcard-dex]") !== null);
-
+  //  `pokedex-carnet.json` SERT À TOUTES LES CARTES depuis le 23
+  //  décembre : le bloc Pokédex n'est pas sur les vieilles, mais le
+  //  compte des zones complètes, si.
   const [especesBrut, typesBrut, arenesBrut, dexBrut, decor] = await Promise.all([
     lire(racineDesDonnees, "especes.json"),
     lire(racineDesDonnees, "especes-fiches.json"),
     lire(racineDesDonnees, "arenes.json"),
-    unDex ? lire(racineDesDonnees, "pokedex-carnet.json") : Promise.resolve(null),
+    lire(racineDesDonnees, "pokedex-carnet.json"),
     decorDesSprites(racineDesDonnees, depot, style),
   ]);
   const contexte = {
@@ -1176,7 +1288,7 @@ export async function poserLesCartes(
     types: typesDepuis(typesBrut),
     arenes: arenesDepuis(arenesBrut),
     decor,
-    ...(unDex ? { pokedex: especesDeRhodeDepuis(dexBrut) } : {}),
+    pokedex: especesDeRhodeDepuis(dexBrut),
   };
 
   let remplies = 0;

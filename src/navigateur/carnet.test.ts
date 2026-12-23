@@ -33,6 +33,7 @@ import {
   premiereBoiteAvecDeLaPlace,
   remplissageDesBoites,
   sacRange,
+  zonesCompletes,
 } from "./carnet.ts";
 
 function pok(p: Partial<PokemonDuCarnet>): PokemonDuCarnet {
@@ -506,4 +507,21 @@ Deno.test("UNE BOÎTE HORS BORNES N'A PAS D'ONGLET", () => {
   const r = remplissageDesBoites([enBoite("a", 20, 1), enBoite("b", 2, 1)], 3);
   assertEquals(r.length, 3);
   assertEquals(r[1].pris, 1);
+});
+
+Deno.test("UNE ZONE EST COMPLÈTE QUAND TOUT Y EST ATTRAPÉ, et pas seulement croisé", () => {
+  const cases = (
+    [[9, "attrape"], [9, "attrape"], [34, "attrape"], [34, "croise"], [
+      null,
+      "inconnu",
+    ]] as const
+  ).map(([zone, etat], i) => ({
+    espece: { id: i, no: i, zone } as unknown as EspeceDeRhode,
+    etat,
+    fois: 1,
+    croiseLe: null,
+    attrapeLe: null,
+  }));
+  assertEquals(zonesCompletes(cases), 1);
+  assertEquals(zonesCompletes([]), 0);
 });

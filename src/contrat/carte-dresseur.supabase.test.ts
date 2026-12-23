@@ -230,7 +230,14 @@ essai("ELLE REND LE POKÉDEX, ET RIEN QUE CE QU'ON A DÉCIDÉ", async (url) => {
     "pokedex",
     "pokedollars",
     "pseudo",
+    //  `stats` S'AJOUTE LE 23 DÉCEMBRE (`0148`) : des comptes, rien
+    //  qu'on puisse suivre jusqu'à un sujet ou une boîte.
+    "stats",
   ]);
+  assert(
+    Object.values(lu.stats).every((n) => typeof n === "number"),
+    "les stats ne sont que des nombres",
+  );
   //  ET IL EST DANS LA FORME DE `carnet()`, au champ près : c'est ce
   //  qui permet au navigateur de n'avoir qu'un seul lecteur pour les
   //  deux écrans.

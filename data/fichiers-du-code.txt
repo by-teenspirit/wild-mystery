@@ -844,6 +844,7 @@ supabase/migrations/0144_seuls_les_rp_vont_dans_mes_rp.sql
 supabase/migrations/0145_ramener_un_fossile_n_est_pas_un_rp.sql
 supabase/migrations/0146_ce_que_mes_sujets_ouverts_engagent.sql
 supabase/migrations/0147_la_fiche_publiee_se_retrouve.sql
+supabase/migrations/0148_les_comptes_sur_la_carte.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -866,6 +867,7 @@ supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-rls.sql
 supabase/tests/garanties-seuls-les-rp.sql
+supabase/tests/garanties-stats-de-carte.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
 supabase/tests/garanties-verrous.sql

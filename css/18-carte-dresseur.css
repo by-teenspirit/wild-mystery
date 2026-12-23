@@ -1619,6 +1619,64 @@
   box-shadow: inset 0 0 0 1.5px var(--wm-accent-primaire, #275e7a);
 }
 
+/* ── 7 bis · mes statistiques (0148) ──────────────────────────────────
+
+    Seize comptes en quatre rangées de quatre cases égales. La carte se
+    mesure elle-même (`container-type` plus haut) : dans une signature,
+    les cases passent à deux par rangée. */
+#modernbb .wm-tcard__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wm-espace-8, 8px);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+#modernbb .wm-tcard [data-wm-tcard-stats] .wm-tcard__soustitre {
+  display: block;
+  padding: 0;
+  margin: var(--wm-espace-12, 12px) 0 var(--wm-espace-6, 6px);
+  border: 0;
+  text-align: left;
+}
+
+#modernbb .wm-tcard__stats .wm-tcard__stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wm-espace-2, 2px);
+  box-sizing: border-box;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-6, 6px);
+  margin: 0;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  list-style: none;
+  text-align: center;
+}
+
+#modernbb .wm-tcard__stats .wm-tcard__stat-chiffre {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-chiffre, 1.15);
+}
+
+#modernbb .wm-tcard__stats .wm-tcard__stat-mot {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-carte, 1.25);
+}
+
+@container (max-width: 480px) {
+  #modernbb .wm-tcard__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* ── 8 · le bouton qui écrit sa carte, sur /f45 ───────────────────────
 
     « Au lieu que le staff poste la Trainer Card des joueurs, c'est

@@ -625,6 +625,23 @@ export function compteDuPokedex(cases: CaseDePokedex[]): CompteDuPokedex {
   };
 }
 
+/** Combien de zones sont complètes : TOUTES leurs espèces attrapées.
+ *
+ *  « Compléter une zone, c'est avoir croisé toutes ses espèces, ou les
+ *  avoir toutes attrapées ? : attrapé » — 23 décembre. Une espèce sans
+ *  zone (fossile, œuf, starter) ne compte pour aucune. */
+export function zonesCompletes(cases: readonly CaseDePokedex[]): number {
+  const entieres = new Map<number, boolean>();
+  for (const { espece, etat } of cases) {
+    if (espece.zone === null) continue;
+    entieres.set(
+      espece.zone,
+      (entieres.get(espece.zone) ?? true) && etat === "attrape",
+    );
+  }
+  return [...entieres.values()].filter(Boolean).length;
+}
+
 /** Le nom qu'on affiche pour un pokémon : son surnom s'il en a un,
  *  sinon le nom de son espèce. */
 export function nomAffiche(
