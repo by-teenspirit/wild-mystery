@@ -167,6 +167,7 @@ def page(fiche, groupes, sommaire):
 {bloc_jeu(fiche)}
 </ul>
 </section>
+<p class="fp-pied">Wild Mystery, forum créé avec <a target="_blank" rel="noopener" href="https://www.forumactif.com/">Forumactif</a></p>
 </div>
 </div>
 </main>

@@ -1,10 +1,10 @@
 // ════════════════════════════════════════════════════════════════════
 //  outils/fiche-partenaire.mjs — la fiche, telle qu'un partenaire la voit
 //
-//  Deux serveurs : le dépôt d'un côté, un faux forum de l'autre, qui
-//  l'affiche avec LA ligne d'iframe donnée dans « Devenir partenaires ».
-//  Si cette ligne ou un chemin de la page se casse, c'est ici que ça se
-//  voit.
+//  Trois étages, comme en vrai : un forum partenaire porte LA ligne
+//  d'iframe donnée dans « Devenir partenaires », elle ouvre la page 18
+//  du nôtre, qui ouvre la fiche du dépôt. Si un maillon se casse, c'est
+//  ici que ça se voit.
 //
 //  deno task fiche-partenaire            mesure
 //  … --apercu <dossier>                  et garde des images
@@ -16,7 +16,8 @@ import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
 const SUJET = `${R}templates/devenir-partenaires.a-coller.html`;
-const PAGES = "https://by-teenspirit.github.io/wild-mystery/";
+const FICHE = "https://by-teenspirit.github.io/wild-mystery/partenaire/";
+const PAGE_18 = "https://mysteryinrhode.forumactif.com/h18-fiche-partenaire";
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
@@ -55,12 +56,17 @@ const sujet = Deno.readTextFileSync(SUJET);
 const ligne = sujet.match(/&lt;iframe [\s\S]*?&lt;\/iframe&gt;/)?.[0]
   .replaceAll("&lt;", "<").replaceAll("&gt;", ">");
 dire("le sujet donne une ligne d'iframe", ligne !== undefined);
-dire("elle mène à la fiche", ligne?.includes(`src="${PAGES}partenaire/"`) === true);
-const ici = (ligne ?? "").replace(PAGES, `http://localhost:${depot.addr.port}/`);
+dire("elle mène à la page 18", ligne?.includes(`src="${PAGE_18}"`) === true);
+const collee = Deno.readTextFileSync(`${R}partenaire/page-du-forum.html`);
+dire("la page 18 mène à la fiche", collee.includes(`src="${FICHE}"`));
+const html = { headers: { "content-type": "text/html; charset=utf-8" } };
+const forum = Deno.serve(silence, () =>
+  new Response(collee.replace(FICHE, `http://localhost:${depot.addr.port}/partenaire/`), html));
+const ici = (ligne ?? "").replace(PAGE_18, `http://localhost:${forum.addr.port}/`);
 const voisin = Deno.serve(silence, () =>
   new Response(
     `<!doctype html><meta name="viewport" content="width=device-width"><body style="margin:0;background:#345">${ici}`,
-    { headers: { "content-type": "text/html; charset=utf-8" } },
+    html,
   ));
 
 /** Le contraste d'un texte sur le premier fond opaque sous lui. */
@@ -97,7 +103,7 @@ try {
     page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("favicon.ico") && ratees.push(r.url()));
     page.on("pageerror", (e) => ratees.push(String(e)));
     await page.goto(`http://localhost:${voisin.addr.port}/`, { waitUntil: "networkidle" });
-    const cadre = page.frames()[1];
+    const cadre = page.frames().find((f) => f.url().endsWith("/partenaire/"));
     dire(`${largeur} : rien ne manque`, ratees.length === 0, ratees.join(", "));
 
     const m = await cadre.evaluate(() => {
@@ -151,7 +157,7 @@ try {
   dire("sans notre script, aucun bouton mort", !(await sansJs.locator(".fp-moment").first().isVisible()));
 } finally {
   await nav.close();
-  await Promise.all([depot.shutdown(), voisin.shutdown()]);
+  await Promise.all([depot.shutdown(), forum.shutdown(), voisin.shutdown()]);
 }
 
 if (soucis.length > 0) {

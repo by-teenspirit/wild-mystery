@@ -1272,7 +1272,7 @@ for s in sommaire["sections"]:
 #  à quinze et Callista a renuméroté les pages pour suivre l'ordre du
 #  sommaire. Le répertoire est donc en 16 et le carnet en 17, juste
 #  après — toujours pas au sommaire, ils n'en sont pas.
-AUTRES = {"17": "mon-carnet", "16": "repertoire-et-bottins"}
+AUTRES = {"18": "fiche-partenaire", "17": "mon-carnet", "16": "repertoire-et-bottins"}
 connues = {**par_numero, **AUTRES}
 
 #  Les fichiers où un `/hN-` est un EXEMPLE et pas une adresse : les

@@ -393,6 +393,16 @@ ul {
   white-space: nowrap;
 }
 
+.fp-pied {
+  color: var(--wm-texte-corps);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.fp-pied a {
+  color: var(--fp-titre);
+}
+
 /* ── le clavier, le téléphone, le mouvement ─────────────────────── */
 
 .fp a:focus-visible,
