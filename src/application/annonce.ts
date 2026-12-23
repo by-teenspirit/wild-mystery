@@ -76,6 +76,8 @@ export const TITRES = {
   marche: "Marché des dresseurs",
   //  Le nom du sujet t93, tel qu'il est sur le forum.
   miracle: "L'échange miracle",
+  //  t311, depuis la 0154.
+  partenaires: "Demander un RP",
 } as const;
 
 export type Titre = keyof typeof TITRES;

@@ -11,7 +11,9 @@
 //  · un RP libre où quelqu'un d'autre a écrit en sort (« quelqu'un y a
 //    répondu »). La clôture, elle, se lit dans la base.
 //
-//  Le Maître du Jeu ne parle pas : le tableau du premier message suffit.
+//  Cette tâche ne poste rien. Depuis la 0154, le Maître du Jeu répond
+//  juste après, dans `repondre-aux-demandes-de-rp.ts` : « c'est au
+//  tableau », puis « c'est retiré ».
 // ════════════════════════════════════════════════════════════════════
 import type {
   CurseurDeSujet,

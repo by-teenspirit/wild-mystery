@@ -97,7 +97,11 @@ import { MiracleSupabase } from "../../../src/adaptateurs/supabase/miracle.ts";
 import { MiraclesEnFichier } from "../../../src/adaptateurs/faune/miracles.ts";
 import { TenirLEchangeMiracle } from "../../../src/application/tenir-l-echange-miracle.ts";
 import { TenirLesDemandesDeRp } from "../../../src/application/tenir-les-demandes-de-rp.ts";
-import { DemandesDeRpSupabase } from "../../../src/adaptateurs/supabase/demandes-de-rp.ts";
+import { RepondreAuxDemandesDeRp } from "../../../src/application/repondre-aux-demandes-de-rp.ts";
+import {
+  AnnoncesDesDemandesSupabase,
+  DemandesDeRpSupabase,
+} from "../../../src/adaptateurs/supabase/demandes-de-rp.ts";
 import { SujetsDeDemandesEnFichier } from "../../../src/adaptateurs/faune/demandes-de-rp.ts";
 import { SignataireHmac } from "../../../src/adaptateurs/systeme/horloge-et-signature.ts";
 import { CloturerUnSujet } from "../../../src/application/cloturer-un-sujet.ts";
@@ -136,7 +140,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-23-miracle-et-partenaires";
+const VERSION = "2026-12-23-le-mj-repond-aux-demandes";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -161,7 +165,7 @@ const VERSION = "2026-12-23-miracle-et-partenaires";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "0c8c495fcf92fe99";
+const EMPREINTE = "53c199cf00a3725e";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -317,6 +321,8 @@ type Montage = {
   readonly miracle: TenirLEchangeMiracle;
   /** Tâche 15 : les demandes de RP de t311 (0150). */
   readonly partenaires: TenirLesDemandesDeRp;
+  /** Tâche 16 : le Maître du Jeu répond aux demandes de t311 (0154). */
+  readonly reponses: RepondreAuxDemandesDeRp;
   /** Tâche 8 : le ménage du registre. **La seule tâche qui ne tourne pas
    *  à chaque passage** : elle se limite elle-même à une fois par
    *  semaine, en lisant la date de son dernier passage dans le journal. */
@@ -761,6 +767,12 @@ function assembler(reglages: Reglages): Montage {
       new CurseurSupabase(appeler),
       new JournalSupabase(appeler),
     ),
+    reponses: new RepondreAuxDemandesDeRp(
+      new AnnoncesDesDemandesSupabase(appeler),
+      forumEnEcriture,
+      signataire,
+      new JournalSupabase(appeler),
+    ),
     medailles: new DecernerLesMedailles(
       new MedaillesSupabase(appeler),
       new JournalSupabase(appeler),
@@ -849,6 +861,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     marche,
     miracle,
     partenaires,
+    reponses,
     menage,
     rp,
     verrou,
@@ -986,9 +999,13 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  Pokémon annoncé au marché ne peut pas partir. Il ne lève jamais.
     const miracles = await miracle.executer();
 
-    //  LES DEMANDES DE RP (t311) : rien ne bouge d'argent, rien ne se
-    //  poste. Elle ne lève jamais.
+    //  LES DEMANDES DE RP (t311) : rien ne bouge d'argent. Elle ne lève
+    //  jamais.
     const demandesDeRp = await partenaires.executer();
+    //  PUIS LE MAÎTRE DU JEU RÉPOND, au même passage : une demande
+    //  déposée juste au-dessus a sa réponse tout de suite. Elle ne lève
+    //  jamais.
+    const reponsesDuMj = await reponses.executer();
 
     //  ── LE COMPTOIR AVANT LE LABORATOIRE, DANS LE MÊME PASSAGE ───────
     //
@@ -1173,6 +1190,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       partenaires_rejointes: demandesDeRp.rejointes,
       partenaires_illisibles: demandesDeRp.illisibles,
       partenaires_en_echec: demandesDeRp.erreurs,
+      partenaires_reponses: reponsesDuMj.dites,
+      partenaires_reponses_en_echec: reponsesDuMj.erreurs,
       //  LE COMPTOIR : ce qu'on a MIS EN FILE ce passage-ci. À lire avec
       //  `fossiles_rendus` juste en dessous : les demandes entrent ici
       //  et sortent là, au même tour depuis le 12 décembre.

@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { Geste } from "../domaine/marche.ts";
-import type { DemandeDeRp } from "../domaine/demandes-de-rp.ts";
+import type { DemandeDeRp, TypeDeRp } from "../domaine/demandes-de-rp.ts";
 import type { DemandeDeMiracle, Palier, PokemonDuMiracle } from "../domaine/miracle.ts";
 import type { Effets, Evenement, LigneRegistre } from "../domaine/cloture.ts";
 import type { EntreeDeTable } from "../domaine/rencontre.ts";
@@ -2142,4 +2142,22 @@ export interface RegistreDesDemandesDeRp {
 
 export interface SujetsDesDemandesDeRp {
   sujets(): Promise<readonly number[]>;
+}
+
+/** Ce que le Maître du Jeu doit encore dire d'une demande (0154) :
+ *  qu'elle est au tableau, ou qu'elle a bien été retirée. */
+export type DemandeADire = {
+  readonly messageId: number;
+  readonly sujetId: number;
+  readonly pseudo: string;
+  readonly quoi: "partenaire" | "libre";
+  readonly type: TypeDeRp;
+  /** Le titre d'un RP libre, vide pour une demande de partenaire. */
+  readonly rpTitre: string;
+  readonly quand: "depot" | "retrait";
+};
+
+export interface AnnoncesDesDemandesDeRp {
+  aDire(): Promise<readonly DemandeADire[]>;
+  dite(messageId: number, quand: DemandeADire["quand"]): Promise<void>;
 }

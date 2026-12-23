@@ -1,6 +1,12 @@
 import { assertEquals, assertRejects } from "@std/assert";
 import { AppelEchoue } from "./appel.ts";
-import { argumentsDuDepot, DemandesDeRpSupabase, libresDepuis } from "./demandes-de-rp.ts";
+import {
+  aDireDepuis,
+  AnnoncesDesDemandesSupabase,
+  argumentsDuDepot,
+  DemandesDeRpSupabase,
+  libresDepuis,
+} from "./demandes-de-rp.ts";
 
 const LUE = { messageId: 20, auteurId: 4, auteurPseudo: "Jake" };
 
@@ -91,4 +97,83 @@ Deno.test("LES RP LIBRES OUVERTS SE RELISENT, ET UNE LIGNE ABÎMÉE LÈVE", () =
     leve = e instanceof AppelEchoue;
   }
   assertEquals(leve, true);
+});
+
+const LIGNE = {
+  messageId: 15880,
+  sujetId: 311,
+  pseudo: "Jake",
+  quoi: "partenaire",
+  type: "capture",
+  rpTitre: null,
+  quand: "depot",
+  deposeLe: "2026-12-23T17:45:00Z",
+};
+
+Deno.test("CE QUI RESTE À DIRE SE RELIT ; UN TITRE ABSENT DEVIENT VIDE", () => {
+  assertEquals(aDireDepuis([LIGNE, { ...LIGNE, quoi: "libre", rpTitre: "Au sommet" }]), [
+    {
+      messageId: 15880,
+      sujetId: 311,
+      pseudo: "Jake",
+      quoi: "partenaire",
+      type: "capture",
+      rpTitre: "",
+      quand: "depot",
+    },
+    {
+      messageId: 15880,
+      sujetId: 311,
+      pseudo: "Jake",
+      quoi: "libre",
+      type: "capture",
+      rpTitre: "Au sommet",
+      quand: "depot",
+    },
+  ]);
+  assertEquals(aDireDepuis([{ ...LIGNE, rpTitre: undefined }])[0].rpTitre, "");
+});
+
+Deno.test("UNE LIGNE À DIRE ABÎMÉE LÈVE : ON NE RÉPOND PAS À CE QU'ON NE SAIT PAS NOMMER", () => {
+  for (
+    const l of [
+      null,
+      { ...LIGNE, messageId: "15880" },
+      { ...LIGNE, sujetId: 3.5 },
+      { ...LIGNE, pseudo: "" },
+      { ...LIGNE, quoi: "autre" },
+      { ...LIGNE, type: "danse" },
+      { ...LIGNE, rpTitre: 4 },
+      { ...LIGNE, quand: "bientot" },
+    ]
+  ) {
+    let leve = false;
+    try {
+      aDireDepuis([l]);
+    } catch (e) {
+      leve = e instanceof AppelEchoue;
+    }
+    assertEquals(leve, true, JSON.stringify(l));
+  }
+  let leve = false;
+  try {
+    aDireDepuis({ pas: "une liste" });
+  } catch (e) {
+    leve = e instanceof AppelEchoue;
+  }
+  assertEquals(leve, true);
+});
+
+Deno.test("LES ANNONCES APPELLENT LEURS DEUX FONCTIONS, AVEC CE QU'IL FAUT", async () => {
+  const appels: [string, unknown][] = [];
+  const base = new AnnoncesDesDemandesSupabase((nom, args) => {
+    appels.push([nom, args]);
+    return Promise.resolve(nom === "rp_demandes_a_dire" ? [LIGNE] : { ok: true });
+  });
+  assertEquals((await base.aDire()).length, 1);
+  await base.dite(15880, "retrait");
+  assertEquals(appels, [
+    ["rp_demandes_a_dire", {}],
+    ["rp_demande_dite", { messageId: 15880, quand: "retrait" }],
+  ]);
 });

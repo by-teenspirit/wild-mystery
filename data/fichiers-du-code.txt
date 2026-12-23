@@ -453,6 +453,8 @@ src/application/message-de-refus.test.ts
 src/application/message-de-refus.ts
 src/application/message-de-tour.test.ts
 src/application/message-de-tour.ts
+src/application/message-des-demandes-de-rp.test.ts
+src/application/message-des-demandes-de-rp.ts
 src/application/message-du-marche.test.ts
 src/application/message-du-marche.ts
 src/application/message-du-miracle.test.ts
@@ -488,6 +490,8 @@ src/application/relever-les-rp.test.ts
 src/application/relever-les-rp.ts
 src/application/rendre-les-fossiles.test.ts
 src/application/rendre-les-fossiles.ts
+src/application/repondre-aux-demandes-de-rp.test.ts
+src/application/repondre-aux-demandes-de-rp.ts
 src/application/resurrection.test.ts
 src/application/resurrection.ts
 src/application/retenir-les-visages.test.ts
@@ -519,6 +523,7 @@ src/contrat/cloture.supabase.test.ts
 src/contrat/combat-a-deux.supabase.test.ts
 src/contrat/comptoir-fossile.supabase.test.ts
 src/contrat/concurrence.supabase.test.ts
+src/contrat/demandes-de-rp.supabase.test.ts
 src/contrat/engagements.supabase.test.ts
 src/contrat/fiche-de-liens.supabase.test.ts
 src/contrat/fossile.supabase.test.ts
@@ -880,6 +885,7 @@ supabase/migrations/0150_les_demandes_de_rp.sql
 supabase/migrations/0151_naitre_avec_ses_attaques.sql
 supabase/migrations/0152_l_annonce_nomme_le_nouveau_ne.sql
 supabase/migrations/0153_les_boites_montrent_le_marche.sql
+supabase/migrations/0154_le_maitre_du_jeu_repond_aux_demandes.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -904,6 +910,7 @@ supabase/tests/garanties-miracle.sql
 supabase/tests/garanties-naitre-avec-ses-attaques.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
+supabase/tests/garanties-reponses-aux-demandes.sql
 supabase/tests/garanties-rls.sql
 supabase/tests/garanties-seuls-les-rp.sql
 supabase/tests/garanties-stats-de-carte.sql
