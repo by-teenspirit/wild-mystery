@@ -2782,9 +2782,10 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
-  //  LE BOUTON NE POSTE PAS. Il copie, ouvre le formulaire natif, et la
-  //  personne revient dire où c'est parti. « Il pourrait poster, il a
-  //  les identifiants. Mais la fiche serait signée d'un robot. »
+  //  LE BOUTON NE POSTE PAS. Il ouvre l'édition du message, la fiche à
+  //  jour dedans, et la personne envoie. « Il pourrait poster, il a
+  //  les identifiants. Mais la fiche serait signée d'un robot. » Plus
+  //  de numéros à taper (23 décembre) : la page du sujet les donne.
   const { q, appels } = await monter({ lesLiens: LIENS, etatDeLaFiche: PUBLIEE_ET_CHANGEE });
   await q.evaluate(() => {
     globalThis.ouvertures = [];
@@ -2792,8 +2793,11 @@ const PUBLIEE_ET_CHANGEE = {
       globalThis.ouvertures.push(a);
       return null;
     };
-    let n = 0;
-    globalThis.prompt = () => (++n === 1 ? "1500" : "9001");
+    globalThis.questions = 0;
+    globalThis.prompt = () => {
+      globalThis.questions += 1;
+      return null;
+    };
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: {
@@ -2811,13 +2815,13 @@ const PUBLIEE_ET_CHANGEE = {
   const vu = await q.evaluate(() => ({
     ouvertures: globalThis.ouvertures,
     colle: globalThis.colle,
+    questions: globalThis.questions,
   }));
   const dit = appels.find((a) => a.ou === "fiche-est-publiee");
   dire(
-    "PUBLIER OUVRE L'ÉDITION DU MESSAGE EXISTANT, COPIE LE TEXTE, ET NE POSTE RIEN",
-    vu.ouvertures?.length === 1 && vu.ouvertures[0] === "/post?p=9001&mode=editpost" &&
-      vu.colle === PUBLIEE_ET_CHANGEE.texte &&
-      dit?.corps?.p?.sujetId === 1500 && dit?.corps?.p?.messageId === 9001,
+    "PUBLIER OUVRE L'ÉDITION DU MESSAGE EXISTANT AVEC LA FICHE, SANS QUESTION, ET NE POSTE RIEN",
+    vu.ouvertures?.length === 1 && vu.ouvertures[0] === "/post?p=9001&mode=editpost&wm=fiche" &&
+      vu.colle === PUBLIEE_ET_CHANGEE.texte && vu.questions === 0 && dit === undefined,
     JSON.stringify({ ...vu, dit: dit?.corps }),
   );
   await q.close();

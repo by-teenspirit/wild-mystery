@@ -174,3 +174,104 @@ export function blocDepuis(brut: unknown): Bloc | null {
       : {},
   };
 }
+
+// ── la fiche publiée, retrouvée et actualisée ─────────────────────────
+//
+//  « il ne détecte pas que ma fiche de liens est publiée et ne
+//  l'actualise pas » ; « on peut faire un bouton sinon pour actualiser
+//  la fiche ? » — 23 décembre 2026, /t1039.
+
+/** L'édition de SON message, avec la demande d'y écrire la fiche à jour.
+ *
+ *  Le drapeau `wm=fiche` est ce qui distingue cette édition d'une autre :
+ *  sans lui, rouvrir son message pour corriger une faute le
+ *  remplacerait par la fiche. */
+export function adresseDActualisation(messageId: number): string {
+  return `/post?p=${messageId}&mode=editpost&wm=fiche`;
+}
+
+export function veutLActualisation(recherche: string): number | null {
+  const q = new URLSearchParams(recherche);
+  if (q.get("mode") !== "editpost" || q.get("wm") !== "fiche") return null;
+  const p = Number(q.get("p"));
+  return Number.isInteger(p) && p > 0 ? p : null;
+}
+
+/** Ce que la page d'un sujet montre de son premier message. */
+export type PremierMessageVu = {
+  readonly sujetId: number | null;
+  readonly messageId: number | null;
+  readonly auteurId: number | null;
+  /** Les liens du fil d'Ariane, jamais ceux du menu : le menu liste
+   *  f78 sur chaque page. */
+  readonly ariane: readonly string[];
+  /** Le message est-il une fiche de liens (`.wm-fdl`) ? */
+  readonly estUneFiche: boolean;
+};
+
+/** Est-ce la fiche de celui qui regarde ? Seul l'auteur la retrouve :
+ *  un visiteur qui lit la fiche de Jake ne déclare rien au carnet de
+ *  Jake. */
+export function estSaFiche(moi: number | null, vu: PremierMessageVu): boolean {
+  return moi !== null && moi > 0 && vu.auteurId === moi && vu.estUneFiche &&
+    vu.sujetId !== null && vu.messageId !== null &&
+    vu.ariane.some((h) => new RegExp(`^/f${FORUM_DES_FICHES}-`).test(h));
+}
+
+/** Ce que le carnet sait déjà de la fiche. */
+export type CeQueLeCarnetSait = {
+  readonly sujetId: number | null;
+  readonly messageId: number | null;
+  readonly aChange: boolean;
+};
+
+/** Ce que la page doit faire en voyant SA fiche.
+ *
+ *  · `publiee` : on revient d'un envoi fait depuis le carnet ou le
+ *    bouton du forum. Ce qui est en ligne est ce que la base vient de
+ *    donner : la fiche est à jour.
+ *  · `retrouvee` : le carnet ne connaissait pas ce message. Il le
+ *    retient, sans dire la fiche à jour : il ne sait pas quelle version
+ *    a été postée.
+ *  · `rien` : il le connaissait déjà. */
+export function quoiFaireDeSaFiche(
+  sait: CeQueLeCarnetSait | null,
+  vu: PremierMessageVu,
+  revientDUnEnvoi: boolean,
+): "publiee" | "retrouvee" | "rien" {
+  if (revientDUnEnvoi) return "publiee";
+  if (sait === null) return "retrouvee";
+  return sait.sujetId === vu.sujetId && sait.messageId === vu.messageId ? "rien" : "retrouvee";
+}
+
+/** Un envoi se retient vingt minutes : au-delà, on ne sait plus si
+ *  c'est bien lui qui a mené ici. */
+export const DUREE_D_UN_ENVOI_MS = 20 * 60 * 1000;
+
+export function envoiRecent(retenuLe: string | null, maintenant: number): boolean {
+  const t = Number(retenuLe);
+  return Number.isFinite(t) && t > 0 && maintenant - t >= 0 &&
+    maintenant - t < DUREE_D_UN_ENVOI_MS;
+}
+
+/** Remplace la fiche (`<div class="wm-fdl">…</div>`) dans le message,
+ *  et seulement elle : ce qui est écrit avant ou après reste. `null` si
+ *  le message n'a pas de fiche — on ne remplace alors rien.
+ *
+ *  LES `<div>` SE COMPTENT : la fiche en contient d'autres, et la fin
+ *  de la fiche est celle qui ramène le compte à zéro. */
+export function remplacerLaFiche(message: string, fiche: string): string | null {
+  const debut = /<div\s+class="wm-fdl"/i.exec(message);
+  if (debut === null) return null;
+  const balise = /<(\/?)div\b[^>]*>/gi;
+  balise.lastIndex = debut.index;
+  let profondeur = 0;
+  for (let m = balise.exec(message); m !== null; m = balise.exec(message)) {
+    profondeur += m[1] === "/" ? -1 : 1;
+    if (profondeur === 0) {
+      const fin = m.index + m[0].length;
+      return message.slice(0, debut.index) + fiche + message.slice(fin);
+    }
+  }
+  return null;
+}

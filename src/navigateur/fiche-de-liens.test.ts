@@ -14,17 +14,23 @@
 
 import { assertEquals } from "@std/assert";
 import {
+  adresseDActualisation,
   type Bloc,
   blocDepuis,
   blocsRanges,
   colonnesDuBloc,
   deplacer,
+  envoiRecent,
+  estSaFiche,
   etatsDuBloc,
   FORUM_DES_FICHES,
   GENRES,
   GENRES_UNIQUES,
   genresAAjouter,
+  quoiFaireDeSaFiche,
+  remplacerLaFiche,
   TITRE_PAR_DEFAUT,
+  veutLActualisation,
 } from "./fiche-de-liens.ts";
 
 function bloc(p: Partial<Bloc> & { id: string }): Bloc {
@@ -160,4 +166,72 @@ Deno.test("LE FORUM DE PUBLICATION EST CELUI QU'ELLE A DONNÉ", () => {
   //  « Qu'on poste ici : /f78-repertoires-liens-rp » — 3 décembre.
   //  f46 venait d'un relevé de l'index, jamais confirmé.
   assertEquals(FORUM_DES_FICHES, 78);
+});
+
+// ── la fiche publiée, retrouvée et actualisée ─────────────────────────
+
+const SA_FICHE = {
+  sujetId: 1039,
+  messageId: 15876,
+  auteurId: 4,
+  ariane: ["/c1-premiers-pas", "/f78-repertoires-liens-rp"],
+  estUneFiche: true,
+};
+
+Deno.test("ACTUALISER ROUVRE SON MESSAGE AVEC LE DRAPEAU, et seul ce drapeau demande la fiche", () => {
+  assertEquals(adresseDActualisation(15876), "/post?p=15876&mode=editpost&wm=fiche");
+  assertEquals(veutLActualisation("?p=15876&mode=editpost&wm=fiche"), 15876);
+  assertEquals(veutLActualisation("?p=15876&mode=editpost"), null);
+  assertEquals(veutLActualisation("?f=78&mode=newtopic&wm=fiche"), null);
+  assertEquals(veutLActualisation("?p=abc&mode=editpost&wm=fiche"), null);
+});
+
+Deno.test("SEUL L'AUTEUR RETROUVE SA FICHE, et seulement dans le forum des fiches", () => {
+  assertEquals(estSaFiche(4, SA_FICHE), true);
+  assertEquals(estSaFiche(5, SA_FICHE), false);
+  assertEquals(estSaFiche(null, SA_FICHE), false);
+  assertEquals(estSaFiche(-1, { ...SA_FICHE, auteurId: -1 }), false);
+  assertEquals(estSaFiche(4, { ...SA_FICHE, estUneFiche: false }), false);
+  assertEquals(estSaFiche(4, { ...SA_FICHE, ariane: ["/f7-presentations"] }), false);
+  //  « /f780- » n'est pas f78.
+  assertEquals(estSaFiche(4, { ...SA_FICHE, ariane: ["/f780-autre"] }), false);
+});
+
+Deno.test("UN MESSAGE INCONNU SE RETROUVE, UN ENVOI SE PUBLIE, UN MESSAGE CONNU NE FAIT RIEN", () => {
+  assertEquals(quoiFaireDeSaFiche(null, SA_FICHE, false), "retrouvee");
+  assertEquals(
+    quoiFaireDeSaFiche({ sujetId: null, messageId: null, aChange: false }, SA_FICHE, false),
+    "retrouvee",
+  );
+  assertEquals(
+    quoiFaireDeSaFiche({ sujetId: 1039, messageId: 15876, aChange: true }, SA_FICHE, false),
+    "rien",
+  );
+  assertEquals(
+    quoiFaireDeSaFiche({ sujetId: 1039, messageId: 15876, aChange: true }, SA_FICHE, true),
+    "publiee",
+  );
+});
+
+Deno.test("UN ENVOI NE SE RETIENT QUE VINGT MINUTES", () => {
+  const t = 1_000_000_000_000;
+  assertEquals(envoiRecent(String(t), t + 60_000), true);
+  assertEquals(envoiRecent(String(t), t + 21 * 60_000), false);
+  assertEquals(envoiRecent(null, t), false);
+  assertEquals(envoiRecent("n'importe quoi", t), false);
+  assertEquals(envoiRecent(String(t + 5000), t), false);
+});
+
+Deno.test("ACTUALISER REMPLACE LA FICHE, ET ELLE SEULE", () => {
+  const ancienne =
+    '<div class="wm-fdl"><div class="wm-fdl__tete"><div>a</div></div><div>b</div></div>';
+  const neuve = '<div class="wm-fdl"><div>neuve</div></div>';
+  assertEquals(remplacerLaFiche(ancienne, neuve), neuve);
+  assertEquals(
+    remplacerLaFiche(`Un mot avant.\n${ancienne}\n[i]et un après[/i]`, neuve),
+    `Un mot avant.\n${neuve}\n[i]et un après[/i]`,
+  );
+  //  SANS FICHE, OU FICHE COUPÉE : on ne remplace rien.
+  assertEquals(remplacerLaFiche("Un message ordinaire.", neuve), null);
+  assertEquals(remplacerLaFiche('<div class="wm-fdl"><div>pas fermée', neuve), null);
 });

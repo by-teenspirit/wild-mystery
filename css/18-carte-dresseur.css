@@ -1660,3 +1660,20 @@
   font-size: var(--wm-taille-petit, 11.5px);
   line-height: var(--wm-interligne-normal, 1.65);
 }
+
+/*  SOUS SA FICHE DE LIENS PUBLIÉE, et pour son auteur seulement : la
+    phrase et le bouton sur une ligne, qui passe à deux sur un écran
+    étroit. */
+#modernbb .wm-fiche-publiee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
+  margin: var(--wm-espace-16, 16px) 0 0;
+}
+
+#modernbb .wm-fiche-publiee .wm-carte-bouton__dit {
+  flex: 1 1 24ch;
+  max-width: none;
+  margin: 0;
+}

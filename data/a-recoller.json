@@ -615,6 +615,14 @@
       "empreinte": null,
       "le": null,
       "constat": "8 déc. 2026 : sujet neuf — les huit villes et leurs forums, les dix-sept zones par palier, la Ligue, les trois zones spéciales. Les adresses sont relevées sur l'index du forum. Jamais collé."
+    },
+    "infos-fiches-de-liens": {
+      "quoi": "Informations sur les fiches de liens",
+      "ou": "https://mysteryinrhode.forumactif.com/t125 (1er message)",
+      "fichier": "templates/infos-fiches-de-liens.a-coller.min.html",
+      "empreinte": null,
+      "le": null,
+      "constat": "23 déc. 2026 : le mini tuto, avec les captures du carnet. Jamais confirmé."
     }
   },
   "_constat": "Un `constat` est une mesure prise À LA MAIN sur le forum, un jour donné. L'outil ne lit pas le forum ; quand quelqu'un l'a fait pour lui, ça se note ici, sinon l'observation meurt dans une conversation."

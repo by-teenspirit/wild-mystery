@@ -163,12 +163,23 @@ const nav = await ouvrirChromium(chromium);
  *  laissez-passer — le bouton doit alors renvoyer au carnet plutôt
  *  qu'écrire une fiche vide. */
 async function monter(
-  { adresse, html, connecte = true, fiche = FICHE, laissez = true, large = 1100 },
+  {
+    adresse,
+    html,
+    connecte = true,
+    fiche = FICHE,
+    laissez = true,
+    large = 1100,
+    etat = {},
+    moi = 4,
+    envoi = null,
+  },
 ) {
   const p = await nav.newPage({ viewport: { width: large, height: 1000 } });
   const erreurs = [];
   p.on("pageerror", (e) => erreurs.push(e.message));
   let demandes = 0;
+  const appels = [];
   await p.route("**/*", (r) => {
     const u = new URL(r.request().url());
     if (u.pathname === "/js/wild-mystery.js") {
@@ -184,8 +195,19 @@ async function monter(
         ? r.fulfill({ status: 403, contentType: "application/json", body: "{}" })
         : r.fulfill({
           contentType: "application/json",
-          body: JSON.stringify({ texte: fiche }),
+          body: JSON.stringify({ texte: fiche, ...etat }),
         });
+    }
+    //  CE QUE LA PAGE DE LA FICHE PUBLIÉE DIT AU CARNET.
+    if (
+      u.pathname === "/rest/v1/rpc/fiche_retrouvee" ||
+      u.pathname === "/rest/v1/rpc/fiche_est_publiee"
+    ) {
+      appels.push({
+        fonction: u.pathname.split("/").pop(),
+        corps: JSON.parse(r.request().postData() ?? "{}"),
+      });
+      return r.fulfill({ contentType: "application/json", body: '{"ok":true}' });
     }
     if (u.pathname.startsWith("/rest/v1/") || u.pathname.startsWith("/auth/")) {
       return r.fulfill({ status: 404, contentType: "application/json", body: "{}" });
@@ -209,14 +231,16 @@ async function monter(
     }
     return r.fulfill({ contentType: "text/html; charset=utf-8", body: html });
   });
-  await p.addInitScript((co) => {
+  await p.addInitScript(({ co, moi, envoi }) => {
     globalThis._userdata = co
-      ? { user_id: 4, username: "Jake Dalziel", session_logged_in: 1, tpl_used: "modernbb" }
+      ? { user_id: moi, username: "Jake Dalziel", session_logged_in: 1, tpl_used: "modernbb" }
       : { user_id: -1, session_logged_in: 0, tpl_used: "modernbb" };
     try {
       localStorage.clear();
+      sessionStorage.clear();
+      if (envoi !== null) sessionStorage.setItem("wm.fiche.envoyee", String(envoi));
     } catch { /* stockage refusé, tant pis */ }
-  }, connecte);
+  }, { co: connecte, moi, envoi });
   await p.goto("http://wild-mystery.test" + adresse);
   //  LE LAISSEZ-PASSER, POSÉ AVANT LE SCRIPT. Sans lui, le module sort
   //  avant tout réseau — et un banc qui l'oublierait mesurerait un
@@ -235,7 +259,7 @@ async function monter(
   }
   await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
   await p.waitForTimeout(250);
-  return { p, erreurs, demandes: () => demandes };
+  return { p, erreurs, demandes: () => demandes, appels };
 }
 
 const presence = (p) =>
@@ -487,6 +511,227 @@ console.log("\n── à 390 de large ──");
   }));
   ok("rien ne déborde", !vu.deborde, vu);
   ok("les liens repassent en une colonne", vu.colonnes === 1, vu.colonnes);
+  await p.close();
+}
+
+// ── la fiche publiée, sur son sujet ──────────────────────────────────
+//
+//  « il ne détecte pas que ma fiche de liens est publiée et ne
+//  l'actualise pas » ; « on peut faire un bouton sinon pour actualiser
+//  la fiche ? » — 23 décembre, /t1039.
+
+/*  LE SUJET DE LA FICHE, réduit à ce que la page lit : le fil d'Ariane
+    (jamais le menu, qui liste f78 partout), le premier message, son
+    auteur dans `.postprofile-name`, et la fiche dans `.content`. */
+const SUJET_PUBLIE = ({ auteur = 4, forum = "/f78-repertoires-liens-rp", fiche = FICHE } = {}) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Jake Dalziel</title>
+<style>${lire("panneau-admin/jetons.css")}</style>
+<style>${lire("css/wild-mystery.css")}</style>
+</head><body id="modernbb"><div id="container"><div id="main-content">
+<nav class="wm-sujet__ariane"><a href="/c1-premiers-pas">Premiers pas</a><a href="${forum}">Répertoires</a></nav>
+<div class="post" id="p15876">
+  <div class="postprofile"><div class="postprofile-name"><a href="/u${auteur}">Jake Dalziel</a></div></div>
+  <div class="postbody"><div class="content">${fiche}</div></div>
+</div>
+<div class="post" id="p15890">
+  <div class="postprofile"><div class="postprofile-name"><a href="/u5">Erin Kavanagh</a></div></div>
+  <div class="postbody"><div class="content">Une réponse.</div></div>
+</div>
+</div></div></body></html>`;
+
+const ceQuiSePose = (p) =>
+  p.evaluate(() => {
+    const b = document.querySelector("[data-wm-fiche-actualiser]");
+    return {
+      bouton: b === null ? null : (b.textContent ?? "").trim(),
+      vers: b?.getAttribute("href") ?? null,
+      dit: (document.querySelector("[data-wm-fiche-publiee-dit]")?.textContent ?? "").trim(),
+      sousLePremier: b !== null && b.closest("#p15876") !== null &&
+        b.closest(".content") === null,
+      combien: document.querySelectorAll("[data-wm-fiche-actualiser]").length,
+    };
+  });
+
+console.log("\n── la fiche publiée, sur son sujet ──");
+{
+  const { p, erreurs, appels } = await monter({
+    adresse: "/t1039-jake-dalziel",
+    html: SUJET_PUBLIE(),
+    etat: { sujetId: null, messageId: null, publieLe: null, aChange: false },
+  });
+  await p.waitForTimeout(250);
+  const vu = await ceQuiSePose(p);
+  const retrouvee = appels.find((a) => a.fonction === "fiche_retrouvee");
+  ok(
+    "SA FICHE INCONNUE DU CARNET SE RETROUVE : le sujet et le message lui sont donnés",
+    retrouvee?.corps?.p?.sujetId === 1039 && retrouvee?.corps?.p?.messageId === 15876 &&
+      retrouvee?.corps?.p?.forumUserId === 4 && appels.length === 1,
+    appels,
+  );
+  ok(
+    "LE BOUTON « ACTUALISER MA FICHE » SE POSE SOUS LE PREMIER MESSAGE, hors du texte",
+    vu.bouton === "Actualiser ma fiche" && vu.sousLePremier && vu.combien === 1,
+    vu,
+  );
+  ok(
+    "il rouvre l'édition de CE message, avec le drapeau de la fiche",
+    vu.vers === "/post?p=15876&mode=editpost&wm=fiche",
+    vu.vers,
+  );
+  ok(
+    "ET IL NE LA DIT PAS À JOUR : le carnet ne sait pas quelle version est en ligne",
+    /a changé/.test(vu.dit),
+    vu.dit,
+  );
+  ok("aucune erreur", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p, appels, demandes } = await monter({
+    adresse: "/t1039-jake-dalziel",
+    html: SUJET_PUBLIE(),
+    moi: 5,
+  });
+  await p.waitForTimeout(250);
+  const vu = await ceQuiSePose(p);
+  ok(
+    "UN AUTRE MEMBRE QUI LIT LA FICHE NE DÉCLARE RIEN et ne voit pas de bouton",
+    vu.combien === 0 && appels.length === 0 && demandes() === 0,
+    { vu, appels, demandes: demandes() },
+  );
+  await p.close();
+}
+
+{
+  const { p, appels } = await monter({
+    adresse: "/t1040-une-presentation",
+    html: SUJET_PUBLIE({ forum: "/f7-presentations" }),
+  });
+  await p.waitForTimeout(250);
+  ok(
+    "hors du forum des fiches, rien ne se pose",
+    (await ceQuiSePose(p)).combien === 0 && appels.length === 0,
+    appels,
+  );
+  await p.close();
+}
+
+{
+  const { p, appels } = await monter({
+    adresse: "/t1039-jake-dalziel",
+    html: SUJET_PUBLIE(),
+    etat: { sujetId: 1039, messageId: 15876, publieLe: "2026-12-20T10:00:00Z", aChange: true },
+  });
+  await p.waitForTimeout(250);
+  const vu = await ceQuiSePose(p);
+  ok(
+    "UNE FICHE DÉJÀ CONNUE N'EST PAS REDÉCLARÉE, et le bouton propose de l'actualiser",
+    appels.length === 0 && vu.bouton === "Actualiser ma fiche" && /a changé/.test(vu.dit),
+    { appels, vu },
+  );
+  await p.close();
+}
+
+{
+  const { p, appels } = await monter({
+    adresse: "/t1039-jake-dalziel",
+    html: SUJET_PUBLIE(),
+    etat: { sujetId: 1039, messageId: 15876, publieLe: "2026-12-20T10:00:00Z", aChange: true },
+    envoi: Date.now(),
+  });
+  await p.waitForTimeout(250);
+  const vu = await ceQuiSePose(p);
+  const reste = await p.evaluate(() => sessionStorage.getItem("wm.fiche.envoyee"));
+  ok(
+    "EN REVENANT D'UN ENVOI, LA FICHE EST DITE PUBLIÉE ET À JOUR",
+    appels.length === 1 && appels[0].fonction === "fiche_est_publiee" &&
+      appels[0].corps?.p?.messageId === 15876 && /à jour/.test(vu.dit) && reste === null,
+    { appels, vu, reste },
+  );
+  await p.close();
+}
+
+console.log("\n── l'édition demandée par « Actualiser » ──");
+{
+  const { p, erreurs } = await monter({
+    adresse: "/post?p=15876&mode=editpost&wm=fiche",
+    html: POSTER({
+      brouillon: "<div class=\"wm-fdl\"><div>l'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]",
+      titre: "Jake Dalziel",
+    }),
+  });
+  await p.waitForTimeout(250);
+  const vu = await p.evaluate(() => ({
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    dit: (document.querySelector("[data-wm-fiche-actualisation]")?.textContent ?? "").trim(),
+    envoye: globalThis.__envoye,
+  }));
+  ok(
+    "LA FICHE À JOUR REMPLACE L'ANCIENNE, garde ce qui est écrit autour, et rien n'est envoyé",
+    vu.ecrit === `${FICHE}\n[i]Un mot à moi.[/i]` && vu.envoye === false &&
+      /Relis-la, et envoie/.test(vu.dit),
+    vu,
+  );
+  await p.click('#postingbox input[type="submit"]');
+  const retenu = await p.evaluate(() => sessionStorage.getItem("wm.fiche.envoyee"));
+  ok("ET L'ENVOI EST RETENU pour que le sujet la dise à jour", /^\d+$/.test(retenu ?? ""), retenu);
+  ok("aucune erreur", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter({
+    adresse: "/post?p=15876&mode=editpost&wm=fiche",
+    html: POSTER({ brouillon: "Un message qui n'est pas une fiche." }),
+  });
+  await p.waitForTimeout(250);
+  const vu = await p.evaluate(() => ({
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    dit: (document.querySelector("[data-wm-fiche-actualisation]")?.textContent ?? "").trim(),
+  }));
+  ok(
+    "UN MESSAGE SANS FICHE N'EST PAS RÉÉCRIT, même avec le drapeau",
+    vu.ecrit === null && /ne contient pas ta fiche/.test(vu.dit),
+    vu,
+  );
+  await p.close();
+}
+
+{
+  const { p } = await monter({
+    adresse: "/post?p=15876&mode=editpost",
+    html: POSTER({ brouillon: "Une faute à corriger." }),
+  });
+  await p.waitForTimeout(250);
+  const vu = await p.evaluate(() => ({
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    note: document.querySelector("[data-wm-fiche-actualisation]") !== null,
+  }));
+  ok(
+    "UNE ÉDITION SANS LE DRAPEAU N'EST PAS TOUCHÉE",
+    vu.ecrit === null && !vu.note,
+    vu,
+  );
+  await p.close();
+}
+
+{
+  const { p } = await monter({
+    adresse: "/post?p=15876&mode=editpost&wm=fiche",
+    html: POSTER({ brouillon: "Ma fiche d'avant." }),
+    fiche: null,
+  });
+  await p.waitForTimeout(250);
+  const vu = await p.evaluate(() => ({
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    dit: (document.querySelector("[data-wm-fiche-actualisation]")?.textContent ?? "").trim(),
+  }));
+  ok(
+    "SI LA FICHE NE SE LIT PAS, LE MESSAGE N'EST PAS EFFACÉ, et la page le dit",
+    vu.ecrit === null && /pas été touché/.test(vu.dit),
+    vu,
+  );
   await p.close();
 }
 

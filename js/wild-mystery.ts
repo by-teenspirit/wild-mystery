@@ -223,6 +223,14 @@ import {
   guetterLeBoutonDeLaFiche,
 } from "../src/adaptateurs/navigateur/module-fiche-a-coller.ts";
 import { laissezUtilisable } from "../src/adaptateurs/navigateur/laissez-utilisable.ts";
+import { appelerAvecLeJeton } from "../src/adaptateurs/navigateur/auth-supabase.ts";
+import {
+  guetterLActualisation,
+  premierMessageDe,
+  reconnaitreSaFiche,
+  type RouagesDeLaFichePubliee,
+} from "../src/adaptateurs/navigateur/fiche-publiee.ts";
+import { estSaFiche } from "../src/navigateur/fiche-de-liens.ts";
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
@@ -2050,6 +2058,53 @@ function poserLaFicheAEcrire(): void {
   });
 }
 
+/** La fiche de liens publiée : retrouvée sur son sujet, et actualisée
+ *  depuis le bouton qu'on y pose.
+ *
+ *  LE LAISSEZ-PASSER N'EST LU QUE SUR LA FICHE DE CELUI QUI REGARDE :
+ *  sur tout autre sujet, la page s'arrête avant le moindre appel. */
+function poserLaFichePubliee(): void {
+  const compte = identifiantDuCompte();
+  const appeler = async (fonction: string, p: Record<string, unknown>) => {
+    const config = await configSupabase();
+    if (config === null) return null;
+    const laissez = await laissezUtilisable({}, config).catch(() => null);
+    if (laissez === null) return null;
+    const r = await appelerAvecLeJeton(config, laissez.jeton, fonction, p).catch(() => null);
+    return r !== null && r.ok ? await r.json().catch(() => null) : null;
+  };
+  const rouages: RouagesDeLaFichePubliee = {
+    doc: document,
+    moi: () => compte,
+    etat: async () => {
+      const lu = await appeler("fiche_a_publier", { forumUserId: compte });
+      if (typeof lu !== "object" || lu === null) return null;
+      const o = lu as Record<string, unknown>;
+      return {
+        sujetId: typeof o.sujetId === "number" ? o.sujetId : null,
+        messageId: typeof o.messageId === "number" ? o.messageId : null,
+        aChange: o.aChange === true,
+      };
+    },
+    retrouvee: async (sujetId, messageId) =>
+      (await appeler("fiche_retrouvee", { forumUserId: compte, sujetId, messageId })) !== null,
+    publiee: async (sujetId, messageId) =>
+      (await appeler("fiche_est_publiee", { forumUserId: compte, sujetId, messageId })) !==
+        null,
+    texte: async () => {
+      const config = await configSupabase();
+      if (config === null || compte === null) return null;
+      const laissez = await laissezUtilisable({}, config).catch(() => null);
+      if (laissez === null) return null;
+      return await ficheDepuisLaBase(config, laissez.jeton, compte);
+    },
+  };
+  guetterLActualisation(rouages);
+  if (estSaFiche(compte, premierMessageDe(document))) {
+    reconnaitreSaFiche(rouages).catch(() => {});
+  }
+}
+
 async function poserLesPresents(): Promise<void> {
   if (RACINE === null) return;
   if (!estLIndex(location.pathname)) return;
@@ -2301,6 +2356,7 @@ desQueLeCorpsEstLa(() => {
   poserLesEquipesDesMessages().catch(() => {});
   poserLaCarteAEcrire();
   poserLaFicheAEcrire();
+  poserLaFichePubliee();
   //  ET LE BOUTON DU TCHAT DEVIENT UNE BULLE EN BAS À GAUCHE, dès que
   //  FAM l'a posé. Sans réseau de notre côté : on guette un nœud, on le
   //  nomme, on s'arrête. L'allure, elle, est en CSS.

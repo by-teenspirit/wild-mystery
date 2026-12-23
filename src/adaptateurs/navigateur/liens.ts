@@ -15,10 +15,11 @@
 //  signée d'un robot, le joueur ne pourrait plus l'éditer lui-même, et
 //  ce n'est plus sa page. Une seconde de clic vaut mieux que ça. »
 //
-//  Donc : le texte est copié, le formulaire natif s'ouvre — en création
-//  la première fois, en édition ensuite — et la personne relit, envoie,
-//  puis revient dire où c'est parti. C'est à ce moment-là seulement que
-//  `fiche_est_publiee` fige l'empreinte.
+//  Donc : le formulaire natif s'ouvre — en création la première fois,
+//  en édition ensuite, la fiche à jour déjà dedans — et la personne
+//  relit et envoie. En ouvrant ensuite son sujet, la page dit au carnet
+//  où la fiche est partie (`fiche-publiee.ts`, 23 décembre) : plus de
+//  numéros à taper.
 //
 //  ── LA FABRIQUE N'EST PAS ICI ───────────────────────────────────────
 //
@@ -31,7 +32,10 @@
 import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
-import { FORUM_DES_FICHES as FORUM_DU_DEPOT } from "../../navigateur/fiche-de-liens.ts";
+import {
+  adresseDActualisation,
+  FORUM_DES_FICHES as FORUM_DU_DEPOT,
+} from "../../navigateur/fiche-de-liens.ts";
 
 export type Lien = {
   cible_forum_id: number;
@@ -71,7 +75,7 @@ export const FORUM_DES_FICHES = FORUM_DU_DEPOT;
 
 export function adresseDePublication(e: EtatDeLaFiche | null): string {
   const message = e === null ? null : e.messageId;
-  if (message !== null) return `/post?p=${message}&mode=editpost`;
+  if (message !== null) return adresseDActualisation(message);
   return `/post?f=${FORUM_DES_FICHES}&mode=newtopic`;
 }
 
@@ -330,35 +334,18 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     void (async () => {
       await relireLEtat();
       if (etat === null) return;
-      //  LE TEXTE VIENT DE LA BASE, ET IL EST COPIÉ — pas mis dans
-      //  l'adresse : une fiche dépasse de loin ce qu'une URL supporte,
-      //  et elle finirait dans les journaux du serveur.
+      //  LE TEXTE EST AUSSI COPIÉ, au cas où l'éditeur ne se laisserait
+      //  pas remplir : la page d'édition l'écrit elle-même dans le
+      //  message, et le bouton du forum fait de même pour un nouveau
+      //  sujet.
       await navigator.clipboard?.writeText(etat.texte).catch(() => {});
-      etatSous.textContent =
-        "Le texte est copié. Colle-le dans le formulaire qui s'ouvre, relis, et envoie.";
+      etatSous.textContent = etat.messageId === null
+        ? "Le forum s'ouvre sur un nouveau sujet : « Écrire ma fiche de liens » la remplit. " +
+          "Envoie, et le carnet la retrouvera."
+        : "Ton message s'ouvre avec ta fiche à jour dedans. Relis, et envoie.";
+      //  PLUS DE NUMÉROS À TAPER : la page du sujet dit au carnet où la
+      //  fiche est partie, quand son auteur l'ouvre.
       globalThis.open(adresseDePublication(etat), "_blank", "noopener");
-      //  PUIS LA PERSONNE REVIENT DIRE OÙ C'EST PARTI. On ne devine pas :
-      //  le carnet ne voit pas ce qui a été posté, et se déclarer publié
-      //  tout seul serait mentir dès le premier échec d'envoi.
-      const sujet = globalThis.prompt(
-        "Une fois publiée : le numéro du sujet (celui de l'adresse, après le t).",
-        etat.sujetId === null ? "" : String(etat.sujetId),
-      );
-      if (sujet === null || sujet.trim() === "") return;
-      const message = globalThis.prompt(
-        "Et le numéro de ton message, pour pouvoir le rouvrir ensuite (après le p= dans « Éditer »).",
-        etat.messageId === null ? "" : String(etat.messageId),
-      );
-      const fait = await appelerAvecLeJeton(r.acces, r.jeton, "fiche_est_publiee", {
-        forumUserId: r.forumUserId,
-        sujetId: Number(sujet) || 0,
-        messageId: Number(message) || 0,
-      }).catch(() => null);
-      if (fait === null || !fait.ok) {
-        etatSous.textContent = "Le carnet n'a pas pu retenir où ta fiche est partie.";
-        return;
-      }
-      await relireLEtat();
     })();
   });
 

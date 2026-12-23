@@ -38,6 +38,7 @@ import type { ConfigSupabase } from "./registre.ts";
 import { ecrire, editeurDeLaPage, poserLeTitre, quiRegarde } from "./module-carte-a-coller.ts";
 import { forumDeLAdresse } from "../../navigateur/tableau-des-rp.ts";
 import { FORUM_DES_FICHES } from "../../navigateur/fiche-de-liens.ts";
+import { CLE_D_ENVOI } from "./fiche-publiee.ts";
 
 /** L'adresse, et elle seule : le bon forum, et un NOUVEAU sujet.
  *
@@ -113,6 +114,16 @@ export function poserLeBoutonDeLaFiche(r: RouagesDeLaFiche): boolean {
       }
       poserLeTitre(doc, r.titre());
       resultat.textContent = "Ta fiche est écrite. Relis-la, et envoie.";
+      //  L'ENVOI EST RETENU : en arrivant sur le sujet, la page dira au
+      //  carnet que cette fiche-là est publiée, et à jour.
+      doc.querySelector("#text_editor_textarea")?.closest("form")?.addEventListener(
+        "submit",
+        () => {
+          try {
+            globalThis.sessionStorage?.setItem(CLE_D_ENVOI, String(Date.now()));
+          } catch { /* stockage refusé : la page retrouvera la fiche sans la dire à jour */ }
+        },
+      );
     })();
   });
 

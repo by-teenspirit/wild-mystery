@@ -2193,6 +2193,81 @@
   object-fit: cover;
 }
 
+/*  ── LES ÉTAPES ILLUSTRÉES D'UN MINI TUTO ─────────────────────────
+
+    « rajouter les bons liens et des captures des différents endroits
+    cités […] c'est comme un mini tuto » — 23 décembre, t125.
+
+    Un numéro, puis la capture et sa légende. L'image porte une classe
+    `wm-` : la règle du forum sur `img:not([class*="wm-"])` ne la
+    touche donc pas. ELLE N'EST JAMAIS AGRANDIE : `max-width` à sa
+    largeur naturelle, posée par l'attribut `width`. */
+#modernbb .wm-annonce__etapes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-20, 20px);
+  margin: var(--wm-espace-20, 20px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-annonce__etape {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wm-espace-14, 14px);
+  margin: 0;
+  padding: 0;
+}
+
+#modernbb .postbody .content .wm-annonce__etape-numero,
+#modernbb .wm-annonce .wm-annonce__etape-numero {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 700;
+  line-height: 1;
+}
+
+#modernbb .wm-annonce__capture {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /*  SANS ÇA, LA COLONNE ÉTIRE L'IMAGE à toute sa largeur. */
+  align-items: flex-start;
+  gap: var(--wm-espace-8, 8px);
+  min-width: 0;
+  margin: 0;
+}
+
+/*  DEUX SÉLECTEURS, POUR LA MÊME RAISON QUE `wm-annonce__images` : dans
+    un message, `#modernbb .postbody .content img` pèse plus qu'une
+    classe seule et étirait les captures étroites à toute la largeur. */
+#modernbb .postbody .content .wm-annonce__capture-image,
+#modernbb .wm-annonce .wm-annonce__capture-image {
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .wm-annonce__capture-legende {
+  max-width: 62ch;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
 /*  ── DEUX IMAGES EN TÊTE, AVANT LE TITRE ──────────────────────────
 
     « une fiche avec deux images en haut, centrée, avec des bordures
