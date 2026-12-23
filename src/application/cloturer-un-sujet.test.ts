@@ -295,7 +295,7 @@ Deno.test("le bilan mis en file nomme le joueur, pas son identifiant", async () 
   await c.cas.executer({ sujetId: SUJET, demandeurId: ANNA, demandeurPseudo: "Anna" });
 
   const corps = c.cloture.bilan(SUJET) ?? "";
-  assert(corps.includes("CALLISTE VANNE"), corps);
+  assert(corps.includes("@Calliste Vanne"), corps);
   assertEquals(corps.includes(ANNA), false, "aucun UUID dans un message de joueur");
 });
 

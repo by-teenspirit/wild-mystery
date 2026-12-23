@@ -140,7 +140,11 @@ const BILAN = redigerLeBilan([
       { nom: "Goupix", especeId: 37, gain: 240 },
     ],
     croisees: [{ nom: "Stalgamin", especeId: 220 }, { nom: "Ponyta", especeId: 77 }],
-    ajoutes: [{ objet: "Pierre Feu", quantite: 1 }],
+    ajoutes: [
+      { objet: "Pierre Feu", quantite: 1 },
+      //  LE NOM QUI SE CASSAIT SUR LE MESSAGE 15862.
+      { objet: "Morceau de Fossile Plaque", quantite: 1 },
+    ],
     consommes: [{ objet: "Poké Ball", quantite: 2 }],
     pokedollarsAvant: 1240,
     pokedollarsApres: 1590,
@@ -1170,6 +1174,51 @@ for (const mot of ["CAPTURÉ", "Farfuret niv. 19", "EXPÉRIENCE", "Rien à verse
     bilan.sansStyle.slice(0, 80).replace(/\n/g, " / "),
   );
 }
+//  ── LA PISTE D, 23 DÉCEMBRE ───────────────────────────────────────
+//
+//  « La D » pour le message de clôture : un bloc par joueur, l'équipe à
+//  gauche, le reste à droite. Et les deux défauts relevés sur le
+//  message 15862 : « Tib… » coupé, « Morc / eau / de / Fossi / le »
+//  cassé au milieu des mots.
+const d = await p.evaluate(() => {
+  const blocs = [...document.querySelectorAll(".wm-bilanp > .wm-bilanp__joueur")];
+  const premier = blocs[0];
+  const equipe = premier?.querySelector(".wm-bilanp__equipe")?.getBoundingClientRect();
+  const butin = premier?.querySelector(".wm-bilanp__butin")?.getBoundingClientRect();
+  const coupe = (e) => e.scrollWidth > e.clientWidth + 1;
+  //  UN MOT CASSÉ : une ligne du nom qui ne commence pas par le début
+  //  d'un mot. On relève les débuts de ligne avec un `Range` par
+  //  caractère, puis on regarde le caractère qui précède.
+  const casse = (e) => {
+    const n = e.firstChild;
+    if (n === null || n.nodeType !== 3) return false;
+    const texte = n.textContent;
+    let haut = null;
+    for (let i = 0; i < texte.length; i++) {
+      const r = document.createRange();
+      r.setStart(n, i);
+      r.setEnd(n, i + 1);
+      const y = r.getBoundingClientRect().top;
+      if (haut !== null && y > haut + 2 && texte[i - 1] !== " " && texte[i] !== " ") return true;
+      haut = y;
+    }
+    return false;
+  };
+  return {
+    blocs: blocs.length,
+    pseudo: premier?.querySelector(".wm-bilanp__pseudo")?.textContent,
+    coteACote: !!equipe && !!butin && equipe.right <= butin.left + 1,
+    nomsCoupes: [...document.querySelectorAll(".wm-bilanp__nom")].filter(coupe)
+      .map((e) => e.textContent),
+    motsCasses: [...document.querySelectorAll(".wm-bilanp__objet-nom, .wm-bilanp__nom")]
+      .filter(casse).map((e) => e.textContent),
+  };
+});
+dire("UN BLOC PAR JOUEUR, NOMMÉ AVEC SON ARROBASE", d.blocs === 3 && d.pseudo === "@Jake Dalziel", JSON.stringify(d));
+dire("L'ÉQUIPE À GAUCHE, LE RESTE À DROITE", d.coteACote, "");
+dire("AUCUN NOM COUPÉ en « Tib… »", d.nomsCoupes.length === 0, d.nomsCoupes.join(", "));
+dire("AUCUN NOM CASSÉ AU MILIEU D'UN MOT", d.motsCasses.length === 0, d.motsCasses.join(", "));
+
 await p.close();
 
 await nav.close();

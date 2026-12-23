@@ -227,19 +227,42 @@ function pluriel(n: number, un: string, plusieurs: string): string {
  *  l'équipe a gagné — en niveaux quand on les connaît, en XP sinon —,
  *  puis les trouvailles, puis les espèces croisées. */
 export function resumeDuJoueur(v: VueDuBilan, mien: boolean): string {
-  const niveaux = v.gains.reduce((n, g) => n + (g.jauge?.niveauxGagnes ?? 0), 0);
-  const xp = v.gains.reduce((n, g) => n + g.gain, 0);
-  const trouvailles = v.gagne.reduce((n, o) => n + o.quantite, 0);
+  return resumeDesComptes({
+    captures: v.captures.length,
+    niveaux: v.gains.reduce((n, g) => n + (g.jauge?.niveauxGagnes ?? 0), 0),
+    xp: v.gains.reduce((n, g) => n + g.gain, 0),
+    trouvailles: v.gagne.reduce((n, o) => n + o.quantite, 0),
+    croises: v.croises.length,
+  }, mien);
+}
+
+/** Ce que compte un onglet. Le message de clôture n'a pas de vue : il
+ *  se relit dans la page, et ses comptes viennent de là. */
+export type ComptesDUnJoueur = {
+  readonly captures: number;
+  readonly niveaux: number;
+  readonly xp: number;
+  readonly trouvailles: number;
+  readonly croises: number;
+};
+
+export function resumeDesComptes(c: ComptesDUnJoueur, mien: boolean): string {
   const morceaux = [
-    v.captures.length > 0 ? pluriel(v.captures.length, "capture", "captures") : null,
-    niveaux > 0
-      ? `+${pluriel(niveaux, "niveau", "niveaux")}`
-      : xp > 0
-      ? `+${pokedollars(xp)} XP`
+    c.captures > 0 ? pluriel(c.captures, "capture", "captures") : null,
+    c.niveaux > 0
+      ? `+${pluriel(c.niveaux, "niveau", "niveaux")}`
+      : c.xp > 0
+      ? `+${pokedollars(c.xp)} XP`
       : null,
-    trouvailles > 0 ? pluriel(trouvailles, "trouvaille", "trouvailles") : null,
-    v.croises.length > 0 ? pluriel(v.croises.length, "croisé", "croisés") : null,
+    c.trouvailles > 0 ? pluriel(c.trouvailles, "trouvaille", "trouvailles") : null,
+    c.croises > 0 ? pluriel(c.croises, "croisé", "croisés") : null,
   ].filter((m): m is string => m !== null).slice(0, 2);
   const dit = morceaux.length === 0 ? "rien à verser" : morceaux.join(" · ");
   return mien ? `toi · ${dit}` : dit;
+}
+
+/** « +3 750 XP » ou « × 2 » relus dans une carte : le nombre, ou 0. */
+export function nombreLu(texte: string | null | undefined): number {
+  const chiffres = (texte ?? "").replace(/[^\d]/g, "");
+  return chiffres === "" ? 0 : Number(chiffres);
 }

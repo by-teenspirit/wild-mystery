@@ -438,10 +438,21 @@ export function redigerLeBilan(
   ];
 
   for (const l of lignes) {
-    //  LE PSEUDO EN CAPITALES DANS LE TEXTE, pas en CSS : sans
-    //  feuille de style, c'est ce qui distingue encore un nom de
-    //  joueur d'une ligne de rubrique.
-    dedans.push(`<p class="wm-bilanp__pseudo">${echapper(l.pseudo.toUpperCase())}</p>`);
+    //  ── UN BLOC PAR JOUEUR, COMME LE BILAN DU SUJET (piste D) ─────
+    //
+    //  « La D » — 23 décembre, pour le message de clôture : le même
+    //  bilan avant et après. Chaque joueur a son bloc, l'équipe d'un
+    //  côté, ce qu'il a pris et laissé de l'autre. À deux joueurs ou
+    //  plus, le script du forum en fait des onglets ; sans script, les
+    //  blocs se suivent, et tout se lit.
+    //
+    //  LE PSEUDO AVEC SON ARROBASE, plus en capitales : l'arobase suffit
+    //  à le distinguer d'une rubrique sans feuille de style, et le
+    //  script relit ce nom pour trouver l'avatar du personnage.
+    dedans.push(
+      '<div class="wm-bilanp__joueur">',
+      `<p class="wm-bilanp__pseudo">@${echapper(l.pseudo)}</p>`,
+    );
 
     //  ── CINQ SECTIONS, CHACUNE SOUS SON TITRE ────────────────────
     //
@@ -453,23 +464,24 @@ export function redigerLeBilan(
     //  c'est toute la raison pour laquelle on peut retirer les lignes
     //  qui disaient la même chose en dessous.
     const sections = sectionsDuBilan(l, vignettes, adresseDeLOeuf(racine));
-    for (const s of sections) {
-      dedans.push(`<p class="wm-bilanp__section">${echapper(s.titre)}</p>`);
+    const ecrire = (s: SectionDuBilan): string[] => {
+      const sortie = [`<p class="wm-bilanp__section">${echapper(s.titre)}</p>`];
       if (s.pokemons !== undefined) {
-        dedans.push(
+        sortie.push(
           '<div class="wm-bilanp__prises">',
           ...s.pokemons.map((x) => vignette(x, racine)),
           "</div>",
         );
       }
       if (s.objets !== undefined) {
-        dedans.push(
+        sortie.push(
           '<div class="wm-bilanp__objets">',
           ...s.objets.map((o) => vignetteDObjet(o)),
           "</div>",
         );
       }
-    }
+      return sortie;
+    };
 
     //  ── ET LES POKÉDOLLARS, QUI N'ONT PAS DE CARTE ───────────────
     //
@@ -481,23 +493,42 @@ export function redigerLeBilan(
       //  Un joueur présent au registre mais sans aucun effet : on le
       //  dit, plutôt que de laisser une colonne vide qui ressemble à
       //  un bogue.
-      dedans.push(`<p class="wm-bilanp__rien">${echapper(RIEN_A_VERSER)}</p>`);
+      dedans.push(`<p class="wm-bilanp__rien">${echapper(RIEN_A_VERSER)}</p>`, "</div>");
       continue;
     }
-    if (r.length > 0) {
-      dedans.push(
-        '<ul class="wm-bilanp__lignes">',
-        //  LE « : » EST DU TEXTE, PAS UN `::after`. Sans feuille de
-        //  style, « POKÉDOLLARS 1 240 → 1 590 » se lit moins bien
-        //  que « POKÉDOLLARS : 1 240 → 1 590 ».
-        ...r.map((x) =>
-          '<li class="wm-bilanp__ligne">' +
-          `<span class="wm-bilanp__etiquette">${echapper(x.etiquette)}</span> : ` +
-          `<span class="wm-bilanp__valeur">${echapper(x.valeur)}</span></li>`
-        ),
-        "</ul>",
-      );
+
+    //  L'ÉQUIPE À GAUCHE, LE RESTE À DROITE — l'ordre de lecture du
+    //  bilan du sujet. Sans feuille de style, l'expérience vient donc
+    //  en premier, puis le reste.
+    const equipe = sections.filter((s) => s.titre === "EXPÉRIENCE");
+    const butin = [
+      ...["CAPTURÉ", "TROUVÉ", "UTILISÉ", "CROISÉ"].flatMap((titre) =>
+        sections.filter((s) => s.titre === titre)
+      ),
+    ];
+    dedans.push('<div class="wm-bilanp__corps">');
+    if (equipe.length > 0) {
+      dedans.push('<div class="wm-bilanp__equipe">', ...equipe.flatMap(ecrire), "</div>");
     }
+    if (butin.length > 0 || r.length > 0) {
+      dedans.push('<div class="wm-bilanp__butin">', ...butin.flatMap(ecrire));
+      if (r.length > 0) {
+        dedans.push(
+          '<ul class="wm-bilanp__lignes">',
+          //  LE « : » EST DU TEXTE, PAS UN `::after`. Sans feuille de
+          //  style, « POKÉDOLLARS 1 240 → 1 590 » se lit moins bien
+          //  que « POKÉDOLLARS : 1 240 → 1 590 ».
+          ...r.map((x) =>
+            '<li class="wm-bilanp__ligne">' +
+            `<span class="wm-bilanp__etiquette">${echapper(x.etiquette)}</span> : ` +
+            `<span class="wm-bilanp__valeur">${echapper(x.valeur)}</span></li>`
+          ),
+          "</ul>",
+        );
+      }
+      dedans.push("</div>");
+    }
+    dedans.push("</div>", "</div>");
   }
 
   return joindre(['<div class="wm-bilanp">', ...dedans, "</div>"]);

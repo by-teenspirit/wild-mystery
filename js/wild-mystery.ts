@@ -102,7 +102,10 @@ import {
 import { zoneDe } from "../src/navigateur/zone.ts";
 import { configDepuis, RegistreDistant } from "../src/adaptateurs/navigateur/registre.ts";
 import { reveillerLaReleve } from "../src/adaptateurs/navigateur/module-reveil.ts";
-import { poserLeBilan } from "../src/adaptateurs/navigateur/module-bilan.ts";
+import {
+  ongletsDesBilansPostes,
+  poserLeBilan,
+} from "../src/adaptateurs/navigateur/module-bilan.ts";
 import {
   poserLaBoutique,
   poserLaRevente,
@@ -2047,6 +2050,17 @@ desQueLeCorpsEstLa(() => {
   }
   poserLaBarre().catch(() => {});
   poserLeModule().catch(() => {});
+  //  LE MESSAGE DE CLÔTURE EN ONGLETS, un par joueur, le sien ouvert
+  //  (« la D », 23 décembre). Il ne lit que la page : aucun réseau.
+  try {
+    ongletsDesBilansPostes({
+      doc: document,
+      moi: pseudoDuCompte(),
+      monAvatar: avatarDuCompte(),
+    });
+  } catch {
+    //  Les blocs restent les uns sous les autres, et tout se lit.
+  }
   poserLeRecapitulatif().catch(() => {});
   //  LES SPRITES DES CARTES POSTÉES, RENDUS AU LECTEUR : animés, dans
   //  son style, et les adresses mortes des vieux messages réparées au

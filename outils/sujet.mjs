@@ -43,6 +43,7 @@ globalThis.addEventListener("unhandledrejection", (e) => {
   Deno.exit(1);
 });
 import { redigerLaCarte } from "../src/application/carte-de-rencontre.ts";
+import { redigerLeBilan } from "../src/application/bilan.ts";
 
 //  LE MÊME CHROMIUM QUE LES AUTRES HARNAIS, et la même façon de le
 //  trouver : le garde-fou n° 20 vérifie qu'il n'y en a qu'un.
@@ -4793,6 +4794,95 @@ await seulePage.close();
   );
   await finEtroite.screenshot({ path: "/tmp/bilan-c-390.png", fullPage: true }).catch(() => {});
   await finEtroite.close();
+}
+
+//  ══════════════════════════════════════════════════════════════════
+//  LE MESSAGE DE CLÔTURE EN ONGLETS
+//
+//  « La D » — 23 décembre. Le serveur écrit un bloc par joueur ; le
+//  script de la page en fait des onglets, le sien en premier et ouvert.
+//  On pose le VRAI message, rédigé par `redigerLeBilan`, dans le
+//  premier message du décor, avec les deux `<br>` que Forumactif laisse
+//  sous la mention.
+//  ══════════════════════════════════════════════════════════════════
+console.log("\n── LE MESSAGE DE CLÔTURE EN ONGLETS ───────────────────");
+{
+  const vide = {
+    captures: [],
+    experience: [],
+    croisees: [],
+    ajoutes: [],
+    consommes: [],
+    pokedollarsAvant: 0,
+    pokedollarsApres: 0,
+  };
+  const POSTE = redigerLeBilan([
+    { ...vide, pseudo: "Erin Kavanagh", croisees: [{ nom: "Évoli", especeId: 133 }] },
+    {
+      ...vide,
+      pseudo: "Compte de test",
+      experience: [{ nom: "Absol", especeId: 359, gain: 285 }],
+      ajoutes: [{ objet: "Réveil", quantite: 2 }],
+      croisees: [{ nom: "Chartor", especeId: 324 }],
+      pokedollarsApres: 30,
+    },
+  ], "https://exemple.test/");
+  const avant = MESSAGES[0].corps;
+  MESSAGES[0].corps = '<p class="wm-tag">@Compte de test</p><br><br>' + POSTE + "<br><br>";
+  const q = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+    compte: "Compte de test",
+  });
+  MESSAGES[0].corps = avant;
+  const vu = await q.evaluate(() => {
+    const b = document.querySelector(".wm-bilanp");
+    const rangee = b?.previousElementSibling;
+    const onglets = [...(rangee?.querySelectorAll(".wm-bilan__onglet") ?? [])];
+    const blocs = [...b.querySelectorAll(".wm-bilanp__joueur")];
+    const tag = document.querySelector(".wm-tag").getBoundingClientRect();
+    return {
+      rangee: rangee?.classList.contains("wm-bilan__onglets") ?? false,
+      onglets: onglets.map((o) => ({
+        nom: o.querySelector(".wm-bilan__onglet-nom")?.textContent,
+        resume: o.querySelector(".wm-bilan__onglet-resume")?.textContent,
+        ouvert: o.getAttribute("aria-selected"),
+        image: !!o.querySelector("img.wm-bilan__bulle"),
+        lettre: o.querySelector(".wm-bilan__bulle--lettre")?.textContent ?? null,
+      })),
+      visibles: blocs.filter((x) => !x.hidden)
+        .map((x) => x.querySelector(".wm-bilanp__pseudo").textContent),
+      pose:
+        Math.abs(onglets[0].getBoundingClientRect().bottom - b.getBoundingClientRect().top) <=
+          1.5,
+      //  PAS DE FILET SOUS LE TITRE : le bloc ouvert suit le titre.
+      filet: getComputedStyle(blocs.find((x) => !x.hidden)).borderTopWidth,
+      //  LE BLANC SOUS LA MENTION : les onglets suivent de près.
+      blanc: Math.round(rangee.getBoundingClientRect().top - tag.bottom),
+    };
+  });
+  dire(
+    "DEUX JOUEURS : DES ONGLETS AU-DESSUS DU MESSAGE, LE SIEN EN PREMIER ET OUVERT",
+    vu.rangee && vu.onglets.length === 2 && vu.onglets[0].nom === "Compte de test" &&
+      vu.onglets[0].ouvert === "true" && vu.onglets[1].ouvert === "false" &&
+      JSON.stringify(vu.visibles) === JSON.stringify(["@Compte de test"]) && vu.pose &&
+      vu.filet === "0px",
+    JSON.stringify(vu),
+  );
+  dire(
+    "LE RÉSUMÉ ET LA BULLE : l'avatar de la page, ou l'initiale",
+    vu.onglets[0].resume === "toi · +285 XP · 2 trouvailles" && vu.onglets[0].image &&
+      vu.onglets[1].resume === "1 croisé" && vu.onglets[1].lettre === "E",
+    JSON.stringify(vu.onglets),
+  );
+  dire("PLUS DE GRAND BLANC SOUS LA MENTION", vu.blanc <= 24, `${vu.blanc} px`);
+  await q.screenshot({
+    path: "/tmp/cloture-d.png",
+    fullPage: false,
+    clip: await q.evaluate(() => {
+      const r = document.querySelector(".wm-tag").getBoundingClientRect();
+      return { x: 0, y: Math.max(0, r.top + scrollY - 20), width: 1440, height: 600 };
+    }),
+  }).catch(() => {});
+  await q.close();
 }
 
 //  ══════════════════════════════════════════════════════════════════

@@ -4377,11 +4377,120 @@
   flex-direction: column;
   padding: var(--wm-espace-18, 18px);
   gap: var(--wm-espace-10, 10px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+/*  ── LE MESSAGE DE CLÔTURE EN PISTE D, 23 DÉCEMBRE 2026 ────────────
+
+    « La D. » Le même bilan avant et après la clôture : le cadre a le
+    fond du bilan du sujet, chaque joueur a son bloc, l'équipe à gauche
+    et le reste à droite. À deux joueurs ou plus, le script pose une
+    rangée d'onglets juste au-dessus (`module-bilan.ts`,
+    `ongletsDesBilansPostes`) : le cadre perd alors ses coins hauts,
+    sur lesquels les onglets se posent, et le pseudo se tait — il est
+    sur l'onglet.
+
+    LE GRAND BLANC SOUS LA MENTION : Forumactif laisse deux `<br>`
+    entre « @Jake Dalziel » et le bloc. Mesuré le 23 décembre, ils
+    ajoutaient leur hauteur à la marge. */
+#modernbb .postbody .content br:has(~ .wm-bilanp),
+#modernbb .postbody .content .wm-bilanp + br,
+#modernbb .postbody .content .wm-bilanp + br + br {
+  display: none;
+}
+
+#modernbb .wm-bilanp--onglets {
+  margin-top: 0;
+  border-radius: 0 0 var(--wm-rayon-lg, 10px) var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .postbody .content .wm-bilan__onglets {
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-bilanp--onglets .wm-bilanp__pseudo {
+  display: none;
+}
+
+#modernbb .wm-bilanp__joueur {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-bilanp__joueur[hidden] {
+  display: none;
+}
+
+#modernbb .wm-bilanp__joueur + .wm-bilanp__joueur {
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  EN ONGLETS, UN SEUL BLOC SE VOIT : le filet qui sépare deux joueurs
+    tomberait sous le titre, entre rien et le bloc ouvert. */
+#modernbb .wm-bilanp--onglets .wm-bilanp__joueur + .wm-bilanp__joueur {
+  padding-top: 0;
+  border-top: 0;
+}
+
+#modernbb .wm-bilanp__corps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-14, 14px) var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-bilanp__equipe {
+  display: flex;
+  flex: 3 1 300px;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilanp__butin {
+  display: flex;
+  flex: 2 1 240px;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .postbody .content .wm-bilanp__corps .wm-bilanp__section:first-child,
+#modernbb .wm-bilanp__corps .wm-bilanp__section:first-child {
+  padding-top: 0;
+}
+
+/*  L'ÉQUIPE EN LIGNES, comme dans le bilan du sujet : le sprite, puis
+    le nom et l'expérience à côté. */
+#modernbb .wm-bilanp__equipe .wm-bilanp__prises {
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bilanp__equipe .wm-bilanp__prise {
+  width: auto;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border-color: transparent;
+  text-align: left;
+}
+
+#modernbb .wm-bilanp__equipe .wm-bilanp__nom {
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-bilanp__equipe .wm-bilanp__legende {
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 #modernbb .wm-bilanp__titre {
@@ -4474,7 +4583,7 @@
   overflow: hidden;
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
+  background: var(--wm-fond-surface, #fffbf7);
   text-align: center;
 }
 
@@ -4488,15 +4597,17 @@
   object-position: bottom;
 }
 
+/*  LE NOM EN ENTIER. Une `max-width: 48%`, venue de la fiche de
+    combat où deux noms se partagent une ligne, le coupait ici en
+    « Tib… » dans une carte où il est seul (mesuré le 23 décembre sur
+    le message 15862). */
 #modernbb .wm-bilanp__nom {
-  max-width: 48%;
-  overflow: hidden;
+  max-width: 100%;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
   line-height: var(--wm-interligne-etiquette, 1.3);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 #modernbb .wm-bilanp__legende {
@@ -4562,13 +4673,17 @@
     censée répondre. Les cartes d'une même rangée s'alignent sur la
     plus haute — c'est le `stretch` par défaut du flex — donc deux
     lignes ne décalent rien. */
+/*  MÊME DÉFAUT, PIRE : à 48 % d'une carte de 76 px, « Morceau de
+    Fossile Plaque » se cassait au milieu des mots, « Morc / eau / de
+    / Fossi / le ». Le nom prend la carte entière et ne se coupe
+    qu'entre les mots. */
 #modernbb .wm-bilanp__objet-nom {
-  max-width: 48%;
+  max-width: 100%;
   color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   line-height: var(--wm-interligne-etiquette, 1.3);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 #modernbb .wm-bilanp__objet-dit {

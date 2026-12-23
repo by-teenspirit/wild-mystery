@@ -11,9 +11,11 @@ import {
   jaugeEnMots,
   legendeDeCapture,
   niveauxDuGain,
+  nombreLu,
   ordreDesOnglets,
   pastilleDuGain,
   POKEMON_D_UN_AUTRE,
+  resumeDesComptes,
   resumeDuJoueur,
   suiteDuGain,
   vueDuBilan,
@@ -365,4 +367,23 @@ Deno.test("LE RÉSUMÉ D'UN ONGLET : deux morceaux au plus, dans l'ordre de ce q
     resumeDuJoueur(vueDuBilan(ligne(), null, ADRESSE, true), true),
     "toi · rien à verser",
   );
+});
+
+Deno.test("LES COMPTES DU MESSAGE DE CLÔTURE se résument comme une vue", () => {
+  assertEquals(
+    resumeDesComptes({ captures: 0, niveaux: 0, xp: 285, trouvailles: 2, croises: 3 }, true),
+    "toi · +285 XP · 2 trouvailles",
+  );
+  assertEquals(
+    resumeDesComptes({ captures: 2, niveaux: 0, xp: 0, trouvailles: 0, croises: 1 }, false),
+    "2 captures · 1 croisé",
+  );
+});
+
+Deno.test("un nombre se relit dans une légende, séparateurs compris", () => {
+  assertEquals(nombreLu("+3 750 XP"), 3750);
+  assertEquals(nombreLu(" × 2"), 2);
+  assertEquals(nombreLu(""), 0);
+  assertEquals(nombreLu(null), 0);
+  assertEquals(nombreLu("niv. ?"), 0);
 });

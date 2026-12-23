@@ -243,7 +243,7 @@ Deno.test("une rubrique vide n'est pas écrite", () => {
 Deno.test("un joueur sans aucun effet est nommé quand même", () => {
   // Sinon son nom apparaîtrait suivi de rien, ce qui ressemble à un bogue.
   const texte = redigerLeBilan([ligne({ pseudo: "Nael Ardent" })], RACINE);
-  assert(lu(texte).includes("NAEL ARDENT"), texte);
+  assert(lu(texte).includes("@Nael Ardent"), texte);
   assert(lu(texte).includes("Rien à verser pour ce sujet."), texte);
 });
 
@@ -253,7 +253,7 @@ Deno.test("un multi donne un bloc par joueur, dans l'ordre reçu", () => {
     ligne({ pseudo: "Nael Ardent", croisees: [{ nom: "Stalgamin", especeId: 220 }] }),
   ], RACINE);
 
-  assert(texte.indexOf("CALLISTE VANNE") < texte.indexOf("NAEL ARDENT"), texte);
+  assert(texte.indexOf("@Calliste Vanne") < texte.indexOf("@Nael Ardent"), texte);
   assertEquals(lu(texte).split("CROISÉ").length - 1, 2);
 });
 
@@ -496,4 +496,36 @@ Deno.test("avec la seule carte des vignettes, le morceau reste sans image, comme
   });
   const trouve = sectionsDuBilan(l, null).find((s) => s.titre === "TROUVÉ");
   assertEquals(trouve?.objets?.[0].adresse, null);
+});
+
+Deno.test("UN BLOC PAR JOUEUR : L'ÉQUIPE D'ABORD, PUIS CE QU'IL A PRIS ET LAISSÉ", () => {
+  //  « La D » — 23 décembre : le message de clôture prend la forme du
+  //  bilan du sujet. Sans feuille de style, l'ordre de lecture est
+  //  celui des deux colonnes : l'expérience, puis le reste.
+  const texte = redigerLeBilan([
+    ligne({
+      pseudo: "Jake Dalziel",
+      captures: [{ nom: "Farfuret", especeId: 215, niveau: 19 }],
+      croisees: [{ nom: "Ponyta", especeId: 77 }],
+      experience: [{ nom: "Absol", especeId: 359, gain: 285 }],
+      ajoutes: [{ objet: "Réveil", quantite: 1 }],
+      consommes: [{ objet: "Potion", quantite: 1 }],
+      pokedollarsAvant: 0,
+      pokedollarsApres: 30,
+    }),
+  ], RACINE);
+  assertEquals((texte.match(/class="wm-bilanp__joueur"/g) ?? []).length, 1);
+  const ordre = ["EXPÉRIENCE", "CAPTURÉ", "TROUVÉ", "UTILISÉ", "CROISÉ", "POKÉDOLLARS"]
+    .map((m) => lu(texte).indexOf(m));
+  assertEquals([...ordre].sort((a, b) => a - b), ordre);
+  assert(ordre.every((i) => i >= 0), JSON.stringify(ordre));
+  assert(texte.indexOf("wm-bilanp__equipe") < texte.indexOf("wm-bilanp__butin"));
+});
+
+Deno.test("sans expérience, pas de colonne d'équipe", () => {
+  const texte = redigerLeBilan([
+    ligne({ croisees: [{ nom: "Ponyta", especeId: 77 }] }),
+  ], RACINE);
+  assertEquals(texte.includes("wm-bilanp__equipe"), false);
+  assert(texte.includes("wm-bilanp__butin"));
 });

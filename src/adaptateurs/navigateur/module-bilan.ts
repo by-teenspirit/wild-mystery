@@ -31,14 +31,17 @@ import type { Fossile } from "../../navigateur/fossiles.ts";
 import { type MembreDuRecap, type NomDeJoueur, nomDuMembre } from "../../navigateur/recap.ts";
 import {
   type CaptureDuBilan,
+  type ComptesDUnJoueur,
   ecartDePokedollars,
   etiquetteDuSegment,
   initialeDe,
   jaugeEnMots,
   niveauxDuGain,
+  nombreLu,
   ordreDesOnglets,
   pastilleDuGain,
   type PokemonGagnant,
+  resumeDesComptes,
   resumeDuJoueur,
   suiteDuGain,
   type VueDuBilan,
@@ -510,6 +513,152 @@ function amenerAlaReponse(doc: Document): void {
   }
 }
 
+/** Un joueur dans une rangée d'onglets : son nom, sa ligne de
+ *  résumé, la bulle de son avatar, et le panneau qu'il ouvre. */
+type EntreeDOnglet = {
+  readonly pseudo: string;
+  readonly resume: string;
+  readonly avatar: string | null;
+  readonly panneau: HTMLElement;
+};
+
+/** La rangée d'onglets, branchée sur ses panneaux. Le premier est
+ *  ouvert ; l'appelant les a rangés, le sien en tête.
+ *
+ *  LA MÊME POUR LES DEUX BILANS : celui du sujet et le message de
+ *  clôture (« la D », 23 décembre). Deux rangées écrites séparément
+ *  finiraient par ne plus se comporter pareil au clavier. */
+function rangeeDOnglets(
+  doc: Document,
+  entrees: readonly EntreeDOnglet[],
+  prefixe: string,
+): HTMLElement {
+  const onglets = element(doc, "div", "wm-bilan__onglets");
+  onglets.setAttribute("role", "tablist");
+  onglets.setAttribute("aria-label", "Joueurs du sujet");
+  const boutons: HTMLButtonElement[] = [];
+
+  const ouvrir = (n: number, focus: boolean) => {
+    boutons.forEach((b, k) => {
+      b.setAttribute("aria-selected", String(k === n));
+      b.tabIndex = k === n ? 0 : -1;
+      entrees[k].panneau.hidden = k !== n;
+    });
+    if (focus) boutons[n].focus();
+  };
+
+  entrees.forEach(({ pseudo, resume, avatar, panneau }, n) => {
+    const id = `${prefixe}-${n}`;
+    const bouton = doc.createElement("button");
+    bouton.type = "button";
+    bouton.className = "wm-bilan__onglet";
+    bouton.id = id;
+    bouton.setAttribute("role", "tab");
+    bouton.setAttribute("aria-controls", `${id}-panneau`);
+    if (avatar !== null) {
+      bouton.appendChild(image(doc, "wm-bilan__bulle", avatar));
+    } else {
+      const lettre = element(
+        doc,
+        "span",
+        "wm-bilan__bulle wm-bilan__bulle--lettre",
+        initialeDe(pseudo),
+      );
+      lettre.setAttribute("aria-hidden", "true");
+      bouton.appendChild(lettre);
+    }
+    const textes = element(doc, "span", "wm-bilan__onglet-textes");
+    textes.append(
+      element(doc, "span", "wm-bilan__onglet-nom", pseudo),
+      element(doc, "span", "wm-bilan__onglet-resume", resume),
+    );
+    bouton.appendChild(textes);
+    bouton.addEventListener("click", () => ouvrir(n, false));
+    //  LES FLÈCHES, DÉBUT ET FIN, comme tout groupe d'onglets : un
+    //  seul arrêt de tabulation pour la rangée, on se déplace dedans.
+    bouton.addEventListener("keydown", (e: KeyboardEvent) => {
+      const cible = e.key === "ArrowRight"
+        ? (n + 1) % entrees.length
+        : e.key === "ArrowLeft"
+        ? (n - 1 + entrees.length) % entrees.length
+        : e.key === "Home"
+        ? 0
+        : e.key === "End"
+        ? entrees.length - 1
+        : null;
+      if (cible === null) return;
+      e.preventDefault();
+      ouvrir(cible, true);
+    });
+    panneau.id = `${id}-panneau`;
+    panneau.setAttribute("role", "tabpanel");
+    panneau.setAttribute("aria-labelledby", id);
+    boutons.push(bouton);
+    onglets.appendChild(bouton);
+  });
+  ouvrir(0, false);
+  return onglets;
+}
+
+// ── LE MESSAGE DE CLÔTURE EN ONGLETS ─────────────────────────────────
+//
+//  « La D » — 23 décembre, pour le message posté à la clôture. Le
+//  serveur écrit un bloc par joueur (`.wm-bilanp__joueur`), lisible
+//  sans script ; ici, à deux joueurs ou plus, ces blocs deviennent des
+//  onglets, le sien en premier et ouvert. Un message posté avant le
+//  23 décembre n'a pas ces blocs, et reste tel qu'il est.
+
+/** Ce que compte un bloc de joueur du message posté, relu dans la page. */
+function comptesDuBloc(bloc: Element): ComptesDUnJoueur {
+  const section = (titre: string) =>
+    [...bloc.querySelectorAll(".wm-bilanp__section")]
+      .find((s) => s.textContent?.trim() === titre)?.nextElementSibling ?? null;
+  const cartes = (titre: string, classe: string) => [
+    ...(section(titre)?.querySelectorAll(classe) ?? []),
+  ];
+  return {
+    captures: cartes("CAPTURÉ", ".wm-bilanp__prise").length,
+    //  LES NIVEAUX NE SONT PAS DANS LE MESSAGE : il dit l'expérience,
+    //  pas le niveau d'arrivée. L'onglet parle donc en XP.
+    niveaux: 0,
+    xp: cartes("EXPÉRIENCE", ".wm-bilanp__legende")
+      .reduce((n, l) => n + nombreLu(l.textContent), 0),
+    trouvailles: cartes("TROUVÉ", ".wm-bilanp__objet-dit")
+      .reduce((n, l) => n + nombreLu(l.textContent), 0),
+    croises: cartes("CROISÉ", ".wm-bilanp__prise").length,
+  };
+}
+
+export function ongletsDesBilansPostes(
+  { doc, moi = null, monAvatar = null }: {
+    readonly doc: Document;
+    readonly moi?: string | null;
+    readonly monAvatar?: string | null;
+  },
+): number {
+  const avatars = lecteurDAvatars(doc);
+  let poses = 0;
+  doc.querySelectorAll<HTMLElement>(".wm-bilanp").forEach((bilan, k) => {
+    if (bilan.previousElementSibling?.classList.contains("wm-bilan__onglets")) return;
+    const blocs = [...bilan.querySelectorAll<HTMLElement>(":scope > .wm-bilanp__joueur")];
+    if (blocs.length < 2) return;
+    const joueurs = blocs.map((bloc) => {
+      const pseudo = pseudoLu(bloc.querySelector(".wm-bilanp__pseudo")?.textContent);
+      const mien = moi !== null && pseudo === moi;
+      return {
+        pseudo,
+        resume: resumeDesComptes(comptesDuBloc(bloc), mien),
+        avatar: (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null,
+        panneau: bloc,
+      };
+    });
+    bilan.classList.add("wm-bilanp--onglets");
+    bilan.before(rangeeDOnglets(doc, ordreDesOnglets(joueurs, moi), `wm-bilanp-${k}-onglet`));
+    poses += 1;
+  });
+  return poses;
+}
+
 /**
  * Pose le module, et rend `true` s'il a été posé.
  *
@@ -636,77 +785,14 @@ export async function poserLeBilan(
     titre.classList.add("wm-bilan__titre--cache");
     module.classList.add("wm-bilan--onglets");
     const avatars = lecteurDAvatars(doc);
-    const onglets = element(doc, "div", "wm-bilan__onglets");
-    onglets.setAttribute("role", "tablist");
-    onglets.setAttribute("aria-label", "Joueurs du sujet");
-    const boutons: HTMLButtonElement[] = [];
-    const panneaux: HTMLElement[] = [];
-
-    const ouvrir = (n: number, focus: boolean) => {
-      boutons.forEach((b, k) => {
-        b.setAttribute("aria-selected", String(k === n));
-        b.tabIndex = k === n ? 0 : -1;
-        panneaux[k].hidden = k !== n;
-      });
-      if (focus) boutons[n].focus();
-    };
-
-    vues.forEach(({ pseudo, mien, vue }, n) => {
-      const id = `wm-bilan-onglet-${n}`;
-      const bouton = doc.createElement("button");
-      bouton.type = "button";
-      bouton.className = "wm-bilan__onglet";
-      bouton.id = id;
-      bouton.setAttribute("role", "tab");
-      bouton.setAttribute("aria-controls", `${id}-panneau`);
-      const src = (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null;
-      if (src !== null) {
-        bouton.appendChild(image(doc, "wm-bilan__bulle", src));
-      } else {
-        const lettre = element(
-          doc,
-          "span",
-          "wm-bilan__bulle wm-bilan__bulle--lettre",
-          initialeDe(pseudo),
-        );
-        lettre.setAttribute("aria-hidden", "true");
-        bouton.appendChild(lettre);
-      }
-      const textes = element(doc, "span", "wm-bilan__onglet-textes");
-      textes.append(
-        element(doc, "span", "wm-bilan__onglet-nom", pseudo),
-        element(doc, "span", "wm-bilan__onglet-resume", resumeDuJoueur(vue, mien)),
-      );
-      bouton.appendChild(textes);
-      bouton.addEventListener("click", () => ouvrir(n, false));
-      //  LES FLÈCHES, DÉBUT ET FIN, comme tout groupe d'onglets : un
-      //  seul arrêt de tabulation pour la rangée, on se déplace dedans.
-      bouton.addEventListener("keydown", (e: KeyboardEvent) => {
-        const cible = e.key === "ArrowRight"
-          ? (n + 1) % vues.length
-          : e.key === "ArrowLeft"
-          ? (n - 1 + vues.length) % vues.length
-          : e.key === "Home"
-          ? 0
-          : e.key === "End"
-          ? vues.length - 1
-          : null;
-        if (cible === null) return;
-        e.preventDefault();
-        ouvrir(cible, true);
-      });
-      boutons.push(bouton);
-      onglets.appendChild(bouton);
-
-      const panneau = colonneDuJoueur(doc, decor, vue, mien, false);
-      panneau.id = `${id}-panneau`;
-      panneau.setAttribute("role", "tabpanel");
-      panneau.setAttribute("aria-labelledby", id);
-      panneaux.push(panneau);
-      grille.appendChild(panneau);
-    });
-    ouvrir(0, false);
-    module.appendChild(onglets);
+    const entrees = vues.map(({ pseudo, mien, vue }) => ({
+      pseudo,
+      resume: resumeDuJoueur(vue, mien),
+      avatar: (mien ? monAvatar : null) ?? avatars.get(pseudo) ?? null,
+      panneau: colonneDuJoueur(doc, decor, vue, mien, false),
+    }));
+    for (const e of entrees) grille.appendChild(e.panneau);
+    module.appendChild(rangeeDOnglets(doc, entrees, "wm-bilan-onglet"));
   }
   cadre.appendChild(grille);
 
