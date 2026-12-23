@@ -2926,6 +2926,102 @@ const PUBLIEE_ET_CHANGEE = {
   await q.close();
 }
 
+/*  ── ANNONCÉ AU MARCHÉ, ÇA SE VOIT DANS LES BOÎTES (0153) ─────────
+
+    « je vois pas quand mes pokémons sont annoncés au marché dans mes
+    boîtes » — 23 décembre. Une pastille à la couleur de la sorte, dans
+    l'équipe comme dans une case ; la fiche dit jusqu'à quand et mène à
+    l'annonce. LE POKÉMON N'EST PAS GRISÉ : il reste à elle.  */
+{
+  const reponse = structuredClone(CARNET);
+  const annonce = (sorte, messageId) => ({
+    sorte,
+    prix: sorte === "vente" ? 1200 : null,
+    jusquAu: "2027-01-21T23:30:00Z",
+    sujetId: 92,
+    messageId,
+  });
+  reponse.pokemon.find((x) => x.id === "p1").auMarche = annonce("vente", 9001);
+  reponse.pokemon.find((x) => x.id === "p4").auMarche = annonce("echange", 9002);
+  //  EN PENSION ET ANNONCÉ, ça n'arrive pas (la base refuse l'un ou
+  //  l'autre) ; si la base le disait quand même, la pension l'emporte.
+  reponse.pokemon.find((x) => x.id === "p2").auMarche = annonce("don", 9003);
+  const { q } = await monter({ reponse });
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(200);
+  const equipe = await q.evaluate(() =>
+    [...document.querySelectorAll(".wm-boites__place")].slice(0, 2).map((e) => ({
+      marche: e.querySelector(".wm-boites__marche")?.className ?? null,
+      gris: e.disabled,
+    }))
+  );
+  dire(
+    "DANS L'ÉQUIPE, UNE PASTILLE « MARCHÉ » À LA COULEUR DE LA VENTE, et rien sur celui en pension",
+    /wm-boites__marche--vente/.test(equipe[0].marche ?? "") && equipe[0].gris === false &&
+      equipe[1].marche === null,
+    JSON.stringify(equipe),
+  );
+  await q.click('[data-wm-boites-onglet="2"]');
+  await q.waitForTimeout(150);
+  const casePleine = q.locator(".wm-boites__case--marche");
+  const vu = await casePleine.evaluate((e) => {
+    const m = e.querySelector(".wm-boites__case-marche");
+    const n = e.querySelector(".wm-boites__case-niveau");
+    const [rm, rn] = [m.getBoundingClientRect(), n.getBoundingClientRect()];
+    const img = e.querySelector("img");
+    return {
+      dit: m.textContent,
+      echange: m.classList.contains("wm-boites__case-marche--echange"),
+      label: e.getAttribute("aria-label"),
+      seChevauchent: !(rm.right <= rn.left || rn.right <= rm.left || rm.bottom <= rn.top ||
+        rn.bottom <= rm.top),
+      gris: img === null ? null : getComputedStyle(img).filter,
+    };
+  });
+  dire(
+    "DANS UNE CASE : la pastille en haut à gauche, sans toucher le niveau, et le lecteur d'écran l'entend",
+    vu.dit === "Marché" && vu.echange && !vu.seChevauchent &&
+      /au marché à l'échange/.test(vu.label ?? "") &&
+      vu.gris === "none",
+    JSON.stringify(vu),
+  );
+  await casePleine.click();
+  await q.waitForTimeout(150);
+  const fiche = await q.evaluate(() => {
+    const d = document.querySelector(".wm-boites__dit--marche");
+    return {
+      texte: d?.textContent ?? "",
+      lien: d?.querySelector("a")?.getAttribute("href") ?? "",
+    };
+  });
+  dire(
+    "LA FICHE DIT JUSQU'À QUAND, et mène à l'annonce",
+    /annoncé au marché, à l'échange jusqu'au 22 janvier/.test(fiche.texte) &&
+      fiche.lien === "/t92-#9002",
+    JSON.stringify(fiche),
+  );
+  const contrastes = await q.evaluate(() => {
+    const lum = (c) => {
+      const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return [".wm-boites__case-marche", ".wm-boites__marche"].map((sel) => {
+      const s = getComputedStyle(document.querySelector(sel));
+      const [h, l] = [lum(s.color), lum(s.backgroundColor)].sort((a, b) => b - a);
+      return Math.round(((h + 0.05) / (l + 0.05)) * 100) / 100;
+    });
+  });
+  dire(
+    "LES PASTILLES SE LISENT (≥ 4,5:1)",
+    contrastes.every((c) => c >= 4.5),
+    contrastes.join(" · "),
+  );
+  await q.close();
+}
+
 /*  ── LE SPRITE D'UNE PLACE D'ÉQUIPE N'EST NI ÉCRASÉ NI COLLÉ ───────
 
     « Tu pourrais afficher correctement les sprites de l'équipe ? » —

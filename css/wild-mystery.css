@@ -56,6 +56,7 @@
      · css/48-les-engagements.css
      · css/49-l-echange-miracle.css
      · css/50-les-demandes-de-rp.css
+     · css/51-le-marche-dans-les-boites.css
    ════════════════════════════════════════════════════════════════════ */
 
 
@@ -36710,5 +36711,48 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 #modernbb .wm-demandes-rp__ecrire:disabled {
   opacity: 0.6;
   cursor: progress;
+}
+
+
+#modernbb .wm-boites__case-marche {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-boites__marche {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#modernbb .wm-boites__case-marche--echange,
+#modernbb .wm-boites__marche--echange {
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+}
+
+#modernbb .wm-boites__case-marche--vente,
+#modernbb .wm-boites__marche--vente {
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-boites__case-marche--don,
+#modernbb .wm-boites__marche--don {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
 }
 

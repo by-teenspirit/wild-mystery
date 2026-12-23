@@ -6,6 +6,8 @@
 //  de tri que la base connaît (0134). Testé par `boites.test.ts`.
 // ════════════════════════════════════════════════════════════════════
 
+import { pokedollars } from "./boutique.ts";
+
 /** Les origines que la base écrit depuis la 0134. */
 export type Origine =
   | "capture"
@@ -28,6 +30,61 @@ const ORIGINES: Readonly<Record<Origine, { mot: string; date: string }>> = {
   miracle: { mot: "Reçu à l'échange miracle", date: "Reçu le" },
   autre: { mot: "Obtenu autrement", date: "Obtenu le" },
 };
+
+// ── annoncé au marché (0153) ──────────────────────────────────────────
+
+/** L'annonce ouverte d'un Pokémon, telle que le carnet la rend. */
+export type AnnonceDuCarnet = {
+  readonly sorte: "echange" | "vente" | "don";
+  readonly prix: number | null;
+  /** En ISO. */
+  readonly jusquAu: string;
+  readonly sujetId: number;
+  readonly messageId: number;
+};
+
+/** `auMarche`, relu. Une annonce abîmée vaut « pas annoncé » : la case
+ *  se dessine comme avant plutôt que de dire n'importe quoi. */
+export function annonceDuCarnet(brut: unknown): AnnonceDuCarnet | null {
+  if (brut === null || typeof brut !== "object" || Array.isArray(brut)) return null;
+  const o = brut as Record<string, unknown>;
+  const entier = (v: unknown): number | null =>
+    typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
+  const sujetId = entier(o.sujetId);
+  const messageId = entier(o.messageId);
+  if (
+    (o.sorte !== "echange" && o.sorte !== "vente" && o.sorte !== "don") ||
+    sujetId === null || messageId === null || typeof o.jusquAu !== "string"
+  ) return null;
+  return { sorte: o.sorte, prix: entier(o.prix), jusquAu: o.jusquAu, sujetId, messageId };
+}
+
+/** « à l'échange », « en vente pour 1 200 ₽ », « à donner ». */
+export function annonceCourte(a: AnnonceDuCarnet): string {
+  switch (a.sorte) {
+    case "echange":
+      return "à l'échange";
+    case "vente":
+      return a.prix === null ? "en vente" : `en vente pour ${pokedollars(a.prix)}`;
+    case "don":
+      return "à donner";
+  }
+}
+
+/** La phrase de la fiche. LE JOUR SEUL, à l'heure de Rhode. */
+export function annonceDite(a: AnnonceDuCarnet): string {
+  const d = new Date(a.jusquAu);
+  const jusqua = Number.isNaN(d.getTime()) ? "" : ` jusqu'au ${
+    d.toLocaleDateString("fr-FR", {
+      day: "numeric",
+      month: "long",
+      timeZone: "Europe/Paris",
+    })
+  }`;
+  return `Il est annoncé au marché, ${
+    annonceCourte(a)
+  }${jusqua}. Il reste à toi tant que personne ne l'a pris.`;
+}
 
 /** Ce que la fiche écrit pour une origine. Une valeur absente (carnet
  *  lu avant la 0134) ou inconnue se dit « Obtenu le », sans inventer

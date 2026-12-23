@@ -35,6 +35,9 @@ import { ADRESSE_DES_CARTES } from "./module-carte-a-coller.ts";
 import { titreDeLaCarte } from "../../application/publier-les-cartes.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import {
+  annonceCourte,
+  annonceDite,
+  annonceDuCarnet,
   chercheQuelqueChose,
   correspond,
   type CritereDeRecherche,
@@ -1569,6 +1572,17 @@ export type BoitesPosees = {
 /** La boîte des œufs, qu'aucune boîte de la base ne numérote. */
 const BOITE_DES_OEUFS = 0;
 
+/** La pastille « Marché », à la couleur de la sorte, comme au marché. */
+function marqueDuMarche(
+  doc: Document,
+  sorte: "echange" | "vente" | "don",
+  classe = "wm-boites__marche",
+): HTMLElement {
+  const m = el(doc, "span", `${classe} ${classe}--${sorte}`, "Marché");
+  m.setAttribute("aria-hidden", "true");
+  return m;
+}
+
 export function poserMesBoites(
   doc: Document,
   c: Carnet,
@@ -1743,6 +1757,13 @@ export function poserMesBoites(
         if (sexe !== null && !p.enPension) sous.append(sexe);
         const texte = el(doc, "span", "wm-boites__place-texte");
         texte.append(el(doc, "span", "wm-boites__nom", nomAffiche(p, decor.especes)), sous);
+        //  ANNONCÉ AU MARCHÉ (0153) : il reste à sa place et se joue, mais
+        //  il peut partir au premier qui le demande. On le dit.
+        const annonce = p.enPension ? null : annonceDuCarnet(p.auMarche);
+        if (annonce !== null) {
+          bouton.classList.add(`wm-boites__place--marche`);
+          texte.append(marqueDuMarche(doc, annonce.sorte));
+        }
         bouton.append(portrait(doc, decor, p.especeId, "wm-boites__portrait--equipe"), texte);
         if (p.id === choisi) bouton.setAttribute("aria-current", "true");
         bouton.disabled = p.enPension;
@@ -2027,11 +2048,17 @@ export function poserMesBoites(
         const niveau = el(doc, "span", "wm-boites__case-niveau", String(p.niveau));
         niveau.setAttribute("aria-hidden", "true");
         bouton.append(sprite(doc, decor, p.especeId, ""), niveau);
+        const annonce = p.enPension ? null : annonceDuCarnet(p.auMarche);
         bouton.setAttribute(
           "aria-label",
           `${nomAffiche(p, decor.especes)}, niveau ${p.niveau}` +
-            (p.enPension ? ", en pension" : ""),
+            (p.enPension ? ", en pension" : "") +
+            (annonce === null ? "" : `, au marché ${annonceCourte(annonce)}`),
         );
+        if (annonce !== null) {
+          bouton.classList.add("wm-boites__case--marche");
+          bouton.append(marqueDuMarche(doc, annonce.sorte, "wm-boites__case-marche"));
+        }
         bouton.addEventListener("click", () => {
           choisi = p.id;
           peindre();
@@ -2696,6 +2723,20 @@ export function poserMesBoites(
     }
     detail.append(faits);
     detail.append(...blocDesAttaques(p));
+
+    const annonce = p.enPension ? null : annonceDuCarnet(p.auMarche);
+    if (annonce !== null) {
+      const dit = el(
+        doc,
+        "p",
+        "wm-boites__dit wm-boites__dit--marche",
+        annonceDite(annonce) + " ",
+      );
+      const lien = el(doc, "a", "wm-carnet__ailleurs", "Voir l'annonce →");
+      lien.href = `${adresseDuSujet(annonce.sujetId)}#${annonce.messageId}`;
+      dit.append(lien);
+      detail.append(dit);
+    }
 
     if (p.enPension) {
       detail.append(el(

@@ -1,5 +1,9 @@
 import { assertEquals } from "@std/assert";
+import { pokedollars } from "./boutique.ts";
 import {
+  annonceCourte,
+  annonceDite,
+  annonceDuCarnet,
   chercheQuelqueChose,
   correspond,
   niveauLu,
@@ -77,4 +81,48 @@ Deno.test("les places triées se lisent, ou rien quand la réponse est douteuse"
   assertEquals(placesTriees({}), null);
   assertEquals(placesTriees(null), null);
   assertEquals(placesTriees({ places: [{ id: "a", boite: "2", place: 1 }] }), null);
+});
+
+// ── annoncé au marché (0153) ──────────────────────────────────────────
+
+const ANNONCE = {
+  sorte: "vente",
+  prix: 1200,
+  jusquAu: "2027-01-21T23:30:00Z",
+  sujetId: 92,
+  messageId: 9001,
+} as const;
+
+Deno.test("l'annonce du carnet se relit, et une annonce abîmée vaut « pas annoncé »", () => {
+  assertEquals(annonceDuCarnet(ANNONCE), ANNONCE);
+  assertEquals(annonceDuCarnet({ ...ANNONCE, sorte: "don", prix: null })?.prix, null);
+  for (
+    const v of [
+      null,
+      [],
+      "vente",
+      { ...ANNONCE, sorte: "troc" },
+      { ...ANNONCE, sujetId: 0 },
+      { ...ANNONCE, messageId: "9001" },
+      { ...ANNONCE, jusquAu: 3 },
+    ]
+  ) assertEquals(annonceDuCarnet(v), null, JSON.stringify(v));
+});
+
+Deno.test("CHAQUE SORTE A SES MOTS, et la fiche dit jusqu'à quand, à l'heure de Rhode", () => {
+  const a = annonceDuCarnet(ANNONCE)!;
+  assertEquals(annonceCourte(a), `en vente pour ${pokedollars(1200)}`);
+  assertEquals(annonceCourte({ ...a, prix: null }), "en vente");
+  assertEquals(annonceCourte({ ...a, sorte: "echange" }), "à l'échange");
+  assertEquals(annonceCourte({ ...a, sorte: "don" }), "à donner");
+  assertEquals(
+    annonceDite(a),
+    `Il est annoncé au marché, en vente pour ${
+      pokedollars(1200)
+    } jusqu'au 22 janvier. Il reste à toi tant que personne ne l'a pris.`,
+  );
+  assertEquals(
+    annonceDite({ ...a, sorte: "don", jusquAu: "pas une date" }),
+    "Il est annoncé au marché, à donner. Il reste à toi tant que personne ne l'a pris.",
+  );
 });

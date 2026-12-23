@@ -59,6 +59,9 @@ export interface PokemonDuCarnet {
   /** Comment il est arrivé (0134). Absent d'un carnet lu avant. */
   origine?: string;
   enPension: boolean;
+  /** Son annonce ouverte au marché (0153), brute : `annonceDuCarnet` la
+   *  relit. Absente d'un carnet lu avant la 0153. */
+  auMarche?: unknown;
   /** Les quatre cases, dans leur ordre. Vide tant que la 0091 n'est
    *  pas passée — le script n'affiche alors aucun bloc d'attaques,
    *  comme pour l'avatar de la 0084. */

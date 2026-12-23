@@ -1,0 +1,56 @@
+/* ════════════════════════════════════════════════════════════════════
+   51 · LE MARCHÉ DANS LES BOÎTES (0153)
+
+   « je vois pas quand mes pokémons sont annoncés au marché dans mes
+   boîtes » — 23 décembre 2026.
+
+   UNE PASTILLE « MARCHÉ », à la couleur de la sorte, comme les cartes
+   du marché (46) : bleu pour un échange, terre pour une vente, vert
+   pour un don. Le Pokémon n'est PAS grisé : il reste à toi, il se joue
+   et se range, tant que personne ne l'a pris.
+   ════════════════════════════════════════════════════════════════════ */
+
+/*  DANS UNE CASE : en haut à gauche, là où rien d'autre ne se pose (le
+    niveau est en bas à droite, la pension en bas au milieu). */
+#modernbb .wm-boites__case-marche {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+/*  DANS L'ÉQUIPE : sous le nom, sur sa ligne. */
+#modernbb .wm-boites__marche {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+#modernbb .wm-boites__case-marche--echange,
+#modernbb .wm-boites__marche--echange {
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+}
+
+#modernbb .wm-boites__case-marche--vente,
+#modernbb .wm-boites__marche--vente {
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-boites__case-marche--don,
+#modernbb .wm-boites__marche--don {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}

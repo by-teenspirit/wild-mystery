@@ -48,6 +48,7 @@ css/47-le-repertoire-des-pre-liens.css
 css/48-les-engagements.css
 css/49-l-echange-miracle.css
 css/50-les-demandes-de-rp.css
+css/51-le-marche-dans-les-boites.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -878,6 +879,7 @@ supabase/migrations/0149_l_echange_miracle.sql
 supabase/migrations/0150_les_demandes_de_rp.sql
 supabase/migrations/0151_naitre_avec_ses_attaques.sql
 supabase/migrations/0152_l_annonce_nomme_le_nouveau_ne.sql
+supabase/migrations/0153_les_boites_montrent_le_marche.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -888,6 +890,7 @@ supabase/seeds/objets.sql
 supabase/seeds/zones.sql
 supabase/tests/garanties-appels.sql
 supabase/tests/garanties-boite-pleine.sql
+supabase/tests/garanties-boites-marche.sql
 supabase/tests/garanties-boites.sql
 supabase/tests/garanties-capacites.sql
 supabase/tests/garanties-charge.sql
