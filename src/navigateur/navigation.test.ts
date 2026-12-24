@@ -65,6 +65,64 @@ Deno.test("un fichier illisible rend tout vide, il ne lève pas", () => {
   }
 });
 
+// ── le renvoi vers FAQ & suggestions (24 décembre) ─────────────────
+
+const SUGGESTION = {
+  adresse: "/t997-faq-suggestions",
+  bouton: "Suggérer",
+  question: "Une idée pour améliorer le forum ?",
+  lien: "Suggérer une amélioration",
+};
+
+Deno.test("la suggestion se lit entière, avec son adresse et ses trois textes", () => {
+  assertEquals(navigationDepuis({ ...DONNEES, suggestion: SUGGESTION }).suggestion, SUGGESTION);
+});
+
+Deno.test("SANS LE BLOC, PAS DE SUGGESTION : le reste se lit quand même", () => {
+  const n = navigationDepuis(DONNEES);
+  assertEquals(n.suggestion, null);
+  assertEquals(n.liens.length, 3);
+});
+
+Deno.test("UN MORCEAU MANQUANT ÉTEINT TOUT : ni pastille sans adresse, ni question sans lien", () => {
+  for (
+    const brut of [
+      { ...SUGGESTION, adresse: null },
+      { ...SUGGESTION, adresse: "https://ailleurs.example" },
+      { ...SUGGESTION, bouton: "  " },
+      { ...SUGGESTION, question: undefined },
+      { ...SUGGESTION, lien: 4 },
+      "Suggérer",
+      null,
+    ]
+  ) {
+    assertEquals(
+      navigationDepuis({ ...DONNEES, suggestion: brut }).suggestion,
+      null,
+      JSON.stringify(brut),
+    );
+  }
+});
+
+Deno.test("les textes de la suggestion sont ramenés à une ligne propre", () => {
+  const n = navigationDepuis({
+    ...DONNEES,
+    suggestion: { ...SUGGESTION, bouton: "  Suggérer \n " },
+  });
+  assertEquals(n.suggestion?.bouton, "Suggérer");
+});
+
+Deno.test("UN FICHIER ILLISIBLE N'A PAS DE SUGGESTION", () => {
+  assertEquals(navigationDepuis(null).suggestion, null);
+});
+
+Deno.test("le vrai fichier porte la suggestion, vers le sujet 997", async () => {
+  const vrai = JSON.parse(
+    await Deno.readTextFile(new URL("../../data/navigation.json", import.meta.url)),
+  );
+  assertEquals(navigationDepuis(vrai).suggestion?.adresse, "/t997-faq-suggestions");
+});
+
 Deno.test("UN LIEN DE BARRE SANS ADRESSE N'ENTRE PAS DANS LA BARRE", () => {
   const n = navigationDepuis({
     liens: [

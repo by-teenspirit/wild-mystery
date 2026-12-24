@@ -1607,8 +1607,29 @@
     lisible si le script s'arrête en route. */
 #modernbb .wm-carnet:not([data-wm-etat="dehors"]) .wm-carnet__dehors,
 #modernbb .wm-carnet:not([data-wm-etat="charge"]) .wm-carnet__charge,
-#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__onglet-page {
+#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__onglet-page,
+#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__suggestion,
+#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__suggerer {
   display: none;
+}
+
+/*  ── « UNE IDÉE POUR AMÉLIORER CET ONGLET ? » ──────────────────────
+
+    En bas de chaque onglet (24 décembre, validé sur aperçu) : la
+    question à gauche, le bouton à droite, centrés, sous un filet. Elle
+    se cache avec les pages tant que le carnet n'est pas prêt — règle
+    juste au-dessus. */
+#modernbb .wm-carnet__suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: var(--wm-espace-32, 32px) 0 var(--wm-espace-16, 16px);
+  padding-top: var(--wm-espace-20, 20px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  gap: var(--wm-espace-12, 12px);
 }
 
 /*  ── LA PORTE D'ENTRÉE EST PLUS LARGE QUE LE RESTE ────────────────

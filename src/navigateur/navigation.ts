@@ -50,13 +50,27 @@ export type EntreeDeCompte = {
   readonly modele: string | null;
 };
 
+/** Le renvoi vers « FAQ & suggestions » (24 décembre) : la pastille
+ *  de la barre du haut et la ligne du pied de page.
+ *
+ *  TOUT OU RIEN. Une pastille sans adresse serait un bouton qui ne mène
+ *  nulle part, et une ligne de pied sans son lien une question posée
+ *  dans le vide : s'il manque un morceau, aucun des deux ne s'affiche. */
+export type Suggestion = {
+  readonly adresse: string;
+  readonly bouton: string;
+  readonly question: string;
+  readonly lien: string;
+};
+
 export type Navigation = {
   readonly liens: readonly Lien[];
   readonly utiles: readonly LienUtile[];
   readonly compte: readonly EntreeDeCompte[];
+  readonly suggestion: Suggestion | null;
 };
 
-const VIDE: Navigation = { liens: [], utiles: [], compte: [] };
+const VIDE: Navigation = { liens: [], utiles: [], compte: [], suggestion: null };
 
 function texte(v: unknown): string {
   return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
@@ -131,7 +145,18 @@ export function navigationDepuis(donnees: unknown): Navigation {
     }
   }
 
-  return { liens, utiles, compte };
+  return { liens, utiles, compte, suggestion: suggestionDepuis(d.suggestion) };
+}
+
+function suggestionDepuis(brut: unknown): Suggestion | null {
+  if (typeof brut !== "object" || brut === null) return null;
+  const s = brut as Record<string, unknown>;
+  const ou = adresse(s.adresse);
+  const bouton = texte(s.bouton);
+  const question = texte(s.question);
+  const lien = texte(s.lien);
+  if (ou === null || bouton === "" || question === "" || lien === "") return null;
+  return { adresse: ou, bouton, question, lien };
 }
 
 /** L'adresse d'une entrée de compte, pour un identifiant donné.

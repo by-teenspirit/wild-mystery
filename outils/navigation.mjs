@@ -246,6 +246,9 @@ a#logo img{max-width:100%}</style>
 <p id="site-desc">Forum RPG Pokémon</p>
 </div></div>
 <div id="page-body"><div class="forabg" style="height:4000px">des forums</div></div>
+<!--  LE PIED DE FORUMACTIF, relevé sur le forum le 24 décembre : une
+      liste, l'accueil à gauche, les mentions à droite.  -->
+<div id="page-footer"><div class="wrap"><ul class="footerbar-system"><li class="footer-home"><a class="icon-home" href="/" accesskey="h"><i class="ion-ios-home"></i>Accueil</a></li><li class="rightside"><strong><a href="https://www.forumactif.com" target="_blank">Créer un forum</a></strong>&nbsp;|&nbsp;<a href="/contact" rel="nofollow">Contact</a></li></ul></div></div>
 </body></html>`;
 
 const nav = await ouvrirChromium(chromium);
@@ -2547,6 +2550,124 @@ dire(
     phrases[1].enveloppee === false &&
     phrases[1].texte.startsWith("Felicitations"),
   JSON.stringify(phrases),
+);
+
+// ── « SUGGÉRER » : LA PASTILLE DE LA BARRE ET LA LIGNE DU PIED ──────
+//
+//  24 décembre, placements validés sur aperçu. Le harnais est à 390 de
+//  large ici : on mesure d'abord le téléphone, puis le bureau.
+await p.evaluate(() => {
+  const voie = (s) => {
+    const n = s.match(/-?\d*\.?\d+(?:e-?\d+)?/g)?.map(Number) ?? [];
+    if (n.length < 3) return null;
+    const srgb = /^color\(/.test(s);
+    const a = s.includes("/") ? (n[3] ?? 1) : (n.length > 3 ? n[3] : 1);
+    return { rgb: srgb ? n.slice(0, 3).map((v) => v * 255) : n.slice(0, 3), alpha: a };
+  };
+  const f = (v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = (c) => 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+  const sur = (d, b, a) => d.map((v, i) => v * a + b[i] * (1 - a));
+  const fond = (el) => {
+    const pile = [];
+    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+      const c = voie(getComputedStyle(n).backgroundColor);
+      if (c && c.alpha > 0) pile.push(c);
+    }
+    let base = [255, 255, 255];
+    for (const c of pile.reverse()) base = sur(c.rgb, base, c.alpha);
+    return base;
+  };
+  globalThis.__contraste = (el) => {
+    const t = voie(getComputedStyle(el).color);
+    const b = fond(el);
+    const d = sur(t.rgb, b, t.alpha);
+    const [x, y] = [lum(d), lum(b)].sort((m, n) => n - m);
+    return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
+  };
+  globalThis.__suggestion = () => {
+    const a = document.querySelector("nav.wm-nav a.wm-nav__suggestion");
+    const mot = a?.querySelector(".wm-nav__suggestion-mot");
+    const droite = document.querySelector(".wm-nav__droite");
+    const li = document.querySelector("#page-footer .footerbar-system > li.wm-pied-suggestion");
+    const lien = li?.querySelector("a.wm-pied-suggestion__lien");
+    const r = a?.getBoundingClientRect();
+    const rd = droite?.getBoundingClientRect();
+    const nav = document.querySelector("nav.wm-nav")?.getBoundingClientRect();
+    return {
+      href: a?.getAttribute("href") ?? null,
+      nom: a?.getAttribute("aria-label") ?? null,
+      motVisible: mot ? getComputedStyle(mot).display !== "none" : null,
+      mot: mot?.textContent ?? null,
+      avantDroite: a !== null && a !== undefined && a.nextElementSibling === droite,
+      horsDeDroite: droite !== null && !droite.contains(a),
+      compteArrive: droite !== null && droite.childElementCount > 0,
+      dansLaBarre: r && nav ? r.top >= nav.top - 1 && r.bottom <= nav.bottom + 1 : false,
+      collee: r && rd ? Math.round(rd.left - r.right) : null,
+      largeur: r ? Math.round(r.width) : null,
+      contrasteBarre: a ? globalThis.__contraste(a) : null,
+      lignes: document.querySelectorAll("li.wm-pied-suggestion").length,
+      enTete: li !== null && li !== undefined && li.parentElement.firstElementChild === li,
+      lienHref: lien?.getAttribute("href") ?? null,
+      question: li?.querySelector(".wm-pied-suggestion__question")?.textContent ?? null,
+      //  CONTRE LA BOÎTE DE CONTENU de la liste : sa marge intérieure
+      //  n'est pas à nous, et la ligne doit remplir ce qui reste.
+      toutLeLarge: li && li.parentElement
+        ? Math.abs(
+          li.getBoundingClientRect().width -
+            (li.parentElement.clientWidth - parseFloat(getComputedStyle(li.parentElement).paddingLeft) -
+              parseFloat(getComputedStyle(li.parentElement).paddingRight)),
+        ) <= 1
+        : false,
+      contrasteQuestion: li ? globalThis.__contraste(li.querySelector(".wm-pied-suggestion__question")) : null,
+      contrasteLien: lien ? globalThis.__contraste(lien) : null,
+    };
+  };
+});
+
+const telephone = await p.evaluate(() => globalThis.__suggestion());
+dire(
+  "sur téléphone, la pastille ne garde que l'ampoule, et son nom reste le libellé long",
+  telephone.motVisible === false && telephone.nom === "Suggérer une amélioration" &&
+    telephone.largeur !== null && telephone.largeur <= 34,
+  JSON.stringify(telephone),
+);
+
+await p.setViewportSize({ width: 1280, height: 900 });
+await p.waitForTimeout(150);
+const bureau = await p.evaluate(() => globalThis.__suggestion());
+dire(
+  "la pastille « Suggérer » mène au sujet FAQ & suggestions",
+  bureau.href === "/t997-faq-suggestions" && bureau.mot === "Suggérer" && bureau.motVisible === true,
+  JSON.stringify(bureau),
+);
+dire(
+  "ELLE EST JUSTE AVANT LE COMPTE, mais pas dedans : le compte arrive quand même",
+  bureau.avantDroite && bureau.horsDeDroite && bureau.compteArrive && bureau.dansLaBarre,
+  JSON.stringify(bureau),
+);
+dire(
+  "la ligne du pied est posée une fois, en tête, sur toute la largeur",
+  bureau.lignes === 1 && bureau.enTete && bureau.toutLeLarge &&
+    bureau.lienHref === "/t997-faq-suggestions" &&
+    bureau.question === "Une idée pour améliorer le forum ?",
+  JSON.stringify(bureau),
+);
+dire(
+  "la pastille et la ligne du pied se lisent en clair",
+  Math.min(bureau.contrasteBarre, bureau.contrasteQuestion, bureau.contrasteLien) >= 4.5,
+  JSON.stringify([bureau.contrasteBarre, bureau.contrasteQuestion, bureau.contrasteLien]),
+);
+await p.evaluate(() => document.body.classList.add("wm-sombre"));
+await p.waitForTimeout(150);
+const sombre = await p.evaluate(() => globalThis.__suggestion());
+await p.evaluate(() => document.body.classList.remove("wm-sombre"));
+dire(
+  "ET EN SOMBRE : le pied s'inverse avec l'encre, la ligne le suit",
+  Math.min(sombre.contrasteBarre, sombre.contrasteQuestion, sombre.contrasteLien) >= 4.5,
+  JSON.stringify([sombre.contrasteBarre, sombre.contrasteQuestion, sombre.contrasteLien]),
 );
 
 //  Une photo de la barre, pour l'œil : `--photo`.

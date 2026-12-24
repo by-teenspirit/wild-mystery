@@ -530,6 +530,15 @@ function poserLaBarre(
   }
   barre.appendChild(liens);
 
+  //  LA PASTILLE « SUGGÉRER » (24 décembre), juste avant le compte.
+  //
+  //  À CÔTÉ DU GROUPE DE DROITE, PAS DEDANS. Ce groupe se remplit avec
+  //  ce qu'on prend à la barre Forumactif, et seulement s'il est vide
+  //  (`habillerLaToolbar`) : une pastille posée dedans aurait empêché
+  //  le compte d'arriver.
+  const pastille = pastilleDeSuggestion(doc, nav);
+  if (pastille !== null) barre.appendChild(pastille);
+
   //  Le groupe de droite, VIDE pour l'instant : il se remplit avec ce
   //  qu'on prend à la barre Forumactif, qui arrive après nous.
   barre.appendChild(element(doc, "div", "wm-nav__droite"));
@@ -540,6 +549,58 @@ function poserLaBarre(
   doc.body?.insertBefore(barre, doc.body.firstChild);
   poserLeLienDEvitement(doc);
   return bouton;
+}
+
+/** La pastille de la barre : l'ampoule et « Suggérer ».
+ *
+ *  LE NOM ACCESSIBLE EST LE LIBELLÉ LONG. Sous 760 px, la feuille ne
+ *  garde que l'ampoule ; un lecteur d'écran entend toujours « Suggérer
+ *  une amélioration », jamais « lightbulb ». */
+function pastilleDeSuggestion(doc: Document, nav: Navigation): HTMLAnchorElement | null {
+  const s = nav.suggestion;
+  if (s === null) return null;
+  const a = doc.createElement("a");
+  a.className = "wm-nav__suggestion";
+  a.href = s.adresse;
+  a.setAttribute("aria-label", s.lien);
+  const i = icone(doc, "lightbulb");
+  if (i !== null) a.appendChild(i);
+  a.appendChild(element(doc, "span", "wm-nav__suggestion-mot", s.bouton));
+  return a;
+}
+
+/** La ligne du pied de page : « Une idée pour améliorer le forum ?
+ *  Suggérer une amélioration ».
+ *
+ *  ── DANS LA LISTE DE FORUMACTIF, EN TÊTE ────────────────────────────
+ *
+ *  `#page-footer .footerbar-system` est la liste que Forumactif sert sur
+ *  toutes les pages : l'accueil à gauche, ses mentions à droite. On y
+ *  ajoute un élément EN PREMIER, qui prend toute la largeur : il passe
+ *  au-dessus des deux autres sans les déplacer.
+ *
+ *  UNE SEULE FOIS. Un second passage du script ne double pas la ligne.
+ *  Et sans la liste — une page qui n'a pas de pied —, rien. */
+export function poserLaSuggestionAuPied(doc: Document, nav: Navigation): boolean {
+  const s = nav.suggestion;
+  if (s === null) return false;
+  const liste = doc.querySelector<HTMLElement>("#page-footer .footerbar-system");
+  if (liste === null) return false;
+  if (liste.querySelector(".wm-pied-suggestion") !== null) return true;
+  const li = element(doc, "li", "wm-pied-suggestion");
+  const i = icone(doc, "lightbulb");
+  if (i !== null) {
+    i.className = "wm-pied-suggestion__icone material-symbols-outlined";
+    li.appendChild(i);
+  }
+  li.appendChild(element(doc, "span", "wm-pied-suggestion__question", s.question));
+  const a = doc.createElement("a");
+  a.className = "wm-pied-suggestion__lien";
+  a.href = s.adresse;
+  a.textContent = s.lien;
+  li.appendChild(a);
+  liste.insertBefore(li, liste.firstChild);
+  return true;
 }
 
 /** Le lien d'évitement, tout en haut.
@@ -1349,6 +1410,10 @@ export function poserLaNavigation(
   }: Dependances,
 ): boolean {
   const nav = navigationDepuis(donnees);
+  //  LE PIED NE DÉPEND PAS DE LA BARRE : il est servi par Forumactif sur
+  //  toutes les pages, et la ligne y a sa place même si notre barre ne
+  //  se pose pas.
+  poserLaSuggestionAuPied(doc, nav);
   const bouton = nav.liens.length === 0 ? null : poserLaBarre(doc, nav, messages);
   if (bouton === null) {
     //  PAS DE BARRE À NOUS : la barre Forumactif est la seule issue vers

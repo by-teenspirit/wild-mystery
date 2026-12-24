@@ -424,6 +424,39 @@ body,
   color: color-mix(in srgb, var(--wm-texte-inverse, #fffbf7) 75%, transparent);
 }
 
+#modernbb #page-footer li.wm-pied-suggestion {
+  display: flex;
+  float: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-16, 16px) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--wm-texte-inverse, #fffbf7) 15%, transparent);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+}
+
+#modernbb #page-footer .wm-pied-suggestion__icone {
+  font-size: 20px;
+  line-height: 1;
+}
+
+#modernbb #page-footer a.wm-pied-suggestion__lien {
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#modernbb #page-footer a.wm-pied-suggestion__lien:hover,
+#modernbb #page-footer a.wm-pied-suggestion__lien:focus-visible {
+  color: color-mix(in srgb, var(--wm-texte-inverse, #fffbf7) 75%, transparent);
+}
+
 #modernbb a:not([class]):hover,
 #modernbb .postbody a:hover {
   color: var(--wm-accent-fort, #1f5470);
@@ -9230,6 +9263,33 @@ body:has(#modernbb .wm-carnet) {
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+#modernbb a.wm-nav__suggestion {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 45%, transparent);
+  border-radius: 999px;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  text-decoration: none;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb a.wm-nav__suggestion:hover,
+#modernbb a.wm-nav__suggestion:focus-visible {
+  border-color: currentColor;
+  color: var(--wm-chiffre-sur-nuit, #d99e80);
+  text-decoration: none;
+}
+
+#modernbb a.wm-nav__suggestion .wm-nav__icone {
+  font-size: 18px;
+  line-height: 1;
+}
+
 #modernbb .wm-nav__droite {
   display: flex;
   align-items: center;
@@ -10003,6 +10063,16 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
 
   #modernbb .wm-compte__avatar {
     align-self: center;
+  }
+
+  #modernbb a.wm-nav__suggestion {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  #modernbb .wm-nav__suggestion-mot {
+    display: none;
   }
 
   #modernbb .wm-nav__liens {
@@ -20942,8 +21012,23 @@ body.wm-focus-visible #modernbb :focus-visible {
 
 #modernbb .wm-carnet:not([data-wm-etat="dehors"]) .wm-carnet__dehors,
 #modernbb .wm-carnet:not([data-wm-etat="charge"]) .wm-carnet__charge,
-#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__onglet-page {
+#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__onglet-page,
+#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__suggestion,
+#modernbb .wm-carnet:not([data-wm-etat="pret"]) .wm-carnet__suggerer {
   display: none;
+}
+
+#modernbb .wm-carnet__suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: var(--wm-espace-32, 32px) 0 var(--wm-espace-16, 16px);
+  padding-top: var(--wm-espace-20, 20px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  gap: var(--wm-espace-12, 12px);
 }
 
 #modernbb .wm-carnet__dehors {

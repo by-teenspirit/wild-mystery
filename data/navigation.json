@@ -29,6 +29,13 @@
       "adresse": "/privmsg?folder=inbox"
     }
   ],
+  "_suggestion": "« Ajouter dans le carnet de bord, dans chaque onglet, la possibilité de suggérer une amélioration (et un bouton sur le forum aussi), qui renvoie directement au sujet FAQ & suggestions » — 24 décembre 2026, placements validés sur aperçu. `bouton` est la pastille de la barre du haut, `question` et `lien` la ligne du pied de page. L'adresse est celle de /t997, relevée le 9 novembre (voir data/accueil.json). Le carnet porte sa propre entrée dans pages/carnet.html.",
+  "suggestion": {
+    "adresse": "/t997-faq-suggestions",
+    "bouton": "Suggérer",
+    "question": "Une idée pour améliorer le forum ?",
+    "lien": "Suggérer une amélioration"
+  },
   "_utiles": "Les huit liens du panneau latéral. `icone` est un nom de Material Symbols — la police est déjà chargée par le forum, on n'en ajoute pas. Les adresses nulles sont des pages qui n'existent pas encore : l'entrée s'affiche en gris, sans lien.",
   "utiles": [
     {

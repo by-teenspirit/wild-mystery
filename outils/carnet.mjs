@@ -1396,6 +1396,72 @@ async function monter(
   //  CELLE-CI D'ABORD : LE FILET NE DOIT PAS SE DÉCLENCHER À TORT. Un
   //  filet qui parle quand tout va bien est pire que pas de filet.
   const { q } = await monter();
+  //  ── « SUGGÉRER UNE IDÉE », DANS LA BARRE ET EN BAS DE L'ONGLET ─────
+  //
+  //  24 décembre, validé sur aperçu : une entrée dans la barre de
+  //  gauche, sous « Les annexes », et une ligne en bas de chaque onglet.
+  {
+    const sugg = await q.evaluate(() => {
+      const entree = [...document.querySelectorAll("a.wm-carnet__onglet")]
+        .find((a) => a.getAttribute("href") === "/t997-faq-suggestions");
+      const ligne = document.querySelector(".wm-carnet__suggestion");
+      const bouton = ligne?.querySelector("a");
+      const page = [...document.querySelectorAll(".wm-carnet__onglet-page")]
+        .find((x) => !x.hidden && getComputedStyle(x).display !== "none");
+      const rl = ligne?.getBoundingClientRect();
+      const rp = page?.getBoundingClientRect();
+      const mot = entree?.querySelector(".wm-carnet__onglet-mot");
+      return {
+        entree: entree !== undefined,
+        mot: mot?.textContent ?? null,
+        motEntier: mot ? mot.scrollWidth <= mot.clientWidth + 1 : false,
+        sousLesAnnexes: entree?.closest("li")?.previousElementSibling?.textContent.trim() ?? null,
+        visible: ligne ? getComputedStyle(ligne).display !== "none" : false,
+        lien: bouton?.getAttribute("href") ?? null,
+        sousLaPage: rl && rp ? rl.top >= rp.bottom - 1 : false,
+      };
+    });
+    dire(
+      "« Suggérer une idée » est dans la barre, sous « Les annexes », et son mot tient",
+      sugg.entree && sugg.mot === "Suggérer une idée" && sugg.motEntier &&
+        sugg.sousLesAnnexes === "Les annexes",
+      JSON.stringify(sugg),
+    );
+    dire(
+      "et la ligne du bas se voit sous l'onglet ouvert, vers le sujet 997",
+      sugg.visible && sugg.sousLaPage && sugg.lien === "/t997-faq-suggestions",
+      JSON.stringify(sugg),
+    );
+    //  ET D'UN ONGLET À L'AUTRE, ELLE SUIT : on ouvre « Mes boîtes ».
+    await q.evaluate(() => {
+      location.hash = "#mes-boites";
+    });
+    await q.waitForTimeout(300);
+    const ailleurs = await q.evaluate(() => {
+      const ligne = document.querySelector(".wm-carnet__suggestion");
+      const page = document.querySelector('[data-wm-carnet-page="mes-boites"]');
+      return {
+        pageOuverte: page !== null && getComputedStyle(page).display !== "none" && !page.hidden,
+        sousLaPage: ligne.getBoundingClientRect().top >= page.getBoundingClientRect().bottom - 1,
+      };
+    });
+    dire("elle suit l'onglet qu'on ouvre", ailleurs.pageOuverte && ailleurs.sousLaPage, JSON.stringify(ailleurs));
+    await q.evaluate(() => {
+      location.hash = "";
+    });
+    await q.waitForTimeout(200);
+    //  CARNET PAS PRÊT, PAS DE LIGNE : elle se cache avec les pages.
+    const dehors = await q.evaluate(() => {
+      const racine = document.querySelector(".wm-carnet");
+      const avant = racine.getAttribute("data-wm-etat");
+      racine.setAttribute("data-wm-etat", "dehors");
+      const cachee = getComputedStyle(document.querySelector(".wm-carnet__suggestion")).display === "none" &&
+        getComputedStyle(document.querySelector(".wm-carnet__suggerer")).display === "none";
+      racine.setAttribute("data-wm-etat", avant);
+      return cachee;
+    });
+    dire("tant que le carnet n'est pas prêt, ni la ligne ni l'entrée de la barre ne s'affichent", dehors === true);
+  }
   const vu = await q.evaluate(() => ({
     etat: document.querySelector(".wm-carnet")?.getAttribute("data-wm-etat") ?? null,
     souci: document.querySelector("[data-wm-carnet-souci]")?.textContent?.trim() ?? "",

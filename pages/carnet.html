@@ -160,6 +160,14 @@
           <p class="wm-carnet__titre-groupe">Ailleurs sur le forum</p>
           <ul class="wm-carnet__onglets">
             <li><a class="wm-carnet__onglet" href="/h1-par-ou-commencer"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 3.4h7l3 3v10.2H5Z" stroke-linejoin="round"/><path d="M11.8 3.4v3.2H15"/><path d="M7.6 11h4.8M7.6 13.6h3.2"/></svg><span class="wm-carnet__onglet-mot">Les annexes</span></a></li>
+            <!--  « Dans chaque onglet, la possibilité de suggérer une
+                  amélioration, qui renvoie directement au sujet FAQ &
+                  suggestions » — 24 décembre, validé sur aperçu. Dans la
+                  barre, elle se voit depuis les sept onglets à la fois.
+                  Cachée tant que le carnet n'est pas ouvert : sur l'écran
+                  d'accueil, elle repoussait le champ d'une tabulation, et
+                  la pastille de la barre du haut est déjà là. -->
+            <li class="wm-carnet__suggerer"><a class="wm-carnet__onglet" href="/t997-faq-suggestions"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.8a5 5 0 0 0-3 9v2.2h6v-2.2a5 5 0 0 0-3-9Z" stroke-linejoin="round"/><path d="M8 16.4h4"/></svg><span class="wm-carnet__onglet-mot">Suggérer une idée</span></a></li>
           </ul>
         </aside>
 
@@ -1954,6 +1962,15 @@
               </div>
             </div>
           </section>
+
+          <!--  LA MÊME LIGNE EN BAS DE CHAQUE ONGLET (24 décembre). Elle
+                est écrite une fois, après les sept pages : elle suit celle
+                qui est ouverte. Elle se cache avec elles tant que le carnet
+                n'est pas prêt (`css/21-carnet.css` § 10).  -->
+          <p class="wm-carnet__suggestion">
+            <span>Une idée pour améliorer cet onglet ?</span>
+            <a class="wm-btn" href="/t997-faq-suggestions">Suggérer une amélioration</a>
+          </p>
         </div>
       </div>
 

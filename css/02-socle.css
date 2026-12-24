@@ -649,6 +649,51 @@ body,
   color: color-mix(in srgb, var(--wm-texte-inverse, #fffbf7) 75%, transparent);
 }
 
+/*  ── LA LIGNE « SUGGÉRER UNE AMÉLIORATION » ────────────────────────
+
+    Posée par `module-navigation.ts` en tête de la liste de Forumactif
+    (24 décembre, validée sur aperçu). Elle prend toute la largeur et
+    passe au-dessus de l'accueil et des mentions, séparée d'eux par un
+    filet.
+
+    MÊME JETON QUE LE RESTE DU PIED, `--wm-texte-inverse`, pour la
+    raison écrite plus haut : il s'inverse avec `--wm-encre`, et le
+    crème « sur nuit » donnerait 1,0 en sombre. Le lien se distingue de
+    la question par la graisse et le soulignement ; au survol il passe
+    au crème atténué, comme les autres liens du pied. */
+#modernbb #page-footer li.wm-pied-suggestion {
+  display: flex;
+  float: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-16, 16px) 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--wm-texte-inverse, #fffbf7) 15%, transparent);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+}
+
+#modernbb #page-footer .wm-pied-suggestion__icone {
+  font-size: 20px;
+  line-height: 1;
+}
+
+#modernbb #page-footer a.wm-pied-suggestion__lien {
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#modernbb #page-footer a.wm-pied-suggestion__lien:hover,
+#modernbb #page-footer a.wm-pied-suggestion__lien:focus-visible {
+  color: color-mix(in srgb, var(--wm-texte-inverse, #fffbf7) 75%, transparent);
+}
+
 #modernbb a:not([class]):hover,
 #modernbb .postbody a:hover {
   color: var(--wm-accent-fort, #1f5470);
