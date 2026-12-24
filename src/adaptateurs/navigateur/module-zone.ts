@@ -306,8 +306,33 @@ export function poserLesSujets(doc: Document): number {
         //  état nu est celui de « libre » : pas de modificateur pour
         //  lui, ni pour une étiquette qu'on ne connaît pas.
         const ton = p.ton === "libre" || p.ton === "neutre" ? "" : ` wm-sujet--${p.ton}`;
-        const span = element(doc, "span", `wm-sujet${ton}`, p.libelle);
-        hote?.insertBefore(span, titreH2);
+        if (p.detail === undefined) {
+          hote?.insertBefore(element(doc, "span", `wm-sujet${ton}`, p.libelle), titreH2);
+          continue;
+        }
+        //  ── UN TW QUI DIT CE QU'IL ANNONCE EST UN BOUTON ─────────────
+        //
+        //  L'annexe des trigger warnings : « une pastille TW discrète
+        //  sur la ligne du sujet, qui déroule la liste au clic ». Un
+        //  vrai bouton, pas un `span` cliquable, et JAMAIS OUVERT PAR
+        //  DÉFAUT : c'est au lecteur de choisir de lire la liste.
+        //  La liste se pose SOUS le titre, hors du lien : la lire ne
+        //  doit pas ouvrir le sujet.
+        const liste = element(doc, "p", "wm-sujet__tw", `TW : ${p.detail}`);
+        liste.id = `wm-tw-${lien.getAttribute("href")?.match(/t(\d+)/)?.[1] ?? faites}`;
+        liste.hidden = true;
+        const bouton = element(doc, "button", `wm-sujet${ton} wm-sujet--bouton`, p.libelle);
+        (bouton as HTMLButtonElement).type = "button";
+        bouton.setAttribute("aria-expanded", "false");
+        bouton.setAttribute("aria-controls", liste.id);
+        bouton.setAttribute("aria-label", "TW, afficher ce que le sujet aborde");
+        bouton.addEventListener("click", () => {
+          const ouvert = liste.hidden;
+          liste.hidden = !ouvert;
+          bouton.setAttribute("aria-expanded", String(ouvert));
+        });
+        hote?.insertBefore(bouton, titreH2);
+        (hote ?? titreH2).after(liste);
       }
     }
 

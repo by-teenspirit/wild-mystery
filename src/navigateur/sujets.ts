@@ -95,7 +95,22 @@ export type Pastille = {
    *  `libre` et `neutre` partagent le composant nu : c'est son état par
    *  défaut, et une étiquette inconnue n'a pas à se déguiser en
    *  étiquette connue. */
-  readonly ton: "libre" | "pv" | "16" | "termine" | "neutre";
+  readonly ton:
+    | "libre"
+    | "pv"
+    | "16"
+    | "termine"
+    | "tw"
+    | "flashback"
+    | "mj"
+    | "event"
+    | "tc"
+    | "neutre";
+  /** Ce que le TW annonce, s'il le dit : « deuil, violences » pour
+   *  `[TW : deuil, violences]`. La pastille ne montre que « TW » ; la
+   *  liste se déroule au clic, comme l'annexe des trigger warnings le
+   *  demande. Absent pour toutes les autres. */
+  readonly detail?: string;
 };
 
 export type TitreDeSujet = {
@@ -111,13 +126,37 @@ export type TitreDeSujet = {
  *  s'écrivent tous, et personne n'ira ajouter « -21 » dans le code le
  *  jour où il sort. */
 export function tonDeLEtiquette(libelle: string): Pastille["ton"] {
-  const nu = libelle.toLocaleUpperCase("fr").trim();
+  const nu = libelle.toLocaleUpperCase("fr").replace(/\s+/g, " ").trim();
   if (/^[-+]?\s?\d{1,2}\s?[-+]?$/.test(nu) && /[-+]/.test(nu)) return "16";
-  if (nu === "LIBRE" || nu === "OUVERT") return "libre";
-  if (nu === "PV" || nu === "PRIVÉ" || nu === "PRIVE") return "pv";
-  if (nu === "TERMINÉ" || nu === "TERMINE" || nu === "CLOS" || nu === "FINI") return "termine";
-  return "neutre";
+  return TONS.get(nu) ?? "neutre";
 }
+
+/** Les mots que les joueurs écrivent, et la pastille de chacun.
+ *
+ *  « on s'occupe des tags sur les sujets (tw, terminé) » — 24 décembre.
+ *  Callista a choisi d'ajouter FLASHBACK, MJ, EVENT et TC (topic
+ *  commun), et que le « [Clôturé] » posé par la relève (0143) se lise
+ *  comme TERMINÉ : c'est la même chose, dite par le Maître du Jeu. */
+const TONS: ReadonlyMap<string, Pastille["ton"]> = new Map<string, Pastille["ton"]>([
+  ...["LIBRE", "OUVERT"].map((m) => [m, "libre"] as const),
+  ...["PV", "PRIVÉ", "PRIVE"].map((m) => [m, "pv"] as const),
+  ...["TERMINÉ", "TERMINE", "CLOS", "FINI", "CLÔTURÉ", "CLOTURÉ", "CLÔTURE", "CLOTURE"]
+    .map((m) => [m, "termine"] as const),
+  ...["TW", "CW", "TRIGGER WARNING", "TRIGGER WARNINGS"].map((m) => [m, "tw"] as const),
+  ...["FLASHBACK", "FLASH-BACK", "FLASH BACK", "FB"].map((m) => [m, "flashback"] as const),
+  ...["MJ", "MAÎTRE DU JEU", "MAITRE DU JEU"].map((m) => [m, "mj"] as const),
+  ...["EVENT", "ÉVÉNEMENT", "ÉVÈNEMENT", "EVENEMENT"].map((m) => [m, "event"] as const),
+  ...["TC", "TOPIC COMMUN", "SUJET COMMUN"].map((m) => [m, "tc"] as const),
+]);
+
+/** `TW : deuil, violences`, `TW - deuil`, `CW: sang` : le TW et ce
+ *  qu'il annonce. Le séparateur est obligatoire : « TWO » n'en est pas
+ *  un. */
+const TW_DETAILLE = /^(TW|CW|TRIGGER WARNINGS?)\s*[:\-–—]\s*(.+)$/i;
+
+/** Un TW peut dire plusieurs choses : il a droit à plus de place
+ *  qu'une étiquette. */
+const LONGUEUR_D_UN_TW = 140;
 
 /** Le libellé affiché : celui du joueur, en capitales, sauf pour les
  *  trois étiquettes que la charte nomme — elles prennent SON orthographe.
@@ -127,10 +166,26 @@ export function tonDeLEtiquette(libelle: string): Pastille["ton"] {
  *  forum. La tranche d'âge, elle, garde ce qui est écrit : « -16 » et
  *  « -18 » ne veulent pas dire la même chose. */
 export function libelleCanonique(libelle: string, ton: Pastille["ton"]): string {
-  if (ton === "libre") return "LIBRE";
-  if (ton === "pv") return "PV";
-  if (ton === "termine") return "TERMINÉ";
-  return libelle.toLocaleUpperCase("fr");
+  switch (ton) {
+    case "libre":
+      return "LIBRE";
+    case "pv":
+      return "PV";
+    case "termine":
+      return "TERMINÉ";
+    case "tw":
+      return "TW";
+    case "flashback":
+      return "FLASHBACK";
+    case "mj":
+      return "MJ";
+    case "event":
+      return "EVENT";
+    case "tc":
+      return "TC";
+    default:
+      return libelle.toLocaleUpperCase("fr");
+  }
 }
 
 /**
@@ -148,9 +203,20 @@ export function titreEtPastilles(brut: string): TitreDeSujet {
   let reste = entier;
 
   while (pastilles.length < MAXIMUM) {
-    const trouve = /^\[\s*([^\]]{1,40}?)\s*\]\s*/.exec(reste);
+    const trouve = /^\[\s*([^\]]{1,140}?)\s*\]\s*/.exec(reste);
     if (trouve === null) break;
     const libelle = trouve[1].replace(/\s+/g, " ").trim();
+    //  ── LE TW DIT CE QU'IL ANNONCE ──────────────────────────────────
+    //
+    //  « [TW : deuil, violences] » dépassait les seize signes d'une
+    //  étiquette et restait dans le titre, crochets compris. C'est
+    //  justement le TW qu'on doit voir AVANT d'ouvrir le sujet.
+    const tw = TW_DETAILLE.exec(libelle);
+    if (tw !== null && libelle.length <= LONGUEUR_D_UN_TW) {
+      pastilles.push({ libelle: "TW", ton: "tw", detail: tw[2].trim() });
+      reste = reste.slice(trouve[0].length);
+      continue;
+    }
     if (libelle === "" || libelle.length > LONGUEUR_MAXIMALE) break;
     const ton = tonDeLEtiquette(libelle);
     pastilles.push({ libelle: libelleCanonique(libelle, ton), ton });

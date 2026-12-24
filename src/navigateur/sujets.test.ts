@@ -114,8 +114,10 @@ Deno.test("la casse et les accents ne changent pas le ton", () => {
 Deno.test("UNE ÉTIQUETTE INCONNUE S'AFFICHE QUAND MÊME", () => {
   //  C'est la décision du module : on n'a pas la liste des étiquettes
   //  et on ne la décide pas. Une étiquette nouvelle sort en neutre.
-  assertEquals(libelles("[ÉVÈNEMENT] La fête foraine"), ["ÉVÈNEMENT"]);
-  assertEquals(tonDeLEtiquette("ÉVÈNEMENT"), "neutre");
+  //  « ÉVÈNEMENT » servait d'exemple jusqu'au 24 décembre, où il est
+  //  devenu EVENT : l'exemple prend un mot que personne n'a choisi.
+  assertEquals(libelles("[Kermesse] La fête foraine"), ["KERMESSE"]);
+  assertEquals(tonDeLEtiquette("Kermesse"), "neutre");
 });
 
 // ── l'état, lu dans l'adresse de l'icône ────────────────────────────
@@ -176,4 +178,52 @@ Deno.test("UNE TRANCHE D'ÂGE GARDE CE QUI EST ÉCRIT", () => {
   assertEquals(libelles("[-16] Un sujet"), ["-16"]);
   assertEquals(libelles("[-18] Un sujet"), ["-18"]);
   assertEquals(libelleCanonique("18+", "16"), "18+");
+});
+
+// ── 24 décembre : TW, FLASHBACK, MJ, EVENT, TC, et [Clôturé] ─────────
+
+Deno.test("LES NOUVEAUX TAGS ONT LEUR TON ET LEUR ORTHOGRAPHE", () => {
+  const cas: [string, string, string][] = [
+    ["[TW] La nuit", "TW", "tw"],
+    ["[cw] La nuit", "TW", "tw"],
+    ["[Flashback] La nuit", "FLASHBACK", "flashback"],
+    ["[FB] La nuit", "FLASHBACK", "flashback"],
+    ["[mj] La nuit", "MJ", "mj"],
+    ["[Événement] La nuit", "EVENT", "event"],
+    ["[event] La nuit", "EVENT", "event"],
+    ["[TC] La nuit", "TC", "tc"],
+    ["[Topic commun] La nuit", "TC", "tc"],
+    ["[Clôturé] La nuit", "TERMINÉ", "termine"],
+    ["[cloture] La nuit", "TERMINÉ", "termine"],
+  ];
+  for (const [brut, libelle, ton] of cas) {
+    const r = titreEtPastilles(brut);
+    assertEquals(r.titre, "La nuit", brut);
+    assertEquals(r.pastilles.map((p) => [p.libelle, p.ton]), [[libelle, ton]], brut);
+  }
+});
+
+Deno.test("UN TW DIT CE QU'IL ANNONCE, ET LA PASTILLE NE MONTRE QUE « TW »", () => {
+  for (
+    const brut of [
+      "[TW : deuil, violences] La nuit",
+      "[tw: deuil, violences] La nuit",
+      "[TW - deuil, violences] La nuit",
+      "[CW — deuil, violences] La nuit",
+    ]
+  ) {
+    const r = titreEtPastilles(brut);
+    assertEquals(r.titre, "La nuit", brut);
+    assertEquals(r.pastilles, [{ libelle: "TW", ton: "tw", detail: "deuil, violences" }], brut);
+  }
+  const deux = titreEtPastilles("[TC][TW : sang] Les crocs");
+  assertEquals(deux.pastilles.map((p) => p.libelle), ["TC", "TW"]);
+  assertEquals(deux.titre, "Les crocs");
+});
+
+Deno.test("UN TW TROP LONG OU UN MOT QUI COMMENCE PAR TW N'EN EST PAS UN", () => {
+  const long = `[TW : ${"a".repeat(150)}] La nuit`;
+  assertEquals(titreEtPastilles(long).pastilles, []);
+  assertEquals(titreEtPastilles("[TWO] La nuit").pastilles.map((p) => p.ton), ["neutre"]);
+  assertEquals(titreEtPastilles("[TW : deuil]").pastilles, []);
 });

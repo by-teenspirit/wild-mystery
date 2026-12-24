@@ -153,7 +153,7 @@ const SUJETS = [
  *  le parcourt en servant un bloc intérieur différent à chaque tour.
  *  Le répéter cinq fois donnerait cinq en-têtes. On prend donc les
  *  trois morceaux et on assemble comme le moteur le ferait. */
-function listeDesSujets() {
+function listeDesSujets(sujets = SUJETS) {
   const brut = sansCommentaires(readFileSync(R + "templates/topics_list_box.html", "utf8"));
 
   let entete = fragment(brut, "header_table");
@@ -174,7 +174,7 @@ function listeDesSujets() {
   modele = sansBloc(modele, "line_sticky");
   modele = gardeBloc(modele, "avatar");
 
-  const lignes = SUJETS.map((s, i) =>
+  const lignes = sujets.map((s, i) =>
     vars(modele, {
       "topics_list_box.row.ROW_ALT_CLASS": i % 2 === 0 ? "row1" : "row2",
       "topics_list_box.row.TOPIC_FOLDER_IMG": `https://illiweb.com/fa/empty/${s.icone}`,
@@ -249,11 +249,11 @@ const PREAMBULE = () =>
 <dl class="icon"><dd class="dterm"><h2 class="hierarchy"><a class="forumtitle" href="/f48-fonctionnement">Fonctionnement du jeu</a></h2></dd></dl>
 ${listeDesSujets()}`;
 
-function pageDeZone({ forumId = 34, prefixe = false, sansListe = false } = {}) {
+function pageDeZone({ forumId = 34, prefixe = false, sansListe = false, sujets = SUJETS } = {}) {
   let t = sansCommentaires(readFileSync(R + "templates/viewforum_body.nouveau.html", "utf8"));
   t = gardeBloc(t, "switch_user_authpost");
   t = gardeBloc(t, "show_plus_menu");
-  t = t.replace(/\{TOPICS_LIST_BOX\}/, () => (sansListe ? "" : listeDesSujets()));
+  t = t.replace(/\{TOPICS_LIST_BOX\}/, () => (sansListe ? "" : listeDesSujets(sujets)));
   t = vars(t, {
     //  `{BOARD_INDEX}` NE REND RIEN SUR UNE PAGE DE FORUM, et ce n'est
     //  pas une hypothèse : on l'a retiré du gabarit le 27 octobre, on a
@@ -1663,6 +1663,93 @@ const NOTRE_LARGEUR = (() => {
       (forum.match(/var\(--wm-largeur-forum/g) ?? []).length >= 2,
     `jeton à ${NOTRE_LARGEUR} px`,
   );
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  LES TAGS DU 24 DÉCEMBRE : TW, FLASHBACK, MJ, EVENT, TC, [Clôturé]
+//
+//  « on s'occupe des tags sur les sujets (tw, terminé) […] et que quand
+//  on met [TW] ça s'affiche comme un tag ». Un TW qui dit ce qu'il
+//  annonce est un bouton : la liste se déroule au clic, jamais avant.
+// ════════════════════════════════════════════════════════════════════
+
+console.log("\n── les tags du 24 décembre ──");
+{
+  const ligne = (titre, icone = "folder.png") => ({
+    titre,
+    auteur: "Nael",
+    reponses: "3",
+    vues: "40",
+    dernier: "par Nael",
+    quand: "hier · 20h00",
+    icone,
+  });
+  const p = await monter({
+    corps: pageDeZone({
+      sujets: [
+        ligne("[TW : deuil, violences] Ce que la crue a laissé"),
+        ligne("[TW] La cave du manoir"),
+        ligne("[Flashback][TC] L'été de nos dix ans"),
+        ligne("[MJ][Event] La foire aux néons"),
+        ligne("[Clôturé] test fouille new", "folder_locked.png"),
+      ],
+    }),
+  });
+  const vu = await p.evaluate(() =>
+    Array.from(document.querySelectorAll("ul.topics li.row")).map((li) => ({
+      titre: li.querySelector("a.topictitle")?.textContent?.trim(),
+      tags: Array.from(li.querySelectorAll(".wm-sujet")).map((t) => [t.textContent, t.className, t.tagName]),
+      liste: li.querySelector(".wm-sujet__tw")?.textContent ?? null,
+      cachee: li.querySelector(".wm-sujet__tw")?.hidden ?? null,
+    }))
+  );
+  dire(
+    "[TW : deuil, violences] DEVIENT UNE PASTILLE « TW », et le titre perd ses crochets",
+    vu[0].titre === "Ce que la crue a laissé" && vu[0].tags.length === 1 &&
+      vu[0].tags[0][0] === "TW" && vu[0].tags[0][1].includes("wm-sujet--tw") && vu[0].tags[0][2] === "BUTTON",
+    JSON.stringify(vu[0]),
+  );
+  dire("LA LISTE DU TW EST LÀ, MAIS FERMÉE", vu[0].liste === "TW : deuil, violences" && vu[0].cachee === true,
+    JSON.stringify(vu[0]));
+  dire("[TW] SEUL est une pastille calme, sans bouton", vu[1].tags[0]?.[0] === "TW" && vu[1].tags[0]?.[2] === "SPAN" &&
+    vu[1].titre === "La cave du manoir", JSON.stringify(vu[1]));
+  dire("FLASHBACK ET TC ont leur ton",
+    JSON.stringify(vu[2].tags.map((t) => t[1])) === JSON.stringify(["wm-sujet wm-sujet--flashback", "wm-sujet wm-sujet--tc"]),
+    JSON.stringify(vu[2].tags));
+  dire("MJ ET EVENT ont leur ton",
+    JSON.stringify(vu[3].tags.map((t) => [t[0], t[1]])) ===
+      JSON.stringify([["MJ", "wm-sujet wm-sujet--mj"], ["EVENT", "wm-sujet wm-sujet--event"]]),
+    JSON.stringify(vu[3].tags));
+  dire("LE [Clôturé] DE LA RELÈVE SE LIT « TERMINÉ »",
+    vu[4].tags[0]?.[0] === "TERMINÉ" && vu[4].tags[0]?.[1] === "wm-sujet wm-sujet--termine", JSON.stringify(vu[4]));
+
+  //  LE CLIC DÉROULE, LE SECOND REFERME, ET ÇA N'OUVRE PAS LE SUJET.
+  const avant = p.url();
+  await p.locator("ul.topics li.row").first().getByRole("button", { name: /TW/ }).click();
+  const ouvert = await p.evaluate(() => {
+    const b = document.querySelector("button.wm-sujet--tw");
+    const l = document.getElementById(b.getAttribute("aria-controls"));
+    return { exp: b.getAttribute("aria-expanded"), cachee: l.hidden, visible: l.getBoundingClientRect().height > 0 };
+  });
+  dire("UN CLIC SUR « TW » DÉROULE LA LISTE, et le bouton le dit",
+    ouvert.exp === "true" && !ouvert.cachee && ouvert.visible && p.url() === avant, JSON.stringify(ouvert));
+  await p.locator("button.wm-sujet--tw").click();
+  dire("un second clic la referme",
+    await p.evaluate(() => document.querySelector("button.wm-sujet--tw").getAttribute("aria-expanded")) === "false");
+
+  for (const ton of ["--tw", "--flashback", "--mj", "--event", "--tc"]) {
+    const r = await p.evaluate(CONTRASTE(`.wm-sujet${ton}`));
+    dire(`la pastille « .wm-sujet${ton} » se lit (≥ 4,5)`, r !== null && r >= 4.5, `${r}`);
+  }
+  await p.evaluate(() => {
+    document.documentElement.classList.add("wm-sombre");
+    document.body.classList.add("wm-sombre");
+  });
+  for (const ton of ["--tw", "--flashback", "--mj", "--event", "--tc"]) {
+    const r = await p.evaluate(CONTRASTE(`.wm-sujet${ton}`));
+    dire(`en sombre, « .wm-sujet${ton} » se lit (≥ 4,5)`, r !== null && r >= 4.5, `${r}`);
+  }
+  await p.close();
 }
 
 const p10 = await monter({

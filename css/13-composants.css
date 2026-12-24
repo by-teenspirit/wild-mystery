@@ -411,6 +411,71 @@
   color: var(--wm-texte-doux, #6e5749);
 }
 
+/*  ── CINQ DE PLUS, LE 24 DÉCEMBRE ───────────────────────────────────
+
+    « on s'occupe des tags sur les sujets (tw, terminé) » : Callista a
+    choisi TW, FLASHBACK, MJ, EVENT et TC (topic commun). Chacun prend
+    une paire de jetons qui existe déjà, fond et texte, clair et sombre
+    — on n'invente pas de couleur pour une étiquette.
+
+    LE TW EST CALME, ni rouge ni alarmant : il sert tous les jours, et
+    l'annexe le demande. Le violet doux du spectre. */
+#modernbb .wm-sujet--tw {
+  background: var(--wm-type-spectre-fond, #e4dff0);
+  color: var(--wm-type-spectre-texte, #6f5999);
+}
+
+/*  LE FLASHBACK EST SÉPIA : le passé. */
+#modernbb .wm-sujet--flashback {
+  background: var(--wm-type-sol-fond, #efe7df);
+  color: var(--wm-type-sol-texte, #7e6331);
+}
+
+/*  LE MAÎTRE DU JEU PREND L'AMBRE de ses messages. */
+#modernbb .wm-sujet--mj {
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
+}
+
+#modernbb .wm-sujet--event {
+  background: var(--wm-type-psy-fond, #f3e0ec);
+  color: var(--wm-type-psy-texte, #9c4c69);
+}
+
+/*  LE TOPIC COMMUN EST VERT, comme ce qui est ouvert à tous. */
+#modernbb .wm-sujet--tc {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+/*  ── LE TW QUI DIT CE QU'IL ANNONCE EST UN BOUTON ───────────────────
+
+    Il garde l'allure de la pastille : on retire au bouton ce que le
+    navigateur lui donne, et on lui laisse un contour au clavier. */
+#modernbb button.wm-sujet--bouton {
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: inherit;
+}
+
+#modernbb button.wm-sujet--bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-fort, #1f5470);
+  outline-offset: 2px;
+}
+
+/*  LA LISTE DU TW, sous le titre, une fois dépliée. */
+#modernbb .wm-sujet__tw {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-type-spectre-texte, #6f5999);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
 /* ── 5 · l'étiquette ──────────────────────────────────────────────── */
 
 /*  Sans action. Pour une action, c'est un bouton — et c'est pour ça

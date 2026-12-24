@@ -11318,6 +11318,54 @@ body.wm-focus-visible #modernbb :focus-visible {
   color: var(--wm-texte-doux, #6e5749);
 }
 
+#modernbb .wm-sujet--tw {
+  background: var(--wm-type-spectre-fond, #e4dff0);
+  color: var(--wm-type-spectre-texte, #6f5999);
+}
+
+#modernbb .wm-sujet--flashback {
+  background: var(--wm-type-sol-fond, #efe7df);
+  color: var(--wm-type-sol-texte, #7e6331);
+}
+
+#modernbb .wm-sujet--mj {
+  background: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  color: var(--wm-rarete-peu-commun-texte, #96540e);
+}
+
+#modernbb .wm-sujet--event {
+  background: var(--wm-type-psy-fond, #f3e0ec);
+  color: var(--wm-type-psy-texte, #9c4c69);
+}
+
+#modernbb .wm-sujet--tc {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb button.wm-sujet--bouton {
+  margin: 0;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: inherit;
+}
+
+#modernbb button.wm-sujet--bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-fort, #1f5470);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-sujet__tw {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-type-spectre-texte, #6f5999);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
 #modernbb .wm-etiquette {
   display: inline-flex;
   align-items: center;
