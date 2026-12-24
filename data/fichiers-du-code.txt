@@ -538,6 +538,7 @@ src/contrat/combat-a-deux.supabase.test.ts
 src/contrat/comptoir-fossile.supabase.test.ts
 src/contrat/concurrence.supabase.test.ts
 src/contrat/demandes-de-rp.supabase.test.ts
+src/contrat/duel.supabase.test.ts
 src/contrat/engagements.supabase.test.ts
 src/contrat/fiche-de-liens.supabase.test.ts
 src/contrat/fossile.supabase.test.ts
@@ -910,6 +911,7 @@ supabase/migrations/0152_l_annonce_nomme_le_nouveau_ne.sql
 supabase/migrations/0153_les_boites_montrent_le_marche.sql
 supabase/migrations/0154_le_maitre_du_jeu_repond_aux_demandes.sql
 supabase/migrations/0155_le_refuge_de_rhode.sql
+supabase/migrations/0156_en_face_suit_son_pokemon.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -927,6 +929,7 @@ supabase/tests/garanties-charge.sql
 supabase/tests/garanties-curseur.sql
 supabase/tests/garanties-demandes-de-rp.sql
 supabase/tests/garanties-droits.sql
+supabase/tests/garanties-duel-en-face.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql
