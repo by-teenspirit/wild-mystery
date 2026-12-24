@@ -908,25 +908,21 @@ Deno.test("RENONCER FAIT PERDRE CELUI QUI RENONCE", async () => {
   assertEquals(lui.joues[0].fin, "victoire");
 });
 
-Deno.test("LE PLAFOND D'UN DUEL EST TRENTE, PAS CINQ", async () => {
-  //  Un tour de duel est une seule frappe : cinq tours ne feraient que
-  //  deux coups et demi chacun, moins qu'un échange sauvage.
-  const encore = faux(duel({ tour: 10 }));
-  const erreurs: string[] = [];
-  await new JouerUnTour(encore, TYPES, HEURES).executer(
-    lue(15710),
-    ATTAQUER,
-    JOUEUR,
-    erreurs,
-  );
-  assertEquals(erreurs, [], "au dixième tour, un duel continue");
-  assertEquals(encore.joues.length, 1);
-
-  const fini = faux(duel({ tour: 30 }));
-  const dit: string[] = [];
-  await new JouerUnTour(fini, TYPES, HEURES).executer(lue(15711), ATTAQUER, JOUEUR, dit);
-  assertEquals(fini.joues.length, 0);
-  assert(dit[0].includes("30 tours"));
+Deno.test("UN DUEL N'A PAS DE PLAFOND : il continue au dixième, au trentième, au deux-centième tour", async () => {
+  //  « Pas de match nul » — 24 décembre. Il s'arrêtait au trentième.
+  for (const [n, message] of [[10, 15710], [30, 15711], [200, 15712]]) {
+    const encore = faux(duel({ tour: n }));
+    const erreurs: string[] = [];
+    await new JouerUnTour(encore, TYPES, HEURES).executer(
+      lue(message),
+      ATTAQUER,
+      JOUEUR,
+      erreurs,
+    );
+    assertEquals(erreurs, [], `au tour ${n}, un duel continue`);
+    assertEquals(encore.joues.length, 1);
+    assertEquals(encore.joues[0].fin === "nul", false);
+  }
 });
 
 Deno.test("UNE CAPACITÉ QUI N'EST PAS DES SIENNES EST REFUSÉE, DES DEUX CÔTÉS", async () => {
@@ -976,6 +972,36 @@ Deno.test("CHANGER EN DUEL DÉPENSE LE TOUR, SANS RIPOSTE", async () => {
   assertEquals(combats.joues[0].pokemonAdverse, undefined);
   //  AUCUNE EXPÉRIENCE : personne n'a frappé.
   assertEquals(r.evenements, []);
+});
+
+Deno.test("UN REMPLAÇANT HORS DU DUEL EST REFUSÉ EN MOTS, PAS PAR UN CODE", async () => {
+  //  0158 : autant de Pokémon de chaque côté, les premiers de l'équipe.
+  //  C'est la base qui le sait ; l'application dit au joueur pourquoi.
+  const combats = faux(duel({ equipe: [EN_EQUIPE[0], BISCOTTE] }));
+  combats.reponseDeJouer = { tourId: null, joue: false, raison: "HORS_DU_DUEL" };
+  const erreurs: string[] = [];
+  await new JouerUnTour(combats, TYPES, HEURES).executer(
+    lue(15799),
+    { type: "changer", position: 2 },
+    JOUEUR,
+    erreurs,
+  );
+  assertEquals(erreurs.length, 1);
+  assert(erreurs[0].includes("n'est pas engagé dans ce duel"), erreurs[0]);
+  assert(!erreurs[0].includes("HORS_DU_DUEL"), "le code ne doit pas arriver au joueur");
+});
+
+Deno.test("un autre refus d'un changement en duel garde sa raison", async () => {
+  const combats = faux(duel({ equipe: [EN_EQUIPE[0], BISCOTTE] }));
+  combats.reponseDeJouer = { tourId: null, joue: false, raison: "PAS_TON_TOUR" };
+  const erreurs: string[] = [];
+  await new JouerUnTour(combats, TYPES, HEURES).executer(
+    lue(15798),
+    { type: "changer", position: 2 },
+    JOUEUR,
+    erreurs,
+  );
+  assert(erreurs[0].includes("PAS_TON_TOUR"), erreurs[0]);
 });
 
 Deno.test("CHANGER DEPUIS L'AUTRE CÔTÉ ÉCRIT LES CHAMPS DE L'AUTRE CÔTÉ", async () => {

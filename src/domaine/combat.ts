@@ -216,11 +216,10 @@ export type Tour = {
   readonly pvSauvage: number;
   /** `null` tant que le combat continue.
    *
-   *  `nul` N'EXISTE QUE POUR UN DUEL : trente tours sans que personne
-   *  ne tombe. Un sauvage, lui, s'en va au cinquième — c'est `fuite`.
-   *  Inventer un vainqueur au compte des PV serait une règle que
-   *  personne n'a écrite. */
-  readonly fin: "victoire" | "defaite" | "fuite" | "nul" | null;
+   *  PLUS DE `nul` depuis le 24 décembre : un duel n'a plus de plafond
+   *  (voir `numeroDeDuel`). Un sauvage, lui, s'en va au cinquième tour —
+   *  c'est `fuite`. */
+  readonly fin: "victoire" | "defaite" | "fuite" | null;
 };
 
 /** Le nombre de tours au-delà duquel le sauvage s'en va.
@@ -231,18 +230,21 @@ export type Tour = {
  *  temps d'user le sauvage jusqu'à un PV. */
 export const TOURS_MAX = 5;
 
-/** Et celui d'un duel entre joueurs.
+/** UN DUEL N'A PAS DE PLAFOND (24 décembre).
  *
- *  TRENTE, LÀ OÙ LE SAUVAGE EN A CINQ, et pour deux raisons qui
- *  s'ajoutent. Un sauvage s'en va au bout de cinq tours ; un dresseur
- *  reste. Et surtout UN TOUR DE DUEL EST UNE SEULE FRAPPE : cinq tours
- *  ne feraient que deux coups et demi chacun, moins qu'un seul échange
- *  de combat sauvage.
+ *  Il en avait un, trente tours, et un nul au bout. « Pas de match nul »
+ *  — Callista, le jour où le duel est passé à toute l'équipe : à six
+ *  contre six, trente frappes ne mettent pas une équipe à terre. Le
+ *  duel dure jusqu'à ce qu'un côté n'ait plus personne debout, ou que
+ *  quelqu'un déclare forfait.
  *
- *  C'est un plafond contre le fil qui ne finit jamais, pas une règle
- *  de jeu — d'où sa largeur. Quinze coups par joueur sans que personne
- *  ne tombe, c'est que les deux Pokémon ne peuvent pas se blesser. */
-export const TOURS_MAX_DUEL = 30;
+ *  Le numéro d'un tour de duel est donc seulement un entier à partir de
+ *  un. */
+function numeroDeDuel(numero: number): void {
+  if (!Number.isInteger(numero) || numero < 1) {
+    throw new CombatInvalide(`tour ${numero} : un numéro de tour part de 1`);
+  }
+}
 
 /** Résout un échange complet : le joueur frappe, puis le sauvage
  *  riposte s'il tient encore debout.
@@ -448,9 +450,7 @@ export function resoudreUneFrappe(
   graine: string,
   qui: "joueur" | "adverse",
 ): Tour {
-  if (!Number.isInteger(numero) || numero < 1 || numero > TOURS_MAX_DUEL) {
-    throw new CombatInvalide(`tour ${numero} hors de 1..${TOURS_MAX_DUEL}`);
-  }
+  numeroDeDuel(numero);
   if (attaquant.pv <= 0) throw new CombatInvalide("l'attaquant est déjà à terre");
   if (defenseur.pv <= 0) throw new CombatInvalide("le défenseur est déjà à terre");
 
@@ -484,14 +484,12 @@ export function resoudreUneFrappe(
   //  dire deux choses selon le tour, et les deux joueurs liraient le
   //  résultat à l'envers une fois sur deux.
   //
-  //  ET LE PLAFOND NE DONNE PAS DE VAINQUEUR : `nul`. Un sauvage s'en
-  //  va au bout de cinq tours — c'est sa fuite. Deux dresseurs qui
-  //  n'arrivent pas à se blesser en trente tours n'ont rien gagné, et
-  //  inventer un vainqueur au compte des PV serait une règle que
-  //  personne n'a écrite.
-  let fin: Tour["fin"] = null;
-  if (pvDefenseur === 0) fin = qui === "joueur" ? "victoire" : "defaite";
-  else if (numero === TOURS_MAX_DUEL) fin = "nul";
+  //  ET UN K.O. N'EST PAS FORCÉMENT LA FIN DU DUEL : le domaine ne voit
+  //  que les deux Pokémon qui se battent. S'il reste un engagé debout du
+  //  côté tombé, la base le fait entrer et rouvre le duel (0158).
+  const fin: Tour["fin"] = pvDefenseur === 0
+    ? (qui === "joueur" ? "victoire" : "defaite")
+    : null;
 
   return { numero, frappes: [frappe], pvJoueur, pvSauvage, fin };
 }
@@ -531,21 +529,16 @@ export function degatsPortes(tour: Tour): number {
  *  l'identique, et le contrat de la 0048 tient sans qu'on y touche.
  *
  *  C'EST DONC UNE FONCTION, ET PAS UN OBJET ÉCRIT À LA MAIN DANS
- *  L'APPLICATION : la borne des trente tours vit ici avec les deux
- *  autres résolutions, et trois endroits qui la tiennent sont trois
- *  endroits qui peuvent diverger. */
+ *  L'APPLICATION : la règle du numéro vit ici avec les deux autres
+ *  résolutions, et trois endroits qui la tiennent sont trois endroits
+ *  qui peuvent diverger. */
 export function tourSansFrappe(
   numero: number,
   pvJoueur: number,
   pvSauvage: number,
 ): Tour {
-  if (!Number.isInteger(numero) || numero < 1 || numero > TOURS_MAX_DUEL) {
-    throw new CombatInvalide(`tour ${numero} hors de 1..${TOURS_MAX_DUEL}`);
-  }
-  //  `fin: null` TOUJOURS. Un tour sans frappe ne met personne à terre,
-  //  et il ne peut pas non plus conclure un nul : le nul se déclare au
-  //  trentième tour, et c'est `resoudreUneFrappe` qui le voit. Un tour
-  //  sans frappe au trentième laisse donc le combat ouvert — ce qui est
-  //  juste : soigner son Pokémon n'est pas une façon de gagner.
+  numeroDeDuel(numero);
+  //  `fin: null` TOUJOURS. Un tour sans frappe ne met personne à terre :
+  //  soigner son Pokémon ou en changer n'est pas une façon de gagner.
   return { numero, frappes: [], pvJoueur, pvSauvage, fin: null };
 }

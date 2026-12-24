@@ -221,6 +221,22 @@ function phrasesDeLaFrappe(
   return lignes;
 }
 
+/** ── LE K.O. QUI N'EST PAS LA FIN (0158) ──────────────────────────
+ *
+ *  Dans un duel à plusieurs Pokémon, celui qui tombe est remplacé tout
+ *  de suite par le suivant de son équipe, et c'est à son dresseur de
+ *  frapper. La phrase dit les trois : qui est tombé, qui entre, à qui
+ *  la main. Sans elle, le message finirait sur une frappe à zéro PV et
+ *  personne ne saurait que le duel continue. */
+export function phraseDeLEntree(t: TourEnAttente): string | null {
+  const e = t.recit.entree;
+  if (!estUnDuel(t) || e === undefined || e === null) return null;
+  const tombe = e.cote === "joueur" ? nomDeCeCote(t, true) : nomDEnFace(t);
+  const dresseur = (e.cote === "joueur" ? t.defieur : t.adverse) ?? "Son dresseur";
+  return `${tombe} est K.O. ${dresseur} envoie ${nomDuCombattant(e.nom, e.surnom)} ` +
+    `au combat. À ${dresseur} de frapper.`;
+}
+
 /** La fin, dite du point de vue du joueur. */
 export function phraseDeLaFin(t: TourEnAttente): string | null {
   //  ── LA FIN D'UN DUEL NOMME LE VAINQUEUR ─────────────────────────
@@ -316,6 +332,9 @@ export function phrasesDuTour(t: TourEnAttente): readonly string[] {
 
   for (const f of t.recit.frappes) texte.push(...phrasesDeLaFrappe(f, t));
 
+  const entree = phraseDeLEntree(t);
+  if (entree !== null) texte.push(entree);
+
   const fin = phraseDeLaFin(t);
   if (fin !== null) texte.push(fin);
 
@@ -389,9 +408,31 @@ export function redigerLeTour(t: TourEnAttente, racine: string): string {
     LE DUEL A SES PROPRES PHRASES : « ton pokémon » ne veut rien dire
     dans un message que deux dresseurs lisent, et c'est le défaut
     qu'on a déjà corrigé dans le récit des frappes. */
+/** ── LA TÊTE D'UN TOUR DE DUEL (24 décembre) ──────────────────────
+ *
+ *  ELLE S'ADRESSE À CELUI QUI EST MENTIONNÉ, et depuis la 0158 c'est
+ *  celui qui N'A PAS joué ce tour — celui dont c'est le tour, ou qui
+ *  vient de perdre son dernier Pokémon, ou dont l'adversaire vient de
+ *  renoncer. Avant, le défieur était mentionné à chaque tour, et
+ *  « ton tour a été joué » lui arrivait aussi quand c'était Erin qui
+ *  avait joué.
+ *
+ *  Une frappe qui finit le duel est toujours portée par le gagnant :
+ *  le mentionné est donc le perdant. Un forfait est l'inverse — celui
+ *  qui renonce a joué, le mentionné a gagné. */
+function teteDeDuel(t: TourEnAttente): string {
+  if (t.fin === null) return "à toi de jouer.";
+  if (t.fin === "nul") return "le duel s'arrête sans vainqueur.";
+  if (t.demande === "renoncer") {
+    return "ton adversaire a déclaré forfait : tu remportes le duel !";
+  }
+  return "ton dernier pokémon a été mis KO : le duel est perdu.";
+}
+
 function teteDuTour(t: TourEnAttente): readonly string[] {
   const duelLa = estUnDuel(t);
-  const titre = duelLa ? "duel" : "combat";
+  if (duelLa) return annoncer("duel", teteDeDuel(t));
+  const titre = "combat";
 
   switch (t.fin) {
     case "capture":
@@ -399,12 +440,12 @@ function teteDuTour(t: TourEnAttente): readonly string[] {
     case "victoire":
       return annoncer(
         titre,
-        duelLa ? "tu remportes le duel !" : "le pokémon sauvage a été mis KO.",
+        "le pokémon sauvage a été mis KO.",
       );
     case "defaite":
       return annoncer(
         titre,
-        duelLa ? "ton pokémon a été mis KO : le duel est perdu." : "ton pokémon a été mis KO.",
+        "ton pokémon a été mis KO.",
       );
     case "fuite":
       return annoncer(
@@ -413,8 +454,6 @@ function teteDuTour(t: TourEnAttente): readonly string[] {
           ? "tu as pris la fuite : le combat est terminé."
           : "le pokémon sauvage s'est enfui.",
       );
-    case "nul":
-      return annoncer(titre, "le duel s'arrête sans vainqueur.");
   }
 
   switch (t.demande) {

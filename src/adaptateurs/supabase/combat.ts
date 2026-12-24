@@ -439,9 +439,10 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
     throw new AppelEchoue("tours_a_poster", `récit illisible : ${JSON.stringify(brut)}`);
   }
   const frappes = (brut as Record<string, unknown>).frappes;
+  const entree = lireLEntree((brut as Record<string, unknown>).entree);
   //  UN RÉCIT SANS FRAPPE EST NORMAL : une fuite, une ball qui prend.
   //  C'est l'absence du TABLEAU qui serait une faute.
-  if (frappes === undefined || frappes === null) return { frappes: [] };
+  if (frappes === undefined || frappes === null) return { frappes: [], entree };
   if (!Array.isArray(frappes)) {
     throw new AppelEchoue("tours_a_poster", "recit.frappes : tableau attendu");
   }
@@ -452,7 +453,10 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
       const cap = o.capacite;
       const deg = o.degats;
       return {
-        qui: o.qui === "sauvage" ? "sauvage" as const : "joueur" as const,
+        //  TROIS CÔTÉS, PAS DEUX. `adverse` est la frappe de l'autre
+        //  dresseur dans un duel (0061) : lue « joueur », elle était
+        //  racontée comme un coup du défieur sur son propre adversaire.
+        qui: o.qui === "sauvage" || o.qui === "adverse" ? o.qui : "joueur" as const,
         capacite: {
           nom: cap === null || typeof cap !== "object"
             ? "sa capacité"
@@ -470,6 +474,31 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
         },
       };
     }),
+    entree,
+  };
+}
+
+/** Le suivant qui entre après un K.O. (0158), ou null.
+ *
+ *  ABSENT N'EST PAS UNE FAUTE : c'est le cas de presque tous les tours.
+ *  Présent mais abîmé, si — un message qui annoncerait « undefined
+ *  entre au combat » serait posté, lu, et marqué comme fait. */
+function lireLEntree(brut: unknown): TourEnAttente["recit"]["entree"] {
+  if (brut === undefined || brut === null) return null;
+  if (typeof brut !== "object") {
+    throw new AppelEchoue("tours_a_poster", `recit.entree illisible : ${JSON.stringify(brut)}`);
+  }
+  const e = brut as Record<string, unknown>;
+  const cote = e.cote;
+  if (cote !== "joueur" && cote !== "adverse") {
+    throw new AppelEchoue("tours_a_poster", `recit.entree.cote : ${JSON.stringify(cote)}`);
+  }
+  return {
+    cote,
+    nom: texte(e, "nom", "recit.entree"),
+    surnom: typeof e.surnom === "string" && e.surnom !== "" ? e.surnom : null,
+    pv: nombre(e, "pv", "recit.entree"),
+    pvMax: nombre(e, "pvMax", "recit.entree"),
   };
 }
 
@@ -503,9 +532,20 @@ export function lireUnTour(brut: unknown): TourEnAttente {
     fin: typeof o.fin === "string" ? o.fin : null,
     essais: typeof o.essais === "number" ? o.essais : 0,
     mentionne: texte(o, "mentionne", "tour"),
+    //  ── CE QUI FAIT D'UN TOUR UN TOUR DE DUEL ──────────────────────
+    //
+    //  TROUVÉ LE 24 DÉCEMBRE, en jouant un duel de bout en bout : la
+    //  base envoie le genre et les deux pseudos depuis la 0061, et
+    //  ce parseur les laissait tomber. Chaque message de duel s'écrivait
+    //  donc comme un combat sauvage — « ton Pokémon », « le sauvage » —,
+    //  dans un sujet lu par deux dresseurs.
+    genre: typeof o.genre === "string" ? o.genre : null,
+    defieur: typeof o.defieur === "string" ? o.defieur : null,
+    adverse: typeof o.adverse === "string" ? o.adverse : null,
     sauvage: {
       especeId: nombre(sv, "especeId", "sauvage"),
       nom: texte(sv, "nom", "sauvage"),
+      surnom: lireUnSurnom(sv.surnom),
       pv: nombre(sv, "pv", "sauvage"),
       pvMax: nombre(sv, "pvMax", "sauvage"),
     },

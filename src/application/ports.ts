@@ -886,6 +886,17 @@ export type TourEnAttente = {
         readonly de: number;
       } | null;
     }[];
+    /** LE SUIVANT QUI ENTRE APRÈS UN K.O. (0158), dans un duel à
+     *  plusieurs Pokémon. `cote` dit de quel côté est tombé celui qu'il
+     *  remplace : `joueur` pour le défieur, `adverse` pour l'autre.
+     *  Absent quand personne n'entre — et alors une fin est une fin. */
+    readonly entree?: {
+      readonly cote: "joueur" | "adverse";
+      readonly nom: string;
+      readonly surnom: string | null;
+      readonly pv: number;
+      readonly pvMax: number;
+    } | null;
   };
   readonly fin: string | null;
   readonly essais: number;

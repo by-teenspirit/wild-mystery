@@ -13,6 +13,9 @@ insert into joueur (id, forum_user_id, pseudo, palier, pokedollars) values
   ('a1560000-0000-0000-0000-000000000002', 915602, 'Erin', 1, 0);
 insert into pokemon (id, joueur_id, espece_id, niveau, emplacement, position, boite_no, origine, sexe, chromatique) values
   ('a1560000-0000-0000-0000-0000000000a1', 'a1560000-0000-0000-0000-000000000001', 4, 12, 'equipe', 1, 1, 'starter', 'm', false),
+  --  UN SECOND POKÉMON POUR JAKE (0158) : un duel se joue à autant de
+  --  chaque côté, et avec un seul, Roucool ne serait pas engagé.
+  ('a1560000-0000-0000-0000-0000000000a2', 'a1560000-0000-0000-0000-000000000001', 25, 9, 'equipe', 2, 1, 'capture', 'f', false),
   ('a1560000-0000-0000-0000-0000000000b1', 'a1560000-0000-0000-0000-000000000002', 7, 11, 'equipe', 1, 1, 'starter', 'f', false),
   ('a1560000-0000-0000-0000-0000000000b2', 'a1560000-0000-0000-0000-000000000002', 16, 8, 'equipe', 2, 1, 'capture', 'm', true);
 select poser_les_capacites(id) from pokemon where joueur_id::text like 'a1560000%';

@@ -13,7 +13,12 @@
 
 import { assertEquals, assertThrows } from "@std/assert";
 import { AppelEchoue } from "./appel.ts";
-import { CartesDeRencontreSupabase, DefisSupabase, lireUneCarte } from "./combat.ts";
+import {
+  CartesDeRencontreSupabase,
+  DefisSupabase,
+  lireUneCarte,
+  ToursSupabase,
+} from "./combat.ts";
 
 const CARTE = {
   combatId: "26f32b16-29cf-4d53-b0d9-b1a7596e1853",
@@ -246,4 +251,132 @@ Deno.test("RETIRER REND VRAI SEULEMENT SI LA BASE A FERMÉ", async () => {
   assertEquals(oui.vus[0].a, { defiId: "d1", etat: "retire" });
   const non = appelQuiRend(false);
   assertEquals(await new DefisSupabase(non.appeler).retirer("d1"), false);
+});
+
+// ── LE SUIVANT QUI ENTRE APRÈS UN K.O. (0158) ───────────────────────
+
+const TOUR_DE_DUEL = {
+  tourId: "t1",
+  combatId: "c1",
+  sujetId: 915900,
+  messageId: 13,
+  numero: 4,
+  demande: "attaquer",
+  detail: { capacite: 33, nom: "Charge" },
+  recit: {
+    frappes: [
+      {
+        qui: "adverse",
+        capacite: { nom: "Charge" },
+        touche: true,
+        degats: { points: 15, efficacite: 1, de: 70 },
+      },
+    ],
+  },
+  fin: null,
+  essais: 0,
+  mentionne: "Jake",
+  genre: "duel",
+  defieur: "Jake",
+  adverse: "Erin",
+  sauvage: { especeId: 7, nom: "Carapuce", surnom: null, pv: 16, pvMax: 24 },
+  combattant: { especeId: 4, nom: "Salamèche", surnom: null, pv: 0, pvMax: 31 },
+};
+
+function fileQuiRend(tour: unknown): ToursSupabase {
+  return new ToursSupabase(() => Promise.resolve([tour]));
+}
+
+Deno.test("un tour de duel sans entrée se lit avec `entree` à null", async () => {
+  const [t] = await fileQuiRend(TOUR_DE_DUEL).aPoster(10);
+  assertEquals(t.recit.entree, null);
+});
+
+Deno.test("UNE ENTRÉE SE LIT ENTIÈRE, SURNOM VIDE COMPRIS", async () => {
+  const [t] = await fileQuiRend({
+    ...TOUR_DE_DUEL,
+    recit: {
+      ...TOUR_DE_DUEL.recit,
+      entree: {
+        cote: "joueur",
+        pokemonId: "p2",
+        nom: "Pikachu",
+        surnom: "",
+        pv: 22,
+        pvMax: 22,
+      },
+    },
+  }).aPoster(10);
+  assertEquals(t.recit.entree, {
+    cote: "joueur",
+    nom: "Pikachu",
+    surnom: null,
+    pv: 22,
+    pvMax: 22,
+  });
+});
+
+Deno.test("une entrée sur un tour sans frappe se lit aussi", async () => {
+  const [t] = await fileQuiRend({
+    ...TOUR_DE_DUEL,
+    recit: { entree: { cote: "adverse", nom: "Roucool", surnom: "Plume", pv: 24, pvMax: 24 } },
+  }).aPoster(10);
+  assertEquals(t.recit.frappes, []);
+  assertEquals(t.recit.entree?.surnom, "Plume");
+});
+
+Deno.test("UNE ENTRÉE ABÎMÉE LÈVE : pas de message « undefined entre au combat »", async () => {
+  for (
+    const entree of [
+      "Roucool",
+      { cote: "ailleurs", nom: "Roucool", pv: 1, pvMax: 1 },
+      { cote: "adverse", pv: 1, pvMax: 1 },
+      { cote: "adverse", nom: "Roucool", pvMax: 1 },
+    ]
+  ) {
+    let leve = false;
+    try {
+      await fileQuiRend({ ...TOUR_DE_DUEL, recit: { ...TOUR_DE_DUEL.recit, entree } }).aPoster(
+        10,
+      );
+    } catch (e) {
+      leve = e instanceof AppelEchoue;
+    }
+    assertEquals(leve, true, JSON.stringify(entree));
+  }
+});
+
+Deno.test("UN TOUR DE DUEL GARDE SON GENRE, SES DEUX PSEUDOS ET LE SURNOM D'EN FACE", async () => {
+  //  Ils arrivaient de la base depuis la 0061 et tombaient ici : chaque
+  //  message de duel s'écrivait comme un combat sauvage.
+  const [t] = await fileQuiRend({
+    ...TOUR_DE_DUEL,
+    sauvage: { ...TOUR_DE_DUEL.sauvage, surnom: "Bulle" },
+  }).aPoster(10);
+  assertEquals([t.genre, t.defieur, t.adverse, t.sauvage.surnom], [
+    "duel",
+    "Jake",
+    "Erin",
+    "Bulle",
+  ]);
+});
+
+Deno.test("LA FRAPPE DE L'AUTRE DRESSEUR RESTE LA SIENNE", async () => {
+  //  `adverse` était lue `joueur` : le coup d'Erin racontée comme un coup
+  //  de Jake contre son propre adversaire.
+  const [t] = await fileQuiRend(TOUR_DE_DUEL).aPoster(10);
+  assertEquals(t.recit.frappes[0].qui, "adverse");
+});
+
+Deno.test("un tour sauvage n'a ni genre de duel ni pseudos, et un surnom absent vaut null", async () => {
+  const sauvage = { ...TOUR_DE_DUEL } as Record<string, unknown>;
+  delete sauvage.genre;
+  delete sauvage.defieur;
+  delete sauvage.adverse;
+  const [t] = await fileQuiRend({
+    ...sauvage,
+    sauvage: { especeId: 7, nom: "Carapuce", pv: 1, pvMax: 2 },
+  })
+    .aPoster(10);
+  assertEquals([t.genre, t.defieur, t.adverse, t.sauvage.surnom], [null, null, null, null]);
 });

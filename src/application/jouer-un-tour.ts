@@ -49,7 +49,6 @@ import {
   resoudreUnTour,
   type Tour,
   TOURS_MAX,
-  TOURS_MAX_DUEL,
   tourSansFrappe,
 } from "../domaine/combat.ts";
 import { type Jet, lancerUneBall } from "../domaine/capture.ts";
@@ -225,16 +224,15 @@ export class JouerUnTour {
       return rien;
     }
 
-    //  LE PLAFOND N'EST PAS LE MÊME DES DEUX CÔTÉS : cinq pour un
-    //  sauvage qui s'en va, trente pour un duel dont chaque tour n'est
-    //  qu'une frappe.
-    const plafond = duel ? TOURS_MAX_DUEL : TOURS_MAX;
-    if (etat.tour >= plafond) {
+    //  LE PLAFOND N'EXISTE QUE POUR UN SAUVAGE : cinq tours, puis il s'en
+    //  va. Un duel n'en a plus (24 décembre, « pas de match nul ») : il
+    //  dure jusqu'à ce qu'un côté n'ait plus personne debout.
+    if (!duel && etat.tour >= TOURS_MAX) {
       //  Le dernier tour a déjà été joué, et `jouer_un_tour` refuserait
       //  de toute façon. On le dit plutôt que de laisser la base
       //  répondre par un code.
       erreurs.push(
-        `message ${lue.messageId} : le combat a déjà joué ses ${plafond} tours`,
+        `message ${lue.messageId} : le combat a déjà joué ses ${TOURS_MAX} tours`,
       );
       return rien;
     }
@@ -933,7 +931,18 @@ export class JouerUnTour {
       joueurId,
     });
     if (!joue.joue) {
-      if (joue.raison !== "DEJA_JOUE") {
+      //  ── HORS DU DUEL (0158) ───────────────────────────────────
+      //
+      //  Autant de Pokémon de chaque côté, les premiers de l'équipe :
+      //  celui-ci n'en fait pas partie. Dit en mots, parce que c'est le
+      //  joueur qui lira la raison, pas un développeur.
+      if (joue.raison === "HORS_DU_DUEL") {
+        erreurs.push(
+          `message ${lue.messageId} : ${vise.nom} n'est pas engagé dans ce duel — ` +
+            `chaque dresseur se bat avec autant de Pokémon que l'autre, les premiers ` +
+            `de son équipe`,
+        );
+      } else if (joue.raison !== "DEJA_JOUE") {
         erreurs.push(
           `message ${lue.messageId} : tour refusé (${joue.raison ?? "sans raison"})`,
         );

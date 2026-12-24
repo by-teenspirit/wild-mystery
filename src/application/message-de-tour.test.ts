@@ -26,6 +26,7 @@ import {
   efficaciteEnMots,
   phraseDeLaChance,
   phraseDeLaFin,
+  phraseDeLEntree,
   phrasesDuTour,
   redigerLeTour,
 } from "./message-de-tour.ts";
@@ -303,6 +304,69 @@ function frappeDeDuel(p: Partial<TourEnAttente> = {}): TourEnAttente {
   });
 }
 
+// ── LE K.O. QUI N'EST PAS LA FIN (0158) ────────────────────────────
+
+const FRAPPE_DE_JAKE = {
+  qui: "joueur" as const,
+  capacite: { nom: "Flammèche" },
+  touche: true,
+  degats: { points: 21, efficacite: 1, de: 90 },
+};
+
+Deno.test("UN K.O. SUIVI D'UNE ENTRÉE : qui tombe, qui entre, et à qui la main", () => {
+  const texte = phrasesDuTour(frappeDeDuel({
+    recit: {
+      frappes: [FRAPPE_DE_JAKE],
+      entree: { cote: "adverse", nom: "Roucool", surnom: null, pv: 24, pvMax: 24 },
+    },
+    fin: null,
+  })).join(" ");
+  assertStringIncludes(texte, "Bulle (Carapuce) est K.O.");
+  assertStringIncludes(
+    texte,
+    "Erin Kavanagh envoie Roucool au combat. À Erin Kavanagh de frapper.",
+  );
+  assert(!texte.includes("remporte"), `le duel continue : ${texte}`);
+});
+
+Deno.test("L'ENTRÉE DU CÔTÉ DU DÉFIEUR NOMME SON POKÉMON ET LUI, SURNOM COMPRIS", () => {
+  const texte = phrasesDuTour(frappeDeDuel({
+    recit: {
+      frappes: [{ ...FRAPPE_DE_JAKE, qui: "adverse" }],
+      entree: { cote: "joueur", nom: "Pikachu", surnom: "Pika", pv: 22, pvMax: 22 },
+    },
+    fin: null,
+  })).join(" ");
+  assertStringIncludes(
+    texte,
+    "Jake Dalziel envoie Pika (Pikachu) au combat. À Jake Dalziel de frapper.",
+  );
+});
+
+Deno.test("sans entrée, rien de plus ; et hors d'un duel, une entrée ne se dit pas", () => {
+  assertEquals(phraseDeLEntree(frappeDeDuel()), null);
+  assertEquals(
+    phraseDeLEntree(attaque({
+      recit: {
+        frappes: [FRAPPE_DE_JAKE],
+        entree: { cote: "adverse", nom: "Roucool", surnom: null, pv: 24, pvMax: 24 },
+      },
+    })),
+    null,
+  );
+});
+
+Deno.test("un dresseur sans pseudo connu est « Son dresseur »", () => {
+  const t = frappeDeDuel({
+    adverse: null,
+    recit: {
+      frappes: [FRAPPE_DE_JAKE],
+      entree: { cote: "adverse", nom: "Roucool", surnom: null, pv: 24, pvMax: 24 },
+    },
+  });
+  assertStringIncludes(phraseDeLEntree(t) ?? "", "Son dresseur envoie Roucool");
+});
+
 Deno.test("UN TOUR DE DUEL NE DIT JAMAIS « TU »", () => {
   //  Il est lu par les DEUX dresseurs. « Tu attaques » y serait vrai
   //  pour l'un et faux pour l'autre, dans le même message, et celui
@@ -442,4 +506,40 @@ Deno.test("UN TOUR SANS FRAPPE QUI FINIT LE COMBAT N'APPELLE PERSONNE", () => {
     fin: "victoire",
   })).join(" ");
   assert(!/de frapper/.test(texte), texte);
+});
+
+// ── LA TÊTE D'UN TOUR DE DUEL, POUR CELUI QUI EST MENTIONNÉ (0158) ─
+
+Deno.test("un tour de duel qui continue dit « à toi de jouer » à celui qu'il mentionne", () => {
+  const corps = redigerLeTour(frappeDeDuel({ fin: null }), "/");
+  assertStringIncludes(corps, "Duel entre deux dresseurs");
+  assertStringIncludes(corps, "à toi de jouer.");
+  assert(!corps.includes("pokémon sauvage"), corps);
+});
+
+Deno.test("LA FRAPPE QUI FINIT LE DUEL S'ADRESSE AU PERDANT, des deux côtés", () => {
+  for (const fin of ["victoire", "defaite"]) {
+    const corps = redigerLeTour(frappeDeDuel({ fin }), "/");
+    assertStringIncludes(corps, "ton dernier pokémon a été mis KO : le duel est perdu.");
+  }
+});
+
+Deno.test("UN FORFAIT S'ADRESSE AU GAGNANT", () => {
+  const corps = redigerLeTour(
+    frappeDeDuel({
+      demande: "renoncer",
+      fin: "victoire",
+      recit: { frappes: [] },
+      detail: null,
+    }),
+    "/",
+  );
+  assertStringIncludes(corps, "ton adversaire a déclaré forfait : tu remportes le duel !");
+});
+
+Deno.test("un ancien duel clos sur un nul garde sa phrase", () => {
+  assertStringIncludes(
+    redigerLeTour(frappeDeDuel({ fin: "nul" }), "/"),
+    "le duel s'arrête sans vainqueur.",
+  );
 });

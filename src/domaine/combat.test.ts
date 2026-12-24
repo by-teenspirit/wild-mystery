@@ -40,7 +40,6 @@ import {
   statAuNiveau,
   type TableDesTypes,
   TOURS_MAX,
-  TOURS_MAX_DUEL,
   tourSansFrappe,
 } from "./combat.ts";
 
@@ -486,44 +485,20 @@ Deno.test("LA VICTOIRE SE DIT AUSSI DANS CE REPÈRE, PAS DU POINT DE VUE DU FRAP
   assertEquals(jePerds.fin, "defaite");
 });
 
-Deno.test("TRENTE TOURS SANS VAINQUEUR FONT UN NUL, PAS UNE FUITE", () => {
-  //  Un sauvage s'en va au cinquième tour — c'est SA fuite, et elle a
-  //  un sens : il n'avait aucune raison de rester. Deux dresseurs qui
-  //  n'arrivent pas à se blesser en trente tours n'ont rien gagné, et
-  //  inventer un vainqueur au compte des PV serait une règle que
-  //  personne n'a écrite.
+Deno.test("PAS DE MATCH NUL : un duel continue tant que personne ne tombe", () => {
+  //  « Pas de match nul » — 24 décembre. Il y en avait un au trentième
+  //  tour ; à six contre six, trente frappes ne suffisent pas.
   const mou = combattant({ types: ["normal"], attaque: 1, pv: 500, pvMax: 500 });
   const dur = combattant({ types: ["normal"], defense: 500, pv: 500, pvMax: 500 });
-  const dernier = resoudreUneFrappe(
-    TOURS_MAX_DUEL,
-    mou,
-    dur,
-    CHARGE,
-    TABLE,
-    "15601",
-    "joueur",
-  );
-  assert(dernier.pvSauvage > 0, "personne ne doit être tombé");
-  assertEquals(dernier.fin, "nul");
-  //  Et le tour d'avant ne finit rien.
-  const avant = resoudreUneFrappe(
-    TOURS_MAX_DUEL - 1,
-    mou,
-    dur,
-    CHARGE,
-    TABLE,
-    "15601",
-    "joueur",
-  );
-  assertEquals(avant.fin, null);
+  for (const numero of [29, 30, 31, 180, 500]) {
+    const t = resoudreUneFrappe(numero, mou, dur, CHARGE, TABLE, "15601", "joueur");
+    assert(t.pvSauvage > 0, "personne ne doit être tombé");
+    assertEquals(t.fin, null, `tour ${numero}`);
+  }
 });
 
-Deno.test("LE PLAFOND DU DUEL EST CELUI DU DUEL, ET IL SE REFUSE AU-DELÀ", () => {
-  //  Trente, pas cinq : un tour de duel est une seule frappe, donc
-  //  cinq tours ne feraient que deux coups et demi chacun.
-  assertEquals(TOURS_MAX_DUEL, 30);
-  assert(TOURS_MAX_DUEL > TOURS_MAX, "un duel dure plus qu'une rencontre");
-  for (const hors of [0, -1, TOURS_MAX_DUEL + 1, 1.5]) {
+Deno.test("UN NUMÉRO DE TOUR DE DUEL EST UN ENTIER À PARTIR DE UN", () => {
+  for (const hors of [0, -1, 1.5]) {
     assertThrows(
       () => resoudreUneFrappe(hors, combattant(), combattant(), CHARGE, TABLE, "1", "joueur"),
       CombatInvalide,
@@ -635,22 +610,18 @@ Deno.test("UN TOUR SANS FRAPPE CONSOMME LE TOUR ET RIEN D'AUTRE", () => {
   assertEquals(t, { numero: 3, frappes: [], pvJoueur: 18, pvSauvage: 21, fin: null });
 });
 
-Deno.test("UN TOUR SANS FRAPPE NE CONCLUT JAMAIS, PAS MÊME AU TRENTIÈME", () => {
-  //  ── CE N'EST PAS UN OUBLI ─────────────────────────────────────────
-  //
-  //  `resoudreUneFrappe` déclare `nul` au trentième tour, parce que
-  //  trente coups sans que personne tombe veut dire que le duel
-  //  s'arrête. Un tour SANS frappe au trentième, non : soigner son
-  //  Pokémon n'est pas une façon de conclure un duel, et donner un
-  //  « nul » à qui vient de boire une Potion récompenserait l'attente.
-  assertEquals(tourSansFrappe(TOURS_MAX_DUEL, 18, 21).fin, null);
+Deno.test("UN TOUR SANS FRAPPE NE CONCLUT JAMAIS, À AUCUN TOUR", () => {
+  //  Soigner son Pokémon ou en changer n'est pas une façon de conclure
+  //  un duel — et depuis le 24 décembre, un duel n'a plus de tour
+  //  après lequel il s'arrêterait de lui-même.
+  assertEquals(tourSansFrappe(30, 18, 21).fin, null);
+  assertEquals(tourSansFrappe(200, 18, 21).fin, null);
 });
 
-Deno.test("UN TOUR SANS FRAPPE RESTE DANS LES TRENTE", () => {
-  //  LA BORNE VIT ICI, avec les deux autres résolutions. Trois endroits
+Deno.test("UN TOUR SANS FRAPPE A UN NUMÉRO ENTIER À PARTIR DE UN", () => {
+  //  LA RÈGLE VIT ICI, avec les deux autres résolutions. Trois endroits
   //  qui la tiennent sont trois endroits qui peuvent diverger.
   assertThrows(() => tourSansFrappe(0, 18, 21), CombatInvalide);
-  assertThrows(() => tourSansFrappe(TOURS_MAX_DUEL + 1, 18, 21), CombatInvalide);
   assertThrows(() => tourSansFrappe(1.5, 18, 21), CombatInvalide);
 });
 

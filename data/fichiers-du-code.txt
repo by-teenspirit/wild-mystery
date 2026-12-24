@@ -48,7 +48,6 @@ css/47-le-repertoire-des-pre-liens.css
 css/48-les-engagements.css
 css/49-l-echange-miracle.css
 css/50-les-demandes-de-rp.css
-css/51-la-forme-de-la-fiche.css
 css/51-le-marche-dans-les-boites.css
 css/52-le-refuge.css
 js/annexes.ts
@@ -308,9 +307,7 @@ src/adaptateurs/navigateur/dex-du-sujet.ts
 src/adaptateurs/navigateur/ecrire.ts
 src/adaptateurs/navigateur/editeur.test.ts
 src/adaptateurs/navigateur/editeur.ts
-src/adaptateurs/navigateur/fiche-en-onglets.ts
 src/adaptateurs/navigateur/fiche-publiee.ts
-src/adaptateurs/navigateur/forme-de-la-fiche.ts
 src/adaptateurs/navigateur/histoire.ts
 src/adaptateurs/navigateur/journal.test.ts
 src/adaptateurs/navigateur/journal.ts
@@ -671,12 +668,8 @@ src/navigateur/faune.test.ts
 src/navigateur/faune.ts
 src/navigateur/fiche-de-liens.test.ts
 src/navigateur/fiche-de-liens.ts
-src/navigateur/fiche-en-onglets.test.ts
-src/navigateur/fiche-en-onglets.ts
 src/navigateur/fiche.test.ts
 src/navigateur/fiche.ts
-src/navigateur/forme-de-la-fiche.test.ts
-src/navigateur/forme-de-la-fiche.ts
 src/navigateur/fossiles-du-sac.test.ts
 src/navigateur/fossiles-du-sac.ts
 src/navigateur/fossiles.test.ts
@@ -919,7 +912,7 @@ supabase/migrations/0153_les_boites_montrent_le_marche.sql
 supabase/migrations/0154_le_maitre_du_jeu_repond_aux_demandes.sql
 supabase/migrations/0155_le_refuge_de_rhode.sql
 supabase/migrations/0156_en_face_suit_son_pokemon.sql
-supabase/migrations/0158_la_fiche_de_liens_prend_forme.sql
+supabase/migrations/0158_le_duel_avec_toute_l_equipe.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -938,6 +931,7 @@ supabase/tests/garanties-curseur.sql
 supabase/tests/garanties-demandes-de-rp.sql
 supabase/tests/garanties-droits.sql
 supabase/tests/garanties-duel-en-face.sql
+supabase/tests/garanties-duel-toute-l-equipe.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql

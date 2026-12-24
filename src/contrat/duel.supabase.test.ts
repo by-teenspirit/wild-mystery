@@ -160,7 +160,9 @@ Deno.test({
       //  ── 3 · LES COUPS, CHACUN SON TOUR ───────────────────────────
       let message = 10;
       let refusHorsTour = 0;
-      for (let i = 0; i < 40; i++) {
+      //  DEUX CONTRE DEUX (0158) : le premier K.O. n'est plus la fin, et
+      //  le duel dépasse la borne des cinq tours d'un sauvage.
+      for (let i = 0; i < 200; i++) {
         const etat = await m.combats.pourJouer(SUJET, JAKE);
         if (etat === null) break;
         const qui = etat.aQui as string;
@@ -234,15 +236,58 @@ Deno.test({
         ),
       );
       journal.push(`fin : ${JSON.stringify(fin)}`);
-      assert(["victoire", "defaite", "nul"].includes(fin.etat), JSON.stringify(fin));
+      assert(["victoire", "defaite"].includes(fin.etat), JSON.stringify(fin));
+      //  TOUTE L'ÉQUIPE : au moment de la fin, les DEUX engagés du côté
+      //  perdant sont à terre dans le sujet, pas seulement le dernier.
+      const perdant = fin.etat === "victoire" ? ERIN : JAKE;
+      const aTerre = await psql(
+        url,
+        `select count(*) from pv_du_sujet s join pokemon p on p.id = s.pokemon_id
+          where s.sujet_id = ${SUJET} and p.joueur_id = '${perdant}' and s.pv = 0`,
+      );
+      assertEquals(aTerre, "2", "les deux Pokémon du perdant sont à terre");
+      const entrees = await psql(
+        url,
+        `select count(*) from combat_tour t join combat c on c.id = t.combat_id
+          where c.sujet_id = ${SUJET} and t.recit ? 'entree'`,
+      );
+      assert(Number(entrees) >= 1, "au moins un Pokémon est entré après un K.O.");
 
       //  ── 5 · LES MESSAGES DU MAÎTRE DU JEU ────────────────────────
-      const tours = await m.tours.executer();
-      assertEquals(tours.erreurs, [], JSON.stringify(tours.erreurs));
-      journal.push(`${m.postes.length - 1} tours postés`);
-      for (const p of m.postes.slice(1)) {
-        assert([PSEUDO[JAKE], PSEUDO[ERIN]].includes(p.qui), p.qui);
+      //  LA RELÈVE POSTE DIX TOURS PAR PASSAGE : on passe jusqu'à ce
+      //  que la file soit vide, comme le feraient ses passages successifs.
+      for (let passe = 0; passe < 30; passe++) {
+        const tours = await m.tours.executer();
+        assertEquals(tours.erreurs, [], JSON.stringify(tours.erreurs));
+        if (tours.publies.length === 0) break;
       }
+      journal.push(`${m.postes.length - 1} tours postés`);
+      //  CHAQUE MESSAGE MENTIONNE CELUI DONT C'EST LE TOUR : Erin après
+      //  un coup de Jake, Jake après un coup d'Erin. Ils alternent.
+      const mentions = m.postes.slice(1).map((p) => p.qui);
+      mentions.forEach((qui, i) =>
+        assertEquals(qui, i % 2 === 0 ? PSEUDO[ERIN] : PSEUDO[JAKE], `message ${i + 1}`)
+      );
+      //  ET PLUS UN SEUL MESSAGE ÉCRIT COMME UN COMBAT SAUVAGE.
+      assert(
+        !m.postes.some((p) => /pokémon sauvage|Combat avec un/i.test(p.texte)),
+        "un duel n'a pas de sauvage",
+      );
+      //  LE MAÎTRE DU JEU ANNONCE CHAQUE ENTRÉE, et le dernier message
+      //  nomme le vainqueur.
+      const textes = m.postes.map((p) => p.texte);
+      console.log(
+        "DBG",
+        textes.filter((t) => t.includes("K.O.")).map((t) =>
+          t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 400)
+        ),
+      );
+      assertEquals(
+        textes.filter((t) => t.includes(" au combat. À ")).length,
+        Number(entrees),
+        "une annonce par entrée",
+      );
+      assertStringIncludes(textes.at(-1) ?? "", "remporte le duel");
       console.log(journal.join("\n"));
     } finally {
       await psql(url, MENAGE);
@@ -308,6 +353,79 @@ Deno.test({
         await psql(url, `select etat from combat where sujet_id = ${SUJET}`),
         "victoire",
       );
+    } finally {
+      await psql(url, MENAGE);
+    }
+  },
+});
+
+Deno.test({
+  name: "duel réel · autant de chaque côté : le troisième de Erin n'entre pas",
+  ignore: CIBLE !== "postgres" || PGURL === undefined,
+  async fn(): Promise<void> {
+    const url = PGURL as string;
+    await semer(url);
+    await psql(
+      url,
+      `insert into pokemon (joueur_id, espece_id, niveau, emplacement, position, boite_no, origine)
+         values ('${ERIN}', 1, 7, 'equipe', 3, 1, 'capture');
+       select poser_les_capacites(id) from pokemon where joueur_id = '${ERIN}' and position = 3;`,
+    );
+    try {
+      const m = monter(url);
+      await m.defis.lancer({ sujetId: SUJET, messageId: 1, joueurId: JAKE });
+      await m.defis.accepter({ sujetId: SUJET, messageId: 2, joueurId: ERIN });
+      assertEquals(
+        await psql(url, `select par_camp from combat where sujet_id = ${SUJET}`),
+        "2",
+        "Jake en a deux, Erin trois : deux chacun",
+      );
+      //  JAKE FRAPPE, puis ERIN TENTE SON TROISIÈME : refusé, en mots.
+      const e = (await m.combats.pourJouer(SUJET, JAKE))!;
+      const cap = e.combattant!.capacites[0].id;
+      await m.jouer.executer(
+        {
+          sujetId: SUJET,
+          messageId: 10,
+          auteurId: COMPTE[JAKE],
+          auteurPseudo: "Jake",
+          action: { type: "attaquer", capacite: cap },
+        },
+        { type: "attaquer", capacite: cap },
+        JAKE,
+        [],
+      );
+      const err: string[] = [];
+      await m.jouer.executer(
+        {
+          sujetId: SUJET,
+          messageId: 11,
+          auteurId: COMPTE[ERIN],
+          auteurPseudo: "Erin",
+          action: { type: "changer", position: 3 },
+        },
+        { type: "changer", position: 3 },
+        ERIN,
+        err,
+      );
+      assertEquals(err.length, 1);
+      assertStringIncludes(err[0], "n'est pas engagé dans ce duel");
+      assertEquals(await psql(url, `select tour from combat where sujet_id = ${SUJET}`), "1");
+      //  SON DEUXIÈME, LUI, ENTRE.
+      const ok: string[] = [];
+      await m.jouer.executer(
+        {
+          sujetId: SUJET,
+          messageId: 12,
+          auteurId: COMPTE[ERIN],
+          auteurPseudo: "Erin",
+          action: { type: "changer", position: 2 },
+        },
+        { type: "changer", position: 2 },
+        ERIN,
+        ok,
+      );
+      assertEquals(ok, []);
     } finally {
       await psql(url, MENAGE);
     }
