@@ -243,6 +243,7 @@ import {
   type RouagesDeLaFichePubliee,
 } from "../src/adaptateurs/navigateur/fiche-publiee.ts";
 import { estSaFiche } from "../src/navigateur/fiche-de-liens.ts";
+import { allumerLesFiches } from "../src/adaptateurs/navigateur/fiche-en-onglets.ts";
 import {
   poserLeFormulaireDeDemande,
   poserLeTableauDesDemandes,
@@ -2484,6 +2485,10 @@ desQueLeCorpsEstLa(() => {
   //  le panneau de mentions du forum. Les deux sortent tout de suite
   //  sur une page qui n'a ni message ni éditeur.
   poserLesMentions(document);
+  //  LES FICHES DE LIENS EN ONGLETS (0158). Rien à attendre : la fiche
+  //  est dans le message, servie avec la page. Sans ce module, elle se
+  //  lit à la suite.
+  allumerLesFiches(document, location.hash, true);
   //  LES PASSAGES MASQUÉS, posés depuis les balises `<tw>` des
   //  messages. Rien à attendre : le corps des messages est servi avec
   //  la page, et un avertissement qui arriverait après le texte qu'il

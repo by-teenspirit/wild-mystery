@@ -102,6 +102,7 @@ import { configDepuis, type ConfigSupabase } from "../src/adaptateurs/navigateur
 import { poserEcrire } from "../src/adaptateurs/navigateur/ecrire.ts";
 import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
+import { poserLaForme } from "../src/adaptateurs/navigateur/forme-de-la-fiche.ts";
 import { poserLesBlocs } from "../src/adaptateurs/navigateur/blocs.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
 import { etatVu } from "../src/navigateur/tableau-des-rp.ts";
@@ -1205,6 +1206,14 @@ async function ouvrirLeCarnet(): Promise<void> {
       //  contient reste à `liens.ts` et à `histoire.ts`, qui vivent
       //  dans le même onglet depuis la fusion.
       poserLesBlocs({
+        doc: document,
+        acces: config,
+        jeton: laissez.jeton,
+        joueurId: carnet.dresseur.joueurId,
+        forumUserId: carnet.dresseur.forumUserId,
+      });
+      //  ── L'ALLURE DE LA FICHE, ET SON APERÇU (0158) ──────────────
+      poserLaForme({
         doc: document,
         acces: config,
         jeton: laissez.jeton,

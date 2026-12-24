@@ -44,6 +44,8 @@ export type Lien = {
   long: string;
   image: string;
   ordre: number;
+  /** Le groupe du lien dans la fiche publiée (0158) : « La famille ». */
+  categorie?: string;
 };
 
 export type EtatDeLaFiche = {
@@ -159,7 +161,26 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         "Mettre à jour rouvre ton message avec le nouveau contenu — tu relis, tu valides.";
   };
 
+  const peindreLesCategories = () => {
+    let liste = doc.getElementById("wm-liens-categories");
+    if (liste === null) {
+      liste = doc.createElement("datalist");
+      liste.id = "wm-liens-categories";
+      cartes.after(liste);
+    }
+    liste.textContent = "";
+    const vues = [
+      ...new Set(liens.map((l) => (l.categorie ?? "").trim()).filter((c) => c !== "")),
+    ];
+    for (const c of vues) {
+      const o = doc.createElement("option");
+      o.value = c;
+      liste.append(o);
+    }
+  };
+
   const peindreLesCartes = () => {
+    peindreLesCategories();
     compte.textContent = liens.length === 0
       ? ""
       : `${liens.length} lien${liens.length > 1 ? "s" : ""}`;
@@ -198,6 +219,31 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         court.textContent = l.court;
         tete.append(court);
       }
+
+      //  LA CATÉGORIE (0158) : « La famille », « Les proches ». La liste
+      //  propose celles déjà écrites, pour qu'un « Famille » et un
+      //  « La famille » ne fassent pas deux groupes par mégarde.
+      const categorie = doc.createElement("input");
+      categorie.type = "text";
+      categorie.maxLength = 40;
+      categorie.className = "wm-liens__carte-categorie";
+      categorie.value = l.categorie ?? "";
+      categorie.placeholder = "Catégorie : la famille, les proches…";
+      categorie.setAttribute("list", "wm-liens-categories");
+      categorie.setAttribute("data-wm-liens-categorie", "");
+      categorie.setAttribute("aria-label", `La catégorie du lien avec ${nom.textContent}`);
+      categorie.addEventListener("change", () => {
+        const v = categorie.value.trim().slice(0, 40);
+        l.categorie = v;
+        void rest(r, `lien?cible_forum_id=eq.${l.cible_forum_id}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ categorie: v }),
+        }).then(() => {
+          peindreLesCategories();
+          return relireLEtat();
+        });
+      });
 
       const long = doc.createElement("textarea");
       long.className = "wm-liens__carte-long";
@@ -249,7 +295,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       });
       outils.append(monter, descendre, oter);
 
-      corps.append(tete, long, outils);
+      corps.append(tete, categorie, long, outils);
       li.append(corps);
       cartes.append(li);
     });

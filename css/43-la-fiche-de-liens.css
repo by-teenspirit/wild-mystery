@@ -3,351 +3,889 @@
 
    « Dans mon carnet de bord, quand je veux publier ma fiche de liens,
    faire comme la présentation, un modèle de base. » — 3 décembre 2026.
+   « propose une fiche avec onglets, une fiche sans onglet. Une fiche
+   avec l'identité puis deux onglets liens & rps » — 24 décembre 2026.
 
    ── CE QU'ELLE HABILLE, ET OÙ ─────────────────────────────────────
 
-   Le HTML que `fiche_en_bbcode` fabrique (migrations 0110 et 0111) et
-   que le joueur colle dans un sujet de « Répertoires & liens RP ».
-   Donc : DANS UN MESSAGE, sous `.postbody .content`, qui fait 714 px
-   sur la page d'un sujet.
+   Le HTML que `fiche_rendue` fabrique (migrations 0110, 0111, 0158) :
+   dans un message, sous `.postbody .content`, qui fait 714 px sur la
+   page d'un sujet ; et dans l'aperçu du carnet, sous le même
+   `#modernbb`.
 
    ── LE PIÈGE DE SPÉCIFICITÉ, ENCORE ───────────────────────────────
 
-   `#modernbb .postbody .content p { margin: 0 0 16px }` — un
-   identifiant, deux classes, un type — gagne contre une règle à un
-   identifiant et une classe. Le modèle n'emploie donc AUCUN `<p>` :
-   que des `div` et des `span`, comme la carte dresseur depuis le
-   1er décembre. Rien ici n'a besoin de se battre.
+   `#modernbb .postbody .content p { margin: 0 0 16px }` gagne contre
+   une règle à un identifiant et une classe. Le modèle n'emploie donc
+   AUCUN `<p>` : que des `div`, des `span`, des listes et des liens.
 
-   ── UNE SEULE CHOSE SE RÈGLE DEPUIS LE CARNET ─────────────────────
+   ── SANS JAVASCRIPT, TOUT SE LIT À LA SUITE ───────────────────────
 
-   Le nombre de colonnes des liens, par la classe `--1`, `--2` ou
-   `--3` que la fabrique pose. Tout le reste est fixe : une fiche qui
-   se règle de douze façons finit par ne plus ressembler aux autres,
-   et c'est un répertoire qu'on lit, pas une galerie.
+   La barre d'onglets est dans le message, cachée. `fiche-en-onglets.ts`
+   pose `wm-fdl--vivante` sur la fiche quand il tourne : alors seulement
+   la barre s'affiche et les parties se cachent l'une l'autre. Une
+   fiche lue sans le module est complète.
+
+   ── LES ICÔNES SONT DES MASQUES ───────────────────────────────────
+
+   Un `<svg>` dans un message de forum est une balise de plus à espérer
+   que l'éditeur garde. La fabrique écrit `wm-fdl__ic--<nom>`, et la
+   feuille dessine : un masque `data:` teinté par `currentColor`.
    ════════════════════════════════════════════════════════════════ */
 
+/*  SIX TEINTES, une classe chacune (0158 : une couleur libre voudrait
+    un attribut `style`, à la merci de l'éditeur). Elle teinte le
+    bandeau, les bulles et l'onglet ouvert. */
 #modernbb .wm-fdl {
+  --fdl-teinte: var(--wm-accent-primaire, #275e7a);
+
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-24, 24px);
-  font-size: var(--wm-taille-normal, 13.5px);
-  line-height: var(--wm-interligne-courant, 1.5);
-}
-
-/* ── 1 · la tête : l'avatar et l'identité ─────────────────────────── */
-
-/*  DEUX COLONNES, comme la fiche de présentation : l'image à gauche,
-    ce qu'on sait du personnage à droite. Elles s'empilent sous 520 px,
-    et c'est le seul repli du fichier — un message se lit sur un
-    téléphone plus souvent que sur un écran. */
-#modernbb .wm-fdl__tete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--wm-espace-20, 20px);
-  padding: var(--wm-espace-20, 20px);
+  gap: var(--wm-espace-16, 16px);
+  overflow: hidden;
+  container-type: inline-size;
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
+#modernbb .wm-fdl--brique { --fdl-teinte: #8b4725; }
+#modernbb .wm-fdl--mousse { --fdl-teinte: #316f44; }
+#modernbb .wm-fdl--ecorce { --fdl-teinte: #6e5749; }
+#modernbb .wm-fdl--braise { --fdl-teinte: #a64430; }
+#modernbb .wm-fdl--nuit { --fdl-teinte: #4b4f8a; }
 
-#modernbb .wm-fdl__portrait {
-  width: 150px;
+/* ── 1 · les petites pièces : icônes et bulles ─────────────────────── */
+
+/*  LE `span` EST LA BOÎTE, `::before` LE DESSIN : une boîte peut ainsi
+    avoir un fond et un cadre sans que le masque les efface. */
+#modernbb .wm-fdl__ic {
+  box-sizing: border-box;
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
   flex: none;
-  margin: 0;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -3px;
 }
-
-/*  `aspect-ratio` ET `object-fit` : les avatars arrivent dans toutes
-    les proportions, et une colonne où chaque image a sa hauteur ne se
-    lit pas comme une colonne. */
-#modernbb .wm-fdl__portrait img {
+#modernbb .wm-fdl__ic::before {
   display: block;
   width: 100%;
-  border-radius: var(--wm-rayon-md, 8px);
-  aspect-ratio: 2 / 3;
+  max-width: 20px;
+  height: 100%;
+  max-height: 20px;
+  background-color: currentColor;
+  content: "";
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/*  « pareil pour les petits numéros tout seul, entoure les dans une
+    bulle » — 24 décembre. */
+#modernbb .wm-fdl__bulle {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-left: var(--wm-espace-6, 6px);
+  padding: 0 var(--wm-espace-6, 6px);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 2 · le bandeau ────────────────────────────────────────────────── */
+
+/*  TROIS BANDEAUX, faits de ce que les joueurs ont vraiment : l'avatar
+    200×320, deux gifs 200×100, une icône 100×100. « on a rarement des
+    images qui permettent de faire une grande bannière ». Aucune image
+    n'est agrandie, sauf celle qui sert de fond flou. */
+#modernbb .wm-fdl__bandeau {
+  position: relative;
+  display: flex;
+  min-height: 150px;
+  align-items: center;
+  gap: var(--wm-espace-16, 16px);
+  padding: var(--wm-espace-20, 20px) var(--wm-espace-24, 24px);
+  overflow: hidden;
+  background: var(--fdl-teinte);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  LE FOND FLOU EST L'IMAGE ELLE-MÊME : les couleurs suivent toujours
+    celle du joueur, sans qu'il ait rien à fournir de plus. */
+#modernbb .wm-fdl__flou {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  max-width: none;
+  height: 140%;
+  filter: blur(18px) saturate(1.1);
+  object-fit: cover;
+  opacity: 0.85;
+}
+#modernbb .wm-fdl__bandeau--avatar::after,
+#modernbb .wm-fdl__bandeau--icone::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
+  content: "";
+}
+#modernbb .wm-fdl__portrait,
+#modernbb .wm-fdl__icone,
+#modernbb .wm-fdl__gif,
+#modernbb .wm-fdl__qui {
+  position: relative;
+  z-index: 1;
+}
+#modernbb .wm-fdl__portrait {
+  width: 125px;
+  max-width: 125px;
+  height: 200px;
+  flex: none;
+  border: 3px solid var(--wm-fond-surface, #fffbf7);
+  border-radius: var(--wm-rayon-lg, 10px);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 25%);
   object-fit: cover;
 }
-
+#modernbb .wm-fdl__bandeau--icone {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+#modernbb .wm-fdl__icone {
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--wm-fond-surface, #fffbf7);
+  border-radius: 50%;
+  object-fit: cover;
+}
+#modernbb .wm-fdl__bandeau--gifs {
+  justify-content: center;
+  text-align: center;
+}
+#modernbb .wm-fdl__gif {
+  width: 200px;
+  max-width: 30%;
+  height: auto;
+  max-height: 100px;
+  border: 3px solid var(--wm-fond-surface, #fffbf7);
+  border-radius: var(--wm-rayon-md, 8px);
+  object-fit: cover;
+}
 #modernbb .wm-fdl__qui {
-  flex: 1 1 14rem;
   min-width: 0;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 35%);
 }
-
-#modernbb .wm-fdl__surtitre {
-  color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
-  text-transform: uppercase;
-}
-
 #modernbb .wm-fdl__nom {
-  margin: var(--wm-espace-2, 2px) 0 var(--wm-espace-6, 6px);
-  color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-page, 25px);
   font-weight: var(--wm-graisse-demi, 600);
   line-height: var(--wm-interligne-titre, 1.1);
 }
-
-#modernbb .wm-fdl__traits {
-  color: var(--wm-texte-doux, #6e5749);
+#modernbb .wm-fdl__sous {
+  margin-top: var(--wm-espace-4, 4px);
   font-size: var(--wm-taille-petit, 11.5px);
+  opacity: 0.92;
+}
+#modernbb .wm-fdl__citation {
+  margin-top: var(--wm-espace-8, 8px);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-normal, 13.5px);
   font-style: italic;
 }
 
-/*  LES CHAMPS EN DEUX COLONNES, étiquette et valeur. `max-content` sur
-    la première : « Date de naissance » et « Âge » doivent s'aligner,
-    et un pourcentage les ferait sauter d'une fiche à l'autre. */
-#modernbb .wm-fdl__champs {
-  display: grid;
-  align-items: baseline;
-  gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
-  grid-template-columns: max-content 1fr;
-  margin: var(--wm-espace-12, 12px) 0 0;
+/* ── 3 · la barre d'onglets, et les parties ────────────────────────── */
+
+/*  CACHÉE TANT QUE LE MODULE N'A PAS TOURNÉ. */
+#modernbb .wm-fdl__onglets {
+  display: none;
+}
+#modernbb .wm-fdl--vivante .wm-fdl__onglets {
+  display: flex;
+  align-self: center;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-4, 4px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 3px 10px rgb(46 32 24 / 18%);
 }
 
-#modernbb .wm-fdl__champs dt {
+/*  LA PASTILLE À CHEVAL SUR LE BANDEAU quand elle le suit directement :
+    trois onglets. Dans l'identité-puis-deux-onglets, elle sépare. */
+#modernbb .wm-fdl--vivante.wm-fdl--onglets .wm-fdl__onglets {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-19px - var(--wm-espace-16, 16px));
+}
+#modernbb .wm-fdl__onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px);
+  border-radius: 999px;
   color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
+  cursor: pointer;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+#modernbb .wm-fdl__onglet:focus-visible {
+  outline: 2px solid var(--fdl-teinte);
+  outline-offset: 2px;
+}
+#modernbb .wm-fdl__onglet[aria-selected="true"] {
+  background: var(--fdl-teinte);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+#modernbb .wm-fdl__onglet[aria-selected="true"] .wm-fdl__bulle {
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--fdl-teinte);
+}
+#modernbb .wm-fdl--vivante .wm-fdl__panneau[hidden] {
+  display: none;
+}
+#modernbb .wm-fdl__fixe,
+#modernbb .wm-fdl__corps,
+#modernbb .wm-fdl__panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-16, 16px);
+}
+#modernbb .wm-fdl__fixe,
+#modernbb .wm-fdl__corps {
+  padding: 0 var(--wm-espace-24, 24px);
+}
+#modernbb .wm-fdl__corps {
+  padding-bottom: var(--wm-espace-24, 24px);
 }
 
-#modernbb .wm-fdl__champs dd {
-  margin: 0;
-  color: var(--wm-texte-corps, #4e3b30);
-}
-
-/* ── 2 · un bloc, et son titre ────────────────────────────────────── */
+/* ── 4 · un bloc, et son titre ─────────────────────────────────────── */
 
 #modernbb .wm-fdl__titre {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
   margin-bottom: var(--wm-espace-12, 12px);
-  padding-bottom: var(--wm-espace-8, 8px);
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  padding-bottom: var(--wm-espace-6, 6px);
+  border-bottom: 2px solid var(--wm-bord-fin, #eadacd);
   color: var(--wm-accent-fort, #1f5470);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-section, 19px);
   font-weight: var(--wm-graisse-demi, 600);
 }
+#modernbb .wm-fdl__titre > .wm-fdl__ic {
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--fdl-teinte);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+#modernbb .wm-fdl__titre > .wm-fdl__bulle {
+  margin-left: auto;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
 
+/*  LE TEXTE LONG DÉFILE DANS SA HAUTEUR : « on peut écrire beaucoup
+    aussi, donc permet de faire des blocs avec une hauteur maximum et un
+    overflow ». */
 #modernbb .wm-fdl__texte {
-  color: var(--wm-texte-corps, #4e3b30);
+  max-height: 320px;
+  padding-right: var(--wm-espace-8, 8px);
+  overflow-y: auto;
   line-height: var(--wm-interligne-message, 1.75);
 }
 
-/* ── 3 · une chronologie ──────────────────────────────────────────── */
+/* ── 5 · l'identité : les champs, les chiffres, deux portes ────────── */
 
-/*  LA DATE EN COLONNE, le titre et le texte dans l'autre. C'est ce qui
-    fait qu'on lit une chronologie en descendant la colonne de gauche,
-    sans relire chaque ligne. */
-#modernbb .wm-fdl__dates {
+/*  « les deux blocs doivent faire la même hauteur » — 24 décembre.
+    `stretch`, et la colonne de droite laisse ses portes grandir. */
+#modernbb .wm-fdl__identite {
   display: grid;
-  gap: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
-  grid-template-columns: max-content 1fr;
+  align-items: stretch;
+  gap: var(--wm-espace-12, 12px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+#modernbb .wm-fdl__champs {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 14px;
+  background: var(--wm-fond-terre, #f8eae1);
+}
+#modernbb .wm-fdl__champ {
+  display: grid;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  grid-template-columns: 26px 96px minmax(0, 1fr);
+  padding: var(--wm-espace-6, 6px) 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+#modernbb .wm-fdl__champ:last-child {
+  border-bottom: 0;
+}
+#modernbb .wm-fdl__champ > .wm-fdl__ic {
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 7px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-terre, #8b4725);
+}
+#modernbb .wm-fdl__champ-nom {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 800;
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+#modernbb .wm-fdl__champ-val {
+  font-size: 12.5px;
+}
+#modernbb .wm-fdl__colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-fdl__chiffres {
+  display: grid;
+  gap: var(--wm-espace-6, 6px);
+  grid-template-columns: 1fr 1fr;
+}
+#modernbb .wm-fdl__chiffre {
+  display: grid;
+  align-items: center;
+  gap: 0 var(--wm-espace-8, 8px);
+  grid-template-columns: 30px 1fr;
+  padding: var(--wm-espace-8, 8px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+#modernbb .wm-fdl__chiffre > .wm-fdl__ic {
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  grid-row: span 2;
+  border-radius: 50%;
+  background: var(--fdl-teinte);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+#modernbb .wm-fdl__chiffre-val {
+  color: var(--fdl-teinte);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+#modernbb .wm-fdl__chiffre-mot {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+/*  DEUX PORTES, de vrais boutons : une icône dans un carré de couleur,
+    un nom, ce qu'on y trouve, une flèche. */
+#modernbb .wm-fdl .wm-fdl__porte {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 12px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 2px 0 var(--wm-bord-fin, #eadacd);
+  color: var(--wm-encre, #2e2018);
+  text-decoration: none;
+}
+#modernbb .wm-fdl .wm-fdl__porte:hover,
+#modernbb .wm-fdl .wm-fdl__porte:focus-visible {
+  border-color: var(--fdl-teinte);
+}
+#modernbb .wm-fdl__porte > .wm-fdl__ic:first-child {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--fdl-teinte);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+#modernbb .wm-fdl__porte--presentation > .wm-fdl__ic:first-child {
+  background: var(--wm-accent-terre, #8b4725);
+}
+#modernbb .wm-fdl__porte > .wm-fdl__ic:last-child {
+  color: var(--wm-accent-terre, #8b4725);
+}
+#modernbb .wm-fdl__porte-mots {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+#modernbb .wm-fdl__porte-nom {
+  font-weight: 800;
+}
+#modernbb .wm-fdl__porte-dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/* ── 6 · la chronologie ────────────────────────────────────────────── */
+
+/*  « on dirait qu'on peut écrire dans la chronologie, à cause de la
+    couleur des blocs » — 24 décembre. Plus de cadre blanc : le texte
+    est posé sur le fond, le long d'un trait qui relie les points, et la
+    date est un titre. */
+#modernbb .wm-fdl__dates {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
   margin: 0;
-  padding: 0;
+  padding: 0 var(--wm-espace-8, 8px) 0 0;
+  overflow-y: auto;
   list-style: none;
 }
-
-#modernbb .wm-fdl__dates li {
-  display: contents;
+#modernbb .wm-fdl__moment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 var(--wm-espace-16, 16px) 28px;
 }
-
+#modernbb .wm-fdl__moment::before {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2.5px solid var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  content: "";
+}
+#modernbb .wm-fdl__moment::after {
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  left: 6px;
+  width: 2px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+#modernbb .wm-fdl__moment:last-child::after {
+  display: none;
+}
+#modernbb .wm-fdl__moment--vif::before {
+  border-color: var(--fdl-teinte);
+  background: var(--fdl-teinte);
+  box-shadow: 0 0 0 4px rgb(39 94 122 / 18%);
+}
 #modernbb .wm-fdl__quand {
   color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-gras, 700);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 15px;
+  font-weight: var(--wm-graisse-demi, 600);
   font-variant-numeric: tabular-nums;
 }
-
+#modernbb .wm-fdl__moment--vif .wm-fdl__quand {
+  color: var(--fdl-teinte);
+}
 #modernbb .wm-fdl__date-titre {
   color: var(--wm-encre, #2e2018);
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-/*  LE TEXTE D'UNE DATE PASSE SOUS SON TITRE, dans la même colonne :
-    `grid-column` parce que `display: contents` a mis les trois
-    morceaux à plat dans la grille. */
+/*  UN MOMENT LONG DÉFILE DANS SA HAUTEUR, et sa barre fine le signale.
+    Pas de fondu : il voilait aussi la fin des moments courts, qu'aucune
+    feuille ne sait distinguer des longs. */
 #modernbb .wm-fdl__date-dit {
   display: block;
+  max-height: 88px;
   margin-top: var(--wm-espace-2, 2px);
+  padding-right: var(--wm-espace-8, 8px);
+  overflow-y: auto;
+  font-size: 12.5px;
+  line-height: 1.55;
+  scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
+  scrollbar-width: thin;
+}
+#modernbb .wm-fdl__lies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  margin-top: var(--wm-espace-8, 8px);
   color: var(--wm-texte-doux, #6e5749);
+}
+#modernbb .wm-fdl__lies-mot {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#modernbb .wm-fdl .wm-fdl__puce-rp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  padding: 3px 10px 3px 6px;
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-primaire, #275e7a);
   font-size: var(--wm-taille-petit, 11.5px);
-  grid-column: 2;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+#modernbb .wm-fdl__puce-rp > .wm-fdl__ic {
+  width: 18px;
+  height: 18px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
 }
 
-/* ── 4 · les liens ────────────────────────────────────────────────── */
+/*  LE POINT DE L'ÉTAT, en couleur : vert pour terminé, orange pour en
+    cours, gris pour prévu. */
+#modernbb .wm-fdl__puce-rp::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wm-texte-pale, #69564c);
+  content: "";
+}
+#modernbb .wm-fdl__puce-rp--en-cours::after { background: var(--wm-palier-2, #a05e18); }
+#modernbb .wm-fdl__puce-rp--cloture::after { background: var(--wm-rarete-commun-texte, #316f44); }
 
-/*  « proposer un affichage des lignes en 1 par colonne, 2 par colonne,
-    3 par colonnes » — 3 décembre.
+/* ── 7 · les liens ─────────────────────────────────────────────────── */
 
-    `minmax(0, 1fr)` ET PAS `1fr` : un lien dont la description est un
-    seul mot très long élargirait sa colonne et déborderait la
-    grille. */
+#modernbb .wm-fdl__groupe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 14px;
+  background: var(--wm-fond-terre, #f8eae1);
+}
+#modernbb .wm-fdl__groupe + .wm-fdl__groupe {
+  margin-top: var(--wm-espace-12, 12px);
+}
+#modernbb .wm-fdl__groupe-titre {
+  display: flex;
+  align-items: center;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/*  `minmax(0, 1fr)` ET PAS `1fr` : un mot très long élargirait sa
+    colonne et déborderait la grille. */
 #modernbb .wm-fdl__liens {
   display: grid;
-  gap: var(--wm-espace-16, 16px);
+  gap: var(--wm-espace-8, 8px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+#modernbb .wm-fdl__liens--1 { grid-template-columns: minmax(0, 1fr); }
+#modernbb .wm-fdl__liens--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#modernbb .wm-fdl__liens--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-#modernbb .wm-fdl__liens--1 {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-#modernbb .wm-fdl__liens--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-#modernbb .wm-fdl__liens--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-#modernbb .wm-fdl__lien {
+/*  EN CARTES : l'image à gauche, les mots à droite, encadrés. */
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien {
   display: flex;
-  flex-direction: column;
-  padding: var(--wm-espace-14, 14px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 1px 0 var(--wm-bord-fin, #eadacd);
 }
 
-/*  LE CADRE DE L'IMAGE PORTE LE CRÉDIT, et c'est pour ça qu'il existe :
-    « image & crédit » vont ensemble, et un crédit qui flotte sous le
-    texte ne dit plus de quoi il parle. */
+/*  LE CADRE DE L'IMAGE PORTE LE CRÉDIT : « image & crédit » vont
+    ensemble. */
 #modernbb .wm-fdl__lien-cadre {
   position: relative;
   display: block;
-  margin-bottom: var(--wm-espace-10, 10px);
+  flex: none;
 }
-
-/*  CARRÉE, MAIS PAS PLUS HAUTE QUE 220 PX. En deux colonnes de 744,
-    un carré fait 320 px de côté : trois liens et la fiche est un mur
-    d'images où le texte ne se lit plus. Le `max-height` recadre sans
-    déformer — `object-fit: cover` s'en charge. */
-#modernbb .wm-fdl__lien-cadre img {
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien-cadre img {
   display: block;
-  width: 100%;
-  max-height: 220px;
+  width: 58px;
+  height: 78px;
   border-radius: var(--wm-rayon-sm, 6px);
-  aspect-ratio: 1;
   object-fit: cover;
 }
-
-/*  POSÉ SUR L'IMAGE, en bas : un crédit prend une ligne de hauteur et
-    il en vaut moins qu'une ligne de description. */
 #modernbb .wm-fdl__lien-credit {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
-  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  overflow: hidden;
+  padding: 1px 3px;
   border-radius: 0 0 var(--wm-rayon-sm, 6px) var(--wm-rayon-sm, 6px);
   background: rgb(0 0 0 / 55%);
   color: #fff;
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: 8px;
   text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-
+#modernbb .wm-fdl__lien-mots {
+  display: flex;
+  flex: 1;
+  flex-flow: row wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 2px var(--wm-espace-6, 6px);
+  min-width: 0;
+}
 #modernbb .wm-fdl__lien-nom {
-  color: var(--wm-encre, #2e2018);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-chapo, 21px);
-  font-weight: var(--wm-graisse-demi, 600);
-  line-height: var(--wm-interligne-titre, 1.1);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-weight: 800;
 }
-
-#modernbb .wm-fdl__lien-court {
-  margin-bottom: var(--wm-espace-6, 6px);
+#modernbb .wm-fdl__lien-rp {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
   color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-etiquette, 10px);
+}
+#modernbb .wm-fdl__lien-rp .wm-fdl__ic {
+  width: 12px;
+  height: 12px;
+}
+#modernbb .wm-fdl__lien-rp .wm-fdl__bulle {
+  margin-left: var(--wm-espace-4, 4px);
+}
+#modernbb .wm-fdl__lien-court {
+  flex-basis: 100%;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
 }
 
+/*  « attention, les descriptions des liens peuvent être longues » :
+    elles défilent dans leur hauteur. */
 #modernbb .wm-fdl__lien-long {
-  color: var(--wm-texte-corps, #4e3b30);
-  font-size: var(--wm-taille-petit, 11.5px);
+  flex-basis: 100%;
+  max-height: 72px;
+  padding-right: var(--wm-espace-4, 4px);
+  overflow-y: auto;
+  font-size: 12px;
   line-height: var(--wm-interligne-courant, 1.5);
 }
 
-/* ── 5 · les RP ───────────────────────────────────────────────────── */
+/*  EN LISTE : une ligne par lien, « nom ◆ nature », la description
+    dessous ; l'image seulement si la petite image ronde est allumée. */
+#modernbb .wm-fdl__liens--liste {
+  gap: 0 var(--wm-espace-18, 18px);
+}
+#modernbb .wm-fdl__liens--liste .wm-fdl__lien {
+  display: flex;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-8, 8px) 0;
+  border-bottom: 1px dashed var(--wm-bord-net, #d9c3b1);
+}
+#modernbb .wm-fdl__liens--liste .wm-fdl__lien-cadre {
+  display: none;
+}
+#modernbb .wm-fdl__liens--liste.wm-fdl__liens--ronde .wm-fdl__lien-cadre {
+  display: block;
+}
+#modernbb .wm-fdl__liens--ronde .wm-fdl__lien-cadre img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+#modernbb .wm-fdl__liens--liste.wm-fdl__liens--3 .wm-fdl__lien-cadre img {
+  width: 28px;
+  height: 28px;
+}
+#modernbb .wm-fdl__liens--ronde .wm-fdl__lien-credit {
+  display: none;
+}
+#modernbb .wm-fdl__liens--liste .wm-fdl__lien-court {
+  flex-basis: auto;
+}
+#modernbb .wm-fdl__liens--liste .wm-fdl__lien-court::before {
+  margin-right: var(--wm-espace-4, 4px);
+  content: "◆";
+}
+
+/* ── 8 · les RP ────────────────────────────────────────────────────── */
 
 #modernbb .wm-fdl__rp {
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-10, 10px);
+  gap: var(--wm-espace-6, 6px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
-
 #modernbb .wm-fdl__rp-ligne {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
-  padding-bottom: var(--wm-espace-10, 10px);
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  display: grid;
+  gap: 2px var(--wm-espace-10, 10px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 1px 0 var(--wm-bord-fin, #eadacd);
 }
-
-#modernbb .wm-fdl__rp-ligne:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-/*  L'ÉTAT EN PREMIER, comme dans le tableau du carnet : on parcourt la
-    colonne des états pour trouver ce qui est encore ouvert. */
-#modernbb .wm-fdl__rp-etat {
-  flex: none;
-  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
-  border-radius: var(--wm-rayon-xs, 4px);
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
 #modernbb .wm-fdl .wm-fdl__rp-titre {
-  color: var(--wm-accent-fort, #1f5470);
-  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-weight: 800;
 }
-
-#modernbb .wm-fdl__rp-avec {
+#modernbb .wm-fdl__rp-etat {
+  align-self: start;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
+  text-align: right;
+}
+#modernbb .wm-fdl__rp-etat--en-cours { color: var(--wm-palier-2, #a05e18); }
+#modernbb .wm-fdl__rp-etat--cloture { color: var(--wm-rarete-commun-texte, #316f44); }
+#modernbb .wm-fdl__rp-ou {
+  grid-column: 1 / -1;
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
 }
-
-/*  LA DESCRIPTION PREND LA LIGNE SUIVANTE : à côté de l'état et du
-    titre, elle les pousse hors de l'écran dès qu'elle fait plus de
-    cinq mots. */
 #modernbb .wm-fdl__rp-dit {
-  flex: 1 1 100%;
-  color: var(--wm-texte-corps, #4e3b30);
-  font-size: var(--wm-taille-petit, 11.5px);
+  grid-column: 1 / -1;
+  max-height: 72px;
+  overflow-y: auto;
+  font-size: 12px;
 }
 
-/* ── 6 · le téléphone ─────────────────────────────────────────────── */
+/*  EN CARTES : deux par ligne. */
+#modernbb .wm-fdl__rp--cartes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
-/*  LES LIENS REPASSENT EN UNE COLONNE, quoi que le joueur ait choisi :
-    trois colonnes dans 320 px ne sont pas trois colonnes, ce sont
-    trois mots par ligne. La règle de `--1` ne suffit pas — il faut
-    battre `--2` et `--3`, qui ont la même spécificité et viennent
-    avant. */
-@media (max-width: 560px) {
+/* ── 9 · sur un téléphone ──────────────────────────────────────────── */
+
+/*  UNE COLONNE, et la pastille reste en haut. Le bandeau passe en
+    colonne : l'avatar ne serre plus le nom.
+    `@container` ET PAS `@media` : c'est la largeur de la fiche qui
+    compte, et l'aperçu « téléphone » du carnet la rétrécit sur un écran
+    d'ordinateur. */
+@container (width <= 560px) {
+  #modernbb .wm-fdl__identite,
   #modernbb .wm-fdl__liens--2,
-  #modernbb .wm-fdl__liens--3 {
+  #modernbb .wm-fdl__liens--3,
+  #modernbb .wm-fdl__rp--cartes {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  #modernbb .wm-fdl__portrait {
-    width: 120px;
+  #modernbb .wm-fdl__bandeau {
+    flex-direction: column;
+    text-align: center;
   }
+
+  #modernbb .wm-fdl__portrait {
+    width: 96px;
+    height: 154px;
+  }
+
+  #modernbb .wm-fdl__gif {
+    max-width: 44%;
+  }
+}
+
+/* ── 10 · les icônes ───────────────────────────────────────────────── */
+
+#modernbb .wm-fdl__ic--gateau::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M5 20v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M12 12V8M12 5v.01'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h16M5 20v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M12 12V8M12 5v.01'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--repere::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z'/%3E%3Ccircle cx='12' cy='10' r='2.2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z'/%3E%3Ccircle cx='12' cy='10' r='2.2'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--mallette::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--feuille::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--coeur::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--personne::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M5 20a7 7 0 0 1 14 0'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--groupe::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 19a6 6 0 0 0-2.5-4.8'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 19a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 19a6 6 0 0 0-2.5-4.8'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--horloge::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 8v4l3 2'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 8v4l3 2'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--livre::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z'/%3E%3Cpath d='M5 17a3 3 0 0 1 3-3h9'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z'/%3E%3Cpath d='M5 17a3 3 0 0 1 3-3h9'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--lien::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--plume::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l4-1 11-11-3-3L5 16z'/%3E%3Cpath d='M14 6l3 3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l4-1 11-11-3-3L5 16z'/%3E%3Cpath d='M14 6l3 3'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--etoile::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--ball::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h5M15 12h5'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M4 12h5M15 12h5'/%3E%3Ccircle cx='12' cy='12' r='2.6'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--palier::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17l5-5 3 3 6-6M15 9h4v4'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17l5-5 3 3 6-6M15 9h4v4'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--carte::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='M6 16a3 3 0 0 1 6 0M14 10h4M14 13h3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='M6 16a3 3 0 0 1 6 0M14 10h4M14 13h3'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--page::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M10 12h5M10 15h5M10 18h3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M10 12h5M10 15h5M10 18h3'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--fleche::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+#modernbb .wm-fdl__ic--point::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
 }

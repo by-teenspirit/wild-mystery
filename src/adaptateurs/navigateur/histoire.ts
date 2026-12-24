@@ -403,6 +403,100 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
 
   // ── les moments ──────────────────────────────────────────────────
 
+  //  ── LES RP D'UN MOMENT (0158) ─────────────────────────────────────
+  //
+  //  « on peut associer un rp ou plusieurs à chaque moment de la
+  //  chronologie » — 24 décembre. Les liens sont dans `fiche_moment_rp`,
+  //  la liste des RP proposés est celle du joueur. On ne propose QUE ses
+  //  RP : la fabrique ne publierait de toute façon rien d'autre.
+  type RpDuJoueur = { sujet_id: number; titre: string; etat: string };
+  let rpsDuJoueur: RpDuJoueur[] = [];
+  const lies = new Map<string, number[]>();
+  const chargerLesLies = async () => {
+    const [l, p] = await Promise.all([
+      demander(r.acces, r.jeton, "fiche_moment_rp?select=moment_id,sujet_id"),
+      demander(
+        r.acces,
+        r.jeton,
+        "rp?select=sujet_id,titre,etat&order=dernier_le.desc.nullslast",
+      ),
+    ]);
+    lies.clear();
+    if (l.ok && Array.isArray(l.corps)) {
+      for (const x of l.corps as { moment_id: string; sujet_id: number }[]) {
+        lies.set(x.moment_id, [...(lies.get(x.moment_id) ?? []), x.sujet_id]);
+      }
+    }
+    rpsDuJoueur = p.ok && Array.isArray(p.corps) ? p.corps as RpDuJoueur[] : [];
+  };
+  const nomDuRp = (id: number) => {
+    const rp = rpsDuJoueur.find((x) => x.sujet_id === id);
+    return rp !== undefined && rp.titre !== "" ? rp.titre : `Sujet ${id}`;
+  };
+  const peindreLesLies = (m: Moment): HTMLElement => {
+    const zone = doc.createElement("div");
+    zone.className = "wm-histoire__lies";
+    zone.setAttribute("data-wm-histoire-lies", m.id);
+    const ids = lies.get(m.id) ?? [];
+    for (const id of ids) {
+      const puce = doc.createElement("span");
+      puce.className = "wm-histoire__lie";
+      puce.textContent = nomDuRp(id);
+      const oter = doc.createElement("button");
+      oter.type = "button";
+      oter.className = "wm-histoire__lie-oter";
+      oter.textContent = "×";
+      oter.setAttribute("aria-label", `Détacher « ${nomDuRp(id)} » de ce moment`);
+      oter.addEventListener("click", () => {
+        void (async () => {
+          const fait = await demander(
+            r.acces,
+            r.jeton,
+            `fiche_moment_rp?moment_id=eq.${m.id}&sujet_id=eq.${id}`,
+            { method: "DELETE", headers: { Prefer: "return=minimal" } },
+          );
+          if (!fait.ok) return;
+          lies.set(m.id, (lies.get(m.id) ?? []).filter((x) => x !== id));
+          peindreLesMoments();
+        })();
+      });
+      puce.append(oter);
+      zone.append(puce);
+    }
+    const libres = rpsDuJoueur.filter((x) => !ids.includes(x.sujet_id));
+    if (libres.length > 0) {
+      const choix = doc.createElement("select");
+      choix.className = "wm-histoire__lier";
+      choix.setAttribute("data-wm-histoire-lier", m.id);
+      choix.setAttribute("aria-label", `Relier un RP au moment « ${m.titre} »`);
+      const vide = doc.createElement("option");
+      vide.value = "";
+      vide.textContent = ids.length === 0 ? "Relier un RP…" : "Relier un autre RP…";
+      choix.append(vide);
+      for (const x of libres) {
+        const o = doc.createElement("option");
+        o.value = String(x.sujet_id);
+        o.textContent = x.titre !== "" ? x.titre : `Sujet ${x.sujet_id}`;
+        choix.append(o);
+      }
+      choix.addEventListener("change", () => {
+        const id = Number(choix.value);
+        if (!Number.isInteger(id) || id <= 0) return;
+        void (async () => {
+          const fait = await poserLaLigne(r.acces, r.jeton, "fiche_moment_rp", {
+            moment_id: m.id,
+            sujet_id: id,
+          });
+          if (!fait.ok) return;
+          lies.set(m.id, [...(lies.get(m.id) ?? []), id]);
+          peindreLesMoments();
+        })();
+      });
+      zone.append(choix);
+    }
+    return zone;
+  };
+
   const peindreLesMoments = () => {
     moments.textContent = "";
     depuis.textContent = depuisQuand(fiche.moments);
@@ -427,6 +521,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
         quand,
         titre,
         dit,
+        peindreLesLies(m),
         bascule(m.affiche, (v) => {
           m.affiche = v;
           void ecrireLaLigne(r.acces, r.jeton, "fiche_moment", `id=eq.${m.id}`, {
@@ -551,7 +646,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     if (charge) return;
     charge = true;
     void (async () => {
-      const lu = await lireLaFiche(r.acces, r.jeton);
+      const [lu] = await Promise.all([lireLaFiche(r.acces, r.jeton), chargerLesLies()]);
       if (lu !== null) fiche = lu;
       peindreLeReste();
       peindreLImage();

@@ -126,7 +126,7 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     //  pouvoir republier, ce serait leur faire payer une migration.
     await decor(PGURL);
     const html = await fiche(PGURL);
-    assertStringIncludes(html, 'class="wm-fdl"');
+    assertStringIncludes(html, 'class="wm-fdl ');
     assertStringIncludes(html, "Jake Dalziel");
     assertStringIncludes(html, "Mon histoire");
     assertStringIncludes(html, "Mes liens");
@@ -166,18 +166,23 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     //  « on peut réorganiser les blocs dans l'ordre que l'on
     //  souhaite ». C'est la demande entière, et elle se vérifie en
     //  regardant qui vient avant qui dans la chaîne.
+    //
+    //  TOUT À LA SUITE (0158) : c'est la mise en page où l'ordre est
+    //  entièrement le sien. Les mises en onglets rangent chaque bloc
+    //  dans sa partie — l'essai suivant le vérifie.
     await decor(PGURL);
     await psql(
       PGURL,
       `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
          ('${MOI}', 'rp', 0, true),
          ('${MOI}', 'liens', 1, true),
-         ('${MOI}', 'identite', 2, true);`,
+         ('${MOI}', 'identite', 2, true);
+       insert into fiche_forme (joueur_id, mise_en_page) values ('${MOI}', 'suite');`,
     );
     const html = await fiche(PGURL);
     const rp = html.indexOf("Mes RP");
     const liens = html.indexOf("Mes liens");
-    const nom = html.indexOf("wm-fdl__nom");
+    const nom = html.indexOf("wm-fdl__bloc--identite");
     assert(rp >= 0 && liens >= 0 && nom >= 0, html.slice(0, 200));
     assert(rp < liens, "les RP devaient passer avant les liens");
     assert(liens < nom, "l'identité devait passer en dernier");
@@ -381,5 +386,140 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
       `select ordre from fiche_bloc where joueur_id = '${MOI}' and genre = 'liens';`,
     );
     assertEquals(ordre.trim(), "9", "l'ordre d'un bloc existant a été écrasé");
+  });
+
+  // ── 0158 · la forme de la fiche ─────────────────────────────────
+
+  const apercu = (url: string, essai: string): Promise<string> =>
+    psql(
+      url,
+      `begin;
+         set local role authenticated;
+         set local request.jwt.claims = '{"sub": "${AUTH}", "role": "authenticated"}';
+         select fiche_apercu(jsonb_build_object('forumUserId', ${COMPTE}, 'essai', '${essai}'::jsonb));
+       commit;`,
+    );
+
+  Deno.test("EN ONGLETS, CHAQUE BLOC VA DANS SA PARTIE, ET LA BARRE EST LÀ", async () => {
+    //  L'identité, puis deux onglets : la défaut. Les liens ne doivent
+    //  jamais tomber dans la partie fixe, même rangés avant l'identité.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'liens', 0, true), ('${MOI}', 'rp', 1, true),
+         ('${MOI}', 'identite', 2, true);`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "wm-fdl--identite-onglets");
+    const fixe = html.indexOf('class="wm-fdl__fixe"');
+    const barre = html.indexOf('class="wm-fdl__onglets"');
+    const liens = html.indexOf('data-wm-panneau="liens"');
+    assert(fixe >= 0 && barre > fixe && liens > barre, html.slice(0, 400));
+    assert(
+      html.slice(fixe, barre).indexOf("Erin Kavanagh") < 0,
+      "un lien est tombé dans la partie fixe",
+    );
+    assertStringIncludes(html, 'data-wm-vers="rp"');
+    //  L'IDENTITÉ N'EST PAS UN ONGLET dans cette mise en page.
+    assert(!html.includes('data-wm-vers="identite"'), "un onglet Identité de trop");
+  });
+
+  Deno.test("LES LIENS SE RANGENT PAR CATÉGORIE, LES SANS-GROUPE À LA FIN", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `update lien set categorie = 'La famille' where joueur_id = '${MOI}';
+       insert into lien (joueur_id, cible_forum_id, cible_pseudo, ordre)
+         values ('${MOI}', 6, 'Mira Okonkwo', -1);`,
+    );
+    const html = await fiche(PGURL);
+    const famille = html.indexOf("La famille");
+    const autres = html.indexOf("Les autres");
+    assert(famille >= 0 && autres > famille, "les sans-groupe devaient venir après");
+    //  UN SEUL BLOC : plus de titres de groupe.
+    const enBloc = await apercu(PGURL, '{"liens_rangement": "bloc"}');
+    assert(!enBloc.includes("La famille"), "un titre de groupe en un seul bloc");
+    assertStringIncludes(enBloc, "Mira Okonkwo");
+  });
+
+  Deno.test("UN MOMENT PORTE PLUSIEURS RP, MAIS SEULEMENT LES SIENS", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_moment_rp (moment_id, sujet_id)
+         select id, s from fiche_moment, unnest(array[91028, 91099, 77777]) s
+          where joueur_id = '${MOI}' and titre = 'Le départ';`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "wm-fdl__puce-rp--en-cours");
+    assertStringIncludes(html, "wm-fdl__puce-rp--cloture");
+    //  77777 N'EST PAS À LUI : rien ne sort.
+    assert(!html.includes("/t77777-"), "un sujet étranger a été rattaché");
+    //  UN RP EN COURS ALLUME LE MOMENT.
+    assertStringIncludes(html, "wm-fdl__moment--vif");
+  });
+
+  Deno.test("L'ESSAI NE S'ENREGISTRE PAS, ET UNE VALEUR INCONNUE NE PASSE PAS", async () => {
+    await decor(PGURL);
+    const essai = await apercu(PGURL, '{"mise_en_page": "onglets", "teinte": "rouge-vif"}');
+    assertStringIncludes(essai, "wm-fdl--onglets");
+    //  « rouge-vif » n'est pas une teinte : la défaut reste.
+    assertStringIncludes(essai, "wm-fdl--lac");
+    assert(!essai.includes("rouge-vif"), "une teinte inconnue est passée");
+    const publie = await fiche(PGURL);
+    assertStringIncludes(publie, "wm-fdl--identite-onglets");
+    const lignes = await psql(
+      PGURL,
+      `select count(*) from fiche_forme where joueur_id = '${MOI}';`,
+    );
+    assertEquals(lignes.trim(), "0", "l'essai a écrit une forme");
+  });
+
+  Deno.test("L'APERÇU NE MONTRE PAS LE PERSONNAGE D'UN AUTRE", async () => {
+    await decor(PGURL);
+    const autre = await psql(
+      PGURL,
+      `begin;
+         set local role authenticated;
+         set local request.jwt.claims = '{"sub": "eeee0110-0000-0000-0000-0000000000ff", "role": "authenticated"}';
+         select coalesce(fiche_apercu(jsonb_build_object('forumUserId', ${COMPTE})), 'RIEN');
+       commit;`,
+    );
+    assertEquals(autre.trim(), "RIEN");
+  });
+
+  Deno.test("LE BANDEAU RETOMBE SUR CE QUI EXISTE", async () => {
+    //  Deux gifs demandés, un seul fourni : l'avatar. Une adresse qui
+    //  n'est pas https ne devient jamais une balise.
+    await decor(PGURL);
+    const un = await apercu(
+      PGURL,
+      '{"bandeau": "gifs", "gif_un": "https://img.test/a.gif", "gif_deux": ""}',
+    );
+    assertStringIncludes(un, "wm-fdl__bandeau--avatar");
+    const tordu = await apercu(
+      PGURL,
+      '{"bandeau": "icone", "icone": "javascript:alert(1)"}',
+    );
+    assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
+    assertStringIncludes(tordu, "wm-fdl__bandeau--avatar");
+    const deux = await apercu(
+      PGURL,
+      '{"bandeau": "gifs", "gif_un": "https://img.test/a.gif", "gif_deux": "https://img.test/b.gif"}',
+    );
+    assertStringIncludes(deux, "wm-fdl__bandeau--gifs");
+  });
+
+  Deno.test("LA CITATION DU JOUEUR EST ÉCHAPPÉE, ET S'ÉTEINT", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_forme (joueur_id, citation) values ('${MOI}', '<b>[i]Le lac[/i]</b>');`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "&lt;b&gt;&#91;i&#93;Le lac");
+    const sans = await apercu(PGURL, '{"citation_affiche": false}');
+    assert(!sans.includes("wm-fdl__citation"), "une citation éteinte est sortie");
   });
 }

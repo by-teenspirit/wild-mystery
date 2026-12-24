@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0156 ».
+--  ligne, « la base porte les 0001 à 0158 ».
 --
---  385 repères, tirés de 156 migrations.
+--  393 repères, tirés de 157 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -246,6 +246,11 @@ with attendu (migration, genre, nom, detail) as (values
   ('0155', 'fonction', 'refuge_mois_courant', ''),
   ('0155', 'fonction', 'refuge_refus', ''),
   ('0156', 'fonction', 'combat_en_face_suit_son_pokemon', ''),
+  ('0158', 'fonction', 'fiche_apercu', ''),
+  ('0158', 'fonction', 'fiche_bulle', ''),
+  ('0158', 'fonction', 'fiche_ic', ''),
+  ('0158', 'fonction', 'fiche_icone_du_champ', ''),
+  ('0158', 'fonction', 'fiche_rendue', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -328,6 +333,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0143', 'colonne', 'cloture', 'verrouille_le'),
   ('0154', 'colonne', 'rp_demande', 'dit_depot_le'),
   ('0154', 'colonne', 'rp_demande', 'dit_retrait_le'),
+  ('0158', 'colonne', 'lien', 'categorie'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -396,7 +402,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0150', 'table', 'rp_demande', ''),
   ('0155', 'table', 'refuge_adoption', ''),
   ('0155', 'table', 'refuge_mois', ''),
-  ('0155', 'table', 'refuge_offre', '')
+  ('0155', 'table', 'refuge_offre', ''),
+  ('0158', 'table', 'fiche_forme', ''),
+  ('0158', 'table', 'fiche_moment_rp', '')
 ),
 manquant as (
   select * from attendu a
@@ -420,5 +428,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0156 — rien ne manque'
+  'la base porte les 0001 à 0158 — rien ne manque'
 ) as "où en est la base";

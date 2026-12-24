@@ -1,0 +1,452 @@
+/* ════════════════════════════════════════════════════════════════════
+   51 · L'ALLURE DE LA FICHE DE LIENS, DANS LE CARNET
+
+   « j'aimerai aussi que la personne puisse avoir un aperçu concret et
+   rapide, en temps réel, des choix qu'elle fait » — 24 décembre 2026.
+
+   Les réglages à gauche, la vraie fiche à droite (`fiche_apercu`, que
+   la feuille 43 habille comme dans un sujet). Chaque choix a sa
+   vignette dessinée, pour comprendre avant même de survoler.
+
+   L'APERÇU A TROIS ÉTATS, posés par `forme-de-la-fiche.ts` dans
+   `data-wm-forme-etat` : « garde » (la fiche enregistrée), « essai »
+   (un survol, en pointillés), « change » (ce qu'on vient de garder,
+   entouré une seconde).
+   ════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-forme__corps {
+  display: grid;
+  align-items: start;
+  gap: var(--wm-espace-20, 20px);
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+}
+
+/*  LE CARNET EST ÉTROIT SUR UN TÉLÉPHONE : l'aperçu passe sous les
+    réglages, et reste à sa place quand on descend dans la liste. */
+@media (width <= 900px) {
+  #modernbb .wm-forme__corps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#modernbb .wm-forme__reglages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+}
+#modernbb .wm-forme__partie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding: var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 12px;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+#modernbb .wm-forme__titre {
+  margin: 0;
+  padding: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#modernbb .wm-forme__rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  padding-top: var(--wm-espace-6, 6px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+#modernbb .wm-forme__rangee[hidden],
+#modernbb .wm-forme__champ[hidden],
+#modernbb .wm-forme__seg[hidden] {
+  display: none;
+}
+#modernbb .wm-forme__mot {
+  color: var(--wm-encre, #2e2018);
+  font-size: 12.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+#modernbb .wm-forme__dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+/* ── les vignettes ─────────────────────────────────────────────────── */
+
+#modernbb .wm-forme__vignettes {
+  display: grid;
+  gap: var(--wm-espace-6, 6px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#modernbb .wm-forme__vignette {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-6, 6px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+  font: inherit;
+}
+#modernbb .wm-forme__vignette:hover,
+#modernbb .wm-forme__vignette:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  outline: none;
+}
+#modernbb .wm-forme__vignette[aria-pressed="true"] {
+  border: 2.5px solid var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+}
+#modernbb .wm-forme__vignette-mot {
+  font-size: 11px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-align: center;
+}
+
+/*  LE DESSIN D'UNE VIGNETTE : trois `<i>` que chaque modèle place.
+    Une barre de couleur pour le bandeau, des pastilles pour les
+    onglets, des pavés pour le contenu. */
+#modernbb .wm-forme__dessin {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 58px;
+  overflow: hidden;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+#modernbb .wm-forme__dessin i {
+  position: absolute;
+  display: block;
+  border-radius: 3px;
+}
+#modernbb .wm-forme__dessin i:nth-child(1) {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 15px;
+  border-radius: 0;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+#modernbb .wm-forme__dessin--fixe i:nth-child(2) {
+  top: 19px;
+  right: 6px;
+  left: 6px;
+  height: 11px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+#modernbb .wm-forme__dessin--fixe i:nth-child(3) {
+  top: 34px;
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 6px;
+  background: linear-gradient(90deg, var(--wm-accent-primaire, #275e7a) 50%, var(--wm-bord-net, #d9c3b1) 50%);
+  box-shadow: 0 10px 0 -1px var(--wm-fond-ecrin, #e3c9b4), -16px 10px 0 -1px var(--wm-fond-ecrin, #e3c9b4), 16px 10px 0 -1px var(--wm-fond-ecrin, #e3c9b4);
+}
+#modernbb .wm-forme__dessin--onglets i:nth-child(2) {
+  top: 11px;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 7px;
+  background: linear-gradient(90deg, var(--wm-accent-primaire, #275e7a) 33%, var(--wm-bord-net, #d9c3b1) 33%);
+  box-shadow: 0 0 0 1.5px var(--wm-fond-surface, #fffbf7);
+}
+#modernbb .wm-forme__dessin--onglets i:nth-child(3) {
+  top: 24px;
+  right: 6px;
+  bottom: 6px;
+  left: 6px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+}
+#modernbb .wm-forme__dessin--suite i:nth-child(2) {
+  top: 19px;
+  right: 6px;
+  left: 6px;
+  height: 9px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  box-shadow: 0 13px 0 var(--wm-fond-douce, #f3e1d2), 0 26px 0 var(--wm-fond-ecrin, #e3c9b4);
+}
+#modernbb .wm-forme__dessin--avatar i:nth-child(1) {
+  height: 100%;
+  background: linear-gradient(120deg, #8fb3c4, #d7e4ea);
+  filter: blur(1px);
+}
+#modernbb .wm-forme__dessin--avatar i:nth-child(2) {
+  top: 6px;
+  left: 8px;
+  width: 26px;
+  height: 42px;
+  border: 2px solid var(--wm-fond-surface, #fffbf7);
+  background: var(--wm-accent-primaire, #275e7a);
+}
+#modernbb .wm-forme__dessin--avatar i:nth-child(3) {
+  top: 18px;
+  left: 42px;
+  width: 40%;
+  height: 7px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 11px 0 -2px rgb(255 251 247 / 70%);
+}
+#modernbb .wm-forme__dessin--gifs i:nth-child(1) {
+  height: 100%;
+  background: var(--wm-accent-terre, #8b4725);
+}
+#modernbb .wm-forme__dessin--gifs i:nth-child(2),
+#modernbb .wm-forme__dessin--gifs i:nth-child(3) {
+  top: 19px;
+  width: 36%;
+  height: 20px;
+  border: 1.5px solid var(--wm-fond-surface, #fffbf7);
+  background: linear-gradient(135deg, #d8a26f, #7f9c6b);
+}
+#modernbb .wm-forme__dessin--gifs i:nth-child(2) { left: 8%; }
+#modernbb .wm-forme__dessin--gifs i:nth-child(3) { right: 8%; }
+#modernbb .wm-forme__dessin--icone i:nth-child(1) {
+  height: 100%;
+  background: linear-gradient(120deg, #5e5547, #8d8372);
+  filter: blur(1px);
+}
+#modernbb .wm-forme__dessin--icone i:nth-child(2) {
+  top: 9px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--wm-fond-surface, #fffbf7);
+  border-radius: 50%;
+  background: #b6a58f;
+}
+#modernbb .wm-forme__dessin--icone i:nth-child(3) {
+  bottom: 8px;
+  left: calc(50% - 20px);
+  width: 40px;
+  height: 6px;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/* ── les segments, les bascules, les teintes, les champs ───────────── */
+
+#modernbb .wm-forme__segs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+}
+#modernbb .wm-forme__seg {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+#modernbb .wm-forme__seg:hover,
+#modernbb .wm-forme__seg:focus-visible {
+  outline: 2px dashed var(--wm-accent-primaire, #275e7a);
+  outline-offset: -2px;
+}
+#modernbb .wm-forme__seg[aria-pressed="true"] {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+#modernbb .wm-forme__bascule {
+  position: relative;
+  width: 36px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  cursor: pointer;
+}
+#modernbb .wm-forme__bascule::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+  content: "";
+  transition: transform 0.15s;
+}
+#modernbb .wm-forme__bascule[aria-checked="true"] {
+  background: var(--wm-accent-primaire, #275e7a);
+}
+#modernbb .wm-forme__bascule[aria-checked="true"]::after {
+  transform: translateX(14px);
+}
+#modernbb .wm-forme__bascule:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+#modernbb .wm-forme__bascule-mot,
+#modernbb .wm-forme__teinte-mot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#modernbb .wm-forme__teintes {
+  display: inline-flex;
+  gap: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-forme__teinte {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+#modernbb .wm-forme__teinte[aria-pressed="true"],
+#modernbb .wm-forme__teinte:focus-visible {
+  box-shadow: 0 0 0 2px var(--wm-fond-surface, #fffbf7), 0 0 0 4px var(--wm-accent-primaire, #275e7a);
+  outline: none;
+}
+#modernbb .wm-forme__teinte--lac { background: #275e7a; }
+#modernbb .wm-forme__teinte--brique { background: #8b4725; }
+#modernbb .wm-forme__teinte--mousse { background: #316f44; }
+#modernbb .wm-forme__teinte--ecorce { background: #6e5749; }
+#modernbb .wm-forme__teinte--braise { background: #a64430; }
+#modernbb .wm-forme__teinte--nuit { background: #4b4f8a; }
+#modernbb .wm-forme__champ {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+#modernbb .wm-forme__champ input {
+  min-height: 36px;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background-color: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+/* ── l'aperçu ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-forme__vue {
+  position: sticky;
+  top: var(--wm-espace-12, 12px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  min-width: 0;
+}
+#modernbb .wm-forme__vue-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-forme__etiquette {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
+}
+#modernbb .wm-forme__apercu {
+  max-height: 80vh;
+  padding: var(--wm-espace-8, 8px);
+  overflow: auto;
+  border-radius: 14px;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s;
+}
+#modernbb .wm-forme__fiche {
+  max-width: 714px;
+  margin: 0 auto;
+}
+
+/*  TÉLÉPHONE : la fiche à 380 px. La feuille 43 écoute la largeur de
+    la fiche (`@container`), pas celle de l'écran — c'est ce qui permet
+    de montrer la fiche d'un téléphone sur un ordinateur. */
+#modernbb .wm-forme__apercu[data-wm-forme-appareil="telephone"] .wm-forme__fiche {
+  max-width: 380px;
+}
+#modernbb .wm-forme__apercu[data-wm-forme-etat="essai"] {
+  outline: 3px dashed var(--wm-accent-primaire, #275e7a);
+}
+#modernbb .wm-forme__apercu[data-wm-forme-etat="change"] {
+  outline-color: var(--wm-palier-2, #a05e18);
+}
+#modernbb .wm-forme__apercu[aria-busy="true"] .wm-forme__fiche {
+  opacity: 0.7;
+}
+
+/* ── la catégorie d'un lien, les RP d'un moment ────────────────────── */
+
+#modernbb .wm-liens__carte-categorie,
+#modernbb .wm-histoire__lier {
+  min-height: 32px;
+  margin: var(--wm-espace-6, 6px) 0;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background-color: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-size: 12px;
+}
+#modernbb .wm-histoire__lies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  margin-top: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-histoire__lie {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-4, 4px);
+  padding: 2px 4px 2px 10px;
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+#modernbb .wm-histoire__lie-oter {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+/*  LA PHRASE D'UNE BASCULE PASSE SOUS SON NOM, et la bascule reste sur
+    la ligne du nom : sinon c'est elle qui tombe à la ligne. */
+#modernbb .wm-forme__rangee > .wm-forme__dit {
+  flex-basis: 100%;
+  order: 3;
+  margin-top: calc(-1 * var(--wm-espace-6, 6px));
+}

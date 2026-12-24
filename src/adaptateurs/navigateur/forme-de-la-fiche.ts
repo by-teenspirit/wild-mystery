@@ -1,0 +1,319 @@
+/// <reference lib="dom" />
+// ════════════════════════════════════════════════════════════════════
+//  src/adaptateurs/navigateur/forme-de-la-fiche.ts
+//
+//  COUVERT PAR : outils/carnet.mjs — les choix, l'essai au survol,
+//  l'enregistrement au clic, la zone qui change, et l'appareil.
+//
+//  « j'aimerai aussi que la personne puisse avoir un aperçu concret et
+//  rapide, en temps réel, des choix qu'elle fait » — 24 décembre 2026.
+//
+//  ── L'APERÇU EST LA VRAIE FICHE ─────────────────────────────────────
+//
+//  Il ne se dessine pas ici : il vient de `fiche_apercu`, la même
+//  fonction que le message publié (migration 0158). Un aperçu peint par
+//  le navigateur aurait dit un jour autre chose que le sujet.
+//
+//  ── SURVOLER ESSAIE, CLIQUER GARDE ──────────────────────────────────
+//
+//  Le survol d'une option demande la fiche avec cet essai, sans rien
+//  écrire, et l'aperçu s'entoure de pointillés. Le clic écrit la forme
+//  et repeint, et la zone changée s'entoure une seconde. Le forum, lui,
+//  ne change qu'au clic sur « Mettre à jour ma fiche » : c'est le
+//  bandeau de `liens.ts` qui le propose, et `surChangement` le réveille.
+// ════════════════════════════════════════════════════════════════════
+
+import type { ConfigSupabase } from "./registre.ts";
+import { appelerAvecLeJeton } from "./auth-supabase.ts";
+import { allumerLesFiches } from "./fiche-en-onglets.ts";
+import {
+  adresseDImage,
+  champsDuBandeau,
+  direLeChangement,
+  estUnChamp,
+  estUnChoix,
+  estUneBascule,
+  type Forme,
+  formeDepuis,
+  ongletsPossibles,
+  valeurPermise,
+} from "../../navigateur/forme-de-la-fiche.ts";
+
+export type ReglagesDeLaForme = {
+  readonly doc: Document;
+  readonly acces: ConfigSupabase;
+  readonly jeton: string;
+  readonly joueurId: string;
+  readonly forumUserId: number;
+  readonly surChangement?: () => void;
+};
+
+/** Le temps d'attendre qu'une souris se pose avant de demander l'essai :
+ *  traverser trois boutons ne doit pas faire trois requêtes. */
+const POSE_MS = 120;
+/** Le temps que la zone changée reste entourée. */
+const REPERE_MS = 1200;
+/** Le temps d'attendre, après une écriture ailleurs dans l'onglet (un
+ *  lien, une date), avant de repeindre l'aperçu. */
+const RELECTURE_MS = 900;
+
+export function poserLaForme(r: ReglagesDeLaForme): boolean {
+  const doc = r.doc;
+  const racine = doc.querySelector<HTMLElement>("[data-wm-forme]");
+  const cadre = doc.querySelector<HTMLElement>("[data-wm-forme-apercu]");
+  const fiche = doc.querySelector<HTMLElement>("[data-wm-forme-fiche]");
+  const etiquette = doc.querySelector<HTMLElement>("[data-wm-forme-etiquette]");
+  if (racine === null || cadre === null || fiche === null || etiquette === null) return false;
+
+  let forme: Forme = formeDepuis(null);
+  let demande = 0;
+  let minuteurDePose: ReturnType<typeof setTimeout> | undefined;
+  let minuteurDeRepere: ReturnType<typeof setTimeout> | undefined;
+
+  const rest = (chemin: string, options: RequestInit = {}) =>
+    fetch(`${r.acces.url}/rest/v1/${chemin}`, {
+      credentials: "omit",
+      ...options,
+      headers: {
+        apikey: r.acces.clePubliable,
+        Authorization: `Bearer ${r.jeton}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...(options.headers ?? {}),
+      },
+    }).catch(() => null);
+
+  // ── l'aperçu ─────────────────────────────────────────────────────
+
+  /** L'onglet ouvert dans l'aperçu, gardé d'un repeint à l'autre : un
+   *  joueur qui règle ses liens ne doit pas être renvoyé sur l'identité
+   *  à chaque clic. */
+  const ouvert = (): string => {
+    const f = fiche.querySelector<HTMLElement>(".wm-fdl");
+    return f?.dataset.wmOuvert ?? "";
+  };
+
+  /** Demande la fiche, avec ou sans essai, et la pose. Une réponse
+   *  dépassée par une demande plus récente est jetée : sinon un survol
+   *  rapide finirait sur l'avant-dernier essai. */
+  const peindre = async (essai: Partial<Forme> | null, phrase = ""): Promise<void> => {
+    const n = ++demande;
+    cadre.setAttribute("aria-busy", "true");
+    const reponse = await appelerAvecLeJeton(r.acces, r.jeton, "fiche_apercu", {
+      forumUserId: r.forumUserId,
+      essai: essai ?? {},
+    }).catch(() => null);
+    if (n !== demande) return;
+    cadre.removeAttribute("aria-busy");
+    if (reponse === null || !reponse.ok) {
+      cadre.dataset.wmFormeEtat = "panne";
+      etiquette.textContent = "L'aperçu ne répond pas. Tes choix sont gardés quand même.";
+      return;
+    }
+    const html = await reponse.json().catch(() => null);
+    if (n !== demande || typeof html !== "string") return;
+    const garde = ouvert();
+    //  LE HTML VIENT DE `fiche_rendue`, qui échappe tout ce qu'un
+    //  joueur écrit — c'est le texte même qui part dans le sujet.
+    fiche.innerHTML = html;
+    allumerLesFiches(fiche, garde !== "" ? `#fiche-${garde}` : "");
+    cadre.dataset.wmFormeEtat = essai !== null ? "essai" : "garde";
+    etiquette.textContent = phrase;
+  };
+
+  const reperer = (phrase: string) => {
+    if (minuteurDeRepere !== undefined) clearTimeout(minuteurDeRepere);
+    cadre.dataset.wmFormeEtat = "change";
+    etiquette.textContent = phrase;
+    minuteurDeRepere = setTimeout(() => {
+      if (cadre.dataset.wmFormeEtat === "change") {
+        cadre.dataset.wmFormeEtat = "garde";
+        etiquette.textContent = "";
+      }
+    }, REPERE_MS);
+  };
+
+  // ── les boutons suivent la forme ─────────────────────────────────
+
+  const peindreLesChoix = () => {
+    for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-choix]")) {
+      const cle = b.dataset.wmFormeChoix ?? "";
+      if (!estUnChoix(cle)) continue;
+      b.setAttribute("aria-pressed", String(forme[cle] === b.dataset.wmFormeValeur));
+    }
+    for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-bascule]")) {
+      const cle = b.dataset.wmFormeBascule ?? "";
+      if (!estUneBascule(cle)) continue;
+      b.setAttribute("aria-checked", String(forme[cle]));
+    }
+    for (const c of racine.querySelectorAll<HTMLInputElement>("[data-wm-forme-champ]")) {
+      const cle = c.dataset.wmFormeChamp ?? "";
+      if (!estUnChamp(cle) || doc.activeElement === c) continue;
+      c.value = forme[cle];
+    }
+    //  CE QUI N'A PAS DE SENS ICI NE S'AFFICHE PAS : l'onglet d'arrivée
+    //  sans onglets, l'onglet Identité quand l'identité est fixe, les
+    //  champs d'un autre bandeau, l'image ronde sans la liste.
+    const possibles = ongletsPossibles(forme.mise_en_page);
+    for (const b of racine.querySelectorAll<HTMLElement>('[data-wm-forme-choix="onglet"]')) {
+      b.hidden = !possibles.includes(b.dataset.wmFormeValeur as Forme["onglet"]);
+    }
+    racine.querySelector<HTMLElement>("[data-wm-forme-rangee-onglet]")?.toggleAttribute(
+      "hidden",
+      possibles.length === 0,
+    );
+    const champs = champsDuBandeau(forme.bandeau);
+    for (const z of racine.querySelectorAll<HTMLElement>("[data-wm-forme-zone-champ]")) {
+      z.hidden = !champs.includes(z.dataset.wmFormeZoneChamp as typeof champs[number]);
+    }
+    racine.querySelector<HTMLElement>("[data-wm-forme-rangee-ronde]")?.toggleAttribute(
+      "hidden",
+      forme.liens_affichage !== "liste",
+    );
+  };
+
+  // ── écrire ───────────────────────────────────────────────────────
+
+  const garder = async (cle: keyof Forme, valeur: string | boolean): Promise<void> => {
+    // deno-lint-ignore no-explicit-any
+    (forme as any)[cle] = valeur;
+    //  L'ONGLET D'ARRIVÉE SUIT LA MISE EN PAGE : un « Identité » choisi
+    //  en trois onglets ne veut plus rien dire quand l'identité est fixe.
+    const possibles = ongletsPossibles(forme.mise_en_page);
+    const corps: Record<string, unknown> = { joueur_id: r.joueurId, [cle]: valeur };
+    if (possibles.length > 0 && !possibles.includes(forme.onglet)) {
+      forme.onglet = possibles[0];
+      corps.onglet = forme.onglet;
+    }
+    peindreLesChoix();
+    const reponse = await rest("fiche_forme?on_conflict=joueur_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(corps),
+    });
+    if (reponse === null || !reponse.ok) {
+      etiquette.textContent = "Ce choix n'a pas été enregistré. Réessaie dans un instant.";
+      return;
+    }
+    await peindre(null);
+    reperer(direLeChangement(cle, valeur));
+    r.surChangement?.();
+  };
+
+  // ── survoler, cliquer ────────────────────────────────────────────
+
+  const essayer = (essai: Partial<Forme>, phrase: string) => {
+    if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
+    minuteurDePose = setTimeout(() => void peindre(essai, phrase), POSE_MS);
+  };
+  const revenir = () => {
+    if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
+    if (cadre.dataset.wmFormeEtat === "essai") {
+      minuteurDePose = setTimeout(() => void peindre(null), POSE_MS);
+    }
+  };
+
+  for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-choix]")) {
+    const cle = b.dataset.wmFormeChoix ?? "";
+    if (!estUnChoix(cle)) continue;
+    const valeur = valeurPermise(cle, b.dataset.wmFormeValeur);
+    if (valeur === null) continue;
+    const essai = () => {
+      if (forme[cle] === valeur) return;
+      essayer(
+        { [cle]: valeur } as Partial<Forme>,
+        `Essai : ${direLeChangement(cle, valeur).toLowerCase()} · clique pour garder`,
+      );
+    };
+    b.addEventListener("mouseenter", essai);
+    b.addEventListener("focus", essai);
+    b.addEventListener("mouseleave", revenir);
+    b.addEventListener("blur", revenir);
+    b.addEventListener("click", () => {
+      if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
+      if (forme[cle] !== valeur) void garder(cle, valeur);
+    });
+  }
+
+  for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-bascule]")) {
+    const cle = b.dataset.wmFormeBascule ?? "";
+    if (!estUneBascule(cle)) continue;
+    b.addEventListener("click", () => void garder(cle, !forme[cle]));
+  }
+
+  //  LES CHAMPS S'ESSAIENT EN TAPANT et s'écrivent en sortant : une
+  //  adresse à moitié collée ne doit rien enregistrer.
+  for (const c of racine.querySelectorAll<HTMLInputElement>("[data-wm-forme-champ]")) {
+    const cle = c.dataset.wmFormeChamp ?? "";
+    if (!estUnChamp(cle)) continue;
+    const propre = () =>
+      cle === "citation" ? c.value.trim().slice(0, 200) : adresseDImage(c.value);
+    c.addEventListener("input", () => {
+      essayer({ [cle]: propre() } as Partial<Forme>, "Essai · sors du champ pour garder");
+    });
+    c.addEventListener("change", () => {
+      const v = propre();
+      if (cle !== "citation" && c.value.trim() !== "" && v === "") {
+        //  L'ESSAI EN ROUTE EST ANNULÉ, sinon sa réponse arriverait après
+        //  et effacerait la phrase.
+        if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
+        void peindre(null, "Une adresse d'image commence par https:// — rien n'est gardé.");
+        return;
+      }
+      if (v !== forme[cle]) void garder(cle, v);
+    });
+  }
+
+  // ── l'appareil ───────────────────────────────────────────────────
+
+  for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
+    b.addEventListener("click", () => {
+      cadre.dataset.wmFormeAppareil = b.dataset.wmFormeAppareil ?? "ordinateur";
+      for (const x of racine.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
+        x.setAttribute("aria-pressed", String(x === b));
+      }
+    });
+  }
+
+  // ── le reste de l'onglet écrit aussi la fiche ────────────────────
+
+  //  UN LIEN AJOUTÉ, UNE DATE ALLUMÉE, UN BLOC DÉPLACÉ : la fiche a
+  //  changé, l'aperçu doit le montrer. On écoute l'onglet entier plutôt
+  //  que de brancher chaque module : il suffit que quelque chose ait
+  //  bougé, et la base dit quoi.
+  const onglet = racine.closest("[data-wm-carnet-page]");
+  let minuteurDeRelecture: ReturnType<typeof setTimeout> | undefined;
+  const relire = (e: Event) => {
+    if (!charge || racine.contains(e.target as Node)) return;
+    if (minuteurDeRelecture !== undefined) clearTimeout(minuteurDeRelecture);
+    minuteurDeRelecture = setTimeout(() => void peindre(null), RELECTURE_MS);
+  };
+  onglet?.addEventListener("change", relire);
+  onglet?.addEventListener("click", relire);
+  onglet?.addEventListener("input", relire);
+
+  // ── à la première ouverture de l'onglet ──────────────────────────
+  //
+  //  PAS AU CHARGEMENT DU CARNET : la règle est « un seul appel au
+  //  chargement », et la forme ne sert qu'à qui ouvre sa fiche. Les mêmes
+  //  portes que `histoire.ts` : le clic sur l'onglet, ou l'adresse.
+  let charge = false;
+  const charger = () => {
+    if (charge) return;
+    charge = true;
+    void (async () => {
+      const reponse = await rest(`fiche_forme?select=*&joueur_id=eq.${r.joueurId}`);
+      const lu = reponse !== null && reponse.ok ? await reponse.json().catch(() => null) : null;
+      forme = formeDepuis(Array.isArray(lu) ? lu[0] : null);
+      peindreLesChoix();
+      await peindre(null);
+    })();
+  };
+  for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mes-liens"]')) {
+    l.addEventListener("click", charger);
+  }
+  const ou = globalThis.location?.hash;
+  if (ou === "#mes-liens" || ou === "#mon-histoire") charger();
+  peindreLesChoix();
+  return true;
+}

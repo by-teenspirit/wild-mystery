@@ -490,6 +490,14 @@ async function monter(
     monEcriture = { mots: {}, rp: {}, objectifs: {} },
     //  LA RÉPONSE DE `mes_oeufs` (22 décembre) ; rien par défaut.
     oeufs = null,
+    //  ── LA FORME DE LA FICHE (0158) ───────────────────────────────
+    //
+    //  La ligne de `fiche_forme`, ou `null` : un joueur qui n'a jamais
+    //  rien choisi. Le décor la garde en mémoire, et `fiche_apercu`
+    //  rend une fiche qui DIT la forme reçue — enregistrée corrigée par
+    //  l'essai — pour qu'on puisse mesurer ce que la page a demandé.
+    laForme = null,
+    lesMomentsLies = [],
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -500,6 +508,8 @@ async function monter(
       l'état de tous ceux qui ont rempli leur fiche avant la migration,
       et c'est celui qu'il faut que l'écran sache ouvrir. */
   let blocsVus = blocs.map((b) => ({ ...b }));
+  let formeVue = laForme === null ? null : { ...laForme };
+  let momentsLiesVus = lesMomentsLies.map((m) => ({ ...m }));
   let modelesVus = lesModeles.map((m) => ({ ...m }));
   let ecritureVue = {
     mots: { ...(monEcriture.mots ?? {}) },
@@ -959,6 +969,68 @@ async function monter(
         corps: JSON.parse(route.request().postData() ?? "{}"),
         ou_quoi: u.search,
       });
+      return route.fulfill({ status: 204, body: "" });
+    }
+
+    //  ── LA FORME, ET L'APERÇU QUI LA DIT (0158) ──────────────────
+    if (u.pathname.endsWith("/rest/v1/fiche_forme")) {
+      const methode = route.request().method();
+      if (methode === "GET") {
+        appels.push({ ou: "lire-fiche_forme" });
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify(formeVue === null ? [] : [formeVue]),
+        });
+      }
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: `${methode}-fiche_forme`, corps, ou_quoi: u.search });
+      formeVue = { ...(formeVue ?? {}), ...corps };
+      return route.fulfill({ status: 201, body: "" });
+    }
+    if (u.pathname.endsWith("/rest/v1/rpc/fiche_apercu")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      const essai = corps.p?.essai ?? {};
+      appels.push({ ou: "fiche-apercu", essai });
+      const f = {
+        mise_en_page: "identite-onglets",
+        teinte: "lac",
+        ...(formeVue ?? {}),
+        ...essai,
+      };
+      //  UNE FICHE QUI DIT SA FORME, et deux parties : de quoi voir les
+      //  onglets s'allumer dans l'aperçu.
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(
+          `<div class="wm-fdl wm-fdl--${f.mise_en_page} wm-fdl--${f.teinte}" data-wm-onglet="liens">` +
+            `<div class="wm-fdl__bandeau wm-fdl__bandeau--avatar"><div class="wm-fdl__qui">` +
+            `<div class="wm-fdl__nom">Jake</div></div></div>` +
+            `<div class="wm-fdl__onglets"><span class="wm-fdl__onglet" data-wm-vers="liens">` +
+            `<span>Liens</span></span><span class="wm-fdl__onglet" data-wm-vers="rp">` +
+            `<span>RP</span></span></div><div class="wm-fdl__corps">` +
+            `<div class="wm-fdl__panneau" data-wm-panneau="liens">les liens</div>` +
+            `<div class="wm-fdl__panneau" data-wm-panneau="rp">les rp</div></div></div>`,
+        ),
+      });
+    }
+    if (u.pathname.endsWith("/rest/v1/fiche_moment_rp")) {
+      const methode = route.request().method();
+      if (methode === "GET") {
+        appels.push({ ou: "lire-fiche_moment_rp" });
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify(momentsLiesVus),
+        });
+      }
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: `${methode}-fiche_moment_rp`, corps, ou_quoi: u.search });
+      if (methode === "POST") momentsLiesVus.push(corps);
+      if (methode === "DELETE") {
+        const m = /moment_id=eq\.([^&]+)&sujet_id=eq\.(\d+)/.exec(u.search);
+        momentsLiesVus = momentsLiesVus.filter((x) =>
+          !(m !== null && x.moment_id === m[1] && x.sujet_id === Number(m[2]))
+        );
+      }
       return route.fulfill({ status: 204, body: "" });
     }
 
@@ -2767,6 +2839,192 @@ const FICHE = {
   await q.close();
 }
 
+// ── 4 bis · L'allure de la fiche, et son aperçu (0158) ──────────────
+//
+//  « j'aimerai aussi que la personne puisse avoir un aperçu concret et
+//  rapide, en temps réel, des choix qu'elle fait » — 24 décembre.
+console.log("\n── l'allure de la fiche, et son aperçu ──");
+{
+  const { q, appels } = await monter({
+    fiche: FICHE,
+    lesRp: [
+      { sujet_id: 1028, titre: "La brume ne lève pas", etat: "en-cours" },
+      { sujet_id: 990, titre: "Ce que la marée a laissé", etat: "en-cours" },
+    ],
+    lesMomentsLies: [{ moment_id: "11111111-0000-0000-0000-000000000002", sujet_id: 1028 }],
+  });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(600);
+  const depart = await q.evaluate(() => ({
+    fiche: document.querySelector("[data-wm-forme-fiche] .wm-fdl")?.className ?? "",
+    vivante: document.querySelector("[data-wm-forme-fiche] .wm-fdl--vivante") !== null,
+    presse: [...document.querySelectorAll('[data-wm-forme-choix][aria-pressed="true"]')]
+      .map((b) => `${b.dataset.wmFormeChoix}=${b.dataset.wmFormeValeur}`),
+    ongletIdentite: document.querySelector(
+      '[data-wm-forme-choix="onglet"][data-wm-forme-valeur="identite"]',
+    )?.hidden,
+    gifs: document.querySelector('[data-wm-forme-zone-champ="gif_un"]')?.hidden,
+  }));
+  dire(
+    "l'aperçu est la fiche que la base rend, et ses onglets s'allument",
+    depart.fiche.includes("wm-fdl--identite-onglets") && depart.vivante,
+    JSON.stringify(depart),
+  );
+  dire(
+    "les choix enregistrés sont pressés : les défauts du 24 décembre",
+    depart.presse.includes("mise_en_page=identite-onglets") &&
+      depart.presse.includes("bandeau=avatar"),
+    JSON.stringify(depart.presse),
+  );
+  dire(
+    "ce qui n'a pas de sens est caché : l'onglet Identité, les champs des gifs",
+    depart.ongletIdentite === true && depart.gifs === true,
+    JSON.stringify(depart),
+  );
+
+  //  ── SURVOLER ESSAIE, SANS RIEN ÉCRIRE ─────────────────────────
+  const ecritsAvant = appels.filter((a) => a.ou === "POST-fiche_forme").length;
+  await q.hover('[data-wm-forme-choix="mise_en_page"][data-wm-forme-valeur="suite"]');
+  await q.waitForTimeout(400);
+  const essai = await q.evaluate(() => ({
+    fiche: document.querySelector("[data-wm-forme-fiche] .wm-fdl")?.className ?? "",
+    etat: document.querySelector("[data-wm-forme-apercu]")?.dataset.wmFormeEtat,
+    dit: document.querySelector("[data-wm-forme-etiquette]")?.textContent ?? "",
+  }));
+  dire(
+    "le survol essaie : l'aperçu change, en pointillés, et le dit",
+    essai.fiche.includes("wm-fdl--suite") && essai.etat === "essai" &&
+      /Essai/.test(essai.dit) &&
+      appels.some((a) => a.ou === "fiche-apercu" && a.essai.mise_en_page === "suite"),
+    JSON.stringify(essai),
+  );
+  dire(
+    "et rien n'est écrit",
+    appels.filter((a) => a.ou === "POST-fiche_forme").length === ecritsAvant,
+  );
+  await q.mouse.move(5, 5);
+  await q.waitForTimeout(400);
+  const revenu = await q.evaluate(() =>
+    document.querySelector("[data-wm-forme-fiche] .wm-fdl")?.className ?? ""
+  );
+  dire(
+    "la souris partie, l'aperçu revient à la fiche gardée",
+    revenu.includes("identite-onglets"),
+  );
+
+  //  ── CLIQUER GARDE, ET LA ZONE CHANGÉE S'ENTOURE ───────────────
+  await q.click('[data-wm-forme-choix="mise_en_page"][data-wm-forme-valeur="onglets"]');
+  await q.waitForTimeout(400);
+  const garde = await q.evaluate(() => ({
+    fiche: document.querySelector("[data-wm-forme-fiche] .wm-fdl")?.className ?? "",
+    etat: document.querySelector("[data-wm-forme-apercu]")?.dataset.wmFormeEtat,
+    dit: document.querySelector("[data-wm-forme-etiquette]")?.textContent ?? "",
+    identite: document.querySelector(
+      '[data-wm-forme-choix="onglet"][data-wm-forme-valeur="identite"]',
+    )?.hidden,
+  }));
+  const ecrit = appels.filter((a) => a.ou === "POST-fiche_forme").at(-1);
+  dire(
+    "le clic écrit la forme, sur la ligne du joueur",
+    ecrit?.corps?.mise_en_page === "onglets" && ecrit.ou_quoi.includes("on_conflict=joueur_id"),
+    JSON.stringify(ecrit),
+  );
+  dire(
+    "l'aperçu se repeint et la zone changée est entourée, avec la phrase",
+    garde.fiche.includes("wm-fdl--onglets") && garde.etat === "change" &&
+      garde.dit === "Mise en page : trois onglets",
+    JSON.stringify(garde),
+  );
+  dire("en trois onglets, l'onglet Identité devient un choix", garde.identite === false);
+  await q.waitForTimeout(1400);
+  dire(
+    "et l'entourage s'efface tout seul",
+    (await q.evaluate(() =>
+      document.querySelector("[data-wm-forme-apercu]")?.dataset.wmFormeEtat
+    )) === "garde",
+  );
+
+  //  ── UN BANDEAU QUI DEMANDE DES IMAGES ─────────────────────────
+  await q.click('[data-wm-forme-choix="bandeau"][data-wm-forme-valeur="gifs"]');
+  await q.waitForTimeout(300);
+  dire(
+    "les deux gifs font paraître leurs deux champs",
+    await q.evaluate(() =>
+      !document.querySelector('[data-wm-forme-zone-champ="gif_un"]').hidden &&
+      !document.querySelector('[data-wm-forme-zone-champ="gif_deux"]').hidden &&
+      document.querySelector('[data-wm-forme-zone-champ="icone"]').hidden
+    ),
+  );
+  await q.fill('[data-wm-forme-champ="gif_un"]', "javascript:alert(1)");
+  await q.locator('[data-wm-forme-champ="gif_un"]').blur();
+  await q.waitForTimeout(300);
+  dire(
+    "une adresse qui n'est pas https n'est pas gardée, et c'est dit",
+    !appels.some((a) => a.ou === "POST-fiche_forme" && "gif_un" in (a.corps ?? {})) &&
+      /https/.test(
+        await q.evaluate(() => document.querySelector("[data-wm-forme-etiquette]").textContent),
+      ),
+  );
+  await q.fill('[data-wm-forme-champ="gif_un"]', "https://i.servimg.com/u/gauche.gif");
+  await q.locator('[data-wm-forme-champ="gif_un"]').blur();
+  await q.waitForTimeout(300);
+  dire(
+    "une vraie adresse est gardée",
+    appels.some((a) =>
+      a.ou === "POST-fiche_forme" && a.corps?.gif_un === "https://i.servimg.com/u/gauche.gif"
+    ),
+  );
+
+  //  ── L'APPAREIL ─────────────────────────────────────────────────
+  await q.click('[data-wm-forme-appareil="telephone"]');
+  const largeur = await q.evaluate(() =>
+    Math.round(document.querySelector("[data-wm-forme-fiche]").getBoundingClientRect().width)
+  );
+  dire("« Téléphone » montre la fiche à 380 de large", largeur <= 380, String(largeur));
+
+  //  ── LES RP D'UN MOMENT ─────────────────────────────────────────
+  const lies = await q.evaluate(() => {
+    const z = document.querySelector(
+      '[data-wm-histoire-lies="11111111-0000-0000-0000-000000000002"]',
+    );
+    return {
+      puces: [...(z?.querySelectorAll(".wm-histoire__lie") ?? [])].map((p) =>
+        p.firstChild?.textContent
+      ),
+      choix: [...(z?.querySelectorAll("option") ?? [])].map((o) => o.value),
+    };
+  });
+  dire(
+    "un moment montre ses RP, et ne propose que les autres",
+    lies.puces.join("|") === "La brume ne lève pas" && lies.choix.join("|") === "|990",
+    JSON.stringify(lies),
+  );
+  await q.selectOption('[data-wm-histoire-lier="11111111-0000-0000-0000-000000000002"]', "990");
+  await q.waitForTimeout(300);
+  const ajoute = appels.find((a) => a.ou === "POST-fiche_moment_rp");
+  dire(
+    "relier un second RP l'écrit, et le moment en porte deux",
+    ajoute?.corps?.sujet_id === 990 &&
+      (await q.evaluate(() =>
+          document.querySelectorAll(
+            '[data-wm-histoire-lies="11111111-0000-0000-0000-000000000002"] .wm-histoire__lie',
+          ).length
+        )) === 2,
+    JSON.stringify(ajoute),
+  );
+  await q.click(
+    '[data-wm-histoire-lies="11111111-0000-0000-0000-000000000002"] .wm-histoire__lie-oter',
+  );
+  await q.waitForTimeout(300);
+  dire(
+    "détacher un RP le retire en base",
+    appels.some((a) =>
+      a.ou === "DELETE-fiche_moment_rp" && a.ou_quoi.includes("sujet_id=eq.1028")
+    ),
+  );
+  await q.close();
+}
+
 // ── 5 · Mes liens ───────────────────────────────────────────────────
 
 const LIENS = [
@@ -4460,7 +4718,12 @@ const { q: p, appels } = await monter();
     //
     //  DIX-SEPT DEPUIS LE 22 DÉCEMBRE : « Mes boîtes » lit `mes_oeufs` à
     //  sa première ouverture.
-    apresLePremierTour === avant + 17 && appels.length === apresLePremierTour &&
+    //
+    //  VINGT ET UN DEPUIS LE 24 DÉCEMBRE (0158) : « Ma fiche de liens »
+    //  lit sa forme et son aperçu, et la chronologie lit les RP rattachés
+    //  aux moments avec la liste des RP à proposer. Quatre lectures, à la
+    //  première ouverture seulement.
+    apresLePremierTour === avant + 21 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),

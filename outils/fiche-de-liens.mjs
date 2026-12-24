@@ -52,45 +52,422 @@ import { ouvrirChromium } from "./chromium.mjs";
 const R = new URL("..", import.meta.url).pathname;
 const lire = (c) => readFileSync(R + c, "utf8");
 
-/*  LA FICHE, telle que `fiche_en_bbcode` la rend : UNE SEULE LIGNE,
+/*  LA FICHE, telle que `fiche_rendue` la rend (0158) : UNE SEULE LIGNE,
     parce que l'éditeur de Forumactif change chaque retour du code en
     `<br>`. Recopiée d'une vraie sortie de la fonction, jouée contre
-    PostgreSQL — et c'est le contrat, pas ce banc, qui mesure qu'elle
-    la rend encore. */
-const FICHE = '<div class="wm-fdl"><div class="wm-fdl__tete">' +
-  '<div class="wm-fdl__portrait"><img src="/avatar.png" alt=""></div>' +
-  '<div class="wm-fdl__qui"><div class="wm-fdl__surtitre">Fiche de liens</div>' +
-  '<div class="wm-fdl__nom">Jake Dalziel</div>' +
-  '<div class="wm-fdl__traits">têtu · loyal</div>' +
-  '<dl class="wm-fdl__champs"><dt>Âge</dt><dd>24 ans</dd>' +
-  "<dt>Métier</dt><dd>Garde-pêche</dd></dl></div></div>" +
-  '<div class="wm-fdl__bloc"><div class="wm-fdl__titre">Mon histoire</div>' +
-  '<div class="wm-fdl__texte">Il a grandi au bord du lac.<br>' +
-  "À seize ans il est parti.</div></div>" +
-  '<div class="wm-fdl__bloc"><div class="wm-fdl__titre">Quelques dates</div>' +
-  '<ul class="wm-fdl__dates"><li><span class="wm-fdl__quand">12/03/2019</span>' +
+    PostgreSQL — le décor du 24 décembre : sept champs, trois dates dont
+    deux portent des RP, quatre liens en deux catégories, deux RP en
+    cours et un terminé — et c'est le contrat, pas ce banc, qui mesure
+    qu'elle la rend encore. Mise en page par défaut : l'identité, puis
+    deux onglets. */
+const FICHE =
+  '<div class="wm-fdl wm-fdl--identite-onglets wm-fdl--lac" data-wm-onglet="liens">' +
+  '<div class="wm-fdl__bandeau wm-fdl__bandeau--avatar">' +
+  '<img class="wm-fdl__flou" src="/avatar.png" alt="">' +
+  '<img class="wm-fdl__portrait" src="/avatar.png" alt="">' +
+  '<div class="wm-fdl__qui"><div class="wm-fdl__nom">Jake Dalziel</div>' +
+  '<div class="wm-fdl__sous">têtu · loyal · Palier 2</div>' +
+  '<div class="wm-fdl__citation">« Le lac rend toujours ce qu\'on lui confie. »' +
+  '</div></div></div><div class="wm-fdl__fixe">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--identite">' +
+  '<div class="wm-fdl__identite"><div class="wm-fdl__champs">' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--gateau"></span>' +
+  '<span class="wm-fdl__champ-nom">Âge</span>' +
+  '<span class="wm-fdl__champ-val">24 ans</span></div><div class="wm-fdl__champ">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--repere"></span>' +
+  '<span class="wm-fdl__champ-nom">Origines</span>' +
+  '<span class="wm-fdl__champ-val">Cap Sud</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--mallette">' +
+  '</span><span class="wm-fdl__champ-nom">Métier</span>' +
+  '<span class="wm-fdl__champ-val">garde-pêche à Portevent</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--feuille">' +
+  '</span><span class="wm-fdl__champ-nom">Nature</span>' +
+  '<span class="wm-fdl__champ-val">hardie</span></div><div class="wm-fdl__champ">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--coeur"></span>' +
+  '<span class="wm-fdl__champ-nom">Caractère</span>' +
+  '<span class="wm-fdl__champ-val">têtu, loyal, rancunier</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--personne">' +
+  '</span><span class="wm-fdl__champ-nom">Joué par</span>' +
+  '<span class="wm-fdl__champ-val">Callista</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--horloge">' +
+  '</span><span class="wm-fdl__champ-nom">Rythme</span>' +
+  '<span class="wm-fdl__champ-val">1 réponse par semaine</span></div></div>' +
+  '<div class="wm-fdl__colonne"><div class="wm-fdl__chiffres">' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--palier">' +
+  '</span><span class="wm-fdl__chiffre-val">2</span>' +
+  '<span class="wm-fdl__chiffre-mot">palier</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--etoile">' +
+  '</span><span class="wm-fdl__chiffre-val">0/8</span>' +
+  '<span class="wm-fdl__chiffre-mot">badges</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--ball"></span>' +
+  '<span class="wm-fdl__chiffre-val">0</span>' +
+  '<span class="wm-fdl__chiffre-mot">espèces</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--groupe">' +
+  '</span><span class="wm-fdl__chiffre-val">0</span>' +
+  '<span class="wm-fdl__chiffre-mot">équipe</span></div></div>' +
+  '<a class="wm-fdl__porte wm-fdl__porte--carte" href="/t77-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--carte"></span>' +
+  '<span class="wm-fdl__porte-mots">' +
+  '<span class="wm-fdl__porte-nom">Carte dresseur</span>' +
+  '<span class="wm-fdl__porte-dit">équipe, sac, badges, Pokédex</span></span>' +
+  '<span class="wm-fdl__ic wm-fdl__ic--fleche"></span></a>' +
+  '<a class="wm-fdl__porte wm-fdl__porte--presentation" href="/t412-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--page"></span>' +
+  '<span class="wm-fdl__porte-mots"><span class="wm-fdl__porte-nom">Présentation' +
+  '</span><span class="wm-fdl__porte-dit">validée</span></span>' +
+  '<span class="wm-fdl__ic wm-fdl__ic--fleche"></span></a></div></div></div>' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--histoire"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--livre"></span><span>Mon histoire</span>' +
+  '</div><div class="wm-fdl__texte">Il a grandi au bord du lac.' +
+  "<br>À seize ans il est parti.</div></div>" +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--chronologie">' +
+  '<div class="wm-fdl__titre"><span class="wm-fdl__ic wm-fdl__ic--livre"></span>' +
+  '<span>Quelques dates</span></div><ol class="wm-fdl__dates">' +
+  '<li class="wm-fdl__moment"><span class="wm-fdl__quand">12/03/2016</span>' +
   '<span class="wm-fdl__date-titre">Le départ</span>' +
-  '<span class="wm-fdl__date-dit">Il quitte la ferme.</span></li>' +
-  '<li><span class="wm-fdl__quand">02/08/2021</span>' +
-  '<span class="wm-fdl__date-titre">La première arène</span></li></ul></div>' +
-  '<div class="wm-fdl__bloc"><div class="wm-fdl__titre">Mes liens</div>' +
-  '<ul class="wm-fdl__liens wm-fdl__liens--2">' +
+  '<span class="wm-fdl__date-dit">Il quitte Cap Sud après une dispute avec Xaden.' +
+  '</span></li><li class="wm-fdl__moment wm-fdl__moment--vif">' +
+  '<span class="wm-fdl__quand">14/09/2026</span>' +
+  '<span class="wm-fdl__date-titre">Portevent</span>' +
+  '<span class="wm-fdl__date-dit">Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. ' +
+  '</span><span class="wm-fdl__lies"><span class="wm-fdl__ic wm-fdl__ic--lien">' +
+  '</span><span class="wm-fdl__lies-mot">liés</span>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--en-cours" href="/t990-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>Ce que la marée a laissé</a>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--cloture" href="/t1031-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>Le marché de Portevent</a>' +
+  '</span></li><li class="wm-fdl__moment wm-fdl__moment--vif">' +
+  '<span class="wm-fdl__quand">02/12/2026</span>' +
+  '<span class="wm-fdl__date-titre">La lettre</span>' +
+  '<span class="wm-fdl__date-dit">Retrouvée sur la plage. Il ne l\'a pas encore ouverte.' +
+  '</span><span class="wm-fdl__lies"><span class="wm-fdl__ic wm-fdl__ic--lien">' +
+  '</span><span class="wm-fdl__lies-mot">liés</span>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--en-cours" href="/t1028-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>La brume ne lève pas</a>' +
+  '</span></li></ol></div></div><div class="wm-fdl__onglets">' +
+  '<span class="wm-fdl__onglet" data-wm-vers="liens">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--lien"></span><span>Liens</span>' +
+  '<span class="wm-fdl__bulle">4</span></span>' +
+  '<span class="wm-fdl__onglet" data-wm-vers="rp">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span><span>RP</span>' +
+  '<span class="wm-fdl__bulle">2</span></span></div><div class="wm-fdl__corps">' +
+  '<div class="wm-fdl__panneau" data-wm-panneau="liens">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--liens"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--lien"></span><span>Mes liens</span>' +
+  '<span class="wm-fdl__bulle">4</span></div><div class="wm-fdl__groupe">' +
+  '<div class="wm-fdl__groupe-titre">La famille<span class="wm-fdl__bulle">2' +
+  '</span></div><ul class="wm-fdl__liens wm-fdl__liens--2 wm-fdl__liens--cartes">' +
   '<li class="wm-fdl__lien"><span class="wm-fdl__lien-cadre">' +
-  '<img src="/erin.png" alt="">' +
-  '<span class="wm-fdl__lien-credit">par Oshiruko</span></span>' +
+  '<img src="/erin.png" alt=""><span class="wm-fdl__lien-credit">par Oshiruko' +
+  '</span></span><span class="wm-fdl__lien-mots">' +
   '<span class="wm-fdl__lien-nom">Erin Kavanagh</span>' +
+  '<span class="wm-fdl__lien-rp"><span class="wm-fdl__ic wm-fdl__ic--plume">' +
+  '</span><span class="wm-fdl__bulle">2</span></span>' +
   '<span class="wm-fdl__lien-court">sa sœur de lac</span>' +
-  '<span class="wm-fdl__lien-long">Elles ont grandi sur la même rive.<br>' +
-  "Elle ne lui pardonne pas.</span></li>" +
-  '<li class="wm-fdl__lien"><span class="wm-fdl__lien-nom">Xaden Dalziel</span>' +
-  '<span class="wm-fdl__lien-court">le frère</span>' +
-  '<span class="wm-fdl__lien-long">Un silence de six ans.</span></li></ul></div>' +
-  '<div class="wm-fdl__bloc"><div class="wm-fdl__titre">Mes RP</div>' +
-  '<ul class="wm-fdl__rp"><li class="wm-fdl__rp-ligne">' +
-  '<span class="wm-fdl__rp-etat">en cours</span>' +
+  '<span class="wm-fdl__lien-long">Elles ont grandi sur la même rive.' +
+  '<br>La seule à qui il ne ment pas.</span></span></li><li class="wm-fdl__lien">' +
+  '<span class="wm-fdl__lien-mots"><span class="wm-fdl__lien-nom">Xaden Dalziel' +
+  '</span><span class="wm-fdl__lien-court">le frère</span>' +
+  '<span class="wm-fdl__lien-long">Un silence de six ans.</span></span></li></ul>' +
+  '</div><div class="wm-fdl__groupe">' +
+  '<div class="wm-fdl__groupe-titre">Les proches<span class="wm-fdl__bulle">2' +
+  '</span></div><ul class="wm-fdl__liens wm-fdl__liens--2 wm-fdl__liens--cartes">' +
+  '<li class="wm-fdl__lien"><span class="wm-fdl__lien-cadre">' +
+  '<img src="/mira.png" alt=""></span><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Mira Okonkwo</span>' +
+  '<span class="wm-fdl__lien-court">une vieille amie</span>' +
+  '<span class="wm-fdl__lien-long">Ils ont grandi dans la même rue.</span></span>' +
+  '</li><li class="wm-fdl__lien"><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Nora Vasquez</span>' +
+  '<span class="wm-fdl__lien-court">la rivale</span>' +
+  '<span class="wm-fdl__lien-long">Son troisième badge, une semaine avant lui.' +
+  "</span></span></li></ul></div></div></div>" +
+  '<div class="wm-fdl__panneau" data-wm-panneau="rp">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--rp"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span><span>Mes RP</span></div>' +
+  '<div class="wm-fdl__groupe"><div class="wm-fdl__groupe-titre">En cours' +
+  '<span class="wm-fdl__bulle">2</span></div>' +
+  '<ul class="wm-fdl__rp wm-fdl__rp--lignes"><li class="wm-fdl__rp-ligne">' +
   '<a class="wm-fdl__rp-titre" href="/t1028-">La brume ne lève pas</a>' +
-  '<span class="wm-fdl__rp-avec">avec Erin Kavanagh</span>' +
-  '<span class="wm-fdl__rp-dit">On cherche le phare.</span></li></ul></div></div>';
+  '<span class="wm-fdl__rp-etat wm-fdl__rp-etat--en-cours">en cours</span>' +
+  '<span class="wm-fdl__rp-ou">Plage Grain de Sel · avec Erin Kavanagh</span>' +
+  '<span class="wm-fdl__rp-dit">On cherche le phare.</span></li>' +
+  '<li class="wm-fdl__rp-ligne">' +
+  '<a class="wm-fdl__rp-titre" href="/t990-">Ce que la marée a laissé</a>' +
+  '<span class="wm-fdl__rp-etat wm-fdl__rp-etat--en-cours">en cours</span>' +
+  '<span class="wm-fdl__rp-ou">Plage Grain de Sel · avec Tom Ashby</span></li>' +
+  "</ul></div></div></div></div></div>";
+
+/** La même fiche en trois onglets, puis sans onglet : la même sortie,
+ *  avec l'essai `mise_en_page`. */
+const EN_TROIS_ONGLETS =
+  '<div class="wm-fdl wm-fdl--onglets wm-fdl--lac" data-wm-onglet="liens">' +
+  '<div class="wm-fdl__bandeau wm-fdl__bandeau--avatar">' +
+  '<img class="wm-fdl__flou" src="/avatar.png" alt="">' +
+  '<img class="wm-fdl__portrait" src="/avatar.png" alt="">' +
+  '<div class="wm-fdl__qui"><div class="wm-fdl__nom">Jake Dalziel</div>' +
+  '<div class="wm-fdl__sous">têtu · loyal · Palier 2</div>' +
+  '<div class="wm-fdl__citation">« Le lac rend toujours ce qu\'on lui confie. »' +
+  '</div></div></div><div class="wm-fdl__onglets">' +
+  '<span class="wm-fdl__onglet" data-wm-vers="identite">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--personne"></span><span>Identité</span>' +
+  '</span><span class="wm-fdl__onglet" data-wm-vers="liens">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--lien"></span><span>Liens</span>' +
+  '<span class="wm-fdl__bulle">4</span></span>' +
+  '<span class="wm-fdl__onglet" data-wm-vers="rp">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span><span>RP</span>' +
+  '<span class="wm-fdl__bulle">2</span></span></div><div class="wm-fdl__corps">' +
+  '<div class="wm-fdl__panneau" data-wm-panneau="identite">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--identite">' +
+  '<div class="wm-fdl__identite"><div class="wm-fdl__champs">' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--gateau"></span>' +
+  '<span class="wm-fdl__champ-nom">Âge</span>' +
+  '<span class="wm-fdl__champ-val">24 ans</span></div><div class="wm-fdl__champ">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--repere"></span>' +
+  '<span class="wm-fdl__champ-nom">Origines</span>' +
+  '<span class="wm-fdl__champ-val">Cap Sud</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--mallette">' +
+  '</span><span class="wm-fdl__champ-nom">Métier</span>' +
+  '<span class="wm-fdl__champ-val">garde-pêche à Portevent</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--feuille">' +
+  '</span><span class="wm-fdl__champ-nom">Nature</span>' +
+  '<span class="wm-fdl__champ-val">hardie</span></div><div class="wm-fdl__champ">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--coeur"></span>' +
+  '<span class="wm-fdl__champ-nom">Caractère</span>' +
+  '<span class="wm-fdl__champ-val">têtu, loyal, rancunier</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--personne">' +
+  '</span><span class="wm-fdl__champ-nom">Joué par</span>' +
+  '<span class="wm-fdl__champ-val">Callista</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--horloge">' +
+  '</span><span class="wm-fdl__champ-nom">Rythme</span>' +
+  '<span class="wm-fdl__champ-val">1 réponse par semaine</span></div></div>' +
+  '<div class="wm-fdl__colonne"><div class="wm-fdl__chiffres">' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--palier">' +
+  '</span><span class="wm-fdl__chiffre-val">2</span>' +
+  '<span class="wm-fdl__chiffre-mot">palier</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--etoile">' +
+  '</span><span class="wm-fdl__chiffre-val">0/8</span>' +
+  '<span class="wm-fdl__chiffre-mot">badges</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--ball"></span>' +
+  '<span class="wm-fdl__chiffre-val">0</span>' +
+  '<span class="wm-fdl__chiffre-mot">espèces</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--groupe">' +
+  '</span><span class="wm-fdl__chiffre-val">0</span>' +
+  '<span class="wm-fdl__chiffre-mot">équipe</span></div></div>' +
+  '<a class="wm-fdl__porte wm-fdl__porte--carte" href="/t77-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--carte"></span>' +
+  '<span class="wm-fdl__porte-mots">' +
+  '<span class="wm-fdl__porte-nom">Carte dresseur</span>' +
+  '<span class="wm-fdl__porte-dit">équipe, sac, badges, Pokédex</span></span>' +
+  '<span class="wm-fdl__ic wm-fdl__ic--fleche"></span></a>' +
+  '<a class="wm-fdl__porte wm-fdl__porte--presentation" href="/t412-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--page"></span>' +
+  '<span class="wm-fdl__porte-mots"><span class="wm-fdl__porte-nom">Présentation' +
+  '</span><span class="wm-fdl__porte-dit">validée</span></span>' +
+  '<span class="wm-fdl__ic wm-fdl__ic--fleche"></span></a></div></div></div>' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--histoire"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--livre"></span><span>Mon histoire</span>' +
+  '</div><div class="wm-fdl__texte">Il a grandi au bord du lac.' +
+  "<br>À seize ans il est parti.</div></div>" +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--chronologie">' +
+  '<div class="wm-fdl__titre"><span class="wm-fdl__ic wm-fdl__ic--livre"></span>' +
+  '<span>Quelques dates</span></div><ol class="wm-fdl__dates">' +
+  '<li class="wm-fdl__moment"><span class="wm-fdl__quand">12/03/2016</span>' +
+  '<span class="wm-fdl__date-titre">Le départ</span>' +
+  '<span class="wm-fdl__date-dit">Il quitte Cap Sud après une dispute avec Xaden.' +
+  '</span></li><li class="wm-fdl__moment wm-fdl__moment--vif">' +
+  '<span class="wm-fdl__quand">14/09/2026</span>' +
+  '<span class="wm-fdl__date-titre">Portevent</span>' +
+  '<span class="wm-fdl__date-dit">Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. ' +
+  '</span><span class="wm-fdl__lies"><span class="wm-fdl__ic wm-fdl__ic--lien">' +
+  '</span><span class="wm-fdl__lies-mot">liés</span>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--en-cours" href="/t990-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>Ce que la marée a laissé</a>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--cloture" href="/t1031-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>Le marché de Portevent</a>' +
+  '</span></li><li class="wm-fdl__moment wm-fdl__moment--vif">' +
+  '<span class="wm-fdl__quand">02/12/2026</span>' +
+  '<span class="wm-fdl__date-titre">La lettre</span>' +
+  '<span class="wm-fdl__date-dit">Retrouvée sur la plage. Il ne l\'a pas encore ouverte.' +
+  '</span><span class="wm-fdl__lies"><span class="wm-fdl__ic wm-fdl__ic--lien">' +
+  '</span><span class="wm-fdl__lies-mot">liés</span>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--en-cours" href="/t1028-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>La brume ne lève pas</a>' +
+  "</span></li></ol></div></div>" +
+  '<div class="wm-fdl__panneau" data-wm-panneau="liens">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--liens"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--lien"></span><span>Mes liens</span>' +
+  '<span class="wm-fdl__bulle">4</span></div><div class="wm-fdl__groupe">' +
+  '<div class="wm-fdl__groupe-titre">La famille<span class="wm-fdl__bulle">2' +
+  '</span></div><ul class="wm-fdl__liens wm-fdl__liens--2 wm-fdl__liens--cartes">' +
+  '<li class="wm-fdl__lien"><span class="wm-fdl__lien-cadre">' +
+  '<img src="/erin.png" alt=""><span class="wm-fdl__lien-credit">par Oshiruko' +
+  '</span></span><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Erin Kavanagh</span>' +
+  '<span class="wm-fdl__lien-rp"><span class="wm-fdl__ic wm-fdl__ic--plume">' +
+  '</span><span class="wm-fdl__bulle">2</span></span>' +
+  '<span class="wm-fdl__lien-court">sa sœur de lac</span>' +
+  '<span class="wm-fdl__lien-long">Elles ont grandi sur la même rive.' +
+  '<br>La seule à qui il ne ment pas.</span></span></li><li class="wm-fdl__lien">' +
+  '<span class="wm-fdl__lien-mots"><span class="wm-fdl__lien-nom">Xaden Dalziel' +
+  '</span><span class="wm-fdl__lien-court">le frère</span>' +
+  '<span class="wm-fdl__lien-long">Un silence de six ans.</span></span></li></ul>' +
+  '</div><div class="wm-fdl__groupe">' +
+  '<div class="wm-fdl__groupe-titre">Les proches<span class="wm-fdl__bulle">2' +
+  '</span></div><ul class="wm-fdl__liens wm-fdl__liens--2 wm-fdl__liens--cartes">' +
+  '<li class="wm-fdl__lien"><span class="wm-fdl__lien-cadre">' +
+  '<img src="/mira.png" alt=""></span><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Mira Okonkwo</span>' +
+  '<span class="wm-fdl__lien-court">une vieille amie</span>' +
+  '<span class="wm-fdl__lien-long">Ils ont grandi dans la même rue.</span></span>' +
+  '</li><li class="wm-fdl__lien"><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Nora Vasquez</span>' +
+  '<span class="wm-fdl__lien-court">la rivale</span>' +
+  '<span class="wm-fdl__lien-long">Son troisième badge, une semaine avant lui.' +
+  "</span></span></li></ul></div></div></div>" +
+  '<div class="wm-fdl__panneau" data-wm-panneau="rp">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--rp"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span><span>Mes RP</span></div>' +
+  '<div class="wm-fdl__groupe"><div class="wm-fdl__groupe-titre">En cours' +
+  '<span class="wm-fdl__bulle">2</span></div>' +
+  '<ul class="wm-fdl__rp wm-fdl__rp--lignes"><li class="wm-fdl__rp-ligne">' +
+  '<a class="wm-fdl__rp-titre" href="/t1028-">La brume ne lève pas</a>' +
+  '<span class="wm-fdl__rp-etat wm-fdl__rp-etat--en-cours">en cours</span>' +
+  '<span class="wm-fdl__rp-ou">Plage Grain de Sel · avec Erin Kavanagh</span>' +
+  '<span class="wm-fdl__rp-dit">On cherche le phare.</span></li>' +
+  '<li class="wm-fdl__rp-ligne">' +
+  '<a class="wm-fdl__rp-titre" href="/t990-">Ce que la marée a laissé</a>' +
+  '<span class="wm-fdl__rp-etat wm-fdl__rp-etat--en-cours">en cours</span>' +
+  '<span class="wm-fdl__rp-ou">Plage Grain de Sel · avec Tom Ashby</span></li>' +
+  "</ul></div></div></div></div></div>";
+const SANS_ONGLET = '<div class="wm-fdl wm-fdl--suite wm-fdl--lac" data-wm-onglet="liens">' +
+  '<div class="wm-fdl__bandeau wm-fdl__bandeau--avatar">' +
+  '<img class="wm-fdl__flou" src="/avatar.png" alt="">' +
+  '<img class="wm-fdl__portrait" src="/avatar.png" alt="">' +
+  '<div class="wm-fdl__qui"><div class="wm-fdl__nom">Jake Dalziel</div>' +
+  '<div class="wm-fdl__sous">têtu · loyal · Palier 2</div>' +
+  '<div class="wm-fdl__citation">« Le lac rend toujours ce qu\'on lui confie. »' +
+  '</div></div></div><div class="wm-fdl__corps">' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--identite">' +
+  '<div class="wm-fdl__identite"><div class="wm-fdl__champs">' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--gateau"></span>' +
+  '<span class="wm-fdl__champ-nom">Âge</span>' +
+  '<span class="wm-fdl__champ-val">24 ans</span></div><div class="wm-fdl__champ">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--repere"></span>' +
+  '<span class="wm-fdl__champ-nom">Origines</span>' +
+  '<span class="wm-fdl__champ-val">Cap Sud</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--mallette">' +
+  '</span><span class="wm-fdl__champ-nom">Métier</span>' +
+  '<span class="wm-fdl__champ-val">garde-pêche à Portevent</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--feuille">' +
+  '</span><span class="wm-fdl__champ-nom">Nature</span>' +
+  '<span class="wm-fdl__champ-val">hardie</span></div><div class="wm-fdl__champ">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--coeur"></span>' +
+  '<span class="wm-fdl__champ-nom">Caractère</span>' +
+  '<span class="wm-fdl__champ-val">têtu, loyal, rancunier</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--personne">' +
+  '</span><span class="wm-fdl__champ-nom">Joué par</span>' +
+  '<span class="wm-fdl__champ-val">Callista</span></div>' +
+  '<div class="wm-fdl__champ"><span class="wm-fdl__ic wm-fdl__ic--horloge">' +
+  '</span><span class="wm-fdl__champ-nom">Rythme</span>' +
+  '<span class="wm-fdl__champ-val">1 réponse par semaine</span></div></div>' +
+  '<div class="wm-fdl__colonne"><div class="wm-fdl__chiffres">' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--palier">' +
+  '</span><span class="wm-fdl__chiffre-val">2</span>' +
+  '<span class="wm-fdl__chiffre-mot">palier</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--etoile">' +
+  '</span><span class="wm-fdl__chiffre-val">0/8</span>' +
+  '<span class="wm-fdl__chiffre-mot">badges</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--ball"></span>' +
+  '<span class="wm-fdl__chiffre-val">0</span>' +
+  '<span class="wm-fdl__chiffre-mot">espèces</span></div>' +
+  '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--groupe">' +
+  '</span><span class="wm-fdl__chiffre-val">0</span>' +
+  '<span class="wm-fdl__chiffre-mot">équipe</span></div></div>' +
+  '<a class="wm-fdl__porte wm-fdl__porte--carte" href="/t77-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--carte"></span>' +
+  '<span class="wm-fdl__porte-mots">' +
+  '<span class="wm-fdl__porte-nom">Carte dresseur</span>' +
+  '<span class="wm-fdl__porte-dit">équipe, sac, badges, Pokédex</span></span>' +
+  '<span class="wm-fdl__ic wm-fdl__ic--fleche"></span></a>' +
+  '<a class="wm-fdl__porte wm-fdl__porte--presentation" href="/t412-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--page"></span>' +
+  '<span class="wm-fdl__porte-mots"><span class="wm-fdl__porte-nom">Présentation' +
+  '</span><span class="wm-fdl__porte-dit">validée</span></span>' +
+  '<span class="wm-fdl__ic wm-fdl__ic--fleche"></span></a></div></div></div>' +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--histoire"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--livre"></span><span>Mon histoire</span>' +
+  '</div><div class="wm-fdl__texte">Il a grandi au bord du lac.' +
+  "<br>À seize ans il est parti.</div></div>" +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--chronologie">' +
+  '<div class="wm-fdl__titre"><span class="wm-fdl__ic wm-fdl__ic--livre"></span>' +
+  '<span>Quelques dates</span></div><ol class="wm-fdl__dates">' +
+  '<li class="wm-fdl__moment"><span class="wm-fdl__quand">12/03/2016</span>' +
+  '<span class="wm-fdl__date-titre">Le départ</span>' +
+  '<span class="wm-fdl__date-dit">Il quitte Cap Sud après une dispute avec Xaden.' +
+  '</span></li><li class="wm-fdl__moment wm-fdl__moment--vif">' +
+  '<span class="wm-fdl__quand">14/09/2026</span>' +
+  '<span class="wm-fdl__date-titre">Portevent</span>' +
+  '<span class="wm-fdl__date-dit">Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. Les premières semaines, il ne parle à personne : il compte les filets et rentre avant la nuit. ' +
+  '</span><span class="wm-fdl__lies"><span class="wm-fdl__ic wm-fdl__ic--lien">' +
+  '</span><span class="wm-fdl__lies-mot">liés</span>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--en-cours" href="/t990-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>Ce que la marée a laissé</a>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--cloture" href="/t1031-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>Le marché de Portevent</a>' +
+  '</span></li><li class="wm-fdl__moment wm-fdl__moment--vif">' +
+  '<span class="wm-fdl__quand">02/12/2026</span>' +
+  '<span class="wm-fdl__date-titre">La lettre</span>' +
+  '<span class="wm-fdl__date-dit">Retrouvée sur la plage. Il ne l\'a pas encore ouverte.' +
+  '</span><span class="wm-fdl__lies"><span class="wm-fdl__ic wm-fdl__ic--lien">' +
+  '</span><span class="wm-fdl__lies-mot">liés</span>' +
+  '<a class="wm-fdl__puce-rp wm-fdl__puce-rp--en-cours" href="/t1028-">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span>La brume ne lève pas</a>' +
+  '</span></li></ol></div><div class="wm-fdl__bloc wm-fdl__bloc--liens">' +
+  '<div class="wm-fdl__titre"><span class="wm-fdl__ic wm-fdl__ic--lien"></span>' +
+  '<span>Mes liens</span><span class="wm-fdl__bulle">4</span></div>' +
+  '<div class="wm-fdl__groupe"><div class="wm-fdl__groupe-titre">La famille' +
+  '<span class="wm-fdl__bulle">2</span></div>' +
+  '<ul class="wm-fdl__liens wm-fdl__liens--2 wm-fdl__liens--cartes">' +
+  '<li class="wm-fdl__lien"><span class="wm-fdl__lien-cadre">' +
+  '<img src="/erin.png" alt=""><span class="wm-fdl__lien-credit">par Oshiruko' +
+  '</span></span><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Erin Kavanagh</span>' +
+  '<span class="wm-fdl__lien-rp"><span class="wm-fdl__ic wm-fdl__ic--plume">' +
+  '</span><span class="wm-fdl__bulle">2</span></span>' +
+  '<span class="wm-fdl__lien-court">sa sœur de lac</span>' +
+  '<span class="wm-fdl__lien-long">Elles ont grandi sur la même rive.' +
+  '<br>La seule à qui il ne ment pas.</span></span></li><li class="wm-fdl__lien">' +
+  '<span class="wm-fdl__lien-mots"><span class="wm-fdl__lien-nom">Xaden Dalziel' +
+  '</span><span class="wm-fdl__lien-court">le frère</span>' +
+  '<span class="wm-fdl__lien-long">Un silence de six ans.</span></span></li></ul>' +
+  '</div><div class="wm-fdl__groupe">' +
+  '<div class="wm-fdl__groupe-titre">Les proches<span class="wm-fdl__bulle">2' +
+  '</span></div><ul class="wm-fdl__liens wm-fdl__liens--2 wm-fdl__liens--cartes">' +
+  '<li class="wm-fdl__lien"><span class="wm-fdl__lien-cadre">' +
+  '<img src="/mira.png" alt=""></span><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Mira Okonkwo</span>' +
+  '<span class="wm-fdl__lien-court">une vieille amie</span>' +
+  '<span class="wm-fdl__lien-long">Ils ont grandi dans la même rue.</span></span>' +
+  '</li><li class="wm-fdl__lien"><span class="wm-fdl__lien-mots">' +
+  '<span class="wm-fdl__lien-nom">Nora Vasquez</span>' +
+  '<span class="wm-fdl__lien-court">la rivale</span>' +
+  '<span class="wm-fdl__lien-long">Son troisième badge, une semaine avant lui.' +
+  "</span></span></li></ul></div></div>" +
+  '<div class="wm-fdl__bloc wm-fdl__bloc--rp"><div class="wm-fdl__titre">' +
+  '<span class="wm-fdl__ic wm-fdl__ic--plume"></span><span>Mes RP</span></div>' +
+  '<div class="wm-fdl__groupe"><div class="wm-fdl__groupe-titre">En cours' +
+  '<span class="wm-fdl__bulle">2</span></div>' +
+  '<ul class="wm-fdl__rp wm-fdl__rp--lignes"><li class="wm-fdl__rp-ligne">' +
+  '<a class="wm-fdl__rp-titre" href="/t1028-">La brume ne lève pas</a>' +
+  '<span class="wm-fdl__rp-etat wm-fdl__rp-etat--en-cours">en cours</span>' +
+  '<span class="wm-fdl__rp-ou">Plage Grain de Sel · avec Erin Kavanagh</span>' +
+  '<span class="wm-fdl__rp-dit">On cherche le phare.</span></li>' +
+  '<li class="wm-fdl__rp-ligne">' +
+  '<a class="wm-fdl__rp-titre" href="/t990-">Ce que la marée a laissé</a>' +
+  '<span class="wm-fdl__rp-etat wm-fdl__rp-etat--en-cours">en cours</span>' +
+  '<span class="wm-fdl__rp-ou">Plage Grain de Sel · avec Tom Ashby</span></li>' +
+  "</ul></div></div></div></div>";
 
 const SUJET = (fiche) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>La fiche</title>
@@ -405,7 +782,7 @@ console.log("\n── et le brouillon de quelqu'un ──");
 }
 
 // ── 5 · la fiche publiée, dans un message ───────────────────────────
-console.log("\n── la fiche, dans un sujet de 760 ──");
+console.log("\n── la fiche dans son message ──");
 {
   const { p, erreurs } = await monter({
     adresse: "/t1-sa-fiche",
@@ -417,13 +794,19 @@ console.log("\n── la fiche, dans un sujet de 760 ──");
       const e = document.querySelector(s);
       if (e === null) return null;
       const b = e.getBoundingClientRect();
-      return { l: Math.round(b.width), h: Math.round(b.height), x: Math.round(b.left) };
+      return {
+        l: Math.round(b.width),
+        h: Math.round(b.height),
+        x: Math.round(b.left),
+        y: Math.round(b.top),
+      };
     };
     const liens = document.querySelector(".wm-fdl__liens");
     return {
-      tete: r(".wm-fdl__tete"),
       portrait: r(".wm-fdl__portrait"),
       qui: r(".wm-fdl__qui"),
+      champs: r(".wm-fdl__champs"),
+      colonne: r(".wm-fdl__colonne"),
       colonnes: liens === null ? "" : getComputedStyle(liens).gridTemplateColumns,
       //  AUCUN `<p>` DANS LE MODÈLE : c'est la seule défense contre
       //  `#modernbb .postbody .content p`, qui gagne contre une règle
@@ -439,22 +822,40 @@ console.log("\n── la fiche, dans un sujet de 760 ──");
         const bc = c.getBoundingClientRect(), bi = i.getBoundingClientRect();
         return bc.bottom <= bi.bottom + 1 && bc.top >= bi.top - 1;
       })(),
-      //  LA DATE EST UNE COLONNE, et le titre une autre : c'est ce qui
-      //  fait qu'on lit une chronologie en descendant la gauche.
-      //
-      //  ON MESURE LES DEUX LIGNES, PAS UNE. Sur une seule, « la date
-      //  est à gauche du titre » est vrai du simple flux en ligne : la
-      //  mesure passait sans la feuille, donc elle ne mesurait rien.
-      //  Ce qu'une grille donne et que le flux ne donne pas, c'est que
-      //  les deux dates partagent un bord, et les deux titres un
-      //  autre — même quand la première date est plus courte.
-      dateEnColonne: (() => {
+      //  LA CHRONOLOGIE : les dates partagent un bord, ET ce bord est
+      //  décalé du point de départ du moment — le trait et ses points
+      //  sont à gauche. Sans la feuille, les deux bords coïncident.
+      chrono: (() => {
+        const m = [...document.querySelectorAll(".wm-fdl__moment")];
         const q = [...document.querySelectorAll(".wm-fdl__quand")];
-        const t = [...document.querySelectorAll(".wm-fdl__date-titre")];
-        if (q.length < 2 || t.length < 2) return null;
+        if (m.length < 2 || q.length < 2) return null;
         const g = (e) => Math.round(e.getBoundingClientRect().left);
-        return g(q[0]) === g(q[1]) && g(t[0]) === g(t[1]) &&
-          g(t[0]) > Math.round(q[0].getBoundingClientRect().right);
+        return { meme: g(q[0]) === g(q[1]), retrait: g(q[0]) - g(m[0]) };
+      })(),
+      //  UNE ICÔNE EST UN DESSIN : son `::before` a une taille et un
+      //  masque. Sans la feuille, c'est un `span` vide de 0 px.
+      icone: (() => {
+        const i = document.querySelector(".wm-fdl__champ .wm-fdl__ic");
+        if (i === null) return null;
+        const avant = getComputedStyle(i, "::before");
+        return {
+          l: Math.round(i.getBoundingClientRect().width),
+          masque: (avant.maskImage ?? avant.webkitMaskImage ?? "").startsWith("url("),
+        };
+      })(),
+      //  LES NOMBRES SEULS DANS UNE BULLE : ronde, et pas plus étroite
+      //  qu'elle n'est haute.
+      bulle: (() => {
+        const b = document.querySelector(".wm-fdl__groupe-titre .wm-fdl__bulle");
+        if (b === null) return null;
+        const r2 = b.getBoundingClientRect();
+        return { rond: getComputedStyle(b).borderRadius, carre: r2.width >= r2.height - 1 };
+      })(),
+      //  UN TEXTE LONG DÉFILE DANS SA HAUTEUR.
+      defile: (() => {
+        const d = [...document.querySelectorAll(".wm-fdl__date-dit")]
+          .find((e) => e.scrollHeight > e.clientHeight + 2);
+        return d !== undefined && getComputedStyle(d).overflowY === "auto";
       })(),
     };
   });
@@ -466,27 +867,169 @@ console.log("\n── la fiche, dans un sujet de 760 ──");
     vu.colonnes.split(" ").length === 2,
     vu.colonnes,
   );
-  //  LE PORTRAIT ET LE NOM CÔTE À CÔTE, pas l'un sous l'autre. « on a
-  //  l'avatar et les champs classiques » — et deux blocs empilés
-  //  satisfaisaient « le portrait est à gauche » sans que la tête soit
-  //  en deux colonnes.
+  //  LE PORTRAIT ET LE NOM CÔTE À CÔTE, dans le bandeau.
   ok(
     "le portrait et le nom sont côte à côte",
-    vu.qui.x >= vu.portrait.x + vu.portrait.l,
+    vu.portrait !== null && vu.qui !== null && vu.qui.x >= vu.portrait.x + vu.portrait.l,
     { portrait: vu.portrait, qui: vu.qui },
   );
+  //  « les deux blocs doivent faire la même hauteur » — 24 décembre.
+  ok(
+    "les champs et la colonne des chiffres font la même hauteur",
+    vu.champs !== null && vu.colonne !== null && Math.abs(vu.champs.h - vu.colonne.h) <= 1 &&
+      vu.champs.y === vu.colonne.y,
+    { champs: vu.champs, colonne: vu.colonne },
+  );
   ok("le crédit est posé SUR l'image", vu.credit === true, vu.credit);
-  ok("la date est dans sa colonne, le titre dans la sienne", vu.dateEnColonne === true);
+  ok(
+    "les dates s'alignent, en retrait du trait de la chronologie",
+    vu.chrono !== null && vu.chrono.meme && vu.chrono.retrait >= 20,
+    vu.chrono,
+  );
+  ok(
+    "une icône se dessine : une boîte et un masque",
+    vu.icone !== null && vu.icone.l >= 20 && vu.icone.masque,
+    vu.icone,
+  );
+  ok(
+    "un nombre seul est dans une bulle ronde",
+    vu.bulle !== null && vu.bulle.carre && vu.bulle.rond !== "0px",
+    vu.bulle,
+  );
+  ok("un moment trop long défile dans sa hauteur", vu.defile === true);
   ok("et la console est muette", erreurs.length === 0, erreurs);
   await p.close();
 }
 
-// ── 6 · une et trois colonnes ───────────────────────────────────────
+// ── 5 bis · les onglets ─────────────────────────────────────────────
+//
+//  « propose une fiche avec onglets, une fiche sans onglet. Une fiche
+//  avec l'identité puis deux onglets liens & rps » — 24 décembre.
+console.log("\n── les onglets ──");
+const ceQuOnVoit = (p) =>
+  p.evaluate(() => {
+    const vis = (s) => {
+      const e = document.querySelector(s);
+      return e !== null && e.getClientRects().length > 0 &&
+        getComputedStyle(e).visibility !== "hidden";
+    };
+    return {
+      vivante: document.querySelector(".wm-fdl")?.classList.contains("wm-fdl--vivante") ??
+        false,
+      barre: vis(".wm-fdl__onglets"),
+      roles: document.querySelector(".wm-fdl__onglets")?.getAttribute("role") ?? null,
+      liens: vis('[data-wm-panneau="liens"]'),
+      rp: vis('[data-wm-panneau="rp"]'),
+      identite: vis('[data-wm-panneau="identite"]'),
+      fixe: vis(".wm-fdl__fixe"),
+      choisi: document.querySelector('[aria-selected="true"]')?.getAttribute("data-wm-vers") ??
+        null,
+      adresse: location.hash,
+    };
+  });
+{
+  const { p, erreurs } = await monter({
+    adresse: "/t1-sa-fiche",
+    html: SUJET(FICHE),
+    large: 760,
+  });
+  const avant = await ceQuOnVoit(p);
+  ok("le module allume la fiche, et la barre apparaît", avant.vivante && avant.barre, avant);
+  ok("la barre est une liste d'onglets pour un lecteur d'écran", avant.roles === "tablist");
+  ok(
+    "l'onglet choisi dans le carnet s'ouvre, l'autre se cache",
+    avant.choisi === "liens" && avant.liens && !avant.rp,
+    avant,
+  );
+  ok("l'identité reste en haut, hors des onglets", avant.fixe, avant);
+  await p.click('[data-wm-vers="rp"]');
+  const apres = await ceQuOnVoit(p);
+  ok(
+    "un clic sur RP montre les RP et cache les liens",
+    apres.rp && !apres.liens && apres.choisi === "rp",
+    apres,
+  );
+  ok("et l'adresse le retient, pour envoyer la fiche ouverte", apres.adresse === "#fiche-rp");
+  await p.focus('[data-wm-vers="rp"]');
+  await p.keyboard.press("ArrowRight");
+  const clavier = await ceQuOnVoit(p);
+  ok("les flèches tournent d'un onglet à l'autre", clavier.choisi === "liens" && clavier.liens);
+  ok("et la console est muette", erreurs.length === 0, erreurs);
+  await p.close();
+}
+{
+  //  UNE ANCRE OUVRE SA PARTIE, même si le joueur en a choisi une autre.
+  const { p } = await monter({
+    adresse: "/t1-sa-fiche#fiche-rp",
+    html: SUJET(FICHE),
+    large: 760,
+  });
+  const vu = await ceQuOnVoit(p);
+  ok("#fiche-rp ouvre la fiche sur ses RP", vu.choisi === "rp" && vu.rp && !vu.liens, vu);
+  await p.close();
+}
+{
+  const { p } = await monter({
+    adresse: "/t1-sa-fiche",
+    html: SUJET(EN_TROIS_ONGLETS),
+    large: 760,
+  });
+  const vu = await ceQuOnVoit(p);
+  ok(
+    "en trois onglets, l'identité est un onglet comme les autres",
+    vu.choisi === "liens" && !vu.identite && !vu.fixe,
+    vu,
+  );
+  //  LA PASTILLE À CHEVAL SUR LE BANDEAU : elle commence avant qu'il
+  //  ne finisse.
+  const cheval = await p.evaluate(() => {
+    const b = document.querySelector(".wm-fdl__bandeau").getBoundingClientRect();
+    const o = document.querySelector(".wm-fdl__onglets").getBoundingClientRect();
+    return o.top < b.bottom && o.bottom > b.bottom;
+  });
+  ok("et la pastille est posée à cheval sur le bandeau", cheval);
+  await p.close();
+}
+{
+  //  SANS LE MODULE, TOUT SE LIT : la page n'a pas de script.
+  const nu = await nav.newPage({ viewport: { width: 760, height: 1000 } });
+  await nu.route(
+    "**/*",
+    (r) =>
+      /\.(png|jpe?g)$/.test(new URL(r.request().url()).pathname)
+        ? r.fulfill({
+          contentType: "image/svg+xml",
+          body: "<svg xmlns='http://www.w3.org/2000/svg'/>",
+        })
+        : r.fulfill({ contentType: "text/html; charset=utf-8", body: SUJET(FICHE) }),
+  );
+  await nu.goto("http://wild-mystery.test/t1-sans-script");
+  const vu = await ceQuOnVoit(nu);
+  ok(
+    "sans JavaScript, la barre est cachée et les deux parties se lisent",
+    !vu.vivante && !vu.barre && vu.liens && vu.rp && vu.fixe,
+    vu,
+  );
+  await nu.close();
+}
+{
+  const { p } = await monter({ adresse: "/t1-sa-fiche", html: SUJET(SANS_ONGLET), large: 760 });
+  const vu = await ceQuOnVoit(p);
+  const blocs = await p.evaluate(() =>
+    [".wm-fdl__bloc--identite", ".wm-fdl__bloc--liens", ".wm-fdl__bloc--rp"].every((s) =>
+      (document.querySelector(s)?.getClientRects().length ?? 0) > 0
+    )
+  );
+  ok("sans onglet, rien à allumer et tout se lit", !vu.barre && blocs, vu);
+  await p.close();
+}
+
+// ── 6 · une et trois colonnes, cartes et liste ──────────────────────
 console.log("\n── une, deux, trois colonnes ──");
 for (const combien of [1, 3]) {
   const { p } = await monter({
     adresse: "/t1-sa-fiche",
-    html: SUJET(FICHE.replace("wm-fdl__liens--2", `wm-fdl__liens--${combien}`)),
+    html: SUJET(FICHE.replaceAll("wm-fdl__liens--2", `wm-fdl__liens--${combien}`)),
     large: 760,
   });
   const colonnes = await p.evaluate(() =>
@@ -496,6 +1039,41 @@ for (const combien of [1, 3]) {
   ok(`« ${combien} par ligne » donne ${combien} colonne(s)`, colonnes === combien, colonnes);
   await p.close();
 }
+{
+  //  EN LISTE, l'image se cache ; avec l'image ronde, elle revient en
+  //  rond et petite.
+  const liste = FICHE.replaceAll("wm-fdl__liens--cartes", "wm-fdl__liens--liste");
+  for (const ronde of [false, true]) {
+    const { p } = await monter({
+      adresse: "/t1-sa-fiche",
+      html: SUJET(
+        ronde
+          ? liste.replaceAll(
+            "wm-fdl__liens--liste",
+            "wm-fdl__liens--liste wm-fdl__liens--ronde",
+          )
+          : liste,
+      ),
+      large: 760,
+    });
+    const vu = await p.evaluate(() => {
+      const i = document.querySelector(".wm-fdl__lien-cadre img");
+      if (i === null) return null;
+      const b = i.getBoundingClientRect();
+      return { l: Math.round(b.width), rond: getComputedStyle(i).borderRadius };
+    });
+    if (ronde) {
+      ok(
+        "en liste avec l'image ronde : une pastille de 32 px",
+        vu !== null && vu.l === 32 && vu.rond === "50%",
+        vu,
+      );
+    } else {
+      ok("en liste, l'image ne s'affiche pas", vu !== null && vu.l === 0, vu);
+    }
+    await p.close();
+  }
+}
 
 // ── 7 · le téléphone ────────────────────────────────────────────────
 console.log("\n── à 390 de large ──");
@@ -504,13 +1082,16 @@ console.log("\n── à 390 de large ──");
   const vu = await p.evaluate(() => ({
     deborde: document.documentElement.scrollWidth > innerWidth + 1,
     //  TROIS COLONNES DANS 320 PX NE SONT PAS TROIS COLONNES, ce sont
-    //  trois mots par ligne. La règle de repli doit battre `--2` et
-    //  `--3`, qui ont la même spécificité et viennent avant.
+    //  trois mots par ligne. La règle de repli écoute la LARGEUR DE LA
+    //  FICHE (`@container`), pas celle de l'écran.
     colonnes: getComputedStyle(document.querySelector(".wm-fdl__liens"))
+      .gridTemplateColumns.split(" ").length,
+    identite: getComputedStyle(document.querySelector(".wm-fdl__identite"))
       .gridTemplateColumns.split(" ").length,
   }));
   ok("rien ne déborde", !vu.deborde, vu);
   ok("les liens repassent en une colonne", vu.colonnes === 1, vu.colonnes);
+  ok("l'identité aussi", vu.identite === 1, vu.identite);
   await p.close();
 }
 
@@ -523,7 +1104,9 @@ console.log("\n── à 390 de large ──");
 /*  LE SUJET DE LA FICHE, réduit à ce que la page lit : le fil d'Ariane
     (jamais le menu, qui liste f78 partout), le premier message, son
     auteur dans `.postprofile-name`, et la fiche dans `.content`. */
-const SUJET_PUBLIE = ({ auteur = 4, forum = "/f78-repertoires-liens-rp", fiche = FICHE } = {}) =>
+const SUJET_PUBLIE = (
+  { auteur = 4, forum = "/f78-repertoires-liens-rp", fiche = FICHE } = {},
+) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Jake Dalziel</title>
 <style>${lire("panneau-admin/jetons.css")}</style>
 <style>${lire("css/wild-mystery.css")}</style>
@@ -657,7 +1240,7 @@ console.log("\n── l'édition demandée par « Actualiser » ──");
   const { p, erreurs } = await monter({
     adresse: "/post?p=15876&mode=editpost&wm=fiche",
     html: POSTER({
-      brouillon: "<div class=\"wm-fdl\"><div>l'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]",
+      brouillon: '<div class="wm-fdl"><div>l\'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]',
       titre: "Jake Dalziel",
     }),
   });
@@ -675,7 +1258,11 @@ console.log("\n── l'édition demandée par « Actualiser » ──");
   );
   await p.click('#postingbox input[type="submit"]');
   const retenu = await p.evaluate(() => sessionStorage.getItem("wm.fiche.envoyee"));
-  ok("ET L'ENVOI EST RETENU pour que le sujet la dise à jour", /^\d+$/.test(retenu ?? ""), retenu);
+  ok(
+    "ET L'ENVOI EST RETENU pour que le sujet la dise à jour",
+    /^\d+$/.test(retenu ?? ""),
+    retenu,
+  );
   ok("aucune erreur", erreurs.length === 0, erreurs);
   await p.close();
 }
@@ -747,5 +1334,7 @@ if (Deno.args.includes("--photo")) {
 }
 
 await nav.close();
-console.log(soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`);
+console.log(
+  soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
+);
 if (soucis.length > 0) Deno.exit(1);

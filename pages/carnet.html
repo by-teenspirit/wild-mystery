@@ -1660,6 +1660,165 @@
               </div>
             </div>
 
+            <!--  ── LA FORME DE LA FICHE, ET SON APERÇU (0158) ───────────
+
+                  « propose une fiche avec onglets, une fiche sans onglet.
+                  Une fiche avec l'identité puis deux onglets liens & rps »
+                  · « tu vas proposer 1 2 3 aux joueurs » · « j'aimerai
+                  aussi que la personne puisse avoir un aperçu concret et
+                  rapide, en temps réel, des choix qu'elle fait »
+                  — 24 décembre.
+
+                  L'APERÇU EST LA VRAIE FICHE : `fiche_apercu` rend le même
+                  HTML que le message publié. Survoler essaie, cliquer
+                  garde, et le forum ne change qu'avec « Mettre à jour ».
+                  ──────────────────────────────────────────────────  -->
+            <div class="wm-carnet__bloc wm-forme" data-wm-forme>
+              <div class="wm-carnet__bloc-tete">
+                <h2 class="wm-carnet__bloc-titre">L'allure de ta fiche</h2>
+                <p class="wm-carnet__bloc-dit">
+              Passe la souris sur un choix pour l'essayer dans l'aperçu ;
+              clique pour le garder. Le sujet ne change qu'avec « Mettre à
+              jour ma fiche ».
+            </p>
+              </div>
+              <div class="wm-forme__corps">
+                <div class="wm-forme__reglages">
+                <fieldset class="wm-forme__partie">
+                  <legend class="wm-forme__titre">Mise en page</legend>
+                  <div class="wm-forme__vignettes">
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="identite-onglets" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--fixe" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">L'identité, puis 2 onglets</span>
+                  </button>
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="onglets" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--onglets" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">Trois onglets</span>
+                  </button>
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="suite" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--suite" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">Sans onglet</span>
+                  </button>
+                  </div>
+                  <div class="wm-forme__rangee" data-wm-forme-rangee-onglet>
+                    <span class="wm-forme__mot">Onglet ouvert à l'arrivée</span>
+                    <span class="wm-forme__segs">
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="identite" aria-pressed="false">Identité</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="liens" aria-pressed="false">Liens</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="rp" aria-pressed="false">RP</button>
+                    </span>
+                  </div>
+                </fieldset>
+
+                <fieldset class="wm-forme__partie">
+                  <legend class="wm-forme__titre">Bandeau</legend>
+                  <div class="wm-forme__vignettes">
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="avatar" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--avatar" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">Avatar</span>
+                  </button>
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="gifs" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--gifs" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">Deux gifs</span>
+                  </button>
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="icone" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--icone" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">Icône</span>
+                  </button>
+                  </div>
+                  <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_un" hidden>
+                    <span class="wm-forme__mot">Premier gif <span class="wm-forme__dit">200×100 conseillé</span></span>
+                    <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_un">
+                  </label>
+                  <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_deux" hidden>
+                    <span class="wm-forme__mot">Second gif</span>
+                    <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_deux">
+                  </label>
+                  <label class="wm-forme__champ" data-wm-forme-zone-champ="icone" hidden>
+                    <span class="wm-forme__mot">Icône <span class="wm-forme__dit">100×100, affichée en rond</span></span>
+                    <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="icone">
+                  </label>
+                  <div class="wm-forme__rangee">
+                    <span class="wm-forme__mot">Teinte</span>
+                    <span class="wm-forme__teintes">
+                    <button type="button" class="wm-forme__teinte wm-forme__teinte--lac" data-wm-forme-choix="teinte" data-wm-forme-valeur="lac" aria-pressed="false"><span class="wm-forme__teinte-mot">lac</span></button>
+                    <button type="button" class="wm-forme__teinte wm-forme__teinte--brique" data-wm-forme-choix="teinte" data-wm-forme-valeur="brique" aria-pressed="false"><span class="wm-forme__teinte-mot">brique</span></button>
+                    <button type="button" class="wm-forme__teinte wm-forme__teinte--mousse" data-wm-forme-choix="teinte" data-wm-forme-valeur="mousse" aria-pressed="false"><span class="wm-forme__teinte-mot">mousse</span></button>
+                    <button type="button" class="wm-forme__teinte wm-forme__teinte--ecorce" data-wm-forme-choix="teinte" data-wm-forme-valeur="ecorce" aria-pressed="false"><span class="wm-forme__teinte-mot">écorce</span></button>
+                    <button type="button" class="wm-forme__teinte wm-forme__teinte--braise" data-wm-forme-choix="teinte" data-wm-forme-valeur="braise" aria-pressed="false"><span class="wm-forme__teinte-mot">braise</span></button>
+                    <button type="button" class="wm-forme__teinte wm-forme__teinte--nuit" data-wm-forme-choix="teinte" data-wm-forme-valeur="nuit" aria-pressed="false"><span class="wm-forme__teinte-mot">nuit</span></button>
+                    </span>
+                  </div>
+                  <label class="wm-forme__champ">
+                    <span class="wm-forme__mot">Citation sous le nom</span>
+                    <input type="text" maxlength="200" placeholder="Le lac rend toujours ce qu'on lui confie." data-wm-forme-champ="citation">
+                  </label>
+                <div class="wm-forme__rangee">
+                  <span class="wm-forme__mot">Afficher la citation</span>
+                  <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="citation_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher la citation</span></button>
+                </div>
+                </fieldset>
+
+                <fieldset class="wm-forme__partie">
+                  <legend class="wm-forme__titre">Identité</legend>
+                <div class="wm-forme__rangee">
+                  <span class="wm-forme__mot">Chiffres du dresseur</span>
+                  <span class="wm-forme__dit">palier, badges, espèces, équipe</span>
+                  <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="stats_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Chiffres du dresseur</span></button>
+                </div>
+                </fieldset>
+
+                <fieldset class="wm-forme__partie">
+                  <legend class="wm-forme__titre">Liens</legend>
+                  <div class="wm-forme__rangee">
+                    <span class="wm-forme__mot">Affichage</span>
+                    <span class="wm-forme__segs">
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="liste" aria-pressed="false">Liste</button>
+                    </span>
+                  </div>
+                  <div class="wm-forme__rangee">
+                    <span class="wm-forme__mot">Rangement</span>
+                    <span class="wm-forme__segs">
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="categorie" aria-pressed="false">Par catégorie</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="bloc" aria-pressed="false">Un seul bloc</button>
+                    </span>
+                  </div>
+                <div class="wm-forme__rangee" data-wm-forme-rangee-ronde>
+                  <span class="wm-forme__mot">Petite image ronde</span>
+                  <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="liens_ronde" aria-checked="false"><span class="wm-forme__bascule-mot">Petite image ronde</span></button>
+                </div>
+                </fieldset>
+
+                <fieldset class="wm-forme__partie">
+                  <legend class="wm-forme__titre">RP</legend>
+                  <div class="wm-forme__rangee">
+                    <span class="wm-forme__mot">Affichage</span>
+                    <span class="wm-forme__segs">
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="rp_affichage" data-wm-forme-valeur="lignes" aria-pressed="false">Lignes</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="rp_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
+                    </span>
+                  </div>
+                </fieldset>
+                </div>
+
+                <div class="wm-forme__vue">
+                  <div class="wm-forme__vue-tete">
+                    <p class="wm-forme__titre">Ce que les autres verront</p>
+                    <span class="wm-forme__segs">
+                      <button type="button" class="wm-forme__seg" data-wm-forme-appareil="ordinateur" aria-pressed="true">Ordinateur</button>
+                      <button type="button" class="wm-forme__seg" data-wm-forme-appareil="telephone" aria-pressed="false">Téléphone</button>
+                    </span>
+                  </div>
+                  <p class="wm-forme__etiquette" data-wm-forme-etiquette aria-live="polite"></p>
+                  <div class="wm-forme__apercu" data-wm-forme-apercu data-wm-forme-etat="garde"
+                    data-wm-forme-appareil="ordinateur">
+                    <div class="wm-forme__fiche" data-wm-forme-fiche></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!--  ── L'ORDRE DES BLOCS ────────────────────────────────────
 
                   « on peut réorganiser les blocs dans l'ordre que l'on

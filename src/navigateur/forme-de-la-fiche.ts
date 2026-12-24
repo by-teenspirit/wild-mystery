@@ -1,0 +1,175 @@
+// ════════════════════════════════════════════════════════════════════
+//  src/navigateur/forme-de-la-fiche.ts
+//
+//  « j'aimerai aussi que la personne puisse avoir un aperçu concret et
+//  rapide, en temps réel, des choix qu'elle fait » — 24 décembre 2026.
+//
+//  La forme d'une fiche de liens (`fiche_forme`, migration 0158) : ce
+//  qu'on peut y mettre, ce qui est permis, et comment on la dit. Le
+//  carnet s'en sert pour ses boutons, ses essais et sa phrase « changé
+//  : … ». Les listes sont LES MÊMES que les `check` de la table et que
+//  les bornes de `fiche_rendue` : trois endroits, mais une seule
+//  vérité, que l'essai `les listes sont celles de la base` relit dans
+//  la migration.
+// ════════════════════════════════════════════════════════════════════
+
+export const CHOIX = {
+  mise_en_page: ["identite-onglets", "onglets", "suite"],
+  bandeau: ["avatar", "gifs", "icone"],
+  teinte: ["lac", "brique", "mousse", "ecorce", "braise", "nuit"],
+  onglet: ["identite", "liens", "rp"],
+  liens_affichage: ["cartes", "liste"],
+  liens_rangement: ["categorie", "bloc"],
+  rp_affichage: ["lignes", "cartes"],
+} as const;
+
+export type CleDeChoix = keyof typeof CHOIX;
+export const BASCULES = ["citation_affiche", "stats_affiche", "liens_ronde"] as const;
+export type CleDeBascule = typeof BASCULES[number];
+export const CHAMPS = ["gif_un", "gif_deux", "icone", "citation"] as const;
+export type CleDeChamp = typeof CHAMPS[number];
+
+export type Forme =
+  & { -readonly [K in CleDeChoix]: typeof CHOIX[K][number] }
+  & { -readonly [K in CleDeBascule]: boolean }
+  & { -readonly [K in CleDeChamp]: string };
+
+/** Les défauts de la table : l'identité puis deux onglets, l'avatar. */
+export const FORME_PAR_DEFAUT: Readonly<Forme> = {
+  mise_en_page: "identite-onglets",
+  bandeau: "avatar",
+  teinte: "lac",
+  onglet: "liens",
+  liens_affichage: "cartes",
+  liens_rangement: "categorie",
+  rp_affichage: "lignes",
+  citation_affiche: true,
+  stats_affiche: true,
+  liens_ronde: false,
+  gif_un: "",
+  gif_deux: "",
+  icone: "",
+  citation: "",
+};
+
+export const TEINTES: Readonly<Record<Forme["teinte"], string>> = {
+  lac: "#275e7a",
+  brique: "#8b4725",
+  mousse: "#316f44",
+  ecorce: "#6e5749",
+  braise: "#a64430",
+  nuit: "#4b4f8a",
+};
+
+/** Ce que la phrase « changé : … » dit de chaque réglage. */
+export const NOMS: Readonly<Record<keyof Forme, string>> = {
+  mise_en_page: "Mise en page",
+  bandeau: "Bandeau",
+  teinte: "Teinte",
+  onglet: "Onglet ouvert à l'arrivée",
+  liens_affichage: "Liens",
+  liens_rangement: "Rangement des liens",
+  rp_affichage: "RP",
+  citation_affiche: "Citation",
+  stats_affiche: "Chiffres du dresseur",
+  liens_ronde: "Petite image ronde",
+  gif_un: "Premier gif",
+  gif_deux: "Second gif",
+  icone: "Icône",
+  citation: "Citation",
+};
+
+export const MOTS: Readonly<Record<string, string>> = {
+  "identite-onglets": "l'identité, puis deux onglets",
+  onglets: "trois onglets",
+  suite: "sans onglet",
+  avatar: "avatar",
+  gifs: "deux gifs",
+  icone: "icône",
+  lac: "lac",
+  brique: "brique",
+  mousse: "mousse",
+  ecorce: "écorce",
+  braise: "braise",
+  nuit: "nuit",
+  identite: "Identité",
+  liens: "Liens",
+  rp: "RP",
+  cartes: "cartes",
+  liste: "liste",
+  categorie: "par catégorie",
+  bloc: "un seul bloc",
+  lignes: "lignes",
+};
+
+export function estUnChoix(cle: string): cle is CleDeChoix {
+  return Object.hasOwn(CHOIX, cle);
+}
+
+export function estUneBascule(cle: string): cle is CleDeBascule {
+  return (BASCULES as readonly string[]).includes(cle);
+}
+
+export function estUnChamp(cle: string): cle is CleDeChamp {
+  return (CHAMPS as readonly string[]).includes(cle);
+}
+
+/** Une valeur permise pour ce choix, ou `null`. */
+export function valeurPermise(cle: CleDeChoix, valeur: unknown): string | null {
+  return typeof valeur === "string" && (CHOIX[cle] as readonly string[]).includes(valeur)
+    ? valeur
+    : null;
+}
+
+/** Une adresse d'image : `https://`, sans guillemet ni espace. Comme
+ *  `fiche_image` en base — sinon l'aperçu montrerait une image que la
+ *  fiche publiée refuserait. */
+export function adresseDImage(brute: string): string {
+  const a = brute.trim();
+  return /^https:\/\/[^"'<>\s]+$/.test(a) && a.length <= 400 ? a : "";
+}
+
+/** La forme lue en base, rendue sûre : ce qui manque ou détonne
+ *  reprend la valeur par défaut. */
+export function formeDepuis(brut: unknown): Forme {
+  const f: Forme = { ...FORME_PAR_DEFAUT };
+  if (typeof brut !== "object" || brut === null) return f;
+  const o = brut as Record<string, unknown>;
+  for (const cle of Object.keys(CHOIX) as CleDeChoix[]) {
+    const v = valeurPermise(cle, o[cle]);
+    // deno-lint-ignore no-explicit-any
+    if (v !== null) (f as any)[cle] = v;
+  }
+  for (const cle of BASCULES) {
+    if (typeof o[cle] === "boolean") f[cle] = o[cle] as boolean;
+  }
+  for (const cle of ["gif_un", "gif_deux", "icone"] as const) {
+    if (typeof o[cle] === "string") f[cle] = adresseDImage(o[cle] as string);
+  }
+  if (typeof o.citation === "string") f.citation = (o.citation as string).slice(0, 200);
+  return f;
+}
+
+/** La phrase posée sur la zone qui vient de changer. */
+export function direLeChangement(cle: keyof Forme, valeur: string | boolean): string {
+  const nom = NOMS[cle];
+  if (typeof valeur === "boolean") return `${nom} : ${valeur ? "affichée" : "masquée"}`;
+  if (estUnChamp(cle)) return `${nom} : ${valeur === "" ? "retiré" : "changé"}`;
+  return `${nom} : ${MOTS[valeur] ?? valeur}`;
+}
+
+/** Les réglages qui n'ont de sens que dans une mise en page. L'onglet
+ *  d'arrivée ne veut rien dire sans onglets, et l'onglet Identité
+ *  n'existe que dans « trois onglets ». */
+export function ongletsPossibles(mise: Forme["mise_en_page"]): readonly Forme["onglet"][] {
+  if (mise === "suite") return [];
+  if (mise === "identite-onglets") return ["liens", "rp"];
+  return ["identite", "liens", "rp"];
+}
+
+/** Les champs que le bandeau choisi demande. */
+export function champsDuBandeau(bandeau: Forme["bandeau"]): readonly CleDeChamp[] {
+  if (bandeau === "gifs") return ["gif_un", "gif_deux"];
+  if (bandeau === "icone") return ["icone"];
+  return [];
+}
