@@ -37351,3 +37351,45 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
   color: var(--wm-rarete-commun-texte, #316f44);
 }
 
+#modernbb .postbody .content .wm-depot--pensionnaires .wm-depot__liste,
+#modernbb .postbody .content .wm-combat--refuge .wm-depot:has(li + li) .wm-depot__liste {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .postbody .content .wm-depot--pensionnaires .wm-depot__un,
+#modernbb .postbody .content .wm-combat--refuge .wm-depot:has(li + li) .wm-depot__un {
+  box-sizing: border-box;
+  flex: 0 1 calc(25% - var(--wm-espace-6, 6px));
+  min-width: 104px;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-6, 6px);
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  text-align: center;
+}
+
+#modernbb .postbody .content .wm-depot--pensionnaires .wm-depot__sprite,
+#modernbb .postbody .content .wm-combat--refuge .wm-depot:has(li + li) .wm-depot__sprite {
+  width: 48px;
+  height: 48px;
+}
+
+#modernbb .postbody .content .wm-depot--pensionnaires .wm-depot__pastille,
+#modernbb .postbody .content .wm-combat--refuge .wm-depot:has(li + li) .wm-depot__pastille {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .postbody .content .wm-combat--refuge .wm-combat__recit + .wm-depot {
+  margin-top: calc(var(--wm-espace-6, 6px) - var(--wm-espace-12, 12px));
+}
+
+#modernbb .postbody .content .wm-combat--refuge .wm-combat__recit:has(+ .wm-depot) {
+  margin: 0;
+}
+

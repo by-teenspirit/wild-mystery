@@ -56,9 +56,14 @@ export function redigerLesPensionnaires(
       echapper(`les pensionnaires de ${moisDit(mois)} sont arrivés au refuge.`),
     ),
     enveloppe("refuge", [
+      //  UN ÉCRIN PAR PALIER, SON PRIX EN SURTITRE, LES HUIT EN CARTES :
+      //  « tu peux améliorer le post du MJ quand il annonce les
+      //  pensionnaires ? » — 24 décembre. Trois listes de huit lignes
+      //  faisaient trois écrans de téléphone ; en cartes, un seul.
       ...paliers.flatMap((l) => [
-        `<p class="wm-combat__recit"><b>Palier ${l[0].palier}</b> · ${ruban(l[0].prix)}</p>`,
-        '<div class="wm-depot"><ul class="wm-depot__liste">',
+        '<div class="wm-depot wm-depot--pensionnaires">',
+        `<p class="wm-depot__surtitre">Palier ${l[0].palier} · ${ruban(l[0].prix)}</p>`,
+        '<ul class="wm-depot__liste">',
         ...l.map((o) =>
           ligne({ especeId: o.especeId, nom: o.espece, niveau: o.niveau }, "", racine)
         ),

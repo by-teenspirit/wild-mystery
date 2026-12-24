@@ -181,12 +181,52 @@ console.log("\nLes messages");
   dire("LA RÉPONSE DU MAÎTRE DU JEU dit où il est, l'éclat et l'argent",
     /Salamèche part avec toi[\s\S]*boîte 2[\s\S]*chromatique[\s\S]*150 ₽ payés · il te reste 50 ₽/.test(await p.locator("#p21502").innerText()));
   dire("L'ANNONCE DU MOIS liste les paliers et leurs prix",
-    /Les pensionnaires de décembre[\s\S]*Palier 1 · 150 ₽[\s\S]*Palier 2 · 250 ₽[\s\S]*Palier 3 · 350 ₽/.test(await p.locator("#p21500").innerText()));
+    /Les pensionnaires de décembre[\s\S]*Palier 1 · 150 ₽[\s\S]*Palier 2 · 250 ₽[\s\S]*Palier 3 · 350 ₽/i.test(await p.locator("#p21500").innerText()));
+  //  « tu peux améliorer le post du MJ » — 24 décembre : des cartes,
+  //  quatre par ligne à cette largeur, chaque palier dans son écrin.
+  const rangs = await p.locator("#p21500 .wm-depot--pensionnaires").first().evaluate((d) =>
+    new Set([...d.querySelectorAll(".wm-depot__un")].map((li) => Math.round(li.getBoundingClientRect().top))).size
+  );
+  dire("LES PENSIONNAIRES SONT EN CARTES : huit en deux rangées", rangs === 2, `${rangs} rangée(s)`);
+  const titre = await p.locator("#p21500 .wm-depot__surtitre").first().evaluate((t) =>
+    t.closest(".wm-depot") !== null
+  );
+  dire("le palier et son prix sont dans l'écrin, pas au-dessus", titre);
   const tailles = await p.evaluate(() => [...document.querySelectorAll(".wm-depot__sprite, .wm-marche__sprite")]
     .filter((i) => i.complete && i.naturalWidth > 0)
-    .map((i) => i.getBoundingClientRect().width / i.naturalWidth));
+    //  CE QUI EST DESSINÉ, pas la boîte : avec `object-fit: scale-down`,
+    //  un sprite plus petit que sa case garde sa taille, centré dedans.
+    //  Les sprites du forum sont rognés, de 24 à 168 px.
+    .map((i) => {
+      const r = i.getBoundingClientRect();
+      const ajuste = Math.min(r.width / i.naturalWidth, r.height / i.naturalHeight);
+      const f = getComputedStyle(i).objectFit;
+      return f === "scale-down" ? Math.min(1, ajuste) : f === "none" ? 1 : ajuste;
+    }));
   dire("AUCUN SPRITE N'EST AGRANDI", tailles.length > 0 && tailles.every((r) => r <= 1.001), tailles.join(" "));
   if (PHOTO) await p.locator("#page-body").screenshot({ path: "/tmp/refuge-messages.png" });
+  await p.close();
+}
+
+console.log("\nL'annonce déjà postée le 24 décembre");
+{
+  //  #15886 a été postée avant les cartes : « Palier » hors de l'écrin,
+  //  pas de `wm-depot--pensionnaires`. La feuille la range quand même.
+  const li = (n) => `<li class="wm-depot__un"><img class="wm-depot__sprite" src="/racine/assets/sprites-figes/forum/${n}.png" alt="" width="36" height="36"><b class="wm-depot__nom">P${n}</b><span class="wm-depot__pastille">Niv. 5</span></li>`;
+  const ancienne = `<p class="wm-combat__titre">Le refuge de Rhode</p><div class="wm-combat wm-combat--refuge"><p class="wm-combat__recit"><b>Palier 1</b> · 150 ₽</p><div class="wm-depot"><ul class="wm-depot__liste">${[4, 7, 16, 25, 37, 41, 52, 133].map(li).join("")}</ul></div></div>`;
+  const p = await monter();
+  await p.evaluate((h) => { document.querySelector("#p21500 .content").innerHTML = h; }, ancienne);
+  const [rangs, ecart] = await p.evaluate(() => {
+    const lis = [...document.querySelectorAll("#p21500 .wm-depot__un")];
+    const titre = document.querySelector("#p21500 .wm-combat__recit").getBoundingClientRect();
+    const ecrin = document.querySelector("#p21500 .wm-depot").getBoundingClientRect();
+    return [new Set(lis.map((l) => Math.round(l.getBoundingClientRect().top))).size, Math.round(ecrin.top - titre.bottom)];
+  });
+  dire("L'ANCIENNE ANNONCE PASSE AUSSI EN CARTES", rangs === 2, `${rangs} rangée(s)`);
+  dire("et son palier colle à sa liste", ecart <= 8, `${ecart}px`);
+  const seule = await p.locator("#p21502 .wm-depot__un").evaluate((l) => getComputedStyle(l).flexDirection);
+  dire("LA RÉPONSE À UNE ADOPTION GARDE SA LIGNE", seule === "row", seule);
+  if (PHOTO) await p.locator("#p21500").screenshot({ path: "/tmp/refuge-ancienne.png" });
   await p.close();
 }
 

@@ -41,8 +41,9 @@ Deno.test("LES PENSIONNAIRES DU MOIS, PALIER PAR PALIER, AVEC LEUR PRIX", () => 
     "/r/",
   );
   assertStringIncludes(t, "les pensionnaires de décembre sont arrivés au refuge.");
-  assertStringIncludes(t, "<b>Palier 1</b> · 150 ₽");
-  assertStringIncludes(t, "<b>Palier 3</b> · 350 ₽");
+  assertStringIncludes(t, '<p class="wm-depot__surtitre">Palier 1 · 150 ₽</p>');
+  assertStringIncludes(t, "Palier 3 · 350 ₽");
+  assertEquals((t.match(/wm-depot--pensionnaires/g) ?? []).length, 2);
   assertEquals(t.includes("Palier 2"), false);
   assertStringIncludes(t, "&lt;Pika&gt;");
   assertEquals(t.includes("wm-depot__apres"), false);
