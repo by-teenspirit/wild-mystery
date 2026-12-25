@@ -162,13 +162,8 @@ import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validati
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
 import { avatarParmi } from "../src/navigateur/enligne.ts";
+import { estLIndex, poserLaVieDeRhode } from "../src/adaptateurs/navigateur/module-vie.ts";
 import {
-  ancreDeLIndex,
-  estLIndex,
-  poserLaVieDeRhode,
-} from "../src/adaptateurs/navigateur/module-vie.ts";
-import {
-  poserLaBandeDuCoin,
   poserLeCoinQuiSuit,
   tenirLeCoinAJour,
 } from "../src/adaptateurs/navigateur/module-mon-coin.ts";
@@ -797,35 +792,19 @@ async function poserLaVie(): Promise<void> {
   });
 }
 
-/** « Mon coin » : la bande de l'accueil, et le bouton qui suit partout.
+/** « Mon coin », dans la colonne d'outils, sur toutes les pages.
  *
- *  UN SEUL `Coin` POUR LES DEUX, et il ne se demande qu'une fois. Hors
- *  de l'accueil, il attend même le premier clic : pas une requête de
- *  plus sur les pages où personne ne l'ouvre. */
+ *  IL ATTEND LE PREMIER CLIC : pas une requête de plus sur les pages où
+ *  personne ne l'ouvre. La bande de l'accueil est partie le 25 décembre
+ *  (« sur le côté ça suffit ») ; le carnet garde la sienne. */
 function poserMonCoin(): void {
   const compte = identifiantDuCompte();
   if (compte === null) return;
-  let demande: ReturnType<typeof ouvrirLeCoin> | null = null;
-  const demander = () =>
-    demande ??= (async () => {
-      const config = await configSupabase();
-      const mien = config === null ? null : await ouvrirLeCoin(config, compte);
-      if (mien !== null) tenirLeCoinAJour(document, mien);
-      return mien;
-    })().catch(() => null);
-  poserLeCoinQuiSuit(document, demander);
-  if (!estLIndex(location.pathname)) return;
-  demander().then((mien) => {
-    //  AU-DESSUS DE LA VIE DE RHODE, quel que soit le premier arrivé.
-    const avant = document.querySelector(".wm-vie") ?? ancreDeLIndex(document);
-    if (mien === null || avant === null) return;
-    poserLaBandeDuCoin({
-      doc: document,
-      coin: mien,
-      origine: location.origin,
-      avant,
-      detaille: false,
-    });
+  poserLeCoinQuiSuit(document, async () => {
+    const config = await configSupabase();
+    const mien = config === null ? null : await ouvrirLeCoin(config, compte).catch(() => null);
+    if (mien !== null) tenirLeCoinAJour(document, mien);
+    return mien;
   });
 }
 

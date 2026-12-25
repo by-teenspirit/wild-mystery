@@ -3,19 +3,16 @@
 // ════════════════════════════════════════════════════════════════════
 //  src/adaptateurs/navigateur/module-mon-coin.ts
 //
-//  COUVERT PAR : outils/accueil.mjs (la bande, le bouton qui suit, la
-//  note qui s'enregistre, le conflit) et outils/carnet.mjs (le bloc du
-//  Dashboard).
+//  COUVERT PAR : outils/accueil.mjs (le bouton qui suit, la note qui
+//  s'enregistre, le conflit) et outils/carnet.mjs (le bloc du
+//  Dashboard, l'ajout et la correction d'un favori).
 //
-//  « on peut replier la bande sur l'accueil, on a la même dans le
-//  dashboard du carnet, et on en a une qui nous suit, en petit, peut-être
-//  au-dessus du bouton "sombre" ? » — 24 décembre 2026.
+//  DEUX ENDROITS depuis le 25 décembre 2026 : la colonne d'outils, sur
+//  toutes les pages, et le Dashboard du carnet. La bande de l'accueil est
+//  partie — « sur le côté ça suffit ».
 //
-//  ── TROIS VUES, UN SEUL MAGASIN ─────────────────────────────────────
-//
-//  L'accueil porte la bande ET le bouton qui suit : deux copies de la
-//  même note sur une page se contrediraient à la première lettre. Les
-//  vues lisent donc le même `Coin`, et se repeignent quand il change.
+//  Les vues lisent un même `Coin` et se repeignent quand il change : deux
+//  copies d'une note se contrediraient à la première lettre.
 //
 //  ── LA NOTE NE SE PERD PAS, ET N'ÉCRASE RIEN ────────────────────────
 //
@@ -385,25 +382,22 @@ function ajout(doc: Document, coin: Coin, origine: string): HTMLElement {
   return boite;
 }
 
-// ── 1 et 2 · la bande de l'accueil, et le bloc du carnet ────────────
+// ── 1 · le bloc du carnet ───────────────────────────────────────────
 
 export type OuPoser = {
   readonly doc: Document;
   readonly coin: Coin;
   readonly origine: string;
-  /** Où l'insérer : la bande se met juste avant ce nœud. */
+  /** Où l'insérer : juste avant ce nœud. */
   readonly avant: Element;
-  /** Dans le carnet : une ligne par favori, avec « Modifier ». */
-  readonly detaille: boolean;
 };
 
 export function poserLaBandeDuCoin(
-  { doc, coin, origine, avant, detaille }: OuPoser,
+  { doc, coin, origine, avant }: OuPoser,
 ): HTMLElement {
-  const cle = detaille ? "coin-carnet" : "coin";
-  let ouvert = estOuvert(cle, detaille);
-  const bande = el(doc, "section", "wm-moncoin");
-  bande.classList.toggle("wm-moncoin--carnet", detaille);
+  const cle = "coin-carnet";
+  let ouvert = estOuvert(cle, true);
+  const bande = el(doc, "section", "wm-moncoin wm-moncoin--carnet");
   bande.setAttribute("aria-label", "Mon coin");
   const tete = el(doc, "div", "wm-moncoin__tete");
   const dit = el(doc, "p", "wm-moncoin__dit");
@@ -418,22 +412,11 @@ export function poserLaBandeDuCoin(
   tete.append(el(doc, "h2", "wm-moncoin__titre", "Mon coin"), dit, plier);
 
   const favoris = el(doc, "div", "wm-moncoin__favoris");
-  favoris.append(el(doc, "h3", "wm-moncoin__sous-titre", "Mes favoris"));
-  if (detaille) favoris.append(listeDeFavoris(doc, coin, origine, true));
-  else {
-    const rangee = el(doc, "div", "wm-moncoin__rangee");
-    let peints: readonly Favori[] | null = null;
-    const peindreLaRangee = (): void => {
-      if (peints === coin.contenu.favoris) return;
-      peints = coin.contenu.favoris;
-      rangee.replaceChildren(...peints.map((f) => lienDuFavori(doc, f, "wm-moncoin__puce")));
-      rangee.hidden = peints.length === 0;
-    };
-    coin.suivre(peindreLaRangee);
-    peindreLaRangee();
-    favoris.append(rangee);
-  }
-  favoris.append(ajout(doc, coin, origine));
+  favoris.append(
+    el(doc, "h3", "wm-moncoin__sous-titre", "Mes favoris"),
+    listeDeFavoris(doc, coin, origine, true),
+    ajout(doc, coin, origine),
+  );
   corps.append(favoris, blocDeNote(doc, coin));
   bande.append(tete, corps);
 
@@ -449,7 +432,7 @@ export function poserLaBandeDuCoin(
   return bande;
 }
 
-// ── 3 · celui qui suit, au-dessus de « Sombre » ─────────────────────
+// ── 2 · celui qui suit, au-dessus de « Sombre » ─────────────────────
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -552,8 +535,27 @@ function remplirLePanneau(
   coin: Coin,
   origine: string,
 ): void {
-  //  FAVORIS ET NOTES L'UN SOUS L'AUTRE, sans onglets : tout se voit en
-  //  ouvrant (25 décembre, la proposition B).
+  const favoris = el(doc, "div", "wm-suit__vue");
+  const notes = el(doc, "div", "wm-suit__vue");
+  const onglets = el(doc, "div", "wm-suit__onglets");
+  onglets.setAttribute("role", "group");
+  onglets.setAttribute("aria-label", "Mes favoris ou mes notes");
+  const montrer = (choisie: HTMLElement): void => {
+    for (const [vue, b] of [[favoris, bFavoris], [notes, bNotes]] as const) {
+      vue.hidden = vue !== choisie;
+      b.setAttribute("aria-pressed", String(vue === choisie));
+    }
+  };
+  const bFavoris = bouton(doc, "wm-suit__onglet", "", () => montrer(favoris));
+  const bNotes = bouton(doc, "wm-suit__onglet", "Notes", () => montrer(notes));
+  onglets.append(bFavoris, bNotes);
+  const compter = (): void => {
+    const n = coin.contenu.favoris.length;
+    bFavoris.textContent = n === 0 ? "Favoris" : `Favoris · ${n}`;
+  };
+  coin.suivre(compter);
+  compter();
+
   const ici = adressePropre(doc.location.href, origine);
   const deja = (): boolean => coin.contenu.favoris.some((f) => f.adresse === ici);
   const mot = el(doc, "span", "wm-suit__mot");
@@ -581,12 +583,10 @@ function remplirLePanneau(
   };
   coin.suivre(peindreGarder);
   peindreGarder();
-  contenu.replaceChildren(
-    el(doc, "h3", "wm-moncoin__sous-titre", "Mes favoris"),
-    listeDeFavoris(doc, coin, origine, false),
-    garder,
-    blocDeNote(doc, coin),
-  );
+  favoris.append(listeDeFavoris(doc, coin, origine, false), garder);
+  notes.append(blocDeNote(doc, coin));
+  contenu.replaceChildren(onglets, favoris, notes);
+  montrer(favoris);
 }
 
 /** La note part avant la page, et se relit au retour sur l'onglet. */

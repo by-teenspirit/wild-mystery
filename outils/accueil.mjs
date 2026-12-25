@@ -2059,18 +2059,18 @@ async function monterLAccueil(
     )
   );
   dire(
-    "MON COIN, PUIS LA VIE DE RHODE, PUIS LES FORUMS",
-    ordre.join() === "wm-moncoin,wm-vie,forabg",
+    "LA VIE DE RHODE, PUIS LES FORUMS, ET PAS DE BANDE « Mon coin »",
+    ordre.join() === "wm-vie,forabg",
     ordre.join(),
   );
   const titres = await q.evaluate(() =>
-    [".wm-vie__titre", ".wm-moncoin__titre"].map((c) => {
+    [".wm-vie__titre"].map((c) => {
       const s = getComputedStyle(document.querySelector(c));
       return `${s.fontWeight} ${s.marginBottom} ${s.borderBottomWidth}`;
     })
   );
   dire(
-    "LES DEUX TITRES GAGNENT CONTRE CEUX DE MODERNBB",
+    "LE TITRE GAGNE CONTRE CEUX DE MODERNBB",
     titres.every((t) => t === "700 0px 0px"),
     titres.join(" | "),
   );
@@ -2106,9 +2106,7 @@ async function monterLAccueil(
   await q.click(".wm-vie__suite");
   dire("ET UN BOUTON POUR LE RESTE", (await q.locator(".wm-vie__ligne").count()) === 12);
   if (Deno.args.includes("--photo")) {
-    await q.locator(".wm-moncoin .wm-moncoin__bouton").first().click();
     await q.screenshot({ path: "apercu-vie.png", fullPage: true });
-    await q.locator(".wm-moncoin .wm-moncoin__bouton").first().click();
   }
   await q.click(".wm-vie__onglet >> nth=1");
   dire(
@@ -2156,34 +2154,9 @@ async function monterLAccueil(
   );
   await calme.ctx.close();
   // ── mon coin ──
-  const bande = q.locator(".wm-moncoin");
   dire(
-    "LA BANDE ARRIVE REPLIÉE ET DIT CE QU'ELLE CONTIENT",
-    !(await bande.locator(".wm-moncoin__corps").isVisible()) &&
-      /2 favoris et une note\./.test(await bande.innerText()),
-    await bande.innerText(),
-  );
-  await bande.locator(".wm-moncoin__bouton").first().click();
-  await bande.locator(".wm-moncoin__ajouter").click();
-  await bande.locator(".wm-moncoin__entree").nth(0).fill("Piège");
-  await bande.locator(".wm-moncoin__entree").nth(1).fill("javascript:alert(1)");
-  await bande.locator(".wm-moncoin__bouton--plein").click();
-  dire(
-    "UNE ADRESSE PIÉGÉE EST REFUSÉE, ET ON LE DIT",
-    (await bande.locator(".wm-moncoin__souci").innerText()).length > 10 &&
-      !appels.some((x) => x.rpc === "coin_garder"),
-  );
-  await bande.locator(".wm-moncoin__entree").nth(1).fill(
-    "https://exemple.test/t9-guide?sid=abc",
-  );
-  await bande.locator(".wm-moncoin__bouton--plein").click();
-  await q.waitForTimeout(150);
-  const garde = appels.find((x) => x.rpc === "coin_garder");
-  dire(
-    "UN FAVORI PART SANS LE JETON DE SESSION, SOUS LE LAISSEZ-PASSER",
-    garde?.corps.adresse === "/t9-guide" && garde?.corps.forumUserId === 4 &&
-      garde?.auth === "Bearer le-jeton",
-    JSON.stringify(garde),
+    "MON COIN N'EST DEMANDÉ QU'AU PREMIER CLIC",
+    !appels.some((x) => x.rpc === "mon_coin"),
   );
   await q.click(".wm-suit__bouton");
   await q.waitForTimeout(150);
@@ -2194,24 +2167,25 @@ async function monterLAccueil(
       document.querySelector(".wm-coin").firstElementChild.classList.contains("wm-suit") &&
       document.querySelector(".wm-suit").getBoundingClientRect().bottom <=
         document.querySelector(".wm-coin__theme").getBoundingClientRect().top
-    ) && (await suit.locator(".wm-moncoin__un").count()) === 3,
+    ) && (await suit.locator(".wm-moncoin__un").count()) === 2,
   );
   const boite = await suit.boundingBox();
   dire(
-    "FAVORIS ET NOTES SE VOIENT ENSEMBLE, SANS DÉFILER NI VIDE",
-    await suit.locator(".wm-moncoin__liste").isVisible() &&
-      await suit.locator("textarea").isVisible() &&
+    "DEUX ONGLETS, ET LES FAVORIS D'ABORD, SANS VIDE NI DÉFILEMENT",
+    (await suit.locator(".wm-suit__onglet").allInnerTexts()).join() === "Favoris · 2,Notes" &&
+      await suit.locator(".wm-moncoin__liste").isVisible() &&
+      !(await suit.locator("textarea").isVisible()) &&
       await suit.evaluate((e) => {
-        const champ = e.querySelector("textarea").getBoundingClientRect();
-        const r = e.getBoundingClientRect();
-        return e.scrollHeight <= e.clientHeight + 1 && r.bottom - champ.bottom < 30;
+        const bas = e.querySelector(".wm-suit__garder").getBoundingClientRect().bottom;
+        return e.scrollHeight <= e.clientHeight + 1 &&
+          e.getBoundingClientRect().bottom - bas < 30;
       }),
     JSON.stringify(boite),
   );
   dire(
     "CHAQUE FAVORI DIT D'OÙ IL VIENT",
     (await suit.locator(".wm-suit__ou").allInnerTexts()).join() ===
-      "Sujet,ailleurs.test,Sujet",
+      "Sujet,ailleurs.test",
     (await suit.locator(".wm-suit__ou").allInnerTexts()).join(),
   );
   dire(
@@ -2227,16 +2201,20 @@ async function monterLAccueil(
   await suit.locator(".wm-suit__garder").click();
   await q.waitForTimeout(150);
   dire(
-    "« GARDER CETTE PAGE » L'AJOUTE PARTOUT, SOUS SON TITRE",
-    (await bande.locator(".wm-moncoin__puce").last().innerText()) === "Wild Mystery" &&
-      /est gardée/.test(await suit.innerText()),
+    "« GARDER CETTE PAGE » L'AJOUTE, SOUS SON TITRE, SOUS LE LAISSEZ-PASSER",
+    (await suit.locator(".wm-suit__nom").last().innerText()) === "Wild Mystery" &&
+      /Favoris · 3/.test(await suit.innerText()) && /est gardée/.test(await suit.innerText()) &&
+      appels.find((x) => x.rpc === "coin_garder")?.auth === "Bearer le-jeton",
+  );
+  await suit.locator(".wm-suit__onglet").nth(1).click();
+  dire(
+    "L'ONGLET « NOTES » MONTRE LA NOTE SEULE",
+    await suit.locator("textarea").isVisible() &&
+      !(await suit.locator(".wm-moncoin__liste").isVisible()) &&
+      (await suit.locator("textarea").inputValue()) === "Répondre à Xaden.",
   );
   if (Deno.args.includes("--photo")) await q.screenshot({ path: "apercu-suit.png" });
   await suit.locator("textarea").fill("Une idée");
-  dire(
-    "LA MÊME NOTE AUX DEUX ENDROITS, À LA FRAPPE",
-    (await bande.locator("textarea").inputValue()) === "Une idée",
-  );
   await q.waitForTimeout(1300);
   dire(
     "ELLE PART TOUTE SEULE, AVEC SA VERSION",
@@ -2268,9 +2246,8 @@ async function monterLAccueil(
   await q.reload();
   await q.waitForTimeout(700);
   dire(
-    "LES PLIS TIENNENT AU RECHARGEMENT",
-    !(await q.locator(".wm-vie__corps").isVisible()) &&
-      await q.locator(".wm-moncoin__corps").isVisible(),
+    "LE PLI TIENT AU RECHARGEMENT",
+    !(await q.locator(".wm-vie__corps").isVisible()),
   );
   await ctx.close();
 }
@@ -2278,6 +2255,7 @@ async function monterLAccueil(
   const { q, ctx } = await monterLAccueil({ conflit: true });
   await q.click(".wm-suit__bouton");
   const suit = q.locator(".wm-suit__panneau");
+  await suit.locator(".wm-suit__onglet").nth(1).click();
   await suit.locator("textarea").fill("La mienne");
   await q.waitForTimeout(1300);
   dire(
@@ -2302,7 +2280,7 @@ async function monterLAccueil(
   dire(
     "UN INVITÉ VOIT LA VIE DE RHODE, ET PAS DE COIN",
     (await q.locator(".wm-vie").count()) === 1 &&
-      (await q.locator(".wm-moncoin, .wm-suit").count()) === 0,
+      (await q.locator(".wm-suit").count()) === 0,
   );
   const dit = await q.locator(".wm-vie").innerText();
   dire(
@@ -2319,9 +2297,8 @@ async function monterLAccueil(
 }
 for (const largeur of [390, 320]) {
   const { q, ctx } = await monterLAccueil({ largeur });
-  await q.locator(".wm-moncoin .wm-moncoin__bouton").first().click();
   const sorti = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-vie *, .wm-moncoin *")].filter((e) => {
+    [...document.querySelectorAll(".wm-vie *")].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
     }).map((e) => e.className).slice(0, 3)

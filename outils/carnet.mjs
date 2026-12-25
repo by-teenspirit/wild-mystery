@@ -9740,6 +9740,29 @@ async function ouvrirUnPokemon(indice = 0) {
     appels.find((a) => a.ou === "coin_garder")?.corps.p?.id === "f1" &&
       /Renommé/.test(await coin.innerText()),
   );
+  //  ON Y AJOUTE N'IMPORTE QUELLE ADRESSE : c'est le seul endroit depuis
+  //  que la bande de l'accueil est partie (25 décembre).
+  const envoyes = () => appels.filter((a) => a.ou === "coin_garder").length;
+  const deja = envoyes();
+  await coin.locator(".wm-moncoin__ajouter").click();
+  await coin.locator(".wm-moncoin__entree").nth(0).fill("Piège");
+  await coin.locator(".wm-moncoin__entree").nth(1).fill("javascript:alert(1)");
+  await coin.locator(".wm-moncoin__bouton--plein").click();
+  dire(
+    "UNE ADRESSE PIÉGÉE EST REFUSÉE, ET ON LE DIT",
+    (await coin.locator(".wm-moncoin__souci").innerText()).length > 10 &&
+      envoyes() === deja,
+  );
+  await coin.locator(".wm-moncoin__entree").nth(1).fill(
+    `${new URL(q.url()).origin}/t9-guide?sid=abc`,
+  );
+  await coin.locator(".wm-moncoin__bouton--plein").click();
+  await q.waitForTimeout(200);
+  dire(
+    "UN FAVORI PART SANS LE JETON DE SESSION",
+    appels.findLast((a) => a.ou === "coin_garder")?.corps.p?.adresse === "/t9-guide",
+    JSON.stringify(appels.findLast((a) => a.ou === "coin_garder")?.corps),
+  );
   await q.close();
 }
 

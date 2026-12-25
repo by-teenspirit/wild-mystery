@@ -1,9 +1,9 @@
 /* ════════════════════════════════════════════════════════════════════
    Wild Mystery · 53 · Mon coin
 
-   Les favoris et la note d'un personnage (0160), à trois endroits : la
-   bande de l'accueil, le bloc du Dashboard du carnet, et le bouton qui
-   suit au-dessus de « Sombre ». Posés par `module-mon-coin.ts`.
+   Les favoris et la note d'un personnage (0160), à deux endroits : la
+   colonne d'outils et le Dashboard du carnet. Posés par
+   `module-mon-coin.ts`.
    ════════════════════════════════════════════════════════════════════ */
 
 #modernbb .wm-moncoin,
@@ -187,28 +187,6 @@
 
 /* ── les favoris ──────────────────────────────────────────────────── */
 
-#modernbb .wm-moncoin__rangee {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  gap: 10px;
-}
-
-#modernbb .wm-moncoin__puce,
-#modernbb .wm-moncoin__puce:link,
-#modernbb .wm-moncoin__puce:visited {
-  display: inline-flex;
-  min-height: 44px;
-  box-sizing: border-box;
-  align-items: center;
-  padding: 6px 16px;
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-tag-pension-fond, #e3ecf3);
-  color: var(--wm-tag-pension-texte, #1f5470);
-  font-weight: var(--wm-graisse-gras, 700);
-  overflow-wrap: anywhere;
-}
-
 #modernbb .wm-moncoin__ajout {
   margin-top: 12px;
 }
@@ -355,24 +333,48 @@
   flex-direction: column;
 }
 
-#modernbb .wm-suit__panneau .wm-moncoin__sous-titre {
-  font-family: inherit;
-  font-size: 14px;
+/*  DEUX ONGLETS, soulignés : des mots sur un filet, pas deux boutons
+    pleins de plus. */
+#modernbb .wm-suit__onglets {
+  display: flex;
+  flex: none;
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+  gap: 20px;
 }
 
-/*  LA LISTE PREND SA HAUTEUR, puis défile : la note reste à l'écran
-    même avec soixante favoris. */
-#modernbb .wm-suit__contenu > .wm-moncoin__liste {
+#modernbb .wm-suit__onglet {
+  min-height: 44px;
+  margin: 0 0 -1px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-suit__onglet[aria-pressed="true"] {
+  border-bottom-color: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-suit__vue {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/*  LA LISTE PREND SA HAUTEUR, puis défile : « Garder cette page » reste
+    à l'écran même avec soixante favoris. */
+#modernbb .wm-suit__vue > .wm-moncoin__liste {
   overflow-y: auto;
-  min-height: 106px;
-  max-height: 264px;
+  max-height: 318px;
   /*  13 de plus à droite, rendus par chaque ligne : la croix déborde
       dans cette marge et tombe sous celle du titre. */
-  margin: 8px -13px 0 0;
-}
-
-#modernbb .wm-suit__contenu .wm-moncoin__un:first-child {
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  margin: 0 -13px 0 0;
 }
 
 #modernbb .wm-suit__contenu .wm-moncoin__un {
@@ -441,7 +443,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  margin: 12px 0 20px;
+  margin: 14px 0 0;
   gap: 10px;
   color: var(--wm-accent-fort, #1f5470);
 }
@@ -466,16 +468,36 @@
   cursor: default;
 }
 
-#modernbb .wm-suit__contenu > .wm-moncoin__note {
+#modernbb .wm-suit__contenu .wm-moncoin__note {
+  display: flex;
   flex: none;
+  flex-direction: column;
+  padding-top: 14px;
+  gap: 8px;
 }
 
+/*  L'onglet dit déjà « Notes » : le titre s'entend, il ne se voit plus,
+    et l'état passe sous la zone. */
 #modernbb .wm-suit__contenu .wm-moncoin__note-tete {
-  margin-bottom: 8px;
+  position: relative;
+  order: 1;
+  margin: 0;
+}
+
+#modernbb .wm-suit__contenu .wm-moncoin__note-tete > .wm-moncoin__sous-titre {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+#modernbb .wm-suit__contenu .wm-moncoin__conflit {
+  margin: 0;
 }
 
 #modernbb .wm-suit__contenu .wm-moncoin__champ {
-  height: 120px;
+  height: 220px;
   resize: none;
 }
 

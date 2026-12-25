@@ -691,7 +691,6 @@ async function poserMonCoin(acces: ConfigSupabase, compte: number): Promise<void
     coin: mien,
     origine: location.origin,
     avant,
-    detaille: true,
   });
 }
 
