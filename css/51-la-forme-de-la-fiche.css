@@ -127,7 +127,9 @@
 #modernbb .wm-forme__vignettes {
   display: grid;
   gap: var(--wm-espace-6, 6px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /*  TROIS OU QUATRE VIGNETTES (0163 : « Un gif ») : autant par ligne que
+      la place en laisse, sans jamais les écraser. */
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
 }
 #modernbb .wm-forme__vignette {
   display: flex;
@@ -256,6 +258,26 @@
 }
 #modernbb .wm-forme__dessin--gifs i:nth-child(2) { left: 8%; }
 #modernbb .wm-forme__dessin--gifs i:nth-child(3) { right: 8%; }
+/*  UN GIF (0163) : le fond, le gif à gauche, le nom à côté. */
+#modernbb .wm-forme__dessin--gif i:nth-child(1) {
+  height: 100%;
+  background: var(--wm-accent-terre, #8b4725);
+}
+#modernbb .wm-forme__dessin--gif i:nth-child(2) {
+  top: 19px;
+  left: 8%;
+  width: 36%;
+  height: 20px;
+  border: 1.5px solid var(--wm-fond-surface, #fffbf7);
+  background: linear-gradient(135deg, #d8a26f, #7f9c6b);
+}
+#modernbb .wm-forme__dessin--gif i:nth-child(3) {
+  top: 26px;
+  left: 52%;
+  width: 32%;
+  height: 6px;
+  background: var(--wm-fond-surface, #fffbf7);
+}
 #modernbb .wm-forme__dessin--icone i:nth-child(1) {
   height: 100%;
   background: linear-gradient(120deg, #5e5547, #8d8372);

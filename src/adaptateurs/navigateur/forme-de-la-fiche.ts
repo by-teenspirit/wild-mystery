@@ -30,6 +30,7 @@ import { ecouterLaFicheEcrite } from "./fiche-ecrite.ts";
 import {
   adresseDImage,
   champsDuBandeau,
+  reglagesDuBandeau,
   direLeChangement,
   estUnChamp,
   estUnChoix,
@@ -170,6 +171,16 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     for (const z of racine.querySelectorAll<HTMLElement>("[data-wm-forme-zone-champ]")) {
       z.hidden = !champs.includes(z.dataset.wmFormeZoneChamp as typeof champs[number]);
     }
+    const reglages = reglagesDuBandeau(forme);
+    racine.querySelector<HTMLElement>("[data-wm-forme-rangee-cote]")?.toggleAttribute(
+      "hidden",
+      !reglages.cote,
+    );
+    for (const z of racine.querySelectorAll<HTMLElement>("[data-wm-forme-si-image]")) {
+      z.hidden = !reglages.fondImage;
+    }
+    const nomDuGif = racine.querySelector<HTMLElement>("[data-wm-forme-nom-gif-un]");
+    if (nomDuGif !== null) nomDuGif.textContent = reglages.nomDuPremierGif;
     racine.querySelector<HTMLElement>("[data-wm-forme-rangee-ronde]")?.toggleAttribute(
       "hidden",
       forme.liens_affichage !== "liste",

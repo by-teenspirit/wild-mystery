@@ -1731,15 +1731,30 @@
                     <span class="wm-forme__dessin wm-forme__dessin--gifs" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span class="wm-forme__vignette-mot">Deux gifs</span>
                   </button>
+                  <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="gif" aria-pressed="false">
+                    <span class="wm-forme__dessin wm-forme__dessin--gif" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="wm-forme__vignette-mot">Un gif</span>
+                  </button>
                   <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="icone" aria-pressed="false">
                     <span class="wm-forme__dessin wm-forme__dessin--icone" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span class="wm-forme__vignette-mot">Icône</span>
                   </button>
                   </div>
+                  <label class="wm-forme__champ" data-wm-forme-zone-champ="portrait" hidden>
+                    <span class="wm-forme__mot">Un autre avatar <span class="wm-forme__dit">facultatif : vide, c'est celui de ton profil · 200×320 conseillé</span></span>
+                    <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="portrait">
+                  </label>
                   <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_un" hidden>
-                    <span class="wm-forme__mot">Premier gif <span class="wm-forme__dit">200×100 conseillé</span></span>
+                    <span class="wm-forme__mot"><span data-wm-forme-nom-gif-un>Premier gif</span> <span class="wm-forme__dit">200×100 conseillé</span></span>
                     <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_un">
                   </label>
+                  <div class="wm-forme__rangee" data-wm-forme-rangee-cote hidden>
+                    <span class="wm-forme__mot">Côté du gif</span>
+                    <span class="wm-forme__segs">
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="gif_cote" data-wm-forme-valeur="gauche" aria-pressed="false">À gauche</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="gif_cote" data-wm-forme-valeur="droite" aria-pressed="false">À droite</button>
+                    </span>
+                  </div>
                   <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_deux" hidden>
                     <span class="wm-forme__mot">Second gif</span>
                     <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_deux">
@@ -1748,6 +1763,21 @@
                     <span class="wm-forme__mot">Icône <span class="wm-forme__dit">100×100, affichée en rond</span></span>
                     <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="icone">
                   </label>
+                  <div class="wm-forme__rangee">
+                    <span class="wm-forme__mot">Fond</span>
+                    <span class="wm-forme__segs">
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="fond" data-wm-forme-valeur="image" aria-pressed="false">Une image</button>
+                    <button type="button" class="wm-forme__seg" data-wm-forme-choix="fond" data-wm-forme-valeur="teinte" aria-pressed="false">La teinte unie</button>
+                    </span>
+                  </div>
+                  <label class="wm-forme__champ" data-wm-forme-si-image>
+                    <span class="wm-forme__mot">Image de fond <span class="wm-forme__dit">facultative : sans elle, c'est l'image du bandeau</span></span>
+                    <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="fond_image">
+                  </label>
+                  <div class="wm-forme__rangee" data-wm-forme-si-image>
+                    <span class="wm-forme__mot">Flouter le fond</span>
+                    <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="fond_flou" aria-checked="false"><span class="wm-forme__bascule-mot">Flouter le fond</span></button>
+                  </div>
                   <div class="wm-forme__rangee">
                     <span class="wm-forme__mot">Teinte</span>
                     <span class="wm-forme__teintes">

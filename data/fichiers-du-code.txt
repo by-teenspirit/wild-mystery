@@ -938,6 +938,7 @@ supabase/migrations/0158_la_fiche_de_liens_prend_forme.sql
 supabase/migrations/0159_le_duel_avec_toute_l_equipe.sql
 supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
 supabase/migrations/0162_l_apercu_montre_ce_qu_on_choisit.sql
+supabase/migrations/0163_un_gif_seul_et_le_fond_au_choix.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

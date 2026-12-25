@@ -137,34 +137,56 @@
   object-fit: cover;
   opacity: 0.85;
 }
-#modernbb .wm-fdl__bandeau--avatar::after,
-#modernbb .wm-fdl__bandeau--icone::after {
+/*  LE VOILE SUR UNE IMAGE DE FOND (0163) : le nom reste lisible, quel
+    que soit le bandeau. Il fonce le côté du texte. */
+#modernbb .wm-fdl__bandeau--sur-image::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
   content: "";
 }
+#modernbb .wm-fdl__bandeau--droite::after {
+  background: linear-gradient(270deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
+}
+#modernbb .wm-fdl__bandeau--gifs::after,
+#modernbb .wm-fdl__bandeau--icone::after {
+  background: rgb(46 32 24 / 32%);
+}
+/*  LE FOND NET (0163) : l'image telle quelle, recadrée, sans flou. */
+#modernbb .wm-fdl__flou--net {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: none;
+  opacity: 1;
+}
 #modernbb .wm-fdl__portrait,
 #modernbb .wm-fdl__icone,
 #modernbb .wm-fdl__gif,
+#modernbb .wm-fdl__qui {
+  position: relative;
+  z-index: 1;
+}
 /*  LA CASE D'UN GIF QUI MANQUE, dans l'aperçu seulement (0162) : on
     voit la mise en page qu'on a choisie avant d'avoir collé l'adresse. */
-#modernbb .wm-fdl__gif--vide {
+/*  `.wm-fdl__gif.wm-fdl__gif--vide` : plus fort que la règle des gifs
+    (hauteur automatique, bord plein), qui vient plus bas. */
+#modernbb .wm-fdl__gif.wm-fdl__gif--vide {
   display: flex;
   box-sizing: border-box;
+  width: 200px;
   height: 100px;
+  max-height: none;
+  flex: none;
   align-items: center;
   justify-content: center;
   border-style: dashed;
   background: rgb(255 251 247 / 18%);
+  text-shadow: none;
   color: var(--wm-texte-inverse, #fffbf7);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: 800;
   text-align: center;
-}
-#modernbb .wm-fdl__qui {
-  position: relative;
-  z-index: 1;
 }
 #modernbb .wm-fdl__portrait {
   width: 125px;
@@ -191,6 +213,15 @@
 #modernbb .wm-fdl__bandeau--gifs {
   justify-content: center;
   text-align: center;
+}
+/*  UN SEUL GIF (0163) : le texte se range du côté du gif. */
+#modernbb .wm-fdl__bandeau--gif {
+  justify-content: flex-start;
+  text-align: left;
+}
+#modernbb .wm-fdl__bandeau--droite {
+  flex-direction: row-reverse;
+  text-align: right;
 }
 #modernbb .wm-fdl__gif {
   width: 200px;
@@ -409,6 +440,20 @@
   font-size: 15px;
   font-weight: 800;
   line-height: 1.1;
+}
+/*  LA COLONNE SEULE, quand aucun champ d'identité n'est rempli : elle
+    prend toute la largeur, au lieu de laisser une moitié vide — « pourquoi
+    les chiffres du dresseur dans l'aperçu ne sont que sur une colonne à
+    gauche ? » (25 décembre). Les quatre chiffres sur une ligne, les deux
+    portes côte à côte. */
+#modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+}
+#modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child .wm-fdl__chiffres {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 #modernbb .wm-fdl__chiffre-mot {
   color: var(--wm-texte-doux, #6e5749);
@@ -827,6 +872,19 @@
 
   #modernbb .wm-fdl__gif {
     max-width: 44%;
+  }
+
+  #modernbb .wm-fdl__bandeau--gif {
+    align-items: center;
+    text-align: center;
+  }
+
+  #modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child .wm-fdl__chiffres {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

@@ -8,6 +8,7 @@ import {
   FORME_PAR_DEFAUT,
   formeDepuis,
   ongletsPossibles,
+  reglagesDuBandeau,
   valeurPermise,
 } from "./forme-de-la-fiche.ts";
 
@@ -15,15 +16,21 @@ Deno.test("les listes sont celles de la base", async () => {
   //  TROIS ENDROITS, UNE VÉRITÉ : si la table accepte une valeur que le
   //  carnet ignore, le joueur ne peut pas la choisir ; dans l'autre sens,
   //  il choisirait une valeur que la base refuse.
-  const sql = await Deno.readTextFile(
-    new URL(
-      "../../supabase/migrations/0158_la_fiche_de_liens_prend_forme.sql",
-      import.meta.url,
-    ),
-  );
+  //  LA DERNIÈRE DÉFINITION COMPTE : la 0163 redéfinit le check du
+  //  bandeau et ajoute le côté et le fond.
+  let sql = "";
+  for (const fichier of [
+    "0158_la_fiche_de_liens_prend_forme.sql",
+    "0163_un_gif_seul_et_le_fond_au_choix.sql",
+  ]) {
+    sql += await Deno.readTextFile(
+      new URL(`../../supabase/migrations/${fichier}`, import.meta.url),
+    );
+  }
   for (const [cle, valeurs] of Object.entries(CHOIX)) {
-    const m = new RegExp(`check \\(${cle} in \\(([^)]*)\\)\\)`).exec(sql);
-    assert(m !== null, `pas de check pour ${cle}`);
+    const toutes = [...sql.matchAll(new RegExp(`check \\(${cle} in \\(([^)]*)\\)\\)`, "g"))];
+    const m = toutes.at(-1);
+    assert(m !== undefined, `pas de check pour ${cle}`);
     const enBase = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
     assertEquals(enBase, [...valeurs].sort(), cle);
   }
@@ -72,5 +79,14 @@ Deno.test("ce qu'une mise en page et un bandeau demandent", () => {
   assertEquals(ongletsPossibles("identite-onglets"), ["liens", "rp"]);
   assertEquals(ongletsPossibles("onglets"), ["identite", "liens", "rp"]);
   assertEquals(champsDuBandeau("gifs"), ["gif_un", "gif_deux"]);
-  assertEquals(champsDuBandeau("avatar"), []);
+  assertEquals(champsDuBandeau("gif"), ["gif_un"]);
+  assertEquals(champsDuBandeau("avatar"), ["portrait"]);
+  assertEquals(reglagesDuBandeau({ bandeau: "gif", fond: "image" }), {
+    cote: true,
+    fondImage: true,
+    nomDuPremierGif: "Ton gif",
+  });
+  assertEquals(reglagesDuBandeau({ bandeau: "gifs", fond: "teinte" }).fondImage, false);
+  assertEquals(direLeChangement("fond_flou", false), "Fond : net");
+  assertEquals(direLeChangement("gif_cote", "droite"), "Côté du gif : à droite");
 });

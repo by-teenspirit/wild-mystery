@@ -2893,6 +2893,7 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
       '[data-wm-forme-choix="onglet"][data-wm-forme-valeur="identite"]',
     )?.hidden,
     gifs: document.querySelector('[data-wm-forme-zone-champ="gif_un"]')?.hidden,
+    autreAvatar: document.querySelector('[data-wm-forme-zone-champ="portrait"]')?.hidden,
   }));
   dire(
     "l'aperçu est la fiche que la base rend, et ses onglets s'allument",
@@ -2907,7 +2908,9 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
   );
   dire(
     "ce qui n'a pas de sens est caché : l'onglet Identité, les champs des gifs",
-    depart.ongletIdentite === true && depart.gifs === true,
+    depart.ongletIdentite === true && depart.gifs === true &&
+      //  L'AUTRE AVATAR (0163) : avec le bandeau Avatar, son champ est là.
+      depart.autreAvatar === false,
     JSON.stringify(depart),
   );
 
@@ -2981,9 +2984,40 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
     await q.evaluate(() =>
       !document.querySelector('[data-wm-forme-zone-champ="gif_un"]').hidden &&
       !document.querySelector('[data-wm-forme-zone-champ="gif_deux"]').hidden &&
-      document.querySelector('[data-wm-forme-zone-champ="icone"]').hidden
+      document.querySelector('[data-wm-forme-zone-champ="icone"]').hidden &&
+      document.querySelector('[data-wm-forme-zone-champ="portrait"]').hidden
     ),
   );
+  //  UN GIF SEUL (0163) : un seul champ, nommé « Ton gif », et le côté.
+  await q.click('[data-wm-forme-choix="bandeau"][data-wm-forme-valeur="gif"]');
+  await q.waitForTimeout(300);
+  dire(
+    "un gif seul montre un champ, le côté, et dit « Ton gif »",
+    await q.evaluate(() =>
+      !document.querySelector('[data-wm-forme-zone-champ="gif_un"]').hidden &&
+      document.querySelector('[data-wm-forme-zone-champ="gif_deux"]').hidden &&
+      !document.querySelector("[data-wm-forme-rangee-cote]").hidden &&
+      document.querySelector("[data-wm-forme-nom-gif-un]").textContent === "Ton gif"
+    ),
+  );
+  //  LE FOND (0163) : la teinte unie cache l'image de fond et le flou.
+  await q.click('[data-wm-forme-choix="fond"][data-wm-forme-valeur="teinte"]');
+  await q.waitForTimeout(300);
+  const sansImage = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-forme-si-image]")].every((z) => z.hidden)
+  );
+  await q.click('[data-wm-forme-choix="fond"][data-wm-forme-valeur="image"]');
+  await q.waitForTimeout(300);
+  dire(
+    "la teinte unie cache l'image de fond et le flou, l'image les rend",
+    sansImage &&
+      (await q.evaluate(() =>
+        [...document.querySelectorAll("[data-wm-forme-si-image]")].every((z) => !z.hidden)
+      )) &&
+      appels.some((a) => a.ou === "POST-fiche_forme" && a.corps?.fond === "teinte"),
+  );
+  await q.click('[data-wm-forme-choix="bandeau"][data-wm-forme-valeur="gifs"]');
+  await q.waitForTimeout(300);
   await q.fill('[data-wm-forme-champ="gif_un"]', "javascript:alert(1)");
   await q.locator('[data-wm-forme-champ="gif_un"]').blur();
   await q.waitForTimeout(300);

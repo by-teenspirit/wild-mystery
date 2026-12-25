@@ -36,7 +36,7 @@
 //      CONTRAT_CIBLE=postgres CONTRAT_PGURL=postgres://…
 // ════════════════════════════════════════════════════════════════════
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
 
 const CIBLE = Deno.env.get("CONTRAT_CIBLE");
 const PGURL = Deno.env.get("CONTRAT_PGURL");
@@ -529,6 +529,70 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     );
     assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
     assertStringIncludes(tordu, "wm-fdl__bandeau--icone");
+  });
+
+  Deno.test("UN GIF SEUL, À GAUCHE OU À DROITE", async () => {
+    //  « juste un gif soit à droite soit à gauche (avec l'alignement qui
+    //  suit) » (25 décembre). Sans adresse : une case dans l'aperçu,
+    //  l'avatar dans le sujet.
+    await decor(PGURL);
+    const vide = await apercu(PGURL, '{"bandeau": "gif"}');
+    assertStringIncludes(vide, "wm-fdl__bandeau--gif wm-fdl__bandeau--gauche");
+    assertStringIncludes(vide, ">ton gif</span>");
+    await psql(
+      PGURL,
+      `insert into fiche_forme (joueur_id, bandeau, gif_cote) values ('${MOI}', 'gif', 'droite');`,
+    );
+    assertStringIncludes(await fiche(PGURL), "wm-fdl__bandeau--avatar");
+    const droite = await apercu(PGURL, '{"gif_un": "https://img.test/a.gif"}');
+    assertStringIncludes(droite, "wm-fdl__bandeau--gif wm-fdl__bandeau--droite");
+    assertStringIncludes(droite, '<img class="wm-fdl__gif" src="https://img.test/a.gif"');
+    assert(!droite.includes("wm-fdl__portrait"), "le portrait est resté avec un gif");
+  });
+
+  Deno.test("LE FOND : L'IMAGE DU BANDEAU OU UNE AUTRE, FLOUE OU NETTE, OU LA TEINTE", async () => {
+    //  « pour chaque type de proposer de changer le fond et de le rendre
+    //  flou ou non » (25 décembre).
+    await decor(PGURL);
+    const flou = await apercu(
+      PGURL,
+      '{"bandeau": "gifs", "gif_un": "https://img.test/a.gif", "gif_deux": "https://img.test/b.gif"}',
+    );
+    assertStringIncludes(flou, '<img class="wm-fdl__flou" src="https://img.test/a.gif"');
+    assertStringIncludes(flou, "wm-fdl__bandeau--sur-image");
+    const net = await apercu(
+      PGURL,
+      '{"fond_flou": false, "fond_image": "https://img.test/fond.png"}',
+    );
+    assertStringIncludes(net, '<img class="wm-fdl__flou wm-fdl__flou--net" src="https://img.test/fond.png"');
+    const uni = await apercu(PGURL, '{"fond": "teinte"}');
+    assert(!uni.includes("wm-fdl__flou"), "une image de fond avec la teinte unie");
+    assert(!uni.includes("wm-fdl__bandeau--sur-image"), "un voile sans image");
+    const tordu = await apercu(PGURL, '{"fond_image": "javascript:alert(1)"}');
+    assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
+    await assertRejects(() =>
+      psql(
+        PGURL,
+        `insert into fiche_forme (joueur_id, fond_image) values ('${MOI}', 'http://img.test/x.png');`,
+      )
+    );
+  });
+
+  Deno.test("L'AVATAR DU BANDEAU : LE SIEN, OU UN AUTRE", async () => {
+    //  « on doit pouvoir choisir l'avatar qu'on veut mettre aussi (soit
+    //  le nôtre, soit un autre) » (25 décembre).
+    await decor(PGURL);
+    const sien = await apercu(PGURL, '{"bandeau": "avatar"}');
+    assert(!sien.includes("img.test/autre.png"), "un autre avatar sans qu'on l'ait collé");
+    await psql(
+      PGURL,
+      `insert into fiche_forme (joueur_id, portrait) values ('${MOI}', 'https://img.test/autre.png');`,
+    );
+    const publie = await fiche(PGURL);
+    assertStringIncludes(publie, '<img class="wm-fdl__portrait" src="https://img.test/autre.png"');
+    assertStringIncludes(publie, '<img class="wm-fdl__flou" src="https://img.test/autre.png"');
+    const tordu = await apercu(PGURL, '{"portrait": "javascript:alert(1)"}');
+    assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
   });
 
   Deno.test("LA CITATION DU JOUEUR EST ÉCHAPPÉE, ET S'ÉTEINT", async () => {

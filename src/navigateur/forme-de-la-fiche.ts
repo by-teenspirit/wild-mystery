@@ -15,7 +15,9 @@
 
 export const CHOIX = {
   mise_en_page: ["identite-onglets", "onglets", "suite"],
-  bandeau: ["avatar", "gifs", "icone"],
+  bandeau: ["avatar", "gifs", "gif", "icone"],
+  gif_cote: ["gauche", "droite"],
+  fond: ["image", "teinte"],
   teinte: ["lac", "brique", "mousse", "ecorce", "braise", "nuit"],
   onglet: ["identite", "liens", "rp"],
   liens_affichage: ["cartes", "liste"],
@@ -24,9 +26,9 @@ export const CHOIX = {
 } as const;
 
 export type CleDeChoix = keyof typeof CHOIX;
-export const BASCULES = ["citation_affiche", "stats_affiche", "liens_ronde"] as const;
+export const BASCULES = ["citation_affiche", "stats_affiche", "liens_ronde", "fond_flou"] as const;
 export type CleDeBascule = typeof BASCULES[number];
-export const CHAMPS = ["gif_un", "gif_deux", "icone", "citation"] as const;
+export const CHAMPS = ["portrait", "gif_un", "gif_deux", "icone", "fond_image", "citation"] as const;
 export type CleDeChamp = typeof CHAMPS[number];
 
 export type Forme =
@@ -38,6 +40,8 @@ export type Forme =
 export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   mise_en_page: "identite-onglets",
   bandeau: "avatar",
+  gif_cote: "gauche",
+  fond: "image",
   teinte: "lac",
   onglet: "liens",
   liens_affichage: "cartes",
@@ -46,9 +50,12 @@ export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   citation_affiche: true,
   stats_affiche: true,
   liens_ronde: false,
+  fond_flou: true,
   gif_un: "",
   gif_deux: "",
   icone: "",
+  fond_image: "",
+  portrait: "",
   citation: "",
 };
 
@@ -65,6 +72,11 @@ export const TEINTES: Readonly<Record<Forme["teinte"], string>> = {
 export const NOMS: Readonly<Record<keyof Forme, string>> = {
   mise_en_page: "Mise en page",
   bandeau: "Bandeau",
+  gif_cote: "Côté du gif",
+  fond: "Fond",
+  fond_flou: "Fond",
+  fond_image: "Image de fond",
+  portrait: "Avatar",
   teinte: "Teinte",
   onglet: "Onglet ouvert à l'arrivée",
   liens_affichage: "Liens",
@@ -85,6 +97,11 @@ export const MOTS: Readonly<Record<string, string>> = {
   suite: "sans onglet",
   avatar: "avatar",
   gifs: "deux gifs",
+  gif: "un gif",
+  gauche: "à gauche",
+  droite: "à droite",
+  image: "une image",
+  teinte: "la teinte unie",
   icone: "icône",
   lac: "lac",
   brique: "brique",
@@ -143,7 +160,7 @@ export function formeDepuis(brut: unknown): Forme {
   for (const cle of BASCULES) {
     if (typeof o[cle] === "boolean") f[cle] = o[cle] as boolean;
   }
-  for (const cle of ["gif_un", "gif_deux", "icone"] as const) {
+  for (const cle of ["portrait", "gif_un", "gif_deux", "icone", "fond_image"] as const) {
     if (typeof o[cle] === "string") f[cle] = adresseDImage(o[cle] as string);
   }
   if (typeof o.citation === "string") f.citation = (o.citation as string).slice(0, 200);
@@ -153,6 +170,7 @@ export function formeDepuis(brut: unknown): Forme {
 /** La phrase posée sur la zone qui vient de changer. */
 export function direLeChangement(cle: keyof Forme, valeur: string | boolean): string {
   const nom = NOMS[cle];
+  if (cle === "fond_flou") return `${nom} : ${valeur ? "flou" : "net"}`;
   if (typeof valeur === "boolean") return `${nom} : ${valeur ? "affichée" : "masquée"}`;
   if (estUnChamp(cle)) return `${nom} : ${valeur === "" ? "retiré" : "changé"}`;
   return `${nom} : ${MOTS[valeur] ?? valeur}`;
@@ -170,6 +188,23 @@ export function ongletsPossibles(mise: Forme["mise_en_page"]): readonly Forme["o
 /** Les champs que le bandeau choisi demande. */
 export function champsDuBandeau(bandeau: Forme["bandeau"]): readonly CleDeChamp[] {
   if (bandeau === "gifs") return ["gif_un", "gif_deux"];
+  if (bandeau === "gif") return ["gif_un"];
   if (bandeau === "icone") return ["icone"];
+  if (bandeau === "avatar") return ["portrait"];
   return [];
+}
+
+/** Ce que le bandeau et le fond choisis montrent comme réglages (0163) :
+ *  le côté n'a de sens qu'avec un seul gif ; l'image de fond et le flou,
+ *  qu'avec un fond d'image. */
+export function reglagesDuBandeau(forme: Pick<Forme, "bandeau" | "fond">): {
+  cote: boolean;
+  fondImage: boolean;
+  nomDuPremierGif: string;
+} {
+  return {
+    cote: forme.bandeau === "gif",
+    fondImage: forme.fond === "image",
+    nomDuPremierGif: forme.bandeau === "gif" ? "Ton gif" : "Premier gif",
+  };
 }
