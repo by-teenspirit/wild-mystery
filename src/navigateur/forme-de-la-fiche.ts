@@ -26,9 +26,21 @@ export const CHOIX = {
 } as const;
 
 export type CleDeChoix = keyof typeof CHOIX;
-export const BASCULES = ["citation_affiche", "stats_affiche", "liens_ronde", "fond_flou"] as const;
+export const BASCULES = [
+  "citation_affiche",
+  "stats_affiche",
+  "liens_ronde",
+  "fond_flou",
+] as const;
 export type CleDeBascule = typeof BASCULES[number];
-export const CHAMPS = ["portrait", "gif_un", "gif_deux", "icone", "fond_image", "citation"] as const;
+export const CHAMPS = [
+  "portrait",
+  "gif_un",
+  "gif_deux",
+  "icone",
+  "fond_image",
+  "citation",
+] as const;
 export type CleDeChamp = typeof CHAMPS[number];
 
 export type Forme =

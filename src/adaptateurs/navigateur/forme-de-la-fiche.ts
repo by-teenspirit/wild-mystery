@@ -30,7 +30,6 @@ import { ecouterLaFicheEcrite } from "./fiche-ecrite.ts";
 import {
   adresseDImage,
   champsDuBandeau,
-  reglagesDuBandeau,
   direLeChangement,
   estUnChamp,
   estUnChoix,
@@ -38,6 +37,7 @@ import {
   type Forme,
   formeDepuis,
   ongletsPossibles,
+  reglagesDuBandeau,
   valeurPermise,
 } from "../../navigateur/forme-de-la-fiche.ts";
 

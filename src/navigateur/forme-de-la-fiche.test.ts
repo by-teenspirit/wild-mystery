@@ -19,10 +19,12 @@ Deno.test("les listes sont celles de la base", async () => {
   //  LA DERNIÈRE DÉFINITION COMPTE : la 0163 redéfinit le check du
   //  bandeau et ajoute le côté et le fond.
   let sql = "";
-  for (const fichier of [
-    "0158_la_fiche_de_liens_prend_forme.sql",
-    "0163_un_gif_seul_et_le_fond_au_choix.sql",
-  ]) {
+  for (
+    const fichier of [
+      "0158_la_fiche_de_liens_prend_forme.sql",
+      "0163_un_gif_seul_et_le_fond_au_choix.sql",
+    ]
+  ) {
     sql += await Deno.readTextFile(
       new URL(`../../supabase/migrations/${fichier}`, import.meta.url),
     );

@@ -564,7 +564,10 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
       PGURL,
       '{"fond_flou": false, "fond_image": "https://img.test/fond.png"}',
     );
-    assertStringIncludes(net, '<img class="wm-fdl__flou wm-fdl__flou--net" src="https://img.test/fond.png"');
+    assertStringIncludes(
+      net,
+      '<img class="wm-fdl__flou wm-fdl__flou--net" src="https://img.test/fond.png"',
+    );
     const uni = await apercu(PGURL, '{"fond": "teinte"}');
     assert(!uni.includes("wm-fdl__flou"), "une image de fond avec la teinte unie");
     assert(!uni.includes("wm-fdl__bandeau--sur-image"), "un voile sans image");
@@ -589,7 +592,10 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
       `insert into fiche_forme (joueur_id, portrait) values ('${MOI}', 'https://img.test/autre.png');`,
     );
     const publie = await fiche(PGURL);
-    assertStringIncludes(publie, '<img class="wm-fdl__portrait" src="https://img.test/autre.png"');
+    assertStringIncludes(
+      publie,
+      '<img class="wm-fdl__portrait" src="https://img.test/autre.png"',
+    );
     assertStringIncludes(publie, '<img class="wm-fdl__flou" src="https://img.test/autre.png"');
     const tordu = await apercu(PGURL, '{"portrait": "javascript:alert(1)"}');
     assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
