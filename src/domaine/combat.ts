@@ -486,7 +486,7 @@ export function resoudreUneFrappe(
   //
   //  ET UN K.O. N'EST PAS FORCÉMENT LA FIN DU DUEL : le domaine ne voit
   //  que les deux Pokémon qui se battent. S'il reste un engagé debout du
-  //  côté tombé, la base le fait entrer et rouvre le duel (0158).
+  //  côté tombé, la base le fait entrer et rouvre le duel (0159).
   const fin: Tour["fin"] = pvDefenseur === 0
     ? (qui === "joueur" ? "victoire" : "defaite")
     : null;

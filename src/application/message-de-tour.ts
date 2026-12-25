@@ -221,7 +221,7 @@ function phrasesDeLaFrappe(
   return lignes;
 }
 
-/** ── LE K.O. QUI N'EST PAS LA FIN (0158) ──────────────────────────
+/** ── LE K.O. QUI N'EST PAS LA FIN (0159) ──────────────────────────
  *
  *  Dans un duel à plusieurs Pokémon, celui qui tombe est remplacé tout
  *  de suite par le suivant de son équipe, et c'est à son dresseur de
@@ -410,7 +410,7 @@ export function redigerLeTour(t: TourEnAttente, racine: string): string {
     qu'on a déjà corrigé dans le récit des frappes. */
 /** ── LA TÊTE D'UN TOUR DE DUEL (24 décembre) ──────────────────────
  *
- *  ELLE S'ADRESSE À CELUI QUI EST MENTIONNÉ, et depuis la 0158 c'est
+ *  ELLE S'ADRESSE À CELUI QUI EST MENTIONNÉ, et depuis la 0159 c'est
  *  celui qui N'A PAS joué ce tour — celui dont c'est le tour, ou qui
  *  vient de perdre son dernier Pokémon, ou dont l'adversaire vient de
  *  renoncer. Avant, le défieur était mentionné à chaque tour, et

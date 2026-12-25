@@ -304,7 +304,7 @@ function frappeDeDuel(p: Partial<TourEnAttente> = {}): TourEnAttente {
   });
 }
 
-// ── LE K.O. QUI N'EST PAS LA FIN (0158) ────────────────────────────
+// ── LE K.O. QUI N'EST PAS LA FIN (0159) ────────────────────────────
 
 const FRAPPE_DE_JAKE = {
   qui: "joueur" as const,
@@ -508,7 +508,7 @@ Deno.test("UN TOUR SANS FRAPPE QUI FINIT LE COMBAT N'APPELLE PERSONNE", () => {
   assert(!/de frapper/.test(texte), texte);
 });
 
-// ── LA TÊTE D'UN TOUR DE DUEL, POUR CELUI QUI EST MENTIONNÉ (0158) ─
+// ── LA TÊTE D'UN TOUR DE DUEL, POUR CELUI QUI EST MENTIONNÉ (0159) ─
 
 Deno.test("un tour de duel qui continue dit « à toi de jouer » à celui qu'il mentionne", () => {
   const corps = redigerLeTour(frappeDeDuel({ fin: null }), "/");

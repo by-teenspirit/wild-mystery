@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
---  garanties-duel-toute-l-equipe.sql — la 0158
+--  garanties-duel-toute-l-equipe.sql — la 0159
 --
 --  « Toute l'équipe » et « pas de match nul » — 24 décembre.
 --  Jake a trois Pokémon, Erin deux : chacun se bat avec deux.

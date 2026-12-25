@@ -975,7 +975,7 @@ Deno.test("CHANGER EN DUEL DÉPENSE LE TOUR, SANS RIPOSTE", async () => {
 });
 
 Deno.test("UN REMPLAÇANT HORS DU DUEL EST REFUSÉ EN MOTS, PAS PAR UN CODE", async () => {
-  //  0158 : autant de Pokémon de chaque côté, les premiers de l'équipe.
+  //  0159 : autant de Pokémon de chaque côté, les premiers de l'équipe.
   //  C'est la base qui le sait ; l'application dit au joueur pourquoi.
   const combats = faux(duel({ equipe: [EN_EQUIPE[0], BISCOTTE] }));
   combats.reponseDeJouer = { tourId: null, joue: false, raison: "HORS_DU_DUEL" };

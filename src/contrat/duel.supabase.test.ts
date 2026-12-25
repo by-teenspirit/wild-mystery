@@ -160,7 +160,7 @@ Deno.test({
       //  ── 3 · LES COUPS, CHACUN SON TOUR ───────────────────────────
       let message = 10;
       let refusHorsTour = 0;
-      //  DEUX CONTRE DEUX (0158) : le premier K.O. n'est plus la fin, et
+      //  DEUX CONTRE DEUX (0159) : le premier K.O. n'est plus la fin, et
       //  le duel dépasse la borne des cinq tours d'un sauvage.
       for (let i = 0; i < 200; i++) {
         const etat = await m.combats.pourJouer(SUJET, JAKE);

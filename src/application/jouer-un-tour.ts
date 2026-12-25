@@ -931,7 +931,7 @@ export class JouerUnTour {
       joueurId,
     });
     if (!joue.joue) {
-      //  ── HORS DU DUEL (0158) ───────────────────────────────────
+      //  ── HORS DU DUEL (0159) ───────────────────────────────────
       //
       //  Autant de Pokémon de chaque côté, les premiers de l'équipe :
       //  celui-ci n'en fait pas partie. Dit en mots, parce que c'est le

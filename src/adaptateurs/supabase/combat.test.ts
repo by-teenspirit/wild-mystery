@@ -253,7 +253,7 @@ Deno.test("RETIRER REND VRAI SEULEMENT SI LA BASE A FERMÉ", async () => {
   assertEquals(await new DefisSupabase(non.appeler).retirer("d1"), false);
 });
 
-// ── LE SUIVANT QUI ENTRE APRÈS UN K.O. (0158) ───────────────────────
+// ── LE SUIVANT QUI ENTRE APRÈS UN K.O. (0159) ───────────────────────
 
 const TOUR_DE_DUEL = {
   tourId: "t1",

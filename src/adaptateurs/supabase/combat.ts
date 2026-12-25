@@ -478,7 +478,7 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
   };
 }
 
-/** Le suivant qui entre après un K.O. (0158), ou null.
+/** Le suivant qui entre après un K.O. (0159), ou null.
  *
  *  ABSENT N'EST PAS UNE FAUTE : c'est le cas de presque tous les tours.
  *  Présent mais abîmé, si — un message qui annoncerait « undefined

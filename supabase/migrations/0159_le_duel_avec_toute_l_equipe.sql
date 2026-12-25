@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
---  0158 — le duel se joue avec toute l'équipe, et il n'a plus de nul
+--  0159 — le duel se joue avec toute l'équipe, et il n'a plus de nul
 --
 --  « Toute l'équipe » et « pas de match nul » — Callista, 24 décembre,
 --  après l'essai de bout en bout des duels.
@@ -174,7 +174,7 @@ declare
   v_c       combat%rowtype;
   v_id      uuid;
   v_suivant uuid;
-  --  ── 0158 : LE SUIVANT QUI ENTRE APRÈS UN K.O. ──────────────────
+  --  ── 0159 : LE SUIVANT QUI ENTRE APRÈS UN K.O. ──────────────────
   v_cote_ko  text;
   v_ent_id   uuid;
   v_ent_pv   smallint;
@@ -233,12 +233,12 @@ begin
     end if;
     --  ET `nul` NE PEUT PAS TOMBER AVANT LE PLAFOND. Une fin inventée
     --  plus tôt arrêterait un duel que personne n'a perdu.
-    --  PAS DE MATCH NUL (0158) : « le duel dure jusqu'à ce qu'une
+    --  PAS DE MATCH NUL (0159) : « le duel dure jusqu'à ce qu'une
     --  équipe soit K.O. ou qu'on déclare forfait » — 24 décembre.
     if v_fin = 'nul' then
       raise exception 'PAS_DE_MATCH_NUL';
     end if;
-    --  UN REMPLAÇANT VOLONTAIRE EST UN DES ENGAGÉS (0158) : autant de
+    --  UN REMPLAÇANT VOLONTAIRE EST UN DES ENGAGÉS (0159) : autant de
     --  Pokémon de chaque côté, les premiers de l'équipe. Sans ça, le
     --  dresseur qui en a le plus en ferait entrer un de trop.
     if v_porteur is not null and v_porteur not in (
@@ -253,7 +253,7 @@ begin
       return jsonb_build_object('joue', false, 'raison', 'HORS_DU_DUEL');
     end if;
 
-    --  ── LE K.O. N'EST PAS LA FIN S'IL RESTE QUELQU'UN (0158) ───────
+    --  ── LE K.O. N'EST PAS LA FIN S'IL RESTE QUELQU'UN (0159) ───────
     --
     --  « Toute l'équipe » — 24 décembre. Le domaine dit `victoire` ou
     --  `defaite` dès qu'un Pokémon tombe : il ne voit que les deux qui
@@ -371,7 +371,7 @@ begin
     end if;
   end if;
 
-  --  ── QUI ÉTAIT SUR LE TERRAIN À CE TOUR (0158) ──────────────────
+  --  ── QUI ÉTAIT SUR LE TERRAIN À CE TOUR (0159) ──────────────────
   --
   --  Le message du Maître du Jeu part plus tard, au passage suivant de
   --  la relève. Il lisait les noms sur la ligne `combat`, donc sur le
@@ -437,7 +437,7 @@ returns jsonb as $$
         'recit',     t.recit,
         'fin',       t.fin,
         'essais',    t.carte_essais,
-        --  ── QUI EST MENTIONNÉ (0158) ─────────────────────────────
+        --  ── QUI EST MENTIONNÉ (0159) ─────────────────────────────
         --
         --  Un duel mentionnait toujours le défieur : Erin n'était jamais
         --  prévenue que c'était à elle. LES COUPS ALTERNENT STRICTEMENT
@@ -464,7 +464,7 @@ returns jsonb as $$
         'joueLe',    t.joue_le,
         'sauvage',   jsonb_build_object(
           'especeId', es.id,
-          --  LE POKÉMON D'EN FACE À CE TOUR (0158), plus celui d'aujourd'hui.
+          --  LE POKÉMON D'EN FACE À CE TOUR (0159), plus celui d'aujourd'hui.
           'surnom', case when cb.genre = 'duel' then pa.surnom else null end,
           'nom',   es.nom_fr,
           'pv',    t.pv_sauvage,
@@ -489,7 +489,7 @@ returns jsonb as $$
       join combat cb on cb.id = t.combat_id
       join joueur  j on j.id = cb.joueur_id
       left join joueur ja on ja.id = cb.adverse_joueur_id
-      --  CEUX DU TOUR D'ABORD (0158), ceux du combat pour un tour joué
+      --  CEUX DU TOUR D'ABORD (0159), ceux du combat pour un tour joué
       --  avant que le tour ne les garde.
       left join pokemon pa on pa.id = coalesce(t.adverse_pokemon_id, cb.adverse_pokemon_id)
       join espece es on es.id = case
