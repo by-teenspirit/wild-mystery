@@ -1353,8 +1353,8 @@ ${ecrireLeGeste(g2)}`;
   }
   function rubriquesCommunes(l) {
     const sortie = [];
-    const pose = (etiquette, valeur) => sortie.push({
-      etiquette,
+    const pose = (etiquette2, valeur) => sortie.push({
+      etiquette: etiquette2,
       valeur
     });
     if (l.captures.length > 0) {
@@ -1999,8 +1999,8 @@ ${ecrireLeGeste(g2)}`;
     }
     const section = bloc(doc, "Ce que ce sujet t'a rapport\xE9");
     const liste3 = element(doc, "dl", "wm-recap__rubriques");
-    for (const { etiquette, valeur } of b.rubriques) {
-      liste3.appendChild(element(doc, "dt", "wm-recap__etiquette", etiquette));
+    for (const { etiquette: etiquette2, valeur } of b.rubriques) {
+      liste3.appendChild(element(doc, "dt", "wm-recap__etiquette", etiquette2));
       liste3.appendChild(element(doc, "dd", "wm-recap__valeur", valeur));
     }
     section.appendChild(liste3);
@@ -4943,9 +4943,9 @@ ${demande}`;
       return false;
     }
     bouton3.setAttribute("href", suite.adresse);
-    const etiquette = bouton3.querySelector(".wm-suivante__etiquette");
+    const etiquette2 = bouton3.querySelector(".wm-suivante__etiquette");
     bouton3.textContent = "";
-    if (etiquette !== null) bouton3.appendChild(etiquette);
+    if (etiquette2 !== null) bouton3.appendChild(etiquette2);
     bouton3.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
     return true;
   }
@@ -5452,16 +5452,16 @@ ${demande}`;
       bouton3.textContent = "Afficher ce passage";
       bouton3.setAttribute("aria-expanded", "false");
       bouton3.setAttribute("aria-controls", numero);
-      const etiquette = doc.createElement("span");
-      etiquette.className = "wm-tw__mot";
-      etiquette.textContent = mot5;
+      const etiquette2 = doc.createElement("span");
+      etiquette2.className = "wm-tw__mot";
+      etiquette2.textContent = mot5;
       const passage = doc.createElement("div");
       passage.className = "wm-tw__passage";
       passage.id = numero;
       passage.setAttribute("aria-hidden", "true");
       while (balise2.firstChild !== null) passage.appendChild(balise2.firstChild);
       tete.appendChild(bouton3);
-      tete.appendChild(etiquette);
+      tete.appendChild(etiquette2);
       bloc2.appendChild(tete);
       bloc2.appendChild(passage);
       bouton3.addEventListener("click", () => {
@@ -5767,6 +5767,19 @@ ${demande}`;
     }
     return signe2 + sortie;
   }
+
+  // src/adaptateurs/navigateur/stockage.ts
+  var StockageLocal = class {
+    lire(cle) {
+      return localStorage.getItem(cle);
+    }
+    ecrire(cle, valeur) {
+      localStorage.setItem(cle, valeur);
+    }
+  };
+
+  // src/adaptateurs/navigateur/plis.ts
+  var stockage = new StockageLocal();
 
   // src/navigateur/carte-reglages.ts
   var FILTRES = [
@@ -7280,8 +7293,8 @@ ${demande}`;
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
     const ligneDuTitre = el9(doc, "div", "wmp-form__sujet");
-    const etiquette = el9(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
-    etiquette.htmlFor = "wmp-titre-du-sujet";
+    const etiquette2 = el9(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    etiquette2.htmlFor = "wmp-titre-du-sujet";
     const champDuTitre = el9(doc, "input", "inputbox");
     champDuTitre.id = "wmp-titre-du-sujet";
     champDuTitre.type = "text";
@@ -7291,7 +7304,7 @@ ${demande}`;
       titreSuitLeNom = false;
       if (sujetNatif !== null) sujetNatif.value = champDuTitre.value;
     });
-    ligneDuTitre.append(etiquette, champDuTitre);
+    ligneDuTitre.append(etiquette2, champDuTitre);
     const suivreLeTitre = (titre2) => {
       if (!titreSuitLeNom) return;
       champDuTitre.value = titre2;
@@ -7364,8 +7377,8 @@ ${demande}`;
   var CLE_TAILLE = "wm.taille";
   var Preferences = class {
     stockage;
-    constructor(stockage) {
-      this.stockage = stockage;
+    constructor(stockage2) {
+      this.stockage = stockage2;
     }
     /** Lit, valide, et rend le défaut plutôt que de faire confiance. */
     lire(cle, estValide, defaut) {
@@ -7565,16 +7578,6 @@ ${demande}`;
     });
     doc.defaultView?.setTimeout(() => guetteur.disconnect(), limiteMs);
   }
-
-  // src/adaptateurs/navigateur/stockage.ts
-  var StockageLocal = class {
-    lire(cle) {
-      return localStorage.getItem(cle);
-    }
-    ecrire(cle, valeur) {
-      localStorage.setItem(cle, valeur);
-    }
-  };
 
   // src/navigateur/fossiles.ts
   function lireLesFossiles(brut) {

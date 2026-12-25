@@ -51,6 +51,7 @@ css/50-les-demandes-de-rp.css
 css/51-la-forme-de-la-fiche.css
 css/51-le-marche-dans-les-boites.css
 css/52-le-refuge.css
+css/53-mon-coin.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -312,8 +313,6 @@ src/adaptateurs/navigateur/fiche-en-onglets.ts
 src/adaptateurs/navigateur/fiche-publiee.ts
 src/adaptateurs/navigateur/forme-de-la-fiche.ts
 src/adaptateurs/navigateur/histoire.ts
-src/adaptateurs/navigateur/journal.test.ts
-src/adaptateurs/navigateur/journal.ts
 src/adaptateurs/navigateur/laissez-garde.ts
 src/adaptateurs/navigateur/laissez-utilisable.ts
 src/adaptateurs/navigateur/liens.ts
@@ -357,6 +356,7 @@ src/adaptateurs/navigateur/module-mention.ts
 src/adaptateurs/navigateur/module-messagerie.ts
 src/adaptateurs/navigateur/module-messenger.ts
 src/adaptateurs/navigateur/module-miracle.ts
+src/adaptateurs/navigateur/module-mon-coin.ts
 src/adaptateurs/navigateur/module-navigation.ts
 src/adaptateurs/navigateur/module-pagination.ts
 src/adaptateurs/navigateur/module-panneau-staff.ts
@@ -387,9 +387,11 @@ src/adaptateurs/navigateur/module-validation.ts
 src/adaptateurs/navigateur/module-vie.test.ts
 src/adaptateurs/navigateur/module-vie.ts
 src/adaptateurs/navigateur/module-zone.ts
+src/adaptateurs/navigateur/mon-coin-distant.ts
 src/adaptateurs/navigateur/mon-combat.ts
 src/adaptateurs/navigateur/mon-sujet.ts
 src/adaptateurs/navigateur/passation.ts
+src/adaptateurs/navigateur/plis.ts
 src/adaptateurs/navigateur/reclamation.ts
 src/adaptateurs/navigateur/registre.test.ts
 src/adaptateurs/navigateur/registre.ts
@@ -691,6 +693,8 @@ src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
 src/navigateur/miracle.test.ts
 src/navigateur/miracle.ts
+src/navigateur/mon-coin.test.ts
+src/navigateur/mon-coin.ts
 src/navigateur/navigation.test.ts
 src/navigateur/navigation.ts
 src/navigateur/notifications.test.ts
@@ -921,6 +925,7 @@ supabase/migrations/0155_le_refuge_de_rhode.sql
 supabase/migrations/0156_en_face_suit_son_pokemon.sql
 supabase/migrations/0158_la_fiche_de_liens_prend_forme.sql
 supabase/migrations/0159_le_duel_avec_toute_l_equipe.sql
+supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -955,5 +960,6 @@ supabase/tests/garanties-stats-de-carte.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
 supabase/tests/garanties-verrous.sql
+supabase/tests/garanties-vie-et-coin.sql
 supabase/tests/garanties-visages-retenus.sql
 supabase/tests/garanties.sql

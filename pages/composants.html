@@ -341,43 +341,37 @@
         la paire qui est tombée trois fois dans ce projet. -->
   <section class="wm-vie" aria-label="La vie de Rhode">
     <div class="wm-vie__tete">
-      <h2 class="wm-vie__titre">La vie de Rhode</h2>
-      <span class="wm-vie__direct"><span class="wm-vie__puce" aria-hidden="true"></span><span class="wm-vie__direct-mot">En direct</span></span>
-      <span class="wm-vie__ressort" aria-hidden="true"></span>
-      <p class="wm-vie__sous-titre">ce que Rhode a vu passer aujourd'hui</p>
+      <div class="wm-vie__mots">
+        <h2 class="wm-vie__titre">La vie de Rhode</h2>
+        <p class="wm-vie__dit">8 activités aujourd'hui, 5 personnages passés par là.</p>
+      </div>
+      <div class="wm-vie__onglets" role="group" aria-label="Choisir le jour">
+        <button type="button" class="wm-vie__onglet" aria-pressed="true">Aujourd'hui · 8</button>
+        <button type="button" class="wm-vie__onglet" aria-pressed="false">Hier · 6</button>
+      </div>
+      <button type="button" class="wm-vie__plier" aria-expanded="true">Replier</button>
     </div>
-    <ul class="wm-vie__lignes">
-      <li class="wm-vie__ligne">
-        <span class="wm-vie__rail" aria-hidden="true">◍</span>
-        <span class="wm-vie__corps">
-          <span class="wm-vie__phrase"><b class="wm-vie__qui">Lyra</b> a confié Roucool à la pension</span>
-          <span class="wm-vie__meta"><span class="wm-vie__categorie">PENSION</span><span class="wm-vie__point" aria-hidden="true">·</span><time class="wm-vie__quand" datetime="2026-10-08T13:00:00Z">IL Y A 2 H</time></span>
-        </span>
-      </li>
-      <li class="wm-vie__ligne">
-        <span class="wm-vie__rail" aria-hidden="true">▤</span>
-        <span class="wm-vie__corps">
-          <span class="wm-vie__phrase"><b class="wm-vie__qui">Nael</b> a emporté 3 objets du comptoir de Rhode</span>
-          <span class="wm-vie__meta"><span class="wm-vie__categorie">BOUTIQUE</span><span class="wm-vie__point" aria-hidden="true">·</span><time class="wm-vie__quand" datetime="2026-10-08T12:00:00Z">IL Y A 3 H</time></span>
-        </span>
-      </li>
-      <li class="wm-vie__ligne">
-        <span class="wm-vie__rail" aria-hidden="true">◈</span>
-        <span class="wm-vie__corps">
-          <span class="wm-vie__phrase"><b class="wm-vie__qui">Iseult</b> a fait réanimer un fossile — Amonita en est sorti</span>
-          <span class="wm-vie__meta"><span class="wm-vie__categorie">FOSSILE</span><span class="wm-vie__point" aria-hidden="true">·</span><time class="wm-vie__quand" datetime="2026-10-08T11:00:00Z">IL Y A 4 H</time></span>
-        </span>
-      </li>
-      <li class="wm-vie__ligne">
-        <span class="wm-vie__rail" aria-hidden="true">◉</span>
-        <span class="wm-vie__corps">
-          <span class="wm-vie__phrase"><b class="wm-vie__qui">Orion</b> a capturé un Goupix dans les Monts Cendrillon</span>
-          <span class="wm-vie__meta"><span class="wm-vie__categorie">CAPTURE</span><span class="wm-vie__point" aria-hidden="true">·</span><time class="wm-vie__quand" datetime="2026-10-08T10:00:00Z">IL Y A 5 H</time></span>
-        </span>
-      </li>
-    </ul>
-    <div class="wm-vie__pied">
-      <p class="wm-vie__note">le journal se lit — rien n'est posté dans les sujets</p>
+    <div class="wm-vie__corps">
+      <article class="wm-vie__une" data-wm-teinte="bienvenue">
+        <p class="wm-vie__une-sorte">Bienvenue</p>
+        <div class="wm-vie__une-image"><span class="wm-vie__visage" aria-hidden="true">OA</span></div>
+        <p class="wm-vie__une-phrase"><b class="wm-vie__qui">Ozias</b> rejoint la région, chez les Doux.</p>
+        <time class="wm-vie__une-quand">Aujourd'hui à 16 h 40</time>
+        <a class="wm-vie__geste" href="#">Lire sa fiche</a>
+      </article>
+      <div class="wm-vie__fil">
+        <div class="wm-vie__moment">
+          <h3 class="wm-vie__moment-nom">Cet après-midi</h3>
+          <ul class="wm-vie__lignes">
+            <li class="wm-vie__ligne" data-wm-teinte="oeuf"><time class="wm-vie__heure">15 h 50</time><span class="wm-vie__vignette" aria-hidden="true">JD</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Jake</b> a vu éclore Tournegrin. <a class="wm-vie__lien" href="#">La pension</a></span><span class="wm-vie__sorte">Éclosion</span></li>
+            <li class="wm-vie__ligne" data-wm-teinte="rp"><time class="wm-vie__heure">15 h 05</time><span class="wm-vie__vignette" aria-hidden="true">XD</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Xaden</b> attend quelqu'un : <a class="wm-vie__lien" href="#">Fleuve Paisible</a></span><span class="wm-vie__sorte">RP libre</span></li>
+            <li class="wm-vie__ligne" data-wm-teinte="capture"><time class="wm-vie__heure">14 h 10</time><span class="wm-vie__vignette" aria-hidden="true">WI</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Winnifred</b> a capturé Absol : <a class="wm-vie__lien" href="#">Monts Enneigés</a></span><span class="wm-vie__sorte">Capture</span></li>
+            <li class="wm-vie__ligne" data-wm-teinte="fossile"><time class="wm-vie__heure">13 h 10</time><span class="wm-vie__vignette" aria-hidden="true">JD</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Jake</b> a ramené Kranidos à la vie. <a class="wm-vie__lien" href="#">Le laboratoire</a></span><span class="wm-vie__sorte">Fossile</span></li>
+            <li class="wm-vie__ligne" data-wm-teinte="marche"><time class="wm-vie__heure">12 h 10</time><span class="wm-vie__vignette" aria-hidden="true">ER</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Erin</b> propose Évoli à l'échange. <a class="wm-vie__lien" href="#">Voir l'annonce</a></span><span class="wm-vie__sorte">Marché</span></li>
+            <li class="wm-vie__ligne" data-wm-teinte="boutique"><time class="wm-vie__heure">12 h 05</time><span class="wm-vie__vignette" aria-hidden="true">ER</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Erin</b> a emporté 3 objets du comptoir. <a class="wm-vie__lien" href="#">La boutique</a></span><span class="wm-vie__sorte">Boutique</span></li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 

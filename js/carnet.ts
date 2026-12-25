@@ -48,6 +48,11 @@
 //  ça, la page s'ouvre toute seule — sur tous ses personnages et sur
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
+import {
+  poserLaBandeDuCoin,
+  tenirLeCoinAJour,
+} from "../src/adaptateurs/navigateur/module-mon-coin.ts";
+import { ouvrirLeCoin } from "../src/adaptateurs/navigateur/mon-coin-distant.ts";
 import { engagementsDepuis } from "../src/navigateur/engagements.ts";
 import { lireMesOeufs, nomsDeZones } from "../src/navigateur/oeufs.ts";
 import {
@@ -671,6 +676,25 @@ function ramasserLeRetour(): "lie" | "refuse" | null {
   return "lie";
 }
 
+/** « Mon coin » dans le Dashboard, sous les raccourcis : les mêmes
+ *  favoris et la même note que sur le forum (0160). Posé par le script,
+ *  donc la page n'est pas à recoller. */
+async function poserMonCoin(acces: ConfigSupabase, compte: number): Promise<void> {
+  if (document.querySelector(".wm-moncoin") !== null) return;
+  const avant = document.querySelector(".wm-carnet__raccourcis")?.nextElementSibling ?? null;
+  if (avant === null) return;
+  const mien = await ouvrirLeCoin(acces, compte);
+  if (mien === null || document.querySelector(".wm-moncoin") !== null) return;
+  tenirLeCoinAJour(document, mien);
+  poserLaBandeDuCoin({
+    doc: document,
+    coin: mien,
+    origine: location.origin,
+    avant,
+    detaille: true,
+  });
+}
+
 /** Le carnet du membre connecté, ou le mot qui dit pourquoi non.
  *
  *  LES REFUS NE DISENT PAS LA MÊME CHOSE, et c'est tout le soin de
@@ -898,6 +922,7 @@ async function ouvrirLeCarnet(): Promise<void> {
       },
     ).catch(() => false);
 
+    poserMonCoin(config, compte.id).catch(() => {});
     poserMonJeu(document, carnet, decor, async (adresse) => {
       const id = carnet.dresseur?.joueurId ?? "";
       if (id === "") return false;

@@ -454,6 +454,11 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  tous. Ce qu'on écrirait dans le message : le pseudo, le type, l'idée
     //  de contexte, l'avatar. Ni courriel, ni date de retrait.
     "rp_demandes_du_sujet",
+    //  `vie_de_rhode` (0160) : l'encart de l'accueil, pour les invités
+    //  aussi. Que du déjà public : pseudo, avatar, espèce, lieu, sujet.
+    //  Un achat dit le nombre d'objets, jamais la liste ni le prix.
+    //  `mon_coin` n'y est pas, elle demande un jeton.
+    "vie_de_rhode",
     //  `visages_retenus` (0139) : la page des bottins est publique, et un
     //  visiteur doit voir qu'un visage est pris avant de s'inscrire. Elle
     //  ne rend que le faceclaim, le personnage et la date de fin.

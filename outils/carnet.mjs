@@ -754,6 +754,20 @@ async function monter(
       });
     }
 
+    //  MON COIN (0160) : le vrai détail est éprouvé par accueil.mjs.
+    if (/\/rpc\/(mon_coin|coin_\w+)$/.test(u.pathname)) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: u.pathname.split("/").pop(), corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          note: "Une note.",
+          version: 1,
+          favoris: [{ id: "f1", nom: corps.p?.nom ?? "Mon RP", adresse: "/t40-" }],
+        }),
+      });
+    }
+
     if (u.pathname.endsWith("/rest/v1/rpc/capacites_a_venir")) {
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: "aVenir", corps });
@@ -2144,7 +2158,12 @@ const TROIS = [
 }
 
 {
-  //  ── UN SEUL APPEL AU CHARGEMENT, ET UN SEUL POUR LES BROUILLONS ──
+  //  ── UN APPEL POUR LE CARNET, ET UN SEUL POUR LES BROUILLONS ──────
+  //
+  //  PLUS UN, DEPUIS LE 24 DÉCEMBRE : « Mon coin » (0160), visible dès
+  //  l'arrivée sur le Dashboard. À part, parce que le forum le demande
+  //  aussi, sans le carnet autour, et que le carnet s'ouvre même si lui
+  //  ne répond pas.
   //
   //  La note dit « un seul appel au chargement » et « changer d'onglet
   //  ne déclenche aucune requête ». Les brouillons tiennent la
@@ -2168,8 +2187,8 @@ const TROIS = [
   //  revient quand on retourne sur l'onglet. Les forums, eux, sont des
   //  fichiers statiques : ils ne passent pas par la base.
   dire(
-    "UN SEUL APPEL AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE, ET PLUS RIEN",
-    auChargement === 1 && apresEcrire === 4 && appels.length === 4,
+    "LE CARNET ET MON COIN AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE, ET PLUS RIEN",
+    auChargement === 2 && apresEcrire === 5 && appels.length === 5,
     JSON.stringify({ auChargement, apresEcrire, total: appels.length }),
   );
   await q.close();
@@ -4538,10 +4557,10 @@ const { q: p, appels } = await monter();
   //  est dans le registre des collages et dans les liens que les gens
   //  se sont envoyés —, le mot de la barre, oui.
   dire(
-    "le carnet s'ouvre d'un seul appel, sur le Dashboard",
+    "le carnet s'ouvre d'un appel, plus celui de Mon coin, sur le Dashboard",
     vu.etat === "pret" && vu.nom === "Eliott Vanner" && vu.actif === "Dashboard" &&
-      vu.barre.includes("1 240") && appels.length === 1 &&
-      appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
+      vu.barre.includes("1 240") && appels.length === 2 &&
+      appels[1]?.ou === "mon_coin" && appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
     JSON.stringify({ ...vu, appels: appels.length }),
   );
 }
@@ -9642,6 +9661,32 @@ async function ouvrirUnPokemon(indice = 0) {
     "ET UNE SEULE FOIS PAR POKÉMON, MÊME QUAND LA FICHE SE REPEINT",
     appels.filter((a) => a.ou === "aVenir").length === 1,
     String(appels.filter((a) => a.ou === "aVenir").length),
+  );
+  await q.close();
+}
+
+{
+  //  ── MON COIN, DANS LE DASHBOARD (0160) ─────────────────────────
+  const { q, appels } = await monter();
+  await q.waitForTimeout(500);
+  const coin = q.locator(".wm-moncoin--carnet");
+  dire(
+    "MON COIN EST DANS LE DASHBOARD, SOUS LES RACCOURCIS, OUVERT",
+    (await coin.locator(".wm-moncoin__un").count()) === 1 &&
+      await coin.locator("textarea").isVisible() &&
+      await q.evaluate(() =>
+        document.querySelector(".wm-carnet__raccourcis").nextElementSibling.classList
+          .contains("wm-moncoin")
+      ),
+  );
+  await coin.locator("text=Modifier").click();
+  await coin.locator(".wm-moncoin__entree").first().fill("Renommé");
+  await coin.locator(".wm-moncoin__bouton--plein").first().click();
+  await q.waitForTimeout(200);
+  dire(
+    "ON Y RENOMME UN FAVORI",
+    appels.find((a) => a.ou === "coin_garder")?.corps.p?.id === "f1" &&
+      /Renommé/.test(await coin.innerText()),
   );
   await q.close();
 }

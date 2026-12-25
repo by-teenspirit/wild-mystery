@@ -1,0 +1,449 @@
+/* ════════════════════════════════════════════════════════════════════
+   Wild Mystery · 53 · Mon coin
+
+   Les favoris et la note d'un personnage (0160), à trois endroits : la
+   bande de l'accueil, le bloc du Dashboard du carnet, et le bouton qui
+   suit au-dessus de « Sombre ». Posés par `module-mon-coin.ts`.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-moncoin,
+#modernbb .wm-suit__panneau {
+  box-sizing: border-box;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+#modernbb .wm-moncoin {
+  overflow: hidden;
+  margin: 0 0 var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-moncoin [hidden],
+#modernbb .wm-suit [hidden] {
+  display: none;
+}
+
+#modernbb .wm-moncoin__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 14px 28px;
+  gap: 10px 18px;
+}
+
+/*  `#page-body` EN PLUS, contre `#wrap div#page-body h2` de ModernBB. */
+#modernbb .wm-moncoin__titre,
+#modernbb #page-body .wm-moncoin__titre,
+#modernbb .wm-moncoin__sous-titre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 22px;
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.2;
+}
+
+#modernbb .wm-moncoin__sous-titre {
+  font-size: 17px;
+}
+
+#modernbb .wm-moncoin__dit {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#modernbb .wm-moncoin__tete > .wm-moncoin__dit {
+  flex: 1 1 200px;
+}
+
+#modernbb .wm-moncoin__corps {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-moncoin__favoris,
+#modernbb .wm-moncoin__corps > .wm-moncoin__note {
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 320px;
+  padding: 20px 28px;
+}
+
+/* ── les boutons et les saisies ───────────────────────────────────── */
+
+#modernbb .wm-moncoin__bouton,
+#modernbb .wm-moncoin__ajouter {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-moncoin__bouton--plein {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-moncoin__ajouter {
+  border: 1px dashed var(--wm-texte-doux, #6e5749);
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/*  INERTE, PAS EFFACÉ : « Cette page est gardée » se lit encore. */
+#modernbb .wm-moncoin__bouton:disabled {
+  border-color: var(--wm-bord-net, #d9c3b1);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: default;
+}
+
+#modernbb .wm-moncoin button:focus-visible,
+#modernbb .wm-moncoin a:focus-visible,
+#modernbb .wm-suit__panneau button:focus-visible,
+#modernbb .wm-suit__panneau a:focus-visible,
+#modernbb .wm-moncoin__champ:focus-visible,
+#modernbb .wm-moncoin__entree:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-moncoin__forme {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: 8px 0;
+  gap: 10px;
+}
+
+#modernbb .wm-moncoin__saisie {
+  min-width: 0;
+  flex: 1 1 140px;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-moncoin__entree,
+#modernbb .wm-moncoin__champ {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+/*  SEIZE PIXELS : en dessous, un iPhone agrandit la page dès qu'on
+    touche le champ. */
+#modernbb .wm-moncoin__entree {
+  height: 44px;
+  margin-top: 4px;
+  padding: 0 12px;
+  font-size: 16px;
+}
+
+#modernbb .wm-moncoin__champ {
+  height: 160px;
+  min-height: 100px;
+  padding: 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+#modernbb .wm-moncoin__souci {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--wm-danger-interdite, #a64430);
+  font-size: 14px;
+}
+
+#modernbb .wm-moncoin__souci:empty {
+  display: none;
+}
+
+/* ── les favoris ──────────────────────────────────────────────────── */
+
+#modernbb .wm-moncoin__rangee {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  gap: 10px;
+}
+
+#modernbb .wm-moncoin__puce,
+#modernbb .wm-moncoin__puce:link,
+#modernbb .wm-moncoin__puce:visited {
+  display: inline-flex;
+  min-height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-tag-pension-fond, #e3ecf3);
+  color: var(--wm-tag-pension-texte, #1f5470);
+  font-weight: var(--wm-graisse-gras, 700);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-moncoin__ajout {
+  margin-top: 12px;
+}
+
+#modernbb .wm-moncoin__liste {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-moncoin__un {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  margin: 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  gap: 4px;
+}
+
+#modernbb .wm-moncoin__lien,
+#modernbb .wm-moncoin__lien:link,
+#modernbb .wm-moncoin__lien:visited {
+  min-width: 0;
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-demi, 600);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-moncoin__un > .wm-moncoin__lien {
+  flex: 1;
+  padding: 10px 0;
+}
+
+#modernbb .wm-moncoin__petit {
+  min-height: 44px;
+  flex: none;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-moncoin__petit:hover {
+  color: var(--wm-accent-fort, #1f5470);
+  text-decoration: none;
+}
+
+/* ── la note ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-moncoin__corps > .wm-moncoin__note {
+  background: var(--wm-type-electrik-fond, #f3eddb);
+}
+
+#modernbb .wm-moncoin__note-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 4px 12px;
+}
+
+#modernbb .wm-moncoin__etat {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+}
+
+#modernbb .wm-moncoin__etat--rate {
+  color: var(--wm-danger-interdite, #a64430);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-moncoin__conflit {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--wm-danger-interdite, #a64430);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  gap: 10px;
+}
+
+#modernbb .wm-moncoin__conflit > .wm-moncoin__dit,
+#modernbb .wm-moncoin__autre {
+  flex: 1 0 100%;
+}
+
+#modernbb .wm-moncoin__autre {
+  overflow: auto;
+  max-height: 120px;
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ── dans le carnet ───────────────────────────────────────────────── */
+
+#modernbb .wm-moncoin--carnet {
+  border: 0;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__champ {
+  height: 240px;
+}
+
+/* ── celui qui suit ───────────────────────────────────────────────── */
+
+#modernbb .wm-suit {
+  position: relative;
+}
+
+#modernbb .wm-coin .wm-suit__bouton {
+  width: 100%;
+  padding-right: 8px;
+  padding-left: 12px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  white-space: nowrap;
+}
+
+#modernbb .wm-coin .wm-suit--ouvert .wm-suit__bouton {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  À GAUCHE DU COIN, calé sur le bas de l'écran : au-dessus du bouton il
+    sortirait par le haut d'un petit écran. */
+#modernbb .wm-suit__panneau {
+  position: fixed;
+  right: 128px;
+  bottom: 16px;
+  z-index: 41;
+  display: flex;
+  overflow-y: auto;
+  width: 340px;
+  max-width: calc(100vw - 144px);
+  height: 460px;
+  max-height: calc(100vh - 32px);
+  flex-direction: column;
+  padding: 16px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
+  gap: 12px;
+  overscroll-behavior: contain;
+}
+
+#modernbb .wm-suit__onglets {
+  display: grid;
+  flex: none;
+  padding: 4px;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-suit__onglet {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-suit__onglet[aria-pressed="true"] {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-suit__vue {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#modernbb .wm-suit__vue > .wm-moncoin__liste {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  margin: 0;
+}
+
+#modernbb .wm-suit__vue > .wm-moncoin__bouton {
+  flex: none;
+}
+
+#modernbb .wm-suit__vue > .wm-moncoin__note {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+#modernbb .wm-suit__vue .wm-moncoin__champ {
+  height: auto;
+  flex: 1;
+  resize: none;
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-moncoin__tete,
+  #modernbb .wm-moncoin__favoris,
+  #modernbb .wm-moncoin__corps > .wm-moncoin__note {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+}
+
+/*  SUR UN TÉLÉPHONE, le panneau prend la largeur et passe au-dessus des
+    boutons, qui restent sous le pouce. */
+@media (max-width: 560px) {
+  #modernbb .wm-suit__panneau {
+    right: 12px;
+    bottom: 286px;
+    left: 12px;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: calc(100vh - 298px);
+    min-height: 220px;
+  }
+}

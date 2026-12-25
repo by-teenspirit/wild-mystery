@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(230);
+select plan(234);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -36,6 +36,18 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler carte_dresseur')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'carte_dresseur' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler coin_garder')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'coin_garder' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler coin_noter')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'coin_noter' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler coin_retirer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'coin_retirer' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler combat_du_sujet')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -77,10 +89,6 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'infobulles' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
-          'un joueur connecté peut appeler journal_dernieres')
-  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
- where n.nspname = 'public' and p.proname = 'journal_dernieres' limit 1;
-select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler ma_pension')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'ma_pension' limit 1;
@@ -96,6 +104,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mes_oeufs')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'mes_oeufs' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mon_coin')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mon_coin' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_combat')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -169,6 +181,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'utiliser_une_ct' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler vie_de_rhode')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'vie_de_rhode' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler visages_retenus')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'visages_retenus' limit 1;
@@ -195,10 +211,6 @@ select ok(has_function_privilege('anon', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'infobulles' limit 1;
 select ok(has_function_privilege('anon', p.oid, 'execute'),
-          'un visiteur déconnecté peut encore lire journal_dernieres')
-  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
- where n.nspname = 'public' and p.proname = 'journal_dernieres' limit 1;
-select ok(has_function_privilege('anon', p.oid, 'execute'),
           'un visiteur déconnecté peut encore lire ma_pension')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'ma_pension' limit 1;
@@ -222,6 +234,10 @@ select ok(has_function_privilege('anon', p.oid, 'execute'),
           'un visiteur déconnecté peut encore lire repertoire')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'repertoire' limit 1;
+select ok(has_function_privilege('anon', p.oid, 'execute'),
+          'un visiteur déconnecté peut encore lire vie_de_rhode')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'vie_de_rhode' limit 1;
 select ok(has_function_privilege('anon', p.oid, 'execute'),
           'un visiteur déconnecté peut encore lire visages_retenus')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

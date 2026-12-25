@@ -58,13 +58,13 @@ PUBLIQUES = {
     "combat_du_sujet",
     "defi_du_sujet",
     "infobulles",
-    "journal_dernieres",
     "ma_pension",
     "marche_du_sujet",
     "mon_combat",
     "mon_sujet",
     "pensionnaires_du_sujet",
     "repertoire",
+    "vie_de_rhode",
     "visages_retenus",
 }
 

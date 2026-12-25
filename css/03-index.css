@@ -1490,187 +1490,96 @@
   text-decoration: underline;
 }
 
-/* ── 7 · l'encart « La vie de Rhode », maquette `390:3386` ───────── */
+/* ── 7 · l'encart « La vie de Rhode » ─────────────────────────────── */
 
-/*  Posé en JavaScript après la dernière catégorie (planche 18, règle 6 :
-    huit lignes, avec l'heure). Il n'existe donc que si le script tourne
-    ET si le journal a quelque chose à raconter — un forum neuf n'a pas
-    d'encart, et c'est mieux qu'un cadre vide.
+/*  Refait le 24 décembre 2026 : la dernière activité en grand, puis le
+    fil de la journée, heure par heure. Il précède maintenant la première
+    catégorie, posé par `module-vie.ts`.
 
-    LES COTES DE `390:3386`, relevées dans Figma : carte de 1172 × 347,
-    rembourrage de 29. En-tête de 27, puis 18 de vide, un filet, 20 de
-    vide, les deux colonnes sur 184, 20 de vide, un filet, 14 de vide,
-    le pied sur 16. Les colonnes font 517 chacune, séparées par un
-    filet vertical à 557 — donc 40 de part et d'autre.
-
-    On garde les ESPACES et les proportions, pas les abscisses : la
-    carte vaut 1172 dans le dessin et la colonne du forum va jusqu'à
-    1400. */
+    LES TEINTES SONT DES PAIRES DE LA CHARTE, déjà mesurées en clair et
+    en sombre. Le mot (« Capture », « Marché ») est toujours écrit à
+    côté : la couleur n'apprend rien seule. */
 #modernbb .wm-vie {
   margin: 0 0 var(--wm-espace-24, 24px);
-  padding: 29px;
+  padding: 22px 28px;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-texte-corps, #4e3b30);
+  container-type: inline-size;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 14.5px;
+  line-height: 1.4;
 }
 
-/* ── l'en-tête ───────────────────────────────────────────────────── */
+#modernbb .wm-vie [data-wm-teinte="bienvenue"] {
+  --vie-fond: var(--wm-type-fee-fond, #f3e6f4);
+  --vie-encre: var(--wm-type-fee-texte, #885b7d);
+}
+
+#modernbb .wm-vie [data-wm-teinte="capture"] {
+  --vie-fond: var(--wm-rarete-commun-fond, #dce4d9);
+  --vie-encre: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb .wm-vie [data-wm-teinte="oeuf"] {
+  --vie-fond: var(--wm-type-electrik-fond, #f3eddb);
+  --vie-encre: var(--wm-type-electrik-texte, #7c6a1a);
+}
+
+#modernbb .wm-vie [data-wm-teinte="fossile"] {
+  --vie-fond: var(--wm-type-roche-fond, #ebe7e2);
+  --vie-encre: var(--wm-type-roche-texte, #72663e);
+}
+
+#modernbb .wm-vie [data-wm-teinte="boutique"] {
+  --vie-fond: var(--wm-rarete-peu-commun-fond, #eedfcf);
+  --vie-encre: var(--wm-rarete-peu-commun-texte, #96540e);
+}
+
+#modernbb .wm-vie [data-wm-teinte="marche"] {
+  --vie-fond: var(--wm-rarete-rare-fond, #f1d9d3);
+  --vie-encre: var(--wm-rarete-rare-texte, #ad3c2b);
+}
+
+#modernbb .wm-vie [data-wm-teinte="rp"] {
+  --vie-fond: var(--wm-tag-pension-fond, #e3ecf3);
+  --vie-encre: var(--wm-tag-pension-texte, #1f5470);
+}
 
 #modernbb .wm-vie__tete {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--wm-espace-12, 12px);
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  gap: 12px 20px;
 }
 
-/*  Le titre reprend la police de titre et la taille de la maquette :
-    27 de haut pour 165 de large, soit du 22 en Fraunces. */
-#modernbb .wm-vie__titre {
-  margin: 0;
-  flex: none;
-  color: var(--wm-encre, #2e2018);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: 22px;
-  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
-  font-weight: var(--wm-graisse-gras, 700);
-  line-height: var(--wm-interligne-titre, 1.1);
-}
-
-/*  « EN DIRECT » et son point. Le vert est celui de `danger-paisible` :
-    c'est le seul vert de la charte, et en inventer un second pour une
-    pastille de sept pixels ne se justifie pas. */
-#modernbb .wm-vie__direct {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--wm-espace-8, 8px);
-}
-
-#modernbb .wm-vie__puce {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--wm-danger-paisible, #4f7a52);
-}
-
-#modernbb .wm-vie__direct-mot {
-  color: var(--wm-danger-paisible, #4f7a52);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
-/*  LE RESSORT EST UN TRAIT QUI MANGE LA PLACE. C'est lui qui pousse la
-    note au bord droit, et c'est aussi lui qui tient le rythme de la
-    bande quand le titre change de longueur — une marge automatique
-    aurait poussé la note sans rien dessiner entre les deux. */
-#modernbb .wm-vie__ressort {
-  height: 1px;
-  flex: 1 1 0;
-  background: var(--wm-bord-fin, #eadacd);
-}
-
-#modernbb .wm-vie__sous-titre {
-  margin: 0;
-  flex: none;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-petit, 11.5px);
-}
-
-/*  ── LA BANDE PASSE À LA LIGNE SOUS 760, ET LE RESSORT S'EFFACE ─────
-
-    Relevé par le harnais de contraste le 12 octobre, et c'était un
-    VRAI défaut : à 390 px, « ce que Rhode a vu passer aujourd'hui »
-    sortait de l'écran de 95 px.
-
-    La cause est le `flex: none` juste au-dessus, et il est voulu — la
-    note doit se coller au bord droit et ne pas se laisser comprimer.
-    Mais une boîte qui refuse de rétrécir dans une rangée plus étroite
-    qu'elle ne rétrécit pas : elle déborde. Le titre, « En direct » et
-    171 px de note ne tiennent pas dans 390.
-
-    Alors la rangée passe à la ligne, et le ressort disparaît : un trait
-    qui « mange la place » n'a plus rien à pousser quand la note est
-    descendue d'une ligne, et il laisserait un filet orphelin au milieu.
-
-    Le point de rupture est 760, le même que le panneau latéral et le
-    tiroir du tchat : un seul seuil pour tout le dossier, qu'on puisse
-    retenir. */
-@media (max-width: 760px) {
-  #modernbb .wm-vie__tete {
-    flex-wrap: wrap;
-  }
-
-  #modernbb .wm-vie__ressort {
-    display: none;
-  }
-}
-
-/* ── les deux colonnes ───────────────────────────────────────────── */
-
-/*  `column-count` ET PAS UNE GRILLE. Les huit entrées sont UNE liste,
-    dans l'ordre : c'est une mise en page qui les partage, pas une
-    structure. Deux `<ul>` auraient coupé l'ordre de lecture en deux
-    pour un lecteur d'écran, et obligé à recompter à chaque ligne
-    ajoutée.
-
-    Le filet vertical de la maquette est la règle de colonne, et les
-    40 px de part et d'autre font les 81 d'écart. */
-#modernbb .wm-vie__lignes {
-  margin: 0;
-  padding: 20px 0;
-  column-count: 2;
-  column-gap: 81px;
-  column-rule: 1px solid var(--wm-bord-fin, #eadacd);
-  list-style: none;
-}
-
-/*  `break-inside` : sans lui, une entrée se coupe en deux au bas de la
-    première colonne — le signe d'un côté, la phrase de l'autre. */
-#modernbb .wm-vie__ligne {
-  display: flex;
-  gap: var(--wm-espace-12, 12px);
-  align-items: flex-start;
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
-
-#modernbb .wm-vie__ligne + .wm-vie__ligne {
-  margin-top: var(--wm-espace-16, 16px);
-}
-
-/*  Le carré de 22 et son signe. Le signe hérite de la couleur du
-    texte, donc il suit le thème, et il grossit avec le réglage
-    « grossir le texte » sans qu'on s'en occupe. */
-#modernbb .wm-vie__rail {
-  display: flex;
-  width: 22px;
-  height: 22px;
-  box-sizing: border-box;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-xs, 4px);
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-accent-terre, #8b4725);
-  font-size: 11px;
-  line-height: 1;
-}
-
-#modernbb .wm-vie__corps {
-  display: block;
+#modernbb .wm-vie__mots {
+  flex: 1 1 260px;
   min-width: 0;
 }
 
-#modernbb .wm-vie__phrase {
-  display: block;
+/*  `#page-body` EN PLUS : ModernBB écrit `#wrap div#page-body h2`, deux
+    identifiants, et gagnait sur le gras et la marge. */
+#modernbb .wm-vie__titre,
+#modernbb #page-body .wm-vie__titre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 25px;
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.15;
+}
+
+#modernbb .wm-vie__dit,
+#modernbb .wm-vie__rien {
+  margin: 4px 0 0;
   color: var(--wm-texte-corps, #4e3b30);
-  font-size: var(--wm-taille-petit, 11.5px);
-  line-height: var(--wm-interligne-carte, 1.25);
+  font-size: 14.5px;
+  line-height: 1.4;
 }
 
 #modernbb .wm-vie__qui {
@@ -1678,46 +1587,321 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-/*  La seconde ligne : « PENSION · IL Y A 2 H ». Trois pixels sous la
-    phrase dans la maquette (y = 17 puis y = 20). */
-#modernbb .wm-vie__meta {
+#modernbb .wm-vie [hidden] {
+  display: none;
+}
+
+#modernbb .wm-vie__onglets {
   display: flex;
-  margin-top: 3px;
-  gap: var(--wm-espace-6, 6px);
-  align-items: baseline;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
+  padding: 4px;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  gap: 4px;
+}
+
+#modernbb .wm-vie__onglet,
+#modernbb .wm-vie__plier,
+#modernbb .wm-vie__suite {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
   font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
 }
 
-/*  L'écart de temps est déjà écrit en capitales par le module : on ne
-    le repasse pas en CSS, sinon un lecteur d'écran reçoit un mot et
-    l'œil en voit un autre. */
-#modernbb .wm-vie__quand {
-  color: inherit;
-  font: inherit;
+#modernbb .wm-vie__onglet[aria-pressed="true"] {
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
 }
 
-/* ── le pied ─────────────────────────────────────────────────────── */
+#modernbb .wm-vie__plier,
+#modernbb .wm-vie__suite {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+}
 
-#modernbb .wm-vie__pied {
+#modernbb .wm-vie__suite {
+  margin-top: 12px;
+}
+
+#modernbb .wm-vie__onglet:focus-visible,
+#modernbb .wm-vie__plier:focus-visible,
+#modernbb .wm-vie__suite:focus-visible,
+#modernbb .wm-vie a:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+#modernbb .wm-vie__corps {
+  display: grid;
+  align-items: start;
+  margin-top: 20px;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/*  LE CONTENEUR ET PAS L'ÉCRAN : la colonne du forum change de largeur
+    avec le panneau latéral, à écran égal. */
+@container (min-width: 860px) {
+  #modernbb .wm-vie__corps {
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  }
+
+  #modernbb .wm-vie__corps > .wm-vie__une:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── la dernière activité ─────────────────────────────────────────── */
+
+#modernbb .wm-vie__une {
   display: flex;
-  justify-content: flex-end;
-  padding-top: 14px;
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--vie-fond);
 }
 
-/*  LE LIEN « TOUT LE JOURNAL » N'EST PAS LÀ, et son absence est
-    délibérée : la page du journal n'existe pas encore, et un lien qui
-    ne mène nulle part est exactement ce que `data/accueil.json`
-    appelle un trou. Le pied n'a donc que sa note, calée à droite comme
-    dans le dessin. Le jour où la page arrive, le lien revient à
-    gauche et le ressort reprend sa place entre les deux. */
-#modernbb .wm-vie__note {
+#modernbb .wm-vie__une-sorte {
   margin: 0;
+  color: var(--vie-encre);
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-vie__une-image {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  min-height: 150px;
+}
+
+/*  LE SPRITE N'EST JAMAIS AGRANDI (planche 136) : il garde sa taille
+    dans la une, et ne fait que se réduire dans une vignette. */
+#modernbb .wm-vie__sprite {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 120px;
+}
+
+#modernbb .wm-vie__visage {
+  display: flex;
+  overflow: hidden;
+  width: 112px;
+  height: 112px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--vie-encre);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 34px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LE HAUT DE L'IMAGE : un avatar du forum fait 200 × 320, et le visage
+    est en haut. Centré, un rond montrerait un buste. */
+#modernbb .wm-vie__avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+#modernbb .wm-vie__une-phrase {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+#modernbb .wm-vie__une-quand {
+  margin: 8px 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 14px;
+}
+
+#modernbb .wm-vie__geste,
+#modernbb .wm-vie__geste:link,
+#modernbb .wm-vie__geste:visited {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 0 18px;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb .wm-vie__geste:hover {
+  background: var(--wm-accent-fort, #1f5470);
+}
+
+/* ── le fil ───────────────────────────────────────────────────────── */
+
+#modernbb .wm-vie__fil {
+  min-width: 0;
+}
+
+#modernbb .wm-vie__moment + .wm-vie__moment {
+  margin-top: 14px;
+}
+
+#modernbb .wm-vie__moment-nom {
+  margin: 0 0 2px;
+  padding: 0;
+  border: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 17px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.2;
+}
+
+#modernbb .wm-vie__lignes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-vie__ligne {
+  display: grid;
+  min-height: 58px;
+  align-items: center;
+  margin: 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  column-gap: 14px;
+  grid-template-columns: 58px 48px minmax(0, 1fr) auto;
+}
+
+#modernbb .wm-vie__heure {
+  color: var(--wm-encre, #2e2018);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wm-graisse-gras, 700);
+  white-space: nowrap;
+}
+
+#modernbb .wm-vie__vignette {
+  position: relative;
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--vie-fond);
+  color: var(--vie-encre);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-vie__vignette > .wm-vie__sprite {
+  max-width: 44px;
+  max-height: 44px;
+}
+
+#modernbb .wm-vie__vignette > .wm-vie__avatar {
+  border-radius: inherit;
+}
+
+#modernbb .wm-vie__qui-petit {
+  display: inline-flex;
+  overflow: hidden;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--wm-fond-surface-haute, #fcf4ec);
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--vie-encre);
+  font-size: 9px;
+}
+
+#modernbb .wm-vie__vignette > .wm-vie__qui-petit {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+}
+
+#modernbb .wm-vie__une-phrase > .wm-vie__qui-petit {
+  width: 28px;
+  height: 28px;
+  margin-right: 8px;
+  vertical-align: -7px;
+}
+
+#modernbb .wm-vie__phrase {
+  min-width: 0;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-vie__lien,
+#modernbb .wm-vie__lien:link,
+#modernbb .wm-vie__lien:visited {
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-vie__sorte {
   color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-petit, 11.5px);
+  font-size: 12.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+  white-space: nowrap;
+}
+
+@container (max-width: 560px) {
+  #modernbb .wm-vie__ligne {
+    column-gap: 10px;
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  #modernbb .wm-vie__heure {
+    grid-column: 2;
+    grid-row: 1;
+    padding-top: 8px;
+  }
+
+  #modernbb .wm-vie__sorte {
+    display: none;
+  }
+
+  #modernbb .wm-vie__vignette {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  #modernbb .wm-vie__phrase {
+    grid-column: 2;
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-vie {
+    padding: 18px 16px;
+  }
 }
 
 /* ── 8 · la chatbox ───────────────────────────────────────────────── */

@@ -1921,6 +1921,359 @@ dire(
   )),
 );
 
+// ── LA VIE DE RHODE ET MON COIN (0160) ──────────────────────────────
+//
+//  COUVRE AUSSI : module-vie.ts, module-mon-coin.ts, mon-coin-distant.ts,
+//  plis.ts et css/53-mon-coin.css.
+//
+//  Le vrai paquet, une fausse base. L'horloge de la page est arrêtée au
+//  24 décembre, 17 h : « aujourd'hui » ne dépend pas du jour où le CI
+//  tourne.
+const LE_24 = new Date(2026, 11, 24, 17, 0);
+const a = (jour, h, m = 0) => new Date(2026, 11, jour, h, m).toISOString();
+const AVATAR = "https://exemple.test/img/accueil/avatar-par-defaut.png";
+const vie = (quoi, quand, pseudo, plus = {}) => ({
+  quoi,
+  quand,
+  pseudo,
+  avatar: null,
+  ...plus,
+});
+const VIE = [
+  vie("bienvenue", a(24, 16, 40), "Ozias Abernathy", {
+    detail: "doux",
+    compte: 9,
+    avatar: AVATAR,
+  }),
+  vie("eclosion", a(24, 15, 50), "Jake Dalziel", {
+    especeId: 191,
+    espece: "Tournegrin",
+    sujetId: 1028,
+    avatar: AVATAR,
+  }),
+  vie("rp_libre", a(24, 15, 5), "Xaden Dalziel", { lieu: "Fleuve Paisible", sujetId: 40 }),
+  vie("achat", a(24, 9, 15), "<b>Erin</b>", { nombre: 3 }),
+  ...Array.from({ length: 9 }, (_, i) => vie("achat", a(24, 8, 50 - i), "Erin", { nombre: 1 })),
+  vie("fossile", a(23, 18, 30), "Xaden Dalziel", { especeId: 138, espece: "Amonita" }),
+];
+
+async function monterLAccueil(
+  { lignes = VIE, connectee = true, largeur = 1280, conflit = false } = {},
+) {
+  const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 } });
+  const q = await ctx.newPage();
+  q.on("pageerror", (e) => soucis.push("erreur JS (accueil) : " + e.message));
+  await q.clock.setFixedTime(LE_24);
+  const appels = [];
+  const coin = {
+    note: "Répondre à Xaden.",
+    version: 4,
+    favoris: [
+      { id: "f1", nom: "Mon RP avec Xaden", adresse: "/t40-" },
+      { id: "f2", nom: "Ma banque d'avatars", adresse: "https://ailleurs.test/" },
+    ],
+  };
+  await q.route("**/*", (route) => {
+    const url = route.request().url();
+    const json = (corps) =>
+      route.fulfill({ contentType: "application/json", body: JSON.stringify(corps) });
+    const rpc = /\/rest\/v1\/rpc\/(\w+)$/.exec(url)?.[1];
+    if (rpc !== undefined) {
+      const corps = JSON.parse(route.request().postData() ?? "{}").p;
+      const auth = route.request().headers().authorization;
+      appels.push({ rpc, corps, auth });
+      if (rpc === "vie_de_rhode") return json({ lignes });
+      if (rpc === "mon_coin") return json(coin);
+      if (rpc === "coin_noter") {
+        if (conflit) return json({ garde: false, version: 9, note: "Écrite sur le téléphone" });
+        Object.assign(coin, { note: corps.corps, version: corps.version + 1 });
+        return json({ garde: true, version: coin.version });
+      }
+      if (rpc === "coin_garder") {
+        const f = {
+          id: corps.id ?? `n${appels.length}`,
+          nom: corps.nom,
+          adresse: corps.adresse,
+        };
+        coin.favoris = corps.id === undefined
+          ? [...coin.favoris, f]
+          : coin.favoris.map((x) => x.id === f.id ? f : x);
+        return json(coin);
+      }
+      if (rpc === "coin_retirer") {
+        coin.favoris = coin.favoris.filter((x) => x.id !== corps.id);
+        return json(coin);
+      }
+      return json(null);
+    }
+    if (url.endsWith("/accueil.json")) return json(DONNEES);
+    if (url.endsWith("/supabase.json")) {
+      return json({ url: "https://base.test", clePubliable: "publique" });
+    }
+    if (/(monomer|switcheroo)\.js/.test(url)) {
+      return route.fulfill({ contentType: "text/javascript", body: "" });
+    }
+    if (url.endsWith("/wild-mystery.js")) {
+      return route.fulfill({
+        contentType: "text/javascript; charset=utf-8",
+        body: readFileSync(R + "js/wild-mystery.js", "utf8"),
+      });
+    }
+    const fichier = /\/((?:img\/accueil|assets\/sprites-figes\/[a-z-]+)\/[a-z0-9-]+\.png)$/
+      .exec(url);
+    if (fichier !== null) {
+      return route.fulfill({ contentType: "image/png", body: readFileSync(R + fichier[1]) });
+    }
+    if (/\.json$/.test(url)) return json({});
+    return route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body: page.replace(
+        "<head>",
+        `<head><title>(2) Wild Mystery</title><script>var _userdata = {
+          session_logged_in: ${connectee ? 1 : 0}, user_id: ${connectee ? 4 : -1},
+          username: "Jake Dalziel" };</script>`,
+      ).replace(
+        "</body>",
+        '<script src="https://exemple.test/js/wild-mystery.js"></script></body>',
+      ),
+    });
+  });
+  if (connectee) {
+    await q.addInitScript(() =>
+      localStorage.setItem(
+        "wm.carnet.laissez",
+        JSON.stringify({ jeton: "le-jeton", rafraichir: "r", expireLe: 4e12 }),
+      )
+    );
+  }
+  await q.goto("https://exemple.test/");
+  await q.waitForTimeout(700);
+  return { q, appels, coin, ctx };
+}
+
+{
+  const { q, appels, coin, ctx } = await monterLAccueil();
+  const ordre = await q.evaluate(() =>
+    [...document.querySelectorAll(".wm-moncoin, .wm-vie, .forabg")].map((e) =>
+      e.className.split(" ")[0]
+    )
+  );
+  dire(
+    "MON COIN, PUIS LA VIE DE RHODE, PUIS LES FORUMS",
+    ordre.join() === "wm-moncoin,wm-vie,forabg",
+    ordre.join(),
+  );
+  const titres = await q.evaluate(() =>
+    [".wm-vie__titre", ".wm-moncoin__titre"].map((c) => {
+      const s = getComputedStyle(document.querySelector(c));
+      return `${s.fontWeight} ${s.marginBottom} ${s.borderBottomWidth}`;
+    })
+  );
+  dire(
+    "LES DEUX TITRES GAGNENT CONTRE CEUX DE MODERNBB",
+    titres.every((t) => t === "700 0px 0px"),
+    titres.join(" | "),
+  );
+  const une = q.locator(".wm-vie__une");
+  dire(
+    "LA DERNIÈRE ACTIVITÉ EST EN GRAND, AVEC SON HEURE",
+    /Ozias Abernathy rejoint la région, chez les Doux\./.test(await une.innerText()) &&
+      /Aujourd'hui à 16 h 40/.test(await une.innerText()),
+    await une.innerText(),
+  );
+  dire(
+    "SON AVATAR S'AFFICHE, PAS SES INITIALES",
+    await une.locator(".wm-vie__avatar").getAttribute("src") === AVATAR &&
+      !/OA/.test(await une.innerText()),
+  );
+  const vignettes = q.locator(".wm-vie__vignette");
+  dire(
+    "SUR UN POKÉMON, L'AVATAR SE POSE EN PETIT",
+    (await vignettes.first().locator(".wm-vie__sprite").count()) === 1 &&
+      (await vignettes.first().locator(".wm-vie__avatar").count()) === 1,
+  );
+  dire("SANS AVATAR, LES INITIALES", (await vignettes.nth(1).innerText()) === "XD");
+  dire(
+    "UN PSEUDO EST DU TEXTE, JAMAIS DU HTML",
+    (await q.locator(".wm-vie__fil").innerText()).includes("<b>Erin</b>"),
+  );
+  dire(
+    "LES HEURES SONT RANGÉES PAR MOMENT",
+    (await q.locator(".wm-vie__moment-nom").allInnerTexts()).join() ===
+      "Cet après-midi,Ce matin",
+  );
+  dire("HUIT LIGNES, PAS PLUS", (await q.locator(".wm-vie__ligne").count()) === 8);
+  await q.click(".wm-vie__suite");
+  dire("ET UN BOUTON POUR LE RESTE", (await q.locator(".wm-vie__ligne").count()) === 12);
+  if (Deno.args.includes("--photo")) {
+    await q.locator(".wm-moncoin .wm-moncoin__bouton").first().click();
+    await q.screenshot({ path: "apercu-vie.png", fullPage: true });
+    await q.locator(".wm-moncoin .wm-moncoin__bouton").first().click();
+  }
+  await q.click(".wm-vie__onglet >> nth=1");
+  dire(
+    "L'ONGLET « HIER » MONTRE HIER",
+    /Amonita/.test(await une.innerText()) &&
+      /Une activité hier/.test(await q.locator(".wm-vie__dit").innerText()),
+    await q.locator(".wm-vie__dit").innerText(),
+  );
+  await q.click(".wm-vie__plier");
+  dire(
+    "REPLIÉE, IL RESTE LA DERNIÈRE ACTIVITÉ",
+    !(await q.locator(".wm-vie__corps").isVisible()) &&
+      /Ozias Abernathy.*16 h 40.*12 autres activités/.test(
+        await q.locator(".wm-vie__dit").innerText(),
+      ),
+    await q.locator(".wm-vie__dit").innerText(),
+  );
+
+  // ── mon coin ──
+  const bande = q.locator(".wm-moncoin");
+  dire(
+    "LA BANDE ARRIVE REPLIÉE ET DIT CE QU'ELLE CONTIENT",
+    !(await bande.locator(".wm-moncoin__corps").isVisible()) &&
+      /2 favoris et une note\./.test(await bande.innerText()),
+    await bande.innerText(),
+  );
+  await bande.locator(".wm-moncoin__bouton").first().click();
+  await bande.locator(".wm-moncoin__ajouter").click();
+  await bande.locator(".wm-moncoin__entree").nth(0).fill("Piège");
+  await bande.locator(".wm-moncoin__entree").nth(1).fill("javascript:alert(1)");
+  await bande.locator(".wm-moncoin__bouton--plein").click();
+  dire(
+    "UNE ADRESSE PIÉGÉE EST REFUSÉE, ET ON LE DIT",
+    (await bande.locator(".wm-moncoin__souci").innerText()).length > 10 &&
+      !appels.some((x) => x.rpc === "coin_garder"),
+  );
+  await bande.locator(".wm-moncoin__entree").nth(1).fill(
+    "https://exemple.test/t9-guide?sid=abc",
+  );
+  await bande.locator(".wm-moncoin__bouton--plein").click();
+  await q.waitForTimeout(150);
+  const garde = appels.find((x) => x.rpc === "coin_garder");
+  dire(
+    "UN FAVORI PART SANS LE JETON DE SESSION, SOUS LE LAISSEZ-PASSER",
+    garde?.corps.adresse === "/t9-guide" && garde?.corps.forumUserId === 4 &&
+      garde?.auth === "Bearer le-jeton",
+    JSON.stringify(garde),
+  );
+  await q.click(".wm-suit__bouton");
+  await q.waitForTimeout(150);
+  const suit = q.locator(".wm-suit__panneau");
+  dire(
+    "CELUI QUI SUIT EST AU-DESSUS DE « SOMBRE », AVEC LES MÊMES FAVORIS",
+    await q.evaluate(() =>
+      document.querySelector(".wm-coin").firstElementChild.classList.contains("wm-suit") &&
+      document.querySelector(".wm-suit").getBoundingClientRect().bottom <=
+        document.querySelector(".wm-coin__theme").getBoundingClientRect().top
+    ) && (await suit.locator(".wm-moncoin__un").count()) === 3,
+  );
+  await suit.locator(".wm-moncoin__bouton--plein").click();
+  await q.waitForTimeout(150);
+  dire(
+    "« GARDER CETTE PAGE » L'AJOUTE PARTOUT, SOUS SON TITRE",
+    (await bande.locator(".wm-moncoin__puce").last().innerText()) === "Wild Mystery" &&
+      /est gardée/.test(await suit.innerText()),
+  );
+  await suit.locator(".wm-suit__onglet").nth(1).click();
+  if (Deno.args.includes("--photo")) await q.screenshot({ path: "apercu-suit.png" });
+  await suit.locator("textarea").fill("Une idée");
+  dire(
+    "LA MÊME NOTE AUX DEUX ENDROITS, À LA FRAPPE",
+    (await bande.locator("textarea").inputValue()) === "Une idée",
+  );
+  await q.waitForTimeout(1300);
+  dire(
+    "ELLE PART TOUTE SEULE, AVEC SA VERSION",
+    coin.note === "Une idée" &&
+      appels.findLast((x) => x.rpc === "coin_noter")?.corps.version === 4,
+    JSON.stringify(appels.filter((x) => x.rpc === "coin_noter")),
+  );
+  await suit.press("Escape").catch(() => {});
+  await suit.locator("textarea").press("Escape").catch(() => {});
+  dire("ÉCHAP REFERME", !(await suit.isVisible()));
+  await q.reload();
+  await q.waitForTimeout(700);
+  dire(
+    "LES PLIS TIENNENT AU RECHARGEMENT",
+    !(await q.locator(".wm-vie__corps").isVisible()) &&
+      await q.locator(".wm-moncoin__corps").isVisible(),
+  );
+  await ctx.close();
+}
+{
+  const { q, ctx } = await monterLAccueil({ conflit: true });
+  await q.click(".wm-suit__bouton");
+  const suit = q.locator(".wm-suit__panneau");
+  await suit.locator(".wm-suit__onglet").nth(1).click();
+  await suit.locator("textarea").fill("La mienne");
+  await q.waitForTimeout(1300);
+  dire(
+    "UNE NOTE CHANGÉE AILLEURS N'EST PAS ÉCRASÉE : ON DEMANDE",
+    /Écrite sur le téléphone/.test(await suit.locator(".wm-moncoin__conflit").innerText()) &&
+      (await suit.locator("textarea").inputValue()) === "La mienne",
+  );
+  await suit.locator("text=Prendre l'autre").click();
+  dire(
+    "ET LE CHOIX EST RESPECTÉ",
+    (await suit.locator("textarea").inputValue()) === "Écrite sur le téléphone",
+  );
+  await ctx.close();
+}
+{
+  const { q, ctx } = await monterLAccueil({
+    connectee: false,
+    lignes: [
+      vie("achat", a(8, 9, 5), "Erin", { nombre: 3 }),
+    ],
+  });
+  dire(
+    "UN INVITÉ VOIT LA VIE DE RHODE, ET PAS DE COIN",
+    (await q.locator(".wm-vie").count()) === 1 &&
+      (await q.locator(".wm-moncoin, .wm-suit").count()) === 0,
+  );
+  const dit = await q.locator(".wm-vie").innerText();
+  dire(
+    "UNE VIEILLE ACTIVITÉ PORTE SA DATE, JAMAIS « AUJOURD'HUI »",
+    /Le 8 décembre à 9 h 05/.test(dit) && !/aujourd'hui/i.test(dit),
+    dit,
+  );
+  await ctx.close();
+}
+{
+  const { q, ctx } = await monterLAccueil({ lignes: [] });
+  dire("JAMAIS RIEN EU : PAS DE CADRE VIDE", (await q.locator(".wm-vie").count()) === 0);
+  await ctx.close();
+}
+for (const largeur of [390, 320]) {
+  const { q, ctx } = await monterLAccueil({ largeur });
+  await q.locator(".wm-moncoin .wm-moncoin__bouton").first().click();
+  const sorti = await q.evaluate(() =>
+    [...document.querySelectorAll(".wm-vie *, .wm-moncoin *")].filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
+    }).map((e) => e.className).slice(0, 3)
+  );
+  dire(`À ${largeur} PX, RIEN NE SORT DE L'ÉCRAN`, sorti.length === 0, sorti.join());
+  if (Deno.args.includes("--photo")) {
+    await q.screenshot({ path: `apercu-vie-${largeur}.png`, fullPage: false });
+  }
+  await q.click(".wm-suit__bouton");
+  await q.waitForTimeout(150);
+  const r = await q.locator(".wm-suit__panneau").boundingBox();
+  dire(
+    `À ${largeur} PX, LE PANNEAU TIENT ET NE COUVRE PAS SON BOUTON`,
+    r.x >= 0 && r.x + r.width <= largeur && r.y >= 0 && await q.evaluate(() => {
+      const b = document.querySelector(".wm-suit__bouton").getBoundingClientRect();
+      return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)
+        ?.closest(".wm-suit__bouton") !== null;
+    }),
+    JSON.stringify(r),
+  );
+  if (Deno.args.includes("--photo")) await q.screenshot({ path: `apercu-suit-${largeur}.png` });
+  await ctx.close();
+}
+
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);
 for (const s of soucis) console.log("  · " + s);

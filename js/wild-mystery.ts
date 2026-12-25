@@ -159,11 +159,20 @@ import type { Brouillon } from "../src/adaptateurs/navigateur/editeur.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
-import { JournalDistant } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
 import { avatarParmi } from "../src/navigateur/enligne.ts";
-import { estLIndex, poserLaVieDeRhode } from "../src/adaptateurs/navigateur/module-vie.ts";
+import {
+  ancreDeLIndex,
+  estLIndex,
+  poserLaVieDeRhode,
+} from "../src/adaptateurs/navigateur/module-vie.ts";
+import {
+  poserLaBandeDuCoin,
+  poserLeCoinQuiSuit,
+  tenirLeCoinAJour,
+} from "../src/adaptateurs/navigateur/module-mon-coin.ts";
+import { ouvrirLeCoin } from "../src/adaptateurs/navigateur/mon-coin-distant.ts";
 import {
   envelopperLesDescriptions,
   numeroterLesCategories,
@@ -747,12 +756,6 @@ async function poserLesAnnexes(): Promise<void> {
   poserLeSommaire({ doc: document, donnees });
 }
 
-/** L'encart « La vie de Rhode », sur l'index et nulle part ailleurs.
- *
- *  Il ne demande NI zone NI catalogue : une seule requête, et il décide
- *  lui-même s'il a quelque chose à afficher. Il part donc en parallèle du
- *  reste, et il ne se pose pas si le journal est vide — un forum neuf n'a
- *  rien à raconter, et un cadre vide dirait que la région est morte. */
 /** L'infobulle de profil, enrichie du palier et des badges.
  *
  *  ── POURQUOI LE MODULE SE POSE AVANT L'APPEL ───────────────────────
@@ -776,10 +779,54 @@ function poserLesFaitsDInfobulle(): void {
   });
 }
 
+/** L'encart « La vie de Rhode », sur l'accueil et nulle part ailleurs.
+ *  Une requête, avec la clé publiable : les invités le voient aussi. */
 async function poserLaVie(): Promise<void> {
+  if (!estLIndex(location.pathname)) return;
   const config = await configSupabase();
   if (config === null) return;
-  await poserLaVieDeRhode({ doc: document, journal: new JournalDistant(config) });
+  await poserLaVieDeRhode({
+    doc: document,
+    lire: () => appeler(config, "vie_de_rhode", {}).catch(() => null),
+    spriteDe: (id, chromatique) =>
+      DEPOT === null
+        ? null
+        : `${DEPOT}assets/sprites-figes/${
+          chromatique ? "forum-chromatique" : "forum"
+        }/${id}.png`,
+  });
+}
+
+/** « Mon coin » : la bande de l'accueil, et le bouton qui suit partout.
+ *
+ *  UN SEUL `Coin` POUR LES DEUX, et il ne se demande qu'une fois. Hors
+ *  de l'accueil, il attend même le premier clic : pas une requête de
+ *  plus sur les pages où personne ne l'ouvre. */
+function poserMonCoin(): void {
+  const compte = identifiantDuCompte();
+  if (compte === null) return;
+  let demande: ReturnType<typeof ouvrirLeCoin> | null = null;
+  const demander = () =>
+    demande ??= (async () => {
+      const config = await configSupabase();
+      const mien = config === null ? null : await ouvrirLeCoin(config, compte);
+      if (mien !== null) tenirLeCoinAJour(document, mien);
+      return mien;
+    })().catch(() => null);
+  poserLeCoinQuiSuit(document, demander);
+  if (!estLIndex(location.pathname)) return;
+  demander().then((mien) => {
+    //  AU-DESSUS DE LA VIE DE RHODE, quel que soit le premier arrivé.
+    const avant = document.querySelector(".wm-vie") ?? ancreDeLIndex(document);
+    if (mien === null || avant === null) return;
+    poserLaBandeDuCoin({
+      doc: document,
+      coin: mien,
+      origine: location.origin,
+      avant,
+      detaille: false,
+    });
+  });
 }
 
 /** Le module de bilan, au-dessus du premier message d'un sujet de zone.
@@ -2538,6 +2585,7 @@ desQueLeCorpsEstLa(() => {
   //  Les trois réglages de confort s'ajoutent au coin d'outils, qui vient
   //  d'être posé juste au-dessus. Pas de second bloc flottant.
   poserLAccessibilite(document, prefs);
+  poserMonCoin();
 
   //  L'INFOBULLE DE PROFIL, sur toutes les pages (maquette `346:297`).
   //  Elle ne remplace rien à l'écran : Forumactif ouvre déjà sa bulle,

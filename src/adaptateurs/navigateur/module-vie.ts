@@ -3,213 +3,303 @@
 // ════════════════════════════════════════════════════════════════════
 //  src/adaptateurs/navigateur/module-vie.ts
 //
-//  L'encart « La vie de Rhode », posé sur l'index. Huit lignes, l'heure,
-//  et rien d'autre (planche 18, règle 6).
+//  COUVERT PAR : outils/accueil.mjs
 //
-//  ── IL NE DEMANDE AUCUNE REPRISE DE TEMPLATE ────────────────────────
+//  L'encart « La vie de Rhode », sur l'accueil : la dernière activité en
+//  grand, puis celles du jour ou de la veille, heure par heure.
 //
-//  La planche 03 disait qu'il fallait réécrire `index_box` pour avoir un
-//  point d'ancrage. C'était la même erreur que pour le module de bilan,
-//  qui a attendu pour rien : **un nœud s'insère en JavaScript**. Le
-//  dernier bloc de catégorie est trouvable, et l'encart se pose après
-//  lui, avant le pied statistique.
+//  ── AVANT LES FORUMS, DEPUIS LE 24 DÉCEMBRE ─────────────────────────
 //
-//  On ne touche donc ni `index_body` ni `index_box`. C'est aussi ce qui
-//  permet de le déplacer d'une ligne de code le jour où la maquette le
-//  veut ailleurs.
+//  « Je me demande si c'est pas un peu bas pour le forum. » Il suivait la
+//  dernière catégorie, archives comprises : personne ne descendait
+//  jusque-là. Il précède maintenant la première, et il se replie en une
+//  ligne pour qui vient d'abord chercher un forum.
 //
-//  ── POURQUOI SOUS LES FORUMS, ET PAS AU-DESSUS ──────────────────────
+//  ── IL NE SE POSE PAS S'IL N'Y A JAMAIS RIEN EU ─────────────────────
 //
-//  Au-dessus, il repousserait les catégories sous la ligne de flottaison
-//  — l'index sert d'abord à entrer dans un forum. Sous la dernière
-//  catégorie, il se lit après : « voilà ce qui s'est passé pendant que tu
-//  n'étais pas là », au moment où on décide où aller.
+//  Et un jour calme ne ment pas : on ouvre sur hier, ou on montre la
+//  dernière activité avec sa date. Jamais « aujourd'hui » sur une ligne
+//  d'il y a seize jours.
 //
-//  ── SANS JAVASCRIPT, L'INDEX NE PERD RIEN ───────────────────────────
-//
-//  L'encart n'existe pas, et c'est tout. Aucune information du jeu n'est
-//  accessible uniquement par lui : chaque événement qu'il annonce a
-//  laissé un vrai message dans un vrai sujet.
-//
-//  ── ET IL NE SE POSE PAS S'IL EST VIDE ──────────────────────────────
-//
-//  Un forum neuf n'a rien à raconter. Un cadre « La vie de Rhode » avec
-//  trois pointillés dedans dirait que la région est morte ; l'absence de
-//  cadre ne dit rien du tout, ce qui est préférable.
+//  **Tout passe par `textContent`.** Un pseudo vient d'un joueur.
 // ════════════════════════════════════════════════════════════════════
 
 import {
-  etiquetteDeType,
-  type LigneAffichee,
-  signeDeType,
-  vieDeRhode,
+  etiquette,
+  heureDite,
+  initiales,
+  type Jour,
+  type LigneDeVie,
+  parMoment,
+  phraseDeVie,
+  quandDit,
+  resteDit,
+  resumeDuJour,
+  teinte,
+  type VieDuJour,
+  vieDuJour,
 } from "../../navigateur/vie.ts";
-import type { LectureDuJournal } from "./journal.ts";
+import { estOuvert, retenirLePli } from "./plis.ts";
 
 /** Les chemins de l'index, et eux seuls.
  *
- *  Forumactif sert l'accueil sur `/` et sur `/forum` ; les deux formes
- *  circulent dans les liens du forum. Une liste de sujets (`/f9-…`) et un
- *  sujet (`/t977-…`) portent des blocs qui ressemblent à ceux de l'index
- *  — c'est pour ça qu'on ne reconnaît pas la page à son balisage. */
+ *  Une liste de sujets et un sujet portent des blocs qui ressemblent à
+ *  ceux de l'index : on reconnaît la page à son adresse. */
 export function estLIndex(chemin: string): boolean {
   return /^\/(forum)?$/.test(chemin) || /^\/index\.(htm|php)$/.test(chemin);
 }
 
-/** Le point d'insertion : après le dernier bloc de catégorie.
- *
- *  `.forabg` est le bloc d'une catégorie chez ModernBB, `.forumbg` celui
- *  d'un groupe sans catégorie. On prend le dernier des deux, quel qu'il
- *  soit ; s'il n'y en a aucun, il n'y a pas d'index à décorer. */
+/** Le point d'insertion : la première catégorie. */
 export function ancreDeLIndex(doc: Document): Element | null {
-  const blocs = doc.querySelectorAll(".forabg, .forumbg");
-  return blocs.length === 0 ? null : blocs[blocs.length - 1];
+  return doc.querySelector(".forabg, .forumbg");
 }
 
-function element(doc: Document, balise: string, classe: string, texte?: string): HTMLElement {
+/** Au-delà, un bouton montre le reste : un jour chargé ne doit pas
+ *  repousser les forums de trois écrans. */
+const AU_PLUS = 8;
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  doc: Document,
+  balise: K,
+  classe: string,
+  texte?: string,
+): HTMLElementTagNameMap[K] {
   const e = doc.createElement(balise);
   e.className = classe;
   if (texte !== undefined) e.textContent = texte;
   return e;
 }
 
-/** Une ligne de l'encart.
- *
- *  Le pseudo est un `<b>` et l'écart un `<time>`. Le `<time>` porte
- *  l'instant exact en `datetime` et en `title` : « il y a 2 h » se lit
- *  d'un coup d'œil, et la date précise reste à un survol — c'est ce que
- *  demande « avec l'heure » sans obliger personne à calculer.
- *
- *  **Tout passe par `textContent`.** Un pseudo vient de la base, donc
- *  d'un joueur : il n'entre jamais dans `innerHTML`. */
-function ligneEnDOM(doc: Document, l: LigneAffichee): HTMLElement {
-  const li = element(doc, "li", "wm-vie__ligne");
+export type Dependances = {
+  readonly doc: Document;
+  readonly lire: () => Promise<unknown>;
+  readonly spriteDe: (especeId: number, chromatique: boolean) => string | null;
+  readonly maintenant?: () => Date;
+};
 
-  //  LE CARRÉ, 22 × 22 dans la maquette, avec son signe dedans. Il est
-  //  DÉCORATIF : la catégorie est écrite en toutes lettres juste en
-  //  dessous, et faire lire « ◍ » à voix haute n'apprendrait rien.
-  const rail = element(doc, "span", "wm-vie__rail", signeDeType(l.type));
-  rail.setAttribute("aria-hidden", "true");
-  li.appendChild(rail);
+/** L'image du personnage, ou ses initiales — aussi quand l'adresse de
+ *  l'image ne répond plus. */
+function visage(doc: Document, l: LigneDeVie, classe: string): HTMLElement {
+  const rond = el(doc, "span", classe);
+  rond.setAttribute("aria-hidden", "true");
+  const lettres = () => rond.replaceChildren(doc.createTextNode(initiales(l.pseudo)));
+  if (l.avatar === null) {
+    lettres();
+    return rond;
+  }
+  const img = el(doc, "img", "wm-vie__avatar");
+  img.alt = "";
+  img.loading = "lazy";
+  img.referrerPolicy = "no-referrer";
+  img.addEventListener("error", lettres);
+  img.src = l.avatar;
+  rond.append(img);
+  return rond;
+}
 
-  const corps = element(doc, "span", "wm-vie__corps");
+function sprite(doc: Document, src: string): HTMLImageElement {
+  const img = el(doc, "img", "wm-vie__sprite");
+  img.alt = "";
+  img.loading = "lazy";
+  img.addEventListener("error", () => img.remove());
+  img.src = src;
+  return img;
+}
 
-  //  ── LA PHRASE, AVEC LE PSEUDO EN GRAS DEDANS ────────────────────
-  //
-  //  **Tout passe par `textContent`.** Un pseudo vient de la base,
-  //  donc d'un joueur : il n'entre jamais dans `innerHTML`.
-  const phrase = element(doc, "span", "wm-vie__phrase");
-  phrase.appendChild(element(doc, "b", "wm-vie__qui", l.pseudo));
-  phrase.appendChild(doc.createTextNode(` ${l.phrase}`));
-  corps.appendChild(phrase);
+function instant(doc: Document, l: LigneDeVie, classe: string, dit: string): HTMLElement {
+  const t = el(doc, "time", classe, dit);
+  t.dateTime = l.quand.toISOString();
+  t.title = l.quand.toLocaleString("fr-FR");
+  return t;
+}
 
-  //  ── « PENSION · IL Y A 2 H » ────────────────────────────────────
-  //
-  //  Le `<time>` porte l'instant exact en `datetime` et en `title` :
-  //  l'écart se lit d'un coup d'œil, la date précise reste à un
-  //  survol. C'est ce que demande « avec l'heure » sans obliger
-  //  personne à calculer.
-  const meta = element(doc, "span", "wm-vie__meta");
-  meta.appendChild(element(doc, "span", "wm-vie__categorie", etiquetteDeType(l.type)));
-  //  Le point médian est un SÉPARATEUR : il se voit, il ne se lit pas.
-  const point = element(doc, "span", "wm-vie__point", "·");
-  point.setAttribute("aria-hidden", "true");
-  meta.appendChild(point);
+function lien(doc: Document, l: LigneDeVie, classe: string): HTMLAnchorElement | null {
+  const p = phraseDeVie(l);
+  if (p.lien === null) return null;
+  const a = el(doc, "a", classe, p.lien.mot);
+  a.href = p.lien.adresse;
+  return a;
+}
 
-  const quand = doc.createElement("time");
-  quand.className = "wm-vie__quand";
-  quand.textContent = l.ecart.toLocaleUpperCase("fr");
-  const iso = l.instant.toISOString();
-  quand.setAttribute("datetime", iso);
-  //  `toLocaleString` prend le fuseau du joueur, ce qu'il veut voir ;
-  //  `datetime` garde l'instant absolu pour les machines.
-  quand.setAttribute("title", l.instant.toLocaleString("fr-FR"));
-  meta.appendChild(quand);
-
-  corps.appendChild(meta);
-  li.appendChild(corps);
+function enLigne(d: Dependances, l: LigneDeVie): HTMLElement {
+  const { doc } = d;
+  const li = el(doc, "li", "wm-vie__ligne");
+  li.dataset.wmTeinte = teinte(l.quoi);
+  const src = l.especeId === null ? null : d.spriteDe(l.especeId, l.chromatique);
+  let vignette: HTMLElement;
+  if (src === null) {
+    vignette = visage(doc, l, "wm-vie__vignette");
+  } else {
+    vignette = el(doc, "span", "wm-vie__vignette");
+    vignette.setAttribute("aria-hidden", "true");
+    vignette.append(sprite(doc, src));
+    //  QUI, EN PETIT, SUR LE POKÉMON : « si on a un avatar, ça affiche
+    //  bien notre avatar ? » — 24 décembre.
+    if (l.avatar !== null) vignette.append(visage(doc, l, "wm-vie__qui-petit"));
+  }
+  const phrase = el(doc, "span", "wm-vie__phrase");
+  phrase.append(el(doc, "b", "wm-vie__qui", l.pseudo), ` ${phraseDeVie(l).dit} `);
+  const a = lien(doc, l, "wm-vie__lien");
+  if (a !== null) phrase.append(a);
+  li.append(
+    instant(doc, l, "wm-vie__heure", heureDite(l.quand)),
+    vignette,
+    phrase,
+    el(doc, "span", "wm-vie__sorte", etiquette(l.quoi)),
+  );
   return li;
 }
 
-export type Dependances = {
-  readonly doc: Document;
-  readonly journal: LectureDuJournal;
-  /** L'horloge, injectée : un écart de temps se teste mal avec `new
-   *  Date()` caché au fond d'une fonction. */
-  readonly maintenant?: () => Date;
-  readonly combien?: number;
-};
+function laUne(d: Dependances, l: LigneDeVie, maintenant: Date): HTMLElement {
+  const { doc } = d;
+  const carte = el(doc, "article", "wm-vie__une");
+  carte.dataset.wmTeinte = teinte(l.quoi);
+  const image = el(doc, "div", "wm-vie__une-image");
+  const src = l.especeId === null ? null : d.spriteDe(l.especeId, l.chromatique);
+  image.append(src === null ? visage(doc, l, "wm-vie__visage") : sprite(doc, src));
+  const p = phraseDeVie(l);
+  const phrase = el(doc, "p", "wm-vie__une-phrase");
+  if (src !== null && l.avatar !== null) phrase.append(visage(doc, l, "wm-vie__qui-petit"));
+  phrase.append(
+    el(doc, "b", "wm-vie__qui", l.pseudo),
+    //  Le lieu fait partie de la phrase ici : le bouton, lui, dit le geste.
+    ` ${/ :$/.test(p.dit) && l.lieu !== null ? `${p.dit} ${l.lieu}.` : p.dit}`,
+  );
+  carte.append(
+    el(doc, "p", "wm-vie__une-sorte", etiquette(l.quoi)),
+    image,
+    phrase,
+    instant(doc, l, "wm-vie__une-quand", quandDit(l.quand, maintenant)),
+  );
+  const a = lien(doc, l, "wm-vie__geste");
+  if (a !== null) {
+    a.textContent = p.geste;
+    carte.append(a);
+  }
+  return carte;
+}
 
-/**
- * Pose l'encart, et rend `true` s'il a été posé.
- *
- * Les trois « non » sont tous des cas normaux : une page qui n'est pas
- * l'index, un index sans bloc de catégorie, un journal vide. Aucun n'est
- * signalé — il n'y a rien à signaler.
- */
-export async function poserLaVieDeRhode(
-  { doc, journal, maintenant = () => new Date(), combien = 8 }: Dependances,
-): Promise<boolean> {
-  if (!estLIndex(doc.location?.pathname ?? "")) return false;
+function dessiner(d: Dependances, vie: VieDuJour, maintenant: Date): HTMLElement {
+  const { doc } = d;
+  let ouvert = estOuvert("vie", true);
+  let jour: Jour | null = vie.ouvre;
 
-  const ancre = ancreDeLIndex(doc);
-  if (ancre === null) return false;
-
-  const lignes = vieDeRhode(await journal.dernieres(combien), maintenant(), combien);
-  if (lignes.length === 0) return false;
-
-  const encart = element(doc, "section", "wm-vie");
-  //  Une section nommée : un lecteur d'écran l'annonce et peut la
-  //  sauter. Sans nom, elle serait un bloc anonyme de huit phrases au
-  //  milieu de la liste des forums.
+  const encart = el(doc, "section", "wm-vie");
   encart.setAttribute("aria-label", "La vie de Rhode");
+  const tete = el(doc, "div", "wm-vie__tete");
+  const mots = el(doc, "div", "wm-vie__mots");
+  const dit = el(doc, "p", "wm-vie__dit");
+  mots.append(el(doc, "h2", "wm-vie__titre", "La vie de Rhode"), dit);
+  const onglets = el(doc, "div", "wm-vie__onglets");
+  onglets.setAttribute("role", "group");
+  onglets.setAttribute("aria-label", "Choisir le jour");
+  const plier = el(doc, "button", "wm-vie__plier");
+  plier.type = "button";
+  plier.setAttribute("aria-controls", "wm-vie-corps");
+  const corps = el(doc, "div", "wm-vie__corps");
+  corps.id = "wm-vie-corps";
+  tete.append(mots, onglets, plier);
+  encart.append(tete, corps);
 
-  //  ── L'EN-TÊTE DE `390:3386` ──────────────────────────────────────
-  //
-  //  Le titre, un point, « EN DIRECT », un ressort, et une note à
-  //  droite. Le ressort est un trait qui mange la place : c'est lui
-  //  qui pousse la note au bord, et c'est aussi lui qui tient le
-  //  rythme de la bande quand le titre change de longueur.
-  const tete = element(doc, "div", "wm-vie__tete");
-  tete.appendChild(element(doc, "h2", "wm-vie__titre", "La vie de Rhode"));
-  const direct = element(doc, "span", "wm-vie__direct");
-  const puce = element(doc, "span", "wm-vie__puce");
-  puce.setAttribute("aria-hidden", "true");
-  direct.appendChild(puce);
-  direct.appendChild(element(doc, "span", "wm-vie__direct-mot", "En direct"));
-  tete.appendChild(direct);
-  const ressort = element(doc, "span", "wm-vie__ressort");
-  ressort.setAttribute("aria-hidden", "true");
-  tete.appendChild(ressort);
-  tete.appendChild(
-    element(doc, "p", "wm-vie__sous-titre", "ce que Rhode a vu passer aujourd'hui"),
-  );
-  encart.appendChild(tete);
+  const boutons = (["aujourdhui", "hier"] as const).map((j) => {
+    const b = el(doc, "button", "wm-vie__onglet");
+    b.type = "button";
+    b.textContent = `${j === "hier" ? "Hier" : "Aujourd'hui"} · ${vie[j].length}`;
+    b.addEventListener("click", () => {
+      jour = j;
+      peindre();
+    });
+    onglets.append(b);
+    return [j, b] as const;
+  });
 
-  //  ── DEUX COLONNES, ET UNE SEULE LISTE ────────────────────────────
-  //
-  //  La maquette range les huit entrées en deux colonnes de quatre.
-  //  C'est une mise en page, pas une structure : les huit restent une
-  //  seule liste, dans l'ordre, et c'est `column-count` qui les
-  //  partage. Deux `<ul>` auraient coupé l'ordre de lecture en deux
-  //  pour un lecteur d'écran, et obligé à recompter à chaque ligne
-  //  ajoutée.
-  const liste = element(doc, "ul", "wm-vie__lignes");
-  for (const l of lignes) liste.appendChild(ligneEnDOM(doc, l));
-  encart.appendChild(liste);
+  const peindreLeCorps = (): void => {
+    const lignes = jour === null ? [] : vie[jour];
+    if (lignes.length === 0) {
+      //  RIEN CE JOUR-LÀ : la dernière activité, avec sa vraie date.
+      corps.replaceChildren(
+        ...(jour === null ? [laUne(d, vie.derniere, maintenant)] : [
+          el(
+            doc,
+            "p",
+            "wm-vie__rien",
+            jour === "hier"
+              ? "Il ne s'est rien passé hier."
+              : "Rien encore aujourd'hui. La prochaine activité s'affichera ici.",
+          ),
+        ]),
+      );
+      return;
+    }
+    const suite = lignes.slice(1);
+    const colonne = el(doc, "div", "wm-vie__fil");
+    const poserLeFil = (combien: number): void => {
+      colonne.replaceChildren(
+        ...parMoment(suite.slice(0, combien), jour!).map((m) => {
+          const bloc = el(doc, "div", "wm-vie__moment");
+          const liste = el(doc, "ul", "wm-vie__lignes");
+          liste.append(...m.lignes.map((l) => enLigne(d, l)));
+          bloc.append(el(doc, "h3", "wm-vie__moment-nom", m.nom), liste);
+          return bloc;
+        }),
+      );
+      const reste = suite.length - combien;
+      if (reste > 0) {
+        const b = el(doc, "button", "wm-vie__suite");
+        b.type = "button";
+        b.textContent = reste === 1 ? "Voir la dernière" : `Voir les ${reste} autres`;
+        b.addEventListener("click", () => poserLeFil(suite.length));
+        colonne.append(b);
+      }
+    };
+    poserLeFil(AU_PLUS);
+    corps.replaceChildren(
+      laUne(d, lignes[0], maintenant),
+      ...(suite.length > 0 ? [colonne] : []),
+    );
+  };
 
-  //  ── LE PIED ──────────────────────────────────────────────────────
-  //
-  //  La maquette y met « Tout le journal » à gauche et une note à
-  //  droite. LE LIEN N'EST PAS POSÉ : la page du journal n'existe pas
-  //  encore, et un lien qui ne mène nulle part est exactement ce que
-  //  `data/accueil.json` appelle un trou. Il reviendra avec sa page.
-  const pied = element(doc, "div", "wm-vie__pied");
-  pied.appendChild(
-    element(doc, "p", "wm-vie__note", "le journal se lit — rien n'est posté dans les sujets"),
-  );
-  encart.appendChild(pied);
+  const peindre = (): void => {
+    encart.classList.toggle("wm-vie--replie", !ouvert);
+    corps.hidden = !ouvert;
+    onglets.hidden = !ouvert || vie.ouvre === null;
+    plier.textContent = ouvert ? "Replier" : "Déplier";
+    plier.setAttribute("aria-expanded", String(ouvert));
+    for (const [j, b] of boutons) b.setAttribute("aria-pressed", String(j === jour));
+    if (ouvert) {
+      dit.textContent = jour === null
+        ? "C'est calme depuis hier. Voici la dernière activité."
+        : resumeDuJour(vie[jour], jour);
+      peindreLeCorps();
+      return;
+    }
+    const l = vie.derniere;
+    const p = phraseDeVie(l);
+    dit.replaceChildren(
+      el(doc, "b", "wm-vie__qui", l.pseudo),
+      ` ${/ :$/.test(p.dit) && l.lieu !== null ? `${p.dit} ${l.lieu}.` : p.dit} ` +
+        `${quandDit(l.quand, maintenant)}. ${resteDit(vie)}`.trimEnd(),
+    );
+  };
+  plier.addEventListener("click", () => {
+    ouvert = !ouvert;
+    retenirLePli("vie", ouvert);
+    peindre();
+  });
+  peindre();
+  return encart;
+}
 
-  ancre.parentNode?.insertBefore(encart, ancre.nextSibling);
+/** Pose l'encart avant la première catégorie, et rend `true` s'il l'a
+ *  été. */
+export async function poserLaVieDeRhode(d: Dependances): Promise<boolean> {
+  if (!estLIndex(d.doc.location?.pathname ?? "")) return false;
+  if (ancreDeLIndex(d.doc) === null) return false;
+  const brut = await d.lire();
+  const maintenant = (d.maintenant ?? (() => new Date()))();
+  const vie = vieDuJour(brut, maintenant);
+  const ancre = ancreDeLIndex(d.doc);
+  if (vie === null || ancre === null) return false;
+  ancre.parentNode?.insertBefore(dessiner(d, vie, maintenant), ancre);
   return true;
 }

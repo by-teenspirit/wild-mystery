@@ -1,275 +1,154 @@
-// ════════════════════════════════════════════════════════════════════
-//  src/navigateur/vie.test.ts
-//
-//  Ce que ces tests protègent, et ce qu'ils ne protègent pas.
-//
-//  **Qu'une mauvaise ligne n'emporte pas les bonnes.** C'est la seule
-//  propriété qui compte vraiment ici : l'encart est du décor, et du
-//  décor n'a pas le droit de vider l'accueil du forum. Une ligne sur
-//  huit mal écrite doit coûter une ligne, pas l'encart.
-//
-//  **Qu'un détail absent donne quand même une phrase française.** Parce
-//  que `journal_ecrire` accepte `{}` exprès — elle avale ses erreurs
-//  plutôt que de faire échouer une commande —, l'encart reçoit forcément
-//  des détails vides un jour.
-//
-//  Ce qu'ils ne protègent pas : le rendu. Il est dans
-//  `adaptateurs/navigateur/module-vie.ts`, et testé là.
-// ════════════════════════════════════════════════════════════════════
-
-import { assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@std/assert";
 import {
-  etiquetteDeType,
-  ilYA,
+  heureDite,
+  initiales,
   type LigneDeVie,
   lignesDeVie,
+  parMoment,
   phraseDeVie,
-  signeDeType,
-  TYPES_DE_VIE,
-  vieDeRhode,
+  quandDit,
+  type Quoi,
+  resteDit,
+  resumeDuJour,
+  vieDuJour,
 } from "./vie.ts";
 
-const T = "2026-10-06T10:00:00.000Z";
+//  Les heures sont LOCALES : le jour est celui de la personne qui lit.
+const MAINTENANT = new Date(2026, 11, 24, 17, 0);
+const le = (jour: number, h: number, m = 0) => new Date(2026, 11, jour, h, m).toISOString();
+const brute = (quoi: string, quand: string, plus = {}) => ({
+  quoi,
+  pseudo: "Anna",
+  quand,
+  ...plus,
+});
+const reponse = (...lignes: unknown[]) => ({ lignes });
+const ligne = (quoi: string, plus = {}): LigneDeVie =>
+  lignesDeVie(reponse(brute(quoi, le(24, 9), plus)))[0];
 
-function ligne(partiel: Partial<LigneDeVie> = {}): LigneDeVie {
-  return {
-    type: "achat",
-    pseudo: "Anna",
-    detail: {},
-    arriveLe: new Date(T),
-    ...partiel,
-  };
-}
-
-// ── la lecture ──────────────────────────────────────────────────────
-
-Deno.test("lignesDeVie : une réponse qui n'est pas un tableau rend vide", () => {
-  for (const brut of [null, undefined, 3, "non", {}, { lignes: [] }]) {
-    assertEquals(lignesDeVie(brut).length, 0, JSON.stringify(brut ?? null));
+Deno.test("une réponse qui n'en est pas une rend vide", () => {
+  for (const r of [null, undefined, [], {}, { lignes: "non" }]) {
+    assertEquals(lignesDeVie(r), []);
   }
 });
 
-Deno.test("lignesDeVie : une ligne valide passe entière", () => {
-  const lues = lignesDeVie([
-    { type: "achat", pseudo: "Anna", detail: { articles: 3 }, arrive_le: T },
-  ]);
-  assertEquals(lues.length, 1);
-  assertEquals(lues[0].type, "achat");
-  assertEquals(lues[0].pseudo, "Anna");
-  assertEquals(lues[0].detail, { articles: 3 });
-  assertEquals(lues[0].arriveLe.toISOString(), T);
-});
-
-Deno.test("lignesDeVie : UNE MAUVAISE LIGNE N'EMPORTE PAS LES BONNES", () => {
-  //  LE TEST QUI COMPTE. Six lignes bancales, chacune pour une raison
-  //  différente, autour de deux bonnes.
-  const lues = lignesDeVie([
-    { type: "achat", pseudo: "Anna", detail: {}, arrive_le: T },
-    { type: "potion", pseudo: "Bob", detail: {}, arrive_le: T }, //  type inconnu
-    { type: "achat", pseudo: "", detail: {}, arrive_le: T }, //  pseudo vide
-    { type: "achat", pseudo: "   ", detail: {}, arrive_le: T }, //  pseudo blanc
-    { type: "achat", detail: {}, arrive_le: T }, //  pas de pseudo
-    { type: "achat", pseudo: "Dee", detail: {}, arrive_le: "hier" }, //  date illisible
-    { type: "achat", pseudo: "Eve", detail: {} }, //  pas de date
+Deno.test("UNE MAUVAISE LIGNE N'EMPORTE PAS LES BONNES", () => {
+  const lues = lignesDeVie(reponse(
     null,
-    "une chaîne",
-    { type: "badge", pseudo: "Zoé", detail: {}, arrive_le: T },
-  ]);
-  assertEquals(lues.map((l) => l.pseudo), ["Anna", "Zoé"]);
+    brute("inconnu", le(24, 9)),
+    brute("toString", le(24, 9)),
+    { quoi: "achat", pseudo: " ", quand: le(24, 9) },
+    { quoi: "achat", pseudo: "Anna", quand: "jamais" },
+    brute("achat", le(24, 9)),
+  ));
+  assertEquals(lues.length, 1);
 });
 
-Deno.test("lignesDeVie : un détail qui n'est pas un objet devient `{}`", () => {
-  for (const detail of [null, "trois", 3, ["a"]]) {
-    const lues = lignesDeVie([{ type: "achat", pseudo: "Anna", detail, arrive_le: T }]);
-    assertEquals(lues.length, 1, JSON.stringify(detail));
-    assertEquals(lues[0].detail, {});
-  }
-});
-
-Deno.test("lignesDeVie : l'ordre de la réponse est conservé", () => {
-  //  `journal_dernieres` trie déjà. Retrier ici ferait deux avis.
-  const lues = lignesDeVie([
-    { type: "achat", pseudo: "Troisième", detail: {}, arrive_le: "2026-10-01T00:00:00Z" },
-    { type: "achat", pseudo: "Premier", detail: {}, arrive_le: "2026-10-06T00:00:00Z" },
-    { type: "achat", pseudo: "Deuxième", detail: {}, arrive_le: "2026-10-03T00:00:00Z" },
-  ]);
-  assertEquals(lues.map((l) => l.pseudo), ["Troisième", "Premier", "Deuxième"]);
-});
-
-// ── les phrases ─────────────────────────────────────────────────────
-
-Deno.test("phraseDeVie : l'achat dit le nombre d'objets, et rien de plus", () => {
+Deno.test("L'AVATAR EST GARDÉ S'IL EST SÛR, ET LES INITIALES PRENNENT LE RELAIS", () => {
   assertEquals(
-    phraseDeVie(ligne({ detail: { articles: 3 } })),
-    "a emporté 3 objets du comptoir de Rhode",
+    ligne("achat", { avatar: "https://i.postimg.cc/a.png" }).avatar,
+    "https://i.postimg.cc/a.png",
   );
-  assertEquals(
-    phraseDeVie(ligne({ detail: { articles: 1 } })),
-    "a emporté un objet du comptoir de Rhode",
-  );
+  assertEquals(ligne("achat", { avatar: "javascript:alert(1)" }).avatar, null);
+  assertEquals(ligne("achat").avatar, null);
+  assertEquals(initiales("Jake Dalziel"), "JD");
+  assertEquals(initiales("Erin"), "ER");
 });
 
-Deno.test("phraseDeVie : un détail absent ou faux donne quand même du français", () => {
-  //  `journal_ecrire` accepte `{}` exprès : l'encart le verra.
-  for (
-    const detail of [{}, { articles: 0 }, { articles: -2 }, { articles: "trois" }, {
-      articles: 1.5,
-    }]
-  ) {
-    assertEquals(
-      phraseDeVie(ligne({ detail })),
-      "est passé au comptoir de Rhode",
-      JSON.stringify(detail),
-    );
-  }
-});
-
-Deno.test("phraseDeVie : les cinq types encore sans écrivain ont tous une phrase", () => {
-  //  La planche 18 les prévoit ; leurs systèmes viendront. Le jour où
-  //  la pension écrira sa ligne, l'encart n'aura pas à changer.
-  const attendu: ReadonlyArray<[LigneDeVie, string]> = [
-    [ligne({ type: "pension", detail: {} }), "a confié un pokémon à la pension"],
-    [
-      ligne({ type: "pension", detail: { espece: "Évoli" } }),
-      "a confié Évoli à la pension",
-    ],
-    [
-      ligne({ type: "pension", detail: { espece: "Évoli", repris: true } }),
-      "a repris Évoli à la pension",
-    ],
-    [ligne({ type: "fossile", detail: {} }), "a fait réanimer un fossile"],
-    [
-      ligne({ type: "fossile", detail: { espece: "Amonita" } }),
-      "a fait réanimer un fossile — Amonita en est sorti",
-    ],
-    [ligne({ type: "eclosion", detail: {} }), "a vu un œuf éclore"],
-    [
-      ligne({ type: "eclosion", detail: { espece: "Togepi" } }),
-      "a vu éclore un œuf : Togepi",
-    ],
-    [ligne({ type: "capture", detail: {} }), "a réussi une capture"],
-    [ligne({ type: "capture", detail: { espece: "Ponyta" } }), "a capturé Ponyta"],
-    [
-      ligne({ type: "capture", detail: { espece: "Ponyta", chromatique: true } }),
-      "a capturé Ponyta chromatique",
-    ],
-    [ligne({ type: "badge", detail: {} }), "a décroché un badge"],
-    [
-      ligne({ type: "badge", detail: { arene: "Lekro" } }),
-      "a décroché le badge de Lekro",
-    ],
+Deno.test("CHAQUE ACTIVITÉ A UNE PHRASE, AVEC ET SANS SON DÉTAIL", () => {
+  const toutes: Quoi[] = [
+    "bienvenue",
+    "capture",
+    "eclosion",
+    "fossile",
+    "achat",
+    "marche_echange",
+    "marche_vente",
+    "marche_don",
+    "marche_conclu",
+    "miracle",
+    "refuge",
+    "rp_libre",
+    "rp_demande",
+    "badge",
+    "evolution",
   ];
-  for (const [l, phrase] of attendu) assertEquals(phraseDeVie(l), phrase);
-});
-
-Deno.test("phraseDeVie : un texte de détail trop long est ignoré, pas tronqué", () => {
-  //  Une tournure tronquée se lirait comme un bogue. On retombe sur la
-  //  forme sans détail, qui est correcte.
-  assertEquals(
-    phraseDeVie(ligne({ type: "capture", detail: { espece: "x".repeat(41) } })),
-    "a réussi une capture",
-  );
-  assertEquals(
-    phraseDeVie(ligne({ type: "capture", detail: { espece: " Ponyta \n" } })),
-    "a capturé Ponyta",
-  );
-});
-
-// ── l'écart de temps ────────────────────────────────────────────────
-
-Deno.test("ilYA : les paliers", () => {
-  const maintenant = new Date("2026-10-06T12:00:00Z");
-  const il = (iso: string): string => ilYA(new Date(iso), maintenant);
-  assertEquals(il("2026-10-06T12:00:00Z"), "à l'instant");
-  assertEquals(il("2026-10-06T11:59:30Z"), "à l'instant");
-  assertEquals(il("2026-10-06T11:59:00Z"), "il y a 1 min");
-  assertEquals(il("2026-10-06T11:17:00Z"), "il y a 43 min");
-  assertEquals(il("2026-10-06T11:00:00Z"), "il y a 1 h");
-  assertEquals(il("2026-10-05T13:00:00Z"), "il y a 23 h");
-  assertEquals(il("2026-10-05T12:00:00Z"), "il y a 1 j");
-  assertEquals(il("2026-09-15T12:00:00Z"), "il y a 21 j");
-  assertEquals(il("2026-08-06T12:00:00Z"), "il y a 2 mois");
-  assertEquals(il("2024-08-06T12:00:00Z"), "il y a plus d'un an");
-});
-
-Deno.test("ilYA : une ligne dans le futur rend « à l'instant »", () => {
-  //  L'horloge du joueur peut devancer celle du serveur. « il y a −2 h »
-  //  sur la page d'accueil serait un bogue visible par tous.
-  assertEquals(
-    ilYA(new Date("2026-10-06T14:00:00Z"), new Date("2026-10-06T12:00:00Z")),
-    "à l'instant",
-  );
-});
-
-// ── l'assemblage ────────────────────────────────────────────────────
-
-Deno.test("vieDeRhode : huit lignes au plus, même si la réponse en donne vingt", () => {
-  const brut = Array.from({ length: 20 }, (_, i) => ({
-    type: "achat",
-    pseudo: `Témoin ${i}`,
-    detail: { articles: 1 },
-    arrive_le: T,
-  }));
-  assertEquals(vieDeRhode(brut, new Date(T)).length, 8);
-  assertEquals(vieDeRhode(brut, new Date(T), 3).length, 3);
-  assertEquals(vieDeRhode(brut, new Date(T), 0).length, 0);
-  assertEquals(vieDeRhode(brut, new Date(T), -5).length, 0);
-});
-
-Deno.test("vieDeRhode : une ligne affichée porte le pseudo à part de la phrase", () => {
-  //  L'encart met le pseudo en gras : les coller ici l'obligerait à les
-  //  redécouper.
-  const [l] = vieDeRhode(
-    [{ type: "achat", pseudo: "Anna", detail: { articles: 2 }, arrive_le: T }],
-    new Date("2026-10-06T10:05:00Z"),
-  );
-  assertEquals(l.pseudo, "Anna");
-  assertEquals(l.phrase, "a emporté 2 objets du comptoir de Rhode");
-  assertEquals(l.ecart, "il y a 5 min");
-  assertEquals(l.instant.toISOString(), T);
-});
-
-// ════════════════════════════════════════════════════════════════════
-//  Ce que la maquette `390:3386` ajoute : une étiquette de catégorie
-//  et un signe, sous chaque phrase.
-// ════════════════════════════════════════════════════════════════════
-
-Deno.test("« achat » s'écrit BOUTIQUE, pas ACHAT", () => {
-  //  Le mot de la maquette, pas le nom de la table : un joueur connaît
-  //  la boutique, pas l'énumération SQL qui enregistre ses passages.
-  assertEquals(etiquetteDeType("achat"), "BOUTIQUE");
-});
-
-Deno.test("et les six types ont tous le leur", () => {
-  for (const t of TYPES_DE_VIE) {
-    const e = etiquetteDeType(t);
-    assertEquals(e.length > 0, true, t);
-    //  En capitales DANS LE TEXTE, comme la maquette les écrit : un
-    //  `text-transform` seul laisse un lecteur d'écran épeler.
-    assertEquals(e, e.toLocaleUpperCase("fr"), t);
+  for (const q of toutes) {
+    const plein = { espece: "Absol", nombre: 3, lieu: "Phenacit", detail: "doux", sujetId: 5 };
+    for (const plus of [{}, plein]) {
+      const p = phraseDeVie(ligne(q, plus));
+      assert(p.dit.length > 5 && !/undefined|null|NaN/.test(p.dit), `${q} : ${p.dit}`);
+    }
   }
 });
 
-Deno.test("chaque type a son signe, et aucun n'est vide", () => {
-  const vus = new Set<string>();
-  for (const t of TYPES_DE_VIE) {
-    const s = signeDeType(t);
-    assertEquals(s.length > 0, true, t);
-    vus.add(s);
-  }
-  //  SIX SIGNES DIFFÉRENTS. Deux catégories au même signe se liraient
-  //  comme une seule, et on ne s'en apercevrait qu'en comparant deux
-  //  lignes éloignées.
-  assertEquals(vus.size, TYPES_DE_VIE.length);
+Deno.test("les phrases qu'elle a demandées", () => {
+  assertEquals(
+    phraseDeVie(ligne("achat", { nombre: 3 })).dit,
+    "a emporté 3 objets du comptoir.",
+  );
+  assertEquals(
+    phraseDeVie(ligne("achat", { nombre: 1 })).dit,
+    "a emporté un objet du comptoir.",
+  );
+  assertEquals(
+    phraseDeVie(ligne("bienvenue", { detail: "doux", compte: 9 })),
+    {
+      dit: "rejoint la région, chez les Doux.",
+      lien: { mot: "Lire sa fiche", adresse: "/u9" },
+      geste: "Lire sa fiche",
+    },
+  );
+  assertEquals(
+    phraseDeVie(
+      ligne("capture", { espece: "Absol", chromatique: true, lieu: "Monts", sujetId: 7 }),
+    ),
+    {
+      dit: "a capturé Absol chromatique :",
+      lien: { mot: "Monts", adresse: "/t7-" },
+      geste: "Lire la scène",
+    },
+  );
 });
 
-Deno.test("LE TYPE ARRIVE JUSQU'À L'AFFICHAGE", () => {
-  //  Sans lui, l'encart ne peut écrire ni l'étiquette ni le signe — et
-  //  c'est le genre de champ qu'on oublie de faire voyager.
-  const lignes = vieDeRhode(
-    [{ type: "capture", pseudo: "Orion", detail: {}, arrive_le: "2026-10-08T12:00:00Z" }],
-    new Date("2026-10-08T17:00:00Z"),
+Deno.test("les deux jours se séparent à minuit, et le reste n'y est pas", () => {
+  const v = vieDuJour(
+    reponse(
+      brute("achat", le(24, 16, 40)),
+      brute("achat", le(24, 0, 0)),
+      brute("achat", le(23, 23, 59)),
+      brute("achat", le(22, 23, 59)),
+    ),
+    MAINTENANT,
+  )!;
+  assertEquals([v.aujourdhui.length, v.hier.length, v.ouvre], [2, 1, "aujourdhui"]);
+  assertEquals(
+    resumeDuJour(v.aujourdhui, "aujourdhui"),
+    "2 activités aujourd'hui, un personnage passé par là.",
   );
-  assertEquals(lignes[0]?.type, "capture");
-  assertEquals(etiquetteDeType(lignes[0].type), "CAPTURE");
+  assertEquals(resteDit(v), "Et une autre activité aujourd'hui.");
+});
+
+Deno.test("UN JOUR CALME N'EST PAS UN MENSONGE : on ouvre hier, ou la dernière avec sa date", () => {
+  const hier = vieDuJour(reponse(brute("achat", le(23, 9))), MAINTENANT)!;
+  assertEquals(hier.ouvre, "hier");
+  const vieux = vieDuJour(reponse(brute("achat", le(8, 9, 5))), MAINTENANT)!;
+  assertEquals(vieux.ouvre, null);
+  assertEquals(quandDit(vieux.derniere.quand, MAINTENANT), "Le 8 décembre à 9 h 05");
+  assertEquals(resteDit(vieux), "");
+  assertEquals(vieDuJour(reponse(), MAINTENANT), null);
+});
+
+Deno.test("les moments suivent l'ordre des lignes", () => {
+  const lignes = lignesDeVie(reponse(
+    brute("achat", le(24, 15, 50)),
+    brute("achat", le(24, 12, 0)),
+    brute("achat", le(24, 9, 15)),
+    brute("achat", le(24, 1, 0)),
+  ));
+  assertEquals(
+    parMoment(lignes, "aujourdhui").map((m) => [m.nom, m.lignes.length]),
+    [["Cet après-midi", 2], ["Ce matin", 1], ["Cette nuit", 1]],
+  );
+  assertEquals(heureDite(lignes[2].quand), "9 h 15");
 });
