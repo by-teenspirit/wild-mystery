@@ -147,6 +147,21 @@
 #modernbb .wm-fdl__portrait,
 #modernbb .wm-fdl__icone,
 #modernbb .wm-fdl__gif,
+/*  LA CASE D'UN GIF QUI MANQUE, dans l'aperçu seulement (0162) : on
+    voit la mise en page qu'on a choisie avant d'avoir collé l'adresse. */
+#modernbb .wm-fdl__gif--vide {
+  display: flex;
+  box-sizing: border-box;
+  height: 100px;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  background: rgb(255 251 247 / 18%);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
+  text-align: center;
+}
 #modernbb .wm-fdl__qui {
   position: relative;
   z-index: 1;

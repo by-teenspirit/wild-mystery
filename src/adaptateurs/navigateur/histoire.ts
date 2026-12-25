@@ -27,6 +27,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { ConfigSupabase } from "./registre.ts";
+import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 
 export type Champ = {
   champ: string;
@@ -95,6 +96,8 @@ async function demander(
     return { ok: false, corps: null };
   }
   const corps = r.status === 204 ? null : await r.json().catch(() => null);
+  //  L'APERÇU DE LA FICHE SE REPEINT après chaque écriture réussie.
+  signalerLaFicheEcrite(options.method);
   return { ok: true, corps };
 }
 

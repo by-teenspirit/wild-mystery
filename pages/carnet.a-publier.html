@@ -1041,6 +1041,9 @@
               </div>
             </div>
 
+            <div class="wm-atelier">
+              <div class="wm-atelier__blocs">
+
             <div class="wm-carnet__bloc wm-forme" data-wm-forme>
               <div class="wm-carnet__bloc-tete">
                 <h2 class="wm-carnet__bloc-titre">L'allure de ta fiche</h2>
@@ -1050,7 +1053,6 @@
               jour ma fiche ».
             </p>
               </div>
-              <div class="wm-forme__corps">
                 <div class="wm-forme__reglages">
                 <fieldset class="wm-forme__partie">
                   <legend class="wm-forme__titre">Mise en page</legend>
@@ -1170,21 +1172,6 @@
                 </fieldset>
                 </div>
 
-                <div class="wm-forme__vue">
-                  <div class="wm-forme__vue-tete">
-                    <p class="wm-forme__titre">Ce que les autres verront</p>
-                    <span class="wm-forme__segs">
-                      <button type="button" class="wm-forme__seg" data-wm-forme-appareil="ordinateur" aria-pressed="true">Ordinateur</button>
-                      <button type="button" class="wm-forme__seg" data-wm-forme-appareil="telephone" aria-pressed="false">Téléphone</button>
-                    </span>
-                  </div>
-                  <p class="wm-forme__etiquette" data-wm-forme-etiquette aria-live="polite"></p>
-                  <div class="wm-forme__apercu" data-wm-forme-apercu data-wm-forme-etat="garde"
-                    data-wm-forme-appareil="ordinateur">
-                    <div class="wm-forme__fiche" data-wm-forme-fiche></div>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <div class="wm-carnet__bloc">
@@ -1359,6 +1346,25 @@
             joués avec chaque personne. Ça demande la relève des sujets, qui
             n'est pas encore en place.
           </p>
+            </div>
+              </div>
+              <aside class="wm-atelier__vue wm-forme__vue" data-wm-forme-vue
+                aria-label="L'aperçu de ta fiche">
+                  <div class="wm-forme__vue-tete">
+                    <p class="wm-forme__titre">Ce que les autres verront</p>
+                    <button type="button" class="wm-forme__replier" data-wm-forme-replier
+                      aria-expanded="true">Réduire</button>
+                    <span class="wm-forme__segs">
+                      <button type="button" class="wm-forme__seg" data-wm-forme-appareil="ordinateur" aria-pressed="true">Ordinateur</button>
+                      <button type="button" class="wm-forme__seg" data-wm-forme-appareil="telephone" aria-pressed="false">Téléphone</button>
+                    </span>
+                  </div>
+                  <p class="wm-forme__etiquette" data-wm-forme-etiquette aria-live="polite"></p>
+                  <div class="wm-forme__apercu" data-wm-forme-apercu data-wm-forme-etat="garde"
+                    data-wm-forme-appareil="ordinateur">
+                    <div class="wm-forme__fiche" data-wm-forme-fiche></div>
+                  </div>
+                </aside>
             </div>
           </section>
 

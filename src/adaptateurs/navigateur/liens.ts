@@ -36,6 +36,7 @@ import {
   adresseDActualisation,
   FORUM_DES_FICHES as FORUM_DU_DEPOT,
 } from "../../navigateur/fiche-de-liens.ts";
+import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 
 export type Lien = {
   cible_forum_id: number;
@@ -126,6 +127,8 @@ async function rest(
     return { ok: false, corps: null };
   }
   const corps = reponse.status === 204 ? null : await reponse.json().catch(() => null);
+  //  L'APERÇU DE LA FICHE SE REPEINT après chaque écriture réussie.
+  signalerLaFicheEcrite(options.method);
   return { ok: true, corps };
 }
 

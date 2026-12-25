@@ -14,25 +14,69 @@
    entouré une seconde).
    ════════════════════════════════════════════════════════════════ */
 
-#modernbb .wm-forme__corps {
+/*  L'ATELIER : tous les blocs de l'onglet à gauche, l'aperçu à droite,
+    collé en haut pendant qu'on descend. « on doit pouvoir voir tout ce
+    qu'on actualise, qu'on remplit, corrige » — 25 décembre. */
+#modernbb .wm-atelier {
   display: grid;
   align-items: start;
   gap: var(--wm-espace-20, 20px);
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
 }
-
-/*  LE CARNET EST ÉTROIT SUR UN TÉLÉPHONE : l'aperçu passe sous les
-    réglages, et reste à sa place quand on descend dans la liste. */
-@media (width <= 900px) {
-  #modernbb .wm-forme__corps {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-#modernbb .wm-forme__reglages {
+#modernbb .wm-atelier__blocs {
   display: flex;
   flex-direction: column;
+  gap: var(--wm-espace-20, 20px);
+  min-width: 0;
+}
+#modernbb .wm-atelier__vue {
+  padding: var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 14px;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 6px 20px rgb(46 32 24 / 10%);
+}
+
+/*  ÉTROIT : l'aperçu passe au-dessus et reste collé en haut, réductible
+    pour laisser la place d'écrire. */
+@media (width <= 980px) {
+  #modernbb .wm-atelier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-atelier__vue {
+    z-index: 5;
+    order: -1;
+  }
+
+  #modernbb .wm-atelier__vue .wm-forme__apercu {
+    max-height: 42vh;
+  }
+}
+#modernbb .wm-forme__vue--repliee .wm-forme__apercu,
+#modernbb .wm-forme__vue--repliee .wm-forme__etiquette {
+  display: none;
+}
+#modernbb .wm-forme__replier {
+  margin-left: auto;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  LES RÉGLAGES SUR DEUX COLONNES quand la place le permet : la colonne
+    de gauche est large, une seule pile de six cadres serait longue. */
+#modernbb .wm-forme__reglages {
+  display: grid;
+  align-items: start;
   gap: var(--wm-espace-12, 12px);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 #modernbb .wm-forme__partie {
   display: flex;
@@ -238,7 +282,7 @@
 
 #modernbb .wm-forme__segs {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   overflow: hidden;
   border: 1.5px solid var(--wm-bord-net, #d9c3b1);
   border-radius: 999px;
@@ -356,6 +400,7 @@
 }
 #modernbb .wm-forme__vue-tete {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--wm-espace-8, 8px);
@@ -376,8 +421,12 @@
   outline-offset: 2px;
   transition: outline-color 0.2s;
 }
+/*  LA FICHE GARDE SES 714 PX, ceux du message, et `forme-de-la-fiche.ts`
+    la réduit (`zoom`) à la largeur de la colonne : c'est la vraie mise
+    en page, en plus petit, pas une autre mise en page plus étroite. */
 #modernbb .wm-forme__fiche {
-  max-width: 714px;
+  width: 714px;
+  max-width: none;
   margin: 0 auto;
 }
 
@@ -385,7 +434,7 @@
     la fiche (`@container`), pas celle de l'écran — c'est ce qui permet
     de montrer la fiche d'un téléphone sur un ordinateur. */
 #modernbb .wm-forme__apercu[data-wm-forme-appareil="telephone"] .wm-forme__fiche {
-  max-width: 380px;
+  width: 380px;
 }
 #modernbb .wm-forme__apercu[data-wm-forme-etat="essai"] {
   outline: 3px dashed var(--wm-accent-primaire, #275e7a);

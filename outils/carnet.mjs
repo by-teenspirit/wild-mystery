@@ -1501,7 +1501,8 @@ async function monter(
         entree: entree !== undefined,
         mot: mot?.textContent ?? null,
         motEntier: mot ? mot.scrollWidth <= mot.clientWidth + 1 : false,
-        sousLesAnnexes: entree?.closest("li")?.previousElementSibling?.textContent.trim() ?? null,
+        sousLesAnnexes: entree?.closest("li")?.previousElementSibling?.textContent.trim() ??
+          null,
         visible: ligne ? getComputedStyle(ligne).display !== "none" : false,
         lien: bouton?.getAttribute("href") ?? null,
         sousLaPage: rl && rp ? rl.top >= rp.bottom - 1 : false,
@@ -1528,10 +1529,15 @@ async function monter(
       const page = document.querySelector('[data-wm-carnet-page="mes-boites"]');
       return {
         pageOuverte: page !== null && getComputedStyle(page).display !== "none" && !page.hidden,
-        sousLaPage: ligne.getBoundingClientRect().top >= page.getBoundingClientRect().bottom - 1,
+        sousLaPage:
+          ligne.getBoundingClientRect().top >= page.getBoundingClientRect().bottom - 1,
       };
     });
-    dire("elle suit l'onglet qu'on ouvre", ailleurs.pageOuverte && ailleurs.sousLaPage, JSON.stringify(ailleurs));
+    dire(
+      "elle suit l'onglet qu'on ouvre",
+      ailleurs.pageOuverte && ailleurs.sousLaPage,
+      JSON.stringify(ailleurs),
+    );
     await q.evaluate(() => {
       location.hash = "";
     });
@@ -1541,12 +1547,16 @@ async function monter(
       const racine = document.querySelector(".wm-carnet");
       const avant = racine.getAttribute("data-wm-etat");
       racine.setAttribute("data-wm-etat", "dehors");
-      const cachee = getComputedStyle(document.querySelector(".wm-carnet__suggestion")).display === "none" &&
+      const cachee =
+        getComputedStyle(document.querySelector(".wm-carnet__suggestion")).display === "none" &&
         getComputedStyle(document.querySelector(".wm-carnet__suggerer")).display === "none";
       racine.setAttribute("data-wm-etat", avant);
       return cachee;
     });
-    dire("tant que le carnet n'est pas prêt, ni la ligne ni l'entrée de la barre ne s'affichent", dehors === true);
+    dire(
+      "tant que le carnet n'est pas prêt, ni la ligne ni l'entrée de la barre ne s'affichent",
+      dehors === true,
+    );
   }
   const vu = await q.evaluate(() => ({
     etat: document.querySelector(".wm-carnet")?.getAttribute("data-wm-etat") ?? null,
@@ -3000,6 +3010,48 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
     Math.round(document.querySelector("[data-wm-forme-fiche]").getBoundingClientRect().width)
   );
   dire("« Téléphone » montre la fiche à 380 de large", largeur <= 380, String(largeur));
+
+  //  ── L'APERÇU ACCOMPAGNE TOUT L'ONGLET ───────────────────────────
+  //
+  //  « on doit pouvoir voir tout ce qu'on actualise, qu'on remplit,
+  //  corrige, là on dirait que y'a le premier bloc et le reste »
+  //  (25 décembre). Descendu jusqu'à la chronologie, l'aperçu est
+  //  toujours à l'écran.
+  await q.click('[data-wm-forme-appareil="ordinateur"]');
+  await q.evaluate(() =>
+    document.querySelector("[data-wm-histoire-lies]")?.scrollIntoView({ block: "center" })
+  );
+  await q.waitForTimeout(200);
+  const colle = await q.evaluate(() => {
+    const v = document.querySelector("[data-wm-forme-vue]").getBoundingClientRect();
+    const b = document.querySelector("[data-wm-forme]").getBoundingClientRect();
+    return { haut: Math.round(v.top), bas: Math.round(v.bottom), blocFini: b.bottom < 0 };
+  });
+  dire(
+    "l'aperçu reste à l'écran quand on écrit plus bas dans l'onglet",
+    colle.blocFini && colle.haut >= 0 && colle.haut < 200,
+    JSON.stringify(colle),
+  );
+
+  //  UNE ÉCRITURE AILLEURS (la description) REPEINT L'APERÇU, une fois la
+  //  base d'accord, et la zone s'entoure.
+  const apercusAvant = appels.filter((a) => a.ou === "fiche-apercu").length;
+  const description = q.locator("[data-wm-histoire-texte]").first();
+  await q.evaluate(() => {
+    delete document.querySelector("[data-wm-forme-apercu]").dataset.wmFormeDernier;
+  });
+  await description.fill("Il a grandi au bord du lac.");
+  //  LA DESCRIPTION S'ÉCRIT DEUX SECONDES APRÈS LA DERNIÈRE TOUCHE.
+  await q.waitForTimeout(2800);
+  const apres = await q.evaluate(() => ({
+    dernier: document.querySelector("[data-wm-forme-apercu]")?.dataset.wmFormeDernier ?? "",
+  }));
+  dire(
+    "corriger la description repeint l'aperçu, et le dit",
+    appels.filter((a) => a.ou === "fiche-apercu").length > apercusAvant &&
+      apres.dernier === "Fiche mise à jour",
+    JSON.stringify({ apres, avant: apercusAvant }),
+  );
 
   //  ── LES RP D'UN MOMENT ─────────────────────────────────────────
   const lies = await q.evaluate(() => {

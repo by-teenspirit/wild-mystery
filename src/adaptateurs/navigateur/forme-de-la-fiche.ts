@@ -26,6 +26,7 @@
 import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { allumerLesFiches } from "./fiche-en-onglets.ts";
+import { ecouterLaFicheEcrite } from "./fiche-ecrite.ts";
 import {
   adresseDImage,
   champsDuBandeau,
@@ -53,9 +54,9 @@ export type ReglagesDeLaForme = {
 const POSE_MS = 120;
 /** Le temps que la zone changée reste entourée. */
 const REPERE_MS = 1200;
-/** Le temps d'attendre, après une écriture ailleurs dans l'onglet (un
- *  lien, une date), avant de repeindre l'aperçu. */
-const RELECTURE_MS = 900;
+/** Le temps de regrouper plusieurs écritures qui se suivent (un lien et
+ *  sa relecture) en un seul repeint. L'écriture est déjà faite. */
+const RELECTURE_MS = 200;
 
 export function poserLaForme(r: ReglagesDeLaForme): boolean {
   const doc = r.doc;
@@ -124,6 +125,9 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
   const reperer = (phrase: string) => {
     if (minuteurDeRepere !== undefined) clearTimeout(minuteurDeRepere);
     cadre.dataset.wmFormeEtat = "change";
+    //  LA DERNIÈRE PHRASE RESTE LISIBLE après que l'entourage s'efface :
+    //  c'est ce que le banc relit, sans courir après une seconde.
+    cadre.dataset.wmFormeDernier = phrase;
     etiquette.textContent = phrase;
     minuteurDeRepere = setTimeout(() => {
       if (cadre.dataset.wmFormeEtat === "change") {
@@ -266,31 +270,58 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
 
   // ── l'appareil ───────────────────────────────────────────────────
 
-  for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
+  //  L'APERÇU EST HORS DU BLOC DES RÉGLAGES (25 décembre) : il suit tout
+  //  l'onglet. Ses boutons se cherchent donc dans la page.
+  for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
     b.addEventListener("click", () => {
       cadre.dataset.wmFormeAppareil = b.dataset.wmFormeAppareil ?? "ordinateur";
-      for (const x of racine.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
+      for (const x of doc.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
         x.setAttribute("aria-pressed", String(x === b));
       }
     });
   }
 
+  //  LA FICHE À LA LARGEUR DE LA COLONNE : 714 px réduits, jamais
+  //  agrandis. Sur « Téléphone », 380 px tels quels si la place y est.
+  const ajuster = () => {
+    const place = cadre.clientWidth - 16;
+    const largeur = cadre.dataset.wmFormeAppareil === "telephone" ? 380 : 714;
+    fiche.style.zoom = String(Math.min(1, Math.max(0.3, place / largeur)));
+  };
+  if (typeof ResizeObserver === "function") new ResizeObserver(ajuster).observe(cadre);
+  for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-forme-appareil]")) {
+    b.addEventListener("click", ajuster);
+  }
+  ajuster();
+
+  //  SUR UN ÉCRAN ÉTROIT, l'aperçu est collé en haut au-dessus des
+  //  champs ; on peut le réduire pour écrire, et le rouvrir.
+  const vue = doc.querySelector<HTMLElement>("[data-wm-forme-vue]");
+  const replier = doc.querySelector<HTMLElement>("[data-wm-forme-replier]");
+  replier?.addEventListener("click", () => {
+    const ouvert = replier.getAttribute("aria-expanded") !== "false";
+    replier.setAttribute("aria-expanded", String(!ouvert));
+    replier.textContent = ouvert ? "Afficher" : "Réduire";
+    vue?.classList.toggle("wm-forme__vue--repliee", ouvert);
+  });
+
   // ── le reste de l'onglet écrit aussi la fiche ────────────────────
 
-  //  UN LIEN AJOUTÉ, UNE DATE ALLUMÉE, UN BLOC DÉPLACÉ : la fiche a
-  //  changé, l'aperçu doit le montrer. On écoute l'onglet entier plutôt
-  //  que de brancher chaque module : il suffit que quelque chose ait
-  //  bougé, et la base dit quoi.
-  const onglet = racine.closest("[data-wm-carnet-page]");
+  //  UN CHAMP CORRIGÉ, UN LIEN AJOUTÉ, UNE DATE ALLUMÉE : « on doit
+  //  pouvoir voir tout ce qu'on actualise, qu'on remplit, corrige »
+  //  (25 décembre). Les modules qui écrivent le signalent une fois la
+  //  base d'accord (`fiche-ecrite.ts`) ; on repeint, et on entoure.
   let minuteurDeRelecture: ReturnType<typeof setTimeout> | undefined;
-  const relire = (e: Event) => {
-    if (!charge || racine.contains(e.target as Node)) return;
+  ecouterLaFicheEcrite(doc, () => {
+    //  PAS AVANT LE PREMIER APERÇU : la première ouverture de l'onglet
+    //  écrit parfois elle-même (les blocs par défaut d'une fiche jamais
+    //  rangée), et l'aperçu qui arrive les montre déjà.
+    if (!pret) return;
     if (minuteurDeRelecture !== undefined) clearTimeout(minuteurDeRelecture);
-    minuteurDeRelecture = setTimeout(() => void peindre(null), RELECTURE_MS);
-  };
-  onglet?.addEventListener("change", relire);
-  onglet?.addEventListener("click", relire);
-  onglet?.addEventListener("input", relire);
+    minuteurDeRelecture = setTimeout(() => {
+      void peindre(null).then(() => reperer("Fiche mise à jour"));
+    }, RELECTURE_MS);
+  });
 
   // ── à la première ouverture de l'onglet ──────────────────────────
   //
@@ -298,6 +329,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
   //  chargement », et la forme ne sert qu'à qui ouvre sa fiche. Les mêmes
   //  portes que `histoire.ts` : le clic sur l'onglet, ou l'adresse.
   let charge = false;
+  let pret = false;
   const charger = () => {
     if (charge) return;
     charge = true;
@@ -307,6 +339,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
       forme = formeDepuis(Array.isArray(lu) ? lu[0] : null);
       peindreLesChoix();
       await peindre(null);
+      pret = true;
     })();
   };
   for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mes-liens"]')) {

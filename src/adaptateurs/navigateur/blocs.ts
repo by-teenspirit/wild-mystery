@@ -48,6 +48,7 @@ import {
   genresAAjouter,
   TITRE_PAR_DEFAUT,
 } from "../../navigateur/fiche-de-liens.ts";
+import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 
 export type ReglagesDesBlocs = {
   readonly doc: Document;
@@ -86,6 +87,8 @@ async function demander(
     return { ok: false, corps: null };
   }
   const corps = reponse.status === 204 ? null : await reponse.json().catch(() => null);
+  //  L'APERÇU DE LA FICHE SE REPEINT après chaque écriture réussie.
+  signalerLaFicheEcrite(options.method);
   return { ok: true, corps };
 }
 

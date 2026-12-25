@@ -489,26 +489,46 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     assertEquals(autre.trim(), "RIEN");
   });
 
-  Deno.test("LE BANDEAU RETOMBE SUR CE QUI EXISTE", async () => {
-    //  Deux gifs demandés, un seul fourni : l'avatar. Une adresse qui
-    //  n'est pas https ne devient jamais une balise.
+  Deno.test("LE SUJET RETOMBE SUR CE QUI EXISTE, L'APERÇU MONTRE LE CHOIX", async () => {
+    //  « quand je veux mettre 2 gifs, le visuel reste sur l'avatar »
+    //  (25 décembre). Dans l'APERÇU, deux gifs demandés se montrent, avec
+    //  une case vide pour celui qui manque. Dans le SUJET, un gif qui
+    //  manque fait retomber sur l'avatar.
     await decor(PGURL);
-    const un = await apercu(
+    await psql(
       PGURL,
-      '{"bandeau": "gifs", "gif_un": "https://img.test/a.gif", "gif_deux": ""}',
+      `insert into fiche_forme (joueur_id, bandeau, gif_un)
+         values ('${MOI}', 'gifs', 'https://img.test/a.gif');`,
     );
-    assertStringIncludes(un, "wm-fdl__bandeau--avatar");
+    const publie = await fiche(PGURL);
+    assertStringIncludes(publie, "wm-fdl__bandeau--avatar");
+    assert(!publie.includes("wm-fdl__gif--vide"), "une case vide dans le sujet");
+    const vu = await apercu(PGURL, "{}");
+    assertStringIncludes(vu, "wm-fdl__bandeau--gifs");
+    assertStringIncludes(vu, 'src="https://img.test/a.gif"');
+    assertStringIncludes(vu, "wm-fdl__gif--vide");
+    //  LE NAVIGATEUR NE DÉCIDE PAS QU'IL EST UN APERÇU : `fiche_en_bbcode`
+    //  ne lit pas `apercu`, et l'aperçu le pose lui-même.
+    const deux = await apercu(
+      PGURL,
+      '{"gif_deux": "https://img.test/b.gif"}',
+    );
+    assert(!deux.includes("wm-fdl__gif--vide"), "une case vide avec deux gifs");
+  });
+
+  Deno.test("L'ICÔNE SANS ADRESSE PREND L'AVATAR, EN ROND", async () => {
+    //  « pareil pour l'avatar rond ». Une adresse tordue ne passe
+    //  jamais : c'est l'avatar qui vient.
+    await decor(PGURL);
+    const rond = await apercu(PGURL, '{"bandeau": "icone"}');
+    assertStringIncludes(rond, "wm-fdl__bandeau--icone");
+    assertStringIncludes(rond, '<img class="wm-fdl__icone" src="https://');
     const tordu = await apercu(
       PGURL,
       '{"bandeau": "icone", "icone": "javascript:alert(1)"}',
     );
     assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
-    assertStringIncludes(tordu, "wm-fdl__bandeau--avatar");
-    const deux = await apercu(
-      PGURL,
-      '{"bandeau": "gifs", "gif_un": "https://img.test/a.gif", "gif_deux": "https://img.test/b.gif"}',
-    );
-    assertStringIncludes(deux, "wm-fdl__bandeau--gifs");
+    assertStringIncludes(tordu, "wm-fdl__bandeau--icone");
   });
 
   Deno.test("LA CITATION DU JOUEUR EST ÉCHAPPÉE, ET S'ÉTEINT", async () => {
