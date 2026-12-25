@@ -5,8 +5,20 @@
 //
 //  COUVERT PAR : outils/accueil.mjs
 //
-//  L'encart « La vie de Rhode », sur l'accueil : la dernière activité en
-//  grand, puis celles du jour ou de la veille, heure par heure.
+//  L'encart « La vie de Rhode », sur l'accueil : la dernière activité
+//  sur une photo, et les autres du jour ou de la veille en liste à côté.
+//
+//  ── LE POKÉMON EST DANS UNE BULLE ───────────────────────────────────
+//
+//  « Essaye de mettre le pokémon dans une bulle pour le rendre plus
+//  visible » — 25 décembre. Un sprite de cinquante pixels se perdait sur
+//  la photo. Sans Pokémon, c'est la personne qui est dans la bulle.
+//
+//  ── TROIS TAILLES, SELON LA JOURNÉE ─────────────────────────────────
+//
+//  À partir de trois activités, la grande photo et la liste. En dessous,
+//  des lignes seulement : une grande carte pour une seule nouvelle
+//  « c'est très gros ».
 //
 //  ── AVANT LES FORUMS, DEPUIS LE 24 DÉCEMBRE ─────────────────────────
 //
@@ -25,17 +37,15 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
-  etiquette,
+  groupeAccueillant,
   heureDite,
   initiales,
   type Jour,
   type LigneDeVie,
-  parMoment,
+  paysage,
   phraseDeVie,
   quandDit,
   resteDit,
-  resumeDuJour,
-  teinte,
   type VieDuJour,
   vieDuJour,
 } from "../../navigateur/vie.ts";
@@ -56,7 +66,10 @@ export function ancreDeLIndex(doc: Document): Element | null {
 
 /** Au-delà, un bouton montre le reste : un jour chargé ne doit pas
  *  repousser les forums de trois écrans. */
-const AU_PLUS = 8;
+const AU_PLUS = 4;
+
+/** À partir de combien d'activités la dernière se montre en grand. */
+const EN_GRAND = 3;
 
 function el<K extends keyof HTMLElementTagNameMap>(
   doc: Document,
@@ -74,6 +87,9 @@ export type Dependances = {
   readonly doc: Document;
   readonly lire: () => Promise<unknown>;
   readonly spriteDe: (especeId: number, chromatique: boolean) => string | null;
+  /** La photo d'un lieu, et le Pokémon d'un groupe ; `null` sans dépôt. */
+  readonly photoDe: (lieu: string) => string | null;
+  readonly groupeDe: (groupe: string) => string | null;
   readonly maintenant?: () => Date;
 };
 
@@ -97,8 +113,8 @@ function visage(doc: Document, l: LigneDeVie, classe: string): HTMLElement {
   return rond;
 }
 
-function sprite(doc: Document, src: string): HTMLImageElement {
-  const img = el(doc, "img", "wm-vie__sprite");
+function image(doc: Document, classe: string, src: string): HTMLImageElement {
+  const img = el(doc, "img", classe);
   img.alt = "";
   img.loading = "lazy";
   img.addEventListener("error", () => img.remove());
@@ -121,62 +137,101 @@ function lien(doc: Document, l: LigneDeVie, classe: string): HTMLAnchorElement |
   return a;
 }
 
+/** La photo du lieu, la bulle posée dessus, et qui, en petit. Décorative :
+ *  la phrase à côté dit tout. */
+function scene(d: Dependances, l: LigneDeVie): HTMLElement {
+  const { doc } = d;
+  const boite = el(doc, "span", "wm-vie__scene");
+  boite.setAttribute("aria-hidden", "true");
+  const photo = d.photoDe(paysage(l));
+  if (photo !== null) boite.append(image(doc, "wm-vie__photo", photo));
+  const groupe = groupeAccueillant(l);
+  const [classe, src] = l.especeId !== null
+    ? ["wm-vie__sprite", d.spriteDe(l.especeId, l.chromatique)]
+    : ["wm-vie__groupe", groupe === null ? null : d.groupeDe(groupe)];
+  if (src === null) {
+    boite.append(visage(doc, l, "wm-vie__bulle"));
+    return boite;
+  }
+  const bulle = el(doc, "span", "wm-vie__bulle");
+  bulle.append(image(doc, classe, src));
+  boite.append(bulle, visage(doc, l, "wm-vie__visage"));
+  return boite;
+}
+
+/** Le lieu fait partie de la phrase quand le lien, lui, dit le geste. */
+const phraseEntiere = (l: LigneDeVie): string => {
+  const { dit } = phraseDeVie(l);
+  return / :$/.test(dit) && l.lieu !== null ? `${dit} ${l.lieu}.` : dit;
+};
+
+function geste(doc: Document, l: LigneDeVie): HTMLAnchorElement | null {
+  const a = lien(doc, l, "wm-vie__lien");
+  if (a !== null) a.textContent = phraseDeVie(l).geste;
+  return a;
+}
+
 function enLigne(d: Dependances, l: LigneDeVie): HTMLElement {
   const { doc } = d;
   const li = el(doc, "li", "wm-vie__ligne");
-  li.dataset.wmTeinte = teinte(l.quoi);
-  const src = l.especeId === null ? null : d.spriteDe(l.especeId, l.chromatique);
-  let vignette: HTMLElement;
-  if (src === null) {
-    vignette = visage(doc, l, "wm-vie__vignette");
-  } else {
-    vignette = el(doc, "span", "wm-vie__vignette");
-    vignette.setAttribute("aria-hidden", "true");
-    vignette.append(sprite(doc, src));
-    //  QUI, EN PETIT, SUR LE POKÉMON : « si on a un avatar, ça affiche
-    //  bien notre avatar ? » — 24 décembre.
-    if (l.avatar !== null) vignette.append(visage(doc, l, "wm-vie__qui-petit"));
-  }
   const phrase = el(doc, "span", "wm-vie__phrase");
   phrase.append(el(doc, "b", "wm-vie__qui", l.pseudo), ` ${phraseDeVie(l).dit} `);
   const a = lien(doc, l, "wm-vie__lien");
   if (a !== null) phrase.append(a);
-  li.append(
-    instant(doc, l, "wm-vie__heure", heureDite(l.quand)),
-    vignette,
-    phrase,
-    el(doc, "span", "wm-vie__sorte", etiquette(l.quoi)),
+  li.append(scene(d, l), phrase, instant(doc, l, "wm-vie__heure", heureDite(l.quand)));
+  return li;
+}
+
+/** Une activité d'un jour calme : une ligne, un peu plus haute, avec sa
+ *  date et son geste au bout. */
+function auCalme(d: Dependances, l: LigneDeVie, maintenant: Date): HTMLElement {
+  const { doc } = d;
+  const li = el(doc, "li", "wm-vie__ligne wm-vie__ligne--calme");
+  const phrase = el(doc, "span", "wm-vie__phrase");
+  phrase.append(
+    el(doc, "b", "wm-vie__qui", l.pseudo),
+    ` ${phraseEntiere(l)}`,
+    instant(doc, l, "wm-vie__quand", quandDit(l.quand, maintenant)),
   );
+  li.append(scene(d, l), phrase);
+  const a = geste(doc, l);
+  if (a !== null) li.append(a);
   return li;
 }
 
 function laUne(d: Dependances, l: LigneDeVie, maintenant: Date): HTMLElement {
   const { doc } = d;
   const carte = el(doc, "article", "wm-vie__une");
-  carte.dataset.wmTeinte = teinte(l.quoi);
-  const image = el(doc, "div", "wm-vie__une-image");
-  const src = l.especeId === null ? null : d.spriteDe(l.especeId, l.chromatique);
-  image.append(src === null ? visage(doc, l, "wm-vie__visage") : sprite(doc, src));
-  const p = phraseDeVie(l);
-  const phrase = el(doc, "p", "wm-vie__une-phrase");
-  if (src !== null && l.avatar !== null) phrase.append(visage(doc, l, "wm-vie__qui-petit"));
-  phrase.append(
-    el(doc, "b", "wm-vie__qui", l.pseudo),
-    //  Le lieu fait partie de la phrase ici : le bouton, lui, dit le geste.
-    ` ${/ :$/.test(p.dit) && l.lieu !== null ? `${p.dit} ${l.lieu}.` : p.dit}`,
-  );
-  carte.append(
-    el(doc, "p", "wm-vie__une-sorte", etiquette(l.quoi)),
-    image,
-    phrase,
-    instant(doc, l, "wm-vie__une-quand", quandDit(l.quand, maintenant)),
-  );
-  const a = lien(doc, l, "wm-vie__geste");
-  if (a !== null) {
-    a.textContent = p.geste;
-    carte.append(a);
-  }
+  const phrase = el(doc, "p", "wm-vie__une-phrase", `${l.pseudo} ${phraseEntiere(l)}`);
+  const bas = el(doc, "p", "wm-vie__quand");
+  bas.append(instant(doc, l, "wm-vie__date", quandDit(l.quand, maintenant)));
+  const a = geste(doc, l);
+  if (a !== null) bas.append(a);
+  carte.append(scene(d, l), phrase, bas);
   return carte;
+}
+
+function liste(doc: Document, lignes: readonly HTMLElement[]): HTMLElement {
+  const ul = el(doc, "ul", "wm-vie__lignes");
+  ul.append(...lignes);
+  return ul;
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+function chevron(doc: Document): SVGSVGElement {
+  const s = doc.createElementNS(SVG, "svg");
+  s.setAttribute("viewBox", "0 0 16 16");
+  s.setAttribute("aria-hidden", "true");
+  const p = doc.createElementNS(SVG, "path");
+  p.setAttribute("d", "M3 10l5-5 5 5");
+  p.setAttribute("fill", "none");
+  p.setAttribute("stroke", "currentColor");
+  p.setAttribute("stroke-width", "1.7");
+  p.setAttribute("stroke-linecap", "round");
+  p.setAttribute("stroke-linejoin", "round");
+  s.append(p);
+  return s;
 }
 
 function dessiner(d: Dependances, vie: VieDuJour, maintenant: Date): HTMLElement {
@@ -196,6 +251,7 @@ function dessiner(d: Dependances, vie: VieDuJour, maintenant: Date): HTMLElement
   const plier = el(doc, "button", "wm-vie__plier");
   plier.type = "button";
   plier.setAttribute("aria-controls", "wm-vie-corps");
+  plier.append(chevron(doc));
   const corps = el(doc, "div", "wm-vie__corps");
   corps.id = "wm-vie-corps";
   tete.append(mots, onglets, plier);
@@ -218,7 +274,7 @@ function dessiner(d: Dependances, vie: VieDuJour, maintenant: Date): HTMLElement
     if (lignes.length === 0) {
       //  RIEN CE JOUR-LÀ : la dernière activité, avec sa vraie date.
       corps.replaceChildren(
-        ...(jour === null ? [laUne(d, vie.derniere, maintenant)] : [
+        ...(jour === null ? [liste(doc, [auCalme(d, vie.derniere, maintenant)])] : [
           el(
             doc,
             "p",
@@ -231,18 +287,14 @@ function dessiner(d: Dependances, vie: VieDuJour, maintenant: Date): HTMLElement
       );
       return;
     }
+    if (lignes.length < EN_GRAND) {
+      corps.replaceChildren(liste(doc, lignes.map((l) => auCalme(d, l, maintenant))));
+      return;
+    }
     const suite = lignes.slice(1);
     const colonne = el(doc, "div", "wm-vie__fil");
     const poserLeFil = (combien: number): void => {
-      colonne.replaceChildren(
-        ...parMoment(suite.slice(0, combien), jour!).map((m) => {
-          const bloc = el(doc, "div", "wm-vie__moment");
-          const liste = el(doc, "ul", "wm-vie__lignes");
-          liste.append(...m.lignes.map((l) => enLigne(d, l)));
-          bloc.append(el(doc, "h3", "wm-vie__moment-nom", m.nom), liste);
-          return bloc;
-        }),
-      );
+      colonne.replaceChildren(liste(doc, suite.slice(0, combien).map((l) => enLigne(d, l))));
       const reste = suite.length - combien;
       if (reste > 0) {
         const b = el(doc, "button", "wm-vie__suite");
@@ -253,32 +305,28 @@ function dessiner(d: Dependances, vie: VieDuJour, maintenant: Date): HTMLElement
       }
     };
     poserLeFil(AU_PLUS);
-    corps.replaceChildren(
-      laUne(d, lignes[0], maintenant),
-      ...(suite.length > 0 ? [colonne] : []),
-    );
+    corps.replaceChildren(laUne(d, lignes[0], maintenant), colonne);
   };
 
   const peindre = (): void => {
     encart.classList.toggle("wm-vie--replie", !ouvert);
     corps.hidden = !ouvert;
     onglets.hidden = !ouvert || vie.ouvre === null;
-    plier.textContent = ouvert ? "Replier" : "Déplier";
+    plier.title = ouvert ? "Replier" : "Déplier";
+    plier.setAttribute("aria-label", `${plier.title} la vie de Rhode`);
     plier.setAttribute("aria-expanded", String(ouvert));
     for (const [j, b] of boutons) b.setAttribute("aria-pressed", String(j === jour));
     if (ouvert) {
-      dit.textContent = jour === null
-        ? "C'est calme depuis hier. Voici la dernière activité."
-        : resumeDuJour(vie[jour], jour);
+      dit.hidden = jour !== null;
+      dit.textContent = "C'est calme depuis hier. Voici la dernière activité.";
       peindreLeCorps();
       return;
     }
     const l = vie.derniere;
-    const p = phraseDeVie(l);
+    dit.hidden = false;
     dit.replaceChildren(
       el(doc, "b", "wm-vie__qui", l.pseudo),
-      ` ${/ :$/.test(p.dit) && l.lieu !== null ? `${p.dit} ${l.lieu}.` : p.dit} ` +
-        `${quandDit(l.quand, maintenant)}. ${resteDit(vie)}`.trimEnd(),
+      ` ${phraseEntiere(l)} ${quandDit(l.quand, maintenant)}. ${resteDit(vie)}`.trimEnd(),
     );
   };
   plier.addEventListener("click", () => {

@@ -1,15 +1,15 @@
 import { assert, assertEquals } from "@std/assert";
 import {
+  groupeAccueillant,
   heureDite,
   initiales,
   type LigneDeVie,
   lignesDeVie,
-  parMoment,
+  paysage,
   phraseDeVie,
   quandDit,
   type Quoi,
   resteDit,
-  resumeDuJour,
   vieDuJour,
 } from "./vie.ts";
 
@@ -122,10 +122,6 @@ Deno.test("les deux jours se séparent à minuit, et le reste n'y est pas", () =
     MAINTENANT,
   )!;
   assertEquals([v.aujourdhui.length, v.hier.length, v.ouvre], [2, 1, "aujourdhui"]);
-  assertEquals(
-    resumeDuJour(v.aujourdhui, "aujourdhui"),
-    "2 activités aujourd'hui, un personnage passé par là.",
-  );
   assertEquals(resteDit(v), "Et une autre activité aujourd'hui.");
 });
 
@@ -139,16 +135,20 @@ Deno.test("UN JOUR CALME N'EST PAS UN MENSONGE : on ouvre hier, ou la dernière 
   assertEquals(vieDuJour(reponse(), MAINTENANT), null);
 });
 
-Deno.test("les moments suivent l'ordre des lignes", () => {
-  const lignes = lignesDeVie(reponse(
-    brute("achat", le(24, 15, 50)),
-    brute("achat", le(24, 12, 0)),
-    brute("achat", le(24, 9, 15)),
-    brute("achat", le(24, 1, 0)),
-  ));
-  assertEquals(
-    parMoment(lignes, "aujourdhui").map((m) => [m.nom, m.lignes.length]),
-    [["Cet après-midi", 2], ["Ce matin", 1], ["Cette nuit", 1]],
-  );
-  assertEquals(heureDite(lignes[2].quand), "9 h 15");
+Deno.test("LA PHOTO EST CELLE DU LIEU, sinon celle de l'activité", () => {
+  assertEquals(paysage(ligne("capture", { lieu: "Fleuve Paisible" })), "fleuve-paisible");
+  assertEquals(paysage(ligne("rp_libre", { lieu: "Île Ténèbra, la jetée" })), "ile-tenebra");
+  assertEquals(paysage(ligne("rp_libre", { lieu: "Océan Mystérieux" })), "ocean-mysterieux");
+  assertEquals(paysage(ligne("rp_libre", { lieu: "Chez ma tante" })), "fleuve-paisible");
+  assertEquals(paysage(ligne("eclosion")), "lande-broussailleuse");
+});
+
+Deno.test("le groupe accueille, et lui seul", () => {
+  assertEquals(groupeAccueillant(ligne("bienvenue", { detail: "doux" })), "doux");
+  assertEquals(groupeAccueillant(ligne("bienvenue", { detail: "toString" })), null);
+  assertEquals(groupeAccueillant(ligne("badge", { detail: "doux" })), null);
+});
+
+Deno.test("l'heure se dit à la française", () => {
+  assertEquals(heureDite(new Date(2026, 11, 24, 9, 5)), "9 h 05");
 });

@@ -24,7 +24,7 @@
 
 import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
 
@@ -2019,8 +2019,9 @@ async function monterLAccueil(
         body: readFileSync(R + "js/wild-mystery.js", "utf8"),
       });
     }
-    const fichier = /\/((?:img\/accueil|assets\/sprites-figes\/[a-z-]+)\/[a-z0-9-]+\.png)$/
-      .exec(url);
+    const fichier =
+      /\/((?:img\/accueil|assets\/sprites-figes\/[a-z-]+|assets\/zones|assets\/groupes)\/[a-z0-9-]+\.(?:png|jpg))$/
+        .exec(url);
     if (fichier !== null) {
       return route.fulfill({ contentType: "image/png", body: readFileSync(R + fichier[1]) });
     }
@@ -2086,34 +2087,66 @@ async function monterLAccueil(
     await une.locator(".wm-vie__avatar").getAttribute("src") === AVATAR &&
       !/OA/.test(await une.innerText()),
   );
-  const vignettes = q.locator(".wm-vie__vignette");
   dire(
-    "SUR UN POKÉMON, L'AVATAR SE POSE EN PETIT",
-    (await vignettes.first().locator(".wm-vie__sprite").count()) === 1 &&
-      (await vignettes.first().locator(".wm-vie__avatar").count()) === 1,
+    "SUR UNE PHOTO DE RHODE, AVEC LE POKÉMON DE SON GROUPE DANS LA BULLE",
+    await une.evaluate((e) => {
+      const photo = e.querySelector(".wm-vie__photo");
+      const rond = e.querySelector(".wm-vie__bulle > .wm-vie__groupe");
+      return photo.naturalWidth > 0 && /steppes-arides/.test(photo.src) &&
+        rond.naturalWidth > 0 && /groupes\/doux/.test(rond.src);
+    }),
   );
-  dire("SANS AVATAR, LES INITIALES", (await vignettes.nth(1).innerText()) === "XD");
+  const lignes = q.locator(".wm-vie__fil .wm-vie__ligne");
+  dire(
+    "SUR UN POKÉMON : LUI DANS LA BULLE, L'AVATAR EN PETIT",
+    (await lignes.first().locator(".wm-vie__bulle > .wm-vie__sprite").count()) === 1 &&
+      (await lignes.first().locator(".wm-vie__visage > .wm-vie__avatar").count()) === 1,
+  );
+  dire(
+    "LE POKÉMON TIENT DANS SA BULLE",
+    await lignes.first().evaluate((e) => {
+      const b = e.querySelector(".wm-vie__bulle").getBoundingClientRect();
+      const s = e.querySelector(".wm-vie__sprite").getBoundingClientRect();
+      return s.width > 20 && Math.hypot(s.width, s.height) <= b.width + 6;
+    }),
+  );
+  dire(
+    "UN LIEU A SA PHOTO ; SANS POKÉMON NI AVATAR, LES INITIALES",
+    /fleuve-paisible/.test(
+      await lignes.nth(1).locator(".wm-vie__photo").getAttribute("src"),
+    ) && (await lignes.nth(1).locator(".wm-vie__bulle").innerText()) === "XD",
+  );
   dire(
     "UN PSEUDO EST DU TEXTE, JAMAIS DU HTML",
     (await q.locator(".wm-vie__fil").innerText()).includes("<b>Erin</b>"),
   );
+  //  LES PHOTOS NOMMÉES PAR LE CODE EXISTENT, une par une.
+  const noms = readFileSync(R + "src/navigateur/vie.ts", "utf8")
+    .match(/const SORTES[\s\S]*?const PHOTOS[\s\S]*?\];/)[0]
+    .match(/"[a-z-]+"/g).map((n) => n.slice(1, -1));
+  const absentes = noms.filter((n) => !existsSync(`${R}assets/zones/${n}.jpg`));
   dire(
-    "LES HEURES SONT RANGÉES PAR MOMENT",
-    (await q.locator(".wm-vie__moment-nom").allInnerTexts()).join() ===
-      "Cet après-midi,Ce matin",
+    "CHAQUE PHOTO NOMMÉE EST DANS LE DÉPÔT",
+    noms.length > 30 && absentes.length === 0,
+    absentes.join(),
   );
-  dire("HUIT LIGNES, PAS PLUS", (await q.locator(".wm-vie__ligne").count()) === 8);
+  const encart = await q.locator(".wm-vie").boundingBox();
+  dire("L'ENCART TIENT EN 370 PIXELS", encart.height <= 370, String(encart.height));
+  dire("QUATRE LIGNES, PAS PLUS", (await lignes.count()) === 4);
+  if (Deno.args.includes("--photo")) {
+    await q.locator(".wm-vie").screenshot({ path: "/tmp/vie1.png" });
+  }
   await q.click(".wm-vie__suite");
-  dire("ET UN BOUTON POUR LE RESTE", (await q.locator(".wm-vie__ligne").count()) === 12);
+  dire("ET UN BOUTON POUR LE RESTE", (await lignes.count()) === 12);
   if (Deno.args.includes("--photo")) {
     await q.screenshot({ path: "apercu-vie.png", fullPage: true });
   }
   await q.click(".wm-vie__onglet >> nth=1");
   dire(
     "L'ONGLET « HIER » MONTRE HIER",
-    /Amonita/.test(await une.innerText()) &&
-      /Une activité hier/.test(await q.locator(".wm-vie__dit").innerText()),
-    await q.locator(".wm-vie__dit").innerText(),
+    /Amonita/.test(await q.locator(".wm-vie__corps").innerText()) &&
+      (await une.count()) === 0,
+    await q.locator(".wm-vie__corps").innerText(),
   );
   await q.click(".wm-vie__plier");
   dire(
@@ -2136,22 +2169,26 @@ async function monterLAccueil(
   });
   const seule = await calme.q.evaluate(() => {
     const c = (x) => document.querySelector(x).getBoundingClientRect();
-    const [carte, image, phrase, geste] = [
-      ".wm-vie__une",
-      ".wm-vie__une-image",
-      ".wm-vie__une-phrase",
-      ".wm-vie__geste",
+    const [photo, phrase, geste, tout] = [
+      ".wm-vie__scene",
+      ".wm-vie__phrase",
+      ".wm-vie__ligne > .wm-vie__lien",
+      ".wm-vie",
     ].map(c);
     return {
-      haute: carte.height,
-      enLigne: image.right <= phrase.left && phrase.right <= geste.left,
+      haute: tout.height,
+      enLigne: photo.right <= phrase.left && phrase.right <= geste.left,
+      grande: document.querySelector(".wm-vie__une") !== null,
     };
   });
   dire(
-    "SEULE, L'ACTIVITÉ SE COUCHE : l'image, la phrase, le bouton sur une ligne",
-    seule.enLigne && seule.haute < 200,
+    "SEULE, L'ACTIVITÉ TIENT SUR UNE LIGNE, ET L'ENCART EN 170 PIXELS",
+    seule.enLigne && !seule.grande && seule.haute <= 170,
     JSON.stringify(seule),
   );
+  if (Deno.args.includes("--photo")) {
+    await calme.q.locator(".wm-vie").screenshot({ path: "/tmp/vie2.png" });
+  }
   await calme.ctx.close();
   // ── mon coin ──
   dire(

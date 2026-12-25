@@ -1353,8 +1353,8 @@ ${ecrireLeGeste(g2)}`;
   }
   function rubriquesCommunes(l) {
     const sortie = [];
-    const pose = (etiquette2, valeur) => sortie.push({
-      etiquette: etiquette2,
+    const pose = (etiquette, valeur) => sortie.push({
+      etiquette,
       valeur
     });
     if (l.captures.length > 0) {
@@ -1999,8 +1999,8 @@ ${ecrireLeGeste(g2)}`;
     }
     const section = bloc(doc, "Ce que ce sujet t'a rapport\xE9");
     const liste3 = element(doc, "dl", "wm-recap__rubriques");
-    for (const { etiquette: etiquette2, valeur } of b.rubriques) {
-      liste3.appendChild(element(doc, "dt", "wm-recap__etiquette", etiquette2));
+    for (const { etiquette, valeur } of b.rubriques) {
+      liste3.appendChild(element(doc, "dt", "wm-recap__etiquette", etiquette));
       liste3.appendChild(element(doc, "dd", "wm-recap__valeur", valeur));
     }
     section.appendChild(liste3);
@@ -4943,9 +4943,9 @@ ${demande}`;
       return false;
     }
     bouton3.setAttribute("href", suite.adresse);
-    const etiquette2 = bouton3.querySelector(".wm-suivante__etiquette");
+    const etiquette = bouton3.querySelector(".wm-suivante__etiquette");
     bouton3.textContent = "";
-    if (etiquette2 !== null) bouton3.appendChild(etiquette2);
+    if (etiquette !== null) bouton3.appendChild(etiquette);
     bouton3.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
     return true;
   }
@@ -5455,16 +5455,16 @@ ${demande}`;
       bouton3.textContent = "Afficher ce passage";
       bouton3.setAttribute("aria-expanded", "false");
       bouton3.setAttribute("aria-controls", numero);
-      const etiquette2 = doc.createElement("span");
-      etiquette2.className = "wm-tw__mot";
-      etiquette2.textContent = mot5;
+      const etiquette = doc.createElement("span");
+      etiquette.className = "wm-tw__mot";
+      etiquette.textContent = mot5;
       const passage = doc.createElement("div");
       passage.className = "wm-tw__passage";
       passage.id = numero;
       passage.setAttribute("aria-hidden", "true");
       while (balise2.firstChild !== null) passage.appendChild(balise2.firstChild);
       tete.appendChild(bouton3);
-      tete.appendChild(etiquette2);
+      tete.appendChild(etiquette);
       bloc2.appendChild(tete);
       bloc2.appendChild(passage);
       bouton3.addEventListener("click", () => {
@@ -7296,8 +7296,8 @@ ${demande}`;
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
     const ligneDuTitre = el9(doc, "div", "wmp-form__sujet");
-    const etiquette2 = el9(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
-    etiquette2.htmlFor = "wmp-titre-du-sujet";
+    const etiquette = el9(doc, "label", "wmp-form__sujet-mot", "Titre du sujet");
+    etiquette.htmlFor = "wmp-titre-du-sujet";
     const champDuTitre = el9(doc, "input", "inputbox");
     champDuTitre.id = "wmp-titre-du-sujet";
     champDuTitre.type = "text";
@@ -7307,7 +7307,7 @@ ${demande}`;
       titreSuitLeNom = false;
       if (sujetNatif !== null) sujetNatif.value = champDuTitre.value;
     });
-    ligneDuTitre.append(etiquette2, champDuTitre);
+    ligneDuTitre.append(etiquette, champDuTitre);
     const suivreLeTitre = (titre2) => {
       if (!titreSuitLeNom) return;
       champDuTitre.value = titre2;

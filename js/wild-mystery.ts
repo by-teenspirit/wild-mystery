@@ -789,6 +789,8 @@ async function poserLaVie(): Promise<void> {
         : `${DEPOT}assets/sprites-figes/${
           chromatique ? "forum-chromatique" : "forum"
         }/${id}.png`,
+    photoDe: (lieu) => DEPOT === null ? null : `${DEPOT}assets/zones/${lieu}.jpg`,
+    groupeDe: (groupe) => DEPOT === null ? null : `${DEPOT}assets/groupes/${groupe}.png`,
   });
 }
 

@@ -14,35 +14,57 @@
 //  une migration d'avance sur le script du CDN — est sauté.
 // ════════════════════════════════════════════════════════════════════
 
-export type Teinte =
-  | "bienvenue"
-  | "capture"
-  | "oeuf"
-  | "fossile"
-  | "boutique"
-  | "marche"
-  | "rp";
-
-/** Ce que chaque activité dit d'elle : son mot, et sa famille de
- *  couleurs. Le mot est toujours écrit : la couleur n'apprend rien
- *  seule. */
+/** Chaque activité, et la photo de Rhode qu'elle prend quand elle ne se
+ *  passe dans aucune zone (`assets/zones`). Une capture ou un RP, eux,
+ *  montrent leur lieu. */
 const SORTES = {
-  bienvenue: ["Bienvenue", "bienvenue"],
-  capture: ["Capture", "capture"],
-  eclosion: ["Éclosion", "oeuf"],
-  fossile: ["Fossile", "fossile"],
-  achat: ["Boutique", "boutique"],
-  marche_echange: ["Marché", "marche"],
-  marche_vente: ["Marché", "marche"],
-  marche_don: ["Marché", "marche"],
-  marche_conclu: ["Marché", "marche"],
-  miracle: ["Échange miracle", "marche"],
-  refuge: ["Refuge", "capture"],
-  rp_libre: ["RP libre", "rp"],
-  rp_demande: ["Demande de RP", "rp"],
-  badge: ["Badge", "boutique"],
-  evolution: ["Évolution", "capture"],
-} as const satisfies Record<string, readonly [string, Teinte]>;
+  bienvenue: "steppes-arides",
+  capture: "foret-marecageuse",
+  eclosion: "lande-broussailleuse",
+  fossile: "canyon-lekro",
+  achat: "oasis-perdue",
+  marche_echange: "plage-grain-de-sel",
+  marche_vente: "plage-grain-de-sel",
+  marche_don: "plage-grain-de-sel",
+  marche_conclu: "plage-grain-de-sel",
+  miracle: "ocean-mysterieux",
+  refuge: "foret-marecageuse",
+  rp_libre: "fleuve-paisible",
+  rp_demande: "montagnes-embrumees",
+  badge: "relique-sacree",
+  evolution: "lac-souterrain",
+} as const satisfies Record<string, string>;
+
+/** Les photos que le dépôt a : un lieu inconnu n'en invente pas une. */
+const PHOTOS: readonly string[] = [
+  "canyon-lekro",
+  "fleuve-paisible",
+  "foret-marecageuse",
+  "ile-tenebra",
+  "lac-souterrain",
+  "lande-broussailleuse",
+  "libra-echoue",
+  "manoir-barjok",
+  "mont-bataille",
+  "montagnes-embrumees",
+  "monts-enneiges",
+  "oasis-perdue",
+  "ocean-mysterieux",
+  "phenacit",
+  "plage-grain-de-sel",
+  "planque-snatch",
+  "port-amaree",
+  "pyrite",
+  "relique-sacree",
+  "samaragd",
+  "station-service",
+  "steppes-arides",
+  "suerebe",
+  "tour-titanite",
+  "usine-desaffectee",
+  "volcan-nuageux",
+  "volcan-sombre",
+];
 
 export type Quoi = keyof typeof SORTES;
 
@@ -229,8 +251,20 @@ export function phraseDeVie(l: LigneDeVie): Phrase {
   }
 }
 
-export const etiquette = (q: Quoi): string => SORTES[q][0];
-export const teinte = (q: Quoi): Teinte => SORTES[q][1];
+/** La photo d'une activité : son lieu s'il est écrit quelque part dans
+ *  « Fleuve Paisible, au bord de l'eau », sinon celle de sa sorte. */
+export function paysage(l: LigneDeVie): string {
+  const lieu = (l.lieu ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  return PHOTOS.find((p) => `-${lieu}-`.includes(`-${p}-`)) ?? SORTES[l.quoi];
+}
+
+/** Le groupe d'une nouvelle arrivée : son Pokémon l'accueille. */
+export function groupeAccueillant(l: LigneDeVie): string | null {
+  return l.quoi === "bienvenue" && l.detail !== null && Object.hasOwn(GROUPES, l.detail)
+    ? l.detail
+    : null;
+}
 
 /** Les initiales, quand il n'y a pas d'avatar : deux au plus. */
 export function initiales(pseudo: string): string {
@@ -245,7 +279,7 @@ export function initiales(pseudo: string): string {
 //
 //  « J'ai du mal à comprendre la lecture horaire » — 24 décembre. Plus
 //  d'écart (« il y a 3 h ») : l'heure exacte, une seule colonne, de la
-//  plus récente à la plus ancienne, sous le moment de la journée.
+//  plus récente à la plus ancienne.
 //
 //  LE JOUR EST CELUI DE LA PERSONNE QUI LIT, pas celui du serveur :
 //  « aujourd'hui » s'arrête à son minuit à elle.
@@ -264,40 +298,6 @@ export function jourDe(quand: Date, maintenant: Date): Jour | "avant" {
 /** « 15 h 50 », « 9 h 05 ». */
 export function heureDite(d: Date): string {
   return `${d.getHours()} h ${String(d.getMinutes()).padStart(2, "0")}`;
-}
-
-function momentDe(d: Date): "nuit" | "matin" | "midi" | "soir" {
-  const h = d.getHours();
-  return h < 5 ? "nuit" : h < 12 ? "matin" : h < 18 ? "midi" : "soir";
-}
-
-const NOMS_DES_MOMENTS = {
-  aujourdhui: {
-    soir: "Ce soir",
-    midi: "Cet après-midi",
-    matin: "Ce matin",
-    nuit: "Cette nuit",
-  },
-  hier: {
-    soir: "Hier soir",
-    midi: "Hier après-midi",
-    matin: "Hier matin",
-    nuit: "Hier, dans la nuit",
-  },
-} as const;
-
-export type Moment = { readonly nom: string; readonly lignes: readonly LigneDeVie[] };
-
-/** Les lignes d'un jour, groupées par moment, sans changer leur ordre. */
-export function parMoment(lignes: readonly LigneDeVie[], jour: Jour): readonly Moment[] {
-  const moments: { nom: string; lignes: LigneDeVie[] }[] = [];
-  for (const l of lignes) {
-    const nom = NOMS_DES_MOMENTS[jour][momentDe(l.quand)];
-    const dernier = moments.at(-1);
-    if (dernier?.nom === nom) dernier.lignes.push(l);
-    else moments.push({ nom, lignes: [l] });
-  }
-  return moments;
 }
 
 /** « Aujourd'hui à 16 h 40 », « Hier à 22 h 10 », « Le 8 décembre à 9 h 05 ». */
@@ -333,18 +333,6 @@ export function vieDuJour(brut: unknown, maintenant: Date): VieDuJour | null {
     derniere: lignes[0],
     ouvre: aujourdhui.length > 0 ? "aujourdhui" : hier.length > 0 ? "hier" : null,
   };
-}
-
-const compte = (n: number, un: string, plusieurs: string): string =>
-  n === 1 ? un : `${n} ${plusieurs}`;
-
-/** « 8 activités aujourd'hui, 5 personnages passés par là. » */
-export function resumeDuJour(lignes: readonly LigneDeVie[], jour: Jour): string {
-  const quand = jour === "hier" ? "hier" : "aujourd'hui";
-  if (lignes.length === 0) return `Rien ${quand}, pour l'instant.`;
-  const gens = new Set(lignes.map((l) => l.pseudo)).size;
-  return `${compte(lignes.length, "Une activité", "activités")} ${quand}, ` +
-    `${compte(gens, "un personnage passé", "personnages passés")} par là.`;
 }
 
 /** Ce qui reste quand l'encart est replié, après la dernière activité. */

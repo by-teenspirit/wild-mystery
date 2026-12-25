@@ -343,34 +343,27 @@
     <div class="wm-vie__tete">
       <div class="wm-vie__mots">
         <h2 class="wm-vie__titre">La vie de Rhode</h2>
-        <p class="wm-vie__dit">8 activités aujourd'hui, 5 personnages passés par là.</p>
+        <p class="wm-vie__dit">C'est calme depuis hier. Voici la dernière activité.</p>
       </div>
       <div class="wm-vie__onglets" role="group" aria-label="Choisir le jour">
         <button type="button" class="wm-vie__onglet" aria-pressed="true">Aujourd'hui · 8</button>
         <button type="button" class="wm-vie__onglet" aria-pressed="false">Hier · 6</button>
       </div>
-      <button type="button" class="wm-vie__plier" aria-expanded="true">Replier</button>
+      <button type="button" class="wm-vie__plier" aria-expanded="true" aria-label="Replier la vie de Rhode"></button>
     </div>
     <div class="wm-vie__corps">
-      <article class="wm-vie__une" data-wm-teinte="bienvenue">
-        <p class="wm-vie__une-sorte">Bienvenue</p>
-        <div class="wm-vie__une-image"><span class="wm-vie__visage" aria-hidden="true">OA</span></div>
-        <p class="wm-vie__une-phrase"><b class="wm-vie__qui">Ozias</b> rejoint la région, chez les Doux.</p>
-        <time class="wm-vie__une-quand">Aujourd'hui à 16 h 40</time>
-        <a class="wm-vie__geste" href="#">Lire sa fiche</a>
+      <article class="wm-vie__une">
+        <span class="wm-vie__scene" aria-hidden="true"><span class="wm-vie__bulle">OA</span><span class="wm-vie__visage">OA</span></span>
+        <p class="wm-vie__une-phrase">Ozias rejoint la région, chez les Doux.</p>
+        <p class="wm-vie__quand"><time class="wm-vie__date">Aujourd'hui à 16 h 40</time><a class="wm-vie__lien" href="#">Lire sa fiche</a></p>
       </article>
       <div class="wm-vie__fil">
-        <div class="wm-vie__moment">
-          <h3 class="wm-vie__moment-nom">Cet après-midi</h3>
-          <ul class="wm-vie__lignes">
-            <li class="wm-vie__ligne" data-wm-teinte="oeuf"><time class="wm-vie__heure">15 h 50</time><span class="wm-vie__vignette" aria-hidden="true">JD</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Jake</b> a vu éclore Tournegrin. <a class="wm-vie__lien" href="#">La pension</a></span><span class="wm-vie__sorte">Éclosion</span></li>
-            <li class="wm-vie__ligne" data-wm-teinte="rp"><time class="wm-vie__heure">15 h 05</time><span class="wm-vie__vignette" aria-hidden="true">XD</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Xaden</b> attend quelqu'un : <a class="wm-vie__lien" href="#">Fleuve Paisible</a></span><span class="wm-vie__sorte">RP libre</span></li>
-            <li class="wm-vie__ligne" data-wm-teinte="capture"><time class="wm-vie__heure">14 h 10</time><span class="wm-vie__vignette" aria-hidden="true">WI</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Winnifred</b> a capturé Absol : <a class="wm-vie__lien" href="#">Monts Enneigés</a></span><span class="wm-vie__sorte">Capture</span></li>
-            <li class="wm-vie__ligne" data-wm-teinte="fossile"><time class="wm-vie__heure">13 h 10</time><span class="wm-vie__vignette" aria-hidden="true">JD</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Jake</b> a ramené Kranidos à la vie. <a class="wm-vie__lien" href="#">Le laboratoire</a></span><span class="wm-vie__sorte">Fossile</span></li>
-            <li class="wm-vie__ligne" data-wm-teinte="marche"><time class="wm-vie__heure">12 h 10</time><span class="wm-vie__vignette" aria-hidden="true">ER</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Erin</b> propose Évoli à l'échange. <a class="wm-vie__lien" href="#">Voir l'annonce</a></span><span class="wm-vie__sorte">Marché</span></li>
-            <li class="wm-vie__ligne" data-wm-teinte="boutique"><time class="wm-vie__heure">12 h 05</time><span class="wm-vie__vignette" aria-hidden="true">ER</span><span class="wm-vie__phrase"><b class="wm-vie__qui">Erin</b> a emporté 3 objets du comptoir. <a class="wm-vie__lien" href="#">La boutique</a></span><span class="wm-vie__sorte">Boutique</span></li>
-          </ul>
-        </div>
+        <ul class="wm-vie__lignes">
+          <li class="wm-vie__ligne"><span class="wm-vie__scene" aria-hidden="true"><span class="wm-vie__bulle">JD</span></span><span class="wm-vie__phrase"><b class="wm-vie__qui">Jake</b> a vu éclore Tournegrin. <a class="wm-vie__lien" href="#">La pension</a></span><time class="wm-vie__heure">15 h 50</time></li>
+          <li class="wm-vie__ligne"><span class="wm-vie__scene" aria-hidden="true"><span class="wm-vie__bulle">XD</span></span><span class="wm-vie__phrase"><b class="wm-vie__qui">Xaden</b> attend quelqu'un : <a class="wm-vie__lien" href="#">Fleuve Paisible</a></span><time class="wm-vie__heure">15 h 05</time></li>
+          <li class="wm-vie__ligne"><span class="wm-vie__scene" aria-hidden="true"><span class="wm-vie__bulle">ER</span></span><span class="wm-vie__phrase"><b class="wm-vie__qui">Erin</b> a emporté 3 objets du comptoir. <a class="wm-vie__lien" href="#">La boutique</a></span><time class="wm-vie__heure">12 h 05</time></li>
+        </ul>
+        <button type="button" class="wm-vie__suite">Voir les 4 autres</button>
       </div>
     </div>
   </section>
