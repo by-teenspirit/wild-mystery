@@ -1,0 +1,152 @@
+/*  ══════════════════════════════════════════════════════════════════
+    53 — LA TABLE DES TYPES
+
+    Dix-huit lignes d'attaque, dix-huit colonnes de défense, dans
+    l'annexe du combat. Le DOM est posé par
+    `src/adaptateurs/navigateur/module-table-des-types.ts`.
+
+    DEUX DÉCISIONS QUI SE VERRAIENT SI ELLES CHANGEAIENT.
+
+    1. LA COULEUR NE PORTE RIEN. Chaque case montre son chiffre — 2, ½,
+       0 — et c'est lui qui dit l'efficacité. Le fond ne fait que la
+       rendre repérable en diagonale. Un joueur daltonien lit donc la
+       table entière, et une impression en noir et blanc aussi. C'est
+       pour ça qu'il n'y a pas de vert ni de rouge ici : ils auraient
+       été la seule information pour l'œil, et aucune pour les autres.
+
+    2. LE FLANC RESTE COLLÉ. À dix-huit colonnes la grille déborde de
+       tout écran — c'est inévitable, pas un défaut — alors elle défile
+       dans son propre cadre. `position: sticky` garde le nom de la
+       ligne en vue pendant qu'on fait défiler : sans lui, on lit un
+       chiffre sans savoir de quel type il parle.
+
+    Tous les `var()` portent leur repli : les jetons vivent dans
+    `panneau-admin/jetons.css`, qui n'est PAS servi au forum.
+    ══════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-types {
+  margin: var(--wm-espace-16, 16px) 0 0;
+  overflow-x: auto;
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  padding: var(--wm-espace-10, 10px);
+  /*  Le cadre défile ; la page, non. */
+  overscroll-behavior-x: contain;
+}
+
+#modernbb .wm-types__grille {
+  /*  La grille a sa largeur propre, plus large que le cadre : c'est ce
+      qui fait défiler le cadre au lieu d'écraser les colonnes. */
+  min-width: 600px;
+}
+
+#modernbb .wm-types__rangee {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#modernbb .wm-types__rangee + .wm-types__rangee {
+  margin-top: 2px;
+}
+
+/*  ── LE COIN ET LES EN-TÊTES DE COLONNE ─────────────────────────── */
+
+#modernbb .wm-types__coin,
+#modernbb .wm-types__flanc {
+  flex: none;
+  width: 78px;
+  /*  Collé à gauche : le nom de la ligne survit au défilement. */
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+#modernbb .wm-types__coin {
+  font-size: 9px;
+  line-height: 1.2;
+  text-align: right;
+  color: var(--wm-texte-pale, #69564c);
+  background: var(--wm-fond-surface, #fffbf7);
+  padding-right: 4px;
+}
+
+#modernbb .wm-types__tete {
+  flex: none;
+  width: 28px;
+  font-size: 9px;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  color: var(--wm-texte-pale, #69564c);
+  padding-bottom: 3px;
+  /*  Le nom entier est dans `title` et `aria-label` ; les trois lettres
+      ne sont qu'un repère pour l'œil. */
+  cursor: help;
+}
+
+/*  ── LE FLANC : le type qui attaque ─────────────────────────────── */
+
+#modernbb .wm-types__flanc {
+  font-size: 10px;
+  line-height: 1.3;
+  text-align: right;
+  padding: 3px 6px;
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/*  ── LES CASES ──────────────────────────────────────────────────── */
+
+#modernbb .wm-types__case {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 20px;
+  font-size: var(--wm-taille-petit, 11.5px);
+  border-radius: 3px;
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-pale, #69564c);
+  cursor: help;
+}
+
+/*  Le chiffre fait le travail ; le fond ne fait que le repérer. */
+#modernbb .wm-types__case--fort {
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-types__case--faible {
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: inset 0 0 0 1px var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-types__case--nul {
+  background: var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/*  ── AU TÉLÉPHONE ───────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  #modernbb .wm-types {
+    padding: var(--wm-espace-8, 8px);
+  }
+
+  /*  Le flanc rétrécit, parce qu'à 320 px il mangeait un quart de la
+      largeur utile ; les noms longs se coupent plutôt que de pousser
+      la grille. */
+  #modernbb .wm-types__coin,
+  #modernbb .wm-types__flanc {
+    width: 62px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

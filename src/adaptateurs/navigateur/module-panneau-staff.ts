@@ -32,6 +32,11 @@
 //  qu'on touche au code.
 // ════════════════════════════════════════════════════════════════════
 
+import {
+  depuisEnClair,
+  type EtatDeLaReleve,
+  jugerLaReleve,
+} from "../../domaine/etat-de-la-releve.ts";
 import { type ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { laissezUtilisable } from "./laissez-utilisable.ts";
@@ -45,6 +50,7 @@ import {
   etatDuSujetClos,
   type JoueurVu,
   lireLesSujetsARanger,
+  lirEtatDeLaReleve,
   type MedailleACocher,
   nomDuSujetClos,
   numeroDeMembre,
@@ -378,6 +384,118 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     void chercher(numero);
   });
 
+  //  ── OÙ EN EST LA RELÈVE (0157) ──────────────────────────────────
+  //
+  //  « si le MJ est bien passé » — 24 décembre. Les 23 et 24, trois
+  //  pannes se sont suivies et se sont toutes rapportées de la même
+  //  façon : « il est pas passé ». Chaque fois la réponse était dans
+  //  `releve_journal`, et chaque fois il a fallu plusieurs requêtes SQL
+  //  pour l'en sortir, pendant que l'œuf restait muet quatre jours.
+  //
+  //  CE BLOC EST EN PREMIER, et il se charge seul comme les sujets
+  //  clos : c'est la question qu'on vient poser en ouvrant le panneau.
+  const releve = elem("section", "wm-staff__rayon wm-staff__releve");
+
+  function dessinerLaReleve(etat: EtatDeLaReleve): void {
+    const titre = elem("h4", "wm-staff__rayon-titre", "La relève");
+    titre.append(
+      //  SA PROPRE CLASSE : `wm-staff__compte` est le numéro du membre
+      //  cherché, et le lire ici donnait « jamais » à sa place.
+      elem(
+        "span",
+        "wm-staff__depuis",
+        ` ${depuisEnClair(etat.depuisEnSecondes)}`,
+      ),
+    );
+    releve.replaceChildren(titre);
+
+    if (etat.taches.length === 0) {
+      releve.append(
+        elem("p", "wm-staff__mot", "Aucun passage depuis deux jours."),
+      );
+      return;
+    }
+
+    /*  LE MOT QUI DÉSIGNE, avant le tableau. Une liste de vingt-trois
+        lignes ne dit rien à qui l'ouvre dans l'urgence ; une phrase qui
+        nomme la tâche, si. */
+    if (etat.enErreur.length > 0) {
+      releve.append(elem(
+        "p",
+        "wm-staff__mot wm-staff__mot--refus",
+        `${etat.enErreur.join(", ")} : lis l'erreur plus bas.`,
+      ));
+    } else if (etat.sArreteDevant !== null) {
+      releve.append(elem(
+        "p",
+        "wm-staff__mot wm-staff__mot--refus",
+        `Le passage s'arrête devant « ${etat.sArreteDevant} » : ` +
+          "tout ce qui vient après n'a pas tourné.",
+      ));
+    }
+
+    const liste = elem("ul", "wm-staff__taches");
+    for (const t of etat.taches) {
+      const li = elem("li", `wm-staff__tache wm-staff__tache--${t.verdict}`);
+      li.append(
+        elem("span", "wm-staff__tache-nom", t.tache),
+        elem(
+          "span",
+          "wm-staff__tache-quand",
+          t.retardEnSecondes > 0
+            ? `${depuisEnClair(t.retardEnSecondes)} que les autres`
+            : "au dernier passage",
+        ),
+      );
+      if (t.traites > 0) {
+        li.append(elem("span", "wm-staff__tache-compte", `${t.traites}`));
+      }
+      for (const e of t.erreurs) {
+        li.append(elem("p", "wm-staff__tache-erreur", e));
+      }
+      liste.append(li);
+    }
+    releve.append(liste);
+  }
+
+  async function chargerLaReleve(): Promise<void> {
+    const titre = elem("h4", "wm-staff__rayon-titre", "La relève");
+    const laissez = await laissezUtilisable({}, acces);
+    if (laissez === null) {
+      releve.replaceChildren(
+        titre,
+        elem("p", "wm-staff__mot", "Ouvre ton carnet pour voir la relève."),
+      );
+      return;
+    }
+    try {
+      const lu = lirEtatDeLaReleve(
+        await appel(acces, laissez.jeton, "releve_etat", {}),
+      );
+      if (lu === null) {
+        releve.replaceChildren(
+          titre,
+          elem(
+            "p",
+            "wm-staff__mot wm-staff__mot--refus",
+            "La base a répondu quelque chose d'illisible.",
+          ),
+        );
+        return;
+      }
+      dessinerLaReleve(jugerLaReleve(lu, new Date()));
+    } catch (e) {
+      releve.replaceChildren(
+        titre,
+        elem(
+          "p",
+          "wm-staff__mot wm-staff__mot--refus",
+          e instanceof Error ? e.message : String(e),
+        ),
+      );
+    }
+  }
+
   //  ── LES SUJETS CLÔTURÉS À RANGER (0143) ─────────────────────────
   //
   //  « Ajouter un tag pour qu'on le déplace nous-mêmes, et afficher ça
@@ -478,7 +596,8 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger"),
     elem("p", "wm-staff__mot", "on regarde…"),
   );
-  corps.append(clos, barre, motDErreur, panneau);
+  corps.append(releve, clos, barre, motDErreur, panneau);
   hote.replaceChildren(corps);
+  void chargerLaReleve();
   void chargerLesClos();
 }

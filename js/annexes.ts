@@ -42,6 +42,7 @@ import {
   poserLesPersonnages,
   remplacerLeRepertoire,
 } from "../src/adaptateurs/navigateur/module-repertoire.ts";
+import { poserLaTableDesTypes } from "../src/adaptateurs/navigateur/module-table-des-types.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { Preferences } from "../src/navigateur/preferences.ts";
 import { poserLesSpritesNets } from "../src/adaptateurs/navigateur/module-sprites-nets.ts";
@@ -106,6 +107,16 @@ poserLeStyleDesSprites(
   new Preferences(new StockageLocal()),
   racineDesDonnees(adresseDuScript(document)),
 );
+
+//  ── LA TABLE DES TYPES ──────────────────────────────────────────────
+//
+//  Une seule annexe porte l'ancre ; sur les treize autres la fonction
+//  rend `false` sans rien chercher. Tant qu'elle n'a pas abouti, le
+//  paragraphe écrit dans la page dit la même chose en moins pratique.
+void poserLaTableDesTypes({
+  doc: document,
+  racine: racineDesDonnees(adresseDuScript(document)),
+});
 
 //  ── LES INFOBULLES DES ÉQUIPES ──────────────────────────────────────
 //

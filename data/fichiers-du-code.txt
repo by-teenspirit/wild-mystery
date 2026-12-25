@@ -51,6 +51,7 @@ css/50-les-demandes-de-rp.css
 css/51-la-forme-de-la-fiche.css
 css/51-le-marche-dans-les-boites.css
 css/52-le-refuge.css
+css/53-la-table-des-types.css
 css/53-mon-coin.css
 js/annexes.ts
 js/carnet.ts
@@ -105,6 +106,8 @@ outils/chromium-du-ci.py
 outils/chromium.mjs
 outils/chrono.mjs
 outils/citations.mjs
+outils/colonnes-oubliees-essais.py
+outils/colonnes-oubliees.py
 outils/combat.mjs
 outils/comparer-socle.sh
 outils/confort.mjs
@@ -231,6 +234,7 @@ outils/tcard.mjs
 outils/theme.mjs
 outils/tuto-fiche-de-liens.mjs
 outils/types-efficacite.py
+outils/types.mjs
 outils/validation.mjs
 outils/valider.mjs
 outils/vignettes-objets.py
@@ -378,6 +382,7 @@ src/adaptateurs/navigateur/module-signalement.ts
 src/adaptateurs/navigateur/module-sprites-nets.ts
 src/adaptateurs/navigateur/module-style-des-sprites.ts
 src/adaptateurs/navigateur/module-switcheroo.ts
+src/adaptateurs/navigateur/module-table-des-types.ts
 src/adaptateurs/navigateur/module-taille-du-texte.ts
 src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
@@ -581,6 +586,8 @@ src/domaine/demandes-de-rp.test.ts
 src/domaine/demandes-de-rp.ts
 src/domaine/depot-en-pension.test.ts
 src/domaine/depot-en-pension.ts
+src/domaine/etat-de-la-releve.test.ts
+src/domaine/etat-de-la-releve.ts
 src/domaine/experience.test.ts
 src/domaine/experience.ts
 src/domaine/fossile.test.ts
@@ -753,6 +760,8 @@ src/navigateur/sujets.test.ts
 src/navigateur/sujets.ts
 src/navigateur/surnom.test.ts
 src/navigateur/surnom.ts
+src/navigateur/table-des-types.test.ts
+src/navigateur/table-des-types.ts
 src/navigateur/tableau-des-rp.test.ts
 src/navigateur/tableau-des-rp.ts
 src/navigateur/theme.test.ts
@@ -923,9 +932,11 @@ supabase/migrations/0153_les_boites_montrent_le_marche.sql
 supabase/migrations/0154_le_maitre_du_jeu_repond_aux_demandes.sql
 supabase/migrations/0155_le_refuge_de_rhode.sql
 supabase/migrations/0156_en_face_suit_son_pokemon.sql
+supabase/migrations/0157_le_panneau_voit_la_releve.sql
 supabase/migrations/0158_la_fiche_de_liens_prend_forme.sql
 supabase/migrations/0159_le_duel_avec_toute_l_equipe.sql
 supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
+supabase/migrations/0161_le_panneau_voit_la_releve.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -953,6 +964,7 @@ supabase/tests/garanties-naitre-avec-ses-attaques.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-refuge.sql
+supabase/tests/garanties-releve-etat.sql
 supabase/tests/garanties-reponses-aux-demandes.sql
 supabase/tests/garanties-rls.sql
 supabase/tests/garanties-seuls-les-rp.sql

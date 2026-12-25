@@ -9,6 +9,7 @@ import {
   ESSAIS_DE_VERROU,
   etatDuSujetClos,
   lireLesSujetsARanger,
+  lirEtatDeLaReleve,
   type MedailleACocher,
   nomDuSujetClos,
   numeroDeMembre,
@@ -238,4 +239,37 @@ Deno.test("la date et le nom", () => {
   assertEquals(dateCourte(""), "");
   assertEquals(nomDuSujetClos(CLOS), "test fouille new");
   assertEquals(nomDuSujetClos({ ...CLOS, titre: null }), "Sujet 1033");
+});
+
+Deno.test("L'ÉTAT DE LA RELÈVE SE LIT, ET UNE LIGNE DE TRAVERS NE TUE PAS LE TABLEAU", () => {
+  /*  C'EST LES JOURS DE PANNE QU'ON CONSULTE CE TABLEAU. Une tâche
+      dont la ligne arrive mal formée ne doit pas emporter les
+      vingt-deux autres : on la saute, on montre le reste. */
+  const lu = lirEtatDeLaReleve({
+    taches: [
+      {
+        tache: "pensions",
+        passeLe: "2026-12-23T18:50:06Z",
+        traites: 0,
+        erreurs: ["« eclosion » n'est pas un geste que cette relève sait écrire"],
+      },
+      { tache: "visages", passeLe: "2026-12-23T18:45:12Z", traites: 3, erreurs: [] },
+      { tache: "", passeLe: "2026-12-23T18:45:00Z" },
+      { tache: "sans-date" },
+      { tache: "date-folle", passeLe: "pas une date" },
+      null,
+    ],
+  });
+
+  assertEquals(lu?.map((t) => t.tache), ["pensions", "visages"]);
+  assertEquals(lu?.[0].erreurs.length, 1);
+  assertEquals(lu?.[1].traites, 3);
+});
+
+Deno.test("UNE RÉPONSE QUI N'EST PAS UN ÉTAT SE DIT NULLE", () => {
+  assertEquals(lirEtatDeLaReleve(null), null);
+  assertEquals(lirEtatDeLaReleve({ taches: "beaucoup" }), null);
+  //  Une relève qui n'a rien écrit depuis deux jours rend une liste
+  //  vide, pas une absence : le panneau doit pouvoir le dire.
+  assertEquals(lirEtatDeLaReleve({ taches: [] }), []);
 });

@@ -132,43 +132,6 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-/*  ── LA PASTILLE « SUGGÉRER » ──────────────────────────────────────
-
-    « Ajouter un bouton sur le forum qui renvoie directement au sujet
-    FAQ & suggestions » — 24 décembre, placement validé sur aperçu :
-    juste avant le compte, cerclée, pour qu'elle se lise comme une
-    action et pas comme un sixième lien de la barre.
-
-    Le contour est le crème de la barre à 45 % : un trait qu'on voit
-    sans qu'il prenne le pas sur le libellé, en crème plein. Au survol,
-    la même couleur que les autres liens — et le contour la suit. */
-#modernbb a.wm-nav__suggestion {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 var(--wm-espace-12, 12px);
-  border: 1px solid color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 45%, transparent);
-  border-radius: 999px;
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-normal, 13.5px);
-  text-decoration: none;
-  gap: var(--wm-espace-6, 6px);
-}
-
-#modernbb a.wm-nav__suggestion:hover,
-#modernbb a.wm-nav__suggestion:focus-visible {
-  border-color: currentColor;
-  color: var(--wm-chiffre-sur-nuit, #d99e80);
-  text-decoration: none;
-}
-
-#modernbb a.wm-nav__suggestion .wm-nav__icone {
-  font-size: 18px;
-  line-height: 1;
-}
-
 /*  ── LE GROUPE DE DROITE ───────────────────────────────────────────
 
     La maquette `141:3646` ne montre QU'UNE barre : le logo et les liens
@@ -1448,19 +1411,6 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
 
   #modernbb .wm-compte__avatar {
     align-self: center;
-  }
-
-  /*  LA PASTILLE NE GARDE QUE SON AMPOULE : sur un téléphone, la barre
-      passe déjà à la ligne. Son nom accessible reste le libellé long
-      (`aria-label`), donc rien ne se perd pour un lecteur d'écran. */
-  #modernbb a.wm-nav__suggestion {
-    width: 32px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  #modernbb .wm-nav__suggestion-mot {
-    display: none;
   }
 
   #modernbb .wm-nav__liens {

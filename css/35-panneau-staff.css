@@ -63,7 +63,7 @@
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-espace-8, 8px);
   background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-corps, #4e3b30);
   font: inherit;
   font-size: var(--wm-taille-normal, 13.5px);
 }
@@ -123,13 +123,14 @@
 }
 
 #modernbb .wm-staff__pseudo {
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-corps, #4e3b30);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
   font-size: var(--wm-taille-titre-section, 19px);
   font-weight: var(--wm-graisse-demi, 600);
 }
 
 #modernbb .wm-staff__compte,
+#modernbb .wm-staff__depuis,
 #modernbb .wm-staff__score {
   color: var(--wm-texte-pale, #69564c);
   font-size: var(--wm-taille-petit, 11.5px);
@@ -184,7 +185,7 @@
 
 #modernbb .wm-staff__nom {
   flex: 0 0 11em;
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-corps, #4e3b30);
   font-weight: var(--wm-graisse-demi, 600);
 }
 
@@ -210,7 +211,7 @@
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-espace-6, 6px);
   background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-corps, #4e3b30);
   font: inherit;
   font-size: var(--wm-taille-petit, 11.5px);
 }
@@ -322,4 +323,78 @@
 
 #modernbb button.wm-staff__ranger {
   margin-left: auto;
+}
+
+/*  ── OÙ EN EST LA RELÈVE (0157) ────────────────────────────────────
+
+    « si le MJ est bien passé » — 24 décembre 2026.
+
+    TROIS ÉTATS, TROIS CADRES ET PAS DE PASTILLE : la liste compte
+    vingt-trois lignes, et vingt-trois pastilles de couleur se lisent
+    moins bien qu'un filet. LE CADRE FAIT TOUT LE TOUR — pas de bordure
+    à gauche seule, règle du dépôt (25 décembre). La couleur seule ne
+    porte jamais l'information : chaque ligne dit en toutes lettres son
+    retard ou son erreur, pour qui ne distingue pas l'ambre du rouge.  */
+
+/*  LA PHRASE QUI DÉSIGNE se détache du tableau qu'elle résume.        */
+#modernbb .wm-staff__releve .wm-staff__mot--refus {
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__taches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-staff__tache {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wm-espace-6, 6px);
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__tache--en-retard {
+  border-color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-staff__tache--en-erreur {
+  border-color: var(--wm-rarete-rare-texte, #ad3c2b);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-staff__tache-nom {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__tache-quand,
+#modernbb .wm-staff__tache-compte {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+}
+
+#modernbb .wm-staff__tache-compte {
+  margin-left: auto;
+}
+
+/*  L'ERREUR PREND TOUTE LA LARGEUR : c'est une phrase de la base, elle
+    peut être longue, et c'est elle qu'on est venu lire.               */
+#modernbb .wm-staff__tache-erreur {
+  flex-basis: 100%;
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-etiquette, 10px);
+  overflow-wrap: anywhere;
 }

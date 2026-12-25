@@ -50,15 +50,14 @@ export type EntreeDeCompte = {
   readonly modele: string | null;
 };
 
-/** Le renvoi vers « FAQ & suggestions » (24 décembre) : la pastille
- *  de la barre du haut et la ligne du pied de page.
+/** Le renvoi vers « FAQ & suggestions » (24 décembre) : la ligne du
+ *  pied de page. La pastille de la barre du haut a été retirée le 25.
  *
- *  TOUT OU RIEN. Une pastille sans adresse serait un bouton qui ne mène
- *  nulle part, et une ligne de pied sans son lien une question posée
- *  dans le vide : s'il manque un morceau, aucun des deux ne s'affiche. */
+ *  TOUT OU RIEN. Une ligne de pied sans son lien serait une question
+ *  posée dans le vide, et un lien sans adresse ne mènerait nulle part :
+ *  s'il manque un morceau, la ligne ne s'affiche pas. */
 export type Suggestion = {
   readonly adresse: string;
-  readonly bouton: string;
   readonly question: string;
   readonly lien: string;
 };
@@ -152,11 +151,10 @@ function suggestionDepuis(brut: unknown): Suggestion | null {
   if (typeof brut !== "object" || brut === null) return null;
   const s = brut as Record<string, unknown>;
   const ou = adresse(s.adresse);
-  const bouton = texte(s.bouton);
   const question = texte(s.question);
   const lien = texte(s.lien);
-  if (ou === null || bouton === "" || question === "" || lien === "") return null;
-  return { adresse: ou, bouton, question, lien };
+  if (ou === null || question === "" || lien === "") return null;
+  return { adresse: ou, question, lien };
 }
 
 /** L'adresse d'une entrée de compte, pour un identifiant donné.

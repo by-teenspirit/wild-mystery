@@ -2552,10 +2552,10 @@ dire(
   JSON.stringify(phrases),
 );
 
-// ── « SUGGÉRER » : LA PASTILLE DE LA BARRE ET LA LIGNE DU PIED ──────
+// ── « SUGGÉRER UNE AMÉLIORATION » : LA LIGNE DU PIED ──────────────
 //
-//  24 décembre, placements validés sur aperçu. Le harnais est à 390 de
-//  large ici : on mesure d'abord le téléphone, puis le bureau.
+//  24 décembre, placements validés sur aperçu. Le 25 : « en pied de
+//  page, c'est très bien. Enlève juste celui de la barre de navigation. »
 await p.evaluate(() => {
   const voie = (s) => {
     const n = s.match(/-?\d*\.?\d+(?:e-?\d+)?/g)?.map(Number) ?? [];
@@ -2588,37 +2588,23 @@ await p.evaluate(() => {
     return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
   };
   globalThis.__suggestion = () => {
-    const a = document.querySelector("nav.wm-nav a.wm-nav__suggestion");
-    const mot = a?.querySelector(".wm-nav__suggestion-mot");
-    const droite = document.querySelector(".wm-nav__droite");
     const li = document.querySelector("#page-footer .footerbar-system > li.wm-pied-suggestion");
     const lien = li?.querySelector("a.wm-pied-suggestion__lien");
-    const r = a?.getBoundingClientRect();
-    const rd = droite?.getBoundingClientRect();
-    const nav = document.querySelector("nav.wm-nav")?.getBoundingClientRect();
+    const parent = li?.parentElement;
     return {
-      href: a?.getAttribute("href") ?? null,
-      nom: a?.getAttribute("aria-label") ?? null,
-      motVisible: mot ? getComputedStyle(mot).display !== "none" : null,
-      mot: mot?.textContent ?? null,
-      avantDroite: a !== null && a !== undefined && a.nextElementSibling === droite,
-      horsDeDroite: droite !== null && !droite.contains(a),
-      compteArrive: droite !== null && droite.childElementCount > 0,
-      dansLaBarre: r && nav ? r.top >= nav.top - 1 && r.bottom <= nav.bottom + 1 : false,
-      collee: r && rd ? Math.round(rd.left - r.right) : null,
-      largeur: r ? Math.round(r.width) : null,
-      contrasteBarre: a ? globalThis.__contraste(a) : null,
+      dansLaBarre: document.querySelectorAll('nav.wm-nav a[href="/t997-faq-suggestions"], nav.wm-nav .wm-nav__suggestion').length,
+      compteArrive: (document.querySelector(".wm-nav__droite")?.childElementCount ?? 0) > 0,
       lignes: document.querySelectorAll("li.wm-pied-suggestion").length,
-      enTete: li !== null && li !== undefined && li.parentElement.firstElementChild === li,
+      enTete: li !== null && li !== undefined && parent.firstElementChild === li,
       lienHref: lien?.getAttribute("href") ?? null,
       question: li?.querySelector(".wm-pied-suggestion__question")?.textContent ?? null,
       //  CONTRE LA BOÎTE DE CONTENU de la liste : sa marge intérieure
       //  n'est pas à nous, et la ligne doit remplir ce qui reste.
-      toutLeLarge: li && li.parentElement
+      toutLeLarge: li && parent
         ? Math.abs(
           li.getBoundingClientRect().width -
-            (li.parentElement.clientWidth - parseFloat(getComputedStyle(li.parentElement).paddingLeft) -
-              parseFloat(getComputedStyle(li.parentElement).paddingRight)),
+            (parent.clientWidth - parseFloat(getComputedStyle(parent).paddingLeft) -
+              parseFloat(getComputedStyle(parent).paddingRight)),
         ) <= 1
         : false,
       contrasteQuestion: li ? globalThis.__contraste(li.querySelector(".wm-pied-suggestion__question")) : null,
@@ -2627,38 +2613,25 @@ await p.evaluate(() => {
   };
 });
 
-const telephone = await p.evaluate(() => globalThis.__suggestion());
-dire(
-  "sur téléphone, la pastille ne garde que l'ampoule, et son nom reste le libellé long",
-  telephone.motVisible === false && telephone.nom === "Suggérer une amélioration" &&
-    telephone.largeur !== null && telephone.largeur <= 34,
-  JSON.stringify(telephone),
-);
-
 await p.setViewportSize({ width: 1280, height: 900 });
 await p.waitForTimeout(150);
 const bureau = await p.evaluate(() => globalThis.__suggestion());
 dire(
-  "la pastille « Suggérer » mène au sujet FAQ & suggestions",
-  bureau.href === "/t997-faq-suggestions" && bureau.mot === "Suggérer" && bureau.motVisible === true,
+  "PAS DE PASTILLE « SUGGÉRER » DANS LA BARRE DU HAUT, et le compte y arrive toujours",
+  bureau.dansLaBarre === 0 && bureau.compteArrive,
   JSON.stringify(bureau),
 );
 dire(
-  "ELLE EST JUSTE AVANT LE COMPTE, mais pas dedans : le compte arrive quand même",
-  bureau.avantDroite && bureau.horsDeDroite && bureau.compteArrive && bureau.dansLaBarre,
-  JSON.stringify(bureau),
-);
-dire(
-  "la ligne du pied est posée une fois, en tête, sur toute la largeur",
+  "la ligne du pied est posée une fois, en tête, sur toute la largeur, vers le sujet 997",
   bureau.lignes === 1 && bureau.enTete && bureau.toutLeLarge &&
     bureau.lienHref === "/t997-faq-suggestions" &&
     bureau.question === "Une idée pour améliorer le forum ?",
   JSON.stringify(bureau),
 );
 dire(
-  "la pastille et la ligne du pied se lisent en clair",
-  Math.min(bureau.contrasteBarre, bureau.contrasteQuestion, bureau.contrasteLien) >= 4.5,
-  JSON.stringify([bureau.contrasteBarre, bureau.contrasteQuestion, bureau.contrasteLien]),
+  "la ligne du pied se lit en clair",
+  Math.min(bureau.contrasteQuestion, bureau.contrasteLien) >= 4.5,
+  JSON.stringify([bureau.contrasteQuestion, bureau.contrasteLien]),
 );
 await p.evaluate(() => document.body.classList.add("wm-sombre"));
 await p.waitForTimeout(150);
@@ -2666,8 +2639,8 @@ const sombre = await p.evaluate(() => globalThis.__suggestion());
 await p.evaluate(() => document.body.classList.remove("wm-sombre"));
 dire(
   "ET EN SOMBRE : le pied s'inverse avec l'encre, la ligne le suit",
-  Math.min(sombre.contrasteBarre, sombre.contrasteQuestion, sombre.contrasteLien) >= 4.5,
-  JSON.stringify([sombre.contrasteBarre, sombre.contrasteQuestion, sombre.contrasteLien]),
+  Math.min(sombre.contrasteQuestion, sombre.contrasteLien) >= 4.5,
+  JSON.stringify([sombre.contrasteQuestion, sombre.contrasteLien]),
 );
 
 //  Une photo de la barre, pour l'œil : `--photo`.

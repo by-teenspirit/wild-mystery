@@ -337,6 +337,8 @@ jobs:
         run: deno task carte
       - name: Le confort et le coin d'outils
         run: deno task confort
+      - name: La table des types
+        run: deno task types
       - name: Les membres en ligne
         run: deno task enligne
       - name: Les categories

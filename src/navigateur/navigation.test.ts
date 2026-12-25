@@ -69,12 +69,11 @@ Deno.test("un fichier illisible rend tout vide, il ne lève pas", () => {
 
 const SUGGESTION = {
   adresse: "/t997-faq-suggestions",
-  bouton: "Suggérer",
   question: "Une idée pour améliorer le forum ?",
   lien: "Suggérer une amélioration",
 };
 
-Deno.test("la suggestion se lit entière, avec son adresse et ses trois textes", () => {
+Deno.test("la suggestion se lit entière, avec son adresse et ses deux textes", () => {
   assertEquals(navigationDepuis({ ...DONNEES, suggestion: SUGGESTION }).suggestion, SUGGESTION);
 });
 
@@ -84,12 +83,12 @@ Deno.test("SANS LE BLOC, PAS DE SUGGESTION : le reste se lit quand même", () =>
   assertEquals(n.liens.length, 3);
 });
 
-Deno.test("UN MORCEAU MANQUANT ÉTEINT TOUT : ni pastille sans adresse, ni question sans lien", () => {
+Deno.test("UN MORCEAU MANQUANT ÉTEINT LA LIGNE : ni lien sans adresse, ni question sans lien", () => {
   for (
     const brut of [
       { ...SUGGESTION, adresse: null },
       { ...SUGGESTION, adresse: "https://ailleurs.example" },
-      { ...SUGGESTION, bouton: "  " },
+      { ...SUGGESTION, question: "  " },
       { ...SUGGESTION, question: undefined },
       { ...SUGGESTION, lien: 4 },
       "Suggérer",
@@ -107,9 +106,9 @@ Deno.test("UN MORCEAU MANQUANT ÉTEINT TOUT : ni pastille sans adresse, ni quest
 Deno.test("les textes de la suggestion sont ramenés à une ligne propre", () => {
   const n = navigationDepuis({
     ...DONNEES,
-    suggestion: { ...SUGGESTION, bouton: "  Suggérer \n " },
+    suggestion: { ...SUGGESTION, lien: "  Suggérer une amélioration \n " },
   });
-  assertEquals(n.suggestion?.bouton, "Suggérer");
+  assertEquals(n.suggestion?.lien, "Suggérer une amélioration");
 });
 
 Deno.test("UN FICHIER ILLISIBLE N'A PAS DE SUGGESTION", () => {

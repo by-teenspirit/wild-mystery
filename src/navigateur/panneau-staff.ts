@@ -18,6 +18,8 @@
 //  le reste est du balisage.
 // ════════════════════════════════════════════════════════════════════
 
+import type { PassageDeTache } from "../domaine/etat-de-la-releve.ts";
+
 /** Dans quel état le panneau se trouve. */
 export type Etat =
   /** Pas de laissez-passer : le carnet n'est pas ouvert. */
@@ -321,4 +323,38 @@ export function dateCourte(iso: string): string {
 /** Le nom à afficher : le titre du RP s'il est connu, sinon le numéro. */
 export function nomDuSujetClos(s: SujetARanger): string {
   return s.titre ?? `Sujet ${s.sujetId}`;
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  L'ÉTAT DE LA RELÈVE — « si le MJ est bien passé », 24 décembre 2026
+// ════════════════════════════════════════════════════════════════════
+
+/** Les lignes de `releve_etat()`, telles qu'elles arrivent.
+ *
+ *  TOLÉRANTE COMME LES AUTRES LECTURES DE CE FICHIER : une ligne
+ *  illisible est sautée, pas fatale. Le panneau doit afficher les
+ *  vingt-deux tâches lisibles même si la vingt-troisième arrive de
+ *  travers — c'est justement les jours de panne qu'on le consulte. */
+export function lirEtatDeLaReleve(brut: unknown): PassageDeTache[] | null {
+  if (typeof brut !== "object" || brut === null) return null;
+  const liste = (brut as { taches?: unknown }).taches;
+  if (!Array.isArray(liste)) return null;
+  const sortie: PassageDeTache[] = [];
+  for (const b of liste) {
+    if (typeof b !== "object" || b === null) continue;
+    const d = b as Record<string, unknown>;
+    if (typeof d.tache !== "string" || d.tache === "") continue;
+    if (typeof d.passeLe !== "string") continue;
+    const quand = new Date(d.passeLe);
+    if (Number.isNaN(quand.getTime())) continue;
+    sortie.push({
+      tache: d.tache,
+      passeLe: quand,
+      traites: Number.isFinite(Number(d.traites)) ? Number(d.traites) : 0,
+      erreurs: Array.isArray(d.erreurs)
+        ? d.erreurs.filter((e): e is string => typeof e === "string")
+        : [],
+    });
+  }
+  return sortie;
 }

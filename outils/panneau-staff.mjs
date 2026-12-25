@@ -136,8 +136,12 @@ async function monter(
   //  elle est vide, et ses appels vont dans `listes`, pas dans
   //  `envois` : les contrôles des médailles comptent leurs appels, et
   //  n'ont pas à savoir qu'une autre section du panneau lit la base.
-  const reponses = { sujets_clos_a_ranger: [], ...donnees };
+  //  LA RELÈVE AUSSI (0157), et ses appels vont dans `releves` : ni
+  //  les contrôles des médailles ni ceux des sujets clos n'ont à
+  //  compter une lecture qui n'est pas la leur.
+  const reponses = { sujets_clos_a_ranger: [], releve_etat: { taches: [] }, ...donnees };
   const listes = [];
+  const releves = [];
   const p = await nav.newPage({ viewport: { width: 1000, height: 1000 } });
   const erreurs = [];
   const envois = [];
@@ -149,12 +153,12 @@ async function monter(
     if (u.href.startsWith(BASE + "/rest/v1/rpc/")) {
       const fonction = u.pathname.split("/").pop();
       const corps = JSON.parse(r.request().postData() ?? "{}");
-      (fonction === "sujets_clos_a_ranger" ? listes : envois).push({
+      (fonction === "sujets_clos_a_ranger" ? listes : fonction === "releve_etat" ? releves : envois).push({
         fonction,
         p: corps.p ?? null,
         auth: r.request().headers()["authorization"] ?? null,
       });
-      const combien = [...envois, ...listes].filter((e) => e.fonction === fonction).length;
+      const combien = [...envois, ...listes, ...releves].filter((e) => e.fonction === fonction).length;
       let quoi = reponses[fonction];
       if (typeof quoi === "function") quoi = quoi(combien);
       if (quoi === undefined) return r.fulfill({ status: 404, body: "{}" });
@@ -249,7 +253,7 @@ async function monter(
   }
   await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
   await p.waitForTimeout(250);
-  return { p, erreurs, envois, listes };
+  return { p, erreurs, envois, listes, releves };
 }
 
 const chercher = async (p, saisi) => {
@@ -906,10 +910,107 @@ console.log("\n── les sujets clôturés à ranger (0143) ──");
 }
 
 {
-  const { p, envois, listes } = await monter(nav, { laissez: false });
+  const { p, envois, listes, releves } = await monter(nav, { laissez: false });
   const mot = await p.evaluate(() => document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent);
   ok("sans session, la section demande d'ouvrir le carnet", (mot ?? "").includes("carnet"), mot);
-  ok("et n'appelle pas la base", envois.length + listes.length === 0, { envois, listes });
+  ok("et n'appelle pas la base", envois.length + listes.length + releves.length === 0, { envois, listes, releves });
+  const motReleve = await p.evaluate(() =>
+    document.querySelector(".wm-staff__releve .wm-staff__mot")?.textContent
+  );
+  ok("sans session, la relève demande aussi d'ouvrir le carnet", (motReleve ?? "").includes("carnet"), motReleve);
+  await p.close();
+}
+
+// ── OÙ EN EST LA RELÈVE (0157) ──────────────────────────────────────
+//
+//  « si le MJ est bien passé » — 24 décembre. Les vraies lignes du 23 à
+//  18 h 50, rapprochées d'aujourd'hui : le cycle s'arrête devant
+//  `marche`, et aucune ligne ne porte d'erreur.
+const ilYA = (secondes) => new Date(Date.now() - secondes * 1000).toISOString();
+
+{
+  const { p, releves, erreurs } = await monter(nav, {
+    reponses: {
+      releve_etat: {
+        taches: [
+          { tache: "refus", passeLe: ilYA(120), traites: 0, erreurs: [] },
+          { tache: "pensions", passeLe: ilYA(121), traites: 2, erreurs: [] },
+          { tache: "visages", passeLe: ilYA(415), traites: 0, erreurs: [] },
+          { tache: "staff", passeLe: ilYA(416), traites: 0, erreurs: [] },
+          { tache: "marche", passeLe: ilYA(418), traites: 0, erreurs: [] },
+        ],
+      },
+    },
+  });
+  const vu = await p.evaluate(() => {
+    const s = document.querySelector(".wm-staff__releve");
+    const premier = s?.parentElement?.querySelector(".wm-staff__rayon");
+    return {
+      enPremier: premier === s,
+      titre: s?.querySelector(".wm-staff__rayon-titre")?.textContent ?? "",
+      mot: s?.querySelector(".wm-staff__mot--refus")?.textContent ?? "",
+      lignes: [...(s?.querySelectorAll(".wm-staff__tache") ?? [])].map((l) => l.className),
+      gauche: [...(s?.querySelectorAll(".wm-staff__tache") ?? [])].map((l) => {
+        const c = getComputedStyle(l);
+        return [c.borderLeftWidth, c.borderRightWidth, c.borderTopWidth];
+      }),
+      compte: s?.querySelector(".wm-staff__tache-compte")?.textContent ?? "",
+    };
+  });
+  ok("la section de la relève est la première du panneau", vu.enPremier, vu);
+  ok("elle part une fois, avec la session du staff", releves.length === 1 && releves[0].auth === "Bearer jeton-du-staff", releves);
+  ok("son titre dit depuis quand", /La relève/.test(vu.titre) && /il y a|instant/.test(vu.titre), vu.titre);
+  ok("ELLE NOMME LA TÂCHE DEVANT LAQUELLE LE PASSAGE S'ARRÊTE", vu.mot.includes("« marche »"), vu.mot);
+  ok(
+    "une ligne par tâche, les trois manquées en retard",
+    vu.lignes.length === 5 && vu.lignes.filter((c) => c.includes("--en-retard")).length === 3,
+    vu.lignes,
+  );
+  ok(
+    "PAS DE BORDURE À GAUCHE SEULE : le cadre fait tout le tour",
+    vu.gauche.every(([g, d, h]) => g === d && d === h),
+    vu.gauche,
+  );
+  ok("le nombre traité se montre", vu.compte === "2", vu.compte);
+  ok("et aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    reponses: {
+      releve_etat: {
+        taches: [
+          { tache: "pensions", passeLe: ilYA(60), traites: 0, erreurs: ["verrous : la 0143 manque"] },
+          { tache: "refus", passeLe: ilYA(61), traites: 0, erreurs: [] },
+        ],
+      },
+    },
+  });
+  const vu = await p.evaluate(() => ({
+    mot: document.querySelector(".wm-staff__releve .wm-staff__mot--refus")?.textContent ?? "",
+    erreur: document.querySelector(".wm-staff__releve .wm-staff__tache-erreur")?.textContent ?? "",
+  }));
+  ok("UNE ERREUR SE NOMME AVANT LE TABLEAU", vu.mot.startsWith("pensions"), vu);
+  ok("et se lit en entier sur sa ligne", vu.erreur === "verrous : la 0143 manque", vu);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav);
+  const mot = await p.evaluate(() => document.querySelector(".wm-staff__releve .wm-staff__mot")?.textContent);
+  ok("sans passage depuis deux jours, la relève le dit", mot === "Aucun passage depuis deux jours.", mot);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, { reponses: { releve_etat: { refus: "PAS_STAFF" } } });
+  const vu = await p.evaluate(() => ({
+    mot: document.querySelector(".wm-staff__releve .wm-staff__mot--refus")?.textContent ?? "",
+    clos: document.querySelectorAll(".wm-staff__clos").length,
+  }));
+  ok("un refus de la base se dit dans la section de la relève", vu.mot.includes("pas reconnu comme staff"), vu);
+  ok("sans emporter le reste du panneau", vu.clos === 1, vu);
   await p.close();
 }
 

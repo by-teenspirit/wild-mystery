@@ -799,3 +799,141 @@
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
 }
+
+/*  ── LA SCÈNE DE L'ÉCLOSION ────────────────────────────────────────
+
+    Callista a choisi le traitement D sur quatre, le 22 décembre 2026 :
+    le Pokémon au centre, en grand, et un fond qui change quand il est
+    chromatique.
+
+    UN SEUL BLOC, DEUX PEAUX. La disposition ne bouge pas d'un œuf à
+    l'autre ; seule la couleur dit la rareté. Deux mises en page
+    auraient fait deux choses à tenir d'accord, et auraient surtout
+    appris au joueur à lire la DISPOSITION au lieu du mot.             */
+
+#modernbb .content .wm-eclosion {
+  background: var(--wm-fond-ecrin, #e3c9b4);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 10px;
+  padding: 22px 18px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+/*  LE SPRITE EST LE SUJET : 96 px, contre 36 sur la ligne d'un dépôt.
+    C'est le seul moment du jeu où on découvre une tête qu'on n'a pas
+    choisie.
+
+    PAS DE `image-rendering: pixelated` : les sprites du forum font
+    96 px de côté, on ne les agrandit donc pas — et la règle 46 du
+    garde-fou refuse ce réglage ailleurs qu'en agrandissement.         */
+#modernbb .content .wm-eclosion__sprite {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+#modernbb .content .wm-eclosion__nom {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chapo, 21px);
+  line-height: var(--wm-interligne-titre, 1.1);
+  color: var(--wm-encre, #2e2018);
+  margin: 4px 0 10px;
+}
+
+/*  LES TRAITS EN PASTILLES : en prose, ils faisaient quatre
+    paragraphes pour douze mots.                                       */
+#modernbb .content .wm-eclosion__traits {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+#modernbb .content .wm-eclosion__trait {
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: var(--wm-interligne-legende, 1.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-encre, #2e2018);
+}
+
+/*  ── LA PEAU DU CHROMATIQUE ───────────────────────────────────────────
+
+    Un chromatique sort une fois sur plusieurs centaines. Le message ne
+    doit pas ressembler aux autres.
+
+    LE FOND EST ÉCRIT EN DUR, et c'est voulu : les jetons du forum sont
+    des teintes de sable et de terre, et il n'y en a aucun pour une nuit
+    bleue. En inventer un pour un seul usage l'aurait fait vivre dans la
+    feuille du panneau d'admin, loin d'ici, sans que personne sache à
+    quoi il sert.
+
+    LES CONTRASTES SONT MESURÉS SUR LE RENDU, contre l'endroit LE PLUS
+    CLAIR du dégradé — #2f6475 —, parce que c'est là que le texte clair
+    passe le plus mal :
+
+        le mot « Chromatique »   5,1:1
+        le nom                   6,6:1
+        les pastilles            5,9:1
+
+    Au-dessus de 4,5:1, le seuil AA pour du texte normal, dans les
+    trois cas. J'avais d'abord écrit 7,4 et 6,2 ici : des chiffres
+    calculés de tête sur une autre teinte de fond, donc faux.          */
+#modernbb .content .wm-eclosion--chroma {
+  background: linear-gradient(160deg, #2b4a5c 0%, #26546a 58%, #2f6475 100%);
+  border-color: #1d3d4d;
+  position: relative;
+  overflow: hidden;
+}
+
+/*  DEUX LUEURS, posées derrière le contenu. Elles ne portent aucune
+    information : si elles ne s'affichent pas, rien n'est perdu.       */
+#modernbb .content .wm-eclosion--chroma::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 74% 72%, rgba(255, 255, 255, 0.12), transparent 42%);
+}
+
+/*  TOUT CE QUI PORTE DU TEXTE PASSE AU-DESSUS DES LUEURS.             */
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__mot,
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__sprite,
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__nom,
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__traits {
+  position: relative;
+  z-index: 1;
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__mot {
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  line-height: var(--wm-interligne-surtitre, 1.4);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfe6f0;
+  margin: 0 0 6px;
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__nom {
+  color: #fff;
+}
+
+/*  LE HALO DIT LA RARETÉ SANS MOT : il entoure le sprite, et il ne
+    s'applique QUE sur la peau sombre — sur le sable, il ne se verrait
+    pas.                                                               */
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__sprite {
+  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+}
+
+#modernbb .content .wm-eclosion--chroma .wm-eclosion__trait {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #eaf5fa;
+}

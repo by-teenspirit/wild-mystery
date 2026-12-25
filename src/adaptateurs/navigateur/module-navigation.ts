@@ -530,15 +530,6 @@ function poserLaBarre(
   }
   barre.appendChild(liens);
 
-  //  LA PASTILLE « SUGGÉRER » (24 décembre), juste avant le compte.
-  //
-  //  À CÔTÉ DU GROUPE DE DROITE, PAS DEDANS. Ce groupe se remplit avec
-  //  ce qu'on prend à la barre Forumactif, et seulement s'il est vide
-  //  (`habillerLaToolbar`) : une pastille posée dedans aurait empêché
-  //  le compte d'arriver.
-  const pastille = pastilleDeSuggestion(doc, nav);
-  if (pastille !== null) barre.appendChild(pastille);
-
   //  Le groupe de droite, VIDE pour l'instant : il se remplit avec ce
   //  qu'on prend à la barre Forumactif, qui arrive après nous.
   barre.appendChild(element(doc, "div", "wm-nav__droite"));
@@ -549,24 +540,6 @@ function poserLaBarre(
   doc.body?.insertBefore(barre, doc.body.firstChild);
   poserLeLienDEvitement(doc);
   return bouton;
-}
-
-/** La pastille de la barre : l'ampoule et « Suggérer ».
- *
- *  LE NOM ACCESSIBLE EST LE LIBELLÉ LONG. Sous 760 px, la feuille ne
- *  garde que l'ampoule ; un lecteur d'écran entend toujours « Suggérer
- *  une amélioration », jamais « lightbulb ». */
-function pastilleDeSuggestion(doc: Document, nav: Navigation): HTMLAnchorElement | null {
-  const s = nav.suggestion;
-  if (s === null) return null;
-  const a = doc.createElement("a");
-  a.className = "wm-nav__suggestion";
-  a.href = s.adresse;
-  a.setAttribute("aria-label", s.lien);
-  const i = icone(doc, "lightbulb");
-  if (i !== null) a.appendChild(i);
-  a.appendChild(element(doc, "span", "wm-nav__suggestion-mot", s.bouton));
-  return a;
 }
 
 /** La ligne du pied de page : « Une idée pour améliorer le forum ?

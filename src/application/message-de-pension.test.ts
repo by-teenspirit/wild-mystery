@@ -207,7 +207,14 @@ Deno.test("LES QUATRE GESTES ÉCRIVENT QUELQUE CHOSE, ET AUCUN N'EST VIDE", () =
   for (const quoi of GESTES) {
     const m = redigerLaPension(ligne(quoi, CHEZ_AULNE));
     assertStringIncludes(m, 'class="wm-mj__titre"');
-    assertStringIncludes(m, 'class="wm-combat__titre"');
+    //  L'ÉCLOSION A SA SCÈNE, LES AUTRES ONT LEUR TITRE. Le traitement D
+    //  met le nouveau-né au centre : il n'y a pas de `wm-combat__titre` à
+    //  y chercher, et en exiger un ramènerait la ligne du dépôt par la
+    //  porte de derrière.
+    assertStringIncludes(
+      m,
+      quoi === "eclosion" ? 'class="wm-eclosion' : 'class="wm-combat__titre"',
+    );
     assert(m.length > 200, `${quoi} : message trop court — ${m}`);
   }
 });
@@ -325,19 +332,20 @@ Deno.test("L'ANNONCE D'UNE ÉCLOSION DIT QUI, COMMENT, ET OÙ", () => {
   //  LE NOM EST SUR LA LIGNE, PAS DANS LE TITRE : le répéter le mettait
   //  deux fois à trois centimètres d'écart. Le titre prend le pronom,
   //  et « f » donne « Elle ».
-  assertStringIncludes(m, '<b class="wm-depot__nom">Bulbi (Bulbizarre)</b>');
-  assertStringIncludes(m, "Elle sort de son œuf !");
-  assertStringIncludes(m, "Elle est chromatique.");
+  assertStringIncludes(m, '<p class="wm-eclosion__nom">Bulbi (Bulbizarre)</p>');
+  assertStringIncludes(m, 'class="wm-eclosion wm-eclosion--chroma"');
+  assertStringIncludes(m, '<p class="wm-eclosion__mot">Chromatique</p>');
   assertEquals(m.split("Bulbi (Bulbizarre)").length - 1, 1, m);
   //  LE CHROMATIQUE SE DIT, et en premier : c'est la seule chose de ce
   //  message qui ne se rattrape pas.
   assertEquals(
-    m.indexOf("chromatique") < m.indexOf("Nature Jovial"),
+    m.indexOf("Chromatique") < m.indexOf("Jovial"),
     true,
     m,
   );
-  assertStringIncludes(m, "Nature Jovial.");
-  assertStringIncludes(m, "Elle rejoint ton équipe, en 3ᵉ position");
+  assertStringIncludes(m, '<span class="wm-eclosion__trait">Jovial</span>');
+  assertStringIncludes(m, "Équipe · 3ᵉ");
+  assertStringIncludes(m, '<span class="wm-eclosion__trait">Niv. 1</span>');
   assertStringIncludes(m, "Un œuf par semaine");
   //  LE NIVEAU N'EST PAS ÉCRIT DEUX FOIS : la pastille de la ligne le
   //  porte déjà, et le défaut du 18 décembre ne revient pas par ici.
@@ -360,10 +368,12 @@ Deno.test("UNE ÉQUIPE PLEINE SE DIT, ELLE NE SE DEVINE PAS", () => {
   assertStringIncludes(m, "boîte");
   //  SANS SEXE, « IEL » — la règle du 16 décembre, et pas un « il »
   //  qui donnerait un genre qu'on n'a pas.
-  assertStringIncludes(m, "Iel sort de son œuf !");
+  assertStringIncludes(m, 'class="wm-eclosion"');
   assertStringIncludes(m, "iel t'attend dans ta boîte");
   //  SANS SURNOM, L'ESPÈCE TIENT LA LIGNE : pas de blanc.
-  assertStringIncludes(m, '<b class="wm-depot__nom">Salamèche</b>');
+  assertStringIncludes(m, '<p class="wm-eclosion__nom">Salamèche</p>');
+  //  LA PLACE EN BOÎTE N'EST PAS NUMÉROTÉE : « Boîte », sans rang.
+  assertStringIncludes(m, '<span class="wm-eclosion__trait">Boîte</span>');
 });
 
 Deno.test("UNE ÉCLOSION SANS CHROMATIQUE NI NATURE RESTE LISIBLE", () => {
@@ -378,9 +388,49 @@ Deno.test("UNE ÉCLOSION SANS CHROMATIQUE NI NATURE RESTE LISIBLE", () => {
     charge: { pokemon: "Pika", especeId: 25 },
   });
 
-  assertStringIncludes(m, "Iel sort de son œuf !");
-  assertStringIncludes(m, '<b class="wm-depot__nom">Pika</b>');
-  assertEquals(m.includes("chromatique"), false);
+  assertStringIncludes(m, 'class="wm-eclosion"');
+  assertEquals(m.includes("wm-eclosion--chroma"), false, m);
+  assertStringIncludes(m, '<p class="wm-eclosion__nom">Pika</p>');
+  assertEquals(m.includes("hromatique"), false);
   assertEquals(m.includes("Nature"), false);
   assertStringIncludes(m, "Un œuf par semaine");
+});
+
+Deno.test("UNE ÉCLOSION NE PASSE PAS PAR LA LIGNE DU DÉPÔT", () => {
+  /*  LE DÉFAUT DU 23 DÉCEMBRE 2026, QUI EST REVENU DEUX FOIS.
+
+      Callista avait choisi le traitement D sur quatre maquettes : le
+      nouveau-né au centre, en grand, sur un fond qui change s'il est
+      chromatique. Deux fois la scène a disparu du code sans qu'un
+      essai bronche — la seconde parce qu'en resynchronisant
+      trente-trois fichiers depuis la branche j'ai écrasé ma propre
+      fusion. Le message est reparti en `wm-depot`, la ligne ordinaire
+      des dépôts, et c'est elle qui l'a vu au rendu.
+
+      Cet essai tient les deux bouts : la scène est là, ET la ligne du
+      dépôt n'y est pas. Vérifier seulement la présence laisserait
+      passer un message qui porte les deux.  */
+  const m = redigerLaPension(ligne("eclosion", {
+    pokemon: "Tournegrin",
+    espece: "Tournegrin",
+    especeId: 191,
+    niveau: 1,
+    sexe: "f",
+    nature: "Timide",
+    chromatique: false,
+    ou: "equipe",
+    place: 2,
+  }));
+
+  assertStringIncludes(m, 'class="wm-eclosion"');
+  assertEquals(
+    m.includes("wm-depot__nom"),
+    false,
+    "l'éclosion ne doit pas emprunter la ligne du dépôt",
+  );
+  assertEquals(
+    m.includes("wm-depot__sprite"),
+    false,
+    "le sprite est au centre de la scène, pas dans la ligne",
+  );
 });
