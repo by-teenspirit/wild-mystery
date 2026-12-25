@@ -937,7 +937,6 @@ supabase/migrations/0157_le_panneau_voit_la_releve.sql
 supabase/migrations/0158_la_fiche_de_liens_prend_forme.sql
 supabase/migrations/0159_le_duel_avec_toute_l_equipe.sql
 supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
-supabase/migrations/0161_le_panneau_voit_la_releve.sql
 supabase/migrations/0162_l_apercu_montre_ce_qu_on_choisit.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
