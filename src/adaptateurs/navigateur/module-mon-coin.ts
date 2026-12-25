@@ -34,8 +34,10 @@ import {
   nomDeLaPage,
   nomPropre,
   NOTE_MAX,
+  provenance,
   resumeDuCoin,
 } from "../../navigateur/mon-coin.ts";
+import { croix, plus } from "./coin-outils.ts";
 import { estOuvert, retenirLePli } from "./plis.ts";
 
 /** Les quatre appels, chacun `undefined` à la moindre difficulté. */
@@ -301,7 +303,9 @@ function lienDuFavori(doc: Document, f: Favori, classe: string): HTMLAnchorEleme
   return a;
 }
 
-/** La liste, une ligne par favori, avec ses gestes. */
+/** La liste, une ligne par favori, avec ses gestes. Dans le carnet, des
+ *  mots ; dans le panneau qui suit, plus étroit, l'origine du favori sous
+ *  son nom et une croix. */
 function listeDeFavoris(
   doc: Document,
   coin: Coin,
@@ -323,7 +327,8 @@ function listeDeFavoris(
         }));
         return li;
       }
-      li.append(lienDuFavori(doc, f, "wm-moncoin__lien"));
+      const lien = lienDuFavori(doc, f, "wm-moncoin__lien");
+      li.append(lien);
       if (modifiable) {
         const m = bouton(doc, "wm-moncoin__petit", "Modifier", () => {
           ouvert = f.id;
@@ -332,6 +337,12 @@ function listeDeFavoris(
         });
         m.setAttribute("aria-label", `Modifier ${f.nom}`);
         li.append(m);
+      } else {
+        lien.replaceChildren(
+          el(doc, "span", "wm-suit__nom", f.nom),
+          " ",
+          el(doc, "span", "wm-suit__ou", provenance(f.adresse)),
+        );
       }
       const r = bouton(doc, "wm-moncoin__petit", "Retirer", () => {
         r.disabled = true;
@@ -340,6 +351,11 @@ function listeDeFavoris(
         });
       });
       r.setAttribute("aria-label", `Retirer ${f.nom}`);
+      if (!modifiable) {
+        r.className = "wm-suit__croix";
+        r.title = "Retirer";
+        r.replaceChildren(croix(doc));
+      }
       li.append(r);
       return li;
     }));
@@ -473,6 +489,16 @@ export function poserLeCoinQuiSuit(
   panneau.id = "wm-suit-panneau";
   panneau.setAttribute("aria-label", "Mon coin");
   panneau.hidden = true;
+  const tete = el(doc, "div", "wm-suit__tete");
+  const fermer = bouton(doc, "wm-suit__croix", "", () => {
+    ouvrir(false);
+    b.focus();
+  });
+  fermer.append(croix(doc));
+  fermer.setAttribute("aria-label", "Fermer mon coin");
+  tete.append(el(doc, "h2", "wm-moncoin__titre wm-suit__titre", "Mon coin"), fermer);
+  const contenu = el(doc, "div", "wm-suit__contenu");
+  panneau.append(tete, contenu);
   ancre.append(b, panneau);
   outils.prepend(ancre);
 
@@ -480,7 +506,7 @@ export function poserLeCoinQuiSuit(
   const remplir = async (): Promise<void> => {
     if (rempli) return;
     rempli = true;
-    panneau.replaceChildren(el(doc, "p", "wm-moncoin__dit", "Un instant…"));
+    contenu.replaceChildren(el(doc, "p", "wm-moncoin__dit", "Un instant…"));
     const coin = await demander();
     if (coin === null) {
       const p = el(
@@ -492,10 +518,10 @@ export function poserLeCoinQuiSuit(
       const a = el(doc, "a", "wm-moncoin__lien", "Ouvre-le une fois");
       a.href = "/h17-mon-carnet";
       p.append(a, " et ils te suivront ici.");
-      panneau.replaceChildren(p);
+      contenu.replaceChildren(p);
       return;
     }
-    remplirLePanneau(doc, panneau, coin, origine);
+    remplirLePanneau(doc, contenu, coin, origine);
   };
   const ouvrir = (oui: boolean): void => {
     panneau.hidden = !oui;
@@ -504,6 +530,11 @@ export function poserLeCoinQuiSuit(
     if (oui) void remplir();
   };
   b.addEventListener("click", () => ouvrir(panneau.hidden !== false));
+  //  UN SEUL PANNEAU À LA FOIS : « Confort » s'ouvre au même endroit, et
+  //  il arrête son clic avant le document. On l'écoute donc à la descente.
+  outils.addEventListener("click", (e) => {
+    if ((e.target as Element | null)?.closest(".wm-confort__bouton")) ouvrir(false);
+  }, true);
   //  ÉCHAP REFERME ET REND LE FOCUS. UN CLIC À CÔTÉ NE REFERME PAS : on
   //  l'ouvre pour noter ce qu'on lit, et sélectionner une phrase de la
   //  page le fermerait à chaque fois.
@@ -517,56 +548,45 @@ export function poserLeCoinQuiSuit(
 
 function remplirLePanneau(
   doc: Document,
-  panneau: HTMLElement,
+  contenu: HTMLElement,
   coin: Coin,
   origine: string,
 ): void {
-  const onglets = el(doc, "div", "wm-suit__onglets");
-  onglets.setAttribute("role", "group");
-  onglets.setAttribute("aria-label", "Mes favoris ou mes notes");
-  const favoris = el(doc, "div", "wm-suit__vue");
-  const notes = el(doc, "div", "wm-suit__vue");
-  const vues = [["Mes favoris", favoris], ["Mes notes", notes]] as const;
-  const boutons = vues.map(([mot, vue]) =>
-    bouton(doc, "wm-suit__onglet", mot, () => montrer(vue))
-  );
-  const montrer = (choisie: HTMLElement): void => {
-    vues.forEach(([, vue], i) => {
-      vue.hidden = vue !== choisie;
-      boutons[i].setAttribute("aria-pressed", String(vue === choisie));
-    });
-  };
-  onglets.append(...boutons);
-
+  //  FAVORIS ET NOTES L'UN SOUS L'AUTRE, sans onglets : tout se voit en
+  //  ouvrant (25 décembre, la proposition B).
   const ici = adressePropre(doc.location.href, origine);
   const deja = (): boolean => coin.contenu.favoris.some((f) => f.adresse === ici);
+  const mot = el(doc, "span", "wm-suit__mot");
   const garder = bouton(
     doc,
-    "wm-moncoin__bouton wm-moncoin__bouton--plein",
-    "Garder cette page",
+    "wm-moncoin__ajouter wm-suit__garder",
+    "",
     () => {
       if (ici === null || deja()) return;
       garder.disabled = true;
       void coin.garder({ nom: nomDeLaPage(doc.title), adresse: ici }).then((ok) => {
         if (!ok) {
           garder.disabled = false;
-          garder.textContent = coin.contenu.favoris.length >= FAVORIS_MAX
+          mot.textContent = coin.contenu.favoris.length >= FAVORIS_MAX
             ? `${FAVORIS_MAX} favoris, c'est le maximum`
             : "Pas gardée. Réessaie";
         }
       });
     },
   );
+  garder.append(plus(doc), mot);
   const peindreGarder = (): void => {
     garder.disabled = ici === null || deja();
-    garder.textContent = deja() ? "Cette page est gardée" : "Garder cette page";
+    mot.textContent = deja() ? "Cette page est gardée" : "Garder cette page";
   };
   coin.suivre(peindreGarder);
   peindreGarder();
-  favoris.append(listeDeFavoris(doc, coin, origine, false), garder);
-  notes.append(blocDeNote(doc, coin));
-  panneau.replaceChildren(onglets, favoris, notes);
-  montrer(favoris);
+  contenu.replaceChildren(
+    el(doc, "h3", "wm-moncoin__sous-titre", "Mes favoris"),
+    listeDeFavoris(doc, coin, origine, false),
+    garder,
+    blocDeNote(doc, coin),
+  );
 }
 
 /** La note part avant la page, et se relit au retour sur l'onglet. */

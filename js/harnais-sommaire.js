@@ -5314,7 +5314,10 @@ ${demande}`;
     return svg((d) => {
       const p = d.createElementNS(SVG2, "path");
       p.setAttribute("d", "M13 9.3A5.6 5.6 0 0 1 6.2 2.6a5.8 5.8 0 1 0 6.8 6.7z");
-      p.setAttribute("fill", "currentColor");
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", "currentColor");
+      p.setAttribute("stroke-width", "1.7");
+      p.setAttribute("stroke-linejoin", "round");
       return [
         p
       ];

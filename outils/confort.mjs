@@ -108,23 +108,16 @@ const bouton = await p.evaluate(() => {
     texte: b.textContent.trim(),
     picto: b.querySelector("svg") !== null,
     dansLeCoin: b.closest(".wm-coin") !== null,
-    //  LA CASSE EST UNE DÉCISION D'AFFICHAGE, PAS DU TEXTE. Le mot
-    //  s'écrit « Confort » dans le code, et c'est la feuille du coin
-    //  qui le met en capitales — ailleurs, dans la barre des annexes,
-    //  il reste en casse normale à côté de « Personnages »,
-    //  « Messagerie » et « Sombre ».
     motEcrit: b.querySelector("span")?.textContent ?? null,
-    casseAffichee: getComputedStyle(b.querySelector("span")).textTransform,
+    nomVisible: getComputedStyle(b.querySelector("span")).visibility,
   };
 });
 dire("le bouton de confort existe", bouton !== null);
 dire("il est dans le coin d'outils, pas dans un second coin", bouton?.dansLeCoin === true);
 dire(
   "IL EST PETIT : il tient dans la largeur du coin",
-  //  100 depuis le 8 octobre : la colonne s'est élargie de huit pixels
-  //  pour que « CONFORT » tienne une fois les icônes alignées à
-  //  gauche sur une fente fixe.
-  bouton !== null && bouton.l <= 100 && bouton.h <= 60,
+  //  Une icône de 48 depuis le 25 décembre : le nom est en bulle.
+  bouton !== null && bouton.l === 48 && bouton.h === 48,
   JSON.stringify(bouton),
 );
 dire(
@@ -133,9 +126,9 @@ dire(
   JSON.stringify(bouton?.motEcrit),
 );
 dire(
-  "et c'est la feuille du coin qui le met en capitales",
-  bouton?.casseAffichee === "uppercase",
-  String(bouton?.casseAffichee),
+  "SON NOM EST UNE BULLE, cachée tant qu'on ne le survole pas",
+  bouton?.nomVisible === "hidden",
+  String(bouton?.nomVisible),
 );
 dire("il a son pictogramme en tracé, pas une ligature", bouton?.picto === true);
 dire("il dit qu'il est replié", bouton?.deplie === "false");
@@ -160,7 +153,6 @@ async function ouvrirEtMesurer() {
     if (document.querySelector("#wm-confort-panneau").hidden) b.click();
     const pan = document.querySelector("#wm-confort-panneau");
     const r = pan.getBoundingClientRect();
-    const bR = b.getBoundingClientRect();
     return {
       ecran: innerWidth,
       x: Math.round(r.x),
@@ -172,8 +164,9 @@ async function ouvrirEtMesurer() {
       deplie: b.getAttribute("aria-expanded"),
       //  DANS L'ÉCRAN, des quatre côtés. C'est le défaut signalé.
       dedans: r.x >= 0 && r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight,
-      //  Et AU-DESSUS du bouton : vers le bas il n'y a que 16 px.
-      auDessus: Math.round(r.bottom) <= Math.round(bR.top) + 1,
+      //  Et À GAUCHE de la colonne, sans la couvrir.
+      aCote: Math.round(r.right) <=
+        Math.round(document.querySelector(".wm-coin").getBoundingClientRect().left),
       debordDuDocument: document.documentElement.scrollWidth > innerWidth,
     };
   });
@@ -182,7 +175,36 @@ async function ouvrirEtMesurer() {
 const ouvert = await ouvrirEtMesurer();
 dire("il s'ouvre au clic", ouvert.h > 0 && ouvert.deplie === "true", JSON.stringify(ouvert));
 dire("IL NE DÉPASSE PAS DE L'ÉCRAN", ouvert.dedans, JSON.stringify(ouvert));
-dire("il s'ouvre au-dessus du bouton", ouvert.auDessus, JSON.stringify(ouvert));
+dire("il s'ouvre à côté de la colonne", ouvert.aCote, JSON.stringify(ouvert));
+await p.hover(".wm-coin__theme");
+const bulle = await p.evaluate(() => {
+  const t = document.querySelector(".wm-coin__theme .wm-coin__texte");
+  return { vu: getComputedStyle(t).visibility, mot: t.textContent };
+});
+dire(
+  "LE NOM PARAÎT AU SURVOL",
+  bulle.vu === "visible" && bulle.mot === "Sombre",
+  JSON.stringify(bulle),
+);
+await p.mouse.move(5, 5);
+const sprites = await p.evaluate(() => {
+  const b = document.querySelector(".wm-confort__changer");
+  if (b === null) return null;
+  const corps = document.getElementById(b.getAttribute("aria-controls"));
+  const avant = corps.getBoundingClientRect().height;
+  b.click();
+  const apres = corps.getBoundingClientRect().height;
+  const dit = b.getAttribute("aria-expanded");
+  b.click();
+  return { avant, apres, dit, mot: b.textContent };
+});
+dire(
+  "LES DIX STYLES SONT REPLIÉS, et la ligne dit le style en cours",
+  sprites === null ||
+    sprites.avant === 0 && sprites.apres > 200 && sprites.dit === "true" &&
+      sprites.mot === "Ultra-Soleil, changer",
+  JSON.stringify(sprites),
+);
 dire("et il ne fait rien déborder horizontalement", !ouvert.debordDuDocument);
 
 // ── un réglage se coche, et ça se voit sur la page ──────────────────
@@ -766,18 +788,18 @@ for (const [nom, html] of [["LE FORUM", FORUM], ["UNE ANNEXE", ANNEXE]]) {
     ).map((e) => parseFloat(getComputedStyle(e).fontSize))
   );
   const rates = partout.maintenant.filter((t, i) => Math.abs(t - base[i] * 1.3) > 0.15).length;
-  //  LES ÉTIQUETTES DU COIN GARDENT LEUR TAILLE : à 130 %, « CONFORT »
-  //  sortait de l'écran. Elles sont exclues du relevé ci-dessus, et on
-  //  vérifie ici qu'elles tiennent dans leur bouton.
+  //  LES BULLES DU COIN GARDENT LEUR TAILLE. Exclues du relevé
+  //  ci-dessus, vérifiées ici : à gauche de leur bouton, et à l'écran.
   const coin = await q.evaluate(() =>
     [...document.querySelectorAll(".wm-coin__texte")].map((e) => ({
       taille: getComputedStyle(e).fontSize,
-      dedans: e.getBoundingClientRect().right <=
-        e.closest("button").getBoundingClientRect().right + 0.5,
+      //  La bulle s'ouvre à gauche du bouton : elle reste à l'écran.
+      dedans: e.getBoundingClientRect().left >= 0 &&
+        e.getBoundingClientRect().right <= e.closest("button").getBoundingClientRect().left,
     }))
   );
   dire(
-    `${nom} : à 130 %, les étiquettes du coin gardent leur taille et tiennent dans leur bouton`,
+    `${nom} : à 130 %, les bulles du coin gardent leur taille et restent à l'écran`,
     coin.every((c) => c.dedans),
     JSON.stringify(coin),
   );

@@ -377,6 +377,7 @@ for (const mouvement of ["normal", "réduit"]) {
   );
 
   await p.click(".wm-confort__bouton");
+  await p.click(".wm-confort__changer");
   await p.click('[data-wm-style="retro"]');
   await attendre("/retro/");
   let apres = await src();
@@ -464,6 +465,7 @@ for (const mouvement of ["normal", "réduit"]) {
   //  style du forum, sans recharger — et les décocher les rend animés.
   if (bouge) {
     await p.click(".wm-confort__bouton"); //  rouvert : la page a été rechargée
+    await p.click(".wm-confort__changer");
     await p.click('[data-wm-style="forum"]');
     await attendre("/forum/");
     const gel = async (oui) => {

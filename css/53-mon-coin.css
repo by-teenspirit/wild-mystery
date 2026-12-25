@@ -324,103 +324,158 @@
 
 /* ── celui qui suit ───────────────────────────────────────────────── */
 
-#modernbb .wm-suit {
-  position: relative;
-}
-
-#modernbb .wm-coin .wm-suit__bouton {
-  width: 100%;
-  padding-right: 8px;
-  padding-left: 12px;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
-  white-space: nowrap;
-}
-
-#modernbb .wm-coin .wm-suit--ouvert .wm-suit__bouton {
-  border-color: var(--wm-accent-primaire, #275e7a);
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
-}
-
-/*  À GAUCHE DU COIN, calé sur le bas de l'écran : au-dessus du bouton il
-    sortirait par le haut d'un petit écran. */
+/*  Sa place à l'écran est dans la feuille 10, avec celle de « Confort » :
+    les deux s'ouvrent au même endroit. */
 #modernbb .wm-suit__panneau {
-  position: fixed;
-  right: 128px;
-  bottom: 16px;
   z-index: 41;
   display: flex;
   overflow-y: auto;
-  width: 340px;
-  max-width: calc(100vw - 144px);
-  height: 460px;
-  max-height: calc(100vh - 32px);
   flex-direction: column;
-  padding: 16px;
+  padding: 12px 20px 20px;
   box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
-  gap: 12px;
   overscroll-behavior: contain;
 }
 
-#modernbb .wm-suit__onglets {
-  display: grid;
+#modernbb .wm-suit__tete {
+  display: flex;
+  min-height: 44px;
   flex: none;
-  padding: 4px;
-  border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-douce, #f3e1d2);
-  gap: 4px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-content: space-between;
 }
 
-#modernbb .wm-suit__onglet {
-  min-height: 44px;
-  padding: 0 8px;
+#modernbb .wm-suit__titre,
+#modernbb #page-body .wm-suit__titre {
+  font-size: 19px;
+}
+
+#modernbb .wm-suit__contenu {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+#modernbb .wm-suit__panneau .wm-moncoin__sous-titre {
+  font-family: inherit;
+  font-size: 14px;
+}
+
+/*  LA LISTE PREND SA HAUTEUR, puis défile : la note reste à l'écran
+    même avec soixante favoris. */
+#modernbb .wm-suit__contenu > .wm-moncoin__liste {
+  overflow-y: auto;
+  min-height: 106px;
+  max-height: 264px;
+  /*  13 de plus à droite, rendus par chaque ligne : la croix déborde
+      dans cette marge et tombe sous celle du titre. */
+  margin: 8px -13px 0 0;
+}
+
+#modernbb .wm-suit__contenu .wm-moncoin__un:first-child {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-suit__contenu .wm-moncoin__un {
+  min-height: 52px;
+  margin-right: 13px;
+}
+
+#modernbb .wm-suit__contenu .wm-moncoin__un > .wm-moncoin__lien {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0;
+}
+
+#modernbb .wm-suit__nom {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-suit__ou {
+  overflow: hidden;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+  font-weight: var(--wm-graisse-normale, 400);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*  44 AU DOIGT, 16 À L'ŒIL : la croix s'aligne sur le bord droit du
+    contenu, pas sur celui de sa cible. */
+#modernbb .wm-suit__croix {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: var(--wm-rayon-md, 8px);
   background: none;
   color: var(--wm-texte-corps, #4e3b30);
   cursor: pointer;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .wm-suit__onglet[aria-pressed="true"] {
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
+#modernbb .wm-suit__tete > .wm-suit__croix,
+#modernbb .wm-suit__contenu .wm-moncoin__un > .wm-suit__croix {
+  margin-right: -13px;
 }
 
-#modernbb .wm-suit__vue {
+#modernbb .wm-suit__croix:hover {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-suit__croix svg {
+  width: 18px;
+  height: 18px;
+}
+
+#modernbb .wm-suit__garder {
   display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
+  min-height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0 20px;
+  gap: 10px;
+  color: var(--wm-accent-fort, #1f5470);
 }
 
-#modernbb .wm-suit__vue > .wm-moncoin__liste {
-  overflow-y: auto;
-  min-height: 0;
-  flex: 1;
-  margin: 0;
+#modernbb .wm-suit__garder svg {
+  width: 18px;
+  height: 18px;
 }
 
-#modernbb .wm-suit__vue > .wm-moncoin__bouton {
+#modernbb .wm-suit__garder:disabled svg {
+  display: none;
+}
+
+#modernbb .wm-suit__garder:not(:disabled):hover {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-suit__garder:disabled {
+  border-style: solid;
+  border-color: var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: default;
+}
+
+#modernbb .wm-suit__contenu > .wm-moncoin__note {
   flex: none;
 }
 
-#modernbb .wm-suit__vue > .wm-moncoin__note {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
+#modernbb .wm-suit__contenu .wm-moncoin__note-tete {
+  margin-bottom: 8px;
 }
 
-#modernbb .wm-suit__vue .wm-moncoin__champ {
-  height: auto;
-  flex: 1;
+#modernbb .wm-suit__contenu .wm-moncoin__champ {
+  height: 120px;
   resize: none;
 }
 
@@ -430,20 +485,5 @@
   #modernbb .wm-moncoin__corps > .wm-moncoin__note {
     padding-right: 16px;
     padding-left: 16px;
-  }
-}
-
-/*  SUR UN TÉLÉPHONE, le panneau prend la largeur et passe au-dessus des
-    boutons, qui restent sous le pouce. */
-@media (max-width: 560px) {
-  #modernbb .wm-suit__panneau {
-    right: 12px;
-    bottom: 286px;
-    left: 12px;
-    width: auto;
-    max-width: none;
-    height: auto;
-    max-height: calc(100vh - 298px);
-    min-height: 220px;
   }
 }

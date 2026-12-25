@@ -293,45 +293,9 @@ body.wm-focus-visible #modernbb :focus-visible {
   position: relative;
 }
 
-/*  Le bouton reprend `.wm-coin__bouton` — même fond, même taille, même
-    cible tactile que le thème et les flèches. Il n'a besoin ici que de
-    son cadre, que les boutons groupés tiennent de leur conteneur. */
-#modernbb .wm-coin .wm-confort__bouton {
-  width: 100%;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
-}
-
-/*  Ouvert, le bouton le MONTRE — pas seulement l'annonce. Une nuance
-    seule ne suffirait pas : on prend le fond d'accent, comme un état
-    coché ailleurs dans la charte. */
-#modernbb .wm-confort--ouvert .wm-confort__bouton {
-  border-color: var(--wm-accent-primaire, #275e7a);
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
-}
-
-#modernbb .wm-coin .wm-confort__bouton svg {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
-
-/*  LE PANNEAU NE DÉPASSE PAS, et c'est tenu par trois réglages, pas
-    par un espoir :
-
-      · `right: 0` l'aligne sur le bord droit du coin, donc il s'ouvre
-        VERS LA GAUCHE, là où il y a de la place ;
-      · `bottom: calc(100% + 8px)` le pose AU-DESSUS du bouton : vers le
-        bas, il n'y a que 16 px avant le bord de l'écran ;
-      · `max-width: calc(100vw - 32px)` le borne à la fenêtre moins les
-        deux marges du coin. Sur un téléphone de 320 px, il se resserre
-        au lieu de sortir.
-
-    `max-height` et le défilement en plus : trois réglages tiennent
-    partout, mais un quatrième sur un écran bas ne doit pas pousser le
-    panneau hors de la vue. */
+/*  LE PANNEAU NE DÉPASSE PAS : dans la colonne d'outils, sa place et ses
+    bornes sont dans la feuille 10 ; dans une barre d'annexe, plus bas
+    ici. Il défile en lui-même quand il est plus haut que l'écran. */
 /*  `[hidden]` D'ABORD, ET C'EST UN PIÈGE MESURÉ. L'attribut `hidden` ne
     fait rien d'autre que `display: none` dans la feuille du
     navigateur — qui a la plus basse priorité qui existe. Un
@@ -347,113 +311,143 @@ body.wm-focus-visible #modernbb :focus-visible {
 #modernbb .wm-confort__panneau {
   position: absolute;
   box-sizing: border-box;
-  right: 0;
-  bottom: calc(100% + var(--wm-espace-8, 8px));
   z-index: 1;
 
   display: flex;
-  width: 272px;
+  width: 340px;
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 120px);
   overscroll-behavior: contain;
   flex-direction: column;
   overflow-y: auto;
-  padding: var(--wm-espace-8, 8px);
-  gap: var(--wm-espace-4, 4px);
+  padding: 12px 20px 20px;
 
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
   box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
-}
-
-/*  Le titre du panneau : il répète l'`aria-label`, pour l'œil cette
-    fois. Un panneau qui s'ouvre sans dire ce qu'il règle oblige à
-    deviner. */
-#modernbb .wm-confort__titre {
-  margin: 0 0 var(--wm-espace-4, 4px);
-  padding: 0 var(--wm-espace-4, 4px);
-  color: var(--wm-texte-doux, #6e5749);
+  color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-demi, 600);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
-/*  Un réglage : pleine largeur, texte à gauche, cible tactile pleine.
-    Il porte son propre fond — sans lui il héritait du transparent du
-    coin et se lisait sur la page. */
+#modernbb .wm-confort__tete,
+#modernbb .wm-confort__sprites-tete {
+  display: flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#modernbb .wm-confort__titre {
+  margin: 0;
+  padding: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.4;
+}
+
+#modernbb .wm-confort__titre--panneau {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 19px;
+  font-variation-settings: var(--wm-police-titre-axes, "SOFT" 0, "WONK" 1);
+  line-height: 1.2;
+}
+
+#modernbb .wm-confort__fermer {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -13px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+}
+
+#modernbb .wm-confort__fermer:hover {
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-confort__fermer svg {
+  width: 18px;
+  height: 18px;
+}
+
+/*  UN RÉGLAGE : son nom à gauche, son interrupteur à droite, un filet
+    entre deux lignes. */
 #modernbb .wm-confort__choix {
   display: flex;
   box-sizing: border-box;
   width: 100%;
-  min-height: var(--wm-cible-tactile, 44px);
+  min-height: 46px;
+  flex-direction: row-reverse;
   align-items: center;
-  gap: var(--wm-espace-10, 10px);
-  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
-
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
   border: 0;
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-douce, #f3e1d2);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  background: none;
   color: var(--wm-encre, #2e2018);
   cursor: pointer;
-
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-petit, 11.5px);
+  font-family: inherit;
+  font-size: 15px;
   font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.35;
   text-align: left;
 }
 
-/*  LA COCHE EST UNE FORME, pas une couleur. Un état qui ne se lit qu'à
-    la nuance disparaît pour une personne sur douze — et sur un panneau
-    d'accessibilité, ce serait une faute particulière. `aria-pressed` le
-    dit aussi à voix haute. */
-#modernbb .wm-confort__coche {
-  position: relative;
-  width: 16px;
-  height: 16px;
-  flex: none;
-  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-sm, 6px);
-  background: var(--wm-fond-page, #eecfb5);
+#modernbb .wm-confort__choix:hover {
+  color: var(--wm-accent-fort, #1f5470);
 }
 
-#modernbb .wm-confort__choix--coche {
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
+/*  L'INTERRUPTEUR SE LIT À SA FORME, pas seulement à sa couleur : la
+    pastille passe d'un bord à l'autre. `aria-pressed` le dit aussi. */
+#modernbb .wm-confort__coche {
+  display: flex;
+  box-sizing: border-box;
+  width: 42px;
+  height: 24px;
+  flex: none;
+  justify-content: flex-start;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-confort__coche::after {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+  content: "";
 }
 
 #modernbb .wm-confort__choix--coche .wm-confort__coche {
-  border-color: var(--wm-texte-inverse, #fffbf7);
-  background: transparent;
+  justify-content: flex-end;
+  background: var(--wm-accent-primaire, #275e7a);
 }
 
-/*  Le crochet, en deux traits de bordure tournés : pas un caractère —
-    « ✓ » dépend d'une police qui peut manquer, et il ne se centre pas
-    pareil d'un système à l'autre. */
-#modernbb .wm-confort__choix--coche .wm-confort__coche::after {
-  content: "";
+/*  LES TITRES DE GROUPE ET LES EXPLICATIONS S'ENTENDENT SANS SE VOIR :
+    un lecteur d'écran les annonce, la liste reste courte à l'œil. */
+#modernbb .wm-confort__choix-titre,
+#modernbb .wm-confort__detail {
   position: absolute;
-  top: 1px;
-  left: 4px;
-  width: 5px;
-  height: 9px;
-  border-right: 2px solid var(--wm-texte-inverse, #fffbf7);
-  border-bottom: 2px solid var(--wm-texte-inverse, #fffbf7);
-  transform: rotate(45deg);
-}
-
-/*  Le libellé se lit : la règle qui masque les textes du coin sous
-    760 px vaut pour les boutons à icône, pas pour ceux-ci, qui n'ont
-    que leur texte pour dire ce qu'ils font. */
-#modernbb .wm-confort__libelle {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip-path: none;
-  white-space: normal;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── 4 bis · le panneau complet (22 décembre) ─────────────────────── */
@@ -470,44 +464,20 @@ body.wm-focus-visible #modernbb :focus-visible {
     empêche la page de défiler dessous. */
 #modernbb .wm-confort__section {
   display: flex;
+  position: relative;
+  flex: none;
   flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
-}
-
-#modernbb .wm-confort__section + .wm-confort__section {
-  margin-top: var(--wm-espace-6, 6px);
-  padding-top: var(--wm-espace-8, 8px);
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
-}
-
-#modernbb .wm-confort__titre--panneau {
-  color: var(--wm-encre, #2e2018);
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-gras, 700);
 }
 
 #modernbb .wm-confort__choix-liste {
   display: flex;
   flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
-}
-
-#modernbb .wm-confort__textes {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 1px;
-}
-
-#modernbb .wm-confort__detail {
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-normale, 400);
-  line-height: 1.35;
-  opacity: 0.85;
 }
 
 #modernbb .wm-confort__choix:focus-visible,
 #modernbb .wm-confort__palier:focus-visible,
+#modernbb .wm-confort__fermer:focus-visible,
+#modernbb .wm-confort__changer:focus-visible,
 #modernbb .wm-confort__remettre:focus-visible {
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
   outline-offset: 2px;
@@ -518,7 +488,8 @@ body.wm-focus-visible #modernbb :focus-visible {
     module et ne suit pas le réglage : `data-wm-taille-fixe`). */
 #modernbb .wm-confort__paliers {
   display: flex;
-  gap: var(--wm-espace-4, 4px);
+  margin: 8px 0 14px;
+  gap: var(--wm-espace-6, 6px);
 }
 
 #modernbb .wm-confort__palier {
@@ -532,9 +503,9 @@ body.wm-focus-visible #modernbb :focus-visible {
   justify-content: flex-end;
   gap: 2px;
   padding: var(--wm-espace-4, 4px) 2px;
-  border: 2px solid transparent;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-douce, #f3e1d2);
+  background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-encre, #2e2018);
   cursor: pointer;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
@@ -552,7 +523,7 @@ body.wm-focus-visible #modernbb :focus-visible {
 }
 
 #modernbb .wm-confort__palier-nom {
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: 13px;
   font-weight: var(--wm-graisse-demi, 600);
   line-height: 1.2;
   white-space: nowrap;
@@ -563,6 +534,7 @@ body.wm-focus-visible #modernbb :focus-visible {
 #modernbb .wm-confort__remettre {
   box-sizing: border-box;
   min-height: var(--wm-cible-tactile, 44px);
+  flex: none;
   margin-top: var(--wm-espace-8, 8px);
   padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
@@ -571,7 +543,7 @@ body.wm-focus-visible #modernbb :focus-visible {
   color: var(--wm-encre, #2e2018);
   cursor: pointer;
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-petit, 11.5px);
+  font-size: 14px;
   font-weight: var(--wm-graisse-demi, 600);
 }
 
@@ -595,14 +567,12 @@ body.wm-focus-visible #modernbb :focus-visible {
 
 /* ── 5 · l'encart de notifications ────────────────────────────────── */
 
-/*  Au-dessus du coin d'outils, pas à côté : le coin tient le bas du
-    bord droit, et les deux côte à côte se disputeraient les soixante
-    derniers pixels (feuille `08` de la planche 50). */
+/*  À côté de la colonne d'outils, jamais dessus. */
 #modernbb .wm-notifs {
   position: fixed;
   z-index: 50;
-  right: var(--wm-espace-16, 16px);
-  bottom: 140px;
+  right: 92px;
+  bottom: 20px;
   max-width: 272px;
   padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
@@ -749,10 +719,35 @@ body.wm-focus-visible #modernbb :focus-visible {
     coche juste au-dessus : la carte choisie prend le fond d'accent ET un
     cadre plein de deux pixels sur ses quatre côtés. */
 #modernbb .wm-confort__sprites {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
-  margin-top: var(--wm-espace-8, 8px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-confort__sprites .wm-confort__titre {
+  color: var(--wm-encre, #2e2018);
+  font-size: 15px;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-confort__sprites-corps[hidden] {
+  display: none;
+}
+
+#modernbb .wm-confort__changer {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+#modernbb .wm-confort__changer:hover {
+  color: var(--wm-encre, #2e2018);
+  text-decoration: none;
 }
 
 /*  DIX STYLES, TROIS PAR LIGNE (22 décembre). Un par génération, de
@@ -807,7 +802,7 @@ body.wm-focus-visible #modernbb :focus-visible {
 }
 
 #modernbb .wm-confort__style-nom {
-  font-size: var(--wm-taille-legende, 10.5px);
+  font-size: 13px;
   font-weight: var(--wm-graisse-gras, 700);
   line-height: 1.2;
 }
@@ -817,12 +812,12 @@ body.wm-focus-visible #modernbb :focus-visible {
   padding: 0 var(--wm-espace-4, 4px);
   color: var(--wm-texte-doux, #6e5749);
   font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: 12px;
   line-height: 1.45;
 }
 
 #modernbb .wm-confort__style-detail {
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: 12px;
   line-height: 1.2;
   opacity: 0.85;
 }
@@ -873,12 +868,11 @@ body.wm-focus-visible #modernbb :focus-visible {
     `.wm-coin` est fixe en bas à droite, à 16 px du bord, et porte
     quatre boutons. On ancre donc le récapitulatif EN HAUT, et on lui
     donne pour plafond ce qui reste au-dessus du coin : la hauteur de
-    la fenêtre, moins les 88 du haut, moins les 16 du bas du coin, ses
-    190 de hauteur et les 16 d'écart entre eux.
+    la fenêtre, moins les 88 du haut, moins les 20 du bas de la
+    colonne, ses 258 de hauteur et les 16 d'écart entre eux.
 
-    LES 190 SONT MESURÉS SUR LE COIN RÉEL : quatre boutons de 40 et
-    trois écarts de 10. S'il gagne un cinquième bouton, ce nombre doit
-    changer — d'où le calcul écrit, et pas seulement le résultat. */
+    LES 258 : cinq boutons de 48, quatre écarts de 2, dix de cadre. S'il
+    gagne un bouton, ce nombre doit changer. */
 #modernbb .wm-recap[data-wm-pose="oui"] {
   display: block;
   position: fixed;
@@ -981,7 +975,7 @@ body.wm-focus-visible #modernbb :focus-visible {
   box-sizing: border-box;
   display: flex;
   width: 216px;
-  max-height: calc(100vh - 88px - 16px - 190px - 16px);
+  max-height: calc(100vh - 88px - 20px - 258px - 16px);
   flex-direction: column;
   gap: var(--wm-espace-12, 12px);
   overflow-y: auto;

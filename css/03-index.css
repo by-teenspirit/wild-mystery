@@ -1652,10 +1652,6 @@
   #modernbb .wm-vie__corps {
     grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
   }
-
-  #modernbb .wm-vie__corps > .wm-vie__une:only-child {
-    grid-column: 1 / -1;
-  }
 }
 
 /* ── la dernière activité ─────────────────────────────────────────── */
@@ -1753,6 +1749,46 @@
 
 #modernbb .wm-vie__geste:hover {
   background: var(--wm-accent-fort, #1f5470);
+}
+
+/*  SEULE, ELLE SE COUCHE. Un jour calme n'a qu'une activité : étirée sur
+    toute la largeur, la carte debout laissait le sprite au milieu d'un
+    grand vide. L'image passe à gauche, le bouton à droite. */
+@container (min-width: 600px) {
+  #modernbb .wm-vie__une:only-child {
+    display: grid;
+    grid-column: 1 / -1;
+    align-items: center;
+    column-gap: 22px;
+    grid-template-areas:
+      "image sorte geste"
+      "image phrase geste"
+      "image quand geste";
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+  }
+
+  #modernbb .wm-vie__une:only-child > .wm-vie__une-sorte {
+    grid-area: sorte;
+  }
+
+  #modernbb .wm-vie__une:only-child > .wm-vie__une-image {
+    min-height: 112px;
+    grid-area: image;
+  }
+
+  #modernbb .wm-vie__une:only-child > .wm-vie__une-phrase {
+    margin-top: 4px;
+    grid-area: phrase;
+  }
+
+  #modernbb .wm-vie__une:only-child > .wm-vie__une-quand {
+    grid-area: quand;
+  }
+
+  #modernbb .wm-vie__une:only-child > .wm-vie__geste {
+    margin-top: 0;
+    grid-area: geste;
+  }
 }
 
 /* ── le fil ───────────────────────────────────────────────────────── */

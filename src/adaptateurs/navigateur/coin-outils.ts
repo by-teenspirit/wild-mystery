@@ -46,7 +46,31 @@ export function lune(doc: Document): SVGSVGElement {
     const p = d.createElementNS(SVG, "path");
     //  Un disque dont on a mordu un second disque, écrit en une courbe.
     p.setAttribute("d", "M13 9.3A5.6 5.6 0 0 1 6.2 2.6a5.8 5.8 0 1 0 6.8 6.7z");
-    p.setAttribute("fill", "currentColor");
+    //  AU TRAIT, comme les quatre autres icônes de la colonne : pleine,
+    //  elle pesait plus lourd que ses voisines.
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", "currentColor");
+    p.setAttribute("stroke-width", "1.7");
+    p.setAttribute("stroke-linejoin", "round");
+    return [p];
+  }, doc);
+}
+
+/** La croix : fermer un panneau, retirer un favori. */
+export const croix = (doc: Document): SVGSVGElement =>
+  trait(doc, "M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6");
+
+/** Le plus : garder une page. */
+export const plus = (doc: Document): SVGSVGElement => trait(doc, "M8 3v10M3 8h10");
+
+function trait(doc: Document, trace: string): SVGSVGElement {
+  return svg((d) => {
+    const p = d.createElementNS(SVG, "path");
+    p.setAttribute("d", trace);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", "currentColor");
+    p.setAttribute("stroke-width", "1.6");
+    p.setAttribute("stroke-linecap", "round");
     return [p];
   }, doc);
 }
@@ -91,7 +115,8 @@ function bouton(doc: Document, classe: string, libelle: string): HTMLButtonEleme
   const b = doc.createElement("button");
   b.type = "button";
   b.className = classe;
-  //  Le libellé est visible ET annoncé : pas d'icône muette.
+  //  LE LIBELLÉ EST UNE BULLE, au survol et au clavier (25 décembre) ;
+  //  `aria-label` le dit de toute façon.
   const texte = doc.createElement("span");
   texte.className = "wm-coin__texte";
   texte.textContent = libelle;
@@ -154,7 +179,7 @@ export class CoinOutils {
     const b = this.#boutonTheme;
     if (!b) return;
     const vers = destination(theme);
-    const libelle = vers === "sombre" ? "SOMBRE" : "CLAIR";
+    const libelle = vers === "sombre" ? "Sombre" : "Clair";
     b.querySelector(".wm-coin__texte")!.textContent = libelle;
     b.setAttribute(
       "aria-label",
@@ -185,7 +210,9 @@ export class CoinOutils {
 
     const fleches = this.#doc.createElement("div");
     fleches.className = "wm-coin__fleches";
-    for (const [versLeHaut, libelle] of [[true, "HAUT"], [false, "BAS"]] as const) {
+    for (
+      const [versLeHaut, libelle] of [[true, "Haut de page"], [false, "Bas de page"]] as const
+    ) {
       const b = bouton(this.#doc, "wm-coin__bouton", libelle);
       b.insertBefore(chevron(versLeHaut, this.#doc), b.firstChild);
       b.setAttribute("aria-label", versLeHaut ? "Remonter en haut" : "Descendre en bas");

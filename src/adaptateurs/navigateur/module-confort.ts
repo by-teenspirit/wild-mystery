@@ -66,6 +66,7 @@ import {
   STYLES_PROPOSES,
 } from "../../navigateur/style-des-sprites.ts";
 import { adresseDuScript, racineDesDonnees } from "./catalogue.ts";
+import { croix } from "./coin-outils.ts";
 import { EVENEMENT_STYLE } from "./module-style-des-sprites.ts";
 
 function element(doc: Document, balise: string, classe: string, texte?: string): HTMLElement {
@@ -191,8 +192,6 @@ export function poserLAccessibilite(
   bouton.setAttribute("aria-expanded", "false");
   bouton.setAttribute("aria-controls", "wm-confort-panneau");
   bouton.appendChild(pictoAccessibilite(doc));
-  //  « Confort » en casse normale : la capitale du coin est une décision
-  //  de sa feuille (13 novembre).
   bouton.appendChild(
     element(doc, "span", dansLaBarre ? "wm-confort__mot" : "wm-coin__texte", "Confort"),
   );
@@ -210,7 +209,18 @@ export function poserLAccessibilite(
   );
   titre.id = unId("wm-confort-titre");
   panneau.setAttribute("aria-labelledby", titre.id);
-  panneau.appendChild(titre);
+  const tete = element(doc, "div", "wm-confort__tete");
+  const fermer = doc.createElement("button");
+  fermer.type = "button";
+  fermer.className = "wm-confort__fermer";
+  fermer.setAttribute("aria-label", "Fermer le confort de lecture");
+  fermer.appendChild(croix(doc));
+  fermer.addEventListener("click", () => {
+    montrer(false);
+    bouton.focus();
+  });
+  tete.append(titre, fermer);
+  panneau.appendChild(tete);
 
   //  L'annonce de « tout remettre par défaut ». Vide le reste du temps.
   const annonce = element(doc, "p", "wm-confort__annonce");
@@ -278,7 +288,7 @@ export function poserLAccessibilite(
 
   for (const groupe of GROUPES_DE_CONFORTS) {
     const section = element(doc, "div", "wm-confort__section");
-    const t = element(doc, "p", "wm-confort__titre", groupe.titre);
+    const t = element(doc, "p", "wm-confort__titre wm-confort__choix-titre", groupe.titre);
     t.id = unId("wm-confort-groupe");
     const liste = element(doc, "div", "wm-confort__choix-liste");
     liste.setAttribute("role", "group");
@@ -371,7 +381,9 @@ export function poserLAccessibilite(
   });
 
   ancre.append(bouton, panneau);
-  coin.appendChild(ancre);
+  //  AVANT LES FLÈCHES, dans la colonne d'outils : les panneaux d'un
+  //  côté, le défilement de l'autre. Dans une barre d'annexe, à la fin.
+  coin.insertBefore(ancre, coin.querySelector(":scope > .wm-coin__fleches"));
   rafraichir(prefs.conforts());
   marquerTaille(prefs.taille());
   //  Le panneau vient d'arriver dans une page peut-être déjà agrandie :
@@ -508,6 +520,27 @@ function blocDesSprites(
     !(doc.defaultView?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false) &&
     !(doc.body?.classList.contains(CLASSE_DE_CONFORT.animations) ?? false);
 
+  //  LES DIX APERÇUS SE DÉPLIENT : ils faisaient la moitié du panneau
+  //  pour un réglage qu'on touche une fois. Repliée, la ligne dit le
+  //  style en cours.
+  const corps = element(doc, "div", "wm-confort__sprites-corps");
+  corps.id = unId("wm-confort-sprites");
+  corps.hidden = true;
+  const changer = doc.createElement("button");
+  changer.type = "button";
+  changer.className = "wm-confort__changer";
+  changer.setAttribute("aria-controls", corps.id);
+  const direLeStyle = (): void => {
+    const nom = STYLES_PROPOSES.find((s) => s.style === prefs.styleDeSprite())?.nom ?? "";
+    changer.textContent = `${nom}, ${corps.hidden ? "changer" : "replier"}`;
+    changer.setAttribute("aria-label", `Sprites : ${changer.textContent}`);
+    changer.setAttribute("aria-expanded", String(!corps.hidden));
+  };
+  changer.addEventListener("click", () => {
+    corps.hidden = !corps.hidden;
+    direLeStyle();
+  });
+
   const choix: { style: StyleDeSprite; bouton: HTMLButtonElement }[] = [];
   const marquer = (actif: StyleDeSprite): void => {
     for (const c of choix) {
@@ -516,6 +549,7 @@ function blocDesSprites(
       c.bouton.tabIndex = oui ? 0 : -1;
       c.bouton.classList.toggle("wm-confort__style--choisi", oui);
     }
+    direLeStyle();
   };
   const choisir = (style: StyleDeSprite, focus: boolean): void => {
     prefs.poserStyleDeSprite(style);
@@ -571,7 +605,10 @@ function blocDesSprites(
   //  n'a pas un Pokémon, il prend le sprite de la génération suivante »
   //  — 22 décembre. La phrase est la sienne.
   const repli = element(doc, "p", "wm-confort__repli", PHRASE_DU_REPLI);
-  bloc.append(titre, groupe, repli);
+  const ligne = element(doc, "div", "wm-confort__sprites-tete");
+  ligne.append(titre, changer);
+  corps.append(groupe, repli);
+  bloc.append(ligne, corps);
   return {
     bloc,
     choisir: (style) => {

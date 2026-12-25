@@ -86,6 +86,26 @@ export function lireMonCoin(brut: unknown): MonCoin | null {
   };
 }
 
+/** D'où vient un favori, en un mot : « Sujet », « Boutique », le nom de
+ *  l'autre site. L'adresse suffit, rien n'est demandé au réseau. */
+export function provenance(adresse: string): string {
+  if (!adresse.startsWith("/")) {
+    try {
+      return new URL(adresse).hostname.replace(/^www\./, "");
+    } catch {
+      return "Autre site";
+    }
+  }
+  if (/^\/t(72|977)(p\d+)?-/.test(adresse)) return "Boutique";
+  if (/^\/h17-/.test(adresse)) return "Mon carnet";
+  if (/^\/t\d+/.test(adresse)) return "Sujet";
+  if (/^\/[cf]\d+/.test(adresse)) return "Forum";
+  if (/^\/h\d+/.test(adresse)) return "Annexe";
+  if (/^\/(u\d+|profile)/.test(adresse)) return "Profil";
+  if (/^\/privmsg/.test(adresse)) return "Messagerie";
+  return "Page du forum";
+}
+
 /** La ligne du bandeau replié : « 5 favoris et une note. » */
 export function resumeDuCoin(c: MonCoin): string {
   const n = c.favoris.length;

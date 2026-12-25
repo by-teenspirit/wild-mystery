@@ -2127,6 +2127,34 @@ async function monterLAccueil(
     await q.locator(".wm-vie__dit").innerText(),
   );
 
+  const calme = await monterLAccueil({
+    lignes: [
+      vie("refuge", a(23, 15, 0), "Jake Dalziel", {
+        especeId: 513,
+        espece: "Flamajou",
+        sujetId: 215,
+      }),
+    ],
+  });
+  const seule = await calme.q.evaluate(() => {
+    const c = (x) => document.querySelector(x).getBoundingClientRect();
+    const [carte, image, phrase, geste] = [
+      ".wm-vie__une",
+      ".wm-vie__une-image",
+      ".wm-vie__une-phrase",
+      ".wm-vie__geste",
+    ].map(c);
+    return {
+      haute: carte.height,
+      enLigne: image.right <= phrase.left && phrase.right <= geste.left,
+    };
+  });
+  dire(
+    "SEULE, L'ACTIVITÉ SE COUCHE : l'image, la phrase, le bouton sur une ligne",
+    seule.enLigne && seule.haute < 200,
+    JSON.stringify(seule),
+  );
+  await calme.ctx.close();
   // ── mon coin ──
   const bande = q.locator(".wm-moncoin");
   dire(
@@ -2168,14 +2196,41 @@ async function monterLAccueil(
         document.querySelector(".wm-coin__theme").getBoundingClientRect().top
     ) && (await suit.locator(".wm-moncoin__un").count()) === 3,
   );
-  await suit.locator(".wm-moncoin__bouton--plein").click();
+  const boite = await suit.boundingBox();
+  dire(
+    "FAVORIS ET NOTES SE VOIENT ENSEMBLE, SANS DÉFILER NI VIDE",
+    await suit.locator(".wm-moncoin__liste").isVisible() &&
+      await suit.locator("textarea").isVisible() &&
+      await suit.evaluate((e) => {
+        const champ = e.querySelector("textarea").getBoundingClientRect();
+        const r = e.getBoundingClientRect();
+        return e.scrollHeight <= e.clientHeight + 1 && r.bottom - champ.bottom < 30;
+      }),
+    JSON.stringify(boite),
+  );
+  dire(
+    "CHAQUE FAVORI DIT D'OÙ IL VIENT",
+    (await suit.locator(".wm-suit__ou").allInnerTexts()).join() ===
+      "Sujet,ailleurs.test,Sujet",
+    (await suit.locator(".wm-suit__ou").allInnerTexts()).join(),
+  );
+  dire(
+    "LES CROIX TOMBENT L'UNE SOUS L'AUTRE",
+    await suit.evaluate((e) =>
+      new Set(
+        [...e.querySelectorAll(".wm-suit__croix")].map((c) =>
+          Math.round(c.getBoundingClientRect().x)
+        ),
+      ).size === 1
+    ),
+  );
+  await suit.locator(".wm-suit__garder").click();
   await q.waitForTimeout(150);
   dire(
     "« GARDER CETTE PAGE » L'AJOUTE PARTOUT, SOUS SON TITRE",
     (await bande.locator(".wm-moncoin__puce").last().innerText()) === "Wild Mystery" &&
       /est gardée/.test(await suit.innerText()),
   );
-  await suit.locator(".wm-suit__onglet").nth(1).click();
   if (Deno.args.includes("--photo")) await q.screenshot({ path: "apercu-suit.png" });
   await suit.locator("textarea").fill("Une idée");
   dire(
@@ -2192,6 +2247,24 @@ async function monterLAccueil(
   await suit.press("Escape").catch(() => {});
   await suit.locator("textarea").press("Escape").catch(() => {});
   dire("ÉCHAP REFERME", !(await suit.isVisible()));
+  await q.click(".wm-suit__bouton");
+  await q.click(".wm-confort__bouton");
+  dire(
+    "UN SEUL PANNEAU À LA FOIS : « Confort » referme « Mon coin »",
+    !(await suit.isVisible()) && await q.locator("#wm-confort-panneau").isVisible(),
+  );
+  if (Deno.args.includes("--photo")) await q.screenshot({ path: "apercu-confort.png" });
+  await q.click(".wm-suit__bouton");
+  dire(
+    "ET « Mon coin » REFERME « Confort »",
+    await suit.isVisible() && !(await q.locator("#wm-confort-panneau").isVisible()),
+  );
+  await suit.locator(".wm-suit__tete .wm-suit__croix").click();
+  dire(
+    "LA CROIX REFERME ET REND LE FOCUS",
+    !(await suit.isVisible()) &&
+      await q.evaluate(() => document.activeElement?.classList.contains("wm-suit__bouton")),
+  );
   await q.reload();
   await q.waitForTimeout(700);
   dire(
@@ -2205,7 +2278,6 @@ async function monterLAccueil(
   const { q, ctx } = await monterLAccueil({ conflit: true });
   await q.click(".wm-suit__bouton");
   const suit = q.locator(".wm-suit__panneau");
-  await suit.locator(".wm-suit__onglet").nth(1).click();
   await suit.locator("textarea").fill("La mienne");
   await q.waitForTimeout(1300);
   dire(

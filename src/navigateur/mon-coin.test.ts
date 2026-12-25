@@ -4,6 +4,7 @@ import {
   adressePropre,
   lireMonCoin,
   nomDeLaPage,
+  provenance,
   resumeDuCoin,
 } from "./mon-coin.ts";
 
@@ -41,6 +42,25 @@ Deno.test("le nom d'une page perd le compteur de messages", () => {
   assertEquals(nomDeLaPage("(1) Pension d'Aulne"), "Pension d'Aulne");
   assertEquals(nomDeLaPage(" "), "Une page du forum");
   assertEquals([...nomDeLaPage("x".repeat(200))].length, 80);
+});
+
+Deno.test("un favori dit d'où il vient", () => {
+  const cas = {
+    "/t40-mon-rp": "Sujet",
+    "/t40p20-mon-rp#312": "Sujet",
+    "/t977-le-comptoir": "Boutique",
+    "/t72-boutique-speciale": "Boutique",
+    "/t720-un-rp": "Sujet",
+    "/h17-mon-carnet#mes-boites": "Mon carnet",
+    "/h1-par-ou-commencer": "Annexe",
+    "/f41-l-espace-rondoudou": "Forum",
+    "/c3-la-region": "Forum",
+    "/u4": "Profil",
+    "/privmsg?folder=inbox": "Messagerie",
+    "/": "Page du forum",
+    "https://www.exemple.fr/avatars": "exemple.fr",
+  };
+  for (const [adresse, dit] of Object.entries(cas)) assertEquals(provenance(adresse), dit);
 });
 
 Deno.test("la réponse de la base est relue ligne à ligne", () => {
