@@ -518,6 +518,7 @@ async function monter(
   };
   const demandes = [];
   const jetonsVus = [];
+  const usages = [];
   q.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
   if (Deno.env.get("WM_CONSOLE") === "1") {
     q.on("console", (m) => console.log("    console:", m.text().slice(0, 300)));
@@ -752,6 +753,16 @@ async function monter(
           oeufs ?? { oeufs: [], peutEclore: true, joursAvantLaProchaine: 0 },
         ),
       });
+    }
+
+    //  LES COMPTEURS D'USAGE (0166). À part dans `usages` : ils partent
+    //  tout seuls, et « un seul appel à l'ouverture » ne parle pas d'eux.
+    if (u.pathname.endsWith("/rpc/carnet_usage")) {
+      usages.push({
+        corps: JSON.parse(route.request().postData() ?? "{}"),
+        auth: route.request().headers().authorization,
+      });
+      return route.fulfill({ contentType: "application/json", body: '{"gardees":1}' });
     }
 
     //  MON COIN (0160) : le vrai détail est éprouvé par accueil.mjs.
@@ -1465,7 +1476,7 @@ async function monter(
 
   await q.goto(ADRESSE + fragment, { waitUntil: "load" });
   await q.waitForTimeout(900);
-  return { q, appels, demandes, jetonsVus, lesBrouillons: () => brouillonsVus };
+  return { q, appels, usages, demandes, jetonsVus, lesBrouillons: () => brouillonsVus };
 }
 
 // ── 1 · la liaison, une fois ────────────────────────────────────────
@@ -9747,6 +9758,101 @@ async function ouvrirUnPokemon(indice = 0) {
     "ET UNE SEULE FOIS PAR POKÉMON, MÊME QUAND LA FICHE SE REPEINT",
     appels.filter((a) => a.ou === "aVenir").length === 1,
     String(appels.filter((a) => a.ou === "aVenir").length),
+  );
+  await q.close();
+}
+
+{
+  //  ── CE QUE LE CARNET COMPTE (0166) ─────────────────────────────
+  const { q, usages } = await monter();
+  await q.waitForTimeout(500);
+  const partir = async () => {
+    const avant = usages.length;
+    await q.evaluate(() => dispatchEvent(new Event("pagehide")));
+    await q.waitForTimeout(250);
+    return usages.slice(avant).flatMap((x) => x.corps.p.entrees);
+  };
+  await q.evaluate(() => {
+    const corps = document.getElementById("wm-carnet-corps");
+    const ajoute = (attribut, mot, grise) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute(attribut, "identifiant-secret");
+      b.textContent = mot;
+      b.disabled = grise;
+      corps.prepend(b);
+    };
+    ajoute("data-wm-essai-mort", "Retirer Mon RP avec Xaden", false);
+    ajoute("data-wm-essai-grise", "Impossible", true);
+  });
+  await q.click("[data-wm-essai-mort]");
+  await q.waitForTimeout(1200);
+  await q.click("[data-wm-essai-grise]", { force: true });
+  await q.click('[data-wm-carnet-onglet="mon-sac"]');
+  await q.waitForTimeout(1200);
+  await q.click("[data-wm-carnet-replier]");
+  await q.waitForTimeout(1200);
+  await q.evaluate(async () => {
+    const { url } = await (await fetch(
+      "https://by-teenspirit.github.io/wild-mystery/data/supabase.json",
+    )).json();
+    await fetch(`${url}/rest/v1/rpc/une_fonction_absente`, { method: "POST", body: "{}" })
+      .catch(() => {});
+  });
+  await q.waitForTimeout(200);
+  const vus = await partir();
+  const a = (onglet, quoi, cle) =>
+    vus.find((e) => e.onglet === onglet && e.quoi === quoi && cle.test(e.cle));
+  dire(
+    "UNE VISITE, SON VERDICT ET SA DURÉE",
+    a("porte", "visite", /^ouvert$/)?.n === 1 && a("porte", "visite", /^ouvert$/).somme > 0,
+    JSON.stringify(vus),
+  );
+  dire(
+    "UN BOUTON QUI NE FAIT RIEN SE VOIT, UN BOUTON GRISÉ AUSSI",
+    a("mon-jeu", "sans-effet", /^wm-essai-mort$/)?.n === 1 &&
+      a("mon-jeu", "grise", /^wm-essai-grise$/)?.n === 1,
+  );
+  dire(
+    "ET UN BOUTON QUI MARCHE N'EST PAS ACCUSÉ",
+    a("mon-sac", "geste", /^wm-carnet-replier$/)?.n === 1 &&
+      a("mon-sac", "sans-effet", /./) === undefined,
+  );
+  dire(
+    "LES ONGLETS ET LEUR TEMPS",
+    a("mon-sac", "ouvert", /./)?.n === 1 && a("mon-sac", "temps", /./)?.somme >= 2 &&
+      a("mon-jeu", "bref", /./)?.n === 1,
+  );
+  dire(
+    "UN REFUS DE LA BASE DIT LEQUEL",
+    a("mon-sac", "refus", /^une_fonction_absente:/)?.n === 1,
+    JSON.stringify(vus.filter((e) => e.quoi === "refus")),
+  );
+  const parti = JSON.stringify(usages.map((x) => x.corps));
+  dire(
+    "NI NOM, NI TEXTE, NI IDENTIFIANT DANS CE QUI PART",
+    !/Xaden|Eliott|Vanner|secret|joueur|forumUserId|@[a-z]+\./i.test(parti) &&
+      usages.every((x) => /^(appareil,entrees)$/.test(Object.keys(x.corps.p).join())),
+    parti.slice(0, 300),
+  );
+  const pied = q.locator("[data-wm-usage]");
+  dire(
+    "LE CARNET LE DIT EN BAS DE PAGE",
+    /compte les clics.*Ni ton nom, ni tes textes/.test(await pied.innerText()),
+    await pied.innerText(),
+  );
+  await q.click("[data-wm-carnet-replier]");
+  await pied.locator("button").click();
+  await q.click("[data-wm-carnet-replier]");
+  dire(
+    "« NE PLUS COMPTER » ARRÊTE TOUT, ET JETTE CE QUI ATTENDAIT",
+    (await partir()).length === 0 && /ne compte rien/.test(await pied.innerText()),
+  );
+  await q.reload();
+  await q.waitForTimeout(600);
+  dire(
+    "ET LE CHOIX TIENT AU RECHARGEMENT",
+    (await partir()).length === 0 && /ne compte rien/.test(await pied.innerText()),
   );
   await q.close();
 }

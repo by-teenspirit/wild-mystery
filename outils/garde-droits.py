@@ -54,6 +54,7 @@ SORTIE = os.path.join(RACINE, "supabase", "tests", "garanties-droits.sql")
 #  demande d'être connecté.
 PUBLIQUES = {
     "carnet",
+    "carnet_usage",
     "carte_dresseur",
     "combat_du_sujet",
     "defi_du_sujet",

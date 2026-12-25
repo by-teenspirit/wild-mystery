@@ -52,6 +52,8 @@ import {
   poserLaBandeDuCoin,
   tenirLeCoinAJour,
 } from "../src/adaptateurs/navigateur/module-mon-coin.ts";
+import { poserLUsage } from "../src/adaptateurs/navigateur/module-usage.ts";
+import { envoyerLUsage } from "../src/adaptateurs/navigateur/usage-distant.ts";
 import { ouvrirLeCoin } from "../src/adaptateurs/navigateur/mon-coin-distant.ts";
 import { engagementsDepuis } from "../src/navigateur/engagements.ts";
 import { lireMesOeufs, nomsDeZones } from "../src/navigateur/oeufs.ts";
@@ -1358,6 +1360,25 @@ function brancherLaLiaison(acces: ConfigSupabase): void {
 //  l'affaire : un script trop vieux ne peut pas se plaindre lui-même.
 export const VERSION_DU_CONTRAT = 6; //  6 : Mes RP (0036, 0037)
 (globalThis as Record<string, unknown>).wmCarnetVersion = VERSION_DU_CONTRAT;
+
+//  ── CE QUI SERT, ET CE QUI COINCE (0166) ───────────────────────────
+//
+//  AVANT TOUT LE RESTE : il écoute les appels à la base, et le premier
+//  part à l'ouverture. Des compteurs sans nom, que la personne peut
+//  arrêter au bas du carnet.
+try {
+  poserLUsage({
+    doc: document,
+    fen: globalThis as unknown as Window & typeof globalThis,
+    stockage: RANGEMENT,
+    envoyer: async (appareil, entrees) => {
+      const acces = configDepuis(await lire("supabase.json"));
+      if (acces !== null) await envoyerLUsage(acces, lireLeLaissez(), appareil, entrees);
+    },
+  });
+} catch (e) {
+  console.error("wm/carnet : le compteur d'usage n'a pas pu se poser —", e);
+}
 
 //  LES ONGLETS D'ABORD, SANS DONNÉES. Cliquer doit marcher pendant que
 //  ça charge, sinon la page a l'air morte.

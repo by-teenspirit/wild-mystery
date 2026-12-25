@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(237);
+select plan(239);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -32,6 +32,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler carnet_de_la_session')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'carnet_de_la_session' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler carnet_usage')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'carnet_usage' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler carte_dresseur')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -206,6 +210,10 @@ select ok(has_function_privilege('anon', p.oid, 'execute'),
           'un visiteur déconnecté peut encore lire carnet')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'carnet' limit 1;
+select ok(has_function_privilege('anon', p.oid, 'execute'),
+          'un visiteur déconnecté peut encore lire carnet_usage')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'carnet_usage' limit 1;
 select ok(has_function_privilege('anon', p.oid, 'execute'),
           'un visiteur déconnecté peut encore lire carte_dresseur')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

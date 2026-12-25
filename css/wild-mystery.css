@@ -61,6 +61,7 @@
      · css/52-le-refuge.css
      · css/53-la-table-des-types.css
      · css/53-mon-coin.css
+     · css/54-l-usage-du-carnet.css
    ════════════════════════════════════════════════════════════════════ */
 
 
@@ -39913,5 +39914,36 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
     padding-right: 16px;
     padding-left: 16px;
   }
+}
+
+
+#modernbb .wm-carnet__usage {
+  margin: var(--wm-espace-24, 24px) 0 0;
+  padding: var(--wm-espace-12, 12px) 0 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#modernbb .wm-carnet__usage-bouton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__usage-bouton:hover {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-carnet__usage-bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
 }
 

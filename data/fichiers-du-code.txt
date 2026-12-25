@@ -53,6 +53,7 @@ css/51-le-marche-dans-les-boites.css
 css/52-le-refuge.css
 css/53-la-table-des-types.css
 css/53-mon-coin.css
+css/54-l-usage-du-carnet.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -389,6 +390,7 @@ src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
 src/adaptateurs/navigateur/module-theme-annexe.ts
 src/adaptateurs/navigateur/module-tw.ts
+src/adaptateurs/navigateur/module-usage.ts
 src/adaptateurs/navigateur/module-validation.ts
 src/adaptateurs/navigateur/module-vie.test.ts
 src/adaptateurs/navigateur/module-vie.ts
@@ -407,6 +409,7 @@ src/adaptateurs/navigateur/sac-du-joueur.ts
 src/adaptateurs/navigateur/stockage.ts
 src/adaptateurs/navigateur/sujets-par-compte.ts
 src/adaptateurs/navigateur/supabase.ts
+src/adaptateurs/navigateur/usage-distant.ts
 src/adaptateurs/supabase/appel.ts
 src/adaptateurs/supabase/boutique.test.ts
 src/adaptateurs/supabase/boutique.ts
@@ -769,6 +772,8 @@ src/navigateur/tableau-des-rp.test.ts
 src/navigateur/tableau-des-rp.ts
 src/navigateur/theme.test.ts
 src/navigateur/theme.ts
+src/navigateur/usage.test.ts
+src/navigateur/usage.ts
 src/navigateur/validation.test.ts
 src/navigateur/validation.ts
 src/navigateur/vie.test.ts
@@ -942,6 +947,7 @@ supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
 supabase/migrations/0162_l_apercu_montre_ce_qu_on_choisit.sql
 supabase/migrations/0163_un_gif_seul_et_le_fond_au_choix.sql
 supabase/migrations/0164_le_staff_offre_et_cherche_par_le_nom.sql
+supabase/migrations/0166_l_usage_du_carnet.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -977,6 +983,7 @@ supabase/tests/garanties-seuls-les-rp.sql
 supabase/tests/garanties-stats-de-carte.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
+supabase/tests/garanties-usage-du-carnet.sql
 supabase/tests/garanties-verrous.sql
 supabase/tests/garanties-vie-et-coin.sql
 supabase/tests/garanties-visages-retenus.sql

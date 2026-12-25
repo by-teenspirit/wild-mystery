@@ -395,6 +395,10 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
   assertEquals(vu.split("\n").map((l) => l.trim()).filter((l) => l !== ""), [
     "carnet",
     "carnet_reclamer",
+    //  `carnet_usage` (0166) : ajoute à des compteurs, et ne rend qu'un
+    //  nombre de lignes. L'écran où l'on se perd le plus est celui d'avant
+    //  la connexion. `carnet_usage_lire` n'y est pas : staff seulement.
+    "carnet_usage",
     "carte_dresseur",
     "combat_du_sujet",
     "defi_du_sujet",

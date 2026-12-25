@@ -1,0 +1,36 @@
+/* ════════════════════════════════════════════════════════════════════
+   Wild Mystery · 54 · L'usage du carnet
+
+   La phrase au bas du carnet qui dit ce qu'il compte, et le bouton pour
+   l'arrêter (0166). Posée par `module-usage.ts`.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-carnet__usage {
+  margin: var(--wm-espace-24, 24px) 0 0;
+  padding: var(--wm-espace-12, 12px) 0 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#modernbb .wm-carnet__usage-bouton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-fort, #1f5470);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__usage-bouton:hover {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-carnet__usage-bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
