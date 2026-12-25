@@ -32257,257 +32257,188 @@ body.wm-focus-visible #modernbb :focus-visible {
   background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-staff__corps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-14, 14px);
-}
-
-#modernbb .wm-staff__mot {
-  margin: 0;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-normal, 13.5px);
-  line-height: var(--wm-interligne-normal, 1.65);
-}
-
-#modernbb .wm-staff__mot--refus {
-  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  border: 1px solid var(--wm-danger-interdite, #a64430);
-  border-radius: var(--wm-espace-8, 8px);
-  color: var(--wm-danger-interdite, #a64430);
-}
-
-#modernbb .wm-staff__barre {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-8, 8px);
-}
-
-#modernbb .wm-staff__champ {
-  flex: 1 1 14em;
-  min-width: 0;
-  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-espace-8, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-texte-corps, #4e3b30);
-  font: inherit;
-  font-size: var(--wm-taille-normal, 13.5px);
-}
-
-#modernbb button.wm-staff__chercher,
-#modernbb button.wm-staff__donner {
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
-  border: 1px solid var(--wm-fond-nuit, #3a2a22);
-  border-radius: var(--wm-espace-8, 8px);
-  background: var(--wm-fond-nuit, #3a2a22);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-demi, 600);
-}
-
-#modernbb button.wm-staff__chercher:hover,
-#modernbb button.wm-staff__donner:hover {
-  background: var(--wm-accent-fort, #1f5470);
-}
-
-#modernbb button.wm-staff__donner:disabled {
-  opacity: 0.45;
-  cursor: progress;
-}
-
-#modernbb .wm-staff__tete {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-10, 10px);
-  align-items: baseline;
-  padding-bottom: var(--wm-espace-8, 8px);
-  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
-}
-
-#modernbb .wm-staff__pseudo {
-  color: var(--wm-texte-corps, #4e3b30);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-titre-section, 19px);
-  font-weight: var(--wm-graisse-demi, 600);
-}
-
-#modernbb .wm-staff__compte,
-#modernbb .wm-staff__depuis,
-#modernbb .wm-staff__score {
-  color: var(--wm-texte-pale, #69564c);
-  font-size: var(--wm-taille-petit, 11.5px);
-}
-
-#modernbb .wm-staff__score {
-  margin-left: auto;
-}
-
-#modernbb .wm-staff__vue {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-14, 14px);
-}
-
-#modernbb .wm-staff__rayon {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-6, 6px);
-}
-
-#modernbb .wm-staff__rayon-titre {
-  margin: 0;
-  color: var(--wm-accent-terre, #8b4725);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-demi, 600);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
-#modernbb .wm-staff__liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#modernbb .wm-staff__ligne,
-#modernbb .wm-staff__deja {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-10, 10px);
-  align-items: center;
-  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
-  border-radius: var(--wm-espace-8, 8px);
-  background: var(--wm-fond-terre, #f8eae1);
-  font-size: var(--wm-taille-normal, 13.5px);
-}
-
-#modernbb .wm-staff__nom {
-  flex: 0 0 11em;
-  color: var(--wm-texte-corps, #4e3b30);
-  font-weight: var(--wm-graisse-demi, 600);
-}
-
-#modernbb .wm-staff__exigence {
-  flex: 1 1 16em;
-  min-width: 0;
-  color: var(--wm-texte-corps, #4e3b30);
-  font-size: var(--wm-taille-petit, 11.5px);
-}
-
-#modernbb .wm-staff__gain {
-  flex: 0 0 auto;
-  color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-etiquette, 10px);
-}
-
-#modernbb .wm-staff__date-champ {
-  flex: 0 0 auto;
-  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-espace-6, 6px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-texte-corps, #4e3b30);
-  font: inherit;
-  font-size: var(--wm-taille-petit, 11.5px);
-}
-
-#modernbb .wm-staff__deja {
-  background: none;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-petit, 11.5px);
-}
-
-#modernbb .wm-staff__date,
-#modernbb .wm-staff__par {
-  color: var(--wm-texte-pale, #69564c);
-  font-size: var(--wm-taille-etiquette, 10px);
-}
-
-#modernbb .wm-staff__par {
-  margin-left: auto;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-
 #modernbb .wm-annonce .wm-staff {
   padding: 0;
   border: 0;
   background: none;
 }
 
-#modernbb .wm-staff__passage {
+#modernbb .wm-staff__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-staff__corps [hidden] {
+  display: none !important;
+}
+
+#modernbb .wm-staff__onglets {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wm-espace-10, 10px);
-  align-items: baseline;
-  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
-  border-radius: var(--wm-espace-8, 8px);
+  gap: var(--wm-espace-2, 2px);
+  border-bottom: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb button.wm-staff__onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0 0 -1px;
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb button.wm-staff__onglet:hover {
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb button.wm-staff__onglet[aria-selected="true"] {
+  border-bottom-color: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb button.wm-staff__onglet:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: -2px;
+}
+
+#modernbb .wm-staff__point {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-staff__point--bon {
+  background: var(--wm-danger-paisible, #4f7a52);
+}
+
+#modernbb .wm-staff__point--souci {
+  background: var(--wm-rarete-rare-texte, #ad3c2b);
+}
+
+#modernbb .wm-staff__nombre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--wm-espace-6, 6px);
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+  color: var(--wm-famille-signalement-texte, #8a3f22);
   font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .wm-staff__dit {
-  color: var(--wm-texte-pale, #69564c);
-  font-weight: var(--wm-graisse-demi, 600);
+#modernbb .wm-staff__panneau {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-18, 18px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
-#modernbb .wm-staff__passage[data-wm-vu="oui"] {
-  background: var(--wm-fond-terre, #f8eae1);
+#modernbb .wm-staff__mot,
+#modernbb .wm-staff__aide {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
 }
 
-#modernbb .wm-staff__passage[data-wm-vu="oui"] .wm-staff__dit {
-  color: var(--wm-accent-terre, #8b4725);
-}
-
-#modernbb .wm-staff__passage[data-wm-vu="inconnu"] .wm-staff__dit {
+#modernbb .wm-staff__mot--refus {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-danger-interdite, #a64430);
+  border-radius: var(--wm-rayon-md, 8px);
   color: var(--wm-danger-interdite, #a64430);
 }
 
-#modernbb .wm-staff__vers {
-  margin-left: auto;
-  font-size: var(--wm-taille-etiquette, 10px);
+#modernbb .wm-staff__reussi {
+  color: var(--wm-danger-paisible, #4f7a52);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .wm-staff__clos {
-  margin-bottom: var(--wm-espace-16, 16px);
+#modernbb .wm-staff__surtitre {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-#modernbb .wm-staff__clos-titre {
+#modernbb .wm-staff__verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-staff__verdict--souci {
+  border-color: var(--wm-rarete-rare-texte, #ad3c2b);
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
+}
+
+#modernbb .wm-staff__signe {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--wm-danger-paisible, #4f7a52);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#modernbb .wm-staff__verdict--souci .wm-staff__signe {
+  background: var(--wm-rarete-rare-texte, #ad3c2b);
+}
+
+#modernbb .wm-staff__verdict-texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-#modernbb .wm-staff__clos-ligne[data-wm-etat="refuse"] .wm-staff__clos-etat,
-#modernbb .wm-staff__clos-ligne[data-wm-etat="abandonne"] .wm-staff__clos-etat {
-  color: var(--wm-danger-interdite, #a64430);
-  font-weight: var(--wm-graisse-demi, 600);
+#modernbb .wm-staff__verdict-titre {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  line-height: var(--wm-interligne-carte, 1.25);
 }
 
-#modernbb .wm-staff__clos-ligne[data-wm-etat="verrouille"] .wm-staff__clos-etat {
-  color: var(--wm-accent-terre, #8b4725);
-}
-
-#modernbb button.wm-staff__ranger {
-  margin-left: auto;
-}
-
-#modernbb .wm-staff__releve .wm-staff__mot--refus {
-  margin-bottom: var(--wm-espace-8, 8px);
+#modernbb .wm-staff__verdict-sous {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
 }
 
 #modernbb .wm-staff__taches {
   display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -32518,22 +32449,22 @@ body.wm-focus-visible #modernbb :focus-visible {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--wm-espace-6, 6px);
-  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-sm, 6px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
   font-size: var(--wm-taille-petit, 11.5px);
 }
 
 #modernbb .wm-staff__tache--en-retard {
   border-color: var(--wm-accent-terre, #8b4725);
-  background: var(--wm-fond-douce, #f3e1d2);
 }
 
 #modernbb .wm-staff__tache--en-erreur {
+  flex-basis: 100%;
   border-color: var(--wm-rarete-rare-texte, #ad3c2b);
-  background: var(--wm-fond-douce, #f3e1d2);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
 }
 
 #modernbb .wm-staff__tache-nom {
@@ -32547,17 +32478,399 @@ body.wm-focus-visible #modernbb :focus-visible {
   font-size: var(--wm-taille-etiquette, 10px);
 }
 
-#modernbb .wm-staff__tache-compte {
-  margin-left: auto;
-}
-
 #modernbb .wm-staff__tache-erreur {
   flex-basis: 100%;
   margin: var(--wm-espace-4, 4px) 0 0;
   color: var(--wm-rarete-rare-texte, #ad3c2b);
-  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
-  font-size: var(--wm-taille-etiquette, 10px);
+  font-size: var(--wm-taille-petit, 11.5px);
   overflow-wrap: anywhere;
+}
+
+#modernbb .wm-staff__liste,
+#modernbb .wm-staff__calmes,
+#modernbb .wm-staff__deja-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-staff__carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-staff__carte-tete {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  min-width: 0;
+}
+
+#modernbb .wm-staff__nom {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-staff__clos-titre {
+  overflow: hidden;
+  color: var(--wm-accent-primaire, #275e7a);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-staff__date,
+#modernbb .wm-staff__compte {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__qui {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-staff__etiquette {
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-staff__etiquette--refuse,
+#modernbb .wm-staff__etiquette--abandonne {
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+  color: var(--wm-famille-signalement-texte, #8a3f22);
+}
+
+#modernbb .wm-staff__calme {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__calme[data-wm-vu="inconnu"] {
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb .wm-staff__calmes {
+  gap: var(--wm-espace-4, 4px);
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb button.wm-staff__donner,
+#modernbb a.wm-staff__plein {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-encre, #2e2018);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-texte-inverse, #fffbf7);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb button.wm-staff__donner:hover,
+#modernbb a.wm-staff__plein:hover {
+  border-color: var(--wm-accent-fort, #1f5470);
+  background: var(--wm-accent-fort, #1f5470);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb button.wm-staff__creux,
+#modernbb button.wm-staff__puce {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: transparent;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb button.wm-staff__creux:hover,
+#modernbb button.wm-staff__puce:hover {
+  border-color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb button.wm-staff__puce {
+  border-radius: 999px;
+}
+
+#modernbb button.wm-staff__puce[aria-pressed="true"] {
+  border-color: var(--wm-accent-terre, #8b4725);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb button.wm-staff__donner:disabled,
+#modernbb button.wm-staff__creux:disabled {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+#modernbb .wm-staff__barre,
+#modernbb .wm-staff__champ-ligne,
+#modernbb .wm-staff__colonne {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-staff__champ-ligne--deux {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__colonne {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+#modernbb .wm-staff__colonne--etroite {
+  flex: 0 0 110px;
+}
+
+#modernbb .wm-staff__etiquette-champ {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-staff__facultatif {
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+#modernbb .wm-staff__champ {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-staff__champ:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 1px;
+}
+
+#modernbb .wm-staff__montant,
+#modernbb .wm-staff__date-champ {
+  width: 160px;
+}
+
+#modernbb .wm-staff__suggestions {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  list-style: none;
+}
+
+#modernbb button.wm-staff__suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--wm-espace-10, 10px);
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: none;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+  text-align: left;
+}
+
+#modernbb button.wm-staff__suggestion:hover,
+#modernbb button.wm-staff__suggestion:focus-visible {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  color: var(--wm-texte-corps, #4e3b30);
+  outline: none;
+}
+
+#modernbb .wm-staff__suggestion-nom {
+  flex: 1;
+  min-width: 0;
+}
+
+#modernbb .wm-staff__suggestion-numero {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__initiale {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__initiale--grande {
+  width: 44px;
+  height: 44px;
+  font-size: var(--wm-taille-titre-carte, 16px);
+}
+
+#modernbb .wm-staff__vue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-18, 18px);
+}
+
+#modernbb .wm-staff__tete {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  padding-bottom: var(--wm-espace-14, 14px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-staff__qui-est {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  min-width: 0;
+}
+
+#modernbb .wm-staff__pseudo {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-staff__offrir {
+  padding-bottom: var(--wm-espace-18, 18px);
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-staff__choix,
+#modernbb .wm-staff__actions,
+#modernbb .wm-staff__date-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__actions {
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-staff__medaille-liste {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  list-style: none;
+}
+
+#modernbb .wm-staff__ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-staff__ligne:first-child,
+#modernbb .wm-staff__ligne[hidden] + .wm-staff__ligne {
+  border-top: 0;
+}
+
+#modernbb .wm-staff__ligne-texte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  min-width: 0;
+}
+
+#modernbb .wm-staff__exigence {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__gain {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__ligne button.wm-staff__creux {
+  flex: none;
+}
+
+#modernbb .wm-staff__deja-bloc summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__deja-liste {
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-staff__deja {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-petit, 11.5px);
 }
 
 

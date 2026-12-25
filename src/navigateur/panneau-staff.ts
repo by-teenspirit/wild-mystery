@@ -98,8 +98,19 @@ export function enClair(code: string): string {
       return "La relève décerne celle-là toute seule : elle tombera à la " +
         "date où la condition a été remplie, pas à celle du clic.";
     case "OBJET_INCONNU":
-      return "Une récompense nomme un objet absent du catalogue. " +
-        "Rien n'a été versé.";
+      return "Cet objet n'est pas au catalogue. Rien n'a été versé.";
+    case "MOTIF_MANQUANT":
+      return "Écris pourquoi : le motif est obligatoire. Rien n'a été versé.";
+    case "MOTIF_TROP_LONG":
+      return "Le motif dépasse 300 caractères. Rien n'a été versé.";
+    case "UNE_CHOSE_A_LA_FOIS":
+      return "Offre soit des Pokédollars, soit un objet. Rien n'a été versé.";
+    case "MONTANT_HORS_BORNES":
+      return "Le montant doit aller de 1 à 1 000 000. Rien n'a été versé.";
+    case "QUANTITE_HORS_BORNES":
+      return "La quantité doit aller de 1 à 999. Rien n'a été versé.";
+    case "CADEAU_ILLISIBLE":
+      return "La base n'a pas pu lire ce cadeau. Rien n'a été versé.";
     default:
       return `La base a refusé (${code}).`;
   }

@@ -709,6 +709,8 @@ src/navigateur/notifications.test.ts
 src/navigateur/notifications.ts
 src/navigateur/oeufs.test.ts
 src/navigateur/oeufs.ts
+src/navigateur/panneau-staff-onglets.test.ts
+src/navigateur/panneau-staff-onglets.ts
 src/navigateur/panneau-staff.test.ts
 src/navigateur/panneau-staff.ts
 src/navigateur/pension-planche.test.ts
@@ -939,6 +941,7 @@ supabase/migrations/0159_le_duel_avec_toute_l_equipe.sql
 supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
 supabase/migrations/0162_l_apercu_montre_ce_qu_on_choisit.sql
 supabase/migrations/0163_un_gif_seul_et_le_fond_au_choix.sql
+supabase/migrations/0164_le_staff_offre_et_cherche_par_le_nom.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -963,6 +966,7 @@ supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-miracle.sql
 supabase/tests/garanties-naitre-avec-ses-attaques.sql
+supabase/tests/garanties-offrir.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-refuge.sql

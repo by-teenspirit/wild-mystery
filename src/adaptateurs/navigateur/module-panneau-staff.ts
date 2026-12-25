@@ -10,26 +10,28 @@
 //
 //  Le panneau du staff, posé sur un sujet de la zone de gestion.
 //
+//  ── QUATRE ONGLETS, UNE CHOSE À LA FOIS ─────────────────────────────
+//
+//  « On part sur la B » — 25 décembre, sur la maquette « Panneau du
+//  staff, deux directions » : La relève · À ranger · À répondre ·
+//  Membres. Un onglet porte un point (la relève) ou un nombre (ce qui
+//  attend) : on sait où regarder avant d'ouvrir quoi que ce soit.
+//
 //  ── LA SECTION CACHÉE N'EST PAS LA SÉCURITÉ ─────────────────────────
 //
-//  `/f106-gestion` ne montre rien aux invités, et c'est bien : le
-//  panneau ne traîne pas sous les yeux de tout le monde. Mais ce qui
-//  protège est `est_staff()`, côté base, qui refuse l'appel quelle que
-//  soit la page d'où il part. On pourrait coller ce panneau en pleine
-//  page d'accueil sans qu'un joueur puisse décerner quoi que ce soit.
+//  `/f106-gestion` ne montre rien aux invités, et c'est bien. Mais ce
+//  qui protège est `est_staff()`, côté base, qui refuse l'appel quelle
+//  que soit la page d'où il part.
 //
 //  ── IL FAUT LE LAISSEZ-PASSER DU CARNET ─────────────────────────────
 //
-//  `decerner_depuis_le_staff` est ouverte à `authenticated` et lit
-//  `auth_courant()`. La clé publiable ne suffit donc pas : il faut le
+//  Les fonctions du staff sont ouvertes à `authenticated` : il faut le
 //  jeton de la session, celui que le carnet garde déjà. Sans lui, le
 //  panneau dit de se connecter plutôt que d'échouer en silence.
 //
 //  ── ON RECONNAÎT LE PANNEAU À SON BALISAGE ──────────────────────────
 //
-//  `[data-wm-staff]` dans la page, jamais un numéro de sujet. Callista
-//  peut déplacer le sujet, le renommer, en ouvrir un second, sans
-//  qu'on touche au code.
+//  `[data-wm-staff]` dans la page, jamais un numéro de sujet.
 // ════════════════════════════════════════════════════════════════════
 
 import {
@@ -55,11 +57,25 @@ import {
   nomDuSujetClos,
   numeroDeMembre,
   numeroDeProfil,
-  parCategorie,
   type SujetARanger,
   SUJETS_SUIVIS,
   type SujetSuivi,
 } from "../../navigateur/panneau-staff.ts";
+import {
+  attendLeStaff,
+  cadeauArrive,
+  decoupe,
+  decrireLeCadeau,
+  type DernierMessage,
+  lireLesMembres,
+  lireLesObjets,
+  type MembresDuForum,
+  membresTrouves,
+  type Objet,
+  objetNomme,
+  pointDeLaReleve,
+  prenom,
+} from "../../navigateur/panneau-staff-onglets.ts";
 
 const CATEGORIES: Record<string, string> = {
   capture: "Capture",
@@ -68,12 +84,19 @@ const CATEGORIES: Record<string, string> = {
   speciale: "Spéciales",
 };
 
-/** Le refus de la base, en clair.
- *
- *  `avecLeLaissez` avale les erreurs et rend `undefined` : c'est le bon
- *  choix pour un bonus sur une page publique, et le mauvais ici. Un
- *  panneau qui dit « rien ne s'est passé » quand la base a dit
- *  « PAS_STAFF » envoie le staff chercher la panne ailleurs. */
+const ONGLETS = [
+  { cle: "releve", nom: "La relève" },
+  { cle: "ranger", nom: "À ranger" },
+  { cle: "repondre", nom: "À répondre" },
+  { cle: "membres", nom: "Membres" },
+] as const;
+type CleDOnglet = typeof ONGLETS[number]["cle"];
+
+const MEMOIRE = "wm.staff.onglet";
+
+/** Le refus de la base, en clair. Il LÈVE : un panneau qui dit « rien
+ *  ne s'est passé » quand la base a dit « PAS_STAFF » envoie le staff
+ *  chercher la panne ailleurs. */
 async function appel(
   acces: ConfigSupabase,
   jeton: string,
@@ -90,53 +113,36 @@ async function appel(
   throw new Error(enClair(code === null ? `HTTP_${reponse.status}` : code[0]));
 }
 
-/** Où, dans un sujet, telle personne a écrit — et le lien vers son
- *  message.
+/** Le dernier message d'un sujet suivi : sa dernière page, son dernier
+ *  bloc.
  *
- *  ── POURQUOI ON LIT LE SUJET ET PAS LA RECHERCHE ───────────────────
- *
- *  La recherche de Forumactif par auteur répondrait en un appel, mais
- *  elle est limitée dans le temps (« vous ne pouvez pas faire une
- *  nouvelle recherche si tôt ») : deux membres cherchés d'affilée et
- *  le panneau ne répond plus, sans qu'on comprenne pourquoi. Les
- *  trois sujets suivis sont courts, et les lire ne coûte rien.
- *
- *  ── LE BLOC DE PROFIL, PAS LE MESSAGE ──────────────────────────────
- *
- *  L'auteur se lit dans `.postprofile-name`, jamais dans le corps :
- *  un message qui cite quelqu'un porte son lien de profil, et on
- *  attribuerait le message à la personne citée. */
-async function ouAEcrit(
-  sujet: SujetSuivi,
-  qui: number,
-): Promise<{ sujet: SujetSuivi; vu: boolean; lien: string | null }> {
-  const pages = [sujet.chemin];
-  for (let i = 0; i < pages.length; i += 1) {
-    const reponse = await fetch(pages[i], { credentials: "same-origin" });
+ *  L'auteur se lit dans `.postprofile-name`, jamais dans le corps : un
+ *  message qui cite quelqu'un porte son lien de profil. */
+async function dernierMessage(sujet: SujetSuivi): Promise<DernierMessage | null> {
+  const lireLaPage = async (chemin: string) => {
+    const reponse = await fetch(chemin, { credentials: "same-origin" });
     if (!reponse.ok) throw new Error(`HTTP_${reponse.status}`);
-    const doc = new DOMParser().parseFromString(await reponse.text(), "text/html");
-
-    for (const bloc of doc.querySelectorAll(".post")) {
-      const lien = bloc.querySelector('.postprofile-name a[href*="/u"]');
-      if (lien === null) continue;
-      if (numeroDeProfil(lien.getAttribute("href") ?? "") !== qui) continue;
-      const ancre = ancreDuMessage(bloc.id);
-      return {
-        sujet,
-        vu: true,
-        lien: ancre === null ? sujet.chemin : `${sujet.chemin}#${ancre}`,
-      };
-    }
-
-    if (i === 0) {
-      pages.push(...autresPages(
-        [...doc.querySelectorAll(".pagination a")]
-          .map((a) => a.getAttribute("href") ?? ""),
-        sujet.chemin,
-      ));
-    }
-  }
-  return { sujet, vu: false, lien: null };
+    return new DOMParser().parseFromString(await reponse.text(), "text/html");
+  };
+  let doc = await lireLaPage(sujet.chemin);
+  const suivantes = autresPages(
+    [...doc.querySelectorAll(".pagination a")].map((a) => a.getAttribute("href") ?? ""),
+    sujet.chemin,
+  );
+  const derniere = suivantes.at(-1);
+  if (derniere !== undefined) doc = await lireLaPage(derniere);
+  const blocs = [...doc.querySelectorAll(".post")]
+    .filter((b) => b.querySelector(".postprofile-name") !== null);
+  const bloc = blocs.at(-1);
+  if (bloc === undefined) return null;
+  const lien = bloc.querySelector('.postprofile-name a[href*="/u"]');
+  const ancre = ancreDuMessage(bloc.id);
+  const page = derniere ?? sujet.chemin;
+  return {
+    auteur: lien === null ? null : numeroDeProfil(lien.getAttribute("href") ?? ""),
+    nom: (bloc.querySelector(".postprofile-name")?.textContent ?? "").trim(),
+    lien: ancre === null ? page : `${page}#${ancre}`,
+  };
 }
 
 function elem(nom: string, classe: string, texte = ""): HTMLElement {
@@ -144,6 +150,12 @@ function elem(nom: string, classe: string, texte = ""): HTMLElement {
   e.className = classe;
   if (texte !== "") e.textContent = texte;
   return e;
+}
+
+function bouton(classe: string, texte: string): HTMLButtonElement {
+  const b = elem("button", classe, texte) as HTMLButtonElement;
+  b.type = "button";
+  return b;
 }
 
 function lireLeJoueur(brut: unknown): JoueurVu | null {
@@ -162,356 +174,247 @@ function lireLeJoueur(brut: unknown): JoueurVu | null {
   };
 }
 
+const ILLISIBLE = "La base a répondu quelque chose d'illisible.";
+const message = (e: unknown) => e instanceof Error ? e.message : String(e);
+
 export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
   const hote = document.querySelector<HTMLElement>("[data-wm-staff]");
   if (hote === null) return;
 
-  const dire = (classe: string, texte: string) => {
-    hote.replaceChildren(elem("p", `wm-staff__mot ${classe}`, texte));
-  };
+  async function leJeton(): Promise<string | null> {
+    return (await laissezUtilisable({}, acces))?.jeton ?? null;
+  }
 
-  const corps = elem("div", "wm-staff__corps");
-  const barre = elem("form", "wm-staff__barre");
-  const champ = document.createElement("input");
-  champ.className = "wm-staff__champ";
-  champ.type = "text";
-  champ.placeholder = "numéro de membre, ou /u4";
-  champ.setAttribute("aria-label", "Numéro de membre");
-  const bouton = elem("button", "wm-staff__chercher", "Chercher");
-  (bouton as HTMLButtonElement).type = "submit";
-  barre.append(champ, bouton);
+  // ── LES ONGLETS ────────────────────────────────────────────────────
+  const barreDOnglets = elem("div", "wm-staff__onglets");
+  barreDOnglets.setAttribute("role", "tablist");
+  barreDOnglets.setAttribute("aria-label", "Le panneau du staff");
+  const boutons = new Map<CleDOnglet, HTMLButtonElement>();
+  const panneaux = new Map<CleDOnglet, HTMLElement>();
+  const nombres = new Map<CleDOnglet, HTMLElement>();
+  const point = elem("span", "wm-staff__point wm-staff__point--inconnu");
+  point.setAttribute("aria-hidden", "true");
 
-  const panneau = elem("div", "wm-staff__vue");
+  for (const o of ONGLETS) {
+    const b = bouton("wm-staff__onglet", "");
+    b.setAttribute("role", "tab");
+    b.id = `wm-staff-onglet-${o.cle}`;
+    b.setAttribute("aria-controls", `wm-staff-panneau-${o.cle}`);
+    b.dataset.wmOnglet = o.cle;
+    if (o.cle === "releve") b.append(point);
+    b.append(elem("span", "wm-staff__onglet-nom", o.nom));
+    const n = elem("span", "wm-staff__nombre");
+    n.hidden = true;
+    b.append(n);
+    nombres.set(o.cle, n);
+    b.addEventListener("click", () => ouvrir(o.cle));
+    boutons.set(o.cle, b);
+    barreDOnglets.append(b);
+
+    const panneau = elem("section", `wm-staff__panneau wm-staff__panneau--${o.cle}`);
+    panneau.id = `wm-staff-panneau-${o.cle}`;
+    panneau.setAttribute("role", "tabpanel");
+    panneau.setAttribute("aria-labelledby", b.id);
+    panneaux.set(o.cle, panneau);
+  }
+
+  /*  LES FLÈCHES PASSENT D'UN ONGLET À L'AUTRE, comme l'attend un
+      lecteur d'écran face à `role="tablist"`. */
+  barreDOnglets.addEventListener("keydown", (ev) => {
+    const cles = ONGLETS.map((o) => o.cle);
+    const ici = cles.indexOf(
+      (document.activeElement as HTMLElement | null)?.dataset.wmOnglet as CleDOnglet,
+    );
+    if (ici < 0) return;
+    const vers = ev.key === "ArrowRight"
+      ? (ici + 1) % cles.length
+      : ev.key === "ArrowLeft"
+      ? (ici - 1 + cles.length) % cles.length
+      : ev.key === "Home"
+      ? 0
+      : ev.key === "End"
+      ? cles.length - 1
+      : -1;
+    if (vers < 0) return;
+    ev.preventDefault();
+    ouvrir(cles[vers]);
+    boutons.get(cles[vers])?.focus();
+  });
+
+  function ouvrir(cle: CleDOnglet): void {
+    for (const o of ONGLETS) {
+      const choisi = o.cle === cle;
+      const b = boutons.get(o.cle)!;
+      b.setAttribute("aria-selected", choisi ? "true" : "false");
+      b.tabIndex = choisi ? 0 : -1;
+      panneaux.get(o.cle)!.hidden = !choisi;
+    }
+    //  UNE COMMODITÉ, PAS UNE DONNÉE : le panneau rouvre sur le dernier
+    //  onglet, et un stockage refusé ne casse rien.
+    try {
+      localStorage.setItem(MEMOIRE, cle);
+    } catch { /* stockage refusé : on rouvrira sur la relève */ }
+  }
+
+  function compter(cle: CleDOnglet, n: number | null): void {
+    const bulle = nombres.get(cle)!;
+    bulle.hidden = n === null || n === 0;
+    bulle.textContent = n === null || n === 0 ? "" : String(n);
+    const nom = ONGLETS.find((o) => o.cle === cle)!.nom;
+    boutons.get(cle)!.setAttribute(
+      "aria-label",
+      n === null || n === 0 ? nom : `${nom}, ${n} en attente`,
+    );
+  }
+
   const motDErreur = elem("p", "wm-staff__mot wm-staff__mot--refus");
   motDErreur.hidden = true;
-
-  async function avecLeJeton<T>(
-    quoi: (jeton: string) => Promise<T>,
-  ): Promise<T | null> {
-    const laissez = await laissezUtilisable({}, acces);
-    if (laissez === null) {
-      dire(
-        "wm-staff__mot--refus",
-        "Ouvre ton carnet d'abord : le panneau a besoin de ta session.",
-      );
-      return null;
-    }
-    return await quoi(laissez.jeton);
-  }
-
-  function afficher(vu: JoueurVu): void {
-    panneau.replaceChildren();
-    const tete = elem("div", "wm-staff__tete");
-    tete.append(
-      elem("span", "wm-staff__pseudo", vu.pseudo),
-      elem("span", "wm-staff__compte", `/u${vu.forumUserId}`),
-      elem("span", "wm-staff__score", `${vu.obtenues} / ${vu.total} médailles`),
-    );
-    panneau.append(tete);
-    panneau.append(surLeForum(vu.forumUserId));
-
-    if (vu.aDecerner.length === 0) {
-      panneau.append(
-        elem(
-          "p",
-          "wm-staff__mot",
-          "Rien à décerner à la main : la relève s'occupe de tout le reste.",
-        ),
-      );
-    }
-
-    for (const rang of parCategorie(vu.aDecerner)) {
-      const bloc = elem("section", "wm-staff__rayon");
-      bloc.append(
-        elem(
-          "h4",
-          "wm-staff__rayon-titre",
-          CATEGORIES[rang.categorie] ?? rang.categorie,
-        ),
-      );
-      const liste = elem("ul", "wm-staff__liste");
-      for (const med of rang.medailles) {
-        liste.append(ligne(vu, med));
-      }
-      bloc.append(liste);
-      panneau.append(bloc);
-    }
-
-    if (vu.obtenuesListe.length > 0) {
-      const deja = elem("section", "wm-staff__rayon");
-      deja.append(elem("h4", "wm-staff__rayon-titre", "Déjà obtenues"));
-      const liste = elem("ul", "wm-staff__liste");
-      for (const o of vu.obtenuesListe) {
-        const li = elem("li", "wm-staff__deja");
-        li.append(
-          elem("span", "wm-staff__nom", o.nom),
-          elem("span", "wm-staff__date", o.obtenueLe.slice(0, 10)),
-          elem("span", "wm-staff__par", o.par),
-        );
-        liste.append(li);
-      }
-      deja.append(liste);
-      panneau.append(deja);
-    }
-  }
-
-  /** Les trois sujets du staff, et si la personne y a écrit.
-   *
-   *  LA SECTION SE DESSINE AVANT DE SAVOIR, avec trois lignes « on
-   *  regarde… » qui se remplacent une à une. Attendre les trois
-   *  lectures avant d'afficher quoi que ce soit ferait un panneau qui
-   *  semble figé juste après une recherche réussie.
-   *
-   *  UNE LECTURE QUI ÉCHOUE LE DIT, et ne touche pas au reste : le
-   *  forum répond parfois 503, et « on ne sait pas » n'est pas « non
-   *  » — surtout pour « a signalé sa présentation », qui décide de
-   *  valider quelqu'un ou de le laisser attendre. */
-  function surLeForum(qui: number): HTMLElement {
-    const bloc = elem("section", "wm-staff__rayon");
-    bloc.append(elem("h4", "wm-staff__rayon-titre", "Sur le forum"));
-    const liste = elem("ul", "wm-staff__liste");
-    for (const sujet of SUJETS_SUIVIS) {
-      const li = elem("li", "wm-staff__passage");
-      li.append(elem("span", "wm-staff__nom", sujet.nom));
-      const dit = elem("span", "wm-staff__dit", "on regarde…");
-      li.append(dit);
-      liste.append(li);
-      ouAEcrit(sujet, qui)
-        .then(({ vu, lien }) => {
-          li.dataset.wmVu = vu ? "oui" : "non";
-          dit.textContent = vu ? "oui" : "non";
-          if (vu && lien !== null) {
-            const a = document.createElement("a");
-            a.className = "wm-staff__vers";
-            a.href = lien;
-            a.textContent = "voir le message";
-            li.append(a);
-          }
-        })
-        .catch(() => {
-          li.dataset.wmVu = "inconnu";
-          dit.textContent = "lecture impossible";
-        });
-    }
-    bloc.append(liste);
-    return bloc;
-  }
-
-  function ligne(vu: JoueurVu, med: MedailleACocher): HTMLElement {
-    const li = elem("li", "wm-staff__ligne");
-    const date = document.createElement("input");
-    date.className = "wm-staff__date-champ";
-    date.type = "date";
-    date.value = dateDuJour(new Date());
-    //  LE NAVIGATEUR BORNE AUSSI, mais on revérifie avant d'envoyer :
-    //  `max` ne tient pas si le champ est tapé à la main.
-    date.max = dateDuJour(new Date());
-    date.setAttribute("aria-label", `Date pour ${med.nom}`);
-
-    const donner = elem("button", "wm-staff__donner", "Décerner");
-    (donner as HTMLButtonElement).type = "button";
-    donner.addEventListener("click", async () => {
-      if (!dateAcceptable(date.value, new Date())) {
-        montrerLeRefus("Cette date n'est pas une date passée.");
-        return;
-      }
-      (donner as HTMLButtonElement).disabled = true;
-      try {
-        await avecLeJeton(async (jeton) => {
-          await appel(acces, jeton, "decerner_depuis_le_staff", {
-            forumUserId: vu.forumUserId,
-            medaille: med.slug,
-            le: date.value,
-          });
-          //  ON RELIT PLUTÔT QUE DE RETIRER LA LIGNE : la récompense
-          //  vient d'être versée, le compte a bougé, et la liste des
-          //  obtenues aussi. Une page qui se contenterait de masquer
-          //  la ligne afficherait un compte faux jusqu'au prochain
-          //  rechargement.
-          await chercher(vu.forumUserId);
-        });
-      } catch (e) {
-        (donner as HTMLButtonElement).disabled = false;
-        montrerLeRefus(e instanceof Error ? e.message : String(e));
-      }
-    });
-
-    li.append(
-      elem("span", "wm-staff__nom", med.nom),
-      elem("span", "wm-staff__exigence", med.exigence),
-      elem("span", "wm-staff__gain", med.recompense),
-      date,
-      donner,
-    );
-    return li;
-  }
-
   function montrerLeRefus(texte: string): void {
     motDErreur.textContent = texte;
     motDErreur.hidden = false;
   }
 
-  async function chercher(numero: number): Promise<void> {
-    motDErreur.hidden = true;
-    panneau.replaceChildren(elem("p", "wm-staff__mot", "Un instant…"));
-    try {
-      await avecLeJeton(async (jeton) => {
-        const vu = lireLeJoueur(
-          await appel(acces, jeton, "medailles_a_decerner", {
-            forumUserId: numero,
-          }),
-        );
-        if (vu === null) {
-          panneau.replaceChildren();
-          montrerLeRefus("La base a répondu quelque chose d'illisible.");
-          return;
-        }
-        afficher(vu);
-      });
-    } catch (e) {
-      panneau.replaceChildren();
-      montrerLeRefus(e instanceof Error ? e.message : String(e));
-    }
+  /** Un panneau qui ne peut rien montrer le dit chez lui, sans
+   *  emporter les autres. */
+  function direDans(panneau: HTMLElement, texte: string, refus = false): void {
+    panneau.replaceChildren(
+      elem("p", refus ? "wm-staff__mot wm-staff__mot--refus" : "wm-staff__mot", texte),
+    );
   }
 
-  barre.addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const numero = numeroDeMembre(champ.value);
-    if (numero === null) {
-      montrerLeRefus("Donne un numéro de membre, par exemple 4 ou /u4.");
-      return;
-    }
-    void chercher(numero);
-  });
+  // ── LES MEMBRES, CHARGÉS UNE FOIS ─────────────────────────────────
+  //  La recherche et « À répondre » en ont besoin tous les deux : un
+  //  seul appel, partagé.
+  let membresPromis: Promise<MembresDuForum> | null = null;
+  function lesMembres(): Promise<MembresDuForum> {
+    membresPromis ??= (async () => {
+      const jeton = await leJeton();
+      if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+      const lu = lireLesMembres(await appel(acces, jeton, "membres_pour_le_staff", {}));
+      if (lu === null) throw new Error(ILLISIBLE);
+      return lu;
+    })();
+    membresPromis.catch(() => {
+      membresPromis = null;
+    });
+    return membresPromis;
+  }
 
-  //  ── OÙ EN EST LA RELÈVE (0157) ──────────────────────────────────
+  // ════════════════════════════════════════════════════════════════
+  //  LA RELÈVE (0157)
   //
-  //  « si le MJ est bien passé » — 24 décembre. Les 23 et 24, trois
-  //  pannes se sont suivies et se sont toutes rapportées de la même
-  //  façon : « il est pas passé ». Chaque fois la réponse était dans
-  //  `releve_journal`, et chaque fois il a fallu plusieurs requêtes SQL
-  //  pour l'en sortir, pendant que l'œuf restait muet quatre jours.
-  //
-  //  CE BLOC EST EN PREMIER, et il se charge seul comme les sujets
-  //  clos : c'est la question qu'on vient poser en ouvrant le panneau.
-  const releve = elem("section", "wm-staff__rayon wm-staff__releve");
+  //  « si le MJ est bien passé » — 24 décembre. LE VERDICT D'ABORD, en
+  //  une phrase ; le détail des tâches dessous.
+  // ════════════════════════════════════════════════════════════════
+  const releve = panneaux.get("releve")!;
+  releve.classList.add("wm-staff__releve");
 
   function dessinerLaReleve(etat: EtatDeLaReleve): void {
-    const titre = elem("h4", "wm-staff__rayon-titre", "La relève");
-    titre.append(
-      //  SA PROPRE CLASSE : `wm-staff__compte` est le numéro du membre
-      //  cherché, et le lire ici donnait « jamais » à sa place.
-      elem(
-        "span",
-        "wm-staff__depuis",
-        ` ${depuisEnClair(etat.depuisEnSecondes)}`,
-      ),
-    );
-    releve.replaceChildren(titre);
+    const verdict = pointDeLaReleve(etat);
+    point.className = `wm-staff__point wm-staff__point--${verdict}`;
+    releve.replaceChildren();
 
     if (etat.taches.length === 0) {
       releve.append(
-        elem("p", "wm-staff__mot", "Aucun passage depuis deux jours."),
+        elem("p", "wm-staff__mot wm-staff__mot--refus", "Aucun passage depuis deux jours."),
       );
       return;
     }
 
-    /*  LE MOT QUI DÉSIGNE, avant le tableau. Une liste de vingt-trois
-        lignes ne dit rien à qui l'ouvre dans l'urgence ; une phrase qui
-        nomme la tâche, si. */
+    const depuis = depuisEnClair(etat.depuisEnSecondes);
+    const boite = elem("div", `wm-staff__verdict wm-staff__verdict--${verdict}`);
+    const signe = elem("span", "wm-staff__signe", verdict === "bon" ? "✓" : "!");
+    signe.setAttribute("aria-hidden", "true");
+    const dit = elem("div", "wm-staff__verdict-texte");
+    let titre: string;
+    let sous: string;
     if (etat.enErreur.length > 0) {
-      releve.append(elem(
-        "p",
-        "wm-staff__mot wm-staff__mot--refus",
-        `${etat.enErreur.join(", ")} : lis l'erreur plus bas.`,
-      ));
+      titre = `Un souci : ${etat.enErreur.join(", ")} en erreur`;
+      sous = `Dernier passage ${depuis}. L'erreur est écrite sur la tâche, plus bas.`;
     } else if (etat.sArreteDevant !== null) {
-      releve.append(elem(
-        "p",
-        "wm-staff__mot wm-staff__mot--refus",
-        `Le passage s'arrête devant « ${etat.sArreteDevant} » : ` +
-          "tout ce qui vient après n'a pas tourné.",
-      ));
+      titre = `Le passage s'arrête devant « ${etat.sArreteDevant} »`;
+      sous = `Dernier passage ${depuis}. Tout ce qui vient après n'a pas tourné.`;
+    } else if (verdict === "souci") {
+      titre = `Le Maître du Jeu n'est pas passé depuis ${depuis.replace(/^il y a /, "")}`;
+      sous = "Il passe d'habitude toutes les 5 minutes.";
+    } else {
+      titre = `Le Maître du Jeu est passé ${depuis}`;
+      sous = `Les ${etat.taches.length} tâches ont tourné, aucune erreur.`;
     }
+    dit.append(
+      elem("strong", "wm-staff__verdict-titre", titre),
+      elem("span", "wm-staff__verdict-sous", sous),
+    );
+    boite.append(signe, dit);
+    releve.append(
+      boite,
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Il passe toutes les 5 minutes. Si ce message dit plus de 15 minutes, " +
+          "ou s'il signale une erreur, c'est ici qu'on regarde en premier.",
+      ),
+    );
 
     const liste = elem("ul", "wm-staff__taches");
     for (const t of etat.taches) {
       const li = elem("li", `wm-staff__tache wm-staff__tache--${t.verdict}`);
-      li.append(
-        elem("span", "wm-staff__tache-nom", t.tache),
-        elem(
+      li.append(elem("span", "wm-staff__tache-nom", t.tache));
+      //  UNE TÂCHE EN ERREUR N'EST PAS « À JOUR », même passée à l'heure.
+      if (t.erreurs.length === 0 || t.retardEnSecondes > 0) {
+        li.append(elem(
           "span",
           "wm-staff__tache-quand",
           t.retardEnSecondes > 0
             ? `${depuisEnClair(t.retardEnSecondes)} que les autres`
-            : "au dernier passage",
-        ),
-      );
-      if (t.traites > 0) {
-        li.append(elem("span", "wm-staff__tache-compte", `${t.traites}`));
+            : "à jour",
+        ));
       }
-      for (const e of t.erreurs) {
-        li.append(elem("p", "wm-staff__tache-erreur", e));
-      }
+      if (t.traites > 0) li.append(elem("span", "wm-staff__tache-compte", `${t.traites}`));
+      for (const e of t.erreurs) li.append(elem("p", "wm-staff__tache-erreur", e));
       liste.append(li);
     }
     releve.append(liste);
   }
 
   async function chargerLaReleve(): Promise<void> {
-    const titre = elem("h4", "wm-staff__rayon-titre", "La relève");
-    const laissez = await laissezUtilisable({}, acces);
-    if (laissez === null) {
-      releve.replaceChildren(
-        titre,
-        elem("p", "wm-staff__mot", "Ouvre ton carnet pour voir la relève."),
-      );
+    const jeton = await leJeton();
+    if (jeton === null) {
+      direDans(releve, "Ouvre ton carnet pour voir la relève.");
       return;
     }
     try {
-      const lu = lirEtatDeLaReleve(
-        await appel(acces, laissez.jeton, "releve_etat", {}),
-      );
+      const lu = lirEtatDeLaReleve(await appel(acces, jeton, "releve_etat", {}));
       if (lu === null) {
-        releve.replaceChildren(
-          titre,
-          elem(
-            "p",
-            "wm-staff__mot wm-staff__mot--refus",
-            "La base a répondu quelque chose d'illisible.",
-          ),
-        );
+        direDans(releve, ILLISIBLE, true);
         return;
       }
       dessinerLaReleve(jugerLaReleve(lu, new Date()));
     } catch (e) {
-      releve.replaceChildren(
-        titre,
-        elem(
-          "p",
-          "wm-staff__mot wm-staff__mot--refus",
-          e instanceof Error ? e.message : String(e),
-        ),
-      );
+      point.className = "wm-staff__point wm-staff__point--souci";
+      direDans(releve, message(e), true);
     }
   }
 
-  //  ── LES SUJETS CLÔTURÉS À RANGER (0143) ─────────────────────────
+  // ════════════════════════════════════════════════════════════════
+  //  À RANGER (0143)
   //
-  //  « Ajouter un tag pour qu'on le déplace nous-mêmes, et afficher ça
-  //  dans le panneau staff » — 23 décembre. La relève pose
-  //  « [Clôturé] » et le verrou ; le staff déplace le sujet, puis
-  //  clique « Rangé », et la ligne s'en va.
-  //
-  //  LA LISTE SE CHARGE SEULE, au montage, sans attendre de recherche :
-  //  c'est ce qu'on vient voir en ouvrant le panneau. Sans session,
-  //  elle le dit chez elle, et ne remplace pas le reste du panneau.
-  const clos = elem("section", "wm-staff__rayon wm-staff__clos");
+  //  La relève pose « [Clôturé] » et le verrou ; le staff déplace le
+  //  sujet, puis le coche ici, et la ligne s'en va.
+  // ════════════════════════════════════════════════════════════════
+  const clos = panneaux.get("ranger")!;
+  clos.classList.add("wm-staff__clos");
 
   function dessinerLesClos(sujets: readonly SujetARanger[]): void {
-    const titre = elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger");
-    if (sujets.length > 0) titre.append(elem("span", "wm-staff__compte", ` ${sujets.length}`));
-    clos.replaceChildren(titre);
+    compter("ranger", sujets.length);
+    clos.replaceChildren(
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Après une clôture, le Maître du Jeu poste le bilan et verrouille le sujet. " +
+          "Il te reste à le déplacer dans les archives, puis à le cocher ici.",
+      ),
+    );
     if (sujets.length === 0) {
       clos.append(elem("p", "wm-staff__mot", "Rien à ranger."));
       return;
@@ -519,34 +422,38 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     const liste = elem("ul", "wm-staff__liste");
     for (const s of sujets) {
       const etat = etatDuSujetClos(s);
-      const li = elem("li", "wm-staff__ligne wm-staff__clos-ligne");
+      const li = elem("li", "wm-staff__carte wm-staff__clos-ligne");
       li.dataset.wmEtat = etat.cle;
       li.dataset.wmSujet = String(s.sujetId);
+      const tete = elem("div", "wm-staff__carte-tete");
       const lien = document.createElement("a");
       lien.className = "wm-staff__nom wm-staff__clos-titre";
       lien.href = `/t${s.sujetId}-`;
       lien.textContent = nomDuSujetClos(s);
-      const ranger = elem("button", "wm-staff__donner wm-staff__ranger", "Rangé");
-      (ranger as HTMLButtonElement).type = "button";
-      ranger.setAttribute("aria-label", `Marquer « ${nomDuSujetClos(s)} » comme rangé`);
+      tete.append(lien, elem("span", "wm-staff__date", `Clôturé le ${dateCourte(s.closLe)}`));
+      const ranger = bouton("wm-staff__creux wm-staff__ranger", "Je l'ai déplacé");
+      ranger.setAttribute("aria-label", `« ${nomDuSujetClos(s)} » : je l'ai déplacé`);
       ranger.addEventListener("click", async () => {
-        (ranger as HTMLButtonElement).disabled = true;
+        ranger.disabled = true;
         try {
-          const laissez = await laissezUtilisable({}, acces);
-          if (laissez === null) throw new Error("Ouvre ton carnet d'abord.");
-          await appel(acces, laissez.jeton, "ranger_un_sujet", { sujetId: s.sujetId });
-          //  ON RELIT, comme pour les médailles : un autre membre du
-          //  staff a pu ranger un sujet entre-temps.
+          const jeton = await leJeton();
+          if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+          await appel(acces, jeton, "ranger_un_sujet", { sujetId: s.sujetId });
+          //  ON RELIT : un autre membre du staff a pu ranger un sujet
+          //  entre-temps.
           await chargerLesClos();
         } catch (e) {
-          (ranger as HTMLButtonElement).disabled = false;
-          montrerLeRefus(e instanceof Error ? e.message : String(e));
+          ranger.disabled = false;
+          montrerLeRefus(message(e));
         }
       });
       li.append(
-        lien,
-        elem("span", "wm-staff__date", dateCourte(s.closLe)),
-        elem("span", "wm-staff__exigence wm-staff__clos-etat", etat.texte),
+        tete,
+        elem(
+          "span",
+          `wm-staff__etiquette wm-staff__clos-etat wm-staff__etiquette--${etat.cle}`,
+          etat.texte,
+        ),
         ranger,
       );
       liste.append(li);
@@ -555,49 +462,586 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
   }
 
   async function chargerLesClos(): Promise<void> {
-    const titre = elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger");
-    const laissez = await laissezUtilisable({}, acces);
-    if (laissez === null) {
-      clos.replaceChildren(
-        titre,
-        elem("p", "wm-staff__mot", "Ouvre ton carnet pour voir les sujets à ranger."),
-      );
+    const jeton = await leJeton();
+    if (jeton === null) {
+      direDans(clos, "Ouvre ton carnet pour voir les sujets à ranger.");
       return;
     }
     try {
       const sujets = lireLesSujetsARanger(
-        await appel(acces, laissez.jeton, "sujets_clos_a_ranger", {}),
+        await appel(acces, jeton, "sujets_clos_a_ranger", {}),
       );
       if (sujets === null) {
-        clos.replaceChildren(
-          titre,
-          elem(
-            "p",
-            "wm-staff__mot wm-staff__mot--refus",
-            "La base a répondu quelque chose d'illisible.",
-          ),
-        );
+        direDans(clos, ILLISIBLE, true);
         return;
       }
       dessinerLesClos(sujets);
     } catch (e) {
-      clos.replaceChildren(
-        titre,
-        elem(
-          "p",
-          "wm-staff__mot wm-staff__mot--refus",
-          e instanceof Error ? e.message : String(e),
-        ),
-      );
+      direDans(clos, message(e), true);
     }
   }
 
-  clos.append(
-    elem("h4", "wm-staff__rayon-titre", "Sujets clôturés à ranger"),
-    elem("p", "wm-staff__mot", "on regarde…"),
-  );
-  corps.append(releve, clos, barre, motDErreur, panneau);
+  // ════════════════════════════════════════════════════════════════
+  //  À RÉPONDRE (0164)
+  //
+  //  « que si la dernière personne qui a posté n'est pas un membre du
+  //  staff » — 25 décembre. Les trois sujets où l'on écrit au staff.
+  //  UNE LECTURE QUI ÉCHOUE LE DIT : « on ne sait pas » n'est pas
+  //  « rien à faire ».
+  // ════════════════════════════════════════════════════════════════
+  const repondre = panneaux.get("repondre")!;
+
+  async function chargerARepondre(): Promise<void> {
+    let staff: ReadonlySet<number>;
+    try {
+      staff = (await lesMembres()).staff;
+    } catch (e) {
+      direDans(repondre, message(e), true);
+      return;
+    }
+    const lus = await Promise.all(SUJETS_SUIVIS.map(async (sujet) => {
+      try {
+        return { sujet, dernier: await dernierMessage(sujet), lu: true };
+      } catch {
+        return { sujet, dernier: null, lu: false };
+      }
+    }));
+    const attendent = lus.filter((l) => attendLeStaff(l.dernier, staff));
+    compter("repondre", attendent.length);
+
+    repondre.replaceChildren(
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Les trois sujets où les membres écrivent au staff. Un sujet n'apparaît ici " +
+          "que si le dernier message n'est pas celui du staff : quelqu'un attend une réponse.",
+      ),
+    );
+    if (attendent.length === 0) {
+      repondre.append(elem("p", "wm-staff__mot", "Personne n'attend de réponse."));
+    } else {
+      const liste = elem("ul", "wm-staff__liste");
+      for (const { sujet, dernier } of attendent) {
+        const li = elem("li", "wm-staff__carte wm-staff__attente");
+        li.dataset.wmSujet = sujet.clef;
+        const tete = elem("div", "wm-staff__carte-tete");
+        const qui = elem("span", "wm-staff__date", "Dernier message de ");
+        qui.append(elem("strong", "wm-staff__qui", dernier!.nom || "quelqu'un"));
+        tete.append(elem("strong", "wm-staff__nom", sujet.nom), qui);
+        const aller = document.createElement("a");
+        aller.className = "wm-staff__plein wm-staff__repondre";
+        aller.href = dernier!.lien;
+        aller.textContent = "Lire et répondre";
+        li.append(tete, aller);
+        liste.append(li);
+      }
+      repondre.append(liste);
+    }
+    const autres = lus.filter((l) => !attendent.includes(l));
+    if (autres.length > 0) {
+      const pied = elem("ul", "wm-staff__calmes");
+      for (const { sujet, lu } of autres) {
+        const li = elem(
+          "li",
+          "wm-staff__calme",
+          lu
+            ? `✓ ${sujet.nom} : le staff a répondu en dernier.`
+            : `${sujet.nom} : lecture impossible, le forum n'a pas répondu.`,
+        );
+        li.dataset.wmVu = lu ? "calme" : "inconnu";
+        pied.append(li);
+      }
+      repondre.append(pied);
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  MEMBRES
+  //
+  //  « On peut rechercher facilement un membre même avec le début de
+  //  son nom ? » — 25 décembre. Le numéro et `/u7` marchent encore.
+  // ════════════════════════════════════════════════════════════════
+  const membres = panneaux.get("membres")!;
+  const barre = elem("form", "wm-staff__barre");
+  const etiquette = elem("label", "wm-staff__etiquette-champ", "Chercher un membre");
+  etiquette.setAttribute("for", "wm-staff-cherche");
+  const champ = document.createElement("input");
+  champ.id = "wm-staff-cherche";
+  champ.className = "wm-staff__champ";
+  champ.type = "text";
+  champ.autocomplete = "off";
+  champ.placeholder = "Le début d'un nom, ou un numéro de membre";
+  champ.setAttribute("role", "combobox");
+  champ.setAttribute("aria-autocomplete", "list");
+  champ.setAttribute("aria-expanded", "false");
+  champ.setAttribute("aria-controls", "wm-staff-suggestions");
+  const suggestions = elem("ul", "wm-staff__suggestions");
+  suggestions.id = "wm-staff-suggestions";
+  suggestions.setAttribute("role", "listbox");
+  suggestions.setAttribute("aria-label", "Membres trouvés");
+  suggestions.hidden = true;
+  barre.append(etiquette, champ, suggestions);
+  const vue = elem("div", "wm-staff__vue");
+  membres.append(barre, vue);
+
+  let catalogue: Membre[] = [];
+  type Membre = MembresDuForum["membres"][number];
+
+  function proposer(): void {
+    const trouves = membresTrouves(catalogue, champ.value);
+    suggestions.replaceChildren();
+    for (const m of trouves) {
+      const li = elem("li", "wm-staff__suggestion-ligne");
+      li.setAttribute("role", "presentation");
+      const b = bouton("wm-staff__suggestion", "");
+      b.setAttribute("role", "option");
+      const initiale = elem("span", "wm-staff__initiale", m.pseudo.slice(0, 1).toUpperCase());
+      initiale.setAttribute("aria-hidden", "true");
+      const { avant, gras, apres } = decoupe(m.pseudo, champ.value);
+      const nom = elem("span", "wm-staff__suggestion-nom");
+      nom.append(
+        document.createTextNode(avant),
+        elem("strong", "", gras),
+        document.createTextNode(apres),
+      );
+      b.append(
+        initiale,
+        nom,
+        elem("span", "wm-staff__suggestion-numero", `n° ${m.forumUserId}`),
+      );
+      b.addEventListener("click", () => choisir(m));
+      li.append(b);
+      suggestions.append(li);
+    }
+    const ouvert = trouves.length > 0;
+    suggestions.hidden = !ouvert;
+    champ.setAttribute("aria-expanded", ouvert ? "true" : "false");
+  }
+
+  function choisir(m: Membre): void {
+    champ.value = m.pseudo;
+    suggestions.hidden = true;
+    champ.setAttribute("aria-expanded", "false");
+    void chercher(m.forumUserId);
+  }
+
+  champ.addEventListener("focus", () => {
+    lesMembres().then((lu) => {
+      catalogue = [...lu.membres];
+      proposer();
+    }).catch(() => {/* la recherche par numéro marche encore */});
+  });
+  champ.addEventListener("input", () => {
+    motDErreur.hidden = true;
+    proposer();
+  });
+  champ.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowDown" && !suggestions.hidden) {
+      ev.preventDefault();
+      suggestions.querySelector<HTMLButtonElement>("button")?.focus();
+    } else if (ev.key === "Escape") {
+      suggestions.hidden = true;
+      champ.setAttribute("aria-expanded", "false");
+    }
+  });
+  suggestions.addEventListener("keydown", (ev) => {
+    const tous = [...suggestions.querySelectorAll<HTMLButtonElement>("button")];
+    const ici = tous.indexOf(document.activeElement as HTMLButtonElement);
+    if (ev.key === "ArrowDown" && ici < tous.length - 1) {
+      ev.preventDefault();
+      tous[ici + 1].focus();
+    } else if (ev.key === "ArrowUp") {
+      ev.preventDefault();
+      (ici > 0 ? tous[ici - 1] : champ).focus();
+    } else if (ev.key === "Escape") {
+      champ.focus();
+      suggestions.hidden = true;
+    }
+  });
+
+  barre.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const trouves = membresTrouves(catalogue, champ.value);
+    if (trouves.length === 1) {
+      choisir(trouves[0]);
+      return;
+    }
+    //  LE NUMÉRO MARCHE SANS LA LISTE : si `membres_pour_le_staff`
+    //  n'a pas répondu, le panneau reste utilisable.
+    const numero = numeroDeMembre(champ.value);
+    if (numero !== null) {
+      suggestions.hidden = true;
+      void chercher(numero);
+      return;
+    }
+    montrerLeRefus(
+      trouves.length === 0
+        ? "Personne ne correspond. Essaie le début du nom, ou un numéro de membre comme 4 ou /u4."
+        : "Plusieurs membres correspondent : choisis dans la liste.",
+    );
+  });
+
+  async function chercher(numero: number): Promise<void> {
+    motDErreur.hidden = true;
+    vue.replaceChildren(elem("p", "wm-staff__mot", "Un instant…"));
+    const jeton = await leJeton();
+    if (jeton === null) {
+      vue.replaceChildren();
+      montrerLeRefus("Ouvre ton carnet d'abord : le panneau a besoin de ta session.");
+      return;
+    }
+    try {
+      const vu = lireLeJoueur(
+        await appel(acces, jeton, "medailles_a_decerner", { forumUserId: numero }),
+      );
+      if (vu === null) {
+        vue.replaceChildren();
+        montrerLeRefus(ILLISIBLE);
+        return;
+      }
+      afficher(vu);
+    } catch (e) {
+      vue.replaceChildren();
+      montrerLeRefus(message(e));
+    }
+  }
+
+  function afficher(vu: JoueurVu): void {
+    vue.replaceChildren();
+    const tete = elem("div", "wm-staff__tete");
+    const initiale = elem(
+      "span",
+      "wm-staff__initiale wm-staff__initiale--grande",
+      vu.pseudo.slice(0, 1).toUpperCase(),
+    );
+    initiale.setAttribute("aria-hidden", "true");
+    const qui = elem("div", "wm-staff__qui-est");
+    const sous = elem("span", "wm-staff__compte", `membre n° ${vu.forumUserId} · `);
+    const profil = document.createElement("a");
+    profil.href = `/u${vu.forumUserId}`;
+    profil.textContent = "voir le profil";
+    sous.append(profil);
+    qui.append(elem("span", "wm-staff__pseudo", vu.pseudo), sous);
+    tete.append(initiale, qui);
+    vue.append(tete, offrir(vu), medailles(vu));
+  }
+
+  // ── OFFRIR (0164) — en premier, demandé sur la maquette ───────────
+  let objets: Objet[] | null = null;
+  async function lesObjets(): Promise<Objet[]> {
+    if (objets !== null) return objets;
+    const reponse = await fetch(`${acces.url}/rest/v1/objet?select=slug,nom&order=nom`, {
+      credentials: "omit",
+      headers: { apikey: acces.clePubliable, Accept: "application/json" },
+    });
+    if (!reponse.ok) {
+      throw new Error(`Le catalogue des objets n'a pas répondu (HTTP ${reponse.status}).`);
+    }
+    const lu = lireLesObjets(await reponse.json());
+    if (lu === null) throw new Error(ILLISIBLE);
+    objets = lu;
+    return lu;
+  }
+
+  function offrir(vu: JoueurVu): HTMLElement {
+    const bloc = elem("section", "wm-staff__bloc wm-staff__offrir");
+    bloc.append(
+      elem("h4", "wm-staff__surtitre", "Offrir quelque chose"),
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Pour un gain d'événement, un lot, un geste du staff. Ça arrive dans son sac " +
+          "ou son porte-monnaie, et le motif reste noté avec ton nom.",
+      ),
+    );
+
+    let quoi: "argent" | "objet" = "argent";
+    const choix = elem("div", "wm-staff__choix");
+    choix.setAttribute("role", "group");
+    choix.setAttribute("aria-label", "Quoi offrir");
+    const parArgent = bouton("wm-staff__puce", "Des Pokédollars");
+    const parObjet = bouton("wm-staff__puce", "Un objet");
+    choix.append(parArgent, parObjet);
+
+    const ligneArgent = elem("div", "wm-staff__champ-ligne");
+    const lblMontant = elem("label", "wm-staff__etiquette-champ", "Combien de Pokédollars ?");
+    const montant = document.createElement("input");
+    montant.className = "wm-staff__champ wm-staff__montant";
+    montant.id = `wm-staff-montant-${vu.forumUserId}`;
+    montant.inputMode = "numeric";
+    montant.value = "";
+    montant.placeholder = "500";
+    lblMontant.setAttribute("for", montant.id);
+    ligneArgent.append(lblMontant, montant);
+
+    const ligneObjet = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+    const colObjet = elem("div", "wm-staff__colonne");
+    const lblObjet = elem("label", "wm-staff__etiquette-champ", "Quel objet ?");
+    const objet = document.createElement("input");
+    objet.className = "wm-staff__champ wm-staff__objet";
+    objet.id = `wm-staff-objet-${vu.forumUserId}`;
+    objet.placeholder = "Le début du nom de l'objet";
+    objet.autocomplete = "off";
+    const liste = document.createElement("datalist");
+    liste.id = `wm-staff-objets-${vu.forumUserId}`;
+    objet.setAttribute("list", liste.id);
+    lblObjet.setAttribute("for", objet.id);
+    colObjet.append(lblObjet, objet, liste);
+    const colQuantite = elem("div", "wm-staff__colonne wm-staff__colonne--etroite");
+    const lblQuantite = elem("label", "wm-staff__etiquette-champ", "Combien ?");
+    const quantite = document.createElement("input");
+    quantite.className = "wm-staff__champ wm-staff__quantite";
+    quantite.id = `wm-staff-quantite-${vu.forumUserId}`;
+    quantite.inputMode = "numeric";
+    quantite.value = "1";
+    lblQuantite.setAttribute("for", quantite.id);
+    colQuantite.append(lblQuantite, quantite);
+    ligneObjet.append(colObjet, colQuantite);
+
+    const ligneMotif = elem("div", "wm-staff__champ-ligne");
+    const lblMotif = elem("label", "wm-staff__etiquette-champ", "Pourquoi ? ");
+    lblMotif.append(elem("span", "wm-staff__facultatif", "(obligatoire)"));
+    const motif = document.createElement("input");
+    motif.className = "wm-staff__champ wm-staff__motif";
+    motif.id = `wm-staff-motif-${vu.forumUserId}`;
+    motif.maxLength = 300;
+    motif.placeholder = "Par exemple : gagnante de l'événement de Noël";
+    lblMotif.setAttribute("for", motif.id);
+    ligneMotif.append(lblMotif, motif);
+
+    const actions = elem("div", "wm-staff__actions");
+    const envoyer = bouton("wm-staff__donner wm-staff__offrir-bouton", "Offrir");
+    const dit = elem("p", "wm-staff__mot wm-staff__offrir-mot");
+    dit.setAttribute("aria-live", "polite");
+    actions.append(envoyer, dit);
+
+    const decrire = () =>
+      decrireLeCadeau({
+        forumUserId: vu.forumUserId,
+        prenom: prenom(vu.pseudo),
+        quoi,
+        montant: montant.value,
+        objet: objetNomme(objets ?? [], objet.value),
+        quantite: quantite.value,
+        motif: motif.value,
+      });
+    const rafraichir = () => {
+      parArgent.setAttribute("aria-pressed", quoi === "argent" ? "true" : "false");
+      parObjet.setAttribute("aria-pressed", quoi === "objet" ? "true" : "false");
+      ligneArgent.hidden = quoi !== "argent";
+      ligneObjet.hidden = quoi !== "objet";
+      envoyer.textContent = decrire().bouton;
+    };
+    parArgent.addEventListener("click", () => {
+      quoi = "argent";
+      rafraichir();
+    });
+    parObjet.addEventListener("click", () => {
+      quoi = "objet";
+      rafraichir();
+      lesObjets().then((tous) => {
+        liste.replaceChildren(...tous.map((o) => {
+          const opt = document.createElement("option");
+          opt.value = o.nom;
+          return opt;
+        }));
+        rafraichir();
+      }).catch((e) => {
+        dit.className = "wm-staff__mot wm-staff__mot--refus wm-staff__offrir-mot";
+        dit.textContent = message(e);
+      });
+    });
+    for (const c of [montant, objet, quantite, motif]) c.addEventListener("input", rafraichir);
+
+    envoyer.addEventListener("click", async () => {
+      const cadeau = decrire();
+      if (!cadeau.ok) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus wm-staff__offrir-mot";
+        dit.textContent = cadeau.manque;
+        return;
+      }
+      envoyer.disabled = true;
+      dit.className = "wm-staff__mot wm-staff__offrir-mot";
+      dit.textContent = "Un instant…";
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        const lu = cadeauArrive(await appel(acces, jeton, "offrir", cadeau.appel));
+        dit.className = "wm-staff__mot wm-staff__reussi wm-staff__offrir-mot";
+        dit.textContent = lu ?? "C'est fait.";
+        //  LE MOTIF SE VIDE : un second clic par réflexe ne renvoie pas
+        //  le même cadeau, il demande un nouveau motif.
+        motif.value = "";
+        rafraichir();
+      } catch (e) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus wm-staff__offrir-mot";
+        dit.textContent = message(e);
+      } finally {
+        envoyer.disabled = false;
+      }
+    });
+
+    bloc.append(choix, ligneArgent, ligneObjet, ligneMotif, actions);
+    rafraichir();
+    return bloc;
+  }
+
+  // ── LES MÉDAILLES À DÉCERNER À LA MAIN ─────────────────────────────
+  function medailles(vu: JoueurVu): HTMLElement {
+    const bloc = elem("section", "wm-staff__bloc wm-staff__medailles");
+    bloc.append(
+      elem("h4", "wm-staff__surtitre", "Médailles à décerner toi-même"),
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Le Maître du Jeu décerne seul celles qu'il sait compter (captures, niveaux, " +
+          "badges, RP, messages…). Celles-ci, il ne peut pas les voir : c'est à vous de juger. " +
+          "Celles déjà obtenues n'apparaissent pas.",
+      ),
+    );
+
+    if (vu.aDecerner.length === 0) {
+      bloc.append(
+        elem("p", "wm-staff__mot", "Rien à décerner à la main : la relève s'occupe du reste."),
+      );
+    } else {
+      const cats = [...new Set(vu.aDecerner.map((m) => m.categorie))];
+      let filtre: string | null = null;
+      const puces = elem("div", "wm-staff__choix");
+      puces.setAttribute("role", "group");
+      puces.setAttribute("aria-label", "Familles de médailles");
+      const ligneDate = elem("div", "wm-staff__date-ligne");
+      const lblDate = elem("label", "wm-staff__etiquette-champ", "Obtenue le");
+      const date = document.createElement("input");
+      date.className = "wm-staff__champ wm-staff__date-champ";
+      date.id = `wm-staff-date-${vu.forumUserId}`;
+      date.type = "date";
+      date.value = dateDuJour(new Date());
+      //  LE NAVIGATEUR BORNE AUSSI, mais on revérifie avant d'envoyer :
+      //  `max` ne tient pas si le champ est tapé à la main.
+      date.max = dateDuJour(new Date());
+      lblDate.setAttribute("for", date.id);
+      ligneDate.append(lblDate, date);
+
+      const liste = elem("ul", "wm-staff__medaille-liste");
+      const lignes: { li: HTMLElement; categorie: string }[] = [];
+      for (const med of vu.aDecerner) {
+        const li = elem("li", "wm-staff__ligne");
+        const txt = elem("div", "wm-staff__ligne-texte");
+        txt.append(
+          elem("strong", "wm-staff__nom", med.nom),
+          elem("span", "wm-staff__exigence", med.exigence),
+          elem("span", "wm-staff__gain", med.recompense),
+        );
+        const donner = bouton("wm-staff__creux wm-staff__donner-medaille", "Décerner");
+        donner.setAttribute("aria-label", `Décerner « ${med.nom} »`);
+        donner.addEventListener("click", async () => {
+          if (!dateAcceptable(date.value, new Date())) {
+            montrerLeRefus("Cette date n'est pas une date passée.");
+            return;
+          }
+          donner.disabled = true;
+          try {
+            const jeton = await leJeton();
+            if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+            await appel(acces, jeton, "decerner_depuis_le_staff", {
+              forumUserId: vu.forumUserId,
+              medaille: med.slug,
+              le: date.value,
+            });
+            //  ON RELIT PLUTÔT QUE DE RETIRER LA LIGNE : la récompense
+            //  vient d'être versée, et le compte a bougé.
+            await chercher(vu.forumUserId);
+          } catch (e) {
+            donner.disabled = false;
+            montrerLeRefus(message(e));
+          }
+        });
+        li.append(txt, donner);
+        liste.append(li);
+        lignes.push({ li, categorie: med.categorie });
+      }
+
+      const filtrer = () => {
+        for (const { li, categorie } of lignes) {
+          li.hidden = filtre !== null && categorie !== filtre;
+        }
+        for (const b of puces.querySelectorAll<HTMLButtonElement>("button")) {
+          b.setAttribute(
+            "aria-pressed",
+            (b.dataset.wmFiltre ?? null) === (filtre ?? "") ? "true" : "false",
+          );
+        }
+      };
+      if (cats.length > 1) {
+        const tout = bouton("wm-staff__puce", `Toutes · ${vu.aDecerner.length}`);
+        tout.dataset.wmFiltre = "";
+        tout.addEventListener("click", () => {
+          filtre = null;
+          filtrer();
+        });
+        puces.append(tout);
+        for (const c of cats) {
+          const n = vu.aDecerner.filter((m) => m.categorie === c).length;
+          const b = bouton("wm-staff__puce", `${CATEGORIES[c] ?? c} · ${n}`);
+          b.dataset.wmFiltre = c;
+          b.addEventListener("click", () => {
+            filtre = c;
+            filtrer();
+          });
+          puces.append(b);
+        }
+        bloc.append(puces);
+      }
+      bloc.append(ligneDate, liste);
+      filtrer();
+    }
+
+    const deja = document.createElement("details");
+    deja.className = "wm-staff__deja-bloc";
+    deja.append(
+      elem("summary", "wm-staff__score", `Déjà obtenues : ${vu.obtenues} sur ${vu.total}`),
+    );
+    if (vu.obtenuesListe.length > 0) {
+      const l = elem("ul", "wm-staff__deja-liste");
+      for (const o of vu.obtenuesListe) {
+        const li = elem("li", "wm-staff__deja");
+        li.append(
+          elem("span", "wm-staff__nom", o.nom),
+          elem("span", "wm-staff__date", `le ${dateCourte(o.obtenueLe)} · ${o.par}`),
+        );
+        l.append(li);
+      }
+      deja.append(l);
+    }
+    bloc.append(deja);
+    return bloc;
+  }
+
+  // ── MONTAGE ────────────────────────────────────────────────────────
+  direDans(releve, "on regarde…");
+  direDans(clos, "on regarde…");
+  direDans(repondre, "on regarde…");
+  const corps = elem("div", "wm-staff__corps");
+  corps.append(barreDOnglets, ...panneaux.values(), motDErreur);
   hote.replaceChildren(corps);
-  void chargerLaReleve();
-  void chargerLesClos();
+
+  let depart: CleDOnglet = "releve";
+  try {
+    const garde = localStorage.getItem(MEMOIRE);
+    if (ONGLETS.some((o) => o.cle === garde)) depart = garde as CleDOnglet;
+  } catch { /* stockage refusé : on ouvre sur la relève */ }
+  ouvrir(depart);
+
+  void (async () => {
+    if (await leJeton() === null) {
+      direDans(releve, "Ouvre ton carnet pour voir la relève.");
+      direDans(clos, "Ouvre ton carnet pour voir les sujets à ranger.");
+      direDans(repondre, "Ouvre ton carnet pour voir les sujets qui attendent.");
+      return;
+    }
+    void chargerLaReleve();
+    void chargerLesClos();
+    void chargerARepondre();
+  })();
 }

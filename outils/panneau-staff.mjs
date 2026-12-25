@@ -2,29 +2,27 @@
 //  outils/panneau-staff.mjs — le panneau du staff, monté pour de vrai
 //
 //  Il couvre `src/adaptateurs/navigateur/module-panneau-staff.ts`, qui
-//  n'a pas de test unitaire parce qu'il ne fait que du DOM : la
-//  décision est dans `src/navigateur/panneau-staff.ts`, testée à part.
-//  Ce qui reste à garder ici, c'est ce que le module FAIT.
+//  n'a pas de test unitaire parce qu'il ne fait que du DOM : les
+//  décisions sont dans `src/navigateur/panneau-staff.ts` et
+//  `src/navigateur/panneau-staff-onglets.ts`, testés à part. Ce qui
+//  reste à garder ici, c'est ce que le module FAIT.
 //
 //  ── POURQUOI UN HARNAIS, ET PAS UN TEST DE PLUS ────────────────────
 //
-//  Parce que ce panneau VERSE DE L'ARGENT. Quatre choses ne se
-//  mesurent que dans un navigateur, avec le paquet livré :
+//  Parce que ce panneau VERSE DE L'ARGENT. Ce qui ne se mesure que dans
+//  un navigateur, avec le paquet livré :
 //
-//    · ce qui PART sur le réseau quand on clique — le numéro, le slug
-//      et la date, au mot près ;
-//    · ce qui NE PART PAS : une date dans l'avenir, une saisie qui
-//      n'est pas un numéro ;
-//    · qu'un refus de la base arrive en français sous les yeux, et
-//      pas en silence ;
-//    · qu'après un décernement, le panneau RELIT au lieu de masquer
-//      la ligne — sinon le compte affiché ment jusqu'au prochain
-//      rechargement.
+//    · ce qui PART sur le réseau quand on clique — le numéro, le slug,
+//      la date, le montant, l'objet et le motif, au mot près ;
+//    · ce qui NE PART PAS : une date dans l'avenir, un cadeau sans
+//      motif, un nom que personne ne porte ;
+//    · qu'un refus de la base arrive en français sous les yeux ;
+//    · qu'après un décernement, le panneau RELIT au lieu de masquer ;
+//    · que les quatre onglets s'ouvrent, se comptent et se souviennent.
 //
 //  LA BASE EST SIMULÉE, pas contournée : les réponses sont celles que
-//  `0077_le_panneau_du_staff.sql` construit, et les refus portent les
-//  codes que `0074` et `0076` lèvent. Le jour où un code change, c'est
-//  la migration qu'on relit — le contrôle n° 10 va les y chercher.
+//  les migrations 0077, 0143, 0157 et 0164 construisent, et les refus
+//  portent les codes qu'elles lèvent.
 //
 //  Lancé par `deno task panneau-staff`.
 // ════════════════════════════════════════════════════════════════════
@@ -38,9 +36,9 @@ const lire = (f) => readFileSync(R + f, "utf8");
 
 const BASE = "https://base-d-essai.test";
 
-//  LA RÉPONSE DE `medailles_a_decerner`, dans la forme exacte que la
-//  migration 0077 construit : pseudo, compte, total, les médailles à
-//  décerner à la main, et celles déjà tombées.
+//  LA RÉPONSE DE `medailles_a_decerner` (0077). Les médailles sont de
+//  VRAIES médailles à la main de data/medailles.json : un exemple
+//  inventé finit par passer pour une donnée.
 const vuDeBase = () => ({
   forumUserId: 7,
   pseudo: "Winifred Sainclair",
@@ -48,36 +46,56 @@ const vuDeBase = () => ({
   total: 64,
   aDecerner: [
     {
-      slug: "premiere-capture",
-      nom: "Première capture",
-      categorie: "capture",
-      exigence: "Capturer son premier Pokémon.",
-      recompense: "500 ₽",
+      slug: "ascension-fulgurante",
+      nom: "Ascension fulgurante",
+      categorie: "progression",
+      exigence: "Avoir fait gagner plus de 10 niveaux à un seul et même Pokémon",
+      recompense: "500 Pokédollars + 1 Super Bonbon",
     },
     {
-      slug: "plume-d-or",
-      nom: "Plume d'or",
+      slug: "plus-rapide-que-l-eclair",
+      nom: "Plus rapide que l'éclair",
       categorie: "rp",
-      exigence: "Être nommée par le staff pour un RP marquant.",
-      recompense: "1 500 ₽ et un bon pour un objet rare",
+      exigence: "Répondre à un RP en moins de 30 minutes",
+      recompense: "200 Pokédollars + 1 Poké Ball",
+    },
+    {
+      slug: "la-legende-de-rhode",
+      nom: "La Légende de Rhode",
+      categorie: "speciale",
+      exigence: "Avoir vu un Pokémon légendaire au cours d'un événement",
+      recompense: "300 Pokédollars",
     },
   ],
   obtenuesListe: [
     {
-      slug: "bienvenue",
-      nom: "Bienvenue à Rhode",
+      slug: "petit-collectionneur",
+      nom: "Petit collectionneur",
       obtenueLe: "2026-11-02T00:00:00+00:00",
-      par: "Maître du Jeu",
+      par: "releve",
     },
   ],
 });
 
-//  UN SUJET DU FORUM, DANS LA FORME QUE LE PANNEAU LIT VRAIMENT.
-//
-//  `auteurs` est la liste des numéros de membre, un par message. Le
-//  bloc de profil porte AUSSI `/u1rpgsheet`, la fiche RPG, parce que
-//  c'est le cas qui fait attribuer tous les messages au compte 1 si
-//  la lecture est trop permissive — relevé sur le vrai forum.
+//  LA RÉPONSE DE `membres_pour_le_staff` (0164).
+const MEMBRES = {
+  membres: [
+    { forumUserId: 4, pseudo: "Jake Dalziel" },
+    { forumUserId: 5, pseudo: "Erin Kavanagh" },
+    { forumUserId: 7, pseudo: "Winifred Sainclair" },
+    { forumUserId: 12, pseudo: "Maître du Jeu" },
+  ],
+  staff: [4, 5, 12],
+};
+
+const OBJETS = [
+  { slug: "poke-ball", nom: "Poké Ball" },
+  { slug: "super-bonbon", nom: "Super Bonbon" },
+];
+
+//  UN SUJET DU FORUM, DANS LA FORME QUE LE PANNEAU LIT VRAIMENT. Le
+//  bloc de profil porte AUSSI `/u1rpgsheet`, et le corps cite
+//  quelqu'un : les deux cas qui feraient attribuer le message à tort.
 const sujetDuForum = (auteurs, { pages = 0, numeroDeDepart = 15500 } = {}) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Sujet</title></head>
 <body id="modernbb">
@@ -111,7 +129,7 @@ const page = (avecHote) =>
 <style>${lire("panneau-admin/jetons.css")}</style>
 <style>${lire("css/wild-mystery.css")}</style>
 <style>html,body{margin:0}body{background:var(--wm-fond-page);padding:24px}
-.essai{max-width:586px;margin:0 auto}</style>
+.essai{max-width:604px;margin:0 auto}</style>
 </head><body id="modernbb"><div id="page-body"><div class="post post--9001"><div class="postbody">
 <div class="content"><div class="essai">
 ${
@@ -121,30 +139,38 @@ ${
   }
 </div></div></div></div></div></body></html>`;
 
+/** Les lectures que le panneau fait seul au montage. Leurs appels vont
+ *  dans `lectures`, pas dans `envois` : les contrôles d'un geste
+ *  comptent leurs appels, pas ceux d'un autre onglet. */
+const LECTURES = new Set(["sujets_clos_a_ranger", "releve_etat", "membres_pour_le_staff"]);
+
 /** Monte le panneau dans un navigateur, avec une base simulée.
  *
- *  `reponses` dit quoi répondre à chaque fonction SQL appelée. Chaque
- *  entrée est soit un objet (réponse 200), soit `{ refus: "CODE" }`
- *  (réponse 400 dans la forme de PostgREST), soit une FONCTION qui
- *  reçoit le numéro d'appel — c'est ainsi qu'on fait répondre
- *  autrement à la relecture qu'au premier coup. */
+ *  `reponses` dit quoi répondre à chaque fonction SQL. Une entrée est
+ *  un objet (200), `{ refus: "CODE" }` (400 dans la forme de
+ *  PostgREST), ou une FONCTION qui reçoit le numéro d'appel. */
 async function monter(
   nav,
-  { laissez = true, hote = true, reponses: donnees = {}, sujets = {} } = {},
+  {
+    laissez = true,
+    hote = true,
+    reponses: donnees = {},
+    sujets = {},
+    onglet = null,
+    largeur = 1000,
+  } = {},
 ) {
-  //  LA LISTE DES SUJETS CLOS SE CHARGE AU MONTAGE (0143). Par défaut
-  //  elle est vide, et ses appels vont dans `listes`, pas dans
-  //  `envois` : les contrôles des médailles comptent leurs appels, et
-  //  n'ont pas à savoir qu'une autre section du panneau lit la base.
-  //  LA RELÈVE AUSSI (0157), et ses appels vont dans `releves` : ni
-  //  les contrôles des médailles ni ceux des sujets clos n'ont à
-  //  compter une lecture qui n'est pas la leur.
-  const reponses = { sujets_clos_a_ranger: [], releve_etat: { taches: [] }, ...donnees };
-  const listes = [];
-  const releves = [];
-  const p = await nav.newPage({ viewport: { width: 1000, height: 1000 } });
-  const erreurs = [];
+  const reponses = {
+    sujets_clos_a_ranger: [],
+    releve_etat: { taches: [] },
+    membres_pour_le_staff: MEMBRES,
+    ...donnees,
+  };
+  const lectures = [];
   const envois = [];
+  const objetsLus = [];
+  const p = await nav.newPage({ viewport: { width: largeur, height: 1000 } });
+  const erreurs = [];
   p.on("pageerror", (e) => erreurs.push(e.message));
 
   await p.route("**/*", async (r) => {
@@ -153,12 +179,12 @@ async function monter(
     if (u.href.startsWith(BASE + "/rest/v1/rpc/")) {
       const fonction = u.pathname.split("/").pop();
       const corps = JSON.parse(r.request().postData() ?? "{}");
-      (fonction === "sujets_clos_a_ranger" ? listes : fonction === "releve_etat" ? releves : envois).push({
+      (LECTURES.has(fonction) ? lectures : envois).push({
         fonction,
         p: corps.p ?? null,
         auth: r.request().headers()["authorization"] ?? null,
       });
-      const combien = [...envois, ...listes, ...releves].filter((e) => e.fonction === fonction).length;
+      const combien = [...envois, ...lectures].filter((e) => e.fonction === fonction).length;
       let quoi = reponses[fonction];
       if (typeof quoi === "function") quoi = quoi(combien);
       if (quoi === undefined) return r.fulfill({ status: 404, body: "{}" });
@@ -166,9 +192,6 @@ async function monter(
         return r.fulfill({
           status: 400,
           contentType: "application/json",
-          //  LA FORME DE POSTGREST, pas une forme inventée : c'est
-          //  dans `message` que le code se trouve, et c'est là que le
-          //  module va le chercher.
           body: JSON.stringify({
             code: "P0001",
             details: null,
@@ -183,21 +206,22 @@ async function monter(
         body: JSON.stringify(quoi),
       });
     }
-
-    if (u.pathname === "/js/wild-mystery.js") {
+    if (u.href.startsWith(BASE + "/rest/v1/objet")) {
+      objetsLus.push(u.search);
       return r.fulfill({
-        contentType: "text/javascript",
-        body: lire("js/wild-mystery.js"),
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(OBJETS),
       });
     }
+    if (u.pathname === "/js/wild-mystery.js") {
+      return r.fulfill({ contentType: "text/javascript", body: lire("js/wild-mystery.js") });
+    }
     //  LES TROIS SUJETS SUIVIS. Une entrée absente répond 404 : le
-    //  panneau doit dire « lecture impossible », pas « non ».
-    const sujet = sujets[u.pathname];
+    //  panneau doit dire « lecture impossible », pas « rien à faire ».
     if (u.pathname.startsWith("/t")) {
+      const sujet = sujets[u.pathname];
       if (sujet === undefined) return r.fulfill({ status: 404, body: "" });
-      if (sujet.statut !== undefined) {
-        return r.fulfill({ status: sujet.statut, body: "" });
-      }
       const debut = Number(u.searchParams.get("start") ?? 0);
       const tranche = (sujet.auteurs ?? []).slice(debut, debut + 15);
       return r.fulfill({
@@ -208,11 +232,8 @@ async function monter(
         }),
       });
     }
-    //  TOUT AUTRE SCRIPT EST SERVI VIDE. Le paquet va chercher le
-    //  switcheroo sur jsDelivr ; sans cette ligne, la route de repli
-    //  lui rend du HTML, le navigateur lève « Unexpected token '<' »,
-    //  et le contrôle « aucune erreur n'est levée » devient rouge pour
-    //  une raison qui n'a rien à voir avec le panneau.
+    //  TOUT AUTRE SCRIPT EST SERVI VIDE : sans ça, la route de repli
+    //  rend du HTML et lève « Unexpected token '<' ».
     if (u.pathname.endsWith(".js")) {
       return r.fulfill({ contentType: "text/javascript", body: "" });
     }
@@ -224,23 +245,17 @@ async function monter(
     }
     if (u.pathname.startsWith("/data/")) {
       try {
-        return r.fulfill({
-          contentType: "application/json",
-          body: lire(u.pathname.slice(1)),
-        });
+        return r.fulfill({ contentType: "application/json", body: lire(u.pathname.slice(1)) });
       } catch {
         return r.fulfill({ status: 404, body: "{}" });
       }
     }
-    return r.fulfill({
-      contentType: "text/html; charset=utf-8",
-      body: page(hote),
-    });
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: page(hote) });
   });
 
   await p.goto("http://wild-mystery.test/f106-gestion");
-  if (laissez) {
-    await p.evaluate(() =>
+  await p.evaluate(({ laissez, onglet }) => {
+    if (laissez) {
       localStorage.setItem(
         "wm.carnet.laissez",
         JSON.stringify({
@@ -248,23 +263,43 @@ async function monter(
           rafraichir: "rafraichir-d-essai",
           expireLe: Date.now() + 3600_000,
         }),
-      )
-    );
-  }
+      );
+    }
+    if (onglet !== null) localStorage.setItem("wm.staff.onglet", onglet);
+  }, { laissez, onglet });
   await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
-  await p.waitForTimeout(250);
-  return { p, erreurs, envois, listes, releves };
+  await p.waitForTimeout(300);
+  return { p, erreurs, envois, lectures, objetsLus };
 }
 
-const chercher = async (p, saisi) => {
-  await p.fill(".wm-staff__champ", saisi);
-  await p.click(".wm-staff__chercher");
-  await p.waitForTimeout(200);
+const onglet = async (p, cle) => {
+  await p.click(`[data-wm-onglet="${cle}"]`);
+  await p.waitForTimeout(80);
 };
+
+/** Ouvre l'onglet Membres, tape, et choisit le premier proposé. */
+const chercher = async (p, saisi, { entree = false } = {}) => {
+  await onglet(p, "membres");
+  await p.focus(".wm-staff__champ");
+  await p.waitForTimeout(120);
+  await p.fill(".wm-staff__champ", saisi);
+  await p.waitForTimeout(80);
+  if (entree) await p.press(".wm-staff__champ", "Enter");
+  else await p.click(".wm-staff__suggestion");
+  await p.waitForTimeout(220);
+};
+
+const refusVisible = (p) =>
+  p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__mot--refus")]
+      .filter((e) => !e.hidden && e.offsetParent !== null)
+      .map((e) => e.textContent)
+      .join(" | ")
+  );
 
 let fautes = 0;
 const ok = (quoi, vrai, detail = "") => {
-  if (vrai) console.log("  ok   " + quoi + (detail === "" ? "" : " — " + detail));
+  if (vrai) console.log("  ok   " + quoi);
   else {
     fautes += 1;
     console.log("   ✗ " + quoi + (detail === "" ? "" : " — " + JSON.stringify(detail)));
@@ -278,22 +313,80 @@ console.log("\n── le panneau se pose, et seulement où il doit ──");
 // ════════════════════════════════════════════════════════════════════
 {
   const { p, erreurs } = await monter(nav, { hote: false });
-  const combien = await p.evaluate(() => document.querySelectorAll(".wm-staff__barre").length);
+  const combien = await p.evaluate(() =>
+    document.querySelectorAll(".wm-staff__onglets").length
+  );
   ok("sans [data-wm-staff], rien n'est posé", combien === 0, combien);
   ok("et aucune erreur n'est levée", erreurs.length === 0, erreurs);
   await p.close();
 }
 
 {
-  const { p, erreurs } = await monter(nav, { reponses: { medailles_a_decerner: vuDeBase() } });
+  const { p, erreurs } = await monter(nav);
   const vu = await p.evaluate(() => ({
-    barre: document.querySelectorAll(".wm-staff__barre").length,
-    motDAttente: document.body.textContent.includes("Le panneau se charge"),
-    etiquette: document.querySelector(".wm-staff__champ")?.getAttribute("aria-label"),
+    onglets: [...document.querySelectorAll('[role="tab"]')].map((b) => b.textContent.trim()),
+    choisi: document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.wmOnglet,
+    visibles:
+      [...document.querySelectorAll('[role="tabpanel"]')].filter((e) => !e.hidden).length,
+    attente: document.body.textContent.includes("Le panneau se charge"),
+    relie: [...document.querySelectorAll('[role="tabpanel"]')].every((pn) =>
+      document.getElementById(pn.getAttribute("aria-labelledby"))?.getAttribute(
+        "aria-controls",
+      ) === pn.id
+    ),
   }));
-  ok("le panneau remplace le mot d'attente", vu.barre === 1 && !vu.motDAttente, vu);
-  ok("le champ porte une étiquette pour le lecteur d'écran", vu.etiquette !== null, vu);
-  ok("et aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  ok(
+    "QUATRE ONGLETS, dans l'ordre de la maquette",
+    JSON.stringify(vu.onglets) === '["La relève","À ranger","À répondre","Membres"]',
+    vu.onglets,
+  );
+  ok("la relève est ouverte d'abord", vu.choisi === "releve", vu);
+  ok("un seul panneau est visible", vu.visibles === 1, vu);
+  ok("le mot d'attente est remplacé", !vu.attente, vu);
+  ok("chaque panneau est relié à son onglet pour le lecteur d'écran", vu.relie, vu);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+
+  await onglet(p, "ranger");
+  const apres = await p.evaluate(() => ({
+    choisi: document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.wmOnglet,
+    visible: [...document.querySelectorAll('[role="tabpanel"]')].find((e) => !e.hidden)?.id,
+    garde: localStorage.getItem("wm.staff.onglet"),
+  }));
+  ok(
+    "un clic ouvre l'onglet et son panneau",
+    apres.choisi === "ranger" && apres.visible === "wm-staff-panneau-ranger",
+    apres,
+  );
+  ok("et s'en souvient", apres.garde === "ranger", apres);
+
+  await p.focus('[data-wm-onglet="ranger"]');
+  await p.keyboard.press("ArrowRight");
+  await p.waitForTimeout(60);
+  const fleche = await p.evaluate(() => ({
+    choisi: document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.wmOnglet,
+    focus: document.activeElement?.dataset.wmOnglet,
+  }));
+  ok(
+    "LA FLÈCHE passe à l'onglet suivant",
+    fleche.choisi === "repondre" && fleche.focus === "repondre",
+    fleche,
+  );
+  await p.keyboard.press("End");
+  await p.keyboard.press("ArrowRight");
+  await p.waitForTimeout(60);
+  const tour = await p.evaluate(() =>
+    document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.wmOnglet
+  );
+  ok("et fait le tour au bout", tour === "releve", tour);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, { onglet: "membres" });
+  const choisi = await p.evaluate(() =>
+    document.querySelector('[role="tab"][aria-selected="true"]')?.dataset.wmOnglet
+  );
+  ok("le panneau rouvre sur le dernier onglet choisi", choisi === "membres", choisi);
   await p.close();
 }
 
@@ -301,678 +394,99 @@ console.log("\n── le panneau se pose, et seulement où il doit ──");
 console.log("\n── sans laissez-passer, il le dit ──");
 // ════════════════════════════════════════════════════════════════════
 {
-  //  LE CAS QUI SERAIT PASSÉ INAPERÇU. `avecLeLaissez` avale les
-  //  erreurs et rend `undefined` : avec lui, un membre du staff dont
-  //  le carnet n'est pas ouvert verrait un panneau qui ne répond pas.
-  const { p, envois, erreurs } = await monter(nav, {
-    laissez: false,
-    reponses: { medailles_a_decerner: vuDeBase() },
-  });
-  await chercher(p, "7");
-  const dit = await p.evaluate(() =>
-    document.querySelector(".wm-staff__mot--refus:not([hidden])")?.textContent ?? ""
+  const { p, envois, lectures, erreurs } = await monter(nav, { laissez: false });
+  const mots = await p.evaluate(() =>
+    [...document.querySelectorAll('[role="tabpanel"] .wm-staff__mot')].map((e) => e.textContent)
   );
-  ok("il demande d'ouvrir le carnet", /carnet/i.test(dit), dit);
-  ok("et rien n'est parti sur le réseau", envois.length === 0, envois);
-  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
-  await p.close();
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── une recherche montre ce que la base a répondu ──");
-// ════════════════════════════════════════════════════════════════════
-{
-  const { p, envois, erreurs } = await monter(nav, {
-    reponses: { medailles_a_decerner: vuDeBase() },
-  });
-  await chercher(p, "/u7");
-  const vu = await p.evaluate(() => ({
-    pseudo: document.querySelector(".wm-staff__pseudo")?.textContent,
-    compte: document.querySelector(".wm-staff__compte")?.textContent,
-    score: document.querySelector(".wm-staff__score")?.textContent,
-    rayons: [...document.querySelectorAll(".wm-staff__rayon-titre")].map((e) => e.textContent),
-    lignes: [...document.querySelectorAll(".wm-staff__ligne .wm-staff__nom")].map((e) =>
-      e.textContent
-    ),
-    deja: [...document.querySelectorAll(".wm-staff__deja .wm-staff__nom")].map((e) =>
-      e.textContent
-    ),
-    dates: [...document.querySelectorAll(".wm-staff__date-champ")].map((e) => ({
-      valeur: e.value,
-      max: e.max,
-    })),
-  }));
-  ok("le pseudo est celui de la base", vu.pseudo === "Winifred Sainclair", vu);
-  //  `/u7` TAPÉ, `/u7` AFFICHÉ : c'est la seule confirmation que le
-  //  staff a devant les yeux avant de cliquer sur un bouton qui verse.
-  ok("le compte affiché est celui cherché", vu.compte === "/u7", vu);
-  ok("le compte des médailles vient de la base", vu.score === "2 / 64 médailles", vu);
-  //  LES CATÉGORIES SONT TRADUITES : « rp » dans la base, « Écriture »
-  //  pour la personne, comme dans l'annexe 08. Le premier rayon est
-  //  « Sur le forum » depuis le 30 novembre, il ne compte pas ici.
-  ok("les catégories sont écrites en clair", vu.rayons.includes("Capture"), vu.rayons);
-  ok("« rp » devient « Écriture »", vu.rayons.includes("Écriture"), vu.rayons);
-  ok("les deux médailles à décerner sont là", vu.lignes.length === 2, vu.lignes);
-  ok("et celles déjà obtenues aussi", vu.deja.length === 1, vu.deja);
   ok(
-    "chaque ligne a une date, bornée à aujourd'hui",
-    vu.dates.length === 2 && vu.dates.every((d) => d.valeur !== "" && d.valeur === d.max),
-    vu.dates,
+    "la relève, les sujets clos et À répondre demandent d'ouvrir le carnet",
+    mots.filter((m) => /carnet/.test(m)).length === 3,
+    mots,
   );
-  ok("un seul appel est parti", envois.length === 1, envois.map((e) => e.fonction));
-  ok(
-    "et il porte le jeton de la session, pas la clé publiable",
-    envois[0]?.auth === "Bearer jeton-du-staff",
-    envois[0],
-  );
-  ok("avec le numéro cherché", envois[0]?.p?.forumUserId === 7, envois[0]);
-  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
-  await p.close();
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── ce qui ne part pas sur le réseau ──");
-// ════════════════════════════════════════════════════════════════════
-{
-  const { p, envois } = await monter(nav, { reponses: { medailles_a_decerner: vuDeBase() } });
-  await chercher(p, "Jake");
-  const dit = await p.evaluate(() =>
-    document.querySelector(".wm-staff__mot--refus:not([hidden])")?.textContent ?? ""
-  );
-  ok("un nom au lieu d'un numéro est refusé sur place", /numéro/i.test(dit), dit);
-  ok("et rien n'est parti", envois.length === 0, envois);
-
-  //  `/t53` EST UN SUJET. Les deux se ressemblent dans une barre
-  //  d'adresse, et décerner au mauvais numéro ne se défait pas.
-  await chercher(p, "/t53");
-  ok("un numéro de SUJET est refusé aussi", envois.length === 0, envois);
-  await p.close();
-}
-
-{
-  const demain = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-  const { p, envois } = await monter(nav, { reponses: { medailles_a_decerner: vuDeBase() } });
-  await chercher(p, "7");
-  //  LE CHAMP PORTE `max`, mais `max` ne tient pas quand la valeur est
-  //  posée à la main — c'est exactement ce que fait cette ligne, et
-  //  c'est le seul moyen de vérifier que la page revérifie.
-  await p.evaluate((d) => {
-    document.querySelector(".wm-staff__date-champ").value = d;
-  }, demain);
-  await p.click(".wm-staff__donner");
-  await p.waitForTimeout(200);
-  const dit = await p.evaluate(() =>
-    document.querySelector(".wm-staff__mot--refus:not([hidden])")?.textContent ?? ""
-  );
-  ok("une date dans l'avenir est refusée sur place", /date passée/i.test(dit), dit);
-  ok(
-    "et rien n'a été décerné",
-    envois.filter((e) => e.fonction === "decerner_depuis_le_staff").length === 0,
+  await chercher(p, "7", { entree: true });
+  ok("une recherche aussi", /carnet/i.test(await refusVisible(p)));
+  ok("et rien n'est parti sur le réseau", envois.length + lectures.length === 0, {
     envois,
-  );
-  await p.close();
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── décerner, et relire ──");
-// ════════════════════════════════════════════════════════════════════
-{
-  const apres = {
-    ...vuDeBase(),
-    obtenues: 3,
-    aDecerner: vuDeBase().aDecerner.slice(1),
-    obtenuesListe: [
-      ...vuDeBase().obtenuesListe,
-      {
-        slug: "premiere-capture",
-        nom: "Première capture",
-        obtenueLe: "2026-11-28T00:00:00+00:00",
-        par: "Jake Dalziel",
-      },
-    ],
-  };
-  const { p, envois, erreurs } = await monter(nav, {
-    reponses: {
-      //  PREMIER APPEL : l'état d'avant. SECOND : celui d'après. Si le
-      //  module se contentait de masquer la ligne, le compte resterait
-      //  à 2 et ce contrôle le dirait.
-      medailles_a_decerner: (n) => (n === 1 ? vuDeBase() : apres),
-      decerner_depuis_le_staff: { decernee: true, pokedollars: 500 },
-    },
+    lectures,
   });
-  await chercher(p, "7");
-  await p.click(".wm-staff__ligne:first-child .wm-staff__donner");
-  await p.waitForTimeout(300);
-
-  const envoi = envois.find((e) => e.fonction === "decerner_depuis_le_staff");
-  const aujourdhui = new Date().toISOString().slice(0, 10);
-  ok("le décernement est parti", envoi !== undefined, envois.map((e) => e.fonction));
-  ok("avec le numéro du joueur", envoi?.p?.forumUserId === 7, envoi);
-  ok("le slug de la médaille", envoi?.p?.medaille === "premiere-capture", envoi);
-  ok("et la date du champ", envoi?.p?.le === aujourdhui, envoi);
-  //  LE SLUG EST CELUI DE LA LIGNE CLIQUÉE, pas celui de la première
-  //  de la liste par hasard : les deux coïncident ici, donc le contrôle
-  //  suivant clique la SECONDE.
-  ok(
-    "le panneau relit au lieu de masquer la ligne",
-    envois.filter((e) => e.fonction === "medailles_a_decerner").length === 2,
-    envois.map((e) => e.fonction),
-  );
-  const vu = await p.evaluate(() => ({
-    score: document.querySelector(".wm-staff__score")?.textContent,
-    restantes: document.querySelectorAll(".wm-staff__ligne").length,
-    deja: document.querySelectorAll(".wm-staff__deja").length,
-  }));
-  ok("le compte affiché a bougé", vu.score === "3 / 64 médailles", vu);
-  ok("la ligne décernée a quitté la liste", vu.restantes === 1, vu);
-  ok("et elle est passée dans les obtenues", vu.deja === 2, vu);
   ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
   await p.close();
 }
 
-{
-  //  LA SECONDE LIGNE, pour que le contrôle du slug veuille dire
-  //  quelque chose.
-  const { p, envois } = await monter(nav, {
-    reponses: {
-      medailles_a_decerner: vuDeBase(),
-      decerner_depuis_le_staff: { decernee: true },
-    },
-  });
-  await chercher(p, "7");
-  //  LA LIGNE D'ÉCRITURE, nommée plutôt que comptée : l'ordre des
-  //  rayons a déjà bougé une fois, et un `nth-of-type` s'est tu.
-  await p.locator(".wm-staff__ligne", { hasText: "Plume d'or" })
-    .locator(".wm-staff__donner").click();
-  await p.waitForTimeout(300);
-  const envoi = envois.find((e) => e.fonction === "decerner_depuis_le_staff");
-  ok("cliquer la seconde ligne envoie SON slug", envoi?.p?.medaille === "plume-d-or", envoi);
-  await p.close();
-}
-
 // ════════════════════════════════════════════════════════════════════
-console.log("\n── un refus de la base arrive en français ──");
+console.log("\n── la relève (0157) : le verdict d'abord ──");
 // ════════════════════════════════════════════════════════════════════
-const REFUS = [
-  ["PAS_STAFF", /groupe Administrateurs/i],
-  ["JOUEUR_INCONNU", /aucun personnage validé/i],
-  ["MEDAILLE_AUTOMATIQUE", /la relève/i],
-  ["OBJET_INCONNU", /rien n'a été versé/i],
-];
-for (const [code, attendu] of REFUS) {
-  const { p, erreurs } = await monter(nav, {
-    reponses: { medailles_a_decerner: { refus: code } },
-  });
-  await chercher(p, "7");
-  const dit = await p.evaluate(() =>
-    document.querySelector(".wm-staff__mot--refus:not([hidden])")?.textContent ?? ""
-  );
-  ok(`${code} se lit en français`, attendu.test(dit), dit);
-  ok(`${code} n'affiche pas le code brut`, !dit.includes(code), dit);
-  ok(`${code} ne lève aucune erreur`, erreurs.length === 0, erreurs);
-  await p.close();
-}
-
-{
-  //  UN CODE QU'ON NE CONNAÎT PAS SE DIT QUAND MÊME, et se reconnaît.
-  //  Inventer une phrase rassurante ferait disparaître la seule
-  //  information utile.
-  const { p } = await monter(nav, {
-    reponses: { medailles_a_decerner: { refus: "CECI_EST_NOUVEAU" } },
-  });
-  await chercher(p, "7");
-  const dit = await p.evaluate(() =>
-    document.querySelector(".wm-staff__mot--refus:not([hidden])")?.textContent ?? ""
-  );
-  ok("un code inconnu est montré tel quel", dit.includes("CECI_EST_NOUVEAU"), dit);
-  await p.close();
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── ce que la personne a déjà fait sur le forum ──");
-// ════════════════════════════════════════════════════════════════════
-const DEMANDES = "/t995-demandes";
-const FAQ = "/t997-faq-suggestions";
-const PRESENTATIONS = "/t50-informations-sur-les-presentations";
-
-{
-  const { p, erreurs } = await monter(nav, {
-    reponses: { medailles_a_decerner: vuDeBase() },
-    sujets: {
-      //  Le 7 a écrit dans les Demandes (second message) et a signalé
-      //  sa présentation. Pas un mot dans la FAQ.
-      [DEMANDES]: { auteurs: [1, 7, 1] },
-      [FAQ]: { auteurs: [1, 1] },
-      [PRESENTATIONS]: { auteurs: [1, 7] },
-    },
-  });
-  await chercher(p, "7");
-  await p.waitForTimeout(400);
-  const vu = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__passage")].map((li) => ({
-      nom: li.querySelector(".wm-staff__nom")?.textContent,
-      dit: li.dataset.wmVu,
-      lien: li.querySelector(".wm-staff__vers")?.getAttribute("href") ?? null,
-    }))
-  );
-  ok("les trois sujets sont listés", vu.length === 3, vu);
-  ok("Demandes : oui", vu[0]?.dit === "oui", vu[0]);
-  ok("FAQ : non", vu[1]?.dit === "non", vu[1]);
-  ok("Présentation : oui", vu[2]?.dit === "oui", vu[2]);
-  //  LE LIEN MÈNE AU MESSAGE DE LA PERSONNE, pas en haut du sujet :
-  //  Forumactif pose id="pNNNN" et répond à "#NNNN".
-  ok("le lien mène au bon message", vu[0]?.lien === DEMANDES + "#15501", vu[0]);
-  ok("un « non » n'a pas de lien", vu[1]?.lien === null, vu[1]);
-  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
-  await p.close();
-}
-
-{
-  //  LE PIÈGE DU VRAI FORUM : `/u1rpgsheet` est dans le bloc de
-  //  profil, et le corps du message cite `/u999`. Une lecture trop
-  //  permissive dirait que le 1 et le 999 ont écrit partout.
-  const { p } = await monter(nav, {
-    reponses: {
-      medailles_a_decerner: { ...vuDeBase(), forumUserId: 999, pseudo: "Quelqu'un" },
-    },
-    sujets: {
-      [DEMANDES]: { auteurs: [7] },
-      [FAQ]: { auteurs: [7] },
-      [PRESENTATIONS]: { auteurs: [7] },
-    },
-  });
-  await chercher(p, "999");
-  await p.waitForTimeout(400);
-  const dits = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__passage")].map((li) => li.dataset.wmVu)
-  );
-  ok("une personne seulement citée n'a pas écrit", dits.every((d) => d === "non"), dits);
-  await p.close();
-}
-
-{
-  const { p } = await monter(nav, {
-    reponses: { medailles_a_decerner: { ...vuDeBase(), forumUserId: 1, pseudo: "Arceus" } },
-    sujets: {
-      [DEMANDES]: { auteurs: [7] },
-      [FAQ]: { auteurs: [7] },
-      [PRESENTATIONS]: { auteurs: [7] },
-    },
-  });
-  await chercher(p, "1");
-  await p.waitForTimeout(400);
-  const dits = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__passage")].map((li) => li.dataset.wmVu)
-  );
-  ok("la fiche RPG /u1rpgsheet ne compte pas pour le 1", dits.every((d) => d === "non"), dits);
-  await p.close();
-}
-
-{
-  //  LA PERSONNE EST SUR LA SECONDE PAGE. Sans pagination suivie, le
-  //  panneau dirait « non » à quelqu'un qui a bien écrit — et c'est
-  //  celui-là qu'on ferait attendre.
-  const { p } = await monter(nav, {
-    reponses: { medailles_a_decerner: vuDeBase() },
-    sujets: {
-      [DEMANDES]: { auteurs: [...Array.from({ length: 15 }, () => 1), 7] },
-      [FAQ]: { auteurs: [1] },
-      [PRESENTATIONS]: { auteurs: [1] },
-    },
-  });
-  await chercher(p, "7");
-  await p.waitForTimeout(600);
-  const vu = await p.evaluate(() => {
-    const li = document.querySelector(".wm-staff__passage");
-    return {
-      dit: li?.dataset.wmVu,
-      lien: li?.querySelector(".wm-staff__vers")?.getAttribute("href"),
-    };
-  });
-  ok("la seconde page du sujet est lue aussi", vu.dit === "oui", vu);
-  await p.close();
-}
-
-{
-  //  « LECTURE IMPOSSIBLE » N'EST PAS « NON ». Confondre les deux
-  //  ferait attendre quelqu'un qui a bien signalé sa présentation.
-  const { p, erreurs } = await monter(nav, {
-    reponses: { medailles_a_decerner: vuDeBase() },
-    sujets: {
-      [DEMANDES]: { statut: 503 },
-      [FAQ]: { auteurs: [1] },
-      [PRESENTATIONS]: { auteurs: [1] },
-    },
-  });
-  await chercher(p, "7");
-  await p.waitForTimeout(400);
-  const vu = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__passage")].map((li) => ({
-      dit: li.dataset.wmVu,
-      texte: li.querySelector(".wm-staff__dit")?.textContent,
-    }))
-  );
-  ok("un sujet illisible le dit", vu[0]?.dit === "inconnu", vu[0]);
-  ok("et ne se confond pas avec « non »", vu[0]?.texte !== "non", vu[0]);
-  ok("les deux autres répondent quand même", vu[1]?.dit === "non", vu);
-  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
-  await p.close();
-}
-
-{
-  //  LA SECTION EXISTE AVANT LES RÉPONSES : attendre trois lectures
-  //  avant d'afficher ferait un panneau figé juste après une
-  //  recherche réussie.
-  const { p } = await monter(nav, {
-    reponses: { medailles_a_decerner: vuDeBase() },
-    sujets: {
-      [DEMANDES]: { auteurs: [1] },
-      [FAQ]: { auteurs: [1] },
-      [PRESENTATIONS]: { auteurs: [1] },
-    },
-  });
-  await chercher(p, "7");
-  const tot = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__passage")].map((li) =>
-      li.dataset.wmVu ?? "attente"
-    )
-  );
-  ok("les trois lignes sont là tout de suite", tot.length === 3, tot);
-  await p.close();
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── les codes de refus sont ceux des migrations ──");
-// ════════════════════════════════════════════════════════════════════
-{
-  //  UN CONTRÔLE QUI RECOPIERAIT LA LISTE NE GARDERAIT RIEN : il
-  //  passerait au vert le jour où la page et la base mentent ensemble.
-  //  On va donc chercher les codes LÀ OÙ ILS SONT LEVÉS.
-  const sql = ["0074_le_staff_existe.sql", "0077_le_panneau_du_staff.sql"]
-    .map((f) => lire("supabase/migrations/" + f))
-    .join("\n");
-  const leves = [
-    ...new Set(
-      [...sql.matchAll(/raise\s+exception\s+'([A-Z_]{4,})/gi)].map((m) => m[1]),
-    ),
-  ];
-  const traduits = lire("src/navigateur/panneau-staff.ts");
-  const sansPhrase = leves.filter((c) => !traduits.includes(`case "${c}":`));
-  ok(
-    "chaque code levé par les migrations a sa phrase",
-    sansPhrase.length === 0,
-    sansPhrase.length === 0 ? `${leves.length} codes` : sansPhrase,
-  );
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── la mise en page tient ──");
-// ════════════════════════════════════════════════════════════════════
-{
-  const { p } = await monter(nav, { reponses: { medailles_a_decerner: vuDeBase() } });
-  await chercher(p, "7");
-
-  const classes = await p.evaluate(() =>
-    [
-      ...new Set(
-        [...document.querySelectorAll(".wm-staff *, .wm-staff")]
-          .flatMap((e) => [...e.classList]),
-      ),
-    ].filter((c) => c.startsWith("wm-"))
-  );
-  const feuille = lire("css/wild-mystery.css");
-  const inconnues = classes.filter((c) => !feuille.includes("." + c));
-  ok(
-    "toutes les classes posées existent dans la feuille",
-    inconnues.length === 0,
-    inconnues.length === 0 ? `${classes.length} classes` : inconnues,
-  );
-
-  //  LE CONTRASTE DES BOUTONS, AU REPOS ET AU SURVOL.
-  //
-  //  Deux fois en trois jours, une règle de `02-socle.css` plus
-  //  spécifique a repeint un bouton du dépôt : `.wm-btn` sorti bleu
-  //  sur bleu dans un message le 28, « Chercher » sorti blanc sur
-  //  sable au survol le 30. Le second ne se voit sur AUCUNE capture —
-  //  il faut poser la souris. D'où la mesure.
-  const contraste = await p.evaluate(async () => {
-    const lum = (c) => {
-      const [r, v, b] = c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((x) => {
-        x /= 255;
-        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
-      });
-      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
-    };
-    const ct = (a, b) => {
-      const [x, y] = [lum(a), lum(b)];
-      return Math.round(100 * ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))) / 100;
-    };
-    const vus = [];
-    for (const sel of [".wm-staff__chercher", ".wm-staff__donner"]) {
-      const el = document.querySelector(sel);
-      const cs = getComputedStyle(el);
-      vus.push({ sel, etat: "repos", c: ct(cs.color, cs.backgroundColor) });
-    }
-    return vus;
-  });
-  for (const c of contraste) {
-    ok(`${c.sel} au repos : contraste ${c.c}`, c.c >= 4.5, c);
-  }
-  for (const sel of [".wm-staff__chercher", ".wm-staff__donner"]) {
-    await p.hover(sel);
-    await p.waitForTimeout(80);
-    const c = await p.evaluate((s) => {
-      const lum = (x) => {
-        const [r, v, b] = x.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((y) => {
-          y /= 255;
-          return y <= 0.03928 ? y / 12.92 : Math.pow((y + 0.055) / 1.055, 2.4);
-        });
-        return 0.2126 * r + 0.7152 * v + 0.0722 * b;
-      };
-      const cs = getComputedStyle(document.querySelector(s));
-      const [a, b] = [lum(cs.color), lum(cs.backgroundColor)];
-      return Math.round(100 * ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))) / 100;
-    }, sel);
-    ok(`${sel} au survol : contraste ${c}`, c >= 4.5, c);
-  }
-  await p.mouse.move(2, 2);
-
-  //  LA CIBLE DOIT SE CLIQUER AU DOIGT. 44 px est la règle du dépôt, et
-  //  un bouton qui verse de l'argent n'est pas l'endroit où se tromper
-  //  de ligne.
-  const petits = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__donner, .wm-staff__chercher")]
-      .map((e) => Math.round(e.getBoundingClientRect().height))
-      .filter((h) => h < 44)
-  );
-  ok("les boutons font au moins 44 px de haut", petits.length === 0, petits);
-
-  for (const largeur of [1000, 740, 390]) {
-    await p.setViewportSize({ width: largeur, height: 1200 });
-    await p.waitForTimeout(80);
-    const trop = await p.evaluate(() =>
-      [...document.querySelectorAll(".wm-staff, .wm-staff *")]
-        .filter((e) =>
-          e.getBoundingClientRect().right > document.documentElement.clientWidth + 1
-        )
-        .map((e) => e.className)
-        .slice(0, 3)
-    );
-    ok(`rien ne déborde à ${largeur}`, trop.length === 0, trop);
-  }
-  await p.close();
-}
-
-// ════════════════════════════════════════════════════════════════════
-console.log("\n── les sujets clôturés à ranger (0143) ──");
-// ════════════════════════════════════════════════════════════════════
-{
-  const clos = (n) => [
-    {
-      sujetId: 1033,
-      titre: "test fouille new",
-      closLe: "2026-12-23T10:05:00+00:00",
-      mentionne: "Jake Dalziel",
-      bilanPoste: true,
-      verrouilleLe: "2026-12-23T10:10:00+00:00",
-      erreur: null,
-      essais: 0,
-    },
-    {
-      sujetId: 1034,
-      titre: "Un titre de RP qui est vraiment très long, bien plus long que la ligne",
-      closLe: "2026-12-23T11:00:00+00:00",
-      mentionne: "",
-      bilanPoste: true,
-      verrouilleLe: null,
-      erreur: "ModerationImpossible : pas de bouton « Verrouiller »",
-      essais: 10,
-    },
-  ].slice(n === 1 ? 0 : 1);
-  const { p, envois, listes, erreurs } = await monter(nav, {
-    reponses: {
-      sujets_clos_a_ranger: clos,
-      ranger_un_sujet: true,
-      medailles_a_decerner: vuDeBase(),
-    },
-  });
-  const vu = await p.evaluate(() => {
-    const lignes = [...document.querySelectorAll(".wm-staff__clos-ligne")];
-    return {
-      avantLaBarre: document.querySelector(".wm-staff__clos")?.nextElementSibling
-        ?.classList.contains("wm-staff__barre"),
-      lignes: lignes.map((l) => [
-        l.dataset.wmEtat,
-        l.querySelector("a")?.getAttribute("href"),
-        l.querySelector(".wm-staff__clos-etat")?.textContent,
-      ]),
-      date: lignes[0]?.querySelector(".wm-staff__date")?.textContent,
-    };
-  });
-  ok("la liste se charge seule, en tête du panneau", vu.avantLaBarre === true, vu);
-  ok(
-    "chaque sujet clos a son lien et son état",
-    JSON.stringify(vu.lignes) ===
-      JSON.stringify([
-        ["verrouille", "/t1033-", "verrouillé"],
-        ["abandonne", "/t1034-", "à verrouiller à la main — ModerationImpossible : pas de bouton « Verrouiller »"],
-      ]),
-    vu.lignes,
-  );
-  ok("la date est lisible", vu.date === "23/12/2026", vu.date);
-  const appel = listes[0];
-  ok("la liste part avec le jeton de la session", appel?.auth === "Bearer jeton-du-staff", appel);
-
-  for (const largeur of [740, 390]) {
-    await p.setViewportSize({ width: largeur, height: 1200 });
-    await p.waitForTimeout(80);
-    const trop = await p.evaluate(() =>
-      [...document.querySelectorAll(".wm-staff__clos, .wm-staff__clos *")]
-        .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
-        .map((e) => e.className)
-    );
-    ok(`la liste ne déborde pas à ${largeur}`, trop.length === 0, trop);
-  }
-
-  await p.click('.wm-staff__clos-ligne[data-wm-sujet="1033"] .wm-staff__ranger');
-  await p.waitForTimeout(250);
-  const range = envois.find((e) => e.fonction === "ranger_un_sujet");
-  ok(
-    "« Rangé » n'envoie que le sujet : qui a rangé se lit dans la session",
-    JSON.stringify(range?.p) === JSON.stringify({ sujetId: 1033 }),
-    range,
-  );
-  const restent = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__clos-ligne")].map((l) => l.dataset.wmSujet)
-  );
-  ok("et la liste se relit : le sujet rangé s'en va", JSON.stringify(restent) === '["1034"]', restent);
-  ok("une seule relecture", listes.length === 2, listes.length);
-  ok("et aucune erreur n'est levée", erreurs.length === 0, erreurs);
-  await p.close();
-}
-
-{
-  const { p } = await monter(nav);
-  const mot = await p.evaluate(() => document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent);
-  ok("rien à ranger le dit", mot === "Rien à ranger.", mot);
-  await p.close();
-}
-
-{
-  const { p } = await monter(nav, { reponses: { sujets_clos_a_ranger: { refus: "PAS_STAFF" } } });
-  const vu = await p.evaluate(() => ({
-    mot: document.querySelector(".wm-staff__clos .wm-staff__mot--refus")?.textContent ?? "",
-    barre: document.querySelectorAll(".wm-staff__barre").length,
-  }));
-  ok("un refus de la base se dit dans la section", vu.mot.includes("pas reconnu comme staff"), vu);
-  ok("sans emporter le reste du panneau", vu.barre === 1, vu);
-  await p.close();
-}
-
-{
-  const { p, envois, listes, releves } = await monter(nav, { laissez: false });
-  const mot = await p.evaluate(() => document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent);
-  ok("sans session, la section demande d'ouvrir le carnet", (mot ?? "").includes("carnet"), mot);
-  ok("et n'appelle pas la base", envois.length + listes.length + releves.length === 0, { envois, listes, releves });
-  const motReleve = await p.evaluate(() =>
-    document.querySelector(".wm-staff__releve .wm-staff__mot")?.textContent
-  );
-  ok("sans session, la relève demande aussi d'ouvrir le carnet", (motReleve ?? "").includes("carnet"), motReleve);
-  await p.close();
-}
-
-// ── OÙ EN EST LA RELÈVE (0157) ──────────────────────────────────────
-//
-//  « si le MJ est bien passé » — 24 décembre. Les vraies lignes du 23 à
-//  18 h 50, rapprochées d'aujourd'hui : le cycle s'arrête devant
-//  `marche`, et aucune ligne ne porte d'erreur.
 const ilYA = (secondes) => new Date(Date.now() - secondes * 1000).toISOString();
+const verdict = (p) =>
+  p.evaluate(() => ({
+    point: document.querySelector(".wm-staff__point")?.className ?? "",
+    boite: document.querySelector(".wm-staff__verdict")?.className ?? "",
+    titre: document.querySelector(".wm-staff__verdict-titre")?.textContent ?? "",
+    sous: document.querySelector(".wm-staff__verdict-sous")?.textContent ?? "",
+    taches: document.querySelectorAll(".wm-staff__tache").length,
+    erreur: document.querySelector(".wm-staff__tache-erreur")?.textContent ?? "",
+    compte: document.querySelector(".wm-staff__tache-compte")?.textContent ?? "",
+    mot: document.querySelector(".wm-staff__releve .wm-staff__mot--refus")?.textContent ?? "",
+  }));
 
 {
-  const { p, releves, erreurs } = await monter(nav, {
+  const taches = ["refus", "pensions", "marche"].map((tache, i) => ({
+    tache,
+    passeLe: ilYA(100 + i),
+    traites: i === 1 ? 2 : 0,
+    erreurs: [],
+  }));
+  const { p, lectures, erreurs } = await monter(nav, { reponses: { releve_etat: { taches } } });
+  const vu = await verdict(p);
+  ok("TOUT VA BIEN : le point est vert", vu.point.includes("--bon"), vu);
+  ok(
+    "le verdict dit quand il est passé",
+    /^Le Maître du Jeu est passé il y a 2 min$/.test(vu.titre),
+    vu,
+  );
+  ok(
+    "et combien de tâches ont tourné",
+    vu.sous === "Les 3 tâches ont tourné, aucune erreur.",
+    vu,
+  );
+  ok("le détail des tâches suit", vu.taches === 3, vu);
+  ok("le nombre traité se montre", vu.compte === "2", vu);
+  const appel = lectures.find((l) => l.fonction === "releve_etat");
+  ok(
+    "elle part une fois, avec la session du staff",
+    appel?.auth === "Bearer jeton-du-staff",
+    appel,
+  );
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  //  Les vraies lignes du 23 décembre à 18 h 50 : le cycle s'arrête
+  //  devant `marche`.
+  const { p } = await monter(nav, {
     reponses: {
       releve_etat: {
         taches: [
           { tache: "refus", passeLe: ilYA(120), traites: 0, erreurs: [] },
           { tache: "pensions", passeLe: ilYA(121), traites: 2, erreurs: [] },
           { tache: "visages", passeLe: ilYA(415), traites: 0, erreurs: [] },
-          { tache: "staff", passeLe: ilYA(416), traites: 0, erreurs: [] },
           { tache: "marche", passeLe: ilYA(418), traites: 0, erreurs: [] },
         ],
       },
     },
   });
-  const vu = await p.evaluate(() => {
-    const s = document.querySelector(".wm-staff__releve");
-    const premier = s?.parentElement?.querySelector(".wm-staff__rayon");
-    return {
-      enPremier: premier === s,
-      titre: s?.querySelector(".wm-staff__rayon-titre")?.textContent ?? "",
-      mot: s?.querySelector(".wm-staff__mot--refus")?.textContent ?? "",
-      lignes: [...(s?.querySelectorAll(".wm-staff__tache") ?? [])].map((l) => l.className),
-      gauche: [...(s?.querySelectorAll(".wm-staff__tache") ?? [])].map((l) => {
-        const c = getComputedStyle(l);
-        return [c.borderLeftWidth, c.borderRightWidth, c.borderTopWidth];
-      }),
-      compte: s?.querySelector(".wm-staff__tache-compte")?.textContent ?? "",
-    };
-  });
-  ok("la section de la relève est la première du panneau", vu.enPremier, vu);
-  ok("elle part une fois, avec la session du staff", releves.length === 1 && releves[0].auth === "Bearer jeton-du-staff", releves);
-  ok("son titre dit depuis quand", /La relève/.test(vu.titre) && /il y a|instant/.test(vu.titre), vu.titre);
-  ok("ELLE NOMME LA TÂCHE DEVANT LAQUELLE LE PASSAGE S'ARRÊTE", vu.mot.includes("« marche »"), vu.mot);
+  const vu = await verdict(p);
   ok(
-    "une ligne par tâche, les trois manquées en retard",
-    vu.lignes.length === 5 && vu.lignes.filter((c) => c.includes("--en-retard")).length === 3,
-    vu.lignes,
+    "UN ARRÊT rougit le point",
+    vu.point.includes("--souci") && vu.boite.includes("--souci"),
+    vu,
   );
   ok(
-    "PAS DE BORDURE À GAUCHE SEULE : le cadre fait tout le tour",
-    vu.gauche.every(([g, d, h]) => g === d && d === h),
-    vu.gauche,
+    "ET NOMME LA TÂCHE devant laquelle le passage s'arrête",
+    vu.titre.includes("« marche »"),
+    vu.titre,
   );
-  ok("le nombre traité se montre", vu.compte === "2", vu.compte);
-  ok("et aucune erreur n'est levée", erreurs.length === 0, erreurs);
   await p.close();
 }
 
@@ -981,36 +495,739 @@ const ilYA = (secondes) => new Date(Date.now() - secondes * 1000).toISOString();
     reponses: {
       releve_etat: {
         taches: [
-          { tache: "pensions", passeLe: ilYA(60), traites: 0, erreurs: ["verrous : la 0143 manque"] },
+          {
+            tache: "pensions",
+            passeLe: ilYA(60),
+            traites: 0,
+            erreurs: ["verrous : la 0143 manque"],
+          },
           { tache: "refus", passeLe: ilYA(61), traites: 0, erreurs: [] },
         ],
       },
     },
   });
-  const vu = await p.evaluate(() => ({
-    mot: document.querySelector(".wm-staff__releve .wm-staff__mot--refus")?.textContent ?? "",
-    erreur: document.querySelector(".wm-staff__releve .wm-staff__tache-erreur")?.textContent ?? "",
-  }));
-  ok("UNE ERREUR SE NOMME AVANT LE TABLEAU", vu.mot.startsWith("pensions"), vu);
-  ok("et se lit en entier sur sa ligne", vu.erreur === "verrous : la 0143 manque", vu);
+  const vu = await verdict(p);
+  ok("UNE ERREUR SE NOMME dans le verdict", vu.titre === "Un souci : pensions en erreur", vu);
+  ok("et se lit en entier sur sa tâche", vu.erreur === "verrous : la 0143 manque", vu);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    reponses: {
+      releve_etat: {
+        taches: [{ tache: "refus", passeLe: ilYA(3600), traites: 0, erreurs: [] }],
+      },
+    },
+  });
+  const vu = await verdict(p);
+  ok(
+    "PLUS DE 15 MINUTES sans passage se voit",
+    vu.point.includes("--souci") && /pas passé depuis 1 h/.test(vu.titre),
+    vu,
+  );
   await p.close();
 }
 
 {
   const { p } = await monter(nav);
-  const mot = await p.evaluate(() => document.querySelector(".wm-staff__releve .wm-staff__mot")?.textContent);
-  ok("sans passage depuis deux jours, la relève le dit", mot === "Aucun passage depuis deux jours.", mot);
+  const vu = await verdict(p);
+  ok(
+    "sans passage depuis deux jours, la relève le dit",
+    vu.mot === "Aucun passage depuis deux jours.",
+    vu,
+  );
   await p.close();
 }
 
 {
-  const { p } = await monter(nav, { reponses: { releve_etat: { refus: "PAS_STAFF" } } });
+  const { p } = await monter(nav, {
+    reponses: { releve_etat: { refus: "PAS_STAFF" }, sujets_clos_a_ranger: [] },
+  });
   const vu = await p.evaluate(() => ({
     mot: document.querySelector(".wm-staff__releve .wm-staff__mot--refus")?.textContent ?? "",
-    clos: document.querySelectorAll(".wm-staff__clos").length,
+    clos: document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent ?? "",
   }));
-  ok("un refus de la base se dit dans la section de la relève", vu.mot.includes("pas reconnu comme staff"), vu);
-  ok("sans emporter le reste du panneau", vu.clos === 1, vu);
+  ok(
+    "un refus de la base se dit dans l'onglet de la relève",
+    vu.mot.includes("pas reconnu comme staff"),
+    vu,
+  );
+  ok("sans emporter les autres onglets", vu.clos === "Rien à ranger.", vu);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── à ranger (0143) ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const clos = (n) =>
+    [
+      {
+        sujetId: 1033,
+        titre: "test fouille new",
+        closLe: "2026-12-23T10:05:00+00:00",
+        mentionne: "Jake Dalziel",
+        bilanPoste: true,
+        verrouilleLe: "2026-12-23T10:10:00+00:00",
+        erreur: null,
+        essais: 0,
+      },
+      {
+        sujetId: 1034,
+        titre: "Un titre de RP qui est vraiment très long, bien plus long que la ligne",
+        closLe: "2026-12-23T11:00:00+00:00",
+        mentionne: "",
+        bilanPoste: true,
+        verrouilleLe: null,
+        erreur: "ModerationImpossible : pas de bouton « Verrouiller »",
+        essais: 10,
+      },
+    ].slice(n === 1 ? 0 : 1);
+  const { p, envois, lectures, erreurs } = await monter(nav, {
+    reponses: { sujets_clos_a_ranger: clos, ranger_un_sujet: true },
+  });
+  const compte = await p.evaluate(() => {
+    const b = document.querySelector('[data-wm-onglet="ranger"]');
+    return {
+      n: b.querySelector(".wm-staff__nombre")?.textContent,
+      label: b.getAttribute("aria-label"),
+    };
+  });
+  ok("L'ONGLET SE COMPTE avant d'être ouvert", compte.n === "2", compte);
+  ok("et le dit au lecteur d'écran", compte.label === "À ranger, 2 en attente", compte);
+  await onglet(p, "ranger");
+  const vu = await p.evaluate(() => {
+    const lignes = [...document.querySelectorAll(".wm-staff__clos-ligne")];
+    return {
+      lignes: lignes.map((l) => [l.dataset.wmEtat, l.querySelector("a")?.getAttribute("href")]),
+      date: lignes[0]?.querySelector(".wm-staff__date")?.textContent,
+      bouton: lignes[0]?.querySelector(".wm-staff__ranger")?.textContent,
+    };
+  });
+  ok(
+    "les deux sujets sont là, avec leur état",
+    vu.lignes.length === 2 && vu.lignes[0][1] === "/t1033-",
+    vu,
+  );
+  ok("la date est lisible", vu.date === "Clôturé le 23/12/2026", vu.date);
+  ok("le bouton dit ce qu'on a fait", vu.bouton === "Je l'ai déplacé", vu);
+  const appel = lectures.find((l) => l.fonction === "sujets_clos_a_ranger");
+  ok(
+    "la liste part avec le jeton de la session",
+    appel?.auth === "Bearer jeton-du-staff",
+    appel,
+  );
+
+  await p.click('.wm-staff__clos-ligne[data-wm-sujet="1033"] .wm-staff__ranger');
+  await p.waitForTimeout(250);
+  const parti = envois.find((e) => e.fonction === "ranger_un_sujet");
+  ok("« Je l'ai déplacé » envoie le bon sujet", parti?.p?.sujetId === 1033, parti);
+  const restent = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__clos-ligne")].map((l) => l.dataset.wmSujet)
+  );
+  ok(
+    "et la liste se relit : le sujet rangé s'en va",
+    JSON.stringify(restent) === '["1034"]',
+    restent,
+  );
+  const n = await p.evaluate(() =>
+    document.querySelector('[data-wm-onglet="ranger"] .wm-staff__nombre')?.textContent
+  );
+  ok("le nombre de l'onglet suit", n === "1", n);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, { onglet: "ranger" });
+  const vu = await p.evaluate(() => ({
+    mot: document.querySelector(".wm-staff__clos .wm-staff__mot")?.textContent,
+    bulle: document.querySelector('[data-wm-onglet="ranger"] .wm-staff__nombre')?.hidden,
+  }));
+  ok(
+    "rien à ranger le dit, et l'onglet n'a pas de nombre",
+    vu.mot === "Rien à ranger." && vu.bulle === true,
+    vu,
+  );
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── à répondre (0164) ──");
+// ════════════════════════════════════════════════════════════════════
+const DEMANDES = "/t995-demandes";
+const FAQ = "/t997-faq-suggestions";
+const PRESENTATION = "/t50-informations-sur-les-presentations";
+{
+  //  Demandes : 17 messages, le dernier (page 2) est de Winifred, une
+  //  membre. FAQ : le dernier est du Maître du Jeu, un compte de
+  //  service. Présentations : le forum ne répond pas.
+  const auteurs = Array.from({ length: 16 }, (_, i) => (i % 2 === 0 ? 4 : 5)).concat([7]);
+  const { p, erreurs } = await monter(nav, {
+    onglet: "repondre",
+    sujets: { [DEMANDES]: { auteurs }, [FAQ]: { auteurs: [7, 12] } },
+  });
+  const vu = await p.evaluate(() => ({
+    nombre: document.querySelector('[data-wm-onglet="repondre"] .wm-staff__nombre')
+      ?.textContent,
+    attentes: [...document.querySelectorAll(".wm-staff__attente")].map((l) => ({
+      sujet: l.dataset.wmSujet,
+      qui: l.querySelector(".wm-staff__qui")?.textContent,
+      lien: l.querySelector(".wm-staff__repondre")?.getAttribute("href"),
+    })),
+    calmes: [...document.querySelectorAll(".wm-staff__calme")].map((
+      l,
+    ) => [l.dataset.wmVu, l.textContent]),
+  }));
+  ok(
+    "UN SEUL SUJET ATTEND : celui où une membre a écrit en dernier",
+    vu.attentes.length === 1 && vu.attentes[0].sujet === "demandes",
+    vu,
+  );
+  ok(
+    "LA DERNIÈRE PAGE est lue, pas seulement la première",
+    vu.attentes[0]?.qui === "Membre 7",
+    vu.attentes,
+  );
+  ok(
+    "le lien mène au dernier message",
+    vu.attentes[0]?.lien === DEMANDES + "?start=15#15516",
+    vu.attentes,
+  );
+  ok(
+    "UN COMPTE DE SERVICE COMPTE COMME LE STAFF",
+    vu.calmes.some(([v, t]) => v === "calme" && t.includes("FAQ")),
+    vu.calmes,
+  );
+  ok(
+    "un sujet illisible le dit, sans se confondre avec « rien à faire »",
+    vu.calmes.some(([v, t]) => v === "inconnu" && t.includes("lecture impossible")),
+    vu.calmes,
+  );
+  ok("l'onglet compte ce qui attend", vu.nombre === "1", vu);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    onglet: "repondre",
+    sujets: {
+      [DEMANDES]: { auteurs: [7, 4] },
+      [FAQ]: { auteurs: [12] },
+      [PRESENTATION]: { auteurs: [5] },
+    },
+  });
+  const vu = await p.evaluate(() => ({
+    mot: document.querySelector(".wm-staff__panneau--repondre .wm-staff__mot")?.textContent,
+    bulle: document.querySelector('[data-wm-onglet="repondre"] .wm-staff__nombre')?.hidden,
+  }));
+  ok(
+    "PERSONNE N'ATTEND se dit, et l'onglet n'a pas de nombre",
+    vu.mot === "Personne n'attend de réponse." && vu.bulle,
+    vu,
+  );
+  await p.close();
+}
+
+{
+  //  La 0164 pas encore poussée : PostgREST répond 404.
+  const { p, erreurs } = await monter(nav, {
+    onglet: "repondre",
+    reponses: { membres_pour_le_staff: undefined },
+  });
+  const mot = await p.evaluate(() =>
+    document.querySelector(".wm-staff__panneau--repondre .wm-staff__mot--refus")?.textContent
+  );
+  ok(
+    "sans la liste du staff, l'onglet le dit au lieu de deviner",
+    (mot ?? "").includes("HTTP_404"),
+    mot,
+  );
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── membres : chercher par le début du nom ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const { p, envois, lectures, erreurs } = await monter(nav, {
+    reponses: { medailles_a_decerner: vuDeBase() },
+  });
+  await onglet(p, "membres");
+  await p.focus(".wm-staff__champ");
+  await p.waitForTimeout(120);
+  await p.fill(".wm-staff__champ", "sain");
+  await p.waitForTimeout(80);
+  const vu = await p.evaluate(() => ({
+    propositions: [...document.querySelectorAll(".wm-staff__suggestion")].map((b) =>
+      b.textContent
+    ),
+    gras: document.querySelector(".wm-staff__suggestion strong")?.textContent,
+    ouvert: document.querySelector(".wm-staff__champ")?.getAttribute("aria-expanded"),
+    etiquette: document.querySelector('label[for="wm-staff-cherche"]')?.textContent,
+  }));
+  ok(
+    "LE DÉBUT DU NOM DE FAMILLE trouve Winifred Sainclair",
+    JSON.stringify(vu.propositions) === '["WWinifred Sainclairn° 7"]',
+    vu,
+  );
+  ok("ce qui a été tapé est en gras", vu.gras === "Sain", vu);
+  ok("le champ dit que la liste est ouverte", vu.ouvert === "true", vu);
+  ok("le champ a une étiquette visible", vu.etiquette === "Chercher un membre", vu);
+  const liste = lectures.filter((l) => l.fonction === "membres_pour_le_staff");
+  ok("la liste des membres est lue une seule fois", liste.length === 1, liste.length);
+
+  await p.click(".wm-staff__suggestion");
+  await p.waitForTimeout(220);
+  ok("choisir lance la recherche avec SON numéro", envois.at(-1)?.p?.forumUserId === 7, envois);
+  const tete = await p.evaluate(() => ({
+    pseudo: document.querySelector(".wm-staff__pseudo")?.textContent,
+    compte: document.querySelector(".wm-staff__compte")?.textContent,
+    profil: document.querySelector(".wm-staff__compte a")?.getAttribute("href"),
+    ordre: [...document.querySelectorAll(".wm-staff__vue .wm-staff__surtitre")].map((h) =>
+      h.textContent
+    ),
+    ecrit: document.body.textContent.includes("A-t-elle écrit"),
+  }));
+  ok(
+    "le membre s'affiche",
+    tete.pseudo === "Winifred Sainclair" && tete.compte === "membre n° 7 · voir le profil",
+    tete,
+  );
+  ok("avec un lien vers son profil", tete.profil === "/u7", tete);
+  ok(
+    "OFFRIR VIENT EN PREMIER, puis les médailles",
+    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Médailles à décerner toi-même"]',
+    tete.ordre,
+  );
+  ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p, envois } = await monter(nav, { reponses: { medailles_a_decerner: vuDeBase() } });
+  await chercher(p, "/u7", { entree: true });
+  ok("UN NUMÉRO + ENTRÉE marche encore", envois.at(-1)?.p?.forumUserId === 7, envois);
+  await p.close();
+}
+
+{
+  //  Sans la liste (0164 pas encore poussée), le numéro marche quand même.
+  const { p, envois } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      membres_pour_le_staff: { refus: "PAS_STAFF" },
+    },
+  });
+  await chercher(p, "7", { entree: true });
+  ok(
+    "sans la liste des membres, un numéro trouve encore",
+    envois.at(-1)?.p?.forumUserId === 7,
+    envois,
+  );
+  await p.close();
+}
+
+{
+  const { p, envois } = await monter(nav, { reponses: { medailles_a_decerner: vuDeBase() } });
+  await chercher(p, "Zorglub", { entree: true });
+  ok(
+    "un nom que personne ne porte est refusé sur place",
+    /Personne ne correspond/.test(await refusVisible(p)),
+  );
+  await chercher(p, "j", { entree: true });
+  ok(
+    "plusieurs résultats demandent de choisir",
+    /choisis dans la liste/.test(await refusVisible(p)),
+  );
+  ok("et rien n'est parti", envois.length === 0, envois);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── offrir (0164) ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const { p, envois, erreurs } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      offrir: { offert: true, pseudo: "Winifred Sainclair", pokedollars: 500, solde: 1600 },
+    },
+  });
+  await chercher(p, "win");
+  const avant = await p.textContent(".wm-staff__offrir-bouton");
+  ok("le bouton dit « Offrir » tant que rien n'est choisi", avant === "Offrir", avant);
+  await p.fill(".wm-staff__montant", "500");
+  const bouton = await p.textContent(".wm-staff__offrir-bouton");
+  ok(
+    "LE BOUTON DIT EXACTEMENT CE QUI PART",
+    bouton === "Offrir 500 Pokédollars à Winifred",
+    bouton,
+  );
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(150);
+  ok(
+    "SANS MOTIF, rien ne part",
+    envois.filter((e) => e.fonction === "offrir").length === 0,
+    envois,
+  );
+  ok("et le panneau dit pourquoi", /motif est obligatoire/.test(await refusVisible(p)));
+
+  await p.fill(".wm-staff__motif", "  Gagnante de Noël ");
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(250);
+  const parti = envois.find((e) => e.fonction === "offrir");
+  ok(
+    "le cadeau part avec le numéro, le montant et le motif",
+    JSON.stringify(parti?.p) ===
+      JSON.stringify({ forumUserId: 7, pokedollars: 500, motif: "Gagnante de Noël" }),
+    parti,
+  );
+  ok("avec la session du staff", parti?.auth === "Bearer jeton-du-staff", parti);
+  const apres = await p.evaluate(() => ({
+    dit: document.querySelector(".wm-staff__offrir-mot")?.textContent,
+    reussi: document.querySelector(".wm-staff__offrir-mot")?.classList.contains(
+      "wm-staff__reussi",
+    ),
+    motif: document.querySelector(".wm-staff__motif")?.value,
+  }));
+  ok(
+    "l'arrivée se dit, avec le solde",
+    apres.dit === "C'est dans son porte-monnaie : 500 Pokédollars (solde : 1\u202f600)." &&
+      apres.reussi,
+    apres,
+  );
+  ok(
+    "LE MOTIF SE VIDE : un second clic ne renvoie pas le même cadeau",
+    apres.motif === "",
+    apres,
+  );
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p, envois, objetsLus } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      offrir: {
+        offert: true,
+        pseudo: "Winifred Sainclair",
+        objet: "super-bonbon",
+        nom: "Super Bonbon",
+        quantite: 2,
+        dansLeSac: 3,
+      },
+    },
+  });
+  await chercher(p, "win");
+  await p.click(".wm-staff__puce:has-text('Un objet')");
+  await p.waitForTimeout(150);
+  ok("le catalogue des objets est lu à la demande", objetsLus.length === 1, objetsLus);
+  const options = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__offrir datalist option")].map((o) => o.value)
+  );
+  ok(
+    "et proposé dans le champ",
+    JSON.stringify(options) === '["Poké Ball","Super Bonbon"]',
+    options,
+  );
+  await p.fill(".wm-staff__objet", "super bonbon");
+  await p.fill(".wm-staff__quantite", "2");
+  await p.fill(".wm-staff__motif", "Lot de l'événement");
+  const bouton = await p.textContent(".wm-staff__offrir-bouton");
+  ok(
+    "le bouton nomme l'objet et la quantité",
+    bouton === "Offrir 2 × Super Bonbon à Winifred",
+    bouton,
+  );
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(250);
+  const parti = envois.find((e) => e.fonction === "offrir");
+  ok(
+    "l'objet part par son slug, avec la quantité",
+    JSON.stringify(parti?.p) ===
+      JSON.stringify({
+        forumUserId: 7,
+        objet: "super-bonbon",
+        quantite: 2,
+        motif: "Lot de l'événement",
+      }),
+    parti,
+  );
+  ok(
+    "l'arrivée se dit",
+    (await p.textContent(".wm-staff__offrir-mot")) ===
+      "C'est dans son sac : 2 × Super Bonbon (3 en tout).",
+  );
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      offrir: { refus: "MONTANT_HORS_BORNES: -5" },
+    },
+  });
+  await chercher(p, "win");
+  await p.fill(".wm-staff__montant", "5");
+  await p.fill(".wm-staff__motif", "essai");
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(250);
+  const dit = await refusVisible(p);
+  ok(
+    "UN REFUS DE LA BASE se dit en français",
+    /Rien n'a été versé/.test(dit) && !dit.includes("MONTANT_HORS_BORNES"),
+    dit,
+  );
+  const actif = await p.evaluate(() =>
+    !document.querySelector(".wm-staff__offrir-bouton").disabled
+  );
+  ok("et le bouton redevient cliquable", actif);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── les médailles à décerner à la main ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  let vu = vuDeBase();
+  const { p, envois, erreurs } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: () => vu,
+      decerner_depuis_le_staff: () => {
+        const [donnee, ...reste] = vu.aDecerner;
+        vu = {
+          ...vu,
+          obtenues: 3,
+          aDecerner: reste,
+          obtenuesListe: [...vu.obtenuesListe, {
+            slug: donnee.slug,
+            nom: donnee.nom,
+            obtenueLe: "2026-12-25T00:00:00+00:00",
+            par: "staff:teenspirit",
+          }],
+        };
+        return { decernee: true };
+      },
+    },
+  });
+  await chercher(p, "win");
+  const lu = await p.evaluate(() => ({
+    lignes: [...document.querySelectorAll(".wm-staff__ligne")].map((l) =>
+      l.querySelector(".wm-staff__nom")?.textContent
+    ),
+    puces: [...document.querySelectorAll(".wm-staff__medailles .wm-staff__puce")].map((b) =>
+      b.textContent
+    ),
+    dates: document.querySelectorAll(".wm-staff__date-champ").length,
+    score: document.querySelector(".wm-staff__score")?.textContent,
+  }));
+  ok("les trois médailles à la main sont là", lu.lignes.length === 3, lu);
+  ok(
+    "les familles sont écrites en clair, avec leur nombre",
+    JSON.stringify(lu.puces) ===
+      '["Toutes · 3","Progression · 1","Écriture · 1","Spéciales · 1"]',
+    lu.puces,
+  );
+  ok("UNE SEULE DATE sert à toutes", lu.dates === 1, lu);
+  ok("le compte des médailles vient de la base", lu.score === "Déjà obtenues : 2 sur 64", lu);
+
+  await p.click(".wm-staff__medailles .wm-staff__puce:has-text('Écriture')");
+  const visibles = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__ligne")].filter((l) => !l.hidden).map((l) =>
+      l.querySelector(".wm-staff__nom")?.textContent
+    )
+  );
+  ok(
+    "une famille filtre la liste",
+    JSON.stringify(visibles) === '["Plus rapide que l\'éclair"]',
+    visibles,
+  );
+  await p.click(".wm-staff__medailles .wm-staff__puce:has-text('Toutes')");
+
+  await p.fill(".wm-staff__date-champ", "2099-01-01");
+  await p.click(".wm-staff__ligne:first-child .wm-staff__donner-medaille");
+  await p.waitForTimeout(150);
+  ok("UNE DATE DANS L'AVENIR est refusée sur place", /date passée/.test(await refusVisible(p)));
+  ok(
+    "et rien n'est parti",
+    !envois.some((e) => e.fonction === "decerner_depuis_le_staff"),
+    envois,
+  );
+
+  const aujourdhui = await p.evaluate(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${
+      String(d.getDate()).padStart(2, "0")
+    }`;
+  });
+  await p.fill(".wm-staff__date-champ", aujourdhui);
+  await p.click(".wm-staff__ligne:first-child .wm-staff__donner-medaille");
+  await p.waitForTimeout(300);
+  const parti = envois.find((e) => e.fonction === "decerner_depuis_le_staff");
+  ok(
+    "le décernement part avec le numéro, le slug et la date",
+    JSON.stringify(parti?.p) ===
+      JSON.stringify({ forumUserId: 7, medaille: "ascension-fulgurante", le: aujourdhui }),
+    parti,
+  );
+  const apres = await p.evaluate(() => ({
+    lignes: document.querySelectorAll(".wm-staff__ligne").length,
+    score: document.querySelector(".wm-staff__score")?.textContent,
+  }));
+  ok("LE PANNEAU RELIT : la ligne décernée s'en va", apres.lignes === 2, apres);
+  ok("et le compte a bougé", apres.score === "Déjà obtenues : 3 sur 64", apres);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── un refus de la base arrive en français ──");
+// ════════════════════════════════════════════════════════════════════
+for (
+  const [code, attendu] of [
+    ["PAS_STAFF", /groupe Administrateurs/i],
+    ["JOUEUR_INCONNU", /aucun personnage validé/i],
+  ]
+) {
+  const { p, erreurs } = await monter(nav, {
+    reponses: { medailles_a_decerner: { refus: code } },
+  });
+  await chercher(p, "7", { entree: true });
+  const dit = await refusVisible(p);
+  ok(`${code} se lit en français`, attendu.test(dit) && !dit.includes(code), dit);
+  ok(`${code} ne lève aucune erreur`, erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    reponses: { medailles_a_decerner: { refus: "CECI_EST_NOUVEAU" } },
+  });
+  await chercher(p, "7", { entree: true });
+  ok(
+    "un code inconnu est montré tel quel",
+    (await refusVisible(p)).includes("CECI_EST_NOUVEAU"),
+  );
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── lisible, cliquable, et rien ne déborde ──");
+// ════════════════════════════════════════════════════════════════════
+const contraste = (p, sel) =>
+  p.evaluate((s) => {
+    const lum = (x) => {
+      const [r, v, b] = x.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((y) => {
+        y /= 255;
+        return y <= 0.03928 ? y / 12.92 : Math.pow((y + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+    };
+    const el = document.querySelector(s);
+    const cs = getComputedStyle(el);
+    let fond = cs.backgroundColor;
+    for (let e = el; e && /rgba\(0, 0, 0, 0\)|transparent/.test(fond); e = e.parentElement) {
+      fond = getComputedStyle(e).backgroundColor;
+    }
+    const [a, b] = [lum(cs.color), lum(fond)];
+    return Math.round(100 * ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05))) / 100;
+  }, sel);
+
+{
+  const { p } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      sujets_clos_a_ranger: [{
+        sujetId: 1034,
+        titre:
+          "Un titre de RP qui est vraiment très long, bien plus long que la ligne, vraiment",
+        closLe: "2026-12-23T11:00:00+00:00",
+        mentionne: "",
+        bilanPoste: true,
+        verrouilleLe: null,
+        erreur: "ModerationImpossible",
+        essais: 10,
+      }],
+      releve_etat: {
+        taches: [{
+          tache: "pensions",
+          passeLe: new Date().toISOString(),
+          traites: 0,
+          erreurs: ["une erreur très longue ".repeat(8)],
+        }],
+      },
+    },
+    sujets: { [DEMANDES]: { auteurs: [7] } },
+  });
+  await chercher(p, "win");
+  for (
+    const sel of [
+      ".wm-staff__offrir-bouton",
+      ".wm-staff__donner-medaille",
+      '[data-wm-onglet="membres"]',
+      ".wm-staff__compte a",
+    ]
+  ) {
+    const c = await contraste(p, sel);
+    ok(`${sel} au repos : contraste ${c}`, c >= 4.5, c);
+  }
+  for (const sel of [".wm-staff__offrir-bouton", ".wm-staff__donner-medaille"]) {
+    await p.hover(sel);
+    await p.waitForTimeout(80);
+    const c = await contraste(p, sel);
+    ok(`${sel} au survol : contraste ${c}`, c >= 4.5, c);
+  }
+  await p.mouse.move(2, 2);
+
+  const petits = [];
+  for (const cle of ["releve", "ranger", "repondre", "membres"]) {
+    await onglet(p, cle);
+    petits.push(
+      ...(await p.evaluate(() =>
+        [...document.querySelectorAll(
+          ".wm-staff button, .wm-staff a.wm-staff__plein, .wm-staff__champ",
+        )]
+          .filter((e) => e.offsetParent !== null)
+          .map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])
+          .filter(([, h]) => h < 44)
+      )),
+    );
+  }
+  ok("BOUTONS ET CHAMPS font au moins 44 px de haut", petits.length === 0, petits);
+
+  const gauche = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff, .wm-staff *")]
+      .map((e) => getComputedStyle(e))
+      .filter((c) =>
+        parseFloat(c.borderLeftWidth) > 0 && parseFloat(c.borderRightWidth) === 0 &&
+        c.borderLeftStyle !== "none"
+      )
+      .length
+  );
+  ok("AUCUNE BORDURE À GAUCHE SEULE", gauche === 0, gauche);
+
+  for (const largeur of [1000, 740, 390]) {
+    await p.setViewportSize({ width: largeur, height: 1200 });
+    for (const cle of ["releve", "ranger", "repondre", "membres"]) {
+      await onglet(p, cle);
+      const trop = await p.evaluate(() =>
+        [...document.querySelectorAll(".wm-staff, .wm-staff *")]
+          .filter((e) =>
+            e.getBoundingClientRect().right > document.documentElement.clientWidth + 1
+          )
+          .map((e) => e.className)
+          .slice(0, 3)
+      );
+      ok(`rien ne déborde à ${largeur} dans « ${cle} »`, trop.length === 0, trop);
+    }
+  }
   await p.close();
 }
 
