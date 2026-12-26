@@ -894,13 +894,6 @@
               <label class="wm-carnet__hors-ecran" for="wm-rp-cherche">Chercher un RP</label>
               <input id="wm-rp-cherche" class="wm-rp__cherche" type="search" data-wm-rp-cherche
                 placeholder="Chercher un RP, un partenaire, un lieu…" autocomplete="off">
-              <label class="wm-carnet__hors-ecran" for="wm-rp-tri">Trier les RP</label>
-              <select id="wm-rp-tri" class="wm-rp__tri" data-wm-rp-tri>
-                <option value="defaut">Tri : par défaut</option>
-                <option value="alpha">Tri : de A à Z</option>
-                <option value="recent">Tri : dernière réponse récente</option>
-                <option value="ancien">Tri : dernière réponse ancienne</option>
-              </select>
               <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
                 data-wm-rp-ajout-ouvrir aria-expanded="false" aria-controls="wm-rp-ajout">+ un RP</button>
             </div>
@@ -1454,27 +1447,36 @@
               </div>
             </div>
 
-            <!--  L'atelier : les parties à gauche, l'aperçu à droite (0162).  -->
+            <!--  Deux sous-onglets (0174) : l'affichage, et ses propres liens.  -->
+            <div class="wm-sous-onglets" role="tablist" aria-label="Ma fiche de liens">
+             <button type="button" role="tab" class="wm-sous-onglets__onglet" data-wm-sous="fiche" aria-selected="true">La fiche</button>
+             <button type="button" role="tab" class="wm-sous-onglets__onglet" data-wm-sous="gestion" aria-selected="false">Gestion des liens</button>
+            </div>
             <div class="wm-atelier">
        <div class="wm-atelier__blocs" data-wm-forme>
-      <!--  CINQ PARTIES, dans l'ordre de la fiche (0167, 0168) : outils/carnet.mjs.  -->
-      <div class="wm-carnet__bloc wm-partie wm-partie--mise">
-       <span class="wm-forme__mot">Mise en page</span>
-       <span class="wm-forme__segs">
-       <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="identite-onglets" aria-pressed="false">L'identité, puis 2 onglets</button>
-       <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="onglets" aria-pressed="false">3 onglets</button>
-       <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="suite" aria-pressed="false">Sans onglet</button>
-       </span>
+      <div class="wm-sous-page" data-wm-sous-page="fiche" data-wm-aide-page="mes-liens">
+      <section class="wm-carnet__bloc wm-partie" aria-labelledby="wm-partie-onglets">
+       <div class="wm-partie__tete"><h2 class="wm-carnet__bloc-titre" id="wm-partie-onglets">Mes onglets</h2></div>
+       <p class="wm-carnet__bloc-dit">Chaque partie se lit en onglet, ou toujours visible en haut de la fiche. Laisse le nom vide pour garder le nom habituel.</p>
+       <ol class="wm-onglets" data-wm-onglets></ol>
        <span class="wm-partie__rangee" data-wm-forme-rangee-onglet>
         <span class="wm-forme__mot">Ouvert à l'arrivée</span>
         <span class="wm-forme__segs">
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="identite" aria-pressed="false">Identité</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="liens" aria-pressed="false">Liens</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="rp" aria-pressed="false">RP</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="identite">Identité</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="liens">Liens</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="rp">RP</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="journal">Journal</button>
         </span>
        </span>
-      </div>
-
+       <span class="wm-partie__rangee">
+        <span class="wm-forme__mot">Raccourcis</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="identite-onglets">L'identité, puis des onglets</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="onglets">Tout en onglets</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="suite">Sans onglet</button>
+        </span>
+       </span>
+      </section>
       <!-- ── 1 · en haut de la fiche ────────────────────────────── -->
       <section class="wm-carnet__bloc wm-partie" data-wm-partie="haut" aria-labelledby="wm-partie-haut">
        <div class="wm-partie__tete">
@@ -1705,48 +1707,20 @@
         <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="2" aria-pressed="false">2</button>
         <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="3" aria-pressed="false">3</button>
         </span></span>
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Forme des images</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="portrait">Portrait</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="rond">Ronde</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="carre">Carrée</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="gif">Gif</button>
+        </span></span>
         <span class="wm-partie__rangee" data-wm-forme-rangee-ronde><span class="wm-forme__mot">Petite image ronde</span>
         <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="liens_ronde" aria-checked="false"><span class="wm-forme__bascule-mot">Petite image ronde</span></button></span>
        </div>
-       <!--  Chercher par le pseudo (0168) ; le numéro à la main reste.  -->
-       <details class="wm-liens__ajout-tiroir" data-wm-liens-tiroir>
-        <summary class="wm-liens__ajout-tete">+ Ajouter un lien <span class="wm-histoire__aide">cherche la personne par son pseudo</span></summary>
-        <div class="wm-liens__cherche">
-         <label class="wm-liens__champ wm-liens__champ--large">
-          <span>La personne</span>
-          <input type="search" autocomplete="off" data-wm-liens-cherche placeholder="Tape quelques lettres de son pseudo" aria-controls="wm-liens-trouves">
-         </label>
-         <ul class="wm-liens__trouves" id="wm-liens-trouves" data-wm-liens-trouves aria-live="polite"></ul>
-         <p class="wm-liens__choisi" data-wm-liens-choisi hidden></p>
-        </div>
-        <div class="wm-liens__ajout wm-liens__ajout--mots">
-         <label class="wm-liens__champ">
-          <span>En quelques mots</span>
-          <input type="text" maxlength="60" data-wm-liens-neuf-court placeholder="sœur adoptive, tendu">
-         </label>
-         <label class="wm-liens__champ wm-liens__champ--large">
-          <span>Une longue description <span class="wm-forme__dit">facultative</span></span>
-          <textarea rows="3" maxlength="900" data-wm-liens-neuf-long placeholder="Ce qu'il y a entre eux."></textarea>
-         </label>
-         <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-          data-wm-liens-ajouter>Ajouter le lien</button>
-        </div>
-        <details class="wm-liens__a-la-main">
-         <summary>Je ne la trouve pas</summary>
-         <div class="wm-liens__ajout">
-          <label class="wm-liens__champ">
-           <span>Son pseudo</span>
-           <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
-          </label>
-          <label class="wm-liens__champ">
-           <span>Son numéro de membre</span>
-           <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
-          </label>
-         </div>
-         <p class="wm-histoire__aide">Le numéro est dans l'adresse de son profil : /u77. La recherche ne trouve que les membres qui ont déjà ouvert leur carnet.</p>
-        </details>
-       </details>
-       <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
+       <div class="wm-liens__renvoi">
+        <p data-wm-liens-renvoi>Ici, seulement comment ils s'affichent.</p>
+        <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein" data-wm-sous-aller="gestion">Gestion des liens →</button>
+       </div>
       </section>
 
       <!-- ── 5 · RP ─────────────────────────────────────────────── -->
@@ -1781,6 +1755,75 @@
        </div>
        <p class="wm-partie__dit" data-wm-blocs-dit aria-live="polite"></p>
       </section>
+      </div>
+      <div class="wm-sous-page" data-wm-sous-page="gestion" data-wm-aide-page="gestion-des-liens" hidden>
+      <section class="wm-carnet__bloc wm-partie" aria-labelledby="wm-gestion-ajout">
+       <div class="wm-partie__tete"><h2 class="wm-carnet__bloc-titre" id="wm-gestion-ajout">Ajouter un lien</h2></div>
+        <div class="wm-liens__cherche">
+         <label class="wm-liens__champ wm-liens__champ--large">
+          <span>La personne</span>
+          <input type="search" autocomplete="off" data-wm-liens-cherche placeholder="Tape quelques lettres de son pseudo" aria-controls="wm-liens-trouves">
+         </label>
+         <ul class="wm-liens__trouves" id="wm-liens-trouves" data-wm-liens-trouves aria-live="polite"></ul>
+         <p class="wm-liens__choisi" data-wm-liens-choisi hidden></p>
+        </div>
+        <details class="wm-liens__a-la-main">
+         <summary>Je ne la trouve pas</summary>
+         <div class="wm-liens__ajout">
+          <label class="wm-liens__champ">
+           <span>Son pseudo</span>
+           <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
+          </label>
+          <label class="wm-liens__champ">
+           <span>Son numéro de membre</span>
+           <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
+          </label>
+         </div>
+         <p class="wm-histoire__aide">Le numéro est dans l'adresse de son profil : /u77. La recherche ne trouve que les membres qui ont déjà ouvert leur carnet.</p>
+        </details>
+        <div class="wm-liens__ajout wm-liens__ajout--mots">
+         <label class="wm-liens__champ">
+          <span>En quelques mots <span class="wm-forme__dit">le sous-titre</span></span>
+          <input type="text" maxlength="60" data-wm-liens-neuf-court placeholder="sœur adoptive, tendu">
+         </label>
+         <label class="wm-liens__champ wm-liens__champ--large">
+          <span>Une longue description <span class="wm-forme__dit">facultative</span></span>
+          <textarea rows="3" maxlength="900" data-wm-liens-neuf-long placeholder="Ce qu'il y a entre eux."></textarea>
+         </label>
+         <label class="wm-liens__champ">
+          <span>Catégorie</span>
+          <select data-wm-liens-neuf-categorie></select>
+         </label>
+         <div class="wm-liens__champ wm-liens__champ--large">
+          <span>Son image <span class="wm-forme__dit">la forme se règle dans « La fiche »</span></span>
+          <span class="wm-forme__segs"><button type="button" class="wm-forme__seg" data-wm-liens-neuf-source="avatar" aria-pressed="true">Son avatar</button><button type="button" class="wm-forme__seg" data-wm-liens-neuf-source="autre" aria-pressed="false">Une autre image</button></span>
+         </div>
+         <label class="wm-liens__champ" data-wm-liens-neuf-autre hidden>
+          <span>L'adresse de l'image</span>
+          <input type="url" inputmode="url" placeholder="https://…" data-wm-liens-neuf-image>
+         </label>
+         <label class="wm-liens__champ" data-wm-liens-neuf-autre hidden>
+          <span>Crédit <span class="wm-forme__dit">qui a fait l'image</span></span>
+          <input type="text" maxlength="60" placeholder="par …" data-wm-liens-neuf-credit>
+         </label>
+         <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+          data-wm-liens-ajouter>Ajouter le lien</button>
+        </div>
+       </section>
+      <section class="wm-carnet__bloc wm-partie" aria-labelledby="wm-gestion-categories">
+       <div class="wm-partie__tete"><h2 class="wm-carnet__bloc-titre" id="wm-gestion-categories">Mes catégories</h2></div>
+       <p class="wm-carnet__bloc-dit">Dans cet ordre dans la fiche. Les liens sans catégorie viennent à la fin.</p>
+       <ul class="wm-liens__categories" data-wm-liens-categories></ul>
+       <div class="wm-liens__categorie-neuve">
+        <input type="text" maxlength="40" placeholder="Une catégorie : les rivaux…" aria-label="Une nouvelle catégorie" data-wm-liens-categorie-neuve>
+        <button type="button" class="wm-carnet__bouton" data-wm-liens-categorie-ajouter>Ajouter</button>
+       </div>
+      </section>
+      <section class="wm-carnet__bloc wm-partie" aria-labelledby="wm-gestion-liens">
+       <div class="wm-partie__tete"><h2 class="wm-carnet__bloc-titre" id="wm-gestion-liens">Mes liens</h2></div>
+       <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
+      </section>
+      </div>
        </div>
               <aside class="wm-atelier__vue wm-forme__vue" data-wm-forme-vue
                 aria-label="L'aperçu de ta fiche">

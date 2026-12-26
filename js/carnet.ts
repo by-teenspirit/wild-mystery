@@ -111,6 +111,7 @@ import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
 import { poserLeJournal } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
 import { poserLaForme } from "../src/adaptateurs/navigateur/forme-de-la-fiche.ts";
+import { poserLesSousOnglets } from "../src/adaptateurs/navigateur/sous-onglets.ts";
 import { poserLesBlocs } from "../src/adaptateurs/navigateur/blocs.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
 import { etatVu } from "../src/navigateur/tableau-des-rp.ts";
@@ -319,6 +320,10 @@ function brancherLeTuto(doc: Document): void {
 }
 
 brancherLeTuto(document);
+
+//  « La fiche » et « Gestion des liens » (0174) : la page est écrite,
+//  les sous-onglets n'attendent rien du réseau.
+poserLesSousOnglets(document);
 
 //  ── LA BARRE SE REPLIE, ET S'EN SOUVIENT ────────────────────────────
 //

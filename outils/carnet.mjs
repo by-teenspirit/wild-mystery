@@ -997,7 +997,10 @@ async function monter(
       const methode = route.request().method();
       if (methode === "GET") {
         appels.push({ ou: "lire-rp_projet" });
-        return route.fulfill({ contentType: "application/json", body: JSON.stringify(lesProjets) });
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify(lesProjets),
+        });
       }
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: `${methode}-rp_projet`, corps, ou_quoi: u.search });
@@ -1012,7 +1015,10 @@ async function monter(
     }
     if (u.pathname.endsWith("/rest/v1/rpc/visages")) {
       appels.push({ ou: "visages", corps: JSON.parse(route.request().postData() ?? "{}") });
-      return route.fulfill({ contentType: "application/json", body: JSON.stringify(lesVisages) });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(lesVisages),
+      });
     }
 
     //  ── LES LIENS ET L'ÉTAT DE LA FICHE ──────────────────────────
@@ -3177,11 +3183,70 @@ const FICHE = {
 
 {
   //  « on a rarement le numéro du membre […] Propose plutôt une
-  //  recherche intuitive. »
+  //  recherche intuitive. » ET L'AJOUT EST COMPLET (0174) : « ajouter un
+  //  lien : y'a que ça ? faut pouvoir ajouter le sous titre et la
+  //  description » — dans « Gestion des liens ».
   const { q, appels } = await monter({ lesLiens: [] });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
-  await q.click("[data-wm-liens-tiroir] summary");
+  const avant = await q.evaluate(() => ({
+    fiche: !document.querySelector('[data-wm-sous-page="fiche"]')?.hidden,
+    gestion: !document.querySelector('[data-wm-sous-page="gestion"]')?.hidden,
+  }));
+  await q.click('[data-wm-sous="gestion"]');
+  await q.waitForTimeout(150);
+  const apres = await q.evaluate(() => ({
+    fiche: !document.querySelector('[data-wm-sous-page="fiche"]')?.hidden,
+    gestion: !document.querySelector('[data-wm-sous-page="gestion"]')?.hidden,
+    choisi: document.querySelector('[data-wm-sous="gestion"]')?.getAttribute("aria-selected"),
+    retenu: localStorage.getItem("wm-fiche-sous-onglet"),
+  }));
+  dire(
+    "DEUX SOUS-ONGLETS : « LA FICHE » D'ABORD, « GESTION DES LIENS » À UN CLIC, ET C'EST RETENU",
+    avant.fiche && !avant.gestion && !apres.fiche && apres.gestion &&
+      apres.choisi === "true" && apres.retenu === "gestion",
+    JSON.stringify({ avant, apres }),
+  );
+
+  //  UNE CATÉGORIE D'ABORD, pour la choisir dans l'ajout.
+  await q.fill("[data-wm-liens-categorie-neuve]", "Les rivaux");
+  await q.click("[data-wm-liens-categorie-ajouter]");
+  await q.waitForTimeout(250);
+  const rangee = appels.find((a) =>
+    a.ou === "POST-fiche_forme" && Array.isArray(a.corps?.liens_categories)
+  );
+  dire(
+    "UNE CATÉGORIE S'AJOUTE, ET SON RANG PART DANS LA FICHE",
+    rangee?.corps?.liens_categories?.join() === "Les rivaux",
+    JSON.stringify(rangee?.corps),
+  );
+
+  //  UNE SECONDE, QU'ON AVANCE, PUIS QU'ON RETIRE EN DEUX CLICS.
+  await q.fill("[data-wm-liens-categorie-neuve]", "La famille");
+  await q.press("[data-wm-liens-categorie-neuve]", "Enter");
+  await q.waitForTimeout(200);
+  await q.click('[data-wm-liens-categorie-rangee="La famille"] [aria-label^="Avancer"]');
+  await q.waitForTimeout(200);
+  const avancee = appels.findLast((a) => Array.isArray(a.corps?.liens_categories));
+  await q.click('[data-wm-liens-categorie-retirer="La famille"]');
+  await q.waitForTimeout(100);
+  const demande = await q.evaluate(() =>
+    document.querySelector('[data-wm-liens-categorie-retirer="La famille"]')?.textContent ?? ""
+  );
+  const avantRetrait = appels.filter((a) => Array.isArray(a.corps?.liens_categories)).length;
+  await q.click('[data-wm-liens-categorie-retirer="La famille"]');
+  await q.waitForTimeout(250);
+  const retiree = appels.findLast((a) => Array.isArray(a.corps?.liens_categories));
+  dire(
+    "LES CATÉGORIES SE RANGENT, ET SE RETIRENT EN DEUX CLICS",
+    avancee?.corps?.liens_categories?.join() === "La famille,Les rivaux" &&
+      /Retirer \?/.test(demande) &&
+      appels.filter((a) => Array.isArray(a.corps?.liens_categories)).length ===
+        avantRetrait + 1 &&
+      retiree?.corps?.liens_categories?.join() === "Les rivaux",
+    JSON.stringify({ avancee: avancee?.corps, demande, retiree: retiree?.corps }),
+  );
+
   await q.fill("[data-wm-liens-cherche]", "no");
   await q.waitForTimeout(700);
   const trouves = await q.evaluate(() =>
@@ -3189,21 +3254,44 @@ const FICHE = {
   );
   await q.click('[data-wm-liens-trouve="91"]');
   await q.fill("[data-wm-liens-neuf-court]", "rival de pêche");
+  await q.fill("[data-wm-liens-neuf-long]", "Ils se disputent le même ponton.");
+  await q.selectOption("[data-wm-liens-neuf-categorie]", "Les rivaux");
+  const creditCache = await q.evaluate(() =>
+    document.querySelector("[data-wm-liens-neuf-credit]")?.closest("label")?.hidden
+  );
+  await q.click('[data-wm-liens-neuf-source="autre"]');
+  await q.fill("[data-wm-liens-neuf-image]", "https://img.test/noor-autre.png");
+  await q.fill("[data-wm-liens-neuf-credit]", "par Oshiruko");
   await q.click("[data-wm-liens-ajouter]");
   await q.waitForTimeout(300);
   const pose = appels.find((a) => a.ou === "POST-lien");
   dire(
     "ON TROUVE QUELQU'UN PAR SON PSEUDO, ET SON NUMÉRO SE REMPLIT SEUL",
     trouves === 2 && pose?.corps?.cible_forum_id === 91 &&
-      pose?.corps?.cible_pseudo === "Noor Halim" && pose?.corps?.court === "rival de pêche",
+      pose?.corps?.cible_pseudo === "Noor Halim",
     JSON.stringify({ trouves, pose: pose?.corps }),
   );
-  await q.click('[data-wm-liens-carte="91"] [data-wm-liens-forme="rond"]');
-  await q.waitForTimeout(200);
   dire(
-    "la forme de son image se choisit sur sa ligne",
-    appels.some((a) => a.ou === "PATCH-lien" && a.corps?.image_forme === "rond"),
-    JSON.stringify(appels.filter((a) => a.ou === "PATCH-lien")),
+    "L'AJOUT PREND LE SOUS-TITRE, LA DESCRIPTION, LA CATÉGORIE, UNE AUTRE IMAGE ET SON CRÉDIT",
+    pose?.corps?.court === "rival de pêche" &&
+      pose?.corps?.long === "Ils se disputent le même ponton." &&
+      pose?.corps?.categorie === "Les rivaux" &&
+      pose?.corps?.image === "https://img.test/noor-autre.png" &&
+      pose?.corps?.credit === "par Oshiruko" && creditCache === true &&
+      pose?.corps?.image_forme === undefined,
+    JSON.stringify({ creditCache, pose: pose?.corps }),
+  );
+
+  //  LA FORME DES IMAGES EST COMMUNE, ET SE RÈGLE DANS « LA FICHE ».
+  await q.click('[data-wm-sous="fiche"]');
+  await q.click('[data-wm-forme-choix="liens_image_forme"][data-wm-forme-valeur="rond"]');
+  await q.waitForTimeout(300);
+  const forme = appels.findLast((a) => a.ou === "POST-fiche_forme");
+  dire(
+    "LA FORME DES IMAGES SE CHOISIT UNE FOIS, POUR TOUS LES LIENS, DANS « LA FICHE »",
+    forme?.corps?.liens_image_forme === "rond" &&
+      (await q.locator("[data-wm-liens-forme]").count()) === 0,
+    JSON.stringify(forme?.corps),
   );
   await q.close();
 }
@@ -3660,7 +3748,9 @@ const PUBLIEE_ET_CHANGEE = {
   const { q, appels } = await monter({ lesLiens: LIENS, etatDeLaFiche: PAS_PUBLIEE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
-  //  LA LIGNE S'OUVRE D'ABORD (0167), puis on la monte.
+  //  LA LIGNE S'OUVRE D'ABORD (0167), puis on la monte — dans
+  //  « Gestion des liens » (0174).
+  await q.click('[data-wm-sous="gestion"]');
   await q.click(".wm-liens__carte:nth-child(2) .wm-liens__carte-ouvrir");
   await q.waitForTimeout(150);
   await q.click(".wm-liens__carte:nth-child(2) .wm-liens__carte-outils button:first-child");
@@ -3685,7 +3775,7 @@ const PUBLIEE_ET_CHANGEE = {
   const { q, appels } = await monter({ lesLiens: [], etatDeLaFiche: PAS_PUBLIEE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
-  await q.click("[data-wm-liens-tiroir] summary");
+  await q.click('[data-wm-sous="gestion"]');
   //  LE NUMÉRO À LA MAIN EST DANS « Je ne la trouve pas » (0168).
   await q.click(".wm-liens__a-la-main summary");
   await q.fill("[data-wm-liens-neuf-pseudo]", "Quelqu'un");
@@ -3700,46 +3790,120 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
-  //  « ne sépare pas en 2 blocs : un bloc pour ajouter un lien et un bloc
-  //  pour les modifier, c'est nul » (0167). L'ajout est la première ligne
-  //  de la liste ; un lien ajouté s'ouvre sur place, et la catégorie
+  //  « GESTION DES LIENS » (0174) : l'ajout en haut, les catégories,
+  //  puis la liste — « on gère que ses propres liens ». Le lien ajouté
+  //  paraît dans la liste ; sa catégorie se choisit dans un menu, qui
   //  disparaît quand la fiche range sans catégorie.
   const { q, appels } = await monter({ lesLiens: LIENS, etatDeLaFiche: PAS_PUBLIEE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(400);
+  await q.click('[data-wm-sous="gestion"]');
   const ferme = await q.evaluate(() => ({
-    memeBloc: document.querySelector("[data-wm-liens-tiroir]")?.closest("[data-wm-partie]") ===
-      document.querySelector("[data-wm-liens-cartes]")?.closest("[data-wm-partie]"),
+    memePage:
+      document.querySelector("[data-wm-liens-cherche]")?.closest("[data-wm-sous-page]") ===
+        document.querySelector("[data-wm-liens-cartes]")?.closest("[data-wm-sous-page]"),
     editions: document.querySelectorAll(".wm-liens__carte-edition").length,
+    cartesVisibles:
+      (document.querySelector("[data-wm-liens-cartes]")?.getClientRects().length ??
+        0) > 0,
   }));
-  await q.click("[data-wm-liens-tiroir] summary");
   //  LE NUMÉRO À LA MAIN EST DANS « Je ne la trouve pas » (0168).
   await q.click(".wm-liens__a-la-main summary");
   await q.fill("[data-wm-liens-neuf-pseudo]", "Noor");
   await q.fill("[data-wm-liens-neuf-id]", "91");
   await q.click("[data-wm-liens-ajouter]");
   await q.waitForTimeout(300);
+  await q.click('[data-wm-liens-carte="91"] .wm-liens__carte-ouvrir');
+  await q.waitForTimeout(150);
   const ouvert = await q.evaluate(() => ({
-    tiroir: document.querySelector("[data-wm-liens-tiroir]")?.open,
-    neuf: document.querySelector('[data-wm-liens-carte="91"]')?.classList
-      .contains("wm-liens__carte--ouverte"),
+    neuf: document.querySelector('[data-wm-liens-carte="91"]') !== null,
+    menu: document.querySelector('[data-wm-liens-carte="91"] [data-wm-liens-categorie]')
+      ?.tagName,
     categorie: !document.querySelector('[data-wm-liens-carte="91"] [data-wm-liens-categorie]')
       ?.hidden,
+    forme: document.querySelectorAll('[data-wm-liens-carte="91"] [data-wm-liens-forme]').length,
   }));
   dire(
-    "AJOUTER ET MODIFIER UN LIEN SE FONT DANS LE MÊME BLOC, ET LE LIEN NEUF S'OUVRE",
-    ferme.memeBloc && ferme.editions === 0 && ouvert.tiroir === false && ouvert.neuf === true &&
-      ouvert.categorie === true && appels.some((a) => a.ou === "POST-lien"),
+    "AJOUTER ET MODIFIER UN LIEN SE FONT DANS « GESTION DES LIENS », ET LE LIEN NEUF Y PARAÎT",
+    ferme.memePage && ferme.editions === 0 && ferme.cartesVisibles && ouvert.neuf &&
+      ouvert.menu === "SELECT" && ouvert.categorie === true && ouvert.forme === 0 &&
+      appels.some((a) => a.ou === "POST-lien"),
     JSON.stringify({ ferme, ouvert }),
   );
+  await q.click('[data-wm-sous="fiche"]');
   await q.click('[data-wm-forme-choix="liens_rangement"][data-wm-forme-valeur="bloc"]');
   await q.waitForTimeout(400);
+  await q.click('[data-wm-sous="gestion"]');
   dire(
-    "« Sans catégorie » retire la case de la catégorie",
+    "« Sans catégorie » retire le menu de la catégorie",
     await q.evaluate(() =>
       document.querySelector('[data-wm-liens-carte="91"] [data-wm-liens-categorie]')?.hidden
     ),
     "",
+  );
+  await q.close();
+}
+
+{
+  //  MES ONGLETS (0174) : renommer, ranger, placer. Chaque geste écrit la
+  //  liste entière et la mise en page qu'elle vaut ; l'arrivée ne
+  //  propose que les parties en onglet, sous leur nom.
+  const { q, appels } = await monter({ lesLiens: LIENS, etatDeLaFiche: PAS_PUBLIEE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(500);
+  const depart = await q.evaluate(() => ({
+    lignes: [...document.querySelectorAll("[data-wm-onglet-ligne]")].map((l) =>
+      l.getAttribute("data-wm-onglet-ligne")
+    ),
+    arrivee: [...document.querySelectorAll('[data-wm-forme-choix="onglet"]')]
+      .filter((b) => !b.hidden).map((b) => b.dataset.wmFormeValeur),
+  }));
+  await q.fill('[data-wm-onglet-nom="journal"]', "Carnet de route");
+  await q.press('[data-wm-onglet-nom="journal"]', "Tab");
+  await q.waitForTimeout(300);
+  const nomme = appels.findLast((a) => a.ou === "POST-fiche_forme" && a.corps?.onglets);
+  await q.click('[data-wm-onglet-ligne="journal"] [data-wm-onglet-focus="journal-1"]');
+  await q.waitForTimeout(300);
+  const range = appels.findLast((a) => a.ou === "POST-fiche_forme" && a.corps?.onglets);
+  await q.click('[data-wm-onglet-ligne="rp"] [data-wm-onglet-place="visible"]');
+  await q.waitForTimeout(300);
+  const place = appels.findLast((a) => a.ou === "POST-fiche_forme" && a.corps?.onglets);
+  const fin = await q.evaluate(() => ({
+    arrivee: [...document.querySelectorAll('[data-wm-forme-choix="onglet"]')]
+      .filter((b) => !b.hidden).map((b) => b.textContent.trim()),
+    raccourcis: [...document.querySelectorAll('[data-wm-forme-choix="mise_en_page"]')]
+      .filter((b) => b.getAttribute("aria-pressed") === "true").length,
+  }));
+  dire(
+    "MES ONGLETS : LES QUATRE PARTIES, ET L'ARRIVÉE NE PROPOSE QUE LES ONGLETS",
+    depart.lignes.join() === "identite,liens,rp,journal" &&
+      depart.arrivee.join() === "liens,rp,journal",
+    JSON.stringify(depart),
+  );
+  dire(
+    "RENOMMER, RANGER, METTRE TOUJOURS VISIBLE : LA LISTE ENTIÈRE PART À CHAQUE GESTE",
+    nomme?.corps?.onglets?.find((o) => o.partie === "journal")?.nom === "Carnet de route" &&
+      range?.corps?.onglets?.map((o) => o.partie).join() === "identite,liens,journal,rp" &&
+      place?.corps?.onglets?.find((o) => o.partie === "rp")?.place === "visible" &&
+      place?.corps?.mise_en_page === "identite-onglets",
+    JSON.stringify({ nomme: nomme?.corps, range: range?.corps, place: place?.corps }),
+  );
+  dire(
+    "L'ARRIVÉE SUIT LES NOMS ET LES PLACES, ET AUCUN RACCOURCI N'EST PRESSÉ À TORT",
+    fin.arrivee.join() === "Liens,Carnet de route" && fin.raccourcis === 0,
+    JSON.stringify(fin),
+  );
+  //  UN RACCOURCI GARDE L'ORDRE ET LES NOMS.
+  await q.click('[data-wm-forme-choix="mise_en_page"][data-wm-forme-valeur="onglets"]');
+  await q.waitForTimeout(300);
+  const tout = appels.findLast((a) => a.ou === "POST-fiche_forme" && a.corps?.onglets);
+  dire(
+    "UN RACCOURCI CHANGE LES PLACES ET GARDE L'ORDRE ET LES NOMS",
+    tout?.corps?.mise_en_page === "onglets" &&
+      tout?.corps?.onglets?.every((o) => o.place === "onglet") &&
+      tout?.corps?.onglets?.map((o) => o.partie).join() === "identite,liens,journal,rp" &&
+      tout?.corps?.onglets?.find((o) => o.partie === "journal")?.nom === "Carnet de route",
+    JSON.stringify(tout?.corps),
   );
   await q.close();
 }
@@ -4500,7 +4664,9 @@ const RP = [
   await q.waitForTimeout(300);
   const vu = await q.evaluate(() => ({
     nom: document.querySelector("[data-wm-carnet-nom]")?.textContent?.trim() ?? "",
-    autres: [...document.querySelectorAll('[data-wm-rp-partie="chez-les-autres"] [data-wm-rp-sujet]')]
+    autres: [
+      ...document.querySelectorAll('[data-wm-rp-partie="chez-les-autres"] [data-wm-rp-sujet]'),
+    ]
       .map((e) => e.getAttribute("data-wm-rp-sujet")),
   }));
   dire(
@@ -4548,73 +4714,9 @@ const RP = [
     "« À TOI D'ÉCRIRE », « CHEZ LES AUTRES », PUIS LE RESTE : CHAQUE RP TOMBE À SA PLACE",
     vu.aMoi.join() === "996" && vu.autres.join() === "977" && vu.plis.join() === "Prévu 1" &&
       /1 où c'est à toi/.test(vu.compte ?? "") && vu.lien === "/t996-#15582" &&
-      /^À répondreMurphy a écrit le 28 octobre/.test(vu.qui ?? "") && vu.extrait === "« Le vent se lève. »" &&
+      /^Murphy a écrit le 28 octobre/.test(vu.qui ?? "") &&
+      vu.extrait === "« Le vent se lève. »" &&
       vu.repondre === "/t996-#15582",
-    JSON.stringify(vu),
-  );
-  await q.close();
-}
-
-{
-  //  « UN TAG "À JOUR" OU "À RÉPONDRE" » ET « TRIER LES RPS : ALPHABÉTIQUE,
-  //  PAR ORDRE DE DERNIÈRE RÉPONSE » — 26 décembre.
-  const { q } = await monter({ lesRp: RP });
-  await q.click('[data-wm-carnet-onglet="mes-rp"]');
-  await q.click('[data-wm-rp-vue="attente"]');
-  await q.waitForTimeout(300);
-  const tours = await q.evaluate(() =>
-    Object.fromEntries([...document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-sujet]")]
-      .map((e) => [e.getAttribute("data-wm-rp-sujet"),
-        e.querySelector("[data-wm-rp-tour]")?.textContent?.trim() ?? null]))
-  );
-  await q.click('[data-wm-rp-vue="tableau"]');
-  await q.selectOption("[data-wm-rp-tri]", "alpha");
-  await q.waitForTimeout(250);
-  const alpha = await q.evaluate(() =>
-    [...document.querySelectorAll('[data-wm-rp-colonne="en-cours"] [data-wm-rp-carte]')]
-      .map((c) => c.getAttribute("data-wm-rp-carte"))
-  );
-  await q.selectOption("[data-wm-rp-tri]", "recent");
-  await q.waitForTimeout(250);
-  const recent = await q.evaluate(() =>
-    [...document.querySelectorAll('[data-wm-rp-colonne="en-cours"] [data-wm-rp-carte]')]
-      .map((c) => c.getAttribute("data-wm-rp-carte"))
-  );
-  const retenu = await q.evaluate(() => localStorage.getItem("wm.rp.tri"));
-  await q.selectOption("[data-wm-rp-tri]", "defaut");
-  dire(
-    "« À JOUR » / « À RÉPONDRE » SUR CHAQUE RP QUI VIT, ET LE TRI SE CHOISIT ET SE RETIENT",
-    tours["996"] === "À répondre" && tours["977"] === "À jour" &&
-      alpha.join() === "996,977" && recent.join() === "977,996" && retenu === "recent",
-    JSON.stringify({ tours, alpha, recent, retenu }),
-  );
-  await q.close();
-}
-
-{
-  //  « DANS LE FIL, CACHE PAS LES RPS SOLO » — 26 décembre : ils ont leur
-  //  partie visible, et ne sont plus un pli du reste.
-  const { q } = await monter({
-    lesRp: [...RP, {
-      sujet_id: 402, titre: "Ce que cache la vase", forum_id: 9, forum_nom: "Forêt Marécageuse",
-      reponses: 7, dernier_le: "2026-12-20T10:00:00Z", dernier_auteur: "Arceus",
-      dernier_message: 3, extrait: "", etat: "solo", ordre: 0,
-    }],
-  });
-  await q.click('[data-wm-carnet-onglet="mes-rp"]');
-  await q.click('[data-wm-rp-vue="attente"]');
-  await q.waitForTimeout(300);
-  const vu = await q.evaluate(() => ({
-    parties: [...document.querySelectorAll("[data-wm-rp-partie]")]
-      .map((p) => p.getAttribute("data-wm-rp-partie")),
-    solo: [...document.querySelectorAll('[data-wm-rp-partie="solo"] [data-wm-rp-sujet]')]
-      .map((e) => e.textContent.includes("7 messages")),
-    pliSolo: document.querySelector('[data-wm-rp-pli="solo"]') !== null,
-  }));
-  dire(
-    "LES SOLOS SONT VISIBLES DANS LE FIL, ENTRE « CHEZ LES AUTRES » ET LE RESTE",
-    vu.parties.join() === "a-moi,chez-les-autres,solo,reste" && vu.solo.join() === "true" &&
-      vu.pliSolo === false,
     JSON.stringify(vu),
   );
   await q.close();
@@ -4677,7 +4779,9 @@ const RP = [
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
   await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(300);
-  const menus = await q.evaluate(() => document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-menu]").length);
+  const menus = await q.evaluate(() =>
+    document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-menu]").length
+  );
   await q.selectOption('[data-wm-rp-menu="996"]', "en-pause");
   await q.waitForTimeout(250);
   const ecrit = appels.find((a) => a.ou === "PATCH-rp");
@@ -4688,7 +4792,8 @@ const RP = [
   dire(
     "POSER UN ÉTAT N'ÉCRIT QUE L'ÉTAT, ET LE RP PASSE DANS LE RESTE",
     menus === 2 && ecrit !== undefined && Object.keys(ecrit.corps).join() === "etat" &&
-      ecrit.corps.etat === "en-pause" && vu.aMoi === 0 && vu.plis.join() === "Prévu 1,En pause 1",
+      ecrit.corps.etat === "en-pause" && vu.aMoi === 0 &&
+      vu.plis.join() === "Prévu 1,En pause 1",
     JSON.stringify({ menus, corps: ecrit?.corps, ...vu }),
   );
   await q.close();
@@ -4700,9 +4805,14 @@ const RP = [
   const { q, appels } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
   await q.waitForTimeout(300);
-  const fermeAuDepart = await q.evaluate(() => document.querySelector("[data-wm-rp-ajout]")?.hidden);
+  const fermeAuDepart = await q.evaluate(() =>
+    document.querySelector("[data-wm-rp-ajout]")?.hidden
+  );
   await q.click("[data-wm-rp-ajout-ouvrir]");
-  await q.fill("[data-wm-rp-neuf-adresse]", "https://mysteryinrhode.forumactif.com/t1450-le-pont");
+  await q.fill(
+    "[data-wm-rp-neuf-adresse]",
+    "https://mysteryinrhode.forumactif.com/t1450-le-pont",
+  );
   await q.fill("[data-wm-rp-neuf-titre]", "Le pont");
   await q.fill("[data-wm-rp-neuf-avec]", "no");
   await q.waitForTimeout(500);
@@ -4711,12 +4821,16 @@ const RP = [
   await q.press("[data-wm-rp-neuf-avec]", "Enter");
   await q.click('[data-wm-rp-neuf-lieu="34"]');
   await q.fill("[data-wm-rp-neuf-note]", "Après la tempête.");
-  const lieux = await q.evaluate(() => document.querySelectorAll("[data-wm-rp-neuf-lieu]").length);
+  const lieux = await q.evaluate(() =>
+    document.querySelectorAll("[data-wm-rp-neuf-lieu]").length
+  );
   await q.click("[data-wm-rp-ajouter]");
   await q.waitForTimeout(400);
   const pose = appels.find((a) => a.ou === "POST-rp");
   const invites = appels.find((a) => a.ou === "POST-invite");
-  const dit = await q.evaluate(() => document.querySelector("[data-wm-rp-dit]")?.textContent?.trim());
+  const dit = await q.evaluate(() =>
+    document.querySelector("[data-wm-rp-dit]")?.textContent?.trim()
+  );
   dire(
     "UNE CARTE AJOUTÉE EST « PRÉVUE », AVEC SON SUJET, SON LIEU, SA NOTE ET SES GENS",
     fermeAuDepart === true && lieux === 26 && pose?.corps?.etat === "prevu" &&
@@ -4740,7 +4854,9 @@ const RP = [
   await q.click("[data-wm-rp-ajout-ouvrir]");
   await q.click("[data-wm-rp-ajouter]");
   await q.waitForTimeout(150);
-  const ditVide = await q.evaluate(() => document.querySelector("[data-wm-rp-dit]")?.textContent?.trim());
+  const ditVide = await q.evaluate(() =>
+    document.querySelector("[data-wm-rp-dit]")?.textContent?.trim()
+  );
   await q.fill("[data-wm-rp-neuf-titre]", "Juste un titre");
   await q.click("[data-wm-rp-ajouter]");
   await q.waitForTimeout(300);
@@ -4836,18 +4952,22 @@ const RP = [
     cartes: document.querySelectorAll(".wm-rp__carte").length,
     photo: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__carte-photo')
       ?.style.backgroundImage ?? "",
-    aToi: document.querySelector('[data-wm-rp-carte="996"] [data-wm-rp-tour]')?.textContent?.trim(),
+    aToi: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__etat')?.textContent?.trim(),
     prevuEnPointilles: document.querySelector('[data-wm-rp-carte="1200"]')
       ?.classList.contains("wm-rp__carte--prevu"),
-    largeurVide: Math.round(document.querySelector('[data-wm-rp-colonne="solo"]')
-      ?.getBoundingClientRect().width ?? 0),
+    largeurVide: Math.round(
+      document.querySelector('[data-wm-rp-colonne="solo"]')
+        ?.getBoundingClientRect().width ?? 0,
+    ),
   }));
   dire(
-    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À RÉPONDRE »",
+    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À TOI »",
     vu.colonnes.join() === "prévu,en cours,solo,en pause,abandonné,clôturé" &&
-      vu.comptes.join() === "1,2,0,0,0,0" && vu.vides.join() === "solo,en-pause,abandonne,cloture" &&
-      vu.attenteCachee === true && vu.cartes === 3 && /montagnes-embrumees\.jpg/.test(vu.photo) &&
-      vu.aToi === "À répondre" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
+      vu.comptes.join() === "1,2,0,0,0,0" &&
+      vu.vides.join() === "solo,en-pause,abandonne,cloture" &&
+      vu.attenteCachee === true && vu.cartes === 3 &&
+      /montagnes-embrumees\.jpg/.test(vu.photo) &&
+      vu.aToi === "à toi" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
     JSON.stringify(vu),
   );
 
@@ -5374,7 +5494,9 @@ const { q: p, appels } = await monter();
     //  VINGT-HUIT DEPUIS LE 26 DÉCEMBRE AU SOIR (0173) : « Mes RP » lit
     //  aussi ses RP sans sujet (`rp_projet`) et ses brouillons, pour le
     //  bouton « Mon brouillon ». Deux lectures, à la première ouverture.
-    apresLePremierTour === avant + 28 && appels.length === apresLePremierTour &&
+    //  VINGT-NEUF (0174) : « Gestion des liens » lit l'ordre de ses
+    //  catégories avec ses liens. Une lecture, à la première ouverture.
+    apresLePremierTour === avant + 29 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
@@ -6564,8 +6686,16 @@ await p.close();
       //  seraient le signe que quelque chose se repose en double. La
       //  page « Mes RP » est le cas à surveiller : elle a déjà son
       //  tuto écrit à la main, et `poserLesAides` doit la sauter.
-      doubles: pages.filter((p) => p.querySelectorAll("[data-wm-tuto-ouvrir]").length > 1)
-        .length,
+      //  UNE PAGE EN SOUS-ONGLETS (0174) en a une PAR SOUS-PAGE : « Ma
+      //  fiche de liens » a celle de « La fiche » et celle de « Gestion
+      //  des liens », et chacune ne se voit qu'avec sa sous-page.
+      doubles: pages.filter((p) => {
+        const zones = [...p.querySelectorAll("[data-wm-aide-page]")];
+        return zones.length > 0
+          ? zones.some((z) => z.querySelectorAll("[data-wm-tuto-ouvrir]").length !== 1) ||
+            p.querySelectorAll("[data-wm-tuto-ouvrir]").length !== zones.length
+          : p.querySelectorAll("[data-wm-tuto-ouvrir]").length > 1;
+      }).length,
       //  ET PLUS AUCUN « ? » DANS UN EN-TÊTE : c'est exactement ce
       //  qu'elle a vu, et ce qui ne doit pas revenir.
       dansLEntete: pages.filter((p) =>
@@ -7373,7 +7503,8 @@ const INVITES = [
   });
   dire(
     "LA BARRE : LES VUES À GAUCHE, LA RECHERCHE ET « + UN RP » À DROITE, LES COLONNES ENTRE",
-    place.plusADroite && place.chercheAvantPlus && place.colonnesApresLesVues && place.ecart >= 24,
+    place.plusADroite && place.chercheAvantPlus && place.colonnesApresLesVues &&
+      place.ecart >= 24,
     JSON.stringify(place),
   );
   await q.close();
@@ -8136,7 +8267,8 @@ const INVITES = [
         .find((x) => x.getAttribute("data-wm-rp-carte") === String(sujetId));
       return c === undefined ? null : {
         avec: c.querySelector(".wm-rp__pile")?.getAttribute("aria-label") ?? "",
-        ou: (c.querySelector(".wm-rp__photo-nom") ?? c.querySelector(".wm-rp__carte-ou"))?.textContent?.trim() ?? "",
+        ou: (c.querySelector(".wm-rp__photo-nom") ?? c.querySelector(".wm-rp__carte-ou"))
+          ?.textContent?.trim() ?? "",
         croix: c.querySelector("[data-wm-rp-retirer]") !== null,
       };
     };
@@ -8797,7 +8929,9 @@ const DEUX_MODELES = [
   const vu = await q.evaluate(() => ({
     dit: document.querySelector("[data-wm-rp-dit]")?.textContent?.trim(),
     grise: document.querySelector("[data-wm-rp-ajouter]")?.disabled,
-    titres: [...document.querySelectorAll(".wm-rp__carte-titre")].map((e) => e.textContent.trim()),
+    titres: [...document.querySelectorAll(".wm-rp__carte-titre")].map((e) =>
+      e.textContent.trim()
+    ),
   }));
   dire(
     "UN SUJET MUET NE RETIENT PAS LA CARTE, et le bouton se rend",

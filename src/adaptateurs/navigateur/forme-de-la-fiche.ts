@@ -42,10 +42,25 @@ import {
   formeDepuis,
   MOTS_DU_FOND3,
   nettoyerLeChamp,
-  ongletsPossibles,
   reglagesDuBandeau,
   valeurPermise,
 } from "../../navigateur/forme-de-la-fiche.ts";
+import {
+  appliquerLeRaccourci,
+  arriveeDeLaListe,
+  miseDeLaListe,
+  type MiseEnPage,
+  nomDeLOnglet,
+  type OngletDeLaFiche,
+  ongletsDeLaMise,
+  ongletsDepuis,
+  ongletsOuvrables,
+  raccourciDeLaListe,
+} from "../../navigateur/mes-onglets.ts";
+import { peindreMesOnglets } from "./mes-onglets.ts";
+
+/** Ce que l'aperçu peut essayer : la forme, et la liste des onglets. */
+type Essai = Partial<Forme> & { onglets?: OngletDeLaFiche[] };
 
 /** Ce que chaque disposition donne, sous ses boutons. */
 const DIT_DE_LA_CHRONOLOGIE: Record<Forme["chronologie_disposition"], string> = {
@@ -81,6 +96,12 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
   if (racine === null || cadre === null || fiche === null || etiquette === null) return false;
 
   let forme: Forme = formeDepuis(null);
+  /** « Mes onglets » (0174) : `null` tant que le joueur n'y a pas
+   *  touché — la liste se déduit alors de la mise en page. */
+  let onglets: OngletDeLaFiche[] | null = null;
+  const liste = (): OngletDeLaFiche[] =>
+    onglets ?? ongletsDeLaMise(forme.mise_en_page as MiseEnPage);
+  const boiteDesOnglets = racine.querySelector<HTMLElement>("[data-wm-onglets]");
   /** « Un autre » choisi, avant même qu'une adresse soit collée. */
   let veutUnAutre = false;
   let demande = 0;
@@ -113,7 +134,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
   /** Demande la fiche, avec ou sans essai, et la pose. Une réponse
    *  dépassée par une demande plus récente est jetée : sinon un survol
    *  rapide finirait sur l'avant-dernier essai. */
-  const peindre = async (essai: Partial<Forme> | null, phrase = ""): Promise<void> => {
+  const peindre = async (essai: Essai | null, phrase = ""): Promise<void> => {
     const n = ++demande;
     cadre.setAttribute("aria-busy", "true");
     const reponse = await appelerAvecLeJeton(r.acces, r.jeton, "fiche_apercu", {
@@ -174,14 +195,38 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     //  CE QUI N'A PAS DE SENS ICI NE S'AFFICHE PAS : l'onglet d'arrivée
     //  sans onglets, l'onglet Identité quand l'identité est fixe, les
     //  champs d'un autre bandeau, l'image ronde sans la liste.
-    const possibles = ongletsPossibles(forme.mise_en_page);
+    //  MES ONGLETS (0174) : l'arrivée ne propose que les parties en
+    //  onglet, sous leur nom ; un raccourci n'est pressé que si la liste
+    //  le reproduit exactement.
+    const l = liste();
+    const ouvrables = ongletsOuvrables(l);
+    const arrivee = arriveeDeLaListe(l, forme.onglet);
     for (const b of racine.querySelectorAll<HTMLElement>('[data-wm-forme-choix="onglet"]')) {
-      b.hidden = !possibles.includes(b.dataset.wmFormeValeur as Forme["onglet"]);
+      const o = l.find((x) => x.partie === b.dataset.wmFormeValeur);
+      b.hidden = o === undefined || !ouvrables.includes(o.partie);
+      if (o !== undefined) b.textContent = nomDeLOnglet(o);
+      b.setAttribute("aria-pressed", String(o?.partie === arrivee));
     }
-    racine.querySelector<HTMLElement>("[data-wm-forme-rangee-onglet]")?.toggleAttribute(
-      "hidden",
-      possibles.length === 0,
-    );
+    //  DANS L'ORDRE DE LA LISTE, comme la barre de la fiche.
+    const rangeeArrivee = racine.querySelector<HTMLElement>("[data-wm-forme-rangee-onglet]");
+    rangeeArrivee?.toggleAttribute("hidden", ouvrables.length === 0);
+    const segsArrivee = rangeeArrivee?.querySelector<HTMLElement>(".wm-forme__segs");
+    for (const p of ouvrables) {
+      const b = segsArrivee?.querySelector(`[data-wm-forme-valeur="${p}"]`);
+      if (b) segsArrivee?.append(b);
+    }
+    const raccourci = raccourciDeLaListe(l);
+    for (
+      const b of racine.querySelectorAll<HTMLElement>('[data-wm-forme-choix="mise_en_page"]')
+    ) b.setAttribute("aria-pressed", String(b.dataset.wmFormeValeur === raccourci));
+    if (boiteDesOnglets !== null) {
+      peindreMesOnglets(
+        doc,
+        boiteDesOnglets,
+        l,
+        (neuve, phrase) => void garderLesOnglets(neuve, phrase),
+      );
+    }
     const champs = champsDuBandeau(forme.bandeau);
     for (const z of racine.querySelectorAll<HTMLElement>("[data-wm-forme-zone-champ]")) {
       z.hidden = !champs.includes(z.dataset.wmFormeZoneChamp as typeof champs[number]);
@@ -255,10 +300,20 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     Object.assign(forme, autres);
     //  L'ONGLET D'ARRIVÉE SUIT LA MISE EN PAGE : un « Identité » choisi
     //  en trois onglets ne veut plus rien dire quand l'identité est fixe.
-    const possibles = ongletsPossibles(forme.mise_en_page);
     const corps: Record<string, unknown> = { joueur_id: r.joueurId, [cle]: valeur, ...autres };
-    if (possibles.length > 0 && !possibles.includes(forme.onglet)) {
-      forme.onglet = possibles[0];
+    //  UN RACCOURCI CHANGE LES PLACES (0174), et garde l'ordre et les
+    //  noms que le joueur a choisis.
+    if (cle === "mise_en_page") {
+      onglets = appliquerLeRaccourci(liste(), valeur as MiseEnPage);
+      corps.onglets = onglets;
+    }
+    //  L'ONGLET D'ARRIVÉE SUIT LES ONGLETS : un onglet qui n'en est plus
+    //  un ne peut pas s'ouvrir à l'arrivée.
+    const ouvrables = ongletsOuvrables(liste());
+    if (
+      ouvrables.length > 0 && !ouvrables.includes(forme.onglet as OngletDeLaFiche["partie"])
+    ) {
+      forme.onglet = ouvrables[0];
       corps.onglet = forme.onglet;
     }
     peindreLesChoix();
@@ -273,6 +328,38 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     }
     await peindre(null);
     reperer(phrase !== "" ? phrase : direLeChangement(cle, valeur));
+    r.surChangement?.();
+  };
+
+  /** MES ONGLETS (0174) : la liste entière, et la mise en page qu'elle
+   *  vaut — la colonne d'avant reste juste pour qui la lit encore. */
+  const garderLesOnglets = async (neuve: OngletDeLaFiche[], phrase: string): Promise<void> => {
+    onglets = neuve;
+    forme.mise_en_page = miseDeLaListe(neuve);
+    const corps: Record<string, unknown> = {
+      joueur_id: r.joueurId,
+      onglets: neuve,
+      mise_en_page: forme.mise_en_page,
+    };
+    const ouvrables = ongletsOuvrables(neuve);
+    if (
+      ouvrables.length > 0 && !ouvrables.includes(forme.onglet as OngletDeLaFiche["partie"])
+    ) {
+      forme.onglet = ouvrables[0];
+      corps.onglet = forme.onglet;
+    }
+    peindreLesChoix();
+    const reponse = await rest("fiche_forme?on_conflict=joueur_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(corps),
+    });
+    if (reponse === null || !reponse.ok) {
+      etiquette.textContent = "Ce choix n'a pas été enregistré. Réessaie dans un instant.";
+      return;
+    }
+    await peindre(null);
+    reperer(phrase);
     r.surChangement?.();
   };
 
@@ -295,9 +382,11 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     const valeur = valeurPermise(cle, b.dataset.wmFormeValeur);
     if (valeur === null) continue;
     const essai = () => {
-      if (forme[cle] === valeur) return;
+      if (forme[cle] === valeur && cle !== "mise_en_page") return;
       essayer(
-        { [cle]: valeur } as Partial<Forme>,
+        (cle === "mise_en_page"
+          ? { [cle]: valeur, onglets: appliquerLeRaccourci(liste(), valeur as MiseEnPage) }
+          : { [cle]: valeur }) as Essai,
         `Essai : ${direLeChangement(cle, valeur).toLowerCase()} · clique pour garder`,
       );
     };
@@ -307,7 +396,12 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     b.addEventListener("blur", revenir);
     b.addEventListener("click", () => {
       if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
-      if (forme[cle] !== valeur) void garder(cle, valeur);
+      if (
+        forme[cle] !== valeur ||
+        (cle === "mise_en_page" && raccourciDeLaListe(liste()) !== valeur)
+      ) {
+        void garder(cle, valeur);
+      }
     });
   }
 
@@ -447,6 +541,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
       const reponse = await rest(`fiche_forme?select=*&joueur_id=eq.${r.joueurId}`);
       const lu = reponse !== null && reponse.ok ? await reponse.json().catch(() => null) : null;
       forme = formeDepuis(Array.isArray(lu) ? lu[0] : null);
+      onglets = ongletsDepuis(Array.isArray(lu) ? lu[0]?.onglets : null);
       peindreLesChoix();
       await peindre(null);
       pret = true;
@@ -461,6 +556,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
       const lu = reponse !== null && reponse.ok ? await reponse.json().catch(() => null) : null;
       if (!Array.isArray(lu)) return;
       forme = formeDepuis(lu[0] ?? null);
+      onglets = ongletsDepuis(lu[0]?.onglets);
       peindreLesChoix();
       await peindre(null);
     })();

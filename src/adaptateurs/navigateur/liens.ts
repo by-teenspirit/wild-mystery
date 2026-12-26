@@ -37,6 +37,12 @@ import {
   FORUM_DES_FICHES as FORUM_DU_DEPOT,
 } from "../../navigateur/fiche-de-liens.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
+import {
+  ajouterLaCategorie,
+  categoriesDansLOrdre,
+  deplacerLaCategorie,
+  retirerLaCategorie,
+} from "../../navigateur/categories-des-liens.ts";
 
 export type Lien = {
   cible_forum_id: number;
@@ -47,17 +53,9 @@ export type Lien = {
   ordre: number;
   /** Le groupe du lien dans la fiche publiée (0158) : « La famille ». */
   categorie?: string;
-  /** La forme de son image (0168) : portrait 200×320, carrée, ronde,
-   *  gif. Sans image collée, c'est l'avatar de la personne. */
-  image_forme?: "portrait" | "carre" | "rond" | "gif";
+  /** Qui a fait l'image, quand ce n'est pas son avatar. */
+  credit?: string;
 };
-
-export const FORMES_D_IMAGE = [
-  ["portrait", "Portrait 200×320"],
-  ["carre", "Carrée"],
-  ["rond", "Ronde"],
-  ["gif", "Gif"],
-] as const;
 
 export type EtatDeLaFiche = {
   texte: string;
@@ -174,23 +172,131 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         "Mettre à jour rouvre ton message avec le nouveau contenu — tu relis, tu valides.";
   };
 
-  const peindreLesCategories = () => {
-    let liste = doc.getElementById("wm-liens-categories");
-    if (liste === null) {
-      liste = doc.createElement("datalist");
-      liste.id = "wm-liens-categories";
-      cartes.after(liste);
-    }
-    liste.textContent = "";
-    const vues = [
-      ...new Set(liens.map((l) => (l.categorie ?? "").trim()).filter((c) => c !== "")),
-    ];
-    for (const c of vues) {
+  //  ── MES CATÉGORIES (0174) ────────────────────────────────────────
+  //
+  //  Rangées dans `fiche_forme.liens_categories` ; celles écrites sur un
+  //  lien et jamais rangées viennent après, à leur premier lien.
+  let rangees: string[] = [];
+  /** La catégorie qu'un premier clic sur « × » a désignée : le second
+   *  la retire. Ses liens passent sans catégorie. */
+  let aRetirer: string | null = null;
+  const categories = () => categoriesDansLOrdre(rangees, liens);
+  const boiteDesCategories = q("[data-wm-liens-categories]");
+  const neuveCategorie = q<HTMLInputElement>("[data-wm-liens-categorie-neuve]");
+  const choixNeuf = q<HTMLSelectElement>("[data-wm-liens-neuf-categorie]");
+  const renvoi = q("[data-wm-liens-renvoi]");
+
+  const garderLesCategories = async (liste: string[]) => {
+    rangees = liste;
+    peindreLesCartes();
+    await rest(r, "fiche_forme?on_conflict=joueur_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ joueur_id: r.joueurId, liens_categories: liste }),
+    });
+  };
+
+  /** Un menu des catégories, « Sans catégorie » en tête. */
+  const remplirLeMenu = (menu: HTMLSelectElement, valeur: string) => {
+    menu.textContent = "";
+    for (const c of ["", ...categories()]) {
       const o = doc.createElement("option");
       o.value = c;
-      liste.append(o);
+      o.textContent = c === "" ? "Sans catégorie" : c;
+      menu.append(o);
     }
+    menu.value = categories().includes(valeur) ? valeur : "";
   };
+
+  const peindreLesCategories = () => {
+    const liste = categories();
+    if (choixNeuf !== null) remplirLeMenu(choixNeuf, choixNeuf.value);
+    if (renvoi !== null) {
+      renvoi.textContent = `${liens.length} lien${liens.length > 1 ? "s" : ""}, ` +
+        `${liste.length} catégorie${liste.length > 1 ? "s" : ""}. ` +
+        "Ici, seulement comment ils s'affichent : les ajouter, les écrire et les ranger " +
+        "se fait dans « Gestion des liens ».";
+    }
+    if (boiteDesCategories === null) return;
+    boiteDesCategories.textContent = "";
+    if (liste.length === 0) {
+      const vide = doc.createElement("li");
+      vide.className = "wm-liens__vide";
+      vide.textContent = "Aucune catégorie : tes liens se suivent.";
+      boiteDesCategories.append(vide);
+    }
+    liste.forEach((c, i) => {
+      const li = doc.createElement("li");
+      li.className = "wm-liens__categorie";
+      li.setAttribute("data-wm-liens-categorie-rangee", c);
+      const nom = doc.createElement("span");
+      nom.textContent = c;
+      const nb = liens.filter((l) => (l.categorie ?? "").trim() === c).length;
+      const compteur = doc.createElement("span");
+      compteur.className = "wm-forme__dit";
+      compteur.textContent = String(nb);
+      li.append(nom, compteur);
+      for (const [mot, sens, dit] of [["←", -1, "Avancer"], ["→", 1, "Reculer"]] as const) {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.className = "wm-liens__categorie-bouton";
+        b.textContent = mot;
+        b.disabled = liste[i + sens] === undefined;
+        b.setAttribute("aria-label", `${dit} la catégorie « ${c} »`);
+        b.addEventListener(
+          "click",
+          () => void garderLesCategories(deplacerLaCategorie(liste, i, sens)),
+        );
+        li.append(b);
+      }
+      const x = doc.createElement("button");
+      x.type = "button";
+      x.className = "wm-liens__categorie-bouton";
+      const confirme = aRetirer === c;
+      x.textContent = confirme
+        ? `Retirer ? (${nb} lien${nb > 1 ? "s" : ""} sans catégorie)`
+        : "×";
+      x.setAttribute(
+        "aria-label",
+        confirme ? `Confirmer : retirer « ${c} »` : `Retirer la catégorie « ${c} »`,
+      );
+      x.setAttribute("data-wm-liens-categorie-retirer", c);
+      x.addEventListener("click", () => {
+        if (aRetirer !== c) {
+          aRetirer = c;
+          peindreLesCategories();
+          boiteDesCategories.querySelector<HTMLElement>(
+            `[data-wm-liens-categorie-retirer="${CSS.escape(c)}"]`,
+          )?.focus();
+          return;
+        }
+        aRetirer = null;
+        void (async () => {
+          const touches = liens.filter((l) => (l.categorie ?? "").trim() === c);
+          for (const l of touches) l.categorie = "";
+          await Promise.all(touches.map((l) => patch(l, { categorie: "" })));
+          await garderLesCategories(retirerLaCategorie(liste, c));
+          await relireLEtat();
+        })();
+      });
+      li.append(x);
+      boiteDesCategories.append(li);
+    });
+  };
+  const ajouterUneCategorie = () => {
+    if (neuveCategorie === null) return;
+    const avant = categories();
+    const apres = ajouterLaCategorie(avant, neuveCategorie.value);
+    neuveCategorie.value = "";
+    if (apres.length !== avant.length) void garderLesCategories(apres);
+  };
+  q("[data-wm-liens-categorie-ajouter]")?.addEventListener("click", ajouterUneCategorie);
+  neuveCategorie?.addEventListener("keydown", (e) => {
+    if ((e as KeyboardEvent).key === "Enter") {
+      e.preventDefault();
+      ajouterUneCategorie();
+    }
+  });
 
   //  ── UNE SEULE LISTE, OUVERTE SUR PLACE (0167) ─────────────────────
   //
@@ -213,9 +319,10 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     });
 
   /** L'IMAGE D'UN LIEN (0168) — « on doit pouvoir utiliser l'avatar de
-   *  la personne, mettre un avatar […] ou une image carrée, ou une image
-   *  ronde, ou un gif ». Son avatar par défaut ; une autre image en
-   *  collant son adresse ; et la forme. */
+   *  la personne, mettre un avatar […] ». Son avatar par défaut, ou une
+   *  autre image et son crédit. LA FORME EST COMMUNE (0174) : « les
+   *  images : ce sont les mêmes pour tous les liens pour un souci de
+   *  cohérence donc cette gestion se fait dans "la fiche" ». */
   const imageDuLien = (l: Lien): HTMLElement => {
     const boite = doc.createElement("div");
     boite.className = "wm-liens__image";
@@ -241,7 +348,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         b.setAttribute("aria-pressed", String((b.dataset.v === "autre") === autre));
       }
     };
-    for (const [v, mot] of [["avatar", "Son avatar"], ["autre", "Une autre"]] as const) {
+    for (const [v, mot] of [["avatar", "Son avatar"], ["autre", "Une autre image"]] as const) {
       const b = doc.createElement("button");
       b.type = "button";
       b.className = "wm-forme__seg";
@@ -272,32 +379,26 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     });
     source.append(motSource, segs);
 
-    const forme = doc.createElement("div");
-    forme.className = "wm-forme__rangee";
-    const motForme = doc.createElement("span");
-    motForme.className = "wm-forme__mot";
-    motForme.textContent = "Forme";
-    const formes = doc.createElement("span");
-    formes.className = "wm-forme__segs";
-    for (const [v, mot] of FORMES_D_IMAGE) {
-      const b = doc.createElement("button");
-      b.type = "button";
-      b.className = "wm-forme__seg";
-      b.textContent = mot;
-      b.setAttribute("data-wm-liens-forme", v);
-      b.setAttribute("aria-pressed", String((l.image_forme ?? "portrait") === v));
-      b.addEventListener("click", () => {
-        l.image_forme = v;
-        for (const x of formes.querySelectorAll("button")) {
-          x.setAttribute("aria-pressed", String(x === b));
-        }
-        void patch(l, { image_forme: v }).then(relireLEtat);
-      });
-      formes.append(b);
+    //  LE CRÉDIT, avec une autre image : il s'affiche sous le lien.
+    const credit = doc.createElement("input");
+    credit.type = "text";
+    credit.maxLength = 60;
+    credit.className = "wm-liens__carte-court-champ";
+    credit.placeholder = "Crédit : qui a fait l'image";
+    credit.value = l.credit ?? "";
+    credit.setAttribute("aria-label", "Qui a fait l'image du lien");
+    credit.setAttribute("data-wm-liens-credit", "");
+    credit.addEventListener("change", () => {
+      l.credit = credit.value.trim().slice(0, 60);
+      void patch(l, { credit: l.credit }).then(relireLEtat);
+    });
+    const peindreLeCredit = () => credit.hidden = !autre;
+    for (const b of segs.querySelectorAll("button")) {
+      b.addEventListener("click", peindreLeCredit);
     }
-    forme.append(motForme, formes);
     peindreSource();
-    boite.append(source, adresse, forme);
+    peindreLeCredit();
+    boite.append(source, adresse, credit);
     return boite;
   };
 
@@ -377,22 +478,17 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         void patch(l, { court: l.court }).then(relireLEtat);
       });
 
-      //  LA CATÉGORIE (0158) : « La famille », « Les proches ». La liste
-      //  propose celles déjà écrites, pour qu'un « Famille » et un
-      //  « La famille » ne fassent pas deux groupes par mégarde. Sans
-      //  catégorie, la case disparaît (0167).
-      const categorie = doc.createElement("input");
-      categorie.type = "text";
-      categorie.maxLength = 40;
+      //  LA CATÉGORIE (0158), choisie parmi « Mes catégories » (0174) :
+      //  un « Famille » et un « La famille » ne font plus deux groupes
+      //  par mégarde. Sans catégorie dans la fiche, le menu disparaît.
+      const categorie = doc.createElement("select");
       categorie.className = "wm-liens__carte-categorie";
-      categorie.value = l.categorie ?? "";
-      categorie.placeholder = "Catégorie : la famille, les proches…";
+      remplirLeMenu(categorie, (l.categorie ?? "").trim());
       categorie.hidden = !parCategorie();
-      categorie.setAttribute("list", "wm-liens-categories");
       categorie.setAttribute("data-wm-liens-categorie", "");
       categorie.setAttribute("aria-label", `La catégorie du lien avec ${nom.textContent}`);
       categorie.addEventListener("change", () => {
-        l.categorie = categorie.value.trim().slice(0, 40);
+        l.categorie = categorie.value;
         void patch(l, { categorie: l.categorie }).then(() => {
           peindreLesCartes();
           return relireLEtat();
@@ -472,14 +568,14 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       liens.forEach((l, i) => cartes.append(ligneDuLien(l, i)));
       return;
     }
-    //  PAR CATÉGORIE, dans l'ordre où chacune paraît, « sans catégorie »
-    //  en dernier — comme la fiche.
+    //  PAR CATÉGORIE, dans l'ordre de « Mes catégories », « sans
+    //  catégorie » en dernier — comme la fiche.
     const groupes = new Map<string, number[]>();
     liens.forEach((l, i) => {
       const c = (l.categorie ?? "").trim();
       groupes.set(c, [...(groupes.get(c) ?? []), i]);
     });
-    const noms = [...groupes.keys()].filter((c) => c !== "");
+    const noms = categories().filter((c) => groupes.has(c));
     if (groupes.has("")) noms.push("");
     for (const c of noms) {
       if (noms.length > 1 || c !== "") {
@@ -615,6 +711,24 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     }, 250);
   });
 
+  //  L'IMAGE DU LIEN NEUF : son avatar, ou une autre image et son crédit.
+  let sourceNeuve: "avatar" | "autre" = "avatar";
+  const peindreLaSourceNeuve = () => {
+    for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-liens-neuf-source]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.wmLiensNeufSource === sourceNeuve));
+    }
+    for (const z of doc.querySelectorAll<HTMLElement>("[data-wm-liens-neuf-autre]")) {
+      z.hidden = sourceNeuve === "avatar";
+    }
+  };
+  for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-liens-neuf-source]")) {
+    b.addEventListener("click", () => {
+      sourceNeuve = b.dataset.wmLiensNeufSource === "autre" ? "autre" : "avatar";
+      peindreLaSourceNeuve();
+      if (sourceNeuve === "autre") q<HTMLInputElement>("[data-wm-liens-neuf-image]")?.focus();
+    });
+  }
+
   q("[data-wm-liens-ajouter]")?.addEventListener("click", () => {
     const pseudo = q<HTMLInputElement>("[data-wm-liens-neuf-pseudo]");
     const id = q<HTMLInputElement>("[data-wm-liens-neuf-id]");
@@ -641,14 +755,25 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       id.reportValidity();
       return;
     }
+    const champImage = q<HTMLInputElement>("[data-wm-liens-neuf-image]");
+    const champCredit = q<HTMLInputElement>("[data-wm-liens-neuf-credit]");
+    const image = sourceNeuve === "autre" ? (champImage?.value ?? "").trim() : "";
+    if (image !== "" && !/^https:\/\/[^"'<>\s]+$/.test(image)) {
+      champImage?.setCustomValidity("Une adresse d'image commence par https://");
+      champImage?.reportValidity();
+      champImage?.setCustomValidity("");
+      return;
+    }
     void (async () => {
       const neuf: Lien = {
         cible_forum_id: cible,
         cible_pseudo: pseudo.value.trim().slice(0, 60),
         court: court.value.trim().slice(0, 60),
         long: (long?.value ?? "").trim().slice(0, 900),
-        image: "",
+        image: image.slice(0, 400),
         ordre: liens.length,
+        categorie: choixNeuf?.value ?? "",
+        credit: image !== "" ? (champCredit?.value ?? "").trim().slice(0, 60) : "",
       };
       const fait = await rest(r, "lien", {
         method: "POST",
@@ -663,12 +788,15 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       if (long !== null) long.value = "";
       if (cherche !== null) cherche.value = "";
       if (choisi !== null) choisi.hidden = true;
-      //  LE LIEN NEUF S'OUVRE, pour écrire la suite tout de suite, et le
-      //  tiroir d'ajout se referme.
-      ouverts.add(cible);
-      const tiroir = q<HTMLDetailsElement>("[data-wm-liens-tiroir]");
-      if (tiroir !== null) tiroir.open = false;
+      if (champImage !== null) champImage.value = "";
+      if (champCredit !== null) champCredit.value = "";
+      sourceNeuve = "avatar";
+      peindreLaSourceNeuve();
       peindreLesCartes();
+      //  LE LIEN NEUF SE MONTRE dans la liste, juste en dessous.
+      cartes.querySelector(`[data-wm-liens-carte="${cible}"]`)?.scrollIntoView({
+        block: "nearest",
+      });
       await relireLEtat();
     })();
   });
@@ -701,8 +829,13 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     if (charge) return;
     charge = true;
     void (async () => {
-      const lus = await rest(r, "lien?select=*&order=ordre,cible_forum_id");
+      const [lus, forme] = await Promise.all([
+        rest(r, "lien?select=*&order=ordre,cible_forum_id"),
+        rest(r, `fiche_forme?select=liens_categories&joueur_id=eq.${r.joueurId}`),
+      ]);
       if (Array.isArray(lus.corps)) liens = lus.corps as Lien[];
+      const ligne = Array.isArray(forme.corps) ? forme.corps[0] : null;
+      rangees = Array.isArray(ligne?.liens_categories) ? ligne.liens_categories : [];
       peindreLesCartes();
       await relireLEtat();
     })();

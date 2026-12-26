@@ -19,7 +19,8 @@ export const CHOIX = {
   gif_cote: ["gauche", "droite"],
   fond: ["image", "teinte"],
   teinte: ["lac", "brique", "mousse", "ecorce", "braise", "nuit"],
-  onglet: ["identite", "liens", "rp"],
+  //  LE JOURNAL A SON ONGLET (0172) ; on peut y arriver (0174).
+  onglet: ["identite", "liens", "rp", "journal"],
   liens_affichage: ["cartes", "liste"],
   liens_rangement: ["categorie", "bloc"],
   rp_affichage: ["lignes", "cartes"],
@@ -30,6 +31,9 @@ export const CHOIX = {
   //  (sans cadre, des étoiles entre les pages) ou ligné (une page de
   //  cahier).
   journal_style: ["relie", "lignee"],
+  //  « les images : ce sont les mêmes pour tous les liens pour un souci
+  //  de cohérence donc cette gestion se fait dans "la fiche" » (0174).
+  liens_image_forme: ["portrait", "carre", "rond", "gif"],
 } as const;
 
 export type CleDeChoix = keyof typeof CHOIX;
@@ -98,6 +102,7 @@ export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   rp_affichage: "lignes",
   chronologie_disposition: "bandeau",
   journal_style: "relie",
+  liens_image_forme: "portrait",
   citation_affiche: true,
   stats_affiche: true,
   liens_ronde: false,
@@ -152,6 +157,7 @@ export const NOMS: Readonly<Record<keyof Forme, string>> = {
   chronologie_image_trois: "Troisième image de la chronologie",
   chronologie_disposition: "Images de la chronologie",
   journal_style: "Style du journal",
+  liens_image_forme: "Forme des images",
   teinte: "Teinte",
   onglet: "Onglet ouvert à l'arrivée",
   liens_affichage: "Liens",
@@ -187,6 +193,7 @@ export const MOTS: Readonly<Record<string, string>> = {
   identite: "Identité",
   liens: "Liens",
   rp: "RP",
+  journal: "Journal",
   cartes: "cartes",
   liste: "liste",
   categorie: "par catégorie",
@@ -195,6 +202,7 @@ export const MOTS: Readonly<Record<string, string>> = {
   bandeau: "un bandeau",
   rond: "rondes",
   carre: "carrées",
+  portrait: "portrait",
   relie: "relié",
   lignee: "ligné",
 };
@@ -257,15 +265,6 @@ export function direLeChangement(cle: keyof Forme, valeur: string | boolean): st
   if (typeof valeur === "boolean") return `${nom} : ${valeur ? "affichée" : "masquée"}`;
   if (estUnChamp(cle)) return `${nom} : ${valeur === "" ? "retiré" : "changé"}`;
   return `${nom} : ${MOTS[valeur] ?? valeur}`;
-}
-
-/** Les réglages qui n'ont de sens que dans une mise en page. L'onglet
- *  d'arrivée ne veut rien dire sans onglets, et l'onglet Identité
- *  n'existe que dans « trois onglets ». */
-export function ongletsPossibles(mise: Forme["mise_en_page"]): readonly Forme["onglet"][] {
-  if (mise === "suite") return [];
-  if (mise === "identite-onglets") return ["liens", "rp"];
-  return ["identite", "liens", "rp"];
 }
 
 /** Les champs que le bandeau choisi demande. */

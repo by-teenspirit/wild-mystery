@@ -329,6 +329,7 @@ src/adaptateurs/navigateur/laissez-utilisable.ts
 src/adaptateurs/navigateur/liens.ts
 src/adaptateurs/navigateur/marqueurs.test.ts
 src/adaptateurs/navigateur/marqueurs.ts
+src/adaptateurs/navigateur/mes-onglets.ts
 src/adaptateurs/navigateur/module-accueil.ts
 src/adaptateurs/navigateur/module-aide.ts
 src/adaptateurs/navigateur/module-annexes.ts
@@ -412,6 +413,7 @@ src/adaptateurs/navigateur/registre.ts
 src/adaptateurs/navigateur/rp.ts
 src/adaptateurs/navigateur/sac-du-joueur.test.ts
 src/adaptateurs/navigateur/sac-du-joueur.ts
+src/adaptateurs/navigateur/sous-onglets.ts
 src/adaptateurs/navigateur/stockage.ts
 src/adaptateurs/navigateur/sujets-par-compte.ts
 src/adaptateurs/navigateur/supabase.ts
@@ -663,6 +665,8 @@ src/navigateur/carte-reglages.test.ts
 src/navigateur/carte-reglages.ts
 src/navigateur/carte.test.ts
 src/navigateur/carte.ts
+src/navigateur/categories-des-liens.test.ts
+src/navigateur/categories-des-liens.ts
 src/navigateur/cle-de-liaison.test.ts
 src/navigateur/cle-de-liaison.ts
 src/navigateur/commande-affichee.test.ts
@@ -707,6 +711,8 @@ src/navigateur/jauge-d-experience.test.ts
 src/navigateur/jauge-d-experience.ts
 src/navigateur/marche.test.ts
 src/navigateur/marche.ts
+src/navigateur/mes-onglets.test.ts
+src/navigateur/mes-onglets.ts
 src/navigateur/mes-rp-attente.test.ts
 src/navigateur/mes-rp-attente.ts
 src/navigateur/messagerie.test.ts
@@ -969,6 +975,7 @@ supabase/migrations/0170_le_staff_compte_ses_comptes_de_service.sql
 supabase/migrations/0171_les_presentations_validees_ont_leur_auteur.sql
 supabase/migrations/0172_les_images_de_la_chronologie.sql
 supabase/migrations/0173_mes_rp_par_ce_qui_m_attend.sql
+supabase/migrations/0174_mes_onglets_et_la_gestion_des_liens.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

@@ -44,18 +44,17 @@
       ]
     },
     "mes-liens": {
-      "titre": "Ma fiche de liens",
-      "aQuoi": "Pour fabriquer d'ici le sujet que les autres lisent : qui est ton personnage, et qui compte pour lui.",
+      "titre": "Ma fiche de liens : la fiche",
+      "aQuoi": "Pour fabriquer d'ici le sujet que les autres lisent : qui est ton personnage, et comment sa fiche s'affiche. Tes liens eux-mêmes se gèrent dans « Gestion des liens ».",
       "gestes": [
-        "Remplis ce que tu veux, dans l'ordre que tu veux. Rien n'est obligatoire.",
-        "Chaque champ porte un interrupteur « affiché » : allumé, il part dans la fiche ; éteint, il ne sort jamais du carnet.",
-        "Range les blocs dans l'ordre que tu veux, et éteins ceux que tu ne publies pas.",
-        "Ajoute une personne, dis en deux mots ce qu'elle est pour ton personnage, et choisis une ou trois colonnes.",
-        "Choisis les états de RP que la fiche montre : les prévus et les en cours, ou tout.",
+        "Remplis ce que tu veux. Rien n'est obligatoire : l'aperçu à droite montre la fiche telle qu'elle sortira.",
+        "Chaque champ et chaque partie porte un interrupteur « affiché » : allumé, il part dans la fiche ; éteint, il ne sort jamais du carnet.",
+        "Dans « Mes onglets », mets chaque partie en onglet ou toujours visible en haut, renomme-la et range-la avec les flèches.",
+        "Dans la partie Liens, choisis comment ils s'affichent : cartes ou liste, par catégorie ou non, et la forme des images, la même pour tous.",
         "« Publier ma fiche » ouvre l'éditeur du forum avec le texte dedans. C'est toi qui envoies : le carnet ne poste pas à ta place."
       ],
       "precisions": [
-        "La chronologie se range par date — écris-les comme tu veux, c'est ton calendrier.",
+        "Une seule partie en onglet : la fiche n'affiche pas de barre, la partie se lit avec son titre.",
         "Ce qui est caché reste lisible par toi seule, même sur un autre navigateur.",
         "Le sujet t'appartient : tu peux le retoucher à la main, et le carnet ne l'écrasera pas sans que tu cliques."
       ],
@@ -101,6 +100,24 @@
         "Les espèces hors nature — les cadeaux, les fossiles — n'apparaissent qu'une fois obtenues."
       ],
       "capture": "img/aide/mon-pokedex.png"
+    },
+    "gestion-des-liens": {
+      "titre": "Gestion des liens",
+      "aQuoi": "Ici, tu gères tes propres liens : les personnes qui comptent pour ton personnage. Ils sortent dans ta fiche, dans l'onglet ou la partie Liens. Comment ils s'affichent se règle dans « La fiche ».",
+      "gestes": [
+        "Trouve la personne par quelques lettres de son pseudo.",
+        "Écris en quelques mots ce qu'elle est pour ton personnage : c'est le sous-titre. Ajoute une description plus longue si tu veux.",
+        "Choisis son image : son avatar, ou une autre image. Leur forme est la même pour tous tes liens et se règle dans « La fiche ».",
+        "Range-la dans une catégorie, puis range les catégories dans l'ordre que tu veux.",
+        "Ouvre un lien avec « Modifier » pour le réécrire, le ranger avec les flèches ou le retirer."
+      ],
+      "precisions": [
+        "La recherche ne trouve que les membres qui ont déjà ouvert leur carnet. Sinon, « Je ne la trouve pas » : son pseudo et son numéro de membre (/u77 dans l'adresse de son profil).",
+        "Un lien n'apparaît que dans ta fiche. Pour que l'autre personne te lie aussi, elle l'ajoute dans son carnet.",
+        "Si ta fiche est réglée « sans catégorie », tes liens se suivent dans un seul bloc.",
+        "Si tu prends une autre image que son avatar, indique qui l'a faite dans « Crédit »."
+      ],
+      "capture": null
     }
   },
   "_precisions": "Ce qui n'est pas un geste mais qu'il faut savoir, et qui vivait avant en bloc sur la page. « La partie \"ce que le compteur compte\", mets dans le \"?\" sinon. Enlève-le de la page. » — 1er décembre. Facultatif : une page sans précision n'en montre pas."

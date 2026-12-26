@@ -221,8 +221,20 @@ export type DependancesDeLAide = {
  *  seraient le signe le plus clair que quelque chose cloche. */
 export function poserLesAides(d: DependancesDeLAide): number {
   let posees = 0;
-  for (const section of d.doc.querySelectorAll<HTMLElement>("[data-wm-carnet-page]")) {
-    const cle = section.dataset.wmCarnetPage ?? "";
+  for (
+    const section of d.doc.querySelectorAll<HTMLElement>(
+      "[data-wm-carnet-page], [data-wm-aide-page]",
+    )
+  ) {
+    //  UNE PAGE EN SOUS-ONGLETS (0174) : chaque sous-page porte son aide
+    //  — « Ma fiche de liens » a « La fiche » et « Gestion des liens ».
+    //  La page elle-même n'en reçoit pas : deux « ? » au même endroit.
+    if (
+      section.matches("[data-wm-carnet-page]") && section.querySelector("[data-wm-aide-page]")
+    ) {
+      continue;
+    }
+    const cle = section.dataset.wmAidePage ?? section.dataset.wmCarnetPage ?? "";
     const aide = d.aides.get(cle);
     if (aide === undefined) continue;
     //  UNE PAGE QUI A DÉJÀ SON TUTO N'EN REÇOIT PAS UN SECOND.

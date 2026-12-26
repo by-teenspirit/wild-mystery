@@ -10,7 +10,6 @@ import {
   fond3,
   FORME_PAR_DEFAUT,
   formeDepuis,
-  ongletsPossibles,
   reglagesDuBandeau,
   valeurPermise,
 } from "./forme-de-la-fiche.ts";
@@ -29,6 +28,7 @@ Deno.test("les listes sont celles de la base", async () => {
       "0167_la_fiche_dans_l_ordre_de_la_fiche.sql",
       "0168_la_fiche_se_remplit_comme_la_presentation.sql",
       "0172_les_images_de_la_chronologie.sql",
+      "0174_mes_onglets_et_la_gestion_des_liens.sql",
     ]
   ) {
     sql += await Deno.readTextFile(
@@ -83,9 +83,6 @@ Deno.test("la phrase du changement", () => {
 });
 
 Deno.test("ce qu'une mise en page et un bandeau demandent", () => {
-  assertEquals(ongletsPossibles("suite"), []);
-  assertEquals(ongletsPossibles("identite-onglets"), ["liens", "rp"]);
-  assertEquals(ongletsPossibles("onglets"), ["identite", "liens", "rp"]);
   assertEquals(champsDuBandeau("gifs"), ["gif_un", "gif_deux"]);
   assertEquals(champsDuBandeau("gif"), ["gif_un"]);
   assertEquals(champsDuBandeau("avatar"), ["portrait"]);

@@ -830,9 +830,10 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     assertStringIncludes(suite, ">Deux<");
   });
 
-  Deno.test("UN LIEN PREND L'AVATAR DE LA PERSONNE, DANS LA FORME CHOISIE", async () => {
+  Deno.test("UN LIEN PREND L'AVATAR DE LA PERSONNE, DANS LA FORME COMMUNE (0174)", async () => {
     //  « on doit pouvoir utiliser l'avatar de la personne, mettre un
-    //  avatar […] ou une image carrée, ou une image ronde, ou un gif ».
+    //  avatar […] » ; et « les images : ce sont les mêmes pour tous les
+    //  liens pour un souci de cohérence » — 26 décembre.
     await decor(PGURL);
     await avecNoor(PGURL);
     await psql(
@@ -841,15 +842,115 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
        insert into lien (joueur_id, cible_forum_id, cible_pseudo, image_forme, ordre)
          values ('${MOI}', 6, 'Noor Halim', 'rond', 1);`,
     );
+    //  SANS FORME À LUI, la plus portée par ses liens : un portrait, un
+    //  rond — à égalité, l'ordre alphabétique tranche (portrait).
+    const avant = await fiche(PGURL);
+    assertStringIncludes(
+      avant,
+      'wm-fdl__lien-cadre--portrait"><img src="https://img.test/noor.png"',
+    );
+    await psql(
+      PGURL,
+      `insert into fiche_forme (joueur_id, liens_image_forme) values ('${MOI}', 'rond');`,
+    );
     const html = await fiche(PGURL);
     await sansNoor(PGURL);
     assertStringIncludes(
       html,
       'wm-fdl__lien-cadre--rond"><img src="https://img.test/noor.png"',
     );
-    assertStringIncludes(
-      html,
-      'wm-fdl__lien-cadre--portrait"><img src="https://img.test/e.png"',
+    assertStringIncludes(html, 'wm-fdl__lien-cadre--rond"><img src="https://img.test/e.png"');
+    assert(!html.includes("wm-fdl__lien-cadre--portrait"), "une forme par lien est restée");
+  });
+
+  Deno.test("MES ONGLETS : RENOMMÉS, RANGÉS, EN ONGLET OU TOUJOURS VISIBLES (0174)", async () => {
+    await decor(PGURL);
+    await avecNoor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'identite', 0, true), ('${MOI}', 'liens', 1, true),
+         ('${MOI}', 'rp', 2, true), ('${MOI}', 'journal', 3, true);
+       insert into fiche_journal (joueur_id, jour, titre, texte, affiche)
+         values ('${MOI}', 'Jour 1', 'Une', 'a', true);
+       insert into fiche_forme (joueur_id, onglet, onglets) values ('${MOI}', 'journal',
+         '[{"partie":"journal","nom":"Carnet <de> route","place":"onglet"},
+           {"partie":"identite","nom":"","place":"visible"},
+           {"partie":"liens","nom":"Ses liens","place":"onglet"},
+           {"partie":"rp","nom":"","place":"visible"}]');`,
+    );
+    const html = await fiche(PGURL);
+    await sansNoor(PGURL);
+    //  LES VISIBLES EN HAUT, dans l'ordre choisi : l'identité, puis les RP.
+    const fixe = html.slice(html.indexOf("wm-fdl__fixe"), html.indexOf("wm-fdl__onglets"));
+    assert(fixe.includes("wm-fdl__bloc--identite") && fixe.includes("wm-fdl__bloc--rp"), fixe);
+    assert(fixe.indexOf("wm-fdl__bloc--identite") < fixe.indexOf("wm-fdl__bloc--rp"), "ordre");
+    //  LES ONGLETS DANS L'ORDRE, sous leur nom, échappé.
+    assert(
+      html.indexOf('data-wm-vers="journal"') < html.indexOf('data-wm-vers="liens"'),
+      "le journal vient avant les liens",
+    );
+    assertStringIncludes(html, "<span>Carnet &lt;de&gt; route</span>");
+    assertStringIncludes(html, "<span>Ses liens</span>");
+    assertStringIncludes(html, 'data-wm-onglet="journal"');
+    assertStringIncludes(html, "wm-fdl--identite-onglets");
+
+    //  TOUT VISIBLE SAUF UN : pas de barre.
+    await psql(
+      PGURL,
+      `update fiche_forme set onglets =
+         '[{"partie":"identite","place":"visible"},{"partie":"liens","place":"onglet"},
+           {"partie":"rp","place":"visible"},{"partie":"journal","place":"visible"}]'
+        where joueur_id = '${MOI}';`,
+    );
+    const seul = await fiche(PGURL);
+    assert(!seul.includes("wm-fdl__onglets"), "une barre pour un seul onglet");
+    assertStringIncludes(seul, "wm-fdl--suite");
+
+    //  UNE LISTE BANCALE EST REFUSÉE par la base.
+    await assertRejects(() =>
+      psql(
+        PGURL,
+        `update fiche_forme set onglets = '[{"partie":"liens","place":"onglet"}]'
+          where joueur_id = '${MOI}';`,
+      )
+    );
+    //  ET L'APERÇU SUIT UN ESSAI D'ONGLETS sans rien enregistrer.
+    const essai = await psql(
+      PGURL,
+      `select fiche_rendue('${MOI}', '{"onglets":[{"partie":"identite","place":"onglet"},
+         {"partie":"liens","place":"onglet"},{"partie":"rp","place":"onglet"},
+         {"partie":"journal","place":"onglet"}]}'::jsonb);`,
+    );
+    assertStringIncludes(essai, 'data-wm-vers="identite"');
+    assertStringIncludes(essai, "wm-fdl--onglets");
+  });
+
+  Deno.test("LES CATÉGORIES SE RANGENT DANS L'ORDRE DU JOUEUR (0174)", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values ('${MOI}', 'liens', 0, true);
+       update lien set categorie = 'La famille' where joueur_id = '${MOI}';
+       insert into lien (joueur_id, cible_forum_id, cible_pseudo, categorie, ordre)
+         values ('${MOI}', 6, 'Noor Halim', 'Les rivaux', 5),
+                ('${MOI}', 7, 'Xaden', '', 6);`,
+    );
+    const avant = await fiche(PGURL);
+    assert(avant.indexOf("La famille") < avant.indexOf("Les rivaux"), "à leur premier lien");
+    await psql(
+      PGURL,
+      `insert into fiche_forme (joueur_id, liens_categories)
+         values ('${MOI}', '{"Les rivaux","La famille"}');`,
+    );
+    const apres = await fiche(PGURL);
+    assert(apres.indexOf("Les rivaux") < apres.indexOf("La famille"), "l'ordre du joueur");
+    assert(apres.indexOf("La famille") < apres.indexOf("Les autres"), "les autres à la fin");
+    await assertRejects(() =>
+      psql(
+        PGURL,
+        `update fiche_forme set liens_categories = '{""}' where joueur_id = '${MOI}';`,
+      )
     );
   });
 

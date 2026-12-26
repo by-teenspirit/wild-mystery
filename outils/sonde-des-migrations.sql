@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0173 ».
+--  ligne, « la base porte les 0001 à 0174 ».
 --
---  432 repères, tirés de 172 migrations.
+--  436 repères, tirés de 173 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -272,6 +272,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0168', 'fonction', 'membres_a_lier', ''),
   ('0172', 'fonction', 'fiche_images_de_chronologie', ''),
   ('0173', 'fonction', 'visages', ''),
+  ('0174', 'fonction', 'fiche_categories_valides', ''),
+  ('0174', 'fonction', 'fiche_onglets_valides', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -366,6 +368,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0172', 'colonne', 'fiche_forme', 'journal_style'),
   ('0172', 'colonne', 'fiche_moment', 'image_cote'),
   ('0173', 'colonne', 'rp', 'lieu_choisi'),
+  ('0174', 'colonne', 'fiche_forme', 'liens_categories'),
+  ('0174', 'colonne', 'fiche_forme', 'liens_image_forme'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -467,5 +471,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0173 — rien ne manque'
+  'la base porte les 0001 à 0174 — rien ne manque'
 ) as "où en est la base";
