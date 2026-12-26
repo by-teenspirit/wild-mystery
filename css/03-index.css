@@ -1868,14 +1868,17 @@
   height: 62px;
 }
 
+/*  LA LIGNE « C'EST CALME » AUSSI (26 décembre) : la bulle réduite de
+    la liste et de la une ne valait pas pour elle, et c'est elle qu'on
+    voit les jours sans nouvelle. 60 → 44 px, le sprite 46 → 34. */
 #modernbb .wm-vie__ligne--calme .wm-vie__bulle {
-  width: 60px;
-  height: 60px;
+  width: 44px;
+  height: 44px;
 }
 
 #modernbb .wm-vie__ligne--calme .wm-vie__sprite {
-  max-width: 46px;
-  max-height: 46px;
+  max-width: 34px;
+  max-height: 34px;
 }
 
 #modernbb .wm-vie__ligne--calme > .wm-vie__lien {
@@ -1903,13 +1906,13 @@
   }
 
   #modernbb .wm-vie__ligne--calme .wm-vie__bulle {
-    width: 46px;
-    height: 46px;
+    width: 36px;
+    height: 36px;
   }
 
   #modernbb .wm-vie__ligne--calme .wm-vie__sprite {
-    max-width: 34px;
-    max-height: 34px;
+    max-width: 28px;
+    max-height: 28px;
   }
 
   #modernbb .wm-vie__heure,

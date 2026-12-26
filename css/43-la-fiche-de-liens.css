@@ -361,11 +361,14 @@
 
 /*  « les deux blocs doivent faire la même hauteur » — 24 décembre.
     `stretch`, et la colonne de droite laisse ses portes grandir. */
+/*  LA CARTE DRESSEUR PREND TOUTE LA LARGEUR (0168) — « la carte
+    dresseur peut prendre toute la largeur » : les champs au-dessus, les
+    chiffres et les deux portes dessous, d'un bord à l'autre. */
 #modernbb .wm-fdl__identite {
   display: grid;
   align-items: stretch;
   gap: var(--wm-espace-12, 12px);
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 #modernbb .wm-fdl__champs {
   display: flex;
@@ -446,12 +449,12 @@
     les chiffres du dresseur dans l'aperçu ne sont que sur une colonne à
     gauche ? » (25 décembre). Les quatre chiffres sur une ligne, les deux
     portes côte à côte. */
-#modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child {
+#modernbb .wm-fdl__identite > .wm-fdl__colonne {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: 1fr 1fr;
 }
-#modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child .wm-fdl__chiffres {
+#modernbb .wm-fdl__identite > .wm-fdl__colonne .wm-fdl__chiffres {
   grid-column: 1 / -1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -692,9 +695,33 @@
 #modernbb .wm-fdl__liens--cartes .wm-fdl__lien-cadre img {
   display: block;
   width: 58px;
-  height: 78px;
+  height: 93px;
   border-radius: var(--wm-rayon-sm, 6px);
   object-fit: cover;
+  object-position: 50% 15%;
+}
+/*  LA FORME DE L'IMAGE, lien par lien (0168) : un avatar en 200 × 320
+    (au-dessus), carrée, ronde, ou un gif en bandeau sur toute la carte. */
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien-cadre--carre img {
+  width: 64px;
+  height: 64px;
+}
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien-cadre--rond img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien:has(.wm-fdl__lien-cadre--gif) {
+  flex-direction: column;
+}
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien-cadre--gif {
+  align-self: stretch;
+}
+#modernbb .wm-fdl__liens--cartes .wm-fdl__lien-cadre--gif img {
+  width: 100%;
+  height: auto;
+  max-height: 100px;
+  aspect-ratio: 2 / 1;
 }
 #modernbb .wm-fdl__lien-credit {
   position: absolute;
@@ -879,11 +906,11 @@
     text-align: center;
   }
 
-  #modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child {
+  #modernbb .wm-fdl__identite > .wm-fdl__colonne {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  #modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child .wm-fdl__chiffres {
+  #modernbb .wm-fdl__identite > .wm-fdl__colonne .wm-fdl__chiffres {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -961,4 +988,85 @@
 #modernbb .wm-fdl__ic--point::before {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+
+/* ── 11 · ce que la 0168 ajoute ────────────────────────────────────── */
+
+/*  LES TRIGGER WARNINGS, dans leur encadré, avant tout le reste de
+    l'identité : un avertissement se lit avant ce qu'il annonce. */
+#modernbb .wm-fdl__tw {
+  display: grid;
+  align-items: start;
+  gap: 2px var(--wm-espace-8, 8px);
+  grid-template-columns: 22px minmax(0, 1fr);
+  margin-bottom: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-accent-terre, #8b4725);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+#modernbb .wm-fdl__tw > .wm-fdl__ic {
+  width: 22px;
+  height: 22px;
+  color: var(--wm-accent-terre, #8b4725);
+  grid-row: span 2;
+}
+#modernbb .wm-fdl__tw-mot {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#modernbb .wm-fdl__tw-dit {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/*  UNE IMAGE POUR L'HISTOIRE OU LA CHRONOLOGIE, et une par moment. */
+#modernbb .wm-fdl__histoire-image {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 0 auto var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  object-fit: cover;
+}
+#modernbb .wm-fdl__moment-image {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  margin: var(--wm-espace-6, 6px) 0;
+  border-radius: var(--wm-rayon-md, 8px);
+  object-fit: cover;
+}
+
+/*  LE JOURNAL : des pages, la plus récente en haut. */
+#modernbb .wm-fdl__journal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  max-height: 420px;
+  margin: 0;
+  padding: 0 var(--wm-espace-8, 8px) 0 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
+  scrollbar-width: thin;
+}
+#modernbb .wm-fdl__page {
+  display: flex;
+  flex-direction: column;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-left: 3px solid var(--fdl-teinte);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+#modernbb .wm-fdl__page .wm-fdl__date-dit {
+  max-height: 160px;
+}
+#modernbb .wm-fdl__rp-mot {
+  max-height: 160px;
+  margin-bottom: var(--wm-espace-12, 12px);
 }

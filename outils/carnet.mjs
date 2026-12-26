@@ -33,6 +33,7 @@ import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
 import { nomDuGeste } from "../src/navigateur/usage.ts";
 import { gesteConnu } from "../src/navigateur/usage-lecture.ts";
+import { ficheVide, publier } from "../src/navigateur/fiche.ts";
 
 const R = new URL("..", import.meta.url).pathname;
 
@@ -455,6 +456,13 @@ async function monter(
     blocs = [],
     ecriture = "ok",
     fiche = {},
+    //  ── 0168 : le journal, la recherche de membres, la présentation ──
+    lesPages = [],
+    lesMembres = [
+      { forum_user_id: 91, pseudo: "Noor Halim", avatar: "https://exemple.test/noor.png" },
+      { forum_user_id: 92, pseudo: "Nolan Price", avatar: "" },
+    ],
+    maPresentation = null,
     lesLiens = [],
     lesRp = [],
     lesCompagnons = [],
@@ -1113,6 +1121,59 @@ async function monter(
         });
       }
       return route.fulfill({ status: 204, body: "" });
+    }
+
+    //  ── LE JOURNAL (0168) ─────────────────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/fiche_journal")) {
+      const methode = route.request().method();
+      if (methode === "GET") {
+        appels.push({ ou: "lire-fiche_journal" });
+        return route.fulfill({ contentType: "application/json", body: JSON.stringify(lesPages) });
+      }
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: `${methode}-fiche_journal`, corps, ou_quoi: u.search });
+      if (methode === "POST") {
+        return route.fulfill({
+          status: 201,
+          contentType: "application/json",
+          body: JSON.stringify([{
+            id: "page-neuve",
+            ecrit_le: "2026-12-26T10:00:00Z",
+            jour: "",
+            titre: "",
+            texte: "",
+            image: "",
+            affiche: true,
+          }]),
+        });
+      }
+      return route.fulfill({ status: 204, body: "" });
+    }
+    //  ── CHERCHER QUELQU'UN (0168) ─────────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/rpc/membres_a_lier")) {
+      const p = JSON.parse(route.request().postData() ?? "{}").p ?? {};
+      appels.push({ ou: "membres_a_lier", corps: p });
+      const texte = String(p.texte ?? "").toLowerCase();
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(
+          texte.length < 2 ? [] : lesMembres.filter((m) => m.pseudo.toLowerCase().includes(texte)),
+        ),
+      });
+    }
+    //  ── RELIRE SA PRÉSENTATION (0168) ─────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/rpc/ma_presentation")) {
+      appels.push({ ou: "ma_presentation" });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(
+          maPresentation === null ? {} : { sujet_id: maPresentation.sujet, faceclaim: "" },
+        ),
+      });
+    }
+    if (maPresentation !== null && u.pathname === `/t${maPresentation.sujet}-`) {
+      appels.push({ ou: "lire-la-presentation" });
+      return route.fulfill({ contentType: "text/html", body: maPresentation.html });
     }
 
     //  ── LES BLOCS DE LA FICHE DE LIENS (0110) ────────────────────
@@ -2753,7 +2814,9 @@ const FICHE = {
   dire(
     "L'ÉCRAN MONTRE AUSSI CE QUI EST MASQUÉ, ET LE DIT EN TOUTES LETTRES",
     vu.champs.length === 2 && vu.mots[0] === "affiché" && vu.mots[1] === "masqué" &&
-      vu.depuis === "Depuis le 12 juin",
+      //  PLUS DE « DEPUIS LE … » (0168) : la chronologie raconte aussi
+      //  ce qui s'est passé avant l'arrivée.
+      vu.depuis === "La chronologie",
     JSON.stringify(vu),
   );
   await q.close();
@@ -2877,9 +2940,150 @@ const FICHE = {
   );
   dire(
     "le moment du jeu et celui du joueur ne se ressemblent pas",
+    //  « "écrit par toi" n'est pas nécessaire » (0168) : seul le moment
+    //  du jeu dit d'où il vient.
     vu.length === 2 && vu[0].mien === false && vu[1].mien === true &&
-      /écrit par toi/.test(vu[1].quand ?? ""),
+      /vient du jeu/.test(vu[0].quand ?? "") && vu[1].quand === undefined,
     JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+// ── 4 ter · la fiche se remplit comme la présentation (0168) ────────
+
+{
+  //  « on doit pouvoir aussi en supprimer » : un champ se retire.
+  const { q, appels } = await monter({ fiche: FICHE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(300);
+  await q.click('.wm-histoire__champ-oter[aria-label="Retirer le champ « Statut marital »"]');
+  await q.waitForTimeout(200);
+  const ote = appels.find((a) => a.ou === "DELETE-fiche_champ");
+  dire(
+    "UN CHAMP SE RETIRE",
+    ote !== undefined && ote.ou_quoi.includes(encodeURIComponent("Statut marital")) &&
+      (await q.evaluate(() => document.querySelectorAll(".wm-histoire__champ").length)) === 1,
+    JSON.stringify(ote),
+  );
+
+  //  « on a souvent pas la date exacte » : les flèches rangent.
+  await q.click('.wm-histoire__moment-fleche[aria-label^="Descendre"]');
+  await q.waitForTimeout(200);
+  const ordres = appels.filter((a) => a.ou === "PATCH-fiche_moment" && "ordre" in (a.corps ?? {}));
+  dire(
+    "LES FLÈCHES RANGENT LES MOMENTS, DES DEUX CÔTÉS",
+    ordres.length === 2 && ordres[0].corps.ordre !== ordres[1].corps.ordre &&
+      (await q.evaluate(() =>
+        document.querySelector(".wm-histoire__moment")?.classList.contains("wm-histoire__moment--mien")
+      )),
+    JSON.stringify(ordres.map((a) => a.corps)),
+  );
+  dire(
+    "le moment du joueur dit son époque en mots, pas une date",
+    await q.evaluate(() => {
+      const c = document.querySelector(".wm-histoire__moment--mien .wm-histoire__moment-date");
+      return c !== null && c.type === "text";
+    }),
+  );
+  await q.close();
+}
+
+{
+  //  « dans identité, où sont les champs de la présentation ? » Une
+  //  fiche sans champ reçoit les neuf, masqués.
+  const { q, appels } = await monter({ fiche: { ...FICHE, fiche_champ: [] } });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  const pose = appels.find((a) => a.ou === "POST-fiche_champ");
+  dire(
+    "UNE FICHE SANS CHAMP REÇOIT LES CHAMPS DE LA PRÉSENTATION, MASQUÉS",
+    Array.isArray(pose?.corps) && pose.corps.length === 9 &&
+      pose.corps.every((c) => c.affiche === false) && pose.corps[8].champ === "Traits de caractère",
+    JSON.stringify(pose?.corps?.map((c) => c.champ)),
+  );
+  await q.close();
+}
+
+{
+  //  « Reprendre ma présentation » : les vides se remplissent, le reste
+  //  ne bouge pas.
+  const html = "<html><body><div class=\"postbody\">" + publier({
+    ...ficheVide(),
+    nom: "Eliott",
+    tw: "noyade",
+    identite: { surnom: "Jak", naissance: "30 ans" },
+    joueur: { "j-avatar": "Paul Mescal" },
+    histoire: { mode: "chronologie", moments: [{ date: "Été 2019", texte: "La crue.", image: "", credit: "" }] },
+  }) + "</div></body></html>";
+  const { q, appels } = await monter({ fiche: FICHE, maPresentation: { sujet: 9777, html } });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  await q.click("[data-wm-presentation-reprendre]");
+  await q.waitForTimeout(800);
+  const champs = appels.find((a) => a.ou === "POST-fiche_champ");
+  const forme = appels.find((a) => a.ou === "POST-fiche_forme" && "tw" in (a.corps ?? {}));
+  const dit = await q.evaluate(() => document.querySelector("[data-wm-presentation-dit]")?.textContent);
+  dire(
+    "REPRENDRE MA PRÉSENTATION REMPLIT CE QUI EST VIDE, ET RIEN D'AUTRE",
+    appels.some((a) => a.ou === "lire-la-presentation") &&
+      champs?.corps?.some((c) => c.champ === "Surnom" && c.valeur === "Jak" && c.affiche) &&
+      !champs?.corps?.some((c) => c.champ === "Âge") &&
+      !appels.some((a) => a.ou === "PATCH-fiche_champ" && a.corps?.valeur === "30 ans") &&
+      forme?.corps?.tw === "noyade" && forme?.corps?.faceclaim === "Paul Mescal" &&
+      !appels.some((a) => a.ou === "POST-fiche_moment") && /repris/.test(dit ?? ""),
+    JSON.stringify({ champs: champs?.corps, forme: forme?.corps, dit }),
+  );
+  await q.close();
+}
+
+{
+  //  « j'aimerai bien proposer un nouveau format, celui de pouvoir
+  //  tenir un journal ».
+  const { q, appels } = await monter({ fiche: FICHE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  await q.click("[data-wm-journal-ajouter]");
+  await q.waitForTimeout(300);
+  await q.fill('[data-wm-journal-texte="page-neuve"]', "Il a plu toute la nuit.");
+  await q.waitForTimeout(2400);
+  dire(
+    "UNE PAGE DE JOURNAL SE POSE EN HAUT ET S'ÉCRIT SUR PLACE",
+    appels.some((a) => a.ou === "POST-fiche_journal") &&
+      appels.some((a) =>
+        a.ou === "PATCH-fiche_journal" && a.corps?.texte === "Il a plu toute la nuit."
+      ),
+    JSON.stringify(appels.filter((a) => a.ou.includes("fiche_journal"))),
+  );
+  await q.close();
+}
+
+{
+  //  « on a rarement le numéro du membre […] Propose plutôt une
+  //  recherche intuitive. »
+  const { q, appels } = await monter({ lesLiens: [] });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(300);
+  await q.click("[data-wm-liens-tiroir] summary");
+  await q.fill("[data-wm-liens-cherche]", "no");
+  await q.waitForTimeout(700);
+  const trouves = await q.evaluate(() => document.querySelectorAll("[data-wm-liens-trouve]").length);
+  await q.click('[data-wm-liens-trouve="91"]');
+  await q.fill("[data-wm-liens-neuf-court]", "rival de pêche");
+  await q.click("[data-wm-liens-ajouter]");
+  await q.waitForTimeout(300);
+  const pose = appels.find((a) => a.ou === "POST-lien");
+  dire(
+    "ON TROUVE QUELQU'UN PAR SON PSEUDO, ET SON NUMÉRO SE REMPLIT SEUL",
+    trouves === 2 && pose?.corps?.cible_forum_id === 91 &&
+      pose?.corps?.cible_pseudo === "Noor Halim" && pose?.corps?.court === "rival de pêche",
+    JSON.stringify({ trouves, pose: pose?.corps }),
+  );
+  await q.click('[data-wm-liens-carte="91"] [data-wm-liens-forme="rond"]');
+  await q.waitForTimeout(200);
+  dire(
+    "la forme de son image se choisit sur sa ligne",
+    appels.some((a) => a.ou === "PATCH-lien" && a.corps?.image_forme === "rond"),
+    JSON.stringify(appels.filter((a) => a.ou === "PATCH-lien")),
   );
   await q.close();
 }
@@ -3362,6 +3566,8 @@ const PUBLIEE_ET_CHANGEE = {
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   await q.click("[data-wm-liens-tiroir] summary");
+  //  LE NUMÉRO À LA MAIN EST DANS « Je ne la trouve pas » (0168).
+  await q.click(".wm-liens__a-la-main summary");
   await q.fill("[data-wm-liens-neuf-pseudo]", "Quelqu'un");
   await q.click("[data-wm-liens-ajouter]");
   await q.waitForTimeout(250);
@@ -3387,6 +3593,8 @@ const PUBLIEE_ET_CHANGEE = {
     editions: document.querySelectorAll(".wm-liens__carte-edition").length,
   }));
   await q.click("[data-wm-liens-tiroir] summary");
+  //  LE NUMÉRO À LA MAIN EST DANS « Je ne la trouve pas » (0168).
+  await q.click(".wm-liens__a-la-main summary");
   await q.fill("[data-wm-liens-neuf-pseudo]", "Noor");
   await q.fill("[data-wm-liens-neuf-id]", "91");
   await q.click("[data-wm-liens-ajouter]");
@@ -4920,7 +5128,11 @@ const { q: p, appels } = await monter();
     //  lit sa forme et son aperçu, et la chronologie lit les RP rattachés
     //  aux moments avec la liste des RP à proposer. Quatre lectures, à la
     //  première ouverture seulement.
-    apresLePremierTour === avant + 21 && appels.length === apresLePremierTour &&
+    //  VINGT-SIX DEPUIS LE 26 DÉCEMBRE (0168) : la lecture du journal,
+    //  le bloc du journal posé sur une fiche qui n'en a pas — et la liste
+    //  relue —, et les champs de la présentation posés sur une fiche sans
+    //  champ. Les trois derniers une fois dans la vie d'une fiche.
+    apresLePremierTour === avant + 26 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),

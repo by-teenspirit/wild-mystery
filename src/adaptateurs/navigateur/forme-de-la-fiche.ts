@@ -28,11 +28,11 @@ import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { allumerLesFiches } from "./fiche-en-onglets.ts";
 import { ecouterLaFicheEcrite } from "./fiche-ecrite.ts";
 import {
-  adresseDImage,
   champsDuBandeau,
   colonnesDuFond3,
   direLeChangement,
   estUnChamp,
+  estUnTexte,
   estUnChoix,
   estUneBascule,
   type Fond3,
@@ -40,6 +40,7 @@ import {
   type Forme,
   formeDepuis,
   MOTS_DU_FOND3,
+  nettoyerLeChamp,
   ongletsPossibles,
   reglagesDuBandeau,
   valeurPermise,
@@ -299,14 +300,13 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
   for (const c of racine.querySelectorAll<HTMLInputElement>("[data-wm-forme-champ]")) {
     const cle = c.dataset.wmFormeChamp ?? "";
     if (!estUnChamp(cle)) continue;
-    const propre = () =>
-      cle === "citation" ? c.value.trim().slice(0, 200) : adresseDImage(c.value);
+    const propre = () => nettoyerLeChamp(cle, c.value);
     c.addEventListener("input", () => {
       essayer({ [cle]: propre() } as Partial<Forme>, "Essai · sors du champ pour garder");
     });
     c.addEventListener("change", () => {
       const v = propre();
-      if (cle !== "citation" && c.value.trim() !== "" && v === "") {
+      if (!estUnTexte(cle) && c.value.trim() !== "" && v === "") {
         //  L'ESSAI EN ROUTE EST ANNULÉ, sinon sa réponse arriverait après
         //  et effacerait la phrase.
         if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
@@ -430,6 +430,19 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
       pret = true;
     })();
   };
+  //  UNE AUTRE PARTIE A ÉCRIT LA FORME (0168) : « Reprendre ma
+  //  présentation » pose les trigger warnings et le faceclaim. On relit
+  //  la ligne, pour que les cases disent ce que la base dit.
+  doc.addEventListener("wm:forme-relire", () => {
+    void (async () => {
+      const reponse = await rest(`fiche_forme?select=*&joueur_id=eq.${r.joueurId}`);
+      const lu = reponse !== null && reponse.ok ? await reponse.json().catch(() => null) : null;
+      if (!Array.isArray(lu)) return;
+      forme = formeDepuis(lu[0] ?? null);
+      peindreLesChoix();
+      await peindre(null);
+    })();
+  });
   for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mes-liens"]')) {
     l.addEventListener("click", charger);
   }

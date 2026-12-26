@@ -37,12 +37,13 @@
 //  le vrai ménage d'une semaine à chaque fois — il n'aurait jamais lieu.
 // ════════════════════════════════════════════════════════════════════
 
+import { CADENCE_EN_SECONDES } from "../domaine/etat-de-la-releve.ts";
 import type { Horloge, JournalDeReleve, Menage, MenageFait } from "./ports.ts";
 
 export const TACHE = "menage";
 
 /** Une semaine. Un sujet mort depuis soixante jours n'est pas pressé. */
-export const JOURS_ENTRE_DEUX_PASSAGES = 7;
+export const JOURS_ENTRE_DEUX_PASSAGES = CADENCE_EN_SECONDES[TACHE] / (24 * 60 * 60);
 
 export type PassageDeMenage = {
   /** Faux quand le ménage a été sauté parce qu'il est trop tôt. C'est le

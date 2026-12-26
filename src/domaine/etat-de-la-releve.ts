@@ -54,6 +54,9 @@ export type TacheJugee = PassageDeTache & {
   readonly verdict: Verdict;
   /** Les secondes qui la séparent du passage le plus récent. */
   readonly retardEnSecondes: number;
+  /** Nulle pour une tâche de chaque passage ; sinon, tous les combien
+   *  elle tourne (`CADENCE_EN_SECONDES`). */
+  readonly cadenceEnSecondes: number | null;
 };
 
 export type EtatDeLaReleve = {
@@ -90,6 +93,26 @@ export type EtatDeLaReleve = {
  *  l'essai qui l'a dit. */
 export const RETARD_EN_SECONDES = 180;
 
+/*  LES TÂCHES QUI NE TOURNENT PAS À CHAQUE PASSAGE.
+
+    « La relève est rouge : le passage s'arrête devant "menage" » — 26
+    décembre. Elle ne s'arrêtait pas : le ménage ne tourne qu'une fois
+    par semaine, et le tableau des RP une fois par heure. Ils n'écrivent
+    au journal que les fois où ils tournent, donc leur dernier passage
+    est TOUJOURS en retard sur les autres, et le premier jugement les
+    désignait comme la cassure du cycle.
+
+    Leur retard n'est un retard qu'au-delà de leur propre rythme. Les
+    valeurs vivent ICI, et les tâches de `src/application` les lisent :
+    deux copies du même chiffre finiraient par se contredire, et ce
+    tableau virerait au rouge le jour où l'une changerait seule. */
+export const CADENCE_EN_SECONDES: Readonly<Record<string, number>> = {
+  //  « Un tableau de RP n'est pas un fil d'actualité. »
+  rp: 60 * 60,
+  //  « Un sujet mort depuis soixante jours n'est pas pressé. »
+  menage: 7 * 24 * 60 * 60,
+};
+
 /** Classe les tâches les unes par rapport aux autres.
  *
  *  `maintenant` sert au seul « depuis combien de temps », pas au
@@ -125,12 +148,13 @@ export function jugerLaReleve(
   const taches: TacheJugee[] = passages
     .map((p) => {
       const retard = Math.round((recent - p.passeLe.getTime()) / 1000);
+      const cadence = CADENCE_EN_SECONDES[p.tache] ?? null;
       const verdict: Verdict = p.erreurs.length > 0
         ? "en-erreur"
-        : retard > RETARD_EN_SECONDES
+        : retard > (cadence ?? 0) + RETARD_EN_SECONDES
         ? "en-retard"
         : "a-jour";
-      return { ...p, verdict, retardEnSecondes: retard };
+      return { ...p, verdict, retardEnSecondes: retard, cadenceEnSecondes: cadence };
     })
     //  Du plus récent au plus ancien : l'ordre du cycle, et les
     //  retardataires tombent naturellement en bas.
@@ -175,6 +199,28 @@ export function jugerLaReleve(
 
 /** « il y a 3 min », pour le panneau. Les secondes exactes n'aident
  *  personne ; savoir si c'est 3 minutes ou 5 heures, si. */
+/** Une durée, sans « il y a » : « 55 min », « 2 j », « une semaine ».
+ *
+ *  « je comprends pas la phrase "il y a 2 jours que les autres" » — 26
+ *  décembre. Le retard d'une tâche se dit maintenant « 2 j de retard »,
+ *  et une cadence « toutes les heures ». */
+export function dureeEnClair(secondes: number): string {
+  if (secondes < 90) return "moins d'une minute";
+  const minutes = Math.round(secondes / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const heures = Math.round(minutes / 60);
+  if (heures < 24) return `${heures} h`;
+  return `${Math.round(heures / 24)} j`;
+}
+
+/** Le rythme d'une tâche, en clair. */
+export function cadenceEnClair(secondes: number): string {
+  if (secondes === 60 * 60) return "toutes les heures";
+  if (secondes === 24 * 60 * 60) return "une fois par jour";
+  if (secondes === 7 * 24 * 60 * 60) return "une fois par semaine";
+  return `toutes les ${dureeEnClair(secondes)}`;
+}
+
 export function depuisEnClair(secondes: number | null): string {
   if (secondes === null) return "jamais";
   if (secondes < 90) return "à l'instant";

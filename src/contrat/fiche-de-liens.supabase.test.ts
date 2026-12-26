@@ -621,6 +621,172 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     assert(!tordu.includes("javascript:"), "une adresse tordue est passée");
   });
 
+  // ── 0168 · la fiche se remplit comme la présentation ───────────
+
+  const commeMoi = (url: string, sql: string): Promise<string> =>
+    psql(
+      url,
+      `begin;
+         set local role authenticated;
+         set local request.jwt.claims = '{"sub": "${AUTH}", "role": "authenticated"}';
+         ${sql}
+       commit;`,
+    );
+  const NOOR = "eeee0110-0000-0000-0000-000000000002";
+  const avecNoor = (url: string) =>
+    psql(
+      url,
+      `delete from joueur where id = '${NOOR}' or forum_user_id = 6;
+       insert into joueur (id, forum_user_id, pseudo, groupe, avatar, auth_id)
+         values ('${NOOR}', 6, 'Noor Halim', 'hardi', 'https://img.test/noor.png',
+                 'eeee0110-0000-0000-0000-0000000000a2');`,
+    );
+  const sansNoor = (url: string) => psql(url, `delete from joueur where id = '${NOOR}';`);
+
+  Deno.test("LE TITRE REMPLACE LE PSEUDO ; LE FACECLAIM ET LES TW S'AFFICHENT OU NON", async () => {
+    //  « le nom doit pouvoir être modifiable · nomme plutôt ça "titre" » ·
+    //  « il faudrait aussi afficher le faceclaim et les trigger warning ».
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values ('${MOI}', 'identite', 0, true);
+       insert into fiche_forme (joueur_id, titre, tw, faceclaim)
+         values ('${MOI}', 'Jake <b>le pêcheur</b>', 'noyade, deuil', 'Paul Mescal');`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Jake &lt;b&gt;le pêcheur&lt;/b&gt;");
+    assertStringIncludes(html, "wm-fdl__tw");
+    assertStringIncludes(html, "noyade, deuil");
+    assertStringIncludes(html, ">Paul Mescal<");
+    await psql(
+      PGURL,
+      `update fiche_forme set tw_affiche = false, faceclaim_affiche = false, titre = ''
+        where joueur_id = '${MOI}';`,
+    );
+    const sans = await fiche(PGURL);
+    assert(!sans.includes("noyade"), "des TW éteints sont sortis");
+    assert(!sans.includes("Paul Mescal"), "un faceclaim éteint est sorti");
+    assertStringIncludes(sans, ">Jake Dalziel<");
+  });
+
+  Deno.test("L'HISTOIRE A SON IMAGE ; LES MOMENTS, LEUR ÉPOQUE EN MOTS ET LEUR ORDRE", async () => {
+    //  « on a souvent pas la date exacte donc le champ date doit partir »
+    //  · « ajouter une image à l'histoire. ou à la chronologie ».
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'histoire', 0, true), ('${MOI}', 'chronologie', 1, true);
+       insert into fiche_forme (joueur_id, histoire_image, chronologie_image)
+         values ('${MOI}', 'https://img.test/h.png', 'https://img.test/c.png');
+       update fiche_moment set epoque = 'Printemps 2019', ordre = 2
+        where joueur_id = '${MOI}' and titre = 'Le départ';
+       insert into fiche_moment (joueur_id, quand, titre, epoque, image, ordre, affiche)
+         values ('${MOI}', '2024-01-01', 'Avant tout', 'Enfance', 'https://img.test/m.png', 1, true);`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, 'class="wm-fdl__histoire-image" src="https://img.test/h.png"');
+    assertStringIncludes(html, 'class="wm-fdl__histoire-image" src="https://img.test/c.png"');
+    assertStringIncludes(html, 'class="wm-fdl__moment-image" src="https://img.test/m.png"');
+    assertStringIncludes(html, ">Printemps 2019<");
+    assert(!html.includes("12/03/2019"), "la date d'un moment du joueur est sortie");
+    assert(html.indexOf("Avant tout") < html.indexOf("Le départ"), "l'ordre choisi n'est pas suivi");
+  });
+
+  Deno.test("LE JOURNAL : LA PAGE LA PLUS RÉCENTE D'ABORD, LES MASQUÉES JAMAIS", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values ('${MOI}', 'journal', 0, true);
+       insert into fiche_journal (joueur_id, ecrit_le, jour, titre, texte, affiche) values
+         ('${MOI}', now() - interval '2 days', 'Jour 1', 'Première page', 'Il pleut.', true),
+         ('${MOI}', now(), '', 'Seconde page', 'Encore.', true),
+         ('${MOI}', now(), '', 'Cachée', 'Rien.', false);`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Mon journal");
+    assertStringIncludes(html, ">Jour 1<");
+    assert(html.indexOf("Seconde page") < html.indexOf("Première page"), "la plus récente d'abord");
+    assert(!html.includes("Cachée"), "une page masquée est sortie");
+  });
+
+  Deno.test("UN LIEN PREND L'AVATAR DE LA PERSONNE, DANS LA FORME CHOISIE", async () => {
+    //  « on doit pouvoir utiliser l'avatar de la personne, mettre un
+    //  avatar […] ou une image carrée, ou une image ronde, ou un gif ».
+    await decor(PGURL);
+    await avecNoor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values ('${MOI}', 'liens', 0, true);
+       insert into lien (joueur_id, cible_forum_id, cible_pseudo, image_forme, ordre)
+         values ('${MOI}', 6, 'Noor Halim', 'rond', 1);`,
+    );
+    const html = await fiche(PGURL);
+    await sansNoor(PGURL);
+    assertStringIncludes(html, 'wm-fdl__lien-cadre--rond"><img src="https://img.test/noor.png"');
+    assertStringIncludes(html, 'wm-fdl__lien-cadre--portrait"><img src="https://img.test/e.png"');
+  });
+
+  Deno.test("CHERCHER QUELQU'UN À LIER : PAR SON PSEUDO, JAMAIS SOI-MÊME", async () => {
+    //  « Propose plutôt une recherche intuitive. »
+    await decor(PGURL);
+    await avecNoor(PGURL);
+    const trouve = await commeMoi(
+      PGURL,
+      `select membres_a_lier('{"texte": "noo", "forumUserId": ${COMPTE}}'::jsonb);`,
+    );
+    const soi = await commeMoi(
+      PGURL,
+      `select membres_a_lier('{"texte": "Jake", "forumUserId": ${COMPTE}}'::jsonb);`,
+    );
+    const court = await commeMoi(
+      PGURL,
+      `select membres_a_lier('{"texte": "n", "forumUserId": ${COMPTE}}'::jsonb);`,
+    );
+    await sansNoor(PGURL);
+    assertStringIncludes(trouve, '"pseudo": "Noor Halim"');
+    assertStringIncludes(trouve, '"forum_user_id": 6');
+    assert(!soi.includes(`"forum_user_id": ${COMPTE}`), "on se trouve soi-même");
+    assertEquals(court.trim(), "[]");
+  });
+
+  Deno.test("LA DESCRIPTION DES RP, ET LES COLONNES SOLO ET ABANDONNÉ SORTENT", async () => {
+    //  « on peut ajouter une description de nos rps si on le souhaite » ·
+    //  « on doit afficher les mêmes colonnes que dans le forum ».
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, texte, ordre, affiche, reglages)
+         values ('${MOI}', 'rp', 'Ce que Jake écrit en ce moment.', 0, true,
+                 '{"etats": ["en-cours", "solo"]}');
+       insert into rp (joueur_id, sujet_id, titre, forum_id, etat, ordre)
+         values ('${MOI}', 91097, 'Seul au phare', 12, 'solo', 1);`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(html, "Ce que Jake écrit en ce moment.");
+    assertStringIncludes(html, "Seul au phare");
+    assertStringIncludes(html, ">Solo<");
+  });
+
+  Deno.test("MA PRÉSENTATION : SON SUJET ET SON FACECLAIM, POUR MES PERSONNAGES SEULEMENT", async () => {
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `delete from presentation_suivie where sujet_id = 9777;
+       insert into presentation_suivie (sujet_id, forum_user_id, personnage, faceclaim, retenu_le)
+         values (9777, ${COMPTE}, 'Jake', 'Paul Mescal', now());`,
+    );
+    const mienne = await commeMoi(
+      PGURL,
+      `select ma_presentation('{"forumUserId": ${COMPTE}}'::jsonb);`,
+    );
+    const autre = await commeMoi(PGURL, `select ma_presentation('{"forumUserId": 6}'::jsonb);`);
+    await psql(PGURL, `delete from presentation_suivie where sujet_id = 9777;`);
+    assertStringIncludes(mienne, '"sujet_id": 9777');
+    assertStringIncludes(mienne, '"faceclaim": "Paul Mescal"');
+    assertEquals(autre.trim(), "{}");
+  });
+
   Deno.test("LA CITATION DU JOUEUR EST ÉCHAPPÉE, ET S'ÉTEINT", async () => {
     await decor(PGURL);
     await psql(

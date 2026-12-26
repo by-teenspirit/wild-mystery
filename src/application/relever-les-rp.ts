@@ -50,6 +50,7 @@
 //  avec les noms qu'on a. Un nom vieux d'une heure vaut mieux que pas
 //  de relève du tout, et l'erreur est dans le journal.
 
+import { CADENCE_EN_SECONDES } from "../domaine/etat-de-la-releve.ts";
 import type {
   Horloge,
   JournalDeReleve,
@@ -62,7 +63,7 @@ import type {
 export const TACHE = "rp";
 
 /** Une heure. Un tableau de RP n'est pas un fil d'actualité. */
-export const MINUTES_ENTRE_DEUX_PASSAGES = 60;
+export const MINUTES_ENTRE_DEUX_PASSAGES = CADENCE_EN_SECONDES[TACHE] / 60;
 
 export type PassageDesRp = {
   /** Faux quand le passage a été sauté parce qu'il est trop tôt. */

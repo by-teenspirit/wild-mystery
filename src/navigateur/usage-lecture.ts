@@ -148,6 +148,8 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-forme-replier": "« Réduire » (l'aperçu)",
   "wm-histoire-ajouter-champ": "« Ajouter un champ »",
   "wm-histoire-ajouter-moment": "« Ajouter un moment »",
+  "wm-journal-ajouter": "« + une page » du journal",
+  "wm-presentation-reprendre": "« Reprendre ma présentation »",
   "wm-histoire-ajouter-trait": "« Ajouter un trait »",
   "wm-histoire-lier": "« Relier un RP » (à un moment)",
   "wm-histoire-mode": "« Mon avatar » ou « Un gif »",

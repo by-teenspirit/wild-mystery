@@ -30,6 +30,7 @@ import {
   colonnesDuBloc,
   etatsDuBloc,
   type Genre,
+  GENRES_ETEINTS_A_LA_NAISSANCE,
   genresManquants,
   interrupteursDuMode,
   modeDeLHistoire,
@@ -138,6 +139,9 @@ export function poserLesBlocs(r: ReglagesDesBlocs): boolean {
     for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-rp-etat]")) {
       b.setAttribute("aria-pressed", String(etats.has(b.dataset.wmRpEtat ?? "")));
     }
+    //  LA DESCRIPTION DES RP (0168) : le texte du bloc des RP.
+    const motDesRp = doc.querySelector<HTMLTextAreaElement>("[data-wm-rp-texte]");
+    if (motDesRp !== null && doc.activeElement !== motDesRp) motDesRp.value = rp?.texte ?? "";
     peindreLesTextes();
   };
 
@@ -276,6 +280,20 @@ export function poserLesBlocs(r: ReglagesDesBlocs): boolean {
     });
   }
 
+  //  « on peut ajouter une description de nos rps si on le souhaite »
+  //  (0168) : elle s'écrit après une pause de frappe, comme le reste.
+  const motDesRp = doc.querySelector<HTMLTextAreaElement>("[data-wm-rp-texte]");
+  let minuteurDesRp: ReturnType<typeof setTimeout> | undefined;
+  motDesRp?.addEventListener("input", () => {
+    if (minuteurDesRp !== undefined) clearTimeout(minuteurDesRp);
+    minuteurDesRp = setTimeout(() => {
+      const rp = duGenre("rp");
+      if (rp !== undefined && motDesRp.value !== rp.texte) {
+        void ecrire(rp.id, { texte: motDesRp.value.slice(0, 6000) });
+      }
+    }, 2000);
+  });
+
   // ── la première lecture ───────────────────────────────────────────
   //
   //  UNE FICHE JAMAIS RANGÉE reçoit ses blocs d'origine
@@ -310,7 +328,7 @@ export function poserLesBlocs(r: ReglagesDesBlocs): boolean {
             body: JSON.stringify({
               joueur_id: r.joueurId,
               genre,
-              affiche: genre !== "chronologie",
+              affiche: !GENRES_ETEINTS_A_LA_NAISSANCE.includes(genre),
             }),
           })
         ));

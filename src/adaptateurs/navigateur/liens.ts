@@ -47,7 +47,17 @@ export type Lien = {
   ordre: number;
   /** Le groupe du lien dans la fiche publiée (0158) : « La famille ». */
   categorie?: string;
+  /** La forme de son image (0168) : portrait 200×320, carrée, ronde,
+   *  gif. Sans image collée, c'est l'avatar de la personne. */
+  image_forme?: "portrait" | "carre" | "rond" | "gif";
 };
+
+export const FORMES_D_IMAGE = [
+  ["portrait", "Portrait 200×320"],
+  ["carre", "Carrée"],
+  ["rond", "Ronde"],
+  ["gif", "Gif"],
+] as const;
 
 export type EtatDeLaFiche = {
   texte: string;
@@ -202,6 +212,95 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       body: JSON.stringify(valeurs),
     });
 
+  /** L'IMAGE D'UN LIEN (0168) — « on doit pouvoir utiliser l'avatar de
+   *  la personne, mettre un avatar […] ou une image carrée, ou une image
+   *  ronde, ou un gif ». Son avatar par défaut ; une autre image en
+   *  collant son adresse ; et la forme. */
+  const imageDuLien = (l: Lien): HTMLElement => {
+    const boite = doc.createElement("div");
+    boite.className = "wm-liens__image";
+    const source = doc.createElement("div");
+    source.className = "wm-forme__rangee";
+    const motSource = doc.createElement("span");
+    motSource.className = "wm-forme__mot";
+    motSource.textContent = "Image";
+    const segs = doc.createElement("span");
+    segs.className = "wm-forme__segs";
+    let autre = l.image !== "";
+    const adresse = doc.createElement("input");
+    adresse.type = "url";
+    adresse.inputMode = "url";
+    adresse.className = "wm-liens__carte-court-champ";
+    adresse.placeholder = "https://…";
+    adresse.value = l.image;
+    adresse.setAttribute("aria-label", "L'adresse de l'image du lien");
+    adresse.setAttribute("data-wm-liens-image", "");
+    const peindreSource = () => {
+      adresse.hidden = !autre;
+      for (const b of segs.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String((b.dataset.v === "autre") === autre));
+      }
+    };
+    for (const [v, mot] of [["avatar", "Son avatar"], ["autre", "Une autre"]] as const) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "wm-forme__seg";
+      b.dataset.v = v;
+      b.textContent = mot;
+      b.addEventListener("click", () => {
+        autre = v === "autre";
+        peindreSource();
+        if (autre) adresse.focus();
+        else if (l.image !== "") {
+          l.image = "";
+          adresse.value = "";
+          void patch(l, { image: "" }).then(relireLEtat);
+        }
+      });
+      segs.append(b);
+    }
+    adresse.addEventListener("change", () => {
+      const v = adresse.value.trim();
+      if (v !== "" && !/^https:\/\//.test(v)) {
+        adresse.setCustomValidity("Une adresse d'image commence par https://");
+        adresse.reportValidity();
+        return;
+      }
+      adresse.setCustomValidity("");
+      l.image = v.slice(0, 400);
+      void patch(l, { image: l.image }).then(relireLEtat);
+    });
+    source.append(motSource, segs);
+
+    const forme = doc.createElement("div");
+    forme.className = "wm-forme__rangee";
+    const motForme = doc.createElement("span");
+    motForme.className = "wm-forme__mot";
+    motForme.textContent = "Forme";
+    const formes = doc.createElement("span");
+    formes.className = "wm-forme__segs";
+    for (const [v, mot] of FORMES_D_IMAGE) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "wm-forme__seg";
+      b.textContent = mot;
+      b.setAttribute("data-wm-liens-forme", v);
+      b.setAttribute("aria-pressed", String((l.image_forme ?? "portrait") === v));
+      b.addEventListener("click", () => {
+        l.image_forme = v;
+        for (const x of formes.querySelectorAll("button")) {
+          x.setAttribute("aria-pressed", String(x === b));
+        }
+        void patch(l, { image_forme: v }).then(relireLEtat);
+      });
+      formes.append(b);
+    }
+    forme.append(motForme, formes);
+    peindreSource();
+    boite.append(source, adresse, forme);
+    return boite;
+  };
+
   const ligneDuLien = (l: Lien, i: number): HTMLLIElement => {
     const li = doc.createElement("li");
     const ouvert = ouverts.has(l.cible_forum_id);
@@ -344,7 +443,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         })();
       });
       outils.append(monter, descendre, oter);
-      edition.append(court, categorie, long, outils);
+      edition.append(court, categorie, long, imageDuLien(l), outils);
       corps.append(edition);
     }
     li.append(corps);
@@ -427,14 +526,111 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
 
   // ── ajouter ──────────────────────────────────────────────────────
 
+  //  ── CHERCHER LA PERSONNE (0168) ─────────────────────────────────
+  //
+  //  « on a rarement le numéro du membre et c'est chiant d'aller le
+  //  chercher. Propose plutôt une recherche intuitive. » Deux lettres
+  //  suffisent ; choisir quelqu'un remplit son pseudo et son numéro dans
+  //  les cases « à la main », qui restent la source de l'ajout.
+  const cherche = q<HTMLInputElement>("[data-wm-liens-cherche]");
+  const trouves = q<HTMLElement>("[data-wm-liens-trouves]");
+  const choisi = q<HTMLElement>("[data-wm-liens-choisi]");
+  let minuteurDeRecherche: ReturnType<typeof setTimeout> | undefined;
+  let derniereRecherche = 0;
+  const choisir = (forumId: number, nom: string) => {
+    const pseudo = q<HTMLInputElement>("[data-wm-liens-neuf-pseudo]");
+    const id = q<HTMLInputElement>("[data-wm-liens-neuf-id]");
+    if (pseudo !== null) pseudo.value = nom;
+    if (id !== null) {
+      id.value = String(forumId);
+      id.setCustomValidity("");
+    }
+    if (trouves !== null) trouves.textContent = "";
+    if (cherche !== null) cherche.value = nom;
+    if (choisi !== null) {
+      choisi.hidden = false;
+      choisi.textContent = `Lien avec ${nom}. Écris quelques mots, puis ajoute-le.`;
+    }
+    q<HTMLInputElement>("[data-wm-liens-neuf-court]")?.focus();
+  };
+  cherche?.addEventListener("input", () => {
+    if (minuteurDeRecherche !== undefined) clearTimeout(minuteurDeRecherche);
+    if (choisi !== null) choisi.hidden = true;
+    const id = q<HTMLInputElement>("[data-wm-liens-neuf-id]");
+    if (id !== null) id.value = "";
+    const texte = cherche.value.trim();
+    if (texte.length < 2) {
+      if (trouves !== null) trouves.textContent = "";
+      return;
+    }
+    minuteurDeRecherche = setTimeout(() => {
+      const n = ++derniereRecherche;
+      void (async () => {
+        const rep = await rest(r, "rpc/membres_a_lier", {
+          method: "POST",
+          body: JSON.stringify({ p: { texte, forumUserId: r.forumUserId } }),
+        });
+        //  UNE RÉPONSE EN RETARD NE REMPLACE PAS UNE PLUS RÉCENTE.
+        if (n !== derniereRecherche || trouves === null) return;
+        const gens = Array.isArray(rep.corps)
+          ? rep.corps as { forum_user_id: number; pseudo: string; avatar: string }[]
+          : [];
+        trouves.textContent = "";
+        if (gens.length === 0) {
+          const rien = doc.createElement("li");
+          rien.className = "wm-liens__trouve-rien";
+          rien.textContent = "Personne à ce nom. « Je ne la trouve pas » permet de l'ajouter à la main.";
+          trouves.append(rien);
+          return;
+        }
+        for (const g of gens) {
+          const li = doc.createElement("li");
+          const b = doc.createElement("button");
+          b.type = "button";
+          b.className = "wm-liens__trouve";
+          b.setAttribute("data-wm-liens-trouve", String(g.forum_user_id));
+          const deja = liens.some((l) => l.cible_forum_id === g.forum_user_id);
+          b.disabled = deja;
+          if (g.avatar.startsWith("https://")) {
+            const img = doc.createElement("img");
+            img.src = g.avatar;
+            img.alt = "";
+            b.append(img);
+          }
+          const nom = doc.createElement("span");
+          nom.textContent = g.pseudo;
+          b.append(nom);
+          if (deja) {
+            const dit = doc.createElement("span");
+            dit.className = "wm-liens__trouve-dit";
+            dit.textContent = "déjà lié";
+            b.append(dit);
+          }
+          b.addEventListener("click", () => choisir(g.forum_user_id, g.pseudo));
+          li.append(b);
+          trouves.append(li);
+        }
+      })();
+    }, 250);
+  });
+
   q("[data-wm-liens-ajouter]")?.addEventListener("click", () => {
     const pseudo = q<HTMLInputElement>("[data-wm-liens-neuf-pseudo]");
     const id = q<HTMLInputElement>("[data-wm-liens-neuf-id]");
     const court = q<HTMLInputElement>("[data-wm-liens-neuf-court]");
+    const long = q<HTMLTextAreaElement>("[data-wm-liens-neuf-long]");
     if (pseudo === null || id === null || court === null) return;
     const cible = Number(id.value);
     if (!Number.isInteger(cible) || cible <= 0) {
-      id.setCustomValidity("Il faut le numéro de membre, celui de son profil.");
+      if (cherche !== null && cherche.value.trim() !== "") {
+        cherche.setCustomValidity("Choisis la personne dans la liste.");
+        cherche.reportValidity();
+        cherche.setCustomValidity("");
+        return;
+      }
+      const aLaMain = q<HTMLDetailsElement>(".wm-liens__a-la-main");
+      if (aLaMain !== null) aLaMain.open = true;
+      id.setCustomValidity("Il faut la personne : cherche-la, ou donne son numéro de membre.");
       id.reportValidity();
       return;
     }
@@ -449,7 +645,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         cible_forum_id: cible,
         cible_pseudo: pseudo.value.trim().slice(0, 60),
         court: court.value.trim().slice(0, 60),
-        long: "",
+        long: (long?.value ?? "").trim().slice(0, 900),
         image: "",
         ordre: liens.length,
       };
@@ -463,6 +659,9 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       pseudo.value = "";
       id.value = "";
       court.value = "";
+      if (long !== null) long.value = "";
+      if (cherche !== null) cherche.value = "";
+      if (choisi !== null) choisi.hidden = true;
       //  LE LIEN NEUF S'OUVRE, pour écrire la suite tout de suite, et le
       //  tiroir d'ajout se referme.
       ouverts.add(cible);

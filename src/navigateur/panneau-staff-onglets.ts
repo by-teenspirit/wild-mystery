@@ -9,10 +9,23 @@
 //  couleur du point de la relève.
 // ════════════════════════════════════════════════════════════════════
 
-import type { EtatDeLaReleve } from "../domaine/etat-de-la-releve.ts";
+import {
+  cadenceEnClair,
+  dureeEnClair,
+  type EtatDeLaReleve,
+  type TacheJugee,
+} from "../domaine/etat-de-la-releve.ts";
 import { numeroDeMembre } from "./panneau-staff.ts";
 
-export type Membre = { readonly forumUserId: number; readonly pseudo: string };
+export type Membre = {
+  readonly forumUserId: number;
+  readonly pseudo: string;
+  /** L'avatar du compte, tel que la liste des membres du forum le sert. */
+  readonly avatar?: string | null;
+  /** Faux pour un compte que la base ne connaît pas encore : inscrit sur
+   *  le forum, pas encore validé. */
+  readonly enJeu?: boolean;
+};
 
 export type MembresDuForum = {
   readonly membres: readonly Membre[];
@@ -37,6 +50,35 @@ export function lireLesMembres(brut: unknown): MembresDuForum | null {
     membres,
     staff: new Set(d.staff.filter((n): n is number => Number.isInteger(n))),
   };
+}
+
+/** La liste du forum et celle de la base, en une.
+ *
+ *  « tu dois aussi afficher les membres qui ne sont pas encore validés »
+ *  — 26 décembre. La base ne connaît que les personnages validés ; le
+ *  forum connaît tout le monde, avec son avatar. Le nom du FORUM gagne :
+ *  c'est celui que le staff tape, et il peut avoir été corrigé depuis
+ *  la validation. Un compte que seule la base connaît reste dans la
+ *  liste : si la page des membres n'a pas répondu, on cherche quand
+ *  même. */
+export function reunirLesMembres(
+  duForum: readonly Membre[],
+  deLaBase: readonly Membre[],
+): Membre[] {
+  const enBase = new Map(deLaBase.map((m) => [m.forumUserId, m]));
+  const vus = new Set<number>();
+  const tous: Membre[] = [];
+  for (const m of duForum) {
+    if (vus.has(m.forumUserId)) continue;
+    vus.add(m.forumUserId);
+    tous.push({ ...m, avatar: m.avatar ?? null, enJeu: enBase.has(m.forumUserId) });
+  }
+  for (const m of deLaBase) {
+    if (vus.has(m.forumUserId)) continue;
+    vus.add(m.forumUserId);
+    tous.push({ ...m, avatar: m.avatar ?? null, enJeu: true });
+  }
+  return tous.sort((a, b) => a.pseudo.localeCompare(b.pseudo, "fr"));
 }
 
 /** Sans accents ni majuscules : « éri » trouve « Erin ». */
@@ -271,4 +313,32 @@ export function pointDeLaReleve(etat: EtatDeLaReleve | null): "bon" | "souci" | 
   //  « Si ce message dit plus de 15 minutes » : trois passages manqués.
   if ((etat.depuisEnSecondes ?? Infinity) > 15 * 60) return "souci";
   return "bon";
+}
+
+/** Ce qu'une tâche dit d'elle-même, sous son nom.
+ *
+ *  « je comprends pas la phrase "il y a 2 jours que les autres" » — 26
+ *  décembre. Une tâche dit maintenant son RETARD (« 2 j de retard »),
+ *  ou son RYTHME quand elle ne tourne pas à chaque passage (« toutes
+ *  les heures · il y a 55 min »), ou qu'elle est à jour. Une tâche en
+ *  erreur ne dit rien ici : son erreur, écrite dessous, suffit. */
+export function quandDeLaTache(t: TacheJugee): string | null {
+  if (t.verdict === "en-erreur") return null;
+  if (t.verdict === "en-retard") {
+    const retard = `${dureeEnClair(t.retardEnSecondes)} de retard`;
+    return t.cadenceEnSecondes === null
+      ? retard
+      : `${retard} · passe ${cadenceEnClair(t.cadenceEnSecondes)}`;
+  }
+  if (t.cadenceEnSecondes !== null) {
+    return t.retardEnSecondes < 90
+      ? `${cadenceEnClair(t.cadenceEnSecondes)} · à l'instant`
+      : `${cadenceEnClair(t.cadenceEnSecondes)} · il y a ${dureeEnClair(t.retardEnSecondes)}`;
+  }
+  return "à jour";
+}
+
+/** Combien une tâche a traité, en clair : « 7 traités », pas « 7 ». */
+export function compteDeLaTache(traites: number): string | null {
+  return traites > 0 ? `${traites} traité${traites > 1 ? "s" : ""}` : null;
 }

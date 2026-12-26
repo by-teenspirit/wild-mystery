@@ -33,6 +33,8 @@ export const BASCULES = [
   "fond_flou",
   "porte_carte",
   "porte_presentation",
+  "tw_affiche",
+  "faceclaim_affiche",
 ] as const;
 export type CleDeBascule = typeof BASCULES[number];
 export const CHAMPS = [
@@ -41,9 +43,33 @@ export const CHAMPS = [
   "gif_deux",
   "icone",
   "fond_image",
+  "histoire_image",
+  "chronologie_image",
   "citation",
+  "titre",
+  "tw",
+  "faceclaim",
 ] as const;
 export type CleDeChamp = typeof CHAMPS[number];
+
+/** LES CHAMPS DE TEXTE, et leur longueur en base. Tous les autres
+ *  champs sont des adresses d'image (0168 : le titre, les trigger
+ *  warnings, le faceclaim). */
+export const TEXTES: Readonly<Partial<Record<CleDeChamp, number>>> = {
+  citation: 200,
+  titre: 80,
+  tw: 600,
+  faceclaim: 120,
+};
+export function estUnTexte(cle: string): boolean {
+  return cle in TEXTES;
+}
+/** Ce qu'un champ garde de ce qu'on y a tapé : un texte coupé à sa
+ *  longueur, une adresse d'image qui commence par `https://`, ou rien. */
+export function nettoyerLeChamp(cle: CleDeChamp, valeur: string): string {
+  const max = TEXTES[cle];
+  return max !== undefined ? valeur.trim().slice(0, max) : adresseDImage(valeur);
+}
 
 export type Forme =
   & { -readonly [K in CleDeChoix]: typeof CHOIX[K][number] }
@@ -67,11 +93,18 @@ export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   fond_flou: true,
   porte_carte: true,
   porte_presentation: true,
+  tw_affiche: true,
+  faceclaim_affiche: true,
   gif_un: "",
   gif_deux: "",
   icone: "",
   fond_image: "",
+  histoire_image: "",
+  chronologie_image: "",
   portrait: "",
+  titre: "",
+  tw: "",
+  faceclaim: "",
   citation: "",
 };
 
@@ -95,6 +128,13 @@ export const NOMS: Readonly<Record<keyof Forme, string>> = {
   porte_presentation: "Présentation",
   fond_image: "Image de fond",
   portrait: "Avatar",
+  titre: "Titre",
+  tw: "Trigger warnings",
+  tw_affiche: "Trigger warnings",
+  faceclaim: "Faceclaim",
+  faceclaim_affiche: "Faceclaim",
+  histoire_image: "Image de l'histoire",
+  chronologie_image: "Image de la chronologie",
   teinte: "Teinte",
   onglet: "Onglet ouvert à l'arrivée",
   liens_affichage: "Liens",
@@ -178,10 +218,13 @@ export function formeDepuis(brut: unknown): Forme {
   for (const cle of BASCULES) {
     if (typeof o[cle] === "boolean") f[cle] = o[cle] as boolean;
   }
-  for (const cle of ["portrait", "gif_un", "gif_deux", "icone", "fond_image"] as const) {
-    if (typeof o[cle] === "string") f[cle] = adresseDImage(o[cle] as string);
+  for (const cle of CHAMPS) {
+    if (typeof o[cle] === "string") {
+      f[cle] = estUnTexte(cle)
+        ? (o[cle] as string).slice(0, TEXTES[cle])
+        : adresseDImage(o[cle] as string);
+    }
   }
-  if (typeof o.citation === "string") f.citation = (o.citation as string).slice(0, 200);
   return f;
 }
 

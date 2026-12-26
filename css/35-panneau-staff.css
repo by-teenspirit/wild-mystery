@@ -884,3 +884,32 @@
     grid-template-columns: 108px minmax(0, 1fr) 30px;
   }
 }
+
+/*  ── L'AVATAR DANS LA BULLE (26 décembre) ────────────────────────────
+      « quand je cherche Jake : la bulle doit afficher son avatar ». Un
+      avatar n'est pas un sprite : il remplit sa bulle, recadré. */
+#modernbb .wm-staff__initiale {
+  overflow: hidden;
+}
+
+#modernbb .wm-staff__avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*  UN COMPTE PAS ENCORE VALIDÉ se reconnaît dans la liste, sans couleur
+    d'alerte : ce n'est pas une erreur, juste une étape. */
+#modernbb .wm-staff__pas-valide {
+  flex: none;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-staff__pas-valide-mot {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}

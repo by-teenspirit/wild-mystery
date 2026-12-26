@@ -108,6 +108,7 @@ import {
 import { configDepuis, type ConfigSupabase } from "../src/adaptateurs/navigateur/registre.ts";
 import { poserEcrire } from "../src/adaptateurs/navigateur/ecrire.ts";
 import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
+import { poserLeJournal } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
 import { poserLaForme } from "../src/adaptateurs/navigateur/forme-de-la-fiche.ts";
 import { poserLesBlocs } from "../src/adaptateurs/navigateur/blocs.ts";
@@ -1246,12 +1247,20 @@ async function ouvrirLeCarnet(): Promise<void> {
         joueurId: carnet.dresseur.joueurId,
         forumUserId: carnet.dresseur.forumUserId,
       });
+      //  ── LE JOURNAL (0168) ───────────────────────────────────────
+      poserLeJournal({
+        doc: document,
+        acces: config,
+        jeton: laissez.jeton,
+        joueurId: carnet.dresseur.joueurId,
+      });
       poserHistoire({
         doc: document,
         acces: config,
         jeton: laissez.jeton,
         joueurId: carnet.dresseur.joueurId,
         pseudo: carnet.dresseur.pseudo,
+        forumUserId: carnet.dresseur.forumUserId,
         avatar: null,
         carte: [
           { chiffre: String(carnet.dresseur.palier ?? "—"), mot: "palier" },

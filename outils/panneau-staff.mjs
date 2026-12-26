@@ -29,6 +29,7 @@
 
 import { chromium } from "npm:playwright@1.56.0";
 import { readFileSync } from "node:fs";
+import { Buffer } from "node:buffer";
 import { ouvrirChromium } from "./chromium.mjs";
 
 const R = new URL("..", import.meta.url).pathname;
@@ -196,6 +197,7 @@ const LECTURES = new Set([
 async function monter(
   nav,
   {
+    forum = null,
     laissez = true,
     hote = true,
     reponses: donnees = {},
@@ -264,6 +266,33 @@ async function monter(
     }
     //  LES TROIS SUJETS SUIVIS. Une entrée absente répond 404 : le
     //  panneau doit dire « lecture impossible », pas « rien à faire ».
+    //  LA LISTE DES MEMBRES DU FORUM, dans le gabarit `wm-membres` du
+    //  dépôt. Absente : 404, et la recherche se contente de la base.
+    if (u.pathname === "/memberlist") {
+      if (forum === null) return r.fulfill({ status: 404, body: "" });
+      return r.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: `<!doctype html><html><body id="modernbb"><ul>${
+          forum.map((m) =>
+            `<li class="wm-membres__ligne row1"><span class="wm-membres__col wm-membres__col--qui">` +
+            `<span class="wm-membres__avatar">${
+              m.avatar ? `<img src="${m.avatar}" alt="${m.pseudo}">` : ""
+            }</span>` +
+            `<span class="wm-membres__qui"><a class="wm-membres__nom" href="/u${m.forumUserId}"><span><strong>${m.pseudo}</strong></span></a></span></span></li>`
+          ).join("")
+        }</ul></body></html>`,
+      });
+    }
+    if (u.pathname.startsWith("/avatars/")) {
+      //  Un carré de 8 × 8 : assez pour que l'image charge pour de vrai.
+      return r.fulfill({
+        contentType: "image/png",
+        body: Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC",
+          "base64",
+        ),
+      });
+    }
     if (u.pathname.startsWith("/t")) {
       const sujet = sujets[u.pathname];
       if (sujet === undefined) return r.fulfill({ status: 404, body: "" });
@@ -597,7 +626,7 @@ const verdict = (p) =>
     vu,
   );
   ok("le détail des tâches suit", vu.taches === 3, vu);
-  ok("le nombre traité se montre", vu.compte === "2", vu);
+  ok("le nombre traité se dit en clair", vu.compte === "2 traités", vu);
   const appel = lectures.find((l) => l.fonction === "releve_etat");
   ok(
     "elle part une fois, avec la session du staff",
@@ -656,6 +685,41 @@ const verdict = (p) =>
   const vu = await verdict(p);
   ok("UNE ERREUR SE NOMME dans le verdict", vu.titre === "Un souci : pensions en erreur", vu);
   ok("et se lit en entier sur sa tâche", vu.erreur === "verrous : la 0143 manque", vu);
+  await p.close();
+}
+
+{
+  //  Les vraies lignes du 26 décembre : « le passage s'arrête devant
+  //  menage », alors que le ménage ne tourne qu'une fois par semaine.
+  const { p } = await monter(nav, {
+    reponses: {
+      releve_etat: {
+        taches: [
+          { tache: "refus", passeLe: ilYA(10), traites: 0, erreurs: [] },
+          { tache: "rp", passeLe: ilYA(55 * 60 + 10), traites: 7, erreurs: [] },
+          { tache: "menage", passeLe: ilYA(2 * 86400), traites: 0, erreurs: [] },
+        ],
+      },
+    },
+  });
+  const vu = await verdict(p);
+  const quand = await p.evaluate(() =>
+    Object.fromEntries([...document.querySelectorAll(".wm-staff__tache")].map((l) => [
+      l.querySelector(".wm-staff__tache-nom")?.textContent,
+      l.querySelector(".wm-staff__tache-quand")?.textContent,
+    ]))
+  );
+  ok(
+    "LE MÉNAGE HEBDOMADAIRE NE ROUGIT PLUS LA RELÈVE",
+    vu.point.includes("--bon") && vu.titre.startsWith("Le Maître du Jeu est passé"),
+    vu,
+  );
+  ok(
+    "chaque tâche dit son rythme, pas « il y a … que les autres »",
+    quand.rp === "toutes les heures · il y a 55 min" &&
+      quand.menage === "une fois par semaine · il y a 2 j" && quand.refus === "à jour",
+    quand,
+  );
   await p.close();
 }
 
@@ -992,6 +1056,121 @@ console.log("\n── membres : chercher par le début du nom ──");
     /choisis dans la liste/.test(await refusVisible(p)),
   );
   ok("et rien n'est parti", envois.length === 0, envois);
+  await p.close();
+}
+
+{
+  //  « quand je cherche Jake : la bulle doit afficher son avatar » et
+  //  « tu dois aussi afficher les membres qui ne sont pas encore
+  //  validés » — 26 décembre.
+  const FORUM = [
+    {
+      forumUserId: 4,
+      pseudo: "Jake Dalziel",
+      avatar: "http://wild-mystery.test/avatars/jake.png",
+    },
+    {
+      forumUserId: 7,
+      pseudo: "Winifred Sainclair",
+      avatar: "http://wild-mystery.test/avatars/w.png",
+    },
+    {
+      forumUserId: 8,
+      pseudo: "Ozias Abernathy",
+      avatar: "http://wild-mystery.test/avatars/o.png",
+    },
+  ];
+  const { p, envois, erreurs } = await monter(nav, {
+    forum: FORUM,
+    reponses: {
+      medailles_a_decerner: { ...vuDeBase(), forumUserId: 4, pseudo: "Jake Dalziel" },
+    },
+  });
+  await onglet(p, "membres");
+  await p.focus(".wm-staff__champ");
+  await p.waitForTimeout(200);
+  await p.fill(".wm-staff__champ", "oz");
+  await p.waitForTimeout(80);
+  const ozias = await p.evaluate(() => ({
+    nom: document.querySelector(".wm-staff__suggestion-nom")?.textContent,
+    marque: document.querySelector(".wm-staff__suggestion .wm-staff__pas-valide")?.textContent,
+    avatar: document.querySelector(".wm-staff__suggestion .wm-staff__avatar")?.getAttribute(
+      "src",
+    ),
+  }));
+  ok("UN MEMBRE PAS ENCORE VALIDÉ est proposé", ozias.nom === "Ozias Abernathy", ozias);
+  ok("et marqué comme tel", ozias.marque === "pas encore validé", ozias);
+  ok(
+    "avec son avatar dans la liste",
+    ozias.avatar === "http://wild-mystery.test/avatars/o.png",
+    ozias,
+  );
+  await p.click(".wm-staff__suggestion");
+  await p.waitForTimeout(200);
+  const fiche = await p.evaluate(() => ({
+    pseudo: document.querySelector(".wm-staff__pseudo")?.textContent,
+    mot: document.querySelector(".wm-staff__pas-valide-mot")?.textContent ?? "",
+    offrir: document.querySelector(".wm-staff__offrir") !== null,
+  }));
+  ok(
+    "le choisir le montre, sans appel à la base",
+    fiche.pseudo === "Ozias Abernathy" &&
+      !envois.some((e) => e.fonction === "medailles_a_decerner"),
+    { fiche, envois },
+  );
+  ok(
+    "et dit pourquoi on ne peut rien lui offrir encore",
+    /Pas encore validé/.test(fiche.mot) && !fiche.offrir,
+    fiche,
+  );
+
+  await p.fill(".wm-staff__champ", "jake");
+  await p.waitForTimeout(80);
+  await p.click(".wm-staff__suggestion");
+  await p.waitForTimeout(300);
+  const jake = await p.evaluate(() => {
+    const img = document.querySelector(".wm-staff__tete .wm-staff__avatar");
+    return {
+      src: img?.getAttribute("src"),
+      charge: img?.complete && img.naturalWidth > 0,
+      largeur: img?.getBoundingClientRect().width,
+    };
+  });
+  ok(
+    "QUAND ON CHERCHE JAKE, SA BULLE MONTRE SON AVATAR",
+    jake.src === "http://wild-mystery.test/avatars/jake.png" && jake.charge,
+    jake,
+  );
+  ok("et l'avatar remplit la bulle", Math.round(jake.largeur) === 44, jake);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  //  La base connaît le compte mais répond « aucun personnage validé ».
+  const { p } = await monter(nav, {
+    forum: [{ forumUserId: 9, pseudo: "Nouvelle Venue", avatar: null }],
+    reponses: {
+      membres_pour_le_staff: {
+        membres: [{ forumUserId: 9, pseudo: "Nouvelle Venue" }],
+        staff: [],
+      },
+      medailles_a_decerner: { refus: "JOUEUR_INCONNU" },
+    },
+  });
+  await chercher(p, "nouv");
+  const mot = await p.evaluate(() =>
+    document.querySelector(".wm-staff__pas-valide-mot")?.textContent ?? ""
+  );
+  ok(
+    "« JOUEUR_INCONNU » pour un compte connu se lit « pas encore validé »",
+    /Pas encore validé/.test(mot),
+    mot,
+  );
+  const initiale = await p.evaluate(() =>
+    document.querySelector(".wm-staff__tete .wm-staff__initiale")?.textContent
+  );
+  ok("sans avatar, la bulle garde l'initiale", initiale === "N", initiale);
   await p.close();
 }
 
@@ -1400,7 +1579,9 @@ for (
   const { p, erreurs } = await monter(nav, {
     reponses: { medailles_a_decerner: { refus: code } },
   });
-  await chercher(p, "7", { entree: true });
+  //  42 : un numéro que ni le forum ni la base ne connaissent. Pour un
+  //  compte connu, « JOUEUR_INCONNU » se lit « pas encore validé ».
+  await chercher(p, "42", { entree: true });
   const dit = await refusVisible(p);
   ok(`${code} se lit en français`, attendu.test(dit) && !dit.includes(code), dit);
   ok(`${code} ne lève aucune erreur`, erreurs.length === 0, erreurs);

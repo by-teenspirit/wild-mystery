@@ -35,6 +35,7 @@ export const GENRES = [
   "identite",
   "histoire",
   "chronologie",
+  "journal",
   "liens",
   "rp",
   "texte",
@@ -48,7 +49,7 @@ export type Genre = typeof GENRES[number];
  *  second « identite » deux fois le même avatar. `texte` et
  *  `chronologie` n'y sont pas, et c'est tout l'intérêt de « on peut en
  *  ajouter si on veut ». */
-export const GENRES_UNIQUES: readonly Genre[] = ["identite", "histoire", "liens", "rp"];
+export const GENRES_UNIQUES: readonly Genre[] = ["identite", "histoire", "journal", "liens", "rp"];
 
 export function estUnGenre(valeur: unknown): valeur is Genre {
   return typeof valeur === "string" && (GENRES as readonly string[]).includes(valeur);
@@ -61,6 +62,7 @@ export const TITRE_PAR_DEFAUT: Readonly<Record<Genre, string>> = {
   identite: "L'identité",
   histoire: "Mon histoire",
   chronologie: "Quelques dates",
+  journal: "Mon journal",
   liens: "Mes liens",
   rp: "Mes RP",
   texte: "Un texte",
@@ -72,6 +74,7 @@ export const A_QUOI: Readonly<Record<Genre, string>> = {
   identite: "L'avatar, le nom, les traits et les champs que tu as allumés.",
   histoire: "Le texte de ton histoire.",
   chronologie: "Des dates, rangées par ordre chronologique.",
+  journal: "Des pages écrites par le personnage, la plus récente d'abord.",
   liens: "Les personnes que tu as ajoutées, avec leur image et leur crédit.",
   rp: "Tes sujets, dans les états que tu choisis de montrer.",
   texte: "Ce que tu veux, en toutes lettres.",
@@ -312,9 +315,14 @@ export const GENRES_DES_PARTIES: readonly Genre[] = [
   "identite",
   "histoire",
   "chronologie",
+  "journal",
   "liens",
   "rp",
 ];
+
+/** Les parties qui naissent éteintes : on prépare sa chronologie ou son
+ *  journal avant de les montrer. */
+export const GENRES_ETEINTS_A_LA_NAISSANCE: readonly Genre[] = ["chronologie", "journal"];
 
 export function genresManquants(blocs: readonly Bloc[]): Genre[] {
   return GENRES_DES_PARTIES.filter((g) => !blocs.some((b) => b.genre === g));

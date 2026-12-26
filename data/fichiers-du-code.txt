@@ -319,6 +319,7 @@ src/adaptateurs/navigateur/fiche-en-onglets.ts
 src/adaptateurs/navigateur/fiche-publiee.ts
 src/adaptateurs/navigateur/forme-de-la-fiche.ts
 src/adaptateurs/navigateur/histoire.ts
+src/adaptateurs/navigateur/journal.ts
 src/adaptateurs/navigateur/laissez-garde.ts
 src/adaptateurs/navigateur/laissez-utilisable.ts
 src/adaptateurs/navigateur/liens.ts
@@ -731,6 +732,8 @@ src/navigateur/pre-lien.test.ts
 src/navigateur/pre-lien.ts
 src/navigateur/preferences.test.ts
 src/navigateur/preferences.ts
+src/navigateur/presentation-vers-fiche.test.ts
+src/navigateur/presentation-vers-fiche.ts
 src/navigateur/questionnaire.test.ts
 src/navigateur/questionnaire.ts
 src/navigateur/raccourcis.test.ts
@@ -953,6 +956,7 @@ supabase/migrations/0164_le_staff_offre_et_cherche_par_le_nom.sql
 supabase/migrations/0165_le_staff_corrige_une_erreur.sql
 supabase/migrations/0166_l_usage_du_carnet.sql
 supabase/migrations/0167_la_fiche_dans_l_ordre_de_la_fiche.sql
+supabase/migrations/0168_la_fiche_se_remplit_comme_la_presentation.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

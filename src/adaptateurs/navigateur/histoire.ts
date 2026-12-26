@@ -28,6 +28,13 @@
 
 import type { ConfigSupabase } from "./registre.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
+import { lireUneFiche, ressembleAUneFiche } from "../../navigateur/fiche.ts";
+import {
+  CHAMPS_DE_LA_PRESENTATION,
+  champLong,
+  champsAEcrire,
+  repriseDeLaPresentation,
+} from "../../navigateur/presentation-vers-fiche.ts";
 
 export type Champ = {
   champ: string;
@@ -53,6 +60,11 @@ export type Moment = {
   texte: string;
   auto: boolean;
   affiche: boolean;
+  /** L'époque en mots (0168) : « on a souvent pas la date exacte ». */
+  epoque?: string;
+  image?: string;
+  /** L'ordre choisi (0168) : les flèches le règlent. */
+  ordre?: number;
 };
 
 export type Fiche = {
@@ -114,7 +126,7 @@ export async function lireLaFiche(
     demander(acces, jeton, "fiche_champ?select=*&order=ordre,champ"),
     demander(acces, jeton, "fiche_description?select=*"),
     demander(acces, jeton, "fiche_trait?select=*&order=ordre,mot"),
-    demander(acces, jeton, "fiche_moment?select=*&order=quand"),
+    demander(acces, jeton, "fiche_moment?select=*&order=ordre,quand"),
   ]);
   if (!c.ok || !d.ok || !t.ok || !m.ok) return null;
   const premiere = Array.isArray(d.corps) ? d.corps[0] : null;
@@ -222,6 +234,8 @@ export type ReglagesHistoire = {
   readonly pseudo: string;
   readonly avatar: string | null;
   readonly carte: readonly { readonly chiffre: string; readonly mot: string }[];
+  /** Pour relire sa présentation (0168). */
+  readonly forumUserId?: number;
 };
 
 const ATTENTE_MS = 2000;
@@ -300,8 +314,13 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       const etiquette = doc.createElement("span");
       etiquette.className = "wm-histoire__champ-nom";
       etiquette.textContent = c.champ;
-      const valeur = doc.createElement("input");
+      //  LES TRAITS DE CARACTÈRE S'ÉCRIVENT SUR PLUSIEURS LIGNES (0168) :
+      //  une case d'une ligne coupait une valeur de présentation.
+      const valeur = champLong(c.champ, c.valeur)
+        ? Object.assign(doc.createElement("textarea"), { rows: 3 })
+        : doc.createElement("input");
       valeur.className = "wm-histoire__champ-valeur";
+      valeur.maxLength = 1500;
       valeur.value = c.valeur;
       valeur.setAttribute("aria-label", c.champ);
       let minuteur: ReturnType<typeof setTimeout> | undefined;
@@ -332,6 +351,27 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
           );
         }),
       );
+      //  UN CHAMP SE RETIRE (0168) — « on doit pouvoir aussi en
+      //  supprimer ».
+      const oter = doc.createElement("button");
+      oter.type = "button";
+      oter.className = "wm-histoire__champ-oter";
+      oter.textContent = "Retirer";
+      oter.setAttribute("aria-label", `Retirer le champ « ${c.champ} »`);
+      oter.addEventListener("click", () => {
+        void (async () => {
+          const fait = await oterLaLigne(
+            r.acces,
+            r.jeton,
+            "fiche_champ",
+            `champ=eq.${encodeURIComponent(c.champ)}`,
+          );
+          if (!fait.ok) return;
+          fiche.champs = fiche.champs.filter((x) => x.champ !== c.champ);
+          peindreLesChamps();
+        })();
+      });
+      li.append(oter);
       champs.append(li);
     }
   };
@@ -535,17 +575,20 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
   /** Un moment écrit par le joueur : sa date, son titre et son texte
    *  s'écrivent sur place. Ceux du jeu se lisent et se masquent. */
   const momentEcrit = (m: Moment, corps: HTMLElement) => {
+    //  L'ÉPOQUE EN MOTS, PLUS DE DATE (0168) — « on a souvent pas la
+    //  date exacte donc le champ date doit partir ».
     const tete = doc.createElement("div");
     tete.className = "wm-histoire__moment-tete";
-    const quand = doc.createElement("input");
-    quand.type = "date";
-    quand.className = "wm-histoire__moment-date";
-    quand.value = m.quand;
-    quand.setAttribute("aria-label", `La date du moment « ${m.titre} »`);
-    quand.addEventListener("change", () => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(quand.value)) return;
-      m.quand = quand.value;
-      void ecrireLeMoment(m, { quand: quand.value });
+    const epoque = doc.createElement("input");
+    epoque.type = "text";
+    epoque.maxLength = 60;
+    epoque.className = "wm-histoire__moment-date";
+    epoque.value = m.epoque ?? "";
+    epoque.placeholder = "Quand, en mots";
+    epoque.setAttribute("aria-label", `L'époque du moment « ${m.titre} »`);
+    epoque.addEventListener("change", () => {
+      m.epoque = epoque.value.trim().slice(0, 60);
+      void ecrireLeMoment(m, { epoque: m.epoque });
     });
     const titre = doc.createElement("input");
     titre.type = "text";
@@ -563,7 +606,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       m.titre = propre;
       void ecrireLeMoment(m, { titre: propre });
     });
-    tete.append(quand, titre);
+    tete.append(epoque, titre);
 
     const zone = doc.createElement("textarea");
     zone.className = "wm-histoire__moment-zone";
@@ -605,15 +648,73 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
         peindreLesMoments();
       })();
     });
+    //  UNE IMAGE PAR MOMENT (0168), comme dans la présentation.
+    const image = doc.createElement("input");
+    image.type = "url";
+    image.inputMode = "url";
+    image.className = "wm-histoire__moment-image";
+    image.value = m.image ?? "";
+    image.placeholder = "Une image, facultative : https://…";
+    image.setAttribute("aria-label", `L'image du moment « ${m.titre} »`);
+    image.addEventListener("change", () => {
+      const v = image.value.trim();
+      if (v !== "" && !/^https:\/\//.test(v)) {
+        image.setCustomValidity("Une adresse d'image commence par https://");
+        image.reportValidity();
+        return;
+      }
+      image.setCustomValidity("");
+      m.image = v.slice(0, 400);
+      void ecrireLeMoment(m, { image: m.image });
+    });
     const pied = doc.createElement("div");
     pied.className = "wm-histoire__moment-pied";
     pied.append(compte, oter);
-    corps.append(tete, zone, pied);
+    corps.append(tete, zone, image, pied);
+  };
+
+  /** LES FLÈCHES RANGENT (0168) : sans date, c'est l'ordre choisi qui
+   *  fait la chronologie. Un échange de rang avec le voisin, écrit des
+   *  deux côtés. */
+  const rangDe = (m: Moment, i: number) => m.ordre ?? i;
+  const fleches = (m: Moment) => {
+    const boite = doc.createElement("span");
+    boite.className = "wm-histoire__moment-fleches";
+    const i = fiche.moments.indexOf(m);
+    const bouger = (sens: -1 | 1) => {
+      const j = i + sens;
+      const voisin = fiche.moments[j];
+      if (voisin === undefined) return;
+      const a = rangDe(m, i);
+      const b = rangDe(voisin, j);
+      //  DEUX RANGS ÉGAUX ne s'échangent pas : on les écarte d'abord.
+      const [ra, rb] = a === b ? [b + sens * 0.5, a] : [b, a];
+      m.ordre = ra;
+      voisin.ordre = rb;
+      fiche.moments[i] = voisin;
+      fiche.moments[j] = m;
+      peindreLesMoments();
+      void ecrireLeMoment(m, { ordre: ra });
+      void ecrireLeMoment(voisin, { ordre: rb });
+    };
+    for (const [mot, sens, nom] of [["↑", -1, "Monter"], ["↓", 1, "Descendre"]] as const) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "wm-histoire__moment-fleche";
+      b.textContent = mot;
+      b.setAttribute("aria-label", `${nom} le moment « ${m.titre} »`);
+      b.disabled = fiche.moments[i + sens] === undefined;
+      b.addEventListener("click", () => bouger(sens));
+      boite.append(b);
+    }
+    return boite;
   };
 
   const peindreLesMoments = () => {
     moments.textContent = "";
-    depuis.textContent = depuisQuand(fiche.moments);
+    //  PLUS DE « DEPUIS LE … » (0168) : la chronologie raconte aussi ce
+    //  qui s'est passé avant l'arrivée.
+    depuis.textContent = "La chronologie";
     for (const m of fiche.moments) {
       const li = doc.createElement("li");
       li.className = "wm-histoire__moment" + (m.auto ? "" : " wm-histoire__moment--mien");
@@ -625,8 +726,10 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       corps.className = "wm-histoire__moment-corps";
       const quand = doc.createElement("p");
       quand.className = "wm-histoire__moment-quand";
-      quand.textContent = m.auto ? direLaDate(m.quand) + " · vient du jeu" : "écrit par toi";
-      corps.append(quand);
+      if (m.auto) {
+        quand.textContent = direLaDate(m.quand) + " · vient du jeu";
+        corps.append(quand);
+      }
       if (m.auto) {
         const titre = doc.createElement("p");
         titre.className = "wm-histoire__moment-titre";
@@ -644,6 +747,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
           m.affiche = v;
           void ecrireLeMoment(m, { affiche: v });
         }),
+        fleches(m),
       );
       li.append(point, corps);
       moments.append(li);
@@ -659,10 +763,14 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       //  `auto` RESTE FAUX, et la base le refuserait autrement : la
       //  politique d'insertion exige `not auto` (0033). On ne s'écrit
       //  pas un moment du jeu.
+      //  LE MOMENT NEUF VA À LA FIN, là où est le bouton (0168) : « pour
+      //  ajouter un nouveau moment, il faut souvent remonter ».
+      const dernier = fiche.moments.reduce((n, m, i) => Math.max(n, rangDe(m, i)), 0);
       const fait = await poserLaLigne(r.acces, r.jeton, "fiche_moment", {
         joueur_id: r.joueurId,
         quand: new Date().toISOString().slice(0, 10),
         titre: "Nouveau moment",
+        ordre: dernier + 1,
       });
       if (!fait.ok) return;
       const relu = await lireLaFiche(r.acces, r.jeton);
@@ -767,6 +875,145 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     }
   };
 
+  // ── la présentation (0168) ───────────────────────────────────────
+  //
+  //  « dans identité, où sont les champs de la présentation ? » Une
+  //  fiche sans aucun champ reçoit ceux de la présentation, masqués et
+  //  vides ; « Reprendre ma présentation » les remplit depuis le sujet.
+
+  const poserLesChampsDeLaPresentation = async () => {
+    const lignes = CHAMPS_DE_LA_PRESENTATION.map((c, i) => ({
+      joueur_id: r.joueurId,
+      champ: c.nom,
+      ordre: i,
+      affiche: false,
+    }));
+    const fait = await demander(r.acces, r.jeton, "fiche_champ", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+      body: JSON.stringify(lignes),
+    });
+    if (!fait.ok) return;
+    fiche.champs = lignes.map((l) => ({ champ: l.champ, valeur: "", affiche: false, ordre: l.ordre }));
+  };
+
+  const direLaReprise = (mot: string) => {
+    const e = q("[data-wm-presentation-dit]");
+    if (e !== null) e.textContent = mot;
+  };
+
+  const reprendre = async () => {
+    direLaReprise("Je relis ta présentation…");
+    const p = await demander(r.acces, r.jeton, "rpc/ma_presentation", {
+      method: "POST",
+      body: JSON.stringify({ p: { forumUserId: r.forumUserId } }),
+    });
+    const sujet = (p.corps as { sujet_id?: unknown } | null)?.sujet_id;
+    if (!p.ok || typeof sujet !== "number") {
+      direLaReprise(
+        "Je ne trouve pas ta présentation. La relève la retient quand elle est postée dans les présentations ; réessaie un peu plus tard.",
+      );
+      return;
+    }
+    let html = "";
+    try {
+      const page = await fetch(`/t${sujet}-`, { credentials: "same-origin" });
+      html = page.ok ? await page.text() : "";
+    } catch {
+      html = "";
+    }
+    if (!ressembleAUneFiche(html)) {
+      direLaReprise("Ta présentation ne s'est pas laissée lire. Ouvre-la pour vérifier qu'elle s'affiche.");
+      return;
+    }
+    const reprise = repriseDeLaPresentation(lireUneFiche(html));
+    let fait = 0;
+
+    //  LES CHAMPS : ceux qui manquent s'ajoutent, les vides se
+    //  remplissent, les autres ne bougent pas.
+    const plan = champsAEcrire(fiche.champs, reprise.champs);
+    if (plan.nouveaux.length > 0) {
+      const base = fiche.champs.length;
+      const ok = await demander(r.acces, r.jeton, "fiche_champ", {
+        method: "POST",
+        headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify(plan.nouveaux.map((c, i) => ({
+          joueur_id: r.joueurId,
+          champ: c.champ,
+          valeur: c.valeur,
+          affiche: c.affiche,
+          ordre: base + i,
+        }))),
+      });
+      if (ok.ok) fait += plan.nouveaux.filter((c) => c.valeur !== "").length;
+    }
+    for (const c of plan.remplis) {
+      const ok = await ecrireLaLigne(
+        r.acces,
+        r.jeton,
+        "fiche_champ",
+        `champ=eq.${encodeURIComponent(c.champ)}`,
+        { valeur: c.valeur, affiche: true },
+      );
+      if (ok.ok) fait++;
+    }
+
+    //  LES TRIGGER WARNINGS ET LE FACECLAIM, s'ils sont vides.
+    const forme = await demander(r.acces, r.jeton, "fiche_forme?select=tw,faceclaim");
+    const actuelle = (Array.isArray(forme.corps) ? forme.corps[0] : null) as
+      | { tw?: string; faceclaim?: string }
+      | null;
+    const aPoser: Record<string, string> = {};
+    if ((actuelle?.tw ?? "") === "" && reprise.tw !== "") aPoser.tw = reprise.tw;
+    if ((actuelle?.faceclaim ?? "") === "" && reprise.faceclaim !== "") {
+      aPoser.faceclaim = reprise.faceclaim;
+    }
+    if (Object.keys(aPoser).length > 0) {
+      const ok = await poserLaLigne(r.acces, r.jeton, "fiche_forme", {
+        joueur_id: r.joueurId,
+        ...aPoser,
+      });
+      if (ok.ok) fait += Object.keys(aPoser).length;
+    }
+
+    //  L'HISTOIRE : son texte si la fiche n'en a pas, ses moments si le
+    //  joueur n'en a écrit aucun.
+    if ((fiche.description?.texte ?? "").trim() === "" && reprise.texte !== "") {
+      await ecrireLaDescription({ texte: reprise.texte });
+      fait++;
+    }
+    if (reprise.moments.length > 0 && !fiche.moments.some((m) => !m.auto)) {
+      const dernier = fiche.moments.reduce((n, m, i) => Math.max(n, rangDe(m, i)), 0);
+      const ok = await demander(r.acces, r.jeton, "fiche_moment", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(reprise.moments.map((m, i) => ({
+          joueur_id: r.joueurId,
+          quand: new Date().toISOString().slice(0, 10),
+          titre: m.titre,
+          epoque: m.epoque,
+          texte: m.texte,
+          image: m.image,
+          ordre: dernier + 1 + i,
+        }))),
+      });
+      if (ok.ok) fait += reprise.moments.length;
+    }
+
+    const relu = await lireLaFiche(r.acces, r.jeton);
+    if (relu !== null) fiche = relu;
+    peindreLeReste();
+    peindreLesChamps();
+    peindreLesMoments();
+    doc.dispatchEvent(new CustomEvent("wm:forme-relire"));
+    direLaReprise(
+      fait === 0
+        ? "Rien à reprendre : tout ce que ta présentation remplit l'est déjà ici."
+        : `C'est repris : ${fait} élément${fait > 1 ? "s" : ""} rempli${fait > 1 ? "s" : ""}. Vérifie ce qui est affiché.`,
+    );
+  };
+  q("[data-wm-presentation-reprendre]")?.addEventListener("click", () => void reprendre());
+
   // ── et on charge, à la première ouverture de l'onglet ────────────
 
   let charge = false;
@@ -776,6 +1023,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     void (async () => {
       const [lu] = await Promise.all([lireLaFiche(r.acces, r.jeton), chargerLesLies()]);
       if (lu !== null) fiche = lu;
+      if (lu !== null && fiche.champs.length === 0) await poserLesChampsDeLaPresentation();
       peindreLeReste();
       peindreLImage();
       peindreLesChamps();

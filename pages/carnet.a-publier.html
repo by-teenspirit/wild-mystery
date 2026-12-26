@@ -1042,255 +1042,314 @@
             </div>
 
             <div class="wm-atelier">
-              <div class="wm-atelier__blocs" data-wm-forme>
+       <div class="wm-atelier__blocs" data-wm-forme>
 
-            <div class="wm-carnet__bloc wm-partie wm-partie--mise">
-              <span class="wm-forme__mot">Mise en page</span>
-              <span class="wm-forme__segs">
-              <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="identite-onglets" aria-pressed="false">L'identité, puis 2 onglets</button>
-              <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="onglets" aria-pressed="false">3 onglets</button>
-              <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="suite" aria-pressed="false">Sans onglet</button>
-              </span>
-              <span class="wm-partie__rangee" data-wm-forme-rangee-onglet>
-                <span class="wm-forme__mot">Ouvert à l'arrivée</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="identite" aria-pressed="false">Identité</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="liens" aria-pressed="false">Liens</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="rp" aria-pressed="false">RP</button>
-                </span>
-              </span>
-            </div>
+      <div class="wm-carnet__bloc wm-partie wm-partie--mise">
+       <span class="wm-forme__mot">Mise en page</span>
+       <span class="wm-forme__segs">
+       <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="identite-onglets" aria-pressed="false">L'identité, puis 2 onglets</button>
+       <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="onglets" aria-pressed="false">3 onglets</button>
+       <button type="button" class="wm-forme__seg" data-wm-forme-choix="mise_en_page" data-wm-forme-valeur="suite" aria-pressed="false">Sans onglet</button>
+       </span>
+       <span class="wm-partie__rangee" data-wm-forme-rangee-onglet>
+        <span class="wm-forme__mot">Ouvert à l'arrivée</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="identite" aria-pressed="false">Identité</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="liens" aria-pressed="false">Liens</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="onglet" data-wm-forme-valeur="rp" aria-pressed="false">RP</button>
+        </span>
+       </span>
+      </div>
 
-            <section class="wm-carnet__bloc wm-partie" data-wm-partie="haut" aria-labelledby="wm-partie-haut">
-              <div class="wm-partie__tete">
-                <span class="wm-partie__num" aria-hidden="true">1</span>
-                <h2 class="wm-carnet__bloc-titre" id="wm-partie-haut">En haut de la fiche</h2>
-              </div>
-              <p class="wm-carnet__bloc-dit">Le nom et la citation. Le reste du bandeau, c'est l'image.</p>
-              <div class="wm-partie__deux">
-                <div class="wm-partie__case">
-                  <span class="wm-partie__etiquette">Nom</span>
-                  <p class="wm-partie__nom" data-wm-histoire-nom></p>
-                  <p class="wm-histoire__aide">Ton pseudo sur le forum : c'est le staff qui le change.</p>
-                </div>
-                <div class="wm-partie__case">
-                  <span class="wm-partie__etiquette-rangee">
-                    <label class="wm-partie__etiquette" for="wm-forme-citation">Citation</label>
-                    <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="citation_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher la citation</span></button>
-                  </span>
-                  <input id="wm-forme-citation" class="wm-partie__champ" type="text" maxlength="200" placeholder="Le lac rend toujours ce qu'on lui confie." data-wm-forme-champ="citation">
-                </div>
-              </div>
-              <div class="wm-forme__vignettes" role="group" aria-label="Le bandeau">
-                <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="avatar" aria-pressed="false">
-                  <span class="wm-forme__dessin wm-forme__dessin--avatar" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="wm-forme__vignette-mot">Avatar</span>
-                </button>
-                <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="gifs" aria-pressed="false">
-                  <span class="wm-forme__dessin wm-forme__dessin--gifs" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="wm-forme__vignette-mot">Deux gifs</span>
-                </button>
-                <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="gif" aria-pressed="false">
-                  <span class="wm-forme__dessin wm-forme__dessin--gif" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="wm-forme__vignette-mot">Un gif</span>
-                </button>
-                <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="icone" aria-pressed="false">
-                  <span class="wm-forme__dessin wm-forme__dessin--icone" aria-hidden="true"><i></i><i></i><i></i></span>
-                  <span class="wm-forme__vignette-mot">Icône</span>
-                </button>
-              </div>
-              <div class="wm-forme__rangee" data-wm-forme-rangee-avatar>
-                <span class="wm-forme__mot">Avatar</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-avatar="mien" aria-pressed="false">Le mien</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-avatar="autre" aria-pressed="false">Un autre</button>
-                </span>
-              </div>
-              <label class="wm-forme__champ" data-wm-forme-zone-champ="portrait" hidden>
-                <span class="wm-forme__mot">L'autre avatar <span class="wm-forme__dit">200×320 conseillé</span></span>
-                <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="portrait">
-              </label>
-              <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_un" hidden>
-                <span class="wm-forme__mot"><span data-wm-forme-nom-gif-un>Premier gif</span> <span class="wm-forme__dit">200×100 conseillé</span></span>
-                <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_un">
-              </label>
-              <div class="wm-forme__rangee" data-wm-forme-rangee-cote hidden>
-                <span class="wm-forme__mot">Côté du gif</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="gif_cote" data-wm-forme-valeur="gauche" aria-pressed="false">À gauche</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="gif_cote" data-wm-forme-valeur="droite" aria-pressed="false">À droite</button>
-                </span>
-              </div>
-              <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_deux" hidden>
-                <span class="wm-forme__mot">Second gif</span>
-                <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_deux">
-              </label>
-              <label class="wm-forme__champ" data-wm-forme-zone-champ="icone" hidden>
-                <span class="wm-forme__mot">Icône <span class="wm-forme__dit">100×100, affichée en rond · vide, c'est ton avatar</span></span>
-                <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="icone">
-              </label>
-              <div class="wm-forme__rangee">
-                <span class="wm-forme__mot">Fond</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-fond3="floue" aria-pressed="false">Image floue</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-fond3="nette" aria-pressed="false">Image nette</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-fond3="teinte" aria-pressed="false">Teinte unie</button>
-                </span>
-              </div>
-              <label class="wm-forme__champ" data-wm-forme-si-image>
-                <span class="wm-forme__mot">Image de fond <span class="wm-forme__dit">facultative : sans elle, c'est l'image du bandeau</span></span>
-                <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="fond_image">
-              </label>
-              <div class="wm-forme__rangee">
-                <span class="wm-forme__mot">Teinte</span>
-                <span class="wm-forme__teintes">
-                <button type="button" class="wm-forme__teinte wm-forme__teinte--lac" data-wm-forme-choix="teinte" data-wm-forme-valeur="lac" aria-pressed="false"><span class="wm-forme__teinte-mot">lac</span></button>
-                <button type="button" class="wm-forme__teinte wm-forme__teinte--brique" data-wm-forme-choix="teinte" data-wm-forme-valeur="brique" aria-pressed="false"><span class="wm-forme__teinte-mot">brique</span></button>
-                <button type="button" class="wm-forme__teinte wm-forme__teinte--mousse" data-wm-forme-choix="teinte" data-wm-forme-valeur="mousse" aria-pressed="false"><span class="wm-forme__teinte-mot">mousse</span></button>
-                <button type="button" class="wm-forme__teinte wm-forme__teinte--ecorce" data-wm-forme-choix="teinte" data-wm-forme-valeur="ecorce" aria-pressed="false"><span class="wm-forme__teinte-mot">écorce</span></button>
-                <button type="button" class="wm-forme__teinte wm-forme__teinte--braise" data-wm-forme-choix="teinte" data-wm-forme-valeur="braise" aria-pressed="false"><span class="wm-forme__teinte-mot">braise</span></button>
-                <button type="button" class="wm-forme__teinte wm-forme__teinte--nuit" data-wm-forme-choix="teinte" data-wm-forme-valeur="nuit" aria-pressed="false"><span class="wm-forme__teinte-mot">nuit</span></button>
-                </span>
-              </div>
-            </section>
+      <section class="wm-carnet__bloc wm-partie" data-wm-partie="haut" aria-labelledby="wm-partie-haut">
+       <div class="wm-partie__tete">
+        <span class="wm-partie__num" aria-hidden="true">1</span>
+        <h2 class="wm-carnet__bloc-titre" id="wm-partie-haut">En haut de la fiche</h2>
+       </div>
+       <p class="wm-carnet__bloc-dit">Le nom et la citation. Le reste du bandeau, c'est l'image.</p>
+       <div class="wm-partie__deux">
+        <div class="wm-partie__case">
+         <label class="wm-partie__etiquette" for="wm-forme-titre">Titre</label>
+         <input id="wm-forme-titre" class="wm-partie__champ wm-partie__champ--titre" type="text" maxlength="80" data-wm-forme-champ="titre">
+         <p class="wm-histoire__aide">Vide, c'est ton pseudo : <span data-wm-histoire-nom></span>.</p>
+        </div>
+        <div class="wm-partie__case">
+         <span class="wm-partie__etiquette-rangee">
+          <label class="wm-partie__etiquette" for="wm-forme-citation">Citation</label>
+          <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="citation_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher la citation</span></button>
+         </span>
+         <input id="wm-forme-citation" class="wm-partie__champ" type="text" maxlength="200" placeholder="Le lac rend toujours ce qu'on lui confie." data-wm-forme-champ="citation">
+        </div>
+       </div>
+       <div class="wm-forme__vignettes" role="group" aria-label="Le bandeau">
+        <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="avatar" aria-pressed="false">
+         <span class="wm-forme__dessin wm-forme__dessin--avatar" aria-hidden="true"><i></i><i></i><i></i></span>
+         <span class="wm-forme__vignette-mot">Avatar</span>
+        </button>
+        <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="gifs" aria-pressed="false">
+         <span class="wm-forme__dessin wm-forme__dessin--gifs" aria-hidden="true"><i></i><i></i><i></i></span>
+         <span class="wm-forme__vignette-mot">Deux gifs</span>
+        </button>
+        <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="gif" aria-pressed="false">
+         <span class="wm-forme__dessin wm-forme__dessin--gif" aria-hidden="true"><i></i><i></i><i></i></span>
+         <span class="wm-forme__vignette-mot">Un gif</span>
+        </button>
+        <button type="button" class="wm-forme__vignette" data-wm-forme-choix="bandeau" data-wm-forme-valeur="icone" aria-pressed="false">
+         <span class="wm-forme__dessin wm-forme__dessin--icone" aria-hidden="true"><i></i><i></i><i></i></span>
+         <span class="wm-forme__vignette-mot">Icône</span>
+        </button>
+       </div>
+       <div class="wm-forme__rangee" data-wm-forme-rangee-avatar>
+        <span class="wm-forme__mot">Avatar</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-avatar="mien" aria-pressed="false">Le mien</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-avatar="autre" aria-pressed="false">Un autre</button>
+        </span>
+       </div>
+       <label class="wm-forme__champ" data-wm-forme-zone-champ="portrait" hidden>
+        <span class="wm-forme__mot">L'autre avatar <span class="wm-forme__dit">200×320 conseillé</span></span>
+        <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="portrait">
+       </label>
+       <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_un" hidden>
+        <span class="wm-forme__mot"><span data-wm-forme-nom-gif-un>Premier gif</span> <span class="wm-forme__dit">200×100 conseillé</span></span>
+        <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_un">
+       </label>
+       <div class="wm-forme__rangee" data-wm-forme-rangee-cote hidden>
+        <span class="wm-forme__mot">Côté du gif</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="gif_cote" data-wm-forme-valeur="gauche" aria-pressed="false">À gauche</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="gif_cote" data-wm-forme-valeur="droite" aria-pressed="false">À droite</button>
+        </span>
+       </div>
+       <label class="wm-forme__champ" data-wm-forme-zone-champ="gif_deux" hidden>
+        <span class="wm-forme__mot">Second gif</span>
+        <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="gif_deux">
+       </label>
+       <label class="wm-forme__champ" data-wm-forme-zone-champ="icone" hidden>
+        <span class="wm-forme__mot">Icône <span class="wm-forme__dit">100×100, affichée en rond · vide, c'est ton avatar</span></span>
+        <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="icone">
+       </label>
+       <div class="wm-forme__rangee">
+        <span class="wm-forme__mot">Fond</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-fond3="floue" aria-pressed="false">Image floue</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-fond3="nette" aria-pressed="false">Image nette</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-fond3="teinte" aria-pressed="false">Teinte unie</button>
+        </span>
+       </div>
+       <label class="wm-forme__champ" data-wm-forme-si-image>
+        <span class="wm-forme__mot">Image de fond <span class="wm-forme__dit">facultative : sans elle, c'est l'image du bandeau</span></span>
+        <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="fond_image">
+       </label>
+       <div class="wm-forme__rangee">
+        <span class="wm-forme__mot">Teinte</span>
+        <span class="wm-forme__teintes">
+        <button type="button" class="wm-forme__teinte wm-forme__teinte--lac" data-wm-forme-choix="teinte" data-wm-forme-valeur="lac" aria-pressed="false"><span class="wm-forme__teinte-mot">lac</span></button>
+        <button type="button" class="wm-forme__teinte wm-forme__teinte--brique" data-wm-forme-choix="teinte" data-wm-forme-valeur="brique" aria-pressed="false"><span class="wm-forme__teinte-mot">brique</span></button>
+        <button type="button" class="wm-forme__teinte wm-forme__teinte--mousse" data-wm-forme-choix="teinte" data-wm-forme-valeur="mousse" aria-pressed="false"><span class="wm-forme__teinte-mot">mousse</span></button>
+        <button type="button" class="wm-forme__teinte wm-forme__teinte--ecorce" data-wm-forme-choix="teinte" data-wm-forme-valeur="ecorce" aria-pressed="false"><span class="wm-forme__teinte-mot">écorce</span></button>
+        <button type="button" class="wm-forme__teinte wm-forme__teinte--braise" data-wm-forme-choix="teinte" data-wm-forme-valeur="braise" aria-pressed="false"><span class="wm-forme__teinte-mot">braise</span></button>
+        <button type="button" class="wm-forme__teinte wm-forme__teinte--nuit" data-wm-forme-choix="teinte" data-wm-forme-valeur="nuit" aria-pressed="false"><span class="wm-forme__teinte-mot">nuit</span></button>
+        </span>
+       </div>
+      </section>
 
-            <section class="wm-carnet__bloc wm-partie" data-wm-partie="identite" aria-labelledby="wm-partie-identite">
-              <div class="wm-partie__tete">
-                <span class="wm-partie__num" aria-hidden="true">2</span>
-                <h2 class="wm-carnet__bloc-titre" id="wm-partie-identite">Identité</h2>
-                <span class="wm-partie__afficher">
-                  <span class="wm-forme__mot">Afficher le bloc</span>
-                  <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="identite" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher l'identité</span></button>
-                </span>
-              </div>
-              <p class="wm-carnet__bloc-dit">Les mêmes champs que dans ta présentation. Remplis ceux que tu veux, affiche ceux que tu veux, ajoutes-en.</p>
-              <ul class="wm-histoire__champs" data-wm-histoire-champs></ul>
-              <div class="wm-partie__neuf">
-                <label class="wm-ecrire__invisible" for="wm-champ-neuf-nom">Nom du champ</label>
-                <input id="wm-champ-neuf-nom" class="wm-partie__champ" type="text" maxlength="40" placeholder="Nom du champ" data-wm-histoire-champ-neuf-nom>
-                <label class="wm-ecrire__invisible" for="wm-champ-neuf-valeur">Ce qu'on y lit</label>
-                <input id="wm-champ-neuf-valeur" class="wm-partie__champ" type="text" maxlength="200" placeholder="Ce qu'on y lit" data-wm-histoire-champ-neuf-valeur>
-                <button type="button" class="wm-carnet__bouton" data-wm-histoire-ajouter-champ>Ajouter le champ</button>
-              </div>
-              <div class="wm-partie__bascules">
-                <span class="wm-partie__bascule"><button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="stats_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Chiffres du dresseur</span></button>Chiffres du dresseur</span>
-                <span class="wm-partie__bascule"><button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="porte_carte" aria-checked="false"><span class="wm-forme__bascule-mot">Carte dresseur</span></button>Carte dresseur</span>
-                <span class="wm-partie__bascule"><button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="porte_presentation" aria-checked="false"><span class="wm-forme__bascule-mot">Présentation</span></button>Présentation</span>
-              </div>
-            </section>
+      <section class="wm-carnet__bloc wm-partie" data-wm-partie="identite" aria-labelledby="wm-partie-identite">
+       <div class="wm-partie__tete">
+        <span class="wm-partie__num" aria-hidden="true">2</span>
+        <h2 class="wm-carnet__bloc-titre" id="wm-partie-identite">Identité</h2>
+        <span class="wm-partie__afficher">
+         <span class="wm-forme__mot">Afficher le bloc</span>
+         <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="identite" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher l'identité</span></button>
+        </span>
+       </div>
+       <p class="wm-carnet__bloc-dit">Les mêmes champs que dans ta présentation. Remplis ceux que tu veux, affiche ceux que tu veux, ajoutes-en, retire ceux qui ne te servent pas.</p>
+       <div class="wm-partie__reprendre">
+        <button type="button" class="wm-carnet__bouton" data-wm-presentation-reprendre>Reprendre ma présentation</button>
+        <p class="wm-histoire__aide" data-wm-presentation-dit aria-live="polite">Remplit ce qui est vide avec ta présentation : les champs, les trigger warnings, le faceclaim, ton histoire. Rien de ce que tu as déjà écrit ne change.</p>
+       </div>
+       <div class="wm-partie__case">
+        <span class="wm-partie__etiquette-rangee">
+         <label class="wm-partie__etiquette" for="wm-forme-tw">Trigger warnings</label>
+         <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="tw_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher les trigger warnings</span></button>
+        </span>
+        <textarea id="wm-forme-tw" class="wm-partie__champ" rows="2" maxlength="600" placeholder="deuil, noyade, violence…" data-wm-forme-champ="tw"></textarea>
+       </div>
+       <div class="wm-partie__case">
+        <span class="wm-partie__etiquette-rangee">
+         <label class="wm-partie__etiquette" for="wm-forme-faceclaim">Faceclaim</label>
+         <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="faceclaim_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher le faceclaim</span></button>
+        </span>
+        <input id="wm-forme-faceclaim" class="wm-partie__champ" type="text" maxlength="120" placeholder="Le nom de la personne qui prête son visage" data-wm-forme-champ="faceclaim">
+       </div>
+       <ul class="wm-histoire__champs" data-wm-histoire-champs></ul>
+       <div class="wm-partie__neuf">
+        <label class="wm-ecrire__invisible" for="wm-champ-neuf-nom">Nom du champ</label>
+        <input id="wm-champ-neuf-nom" class="wm-partie__champ" type="text" maxlength="40" placeholder="Nom du champ" data-wm-histoire-champ-neuf-nom>
+        <label class="wm-ecrire__invisible" for="wm-champ-neuf-valeur">Ce qu'on y lit</label>
+        <input id="wm-champ-neuf-valeur" class="wm-partie__champ" type="text" maxlength="200" placeholder="Ce qu'on y lit" data-wm-histoire-champ-neuf-valeur>
+        <button type="button" class="wm-carnet__bouton" data-wm-histoire-ajouter-champ>Ajouter le champ</button>
+       </div>
+       <div class="wm-partie__bascules">
+        <span class="wm-partie__bascule"><button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="stats_affiche" aria-checked="false"><span class="wm-forme__bascule-mot">Chiffres du dresseur</span></button>Chiffres du dresseur</span>
+        <span class="wm-partie__bascule"><button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="porte_carte" aria-checked="false"><span class="wm-forme__bascule-mot">Carte dresseur</span></button>Carte dresseur</span>
+        <span class="wm-partie__bascule"><button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="porte_presentation" aria-checked="false"><span class="wm-forme__bascule-mot">Présentation</span></button>Présentation</span>
+       </div>
+      </section>
 
-            <section class="wm-carnet__bloc wm-partie" data-wm-partie="histoire" aria-labelledby="wm-partie-histoire">
-              <div class="wm-partie__tete">
-                <span class="wm-partie__num" aria-hidden="true">3</span>
-                <h2 class="wm-carnet__bloc-titre" id="wm-partie-histoire">Histoire</h2>
-                <span class="wm-forme__segs wm-partie__afficher" role="group" aria-label="Ce que l'histoire montre">
-                <button type="button" class="wm-forme__seg" data-wm-histoire-montre="texte" aria-pressed="false">Le texte</button>
-                <button type="button" class="wm-forme__seg" data-wm-histoire-montre="chronologie" aria-pressed="false">La chronologie</button>
-                <button type="button" class="wm-forme__seg" data-wm-histoire-montre="deux" aria-pressed="false">Les deux</button>
-                </span>
-              </div>
-              <div class="wm-partie__morceau" data-wm-histoire-morceau="texte">
-                <label class="wm-partie__etiquette" for="wm-histoire-texte">Le texte</label>
-                <textarea class="wm-histoire__texte" id="wm-histoire-texte"
-                  data-wm-histoire-texte rows="8" maxlength="6000"
-                  placeholder="Qui est-il, en quelques lignes. Personne ne le lira en entier : commence par le meilleur."></textarea>
-              </div>
-              <div class="wm-partie__morceau" data-wm-histoire-morceau="chronologie">
-                <div class="wm-partie__etiquette-rangee">
-                  <span class="wm-partie__etiquette" data-wm-histoire-depuis>La chronologie</span>
-                  <button type="button" class="wm-carnet__bouton" data-wm-histoire-ajouter-moment>+ un moment</button>
-                </div>
-                <p class="wm-histoire__aide">Chaque moment a son texte, aussi long que tu veux. Les moments à point plein viennent du jeu : tu peux les masquer, pas les réécrire.</p>
-                <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
-              </div>
-              <div class="wm-partie__morceau" data-wm-blocs-textes-zone hidden>
-                <span class="wm-partie__etiquette">Tes autres textes</span>
-                <p class="wm-histoire__aide">Des blocs écrits avant le 25 décembre. Ils paraissent après l'histoire.</p>
-                <ul class="wm-partie__textes" data-wm-blocs-textes></ul>
-              </div>
-            </section>
+      <section class="wm-carnet__bloc wm-partie" data-wm-partie="histoire" aria-labelledby="wm-partie-histoire">
+       <div class="wm-partie__tete">
+        <span class="wm-partie__num" aria-hidden="true">3</span>
+        <h2 class="wm-carnet__bloc-titre" id="wm-partie-histoire">Histoire</h2>
+        <span class="wm-forme__segs wm-partie__afficher" role="group" aria-label="Ce que l'histoire montre">
+        <button type="button" class="wm-forme__seg" data-wm-histoire-montre="texte" aria-pressed="false">Le texte</button>
+        <button type="button" class="wm-forme__seg" data-wm-histoire-montre="chronologie" aria-pressed="false">La chronologie</button>
+        <button type="button" class="wm-forme__seg" data-wm-histoire-montre="deux" aria-pressed="false">Les deux</button>
+        </span>
+       </div>
+       <div class="wm-partie__morceau" data-wm-histoire-morceau="texte">
+        <label class="wm-partie__etiquette" for="wm-histoire-texte">Le texte</label>
+        <textarea class="wm-histoire__texte" id="wm-histoire-texte"
+         data-wm-histoire-texte rows="8" maxlength="6000"
+         placeholder="Qui est-il, en quelques lignes. Personne ne le lira en entier : commence par le meilleur."></textarea>
+        <label class="wm-forme__champ">
+         <span class="wm-forme__mot">Une image <span class="wm-forme__dit">facultative, au-dessus du texte</span></span>
+         <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="histoire_image">
+        </label>
+       </div>
+       <div class="wm-partie__morceau" data-wm-histoire-morceau="chronologie">
+        <span class="wm-partie__etiquette" data-wm-histoire-depuis>La chronologie</span>
+        <p class="wm-histoire__aide">Chaque moment a son texte, aussi long que tu veux, une époque en mots si tu veux (« l'été de ses seize ans »), une image. Range-les avec les flèches. Les moments à point plein viennent du jeu : tu peux les masquer et les ranger, pas les réécrire.</p>
+        <label class="wm-forme__champ">
+         <span class="wm-forme__mot">Une image <span class="wm-forme__dit">facultative, au-dessus de la chronologie</span></span>
+         <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="chronologie_image">
+        </label>
+        <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
+        <button type="button" class="wm-carnet__bouton wm-partie__ajout-bas" data-wm-histoire-ajouter-moment>+ un moment</button>
+       </div>
 
-            <section class="wm-carnet__bloc wm-partie" data-wm-partie="liens" aria-labelledby="wm-partie-liens">
-              <div class="wm-partie__tete">
-                <span class="wm-partie__num" aria-hidden="true">4</span>
-                <h2 class="wm-carnet__bloc-titre" id="wm-partie-liens">Liens</h2>
-                <span class="wm-liens__compte" data-wm-liens-compte></span>
-                <span class="wm-partie__afficher">
-                  <span class="wm-forme__mot">Afficher le bloc</span>
-                  <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="liens" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher les liens</span></button>
-                </span>
-              </div>
-              <div class="wm-partie__reglages">
-                <span class="wm-partie__rangee"><span class="wm-forme__mot">Affichage</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="liste" aria-pressed="false">Liste</button>
-                </span></span>
-                <span class="wm-partie__rangee"><span class="wm-forme__mot">Rangement</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="categorie" aria-pressed="false">Par catégorie</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="bloc" aria-pressed="false">Sans catégorie</button>
-                </span></span>
-                <span class="wm-partie__rangee"><span class="wm-forme__mot">Par ligne</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="1" aria-pressed="false">1</button>
-                <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="2" aria-pressed="false">2</button>
-                <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="3" aria-pressed="false">3</button>
-                </span></span>
-                <span class="wm-partie__rangee" data-wm-forme-rangee-ronde><span class="wm-forme__mot">Petite image ronde</span>
-                <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="liens_ronde" aria-checked="false"><span class="wm-forme__bascule-mot">Petite image ronde</span></button></span>
-              </div>
-              <details class="wm-liens__ajout-tiroir" data-wm-liens-tiroir>
-                <summary class="wm-liens__ajout-tete">+ Ajouter un lien <span class="wm-histoire__aide">son pseudo et son numéro de membre</span></summary>
-                <div class="wm-liens__ajout">
-                  <label class="wm-liens__champ">
-                    <span>La personne</span>
-                    <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
-                  </label>
-                  <label class="wm-liens__champ">
-                    <span>Son numéro de membre</span>
-                    <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
-                  </label>
-                  <label class="wm-liens__champ">
-                    <span>En quelques mots</span>
-                    <input type="text" data-wm-liens-neuf-court placeholder="sœur adoptive, tendu">
-                  </label>
-                  <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                    data-wm-liens-ajouter>Ajouter le lien</button>
-                </div>
-                <p class="wm-histoire__aide">Le numéro de membre est celui de son profil : il tient le lien même si la personne change de pseudo. Le reste s'écrit ensuite, sur sa ligne.</p>
-              </details>
-              <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
-            </section>
+       <div class="wm-partie__morceau" data-wm-journal>
+        <div class="wm-partie__etiquette-rangee">
+         <span class="wm-partie__etiquette">Le journal</span>
+         <span class="wm-partie__outils">
+          <span class="wm-forme__mot">Afficher</span>
+          <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="journal" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher le journal</span></button>
+         </span>
+        </div>
+        <p class="wm-histoire__aide">Des pages écrites par ton personnage, la plus récente en haut. Un jour en mots si tu veux ; sinon, c'est la date où tu l'écris.</p>
+        <button type="button" class="wm-carnet__bouton" data-wm-journal-ajouter>+ une page</button>
+        <ol class="wm-partie__pages" data-wm-journal-pages></ol>
+       </div>
+       <div class="wm-partie__morceau" data-wm-blocs-textes-zone hidden>
+        <span class="wm-partie__etiquette">Tes autres textes</span>
+        <p class="wm-histoire__aide">Des blocs écrits avant le 25 décembre. Ils paraissent après l'histoire.</p>
+        <ul class="wm-partie__textes" data-wm-blocs-textes></ul>
+       </div>
+      </section>
 
-            <section class="wm-carnet__bloc wm-partie" data-wm-partie="rp" aria-labelledby="wm-partie-rp">
-              <div class="wm-partie__tete">
-                <span class="wm-partie__num" aria-hidden="true">5</span>
-                <h2 class="wm-carnet__bloc-titre" id="wm-partie-rp">RP</h2>
-                <span class="wm-partie__afficher">
-                  <span class="wm-forme__mot">Afficher le bloc</span>
-                  <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="rp" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher les RP</span></button>
-                </span>
-              </div>
-              <p class="wm-carnet__bloc-dit">Les colonnes de « Mes RP » que ta fiche montre. La relève les remplit.</p>
-              <div class="wm-partie__etats" role="group" aria-label="Les colonnes montrées">
-                <button type="button" class="wm-partie__etat" data-wm-rp-etat="prevu" aria-pressed="false">Prévu</button>
-                <button type="button" class="wm-partie__etat" data-wm-rp-etat="en-cours" aria-pressed="false">En cours</button>
-                <button type="button" class="wm-partie__etat" data-wm-rp-etat="solo" aria-pressed="false">Solo</button>
-                <button type="button" class="wm-partie__etat" data-wm-rp-etat="en-pause" aria-pressed="false">En pause</button>
-                <button type="button" class="wm-partie__etat" data-wm-rp-etat="abandonne" aria-pressed="false">Abandonné</button>
-                <button type="button" class="wm-partie__etat" data-wm-rp-etat="cloture" aria-pressed="false">Clôturé</button>
-              </div>
-              <div class="wm-partie__reglages">
-                <span class="wm-partie__rangee"><span class="wm-forme__mot">Affichage</span>
-                <span class="wm-forme__segs">
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="rp_affichage" data-wm-forme-valeur="lignes" aria-pressed="false">Lignes</button>
-                <button type="button" class="wm-forme__seg" data-wm-forme-choix="rp_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
-                </span></span>
-              </div>
-              <p class="wm-partie__dit" data-wm-blocs-dit aria-live="polite"></p>
-            </section>
-              </div>
+      <section class="wm-carnet__bloc wm-partie" data-wm-partie="liens" aria-labelledby="wm-partie-liens">
+       <div class="wm-partie__tete">
+        <span class="wm-partie__num" aria-hidden="true">4</span>
+        <h2 class="wm-carnet__bloc-titre" id="wm-partie-liens">Liens</h2>
+        <span class="wm-liens__compte" data-wm-liens-compte></span>
+        <span class="wm-partie__afficher">
+         <span class="wm-forme__mot">Afficher le bloc</span>
+         <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="liens" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher les liens</span></button>
+        </span>
+       </div>
+       <div class="wm-partie__reglages">
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Affichage</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="liste" aria-pressed="false">Liste</button>
+        </span></span>
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Rangement</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="categorie" aria-pressed="false">Par catégorie</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="bloc" aria-pressed="false">Sans catégorie</button>
+        </span></span>
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Par ligne</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="1" aria-pressed="false">1</button>
+        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="2" aria-pressed="false">2</button>
+        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="3" aria-pressed="false">3</button>
+        </span></span>
+        <span class="wm-partie__rangee" data-wm-forme-rangee-ronde><span class="wm-forme__mot">Petite image ronde</span>
+        <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="liens_ronde" aria-checked="false"><span class="wm-forme__bascule-mot">Petite image ronde</span></button></span>
+       </div>
+
+       <details class="wm-liens__ajout-tiroir" data-wm-liens-tiroir>
+        <summary class="wm-liens__ajout-tete">+ Ajouter un lien <span class="wm-histoire__aide">cherche la personne par son pseudo</span></summary>
+        <div class="wm-liens__cherche">
+         <label class="wm-liens__champ wm-liens__champ--large">
+          <span>La personne</span>
+          <input type="search" autocomplete="off" data-wm-liens-cherche placeholder="Tape quelques lettres de son pseudo" aria-controls="wm-liens-trouves">
+         </label>
+         <ul class="wm-liens__trouves" id="wm-liens-trouves" data-wm-liens-trouves aria-live="polite"></ul>
+         <p class="wm-liens__choisi" data-wm-liens-choisi hidden></p>
+        </div>
+        <div class="wm-liens__ajout wm-liens__ajout--mots">
+         <label class="wm-liens__champ">
+          <span>En quelques mots</span>
+          <input type="text" maxlength="60" data-wm-liens-neuf-court placeholder="sœur adoptive, tendu">
+         </label>
+         <label class="wm-liens__champ wm-liens__champ--large">
+          <span>Une longue description <span class="wm-forme__dit">facultative</span></span>
+          <textarea rows="3" maxlength="900" data-wm-liens-neuf-long placeholder="Ce qu'il y a entre eux."></textarea>
+         </label>
+         <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+          data-wm-liens-ajouter>Ajouter le lien</button>
+        </div>
+        <details class="wm-liens__a-la-main">
+         <summary>Je ne la trouve pas</summary>
+         <div class="wm-liens__ajout">
+          <label class="wm-liens__champ">
+           <span>Son pseudo</span>
+           <input type="text" data-wm-liens-neuf-pseudo placeholder="Son pseudo">
+          </label>
+          <label class="wm-liens__champ">
+           <span>Son numéro de membre</span>
+           <input type="number" min="1" data-wm-liens-neuf-id placeholder="77">
+          </label>
+         </div>
+         <p class="wm-histoire__aide">Le numéro est dans l'adresse de son profil : /u77. La recherche ne trouve que les membres qui ont déjà ouvert leur carnet.</p>
+        </details>
+       </details>
+       <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
+      </section>
+
+      <section class="wm-carnet__bloc wm-partie" data-wm-partie="rp" aria-labelledby="wm-partie-rp">
+       <div class="wm-partie__tete">
+        <span class="wm-partie__num" aria-hidden="true">5</span>
+        <h2 class="wm-carnet__bloc-titre" id="wm-partie-rp">RP</h2>
+        <span class="wm-partie__afficher">
+         <span class="wm-forme__mot">Afficher le bloc</span>
+         <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="rp" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher les RP</span></button>
+        </span>
+       </div>
+       <p class="wm-carnet__bloc-dit">Les colonnes de « Mes RP » que ta fiche montre. La relève les remplit.</p>
+       <label class="wm-partie__case">
+        <span class="wm-partie__etiquette">Une description <span class="wm-forme__dit">facultative, au-dessus de tes RP</span></span>
+        <textarea class="wm-partie__champ" rows="3" maxlength="6000" placeholder="Ce que tu cherches, ce que tu écris en ce moment…" data-wm-rp-texte></textarea>
+       </label>
+       <div class="wm-partie__etats" role="group" aria-label="Les colonnes montrées">
+        <button type="button" class="wm-partie__etat" data-wm-rp-etat="prevu" aria-pressed="false">Prévu</button>
+        <button type="button" class="wm-partie__etat" data-wm-rp-etat="en-cours" aria-pressed="false">En cours</button>
+        <button type="button" class="wm-partie__etat" data-wm-rp-etat="solo" aria-pressed="false">Solo</button>
+        <button type="button" class="wm-partie__etat" data-wm-rp-etat="en-pause" aria-pressed="false">En pause</button>
+        <button type="button" class="wm-partie__etat" data-wm-rp-etat="abandonne" aria-pressed="false">Abandonné</button>
+        <button type="button" class="wm-partie__etat" data-wm-rp-etat="cloture" aria-pressed="false">Clôturé</button>
+       </div>
+       <div class="wm-partie__reglages">
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Affichage</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="rp_affichage" data-wm-forme-valeur="lignes" aria-pressed="false">Lignes</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="rp_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
+        </span></span>
+       </div>
+       <p class="wm-partie__dit" data-wm-blocs-dit aria-live="polite"></p>
+      </section>
+       </div>
               <aside class="wm-atelier__vue wm-forme__vue" data-wm-forme-vue
                 aria-label="L'aperçu de ta fiche">
                   <div class="wm-forme__vue-tete">

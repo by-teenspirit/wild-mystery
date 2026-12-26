@@ -109,8 +109,8 @@ Deno.test("CE QU'ON PEUT AJOUTER EST CE QUE LA BASE ACCEPTE", () => {
   assertEquals(genresAAjouter(plein), ["chronologie", "texte"]);
 });
 
-Deno.test("LES QUATRE UNIQUES SONT CEUX QUE LA 0110 NOMME", () => {
-  assertEquals([...GENRES_UNIQUES], ["identite", "histoire", "liens", "rp"]);
+Deno.test("LES UNIQUES SONT CEUX DE LA 0110, ET LE JOURNAL (0168)", () => {
+  assertEquals([...GENRES_UNIQUES], ["identite", "histoire", "journal", "liens", "rp"]);
 });
 
 Deno.test("LES COLONNES SONT UNE, DEUX OU TROIS, QUOI QU'ON DEMANDE", () => {
@@ -256,6 +256,6 @@ Deno.test("LE MODE DE L'HISTOIRE SE LIT SUR LES INTERRUPTEURS", () => {
 Deno.test("CHAQUE PARTIE A SON BLOC, ET CEUX QUI MANQUENT SE NOMMENT", () => {
   assertEquals(
     genresManquants([bloc({ id: "a", genre: "liens" }), bloc({ id: "b", genre: "texte" })]),
-    ["identite", "histoire", "chronologie", "rp"],
+    ["identite", "histoire", "chronologie", "journal", "rp"],
   );
 });

@@ -67,12 +67,14 @@ import {
 import {
   attendLeStaff,
   cadeauArrive,
+  compteDeLaTache,
   decoupe,
   decrireLeCadeau,
   type DernierMessage,
   lireLesMembres,
   lireLesObjets,
   medailleRetiree,
+  type Membre,
   type MembresDuForum,
   membresTrouves,
   type Objet,
@@ -80,7 +82,9 @@ import {
   parQui,
   pointDeLaReleve,
   prenom,
+  quandDeLaTache,
   retirable,
+  reunirLesMembres,
 } from "../../navigateur/panneau-staff-onglets.ts";
 
 const CATEGORIES: Record<string, string> = {
@@ -368,17 +372,10 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     for (const t of etat.taches) {
       const li = elem("li", `wm-staff__tache wm-staff__tache--${t.verdict}`);
       li.append(elem("span", "wm-staff__tache-nom", t.tache));
-      //  UNE TÂCHE EN ERREUR N'EST PAS « À JOUR », même passée à l'heure.
-      if (t.erreurs.length === 0 || t.retardEnSecondes > 0) {
-        li.append(elem(
-          "span",
-          "wm-staff__tache-quand",
-          t.retardEnSecondes > 0
-            ? `${depuisEnClair(t.retardEnSecondes)} que les autres`
-            : "à jour",
-        ));
-      }
-      if (t.traites > 0) li.append(elem("span", "wm-staff__tache-compte", `${t.traites}`));
+      const quand = quandDeLaTache(t);
+      if (quand !== null) li.append(elem("span", "wm-staff__tache-quand", quand));
+      const compte = compteDeLaTache(t.traites);
+      if (compte !== null) li.append(elem("span", "wm-staff__tache-compte", compte));
       for (const e of t.erreurs) li.append(elem("p", "wm-staff__tache-erreur", e));
       liste.append(li);
     }
@@ -593,7 +590,79 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
   membres.append(barre, vue);
 
   let catalogue: Membre[] = [];
-  type Membre = MembresDuForum["membres"][number];
+
+  /** La bulle d'un membre : son avatar, ou son initiale s'il n'en a pas.
+   *
+   *  « quand je cherche Jake : la bulle doit afficher son avatar » — 26
+   *  décembre. L'avatar vient de la liste des membres du forum. */
+  function bulle(
+    pseudo: string,
+    avatar: string | null | undefined,
+    grande = false,
+  ): HTMLElement {
+    const b = elem(
+      "span",
+      `wm-staff__initiale${grande ? " wm-staff__initiale--grande" : ""}`,
+      avatar ? "" : pseudo.slice(0, 1).toUpperCase(),
+    );
+    b.setAttribute("aria-hidden", "true");
+    if (avatar) {
+      const img = document.createElement("img");
+      img.className = "wm-staff__avatar";
+      img.src = avatar;
+      img.alt = "";
+      img.loading = "lazy";
+      //  UN AVATAR QUI NE CHARGE PAS rend l'initiale, pas une image cassée.
+      img.addEventListener("error", () => {
+        img.remove();
+        b.textContent = pseudo.slice(0, 1).toUpperCase();
+      });
+      b.append(img);
+    }
+    return b;
+  }
+
+  /** La liste des membres du FORUM : tout le monde, validé ou non, avec
+   *  son avatar. Le gabarit de la liste est le nôtre (`wm-membres`). */
+  async function laListeDuForum(): Promise<Membre[]> {
+    const lire = async (chemin: string) => {
+      const r = await fetch(chemin, { credentials: "same-origin" });
+      if (!r.ok) throw new Error(`HTTP_${r.status}`);
+      return new DOMParser().parseFromString(await r.text(), "text/html");
+    };
+    const premiere = await lire("/memberlist");
+    const suivantes = [
+      ...new Set(
+        [...premiere.querySelectorAll(".pagination a")]
+          .map((a) => a.getAttribute("href") ?? "")
+          .filter((h) => /start=\d+/.test(h)),
+      ),
+    ].slice(0, 20);
+    const pages = [premiere, ...await Promise.all(suivantes.map(lire))];
+    const vus: Membre[] = [];
+    for (const doc of pages) {
+      for (const ligne of doc.querySelectorAll(".wm-membres__ligne")) {
+        const lien = ligne.querySelector<HTMLAnchorElement>('a.wm-membres__nom[href^="/u"]');
+        const numero = numeroDeProfil(lien?.getAttribute("href") ?? "");
+        const pseudo = (lien?.textContent ?? "").trim();
+        if (numero === null || pseudo === "") continue;
+        const img = ligne.querySelector<HTMLImageElement>(".wm-membres__avatar img");
+        vus.push({ forumUserId: numero, pseudo, avatar: img?.getAttribute("src") ?? null });
+      }
+    }
+    return vus;
+  }
+
+  /** Le forum ET la base. L'un des deux peut manquer : on cherche avec
+   *  ce qui a répondu. */
+  let repertoirePromis: Promise<Membre[]> | null = null;
+  function leRepertoire(): Promise<Membre[]> {
+    repertoirePromis ??= Promise.all([
+      laListeDuForum().catch(() => [] as Membre[]),
+      lesMembres().then((m) => [...m.membres]).catch(() => [] as Membre[]),
+    ]).then(([forum, base]) => reunirLesMembres(forum, base));
+    return repertoirePromis;
+  }
 
   function proposer(): void {
     const trouves = membresTrouves(catalogue, champ.value);
@@ -603,8 +672,7 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       li.setAttribute("role", "presentation");
       const b = bouton("wm-staff__suggestion", "");
       b.setAttribute("role", "option");
-      const initiale = elem("span", "wm-staff__initiale", m.pseudo.slice(0, 1).toUpperCase());
-      initiale.setAttribute("aria-hidden", "true");
+      const initiale = bulle(m.pseudo, m.avatar);
       const { avant, gras, apres } = decoupe(m.pseudo, champ.value);
       const nom = elem("span", "wm-staff__suggestion-nom");
       nom.append(
@@ -615,6 +683,9 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       b.append(
         initiale,
         nom,
+        ...(m.enJeu === false
+          ? [elem("span", "wm-staff__etiquette wm-staff__pas-valide", "pas encore validé")]
+          : []),
         elem("span", "wm-staff__suggestion-numero", `n° ${m.forumUserId}`),
       );
       b.addEventListener("click", () => choisir(m));
@@ -634,10 +705,10 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
   }
 
   champ.addEventListener("focus", () => {
-    lesMembres().then((lu) => {
-      catalogue = [...lu.membres];
+    void leRepertoire().then((tous) => {
+      catalogue = tous;
       proposer();
-    }).catch(() => {/* la recherche par numéro marche encore */});
+    });
   });
   champ.addEventListener("input", () => {
     motDErreur.hidden = true;
@@ -689,8 +760,41 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     );
   });
 
+  /** Un compte inscrit mais pas validé : il n'a pas de personnage en
+   *  jeu, donc ni sac, ni médailles. On le montre quand même, avec ce
+   *  qu'on sait de lui. */
+  function afficherPasValide(m: Membre): void {
+    const tete = elem("div", "wm-staff__tete");
+    tete.append(bulle(m.pseudo, m.avatar, true), quiEst(m.pseudo, m.forumUserId));
+    vue.replaceChildren(
+      tete,
+      elem(
+        "p",
+        "wm-staff__mot wm-staff__pas-valide-mot",
+        "Pas encore validé : son personnage n'est pas en jeu. Offrir et décerner " +
+          "seront possibles une fois sa présentation validée.",
+      ),
+    );
+  }
+
+  function quiEst(pseudo: string, numero: number): HTMLElement {
+    const qui = elem("div", "wm-staff__qui-est");
+    const sous = elem("span", "wm-staff__compte", `membre n° ${numero} · `);
+    const profil = document.createElement("a");
+    profil.href = `/u${numero}`;
+    profil.textContent = "voir le profil";
+    sous.append(profil);
+    qui.append(elem("span", "wm-staff__pseudo", pseudo), sous);
+    return qui;
+  }
+
   async function chercher(numero: number): Promise<void> {
     motDErreur.hidden = true;
+    const connu = catalogue.find((m) => m.forumUserId === numero);
+    if (connu?.enJeu === false) {
+      afficherPasValide(connu);
+      return;
+    }
     vue.replaceChildren(elem("p", "wm-staff__mot", "Un instant…"));
     const jeton = await leJeton();
     if (jeton === null) {
@@ -709,6 +813,12 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       }
       afficher(vu);
     } catch (e) {
+      //  « JOUEUR_INCONNU » pour un compte que le forum connaît : c'est un
+      //  membre pas encore validé, pas une erreur.
+      if (connu !== undefined && /aucun personnage validé/i.test(message(e))) {
+        afficherPasValide({ ...connu, enJeu: false });
+        return;
+      }
       vue.replaceChildren();
       montrerLeRefus(message(e));
     }
@@ -717,20 +827,8 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
   function afficher(vu: JoueurVu): void {
     vue.replaceChildren();
     const tete = elem("div", "wm-staff__tete");
-    const initiale = elem(
-      "span",
-      "wm-staff__initiale wm-staff__initiale--grande",
-      vu.pseudo.slice(0, 1).toUpperCase(),
-    );
-    initiale.setAttribute("aria-hidden", "true");
-    const qui = elem("div", "wm-staff__qui-est");
-    const sous = elem("span", "wm-staff__compte", `membre n° ${vu.forumUserId} · `);
-    const profil = document.createElement("a");
-    profil.href = `/u${vu.forumUserId}`;
-    profil.textContent = "voir le profil";
-    sous.append(profil);
-    qui.append(elem("span", "wm-staff__pseudo", vu.pseudo), sous);
-    tete.append(initiale, qui);
+    const avatar = catalogue.find((m) => m.forumUserId === vu.forumUserId)?.avatar;
+    tete.append(bulle(vu.pseudo, avatar, true), quiEst(vu.pseudo, vu.forumUserId));
     vue.append(tete, offrir(vu), medailles(vu));
   }
 

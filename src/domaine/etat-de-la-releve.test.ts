@@ -1,5 +1,12 @@
 import { assertEquals } from "@std/assert";
-import { depuisEnClair, jugerLaReleve, type PassageDeTache } from "./etat-de-la-releve.ts";
+import {
+  CADENCE_EN_SECONDES,
+  cadenceEnClair,
+  depuisEnClair,
+  dureeEnClair,
+  jugerLaReleve,
+  type PassageDeTache,
+} from "./etat-de-la-releve.ts";
 
 const T = (
   tache: string,
@@ -129,4 +136,43 @@ Deno.test("LE TEMPS ÉCOULÉ SE DIT EN CLAIR", () => {
   assertEquals(depuisEnClair(180), "il y a 3 min");
   assertEquals(depuisEnClair(3600), "il y a 1 h");
   assertEquals(depuisEnClair(172800), "il y a 2 j");
+});
+
+Deno.test("LE MÉNAGE ET LES RP NE SONT PAS EN RETARD À LEUR RYTHME", () => {
+  //  Les vraies lignes du 26 décembre : la relève virait au rouge,
+  //  « le passage s'arrête devant menage », alors que tout tournait.
+  const e = jugerLaReleve([
+    T("messages", "2026-12-26T10:00:05Z"),
+    T("staff", "2026-12-26T10:00:08Z"),
+    T("rp", "2026-12-26T09:05:00Z", 7),
+    T("menage", "2026-12-24T09:00:00Z"),
+  ], new Date("2026-12-26T10:02:00Z"));
+  assertEquals(e.sArreteDevant, null);
+  assertEquals(e.taches.map((t) => t.verdict), ["a-jour", "a-jour", "a-jour", "a-jour"]);
+  assertEquals(e.taches.find((t) => t.tache === "rp")?.cadenceEnSecondes, 3600);
+  assertEquals(e.taches.find((t) => t.tache === "staff")?.cadenceEnSecondes, null);
+});
+
+Deno.test("AU-DELÀ DE SON RYTHME, une tâche périodique est en retard", () => {
+  const e = jugerLaReleve([
+    T("messages", "2026-12-26T10:00:05Z"),
+    T("rp", "2026-12-26T08:50:00Z"),
+    T("menage", "2026-12-18T09:00:00Z"),
+  ], new Date("2026-12-26T10:02:00Z"));
+  assertEquals(e.taches.filter((t) => t.verdict === "en-retard").map((t) => t.tache), [
+    "rp",
+    "menage",
+  ]);
+  assertEquals(e.sArreteDevant, "menage");
+});
+
+Deno.test("UNE DURÉE ET UN RYTHME SE DISENT SANS « IL Y A »", () => {
+  assertEquals(dureeEnClair(30), "moins d'une minute");
+  assertEquals(dureeEnClair(55 * 60), "55 min");
+  assertEquals(dureeEnClair(3 * 3600), "3 h");
+  assertEquals(dureeEnClair(2 * 86400), "2 j");
+  assertEquals(cadenceEnClair(CADENCE_EN_SECONDES.rp), "toutes les heures");
+  assertEquals(cadenceEnClair(CADENCE_EN_SECONDES.menage), "une fois par semaine");
+  assertEquals(cadenceEnClair(86400), "une fois par jour");
+  assertEquals(cadenceEnClair(1800), "toutes les 30 min");
 });

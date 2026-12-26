@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import {
   attendLeStaff,
   cadeauArrive,
+  compteDeLaTache,
   decoupe,
   decrireLeCadeau,
   lireLesMembres,
@@ -13,7 +14,9 @@ import {
   plie,
   pointDeLaReleve,
   prenom,
+  quandDeLaTache,
   retirable,
+  reunirLesMembres,
 } from "./panneau-staff-onglets.ts";
 import { enClair } from "./panneau-staff.ts";
 import type { EtatDeLaReleve } from "../domaine/etat-de-la-releve.ts";
@@ -290,4 +293,63 @@ Deno.test("les refus de retrait se disent en clair", () => {
   for (const code of ["SOLDE_INSUFFISANT", "MEDAILLE_DE_LA_RELEVE", "MEDAILLE_PAS_OBTENUE"]) {
     assert(enClair(code).endsWith("Rien n'a été retiré."), code);
   }
+});
+
+const tache = (t: Partial<import("../domaine/etat-de-la-releve.ts").TacheJugee>) => ({
+  tache: "x",
+  passeLe: new Date(),
+  traites: 0,
+  erreurs: [],
+  verdict: "a-jour" as const,
+  retardEnSecondes: 0,
+  cadenceEnSecondes: null,
+  ...t,
+});
+
+Deno.test("UNE TÂCHE DIT SON RETARD OU SON RYTHME, pas « il y a … que les autres »", () => {
+  assertEquals(quandDeLaTache(tache({})), "à jour");
+  assertEquals(
+    quandDeLaTache(tache({ verdict: "en-retard", retardEnSecondes: 2 * 86400 })),
+    "2 j de retard",
+  );
+  assertEquals(
+    quandDeLaTache(
+      tache({ verdict: "en-retard", retardEnSecondes: 3 * 3600, cadenceEnSecondes: 3600 }),
+    ),
+    "3 h de retard · passe toutes les heures",
+  );
+  assertEquals(
+    quandDeLaTache(tache({ retardEnSecondes: 55 * 60, cadenceEnSecondes: 3600 })),
+    "toutes les heures · il y a 55 min",
+  );
+  assertEquals(
+    quandDeLaTache(tache({ retardEnSecondes: 10, cadenceEnSecondes: 3600 })),
+    "toutes les heures · à l'instant",
+  );
+  assertEquals(quandDeLaTache(tache({ verdict: "en-erreur", erreurs: ["x"] })), null);
+  assertEquals(compteDeLaTache(0), null);
+  assertEquals(compteDeLaTache(1), "1 traité");
+  assertEquals(compteDeLaTache(7), "7 traités");
+});
+
+Deno.test("LES MEMBRES PAS ENCORE VALIDÉS sont dans la liste, avec leur avatar", () => {
+  const tous = reunirLesMembres(
+    [
+      { forumUserId: 7, pseudo: "Winnifred Sainclair", avatar: "w.png" },
+      { forumUserId: 8, pseudo: "Ozias Abernathy", avatar: "o.png" },
+      { forumUserId: 8, pseudo: "Ozias (doublon)" },
+      { forumUserId: 4, pseudo: "Jake Dalziel" },
+    ],
+    [
+      { forumUserId: 7, pseudo: "Winifred Sainclair" },
+      { forumUserId: 4, pseudo: "Jake Dalziel" },
+      { forumUserId: 12, pseudo: "Seulement en base" },
+    ],
+  );
+  assertEquals(tous.map((m) => [m.forumUserId, m.pseudo, m.avatar, m.enJeu]), [
+    [4, "Jake Dalziel", null, true],
+    [8, "Ozias Abernathy", "o.png", false],
+    [12, "Seulement en base", null, true],
+    [7, "Winnifred Sainclair", "w.png", true],
+  ]);
 });

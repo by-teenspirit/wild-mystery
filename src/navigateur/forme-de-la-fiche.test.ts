@@ -26,6 +26,7 @@ Deno.test("les listes sont celles de la base", async () => {
       "0158_la_fiche_de_liens_prend_forme.sql",
       "0163_un_gif_seul_et_le_fond_au_choix.sql",
       "0167_la_fiche_dans_l_ordre_de_la_fiche.sql",
+      "0168_la_fiche_se_remplit_comme_la_presentation.sql",
     ]
   ) {
     sql += await Deno.readTextFile(
