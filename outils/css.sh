@@ -100,6 +100,10 @@ fi
   echo "   ════════════════════════════════════════════════════════════════════ */"
   echo ""
 
+  #  LE SECOURS DES JETONS D'ABORD : ce que le panneau n'a pas encore
+  #  reçu, à spécificité nulle. Le détail est dans le script.
+  python3 outils/jetons-secours.py
+
   for f in "${FEUILLES[@]}"; do
     #  ── LA PROSE RESTE DANS LA SOURCE ────────────────────────────────
     #

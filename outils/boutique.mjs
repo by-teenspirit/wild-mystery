@@ -1638,8 +1638,8 @@ const serre = await etroit.evaluate(() => {
 //  mobile » (Callista, le 15 octobre). Une assertion sur la largeur de
 //  la page mesurait donc le tiroir de quelqu'un d'autre.
 dire(
-  "À 360, LES PAS GARDENT LEUR TAILLE et la ligne tient dans le bloc",
-  serre.pas.h === 32 && serre.ligne.d <= serre.bloc.d && serre.valider.d <= serre.bloc.d,
+  "À 360, LES PAS SE TOUCHENT DU DOIGT (40) et la ligne tient dans le bloc",
+  serre.pas.h === 40 && serre.ligne.d <= serre.bloc.d && serre.valider.d <= serre.bloc.d,
   JSON.stringify(serre),
 );
 await etroit.close();

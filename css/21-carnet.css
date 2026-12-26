@@ -172,6 +172,12 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+/*  L'accent devient CLAIR de nuit : le crème y tombait à 1,58. */
+#modernbb .wm-carnet__onglet[aria-current="page"],
+#modernbb .wm-carnet__onglet[aria-current="page"] > * {
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
 /* ── 2 bis · LA BARRE SE REPLIE EN ICÔNES ──────────────────────────
 
    « La barre latérale : on doit pouvoir la fermer. Ajoute aussi des

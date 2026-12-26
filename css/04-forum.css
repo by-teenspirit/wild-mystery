@@ -982,7 +982,7 @@
 }
 
 #modernbb .wm-ariane__separateur {
-  color: var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-texte-pale, #69564c);
   font-weight: var(--wm-graisse-normale, 400);
   user-select: none;
 }
@@ -1172,7 +1172,7 @@
 }
 
 #modernbb .wm-zone__legende .wm-ariane__separateur {
-  color: rgb(255 255 255 / 32%);
+  color: rgb(255 255 255 / 60%);
 }
 
 /*  Le surtitre perd sa marge du haut : le fil d'Ariane est juste

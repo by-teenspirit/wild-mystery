@@ -395,7 +395,9 @@
   padding: 0 5px;
   border-radius: 999px;
   background: var(--wm-chiffre-sur-nuit, #d99e80);
-  color: var(--wm-encre, #2e2018);
+  /*  LA NUIT, PAS L'ENCRE : l'encre s'éclaircit de nuit, et la pastille
+      reste claire dans les deux thèmes. Le chiffre tombait à 1,84. */
+  color: var(--wm-fond-nuit, #3a2a22);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
   font-variant-numeric: tabular-nums;
@@ -1389,18 +1391,7 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
 /* ── 6 · sur petit écran ──────────────────────────────────────────── */
 
 @media (max-width: 760px) {
-  /*  Les cinq liens passent à la ligne plutôt que de se comprimer, et la
-      barre grandit. Le logo reste à sa place : c'est lui qui ouvre tout
-      le reste.
-
-      **Le sélecteur visait `ul#modernbb-nav-menu`** — la barre de
-      ModernBB, celle qu'on a cessé de réécrire. Il ne touchait donc plus
-      rien, et sur téléphone la barre restait sur une seule ligne. */
-  #modernbb .wm-nav {
-    flex-wrap: wrap;
-    padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
-    gap: var(--wm-espace-8, 8px);
-  }
+  /*  La barre elle-même, sur une ligne : § 1 de la feuille 55. */
 
   /*  Le menu du compte ne tient pas à 347 px de large : l'avatar passe
       dessous, et la colonne prend tout. */
@@ -1413,16 +1404,9 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
     align-self: center;
   }
 
-  #modernbb .wm-nav__liens {
-    flex-wrap: wrap;
-    margin: 0;
-    gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
-  }
-
   /*  Le panneau prend toute la largeur : 296 px sur un écran de 375
       laisserait une bande inutilisable à droite. */
   #modernbb .wm-panneau {
-    top: var(--wm-haut-toolbar, 0px);
     width: 100%;
   }
 }

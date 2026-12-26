@@ -166,11 +166,17 @@ export function poserLeSommaire({ doc, donnees }: Dependances): boolean {
  *  fenêtre, il n'y a rien à faire, et une écriture de `scrollTop` sur
  *  un bloc qui ne défile pas est une occasion de se tromper plus tard. */
 function amenerLActive(sommaire: Element): void {
-  if (sommaire.scrollHeight <= sommaire.clientHeight) return;
   const active = sommaire.querySelector('[aria-current="page"]');
   if (active === null) return;
   const liste = sommaire.getBoundingClientRect();
   const cible = active.getBoundingClientRect();
+  //  AU TÉLÉPHONE, le sommaire est une ligne qui défile de côté (26
+  //  décembre) : même geste, dans l'autre sens.
+  if (sommaire.scrollWidth > sommaire.clientWidth) {
+    sommaire.scrollLeft += (cible.left - liste.left) -
+      (sommaire.clientWidth - cible.width) / 2;
+  }
+  if (sommaire.scrollHeight <= sommaire.clientHeight) return;
   if (cible.top >= liste.top && cible.bottom <= liste.bottom) return;
   //  CENTRÉE, PAS COLLÉE AU BORD : une entrée active posée tout en haut
   //  ou tout en bas laisse croire qu'il n'y a rien au-delà.

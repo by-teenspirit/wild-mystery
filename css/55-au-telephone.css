@@ -1,0 +1,490 @@
+/*  ══════════════════════════════════════════════════════════════════
+    55 · AU TÉLÉPHONE
+
+    « Fais une repasse complète de la version mobile » — 26 décembre.
+
+    Relevé à 390 px sur soixante-dix-huit pages du forum. Rien ne
+    débordait, et pourtant : la barre du haut prenait 196 px et restait
+    collée, la colonne d'outils couvrait le texte sur 257 px, les titres
+    des sujets s'écrivaient une lettre par ligne, et seize entrées de
+    sommaire passaient avant chaque annexe.
+
+    CETTE FEUILLE VIENT EN DERNIER et ne parle qu'en dessous de 760 px.
+    Au-dessus, rien ne change.
+
+    LA PAGE D'ACCUEIL N'EST PAS ICI : « que la PA s'affiche pareil en
+    mobile et en desktop » — 8 octobre. C'est un choix, voir la 14.
+    ══════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 760px) {
+  /*  ── 1 · LA BARRE DU HAUT, SUR UNE LIGNE ─────────────────────────
+      Le menu, les cinq liens qui défilent au doigt, l'avatar et la
+      cloche. Le dernier lien s'efface au bord : on voit qu'il y a une
+      suite. */
+  #modernbb .wm-nav {
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+    height: 56px;
+    padding: 0 var(--wm-espace-8, 8px);
+    gap: var(--wm-espace-4, 4px);
+  }
+
+  #modernbb .wm-nav__liens {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+    margin: 0;
+    gap: 0;
+    padding-right: var(--wm-espace-20, 20px);
+    overflow-x: auto;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  #modernbb .wm-nav__liens::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wm-nav__liens .wm-nav__lien {
+    flex: none;
+    min-height: 44px;
+  }
+
+  #modernbb .wm-nav__droite {
+    flex: none;
+    gap: 0;
+  }
+
+  #modernbb .wm-nav__pseudo {
+    display: none;
+  }
+
+  #modernbb .wm-nav__compte {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  /*  LE MOT « Notifications » S'EN VA, la cloche reste : elle porte son
+      nom dans son `aria-label` et son chiffre dessus. Le corps du texte
+      est écrit EN LIGNE par `module-navigation.ts`, qui lit donc cette
+      variable-ci : aucune règle ne passerait devant. */
+  #modernbb .wm-nav__droite #fa_toolbar #fa_right #fa_notifications {
+    --cloche-corps: 0px;
+
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_unread {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    left: auto;
+    margin: 0;
+  }
+
+  /*  LE PANNEAU ET LE TIROIR DE LA MESSAGERIE S'OUVRENT SOUS LA BARRE :
+      leurs premières lignes étaient cachées derrière. */
+  #modernbb #FAM,
+  #modernbb .wm-panneau {
+    top: calc(var(--wm-haut-toolbar, 0px) + 56px);
+  }
+
+  /*  ── 2 · LA COLONNE D'OUTILS SE COUCHE ───────────────────────────
+      Debout, elle couvrait la fin des lignes sur un tiers de l'écran.
+      Couchée, elle tient en bas, à côté de la bulle de messagerie. */
+  #modernbb .wm-coin {
+    right: 8px;
+    bottom: 12px;
+    width: auto;
+    flex-direction: row;
+    padding: 3px;
+  }
+
+  #modernbb .wm-coin__fleches {
+    flex-direction: row;
+  }
+
+  #modernbb .wm-coin__bouton {
+    width: 44px;
+    height: 44px;
+  }
+
+  #modernbb .wm-suit__panneau,
+  #modernbb .wm-coin .wm-confort__panneau {
+    right: 8px;
+    bottom: 76px;
+    left: 8px;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 148px);
+  }
+
+  /*  La page finit plus bas qu'eux : le dernier bouton se touche. */
+  #modernbb #page-footer {
+    padding-bottom: 84px;
+  }
+
+  /*  Et le pied se centre : ses liens partaient à droite, « Accueil » à
+      gauche. */
+  #modernbb #page-footer ul.footerbar-system {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 0 var(--wm-espace-16, 16px);
+  }
+
+  #modernbb #page-footer ul.footerbar-system > li {
+    float: none;
+    text-align: center;
+  }
+
+  /*  ── 3 · LA LISTE DES SUJETS ─────────────────────────────────────
+      Sa grille gardait ses colonnes de bureau (104 et 252 px) : il
+      restait ZÉRO pixel pour le titre. */
+  #modernbb ul.topiclist.topics li.row dl.icon {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "titre titre titre"
+      "reponses vues ."
+      "dernier dernier dernier";
+    align-items: baseline;
+    gap: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px);
+    min-height: 0;
+    padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px) var(--wm-espace-14, 14px) 62px;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0 !important;
+    border: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd::before {
+    display: none;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.dterm {
+    grid-area: titre;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.dterm > div {
+    width: auto;
+    padding: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.posts {
+    grid-area: reponses;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.views {
+    grid-area: vues;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > :is(dd.posts, dd.views) {
+    display: flex;
+    align-items: baseline;
+    justify-self: start;
+    gap: var(--wm-espace-4, 4px);
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.lastpost {
+    grid-area: dernier;
+    display: flex;
+    align-items: center;
+    gap: var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-forum ul.topiclist.topics li.row dl.icon > dd.lastpost > .lastpost-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  #modernbb .wm-forum ul.topiclist.topics li.row dl.icon > dd.lastpost > .lastpost-infos {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row .wm-pastille {
+    top: var(--wm-espace-14, 14px);
+    left: var(--wm-espace-12, 12px);
+    width: 38px;
+    height: 38px;
+    transform: none;
+  }
+
+  /*  ── 4 · LE BANDEAU D'UNE ZONE ───────────────────────────────────
+      La flèche de retour tombait sur le fil d'Ariane, qui prenait deux
+      lignes. La flèche mène au même endroit : c'est elle qui reste. */
+  #modernbb .wm-zone {
+    height: 232px;
+  }
+
+  #modernbb .wm-zone__legende .sub-header-path {
+    display: none;
+  }
+
+  #modernbb .wm-zone__legende {
+    bottom: 32px;
+  }
+
+  #modernbb .wm-zone__retour {
+    top: var(--wm-espace-12, 12px);
+    width: 44px;
+    height: 44px;
+  }
+
+  /*  ── 5 · LES ANNEXES ET LE CARNET ────────────────────────────────
+      La barre tient sur une ligne qui défile, et le sommaire aussi :
+      le texte commence en haut de l'écran, et non sept cents pixels
+      plus bas. */
+  #modernbb .wm-retour {
+    position: sticky;
+    flex-wrap: nowrap;
+    height: 52px;
+    padding: 0 var(--wm-espace-12, 12px);
+    gap: var(--wm-espace-4, 4px);
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-retour::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb a.wm-retour__nom {
+    flex: none;
+    margin-right: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb a.wm-retour__lien,
+  #modernbb button.wm-retour__lien {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-annexe__sommaire {
+    display: flex;
+    overflow-x: auto;
+    flex: none;
+    padding: 0 var(--wm-espace-8, 8px);
+  }
+
+  #modernbb .wm-annexe__sommaire::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wm-annexe__sommaire :is(.wm-annexe__entete, .wm-annexe__intertitre) {
+    display: none;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__section {
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__liste {
+    flex-direction: row;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__entree {
+    display: flex;
+    flex: none;
+    min-height: 48px;
+    align-items: center;
+    padding: 0 var(--wm-espace-12, 12px);
+    white-space: nowrap;
+  }
+
+  /*  ── 6 · LE PROFIL AU-DESSUS D'UN MESSAGE ────────────────────────
+      Un portrait de 200 px et 116 px pour le reste : « BADG ES ». Le
+      portrait se réduit, les onglets respirent, et les trois boutons
+      de contact passent sous le nom. */
+  #modernbb .post .postprofile dl {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .post .postprofile dt,
+  #modernbb .post .postprofile .postprofile-avatar {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  #modernbb .post .postprofile .postprofile-avatar img {
+    width: 104px;
+    height: auto;
+  }
+
+  #modernbb .post .postprofile .postprofile-name {
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  #modernbb .post .postprofile .postprofile-rank {
+    display: flex;
+    justify-content: center;
+    height: auto;
+    padding: 5px var(--wm-espace-8, 8px);
+    border-radius: var(--wm-rayon-lg, 10px);
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+
+  #modernbb .post .postprofile .wm-profil__dossier {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb .post .postprofile .postprofile-contact {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    margin: 0;
+    padding: var(--wm-espace-8, 8px) 0 0;
+    border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  }
+
+  #modernbb .post .postprofile .postprofile-contact > a {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  /*  Trente-six pixels de marge de chaque côté du texte, sur 390 : le
+      message en récupère cinquante. */
+  #modernbb .post {
+    padding-right: var(--wm-espace-12, 12px);
+    padding-left: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .post .postbody {
+    padding-right: var(--wm-espace-4, 4px);
+    padding-left: var(--wm-espace-4, 4px);
+  }
+
+  #modernbb .wm-demande__famille {
+    flex: 0 0 auto;
+    min-width: 100px;
+  }
+
+  #modernbb .wm-forum__actions {
+    gap: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb fieldset.fields1 input.inputbox {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+
+  /*  LE TITRE DU FORUM EST MASQUÉ (02, § 11), mais ModernBB le remet
+      dans le flux sous 760 px : quarante pixels de bande brune sous la
+      bannière. */
+  #modernbb .headerbar #site-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+  }
+
+  /*  ── 7 · CE QUI SE TOUCHE ────────────────────────────────────────
+      Quarante pixels au moins pour les boutons qu'on avait faits de
+      24 à 34. */
+  #modernbb :is(
+      .wm-carnet__bouton,
+      .wm-carnet__ailleurs,
+      .wm-carnet__replier,
+      .wm-ecrire__duree,
+      .wm-onglet,
+      .wm-filtre,
+      .wm-question__bouton,
+      .wm-profil-page__bouton,
+      .wm-demandes-rp__filtre,
+      .wm-demandes-rp__onglet,
+      .wm-demandes-rp__bouton,
+      .wm-demandes-rp__ecrire,
+      .wm-demandes-rp__deposer,
+      .wm-guichet__lien,
+      .wm-zonerp__entrer,
+      .wm-tw__bouton,
+      .wm-carte__vue,
+      .wm-carte__tri,
+      .wm-carte__option,
+      .wm-sondage__bouton,
+      .wm-pension__bouton,
+      .wm-zonerp__tag,
+      .wm-rp__vue,
+      .wm-rp__colonnes-bouton,
+      .wm-ecrire__onglet,
+      .wm-ecrire__ou-choix,
+      .wm-forme__seg,
+      .wm-histoire__champ-valeur,
+      .wm-histoire__bascule,
+      .wm-histoire__champ-oter,
+      .wm-histoire__moment-oter,
+      .wm-histoire__lier,
+      .rep-button,
+      a.profile-icon
+    ) {
+    min-height: 40px;
+  }
+
+  #modernbb :is(
+      .wm-boutique__pas,
+      .wm-carte__zoom-bouton,
+      .wm-histoire__moment-fleche,
+      .wmf-form__balise,
+      .pag-img,
+      a.profile-icon
+    ) {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  #modernbb .wm-forme__teinte {
+    width: 34px;
+    height: 34px;
+  }
+
+  #modernbb .sceditor-container .sceditor-toolbar a.sceditor-button {
+    width: 34px;
+    height: 38px;
+  }
+
+  #modernbb a.wm-pied-suggestion__lien,
+  #modernbb a.wm-retour__nom {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
+/*  La barre de défilement standard, pour les navigateurs qui n'ont pas
+    l'autre syntaxe : Chrome jetterait la nôtre s'il lisait celle-ci. */
+@supports not selector(::-webkit-scrollbar) {
+  @media (max-width: 760px) {
+    #modernbb .wm-nav__liens,
+    #modernbb .wm-retour,
+    #modernbb .wm-annexe__sommaire {
+      scrollbar-width: none;
+    }
+  }
+}

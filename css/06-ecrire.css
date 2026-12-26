@@ -155,6 +155,10 @@
     récupérer, il lui faut un jeton « surface/outils » qui ne bascule
     pas — et c'est elle qui décide, pas cette feuille.
 
+    DE NUIT, C'EST LA BARRE ENTIÈRE QU'ON RETOURNE (26 décembre) : le
+    filtre inverse le fond ET le sprite, puis ramène les teintes. Les
+    lettres noires deviennent claires, le jaune reste jaune.
+
     Et sceditor espace ses groupes avec des marges négatives. On
     repasse en flex : un `gap`, pas des marges qui se mordent. */
 #modernbb .sceditor-toolbar {
@@ -171,6 +175,10 @@
   border: 1px solid #eadacd !important;
   border-radius: var(--wm-rayon-xs, 4px) var(--wm-rayon-xs, 4px) 0 0 !important;
   background: #fcf4ec !important;
+}
+
+#modernbb.wm-sombre .sceditor-toolbar {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 #modernbb .sceditor-group {

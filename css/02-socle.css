@@ -628,6 +628,51 @@ body,
   color: var(--wm-texte-inverse, #fffbf7);
 }
 
+/*  ── DE NUIT, LE PIED REDEVIENT SOMBRE (26 décembre) ────────────────
+    L'encre s'éclaircit avec le thème : le pied devenait une bande crème
+    en bas d'une page noire, et les mots que Forumactif écrit en blanc
+    — « Accueil », les traits de séparation — y tombaient à 1,25. */
+#modernbb.wm-sombre #page-footer {
+  background-color: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb.wm-sombre #page-footer a:not([class]),
+#modernbb.wm-sombre #page-footer .gensmall,
+#modernbb.wm-sombre #page-footer li.wm-pied-suggestion,
+#modernbb.wm-sombre #page-footer a.wm-pied-suggestion__lien {
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+/*  ── LES COULEURS DE GROUPE, UN CRAN PLUS CLAIRES DE NUIT ──────────
+    Forumactif les écrit en style en ligne, choisies pour un fond
+    clair : 3,7 à 4,3 de contraste de nuit. Le filtre les remonte
+    toutes, sans liste de groupes à tenir à jour ici. */
+#modernbb.wm-sombre .usr_grp_clr,
+#modernbb.wm-sombre .wm-enligne__gens-lien[class*="group-"],
+#modernbb.wm-sombre .wm-enligne__arrive-nom {
+  filter: brightness(1.28);
+}
+
+/*  Les groupes sans couleur choisie prennent celle d'un lien de
+    Forumactif, `#3e464c` : 1,62 de nuit. Le calendrier et les
+    étiquettes du profil sont en `#444`, le code coloré en `#333`. */
+#modernbb.wm-sombre .usr_grp_clr:not([style]),
+#modernbb.wm-sombre .calendar-day-date,
+#modernbb.wm-sombre .calendar-day-date span,
+#modernbb.wm-sombre #ucp dl dt span {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+/*  Le trait au-dessus d'une ligne : ModernBB l'écrit en `#f0f0f0`, une
+    barre blanche de trois pixels en pleine nuit. */
+#modernbb.wm-sombre ul.topiclist li.row {
+  border-color: var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb.wm-sombre .hljs span {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 /*  ── LE SURVOL EST UNE COULEUR, PLUS UN SOULIGNEMENT ───────────
     « Pas de soulignement de lien au survol, seulement un changement
     de couleur », 9 octobre, et c'est général à tout le forum.

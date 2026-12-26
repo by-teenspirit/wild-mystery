@@ -310,7 +310,6 @@
     deux étant exclusifs, un seul couvre l'écran à la fois. */
 @media (max-width: 760px) {
   #modernbb #FAM {
-    top: var(--wm-haut-toolbar, 0px);
     width: 100%;
   }
 }

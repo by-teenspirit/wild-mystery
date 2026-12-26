@@ -62,7 +62,284 @@
      · css/53-la-table-des-types.css
      · css/53-mon-coin.css
      · css/54-l-usage-du-carnet.css
+     · css/55-au-telephone.css
    ════════════════════════════════════════════════════════════════════ */
+
+:where(:root) {
+  --wm-police-titre: "Fraunces", Georgia, "Times New Roman", serif;
+  --wm-police-accent: "Kaushan Script", "Brush Script MT", cursive;
+  --wm-police-chapo: "Cormorant Garamond", Garamond, Georgia, serif;
+  --wm-police-corps: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --wm-police-titre-axes: "SOFT" 0, "WONK" 1;
+  --wm-police-corps-axes: "wdth" 100, "YTLC" 500;
+  --wm-taille-display: 44px;
+  --wm-taille-accent: 46px;
+  --wm-taille-titre-page: 25px;
+  --wm-taille-chapo: 21px;
+  --wm-taille-chiffre: 20px;
+  --wm-taille-titre-section: 19px;
+  --wm-taille-titre-carte: 16px;
+  --wm-taille-message: 16px;
+  --wm-taille-normal: 13.5px;
+  --wm-taille-petit: 11.5px;
+  --wm-taille-surtitre: 10.5px;
+  --wm-taille-legende: 10.5px;
+  --wm-taille-etiquette: 10px;
+  --wm-graisse-normale: 400;
+  --wm-graisse-demi: 600;
+  --wm-graisse-gras: 700;
+  --wm-interligne-affiche: 1;
+  --wm-interligne-titre: 1.1;
+  --wm-interligne-chiffre: 1.15;
+  --wm-interligne-section: 1.2;
+  --wm-interligne-carte: 1.25;
+  --wm-interligne-etiquette: 1.3;
+  --wm-interligne-surtitre: 1.4;
+  --wm-interligne-legende: 1.45;
+  --wm-interligne-courant: 1.5;
+  --wm-interligne-normal: 1.65;
+  --wm-interligne-message: 1.75;
+  --wm-interlettre-surtitre: 0.018em;
+  --wm-interlettre-etiquette: 0.012em;
+  --wm-fond-page: #eecfb5;
+  --wm-fond-surface: #fffbf7;
+  --wm-fond-surface-haute: #fcf4ec;
+  --wm-fond-douce: #f3e1d2;
+  --wm-fond-nuit: #3a2a22;
+  --wm-fond-terre: #f8eae1;
+  --wm-fond-ecrin: #e3c9b4;
+  --wm-palier-1: #3f7d52;
+  --wm-palier-2: #a05e18;
+  --wm-palier-3: #b1402f;
+  --wm-rarete-commun-fond: #dce4d9;
+  --wm-rarete-commun-texte: #316f44;
+  --wm-rarete-peu-commun-fond: #eedfcf;
+  --wm-rarete-peu-commun-texte: #96540e;
+  --wm-rarete-rare-fond: #f1d9d3;
+  --wm-rarete-rare-texte: #ad3c2b;
+  --wm-carte-bord-peinte: #1a5380;
+  --wm-encre: #2e2018;
+  --wm-texte-corps: #4e3b30;
+  --wm-texte-doux: #6e5749;
+  --wm-texte-pale: #69564c;
+  --wm-texte-inverse: #fffbf7;
+  --wm-texte-sur-nuit: #fffbf7;
+  --wm-chiffre-sur-nuit: #d99e80;
+  --wm-accent-primaire: #275e7a;
+  --wm-accent-fort: #1f5470;
+  --wm-accent-terre: #8b4725;
+  --wm-bord-fin: #eadacd;
+  --wm-bord-net: #d9c3b1;
+  --wm-danger-paisible: #4f7a52;
+  --wm-danger-dangereuse: #8d5d27;
+  --wm-danger-interdite: #a64430;
+  --wm-type-normal-fond: #eaeaec;
+  --wm-type-normal-texte: #666a5f;
+  --wm-type-combat-fond: #efddde;
+  --wm-type-combat-texte: #9e4a38;
+  --wm-type-vol-fond: #e3e8f6;
+  --wm-type-vol-texte: #506a8e;
+  --wm-type-poison-fond: #ebdef0;
+  --wm-type-poison-texte: #894f8b;
+  --wm-type-sol-fond: #efe7df;
+  --wm-type-sol-texte: #7e6331;
+  --wm-type-roche-fond: #ebe7e2;
+  --wm-type-roche-texte: #72663e;
+  --wm-type-insecte-fond: #e6ecdf;
+  --wm-type-insecte-texte: #59712c;
+  --wm-type-spectre-fond: #e4dff0;
+  --wm-type-spectre-texte: #6f5999;
+  --wm-type-acier-fond: #e5e8ef;
+  --wm-type-acier-texte: #5a6a74;
+  --wm-type-feu-fond: #f4e1dc;
+  --wm-type-feu-texte: #9a5128;
+  --wm-type-eau-fond: #dce6f7;
+  --wm-type-eau-texte: #38699a;
+  --wm-type-plante-fond: #e1ede1;
+  --wm-type-plante-texte: #427233;
+  --wm-type-electrik-fond: #f3eddb;
+  --wm-type-electrik-texte: #7c6a1a;
+  --wm-type-psy-fond: #f3e0ec;
+  --wm-type-psy-texte: #9c4c69;
+  --wm-type-glace-fond: #e1eef5;
+  --wm-type-glace-texte: #3f7277;
+  --wm-type-dragon-fond: #e0e1ef;
+  --wm-type-dragon-texte: #55628c;
+  --wm-type-tenebres-fond: #e1dfe6;
+  --wm-type-tenebres-texte: #686169;
+  --wm-type-fee-fond: #f3e6f4;
+  --wm-type-fee-texte: #885b7d;
+  --wm-pokemon-pur-fond: #3c6b47;
+  --wm-pokemon-pur-texte: #fffbf7;
+  --wm-pokemon-obscur-fond: #4a3a63;
+  --wm-pokemon-obscur-texte: #fffbf7;
+  --wm-sexe-femelle: #e9a0bd;
+  --wm-sexe-male: #8fc4e8;
+  --wm-infobulle-doux: #ece3da;
+  --wm-tag-pension-fond: #e3ecf3;
+  --wm-tag-pension-texte: #1f5470;
+  --wm-tag-elevage-fond: #e8eee0;
+  --wm-tag-elevage-texte: #44682c;
+  --wm-famille-signalement-fond: #f6e3dc;
+  --wm-famille-signalement-texte: #8a3f22;
+  --wm-famille-personnage-fond: #ece3f1;
+  --wm-famille-personnage-texte: #5d3a72;
+  --wm-famille-progression-fond: #f6ecd8;
+  --wm-famille-progression-texte: #7a5410;
+  --wm-famille-combat-fond: #f7e0e0;
+  --wm-famille-combat-texte: #8c2f2f;
+  --wm-famille-sujets-fond: #e2eceb;
+  --wm-famille-sujets-texte: #1f5d58;
+  --wm-groupe-hardi-fond: #d4e4ed;
+  --wm-groupe-hardi-texte: #21658c;
+  --wm-groupe-serieux-fond: #ede6d4;
+  --wm-groupe-serieux-texte: #7c611d;
+  --wm-groupe-malin-fond: #e1d4ed;
+  --wm-groupe-malin-texte: #5a218c;
+  --wm-groupe-doux-fond: #d4edd4;
+  --wm-groupe-doux-texte: #1b741b;
+  --wm-groupe-brave-fond: #edd4e0;
+  --wm-groupe-brave-texte: #8c2157;
+  --wm-groupe-jovial-fond: #d4ede8;
+  --wm-groupe-jovial-texte: #1a705e;
+  --wm-espace-2: 2px;
+  --wm-espace-4: 4px;
+  --wm-espace-6: 6px;
+  --wm-espace-8: 8px;
+  --wm-espace-10: 10px;
+  --wm-espace-12: 12px;
+  --wm-espace-14: 14px;
+  --wm-espace-16: 16px;
+  --wm-espace-18: 18px;
+  --wm-espace-20: 20px;
+  --wm-espace-24: 24px;
+  --wm-espace-32: 32px;
+  --wm-espace-40: 40px;
+  --wm-espace-48: 48px;
+  --wm-rayon-xs: 4px;
+  --wm-rayon-sm: 6px;
+  --wm-rayon-md: 8px;
+  --wm-rayon-lg: 10px;
+  --wm-largeur-forum: 1200px;
+  --wm-avatar-largeur: 200px;
+  --wm-avatar-hauteur: 320px;
+  --wm-vignette-zone-largeur: 900px;
+  --wm-vignette-zone-hauteur: 560px;
+  --wm-sprite: 96px;
+  --wm-cible-tactile: 44px;
+}
+
+:where(html.wm-sombre, html:has(body.wm-sombre), body.wm-sombre) {
+  --wm-fond-page: #1a1210;
+  --wm-fond-surface: #241a16;
+  --wm-fond-surface-haute: #2e211c;
+  --wm-fond-douce: #1f1613;
+  --wm-fond-nuit: #120c0a;
+  --wm-fond-terre: #33211a;
+  --wm-fond-ecrin: #3a2a23;
+  --wm-palier-1: #7fb98f;
+  --wm-palier-2: #e3a05d;
+  --wm-palier-3: #e0786a;
+  --wm-rarete-commun-fond: #34372c;
+  --wm-rarete-commun-texte: #7fb98f;
+  --wm-rarete-peu-commun-fond: #463223;
+  --wm-rarete-peu-commun-texte: #e3a05d;
+  --wm-rarete-rare-fond: #462b25;
+  --wm-rarete-rare-texte: #e47c6e;
+  --wm-carte-bord-peinte: #1a5380;
+  --wm-encre: #f2e4d8;
+  --wm-texte-corps: #dcc9ba;
+  --wm-texte-doux: #ae9585;
+  --wm-texte-pale: #a88e7e;
+  --wm-texte-inverse: #1a1210;
+  --wm-texte-sur-nuit: #f2e4d8;
+  --wm-chiffre-sur-nuit: #d99e80;
+  --wm-accent-primaire: #7fc2de;
+  --wm-accent-fort: #a3d6ec;
+  --wm-accent-terre: #e0906a;
+  --wm-bord-fin: #3a2b24;
+  --wm-bord-net: #46332a;
+  --wm-danger-paisible: #7fb183;
+  --wm-danger-dangereuse: #dfa860;
+  --wm-danger-interdite: #d97f6e;
+  --wm-type-normal-fond: #3d3c47;
+  --wm-type-normal-texte: #aab09f;
+  --wm-type-combat-fond: #442a34;
+  --wm-type-combat-texte: #d78574;
+  --wm-type-vol-fond: #333a55;
+  --wm-type-vol-texte: #80a8df;
+  --wm-type-poison-fond: #3f2c4c;
+  --wm-type-poison-texte: #c78ec9;
+  --wm-type-sol-fond: #443835;
+  --wm-type-sol-texte: #cc9f4f;
+  --wm-type-roche-fond: #3f3839;
+  --wm-type-roche-texte: #b4a264;
+  --wm-type-insecte-fond: #383e34;
+  --wm-type-insecte-texte: #94bc4a;
+  --wm-type-spectre-fond: #342c4c;
+  --wm-type-spectre-texte: #a491c9;
+  --wm-type-acier-fond: #36384b;
+  --wm-type-acier-texte: #90a7b5;
+  --wm-type-feu-fond: #4b3031;
+  --wm-type-feu-texte: #ec854c;
+  --wm-type-eau-fond: #2a3756;
+  --wm-type-eau-texte: #6eaae7;
+  --wm-type-plante-fond: #304037;
+  --wm-type-plante-texte: #71c558;
+  --wm-type-electrik-fond: #4a402f;
+  --wm-type-electrik-texte: #e5c531;
+  --wm-type-psy-fond: #4a2e46;
+  --wm-type-psy-texte: #ea86ab;
+  --wm-type-glace-fond: #304253;
+  --wm-type-glace-texte: #70cbd4;
+  --wm-type-dragon-fond: #2f304a;
+  --wm-type-dragon-texte: #8e9bc2;
+  --wm-type-tenebres-fond: #312d3e;
+  --wm-type-tenebres-texte: #9a959c;
+  --wm-type-fee-fond: #493652;
+  --wm-type-fee-texte: #e397d1;
+  --wm-pokemon-pur-fond: #2f5a3c;
+  --wm-pokemon-pur-texte: #f2e4d8;
+  --wm-pokemon-obscur-fond: #605080;
+  --wm-pokemon-obscur-texte: #f2e4d8;
+  --wm-sexe-femelle: #e9a0bd;
+  --wm-sexe-male: #8fc4e8;
+  --wm-infobulle-doux: #ece3da;
+  --wm-tag-pension-fond: #2b3a44;
+  --wm-tag-pension-texte: #8fc9e2;
+  --wm-tag-elevage-fond: #343d2e;
+  --wm-tag-elevage-texte: #a9c97f;
+  --wm-famille-signalement-fond: #3d2721;
+  --wm-famille-signalement-texte: #e8a186;
+  --wm-famille-personnage-fond: #332a3d;
+  --wm-famille-personnage-texte: #c3a4dd;
+  --wm-famille-progression-fond: #3b3221;
+  --wm-famille-progression-texte: #d8b872;
+  --wm-famille-combat-fond: #3d2525;
+  --wm-famille-combat-texte: #e59a9a;
+  --wm-famille-sujets-fond: #22383a;
+  --wm-famille-sujets-texte: #86c9c4;
+  --wm-groupe-hardi-fond: #1e2f38;
+  --wm-groupe-hardi-texte: #59a4cf;
+  --wm-groupe-serieux-fond: #38311e;
+  --wm-groupe-serieux-texte: #cfad59;
+  --wm-groupe-malin-fond: #2c1e38;
+  --wm-groupe-malin-texte: #a975d7;
+  --wm-groupe-doux-fond: #1e381e;
+  --wm-groupe-doux-texte: #59cf59;
+  --wm-groupe-brave-fond: #381e2b;
+  --wm-groupe-brave-texte: #d56da1;
+  --wm-groupe-jovial-fond: #1e3833;
+  --wm-groupe-jovial-texte: #59cfb7;
+}
+
+@media (max-width: 760px) {
+  :where(body:not(.wm-texte-large)) {
+    --wm-taille-petit: 12.5px;
+    --wm-taille-etiquette: 11.5px;
+    --wm-taille-surtitre: 11.5px;
+  }
+}
 
 
 #modernbb ul.topiclist li.header dl.icon,
@@ -422,6 +699,38 @@ body,
 #modernbb #page-footer a:not([class]),
 #modernbb #page-footer .gensmall {
   color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb.wm-sombre #page-footer {
+  background-color: var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb.wm-sombre #page-footer a:not([class]),
+#modernbb.wm-sombre #page-footer .gensmall,
+#modernbb.wm-sombre #page-footer li.wm-pied-suggestion,
+#modernbb.wm-sombre #page-footer a.wm-pied-suggestion__lien {
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb.wm-sombre .usr_grp_clr,
+#modernbb.wm-sombre .wm-enligne__gens-lien[class*="group-"],
+#modernbb.wm-sombre .wm-enligne__arrive-nom {
+  filter: brightness(1.28);
+}
+
+#modernbb.wm-sombre .usr_grp_clr:not([style]),
+#modernbb.wm-sombre .calendar-day-date,
+#modernbb.wm-sombre .calendar-day-date span,
+#modernbb.wm-sombre #ucp dl dt span {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb.wm-sombre ul.topiclist li.row {
+  border-color: var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb.wm-sombre .hljs span {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 #modernbb #page-footer a:not([class]):hover {
@@ -2262,7 +2571,7 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb .wm-ariane__separateur {
-  color: var(--wm-bord-net, #d9c3b1);
+  color: var(--wm-texte-pale, #69564c);
   font-weight: var(--wm-graisse-normale, 400);
   user-select: none;
 }
@@ -2378,7 +2687,7 @@ html:has(body.wm-sombre) {
 }
 
 #modernbb .wm-zone__legende .wm-ariane__separateur {
-  color: rgb(255 255 255 / 32%);
+  color: rgb(255 255 255 / 60%);
 }
 
 #modernbb .wm-zone__legende .sub-header-path + .wm-zone__surtitre {
@@ -5184,6 +5493,10 @@ html:has(body.wm-sombre) {
   border: 1px solid #eadacd !important;
   border-radius: var(--wm-rayon-xs, 4px) var(--wm-rayon-xs, 4px) 0 0 !important;
   background: #fcf4ec !important;
+}
+
+#modernbb.wm-sombre .sceditor-toolbar {
+  filter: invert(1) hue-rotate(180deg);
 }
 
 #modernbb .sceditor-group {
@@ -9885,7 +10198,7 @@ body:has(#modernbb .wm-carnet) {
   padding: 0 5px;
   border-radius: 999px;
   background: var(--wm-chiffre-sur-nuit, #d99e80);
-  color: var(--wm-encre, #2e2018);
+  color: var(--wm-fond-nuit, #3a2a22);
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
   font-variant-numeric: tabular-nums;
@@ -10507,11 +10820,6 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
 }
 
 @media (max-width: 760px) {
-  #modernbb .wm-nav {
-    flex-wrap: wrap;
-    padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
-    gap: var(--wm-espace-8, 8px);
-  }
 
   #modernbb .wm-compte__menu {
     flex-direction: column;
@@ -10522,14 +10830,7 @@ html.wm-toolbar-attendue #fa_toolbar:not(.wm-toolbar-chez-nous) {
     align-self: center;
   }
 
-  #modernbb .wm-nav__liens {
-    flex-wrap: wrap;
-    margin: 0;
-    gap: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
-  }
-
   #modernbb .wm-panneau {
-    top: var(--wm-haut-toolbar, 0px);
     width: 100%;
   }
 }
@@ -16424,7 +16725,6 @@ body.wm-focus-visible #modernbb :focus-visible {
 
 @media (max-width: 760px) {
   #modernbb #FAM {
-    top: var(--wm-haut-toolbar, 0px);
     width: 100%;
   }
 }
@@ -20342,6 +20642,11 @@ body.wm-focus-visible #modernbb :focus-visible {
   padding-left: calc(var(--wm-espace-18, 18px) + 4px);
   background: var(--wm-accent-primaire, #275e7a);
   font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__onglet[aria-current="page"],
+#modernbb .wm-carnet__onglet[aria-current="page"] > * {
+  color: var(--wm-texte-inverse, #fffbf7);
 }
 
 #modernbb .wm-carnet__icone {
@@ -34867,7 +35172,7 @@ body.wm-focus-visible #modernbb :focus-visible {
   .wm-fossiles__nom,
 #modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent)
   .wm-fossiles__espece {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 #modernbb .postbody .content .wm-fossiles p,
@@ -41276,5 +41581,439 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 #modernbb .wm-carnet__usage-bouton:focus-visible {
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
   outline-offset: 2px;
+}
+
+
+@media (max-width: 760px) {
+  #modernbb .wm-nav {
+    flex-wrap: nowrap;
+    box-sizing: border-box;
+    height: 56px;
+    padding: 0 var(--wm-espace-8, 8px);
+    gap: var(--wm-espace-4, 4px);
+  }
+
+  #modernbb .wm-nav__liens {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    min-width: 0;
+    margin: 0;
+    gap: 0;
+    padding-right: var(--wm-espace-20, 20px);
+    overflow-x: auto;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  #modernbb .wm-nav__liens::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wm-nav__liens .wm-nav__lien {
+    flex: none;
+    min-height: 44px;
+  }
+
+  #modernbb .wm-nav__droite {
+    flex: none;
+    gap: 0;
+  }
+
+  #modernbb .wm-nav__pseudo {
+    display: none;
+  }
+
+  #modernbb .wm-nav__compte {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  #modernbb .wm-nav__droite #fa_toolbar #fa_right #fa_notifications {
+    --cloche-corps: 0px;
+
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  #modernbb .wm-nav__droite #fa_toolbar #fa_right #notif_unread {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    left: auto;
+    margin: 0;
+  }
+
+  #modernbb #FAM,
+  #modernbb .wm-panneau {
+    top: calc(var(--wm-haut-toolbar, 0px) + 56px);
+  }
+
+  #modernbb .wm-coin {
+    right: 8px;
+    bottom: 12px;
+    width: auto;
+    flex-direction: row;
+    padding: 3px;
+  }
+
+  #modernbb .wm-coin__fleches {
+    flex-direction: row;
+  }
+
+  #modernbb .wm-coin__bouton {
+    width: 44px;
+    height: 44px;
+  }
+
+  #modernbb .wm-suit__panneau,
+  #modernbb .wm-coin .wm-confort__panneau {
+    right: 8px;
+    bottom: 76px;
+    left: 8px;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 148px);
+  }
+
+  #modernbb #page-footer {
+    padding-bottom: 84px;
+  }
+
+  #modernbb #page-footer ul.footerbar-system {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0;
+    padding: 0 var(--wm-espace-16, 16px);
+  }
+
+  #modernbb #page-footer ul.footerbar-system > li {
+    float: none;
+    text-align: center;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "titre titre titre"
+      "reponses vues ."
+      "dernier dernier dernier";
+    align-items: baseline;
+    gap: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px);
+    min-height: 0;
+    padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px) var(--wm-espace-14, 14px) 62px;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0 !important;
+    border: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd::before {
+    display: none;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.dterm {
+    grid-area: titre;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.dterm > div {
+    width: auto;
+    padding: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.posts {
+    grid-area: reponses;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.views {
+    grid-area: vues;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > :is(dd.posts, dd.views) {
+    display: flex;
+    align-items: baseline;
+    justify-self: start;
+    gap: var(--wm-espace-4, 4px);
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.lastpost {
+    grid-area: dernier;
+    display: flex;
+    align-items: center;
+    gap: var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-forum ul.topiclist.topics li.row dl.icon > dd.lastpost > .lastpost-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  #modernbb .wm-forum ul.topiclist.topics li.row dl.icon > dd.lastpost > .lastpost-infos {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row .wm-pastille {
+    top: var(--wm-espace-14, 14px);
+    left: var(--wm-espace-12, 12px);
+    width: 38px;
+    height: 38px;
+    transform: none;
+  }
+
+  #modernbb .wm-zone {
+    height: 232px;
+  }
+
+  #modernbb .wm-zone__legende .sub-header-path {
+    display: none;
+  }
+
+  #modernbb .wm-zone__legende {
+    bottom: 32px;
+  }
+
+  #modernbb .wm-zone__retour {
+    top: var(--wm-espace-12, 12px);
+    width: 44px;
+    height: 44px;
+  }
+
+  #modernbb .wm-retour {
+    position: sticky;
+    flex-wrap: nowrap;
+    height: 52px;
+    padding: 0 var(--wm-espace-12, 12px);
+    gap: var(--wm-espace-4, 4px);
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-retour::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb a.wm-retour__nom {
+    flex: none;
+    margin-right: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb a.wm-retour__lien,
+  #modernbb button.wm-retour__lien {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-annexe__sommaire {
+    display: flex;
+    overflow-x: auto;
+    flex: none;
+    padding: 0 var(--wm-espace-8, 8px);
+  }
+
+  #modernbb .wm-annexe__sommaire::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wm-annexe__sommaire :is(.wm-annexe__entete, .wm-annexe__intertitre) {
+    display: none;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__section {
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__liste {
+    flex-direction: row;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__entree {
+    display: flex;
+    flex: none;
+    min-height: 48px;
+    align-items: center;
+    padding: 0 var(--wm-espace-12, 12px);
+    white-space: nowrap;
+  }
+
+  #modernbb .post .postprofile dl {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .post .postprofile dt,
+  #modernbb .post .postprofile .postprofile-avatar {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  #modernbb .post .postprofile .postprofile-avatar img {
+    width: 104px;
+    height: auto;
+  }
+
+  #modernbb .post .postprofile .postprofile-name {
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  #modernbb .post .postprofile .postprofile-rank {
+    display: flex;
+    justify-content: center;
+    height: auto;
+    padding: 5px var(--wm-espace-8, 8px);
+    border-radius: var(--wm-rayon-lg, 10px);
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
+  }
+
+  #modernbb .post .postprofile .wm-profil__dossier {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb .post .postprofile .postprofile-contact {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    margin: 0;
+    padding: var(--wm-espace-8, 8px) 0 0;
+    border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  }
+
+  #modernbb .post .postprofile .postprofile-contact > a {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  #modernbb .post {
+    padding-right: var(--wm-espace-12, 12px);
+    padding-left: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .post .postbody {
+    padding-right: var(--wm-espace-4, 4px);
+    padding-left: var(--wm-espace-4, 4px);
+  }
+
+  #modernbb .wm-demande__famille {
+    flex: 0 0 auto;
+    min-width: 100px;
+  }
+
+  #modernbb .wm-forum__actions {
+    gap: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb fieldset.fields1 input.inputbox {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+
+  #modernbb .headerbar #site-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb :is(
+      .wm-carnet__bouton,
+      .wm-carnet__ailleurs,
+      .wm-carnet__replier,
+      .wm-ecrire__duree,
+      .wm-onglet,
+      .wm-filtre,
+      .wm-question__bouton,
+      .wm-profil-page__bouton,
+      .wm-demandes-rp__filtre,
+      .wm-demandes-rp__onglet,
+      .wm-demandes-rp__bouton,
+      .wm-demandes-rp__ecrire,
+      .wm-demandes-rp__deposer,
+      .wm-guichet__lien,
+      .wm-zonerp__entrer,
+      .wm-tw__bouton,
+      .wm-carte__vue,
+      .wm-carte__tri,
+      .wm-carte__option,
+      .wm-sondage__bouton,
+      .wm-pension__bouton,
+      .wm-zonerp__tag,
+      .wm-rp__vue,
+      .wm-rp__colonnes-bouton,
+      .wm-ecrire__onglet,
+      .wm-ecrire__ou-choix,
+      .wm-forme__seg,
+      .wm-histoire__champ-valeur,
+      .wm-histoire__bascule,
+      .wm-histoire__champ-oter,
+      .wm-histoire__moment-oter,
+      .wm-histoire__lier,
+      .rep-button,
+      a.profile-icon
+    ) {
+    min-height: 40px;
+  }
+
+  #modernbb :is(
+      .wm-boutique__pas,
+      .wm-carte__zoom-bouton,
+      .wm-histoire__moment-fleche,
+      .wmf-form__balise,
+      .pag-img,
+      a.profile-icon
+    ) {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  #modernbb .wm-forme__teinte {
+    width: 34px;
+    height: 34px;
+  }
+
+  #modernbb .sceditor-container .sceditor-toolbar a.sceditor-button {
+    width: 34px;
+    height: 38px;
+  }
+
+  #modernbb a.wm-pied-suggestion__lien,
+  #modernbb a.wm-retour__nom {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  @media (max-width: 760px) {
+    #modernbb .wm-nav__liens,
+    #modernbb .wm-retour,
+    #modernbb .wm-annexe__sommaire {
+      scrollbar-width: none;
+    }
+  }
 }
 

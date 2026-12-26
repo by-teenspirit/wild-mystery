@@ -54,6 +54,7 @@ css/52-le-refuge.css
 css/53-la-table-des-types.css
 css/53-mon-coin.css
 css/54-l-usage-du-carnet.css
+css/55-au-telephone.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -167,6 +168,7 @@ outils/groupes.mjs
 outils/hors-nature.py
 outils/icones.py
 outils/jamais-agrandi.mjs
+outils/jetons-secours.py
 outils/jetons.py
 outils/les-identifiants.py
 outils/lignees-des-oeufs.py

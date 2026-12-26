@@ -1109,7 +1109,10 @@ function habillerLaToolbar(toolbar: HTMLElement): void {
   const commeLeVoisin: readonly (readonly [string, string])[] = vu === undefined || vu === null
     ? [["font-size", "inherit"], ["font-family", "inherit"], ["font-weight", "inherit"]]
     : [
-      ["font-size", vu.fontSize],
+      //  `--cloche-corps` : au téléphone, la feuille 55 la met à zéro et
+      //  il ne reste que la cloche. Écrit en ligne, le corps n'obéirait
+      //  à aucune règle.
+      ["font-size", `var(--cloche-corps, ${vu.fontSize})`],
       ["font-family", vu.fontFamily],
       ["font-weight", vu.fontWeight],
     ];

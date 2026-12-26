@@ -1349,10 +1349,17 @@ const petit = await p.evaluate(() => {
   return {
     enroule: getComputedStyle(b).flexWrap,
     l: b.getBoundingClientRect().width,
+    h: Math.round(b.getBoundingClientRect().height),
     debord: document.documentElement.scrollWidth > document.documentElement.clientWidth,
   };
 });
-dire("la barre s'enroule sur petit écran", petit.enroule === "wrap", JSON.stringify(petit));
+//  « Repasse complète de la version mobile », 26 décembre : enroulée,
+//  elle prenait 196 px et restait collée. Les liens défilent.
+dire(
+  "la barre tient sur une ligne sur petit écran",
+  petit.enroule === "nowrap" && petit.h === 56 && !petit.debord,
+  JSON.stringify(petit),
+);
 dire("et rien ne déborde", !petit.debord);
 
 //  10 · DÉCONNECTÉE, ON NE PERD PAS « CONNEXION »
@@ -2236,8 +2243,8 @@ dire(
 //  de 500 elle passe à 156 — mais le bloc `@media (max-width: 760px)`
 //  a déjà pris le relais pour les deux panneaux.
 //
-//  On vérifie donc la VRAIE règle à cette largeur : les deux partent du
-//  bas de la toolbar, pas de la barre, et prennent tout l'écran. À 390,
+//  On vérifie donc la VRAIE règle à cette largeur : les deux partent de
+//  la même ligne et prennent tout l'écran. À 390,
 //  un panneau latéral est un écran, pas un côté — et comme ils sont
 //  exclusifs, un seul le couvre à la fois.
 await p.setViewportSize({ width: 390, height: 844 });
@@ -2270,13 +2277,13 @@ dire(
 //  coureur de CI n'a pas les mêmes qu'ici, les cinq liens peuvent tenir
 //  sur une ligne, et le test tombe sur une machine où le code est juste.
 //
-//  On garde la règle, on jette la conséquence. La règle est : sous 760,
-//  les deux panneaux partent du bas de la TOOLBAR. Que la barre fasse
-//  56 ou 156 ne la change pas — et c'est justement pour ça qu'on a écrit
-//  la règle comme ça.
+//  DEPUIS LE 26 DÉCEMBRE, la barre tient sur une ligne de 56 à toute
+//  largeur : elle ne dépend plus des polices. Les deux panneaux partent
+//  donc de SON bas — partis de la toolbar, ils avaient leurs premières
+//  lignes derrière elle.
 dire(
-  "et de celle de la toolbar, pas de la barre",
-  `${etroit.tiroir}px` === etroit.toolbar,
+  "et c'est le bas de la barre, sous la toolbar : rien n'est caché",
+  etroit.tiroir === parseInt(etroit.toolbar, 10) + etroit.hauteurBarre,
   JSON.stringify({ haut: etroit.tiroir, toolbar: etroit.toolbar, barre: etroit.hauteurBarre }),
 );
 dire(
@@ -2592,7 +2599,9 @@ await p.evaluate(() => {
     const lien = li?.querySelector("a.wm-pied-suggestion__lien");
     const parent = li?.parentElement;
     return {
-      dansLaBarre: document.querySelectorAll('nav.wm-nav a[href="/t997-faq-suggestions"], nav.wm-nav .wm-nav__suggestion').length,
+      dansLaBarre: document.querySelectorAll(
+        'nav.wm-nav a[href="/t997-faq-suggestions"], nav.wm-nav .wm-nav__suggestion',
+      ).length,
       compteArrive: (document.querySelector(".wm-nav__droite")?.childElementCount ?? 0) > 0,
       lignes: document.querySelectorAll("li.wm-pied-suggestion").length,
       enTete: li !== null && li !== undefined && parent.firstElementChild === li,
@@ -2607,7 +2616,9 @@ await p.evaluate(() => {
               parseFloat(getComputedStyle(parent).paddingRight)),
         ) <= 1
         : false,
-      contrasteQuestion: li ? globalThis.__contraste(li.querySelector(".wm-pied-suggestion__question")) : null,
+      contrasteQuestion: li
+        ? globalThis.__contraste(li.querySelector(".wm-pied-suggestion__question"))
+        : null,
       contrasteLien: lien ? globalThis.__contraste(lien) : null,
     };
   };

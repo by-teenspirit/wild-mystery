@@ -697,7 +697,8 @@ ${carte(
   );
   dire(
     "le tag ne fait plus la hauteur d'un bouton",
-    vu.hauteurTag !== null && vu.hauteurTag <= 18,
+    //  20 et plus 18 : l'étiquette passe à 11,5 px au téléphone.
+    vu.hauteurTag !== null && vu.hauteurTag <= 20,
     `${vu.hauteurTag}px`,
   );
   dire("la pastille de type a sa couleur", vu.typeColore === true);

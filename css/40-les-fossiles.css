@@ -201,7 +201,7 @@
   .wm-fossiles__nom,
 #modernbb .wm-fossiles__case[data-wm-a="rien"]:has(.wm-fossiles__morceau--absent)
   .wm-fossiles__espece {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 /*  ── LES MARGES DE `p`, LE PIÈGE DÉJÀ VU TROIS FOIS ────────────────

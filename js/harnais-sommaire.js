@@ -4922,11 +4922,14 @@ ${demande}`;
     return true;
   }
   function amenerLActive(sommaire) {
-    if (sommaire.scrollHeight <= sommaire.clientHeight) return;
     const active = sommaire.querySelector('[aria-current="page"]');
     if (active === null) return;
     const liste3 = sommaire.getBoundingClientRect();
     const cible2 = active.getBoundingClientRect();
+    if (sommaire.scrollWidth > sommaire.clientWidth) {
+      sommaire.scrollLeft += cible2.left - liste3.left - (sommaire.clientWidth - cible2.width) / 2;
+    }
+    if (sommaire.scrollHeight <= sommaire.clientHeight) return;
     if (cible2.top >= liste3.top && cible2.bottom <= liste3.bottom) return;
     sommaire.scrollTop += cible2.top - liste3.top - (sommaire.clientHeight - cible2.height) / 2;
   }

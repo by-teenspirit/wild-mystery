@@ -1475,6 +1475,8 @@ console.log("\n── les bottins ──");
       faibles: [...new Set(faibles)],
       debordent: [...document.querySelectorAll("#modernbb *")].filter((e) => {
         const b = e.getBoundingClientRect();
+        //  La barre et le sommaire défilent au doigt depuis le 26 décembre.
+        if (e.closest(".wm-retour, .wm-annexe__sommaire") !== null) return false;
         return b.width > 0 && b.right > document.documentElement.clientWidth + 1;
       }).map((e) => e.className).slice(0, 4),
       //  `08-annexes.css` JUSTIFIE TOUT PARAGRAPHE D'ANNEXE, et une
@@ -1948,6 +1950,7 @@ for (
       //  page entière sous le doigt.
       trop: Array.from(document.querySelectorAll("#modernbb *"))
         .filter((e) =>
+          e.closest(".wm-retour, .wm-annexe__sommaire") === null &&
           e.getBoundingClientRect().right > document.documentElement.clientWidth + 1
         )
         .map((e) => e.className).slice(0, 3),

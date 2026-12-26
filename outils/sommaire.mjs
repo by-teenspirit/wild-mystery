@@ -20,11 +20,7 @@
 //    3 · sa barre de défilement se voit ;
 //    4 · l'entrée active est visible à l'arrivée, même en bas de liste,
 //        et la page n'a pas bougé pour ça ;
-//    5 · sur petit écran, RIEN n'a changé.
-//
-//  LE 5 N'EST PAS DÉCORATIF : le plafond et le défilement propres au
-//  sommaire collé seraient un défaut sur un téléphone, où il passe
-//  au-dessus du texte dans le fil de la page.
+//    5 · sur petit écran, il tient sur une ligne qui défile de côté.
 //
 //  Usage : deno task sommaire
 // ════════════════════════════════════════════════════════════════════
@@ -266,10 +262,10 @@ await p.close();
 
 // ── 5 · SUR PETIT ÉCRAN, RIEN N'A CHANGÉ ───────────────────────────
 console.log("\n── SUR UN TÉLÉPHONE ───────────────────────────────────");
-p = await monter("pages/annexe-par-ou-commencer.html", "par-ou-commencer", {
-  largeur: 390,
-  hauteur: 844,
-});
+//  « Repasse complète de la version mobile », 26 décembre : les quinze
+//  entrées passaient avant le texte, sept cents pixels. Elles tiennent
+//  sur une ligne qui défile de côté, ouverte sur l'annexe où l'on est.
+p = await monter("pages/annexe-credits.html", "credits", { largeur: 390, hauteur: 844 });
 m = await releve(p);
 dire(
   "LE SOMMAIRE EST DANS LE FIL DE LA PAGE, décollé",
@@ -277,9 +273,19 @@ dire(
   `position ${m.position}`,
 );
 dire(
-  "AUCUN PLAFOND, AUCUN DÉFILEMENT PROPRE — un panneau à faire défiler dans un téléphone serait pire que le défaut corrigé",
-  !m.defile && m.overflowY === "visible",
-  `overflow-y ${m.overflowY} · ${m.scrollHeight} dans ${m.clientHeight}`,
+  "IL TIENT SUR UNE LIGNE, sans rien à faire défiler de haut en bas",
+  !m.defile && m.clientHeight <= 60,
+  `${m.scrollHeight} dans ${m.clientHeight}`,
+);
+const auDoigt = await p.evaluate(() => {
+  const a = document.querySelector('.wm-annexe__sommaire [aria-current="page"]');
+  const b = a?.getBoundingClientRect();
+  return b === undefined ? null : { gauche: Math.round(b.left), droite: Math.round(b.right) };
+});
+dire(
+  "ET L'ANNEXE OÙ L'ON EST EST À L'ÉCRAN",
+  auDoigt !== null && auDoigt.gauche >= 0 && auDoigt.droite <= 390,
+  JSON.stringify(auDoigt),
 );
 await p.close();
 
