@@ -55,6 +55,7 @@ css/53-la-table-des-types.css
 css/53-mon-coin.css
 css/54-l-usage-du-carnet.css
 css/55-au-telephone.css
+css/57-mes-rp.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -566,6 +567,7 @@ src/contrat/infobulle.supabase.test.ts
 src/contrat/journal.supabase.test.ts
 src/contrat/marche.supabase.test.ts
 src/contrat/medailles.supabase.test.ts
+src/contrat/mes-rp.supabase.test.ts
 src/contrat/miracle.supabase.test.ts
 src/contrat/mon-ecriture.supabase.test.ts
 src/contrat/mon-sujet.supabase.test.ts
@@ -705,6 +707,8 @@ src/navigateur/jauge-d-experience.test.ts
 src/navigateur/jauge-d-experience.ts
 src/navigateur/marche.test.ts
 src/navigateur/marche.ts
+src/navigateur/mes-rp-attente.test.ts
+src/navigateur/mes-rp-attente.ts
 src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
 src/navigateur/miracle.test.ts
@@ -964,6 +968,7 @@ supabase/migrations/0169_la_fouille_trouve_des_oeufs_et_des_ct.sql
 supabase/migrations/0170_le_staff_compte_ses_comptes_de_service.sql
 supabase/migrations/0171_les_presentations_validees_ont_leur_auteur.sql
 supabase/migrations/0172_les_images_de_la_chronologie.sql
+supabase/migrations/0173_mes_rp_par_ce_qui_m_attend.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

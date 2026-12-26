@@ -538,41 +538,91 @@
             <header class="wm-carnet__entete">
               <p class="wm-carnet__surtitre">Le carnet de bord</p>
               <h1 class="wm-carnet__titre">Mes <b>RP</b></h1>
-              <p class="wm-carnet__chapo">
-            Ton tableau. Il se remplit tout seul depuis le forum : le titre, le
-            lieu, qui joue avec toi et à qui c'est d'écrire. Tu peux ajouter un
-            RP convenu qui n'a pas encore commencé, et dire où en est chacun.
-          </p>
             </header>
 
-            <div class="wm-carnet__bloc">
-              <p class="wm-histoire__etiquette">Ajouter un RP prévu</p>
-              <div class="wm-liens__ajout">
-                <label class="wm-liens__champ">
-                  <span>L'adresse du sujet</span>
-                  <input type="text" data-wm-rp-neuf-adresse
-                    placeholder="https://mysteryinrhode.forumactif.com/t996-…">
-                </label>
-                <label class="wm-liens__champ">
-                  <span>Ou juste un titre</span>
-                  <input type="text" data-wm-rp-neuf-titre placeholder="Un café, deux silences">
-                </label>
-                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                  data-wm-rp-ajouter>
-              Ajouter
-            </button>
+            <div class="wm-rp__barre">
+              <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
+                <button type="button" class="wm-rp__vue" data-wm-rp-vue="attente" aria-pressed="true">
+                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false"
+                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M4 5.6h12M4 10h12M4 14.4h8" /></svg>
+                  <span class="wm-rp__vue-mot">Par ce qui m'attend</span></button>
+                <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau" aria-pressed="false">
+                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false"
+                    fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3.4 4.2h3.6v11.6H3.4ZM8.2 4.2h3.6v8.2H8.2ZM13 4.2h3.6v5.4H13Z" /></svg>
+                  <span class="wm-rp__vue-mot">Tableau</span></button>
               </div>
-              <p class="wm-histoire__aide" data-wm-rp-dit role="status"></p>
+              <details class="wm-rp__colonnes" hidden>
+                <summary class="wm-rp__colonnes-bouton">Colonnes</summary>
+                <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
+              </details>
+              <label class="wm-carnet__hors-ecran" for="wm-rp-cherche">Chercher un RP</label>
+              <input id="wm-rp-cherche" class="wm-rp__cherche" type="search" data-wm-rp-cherche
+                placeholder="Chercher un RP, un partenaire, un lieu…" autocomplete="off">
+              <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                data-wm-rp-ajout-ouvrir aria-expanded="false" aria-controls="wm-rp-ajout">+ un RP</button>
             </div>
-
+            <div class="wm-rp__ajout" id="wm-rp-ajout" data-wm-rp-ajout hidden>
+              <div class="wm-rp__ajout-tete">
+                <h2 class="wm-carnet__bloc-titre">Ajouter un RP</h2>
+                <button type="button" class="wm-tuto__fermer" data-wm-rp-ajout-fermer>
+                  <span aria-hidden="true">×</span><span class="wm-carnet__hors-ecran">Fermer</span>
+                </button>
+              </div>
+              <div class="wm-rp__ajout-grille">
+                <div>
+                  <label class="wm-rp__ajout-champ"><span>Le sujet existe déjà</span>
+                    <input type="text" data-wm-rp-neuf-adresse autocomplete="off"
+                      placeholder="https://mysteryinrhode.forumactif.com/t996-…"></label>
+                  <p class="wm-histoire__aide" data-wm-rp-neuf-trouve role="status"></p>
+                  <p class="wm-rp__ajout-ou">ou il n'existe pas encore</p>
+                  <label class="wm-rp__ajout-champ"><span>Un titre de travail</span>
+                    <input type="text" data-wm-rp-neuf-titre maxlength="160"
+                      placeholder="Un café, deux silences"></label>
+                </div>
+                <div>
+                  <label class="wm-rp__ajout-champ"><span>Avec qui</span>
+                    <span class="wm-rp__puces" data-wm-rp-neuf-puces></span>
+                    <input type="text" data-wm-rp-neuf-avec maxlength="40" autocomplete="off"
+                      placeholder="Son pseudo, puis Entrée"></label>
+                  <div class="wm-rp__trouves" data-wm-rp-neuf-trouves></div>
+                </div>
+                <div>
+                  <p class="wm-rp__ajout-champ"><span>Où, si tu le sais</span></p>
+                  <input type="search" class="wm-rp__lieu-cherche" data-wm-rp-neuf-lieu-cherche
+                    placeholder="Chercher un lieu" aria-label="Chercher un lieu" autocomplete="off">
+                  <div class="wm-rp__lieux" data-wm-rp-neuf-lieux role="radiogroup"
+                    aria-label="Le lieu"></div>
+                </div>
+                <div>
+                  <label class="wm-rp__ajout-champ"><span>Une note pour toi</span>
+                    <textarea data-wm-rp-neuf-note rows="4" maxlength="600"
+                      placeholder="L'idée, ce qu'on s'est dit en MP…"></textarea></label>
+                </div>
+              </div>
+              <div class="wm-rp__ajout-pied">
+                <p class="wm-histoire__aide" data-wm-rp-dit role="status">Un RP prévu le reste
+                  jusqu'à ton premier message ; la relève le range ensuite toute seule.</p>
+                <button type="button" class="wm-carnet__bouton" data-wm-rp-ajout-annuler>Annuler</button>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-rp-ajouter>Ajouter le RP</button>
+              </div>
+            </div>
+            <p class="wm-rp__compte" data-wm-rp-compte></p>
+            <div class="wm-rp__attente" data-wm-rp-attente></div>
+            <div class="wm-rp__tableau" data-wm-rp-tableau hidden></div>
+            <div class="wm-rp__jeu-bloc" data-wm-rp-jeu-bloc hidden>
+              <div class="wm-rp__partie-tete"><h2 class="wm-rp__partie-titre">Ton jeu</h2>
+                <span>depuis ton arrivée à Rhode</span></div>
+              <div class="wm-rp__jeu" data-wm-rp-jeu></div>
+            </div>
             <button type="button" class="wm-tuto__bouton" data-wm-tuto-ouvrir
               aria-expanded="false" aria-controls="wm-tuto-rp">
               <span aria-hidden="true">?</span>
               <span class="wm-carnet__hors-ecran">Comment ça marche</span>
             </button>
-
-            <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche"
-              hidden>
+            <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche" hidden>
               <div class="wm-tuto__tete">
                 <h2 class="wm-tuto__titre">Comment ça marche</h2>
                 <button type="button" class="wm-tuto__fermer" data-wm-tuto-fermer>
@@ -581,106 +631,21 @@
                 </button>
               </div>
               <div class="wm-tuto__corps">
-                <h3>Le tableau se remplit tout seul</h3>
-                <p>
-              La relève passe sur le forum et range chaque sujet où tu as écrit :
-              le titre, le lieu, qui joue avec toi, et qui a posté en dernier.
-              Tu n'as rien à recopier.
-            </p>
-                <h3>Les cinq colonnes</h3>
-                <p>
-              <b>Prévu</b> : convenu, pas commencé. <b>En cours</b> : ça tourne.
-              <b>Solo</b> : tu écris seul, personne n'est attendu — même si le jeu
-              poste dans le sujet. <b>En pause</b> : mis de côté sans le clore.
-              <b>Clôturé</b> : fini. Tu peux replier cette dernière colonne.
-            </p>
-                <h3>Changer une carte de colonne</h3>
-                <p>
-              Attrape-la et dépose-la ailleurs. Au clavier, passe en vue
-              <b>Liste</b> : chaque ligne y porte le même menu d'état.
-            </p>
-                <h3>Ajouter un RP prévu</h3>
-                <p>
-              Colle l'adresse du sujet. Une carte ajoutée là est « prévue » : un
-              RP convenu où tu n'as pas encore écrit. Dès que tu y postes, la
-              relève la remplit avec le vrai titre et le dernier message.
-            </p>
-                <h3>Les étiquettes de lieu</h3>
-                <p>
-              Elles se déduisent du forum où vit le sujet, donc elles ne peuvent
-              pas se désaccorder. Un forum que le carnet ne connaît pas s'affiche
-              sans étiquette plutôt qu'avec une fausse.
-            </p>
+                <h3>Tout se remplit tout seul</h3>
+                <p>La relève passe sur le forum et range chaque sujet où tu as écrit : le
+                  titre, le lieu, qui joue avec toi, et qui a posté en dernier.</p>
+                <h3>Par ce qui m'attend</h3>
+                <p><b>À toi d'écrire</b> : le dernier message n'est pas le tien, le plus
+                  ancien en premier. <b>Chez les autres</b> : tu as écrit en dernier.
+                  <b>Le reste</b> : prévus, solos, en pause, abandonnés et clôturés.</p>
+                <h3>Ranger un RP</h3>
+                <p>Chaque RP a son menu d'état. Dans le tableau, tu peux aussi attraper une
+                  carte et la déposer dans une autre colonne.</p>
+                <h3>Ajouter un RP</h3>
+                <p>Colle l'adresse du sujet, ou donne juste un titre s'il n'existe pas encore.
+                  Quand le sujet sera ouvert, « Rattacher » le relie à ton RP.</p>
               </div>
             </aside>
-
-            <div class="wm-carnet__bloc">
-
-              <div class="wm-carnet__bloc-tete wm-rp__tete">
-                <h2 class="wm-carnet__bloc-titre">Mes RP</h2>
-                <div class="wm-rp__reglages">
-
-                  <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
-
-                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau"
-                      aria-pressed="true">
-                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                        focusable="false" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
-                        <path
-                          d="M8.2 4.2h3.6v8.2H8.2Z" />
-                        <path d="M13 4.2h3.6v5.4H13Z" />
-                      </svg>
-                      <span class="wm-rp__vue-mot">Tableau</span>
-                    </button>
-                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="liste"
-                      aria-pressed="false">
-                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                        focusable="false" fill="none" stroke="currentColor"
-                        stroke-width="1.5" stroke-linecap="round">
-                        <path
-                          d="M4 5.6h12M4 10h12M4 14.4h8" />
-                      </svg>
-                      <span class="wm-rp__vue-mot">Liste</span>
-                    </button>
-                  </div>
-
-                  <details class="wm-rp__colonnes">
-                    <summary class="wm-rp__colonnes-bouton">
-                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                        focusable="false" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
-                        <path
-                          d="M8.2 4.2h3.6v11.6H8.2Z" />
-                        <path
-                          d="M13 4.2h3.6v11.6H13Z" stroke-dasharray="2 2" />
-                      </svg>
-                      <span>Colonnes</span>
-                    </summary>
-                    <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
-                  </details>
-                </div>
-              </div>
-              <p class="wm-carnet__bloc-dit" data-wm-rp-compte></p>
-
-              <div class="wm-rp__tableau" data-wm-rp-tableau></div>
-
-              <div class="wm-boites__onglets wm-rp__filtres" role="group"
-                aria-label="Quels RP montrer" data-wm-rp-filtres hidden>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="tous"
-                  aria-pressed="true">Tous</button>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="a-moi"
-                  aria-pressed="false">À moi d'écrire</button>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="prevu"
-                  aria-pressed="false">Prévus</button>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="cloture"
-                  aria-pressed="false">Clôturés</button>
-              </div>
-              <ul class="wm-rp__liste" data-wm-rp-liste hidden></ul>
-            </div>
-
             <div class="wm-carnet__bloc wm-rp__sms-bloc" data-wm-rp-sms-bloc hidden>
               <div class="wm-carnet__bloc-tete">
                 <h2 class="wm-carnet__bloc-titre">Mes SMS</h2>
@@ -688,7 +653,6 @@
               </div>
               <ul class="wm-rp__sms" data-wm-rp-sms></ul>
             </div>
-
             <dialog class="wm-rp__grand" data-wm-rp-grand aria-labelledby="wm-rp-grand-titre">
               <div class="wm-rp__grand-tete">
                 <a class="wm-rp__grand-titre" id="wm-rp-grand-titre" data-wm-rp-grand-titre
@@ -701,7 +665,6 @@
               <p class="wm-rp__carte-lieu" data-wm-rp-grand-lieu></p>
               <p class="wm-rp__carte-avec" data-wm-rp-grand-avec></p>
               <p class="wm-rp__grand-extrait" data-wm-rp-grand-extrait></p>
-
               <div class="wm-rp__invites">
                 <p class="wm-histoire__etiquette">Avec qui tu écris</p>
                 <ul class="wm-rp__invites-liste" data-wm-rp-grand-invites></ul>
@@ -719,7 +682,6 @@
               le sujet. Dès qu'ils y écriront, la relève les ajoutera d'elle-même.
             </p>
               </div>
-
               <div class="wm-rp__butin" data-wm-rp-grand-butin hidden>
                 <p class="wm-histoire__etiquette">Si tu clôtures ce sujet</p>
                 <ul class="wm-rp__butin-liste" data-wm-rp-grand-butin-liste></ul>
@@ -743,7 +705,6 @@
                 <span class="wm-histoire__aide" data-wm-rp-grand-dit role="status"></span>
               </div>
             </dialog>
-
             <dialog class="wm-rp__confirme" data-wm-rp-confirme
               aria-labelledby="wm-rp-confirme-titre">
               <p class="wm-rp__confirme-titre" id="wm-rp-confirme-titre">Retirer ce RP ?</p>

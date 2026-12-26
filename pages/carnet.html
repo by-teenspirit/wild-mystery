@@ -872,54 +872,91 @@
             <header class="wm-carnet__entete">
               <p class="wm-carnet__surtitre">Le carnet de bord</p>
               <h1 class="wm-carnet__titre">Mes <b>RP</b></h1>
-              <p class="wm-carnet__chapo">
-            Ton tableau. Il se remplit tout seul depuis le forum : le titre, le
-            lieu, qui joue avec toi et à qui c'est d'écrire. Tu peux ajouter un
-            RP convenu qui n'a pas encore commencé, et dire où en est chacun.
-          </p>
             </header>
-
-            <!-- ── ajouter un RP prévu ────────────────────────────────── -->
-            <div class="wm-carnet__bloc">
-              <p class="wm-histoire__etiquette">Ajouter un RP prévu</p>
-              <div class="wm-liens__ajout">
-                <label class="wm-liens__champ">
-                  <span>L'adresse du sujet</span>
-                  <input type="text" data-wm-rp-neuf-adresse
-                    placeholder="https://mysteryinrhode.forumactif.com/t996-…">
-                </label>
-                <label class="wm-liens__champ">
-                  <span>Ou juste un titre</span>
-                  <input type="text" data-wm-rp-neuf-titre placeholder="Un café, deux silences">
-                </label>
-                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
-                  data-wm-rp-ajouter>
-              Ajouter
-            </button>
+            <!-- 0173 · « Par ce qui m'attend » d'abord, le tableau ensuite. -->
+            <div class="wm-rp__barre">
+              <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
+                <button type="button" class="wm-rp__vue" data-wm-rp-vue="attente" aria-pressed="true">
+                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false"
+                    fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M4 5.6h12M4 10h12M4 14.4h8" /></svg>
+                  <span class="wm-rp__vue-mot">Par ce qui m'attend</span></button>
+                <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau" aria-pressed="false">
+                  <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false"
+                    fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3.4 4.2h3.6v11.6H3.4ZM8.2 4.2h3.6v8.2H8.2ZM13 4.2h3.6v5.4H13Z" /></svg>
+                  <span class="wm-rp__vue-mot">Tableau</span></button>
               </div>
-              <p class="wm-histoire__aide" data-wm-rp-dit role="status"></p>
+              <details class="wm-rp__colonnes" hidden>
+                <summary class="wm-rp__colonnes-bouton">Colonnes</summary>
+                <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
+              </details>
+              <label class="wm-carnet__hors-ecran" for="wm-rp-cherche">Chercher un RP</label>
+              <input id="wm-rp-cherche" class="wm-rp__cherche" type="search" data-wm-rp-cherche
+                placeholder="Chercher un RP, un partenaire, un lieu…" autocomplete="off">
+              <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                data-wm-rp-ajout-ouvrir aria-expanded="false" aria-controls="wm-rp-ajout">+ un RP</button>
             </div>
-
-            <!--  ── L'AIDE SORT DU TEXTE ──────────────────────────────────
-
-                  « Tous les boutons, tu les mets en bas à droite, pour pas
-                  que ça gêne la lecture. Et au clic, ça ouvre un panneau à
-                  droite. » — 20 novembre.
-
-                  Ce qui était trois paragraphes d'explication au milieu de
-                  la page tient maintenant derrière un « ? ». Le bouton est
-                  en position fixe : il suit la lecture au lieu de la
-                  couper. Il vit DANS la page « Mes RP », donc il disparaît
-                  avec elle — un bouton fixe dans un onglet caché ne se
-                  dessine pas, et il n'y a rien à éteindre à la main.  -->
+            <div class="wm-rp__ajout" id="wm-rp-ajout" data-wm-rp-ajout hidden>
+              <div class="wm-rp__ajout-tete">
+                <h2 class="wm-carnet__bloc-titre">Ajouter un RP</h2>
+                <button type="button" class="wm-tuto__fermer" data-wm-rp-ajout-fermer>
+                  <span aria-hidden="true">×</span><span class="wm-carnet__hors-ecran">Fermer</span>
+                </button>
+              </div>
+              <div class="wm-rp__ajout-grille">
+                <div>
+                  <label class="wm-rp__ajout-champ"><span>Le sujet existe déjà</span>
+                    <input type="text" data-wm-rp-neuf-adresse autocomplete="off"
+                      placeholder="https://mysteryinrhode.forumactif.com/t996-…"></label>
+                  <p class="wm-histoire__aide" data-wm-rp-neuf-trouve role="status"></p>
+                  <p class="wm-rp__ajout-ou">ou il n'existe pas encore</p>
+                  <label class="wm-rp__ajout-champ"><span>Un titre de travail</span>
+                    <input type="text" data-wm-rp-neuf-titre maxlength="160"
+                      placeholder="Un café, deux silences"></label>
+                </div>
+                <div>
+                  <label class="wm-rp__ajout-champ"><span>Avec qui</span>
+                    <span class="wm-rp__puces" data-wm-rp-neuf-puces></span>
+                    <input type="text" data-wm-rp-neuf-avec maxlength="40" autocomplete="off"
+                      placeholder="Son pseudo, puis Entrée"></label>
+                  <div class="wm-rp__trouves" data-wm-rp-neuf-trouves></div>
+                </div>
+                <div>
+                  <p class="wm-rp__ajout-champ"><span>Où, si tu le sais</span></p>
+                  <input type="search" class="wm-rp__lieu-cherche" data-wm-rp-neuf-lieu-cherche
+                    placeholder="Chercher un lieu" aria-label="Chercher un lieu" autocomplete="off">
+                  <div class="wm-rp__lieux" data-wm-rp-neuf-lieux role="radiogroup"
+                    aria-label="Le lieu"></div>
+                </div>
+                <div>
+                  <label class="wm-rp__ajout-champ"><span>Une note pour toi</span>
+                    <textarea data-wm-rp-neuf-note rows="4" maxlength="600"
+                      placeholder="L'idée, ce qu'on s'est dit en MP…"></textarea></label>
+                </div>
+              </div>
+              <div class="wm-rp__ajout-pied">
+                <p class="wm-histoire__aide" data-wm-rp-dit role="status">Un RP prévu le reste
+                  jusqu'à ton premier message ; la relève le range ensuite toute seule.</p>
+                <button type="button" class="wm-carnet__bouton" data-wm-rp-ajout-annuler>Annuler</button>
+                <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+                  data-wm-rp-ajouter>Ajouter le RP</button>
+              </div>
+            </div>
+            <p class="wm-rp__compte" data-wm-rp-compte></p>
+            <div class="wm-rp__attente" data-wm-rp-attente></div>
+            <div class="wm-rp__tableau" data-wm-rp-tableau hidden></div>
+            <div class="wm-rp__jeu-bloc" data-wm-rp-jeu-bloc hidden>
+              <div class="wm-rp__partie-tete"><h2 class="wm-rp__partie-titre">Ton jeu</h2>
+                <span>depuis ton arrivée à Rhode</span></div>
+              <div class="wm-rp__jeu" data-wm-rp-jeu></div>
+            </div>
             <button type="button" class="wm-tuto__bouton" data-wm-tuto-ouvrir
               aria-expanded="false" aria-controls="wm-tuto-rp">
               <span aria-hidden="true">?</span>
               <span class="wm-carnet__hors-ecran">Comment ça marche</span>
             </button>
-
-            <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche"
-              hidden>
+            <aside class="wm-tuto" id="wm-tuto-rp" data-wm-tuto aria-label="Comment ça marche" hidden>
               <div class="wm-tuto__tete">
                 <h2 class="wm-tuto__titre">Comment ça marche</h2>
                 <button type="button" class="wm-tuto__fermer" data-wm-tuto-fermer>
@@ -928,204 +965,21 @@
                 </button>
               </div>
               <div class="wm-tuto__corps">
-                <h3>Le tableau se remplit tout seul</h3>
-                <p>
-              La relève passe sur le forum et range chaque sujet où tu as écrit :
-              le titre, le lieu, qui joue avec toi, et qui a posté en dernier.
-              Tu n'as rien à recopier.
-            </p>
-                <h3>Les cinq colonnes</h3>
-                <p>
-              <b>Prévu</b> : convenu, pas commencé. <b>En cours</b> : ça tourne.
-              <b>Solo</b> : tu écris seul, personne n'est attendu — même si le jeu
-              poste dans le sujet. <b>En pause</b> : mis de côté sans le clore.
-              <b>Clôturé</b> : fini. Tu peux replier cette dernière colonne.
-            </p>
-                <h3>Changer une carte de colonne</h3>
-                <p>
-              Attrape-la et dépose-la ailleurs. Au clavier, passe en vue
-              <b>Liste</b> : chaque ligne y porte le même menu d'état.
-            </p>
-                <h3>Ajouter un RP prévu</h3>
-                <p>
-              Colle l'adresse du sujet. Une carte ajoutée là est « prévue » : un
-              RP convenu où tu n'as pas encore écrit. Dès que tu y postes, la
-              relève la remplit avec le vrai titre et le dernier message.
-            </p>
-                <h3>Les étiquettes de lieu</h3>
-                <p>
-              Elles se déduisent du forum où vit le sujet, donc elles ne peuvent
-              pas se désaccorder. Un forum que le carnet ne connaît pas s'affiche
-              sans étiquette plutôt qu'avec une fausse.
-            </p>
+                <h3>Tout se remplit tout seul</h3>
+                <p>La relève passe sur le forum et range chaque sujet où tu as écrit : le
+                  titre, le lieu, qui joue avec toi, et qui a posté en dernier.</p>
+                <h3>Par ce qui m'attend</h3>
+                <p><b>À toi d'écrire</b> : le dernier message n'est pas le tien, le plus
+                  ancien en premier. <b>Chez les autres</b> : tu as écrit en dernier.
+                  <b>Le reste</b> : prévus, solos, en pause, abandonnés et clôturés.</p>
+                <h3>Ranger un RP</h3>
+                <p>Chaque RP a son menu d'état. Dans le tableau, tu peux aussi attraper une
+                  carte et la déposer dans une autre colonne.</p>
+                <h3>Ajouter un RP</h3>
+                <p>Colle l'adresse du sujet, ou donne juste un titre s'il n'existe pas encore.
+                  Quand le sujet sera ouvert, « Rattacher » le relie à ton RP.</p>
               </div>
             </aside>
-
-            <!-- ── le tableau ─────────────────────────────────────────── -->
-            <div class="wm-carnet__bloc">
-              <!--  ── LE TITRE SUR SA LIGNE, LES CHOIX EN DESSOUS ───────
-
-                    « Tu peux mettre les options tableau et liste en dessous
-                    de "RPs" » — 20 novembre.
-
-                    Le titre et les trois groupes de boutons se partageaient
-                    une seule rangée : à 1184 px le titre se retrouvait
-                    coincé entre deux séries d'onglets, et on ne savait plus
-                    lequel commandait quoi. Le titre prend sa ligne ; les
-                    choix prennent la leur.  -->
-              <div class="wm-carnet__bloc-tete wm-rp__tete">
-                <h2 class="wm-carnet__bloc-titre">Mes RP</h2>
-                <div class="wm-rp__reglages">
-                  <!--  ── TROIS CONTRÔLES QUI SE RESSEMBLAIENT TROP, PUIS
-                            DEUX ────────────────────────────────────────────
-
-                        « Il me faut une vraie différence visuelle entre les
-                        onglets tableau & liste (ajoute une icône d'ailleurs).
-                        "Montrer les clôturés" : fais un switch. Et les
-                        filtres dans la liste. » — 23 novembre. Puis, une
-                        heure plus tard : « si on peut choisir quelles
-                        colonnes afficher, tu n'es plus obligé de mettre
-                        celui qui est tout à droite. »
-
-                        LE PREMIER DÉFAUT N'ÉTAIT PAS LA COULEUR : les trois
-                        groupes portaient la MÊME classe
-                        `.wm-boites__onglet`, donc la même pastille, le même
-                        remplissage à l'état coché. Sur une seule rangée, on
-                        ne pouvait pas savoir lequel commandait quoi —
-                        « Liste » et « Clôturés » étaient deux pastilles
-                        identiques qui ne font pas du tout la même chose.
-
-                        LE SECOND, C'EST QU'IL Y AVAIT UN CONTRÔLE DE TROP.
-                        J'avais défendu l'interrupteur des clôturés à côté du
-                        panneau : « deux gestes pour deux besoins ». Faux dès
-                        que le panneau existe — les clôturés sont une colonne
-                        comme les cinq autres, et deux chemins vers le même
-                        état finissent toujours par se contredire.
-
-                        DEUX QUESTIONS, DEUX FORMES :
-
-                          · COMMENT montrer → un sélecteur segmenté : une
-                            piste unique, le segment actif en relief. On voit
-                            qu'il y a deux états d'une même chose ;
-                          · QUELLES COLONNES, et QUELS RP → un panneau de
-                            cases pour les six colonnes, et les pastilles de
-                            filtre descendues AVEC la liste. Dans la rangée
-                            du titre, elles parlaient d'un contenu qui
-                            n'était pas en face.  -->
-                  <div class="wm-rp__vues" role="group" aria-label="Comment montrer">
-                    <!--  L'ICÔNE DIT LA FORME, PAS LE MOT : trois colonnes
-                          pour le tableau, trois rangées pour la liste. C'est
-                          ce qu'on voit à l'écran, en petit.  -->
-                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="tableau"
-                      aria-pressed="true">
-                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                        focusable="false" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
-                        <path
-                          d="M8.2 4.2h3.6v8.2H8.2Z" />
-                        <path d="M13 4.2h3.6v5.4H13Z" />
-                      </svg>
-                      <span class="wm-rp__vue-mot">Tableau</span>
-                    </button>
-                    <button type="button" class="wm-rp__vue" data-wm-rp-vue="liste"
-                      aria-pressed="false">
-                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                        focusable="false" fill="none" stroke="currentColor"
-                        stroke-width="1.5" stroke-linecap="round">
-                        <path
-                          d="M4 5.6h12M4 10h12M4 14.4h8" />
-                      </svg>
-                      <span class="wm-rp__vue-mot">Liste</span>
-                    </button>
-                  </div>
-                  <!--  ── CHOISIR SES COLONNES ──────────────────────────
-
-                        « La personne peut afficher les colonnes qu'elle
-                        souhaite. » Et, une heure après : « si on peut
-                        choisir quelles colonnes afficher, tu n'es plus
-                        obligé de mettre celui qui est tout à droite. »
-
-                        LES SIX SONT ICI, CLÔTURÉS COMPRIS. Ils avaient leur
-                        interrupteur à part, et c'était un contrôle de trop
-                        dès que ce panneau a existé — deux chemins vers le
-                        même état finissent toujours par se contredire.
-
-                        LE PANNEAU EST UN `<details>` : il s'ouvre et se
-                        ferme sans une ligne de JavaScript, il se navigue au
-                        clavier tout seul, et Échap n'a rien à y faire.  -->
-                  <details class="wm-rp__colonnes">
-                    <summary class="wm-rp__colonnes-bouton">
-                      <svg class="wm-rp__vue-icone" viewBox="0 0 20 20" aria-hidden="true"
-                        focusable="false" fill="none" stroke="currentColor"
-                        stroke-width="1.5">
-                        <path d="M3.4 4.2h3.6v11.6H3.4Z" />
-                        <path
-                          d="M8.2 4.2h3.6v11.6H8.2Z" />
-                        <path
-                          d="M13 4.2h3.6v11.6H13Z" stroke-dasharray="2 2" />
-                      </svg>
-                      <span>Colonnes</span>
-                    </summary>
-                    <div class="wm-rp__colonnes-liste" data-wm-rp-colonnes></div>
-                  </details>
-                </div>
-              </div>
-              <p class="wm-carnet__bloc-dit" data-wm-rp-compte></p>
-              <!--  DEUX VUES, UNE SEULE SOURCE. Le tableau sert à CHANGER
-                    l'état — on dépose une carte dans une colonne — et la
-                    liste à LIRE : elle montre l'extrait, la date et le
-                    lieu, qu'une colonne étroite ne tient pas. Les deux
-                    écrivent la même chose, et la liste marche au clavier
-                    sans rien apprendre.  -->
-              <div class="wm-rp__tableau" data-wm-rp-tableau></div>
-              <!--  ── LES FILTRES VIVENT AVEC LA LISTE ──────────────────
-
-                    « Et les filtres dans la liste. » — 23 novembre.
-
-                    Ils ne servent QUE dans la vue liste — le tableau range
-                    déjà par colonnes, c'est son métier — et le JavaScript
-                    les cachait déjà en vue tableau. Mais ils étaient posés
-                    dans la rangée du TITRE : quatre pastilles qui
-                    apparaissaient en haut pour filtrer quelque chose qui se
-                    trouve en bas, à côté de deux autres groupes de
-                    pastilles identiques.
-
-                    Ici, ils touchent la liste qu'ils filtrent. Et les
-                    pastilles redeviennent lisibles : elles sont le seul
-                    groupe de pastilles de leur rangée.  -->
-              <div class="wm-boites__onglets wm-rp__filtres" role="group"
-                aria-label="Quels RP montrer" data-wm-rp-filtres hidden>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="tous"
-                  aria-pressed="true">Tous</button>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="a-moi"
-                  aria-pressed="false">À moi d'écrire</button>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="prevu"
-                  aria-pressed="false">Prévus</button>
-                <button type="button" class="wm-boites__onglet" data-wm-rp-filtre="cloture"
-                  aria-pressed="false">Clôturés</button>
-              </div>
-              <ul class="wm-rp__liste" data-wm-rp-liste hidden></ul>
-            </div>
-
-            <!--  ── LES SMS NE SONT PAS UNE TROISIÈME VUE ─────────────────
-
-                  « Tableau et liste c'est un style d'affichage des rps.
-                  Alors que les sms ça pourrait faire partie des deux
-                  onglets. Mais faudrait les afficher autrement. » —
-                  20 novembre.
-
-                  ELLE A RAISON, ET MON PREMIER JET AVAIT TORT : Tableau et
-                  Liste répondent à « comment les montrer », les SMS à
-                  « montrer quoi ». Les mettre sur la même rangée de boutons
-                  mélangeait deux questions, et choisir SMS faisait
-                  disparaître les RP — alors que ce sont deux choses qu'on
-                  regarde ensemble.
-
-                  LEUR BLOC EST DONC À PART, et il est là dans les DEUX
-                  vues. Et il s'affiche AUTREMENT : une rangée qui défile,
-                  des vignettes larges, aucune colonne et aucun menu d'état.
-                  Une conversation ne se range pas, elle se reprend.  -->
             <div class="wm-carnet__bloc wm-rp__sms-bloc" data-wm-rp-sms-bloc hidden>
               <div class="wm-carnet__bloc-tete">
                 <h2 class="wm-carnet__bloc-titre">Mes SMS</h2>
@@ -1133,21 +987,6 @@
               </div>
               <ul class="wm-rp__sms" data-wm-rp-sms></ul>
             </div>
-
-            <!--  ── LA CARTE EN GRAND ─────────────────────────────────────
-
-                  « Dans chaque card, pouvoir l'afficher en grand et mettre
-                  une description. » — 20 novembre.
-
-                  C'est un `<dialog>` et pas un div : la touche Échap le
-                  ferme, le reste de la page devient inerte, et le focus y
-                  entre sans qu'on ait à le pousser. Trois comportements
-                  qu'on écrirait mal à la main.
-
-                  IL EST VIDE DANS LA PAGE : son contenu change à chaque
-                  ouverture, donc il est rempli par le script. Ce qui est
-                  écrit ici, c'est la CHARPENTE — et les textes fixes, qui
-                  restent dans la page et pas dans le code.  -->
             <dialog class="wm-rp__grand" data-wm-rp-grand aria-labelledby="wm-rp-grand-titre">
               <div class="wm-rp__grand-tete">
                 <a class="wm-rp__grand-titre" id="wm-rp-grand-titre" data-wm-rp-grand-titre
@@ -1160,23 +999,6 @@
               <p class="wm-rp__carte-lieu" data-wm-rp-grand-lieu></p>
               <p class="wm-rp__carte-avec" data-wm-rp-grand-avec></p>
               <p class="wm-rp__grand-extrait" data-wm-rp-grand-extrait></p>
-
-              <!--  ── LES GENS QU'ON ATTEND ─────────────────────────────
-
-                    « Si la personne n'a pas encore répondu, faudrait
-                    pouvoir les rajouter manuellement. » — 23 novembre.
-
-                    UNE CARTE PRÉVUE N'A AUCUN PARTICIPANT RELEVÉ, et
-                    c'est normal : personne n'a posté. Elle affichait donc
-                    un vide alors que le joueur SAIT avec qui il va
-                    écrire. Ici il le dit.
-
-                    CE N'EST PAS LA MÊME VÉRITÉ QUE « qui a posté », et la
-                    base le tient dans deux tables pour ça : l'une est un
-                    fait du forum, l'autre une annotation qui peut être
-                    fausse. Le texte sous le champ le dit, parce qu'un
-                    joueur qui ne le saurait pas croirait avoir invité
-                    quelqu'un.  -->
               <div class="wm-rp__invites">
                 <p class="wm-histoire__etiquette">Avec qui tu écris</p>
                 <ul class="wm-rp__invites-liste" data-wm-rp-grand-invites></ul>
@@ -1194,23 +1016,6 @@
               le sujet. Dès qu'ils y écriront, la relève les ajoutera d'elle-même.
             </p>
               </div>
-
-              <!--  ── CE QUE LA CLÔTURE VERSERAIT ───────────────────────
-
-                    « Ce serait cool aussi d'avoir un récap pour les rps
-                    des zones sauvages de ce qu'on va récupérer si on
-                    clôture le sujet (rp solo et à plusieurs). » —
-                    20 novembre.
-
-                    IL NE S'AFFICHE QUE POUR UNE ZONE SAUVAGE, et
-                    seulement si le registre a noté quelque chose à ton
-                    nom dans ce sujet : ailleurs, il n'y a rien à verser,
-                    et un bloc vide qui dit « rien » ferait croire à une
-                    perte.
-
-                    LE TEXTE DIT « SI » ET PAS « TU GAGNES ». Rien n'est
-                    acquis avant la clôture : c'est la règle 1 du jeu, et
-                    c'est le même mot que le module posé dans le sujet. -->
               <div class="wm-rp__butin" data-wm-rp-grand-butin hidden>
                 <p class="wm-histoire__etiquette">Si tu clôtures ce sujet</p>
                 <ul class="wm-rp__butin-liste" data-wm-rp-grand-butin-liste></ul>
@@ -1234,24 +1039,6 @@
                 <span class="wm-histoire__aide" data-wm-rp-grand-dit role="status"></span>
               </div>
             </dialog>
-
-            <!--  ── ON DEMANDE AVANT D'EFFACER ──────────────────────────
-
-                  « Si on veut supprimer une carte, tu mets un "X", peu
-                  importe si c'est prévu ou dans une autre colonne. Et
-                  avoir une boîte de dialogue qui demande si on veut
-                  vraiment supprimer ce rp. » — 23 novembre.
-
-                  UN `<dialog>` ET PAS `confirm()` : la fenêtre du
-                  navigateur sort du cadre, n'a pas notre typographie, et
-                  se fait bloquer par certains réglages. Celle-ci est dans
-                  la page, elle se ferme à Échap, et le bouton qui efface
-                  est celui qui PORTE le danger — pas celui qui a le focus
-                  au départ.
-
-                  LE TITRE DU RP EST ÉCRIT DANS LA QUESTION. « Supprimer
-                  cette carte ? » ne dit pas laquelle quand on vient de
-                  cliquer sur la mauvaise.  -->
             <dialog class="wm-rp__confirme" data-wm-rp-confirme
               aria-labelledby="wm-rp-confirme-titre">
               <p class="wm-rp__confirme-titre" id="wm-rp-confirme-titre">Retirer ce RP ?</p>

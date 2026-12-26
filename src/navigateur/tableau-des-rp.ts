@@ -28,6 +28,10 @@ export type LigneDeRp = {
   //  est. La relève n'y touche pas (0059) ; vide tant que personne
   //  n'a rien écrit.
   readonly description: string;
+  //  LE LIEU CHOISI POUR UN RP PRÉVU (0173), tant que la relève n'a pas
+  //  écrit `forumId`. Facultatif : le Dashboard en descend des lignes
+  //  amputées.
+  readonly lieuChoisi?: number | null;
 };
 
 /** Ce que l'étiquette dit, une fois le calcul fait. */

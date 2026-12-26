@@ -465,6 +465,9 @@ async function monter(
     maPresentation = null,
     lesLiens = [],
     lesRp = [],
+    //  ── 0173 : les RP sans sujet et les visages ──────────────────
+    lesProjets = [],
+    lesVisages = [],
     lesCompagnons = [],
     //  ── LES GENS QU'ON ATTEND, TAPÉS À LA MAIN (0066) ─────────────
     //
@@ -987,6 +990,29 @@ async function monter(
         });
       }
       return route.fulfill({ status: 204, body: "" });
+    }
+
+    //  ── 0173 · LES RP DONT LE SUJET N'EXISTE PAS ENCORE ──────────
+    if (u.pathname.endsWith("/rest/v1/rp_projet")) {
+      const methode = route.request().method();
+      if (methode === "GET") {
+        appels.push({ ou: "lire-rp_projet" });
+        return route.fulfill({ contentType: "application/json", body: JSON.stringify(lesProjets) });
+      }
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: `${methode}-rp_projet`, corps, ou_quoi: u.search });
+      if (methode === "POST") {
+        return route.fulfill({
+          status: 201,
+          contentType: "application/json",
+          body: JSON.stringify([{ id: "projet-neuf", ...corps }]),
+        });
+      }
+      return route.fulfill({ status: 204, body: "" });
+    }
+    if (u.pathname.endsWith("/rest/v1/rpc/visages")) {
+      appels.push({ ou: "visages", corps: JSON.parse(route.request().postData() ?? "{}") });
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify(lesVisages) });
     }
 
     //  ── LES LIENS ET L'ÉTAT DE LA FICHE ──────────────────────────
@@ -4474,7 +4500,8 @@ const RP = [
   await q.waitForTimeout(300);
   const vu = await q.evaluate(() => ({
     nom: document.querySelector("[data-wm-carnet-nom]")?.textContent?.trim() ?? "",
-    etats: [...document.querySelectorAll(".wm-rp__etat")].map((e) => e.textContent.trim()),
+    autres: [...document.querySelectorAll('[data-wm-rp-partie="chez-les-autres"] [data-wm-rp-sujet]')]
+      .map((e) => e.getAttribute("data-wm-rp-sujet")),
   }));
   dire(
     "LE CARNET PORTE LE PSEUDO D'AUJOURD'HUI, pas celui du jour de la liaison",
@@ -4482,264 +4509,301 @@ const RP = [
     JSON.stringify(vu),
   );
   dire(
-    "et « à l'autre » redevient possible — sinon tout basculait vers elle",
+    "et « chez les autres » redevient possible — sinon tout basculait vers elle",
     //  « À l'autre » ne peut apparaître QUE si le dernier auteur est
     //  reconnu comme elle. Avec le pseudo figé, aucun ne l'était :
     //  c'est le symptôme « mes RP ne fonctionne pas ». Un seul suffit
     //  à prouver que la comparaison retombe sur ses pieds.
-    vu.etats.includes("à l'autre"),
-    JSON.stringify(vu.etats),
+    vu.autres.includes("977"),
+    JSON.stringify(vu.autres),
   );
   await q.close();
 }
 
 {
-  //  « À MOI D'ÉCRIRE » SE CALCULE, il n'est rangé nulle part : le
-  //  carnet regarde qui a écrit le dernier message. Et ce que la
-  //  personne a posé — prévu, en pause — passe avant le calcul.
+  //  0173 · « À MOI » SE CALCULE TOUJOURS DEPUIS LE DERNIER AUTEUR,
+  //  mais il se lit maintenant à la PARTIE où le RP tombe : « à toi
+  //  d'écrire », « chez les autres », « le reste ».
   const { q } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(300);
-  const vu = await q.evaluate(() => ({
-    //  LES ÉTIQUETTES DE LA LISTE, pas celles de toute la page : le
-    //  tableau en pose aussi, et son ORDRE suit les colonnes — qui ont
-    //  changé le 20 novembre. Une mesure qui prend les deux lots
-    //  mélangés dépend d'un ordre qui n'est pas celui qu'elle teste.
-    etats: [...document.querySelectorAll(".wm-rp__liste .wm-rp__etat")]
-      .map((e) => e.textContent.trim()),
-    compte: document.querySelector("[data-wm-rp-compte]")?.textContent?.trim(),
-    liens: [...document.querySelectorAll(".wm-rp__titre")].map((a) => a.getAttribute("href")),
-  }));
+  const vu = await q.evaluate(() => {
+    const ids = (partie) =>
+      [...document.querySelectorAll(`[data-wm-rp-partie="${partie}"] [data-wm-rp-sujet]`)]
+        .map((e) => e.getAttribute("data-wm-rp-sujet"));
+    return {
+      aMoi: ids("a-moi"),
+      autres: ids("chez-les-autres"),
+      plis: [...document.querySelectorAll("[data-wm-rp-pli]")].map((b) => b.textContent.trim()),
+      compte: document.querySelector("[data-wm-rp-compte]")?.textContent?.trim(),
+      lien: document.querySelector('[data-wm-rp-partie="a-moi"] .wm-rp__urgent-titre')
+        ?.getAttribute("href"),
+      qui: document.querySelector(".wm-rp__urgent-qui")?.textContent?.trim(),
+      extrait: document.querySelector(".wm-rp__urgent-extrait")?.textContent?.trim(),
+      repondre: document.querySelector('[data-wm-rp-repondre="996"]')?.getAttribute("href"),
+    };
+  });
   dire(
-    "« À MOI » SE CALCULE DEPUIS LE DERNIER AUTEUR, ET CE QU'ELLE A POSÉ PASSE AVANT",
-    vu.etats[0] === "à l'autre" && vu.etats[1] === "à moi d'écrire" &&
-      vu.etats[2] === "prévu" && /1 où c'est à toi/.test(vu.compte ?? "") &&
-      vu.liens[1] === "/t996-#15582",
+    "« À TOI D'ÉCRIRE », « CHEZ LES AUTRES », PUIS LE RESTE : CHAQUE RP TOMBE À SA PLACE",
+    vu.aMoi.join() === "996" && vu.autres.join() === "977" && vu.plis.join() === "Prévu 1" &&
+      /1 où c'est à toi/.test(vu.compte ?? "") && vu.lien === "/t996-#15582" &&
+      /^Murphy a écrit le 28 octobre/.test(vu.qui ?? "") && vu.extrait === "« Le vent se lève. »" &&
+      vu.repondre === "/t996-#15582",
     JSON.stringify(vu),
   );
   await q.close();
 }
 
 {
-  //  LE TIRET N'EST PAS DÉCORATIF, et ce contrôle existe parce que
-  //  celui d'au-dessus affirmait « /t996#15582 » : il GRAVAIT le
-  //  défaut. Mesuré sur le forum le 13 novembre, `/t996` rend « 404 -
-  //  Page not found » et `/t996-` rend le sujet.
-  //
-  //  On ne vérifie donc pas une chaîne attendue, qu'on peut recopier
-  //  de travers, mais LA RÈGLE : toute adresse de sujet porte son
-  //  tiret, avec ou sans ancre.
+  //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
+  //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
+  //  deux vues.
   const { q } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.click('[data-wm-rp-pli="prevu"]');
   await q.waitForTimeout(300);
-  const adresses = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-rp__titre")].map((a) => a.getAttribute("href"))
-  );
+  const lire = () =>
+    q.evaluate(() =>
+      [...document.querySelectorAll('[data-wm-carnet-page="mes-rp"] a[href^="/t"]')]
+        .map((a) => a.getAttribute("href"))
+    );
+  const attente = await lire();
+  await q.click('[data-wm-rp-vue="tableau"]');
+  await q.waitForTimeout(200);
+  const tableau = await lire();
+  const toutes = [...attente, ...tableau];
   dire(
     "AUCUN LIEN DE SUJET NE PART SANS SON TIRET — sinon le forum rend 404",
-    adresses.length > 0 && adresses.every((h) => /^\/t\d+-(#\d+)?$/.test(h ?? "")),
-    JSON.stringify(adresses),
+    attente.length >= 4 && tableau.length >= 3 &&
+      toutes.every((h) => /^\/t\d+-(#\d+)?$/.test(h ?? "")),
+    JSON.stringify(toutes),
   );
   await q.close();
 }
 
 {
-  //  LE LIEN VA AU DERNIER MESSAGE : relire quarante réponses pour
-  //  retrouver où on en était est le geste qu'on vient éviter.
+  //  LA RECHERCHE REMPLACE LES FILTRES : le titre, le lieu, les gens,
+  //  sans accents. « embrumees » trouve les Montagnes Embrumées.
   const { q } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(300);
-  //  ── ON PASSE EN LISTE D'ABORD, COMME UNE JOUEUSE ───────────────
-  //
-  //  Les filtres ne servent qu'à la vue en liste : `rp.ts` les cache
-  //  au départ et ne les rouvre qu'en quittant le tableau. Ce clic-ci
-  //  marchait quand même, parce que `display: flex` écrit dans la
-  //  feuille battait le `[hidden]` du navigateur — la même fuite que
-  //  sur le bloc de liaison, troisième endroit.
-  //
-  //  Le harnais cliquait donc un bouton qu'une joueuse ne peut pas
-  //  atteindre, et le validait.
-  await q.click('[data-wm-rp-vue="liste"]');
-  await q.waitForTimeout(100);
-  await q.click('[data-wm-rp-filtre="a-moi"]');
-  await q.waitForTimeout(150);
-  const titres = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-rp__titre")].map((a) => a.textContent.trim())
-  );
+  await q.fill("[data-wm-rp-cherche]", "embrumees");
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    sujets: [...document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-sujet]")]
+      .map((e) => e.getAttribute("data-wm-rp-sujet")),
+    compte: document.querySelector("[data-wm-rp-compte]")?.textContent?.trim(),
+  }));
   dire(
-    "LE FILTRE « À MOI » NE GARDE QUE CEUX QUI ATTENDENT",
-    titres.length === 1 && titres[0] === "La brume ne lève pas",
-    JSON.stringify({ titres }),
+    "LA RECHERCHE GARDE CE QUI CORRESPOND, PAR LE LIEU AUSSI, SANS ACCENTS",
+    vu.sujets.join() === "996" && /1 RP pour « embrumees »/.test(vu.compte ?? ""),
+    JSON.stringify(vu),
   );
   await q.close();
 }
 
 {
-  //  POSER UN ÉTAT L'ÉCRIT DANS LA BASE, et seulement lui : un PATCH
-  //  sur le titre serait refusé par le droit PostgreSQL (0037).
+  //  POSER UN ÉTAT L'ÉCRIT DANS LA BASE, et seulement lui (0037). Le
+  //  menu est sur chaque RP : c'est le chemin au clavier.
   const { q, appels } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(300);
-  //  LA LIGNE EST CELLE DE LA VUE EN LISTE : le tableau n'en a pas.
-  //  Ce test travaillait sur une vue cachée (19 novembre).
-  await q.click('[data-wm-rp-vue="liste"]');
-  await q.waitForTimeout(100);
-  await q.selectOption(".wm-rp__ligne:first-child select", "en-pause");
+  const menus = await q.evaluate(() => document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-menu]").length);
+  await q.selectOption('[data-wm-rp-menu="996"]', "en-pause");
   await q.waitForTimeout(250);
   const ecrit = appels.find((a) => a.ou === "PATCH-rp");
-  const etat = await q.evaluate(() =>
-    document.querySelector(".wm-rp__ligne:first-child .wm-rp__etat")?.textContent?.trim()
-  );
+  const vu = await q.evaluate(() => ({
+    aMoi: document.querySelectorAll('[data-wm-rp-partie="a-moi"] [data-wm-rp-sujet]').length,
+    plis: [...document.querySelectorAll("[data-wm-rp-pli]")].map((b) => b.textContent.trim()),
+  }));
   dire(
-    "POSER UN ÉTAT N'ÉCRIT QUE L'ÉTAT",
-    ecrit !== undefined && Object.keys(ecrit.corps).join() === "etat" &&
-      ecrit.corps.etat === "en-pause" && etat === "en pause",
-    JSON.stringify({ corps: ecrit?.corps, etat }),
+    "POSER UN ÉTAT N'ÉCRIT QUE L'ÉTAT, ET LE RP PASSE DANS LE RESTE",
+    menus === 2 && ecrit !== undefined && Object.keys(ecrit.corps).join() === "etat" &&
+      ecrit.corps.etat === "en-pause" && vu.aMoi === 0 && vu.plis.join() === "Prévu 1,En pause 1",
+    JSON.stringify({ menus, corps: ecrit?.corps, ...vu }),
   );
   await q.close();
 }
 
 {
-  //  ON N'AJOUTE QU'UNE CARTE « PRÉVUE ». La base l'exige (0037) ; la
-  //  page ne doit même pas essayer autre chose.
+  //  ON N'AJOUTE QU'UNE CARTE « PRÉVUE » (0037), maintenant avec les
+  //  gens qu'on attend, le lieu et une note (0173).
   const { q, appels } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
   await q.waitForTimeout(300);
-  await q.fill(
-    "[data-wm-rp-neuf-adresse]",
-    "https://mysteryinrhode.forumactif.com/t1450-le-pont",
-  );
+  const fermeAuDepart = await q.evaluate(() => document.querySelector("[data-wm-rp-ajout]")?.hidden);
+  await q.click("[data-wm-rp-ajout-ouvrir]");
+  await q.fill("[data-wm-rp-neuf-adresse]", "https://mysteryinrhode.forumactif.com/t1450-le-pont");
   await q.fill("[data-wm-rp-neuf-titre]", "Le pont");
+  await q.fill("[data-wm-rp-neuf-avec]", "no");
+  await q.waitForTimeout(500);
+  await q.click('[data-wm-rp-neuf-membre="Noor Halim"]');
+  await q.fill("[data-wm-rp-neuf-avec]", "Quelqu'un sans carnet");
+  await q.press("[data-wm-rp-neuf-avec]", "Enter");
+  await q.click('[data-wm-rp-neuf-lieu="34"]');
+  await q.fill("[data-wm-rp-neuf-note]", "Après la tempête.");
+  const lieux = await q.evaluate(() => document.querySelectorAll("[data-wm-rp-neuf-lieu]").length);
   await q.click("[data-wm-rp-ajouter]");
-  await q.waitForTimeout(250);
+  await q.waitForTimeout(400);
   const pose = appels.find((a) => a.ou === "POST-rp");
-  const dit = await q.evaluate(() =>
-    document.querySelector("[data-wm-rp-dit]")?.textContent?.trim()
-  );
+  const invites = appels.find((a) => a.ou === "POST-invite");
+  const dit = await q.evaluate(() => document.querySelector("[data-wm-rp-dit]")?.textContent?.trim());
   dire(
-    "UNE CARTE AJOUTÉE EST « PRÉVUE », ET SON SUJET SORT DE L'ADRESSE COLLÉE",
-    pose?.corps?.etat === "prevu" && pose?.corps?.sujet_id === 1450 &&
-      pose?.corps?.titre === "Le pont" && /Ajouté/.test(dit ?? ""),
-    JSON.stringify({ corps: pose?.corps, dit }),
+    "UNE CARTE AJOUTÉE EST « PRÉVUE », AVEC SON SUJET, SON LIEU, SA NOTE ET SES GENS",
+    fermeAuDepart === true && lieux === 26 && pose?.corps?.etat === "prevu" &&
+      pose?.corps?.sujet_id === 1450 && pose?.corps?.titre === "Le pont" &&
+      pose?.corps?.lieu_choisi === 34 && pose?.corps?.description === "Après la tempête." &&
+      JSON.stringify(invites?.corps?.map((i) => i.pseudo)) ===
+        JSON.stringify(["Noor Halim", "Quelqu'un sans carnet"]) &&
+      /Ajouté/.test(dit ?? ""),
+    JSON.stringify({ fermeAuDepart, lieux, corps: pose?.corps, invites: invites?.corps, dit }),
   );
   await q.close();
 }
 
 {
-  //  ET UNE ADRESSE QUI N'EN EST PAS UNE NE PART PAS : la clé est
-  //  (joueur, sujet), un titre seul n'en fait pas une carte. On le dit
-  //  plutôt que de laisser la base répondre par une erreur muette.
+  //  UN TITRE SEUL FAIT UN RP DONT LE SUJET N'EXISTE PAS ENCORE : il va
+  //  dans `rp_projet`, jamais dans `rp`, et il s'affiche dans les prévus.
   const { q, appels } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(300);
+  await q.click("[data-wm-rp-ajout-ouvrir]");
+  await q.click("[data-wm-rp-ajouter]");
+  await q.waitForTimeout(150);
+  const ditVide = await q.evaluate(() => document.querySelector("[data-wm-rp-dit]")?.textContent?.trim());
   await q.fill("[data-wm-rp-neuf-titre]", "Juste un titre");
   await q.click("[data-wm-rp-ajouter]");
-  await q.waitForTimeout(250);
-  const dit = await q.evaluate(() =>
-    document.querySelector("[data-wm-rp-dit]")?.textContent?.trim()
-  );
+  await q.waitForTimeout(300);
+  const pose = appels.find((a) => a.ou === "POST-rp_projet");
+  const vu = await q.evaluate(() => ({
+    projet: document.querySelector('[data-wm-rp-projet="projet-neuf"] .wm-rp__rang-titre')
+      ?.textContent?.trim(),
+    pli: document.querySelector('[data-wm-rp-pli="prevu"]')?.textContent?.trim(),
+  }));
   dire(
-    "SANS ADRESSE DE SUJET, RIEN NE PART, ET LA PAGE DIT CE QU'IL MANQUE",
-    appels.filter((a) => a.ou === "POST-rp").length === 0 &&
-      /adresse du sujet/i.test(dit ?? ""),
-    JSON.stringify({ dit }),
+    "UN TITRE SEUL FAIT UN RP SANS SUJET, ET RIEN DU TOUT NE FAIT RIEN",
+    /adresse du sujet, ou un titre/.test(ditVide ?? "") &&
+      appels.filter((a) => a.ou === "POST-rp").length === 0 &&
+      pose?.corps?.titre === "Juste un titre" && vu.projet === "Juste un titre" &&
+      vu.pli === "Prévu 2",
+    JSON.stringify({ ditVide, corps: pose?.corps, ...vu }),
   );
   await q.close();
 }
 
 {
-  //  ── LA CROIX EST SUR TOUTES LES LIGNES, DEPUIS LE 23 NOVEMBRE ───
-  //
-  //  « Si on veut supprimer une carte, tu mets un "X", peu importe si
-  //  c'est prévu ou dans une autre colonne. »
-  //
-  //  CE BLOC DISAIT LE CONTRAIRE, et sa raison était bonne : on ne
-  //  propose pas de retirer ce que la base refuse, et la 0037 n'effaçait
-  //  qu'une carte prévue. La 0066 ouvre les deux — parce que la carte
-  //  n'est pas le sujet. Le forum, les messages et le registre restent,
-  //  et la relève remettra la carte si le sujet vit toujours.
+  //  « RATTACHER » RELIE UN RP SANS SUJET À SON SUJET : une carte
+  //  prévue naît avec le titre, la note, le lieu et les gens du projet,
+  //  et le projet s'efface.
+  const { q, appels } = await monter({
+    lesRp: RP,
+    lesProjets: [{
+      id: "p-1",
+      titre: "Sous la glace",
+      lieu: 103,
+      note: "Pas de combat.",
+      avec: ["Noor Halim"],
+    }],
+  });
+  await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-rp-pli="prevu"]');
+  await q.click('[data-wm-rp-rattacher="p-1"]');
+  await q.fill('[data-wm-rp-rattacher-adresse="p-1"]', "/t1500-sous-la-glace");
+  await q.press('[data-wm-rp-rattacher-adresse="p-1"]', "Enter");
+  await q.waitForTimeout(400);
+  const pose = appels.find((a) => a.ou === "POST-rp");
+  const efface = appels.find((a) => a.ou === "DELETE-rp_projet");
+  const invites = appels.find((a) => a.ou === "POST-invite");
+  dire(
+    "« RATTACHER » FAIT UNE CARTE PRÉVUE DU PROJET, ET LE PROJET S'EFFACE",
+    pose?.corps?.sujet_id === 1500 && pose?.corps?.titre === "Sous la glace" &&
+      pose?.corps?.description === "Pas de combat." && pose?.corps?.lieu_choisi === 103 &&
+      invites?.corps?.[0]?.pseudo === "Noor Halim" && /p-1/.test(efface?.ou_quoi ?? ""),
+    JSON.stringify({ corps: pose?.corps, efface: efface?.ou_quoi, invites: invites?.corps }),
+  );
+  await q.close();
+}
+
+{
+  //  TOUT RP SE RETIRE, et plus seulement les prévus (0066) — dans les
+  //  deux vues.
   const { q } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.click('[data-wm-rp-pli="prevu"]');
   await q.waitForTimeout(300);
-  await q.click('[data-wm-rp-vue="liste"]');
-  await q.waitForTimeout(100);
   const boutons = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-rp__ligne")].map((e) => ({
-      etat: e.querySelector(".wm-rp__etat")?.textContent?.trim(),
-      //  LE SÉLECTEUR NOMME LE BOUTON QU'ON MESURE : « un bouton dans
-      //  les outils » est devenu faux le jour où « en grand » s'y est
-      //  ajouté, et la mesure aurait dit vrai pour la mauvaise raison.
+    [...document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-sujet]")].map((e) => ({
+      sujet: e.getAttribute("data-wm-rp-sujet"),
       retirable: e.querySelector("[data-wm-rp-retirer]") !== null,
     }))
   );
   dire(
-    "TOUTE LIGNE SE RETIRE, et plus seulement les prévues",
-    boutons.length > 1 && boutons.every((b) => b.retirable),
+    "TOUT RP SE RETIRE, et plus seulement les prévus",
+    boutons.length === 3 && boutons.every((b) => b.retirable),
     JSON.stringify(boutons),
   );
   await q.close();
 }
 
 {
-  //  LE TABLEAU EST LA VUE PAR DÉFAUT, et ses colonnes sont les
-  //  CINQ ÉTATS QU'ON PEUT POSER — « solo » est arrivé le 20 novembre.
-  //  Pas « à moi » et « à l'autre » :
-  //  on ne décide pas de qui doit écrire, ça se calcule — et déposer
-  //  une carte dans une colonne qui ne change rien serait un geste
-  //  sans effet.
+  //  LE TABLEAU, REDESSINÉ : six colonnes, une colonne vide repliée en
+  //  bande, la photo du lieu sur la carte, « à toi » quand c'est à toi.
   const { q } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(300);
   const vu = await q.evaluate(() => ({
-    //  LE NOM DE LA COLONNE EST UN BOUTON depuis la 0059 : il
-    //  s'écrit. On le lit par son attribut et pas par sa place, pour
-    //  ne pas remesurer l'ordre du balisage à chaque remaniement.
     colonnes: [...document.querySelectorAll("[data-wm-rp-renommer]")]
       .map((e) => e.textContent.trim()),
     comptes: [...document.querySelectorAll(".wm-rp__colonne-tete span:last-child")]
       .map((e) => e.textContent.trim()),
-    listeCachee: document.querySelector("[data-wm-rp-liste]")?.hidden,
-    filtresCaches: document.querySelector("[data-wm-rp-filtres]")?.hidden,
+    vides: [...document.querySelectorAll(".wm-rp__colonne--vide")]
+      .map((e) => e.getAttribute("data-wm-rp-colonne")),
+    attenteCachee: document.querySelector("[data-wm-rp-attente]")?.hidden,
     cartes: document.querySelectorAll(".wm-rp__carte").length,
+    photo: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__carte-photo')
+      ?.style.backgroundImage ?? "",
+    aToi: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__etat')?.textContent?.trim(),
+    prevuEnPointilles: document.querySelector('[data-wm-rp-carte="1200"]')
+      ?.classList.contains("wm-rp__carte--prevu"),
+    largeurVide: Math.round(document.querySelector('[data-wm-rp-colonne="solo"]')
+      ?.getBoundingClientRect().width ?? 0),
   }));
   dire(
-    "LE TABLEAU A SIX COLONNES, CELLES DES ÉTATS QU'ON PEUT POSER",
+    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À TOI »",
     vu.colonnes.join() === "prévu,en cours,solo,en pause,abandonné,clôturé" &&
-      vu.comptes.join() === "1,2,0,0,0,0" && vu.listeCachee === true &&
-      vu.filtresCaches === true && vu.cartes === 3,
+      vu.comptes.join() === "1,2,0,0,0,0" && vu.vides.join() === "solo,en-pause,abandonne,cloture" &&
+      vu.attenteCachee === true && vu.cartes === 3 && /montagnes-embrumees\.jpg/.test(vu.photo) &&
+      vu.aToi === "à toi" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
     JSON.stringify(vu),
   );
 
-  //  ── LE CHOIX DES COLONNES SUIT LE TABLEAU, ET LUI SEUL ──────────
-  //
-  //  « Les colonnes ne doivent s'afficher que pour le tableau, pas la
-  //  liste. » — 30 novembre. On mesure les deux sens : visible ici,
-  //  caché après la bascule, et revenu au retour. Un contrôle qu'on
-  //  cache sans savoir le remontrer est une panne de plus.
   const enTableau = await q.evaluate(() =>
     document.querySelector("details.wm-rp__colonnes")?.hidden
   );
   dire("LE PANNEAU DES COLONNES EST LÀ DANS LE TABLEAU", enTableau === false, enTableau);
 
-  //  ON L'OUVRE AVANT DE PARTIR : un `<details>` laissé ouvert revient
-  //  ouvert, par-dessus la première carte.
   await q.evaluate(() => {
     document.querySelector("details.wm-rp__colonnes").open = true;
   });
-  await q.click('[data-wm-rp-vue="liste"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(200);
-  const enListe = await q.evaluate(() => {
+  const ailleurs = await q.evaluate(() => {
     const d = document.querySelector("details.wm-rp__colonnes");
-    return {
-      cache: d?.hidden,
-      ouvert: d?.open,
-      filtres: document.querySelector("[data-wm-rp-filtres]")?.hidden,
-    };
+    return { cache: d?.hidden, ouvert: d?.open };
   });
   dire(
-    "ET IL DISPARAÎT EN LISTE, REFERMÉ, PENDANT QUE LES FILTRES ARRIVENT",
-    enListe.cache === true && enListe.ouvert === false && enListe.filtres === false,
-    JSON.stringify(enListe),
+    "ET IL DISPARAÎT, REFERMÉ, QUAND ON QUITTE LE TABLEAU",
+    ailleurs.cache === true && ailleurs.ouvert === false,
+    JSON.stringify(ailleurs),
   );
 
   await q.click('[data-wm-rp-vue="tableau"]');
@@ -4749,12 +4813,6 @@ const RP = [
   );
   dire("ET IL REVIENT AVEC LE TABLEAU", auRetour === false, auRetour);
 
-  //  ── « AJOUTER » EST DESSINÉ ─────────────────────────────────────
-  //
-  //  Relevé sur le forum le 30 novembre : fond rgb(239,239,239), bord
-  //  2px noir, rayon 0, hauteur 24 — le bouton par défaut du
-  //  navigateur, parce que `wm-carnet__bouton` n'était dans aucune
-  //  feuille. On mesure la page, pas la feuille.
   const bouton = await q.evaluate(() => {
     const b = [...document.querySelectorAll(".wm-carnet__bouton")]
       .find((e) => e.getBoundingClientRect().height > 0);
@@ -4776,7 +4834,7 @@ const RP = [
     };
   });
   dire(
-    `« AJOUTER » N'EST PLUS LE BOUTON DU NAVIGATEUR (contraste ${bouton?.contraste})`,
+    `« + UN RP » N'EST PAS LE BOUTON DU NAVIGATEUR (contraste ${bouton?.contraste})`,
     bouton !== null && bouton.hauteur >= 32 && bouton.rayon !== "0px" &&
       bouton.fond !== "rgb(239, 239, 239)" && bouton.contraste >= 4.5,
     JSON.stringify(bouton),
@@ -4785,11 +4843,9 @@ const RP = [
 }
 
 {
-  //  DÉPOSER UNE CARTE ÉCRIT L'ÉTAT DE LA COLONNE, par le même chemin
-  //  que le menu de la liste : glisser est un raccourci, pas une
-  //  seconde façon d'écrire.
   const { q, appels } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(300);
   await q.evaluate(() => {
     const carte = document.querySelector('[data-wm-rp-carte="996"]');
@@ -4806,7 +4862,7 @@ const RP = [
       .map((e) => e.textContent.trim())
   );
   dire(
-    "DÉPOSER UNE CARTE DANS UNE COLONNE ÉCRIT SON ÉTAT",
+    "DÉPOSER UNE CARTE DANS UNE COLONNE ÉCRIT SON ÉTAT — même une colonne repliée",
     ecrit?.corps?.etat === "en-pause" &&
       decodeURIComponent(ecrit?.ou_quoi ?? "").includes("996") &&
       comptes.join() === "1,1,0,1,0,0",
@@ -4816,11 +4872,9 @@ const RP = [
 }
 
 {
-  //  UN DÉPÔT DANS SA PROPRE COLONNE N'ÉCRIT RIEN. Sans ce test,
-  //  lâcher une carte là où on l'a prise ferait une requête pour ne
-  //  rien changer — et sur un tableau, ça arrive tout le temps.
   const { q, appels } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(300);
   await q.evaluate(() => {
     const carte = document.querySelector('[data-wm-rp-carte="996"]');
@@ -4839,27 +4893,53 @@ const RP = [
 }
 
 {
-  //  ET LA LISTE RESTE LE CHEMIN SÛR : glisser-déposer ne marche ni au
-  //  clavier ni au lecteur d'écran. Le menu d'état y est sur chaque
-  //  ligne, et il écrit la même chose.
-  const { q, appels } = await monter({ lesRp: RP });
+  //  LA VUE CHOISIE SE RETIENT d'une visite à l'autre, et « Ton jeu »
+  //  dit ce que la base sait compter.
+  const { q } = await monter({
+    lesRp: [...RP, {
+      sujet_id: 880,
+      titre: "Celui qui est fini",
+      forum_id: 34,
+      forum_nom: "Montagnes Embrumées",
+      reponses: 12,
+      dernier_le: "2026-09-01T10:00:00Z",
+      dernier_auteur: "Murphy",
+      dernier_message: 15000,
+      extrait: "",
+      etat: "cloture",
+      ordre: 0,
+    }],
+    lesCompagnons: [
+      { sujet_id: 996, pseudo: "Murphy" },
+      { sujet_id: 880, pseudo: "Murphy" },
+      { sujet_id: 880, pseudo: "Arceus" },
+      { sujet_id: 977, pseudo: "Salomé" },
+    ],
+    lesVisages: [{ pseudo: "Murphy", avatar: "https://exemple.test/murphy.png" }],
+  });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
-  await q.waitForTimeout(300);
-  await q.click('[data-wm-rp-vue="liste"]');
-  await q.waitForTimeout(200);
-  const vu = await q.evaluate(() => ({
-    tableauCache: document.querySelector("[data-wm-rp-tableau]")?.hidden,
-    filtres: document.querySelector("[data-wm-rp-filtres]")?.hidden,
-    menus: document.querySelectorAll(".wm-rp__outils select").length,
-  }));
-  await q.selectOption(".wm-rp__ligne:first-child select", "cloture");
-  await q.waitForTimeout(250);
-  const ecrit = appels.find((a) => a.ou === "PATCH-rp");
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.waitForTimeout(500);
+  const vu = await q.evaluate(() => {
+    const t = (c) => document.querySelector(`[data-wm-rp-tuile="${c}"]`)?.textContent?.trim();
+    return {
+      clotures: t("clotures"),
+      partenaires: t("partenaires"),
+      partenaire: t("partenaire"),
+      lieu: t("lieu"),
+      plusLong: t("plus-long"),
+      avatar: document.querySelector('[data-wm-rp-partie="a-moi"] .wm-rp__visage img')
+        ?.getAttribute("src"),
+    };
+  });
   dire(
-    "LA VUE LISTE REVIENT, AVEC SES FILTRES ET SON MENU PAR LIGNE",
-    vu.tableauCache === true && vu.filtres === false && vu.menus === 3 &&
-      ecrit?.corps?.etat === "cloture",
-    JSON.stringify({ ...vu, corps: ecrit?.corps }),
+    "« TON JEU » COMPTE CE QUE LA BASE SAIT, ET ARCEUS N'EST PAS UN PARTENAIRE",
+    vu.clotures === "1RP clôturé" && vu.partenaires === "2partenaires différents" &&
+      /^Murphyton partenaire le plus fréquent · 2 RP$/.test(vu.partenaire ?? "") &&
+      /^Montagnes Embruméeston lieu le plus joué · 2 RP$/.test(vu.lieu ?? "") &&
+      /^12réponses dans ton plus long RP/.test(vu.plusLong ?? "") &&
+      vu.avatar === "https://exemple.test/murphy.png",
+    JSON.stringify(vu),
   );
   await q.close();
 }
@@ -5226,7 +5306,10 @@ const { q: p, appels } = await monter();
     //  le bloc du journal posé sur une fiche qui n'en a pas — et la liste
     //  relue —, et les champs de la présentation posés sur une fiche sans
     //  champ. Les trois derniers une fois dans la vie d'une fiche.
-    apresLePremierTour === avant + 26 && appels.length === apresLePremierTour &&
+    //  VINGT-HUIT DEPUIS LE 26 DÉCEMBRE AU SOIR (0173) : « Mes RP » lit
+    //  aussi ses RP sans sujet (`rp_projet`) et ses brouillons, pour le
+    //  bouton « Mon brouillon ». Deux lectures, à la première ouverture.
+    apresLePremierTour === avant + 28 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
@@ -6978,6 +7061,7 @@ const INVITES = [
   //  vivent sur la même carte.
   const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   const vu = await q.evaluate(() => {
     const carte = document.querySelector('[data-wm-rp-carte="996"]');
@@ -6986,9 +7070,11 @@ const INVITES = [
     return {
       titreEstUnLien: lien !== null,
       mene: lien?.getAttribute("href") ?? "",
-      tag: carte.querySelector(".wm-rp__tag")?.textContent ?? "",
-      ou: carte.querySelector(".wm-rp__carte-ou")?.textContent ?? "",
-      avec: carte.querySelector(".wm-rp__carte-avec")?.textContent ?? "",
+      //  0173 · UN LIEU DE RHODE SE DIT PAR SA PHOTO ET SON NOM ; le tag
+      //  de famille reste pour un forum que la carte ne dessine pas.
+      ou: carte.querySelector(".wm-rp__photo-nom")?.textContent ?? "",
+      photo: carte.querySelector(".wm-rp__carte-photo")?.style.backgroundImage ?? "",
+      avec: carte.querySelector(".wm-rp__pile")?.getAttribute("aria-label") ?? "",
     };
   });
   dire(
@@ -6997,10 +7083,9 @@ const INVITES = [
     JSON.stringify(vu),
   );
   dire(
-    "ET LE TAG SE DÉDUIT DU FORUM, sans rien demander au joueur",
-    //  34, c'est les Montagnes Embrumées : `carte.json` dit « zone ».
-    vu?.tag === "zone sauvage" && vu?.ou === "Montagnes Embrumées",
-    JSON.stringify({ tag: vu?.tag, ou: vu?.ou }),
+    "ET LE LIEU SE DÉDUIT DU FORUM, AVEC SA PHOTO, sans rien demander au joueur",
+    vu?.ou === "Montagnes Embrumées" && /montagnes-embrumees\.jpg/.test(vu?.photo ?? ""),
+    JSON.stringify({ ou: vu?.ou, photo: vu?.photo }),
   );
   dire(
     "ET LES COMPAGNONS S'AFFICHENT — SOI-MÊME EXCLU",
@@ -7011,9 +7096,9 @@ const INVITES = [
   );
 
   const ville = await q.evaluate(() =>
-    document.querySelector('[data-wm-rp-carte="977"] .wm-rp__tag')?.textContent ?? ""
+    document.querySelector('[data-wm-rp-carte="977"] .wm-rp__photo-nom')?.textContent ?? ""
   );
-  dire("UNE VILLE SE DIT VILLE", ville === "ville", `tag : « ${ville} »`);
+  dire("UNE VILLE A SA PHOTO AUSSI", ville === "Phenacit", `lieu : « ${ville} »`);
 
   //  UN FORUM INCONNU N'A PAS DE TAG, et c'est voulu : un tag absent
   //  se remarque et se corrige, un tag faux se croit.
@@ -7034,6 +7119,7 @@ const INVITES = [
   //  de l'intention vers la fin.
   const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   const colonnes = await q.evaluate(() =>
     [...document.querySelectorAll("[data-wm-rp-colonne]")]
@@ -7064,9 +7150,10 @@ const INVITES = [
     };
   });
   dire(
-    "ET LA RANGÉE DÉFILE AU LIEU DE SERRER LES COLONNES",
-    glisse !== null && glisse.deborde === true && glisse.defile === "auto" &&
-      glisse.largeurColonne >= 200,
+    "ET LA RANGÉE DÉFILE AU LIEU DE SERRER LES COLONNES PLEINES",
+    //  0173 · LES VIDES SE REPLIENT EN BANDE : la rangée ne déborde plus
+    //  forcément, mais une colonne pleine ne se serre toujours pas.
+    glisse !== null && glisse.defile === "auto" && glisse.largeurColonne >= 200,
     JSON.stringify(glisse),
   );
   await q.close();
@@ -7083,6 +7170,8 @@ const INVITES = [
   //  reste à tenir, c'est que le repli marche ET qu'il ne replie qu'eux.
   const { q, appels } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   const compter = () =>
     q.evaluate(() => document.querySelectorAll("[data-wm-rp-colonne]").length);
@@ -7142,6 +7231,7 @@ const INVITES = [
   //  mesure qu'ils ont trois formes, pas trois teintes.
   const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   const vues = await q.evaluate(() => {
@@ -7166,7 +7256,7 @@ const INVITES = [
   dire(
     "CHAQUE VUE PORTE SON ICÔNE, ET AUCUNE N'EST UNE PASTILLE DE FILTRE",
     vues.combien === 2 && vues.pastille === false && vues.icones === 2 &&
-      JSON.stringify(vues.mots) === JSON.stringify(["Tableau", "Liste"]),
+      JSON.stringify(vues.mots) === JSON.stringify(["Par ce qui m'attend", "Tableau"]),
     JSON.stringify(vues),
   );
   dire(
@@ -7196,73 +7286,30 @@ const INVITES = [
     JSON.stringify(ecart),
   );
 
-  //  ── ET LE PANNEAU DES COLONNES EST AU BOUT DE LA RANGÉE ─────────
+  //  ── 0173 · LA BARRE : les vues à gauche, le reste à droite ──────
   //
-  //  C'ÉTAIT LA PLACE DE L'INTERRUPTEUR DES CLÔTURÉS, et il l'a reprise
-  //  quand celui-ci s'en est allé. Même raison : ce qu'il commande n'est
-  //  pas ce que commande le sélecteur de vue, et l'espace entre les deux
-  //  le dit mieux qu'une étiquette.
+  //  Les vues ferment la gauche ; la recherche et « + un RP » partent à
+  //  droite ; le panneau des colonnes ne vient qu'avec le tableau, entre
+  //  les deux.
+  await q.click('[data-wm-rp-vue="tableau"]');
+  await q.waitForTimeout(200);
   const place = await q.evaluate(() => {
-    const rangee = document.querySelector(".wm-rp__reglages");
-    const bascule = document.querySelector(".wm-rp__colonnes");
-    const vues = document.querySelector(".wm-rp__vues");
-    const r = rangee.getBoundingClientRect();
-    const b = bascule.getBoundingClientRect();
-    const v = vues.getBoundingClientRect();
+    const barre = document.querySelector(".wm-rp__barre").getBoundingClientRect();
+    const vues = document.querySelector(".wm-rp__vues").getBoundingClientRect();
+    const colonnes = document.querySelector(".wm-rp__colonnes").getBoundingClientRect();
+    const plus = document.querySelector("[data-wm-rp-ajout-ouvrir]").getBoundingClientRect();
+    const cherche = document.querySelector("[data-wm-rp-cherche]").getBoundingClientRect();
     return {
-      aDroite: Math.round(r.right - b.right) <= 2,
-      apresLesVues: b.left > v.right,
-      ecart: Math.round(b.left - v.right),
+      plusADroite: Math.round(barre.right - plus.right) <= 2,
+      chercheAvantPlus: cherche.right <= plus.left,
+      colonnesApresLesVues: colonnes.left > vues.right,
+      ecart: Math.round(colonnes.left - vues.right),
     };
   });
   dire(
-    "LE PANNEAU DES COLONNES PART À DROITE, SEUL DE SON CÔTÉ",
-    place.aDroite === true && place.apresLesVues === true && place.ecart >= 24,
+    "LA BARRE : LES VUES À GAUCHE, LA RECHERCHE ET « + UN RP » À DROITE, LES COLONNES ENTRE",
+    place.plusADroite && place.chercheAvantPlus && place.colonnesApresLesVues && place.ecart >= 24,
     JSON.stringify(place),
-  );
-  await q.close();
-}
-
-{
-  //  ── LES FILTRES SONT COLLÉS À LA LISTE ──────────────────────────
-  //
-  //  « Et les filtres dans la liste. » — 23 novembre. Ils étaient dans
-  //  la rangée du TITRE, à filtrer quelque chose qui se trouve en bas.
-  const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
-  await q.click('[data-wm-carnet-onglet="mes-rp"]');
-  await q.waitForTimeout(400);
-  const enTableau = await q.evaluate(() =>
-    document.querySelector("[data-wm-rp-filtres]")?.hidden
-  );
-  dire(
-    "EN VUE TABLEAU, PAS DE FILTRES : le tableau range déjà par colonnes",
-    enTableau === true,
-    String(enTableau),
-  );
-
-  await q.click('[data-wm-rp-vue="liste"]');
-  await q.waitForTimeout(300);
-  const enListe = await q.evaluate(() => {
-    const f = document.querySelector("[data-wm-rp-filtres]");
-    const liste = document.querySelector("[data-wm-rp-liste]");
-    const tete = document.querySelector(".wm-rp__tete");
-    const rf = f.getBoundingClientRect();
-    const rl = liste.getBoundingClientRect();
-    return {
-      visibles: !f.hidden,
-      //  DANS LA RANGÉE DU TITRE ? Non : c'est ce qui changeait.
-      dansLaTete: tete.contains(f),
-      //  AU-DESSUS DE LA LISTE, ET TOUT PRÈS.
-      auDessus: rf.bottom <= rl.top + 1,
-      ecart: Math.round(rl.top - rf.bottom),
-      combien: f.querySelectorAll("[data-wm-rp-filtre]").length,
-    };
-  });
-  dire(
-    "EN VUE LISTE, LES FILTRES SONT JUSTE AU-DESSUS DE LA LISTE, hors de la rangée du titre",
-    enListe.visibles === true && enListe.dansLaTete === false &&
-      enListe.auDessus === true && enListe.ecart <= 24 && enListe.combien === 4,
-    JSON.stringify(enListe),
   );
   await q.close();
 }
@@ -7274,6 +7321,7 @@ const INVITES = [
   //  gêne la lecture. Et au clic, ça ouvre un panneau à droite. »
   const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   const bouton = await q.evaluate(() => {
     const b = document.querySelector('[data-wm-carnet-page="mes-rp"] [data-wm-tuto-ouvrir]');
@@ -7353,6 +7401,7 @@ const INVITES = [
     lesNomsDeColonnes: [{ etat: "prevu", nom: "À lancer" }],
   });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   const lu = await q.evaluate(() => ({
@@ -7459,6 +7508,7 @@ const INVITES = [
   );
   const { q, appels } = await monter({ lesRp: AVEC_MOT, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   const ferme = await q.evaluate(() =>
@@ -7701,6 +7751,7 @@ const INVITES = [
     lesCompagnons: [...COMPAGNONS, { sujet_id: 400, pseudo: "Murphy" }],
   });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   const tableau = await q.evaluate(() => ({
@@ -7738,7 +7789,7 @@ const INVITES = [
   }));
   dire(
     "DEUX VUES SEULEMENT, ET LE BLOC DES SMS EST LÀ EN MÊME TEMPS QUE LE TABLEAU",
-    pasUneVue.boutons.length === 2 && pasUneVue.boutons.join(",") === "tableau,liste" &&
+    pasUneVue.boutons.length === 2 && pasUneVue.boutons.join(",") === "attente,tableau" &&
       pasUneVue.blocVisible && pasUneVue.tableauVisible,
     JSON.stringify(pasUneVue),
   );
@@ -7750,7 +7801,7 @@ const INVITES = [
   //  ligne ont le même haut, l'un en dessous de l'autre non.
   const sousLeTitre = await q.evaluate(() => {
     const titre = document.querySelector(
-      '[data-wm-carnet-page="mes-rp"] .wm-carnet__bloc-titre',
+      '[data-wm-carnet-page="mes-rp"] .wm-carnet__titre',
     );
     const vues = document.querySelector('[data-wm-rp-vue="tableau"]');
     if (titre === null || vues === null) return null;
@@ -7759,24 +7810,26 @@ const INVITES = [
     return { basDuTitre: Math.round(t.bottom), hautDesVues: Math.round(v.top) };
   });
   dire(
-    "LES OPTIONS TABLEAU ET LISTE SONT SOUS LE TITRE, pas à côté",
+    "LES DEUX VUES SONT SOUS LE TITRE, pas à côté",
     sousLeTitre !== null && sousLeTitre.hautDesVues >= sousLeTitre.basDuTitre - 2,
     JSON.stringify(sousLeTitre),
   );
 
-  await q.click('[data-wm-rp-vue="liste"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(250);
   const enListe = await q.evaluate(() => ({
     //  ET IL Y RESTE : c'est tout le sens de « ça fait partie des deux
     //  onglets ».
     blocVisible: document.querySelector("[data-wm-rp-sms-bloc]")?.hidden === false,
-    listeVisible: document.querySelector("[data-wm-rp-liste]")?.hidden === false,
-    //  LA CONVERSATION N'EST PAS DANS LA LISTE DES RP non plus.
-    lignes: document.querySelectorAll("[data-wm-rp-liste] [data-wm-rp-sujet]").length,
+    listeVisible: document.querySelector("[data-wm-rp-attente]")?.hidden === false,
+    //  LA CONVERSATION N'EST DANS AUCUNE PARTIE non plus.
+    sujets: [...document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-sujet]")]
+      .map((e) => e.getAttribute("data-wm-rp-sujet")),
   }));
   dire(
-    "EN VUE LISTE AUSSI, LE BLOC DES SMS EST LÀ — ET LA CONVERSATION N'EST PAS DANS LA LISTE",
-    enListe.blocVisible && enListe.listeVisible && enListe.lignes === 3,
+    "PAR CE QUI M'ATTEND AUSSI, LE BLOC DES SMS EST LÀ — ET LA CONVERSATION N'EST DANS AUCUNE PARTIE",
+    enListe.blocVisible && enListe.listeVisible && !enListe.sujets.includes("400") &&
+      enListe.sujets.length === 2,
     JSON.stringify(enListe),
   );
 
@@ -7829,6 +7882,7 @@ const INVITES = [
   //  comme une panne. C'est le tuto qui dit où elles arriveront.
   const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   const sansSms = await q.evaluate(() => ({
     bloc: document.querySelector("[data-wm-rp-sms-bloc]")?.hidden,
@@ -7903,6 +7957,7 @@ const INVITES = [
     lesObjets: [{ id: 4, nom: "Poké Ball" }],
   });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   await q.click('[data-wm-rp-ouvrir="996"]');
   await q.waitForTimeout(600);
@@ -8001,6 +8056,7 @@ const INVITES = [
     lesInvites: INVITES,
   });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   dire(
@@ -8014,8 +8070,8 @@ const INVITES = [
       const c = [...document.querySelectorAll("[data-wm-rp-carte]")]
         .find((x) => x.getAttribute("data-wm-rp-carte") === String(sujetId));
       return c === undefined ? null : {
-        avec: c.querySelector(".wm-rp__carte-avec")?.textContent?.trim() ?? "",
-        ou: c.querySelector(".wm-rp__carte-ou")?.textContent?.trim() ?? "",
+        avec: c.querySelector(".wm-rp__pile")?.getAttribute("aria-label") ?? "",
+        ou: (c.querySelector(".wm-rp__photo-nom") ?? c.querySelector(".wm-rp__carte-ou"))?.textContent?.trim() ?? "",
         croix: c.querySelector("[data-wm-rp-retirer]") !== null,
       };
     };
@@ -8061,6 +8117,7 @@ const INVITES = [
   //  mauvaise croix.
   const { q, appels } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   const demande = await q.evaluate(() => {
@@ -8135,6 +8192,7 @@ const INVITES = [
     ],
   });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
 
   const colonnes = await q.evaluate(() => ({
@@ -8195,8 +8253,9 @@ const INVITES = [
   //  que le bouton fait à la FENÊTRE, pas ce qu'on va y trouver.
   const { q } = await monter({ lesRp: RP, lesCompagnons: COMPAGNONS });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
-  await q.click('[data-wm-rp-vue="liste"]');
+  await q.click('[data-wm-rp-vue="attente"]');
   await q.waitForTimeout(300);
 
   const bouton = await q.evaluate(() => {
@@ -8205,7 +8264,7 @@ const INVITES = [
     //  bouge — et la mesure dirait faux pour une bonne raison. Elle
     //  l'avait déjà dit une fois, en attrapant « Un café, deux
     //  silences ».
-    const b = document.querySelector('[data-wm-rp-liste] [data-wm-rp-ouvrir="996"]');
+    const b = document.querySelector('[data-wm-rp-attente] [data-wm-rp-ouvrir="996"]');
     const r = b.getBoundingClientRect();
     return {
       mots: b.textContent.trim(),
@@ -8244,6 +8303,7 @@ const INVITES = [
     lesInvites: INVITES,
   });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(400);
   await q.evaluate(() => document.querySelector('[data-wm-rp-ouvrir="1200"]').click());
   await q.waitForTimeout(200);
@@ -8277,8 +8337,8 @@ const INVITES = [
         .map((s) => s.textContent.trim()),
       champ: champ.value,
       dit: document.querySelector("[data-wm-rp-grand-dit]").textContent.trim(),
-      carte: document.querySelector('[data-wm-rp-carte="1200"] .wm-rp__carte-avec')
-        ?.textContent?.trim() ?? "",
+      carte: document.querySelector('[data-wm-rp-carte="1200"] .wm-rp__pile')
+        ?.getAttribute("aria-label") ?? "",
     };
   });
   dire(
@@ -8577,7 +8637,9 @@ const DEUX_MODELES = [
   //  ── LE TITRE SE TROUVE, ET L'ENTITÉ SE DÉCODE ───────────────────
   const { q, appels, demandes } = await monter({ lesRp: RP });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(300);
+  await q.click("[data-wm-rp-ajout-ouvrir]");
   await q.fill(
     "[data-wm-rp-neuf-adresse]",
     "https://mysteryinrhode.forumactif.com/t1450-le-pont",
@@ -8604,7 +8666,9 @@ const DEUX_MODELES = [
   //  une à trois secondes à venir. Si l'écran ne dit rien, on reclique.
   const { q, appels } = await monter({ lesRp: RP, sujetLent: 900 });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(300);
+  await q.click("[data-wm-rp-ajout-ouvrir]");
   await q.fill(
     "[data-wm-rp-neuf-adresse]",
     "https://mysteryinrhode.forumactif.com/t1450-le-pont",
@@ -8655,7 +8719,9 @@ const DEUX_MODELES = [
   //  passage. C'est ce que le commentaire promettait depuis le début.
   const { q, appels } = await monter({ lesRp: RP, titreMuet: true });
   await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="tableau"]');
   await q.waitForTimeout(300);
+  await q.click("[data-wm-rp-ajout-ouvrir]");
   await q.fill(
     "[data-wm-rp-neuf-adresse]",
     "https://mysteryinrhode.forumactif.com/t1450-le-pont",
@@ -8666,7 +8732,7 @@ const DEUX_MODELES = [
   const vu = await q.evaluate(() => ({
     dit: document.querySelector("[data-wm-rp-dit]")?.textContent?.trim(),
     grise: document.querySelector("[data-wm-rp-ajouter]")?.disabled,
-    titres: [...document.querySelectorAll(".wm-rp__titre")].map((e) => e.textContent.trim()),
+    titres: [...document.querySelectorAll(".wm-rp__carte-titre")].map((e) => e.textContent.trim()),
   }));
   dire(
     "UN SUJET MUET NE RETIENT PAS LA CARTE, et le bouton se rend",

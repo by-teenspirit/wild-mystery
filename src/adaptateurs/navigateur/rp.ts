@@ -21,7 +21,6 @@ import {
   etatVu,
   FAMILLE_ZONE,
   familleDuForum,
-  garderLesRp,
   type LigneDeRp,
   MOTS,
   partagerLesRp,
@@ -29,6 +28,20 @@ import {
   sujetDeLAdresse,
   type TableDesForums,
 } from "../../navigateur/tableau-des-rp.ts";
+import {
+  ETATS_DU_RESTE,
+  estUneVoixDuJeu,
+  initiales,
+  type Lieu,
+  lieuDuRp,
+  plie,
+  type Projet,
+  quandEnMots,
+  rangerParAttente,
+  tonJeu,
+  trouveDansLeProjet,
+  trouveDansLeRp,
+} from "../../navigateur/mes-rp-attente.ts";
 
 export type ReglagesRp = {
   readonly doc: Document;
@@ -82,7 +95,10 @@ export type PokemonNomme = {
  *  porte que ce qui n'est pas un lieu : le reste du monde, le voyage
  *  dans le temps, le Messenger. Recopier les vingt-six premiers dans
  *  le second ferait deux listes pour une même vérité. */
-async function lireLesForums(racine: string | null | undefined): Promise<TableDesForums> {
+async function lireLesForums(
+  racine: string | null | undefined,
+  lieux?: Map<number, Lieu>,
+): Promise<TableDesForums> {
   if (racine === undefined || racine === null || racine === "") return {};
   const lire = async (nom: string): Promise<unknown> => {
     const reponse = await fetch(`${racine}${nom}`, { credentials: "omit" }).catch(() => null);
@@ -93,10 +109,16 @@ async function lireLesForums(racine: string | null | undefined): Promise<TableDe
   const mots = (forums as { mots?: Record<string, string> } | null)?.mots ?? {};
   const table: Record<number, string> = {};
   for (const l of (carte as { lieux?: unknown[] } | null)?.lieux ?? []) {
-    const o = l as { forumId?: unknown; type?: unknown };
+    const o = l as { forumId?: unknown; type?: unknown; nom?: unknown; image?: unknown };
     if (typeof o.forumId !== "number" || typeof o.type !== "string") continue;
     const mot = mots[o.type];
     if (mot !== undefined) table[o.forumId] = mot;
+    //  0173 · LES LIEUX ET LEUR PHOTO, pour les cartes et l'ajout. La
+    //  photo n'est gardée que si elle est en https.
+    if (lieux !== undefined && typeof o.nom === "string") {
+      const image = typeof o.image === "string" && o.image.startsWith("https://") ? o.image : "";
+      lieux.set(o.forumId, { forumId: o.forumId, nom: o.nom, image, type: o.type });
+    }
   }
   for (const f of (forums as { hors_carte?: unknown[] } | null)?.hors_carte ?? []) {
     const o = f as { forumId?: unknown; type?: unknown };
@@ -175,12 +197,26 @@ async function rest(
   return { ok: true, corps };
 }
 
+/** Une ligne de `rp_projet`, ou `null` si elle est illisible. */
+function projetDepuis(brut: unknown): Projet | null {
+  if (typeof brut !== "object" || brut === null) return null;
+  const o = brut as Record<string, unknown>;
+  if (typeof o.id !== "string" || typeof o.titre !== "string") return null;
+  return {
+    id: o.id,
+    titre: o.titre,
+    lieu: typeof o.lieu === "number" ? o.lieu : null,
+    note: typeof o.note === "string" ? o.note : "",
+    avec: Array.isArray(o.avec) ? o.avec.filter((x): x is string => typeof x === "string") : [],
+  };
+}
+
 export function poserLesRp(r: ReglagesRp): boolean {
   const doc = r.doc;
-  const liste = doc.querySelector<HTMLElement>("[data-wm-rp-liste]");
+  const attente = doc.querySelector<HTMLElement>("[data-wm-rp-attente]");
   const compte = doc.querySelector("[data-wm-rp-compte]");
   const dit = doc.querySelector("[data-wm-rp-dit]");
-  if (liste === null || compte === null || dit === null) {
+  if (attente === null || compte === null || dit === null) {
     console.error("wm/rp : la page n'a pas toutes ses pièces");
     return false;
   }
@@ -255,8 +291,17 @@ export function poserLesRp(r: ReglagesRp): boolean {
   /** Vrai dès que la table a répondu. Déclaré ici, tout en haut, parce
    *  que `peindre` le lit et qu'il tourne bien avant `charger`. */
   let tableLue = false;
-  let filtre = "tous";
-  let vue = "tableau";
+  let vue = "attente";
+  //  ── 0173 · CE QUE LA VUE « PAR CE QUI M'ATTEND » LIT EN PLUS ──────
+  const lieux = new Map<number, Lieu>();
+  /** L'avatar par pseudo en minuscules ; absent = des initiales. */
+  const avatars = new Map<string, string>();
+  /** Le brouillon de chaque sujet : son nombre de mots. */
+  const brouillons = new Map<number, number>();
+  let projets: Projet[] = [];
+  let cherche = "";
+  /** Les parties du reste qu'on a ouvertes. */
+  const ouvertes = new Set<string>();
 
   /** Poser un état, d'où qu'il vienne — du menu ou d'un dépôt.
    *
@@ -731,7 +776,7 @@ export function poserLesRp(r: ReglagesRp): boolean {
     return oter;
   };
 
-  const peindreLeTableau = (lesRp: readonly LigneDeRp[]): void => {
+  const peindreLeTableau = (lesRp: readonly LigneDeRp[], lesProjets: readonly Projet[] = []): void => {
     tableau.textContent = "";
     for (const colonne of ETATS) {
       //  ── CHACUNE SE CACHE, Y COMPRIS LES CLÔTURÉS ─────────────────
@@ -810,7 +855,11 @@ export function poserLesRp(r: ReglagesRp): boolean {
         champ.select();
       });
 
-      if (dedans.length === 0) {
+      const projetsIci = colonne.clef === "prevu" ? lesProjets : [];
+      //  0173 · UNE COLONNE VIDE SE REPLIE EN BANDE ÉTROITE : elle reste
+      //  une cible où déposer, sans prendre la place d'une pleine.
+      if (dedans.length === 0 && projetsIci.length === 0) {
+        bloc.classList.add("wm-rp__colonne--vide");
         const vide = doc.createElement("p");
         vide.className = "wm-rp__colonne-vide";
         vide.textContent = "—";
@@ -819,103 +868,85 @@ export function poserLesRp(r: ReglagesRp): boolean {
 
       for (const l of dedans) {
         const vu = etatVu(l, r.pseudo);
+        const lieu = lieuDuRp(l, lieux);
         const carte = doc.createElement("article");
-        carte.className = "wm-rp__carte";
+        carte.className = "wm-rp__carte" +
+          (l.etat === "prevu" ? " wm-rp__carte--prevu" : "") +
+          (l.etat === "cloture" || l.etat === "abandonne" ? " wm-rp__carte--clos" : "");
         carte.draggable = true;
         carte.setAttribute("data-wm-rp-carte", String(l.sujetId));
+        if (l.etat !== "prevu") carte.append(photo(lieu, "wm-rp__carte-photo", true));
 
-        //  ── LE TITRE MÈNE AU SUJET ────────────────────────────────
-        //
-        //  « On doit pouvoir cliquer sur notre rp pour pouvoir s'y
-        //  rendre. » C'est une ancre, pas un `onclick` : on veut
-        //  l'ouvrir dans un onglet, le copier, le voir visité. Et elle
-        //  vise le DERNIER MESSAGE quand on le connaît — arriver en
-        //  haut d'un sujet de cent messages n'aide personne.
+        const corps = doc.createElement("div");
+        corps.className = "wm-rp__carte-corps";
         const titre = doc.createElement("a");
         titre.className = "wm-rp__carte-titre";
         titre.href = adresseDuSujet(l.sujetId, l.dernierMessage);
-        titre.textContent = l.titre === "" ? `Sujet ${l.sujetId}` : l.titre;
-        //  LE GLISSER-DÉPOSER L'EMPORTE SUR LE LIEN : sans ça, prendre
-        //  une carte par son titre traîne l'adresse au lieu de la
-        //  carte, et le dépôt ne comprend rien.
+        titre.textContent = titreDe(l);
         titre.draggable = false;
+        corps.append(titre);
 
-        //  ── OÙ, ET DE QUELLE FAMILLE ──────────────────────────────
-        const lieu = doc.createElement("p");
-        lieu.className = "wm-rp__carte-lieu";
+        //  LE TAG DE FAMILLE RESTE, pour un forum que la carte ne
+        //  dessine pas (le reste du monde, le voyage dans le temps).
         const famille = familleDuForum(l.forumId, forums);
-        if (famille !== null) {
-          const tag = doc.createElement("span");
-          tag.className = "wm-rp__tag";
-          tag.setAttribute("data-wm-rp-tag", famille);
-          tag.textContent = famille;
-          lieu.append(tag);
-        }
-        if (l.forumNom !== "") {
-          const ou = doc.createElement("span");
-          ou.className = "wm-rp__carte-ou";
-          ou.textContent = l.forumNom;
-          lieu.append(ou);
-        }
-        if (lieu.childElementCount > 0) carte.append(lieu);
-
-        //  ── AVEC QUI ──────────────────────────────────────────────
-        //
-        //  Soi-même n'est pas un compagnon : la relève range TOUS les
-        //  participants, y compris celui qui lit. L'afficher ferait
-        //  « avec Jake Dalziel » sur la carte de Jake.
-        //
-        //  ET LES INVITÉS COMPTENT ICI AUSSI, depuis le 23 novembre :
-        //  une carte prévue n'a aucun participant relevé — personne n'a
-        //  posté — et elle affichait donc un vide alors que le joueur
-        //  SAIT avec qui il va écrire.
-        const avec = avecQui(l.sujetId);
-        if (avec.length > 0) {
-          const qui = doc.createElement("p");
-          qui.className = "wm-rp__carte-avec";
-          qui.textContent = `avec ${avec.join(", ")}`;
-          carte.append(qui);
+        if (lieu === null && (famille !== null || l.forumNom !== "")) {
+          const ou = doc.createElement("p");
+          ou.className = "wm-rp__carte-lieu";
+          if (famille !== null) {
+            const tag = doc.createElement("span");
+            tag.className = "wm-rp__tag";
+            tag.setAttribute("data-wm-rp-tag", famille);
+            tag.textContent = famille;
+            ou.append(tag);
+          }
+          if (l.forumNom !== "") ou.append(el("span", "wm-rp__carte-ou", l.forumNom));
+          corps.append(ou);
         }
 
         const pied = doc.createElement("div");
         pied.className = "wm-rp__carte-pied";
+        const avec = avecQui(l.sujetId).filter((p) => !estUneVoixDuJeu(p));
+        if (avec.length > 0) {
+          const pile = el("span", "wm-rp__pile");
+          pile.setAttribute("aria-label", `avec ${avec.join(", ")}`);
+          for (const p of avec.slice(0, 3)) pile.append(visage(p));
+          pied.append(pile);
+        }
         const etiquette = doc.createElement("span");
         etiquette.className = "wm-rp__etat" +
           (vu === "a-moi" || vu === "neuf" ? " wm-rp__etat--a-moi" : "");
-        etiquette.textContent = MOTS[vu];
-        const quand = doc.createElement("span");
-        quand.className = "wm-rp__quand";
-        quand.textContent = l.dernierLe === null
-          ? "—"
-          : new Date(l.dernierLe).toLocaleDateString("fr-FR", {
-            day: "numeric",
-            month: "short",
-          });
-        //  ── L'AFFICHER EN GRAND ───────────────────────────────────
-        //
-        //  « Dans chaque card, pouvoir l'afficher en grand et mettre
-        //  une description. » Un bouton, et pas un clic sur la carte :
-        //  le titre mène déjà au sujet et la carte se glisse, donc un
-        //  troisième sens au même clic en aurait fait trop.
-        const loupe = doc.createElement("button");
-        loupe.type = "button";
-        loupe.className = "wm-rp__carte-loupe";
-        loupe.setAttribute("data-wm-rp-ouvrir", String(l.sujetId));
-        loupe.append(doc.createTextNode("⤢"));
-        const ditLoupe = doc.createElement("span");
-        ditLoupe.className = "wm-carnet__hors-ecran";
-        ditLoupe.textContent = `Afficher « ${l.titre} » en grand`;
-        loupe.append(ditLoupe);
-        loupe.addEventListener("click", () => ouvrirEnGrand(l.sujetId));
-        pied.append(etiquette, quand, loupe, croix(l));
-        //  LE TITRE EN PREMIER, quoi qu'on ait ajouté entre-temps :
-        //  `prepend` le remet en tête, et le pied ferme la carte.
-        carte.prepend(titre);
-        carte.append(pied);
+        etiquette.textContent = vu === "a-moi" || vu === "neuf"
+          ? "à toi"
+          : vu === "a-l-autre" && avec.length > 0
+          ? `à ${avec[0].split(/\s+/)[0]}`
+          : l.etat === "solo"
+          ? `solo · ${l.reponses} message${l.reponses > 1 ? "s" : ""}`
+          : l.etat === "prevu" && avec.length > 0
+          ? `avec ${avec[0].split(/\s+/)[0]}`
+          : MOTS[vu];
+        pied.append(etiquette, loupe(l), croix(l));
+        corps.append(pied);
+        carte.append(corps);
 
         carte.addEventListener("dragstart", (e) => {
           (e as DragEvent).dataTransfer?.setData("text/plain", String(l.sujetId));
         });
+        bloc.append(carte);
+      }
+      for (const pr of projetsIci) {
+        const carte = el("article", "wm-rp__carte wm-rp__carte--prevu wm-rp__carte--projet");
+        carte.setAttribute("data-wm-rp-projet", pr.id);
+        const corps = el("div", "wm-rp__carte-corps");
+        corps.append(el("span", "wm-rp__carte-titre", pr.titre));
+        const pied = el("div", "wm-rp__carte-pied");
+        if (pr.avec.length > 0) {
+          const pile = el("span", "wm-rp__pile");
+          for (const p of pr.avec.slice(0, 3)) pile.append(visage(p));
+          pied.append(pile);
+        }
+        pied.append(el("span", "wm-rp__etat", "sujet à ouvrir"));
+        corps.append(pied);
+        carte.append(corps);
         bloc.append(carte);
       }
 
@@ -1043,182 +1074,400 @@ export function poserLesRp(r: ReglagesRp): boolean {
     }
   };
 
+  // ════════════════════════════════════════════════════════════════
+  //  0173 · PAR CE QUI M'ATTEND
+  //
+  //  « OK tu peux coder » — 26 décembre. Trois parties : à toi
+  //  d'écrire, chez les autres, le reste. « Pas de seuil » : rien ne
+  //  s'allume avec le temps, chaque RP dit qui a écrit et quand.
+  // ════════════════════════════════════════════════════════════════
+  const el = <K extends keyof HTMLElementTagNameMap>(
+    nom: K,
+    classe: string,
+    texte = "",
+  ): HTMLElementTagNameMap[K] => {
+    const e = doc.createElement(nom);
+    e.className = classe;
+    if (texte !== "") e.textContent = texte;
+    return e;
+  };
+
+  /** Un visage : l'avatar connu, ou les initiales. */
+  const visage = (pseudo: string, classe = ""): HTMLElement => {
+    const v = el("span", `wm-rp__visage${classe === "" ? "" : ` ${classe}`}`);
+    const adresse = avatars.get(pseudo.trim().toLowerCase());
+    if (adresse !== undefined && adresse !== "") {
+      const img = doc.createElement("img");
+      img.src = adresse;
+      img.alt = "";
+      img.loading = "lazy";
+      v.append(img);
+    } else {
+      v.textContent = initiales(pseudo);
+    }
+    v.title = pseudo;
+    return v;
+  };
+
+  /** La photo du lieu, en fond, avec son nom. */
+  const photo = (lieu: Lieu | null, classe: string, avecNom: boolean): HTMLElement => {
+    const p = el("span", classe);
+    if (lieu !== null && lieu.image !== "") {
+      p.style.backgroundImage = `url("${lieu.image.replace(/"/g, "%22")}")`;
+    } else {
+      p.setAttribute("data-wm-rp-sans-photo", "");
+    }
+    if (avecNom && lieu !== null) p.append(el("span", "wm-rp__photo-nom", lieu.nom));
+    return p;
+  };
+
+  const titreDe = (l: LigneDeRp): string => l.titre === "" ? `Sujet ${l.sujetId}` : l.titre;
+
+  /** Le menu d'état : le chemin au clavier, sur chaque RP. */
+  const menuDEtat = (l: LigneDeRp): HTMLSelectElement => {
+    const choix = el("select", "wm-rp__choix");
+    choix.setAttribute("aria-label", `L'état de « ${titreDe(l)} »`);
+    choix.setAttribute("data-wm-rp-menu", String(l.sujetId));
+    for (const e of ETATS) {
+      const o = doc.createElement("option");
+      o.value = e.clef;
+      o.textContent = noms.get(e.clef) ?? e.mot;
+      o.selected = e.clef === l.etat;
+      choix.append(o);
+    }
+    choix.addEventListener("change", () => void poserLEtat(l.sujetId, choix.value));
+    return choix;
+  };
+
+  const loupe = (l: LigneDeRp): HTMLButtonElement => {
+    const b = el("button", "wm-rp__carte-loupe");
+    b.type = "button";
+    b.setAttribute("data-wm-rp-ouvrir", String(l.sujetId));
+    b.append(doc.createTextNode("⤢"), el("span", "wm-carnet__hors-ecran", `Afficher « ${titreDe(l)} » en grand`));
+    b.addEventListener("click", () => ouvrirEnGrand(l.sujetId));
+    return b;
+  };
+
+  /** Le bouton d'infos : une icône, et le mot pour qui écoute la page. */
+  const infos = (l: LigneDeRp): HTMLButtonElement => {
+    const b = el("button", "wm-rp__infos");
+    b.type = "button";
+    b.setAttribute("data-wm-rp-ouvrir", String(l.sujetId));
+    const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 20 20");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.5");
+    for (const d of ["M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z", "M10 9v4.6", "M10 6.3v.1"]) {
+      const trait = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+      trait.setAttribute("d", d);
+      trait.setAttribute("stroke-linecap", "round");
+      svg.append(trait);
+    }
+    b.append(svg, el("span", "wm-carnet__hors-ecran", `Les infos de « ${titreDe(l)} »`));
+    b.addEventListener("click", () => ouvrirEnGrand(l.sujetId));
+    return b;
+  };
+
+  const outils = (l: LigneDeRp): HTMLElement => {
+    const o = el("div", "wm-rp__outils");
+    o.append(menuDEtat(l), infos(l), croix(l));
+    return o;
+  };
+
+  /** Le premier partenaire, sans moi et sans la voix du jeu. */
+  const partenaire = (l: LigneDeRp): string | null =>
+    avecQui(l.sujetId).find((p) => !estUneVoixDuJeu(p)) ?? null;
+
+  const maintenant = (): Date => new Date();
+
+  /** Une carte « à toi d'écrire ». */
+  const carteAMoi = (l: LigneDeRp): HTMLElement => {
+    const lieu = lieuDuRp(l, lieux);
+    const carte = el("article", "wm-rp__urgent");
+    carte.setAttribute("data-wm-rp-sujet", String(l.sujetId));
+    const bandeau = photo(lieu, "wm-rp__urgent-photo", true);
+    const corps = el("div", "wm-rp__urgent-corps");
+    const tete = el("div", "wm-rp__urgent-tete");
+    const qui = l.dernierAuteur !== "" && !estUneVoixDuJeu(l.dernierAuteur)
+      ? l.dernierAuteur
+      : (partenaire(l) ?? l.dernierAuteur);
+    tete.append(visage(qui === "" ? titreDe(l) : qui, "wm-rp__visage--grand"));
+    const mots = el("div", "wm-rp__urgent-mots");
+    const titre = el("a", "wm-rp__urgent-titre", titreDe(l));
+    titre.href = adresseDuSujet(l.sujetId, l.dernierMessage);
+    const ligne = el("p", "wm-rp__urgent-qui");
+    if (l.dernierAuteur === "") {
+      ligne.textContent = "Personne n'a encore écrit : à toi d'ouvrir.";
+    } else {
+      ligne.append(el("b", "", l.dernierAuteur));
+      const quand = quandEnMots(l.dernierLe, maintenant());
+      ligne.append(doc.createTextNode(` a écrit ${quand}`.trimEnd()));
+    }
+    mots.append(titre, ligne);
+    tete.append(mots);
+    corps.append(tete);
+    if (l.extrait !== "") corps.append(el("p", "wm-rp__urgent-extrait", `« ${l.extrait} »`));
+    const gestes = el("div", "wm-rp__urgent-gestes");
+    const repondre = el("a", "wm-carnet__bouton wm-carnet__bouton--plein", "Répondre");
+    repondre.href = adresseDuSujet(l.sujetId, l.dernierMessage);
+    repondre.setAttribute("data-wm-rp-repondre", String(l.sujetId));
+    gestes.append(repondre);
+    const mots_ = brouillons.get(l.sujetId);
+    if (mots_ !== undefined) {
+      const b = el("button", "wm-carnet__bouton wm-rp__brouillon");
+      b.type = "button";
+      b.setAttribute("data-wm-rp-brouillon", String(l.sujetId));
+      b.append(doc.createTextNode("Mon brouillon "), el("small", "", `${mots_} mot${mots_ > 1 ? "s" : ""}`));
+      b.addEventListener("click", () => {
+        doc.querySelector<HTMLElement>('[data-wm-carnet-onglet="ecrire"]')?.click();
+      });
+      gestes.append(b);
+    }
+    gestes.append(outils(l));
+    corps.append(gestes);
+    carte.append(bandeau, corps);
+    return carte;
+  };
+
+  /** Une ligne : chez les autres, ou dans le reste. */
+  const ligneDeRp = (l: LigneDeRp, sous: string): HTMLElement => {
+    const lieu = lieuDuRp(l, lieux);
+    const li = el("li", "wm-rp__rang");
+    li.setAttribute("data-wm-rp-sujet", String(l.sujetId));
+    const images = el("span", "wm-rp__rang-images");
+    images.append(photo(lieu, "wm-rp__rang-photo", false));
+    const p = partenaire(l);
+    if (p !== null) images.append(visage(p));
+    const mots = el("div", "wm-rp__rang-mots");
+    const titre = el("a", "wm-rp__rang-titre", titreDe(l));
+    titre.href = adresseDuSujet(l.sujetId, l.dernierMessage);
+    mots.append(titre, el("span", "wm-rp__rang-sous", [lieu?.nom ?? l.forumNom, sous]
+      .filter((x) => x !== "").join(" · ")));
+    li.append(images, mots, outils(l));
+    return li;
+  };
+
+  const sousTitre = (l: LigneDeRp): string => {
+    const p = partenaire(l);
+    const quand = quandEnMots(l.dernierLe, maintenant());
+    switch (l.etat) {
+      case "prevu":
+        return p === null ? "prévu, pas encore commencé" : `prévu avec ${avecQui(l.sujetId).join(", ")}`;
+      case "solo":
+        return `solo · ${l.reponses} message${l.reponses > 1 ? "s" : ""}`;
+      case "en-pause":
+        return quand === "" ? "en pause" : `en pause · dernier message ${quand}`;
+      case "abandonne":
+        return "abandonné";
+      case "cloture":
+        return quand === "" ? "clos" : `clos · dernier message ${quand}`;
+      default:
+        return `${p === null ? "" : `à ${p} · `}tu as écrit ${quand}`.trim();
+    }
+  };
+
+  /** Un RP sans sujet : son titre, son lieu, ses gens, et « Rattacher ». */
+  const ligneDeProjet = (pr: Projet): HTMLElement => {
+    const lieu = pr.lieu === null ? null : lieux.get(pr.lieu) ?? null;
+    const li = el("li", "wm-rp__rang wm-rp__rang--projet");
+    li.setAttribute("data-wm-rp-projet", pr.id);
+    const images = el("span", "wm-rp__rang-images");
+    images.append(photo(lieu, "wm-rp__rang-photo", false));
+    if (pr.avec.length > 0) images.append(visage(pr.avec[0]));
+    const mots = el("div", "wm-rp__rang-mots");
+    mots.append(
+      el("span", "wm-rp__rang-titre", pr.titre),
+      el("span", "wm-rp__rang-sous", [
+        lieu?.nom ?? "",
+        pr.avec.length > 0 ? `prévu avec ${pr.avec.join(", ")}` : "prévu",
+        "le sujet n'existe pas encore",
+      ].filter((x) => x !== "").join(" · ")),
+    );
+    if (pr.note !== "") mots.append(el("span", "wm-rp__rang-note", pr.note));
+    const o = el("div", "wm-rp__outils");
+    const rattacher = el("button", "wm-carnet__bouton", "Rattacher");
+    rattacher.type = "button";
+    rattacher.setAttribute("data-wm-rp-rattacher", pr.id);
+    rattacher.addEventListener("click", () => {
+      if (li.querySelector(".wm-rp__rattache") !== null) return;
+      const zone = el("div", "wm-rp__rattache");
+      const champ = el("input", "");
+      champ.type = "text";
+      champ.placeholder = "L'adresse du sujet";
+      champ.setAttribute("aria-label", `L'adresse du sujet de « ${pr.titre} »`);
+      champ.setAttribute("data-wm-rp-rattacher-adresse", pr.id);
+      const ok = el("button", "wm-carnet__bouton wm-carnet__bouton--plein", "Relier");
+      ok.type = "button";
+      ok.addEventListener("click", () => void rattacherLeProjet(pr, champ.value));
+      champ.addEventListener("keydown", (e) => {
+        if ((e as KeyboardEvent).key === "Enter") void rattacherLeProjet(pr, champ.value);
+      });
+      zone.append(champ, ok);
+      mots.append(zone);
+      champ.focus();
+    });
+    const oter = el("button", "wm-rp__croix", "×");
+    oter.type = "button";
+    oter.setAttribute("data-wm-rp-projet-retirer", pr.id);
+    oter.append(el("span", "wm-carnet__hors-ecran", `Retirer « ${pr.titre} »`));
+    oter.addEventListener("click", () => void retirerLeProjet(pr));
+    o.append(rattacher, oter);
+    li.append(images, mots, o);
+    return li;
+  };
+
+  const tetePartie = (titre: string, nombre: number | null, dit_: string): HTMLElement => {
+    const t = el("div", "wm-rp__partie-tete");
+    t.append(el("h2", "wm-rp__partie-titre", titre));
+    if (nombre !== null) t.append(el("span", "wm-rp__nombre", String(nombre)));
+    if (dit_ !== "") t.append(el("span", "", dit_));
+    return t;
+  };
+
+  const peindreLAttente = (lesRp: readonly LigneDeRp[], lesProjets: readonly Projet[]): void => {
+    attente.textContent = "";
+    const r_ = rangerParAttente(lesRp, r.pseudo);
+
+    const partieAMoi = el("section", "wm-rp__partie");
+    partieAMoi.setAttribute("data-wm-rp-partie", "a-moi");
+    partieAMoi.append(tetePartie("À toi d'écrire", r_.aMoi.length, r_.aMoi.length > 1 ? "le plus ancien d'abord" : ""));
+    if (r_.aMoi.length === 0) {
+      partieAMoi.append(el("p", "wm-rp__calme", "Personne ne t'attend."));
+    } else {
+      const grille = el("div", "wm-rp__urgents");
+      for (const l of r_.aMoi) grille.append(carteAMoi(l));
+      partieAMoi.append(grille);
+    }
+    attente.append(partieAMoi);
+
+    if (r_.chezLesAutres.length > 0) {
+      const partie = el("section", "wm-rp__partie");
+      partie.setAttribute("data-wm-rp-partie", "chez-les-autres");
+      partie.append(tetePartie("Chez les autres", null, `${r_.chezLesAutres.length} · à eux d'écrire`));
+      const ul = el("ul", "wm-rp__rangs");
+      for (const l of r_.chezLesAutres) ul.append(ligneDeRp(l, sousTitre(l)));
+      partie.append(ul);
+      attente.append(partie);
+    }
+
+    const partieReste = el("section", "wm-rp__partie");
+    partieReste.setAttribute("data-wm-rp-partie", "reste");
+    partieReste.append(tetePartie("Le reste", null, ""));
+    const plis = el("div", "wm-rp__plis");
+    const contenus: HTMLElement[] = [];
+    for (const clef of ETATS_DU_RESTE) {
+      const dedans = r_.reste[clef];
+      const n = dedans.length + (clef === "prevu" ? lesProjets.length : 0);
+      if (n === 0) continue;
+      const ouvert = ouvertes.has(clef) || cherche.trim() !== "";
+      const pli = el("button", "wm-rp__pli");
+      pli.type = "button";
+      pli.setAttribute("data-wm-rp-pli", clef);
+      pli.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      const mot = noms.get(clef) ?? ETATS.find((e) => e.clef === clef)?.mot ?? clef;
+      pli.append(doc.createTextNode(mot.charAt(0).toUpperCase() + mot.slice(1) + " "), el("em", "", String(n)));
+      pli.addEventListener("click", () => {
+        if (ouvertes.has(clef)) ouvertes.delete(clef);
+        else ouvertes.add(clef);
+        peindre();
+      });
+      plis.append(pli);
+      if (ouvert) {
+        const ul = el("ul", "wm-rp__rangs");
+        ul.setAttribute("data-wm-rp-reste", clef);
+        for (const l of dedans) ul.append(ligneDeRp(l, sousTitre(l)));
+        if (clef === "prevu") for (const pr of lesProjets) ul.append(ligneDeProjet(pr));
+        contenus.push(ul);
+      }
+    }
+    if (plis.childElementCount === 0) {
+      partieReste.append(el("p", "wm-rp__calme", "Rien d'autre pour l'instant."));
+    } else {
+      partieReste.append(plis, ...contenus);
+    }
+    attente.append(partieReste);
+  };
+
+  const jeuBloc = doc.querySelector<HTMLElement>("[data-wm-rp-jeu-bloc]");
+  const jeu = doc.querySelector<HTMLElement>("[data-wm-rp-jeu]");
+  const peindreLeJeu = (lesRp: readonly LigneDeRp[]): void => {
+    if (jeu === null || jeuBloc === null) return;
+    jeu.textContent = "";
+    jeuBloc.hidden = lesRp.length === 0;
+    if (lesRp.length === 0) return;
+    const j = tonJeu(lesRp, avecQui, lieux);
+    const tuile = (chiffre: string, mot: string, clef: string): HTMLElement => {
+      const t = el("div", "wm-rp__tuile");
+      t.setAttribute("data-wm-rp-tuile", clef);
+      t.append(el("b", "", chiffre), el("span", "", mot));
+      return t;
+    };
+    jeu.append(tuile(String(j.clotures), j.clotures > 1 ? "RP clôturés" : "RP clôturé", "clotures"));
+    jeu.append(tuile(String(j.enCours), "RP en cours", "en-cours"));
+    jeu.append(tuile(String(j.partenaires), j.partenaires > 1 ? "partenaires différents" : "partenaire", "partenaires"));
+    //  « LE PLUS FRÉQUENT » A BESOIN DE DEUX RP : avec un seul chacun, il
+    //  n'y a pas de plus fréquent, juste un premier dans l'alphabet.
+    if (j.partenaireFrequent !== null && j.partenaireFrequent.rp > 1) {
+      const t = el("div", "wm-rp__tuile wm-rp__tuile--perso");
+      t.setAttribute("data-wm-rp-tuile", "partenaire");
+      const mots = el("div", "");
+      mots.append(
+        el("b", "", j.partenaireFrequent.pseudo.split(/\s+/)[0]),
+        el("span", "", `ton partenaire le plus fréquent · ${j.partenaireFrequent.rp} RP`),
+      );
+      t.append(visage(j.partenaireFrequent.pseudo, "wm-rp__visage--grand"), mots);
+      jeu.append(t);
+    }
+    if (j.lieuFrequent !== null && j.lieuFrequent.rp > 1) {
+      const t = photo(j.lieuFrequent.lieu, "wm-rp__tuile wm-rp__tuile--lieu", false);
+      t.setAttribute("data-wm-rp-tuile", "lieu");
+      t.append(el("b", "", j.lieuFrequent.lieu.nom), el("span", "", `ton lieu le plus joué · ${j.lieuFrequent.rp} RP`));
+      jeu.append(t);
+    }
+    if (j.lieuxEnTout > 0) {
+      jeu.append(tuile(String(j.lieuxVisites), `lieux de Rhode visités, sur ${j.lieuxEnTout}`, "lieux"));
+    }
+    if (j.plusLong !== null) {
+      jeu.append(tuile(String(j.plusLong.reponses), `réponses dans ton plus long RP · « ${j.plusLong.titre} »`, "plus-long"));
+    }
+    jeu.append(tuile(String(j.reponses), "réponses au total dans tes RP", "reponses"));
+  };
+
   const peindre = (): void => {
-    //  ── ON NE PARLE QU'UNE FOIS LA TABLE LUE ───────────────────────
-    //
-    //  `peindre` tourne aussi au montage, avant toute lecture, avec
-    //  une liste vide. Le dire effaçait le bloc du Dashboard, que la
-    //  0109 venait de remplir : trois réponses annoncées, puis plus
-    //  rien, en moins d'une seconde. Mesuré au banc le 3 décembre.
     if (tableLue) r.surLesLignes?.(lignes);
     tableau.hidden = vue !== "tableau";
-    liste.hidden = vue !== "liste";
-
-    //  LE PARTAGE SE FAIT À LA PEINTURE ET PAS AU CHARGEMENT : la table
-    //  des forums arrive par une autre requête, qui peut répondre après
-    //  les RP. Partager une fois pour toutes au chargement laisserait
-    //  les conversations dans le tableau jusqu'au prochain repeint.
-    //  SANS LE <ul> DES SMS, ON NE PARTAGE PAS : les sortir du tableau
-    //  sans avoir où les mettre les ferait disparaître des deux côtés.
+    attente.hidden = vue !== "attente";
     const partage = sms === null
       ? { rp: lignes, sms: [] as readonly LigneDeRp[] }
       : partagerLesRp(lignes, forums);
-    if (vue === "tableau") peindreLeTableau(partage.rp);
-    //  LES SMS SE PEIGNENT DANS LES DEUX VUES, parce qu'ils ne sont pas
-    //  une vue : « tableau et liste c'est un style d'affichage des rps,
-    //  alors que les sms ça pourrait faire partie des deux onglets ».
+    const trouves = partage.rp.filter((l) => trouveDansLeRp(l, cherche, avecQui(l.sujetId), lieux));
+    const projetsTrouves = projets.filter((p) => trouveDansLeProjet(p, cherche, lieux));
+    //  LA VUE CACHÉE SE VIDE : deux copies du même RP dans la page,
+    //  dont une invisible, c'est deux boutons pour un geste.
+    if (vue === "tableau") {
+      attente.textContent = "";
+      peindreLeTableau(trouves, projetsTrouves);
+    } else {
+      tableau.textContent = "";
+      peindreLAttente(trouves, projetsTrouves);
+    }
     peindreLesSms(partage.sms);
-    const vues = rangerLesRp(garderLesRp(partage.rp, filtre, r.pseudo));
+    peindreLeJeu(partage.rp);
     const aMoi = partage.rp.filter((l) => {
       const v = etatVu(l, r.pseudo);
       return v === "a-moi" || v === "neuf";
     }).length;
-    //  ET IL NE PARLE QUE DES RP : les conversations ont leur propre
-    //  bloc, avec son propre compte. Les annoncer deux fois ferait
-    //  chercher où est la différence.
-    compte.textContent = partage.rp.length === 0
+    compte.textContent = partage.rp.length === 0 && projets.length === 0
       ? "Rien pour l'instant. La relève remplit ce tableau une fois par heure."
+      : cherche.trim() !== ""
+      ? `${trouves.length + projetsTrouves.length} RP pour « ${cherche.trim()} ».`
       : `${partage.rp.length} RP, dont ${aMoi} où c'est à toi d'écrire.`;
-
-    liste.textContent = "";
-    for (const l of vues) {
-      const vu = etatVu(l, r.pseudo);
-      const li = doc.createElement("li");
-      li.className = "wm-rp__ligne";
-      li.setAttribute("data-wm-rp-sujet", String(l.sujetId));
-
-      const mot = doc.createElement("div");
-      mot.className = "wm-rp__mot";
-      const titre = doc.createElement("a");
-      titre.className = "wm-rp__titre";
-      titre.textContent = l.titre === "" ? `Sujet ${l.sujetId}` : l.titre;
-      //  LE LIEN VA AU DERNIER MESSAGE quand on le connaît : relire la
-      //  première page d'un RP de quarante réponses pour retrouver où
-      //  on en était, c'est le geste qu'on vient éviter.
-      titre.href = adresseDuSujet(l.sujetId, l.dernierMessage);
-      const lieu = doc.createElement("span");
-      lieu.className = "wm-rp__lieu";
-      lieu.textContent = l.forumNom === ""
-        ? `${l.reponses} réponses`
-        : `${l.forumNom} · ${l.reponses} réponses`;
-      mot.append(titre, lieu);
-      if (l.extrait !== "") {
-        const extrait = doc.createElement("span");
-        extrait.className = "wm-rp__extrait";
-        extrait.textContent = `« ${l.extrait} »`;
-        mot.append(extrait);
-      }
-
-      const etiquette = doc.createElement("span");
-      etiquette.className = "wm-rp__etat" +
-        (vu === "a-moi" || vu === "neuf" ? " wm-rp__etat--a-moi" : "");
-      etiquette.textContent = MOTS[vu];
-
-      const quand = doc.createElement("span");
-      quand.className = "wm-rp__quand";
-      quand.textContent = l.dernierLe === null
-        ? "—"
-        : new Date(l.dernierLe).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-
-      const outils = doc.createElement("div");
-      outils.className = "wm-rp__outils";
-      const choix = doc.createElement("select");
-      choix.setAttribute("aria-label", `L'état de « ${titre.textContent} »`);
-      for (const e of ETATS) {
-        const o = doc.createElement("option");
-        o.value = e.clef;
-        //  LE MENU DIT LE NOM QU'ON A DONNÉ À LA COLONNE : deux vues
-        //  de la même chose qui ne l'appellent pas pareil, et on ne
-        //  sait plus laquelle croire.
-        o.textContent = noms.get(e.clef) ?? e.mot;
-        o.selected = e.clef === l.etat;
-        choix.append(o);
-      }
-      choix.addEventListener("change", () => {
-        void (async () => {
-          const fait = await rest(r, `rp?sujet_id=eq.${l.sujetId}`, {
-            method: "PATCH",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ etat: choix.value }),
-          });
-          if (!fait.ok) {
-            dit.textContent = "Cet état n'a pas pu être enregistré.";
-            return;
-          }
-          lignes = lignes.map((x) => x.sujetId === l.sujetId ? { ...x, etat: choix.value } : x);
-          peindre();
-        })();
-      });
-      outils.append(choix);
-
-      //  LA LISTE OUVRE LE MÊME GRAND QUE LE TABLEAU : c'est le repli
-      //  accessible du tableau, et un geste qui n'existe que dans la
-      //  vue qu'on ne peut pas atteindre au clavier n'existe pas.
-      //  ── UNE ICÔNE, PAS LE MOT « EN GRAND » ──────────────────────
-      //
-      //  « Pourquoi en liste tu écris "en grand" pour afficher les
-      //  infos du rp ? Mets juste un bouton avec une icône pour avoir
-      //  les infos. » — 23 novembre.
-      //
-      //  ELLE A RAISON SUR LE MOT AVANT LA FORME : « en grand » décrit
-      //  ce que le bouton FAIT À LA FENÊTRE, pas ce qu'on va y trouver.
-      //  Ce qu'on vient chercher, ce sont les infos du RP — le lieu,
-      //  les gens, le récap, sa description. Un « i » dans un cercle le
-      //  dit sans mot, et c'est le signe que tout le monde connaît.
-      //
-      //  LE MOT RESTE POUR QUI ÉCOUTE LA PAGE : l'icône est
-      //  `aria-hidden`, l'étiquette hors écran nomme le RP. Une icône
-      //  qui porte le sens n'est lisible que par qui l'a déjà appris.
-      const voir = doc.createElement("button");
-      voir.type = "button";
-      voir.className = "wm-rp__infos";
-      voir.setAttribute("data-wm-rp-ouvrir", String(l.sujetId));
-      const oeil = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
-      oeil.setAttribute("viewBox", "0 0 20 20");
-      oeil.setAttribute("aria-hidden", "true");
-      oeil.setAttribute("focusable", "false");
-      oeil.setAttribute("fill", "none");
-      oeil.setAttribute("stroke", "currentColor");
-      oeil.setAttribute("stroke-width", "1.5");
-      for (const d of ["M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z", "M10 9v4.6", "M10 6.3v.1"]) {
-        const trait = doc.createElementNS("http://www.w3.org/2000/svg", "path");
-        trait.setAttribute("d", d);
-        trait.setAttribute("stroke-linecap", "round");
-        oeil.append(trait);
-      }
-      voir.append(oeil);
-      const ditVoir = doc.createElement("span");
-      ditVoir.className = "wm-carnet__hors-ecran";
-      ditVoir.textContent = `Les infos de « ${titre.textContent} »`;
-      voir.append(ditVoir);
-      voir.addEventListener("click", () => ouvrirEnGrand(l.sujetId));
-      outils.append(voir);
-
-      //  LA CROIX EST LA MÊME QUE SUR LES CARTES DU TABLEAU, et elle
-      //  est sur TOUTES les lignes depuis le 23 novembre — voir
-      //  `croix`.
-      outils.append(croix(l));
-
-      li.append(mot, etiquette, quand, outils);
-      liste.append(li);
-    }
   };
 
-  /** Le choix des colonnes ne vit que dans le tableau.
-   *
-   *  « Les colonnes ne doivent s'afficher que pour le tableau, pas la
-   *  liste. » — 30 novembre.
-   *
-   *  C'EST LA MÊME RAISON QUE LES FILTRES, retournée. La liste n'a pas
-   *  de colonnes : elle range les RP les uns sous les autres et se
-   *  trie par les filtres. Un panneau qui propose de cacher « solo »
-   *  ou « en pause » n'y change rien de visible — on coche, et il ne
-   *  se passe rien. Un contrôle qui ne commande rien est pire qu'un
-   *  contrôle absent : on cherche ce qu'on a mal fait.
-   *
-   *  ON FERME LE `<details>` EN PARTANT. `hidden` sur un panneau resté
-   *  ouvert le rouvre tel quel au retour, sous la rangée, et il
-   *  recouvre la première carte du tableau. */
+  /** Le choix des colonnes ne vit que dans le tableau. */
   const montrerLesColonnes = (): void => {
     const panneau = doc.querySelector<HTMLDetailsElement>("details.wm-rp__colonnes");
     if (panneau === null) return;
@@ -1228,73 +1477,38 @@ export function poserLesRp(r: ReglagesRp): boolean {
 
   for (const b of doc.querySelectorAll("[data-wm-rp-vue]")) {
     b.addEventListener("click", () => {
-      vue = b.getAttribute("data-wm-rp-vue") ?? "tableau";
+      vue = b.getAttribute("data-wm-rp-vue") ?? "attente";
       for (const autre of doc.querySelectorAll("[data-wm-rp-vue]")) {
         autre.setAttribute("aria-pressed", autre === b ? "true" : "false");
       }
-      //  LES FILTRES NE SERVENT QU'À LA LISTE : le tableau montre déjà
-      //  tout, rangé par colonnes. Les laisser visibles donnerait des
-      //  colonnes à moitié vides sans qu'on comprenne pourquoi.
-      const filtres = doc.querySelector<HTMLElement>("[data-wm-rp-filtres]");
-      if (filtres !== null) filtres.hidden = vue === "tableau";
+      try {
+        globalThis.localStorage?.setItem("wm.rp.vue", vue);
+      } catch { /* une vue retenue est un confort */ }
       montrerLesColonnes();
       peindre();
     });
   }
-  const filtresAuDepart = doc.querySelector<HTMLElement>("[data-wm-rp-filtres]");
-  if (filtresAuDepart !== null) filtresAuDepart.hidden = true;
+  try {
+    const retenue = globalThis.localStorage?.getItem("wm.rp.vue");
+    if (retenue === "tableau" || retenue === "attente") {
+      vue = retenue;
+      for (const b of doc.querySelectorAll("[data-wm-rp-vue]")) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-wm-rp-vue") === vue ? "true" : "false");
+      }
+    }
+  } catch { /* idem */ }
   montrerLesColonnes();
 
-  for (const b of doc.querySelectorAll("[data-wm-rp-filtre]")) {
-    b.addEventListener("click", () => {
-      filtre = b.getAttribute("data-wm-rp-filtre") ?? "tous";
-      for (const autre of doc.querySelectorAll("[data-wm-rp-filtre]")) {
-        autre.setAttribute("aria-pressed", autre === b ? "true" : "false");
-      }
+  let attenteRecherche: ReturnType<typeof setTimeout> | undefined;
+  doc.querySelector<HTMLInputElement>("[data-wm-rp-cherche]")?.addEventListener("input", (e) => {
+    const champ = e.target as HTMLInputElement;
+    clearTimeout(attenteRecherche);
+    attenteRecherche = setTimeout(() => {
+      cherche = champ.value;
       peindre();
-    });
-  }
+    }, 150);
+  });
 
-  /** Le titre d'un sujet, lu sur le forum.
-   *
-   *  ── « EST-CE QUE TU PEUX RÉCUPÉRER LE TITRE DIRECTEMENT ? » ─────────
-   *
-   *  Oui, et sans rien demander à Supabase : le carnet TOURNE sur le
-   *  forum. Une page de sujet est à la même origine, donc un `fetch`
-   *  l'atteint avec la session du joueur, exactement comme s'il cliquait
-   *  le lien.
-   *
-   *  LE `<title>` PLUTÔT QUE LE FIL D'ARIANE : Forumactif l'écrit en
-   *  premier dans la page, il ne dépend d'aucun gabarit qu'on a modifié,
-   *  et il survit aux versions. Il porte souvent le nom du forum en
-   *  suffixe, après un tiret cadratin ou un pipe — on coupe au premier.
-   *
-   *  ── ET C'EST UN CONFORT, JAMAIS UNE CONDITION ───────────────────────
-   *
-   *  Tout refus rend `null` : réseau coupé, sujet d'un forum interdit,
-   *  page qui a changé de forme. La carte s'ajoute quand même avec ce que
-   *  le joueur a tapé — et de toute façon **la relève écrira le vrai
-   *  titre au prochain passage.** Ce champ ne sert qu'à ce que la carte
-   *  ne s'appelle pas « Sujet 996 » en attendant.
-   */
-  async function titreDuSujet(sujetId: number): Promise<string | null> {
-    try {
-      const reponse = await fetch(`/t${sujetId}-`, { credentials: "same-origin" });
-      if (!reponse.ok) return null;
-      const html = await reponse.text();
-      const trouve = /<title[^>]*>([^<]{1,300})<\/title>/i.exec(html);
-      if (trouve === null) return null;
-      //  LES ENTITÉS SE DÉCODENT, et il en faut : un titre avec une
-      //  apostrophe arrive en `&#039;`, et l'afficher brut serait pire
-      //  que de ne rien afficher.
-      const brut = new DOMParser()
-        .parseFromString(trouve[1], "text/html").documentElement.textContent ?? "";
-      const titre = brut.split(/\s[—|·]\s/)[0].trim();
-      return titre === "" ? null : titre.slice(0, 160);
-    } catch {
-      return null;
-    }
-  }
 
   //  ── UN AJOUT À LA FOIS, ET IL LE DIT ──────────────────────────────
   //
@@ -1311,100 +1525,352 @@ export function poserLesRp(r: ReglagesRp): boolean {
   //  **UN BOUTON MUET PENDANT TROIS SECONDES EST UN BOUTON CASSÉ**, même
   //  quand le code derrière est juste. Deux choses, donc : il se grise
   //  le temps du vol, et il dit ce qu'il attend.
+  // ════════════════════════════════════════════════════════════════
+  //  0173 · AJOUTER UN RP
+  //
+  //  « + un RP » ouvre un tiroir : l'adresse du sujet s'il existe, ou
+  //  un titre de travail ; avec qui ; où ; une note. Un RP avec adresse
+  //  va dans `rp`, « prévu » ; un RP sans sujet va dans `rp_projet`.
+  // ════════════════════════════════════════════════════════════════
+  const tiroir = doc.querySelector<HTMLElement>("[data-wm-rp-ajout]");
+  const ouvrirAjout = doc.querySelector<HTMLButtonElement>("[data-wm-rp-ajout-ouvrir]");
+  const q = <T extends Element>(cle: string): T | null => doc.querySelector<T>(`[data-wm-rp-${cle}]`);
+  const champAdresse = q<HTMLInputElement>("neuf-adresse");
+  const champTitre = q<HTMLInputElement>("neuf-titre");
+  const champAvec = q<HTMLInputElement>("neuf-avec");
+  const champNote = q<HTMLTextAreaElement>("neuf-note");
+  const champLieu = q<HTMLInputElement>("neuf-lieu-cherche");
+  const trouve = q<HTMLElement>("neuf-trouve");
+  const puces = q<HTMLElement>("neuf-puces");
+  const trouves = q<HTMLElement>("neuf-trouves");
+  const grilleLieux = q<HTMLElement>("neuf-lieux");
+  let avecNeuf: string[] = [];
+  let lieuNeuf: number | null = null;
+  let sujetLu: { id: number; titre: string | null } | null = null;
+
+  const montrerLeTiroir = (ouvert: boolean): void => {
+    if (tiroir === null) return;
+    tiroir.hidden = !ouvert;
+    ouvrirAjout?.setAttribute("aria-expanded", ouvert ? "true" : "false");
+    if (ouvert) {
+      peindreLesLieux();
+      champAdresse?.focus();
+    }
+  };
+  ouvrirAjout?.addEventListener("click", () => montrerLeTiroir(tiroir === null || tiroir.hidden !== false));
+  q("ajout-fermer")?.addEventListener("click", () => montrerLeTiroir(false));
+  q("ajout-annuler")?.addEventListener("click", () => {
+    viderLeTiroir();
+    montrerLeTiroir(false);
+  });
+
+  const peindreLesPuces = (): void => {
+    if (puces === null) return;
+    puces.textContent = "";
+    for (const p of avecNeuf) {
+      const b = el("button", "wm-rp__puce");
+      b.type = "button";
+      b.setAttribute("data-wm-rp-neuf-puce", p);
+      b.append(visage(p), doc.createTextNode(`${p} ×`));
+      b.setAttribute("aria-label", `Retirer ${p}`);
+      b.addEventListener("click", () => {
+        avecNeuf = avecNeuf.filter((x) => x !== p);
+        peindreLesPuces();
+      });
+      puces.append(b);
+    }
+  };
+  const ajouterQuelquun = (pseudo: string): void => {
+    const p = pseudo.trim().slice(0, 40);
+    if (p === "" || avecNeuf.length >= 8) return;
+    if (!avecNeuf.some((x) => x.toLowerCase() === p.toLowerCase())) avecNeuf = [...avecNeuf, p];
+    if (champAvec !== null) champAvec.value = "";
+    if (trouves !== null) trouves.textContent = "";
+    peindreLesPuces();
+  };
+
+  /** Combien de RP on a déjà faits avec quelqu'un. */
+  const rpAvec = (pseudo: string): number =>
+    lignes.filter((l) => avecQui(l.sujetId).some((x) => x.toLowerCase() === pseudo.toLowerCase()))
+      .length;
+
+  let attenteMembres: ReturnType<typeof setTimeout> | undefined;
+  champAvec?.addEventListener("input", () => {
+    clearTimeout(attenteMembres);
+    const texte = champAvec.value.trim();
+    if (trouves === null) return;
+    if (texte.length < 2) {
+      trouves.textContent = "";
+      return;
+    }
+    attenteMembres = setTimeout(() => {
+      void (async () => {
+        const reponse = await fetch(`${r.acces.url}/rest/v1/rpc/membres_a_lier`, {
+          method: "POST",
+          credentials: "omit",
+          headers: {
+            apikey: r.acces.clePubliable,
+            Authorization: `Bearer ${r.jeton}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p: { texte } }),
+        }).catch(() => null);
+        const lus = reponse !== null && reponse.ok ? await reponse.json().catch(() => []) : [];
+        trouves.textContent = "";
+        for (const m of Array.isArray(lus) ? lus : []) {
+          const pseudo = String((m as { pseudo?: unknown }).pseudo ?? "");
+          if (pseudo === "" || pseudo.trim() === r.pseudo.trim()) continue;
+          const avatar = String((m as { avatar?: unknown }).avatar ?? "");
+          if (avatar !== "") avatars.set(pseudo.toLowerCase(), avatar);
+          const b = el("button", "wm-rp__trouve");
+          b.type = "button";
+          b.setAttribute("data-wm-rp-neuf-membre", pseudo);
+          const n = rpAvec(pseudo);
+          b.append(visage(pseudo), el("span", "", pseudo),
+            el("small", "", n === 0 ? "pas encore de RP" : `${n} RP ensemble`));
+          b.addEventListener("click", () => ajouterQuelquun(pseudo));
+          trouves.append(b);
+        }
+      })();
+    }, 250);
+  });
+  //  ENTRÉE GARDE CE QUI EST TAPÉ : quelqu'un qu'on attend n'a pas
+  //  forcément de carnet, et la recherche ne le trouverait pas.
+  champAvec?.addEventListener("keydown", (e) => {
+    if ((e as KeyboardEvent).key !== "Enter") return;
+    e.preventDefault();
+    ajouterQuelquun(champAvec.value);
+  });
+
+  const peindreLesLieux = (): void => {
+    if (grilleLieux === null) return;
+    grilleLieux.textContent = "";
+    const texte = plie((champLieu?.value ?? "").trim());
+    for (const lieu of lieux.values()) {
+      if (texte !== "" && !plie(lieu.nom).includes(texte)) continue;
+      const b = el("button", "wm-rp__lieu");
+      b.type = "button";
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", lieu.forumId === lieuNeuf ? "true" : "false");
+      b.setAttribute("data-wm-rp-neuf-lieu", String(lieu.forumId));
+      if (lieu.image !== "") b.style.backgroundImage = `url("${lieu.image.replace(/"/g, "%22")}")`;
+      b.append(el("span", "", lieu.nom));
+      b.addEventListener("click", () => {
+        lieuNeuf = lieuNeuf === lieu.forumId ? null : lieu.forumId;
+        peindreLesLieux();
+      });
+      grilleLieux.append(b);
+    }
+  };
+  champLieu?.addEventListener("input", peindreLesLieux);
+
+  /** Le titre et le lieu d'un sujet, lus sur sa page. Un confort : tout
+   *  refus rend `null`, et la relève écrira le vrai titre plus tard. */
+  async function lireLeSujet(sujetId: number): Promise<{ titre: string | null; lieu: number | null }> {
+    try {
+      const reponse = await fetch(`/t${sujetId}-`, { credentials: "same-origin" });
+      if (!reponse.ok) return { titre: null, lieu: null };
+      const page = new DOMParser().parseFromString(await reponse.text(), "text/html");
+      const brut = page.querySelector("title")?.textContent ?? "";
+      const titre = brut.split(/\s[—|·]\s/)[0].trim().slice(0, 160);
+      let lieu: number | null = null;
+      for (const a of page.querySelectorAll('a[href*="/f"]')) {
+        const m = /\/f(\d+)-/.exec(a.getAttribute("href") ?? "");
+        if (m !== null && lieux.has(Number(m[1]))) lieu = Number(m[1]);
+      }
+      return { titre: titre === "" ? null : titre, lieu };
+    } catch {
+      return { titre: null, lieu: null };
+    }
+  }
+
+  let attenteSujet: ReturnType<typeof setTimeout> | undefined;
+  champAdresse?.addEventListener("input", () => {
+    clearTimeout(attenteSujet);
+    sujetLu = null;
+    if (trouve !== null) trouve.textContent = "";
+    const sujetId = sujetDeLAdresse(champAdresse.value);
+    if (sujetId === null) return;
+    attenteSujet = setTimeout(() => {
+      void (async () => {
+        if (trouve !== null) trouve.textContent = "Je lis le sujet…";
+        const lu = await lireLeSujet(sujetId);
+        if (sujetDeLAdresse(champAdresse.value) !== sujetId) return;
+        sujetLu = { id: sujetId, titre: lu.titre };
+        if (lu.lieu !== null && lieuNeuf === null) {
+          lieuNeuf = lu.lieu;
+          peindreLesLieux();
+        }
+        if (trouve !== null) {
+          const ou = lu.lieu === null ? "" : ` · ${lieux.get(lu.lieu)?.nom ?? ""}`;
+          trouve.textContent = lu.titre === null
+            ? "Je n'ai pas pu lire ce sujet ; il s'ajoutera quand même."
+            : `✓ Trouvé : « ${lu.titre} »${ou}.`;
+        }
+      })();
+    }, 400);
+  });
+
+  const viderLeTiroir = (): void => {
+    for (const c of [champAdresse, champTitre, champAvec, champNote, champLieu]) {
+      if (c !== null) c.value = "";
+    }
+    avecNeuf = [];
+    lieuNeuf = null;
+    sujetLu = null;
+    if (trouve !== null) trouve.textContent = "";
+    if (trouves !== null) trouves.textContent = "";
+    peindreLesPuces();
+    peindreLesLieux();
+  };
+
+  /** Les gens qu'on attend, écrits pour un sujet. */
+  const inviterPour = async (sujetId: number, qui: readonly string[]): Promise<void> => {
+    if (qui.length === 0) return;
+    const fait = await rest(r, "rp_invite", {
+      method: "POST",
+      headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
+      body: JSON.stringify(qui.map((pseudo) => ({ joueur_id: r.joueurId, sujet_id: sujetId, pseudo }))),
+    });
+    if (fait.ok) invites.set(sujetId, [...new Set([...(invites.get(sujetId) ?? []), ...qui])]);
+  };
+
+  /** Une carte prévue pour un sujet qui existe. */
+  const ajouterUnSujet = async (
+    sujetId: number,
+    titre: string,
+    note: string,
+    lieu: number | null,
+    qui: readonly string[],
+  ): Promise<boolean> => {
+    const fait = await rest(r, "rp", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        joueur_id: r.joueurId,
+        sujet_id: sujetId,
+        titre,
+        etat: "prevu",
+        description: note,
+        ...(lieu === null ? {} : { lieu_choisi: lieu }),
+      }),
+    });
+    if (!fait.ok) return false;
+    lignes = [...lignes, {
+      sujetId,
+      titre,
+      forumId: 0,
+      forumNom: "",
+      reponses: 0,
+      dernierLe: null,
+      dernierAuteur: "",
+      dernierMessage: null,
+      extrait: "",
+      etat: "prevu",
+      ordre: 0,
+      description: note,
+      lieuChoisi: lieu,
+    }];
+    await inviterPour(sujetId, qui);
+    return true;
+  };
+
   let enVol = false;
-  doc.querySelector("[data-wm-rp-ajouter]")?.addEventListener("click", () => {
-    const adresse = doc.querySelector<HTMLInputElement>("[data-wm-rp-neuf-adresse]");
-    const titre = doc.querySelector<HTMLInputElement>("[data-wm-rp-neuf-titre]");
-    const bouton = doc.querySelector<HTMLButtonElement>("[data-wm-rp-ajouter]");
-    if (adresse === null || titre === null) return;
+  q("ajouter")?.addEventListener("click", () => {
     if (enVol) return;
-    const sujetId = sujetDeLAdresse(adresse.value);
-    if (sujetId === null) {
-      //  SANS SUJET, PAS DE CARTE : la clé est (joueur, sujet), et un
-      //  titre seul n'en fait pas une. Le dire plutôt que de laisser
-      //  la base répondre par une erreur que personne ne lit.
+    const adresse = champAdresse?.value.trim() ?? "";
+    const tape = champTitre?.value.trim().slice(0, 160) ?? "";
+    const note = champNote?.value.slice(0, 600) ?? "";
+    const sujetId = adresse === "" ? null : sujetDeLAdresse(adresse);
+    if (adresse !== "" && sujetId === null) {
       dit.textContent =
         "Il me faut l'adresse du sujet — celle qui contient un « t » suivi d'un numéro.";
       return;
     }
-    if (lignes.some((l) => l.sujetId === sujetId)) {
+    if (sujetId === null && tape === "") {
+      dit.textContent = "Il me faut l'adresse du sujet, ou un titre de travail.";
+      return;
+    }
+    if (sujetId !== null && lignes.some((l) => l.sujetId === sujetId)) {
       dit.textContent = "Ce RP est déjà dans ton tableau.";
       return;
     }
+    const bouton = q<HTMLButtonElement>("ajouter");
+    enVol = true;
+    if (bouton !== null) bouton.disabled = true;
     void (async () => {
-      //  ── LE TITRE SE CHERCHE TOUT SEUL ─────────────────────────────
-      //
-      //  « Est-ce que tu peux récupérer le titre du sujet
-      //  directement ? » — 23 novembre.
-      //
-      //  SEULEMENT SI LE CHAMP EST VIDE : ce que le joueur a tapé
-      //  l'emporte sur ce qu'on trouve. Il a peut-être un nom à lui
-      //  pour ce RP, et l'écraser par le titre du sujet lui retirerait
-      //  ce qu'il venait d'écrire.
-      //
-      //  ET ÇA NE RETIENT RIEN : si la lecture échoue, la carte part
-      //  avec « Sujet 996 », et la relève écrira le vrai titre au
-      //  prochain passage.
-      const tape = titre.value.trim().slice(0, 160);
-      enVol = true;
-      if (bouton !== null) bouton.disabled = true;
-      //  LE MOT PART AVANT L'ATTENTE, pas après : c'est tout l'objet.
-      if (tape === "") dit.textContent = "Je cherche le titre du sujet…";
-      const trouve = tape === "" ? await titreDuSujet(sujetId) : null;
-      const neuf: LigneDeRp = {
-        sujetId,
-        titre: trouve ?? tape,
-        forumId: 0,
-        forumNom: "",
-        reponses: 0,
-        dernierLe: null,
-        dernierAuteur: "",
-        dernierMessage: null,
-        extrait: "",
-        etat: "prevu",
-        ordre: 0,
-        description: "",
-      };
-      const fait = await rest(r, "rp", {
-        method: "POST",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({
-          joueur_id: r.joueurId,
-          sujet_id: sujetId,
-          titre: neuf.titre,
-          etat: "prevu",
-        }),
-      });
-      //  LE BOUTON SE REND AVANT TOUT RETOUR, réussite ou échec : laissé
-      //  grisé sur un refus, il transformerait une carte ratée en page
-      //  bloquée, et c'est pire que le défaut qu'on répare.
+      let ok: boolean;
+      let titre = tape;
+      if (sujetId !== null) {
+        if (titre === "" && sujetLu?.id !== sujetId) dit.textContent = "Je cherche le titre du sujet…";
+        if (titre === "") {
+          titre = sujetLu?.id === sujetId && sujetLu.titre !== null
+            ? sujetLu.titre
+            : (await lireLeSujet(sujetId)).titre ?? "";
+        }
+        ok = await ajouterUnSujet(sujetId, titre, note, lieuNeuf, avecNeuf);
+      } else {
+        const fait = await rest(r, "rp_projet", {
+          method: "POST",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify({
+            joueur_id: r.joueurId,
+            titre,
+            lieu: lieuNeuf,
+            note,
+            avec: avecNeuf,
+          }),
+        });
+        ok = fait.ok;
+        const neuf = Array.isArray(fait.corps) ? projetDepuis(fait.corps[0]) : null;
+        if (neuf !== null) projets = [...projets, neuf];
+      }
       enVol = false;
       if (bouton !== null) bouton.disabled = false;
-      if (!fait.ok) {
-        dit.textContent = "Cette carte n'a pas pu être ajoutée.";
+      if (!ok) {
+        dit.textContent = "Ce RP n'a pas pu être ajouté.";
         return;
       }
-      lignes = [...lignes, neuf];
-      adresse.value = "";
-      titre.value = "";
-      dit.textContent = trouve === null
+      dit.textContent = titre === ""
         ? "Ajouté. Dès que tu y écriras, la relève le remplira."
-        : `Ajouté : « ${trouve} ».`;
+        : `Ajouté : « ${titre} ».`;
+      ouvertes.add("prevu");
+      viderLeTiroir();
       peindre();
     })();
   });
 
-  //  ── CHOISIR SES COLONNES ────────────────────────────────────────
-  //
-  //  « La personne peut afficher les colonnes qu'elle souhaite. »
-  //
-  //  SIX CASES, ET PAS DE BOUTON « ENREGISTRER ». Cocher EST le geste :
-  //  un panneau de réglages qui demande une validation en plus fait
-  //  deux clics pour une case, et laisse croire qu'on peut annuler.
-  //
-  //  LA CASE DIT « MONTRÉE », PAS « CACHÉE ». C'est l'état de la chose
-  //  qu'on regarde, et une case à cocher pour cacher se lit à l'envers
-  //  — cochée voudrait dire absente.
+  /** Relier un RP sans sujet au sujet qui vient d'ouvrir. */
+  const rattacherLeProjet = async (pr: Projet, adresse: string): Promise<void> => {
+    const sujetId = sujetDeLAdresse(adresse);
+    if (sujetId === null) {
+      dit.textContent = "Il me faut l'adresse du sujet.";
+      return;
+    }
+    if (!lignes.some((l) => l.sujetId === sujetId)) {
+      const ok = await ajouterUnSujet(sujetId, pr.titre, pr.note, pr.lieu, pr.avec);
+      if (!ok) {
+        dit.textContent = "Ce RP n'a pas pu être relié.";
+        return;
+      }
+    }
+    await retirerLeProjet(pr);
+    dit.textContent = `« ${pr.titre} » est relié à son sujet.`;
+  };
+
+  const retirerLeProjet = async (pr: Projet): Promise<void> => {
+    const fait = await rest(r, `rp_projet?id=eq.${encodeURIComponent(pr.id)}`, {
+      method: "DELETE",
+      headers: { Prefer: "return=minimal" },
+    });
+    if (!fait.ok) {
+      dit.textContent = "Ce RP n'a pas pu être retiré.";
+      return;
+    }
+    projets = projets.filter((x) => x.id !== pr.id);
+    peindre();
+  };
+
   const panneau = doc.querySelector<HTMLElement>("[data-wm-rp-colonnes]");
   const peindreLesColonnes = (): void => {
     if (panneau === null) return;
@@ -1493,7 +1959,7 @@ export function poserLesRp(r: ReglagesRp): boolean {
       //  invités, les forums et les noms de colonnes ne dépendent pas
       //  des RP : les enchaîner ajouterait quatre allers-retours au
       //  premier affichage pour rien.
-      const [lus, avec, titres, pris] = await Promise.all([
+      const [lus, avec, titres, pris, lesProjets, lesBrouillons] = await Promise.all([
         rest(r, "rp?select=*&order=ordre,dernier_le.desc"),
         rest(r, "rp_participant?select=sujet_id,pseudo"),
         //  `montree` EN MÊME TEMPS QUE `nom` : c'est la même ligne, et
@@ -1501,10 +1967,22 @@ export function poserLesRp(r: ReglagesRp): boolean {
         //  un aller-retour offert.
         rest(r, "rp_colonne?select=etat,nom,montree"),
         rest(r, "rp_invite?select=sujet_id,pseudo"),
-        lireLesForums(r.racine).then((t) => {
+        rest(r, "rp_projet?select=*&order=cree_le"),
+        rest(r, "brouillon?select=sujet_id,mots&sujet_id=not.is.null"),
+        lireLesForums(r.racine, lieux).then((t) => {
           forums = t;
         }),
       ]);
+      if (Array.isArray(lesProjets.corps)) {
+        projets = (lesProjets.corps as unknown[]).map(projetDepuis)
+          .filter((x): x is Projet => x !== null);
+      }
+      if (Array.isArray(lesBrouillons.corps)) {
+        for (const b of lesBrouillons.corps as Record<string, unknown>[]) {
+          const sujetId = Number(b.sujet_id);
+          if (Number.isInteger(sujetId) && sujetId > 0) brouillons.set(sujetId, Number(b.mots ?? 0));
+        }
+      }
       if (Array.isArray(titres.corps)) {
         for (const c of titres.corps as Record<string, unknown>[]) {
           const clef = String(c.etat ?? "");
@@ -1551,6 +2029,7 @@ export function poserLesRp(r: ReglagesRp): boolean {
           etat: String(c.etat ?? "en-cours"),
           ordre: Number(c.ordre ?? 0),
           description: String(c.description ?? ""),
+          lieuChoisi: typeof c.lieu_choisi === "number" ? c.lieu_choisi : null,
         }));
       }
       //  LE PANNEAU SE REPEINT APRÈS LA LECTURE, et il le faut : il est
@@ -1561,6 +2040,35 @@ export function poserLesRp(r: ReglagesRp): boolean {
       tableLue = true;
       peindreLesColonnes();
       peindre();
+      //  ── LES VISAGES, EN UNE REQUÊTE ───────────────────────────────
+      //  Après la première peinture : des initiales d'abord, les
+      //  avatars quand ils arrivent.
+      const pseudos = new Set<string>();
+      for (const l of lignes) {
+        if (l.dernierAuteur !== "") pseudos.add(l.dernierAuteur.trim());
+        for (const p of avecQui(l.sujetId)) pseudos.add(p);
+      }
+      for (const pr of projets) for (const p of pr.avec) pseudos.add(p);
+      if (pseudos.size > 0) {
+        const reponse = await fetch(`${r.acces.url}/rest/v1/rpc/visages`, {
+          method: "POST",
+          credentials: "omit",
+          headers: {
+            apikey: r.acces.clePubliable,
+            Authorization: `Bearer ${r.jeton}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ p: { pseudos: [...pseudos].slice(0, 60) } }),
+        }).catch(() => null);
+        const vus = reponse !== null && reponse.ok ? await reponse.json().catch(() => []) : [];
+        for (const v of Array.isArray(vus) ? vus : []) {
+          const o = v as { pseudo?: unknown; avatar?: unknown };
+          if (typeof o.pseudo === "string" && typeof o.avatar === "string" && o.avatar !== "") {
+            avatars.set(o.pseudo.trim().toLowerCase(), o.avatar);
+          }
+        }
+        if (avatars.size > 0) peindre();
+      }
     })();
   };
 
