@@ -94,6 +94,39 @@ const MEMBRES = {
   staff: [4, 5, 12],
 };
 
+//  LA RÉPONSE DE `carnet_usage_lire` (0166).
+const compte = (onglet, quoi, cle, n, somme = 0, appareil = "telephone") => ({
+  onglet,
+  quoi,
+  cle,
+  appareil,
+  n,
+  somme,
+});
+const USAGE = {
+  jours: 30,
+  premier: "2026-12-26",
+  parJour: [{ jour: "2026-12-26", visites: 72 }],
+  lignes: [
+    compte("porte", "visite", "ouvert", 40, 72_000),
+    compte("porte", "visite", "ouvert", 28, 50_400, "ordinateur"),
+    compte("porte", "visite", "connexion", 4),
+    compte("mon-jeu", "ouvert", "onglet", 64),
+    compte("mes-rp", "ouvert", "onglet", 51),
+    compte("ecrire", "ouvert", "onglet", 38),
+    compte("mes-boites", "ouvert", "onglet", 33),
+    compte("mon-pokedex", "ouvert", "onglet", 19),
+    compte("mon-pokedex", "bref", "onglet", 12),
+    compte("mes-boites", "geste", "wm-boites__plan-apprendre", 14),
+    compte("mes-boites", "sans-effet", "wm-boites__plan-apprendre", 11),
+    compte("mon-sac", "grise", "wm-carnet__case-objet", 9),
+    compte("mes-boites", "refus", "ranger:EN_PENSION", 7, 0, "ordinateur"),
+    compte("mes-liens", "lent", "fiche_apercu", 6, 25_200),
+    compte("mon-sac", "erreur", "TypeError@carnet.js:1204", 1),
+    compte("mes-rp", "lent", "rp.patch", 1, 3400, "ordinateur"),
+  ],
+};
+
 const OBJETS = [
   { slug: "poke-ball", nom: "Poké Ball" },
   { slug: "super-bonbon", nom: "Super Bonbon" },
@@ -148,7 +181,12 @@ ${
 /** Les lectures que le panneau fait seul au montage. Leurs appels vont
  *  dans `lectures`, pas dans `envois` : les contrôles d'un geste
  *  comptent leurs appels, pas ceux d'un autre onglet. */
-const LECTURES = new Set(["sujets_clos_a_ranger", "releve_etat", "membres_pour_le_staff"]);
+const LECTURES = new Set([
+  "sujets_clos_a_ranger",
+  "releve_etat",
+  "membres_pour_le_staff",
+  "carnet_usage_lire",
+]);
 
 /** Monte le panneau dans un navigateur, avec une base simulée.
  *
@@ -169,6 +207,7 @@ async function monter(
   const reponses = {
     sujets_clos_a_ranger: [],
     releve_etat: { taches: [] },
+    carnet_usage_lire: USAGE,
     membres_pour_le_staff: MEMBRES,
     ...donnees,
   };
@@ -342,8 +381,9 @@ console.log("\n── le panneau se pose, et seulement où il doit ──");
     ),
   }));
   ok(
-    "QUATRE ONGLETS, dans l'ordre de la maquette",
-    JSON.stringify(vu.onglets) === '["La relève","À ranger","À répondre","Membres"]',
+    "CINQ ONGLETS, dans l'ordre",
+    JSON.stringify(vu.onglets) ===
+      '["La relève","À ranger","À répondre","Membres","Le carnet"]',
     vu.onglets,
   );
   ok("la relève est ouverte d'abord", vu.choisi === "releve", vu);
@@ -416,6 +456,107 @@ console.log("\n── sans laissez-passer, il le dit ──");
     lectures,
   });
   ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── le carnet (0166) : ce qui coince d'abord ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  const { p, lectures, erreurs } = await monter(nav);
+  const demandes = () => lectures.filter((l) => l.fonction === "carnet_usage_lire");
+  ok("RIEN NE PART tant que l'onglet est fermé", demandes().length === 0, demandes());
+  await onglet(p, "carnet");
+  await p.waitForSelector(".wm-staff__souci");
+  ok(
+    "à l'ouverture : trente jours, les joueurs, la session du staff",
+    demandes().length === 1 &&
+      JSON.stringify(demandes()[0].p) === '{"jours":30,"equipe":false}' &&
+      demandes()[0].auth === "Bearer jeton-du-staff",
+    demandes(),
+  );
+  const soucis = () =>
+    p.evaluate(() =>
+      [...document.querySelectorAll(".wm-staff__souci")].map((e) =>
+        [...e.querySelectorAll(".wm-staff__genre, strong, .wm-staff__souci-detail")]
+          .map((x) => x.textContent).join(" | ")
+      )
+    );
+  const vus = await soucis();
+  ok(
+    "CE QUI BLOQUE EN TÊTE, en phrases",
+    vus[0] === "Sans effet | Cliquer sur « Apprendre » (une attaque) ne fait rien | " +
+          "11 fois sur 14 clics, toujours sur téléphone" &&
+      vus[1] === "Refusé | La base refuse de ranger un Pokémon | " +
+          "7 fois, le Pokémon est en pension, toujours sur ordinateur",
+    vus,
+  );
+  ok("six lignes, le reste replié", vus.length === 6, vus.length);
+  if (Deno.args.includes("--photo")) {
+    await p.locator(".wm-staff").screenshot({ path: "/tmp/usage-1000.png" });
+    await p.setViewportSize({ width: 390, height: 1000 });
+    await p.locator(".wm-staff").screenshot({ path: "/tmp/usage-390.png" });
+    await p.setViewportSize({ width: 1000, height: 1000 });
+  }
+  await p.click(".wm-staff__plus");
+  ok("et déplié d'un clic", (await soucis()).length === 7, await soucis());
+  const bas = await p.evaluate(() => ({
+    resume: document.querySelector(".wm-staff__barres").previousElementSibling.textContent,
+    noms: [...document.querySelectorAll(".wm-staff__barre-nom")].map((e) => e.textContent),
+    premiere: document.querySelector(".wm-staff__trait").getBoundingClientRect().width,
+    seconde: document.querySelectorAll(".wm-staff__trait")[1].getBoundingClientRect().width,
+  }));
+  ok(
+    "le résumé en phrases",
+    /^72 visites, dont 44 sur téléphone\. .*4 visites se sont arrêtées à la connexion/
+      .test(bas.resume),
+    bas.resume,
+  );
+  ok(
+    "LES SEPT ONGLETS, du plus ouvert au moins ouvert, à l'échelle",
+    bas.noms.length === 7 && bas.noms[0] === "Dashboard" &&
+      Math.abs(bas.seconde / bas.premiere - 51 / 64) < 0.02,
+    bas,
+  );
+
+  const choisir = (i, v) => p.locator(".wm-staff__filtre select").nth(i).selectOption(v);
+  await choisir(1, "ordinateur");
+  ok(
+    "L'APPAREIL FILTRE SUR PLACE, sans redemander",
+    (await soucis()).length === 2 && demandes().length === 1,
+    await soucis(),
+  );
+  await choisir(0, "7");
+  await choisir(2, "staff");
+  await p.waitForTimeout(150);
+  ok(
+    "la période et le staff redemandent à la base",
+    JSON.stringify(demandes().at(-1).p) === '{"jours":7,"equipe":true}',
+    demandes().map((d) => d.p),
+  );
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    onglet: "carnet",
+    reponses: { carnet_usage_lire: { jours: 30, premier: null, parJour: [], lignes: [] } },
+  });
+  await p.waitForTimeout(150);
+  const dit = await p.textContent(".wm-staff__usage");
+  ok("SANS VISITE, il le dit", dit === "Aucune visite comptée ici pour l'instant.", dit);
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    onglet: "carnet",
+    reponses: { carnet_usage_lire: { refus: "PAS_STAFF" } },
+  });
+  await p.waitForTimeout(150);
+  const dit = await p.textContent(".wm-staff__usage .wm-staff__mot--refus");
+  ok("un refus de la base se lit", /pas reconnu comme staff/.test(dit), dit);
   await p.close();
 }
 
@@ -1350,7 +1491,7 @@ const contraste = (p, sel) =>
   await p.mouse.move(2, 2);
 
   const petits = [];
-  for (const cle of ["releve", "ranger", "repondre", "membres"]) {
+  for (const cle of ["releve", "ranger", "repondre", "membres", "carnet"]) {
     await onglet(p, cle);
     petits.push(
       ...(await p.evaluate(() =>
@@ -1378,7 +1519,7 @@ const contraste = (p, sel) =>
 
   for (const largeur of [1000, 740, 390]) {
     await p.setViewportSize({ width: largeur, height: 1200 });
-    for (const cle of ["releve", "ranger", "repondre", "membres"]) {
+    for (const cle of ["releve", "ranger", "repondre", "membres", "carnet"]) {
       await onglet(p, cle);
       const trop = await p.evaluate(() =>
         [...document.querySelectorAll(".wm-staff, .wm-staff *")]

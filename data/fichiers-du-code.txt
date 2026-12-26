@@ -390,6 +390,7 @@ src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
 src/adaptateurs/navigateur/module-theme-annexe.ts
 src/adaptateurs/navigateur/module-tw.ts
+src/adaptateurs/navigateur/module-usage-staff.ts
 src/adaptateurs/navigateur/module-usage.ts
 src/adaptateurs/navigateur/module-validation.ts
 src/adaptateurs/navigateur/module-vie.test.ts
@@ -772,6 +773,8 @@ src/navigateur/tableau-des-rp.test.ts
 src/navigateur/tableau-des-rp.ts
 src/navigateur/theme.test.ts
 src/navigateur/theme.ts
+src/navigateur/usage-lecture.test.ts
+src/navigateur/usage-lecture.ts
 src/navigateur/usage.test.ts
 src/navigateur/usage.ts
 src/navigateur/validation.test.ts

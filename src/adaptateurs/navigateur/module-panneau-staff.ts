@@ -16,6 +16,8 @@
 //  staff, deux directions » : La relève · À ranger · À répondre ·
 //  Membres. Un onglet porte un point (la relève) ou un nombre (ce qui
 //  attend) : on sait où regarder avant d'ouvrir quoi que ce soit.
+//  Un cinquième depuis le 26 décembre, « Le carnet » : ce qui coince
+//  dans le carnet de bord (0166), dans `module-usage-staff.ts`.
 //
 //  ── LA SECTION CACHÉE N'EST PAS LA SÉCURITÉ ─────────────────────────
 //
@@ -42,6 +44,7 @@ import {
 import { type ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { laissezUtilisable } from "./laissez-utilisable.ts";
+import { poserLUsageDuStaff } from "./module-usage-staff.ts";
 import {
   ancreDuMessage,
   autresPages,
@@ -92,6 +95,7 @@ const ONGLETS = [
   { cle: "ranger", nom: "À ranger" },
   { cle: "repondre", nom: "À répondre" },
   { cle: "membres", nom: "Membres" },
+  { cle: "carnet", nom: "Le carnet" },
 ] as const;
 type CleDOnglet = typeof ONGLETS[number]["cle"];
 
@@ -257,6 +261,7 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     try {
       localStorage.setItem(MEMOIRE, cle);
     } catch { /* stockage refusé : on rouvrira sur la relève */ }
+    if (cle === "carnet") chargerLUsage();
   }
 
   function compter(cle: CleDOnglet, n: number | null): void {
@@ -1091,6 +1096,13 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     });
     return b;
   }
+
+  // ── LE CARNET (0166) ──────────────────────────────────────────────
+  const chargerLUsage = poserLUsageDuStaff(panneaux.get("carnet")!, async (p) => {
+    const jeton = await leJeton();
+    if (jeton === null) throw new Error("Ouvre ton carnet pour voir ces chiffres.");
+    return await appel(acces, jeton, "carnet_usage_lire", p);
+  });
 
   // ── MONTAGE ────────────────────────────────────────────────────────
   direDans(releve, "on regarde…");

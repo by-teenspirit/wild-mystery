@@ -724,3 +724,163 @@
 #modernbb .wm-staff__retrait-mot {
   margin: var(--wm-espace-6, 6px) 0;
 }
+
+/*  ── LE CARNET : CE QUI COINCE (0166) ────────────────────────────────
+    « A » — 26 décembre : les problèmes en phrases, puis les onglets. */
+#modernbb .wm-staff__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-staff__filtre {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  min-width: 0;
+  margin: 0;
+}
+
+#modernbb .wm-staff__filtre-nom {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__usage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-staff__usage[aria-busy="true"] {
+  opacity: 0.6;
+}
+
+#modernbb .wm-staff__titre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-chiffre, 20px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-carte, 1.25);
+}
+
+#modernbb .wm-staff__soucis,
+#modernbb .wm-staff__barres {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-staff__soucis {
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-staff__souci {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-12, 12px) 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+/*  LA COULEUR DOUBLE LE MOT, elle ne le remplace pas : rouge, ça bloque ;
+    ocre, ça gêne ; vert d'eau, ça interroge. */
+#modernbb .wm-staff__genre {
+  padding: var(--wm-espace-4, 4px) 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+  color: var(--wm-famille-signalement-texte, #8a3f22);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: center;
+}
+
+#modernbb .wm-staff__genre--grise,
+#modernbb .wm-staff__genre--lent {
+  background: var(--wm-famille-progression-fond, #f6ecd8);
+  color: var(--wm-famille-progression-texte, #7a5410);
+}
+
+#modernbb .wm-staff__genre--bref {
+  background: var(--wm-famille-sujets-fond, #e2eceb);
+  color: var(--wm-famille-sujets-texte, #1f5d58);
+}
+
+#modernbb .wm-staff__souci-texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-staff__souci-titre {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.35;
+}
+
+#modernbb .wm-staff__souci-detail {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-staff__souci-ou {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb button.wm-staff__plus {
+  align-self: flex-start;
+}
+
+#modernbb .wm-staff__barres {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-staff__barre-ligne {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-staff__trait {
+  display: block;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-staff__barre-compte {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+  font-variant-numeric: tabular-nums;
+}
+
+/*  AU TÉLÉPHONE, le nom de l'onglet rejoint la puce, au-dessus. */
+@media (max-width: 560px) {
+  #modernbb .wm-staff__souci {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  #modernbb .wm-staff__souci-texte {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #modernbb .wm-staff__barre-ligne {
+    grid-template-columns: 108px minmax(0, 1fr) 30px;
+  }
+}

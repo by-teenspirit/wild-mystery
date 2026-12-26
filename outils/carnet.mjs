@@ -31,6 +31,8 @@
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
+import { nomDuGeste } from "../src/navigateur/usage.ts";
+import { gesteConnu } from "../src/navigateur/usage-lecture.ts";
 
 const R = new URL("..", import.meta.url).pathname;
 
@@ -2598,7 +2600,9 @@ const FICHE = {
       .wmHistoireMontre,
     dates: document.querySelector('[data-wm-histoire-morceau="chronologie"]')?.dataset.wmEteint,
   }));
-  const eteintes = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && a.corps?.affiche === false);
+  const eteintes = appels.filter((a) =>
+    a.ou === "PATCH-fiche_bloc" && a.corps?.affiche === false
+  );
   dire(
     "« Le texte » éteint la chronologie, en base et à l'écran, sans la cacher du carnet",
     texteSeul.mode === "texte" && texteSeul.dates === "oui" &&
@@ -2607,7 +2611,9 @@ const FICHE = {
   );
   await q.click('[data-wm-histoire-montre="chronologie"]');
   await q.waitForTimeout(300);
-  const ecrits = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && "affiche" in (a.corps ?? {}))
+  const ecrits = appels.filter((a) =>
+    a.ou === "PATCH-fiche_bloc" && "affiche" in (a.corps ?? {})
+  )
     .map((a) => `${a.vise}:${a.corps.affiche}`);
   dire(
     "« La chronologie » rallume les dates et éteint le texte",
@@ -2623,8 +2629,10 @@ const FICHE = {
     "l'interrupteur de l'identité écrit son bloc",
     identite.length === 1 && identite[0].corps.affiche === false &&
       (await q.evaluate(() =>
-        document.querySelector('[data-wm-partie-bascule="identite"]')?.getAttribute("aria-checked")
-      )) === "false",
+          document.querySelector('[data-wm-partie-bascule="identite"]')?.getAttribute(
+            "aria-checked",
+          )
+        )) === "false",
     JSON.stringify(identite.map((a) => a.corps)),
   );
 
@@ -2661,10 +2669,42 @@ const FICHE = {
   const { q, appels } = await monter({
     fiche: FICHE,
     blocs: [
-      { id: "b-identite", genre: "identite", titre: "", texte: "", ordre: 0, affiche: true, reglages: {} },
-      { id: "b-histoire", genre: "histoire", titre: "", texte: "", ordre: 1, affiche: true, reglages: {} },
-      { id: "b-texte", genre: "texte", titre: "Avant Rhode", texte: "Deux mots.", ordre: 2, affiche: true, reglages: {} },
-      { id: "b-liens", genre: "liens", titre: "", texte: "", ordre: 3, affiche: true, reglages: {} },
+      {
+        id: "b-identite",
+        genre: "identite",
+        titre: "",
+        texte: "",
+        ordre: 0,
+        affiche: true,
+        reglages: {},
+      },
+      {
+        id: "b-histoire",
+        genre: "histoire",
+        titre: "",
+        texte: "",
+        ordre: 1,
+        affiche: true,
+        reglages: {},
+      },
+      {
+        id: "b-texte",
+        genre: "texte",
+        titre: "Avant Rhode",
+        texte: "Deux mots.",
+        ordre: 2,
+        affiche: true,
+        reglages: {},
+      },
+      {
+        id: "b-liens",
+        genre: "liens",
+        titre: "",
+        texte: "",
+        ordre: 3,
+        affiche: true,
+        reglages: {},
+      },
       { id: "b-rp", genre: "rp", titre: "", texte: "", ordre: 4, affiche: true, reglages: {} },
     ],
   });
@@ -2805,14 +2845,20 @@ const FICHE = {
   const apres = await q.evaluate((z) => ({
     haut: document.querySelector(z)?.offsetHeight ?? 0,
     max: document.querySelector(z)?.maxLength,
-    jeu: document.querySelector(".wm-histoire__moment:not(.wm-histoire__moment--mien) textarea"),
+    jeu: document.querySelector(
+      ".wm-histoire__moment:not(.wm-histoire__moment--mien) textarea",
+    ),
   }), zone);
   const ecrit = appels.find((a) => a.ou === "PATCH-fiche_moment" && "texte" in (a.corps ?? {}));
   dire(
     "UN MOMENT S'ÉCRIT LONGUEMENT, SUR PLACE, ET SA ZONE GRANDIT",
     ecrit?.corps?.texte === long && apres.haut > avant && apres.max === 8000 &&
       apres.jeu === null,
-    JSON.stringify({ avant, apres: { ...apres, jeu: apres.jeu !== null }, envoye: ecrit?.corps?.texte?.length }),
+    JSON.stringify({
+      avant,
+      apres: { ...apres, jeu: apres.jeu !== null },
+      envoye: ecrit?.corps?.texte?.length,
+    }),
   );
   await q.close();
 }
@@ -2864,7 +2910,9 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
     )?.hidden,
     gifs: document.querySelector('[data-wm-forme-zone-champ="gif_un"]')?.hidden,
     autreAvatar: document.querySelector('[data-wm-forme-zone-champ="portrait"]')?.hidden,
-    avatarMien: document.querySelector('[data-wm-forme-avatar="mien"]')?.getAttribute("aria-pressed"),
+    avatarMien: document.querySelector('[data-wm-forme-avatar="mien"]')?.getAttribute(
+      "aria-pressed",
+    ),
   }));
   dire(
     "l'aperçu est la fiche que la base rend, et ses onglets s'allument",
@@ -2953,7 +3001,9 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
   await q.waitForTimeout(150);
   const autre = await q.evaluate(() => ({
     champ: !document.querySelector('[data-wm-forme-zone-champ="portrait"]').hidden,
-    presse: document.querySelector('[data-wm-forme-avatar="autre"]').getAttribute("aria-pressed"),
+    presse: document.querySelector('[data-wm-forme-avatar="autre"]').getAttribute(
+      "aria-pressed",
+    ),
   }));
   await q.click('[data-wm-forme-avatar="mien"]');
   await q.waitForTimeout(150);
@@ -9858,6 +9908,40 @@ async function ouvrirUnPokemon(indice = 0) {
     "UN REFUS DE LA BASE DIT LEQUEL",
     a("mon-sac", "refus", /^une_fonction_absente:/)?.n === 1,
     JSON.stringify(vus.filter((e) => e.quoi === "refus")),
+  );
+  //  LE STAFF LIT CES NOMS EN FRANÇAIS (`usage-lecture.ts`) : un bouton
+  //  ajouté au carnet doit y recevoir le sien.
+  const sansNom = new Set();
+  for (
+    const clef of [
+      "mon-jeu",
+      "mes-rp",
+      "ecrire",
+      "mes-liens",
+      "mes-boites",
+      "mon-sac",
+      "mon-pokedex",
+    ]
+  ) {
+    await q.evaluate((c) => (location.hash = c), clef);
+    await q.waitForTimeout(150);
+    const boutons = await q.evaluate(() =>
+      [...document.querySelectorAll("button, a[href], summary, select")]
+        .filter((e) => e.closest("[data-wm-usage]") === null).map((e) => [
+          e.getAttributeNames(),
+          [...e.classList],
+          e.tagName,
+        ])
+    );
+    for (const [attributs, classes, balise] of boutons) {
+      const nom = nomDuGeste(attributs, classes, balise);
+      if (gesteConnu(nom) === null && !nom.startsWith("wm-essai-")) sansNom.add(nom);
+    }
+  }
+  dire(
+    "CHAQUE BOUTON DU CARNET A SON NOM POUR LE STAFF",
+    sansNom.size === 0,
+    `à nommer dans GESTES, src/navigateur/usage-lecture.ts : ${[...sansNom].join(", ")}`,
   );
   const parti = JSON.stringify(usages.map((x) => x.corps));
   dire(
