@@ -56,6 +56,7 @@ import {
   parJoueur,
   pseudoParJoueur,
   repertoireDesJoueurs,
+  sujetClos,
 } from "../../navigateur/bilan.ts";
 import { basculerLaCloture, clotureDemandee } from "../../navigateur/redaction.ts";
 import { cumuler } from "../../domaine/cloture.ts";
@@ -797,16 +798,18 @@ export async function poserLeBilan(
   cadre.appendChild(grille);
 
   const pied = element(doc, "div", "wm-bilan__pied");
+  //  UN SUJET DÉJÀ CLÔTURÉ n'a plus rien à clôturer.
+  const clos = sujetClos(doc.title ?? "");
   //  La phrase qui empêche le malentendu le plus coûteux du projet.
   pied.appendChild(element(
     doc,
     "p",
     "wm-bilan__note",
-    "Rien n'est acquis tant que le sujet n'est pas clôturé.",
+    clos ? "Le sujet est clôturé." : "Rien n'est acquis tant que le sujet n'est pas clôturé.",
   ));
   //  Le bouton ferme le module : c'est la dernière chose qu'on lit, et
   //  c'est la seule qu'on puisse faire depuis ici.
-  if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
+  if (brouillon !== null && !clos) pied.appendChild(boutonDeCloture(doc, brouillon));
   cadre.appendChild(pied);
   module.appendChild(cadre);
 

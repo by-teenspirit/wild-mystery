@@ -652,6 +652,13 @@ await p.evaluate(() => document.body.classList.remove("wm-sombre"));
 // ── 2 · rien ne déborde ─────────────────────────────────────────────
 for (const [l, h] of [[1440, 900], [900, 800], [390, 844]]) {
   await p.setViewportSize({ width: l, height: h });
+  //  Au téléphone, une colonne à la fois : les groupes sont le dernier
+  //  onglet (26 décembre).
+  if (l < 760) {
+    const vues = p.locator("button.wm-enligne__vue");
+    dire(`à ${l} px, trois onglets, un par colonne`, await vues.count() === 3);
+    await vues.last().click();
+  }
   await p.waitForTimeout(120);
   const d = await p.evaluate(() => ({
     debord: document.documentElement.scrollWidth > document.documentElement.clientWidth,

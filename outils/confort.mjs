@@ -987,6 +987,8 @@ for (const [nom, html] of [["LE FORUM", FORUM], ["UNE ANNEXE", ANNEXE]]) {
   await q.goto("https://exemple.test/");
   await q.waitForTimeout(400);
   const zoom = await q.evaluate(() => {
+    //  Le coin d'outils s'ouvre depuis la barre du bas (26 décembre).
+    document.querySelector('[data-wm-bas="outils"]')?.click();
     document.querySelector(".wm-confort__bouton").click();
     const pan = document.querySelector("#wm-confort-panneau");
     const r = pan.getBoundingClientRect();

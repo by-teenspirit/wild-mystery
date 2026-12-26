@@ -4758,7 +4758,7 @@ const RP = [
     "« À TOI D'ÉCRIRE », « CHEZ LES AUTRES », PUIS LE RESTE : CHAQUE RP TOMBE À SA PLACE",
     vu.aMoi.join() === "996" && vu.autres.join() === "977" && vu.plis.join() === "Prévu 1" &&
       /1 où c'est à toi/.test(vu.compte ?? "") && vu.lien === "/t996-#15582" &&
-      /^Murphy a écrit le 28 octobre/.test(vu.qui ?? "") &&
+      /^À répondre\s*Murphy a écrit le 28 octobre/.test(vu.qui ?? "") &&
       vu.extrait === "« Le vent se lève. »" &&
       vu.repondre === "/t996-#15582",
     JSON.stringify(vu),
@@ -4996,7 +4996,7 @@ const RP = [
     cartes: document.querySelectorAll(".wm-rp__carte").length,
     photo: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__carte-photo')
       ?.style.backgroundImage ?? "",
-    aToi: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__etat')?.textContent?.trim(),
+    aToi: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__tour')?.textContent?.trim(),
     prevuEnPointilles: document.querySelector('[data-wm-rp-carte="1200"]')
       ?.classList.contains("wm-rp__carte--prevu"),
     largeurVide: Math.round(
@@ -5005,13 +5005,13 @@ const RP = [
     ),
   }));
   dire(
-    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À TOI »",
+    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À RÉPONDRE »",
     vu.colonnes.join() === "prévu,en cours,solo,en pause,abandonné,clôturé" &&
       vu.comptes.join() === "1,2,0,0,0,0" &&
       vu.vides.join() === "solo,en-pause,abandonne,cloture" &&
       vu.attenteCachee === true && vu.cartes === 3 &&
       /montagnes-embrumees\.jpg/.test(vu.photo) &&
-      vu.aToi === "à toi" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
+      vu.aToi === "À répondre" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
     JSON.stringify(vu),
   );
 
@@ -6675,10 +6675,13 @@ await p.close();
   await q.waitForTimeout(200);
   const vu = await q.evaluate(() => {
     const page = document.querySelector(".wm-carnet");
-    const onglets = document.querySelector(".wm-carnet__onglets");
+    const barre = document.querySelector(".wm-carnet__barre");
+    const cachee = getComputedStyle(barre).visibility === "hidden";
+    document.querySelector('[data-wm-bas="onglets"]')?.click();
     return {
       empile: getComputedStyle(page).flexDirection === "column",
-      ongletsEnRangee: getComputedStyle(onglets).flexDirection === "row",
+      cachee,
+      ouverte: getComputedStyle(barre).visibility === "visible",
       //  PAS DE DÉBORDEMENT HORIZONTAL : c'est le défaut qu'on ne voit
       //  pas sur un grand écran et qui rend la page inutilisable au
       //  doigt.
@@ -6686,8 +6689,8 @@ await p.close();
     };
   });
   dire(
-    "sous 760 px la barre devient une rangée, et rien ne déborde",
-    vu.empile && vu.ongletsEnRangee && vu.deborde <= 0,
+    "sous 760 px la barre est un tiroir que « Onglets » ouvre, et rien ne déborde",
+    vu.empile && vu.cachee && vu.ouverte && vu.deborde <= 0,
     JSON.stringify(vu),
   );
   await q.close();

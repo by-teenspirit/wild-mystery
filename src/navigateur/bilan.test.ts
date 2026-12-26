@@ -19,6 +19,7 @@ import {
   parJoueur,
   pseudoParJoueur,
   repertoireDesJoueurs,
+  sujetClos,
 } from "./bilan.ts";
 import { cumuler } from "../domaine/cloture.ts";
 
@@ -461,4 +462,11 @@ Deno.test("UN ŒUF TROUVÉ SE LIT ET SE COMPTE", () => {
   assertEquals(ligneEnAttente("Anna", lignes, vide).oeufs, 2);
   //  SANS ŒUF, PAS DE CLÉ : absent vaut zéro.
   assertEquals("oeufs" in ligneEnAttente("Anna", [], vide), false);
+});
+
+Deno.test("un sujet clôturé se reconnaît à son titre, compteur compris", () => {
+  assertEquals(sujetClos("(6) [Clôturé] test"), true);
+  assertEquals(sujetClos("[Clôturé] test"), true);
+  assertEquals(sujetClos("(6) test"), false);
+  assertEquals(sujetClos("On parle du tag [Clôturé]"), false);
 });

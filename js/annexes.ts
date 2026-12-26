@@ -28,6 +28,10 @@
 //  jour d'un déménagement.
 // ════════════════════════════════════════════════════════════════════
 import {
+  poserLaBarreDuBas,
+  poserLesReplis,
+} from "../src/adaptateurs/navigateur/module-telephone.ts";
+import {
   poserLaSuivante,
   poserLeSommaire,
   poserLesSousOnglets,
@@ -256,3 +260,8 @@ poserLeRepertoireAJour().catch(() => direLEtat(document, "panne"));
 //  vrai HTML ; sans sommaire il manque une navigation, pas le contenu.
 //  C'est pour ça qu'on n'attend rien et qu'on n'affiche aucune erreur.
 poser().catch(() => {});
+
+//  LE TÉLÉPHONE : la barre du bas ouvre le sommaire, et les blocs se
+//  replient. Rien de tout ça ne se voit au-dessus de 760 px.
+poserLaBarreDuBas(document, "annexe");
+poserLesReplis(document);

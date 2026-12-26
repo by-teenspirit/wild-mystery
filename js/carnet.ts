@@ -48,6 +48,7 @@
 //  ça, la page s'ouvre toute seule — sur tous ses personnages et sur
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
+import { poserLaBarreDuBas } from "../src/adaptateurs/navigateur/module-telephone.ts";
 import {
   poserLaBandeDuCoin,
   tenirLeCoinAJour,
@@ -1429,3 +1430,6 @@ ouvrirLeCarnet().catch((e) => {
   poserLEtat(document, "dehors");
   direLeSouci(document, motDuRefus());
 });
+
+//  AU TÉLÉPHONE, la barre du bas ouvre les onglets du carnet.
+poserLaBarreDuBas(document, "carnet");

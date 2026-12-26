@@ -23,6 +23,12 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
+  poserLaBarreDuBas,
+  poserLaRechercheDeBoutique,
+  poserLesProfils,
+  poserLesReplis,
+} from "../src/adaptateurs/navigateur/module-telephone.ts";
+import {
   dessinerLesTrocs,
   direQueLeMarcheEstFerme,
   messagesDuMarche,
@@ -2576,6 +2582,12 @@ desQueLeCorpsEstLa(() => {
   //  d'être posé juste au-dessus. Pas de second bloc flottant.
   poserLAccessibilite(document, prefs);
   poserMonCoin();
+  //  LE TÉLÉPHONE : la barre du bas et les blocs repliés. Après tout le
+  //  reste, pour compter les blocs une fois que chacun est à sa place.
+  poserLaBarreDuBas(document, "forum");
+  poserLesReplis(document);
+  poserLesProfils(document);
+  poserLaRechercheDeBoutique(document);
 
   //  L'INFOBULLE DE PROFIL, sur toutes les pages (maquette `346:297`).
   //  Elle ne remplace rien à l'écran : Forumactif ouvre déjà sa bulle,

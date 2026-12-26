@@ -66,6 +66,7 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-vers": "le renvoi vers un autre onglet",
   "wm-retour__lien": "un lien de la barre du haut",
   "wm-retour__nom": "« Wild Mystery » (en haut)",
+  "wm-bas": "la barre du bas (téléphone)",
   "wm-tuto-ouvrir": "« Comment ça marche »",
   "wm-tuto-fermer": "la croix de l'aide",
   //  La barre, l'entrée, le Dashboard.

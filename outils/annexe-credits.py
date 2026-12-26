@@ -125,7 +125,7 @@ def corps():
             for quoi, qui in bloc["lignes"]:
                 w('            <li class="wm-credit">')
                 w(f'              <span class="wm-credit__quoi">{e(quoi)}</span>')
-                w(f'              <span class="wm-credit__qui">{riche(qui)}</span>')
+                w(f'              <span class="wm-credit__qui">{riche(qui, fondatrice=nom)}</span>')
                 w("            </li>")
             w("          </ul>")
         if bloc.get("paragraphes"):

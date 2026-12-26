@@ -1168,8 +1168,12 @@
 
 /* ── les deux sous-onglets de « Ma fiche de liens » (0174) ──────────
    « d'un côté on gère l'affichage (la fiche), de l'autre dans gestion
-   des liens, on gère que ses propres liens » — 26 décembre. */
-#modernbb .wm-sous-onglets {
+   des liens, on gère que ses propres liens » — 26 décembre.
+
+   `:not([data-wm-sous-onglets])` : les cartes à onglets des annexes
+   portent la même classe, et ce `flex` couchait leur barre en colonne
+   bleue le long du texte. */
+#modernbb .wm-sous-onglets:not([data-wm-sous-onglets]) {
   display: flex;
   gap: var(--wm-espace-4, 4px);
   margin: 0 0 var(--wm-espace-16, 16px);

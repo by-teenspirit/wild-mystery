@@ -121,7 +121,8 @@ console.log("\n── la liste des zones, dans un sujet de 760 ──");
         const l = z.querySelector(":scope > .wm-zonerp__entrer");
         if (n === null || l === null) return null;
         const a = n.getBoundingClientRect(), b = l.getBoundingClientRect();
-        return Math.abs(a.top - b.top) < 12 && b.left > a.right;
+        //  Les milieux, pas les hauts : le lien fait 48 px pour le doigt.
+        return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 12 && b.left > a.right;
       })(),
       //  LE BOUTON DIT OÙ IL MÈNE À QUI NE VOIT PAS LA PAGE. Dix-sept
       //  « Entrer » de suite dans un lecteur d'écran ne distinguent

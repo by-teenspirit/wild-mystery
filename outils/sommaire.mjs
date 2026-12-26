@@ -20,7 +20,8 @@
 //    3 · sa barre de défilement se voit ;
 //    4 · l'entrée active est visible à l'arrivée, même en bas de liste,
 //        et la page n'a pas bougé pour ça ;
-//    5 · sur petit écran, il tient sur une ligne qui défile de côté.
+//    5 · sur petit écran, il est dans un tiroir que la barre du bas
+//        ouvre, et les cartes de l'annexe se replient.
 //
 //  Usage : deno task sommaire
 // ════════════════════════════════════════════════════════════════════
@@ -262,32 +263,73 @@ await p.close();
 
 // ── 5 · SUR PETIT ÉCRAN, RIEN N'A CHANGÉ ───────────────────────────
 console.log("\n── SUR UN TÉLÉPHONE ───────────────────────────────────");
-//  « Repasse complète de la version mobile », 26 décembre : les quinze
-//  entrées passaient avant le texte, sept cents pixels. Elles tiennent
-//  sur une ligne qui défile de côté, ouverte sur l'annexe où l'on est.
+//  « Tu peux faire une barre latérale à gauche qui s'ouvre sinon ? » et
+//  « en bas, tu peux tenter un menu comme sur une app ? », 26 décembre.
 p = await monter("pages/annexe-credits.html", "credits", { largeur: 390, hauteur: 844 });
-m = await releve(p);
-dire(
-  "LE SOMMAIRE EST DANS LE FIL DE LA PAGE, décollé",
-  m.position === "static",
-  `position ${m.position}`,
-);
-dire(
-  "IL TIENT SUR UNE LIGNE, sans rien à faire défiler de haut en bas",
-  !m.defile && m.clientHeight <= 60,
-  `${m.scrollHeight} dans ${m.clientHeight}`,
-);
-const auDoigt = await p.evaluate(() => {
-  const a = document.querySelector('.wm-annexe__sommaire [aria-current="page"]');
-  const b = a?.getBoundingClientRect();
-  return b === undefined ? null : { gauche: Math.round(b.left), droite: Math.round(b.right) };
-});
-dire(
-  "ET L'ANNEXE OÙ L'ON EST EST À L'ÉCRAN",
-  auDoigt !== null && auDoigt.gauche >= 0 && auDoigt.droite <= 390,
-  JSON.stringify(auDoigt),
-);
+const poseCredits = await p.evaluate(() => globalThis.wmPoserLeTelephone("annexe"));
+const etat = () =>
+  p.evaluate(() => {
+    const s = document.querySelector(".wm-annexe__sommaire");
+    const a = s.querySelector('[aria-current="page"]').getBoundingClientRect();
+    const b = s.getBoundingClientRect();
+    const barre = document.querySelector(".wm-bas").getBoundingClientRect();
+    const h1 = document.querySelector("h1").getBoundingClientRect();
+    return {
+      cache: getComputedStyle(s).visibility === "hidden",
+      gauche: Math.round(b.left),
+      droite: Math.round(b.right),
+      basDuTiroir: Math.round(b.bottom),
+      enColonne: new Set(
+        [...s.querySelectorAll(".wm-annexe__lien")].map((l) => Math.round(l.getBoundingClientRect().left)),
+      ).size,
+      actifLargeur: Math.round(a.width),
+      barreHaut: Math.round(barre.top),
+      barreBas: Math.round(barre.bottom),
+      cibles: [...document.querySelectorAll(".wm-bas__entree")].map((e) => {
+        const r = e.getBoundingClientRect();
+        return Math.round(Math.min(r.width, r.height));
+      }),
+      titreHaut: Math.round(h1.top),
+      deborde: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+let t = await etat();
+dire("LA BARRE DU BAS EST POSÉE, collée au bas de l'écran", poseCredits.barre && t.barreBas === 844, `${t.barreHaut} → ${t.barreBas}`);
+dire("SES ENTRÉES SE TOUCHENT AU DOIGT", t.cibles.length === 4 && t.cibles.every((c) => c >= 44), t.cibles.join(", "));
+dire("LE SOMMAIRE EST RENTRÉ, et le texte commence tout de suite", t.cache && t.titreHaut < 200, `titre à ${t.titreHaut}`);
+dire("RIEN NE DÉBORDE", t.deborde <= 0, `${t.deborde}`);
+await p.click('[data-wm-bas="sommaire"]');
+await p.waitForTimeout(350);
+t = await etat();
+dire("« SOMMAIRE » OUVRE LE TIROIR à gauche, au-dessus de la barre", !t.cache && t.gauche === 0 && t.droite <= 320 && t.basDuTiroir <= t.barreHaut + 1, JSON.stringify([t.gauche, t.droite, t.basDuTiroir]));
+dire("SES ENTRÉES SONT EN COLONNE", t.enColonne === 1, `${t.enColonne} alignement(s)`);
+await p.mouse.click(370, 400);
+await p.waitForTimeout(350);
+t = await etat();
+dire("TOUCHER À CÔTÉ LE REFERME", t.cache);
 await p.close();
+
+p = await monter("pages/annexe-elever-ses-pokemon.html", "elever-ses-pokemon", { largeur: 390, hauteur: 844 }).catch(() => null);
+if (p !== null) {
+  const pose = await p.evaluate(() => globalThis.wmPoserLeTelephone("annexe"));
+  const lire = () => p.evaluate(() => [...document.querySelectorAll(".wm-repli")].map((r) => r.classList.contains("wm-repli--ferme")));
+  const avant = await lire();
+  dire("LES CARTES SE REPLIENT, la première reste ouverte", pose.replis >= 2 && avant[0] === false && avant.slice(1).some(Boolean), JSON.stringify(avant));
+  const hauteurs = await p.evaluate(() => [...document.querySelectorAll(".wm-repli--ferme")].map((r) => Math.round(r.getBoundingClientRect().height)));
+  dire("UNE CARTE FERMÉE N'EST QU'UN TITRE", hauteurs.every((h) => h <= 110), hauteurs.join(", "));
+  await p.click(".wm-repli--ferme .wm-repli__tete");
+  const apres = await lire();
+  dire("ELLE S'OUVRE D'UN DOIGT", apres.filter(Boolean).length === avant.filter(Boolean).length - 1);
+  await p.setViewportSize({ width: 1280, height: 800 });
+  const large = await p.evaluate(() => ({
+    barre: getComputedStyle(document.querySelector(".wm-bas")).display,
+    caches: [...document.querySelectorAll(".wm-repli--ferme > *")].filter((e) => getComputedStyle(e).display === "none" && !e.matches("script, style")).length,
+  }));
+  dire("SUR ORDINATEUR, NI BARRE NI REPLI : tout est ouvert", large.barre === "none" && large.caches === 0, JSON.stringify(large));
+  await p.close();
+} else {
+  dire("L'ANNEXE À REPLIS SE MONTE", false);
+}
 
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);

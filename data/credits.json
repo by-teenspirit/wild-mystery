@@ -6,6 +6,20 @@
  "chapo": "Wild Mystery est un forum inspiré de la franchise Pokémon, et plus précisément des jeux Pokémon Colosseum et Pokémon XD : Le Souffle des Ténèbres. Merci à leurs créateurs, sans qui ce bébé n'aurait pas vu le jour.",
  "blocs": [
   {
+   "titre": "Le forum aujourd'hui",
+   "dit": "",
+   "lignes": [
+    [
+     "La rédaction des annexes",
+     "<b>{fondatrice}</b>, <b>mangue.</b>, <b>Ekko</b> et <b>teenspirit</b>"
+    ],
+    [
+     "Le design hiver 2027 · V2.1",
+     "par <b>Ekko</b>"
+    ]
+   ]
+  },
+  {
    "titre": "Le code",
    "dit": "Le forum a entièrement été codé par teenspirit.",
    "lignes": [
@@ -37,7 +51,6 @@
    "paragraphes": [
     "Le forum est issu de la petite tête de <b>{fondatrice}</b>, ainsi que d'<b>HIPPOGRIFFE.</b>, sans qui il n'aurait pas pu voir le jour.",
     "Merci à <b>{fondatrice}</b>, <b>HIPPOGRIFFE.</b> et <b>Ekko</b>, sans qui la nouvelle version du projet n'aurait pas vu le jour, et qui m'ont énormément soutenue dans cette refonte.",
-    "Merci à <b>Ekko</b> pour la version hiver 2027 du forum.",
     "Merci à tous les <b>bêta-testeurs</b> : c'est grâce à eux que le système automatisé est sorti avec le moins de bugs possible.",
     "Merci à tous les <b>anciens membres</b> qui ont fait vivre la V1, et aux <b>nouveaux</b> qui la font perpétuer."
    ]
@@ -129,5 +142,6 @@
    }
   ],
   "_pseudos": "TWOSTARS ET TEENSPIRIT SONT LA MÊME PERSONNE — l'ancien et le nouveau pseudo de Callista (10 nov. 2026, de sa bouche). Deux designs étaient crédités « TWOSTARS/teenspirit » dans le sujet : la barre oblique se lisait comme un duo. Chaque design garde LE NOM SIGNÉ À L'ÉPOQUE — un crédit date autant qu'il nomme — et l'équivalence est dite UNE FOIS, dans le chapeau de l'onglet."
- }
+ },
+ "_v21": "« V2 car réouverture du forum, .1 car on vient d'ouvrir la première version de la 2e version » — Callista, 26 décembre 2026."
 }

@@ -1,4 +1,288 @@
 (() => {
+  // src/navigateur/telephone.ts
+  var lien = (clef, titre2, adresse2) => ({
+    clef,
+    titre: titre2,
+    adresse: adresse2,
+    geste: null
+  });
+  var bouton = (clef, titre2, geste) => ({
+    clef,
+    titre: titre2,
+    adresse: null,
+    geste
+  });
+  var ACCUEIL = lien("accueil", "Accueil", "/");
+  var CARNET = lien("carnet", "Carnet", "/h17-mon-carnet");
+  var ANNEXES = lien("annexes", "Annexes", "/h1-par-ou-commencer");
+  var MESSAGERIE = lien("messages", "Messages", "/privmsg?folder=inbox");
+  function barreDuBas(lieu) {
+    if (lieu === "annexe") {
+      return [
+        ACCUEIL,
+        CARNET,
+        MESSAGERIE,
+        bouton("sommaire", "Sommaire", "tiroir")
+      ];
+    }
+    if (lieu === "carnet") {
+      return [
+        ACCUEIL,
+        ANNEXES,
+        MESSAGERIE,
+        bouton("onglets", "Onglets", "tiroir")
+      ];
+    }
+    return [
+      ACCUEIL,
+      CARNET,
+      bouton("messages", "Messages", "messages"),
+      bouton("outils", "Outils", "outils"),
+      bouton("menu", "Menu", "menu")
+    ];
+  }
+  var REPLIS = [
+    {
+      bloc: ".wm-annonce",
+      titre: ".wm-annonce__titre",
+      des: 2,
+      premierOuvert: true
+    },
+    {
+      bloc: ".wm-annonce__duel",
+      titre: ".wm-annonce__duel-tete",
+      des: 2,
+      premierOuvert: true
+    },
+    {
+      bloc: ".wm-annonce__bloc",
+      titre: ".wm-annonce__bloc-titre",
+      des: 3,
+      premierOuvert: false,
+      voisins: true
+    },
+    {
+      bloc: ".wm-prl-guide__etape",
+      titre: ".wm-prl-guide__nom",
+      des: 2,
+      premierOuvert: false
+    },
+    {
+      bloc: ".wm-zonerp",
+      titre: ".wm-zonerp__tete",
+      des: 2,
+      premierOuvert: true
+    },
+    {
+      bloc: ".wm-annexe__carte",
+      titre: ".wm-annexe__carte-titre",
+      des: 3,
+      premierOuvert: true
+    },
+    {
+      bloc: ".wm-paliers__branche",
+      titre: ".wm-paliers__nom",
+      des: 2,
+      premierOuvert: false
+    },
+    {
+      bloc: ".wm-groupe__texte",
+      titre: ".wm-groupe__nom",
+      des: 2,
+      premierOuvert: true
+    }
+  ];
+  function naitFerme(repli, rang, total) {
+    if (total < repli.des) return false;
+    return !(repli.premierOuvert && rang === 0);
+  }
+  var nu = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  function correspond(requete, texte6) {
+    const t = nu(texte6);
+    return nu(requete).split(/\s+/).every((mot5) => t.includes(mot5));
+  }
+
+  // src/adaptateurs/navigateur/module-telephone.ts
+  var SVG = "http://www.w3.org/2000/svg";
+  var TRACES = {
+    accueil: "M4 11 12 4l8 7v9h-5v-6H9v6H4Z",
+    carnet: "M6 4h12v16H6ZM9 8h6M9 12h6M9 16h3",
+    annexes: "M5 5h6v14H5ZM13 5h6v14h-6",
+    messages: "M4 5h16v11H11l-4 4v-4H4Z",
+    outils: "M4 8h9M17 8h3M15 6v4M4 16h3M11 16h9M9 14v4",
+    menu: "M4 7h16M4 12h16M4 17h16",
+    sommaire: "M4 7h2M9 7h11M4 12h2M9 12h11M4 17h2M9 17h11",
+    onglets: "M4 7h2M9 7h11M4 12h2M9 12h11M4 17h2M9 17h11"
+  };
+  function icone(doc, clef) {
+    const svg2 = doc.createElementNS(SVG, "svg");
+    svg2.setAttribute("viewBox", "0 0 24 24");
+    svg2.setAttribute("aria-hidden", "true");
+    svg2.setAttribute("class", "wm-bas__icone");
+    const p = doc.createElementNS(SVG, "path");
+    p.setAttribute("d", TRACES[clef] ?? "");
+    svg2.appendChild(p);
+    return svg2;
+  }
+  function basculer(doc, classe, bouton4, force) {
+    const racine = doc.getElementById("modernbb") ?? doc.body;
+    const ouvert = racine.classList.toggle(classe, force);
+    bouton4.setAttribute("aria-expanded", String(ouvert));
+  }
+  var CLASSE = {
+    outils: "wm-outils-ouverts",
+    tiroir: "wm-tiroir-ouvert"
+  };
+  function faire(doc, geste, b) {
+    if (geste === "messages") {
+      const bulle = doc.querySelector("#FAM-button, #FAM-button-open");
+      if (bulle !== null) bulle.click();
+      else doc.location.assign("/privmsg?folder=inbox");
+      return;
+    }
+    if (geste === "menu") {
+      doc.querySelector(".wm-nav__logo")?.click();
+      return;
+    }
+    basculer(doc, CLASSE[geste], b);
+  }
+  function entreeEnDOM(doc, e) {
+    const n = doc.createElement(e.adresse === null ? "button" : "a");
+    n.className = "wm-bas__entree";
+    n.dataset.wmBas = e.clef;
+    if (e.adresse !== null) {
+      n.href = e.adresse;
+      if (doc.location?.pathname === e.adresse) n.setAttribute("aria-current", "page");
+    } else {
+      n.type = "button";
+      if (e.geste === "outils" || e.geste === "tiroir") n.setAttribute("aria-expanded", "false");
+      n.addEventListener("click", () => faire(doc, e.geste, n));
+    }
+    n.appendChild(icone(doc, e.clef));
+    const mot5 = doc.createElement("span");
+    mot5.textContent = e.titre;
+    n.appendChild(mot5);
+    return n;
+  }
+  function poserLaBarreDuBas(doc, lieu) {
+    if (doc.querySelector(".wm-bas") !== null) return false;
+    const barre = doc.createElement("nav");
+    barre.className = "wm-bas";
+    barre.setAttribute("aria-label", "Raccourcis");
+    for (const e of barreDuBas(lieu)) barre.appendChild(entreeEnDOM(doc, e));
+    (doc.querySelector("#modernbb") ?? doc.body).appendChild(barre);
+    const tiroir = barre.querySelector('[data-wm-bas="sommaire"], [data-wm-bas="onglets"]');
+    if (tiroir !== null) {
+      const voile = doc.createElement("div");
+      voile.className = "wm-bas__voile";
+      voile.addEventListener("click", () => basculer(doc, CLASSE.tiroir, tiroir, false));
+      barre.before(voile);
+      doc.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") basculer(doc, CLASSE.tiroir, tiroir, false);
+      });
+      doc.querySelector(".wm-annexe__sommaire, .wm-carnet__barre")?.addEventListener("click", (ev) => {
+        if (ev.target.closest("a") !== null) {
+          basculer(doc, CLASSE.tiroir, tiroir, false);
+        }
+      });
+    }
+    return true;
+  }
+  var CADRES = ".postbody, .wm-annexe__corps";
+  var OUTIL = "button, input, select, textarea, [data-wm-sous-onglets]";
+  function unRepli(doc, bloc2, titre2, ferme) {
+    bloc2.classList.add("wm-repli");
+    bloc2.classList.toggle("wm-repli--ferme", ferme);
+    titre2.classList.add("wm-repli__tete");
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "wm-repli__bouton";
+    const dire = () => {
+      const f = bloc2.classList.contains("wm-repli--ferme");
+      b.setAttribute("aria-expanded", String(!f));
+      b.setAttribute("aria-label", f ? "Ouvrir ce bloc" : "Replier ce bloc");
+    };
+    dire();
+    titre2.appendChild(b);
+    titre2.addEventListener("click", (ev) => {
+      if (ev.target.closest("a") !== null) return;
+      bloc2.classList.toggle("wm-repli--ferme");
+      dire();
+    });
+  }
+  function ouvrirVersLAncre(doc, ancre) {
+    if (ancre.length < 2) return;
+    let n = doc.getElementById(decodeURIComponent(ancre.slice(1)));
+    while (n !== null) {
+      if (n.classList.contains("wm-repli--ferme")) {
+        n.classList.remove("wm-repli--ferme");
+        n.querySelector(".wm-repli__bouton")?.setAttribute("aria-expanded", "true");
+      }
+      n = n.parentElement;
+    }
+  }
+  function poserLesReplis(doc) {
+    let poses = 0;
+    for (const cadre3 of doc.querySelectorAll(CADRES)) {
+      for (const r of REPLIS) {
+        const trouves = [
+          ...cadre3.querySelectorAll(r.bloc)
+        ].filter((b) => !b.classList.contains("wm-repli") && b.querySelector(`:scope > ${r.titre}`) !== null);
+        const parents = r.voisins === true ? [
+          ...new Set(trouves.map((b) => b.parentElement))
+        ] : [
+          null
+        ];
+        for (const parent of parents) {
+          const blocs = parent === null ? trouves : trouves.filter((b) => b.parentElement === parent);
+          if (blocs.length < r.des) continue;
+          blocs.forEach((b, i) => {
+            if (b.querySelector(OUTIL) !== null) return;
+            unRepli(doc, b, b.querySelector(`:scope > ${r.titre}`), naitFerme(r, i, blocs.length));
+            poses++;
+          });
+        }
+      }
+    }
+    if (poses > 0) ouvrirVersLAncre(doc, doc.location?.hash ?? "");
+    return poses;
+  }
+  function poserLaRechercheDeBoutique(doc) {
+    let poses = 0;
+    for (const liste3 of doc.querySelectorAll(".wm-boutique__liste")) {
+      const articles = [
+        ...liste3.querySelectorAll(".wm-boutique__article")
+      ];
+      liste3.addEventListener("click", (ev) => {
+        const cible2 = ev.target;
+        if (cible2.closest("button, a, input") !== null) return;
+        cible2.closest(".wm-boutique__article")?.classList.toggle("wm-boutique__article--ouvert");
+      });
+      if (articles.length < 12 || liste3.previousElementSibling?.matches(".wm-boutique__cherche")) {
+        continue;
+      }
+      const champ3 = doc.createElement("input");
+      champ3.type = "search";
+      champ3.className = "wm-boutique__cherche";
+      champ3.placeholder = "Chercher un nom ou un type";
+      champ3.setAttribute("aria-label", "Chercher dans cette liste");
+      const rien = doc.createElement("p");
+      rien.className = "wm-boutique__rien";
+      rien.setAttribute("role", "status");
+      champ3.addEventListener("input", () => {
+        let vus = 0;
+        for (const a of articles) {
+          a.hidden = !correspond(champ3.value, a.textContent ?? "");
+          if (!a.hidden) vus++;
+        }
+        rien.textContent = vus === 0 ? "Rien ne correspond." : "";
+      });
+      liste3.before(champ3, rien);
+      poses++;
+    }
+    return poses;
+  }
+
   // src/navigateur/pre-lien.ts
   var IDENTITE = [
     {
@@ -700,14 +984,14 @@
       detail: "aucune pr\xE9f\xE9rence"
     };
   }
-  function correspond(a, p) {
+  function correspond2(a, p) {
     if (a.voeuEspeceId !== null) {
       return p.especeId === a.voeuEspeceId && p.niveau >= a.voeuNiveau;
     }
     return a.voeuType === null ? null : p.types.includes(a.voeuType);
   }
   function avisSur(a, p) {
-    const bon = correspond(a, p);
+    const bon = correspond2(a, p);
     if (bon === null) return `${a.pseudo} regarde toutes les propositions.`;
     return bon ? `${nomDe(p)} est ce que ${a.pseudo} cherche.` : `${nomDe(p)} n'est pas ce que ${a.pseudo} cherche. Tu peux le proposer quand m\xEAme.`;
   }
@@ -953,7 +1237,7 @@ ${ecrireLeGeste(g2)}`;
     c.append(img);
     return c;
   }
-  function lien(doc, adresse2, mot5, de) {
+  function lien2(doc, adresse2, mot5, de) {
     const a = el(doc, "a", "wm-prl__lien", mot5);
     a.href = adresse2;
     a.setAttribute("aria-label", `${mot5} : ${de}`);
@@ -998,7 +1282,7 @@ ${ecrireLeGeste(g2)}`;
       for (const p of seuls) {
         const carte2 = el(doc, "article", "wm-prl__carte wm-prl__portrait");
         const dit = el(doc, "div", "wm-prl__dit");
-        dit.append(...ligne(doc, "wm-prl__debut wm-prl__debut--5", p.histoire), lien(doc, p.adresse, "Lire le pr\xE9-lien", p.titre));
+        dit.append(...ligne(doc, "wm-prl__debut wm-prl__debut--5", p.histoire), lien2(doc, p.adresse, "Lire le pr\xE9-lien", p.titre));
         const nom = el(doc, "h4", "wm-prl__nom", p.titre);
         carte2.append(affiche(doc, p.image, "portrait", nom, p.age), dit);
         grille.append(carte2);
@@ -1018,7 +1302,7 @@ ${ecrireLeGeste(g2)}`;
         const entete = el(doc, "div", "wm-prl__entete");
         const nom = el(doc, "div");
         nom.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", g2.titre), ...ligne(doc, "wm-prl__info", persos.length === 0 ? "" : compter(persos.length, "personnage")));
-        entete.append(nom, lien(doc, g2.adresse, "Lire le pr\xE9-lien", g2.titre));
+        entete.append(nom, lien2(doc, g2.adresse, "Lire le pr\xE9-lien", g2.titre));
         carte2.append(entete, ...ligne(doc, "wm-prl__debut", g2.histoire));
         const grille = el(doc, "div", "wm-prl__galerie");
         for (const p of persos) {
@@ -1041,7 +1325,7 @@ ${ecrireLeGeste(g2)}`;
   function fiche(doc, p, ou, mot5, faits = [], etat = []) {
     const carte2 = el(doc, "article", "wm-prl__carte wm-prl__fiche");
     const pied = el(doc, "div", "wm-prl__pied");
-    pied.append(...etat, lien(doc, ou, mot5, p.nom));
+    pied.append(...etat, lien2(doc, ou, mot5, p.nom));
     const dit = el(doc, "div", "wm-prl__dit");
     dit.append(el(doc, "h4", "wm-prl__nom", p.nom), ...ligne(doc, "wm-prl__info", p.info), ...faits, ...ligne(doc, "wm-prl__debut wm-prl__debut--4", p.texte), pied);
     carte2.append(cadre2(doc, p.image, "fiche"), dit);
@@ -1106,7 +1390,7 @@ ${ecrireLeGeste(g2)}`;
           roles.append(un);
         }
         const entete = el(doc, "div", "wm-prl__entete");
-        entete.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", i.titre), lien(doc, INTRIGUES, "Voir le sujet", i.titre));
+        entete.append(el(doc, "h4", "wm-prl__nom wm-prl__nom--grand", i.titre), lien2(doc, INTRIGUES, "Voir le sujet", i.titre));
         carte2.append(entete, ...ligne(doc, "wm-prl__debut", i.histoire), roles);
         return carte2;
       })));
@@ -1899,11 +2183,11 @@ ${ecrireLeGeste(g2)}`;
       const section2 = bloc(doc, "Carnet non reli\xE9");
       section2.classList.add("wm-recap__bloc--alerte");
       section2.appendChild(element(doc, "p", "wm-recap__alerte-texte", "Ton \xE9quipe, ton sac et ton combat se lisent dans ton carnet, et il n'est pas reli\xE9 \xE0 ce navigateur. Relie-le pour les voir ici."));
-      const lien2 = doc.createElement("a");
-      lien2.className = "wm-recap__alerte-lien";
-      lien2.href = "/h17-mon-carnet";
-      lien2.textContent = "Relier mon carnet";
-      section2.appendChild(lien2);
+      const lien3 = doc.createElement("a");
+      lien3.className = "wm-recap__alerte-lien";
+      lien3.href = "/h17-mon-carnet";
+      lien3.textContent = "Relier mon carnet";
+      section2.appendChild(lien3);
       return section2;
     }
     if (b.quoi === "combat") {
@@ -2419,6 +2703,9 @@ ${ecrireLeGeste(g2)}`;
     }
     return sortie;
   }
+  function sujetClos(titreDuDocument) {
+    return /^(\(\d+\)\s*)?\[clôturé\]/i.test(titreDuDocument.trim());
+  }
   function etatDuBoutonDeCloture(demandee) {
     return demandee ? {
       demandee,
@@ -2614,25 +2901,25 @@ ${MOT_DE_CLOTURE}`;
   }
   function boutonDeCloture(doc, brouillon) {
     const zone = element2(doc, "div", "wm-bilan__cloture");
-    const bouton3 = doc.createElement("button");
-    bouton3.type = "button";
-    bouton3.className = "wm-bilan__bouton";
+    const bouton4 = doc.createElement("button");
+    bouton4.type = "button";
+    bouton4.className = "wm-bilan__bouton";
     const note = element2(doc, "p", "wm-bilan__cloture-note");
     const rafraichir = () => {
       const { demandee, libelle: libelle2, note: texte6 } = etatDuBoutonDeCloture(clotureDemandee(brouillon.lire()));
-      bouton3.textContent = libelle2;
-      bouton3.setAttribute("aria-pressed", String(demandee));
-      bouton3.classList.toggle("wm-bilan__bouton--pose", demandee);
+      bouton4.textContent = libelle2;
+      bouton4.setAttribute("aria-pressed", String(demandee));
+      bouton4.classList.toggle("wm-bilan__bouton--pose", demandee);
       note.textContent = texte6;
     };
-    bouton3.addEventListener("click", () => {
+    bouton4.addEventListener("click", () => {
       brouillon.ecrire(basculerLaCloture(brouillon.lire()));
       rafraichir();
       amenerAlaReponse(doc);
     });
     brouillon.surChangement(rafraichir);
     rafraichir();
-    zone.appendChild(bouton3);
+    zone.appendChild(bouton4);
     zone.appendChild(note);
     return zone;
   }
@@ -2661,24 +2948,24 @@ ${MOT_DE_CLOTURE}`;
     };
     entrees.forEach(({ pseudo, resume, avatar, panneau }, n) => {
       const id = `${prefixe}-${n}`;
-      const bouton3 = doc.createElement("button");
-      bouton3.type = "button";
-      bouton3.className = "wm-bilan__onglet";
-      bouton3.id = id;
-      bouton3.setAttribute("role", "tab");
-      bouton3.setAttribute("aria-controls", `${id}-panneau`);
+      const bouton4 = doc.createElement("button");
+      bouton4.type = "button";
+      bouton4.className = "wm-bilan__onglet";
+      bouton4.id = id;
+      bouton4.setAttribute("role", "tab");
+      bouton4.setAttribute("aria-controls", `${id}-panneau`);
       if (avatar !== null) {
-        bouton3.appendChild(image2(doc, "wm-bilan__bulle", avatar));
+        bouton4.appendChild(image2(doc, "wm-bilan__bulle", avatar));
       } else {
         const lettre = element2(doc, "span", "wm-bilan__bulle wm-bilan__bulle--lettre", initialeDe(pseudo));
         lettre.setAttribute("aria-hidden", "true");
-        bouton3.appendChild(lettre);
+        bouton4.appendChild(lettre);
       }
       const textes = element2(doc, "span", "wm-bilan__onglet-textes");
       textes.append(element2(doc, "span", "wm-bilan__onglet-nom", pseudo), element2(doc, "span", "wm-bilan__onglet-resume", resume));
-      bouton3.appendChild(textes);
-      bouton3.addEventListener("click", () => ouvrir(n, false));
-      bouton3.addEventListener("keydown", (e) => {
+      bouton4.appendChild(textes);
+      bouton4.addEventListener("click", () => ouvrir(n, false));
+      bouton4.addEventListener("keydown", (e) => {
         const cible2 = e.key === "ArrowRight" ? (n + 1) % entrees.length : e.key === "ArrowLeft" ? (n - 1 + entrees.length) % entrees.length : e.key === "Home" ? 0 : e.key === "End" ? entrees.length - 1 : null;
         if (cible2 === null) return;
         e.preventDefault();
@@ -2687,8 +2974,8 @@ ${MOT_DE_CLOTURE}`;
       panneau.id = `${id}-panneau`;
       panneau.setAttribute("role", "tabpanel");
       panneau.setAttribute("aria-labelledby", id);
-      boutons.push(bouton3);
-      onglets.appendChild(bouton3);
+      boutons.push(bouton4);
+      onglets.appendChild(bouton4);
     });
     ouvrir(0, false);
     return onglets;
@@ -2762,8 +3049,9 @@ ${MOT_DE_CLOTURE}`;
     }
     cadre3.appendChild(grille);
     const pied = element2(doc, "div", "wm-bilan__pied");
-    pied.appendChild(element2(doc, "p", "wm-bilan__note", "Rien n'est acquis tant que le sujet n'est pas cl\xF4tur\xE9."));
-    if (brouillon !== null) pied.appendChild(boutonDeCloture(doc, brouillon));
+    const clos = sujetClos(doc.title ?? "");
+    pied.appendChild(element2(doc, "p", "wm-bilan__note", clos ? "Le sujet est cl\xF4tur\xE9." : "Rien n'est acquis tant que le sujet n'est pas cl\xF4tur\xE9."));
+    if (brouillon !== null && !clos) pied.appendChild(boutonDeCloture(doc, brouillon));
     cadre3.appendChild(pied);
     module.appendChild(cadre3);
     ancre.parentNode?.insertBefore(module, ancre);
@@ -2779,10 +3067,10 @@ ${MOT_DE_CLOTURE}`;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
-  function bouton(doc, mot5, faire, style = "plein") {
+  function bouton2(doc, mot5, faire2, style = "plein") {
     const b = el3(doc, "button", `wm-marche__bouton wm-marche__bouton--${style}`, mot5);
     b.type = "button";
-    b.addEventListener("click", faire);
+    b.addEventListener("click", faire2);
     return b;
   }
   function sprite3(d, especeId, creux = false) {
@@ -2814,7 +3102,7 @@ ${MOT_DE_CLOTURE}`;
       choix: "Le donner"
     }
   };
-  var SVG = "http://www.w3.org/2000/svg";
+  var SVG2 = "http://www.w3.org/2000/svg";
   var TRAITS = {
     "\u21C4": "M3 7h13M12.5 3.5 16 7l-3.5 3.5M17 13H4M7.5 9.5 4 13l3.5 3.5",
     "\u2192": "M3 10h13M11.5 5.5 16 10l-4.5 4.5"
@@ -2826,9 +3114,9 @@ ${MOT_DE_CLOTURE}`;
       rond.textContent = dessin;
       return rond;
     }
-    const svg2 = doc.createElementNS(SVG, "svg");
+    const svg2 = doc.createElementNS(SVG2, "svg");
     svg2.setAttribute("viewBox", "0 0 20 20");
-    const trait = doc.createElementNS(SVG, "path");
+    const trait = doc.createElementNS(SVG2, "path");
     trait.setAttribute("d", TRAITS[dessin]);
     svg2.append(trait);
     rond.append(svg2);
@@ -2892,7 +3180,7 @@ ${MOT_DE_CLOTURE}`;
         li.append(el3(doc, "span", "", phrase), oter);
         ul.append(li);
       }
-      bloc2.replaceChildren(el3(doc, "p", "wm-marche__recap-titre", "Dans ta r\xE9ponse"), ul, bouton(doc, "Aller l'envoyer", () => amenerALaReponse(doc), "creux"));
+      bloc2.replaceChildren(el3(doc, "p", "wm-marche__recap-titre", "Dans ta r\xE9ponse"), ul, bouton2(doc, "Aller l'envoyer", () => amenerALaReponse(doc), "creux"));
     };
     b.surChangement(dire);
     dire();
@@ -2926,9 +3214,9 @@ ${MOT_DE_CLOTURE}`;
     const par = el3(doc, "p", "wm-marche__faits", "par ");
     if (a.forumUserId === d.moi) par.append(el3(doc, "b", "wm-marche__qui", "toi"));
     else {
-      const lien2 = el3(doc, "a", "wm-marche__qui", a.pseudo);
-      lien2.href = `/u${a.forumUserId}`;
-      par.append(lien2);
+      const lien3 = el3(doc, "a", "wm-marche__qui", a.pseudo);
+      lien3.href = `/u${a.forumUserId}`;
+      par.append(lien3);
     }
     dit.append(par);
     gauche.append(dit);
@@ -2977,7 +3265,7 @@ ${MOT_DE_CLOTURE}`;
         const n = a.propositions;
         action.append(el3(doc, "p", "wm-marche__faits", `${n} proposition${n > 1 ? "s" : ""} plus bas`));
       }
-      action.append(bouton(doc, "Retirer", () => poser({
+      action.append(bouton2(doc, "Retirer", () => poser({
         quoi: "retire",
         annonceId: a.id,
         carte: carteDuMessage(a.carte)
@@ -2986,7 +3274,7 @@ ${MOT_DE_CLOTURE}`;
     }
     if (a.sorte !== "echange") {
       const manque = a.sorte === "vente" && d.mien !== null ? a.prix - d.mien.pokedollars : 0;
-      const b = bouton(doc, manque > 0 ? `Il te manque ${pokedollars(manque)}` : a.sorte === "vente" ? "Acheter" : "Le demander", () => poser({
+      const b = bouton2(doc, manque > 0 ? `Il te manque ${pokedollars(manque)}` : a.sorte === "vente" ? "Acheter" : "Le demander", () => poser({
         quoi: "prend",
         annonceId: a.id,
         carte: carteDuMessage(a.carte),
@@ -2998,7 +3286,7 @@ ${MOT_DE_CLOTURE}`;
       return li;
     }
     let tiroir = null;
-    const ouvrir = bouton(doc, "Proposer un \xE9change", () => {
+    const ouvrir = bouton2(doc, "Proposer un \xE9change", () => {
       if (tiroir !== null) {
         tiroir.remove();
         tiroir = null;
@@ -3027,7 +3315,7 @@ ${MOT_DE_CLOTURE}`;
     const pied = el3(doc, "div", "wm-marche__pied");
     const avis = el3(doc, "p", "wm-marche__avis", "");
     avis.setAttribute("role", "status");
-    const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
+    const ok = bouton2(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       if (choisi === null) return;
       poser({
         quoi: "propose",
@@ -3043,7 +3331,7 @@ ${MOT_DE_CLOTURE}`;
       if (p !== null) choisi = p;
       ok.disabled = choisi === null;
       avis.textContent = erreur ?? (choisi === null ? "" : avisSur(a, choisi));
-      avis.dataset.wmTon = erreur !== null ? "non" : choisi !== null && correspond(a, choisi) === true ? "oui" : "";
+      avis.dataset.wmTon = erreur !== null ? "non" : choisi !== null && correspond2(a, choisi) === true ? "oui" : "";
     }));
     pied.append(avis, ok);
     bloc2.append(pied);
@@ -3143,7 +3431,7 @@ ${MOT_DE_CLOTURE}`;
     const blocPrix = el3(doc, "div", "wm-marche__champs");
     blocPrix.append(champ3("\xC0 quel prix, en \u20BD", prix));
     const apercu = el3(doc, "div", "wm-marche__apercu");
-    const ok = bouton(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
+    const ok = bouton2(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       const g2 = geste();
       if (typeof g2 === "string") return dire(g2, "non");
       const { dit, ok: ok2 } = ajouterALaReponse(d, g2);
@@ -3234,7 +3522,7 @@ ${MOT_DE_CLOTURE}`;
     });
     let choix3 = nouveauChoix();
     const pied = el3(doc, "div", "wm-marche__pied");
-    pied.append(avis, bouton(doc, "Fermer", fermer, "creux"), ok);
+    pied.append(avis, bouton2(doc, "Fermer", fermer, "creux"), ok);
     f.append(question("Lequel ?"), choix3, question("Je veux"), groupe([
       "echange",
       "vente",
@@ -3305,11 +3593,11 @@ ${MOT_DE_CLOTURE}`;
     const place = el3(doc, "div");
     if (d.brouillon !== null && d.moi !== null) {
       let ouvert = false;
-      const proposer = bouton(doc, "Proposer un de mes Pok\xE9mon", () => basculer());
-      const basculer = () => {
+      const proposer = bouton2(doc, "Proposer un de mes Pok\xE9mon", () => basculer2());
+      const basculer2 = () => {
         ouvert = !ouvert;
         place.replaceChildren(...ouvert ? [
-          d.mien === null ? sansCarnet(doc) : formulaire(d, d.mien, basculer)
+          d.mien === null ? sansCarnet(doc) : formulaire(d, d.mien, basculer2)
         ] : []);
         proposer.setAttribute("aria-expanded", ouvert ? "true" : "false");
         proposer.hidden = ouvert && d.mien !== null;
@@ -3393,10 +3681,10 @@ ${MOT_DE_CLOTURE}`;
     const cache = el3(doc, "span", "wm-troc__cache", texte6.textContent ?? "");
     texte6.replaceWith(cache);
     if (avant !== null && avant.nodeType === 1 && (avant.textContent ?? "").startsWith("@")) {
-      const lien2 = el3(doc, "span", "wm-troc__cache");
-      avant.replaceWith(lien2);
-      lien2.append(avant);
-      sauts(lien2, "previousSibling");
+      const lien3 = el3(doc, "span", "wm-troc__cache");
+      avant.replaceWith(lien3);
+      lien3.append(avant);
+      sauts(lien3, "previousSibling");
     } else sauts(cache, "previousSibling");
   }
   function rangeePour(doc, corps, marqueur) {
@@ -3563,7 +3851,7 @@ ${MOT_DE_CLOTURE}`;
           });
           dit.textContent = mot5;
         };
-        pied.append(dit, bouton(doc, "Accepter", repondre("accepte")), bouton(doc, "Refuser", repondre("refuse"), "creux"));
+        pied.append(dit, bouton2(doc, "Accepter", repondre("accepte")), bouton2(doc, "Refuser", repondre("refuse"), "creux"));
         carte2.append(pied);
       } else if (etat.length > 0 && etat.length <= 20) {
         tete.append(el3(doc, "p", "wm-troc__etat", etat.replace(/\.$/, "")));
@@ -4882,7 +5170,7 @@ ${demande}`;
     if (texte6 !== void 0) e.textContent = texte6;
     return e;
   }
-  function entreeEnDOM(doc, e) {
+  function entreeEnDOM2(doc, e) {
     const li = element3(doc, "li", "wm-annexe__entree");
     if (e.active) li.classList.add("wm-annexe__entree--active");
     if (e.aVenir) li.classList.add("wm-annexe__entree--a-venir");
@@ -4901,7 +5189,7 @@ ${demande}`;
       bloc2.appendChild(element3(doc, "p", "wm-annexe__intertitre", s.titre));
     }
     const liste3 = element3(doc, "ul", "wm-annexe__liste");
-    for (const e of s.entrees) liste3.appendChild(entreeEnDOM(doc, e));
+    for (const e of s.entrees) liste3.appendChild(entreeEnDOM2(doc, e));
     bloc2.appendChild(liste3);
     return bloc2;
   }
@@ -4934,22 +5222,22 @@ ${demande}`;
     sommaire.scrollTop += cible2.top - liste3.top - (sommaire.clientHeight - cible2.height) / 2;
   }
   function poserLaSuivante({ doc, donnees }) {
-    const bouton3 = doc.querySelector("a.wm-suivante__bouton");
-    if (bouton3 === null) return false;
+    const bouton4 = doc.querySelector("a.wm-suivante__bouton");
+    if (bouton4 === null) return false;
     const sections = sommaireAffiche(sommaireDepuis(donnees), slugDepuisAdresse(doc.location?.pathname ?? ""), pageDeLAdresse(doc.location?.pathname ?? ""));
     const toutes = sections.flatMap((s) => s.entrees);
     const ici = toutes.findIndex((e) => e.active);
     if (ici === -1) return false;
     const suite = toutes.slice(ici + 1).concat(toutes.slice(0, ici)).find((e) => e.adresse !== null && !e.aVenir);
     if (suite === void 0 || suite.adresse === null) {
-      bouton3.remove();
+      bouton4.remove();
       return false;
     }
-    bouton3.setAttribute("href", suite.adresse);
-    const etiquette = bouton3.querySelector(".wm-suivante__etiquette");
-    bouton3.textContent = "";
-    if (etiquette !== null) bouton3.appendChild(etiquette);
-    bouton3.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
+    bouton4.setAttribute("href", suite.adresse);
+    const etiquette = bouton4.querySelector(".wm-suivante__etiquette");
+    bouton4.textContent = "";
+    if (etiquette !== null) bouton4.appendChild(etiquette);
+    bouton4.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
     return true;
   }
 
@@ -5304,9 +5592,9 @@ ${demande}`;
   }
 
   // src/adaptateurs/navigateur/coin-outils.ts
-  var SVG2 = "http://www.w3.org/2000/svg";
+  var SVG3 = "http://www.w3.org/2000/svg";
   function svg(enfants, doc) {
-    const racine = doc.createElementNS(SVG2, "svg");
+    const racine = doc.createElementNS(SVG3, "svg");
     racine.setAttribute("viewBox", "0 0 16 16");
     racine.setAttribute("aria-hidden", "true");
     racine.setAttribute("focusable", "false");
@@ -5315,7 +5603,7 @@ ${demande}`;
   }
   function lune(doc) {
     return svg((d) => {
-      const p = d.createElementNS(SVG2, "path");
+      const p = d.createElementNS(SVG3, "path");
       p.setAttribute("d", "M13 9.3A5.6 5.6 0 0 1 6.2 2.6a5.8 5.8 0 1 0 6.8 6.7z");
       p.setAttribute("fill", "none");
       p.setAttribute("stroke", "currentColor");
@@ -5328,12 +5616,12 @@ ${demande}`;
   }
   function soleil(doc) {
     return svg((d) => {
-      const coeur = d.createElementNS(SVG2, "circle");
+      const coeur = d.createElementNS(SVG3, "circle");
       coeur.setAttribute("cx", "8");
       coeur.setAttribute("cy", "8");
       coeur.setAttribute("r", "3.1");
       coeur.setAttribute("fill", "currentColor");
-      const rayons = d.createElementNS(SVG2, "circle");
+      const rayons = d.createElementNS(SVG3, "circle");
       rayons.setAttribute("cx", "8");
       rayons.setAttribute("cy", "8");
       rayons.setAttribute("r", "6.2");
@@ -5369,23 +5657,23 @@ ${demande}`;
       appliquer(doc, t);
       return t;
     };
-    const bouton3 = doc.createElement("button");
-    bouton3.type = "button";
-    bouton3.className = `wm-retour__lien ${CLASSE_BOUTON}`;
+    const bouton4 = doc.createElement("button");
+    bouton4.type = "button";
+    bouton4.className = `wm-retour__lien ${CLASSE_BOUTON}`;
     const habiller = () => {
       const t = rendre();
       const mot5 = libelle(t);
-      bouton3.textContent = "";
-      bouton3.appendChild(destination(t) === "sombre" ? lune(doc) : soleil(doc));
-      bouton3.appendChild(doc.createTextNode(mot5));
-      bouton3.setAttribute("aria-label", `Passer en th\xE8me ${mot5.toLowerCase()}`);
+      bouton4.textContent = "";
+      bouton4.appendChild(destination(t) === "sombre" ? lune(doc) : soleil(doc));
+      bouton4.appendChild(doc.createTextNode(mot5));
+      bouton4.setAttribute("aria-label", `Passer en th\xE8me ${mot5.toLowerCase()}`);
     };
     habiller();
-    bouton3.addEventListener("click", () => {
+    bouton4.addEventListener("click", () => {
       prefs.poserTheme(choixApresClic(prefs.theme(), systemeEstSombre()));
       habiller();
     });
-    barre.appendChild(bouton3);
+    barre.appendChild(bouton4);
     return true;
   }
 
@@ -5407,33 +5695,33 @@ ${demande}`;
     return balise2.querySelector(INTERDITS) === null;
   }
   function poserEnLigne(doc, balise2) {
-    const bouton3 = doc.createElement("button");
-    bouton3.type = "button";
-    bouton3.className = "wm-tw-mot";
-    bouton3.setAttribute("aria-expanded", "false");
-    bouton3.setAttribute("aria-label", "Passage masqu\xE9, afficher");
+    const bouton4 = doc.createElement("button");
+    bouton4.type = "button";
+    bouton4.className = "wm-tw-mot";
+    bouton4.setAttribute("aria-expanded", "false");
+    bouton4.setAttribute("aria-label", "Passage masqu\xE9, afficher");
     const texte6 = doc.createElement("span");
     texte6.className = "wm-tw-mot__texte";
     texte6.setAttribute("aria-hidden", "true");
     while (balise2.firstChild !== null) texte6.appendChild(balise2.firstChild);
-    bouton3.appendChild(texte6);
+    bouton4.appendChild(texte6);
     let epingle = false;
     const montrer = (ouvert) => {
-      bouton3.classList.toggle("wm-tw-mot--ouvert", ouvert);
-      bouton3.setAttribute("aria-expanded", ouvert ? "true" : "false");
+      bouton4.classList.toggle("wm-tw-mot--ouvert", ouvert);
+      bouton4.setAttribute("aria-expanded", ouvert ? "true" : "false");
       texte6.setAttribute("aria-hidden", ouvert ? "false" : "true");
-      if (ouvert) bouton3.removeAttribute("aria-label");
-      else bouton3.setAttribute("aria-label", "Passage masqu\xE9, afficher");
+      if (ouvert) bouton4.removeAttribute("aria-label");
+      else bouton4.setAttribute("aria-label", "Passage masqu\xE9, afficher");
     };
-    bouton3.addEventListener("pointerenter", () => montrer(true));
-    bouton3.addEventListener("pointerleave", () => montrer(epingle));
-    bouton3.addEventListener("focus", () => montrer(true));
-    bouton3.addEventListener("blur", () => montrer(epingle));
-    bouton3.addEventListener("click", () => {
+    bouton4.addEventListener("pointerenter", () => montrer(true));
+    bouton4.addEventListener("pointerleave", () => montrer(epingle));
+    bouton4.addEventListener("focus", () => montrer(true));
+    bouton4.addEventListener("blur", () => montrer(epingle));
+    bouton4.addEventListener("click", () => {
       epingle = !epingle;
       montrer(true);
     });
-    return bouton3;
+    return bouton4;
   }
   function poserLesAvertissements(doc) {
     const balises = doc.querySelectorAll(".postbody .content tw, .postbody .content .wm-tw-source");
@@ -5452,12 +5740,12 @@ ${demande}`;
       bloc2.className = "wm-tw";
       const tete = doc.createElement("div");
       tete.className = "wm-tw__tete";
-      const bouton3 = doc.createElement("button");
-      bouton3.type = "button";
-      bouton3.className = "wm-tw__bouton";
-      bouton3.textContent = "Afficher ce passage";
-      bouton3.setAttribute("aria-expanded", "false");
-      bouton3.setAttribute("aria-controls", numero);
+      const bouton4 = doc.createElement("button");
+      bouton4.type = "button";
+      bouton4.className = "wm-tw__bouton";
+      bouton4.textContent = "Afficher ce passage";
+      bouton4.setAttribute("aria-expanded", "false");
+      bouton4.setAttribute("aria-controls", numero);
       const etiquette = doc.createElement("span");
       etiquette.className = "wm-tw__mot";
       etiquette.textContent = mot5;
@@ -5466,15 +5754,15 @@ ${demande}`;
       passage.id = numero;
       passage.setAttribute("aria-hidden", "true");
       while (balise2.firstChild !== null) passage.appendChild(balise2.firstChild);
-      tete.appendChild(bouton3);
+      tete.appendChild(bouton4);
       tete.appendChild(etiquette);
       bloc2.appendChild(tete);
       bloc2.appendChild(passage);
-      bouton3.addEventListener("click", () => {
+      bouton4.addEventListener("click", () => {
         const ouvert = bloc2.classList.toggle("wm-tw--ouvert");
-        bouton3.setAttribute("aria-expanded", ouvert ? "true" : "false");
+        bouton4.setAttribute("aria-expanded", ouvert ? "true" : "false");
         passage.setAttribute("aria-hidden", ouvert ? "false" : "true");
-        bouton3.textContent = ouvert ? "Masquer ce passage" : "Afficher ce passage";
+        bouton4.textContent = ouvert ? "Masquer ce passage" : "Afficher ce passage";
       });
       balise2.replaceWith(bloc2);
       pose += 1;
@@ -5539,7 +5827,7 @@ ${demande}`;
     li.appendChild(s);
     return li;
   }
-  function bouton2(doc, adresse2, mot5, calme = false) {
+  function bouton3(doc, adresse2, mot5, calme = false) {
     const a = doc.createElement("a");
     a.href = adresse2;
     a.className = "wm-profil-page__bouton" + (calme ? " wm-profil-page__bouton--calme" : "");
@@ -5622,12 +5910,12 @@ ${demande}`;
     const actions = doc.createElement("div");
     actions.className = "wm-profil-page__actions";
     if (identifiant !== null) {
-      actions.appendChild(bouton2(doc, `/privmsg?mode=post&u=${identifiant}`, "Envoyer un message"));
+      actions.appendChild(bouton3(doc, `/privmsg?mode=post&u=${identifiant}`, "Envoyer un message"));
     }
     const pseudo = colore?.textContent?.trim() ?? "";
     if (pseudo !== "") {
-      actions.appendChild(bouton2(doc, `/spa/${encodeURIComponent(pseudo)}`, "Voir ses messages", true));
-      actions.appendChild(bouton2(doc, `/sta/${encodeURIComponent(pseudo)}`, "Ses sujets", true));
+      actions.appendChild(bouton3(doc, `/spa/${encodeURIComponent(pseudo)}`, "Voir ses messages", true));
+      actions.appendChild(bouton3(doc, `/sta/${encodeURIComponent(pseudo)}`, "Ses sujets", true));
     }
     if (actions.children.length > 0) ident.appendChild(actions);
     carte2.appendChild(ident);
@@ -5645,20 +5933,20 @@ ${demande}`;
         const a = li.querySelector("a");
         if (a === null) continue;
         const courant = li.classList.contains("activetab");
-        const lien2 = doc.createElement("a");
+        const lien3 = doc.createElement("a");
         const vise = a.getAttribute("href") ?? "#";
-        lien2.href = courant && vise === "#" && identifiant !== null ? `/u${identifiant}` : vise;
-        lien2.className = "wm-onglet" + (courant ? " wm-onglet--actif" : "");
+        lien3.href = courant && vise === "#" && identifiant !== null ? `/u${identifiant}` : vise;
+        lien3.className = "wm-onglet" + (courant ? " wm-onglet--actif" : "");
         const mot5 = doc.createElement("span");
         mot5.className = "wm-onglet__mot";
         mot5.textContent = a.textContent?.trim() ?? "";
-        lien2.appendChild(mot5);
+        lien3.appendChild(mot5);
         if (courant) {
-          lien2.setAttribute("aria-current", "page");
+          lien3.setAttribute("aria-current", "page");
           ongletOuvert = mot5.textContent;
         }
         const item = doc.createElement("li");
-        item.appendChild(lien2);
+        item.appendChild(lien3);
         ul.appendChild(item);
       }
       barre.appendChild(ul);
@@ -6623,7 +6911,7 @@ ${demande}`;
     if (texte6 !== "") e.textContent = texte6;
     return e;
   }
-  function icone(doc, dessin) {
+  function icone2(doc, dessin) {
     const svg2 = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg2.setAttribute("viewBox", "0 0 16 16");
     svg2.setAttribute("aria-hidden", "true");
@@ -6639,7 +6927,7 @@ ${demande}`;
   }
   function menu(doc, zone, intitule, dessin, valeurs, balises, suffixePx = false) {
     const boite = el8(doc, "span", "wmf-form__outil");
-    boite.appendChild(icone(doc, dessin));
+    boite.appendChild(icone2(doc, dessin));
     const m = el8(doc, "select", "wmf-form__outil-menu");
     m.title = intitule;
     m.setAttribute("aria-label", intitule);
@@ -6713,14 +7001,14 @@ ${demande}`;
     for (const b of BALISES) {
       if (b.groupe === true) separateur();
       const nom = b.titre ?? b.mot;
-      const bouton3 = el8(doc, "button", "wmf-form__balise");
-      bouton3.type = "button";
-      bouton3.title = nom;
-      bouton3.setAttribute("aria-label", nom);
-      bouton3.appendChild(icone(doc, b.dessin));
-      bouton3.addEventListener("mousedown", (e) => e.preventDefault());
-      bouton3.addEventListener("click", b.demande === void 0 ? () => zone.entourer(b.ouvre, b.ferme) : () => ouvrirLAdresse(doc, zone, barre, b));
-      barre.appendChild(bouton3);
+      const bouton4 = el8(doc, "button", "wmf-form__balise");
+      bouton4.type = "button";
+      bouton4.title = nom;
+      bouton4.setAttribute("aria-label", nom);
+      bouton4.appendChild(icone2(doc, b.dessin));
+      bouton4.addEventListener("mousedown", (e) => e.preventDefault());
+      bouton4.addEventListener("click", b.demande === void 0 ? () => zone.entourer(b.ouvre, b.ferme) : () => ouvrirLAdresse(doc, zone, barre, b));
+      barre.appendChild(bouton4);
     }
     barre.appendChild(menu(
       doc,
@@ -6755,7 +7043,7 @@ ${demande}`;
     propre.type = "button";
     propre.title = "Supprimer le formatage du texte";
     propre.setAttribute("aria-label", "Supprimer le formatage du texte");
-    propre.appendChild(icone(doc, `<path d="M6.2 12.6 2.4 8.8a1.4 1.4 0 0 1 0-2l4.9-4.9a1.4 1.4 0 0 1 2 0l3.8 3.8a1.4 1.4 0 0 1 0 2l-5.6 5.6z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6.2 12.6h7.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>`));
+    propre.appendChild(icone2(doc, `<path d="M6.2 12.6 2.4 8.8a1.4 1.4 0 0 1 0-2l4.9-4.9a1.4 1.4 0 0 1 2 0l3.8 3.8a1.4 1.4 0 0 1 0 2l-5.6 5.6z" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M6.2 12.6h7.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>`));
     propre.addEventListener("mousedown", (e) => e.preventDefault());
     propre.addEventListener("click", () => zone.retirerLesBalises());
     barre.appendChild(propre);
@@ -7460,15 +7748,15 @@ ${demande}`;
   var ETIQUETTE = "Tchat";
   var SELECTEURS_BOUTON = "#FAM-button, #FAM-button-open";
   function habillerLeBouton(doc) {
-    const bouton3 = doc.querySelector(SELECTEURS_BOUTON);
-    if (bouton3 === null) return false;
-    if (bouton3.classList.contains(CLASSE_BULLE)) return false;
-    bouton3.classList.add(CLASSE_BULLE);
-    bouton3.querySelector(`.${CLASSE_BULLE}__texte, .wm-messenger-range__texte`)?.remove();
-    bouton3.setAttribute("aria-label", ETIQUETTE);
-    bouton3.setAttribute("title", ETIQUETTE);
-    bouton3.setAttribute("role", "button");
-    if (!bouton3.hasAttribute("tabindex")) bouton3.setAttribute("tabindex", "0");
+    const bouton4 = doc.querySelector(SELECTEURS_BOUTON);
+    if (bouton4 === null) return false;
+    if (bouton4.classList.contains(CLASSE_BULLE)) return false;
+    bouton4.classList.add(CLASSE_BULLE);
+    bouton4.querySelector(`.${CLASSE_BULLE}__texte, .wm-messenger-range__texte`)?.remove();
+    bouton4.setAttribute("aria-label", ETIQUETTE);
+    bouton4.setAttribute("title", ETIQUETTE);
+    bouton4.setAttribute("role", "button");
+    if (!bouton4.hasAttribute("tabindex")) bouton4.setAttribute("tabindex", "0");
     return true;
   }
   var SELECTEUR_LOGO = ".wm-nav__logo";
@@ -7499,8 +7787,8 @@ ${demande}`;
     const fin = new RegExp(`/u${numero}(?:[^0-9]|$)`);
     let poses = 0;
     for (const msg of doc.querySelectorAll(".FAM-msg")) {
-      const lien2 = msg.querySelector(".FAM-msg-avatar a[href]");
-      const ou = lien2?.getAttribute("href") ?? "";
+      const lien3 = msg.querySelector(".FAM-msg-avatar a[href]");
+      const ou = lien3?.getAttribute("href") ?? "";
       if (ou === "" || !fin.test(ou)) {
         msg.removeAttribute(MARQUE_MIEN);
         continue;
@@ -8122,13 +8410,13 @@ ${demande}`;
   }
 
   // src/adaptateurs/navigateur/carte-d-oeuf.ts
-  var SVG3 = "http://www.w3.org/2000/svg";
+  var SVG4 = "http://www.w3.org/2000/svg";
   function dessinDOeuf(doc) {
-    const svg2 = doc.createElementNS(SVG3, "svg");
+    const svg2 = doc.createElementNS(SVG4, "svg");
     svg2.setAttribute("viewBox", "0 0 40 48");
     svg2.setAttribute("class", "wm-oeuf__dessin");
     svg2.setAttribute("aria-hidden", "true");
-    const coque = doc.createElementNS(SVG3, "path");
+    const coque = doc.createElementNS(SVG4, "path");
     coque.setAttribute("class", "wm-oeuf__coque");
     coque.setAttribute("d", "M20 2C10 2 3 19 3 30c0 10 7.5 16 17 16s17-6 17-16C37 19 30 2 20 2z");
     svg2.append(coque);
@@ -8149,7 +8437,7 @@ ${demande}`;
         2.8
       ]
     ]) {
-      const tache = doc.createElementNS(SVG3, "circle");
+      const tache = doc.createElementNS(SVG4, "circle");
       tache.setAttribute("class", "wm-oeuf__tache");
       tache.setAttribute("cx", String(cx));
       tache.setAttribute("cy", String(cy));
@@ -8393,12 +8681,12 @@ ${demande}`;
       if (reprise.adresse === null) {
         coin.append(el11(doc, "span", "wm-pension__bouton wm-pension__bouton--bloque", "Reprendre"));
       } else {
-        const lien2 = doc.createElement("a");
-        lien2.className = "wm-pension__bouton";
-        lien2.href = reprise.adresse;
-        lien2.textContent = "Reprendre";
-        lien2.dataset.wmPension = reprise.pensionId;
-        coin.append(lien2);
+        const lien3 = doc.createElement("a");
+        lien3.className = "wm-pension__bouton";
+        lien3.href = reprise.adresse;
+        lien3.textContent = "Reprendre";
+        lien3.dataset.wmPension = reprise.pensionId;
+        coin.append(lien3);
       }
       const sous = el11(doc, "p", "wm-pension__sous-bouton", reprise.empeche ?? reprise.prix);
       sous.dataset.wmSeul = reprise.empeche ?? reprise.prix;
@@ -8498,8 +8786,8 @@ ${demande}`;
       const pris = [
         ...choisis
       ];
-      for (const lien2 of doc.querySelectorAll("a.wm-pension__bouton[data-wm-pension]")) {
-        const a = lien2;
+      for (const lien3 of doc.querySelectorAll("a.wm-pension__bouton[data-wm-pension]")) {
+        const a = lien3;
         const pensionId = a.dataset.wmPension;
         if (pensionId === void 0) continue;
         a.href = decor.adresseDeReponse + fragmentDeLaDemande({
@@ -8669,12 +8957,12 @@ ${demande}`;
       li.append(carteDOeuf(doc, o, noms));
       const pas = pourquoiPasEncore(o, mes);
       if (pas === null) {
-        const lien2 = doc.createElement("a");
-        lien2.className = "wm-pension__bouton";
-        lien2.dataset.wmEclore = o.id;
-        lien2.href = decor.adresseDeReponse + fragmentDEclore(o.id);
-        lien2.textContent = "Faire \xE9clore";
-        li.append(lien2);
+        const lien3 = doc.createElement("a");
+        lien3.className = "wm-pension__bouton";
+        lien3.dataset.wmEclore = o.id;
+        lien3.href = decor.adresseDeReponse + fragmentDEclore(o.id);
+        lien3.textContent = "Faire \xE9clore";
+        li.append(lien3);
       } else {
         li.append(el11(doc, "span", "wm-pension__sous wm-pension__sous--bloque", pas));
       }
@@ -9015,4 +9303,9 @@ ${texte6}`;
     poserLeTableauDuMarche(d);
     return dessinerLesTrocs(d);
   };
+  g.wmPoserLeTelephone = (lieu) => ({
+    barre: poserLaBarreDuBas(document, lieu),
+    replis: poserLesReplis(document),
+    listes: poserLaRechercheDeBoutique(document)
+  });
 })();

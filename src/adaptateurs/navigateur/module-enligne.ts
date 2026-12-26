@@ -441,6 +441,32 @@ function blocDesGroupes(
   return bloc;
 }
 
+const VUES = ["En ligne", "Depuis 24 h", "Les groupes"] as const;
+
+/** Un bouton par colonne présente. `data-wm-vue` dit laquelle se voit. */
+function ongletsDesVues(doc: Document, panneau: HTMLElement): HTMLElement {
+  const bande = el(doc, "div", "wm-enligne__vues");
+  bande.setAttribute("role", "tablist");
+  bande.setAttribute("aria-label", "Qui est en ligne");
+  const choisir = (n: number) => {
+    panneau.dataset.wmVue = String(n);
+    bande.querySelectorAll("button").forEach((b, i) =>
+      b.setAttribute("aria-selected", String(i === n))
+    );
+  };
+  VUES.slice(0, panneau.children.length).forEach((mot, i) => {
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "wm-enligne__vue";
+    b.setAttribute("role", "tab");
+    b.textContent = mot;
+    b.addEventListener("click", () => choisir(i));
+    bande.appendChild(b);
+  });
+  choisir(0);
+  return bande;
+}
+
 export type Dependances = {
   readonly doc: Document;
   /** Le contenu de `data/groupes.json`, déjà décodé. */
@@ -622,6 +648,10 @@ export function poserQuiEstEnLigne(
     panneau.appendChild(col3);
   }
 
+  //  AU TÉLÉPHONE, les colonnes deviennent des onglets (26 décembre).
+  //  La bande est la première enfant du panneau, et la feuille 58 ne la
+  //  montre que sous 760 px.
+  panneau.prepend(ongletsDesVues(doc, panneau));
   racine.appendChild(panneau);
 
   //  LE REMPLACEMENT EST LE DERNIER GESTE, et c'est voulu : tout ce

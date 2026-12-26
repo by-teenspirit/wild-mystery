@@ -92,17 +92,8 @@
     top: calc(var(--wm-haut-toolbar, 0px) + 56px);
   }
 
-  /*  ── 2 · LA COLONNE D'OUTILS SE COUCHE ───────────────────────────
-      Debout, elle couvrait la fin des lignes sur un tiers de l'écran.
-      Couchée, elle tient en bas, à côté de la bulle de messagerie. */
-  #modernbb .wm-coin {
-    right: 8px;
-    bottom: 12px;
-    width: auto;
-    flex-direction: row;
-    padding: 3px;
-  }
-
+  /*  ── 2 · LA COLONNE D'OUTILS ─────────────────────────────────────
+      Elle s'ouvre depuis la barre du bas : § 1 de la feuille 58. */
   #modernbb .wm-coin__fleches {
     flex-direction: row;
   }
@@ -110,22 +101,6 @@
   #modernbb .wm-coin__bouton {
     width: 44px;
     height: 44px;
-  }
-
-  #modernbb .wm-suit__panneau,
-  #modernbb .wm-coin .wm-confort__panneau {
-    right: 8px;
-    bottom: 76px;
-    left: 8px;
-    box-sizing: border-box;
-    width: auto;
-    max-width: none;
-    max-height: calc(100vh - 148px);
-  }
-
-  /*  La page finit plus bas qu'eux : le dernier bouton se touche. */
-  #modernbb #page-footer {
-    padding-bottom: 84px;
   }
 
   /*  Et le pied se centre : ses liens partaient à droite, « Accueil » à
@@ -243,9 +218,8 @@
   }
 
   /*  ── 5 · LES ANNEXES ET LE CARNET ────────────────────────────────
-      La barre tient sur une ligne qui défile, et le sommaire aussi :
-      le texte commence en haut de l'écran, et non sept cents pixels
-      plus bas. */
+      La barre tient sur une ligne qui défile. Le sommaire est un
+      tiroir : § 2 de la feuille 58. */
   #modernbb .wm-retour {
     position: sticky;
     flex-wrap: nowrap;
@@ -269,40 +243,6 @@
     flex: none;
     min-height: 44px;
     padding: 0 var(--wm-espace-10, 10px);
-  }
-
-  #modernbb .wm-annexe__sommaire {
-    display: flex;
-    overflow-x: auto;
-    flex: none;
-    padding: 0 var(--wm-espace-8, 8px);
-  }
-
-  #modernbb .wm-annexe__sommaire::-webkit-scrollbar {
-    display: none;
-  }
-
-  #modernbb .wm-annexe__sommaire :is(.wm-annexe__entete, .wm-annexe__intertitre) {
-    display: none;
-  }
-
-  #modernbb .wm-annexe__sommaire .wm-annexe__section {
-    flex: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  #modernbb .wm-annexe__sommaire .wm-annexe__liste {
-    flex-direction: row;
-  }
-
-  #modernbb .wm-annexe__sommaire .wm-annexe__entree {
-    display: flex;
-    flex: none;
-    min-height: 48px;
-    align-items: center;
-    padding: 0 var(--wm-espace-12, 12px);
-    white-space: nowrap;
   }
 
   /*  ── 6 · LE PROFIL AU-DESSUS D'UN MESSAGE ────────────────────────
@@ -482,8 +422,7 @@
 @supports not selector(::-webkit-scrollbar) {
   @media (max-width: 760px) {
     #modernbb .wm-nav__liens,
-    #modernbb .wm-retour,
-    #modernbb .wm-annexe__sommaire {
+    #modernbb .wm-retour {
       scrollbar-width: none;
     }
   }

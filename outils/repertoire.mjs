@@ -1208,6 +1208,12 @@ console.log("\n── les bottins ──");
   const b = await ouvrir(nav, { page: "" });
   const lireB = () => b.evaluate(regarderLesBottins);
   const aller = async (cle) => {
+    //  Au téléphone, les bottins sont dans le tiroir de la barre du bas.
+    const tiroir = b.locator('[data-wm-bas="sommaire"]');
+    if (await tiroir.isVisible()) {
+      await tiroir.click();
+      await b.waitForTimeout(260);
+    }
     await b.click(`.wm-bottins__entree[href="#${cle}"]`);
     await b.waitForTimeout(80);
     return await lireB();

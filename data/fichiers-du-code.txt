@@ -56,6 +56,7 @@ css/53-mon-coin.css
 css/54-l-usage-du-carnet.css
 css/55-au-telephone.css
 css/57-mes-rp.css
+css/58-page-par-page.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -394,6 +395,7 @@ src/adaptateurs/navigateur/module-table-des-types.ts
 src/adaptateurs/navigateur/module-taille-du-texte.ts
 src/adaptateurs/navigateur/module-tcard.test.ts
 src/adaptateurs/navigateur/module-tcard.ts
+src/adaptateurs/navigateur/module-telephone.ts
 src/adaptateurs/navigateur/module-theme-annexe.ts
 src/adaptateurs/navigateur/module-tw.ts
 src/adaptateurs/navigateur/module-usage-staff.ts
@@ -787,6 +789,8 @@ src/navigateur/table-des-types.test.ts
 src/navigateur/table-des-types.ts
 src/navigateur/tableau-des-rp.test.ts
 src/navigateur/tableau-des-rp.ts
+src/navigateur/telephone.test.ts
+src/navigateur/telephone.ts
 src/navigateur/theme.test.ts
 src/navigateur/theme.ts
 src/navigateur/usage-lecture.test.ts

@@ -10,6 +10,11 @@
 //  Elle n'est jamais servie au forum : `overall_header` ne charge que
 //  `wild-mystery.js`.
 // ════════════════════════════════════════════════════════════════════
+import {
+  poserLaBarreDuBas,
+  poserLaRechercheDeBoutique,
+  poserLesReplis,
+} from "../src/adaptateurs/navigateur/module-telephone.ts";
 import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
 import {
   forumDuRepertoire,
@@ -492,3 +497,11 @@ g.wmPoserLeMarche = (brut: any, mien: any, moi: number | null, especes: any): nu
   poserLeTableauDuMarche(d);
   return dessinerLesTrocs(d);
 };
+
+/*  LA BARRE DU BAS, LE TIROIR ET LES REPLIS (26 décembre), dans l'ordre
+    où `js/annexes.ts` et `js/wild-mystery.ts` les posent. */
+g.wmPoserLeTelephone = (lieu: "forum" | "annexe" | "carnet") => ({
+  barre: poserLaBarreDuBas(document, lieu),
+  replis: poserLesReplis(document),
+  listes: poserLaRechercheDeBoutique(document),
+});

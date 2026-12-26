@@ -2346,6 +2346,8 @@ for (const largeur of [390, 320]) {
   if (Deno.args.includes("--photo")) {
     await q.screenshot({ path: `apercu-vie-${largeur}.png`, fullPage: false });
   }
+  //  Sous 760 px, le coin d'outils s'ouvre depuis la barre du bas.
+  await q.click('[data-wm-bas="outils"]');
   await q.click(".wm-suit__bouton");
   await q.waitForTimeout(150);
   const r = await q.locator(".wm-suit__panneau").boundingBox();

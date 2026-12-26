@@ -463,6 +463,15 @@ body.${C.espacement} *${icones}{letter-spacing:.12em!important;word-spacing:.16e
 body.${C.dyslexie} *${icones}{font-family:"OpenDyslexic","Nunito Sans",system-ui,sans-serif!important}
 body.${C.gauche} :is([style*="justify"],[align="justify"]){text-align:start!important;text-align-last:auto!important}
 body.${C.contraste}{--wm-texte-doux:var(--wm-texte-corps);--wm-texte-pale:var(--wm-texte-corps)}
+@media (max-width:560px){
+body.chatbox #chatbox_members{display:none!important}
+body.chatbox #chatbox{left:0!important;margin-left:0!important;width:100%!important;box-sizing:border-box;border-left:0!important}
+body.chatbox #chatbox p{padding:8px 12px!important}
+body.chatbox #cb_connect_option{padding-top:4px}
+body.chatbox .cb_connect_avatar{width:56px!important;height:56px!important}
+body.chatbox .cb_connect_button span{display:inline-flex;min-height:44px;box-sizing:border-box;align-items:center;padding:0 20px;border:0;border-radius:8px;background:var(--wm-accent-primaire,#275e7a);color:var(--wm-texte-inverse,#fffbf7)}
+body.chatbox #message{font-size:16px!important}
+}
 body.${C.contraste} :is(.date-and-time,.chatbox-date,.msg){opacity:1!important}
 body.${C.liens} a{text-decoration:underline!important}
 body.${C.focus} :focus-visible{outline:3px solid currentcolor!important;outline-offset:2px!important}

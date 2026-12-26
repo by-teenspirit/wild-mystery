@@ -342,6 +342,24 @@ function panneauEnDOM(doc: Document, nav: Navigation): HTMLElement {
   const panneau = element(doc, "div", "wm-panneau");
   panneau.id = "wm-panneau";
 
+  //  AU TÉLÉPHONE, les liens de la barre du haut sont ici : ils n'y
+  //  tenaient pas tous (« on voit pas tous les liens », 26 décembre).
+  //  La feuille 58 cache ce bloc sur un grand écran, où ils se voient.
+  if (nav.liens.length > 0) {
+    const pages = element(doc, "div", "wm-panneau__forum");
+    pages.appendChild(element(doc, "p", "wm-panneau__titre-section", "Le forum"));
+    const rangee = element(doc, "div", "wm-panneau__pages");
+    for (const l of nav.liens) {
+      const a = doc.createElement("a");
+      a.className = "wm-panneau__page";
+      a.href = l.adresse;
+      a.textContent = l.titre;
+      rangee.appendChild(a);
+    }
+    pages.appendChild(rangee);
+    panneau.appendChild(pages);
+  }
+
   if (nav.utiles.length > 0) {
     panneau.appendChild(element(doc, "p", "wm-panneau__titre-section", "Mes liens utiles"));
     const liste = element(doc, "ul", "wm-panneau__liste");

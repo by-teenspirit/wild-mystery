@@ -325,6 +325,12 @@ export type EtatDuBouton = {
   readonly note: string;
 };
 
+/** Le sujet est-il déjà clôturé ? La relève l'écrit en tête du titre
+ *  (0143). Le titre du document peut porter un compteur devant : « (6) ». */
+export function sujetClos(titreDuDocument: string): boolean {
+  return /^(\(\d+\)\s*)?\[clôturé\]/i.test(titreDuDocument.trim());
+}
+
 /** Ce qu'affiche le bouton de clôture du module.
  *
  *  DEUX ÉTATS, ET LE SECOND DIT COMMENT REVENIR EN ARRIÈRE. Un bouton qui

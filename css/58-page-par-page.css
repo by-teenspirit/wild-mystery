@@ -1,0 +1,1720 @@
+/*  ══════════════════════════════════════════════════════════════════
+    58 · PAGE PAR PAGE
+
+    Les remarques de Callista sur les 58 vues du forum, 26 décembre.
+    La 55 pose les règles communes du téléphone ; celle-ci reprend les
+    pages une à une.
+    ══════════════════════════════════════════════════════════════════ */
+
+/*  ── 1 · LA BARRE DU BAS ───────────────────────────────────────────
+    « En bas, tu peux tenter un menu comme sur une app ? » Elle prend
+    avec elle la bulle de messagerie et la colonne d'outils : plus rien
+    ne flotte au-dessus du texte. */
+#modernbb .wm-bas,
+#modernbb .wm-bas__voile,
+#modernbb .wm-enligne__vues,
+#modernbb .wm-repli__bouton,
+#modernbb .wm-profil__voir,
+#modernbb .wm-panneau__forum {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-bas {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1200;
+    display: flex;
+    box-sizing: border-box;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--wm-espace-4, 4px) env(safe-area-inset-bottom, 0px);
+    background: var(--wm-fond-nuit, #3a2a22);
+    box-shadow: 0 -1px 0 rgb(255 251 247 / 12%);
+  }
+
+  #modernbb .wm-bas__entree {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--wm-texte-sur-nuit, #fffbf7);
+    font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+    font-size: 11.5px;
+    gap: 3px;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  #modernbb .wm-bas__icone {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+
+  #modernbb .wm-bas__entree[aria-current="page"],
+  #modernbb .wm-bas__entree[aria-expanded="true"] {
+    font-weight: var(--wm-graisse-gras, 700);
+  }
+
+  #modernbb .wm-bas__entree[aria-current="page"] .wm-bas__icone,
+  #modernbb .wm-bas__entree[aria-expanded="true"] .wm-bas__icone {
+    box-sizing: content-box;
+    padding: 2px 14px;
+    border-radius: 14px;
+    background: rgb(255 251 247 / 18%);
+  }
+
+  #modernbb .wm-bas__entree:focus-visible {
+    outline: 2px solid var(--wm-texte-sur-nuit, #fffbf7);
+    outline-offset: -4px;
+  }
+
+  /*  La bulle reste dans la page : la barre appuie dessus.
+
+      `:has(.wm-bas)` ICI ET PLUS BAS : rien ne se cache tant que la
+      barre qui y mène n'est pas là. */
+  #modernbb:has(.wm-bas) #FAM-button,
+  #modernbb:has(.wm-bas) .wm-messenger-bulle {
+    display: none;
+  }
+
+  #modernbb .wm-coin {
+    right: 8px;
+    bottom: calc(66px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    flex-direction: row;
+    padding: 3px;
+  }
+
+  #modernbb:has(.wm-bas) .wm-coin {
+    display: none;
+  }
+
+  #modernbb.wm-outils-ouverts .wm-coin {
+    display: flex;
+  }
+
+  #modernbb .wm-suit__panneau,
+  #modernbb .wm-coin .wm-confort__panneau {
+    right: 8px;
+    bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 140px);
+  }
+
+  #modernbb .wm-panneau {
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+  }
+
+  #modernbb #page-footer,
+  #modernbb .wm-pied-annexe {
+    padding-bottom: 82px;
+  }
+
+  /*  En haut ne restent que le nom, l'avatar et la cloche : les cinq
+      liens sont dans le menu, entiers. */
+  #modernbb:has(.wm-bas) .wm-nav .wm-nav__liens {
+    display: none;
+  }
+
+  #modernbb .wm-nav button.wm-nav__logo {
+    width: auto;
+    margin-right: auto;
+    padding: 0 var(--wm-espace-8, 8px);
+  }
+
+  #modernbb .wm-nav button.wm-nav__logo::after {
+    margin-left: var(--wm-espace-8, 8px);
+    content: "Wild Mystery";
+    font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+    font-size: 17px;
+    font-weight: var(--wm-graisse-demi, 600);
+  }
+
+  #modernbb .wm-panneau__forum {
+    display: block;
+  }
+
+  #modernbb .wm-panneau__pages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb a.wm-panneau__page {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 var(--wm-espace-12, 12px);
+    border-radius: var(--wm-rayon-md, 8px);
+    background: var(--wm-fond-terre, #f8eae1);
+    color: var(--wm-encre, #2e2018);
+    font-size: 14px;
+    font-weight: var(--wm-graisse-demi, 600);
+    text-decoration: none;
+  }
+
+  #modernbb .wm-panneau__lien {
+    min-height: 40px;
+  }
+
+  /*  Sur les annexes et le carnet, la barre du haut garde ce que celle
+      du bas n'a pas ; le thème et le confort y sont en icônes. */
+  #modernbb .wm-retour a.wm-retour__lien[href^="/privmsg"] {
+    display: none;
+  }
+
+  #modernbb .wm-retour a.wm-retour__nom {
+    font-size: 15px;
+  }
+
+  #modernbb .wm-retour :is(a, button).wm-retour__lien {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+
+  #modernbb .wm-retour button.wm-retour__lien {
+    min-width: 40px;
+    justify-content: center;
+    font-size: 0;
+    gap: 0;
+  }
+
+  #modernbb .wm-tuto__bouton {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /*  ── 2 · LE SOMMAIRE EST UN TIROIR ───────────────────────────────
+      « Tu peux faire une barre latérale à gauche qui s'ouvre ? » Le
+      même tiroir sert aux annexes, au répertoire et au carnet. */
+  #modernbb:has(.wm-bas) :is(.wm-annexe__sommaire, .wm-carnet__barre) {
+    position: fixed;
+    top: 52px;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    z-index: 1190;
+    box-sizing: border-box;
+    width: min(300px, 84vw);
+    max-height: none;
+    overflow-y: auto;
+    background: var(--wm-fond-nuit, #3a2a22);
+    overscroll-behavior: contain;
+    transform: translateX(-102%);
+    visibility: hidden;
+  }
+
+  #modernbb.wm-tiroir-ouvert :is(.wm-annexe__sommaire, .wm-carnet__barre) {
+    transform: none;
+    transition: transform 0.2s ease;
+    visibility: visible;
+  }
+
+  #modernbb.wm-tiroir-ouvert .wm-bas__voile {
+    position: fixed;
+    inset: 52px 0 0;
+    z-index: 1180;
+    display: block;
+    background: rgb(20 12 8 / 55%);
+  }
+
+  #modernbb .wm-annexe__sommaire,
+  #modernbb .wm-annexe__sommaire .wm-annexe__section,
+  #modernbb .wm-annexe__sommaire .wm-annexe__liste,
+  #modernbb .wm-annexe__sommaire .wm-annexe__intertitre {
+    display: block;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__entete {
+    display: flex;
+    padding: var(--wm-espace-16, 16px) 0 var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__entree {
+    width: auto;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  #modernbb .wm-annexe__sommaire .wm-annexe__lien {
+    display: flex;
+    box-sizing: border-box;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    width: auto;
+    max-width: none;
+    white-space: normal;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  #modernbb .wm-carnet__barre .wm-carnet__onglets {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  #modernbb .wm-carnet__barre .wm-carnet__onglet {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  #modernbb .wm-carnet__barre .wm-carnet__titre-groupe {
+    display: block;
+  }
+
+  /*  Un tiroir ne se replie pas en plus : il se ferme. */
+  #modernbb .wm-carnet__barre .wm-carnet__replier {
+    display: none;
+  }
+
+  #modernbb .wm-carnet__barre[data-wm-repliee] {
+    flex: none;
+    width: min(300px, 84vw);
+  }
+
+  #modernbb .wm-carnet__barre[data-wm-repliee] :is(.wm-carnet__onglet-mot, .wm-carnet__moi) {
+    display: revert;
+  }
+
+  #modernbb .wm-carnet__barre[data-wm-repliee] .wm-carnet__onglet {
+    justify-content: flex-start;
+    padding: 0 var(--wm-espace-18, 18px);
+  }
+
+  #modernbb .wm-carnet__barre[data-wm-repliee] .wm-carnet__icone {
+    margin-right: var(--wm-espace-10, 10px);
+  }
+
+  /*  ── 3 · LES BLOCS SE REPLIENT ───────────────────────────────────
+      « Rends plus lisible en mobile, sinon on défile longtemps. » Le
+      premier bloc reste ouvert ; les autres montrent leur titre. */
+  #modernbb .wm-repli > .wm-repli__tete {
+    position: relative;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding-right: 44px;
+    cursor: pointer;
+  }
+
+  #modernbb .wm-repli__bouton {
+    position: absolute;
+    top: 50%;
+    right: -8px;
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  #modernbb .wm-repli__bouton::before {
+    position: absolute;
+    top: 14px;
+    left: 17px;
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: "";
+    transform: translateY(4px) rotate(-135deg);
+  }
+
+  #modernbb .wm-repli--ferme > .wm-repli__tete > .wm-repli__bouton::before {
+    transform: rotate(45deg);
+  }
+
+  #modernbb .wm-repli--ferme > :not(.wm-repli__tete, .wm-annonce__soustitre, .wm-prl-guide__rang) {
+    display: none;
+  }
+
+  #modernbb .wm-repli--ferme > .wm-repli__tete:not(#_) {
+    margin-bottom: 0;
+  }
+
+  #modernbb .wm-repli--ferme > .wm-repli__tete::after {
+    display: none;
+  }
+
+  #modernbb .wm-repli--ferme:is(.wm-annonce, .wm-annonce__bloc, .wm-annexe__carte, .wm-zonerp, .wm-prl-guide__etape) {
+    min-height: 0;
+    padding-top: var(--wm-espace-14, 14px);
+    padding-bottom: var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .wm-annonce.wm-repli--ferme > .wm-annonce__titre {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+
+  #modernbb .wm-annonce--centre.wm-repli > .wm-repli__tete {
+    padding-left: 44px;
+  }
+}
+
+/*  ── 4 · LES MEMBRES (6) ──────────────────────────────────────────── */
+@media (max-width: 740px) {
+  #modernbb .wm-membres__modes {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wm-membres__modes > a {
+    min-height: 40px;
+    justify-content: center;
+    padding: 0 var(--wm-espace-8, 8px);
+    font-size: 12.5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /*  LE TABLEAU PERD SON EN-TÊTE, donc chaque chiffre reprend son nom.
+      Quatre colonnes fixes : d'un membre à l'autre, tout s'aligne. */
+  #modernbb .wm-membres__ligne {
+    display: grid;
+    grid-template-columns: 62px 88px minmax(0, 1fr) 36px;
+    align-items: end;
+    gap: var(--wm-espace-10, 10px) var(--wm-espace-8, 8px);
+  }
+
+  #modernbb .wm-membres__col--qui {
+    grid-column: 1 / 4;
+  }
+
+  #modernbb .wm-membres__col--liens {
+    grid-row: 1;
+    grid-column: 4;
+    align-self: center;
+    justify-content: flex-end;
+  }
+
+  #modernbb :is(.wm-membres__col--chiffre, .wm-membres__col--date) {
+    font-size: 13px;
+    text-align: left;
+  }
+
+  #modernbb :is(.wm-membres__col--chiffre, .wm-membres__col--date)::before {
+    display: block;
+    color: var(--wm-texte-doux, #6e5749);
+    content: "Inscription";
+    font-size: 11.5px;
+    font-weight: var(--wm-graisse-normale, 400);
+  }
+
+  #modernbb .wm-membres__col--chiffre::before {
+    content: "Messages";
+  }
+
+  #modernbb .wm-membres__col--vue {
+    grid-column: 3 / 5;
+  }
+
+  #modernbb .wm-membres__col--vue::before {
+    content: "Dernière visite";
+  }
+}
+
+/*  ── 5 · LA LISTE DES GROUPES (8) ───────────────────────────────────
+    « Ajoute des margin » : les cartes touchaient le bord du bloc. */
+#modernbb .wm-groupes__grille {
+  padding: var(--wm-espace-16, 16px);
+  gap: var(--wm-espace-12, 12px);
+}
+
+/*  ── 6 · LE CALENDRIER (13) ─────────────────────────────────────────
+    Il n'avait aucun habillage : l'en-tête bleu nuit et les cases
+    transparentes sont ceux de ModernBB. */
+#modernbb #calendar-my {
+  display: flex;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--wm-espace-16, 16px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb #calendar-my > * {
+  margin: 0;
+}
+
+#modernbb #calendar-my > select:last-of-type {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+#modernbb #calendar.panel {
+  padding: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  overflow: hidden;
+}
+
+#modernbb #calendar .table1 {
+  border: 0;
+  background: none;
+}
+
+#modernbb #calendar .table1 thead th {
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-8, 8px);
+  border: 0;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb #calendar .table1 tbody td {
+  height: 104px;
+  border: 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  background: none;
+}
+
+#modernbb #calendar .table1 tbody td + td {
+  box-shadow: inset 1px 0 0 var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb #calendar .calendar-day-date {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px) 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12.5px;
+}
+
+#modernbb #calendar .calendar-day-date :is(b, strong) {
+  display: inline-block;
+  padding: 2px var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+@media (max-width: 760px) {
+  /*  Une liste de jours. Les cases vides d'avant le premier du mois
+      n'ont rien à dire dans une liste. */
+  #modernbb #calendar-my > select {
+    flex: 1 1 40%;
+  }
+
+  #modernbb #calendar-my > :is(select:last-of-type, input) {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  #modernbb #calendar .table1 tbody td {
+    height: auto;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: var(--wm-espace-10, 10px) var(--wm-espace-4, 4px);
+    box-shadow: none;
+  }
+
+  #modernbb #calendar .table1 tbody td:not(:has(.calendar-day-date)) {
+    display: none;
+  }
+
+  #modernbb #calendar .calendar-day-date {
+    padding-top: 0;
+    font-size: 14px;
+  }
+
+  /*  ── 7 · LA RECHERCHE ET LES FORMULAIRES (7, 11, 14) ─────────────
+      L'étiquette au-dessus, le champ sur toute la largeur, les choix
+      alignés sous lui. */
+  #modernbb :is(.ucp-main, #ucp, form[name="searchform"], fieldset.fields1) dl {
+    display: block;
+    margin: 0 0 var(--wm-espace-16, 16px);
+    padding: 0;
+  }
+
+  #modernbb :is(.ucp-main, #ucp, form[name="searchform"], fieldset.fields1) dl > dt {
+    float: none;
+    width: auto;
+    margin: 0 0 var(--wm-espace-6, 6px);
+    padding: 0;
+  }
+
+  #modernbb :is(.ucp-main, #ucp, form[name="searchform"], fieldset.fields1) dl > dt label {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  #modernbb :is(.ucp-main, #ucp, form[name="searchform"], fieldset.fields1) dl > dd {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    gap: var(--wm-espace-4, 4px) var(--wm-espace-16, 16px);
+  }
+
+  #modernbb :is(.ucp-main, #ucp, form[name="searchform"], fieldset.fields1) dl > dd :is(
+      input.inputbox,
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      textarea,
+      select
+    ) {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 44px;
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  #modernbb form[name="searchform"] dl > dd > input.button2 {
+    width: 100% !important;
+    flex: 1 1 100%;
+    margin: var(--wm-espace-6, 6px) 0 0;
+  }
+
+  #modernbb form[name="searchform"] dl > dd > label {
+    min-height: 40px;
+    align-items: center;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  #modernbb form[name="searchform"] > .panel {
+    margin-bottom: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb form[name="searchform"] .submit-buttons {
+    margin: 0;
+    padding: 0;
+  }
+
+  /*  Douze onglets sur six rangées : une seule, qui défile. */
+  #modernbb #tabs ul {
+    flex-wrap: nowrap;
+    margin: 0 -9px;
+    padding: 0 9px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  #modernbb #tabs ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb #tabs li {
+    flex: none;
+    scroll-snap-align: center;
+  }
+
+  #modernbb #tabs li > a {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+  }
+
+  /*  Le nouveau sujet : moins de vide entre les blocs, et un éditeur
+      dont les outils tiennent sur une ligne qui défile. */
+  #modernbb #postingbox.panel {
+    padding: var(--wm-espace-16, 16px);
+  }
+
+  #modernbb #postingbox .inner {
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb #postingbox fieldset.fields1 dl {
+    margin-bottom: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .sceditor-container .sceditor-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+
+  #modernbb .sceditor-container .sceditor-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .sceditor-container .sceditor-toolbar .sceditor-group {
+    display: flex;
+    flex: none;
+    float: none;
+  }
+
+  #modernbb fieldset.submit-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb fieldset.submit-buttons > input {
+    width: 100%;
+    margin: 0;
+  }
+
+  #modernbb fieldset.submit-buttons > input.button1 {
+    grid-column: 1 / -1;
+  }
+
+  /*  ── 8 · LA MESSAGERIE (9) ───────────────────────────────────────
+      Quatre dossiers sur une rangée de quatre cases égales, le filtre
+      sur une ligne, et les gestes deux par deux. */
+  #modernbb #privmsgs-menu {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    float: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 var(--wm-espace-12, 12px);
+    padding: 0;
+    overflow: hidden;
+  }
+
+  #modernbb #privmsgs-menu li {
+    position: relative;
+    z-index: 0;
+    display: block;
+    box-sizing: border-box;
+    width: auto !important;
+    min-width: 0;
+    height: 76px;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb #privmsgs-menu > li:not(#_) > :is(a, div.active) {
+    display: flex;
+    box-sizing: border-box;
+    width: 100%;
+    height: 76px;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0;
+    padding: 44px 2px 0;
+    font-size: 12.5px;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  /*  Le dossier ouvert n'a pas de lien : son nom est à même le `li`, et
+      `.active` n'est que le fond bleu. */
+  #modernbb #privmsgs-menu > li:not(#_):not(:has(> a)) {
+    padding: 44px 2px 0;
+    font-size: 12.5px;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  #modernbb #privmsgs-menu > li:not(#_) > div.active {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    height: auto;
+  }
+
+  #modernbb #privmsgs-menu li i {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    margin: 0 0 0 -16px;
+    pointer-events: none;
+  }
+
+  #modernbb form:has(.pmlist) > .panel .inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb form:has(.pmlist) > .panel .inner > p:not(#_):is(.left-box, .right-box) {
+    display: flex;
+    width: 100%;
+    align-self: stretch;
+    float: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    margin: 0;
+    gap: var(--wm-espace-6, 6px) var(--wm-espace-8, 8px);
+    text-align: left;
+  }
+
+  #modernbb form:has(.pmlist) > .panel .inner > p > select {
+    width: auto;
+    flex: 1 1 0;
+    margin: 0;
+  }
+
+  #modernbb form:has(.pmlist) > .panel .inner > p > input {
+    width: auto;
+    margin: 0;
+  }
+
+  #modernbb form:has(.pmlist) .pm-actions-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb form:has(.pmlist) .pm-actions-buttons > input {
+    width: 100%;
+    margin: 0;
+    padding: 0 var(--wm-espace-6, 6px);
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  #modernbb form:has(.pmlist) .pm-actions-buttons > .button-round {
+    display: none;
+  }
+
+  /*  ── 9 · LE PROFIL D'UN MEMBRE (10) ──────────────────────────────
+      L'avatar prenait tout l'écran. Il se range à gauche, le nom et les
+      chiffres à droite, et les gestes tiennent sur une ligne. */
+  #modernbb .wm-profil-page__carte {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: start;
+    padding: var(--wm-espace-16, 16px);
+    gap: var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .wm-profil-page__avatar {
+    width: 112px;
+    height: 170px;
+    object-fit: cover;
+  }
+
+  #modernbb .wm-profil-page__ident {
+    display: contents;
+  }
+
+  #modernbb .wm-profil-page__tete {
+    grid-row: 1;
+    grid-column: 2;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  #modernbb .wm-profil-page__carte .wm-profil-page__chiffres {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: end;
+    justify-content: flex-start;
+    margin: 0;
+  }
+
+  #modernbb .wm-profil-page__actions {
+    display: grid;
+    width: 100%;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    gap: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb .wm-profil-page__actions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /*  Six onglets, trois par rangée : tous se voient. */
+  #modernbb .wm-profil-page .wm-profil-page__onglets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wm-profil-page__onglets > li {
+    min-width: 0;
+  }
+
+  #modernbb .wm-profil-page__onglets .wm-onglet {
+    width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+    padding-right: var(--wm-espace-4, 4px);
+    padding-left: var(--wm-espace-4, 4px);
+    font-size: 12.5px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  /*  ── 10 · QUI EST EN LIGNE, LE DÉTAIL (12) ───────────────────────
+      Trois colonnes dans 372 px : la dernière était coupée. */
+  #modernbb table.table1:has(th.active),
+  #modernbb table.table1:has(th.active) :is(tbody, tr, td) {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  #modernbb table.table1:has(th.active) thead {
+    display: none;
+  }
+
+  #modernbb table.table1:has(th.active) tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
+    border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+    gap: 2px var(--wm-espace-12, 12px);
+  }
+
+  #modernbb table.table1:has(th.active) tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  #modernbb table.table1:has(th.active) tbody td:nth-child(2) {
+    color: var(--wm-texte-doux, #6e5749);
+    font-size: 12.5px;
+    text-align: right;
+  }
+
+  #modernbb table.table1:has(th.active) tbody td:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  /*  ── 11 · QUI EST EN LIGNE, SUR L'INDEX (5) ──────────────────────
+      Trois onglets au lieu de trois écrans l'un sous l'autre. */
+  #modernbb .wm-enligne__vues {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: var(--wm-rayon-lg, 10px);
+    background: var(--wm-fond-douce, #f3e1d2);
+    gap: 4px;
+  }
+
+  #modernbb .wm-enligne__vue {
+    min-height: 42px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--wm-rayon-md, 8px);
+    background: none;
+    color: var(--wm-texte-corps, #4e3b30);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: var(--wm-graisse-gras, 700);
+    cursor: pointer;
+  }
+
+  #modernbb .wm-enligne__vue[aria-selected="true"] {
+    background: var(--wm-fond-surface, #fffbf7);
+    color: var(--wm-accent-primaire, #275e7a);
+  }
+
+  #modernbb .wm-enligne__panneau {
+    padding: var(--wm-espace-24, 24px) var(--wm-espace-14, 14px) var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .wm-enligne__panneau[data-wm-vue="0"] > .wm-enligne__colonne:not(:nth-child(2)),
+  #modernbb .wm-enligne__panneau[data-wm-vue="1"] > .wm-enligne__colonne:not(:nth-child(3)),
+  #modernbb .wm-enligne__panneau[data-wm-vue="2"] > .wm-enligne__colonne:not(:nth-child(4)) {
+    display: none;
+  }
+
+  #modernbb .wm-enligne__onglets {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb button.wm-enligne__onglet {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  /*  ── 12 · LE FIL D'ARIANE (20) ───────────────────────────────────
+      Trois lignes de majuscules avant le premier bouton : une seule,
+      qui défile, ouverte sur la fin — là où l'on est. */
+  #modernbb .sub-header-path:not(.wm-zone__legende *) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  #modernbb .sub-header-path::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .sub-header-path > * {
+    flex: none;
+  }
+
+  #modernbb .sub-header-path:has(> .page-title) {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .sub-header-path > .page-title {
+    flex: 1 0 100%;
+  }
+}
+
+/*  ── 13 · LE MARCHÉ (22) ────────────────────────────────────────────
+    « Améliore l'affichage des types » : le second passait sous le
+    premier. Le niveau sur sa ligne, les types ensemble sur la leur. */
+#modernbb .postbody .content .wm-marche__faits--types {
+  align-items: center;
+  gap: 2px var(--wm-espace-4, 4px);
+}
+
+#modernbb .postbody .content .wm-marche__faits--types .wm-type {
+  padding: 1px var(--wm-espace-6, 6px);
+  font-size: 11.5px;
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-marche__options {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-marche__options::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wm-marche__options > * {
+    flex: none;
+  }
+
+  /*  Le Pokémon à gauche, ce qu'on veut à droite, le bouton dessous :
+      une annonce tient en 150 px au lieu de 270. */
+  #modernbb .postbody .content .wm-marche__face:not(#_) {
+    grid-template-areas:
+      "donne donne"
+      "sorte veut"
+      "geste geste";
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .postbody .content .wm-marche__face > .wm-marche__cote:first-child {
+    grid-area: donne;
+  }
+
+  #modernbb .postbody .content .wm-marche__face > .wm-marche__sorte {
+    grid-area: sorte;
+  }
+
+  #modernbb .postbody .content .wm-marche__face > .wm-marche__sorte + .wm-marche__cote {
+    grid-area: veut;
+  }
+
+  #modernbb .postbody .content .wm-marche__sorte {
+    flex-direction: row;
+    justify-self: start;
+  }
+
+  #modernbb .postbody .content .wm-marche__face > .wm-marche__action {
+    grid-area: geste;
+  }
+}
+
+/*  ── 14 · LA BOUTIQUE (24) ──────────────────────────────────────────
+    « Décolle du paragraphe. » */
+#modernbb .wm-annonce__texte + .wm-boutique__liste,
+#modernbb .wm-annonce__texte + .wm-boutique__cherche {
+  margin-top: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-boutique__cherche {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: var(--wm-espace-10, 10px);
+  padding: 0 var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-family: inherit;
+  font-size: 16px;
+}
+
+#modernbb .wm-boutique__rien {
+  margin: 0;
+}
+
+#modernbb .wm-boutique__article[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  /*  Une CT prenait 265 px : elle en prend 120, et on touche la carte
+      pour lire ce qu'elle fait. */
+  #modernbb .wm-boutique__liste {
+    grid-auto-rows: auto;
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wm-boutique__article {
+    display: grid;
+    grid-template-areas:
+      "image nom"
+      "image faits"
+      "dit dit"
+      "inerte inerte"
+      "pied pied";
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    padding: var(--wm-espace-10, 10px);
+    gap: 4px var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-boutique__article > .wm-boutique__ct {
+    width: 40px;
+    height: 40px;
+    grid-area: image;
+  }
+
+  #modernbb .wm-boutique__article > .wm-boutique__nom {
+    grid-area: nom;
+  }
+
+  #modernbb .wm-boutique__article > .wm-boutique__faits {
+    grid-area: faits;
+  }
+
+  #modernbb .wm-boutique__article > .wm-boutique__pied {
+    grid-area: pied;
+    margin-top: 2px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  #modernbb .wm-boutique__article > .wm-boutique__dit {
+    display: none;
+    grid-area: dit;
+  }
+
+  #modernbb .wm-boutique__article > .wm-boutique__inerte {
+    display: none;
+    grid-area: inerte;
+  }
+
+  #modernbb .wm-boutique__article--ouvert > :is(.wm-boutique__dit, .wm-boutique__inerte) {
+    display: block;
+  }
+}
+
+/*  ── 15 · LES ZONES RP (34) ─────────────────────────────────────────
+    Ces étiquettes étaient devenues des boutons de 40 px au texte collé
+    en haut. Un lieu n'est pas un bouton. */
+@media (max-width: 760px) {
+  #modernbb .wm-zonerp__tag {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  #modernbb .wm-zonerp__tag--lieu {
+    min-height: 0;
+    padding: 4px var(--wm-espace-8, 8px);
+  }
+
+  #modernbb a.wm-zonerp__entrer {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /*  ── 16 · LE TEXTE DES ANNEXES (37) ──────────────────────────────
+      Le chapeau à 23 px sur 35 d'interligne occupait la moitié de
+      l'écran, et le texte justifié creusait des blancs entre les mots. */
+  #modernbb .wm-annexe__chapo,
+  #modernbb .wm-carnet__chapo {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  #modernbb :is(.wm-annexe__corps, .postbody .wm-annonce) :is(p, li, dd):not(.wm-fossiles__case) {
+    hyphens: manual;
+    text-align: left;
+  }
+
+  #modernbb .wm-annonce--centre .wm-annonce__texte {
+    text-align: left;
+  }
+
+  #modernbb .wm-annexe__carte {
+    padding: var(--wm-espace-16, 16px);
+  }
+
+  #modernbb .wm-annexe__blocs {
+    gap: var(--wm-espace-10, 10px);
+  }
+
+  /*  ── 17 · LE CARNET (52 à 58) ───────────────────────────────────── */
+  #modernbb .wm-carnet__corps {
+    padding: var(--wm-espace-16, 16px) var(--wm-espace-12, 12px) 76px;
+  }
+
+  /*  Une espèce inconnue n'a pas de nom : sa case ne lui garde pas de
+      place, et la silhouette reste dans la sienne. */
+  #modernbb .wm-carnet__case--inconnu .wm-carnet__case-nom {
+    display: none;
+  }
+
+  #modernbb .wm-carnet__case-sprite {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 4px;
+  }
+
+  #modernbb .wm-carnet__case-sprite img {
+    width: auto;
+    max-width: 48px;
+    max-height: 100%;
+  }
+
+  /*  « Marché » est plus large que la case : une pastille le dit, le
+      mot reste pour les lecteurs d'écran. */
+  #modernbb .wm-boites__case .wm-boites__case-marche {
+    top: 3px;
+    left: 3px;
+    overflow: hidden;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    padding: 0;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    text-indent: 20px;
+    white-space: nowrap;
+  }
+
+  #modernbb .wm-carnet__titre {
+    font-size: 30px;
+  }
+
+  /*  Les outils d'écriture : une ligne qui défile, tous de la même
+      taille — deux restaient à 24 px au milieu des autres. */
+  #modernbb .wmf-form__balises {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wmf-form__balises::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wmf-form__balises > * {
+    flex: none;
+  }
+
+  #modernbb .wmf-form__balises > :is(.wmf-form__outil, .wmf-form__couleur) {
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /*  Le sac : les poches défilent sur une ligne, les flèches n'ont plus
+      à le faire, et les cases remplissent la largeur trois par trois. */
+  #modernbb button.wm-carnet__sac-fleche {
+    display: none;
+  }
+
+  #modernbb .wm-carnet__sac-onglets {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-carnet__sac-onglets::-webkit-scrollbar {
+    display: none;
+  }
+
+  #modernbb .wm-carnet__sac-onglets > * {
+    flex: none;
+  }
+
+  #modernbb .wm-carnet__cases {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb :is(button.wm-carnet__case-objet, .wm-carnet__case-vide) {
+    width: 100%;
+  }
+
+  #modernbb .wm-carnet__case-vide {
+    display: none;
+  }
+
+  #modernbb a.wm-carnet__ailleurs {
+    display: inline-flex;
+    height: 40px;
+    padding: 0 var(--wm-espace-14, 14px);
+    align-items: center;
+  }
+
+  #modernbb .wm-dex__outils .wm-carnet__filtres {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/*  LES PALIERS (43) : l'arbre tient sur 1160 pixels, ses noms en font
+    sept au téléphone. Les listes disent tout ; le tronc les relie. */
+@media (width <= 640px) {
+  #modernbb :is(.wm-paliers__dessin, .wm-paliers__legende) {
+    display: none;
+  }
+
+  #modernbb .wm-paliers {
+    gap: var(--wm-espace-16, 16px);
+  }
+
+  #modernbb .wm-paliers__etage-liste {
+    position: relative;
+    overflow: visible;
+  }
+
+  #modernbb .wm-paliers__etage-liste > .wm-paliers__tete {
+    border-radius: var(--wm-espace-16, 16px) var(--wm-espace-16, 16px) 0 0;
+  }
+
+  #modernbb .wm-paliers__etage-liste::after {
+    position: absolute;
+    top: 100%;
+    left: 28px;
+    width: 6px;
+    height: 17px;
+    background: var(--wm-accent-terre, #8b4725);
+    content: "";
+  }
+
+  #modernbb .wm-paliers__branche.wm-repli--ferme {
+    min-height: 0;
+    padding-top: var(--wm-espace-12, 12px);
+    padding-bottom: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .wm-paliers .wm-palier {
+    min-height: 0;
+  }
+
+  #modernbb .wm-paliers__combien {
+    white-space: nowrap;
+  }
+}
+
+/*  LA PENSION (33) : la fiche tient sur deux colonnes, et « Reprendre »
+    prend sa propre ligne — il poussait le texte à droite. */
+@media (max-width: 560px) {
+  #modernbb .wm-pension .wm-pension__ligne--mienne {
+    grid-template-areas:
+      "cadre corps"
+      "cadre etat"
+      "reprendre reprendre";
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  #modernbb .wm-pension .wm-pension__reprendre {
+    display: flex;
+    grid-area: reprendre;
+    align-items: center;
+    gap: var(--wm-espace-10, 10px);
+  }
+}
+
+/*  LES FOSSILES (25) : trois par rangée, et ce qu'on possède d'abord —
+    les cases vides n'ont rien à cliquer. */
+@media (max-width: 560px) {
+  #modernbb .wm-fossiles {
+    gap: var(--wm-espace-8, 8px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-fossiles__case {
+    padding: var(--wm-espace-8, 8px) var(--wm-espace-4, 4px);
+  }
+
+  #modernbb .postbody .wm-fossiles .wm-fossiles__case :is(p, span, em) {
+    text-align: center;
+  }
+
+  #modernbb .wm-fossiles__case[data-wm-a="rien"] {
+    order: 1;
+  }
+
+  #modernbb .wm-fossiles__case .wm-fossiles__cadre {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/*  ── LES FORUMS DE L'INDEX (4) ─────────────────────────────────────
+    Le texte commençait au milieu de la ligne, la description défilait
+    dans deux lignes et les chiffres flottaient. Tout s'aligne sur la
+    même marge ; le dernier message a son encart, sur deux lignes. */
+@media (max-width: 760px) {
+  #modernbb ul.topiclist:not(.topics) li.row dl.icon {
+    display: grid;
+    height: auto;
+    min-height: 0;
+    align-content: start;
+    align-items: start;
+    padding: var(--wm-espace-16, 16px) var(--wm-espace-14, 14px);
+    gap: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+    grid-template-areas:
+      "pastille identite identite"
+      ". sujets messages"
+      "dernier dernier dernier";
+    grid-template-columns: 40px auto minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .wm-pastille {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row dd.dterm:not(#_) {
+    display: block;
+    padding: 0 !important;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    margin: 0;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .wm-forum__identite {
+    display: block;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .wm-forum__description {
+    display: -webkit-box;
+    overflow: hidden;
+    max-height: none;
+    font-size: 13px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .wm-sous-forums {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: var(--wm-espace-8, 8px);
+    gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row :is(dd.topics, dd.posts) {
+    display: flex;
+    width: auto;
+    height: auto;
+    align-items: baseline;
+    justify-content: flex-start;
+    margin: 0;
+    padding: 0;
+    gap: var(--wm-espace-4, 4px);
+    font-size: 14px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row dd.lastpost:not(#_) {
+    width: auto;
+    height: auto;
+    box-sizing: border-box;
+    align-items: center;
+    margin: 0;
+    padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px) !important;
+    border: 0;
+    border-radius: var(--wm-rayon-md, 8px);
+    background: var(--wm-fond-terre, #f8eae1);
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row dd.lastpost::before {
+    display: none;
+  }
+
+  #modernbb ul.topiclist li.row dd.lastpost > .lastpost-avatar:not(#_) {
+    top: 0;
+    overflow: hidden;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    margin: 0;
+    border-radius: 50%;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row dd.lastpost > .lastpost-avatar:not(#_) {
+    margin-right: var(--wm-espace-10, 10px);
+  }
+
+  #modernbb ul.topiclist li.row dd.lastpost > .lastpost-avatar:not(#_) img {
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .lastpost-infos .last-post-icon {
+    display: none;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .lastpost-infos:not(#_) {
+    padding: 0;
+    border: 0;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .lastpost-infos :is(.wm-dernier__date, .wm-dernier__qui) {
+    display: inline;
+    font-size: 12px;
+  }
+
+  #modernbb ul.topiclist:not(.topics) li.row .lastpost-infos .wm-dernier__date::after {
+    content: " · ";
+  }
+
+  /*  ── LES SUJETS D'UN FORUM (15 à 18) ─────────────────────────────
+      L'étiquette au-dessus du titre, puis UNE ligne pour l'auteur, une
+      pour les chiffres, et le dernier message dans son encart. */
+  #modernbb ul.topiclist.topics li.row .topic-title-container {
+    display: block;
+  }
+
+  #modernbb ul.topiclist.topics li.row .topic-title-container > img {
+    display: none;
+  }
+
+  #modernbb ul.topiclist.topics li.row .topic-title-container > strong {
+    display: table;
+    margin: 0 0 var(--wm-espace-6, 6px);
+  }
+
+  #modernbb ul.topiclist.topics li.row .topic-title-container .topic-title {
+    margin: 0;
+  }
+
+  #modernbb ul.topiclist.topics li.row .topic-author {
+    display: block;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > :is(dd.posts, dd.views) {
+    color: var(--wm-texte-doux, #6e5749);
+    font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+    font-size: 13px;
+    font-weight: var(--wm-graisse-gras, 700);
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > :is(dd.posts, dd.views) dfn {
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  #modernbb ul.topiclist.topics li.row dl.icon > dd.lastpost:not(#_) {
+    padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px) !important;
+    margin-top: var(--wm-espace-2, 2px);
+    border-radius: var(--wm-rayon-md, 8px);
+    background: var(--wm-fond-terre, #f8eae1);
+  }
+
+  /*  LES RACCOURCIS DE L'INDEX : quatre boutons empilés deviennent une
+      rangée qui se fait glisser. */
+  #modernbb ul.linklist:is(.top, .bottom) {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+
+  #modernbb ul.linklist:is(.top, .bottom) > li {
+    flex: none;
+    margin-left: 0;
+  }
+
+  #modernbb ul.linklist:is(.top, .bottom) > li > a {
+    min-height: 40px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  /*  LA VIE DE RHODE (3) */
+  #modernbb .wm-vie__titre {
+    font-size: 19px;
+  }
+
+  #modernbb .wm-vie__dit {
+    font-size: 14px;
+  }
+
+  /*  ── LE PROFIL D'UN MESSAGE (30) ─────────────────────────────────
+      Une ligne : le portrait, le nom et le rang, les boutons. Les
+      infos, la fiche et les badges s'ouvrent d'un doigt. */
+  #modernbb .post .postprofile:not(#_) {
+    padding: 0;
+  }
+
+  #modernbb .post .postprofile:not(#_) dt {
+    padding: 0;
+  }
+
+  #modernbb .post .postprofile:not(#_) .postprofile-contact {
+    width: auto;
+  }
+
+  #modernbb .post .postprofile:not(#_) dl {
+    display: grid;
+    height: auto;
+    min-height: 0;
+    align-items: center;
+    padding: var(--wm-espace-10, 10px);
+    gap: var(--wm-espace-10, 10px);
+    grid-template-areas:
+      "qui voir"
+      "dossier dossier"
+      "contact contact";
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #modernbb .post .postprofile:not(#_) dt {
+    display: grid;
+    align-items: center;
+    column-gap: var(--wm-espace-12, 12px);
+    grid-area: qui;
+    grid-template-areas:
+      "portrait nom"
+      "portrait rang";
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  #modernbb .post .postprofile:not(#_) .postprofile-avatar {
+    overflow: hidden;
+    width: 56px;
+    height: 72px;
+    padding: 0;
+    border-radius: var(--wm-rayon-md, 8px);
+    grid-area: portrait;
+  }
+
+  #modernbb .post .postprofile:not(#_) .postprofile-avatar img {
+    display: block;
+    width: 56px;
+    height: 72px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--wm-rayon-md, 8px);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  #modernbb .post .postprofile:not(#_) .postprofile-name {
+    align-self: end;
+    margin: 0;
+    padding: 0;
+    grid-area: nom;
+    text-align: left;
+  }
+
+  #modernbb .post .postprofile:not(#_) .postprofile-rank {
+    display: block;
+    align-self: start;
+    justify-self: start;
+    margin: var(--wm-espace-4, 4px) 0 0;
+    padding: 2px var(--wm-espace-8, 8px);
+    grid-area: rang;
+  }
+
+  #modernbb .post .postprofile .postprofile-rank br {
+    display: none;
+  }
+
+  #modernbb .wm-profil__voir {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 var(--wm-espace-12, 12px);
+    border: 1px solid var(--wm-bord-net, #d9c3b1);
+    border-radius: var(--wm-rayon-md, 8px);
+    background: var(--wm-fond-surface, #fffbf7);
+    color: var(--wm-accent-fort, #1f5470);
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: var(--wm-graisse-gras, 700);
+    grid-area: voir;
+  }
+
+  #modernbb .post .postprofile:not(#_) .wm-profil__dossier {
+    grid-area: dossier;
+  }
+
+  #modernbb .post .postprofile:not(#_) .postprofile-contact {
+    grid-area: contact;
+    grid-column: auto;
+  }
+
+  #modernbb .post .postprofile--ferme:not(#_) :is(.wm-profil__dossier, .postprofile-contact) {
+    display: none;
+  }
+}
+
+/*  LE BILAN (32) : « Pokédollars » se coupait dans sa case. */
+#modernbb .wm-bilan__objet {
+  width: 88px;
+}
+
+/*  LES CRÉDITS (50) : ce qui est d'aujourd'hui se lit en premier. */
+#modernbb .wm-credits-bloc:first-of-type .wm-credit__qui {
+  font-size: 15px;
+}
+
+/*  Un nom de deux mots sur une case de 104 px : l'image se serre pour
+    que « Morceau de Fossile Plaque » tienne en trois lignes. */
+#modernbb .wm-carnet__case-nom {
+  height: auto;
+  min-height: 2.5em;
+  max-width: 100%;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/*  Les grandes silhouettes dépassaient de leur case. */
+#modernbb .wm-carnet__grille img {
+  max-width: 100%;
+  object-fit: scale-down;
+}
