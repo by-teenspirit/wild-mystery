@@ -171,7 +171,10 @@ export function tonJeu(
   for (const l of lignes) {
     reponses += l.reponses;
     if (l.reponses > 0 && (plusLong === null || l.reponses > plusLong.reponses)) {
-      plusLong = { titre: l.titre === "" ? `Sujet ${l.sujetId}` : l.titre, reponses: l.reponses };
+      plusLong = {
+        titre: l.titre === "" ? `Sujet ${l.sujetId}` : l.titre,
+        reponses: l.reponses,
+      };
     }
     if (l.forumId > 0 && lieux.has(l.forumId)) {
       parLieu.set(l.forumId, (parLieu.get(l.forumId) ?? 0) + 1);

@@ -62,7 +62,11 @@ Deno.test("la recherche lit le titre, le lieu et les partenaires, sans accents",
   assertEquals(trouveDansLeRp(l, "érin", ["Erin Kavanagh"], LIEUX), true);
   assertEquals(trouveDansLeRp(l, "noor", ["Erin Kavanagh"], LIEUX), false);
   assertEquals(
-    trouveDansLeProjet({ id: "x", titre: "Un café", lieu: 5, note: "", avec: [] }, "phena", LIEUX),
+    trouveDansLeProjet(
+      { id: "x", titre: "Un café", lieu: 5, note: "", avec: [] },
+      "phena",
+      LIEUX,
+    ),
     true,
   );
 });
@@ -73,11 +77,15 @@ Deno.test("ton jeu compte ce que la base sait, et Arceus n'est pas un partenaire
     2: ["Erin Kavanagh"],
     3: ["Noor Halim"],
   };
-  const j = tonJeu([
-    rp({ sujetId: 1, forumId: 34, reponses: 12, etat: "cloture", titre: "Long" }),
-    rp({ sujetId: 2, forumId: 34, reponses: 3 }),
-    rp({ sujetId: 3, forumId: 5, reponses: 4, etat: "solo" }),
-  ], (id) => avec[id] ?? [], LIEUX);
+  const j = tonJeu(
+    [
+      rp({ sujetId: 1, forumId: 34, reponses: 12, etat: "cloture", titre: "Long" }),
+      rp({ sujetId: 2, forumId: 34, reponses: 3 }),
+      rp({ sujetId: 3, forumId: 5, reponses: 4, etat: "solo" }),
+    ],
+    (id) => avec[id] ?? [],
+    LIEUX,
+  );
   assertEquals(j.clotures, 1);
   assertEquals(j.enCours, 2);
   assertEquals(j.partenaires, 2);

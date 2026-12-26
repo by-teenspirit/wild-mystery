@@ -29,21 +29,21 @@ import {
   type TableDesForums,
 } from "../../navigateur/tableau-des-rp.ts";
 import {
-  ETATS_DU_RESTE,
   estUneVoixDuJeu,
+  ETATS_DU_RESTE,
   initiales,
   type Lieu,
-  MOTS_DU_TOUR,
-  tourDuRp,
-  type Tri,
-  TRIS,
-  trierLesRp,
   lieuDuRp,
+  MOTS_DU_TOUR,
   plie,
   type Projet,
   quandEnMots,
   rangerParAttente,
   tonJeu,
+  tourDuRp,
+  type Tri,
+  trierLesRp,
+  TRIS,
   trouveDansLeProjet,
   trouveDansLeRp,
 } from "../../navigateur/mes-rp-attente.ts";
@@ -121,7 +121,9 @@ async function lireLesForums(
     //  0173 · LES LIEUX ET LEUR PHOTO, pour les cartes et l'ajout. La
     //  photo n'est gardée que si elle est en https.
     if (lieux !== undefined && typeof o.nom === "string") {
-      const image = typeof o.image === "string" && o.image.startsWith("https://") ? o.image : "";
+      const image = typeof o.image === "string" && o.image.startsWith("https://")
+        ? o.image
+        : "";
       lieux.set(o.forumId, { forumId: o.forumId, nom: o.nom, image, type: o.type });
     }
   }
@@ -782,7 +784,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
     return oter;
   };
 
-  const peindreLeTableau = (lesRp: readonly LigneDeRp[], lesProjets: readonly Projet[] = []): void => {
+  const peindreLeTableau = (
+    lesRp: readonly LigneDeRp[],
+    lesProjets: readonly Projet[] = [],
+  ): void => {
     tableau.textContent = "";
     for (const colonne of ETATS) {
       //  ── CHACUNE SE CACHE, Y COMPRIS LES CLÔTURÉS ─────────────────
@@ -1164,7 +1169,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
     const b = el("button", "wm-rp__carte-loupe");
     b.type = "button";
     b.setAttribute("data-wm-rp-ouvrir", String(l.sujetId));
-    b.append(doc.createTextNode("⤢"), el("span", "wm-carnet__hors-ecran", `Afficher « ${titreDe(l)} » en grand`));
+    b.append(
+      doc.createTextNode("⤢"),
+      el("span", "wm-carnet__hors-ecran", `Afficher « ${titreDe(l)} » en grand`),
+    );
     b.addEventListener("click", () => ouvrirEnGrand(l.sujetId));
     return b;
   };
@@ -1243,7 +1251,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
       const b = el("button", "wm-carnet__bouton wm-rp__brouillon");
       b.type = "button";
       b.setAttribute("data-wm-rp-brouillon", String(l.sujetId));
-      b.append(doc.createTextNode("Mon brouillon "), el("small", "", `${mots_} mot${mots_ > 1 ? "s" : ""}`));
+      b.append(
+        doc.createTextNode("Mon brouillon "),
+        el("small", "", `${mots_} mot${mots_ > 1 ? "s" : ""}`),
+      );
       b.addEventListener("click", () => {
         doc.querySelector<HTMLElement>('[data-wm-carnet-onglet="ecrire"]')?.click();
       });
@@ -1267,8 +1278,15 @@ export function poserLesRp(r: ReglagesRp): boolean {
     const mots = el("div", "wm-rp__rang-mots");
     const titre = el("a", "wm-rp__rang-titre", titreDe(l));
     titre.href = adresseDuSujet(l.sujetId, l.dernierMessage);
-    mots.append(titre, el("span", "wm-rp__rang-sous", [lieu?.nom ?? l.forumNom, sous]
-      .filter((x) => x !== "").join(" · ")));
+    mots.append(
+      titre,
+      el(
+        "span",
+        "wm-rp__rang-sous",
+        [lieu?.nom ?? l.forumNom, sous]
+          .filter((x) => x !== "").join(" · "),
+      ),
+    );
     const tour = etiquetteDuTour(l);
     if (tour !== null) li.append(images, tour, mots, outils(l));
     else li.append(images, mots, outils(l));
@@ -1280,7 +1298,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
     const quand = quandEnMots(l.dernierLe, maintenant());
     switch (l.etat) {
       case "prevu":
-        return p === null ? "prévu, pas encore commencé" : `prévu avec ${avecQui(l.sujetId).join(", ")}`;
+        return p === null
+          ? "prévu, pas encore commencé"
+          : `prévu avec ${avecQui(l.sujetId).join(", ")}`;
       case "solo": {
         const nb = `${l.reponses} message${l.reponses > 1 ? "s" : ""}`;
         return quand === "" ? nb : `${nb} · dernier message ${quand}`;
@@ -1307,11 +1327,15 @@ export function poserLesRp(r: ReglagesRp): boolean {
     const mots = el("div", "wm-rp__rang-mots");
     mots.append(
       el("span", "wm-rp__rang-titre", pr.titre),
-      el("span", "wm-rp__rang-sous", [
-        lieu?.nom ?? "",
-        pr.avec.length > 0 ? `prévu avec ${pr.avec.join(", ")}` : "prévu",
-        "le sujet n'existe pas encore",
-      ].filter((x) => x !== "").join(" · ")),
+      el(
+        "span",
+        "wm-rp__rang-sous",
+        [
+          lieu?.nom ?? "",
+          pr.avec.length > 0 ? `prévu avec ${pr.avec.join(", ")}` : "prévu",
+          "le sujet n'existe pas encore",
+        ].filter((x) => x !== "").join(" · "),
+      ),
     );
     if (pr.note !== "") mots.append(el("span", "wm-rp__rang-note", pr.note));
     const o = el("div", "wm-rp__outils");
@@ -1354,7 +1378,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
     return t;
   };
 
-  const peindreLAttente = (lesRp: readonly LigneDeRp[], lesProjets: readonly Projet[]): void => {
+  const peindreLAttente = (
+    lesRp: readonly LigneDeRp[],
+    lesProjets: readonly Projet[],
+  ): void => {
     attente.textContent = "";
     const range = rangerParAttente(lesRp, r.pseudo);
     //  LE TRI CHOISI S'APPLIQUE DANS CHAQUE PARTIE ; « par défaut » garde
@@ -1374,7 +1401,13 @@ export function poserLesRp(r: ReglagesRp): boolean {
 
     const partieAMoi = el("section", "wm-rp__partie");
     partieAMoi.setAttribute("data-wm-rp-partie", "a-moi");
-    partieAMoi.append(tetePartie("À toi d'écrire", r_.aMoi.length, r_.aMoi.length > 1 && tri === "defaut" ? "le plus ancien d'abord" : ""));
+    partieAMoi.append(
+      tetePartie(
+        "À toi d'écrire",
+        r_.aMoi.length,
+        r_.aMoi.length > 1 && tri === "defaut" ? "le plus ancien d'abord" : "",
+      ),
+    );
     if (r_.aMoi.length === 0) {
       partieAMoi.append(el("p", "wm-rp__calme", "Personne ne t'attend."));
     } else {
@@ -1387,7 +1420,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
     if (r_.chezLesAutres.length > 0) {
       const partie = el("section", "wm-rp__partie");
       partie.setAttribute("data-wm-rp-partie", "chez-les-autres");
-      partie.append(tetePartie("Chez les autres", null, `${r_.chezLesAutres.length} · à eux d'écrire`));
+      partie.append(
+        tetePartie("Chez les autres", null, `${r_.chezLesAutres.length} · à eux d'écrire`),
+      );
       const ul = el("ul", "wm-rp__rangs");
       for (const l of r_.chezLesAutres) ul.append(ligneDeRp(l, sousTitre(l)));
       partie.append(ul);
@@ -1423,7 +1458,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
       pli.setAttribute("data-wm-rp-pli", clef);
       pli.setAttribute("aria-expanded", ouvert ? "true" : "false");
       const mot = noms.get(clef) ?? ETATS.find((e) => e.clef === clef)?.mot ?? clef;
-      pli.append(doc.createTextNode(mot.charAt(0).toUpperCase() + mot.slice(1) + " "), el("em", "", String(n)));
+      pli.append(
+        doc.createTextNode(mot.charAt(0).toUpperCase() + mot.slice(1) + " "),
+        el("em", "", String(n)),
+      );
       pli.addEventListener("click", () => {
         if (ouvertes.has(clef)) ouvertes.delete(clef);
         else ouvertes.add(clef);
@@ -1436,7 +1474,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
         for (const l of dedans) ul.append(ligneDeRp(l, sousTitre(l)));
         if (clef === "prevu") {
           const lesP = tri === "alpha"
-            ? [...lesProjets].sort((a, b) => a.titre.localeCompare(b.titre, "fr", { sensitivity: "base" }))
+            ? [...lesProjets].sort((a, b) =>
+              a.titre.localeCompare(b.titre, "fr", { sensitivity: "base" })
+            )
             : lesProjets;
           for (const pr of lesP) ul.append(ligneDeProjet(pr));
         }
@@ -1465,9 +1505,17 @@ export function poserLesRp(r: ReglagesRp): boolean {
       t.append(el("b", "", chiffre), el("span", "", mot));
       return t;
     };
-    jeu.append(tuile(String(j.clotures), j.clotures > 1 ? "RP clôturés" : "RP clôturé", "clotures"));
+    jeu.append(
+      tuile(String(j.clotures), j.clotures > 1 ? "RP clôturés" : "RP clôturé", "clotures"),
+    );
     jeu.append(tuile(String(j.enCours), "RP en cours", "en-cours"));
-    jeu.append(tuile(String(j.partenaires), j.partenaires > 1 ? "partenaires différents" : "partenaire", "partenaires"));
+    jeu.append(
+      tuile(
+        String(j.partenaires),
+        j.partenaires > 1 ? "partenaires différents" : "partenaire",
+        "partenaires",
+      ),
+    );
     //  « LE PLUS FRÉQUENT » A BESOIN DE DEUX RP : avec un seul chacun, il
     //  n'y a pas de plus fréquent, juste un premier dans l'alphabet.
     if (j.partenaireFrequent !== null && j.partenaireFrequent.rp > 1) {
@@ -1484,14 +1532,25 @@ export function poserLesRp(r: ReglagesRp): boolean {
     if (j.lieuFrequent !== null && j.lieuFrequent.rp > 1) {
       const t = photo(j.lieuFrequent.lieu, "wm-rp__tuile wm-rp__tuile--lieu", false);
       t.setAttribute("data-wm-rp-tuile", "lieu");
-      t.append(el("b", "", j.lieuFrequent.lieu.nom), el("span", "", `ton lieu le plus joué · ${j.lieuFrequent.rp} RP`));
+      t.append(
+        el("b", "", j.lieuFrequent.lieu.nom),
+        el("span", "", `ton lieu le plus joué · ${j.lieuFrequent.rp} RP`),
+      );
       jeu.append(t);
     }
     if (j.lieuxEnTout > 0) {
-      jeu.append(tuile(String(j.lieuxVisites), `lieux de Rhode visités, sur ${j.lieuxEnTout}`, "lieux"));
+      jeu.append(
+        tuile(String(j.lieuxVisites), `lieux de Rhode visités, sur ${j.lieuxEnTout}`, "lieux"),
+      );
     }
     if (j.plusLong !== null) {
-      jeu.append(tuile(String(j.plusLong.reponses), `réponses dans ton plus long RP · « ${j.plusLong.titre} »`, "plus-long"));
+      jeu.append(
+        tuile(
+          String(j.plusLong.reponses),
+          `réponses dans ton plus long RP · « ${j.plusLong.titre} »`,
+          "plus-long",
+        ),
+      );
     }
     jeu.append(tuile(String(j.reponses), "réponses au total dans tes RP", "reponses"));
   };
@@ -1503,7 +1562,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
     const partage = sms === null
       ? { rp: lignes, sms: [] as readonly LigneDeRp[] }
       : partagerLesRp(lignes, forums);
-    const trouves = partage.rp.filter((l) => trouveDansLeRp(l, cherche, avecQui(l.sujetId), lieux));
+    const trouves = partage.rp.filter((l) =>
+      trouveDansLeRp(l, cherche, avecQui(l.sujetId), lieux)
+    );
     const projetsTrouves = projets.filter((p) => trouveDansLeProjet(p, cherche, lieux));
     //  LA VUE CACHÉE SE VIDE : deux copies du même RP dans la page,
     //  dont une invisible, c'est deux boutons pour un geste.
@@ -1553,7 +1614,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
     if (retenue === "tableau" || retenue === "attente") {
       vue = retenue;
       for (const b of doc.querySelectorAll("[data-wm-rp-vue]")) {
-        b.setAttribute("aria-pressed", b.getAttribute("data-wm-rp-vue") === vue ? "true" : "false");
+        b.setAttribute(
+          "aria-pressed",
+          b.getAttribute("data-wm-rp-vue") === vue ? "true" : "false",
+        );
       }
     }
   } catch { /* idem */ }
@@ -1562,7 +1626,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
   const choixDuTri = doc.querySelector<HTMLSelectElement>("[data-wm-rp-tri]");
   try {
     const retenu = globalThis.localStorage?.getItem("wm.rp.tri");
-    if (retenu !== null && retenu !== undefined && (TRIS as readonly string[]).includes(retenu)) {
+    if (
+      retenu !== null && retenu !== undefined && (TRIS as readonly string[]).includes(retenu)
+    ) {
       tri = retenu as Tri;
     }
   } catch { /* un tri retenu est un confort */ }
@@ -1577,15 +1643,17 @@ export function poserLesRp(r: ReglagesRp): boolean {
   });
 
   let attenteRecherche: ReturnType<typeof setTimeout> | undefined;
-  doc.querySelector<HTMLInputElement>("[data-wm-rp-cherche]")?.addEventListener("input", (e) => {
-    const champ = e.target as HTMLInputElement;
-    clearTimeout(attenteRecherche);
-    attenteRecherche = setTimeout(() => {
-      cherche = champ.value;
-      peindre();
-    }, 150);
-  });
-
+  doc.querySelector<HTMLInputElement>("[data-wm-rp-cherche]")?.addEventListener(
+    "input",
+    (e) => {
+      const champ = e.target as HTMLInputElement;
+      clearTimeout(attenteRecherche);
+      attenteRecherche = setTimeout(() => {
+        cherche = champ.value;
+        peindre();
+      }, 150);
+    },
+  );
 
   //  ── UN AJOUT À LA FOIS, ET IL LE DIT ──────────────────────────────
   //
@@ -1611,7 +1679,8 @@ export function poserLesRp(r: ReglagesRp): boolean {
   // ════════════════════════════════════════════════════════════════
   const tiroir = doc.querySelector<HTMLElement>("[data-wm-rp-ajout]");
   const ouvrirAjout = doc.querySelector<HTMLButtonElement>("[data-wm-rp-ajout-ouvrir]");
-  const q = <T extends Element>(cle: string): T | null => doc.querySelector<T>(`[data-wm-rp-${cle}]`);
+  const q = <T extends Element>(cle: string): T | null =>
+    doc.querySelector<T>(`[data-wm-rp-${cle}]`);
   const champAdresse = q<HTMLInputElement>("neuf-adresse");
   const champTitre = q<HTMLInputElement>("neuf-titre");
   const champAvec = q<HTMLInputElement>("neuf-avec");
@@ -1634,7 +1703,10 @@ export function poserLesRp(r: ReglagesRp): boolean {
       champAdresse?.focus();
     }
   };
-  ouvrirAjout?.addEventListener("click", () => montrerLeTiroir(tiroir === null || tiroir.hidden !== false));
+  ouvrirAjout?.addEventListener(
+    "click",
+    () => montrerLeTiroir(tiroir === null || tiroir.hidden !== false),
+  );
   q("ajout-fermer")?.addEventListener("click", () => montrerLeTiroir(false));
   q("ajout-annuler")?.addEventListener("click", () => {
     viderLeTiroir();
@@ -1668,7 +1740,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
 
   /** Combien de RP on a déjà faits avec quelqu'un. */
   const rpAvec = (pseudo: string): number =>
-    lignes.filter((l) => avecQui(l.sujetId).some((x) => x.toLowerCase() === pseudo.toLowerCase()))
+    lignes.filter((l) =>
+      avecQui(l.sujetId).some((x) => x.toLowerCase() === pseudo.toLowerCase())
+    )
       .length;
 
   let attenteMembres: ReturnType<typeof setTimeout> | undefined;
@@ -1703,8 +1777,11 @@ export function poserLesRp(r: ReglagesRp): boolean {
           b.type = "button";
           b.setAttribute("data-wm-rp-neuf-membre", pseudo);
           const n = rpAvec(pseudo);
-          b.append(visage(pseudo), el("span", "", pseudo),
-            el("small", "", n === 0 ? "pas encore de RP" : `${n} RP ensemble`));
+          b.append(
+            visage(pseudo),
+            el("span", "", pseudo),
+            el("small", "", n === 0 ? "pas encore de RP" : `${n} RP ensemble`),
+          );
           b.addEventListener("click", () => ajouterQuelquun(pseudo));
           trouves.append(b);
         }
@@ -1730,7 +1807,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
       b.setAttribute("role", "radio");
       b.setAttribute("aria-checked", lieu.forumId === lieuNeuf ? "true" : "false");
       b.setAttribute("data-wm-rp-neuf-lieu", String(lieu.forumId));
-      if (lieu.image !== "") b.style.backgroundImage = `url("${lieu.image.replace(/"/g, "%22")}")`;
+      if (lieu.image !== "") {
+        b.style.backgroundImage = `url("${lieu.image.replace(/"/g, "%22")}")`;
+      }
       b.append(el("span", "", lieu.nom));
       b.addEventListener("click", () => {
         lieuNeuf = lieuNeuf === lieu.forumId ? null : lieu.forumId;
@@ -1743,7 +1822,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
 
   /** Le titre et le lieu d'un sujet, lus sur sa page. Un confort : tout
    *  refus rend `null`, et la relève écrira le vrai titre plus tard. */
-  async function lireLeSujet(sujetId: number): Promise<{ titre: string | null; lieu: number | null }> {
+  async function lireLeSujet(
+    sujetId: number,
+  ): Promise<{ titre: string | null; lieu: number | null }> {
     try {
       const reponse = await fetch(`/t${sujetId}-`, { credentials: "same-origin" });
       if (!reponse.ok) return { titre: null, lieu: null };
@@ -1807,7 +1888,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
     const fait = await rest(r, "rp_invite", {
       method: "POST",
       headers: { Prefer: "return=minimal,resolution=ignore-duplicates" },
-      body: JSON.stringify(qui.map((pseudo) => ({ joueur_id: r.joueurId, sujet_id: sujetId, pseudo }))),
+      body: JSON.stringify(
+        qui.map((pseudo) => ({ joueur_id: r.joueurId, sujet_id: sujetId, pseudo })),
+      ),
     });
     if (fait.ok) invites.set(sujetId, [...new Set([...(invites.get(sujetId) ?? []), ...qui])]);
   };
@@ -1879,7 +1962,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
       let ok: boolean;
       let titre = tape;
       if (sujetId !== null) {
-        if (titre === "" && sujetLu?.id !== sujetId) dit.textContent = "Je cherche le titre du sujet…";
+        if (titre === "" && sujetLu?.id !== sujetId) {
+          dit.textContent = "Je cherche le titre du sujet…";
+        }
         if (titre === "") {
           titre = sujetLu?.id === sujetId && sujetLu.titre !== null
             ? sujetLu.titre
@@ -2057,7 +2142,9 @@ export function poserLesRp(r: ReglagesRp): boolean {
       if (Array.isArray(lesBrouillons.corps)) {
         for (const b of lesBrouillons.corps as Record<string, unknown>[]) {
           const sujetId = Number(b.sujet_id);
-          if (Number.isInteger(sujetId) && sujetId > 0) brouillons.set(sujetId, Number(b.mots ?? 0));
+          if (Number.isInteger(sujetId) && sujetId > 0) {
+            brouillons.set(sujetId, Number(b.mots ?? 0));
+          }
         }
       }
       if (Array.isArray(titres.corps)) {
