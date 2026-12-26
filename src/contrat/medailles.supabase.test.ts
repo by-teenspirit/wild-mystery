@@ -426,6 +426,34 @@ essaiStaff("la session d'une administratrice la reconnaît", async (url) => {
   );
 });
 
+essaiStaff("« À répondre » compte les comptes de service du groupe comme staff (0170)", async (url) => {
+  //  « je dois répondre alors que Arceus est un membre du staff » —
+  //  26 décembre. Arceus est dans la table sans être un joueur.
+  const ARCEUS = 97701;
+  await psql(
+    url,
+    `delete from joueur where forum_user_id = ${ARCEUS};
+     insert into staff (forum_user_id, pseudo) values (${ARCEUS}, 'Arceus du contrat')
+       on conflict (forum_user_id) do update set pseudo = excluded.pseudo;`,
+  );
+  try {
+    const rendu = JSON.parse(
+      await psql(url, `${commeSession(AUTH_ADMIN)} select membres_pour_le_staff('{}'::jsonb)`),
+    );
+    assertEquals(rendu.staff.includes(ARCEUS), true);
+    assertEquals(rendu.staff.includes(COMPTE_ADMIN), true);
+    assertEquals(rendu.staff.includes(COMPTE_SIMPLE), false);
+    //  La liste des membres, elle, ne change pas : un compte de service
+    //  n'est pas quelqu'un à qui offrir.
+    assertEquals(
+      rendu.membres.some((m: { forumUserId: number }) => m.forumUserId === ARCEUS),
+      false,
+    );
+  } finally {
+    await psql(url, `delete from staff where forum_user_id = ${ARCEUS};`);
+  }
+});
+
 essaiStaff("la signature vient de la session, pas de la page", async (url) => {
   //  Laisser `par` passer par l'appel permettrait de signer au nom
   //  d'une autre, et l'historique ne servirait plus à rien.
