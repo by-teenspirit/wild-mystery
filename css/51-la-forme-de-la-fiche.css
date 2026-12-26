@@ -1118,8 +1118,47 @@
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
 }
+/*  « JE NE LA TROUVE PAS » SE VOIT CLIQUABLE (0175) : « on voit pas du
+    tout que c'est un truc où il faut cliquer pour faire apparaître
+    quelque chose » — 26 décembre. Un bouton, une flèche qui tourne à
+    l'ouverture. */
 #modernbb .wm-liens__a-la-main summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  min-height: 36px;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-primaire, #275e7a);
   cursor: pointer;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  list-style: none;
+}
+#modernbb .wm-liens__a-la-main summary::-webkit-details-marker {
+  display: none;
+}
+#modernbb .wm-liens__a-la-main summary::before {
+  display: inline-block;
+  content: "›";
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.15s ease;
+}
+#modernbb .wm-liens__a-la-main[open] summary::before {
+  transform: rotate(90deg);
+}
+#modernbb .wm-liens__a-la-main summary:hover {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+#modernbb .wm-liens__a-la-main summary:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+#modernbb .wm-liens__a-la-main[open] summary {
+  margin-bottom: var(--wm-espace-8, 8px);
 }
 #modernbb .wm-liens__image {
   display: flex;
@@ -1290,4 +1329,8 @@
 #modernbb .wm-liens__champ .wm-forme__dit {
   letter-spacing: normal;
   text-transform: none;
+}
+#modernbb .wm-histoire__moment-ligne-image > input {
+  flex: 1 1 220px;
+  min-width: 0;
 }

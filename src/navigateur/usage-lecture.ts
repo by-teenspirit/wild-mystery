@@ -154,6 +154,7 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-liens-neuf-source": "« Son avatar » ou « Une autre image » (lien neuf)",
   "wm-liens-categorie-ajouter": "« Ajouter » (une catégorie)",
   "wm-liens-neuf-categorie": "la catégorie d'un lien neuf",
+  "wm-page-cote": "la place de l'image d'une page du journal",
   "wm-liens-categorie-retirer": "« Retirer » (une catégorie)",
   "wm-rp-etat": "un état de RP à montrer",
   "wm-forme-bascule": "une option de la fiche",

@@ -1183,10 +1183,19 @@
         <textarea class="wm-histoire__texte" id="wm-histoire-texte"
          data-wm-histoire-texte rows="8" maxlength="6000"
          placeholder="Qui est-il, en quelques lignes. Personne ne le lira en entier : commence par le meilleur."></textarea>
-        <label class="wm-forme__champ">
-         <span class="wm-forme__mot">Une image <span class="wm-forme__dit">facultative, au-dessus du texte</span></span>
-         <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="histoire_image">
-        </label>
+        <div class="wm-forme__rangee">
+         <span class="wm-forme__mot">Des images</span>
+         <span class="wm-forme__segs" role="group">
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="histoire_disposition" data-wm-forme-valeur="bandeau">Un bandeau</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="histoire_disposition" data-wm-forme-valeur="gifs">Un ou deux gifs</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="histoire_disposition" data-wm-forme-valeur="rond">Rondes</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="histoire_disposition" data-wm-forme-valeur="carre">Carrées</button>
+         </span>
+         <span class="wm-forme__dit" data-wm-forme-dit-images="histoire"></span>
+        </div>
+        <input type="url" class="wm-forme__url" aria-label="Première image" data-wm-forme-champ="histoire_image">
+        <input type="url" class="wm-forme__url" aria-label="Deuxième image" data-wm-forme-champ="histoire_image_deux" hidden>
+        <input type="url" class="wm-forme__url" aria-label="Troisième image" data-wm-forme-champ="histoire_image_trois" hidden>
        </div>
        <div class="wm-partie__morceau" data-wm-histoire-morceau="chronologie">
         <span class="wm-partie__etiquette" data-wm-histoire-depuis>La chronologie</span>
@@ -1199,7 +1208,7 @@
           <button type="button" class="wm-forme__seg" data-wm-forme-choix="chronologie_disposition" data-wm-forme-valeur="rond">Rondes</button>
           <button type="button" class="wm-forme__seg" data-wm-forme-choix="chronologie_disposition" data-wm-forme-valeur="carre">Carrées</button>
          </span>
-         <span class="wm-forme__dit" data-wm-forme-dit-chrono></span>
+         <span class="wm-forme__dit" data-wm-forme-dit-images="chronologie"></span>
         </div>
         <input type="url" class="wm-forme__url" aria-label="Première image" data-wm-forme-champ="chronologie_image">
         <input type="url" class="wm-forme__url" aria-label="Deuxième image" data-wm-forme-champ="chronologie_image_deux" hidden>
@@ -1221,6 +1230,19 @@
          </span>
         </div>
         <p class="wm-histoire__aide">Des pages écrites par ton personnage, la plus récente en haut. Un jour en mots si tu veux ; sinon, c'est la date où tu l'écris.</p>
+        <div class="wm-forme__rangee">
+         <span class="wm-forme__mot">Des images</span>
+         <span class="wm-forme__segs" role="group">
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="journal_disposition" data-wm-forme-valeur="bandeau">Un bandeau</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="journal_disposition" data-wm-forme-valeur="gifs">Un ou deux gifs</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="journal_disposition" data-wm-forme-valeur="rond">Rondes</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="journal_disposition" data-wm-forme-valeur="carre">Carrées</button>
+         </span>
+         <span class="wm-forme__dit" data-wm-forme-dit-images="journal"></span>
+        </div>
+        <input type="url" class="wm-forme__url" aria-label="Première image" data-wm-forme-champ="journal_image">
+        <input type="url" class="wm-forme__url" aria-label="Deuxième image" data-wm-forme-champ="journal_image_deux" hidden>
+        <input type="url" class="wm-forme__url" aria-label="Troisième image" data-wm-forme-champ="journal_image_trois" hidden>
         <button type="button" class="wm-carnet__bouton" data-wm-journal-ajouter>+ une page</button>
         <ol class="wm-partie__pages" data-wm-journal-pages></ol>
        </div>

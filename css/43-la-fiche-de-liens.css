@@ -370,10 +370,17 @@
   gap: var(--wm-espace-12, 12px);
   grid-template-columns: minmax(0, 1fr);
 }
+/*  LES CHAMPS SUR DEUX COLONNES (0175) : « y'a des trucs qui passent sur
+    2 lignes "Ville et région d'origine" […] je verrais bien les infos
+    sur 2 colonnes et les infos de la prez, une hauteur max avec un
+    overflow auto » — 26 décembre. Le nom passe AU-DESSUS de sa valeur :
+    il a toute la largeur, et une valeur longue venue de la présentation
+    défile dans sa case au lieu d'allonger la fiche. Sous 380 px de
+    large, une seule colonne ; jamais plus de deux. */
 #modernbb .wm-fdl__champs {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  gap: 0 var(--wm-espace-16, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(max(190px, calc(50% - 16px)), 1fr));
   padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
   border: 1.5px solid var(--wm-bord-net, #d9c3b1);
   border-radius: 14px;
@@ -381,16 +388,15 @@
 }
 #modernbb .wm-fdl__champ {
   display: grid;
-  align-items: center;
-  gap: var(--wm-espace-10, 10px);
-  grid-template-columns: 26px 96px minmax(0, 1fr);
-  padding: var(--wm-espace-6, 6px) 0;
+  align-content: start;
+  align-items: start;
+  gap: 2px var(--wm-espace-10, 10px);
+  grid-template-columns: 26px minmax(0, 1fr);
+  padding: var(--wm-espace-8, 8px) 0;
   border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
 }
-#modernbb .wm-fdl__champ:last-child {
-  border-bottom: 0;
-}
 #modernbb .wm-fdl__champ > .wm-fdl__ic {
+  grid-row: 1 / span 2;
   width: 26px;
   height: 26px;
   padding: 5px;
@@ -404,10 +410,18 @@
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: 800;
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1.3;
   text-transform: uppercase;
 }
 #modernbb .wm-fdl__champ-val {
+  max-height: 7.5em;
+  padding-right: var(--wm-espace-4, 4px);
+  overflow-y: auto;
   font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
+  scrollbar-width: thin;
 }
 #modernbb .wm-fdl__colonne {
   display: flex;
@@ -1187,7 +1201,12 @@
 #modernbb .wm-fdl__journal--relie .wm-fdl__date-dit {
   text-align: left;
 }
-#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__moment-image {
+/*  UNE IMAGE QUI FLOTTE (0175) garde ses marges : le texte ne la colle
+    pas. */
+#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__moment-image:not(
+  .wm-fdl__moment-image--gauche,
+  .wm-fdl__moment-image--droite
+) {
   margin: var(--wm-espace-8, 8px) auto;
 }
 
@@ -1222,7 +1241,10 @@
   margin-top: 0;
   line-height: 22px;
 }
-#modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__moment-image {
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__moment-image:not(
+  .wm-fdl__moment-image--gauche,
+  .wm-fdl__moment-image--droite
+) {
   margin: var(--wm-espace-4, 4px) 0 var(--wm-espace-8, 8px);
   border-radius: 2px;
 }

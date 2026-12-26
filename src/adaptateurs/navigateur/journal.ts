@@ -36,6 +36,9 @@ type Page = {
   titre: string;
   texte: string;
   image: string;
+  /** « soit des images au dessus, soit une image à droite ou à gauche
+   *  du texte » (0175). */
+  image_cote?: "dessus" | "gauche" | "droite";
   affiche: boolean;
 };
 
@@ -171,8 +174,53 @@ export function poserLeJournal(r: ReglagesDuJournal): boolean {
         }
         image.setCustomValidity("");
         p.image = v;
+        peindreLeCote();
         void ecrire(p, { image: v });
       });
+
+      //  LA PLACE DE L'IMAGE (0175) : au-dessus du texte, ou à gauche, ou
+      //  à droite — le texte l'entoure. Le choix n'apparaît qu'avec une
+      //  image.
+      const cote = doc.createElement("span");
+      cote.className = "wm-forme__segs wm-histoire__moment-cote";
+      cote.setAttribute("role", "group");
+      cote.setAttribute(
+        "aria-label",
+        `La place de l'image de la page « ${p.titre || p.jour || "sans titre"} »`,
+      );
+      const peindreLeCote = () => {
+        cote.hidden = p.image === "";
+        for (const b of cote.querySelectorAll<HTMLElement>("[data-wm-page-cote]")) {
+          b.setAttribute(
+            "aria-pressed",
+            String(b.dataset.wmPageCote === (p.image_cote ?? "dessus")),
+          );
+        }
+      };
+      for (
+        const [valeur, motCote] of [
+          ["dessus", "Au-dessus"],
+          ["gauche", "À gauche"],
+          ["droite", "À droite"],
+        ] as const
+      ) {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.className = "wm-forme__seg";
+        b.dataset.wmPageCote = valeur;
+        b.textContent = motCote;
+        b.addEventListener("click", () => {
+          if ((p.image_cote ?? "dessus") === valeur) return;
+          p.image_cote = valeur;
+          peindreLeCote();
+          void ecrire(p, { image_cote: valeur });
+        });
+        cote.append(b);
+      }
+      peindreLeCote();
+      const ligneImage = doc.createElement("div");
+      ligneImage.className = "wm-histoire__moment-ligne-image";
+      ligneImage.append(image, cote);
 
       const pied = doc.createElement("div");
       pied.className = "wm-histoire__moment-pied";
@@ -219,7 +267,7 @@ export function poserLeJournal(r: ReglagesDuJournal): boolean {
         }),
       );
       pied.append(montrerBoite, oter);
-      li.append(tete, zone, image, pied);
+      li.append(tete, zone, ligneImage, pied);
       return li;
     }));
   };

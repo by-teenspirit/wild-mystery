@@ -976,6 +976,7 @@ supabase/migrations/0171_les_presentations_validees_ont_leur_auteur.sql
 supabase/migrations/0172_les_images_de_la_chronologie.sql
 supabase/migrations/0173_mes_rp_par_ce_qui_m_attend.sql
 supabase/migrations/0174_mes_onglets_et_la_gestion_des_liens.sql
+supabase/migrations/0175_les_images_de_l_histoire_et_du_journal.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

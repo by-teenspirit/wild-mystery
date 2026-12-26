@@ -685,7 +685,12 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
          values ('${MOI}', '2024-01-01', 'Avant tout', 'Enfance', 'https://img.test/m.png', 1, true);`,
     );
     const html = await fiche(PGURL);
-    assertStringIncludes(html, 'class="wm-fdl__histoire-image" src="https://img.test/h.png"');
+    //  L'IMAGE DE L'HISTOIRE D'AVANT (0168) devient la première, en
+    //  bandeau (0175).
+    assertStringIncludes(
+      html,
+      'wm-fdl__chrono-images--bandeau"><img class="wm-fdl__chrono-image" src="https://img.test/h.png"',
+    );
     //  L'IMAGE DE LA CHRONOLOGIE D'AVANT LA 0172 reste, en bandeau.
     assertStringIncludes(
       html,
@@ -924,6 +929,52 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     );
     assertStringIncludes(essai, 'data-wm-vers="identite"');
     assertStringIncludes(essai, "wm-fdl--onglets");
+  });
+
+  Deno.test("L'HISTOIRE ET LE JOURNAL ONT LEURS IMAGES, ET UNE PAGE SON CÔTÉ (0175)", async () => {
+    //  « mon histoire : pareil, un bandeau, 1 ou 2 gifs, rondes ou
+    //  carrées. pareil pour le journal, soit des images au dessus, soit
+    //  une image à droite ou à gauche du texte. » — 26 décembre.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche, texte) values
+         ('${MOI}', 'histoire', 0, true, 'Il était une fois.'),
+         ('${MOI}', 'journal', 1, true, '');
+       insert into fiche_forme (joueur_id, histoire_disposition, histoire_image,
+                                histoire_image_deux, journal_disposition, journal_image,
+                                journal_image_deux, journal_image_trois)
+         values ('${MOI}', 'gifs', 'https://img.test/h1.gif', 'https://img.test/h2.gif',
+                 'rond', 'https://img.test/j1.png', 'https://img.test/j2.png',
+                 'https://img.test/j3.png');
+       insert into fiche_journal (joueur_id, jour, titre, texte, image, image_cote, affiche, ecrit_le)
+         values ('${MOI}', 'Jour 1', 'Une', 'a', 'https://img.test/p1.png', 'gauche', true,
+                 now() - interval '1 day'),
+                ('${MOI}', 'Jour 2', 'Deux', 'b', 'https://img.test/p2.png', 'dessus', true, now());`,
+    );
+    const html = await fiche(PGURL);
+    assertStringIncludes(
+      html,
+      'wm-fdl__chrono-images--gifs"><img class="wm-fdl__chrono-image" src="https://img.test/h1.gif"',
+    );
+    assertStringIncludes(html, 'src="https://img.test/h2.gif"');
+    assert(
+      html.indexOf("h1.gif") < html.indexOf("Il était une fois."),
+      "les images de l'histoire au-dessus de son texte",
+    );
+    assertStringIncludes(
+      html,
+      'wm-fdl__chrono-images--rond"><img class="wm-fdl__chrono-image" src="https://img.test/j1.png"',
+    );
+    assert(html.indexOf("j3.png") < html.indexOf("wm-fdl__journal--"), "au-dessus du journal");
+    assertStringIncludes(
+      html,
+      'class="wm-fdl__moment-image wm-fdl__moment-image--gauche" src="https://img.test/p1.png"',
+    );
+    assertStringIncludes(html, 'class="wm-fdl__moment-image" src="https://img.test/p2.png"');
+    await assertRejects(() =>
+      psql(PGURL, `update fiche_journal set image_cote = 'haut' where joueur_id = '${MOI}';`)
+    );
   });
 
   Deno.test("LES CATÉGORIES SE RANGENT DANS L'ORDRE DU JOUEUR (0174)", async () => {

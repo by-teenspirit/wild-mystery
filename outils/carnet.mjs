@@ -3178,6 +3178,50 @@ const FICHE = {
       ),
     JSON.stringify(appels.filter((a) => a.ou.includes("fiche_journal"))),
   );
+
+  //  L'IMAGE D'UNE PAGE, AU-DESSUS, À GAUCHE OU À DROITE (0175) : le
+  //  choix n'apparaît qu'avec une image.
+  const page = "[data-wm-journal-pages] > li:first-child";
+  const sans = await q.evaluate(
+    (s) => document.querySelector(`${s} .wm-histoire__moment-cote`)?.hidden,
+    page,
+  );
+  await q.fill(`${page} .wm-histoire__moment-ligne-image input`, "https://img.test/pluie.png");
+  await q.dispatchEvent(`${page} .wm-histoire__moment-ligne-image input`, "change");
+  await q.waitForTimeout(150);
+  await q.click(`${page} [data-wm-page-cote="gauche"]`);
+  await q.waitForTimeout(300);
+  const cote = appels.findLast((a) => a.ou === "PATCH-fiche_journal" && a.corps?.image_cote);
+  dire(
+    "L'IMAGE D'UNE PAGE DU JOURNAL SE MET AU-DESSUS, À GAUCHE OU À DROITE",
+    sans === true && cote?.corps?.image_cote === "gauche",
+    JSON.stringify({ sans, cote: cote?.corps }),
+  );
+
+  //  DES IMAGES AU-DESSUS DE L'HISTOIRE ET DU JOURNAL (0175), comme la
+  //  chronologie : autant de cases que la disposition en prend.
+  const cases = (partie) =>
+    q.evaluate(
+      (p) =>
+        [...document.querySelectorAll(`[data-wm-forme-champ^="${p}_image"]`)].filter((e) =>
+          !e.hidden
+        ).length,
+      partie,
+    );
+  const avantH = await cases("histoire");
+  await q.click('[data-wm-forme-choix="histoire_disposition"][data-wm-forme-valeur="carre"]');
+  await q.click('[data-wm-forme-choix="journal_disposition"][data-wm-forme-valeur="gifs"]');
+  await q.waitForTimeout(300);
+  const apresH = await cases("histoire");
+  const apresJ = await cases("journal");
+  const ecrits = appels.filter((a) => a.ou === "POST-fiche_forme").map((a) => a.corps);
+  dire(
+    "L'HISTOIRE ET LE JOURNAL ONT LEURS IMAGES : UN BANDEAU, DEUX GIFS, TROIS VIGNETTES",
+    avantH === 1 && apresH === 3 && apresJ === 2 &&
+      ecrits.some((c) => c.histoire_disposition === "carre") &&
+      ecrits.some((c) => c.journal_disposition === "gifs"),
+    JSON.stringify({ avantH, apresH, apresJ }),
+  );
   await q.close();
 }
 

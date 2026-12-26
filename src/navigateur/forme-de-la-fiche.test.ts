@@ -3,6 +3,7 @@ import {
   adresseDImage,
   BASCULES,
   champsDeLaChronologie,
+  champsDesImages,
   champsDuBandeau,
   CHOIX,
   colonnesDuFond3,
@@ -29,6 +30,7 @@ Deno.test("les listes sont celles de la base", async () => {
       "0168_la_fiche_se_remplit_comme_la_presentation.sql",
       "0172_les_images_de_la_chronologie.sql",
       "0174_mes_onglets_et_la_gestion_des_liens.sql",
+      "0175_les_images_de_l_histoire_et_du_journal.sql",
     ]
   ) {
     sql += await Deno.readTextFile(
@@ -112,4 +114,12 @@ Deno.test("UN BANDEAU, DEUX GIFS, TROIS VIGNETTES au-dessus de la chronologie", 
   assertEquals(champsDeLaChronologie("carre").length, 3);
   assertEquals(FORME_PAR_DEFAUT.chronologie_disposition, "bandeau");
   assertEquals(FORME_PAR_DEFAUT.journal_style, "relie");
+});
+
+Deno.test("L'HISTOIRE ET LE JOURNAL ONT LEURS IMAGES, COMME LA CHRONOLOGIE (0175)", () => {
+  assertEquals(champsDesImages("histoire", "bandeau"), ["histoire_image"]);
+  assertEquals(champsDesImages("journal", "gifs"), ["journal_image", "journal_image_deux"]);
+  assertEquals(champsDesImages("journal", "carre").length, 3);
+  assertEquals(FORME_PAR_DEFAUT.histoire_disposition, "bandeau");
+  assertEquals(FORME_PAR_DEFAUT.journal_disposition, "bandeau");
 });
