@@ -166,6 +166,28 @@ Deno.test("l'expérience ne compte que les coups donnés", async () => {
   assert(e.gain > 0, "des dégâts donnent de l'expérience");
 });
 
+Deno.test("TOUTE L'ÉQUIPE GAGNE, et un sauvage battu paie", async () => {
+  //  « Toute l'équipe gagne de l'xp. Pas seulement celui qui combat. »
+  const base = etat();
+  const banc = { ...base.combattant!, pokemonId: "p-2", position: 2 };
+  const combats = faux(etat({
+    sauvage: { ...base.sauvage, pv: 1 },
+    equipe: [{ ...base.combattant!, position: 1 }, banc],
+  }));
+  const r = await new JouerUnTour(combats, TYPES, HEURES).executer(
+    lue(15601),
+    ATTAQUER,
+    JOUEUR,
+    [],
+  );
+  assertEquals(r.tour?.fin, "victoire");
+  const xp = r.evenements.filter((e) => e.type === "xp");
+  assertEquals(xp.map((e) => e.pokemonId), ["p-1", "p-2"]);
+  assert(xp[0].gain > 100 && Math.abs(xp[1].gain - xp[0].gain / 2) <= 1);
+  assertEquals(r.evenements.at(-1), { type: "pokedollars", montant: 40 });
+  assertEquals((combats.joues[0].recit as { prime: number }).prime, 40);
+});
+
 Deno.test("UNE CAPACITÉ QUI N'EST PAS DES QUATRE EST REFUSÉE, nommément", async () => {
   //  La promesse de `action.ts` : taper le bloc à la main ne donne
   //  aucun avantage. Sans ce refus, n'importe qui frapperait avec

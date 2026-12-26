@@ -611,6 +611,8 @@ src/domaine/fossile.test.ts
 src/domaine/fossile.ts
 src/domaine/fouille.test.ts
 src/domaine/fouille.ts
+src/domaine/gains.test.ts
+src/domaine/gains.ts
 src/domaine/horaire-de-releve.test.ts
 src/domaine/horaire-de-releve.ts
 src/domaine/lignes-commandees.test.ts
@@ -983,6 +985,7 @@ supabase/migrations/0172_les_images_de_la_chronologie.sql
 supabase/migrations/0173_mes_rp_par_ce_qui_m_attend.sql
 supabase/migrations/0174_mes_onglets_et_la_gestion_des_liens.sql
 supabase/migrations/0175_les_images_de_l_histoire_et_du_journal.sql
+supabase/migrations/0176_toute_l_equipe_gagne.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

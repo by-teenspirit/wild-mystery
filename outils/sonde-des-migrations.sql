@@ -9,7 +9,7 @@
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
 --  ligne, « la base porte les 0001 à 0174 ».
 --
---  438 repères, tirés de 174 migrations.
+--  438 repères, tirés de 175 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),

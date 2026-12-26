@@ -299,6 +299,21 @@ export function phraseDeLaChance(t: TourEnAttente): string | null {
     `(tirage ${Math.round(d.de * 100)} %).`;
 }
 
+/** Ce que rapporte le Pokémon battu ou capturé. LA SOMME SE DIT AU
+ *  FUTUR : comme tout le reste, elle se verse à la clôture. */
+export function phraseDesGains(t: TourEnAttente): string | null {
+  const prime = t.recit.prime;
+  if (prime === undefined || prime === null) return null;
+  if (!estUnDuel(t)) {
+    return `Toute ton équipe gagne de l'expérience, et toi ${prime} ₽ : ` +
+      "ce sera versé à la clôture du sujet.";
+  }
+  //  Dans un duel, celui qui gagne est celui qui a frappé.
+  const qui = (t.recit.frappes[0]?.qui === "joueur" ? t.defieur : t.adverse) ?? "Le vainqueur";
+  return `${qui} gagne ${prime} ₽ et toute son équipe de l'expérience, ` +
+    "à la clôture du sujet.";
+}
+
 /** Le récit du tour, en phrases.
  *
  *  SÉPARÉ DU MESSAGE depuis le 18 novembre, parce que la fiche
@@ -337,6 +352,9 @@ export function phrasesDuTour(t: TourEnAttente): readonly string[] {
 
   const fin = phraseDeLaFin(t);
   if (fin !== null) texte.push(fin);
+
+  const gains = phraseDesGains(t);
+  if (gains !== null) texte.push(gains);
 
   return texte;
 }

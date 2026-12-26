@@ -38,10 +38,13 @@ export class RegistreEnMemoire implements Registre {
     evenement: Evenement,
     code: string,
   ): Promise<void> {
-    // L'unicité est (messageId, type), comme en base : un même message
-    // ne produit jamais deux fois le même type d'événement.
+    // L'unicité est (messageId, type), et le Pokémon pour l'expérience
+    // (0176), comme en base.
+    const pour = (e: Evenement) => (e.type === "xp" ? e.pokemonId : "");
     const deja = this.#lignes.some(
-      (l) => l.messageId === messageId && l.evenement.type === evenement.type,
+      (l) =>
+        l.messageId === messageId && l.evenement.type === evenement.type &&
+        pour(l.evenement) === pour(evenement),
     );
     if (!deja) this.#lignes.push({ sujetId, joueurId, messageId, evenement, code });
     return Promise.resolve();

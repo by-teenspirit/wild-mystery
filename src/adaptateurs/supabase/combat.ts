@@ -440,9 +440,11 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
   }
   const frappes = (brut as Record<string, unknown>).frappes;
   const entree = lireLEntree((brut as Record<string, unknown>).entree);
+  const p = (brut as Record<string, unknown>).prime;
+  const prime = typeof p === "number" && p > 0 ? { prime: p } : {};
   //  UN RÉCIT SANS FRAPPE EST NORMAL : une fuite, une ball qui prend.
   //  C'est l'absence du TABLEAU qui serait une faute.
-  if (frappes === undefined || frappes === null) return { frappes: [], entree };
+  if (frappes === undefined || frappes === null) return { frappes: [], entree, ...prime };
   if (!Array.isArray(frappes)) {
     throw new AppelEchoue("tours_a_poster", "recit.frappes : tableau attendu");
   }
@@ -475,6 +477,7 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
       };
     }),
     entree,
+    ...prime,
   };
 }
 

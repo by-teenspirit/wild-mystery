@@ -657,13 +657,19 @@ export class LireLesNouveauxMessages {
     const resolution = await this.resoudre(zone, lue, joueurId, erreurs);
 
     const ecrites: LigneEcrite[] = [];
+    let experiences = 0;
     for (const evenement of resolution.evenements) {
+      //  TOUTE L'ÉQUIPE GAGNE (26 décembre) : le premier garde le code
+      //  d'avant, les suivants y ajoutent leur Pokémon.
+      const aQui = evenement.type === "xp" && experiences++ > 0
+        ? `|${evenement.pokemonId}`
+        : "";
       //  LE CODE EST PROPRE À L'ÉVÉNEMENT, pas au message : deux lignes
       //  d'une même fouille portent deux codes, sinon le code du fossile
       //  vérifierait les Pokédollars et réciproquement.
       const code = codeDepuisEmpreinte(
         await this.signataire.empreinte(
-          `${evenement.type}|${sujetId}|${lue.messageId}|${joueurId}`,
+          `${evenement.type}|${sujetId}|${lue.messageId}|${joueurId}${aQui}`,
         ),
       );
       await this.registre.inscrire(sujetId, joueurId, lue.messageId, evenement, code);

@@ -900,6 +900,9 @@ export type TourEnAttente = {
       readonly pv: number;
       readonly pvMax: number;
     } | null;
+    /** Les pokédollars d'un Pokémon battu ou capturé à ce tour. Absent
+     *  sinon, et absent des tours d'avant le 26 décembre 2026. */
+    readonly prime?: number | null;
   };
   readonly fin: string | null;
   readonly essais: number;

@@ -94,6 +94,19 @@ export function contratDuRegistre(
     assertEquals((await r.lignesDuSujet(7000, ANNA)).length, 1);
   });
 
+  essai("toute l'équipe gagne sur un même message, chacun une fois", async (r) => {
+    for (const pokemonId of ["galopa", "absol", "galopa"]) {
+      await r.inscrire(
+        7000,
+        ANNA,
+        8001,
+        trouve({ type: "xp", pokemonId, gain: 40 }),
+        "WM-ACDE-FGH",
+      );
+    }
+    assertEquals((await r.lignesDuSujet(7000, ANNA)).length, 2);
+  });
+
   essai("deux événements de types différents tiennent sur un seul message", async (r) => {
     await r.inscrire(7000, ANNA, 8001, trouve({ type: "croise", especeId: 37 }), "WM-ACDE-FGH");
     await r.inscrire(

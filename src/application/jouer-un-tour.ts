@@ -55,7 +55,7 @@ import { type Jet, lancerUneBall } from "../domaine/capture.ts";
 import { estLaNuit } from "../domaine/meteo.ts";
 import { estUnSoin, soigner } from "../domaine/soin.ts";
 import { graineDepuis, suiteAleatoire } from "../domaine/alea.ts";
-import { experienceGagnee } from "../domaine/experience.ts";
+import { experienceDeLEquipe, prime } from "../domaine/gains.ts";
 import type {
   ActionLue,
   CombatEnCours,
@@ -504,7 +504,7 @@ export class JouerUnTour {
         numero,
         demande: "ball",
         detail: { objetId, nom: objet.nom, chance: jet.chance, de: jet.de },
-        recit: { ...tour, jet },
+        recit: { ...tour, jet, prime: prime(etat.sauvage.niveau) },
         pvJoueur: tour.pvJoueur,
         pvSauvage: tour.pvSauvage,
         fin: "capture",
@@ -538,6 +538,11 @@ export class JouerUnTour {
           ? { talentId: etat.sauvage.talentId }
           : {}),
       });
+      //  « À chaque pokémon capturé, on gagne de l'xp et de l'argent. »
+      evenements.push(
+        ...experienceDeLEquipe(0, etat.combattant, etat.equipe, etat.sauvage.niveau),
+        { type: "pokedollars", montant: prime(etat.sauvage.niveau) },
+      );
       return { evenements, tour: { ...tour, fin: null } };
     }
 
@@ -1019,6 +1024,9 @@ export class JouerUnTour {
       String(lue.messageId),
       qui,
     );
+    //  UN K.O. N'EST PAS TOUJOURS LA FIN (0159) : dans un duel à
+    //  plusieurs, chaque Pokémon battu compte. On lit donc ses PV.
+    const battu = (monCote ? tour.pvSauvage : tour.pvJoueur) === 0;
 
     const joue = await this.combats.jouer({
       combatId: etat.combatId,
@@ -1026,7 +1034,7 @@ export class JouerUnTour {
       numero,
       demande: "attaquer",
       detail: { capacite: choisie.id, nom: choisie.nom },
-      recit: tour,
+      recit: battu ? { ...tour, prime: prime(defenseur.niveau) } : tour,
       pvJoueur: tour.pvJoueur,
       pvSauvage: tour.pvSauvage,
       fin: tour.fin,
@@ -1058,13 +1066,17 @@ export class JouerUnTour {
     const degats = degatsPortes(tour);
     const evenements: Evenement[] = [];
     const pokemonId = monCote ? etat.combattant.pokemonId : etat.adversePokemonId;
-    if (degats > 0 && pokemonId !== null && pokemonId !== undefined) {
-      evenements.push({
-        type: "xp",
-        pokemonId,
-        gain: experienceGagnee(degats, attaquant.niveau),
-      });
+    if (pokemonId !== null && pokemonId !== undefined) {
+      //  `etat.equipe` EST CELLE DE QUI A LA MAIN (0061), donc celle de
+      //  l'attaquant : l'équipe d'en face ne gagne rien à être frappée.
+      evenements.push(...experienceDeLEquipe(
+        degats,
+        { pokemonId, niveau: attaquant.niveau },
+        etat.equipe,
+        battu ? defenseur.niveau : null,
+      ));
     }
+    if (battu) evenements.push({ type: "pokedollars", montant: prime(defenseur.niveau) });
     return { evenements, tour };
   }
 
@@ -1159,6 +1171,7 @@ export class JouerUnTour {
       //  Le numéro du tour s'y ajoute dans le domaine.
       String(lue.messageId),
     );
+    const battu = tour.fin === "victoire";
 
     const joue = await this.combats.jouer({
       combatId: etat.combatId,
@@ -1166,7 +1179,7 @@ export class JouerUnTour {
       numero,
       demande: "attaquer",
       detail: { capacite: choisie.id, nom: choisie.nom },
-      recit: tour,
+      recit: battu ? { ...tour, prime: prime(etat.sauvage.niveau) } : tour,
       pvJoueur: tour.pvJoueur,
       pvSauvage: tour.pvSauvage,
       fin: tour.fin,
@@ -1190,14 +1203,15 @@ export class JouerUnTour {
     //  clôture, comme tout le reste — un combat gagné dans un sujet qui
     //  ne se clôt jamais ne fait pas monter un Pokémon en douce.
     const degats = degatsAuSauvage(tour);
-    const evenements: Evenement[] = [];
-    if (degats > 0) {
-      evenements.push({
-        type: "xp",
-        pokemonId: etat.combattant.pokemonId,
-        gain: experienceGagnee(degats, etat.combattant.niveau),
-      });
-    }
+    const evenements: Evenement[] = [
+      ...experienceDeLEquipe(
+        degats,
+        etat.combattant,
+        etat.equipe,
+        battu ? etat.sauvage.niveau : null,
+      ),
+    ];
+    if (battu) evenements.push({ type: "pokedollars", montant: prime(etat.sauvage.niveau) });
 
     //  LA CAPTURE N'EST PAS ICI. Un sauvage K.-O. n'est pas attrapé : il
     //  est vaincu. C'est la Poké Ball qui capture, et elle vient avec
