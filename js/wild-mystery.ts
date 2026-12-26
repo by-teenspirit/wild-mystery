@@ -266,6 +266,7 @@ import {
 } from "../src/adaptateurs/navigateur/module-repertoire-des-pre-liens.ts";
 import { ressembleAUnPreLien } from "../src/navigateur/pre-lien.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
+import { blocDesSprites } from "../src/adaptateurs/navigateur/choix-des-sprites.ts";
 
 const prefs = new Preferences(new StockageLocal());
 const coin = new CoinOutils(document, prefs);
@@ -802,12 +803,20 @@ async function poserLaVie(): Promise<void> {
 function poserMonCoin(): void {
   const compte = identifiantDuCompte();
   if (compte === null) return;
-  poserLeCoinQuiSuit(document, async () => {
-    const config = await configSupabase();
-    const mien = config === null ? null : await ouvrirLeCoin(config, compte).catch(() => null);
-    if (mien !== null) tenirLeCoinAJour(document, mien);
-    return mien;
-  });
+  poserLeCoinQuiSuit(
+    document,
+    async () => {
+      const config = await configSupabase();
+      const mien = config === null
+        ? null
+        : await ouvrirLeCoin(config, compte).catch(() => null);
+      if (mien !== null) tenirLeCoinAJour(document, mien);
+      return mien;
+    },
+    //  L'ONGLET « SPRITES » (26 décembre). Sans adresse de dépôt, pas
+    //  d'aperçu possible : pas d'onglet.
+    () => DEPOT === null ? null : blocDesSprites(document, prefs, DEPOT, { deplie: true }).bloc,
+  );
 }
 
 /** Le module de bilan, au-dessus du premier message d'un sujet de zone.

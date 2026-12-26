@@ -457,6 +457,9 @@ function marquePage(doc: Document): SVGSVGElement {
 export function poserLeCoinQuiSuit(
   doc: Document,
   demander: () => Promise<Coin | null>,
+  /** L'onglet « Sprites » (26 décembre). Absent : deux onglets, comme
+   *  avant. */
+  sprites: (() => HTMLElement | null) | null = null,
 ): boolean {
   const outils = doc.querySelector(".wm-coin");
   if (outils === null) return false;
@@ -465,7 +468,12 @@ export function poserLeCoinQuiSuit(
   const b = el(doc, "button", "wm-coin__bouton wm-suit__bouton");
   b.type = "button";
   b.append(marquePage(doc), el(doc, "span", "wm-coin__texte", "Mon coin"));
-  b.setAttribute("aria-label", "Mon coin : mes favoris et mes notes");
+  b.setAttribute(
+    "aria-label",
+    sprites === null
+      ? "Mon coin : mes favoris et mes notes"
+      : "Mon coin : mes favoris, mes notes et mes sprites",
+  );
   b.setAttribute("aria-expanded", "false");
   b.setAttribute("aria-controls", "wm-suit-panneau");
   const panneau = el(doc, "section", "wm-suit__panneau");
@@ -491,20 +499,7 @@ export function poserLeCoinQuiSuit(
     rempli = true;
     contenu.replaceChildren(el(doc, "p", "wm-moncoin__dit", "Un instant…"));
     const coin = await demander();
-    if (coin === null) {
-      const p = el(
-        doc,
-        "p",
-        "wm-moncoin__dit",
-        "Tes favoris et tes notes vivent dans ton carnet. ",
-      );
-      const a = el(doc, "a", "wm-moncoin__lien", "Ouvre-le une fois");
-      a.href = "/h17-mon-carnet";
-      p.append(a, " et ils te suivront ici.");
-      contenu.replaceChildren(p);
-      return;
-    }
-    remplirLePanneau(doc, contenu, coin, origine);
+    remplirLePanneau(doc, contenu, coin, origine, sprites?.() ?? null);
   };
   const ouvrir = (oui: boolean): void => {
     panneau.hidden = !oui;
@@ -529,26 +524,66 @@ export function poserLeCoinQuiSuit(
   return true;
 }
 
+/** Ce que montrent Favoris et Notes à qui n'a pas encore ouvert son
+ *  carnet ici : les deux vivent dans la base, pas dans le navigateur. */
+function invitationAuCarnet(doc: Document): HTMLElement {
+  const p = el(
+    doc,
+    "p",
+    "wm-moncoin__dit",
+    "Tes favoris et tes notes vivent dans ton carnet. ",
+  );
+  const a = el(doc, "a", "wm-moncoin__lien", "Ouvre-le une fois");
+  a.href = "/h17-mon-carnet";
+  p.append(a, " et ils te suivront ici.");
+  return p;
+}
+
 function remplirLePanneau(
   doc: Document,
   contenu: HTMLElement,
-  coin: Coin,
+  coin: Coin | null,
   origine: string,
+  choixDesSprites: HTMLElement | null,
 ): void {
   const favoris = el(doc, "div", "wm-suit__vue");
   const notes = el(doc, "div", "wm-suit__vue");
+  const sprites = el(doc, "div", "wm-suit__vue wm-suit__sprites");
   const onglets = el(doc, "div", "wm-suit__onglets");
   onglets.setAttribute("role", "group");
-  onglets.setAttribute("aria-label", "Mes favoris ou mes notes");
+  onglets.setAttribute(
+    "aria-label",
+    choixDesSprites === null
+      ? "Mes favoris ou mes notes"
+      : "Mes favoris, mes notes ou mes sprites",
+  );
+  const vues: [HTMLElement, HTMLButtonElement][] = [];
   const montrer = (choisie: HTMLElement): void => {
-    for (const [vue, b] of [[favoris, bFavoris], [notes, bNotes]] as const) {
+    for (const [vue, b] of vues) {
       vue.hidden = vue !== choisie;
       b.setAttribute("aria-pressed", String(vue === choisie));
     }
   };
-  const bFavoris = bouton(doc, "wm-suit__onglet", "", () => montrer(favoris));
+  const bFavoris = bouton(doc, "wm-suit__onglet", "Favoris", () => montrer(favoris));
   const bNotes = bouton(doc, "wm-suit__onglet", "Notes", () => montrer(notes));
+  vues.push([favoris, bFavoris], [notes, bNotes]);
   onglets.append(bFavoris, bNotes);
+  //  « LE CHOIX DES SPRITES DANS MON COIN » — 26 décembre : un choix
+  //  personnel, pas un réglage d'accessibilité. Il vit dans le
+  //  navigateur, pas dans la base : il marche même sans carnet ouvert.
+  if (choixDesSprites !== null) {
+    const bSprites = bouton(doc, "wm-suit__onglet", "Sprites", () => montrer(sprites));
+    vues.push([sprites, bSprites]);
+    onglets.append(bSprites);
+    sprites.append(choixDesSprites);
+  }
+  if (coin === null) {
+    favoris.append(invitationAuCarnet(doc));
+    notes.append(invitationAuCarnet(doc));
+    contenu.replaceChildren(onglets, ...vues.map(([v]) => v));
+    montrer(favoris);
+    return;
+  }
   const compter = (): void => {
     const n = coin.contenu.favoris.length;
     bFavoris.textContent = n === 0 ? "Favoris" : `Favoris · ${n}`;
@@ -585,7 +620,7 @@ function remplirLePanneau(
   peindreGarder();
   favoris.append(listeDeFavoris(doc, coin, origine, false), garder);
   notes.append(blocDeNote(doc, coin));
-  contenu.replaceChildren(onglets, favoris, notes);
+  contenu.replaceChildren(onglets, ...vues.map(([v]) => v));
   montrer(favoris);
 }
 

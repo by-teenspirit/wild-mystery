@@ -2208,8 +2208,10 @@ async function monterLAccueil(
   );
   const boite = await suit.boundingBox();
   dire(
-    "DEUX ONGLETS, ET LES FAVORIS D'ABORD, SANS VIDE NI DÉFILEMENT",
-    (await suit.locator(".wm-suit__onglet").allInnerTexts()).join() === "Favoris · 2,Notes" &&
+    //  TROIS DEPUIS LE 26 DÉCEMBRE : « je verrais bien le choix des
+    //  sprites dans "mon coin" ».
+    "TROIS ONGLETS, ET LES FAVORIS D'ABORD, SANS VIDE NI DÉFILEMENT",
+    (await suit.locator(".wm-suit__onglet").allInnerTexts()).join() === "Favoris · 2,Notes,Sprites" &&
       await suit.locator(".wm-moncoin__liste").isVisible() &&
       !(await suit.locator("textarea").isVisible()) &&
       await suit.evaluate((e) => {

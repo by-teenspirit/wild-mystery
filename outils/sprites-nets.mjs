@@ -231,7 +231,14 @@ writeFileSync(
     `import { Preferences } from "${R}src/navigateur/preferences.ts";`,
     `import { StockageLocal } from "${R}src/adaptateurs/navigateur/stockage.ts";`,
     `const prefs = new Preferences(new StockageLocal());`,
+    `import { poserLeCoinQuiSuit } from "${R}src/adaptateurs/navigateur/module-mon-coin.ts";`,
+    `import { blocDesSprites } from "${R}src/adaptateurs/navigateur/choix-des-sprites.ts";`,
     `poserLAccessibilite(document, prefs);`,
+    //  MON COIN, COMME DANS \`js/wild-mystery.ts\` : sans carnet (pas de
+    //  base ici), Favoris et Notes invitent à l'ouvrir ; l'onglet
+    //  « Sprites », lui, n'a besoin que du navigateur.
+    `const depot = racineDesDonnees(adresseDuScript(document))?.replace(/data\\/$/, "") ?? null;`,
+    `poserLeCoinQuiSuit(document, async () => null, () => depot === null ? null : blocDesSprites(document, prefs, depot, { deplie: true }).bloc);`,
     `poserLesSpritesNets(document);`,
     `poserLeStyleDesSprites(document, prefs, racineDesDonnees(adresseDuScript(document)));`,
   ].join("\n"),
@@ -326,6 +333,10 @@ for (const mouvement of ["normal", "réduit"]) {
       { timeout: 3000 },
     ).catch(() => {});
   const avant = await src();
+  const ouvrirLesSprites = async () => {
+    await p.click(".wm-suit__bouton");
+    await p.click('.wm-suit__onglet:has-text("Sprites")');
+  };
 
   //  SOUS « MOINS DE MOUVEMENT », LA CARTE EST CHARGÉE (22 décembre) :
   //  elle sert à figer les gifs que Forumactif pose lui-même dans les
@@ -338,6 +349,22 @@ for (const mouvement of ["normal", "réduit"]) {
     `${cartes.length} requête(s)`,
   );
 
+  //  LE CHOIX EST DANS MON COIN depuis le 26 décembre : « comme c'est un
+  //  choix personnel, pas trop lié à l'accessibilité ».
+  await p.click(".wm-confort__bouton");
+  const dansLeConfort = await p.evaluate(() =>
+    document.querySelector(".wm-confort__panneau .wm-confort__styles") !== null
+  );
+  dire("LE PANNEAU DE CONFORT NE PROPOSE PLUS LES SPRITES", !dansLeConfort);
+  await ouvrirLesSprites();
+  const onglets = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-suit__onglet")].map((b) => b.textContent)
+  );
+  dire(
+    "MON COIN A UN TROISIÈME ONGLET, « SPRITES »",
+    onglets.join() === "Favoris,Notes,Sprites",
+    onglets.join(),
+  );
   const panneau = await p.evaluate(() => {
     const radios = [...document.querySelectorAll('.wm-confort__styles [role="radio"]')];
     return {
@@ -376,8 +403,6 @@ for (const mouvement of ["normal", "réduit"]) {
     panneau.repli.includes("il prend le sprite de la génération suivante"),
   );
 
-  await p.click(".wm-confort__bouton");
-  await p.click(".wm-confort__changer");
   await p.click('[data-wm-style="retro"]');
   await attendre("/retro/");
   let apres = await src();
@@ -451,6 +476,8 @@ for (const mouvement of ["normal", "réduit"]) {
   await p.reload();
   await attendre("/retro/");
   apres = await src();
+  //  Mon coin se remplit au premier clic : on le rouvre pour lire la case.
+  await ouvrirLesSprites();
   const coche = await p.evaluate(() =>
     document.querySelector('.wm-confort__styles [role="radio"][aria-checked="true"]')?.dataset
       .wmStyle
@@ -464,8 +491,7 @@ for (const mouvement of ["normal", "réduit"]) {
   //  « RÉDUIRE LES ANIMATIONS » FIGE LES SPRITES (22 décembre), même au
   //  style du forum, sans recharger — et les décocher les rend animés.
   if (bouge) {
-    await p.click(".wm-confort__bouton"); //  rouvert : la page a été rechargée
-    await p.click(".wm-confort__changer");
+    //  Mon coin est déjà ouvert sur « Sprites » (relu plus haut).
     await p.click('[data-wm-style="forum"]');
     await attendre("/forum/");
     const gel = async (oui) => {
