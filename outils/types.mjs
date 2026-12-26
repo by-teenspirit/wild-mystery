@@ -117,11 +117,35 @@ for (const largeur of [320, 480, 1280]) {
       ).size,
       aide: [...document.querySelectorAll(".wm-types *")]
         .some((e) => getComputedStyle(e).cursor === "help"),
-      legende: document.querySelectorAll(".wm-types__puce").length,
+      legende: document.querySelectorAll(".wm-types__legende .wm-types__puce").length,
     };
   });
   if (peint.fonds !== 3 || peint.types !== 18 || peint.aide || peint.legende !== 4) {
     soucis.push(`${largeur} px — couleurs, légende ou curseur : ${JSON.stringify(peint)}`);
+  }
+
+  //  ── L'OUTIL DES DOUBLES TYPES (26 décembre) ───────────────────
+  const contre = () =>
+    p.evaluate(() =>
+      [...document.querySelectorAll(".wm-types__contre-ligne")].map((l) =>
+        l.querySelector("b").textContent + " " +
+        [...l.querySelectorAll(".wm-types__contre-type")].map((t) => t.textContent).join(", ")
+      )
+    );
+  const rocheEtSol = await contre();
+  if (rocheEtSol[0] !== "×4 Eau, Plante" || !rocheEtSol.includes("×0 Électrik")) {
+    soucis.push(`${largeur} px — Roche et Sol : ${JSON.stringify(rocheEtSol)}`);
+  }
+  const [un, deux] = await p.$$(".wm-types__select");
+  await un.selectOption("acier");
+  await deux.selectOption("plante");
+  const acierPlante = await contre();
+  if (acierPlante[0] !== "×4 Feu" || !acierPlante.includes("×¼ Plante")) {
+    soucis.push(`${largeur} px — Acier et Plante : ${JSON.stringify(acierPlante)}`);
+  }
+  await deux.selectOption("");
+  if ((await contre()).some((l) => /×[4¼]/.test(l))) {
+    soucis.push(`${largeur} px — un seul type ne peut donner ni ×4 ni ×¼`);
   }
 
   //  ── 2. LE CADRE, LUI, DÉFILE ───────────────────────────────────

@@ -99,3 +99,20 @@ Deno.test("AUCUN MULTIPLICATEUR INATTENDU dans les 324 cases", () => {
     "le jeu ne connaît que ces quatre-là",
   );
 });
+
+Deno.test("DEUX TYPES SE MULTIPLIENT, le même deux fois n'en fait qu'un", async () => {
+  const { contreCesTypes } = await import("./table-des-types.ts");
+  const table = lireLaTableDesTypes(
+    JSON.parse(await Deno.readTextFile(new URL("../../data/types.json", import.meta.url))),
+  )!;
+  const lire = (a: string, b: string | null) =>
+    Object.fromEntries(
+      contreCesTypes(table, a as never, b as never)
+        .map((r) => [r.marque, r.types.map((t) => t.type as string)]),
+    );
+  assertEquals(lire("roche", "sol")["×4"], ["eau", "plante"]);
+  assertEquals(lire("roche", "sol")["×0"], ["electrik"]);
+  assertEquals(lire("acier", "plante")["×¼"], ["plante"]);
+  assertEquals(lire("eau", "eau"), lire("eau", null));
+  assertEquals(lire("eau", null)["×4"], []);
+});

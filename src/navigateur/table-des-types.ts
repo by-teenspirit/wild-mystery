@@ -115,3 +115,45 @@ export function lireLaTableDesTypes(brut: unknown): TableDesTypes | null {
 
   return { types: noms, noms: noms.map(nomDuType), rangees };
 }
+
+/** Ce que donne une attaque contre un Pokémon entier, du plus fort au
+ *  plus faible. `types` est vide quand rien ne tombe dans la rangée. */
+export type RangeeContre = {
+  readonly multiplicateur: number;
+  readonly marque: string;
+  readonly dit: string;
+  readonly types: readonly { readonly type: NomDeType; readonly nom: string }[];
+};
+
+const CONTRE: readonly (readonly [number, string, string])[] = [
+  [4, "×4", "dégâts quadruplés"],
+  [2, "×2", "dégâts doublés"],
+  [0.5, "×½", "réduits de moitié"],
+  [0.25, "×¼", "divisés par quatre"],
+  [0, "×0", "aucun dégât"],
+];
+
+/** Les attaques qui comptent contre un ou deux types.
+ *
+ *  LES DEUX TYPES SE MULTIPLIENT, comme `efficacite` dans le domaine :
+ *  Eau contre Roche et Sol, deux fois deux. Le même type choisi deux
+ *  fois n'en fait qu'un. */
+export function contreCesTypes(
+  table: TableDesTypes,
+  premier: NomDeType,
+  second: NomDeType | null,
+): RangeeContre[] {
+  const colonnes = [...new Set(second === null ? [premier] : [premier, second])]
+    .map((t) => table.types.indexOf(t));
+  const facteurs = table.rangees.map((r) =>
+    colonnes.reduce((f, i) => f * (r.cases[i]?.multiplicateur ?? 1), 1)
+  );
+  return CONTRE.map(([multiplicateur, marque, dit]) => ({
+    multiplicateur,
+    marque,
+    dit,
+    types: table.rangees
+      .filter((_, i) => facteurs[i] === multiplicateur)
+      .map((r) => ({ type: r.attaque, nom: r.nom })),
+  }));
+}

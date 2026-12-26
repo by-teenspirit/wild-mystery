@@ -25,6 +25,7 @@
 
 import {
   type Case,
+  contreCesTypes,
   lireLaTableDesTypes,
   type Rangee,
   type TableDesTypes,
@@ -140,6 +141,68 @@ function dessinerLaLegende(doc: Document): HTMLElement {
   return legende;
 }
 
+/** L'outil : un ou deux types en face, et ce que valent les attaques.
+ *
+ *  « Un petit outil au-dessus du tableau » — 26 décembre. IL S'OUVRE SUR
+ *  ROCHE ET SOL, l'exemple de la phrase : un outil vide ne montre pas à
+ *  quoi il sert. */
+function dessinerLOutil(doc: Document, t: TableDesTypes): HTMLElement {
+  const outil = element(doc, "div", "wm-types__outil");
+  const champs = element(doc, "div", "wm-types__champs");
+  const liste = (nom: string, vide: string | null, choisi: string): HTMLSelectElement => {
+    const champ = element(doc, "label", "wm-types__champ");
+    const select = element(doc, "select", "wm-types__select") as HTMLSelectElement;
+    const options = t.types.map((type, i) => [type as string, t.noms[i]]);
+    for (const [valeur, dit] of vide === null ? options : [["", vide], ...options]) {
+      const o = element(doc, "option", "", dit) as HTMLOptionElement;
+      o.value = valeur;
+      o.selected = valeur === choisi;
+      select.append(o);
+    }
+    champ.append(element(doc, "span", "wm-types__champ-nom", nom), select);
+    champs.append(champ);
+    return select;
+  };
+  const premier = liste("Son premier type", null, "roche");
+  const second = liste("Son second type", "Aucun", "sol");
+  const resultat = element(doc, "ul", "wm-types__contre");
+  resultat.setAttribute("aria-live", "polite");
+
+  const montrer = (): void => {
+    const lus = contreCesTypes(
+      t,
+      t.types[Math.max(0, premier.selectedIndex)],
+      second.selectedIndex <= 0 ? null : t.types[second.selectedIndex - 1],
+    ).filter((c) => c.types.length > 0);
+    resultat.replaceChildren(...lus.map((c) => {
+      const ligne = element(doc, "li", "wm-types__contre-ligne");
+      const ton = c.multiplicateur === 0 ? "nul" : c.multiplicateur > 1 ? "fort" : "faible";
+      const types = element(doc, "span", "wm-types__contre-types");
+      for (const { type, nom } of c.types) {
+        types.append(
+          element(doc, "span", `wm-types__flanc--${type} wm-types__contre-type`, nom),
+        );
+      }
+      ligne.append(
+        element(doc, "b", `wm-types__puce wm-types__puce--${ton}`, c.marque),
+        element(doc, "span", "wm-types__contre-dit", c.dit),
+        types,
+      );
+      return ligne;
+    }));
+  };
+  premier.addEventListener("change", montrer);
+  second.addEventListener("change", montrer);
+  montrer();
+
+  outil.append(
+    element(doc, "p", "wm-types__outil-titre", "Quelle attaque contre ce Pokémon\u00a0?"),
+    champs,
+    resultat,
+  );
+  return outil;
+}
+
 /** Pose la table dans l'annexe. `false` quand il n'y a rien à poser —
  *  les treize autres annexes ne portent pas l'ancre, et c'est le cas
  *  normal, pas une panne. */
@@ -161,6 +224,18 @@ export async function poserLaTableDesTypes(
   //  LE TEXTE ÉCRIT S'EN VA SEULEMENT MAINTENANT. Tant que la lecture
   //  pouvait échouer, il restait la seule chose à lire.
   hote.textContent = "";
-  hote.append(dessinerLaLegende(r.doc), dessinerLaTableDesTypes(r.doc, table));
+  hote.append(
+    dessinerLOutil(r.doc, table),
+    dessinerLaLegende(r.doc),
+    element(
+      r.doc,
+      "p",
+      "wm-types__doubles",
+      "Le tableau compare une attaque à un seul type. Contre un Pokémon qui en a deux, " +
+        "les deux se multiplient : Eau contre Roche et Sol, c'est ×2 et ×2, donc ×4. " +
+        "Dans l'autre sens, ×½ et ×½ donnent ×¼, et un seul ×0 annule tout.",
+    ),
+    dessinerLaTableDesTypes(r.doc, table),
+  );
   return true;
 }
