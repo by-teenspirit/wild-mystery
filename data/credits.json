@@ -61,8 +61,26 @@
   "titre": "Les versions du forum",
   "_": "Relevé le 10 novembre 2026 sur https://mysteryinrhode.forumactif.com/t41-credits-du-forum, un message par design. Les noms, les auteurs et les mois sont repris MOT POUR MOT du sujet.",
   "_images": "LES IMAGES SONT CHEZ TUMBLR ET IMGUR, pas chez nous. C'est déjà le cas dans le sujet, donc la page n'ajoute pas de risque — mais elle en ajoute une seconde dépendance. À rapatrier dans `img/versions/` dès qu'on peut les télécharger : une page de remerciements pleine de cadres vides serait une ironie coûteuse.",
-  "dit": "Sept habillages depuis l'ouverture, de décembre 2020 à aujourd'hui. Certains n'ont eu qu'une bannière, d'autres toute une série. Chaque design porte le pseudo sous lequel il a été signé : <b>TWOSTARS</b> et <b>teenspirit</b> sont la même personne.",
+  "dit": "Huit habillages depuis l'ouverture, de décembre 2020 à aujourd'hui. Certains n'ont eu qu'une bannière, d'autres toute une série. Chaque design porte le pseudo sous lequel il a été signé : <b>TWOSTARS</b> et <b>teenspirit</b> sont la même personne.",
   "liste": [
+   {
+    "nom": "Design hiver / réouverture du forum",
+    "version": "V2.1",
+    "actuelle": true,
+    "par": [
+     "Ekko"
+    ],
+    "quand": "hiver 2027",
+    "dit": "V2 pour la réouverture du forum, .1 pour la première version de cette V2.",
+    "bannieres": [
+     "https://i.postimg.cc/TwkyQ6Tn/wild-mystery-header.png",
+     "https://i.postimg.cc/MTZMyTJX/wild-mystery-header-sombre.png"
+    ],
+    "legendes": [
+     "De jour",
+     "De nuit"
+    ]
+   },
    {
     "nom": "Design printemps / forum privé",
     "par": [
@@ -141,7 +159,8 @@
     ]
    }
   ],
-  "_pseudos": "TWOSTARS ET TEENSPIRIT SONT LA MÊME PERSONNE — l'ancien et le nouveau pseudo de Callista (10 nov. 2026, de sa bouche). Deux designs étaient crédités « TWOSTARS/teenspirit » dans le sujet : la barre oblique se lisait comme un duo. Chaque design garde LE NOM SIGNÉ À L'ÉPOQUE — un crédit date autant qu'il nomme — et l'équivalence est dite UNE FOIS, dans le chapeau de l'onglet."
+  "_pseudos": "TWOSTARS ET TEENSPIRIT SONT LA MÊME PERSONNE — l'ancien et le nouveau pseudo de Callista (10 nov. 2026, de sa bouche). Deux designs étaient crédités « TWOSTARS/teenspirit » dans le sujet : la barre oblique se lisait comme un duo. Chaque design garde LE NOM SIGNÉ À L'ÉPOQUE — un crédit date autant qu'il nomme — et l'équivalence est dite UNE FOIS, dans le chapeau de l'onglet.",
+  "_actuelle": "Ajoutée le 26 décembre 2026. Ses deux bannières sont celles de `--wm-banniere` dans panneau-admin/jetons.css : quand le design change, on en ajoute une AU-DESSUS et `actuelle` passe à elle."
  },
  "_v21": "« V2 car réouverture du forum, .1 car on vient d'ouvrir la première version de la 2e version » — Callista, 26 décembre 2026."
 }

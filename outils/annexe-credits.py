@@ -168,13 +168,28 @@ def corps():
     #  les numéros en CSS redevient numérotée dès que la feuille tarde
     #  à arriver : c'est exactement ce qui s'est passé.
     w('            <ul class="wm-versions">')
+    annee_avant = None
     for ver in v["liste"]:
         bannieres = ver["bannieres"]
         #  `--plusieurs` et pas un calcul dans la feuille : une seule
         #  bannière prend toute la largeur, plusieurs se rangent en
         #  grille. Le CSS seul ne sait pas compter ses enfants.
         plus = " wm-versions__images--plusieurs" if len(bannieres) > 1 else ""
-        w('              <li class="wm-version">')
+        actuelle = ver.get("actuelle", False)
+        etat = " wm-version--actuelle" if actuelle else ""
+        w(f'              <li class="wm-version{etat}">')
+        #  L'ANNÉE EST SUR LA FRISE, UNE SEULE FOIS : cinq cartes de
+        #  2021 de suite la répéteraient. `aria-hidden`, parce que la
+        #  carte porte déjà sa date entière.
+        annee = ver["quand"].split()[-1]
+        if annee != annee_avant:
+            w(f'                <span class="wm-version__annee" aria-hidden="true">{e(annee)}</span>')
+        annee_avant = annee
+        w('                <div class="wm-version__carte">')
+        w('                <div class="wm-version__texte">')
+        if actuelle:
+            w('                <p class="wm-version__etat">'
+              f'<b>{e(ver["version"])}</b> Version actuelle</p>')
         #  ── TROIS NIVEAUX, DANS L'ORDRE OÙ ON LES LIT ─────────────
         #
         #  « Le design, la date, le crédit, tu peux mieux les
@@ -193,6 +208,10 @@ def corps():
           + " et ".join(f'<span class="wm-version__qui">{e(q)}</span>'
                         for q in ver["par"])
           + "</p>")
+        if ver.get("dit"):
+            w(f'                <p class="wm-version__dit">{e(ver["dit"])}</p>')
+        w("                </div>")
+        legendes = ver.get("legendes")
         w(f'                <div class="wm-versions__images{plus}">')
         for i, src in enumerate(bannieres, 1):
             #  L'ALTERNATIVE DIT CE QU'ON NE VOIT PAS. Une bannière
@@ -200,8 +219,13 @@ def corps():
             #  page. Son texte nomme donc le design et son rang.
             alt = (f'{ver["nom"]}, bannière {i} sur {len(bannieres)}'
                    if len(bannieres) > 1 else f'{ver["nom"]}, la bannière')
-            w('                  <img class="wm-version__banniere" '
-              f'src="{e(src)}" alt="{e(alt)}" loading="lazy" />')
+            img = (f'<img class="wm-version__banniere" '
+                   f'src="{e(src)}" alt="{e(alt)}" loading="lazy" />')
+            if legendes:
+                img = (f'<figure class="wm-version__figure">{img}'
+                       f"<figcaption>{e(legendes[i - 1])}</figcaption></figure>")
+            w(f"                  {img}")
+        w("                </div>")
         w("                </div>")
         w("              </li>")
     w("            </ul>")

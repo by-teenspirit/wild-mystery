@@ -1570,6 +1570,186 @@
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+/*  ── LA FRISE, 26 DÉCEMBRE 2026 ────────────────────────────────────
+
+    « Tu peux aussi rajouter la version actuelle ? et est-ce que tu
+    peux améliorer visuellement aussi ? » Huit cartes empilées, toutes
+    pareilles : l'œil ne savait ni où commencer, ni où changeait
+    l'année. L'année passe sur une ligne du temps, la version en cours
+    ouvre la page en grand, et les anciennes mettent leur bannière à
+    côté de leur nom. */
+#modernbb .wm-versions {
+  gap: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-versions .wm-version {
+  position: relative;
+  display: block;
+  padding: 0 0 0 96px;
+  border: 0;
+  background: none;
+}
+
+/*  La ligne va d'un point au suivant ; la dernière carte n'en a pas. */
+#modernbb .wm-version::before {
+  position: absolute;
+  top: 26px;
+  bottom: -46px;
+  left: 71px;
+  width: 2px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-version:last-child::before {
+  display: none;
+}
+
+#modernbb .wm-version::after {
+  position: absolute;
+  top: 20px;
+  left: 66px;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+  content: "";
+}
+
+#modernbb .wm-version--actuelle::after {
+  background: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-version__annee {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 24px;
+}
+
+#modernbb .wm-version__carte {
+  display: grid;
+  align-items: center;
+  padding: var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  gap: var(--wm-espace-16, 16px) var(--wm-espace-20, 20px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+#modernbb .wm-version .wm-versions__images {
+  max-width: none;
+  margin: 0;
+}
+
+/*  Plusieurs bannières prennent la largeur, sous le texte. */
+#modernbb .wm-version--actuelle .wm-version__carte,
+#modernbb .wm-version__carte:has(> .wm-versions__images--plusieurs) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#modernbb .wm-versions .wm-version__nom {
+  font-size: 18px;
+}
+
+#modernbb .wm-versions .wm-version__par {
+  font-size: 13px;
+}
+
+/*  LA VERSION EN COURS */
+#modernbb .wm-version--actuelle .wm-version__carte {
+  padding: var(--wm-espace-20, 20px);
+  border-color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-versions .wm-version--actuelle .wm-version__nom {
+  font-size: 24px;
+}
+
+#modernbb .wm-version__carte .wm-version__etat {
+  display: flex;
+  align-items: center;
+  margin: 0 0 var(--wm-espace-10, 10px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 13px;
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-version__etat b {
+  padding: 2px var(--wm-espace-10, 10px);
+  border-radius: 999px;
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-version__carte .wm-version__dit {
+  margin: var(--wm-espace-6, 6px) 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-version__figure {
+  margin: 0;
+}
+
+#modernbb .wm-version__figure figcaption {
+  margin-top: var(--wm-espace-6, 6px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 12px;
+  text-align: center;
+}
+
+/*  AU TÉLÉPHONE la ligne se colle au bord, l'année passe au-dessus de
+    sa première carte, et la bannière reprend toute la largeur. */
+@media (max-width: 760px) {
+  #modernbb .wm-versions .wm-version {
+    padding-left: 24px;
+  }
+
+  #modernbb .wm-version::before {
+    top: 12px;
+    bottom: -32px;
+    left: 5px;
+  }
+
+  #modernbb .wm-version::after {
+    top: 6px;
+    left: 0;
+  }
+
+  #modernbb .wm-version__annee {
+    position: static;
+    display: block;
+    margin-bottom: var(--wm-espace-8, 8px);
+  }
+
+  #modernbb .wm-versions .wm-version .wm-version__carte {
+    padding: var(--wm-espace-14, 14px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-versions .wm-version--actuelle .wm-version__nom {
+    font-size: 20px;
+  }
+
+  #modernbb .wm-version .wm-versions__images--plusieurs {
+    gap: var(--wm-espace-8, 8px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-version--actuelle .wm-versions__images {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /*  LE BLOC DE CRÉDITS garde son air quand il descend d'un cran : les
     deux parties de l'onglet « Les crédits » étaient deux cartes, elles
     sont maintenant deux sections d'une même carte. */
