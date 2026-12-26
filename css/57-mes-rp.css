@@ -33,6 +33,44 @@
   font-size: var(--wm-taille-normal, 13.5px);
 }
 
+#modernbb .wm-rp__tri {
+  height: 36px;
+  padding: 0 var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  « À JOUR » EN VERT, « À RÉPONDRE » EN ROUGE TERRE, comme la page que
+    Callista a montrée le 26 décembre : un liseré et le mot, pas un aplat. */
+#modernbb .wm-rp__tour {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 1px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+#modernbb .wm-rp__tour--a-jour {
+  color: var(--wm-danger-paisible, #4f7a52);
+}
+
+#modernbb .wm-rp__tour--a-repondre {
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb .wm-rp__urgent-qui .wm-rp__tour {
+  margin-right: 8px;
+}
+
 #modernbb .wm-rp__compte {
   margin: 0 0 var(--wm-espace-4, 4px);
   color: var(--wm-texte-doux, #6e5749);

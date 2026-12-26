@@ -227,3 +227,53 @@ export function quandEnMots(iso: string | null, maintenant: Date): string {
     ...(memeAnnee ? {} : { year: "numeric" }),
   });
 }
+
+/** L'étiquette « À jour » / « À répondre ».
+ *
+ *  « est-ce que tu peux proposer un tag "à jour" ou "à répondre" » —
+ *  26 décembre. Elle ne vaut que pour un RP qui vit : en cours, en pause
+ *  ou en solo. Un prévu n'a pas commencé, un clos n'attend plus rien.
+ *  En solo, la voix du jeu qui poste une fouille te rend la main : c'est
+ *  à toi de répondre. */
+export type Tour = "a-jour" | "a-repondre";
+
+export function tourDuRp(
+  l: Pick<LigneDeRp, "etat" | "dernierAuteur">,
+  monPseudo: string,
+): Tour | null {
+  if (l.etat !== "en-cours" && l.etat !== "en-pause" && l.etat !== "solo") return null;
+  if (l.dernierAuteur.trim() === "") return "a-repondre";
+  return l.dernierAuteur.trim() === monPseudo.trim() ? "a-jour" : "a-repondre";
+}
+
+export const MOTS_DU_TOUR: Readonly<Record<Tour, string>> = {
+  "a-jour": "À jour",
+  "a-repondre": "À répondre",
+};
+
+/** Les tris de « Mes RP ». `defaut` garde l'ordre de chaque vue. */
+export type Tri = "defaut" | "alpha" | "recent" | "ancien";
+export const TRIS: readonly Tri[] = ["defaut", "alpha", "recent", "ancien"];
+
+/** « pouvoir trier les rps : alphabétique, par ordre de dernière réponse
+ *  (la mienne ou celle des autres) ». La dernière réponse est celle du
+ *  sujet, qui qu'en soit l'auteur ; un RP sans message va à la fin. */
+export function trierLesRp(lignes: readonly LigneDeRp[], tri: Tri): LigneDeRp[] {
+  const copie = [...lignes];
+  if (tri === "defaut") return copie;
+  if (tri === "alpha") {
+    return copie.sort((a, b) =>
+      (a.titre || `Sujet ${a.sujetId}`).localeCompare(b.titre || `Sujet ${b.sujetId}`, "fr", {
+        sensitivity: "base",
+      })
+    );
+  }
+  const signe = tri === "recent" ? -1 : 1;
+  return copie.sort((a, b) => {
+    const ta = temps(a), tb = temps(b);
+    if (Number.isNaN(ta) && Number.isNaN(tb)) return a.sujetId - b.sujetId;
+    if (Number.isNaN(ta)) return 1;
+    if (Number.isNaN(tb)) return -1;
+    return signe * (ta - tb);
+  });
+}

@@ -104,3 +104,27 @@ Deno.test("les initiales et le quand", () => {
   assertEquals(quandEnMots("2025-12-20T08:00:00", maintenant), "le 20 décembre 2025");
   assertEquals(quandEnMots(null, maintenant), "");
 });
+
+import { tourDuRp, trierLesRp } from "./mes-rp-attente.ts";
+
+Deno.test("« à jour » quand j'ai écrit en dernier, « à répondre » sinon, et rien pour un prévu", () => {
+  assertEquals(tourDuRp({ etat: "en-cours", dernierAuteur: "Jake" }, "Jake"), "a-jour");
+  assertEquals(tourDuRp({ etat: "en-cours", dernierAuteur: "Erin" }, "Jake"), "a-repondre");
+  assertEquals(tourDuRp({ etat: "en-cours", dernierAuteur: "" }, "Jake"), "a-repondre");
+  assertEquals(tourDuRp({ etat: "solo", dernierAuteur: "Arceus" }, "Jake"), "a-repondre");
+  assertEquals(tourDuRp({ etat: "en-pause", dernierAuteur: "Jake" }, "Jake"), "a-jour");
+  assertEquals(tourDuRp({ etat: "prevu", dernierAuteur: "" }, "Jake"), null);
+  assertEquals(tourDuRp({ etat: "cloture", dernierAuteur: "Erin" }, "Jake"), null);
+});
+
+Deno.test("les tris : de A à Z, dernière réponse récente ou ancienne, les muets à la fin", () => {
+  const l = [
+    rp({ sujetId: 1, titre: "Été brûlant", dernierLe: "2026-12-20T10:00:00Z" }),
+    rp({ sujetId: 2, titre: "aube", dernierLe: "2026-12-24T10:00:00Z" }),
+    rp({ sujetId: 3, titre: "Brume" }),
+  ];
+  assertEquals(trierLesRp(l, "alpha").map((x) => x.sujetId), [2, 3, 1]);
+  assertEquals(trierLesRp(l, "recent").map((x) => x.sujetId), [2, 1, 3]);
+  assertEquals(trierLesRp(l, "ancien").map((x) => x.sujetId), [1, 2, 3]);
+  assertEquals(trierLesRp(l, "defaut").map((x) => x.sujetId), [1, 2, 3]);
+});

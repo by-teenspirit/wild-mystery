@@ -4548,8 +4548,73 @@ const RP = [
     "« À TOI D'ÉCRIRE », « CHEZ LES AUTRES », PUIS LE RESTE : CHAQUE RP TOMBE À SA PLACE",
     vu.aMoi.join() === "996" && vu.autres.join() === "977" && vu.plis.join() === "Prévu 1" &&
       /1 où c'est à toi/.test(vu.compte ?? "") && vu.lien === "/t996-#15582" &&
-      /^Murphy a écrit le 28 octobre/.test(vu.qui ?? "") && vu.extrait === "« Le vent se lève. »" &&
+      /^À répondreMurphy a écrit le 28 octobre/.test(vu.qui ?? "") && vu.extrait === "« Le vent se lève. »" &&
       vu.repondre === "/t996-#15582",
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  « UN TAG "À JOUR" OU "À RÉPONDRE" » ET « TRIER LES RPS : ALPHABÉTIQUE,
+  //  PAR ORDRE DE DERNIÈRE RÉPONSE » — 26 décembre.
+  const { q } = await monter({ lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.waitForTimeout(300);
+  const tours = await q.evaluate(() =>
+    Object.fromEntries([...document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-sujet]")]
+      .map((e) => [e.getAttribute("data-wm-rp-sujet"),
+        e.querySelector("[data-wm-rp-tour]")?.textContent?.trim() ?? null]))
+  );
+  await q.click('[data-wm-rp-vue="tableau"]');
+  await q.selectOption("[data-wm-rp-tri]", "alpha");
+  await q.waitForTimeout(250);
+  const alpha = await q.evaluate(() =>
+    [...document.querySelectorAll('[data-wm-rp-colonne="en-cours"] [data-wm-rp-carte]')]
+      .map((c) => c.getAttribute("data-wm-rp-carte"))
+  );
+  await q.selectOption("[data-wm-rp-tri]", "recent");
+  await q.waitForTimeout(250);
+  const recent = await q.evaluate(() =>
+    [...document.querySelectorAll('[data-wm-rp-colonne="en-cours"] [data-wm-rp-carte]')]
+      .map((c) => c.getAttribute("data-wm-rp-carte"))
+  );
+  const retenu = await q.evaluate(() => localStorage.getItem("wm.rp.tri"));
+  await q.selectOption("[data-wm-rp-tri]", "defaut");
+  dire(
+    "« À JOUR » / « À RÉPONDRE » SUR CHAQUE RP QUI VIT, ET LE TRI SE CHOISIT ET SE RETIENT",
+    tours["996"] === "À répondre" && tours["977"] === "À jour" &&
+      alpha.join() === "996,977" && recent.join() === "977,996" && retenu === "recent",
+    JSON.stringify({ tours, alpha, recent, retenu }),
+  );
+  await q.close();
+}
+
+{
+  //  « DANS LE FIL, CACHE PAS LES RPS SOLO » — 26 décembre : ils ont leur
+  //  partie visible, et ne sont plus un pli du reste.
+  const { q } = await monter({
+    lesRp: [...RP, {
+      sujet_id: 402, titre: "Ce que cache la vase", forum_id: 9, forum_nom: "Forêt Marécageuse",
+      reponses: 7, dernier_le: "2026-12-20T10:00:00Z", dernier_auteur: "Arceus",
+      dernier_message: 3, extrait: "", etat: "solo", ordre: 0,
+    }],
+  });
+  await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.waitForTimeout(300);
+  const vu = await q.evaluate(() => ({
+    parties: [...document.querySelectorAll("[data-wm-rp-partie]")]
+      .map((p) => p.getAttribute("data-wm-rp-partie")),
+    solo: [...document.querySelectorAll('[data-wm-rp-partie="solo"] [data-wm-rp-sujet]')]
+      .map((e) => e.textContent.includes("7 messages")),
+    pliSolo: document.querySelector('[data-wm-rp-pli="solo"]') !== null,
+  }));
+  dire(
+    "LES SOLOS SONT VISIBLES DANS LE FIL, ENTRE « CHEZ LES AUTRES » ET LE RESTE",
+    vu.parties.join() === "a-moi,chez-les-autres,solo,reste" && vu.solo.join() === "true" &&
+      vu.pliSolo === false,
     JSON.stringify(vu),
   );
   await q.close();
@@ -4771,18 +4836,18 @@ const RP = [
     cartes: document.querySelectorAll(".wm-rp__carte").length,
     photo: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__carte-photo')
       ?.style.backgroundImage ?? "",
-    aToi: document.querySelector('[data-wm-rp-carte="996"] .wm-rp__etat')?.textContent?.trim(),
+    aToi: document.querySelector('[data-wm-rp-carte="996"] [data-wm-rp-tour]')?.textContent?.trim(),
     prevuEnPointilles: document.querySelector('[data-wm-rp-carte="1200"]')
       ?.classList.contains("wm-rp__carte--prevu"),
     largeurVide: Math.round(document.querySelector('[data-wm-rp-colonne="solo"]')
       ?.getBoundingClientRect().width ?? 0),
   }));
   dire(
-    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À TOI »",
+    "LE TABLEAU A SIX COLONNES, LES VIDES EN BANDE, LA PHOTO DU LIEU ET « À RÉPONDRE »",
     vu.colonnes.join() === "prévu,en cours,solo,en pause,abandonné,clôturé" &&
       vu.comptes.join() === "1,2,0,0,0,0" && vu.vides.join() === "solo,en-pause,abandonne,cloture" &&
       vu.attenteCachee === true && vu.cartes === 3 && /montagnes-embrumees\.jpg/.test(vu.photo) &&
-      vu.aToi === "à toi" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
+      vu.aToi === "À répondre" && vu.prevuEnPointilles === true && vu.largeurVide <= 70,
     JSON.stringify(vu),
   );
 

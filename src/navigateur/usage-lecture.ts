@@ -102,6 +102,7 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-rp-pli": "une partie du reste de « Mes RP »",
   "wm-rp-projet-retirer": "la croix d'un RP sans sujet",
   "wm-rp-rattacher": "« Rattacher » (un RP sans sujet)",
+  "wm-rp-tri": "le tri de « Mes RP »",
   "wm-rp-colonne-montree": "une colonne à montrer",
   "wm-rp-confirme-non": "« Annuler » (le retrait d'un RP)",
   "wm-rp-confirme-oui": "« Retirer » (confirmer pour un RP)",
