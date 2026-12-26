@@ -579,7 +579,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         if (gens.length === 0) {
           const rien = doc.createElement("li");
           rien.className = "wm-liens__trouve-rien";
-          rien.textContent = "Personne à ce nom. « Je ne la trouve pas » permet de l'ajouter à la main.";
+          rien.textContent =
+            "Personne à ce nom. « Je ne la trouve pas » permet de l'ajouter à la main.";
           trouves.append(rien);
           return;
         }

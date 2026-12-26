@@ -49,7 +49,13 @@ export type Genre = typeof GENRES[number];
  *  second « identite » deux fois le même avatar. `texte` et
  *  `chronologie` n'y sont pas, et c'est tout l'intérêt de « on peut en
  *  ajouter si on veut ». */
-export const GENRES_UNIQUES: readonly Genre[] = ["identite", "histoire", "journal", "liens", "rp"];
+export const GENRES_UNIQUES: readonly Genre[] = [
+  "identite",
+  "histoire",
+  "journal",
+  "liens",
+  "rp",
+];
 
 export function estUnGenre(valeur: unknown): valeur is Genre {
   return typeof valeur === "string" && (GENRES as readonly string[]).includes(valeur);

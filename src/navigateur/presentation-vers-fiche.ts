@@ -30,18 +30,20 @@ import type { Fiche } from "./fiche.ts";
 
 /** Les champs de la présentation, sous le nom que la fiche de liens
  *  leur donne, dans l'ordre du formulaire. */
-export const CHAMPS_DE_LA_PRESENTATION: readonly { readonly clef: string; readonly nom: string }[] =
-  [
-    { clef: "surnom", nom: "Surnom" },
-    { clef: "pronoms", nom: "Pronoms" },
-    { clef: "naissance", nom: "Âge" },
-    { clef: "origine", nom: "Ville et région d'origine" },
-    { clef: "orientation", nom: "Orientation sexuelle" },
-    { clef: "statut", nom: "Statut civil" },
-    { clef: "metier", nom: "Métier" },
-    { clef: "allegeance", nom: "Allégeance" },
-    { clef: "traits", nom: "Traits de caractère" },
-  ];
+export const CHAMPS_DE_LA_PRESENTATION: readonly {
+  readonly clef: string;
+  readonly nom: string;
+}[] = [
+  { clef: "surnom", nom: "Surnom" },
+  { clef: "pronoms", nom: "Pronoms" },
+  { clef: "naissance", nom: "Âge" },
+  { clef: "origine", nom: "Ville et région d'origine" },
+  { clef: "orientation", nom: "Orientation sexuelle" },
+  { clef: "statut", nom: "Statut civil" },
+  { clef: "metier", nom: "Métier" },
+  { clef: "allegeance", nom: "Allégeance" },
+  { clef: "traits", nom: "Traits de caractère" },
+];
 
 /** Les champs qui s'écrivent sur plusieurs lignes dans le carnet. */
 export function champLong(nom: string, valeur = ""): boolean {

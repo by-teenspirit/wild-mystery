@@ -30,8 +30,8 @@ import type { ConfigSupabase } from "./registre.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 import { lireUneFiche, ressembleAUneFiche } from "../../navigateur/fiche.ts";
 import {
-  CHAMPS_DE_LA_PRESENTATION,
   champLong,
+  CHAMPS_DE_LA_PRESENTATION,
   champsAEcrire,
   repriseDeLaPresentation,
 } from "../../navigateur/presentation-vers-fiche.ts";
@@ -894,7 +894,12 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       body: JSON.stringify(lignes),
     });
     if (!fait.ok) return;
-    fiche.champs = lignes.map((l) => ({ champ: l.champ, valeur: "", affiche: false, ordre: l.ordre }));
+    fiche.champs = lignes.map((l) => ({
+      champ: l.champ,
+      valeur: "",
+      affiche: false,
+      ordre: l.ordre,
+    }));
   };
 
   const direLaReprise = (mot: string) => {
@@ -923,7 +928,9 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       html = "";
     }
     if (!ressembleAUneFiche(html)) {
-      direLaReprise("Ta présentation ne s'est pas laissée lire. Ouvre-la pour vérifier qu'elle s'affiche.");
+      direLaReprise(
+        "Ta présentation ne s'est pas laissée lire. Ouvre-la pour vérifier qu'elle s'affiche.",
+      );
       return;
     }
     const reprise = repriseDeLaPresentation(lireUneFiche(html));
@@ -1009,7 +1016,9 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     direLaReprise(
       fait === 0
         ? "Rien à reprendre : tout ce que ta présentation remplit l'est déjà ici."
-        : `C'est repris : ${fait} élément${fait > 1 ? "s" : ""} rempli${fait > 1 ? "s" : ""}. Vérifie ce qui est affiché.`,
+        : `C'est repris : ${fait} élément${fait > 1 ? "s" : ""} rempli${
+          fait > 1 ? "s" : ""
+        }. Vérifie ce qui est affiché.`,
     );
   };
   q("[data-wm-presentation-reprendre]")?.addEventListener("click", () => void reprendre());

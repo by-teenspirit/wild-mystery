@@ -155,7 +155,13 @@ export function poserLeJournal(r: ReglagesDuJournal): boolean {
       });
       queueMicrotask(() => grandir(zone));
 
-      const image = champ("url", p.image, 400, "Une image, facultative : https://…", "L'image de la page");
+      const image = champ(
+        "url",
+        p.image,
+        400,
+        "Une image, facultative : https://…",
+        "L'image de la page",
+      );
       image.addEventListener("change", () => {
         const v = image.value.trim();
         if (v !== "" && !/^https:\/\//.test(v)) {
@@ -188,7 +194,10 @@ export function poserLeJournal(r: ReglagesDuJournal): boolean {
       oter.type = "button";
       oter.className = "wm-histoire__moment-oter";
       oter.textContent = "Retirer";
-      oter.setAttribute("aria-label", `Retirer la page « ${p.titre || p.jour || "sans titre"} »`);
+      oter.setAttribute(
+        "aria-label",
+        `Retirer la page « ${p.titre || p.jour || "sans titre"} »`,
+      );
       oter.addEventListener("click", () => {
         void (async () => {
           const fait = await demander(r, `fiche_journal?id=eq.${encodeURIComponent(p.id)}`, {
@@ -202,10 +211,13 @@ export function poserLeJournal(r: ReglagesDuJournal): boolean {
       });
       const montrerBoite = doc.createElement("span");
       montrerBoite.className = "wm-partie__outils";
-      montrerBoite.append(montrer, Object.assign(doc.createElement("span"), {
-        textContent: p.affiche ? "affichée" : "masquée",
-        className: "wm-partie__etat-mot",
-      }));
+      montrerBoite.append(
+        montrer,
+        Object.assign(doc.createElement("span"), {
+          textContent: p.affiche ? "affichée" : "masquée",
+          className: "wm-partie__etat-mot",
+        }),
+      );
       pied.append(montrerBoite, oter);
       li.append(tete, zone, image, pied);
       return li;
@@ -228,7 +240,8 @@ export function poserLeJournal(r: ReglagesDuJournal): boolean {
       if (!fait.ok || neuve === null) return;
       pages = [neuve, ...pages];
       peindre();
-      liste.querySelector<HTMLTextAreaElement>(`[data-wm-journal-texte="${neuve.id}"]`)?.focus();
+      liste.querySelector<HTMLTextAreaElement>(`[data-wm-journal-texte="${neuve.id}"]`)
+        ?.focus();
     })();
   });
 

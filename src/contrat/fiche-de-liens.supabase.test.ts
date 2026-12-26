@@ -690,7 +690,10 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     assertStringIncludes(html, 'class="wm-fdl__moment-image" src="https://img.test/m.png"');
     assertStringIncludes(html, ">Printemps 2019<");
     assert(!html.includes("12/03/2019"), "la date d'un moment du joueur est sortie");
-    assert(html.indexOf("Avant tout") < html.indexOf("Le départ"), "l'ordre choisi n'est pas suivi");
+    assert(
+      html.indexOf("Avant tout") < html.indexOf("Le départ"),
+      "l'ordre choisi n'est pas suivi",
+    );
   });
 
   Deno.test("LE JOURNAL : LA PAGE LA PLUS RÉCENTE D'ABORD, LES MASQUÉES JAMAIS", async () => {
@@ -706,7 +709,10 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     const html = await fiche(PGURL);
     assertStringIncludes(html, "Mon journal");
     assertStringIncludes(html, ">Jour 1<");
-    assert(html.indexOf("Seconde page") < html.indexOf("Première page"), "la plus récente d'abord");
+    assert(
+      html.indexOf("Seconde page") < html.indexOf("Première page"),
+      "la plus récente d'abord",
+    );
     assert(!html.includes("Cachée"), "une page masquée est sortie");
   });
 
@@ -723,8 +729,14 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     );
     const html = await fiche(PGURL);
     await sansNoor(PGURL);
-    assertStringIncludes(html, 'wm-fdl__lien-cadre--rond"><img src="https://img.test/noor.png"');
-    assertStringIncludes(html, 'wm-fdl__lien-cadre--portrait"><img src="https://img.test/e.png"');
+    assertStringIncludes(
+      html,
+      'wm-fdl__lien-cadre--rond"><img src="https://img.test/noor.png"',
+    );
+    assertStringIncludes(
+      html,
+      'wm-fdl__lien-cadre--portrait"><img src="https://img.test/e.png"',
+    );
   });
 
   Deno.test("CHERCHER QUELQU'UN À LIER : PAR SON PSEUDO, JAMAIS SOI-MÊME", async () => {

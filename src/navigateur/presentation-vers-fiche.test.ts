@@ -29,7 +29,10 @@ Deno.test("LES NEUF CHAMPS DE LA PRÉSENTATION, DANS L'ORDRE DU FORMULAIRE", () 
 });
 
 Deno.test("UNE VALEUR DE PRÉSENTATION REDEVIENT DU TEXTE", () => {
-  assertEquals(enTexte("<b>Têtu</b>, loyal<br>et&nbsp;drôle &amp; vif"), "Têtu, loyal\net drôle & vif");
+  assertEquals(
+    enTexte("<b>Têtu</b>, loyal<br>et&nbsp;drôle &amp; vif"),
+    "Têtu, loyal\net drôle & vif",
+  );
   assertEquals(enTexte("  "), "");
 });
 
@@ -48,7 +51,12 @@ Deno.test("LA REPRISE : CHAMPS, TW, FACECLAIM, ET L'HISTOIRE EN TEXTE OU EN MOME
     histoire: {
       mode: "chronologie" as const,
       moments: [
-        { date: "Été 2019", texte: "La crue. Tout part.", image: "https://img.test/c.png", credit: "" },
+        {
+          date: "Été 2019",
+          texte: "La crue. Tout part.",
+          image: "https://img.test/c.png",
+          credit: "",
+        },
         { date: "", texte: "", image: "", credit: "" },
       ],
     },
@@ -66,7 +74,10 @@ Deno.test("LA REPRISE : CHAMPS, TW, FACECLAIM, ET L'HISTOIRE EN TEXTE OU EN MOME
     texte: "La crue. Tout part.",
     image: "https://img.test/c.png",
   }]);
-  const pave = repriseDeLaPresentation({ ...f, histoire: { mode: "pave", texte: "<i>Il</i> part." } });
+  const pave = repriseDeLaPresentation({
+    ...f,
+    histoire: { mode: "pave", texte: "<i>Il</i> part." },
+  });
   assertEquals(pave.texte, "Il part.");
   assertEquals(pave.moments, []);
 });
