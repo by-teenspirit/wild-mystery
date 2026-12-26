@@ -7256,7 +7256,7 @@ const INVITES = [
   dire(
     "CHAQUE VUE PORTE SON ICÔNE, ET AUCUNE N'EST UNE PASTILLE DE FILTRE",
     vues.combien === 2 && vues.pastille === false && vues.icones === 2 &&
-      JSON.stringify(vues.mots) === JSON.stringify(["Par ce qui m'attend", "Tableau"]),
+      JSON.stringify(vues.mots) === JSON.stringify(["Le fil", "Tableau"]),
     JSON.stringify(vues),
   );
   dire(
