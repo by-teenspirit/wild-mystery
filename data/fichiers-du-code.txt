@@ -57,6 +57,7 @@ css/54-l-usage-du-carnet.css
 css/55-au-telephone.css
 css/57-mes-rp.css
 css/58-page-par-page.css
+css/59-le-repertoire.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts

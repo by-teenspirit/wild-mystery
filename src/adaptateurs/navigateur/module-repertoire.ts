@@ -151,7 +151,13 @@ export function remplacerLeRepertoire(doc: Document, contenu: unknown): boolean 
  * Pose la barre sur chaque `[data-wm-repertoire]` de la page. Rend le
  * nombre de barres posées — zéro partout ailleurs sur le forum.
  */
-export function poserLeRepertoire(doc: Document): number {
+export function poserLeRepertoire(
+  doc: Document,
+  { groupes = new Map(), images = null }: {
+    groupes?: ReadonlyMap<string, string>;
+    images?: string | null;
+  } = {},
+): number {
   let poses = 0;
 
   for (
@@ -186,6 +192,8 @@ export function poserLeRepertoire(doc: Document): number {
       menus: new Map(),
     };
 
+    //  Remplie plus bas, si les groupes sont connus.
+    let rangerLesGroupes = (): void => {};
     const montrer = (): void => {
       let vues = 0;
       for (const [i, carte] of cartes.entries()) {
@@ -199,6 +207,7 @@ export function poserLeRepertoire(doc: Document): number {
       }
       annonce.textContent = compte(vues, cartes.length);
       grille.classList.toggle("wm-repertoire__grille--vide", vues === 0);
+      rangerLesGroupes();
     };
 
     // ── le champ de recherche ──────────────────────────────────────
@@ -250,6 +259,51 @@ export function poserLeRepertoire(doc: Document): number {
       });
       bloc.append(select);
       barre.appendChild(bloc);
+
+      //  ── LES SIX GROUPES EN IMAGES, 26 DÉCEMBRE ─────────────────
+      //
+      //  Six choix qu'on reconnaît à leur emblème et à leur couleur
+      //  valent mieux qu'un menu à dérouler. LE MENU RESTE, caché :
+      //  c'est lui qui filtre, les boutons ne font que le régler, et
+      //  « Tout afficher » les remet à zéro ensemble.
+      if (menu.colonne === "groupe" && groupes.size > 0) {
+        bloc.classList.add("wm-repertoire__champ--groupe");
+        const rang = elt(doc, "div", "wm-repertoire__groupes");
+        rang.setAttribute("role", "group");
+        rang.setAttribute("aria-label", "Choisir un groupe");
+        const boutons = [...groupes].map(([cle, nom]) => {
+          const combien = fiches.filter((f) => f.groupe === nom).length;
+          const b = doc.createElement("button");
+          b.type = "button";
+          b.className = `wm-repertoire__choix wm-groupe--${cle}`;
+          b.disabled = combien === 0;
+          if (images !== null) {
+            const i = doc.createElement("img");
+            i.className = "wm-repertoire__embleme";
+            i.src = `${images}groupes/${cle}.png`;
+            i.alt = "";
+            b.append(i);
+          }
+          b.append(
+            elt(doc, "span", "wm-repertoire__choix-nom", nom),
+            elt(doc, "span", "wm-repertoire__choix-n", String(combien)),
+          );
+          b.addEventListener("click", () => {
+            select.value = select.value === nom ? "" : nom;
+            choix.menus.set("groupe", select.value);
+            montrer();
+          });
+          rang.append(b);
+          return { b, nom };
+        });
+        rangerLesGroupes = () => {
+          const pris = choix.menus.get("groupe") ?? "";
+          for (const { b, nom } of boutons) {
+            b.setAttribute("aria-pressed", String(nom === pris));
+          }
+        };
+        barre.prepend(rang);
+      }
     }
 
     // ── le bouton qui rend la page entière ─────────────────────────
@@ -379,9 +433,19 @@ export function carteDuPersonnage(
   presentation: string | undefined,
   liens: string | undefined,
   groupes: ReadonlyMap<string, string> = new Map(),
+  images: string | null = null,
 ): HTMLElement {
   const f = ficheDuPersonnage(p, groupes);
   const li = elt(doc, "li", "wm-repertoire__carte");
+  //  LA CARTE PORTE SON GROUPE : sa couleur, et l'emblème qui remplit le
+  //  cadre quand il n'y a pas de portrait.
+  if (f.groupe !== "") {
+    const cle = p.groupe.trim().toLowerCase();
+    li.classList.add(`wm-groupe--${cle}`);
+    if (images !== null) {
+      li.style.setProperty("--embleme", `url("${images}groupes/${cle}.png")`);
+    }
+  }
   li.dataset.wmGroupe = f.groupe;
   li.dataset.wmLieu = f.lieu;
   li.dataset.wmOrigine = f.origine;
@@ -456,6 +520,8 @@ export function carteDuPersonnage(
       liste.append(ligne);
     }
     dedans.append(liste);
+  } else {
+    dedans.append(elt(doc, "p", "wm-repertoire__sans", "Sa fiche reste à compléter."));
   }
 
   //  LES DEUX BOUTONS DU PIED, dans l'ordre du générateur. Aucun des
@@ -493,7 +559,7 @@ export function carteDuPersonnage(
  *  RIEN À FAIRE HORS DE LA PAGE : pas de `[data-wm-repertoire]`, pas
  *  d'appel. Ce module tourne sur tout le forum. */
 export async function poserLesPersonnages(
-  { doc = document, lire, sujets, groupes }: {
+  { doc = document, lire, sujets, groupes, images = null }: {
     doc?: Document;
     /** Les personnages et tout ce que les bottins savent : UNE lecture,
      *  pour que la grille et les bottins ne puissent pas se contredire. */
@@ -504,6 +570,8 @@ export async function poserLesPersonnages(
     /** Les six groupes, clé → nom. Vide : pas de pastille, et la
      *  colonne « Groupe » reste hors des menus. */
     groupes?: ReadonlyMap<string, string>;
+    /** L'adresse du dossier `assets/`, ou `null` : ni emblème ni photo. */
+    images?: string | null;
   },
 ): Promise<number> {
   if (doc.querySelector("[data-wm-repertoire]") === null) return 0;
@@ -524,7 +592,7 @@ export async function poserLesPersonnages(
     direLEtat(doc, "vide");
     //  LES BOTTINS SE POSENT QUAND MÊME : personne n'est validé, mais
     //  des visages peuvent déjà être retenus.
-    poserLesBottins(doc, savoir, groupes);
+    poserLesBottins(doc, savoir, groupes, images);
     return 0;
   }
 
@@ -556,12 +624,13 @@ export async function poserLesPersonnages(
           presentations.get(p.forumUserId),
           fichesDeLiens.get(p.forumUserId),
           groupes ?? new Map(),
+          images,
         )
       ),
     );
     posees += liste.length;
   }
-  poserLeRepertoire(doc);
-  poserLesBottins(doc, savoir, groupes);
+  poserLeRepertoire(doc, { groupes, images });
+  poserLesBottins(doc, savoir, groupes, images);
   return posees;
 }

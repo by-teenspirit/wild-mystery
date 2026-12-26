@@ -1092,7 +1092,9 @@ await p.selectOption(".wm-repertoire__menu[data-wm-colonne='lieu']", "Lumirandé
   );
 }
 
-await p.selectOption(".wm-repertoire__menu[data-wm-colonne='groupe']", "Doux");
+//  LE GROUPE SE CHOISIT SUR SON EMBLÈME depuis le 26 décembre ; le menu
+//  reste derrière, et c'est lui que « Tout afficher » vide.
+await p.click(".wm-repertoire__choix.wm-groupe--doux");
 {
   const vu = await vuesApres("deux menus");
   const attendu = TOUS.filter((g) => g[4] === "Lumirandé" && CLAN[g[1]] === "Doux")
@@ -1481,8 +1483,11 @@ console.log("\n── les bottins ──");
       faibles: [...new Set(faibles)],
       debordent: [...document.querySelectorAll("#modernbb *")].filter((e) => {
         const b = e.getBoundingClientRect();
-        //  La barre et le sommaire défilent au doigt depuis le 26 décembre.
-        if (e.closest(".wm-retour, .wm-annexe__sommaire") !== null) return false;
+        //  Ce qui défile au doigt depuis le 26 décembre : la barre, le
+        //  sommaire, les choix et les portraits.
+        if (
+          e.closest(".wm-retour, .wm-annexe__sommaire, .wm-bottin-choix, .wm-bottin-gens") !== null
+        ) return false;
         return b.width > 0 && b.right > document.documentElement.clientWidth + 1;
       }).map((e) => e.className).slice(0, 4),
       //  `08-annexes.css` JUSTIFIE TOUT PARAGRAPHE D'ANNEXE, et une

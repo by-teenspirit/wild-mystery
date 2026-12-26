@@ -34,6 +34,7 @@ import {
   BOTTINS,
   chercherPartout,
   type CleDeBottin,
+  cleDuNom,
   type EtatDeVisage,
   ETATS,
   type Ligne,
@@ -126,6 +127,46 @@ function elt<K extends keyof HTMLElementTagNameMap>(
   if (classe !== "") e.className = classe;
   if (texte !== undefined) e.textContent = texte;
   return e;
+}
+
+/*  UN DESSIN PAR BOTTIN, le même dans le menu et sur la carte du
+    résumé : on retrouve la liste à son signe avant de lire son nom. */
+const DESSINS: Record<ClePage, string> = {
+  "tout-chercher": "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4.5 4.5",
+  personnages: "M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6" +
+    "M16 4.5a3.5 3.5 0 0 1 0 6.3M18 14.5c2 .8 3.5 2.5 3.5 5.5",
+  faceclaims:
+    "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 10v.5M15 10v.5M9 14.5c1.8 1.6 4.2 1.6 6 0",
+  noms: "M4 5h16v14H4zM8 10h8M8 14h5",
+  prenoms: "M4 20l5.5-15h1L16 20M6 15h8M18 12v8",
+  metiers: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+  habitations: "M4 11.5L12 5l8 6.5M6 10v9h12v-9M10 19v-5h4v5",
+  multicomptes: "M8 4h12v12H8zM16 16v4H4V8h4",
+};
+function dessin(doc: Document, cle: ClePage): SVGElement {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = doc.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "wm-bottin-dessin");
+  const trait = doc.createElementNS(NS, "path");
+  trait.setAttribute("d", DESSINS[cle]);
+  svg.append(trait);
+  return svg;
+}
+
+/** La photo d'une ville, posée derrière son nom. « Ailleurs » n'en a
+ *  pas : seules les villes du fichier sont demandées. */
+function poserLaPhoto(
+  tete: HTMLElement,
+  ville: string,
+  s: Savoir,
+  images: string | null,
+): void {
+  if (images === null || !s.villes.some((v) => v.nom === ville)) return;
+  const nom = cleDuNom(ville).replaceAll(" ", "-");
+  tete.classList.add("wm-bottin-tete-ville--photo");
+  tete.style.setProperty("--photo", `url("${images}zones/${nom}.jpg")`);
 }
 
 /** Un nom, qui mène au compte quand on le connaît. */
@@ -299,7 +340,7 @@ function pageDesVisages(doc: Document, s: Savoir): HTMLElement {
   return page;
 }
 
-function pageDesMetiers(doc: Document, s: Savoir): HTMLElement {
+function pageDesMetiers(doc: Document, s: Savoir, images: string | null): HTMLElement {
   const villes = bottinDesMetiers(s.personnages, s.villes);
   let ville = "";
   const filtre = choix(
@@ -318,8 +359,20 @@ function pageDesMetiers(doc: Document, s: Savoir): HTMLElement {
       );
       if (lieux.length === 0) return [];
       const bloc = elt(doc, "section", "wm-bottin-ville");
-      bloc.append(elt(doc, "h2", "wm-bottin-ville__nom", v.nom));
       const tenus = lieux.filter((l) => l.gens.length > 0);
+      const actifs = tenus.reduce((n, l) => n + l.gens.length, 0);
+      const bande = elt(doc, "div", "wm-bottin-quartier__tete wm-bottin-tete-ville");
+      bande.append(elt(doc, "h2", "wm-bottin-ville__nom", v.nom));
+      if (actifs > 0) {
+        bande.append(elt(
+          doc,
+          "span",
+          "wm-bottin-quartier__combien",
+          actifs > 1 ? `${actifs} personnages y travaillent` : "1 personnage y travaille",
+        ));
+      }
+      poserLaPhoto(bande, v.nom, s, images);
+      bloc.append(bande);
       if (tenus.length > 0) {
         const grille = elt(doc, "div", "wm-bottin-lieux");
         for (const l of tenus) {
@@ -355,9 +408,14 @@ function pageDesMetiers(doc: Document, s: Savoir): HTMLElement {
       if (vides.length > 0) {
         const note = elt(doc, "p", "wm-bottin-vides");
         note.append(
-          elt(doc, "b", "", "Personne n'y travaille encore : "),
-          vides.map((l) => l.genre === "" ? l.nom : `${l.nom} (${l.genre.toLowerCase()})`)
-            .join(", "),
+          elt(doc, "b", "", "Personne n'y travaille encore"),
+          ...vides.map((l) => {
+            const lieu = elt(doc, "span", "wm-bottin-libre", l.nom);
+            if (l.genre !== "") {
+              lieu.append(elt(doc, "span", "wm-bottin-libre__genre", l.genre.toLowerCase()));
+            }
+            return lieu;
+          }),
         );
         bloc.append(note);
       }
@@ -372,6 +430,7 @@ function pageDesHabitations(
   doc: Document,
   s: Savoir,
   groupes: ReadonlyMap<string, string>,
+  images: string | null,
 ): HTMLElement {
   const villes = bottinDesHabitations(s.personnages, s.villes, s.logements.types);
   let ville = "";
@@ -433,7 +492,8 @@ function pageDesHabitations(
         const vus = flous.length +
           types.reduce((n, t) => n + t.logements.reduce((m, l) => m + l.gens.length, 0), 0);
         const bloc = elt(doc, "section", "wm-bottin-quartier");
-        const tete = elt(doc, "div", "wm-bottin-quartier__tete");
+        const tete = elt(doc, "div", "wm-bottin-quartier__tete wm-bottin-tete-ville");
+        poserLaPhoto(tete, v.nom, s, images);
         tete.append(
           elt(doc, "h2", "wm-bottin-quartier__nom", v.nom),
           elt(
@@ -526,24 +586,63 @@ function pageDesMulticomptes(
   }).page;
 }
 
-/** Combien de lignes montre le résumé d'un bottin. */
+/** Combien de lignes montre le résumé d'un bottin. Les visages en ont
+ *  huit : c'est la liste qu'on vient lire, et sa carte est double. */
 const EXTRAIT = 4;
+const EXTRAIT_DES_VISAGES = 8;
+const EXTRAIT_DES_GENS = 8;
 
-function pageDeRecherche(doc: Document, s: Savoir): HTMLElement {
+/** Les personnages en portraits, au-dessus des listes. */
+function rangeeDePortraits(doc: Document, s: Savoir, images: string | null): HTMLElement {
+  const bloc = elt(doc, "section", "wm-bottin-gens");
+  for (const p of s.personnages.slice(0, EXTRAIT_DES_GENS)) {
+    const cle = p.groupe.trim().toLowerCase();
+    const a = elt(doc, "a", `wm-bottin-gens__un${cle === "" ? "" : ` wm-groupe--${cle}`}`);
+    a.href = p.forumUserId > 0 ? `/u${p.forumUserId}` : "#personnages";
+    const rond = elt(doc, "span", "wm-bottin-gens__rond");
+    if (cle !== "" && images !== null) {
+      rond.style.backgroundImage = `url("${images}groupes/${cle}.png")`;
+    }
+    if (p.avatar !== "") {
+      const img = elt(doc, "img", "wm-bottin-gens__portrait");
+      img.src = p.avatar;
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", () => img.remove(), { once: true });
+      rond.append(img);
+    }
+    a.append(rond, elt(doc, "span", "wm-bottin-gens__nom", p.nom));
+    bloc.append(a);
+  }
+  const tous = elt(
+    doc,
+    "a",
+    "wm-bottin-lien wm-bottin-gens__tous",
+    s.personnages.length > 1
+      ? `Voir les ${s.personnages.length} personnages`
+      : "Voir les personnages",
+  );
+  tous.href = "#personnages";
+  bloc.append(tous);
+  return bloc;
+}
+
+function pageDeRecherche(doc: Document, s: Savoir, images: string | null): HTMLElement {
   const sommaire = toutesLesLignes(s);
   return pageDeBottin(doc, "tout-chercher", [], (q) => {
     if (q === "") {
-      const grille = elt(doc, "div", "wm-bottin-lieux");
+      const grille = elt(doc, "div", "wm-bottin-resumes");
       for (const cle of BOTTINS) {
         const lignes = sommaire.get(cle) ?? [];
-        const carte = elt(doc, "section", "wm-bottin-lieu");
+        const carte = elt(doc, "section", `wm-bottin-lieu wm-bottin-resume--${cle}`);
         const tete = elt(doc, "div", "wm-bottin-lieu__tete");
         tete.append(
+          dessin(doc, cle),
           elt(doc, "h2", "wm-bottin-lieu__nom", TEXTES[cle].mot),
           elt(doc, "span", "wm-bottin-lieu__combien", String(lignes.length)),
         );
         const ul = elt(doc, "ul", "wm-bottin-rangs");
-        for (const l of lignes.slice(0, EXTRAIT)) {
+        for (const l of lignes.slice(0, cle === "faceclaims" ? EXTRAIT_DES_VISAGES : EXTRAIT)) {
           const li = elt(doc, "li", "wm-bottin-rang");
           li.append(
             elt(doc, "span", "wm-bottin-rang__quoi", l.quoi),
@@ -554,10 +653,14 @@ function pageDeRecherche(doc: Document, s: Savoir): HTMLElement {
         const voir = elt(doc, "a", "wm-bottin-lien wm-bottin-voir", "Voir la liste");
         voir.href = `#${cle}`;
         voir.setAttribute("aria-label", `Voir la liste : ${TEXTES[cle].mot}`);
-        carte.append(tete, ul, voir);
+        if (lignes.length === 0) {
+          carte.append(tete, elt(doc, "p", "wm-bottin-note", "Personne pour l'instant."), voir);
+        } else carte.append(tete, ul, voir);
         grille.append(carte);
       }
-      return [grille];
+      return s.personnages.length === 0
+        ? [grille]
+        : [rangeeDePortraits(doc, s, images), grille];
     }
     const reponses = chercherPartout(q, sommaire);
     if (reponses.length === 0) return null;
@@ -583,6 +686,7 @@ export function poserLesBottins(
   doc: Document,
   s: Savoir,
   groupes: ReadonlyMap<string, string> = new Map(),
+  images: string | null = null,
 ): number {
   const menu = doc.querySelector<HTMLElement>(".wm-bottins .wm-bottins__onglets");
   const colonne = doc.querySelector("[data-wm-repertoire]")?.closest<HTMLElement>(
@@ -599,13 +703,13 @@ export function poserLesBottins(
 
   const sommaire = toutesLesLignes(s);
   const pages = new Map<ClePage, HTMLElement>([
-    ["tout-chercher", pageDeRecherche(doc, s)],
+    ["tout-chercher", pageDeRecherche(doc, s, images)],
     ["personnages", gens],
     ["faceclaims", pageDesVisages(doc, s)],
     ["noms", pageDesLignes(doc, "noms", sommaire.get("noms") ?? [])],
     ["prenoms", pageDesLignes(doc, "prenoms", sommaire.get("prenoms") ?? [])],
-    ["metiers", pageDesMetiers(doc, s)],
-    ["habitations", pageDesHabitations(doc, s, groupes)],
+    ["metiers", pageDesMetiers(doc, s, images)],
+    ["habitations", pageDesHabitations(doc, s, groupes, images)],
     ["multicomptes", pageDesMulticomptes(doc, s, groupes)],
   ]);
   colonne.replaceChildren(...pages.values());
@@ -618,7 +722,9 @@ export function poserLesBottins(
     const li = doc.createElement("li");
     const a = elt(doc, "a", "wm-bottins__entree");
     a.href = `#${cle}`;
-    a.append(elt(doc, "span", "", TEXTES[cle].mot));
+    const nom = elt(doc, "span", "wm-bottins__nom");
+    nom.append(dessin(doc, cle), TEXTES[cle].mot);
+    a.append(nom);
     const n = cle === "tout-chercher"
       ? null
       : cle === "personnages"

@@ -65,6 +65,7 @@
      · css/55-au-telephone.css
      · css/57-mes-rp.css
      · css/58-page-par-page.css
+     · css/59-le-repertoire.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -44912,5 +44913,425 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 #modernbb .wm-carnet__grille img {
   max-width: 100%;
   object-fit: scale-down;
+}
+
+
+#modernbb .wm-bottins__nom {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-bottin-dessin {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+#modernbb .wm-bottin-page--personnages .wm-annexe__chapo {
+  max-width: 92ch;
+  font-size: 19px;
+  hyphens: none;
+  line-height: 1.5;
+  text-align: left;
+}
+
+#modernbb .wm-repertoire__groupes {
+  display: grid;
+  width: 100%;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+#modernbb .wm-repertoire__champ--groupe {
+  display: none;
+}
+
+#modernbb .wm-repertoire__groupes button.wm-repertoire__choix {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px) var(--wm-espace-4, 4px) var(--wm-espace-4, 4px);
+  border: 2px solid transparent;
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: 0;
+  background: var(--fond-groupe, #f3e1d2);
+  color: var(--texte-groupe, #4e3b30);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-repertoire__groupes button.wm-repertoire__choix:hover:not(:disabled),
+#modernbb .wm-repertoire__groupes button.wm-repertoire__choix:focus-visible,
+#modernbb .wm-repertoire__groupes button.wm-repertoire__choix[aria-pressed="true"] {
+  border-color: currentcolor;
+}
+
+#modernbb .wm-repertoire__groupes button.wm-repertoire__choix:disabled {
+  background: transparent;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: default;
+}
+
+#modernbb .wm-repertoire__choix:disabled .wm-repertoire__embleme {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+#modernbb .wm-repertoire__embleme {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--wm-rayon-sm, 6px);
+  object-fit: cover;
+}
+
+#modernbb .wm-repertoire__choix-n {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-repertoire__barre :is(.wm-repertoire__saisie, .wm-repertoire__menu, .wm-repertoire__vider) {
+  height: 44px;
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-repertoire__barre .wm-repertoire__champ:has(> .wm-repertoire__saisie) {
+  min-width: 220px;
+  flex: 1 1 240px;
+}
+
+#modernbb .wm-repertoire__compte {
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-repertoire__cadre {
+  overflow: hidden;
+  border-bottom: 4px solid var(--fond-groupe, #f3e1d2);
+}
+
+#modernbb .wm-repertoire__portrait--vide {
+  background: var(--embleme, none) center / cover no-repeat var(--fond-groupe, #f3e1d2);
+}
+
+#modernbb .wm-repertoire__cadre .wm-repertoire__groupe {
+  padding: 4px var(--wm-espace-10, 10px);
+  font-size: 11px;
+}
+
+#modernbb .wm-repertoire__portrait--vide + .wm-repertoire__groupe {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__fc {
+  font-size: 11px;
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__nom {
+  font-size: 19px;
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__faits {
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__fait {
+  font-size: 12px;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__dedans {
+  padding-right: var(--wm-espace-12, 12px);
+  padding-left: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__cle {
+  min-width: 42px;
+  font-size: 10.5px;
+}
+
+#modernbb .wm-annexe .wm-repertoire__carte p.wm-repertoire__sans {
+  margin: auto 0 0;
+  padding-top: var(--wm-espace-14, 14px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  font-style: italic;
+  text-align: left;
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__liens > li {
+  flex: 1 1 0;
+}
+
+#modernbb .wm-repertoire__carte .wm-repertoire__lien {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+#modernbb .wm-bottin-gens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-16, 16px) var(--wm-espace-20, 20px);
+}
+
+#modernbb a.wm-bottin-gens__un {
+  display: flex;
+  width: 84px;
+  align-items: center;
+  flex-direction: column;
+  color: var(--wm-encre, #2e2018);
+  font-size: 13px;
+  font-weight: var(--wm-graisse-gras, 700);
+  gap: var(--wm-espace-6, 6px);
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+#modernbb a.wm-bottin-gens__un:hover,
+#modernbb a.wm-bottin-gens__un:focus-visible {
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-bottin-gens__rond {
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--texte-groupe, #4e3b30);
+  border-radius: 50%;
+  background: center / cover no-repeat var(--fond-groupe, #f3e1d2);
+}
+
+#modernbb .wm-bottin-gens__portrait {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb a.wm-bottin-gens__tous {
+  align-self: center;
+  padding: var(--wm-espace-10, 10px) 0;
+}
+
+#modernbb .wm-bottin-resumes {
+  display: grid;
+  gap: var(--wm-espace-14, 14px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#modernbb .wm-bottin-resumes > .wm-bottin-lieu {
+  min-width: 0;
+}
+
+#modernbb .wm-bottin-resumes > .wm-bottin-resume--faceclaims {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+#modernbb .wm-bottin-resumes .wm-bottin-lieu__tete {
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--wm-accent-terre, #8b4725);
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-annexe .wm-bottin-resumes h2.wm-bottin-lieu__nom {
+  font-size: 18px;
+}
+
+#modernbb .wm-bottin-resumes .wm-bottin-lieu__combien {
+  padding: 1px var(--wm-espace-10, 10px);
+  border-radius: 999px;
+  margin-left: auto;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-bottin-resumes .wm-bottin-rang {
+  align-items: baseline;
+}
+
+#modernbb .wm-bottin-resumes .wm-bottin-rang__qui {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-bottin-resume--faceclaims .wm-bottin-rangs {
+  display: grid;
+  column-gap: var(--wm-espace-24, 24px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-bottin-resume--faceclaims .wm-bottin-rang {
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-direction: column;
+  border-top: 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  gap: 0;
+}
+
+#modernbb .wm-bottin-resume--faceclaims .wm-bottin-rang > .wm-bottin-rang__qui {
+  text-align: left;
+}
+
+#modernbb .wm-annexe .wm-bottin-resumes p.wm-bottin-note {
+  padding: var(--wm-espace-12, 12px) 0;
+}
+
+#modernbb .wm-bottin-lettres {
+  column-gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-bottin-lettre {
+  display: grid;
+  box-sizing: border-box;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px) var(--wm-espace-6, 6px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  margin-bottom: var(--wm-espace-14, 14px);
+  background: var(--wm-fond-surface, #fffbf7);
+  gap: var(--wm-espace-14, 14px);
+  grid-template-columns: 26px minmax(0, 1fr);
+}
+
+#modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-lettre__titre {
+  padding: var(--wm-espace-8, 8px) 0 0;
+  border: 0;
+  text-align: center;
+}
+
+#modernbb .wm-bottin-ville {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bottin-tete-ville--photo {
+  min-height: 84px;
+  align-items: flex-end;
+  background: linear-gradient(to top, rgb(30 18 12 / 88%), rgb(30 18 12 / 30%)),
+    var(--photo) center / cover var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-annexe .wm-bottin-page .wm-bottin-tete-ville h2 {
+  margin: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: 22px;
+}
+
+#modernbb .wm-bottin-ville > .wm-bottin-lieux {
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px) 0;
+}
+
+#modernbb .wm-bottin-ville .wm-bottin-lieu {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-vides {
+  display: grid;
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+  margin: 0;
+  gap: 0 var(--wm-espace-20, 20px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+
+#modernbb .wm-bottin-vides > b {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-bottin-libre {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: var(--wm-espace-8, 8px) 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+  line-height: 1.35;
+}
+
+#modernbb .wm-bottin-libre__genre {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12.5px;
+}
+
+@media (max-width: 1100px) {
+  #modernbb .wm-repertoire__groupes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-bottin-resumes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  #modernbb .wm-repertoire__barre {
+    padding: var(--wm-espace-12, 12px);
+  }
+
+  #modernbb .wm-repertoire__groupes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-repertoire__carte:not(.wm-repertoire__carte--filtree) {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+  }
+
+  #modernbb .wm-repertoire__carte .wm-repertoire__cadre {
+    border-right: 4px solid var(--fond-groupe, #f3e1d2);
+    border-bottom: 0;
+    background: var(--fond-groupe, #f3e1d2);
+  }
+
+  #modernbb .wm-repertoire__carte .wm-repertoire__portrait {
+    height: 100%;
+    min-height: 124px;
+    aspect-ratio: auto;
+  }
+
+  #modernbb .wm-bottin-choix {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-bottin-choix button.wm-bottin-choix__bouton {
+    min-height: 42px;
+    flex: none;
+  }
+
+  #modernbb .wm-bottin-gens {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-bottin-gens > * {
+    flex: none;
+  }
+
+  #modernbb .wm-bottin-resumes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-bottin-resumes > .wm-bottin-resume--faceclaims {
+    grid-column: auto;
+    grid-row: auto;
+  }
 }
 

@@ -234,6 +234,7 @@ async function poserLeRepertoireAJour(): Promise<void> {
   await poserLesPersonnages({
     doc: document,
     groupes,
+    images: RACINE.replace(/data\/$/, "assets/"),
     //  LES PERSONNAGES, LES VISAGES RETENUS ET LES FICHIERS des bottins :
     //  `bottin-du-forum.ts` les réunit, pour cette page et pour la fiche
     //  de présentation.
