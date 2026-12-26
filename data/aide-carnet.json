@@ -92,14 +92,70 @@
     },
     "mon-pokedex": {
       "titre": "Mon Pokédex",
-      "aQuoi": "Pour suivre ce que tu as croisé et ce que tu as attrapé parmi les espèces de Rhode.",
+      "aQuoi": "Ton Pokédex garde la trace de chaque espèce de Rhode que tu as croisée en RP, et de celles que tu as attrapées. Il te montre aussi où chercher celles qui te manquent.",
       "gestes": [
-        "Il se remplit tout seul : croiser une espèce suffit à débloquer sa silhouette.",
-        "Une case pleine veut dire « attrapé », une silhouette veut dire « vu ».",
-        "Filtre par zone pour voir ce qu'il te reste à croiser quelque part.",
-        "Les espèces hors nature — les cadeaux, les fossiles — n'apparaissent qu'une fois obtenues."
+        "Tu n'as rien à remplir : le Pokédex se met à jour tout seul à la clôture de tes RP.",
+        "Une silhouette sombre, c'est une espèce que tu n'as jamais croisée.",
+        "Une image grise, c'est une espèce croisée mais pas encore attrapée.",
+        "Une image en couleur avec une Poké Ball, c'est une espèce attrapée.",
+        "Clique une case pour ouvrir sa fiche : où la trouver, à quels niveaux, de jour ou de nuit."
       ],
-      "capture": "img/aide/mon-pokedex.png"
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/pokedex-ecran.png",
+          "points": [
+            "Le bouton « Zone » : choisis une zone pour n'en voir que les espèces.",
+            "Tes totaux : combien d'espèces tu as attrapées et croisées, sur tout Rhode.",
+            "La liste des espèces, quarante par page, avec sa recherche et ses filtres.",
+            "La fiche de l'espèce que tu as cliquée."
+          ]
+        },
+        {
+          "titre": "Choisir une zone",
+          "capture": "img/aide/pokedex-zones.png",
+          "points": [
+            "Les paliers trient les zones : Palier 1, 2, 3, ou « Ailleurs ».",
+            "« Toutes » remet toutes les espèces de Rhode.",
+            "Chaque zone dit ce que tu y as déjà fait (« 2 vus · 1 pris ») et combien d'espèces elle abrite. Sa barre se remplit : en foncé ce que tu as attrapé, en clair ce que tu as seulement croisé."
+          ]
+        },
+        {
+          "titre": "Chercher et filtrer",
+          "capture": "img/aide/pokedex-chercher.png",
+          "points": [
+            "Le compteur de la liste : ce que tu as croisé et attrapé dans ce que tu regardes.",
+            "Tape un numéro pour trouver n'importe quelle espèce, ou un nom pour retrouver une espèce que tu as déjà croisée.",
+            "« Croisées » et « Attrapées » ne gardent que ces cases-là. « Toutes » les remet toutes."
+          ]
+        },
+        {
+          "titre": "Lire une case",
+          "capture": "img/aide/pokedex-cases.png",
+          "points": [
+            "Attrapée : l'image en couleur, son nom et une Poké Ball dans le coin.",
+            "Croisée : l'image en gris et son nom. Tu l'as vue, il te reste à l'attraper.",
+            "Jamais croisée : une silhouette et son numéro, sans nom."
+          ]
+        },
+        {
+          "titre": "La fiche d'une espèce",
+          "capture": "img/aide/pokedex-fiche.png",
+          "points": [
+            "Où tu en es avec elle : attrapée, croisée, ou pas encore croisée.",
+            "Combien de fois tu l'as attrapée, la zone où elle vit, ses niveaux, si elle sort de jour, de nuit ou les deux, et la date de ta première rencontre.",
+            "« Chercher dans… » t'emmène au forum de sa zone, pour y ouvrir un RP de chasse."
+          ]
+        }
+      ],
+      "precisions": [
+        "Rien n'est acquis avant la clôture : une espèce croisée ou attrapée s'inscrit quand ton RP en zone sauvage est clos et son bilan validé.",
+        "Sans RP à clore : ton starter, une adoption au refuge, un échange miracle ou un fossile ranimé s'inscrivent tout de suite.",
+        "« Ailleurs » : les espèces qui ne vivent dans aucune zone, comme les fossiles, les évolutions et les apparitions des brèches.",
+        "Une espèce jamais croisée : sa fiche reste presque vide, à toi d'aller la trouver.",
+        "Une zone à partager : la zone choisie s'écrit dans l'adresse de la page. Garde-la en favori ou envoie-la à quelqu'un."
+      ],
+      "capture": null
     },
     "gestion-des-liens": {
       "titre": "Gestion des liens",

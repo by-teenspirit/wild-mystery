@@ -52,7 +52,48 @@ export type AideDUnePage = {
    *  citations ne comptent pas » n'est pas quelque chose à faire. */
   readonly precisions: readonly string[];
   readonly capture: string | null;
+  /** Le pas à pas, une capture annotée par étape.
+   *
+   *  « Un tuto avec des explications, des points, des numéros, des
+   *  captures, tout ce qu'il faut pour que les gens comprennent » —
+   *  26 décembre, pour le Pokédex.
+   *
+   *  LES NUMÉROS DE LA LISTE SONT CEUX DE L'IMAGE : le point 2 décrit
+   *  la pastille 2. C'est pour ça qu'une étape garde ses points dans
+   *  l'ordre où ils sont écrits — un point en moins décalerait tous
+   *  les suivants. Une étape sans point n'apprend rien : on la laisse
+   *  tomber, comme une page sans geste. */
+  readonly etapes: readonly EtapeDeLAide[];
 };
+
+export type EtapeDeLAide = {
+  readonly titre: string;
+  readonly capture: string | null;
+  readonly points: readonly string[];
+};
+
+function textes(x: unknown): string[] {
+  return Array.isArray(x)
+    ? x.filter((g): g is string => typeof g === "string" && g.trim() !== "")
+    : [];
+}
+
+function etapesDepuis(x: unknown): EtapeDeLAide[] {
+  if (!Array.isArray(x)) return [];
+  const rendues: EtapeDeLAide[] = [];
+  for (const e of x) {
+    if (typeof e !== "object" || e === null) continue;
+    const v = e as Record<string, unknown>;
+    const points = textes(v.points);
+    if (typeof v.titre !== "string" || v.titre.trim() === "" || points.length === 0) continue;
+    rendues.push({
+      titre: v.titre,
+      capture: typeof v.capture === "string" && v.capture.trim() !== "" ? v.capture : null,
+      points,
+    });
+  }
+  return rendues;
+}
 
 /** Relit `data/aide-carnet.json` et rend une aide par clé de page.
  *
@@ -67,9 +108,7 @@ export function aidesDepuis(brut: unknown): ReadonlyMap<string, AideDUnePage> {
   for (const [cle, valeur] of Object.entries(pages as Record<string, unknown>)) {
     if (typeof valeur !== "object" || valeur === null) continue;
     const v = valeur as Record<string, unknown>;
-    const gestes = Array.isArray(v.gestes)
-      ? v.gestes.filter((g): g is string => typeof g === "string" && g.trim() !== "")
-      : [];
+    const gestes = textes(v.gestes);
     if (typeof v.titre !== "string" || typeof v.aQuoi !== "string") continue;
     if (v.titre.trim() === "" || v.aQuoi.trim() === "" || gestes.length === 0) continue;
     aides.set(cle, {
@@ -79,13 +118,22 @@ export function aidesDepuis(brut: unknown): ReadonlyMap<string, AideDUnePage> {
       //  FACULTATIVES : une page sans précision n'en affiche pas, et
       //  l'absence ne refuse pas l'aide entière — contrairement aux
       //  gestes, sans lesquels il n'y a rien à apprendre.
-      precisions: Array.isArray(v.precisions)
-        ? v.precisions.filter((x): x is string => typeof x === "string" && x.trim() !== "")
-        : [],
+      precisions: textes(v.precisions),
       capture: typeof v.capture === "string" && v.capture.trim() !== "" ? v.capture : null,
+      etapes: etapesDepuis(v.etapes),
     });
   }
   return aides;
+}
+
+/** « Rien n'est acquis avant la clôture : une espèce… » → la tête
+ *  avant les deux-points, et la suite. Une tête de plus de 45 signes
+ *  n'en est pas une : c'est une phrase qui contient deux-points, et
+ *  la mettre en gras en ferait un pavé. */
+export function enTete(x: string): [string | null, string] {
+  const i = x.indexOf(" : ");
+  if (i < 3 || i > 45) return [null, x];
+  return [x.slice(0, i), x.slice(i + 3)];
 }
 
 function element(doc: Document, balise: string, classe: string, texte?: string): HTMLElement {
@@ -173,19 +221,69 @@ function panneau(
   corps.appendChild(element(doc, "p", "wm-aide__titre", `À quoi sert cette page`));
   corps.appendChild(element(doc, "p", "wm-aide__quoi", a.aQuoi));
 
-  corps.appendChild(element(doc, "p", "wm-aide__titre", "Comment s'en servir"));
+  corps.appendChild(
+    element(
+      doc,
+      "p",
+      "wm-aide__titre",
+      a.etapes.length > 0 ? "En bref" : "Comment s'en servir",
+    ),
+  );
   const liste = element(doc, "ul", "wm-aide__gestes");
   for (const g of a.gestes) liste.appendChild(element(doc, "li", "", g));
   corps.appendChild(liste);
+
+  a.etapes.forEach((e, i) => {
+    const bloc = element(doc, "section", "wm-aide__etape");
+    const tete = element(doc, "div", "wm-aide__etape-tete");
+    tete.appendChild(element(doc, "span", "wm-aide__etape-no", `Étape ${i + 1}`));
+    tete.appendChild(element(doc, "h3", "wm-aide__etape-titre", e.titre));
+    bloc.appendChild(tete);
+    if (e.capture !== null && depot !== null) {
+      //  UN LIEN VERS L'IMAGE ENTIÈRE : le tiroir fait 26rem, et sur un
+      //  écran large on veut parfois lire la capture en grand.
+      const lien = doc.createElement("a");
+      lien.className = "wm-aide__etape-image";
+      lien.href = `${depot}${e.capture}`;
+      lien.target = "_blank";
+      lien.rel = "noopener";
+      const img = doc.createElement("img");
+      img.className = "wm-aide__capture";
+      img.src = `${depot}${e.capture}`;
+      img.alt = `${e.titre} : la capture, avec ses repères numérotés`;
+      img.loading = "lazy";
+      lien.appendChild(img);
+      bloc.appendChild(lien);
+    }
+    const ol = element(doc, "ol", "wm-aide__reperes");
+    for (const pt of e.points) ol.appendChild(element(doc, "li", "", pt));
+    bloc.appendChild(ol);
+    corps.appendChild(bloc);
+  });
 
   //  LES PRÉCISIONS APRÈS LES GESTES, et sous leur propre titre : on
   //  vient ici pour savoir quoi faire, et on reste pour savoir
   //  comment ça marche.
   if (a.precisions.length > 0) {
-    corps.appendChild(element(doc, "p", "wm-aide__titre", "Bon à savoir"));
+    //  UN ENCART, ET PAS UNE LISTE DE PLUS : « améliore "bon à savoir" »
+    //  — 26 décembre. Le titre entre dans la boîte avec sa pastille, et
+    //  chaque point ouvre sur ce qu'il faut retenir, en gras.
+    const encart = element(doc, "section", "wm-aide__savoir");
+    const tete = element(doc, "p", "wm-aide__savoir-tete");
+    const signe = element(doc, "span", "wm-aide__savoir-signe", "i");
+    signe.setAttribute("aria-hidden", "true");
+    tete.append(signe, doc.createTextNode("Bon à savoir"));
+    encart.appendChild(tete);
     const notes = element(doc, "ul", "wm-aide__precisions");
-    for (const x of a.precisions) notes.appendChild(element(doc, "li", "", x));
-    corps.appendChild(notes);
+    for (const x of a.precisions) {
+      const li = doc.createElement("li");
+      const [tetiere, suite] = enTete(x);
+      if (tetiere !== null) li.append(element(doc, "strong", "", tetiere), ` : ${suite}`);
+      else li.textContent = x;
+      notes.appendChild(li);
+    }
+    encart.appendChild(notes);
+    corps.appendChild(encart);
   }
 
   p.appendChild(corps);

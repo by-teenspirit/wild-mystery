@@ -333,6 +333,7 @@ src/adaptateurs/navigateur/marqueurs.test.ts
 src/adaptateurs/navigateur/marqueurs.ts
 src/adaptateurs/navigateur/mes-onglets.ts
 src/adaptateurs/navigateur/module-accueil.ts
+src/adaptateurs/navigateur/module-aide.test.ts
 src/adaptateurs/navigateur/module-aide.ts
 src/adaptateurs/navigateur/module-annexes.ts
 src/adaptateurs/navigateur/module-attente.test.ts

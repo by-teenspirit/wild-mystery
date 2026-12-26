@@ -4767,6 +4767,115 @@ const RP = [
 }
 
 {
+  //  « UN TAG "À JOUR" OU "À RÉPONDRE" » ET « TRIER LES RPS : ALPHABÉTIQUE,
+  //  PAR ORDRE DE DERNIÈRE RÉPONSE » — 26 décembre.
+  const { q } = await monter({ lesRp: RP });
+  await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.waitForTimeout(300);
+  const tours = await q.evaluate(() =>
+    Object.fromEntries([...document.querySelectorAll("[data-wm-rp-attente] [data-wm-rp-sujet]")]
+      .map((
+        e,
+      ) => [
+        e.getAttribute("data-wm-rp-sujet"),
+        e.querySelector("[data-wm-rp-tour]")?.textContent?.trim() ?? null,
+      ]))
+  );
+  await q.click('[data-wm-rp-vue="tableau"]');
+  await q.selectOption("[data-wm-rp-tri]", "alpha");
+  await q.waitForTimeout(250);
+  const alpha = await q.evaluate(() =>
+    [...document.querySelectorAll('[data-wm-rp-colonne="en-cours"] [data-wm-rp-carte]')]
+      .map((c) => c.getAttribute("data-wm-rp-carte"))
+  );
+  await q.selectOption("[data-wm-rp-tri]", "recent");
+  await q.waitForTimeout(250);
+  const recent = await q.evaluate(() =>
+    [...document.querySelectorAll('[data-wm-rp-colonne="en-cours"] [data-wm-rp-carte]')]
+      .map((c) => c.getAttribute("data-wm-rp-carte"))
+  );
+  const retenu = await q.evaluate(() => localStorage.getItem("wm.rp.tri"));
+  await q.selectOption("[data-wm-rp-tri]", "defaut");
+  dire(
+    "« À JOUR » / « À RÉPONDRE » SUR CHAQUE RP QUI VIT, ET LE TRI SE CHOISIT ET SE RETIENT",
+    tours["996"] === "À répondre" && tours["977"] === "À jour" &&
+      alpha.join() === "996,977" && recent.join() === "977,996" && retenu === "recent",
+    JSON.stringify({ tours, alpha, recent, retenu }),
+  );
+  await q.close();
+}
+
+{
+  //  « DANS LE FIL, CACHE PAS LES RPS SOLO » — 26 décembre : ils ont leur
+  //  partie visible, et ne sont plus un pli du reste.
+  const { q } = await monter({
+    lesRp: [...RP, {
+      sujet_id: 402,
+      titre: "Ce que cache la vase",
+      forum_id: 9,
+      forum_nom: "Forêt Marécageuse",
+      reponses: 7,
+      dernier_le: "2026-12-20T10:00:00Z",
+      dernier_auteur: "Arceus",
+      dernier_message: 3,
+      extrait: "",
+      etat: "solo",
+      ordre: 0,
+    }],
+  });
+  await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.click('[data-wm-rp-vue="attente"]');
+  await q.waitForTimeout(300);
+  const vu = await q.evaluate(() => ({
+    parties: [...document.querySelectorAll("[data-wm-rp-partie]")]
+      .map((p) => p.getAttribute("data-wm-rp-partie")),
+    solo: [...document.querySelectorAll('[data-wm-rp-partie="solo"] [data-wm-rp-sujet]')]
+      .map((e) => e.textContent.includes("7 messages")),
+    pliSolo: document.querySelector('[data-wm-rp-pli="solo"]') !== null,
+  }));
+  dire(
+    "LES SOLOS SONT VISIBLES DANS LE FIL, ENTRE « CHEZ LES AUTRES » ET LE RESTE",
+    vu.parties.join() === "a-moi,chez-les-autres,solo,reste" && vu.solo.join() === "true" &&
+      vu.pliSolo === false,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  « UN TUTO AVEC DES EXPLICATIONS, DES POINTS, DES NUMÉROS, DES
+  //  CAPTURES » — 26 décembre. Le « ? » du Pokédex porte cinq étapes,
+  //  chacune avec sa capture et autant de repères que de points, puis
+  //  « Bon à savoir » en encart dont chaque point ouvre en gras.
+  const { q } = await monter({});
+  await q.click('[data-wm-carnet-onglet="mon-pokedex"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-carnet-page="mon-pokedex"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-mon-pokedex");
+    return {
+      ouvert: a?.hidden === false,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        no: e.querySelector(".wm-aide__etape-no")?.textContent,
+        image: /img\/aide\/pokedex-[a-z]+\.png$/.test(e.querySelector("img")?.src ?? ""),
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+      gras: [...(a?.querySelectorAll(".wm-aide__savoir li strong") ?? [])].length,
+      taille: a ? getComputedStyle(a.querySelector(".wm-aide__reperes li")).fontSize : null,
+    };
+  });
+  dire(
+    "LE « ? » DU POKÉDEX : CINQ ÉTAPES ILLUSTRÉES ET NUMÉROTÉES, PUIS « BON À SAVOIR » EN ENCART",
+    vu.ouvert && vu.etapes.length === 5 && vu.etapes.every((e) => e.image && e.points >= 3) &&
+      vu.etapes[0].no === "Étape 1" && vu.gras === 5 && vu.taille === "11.5px",
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
   //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
   //  deux vues.
