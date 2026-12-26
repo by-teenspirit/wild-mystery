@@ -63,6 +63,9 @@ export type Moment = {
   /** L'époque en mots (0168) : « on a souvent pas la date exacte ». */
   epoque?: string;
   image?: string;
+  /** Le côté où l'image flotte (0172) : « en float, soit à gauche,
+   *  soit à droite ». */
+  image_cote?: "gauche" | "droite";
   /** L'ordre choisi (0168) : les flèches le règlent. */
   ordre?: number;
 };
@@ -670,10 +673,43 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       m.image = v.slice(0, 400);
       void ecrireLeMoment(m, { image: m.image });
     });
+    //  LE CÔTÉ DE L'IMAGE (0172) : elle flotte, le texte l'entoure.
+    const cote = doc.createElement("span");
+    cote.className = "wm-forme__segs wm-histoire__moment-cote";
+    cote.setAttribute("role", "group");
+    cote.setAttribute("aria-label", `Le côté de l'image du moment « ${m.titre} »`);
+    const peindreLeCote = () => {
+      cote.hidden = (m.image ?? "") === "";
+      for (const b of cote.querySelectorAll<HTMLElement>("[data-wm-moment-cote]")) {
+        b.setAttribute(
+          "aria-pressed",
+          String(b.dataset.wmMomentCote === (m.image_cote ?? "droite")),
+        );
+      }
+    };
+    for (const [valeur, mot] of [["gauche", "À gauche"], ["droite", "À droite"]] as const) {
+      const b = doc.createElement("button");
+      b.type = "button";
+      b.className = "wm-forme__seg";
+      b.dataset.wmMomentCote = valeur;
+      b.textContent = mot;
+      b.addEventListener("click", () => {
+        if ((m.image_cote ?? "droite") === valeur) return;
+        m.image_cote = valeur;
+        peindreLeCote();
+        void ecrireLeMoment(m, { image_cote: valeur });
+      });
+      cote.append(b);
+    }
+    image.addEventListener("change", peindreLeCote);
+    peindreLeCote();
+    const ligneImage = doc.createElement("div");
+    ligneImage.className = "wm-histoire__moment-ligne-image";
+    ligneImage.append(image, cote);
     const pied = doc.createElement("div");
     pied.className = "wm-histoire__moment-pied";
     pied.append(compte, oter);
-    corps.append(tete, zone, image, pied);
+    corps.append(tete, zone, ligneImage, pied);
   };
 
   /** LES FLÈCHES RANGENT (0168) : sans date, c'est l'ordre choisi qui

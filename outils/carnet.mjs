@@ -2851,6 +2851,83 @@ const FICHE = {
 }
 
 {
+  //  L'IMAGE D'UN MOMENT FLOTTE, À GAUCHE OU À DROITE (0172) : « en
+  //  float, soit à gauche, soit à droite ». Le choix n'apparaît qu'avec
+  //  une image, et il part dans la base.
+  const { q, appels } = await monter({ fiche: FICHE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(300);
+  const mien = ".wm-histoire__moment--mien";
+  const avant = await q.evaluate(
+    (m) => document.querySelector(`${m} .wm-histoire__moment-cote`)?.hidden,
+    mien,
+  );
+  await q.fill(`${mien} .wm-histoire__moment-image`, "https://img.test/lune.png");
+  await q.dispatchEvent(`${mien} .wm-histoire__moment-image`, "change");
+  await q.waitForTimeout(150);
+  await q.click(`${mien} [data-wm-moment-cote="gauche"]`);
+  await q.waitForTimeout(250);
+  const apres = await q.evaluate((m) => ({
+    cache: document.querySelector(`${m} .wm-histoire__moment-cote`)?.hidden,
+    presse: [...document.querySelectorAll(`${m} [data-wm-moment-cote]`)]
+      .map((b) => b.getAttribute("aria-pressed")),
+  }), mien);
+  const ecrit = appels.find((a) =>
+    a.ou === "PATCH-fiche_moment" && "image_cote" in (a.corps ?? {})
+  );
+  dire(
+    "L'IMAGE D'UN MOMENT CHOISIT SON CÔTÉ, ET LE CHOIX N'APPARAÎT QU'AVEC UNE IMAGE",
+    avant === true && apres.cache === false &&
+      apres.presse.join() === "true,false" && ecrit?.corps?.image_cote === "gauche",
+    JSON.stringify({ avant, apres, corps: ecrit?.corps }),
+  );
+  await q.close();
+}
+
+{
+  //  AU-DESSUS DE LA CHRONOLOGIE (0172) : un bandeau, un ou deux gifs,
+  //  des vignettes rondes ou carrées — autant de cases que la
+  //  disposition prend.
+  const { q, appels } = await monter({ fiche: FICHE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  const cases = () =>
+    q.evaluate(() =>
+      [...document.querySelectorAll('[data-wm-forme-champ^="chronologie_image"]')].filter((e) =>
+        !e.hidden
+      )
+        .length
+    );
+  const bandeau = await cases();
+  await q.click('[data-wm-forme-choix="chronologie_disposition"][data-wm-forme-valeur="gifs"]');
+  await q.waitForTimeout(250);
+  const gifs = await cases();
+  await q.click('[data-wm-forme-choix="chronologie_disposition"][data-wm-forme-valeur="rond"]');
+  await q.waitForTimeout(250);
+  const ronds = await cases();
+  const ecrit = appels.filter((a) =>
+    a.ou === "POST-fiche_forme" && "chronologie_disposition" in (a.corps ?? {})
+  ).map((a) => a.corps.chronologie_disposition);
+  //  ET LE JOURNAL, RELIÉ OU LIGNÉ (0172) : le choix part dans la base.
+  await q.click('[data-wm-forme-choix="journal_style"][data-wm-forme-valeur="lignee"]');
+  await q.waitForTimeout(250);
+  const style = appels.find((a) =>
+    a.ou === "POST-fiche_forme" && "journal_style" in (a.corps ?? {})
+  )?.corps?.journal_style;
+  dire(
+    "LE JOURNAL SE CHOISIT RELIÉ OU LIGNÉ, ET LE CHOIX PART DANS LA BASE",
+    style === "lignee",
+    JSON.stringify({ style }),
+  );
+  dire(
+    "AU-DESSUS DE LA CHRONOLOGIE : UNE CASE EN BANDEAU, DEUX EN GIFS, TROIS EN RONDES",
+    bandeau === 1 && gifs === 2 && ronds === 3 && ecrit.join() === "gifs,rond",
+    JSON.stringify({ bandeau, gifs, ronds, ecrit }),
+  );
+  await q.close();
+}
+
+{
   //  UN CHAMP NEUF NAÎT AFFICHÉ (26 décembre) : « quand on ajoute un
   //  champ, il est automatiquement en affiché, pas en masqué ». Le défaut
   //  de la colonne reste masqué (0033), donc la page le DEMANDE.
