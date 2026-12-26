@@ -384,6 +384,7 @@ const UN_OBJET = 990040;
 const BUTIN_ORDINAIRE: TableDeButin = {
   taux: () =>
     Promise.resolve({ bredouille: 20, fossileEntier: 0.2, morceauDeFossile: 10, objet: 25 }),
+  ctDe: () => Promise.resolve([]),
   butinDe: () =>
     Promise.resolve([{ objetId: UN_OBJET, pourcentage: 16 }, {
       objetId: 990001,
@@ -408,6 +409,7 @@ function butinCertain(genre: "bredouille" | "entier" | "morceau" | "objet"): Tab
   }[genre];
   return {
     taux: () => Promise.resolve(taux),
+    ctDe: () => Promise.resolve([]),
     butinDe: () =>
       Promise.resolve(genre === "objet" ? [{ objetId: UN_OBJET, pourcentage: 100 }] : []),
   };
@@ -733,6 +735,7 @@ Deno.test("UNE TABLE DE BUTIN INJOIGNABLE ARRÊTE LA ZONE, ELLE NE DEVINE PAS", 
   const c = monter([action(15600, { type: "fouiller" })], {
     butin: {
       taux: () => Promise.reject(new Error("HTTP 503")),
+      ctDe: () => Promise.resolve([]),
       butinDe: () => Promise.reject(new Error("HTTP 503")),
     },
   });

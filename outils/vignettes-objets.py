@@ -43,7 +43,17 @@ import sys
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = RACINE / "data" / "sprites-couverture.json"
 CATALOGUE = RACINE / "data" / "objets.json"
+CT = RACINE / "data" / "ct.json"
 SORTIE = RACINE / "data" / "vignettes-objets.json"
+
+#  La même table que `TYPE_EN_ANGLAIS` de `src/navigateur/ct-du-sac.ts`.
+TYPE_EN_ANGLAIS = {
+    "normal": "normal", "combat": "fighting", "vol": "flying", "poison": "poison",
+    "sol": "ground", "roche": "rock", "insecte": "bug", "spectre": "ghost",
+    "acier": "steel", "feu": "fire", "eau": "water", "plante": "grass",
+    "electrik": "electric", "psy": "psychic", "glace": "ice", "dragon": "dragon",
+    "tenebres": "dark", "fee": "fairy",
+}
 
 LISEZ_MOI = (
     "DÉRIVÉ de data/sprites-couverture.json par outils/vignettes-objets.py. "
@@ -82,6 +92,13 @@ def tirer() -> dict:
         for o in catalogue["objets"]
         if o.get("slug") in connus
     }
+    #  LES CT (26 décembre) : une fouille en donne, et son message veut
+    #  leur image. PokéAPI n'a pas cent disques, il en a un par type.
+    par_id.update({
+        str(992000 + c["numero"]): f"tm-{TYPE_EN_ANGLAIS[c['type']]}"
+        for c in json.loads(CT.read_text(encoding="utf-8"))["ct"]
+        if f"tm-{TYPE_EN_ANGLAIS[c['type']]}" in connus
+    })
 
     return {
         "lisezMoi": LISEZ_MOI,

@@ -148,6 +148,10 @@ export function depuisColonnes(type: string, charge: unknown): Evenement {
       };
     case "pokedollars":
       return { type, montant: nombre(c, "montant", type) };
+    //  L'ALLER EXISTAIT, PAS LE RETOUR : la clôture d'un sujet à œuf
+    //  aurait levé ici, et le sujet serait resté ouvert (26 décembre).
+    case "oeuf_trouve":
+      return { type, zoneId: nombre(c, "zoneId", type) };
     default:
       throw new LigneIllisible(type, charge);
   }

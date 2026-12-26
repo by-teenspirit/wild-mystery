@@ -19,14 +19,15 @@ const TOUTES: readonly Evenement[] = [
   { type: "objet_utilise", objetId: 1, quantite: 2 },
   { type: "objet_trouve", objetId: 2, quantite: 1 },
   { type: "pokedollars", montant: -350 },
+  { type: "oeuf_trouve", zoneId: 9 },
 ];
 
 Deno.test("le tableau des variantes couvre bien l'union du domaine", () => {
   const vues = new Set(TOUTES.map((e) => e.type));
   // Un type ajouté au domaine fait échouer versColonnes à la compilation,
   // mais rien n'obligerait à l'ajouter ICI : cette assertion s'en charge.
-  assertEquals(vues.size, 6);
-  assertEquals(TOUTES.length, 6, "une variante en double dans le tableau");
+  assertEquals(vues.size, 7);
+  assertEquals(TOUTES.length, 7, "une variante en double dans le tableau");
 });
 
 Deno.test("aller-retour · chaque variante revient identique", () => {

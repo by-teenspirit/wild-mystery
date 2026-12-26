@@ -60,6 +60,7 @@ const sansFossiles: TableDesFossiles = {
 const butinMuet: TableDeButin = {
   taux: () =>
     Promise.resolve({ bredouille: 0, fossileEntier: 0, morceauDeFossile: 0, objet: 0 }),
+  ctDe: () => Promise.resolve([]),
   butinDe: () => Promise.resolve([]),
 };
 

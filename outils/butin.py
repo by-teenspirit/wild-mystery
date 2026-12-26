@@ -57,18 +57,27 @@ LES QUATRE RÈGLES, ET D'OÙ CHACUNE VIENT
    Royale) RESTENT DEHORS, eux, et faute d'avoir demandé : ils servent
    des évolutions par ÉCHANGE, un système dont le forum n'a pas décidé.
 
+5. **LES CT, À PART** (26 décembre) : 3 %, « environ une toutes les 33
+   fouilles », pris sur les Pokédollars. Les mêmes dans toutes les zones
+   d'un palier : une CT n'a pas de lieu. « Plus une CT est chère, plus
+   elle est rare » — mais au poids `1 / √prix` et non `1 / prix`. Les
+   prix des CT vont de 1 000 à 100 000 ₽ et cinquante-cinq sur cent sont
+   au plus bas : à `1 / prix`, une CT à plus de 10 000 ₽ sortait une
+   fois sur 2 600 fouilles, donc jamais. « Les plus chères sont
+   réservées aux zones de palier 2 et 3 » : voir CT_AU_PLUS.
+
 LES TAUX DE LA FOUILLE ELLE-MÊME
 ────────────────────────────────
-Une fouille, un tirage, cinq issues qui s'excluent et font 100 :
+Une fouille, un tirage, sept issues qui s'excluent et font 100 :
 
     bredouille           20 %    `fouille.ts`, « une fouille sur cinq ne
-                                  donne rien » — déjà en place
-    fossile entier      0,8 %    `data/fossiles.json`, posé le 7 octobre
-    morceau de fossile    6 %    idem — les deux y sont marqués
-                                  « arbitraires, à relire »
-    un objet             25 %    NOUVEAU, et c'est le seul taux que ce
-                                  fichier invente
-    des pokédollars    48,2 %    le reste
+                                  donne rien »
+    fossile entier      0,2 %    `data/fossiles.json`
+    morceau de fossile   10 %    idem
+    un œuf                5 %    18 décembre
+    un objet             25 %    15 octobre
+    une CT                3 %    26 décembre
+    des pokédollars    36,8 %    le reste
 
 CE QUE ÇA CHANGE POUR LE CODE, et il faut le dire : aujourd'hui le
 fossile est tiré à PART des Pokédollars (graine fille `:fossile`), donc
@@ -82,6 +91,7 @@ chose. Les taux absolus du fossile ne bougent pas.
 
 import collections
 import json
+import math
 import pathlib
 import sys
 
@@ -91,6 +101,7 @@ FOSSILES = RACINE / "data" / "fossiles.json"
 ZONES = RACINE / "data" / "zones.json"
 FICHES = RACINE / "data" / "especes-fiches.json"
 FAUNE = RACINE / "data" / "faune"
+CT = RACINE / "data" / "ct.json"
 SORTIE = RACINE / "data" / "butin.json"
 
 #  Les issues d'une fouille. `objet` est la seule valeur neuve ;
@@ -115,6 +126,13 @@ PART_OBJET = 25.0
 #  les toucher pour faire de la place serait changer deux choses en
 #  croyant n'en changer qu'une.
 PART_OEUF = 5.0
+
+#  Règle 5 : la part des CT, et le prix de la plus chère qu'un palier
+#  peut donner. Aucune zone ne dépasse le plafond du palier 3.
+PART_CT = 3.0
+CT_AU_PLUS = {1: 10_000, 2: 50_000, 3: 100_000}
+#  La même base que `outils/ct.py` (OBJET_BASE), qui dit pourquoi 992.
+OBJET_DES_CT = 992000
 
 #  Règle 2 : ce que chaque palier ouvre, par slug du catalogue. Un palier
 #  hérite des précédents.
@@ -211,6 +229,29 @@ def parts(slugs: list[str], cat: dict[str, dict]) -> list[tuple[str, float]]:
     return sortie
 
 
+def ct_du_palier(palier: int) -> list[dict]:
+    """Les CT qu'un palier donne, la plus fréquente d'abord."""
+    cartes = [
+        c for c in json.loads(CT.read_text(encoding="utf-8"))["ct"]
+        if c["prix"] <= CT_AU_PLUS[palier]
+    ]
+    cartes.sort(key=lambda c: (c["prix"], c["numero"]))
+    poids = [1 / math.sqrt(c["prix"]) for c in cartes]
+    pcts = [round(PART_CT * p / sum(poids), 4) for p in poids]
+    #  L'ARRONDI VA À LA PLUS FRÉQUENTE : sur cent lignes il peut valoir
+    #  autant que la part de la plus rare.
+    pcts[0] = round(PART_CT - sum(pcts[1:]), 4)
+    return [
+        {
+            "objet": OBJET_DES_CT + c["numero"],
+            "nom": f"CT{c['numero']:02d} — {c['nom']}",
+            "prix": c["prix"],
+            "pct": pct,
+        }
+        for c, pct in zip(cartes, pcts)
+    ]
+
+
 def construire() -> dict:
     cat = catalogue()
     fiches = json.loads(FICHES.read_text(encoding="utf-8"))["fiches"]
@@ -220,7 +261,7 @@ def construire() -> dict:
     entier = fossiles["chanceDEntier"] * 100
     morceau = fossiles["chanceDeMorceau"] * 100
     pokedollars = round(
-        100 - PART_BREDOUILLE - PART_OBJET - PART_OEUF - entier - morceau, 4
+        100 - PART_BREDOUILLE - PART_OBJET - PART_OEUF - PART_CT - entier - morceau, 4
     )
     if pokedollars <= 0:
         raise SystemExit("REFUS : les parts dépassent 100 — il ne reste rien aux Pokédollars")
@@ -231,12 +272,12 @@ def construire() -> dict:
             "en en-tête ses quatre règles et d'où chacune vient. Les objets et leurs prix "
             "sont ceux de data/objets.json ; les taux de fossile ceux de "
             "data/fossiles.json ; le type dominant de chaque zone est MESURÉ sur ses "
-            "espèces. Les parts « objet » (25 %) et « oeuf » (5 %) sont les deux "
-            "nombres neufs."
+            "espèces. Les CT, elles, dépendent du palier : « ctParPalier »."
         ),
         "_aRelire": (
-            "Quatre nombres sont des règles de jeu : la part objet (25 %), la part "
-            "oeuf (5 %, soit un oeuf toutes les vingt fouilles), et les deux chances de "
+            "Cinq nombres sont des règles de jeu : la part objet (25 %), la part "
+            "oeuf (5 %, soit un oeuf toutes les vingt fouilles), la part ct (3 %, soit une "
+            "CT toutes les trente-trois fouilles), et les deux chances de "
             "fossile, marquées « arbitraires » dans fossiles.json depuis le 7 octobre. "
             "Les changer ici se fait en une ligne."
         ),
@@ -246,6 +287,7 @@ def construire() -> dict:
             "morceauDeFossile": round(morceau, 4),
             "objet": PART_OBJET,
             "oeuf": PART_OEUF,
+            "ct": PART_CT,
             "pokedollars": pokedollars,
         },
         #  Les Pokédollars ne dépendent pas de la zone mais du palier, et
@@ -253,6 +295,7 @@ def construire() -> dict:
         #  pour que la table se lise seule, et un garde-fou vérifie
         #  qu'elles ne divergent pas.
         "pokedollarsParPalier": {"1": [20, 60], "2": [50, 120], "3": [100, 240]},
+        "ctParPalier": {str(p): ct_du_palier(p) for p in (1, 2, 3)},
         "zones": [],
     }
 
@@ -318,7 +361,7 @@ def main() -> int:
     f = d["fouille"]
     print(
         f"{SORTIE.name} : bredouille {f['bredouille']} % · objet {f['objet']} % · "
-        f"oeuf {f['oeuf']} % · "
+        f"oeuf {f['oeuf']} % · ct {f['ct']} % · "
         f"fossile {f['fossileEntier']} % · morceau {f['morceauDeFossile']} % · "
         f"pokédollars {f['pokedollars']} %"
     )

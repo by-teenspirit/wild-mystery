@@ -603,9 +603,13 @@ function blocDuSol(
       doc,
       "p",
       "wm-faune__dit",
-      "Une fouille donne UNE chose, jamais deux, et les cinq parts font cent. " +
+      "Une fouille donne UNE chose, jamais deux, et les parts font cent. " +
         "Elles sont les mêmes dans les dix-sept zones — c'est la liste d'objets " +
-        "qui change, pas les chances de tomber dessus.",
+        "qui change, pas les chances de tomber dessus." +
+        ((taux.ct ?? 0) > 0
+          ? " Plus une CT est chère, plus elle est rare, et les plus chères ne se " +
+            "trouvent que dans les zones de palier 2 et 3."
+          : ""),
     ),
   );
 

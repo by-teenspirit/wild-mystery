@@ -302,7 +302,7 @@ export type IssueDeFouille = {
 };
 
 /**
- * Les cinq parts d'une fouille.
+ * Les parts d'une fouille.
  *
  * **LES POKÉDOLLARS SONT LE RESTE, ET ON LES CALCULE ICI** plutôt que de
  * les lire dans le fichier. `data/butin.json` en porte bien une copie,
@@ -311,11 +311,15 @@ export type IssueDeFouille = {
  * soustraction, elle, est toujours d'accord avec les quatre autres.
  */
 export function partsDuSol(taux: TauxDeFouille): IssueDeFouille[] {
-  const reste = 100 - taux.bredouille - taux.fossileEntier - taux.morceauDeFossile - taux.objet;
+  const reste = 100 - taux.bredouille - taux.fossileEntier - taux.morceauDeFossile -
+    taux.objet -
+    (taux.oeuf ?? 0) - (taux.ct ?? 0);
   return [
     { clef: "objet", mot: "un objet", pct: taux.objet },
     { clef: "pokedollars", mot: "des pokédollars", pct: reste },
     { clef: "morceau", mot: "un morceau de fossile", pct: taux.morceauDeFossile },
+    ...((taux.oeuf ?? 0) > 0 ? [{ clef: "oeuf", mot: "un œuf", pct: taux.oeuf ?? 0 }] : []),
+    ...((taux.ct ?? 0) > 0 ? [{ clef: "ct", mot: "une CT", pct: taux.ct ?? 0 }] : []),
     { clef: "entier", mot: "un fossile entier", pct: taux.fossileEntier },
     { clef: "bredouille", mot: "rien du tout", pct: taux.bredouille },
   ];

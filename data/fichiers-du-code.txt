@@ -957,6 +957,7 @@ supabase/migrations/0165_le_staff_corrige_une_erreur.sql
 supabase/migrations/0166_l_usage_du_carnet.sql
 supabase/migrations/0167_la_fiche_dans_l_ordre_de_la_fiche.sql
 supabase/migrations/0168_la_fiche_se_remplit_comme_la_presentation.sql
+supabase/migrations/0169_la_fouille_trouve_des_oeufs_et_des_ct.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

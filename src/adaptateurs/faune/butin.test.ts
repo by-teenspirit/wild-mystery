@@ -32,7 +32,8 @@ const UNE_ZONE = [
 
 Deno.test("les taux et les listes se lisent", async () => {
   const t = new ButinEnFichiers(() => Promise.resolve(fichier(UNE_ZONE)));
-  assertEquals(await t.taux(), TAUX);
+  assertEquals(await t.taux(), { ...TAUX, oeuf: 0, ct: 0 });
+  assertEquals(await t.ctDe(1), []);
   assertEquals(await t.butinDe(9), [
     { objetId: 990040, pourcentage: 16 },
     { objetId: 990001, pourcentage: 9 },
@@ -109,6 +110,11 @@ Deno.test("chaque forme abîmée a son refus", () => {
     ["une zone n'est pas un objet", fichier(["Forêt"])],
     ["zone.forumId", fichier([{ objets: [] }])],
     ["pas de tableau « objets »", fichier([{ forumId: 9 }])],
+    ["« ctParPalier » n'est pas un objet", JSON.stringify({ fouille: TAUX, ctParPalier: 3 })],
+    [
+      "les CT du palier 1 : ce n'est pas un tableau",
+      JSON.stringify({ fouille: TAUX, ctParPalier: { 1: "CT02" } }),
+    ],
     ["une ligne n'est pas un objet", fichier([{ forumId: 9, objets: ["Potion"] }])],
     ["objet", fichier([{ forumId: 9, objets: [{ pct: 25 }] }])],
     ["pct", fichier([{ forumId: 9, objets: [{ objet: 1 }] }])],
@@ -142,6 +148,15 @@ Deno.test("le vrai fichier · dix-sept zones, et des parts qui s'accordent", asy
   const t = new ButinEnFichiers(() => Promise.resolve(VRAI));
   const taux = await t.taux();
   assertEquals(taux.bredouille + taux.fossileEntier + taux.morceauDeFossile + taux.objet, 55.2);
+  //  LES SEPT PARTS DU FICHIER ARRIVENT JUSQU'AU TIRAGE. Celle des œufs
+  //  s'est perdue ici du 22 au 26 décembre.
+  assertEquals(
+    taux as Record<string, number>,
+    Object.fromEntries(
+      Object.entries((JSON.parse(VRAI) as { fouille: Record<string, number> }).fouille)
+        .filter(([clef]) => clef !== "pokedollars"),
+    ),
+  );
 
   const zones = (JSON.parse(VRAI) as { zones: { forumId: number }[] }).zones;
   assertEquals(zones.length, 17);
@@ -156,15 +171,36 @@ Deno.test("le vrai fichier · une fouille réelle rend quelque chose de jouable"
   const t = new ButinEnFichiers(() => Promise.resolve(VRAI));
   const taux = await t.taux();
   const butin = await t.butinDe(9);
-  const objets = new Set(butin.map((l) => l.objetId));
+  const cts = await t.ctDe(1);
+  const objets = new Set([...butin, ...cts].map((l) => l.objetId));
 
   const vues = new Set<string>();
   for (let g = 0; g < 3000; g++) {
-    const trouvaille = fouiller(g, 1, taux, butin);
+    const trouvaille = fouiller(g, 1, taux, butin, cts);
     vues.add(trouvaille.genre);
     if (trouvaille.genre === "objet") {
       assert(objets.has(trouvaille.objetId), `objet ${trouvaille.objetId} hors de la table`);
     }
   }
-  assertEquals([...vues].sort(), ["bredouille", "fossile", "objet", "pokedollars"]);
+  assertEquals([...vues].sort(), ["bredouille", "fossile", "objet", "oeuf", "pokedollars"]);
+});
+
+Deno.test("le vrai fichier · LES CT LES PLUS CHÈRES ATTENDENT LE PALIER 2, PUIS LE 3", async () => {
+  const t = new ButinEnFichiers(() => Promise.resolve(VRAI));
+  const prix = new Map(
+    (JSON.parse(await Deno.readTextFile(RACINE + "data/ct.json")) as {
+      ct: { numero: number; prix: number }[];
+    }).ct.map((c) => [992000 + c.numero, c.prix]),
+  );
+  const plafonds: number[] = [];
+  for (const palier of [1, 2, 3]) {
+    const cts = await t.ctDe(palier);
+    plafonds.push(Math.max(...cts.map((l) => prix.get(l.objetId) ?? NaN)));
+    //  Plus chère, plus rare — la première ligne porte l'arrondi.
+    for (let i = 2; i < cts.length; i++) {
+      assert(cts[i].pourcentage <= cts[i - 1].pourcentage, `palier ${palier}, ligne ${i}`);
+    }
+  }
+  assertEquals(plafonds, [10_000, 50_000, 100_000]);
+  assertEquals((await t.ctDe(3)).length, 100);
 });

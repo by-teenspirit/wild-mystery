@@ -47,6 +47,8 @@ type Charge = {
   readonly taux: TauxDeFouille;
   /** forumId → les lignes de la zone */
   readonly parZone: ReadonlyMap<number, readonly LigneDeButin[]>;
+  /** palier → les CT */
+  readonly ctParPalier: ReadonlyMap<number, readonly LigneDeButin[]>;
 };
 
 function objet(valeur: unknown): Record<string, unknown> | null {
@@ -60,6 +62,18 @@ function nombre(valeur: unknown, quoi: string): number {
     throw new ButinIllisible(`${quoi} n'est pas un nombre (${JSON.stringify(valeur)})`);
   }
   return valeur;
+}
+
+function lignesDe(brut: unknown, ou: string): readonly LigneDeButin[] {
+  if (!Array.isArray(brut)) throw new ButinIllisible(`${ou} : ce n'est pas un tableau`);
+  return (brut as unknown[]).map((b) => {
+    const o = objet(b);
+    if (o === null) throw new ButinIllisible(`${ou} : une ligne n'est pas un objet`);
+    return {
+      objetId: nombre(o.objet, `${ou} : objet`),
+      pourcentage: nombre(o.pct, `${ou} : pct`),
+    };
+  });
 }
 
 /** Relit le fichier. Exportée pour être testée sans réseau. */
@@ -80,7 +94,19 @@ export function tableDepuis(texte: string): Charge {
     fossileEntier: nombre(bruts.fossileEntier, "fouille.fossileEntier"),
     morceauDeFossile: nombre(bruts.morceauDeFossile, "fouille.morceauDeFossile"),
     objet: nombre(bruts.objet, "fouille.objet"),
+    //  FACULTATIVES, MAIS LUES. La part « oeuf » est dans le fichier
+    //  depuis le 22 décembre et n'était pas recopiée ici : aucun œuf
+    //  n'est tombé d'une fouille jusqu'au 26.
+    oeuf: bruts.oeuf === undefined ? 0 : nombre(bruts.oeuf, "fouille.oeuf"),
+    ct: bruts.ct === undefined ? 0 : nombre(bruts.ct, "fouille.ct"),
   };
+
+  const ctParPalier = new Map<number, readonly LigneDeButin[]>();
+  const paliers = racine.ctParPalier === undefined ? {} : objet(racine.ctParPalier);
+  if (paliers === null) throw new ButinIllisible("« ctParPalier » n'est pas un objet");
+  for (const palier of [1, 2, 3]) {
+    ctParPalier.set(palier, lignesDe(paliers[palier] ?? [], `les CT du palier ${palier}`));
+  }
 
   const zones = racine.zones;
   if (!Array.isArray(zones)) throw new ButinIllisible("la clé « zones » n'est pas un tableau");
@@ -92,27 +118,17 @@ export function tableDepuis(texte: string): Charge {
     if (z === null) throw new ButinIllisible("une zone n'est pas un objet");
     const forumId = nombre(z.forumId, "zone.forumId");
     if (parZone.has(forumId)) throw new ButinIllisible(`le forum ${forumId} est là deux fois`);
-    const objets = z.objets;
-    if (!Array.isArray(objets)) {
+    if (!Array.isArray(z.objets)) {
       throw new ButinIllisible(`le forum ${forumId} n'a pas de tableau « objets »`);
     }
-    const lignes: LigneDeButin[] = (objets as unknown[]).map((b) => {
-      const o = objet(b);
-      if (o === null) {
-        throw new ButinIllisible(`forum ${forumId} : une ligne n'est pas un objet`);
-      }
-      return {
-        objetId: nombre(o.objet, `forum ${forumId} : objet`),
-        pourcentage: nombre(o.pct, `forum ${forumId} : pct`),
-      };
-    });
+    const lignes = lignesDe(z.objets, `forum ${forumId}`);
     //  LE DOMAINE JUGE, ICI COMME POUR LES TABLES DE RENCONTRE. Une
     //  table dont la somme ne vaut pas la part « objet » doit casser au
     //  CHARGEMENT, pas au premier joueur qui fouille.
-    verifieLesTaux(taux, lignes);
+    for (const cts of ctParPalier.values()) verifieLesTaux(taux, lignes, cts);
     parZone.set(forumId, lignes);
   }
-  return { taux, parZone };
+  return { taux, parZone, ctParPalier };
 }
 
 /** La table, lue une fois et gardée : le fichier ne change pas en cours
@@ -139,6 +155,10 @@ export class ButinEnFichiers implements TableDeButin {
 
   async taux(): Promise<TauxDeFouille> {
     return (await this.#table()).taux;
+  }
+
+  async ctDe(palier: number): Promise<readonly LigneDeButin[]> {
+    return (await this.#table()).ctParPalier.get(palier) ?? [];
   }
 
   async butinDe(forumId: number): Promise<readonly LigneDeButin[]> {

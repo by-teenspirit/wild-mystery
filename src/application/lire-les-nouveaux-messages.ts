@@ -1034,7 +1034,7 @@ export class LireLesNouveauxMessages {
   /** Une fouille rend UNE chose : rien, des Pokédollars, un objet, un
    *  morceau de fossile ou un fossile entier.
    *
-   *  LES CINQ PARTS VIENNENT DE LA DONNÉE (`data/butin.json`), et elles
+   *  LES PARTS VIENNENT DE LA DONNÉE (`data/butin.json`), et elles
    *  font 100. Avant le 15 octobre, les Pokédollars et le fossile se
    *  tiraient séparément : une fouille pouvait donner les deux, et les
    *  deux chances de fossile vivaient dans `fossiles.json` sans que rien
@@ -1059,6 +1059,7 @@ export class LireLesNouveauxMessages {
       zone.palier,
       await this.butin.taux(),
       await this.butin.butinDe(zone.forumId),
+      await this.butin.ctDe(zone.palier),
     );
 
     //  CE QUI IDENTIFIE LA FOUILLE, quelle qu'en soit l'issue. La zone

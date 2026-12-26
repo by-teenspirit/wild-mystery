@@ -265,6 +265,31 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     assertEquals(await psql(url, `select pokedollars from joueur where id='${ANNA}'`), "1010");
   });
 
+  essai("UN ŒUF TROUVÉ ARRIVE CHEZ LE JOUEUR, du registre à la clôture (0169)", async () => {
+    const zone = Number(await psql(url, "select min(id) from zone"));
+    const registre = new RegistreSupabase(appel);
+    await registre.inscrire(
+      7014,
+      ANNA,
+      8201,
+      { type: "oeuf_trouve", zoneId: zone },
+      "WM-ACDE-FGT",
+    );
+    const v = await verdict(await registre.lignesDuSujet(7014, ANNA));
+    assert(v.possible);
+    await new ClotureSupabase(appel).appliquer(
+      7014,
+      [{ joueurId: ANNA, effets: v.effets }],
+      "WM-ACDE-FGV",
+      "Bilan de test.",
+      "Anna",
+    );
+    assertEquals(
+      await psql(url, `select origine||'/'||zone_id from oeuf where joueur_id='${ANNA}'`),
+      `sauvage/${zone}`,
+    );
+  });
+
   essai("les lignes écrites par l'adaptateur sont relues par le domaine", async () => {
     // La boucle complète : l'adaptateur écrit le registre, l'adaptateur le
     // relit, le domaine évalue, la base verse. Si les clés de la charge

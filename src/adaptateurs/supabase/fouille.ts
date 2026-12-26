@@ -21,6 +21,7 @@
 //  lit tels quels, et le rédacteur sait se taire quand il n'a rien.
 // ════════════════════════════════════════════════════════════════════
 
+import { ISSUES } from "../../application/message-de-fouille.ts";
 import type {
   FouilleEnAttente,
   FouilleResolue,
@@ -31,14 +32,6 @@ import { AppelEchoue, type AppelSql } from "./appel.ts";
 
 const FILE = "fouilles_a_poster";
 const INSCRIRE = "fouille_inscrire";
-
-const ISSUES: readonly FouilleEnAttente["issue"][] = [
-  "bredouille",
-  "pokedollars",
-  "objet",
-  "morceau",
-  "fossile",
-];
 
 function objet(valeur: unknown, quoi: string): Record<string, unknown> {
   if (valeur === null || typeof valeur !== "object" || Array.isArray(valeur)) {
@@ -72,7 +65,9 @@ function texteOuRien(valeur: unknown): string | null {
 export function fouilleDepuis(brut: unknown): FouilleEnAttente {
   const o = objet(brut, "fouille");
   const issue = o.issue;
-  if (typeof issue !== "string" || !ISSUES.includes(issue as FouilleEnAttente["issue"])) {
+  //  LA LISTE EST CELLE DU MESSAGE, elle n'est plus recopiée ici : la
+  //  copie n'avait pas l'œuf, et la file entière aurait été refusée.
+  if (typeof issue !== "string" || !(ISSUES as readonly string[]).includes(issue)) {
     throw new AppelEchoue(FILE, `issue inattendue : ${JSON.stringify(issue)}`);
   }
   const lue: FouilleEnAttente = {

@@ -175,6 +175,7 @@ async function main(): Promise<void> {
     fossileEntier: butin.fouille.fossileEntier,
     morceauDeFossile: butin.fouille.morceauDeFossile,
     objet: butin.fouille.objet,
+    oeuf: butin.fouille.oeuf,
   };
 
   console.log(

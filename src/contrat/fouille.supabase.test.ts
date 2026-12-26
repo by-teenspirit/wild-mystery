@@ -116,6 +116,18 @@ function essai(nom: string, corps: (url: string) => Promise<void>): void {
   });
 }
 
+// ── 0 · L'ŒUF ET LA CT (0169) ───────────────────────────────────────
+
+essai("UN ŒUF ET UNE CT S'INSCRIVENT ET SE DISENT", async (url) => {
+  const quoi = { sujetId: 1020, joueurId: MOI, zoneId: ZONE, montant: null };
+  await inscrire(url, { ...quoi, messageId: 16901, issue: "oeuf", objetId: null });
+  await inscrire(url, { ...quoi, messageId: 16902, issue: "objet", objetId: 992005 });
+  const file = JSON.parse(await psql(url, `select fouilles_a_poster('{"combien":50}'::jsonb)`));
+  const lues = (file as unknown[]).map(fouilleDepuis);
+  assertEquals(lues.find((f) => f?.messageId === 16901)?.issue, "oeuf");
+  assertEquals(lues.find((f) => f?.messageId === 16902)?.objet, "CT05 — Poing Éclair");
+});
+
 // ── 1 · LA BREDOUILLE EST UNE LIGNE, PAS UN TROU ────────────────────
 
 essai("UNE BREDOUILLE S'INSCRIT ET SORT DE LA FILE AVEC SON NOM DE ZONE", async (url) => {

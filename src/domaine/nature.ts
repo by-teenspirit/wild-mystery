@@ -175,15 +175,16 @@ export function fouillerSelonLaNature(
   butin: readonly LigneDeButin[],
   nature: Nature,
   relanceDisponible: boolean,
+  cts: readonly LigneDeButin[] = [],
 ): FouilleDeNature {
   const propres = tauxSelonLaNature(taux, nature);
-  const premiere = fouiller(graine, palier, propres, butin);
+  const premiere = fouiller(graine, palier, propres, butin, cts);
 
   if (nature !== "hardi" || !relanceDisponible || premiere.genre !== "bredouille") {
     return { trouvaille: premiere, relanceUtilisee: false };
   }
   return {
-    trouvaille: fouiller(graineDeLaRelance(graine), palier, propres, butin),
+    trouvaille: fouiller(graineDeLaRelance(graine), palier, propres, butin, cts),
     relanceUtilisee: true,
   };
 }

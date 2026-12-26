@@ -267,6 +267,33 @@ Deno.test("une ligne d'objet nulle ou négative est refusée", () => {
   );
 });
 
+Deno.test("LES CT ONT LEUR TRANCHE ET LEUR LISTE, sans déplacer les objets", () => {
+  const cts = [{ objetId: 992002, pourcentage: 2.9 }, { objetId: 992005, pourcentage: 0.1 }];
+  const taux = { ...TAUX, ct: 3 };
+  const compte = new Map<number, number>();
+  for (let g = 0; g < 40000; g++) {
+    const avec = fouiller(g, 3, taux, BUTIN, cts);
+    const sans = fouiller(g, 3, TAUX, BUTIN);
+    if (avec.genre === "objet" && avec.objetId >= 992000) {
+      //  Prises sur les Pokédollars, et sur rien d'autre.
+      assertEquals(sans.genre, "pokedollars");
+      compte.set(avec.objetId, (compte.get(avec.objetId) ?? 0) + 1);
+    } else assertEquals(avec, sans);
+  }
+  const [commune, rare] = [compte.get(992002) ?? 0, compte.get(992005) ?? 0];
+  assert(Math.abs((commune + rare) / 400 - 3) < 0.4, `${commune + rare} CT sur 40 000`);
+  assert(rare > 0 && commune > rare * 10, `${commune} communes, ${rare} rares`);
+});
+
+Deno.test("la liste des CT doit valoir la part « ct »", () => {
+  assertThrows(() => verifieLesTaux({ ...TAUX, ct: 3 }, BUTIN), TauxInvalides, "« ct »");
+  assertThrows(
+    () => verifieLesTaux(TAUX, BUTIN, [{ objetId: 1, pourcentage: 3 }]),
+    TauxInvalides,
+    "« ct »",
+  );
+});
+
 Deno.test("UN TAUX D'ŒUF FAIT SORTIR DES ŒUFS, ET SEULEMENT SA PART", () => {
   /*  La part `oeuf` est absente de `data/butin.json` tant que la
       clôture ne sait pas poser d'œuf : la tranche vaut donc zéro, et

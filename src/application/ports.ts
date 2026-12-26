@@ -290,6 +290,9 @@ export interface TableDeButin {
   /** Les objets d'une zone. Vide pour une zone sans butin — et la part
    *  « objet » doit alors valoir zéro, ce que le domaine vérifie. */
   butinDe(forumId: number): Promise<readonly LigneDeButin[]>;
+  /** Les CT d'un palier : les mêmes dans toutes ses zones. Vide tant
+   *  que le fichier n'en donne pas. */
+  ctDe(palier: number): Promise<readonly LigneDeButin[]>;
 }
 
 export interface TableDesFossiles {

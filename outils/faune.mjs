@@ -847,8 +847,9 @@ console.log(`\n── un clic sur ${ZONE.nom} ──`);
 
   // ── le sol ────────────────────────────────────────────────────
   const f = BUTIN.fouille;
-  const reste = 100 - f.bredouille - f.fossileEntier - f.morceauDeFossile - f.objet;
-  ok("les cinq issues d'une fouille sont montrées", vu.issues.length === 5, vu.issues.length);
+  const reste = 100 - f.bredouille - f.fossileEntier - f.morceauDeFossile - f.objet -
+    f.oeuf - f.ct;
+  ok("les sept issues d'une fouille sont montrées", vu.issues.length === 7, vu.issues.length);
   ok(
     "et elles font cent",
     Math.abs(vu.issues.reduce((s, i) => s + i.pct, 0) - 100) < 0.02,

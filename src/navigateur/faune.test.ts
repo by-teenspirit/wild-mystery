@@ -197,6 +197,13 @@ Deno.test("LES POKÉDOLLARS SE CALCULENT, ILS NE SE LISENT PAS", () => {
   );
 });
 
+Deno.test("L'ŒUF ET LA CT ont leur ligne, prise sur les pokédollars", () => {
+  const parts = partsDuSol({ ...TAUX, oeuf: 5, ct: 3 });
+  assertEquals(parts.length, 7);
+  assertEquals(parts.find((p) => p.clef === "ct")?.pct, 3);
+  assertEquals(Math.round(parts.find((p) => p.clef === "pokedollars")!.pct * 10) / 10, 36.8);
+});
+
 Deno.test("et un Jovial le verrait tout de suite", () => {
   //  Ses deux chances de fossile sont doublées, et la part de
   //  pokédollars doit descendre d'autant — sans qu'on l'écrive.

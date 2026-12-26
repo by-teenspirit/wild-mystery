@@ -1,13 +1,14 @@
 {
- "_": "Ce qu'une fouille donne, zone par zone. Écrit par outils/butin.py, qui dit en en-tête ses quatre règles et d'où chacune vient. Les objets et leurs prix sont ceux de data/objets.json ; les taux de fossile ceux de data/fossiles.json ; le type dominant de chaque zone est MESURÉ sur ses espèces. Les parts « objet » (25 %) et « oeuf » (5 %) sont les deux nombres neufs.",
- "_aRelire": "Quatre nombres sont des règles de jeu : la part objet (25 %), la part oeuf (5 %, soit un oeuf toutes les vingt fouilles), et les deux chances de fossile, marquées « arbitraires » dans fossiles.json depuis le 7 octobre. Les changer ici se fait en une ligne.",
+ "_": "Ce qu'une fouille donne, zone par zone. Écrit par outils/butin.py, qui dit en en-tête ses quatre règles et d'où chacune vient. Les objets et leurs prix sont ceux de data/objets.json ; les taux de fossile ceux de data/fossiles.json ; le type dominant de chaque zone est MESURÉ sur ses espèces. Les CT, elles, dépendent du palier : « ctParPalier ».",
+ "_aRelire": "Cinq nombres sont des règles de jeu : la part objet (25 %), la part oeuf (5 %, soit un oeuf toutes les vingt fouilles), la part ct (3 %, soit une CT toutes les trente-trois fouilles), et les deux chances de fossile, marquées « arbitraires » dans fossiles.json depuis le 7 octobre. Les changer ici se fait en une ligne.",
  "fouille": {
   "bredouille": 20.0,
   "fossileEntier": 0.2,
   "morceauDeFossile": 10.0,
   "objet": 25.0,
   "oeuf": 5.0,
-  "pokedollars": 39.8
+  "ct": 3.0,
+  "pokedollars": 36.8
  },
  "pokedollarsParPalier": {
   "1": [
@@ -21,6 +22,1598 @@
   "3": [
    100,
    240
+  ]
+ },
+ "ctParPalier": {
+  "1": [
+   {
+    "objet": 992002,
+    "nom": "CT02 — Jackpot",
+    "prix": 1000,
+    "pct": 0.0472
+   },
+   {
+    "objet": 992006,
+    "nom": "CT06 — Vol",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992007,
+    "nom": "CT07 — Dard-Nuée",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992010,
+    "nom": "CT10 — Feuille Magik",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992011,
+    "nom": "CT11 — Lance-Soleil",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992014,
+    "nom": "CT14 — Cage Éclair",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992015,
+    "nom": "CT15 — Tunnel",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992016,
+    "nom": "CT16 — Grincement",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992021,
+    "nom": "CT21 — Repos",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992022,
+    "nom": "CT22 — Éboulement",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992024,
+    "nom": "CT24 — Ronflement",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992026,
+    "nom": "CT26 — Grimace",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992027,
+    "nom": "CT27 — Vent Glace",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992029,
+    "nom": "CT29 — Charme",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992030,
+    "nom": "CT30 — Ailes d’Acier",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992031,
+    "nom": "CT31 — Attraction",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992036,
+    "nom": "CT36 — Siphon",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992037,
+    "nom": "CT37 — Baston",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992038,
+    "nom": "CT38 — Feu Follet",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992039,
+    "nom": "CT39 — Façade",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992040,
+    "nom": "CT40 — Météores",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992042,
+    "nom": "CT42 — Vendetta",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992043,
+    "nom": "CT43 — Casse-Brique",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992045,
+    "nom": "CT45 — Plongée",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992047,
+    "nom": "CT47 — Croco Larme",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992048,
+    "nom": "CT48 — Tomberoche",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992049,
+    "nom": "CT49 — Tourbi-Sable",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992051,
+    "nom": "CT51 — Stalactite",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992053,
+    "nom": "CT53 — Tir de Boue",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992054,
+    "nom": "CT54 — Boule Roc",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992056,
+    "nom": "CT56 — Demi-Tour",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992057,
+    "nom": "CT57 — Représailles",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992058,
+    "nom": "CT58 — Assurance",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992064,
+    "nom": "CT64 — Avalanche",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992065,
+    "nom": "CT65 — Griffe Ombre",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992069,
+    "nom": "CT69 — Coupe Psycho",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992073,
+    "nom": "CT73 — Poison Croix",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992074,
+    "nom": "CT74 — Choc Venin",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992075,
+    "nom": "CT75 — Balayette",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992077,
+    "nom": "CT77 — Châtiment",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992078,
+    "nom": "CT78 — Acrobatie",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992079,
+    "nom": "CT79 — Vengeance",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992080,
+    "nom": "CT80 — Change Éclair",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992081,
+    "nom": "CT81 — Piétisol",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992082,
+    "nom": "CT82 — Toile Élek",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992084,
+    "nom": "CT84 — Plumo-Queue",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992085,
+    "nom": "CT85 — Aboiement",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992086,
+    "nom": "CT86 — Hantise",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992087,
+    "nom": "CT87 — Vampibaiser",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992093,
+    "nom": "CT93 — Ondes Étranges",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992095,
+    "nom": "CT95 — Lame d’Air",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992096,
+    "nom": "CT96 — Estocorne",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992097,
+    "nom": "CT97 — Centrifugifle",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992098,
+    "nom": "CT98 — Trépignement",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992099,
+    "nom": "CT99 — Abattage",
+    "prix": 1000,
+    "pct": 0.05
+   },
+   {
+    "objet": 992000,
+    "nom": "CT00 — Ultimapoing",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992013,
+    "nom": "CT13 — Danse Flammes",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992017,
+    "nom": "CT17 — Mur Lumière",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992018,
+    "nom": "CT18 — Protection",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992019,
+    "nom": "CT19 — Rune Protect",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992023,
+    "nom": "CT23 — Larcin",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992025,
+    "nom": "CT25 — Abri",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992032,
+    "nom": "CT32 — Tempête de Sable",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992033,
+    "nom": "CT33 — Danse Pluie",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992034,
+    "nom": "CT34 — Zénith",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992035,
+    "nom": "CT35 — Grêle",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992041,
+    "nom": "CT41 — Coup d’Main",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992050,
+    "nom": "CT50 — Balle Graine",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992055,
+    "nom": "CT55 — Saumure",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992076,
+    "nom": "CT76 — Chant Canon",
+    "prix": 10000,
+    "pct": 0.0158
+   },
+   {
+    "objet": 992094,
+    "nom": "CT94 — Faux-Chage",
+    "prix": 10000,
+    "pct": 0.0158
+   }
+  ],
+  "2": [
+   {
+    "objet": 992002,
+    "nom": "CT02 — Jackpot",
+    "prix": 1000,
+    "pct": 0.048
+   },
+   {
+    "objet": 992006,
+    "nom": "CT06 — Vol",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992007,
+    "nom": "CT07 — Dard-Nuée",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992010,
+    "nom": "CT10 — Feuille Magik",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992011,
+    "nom": "CT11 — Lance-Soleil",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992014,
+    "nom": "CT14 — Cage Éclair",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992015,
+    "nom": "CT15 — Tunnel",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992016,
+    "nom": "CT16 — Grincement",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992021,
+    "nom": "CT21 — Repos",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992022,
+    "nom": "CT22 — Éboulement",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992024,
+    "nom": "CT24 — Ronflement",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992026,
+    "nom": "CT26 — Grimace",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992027,
+    "nom": "CT27 — Vent Glace",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992029,
+    "nom": "CT29 — Charme",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992030,
+    "nom": "CT30 — Ailes d’Acier",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992031,
+    "nom": "CT31 — Attraction",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992036,
+    "nom": "CT36 — Siphon",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992037,
+    "nom": "CT37 — Baston",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992038,
+    "nom": "CT38 — Feu Follet",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992039,
+    "nom": "CT39 — Façade",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992040,
+    "nom": "CT40 — Météores",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992042,
+    "nom": "CT42 — Vendetta",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992043,
+    "nom": "CT43 — Casse-Brique",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992045,
+    "nom": "CT45 — Plongée",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992047,
+    "nom": "CT47 — Croco Larme",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992048,
+    "nom": "CT48 — Tomberoche",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992049,
+    "nom": "CT49 — Tourbi-Sable",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992051,
+    "nom": "CT51 — Stalactite",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992053,
+    "nom": "CT53 — Tir de Boue",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992054,
+    "nom": "CT54 — Boule Roc",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992056,
+    "nom": "CT56 — Demi-Tour",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992057,
+    "nom": "CT57 — Représailles",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992058,
+    "nom": "CT58 — Assurance",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992064,
+    "nom": "CT64 — Avalanche",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992065,
+    "nom": "CT65 — Griffe Ombre",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992069,
+    "nom": "CT69 — Coupe Psycho",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992073,
+    "nom": "CT73 — Poison Croix",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992074,
+    "nom": "CT74 — Choc Venin",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992075,
+    "nom": "CT75 — Balayette",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992077,
+    "nom": "CT77 — Châtiment",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992078,
+    "nom": "CT78 — Acrobatie",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992079,
+    "nom": "CT79 — Vengeance",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992080,
+    "nom": "CT80 — Change Éclair",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992081,
+    "nom": "CT81 — Piétisol",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992082,
+    "nom": "CT82 — Toile Élek",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992084,
+    "nom": "CT84 — Plumo-Queue",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992085,
+    "nom": "CT85 — Aboiement",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992086,
+    "nom": "CT86 — Hantise",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992087,
+    "nom": "CT87 — Vampibaiser",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992093,
+    "nom": "CT93 — Ondes Étranges",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992095,
+    "nom": "CT95 — Lame d’Air",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992096,
+    "nom": "CT96 — Estocorne",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992097,
+    "nom": "CT97 — Centrifugifle",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992098,
+    "nom": "CT98 — Trépignement",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992099,
+    "nom": "CT99 — Abattage",
+    "prix": 1000,
+    "pct": 0.047
+   },
+   {
+    "objet": 992000,
+    "nom": "CT00 — Ultimapoing",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992013,
+    "nom": "CT13 — Danse Flammes",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992017,
+    "nom": "CT17 — Mur Lumière",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992018,
+    "nom": "CT18 — Protection",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992019,
+    "nom": "CT19 — Rune Protect",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992023,
+    "nom": "CT23 — Larcin",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992025,
+    "nom": "CT25 — Abri",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992032,
+    "nom": "CT32 — Tempête de Sable",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992033,
+    "nom": "CT33 — Danse Pluie",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992034,
+    "nom": "CT34 — Zénith",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992035,
+    "nom": "CT35 — Grêle",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992041,
+    "nom": "CT41 — Coup d’Main",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992050,
+    "nom": "CT50 — Balle Graine",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992055,
+    "nom": "CT55 — Saumure",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992076,
+    "nom": "CT76 — Chant Canon",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992094,
+    "nom": "CT94 — Faux-Chage",
+    "prix": 10000,
+    "pct": 0.0149
+   },
+   {
+    "objet": 992088,
+    "nom": "CT88 — Champ Herbu",
+    "prix": 20000,
+    "pct": 0.0105
+   },
+   {
+    "objet": 992089,
+    "nom": "CT89 — Champ Brumeux",
+    "prix": 20000,
+    "pct": 0.0105
+   },
+   {
+    "objet": 992090,
+    "nom": "CT90 — Champ Électrifié",
+    "prix": 20000,
+    "pct": 0.0105
+   },
+   {
+    "objet": 992091,
+    "nom": "CT91 — Champ Psychique",
+    "prix": 20000,
+    "pct": 0.0105
+   },
+   {
+    "objet": 992046,
+    "nom": "CT46 — Ball’Météo",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992060,
+    "nom": "CT60 — Permuforce",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992061,
+    "nom": "CT61 — Permugarde",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992062,
+    "nom": "CT62 — Permuvitesse",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992066,
+    "nom": "CT66 — Crocs Éclair",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992067,
+    "nom": "CT67 — Crocs Givre",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992068,
+    "nom": "CT68 — Crocs Feu",
+    "prix": 30000,
+    "pct": 0.0086
+   },
+   {
+    "objet": 992001,
+    "nom": "CT01 — Ultimawashi",
+    "prix": 40000,
+    "pct": 0.0074
+   },
+   {
+    "objet": 992003,
+    "nom": "CT03 — Poing Feu",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992004,
+    "nom": "CT04 — Poing Glace",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992005,
+    "nom": "CT05 — Poing Éclair",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992008,
+    "nom": "CT08 — Ultralaser",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992009,
+    "nom": "CT09 — Giga Impact",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992012,
+    "nom": "CT12 — Lame Solaire",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992063,
+    "nom": "CT63 — Vampi-Poing",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992070,
+    "nom": "CT70 — Distorsion",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992071,
+    "nom": "CT71 — Zone Étrange",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992072,
+    "nom": "CT72 — Zone Magique",
+    "prix": 50000,
+    "pct": 0.0066
+   }
+  ],
+  "3": [
+   {
+    "objet": 992002,
+    "nom": "CT02 — Jackpot",
+    "prix": 1000,
+    "pct": 0.0464
+   },
+   {
+    "objet": 992006,
+    "nom": "CT06 — Vol",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992007,
+    "nom": "CT07 — Dard-Nuée",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992010,
+    "nom": "CT10 — Feuille Magik",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992011,
+    "nom": "CT11 — Lance-Soleil",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992014,
+    "nom": "CT14 — Cage Éclair",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992015,
+    "nom": "CT15 — Tunnel",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992016,
+    "nom": "CT16 — Grincement",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992021,
+    "nom": "CT21 — Repos",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992022,
+    "nom": "CT22 — Éboulement",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992024,
+    "nom": "CT24 — Ronflement",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992026,
+    "nom": "CT26 — Grimace",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992027,
+    "nom": "CT27 — Vent Glace",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992029,
+    "nom": "CT29 — Charme",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992030,
+    "nom": "CT30 — Ailes d’Acier",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992031,
+    "nom": "CT31 — Attraction",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992036,
+    "nom": "CT36 — Siphon",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992037,
+    "nom": "CT37 — Baston",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992038,
+    "nom": "CT38 — Feu Follet",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992039,
+    "nom": "CT39 — Façade",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992040,
+    "nom": "CT40 — Météores",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992042,
+    "nom": "CT42 — Vendetta",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992043,
+    "nom": "CT43 — Casse-Brique",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992045,
+    "nom": "CT45 — Plongée",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992047,
+    "nom": "CT47 — Croco Larme",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992048,
+    "nom": "CT48 — Tomberoche",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992049,
+    "nom": "CT49 — Tourbi-Sable",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992051,
+    "nom": "CT51 — Stalactite",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992053,
+    "nom": "CT53 — Tir de Boue",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992054,
+    "nom": "CT54 — Boule Roc",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992056,
+    "nom": "CT56 — Demi-Tour",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992057,
+    "nom": "CT57 — Représailles",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992058,
+    "nom": "CT58 — Assurance",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992064,
+    "nom": "CT64 — Avalanche",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992065,
+    "nom": "CT65 — Griffe Ombre",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992069,
+    "nom": "CT69 — Coupe Psycho",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992073,
+    "nom": "CT73 — Poison Croix",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992074,
+    "nom": "CT74 — Choc Venin",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992075,
+    "nom": "CT75 — Balayette",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992077,
+    "nom": "CT77 — Châtiment",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992078,
+    "nom": "CT78 — Acrobatie",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992079,
+    "nom": "CT79 — Vengeance",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992080,
+    "nom": "CT80 — Change Éclair",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992081,
+    "nom": "CT81 — Piétisol",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992082,
+    "nom": "CT82 — Toile Élek",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992084,
+    "nom": "CT84 — Plumo-Queue",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992085,
+    "nom": "CT85 — Aboiement",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992086,
+    "nom": "CT86 — Hantise",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992087,
+    "nom": "CT87 — Vampibaiser",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992093,
+    "nom": "CT93 — Ondes Étranges",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992095,
+    "nom": "CT95 — Lame d’Air",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992096,
+    "nom": "CT96 — Estocorne",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992097,
+    "nom": "CT97 — Centrifugifle",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992098,
+    "nom": "CT98 — Trépignement",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992099,
+    "nom": "CT99 — Abattage",
+    "prix": 1000,
+    "pct": 0.0465
+   },
+   {
+    "objet": 992000,
+    "nom": "CT00 — Ultimapoing",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992013,
+    "nom": "CT13 — Danse Flammes",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992017,
+    "nom": "CT17 — Mur Lumière",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992018,
+    "nom": "CT18 — Protection",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992019,
+    "nom": "CT19 — Rune Protect",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992023,
+    "nom": "CT23 — Larcin",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992025,
+    "nom": "CT25 — Abri",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992032,
+    "nom": "CT32 — Tempête de Sable",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992033,
+    "nom": "CT33 — Danse Pluie",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992034,
+    "nom": "CT34 — Zénith",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992035,
+    "nom": "CT35 — Grêle",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992041,
+    "nom": "CT41 — Coup d’Main",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992050,
+    "nom": "CT50 — Balle Graine",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992055,
+    "nom": "CT55 — Saumure",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992076,
+    "nom": "CT76 — Chant Canon",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992094,
+    "nom": "CT94 — Faux-Chage",
+    "prix": 10000,
+    "pct": 0.0147
+   },
+   {
+    "objet": 992088,
+    "nom": "CT88 — Champ Herbu",
+    "prix": 20000,
+    "pct": 0.0104
+   },
+   {
+    "objet": 992089,
+    "nom": "CT89 — Champ Brumeux",
+    "prix": 20000,
+    "pct": 0.0104
+   },
+   {
+    "objet": 992090,
+    "nom": "CT90 — Champ Électrifié",
+    "prix": 20000,
+    "pct": 0.0104
+   },
+   {
+    "objet": 992091,
+    "nom": "CT91 — Champ Psychique",
+    "prix": 20000,
+    "pct": 0.0104
+   },
+   {
+    "objet": 992046,
+    "nom": "CT46 — Ball’Météo",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992060,
+    "nom": "CT60 — Permuforce",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992061,
+    "nom": "CT61 — Permugarde",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992062,
+    "nom": "CT62 — Permuvitesse",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992066,
+    "nom": "CT66 — Crocs Éclair",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992067,
+    "nom": "CT67 — Crocs Givre",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992068,
+    "nom": "CT68 — Crocs Feu",
+    "prix": 30000,
+    "pct": 0.0085
+   },
+   {
+    "objet": 992001,
+    "nom": "CT01 — Ultimawashi",
+    "prix": 40000,
+    "pct": 0.0074
+   },
+   {
+    "objet": 992003,
+    "nom": "CT03 — Poing Feu",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992004,
+    "nom": "CT04 — Poing Glace",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992005,
+    "nom": "CT05 — Poing Éclair",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992008,
+    "nom": "CT08 — Ultralaser",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992009,
+    "nom": "CT09 — Giga Impact",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992012,
+    "nom": "CT12 — Lame Solaire",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992063,
+    "nom": "CT63 — Vampi-Poing",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992070,
+    "nom": "CT70 — Distorsion",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992071,
+    "nom": "CT71 — Zone Étrange",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992072,
+    "nom": "CT72 — Zone Magique",
+    "prix": 50000,
+    "pct": 0.0066
+   },
+   {
+    "objet": 992020,
+    "nom": "CT20 — Destruction",
+    "prix": 100000,
+    "pct": 0.0047
+   },
+   {
+    "objet": 992028,
+    "nom": "CT28 — Giga-Sangsue",
+    "prix": 100000,
+    "pct": 0.0047
+   },
+   {
+    "objet": 992044,
+    "nom": "CT44 — Possessif",
+    "prix": 100000,
+    "pct": 0.0047
+   },
+   {
+    "objet": 992052,
+    "nom": "CT52 — Rebond",
+    "prix": 100000,
+    "pct": 0.0047
+   },
+   {
+    "objet": 992059,
+    "nom": "CT59 — Dégommage",
+    "prix": 100000,
+    "pct": 0.0047
+   },
+   {
+    "objet": 992083,
+    "nom": "CT83 — Coqui-Lame",
+    "prix": 100000,
+    "pct": 0.0047
+   },
+   {
+    "objet": 992092,
+    "nom": "CT92 — Feu Ensorcelé",
+    "prix": 100000,
+    "pct": 0.0047
+   }
   ]
  },
  "zones": [

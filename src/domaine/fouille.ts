@@ -18,7 +18,7 @@
 //  (`data/butin.json`, écrit par `outils/butin.py` qui dit ses règles),
 //  et ce fichier-ci ne fait que tirer dedans.
 //
-//  LES CINQ ISSUES S'EXCLUENT, et ce n'est pas qu'une forme : avant, le
+//  LES ISSUES S'EXCLUENT, et ce n'est pas qu'une forme : avant, le
 //  fossile se tirait à part, donc une fouille pouvait donner de l'argent
 //  ET un fossile. Une table dont les parts font 100 se lit d'un coup —
 //  c'est la forme des tables de rencontre de la V1, celle que Callista
@@ -40,7 +40,7 @@ export type Palier = 1 | 2 | 3;
 /** Les parts d'une fouille, en POUR CENT. Elles viennent de
  *  `data/butin.json` — donc de la donnée, pas d'ici.
  *
- *  Les Pokédollars n'y sont pas : ils sont le reste. Écrire les cinq
+ *  Les Pokédollars n'y sont pas : ils sont le reste. Écrire tous les
  *  nombres permettrait qu'ils ne fassent pas 100. */
 export type TauxDeFouille = {
   readonly bredouille: number;
@@ -56,6 +56,8 @@ export type TauxDeFouille = {
    *  des harnais et un garde-fou. Absente, elle vaut zéro — aucun œuf,
    *  et la part retombe sur les pokédollars, comme avant. */
   readonly oeuf?: number;
+  /** La part des CT (26 décembre), facultative pour la même raison. */
+  readonly ct?: number;
 };
 
 /** Une ligne de la table d'objets d'une zone. Le pourcentage est ABSOLU
@@ -67,7 +69,8 @@ export type LigneDeButin = {
   readonly pourcentage: number;
 };
 
-/** Ce qu'une fouille rend. Un seul des cinq, jamais deux.
+/** Ce qu'une fouille rend. Une seule chose, jamais deux. Une CT est un
+ *  objet : elle va dans le sac comme les autres.
  *
  *  Le fossile ne dit QUE son genre : lequel des onze, c'est
  *  `fossile.ts` qui le tire, avec sa propre graine. Ici on décide ce
@@ -125,13 +128,18 @@ export function estUnPalier(valeur: number): valeur is Palier {
  * personne n'a écrite. Le garde-fou n° 23 vérifie la même chose hors
  * ligne ; on ne compte pas sur lui pour s'en apercevoir en production.
  */
-export function verifieLesTaux(taux: TauxDeFouille, butin: readonly LigneDeButin[]): void {
+export function verifieLesTaux(
+  taux: TauxDeFouille,
+  butin: readonly LigneDeButin[],
+  cts: readonly LigneDeButin[] = [],
+): void {
   const parts = [
     taux.bredouille,
     taux.fossileEntier,
     taux.morceauDeFossile,
     taux.objet,
     taux.oeuf ?? 0,
+    taux.ct ?? 0,
   ];
   if (parts.some((p) => !Number.isFinite(p) || p < 0)) {
     throw new TauxInvalides(`une part est négative ou absente (${parts.join(", ")})`);
@@ -140,10 +148,10 @@ export function verifieLesTaux(taux: TauxDeFouille, butin: readonly LigneDeButin
   if (total > 100 + TOLERANCE) {
     throw new TauxInvalides(`elles font ${total}, il ne reste rien aux Pokédollars`);
   }
-  if (butin.some((l) => !Number.isFinite(l.pourcentage) || l.pourcentage <= 0)) {
+  if ([...butin, ...cts].some((l) => !Number.isFinite(l.pourcentage) || l.pourcentage <= 0)) {
     throw new TauxInvalides("une ligne d'objet a un pourcentage nul ou négatif");
   }
-  const somme = butin.reduce((s, l) => s + l.pourcentage, 0);
+  const somme = sommeDe(butin);
   //  Une table vide et une part « objet » à zéro sont d'accord : c'est
   //  une zone sans butin, et c'est un cas valide.
   if (Math.abs(somme - taux.objet) > TOLERANCE) {
@@ -151,6 +159,45 @@ export function verifieLesTaux(taux: TauxDeFouille, butin: readonly LigneDeButin
       `les objets font ${somme} %, la part « objet » dit ${taux.objet} %`,
     );
   }
+  if (Math.abs(sommeDe(cts) - (taux.ct ?? 0)) > TOLERANCE) {
+    throw new TauxInvalides(
+      `les CT font ${sommeDe(cts)} %, la part « ct » dit ${taux.ct ?? 0} %`,
+    );
+  }
+}
+
+const sommeDe = (lignes: readonly LigneDeButin[]): number =>
+  lignes.reduce((s, l) => s + l.pourcentage, 0);
+
+/** Quel objet de la liste : un SECOND tirage. Réutiliser `sort`, déjà borné par
+ *  la tranche, donnerait toujours le même objet au même rang dans la
+ *  tranche — donc une table d'objets dont une seule ligne sortirait
+ *  jamais. Le tirage est pondéré par les pourcentages de la zone.
+ *
+ *  ON NORMALISE SUR LA SOMME DES LIGNES, pas sur `taux.objet`, et
+ *  ce n'est pas un détail : avec `u * taux.objet`, un arrondi des
+ *  pourcentages pouvait laisser un cheveu au-delà du dernier cumul,
+ *  donc une boucle qui se termine sans rien rendre — et il fallait
+ *  un repli qu'aucun test ne pouvait atteindre. En retranchant d'une
+ *  somme tirée des lignes elles-mêmes, le reste finit
+ *  OBLIGATOIREMENT négatif, donc la dernière ligne répond toujours.
+ *  Pas de branche morte, et pas de cas « impossible » à croire sur
+ *  parole. */
+function tirer(suite: () => number, lignes: readonly LigneDeButin[]): Trouvaille {
+  let reste = suite() * sommeDe(lignes);
+  //  LA DERNIÈRE LIGNE EST LE DÉFAUT, et la boucle s'arrête avant
+  //  elle. Écrite en `for … if (reste < 0) return`, la fonction
+  //  compilait avec un chemin de sortie que le tirage ne peut pas
+  //  prendre — et la couverture le signalait, à raison : un chemin
+  //  qu'aucun test ne traverse est un chemin dont personne ne sait ce
+  //  qu'il fait. Ici il n'y a qu'une sortie, et elle est toujours
+  //  atteinte.
+  let i = 0;
+  while (i < lignes.length - 1 && reste >= lignes[i].pourcentage) {
+    reste -= lignes[i].pourcentage;
+    i++;
+  }
+  return { genre: "objet", objetId: lignes[i].objetId };
 }
 
 /**
@@ -170,9 +217,10 @@ export function fouiller(
   palier: number,
   taux: TauxDeFouille,
   butin: readonly LigneDeButin[],
+  cts: readonly LigneDeButin[] = [],
 ): Trouvaille {
   if (!estUnPalier(palier)) throw new PalierInvalide(palier);
-  verifieLesTaux(taux, butin);
+  verifieLesTaux(taux, butin, cts);
 
   const suite = suiteAleatoire(graine);
   const sort = suite() * 100;
@@ -196,36 +244,12 @@ export function fouiller(
   if (sort < seuil) return { genre: "oeuf" };
 
   seuil += taux.objet;
-  if (sort < seuil) {
-    //  QUEL objet : un SECOND tirage. Réutiliser `sort`, déjà borné par
-    //  la tranche, donnerait toujours le même objet au même rang dans la
-    //  tranche — donc une table d'objets dont une seule ligne sortirait
-    //  jamais. Le tirage est pondéré par les pourcentages de la zone.
-    //
-    //  ON NORMALISE SUR LA SOMME DES LIGNES, pas sur `taux.objet`, et
-    //  ce n'est pas un détail : avec `u * taux.objet`, un arrondi des
-    //  pourcentages pouvait laisser un cheveu au-delà du dernier cumul,
-    //  donc une boucle qui se termine sans rien rendre — et il fallait
-    //  un repli qu'aucun test ne pouvait atteindre. En retranchant d'une
-    //  somme tirée des lignes elles-mêmes, le reste finit
-    //  OBLIGATOIREMENT négatif, donc la dernière ligne répond toujours.
-    //  Pas de branche morte, et pas de cas « impossible » à croire sur
-    //  parole.
-    let reste = suite() * butin.reduce((s, l) => s + l.pourcentage, 0);
-    //  LA DERNIÈRE LIGNE EST LE DÉFAUT, et la boucle s'arrête avant
-    //  elle. Écrite en `for … if (reste < 0) return`, la fonction
-    //  compilait avec un chemin de sortie que le tirage ne peut pas
-    //  prendre — et la couverture le signalait, à raison : un chemin
-    //  qu'aucun test ne traverse est un chemin dont personne ne sait ce
-    //  qu'il fait. Ici il n'y a qu'une sortie, et elle est toujours
-    //  atteinte.
-    let i = 0;
-    while (i < butin.length - 1 && reste >= butin[i].pourcentage) {
-      reste -= butin[i].pourcentage;
-      i++;
-    }
-    return { genre: "objet", objetId: butin[i].objetId };
-  }
+  if (sort < seuil) return tirer(suite, butin);
+
+  //  LES CT APRÈS LES OBJETS : leur tranche se prend sur les Pokédollars
+  //  et ne déplace aucune des autres.
+  seuil += taux.ct ?? 0;
+  if (sort < seuil) return tirer(suite, cts);
 
   const [bas, haut] = BORNES[palier];
   //  Arrondi à la dizaine : « 47 Pokédollars » sonne comme une sortie de
