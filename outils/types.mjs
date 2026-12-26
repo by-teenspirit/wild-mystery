@@ -106,6 +106,24 @@ for (const largeur of [320, 480, 1280]) {
     soucis.push(`${largeur} px — LA PAGE DÉBORDE de ${de} px : c'est le cadre qui doit défiler`);
   }
 
+  //  ── LES COULEURS, ET PAS DE « ? » (26 décembre) ────────────────
+  const peint = await p.evaluate(() => {
+    const fond = (s) => getComputedStyle(document.querySelector(s)).backgroundColor;
+    return {
+      fonds: new Set(["fort", "faible", "nul"].map((t) => fond(`.wm-types__case--${t}`))).size,
+      types: new Set(
+        [...document.querySelectorAll(".wm-types__flanc")]
+          .map((e) => getComputedStyle(e).backgroundColor),
+      ).size,
+      aide: [...document.querySelectorAll(".wm-types *")]
+        .some((e) => getComputedStyle(e).cursor === "help"),
+      legende: document.querySelectorAll(".wm-types__puce").length,
+    };
+  });
+  if (peint.fonds !== 3 || peint.types !== 18 || peint.aide || peint.legende !== 4) {
+    soucis.push(`${largeur} px — couleurs, légende ou curseur : ${JSON.stringify(peint)}`);
+  }
+
   //  ── 2. LE CADRE, LUI, DÉFILE ───────────────────────────────────
   const cadre = await p.evaluate(() => {
     const c = document.querySelector(".wm-types");

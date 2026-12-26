@@ -120,6 +120,26 @@ export function dessinerLaTableDesTypes(doc: Document, t: TableDesTypes): HTMLEl
   return cadre;
 }
 
+/** Ce que disent les couleurs, au-dessus de la grille : le paragraphe
+ *  de la page, qui l'expliquait, s'en va quand elle arrive. */
+function dessinerLaLegende(doc: Document): HTMLElement {
+  const legende = element(doc, "p", "wm-types__legende");
+  for (
+    const [ton, marque, dit] of [
+      ["fort", "×2", "dégâts doublés"],
+      ["faible", "×½", "dégâts réduits de moitié"],
+      ["nul", "×0", "aucun dégât"],
+      ["neutre", "", "neutre"],
+    ]
+  ) {
+    const un = element(doc, "span", "");
+    const puce = element(doc, "b", `wm-types__puce wm-types__puce--${ton}`, marque);
+    un.append(puce, dit);
+    legende.append(un);
+  }
+  return legende;
+}
+
 /** Pose la table dans l'annexe. `false` quand il n'y a rien à poser —
  *  les treize autres annexes ne portent pas l'ancre, et c'est le cas
  *  normal, pas une panne. */
@@ -141,6 +161,6 @@ export async function poserLaTableDesTypes(
   //  LE TEXTE ÉCRIT S'EN VA SEULEMENT MAINTENANT. Tant que la lecture
   //  pouvait échouer, il restait la seule chose à lire.
   hote.textContent = "";
-  hote.append(dessinerLaTableDesTypes(r.doc, table));
+  hote.append(dessinerLaLegende(r.doc), dessinerLaTableDesTypes(r.doc, table));
   return true;
 }

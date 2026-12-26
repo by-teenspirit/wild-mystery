@@ -39821,13 +39821,14 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 }
 
 #modernbb .wm-types__grille {
-  min-width: 600px;
+  min-width: 640px;
 }
 
 #modernbb .wm-types__rangee {
   display: flex;
   align-items: center;
   gap: 2px;
+  cursor: default;
 }
 
 #modernbb .wm-types__rangee + .wm-types__rangee {
@@ -39837,7 +39838,8 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 #modernbb .wm-types__coin,
 #modernbb .wm-types__flanc {
   flex: none;
-  width: 78px;
+  box-sizing: border-box;
+  width: 86px;
   position: sticky;
   left: 0;
   z-index: 1;
@@ -39853,56 +39855,206 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 }
 
 #modernbb .wm-types__tete {
-  flex: none;
-  width: 28px;
-  font-size: 9px;
+  flex: 1 1 28px;
+  box-sizing: border-box;
+  width: auto;
+  min-width: 28px;
+  font-size: 10px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 24px;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  border-radius: var(--wm-rayon-xs, 4px);
   color: var(--wm-texte-pale, #69564c);
-  padding-bottom: 3px;
-  cursor: help;
 }
 
 #modernbb .wm-types__flanc {
-  font-size: 10px;
-  line-height: 1.3;
-  text-align: right;
-  padding: 3px 6px;
+  font-size: 11.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 24px;
+  text-align: left;
+  padding: 0 8px;
   border-radius: var(--wm-rayon-xs, 4px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-texte-corps, #4e3b30);
 }
 
 #modernbb .wm-types__case {
-  flex: none;
+  flex: 1 1 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 20px;
+  min-width: 28px;
+  height: 24px;
   font-size: var(--wm-taille-petit, 11.5px);
   border-radius: 3px;
   background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-texte-pale, #69564c);
-  cursor: help;
 }
 
-#modernbb .wm-types__case--fort {
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-texte-corps, #4e3b30);
+#modernbb .wm-types__case--fort,
+#modernbb .wm-types__puce--fort {
+  background: var(--wm-danger-paisible, #4f7a52);
+  color: var(--wm-fond-surface, #fffbf7);
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .wm-types__case--faible {
-  background: var(--wm-fond-surface, #fffbf7);
+#modernbb .wm-types__case--faible,
+#modernbb .wm-types__puce--faible {
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+  color: var(--wm-famille-signalement-texte, #8a3f22);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-types__case--nul,
+#modernbb .wm-types__puce--nul {
+  background: var(--wm-encre, #2e2018);
+  color: var(--wm-fond-surface, #fffbf7);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-types__case:hover,
+#modernbb .wm-types__rangee:hover > .wm-types__flanc {
+  box-shadow: 0 0 0 2px var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-types__legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-18, 18px);
+  margin: var(--wm-espace-8, 8px) 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-types__legende > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-types__puce {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 24px;
+  border-radius: 3px;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-types__puce--neutre {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
   box-shadow: inset 0 0 0 1px var(--wm-bord-fin, #eadacd);
 }
 
-#modernbb .wm-types__case--nul {
-  background: var(--wm-bord-net, #d9c3b1);
-  color: var(--wm-texte-corps, #4e3b30);
-  font-weight: var(--wm-graisse-gras, 700);
+#modernbb .wm-types__tete--normal,
+#modernbb .wm-types__flanc--normal {
+  background: var(--wm-type-normal-fond, #eaeaec);
+  color: var(--wm-type-normal-texte, #666a5f);
+}
+
+#modernbb .wm-types__tete--combat,
+#modernbb .wm-types__flanc--combat {
+  background: var(--wm-type-combat-fond, #efddde);
+  color: var(--wm-type-combat-texte, #9e4a38);
+}
+
+#modernbb .wm-types__tete--vol,
+#modernbb .wm-types__flanc--vol {
+  background: var(--wm-type-vol-fond, #e3e8f6);
+  color: var(--wm-type-vol-texte, #506a8e);
+}
+
+#modernbb .wm-types__tete--poison,
+#modernbb .wm-types__flanc--poison {
+  background: var(--wm-type-poison-fond, #ebdef0);
+  color: var(--wm-type-poison-texte, #894f8b);
+}
+
+#modernbb .wm-types__tete--sol,
+#modernbb .wm-types__flanc--sol {
+  background: var(--wm-type-sol-fond, #efe7df);
+  color: var(--wm-type-sol-texte, #7e6331);
+}
+
+#modernbb .wm-types__tete--roche,
+#modernbb .wm-types__flanc--roche {
+  background: var(--wm-type-roche-fond, #ebe7e2);
+  color: var(--wm-type-roche-texte, #72663e);
+}
+
+#modernbb .wm-types__tete--insecte,
+#modernbb .wm-types__flanc--insecte {
+  background: var(--wm-type-insecte-fond, #e6ecdf);
+  color: var(--wm-type-insecte-texte, #59712c);
+}
+
+#modernbb .wm-types__tete--spectre,
+#modernbb .wm-types__flanc--spectre {
+  background: var(--wm-type-spectre-fond, #e4dff0);
+  color: var(--wm-type-spectre-texte, #6f5999);
+}
+
+#modernbb .wm-types__tete--acier,
+#modernbb .wm-types__flanc--acier {
+  background: var(--wm-type-acier-fond, #e5e8ef);
+  color: var(--wm-type-acier-texte, #5a6a74);
+}
+
+#modernbb .wm-types__tete--feu,
+#modernbb .wm-types__flanc--feu {
+  background: var(--wm-type-feu-fond, #f4e1dc);
+  color: var(--wm-type-feu-texte, #9a5128);
+}
+
+#modernbb .wm-types__tete--eau,
+#modernbb .wm-types__flanc--eau {
+  background: var(--wm-type-eau-fond, #dce6f7);
+  color: var(--wm-type-eau-texte, #38699a);
+}
+
+#modernbb .wm-types__tete--plante,
+#modernbb .wm-types__flanc--plante {
+  background: var(--wm-type-plante-fond, #e1ede1);
+  color: var(--wm-type-plante-texte, #427233);
+}
+
+#modernbb .wm-types__tete--electrik,
+#modernbb .wm-types__flanc--electrik {
+  background: var(--wm-type-electrik-fond, #f3eddb);
+  color: var(--wm-type-electrik-texte, #7c6a1a);
+}
+
+#modernbb .wm-types__tete--psy,
+#modernbb .wm-types__flanc--psy {
+  background: var(--wm-type-psy-fond, #f3e0ec);
+  color: var(--wm-type-psy-texte, #9c4c69);
+}
+
+#modernbb .wm-types__tete--glace,
+#modernbb .wm-types__flanc--glace {
+  background: var(--wm-type-glace-fond, #e1eef5);
+  color: var(--wm-type-glace-texte, #3f7277);
+}
+
+#modernbb .wm-types__tete--dragon,
+#modernbb .wm-types__flanc--dragon {
+  background: var(--wm-type-dragon-fond, #e0e1ef);
+  color: var(--wm-type-dragon-texte, #55628c);
+}
+
+#modernbb .wm-types__tete--tenebres,
+#modernbb .wm-types__flanc--tenebres {
+  background: var(--wm-type-tenebres-fond, #e1dfe6);
+  color: var(--wm-type-tenebres-texte, #686169);
+}
+
+#modernbb .wm-types__tete--fee,
+#modernbb .wm-types__flanc--fee {
+  background: var(--wm-type-fee-fond, #f3e6f4);
+  color: var(--wm-type-fee-texte, #885b7d);
 }
 
 @media (max-width: 480px) {
@@ -39912,7 +40064,7 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
   #modernbb .wm-types__coin,
   #modernbb .wm-types__flanc {
-    width: 62px;
+    width: 70px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
