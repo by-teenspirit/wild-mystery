@@ -182,68 +182,117 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     }
   };
 
-  const peindreLesCartes = () => {
-    peindreLesCategories();
-    compte.textContent = liens.length === 0
-      ? ""
-      : `${liens.length} lien${liens.length > 1 ? "s" : ""}`;
-    cartes.textContent = "";
-    if (liens.length === 0) {
-      const vide = doc.createElement("p");
-      vide.className = "wm-liens__vide";
-      vide.textContent = "Aucun lien pour l'instant.";
-      cartes.append(vide);
-      return;
+  //  ── UNE SEULE LISTE, OUVERTE SUR PLACE (0167) ─────────────────────
+  //
+  //  « ne sépare pas en 2 blocs : un bloc pour ajouter un lien et un bloc
+  //  pour les modifier, c'est nul » — 25 décembre. Chaque ligne se lit
+  //  fermée (son image, son nom, ses quelques mots) et s'ouvre sur place
+  //  pour être modifiée. L'ajout est la première ligne du même bloc.
+  //
+  //  LE RANGEMENT EST CELUI DE LA FICHE : par catégorie, ou une seule
+  //  liste. `forme-de-la-fiche.ts` le pose sur la partie et le dit.
+  const ouverts = new Set<number>();
+  const partie = doc.querySelector<HTMLElement>('[data-wm-partie="liens"]');
+  const parCategorie = () => (partie?.dataset.wmRangement ?? "categorie") === "categorie";
+
+  const patch = (l: Lien, valeurs: Record<string, unknown>) =>
+    rest(r, `lien?cible_forum_id=eq.${l.cible_forum_id}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(valeurs),
+    });
+
+  const ligneDuLien = (l: Lien, i: number): HTMLLIElement => {
+    const li = doc.createElement("li");
+    const ouvert = ouverts.has(l.cible_forum_id);
+    li.className = "wm-liens__carte" + (ouvert ? " wm-liens__carte--ouverte" : "");
+    li.setAttribute("data-wm-liens-carte", String(l.cible_forum_id));
+
+    const image = doc.createElement("span");
+    image.className = "wm-liens__carte-cadre";
+    if (l.image !== "" && l.image.startsWith("https://")) {
+      const img = doc.createElement("img");
+      img.className = "wm-liens__carte-image";
+      img.src = l.image;
+      img.alt = "";
+      image.append(img);
     }
-    liens.forEach((l, i) => {
-      const li = doc.createElement("li");
-      li.className = "wm-liens__carte";
-      li.setAttribute("data-wm-liens-carte", String(l.cible_forum_id));
+    li.append(image);
 
-      if (l.image !== "" && l.image.startsWith("https://")) {
-        const img = doc.createElement("img");
-        img.className = "wm-liens__carte-image";
-        img.src = l.image;
-        img.alt = "";
-        li.append(img);
+    const corps = doc.createElement("div");
+    corps.className = "wm-liens__carte-corps";
+    const tete = doc.createElement("div");
+    tete.className = "wm-liens__carte-tete";
+    const nom = doc.createElement("span");
+    nom.className = "wm-liens__carte-nom";
+    nom.textContent = l.cible_pseudo !== "" ? l.cible_pseudo : `Membre ${l.cible_forum_id}`;
+    tete.append(nom);
+    if (!ouvert && l.court !== "") {
+      const court = doc.createElement("span");
+      court.className = "wm-liens__carte-court";
+      court.textContent = l.court;
+      tete.append(court);
+    }
+    const bouton = doc.createElement("button");
+    bouton.type = "button";
+    bouton.className = "wm-liens__carte-ouvrir";
+    bouton.textContent = ouvert ? "Fermer" : "Modifier";
+    bouton.setAttribute("aria-expanded", String(ouvert));
+    bouton.setAttribute("aria-label", `${ouvert ? "Fermer" : "Modifier"} le lien avec ${nom.textContent}`);
+    bouton.addEventListener("click", () => {
+      if (ouverts.has(l.cible_forum_id)) ouverts.delete(l.cible_forum_id);
+      else ouverts.add(l.cible_forum_id);
+      peindreLesCartes();
+      if (!ouvert) {
+        cartes.querySelector<HTMLElement>(
+          `[data-wm-liens-carte="${l.cible_forum_id}"] [data-wm-liens-court]`,
+        )?.focus();
       }
+    });
+    tete.append(bouton);
+    corps.append(tete);
+    if (!ouvert && l.long !== "") {
+      const apercu = doc.createElement("p");
+      apercu.className = "wm-liens__carte-resume";
+      apercu.textContent = l.long;
+      corps.append(apercu);
+    }
 
-      const corps = doc.createElement("div");
-      corps.className = "wm-liens__carte-corps";
-      const tete = doc.createElement("div");
-      tete.className = "wm-liens__carte-tete";
-      const nom = doc.createElement("span");
-      nom.className = "wm-liens__carte-nom";
-      nom.textContent = l.cible_pseudo !== "" ? l.cible_pseudo : `Membre ${l.cible_forum_id}`;
-      tete.append(nom);
-      if (l.court !== "") {
-        const court = doc.createElement("span");
-        court.className = "wm-liens__carte-court";
-        court.textContent = l.court;
-        tete.append(court);
-      }
+    if (ouvert) {
+      const edition = doc.createElement("div");
+      edition.className = "wm-liens__carte-edition";
+
+      const court = doc.createElement("input");
+      court.type = "text";
+      court.maxLength = 60;
+      court.className = "wm-liens__carte-court-champ";
+      court.value = l.court;
+      court.placeholder = "En quelques mots : sœur adoptive, tendu…";
+      court.setAttribute("data-wm-liens-court", "");
+      court.setAttribute("aria-label", `En quelques mots, le lien avec ${nom.textContent}`);
+      court.addEventListener("change", () => {
+        l.court = court.value.trim().slice(0, 60);
+        void patch(l, { court: l.court }).then(relireLEtat);
+      });
 
       //  LA CATÉGORIE (0158) : « La famille », « Les proches ». La liste
       //  propose celles déjà écrites, pour qu'un « Famille » et un
-      //  « La famille » ne fassent pas deux groupes par mégarde.
+      //  « La famille » ne fassent pas deux groupes par mégarde. Sans
+      //  catégorie, la case disparaît (0167).
       const categorie = doc.createElement("input");
       categorie.type = "text";
       categorie.maxLength = 40;
       categorie.className = "wm-liens__carte-categorie";
       categorie.value = l.categorie ?? "";
       categorie.placeholder = "Catégorie : la famille, les proches…";
+      categorie.hidden = !parCategorie();
       categorie.setAttribute("list", "wm-liens-categories");
       categorie.setAttribute("data-wm-liens-categorie", "");
       categorie.setAttribute("aria-label", `La catégorie du lien avec ${nom.textContent}`);
       categorie.addEventListener("change", () => {
-        const v = categorie.value.trim().slice(0, 40);
-        l.categorie = v;
-        void rest(r, `lien?cible_forum_id=eq.${l.cible_forum_id}`, {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ categorie: v }),
-        }).then(() => {
-          peindreLesCategories();
+        l.categorie = categorie.value.trim().slice(0, 40);
+        void patch(l, { categorie: l.categorie }).then(() => {
+          peindreLesCartes();
           return relireLEtat();
         });
       });
@@ -258,18 +307,12 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         if (minuteur !== undefined) clearTimeout(minuteur);
         minuteur = setTimeout(() => {
           l.long = long.value;
-          void rest(r, `lien?cible_forum_id=eq.${l.cible_forum_id}`, {
-            method: "PATCH",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ long: long.value }),
-          }).then(relireLEtat);
+          void patch(l, { long: long.value }).then(relireLEtat);
         }, ATTENTE_MS);
       });
 
-      //  LES FLÈCHES PLUTÔT QUE LE GLISSER-DÉPOSER. La note demande le
-      //  glisser, « avec un menu monter / descendre en repli ». Le repli
-      //  est ici, et il marche au clavier, au doigt et à la souris ; le
-      //  glisser viendra par-dessus sans rien changer aux données.
+      //  LES FLÈCHES PLUTÔT QUE LE GLISSER-DÉPOSER : elles marchent au
+      //  clavier, au doigt et à la souris.
       const outils = doc.createElement("div");
       outils.className = "wm-liens__carte-outils";
       const monter = doc.createElement("button");
@@ -292,17 +335,60 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
             headers: { Prefer: "return=minimal" },
           });
           liens = liens.filter((x) => x.cible_forum_id !== l.cible_forum_id);
+          ouverts.delete(l.cible_forum_id);
           peindreLesCartes();
           await relireLEtat();
         })();
       });
       outils.append(monter, descendre, oter);
-
-      corps.append(tete, categorie, long, outils);
-      li.append(corps);
-      cartes.append(li);
-    });
+      edition.append(court, categorie, long, outils);
+      corps.append(edition);
+    }
+    li.append(corps);
+    return li;
   };
+
+  const peindreLesCartes = () => {
+    peindreLesCategories();
+    compte.textContent = liens.length === 0
+      ? ""
+      : `${liens.length} lien${liens.length > 1 ? "s" : ""}`;
+    //  UNE ZONE OÙ L'ON ÉCRIT N'EST PAS REPEINTE sous les doigts.
+    if (cartes.contains(doc.activeElement) && doc.activeElement !== doc.body &&
+      doc.activeElement?.tagName !== "BUTTON") return;
+    cartes.textContent = "";
+    if (liens.length === 0) {
+      const vide = doc.createElement("p");
+      vide.className = "wm-liens__vide";
+      vide.textContent = "Aucun lien pour l'instant. La première ligne en ajoute un.";
+      cartes.append(vide);
+      return;
+    }
+    if (!parCategorie()) {
+      liens.forEach((l, i) => cartes.append(ligneDuLien(l, i)));
+      return;
+    }
+    //  PAR CATÉGORIE, dans l'ordre où chacune paraît, « sans catégorie »
+    //  en dernier — comme la fiche.
+    const groupes = new Map<string, number[]>();
+    liens.forEach((l, i) => {
+      const c = (l.categorie ?? "").trim();
+      groupes.set(c, [...(groupes.get(c) ?? []), i]);
+    });
+    const noms = [...groupes.keys()].filter((c) => c !== "");
+    if (groupes.has("")) noms.push("");
+    for (const c of noms) {
+      if (noms.length > 1 || c !== "") {
+        const titre = doc.createElement("li");
+        titre.className = "wm-liens__groupe";
+        titre.setAttribute("aria-hidden", "true");
+        titre.textContent = c !== "" ? c : "Sans catégorie";
+        cartes.append(titre);
+      }
+      for (const i of groupes.get(c) ?? []) cartes.append(ligneDuLien(liens[i], i));
+    }
+  };
+  doc.addEventListener("wm:liens-rangement", () => peindreLesCartes());
 
   /** L'ordre de cette liste EST celui de la fiche : on réécrit les deux
    *  rangs échangés, pas la liste entière. */
@@ -372,6 +458,11 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       pseudo.value = "";
       id.value = "";
       court.value = "";
+      //  LE LIEN NEUF S'OUVRE, pour écrire la suite tout de suite, et le
+      //  tiroir d'ajout se referme.
+      ouverts.add(cible);
+      const tiroir = q<HTMLDetailsElement>("[data-wm-liens-tiroir]");
+      if (tiroir !== null) tiroir.open = false;
       peindreLesCartes();
       await relireLEtat();
     })();

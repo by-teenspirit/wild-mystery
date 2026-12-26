@@ -3,9 +3,11 @@ import {
   adresseDImage,
   BASCULES,
   champsDuBandeau,
+  colonnesDuFond3,
   CHOIX,
   direLeChangement,
   FORME_PAR_DEFAUT,
+  fond3,
   formeDepuis,
   ongletsPossibles,
   reglagesDuBandeau,
@@ -23,6 +25,7 @@ Deno.test("les listes sont celles de la base", async () => {
     const fichier of [
       "0158_la_fiche_de_liens_prend_forme.sql",
       "0163_un_gif_seul_et_le_fond_au_choix.sql",
+    "0167_la_fiche_dans_l_ordre_de_la_fiche.sql",
     ]
   ) {
     sql += await Deno.readTextFile(
@@ -91,4 +94,13 @@ Deno.test("ce qu'une mise en page et un bandeau demandent", () => {
   assertEquals(reglagesDuBandeau({ bandeau: "gifs", fond: "teinte" }).fondImage, false);
   assertEquals(direLeChangement("fond_flou", false), "Fond : net");
   assertEquals(direLeChangement("gif_cote", "droite"), "Côté du gif : à droite");
+});
+
+Deno.test("LE FOND EN UN SEUL CHOIX, SUR DEUX COLONNES", () => {
+  //  « Image floue / Image nette / Teinte unie » (planche T, 0167).
+  assertEquals(fond3({ fond: "image", fond_flou: true }), "floue");
+  assertEquals(fond3({ fond: "image", fond_flou: false }), "nette");
+  assertEquals(fond3({ fond: "teinte", fond_flou: false }), "teinte");
+  assertEquals(colonnesDuFond3("nette"), { fond: "image", fond_flou: false });
+  assertEquals(colonnesDuFond3("teinte").fond, "teinte");
 });

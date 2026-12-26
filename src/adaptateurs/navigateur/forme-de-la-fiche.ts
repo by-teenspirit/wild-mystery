@@ -30,12 +30,16 @@ import { ecouterLaFicheEcrite } from "./fiche-ecrite.ts";
 import {
   adresseDImage,
   champsDuBandeau,
+  colonnesDuFond3,
   direLeChangement,
   estUnChamp,
   estUnChoix,
   estUneBascule,
   type Forme,
+  type Fond3,
+  fond3,
   formeDepuis,
+  MOTS_DU_FOND3,
   ongletsPossibles,
   reglagesDuBandeau,
   valeurPermise,
@@ -68,6 +72,8 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
   if (racine === null || cadre === null || fiche === null || etiquette === null) return false;
 
   let forme: Forme = formeDepuis(null);
+  /** « Un autre » choisi, avant même qu'une adresse soit collée. */
+  let veutUnAutre = false;
   let demande = 0;
   let minuteurDePose: ReturnType<typeof setTimeout> | undefined;
   let minuteurDeRepere: ReturnType<typeof setTimeout> | undefined;
@@ -171,6 +177,30 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     for (const z of racine.querySelectorAll<HTMLElement>("[data-wm-forme-zone-champ]")) {
       z.hidden = !champs.includes(z.dataset.wmFormeZoneChamp as typeof champs[number]);
     }
+    //  L'AVATAR : « Le mien » ou « Un autre » (0167). Le champ de
+    //  l'adresse n'apparaît qu'avec « Un autre » — choisi, ou déjà
+    //  rempli.
+    const autre = forme.portrait !== "" || veutUnAutre;
+    racine.querySelector<HTMLElement>("[data-wm-forme-rangee-avatar]")?.toggleAttribute(
+      "hidden",
+      forme.bandeau !== "avatar",
+    );
+    for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-avatar]")) {
+      b.setAttribute("aria-pressed", String((b.dataset.wmFormeAvatar === "autre") === autre));
+    }
+    const zonePortrait = racine.querySelector<HTMLElement>('[data-wm-forme-zone-champ="portrait"]');
+    if (zonePortrait !== null) zonePortrait.hidden = forme.bandeau !== "avatar" || !autre;
+    //  LE FOND EN UN CHOIX (0167).
+    for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-fond3]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.wmFormeFond3 === fond3(forme)));
+    }
+    //  LE RANGEMENT DES LIENS se dit à `liens.ts`, qui range ses lignes
+    //  par catégorie ou en une seule liste, comme la fiche.
+    const partieLiens = doc.querySelector<HTMLElement>('[data-wm-partie="liens"]');
+    if (partieLiens !== null && partieLiens.dataset.wmRangement !== forme.liens_rangement) {
+      partieLiens.dataset.wmRangement = forme.liens_rangement;
+      doc.dispatchEvent(new CustomEvent("wm:liens-rangement"));
+    }
     const reglages = reglagesDuBandeau(forme);
     racine.querySelector<HTMLElement>("[data-wm-forme-rangee-cote]")?.toggleAttribute(
       "hidden",
@@ -189,13 +219,19 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
 
   // ── écrire ───────────────────────────────────────────────────────
 
-  const garder = async (cle: keyof Forme, valeur: string | boolean): Promise<void> => {
+  const garder = async (
+    cle: keyof Forme,
+    valeur: string | boolean,
+    autres: Partial<Forme> = {},
+    phrase = "",
+  ): Promise<void> => {
     // deno-lint-ignore no-explicit-any
     (forme as any)[cle] = valeur;
+    Object.assign(forme, autres);
     //  L'ONGLET D'ARRIVÉE SUIT LA MISE EN PAGE : un « Identité » choisi
     //  en trois onglets ne veut plus rien dire quand l'identité est fixe.
     const possibles = ongletsPossibles(forme.mise_en_page);
-    const corps: Record<string, unknown> = { joueur_id: r.joueurId, [cle]: valeur };
+    const corps: Record<string, unknown> = { joueur_id: r.joueurId, [cle]: valeur, ...autres };
     if (possibles.length > 0 && !possibles.includes(forme.onglet)) {
       forme.onglet = possibles[0];
       corps.onglet = forme.onglet;
@@ -211,7 +247,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
       return;
     }
     await peindre(null);
-    reperer(direLeChangement(cle, valeur));
+    reperer(phrase !== "" ? phrase : direLeChangement(cle, valeur));
     r.surChangement?.();
   };
 
@@ -276,6 +312,38 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
         return;
       }
       if (v !== forme[cle]) void garder(cle, v);
+    });
+  }
+
+  //  L'AVATAR, LE MIEN OU UN AUTRE (0167). « Le mien » efface l'autre
+  //  adresse ; « Un autre » ouvre son champ, et n'écrit rien tant
+  //  qu'aucune adresse n'est collée.
+  for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-avatar]")) {
+    b.addEventListener("click", () => {
+      if (b.dataset.wmFormeAvatar === "autre") {
+        veutUnAutre = true;
+        peindreLesChoix();
+        racine.querySelector<HTMLInputElement>('[data-wm-forme-champ="portrait"]')?.focus();
+        return;
+      }
+      veutUnAutre = false;
+      if (forme.portrait !== "") void garder("portrait", "", {}, "Avatar : le tien");
+      else peindreLesChoix();
+    });
+  }
+
+  //  LE FOND EN UN CHOIX (0167) : deux colonnes écrites d'un coup.
+  for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-fond3]")) {
+    const choix = b.dataset.wmFormeFond3 as Fond3;
+    const voulu = colonnesDuFond3(choix);
+    b.addEventListener("mouseenter", () => {
+      if (fond3(forme) !== choix) essayer(voulu, `Essai : fond en ${MOTS_DU_FOND3[choix]} · clique pour garder`);
+    });
+    b.addEventListener("mouseleave", revenir);
+    b.addEventListener("click", () => {
+      if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
+      if (fond3(forme) === choix) return;
+      void garder("fond", voulu.fond, { fond_flou: voulu.fond_flou }, `Fond : ${MOTS_DU_FOND3[choix]}`);
     });
   }
 

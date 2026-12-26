@@ -949,6 +949,7 @@ supabase/migrations/0163_un_gif_seul_et_le_fond_au_choix.sql
 supabase/migrations/0164_le_staff_offre_et_cherche_par_le_nom.sql
 supabase/migrations/0165_le_staff_corrige_une_erreur.sql
 supabase/migrations/0166_l_usage_du_carnet.sql
+supabase/migrations/0167_la_fiche_dans_l_ordre_de_la_fiche.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

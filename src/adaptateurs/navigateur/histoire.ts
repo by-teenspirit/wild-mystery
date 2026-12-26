@@ -243,11 +243,14 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
   const placeDescription = q("[data-wm-histoire-description-bascule]");
   const placeCarte = q("[data-wm-histoire-carte-bascule]");
   const presentationDit = q("[data-wm-histoire-presentation-dit]");
+  //  L'IMAGE, LES TRAITS, LA CARTE ET LA PRÉSENTATION SONT FACULTATIFS
+  //  depuis la 0167 : l'image se choisit dans « En haut de la fiche »
+  //  (`portrait`), les traits ont quitté le bandeau, et la carte comme la
+  //  présentation sont des interrupteurs de l'identité. Le module les
+  //  sert encore là où une page les pose.
   if (
-    nom === null || champs === null || traits === null || moments === null ||
-    texte === null || image === null || imageVide === null || lien === null ||
-    carte === null || depuis === null || placeDescription === null ||
-    placeCarte === null || presentationDit === null
+    nom === null || champs === null || moments === null || texte === null ||
+    depuis === null
   ) {
     console.error("wm/histoire : la page n'a pas toutes ses pièces");
     return false;
@@ -333,12 +336,25 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     }
   };
 
+  //  UN CHAMP S'AJOUTE EN LIGNE (0167), son nom et sa valeur côte à côte
+  //  — planche T. Sans ces deux cases, on demande l'intitulé comme avant.
+  const neufNom = q<HTMLInputElement>("[data-wm-histoire-champ-neuf-nom]");
+  const neufValeur = q<HTMLInputElement>("[data-wm-histoire-champ-neuf-valeur]");
   q("[data-wm-histoire-ajouter-champ]")?.addEventListener("click", () => {
-    const intitule = globalThis.prompt("L'intitulé du champ ?");
+    const intitule = neufNom !== null ? neufNom.value : globalThis.prompt("L'intitulé du champ ?");
     if (intitule === null) return;
     const propre = intitule.trim().slice(0, 40).replace(/[<>]/g, "");
-    if (propre === "") return;
-    if (fiche.champs.some((c) => c.champ === propre)) return;
+    if (propre === "") {
+      neufNom?.focus();
+      return;
+    }
+    if (fiche.champs.some((c) => c.champ === propre)) {
+      neufNom?.setCustomValidity("Ce champ existe déjà.");
+      neufNom?.reportValidity();
+      return;
+    }
+    neufNom?.setCustomValidity("");
+    const valeurNeuve = (neufValeur?.value ?? "").trim().slice(0, 200);
     //  IL NAÎT MASQUÉ, et on ne le dit même pas à la base : c'est son
     //  défaut depuis la 0033. L'écran se contente de ne rien demander.
     void (async () => {
@@ -346,11 +362,14 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
         joueur_id: r.joueurId,
         champ: propre,
         ordre: fiche.champs.length,
+        ...(valeurNeuve !== "" ? { valeur: valeurNeuve } : {}),
       });
       if (!fait.ok) return;
+      if (neufNom !== null) neufNom.value = "";
+      if (neufValeur !== null) neufValeur.value = "";
       fiche.champs = [...fiche.champs, {
         champ: propre,
-        valeur: "",
+        valeur: valeurNeuve,
         affiche: false,
         ordre: fiche.champs.length,
       }];
@@ -361,6 +380,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
   // ── les traits ───────────────────────────────────────────────────
 
   const peindreLesTraits = () => {
+    if (traits === null) return;
     traits.textContent = "";
     for (const t of fiche.traits) {
       const li = doc.createElement("li");
@@ -500,12 +520,102 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     return zone;
   };
 
+  /** Une zone de texte qui grandit avec ce qu'on écrit : « la
+   *  chronologie, on doit pouvoir écrire beaucoup de texte » (0167). */
+  const grandir = (zone: HTMLTextAreaElement) => {
+    zone.style.height = "auto";
+    zone.style.height = `${Math.max(zone.scrollHeight, 96)}px`;
+  };
+
+  const ecrireLeMoment = (m: Moment, valeurs: Record<string, unknown>) =>
+    ecrireLaLigne(r.acces, r.jeton, "fiche_moment", `id=eq.${m.id}`, valeurs);
+
+  /** Un moment écrit par le joueur : sa date, son titre et son texte
+   *  s'écrivent sur place. Ceux du jeu se lisent et se masquent. */
+  const momentEcrit = (m: Moment, corps: HTMLElement) => {
+    const tete = doc.createElement("div");
+    tete.className = "wm-histoire__moment-tete";
+    const quand = doc.createElement("input");
+    quand.type = "date";
+    quand.className = "wm-histoire__moment-date";
+    quand.value = m.quand;
+    quand.setAttribute("aria-label", `La date du moment « ${m.titre} »`);
+    quand.addEventListener("change", () => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(quand.value)) return;
+      m.quand = quand.value;
+      void ecrireLeMoment(m, { quand: quand.value });
+    });
+    const titre = doc.createElement("input");
+    titre.type = "text";
+    titre.maxLength = 80;
+    titre.className = "wm-histoire__moment-titre-champ";
+    titre.value = m.titre;
+    titre.setAttribute("aria-label", "Le titre du moment");
+    titre.setAttribute("data-wm-histoire-moment-titre", m.id);
+    titre.addEventListener("change", () => {
+      const propre = titre.value.trim().slice(0, 80).replace(/[<>]/g, "");
+      if (propre === "") {
+        titre.value = m.titre;
+        return;
+      }
+      m.titre = propre;
+      void ecrireLeMoment(m, { titre: propre });
+    });
+    tete.append(quand, titre);
+
+    const zone = doc.createElement("textarea");
+    zone.className = "wm-histoire__moment-zone";
+    zone.value = m.texte;
+    zone.maxLength = 8000;
+    zone.rows = 4;
+    zone.placeholder = "Ce qui s'est passé, aussi long que tu veux.";
+    zone.setAttribute("aria-label", `Le texte du moment « ${m.titre} »`);
+    zone.setAttribute("data-wm-histoire-moment-texte", m.id);
+    const compte = doc.createElement("span");
+    compte.className = "wm-histoire__moment-compte";
+    const dire = () => {
+      compte.textContent = `${zone.value.length} / 8000 signes`;
+    };
+    dire();
+    let minuteur: ReturnType<typeof setTimeout> | undefined;
+    zone.addEventListener("input", () => {
+      grandir(zone);
+      dire();
+      if (minuteur !== undefined) clearTimeout(minuteur);
+      minuteur = setTimeout(() => {
+        m.texte = zone.value;
+        void ecrireLeMoment(m, { texte: zone.value });
+      }, ATTENTE_MS);
+    });
+    //  LA HAUTEUR SE CALCULE UNE FOIS LA ZONE DANS LA PAGE : avant, elle
+    //  ne mesure rien.
+    queueMicrotask(() => grandir(zone));
+
+    const oter = doc.createElement("button");
+    oter.type = "button";
+    oter.className = "wm-histoire__moment-oter";
+    oter.textContent = "Retirer";
+    oter.setAttribute("aria-label", `Retirer le moment « ${m.titre} »`);
+    oter.addEventListener("click", () => {
+      void (async () => {
+        await oterLaLigne(r.acces, r.jeton, "fiche_moment", `id=eq.${m.id}`);
+        fiche.moments = fiche.moments.filter((x) => x.id !== m.id);
+        peindreLesMoments();
+      })();
+    });
+    const pied = doc.createElement("div");
+    pied.className = "wm-histoire__moment-pied";
+    pied.append(compte, oter);
+    corps.append(tete, zone, pied);
+  };
+
   const peindreLesMoments = () => {
     moments.textContent = "";
     depuis.textContent = depuisQuand(fiche.moments);
     for (const m of fiche.moments) {
       const li = doc.createElement("li");
       li.className = "wm-histoire__moment" + (m.auto ? "" : " wm-histoire__moment--mien");
+      li.dataset.wmMoment = m.id;
       const point = doc.createElement("span");
       point.className = "wm-histoire__point";
       point.setAttribute("aria-hidden", "true");
@@ -513,23 +623,24 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       corps.className = "wm-histoire__moment-corps";
       const quand = doc.createElement("p");
       quand.className = "wm-histoire__moment-quand";
-      quand.textContent = direLaDate(m.quand) + (m.auto ? "" : " · écrit par toi");
-      const titre = doc.createElement("p");
-      titre.className = "wm-histoire__moment-titre";
-      titre.textContent = m.titre;
-      const dit = doc.createElement("p");
-      dit.className = "wm-histoire__moment-texte";
-      dit.textContent = m.texte;
+      quand.textContent = m.auto ? direLaDate(m.quand) + " · vient du jeu" : "écrit par toi";
+      corps.append(quand);
+      if (m.auto) {
+        const titre = doc.createElement("p");
+        titre.className = "wm-histoire__moment-titre";
+        titre.textContent = m.titre;
+        const dit = doc.createElement("p");
+        dit.className = "wm-histoire__moment-texte";
+        dit.textContent = m.texte;
+        corps.append(titre, dit);
+      } else {
+        momentEcrit(m, corps);
+      }
       corps.append(
-        quand,
-        titre,
-        dit,
         peindreLesLies(m),
         bascule(m.affiche, (v) => {
           m.affiche = v;
-          void ecrireLaLigne(r.acces, r.jeton, "fiche_moment", `id=eq.${m.id}`, {
-            affiche: v,
-          });
+          void ecrireLeMoment(m, { affiche: v });
         }),
       );
       li.append(point, corps);
@@ -537,35 +648,39 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     }
   };
 
+  //  « + UN MOMENT » POSE UN MOMENT DATÉ D'AUJOURD'HUI, ouvert, son titre
+  //  prêt à être réécrit (0167). Plus de questions en fenêtre : tout se
+  //  règle sur la ligne.
   q("[data-wm-histoire-ajouter-moment]")?.addEventListener("click", () => {
-    const titre = globalThis.prompt("Le titre du moment ?");
-    if (titre === null) return;
-    const propre = titre.trim().slice(0, 80).replace(/[<>]/g, "");
-    if (propre === "") return;
-    const quand = globalThis.prompt(
-      "Quand ? (AAAA-MM-JJ)",
-      new Date().toISOString().slice(0, 10),
-    );
-    if (quand === null || !/^\d{4}-\d{2}-\d{2}$/.test(quand)) return;
     void (async () => {
+      const avant = new Set(fiche.moments.map((m) => m.id));
       //  `auto` RESTE FAUX, et la base le refuserait autrement : la
       //  politique d'insertion exige `not auto` (0033). On ne s'écrit
       //  pas un moment du jeu.
       const fait = await poserLaLigne(r.acces, r.jeton, "fiche_moment", {
         joueur_id: r.joueurId,
-        quand,
-        titre: propre,
+        quand: new Date().toISOString().slice(0, 10),
+        titre: "Nouveau moment",
       });
       if (!fait.ok) return;
       const relu = await lireLaFiche(r.acces, r.jeton);
       if (relu !== null) fiche = relu;
       peindreLesMoments();
+      const neuf = fiche.moments.find((m) => !avant.has(m.id));
+      if (neuf !== undefined) {
+        const champ = moments.querySelector<HTMLInputElement>(
+          `[data-wm-histoire-moment-titre="${neuf.id}"]`,
+        );
+        champ?.focus();
+        champ?.select();
+      }
     })();
   });
 
   // ── l'image ──────────────────────────────────────────────────────
 
   const peindreLImage = () => {
+    if (image === null || imageVide === null || lien === null) return;
     const d = decrire();
     const adresse = adresseDeLImage(d, r.avatar);
     image.hidden = adresse === null;
@@ -588,7 +703,8 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     });
   }
 
-  lien.addEventListener("change", () => {
+  lien?.addEventListener("change", () => {
+    if (lien === null) return;
     const valeur = lien.value.trim();
     //  LA BASE REFUSERAIT CE QUI N'EST PAS `https` (0033), mais on le
     //  dit ici plutôt que de laisser partir une requête qui reviendra
@@ -616,30 +732,36 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
   const peindreLeReste = () => {
     const d = decrire();
     nom.textContent = r.pseudo;
-    texte.value = d.texte;
-    placeDescription.textContent = "";
-    placeDescription.append(
-      bascule(d.affiche, (v) => void ecrireLaDescription({ affiche: v })),
-    );
-    placeCarte.textContent = "";
-    placeCarte.append(
-      bascule(d.carte_affiche, (v) => void ecrireLaDescription({ carte_affiche: v })),
-    );
-    carte.textContent = "";
-    for (const ligne of r.carte) {
+    if (doc.activeElement !== texte) texte.value = d.texte;
+    if (placeDescription !== null) {
+      placeDescription.textContent = "";
+      placeDescription.append(
+        bascule(d.affiche, (v) => void ecrireLaDescription({ affiche: v })),
+      );
+    }
+    if (placeCarte !== null) {
+      placeCarte.textContent = "";
+      placeCarte.append(
+        bascule(d.carte_affiche, (v) => void ecrireLaDescription({ carte_affiche: v })),
+      );
+    }
+    if (carte !== null) carte.textContent = "";
+    for (const ligne of carte === null ? [] : r.carte) {
       const li = doc.createElement("li");
       const chiffre = doc.createElement("b");
       chiffre.textContent = ligne.chiffre;
       const mot = doc.createElement("span");
       mot.textContent = ligne.mot;
       li.append(chiffre, mot);
-      carte.append(li);
+      carte?.append(li);
     }
     //  LA FICHE DE PRÉSENTATION est un lien posé par le staff à la
     //  validation. La colonne qui le porte arrive avec le lot « Mes
     //  liens » ; d'ici là on dit l'attente plutôt que de cacher le bloc,
     //  parce que c'est une vraie étape du parcours.
-    presentationDit.textContent = "Le staff l'enregistre au moment de valider ton personnage.";
+    if (presentationDit !== null) {
+      presentationDit.textContent = "Le staff l'enregistre au moment de valider ton personnage.";
+    }
   };
 
   // ── et on charge, à la première ouverture de l'onglet ────────────

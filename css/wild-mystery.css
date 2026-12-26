@@ -39248,6 +39248,301 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
   margin-top: calc(-1 * var(--wm-espace-6, 6px));
 }
 
+#modernbb .wm-partie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+}
+#modernbb .wm-partie--mise {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
+}
+#modernbb .wm-partie__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+}
+#modernbb .wm-partie__tete .wm-carnet__bloc-titre {
+  margin: 0;
+}
+#modernbb .wm-partie__num {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
+}
+#modernbb .wm-partie__afficher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  margin-left: auto;
+}
+#modernbb .wm-partie__deux {
+  display: grid;
+  gap: var(--wm-espace-12, 12px);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+#modernbb .wm-partie__case,
+#modernbb .wm-partie__morceau {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-partie__etiquette {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 800;
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+#modernbb .wm-partie__etiquette-rangee {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-partie__nom {
+  margin: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1.5px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  color: var(--wm-encre, #2e2018);
+}
+#modernbb .wm-partie__champ {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+#modernbb .wm-partie__neuf {
+  display: grid;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+}
+#modernbb .wm-partie__bascules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-20, 20px);
+  padding-top: var(--wm-espace-10, 10px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+#modernbb .wm-partie__bascule {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+#modernbb .wm-partie__reglages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-20, 20px);
+}
+#modernbb .wm-partie__rangee {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-partie__morceau[data-wm-eteint="oui"] {
+  opacity: 0.55;
+}
+#modernbb .wm-partie__textes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#modernbb .wm-partie__texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-partie__texte[data-wm-eteint="oui"] {
+  opacity: 0.6;
+}
+#modernbb .wm-partie__outils {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-partie__etats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-partie__etat {
+  min-height: 32px;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
+}
+#modernbb .wm-partie__etat[aria-pressed="true"] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+#modernbb .wm-partie__dit:empty {
+  display: none;
+}
+
+#modernbb .wm-histoire__moment-tete {
+  display: grid;
+  gap: var(--wm-espace-8, 8px);
+  grid-template-columns: 150px minmax(0, 1fr);
+}
+#modernbb .wm-histoire__moment-date,
+#modernbb .wm-histoire__moment-titre-champ,
+#modernbb .wm-histoire__moment-zone,
+#modernbb .wm-liens__carte-court-champ,
+#modernbb .wm-liens__carte-categorie {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1.5px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+#modernbb .wm-histoire__moment-titre-champ {
+  font-weight: 700;
+}
+#modernbb .wm-histoire__moment-zone {
+  min-height: 96px;
+  margin-top: var(--wm-espace-8, 8px);
+  line-height: 1.55;
+  resize: vertical;
+  overflow: hidden;
+}
+#modernbb .wm-histoire__moment-pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-4, 4px);
+}
+#modernbb .wm-histoire__moment-compte {
+  color: var(--wm-texte-pale, #69564c);
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+#modernbb .wm-histoire__moment-oter {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-fond-douce, #f3e1d2);
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-liens__ajout-tiroir {
+  border: 1.5px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+}
+#modernbb .wm-liens__ajout-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--wm-espace-8, 8px);
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+  font-weight: 800;
+  list-style: none;
+}
+#modernbb .wm-liens__ajout-tete::-webkit-details-marker {
+  display: none;
+}
+#modernbb .wm-liens__ajout-tiroir[open] .wm-liens__ajout-tete {
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-liens__groupe {
+  margin-top: var(--wm-espace-4, 4px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#modernbb .wm-liens__carte-cadre {
+  display: block;
+  width: 44px;
+  height: 56px;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+#modernbb .wm-liens__carte-cadre .wm-liens__carte-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#modernbb .wm-liens__carte-ouvrir {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: 800;
+}
+#modernbb .wm-liens__carte-resume {
+  display: -webkit-box;
+  margin: var(--wm-espace-4, 4px) 0 0;
+  overflow: hidden;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+#modernbb .wm-liens__carte--ouverte {
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+#modernbb .wm-liens__carte-edition {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-8, 8px);
+}
+#modernbb .wm-liens__carte-edition .wm-liens__carte-long {
+  margin-top: 0;
+}
+
 
 #modernbb .wm-boites__case-marche {
   position: absolute;

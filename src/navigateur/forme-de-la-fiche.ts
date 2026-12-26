@@ -31,6 +31,8 @@ export const BASCULES = [
   "stats_affiche",
   "liens_ronde",
   "fond_flou",
+  "porte_carte",
+  "porte_presentation",
 ] as const;
 export type CleDeBascule = typeof BASCULES[number];
 export const CHAMPS = [
@@ -63,6 +65,8 @@ export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   stats_affiche: true,
   liens_ronde: false,
   fond_flou: true,
+  porte_carte: true,
+  porte_presentation: true,
   gif_un: "",
   gif_deux: "",
   icone: "",
@@ -87,6 +91,8 @@ export const NOMS: Readonly<Record<keyof Forme, string>> = {
   gif_cote: "Côté du gif",
   fond: "Fond",
   fond_flou: "Fond",
+  porte_carte: "Carte dresseur",
+  porte_presentation: "Présentation",
   fond_image: "Image de fond",
   portrait: "Avatar",
   teinte: "Teinte",
@@ -220,3 +226,25 @@ export function reglagesDuBandeau(forme: Pick<Forme, "bandeau" | "fond">): {
     nomDuPremierGif: forme.bandeau === "gif" ? "Ton gif" : "Premier gif",
   };
 }
+
+/** LE FOND EN UN SEUL CHOIX (0167) : « Image floue », « Image nette »,
+ *  « Teinte unie » — planche T. Deux colonnes en base (`fond`,
+ *  `fond_flou`), un seul geste à l'écran. */
+export type Fond3 = "floue" | "nette" | "teinte";
+export const FONDS3: readonly Fond3[] = ["floue", "nette", "teinte"];
+
+export function fond3(forme: Pick<Forme, "fond" | "fond_flou">): Fond3 {
+  if (forme.fond === "teinte") return "teinte";
+  return forme.fond_flou ? "floue" : "nette";
+}
+
+export function colonnesDuFond3(choix: Fond3): Pick<Forme, "fond" | "fond_flou"> {
+  if (choix === "teinte") return { fond: "teinte", fond_flou: true };
+  return { fond: "image", fond_flou: choix === "floue" };
+}
+
+export const MOTS_DU_FOND3: Readonly<Record<Fond3, string>> = {
+  floue: "image floue",
+  nette: "image nette",
+  teinte: "teinte unie",
+};

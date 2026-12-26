@@ -162,14 +162,10 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     assert(!html.includes("Quelques dates"), "un bloc éteint a publié son titre");
   });
 
-  Deno.test("L'ORDRE DES BLOCS EST CELUI DU JOUEUR", async () => {
-    //  « on peut réorganiser les blocs dans l'ordre que l'on
-    //  souhaite ». C'est la demande entière, et elle se vérifie en
-    //  regardant qui vient avant qui dans la chaîne.
-    //
-    //  TOUT À LA SUITE (0158) : c'est la mise en page où l'ordre est
-    //  entièrement le sien. Les mises en onglets rangent chaque bloc
-    //  dans sa partie — l'essai suivant le vérifie.
+  Deno.test("L'ORDRE EST CELUI DE LA FICHE, PAS CELUI DES BLOCS", async () => {
+    //  « "ordre des blocs" c'est pas compréhensible » (25 décembre,
+    //  0167). Un ordre rangé à l'envers avant la 0167 ne change plus
+    //  rien : identité, puis liens, puis RP.
     await decor(PGURL);
     await psql(
       PGURL,
@@ -184,8 +180,32 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     const liens = html.indexOf("Mes liens");
     const nom = html.indexOf("wm-fdl__bloc--identite");
     assert(rp >= 0 && liens >= 0 && nom >= 0, html.slice(0, 200));
-    assert(rp < liens, "les RP devaient passer avant les liens");
-    assert(liens < nom, "l'identité devait passer en dernier");
+    assert(nom < liens && liens < rp, "identité, liens, RP");
+  });
+
+  Deno.test("EN HAUT, LE NOM ET LA CITATION ; LES TITRES NE SE RÉÉCRIVENT PLUS", async () => {
+    //  « Tout en haut, tu as le nom du perso et la citation, c'est
+    //  tout. » · « pourquoi on peut changer le titre » (0167).
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, titre, ordre, affiche)
+         values ('${MOI}', 'liens', 'Ceux qui comptent', 0, true);`,
+    );
+    const html = await fiche(PGURL);
+    assert(!html.includes("wm-fdl__sous"), "le bandeau a gardé ses traits");
+    assert(!html.includes("Ceux qui comptent"), "un titre réécrit est sorti");
+    assertStringIncludes(html, "Mes liens");
+  });
+
+  Deno.test("LES DEUX PORTES S'ÉTEIGNENT", async () => {
+    await decor(PGURL);
+    await psql(PGURL, `update joueur set carte_sujet_id = 4242 where id = '${MOI}';`);
+    const avec = await apercu(PGURL, "{}");
+    const sans = await apercu(PGURL, '{"porte_carte": false, "porte_presentation": false}');
+    assertStringIncludes(avec, "wm-fdl__porte--carte");
+    assert(!sans.includes("wm-fdl__porte--carte"), "la carte dresseur éteinte est sortie");
+    assert(!sans.includes("wm-fdl__porte--presentation"), "la présentation éteinte est sortie");
   });
 
   Deno.test("LES RP SORTENT DANS LES ÉTATS CHOISIS, ET PAS LES AUTRES", async () => {

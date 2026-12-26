@@ -2551,185 +2551,145 @@ const FICHE = {
 };
 
 {
-  /*  ── L'ORDRE DES BLOCS ───────────────────────────────────────────
+  /*  ── CINQ PARTIES, DANS L'ORDRE DE LA FICHE (0167) ────────────────
 
-      « on peut réorganiser les blocs dans l'ordre que l'on souhaite » ·
-      « on peut ajouter des blocs de textes ou des blocs de chronologie
-      si on veut » — 3 décembre.
+      « "ordre des blocs" c'est pas compréhensible » · « On doit juste
+      avoir le bloc d'informations et pouvoir l'afficher ou non » ·
+      « on peut afficher une histoire en bloc, une chronologie ou les
+      deux » — 25 décembre. Planche T.
 
-      ON PART D'UNE FICHE SANS AUCUN BLOC, parce que c'est l'état de
-      tout le monde au lendemain de la 0110 : l'écran doit savoir
-      l'ouvrir, pas seulement la ranger.  */
+      ON PART D'UNE FICHE SANS AUCUN BLOC : l'écran doit savoir l'ouvrir
+      et poser les blocs d'origine, dont chaque partie tire son
+      interrupteur.  */
   const { q, appels } = await monter({ fiche: FICHE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(400);
   const vu = await q.evaluate(() => ({
-    blocs: [...document.querySelectorAll(".wm-blocs__bloc")].map((li) => ({
-      genre: li.dataset.wmGenre,
-      titre: li.querySelector(".wm-blocs__titre")?.placeholder ?? "",
-      eteint: li.dataset.wmEteint === "oui",
-      oter: li.querySelector(".wm-blocs__oter") !== null,
-    })),
-    aAjouter: [...document.querySelectorAll("[data-wm-blocs-ajout-genre] option")]
-      .map((o) => o.value),
+    ancien: document.querySelector(".wm-blocs__bloc, [data-wm-blocs-ajout-genre]") !== null,
+    parties: [...document.querySelectorAll("[data-wm-partie]")].map((e) => e.dataset.wmPartie),
+    bascules: Object.fromEntries(
+      [...document.querySelectorAll("[data-wm-partie-bascule]")].map((b) => [
+        b.dataset.wmPartieBascule,
+        b.getAttribute("aria-checked"),
+      ]),
+    ),
+    mode: document.querySelector('[data-wm-histoire-montre][aria-pressed="true"]')?.dataset
+      .wmHistoireMontre,
+    titres: document.querySelectorAll("[data-wm-forme] input.wm-blocs__titre").length,
   }));
   dire(
-    "une fiche sans bloc reçoit les cinq d'origine, dans l'ordre de la fabrique",
-    vu.blocs.length === 5 &&
-      vu.blocs.map((b) => b.genre).join(" ") === "identite histoire chronologie liens rp",
-    JSON.stringify(vu.blocs),
+    "PLUS D'ORDRE DES BLOCS : CINQ PARTIES, DANS L'ORDRE DE LA FICHE",
+    !vu.ancien && vu.parties.join(" ") === "haut identite histoire liens rp" &&
+      vu.titres === 0 && appels.some((a) => a.ou === "blocs-par-defaut"),
+    JSON.stringify(vu),
   );
-  //  ON NE SUPPRIME QUE CE QU'ON PEUT RECRÉER : retirer le bloc des
-  //  liens n'effacerait pas les liens, mais il faudrait savoir qu'on
-  //  peut le remettre. L'éteindre fait la même chose et se défait.
-  //  LA CHRONOLOGIE EST LA SEULE DES CINQ QUI SE RETIRE, parce
-  //  qu'elle est la seule des cinq qui se rajoute. Les quatre autres
-  //  s'éteignent — ce qui fait la même chose et se défait.
   dire(
-    "seuls les blocs qui se rajoutent se retirent",
-    vu.blocs.filter((b) => b.oter).map((b) => b.genre).join(" ") === "chronologie" &&
-      vu.aAjouter.join(" ") === "chronologie texte",
-    JSON.stringify({
-      oter: vu.blocs.filter((b) => b.oter).map((b) => b.genre),
-      aAjouter: vu.aAjouter,
-    }),
+    "chaque partie tire son interrupteur des blocs d'origine",
+    vu.bascules.identite === "true" && vu.bascules.liens === "true" &&
+      vu.bascules.rp === "true" && vu.mode === "deux",
+    JSON.stringify({ bascules: vu.bascules, mode: vu.mode }),
   );
 
-  //  ── MONTER UN BLOC ──────────────────────────────────────────────
-  //
-  //  LE PREMIER CLIC DOIT MARCHER. Sur une fiche jamais rangée, tous
-  //  les rangs valent zéro : échanger deux zéros ne déplace rien.
-  await q.click(".wm-blocs__bloc:nth-child(5) .wm-blocs__fleche:first-child");
+  //  ── LE TEXTE, LA CHRONOLOGIE, OU LES DEUX ──────────────────────
+  await q.click('[data-wm-histoire-montre="texte"]');
   await q.waitForTimeout(250);
-  const apres = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-blocs__bloc")].map((li) => li.dataset.wmGenre)
-  );
-  const rangs = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && "ordre" in (a.corps ?? {}));
+  const texteSeul = await q.evaluate(() => ({
+    mode: document.querySelector('[data-wm-histoire-montre][aria-pressed="true"]')?.dataset
+      .wmHistoireMontre,
+    dates: document.querySelector('[data-wm-histoire-morceau="chronologie"]')?.dataset.wmEteint,
+  }));
+  const eteintes = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && a.corps?.affiche === false);
   dire(
-    "monter un bloc le déplace à l'écran ET en base",
-    apres.join(" ") === "identite histoire chronologie rp liens" &&
-      rangs.some((a) => a.vise === "b-rp" && a.corps.ordre === 3) &&
-      rangs.some((a) => a.vise === "b-liens" && a.corps.ordre === 4),
-    JSON.stringify({ apres, rangs: rangs.map((a) => [a.vise, a.corps.ordre]) }),
+    "« Le texte » éteint la chronologie, en base et à l'écran, sans la cacher du carnet",
+    texteSeul.mode === "texte" && texteSeul.dates === "oui" &&
+      eteintes.length === 1 && eteintes[0].vise === "b-chrono",
+    JSON.stringify({ texteSeul, vise: eteintes.map((a) => a.vise) }),
+  );
+  await q.click('[data-wm-histoire-montre="chronologie"]');
+  await q.waitForTimeout(300);
+  const ecrits = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && "affiche" in (a.corps ?? {}))
+    .map((a) => `${a.vise}:${a.corps.affiche}`);
+  dire(
+    "« La chronologie » rallume les dates et éteint le texte",
+    ecrits.join(" ") === "b-chrono:false b-histoire:false b-chrono:true",
+    JSON.stringify(ecrits),
   );
 
-  //  LA FLÈCHE DU HAUT EST INERTE SUR LE PREMIER, et elle reste
-  //  visible : la retirer ferait sauter la rangée d'un cran.
-  const bords = await q.evaluate(() => {
-    const premiers = document.querySelectorAll(".wm-blocs__bloc:first-child .wm-blocs__fleche");
-    const derniers = document.querySelectorAll(".wm-blocs__bloc:last-child .wm-blocs__fleche");
-    return {
-      hautDuPremier: premiers[0]?.disabled,
-      basDuPremier: premiers[1]?.disabled,
-      basDuDernier: derniers[1]?.disabled,
-      combien: premiers.length,
-    };
-  });
+  //  ── L'IDENTITÉ S'AFFICHE OU NON, SANS TITRE À RÉÉCRIRE ─────────
+  await q.click('[data-wm-partie-bascule="identite"]');
+  await q.waitForTimeout(250);
+  const identite = appels.filter((a) => a.ou === "PATCH-fiche_bloc" && a.vise === "b-identite");
   dire(
-    "on ne monte pas le premier, on ne descend pas le dernier",
-    bords.hautDuPremier === true && bords.basDuPremier === false &&
-      bords.basDuDernier === true && bords.combien === 2,
-    JSON.stringify(bords),
+    "l'interrupteur de l'identité écrit son bloc",
+    identite.length === 1 && identite[0].corps.affiche === false &&
+      (await q.evaluate(() =>
+        document.querySelector('[data-wm-partie-bascule="identite"]')?.getAttribute("aria-checked")
+      )) === "false",
+    JSON.stringify(identite.map((a) => a.corps)),
   );
 
-  //  ── LES DEUX RÉGLAGES ───────────────────────────────────────────
-  //
-  //  « proposer un affichage des lignes en 1 par colonne, 2 par
-  //  colonne, 3 par colonnes » et « on peut afficher ceux prévus, en
-  //  cours, terminés, abandonnés etc. »
-  await q.evaluate(() => {
-    const liens = [...document.querySelectorAll(".wm-blocs__bloc")]
-      .find((li) => li.dataset.wmGenre === "liens");
-    liens?.querySelectorAll(".wm-blocs__choix-bouton")[2]?.click();
-  });
+  //  ── LES RÉGLAGES DES LIENS ET DES RP, DANS LEUR PARTIE ─────────
+  await q.click('[data-wm-liens-colonnes="3"]');
   await q.waitForTimeout(250);
   const colonnes = appels.filter((a) =>
     a.ou === "PATCH-fiche_bloc" && a.corps?.reglages?.colonnes !== undefined
   );
   dire(
-    "choisir trois colonnes écrit le réglage du bloc des liens",
+    "choisir trois liens par ligne écrit le réglage du bloc des liens",
     colonnes.length === 1 && colonnes[0].vise === "b-liens" &&
       colonnes[0].corps.reglages.colonnes === 3,
     JSON.stringify(colonnes.map((a) => [a.vise, a.corps.reglages])),
   );
-
-  await q.evaluate(() => {
-    const rp = [...document.querySelectorAll(".wm-blocs__bloc")]
-      .find((li) => li.dataset.wmGenre === "rp");
-    //  « terminés » est le quatrième état de la rangée.
-    rp?.querySelectorAll(".wm-blocs__choix-bouton")[3]?.click();
-  });
+  await q.click('[data-wm-rp-etat="cloture"]');
   await q.waitForTimeout(250);
   const etats = appels.filter((a) =>
     a.ou === "PATCH-fiche_bloc" && a.corps?.reglages?.etats !== undefined
   );
   dire(
-    "cocher « terminés » ajoute l'état, sans effacer les deux autres",
+    "cocher « Clôturé » ajoute la colonne, sans effacer les deux autres",
     etats.length === 1 && etats[0].vise === "b-rp" &&
       etats[0].corps.reglages.etats.join(" ") === "prevu en-cours cloture",
     JSON.stringify(etats.map((a) => a.corps.reglages.etats)),
   );
+  await q.close();
+}
 
-  //  ── ÉTEINDRE UN BLOC ────────────────────────────────────────────
-  await q.evaluate(() => {
-    const chrono = [...document.querySelectorAll(".wm-blocs__bloc")]
-      .find((li) => li.dataset.wmGenre === "chronologie");
-    chrono?.querySelector(".wm-blocs__cote .wm-histoire__bascule")?.click();
+{
+  //  UN TEXTE D'AVANT LA 0167 SE LIT, S'ÉCRIT ET SE RETIRE, et UN GENRE
+  //  QUI MANQUE SE POSE : chaque partie doit avoir son interrupteur, et
+  //  rien de ce qui part dans la fiche ne doit être hors d'atteinte.
+  const { q, appels } = await monter({
+    fiche: FICHE,
+    blocs: [
+      { id: "b-identite", genre: "identite", titre: "", texte: "", ordre: 0, affiche: true, reglages: {} },
+      { id: "b-histoire", genre: "histoire", titre: "", texte: "", ordre: 1, affiche: true, reglages: {} },
+      { id: "b-texte", genre: "texte", titre: "Avant Rhode", texte: "Deux mots.", ordre: 2, affiche: true, reglages: {} },
+      { id: "b-liens", genre: "liens", titre: "", texte: "", ordre: 3, affiche: true, reglages: {} },
+      { id: "b-rp", genre: "rp", titre: "", texte: "", ordre: 4, affiche: true, reglages: {} },
+    ],
   });
-  await q.waitForTimeout(250);
-  const eteint = await q.evaluate(() => {
-    const chrono = [...document.querySelectorAll(".wm-blocs__bloc")]
-      .find((li) => li.dataset.wmGenre === "chronologie");
-    return {
-      marque: chrono?.dataset.wmEteint === "oui",
-      mot: chrono?.querySelector(".wm-blocs__cote .wm-histoire__bascule")?.textContent?.trim(),
-    };
-  });
-  const bascule = appels.filter((a) =>
-    a.ou === "PATCH-fiche_bloc" && a.corps?.affiche === false
-  );
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(500);
+  const avant = await q.evaluate(() => ({
+    zone: !document.querySelector("[data-wm-blocs-textes-zone]")?.hidden,
+    texte: document.querySelector("[data-wm-blocs-textes] textarea")?.value,
+  }));
+  const pose = appels.find((a) => a.ou === "POST-fiche_bloc");
   dire(
-    "éteindre un bloc l'écrit, et le mot change avec la marque",
-    eteint.marque === true && eteint.mot === "masqué" &&
-      bascule.length === 1 && bascule[0].vise === "b-chrono",
-    JSON.stringify({ eteint, vise: bascule[0]?.vise }),
+    "un texte d'avant reste à portée, et la chronologie qui manquait se pose",
+    avant.zone && avant.texte === "Deux mots." && pose?.corps?.genre === "chronologie",
+    JSON.stringify({ avant, pose: pose?.corps }),
   );
-
-  //  ── AJOUTER UN BLOC DE TEXTE ────────────────────────────────────
-  await q.selectOption("[data-wm-blocs-ajout-genre]", "texte");
-  await q.click("[data-wm-blocs-ajouter]");
-  await q.waitForTimeout(300);
-  const ajoute = await q.evaluate(() => {
-    const textes = [...document.querySelectorAll(".wm-blocs__bloc")]
-      .filter((li) => li.dataset.wmGenre === "texte");
-    return {
-      combien: textes.length,
-      zone: textes[0]?.querySelector(".wm-blocs__texte") !== null,
-      oter: textes[0]?.querySelector(".wm-blocs__oter") !== null,
-      dernier: [...document.querySelectorAll(".wm-blocs__bloc")].at(-1)?.dataset.wmGenre,
-    };
-  });
-  dire(
-    "un bloc de texte s'ajoute au bout, avec sa zone et sa corbeille",
-    ajoute.combien === 1 && ajoute.zone && ajoute.oter && ajoute.dernier === "texte",
-    JSON.stringify(ajoute),
+  await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-blocs-textes] button")]
+      .find((b) => b.textContent.trim() === "Retirer")?.click()
   );
-
-  //  ET IL SE RETIRE : c'est la contrepartie de « on peut en ajouter
-  //  si on veut ».
-  await q.evaluate(() => {
-    const texte = [...document.querySelectorAll(".wm-blocs__bloc")]
-      .find((li) => li.dataset.wmGenre === "texte");
-    texte?.querySelector(".wm-blocs__oter")?.click();
-  });
   await q.waitForTimeout(250);
-  const reste = await q.evaluate(() =>
-    document.querySelectorAll('.wm-blocs__bloc[data-wm-genre="texte"]').length
-  );
   dire(
     "et il se retire",
-    reste === 0 && appels.some((a) => a.ou === "DELETE-fiche_bloc"),
-    JSON.stringify({ reste }),
+    appels.some((a) => a.ou === "DELETE-fiche_bloc" && a.vise === "b-texte") &&
+      (await q.evaluate(() => document.querySelector("[data-wm-blocs-textes-zone]")?.hidden)),
+    JSON.stringify(appels.filter((a) => a.ou === "DELETE-fiche_bloc")),
   );
   await q.close();
 }
@@ -2753,7 +2713,7 @@ const FICHE = {
   dire(
     "L'ÉCRAN MONTRE AUSSI CE QUI EST MASQUÉ, ET LE DIT EN TOUTES LETTRES",
     vu.champs.length === 2 && vu.mots[0] === "affiché" && vu.mots[1] === "masqué" &&
-      vu.traits === 2 && vu.depuis === "Depuis le 12 juin",
+      vu.depuis === "Depuis le 12 juin",
     JSON.stringify(vu),
   );
   await q.close();
@@ -2786,12 +2746,12 @@ const FICHE = {
   //  UN CHAMP NEUF NAÎT MASQUÉ, et l'écran ne demande même pas : c'est
   //  le défaut de la colonne depuis la 0033. Ce qu'on mesure, c'est
   //  qu'il n'envoie PAS `affiche: true` en douce.
+  //  IL S'ÉCRIT EN LIGNE (0167) : son nom et sa valeur côte à côte.
   const { q, appels } = await monter({ fiche: FICHE });
-  await q.evaluate(() => {
-    globalThis.prompt = () => "Métier";
-  });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
+  await q.fill("[data-wm-histoire-champ-neuf-nom]", "Métier");
+  await q.fill("[data-wm-histoire-champ-neuf-valeur]", "Garde-pêche");
   await q.click("[data-wm-histoire-ajouter-champ]");
   await q.waitForTimeout(250);
   const pose = appels.find((a) => a.ou === "POST-fiche_champ");
@@ -2802,6 +2762,7 @@ const FICHE = {
   dire(
     "UN CHAMP NEUF NAÎT MASQUÉ, ET LA PAGE NE DEMANDE PAS LE CONTRAIRE",
     pose !== undefined && pose.corps.champ === "Métier" &&
+      pose.corps.valeur === "Garde-pêche" &&
       pose.corps.affiche === undefined && mots[2] === "masqué",
     JSON.stringify({ corps: pose?.corps, mots }),
   );
@@ -2812,11 +2773,9 @@ const FICHE = {
   //  UN MOMENT ÉCRIT PAR LE JOUEUR NE SE DÉCLARE PAS `auto`. La base le
   //  refuserait (politique `not auto`, 0033) ; la page ne doit même pas
   //  essayer, sinon on découvre le refus en production.
+  //  PLUS DE FENÊTRES (0167) : le moment se pose daté d'aujourd'hui, et
+  //  se règle sur sa ligne.
   const { q, appels } = await monter({ fiche: FICHE });
-  await q.evaluate(() => {
-    let n = 0;
-    globalThis.prompt = () => (++n === 1 ? "Le départ" : "2026-09-30");
-  });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
   await q.click("[data-wm-histoire-ajouter-moment]");
@@ -2824,9 +2783,36 @@ const FICHE = {
   const pose = appels.find((a) => a.ou === "POST-fiche_moment");
   dire(
     "UN MOMENT AJOUTÉ PAR LE JOUEUR NE SE DÉCLARE PAS DU JEU",
-    pose !== undefined && pose.corps.titre === "Le départ" &&
-      pose.corps.quand === "2026-09-30" && pose.corps.auto === undefined,
+    pose !== undefined && pose.corps.titre === "Nouveau moment" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(pose.corps.quand ?? "") && pose.corps.auto === undefined,
     JSON.stringify({ corps: pose?.corps }),
+  );
+  await q.close();
+}
+
+{
+  //  « la chronologie, on doit pouvoir écrire beaucoup de texte » (0167) :
+  //  le moment du joueur s'écrit sur place, sa zone grandit, et le texte
+  //  part en base après la pause de frappe.
+  const { q, appels } = await monter({ fiche: FICHE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(300);
+  const zone = ".wm-histoire__moment--mien .wm-histoire__moment-zone";
+  const avant = await q.evaluate((z) => document.querySelector(z)?.offsetHeight ?? 0, zone);
+  const long = "La nuit est tombée sur le lac. ".repeat(60);
+  await q.fill(zone, long);
+  await q.waitForTimeout(2600);
+  const apres = await q.evaluate((z) => ({
+    haut: document.querySelector(z)?.offsetHeight ?? 0,
+    max: document.querySelector(z)?.maxLength,
+    jeu: document.querySelector(".wm-histoire__moment:not(.wm-histoire__moment--mien) textarea"),
+  }), zone);
+  const ecrit = appels.find((a) => a.ou === "PATCH-fiche_moment" && "texte" in (a.corps ?? {}));
+  dire(
+    "UN MOMENT S'ÉCRIT LONGUEMENT, SUR PLACE, ET SA ZONE GRANDIT",
+    ecrit?.corps?.texte === long && apres.haut > avant && apres.max === 8000 &&
+      apres.jeu === null,
+    JSON.stringify({ avant, apres: { ...apres, jeu: apres.jeu !== null }, envoye: ecrit?.corps?.texte?.length }),
   );
   await q.close();
 }
@@ -2848,33 +2834,6 @@ const FICHE = {
     vu.length === 2 && vu[0].mien === false && vu[1].mien === true &&
       /écrit par toi/.test(vu[1].quand ?? ""),
     JSON.stringify(vu),
-  );
-  await q.close();
-}
-
-{
-  //  UNE ADRESSE D'IMAGE QUI N'EST PAS `https` NE PART MÊME PAS. La base
-  //  la refuserait (0033) ; la refuser ici évite une requête qui
-  //  reviendrait en erreur sans un mot pour la personne.
-  const { q, appels } = await monter({ fiche: FICHE });
-  await q.click('[data-wm-carnet-onglet="mes-liens"]');
-  await q.waitForTimeout(300);
-  await q.click('[data-wm-histoire-mode="lien"]');
-  await q.waitForTimeout(250);
-  const avant = appels.filter((a) => a.ou === "POST-fiche_description").length;
-  await q.fill("[data-wm-histoire-lien]", "javascript:alert(1)");
-  await q.evaluate(() =>
-    document.querySelector("[data-wm-histoire-lien]")
-      .dispatchEvent(new Event("change", { bubbles: true }))
-  );
-  await q.waitForTimeout(250);
-  dire(
-    "UNE ADRESSE D'IMAGE QUI N'EST PAS `https` NE PART PAS",
-    appels.filter((a) => a.ou === "POST-fiche_description").length === avant,
-    JSON.stringify({
-      avant,
-      apres: appels.filter((a) => a.ou === "POST-fiche_description").length,
-    }),
   );
   await q.close();
 }
@@ -2905,6 +2864,7 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
     )?.hidden,
     gifs: document.querySelector('[data-wm-forme-zone-champ="gif_un"]')?.hidden,
     autreAvatar: document.querySelector('[data-wm-forme-zone-champ="portrait"]')?.hidden,
+    avatarMien: document.querySelector('[data-wm-forme-avatar="mien"]')?.getAttribute("aria-pressed"),
   }));
   dire(
     "l'aperçu est la fiche que la base rend, et ses onglets s'allument",
@@ -2920,8 +2880,9 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
   dire(
     "ce qui n'a pas de sens est caché : l'onglet Identité, les champs des gifs",
     depart.ongletIdentite === true && depart.gifs === true &&
-      //  L'AUTRE AVATAR (0163) : avec le bandeau Avatar, son champ est là.
-      depart.autreAvatar === false,
+      //  L'AVATAR (0167) : « Le mien » par défaut, et le champ de l'autre
+      //  n'apparaît qu'en choisissant « Un autre ».
+      depart.autreAvatar === true && depart.avatarMien === "true",
     JSON.stringify(depart),
   );
 
@@ -2987,6 +2948,25 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
     )) === "garde",
   );
 
+  //  ── L'AVATAR, LE MIEN OU UN AUTRE (0167) ─────────────────────
+  await q.click('[data-wm-forme-avatar="autre"]');
+  await q.waitForTimeout(150);
+  const autre = await q.evaluate(() => ({
+    champ: !document.querySelector('[data-wm-forme-zone-champ="portrait"]').hidden,
+    presse: document.querySelector('[data-wm-forme-avatar="autre"]').getAttribute("aria-pressed"),
+  }));
+  await q.click('[data-wm-forme-avatar="mien"]');
+  await q.waitForTimeout(150);
+  dire(
+    "« Un autre » ouvre le champ de l'avatar sans rien écrire, « Le mien » le referme",
+    autre.champ && autre.presse === "true" &&
+      (await q.evaluate(() =>
+        document.querySelector('[data-wm-forme-zone-champ="portrait"]').hidden
+      )) &&
+      !appels.some((a) => a.ou === "POST-fiche_forme" && "portrait" in (a.corps ?? {})),
+    JSON.stringify(autre),
+  );
+
   //  ── UN BANDEAU QUI DEMANDE DES IMAGES ─────────────────────────
   await q.click('[data-wm-forme-choix="bandeau"][data-wm-forme-valeur="gifs"]');
   await q.waitForTimeout(300);
@@ -3012,12 +2992,12 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
     ),
   );
   //  LE FOND (0163) : la teinte unie cache l'image de fond et le flou.
-  await q.click('[data-wm-forme-choix="fond"][data-wm-forme-valeur="teinte"]');
+  await q.click('[data-wm-forme-fond3="teinte"]');
   await q.waitForTimeout(300);
   const sansImage = await q.evaluate(() =>
     [...document.querySelectorAll("[data-wm-forme-si-image]")].every((z) => z.hidden)
   );
-  await q.click('[data-wm-forme-choix="fond"][data-wm-forme-valeur="image"]');
+  await q.click('[data-wm-forme-fond3="nette"]');
   await q.waitForTimeout(300);
   dire(
     "la teinte unie cache l'image de fond et le flou, l'image les rend",
@@ -3025,7 +3005,11 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
       (await q.evaluate(() =>
         [...document.querySelectorAll("[data-wm-forme-si-image]")].every((z) => !z.hidden)
       )) &&
-      appels.some((a) => a.ou === "POST-fiche_forme" && a.corps?.fond === "teinte"),
+      appels.some((a) => a.ou === "POST-fiche_forme" && a.corps?.fond === "teinte") &&
+      //  « Image nette » écrit les deux colonnes d'un coup (0167).
+      appels.some((a) =>
+        a.ou === "POST-fiche_forme" && a.corps?.fond === "image" && a.corps?.fond_flou === false
+      ),
   );
   await q.click('[data-wm-forme-choix="bandeau"][data-wm-forme-valeur="gifs"]');
   await q.waitForTimeout(300);
@@ -3069,7 +3053,7 @@ console.log("\n── l'allure de la fiche, et son aperçu ──");
   await q.waitForTimeout(200);
   const colle = await q.evaluate(() => {
     const v = document.querySelector("[data-wm-forme-vue]").getBoundingClientRect();
-    const b = document.querySelector("[data-wm-forme]").getBoundingClientRect();
+    const b = document.querySelector('[data-wm-partie="haut"]').getBoundingClientRect();
     return { haut: Math.round(v.top), bas: Math.round(v.bottom), blocFini: b.bottom < 0 };
   });
   dire(
@@ -3302,6 +3286,9 @@ const PUBLIEE_ET_CHANGEE = {
   const { q, appels } = await monter({ lesLiens: LIENS, etatDeLaFiche: PAS_PUBLIEE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
+  //  LA LIGNE S'OUVRE D'ABORD (0167), puis on la monte.
+  await q.click(".wm-liens__carte:nth-child(2) .wm-liens__carte-ouvrir");
+  await q.waitForTimeout(150);
   await q.click(".wm-liens__carte:nth-child(2) .wm-liens__carte-outils button:first-child");
   await q.waitForTimeout(300);
   const noms = await q.evaluate(() =>
@@ -3324,6 +3311,7 @@ const PUBLIEE_ET_CHANGEE = {
   const { q, appels } = await monter({ lesLiens: [], etatDeLaFiche: PAS_PUBLIEE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
+  await q.click("[data-wm-liens-tiroir] summary");
   await q.fill("[data-wm-liens-neuf-pseudo]", "Quelqu'un");
   await q.click("[data-wm-liens-ajouter]");
   await q.waitForTimeout(250);
@@ -3331,6 +3319,49 @@ const PUBLIEE_ET_CHANGEE = {
     "UN LIEN SANS NUMÉRO DE MEMBRE N'EST PAS ENVOYÉ",
     appels.filter((a) => a.ou === "POST-lien").length === 0,
     JSON.stringify({ envois: appels.filter((a) => a.ou === "POST-lien").length }),
+  );
+  await q.close();
+}
+
+{
+  //  « ne sépare pas en 2 blocs : un bloc pour ajouter un lien et un bloc
+  //  pour les modifier, c'est nul » (0167). L'ajout est la première ligne
+  //  de la liste ; un lien ajouté s'ouvre sur place, et la catégorie
+  //  disparaît quand la fiche range sans catégorie.
+  const { q, appels } = await monter({ lesLiens: LIENS, etatDeLaFiche: PAS_PUBLIEE });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  const ferme = await q.evaluate(() => ({
+    memeBloc: document.querySelector("[data-wm-liens-tiroir]")?.closest("[data-wm-partie]") ===
+      document.querySelector("[data-wm-liens-cartes]")?.closest("[data-wm-partie]"),
+    editions: document.querySelectorAll(".wm-liens__carte-edition").length,
+  }));
+  await q.click("[data-wm-liens-tiroir] summary");
+  await q.fill("[data-wm-liens-neuf-pseudo]", "Noor");
+  await q.fill("[data-wm-liens-neuf-id]", "91");
+  await q.click("[data-wm-liens-ajouter]");
+  await q.waitForTimeout(300);
+  const ouvert = await q.evaluate(() => ({
+    tiroir: document.querySelector("[data-wm-liens-tiroir]")?.open,
+    neuf: document.querySelector('[data-wm-liens-carte="91"]')?.classList
+      .contains("wm-liens__carte--ouverte"),
+    categorie: !document.querySelector('[data-wm-liens-carte="91"] [data-wm-liens-categorie]')
+      ?.hidden,
+  }));
+  dire(
+    "AJOUTER ET MODIFIER UN LIEN SE FONT DANS LE MÊME BLOC, ET LE LIEN NEUF S'OUVRE",
+    ferme.memeBloc && ferme.editions === 0 && ouvert.tiroir === false && ouvert.neuf === true &&
+      ouvert.categorie === true && appels.some((a) => a.ou === "POST-lien"),
+    JSON.stringify({ ferme, ouvert }),
+  );
+  await q.click('[data-wm-forme-choix="liens_rangement"][data-wm-forme-valeur="bloc"]');
+  await q.waitForTimeout(400);
+  dire(
+    "« Sans catégorie » retire la case de la catégorie",
+    await q.evaluate(() =>
+      document.querySelector('[data-wm-liens-carte="91"] [data-wm-liens-categorie]')?.hidden
+    ),
+    "",
   );
   await q.close();
 }

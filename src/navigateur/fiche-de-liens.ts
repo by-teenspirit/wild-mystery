@@ -275,3 +275,47 @@ export function remplacerLaFiche(message: string, fiche: string): string | null 
   }
   return null;
 }
+
+// ── la fiche dans l'ordre de la fiche (0167) ─────────────────────────
+//
+//  « "ordre des blocs" c'est pas compréhensible » — 25 décembre. Le
+//  carnet ne range plus de blocs : il montre cinq parties, et chacune
+//  allume ou éteint ses blocs. Les règles qui disent quoi allumer sont
+//  ici, sans navigateur.
+
+/** Ce que l'histoire montre : le texte, la chronologie, les deux, ou
+ *  rien. Lu sur les interrupteurs des blocs, qui restent la vérité. */
+export type ModeDeLHistoire = "texte" | "chronologie" | "deux" | "rien";
+export const MODES_DE_L_HISTOIRE = ["texte", "chronologie", "deux"] as const;
+
+export function modeDeLHistoire(blocs: readonly Bloc[]): ModeDeLHistoire {
+  const texte = blocs.some((b) => b.genre === "histoire" && b.affiche);
+  const dates = blocs.some((b) => b.genre === "chronologie" && b.affiche);
+  if (texte && dates) return "deux";
+  if (texte) return "texte";
+  if (dates) return "chronologie";
+  return "rien";
+}
+
+/** Ce qu'un mode allume : l'histoire, et TOUTES les chronologies — un
+ *  joueur qui en avait rangé deux avant la 0167 ne doit pas en voir une
+ *  rester allumée quand il choisit « Le texte ». */
+export function interrupteursDuMode(
+  mode: typeof MODES_DE_L_HISTOIRE[number],
+): { readonly histoire: boolean; readonly chronologie: boolean } {
+  return { histoire: mode !== "chronologie", chronologie: mode !== "texte" };
+}
+
+/** Les genres qui doivent exister pour que chaque partie ait son
+ *  interrupteur. Ceux qui manquent se posent à la première ouverture. */
+export const GENRES_DES_PARTIES: readonly Genre[] = [
+  "identite",
+  "histoire",
+  "chronologie",
+  "liens",
+  "rp",
+];
+
+export function genresManquants(blocs: readonly Bloc[]): Genre[] {
+  return GENRES_DES_PARTIES.filter((g) => !blocs.some((b) => b.genre === g));
+}

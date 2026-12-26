@@ -27,6 +27,9 @@ import {
   GENRES,
   GENRES_UNIQUES,
   genresAAjouter,
+  genresManquants,
+  interrupteursDuMode,
+  modeDeLHistoire,
   quoiFaireDeSaFiche,
   remplacerLaFiche,
   TITRE_PAR_DEFAUT,
@@ -234,4 +237,25 @@ Deno.test("ACTUALISER REMPLACE LA FICHE, ET ELLE SEULE", () => {
   //  SANS FICHE, OU FICHE COUPÉE : on ne remplace rien.
   assertEquals(remplacerLaFiche("Un message ordinaire.", neuve), null);
   assertEquals(remplacerLaFiche('<div class="wm-fdl"><div>pas fermée', neuve), null);
+});
+
+Deno.test("LE MODE DE L'HISTOIRE SE LIT SUR LES INTERRUPTEURS", () => {
+  //  « on peut afficher une histoire en bloc, une chronologie ou les
+  //  deux » — 25 décembre (0167).
+  const h = (affiche: boolean) => bloc({ id: "h", genre: "histoire", affiche });
+  const c = (id: string, affiche: boolean) => bloc({ id, genre: "chronologie", affiche });
+  assertEquals(modeDeLHistoire([h(true), c("c", true)]), "deux");
+  assertEquals(modeDeLHistoire([h(true), c("c", false)]), "texte");
+  assertEquals(modeDeLHistoire([h(false), c("c", false), c("d", true)]), "chronologie");
+  assertEquals(modeDeLHistoire([h(false)]), "rien");
+  assertEquals(interrupteursDuMode("texte"), { histoire: true, chronologie: false });
+  assertEquals(interrupteursDuMode("chronologie"), { histoire: false, chronologie: true });
+  assertEquals(interrupteursDuMode("deux"), { histoire: true, chronologie: true });
+});
+
+Deno.test("CHAQUE PARTIE A SON BLOC, ET CEUX QUI MANQUENT SE NOMMENT", () => {
+  assertEquals(
+    genresManquants([bloc({ id: "a", genre: "liens" }), bloc({ id: "b", genre: "texte" })]),
+    ["identite", "histoire", "chronologie", "rp"],
+  );
 });
