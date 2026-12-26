@@ -37,7 +37,10 @@ function allumer(fiche: HTMLElement, ancre: string, suivreLAncre: boolean): void
   const parties = onglets
     .map((o) => o.dataset.wmVers)
     .filter((p): p is Partie => estUnePartie(p));
-  if (parties.length === 0) return;
+  //  UN SEUL ONGLET N'EN EST PAS UN (0172) : la barre reste cachée et
+  //  la partie se lit avec son titre — y compris dans les fiches déjà
+  //  postées, qui portent encore une barre d'un seul onglet.
+  if (parties.length < 2) return;
 
   const n = ++compteur;
   const panneau = (p: Partie): HTMLElement | null =>

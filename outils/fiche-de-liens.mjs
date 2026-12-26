@@ -1024,6 +1024,32 @@ const ceQuOnVoit = (p) =>
   ok("sans onglet, rien à allumer et tout se lit", !vu.barre && blocs, vu);
   await p.close();
 }
+{
+  //  UN SEUL ONGLET N'EN EST PAS UN (0172) : « Si y'a qu'un onglet, ça
+  //  sert à rien d'en faire un onglet visuellement, tu marques
+  //  simplement la section ». Une fiche postée avant porte encore une
+  //  barre d'un seul onglet : le module ne l'allume pas.
+  const SEUL =
+    '<div class="wm-fdl wm-fdl--identite-onglets wm-fdl--lac" data-wm-onglet="liens">' +
+    '<div class="wm-fdl__onglets"><span class="wm-fdl__onglet" data-wm-vers="journal">' +
+    "<span>Journal</span></span></div>" +
+    '<div class="wm-fdl__corps"><div class="wm-fdl__panneau" data-wm-panneau="journal">' +
+    '<div class="wm-fdl__bloc wm-fdl__bloc--journal"><div class="wm-fdl__titre">' +
+    "<span>Mon journal</span></div>" +
+    '<ol class="wm-fdl__journal wm-fdl__journal--relie"><li class="wm-fdl__page">' +
+    '<span class="wm-fdl__quand">Jour 1</span></li></ol></div></div></div></div>';
+  const { p } = await monter({ adresse: "/t1-sa-fiche", html: SUJET(SEUL), large: 760 });
+  const vu = await ceQuOnVoit(p);
+  const journal = await p.evaluate(() =>
+    (document.querySelector('[data-wm-panneau="journal"]')?.getClientRects().length ?? 0) > 0
+  );
+  ok(
+    "un seul onglet : pas de barre, la partie se lit avec son titre",
+    !vu.vivante && !vu.barre && journal,
+    { ...vu, journal },
+  );
+  await p.close();
+}
 
 // ── 6 · une et trois colonnes, cartes et liste ──────────────────────
 console.log("\n── une, deux, trois colonnes ──");

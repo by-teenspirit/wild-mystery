@@ -399,7 +399,8 @@
   flex-direction: column;
   gap: var(--wm-espace-4, 4px);
 }
-#modernbb .wm-forme__champ input {
+#modernbb .wm-forme__champ input,
+#modernbb .wm-forme__url {
   min-height: 36px;
   padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
   border: 1.5px solid var(--wm-bord-net, #d9c3b1);
@@ -408,6 +409,16 @@
   color: var(--wm-encre, #2e2018);
   font: inherit;
   font-size: 12.5px;
+}
+/*  LES ADRESSES DES IMAGES DE LA CHRONOLOGIE (0172) : sans étiquette
+    chacune — les boutons au-dessus disent combien il en faut. */
+#modernbb .wm-forme__url {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-forme__url[hidden] {
+  display: none;
 }
 
 /* ── l'aperçu ──────────────────────────────────────────────────────── */
@@ -967,10 +978,23 @@
 #modernbb .wm-histoire__moment-tete {
   grid-template-columns: minmax(110px, 0.6fr) minmax(0, 1.4fr);
 }
-#modernbb .wm-histoire__moment-image {
-  width: 100%;
-  box-sizing: border-box;
+/*  L'IMAGE ET SON CÔTÉ (0172), sur une ligne : « À gauche / À droite »
+    n'apparaît qu'avec une image. */
+#modernbb .wm-histoire__moment-ligne-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px) var(--wm-espace-8, 8px);
   margin-top: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-histoire__moment-cote[hidden] {
+  display: none;
+}
+#modernbb .wm-histoire__moment-image {
+  flex: 1 1 220px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
   border: 1.5px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-md, 8px);
@@ -1002,7 +1026,10 @@
 #modernbb .wm-partie__ajout-bas {
   align-self: flex-start;
 }
-/*  LES PAGES DU JOURNAL : un bord de couleur, comme dans la fiche. */
+/*  LES PAGES DU JOURNAL, comme dans la fiche : plus de bord de couleur
+    à gauche (« on arrêtait les bordures arrondies sur le côté » —
+    26 décembre). Une page de carnet, un filet clair en haut ; masquée,
+    son cadre passe en pointillé. */
 #modernbb .wm-partie__pages {
   display: flex;
   flex-direction: column;
@@ -1015,15 +1042,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--wm-espace-6, 6px);
-  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-left: 3px solid var(--wm-accent-primaire, #275e7a);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 1px 0 var(--wm-bord-fin, #eadacd);
 }
 #modernbb .wm-partie__page[data-wm-eteint="oui"] {
-  border-left-color: var(--wm-bord-net, #d9c3b1);
-  opacity: 0.7;
+  border-style: dashed;
+  border-color: var(--wm-bord-net, #d9c3b1);
+  background: transparent;
+  box-shadow: none;
+  opacity: 0.75;
 }
 #modernbb .wm-partie__page-tete {
   display: grid;

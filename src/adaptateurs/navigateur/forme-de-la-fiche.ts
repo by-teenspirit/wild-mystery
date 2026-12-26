@@ -28,6 +28,7 @@ import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { allumerLesFiches } from "./fiche-en-onglets.ts";
 import { ecouterLaFicheEcrite } from "./fiche-ecrite.ts";
 import {
+  champsDeLaChronologie,
   champsDuBandeau,
   colonnesDuFond3,
   direLeChangement,
@@ -46,6 +47,13 @@ import {
   valeurPermise,
 } from "../../navigateur/forme-de-la-fiche.ts";
 
+/** Ce que chaque disposition donne, sous ses boutons. */
+const DIT_DE_LA_CHRONOLOGIE: Record<Forme["chronologie_disposition"], string> = {
+  bandeau: "Une image en largeur, basse : elle se recadre.",
+  gifs: "Un ou deux gifs, côte à côte, centrés.",
+  rond: "Une à trois vignettes rondes.",
+  carre: "Une à trois vignettes carrées.",
+};
 export type ReglagesDeLaForme = {
   readonly doc: Document;
   readonly acces: ConfigSupabase;
@@ -177,6 +185,20 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     const champs = champsDuBandeau(forme.bandeau);
     for (const z of racine.querySelectorAll<HTMLElement>("[data-wm-forme-zone-champ]")) {
       z.hidden = !champs.includes(z.dataset.wmFormeZoneChamp as typeof champs[number]);
+    }
+    //  AU-DESSUS DE LA CHRONOLOGIE (0172) : un champ par image que la
+    //  disposition prend, et ce qu'elle donne en une ligne.
+    const chrono = champsDeLaChronologie(forme.chronologie_disposition);
+    for (
+      const z of racine.querySelectorAll<HTMLElement>(
+        '[data-wm-forme-champ^="chronologie_image"]',
+      )
+    ) {
+      z.hidden = !chrono.includes(z.dataset.wmFormeChamp as typeof chrono[number]);
+    }
+    const ditChrono = racine.querySelector<HTMLElement>("[data-wm-forme-dit-chrono]");
+    if (ditChrono !== null) {
+      ditChrono.textContent = DIT_DE_LA_CHRONOLOGIE[forme.chronologie_disposition];
     }
     //  L'AVATAR : « Le mien » ou « Un autre » (0167). Le champ de
     //  l'adresse n'apparaît qu'avec « Un autre » — choisi, ou déjà

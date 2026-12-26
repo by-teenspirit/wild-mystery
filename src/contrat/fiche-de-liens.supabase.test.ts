@@ -686,13 +686,71 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     );
     const html = await fiche(PGURL);
     assertStringIncludes(html, 'class="wm-fdl__histoire-image" src="https://img.test/h.png"');
-    assertStringIncludes(html, 'class="wm-fdl__histoire-image" src="https://img.test/c.png"');
-    assertStringIncludes(html, 'class="wm-fdl__moment-image" src="https://img.test/m.png"');
+    //  L'IMAGE DE LA CHRONOLOGIE D'AVANT LA 0172 reste, en bandeau.
+    assertStringIncludes(
+      html,
+      '<div class="wm-fdl__chrono-images wm-fdl__chrono-images--bandeau">' +
+        '<img class="wm-fdl__chrono-image" src="https://img.test/c.png" alt=""></div>',
+    );
+    //  ET L'IMAGE DU MOMENT FLOTTE, à droite par défaut (0172).
+    assertStringIncludes(
+      html,
+      'class="wm-fdl__moment-image wm-fdl__moment-image--droite" src="https://img.test/m.png"',
+    );
     assertStringIncludes(html, ">Printemps 2019<");
     assert(!html.includes("12/03/2019"), "la date d'un moment du joueur est sortie");
     assert(
       html.indexOf("Avant tout") < html.indexOf("Le départ"),
       "l'ordre choisi n'est pas suivi",
+    );
+  });
+
+  Deno.test("AU-DESSUS DE LA CHRONOLOGIE : UN BANDEAU, DEUX GIFS OU TROIS VIGNETTES (0172)", async () => {
+    //  « 1 image bandeau, 1 ou deux gifs centrés, 1, 2 ou 3 images rondes
+    //  / carrées » et « l'image […] du moment : en float, soit à gauche,
+    //  soit à droite » — 26 décembre.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'chronologie', 0, true);
+       insert into fiche_forme (joueur_id, chronologie_disposition, chronologie_image,
+                                chronologie_image_deux, chronologie_image_trois)
+         values ('${MOI}', 'gifs', 'https://img.test/1.gif', 'https://img.test/2.gif',
+                 'https://img.test/3.gif');
+       update fiche_moment set image = 'https://img.test/m.png', image_cote = 'gauche'
+        where joueur_id = '${MOI}' and titre = 'Le départ';`,
+    );
+    const gifs = await fiche(PGURL);
+    assertStringIncludes(
+      gifs,
+      'wm-fdl__chrono-images--gifs"><img class="wm-fdl__chrono-image" src="https://img.test/1.gif"',
+    );
+    assertStringIncludes(gifs, 'src="https://img.test/2.gif"');
+    assert(!gifs.includes("3.gif"), "deux gifs au plus");
+    assertStringIncludes(gifs, "wm-fdl__moment-image--gauche");
+
+    await psql(
+      PGURL,
+      `update fiche_forme set chronologie_disposition = 'rond', chronologie_image_deux = ''
+        where joueur_id = '${MOI}';`,
+    );
+    const ronds = await fiche(PGURL);
+    //  UNE CASE VIDE SAUTE : deux images sur trois cases, deux vignettes.
+    assert(
+      (ronds.match(/wm-fdl__chrono-image"/g) ?? []).length === 2 &&
+        ronds.includes("wm-fdl__chrono-images--rond"),
+      "deux ronds attendus",
+    );
+    //  L'APERÇU SUIT L'ESSAI, sans rien enregistrer.
+    const essai = await psql(
+      PGURL,
+      `select fiche_rendue('${MOI}', '{"chronologie_disposition": "bandeau"}'::jsonb);`,
+    );
+    assert(
+      (essai.match(/wm-fdl__chrono-image"/g) ?? []).length === 1 &&
+        essai.includes("wm-fdl__chrono-images--bandeau"),
+      "l'essai du bandeau n'en montre qu'une",
     );
   });
 
@@ -714,6 +772,62 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
       "la plus récente d'abord",
     );
     assert(!html.includes("Cachée"), "une page masquée est sortie");
+  });
+
+  Deno.test("LE JOURNAL A SON ONGLET ET SON STYLE, RELIÉ OU LIGNÉ (0172)", async () => {
+    //  « Propose la A et la D aux joueurs. Et fait un onglet spécial pour
+    //  le journal. » — 26 décembre.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values
+         ('${MOI}', 'identite', 0, true), ('${MOI}', 'journal', 1, true);
+       insert into fiche_journal (joueur_id, ecrit_le, jour, titre, texte, affiche) values
+         ('${MOI}', now() - interval '1 day', 'Jour 1', 'Une', 'a', true),
+         ('${MOI}', now(), 'Jour 2', 'Deux', 'b', true);`,
+    );
+    const html = await fiche(PGURL);
+    //  RELIÉ PAR DÉFAUT.
+    assertStringIncludes(html, 'class="wm-fdl__journal wm-fdl__journal--relie"');
+    //  SEUL, LE JOURNAL N'A PAS DE BARRE : « Si y'a qu'un onglet, ça
+    //  sert à rien d'en faire un onglet visuellement ».
+    assert(!html.includes("wm-fdl__onglets"), "une barre pour un seul onglet");
+    assertStringIncludes(html, 'data-wm-panneau="journal"');
+    //  AVEC UN LIEN, il s'ajoute aux autres onglets, après Liens.
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche) values ('${MOI}', 'liens', 2, true);`,
+    );
+    const deux = await fiche(PGURL);
+    assert(
+      deux.indexOf('data-wm-vers="liens"') > 0 &&
+        deux.indexOf('data-wm-vers="journal"') > deux.indexOf('data-wm-vers="liens"'),
+      "le journal ne s'ajoute pas après les liens",
+    );
+    assert(
+      /data-wm-vers="journal">.*?<span>Journal<\/span>.*?>2</.test(deux),
+      "l'onglet ne compte pas ses pages",
+    );
+    const panneau = html.indexOf('data-wm-panneau="journal"');
+    assert(
+      panneau > 0 && html.indexOf("Deux") > panneau,
+      "le journal n'est pas dans son onglet",
+    );
+    assert(html.indexOf("Deux") > html.indexOf("wm-fdl__fixe"), "ordre");
+    assert(
+      !html.slice(html.indexOf("wm-fdl__fixe"), panneau).includes("wm-fdl__journal"),
+      "le journal est resté dans l'identité",
+    );
+
+    await psql(
+      PGURL,
+      `insert into fiche_forme (joueur_id, journal_style, mise_en_page)
+         values ('${MOI}', 'lignee', 'suite');`,
+    );
+    const suite = await fiche(PGURL);
+    assertStringIncludes(suite, "wm-fdl__journal--lignee");
+    assert(!suite.includes('data-wm-vers="journal"'), "tout à la suite n'a pas d'onglets");
+    assertStringIncludes(suite, ">Deux<");
   });
 
   Deno.test("UN LIEN PREND L'AVATAR DE LA PERSONNE, DANS LA FORME CHOISIE", async () => {

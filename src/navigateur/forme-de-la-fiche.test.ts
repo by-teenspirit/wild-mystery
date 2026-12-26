@@ -2,6 +2,7 @@ import { assert, assertEquals } from "@std/assert";
 import {
   adresseDImage,
   BASCULES,
+  champsDeLaChronologie,
   champsDuBandeau,
   CHOIX,
   colonnesDuFond3,
@@ -27,6 +28,7 @@ Deno.test("les listes sont celles de la base", async () => {
       "0163_un_gif_seul_et_le_fond_au_choix.sql",
       "0167_la_fiche_dans_l_ordre_de_la_fiche.sql",
       "0168_la_fiche_se_remplit_comme_la_presentation.sql",
+      "0172_les_images_de_la_chronologie.sql",
     ]
   ) {
     sql += await Deno.readTextFile(
@@ -104,4 +106,13 @@ Deno.test("LE FOND EN UN SEUL CHOIX, SUR DEUX COLONNES", () => {
   assertEquals(fond3({ fond: "teinte", fond_flou: false }), "teinte");
   assertEquals(colonnesDuFond3("nette"), { fond: "image", fond_flou: false });
   assertEquals(colonnesDuFond3("teinte").fond, "teinte");
+});
+
+Deno.test("UN BANDEAU, DEUX GIFS, TROIS VIGNETTES au-dessus de la chronologie", () => {
+  assertEquals(champsDeLaChronologie("bandeau"), ["chronologie_image"]);
+  assertEquals(champsDeLaChronologie("gifs"), ["chronologie_image", "chronologie_image_deux"]);
+  assertEquals(champsDeLaChronologie("rond").length, 3);
+  assertEquals(champsDeLaChronologie("carre").length, 3);
+  assertEquals(FORME_PAR_DEFAUT.chronologie_disposition, "bandeau");
+  assertEquals(FORME_PAR_DEFAUT.journal_style, "relie");
 });

@@ -525,11 +525,17 @@
   overflow-y: auto;
   list-style: none;
 }
+/*  UN BLOC, PAS UNE COLONNE FLEX (0172) : l'image du moment flotte, et
+    une image ne flotte pas dans une boîte flex. `flow-root` garde le
+    flottant dans son moment. */
 #modernbb .wm-fdl__moment {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: flow-root;
   padding: 0 0 var(--wm-espace-16, 16px) 28px;
+}
+#modernbb .wm-fdl__moment > .wm-fdl__quand,
+#modernbb .wm-fdl__moment > .wm-fdl__date-titre {
+  display: block;
 }
 #modernbb .wm-fdl__moment::before {
   position: absolute;
@@ -1023,7 +1029,7 @@
   line-height: 1.5;
 }
 
-/*  UNE IMAGE POUR L'HISTOIRE OU LA CHRONOLOGIE, et une par moment. */
+/*  UNE IMAGE POUR L'HISTOIRE, et une par moment. */
 #modernbb .wm-fdl__histoire-image {
   display: block;
   max-width: 100%;
@@ -1040,8 +1046,77 @@
   border-radius: var(--wm-rayon-md, 8px);
   object-fit: cover;
 }
+/*  « en float, soit à gauche, soit à droite » (0172) : une vignette
+    que le texte entoure, jamais plus du tiers du moment. DEUX
+    SÉLECTEURS : dans un message, `#modernbb .postbody .content img`
+    pèse plus qu'une classe seule et remettait `max-width: 100%`. */
+#modernbb .wm-fdl__moment-image--gauche,
+#modernbb .wm-fdl__moment-image--droite,
+#modernbb .postbody .content .wm-fdl__moment-image--gauche,
+#modernbb .postbody .content .wm-fdl__moment-image--droite {
+  width: auto;
+  max-width: min(110px, 34%);
+  height: auto;
+  max-height: 120px;
+  margin-top: var(--wm-espace-4, 4px);
+  margin-bottom: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-fdl__moment-image--gauche {
+  float: left;
+  margin-right: var(--wm-espace-12, 12px);
+  margin-left: 0;
+}
+#modernbb .wm-fdl__moment-image--droite {
+  float: right;
+  margin-right: 0;
+  margin-left: var(--wm-espace-12, 12px);
+}
 
-/*  LE JOURNAL : des pages, la plus récente en haut. */
+/*  AU-DESSUS DE LA CHRONOLOGIE (0172) : « elles ne doivent pas être trop
+    grosses ». Un bandeau bas, un ou deux gifs centrés, une à trois
+    vignettes rondes ou carrées. */
+#modernbb .wm-fdl__chrono-images {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0 0 var(--wm-espace-12, 12px);
+}
+#modernbb .wm-fdl__chrono-image {
+  display: block;
+  object-fit: cover;
+}
+#modernbb .wm-fdl__chrono-images--bandeau .wm-fdl__chrono-image {
+  width: 100%;
+  height: 96px;
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+#modernbb .wm-fdl__chrono-images--gifs .wm-fdl__chrono-image,
+#modernbb .postbody .content .wm-fdl__chrono-images--gifs .wm-fdl__chrono-image {
+  width: auto;
+  max-width: calc(50% - 4px);
+  height: auto;
+  max-height: 110px;
+  border-radius: var(--wm-rayon-md, 8px);
+}
+#modernbb .wm-fdl__chrono-images--rond .wm-fdl__chrono-image,
+#modernbb .wm-fdl__chrono-images--carre .wm-fdl__chrono-image {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--wm-fond-surface-haute, #fcf4ec);
+  box-shadow: 0 0 0 1px var(--wm-bord-net, #d9c3b1);
+}
+#modernbb .wm-fdl__chrono-images--rond .wm-fdl__chrono-image {
+  border-radius: 50%;
+}
+#modernbb .wm-fdl__chrono-images--carre .wm-fdl__chrono-image {
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+/*  LE JOURNAL : des pages, la plus récente en haut. « on arrêtait les
+    bordures arrondies sur le côté » — plus de bord de couleur à gauche.
+    Deux styles au choix du joueur (0172) : « Propose la A et la D aux
+    joueurs » — 26 décembre. */
 #modernbb .wm-fdl__journal {
   display: flex;
   flex-direction: column;
@@ -1054,14 +1129,102 @@
   scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
   scrollbar-width: thin;
 }
+/*  DANS SON ONGLET, le journal a la place : il ne défile plus dans une
+    boîte de 420 px. */
+#modernbb .wm-fdl__panneau[data-wm-panneau="journal"] .wm-fdl__journal {
+  max-height: none;
+}
 #modernbb .wm-fdl__page {
+  display: flow-root;
+}
+#modernbb .wm-fdl__page > .wm-fdl__quand,
+#modernbb .wm-fdl__page > .wm-fdl__date-titre {
+  display: block;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+}
+
+/*  ── RELIÉ (D) : sans cadre. Le jour entre deux filets, le titre en
+    italique, trois étoiles entre les pages. */
+#modernbb .wm-fdl__journal--relie {
+  gap: 0;
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__page {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-6, 6px);
+  text-align: center;
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__page + .wm-fdl__page::before {
+  display: block;
+  margin: var(--wm-espace-10, 10px) 0 var(--wm-espace-12, 12px);
+  color: var(--wm-bord-net, #d9c3b1);
+  content: "✦  ✦  ✦";
+  font-size: 10px;
+  letter-spacing: 0.3em;
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__quand {
   display: flex;
-  flex-direction: column;
-  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  color: var(--fdl-teinte);
+  font-family: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__quand::before,
+#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__quand::after {
+  flex: 1;
+  height: 1px;
+  background: var(--wm-bord-fin, #eadacd);
+  content: "";
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__date-titre {
+  margin-top: var(--wm-espace-4, 4px);
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 500;
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__date-dit {
+  text-align: left;
+}
+#modernbb .wm-fdl__journal--relie .wm-fdl__page > .wm-fdl__moment-image {
+  margin: var(--wm-espace-8, 8px) auto;
+}
+
+/*  ── LIGNÉ (A) : une page de cahier, des lignes fines dans la teinte,
+    le coin corné en haut à droite. Tout tombe sur la ligne : 22 px. */
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page {
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px) var(--wm-espace-10, 10px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-left: 3px solid var(--fdl-teinte);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
+  border-radius: 2px;
+  background:
+    linear-gradient(225deg, var(--wm-fond-surface-haute, #fcf4ec) 0 12px,
+      var(--wm-bord-net, #d9c3b1) 12px 13px, transparent 13px),
+    repeating-linear-gradient(to bottom, transparent 0 21px,
+      color-mix(in srgb, var(--fdl-teinte) 14%, transparent) 21px 22px),
+    var(--wm-fond-surface, #fffbf7);
+  background-position: 0 0, 0 6px, 0 0;
+  box-shadow: 0 1px 2px rgb(46 32 24 / 8%);
+}
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__quand {
+  color: var(--fdl-teinte);
+  font-size: 12.5px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 22px;
+}
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__date-titre {
+  font-size: 16px;
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 22px;
+}
+#modernbb .wm-fdl__journal--lignee .wm-fdl__date-dit {
+  margin-top: 0;
+  line-height: 22px;
+}
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__moment-image {
+  margin: var(--wm-espace-4, 4px) 0 var(--wm-espace-8, 8px);
+  border-radius: 2px;
 }
 #modernbb .wm-fdl__page .wm-fdl__date-dit {
   max-height: 160px;

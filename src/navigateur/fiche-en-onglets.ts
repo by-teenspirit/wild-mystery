@@ -13,7 +13,9 @@
 //  voir. Un nom qui n'est pas un onglet de cette fiche ne gagne rien.
 // ════════════════════════════════════════════════════════════════════
 
-export const PARTIES = ["identite", "liens", "rp"] as const;
+//  LE JOURNAL A SON ONGLET (0172) : « fait un onglet spécial pour le
+//  journal » — 26 décembre.
+export const PARTIES = ["identite", "liens", "rp", "journal"] as const;
 export type Partie = typeof PARTIES[number];
 
 export function estUnePartie(valeur: unknown): valeur is Partie {

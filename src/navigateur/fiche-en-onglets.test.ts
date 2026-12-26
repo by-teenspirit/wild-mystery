@@ -10,6 +10,7 @@ import {
 Deno.test("une ancre de fiche se lit, et rien d'autre", () => {
   assertEquals(partieDeLAncre("#fiche-rp"), "rp");
   assertEquals(partieDeLAncre(ancreDe("liens")), "liens");
+  assertEquals(partieDeLAncre("#fiche-journal"), "journal");
   assertEquals(partieDeLAncre("#fiche-histoire"), null);
   assertEquals(partieDeLAncre("#p1234"), null);
   assertEquals(partieDeLAncre(""), null);

@@ -23,6 +23,13 @@ export const CHOIX = {
   liens_affichage: ["cartes", "liste"],
   liens_rangement: ["categorie", "bloc"],
   rp_affichage: ["lignes", "cartes"],
+  //  « 1 image bandeau, 1 ou deux gifs centrés, 1, 2 ou 3 images rondes
+  //  / carrées » au-dessus de la chronologie — 26 décembre (0172).
+  chronologie_disposition: ["bandeau", "gifs", "rond", "carre"],
+  //  « Propose la A et la D aux joueurs » (0172) : le journal relié
+  //  (sans cadre, des étoiles entre les pages) ou ligné (une page de
+  //  cahier).
+  journal_style: ["relie", "lignee"],
 } as const;
 
 export type CleDeChoix = keyof typeof CHOIX;
@@ -45,6 +52,8 @@ export const CHAMPS = [
   "fond_image",
   "histoire_image",
   "chronologie_image",
+  "chronologie_image_deux",
+  "chronologie_image_trois",
   "citation",
   "titre",
   "tw",
@@ -87,6 +96,8 @@ export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   liens_affichage: "cartes",
   liens_rangement: "categorie",
   rp_affichage: "lignes",
+  chronologie_disposition: "bandeau",
+  journal_style: "relie",
   citation_affiche: true,
   stats_affiche: true,
   liens_ronde: false,
@@ -101,6 +112,8 @@ export const FORME_PAR_DEFAUT: Readonly<Forme> = {
   fond_image: "",
   histoire_image: "",
   chronologie_image: "",
+  chronologie_image_deux: "",
+  chronologie_image_trois: "",
   portrait: "",
   titre: "",
   tw: "",
@@ -135,6 +148,10 @@ export const NOMS: Readonly<Record<keyof Forme, string>> = {
   faceclaim_affiche: "Faceclaim",
   histoire_image: "Image de l'histoire",
   chronologie_image: "Image de la chronologie",
+  chronologie_image_deux: "Deuxième image de la chronologie",
+  chronologie_image_trois: "Troisième image de la chronologie",
+  chronologie_disposition: "Images de la chronologie",
+  journal_style: "Style du journal",
   teinte: "Teinte",
   onglet: "Onglet ouvert à l'arrivée",
   liens_affichage: "Liens",
@@ -175,6 +192,11 @@ export const MOTS: Readonly<Record<string, string>> = {
   categorie: "par catégorie",
   bloc: "un seul bloc",
   lignes: "lignes",
+  bandeau: "un bandeau",
+  rond: "rondes",
+  carre: "carrées",
+  relie: "relié",
+  lignee: "ligné",
 };
 
 export function estUnChoix(cle: string): cle is CleDeChoix {
@@ -291,3 +313,19 @@ export const MOTS_DU_FOND3: Readonly<Record<Fond3, string>> = {
   nette: "image nette",
   teinte: "teinte unie",
 };
+
+/** Les images qu'une disposition de la chronologie prend (0172) : un
+ *  bandeau, deux gifs, trois vignettes. Le carnet ne montre que leurs
+ *  champs ; `fiche_images_de_chronologie` borne pareil en base. */
+export function champsDeLaChronologie(
+  disposition: Forme["chronologie_disposition"],
+): readonly CleDeChamp[] {
+  switch (disposition) {
+    case "bandeau":
+      return ["chronologie_image"];
+    case "gifs":
+      return ["chronologie_image", "chronologie_image_deux"];
+    default:
+      return ["chronologie_image", "chronologie_image_deux", "chronologie_image_trois"];
+  }
+}

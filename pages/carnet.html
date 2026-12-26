@@ -1843,10 +1843,19 @@
        <div class="wm-partie__morceau" data-wm-histoire-morceau="chronologie">
         <span class="wm-partie__etiquette" data-wm-histoire-depuis>La chronologie</span>
         <p class="wm-histoire__aide">Chaque moment a son texte, aussi long que tu veux, une époque en mots si tu veux (« l'été de ses seize ans »), une image. Range-les avec les flèches. Les moments à point plein viennent du jeu : tu peux les masquer et les ranger, pas les réécrire.</p>
-        <label class="wm-forme__champ">
-         <span class="wm-forme__mot">Une image <span class="wm-forme__dit">facultative, au-dessus de la chronologie</span></span>
-         <input type="url" inputmode="url" placeholder="https://…" data-wm-forme-champ="chronologie_image">
-        </label>
+        <div class="wm-forme__rangee">
+         <span class="wm-forme__mot">Des images</span>
+         <span class="wm-forme__segs" role="group">
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="chronologie_disposition" data-wm-forme-valeur="bandeau">Un bandeau</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="chronologie_disposition" data-wm-forme-valeur="gifs">Un ou deux gifs</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="chronologie_disposition" data-wm-forme-valeur="rond">Rondes</button>
+          <button type="button" class="wm-forme__seg" data-wm-forme-choix="chronologie_disposition" data-wm-forme-valeur="carre">Carrées</button>
+         </span>
+         <span class="wm-forme__dit" data-wm-forme-dit-chrono></span>
+        </div>
+        <input type="url" class="wm-forme__url" aria-label="Première image" data-wm-forme-champ="chronologie_image">
+        <input type="url" class="wm-forme__url" aria-label="Deuxième image" data-wm-forme-champ="chronologie_image_deux" hidden>
+        <input type="url" class="wm-forme__url" aria-label="Troisième image" data-wm-forme-champ="chronologie_image_trois" hidden>
         <ol class="wm-histoire__moments" data-wm-histoire-moments></ol>
         <button type="button" class="wm-carnet__bouton wm-partie__ajout-bas" data-wm-histoire-ajouter-moment>+ un moment</button>
        </div>
@@ -1857,6 +1866,10 @@
          <span class="wm-partie__outils">
           <span class="wm-forme__mot">Afficher</span>
           <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="journal" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher le journal</span></button>
+          <span class="wm-forme__segs" role="group" aria-label="Style">
+           <button type="button" class="wm-forme__seg" data-wm-forme-choix="journal_style" data-wm-forme-valeur="relie">Relié</button>
+           <button type="button" class="wm-forme__seg" data-wm-forme-choix="journal_style" data-wm-forme-valeur="lignee">Ligné</button>
+          </span>
          </span>
         </div>
         <p class="wm-histoire__aide">Des pages écrites par ton personnage, la plus récente en haut. Un jour en mots si tu veux ; sinon, c'est la date où tu l'écris.</p>
