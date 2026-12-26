@@ -1128,7 +1128,10 @@ async function monter(
       const methode = route.request().method();
       if (methode === "GET") {
         appels.push({ ou: "lire-fiche_journal" });
-        return route.fulfill({ contentType: "application/json", body: JSON.stringify(lesPages) });
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify(lesPages),
+        });
       }
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: `${methode}-fiche_journal`, corps, ou_quoi: u.search });
@@ -1157,7 +1160,9 @@ async function monter(
       return route.fulfill({
         contentType: "application/json",
         body: JSON.stringify(
-          texte.length < 2 ? [] : lesMembres.filter((m) => m.pseudo.toLowerCase().includes(texte)),
+          texte.length < 2
+            ? []
+            : lesMembres.filter((m) => m.pseudo.toLowerCase().includes(texte)),
         ),
       });
     }
@@ -2846,9 +2851,9 @@ const FICHE = {
 }
 
 {
-  //  UN CHAMP NEUF NAÎT MASQUÉ, et l'écran ne demande même pas : c'est
-  //  le défaut de la colonne depuis la 0033. Ce qu'on mesure, c'est
-  //  qu'il n'envoie PAS `affiche: true` en douce.
+  //  UN CHAMP NEUF NAÎT AFFICHÉ (26 décembre) : « quand on ajoute un
+  //  champ, il est automatiquement en affiché, pas en masqué ». Le défaut
+  //  de la colonne reste masqué (0033), donc la page le DEMANDE.
   //  IL S'ÉCRIT EN LIGNE (0167) : son nom et sa valeur côte à côte.
   const { q, appels } = await monter({ fiche: FICHE });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
@@ -2863,10 +2868,10 @@ const FICHE = {
       .map((e) => e.textContent.trim())
   );
   dire(
-    "UN CHAMP NEUF NAÎT MASQUÉ, ET LA PAGE NE DEMANDE PAS LE CONTRAIRE",
+    "UN CHAMP NEUF NAÎT AFFICHÉ, ET LA PAGE LE DIT À LA BASE",
     pose !== undefined && pose.corps.champ === "Métier" &&
       pose.corps.valeur === "Garde-pêche" &&
-      pose.corps.affiche === undefined && mots[2] === "masqué",
+      pose.corps.affiche === true && mots[2] === "affiché",
     JSON.stringify({ corps: pose?.corps, mots }),
   );
   await q.close();
@@ -2969,12 +2974,16 @@ const FICHE = {
   //  « on a souvent pas la date exacte » : les flèches rangent.
   await q.click('.wm-histoire__moment-fleche[aria-label^="Descendre"]');
   await q.waitForTimeout(200);
-  const ordres = appels.filter((a) => a.ou === "PATCH-fiche_moment" && "ordre" in (a.corps ?? {}));
+  const ordres = appels.filter((a) =>
+    a.ou === "PATCH-fiche_moment" && "ordre" in (a.corps ?? {})
+  );
   dire(
     "LES FLÈCHES RANGENT LES MOMENTS, DES DEUX CÔTÉS",
     ordres.length === 2 && ordres[0].corps.ordre !== ordres[1].corps.ordre &&
       (await q.evaluate(() =>
-        document.querySelector(".wm-histoire__moment")?.classList.contains("wm-histoire__moment--mien")
+        document.querySelector(".wm-histoire__moment")?.classList.contains(
+          "wm-histoire__moment--mien",
+        )
       )),
     JSON.stringify(ordres.map((a) => a.corps)),
   );
@@ -2998,7 +3007,8 @@ const FICHE = {
   dire(
     "UNE FICHE SANS CHAMP REÇOIT LES CHAMPS DE LA PRÉSENTATION, MASQUÉS",
     Array.isArray(pose?.corps) && pose.corps.length === 9 &&
-      pose.corps.every((c) => c.affiche === false) && pose.corps[8].champ === "Traits de caractère",
+      pose.corps.every((c) => c.affiche === false) &&
+      pose.corps[8].champ === "Traits de caractère",
     JSON.stringify(pose?.corps?.map((c) => c.champ)),
   );
   await q.close();
@@ -3007,13 +3017,16 @@ const FICHE = {
 {
   //  « Reprendre ma présentation » : les vides se remplissent, le reste
   //  ne bouge pas.
-  const html = "<html><body><div class=\"postbody\">" + publier({
+  const html = '<html><body><div class="postbody">' + publier({
     ...ficheVide(),
     nom: "Eliott",
     tw: "noyade",
     identite: { surnom: "Jak", naissance: "30 ans" },
     joueur: { "j-avatar": "Paul Mescal" },
-    histoire: { mode: "chronologie", moments: [{ date: "Été 2019", texte: "La crue.", image: "", credit: "" }] },
+    histoire: {
+      mode: "chronologie",
+      moments: [{ date: "Été 2019", texte: "La crue.", image: "", credit: "" }],
+    },
   }) + "</div></body></html>";
   const { q, appels } = await monter({ fiche: FICHE, maPresentation: { sujet: 9777, html } });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
@@ -3022,7 +3035,9 @@ const FICHE = {
   await q.waitForTimeout(800);
   const champs = appels.find((a) => a.ou === "POST-fiche_champ");
   const forme = appels.find((a) => a.ou === "POST-fiche_forme" && "tw" in (a.corps ?? {}));
-  const dit = await q.evaluate(() => document.querySelector("[data-wm-presentation-dit]")?.textContent);
+  const dit = await q.evaluate(() =>
+    document.querySelector("[data-wm-presentation-dit]")?.textContent
+  );
   dire(
     "REPRENDRE MA PRÉSENTATION REMPLIT CE QUI EST VIDE, ET RIEN D'AUTRE",
     appels.some((a) => a.ou === "lire-la-presentation") &&
@@ -3066,7 +3081,9 @@ const FICHE = {
   await q.click("[data-wm-liens-tiroir] summary");
   await q.fill("[data-wm-liens-cherche]", "no");
   await q.waitForTimeout(700);
-  const trouves = await q.evaluate(() => document.querySelectorAll("[data-wm-liens-trouve]").length);
+  const trouves = await q.evaluate(() =>
+    document.querySelectorAll("[data-wm-liens-trouve]").length
+  );
   await q.click('[data-wm-liens-trouve="91"]');
   await q.fill("[data-wm-liens-neuf-court]", "rival de pêche");
   await q.click("[data-wm-liens-ajouter]");

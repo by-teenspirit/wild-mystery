@@ -196,7 +196,12 @@ Deno.test("LES PSEUDOS : PLUS DE RENOMMÉS QUE D'ENVOYÉS EST IMPOSSIBLE", async
 
 // ── les visages ─────────────────────────────────────────────────────
 
-const LUES = { enCours: [], validees: [1015], illisibles: [] };
+const LUES = {
+  enCours: [],
+  validees: [1015],
+  auteursDesValidees: [{ sujetId: 1015, forumUserId: 4 }],
+  illisibles: [],
+};
 
 Deno.test("les visages : les trois listes partent sous « p »", async () => {
   const appels: unknown[] = [];

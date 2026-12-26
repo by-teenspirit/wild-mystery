@@ -56,6 +56,25 @@ export function sujetsDeLaSection(html: string, section: number): readonly numbe
   return [...new Set([...html.matchAll(TITRE_DE_SUJET)].map((m) => Number(m[1])))];
 }
 
+/** Qui a ouvert chaque sujet de la page, lu dans la liste elle-même.
+ *
+ *  Le gabarit `topics_list_box` écrit, pour chaque ligne, le titre puis
+ *  « par AUTEUR » (`TOPIC_AUTHOR`), puis plus loin le dernier posteur.
+ *  Le PREMIER lien de profil après un titre est donc celui de l'auteur.
+ *  Une ligne sans lien de profil (compte supprimé) est laissée de côté. */
+export function auteursDeLaSection(html: string): ReadonlyMap<number, number> {
+  const titres = [...html.matchAll(TITRE_DE_SUJET)];
+  const auteurs = new Map<number, number>();
+  titres.forEach((t, i) => {
+    const debut = (t.index ?? 0) + t[0].length;
+    const fin = i + 1 < titres.length ? titres[i + 1].index ?? html.length : html.length;
+    const profil = /href="\/u(\d+)(?:[-"?#])/.exec(html.slice(debut, fin));
+    const sujet = Number(t[1]);
+    if (profil !== null && !auteurs.has(sujet)) auteurs.set(sujet, Number(profil[1]));
+  });
+  return auteurs;
+}
+
 /** Les décalages des autres pages : `/f49p50-…`. */
 export function pagesDeLaSection(html: string, section: number): readonly number[] {
   const vus = new Set<number>();
@@ -102,7 +121,10 @@ export function presentationDuSujet(html: string, sujetId: number): Presentation
 export class PresentationsForumactif implements LecteurDesPresentations {
   constructor(private readonly lireConnectee: (chemin: string) => Promise<string>) {}
 
-  private async tousLesSujets(section: number): Promise<readonly number[]> {
+  private async tousLesSujets(
+    section: number,
+    auteurs = new Map<number, number>(),
+  ): Promise<readonly number[]> {
     const sujets = new Set<number>();
     const lues = new Set<number>();
     const aLire = [0];
@@ -117,6 +139,7 @@ export class PresentationsForumactif implements LecteurDesPresentations {
         decalage === 0 ? `/f${section}-` : `/f${section}p${decalage}-`,
       );
       for (const s of sujetsDeLaSection(html, section)) sujets.add(s);
+      for (const [s, u] of auteursDeLaSection(html)) if (!auteurs.has(s)) auteurs.set(s, u);
       aLire.push(...pagesDeLaSection(html, section).filter((d) => !lues.has(d)));
     }
     return [...sujets].sort((a, b) => a - b);
@@ -127,7 +150,8 @@ export class PresentationsForumactif implements LecteurDesPresentations {
     //  fiche déplacée entre les deux lectures n'est dans aucune, et
     //  passerait pour supprimée.
     const attente = await this.tousLesSujets(SECTION_EN_ATTENTE);
-    const validees = await this.tousLesSujets(SECTION_VALIDEE);
+    const auteurs = new Map<number, number>();
+    const validees = await this.tousLesSujets(SECTION_VALIDEE, auteurs);
 
     const enCours: PresentationLue[] = [];
     const illisibles: number[] = [];
@@ -144,6 +168,13 @@ export class PresentationsForumactif implements LecteurDesPresentations {
         illisibles.push(sujet);
       }
     }
-    return { enCours, validees, illisibles };
+    return {
+      enCours,
+      validees,
+      auteursDesValidees: validees
+        .filter((s) => auteurs.has(s))
+        .map((s) => ({ sujetId: s, forumUserId: auteurs.get(s) as number })),
+      illisibles,
+    };
   }
 }

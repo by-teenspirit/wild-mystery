@@ -1838,6 +1838,17 @@ export type PresentationsDuForum = {
   readonly enCours: readonly PresentationLue[];
   /** Les sujets de la section des présentations validées. */
   readonly validees: readonly number[];
+  /** Qui a posté chaque présentation validée, lu dans la liste de la
+   *  section (« par … ») : aucune page de plus à ouvrir.
+   *
+   *  « Je ne trouve pas ta présentation » — 26 décembre, sur Jake. Une
+   *  présentation déjà validée quand le suivi a commencé n'avait jamais
+   *  de ligne : seules celles en attente étaient lues, et les validées
+   *  n'étaient connues que par leur numéro. */
+  readonly auteursDesValidees: readonly {
+    readonly sujetId: number;
+    readonly forumUserId: number;
+  }[];
   /** Des sujets qui existent, et dont la page n'a pas pu être lue. */
   readonly illisibles: readonly number[];
 };

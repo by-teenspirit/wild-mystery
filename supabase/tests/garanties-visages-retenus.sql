@@ -10,7 +10,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(26);
+select plan(30);
 
 create function pg_temp.passage(en_cours jsonb, validees text default '[]', illisibles text default '[]')
 returns jsonb as $$
@@ -152,6 +152,24 @@ select throws_ok(
 
 select throws_ok($$ select suivre_les_presentations('{}') $$, 'LISTE_ABSENTE',
   'UN APPEL SANS LISTE EST REFUSÉ : il effacerait tout');
+
+
+--  ── 0171 : LES VALIDÉES ONT LEUR AUTEUR ────────────────────────────
+--  « Je ne trouve pas ta présentation » (26 décembre, sur Jake).
+delete from presentation_suivie;
+select suivre_les_presentations(jsonb_build_object(
+  'enCours', '[]'::jsonb, 'validees', '[9001, 9002]'::jsonb, 'illisibles', '[]'::jsonb,
+  'auteursDesValidees', '[{"sujetId": 9001, "forumUserId": 4}, {"sujetId": 9099, "forumUserId": 8}]'::jsonb));
+select is((select forum_user_id from presentation_suivie where sujet_id = 9001), 4,
+  'UNE VALIDÉE INCONNUE REÇOIT SA LIGNE, avec son auteur');
+select ok((select validee from presentation_suivie where sujet_id = 9001),
+  'et elle est marquée validée');
+select ok(not exists (select 1 from presentation_suivie where sujet_id in (9002, 9099)),
+  'ni une validée sans auteur, ni un auteur hors des validées n''inventent de ligne');
+select suivre_les_presentations(jsonb_build_object(
+  'enCours', '[]'::jsonb, 'validees', '[9001]'::jsonb, 'illisibles', '[]'::jsonb));
+select is((select count(*)::int from presentation_suivie where sujet_id = 9001), 1,
+  'UNE RELÈVE D''AVANT LA 0171 (sans auteurs) ne casse rien');
 
 select * from finish();
 rollback;

@@ -51,6 +51,7 @@ const LUES: PresentationsDuForum = {
     numeroDeLogement: 7,
   }],
   validees: [1015],
+  auteursDesValidees: [{ sujetId: 1015, forumUserId: 4 }],
   illisibles: [1041],
 };
 const RIEN: VisagesSuivis = { retenus: [], liberes: [], refuses: [] };

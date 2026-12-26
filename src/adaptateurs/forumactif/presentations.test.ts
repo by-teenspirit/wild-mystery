@@ -7,6 +7,7 @@
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 import { type Fiche, ficheVide, publier } from "../../navigateur/fiche.ts";
 import {
+  auteursDeLaSection,
   enClair,
   pagesDeLaSection,
   presentationDuSujet,
@@ -14,10 +15,13 @@ import {
   sujetsDeLaSection,
 } from "./presentations.ts";
 
-const ligne = (id: number, titre: string) =>
+//  « par AUTEUR » suit le titre (`TOPIC_AUTHOR`), puis le dernier
+//  posteur (`LAST_POST_AUTHOR`) : c'est l'ordre du gabarit.
+const ligne = (id: number, titre: string, auteur = 4, dernier = 3) =>
   `<li class="row row1"><h2 class="topic-title hierarchy">
      <a class="topictitle" href="/t${id}-${titre}">${titre}</a></h2>
-   <dd class="lastpost"><a href="/t${id}-${titre}#15800">dernier</a></dd></li>`;
+     &nbsp;par&nbsp;<a href="/u${auteur}"><span style="color:#808080">Auteur</span></a>
+   <dd class="lastpost"><a href="/u${dernier}-x">Dernier</a> <a href="/t${id}-${titre}#15800">dernier</a></dd></li>`;
 const section = (id: number, sujets: readonly number[], pages: readonly number[] = []) =>
   `<html><title>Section</title><nav><a href="/f7-presentations">Présentations</a></nav>
    <div class="wm-forum" data-wm-forum="${id}">${
@@ -112,7 +116,20 @@ Deno.test("le forum entier : en attente, validées, illisibles", async () => {
     .presentationsDuForum();
   assertEquals(lu.enCours.map((p) => [p.sujetId, p.faceclaim]), [[1040, "Finn Cole"]]);
   assertEquals(lu.validees, [1015, 1016]);
+  //  « Je ne trouve pas ta présentation » (26 décembre, sur Jake) : les
+  //  validées portent maintenant leur auteur, lu dans la liste.
+  assertEquals(lu.auteursDesValidees, [
+    { sujetId: 1015, forumUserId: 4 },
+    { sujetId: 1016, forumUserId: 4 },
+  ]);
   assertEquals(lu.illisibles, [1041]);
+});
+
+Deno.test("L'AUTEUR D'UN SUJET EST LE PREMIER PROFIL APRÈS SON TITRE, pas le dernier posteur", () => {
+  const html =
+    `<div data-wm-forum="49">${ligne(1022, "winnifred", 7, 1)}${ligne(1023, "xaden", 6, 4)}` +
+    `<li><a class="topictitle" href="/t1030-sans-auteur">sans auteur</a></li></div>`;
+  assertEquals([...auteursDeLaSection(html)], [[1022, 7], [1023, 6]]);
 });
 
 Deno.test("une fiche déplacée pendant la lecture compte comme validée", async () => {

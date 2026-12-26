@@ -397,12 +397,15 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     }
     neufNom?.setCustomValidity("");
     const valeurNeuve = (neufValeur?.value ?? "").trim().slice(0, 200);
-    //  IL NAÎT MASQUÉ, et on ne le dit même pas à la base : c'est son
-    //  défaut depuis la 0033. L'écran se contente de ne rien demander.
+    //  IL NAÎT AFFICHÉ (26 décembre) : « quand on ajoute un champ, il est
+    //  automatiquement en affiché, pas en masqué ». Le défaut de la base
+    //  reste « masqué » (0033) — les champs posés par la présentation en
+    //  dépendent —, donc on le DIT ici, sur la ligne.
     void (async () => {
       const fait = await poserLaLigne(r.acces, r.jeton, "fiche_champ", {
         joueur_id: r.joueurId,
         champ: propre,
+        affiche: true,
         ordre: fiche.champs.length,
         ...(valeurNeuve !== "" ? { valeur: valeurNeuve } : {}),
       });
@@ -412,7 +415,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
       fiche.champs = [...fiche.champs, {
         champ: propre,
         valeur: valeurNeuve,
-        affiche: false,
+        affiche: true,
         ordre: fiche.champs.length,
       }];
       peindreLesChamps();
