@@ -1381,12 +1381,12 @@ html:has(body.wm-sombre) {
 #modernbb .wm-vie__bulle {
   position: absolute;
   top: 50%;
-  right: -10px;
+  right: -8px;
   display: flex;
   overflow: hidden;
   box-sizing: border-box;
-  width: 46px;
-  height: 46px;
+  width: 36px;
+  height: 36px;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--wm-fond-surface-haute, #fcf4ec);
@@ -1395,7 +1395,7 @@ html:has(body.wm-sombre) {
   box-shadow: 0 0 0 1px var(--wm-bord-net, #d9c3b1);
   color: var(--wm-fond-nuit, #3a2a22);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: var(--wm-graisse-gras, 700);
   transform: translateY(-50%);
 }
@@ -1403,9 +1403,9 @@ html:has(body.wm-sombre) {
 #modernbb .wm-vie__sprite {
   display: block;
   width: auto;
-  max-width: 34px;
+  max-width: 28px;
   height: auto;
-  max-height: 34px;
+  max-height: 28px;
 }
 
 #modernbb .wm-vie__groupe {
@@ -1455,16 +1455,16 @@ html:has(body.wm-sombre) {
 #modernbb .wm-vie__une .wm-vie__bulle {
   top: auto;
   right: 18px;
-  bottom: 16px;
-  width: 92px;
-  height: 92px;
-  font-size: 28px;
+  bottom: 14px;
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
   transform: none;
 }
 
 #modernbb .wm-vie__une .wm-vie__sprite {
-  max-width: 66px;
-  max-height: 66px;
+  max-width: 48px;
+  max-height: 48px;
 }
 
 #modernbb .wm-vie__une .wm-vie__visage {

@@ -1682,12 +1682,14 @@
 #modernbb .wm-vie__bulle {
   position: absolute;
   top: 50%;
-  right: -10px;
+  right: -8px;
   display: flex;
   overflow: hidden;
   box-sizing: border-box;
-  width: 46px;
-  height: 46px;
+  /*  PLUS PETITE QUE LA SCÈNE (26 décembre) : « la bulle du pokémon est
+      très grosse ». À 46 px, elle mangeait la photo de 48 px de haut. */
+  width: 36px;
+  height: 36px;
   align-items: center;
   justify-content: center;
   border: 2px solid var(--wm-fond-surface-haute, #fcf4ec);
@@ -1696,7 +1698,7 @@
   box-shadow: 0 0 0 1px var(--wm-bord-net, #d9c3b1);
   color: var(--wm-fond-nuit, #3a2a22);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: var(--wm-graisse-gras, 700);
   transform: translateY(-50%);
 }
@@ -1706,9 +1708,9 @@
 #modernbb .wm-vie__sprite {
   display: block;
   width: auto;
-  max-width: 34px;
+  max-width: 28px;
   height: auto;
-  max-height: 34px;
+  max-height: 28px;
 }
 
 /*  Le portrait d'un groupe est cadré serré : il remplit la bulle. */
@@ -1763,16 +1765,18 @@
 #modernbb .wm-vie__une .wm-vie__bulle {
   top: auto;
   right: 18px;
-  bottom: 16px;
-  width: 92px;
-  height: 92px;
-  font-size: 28px;
+  bottom: 14px;
+  /*  64 px plutôt que 92 (26 décembre) : la bulle accompagne la photo du
+      lieu, elle ne la recouvre plus. */
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
   transform: none;
 }
 
 #modernbb .wm-vie__une .wm-vie__sprite {
-  max-width: 66px;
-  max-height: 66px;
+  max-width: 48px;
+  max-height: 48px;
 }
 
 #modernbb .wm-vie__une .wm-vie__visage {
