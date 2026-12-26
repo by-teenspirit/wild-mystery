@@ -27,13 +27,13 @@ import type { ConfigSupabase } from "./registre.ts";
 import {
   type Bloc,
   blocDepuis,
-  etatsDuBloc,
   colonnesDuBloc,
+  etatsDuBloc,
   type Genre,
   genresManquants,
   interrupteursDuMode,
-  MODES_DE_L_HISTOIRE,
   modeDeLHistoire,
+  MODES_DE_L_HISTOIRE,
 } from "../../navigateur/fiche-de-liens.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 export type ReglagesDesBlocs = {
@@ -160,7 +160,9 @@ export function poserLesBlocs(r: ReglagesDesBlocs): boolean {
       bascule.type = "button";
       bascule.setAttribute("role", "switch");
       bascule.setAttribute("aria-checked", String(b.affiche));
-      bascule.append(el(doc, "span", "wm-forme__bascule-mot", `Afficher « ${b.titre || "ce texte"} »`));
+      bascule.append(
+        el(doc, "span", "wm-forme__bascule-mot", `Afficher « ${b.titre || "ce texte"} »`),
+      );
       bascule.addEventListener("click", () => void ecrire(b.id, { affiche: !b.affiche }));
       const oter = el(doc, "button", "wm-carnet__bouton", "Retirer");
       oter.type = "button";
@@ -305,7 +307,11 @@ export function poserLesBlocs(r: ReglagesDesBlocs): boolean {
           demander(r, "fiche_bloc", {
             method: "POST",
             headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({ joueur_id: r.joueurId, genre, affiche: genre !== "chronologie" }),
+            body: JSON.stringify({
+              joueur_id: r.joueurId,
+              genre,
+              affiche: genre !== "chronologie",
+            }),
           })
         ));
         lus = await lire();

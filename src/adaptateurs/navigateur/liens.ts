@@ -238,7 +238,10 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     bouton.className = "wm-liens__carte-ouvrir";
     bouton.textContent = ouvert ? "Fermer" : "Modifier";
     bouton.setAttribute("aria-expanded", String(ouvert));
-    bouton.setAttribute("aria-label", `${ouvert ? "Fermer" : "Modifier"} le lien avec ${nom.textContent}`);
+    bouton.setAttribute(
+      "aria-label",
+      `${ouvert ? "Fermer" : "Modifier"} le lien avec ${nom.textContent}`,
+    );
     bouton.addEventListener("click", () => {
       if (ouverts.has(l.cible_forum_id)) ouverts.delete(l.cible_forum_id);
       else ouverts.add(l.cible_forum_id);
@@ -354,8 +357,10 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       ? ""
       : `${liens.length} lien${liens.length > 1 ? "s" : ""}`;
     //  UNE ZONE OÙ L'ON ÉCRIT N'EST PAS REPEINTE sous les doigts.
-    if (cartes.contains(doc.activeElement) && doc.activeElement !== doc.body &&
-      doc.activeElement?.tagName !== "BUTTON") return;
+    if (
+      cartes.contains(doc.activeElement) && doc.activeElement !== doc.body &&
+      doc.activeElement?.tagName !== "BUTTON"
+    ) return;
     cartes.textContent = "";
     if (liens.length === 0) {
       const vide = doc.createElement("p");

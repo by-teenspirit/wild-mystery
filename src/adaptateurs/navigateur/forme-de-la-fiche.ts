@@ -35,9 +35,9 @@ import {
   estUnChamp,
   estUnChoix,
   estUneBascule,
-  type Forme,
   type Fond3,
   fond3,
+  type Forme,
   formeDepuis,
   MOTS_DU_FOND3,
   ongletsPossibles,
@@ -188,7 +188,9 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-avatar]")) {
       b.setAttribute("aria-pressed", String((b.dataset.wmFormeAvatar === "autre") === autre));
     }
-    const zonePortrait = racine.querySelector<HTMLElement>('[data-wm-forme-zone-champ="portrait"]');
+    const zonePortrait = racine.querySelector<HTMLElement>(
+      '[data-wm-forme-zone-champ="portrait"]',
+    );
     if (zonePortrait !== null) zonePortrait.hidden = forme.bandeau !== "avatar" || !autre;
     //  LE FOND EN UN CHOIX (0167).
     for (const b of racine.querySelectorAll<HTMLElement>("[data-wm-forme-fond3]")) {
@@ -337,13 +339,20 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
     const choix = b.dataset.wmFormeFond3 as Fond3;
     const voulu = colonnesDuFond3(choix);
     b.addEventListener("mouseenter", () => {
-      if (fond3(forme) !== choix) essayer(voulu, `Essai : fond en ${MOTS_DU_FOND3[choix]} · clique pour garder`);
+      if (fond3(forme) !== choix) {
+        essayer(voulu, `Essai : fond en ${MOTS_DU_FOND3[choix]} · clique pour garder`);
+      }
     });
     b.addEventListener("mouseleave", revenir);
     b.addEventListener("click", () => {
       if (minuteurDePose !== undefined) clearTimeout(minuteurDePose);
       if (fond3(forme) === choix) return;
-      void garder("fond", voulu.fond, { fond_flou: voulu.fond_flou }, `Fond : ${MOTS_DU_FOND3[choix]}`);
+      void garder(
+        "fond",
+        voulu.fond,
+        { fond_flou: voulu.fond_flou },
+        `Fond : ${MOTS_DU_FOND3[choix]}`,
+      );
     });
   }
 

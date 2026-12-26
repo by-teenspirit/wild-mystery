@@ -341,7 +341,9 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
   const neufNom = q<HTMLInputElement>("[data-wm-histoire-champ-neuf-nom]");
   const neufValeur = q<HTMLInputElement>("[data-wm-histoire-champ-neuf-valeur]");
   q("[data-wm-histoire-ajouter-champ]")?.addEventListener("click", () => {
-    const intitule = neufNom !== null ? neufNom.value : globalThis.prompt("L'intitulé du champ ?");
+    const intitule = neufNom !== null
+      ? neufNom.value
+      : globalThis.prompt("L'intitulé du champ ?");
     if (intitule === null) return;
     const propre = intitule.trim().slice(0, 40).replace(/[<>]/g, "");
     if (propre === "") {
@@ -760,7 +762,8 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
     //  liens » ; d'ici là on dit l'attente plutôt que de cacher le bloc,
     //  parce que c'est une vraie étape du parcours.
     if (presentationDit !== null) {
-      presentationDit.textContent = "Le staff l'enregistre au moment de valider ton personnage.";
+      presentationDit.textContent =
+        "Le staff l'enregistre au moment de valider ton personnage.";
     }
   };
 
