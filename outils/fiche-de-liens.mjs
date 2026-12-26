@@ -873,12 +873,14 @@ console.log("\n── la fiche dans son message ──");
     vu.portrait !== null && vu.qui !== null && vu.qui.x >= vu.portrait.x + vu.portrait.l,
     { portrait: vu.portrait, qui: vu.qui },
   );
-  //  « la carte dresseur peut prendre toute la largeur » — 26 décembre
-  //  (remplace « les deux blocs doivent faire la même hauteur »).
+  //  « une colonne avec les infos de la fiche avec une hauteur fixe et
+  //  l'autre avec tous les chiffres » — 26 décembre, plus tard (remplace
+  //  « la carte dresseur peut prendre toute la largeur »).
   ok(
-    "la carte dresseur prend toute la largeur, sous les champs",
-    vu.champs !== null && vu.colonne !== null && Math.abs(vu.champs.l - vu.colonne.l) <= 1 &&
-      vu.colonne.x === vu.champs.x && vu.colonne.y >= vu.champs.y + vu.champs.h,
+    "les infos à gauche, en hauteur bornée, et les chiffres à droite",
+    vu.champs !== null && vu.colonne !== null &&
+      vu.colonne.x >= vu.champs.x + vu.champs.l && Math.abs(vu.colonne.y - vu.champs.y) <= 1 &&
+      vu.champs.h <= 380, //  340 de contenu, plus son rembourrage
     { champs: vu.champs, colonne: vu.colonne },
   );
   ok("le crédit est posé SUR l'image", vu.credit === true, vu.credit);

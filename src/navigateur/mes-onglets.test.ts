@@ -9,6 +9,7 @@ import {
   ongletsDepuis,
   ongletsOuvrables,
   placerLOnglet,
+  placesDeLaPartie,
   raccourciDeLaListe,
   renommerLOnglet,
 } from "./mes-onglets.ts";
@@ -96,4 +97,27 @@ Deno.test("l'onglet d'arrivée : un ouvrable, sinon le premier ; moins de deux, 
   assertEquals(ongletsOuvrables(seul), []);
   assertEquals(arriveeDeLaListe(seul, "liens"), null);
   assertEquals(miseDeLaListe(seul), "suite");
+});
+
+Deno.test("le journal peut suivre l'identité ; aucune autre partie", () => {
+  const l = placerLOnglet(ongletsDeLaMise("onglets"), "journal", "identite");
+  assertEquals(l.find((o) => o.partie === "journal")?.place, "identite");
+  assertEquals(placerLOnglet(l, "liens", "identite"), l);
+  assertEquals(placesDeLaPartie("journal"), ["onglet", "visible", "identite"]);
+  assertEquals(placesDeLaPartie("rp"), ["onglet", "visible"]);
+  assertEquals(miseDeLaListe(l), "onglets");
+  assertEquals(ongletsOuvrables(l), ["identite", "liens", "rp"]);
+  assertEquals(
+    ongletsDepuis([
+      { partie: "identite", place: "onglet" },
+      { partie: "liens", place: "identite" },
+      { partie: "rp", place: "onglet" },
+      { partie: "journal", place: "onglet" },
+    ]),
+    null,
+  );
+  assertEquals(
+    ongletsDepuis(l)?.find((o) => o.partie === "journal")?.place,
+    "identite",
+  );
 });

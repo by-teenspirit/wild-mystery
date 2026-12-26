@@ -1184,6 +1184,17 @@ async function monter(
       }
       return route.fulfill({ status: 204, body: "" });
     }
+    //  ── L'AVATAR DE CHAQUE LIEN (0177) ─────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/rpc/avatars_de_mes_liens")) {
+      appels.push({ ou: "avatars_de_mes_liens" });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(lesLiens.map((l) => ({
+          forum_user_id: l.cible_forum_id,
+          avatar: lesMembres.find((m) => m.forum_user_id === l.cible_forum_id)?.avatar ?? "",
+        }))),
+      });
+    }
     //  ── CHERCHER QUELQU'UN (0168) ─────────────────────────────────
     if (u.pathname.endsWith("/rest/v1/rpc/membres_a_lier")) {
       const p = JSON.parse(route.request().postData() ?? "{}").p ?? {};
@@ -2734,15 +2745,27 @@ const FICHE = {
     JSON.stringify(identite.map((a) => a.corps)),
   );
 
-  //  ── LES RÉGLAGES DES LIENS ET DES RP, DANS LEUR PARTIE ─────────
+  //  ── LES RÉGLAGES DES LIENS ET DES RP ───────────────────────────
+  //  CEUX DES LIENS SONT DANS « GESTION DES LIENS » (0177) : « dans la
+  //  section liens, propose plutôt ces options dans l'onglet "Gestion
+  //  des liens" ». La partie Liens de « La fiche » n'en garde aucun.
+  const reglagesDansLaFiche = await q.evaluate(() =>
+    document.querySelector('[data-wm-sous-page="fiche"] [data-wm-partie="liens"]')
+      ?.querySelectorAll(
+        "[data-wm-forme-choix], [data-wm-liens-colonnes], [data-wm-forme-bascule]",
+      )
+      .length
+  );
+  await q.click('[data-wm-sous="gestion"]');
   await q.click('[data-wm-liens-colonnes="3"]');
   await q.waitForTimeout(250);
+  await q.click('[data-wm-sous="fiche"]');
   const colonnes = appels.filter((a) =>
     a.ou === "PATCH-fiche_bloc" && a.corps?.reglages?.colonnes !== undefined
   );
   dire(
-    "choisir trois liens par ligne écrit le réglage du bloc des liens",
-    colonnes.length === 1 && colonnes[0].vise === "b-liens" &&
+    "choisir trois liens par ligne écrit le réglage du bloc des liens, depuis « Gestion des liens »",
+    reglagesDansLaFiche === 0 && colonnes.length === 1 && colonnes[0].vise === "b-liens" &&
       colonnes[0].corps.reglages.colonnes === 3,
     JSON.stringify(colonnes.map((a) => [a.vise, a.corps.reglages])),
   );
@@ -3297,6 +3320,19 @@ const FICHE = {
     document.querySelectorAll("[data-wm-liens-trouve]").length
   );
   await q.click('[data-wm-liens-trouve="91"]');
+  const apresLeChoix = await q.evaluate(() => ({
+    apercu: document.querySelector("[data-wm-liens-neuf-apercu] img")?.getAttribute("src"),
+    bouton: document.querySelector("[data-wm-liens-ajouter]")?.textContent,
+    aPart: !!document.querySelector("[data-wm-liens-ajouter]")?.closest(
+      ".wm-liens__ajout-pied",
+    ),
+  }));
+  dire(
+    "« SON AVATAR » SE VOIT DÈS LE CHOIX, ET LE BOUTON À PART NOMME QUI IL AJOUTE",
+    apresLeChoix.apercu === "https://exemple.test/noor.png" &&
+      apresLeChoix.bouton === "Ajouter Noor Halim à mes liens" && apresLeChoix.aPart,
+    JSON.stringify(apresLeChoix),
+  );
   await q.fill("[data-wm-liens-neuf-court]", "rival de pêche");
   await q.fill("[data-wm-liens-neuf-long]", "Ils se disputent le même ponton.");
   await q.selectOption("[data-wm-liens-neuf-categorie]", "Les rivaux");
@@ -3326,13 +3362,13 @@ const FICHE = {
     JSON.stringify({ creditCache, pose: pose?.corps }),
   );
 
-  //  LA FORME DES IMAGES EST COMMUNE, ET SE RÈGLE DANS « LA FICHE ».
-  await q.click('[data-wm-sous="fiche"]');
+  //  LA FORME DES IMAGES EST COMMUNE, ET SE RÈGLE DANS « L'AFFICHAGE DE
+  //  MES LIENS », en bas de « Gestion des liens » (0177).
   await q.click('[data-wm-forme-choix="liens_image_forme"][data-wm-forme-valeur="rond"]');
   await q.waitForTimeout(300);
   const forme = appels.findLast((a) => a.ou === "POST-fiche_forme");
   dire(
-    "LA FORME DES IMAGES SE CHOISIT UNE FOIS, POUR TOUS LES LIENS, DANS « LA FICHE »",
+    "LA FORME DES IMAGES SE CHOISIT UNE FOIS, POUR TOUS LES LIENS, DANS « GESTION DES LIENS »",
     forme?.corps?.liens_image_forme === "rond" &&
       (await q.locator("[data-wm-liens-forme]").count()) === 0,
     JSON.stringify(forme?.corps),
@@ -3813,6 +3849,44 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
+  //  L'AVATAR DE LA PERSONNE SE VOIT DANS SA CARTE (0177) — « j'ai rajouté
+  //  Erin mais je vois pas son avatar s'afficher ». Sans avatar
+  //  enregistré, la carte le dit au lieu de rester vide.
+  const { q } = await monter({
+    lesLiens: LIENS,
+    etatDeLaFiche: PAS_PUBLIEE,
+    lesMembres: [{
+      forum_user_id: 77,
+      pseudo: "Murphy",
+      avatar: "https://exemple.test/murphy.png",
+    }],
+  });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(400);
+  await q.click('[data-wm-sous="gestion"]');
+  await q.click('[data-wm-liens-carte="88"] .wm-liens__carte-ouvrir');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => ({
+    murphy: document.querySelector('[data-wm-liens-carte="77"] .wm-liens__carte-image')
+      ?.getAttribute("src"),
+    salome: !!document.querySelector('[data-wm-liens-carte="88"] .wm-liens__carte-image'),
+    dit: (() => {
+      const p = document.querySelector(
+        '[data-wm-liens-carte="88"] [data-wm-liens-sans-avatar]',
+      );
+      return p !== null && !p.hidden ? p.textContent : null;
+    })(),
+  }));
+  dire(
+    "L'AVATAR DE LA PERSONNE SE VOIT DANS SA CARTE, ET SON ABSENCE SE DIT",
+    vu.murphy === "https://exemple.test/murphy.png" && !vu.salome &&
+      /Pas encore d'avatar/.test(vu.dit ?? ""),
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  UN LIEN SANS NUMÉRO DE MEMBRE NE PART PAS : la clé primaire est
   //  (joueur, cible), et une cible à zéro collerait tous les liens
   //  les uns sur les autres.
@@ -3874,10 +3948,8 @@ const PUBLIEE_ET_CHANGEE = {
       appels.some((a) => a.ou === "POST-lien"),
     JSON.stringify({ ferme, ouvert }),
   );
-  await q.click('[data-wm-sous="fiche"]');
   await q.click('[data-wm-forme-choix="liens_rangement"][data-wm-forme-valeur="bloc"]');
   await q.waitForTimeout(400);
-  await q.click('[data-wm-sous="gestion"]');
   dire(
     "« Sans catégorie » retire le menu de la catégorie",
     await q.evaluate(() =>
@@ -3937,6 +4009,25 @@ const PUBLIEE_ET_CHANGEE = {
     fin.arrivee.join() === "Liens,Carnet de route" && fin.raccourcis === 0,
     JSON.stringify(fin),
   );
+  //  LE JOURNAL PEUT SUIVRE L'IDENTITÉ (0177), et lui seul a ce choix.
+  const avecIdentite = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-onglet-ligne]")].map((l) =>
+      l.getAttribute("data-wm-onglet-ligne") + ":" +
+      l.querySelectorAll("[data-wm-onglet-place]").length
+    )
+  );
+  await q.click('[data-wm-onglet-ligne="journal"] [data-wm-onglet-place="identite"]');
+  await q.waitForTimeout(300);
+  const suit = appels.findLast((a) => a.ou === "POST-fiche_forme" && a.corps?.onglets);
+  dire(
+    "LE JOURNAL SE MET AVEC L'IDENTITÉ OU DANS SON ONGLET, ET LUI SEUL A CE CHOIX",
+    avecIdentite.join() === "identite:2,liens:2,journal:3,rp:2" &&
+      suit?.corps?.onglets?.find((o) => o.partie === "journal")?.place === "identite",
+    JSON.stringify({ avecIdentite, suit: suit?.corps?.onglets }),
+  );
+  await q.click('[data-wm-onglet-ligne="journal"] [data-wm-onglet-place="onglet"]');
+  await q.waitForTimeout(300);
+
   //  UN RACCOURCI GARDE L'ORDRE ET LES NOMS.
   await q.click('[data-wm-forme-choix="mise_en_page"][data-wm-forme-valeur="onglets"]');
   await q.waitForTimeout(300);
@@ -5631,6 +5722,8 @@ const { q: p, appels } = await monter();
     //  c'est exactement la garantie que ce test porte, et elle tient.
     //
     //  LE CHIFFRE MONTE À CHAQUE LECTURE AJOUTÉE, et c'est voulu — ce
+    //  TRENTE DEPUIS LA 0177 : « Gestion des liens » lit l'avatar de
+    //  chaque lien (`avatars_de_mes_liens`), une fois.
     //  qu'il tient, c'est qu'aucune ne reparte au second clic.
     //
     //  DIX-SEPT DEPUIS LE 22 DÉCEMBRE : « Mes boîtes » lit `mes_oeufs` à
@@ -5649,7 +5742,7 @@ const { q: p, appels } = await monter();
     //  bouton « Mon brouillon ». Deux lectures, à la première ouverture.
     //  VINGT-NEUF (0174) : « Gestion des liens » lit l'ordre de ses
     //  catégories avec ses liens. Une lecture, à la première ouverture.
-    apresLePremierTour === avant + 29 && appels.length === apresLePremierTour &&
+    apresLePremierTour === avant + 30 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),

@@ -158,6 +158,14 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
   }
 
   let liens: Lien[] = [];
+  /** L'AVATAR DE CHAQUE PERSONNE LIÉE (0177) — celui que la fiche
+   *  prendra : « j'ai rajouté Erin mais je vois pas son avatar
+   *  s'afficher ». Vide quand le membre n'en a pas encore. */
+  const avatars = new Map<number, string>();
+  const avatarDe = (forumId: number): string => {
+    const a = avatars.get(forumId) ?? "";
+    return a.startsWith("https://") ? a : "";
+  };
   let etat: EtatDeLaFiche | null = null;
 
   const peindreLEtat = () => {
@@ -214,8 +222,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     if (renvoi !== null) {
       renvoi.textContent = `${liens.length} lien${liens.length > 1 ? "s" : ""}, ` +
         `${liste.length} catégorie${liste.length > 1 ? "s" : ""}. ` +
-        "Ici, seulement comment ils s'affichent : les ajouter, les écrire et les ranger " +
-        "se fait dans « Gestion des liens ».";
+        "Les ajouter, les écrire, les ranger et choisir leur affichage se fait dans " +
+        "« Gestion des liens ».";
     }
     if (boiteDesCategories === null) return;
     boiteDesCategories.textContent = "";
@@ -342,8 +350,15 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     adresse.value = l.image;
     adresse.setAttribute("aria-label", "L'adresse de l'image du lien");
     adresse.setAttribute("data-wm-liens-image", "");
+    //  SANS AVATAR ENREGISTRÉ, « Son avatar » ne montrerait rien : on le dit.
+    const sansAvatar = doc.createElement("p");
+    sansAvatar.className = "wm-carnet__bloc-dit wm-liens__sans-avatar";
+    sansAvatar.setAttribute("data-wm-liens-sans-avatar", "");
+    sansAvatar.textContent =
+      "Pas encore d'avatar enregistré pour ce membre : choisis « Une autre image ».";
     const peindreSource = () => {
       adresse.hidden = !autre;
+      sansAvatar.hidden = autre || avatarDe(l.cible_forum_id) !== "";
       for (const b of segs.querySelectorAll("button")) {
         b.setAttribute("aria-pressed", String((b.dataset.v === "autre") === autre));
       }
@@ -398,7 +413,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     }
     peindreSource();
     peindreLeCredit();
-    boite.append(source, adresse, credit);
+    boite.append(source, sansAvatar, adresse, credit);
     return boite;
   };
 
@@ -410,10 +425,11 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
 
     const image = doc.createElement("span");
     image.className = "wm-liens__carte-cadre";
-    if (l.image !== "" && l.image.startsWith("https://")) {
+    const vue = l.image.startsWith("https://") ? l.image : avatarDe(l.cible_forum_id);
+    if (vue !== "") {
       const img = doc.createElement("img");
       img.className = "wm-liens__carte-image";
-      img.src = l.image;
+      img.src = vue;
       img.alt = "";
       image.append(img);
     }
@@ -633,7 +649,9 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
   const choisi = q<HTMLElement>("[data-wm-liens-choisi]");
   let minuteurDeRecherche: ReturnType<typeof setTimeout> | undefined;
   let derniereRecherche = 0;
-  const choisir = (forumId: number, nom: string) => {
+  let avatarChoisi = "";
+  const choisir = (forumId: number, nom: string, avatar = "") => {
+    avatarChoisi = avatar.startsWith("https://") ? avatar : "";
     const pseudo = q<HTMLInputElement>("[data-wm-liens-neuf-pseudo]");
     const id = q<HTMLInputElement>("[data-wm-liens-neuf-id]");
     if (pseudo !== null) pseudo.value = nom;
@@ -647,6 +665,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       choisi.hidden = false;
       choisi.textContent = `Lien avec ${nom}. Écris quelques mots, puis ajoute-le.`;
     }
+    peindreLApercuNeuf();
+    peindreLeRecap();
     q<HTMLInputElement>("[data-wm-liens-neuf-court]")?.focus();
   };
   cherche?.addEventListener("input", () => {
@@ -654,6 +674,9 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     if (choisi !== null) choisi.hidden = true;
     const id = q<HTMLInputElement>("[data-wm-liens-neuf-id]");
     if (id !== null) id.value = "";
+    avatarChoisi = "";
+    peindreLApercuNeuf();
+    peindreLeRecap();
     const texte = cherche.value.trim();
     if (texte.length < 2) {
       if (trouves !== null) trouves.textContent = "";
@@ -703,7 +726,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
             dit.textContent = "déjà lié";
             b.append(dit);
           }
-          b.addEventListener("click", () => choisir(g.forum_user_id, g.pseudo));
+          b.addEventListener("click", () => choisir(g.forum_user_id, g.pseudo, g.avatar));
           li.append(b);
           trouves.append(li);
         }
@@ -713,6 +736,67 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
 
   //  L'IMAGE DU LIEN NEUF : son avatar, ou une autre image et son crédit.
   let sourceNeuve: "avatar" | "autre" = "avatar";
+
+  //  L'APERÇU DE L'IMAGE (0177) : « Son avatar » montre l'avatar tout de
+  //  suite — il n'y a rien d'autre à valider pour l'image.
+  const apercuNeuf = q<HTMLElement>("[data-wm-liens-neuf-apercu]");
+  const cibleNeuve = (): number => {
+    const v = Number(q<HTMLInputElement>("[data-wm-liens-neuf-id]")?.value ?? "");
+    return Number.isInteger(v) && v > 0 ? v : 0;
+  };
+  const peindreLApercuNeuf = () => {
+    if (apercuNeuf === null) return;
+    apercuNeuf.textContent = "";
+    const adresse = (q<HTMLInputElement>("[data-wm-liens-neuf-image]")?.value ?? "").trim();
+    const vue = sourceNeuve === "autre"
+      ? (/^https:\/\/[^"'<>\s]+$/.test(adresse) ? adresse : "")
+      : avatarChoisi;
+    if (vue !== "") {
+      const img = doc.createElement("img");
+      img.src = vue;
+      img.alt = "";
+      apercuNeuf.append(img);
+      return;
+    }
+    const dit = doc.createElement("span");
+    dit.className = "wm-forme__dit";
+    dit.textContent = sourceNeuve === "autre"
+      ? "colle l'adresse : l'image paraît ici"
+      : cibleNeuve() > 0
+      ? "pas encore d'avatar enregistré pour ce membre : choisis « Une autre image »"
+      : "son avatar paraît ici quand tu as choisi la personne";
+    apercuNeuf.append(dit);
+  };
+
+  //  LE BOUTON DIT CE QU'IL FAIT (0177) — « pourquoi je dois cliquer sur
+  //  "ajouter le lien", c'est pas clair » : il est à part, en bas, et
+  //  nomme la personne. Il ajoute tout le lien d'un coup.
+  const recap = q<HTMLElement>("[data-wm-liens-recap]");
+  const boutonAjout = q<HTMLButtonElement>("[data-wm-liens-ajouter]");
+  const peindreLeRecap = () => {
+    const cible = cibleNeuve();
+    const nom = (q<HTMLInputElement>("[data-wm-liens-neuf-pseudo]")?.value ?? "").trim() ||
+      (cible > 0 ? `Membre ${cible}` : "");
+    const deja = cible > 0 && liens.some((l) => l.cible_forum_id === cible);
+    if (boutonAjout !== null) {
+      boutonAjout.textContent = cible > 0 && !deja
+        ? `Ajouter ${nom} à mes liens`
+        : "Ajouter le lien";
+    }
+    if (recap === null) return;
+    recap.textContent = cible === 0
+      ? "Choisis d'abord la personne, tout en haut."
+      : deja
+      ? `${nom} est déjà dans tes liens : sa carte est plus bas, dans « Mes liens ».`
+      : "Le sous-titre, la description, la catégorie et l'image partent ensemble, avec ce bouton.";
+  };
+  for (const sel of ["[data-wm-liens-neuf-pseudo]", "[data-wm-liens-neuf-id]"]) {
+    q(sel)?.addEventListener("input", () => {
+      peindreLApercuNeuf();
+      peindreLeRecap();
+    });
+  }
+  q("[data-wm-liens-neuf-image]")?.addEventListener("input", peindreLApercuNeuf);
   const peindreLaSourceNeuve = () => {
     for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-liens-neuf-source]")) {
       b.setAttribute("aria-pressed", String(b.dataset.wmLiensNeufSource === sourceNeuve));
@@ -725,6 +809,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     b.addEventListener("click", () => {
       sourceNeuve = b.dataset.wmLiensNeufSource === "autre" ? "autre" : "avatar";
       peindreLaSourceNeuve();
+      peindreLApercuNeuf();
       if (sourceNeuve === "autre") q<HTMLInputElement>("[data-wm-liens-neuf-image]")?.focus();
     });
   }
@@ -781,6 +866,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
         body: JSON.stringify({ joueur_id: r.joueurId, ...neuf }),
       });
       if (!fait.ok) return;
+      if (avatarChoisi !== "") avatars.set(cible, avatarChoisi);
+      avatarChoisi = "";
       liens = [...liens, neuf];
       pseudo.value = "";
       id.value = "";
@@ -792,6 +879,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       if (champCredit !== null) champCredit.value = "";
       sourceNeuve = "avatar";
       peindreLaSourceNeuve();
+      peindreLApercuNeuf();
+      peindreLeRecap();
       peindreLesCartes();
       //  LE LIEN NEUF SE MONTRE dans la liste, juste en dessous.
       cartes.querySelector(`[data-wm-liens-carte="${cible}"]`)?.scrollIntoView({
@@ -829,11 +918,20 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     if (charge) return;
     charge = true;
     void (async () => {
-      const [lus, forme] = await Promise.all([
+      const [lus, forme, vus] = await Promise.all([
         rest(r, "lien?select=*&order=ordre,cible_forum_id"),
         rest(r, `fiche_forme?select=liens_categories&joueur_id=eq.${r.joueurId}`),
+        rest(r, "rpc/avatars_de_mes_liens", {
+          method: "POST",
+          body: JSON.stringify({ p: { joueurId: r.joueurId } }),
+        }),
       ]);
       if (Array.isArray(lus.corps)) liens = lus.corps as Lien[];
+      if (Array.isArray(vus.corps)) {
+        for (const v of vus.corps as { forum_user_id: number; avatar: string }[]) {
+          avatars.set(v.forum_user_id, String(v.avatar ?? ""));
+        }
+      }
       const ligne = Array.isArray(forme.corps) ? forme.corps[0] : null;
       rangees = Array.isArray(ligne?.liens_categories) ? ligne.liens_categories : [];
       peindreLesCartes();
@@ -843,6 +941,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
 
   peindreLEtat();
   peindreLesCartes();
+  peindreLApercuNeuf();
+  peindreLeRecap();
   for (const l of doc.querySelectorAll('[data-wm-carnet-onglet="mes-liens"]')) {
     l.addEventListener("click", charger);
   }

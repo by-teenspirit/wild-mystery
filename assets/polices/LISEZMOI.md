@@ -1,5 +1,20 @@
 # Les polices embarquées
 
+## Caveat (`caveat-latin-400-normal.woff2`)
+
+L'écriture à la main du journal « ligné » de la fiche de liens (feuille
+43, 0175) : « pour le journal ligné, fait en sorte que le texte soit bien
+sur les lignes + que la typo ressemble à un journal » — 26 décembre.
+Comme les autres, elle n'est téléchargée que si une fiche affiche un
+journal ligné.
+
+· Version : le paquet npm `@fontsource/caveat` 6.0.0, sous-ensemble
+  latin, régulière seulement (48 ko) : le titre de la page est la même
+  graisse, plus grande.
+· Licence : SIL Open Font License 1.1, Copyright 2014 The Caveat Project
+  Authors (https://github.com/googlefonts/caveat). Le texte complet de la
+  licence est à côté : `caveat-OFL.txt`.
+
 ## OpenDyslexic (`opendyslexic-regular.woff2`, `opendyslexic-bold.woff2`)
 
 Posée par le réglage de confort « Police pour la dyslexie » (feuille 12).

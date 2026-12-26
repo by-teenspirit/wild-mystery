@@ -977,6 +977,68 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     );
   });
 
+  Deno.test("LE CARNET LIT L'AVATAR DE CHAQUE LIEN, ET LES SIENS SEULEMENT (0177)", async () => {
+    //  « j'ai rajouté Erin mais je vois pas son avatar s'afficher ».
+    await decor(PGURL);
+    await avecNoor(PGURL);
+    await psql(
+      PGURL,
+      `insert into lien (joueur_id, cible_forum_id, cible_pseudo, ordre) values
+         ('${MOI}', 6, 'Noor Halim', 0), ('${MOI}', ${AUTRE}, 'Personne', 1);`,
+    );
+    const lus = await commeMoi(
+      PGURL,
+      `select avatars_de_mes_liens('{"joueurId": "${MOI}"}');`,
+    );
+    assertStringIncludes(lus, '"avatar": "https://img.test/noor.png"');
+    assertStringIncludes(lus, `"forum_user_id": ${AUTRE}`);
+    const autrui = await commeMoi(
+      PGURL,
+      `select avatars_de_mes_liens('{"joueurId": "${NOOR}"}');`,
+    );
+    assertStringIncludes(autrui, "[]");
+    await sansNoor(PGURL);
+  });
+
+  Deno.test("LE JOURNAL PEUT SUIVRE L'IDENTITÉ AU LIEU D'AVOIR SON ONGLET (0177)", async () => {
+    //  « on peut choisir de mettre le journal dans identité ou de faire
+    //  un onglet à part » — 26 décembre.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into fiche_bloc (joueur_id, genre, ordre, affiche, texte) values
+         ('${MOI}', 'identite', 0, true, ''), ('${MOI}', 'histoire', 1, true, 'Il était une fois.'),
+         ('${MOI}', 'liens', 2, true, ''), ('${MOI}', 'rp', 3, true, ''),
+         ('${MOI}', 'journal', 4, true, '');
+       insert into fiche_journal (joueur_id, jour, titre, texte, affiche)
+         values ('${MOI}', 'Jour 1', 'Une page', 'a', true);
+       insert into fiche_forme (joueur_id, onglets) values ('${MOI}',
+         '[{"partie":"identite","place":"onglet"},{"partie":"liens","place":"onglet"},
+           {"partie":"rp","place":"onglet"},{"partie":"journal","place":"identite"}]');`,
+    );
+    const html = await fiche(PGURL);
+    assert(!html.includes('data-wm-vers="journal"'), "le journal a gardé son onglet");
+    const identite = html.slice(
+      html.indexOf('data-wm-panneau="identite"'),
+      html.indexOf('data-wm-panneau="liens"'),
+    );
+    assert(
+      identite.indexOf("Il était une fois.") < identite.indexOf("Une page") &&
+        identite.includes("wm-fdl__journal"),
+      "le journal suit l'histoire dans l'identité",
+    );
+    //  SEUL LE JOURNAL PEUT SE METTRE « AVEC L'IDENTITÉ ».
+    await assertRejects(() =>
+      psql(
+        PGURL,
+        `update fiche_forme set onglets =
+           '[{"partie":"identite","place":"onglet"},{"partie":"liens","place":"identite"},
+             {"partie":"rp","place":"onglet"},{"partie":"journal","place":"onglet"}]'
+          where joueur_id = '${MOI}';`,
+      )
+    );
+  });
+
   Deno.test("LES CATÉGORIES SE RANGENT DANS L'ORDRE DU JOUEUR (0174)", async () => {
     await decor(PGURL);
     await psql(

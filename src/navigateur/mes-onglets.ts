@@ -16,7 +16,9 @@
 
 export const PARTIES_DE_LA_FICHE = ["identite", "liens", "rp", "journal"] as const;
 export type PartieDeLaFiche = typeof PARTIES_DE_LA_FICHE[number];
-export type Place = "onglet" | "visible";
+/** « avec l'identité » : le journal seulement (0177) — « on peut choisir
+ *  de mettre le journal dans identité ou de faire un onglet à part ». */
+export type Place = "onglet" | "visible" | "identite";
 export type MiseEnPage = "identite-onglets" | "onglets" | "suite";
 
 export type OngletDeLaFiche = {
@@ -70,7 +72,8 @@ export function ongletsDepuis(brut: unknown): OngletDeLaFiche[] | null {
     const o = e as Record<string, unknown>;
     const nom = o.nom ?? "";
     if (!estUnePartieDeLaFiche(o.partie) || vues.has(o.partie)) return null;
-    if (o.place !== "onglet" && o.place !== "visible") return null;
+    if (o.place !== "onglet" && o.place !== "visible" && o.place !== "identite") return null;
+    if (o.place === "identite" && o.partie !== "journal") return null;
     if (typeof nom !== "string" || nom.length > NOM_MAX) return null;
     vues.add(o.partie);
     liste.push({ partie: o.partie, nom, place: o.place });
@@ -101,7 +104,13 @@ export function placerLOnglet(
   partie: PartieDeLaFiche,
   place: Place,
 ): OngletDeLaFiche[] {
+  if (place === "identite" && partie !== "journal") return [...liste];
   return liste.map((o) => o.partie === partie ? { ...o, place } : o);
+}
+
+/** Les places qu'une partie peut prendre : le journal a la troisième. */
+export function placesDeLaPartie(partie: PartieDeLaFiche): readonly Place[] {
+  return partie === "journal" ? ["onglet", "visible", "identite"] : ["onglet", "visible"];
 }
 
 export function renommerLOnglet(
@@ -127,8 +136,9 @@ export function appliquerLeRaccourci(
  *  fiche n'a pas de barre (0172). */
 export function miseDeLaListe(liste: readonly OngletDeLaFiche[]): MiseEnPage {
   const onglets = liste.filter((o) => o.place === "onglet").length;
+  const aPlacer = liste.filter((o) => o.place !== "identite").length;
   if (onglets < 2) return "suite";
-  return onglets === liste.length ? "onglets" : "identite-onglets";
+  return onglets === aPlacer ? "onglets" : "identite-onglets";
 }
 
 /** Le raccourci que la liste reproduit exactement, ou `null` : une

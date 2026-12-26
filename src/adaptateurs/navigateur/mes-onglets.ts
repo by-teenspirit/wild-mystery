@@ -6,7 +6,8 @@
 //  que l'onglet d'arrivée propose.
 //
 //  « Mes onglets » (0174), dans « La fiche » : une ligne par partie —
-//  ses flèches, son nom, « En onglet » ou « Toujours visible ». La
+//  ses flèches, son nom, « En onglet » ou « Toujours visible » — et,
+//  pour le journal, « Avec l'identité » (0177). La
 //  liste et ce qu'on en fait sont dans `src/navigateur/mes-onglets.ts` ;
 //  ici, seulement les lignes. C'est `forme-de-la-fiche.ts` qui garde la
 //  liste, l'écrit et repeint l'aperçu.
@@ -19,6 +20,7 @@ import {
   NOMS_DES_PARTIES,
   type OngletDeLaFiche,
   placerLOnglet,
+  placesDeLaPartie,
   renommerLOnglet,
 } from "../../navigateur/mes-onglets.ts";
 
@@ -90,9 +92,13 @@ export function peindreMesOnglets(
     segs.className = "wm-forme__segs";
     segs.setAttribute("role", "group");
     segs.setAttribute("aria-label", `La place de « ${habituel} »`);
-    for (
-      const [place, mot] of [["onglet", "En onglet"], ["visible", "Toujours visible"]] as const
-    ) {
+    const MOTS_DES_PLACES = {
+      onglet: "En onglet",
+      visible: "Toujours visible",
+      identite: "Avec l'identité",
+    } as const;
+    for (const place of placesDeLaPartie(o.partie)) {
+      const mot = MOTS_DES_PLACES[place];
       const b = doc.createElement("button");
       b.type = "button";
       b.className = "wm-forme__seg";
@@ -105,7 +111,11 @@ export function peindreMesOnglets(
         changer(
           placerLOnglet(liste, o.partie, place),
           `Mes onglets : « ${habituel} » ${
-            place === "onglet" ? "en onglet" : "toujours visible"
+            place === "onglet"
+              ? "en onglet"
+              : place === "visible"
+              ? "toujours visible"
+              : "avec l'identité"
           }`,
         );
       });

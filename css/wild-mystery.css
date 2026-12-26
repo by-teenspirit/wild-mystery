@@ -37077,12 +37077,17 @@ body.wm-focus-visible #modernbb :focus-visible {
   display: grid;
   align-items: stretch;
   gap: var(--wm-espace-12, 12px);
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 }
 #modernbb .wm-fdl__champs {
   display: grid;
+  align-content: start;
   gap: 0 var(--wm-espace-16, 16px);
-  grid-template-columns: repeat(auto-fit, minmax(max(190px, calc(50% - 16px)), 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 340px;
+  overflow-y: auto;
+  scrollbar-color: var(--wm-bord-net, #d9c3b1) transparent;
+  scrollbar-width: thin;
   padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
   border: 1.5px solid var(--wm-bord-net, #d9c3b1);
   border-radius: 14px;
@@ -37160,14 +37165,18 @@ body.wm-focus-visible #modernbb :focus-visible {
   font-weight: 800;
   line-height: 1.1;
 }
-#modernbb .wm-fdl__identite > .wm-fdl__colonne {
+#modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: 1fr 1fr;
 }
-#modernbb .wm-fdl__identite > .wm-fdl__colonne .wm-fdl__chiffres {
+#modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child .wm-fdl__chiffres {
   grid-column: 1 / -1;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#modernbb .wm-fdl__identite > .wm-fdl__champs:only-child {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(max(190px, calc(50% - 16px)), 1fr));
 }
 #modernbb .wm-fdl__chiffre-mot {
   color: var(--wm-texte-doux, #6e5749);
@@ -37584,11 +37593,11 @@ body.wm-focus-visible #modernbb :focus-visible {
     text-align: center;
   }
 
-  #modernbb .wm-fdl__identite > .wm-fdl__colonne {
+  #modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  #modernbb .wm-fdl__identite > .wm-fdl__colonne .wm-fdl__chiffres {
+  #modernbb .wm-fdl__identite > .wm-fdl__colonne:only-child .wm-fdl__chiffres {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -37844,41 +37853,71 @@ body.wm-focus-visible #modernbb :focus-visible {
   margin: var(--wm-espace-8, 8px) auto;
 }
 
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400;
+  src: url("../assets/polices/caveat-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
 #modernbb .wm-fdl__journal--lignee .wm-fdl__page {
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px) var(--wm-espace-10, 10px);
+  padding: 26px var(--wm-espace-16, 16px) 0 44px;
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: 2px;
   background:
     linear-gradient(225deg, var(--wm-fond-surface-haute, #fcf4ec) 0 12px,
       var(--wm-bord-net, #d9c3b1) 12px 13px, transparent 13px),
-    repeating-linear-gradient(to bottom, transparent 0 21px,
-      color-mix(in srgb, var(--fdl-teinte) 14%, transparent) 21px 22px),
+    linear-gradient(to right, transparent 34px,
+      color-mix(in srgb, #c0392b 35%, transparent) 34px 35px, transparent 35px),
+    repeating-linear-gradient(to bottom, transparent 0 25px,
+      color-mix(in srgb, var(--fdl-teinte) 18%, transparent) 25px 26px),
     var(--wm-fond-surface, #fffbf7);
-  background-position: 0 0, 0 6px, 0 0;
+  background-position: 0 0, 0 0, 0 23px, 0 0;
   box-shadow: 0 1px 2px rgb(46 32 24 / 8%);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 }
 #modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__quand {
+  margin: 0;
   color: var(--fdl-teinte);
-  font-size: 12.5px;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 22px;
+  font-family: inherit;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 26px;
+  text-transform: none;
 }
 #modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__date-titre {
-  font-size: 16px;
-  font-weight: var(--wm-graisse-demi, 600);
-  line-height: 22px;
+  margin: 0;
+  font-family: inherit;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 26px;
 }
-#modernbb .wm-fdl__journal--lignee .wm-fdl__date-dit {
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page .wm-fdl__date-dit {
+  max-height: none;
+  margin: 0;
+  overflow: visible;
+  font-family: inherit;
+  font-size: 20px;
+  line-height: 26px;
+}
+#modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__moment-image,
+#modernbb .postbody .content .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__moment-image {
+  height: 104px;
+  max-height: 104px;
   margin-top: 0;
-  line-height: 22px;
+  margin-bottom: 26px;
+  border-radius: 2px;
+  object-fit: cover;
 }
 #modernbb .wm-fdl__journal--lignee .wm-fdl__page > .wm-fdl__moment-image:not(
   .wm-fdl__moment-image--gauche,
   .wm-fdl__moment-image--droite
 ) {
-  margin: var(--wm-espace-4, 4px) 0 var(--wm-espace-8, 8px);
-  border-radius: 2px;
+  width: auto;
+  max-width: 100%;
 }
 #modernbb .wm-fdl__page .wm-fdl__date-dit {
   max-height: 160px;
@@ -41093,6 +41132,42 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
   margin: 0;
   color: var(--wm-accent-primaire, #275e7a);
   font-weight: 700;
+}
+#modernbb .wm-liens__neuf-apercu {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  min-height: 48px;
+  margin-top: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-liens__neuf-apercu img {
+  width: 40px;
+  height: 48px;
+  border-radius: var(--wm-rayon-xs, 4px);
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+#modernbb .wm-liens__neuf-apercu .wm-forme__dit {
+  text-transform: none;
+}
+#modernbb .wm-liens__sans-avatar {
+  margin: var(--wm-espace-4, 4px) 0 0;
+}
+#modernbb .wm-liens__ajout-pied {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+#modernbb .wm-liens__ajout-recap {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+}
+#modernbb .wm-liens__ajout-bouton {
+  width: 100%;
+  justify-content: center;
 }
 #modernbb .wm-liens__ajout--mots {
   flex-wrap: wrap;

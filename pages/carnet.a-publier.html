@@ -1270,35 +1270,8 @@
          <button type="button" class="wm-forme__bascule" role="switch" data-wm-partie-bascule="liens" aria-checked="false"><span class="wm-forme__bascule-mot">Afficher les liens</span></button>
         </span>
        </div>
-       <div class="wm-partie__reglages">
-        <span class="wm-partie__rangee"><span class="wm-forme__mot">Affichage</span>
-        <span class="wm-forme__segs">
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="liste" aria-pressed="false">Liste</button>
-        </span></span>
-        <span class="wm-partie__rangee"><span class="wm-forme__mot">Rangement</span>
-        <span class="wm-forme__segs">
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="categorie" aria-pressed="false">Par catégorie</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="bloc" aria-pressed="false">Sans catégorie</button>
-        </span></span>
-        <span class="wm-partie__rangee"><span class="wm-forme__mot">Par ligne</span>
-        <span class="wm-forme__segs">
-        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="1" aria-pressed="false">1</button>
-        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="2" aria-pressed="false">2</button>
-        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="3" aria-pressed="false">3</button>
-        </span></span>
-        <span class="wm-partie__rangee"><span class="wm-forme__mot">Forme des images</span>
-        <span class="wm-forme__segs">
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="portrait">Portrait</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="rond">Ronde</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="carre">Carrée</button>
-        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="gif">Gif</button>
-        </span></span>
-        <span class="wm-partie__rangee" data-wm-forme-rangee-ronde><span class="wm-forme__mot">Petite image ronde</span>
-        <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="liens_ronde" aria-checked="false"><span class="wm-forme__bascule-mot">Petite image ronde</span></button></span>
-       </div>
        <div class="wm-liens__renvoi">
-        <p data-wm-liens-renvoi>Ici, seulement comment ils s'affichent.</p>
+        <p data-wm-liens-renvoi>Tes liens, leurs catégories et leur affichage se gèrent dans « Gestion des liens ».</p>
         <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein" data-wm-sous-aller="gestion">Gestion des liens →</button>
        </div>
       </section>
@@ -1374,8 +1347,9 @@
           <select data-wm-liens-neuf-categorie></select>
          </label>
          <div class="wm-liens__champ wm-liens__champ--large">
-          <span>Son image <span class="wm-forme__dit">la forme se règle dans « La fiche »</span></span>
+          <span>Son image <span class="wm-forme__dit">la forme se règle plus bas, dans « L'affichage de mes liens »</span></span>
           <span class="wm-forme__segs"><button type="button" class="wm-forme__seg" data-wm-liens-neuf-source="avatar" aria-pressed="true">Son avatar</button><button type="button" class="wm-forme__seg" data-wm-liens-neuf-source="autre" aria-pressed="false">Une autre image</button></span>
+          <span class="wm-liens__neuf-apercu" data-wm-liens-neuf-apercu aria-live="polite"></span>
          </div>
          <label class="wm-liens__champ" data-wm-liens-neuf-autre hidden>
           <span>L'adresse de l'image</span>
@@ -1385,7 +1359,10 @@
           <span>Crédit <span class="wm-forme__dit">qui a fait l'image</span></span>
           <input type="text" maxlength="60" placeholder="par …" data-wm-liens-neuf-credit>
          </label>
-         <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein"
+        </div>
+        <div class="wm-liens__ajout-pied">
+         <p class="wm-liens__ajout-recap" data-wm-liens-recap>Choisis d'abord la personne, tout en haut.</p>
+         <button type="button" class="wm-carnet__bouton wm-carnet__bouton--plein wm-liens__ajout-bouton"
           data-wm-liens-ajouter>Ajouter le lien</button>
         </div>
        </section>
@@ -1401,6 +1378,36 @@
       <section class="wm-carnet__bloc wm-partie" aria-labelledby="wm-gestion-liens">
        <div class="wm-partie__tete"><h2 class="wm-carnet__bloc-titre" id="wm-gestion-liens">Mes liens</h2></div>
        <ul class="wm-liens__cartes" data-wm-liens-cartes></ul>
+      </section>
+      <section class="wm-carnet__bloc wm-partie" aria-labelledby="wm-gestion-affichage">
+       <div class="wm-partie__tete"><h2 class="wm-carnet__bloc-titre" id="wm-gestion-affichage">L'affichage de mes liens</h2></div>
+       <div class="wm-partie__reglages">
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Affichage</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="cartes" aria-pressed="false">Cartes</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_affichage" data-wm-forme-valeur="liste" aria-pressed="false">Liste</button>
+        </span></span>
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Rangement</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="categorie" aria-pressed="false">Par catégorie</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_rangement" data-wm-forme-valeur="bloc" aria-pressed="false">Sans catégorie</button>
+        </span></span>
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Par ligne</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="1" aria-pressed="false">1</button>
+        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="2" aria-pressed="false">2</button>
+        <button type="button" class="wm-forme__seg" data-wm-liens-colonnes="3" aria-pressed="false">3</button>
+        </span></span>
+        <span class="wm-partie__rangee"><span class="wm-forme__mot">Forme des images</span>
+        <span class="wm-forme__segs">
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="portrait">Portrait</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="rond">Ronde</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="carre">Carrée</button>
+        <button type="button" class="wm-forme__seg" data-wm-forme-choix="liens_image_forme" data-wm-forme-valeur="gif">Gif</button>
+        </span></span>
+        <span class="wm-partie__rangee" data-wm-forme-rangee-ronde><span class="wm-forme__mot">Petite image ronde</span>
+        <button type="button" class="wm-forme__bascule" role="switch" data-wm-forme-bascule="liens_ronde" aria-checked="false"><span class="wm-forme__bascule-mot">Petite image ronde</span></button></span>
+       </div>
       </section>
       </div>
        </div>

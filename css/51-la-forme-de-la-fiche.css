@@ -1109,6 +1109,46 @@
   color: var(--wm-accent-primaire, #275e7a);
   font-weight: 700;
 }
+/*  L'APERÇU DE L'IMAGE DU LIEN NEUF (0177) : son avatar se voit dès que
+    la personne est choisie. Même cadre que dans la liste des résultats. */
+#modernbb .wm-liens__neuf-apercu {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  min-height: 48px;
+  margin-top: var(--wm-espace-6, 6px);
+}
+#modernbb .wm-liens__neuf-apercu img {
+  width: 40px;
+  height: 48px;
+  border-radius: var(--wm-rayon-xs, 4px);
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+#modernbb .wm-liens__neuf-apercu .wm-forme__dit {
+  text-transform: none;
+}
+#modernbb .wm-liens__sans-avatar {
+  margin: var(--wm-espace-4, 4px) 0 0;
+}
+/*  LE PIED DE L'AJOUT (0177) : le bouton est à part, sur toute la largeur,
+    et dit qui il ajoute — il envoie tout le lien, pas seulement l'image. */
+#modernbb .wm-liens__ajout-pied {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-14, 14px);
+  padding-top: var(--wm-espace-14, 14px);
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+#modernbb .wm-liens__ajout-recap {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+}
+#modernbb .wm-liens__ajout-bouton {
+  width: 100%;
+  justify-content: center;
+}
 #modernbb .wm-liens__ajout--mots {
   flex-wrap: wrap;
   margin-top: var(--wm-espace-8, 8px);
