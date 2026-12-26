@@ -38,10 +38,8 @@
 #  `data/medailles.json` — relevées mot pour mot sur t1012. Ce fichier
 #  ne compose aucune phrase de jeu : il met en page ce qui existe.
 #
-#  L'onglet des missions est donc À TROU. « Je veux pas que le texte
-#  soit fait par IA » : il porte sa structure et les douze missions
-#  héritées de la V1, et le paragraphe d'explication est un emplacement
-#  marqué, pas une invention.
+#  L'onglet des missions porte le texte de Callista (26 décembre) : « je
+#  veux pas que le texte soit fait par IA ». Il s'y corrige à la main.
 # ════════════════════════════════════════════════════════════════════
 
 import html
@@ -447,48 +445,102 @@ def onglet_des_paliers(arbre):
     )
 
 
-def onglet_des_missions(_arbre):
-    """L'onglet des missions : UN GABARIT DE TEXTE, rien d'autre.
+#  ── LES TROIS DANGERS, ET LEUR PHOTO ───────────────────────────────
+#
+#  Du fleuve paisible au volcan : la photo dit le niveau avant le texte.
+#  Les pastilles sont celles de la carte de Rhode (`wm-danger`).
+DANGERS = (
+    ("faible", "paisible", "fleuve-paisible",
+     "Il n'arrivera rien à vous ou votre pokémon. Il s'agira d'une mission simple "
+     "à accomplir qui ne vous mettra pas en danger. Au pire, vous finirez en disant "
+     "«\u00a0plus de peur que de mal\u00a0»."),
+    ("moyen", "dangereuse", "montagnes-embrumees",
+     "Votre personnage pourra être blessé légèrement. Cela pourra légèrement "
+     "impacter ses prochains rps et ça vous fera quelque chose à raconter !"),
+    ("fort", "interdite", "volcan-sombre",
+     "Une mise en situation dangereuse pourra impliquer une blessure grave sur votre "
+     "personnage. Veillez alors à faire les bons choix !"),
+)
 
-    « On explique seulement à quoi servent les missions. Donc pas de
-    cases "à écrire". Pas de maisons, pas de paliers. Juste un gabarit
-    de texte habituel. » — 30 novembre.
 
-    TROIS CHOSES NE SONT DONC PAS ICI :
-
-    · les douze missions de la V1 — elles changent d'une personne à
-      l'autre, donc une liste figée serait fausse pour presque tout
-      le monde ;
-    · le découpage par maison et par palier — c'est le sujet de
-      l'onglet d'à côté, pas de celui-ci ;
-    · le texte lui-même, qui s'écrit à la main dans l'éditeur du
-      forum.
-
-    Ce qui reste est la BRIQUE ORDINAIRE des annexes : des cartes,
-    leur titre, leurs paragraphes. Les deux titres posés sont une
-    charpente, pas une proposition de contenu — à renommer.
-
-    L'ARGUMENT N'EST PLUS LU, et c'est voulu : cet onglet ne dépend
-    plus de `data/arbre.json`. Il est gardé dans la signature parce
-    que `corps()` appelle les trois onglets de la même façon."""
+def carte_de_danger(nom, ton, photo, texte):
     return (
-        '<div class="wm-paliers">'
-        "<!-- ═══════════════════════════════════════════════════════\n"
-        "     LE TEXTE DES MISSIONS S'ÉCRIT ICI.\n"
-        "     Une carte par idée. Renommer les titres, remplacer les\n"
-        "     paragraphes. Pour une liste, <ul class=\"wm-tirets\"> :\n"
-        "     le tiret est posé par la feuille, ne pas le réécrire.\n"
-        "     ═══════════════════════════════════════════════════════ -->"
-        '<div class="wm-annexe__blocs">'
+        '<div class="wm-encart" style="flex-basis: 200px; padding: 0; overflow: hidden">'
+        '<div style="height: 110px; background: url(\'https://by-teenspirit.github.io/'
+        'wild-mystery/assets/zones/{photo}.jpg\') center / cover"></div>'
+        '<div style="padding: 14px 16px 16px">'
+        '<p style="margin: 0 0 8px"><strong class="wm-danger wm-danger--{ton}"'
+        ' style="font-size: 13px">Danger {nom}</strong></p>'
+        '<p style="margin: 0">{texte}</p></div></div>'
+    ).format(photo=photo, ton=ton, nom=nom, texte=E(texte, quote=False))
+
+
+def onglet_des_missions(_arbre):
+    """L'onglet des missions : le texte de Callista, 26 décembre.
+
+    SON TEXTE, PAS LE NÔTRE : seules l'orthographe et les étiquettes
+    sont d'ici. Une correction se fait dans cette fonction, puis se
+    recolle.
+
+    RIEN QUE DES BRIQUES D'ANNEXE DÉJÀ EN LIGNE, et quelques styles
+    posés sur place : la page se colle à la main, et elle ne doit pas
+    attendre qu'une feuille soit poussée pour s'afficher. PAS DE
+    `wm-suivante__bouton` ICI : le script y réécrit l'annexe suivante.
+
+    Ni maisons, ni paliers, ni liste des missions de la V1 (30
+    novembre) : c'est l'onglet d'à côté, et une mission change d'une
+    personne à l'autre."""
+    return (
+        '<div class="wm-paliers"><div class="wm-annexe__blocs">'
         '<div class="wm-annexe__carte">'
         '<h2 class="wm-annexe__carte-titre">À quoi sert une mission</h2>'
-        '<div class="wm-paras"><p>À compléter.</p></div>'
-        "</div>"
+        '<div class="wm-paras">'
+        "<p>Les missions vous permettent principalement de <strong>passer d'un palier à un "
+        "autre</strong>. Ce sont des rps en solo, duo ou en groupe dont le contexte est "
+        "défini par le Maître du Jeu et proposé en fonction de votre groupe.</p>"
+        "<p>Adaptée au tempérament de votre joueur, la mission cherchera à le mettre face au "
+        "mur pour se sortir d'une situation contraire à sa façon d'être afin de le pousser à "
+        "évoluer. Tout au long de la mission, le Maître du Jeu interviendra.</p>"
+        "</div></div>"
+        '<div class="wm-encarts">'
+        '<div class="wm-encart wm-encart--terre" style="flex: 1 1 190px">'
+        '<span class="wm-encart__etiquette">Une à la fois</span>'
+        '<p style="margin: 0">Vous ne pouvez effectuer <strong>qu\'une mission à la '
+        "fois</strong>.</p></div>"
+        '<div class="wm-encart" style="flex: 3 1 300px; background: '
+        'var(--wm-fond-surface, #fffbf7)">'
+        '<span class="wm-encart__etiquette">Vos choix comptent</span>'
+        '<p style="margin: 0 0 10px">Nous construisons des missions où <strong>vos choix ont '
+        "des conséquences</strong>. Ainsi, il est possible que deux personnes commencent une "
+        "mission similaire (liée à leur histoire, à leur groupe) mais n'avancent pas du tout "
+        "de la même façon dans la mission.</p>"
+        '<p style="margin: 0">Il existe plusieurs fins alternatives. Faites donc les bons '
+        "choix !</p></div></div>"
         '<div class="wm-annexe__carte">'
         '<h2 class="wm-annexe__carte-titre">Comment on en reçoit une</h2>'
-        '<div class="wm-paras"><p>À compléter.</p></div>'
-        "</div>"
-        "</div></div>"
+        '<div class="wm-paras">'
+        '<p>Il vous suffit de faire la demande dans le sujet <a href="/t995-demandes">'
+        "«\u00a0Demandes\u00a0»</a>. Nous ouvrirons le sujet pour vous et nous vous enverrons le lien "
+        "par message privé.</p>"
+        "<p>Il est possible, dans le sujet, de demander un sujet <strong>solo, duo ou de "
+        "groupe</strong>, et de proposer une situation si vous avez des idées précises. Nous "
+        "ne garantissons pas de les suivre mais nous prendrons en compte vos propositions."
+        "</p></div>"
+        '<p style="margin: 18px 0 0"><a href="/t995-demandes" style="'
+        "display: inline-flex; align-items: center; gap: 10px; min-height: 44px; "
+        "box-sizing: border-box; padding: 0 20px; border-radius: 10px; font-weight: 700; "
+        "background: var(--wm-encre, #2e2018); color: var(--wm-texte-inverse, #fffbf7); "
+        'text-decoration: none">Demander une mission '
+        '<span aria-hidden="true">→</span></a></p></div>'
+        '<div class="wm-annexe__carte">'
+        '<h2 class="wm-annexe__carte-titre">Le niveau de danger</h2>'
+        '<div class="wm-paras">'
+        "<p>Il est possible aussi de préciser le niveau de danger de la mission : faible, "
+        "moyen ou fort. <strong>Attention cependant, des dégâts peuvent être infligés à votre "
+        "joueur.</strong></p></div>"
+        '<div class="wm-encarts" style="margin: 18px 0 0">'
+        + "".join(carte_de_danger(*d) for d in DANGERS)
+        + "</div></div></div></div>"
     )
 
 
