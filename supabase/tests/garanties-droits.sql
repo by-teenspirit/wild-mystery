@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(239);
+select plan(241);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -176,6 +176,14 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler repertoire')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'repertoire' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler retirer_des_pokedollars')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'retirer_des_pokedollars' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler retirer_une_medaille')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'retirer_une_medaille' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler rp_demande_geste')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

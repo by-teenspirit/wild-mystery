@@ -109,6 +109,14 @@ export function enClair(code: string): string {
       return "Le montant doit aller de 1 à 1 000 000. Rien n'a été versé.";
     case "QUANTITE_HORS_BORNES":
       return "La quantité doit aller de 1 à 999. Rien n'a été versé.";
+    case "SOLDE_INSUFFISANT":
+      return "Son solde est plus bas que ce montant : on ne descend pas sous zéro. " +
+        "Rien n'a été retiré.";
+    case "MEDAILLE_DE_LA_RELEVE":
+      return "Celle-là vient de la relève : elle reviendrait au passage suivant. " +
+        "Rien n'a été retiré.";
+    case "MEDAILLE_PAS_OBTENUE":
+      return "Cette médaille n'est déjà plus à ce membre. Rien n'a été retiré.";
     case "CADEAU_ILLISIBLE":
       return "La base n'a pas pu lire ce cadeau. Rien n'a été versé.";
     default:

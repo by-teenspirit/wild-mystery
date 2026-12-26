@@ -947,6 +947,7 @@ supabase/migrations/0160_la_vie_du_jour_et_mon_coin.sql
 supabase/migrations/0162_l_apercu_montre_ce_qu_on_choisit.sql
 supabase/migrations/0163_un_gif_seul_et_le_fond_au_choix.sql
 supabase/migrations/0164_le_staff_offre_et_cherche_par_le_nom.sql
+supabase/migrations/0165_le_staff_corrige_une_erreur.sql
 supabase/migrations/0166_l_usage_du_carnet.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
@@ -962,6 +963,7 @@ supabase/tests/garanties-boites-marche.sql
 supabase/tests/garanties-boites.sql
 supabase/tests/garanties-capacites.sql
 supabase/tests/garanties-charge.sql
+supabase/tests/garanties-corriger.sql
 supabase/tests/garanties-curseur.sql
 supabase/tests/garanties-demandes-de-rp.sql
 supabase/tests/garanties-droits.sql

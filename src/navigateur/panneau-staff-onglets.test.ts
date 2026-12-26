@@ -6,11 +6,14 @@ import {
   decrireLeCadeau,
   lireLesMembres,
   lireLesObjets,
+  medailleRetiree,
   membresTrouves,
   objetNomme,
+  parQui,
   plie,
   pointDeLaReleve,
   prenom,
+  retirable,
 } from "./panneau-staff-onglets.ts";
 import { enClair } from "./panneau-staff.ts";
 import type { EtatDeLaReleve } from "../domaine/etat-de-la-releve.ts";
@@ -215,4 +218,76 @@ Deno.test("LE POINT DE LA RELÈVE rougit dès qu'il faut regarder", () => {
   assertEquals(pointDeLaReleve(etat({ sArreteDevant: "refus" })), "souci");
   assertEquals(pointDeLaReleve(etat({ depuisEnSecondes: 16 * 60 })), "souci");
   assertEquals(pointDeLaReleve(etat({ depuisEnSecondes: null })), "souci");
+});
+
+Deno.test("RETIRER DE L'ARGENT : le bouton le dit, et l'appel va ailleurs", () => {
+  const r = decrireLeCadeau({ ...BASE, quoi: "retrait", montant: "200", motif: "erreur" });
+  assertEquals(r.bouton, "Retirer 200 Pokédollars à Winifred");
+  assertEquals(r.ok && r.fonction, "retirer_des_pokedollars");
+  assertEquals(r.ok && r.appel, { forumUserId: 7, pokedollars: 200, motif: "erreur" });
+  const vide = decrireLeCadeau({ ...BASE, quoi: "retrait", montant: "" });
+  assertEquals(vide.bouton, "Retirer");
+  assert(!vide.ok);
+  assertEquals(
+    cadeauArrive({ retire: true, pokedollars: 200, solde: 800 }),
+    "Retiré de son porte-monnaie : 200 Pokédollars (solde : 800).",
+  );
+  assertEquals(
+    cadeauArrive({ retire: true, pokedollars: 5 }),
+    "Retiré de son porte-monnaie : 5 Pokédollars.",
+  );
+});
+
+Deno.test("seules les médailles du staff se retirent", () => {
+  assert(retirable("staff:teenspirit"));
+  assert(!retirable("releve"));
+  assert(!retirable("main"));
+  assertEquals(parQui("staff:teenspirit"), "par teenspirit");
+  assertEquals(parQui("releve"), "par la relève");
+  assertEquals(parQui("main"), "à la main");
+  assertEquals(parQui("autre"), "par autre");
+});
+
+Deno.test("CE QUI N'A PAS PU ÊTRE REPRIS SE DIT", () => {
+  assertEquals(
+    medailleRetiree({
+      retiree: true,
+      nom: "Infatigable",
+      pokedollarsRepris: 500,
+      pokedollarsNonRepris: 0,
+      objetsNonRepris: [],
+    }),
+    { texte: "« Infatigable » est retirée, et 500 Pokédollars sont repris.", complet: true },
+  );
+  assertEquals(
+    medailleRetiree({
+      retiree: true,
+      nom: "Voyageur en herbe",
+      pokedollarsRepris: 0,
+      pokedollarsNonRepris: 200,
+      objetsNonRepris: [{ objet: "poke-ball", nom: "Poké Ball", quantite: 5 }, {
+        objet: "x",
+        quantite: 1,
+      }],
+    }),
+    {
+      texte:
+        "« Voyageur en herbe » est retirée. Pas pu être repris, déjà dépensé ou utilisé : " +
+        "200 Pokédollars, 5 × Poké Ball, 1 × x.",
+      complet: false,
+    },
+  );
+  assertEquals(medailleRetiree({ retiree: true, nom: "A" }), {
+    texte: "« A » est retirée.",
+    complet: true,
+  });
+  assertEquals(medailleRetiree({ retiree: false, nom: "A" }), null);
+  assertEquals(medailleRetiree({ retiree: true }), null);
+  assertEquals(medailleRetiree(null), null);
+});
+
+Deno.test("les refus de retrait se disent en clair", () => {
+  for (const code of ["SOLDE_INSUFFISANT", "MEDAILLE_DE_LA_RELEVE", "MEDAILLE_PAS_OBTENUE"]) {
+    assert(enClair(code).endsWith("Rien n'a été retiré."), code);
+  }
 });

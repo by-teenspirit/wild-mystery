@@ -9,7 +9,7 @@
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
 --  ligne, « la base porte les 0001 à 0166 ».
 --
---  415 repères, tirés de 164 migrations.
+--  418 repères, tirés de 165 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -264,6 +264,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0164', 'fonction', 'membres_pour_le_staff', ''),
   ('0164', 'fonction', 'offrir', ''),
   ('0164', 'fonction', 'staff_de_la_session', ''),
+  ('0165', 'fonction', 'retirer_des_pokedollars', ''),
+  ('0165', 'fonction', 'retirer_une_medaille', ''),
   ('0166', 'fonction', 'carnet_usage', ''),
   ('0166', 'fonction', 'carnet_usage_lire', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
@@ -426,6 +428,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0160', 'table', 'coin_favori', ''),
   ('0160', 'table', 'coin_note', ''),
   ('0164', 'table', 'cadeau_du_staff', ''),
+  ('0165', 'table', 'medaille_retiree', ''),
   ('0166', 'table', 'usage_carnet', '')
 ),
 manquant as (

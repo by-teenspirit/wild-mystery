@@ -683,8 +683,44 @@
 
 #modernbb .wm-staff__deja {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--wm-espace-8, 8px);
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-6, 6px) 0;
   font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  ── CORRIGER UNE ERREUR (0165) ───────────────────────────────────────
+    Retirer se lit comme un retrait, en rouge, sans être plus gros que
+    le reste. ARMÉ, le bouton se remplit : le second clic retire, et ça
+    doit se voir avant de cliquer. */
+#modernbb button.wm-staff__puce--retrait,
+#modernbb button.wm-staff__retirer {
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb button.wm-staff__puce--retrait:hover,
+#modernbb button.wm-staff__retirer:hover {
+  border-color: var(--wm-danger-interdite, #a64430);
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb button.wm-staff__puce--retrait[aria-pressed="true"] {
+  border-color: var(--wm-danger-interdite, #a64430);
+  background: var(--wm-rarete-rare-fond, #f1d9d3);
+}
+
+#modernbb .wm-staff__deja button.wm-staff__retirer {
+  flex: none;
+  margin-left: auto;
+}
+
+#modernbb button.wm-staff__retirer--arme,
+#modernbb button.wm-staff__retirer--arme:hover {
+  border-color: var(--wm-danger-interdite, #a64430);
+  background: var(--wm-danger-interdite, #a64430);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-staff__retrait-mot {
+  margin: var(--wm-espace-6, 6px) 0;
 }

@@ -69,12 +69,15 @@ import {
   type DernierMessage,
   lireLesMembres,
   lireLesObjets,
+  medailleRetiree,
   type MembresDuForum,
   membresTrouves,
   type Objet,
   objetNomme,
+  parQui,
   pointDeLaReleve,
   prenom,
+  retirable,
 } from "../../navigateur/panneau-staff-onglets.ts";
 
 const CATEGORIES: Record<string, string> = {
@@ -751,17 +754,22 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
         "p",
         "wm-staff__aide",
         "Pour un gain d'événement, un lot, un geste du staff. Ça arrive dans son sac " +
-          "ou son porte-monnaie, et le motif reste noté avec ton nom.",
+          "ou son porte-monnaie, et le motif reste noté avec ton nom. En cas d'erreur, " +
+          "« Retirer des Pokédollars » reprend un montant, jamais sous zéro.",
       ),
     );
 
-    let quoi: "argent" | "objet" = "argent";
+    let quoi: "argent" | "objet" | "retrait" = "argent";
     const choix = elem("div", "wm-staff__choix");
     choix.setAttribute("role", "group");
     choix.setAttribute("aria-label", "Quoi offrir");
     const parArgent = bouton("wm-staff__puce", "Des Pokédollars");
     const parObjet = bouton("wm-staff__puce", "Un objet");
-    choix.append(parArgent, parObjet);
+    const parRetrait = bouton(
+      "wm-staff__puce wm-staff__puce--retrait",
+      "Retirer des Pokédollars",
+    );
+    choix.append(parArgent, parObjet, parRetrait);
 
     const ligneArgent = elem("div", "wm-staff__champ-ligne");
     const lblMontant = elem("label", "wm-staff__etiquette-champ", "Combien de Pokédollars ?");
@@ -828,12 +836,20 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     const rafraichir = () => {
       parArgent.setAttribute("aria-pressed", quoi === "argent" ? "true" : "false");
       parObjet.setAttribute("aria-pressed", quoi === "objet" ? "true" : "false");
-      ligneArgent.hidden = quoi !== "argent";
+      parRetrait.setAttribute("aria-pressed", quoi === "retrait" ? "true" : "false");
+      lblMontant.textContent = quoi === "retrait"
+        ? "Combien de Pokédollars retirer ?"
+        : "Combien de Pokédollars ?";
+      ligneArgent.hidden = quoi === "objet";
       ligneObjet.hidden = quoi !== "objet";
       envoyer.textContent = decrire().bouton;
     };
     parArgent.addEventListener("click", () => {
       quoi = "argent";
+      rafraichir();
+    });
+    parRetrait.addEventListener("click", () => {
+      quoi = "retrait";
       rafraichir();
     });
     parObjet.addEventListener("click", () => {
@@ -866,7 +882,7 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       try {
         const jeton = await leJeton();
         if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
-        const lu = cadeauArrive(await appel(acces, jeton, "offrir", cadeau.appel));
+        const lu = cadeauArrive(await appel(acces, jeton, cadeau.fonction, cadeau.appel));
         dit.className = "wm-staff__mot wm-staff__reussi wm-staff__offrir-mot";
         dit.textContent = lu ?? "C'est fait.";
         //  LE MOTIF SE VIDE : un second clic par réflexe ne renvoie pas
@@ -997,25 +1013,83 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       filtrer();
     }
 
+    //  « DÉJÀ OBTENUES » S'OUVRE après un retrait, pour qu'on voie ce
+    //  qui reste ; sinon il reste plié : on le consulte, on y agit peu.
     const deja = document.createElement("details");
     deja.className = "wm-staff__deja-bloc";
+    deja.open = aDireApresRetrait !== null;
     deja.append(
       elem("summary", "wm-staff__score", `Déjà obtenues : ${vu.obtenues} sur ${vu.total}`),
     );
+    if (aDireApresRetrait !== null) {
+      deja.append(elem(
+        "p",
+        aDireApresRetrait.complet
+          ? "wm-staff__mot wm-staff__reussi wm-staff__retrait-mot"
+          : "wm-staff__mot wm-staff__mot--refus wm-staff__retrait-mot",
+        aDireApresRetrait.texte,
+      ));
+      aDireApresRetrait = null;
+    }
     if (vu.obtenuesListe.length > 0) {
       const l = elem("ul", "wm-staff__deja-liste");
       for (const o of vu.obtenuesListe) {
         const li = elem("li", "wm-staff__deja");
-        li.append(
+        li.dataset.wmMedaille = o.slug;
+        const txt = elem("div", "wm-staff__ligne-texte");
+        txt.append(
           elem("span", "wm-staff__nom", o.nom),
-          elem("span", "wm-staff__date", `le ${dateCourte(o.obtenueLe)} · ${o.par}`),
+          elem("span", "wm-staff__date", `le ${dateCourte(o.obtenueLe)} · ${parQui(o.par)}`),
         );
+        li.append(txt);
+        if (retirable(o.par)) li.append(boutonDeRetrait(vu, o.slug, o.nom));
         l.append(li);
       }
       deja.append(l);
     }
     bloc.append(deja);
     return bloc;
+  }
+
+  // ── RETIRER UNE MÉDAILLE DU STAFF (0165) ──────────────────────────
+  //
+  //  « En cas d'erreur » — 25 décembre. DEUX CLICS : le premier arme
+  //  le bouton, le second retire. Pas de boîte de dialogue du
+  //  navigateur, qui figerait la page.
+  let aDireApresRetrait: { texte: string; complet: boolean } | null = null;
+
+  function boutonDeRetrait(vu: JoueurVu, slug: string, nom: string): HTMLButtonElement {
+    const b = bouton("wm-staff__creux wm-staff__retirer", "Retirer");
+    b.setAttribute("aria-label", `Retirer « ${nom} »`);
+    let arme = false;
+    b.addEventListener("click", async () => {
+      if (!arme) {
+        arme = true;
+        b.textContent = "Confirmer le retrait";
+        b.classList.add("wm-staff__retirer--arme");
+        b.setAttribute("aria-label", `Confirmer le retrait de « ${nom} » et de sa récompense`);
+        return;
+      }
+      b.disabled = true;
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        const lu = medailleRetiree(
+          await appel(acces, jeton, "retirer_une_medaille", {
+            forumUserId: vu.forumUserId,
+            medaille: slug,
+          }),
+        );
+        aDireApresRetrait = lu ?? { texte: "C'est retiré.", complet: true };
+        //  ON RELIT : la médaille revient dans « à décerner » si elle est
+        //  à la main, et le compte a bougé.
+        await chercher(vu.forumUserId);
+      } catch (e) {
+        b.disabled = false;
+        montrerLeRefus(message(e));
+      }
+    });
+    return b;
   }
 
   // ── MONTAGE ────────────────────────────────────────────────────────

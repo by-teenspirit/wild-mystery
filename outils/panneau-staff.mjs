@@ -74,6 +74,12 @@ const vuDeBase = () => ({
       obtenueLe: "2026-11-02T00:00:00+00:00",
       par: "releve",
     },
+    {
+      slug: "engage-dans-la-vie-active",
+      nom: "Engagé dans la vie active",
+      obtenueLe: "2026-12-24T00:00:00+00:00",
+      par: "staff:teenspirit",
+    },
   ],
 });
 
@@ -992,6 +998,160 @@ console.log("\n── offrir (0164) ──");
   await p.close();
 }
 
+{
+  const { p, envois } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      retirer_des_pokedollars: {
+        retire: true,
+        pseudo: "Winifred Sainclair",
+        pokedollars: 200,
+        solde: 800,
+      },
+    },
+  });
+  await chercher(p, "win");
+  await p.click(".wm-staff__puce--retrait");
+  await p.fill(".wm-staff__montant", "200");
+  await p.fill(".wm-staff__motif", "erreur de frappe");
+  const vu = await p.evaluate(() => ({
+    bouton: document.querySelector(".wm-staff__offrir-bouton")?.textContent,
+    etiquette: document.querySelector(`label[for^="wm-staff-montant"]`)?.textContent,
+  }));
+  ok("RETIRER : le bouton le dit", vu.bouton === "Retirer 200 Pokédollars à Winifred", vu);
+  ok("et l'étiquette aussi", vu.etiquette === "Combien de Pokédollars retirer ?", vu);
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(250);
+  const parti = envois.find((e) => e.fonction === "retirer_des_pokedollars");
+  ok(
+    "le retrait part vers SA fonction, montant positif et motif",
+    JSON.stringify(parti?.p) ===
+      JSON.stringify({ forumUserId: 7, pokedollars: 200, motif: "erreur de frappe" }),
+    envois,
+  );
+  ok("et rien ne part vers « offrir »", !envois.some((e) => e.fonction === "offrir"), envois);
+  ok(
+    "le retrait se dit, avec le solde",
+    (await p.textContent(".wm-staff__offrir-mot")) ===
+      "Retiré de son porte-monnaie : 200 Pokédollars (solde : 800).",
+  );
+  await p.close();
+}
+
+{
+  const { p } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      retirer_des_pokedollars: { refus: "SOLDE_INSUFFISANT: 100" },
+    },
+  });
+  await chercher(p, "win");
+  await p.click(".wm-staff__puce--retrait");
+  await p.fill(".wm-staff__montant", "5000");
+  await p.fill(".wm-staff__motif", "x");
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(250);
+  ok("UN RETRAIT TROP GROS est refusé en clair", /sous zéro/.test(await refusVisible(p)));
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+console.log("\n── retirer une médaille décernée à la main (0165) ──");
+// ════════════════════════════════════════════════════════════════════
+{
+  let vu = vuDeBase();
+  const { p, envois, erreurs } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: () => vu,
+      retirer_une_medaille: () => {
+        vu = {
+          ...vu,
+          obtenues: 1,
+          obtenuesListe: vu.obtenuesListe.filter((o) => o.par === "releve"),
+        };
+        return {
+          retiree: true,
+          medaille: "engage-dans-la-vie-active",
+          nom: "Engagé dans la vie active",
+          pokedollarsRepris: 100,
+          pokedollarsNonRepris: 200,
+          objetsNonRepris: [],
+        };
+      },
+    },
+  });
+  await chercher(p, "win");
+  await p.click(".wm-staff__deja-bloc summary");
+  const lignes = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__deja")].map((l) => ({
+      slug: l.dataset.wmMedaille,
+      par: l.querySelector(".wm-staff__date")?.textContent,
+      bouton: l.querySelector(".wm-staff__retirer")?.textContent ?? null,
+    }))
+  );
+  ok(
+    "UNE MÉDAILLE DE LA RELÈVE n'a pas de bouton « Retirer »",
+    lignes.find((l) => l.par.includes("par la relève"))?.bouton === null,
+    lignes,
+  );
+  ok(
+    "celle du staff en a un",
+    lignes.find((l) => l.slug === "engage-dans-la-vie-active")?.bouton === "Retirer",
+    lignes,
+  );
+  ok(
+    "qui a décerné se lit en clair",
+    lignes.some((l) => l.par === "le 24/12/2026 · par teenspirit"),
+    lignes,
+  );
+
+  await p.click(".wm-staff__retirer");
+  await p.waitForTimeout(80);
+  const arme = await p.evaluate(() =>
+    document.querySelector(".wm-staff__retirer")?.textContent
+  );
+  ok(
+    "LE PREMIER CLIC ARME, il ne retire pas",
+    arme === "Confirmer le retrait" &&
+      !envois.some((e) => e.fonction === "retirer_une_medaille"),
+    arme,
+  );
+  await p.click(".wm-staff__retirer");
+  await p.waitForTimeout(300);
+  const parti = envois.find((e) => e.fonction === "retirer_une_medaille");
+  ok(
+    "le second retire, avec le numéro et le slug",
+    JSON.stringify(parti?.p) ===
+      JSON.stringify({ forumUserId: 7, medaille: "engage-dans-la-vie-active" }),
+    envois,
+  );
+  const apres = await p.evaluate(() => ({
+    mot: document.querySelector(".wm-staff__retrait-mot")?.textContent,
+    alerte: document.querySelector(".wm-staff__retrait-mot")?.classList.contains(
+      "wm-staff__mot--refus",
+    ),
+    ouvert: document.querySelector(".wm-staff__deja-bloc")?.open,
+    restent: document.querySelectorAll(".wm-staff__deja").length,
+    score: document.querySelector(".wm-staff__score")?.textContent,
+  }));
+  ok(
+    "LE PANNEAU RELIT : la médaille a quitté la liste",
+    apres.restent === 1 && apres.score === "Déjà obtenues : 1 sur 64",
+    apres,
+  );
+  ok(
+    "CE QUI N'A PAS PU ÊTRE REPRIS SE DIT, en alerte",
+    apres.alerte &&
+      apres.mot ===
+        "« Engagé dans la vie active » est retirée, et 100 Pokédollars sont repris. " +
+          "Pas pu être repris, déjà dépensé ou utilisé : 200 Pokédollars.",
+    apres,
+  );
+  ok("la liste reste ouverte pour voir ce qui reste", apres.ouvert === true, apres);
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
 // ════════════════════════════════════════════════════════════════════
 console.log("\n── les médailles à décerner à la main ──");
 // ════════════════════════════════════════════════════════════════════
@@ -1167,12 +1327,15 @@ const contraste = (p, sel) =>
     sujets: { [DEMANDES]: { auteurs: [7] } },
   });
   await chercher(p, "win");
+  await p.click(".wm-staff__deja-bloc summary");
   for (
     const sel of [
       ".wm-staff__offrir-bouton",
       ".wm-staff__donner-medaille",
       '[data-wm-onglet="membres"]',
       ".wm-staff__compte a",
+      ".wm-staff__retirer",
+      ".wm-staff__puce--retrait",
     ]
   ) {
     const c = await contraste(p, sel);

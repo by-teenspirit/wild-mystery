@@ -128,7 +128,12 @@ export function objetNomme(objets: readonly Objet[], saisi: string): Objet | nul
 
 /** Ce que le staff s'apprête à offrir, ou pourquoi on ne peut pas. */
 export type Cadeau =
-  | { readonly ok: true; readonly appel: Record<string, unknown>; readonly bouton: string }
+  | {
+    readonly ok: true;
+    readonly fonction: "offrir" | "retirer_des_pokedollars";
+    readonly appel: Record<string, unknown>;
+    readonly bouton: string;
+  }
   | { readonly ok: false; readonly bouton: string; readonly manque: string };
 
 const nombre = (n: number) => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f");
@@ -141,28 +146,31 @@ const nombre = (n: number) => n.toLocaleString("fr-FR").replace(/\s/g, "\u202f")
 export function decrireLeCadeau(f: {
   readonly forumUserId: number;
   readonly prenom: string;
-  readonly quoi: "argent" | "objet";
+  readonly quoi: "argent" | "objet" | "retrait";
   readonly montant: string;
   readonly objet: Objet | null;
   readonly quantite: string;
   readonly motif: string;
 }): Cadeau {
   const motif = f.motif.trim();
-  if (f.quoi === "argent") {
+  if (f.quoi === "argent" || f.quoi === "retrait") {
+    const retrait = f.quoi === "retrait";
+    const verbe = retrait ? "Retirer" : "Offrir";
     const n = Number(f.montant.trim());
     if (!Number.isInteger(n) || n < 1 || n > 1_000_000) {
       return {
         ok: false,
-        bouton: "Offrir",
+        bouton: verbe,
         manque: "Indique un montant entre 1 et 1 000 000.",
       };
     }
-    const bouton = `Offrir ${nombre(n)} Pokédollars à ${f.prenom}`;
+    const bouton = `${verbe} ${nombre(n)} Pokédollars à ${f.prenom}`;
     if (motif === "") {
       return { ok: false, bouton, manque: "Écris pourquoi : le motif est obligatoire." };
     }
     return {
       ok: true,
+      fonction: retrait ? "retirer_des_pokedollars" : "offrir",
       bouton,
       appel: { forumUserId: f.forumUserId, pokedollars: n, motif },
     };
@@ -180,6 +188,7 @@ export function decrireLeCadeau(f: {
   }
   return {
     ok: true,
+    fonction: "offrir",
     bouton,
     appel: { forumUserId: f.forumUserId, objet: f.objet.slug, quantite: q, motif },
   };
@@ -189,6 +198,10 @@ export function decrireLeCadeau(f: {
 export function cadeauArrive(brut: unknown): string | null {
   if (typeof brut !== "object" || brut === null) return null;
   const d = brut as Record<string, unknown>;
+  if (d.retire === true && typeof d.pokedollars === "number") {
+    return `Retiré de son porte-monnaie : ${nombre(d.pokedollars)} Pokédollars` +
+      (typeof d.solde === "number" ? ` (solde : ${nombre(d.solde)}).` : ".");
+  }
   if (d.offert !== true) return null;
   if (typeof d.pokedollars === "number") {
     return `C'est dans son porte-monnaie : ${nombre(d.pokedollars)} Pokédollars` +
@@ -199,6 +212,50 @@ export function cadeauArrive(brut: unknown): string | null {
       (typeof d.dansLeSac === "number" ? ` (${d.dansLeSac} en tout).` : ".");
   }
   return null;
+}
+
+/** Une médaille obtenue se retire-t-elle depuis le panneau ?
+ *
+ *  SEULEMENT CELLES DU STAFF (0165) : une médaille de la relève
+ *  reviendrait au passage suivant. */
+export function retirable(par: string): boolean {
+  return par.startsWith("staff:");
+}
+
+/** Qui a décerné, en clair. */
+export function parQui(par: string): string {
+  if (par === "releve") return "par la relève";
+  if (par.startsWith("staff:")) return `par ${par.slice("staff:".length)}`;
+  return par === "main" ? "à la main" : `par ${par}`;
+}
+
+/** Ce qu'on dit une fois une médaille retirée.
+ *
+ *  CE QUI N'A PAS PU ÊTRE REPRIS SE DIT : le joueur a pu dépenser la
+ *  récompense entre-temps, et le staff doit le savoir pour en parler
+ *  avec lui. */
+export function medailleRetiree(
+  brut: unknown,
+): { readonly texte: string; readonly complet: boolean } | null {
+  if (typeof brut !== "object" || brut === null) return null;
+  const d = brut as Record<string, unknown>;
+  if (d.retiree !== true || typeof d.nom !== "string") return null;
+  const repris = typeof d.pokedollarsRepris === "number" ? d.pokedollarsRepris : 0;
+  const manquePd = typeof d.pokedollarsNonRepris === "number" ? d.pokedollarsNonRepris : 0;
+  const manqueObjets = Array.isArray(d.objetsNonRepris)
+    ? (d.objetsNonRepris as { nom?: unknown; objet?: unknown; quantite?: unknown }[])
+      .map((o) => `${Number(o.quantite)} × ${String(o.nom ?? o.objet)}`)
+    : [];
+  let texte = `« ${d.nom} » est retirée` +
+    (repris > 0 ? `, et ${nombre(repris)} Pokédollars sont repris.` : ".");
+  const manques = [
+    ...(manquePd > 0 ? [`${nombre(manquePd)} Pokédollars`] : []),
+    ...manqueObjets,
+  ];
+  if (manques.length > 0) {
+    texte += ` Pas pu être repris, déjà dépensé ou utilisé : ${manques.join(", ")}.`;
+  }
+  return { texte, complet: manques.length === 0 };
 }
 
 /** Le prénom, pour le bouton : « Winifred » plutôt que le nom entier. */
