@@ -64,7 +64,17 @@ export function lireLeDefiDuSujet(brut: unknown): EtatDuDefi | null {
   //  et on ne devine pas : un `aMoi` qu'on lirait comme `false`
   //  offrirait « Accepter » au défieur lui-même.
   if (typeof o.aMoi !== "boolean") return null;
-  return { ouvert: true, aMoi: o.aMoi };
+  const mot = (v: unknown) => typeof v === "string" && v.trim() !== "" ? v : null;
+  return {
+    ouvert: true,
+    aMoi: o.aMoi,
+    //  ABSENTS AVANT LA 0178 : un défi sans cible, en 1v1.
+    ...(o.vise === true
+      ? { vise: true, pourMoi: o.pourMoi === true, contre: mot(o.contre) }
+      : {}),
+    ...(o.vise === true ? { defieur: mot(o.defieur) } : {}),
+    ...(o.format === 2 ? { format: 2 as const } : {}),
+  };
 }
 
 /** Le défi ouvert du sujet, ou `null` si on n'a pas pu lire.

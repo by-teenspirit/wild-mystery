@@ -26,6 +26,8 @@
 //  demande de clôture l'emporte dans un sujet.
 // ════════════════════════════════════════════════════════════════════
 
+import type { GesteDouble } from "./combat-double.ts";
+
 /** Le vocabulaire. Il s'est ouvert au combat le 18 novembre — et la
  *  règle qui était écrite ici tient toujours : UNE ACTION QUE LE
  *  SERVEUR NE SAIT PAS HONORER N'A RIEN À FAIRE DANS UN BOUTON. Les
@@ -103,10 +105,27 @@ export type Action =
    *
    *  UN SEUL DÉFI OUVERT PAR SUJET, et c'est la base qui le tient, pas
    *  ce fichier. */
-  | { readonly type: "defier" }
+  | {
+    readonly type: "defier";
+    /** Le compte du dresseur défié. Absent : le premier qui accepte. */
+    readonly contre?: number;
+    /** 2 pour un combat en 2v2. Absent : 1v1. */
+    readonly format?: 2;
+  }
   /** « J'accepte le défi. » Sans argument non plus : il n'y a qu'un
    *  défi ouvert par sujet, donc il n'y a rien à désigner. */
   | { readonly type: "accepter" }
+  /** Refuser le défi qu'on a reçu, ou retirer celui qu'on a lancé. */
+  | { readonly type: "refuser" }
+  /** Mettre fin au combat d'un commun accord : le premier propose, le
+   *  second accepte. */
+  | { readonly type: "arreter" }
+  /** Un tour de 2v2 : un geste par place, `null` pour une place vide. */
+  | {
+    readonly type: "double";
+    readonly un: GesteDouble | null;
+    readonly deux: GesteDouble | null;
+  }
   /** « J'ouvre ma pension, à ce tarif. » — 23 novembre.
    *
    *  L'ARGUMENT EST LE TARIF, en pokédollars, et c'est le gérant qui le
@@ -183,6 +202,9 @@ export const VERBES = [
   "fuir",
   "defier",
   "accepter",
+  "refuser",
+  "arreter",
+  "double",
   "gerer",
   "confier",
   "prendre",
@@ -256,11 +278,39 @@ function argumentDe(action: Action): string {
       return `:${action.tarif}`;
     //  LE SEUL À DEUX ARGUMENTS, ET L'ORDRE EST CELUI DE LA PHRASE :
     //  « fais évoluer celui-ci vers cette espèce ».
+    //  « défie le compte 12 en 2v2 ». Zéro : n'importe quel dresseur.
+    case "defier":
+      return action.contre === undefined && action.format === undefined
+        ? ""
+        : `:${action.contre ?? 0}:${action.format ?? 1}`;
+    case "double":
+      return `:${ecrireUnGeste(action.un)}:${ecrireUnGeste(action.deux)}`;
     case "evoluer":
       return `:${action.position}:${action.espece}`;
     default:
       return "";
   }
+}
+
+/** Un geste de 2v2, dans le bloc : `a-52-1` attaque avec la capacité 52
+ *  la place 1, `o-990020` utilise l'objet, `c-3` envoie la case 3, `n`
+ *  dit qu'il n'y a personne à cette place. */
+export function ecrireUnGeste(g: GesteDouble | null): string {
+  if (g === null) return "n";
+  if (g.quoi === "attaque") return `a-${g.capacite}-${g.cible}`;
+  return g.quoi === "objet" ? `o-${g.objetId}` : `c-${g.position}`;
+}
+
+/** `undefined` : illisible. `null` : personne à cette place. */
+export function lireUnGeste(texte: string | undefined): GesteDouble | null | undefined {
+  if (texte === "n") return null;
+  const t = /^(?:a-([0-9]+)-([12])|o-([0-9]+)|c-([1-6]))$/.exec(texte ?? "");
+  if (t === null) return undefined;
+  if (t[1] !== undefined) {
+    return { quoi: "attaque", capacite: Number(t[1]), cible: t[2] === "1" ? 1 : 2 };
+  }
+  if (t[3] !== undefined) return { quoi: "objet", objetId: Number(t[3]) };
+  return { quoi: "change", position: Number(t[4]) };
 }
 
 export function ecrireUneAction(action: Action): string {
@@ -313,8 +363,9 @@ export function actionDe(texte: string): Action | null {
     //  « prendre » et « reprendre » suivent la même règle, pour la
     //  même raison.
     if (
-      verbe === "fouiller" || verbe === "fuir" || verbe === "defier" ||
-      verbe === "accepter" || verbe === "prendre" || verbe === "reprendre"
+      verbe === "fouiller" || verbe === "fuir" ||
+      verbe === "accepter" || verbe === "refuser" || verbe === "arreter" ||
+      verbe === "prendre" || verbe === "reprendre"
     ) {
       if (!argument && !second) return { type: verbe };
       continue;
@@ -330,6 +381,25 @@ export function actionDe(texte: string): Action | null {
     //  Il est traité AVANT le `entierPositif(argument)` commun parce
     //  qu'il doit lire les deux, et après les sans-argument parce qu'il
     //  n'en est pas.
+    if (verbe === "defier") {
+      //  UN BLOC NU EST UN DÉFI À QUI VEUT : c'est la forme d'avant le
+      //  26 décembre, et elle se lit encore.
+      if (!argument && !second) return { type: "defier" };
+      if (!/^[0-9]+$/.test(argument ?? "") || !/^[12]$/.test(second ?? "")) continue;
+      return {
+        type: "defier",
+        ...(Number(argument) > 0 ? { contre: Number(argument) } : {}),
+        ...(second === "2" ? { format: 2 as const } : {}),
+      };
+    }
+
+    if (verbe === "double") {
+      const un = lireUnGeste(argument);
+      const deux = lireUnGeste(second);
+      if (un === undefined || deux === undefined || (un === null && deux === null)) continue;
+      return { type: "double", un, deux };
+    }
+
     if (verbe === "evoluer") {
       const ou = entierPositif(argument);
       const vers = entierPositif(second);

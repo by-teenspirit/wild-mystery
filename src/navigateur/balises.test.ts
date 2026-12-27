@@ -82,6 +82,7 @@ Deno.test("LES ACTIONS À ARGUMENT L'ANNONCENT", () => {
     "confier",
     "evoluer",
     "purifier",
+    "double",
   ]);
   for (const e of ongletDes("actions").entrees) {
     const v = verbeDe(e.code);
@@ -94,14 +95,15 @@ Deno.test("LES ACTIONS À ARGUMENT L'ANNONCENT", () => {
   }
 });
 
-Deno.test("EVOLUER EST LE SEUL À DEUX ARGUMENTS", () => {
+Deno.test("EVOLUER ET LE 2V2 SONT LES SEULS À DEUX ARGUMENTS", () => {
   //  C'est écrit dans `action.ts` : « LE SEUL VERBE À DEUX ARGUMENTS,
   //  et les deux sont nécessaires ». Si un second apparaît un jour, ce
   //  test tombe et la phrase du domaine est à corriger aussi.
   const deux = ongletDes("actions").entrees
     .filter((e) => (e.code.match(/<[^>]+>/g) ?? []).length === 2)
     .map((e) => verbeDe(e.code));
-  assertEquals(deux, ["evoluer"]);
+  //  `double` depuis le 26 décembre : deux Pokémon, deux gestes.
+  assertEquals(deux.sort(), ["double", "evoluer"]);
 });
 
 Deno.test("LES PASSAGES À RÉÉCRIRE SONT MARQUÉS, ET REPÉRABLES", () => {

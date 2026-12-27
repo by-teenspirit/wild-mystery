@@ -49,6 +49,7 @@
 //    première a échoué serait une panne.
 // ════════════════════════════════════════════════════════════════════
 
+import { MOTIF_ANNONCE } from "./message-de-refus.ts";
 import type { Evenement } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { lireLesDepots } from "../domaine/depot-en-pension.ts";
@@ -71,6 +72,7 @@ import type {
   Combats,
   DemandeDEclosionLue,
   DepotEnPensionLu,
+  Duels,
   EtatDuJeu,
   Faune,
   FouilleResolue,
@@ -79,6 +81,7 @@ import type {
   LecteurDActions,
   LecteurDeDemandesDEclosion,
   LecteurDeDepotsEnPension,
+  LieuDeJeu,
   OeufEnAttente,
   Oeufs,
   Pensions,
@@ -191,6 +194,34 @@ export function phraseDeRefusDePension(
   return `« ${action.type} » a été refusé${code === null ? "" : ` (${code})`}`;
 }
 
+/** Ce que le joueur lit quand la base refuse un geste de duel. Un code
+ *  inconnu reste écrit tel quel : mieux vaut un mot laid qu'un silence. */
+const RAISONS_DE_DUEL: Readonly<Record<string, string>> = {
+  COMBAT_EN_COURS: "un combat est déjà en cours dans ce sujet",
+  DEFI_EN_COURS: "un défi attend déjà une réponse dans ce sujet",
+  EQUIPE_VIDE: "tu n'as aucun Pokémon dans ton équipe",
+  EQUIPE_VIDE_CHEZ_LUI: "ce dresseur n'a aucun Pokémon dans son équipe",
+  EQUIPE_TROP_PETITE: "un combat en 2v2 demande au moins 2 Pokémon debout dans ton équipe",
+  EQUIPE_TROP_PETITE_CHEZ_LUI:
+    "un combat en 2v2 demande au moins 2 Pokémon debout dans l'équipe d'en face",
+  DRESSEUR_INCONNU: "ce dresseur n'a pas encore de fiche validée",
+  C_EST_TOI: "tu ne peux pas te défier toi-même",
+  C_EST_LE_TIEN: "tu ne peux pas accepter ton propre défi",
+  PAS_POUR_TOI: "ce défi s'adresse à un autre dresseur",
+  AUCUN_DEFI: "aucun défi n'attend de réponse dans ce sujet",
+  AUCUN_DUEL: "tu n'as pas de combat entre dresseurs en cours dans ce sujet",
+  DEJA_PROPOSE:
+    "tu as déjà proposé de mettre fin au combat, c'est à l'autre dresseur d'accepter",
+};
+
+/** Le format qu'un lieu impose, ou `null` quand on choisit. */
+export function formatImpose(lieu: LieuDeJeu | null): 1 | 2 | null {
+  if (lieu === null || lieu.genre === "ville" || lieu.genre === "monde") return null;
+  return lieu.genre === "arene" ? 1 : 2;
+}
+
+const DE_COMBAT = new Set(["defier", "accepter", "refuser", "arreter"]);
+
 export class LireLesNouveauxMessages {
   constructor(
     private readonly faune: Faune,
@@ -287,6 +318,8 @@ export class LireLesNouveauxMessages {
         faite. */
     private readonly demandesDOeuf: LecteurDeDemandesDEclosion | null = null,
     private readonly oeufs: Oeufs | null = null,
+    /** Refuser, arrêter, et le 2v2 (0178). */
+    private readonly duels: Duels | null = null,
   ) {}
 
   /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
@@ -365,6 +398,9 @@ export class LireLesNouveauxMessages {
     zone: ZoneSauvage | null,
     sujetId: number,
     depuisMessageId: number,
+    /** Une ville, une arène… On n'y lit que les combats entre dresseurs :
+     *  la pension de Samaragd et les comptoirs ont leur propre lecture. */
+    lieu: LieuDeJeu | null = null,
   ): Promise<BilanDeLecture> {
     const erreurs: string[] = [];
     const lignes: LigneEcrite[] = [];
@@ -372,8 +408,11 @@ export class LireLesNouveauxMessages {
     let dernierLu = depuisMessageId;
     for (const lue of await this.actions.actionsDuSujet(sujetId, depuisMessageId)) {
       dernierLu = Math.max(dernierLu, lue.messageId);
+      if (
+        lieu !== null && !DE_COMBAT.has(lue.action.type) && !estUneDemandeDeCombat(lue.action)
+      ) continue;
       try {
-        lignes.push(...await this.inscrireUneAction(zone, sujetId, lue, erreurs));
+        lignes.push(...await this.inscrireUneAction(zone, sujetId, lue, erreurs, lieu));
       } catch (e) {
         //  Une action perdue n'emporte pas les suivantes : le joueur
         //  d'après n'a rien fait de mal.
@@ -398,6 +437,8 @@ export class LireLesNouveauxMessages {
     //  planche n'écrivant que l'un ou l'autre. Un message qui porterait
     //  les deux a été écrit à la main et subirait les deux — ce qui est
     //  ce qu'il demande.
+    if (lieu !== null) return { traitees: lignes.length, erreurs, lignes, dernierLu };
+
     if (this.depots !== null) {
       for (const lu of await this.depots.depotsDuSujet(sujetId, depuisMessageId)) {
         dernierLu = Math.max(dernierLu, lu.messageId);
@@ -628,6 +669,7 @@ export class LireLesNouveauxMessages {
     sujetId: number,
     lue: ActionLue,
     erreurs: string[],
+    lieu: LieuDeJeu | null = null,
   ): Promise<readonly LigneEcrite[]> {
     const joueurId = await this.jeu.joueurDuCompte(lue.auteurId);
     if (joueurId === null) {
@@ -654,7 +696,7 @@ export class LireLesNouveauxMessages {
     //  absurde.
     await this.jeu.renommer(joueurId, lue.auteurPseudo).catch(() => {});
 
-    const resolution = await this.resoudre(zone, lue, joueurId, erreurs);
+    const resolution = await this.resoudre(zone, lue, joueurId, erreurs, lieu);
 
     const ecrites: LigneEcrite[] = [];
     let experiences = 0;
@@ -712,6 +754,7 @@ export class LireLesNouveauxMessages {
     lue: ActionLue,
     joueurId: string,
     erreurs: string[],
+    lieu: LieuDeJeu | null = null,
   ): Promise<Resolution> {
     //  ── LE COMBAT PASSE EN PREMIER, et c'est volontaire ─────────────
     //
@@ -737,8 +780,8 @@ export class LireLesNouveauxMessages {
     //  dépendent pas de la zone. Ils ne produisent AUCUN événement de
     //  registre non plus — un défi n'est pas un gain, c'est un état du
     //  sujet. Ce qui se voit, c'est le message du Maître du Jeu.
-    if (lue.action.type === "defier" || lue.action.type === "accepter") {
-      await this.resoudreUnDefi(lue, joueurId, erreurs);
+    if (DE_COMBAT.has(lue.action.type)) {
+      await this.resoudreUnDefi(lue, joueurId, erreurs, lieu);
       await this.direLeRefus(lue, joueurId, erreurs, avant);
       return { evenements: [], fouille: null };
     }
@@ -798,29 +841,110 @@ export class LireLesNouveauxMessages {
     lue: ActionLue,
     joueurId: string,
     erreurs: string[],
+    lieu: LieuDeJeu | null = null,
   ): Promise<void> {
-    if (this.defis === null) {
-      erreurs.push(
-        `message ${lue.messageId} : « ${lue.action.type} » n'est pas servi ` +
-          `par cette relève`,
+    const verbe = lue.action.type;
+    const refuser = (r: string) => erreurs.push(`message ${lue.messageId} : ${r}`);
+    const quoi = { sujetId: lue.sujetId, messageId: lue.messageId, joueurId };
+
+    if (verbe === "refuser" || verbe === "arreter") {
+      if (this.duels === null) {
+        refuser(`« ${verbe} » n'est pas servi par cette relève`);
+        return;
+      }
+      //  « DANS LES ARÈNES ET COLOSSEUMS, IL N'EST PAS POSSIBLE DE
+      //  METTRE FIN AU COMBAT DE CETTE MANIÈRE. »
+      if (verbe === "arreter" && formatImpose(lieu) !== null) {
+        refuser(
+          "dans les arènes et les colosseums, le combat ne s'arrête que quand l'un des deux " +
+            "dresseurs n'a plus de Pokémon debout",
+        );
+        return;
+      }
+      const g = verbe === "refuser"
+        ? await this.duels.refuser(quoi)
+        : await this.duels.arreter(quoi);
+      if (g.raison === "DEJA_LU") return;
+      if (!g.fait) {
+        refuser(RAISONS_DE_DUEL[g.raison ?? ""] ?? `« ${verbe} » refusé (${g.raison})`);
+        return;
+      }
+      const qui = lue.auteurPseudo;
+      await this.prevenir(
+        lue,
+        g.autre,
+        {
+          refuse: `${qui} refuse le combat.`,
+          retire: `${qui} retire son défi.`,
+          propose: `${qui} propose de mettre fin au combat. Si tu es d'accord, choisis ` +
+            "« Fin du combat » sous ta réponse. Sinon, joue ton tour.",
+          arrete: `${qui} accepte de mettre fin au combat. Il s'arrête là, sans vainqueur ; ` +
+            "ce que vous avez déjà gagné sera versé à la clôture du sujet.",
+        }[g.quoi ?? "refuse"],
+        erreurs,
       );
       return;
     }
 
-    const quoi = { sujetId: lue.sujetId, messageId: lue.messageId, joueurId };
-    const fait = lue.action.type === "defier"
-      ? await this.defis.lancer(quoi)
-      : await this.defis.accepter(quoi);
+    if (this.defis === null) {
+      refuser(`« ${verbe} » n'est pas servi par cette relève`);
+      return;
+    }
+
+    let format: 1 | 2 = 1;
+    let fait: { ouvert: boolean; raison: string | null; contre?: string | null };
+    if (lue.action.type === "defier") {
+      //  LE LIEU L'EMPORTE : une arène est en 1v1, un colosseum en 2v2,
+      //  quoi que dise le bloc.
+      format = formatImpose(lieu) ?? lue.action.format ?? 1;
+      fait = await this.defis.lancer({
+        ...quoi,
+        ...(lue.action.contre === undefined ? {} : { contre: lue.action.contre }),
+        ...(format === 2 ? { format: 2 as const } : {}),
+      });
+    } else fait = await this.defis.accepter(quoi);
 
     //  `DEJA_LU` EST LE CAS NORMAL : la relève relit un sujet chaque
     //  fois qu'un incident l'empêche d'avancer le curseur, et c'est
     //  voulu. Le noter ferait un journal illisible.
-    if (fait.ouvert || fait.raison === "DEJA_LU") return;
+    if (!fait.ouvert) {
+      if (fait.raison !== "DEJA_LU") {
+        refuser(
+          RAISONS_DE_DUEL[fait.raison ?? ""] ??
+            `« ${verbe} » refusé (${fait.raison ?? "sans raison"})`,
+        );
+      }
+      return;
+    }
+    if (verbe === "defier") {
+      await this.prevenir(
+        lue,
+        fait.contre ?? null,
+        `${lue.auteurPseudo} te défie en ${format === 2 ? "2v2" : "1v1"} ! Réponds dans ce ` +
+          "sujet et choisis « Accepter le combat » ou « Refuser le combat ».",
+        erreurs,
+      );
+    }
+  }
 
-    erreurs.push(
-      `message ${lue.messageId} : « ${lue.action.type} » refusé ` +
-        `(${fait.raison ?? "sans raison"})`,
-    );
+  /** Le Maître du Jeu prévient l'autre dresseur, sous le message qui l'a
+   *  causé. Personne à prévenir : rien à dire. */
+  private async prevenir(
+    lue: ActionLue,
+    joueurId: string | null,
+    phrase: string,
+    erreurs: string[],
+  ): Promise<void> {
+    if (joueurId === null || this.refus === null) return;
+    await this.refus.inscrire({
+      messageId: lue.messageId,
+      sujetId: lue.sujetId,
+      joueurId,
+      motif: MOTIF_ANNONCE,
+      phrase,
+    }).catch((e: unknown) => {
+      erreurs.push(`message ${lue.messageId} : l'annonce n'a pas pu partir (${raison(e)})`);
+    });
   }
 
   /** Les quatre verbes de la pension.

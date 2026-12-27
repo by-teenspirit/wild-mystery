@@ -60,7 +60,10 @@ import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
 import { fichiersDe, lireLeBottin } from "../src/adaptateurs/navigateur/bottin-du-forum.ts";
 import { lireLesStarters, poserLaFiche } from "../src/adaptateurs/navigateur/module-fiche.ts";
 import { estUneFicheEntiere } from "../src/navigateur/fiche.ts";
-import { BarreDActions } from "../src/adaptateurs/navigateur/barre-d-actions.ts";
+import {
+  BarreDActions,
+  type DresseurADefier,
+} from "../src/adaptateurs/navigateur/barre-d-actions.ts";
 import { poserLaPassation } from "../src/adaptateurs/navigateur/passation.ts";
 import { monCombat } from "../src/adaptateurs/navigateur/mon-combat.ts";
 import { combatDuSujet } from "../src/adaptateurs/navigateur/combat-du-sujet.ts";
@@ -127,7 +130,12 @@ import {
   racineDesImages,
   racineDuDepot,
 } from "../src/adaptateurs/navigateur/catalogue.ts";
-import { zoneDe } from "../src/navigateur/zone.ts";
+import {
+  formatDuLieu,
+  type LieuDuNavigateur,
+  lieuxDepuis,
+  zoneDe,
+} from "../src/navigateur/zone.ts";
 import { configDepuis, RegistreDistant } from "../src/adaptateurs/navigateur/registre.ts";
 import { poserLesEngagements } from "../src/adaptateurs/navigateur/module-engagements.ts";
 import { reveillerLaReleve } from "../src/adaptateurs/navigateur/module-reveil.ts";
@@ -272,6 +280,7 @@ import {
 } from "../src/adaptateurs/navigateur/module-repertoire-des-pre-liens.ts";
 import { ressembleAUnPreLien } from "../src/navigateur/pre-lien.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
+import type { ConfigSupabase } from "../src/adaptateurs/navigateur/registre.ts";
 import { blocDesSprites } from "../src/adaptateurs/navigateur/choix-des-sprites.ts";
 
 const prefs = new Preferences(new StockageLocal());
@@ -375,7 +384,9 @@ async function poserLaBarre(): Promise<void> {
   const catalogue = new CatalogueDistant(RACINE);
   const forum = forumDeLaPage(document) ?? forumDeLAdresse(location.search);
   const zone = zoneDe(forum, await catalogue.zones());
-  if (zone === null) return;
+  //  ── UNE VILLE, UNE ARÈNE : ON S'Y BAT ENTRE DRESSEURS (0178) ────
+  const lieu = zone === null ? await lieuDuForum(forum) : null;
+  if (zone === null && lieu === null) return;
 
   //  ── ET LE JEU DE CHOIX SUIT LA PAGE ─────────────────────────────
   //
@@ -394,6 +405,7 @@ async function poserLaBarre(): Promise<void> {
     document,
     brouillon,
     sujet === null ? "nouveau" : "hors",
+    lieu === null ? undefined : { sauvage: false, format: formatDuLieu(lieu) },
   );
   barre.poser(formulaire);
 
@@ -411,9 +423,18 @@ async function poserLaBarre(): Promise<void> {
   //  LE NUMÉRO DU SUJET S'EST LU PLUS HAUT, dans l'adresse, par la
   //  fonction qui le fait déjà pour le tableau des RP : `t996-test`,
   //  `t996p2`, avec ou sans ancre. On n'en écrit pas une seconde.
-  if (sujet === null) return;
   const config = await configSupabase();
   if (config === null) return;
+
+  //  « EN CRÉANT UN SUJET OU EN RÉPONDANT, VOUS AUREZ LE BOUTON » : un
+  //  sujet neuf ne porte ni défi ni combat, on n'a que la liste à lire.
+  const compte = identifiantDuCompte();
+  if (sujet === null) {
+    if (compte !== null) {
+      barre.poserLeDefi({ ouvert: false }, false, await dresseursADefier(config, compte));
+    }
+    return;
+  }
 
   //  ── DEUX LECTURES, ET C'EST LA PUBLIQUE QUI DÉCIDE ────────────────
   //
@@ -477,7 +498,48 @@ async function poserLaBarre(): Promise<void> {
   //  autres joueurs, la barre reste hors combat, et « Défier » s'y
   //  ajoutait — un bouton que `ouvrir_un_defi` refuse avec
   //  `COMBAT_EN_COURS`.
-  barre.poserLeDefi(defi, ouvert !== null);
+  const dresseurs = defi?.ouvert === false && ouvert === null && compte !== null
+    ? await dresseursADefier(config, compte)
+    : [];
+  barre.poserLeDefi(defi, ouvert !== null, dresseurs);
+}
+
+/** Le lieu de combat de ce forum, ou null. Le fichier ne se lit qu'en
+ *  dehors des zones sauvages. */
+async function lieuDuForum(forum: number | null): Promise<LieuDuNavigateur | null> {
+  if (RACINE === null || forum === null) return null;
+  const brut = await fetch(`${RACINE}lieux-de-jeu.json`, { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  return lieuxDepuis(brut).find((l) => l.forumId === forum) ?? null;
+}
+
+/** Les dresseurs qu'on peut défier. Une panne rend une liste vide : le
+ *  défi reste possible, à qui l'accepte. */
+async function dresseursADefier(
+  config: ConfigSupabase,
+  forumUserId: number,
+): Promise<readonly DresseurADefier[]> {
+  const brut = await appeler(config, "dresseurs_a_defier", { forumUserId }).catch(() => null);
+  if (!Array.isArray(brut)) return [];
+  return brut.filter((d): d is DresseurADefier =>
+    typeof d?.forumUserId === "number" && typeof d?.nom === "string" &&
+    typeof d?.pokemon === "number"
+  );
+}
+
+/** Le bilan et « Où j'en suis » ne se posent dans une ville que si l'on
+ *  s'y est battu : ailleurs, ils montreraient un cadre vide sur chaque
+ *  sujet. */
+async function onSeBatIci(forum: number | null, config: ConfigSupabase): Promise<boolean> {
+  if (await lieuDuForum(forum) === null) return false;
+  const sujet = sujetDeLAdresse(location.pathname);
+  if (sujet === null) return false;
+  const [lignes, combat] = await Promise.all([
+    new RegistreDistant(config).lignesDuSujet(sujet),
+    combatDuSujet(sujet, config),
+  ]);
+  return combat !== null || (Array.isArray(lignes) && lignes.length > 0);
 }
 
 /** La configuration Supabase servie dans `data/` : l'URL et la clé
@@ -838,10 +900,9 @@ async function poserLeModule(): Promise<void> {
 
   const catalogue = new CatalogueDistant(RACINE);
   const zone = zoneDe(forumDeLaPage(document), await catalogue.zones());
-  if (zone === null) return;
-
   const config = await configSupabase();
   if (config === null) return;
+  if (zone === null && !await onSeBatIci(forumDeLaPage(document), config)) return;
 
   //  Le brouillon, s'il y en a un. **Absent est fréquent et normal** : un
   //  visiteur déconnecté, un sujet verrouillé. Le module s'affiche quand
@@ -1029,10 +1090,9 @@ async function poserLeRecapitulatif(): Promise<void> {
 
   const catalogue = new CatalogueDistant(RACINE);
   const zone = zoneDe(forumDeLaPage(document), await catalogue.zones());
-  if (zone === null) return;
-
   const config = await configSupabase();
   if (config === null) return;
+  if (zone === null && !await onSeBatIci(forumDeLaPage(document), config)) return;
 
   const registre = new RegistreDistant(config);
   const moi = pseudoDuCompte();

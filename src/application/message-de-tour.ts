@@ -33,7 +33,7 @@
 import { nomDuCombattant } from "./carte-de-rencontre.ts";
 import { duel, echapper, enveloppe, fiche, joindre } from "./fiche-de-combat.ts";
 import { annoncer } from "./annonce.ts";
-import type { TourEnAttente } from "./ports.ts";
+import type { PlaceAffichee, RecitDouble, TourEnAttente } from "./ports.ts";
 
 /** L'efficacité en mots, comme les jeux la disent.
  *
@@ -359,6 +359,26 @@ export function phrasesDuTour(t: TourEnAttente): readonly string[] {
   return texte;
 }
 
+/** Le message d'un tour de 2v2 : une phrase par geste, puis les quatre
+ *  places, deux par deux — les adversaires à gauche, comme en 1v1. */
+function redigerLeDouble(t: TourEnAttente, d: RecitDouble, racine: string): string {
+  const camp = (p: PlaceAffichee | null | undefined, cote: "adverse" | "mien") =>
+    p === null || p === undefined ? null : fiche(p, cote, racine);
+  const rangees = [0, 1].flatMap((i) => {
+    const [gauche, droite] = [camp(d.adverse[i], "adverse"), camp(d.joueur[i], "mien")];
+    if (gauche === null) return droite === null ? [] : [duel(droite, null)];
+    return [duel(gauche, droite)];
+  });
+  return joindre([
+    ...annoncer("double", teteDeDuel(t)),
+    enveloppe("tour", [
+      `<p class="wm-combat__surtitre">Tour ${t.numero}</p>`,
+      ...d.phrases.map((p) => `<p class="wm-combat__recit">${echapper(p)}</p>`),
+      ...rangees,
+    ]),
+  ]);
+}
+
 /** Le message d'un tour : le numéro, le récit, puis l'état des deux.
  *
  *  `racine` est celle du dépôt, pour l'adresse des sprites — comme
@@ -369,6 +389,7 @@ export function phrasesDuTour(t: TourEnAttente): readonly string[] {
  *  le voir » — il reste dans le marqueur que l'adaptateur pose, donc
  *  dans la source de la page pour qui vérifie. */
 export function redigerLeTour(t: TourEnAttente, racine: string): string {
+  if (t.recit.double !== undefined) return redigerLeDouble(t, t.recit.double, racine);
   const dedans: string[] = [
     `<p class="wm-combat__surtitre">Tour ${t.numero}</p>`,
     `<p class="wm-combat__recit">${phrasesDuTour(t).map(echapper).join(" ")}</p>`,

@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(245);
+select plan(256);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -72,6 +72,14 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler deplacer_une_capacite')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'deplacer_une_capacite' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler donner_un_super_bonbon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'donner_un_super_bonbon' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler dresseurs_a_defier')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'dresseurs_a_defier' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler engagements_de_la_session')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -132,6 +140,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_combat')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'mon_combat' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mon_double')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mon_double' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_ecriture')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -329,6 +341,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'appliquer_cloture' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'arreter_un_duel reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'arreter_un_duel' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'arreter_un_duel reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'arreter_un_duel' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'balayer_les_medailles reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'balayer_les_medailles' limit 1;
@@ -497,6 +517,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'demander_une_analyse' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'double_pour_jouer reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'double_pour_jouer' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'double_pour_jouer reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'double_pour_jouer' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'etat_du_joueur reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'etat_du_joueur' limit 1;
@@ -568,6 +596,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'jouer_un_tour reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'jouer_un_tour' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'jouer_un_tour_double reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'jouer_un_tour_double' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'jouer_un_tour_double reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'jouer_un_tour_double' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'joueur_du_compte reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -792,6 +828,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'refus_poste reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'refus_poste' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refuser_un_defi reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuser_un_defi' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refuser_un_defi reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refuser_un_defi' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'registre_inscrire reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

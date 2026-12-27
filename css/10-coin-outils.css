@@ -436,6 +436,45 @@
   line-height: 1.4;
 }
 
+/*  ── DEUX MENUS, CHACUN AVEC SON ÉTIQUETTE (26 décembre) ──────────
+    Le défi demande qui et quel combat ; un tour de 2v2, une action par
+    Pokémon. */
+#modernbb .wm-barre__menus {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-10, 10px);
+  margin: 2px 14px 10px;
+}
+
+#modernbb .wm-barre__menus[hidden] {
+  display: none;
+}
+
+#modernbb .wm-barre__champ {
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+#modernbb .wm-barre__champ-mot {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-barre__champ .wm-barre__menu {
+  width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  #modernbb .wm-barre__menus {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /*  Une option désactivée est celle d'un Pokémon qui se bat déjà ou
     qui est à terre. Elle RESTE dans la liste — la retirer ferait croire
     qu'on l'a perdu — et elle se lit comme indisponible. */

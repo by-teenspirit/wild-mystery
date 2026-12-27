@@ -58,6 +58,7 @@ css/55-au-telephone.css
 css/57-mes-rp.css
 css/58-page-par-page.css
 css/59-le-repertoire.css
+css/60-l-annexe-du-combat.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -265,6 +266,7 @@ src/adaptateurs/faune/fossiles.test.ts
 src/adaptateurs/faune/fossiles.ts
 src/adaptateurs/faune/laboratoires.test.ts
 src/adaptateurs/faune/laboratoires.ts
+src/adaptateurs/faune/lieux-de-jeu.test.ts
 src/adaptateurs/faune/marches.test.ts
 src/adaptateurs/faune/marches.ts
 src/adaptateurs/faune/miracles.test.ts
@@ -431,6 +433,7 @@ src/adaptateurs/supabase/combat.test.ts
 src/adaptateurs/supabase/combat.ts
 src/adaptateurs/supabase/demandes-de-rp.test.ts
 src/adaptateurs/supabase/demandes-de-rp.ts
+src/adaptateurs/supabase/duels.ts
 src/adaptateurs/supabase/evenement.test.ts
 src/adaptateurs/supabase/evenement.ts
 src/adaptateurs/supabase/fossile.test.ts
@@ -471,6 +474,8 @@ src/application/decerner-les-medailles.test.ts
 src/application/decerner-les-medailles.ts
 src/application/fiche-de-combat.test.ts
 src/application/fiche-de-combat.ts
+src/application/jouer-un-double.test.ts
+src/application/jouer-un-double.ts
 src/application/jouer-un-tour.test.ts
 src/application/jouer-un-tour.ts
 src/application/lire-la-pension.test.ts
@@ -597,6 +602,8 @@ src/domaine/cloture.test.ts
 src/domaine/cloture.ts
 src/domaine/code.test.ts
 src/domaine/code.ts
+src/domaine/combat-double.test.ts
+src/domaine/combat-double.ts
 src/domaine/combat.test.ts
 src/domaine/combat.ts
 src/domaine/demandes-de-rp.test.ts
@@ -987,6 +994,7 @@ supabase/migrations/0174_mes_onglets_et_la_gestion_des_liens.sql
 supabase/migrations/0175_les_images_de_l_histoire_et_du_journal.sql
 supabase/migrations/0176_toute_l_equipe_gagne.sql
 supabase/migrations/0177_le_journal_avec_l_identite.sql
+supabase/migrations/0178_ce_que_dit_l_annexe_du_combat.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -995,6 +1003,7 @@ supabase/seeds/fossiles.sql
 supabase/seeds/medailles.sql
 supabase/seeds/objets.sql
 supabase/seeds/zones.sql
+supabase/tests/garanties-annexe-du-combat.sql
 supabase/tests/garanties-appels.sql
 supabase/tests/garanties-boite-pleine.sql
 supabase/tests/garanties-boites-marche.sql

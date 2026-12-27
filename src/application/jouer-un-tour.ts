@@ -60,6 +60,7 @@ import type {
   ActionLue,
   CombatEnCours,
   Combats,
+  Duels,
   ObjetDuSac,
   TableDesTypesEnJeu,
 } from "./ports.ts";
@@ -67,6 +68,7 @@ import type {
 //  dans `ports.ts` — c'est là qu'elle a été écrite le 2 octobre, avec
 //  la décision qu'elle porte : « le jour et la nuit suivent l'heure du
 //  JOUEUR ». On l'importe de là plutôt que d'en déclarer une seconde.
+import { JouerUnDouble } from "./jouer-un-double.ts";
 import type { HeuresDesJoueurs } from "./lire-les-nouveaux-messages.ts";
 
 /** Les cinq demandes du combat, toutes honorées depuis le
@@ -77,6 +79,7 @@ export const DEMANDES = [
   "changer",
   "ball",
   "objet",
+  "double",
 ] as const;
 
 export type Demande = (typeof DEMANDES)[number];
@@ -85,7 +88,7 @@ export function estUneDemandeDeCombat(action: Action): action is Extract<
   Action,
   { readonly type: Demande | "ball" | "objet" }
 > {
-  return ["attaquer", "fuir", "changer", "ball", "objet"].includes(action.type);
+  return (DEMANDES as readonly string[]).includes(action.type);
 }
 
 /** Le combattant du domaine, depuis l'état lu en base. */
@@ -157,6 +160,8 @@ export class JouerUnTour {
      *  décide des tables de faune. Deux notions de « nuit » dans un
      *  jeu, c'est une de trop. */
     private readonly heures: HeuresDesJoueurs,
+    /** Le 2v2 (0178). Sans lui, un duel se joue en 1v1. */
+    private readonly duels: Duels | null = null,
   ) {}
 
   async executer(
@@ -227,6 +232,29 @@ export class JouerUnTour {
     //  LE PLAFOND N'EXISTE QUE POUR UN SAUVAGE : cinq tours, puis il s'en
     //  va. Un duel n'en a plus (24 décembre, « pas de match nul ») : il
     //  dure jusqu'à ce qu'un côté n'ait plus personne debout.
+    //  ── EN 2V2, UN MESSAGE PORTE DEUX GESTES (0178) ───────────────
+    const double = duel && this.duels !== null
+      ? await this.duels.double(etat.combatId, joueurId)
+      : null;
+    if (action.type === "double") {
+      if (double === null || this.duels === null) {
+        erreurs.push(
+          `message ${lue.messageId} : ce combat se joue avec un seul Pokémon à la fois`,
+        );
+        return rien;
+      }
+      const evenements = await new JouerUnDouble(this.duels, this.types)
+        .executer(double, lue, action, joueurId, erreurs);
+      return { evenements, tour: null };
+    }
+    if (double !== null && action.type !== "fuir") {
+      erreurs.push(
+        `message ${lue.messageId} : ce combat est en 2v2, choisis une action pour chacun ` +
+          `de tes deux Pokémon`,
+      );
+      return rien;
+    }
+
     if (!duel && etat.tour >= TOURS_MAX) {
       //  Le dernier tour a déjà été joué, et `jouer_un_tour` refuserait
       //  de toute façon. On le dit plutôt que de laisser la base

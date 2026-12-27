@@ -44,6 +44,8 @@ import type {
   JournalDeReleve,
   LecteurDeDemandes,
   LecteurDeForum,
+  LieuDeJeu,
+  LieuxDeJeu,
   SuiviDesForums,
   ZoneSauvage,
 } from "./ports.ts";
@@ -70,6 +72,17 @@ function raison(e: unknown): string {
   return e instanceof Error ? `${e.name} : ${e.message}` : String(e);
 }
 
+/** Où se souvenir de ce qu'on a lu.
+ *
+ *  UN LIEU A SON CURSEUR À LUI, pas celui de son forum : la pension vit
+ *  dans Samaragd et tient déjà le sien. Deux tâches qui avancent le même
+ *  curseur se volent des messages. */
+export const DECALAGE_DES_LIEUX = 1_000_000;
+
+function cleDuCurseur(z: ZoneSauvage | LieuDeJeu): number {
+  return "genre" in z ? DECALAGE_DES_LIEUX + z.forumId : z.forumId;
+}
+
 export class ParcourirLesZones {
   constructor(
     private readonly faune: Faune,
@@ -80,6 +93,9 @@ export class ParcourirLesZones {
     private readonly cloturer: CloturerUnSujet,
     private readonly lecture: LireLesNouveauxMessages,
     private readonly journal: JournalDeReleve,
+    /** Les villes, le monde, les arènes (0178). Sans eux, on ne se bat
+     *  que dans les zones sauvages. */
+    private readonly lieux: LieuxDeJeu | null = null,
   ) {}
 
   async executer(): Promise<BilanDuPassage> {
@@ -100,6 +116,22 @@ export class ParcourirLesZones {
       }
     }
 
+    //  ── LES LIEUX OÙ L'ON SE BAT SANS RIEN CHERCHER (0178) ────────
+    //
+    //  UN FICHIER ILLISIBLE NE COÛTE QUE CES LIEUX : les dix-sept zones
+    //  sont déjà faites.
+    const lieux = await this.lieux?.lieuxDeJeu().catch((e: unknown) => {
+      erreurs.push(`lieux de jeu : ${raison(e)}`);
+      return [];
+    }) ?? [];
+    for (const lieu of lieux) {
+      try {
+        await this.parcourirUneZone(lieu, erreurs, issues, lecture);
+      } catch (e) {
+        erreurs.push(`lieu ${lieu.nom} (f${lieu.forumId}) : ${raison(e)}`);
+      }
+    }
+
     const bilan: BilanDuPassage = {
       traitees: issues.length,
       erreurs,
@@ -113,13 +145,14 @@ export class ParcourirLesZones {
   }
 
   private async parcourirUneZone(
-    zone: ZoneSauvage,
+    zone: ZoneSauvage | LieuDeJeu,
     erreurs: string[],
     issues: { sujetId: number; issue: Resultat["issue"] }[],
     lecture: { inscrites: number; erreurs: string[] },
   ): Promise<void> {
     const forumId = zone.forumId;
-    const curseur = await this.suivi.dernierMessageLu(forumId);
+    const cle = cleDuCurseur(zone);
+    const curseur = await this.suivi.dernierMessageLu(cle);
     const remues = await this.forum.sujetsRemues([forumId]);
 
     // ── LA RELÈVE NE REMONTE PAS LE TEMPS ──────────────────────────
@@ -134,7 +167,7 @@ export class ParcourirLesZones {
     //  arrivée, et c'est la seule chose qu'elle puisse honnêtement faire.
     if (curseur === 0) {
       const maintenant = remues.reduce((m, s) => Math.max(m, s.dernierMessageId), 0);
-      if (maintenant > 0) await this.suivi.avancer(forumId, maintenant);
+      if (maintenant > 0) await this.suivi.avancer(cle, maintenant);
       //  ET ON LE DIT. Le 17 novembre, Callista : « quand je veux faire
       //  apparaître un Pokémon, il ne se passe rien ». Le forum venait
       //  d'être pris en charge, son message était le PLUS RÉCENT, et
@@ -177,11 +210,11 @@ export class ParcourirLesZones {
 
     // Voir la règle 2 en tête de fichier : en cas d'incident, on préfère
     // relire que perdre.
-    if (!incident && plusLoin > curseur) await this.suivi.avancer(forumId, plusLoin);
+    if (!incident && plusLoin > curseur) await this.suivi.avancer(cle, plusLoin);
   }
 
   private async traiterUnSujet(
-    zone: ZoneSauvage,
+    zone: ZoneSauvage | LieuDeJeu,
     sujetId: number,
     depuisMessageId: number,
     erreurs: string[],
@@ -190,7 +223,10 @@ export class ParcourirLesZones {
   ): Promise<void> {
     //  TÂCHE 1 D'ABORD. Voir l'en-tête : clôturer avant d'avoir inscrit
     //  perdrait la dernière action du joueur, et pour de bon.
-    const lu = await this.lecture.executerSur(zone, sujetId, depuisMessageId);
+    const lu =
+      await ("genre" in zone
+        ? this.lecture.executerSur(null, sujetId, depuisMessageId, zone)
+        : this.lecture.executerSur(zone, sujetId, depuisMessageId));
     lecture.inscrites += lu.traitees;
     lecture.erreurs.push(...lu.erreurs);
 

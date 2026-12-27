@@ -402,6 +402,8 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     "carte_dresseur",
     "combat_du_sujet",
     "defi_du_sujet",
+    //  Qui l'on peut défier : pseudo, compte, et combien de Pokémon.
+    "dresseurs_a_defier",
     //  `infobulles` (0096) : elle rend le palier, le nombre de badges
     //  et rien d'autre, pour les comptes dont la page parle déjà. La
     //  bulle de Forumactif s'ouvre pour un invité comme pour un
@@ -431,6 +433,7 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     "medailles_du_joueur",
     "mes_joueurs",
     "mon_combat",
+    "mon_double",
     "mon_sujet",
     "pension_du_sujet",
     //  `pensionnaires_du_sujet` (0106) : « ça actualise le sujet pour

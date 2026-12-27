@@ -223,6 +223,11 @@ async function monter(
     //  D'AUTRES MESSAGES SUR LA PAGE, en HTML : une demande de clôture
     //  déjà postée, citée ou non.
     messages = "",
+    //  ── LE 26 DÉCEMBRE ─────────────────────────────────────────────
+    //  Qui l'on peut défier, le compte qui regarde, et le 2v2.
+    dresseurs = [],
+    compte = null,
+    double = null,
   } = {},
 ) {
   const p = await nav.newPage({ viewport: { width: largeur, height: 900 } });
@@ -260,6 +265,12 @@ async function monter(
         contentType: "application/json",
         body: JSON.stringify(defi),
       });
+    }
+    if (u.endsWith("/rpc/dresseurs_a_defier")) {
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify(dresseurs) });
+    }
+    if (u.endsWith("/rpc/mon_double")) {
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify(double) });
     }
     //  LE SWITCHEROO EST SERVI VIDE. Depuis le 31 octobre il se charge
     //  aussi pour une visiteuse déconnectée, donc ces deux scripts
@@ -310,6 +321,11 @@ async function monter(
         }),
       )
     );
+  }
+  if (compte !== null) {
+    await p.evaluate((id) => {
+      globalThis._userdata = { user_id: id, username: "Jake Dalziel", session_logged_in: 1 };
+    }, compte);
   }
   await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
   //  LE FORMULAIRE N'ENVOIE RIEN. On laisse notre écouteur tourner — il
@@ -783,11 +799,10 @@ dire(
 
 // ── 7 · la barre ne se pose pas là où la relève ne lit rien ─────────
 console.log("\n── AILLEURS QUE DANS UNE ZONE ─────────────────────────");
-//  `f106`, GESTION : un forum qui n'est pas une zone. Et `f65`, le Mont
-//  Bataille, est NOMMÉ dans `zones.json` avec une note qui dit
-//  l'inverse — il n'est pas dans le tableau `zones`, donc pas de barre
-//  là non plus.
-for (const forum of ["f106-gestion", "f65-mont-bataille"]) {
+//  `f106`, GESTION, et `f3`, le marché : on n'y cherche rien et on ne s'y
+//  bat pas. Le Mont Bataille en est sorti le 26 décembre — voir « les
+//  lieux où l'on se bat », plus bas.
+for (const forum of ["f106-gestion", "f3-le-marche-de-rhode"]) {
   const ailleurs = await monter({ forum });
   const ici = await ailleurs.evaluate(() => ({
     barre: document.querySelector(".wm-barre") !== null,
@@ -1549,7 +1564,7 @@ const sansDefi = await p.evaluate(() => ({
 dire(
   "AUCUN DÉFI OUVERT : « Défier un dresseur » s'ajoute aux quatre choix habituels",
   sansDefi.mots.includes("Défier un dresseur") &&
-    !sansDefi.mots.includes("Accepter le défi") &&
+    !sansDefi.mots.includes("Accepter le combat") &&
     sansDefi.mots.includes(RIEN) && sansDefi.mots.includes(FOUILLER),
   sansDefi.mots.join(" · "),
 );
@@ -1570,13 +1585,13 @@ const aAccepter = await p.evaluate(() => ({
   mots: [...document.querySelectorAll(".wm-barre__bouton")].map((b) => b.textContent.trim()),
 }));
 dire(
-  "UN DÉFI D'UN AUTRE : « Accepter le défi » paraît, et « Défier » s'en va",
-  aAccepter.mots.includes("Accepter le défi") &&
+  "UN DÉFI D'UN AUTRE : « Accepter le combat » paraît, et « Défier » s'en va",
+  aAccepter.mots.includes("Accepter le combat") &&
     !aAccepter.mots.includes("Défier un dresseur"),
   aAccepter.mots.join(" · "),
 );
 
-await clic(p, "Accepter le défi");
+await clic(p, "Accepter le combat");
 await envoyer(p);
 let pris = await lire(p);
 dire(
@@ -1599,7 +1614,7 @@ const leMien = await p.evaluate(() => ({
 dire(
   "SON PROPRE DÉFI N'OFFRE RIEN : on ne l'accepte pas, et on n'en relance pas un second",
   !leMien.mots.includes("Défier un dresseur") &&
-    !leMien.mots.includes("Accepter le défi"),
+    !leMien.mots.includes("Accepter le combat"),
   leMien.mots.join(" · "),
 );
 dire(
@@ -1620,7 +1635,7 @@ const sourdAuDefi = await p.evaluate(() =>
 );
 dire(
   "LECTURE REFUSÉE : ni « Défier » ni « Accepter » — on échoue fermé",
-  !sourdAuDefi.includes("Défier un dresseur") && !sourdAuDefi.includes("Accepter le défi"),
+  !sourdAuDefi.includes("Défier un dresseur") && !sourdAuDefi.includes("Accepter le combat"),
   sourdAuDefi.join(" · "),
 );
 await p.close();
@@ -1630,6 +1645,168 @@ await p.close();
 //  Un tour de duel est UNE frappe (0061), et la main passe. La barre
 //  sert donc DEUX jeux : celui de qui a la main, et celui de qui
 //  attend.
+//  ══════════════════════════════════════════════════════════════════
+//  CE QUE DIT L'ANNEXE DU COMBAT (26 décembre)
+//
+//  « Tout ce qui est dit dans l'annexe, faut que ce soit en place. »
+//  ══════════════════════════════════════════════════════════════════
+console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ──────────────────────");
+{
+  const DRESSEURS = [
+    { forumUserId: 12, nom: "Erin Kavanagh", pokemon: 3 },
+    { forumUserId: 15, nom: "Nael Ardent", pokemon: 1 },
+  ];
+  const mots = (q) =>
+    q.evaluate(() =>
+      [...document.querySelectorAll(".wm-barre__bouton")].map((b) => b.textContent.trim())
+    );
+  const choisir = (q, i, valeur) =>
+    q.evaluate(([i, valeur]) => {
+      const m = document.querySelectorAll(".wm-barre__menus select")[i];
+      m.value = valeur;
+      m.dispatchEvent(new Event("change", { bubbles: true }));
+    }, [i, valeur]);
+
+  let q = await monter({ defi: null, dresseurs: DRESSEURS, compte: 4 });
+  await clic(q, "Défier un dresseur");
+  const dit = await q.evaluate(() => document.querySelector(".wm-barre__note").textContent);
+  dire("LE DÉFI NE RÉCLAME PAS LE CARNET", dit.includes("tu lances le défi"), dit);
+  await choisir(q, 0, "12");
+  await choisir(q, 1, "2");
+  await envoyer(q);
+  dire("ON CHOISIT LE DRESSEUR ET LE 2V2", (await lire(q)).includes("[[WM-ACTION:defier:12:2]]"), await lire(q));
+  await q.close();
+
+  q = await monter({
+    adresse: "/post?f=9&mode=newtopic",
+    fil: false,
+    quick: false,
+    defi: null,
+    dresseurs: DRESSEURS,
+    compte: 4,
+  });
+  dire("ET DÈS LA CRÉATION DU SUJET", (await mots(q)).includes("Défier un dresseur"), (await mots(q)).join(" · "));
+  await q.close();
+
+  const VISE = {
+    defiId: "d1",
+    aMoi: false,
+    vise: true,
+    pourMoi: true,
+    defieur: "Erin Kavanagh",
+    contre: "Jake Dalziel",
+    format: 2,
+  };
+  q = await monter({ defi: VISE, compte: 4 });
+  const note = await q.evaluate(() => document.querySelector(".wm-barre__note").textContent);
+  dire("LE DÉFI REÇU DIT QUI ET QUEL COMBAT", note.includes("Erin Kavanagh te défie en 2v2"), note);
+  await clic(q, "Refuser le combat");
+  await envoyer(q);
+  dire("ET IL SE REFUSE", (await lire(q)).includes("[[WM-ACTION:refuser]]"), await lire(q));
+  await q.close();
+
+  q = await monter({ defi: { ...VISE, pourMoi: false }, compte: 4 });
+  const tiers = await mots(q);
+  dire(
+    "UN TIERS NE L'ACCEPTE NI NE LE REFUSE",
+    !tiers.some((m) => /combat|Défier/.test(m)),
+    tiers.join(" · "),
+  );
+  await q.close();
+
+  //  ── LES LIEUX ─────────────────────────────────────────────────
+  for (
+    const [forum, format] of [["f14-samaragd", true], ["f71-le-reste-du-monde", true], [
+      "f19-arene-feu",
+      false,
+    ]]
+  ) {
+    q = await monter({ forum, defi: null, dresseurs: DRESSEURS, compte: 4 });
+    const la = await mots(q);
+    await clic(q, "Défier un dresseur");
+    const menus = await q.evaluate(() => document.querySelectorAll(".wm-barre__menus select").length);
+    dire(
+      `DANS ${forum} : on se bat, on ne fouille pas${format ? "" : ", et le format est imposé"}`,
+      !la.includes(FOUILLER) && la.includes("Clôturer le sujet") && menus === (format ? 2 : 1),
+      `${la.join(" · ")} — ${menus} menu(s)`,
+    );
+    await q.close();
+  }
+
+  //  ── LE 2V2 ────────────────────────────────────────────────────
+  const bete = (pokemonId, position, nom, pv = 30) => ({
+    pokemonId,
+    position,
+    especeId: position,
+    nom,
+    surnom: null,
+    niveau: 12,
+    types: ["normal"],
+    pv,
+    pvMax: 36,
+    attaque: 17,
+    defense: 17,
+    capacites: [
+      { id: 33, nom: "Charge", type: "normal", puissance: 40, precision: 100 },
+      { id: 22, nom: "Fouet Lianes", type: "plante", puissance: 45, precision: 100 },
+    ],
+  });
+  const DEUX = {
+    combatId: COMBAT.combatId,
+    sujetId: 996,
+    tour: 0,
+    joueurId: "j",
+    adverseJoueurId: "e",
+    aQui: "j",
+    defieur: "Jake Dalziel",
+    adverse: "Erin Kavanagh",
+    monCote: "joueur",
+    places: { joueur: ["a", "b"], adverse: ["x", "y"] },
+    camps: {
+      joueur: [bete("a", 1, "Bulbizarre"), bete("b", 2, "Goupix"), bete("c", 3, "Évoli")],
+      adverse: [bete("x", 1, "Carapuce"), bete("y", 2, "Pikachu"), bete("z", 3, "Rattata")],
+    },
+    equipe: [],
+    sac: [{ objetId: 990020, quantite: 2, slug: "potion", nom: "Potion", famille: "soin" }],
+  };
+  const EN_2V2 = {
+    combat: { ...COMBAT, genre: "duel", aMoi: true, adverse: "Erin Kavanagh" },
+    ouvert: { combatId: COMBAT.combatId, genre: "duel" },
+  };
+  q = await monter({ ...EN_2V2, double: DEUX, compte: 4 });
+  const deux = await mots(q);
+  dire(
+    "EN 2V2 : deux actions, la fin du combat ou le forfait",
+    deux.join("|") === "Choisir mes 2 actions|Déclarer forfait|Fin du combat",
+    deux.join(" · "),
+  );
+  await choisir(q, 0, "a-22-2");
+  await choisir(q, 1, "c-3");
+  await envoyer(q);
+  dire("LES DEUX GESTES PARTENT ENSEMBLE", (await lire(q)).includes("[[WM-ACTION:double:a-22-2:c-3]]"), await lire(q));
+  const large = await q.evaluate(() => {
+    const b = document.querySelector(".wm-barre").getBoundingClientRect();
+    return [...document.querySelectorAll(".wm-barre__menus select")]
+      .every((m) => m.getBoundingClientRect().right <= b.right);
+  });
+  dire("et les menus tiennent dans la barre", large);
+  await q.close();
+
+  q = await monter({
+    ...EN_2V2,
+    double: { ...DEUX, places: { joueur: [null, "b"], adverse: ["x", null] } },
+    compte: 4,
+  });
+  await envoyer(q);
+  dire("UN SEUL DEBOUT, UN SEUL GESTE", (await lire(q)).includes("[[WM-ACTION:double:n:a-33-1]]"), await lire(q));
+  await q.close();
+
+  q = await monter({ ...EN_2V2, forum: "f19-arene-feu", compte: 4 });
+  const arene = await mots(q);
+  dire("EN ARÈNE, PAS DE « FIN DU COMBAT »", !arene.includes("Fin du combat") && arene.includes("Déclarer forfait"), arene.join(" · "));
+  await q.close();
+}
+
 console.log("\n── LE DUEL ────────────────────────────────────────────");
 
 const DUEL = {
@@ -1657,10 +1834,11 @@ const maMain = await p.evaluate(() => ({
 dire(
   "LA MAIN À MOI : frapper, un objet, changer, ou le forfait",
   JSON.stringify(maMain.mots) === JSON.stringify([
-    "Frapper",
+    "Attaquer",
     "Utiliser un objet",
     "Changer de Pokémon",
     "Déclarer forfait",
+    "Fin du combat",
   ]),
   maMain.mots.join(" · "),
 );
@@ -1671,8 +1849,8 @@ dire(
   maMain.mots.join(" · "),
 );
 dire(
-  "« Frapper » est coché, et son menu de capacités est ouvert",
-  maMain.coche === "Frapper" && maMain.menus === 1,
+  "« Attaquer » est coché, et son menu de capacités est ouvert",
+  maMain.coche === "Attaquer" && maMain.menus === 1,
   `${maMain.coche}, ${maMain.menus} menu(s)`,
 );
 
@@ -1757,8 +1935,8 @@ const saMain = await p.evaluate(() => ({
   note: document.querySelector(".wm-barre__note").textContent.trim(),
 }));
 dire(
-  "LA MAIN À L'AUTRE : pas de « Frapper » — la base le refuserait APRÈS le message posté",
-  !saMain.mots.includes("Frapper"),
+  "LA MAIN À L'AUTRE : pas de « Attaquer » — la base le refuserait APRÈS le message posté",
+  !saMain.mots.includes("Attaquer"),
   saMain.mots.join(" · "),
 );
 dire(
@@ -1788,7 +1966,7 @@ const spectateur = await p.evaluate(() => ({
 }));
 dire(
   "LE DUEL DES AUTRES : aucun bouton de combat, et pas de « forfait » à proposer",
-  !spectateur.mots.includes("Frapper") && !spectateur.mots.includes("Déclarer forfait") &&
+  !spectateur.mots.includes("Attaquer") && !spectateur.mots.includes("Déclarer forfait") &&
     !spectateur.mots.includes("Fuir"),
   spectateur.mots.join(" · "),
 );

@@ -55,7 +55,16 @@ const A_REFAIRE = "Tu peux reposter ton action dans un nouveau message.";
  *  verbe demandé — « attaquer », « objet », « defier » — et le mettre
  *  dans la phrase ferait répéter au joueur ce qu'il vient d'écrire.
  *  Il reste dans la table, pour compter et pour retrouver. */
+/** ── CE N'EST PAS TOUJOURS UN REFUS (0178) ────────────────────────
+ *
+ *  « X te défie », « X refuse le combat », « X propose d'arrêter » :
+ *  des phrases courtes, à dire à l'autre dresseur sous le message qui
+ *  les a causées. La file savait déjà tout faire — une ligne par
+ *  message, reposter en cas de panne, se taire dans un sujet clos. */
+export const MOTIF_ANNONCE = "annonce-de-combat";
+
 export function redigerLeRefus(r: RefusEnAttente): string {
+  if (r.motif === MOTIF_ANNONCE) return joindre([...annoncer("defi", echapper(r.phrase))]);
   return joindre([
     ...annoncer("refus", echapper(r.phrase)),
     enveloppe("fouille", [

@@ -15,6 +15,7 @@
 //      CONTRAT_CIBLE=postgres CONTRAT_PGURL=postgres://…
 // ════════════════════════════════════════════════════════════════════
 
+import { DuelsSupabase } from "../adaptateurs/supabase/duels.ts";
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import {
   CartesDeRencontreSupabase,
@@ -76,6 +77,7 @@ type Banc = {
   readonly postes: Poste[];
   readonly combats: CombatsSupabase;
   readonly defis: DefisSupabase;
+  readonly duels: DuelsSupabase;
   readonly jouer: JouerUnTour;
   readonly cartes: PosterLesRencontres;
   readonly tours: PosterLesTours;
@@ -100,14 +102,17 @@ function monter(url: string): Banc {
     noter: () => Promise.resolve(),
   };
   const combats = new CombatsSupabase(appeler);
+  const duels = new DuelsSupabase(appeler);
   return {
     postes,
     combats,
+    duels,
     defis: new DefisSupabase(appeler),
     jouer: new JouerUnTour(
       combats,
       new TableDesTypesEnFichier((p) => Deno.readTextFile(p)),
       { heureLocaleDe: () => Promise.resolve(12) },
+      duels,
     ),
     cartes: new PosterLesRencontres(
       new CartesDeRencontreSupabase(appeler),
@@ -116,6 +121,8 @@ function monter(url: string): Banc {
       journal,
       "/racine/",
       10,
+      null,
+      duels,
     ),
     tours: new PosterLesTours(
       new ToursSupabase(appeler),
@@ -426,6 +433,90 @@ Deno.test({
         ok,
       );
       assertEquals(ok, []);
+    } finally {
+      await psql(url, MENAGE);
+    }
+  },
+});
+
+Deno.test({
+  name: "duel réel · un combat en 2v2 entier, deux gestes par tour, jusqu'au dernier Pokémon",
+  ignore: CIBLE !== "postgres" || PGURL === undefined,
+  async fn(): Promise<void> {
+    const url = PGURL as string;
+    await semer(url);
+    try {
+      const m = monter(url);
+      const defi = await m.defis.lancer({
+        sujetId: SUJET,
+        messageId: 1,
+        joueurId: JAKE,
+        contre: COMPTE[ERIN],
+        format: 2,
+      });
+      assertEquals([defi.ouvert, defi.contre], [true, ERIN], JSON.stringify(defi));
+      const duel = await m.defis.accepter({ sujetId: SUJET, messageId: 2, joueurId: ERIN });
+      assertEquals(duel.ouvert, true, JSON.stringify(duel));
+
+      assertEquals((await m.cartes.executer()).erreurs, []);
+      for (const nom of ["Salamèche", "Pikachu", "Carapuce", "Roucool"]) {
+        assertStringIncludes(m.postes[0].texte, nom);
+      }
+
+      let message = 10;
+      const gagne: Record<string, Set<string>> = { [JAKE]: new Set(), [ERIN]: new Set() };
+      let fini = false;
+      for (let i = 0; i < 100 && !fini; i++) {
+        const d = await m.duels.double(duel.combatId!, JAKE);
+        assert(d !== null);
+        const cote = d.aQui === JAKE ? "joueur" as const : "adverse" as const;
+        const geste = (place: 0 | 1) => {
+          const e = d.camps[cote].find((x) => x.pokemonId === d.places[cote][place]);
+          return e === undefined || e.pv === 0 ? null : {
+            quoi: "attaque" as const,
+            capacite: e.capacites[0].id,
+            cible: (place + 1) as 1 | 2,
+          };
+        };
+        const jouer = async (action: Action) => {
+          const err: string[] = [];
+          const r = await m.jouer.executer(
+            {
+              sujetId: SUJET,
+              messageId: message++,
+              auteurId: COMPTE[d.aQui],
+              auteurPseudo: PSEUDO[d.aQui],
+              action,
+            },
+            action,
+            d.aQui,
+            err,
+          );
+          return { r, err };
+        };
+        if (i === 0) {
+          //  UN SEUL GESTE NE SUFFIT PAS : l'attaque d'un 1v1 est refusée.
+          const { err } = await jouer({ type: "attaquer", capacite: 1 });
+          assert(err[0].includes("2v2"), JSON.stringify(err));
+        }
+        const { r, err } = await jouer({ type: "double", un: geste(0), deux: geste(1) });
+        assertEquals(err, []);
+        for (const e of r.evenements) if (e.type === "xp") gagne[d.aQui].add(e.pokemonId);
+        const etat = await psql(url, `select etat from combat where id = '${duel.combatId}'`);
+        fini = etat !== "ouvert";
+      }
+      assert(fini, "le combat se termine");
+      assertEquals([gagne[JAKE].size, gagne[ERIN].size], [2, 2], "toute l'équipe gagne");
+
+      for (let passe = 0; passe < 30; passe++) {
+        const tours = await m.tours.executer();
+        assertEquals(tours.erreurs, []);
+        if (tours.publies.length === 0) break;
+      }
+      const dernier = m.postes.at(-1)!.texte;
+      assertStringIncludes(dernier, "remporte le combat");
+      assertStringIncludes(dernier, "à la clôture du sujet");
+      assertEquals(m.postes[1].qui, "Erin", "le premier tour s'adresse à l'autre");
     } finally {
       await psql(url, MENAGE);
     }

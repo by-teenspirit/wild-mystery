@@ -31,6 +31,7 @@
 
 import { type ConfigSupabase } from "./registre.ts";
 import { avecLeLaissez, type Rouages } from "./laissez-utilisable.ts";
+import { lireUnDouble } from "../supabase/duels.ts";
 import type { DonneesDeCombat } from "./barre-d-actions.ts";
 
 export type { Rouages };
@@ -110,10 +111,29 @@ export function lireMonCombat(brut: unknown): DonneesDeCombat | null {
  *  `null` couvre tout : pas de laissez-passer, réseau en panne, aucun
  *  combat, ou un combat qui n'est pas le sien — la base rend `null`
  *  dans ce dernier cas, et c'est elle qui tranche, pas nous. */
+/** Le 2v2, ou null. Une réponse abîmée vaut une absence. */
+export function lireMonDouble(brut: unknown): DonneesDeCombat["double"] | null {
+  try {
+    const d = lireUnDouble(brut);
+    if (d === null) return null;
+    const cote = (brut as Record<string, unknown>).monCote;
+    return cote === "joueur" || cote === "adverse" ? { ...d, monCote: cote } : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function monCombat(
   sujetId: number,
   acces: ConfigSupabase,
   r: Rouages = {},
 ): Promise<DonneesDeCombat | null> {
-  return lireMonCombat(await avecLeLaissez(acces, "mon_combat", { sujetId }, r));
+  const combat = lireMonCombat(await avecLeLaissez(acces, "mon_combat", { sujetId }, r));
+  if (combat === null || combat.genre !== "duel") return combat;
+  //  UN DUEL PEUT ÊTRE EN 2V2 (0178). La seconde lecture ne part que
+  //  dans ce cas ; en panne, la barre garde le jeu du 1v1, que la relève
+  //  refuse en disant pourquoi.
+  const brut = await avecLeLaissez(acces, "mon_double", { sujetId }, r);
+  const double = lireMonDouble(brut);
+  return double === null ? combat : { ...combat, double };
 }

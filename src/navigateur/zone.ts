@@ -111,6 +111,34 @@ export function zonesDepuis(donnees: unknown): readonly ZoneDuNavigateur[] {
 /** La zone d'un forum, ou null si ce forum n'est pas une zone sauvage.
  *  `null` est la réponse NORMALE : il y a bien plus de forums que de
  *  zones. */
+/** Un lieu où l'on se bat sans rencontre sauvage (`lieux-de-jeu.json`). */
+export type LieuDuNavigateur = {
+  readonly forumId: number;
+  readonly nom: string;
+  readonly genre: "ville" | "monde" | "arene" | "colosseum" | "ligue";
+};
+
+const GENRES = ["ville", "monde", "arene", "colosseum", "ligue"] as const;
+
+export function lieuxDepuis(donnees: unknown): readonly LieuDuNavigateur[] {
+  const brut = (donnees as { lieux?: unknown } | null)?.lieux;
+  if (!Array.isArray(brut)) return [];
+  return brut.flatMap((x) => {
+    const o = (x ?? {}) as Record<string, unknown>;
+    const genre = GENRES.find((g) => g === o.genre);
+    return typeof o.forumId === "number" && typeof o.nom === "string" && genre !== undefined
+      ? [{ forumId: o.forumId, nom: o.nom, genre }]
+      : [];
+  });
+}
+
+/** Une arène est en 1v1, un colosseum et la Ligue en 2v2 ; ailleurs, les
+ *  dresseurs choisissent. */
+export function formatDuLieu(lieu: LieuDuNavigateur): 1 | 2 | null {
+  if (lieu.genre === "ville" || lieu.genre === "monde") return null;
+  return lieu.genre === "arene" ? 1 : 2;
+}
+
 export function zoneDe(
   forumId: number | null,
   zones: readonly ZoneDuNavigateur[],

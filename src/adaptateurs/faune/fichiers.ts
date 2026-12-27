@@ -15,7 +15,7 @@
 
 import type { EntreeDeTable, Rarete } from "../../domaine/rencontre.ts";
 import { verifieTable } from "../../domaine/rencontre.ts";
-import type { Faune, ZoneSauvage } from "../../application/ports.ts";
+import type { Faune, LieuDeJeu, LieuxDeJeu, ZoneSauvage } from "../../application/ports.ts";
 
 /** Comment on obtient le texte d'un fichier. Le chemin est relatif à la
  *  racine du dépôt : « data/zones.json », « data/faune/9.json ». */
@@ -136,7 +136,7 @@ type FauneChargee = {
   readonly conditions: readonly string[];
 };
 
-export class FauneEnFichiers implements Faune {
+export class FauneEnFichiers implements Faune, LieuxDeJeu {
   /** zones.json, lu une seule fois. */
   private zones: Promise<readonly ZoneDuFichier[]> | null = null;
   /** un fichier de faune par zone, lu à la demande puis gardé. */
@@ -346,6 +346,24 @@ export class FauneEnFichiers implements Faune {
   }
 
   // ── le port ────────────────────────────────────────────────────────
+
+  /** Les villes, le reste du monde, les arènes et les colosseums : on
+   *  s'y bat entre dresseurs, sans rencontre sauvage (0178). */
+  async lieuxDeJeu(): Promise<readonly LieuDeJeu[]> {
+    const chemin = `${this.racine}lieux-de-jeu.json`;
+    const brut = objet(analyse(chemin, await this.lire(chemin)));
+    exige(brut !== null && Array.isArray(brut.lieux), chemin, "« lieux » manque");
+    return (brut.lieux as unknown[]).map((x) => {
+      const o = objet(x);
+      exige(
+        o !== null && typeof o.forumId === "number" && typeof o.nom === "string" &&
+          ["ville", "monde", "arene", "colosseum", "ligue"].includes(String(o.genre)),
+        chemin,
+        `lieu illisible : ${JSON.stringify(x)}`,
+      );
+      return { forumId: o.forumId, nom: o.nom, genre: o.genre } as LieuDeJeu;
+    });
+  }
 
   async conditionsDe(forumId: number): Promise<readonly string[]> {
     const zone = await this.laZone(forumId);

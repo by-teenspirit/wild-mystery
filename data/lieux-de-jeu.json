@@ -1,0 +1,28 @@
+{
+  "_": "Les lieux où l'on se bat entre dresseurs SANS rencontre sauvage. « Vous pouvez lancer un combat pokémon n'importe où dans les zones de jeu (les villes, les zones sauvages et même dans la section Faire le tour du monde) » — 26 décembre 2026. Les dix-sept zones sauvages sont dans zones.json.",
+  "_genre": "Le genre fait la règle : une arène se joue en 1v1, un colosseum et la Ligue en 2v2, et dans les trois on ne met pas fin au combat d'un commun accord.",
+  "lieux": [
+    { "forumId": 5, "nom": "Phenacit", "genre": "ville" },
+    { "forumId": 12, "nom": "Pyrite", "genre": "ville" },
+    { "forumId": 13, "nom": "Port-Amarée", "genre": "ville" },
+    { "forumId": 14, "nom": "Samaragd", "genre": "ville" },
+    { "forumId": 15, "nom": "Suerebe", "genre": "ville" },
+    { "forumId": 16, "nom": "Tour Titanite", "genre": "ville" },
+    { "forumId": 17, "nom": "Île Ténèbra", "genre": "ville" },
+    { "forumId": 18, "nom": "Station Service", "genre": "ville" },
+    { "forumId": 71, "nom": "Le reste du monde", "genre": "monde" },
+    { "forumId": 72, "nom": "Voyage dans le temps", "genre": "monde" },
+    { "forumId": 19, "nom": "Arène Feu", "genre": "arene" },
+    { "forumId": 20, "nom": "Arène Ténèbres", "genre": "arene" },
+    { "forumId": 21, "nom": "Arène Vol", "genre": "arene" },
+    { "forumId": 23, "nom": "Arène Eau", "genre": "arene" },
+    { "forumId": 26, "nom": "Arène Plante", "genre": "arene" },
+    { "forumId": 27, "nom": "Arène Acier", "genre": "arene" },
+    { "forumId": 29, "nom": "Arène Roche", "genre": "arene" },
+    { "forumId": 22, "nom": "Colosseum de Titanite", "genre": "colosseum" },
+    { "forumId": 24, "nom": "Colosseum de Rhode", "genre": "colosseum" },
+    { "forumId": 28, "nom": "Colosseum de Targare", "genre": "colosseum" },
+    { "forumId": 30, "nom": "Colosseum de Phenacit", "genre": "colosseum" },
+    { "forumId": 65, "nom": "Mont Bataille", "genre": "ligue" }
+  ]
+}

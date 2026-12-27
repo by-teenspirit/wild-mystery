@@ -135,7 +135,8 @@ import {
   sansAction,
   sansLaCloture,
 } from "../../navigateur/redaction.ts";
-import { type Action, actionDe } from "../../domaine/action.ts";
+import { type Action, actionDe, ecrireUnGeste, lireUnGeste } from "../../domaine/action.ts";
+import type { DoubleEnCours } from "../../application/ports.ts";
 import { clotureDejaDemandee } from "./demande-de-cloture.ts";
 import type { Brouillon } from "./editeur.ts";
 
@@ -163,7 +164,10 @@ type Cle =
   | "changer"
   | "fuir"
   | "defier"
-  | "accepter";
+  | "accepter"
+  | "refuser"
+  | "arreter"
+  | "double";
 
 /** Lequel des deux jeux la barre sert. */
 /** Les trois jeux de choix.
@@ -187,7 +191,7 @@ type Cle =
  *  à une panne. Les choix de `attente` sont ceux qui marchent — poster
  *  son RP, clôturer — et la phrase dit qui doit frapper. Le joueur
  *  n'apprend pas la règle en dépensant un message. */
-export type Jeu = "hors" | "nouveau" | "combat" | "duel" | "attente";
+export type Jeu = "hors" | "nouveau" | "combat" | "duel" | "attente" | "double";
 
 /** Dit si une action est une de celles que le jeu courant propose.
  *
@@ -334,6 +338,18 @@ const ICONES: Record<Cle, (doc: Document) => SVGSVGElement> = {
   //  mains à cette taille ne se distinguent pas d'un nœud.
   accepter: (d) => dessin(d, [["M2.6 8.4 6.3 12.1 13.4 4.4", "1.9"]]),
   //  Un cadenas : le mot des forums pour un sujet qui se ferme.
+  refuser: (d) => dessin(d, [["M3.6 3.6 12.4 12.4", "1.9"], ["M12.4 3.6 3.6 12.4", "1.9"]]),
+  //  Deux mains qui se rejoignent, réduites à deux arcs.
+  arreter: (d) =>
+    dessin(d, [
+      ["M14.4 8a6.4 6.4 0 1 1-12.8 0 6.4 6.4 0 0 1 12.8 0Z", "1.5"],
+      ["M5.6 5.6h4.8v4.8H5.6Z", "1.5"],
+    ]),
+  double: (d) =>
+    dessin(d, [
+      ["M6.4 1.9 2.4 7.6h2.7l-.6 3.9 4-5.7H5.9l.5-3.9Z", "1.4"],
+      ["M12 4.6 8 10.3h2.7l-.6 3.9 4-5.7h-2.6L12 4.6Z", "1.4"],
+    ]),
   cloture: (d) =>
     dessin(d, [
       [
@@ -354,7 +370,7 @@ type Choix = {
   readonly secondaire?: true;
   /** Quelle liste ce choix ouvre, quand il en ouvre une. Le menu ne
    *  paraît que sous le bouton choisi. */
-  readonly liste?: "capacite" | "ball" | "objet" | "equipe";
+  readonly liste?: "capacite" | "ball" | "objet" | "equipe" | "defi" | "double";
   /** Ce que le menu dit quand il est vide — « tu n'as pas de ball » se
    *  lit, un menu vide ne dit rien. */
   readonly vide?: string;
@@ -478,13 +494,26 @@ const EN_COMBAT: readonly Choix[] = [
  *  sauvage attaquera quand même » — ici, personne ne riposte
  *  automatiquement : l'autre frappe parce que c'est son tour. Les deux
  *  phrases ne peuvent donc pas être recopiées. */
+/** « Il est possible de vous mettre d'accord avec votre partenaire de jeu
+ *  pour mettre fin au combat. C'est pourquoi nous avons ajouté le bouton
+ *  « Fin du combat ». » — 26 décembre. Il est offert des deux côtés, même
+ *  à celui qui attend son tour : ce n'est pas un tour. */
+const ARRETER: Choix = {
+  cle: "arreter",
+  libelle: "Fin du combat",
+  annonce:
+    "Quand tu enverras ce message, tu proposes de mettre fin au combat, sans vainqueur. " +
+    "Si l'autre dresseur l'a déjà proposé, ton message l'accepte et le combat s'arrête.",
+  secondaire: true,
+};
+
 const EN_DUEL: readonly Choix[] = [
   {
     //  MÊME CLÉ, MÊME ACTION, AUTRE MOT. « Attaquer » vise un sauvage ;
     //  ici on frappe le Pokémon d'un dresseur, et c'est le mot de la
     //  0061 — un tour de duel est UNE frappe.
     cle: "attaquer",
-    libelle: "Frapper",
+    libelle: "Attaquer",
     annonce: "Quand tu enverras ce message, ton Pokémon frappera, et ce " +
       "sera à l'autre dresseur de répondre.",
     liste: "capacite",
@@ -518,6 +547,7 @@ const EN_DUEL: readonly Choix[] = [
       "L'autre dresseur gagne.",
     secondaire: true,
   },
+  ARRETER,
 ];
 
 /** ── ET POUR CELUI QUI ATTEND SON TOUR ───────────────────────────────
@@ -537,6 +567,7 @@ const EN_ATTENTE: readonly Choix[] = [
     libelle: "Ne rien faire",
     annonce: "Ton message part comme un message normal. Rien n'est envoyé sans toi.",
   },
+  ARRETER,
   {
     cle: "cloture",
     libelle: "Clôturer le sujet",
@@ -568,14 +599,39 @@ const EN_ATTENTE: readonly Choix[] = [
 const DEFIER: Choix = {
   cle: "defier",
   libelle: "Défier un dresseur",
-  annonce: "Quand tu enverras ce message, tu lances un défi. " +
-    "Le premier dresseur qui l'accepte dans ce sujet devient ton adversaire.",
+  annonce: "Quand tu enverras ce message, tu lances le défi. C'est toi qui attaqueras le " +
+    "premier.",
+  liste: "defi",
+};
+
+/** Le tour d'un 2v2 : deux menus, un par Pokémon. */
+const JOUER_A_DEUX: Choix = {
+  cle: "double",
+  libelle: "Choisir mes 2 actions",
+  annonce:
+    "Quand tu enverras ce message, tes deux Pokémon joueront l'un après l'autre, et ce " +
+    "sera à l'autre dresseur de répondre.",
+  liste: "double",
+};
+
+const REFUSER: Choix = {
+  cle: "refuser",
+  libelle: "Refuser le combat",
+  annonce: "Quand tu enverras ce message, tu refuses le combat. Le Maître du Jeu prévient " +
+    "l'autre dresseur.",
+};
+
+const RETIRER: Choix = {
+  cle: "refuser",
+  libelle: "Retirer mon défi",
+  annonce: "Quand tu enverras ce message, ton défi est retiré.",
+  secondaire: true,
 };
 
 const ACCEPTER: Choix = {
   cle: "accepter",
-  libelle: "Accepter le défi",
-  annonce: "Quand tu enverras ce message, le duel s'ouvre. " +
+  libelle: "Accepter le combat",
+  annonce: "Quand tu enverras ce message, le combat s'ouvre. " +
     "C'est le dresseur qui a défié qui frappe le premier.",
 };
 
@@ -647,6 +703,7 @@ export const JEUX: Record<Jeu, readonly Choix[]> = {
   combat: EN_COMBAT,
   duel: EN_DUEL,
   attente: EN_ATTENTE,
+  double: [JOUER_A_DEUX, ...EN_DUEL.filter((c) => c.secondaire === true)],
 };
 
 /** L'action que porte un choix, ou `null` pour ceux qui n'en demandent
@@ -662,7 +719,9 @@ function actionDuChoix(cle: Cle, argument: number | null): Action | null {
   //  LES TROIS SANS ARGUMENT. `defier` et `accepter` ne nomment
   //  personne — c'est l'acceptation qui désigne l'adversaire, et il n'y
   //  a qu'un défi ouvert par sujet.
-  if (cle === "fuir" || cle === "defier" || cle === "accepter") return { type: cle };
+  if (cle === "fuir" || cle === "accepter" || cle === "refuser" || cle === "arreter") {
+    return { type: cle };
+  }
   if (argument === null) return null;
   if (cle === "attaquer") return { type: "attaquer", capacite: argument };
   if (cle === "ball") return { type: "ball", objetId: argument };
@@ -676,6 +735,8 @@ function actionDuChoix(cle: Cle, argument: number | null): Action | null {
  *  LA BARRE NE CALCULE RIEN : les PV, les capacités, qui se bat déjà —
  *  tout vient de la base. Elle choisit seulement quoi montrer. */
 export type DonneesDeCombat = {
+  /** Un combat en 2v2 (0178), et de quel côté je suis. */
+  readonly double?: DoubleEnCours & { readonly monCote: "joueur" | "adverse" };
   /** `sauvage` ou `duel` — la `0062` le rend. Absent pour une réponse
    *  d'avant cette migration, et la barre le lit comme un sauvage :
    *  c'est le cas qui marchait, et le plus courant de loin. */
@@ -719,7 +780,30 @@ export type DonneesDeCombat = {
  *  0060). `null` est donc l'absence de réponse, pas l'absence de défi. */
 export type EtatDuDefi =
   | { readonly ouvert: false }
-  | { readonly ouvert: true; readonly aMoi: boolean };
+  | {
+    readonly ouvert: true;
+    readonly aMoi: boolean;
+    /** Le défi vise un dresseur (0178). Absent : le premier qui accepte. */
+    readonly vise?: boolean;
+    readonly pourMoi?: boolean;
+    readonly defieur?: string | null;
+    readonly contre?: string | null;
+    readonly format?: 1 | 2;
+  };
+
+/** Un dresseur qu'on peut défier. */
+export type DresseurADefier = {
+  readonly forumUserId: number;
+  readonly nom: string;
+  readonly pokemon: number;
+};
+
+/** Ce que le lieu change : pas de rencontre sauvage dans une ville, un
+ *  format imposé dans une arène ou un colosseum. */
+export type ReglesDuLieu = {
+  readonly sauvage: boolean;
+  readonly format: 1 | 2 | null;
+};
 
 /** Quel jeu de choix un combat appelle.
  *
@@ -728,8 +812,11 @@ export type EtatDuDefi =
  *  tombent sur `combat`, qui est le cas qui marchait. */
 function jeuDuCombat(donnees: DonneesDeCombat | null): Jeu {
   if (donnees === null || donnees.genre !== "duel") return "combat";
-  return donnees.aMoi === false ? "attente" : "duel";
+  if (donnees.aMoi === false) return "attente";
+  return donnees.double === undefined ? "duel" : "double";
 }
+
+type Option = { readonly valeur: string; readonly mot: string };
 
 export class BarreDActions {
   readonly #doc: Document;
@@ -758,13 +845,26 @@ export class BarreDActions {
   /** « Un combat tourne dans ce sujet », dit par la lecture PUBLIQUE —
    *  même quand la barre n'y bascule pas. Voir `poserLeDefi`. */
   #combatDansLeSujet = false;
+  #dresseurs: readonly DresseurADefier[] = [];
+  /** Les choix à plusieurs menus : le défi, et le tour d'un 2v2. */
+  readonly #composes = new Map<
+    Cle,
+    { readonly boite: HTMLElement; readonly selects: readonly HTMLSelectElement[] }
+  >();
+  readonly #lieu: ReglesDuLieu;
 
   /** `jeu` est celui des choix SERVIS AU DÉPART, et il n'y en a que
    *  deux de possibles ici : `hors` dans un sujet, `nouveau` sur le
    *  formulaire de création. Le combat, lui, n'arrive jamais au
    *  départ — il demande un aller-retour réseau, et la barre se pose
    *  avant de l'attendre. */
-  constructor(doc: Document, brouillon: Brouillon, jeu: "hors" | "nouveau" = "hors") {
+  constructor(
+    doc: Document,
+    brouillon: Brouillon,
+    jeu: "hors" | "nouveau" = "hors",
+    lieu: ReglesDuLieu = { sauvage: true, format: null },
+  ) {
+    this.#lieu = lieu;
     this.#doc = doc;
     this.#brouillon = brouillon;
     this.#jeu = jeu;
@@ -794,9 +894,13 @@ export class BarreDActions {
     //  « ON DOIT PAS POUVOIR DEMANDER PLUSIEURS FOIS UNE CLÔTURE » —
     //  23 décembre. Une fois demandée dans le sujet, le bouton part, de
     //  tous les jeux : la relève n'en lit qu'une.
-    const base = this.#clotureDejaDemandee
-      ? JEUX[this.#jeu].filter((c) => c.cle !== "cloture")
-      : JEUX[this.#jeu];
+    const base = JEUX[this.#jeu].filter((c) =>
+      !(this.#clotureDejaDemandee && c.cle === "cloture") &&
+      //  PAS DE SAUVAGE DANS UNE VILLE, et pas de fin à l'amiable dans
+      //  une arène : un bouton que la relève refuse n'a rien à faire là.
+      !(!this.#lieu.sauvage && (c.cle === "chercher" || c.cle === "fouiller")) &&
+      !(this.#lieu.format !== null && c.cle === "arreter")
+    );
     if (this.#jeu !== "hors" && this.#jeu !== "nouveau") return base;
     //  ── ET UN COMBAT OUVERT SUFFIT, MÊME SI LA BARRE N'Y BASCULE PAS ─
     //
@@ -815,7 +919,11 @@ export class BarreDActions {
     //  UN DÉFI OUVERT : on l'accepte s'il est d'un autre, et on ne fait
     //  rien s'il est de soi — on n'accepte pas son propre défi, et la
     //  base le refuse déjà (`combat_pas_contre_soi`).
-    if (this.#defi.ouvert) return this.#defi.aMoi ? base : [...base, ACCEPTER];
+    if (this.#defi.ouvert) {
+      if (this.#defi.aMoi) return [...base, RETIRER];
+      if (this.#defi.vise !== true) return [...base, ACCEPTER];
+      return this.#defi.pourMoi === true ? [...base, ACCEPTER, REFUSER] : base;
+    }
     return [...base, DEFIER];
   }
 
@@ -829,7 +937,12 @@ export class BarreDActions {
    *  bascule — le duel de deux autres joueurs. Dans ce cas il n'y a
    *  pas de défi à lancer, et le dire ici évite un bouton que la base
    *  refuserait (`COMBAT_EN_COURS`). */
-  poserLeDefi(etat: EtatDuDefi | null, combatDansLeSujet = false): void {
+  poserLeDefi(
+    etat: EtatDuDefi | null,
+    combatDansLeSujet = false,
+    dresseurs: readonly DresseurADefier[] = [],
+  ): void {
+    this.#dresseurs = dresseurs;
     this.#defi = etat;
     this.#combatDansLeSujet = combatDansLeSujet;
     this.#action = offerte(actionDe(this.#brouillon.lire()), this.#lesChoix());
@@ -885,6 +998,8 @@ export class BarreDActions {
       //  Ball », ou le bloc d'erreur du carnet non relié.
       const menu = this.#menus.get(choix.cle);
       if (menu !== undefined) menu.hidden = !coche || menu.options.length === 0;
+      const compose = this.#composes.get(choix.cle);
+      if (compose !== undefined) compose.boite.hidden = !coche;
     }
 
     //  ── POURQUOI « FOUILLER » N'EST PLUS LÀ ──────────────────────
@@ -900,12 +1015,13 @@ export class BarreDActions {
     //  le mot pendant un combat voyait tous les boutons décochés et pas
     //  un mot d'explication ».
     if (this.#pourquoi !== null) {
-      const enCombat = this.#jeu === "combat" || this.#jeu === "duel" ||
-        this.#jeu === "attente";
+      const enCombat = this.#lieu.sauvage &&
+        (this.#jeu === "combat" || this.#jeu === "duel" || this.#jeu === "double" ||
+          this.#jeu === "attente");
       this.#pourquoi.hidden = !enCombat;
       this.#pourquoi.textContent = !enCombat
         ? ""
-        : this.#jeu === "duel"
+        : this.#jeu === "duel" || this.#jeu === "double"
         ? "Un duel est en cours : on ne fouille pas la zone et on ne fait " +
           "apparaître personne avant qu'il soit fini."
         : "Un combat est ouvert : on ne fouille pas la zone et on ne fait " +
@@ -922,7 +1038,8 @@ export class BarreDActions {
       //  n'a pas pu le lire du tout (`SOURD`). La seconde ne doit
       //  jamais emprunter la phrase de la première.
       const sansMenu = menu !== undefined && menu.options.length === 0;
-      const sourd = this.#combat === null && trouve?.liste !== undefined;
+      const sourd = this.#combat === null && trouve?.liste !== undefined &&
+        trouve.liste !== "defi";
       //  LA SITUATION PASSE DEVANT L'ANNONCE, parce qu'elle explique
       //  pourquoi le bouton attendu n'est pas là — et une annonce qui
       //  décrit un message normal ne l'explique pas.
@@ -982,7 +1099,16 @@ export class BarreDActions {
       (this.#jeu === "hors" || this.#jeu === "nouveau") &&
       this.#defi !== null && this.#defi.ouvert && this.#defi.aMoi
     ) {
-      return DEFI_LANCE;
+      return this.#defi.contre === undefined || this.#defi.contre === null
+        ? DEFI_LANCE
+        : `Ton défi attend la réponse de ${this.#defi.contre}. Tu peux poster normalement.`;
+    }
+    if (
+      (this.#jeu === "hors" || this.#jeu === "nouveau") &&
+      this.#defi?.ouvert === true && this.#defi.pourMoi === true
+    ) {
+      return `${this.#defi.defieur ?? "Un dresseur"} te défie en ` +
+        `${this.#defi.format === 2 ? "2v2" : "1v1"} : accepte ou refuse, ou poste normalement.`;
     }
     return null;
   }
@@ -995,7 +1121,7 @@ export class BarreDActions {
       this.#action = null;
       if (!clotureDemandee(texte)) this.#brouillon.ecrire(avecLaCloture(texte));
     } else {
-      this.#action = actionDuChoix(cle, this.#argumentDe(cle));
+      this.#action = this.#actionDe(cle);
       if (clotureDemandee(texte)) this.#brouillon.ecrire(sansLaCloture(texte));
     }
     this.#rafraichir();
@@ -1003,6 +1129,27 @@ export class BarreDActions {
 
   /** Ce que le menu de ce choix dit, ou `null` s'il n'y a pas de menu
    *  ou rien à choisir. */
+  /** L'action que porte un choix, menus compris. */
+  #actionDe(cle: Cle): Action | null {
+    const selects = this.#composes.get(cle)?.selects ?? [];
+    if (cle === "defier") {
+      const contre = Number(selects[0]?.value ?? 0);
+      const format = this.#lieu.format ?? Number(selects[1]?.value ?? 1);
+      return {
+        type: "defier",
+        ...(contre > 0 ? { contre } : {}),
+        ...(format === 2 ? { format: 2 as const } : {}),
+      };
+    }
+    if (cle === "double") {
+      const [un, deux] = [0, 1].map((i) =>
+        lireUnGeste(selects.find((x) => x.dataset.wmPlace === String(i))?.value ?? "n") ?? null
+      );
+      return un === null && deux === null ? null : { type: "double", un, deux };
+    }
+    return actionDuChoix(cle, this.#argumentDe(cle));
+  }
+
   #argumentDe(cle: Cle): number | null {
     const menu = this.#menus.get(cle);
     if (menu === undefined) return null;
@@ -1048,7 +1195,7 @@ export class BarreDActions {
     //  CE QUI EST AFFICHÉ EST CE QUI PART : on relit donc le choix
     //  coché et le menu qui l'accompagne, les deux seules choses que le
     //  joueur voit.
-    const action = actionDuChoix(this.choix, this.#argumentDe(this.choix));
+    const action = this.#actionDe(this.choix);
     if (action === null) {
       //  AUCUNE ACTION, ET POURTANT UN BLOC POSSIBLE : « ne rien
       //  faire », ou un choix à menu dont le menu est vide. Un
@@ -1248,6 +1395,7 @@ export class BarreDActions {
     groupe.textContent = "";
     this.#boutons.clear();
     this.#menus.clear();
+    this.#composes.clear();
 
     const rangee = this.#doc.createElement("div");
     rangee.className = "wm-barre__rangee";
@@ -1265,11 +1413,139 @@ export class BarreDActions {
     //  bouton du groupe, et les flèches l'attraperaient.
     for (const choix of this.#lesChoix()) {
       if (choix.liste === undefined) continue;
+      if (choix.liste === "defi" || choix.liste === "double") {
+        groupe.appendChild(this.#compose(choix));
+        continue;
+      }
       groupe.appendChild(this.#menu(choix));
     }
   }
 
   /** Le menu d'un choix, rempli depuis les données du combat. */
+  /** Un choix à plusieurs menus, chacun avec son étiquette.
+   *
+   *  LE BROUILLON REVIENT DANS SES MENUS : une prévisualisation recharge
+   *  la page, et l'action qu'on avait choisie est dans le texte. */
+  #compose(choix: Choix): HTMLElement {
+    const boite = this.#doc.createElement("div");
+    boite.className = "wm-barre__menus";
+    boite.hidden = true;
+    const selects: HTMLSelectElement[] = [];
+    const ajouter = (
+      mot: string,
+      groupes: readonly {
+        readonly titre: string | null;
+        readonly options: readonly Option[];
+      }[],
+      choisi: string | null,
+      place?: number,
+    ) => {
+      const etiquette = this.#doc.createElement("label");
+      etiquette.className = "wm-barre__champ";
+      const dit = this.#doc.createElement("span");
+      dit.className = "wm-barre__champ-mot";
+      dit.textContent = mot;
+      const menu = this.#doc.createElement("select");
+      menu.className = "wm-barre__menu";
+      if (place !== undefined) menu.dataset.wmPlace = String(place);
+      for (const g of groupes) {
+        if (g.options.length === 0) continue;
+        const hote = g.titre === null ? menu : this.#doc.createElement("optgroup");
+        if (g.titre !== null) (hote as HTMLOptGroupElement).label = g.titre;
+        for (const o of g.options) {
+          const option = this.#doc.createElement("option");
+          option.value = o.valeur;
+          option.textContent = o.mot;
+          hote.appendChild(option);
+        }
+        if (g.titre !== null) menu.appendChild(hote);
+      }
+      if (choisi !== null && [...menu.options].some((o) => o.value === choisi)) {
+        menu.value = choisi;
+      }
+      menu.addEventListener("change", () => this.#poser(choix.cle));
+      etiquette.append(dit, menu);
+      boite.appendChild(etiquette);
+      selects.push(menu);
+    };
+
+    const ecrit = this.#action;
+    if (choix.liste === "defi") {
+      const garde = ecrit?.type === "defier" ? ecrit : null;
+      ajouter("Contre qui ?", [{
+        titre: null,
+        options: [
+          { valeur: "0", mot: "Le premier dresseur qui accepte" },
+          ...this.#dresseurs.map((d) => ({
+            valeur: String(d.forumUserId),
+            mot: `${d.nom} (${d.pokemon} Pokémon)`,
+          })),
+        ],
+      }], garde?.contre === undefined ? null : String(garde.contre));
+      if (this.#lieu.format === null) {
+        ajouter("Quel combat ?", [{
+          titre: null,
+          options: [
+            { valeur: "1", mot: "1v1 : un Pokémon chacun à la fois" },
+            { valeur: "2", mot: "2v2 : deux Pokémon chacun à la fois" },
+          ],
+        }], garde?.format === 2 ? "2" : null);
+      }
+    } else {
+      const d = this.#combat?.double;
+      const garde = ecrit?.type === "double" ? ecrit : null;
+      if (d !== undefined) {
+        const sien = d.monCote === "joueur" ? "adverse" as const : "joueur" as const;
+        const a = (cote: "joueur" | "adverse", i: number) =>
+          d.camps[cote].find((e) => e.pokemonId === d.places[cote][i] && e.pv > 0);
+        const cibles = [0, 1].flatMap((i) => {
+          const e = a(sien, i);
+          return e === undefined ? [] : [{ place: i + 1, nom: e.surnom ?? e.nom }];
+        });
+        for (const i of [0, 1]) {
+          const moi = a(d.monCote, i);
+          if (moi === undefined) continue;
+          const g = i === 0 ? garde?.un : garde?.deux;
+          ajouter(
+            `${moi.surnom ?? moi.nom} (${moi.pv}/${moi.pvMax} PV)`,
+            [
+              ...cibles.map((c) => ({
+                titre: `Attaquer ${c.nom}`,
+                options: moi.capacites.map((k) => ({
+                  valeur: `a-${k.id}-${c.place}`,
+                  mot: `${k.nom} (${k.type}, ${k.puissance}) → ${c.nom}`,
+                })),
+              })),
+              {
+                titre: "Utiliser un objet",
+                options: d.sac.map((o) => ({
+                  valeur: `o-${o.objetId}`,
+                  mot: `${o.nom} (${o.quantite})`,
+                })),
+              },
+              {
+                titre: "Changer de Pokémon",
+                options: d.camps[d.monCote]
+                  .filter((e) =>
+                    e.pv > 0 && e.position !== null &&
+                    !d.places[d.monCote].includes(e.pokemonId)
+                  )
+                  .map((e) => ({
+                    valeur: `c-${e.position}`,
+                    mot: `Envoyer ${e.surnom ?? e.nom} (${e.pv}/${e.pvMax} PV)`,
+                  })),
+              },
+            ],
+            g === null || g === undefined ? null : ecrireUnGeste(g),
+            i,
+          );
+        }
+      }
+    }
+    this.#composes.set(choix.cle, { boite, selects });
+    return boite;
+  }
+
   #menu(choix: Choix): HTMLSelectElement {
     const menu = this.#doc.createElement("select");
     menu.className = "wm-barre__menu";

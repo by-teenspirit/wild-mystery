@@ -1,0 +1,489 @@
+/* ════════════════════════════════════════════════════════════════════
+   css/60-l-annexe-du-combat.css — l'annexe 10, « Combattre et s'entraîner »
+
+   « Il faudrait que tu ajoutes des images ou des captures pour que les
+   gens comprennent bien comment ça se déroule » — 26 décembre.
+
+   LES CAPTURES EXISTENT EN QUATRE : clair et sombre, bureau et
+   téléphone (`assets/annexes/combat/`). Une capture de bureau réduite à
+   la largeur d'un téléphone serait illisible. Le thème choisit laquelle
+   se montre ; l'autre, `display: none` et `lazy`, ne se télécharge pas.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · les trois parties de la page ─────────────────────────────── */
+
+#modernbb .wm-cbt__sauts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb a.wm-cbt__saut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  min-height: 44px;
+  padding: 0 var(--wm-espace-18, 18px) 0 var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb a.wm-cbt__saut:hover,
+#modernbb a.wm-cbt__saut:focus-visible {
+  border-color: var(--wm-accent-fort, #1f5470);
+  background: var(--wm-fond-douce, #f3e1d2);
+  text-decoration: none;
+}
+
+#modernbb .wm-cbt__section {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-16, 16px);
+  margin-top: var(--wm-espace-24, 24px);
+  scroll-margin-top: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-cbt__section-num {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-cbt__section-titre {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.2;
+}
+
+#modernbb .wm-cbt__section p {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.5;
+}
+
+/* ── 2 · les deux façons de gagner de l'expérience ────────────────── */
+
+#modernbb .wm-cbt__choix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-12, 12px);
+  margin: var(--wm-espace-14, 14px) 0;
+}
+
+#modernbb .wm-cbt__voie {
+  padding: var(--wm-espace-16, 16px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  text-align: center;
+}
+
+#modernbb .wm-cbt__voie img {
+  display: block;
+  width: auto;
+  height: 72px;
+  margin: 0 auto var(--wm-espace-8, 8px);
+  object-fit: none;
+}
+
+#modernbb .wm-cbt__voie h4 {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-cbt__voie p {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.55;
+}
+
+/* ── 3 · les captures ─────────────────────────────────────────────── */
+
+#modernbb .wm-cbt__capture {
+  margin: var(--wm-espace-14, 14px) 0 0;
+}
+
+#modernbb .wm-cbt__vue {
+  display: block;
+}
+
+/*  LE THÈME SE LIT SUR LE CORPS, et `#modernbb` est dedans : dans une
+    annexe, c'est une boîte de la page. */
+#modernbb .wm-cbt__vue--sombre,
+#modernbb:is(.wm-sombre, .wm-sombre *) .wm-cbt__vue--clair {
+  display: none;
+}
+
+#modernbb:is(.wm-sombre, .wm-sombre *) .wm-cbt__vue--sombre {
+  display: block;
+}
+
+#modernbb .wm-cbt__vue img {
+  display: block;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-cbt__capture figcaption {
+  margin-top: var(--wm-espace-8, 8px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wm-cbt__apres {
+  margin-top: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-cbt__voie a {
+  color: var(--wm-accent-fort, #1f5470);
+  font-weight: var(--wm-graisse-demi, 600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#modernbb .wm-cbt__cote {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-24, 24px);
+  margin-top: var(--wm-espace-18, 18px);
+}
+
+#modernbb .wm-cbt__capture--etroite {
+  flex: none;
+  margin: 0;
+}
+
+/* ── 4 · le déroulé d'un combat ───────────────────────────────────── */
+
+#modernbb .wm-cbt__etapes {
+  margin: var(--wm-espace-18, 18px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-cbt__etape {
+  position: relative;
+  display: flex;
+  gap: var(--wm-espace-16, 16px);
+  margin: 0;
+  padding: 0 0 var(--wm-espace-32, 32px);
+}
+
+#modernbb .wm-cbt__etape:last-child {
+  padding-bottom: 0;
+}
+
+/*  LE TRAIT RELIE LES NUMÉROS, et s'arrête au dernier. */
+#modernbb .wm-cbt__etape:not(:last-child)::before {
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  left: 16px;
+  width: 2px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-cbt__numero {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-cbt__etape-corps {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#modernbb .wm-cbt__etape-titre {
+  margin: var(--wm-espace-6, 6px) 0 var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.25;
+}
+
+#modernbb .wm-cbt__etape-corps > p {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-normal, 1.65);
+}
+
+#modernbb .wm-cbt__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wm-espace-8, 8px);
+  margin: var(--wm-espace-10, 10px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-cbt__actions li {
+  margin: 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wm-cbt__actions b {
+  display: block;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+/* ── 5 · les chiffres ─────────────────────────────────────────────── */
+
+#modernbb .wm-cbt__formule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wm-espace-10, 10px);
+  margin: 0 0 var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-16, 16px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  DEUX COLONNES QUI SE LISENT DE HAUT EN BAS, comme sa table. */
+#modernbb .wm-cbt__barres {
+  columns: 2;
+  column-gap: var(--wm-espace-32, 32px);
+  margin: var(--wm-espace-14, 14px) 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-cbt__barres li {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  margin: 0;
+  padding: var(--wm-espace-6, 6px) 0;
+  break-inside: avoid;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-cbt__niv {
+  flex: 0 0 56px;
+  white-space: nowrap;
+}
+
+#modernbb .wm-cbt__piste {
+  flex: 1 1 auto;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-cbt__piste > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-cbt__barres b {
+  flex: 0 0 58px;
+  color: var(--wm-encre, #2e2018);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#modernbb .wm-cbt__exemples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-12, 12px);
+  margin-bottom: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-cbt__exemples p {
+  margin: 0;
+  padding: var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wm-cbt__exemples b {
+  display: block;
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.2;
+}
+
+/* ── 6 · le 2v2 et les deux sortes de défis ───────────────────────── */
+
+#modernbb .wm-cbt__schema {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wm-espace-16, 16px);
+  margin-bottom: var(--wm-espace-14, 14px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-cbt__camp {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: center;
+}
+
+#modernbb .wm-cbt__camp > div {
+  display: flex;
+  justify-content: center;
+}
+
+#modernbb .wm-cbt__camp img {
+  min-width: 0;
+  max-width: 50%;
+  height: auto;
+}
+
+#modernbb .wm-cbt__lieux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb a.wm-cbt__lieu {
+  display: flex;
+  align-items: flex-end;
+  min-height: 170px;
+  overflow: hidden;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background-position: center;
+  background-size: cover;
+  color: #fffbf7;
+  text-decoration: none;
+}
+
+#modernbb a.wm-cbt__lieu > span {
+  flex: 1 1 auto;
+  padding: var(--wm-espace-32, 32px) var(--wm-espace-18, 18px) var(--wm-espace-14, 14px);
+  background: linear-gradient(180deg, rgb(30 18 12 / 0%), rgb(30 18 12 / 85%) 60%);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb a.wm-cbt__lieu b {
+  display: block;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+  line-height: 1.2;
+}
+
+#modernbb a.wm-cbt__lieu:focus-visible {
+  outline: 3px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 2px;
+}
+
+/* ── 7 · au téléphone ─────────────────────────────────────────────── */
+
+@media (max-width: 700px) {
+  #modernbb .wm-cbt__choix,
+  #modernbb .wm-cbt__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-cbt__barres {
+    columns: 1;
+  }
+
+  /*  LES CAPTURES PRENNENT TOUTE LA CARTE : le numéro passe à côté du
+      titre, pas à côté de l'image. */
+  #modernbb .wm-cbt__etape {
+    display: block;
+  }
+
+  #modernbb .wm-cbt__etape:not(:last-child)::before {
+    display: none;
+  }
+
+  #modernbb .wm-cbt__numero {
+    float: left;
+    margin-right: var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-cbt__etape-titre {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    margin-top: 0;
+  }
+
+  #modernbb .wm-cbt__etape-corps > p {
+    clear: both;
+  }
+
+  #modernbb .wm-cbt__cote {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #modernbb .wm-cbt__schema {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--wm-espace-8, 8px);
+    text-align: center;
+  }
+
+  #modernbb a.wm-cbt__lieu {
+    min-height: 130px;
+  }
+}

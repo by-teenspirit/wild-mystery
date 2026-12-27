@@ -78,6 +78,7 @@ import {
   PensionsSupabase,
   SujetsDePensionSupabase,
 } from "../../../src/adaptateurs/supabase/pension.ts";
+import { DuelsSupabase } from "../../../src/adaptateurs/supabase/duels.ts";
 import { OeufsSupabase } from "../../../src/adaptateurs/supabase/oeuf.ts";
 import { RefusSupabase } from "../../../src/adaptateurs/supabase/refus.ts";
 import { TraitsEnFichiers } from "../../../src/adaptateurs/faune/traits.ts";
@@ -143,7 +144,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-26-toute-l-equipe-gagne";
+const VERSION = "2026-12-26-l-annexe-du-combat";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -168,7 +169,7 @@ const VERSION = "2026-12-26-toute-l-equipe-gagne";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "76d4c59803d251de";
+const EMPREINTE = "d599022090a0c62e";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -428,6 +429,8 @@ function assembler(reglages: Reglages): Montage {
   //  Tâche 1 : les blocs d'action deviennent des lignes de registre. Elle
   //  s'exécute SUR UN SUJET ; c'est `ParcourirLesZones` qui l'appelle, au
   //  bon moment — avant la clôture, voir son en-tête.
+  //  REFUSER, ARRÊTER, ET LE 2V2 (0178).
+  const duels = new DuelsSupabase(appeler);
   const lecture = new LireLesNouveauxMessages(
     faune,
     forumEnLecture,
@@ -448,7 +451,7 @@ function assembler(reglages: Reglages): Montage {
     //  domaine le fait, elle orchestre et refuse ce qui n'a pas de
     //  sens — une capacité qui n'est pas des quatre, un combat qui
     //  n'est pas le sien.
-    new JouerUnTour(combats, typesDuJeu, new HeuresSupabase(appeler)),
+    new JouerUnTour(combats, typesDuJeu, new HeuresSupabase(appeler), duels),
     //  LES DÉFIS (0060). Un port à part parce qu'un défi n'a rien à
     //  jouer : il n'a pas encore d'adversaire, donc pas de second
     //  Pokémon. C'est son acceptation qui ouvre le duel, et le duel
@@ -487,6 +490,7 @@ function assembler(reglages: Reglages): Montage {
     //  panne arrive par la même porte, après la pension et les dépôts.
     forumEnLecture,
     new OeufsSupabase(appeler),
+    duels,
   );
 
   const parcourir = new ParcourirLesZones(
@@ -518,6 +522,8 @@ function assembler(reglages: Reglages): Montage {
     ),
     lecture,
     new JournalSupabase(appeler),
+    //  LES VILLES, LE MONDE, LES ARÈNES ET LES COLOSSEUMS (0178).
+    faune,
   );
 
   const bilans = new PosterLesBilans(
@@ -563,6 +569,7 @@ function assembler(reglages: Reglages): Montage {
     //  LE NOM DU TALENT dans la bulle de la carte. Même oubli que pour
     //  le tirage : l'adaptateur existait, personne ne le passait.
     traits,
+    duels,
   );
 
   //  LA RÉPONSE D'UNE FOUILLE (0095). La dernière des trois actions à

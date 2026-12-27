@@ -790,6 +790,8 @@ export function poserLesNouvelles(
  *  en lecture seule, ce qui reste utile. */
 export type ActionsDuSac = ActionsDAttaque;
 
+const SUPER_BONBON = "rare-candy";
+
 export function poserMonSac(
   doc: Document,
   c: Carnet,
@@ -951,6 +953,7 @@ export function poserMonSac(
 
     const numero = objet.famille === FAMILLE_CT ? numeroDeCt(objet.id) : null;
     if (numero !== null) dedans.push(...blocDeLaCt(numero));
+    else if (objet.slug === SUPER_BONBON) dedans.push(...blocDuBonbon());
     else if (pierres.has(objet.id)) dedans.push(...blocDeLaPierre(objet.id));
 
     if (dernierMot !== "") {
@@ -1065,6 +1068,48 @@ export function poserMonSac(
       ET IL N'Y A RIEN À CLIQUER : l'évolution se demande dans un sujet,
       par le bloc d'action, et c'est la relève qui la fait. Un bouton ici
       laisserait croire que le carnet décide. */
+  /*  ── LE SUPER BONBON (26 décembre) ───────────────────────────────
+
+      « Vous lui donnez des super bonbons : ils font gagner 1 niveau par
+      super bonbon. » Un clic, un bonbon, un niveau — la base compte, et
+      refuse pendant un combat.  */
+  const blocDuBonbon = (): Node[] => {
+    const liste = el(doc, "div", "wm-carnet__sac-choix");
+    for (const p of c.pokemon) {
+      if (p.niveau >= 100) continue;
+      const b = el(
+        doc,
+        "button",
+        "wm-carnet__bouton",
+        `${nomAffiche(p, decor.especes)} (niv. ${p.niveau})`,
+      );
+      b.type = "button";
+      if (attaques?.donnerUnBonbon === undefined) b.disabled = true;
+      b.addEventListener("click", () => {
+        void (async () => {
+          if (attaques?.donnerUnBonbon === undefined) return;
+          b.disabled = true;
+          const r = await attaques.donnerUnBonbon(p.id);
+          const nom = nomAffiche(p, decor.especes);
+          dernierMot = r?.fait === true
+            ? `${nom} passe au niveau ${r.niveau} !`
+            : r?.raison === "EN_COMBAT"
+            ? `${nom} se bat en ce moment. Attends la fin du combat.`
+            : r?.raison === "PAS_DE_BONBON"
+            ? "Il ne te reste plus de Super Bonbon."
+            : "Le Super Bonbon n'a pas pu être donné. Recharge la page.";
+          await relireEtRepeindre();
+        })();
+      });
+      liste.append(b);
+    }
+    return [
+      el(doc, "p", "wm-carnet__sac-titre", "À qui le donner"),
+      liste,
+      el(doc, "p", "wm-carnet__sac-dit", "Un Super Bonbon fait gagner un niveau."),
+    ];
+  };
+
   const blocDeLaPierre = (objetId: number): Node[] => {
     const aptes = aptesALObjet(objetId, c.pokemon, decor.evolutions);
     const sortie: Node[] = [el(doc, "p", "wm-carnet__sac-titre", "Qui peut s'en servir")];
@@ -1937,6 +1982,10 @@ export type ActionsDAttaque = {
   ): Promise<{ apprise: boolean; raison?: string; capacite?: string } | null>;
   /** Rend `true` si la capacité a bien été posée. */
   apprendre(pokemonId: string, capaciteId: number, position: number): Promise<boolean>;
+  /** Donner un Super Bonbon (0178). `null` si l'appel a échoué. */
+  donnerUnBonbon?(
+    pokemonId: string,
+  ): Promise<{ fait: boolean; niveau?: number; raison?: string } | null>;
   /*  ── LA GESTION, 0122 (15 décembre) ───────────────────────────────
 
       « Puis la gestion des capacités. »

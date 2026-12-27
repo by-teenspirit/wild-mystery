@@ -58,6 +58,8 @@ export const TITRES = {
   rencontre: "Apparition d'un nouveau pokémon",
   combat: "Combat avec un pokémon sauvage",
   duel: "Duel entre deux dresseurs",
+  double: "Combat en 2v2",
+  defi: "Combat entre dresseurs",
   fouille: "Fouille d'une zone",
   recherche: "Recherche dans une zone",
   cloture: "Clôture du sujet",

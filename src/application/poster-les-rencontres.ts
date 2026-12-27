@@ -26,6 +26,7 @@
 
 import type {
   CartesDeRencontreEnAttente,
+  Duels,
   JournalDeReleve,
   PosteurSurForum,
   RencontreEnAttente,
@@ -33,7 +34,7 @@ import type {
   TraitsDesEspeces,
 } from "./ports.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
-import { redigerLaCarte } from "./carte-de-rencontre.ts";
+import { redigerLaCarte, redigerLaCarteDouble } from "./carte-de-rencontre.ts";
 
 export const TACHE = "rencontres";
 
@@ -78,6 +79,8 @@ export class PosterLesRencontres {
      *  dizaine de tests construisent cette classe. Sans lui, la bulle
      *  n'a pas sa ligne de talent — elle n'a pas de ligne fausse. */
     private readonly traits: TraitsDesEspeces | null = null,
+    /** Le 2v2 (0178) : sa carte montre quatre Pokémon. */
+    private readonly duels: Duels | null = null,
   ) {}
 
   /** Le nom du talent du sauvage, ou rien.
@@ -107,10 +110,15 @@ export class PosterLesRencontres {
         const code = codeDepuisEmpreinte(
           await this.signataire.empreinte(`rencontre|${carte.messageId}`),
         );
+        const double = carte.genre === "duel" && this.duels !== null
+          ? await this.duels.double(carte.combatId, null)
+          : null;
         const messageId = await this.forum.repondre(
           carte.sujetId,
           carte.mentionne,
-          redigerLaCarte(carte, this.racine, await this.nomDuTalent(carte)),
+          double === null
+            ? redigerLaCarte(carte, this.racine, await this.nomDuTalent(carte))
+            : redigerLaCarteDouble(carte, double, this.racine),
           code,
         );
         await this.file.postee(carte.combatId, messageId);

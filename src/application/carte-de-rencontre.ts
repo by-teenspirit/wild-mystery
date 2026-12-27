@@ -41,7 +41,7 @@
 //  permet de le tester sans réseau.
 // ════════════════════════════════════════════════════════════════════
 
-import type { RencontreEnAttente } from "./ports.ts";
+import type { DoubleEnCours, RencontreEnAttente } from "./ports.ts";
 import { duel, echapper, enveloppe, fiche, joindre, nomAffiche } from "./fiche-de-combat.ts";
 import { annoncer } from "./annonce.ts";
 
@@ -231,5 +231,33 @@ export function redigerLaCarte(
   return joindre([
     ...teteDeLaCarte(r),
     enveloppe(duelEnCours ? "duel" : "rencontre", dedans),
+  ]);
+}
+
+/** La carte qui ouvre un 2v2 : les quatre Pokémon, et à qui de jouer. */
+export function redigerLaCarteDouble(
+  r: RencontreAAnnoncer,
+  d: DoubleEnCours,
+  racine: string,
+): string {
+  const camp = (cote: "joueur" | "adverse", i: 0 | 1): string | null => {
+    const e = d.camps[cote].find((x) => x.pokemonId === d.places[cote][i]);
+    return e === undefined ? null : fiche(e, cote === "joueur" ? "mien" : "adverse", racine);
+  };
+  const rangees = ([0, 1] as const).flatMap((i) => {
+    const [gauche, droite] = [camp("adverse", i), camp("joueur", i)];
+    if (gauche === null) return droite === null ? [] : [duel(droite, null)];
+    return [duel(gauche, droite)];
+  });
+  return joindre([
+    ...annoncer("double", "ton combat commence."),
+    enveloppe("duel", [
+      '<p class="wm-combat__surtitre">Combat en 2v2</p>',
+      `<p class="wm-combat__titre">${echapper(r.mentionne)} affronte ` +
+      `${echapper(r.adverse ?? "son adversaire")}.</p>`,
+      ...rangees,
+      '<p class="wm-combat__appel">À toi de choisir une action pour chacun de tes deux ' +
+      "Pokémon.</p>",
+    ]),
   ]);
 }

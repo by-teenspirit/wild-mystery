@@ -11,16 +11,19 @@ import type {
   DemandeDEclosionLue,
   DepotEnPension,
   DepotEnPensionLu,
+  Duels,
   EclosionFaite,
   EtatDuJeu,
   EtatDuJoueur,
   Faune,
   FouilleResolue,
   FouillesDuJeu,
+  GesteDeDuel,
   Horloge,
   LecteurDActions,
   LecteurDeDemandesDEclosion,
   LecteurDeDepotsEnPension,
+  LieuDeJeu,
   OeufEnAttente,
   Oeufs,
   OuvertureDeDefi,
@@ -192,6 +195,7 @@ type Decor = {
   butin?: TableDeButin;
   combats?: Combats;
   defis?: Defis | null;
+  duels?: Duels | null;
   fouilles?: FouillesEspion;
   refus?: RefusEspion;
   pensions?: PensionsEspion | null;
@@ -456,6 +460,7 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     d.depots,
     d.demandesDOeuf,
     d.oeufs,
+    d.duels,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -1175,7 +1180,7 @@ Deno.test("UN REFUS SE NOTE, ET N'ARRÊTE PAS LE PASSAGE", async () => {
   ], { defis, butin: butinCertain("objet") });
   const bilan = await tache.executerSur(zone, 976, 15600);
   assertEquals(bilan.erreurs.length, 1);
-  assert(bilan.erreurs[0].includes("COMBAT_EN_COURS"));
+  assert(bilan.erreurs[0].includes("un combat est déjà en cours dans ce sujet"));
   //  La fouille d'après a bien eu lieu.
   assertEquals(registre.ecrites.length, 1);
 });
@@ -1829,4 +1834,85 @@ Deno.test("UN ŒUF D'ÉLEVAGE SORT LE STADE 1 DE SA MÈRE", async () => {
 
   assertEquals(bilan.erreurs, []);
   assertEquals(oeufs.eclosions[0].especeId, 1);
+});
+
+// ── CE QUE DIT L'ANNEXE DU COMBAT, 26 décembre ──────────────────────
+
+class DuelsEspion implements Duels {
+  readonly vus: string[] = [];
+  constructor(private readonly rend: Partial<GesteDeDuel> = {}) {}
+  #geste(quoi: "refuse" | "propose"): Promise<GesteDeDuel> {
+    this.vus.push(quoi);
+    return Promise.resolve({ fait: true, quoi, raison: null, autre: "j2", ...this.rend });
+  }
+  refuser(): Promise<GesteDeDuel> {
+    return this.#geste("refuse");
+  }
+  arreter(): Promise<GesteDeDuel> {
+    return this.#geste("propose");
+  }
+  double(): Promise<null> {
+    return Promise.resolve(null);
+  }
+  jouerLeDouble(): Promise<{ tourId: null; joue: boolean; raison: null }> {
+    return Promise.resolve({ tourId: null, joue: true, raison: null });
+  }
+}
+
+const lieu = (genre: LieuDeJeu["genre"]): LieuDeJeu => ({ forumId: 14, nom: "Ici", genre });
+
+Deno.test("UN DÉFI QUI VISE QUELQU'UN LE PRÉVIENT, avec le format", async () => {
+  const refus = new RefusEspion();
+  const defis = new DefisEspion({ ouvert: true, raison: null, contre: "j2" } as never);
+  const { tache } = monter([action(15601, { type: "defier", contre: 12, format: 2 })], {
+    defis,
+    refus,
+  });
+  const bilan = await tache.executerSur(null, 976, 15600, lieu("ville"));
+  assertEquals(bilan.erreurs, []);
+  assertEquals(defis.lances, [
+    { sujetId: 976, messageId: 15601, joueurId: JOUEUR, contre: 12, format: 2 },
+  ]);
+  assertEquals(refus.inscrits.length, 1);
+  assertEquals([refus.inscrits[0].joueurId, refus.inscrits[0].motif], [
+    "j2",
+    "annonce-de-combat",
+  ]);
+  assert(refus.inscrits[0].phrase.includes("te défie en 2v2"));
+});
+
+Deno.test("UNE ARÈNE EST EN 1V1 ET UN COLOSSEUM EN 2V2, quoi que dise le bloc", async () => {
+  for (
+    const [genre, format] of [["arene", undefined], ["colosseum", 2], ["ligue", 2]] as const
+  ) {
+    const defis = new DefisEspion();
+    const { tache } = monter(
+      [action(15601, { type: "defier", ...(genre === "arene" ? { format: 2 as const } : {}) })],
+      { defis },
+    );
+    await tache.executerSur(null, 976, 15600, lieu(genre));
+    assertEquals((defis.lances[0] as { format?: number }).format, format, genre);
+  }
+});
+
+Deno.test("« FIN DU COMBAT » SE PROPOSE À L'AUTRE, sauf en arène et en colosseum", async () => {
+  const duels = new DuelsEspion();
+  const refus = new RefusEspion();
+  const { tache } = monter([action(15601, { type: "arreter" })], { duels, refus });
+  assertEquals((await tache.executerSur(null, 976, 15600, lieu("monde"))).erreurs, []);
+  assert(refus.inscrits[0].phrase.includes("propose de mettre fin au combat"));
+
+  const bilan = await tache.executerSur(null, 976, 15600, lieu("arene"));
+  assertEquals(duels.vus, ["propose"], "en arène, la base n'est même pas appelée");
+  assert(bilan.erreurs[0].includes("dans les arènes"));
+});
+
+Deno.test("DANS UNE VILLE ON SE BAT, on n'y fouille pas", async () => {
+  const duels = new DuelsEspion();
+  const { tache, registre } = monter([
+    action(15601, { type: "fouiller" }),
+    action(15602, { type: "refuser" }),
+  ], { duels, refus: new RefusEspion() });
+  const bilan = await tache.executerSur(null, 976, 15600, lieu("ville"));
+  assertEquals([bilan.erreurs, registre.ecrites.length, duels.vus], [[], 0, ["refuse"]]);
 });

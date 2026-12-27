@@ -11,6 +11,7 @@
 //  pas à feindre de savoir poster.
 // ════════════════════════════════════════════════════════════════════
 
+import type { Engage, ObjetEnMain, Places } from "../domaine/combat-double.ts";
 import type { Geste } from "../domaine/marche.ts";
 import type { DemandeDeRp, TypeDeRp } from "../domaine/demandes-de-rp.ts";
 import type { DemandeDeMiracle, Palier, PokemonDuMiracle } from "../domaine/miracle.ts";
@@ -706,6 +707,8 @@ export type OuvertureDeDefi = {
   readonly defiId: string | null;
   readonly ouvert: boolean;
   readonly raison: string | null;
+  /** Le joueur défié, pour que le Maître du Jeu le prévienne. */
+  readonly contre?: string | null;
 };
 
 /** Ce qu'une acceptation rend : le duel, et qui frappe en premier.
@@ -738,6 +741,10 @@ export interface Defis {
     readonly sujetId: number;
     readonly messageId: number;
     readonly joueurId: string;
+    /** Le compte du dresseur défié. Absent : le premier qui accepte. */
+    readonly contre?: number;
+    /** 2 pour un 2v2. */
+    readonly format?: 2;
   }): Promise<OuvertureDeDefi>;
 
   /** Accepte le défi ouvert du sujet et ouvre le duel.
@@ -754,6 +761,90 @@ export interface Defis {
   /** Retire un défi qu'on a lancé. Rend faux s'il était déjà clos :
    *  la première fin l'emporte. */
   retirer(defiId: string): Promise<boolean>;
+}
+
+// ── refuser, arrêter, et le 2v2 (0178) ──────────────────────────────
+
+/** Ce que rendent les deux gestes : ce qui s'est passé, et le joueur que
+ *  le Maître du Jeu doit prévenir. */
+export type GesteDeDuel = {
+  readonly fait: boolean;
+  readonly quoi: "refuse" | "retire" | "propose" | "arrete" | null;
+  readonly raison: string | null;
+  readonly autre: string | null;
+};
+
+/** Un combat en 2v2, tel que la base le rend. */
+export type DoubleEnCours = {
+  readonly combatId: string;
+  readonly sujetId: number;
+  readonly tour: number;
+  readonly joueurId: string;
+  readonly adverseJoueurId: string;
+  readonly aQui: string;
+  readonly defieur: string;
+  readonly adverse: string;
+  readonly places: { readonly joueur: Places; readonly adverse: Places };
+  /** Les engagés seulement, dans l'ordre de l'équipe. */
+  readonly camps: { readonly joueur: readonly Engage[]; readonly adverse: readonly Engage[] };
+  /** Toute l'équipe de celui qui joue : elle gagne de l'expérience. */
+  readonly equipe: readonly { readonly pokemonId: string; readonly niveau: number }[];
+  readonly sac: readonly ObjetEnMain[];
+};
+
+export interface Duels {
+  /** Refuser le défi reçu, ou retirer le sien. */
+  refuser(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+  }): Promise<GesteDeDuel>;
+  /** Proposer la fin du combat, ou l'accepter. */
+  arreter(d: {
+    readonly sujetId: number;
+    readonly messageId: number;
+    readonly joueurId: string;
+  }): Promise<GesteDeDuel>;
+  /** `null` quand ce combat est un 1v1. */
+  double(combatId: string, joueurId: string | null): Promise<DoubleEnCours | null>;
+  jouerLeDouble(t: {
+    readonly combatId: string;
+    readonly messageId: number;
+    readonly numero: number;
+    readonly joueurId: string;
+    readonly recit: { readonly frappes: readonly []; readonly double: RecitDouble };
+    readonly fin: "victoire" | "defaite" | null;
+    readonly pv: readonly { readonly pokemonId: string; readonly pv: number }[];
+    readonly places: { readonly joueur: Places; readonly adverse: Places };
+  }): Promise<TourJoue>;
+}
+
+/** Ce que le message d'un tour de 2v2 dit : des phrases, et l'état des
+ *  quatre places. Les noms y sont écrits : le message se poste plus
+ *  tard, et un Pokémon peut avoir changé de surnom entre-temps. */
+export type RecitDouble = {
+  readonly phrases: readonly string[];
+  readonly joueur: readonly (PlaceAffichee | null)[];
+  readonly adverse: readonly (PlaceAffichee | null)[];
+};
+
+export type PlaceAffichee = {
+  readonly especeId: number;
+  readonly nom: string;
+  readonly surnom: string | null;
+  readonly pv: number;
+  readonly pvMax: number;
+};
+
+/** Un lieu où l'on se bat entre dresseurs, sans rencontre sauvage. */
+export type LieuDeJeu = {
+  readonly forumId: number;
+  readonly nom: string;
+  readonly genre: "ville" | "monde" | "arene" | "colosseum" | "ligue";
+};
+
+export interface LieuxDeJeu {
+  lieuxDeJeu(): Promise<readonly LieuDeJeu[]>;
 }
 
 /** La table d'efficacité des dix-huit types.
@@ -903,6 +994,8 @@ export type TourEnAttente = {
     /** Les pokédollars d'un Pokémon battu ou capturé à ce tour. Absent
      *  sinon, et absent des tours d'avant le 26 décembre 2026. */
     readonly prime?: number | null;
+    /** Un tour de 2v2 (0178). Quand il est là, c'est lui qui se lit. */
+    readonly double?: RecitDouble;
   };
   readonly fin: string | null;
   readonly essais: number;

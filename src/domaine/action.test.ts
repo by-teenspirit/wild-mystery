@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import {
+  type Action,
   actionDe,
   ecrireUneAction,
   estUneDemandeDePension,
@@ -38,7 +39,7 @@ Deno.test("ce que le bouton écrit, le serveur le relit", () => {
   // 18 novembre, quand les cinq verbes du combat sont arrivés dans le
   // type sans passer par ici.
   for (
-    const action of [
+    const action of ([
       CHERCHER,
       FOUILLER,
       ATTAQUER,
@@ -48,13 +49,24 @@ Deno.test("ce que le bouton écrit, le serveur le relit", () => {
       FUIR,
       DEFIER,
       ACCEPTER,
+      { type: "defier", contre: 12 },
+      { type: "defier", contre: 12, format: 2 },
+      { type: "defier", format: 2 },
+      { type: "refuser" },
+      { type: "arreter" },
+      {
+        type: "double",
+        un: { quoi: "attaque", capacite: 52, cible: 2 },
+        deux: { quoi: "objet", objetId: 990020 },
+      },
+      { type: "double", un: null, deux: { quoi: "change", position: 3 } },
       GERER,
       CONFIER,
       PRENDRE,
       REPRENDRE,
       EVOLUER,
       PURIFIER,
-    ]
+    ] as Action[])
   ) {
     const bloc = ecrireUneAction(action);
     assertEquals(actionDe(`Elle avance prudemment.\n\n${bloc}`), action);
@@ -62,12 +74,14 @@ Deno.test("ce que le bouton écrit, le serveur le relit", () => {
   // Et le vocabulaire déclaré est bien celui qu'on sait écrire.
   assertEquals([...VERBES].sort(), [
     "accepter",
+    "arreter",
     "attaquer",
     "ball",
     "changer",
     "chercher",
     "confier",
     "defier",
+    "double",
     "evoluer",
     "fouiller",
     "fuir",
@@ -75,6 +89,7 @@ Deno.test("ce que le bouton écrit, le serveur le relit", () => {
     "objet",
     "prendre",
     "purifier",
+    "refuser",
     "reprendre",
   ]);
 });
@@ -231,9 +246,9 @@ Deno.test("retirer les blocs ne mange pas le texte autour", () => {
   assertEquals(sansActions("rien à retirer"), "rien à retirer");
 });
 
-Deno.test("LE DÉFI NE NOMME PERSONNE, ET UN ARGUMENT NE LE REND PAS PLUS PRÉCIS", () => {
-  //  `defier:murphy` dirait quelque chose qu'on ne sait pas honorer :
-  //  c'est l'ACCEPTATION qui désigne l'adversaire. On passe, plutôt que
+Deno.test("UN DÉFI ABÎMÉ NE DEVIENT PAS UN DÉFI À N'IMPORTE QUI", () => {
+  //  Depuis le 26 décembre le bloc porte le COMPTE du dresseur et le
+  //  format, les deux ou aucun. On passe, plutôt que
   //  de lire le bloc en laissant tomber son argument — un joueur qui a
   //  cru choisir quelqu'un ne doit pas se retrouver à défier le
   //  premier venu.
@@ -242,9 +257,14 @@ Deno.test("LE DÉFI NE NOMME PERSONNE, ET UN ARGUMENT NE LE REND PAS PLUS PRÉCI
       "[[WM-ACTION:defier:murphy]]",
       "[[WM-ACTION:accepter:murphy]]",
       "[[WM-ACTION:defier:4]]",
+      "[[WM-ACTION:defier:4:3]]",
+      "[[WM-ACTION:double:a-52-1]]",
+      "[[WM-ACTION:double:a-52-3:n]]",
+      "[[WM-ACTION:double:n:n]]",
+      "[[WM-ACTION:double:c-7:n]]",
     ]
   ) {
-    assertEquals(actionDe(bloc), null);
+    assertEquals(actionDe(bloc), null, bloc);
   }
   //  Et les deux formes nues se lisent.
   assertEquals(actionDe("[[WM-ACTION:defier]]"), { type: "defier" });

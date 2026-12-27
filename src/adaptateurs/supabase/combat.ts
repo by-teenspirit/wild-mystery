@@ -28,6 +28,7 @@ import type {
   OuvertureDeCombat,
   OuvertureDeDefi,
   OuvertureDeDuel,
+  RecitDouble,
   RencontreEnAttente,
   TourEnAttente,
   TourJoue,
@@ -117,6 +118,12 @@ export function lireUneCarte(brut: unknown): RencontreEnAttente {
   })();
 
   return {
+    //  LE GENRE ET L'ADVERSAIRE, OUBLIÉS JUSQU'AU 26 DÉCEMBRE : la base
+    //  les rendait depuis la 0060, et cette lecture les jetait. La carte
+    //  d'un duel annonçait donc « un Carapuce sauvage apparaît ».
+    ...(o.genre === "duel"
+      ? { genre: "duel" as const, adverse: typeof o.adverse === "string" ? o.adverse : null }
+      : {}),
     combatId: texte(o, "combatId", "carte"),
     sujetId: nombre(o, "sujetId", "carte"),
     messageId: nombre(o, "messageId", "carte"),
@@ -434,6 +441,35 @@ export class CombatsSupabase implements Combats {
  *  message a vraiment besoin, et une frappe mal lue ferait un message
  *  qui dit « undefined utilise undefined » dans un sujet — posté, lu,
  *  et marqué comme fait. */
+/** Le récit d'un tour de 2v2, ou null. Abîmé, il lève : le message qui en
+ *  sortirait raconterait un combat faux. */
+function lireLeDouble(brut: unknown): RecitDouble | null {
+  if (brut === null || brut === undefined) return null;
+  const o = brut as Record<string, unknown>;
+  const places = (v: unknown, ou: string) => {
+    if (!Array.isArray(v)) throw new AppelEchoue("tours_a_poster", `${ou} : tableau attendu`);
+    return v.map((x) => {
+      if (x === null) return null;
+      const k = x as Record<string, unknown>;
+      return {
+        especeId: nombre(k, "especeId", ou),
+        nom: texte(k, "nom", ou),
+        surnom: lireUnSurnom(k.surnom),
+        pv: nombre(k, "pv", ou),
+        pvMax: nombre(k, "pvMax", ou),
+      };
+    });
+  };
+  if (!Array.isArray(o.phrases)) {
+    throw new AppelEchoue("tours_a_poster", "recit.double.phrases : tableau attendu");
+  }
+  return {
+    phrases: o.phrases.map(String),
+    joueur: places(o.joueur, "recit.double.joueur"),
+    adverse: places(o.adverse, "recit.double.adverse"),
+  };
+}
+
 function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
   if (brut === null || typeof brut !== "object") {
     throw new AppelEchoue("tours_a_poster", `récit illisible : ${JSON.stringify(brut)}`);
@@ -441,10 +477,14 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
   const frappes = (brut as Record<string, unknown>).frappes;
   const entree = lireLEntree((brut as Record<string, unknown>).entree);
   const p = (brut as Record<string, unknown>).prime;
+  const d = lireLeDouble((brut as Record<string, unknown>).double);
+  const double = d === null ? {} : { double: d };
   const prime = typeof p === "number" && p > 0 ? { prime: p } : {};
   //  UN RÉCIT SANS FRAPPE EST NORMAL : une fuite, une ball qui prend.
   //  C'est l'absence du TABLEAU qui serait une faute.
-  if (frappes === undefined || frappes === null) return { frappes: [], entree, ...prime };
+  if (frappes === undefined || frappes === null) {
+    return { frappes: [], entree, ...prime, ...double };
+  }
   if (!Array.isArray(frappes)) {
     throw new AppelEchoue("tours_a_poster", "recit.frappes : tableau attendu");
   }
@@ -478,6 +518,7 @@ function lireLeRecit(brut: unknown): TourEnAttente["recit"] {
     }),
     entree,
     ...prime,
+    ...double,
   };
 }
 
@@ -604,6 +645,8 @@ export class DefisSupabase implements Defis {
     readonly sujetId: number;
     readonly messageId: number;
     readonly joueurId: string;
+    readonly contre?: number;
+    readonly format?: 2;
   }): Promise<OuvertureDeDefi> {
     const nom = "ouvrir_un_defi";
     const o = await this.#objet(nom, d);
@@ -614,6 +657,7 @@ export class DefisSupabase implements Defis {
       //  annoncer un défi qui n'existe pas en ferait accepter un vide.
       ouvert: o.ouvert === true,
       raison: typeof o.raison === "string" ? o.raison : null,
+      ...(typeof o.contre === "string" ? { contre: o.contre } : {}),
     };
   }
 

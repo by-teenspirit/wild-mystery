@@ -978,6 +978,15 @@ async function ouvrirLeCarnet(): Promise<void> {
         }
         return await r.json().catch(() => null);
       },
+      donnerUnBonbon: async (pokemonId) => {
+        const r = await appelerAvecLeJeton(
+          config,
+          laissez.jeton,
+          "donner_un_super_bonbon",
+          { pokemonId },
+        ).catch(() => null);
+        return r === null || !r.ok ? null : await r.json().catch(() => null);
+      },
       apprendre: async (pokemonId, capaciteId, position) => {
         const r = await appelerAvecLeJeton(
           config,
