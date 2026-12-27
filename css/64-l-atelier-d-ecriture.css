@@ -602,3 +602,296 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
     margin-left: 0;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   CE QUE LA MAQUETTE MONTRAIT, ET QUE LA PAGE DOIT MONTRER AUSSI
+   « Visuellement, ce que tu m'avais montré était mieux. » — 27 décembre.
+
+   L'en-tête tient sur une ligne : le titre à gauche, les volets en
+   pastilles à droite, sans le chapeau. « Où ça part » devient une
+   ligne fine sous les RP. La colonne de droite perd ses paragraphes
+   d'explication, et la page d'écriture a le pied de la maquette.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-ecrire:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-ecrire:not([hidden]) > * {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-ecrire:not([hidden]) > .wm-ecrire__entete {
+  grid-column: 1;
+  margin-bottom: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-ecrire__entete .wm-carnet__chapo {
+  display: none;
+}
+
+#modernbb .wm-ecrire:not([hidden]) > .wm-ecrire__onglets {
+  grid-column: 2;
+  align-self: end;
+  margin-bottom: var(--wm-espace-16, 16px);
+  padding: 5px;
+  gap: 4px;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 999px;
+}
+
+#modernbb .wm-ecrire__onglets .wm-ecrire__onglet {
+  margin: 0;
+  padding: 9px 18px;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--wm-texte-corps);
+  border: 0;
+  border-radius: 999px;
+}
+
+#modernbb .wm-ecrire__onglets .wm-ecrire__onglet[aria-selected="true"] {
+  color: var(--wm-texte-inverse);
+  background: var(--wm-accent-primaire);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/* ── où ça part, en une ligne ─────────────────────────────────────── */
+
+#modernbb .wm-ecrire__principal > .wm-ecrire__ou {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  margin-bottom: var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-ecrire__ou > .wm-carnet__bloc-tete {
+  display: none;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-modes {
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__duree {
+  padding: 6px 12px;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-voie {
+  display: flex;
+  flex-direction: row;
+  flex: 1 1 360px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-voie[hidden] {
+  display: none;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-rangee {
+  flex: 1 1 200px;
+  margin: 0;
+  gap: 6px;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-mot {
+  flex: 0 0 auto;
+  min-width: 0;
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-choix,
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-champ {
+  min-height: 38px;
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__ou-dit {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-ecrire__ou .wm-ecrire__options {
+  flex-basis: 100%;
+}
+
+/* ── la tête du cadre ─────────────────────────────────────────────── */
+
+#modernbb .wm-ecrire__cadre > .wm-ecrire__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  background: var(--wm-fond-surface-haute);
+}
+
+#modernbb .wm-ecrire__cadre .wm-ecrire__sujet {
+  margin: 0 auto 0 0;
+  order: -1;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-ecrire__cadre .wm-ecrire__etat {
+  margin: 0;
+  font-size: var(--wm-taille-legende, 10.5px);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--wm-texte-doux);
+}
+
+/* ── la barre, plus serrée ────────────────────────────────────────── */
+
+#modernbb .wm-ecrire__rangee {
+  row-gap: 4px;
+  padding: 5px 10px;
+}
+
+#modernbb .wm-ecrire__outil {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+}
+
+#modernbb .wm-ecrire__outil svg {
+  width: 17px;
+  height: 17px;
+}
+
+#modernbb .wm-ecrire__trait {
+  margin: 0 3px;
+}
+
+/* ── le pied de la page, celui de la maquette ─────────────────────── */
+
+#modernbb .wm-ecrire__cadre > .wm-ecrire__pied {
+  padding: 14px 18px;
+  background: var(--wm-fond-surface);
+  border-top: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__cadre .wm-ecrire__compte b {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-ecrire__cadre .wm-ecrire__boutons .wm-carnet__bouton {
+  min-height: 40px;
+  border-radius: 999px;
+}
+
+/* ── la colonne : le sprint et les objectifs, sans les longs textes ─ */
+
+#modernbb .wm-ecrire__rail .wm-carnet__bloc {
+  padding: 16px 18px;
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-ecrire__rail .wm-carnet__bloc-tete {
+  margin-bottom: 4px;
+}
+
+#modernbb .wm-ecrire__rail .wm-carnet__bloc-titre {
+  font-size: 20px;
+}
+
+#modernbb .wm-ecrire__rail .wm-carnet__bloc-dit {
+  margin: 0 0 10px;
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: 1.45;
+  color: var(--wm-texte-doux);
+}
+
+/*  LA LONGUE EXPLICATION DES OBJECTIFS se tait : le « ? » de l'onglet
+    la garde. Le « puis une durée » du sprint reste, il guide le geste. */
+#modernbb .wm-ecrire__objectifs > .wm-carnet__bloc-dit {
+  display: none;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__departs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__duree {
+  padding: 6px 11px;
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__dans input {
+  width: 3.5em;
+  min-height: 32px;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__durees {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 0;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__durees .wm-ecrire__duree {
+  min-height: 42px;
+  padding: 0 4px;
+  border-radius: var(--wm-rayon-md, 8px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__durees > :last-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-ecrire:not([hidden]) {
+    display: block;
+  }
+
+  #modernbb .wm-ecrire:not([hidden]) > .wm-ecrire__onglets {
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* ── les objectifs, serrés comme dans la maquette ─────────────────── */
+
+#modernbb .wm-ecrire__rail .wm-ecrire__jauges {
+  gap: 10px;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__jauge {
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__jauge:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__jauge-pied {
+  align-items: center;
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__objectif {
+  width: 6.5em;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: var(--wm-taille-legende, 10.5px);
+}
