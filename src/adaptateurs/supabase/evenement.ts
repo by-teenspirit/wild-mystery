@@ -40,7 +40,13 @@ export type Colonnes = {
 export function versColonnes(evenement: Evenement): Colonnes {
   switch (evenement.type) {
     case "croise":
-      return { type: "croise", charge: { especeId: evenement.especeId } };
+      return {
+        type: "croise",
+        charge: {
+          especeId: evenement.especeId,
+          ...(evenement.rarete !== undefined ? { rarete: evenement.rarete } : {}),
+        },
+      };
     //  ── L'ŒUF PORTE SA ZONE, ET RIEN D'AUTRE ─────────────────────
     //
     //  Pas d'espèce : elle se tire à l'éclosion. Ce que le registre
@@ -112,7 +118,11 @@ export function depuisColonnes(type: string, charge: unknown): Evenement {
   const c = charge as Record<string, unknown>;
   switch (type) {
     case "croise":
-      return { type, especeId: nombre(c, "especeId", type) };
+      return {
+        type,
+        especeId: nombre(c, "especeId", type),
+        ...(c.rarete === "peu commun" || c.rarete === "rare" ? { rarete: c.rarete } : {}),
+      };
     case "capture":
       return {
         type,

@@ -72,6 +72,7 @@
      · css/63-les-breches.css
      · css/64-l-atelier-d-ecriture.css
      · css/65-les-avantages.css
+     · css/66-le-palier.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -48288,5 +48289,53 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 #modernbb p.wm-avantage--jovial {
   background: var(--wm-groupe-jovial-fond, #d4ede8);
   color: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+
+#modernbb .wm-dash__palier {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#modernbb .wm-dash__palier p {
+  margin: 0;
+}
+
+#modernbb .wm-dash__palier .wm-dash__bouton {
+  align-self: flex-start;
+}
+
+#modernbb .wm-dash__objectifs-liste {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__objectif {
+  padding: 8px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__objectif-ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+}
+
+#modernbb .wm-dash__objectif-ligne b {
+  flex: none;
+  color: var(--wm-encre, #2e2018);
+  font-weight: 700;
+}
+
+#modernbb .wm-dash__objectif--fait .wm-dash__objectif-ligne b {
+  color: var(--wm-accent-fort, #1f5470);
 }
 

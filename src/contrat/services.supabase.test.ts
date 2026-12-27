@@ -37,6 +37,7 @@
 //  Sans ça il s'annonce ignoré, à voix haute.
 // ════════════════════════════════════════════════════════════════════
 
+import { ReponsesDeRpSupabase } from "../adaptateurs/supabase/reponses-de-rp.ts";
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import { MenageSupabase, PaliersSupabase } from "../adaptateurs/supabase/services.ts";
 import { appelPsql } from "./appel-psql.ts";
@@ -281,47 +282,6 @@ essai("un Pokémon qui attend à la porte ne se reprend pas", async (url) => {
 
 // ── le palier ───────────────────────────────────────────────────────
 
-essai("`paliers_a_revoir` compte les badges, pas les RP", async (url) => {
-  //  Rien à revoir au départ : tout le monde est au palier 1 sans badge.
-  const avant = await psql(
-    url,
-    `select count(*) from paliers_a_revoir() where id = '${ANNA}'`,
-  );
-  assertEquals(avant, "0");
-
-  //  Trois badges → palier 2 (planche 18 : « palier 2 à trois badges,
-  //  palier 3 à sept »).
-  await psql(
-    url,
-    `insert into badge (joueur_id, arene) values
-       ('${ANNA}', 'Arène Roche'), ('${ANNA}', 'Arène Vol'), ('${ANNA}', 'Arène Feu')`,
-  );
-  assertEquals(
-    await psql(url, `select palier_attendu from paliers_a_revoir() where id = '${ANNA}'`),
-    "2",
-  );
-
-  //  Sept → palier 3.
-  await psql(
-    url,
-    `insert into badge (joueur_id, arene) values
-       ('${ANNA}', 'Arène Acier'), ('${ANNA}', 'Arène Eau'),
-       ('${ANNA}', 'Arène Ténèbres'), ('${ANNA}', 'Arène Plante')`,
-  );
-  assertEquals(
-    await psql(url, `select palier_attendu from paliers_a_revoir() where id = '${ANNA}'`),
-    "3",
-  );
-
-  //  Et quand le palier du joueur est à jour, elle ne le liste plus :
-  //  c'est ce qui en fait une file de travail et pas un rapport.
-  await psql(url, `update joueur set palier = 3 where id = '${ANNA}'`);
-  assertEquals(
-    await psql(url, `select count(*) from paliers_a_revoir() where id = '${ANNA}'`),
-    "0",
-  );
-});
-
 // ── la liaison des comptes ──────────────────────────────────────────
 
 essai("`lier_compte` lie une fois, et une seule", async (url) => {
@@ -481,70 +441,46 @@ essai("`rendre_fossile` refuse si le joueur n'a pas le fossile", async (url) => 
 //  valide leur rencontre — et c'est là qu'une fonction qui change de
 //  forme fait des dégâts silencieux.
 
-essai("`paliers_appliquer` ÉCRIT le palier, et dit qui a bougé", async (url) => {
+essai("`paliers_appliquer` ÉCRIT le palier, et dit qui a bougé (0185)", async (url) => {
   const paliers = new PaliersSupabase(appelPsql({ url }));
-
-  //  ── ON PART D'UNE BASE EN RÈGLE, PAS D'UNE BASE VIDE ───────────
-  //
-  //  `paliers_appliquer` est GLOBALE : elle regarde tous les joueurs,
-  //  pas seulement les deux de ce fichier. Un dresseur laissé par un
-  //  autre contrat — celui de la carte dresseur en pose un au palier 2
-  //  avec un seul badge — la fait donc répondre « un joueur a bougé »
-  //  alors que ce fichier n'a rien fait.
-  //
-  //  Ce passage à vide remet tout le monde d'accord. Ce qu'on mesure
-  //  ensuite est l'ÉCART que ce test crée, et c'est la seule chose
-  //  qu'il peut honnêtement mesurer sur une fonction globale.
-  //
-  //  Le défaut était là avant aujourd'hui : la suite de contrats ne
-  //  tourne pas dans la barrière ordinaire, donc personne ne la voyait
-  //  tomber.
+  //  `paliers_appliquer` EST GLOBALE : on la passe une fois pour partir
+  //  d'une base au repos.
   await paliers.appliquer();
-  assertEquals(await paliers.appliquer(), []);
-
-  //  Trois badges pour Anna.
   await psql(
     url,
-    `insert into badge (joueur_id, arene) values
-       ('${ANNA}', 'Arène Roche'), ('${ANNA}', 'Arène Vol'), ('${ANNA}', 'Arène Feu')`,
+    `update joueur set groupe = 'hardi', palier = 1, palier_depuis = null,
+            dote_le = now() - interval '4 months' where id = '${ANNA}';
+     delete from jalon where joueur_id = '${ANNA}';
+     insert into jalon (joueur_id, clef)
+       select '${ANNA}', x->>'clef'
+         from jsonb_array_elements(palier_du_joueur('${ANNA}')->'objectifs') x;`,
   );
-
   const monte = await paliers.appliquer();
   assertEquals(monte.length, 1);
-  assertEquals(monte[0].pseudo, "Anna des services");
-  assertEquals([monte[0].avant, monte[0].apres], [1, 2]);
-  //  ET LE PALIER EST ÉCRIT EN BASE, pas seulement annoncé. C'est toute
-  //  la différence avec `paliers_a_revoir`, qui ne faisait que lister.
+  assertEquals([monte[0].joueurId, monte[0].avant, monte[0].apres], [ANNA, 1, 2]);
   assertEquals(await psql(url, `select palier from joueur where id = '${ANNA}'`), "2");
 
-  //  IDEMPOTENTE : un second passage ne trouve plus rien. Sans ça, la
-  //  relève annoncerait la même montée toutes les cinq minutes.
+  //  IDEMPOTENTE, ET ELLE NE REDESCEND PAS : un objectif retiré ne reprend
+  //  pas les zones à quelqu'un qui y joue déjà.
+  await psql(url, `delete from jalon where joueur_id = '${ANNA}'`);
   assertEquals(await paliers.appliquer(), []);
-
-  //  ET ELLE REDESCEND. Un badge retiré — une erreur de staff corrigée —
-  //  ramène le palier, et la tâche le dit dans le même sens.
-  await psql(url, `delete from badge where joueur_id = '${ANNA}' and arene = 'Arène Feu'`);
-  const redescend = await paliers.appliquer();
-  assertEquals(redescend.length, 1);
-  assertEquals([redescend[0].avant, redescend[0].apres], [2, 1]);
-  assertEquals(await psql(url, `select palier from joueur where id = '${ANNA}'`), "1");
-});
-
-essai("`paliers_appliquer` passe au palier 3 à sept badges", async (url) => {
-  const paliers = new PaliersSupabase(appelPsql({ url }));
+  assertEquals(await psql(url, `select palier from joueur where id = '${ANNA}'`), "2");
   await psql(
     url,
-    `insert into badge (joueur_id, arene)
-       select '${ANNA}', 'Arène ' || g from generate_series(1, 7) g`,
+    `update joueur set palier = 1, palier_depuis = null, groupe = null where id = '${ANNA}'`,
   );
-  const monte = await paliers.appliquer();
-  assertEquals(monte.length, 1);
-  assertEquals(monte[0].apres, 3);
-  //  LE BARÈME N'EST PLUS ÉCRIT QU'UNE FOIS : `palier_pour`. Il l'était
-  //  trois fois dans `paliers_a_revoir` — même expression recopiée au
-  //  `select` et au `having`. On vérifie que les deux fonctions
-  //  s'accordent, puisque l'ancienne reste pour la lecture à la main.
-  assertEquals(await psql(url, `select count(*) from paliers_a_revoir()`), "0");
+});
+
+essai("les réponses de RP se comptent à travers l'adaptateur (0185)", async (url) => {
+  const reponses = new ReponsesDeRpSupabase(appelPsql({ url }));
+  const compte = Number(
+    await psql(url, `select forum_user_id from joueur where id = '${ANNA}'`),
+  );
+  const m = [{ id: 918777, auteurId: compte, mots: 412 }];
+  assertEquals(await reponses.noter(91877, m), 1);
+  assertEquals(await reponses.noter(91877, m), 0);
+  await reponses.aCompter(10);
+  await psql(url, `delete from reponse_de_rp where message_id = 918777`);
 });
 
 // ── 0018 · le ménage, à travers l'adaptateur ────────────────────────

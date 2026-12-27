@@ -1554,6 +1554,7 @@ export class LireLesNouveauxMessages {
       type: "croise",
       especeId: rencontre.especeId,
       ...(rencontre.chromatique ? { chromatique: true } : {}),
+      ...(rencontre.rarete !== "commun" ? { rarete: rencontre.rarete } : {}),
     };
   }
 }

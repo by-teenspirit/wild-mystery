@@ -133,6 +133,8 @@ import { AvantagesSupabase } from "../../../src/adaptateurs/supabase/avantages.t
 import { BrechesSupabase } from "../../../src/adaptateurs/supabase/breches.ts";
 import { BrechesEnFichier } from "../../../src/adaptateurs/faune/breches.ts";
 import { CompterLEntraide } from "../../../src/application/compter-l-entraide.ts";
+import { CompterLesReponses } from "../../../src/application/compter-les-reponses.ts";
+import { ReponsesDeRpSupabase } from "../../../src/adaptateurs/supabase/reponses-de-rp.ts";
 import { EntraideSupabase } from "../../../src/adaptateurs/supabase/entraide.ts";
 import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
 
@@ -150,7 +152,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-27-les-avantages-des-groupes";
+const VERSION = "2026-12-27-les-paliers-par-objectifs";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -175,7 +177,7 @@ const VERSION = "2026-12-27-les-avantages-des-groupes";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "0d75e43cce1dabdf";
+const EMPREINTE = "d5db85a48a08931c";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -343,6 +345,7 @@ type Montage = {
   /** Tâche 18 : l'aide à la création et les idées, une fois par heure
    *  (0179). Elle ne décerne rien : elle note, les médailles comptent. */
   readonly entraide: CompterLEntraide;
+  readonly reponsesDeRp: CompterLesReponses;
   /** Tâche 19 : les brèches (0180), éteintes jusqu'à la V2. */
   readonly breches: TenirLesBreches;
   readonly verrou: VerrouSupabase;
@@ -847,6 +850,12 @@ function assembler(reglages: Reglages): Montage {
       breches,
       new JournalSupabase(appeler),
     ),
+    reponsesDeRp: new CompterLesReponses(
+      forumEnLecture,
+      new ReponsesDeRpSupabase(appeler),
+      new CurseurSupabase(appeler),
+      new JournalSupabase(appeler),
+    ),
     entraide: new CompterLEntraide(
       forumEnLecture,
       new EntraideSupabase(appeler),
@@ -934,6 +943,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     menage,
     rp,
     entraide,
+    reponsesDeRp,
     breches,
     verrou,
   } = assembler(reglages);
@@ -1167,11 +1177,11 @@ Deno.serve(async (requete: Request): Promise<Response> => {
 
     //  ── LE PALIER APRÈS LE POKÉDEX, ET LE MÉNAGE EN TOUT DERNIER ─────
     //
-    //  Le palier ne dépend de rien de ce qui précède : il lit les badges,
-    //  que la relève n'écrit pas. Il passe donc à la fin, avec les deux
-    //  tâches de comptabilité, plutôt qu'au milieu de celles qui touchent
-    //  au jeu. Comme le pokédex, il n'écrit rien sur le forum et ne lève
-    //  jamais.
+    //  Le palier compte ce que tout le passage vient d'écrire : fouilles,
+    //  combats, échanges (0185). Les réponses de RP se comptent juste
+    //  avant lui. Comme le pokédex, ils n'écrivent rien sur le forum et
+    //  ne lèvent jamais.
+    const reponsesComptees = await reponsesDeRp.executer();
     const paliers = await palier.executer();
 
     //  ── LES MÉDAILLES APRÈS LE PALIER ────────────────────────────────
@@ -1307,6 +1317,8 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  et son carnet annonçait que personne n'avait écrit.
       rp_renommes: tableaux.renommes,
       rp_en_echec: tableaux.erreurs,
+      reponses_de_rp: reponsesComptees.comptees,
+      reponses_de_rp_en_echec: reponsesComptees.erreurs,
       entraide_sautee: !coupsDeMain.tourne,
       entraide_aides: coupsDeMain.aides,
       entraide_idees: coupsDeMain.idees,

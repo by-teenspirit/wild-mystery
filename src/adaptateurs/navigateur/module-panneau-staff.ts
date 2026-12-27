@@ -37,6 +37,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { type PorteDuStaff, poserLesBrechesDuStaff } from "./module-breche.ts";
+import { palierDepuis } from "../../navigateur/palier-du-carnet.ts";
 import {
   depuisEnClair,
   type EtatDeLaReleve,
@@ -842,7 +843,7 @@ export function poserLePanneauDuStaff(
     const tete = elem("div", "wm-staff__tete");
     const avatar = catalogue.find((m) => m.forumUserId === vu.forumUserId)?.avatar;
     tete.append(bulle(vu.pseudo, avatar, true), quiEst(vu.pseudo, vu.forumUserId));
-    vue.append(tete, offrir(vu), medailles(vu), evenements(vu));
+    vue.append(tete, offrir(vu), palier(vu), medailles(vu), evenements(vu));
   }
 
   // ── OFFRIR (0164) — en premier, demandé sur la maquette ───────────
@@ -1164,6 +1165,74 @@ export function poserLePanneauDuStaff(
       deja.append(l);
     }
     bloc.append(deja);
+    return bloc;
+  }
+
+  // ── LE PALIER ET SES DEUX MISSIONS (0185) ─────────────────────────
+  //
+  //  La base compte huit objectifs sur dix. Les deux missions, le staff
+  //  les écrit et les donne : c'est ici qu'il dit qu'elles sont faites.
+  function palier(vu: JoueurVu): HTMLElement {
+    const bloc = elem("section", "wm-staff__bloc wm-staff__palier");
+    const dit = elem("p", "wm-staff__mot", "Un instant…");
+    dit.setAttribute("role", "status");
+    const liste = elem("ul", "wm-staff__medaille-liste");
+    bloc.append(elem("h4", "wm-staff__surtitre", "Son palier et ses missions"), dit, liste);
+
+    const demander = async (
+      fonction: string,
+      p: Record<string, unknown>,
+      b: HTMLButtonElement | null,
+    ): Promise<void> => {
+      if (b !== null) b.disabled = true;
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        peindre(
+          await appel(acces, jeton, fonction, { forumUserId: vu.forumUserId, ...p }),
+        );
+      } catch (e) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(e);
+        if (b !== null) b.disabled = false;
+      }
+    };
+
+    const peindre = (brut: unknown): void => {
+      const p = palierDepuis(brut);
+      dit.className = "wm-staff__mot";
+      if (p === null) {
+        dit.textContent = "Rien à noter : palier 3 atteint, ou personnage sans groupe.";
+        liste.replaceChildren();
+        return;
+      }
+      const jour = dateCourte(p.auPlusTot.toISOString().slice(0, 10));
+      dit.textContent = `Palier ${p.palier}. Vers le palier ${p.vers} : ${p.faits} objectifs ` +
+        `sur ${p.objectifs.length}, ouverture au plus tôt le ${jour}.`;
+      liste.replaceChildren(
+        ...p.objectifs.filter((o) => o.genre === "mission").map((o, i) => {
+          const li = elem("li", "wm-staff__ligne");
+          const txt = elem("div", "wm-staff__ligne-texte");
+          txt.append(
+            elem("strong", "wm-staff__nom", `Mission ${i + 1} du palier ${p.vers}`),
+            elem("span", "wm-staff__date", o.fait ? "faite" : "pas encore faite"),
+          );
+          const b = bouton("wm-staff__creux wm-staff__mission", o.fait ? "Retirer" : "Faite");
+          b.setAttribute(
+            "aria-label",
+            o.fait ? `Retirer la mission ${i + 1}` : `Noter la mission ${i + 1} comme faite`,
+          );
+          b.addEventListener(
+            "click",
+            () => void demander("noter_une_mission", { clef: o.clef, faite: !o.fait }, b),
+          );
+          li.append(txt, b);
+          return li;
+        }),
+      );
+    };
+
+    void demander("missions_du_membre", {}, null);
     return bloc;
   }
 

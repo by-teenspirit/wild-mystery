@@ -10,12 +10,15 @@
 //  mesures que celles qui décernent : l'écran ne peut pas promettre
 //  autre chose que ce qui tombera.
 // ════════════════════════════════════════════════════════════════════
+import { palierDepuis, type PalierSuivi } from "./palier-du-carnet.ts";
 import type { Catalogue, Categorie, Medaille, Serie } from "../domaine/medailles.ts";
 
 export type Lieu = { readonly groupe: string; readonly nom: string; readonly visite: boolean };
 export type Presence = { readonly nom: string; readonly jour: string };
 
 export type Avancement = {
+  /** Ce qu'il reste avant le palier suivant (0185). */
+  readonly palier: PalierSuivi | null;
   readonly stats: Readonly<Record<string, number>>;
   readonly mesures: Readonly<Record<string, number>>;
   /** La clef de la médaille, et le jour où elle est tombée. */
@@ -40,6 +43,7 @@ export function avancementDepuis(brut: unknown): Avancement | null {
   if (typeof brut !== "object" || brut === null || !("mesures" in brut)) return null;
   const b = brut as Record<string, unknown>;
   return {
+    palier: palierDepuis(b.palier),
     stats: nombres(b.stats),
     mesures: nombres(b.mesures),
     obtenues: new Map(

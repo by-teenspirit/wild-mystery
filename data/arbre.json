@@ -1,69 +1,68 @@
 {
   "_": "L'ARBRE DES PALIERS. Dix objectifs par palier : quatre communs, quatre quêtes de sa maison, deux missions. « 2 missions par groupe, 4 quêtes pour ta maison, 4 communs. » — 26 novembre.",
-  "_couches": "LES TROIS COUCHES SE DISTINGUENT PAR QUI LES ÉCRIT, et c'est la seule question qui compte : dix × deux paliers × six maisons font CENT VINGT objectifs, et la V1 en a laissé douze. Les COMMUNS et les QUÊTES sont des faits de jeu que la base compte — pas une ligne de prose, pas une relecture du staff. Seules les MISSIONS sont écrites, et il en faut vingt-quatre.",
-  "_vivier": "LES QUARANTE-HUIT QUÊTES TIENNENT EN DOUZE MESURES. Chaque maison en choisit quatre dans un vivier commun, selon son avantage — le Hardi fouille parce que le sien relance une fouille bredouille, le Jovial cherche des fossiles parce que les siens sont doublés — et deux maisons partagent une mesure avec des seuils différents. Sans ce vivier, quarante-huit quêtes auraient demandé quarante-huit requêtes SQL.",
-  "_mesures": "SEIZE MESURES EN TOUT : quatre pour les communs, douze pour le vivier des quêtes. Le palier 3 reprend les mesures du palier 2 avec un seuil plus haut, jamais une mesure neuve — chaque mesure de plus est une requête à écrire et à tenir. La relève en compte trois aujourd'hui (badges, zones, chromatiques) ; les autres sont une migration et pas une devinette, les tables existent toutes.",
-  "_aecrire": "DOUZE MISSIONS MANQUENT sur vingt-quatre. Brave en a quatre, Hardi trois, Doux deux, Sérieux, Malin et Jovial une chacun. Les cases vides restent vides : les écrire à la place de Callista serait pire que de montrer le trou, et elles ne bloquent pas la porte tant qu'elles le sont.",
+  "_couches": "LES TROIS COUCHES SE DISTINGUENT PAR QUI LES REMPLIT. Les COMMUNS et les QUÊTES sont des faits de jeu que la base compte (0185). Les MISSIONS sont écrites et données par le staff, qui les note dans le panneau ; elles ne s'affichent pas : « les missions, on ne les affiche pas parce que nous les écrivons nous-mêmes » — 27 décembre.",
+  "_vivier": "CHAQUE GROUPE A QUATRE QUÊTES, choisies selon son avantage et recalculées le 27 décembre sur 15 puis 75 réponses, une action chacune. « Compléter une zone » a disparu : une zone compte 59 à 72 espèces et demanderait environ 800 recherches. « Encaisser des K.O. » aussi : elle poussait à perdre exprès.",
+  "_mesures": "TOUTES SORTENT DE `mesures_de_palier` (0185). Le palier 3 reprend celles du palier 2 avec un seuil plus haut, et ses nombres sont des totaux depuis le début.",
   "parPalier": 10,
   "communs": {
     "2": [
       {
-        "clef": "c2-jours",
-        "titre": "Clôturer des RP sur 10 jours différents",
+        "clef": "c2-reponses",
+        "titre": "Écrire 15 réponses de RP de 300 mots",
         "genre": "commun",
-        "mesure": "jours_de_rp",
-        "seuil": 10
-      },
-      {
-        "clef": "c2-captures",
-        "titre": "Capturer 15 espèces différentes",
-        "genre": "commun",
-        "mesure": "especes_attrapees",
+        "mesure": "reponses",
         "seuil": 15
       },
       {
-        "clef": "c2-niveau",
-        "titre": "Avoir un Pokémon niveau 25",
+        "clef": "c2-especes",
+        "titre": "Croiser 6 espèces différentes",
         "genre": "commun",
-        "mesure": "niveau_max",
-        "seuil": 25
+        "mesure": "especes_croisees",
+        "seuil": 6
       },
       {
-        "clef": "c2-zones",
-        "titre": "Visiter les 6 zones du palier 1",
+        "clef": "c2-lieux",
+        "titre": "Écrire dans 4 lieux différents, zones ou villes",
         "genre": "commun",
-        "mesure": "zones_visitees",
-        "seuil": 6
+        "mesure": "lieux",
+        "seuil": 4
+      },
+      {
+        "clef": "c2-partenaires",
+        "titre": "Jouer avec 3 personnes différentes",
+        "genre": "commun",
+        "mesure": "partenaires",
+        "seuil": 3
       }
     ],
     "3": [
       {
-        "clef": "c3-jours",
-        "titre": "Clôturer des RP sur 30 jours différents",
+        "clef": "c3-reponses",
+        "titre": "Écrire 75 réponses de RP de 300 mots",
         "genre": "commun",
-        "mesure": "jours_de_rp",
+        "mesure": "reponses",
+        "seuil": 75
+      },
+      {
+        "clef": "c3-especes",
+        "titre": "Croiser 30 espèces différentes",
+        "genre": "commun",
+        "mesure": "especes_croisees",
         "seuil": 30
       },
       {
-        "clef": "c3-captures",
-        "titre": "Capturer 50 espèces différentes",
+        "clef": "c3-lieux",
+        "titre": "Écrire dans 14 lieux différents, zones ou villes",
         "genre": "commun",
-        "mesure": "especes_attrapees",
-        "seuil": 50
+        "mesure": "lieux",
+        "seuil": 14
       },
       {
-        "clef": "c3-niveau",
-        "titre": "Avoir un Pokémon niveau 45",
+        "clef": "c3-partenaires",
+        "titre": "Jouer avec 8 personnes différentes",
         "genre": "commun",
-        "mesure": "niveau_max",
-        "seuil": 45
-      },
-      {
-        "clef": "c3-zones",
-        "titre": "Visiter les 12 zones des paliers 1 et 2",
-        "genre": "commun",
-        "mesure": "zones_visitees",
-        "seuil": 12
+        "mesure": "partenaires",
+        "seuil": 8
       }
     ]
   },
@@ -76,81 +75,81 @@
         "2": [
           {
             "clef": "hardi-2-q1",
-            "titre": "Fouiller 30 fois",
+            "titre": "Fouiller 5 fois",
             "genre": "maison",
             "mesure": "fouilles",
-            "seuil": 30
-          },
-          {
-            "clef": "hardi-2-q2",
-            "titre": "Revenir 5 fois dans la même zone",
-            "genre": "maison",
-            "mesure": "retours_zone",
             "seuil": 5
           },
           {
-            "clef": "hardi-2-q3",
-            "titre": "Compléter une zone",
+            "clef": "hardi-2-q2",
+            "titre": "Revenir 2 fois dans la même zone",
             "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 1
+            "mesure": "retours_zone",
+            "seuil": 2
+          },
+          {
+            "clef": "hardi-2-q3",
+            "titre": "Croiser 4 espèces dans une même zone",
+            "genre": "maison",
+            "mesure": "especes_meme_zone",
+            "seuil": 4
           },
           {
             "clef": "hardi-2-q4",
-            "titre": "Gagner 3 combats",
+            "titre": "Gagner un combat",
             "genre": "maison",
             "mesure": "combats_gagnes",
-            "seuil": 3
+            "seuil": 1
           },
           {
             "clef": "hardi-2-m1",
-            "titre": "Faire gagner un LVL à son pokemon durant un rp.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "hardi-2-m2",
-            "titre": "Capturer trois pokemon d'un même type dans un rp.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           }
         ],
         "3": [
           {
             "clef": "hardi-3-q1",
-            "titre": "Fouiller 100 fois",
+            "titre": "Fouiller 25 fois",
             "genre": "maison",
             "mesure": "fouilles",
-            "seuil": 100
+            "seuil": 25
           },
           {
             "clef": "hardi-3-q2",
-            "titre": "Revenir 15 fois dans la même zone",
+            "titre": "Revenir 8 fois dans la même zone",
             "genre": "maison",
             "mesure": "retours_zone",
-            "seuil": 15
+            "seuil": 8
           },
           {
             "clef": "hardi-3-q3",
-            "titre": "Compléter 3 zones",
+            "titre": "Croiser 15 espèces dans une même zone",
             "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 3
+            "mesure": "especes_meme_zone",
+            "seuil": 15
           },
           {
             "clef": "hardi-3-q4",
-            "titre": "Gagner 10 combats",
+            "titre": "Gagner 4 combats",
             "genre": "maison",
             "mesure": "combats_gagnes",
-            "seuil": 10
+            "seuil": 4
           },
           {
             "clef": "hardi-3-m1",
-            "titre": "Michael voit en vous un futur prodige des combats pokemon et a décidé de vous inviter à la Tour Pyrite pour vous aider à vous améliorer.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "hardi-3-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ]
       }
@@ -163,64 +162,64 @@
         "2": [
           {
             "clef": "serieux-2-q1",
-            "titre": "Croiser 3 pokémon rares",
-            "genre": "maison",
-            "mesure": "rares_croises",
-            "seuil": 3
-          },
-          {
-            "clef": "serieux-2-q2",
-            "titre": "Compléter 2 zones",
-            "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 2
-          },
-          {
-            "clef": "serieux-2-q3",
-            "titre": "Fouiller 40 fois",
+            "titre": "Fouiller 4 fois",
             "genre": "maison",
             "mesure": "fouilles",
-            "seuil": 40
-          },
-          {
-            "clef": "serieux-2-q4",
-            "titre": "Avoir 4 types différents en équipe",
-            "genre": "maison",
-            "mesure": "types_en_equipe",
             "seuil": 4
           },
           {
+            "clef": "serieux-2-q2",
+            "titre": "Croiser 5 espèces dans une même zone",
+            "genre": "maison",
+            "mesure": "especes_meme_zone",
+            "seuil": 5
+          },
+          {
+            "clef": "serieux-2-q3",
+            "titre": "Croiser 2 Pokémon peu communs ou rares",
+            "genre": "maison",
+            "mesure": "peu_communs",
+            "seuil": 2
+          },
+          {
+            "clef": "serieux-2-q4",
+            "titre": "Avoir 3 types différents en équipe",
+            "genre": "maison",
+            "mesure": "types_en_equipe",
+            "seuil": 3
+          },
+          {
             "clef": "serieux-2-m1",
-            "titre": "Trouver un pokemon chromatique.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "serieux-2-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ],
         "3": [
           {
             "clef": "serieux-3-q1",
-            "titre": "Croiser 10 pokémon rares",
+            "titre": "Fouiller 25 fois",
             "genre": "maison",
-            "mesure": "rares_croises",
-            "seuil": 10
+            "mesure": "fouilles",
+            "seuil": 25
           },
           {
             "clef": "serieux-3-q2",
-            "titre": "Compléter 5 zones",
+            "titre": "Croiser 20 espèces dans une même zone",
             "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 5
+            "mesure": "especes_meme_zone",
+            "seuil": 20
           },
           {
             "clef": "serieux-3-q3",
-            "titre": "Fouiller 120 fois",
+            "titre": "Croiser 12 Pokémon peu communs ou rares",
             "genre": "maison",
-            "mesure": "fouilles",
-            "seuil": 120
+            "mesure": "peu_communs",
+            "seuil": 12
           },
           {
             "clef": "serieux-3-q4",
@@ -231,13 +230,13 @@
           },
           {
             "clef": "serieux-3-m1",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           },
           {
             "clef": "serieux-3-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ]
       }
@@ -250,41 +249,41 @@
         "2": [
           {
             "clef": "malin-2-q1",
-            "titre": "Avoir 4 types différents en équipe",
+            "titre": "Avoir 3 types différents en équipe",
             "genre": "maison",
             "mesure": "types_en_equipe",
-            "seuil": 4
+            "seuil": 3
           },
           {
             "clef": "malin-2-q2",
-            "titre": "Gagner un duel sans K.O.",
+            "titre": "Gagner un combat ou un duel sans K.O.",
             "genre": "maison",
-            "mesure": "duels_sans_ko",
+            "mesure": "sans_ko",
             "seuil": 1
           },
           {
             "clef": "malin-2-q3",
-            "titre": "Dépenser 5 000 pokédollars",
+            "titre": "Dépenser 800 pokédollars en boutique",
             "genre": "maison",
             "mesure": "depenses",
-            "seuil": 5000
+            "seuil": 800
           },
           {
             "clef": "malin-2-q4",
-            "titre": "Croiser 2 pokémon rares",
+            "titre": "Échanger 1 Pokémon",
             "genre": "maison",
-            "mesure": "rares_croises",
-            "seuil": 2
+            "mesure": "echanges",
+            "seuil": 1
           },
           {
             "clef": "malin-2-m1",
-            "titre": "Voir son pokemon être mis KO par un pokemon sauvage durant un rp capture.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "malin-2-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ],
         "3": [
@@ -297,34 +296,34 @@
           },
           {
             "clef": "malin-3-q2",
-            "titre": "Gagner 3 duels sans K.O.",
+            "titre": "Gagner 5 combats ou duels sans K.O.",
             "genre": "maison",
-            "mesure": "duels_sans_ko",
-            "seuil": 3
+            "mesure": "sans_ko",
+            "seuil": 5
           },
           {
             "clef": "malin-3-q3",
-            "titre": "Dépenser 20 000 pokédollars",
+            "titre": "Dépenser 3 000 pokédollars en boutique",
             "genre": "maison",
             "mesure": "depenses",
-            "seuil": 20000
+            "seuil": 3000
           },
           {
             "clef": "malin-3-q4",
-            "titre": "Croiser 6 pokémon rares",
+            "titre": "Échanger 3 Pokémon",
             "genre": "maison",
-            "mesure": "rares_croises",
-            "seuil": 6
+            "mesure": "echanges",
+            "seuil": 3
           },
           {
             "clef": "malin-3-m1",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           },
           {
             "clef": "malin-3-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ]
       }
@@ -337,14 +336,14 @@
         "2": [
           {
             "clef": "doux-2-q1",
-            "titre": "Clôturer 3 RP à plusieurs",
+            "titre": "Clôturer 2 RP à plusieurs",
             "genre": "maison",
             "mesure": "rp_a_plusieurs",
-            "seuil": 3
+            "seuil": 2
           },
           {
             "clef": "doux-2-q2",
-            "titre": "Confier 1 pokémon à la pension",
+            "titre": "Confier 1 Pokémon à la pension",
             "genre": "maison",
             "mesure": "pensions",
             "seuil": 1
@@ -358,60 +357,60 @@
           },
           {
             "clef": "doux-2-q4",
-            "titre": "Compléter une zone",
+            "titre": "Croiser 4 espèces dans une même zone",
             "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 1
+            "mesure": "especes_meme_zone",
+            "seuil": 4
           },
           {
             "clef": "doux-2-m1",
-            "titre": "Trouver un pokemon femelle et mâle du même type pour un éleveur.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "doux-2-m2",
-            "titre": "Capturer un couple de Pokemon identique.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           }
         ],
         "3": [
           {
             "clef": "doux-3-q1",
-            "titre": "Clôturer 8 RP à plusieurs",
+            "titre": "Clôturer 10 RP à plusieurs",
             "genre": "maison",
             "mesure": "rp_a_plusieurs",
-            "seuil": 8
+            "seuil": 10
           },
           {
             "clef": "doux-3-q2",
-            "titre": "Confier 3 pokémon à la pension",
+            "titre": "Confier 5 Pokémon à la pension",
             "genre": "maison",
             "mesure": "pensions",
-            "seuil": 3
-          },
-          {
-            "clef": "doux-3-q3",
-            "titre": "Avoir 5 types différents en équipe",
-            "genre": "maison",
-            "mesure": "types_en_equipe",
             "seuil": 5
           },
           {
-            "clef": "doux-3-q4",
-            "titre": "Compléter 2 zones",
+            "clef": "doux-3-q3",
+            "titre": "Avoir 6 types différents en équipe",
             "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 2
+            "mesure": "types_en_equipe",
+            "seuil": 6
+          },
+          {
+            "clef": "doux-3-q4",
+            "titre": "Croiser 15 espèces dans une même zone",
+            "genre": "maison",
+            "mesure": "especes_meme_zone",
+            "seuil": 15
           },
           {
             "clef": "doux-3-m1",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           },
           {
             "clef": "doux-3-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ]
       }
@@ -424,80 +423,80 @@
         "2": [
           {
             "clef": "brave-2-q1",
-            "titre": "Gagner 3 combats",
+            "titre": "Gagner un combat",
             "genre": "maison",
             "mesure": "combats_gagnes",
-            "seuil": 3
-          },
-          {
-            "clef": "brave-2-q2",
-            "titre": "Encaisser 3 K.O. sans fuir",
-            "genre": "maison",
-            "mesure": "ko_encaisses",
-            "seuil": 3
-          },
-          {
-            "clef": "brave-2-q3",
-            "titre": "Gagner un duel sans K.O.",
-            "genre": "maison",
-            "mesure": "duels_sans_ko",
             "seuil": 1
           },
           {
-            "clef": "brave-2-q4",
-            "titre": "Fouiller 20 fois",
+            "clef": "brave-2-q2",
+            "titre": "Aller au bout de un duel",
             "genre": "maison",
-            "mesure": "fouilles",
-            "seuil": 20
+            "mesure": "duels_finis",
+            "seuil": 1
+          },
+          {
+            "clef": "brave-2-q3",
+            "titre": "Jouer 8 tours de combat",
+            "genre": "maison",
+            "mesure": "tours_de_combat",
+            "seuil": 8
+          },
+          {
+            "clef": "brave-2-q4",
+            "titre": "Envoyer 2 Pokémon différents au combat",
+            "genre": "maison",
+            "mesure": "pokemon_au_combat",
+            "seuil": 2
           },
           {
             "clef": "brave-2-m1",
-            "titre": "Combattre à deux contre un duo maléfique.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "brave-2-m2",
-            "titre": "Entraîner son équipe complète contre un PNJ.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           }
         ],
         "3": [
           {
             "clef": "brave-3-q1",
-            "titre": "Gagner 10 combats",
+            "titre": "Gagner 6 combats",
             "genre": "maison",
             "mesure": "combats_gagnes",
-            "seuil": 10
+            "seuil": 6
           },
           {
             "clef": "brave-3-q2",
-            "titre": "Encaisser 10 K.O. sans fuir",
+            "titre": "Aller au bout de 3 duels",
             "genre": "maison",
-            "mesure": "ko_encaisses",
-            "seuil": 10
+            "mesure": "duels_finis",
+            "seuil": 3
           },
           {
             "clef": "brave-3-q3",
-            "titre": "Gagner 4 duels sans K.O.",
+            "titre": "Jouer 35 tours de combat",
             "genre": "maison",
-            "mesure": "duels_sans_ko",
-            "seuil": 4
+            "mesure": "tours_de_combat",
+            "seuil": 35
           },
           {
             "clef": "brave-3-q4",
-            "titre": "Fouiller 70 fois",
+            "titre": "Envoyer 6 Pokémon différents au combat",
             "genre": "maison",
-            "mesure": "fouilles",
-            "seuil": 70
+            "mesure": "pokemon_au_combat",
+            "seuil": 6
           },
           {
             "clef": "brave-3-m1",
-            "titre": "Participer à un défi de la rue contre un autre membre pour un combat.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "brave-3-m2",
-            "titre": "Capturer un Pokémon Obscur pour le Prof. Syrus",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           }
         ]
@@ -511,85 +510,128 @@
         "2": [
           {
             "clef": "jovial-2-q1",
-            "titre": "Trouver 2 morceaux de fossile",
+            "titre": "Fouiller 6 fois",
             "genre": "maison",
-            "mesure": "morceaux_fossile",
-            "seuil": 2
+            "mesure": "fouilles",
+            "seuil": 6
           },
           {
             "clef": "jovial-2-q2",
-            "titre": "Compléter une zone",
+            "titre": "Trouver un morceau de fossile",
             "genre": "maison",
-            "mesure": "zones_completes",
+            "mesure": "morceaux_de_fossile",
             "seuil": 1
           },
           {
             "clef": "jovial-2-q3",
-            "titre": "Fouiller 25 fois",
+            "titre": "Fouiller 3 zones différentes",
             "genre": "maison",
-            "mesure": "fouilles",
-            "seuil": 25
+            "mesure": "zones_fouillees",
+            "seuil": 3
           },
           {
             "clef": "jovial-2-q4",
-            "titre": "Croiser 2 pokémon rares",
+            "titre": "Croiser 4 espèces dans une même zone",
             "genre": "maison",
-            "mesure": "rares_croises",
-            "seuil": 2
+            "mesure": "especes_meme_zone",
+            "seuil": 4
           },
           {
             "clef": "jovial-2-m1",
-            "titre": "Aider une petite fille à retrouver son pokemon dans un rp.",
+            "titre": "Mission donnée par le staff",
             "genre": "mission"
           },
           {
             "clef": "jovial-2-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ],
         "3": [
           {
             "clef": "jovial-3-q1",
-            "titre": "Trouver 6 morceaux de fossile",
+            "titre": "Fouiller 35 fois",
             "genre": "maison",
-            "mesure": "morceaux_fossile",
-            "seuil": 6
+            "mesure": "fouilles",
+            "seuil": 35
           },
           {
             "clef": "jovial-3-q2",
-            "titre": "Compléter 3 zones",
+            "titre": "Trouver 6 morceaux de fossile",
             "genre": "maison",
-            "mesure": "zones_completes",
-            "seuil": 3
-          },
-          {
-            "clef": "jovial-3-q3",
-            "titre": "Fouiller 80 fois",
-            "genre": "maison",
-            "mesure": "fouilles",
-            "seuil": 80
-          },
-          {
-            "clef": "jovial-3-q4",
-            "titre": "Croiser 6 pokémon rares",
-            "genre": "maison",
-            "mesure": "rares_croises",
+            "mesure": "morceaux_de_fossile",
             "seuil": 6
           },
           {
+            "clef": "jovial-3-q3",
+            "titre": "Fouiller 9 zones différentes",
+            "genre": "maison",
+            "mesure": "zones_fouillees",
+            "seuil": 9
+          },
+          {
+            "clef": "jovial-3-q4",
+            "titre": "Croiser 15 espèces dans une même zone",
+            "genre": "maison",
+            "mesure": "especes_meme_zone",
+            "seuil": 15
+          },
+          {
             "clef": "jovial-3-m1",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           },
           {
             "clef": "jovial-3-m2",
-            "titre": "",
-            "genre": "a-ecrire"
+            "titre": "Mission donnée par le staff",
+            "genre": "mission"
           }
         ]
       }
     }
   ],
-  "_communs": "LES QUATRE COMMUNS, REVUS LE 27 DÉCEMBRE : « on trouve [les missions communes] bien trop simples. Monter d'un palier doit rester difficile », et des RP solos de 300 mots s'enchaînent à dix par jour. On compte donc des JOURS de clôture, des espèces CAPTURÉES (pas croisées), le plus haut niveau de ses Pokémon et les zones visitées. Les quatre mesures sont rendues par mesures_du_joueur (0184) ; les badges n'y sont pas, faute de quoi que ce soit qui les pose."
+  "_communs": "LES QUATRE COMMUNS, validés par Callista le 27 décembre sur les rythmes mesurés de Basique et Be.Wild : un message ne porte qu'une action, donc 15 puis 75 réponses bornent tout le reste. Ils remplacent ceux de la 0184 (jours de RP, espèces capturées, niveau), au choix de Callista le même jour. Les seuils sont AUSSI en base (objectif_de_palier) : un essai de contrat compare les deux.",
+  "delais": {
+    "2": {
+      "mois": 3,
+      "coupDePouce": 9
+    },
+    "3": {
+      "mois": 12,
+      "coupDePouce": 18
+    },
+    "objectifsDuCoupDePouce": 8
+  },
+  "_delais": "EN MOIS. Au plus tôt 3 mois après la validation pour le palier 2, 12 mois après le palier 2 pour le palier 3. Le coup de pouce : 8 objectifs sur 10 suffisent au bout de 9 mois au palier 1, de 18 mois au palier 2.",
+  "_missionsV1": "Les douze missions de la V1, gardées pour le staff. Aucune page ne les lit.",
+  "missionsV1": {
+    "hardi-2": [
+      "Faire gagner un LVL à son pokemon durant un rp.",
+      "Capturer trois pokemon d'un même type dans un rp."
+    ],
+    "hardi-3": [
+      "Michael voit en vous un futur prodige des combats pokemon et a décidé de vous inviter à la Tour Pyrite pour vous aider à vous améliorer."
+    ],
+    "serieux-2": [
+      "Trouver un pokemon chromatique."
+    ],
+    "malin-2": [
+      "Voir son pokemon être mis KO par un pokemon sauvage durant un rp capture."
+    ],
+    "doux-2": [
+      "Trouver un pokemon femelle et mâle du même type pour un éleveur.",
+      "Capturer un couple de Pokemon identique."
+    ],
+    "brave-2": [
+      "Combattre à deux contre un duo maléfique.",
+      "Entraîner son équipe complète contre un PNJ."
+    ],
+    "brave-3": [
+      "Participer à un défi de la rue contre un autre membre pour un combat.",
+      "Capturer un Pokémon Obscur pour le Prof. Syrus"
+    ],
+    "jovial-2": [
+      "Aider une petite fille à retrouver son pokemon dans un rp."
+    ]
+  }
 }

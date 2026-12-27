@@ -1012,8 +1012,8 @@ console.log("\n── membres : chercher par le début du nom ──");
   );
   ok("avec un lien vers son profil", tete.profil === "/u7", tete);
   ok(
-    "OFFRIR VIENT EN PREMIER, puis les médailles et les événements",
-    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Médailles à décerner toi-même","Les événements du forum"]',
+    "OFFRIR VIENT EN PREMIER, puis le palier, les médailles et les événements",
+    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Son palier et ses missions","Médailles à décerner toi-même","Les événements du forum"]',
     tete.ordre,
   );
   ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
@@ -1719,6 +1719,51 @@ const contraste = (p, sel) =>
 }
 
 // ── LES ÉVÉNEMENTS DU FORUM (0179) ──────────────────────────────────
+{
+  //  ── LE PALIER ET SES MISSIONS (0185) ────────────────────────────
+  const vu = (faite) => ({
+    palier: 1,
+    vers: 2,
+    auPlusTot: "2027-02-14T10:00:00+00:00",
+    coupDePouce: "2027-08-14T10:00:00+00:00",
+    objectifs: [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        clef: `x${i}`,
+        titre: "x",
+        genre: "commun",
+        vaut: 1,
+        seuil: 1,
+        fait: i < 5,
+      })),
+      { clef: "mission-2-1", titre: "M", genre: "mission", vaut: null, seuil: null, fait: faite },
+      { clef: "mission-2-2", titre: "M", genre: "mission", vaut: null, seuil: null, fait: false },
+    ],
+  });
+  const { p, envois, erreurs } = await monter(nav, {
+    largeur: 390,
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      evenements_du_membre: () => [],
+      missions_du_membre: () => vu(false),
+      noter_une_mission: () => vu(true),
+    },
+  });
+  await chercher(p, "win");
+  await p.waitForSelector(".wm-staff__mission");
+  const mot = () => p.textContent(".wm-staff__palier .wm-staff__mot");
+  const avant = await mot();
+  await p.click(".wm-staff__mission");
+  await p.waitForTimeout(150);
+  const note = envois.filter((e) => e.fonction === "noter_une_mission").map((e) => e.p);
+  ok(
+    "UNE MISSION FAITE SE NOTE D'UN CLIC, et le compte monte",
+    avant.includes("5 objectifs sur 10") && (await mot()).includes("6 objectifs sur 10") &&
+      note[0].clef === "mission-2-1" && note[0].faite === true &&
+      await p.textContent(".wm-staff__mission") === "Retirer" && erreurs.length === 0,
+    { avant, apres: await mot(), note, erreurs },
+  );
+}
+
 {
   let vus = [{ id: 1, nom: "Halloween", jour: "2026-10-31", present: false }];
   const { p, envois, erreurs } = await monter(nav, {

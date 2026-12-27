@@ -154,17 +154,55 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     }
   });
 
-  Deno.test("CHAQUE OBJECTIF COMMUN DES PALIERS SE COMPTE EN BASE (0184)", async () => {
-    //  « vérifie que tout soit vérifiable » — 27 décembre. Chaque mesure
-    //  des objectifs communs de data/arbre.json doit sortir de
-    //  mesures_du_joueur, et dix clôtures le même jour comptent pour un.
-    await decor(PGURL);
+  Deno.test("LA BASE ET data/arbre.json DISENT LES MÊMES OBJECTIFS (0185)", async () => {
+    //  Les seuils sont écrits deux fois : l'annexe lit le fichier, la
+    //  relève lit la table. S'ils divergent, on promet à quelqu'un un
+    //  palier que la base lui refuse.
     const arbre = JSON.parse(
       await Deno.readTextFile(new URL("../../data/arbre.json", import.meta.url)),
     );
-    const voulues = new Set<string>(
-      [...arbre.communs["2"], ...arbre.communs["3"]].map((o: { mesure: string }) => o.mesure),
+    type O = { clef: string; titre: string; genre: string; mesure: string; seuil: number };
+    const duFichier: string[] = [];
+    for (const palier of ["2", "3"]) {
+      const listes: [string, O[]][] = [
+        ["", arbre.communs[palier]],
+        ...arbre.branches.map((
+          b: { clef: string; paliers: Record<string, O[]> },
+        ) => [b.clef, b.paliers[palier]] as [string, O[]]),
+      ];
+      for (const [groupe, objectifs] of listes) {
+        for (const o of objectifs.filter((x) => x.genre !== "mission")) {
+          duFichier.push([o.clef, palier, groupe, o.titre, o.mesure, o.seuil].join("|"));
+        }
+      }
+    }
+    const enBase = (await psql(
+      PGURL,
+      `select concat_ws('|', clef, palier, coalesce(groupe, ''), titre, mesure, seuil)
+         from objectif_de_palier;`,
+    )).trim().split("\n");
+    assertEquals(enBase.sort(), duFichier.sort());
+
+    await decor(PGURL);
+    const m = JSON.parse(await psql(PGURL, `select mesures_de_palier('${MOI}');`));
+    for (const l of duFichier) {
+      const mesure = l.split("|")[4];
+      assertEquals(typeof m[mesure], "number", `la base ne compte pas « ${mesure} »`);
+    }
+    //  LES DÉLAIS AUSSI SONT ÉCRITS DEUX FOIS.
+    const corps = await psql(
+      PGURL,
+      `select prosrc from pg_proc where proname = 'palier_du_joueur';`,
     );
+    for (const p of ["2", "3"]) {
+      assertStringIncludes(corps, `interval '${arbre.delais[p].mois} months'`);
+      assertStringIncludes(corps, `interval '${arbre.delais[p].coupDePouce} months'`);
+    }
+    assertStringIncludes(corps, `v_faits >= ${arbre.delais.objectifsDuCoupDePouce})`);
+  });
+
+  Deno.test("LES JOURS DE CLÔTURE SE COMPTENT À L'HEURE DE PARIS (0184)", async () => {
+    await decor(PGURL);
     await psql(
       PGURL,
       `insert into rp (joueur_id, sujet_id, titre, forum_id, etat, description, ordre) values
@@ -178,7 +216,6 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     );
     try {
       const m = JSON.parse(await psql(PGURL, `select mesures_du_joueur('${MOI}');`));
-      for (const k of voulues) assert(k in m, `la base ne compte pas « ${k} »`);
       //  Trois clôtures sur deux jours de Paris.
       assertEquals(m.jours_de_rp, 2);
       assertEquals(typeof m.niveau_max, "number");

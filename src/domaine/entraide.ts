@@ -70,6 +70,11 @@ export function pseudosCites(corps: string): string[] {
  *  citations, sans les balises. La signature et la colonne de profil
  *  sont hors de `div.content`. */
 export function longueurDuTexte(corps: string): number {
+  return texteDuMessage(corps).length;
+}
+
+/** Le texte lui-même, sur une ligne. */
+export function texteDuMessage(corps: string): string {
   const debut = corps.search(/<div\b[^>]*\bclass="[^"]*\bcontent\b/i);
   let texte = debut < 0 ? corps : corps.slice(debut);
   const fin = texte.search(/<div\b[^>]*\bclass="[^"]*\b(?:signature|user_sig|post-footer)\b/i);
@@ -79,5 +84,5 @@ export function longueurDuTexte(corps: string): number {
     .replace(/<[^>]*>/g, " ")
     .replace(/&[a-z0-9#]+;/gi, " ")
     .replace(/\s+/g, " ")
-    .trim().length;
+    .trim();
 }

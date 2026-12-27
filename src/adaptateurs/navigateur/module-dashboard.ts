@@ -36,6 +36,7 @@ import {
   prochainNiveauEnPension,
   quandEnMots,
 } from "../../navigateur/dashboard.ts";
+import { compteDe, motDuDelai, partDe } from "../../navigateur/palier-du-carnet.ts";
 import type { Avancement } from "../../navigateur/medailles-du-carnet.ts";
 import { type Decor, sprite } from "./module-carnet.ts";
 import { COMPTES } from "./module-tcard.ts";
@@ -329,6 +330,11 @@ function leDashboard(doc: Document): HTMLElement[] {
         doc,
         "div",
         { class: "wm-dash__colonne" },
+        h(doc, "section", {
+          class: "wm-dash__bloc wm-dash__palier",
+          "data-wm-dash-palier": true,
+          hidden: true,
+        }),
         defi,
         h(doc, "div", { "data-wm-dash-coin": true, hidden: true }),
       ),
@@ -612,6 +618,68 @@ function pastille(doc: Document, onglet: ClefDOnglet, n: number): void {
 }
 
 // ── les chiffres ────────────────────────────────────────────────────
+
+/** Ce qu'il reste avant le palier suivant (0185). Le bloc reste caché au
+ *  palier 3, et tant que la base ne sait pas répondre. */
+export function poserLePalier(doc: Document, a: Avancement, maintenant = new Date()): void {
+  const bloc = doc.querySelector<HTMLElement>("[data-wm-dash-palier]");
+  if (bloc === null) return;
+  const p = a.palier;
+  bloc.hidden = p === null;
+  if (p === null) return;
+  const groupes = [
+    { genre: "commun", mot: "Pour tout le monde" },
+    { genre: "groupe", mot: "Pour ton groupe" },
+    { genre: "mission", mot: "Tes missions" },
+  ] as const;
+  bloc.replaceChildren(
+    h(
+      doc,
+      "div",
+      { class: "wm-dash__entete" },
+      h(doc, "h2", { class: "wm-dash__titre" }, `Vers le palier ${p.vers}`),
+      h(doc, "p", { class: "wm-dash__dit" }, `${p.faits} sur ${p.objectifs.length}`),
+    ),
+    h(doc, "p", { class: "wm-dash__dit" }, motDuDelai(p, maintenant)),
+    ...groupes.map(({ genre, mot }) =>
+      h(
+        doc,
+        "div",
+        { class: "wm-dash__objectifs" },
+        h(doc, "h3", { class: "wm-dash__soustitre" }, mot),
+        h(
+          doc,
+          "ul",
+          { class: "wm-dash__objectifs-liste" },
+          ...p.objectifs.filter((o) => o.genre === genre).map((o) =>
+            h(
+              doc,
+              "li",
+              {
+                class: `wm-dash__objectif${o.fait ? " wm-dash__objectif--fait" : ""}`,
+                "data-wm-dash-objectif": o.clef,
+              },
+              h(
+                doc,
+                "p",
+                { class: "wm-dash__objectif-ligne" },
+                h(doc, "span", {}, o.titre),
+                h(doc, "b", {}, compteDe(o)),
+              ),
+              ...(o.fait || o.seuil === null
+                ? []
+                : [jauge(doc, partDe(o), `${partDe(o)} % de cet objectif`)]),
+            )
+          ),
+        ),
+      )
+    ),
+    h(doc, "a", {
+      class: "wm-dash__bouton",
+      href: "/h8-progresser-dans-rhode",
+    }, "Comment on progresse"),
+  );
+}
 
 /** Les seize chiffres de la Trainer Card, sous le même nom : deux listes
  *  finiraient par ne plus dire la même chose. */

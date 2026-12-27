@@ -299,7 +299,7 @@ def dessin(arbre):
                 #  UNE MISSION PAS ENCORE ÉCRITE SE DESSINE COMME UNE
                 #  MISSION : elle le sera, et le dessin ne doit pas
                 #  changer de forme ce jour-là.
-                genre = "mission" if ob["genre"] in ("mission", "a-ecrire") else "maison"
+                genre = ob["genre"]
                 #  LES PERLES SONT MISES DE CÔTÉ ET DESSINÉES EN
                 #  DERNIER. SVG n'a pas de `z-index` : l'ordre du
                 #  document EST l'ordre d'empilement. Posée ici, la
@@ -378,7 +378,7 @@ def ligne(ob):
     annexe. Un objectif commun ou de maison, lui, est le même pour
     tout le monde ; s'il n'est pas encore écrit, la ligne disparaît
     plutôt que d'afficher un trou — « enlève le reste à écrire »."""
-    if ob["genre"] in ("mission", "a-ecrire"):
+    if ob["genre"] == "mission":
         return '<li class="wm-paliers__objectif">{}</li>'.format(E(MISSION))
     if ob["titre"].strip() == "":
         return ""
@@ -394,6 +394,21 @@ def liste(titre, objets, genre):
         '<p class="wm-paliers__bloc-titre">{}</p>'
         '<ul class="wm-paliers__liste">{}</ul></div>'
     ).format(genre, E(titre), lignes)
+
+
+def delais(d):
+    """Quand la porte peut s'ouvrir (0185). Les nombres viennent de
+    `data/arbre.json` : un essai de contrat les compare à la base."""
+    return (
+        '<div class="wm-encart"><span class="wm-encart__etiquette">Les délais</span>'
+        '<p style="margin: 0 0 8px">Le palier 2 s\'ouvre au plus tôt <strong>{a} mois</strong> '
+        "après votre validation, le palier 3 au plus tôt <strong>{b} mois</strong> après le "
+        "palier 2. Les nombres du palier 3 comptent tout depuis votre arrivée.</p>"
+        '<p style="margin: 0">Il faut remplir les 10 objectifs. Si vous écrivez lentement, '
+        "<strong>{n} suffisent</strong> au bout de {c} mois au palier 1, et de {e} mois au "
+        "palier 2.</p></div>"
+    ).format(a=d["2"]["mois"], b=d["3"]["mois"], c=d["2"]["coupDePouce"],
+             e=d["3"]["coupDePouce"], n=d["objectifsDuCoupDePouce"])
 
 
 def onglet_des_paliers(arbre):
@@ -427,7 +442,7 @@ def onglet_des_paliers(arbre):
                             "maison"),
                     x=liste("DEUX MISSIONS",
                             [o for o in m["paliers"][p]
-                             if o["genre"] in ("mission", "a-ecrire")], "mission"),
+                             if o["genre"] == "mission"], "mission"),
                 )
                 for p in ("2", "3")
             ),
@@ -441,7 +456,7 @@ def onglet_des_paliers(arbre):
         '<span data-wm-genre="commun"><i></i>4 objectifs communs, sur le tronc</span>'
         '<span data-wm-genre="maison"><i></i>4 objectifs de ta maison</span>'
         '<span data-wm-genre="mission"><i></i>2 missions</span></p>'
-        + communs + maisons + "</div>"
+        + delais(arbre["delais"]) + communs + maisons + "</div>"
     )
 
 

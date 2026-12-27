@@ -58,6 +58,7 @@ import {
   direDesMedailles,
   poserCeQuiAttend,
   poserLeDashboard,
+  poserLePalier,
   poserLesChiffres,
 } from "../src/adaptateurs/navigateur/module-dashboard.ts";
 import { poserLesMedailles } from "../src/adaptateurs/navigateur/module-medailles.ts";
@@ -732,6 +733,7 @@ async function poserLAvancement(
   }
   const avancement = avancementDepuis(await r.json().catch(() => null));
   if (avancement === null) return false;
+  poserLePalier(document, avancement);
   const catalogue = catalogueDepuis(livre);
   poserLesChiffres(document, carnet, decor, avancement, catalogue?.medailles.length ?? null);
   return catalogue !== null &&

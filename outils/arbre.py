@@ -215,20 +215,15 @@ ETIQUETTES = {
     "commun": "commun",
     "maison": "quête",
     "mission": "mission",
-    "a-ecrire": "à écrire",
 }
 
 
 def ligne(o):
-    titre = o["titre"] if o["titre"] else "à écrire"
-    combien = (
-        f' <span class="wm-paliers__seuil">{e(o["mesure"])}</span>'
-        if o.get("mesure") else ""
-    )
+    titre = o["titre"]
     return (
         f'            <li class="wm-paliers__etape" data-wm-genre="{e(o["genre"])}">\n'
         f'              <span class="wm-paliers__rang">{e(ETIQUETTES[o["genre"]])}</span>\n'
-        f'              <span class="wm-paliers__quoi">{e(titre)}{combien}</span>\n'
+        f'              <span class="wm-paliers__quoi">{e(titre)}</span>\n'
         "            </li>\n"
     )
 
@@ -300,8 +295,7 @@ GABARIT = """<!-- ════════════════════�
 CHAPO = (
     "{n} objectifs ouvrent le palier 2 et ses zones, {n} de plus ouvrent le "
     "palier 3. À chaque étage, quatre sont les mêmes pour tout le monde, quatre "
-    "sont les quêtes de ta maison, et deux sont des missions à jouer. Ce ne sont "
-    "pas des récompenses à collectionner — c'est ce qu'il y a à faire."
+    "sont celles de ton groupe, et deux sont des missions données par le staff."
 )
 
 
@@ -336,13 +330,7 @@ def ecrire(source=None, sortie=None):
     objectifs = sum(len(v) for v in d["communs"].values()) + sum(
         len(x) for b in d["branches"] for x in b["paliers"].values()
     )
-    a_ecrire = sum(
-        1 for b in d["branches"] for x in b["paliers"].values() for o in x
-        if o["genre"] == "a-ecrire"
-    )
     print(f"  {pathlib.Path(sortie).name} — {objectifs} objectif(s), {len(page)} caractères")
-    if a_ecrire:
-        print(f"  ⚠ {a_ecrire} mission(s) restent à écrire")
 
 
 if __name__ == "__main__":

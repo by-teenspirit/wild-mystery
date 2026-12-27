@@ -16,16 +16,14 @@
 //   · `maison` — quatre quêtes, même mécanique qu'un commun avec un
 //     seuil et un filtre à elle. C'est là que la maison se sent, et ça
 //     ne coûte pas une ligne d'écriture ;
-//   · `mission` — deux, et ce sont les seules qui soient écrites.
-//
-//  Vingt-quatre missions attendues, douze héritées de la V1. Il en
-//  manque douze.
+//   · `mission` — deux, écrites et données par le staff, qui les note
+//     lui-même. Leur texte ne s'affiche nulle part (27 décembre).
 //
 //  ── UN PALIER SE PREND EN ENTIER ────────────────────────────────────
 //
-//  Les neuf objectifs d'un étage ouvrent sa porte. Pas sept sur neuf :
-//  un seuil partiel se négocie, et ce qui se négocie finit par
-//  s'arbitrer au cas par cas.
+//  Les dix objectifs d'un étage ouvrent sa porte. Une seule exception,
+//  la même pour tous : le coup de pouce, huit sur dix au bout de neuf
+//  mois au palier 1 et de dix-huit au palier 2. Elle est en base (0185).
 //
 //  ── CE QUI EST FAIT RESTE FAIT ──────────────────────────────────────
 //
@@ -35,7 +33,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 /** Qui est capable de remplir un objectif. */
-export type Genre = "commun" | "maison" | "mission" | "a-ecrire";
+export type Genre = "commun" | "maison" | "mission";
 
 export type Objectif = {
   readonly clef: string;
@@ -102,11 +100,7 @@ export function objectifsDe(
 export function lireUnEtage(a: Arbre, p: Progres, palier: "2" | "3"): Etage {
   const objectifs = objectifsDe(a, p.maison, palier).map((objectif) => ({
     objectif,
-    //  UNE CASE « À ÉCRIRE » NE PEUT PAS ÊTRE REMPLIE, et elle ne doit
-    //  pas bloquer : tant que Callista n'a pas écrit la mission, elle
-    //  compte comme faite. Une porte fermée par un texte manquant
-    //  serait un mur que personne ne comprendrait.
-    fait: objectif.genre === "a-ecrire" || p.faits.has(objectif.clef),
+    fait: p.faits.has(objectif.clef),
   }));
   const faits = objectifs.filter((o) => o.fait).length;
   return {
@@ -119,7 +113,7 @@ export function lireUnEtage(a: Arbre, p: Progres, palier: "2" | "3"): Etage {
 }
 
 /** Le palier atteint. IL NE FAIT PAS FOI : le barème qui compte est en
- *  SQL (migration 0018), et cette fonction est là pour que l'écran dise
+ *  SQL (migration 0185), et cette fonction est là pour que l'écran dise
  *  la même chose que la base. Deux barèmes qui divergent, c'est une
  *  joueuse à qui l'on promet une zone qui la refuse. */
 export function palierDe(a: Arbre, p: Progres): 1 | 2 | 3 {
@@ -174,9 +168,6 @@ export function plaintes(a: Arbre): string[] {
     if (o.genre === "mission" && o.titre.trim() === "") {
       dits.push(`la mission « ${o.clef} » n'a pas de texte`);
     }
-    if (o.genre === "a-ecrire" && o.titre !== "") {
-      dits.push(`« ${o.clef} » est marquée à écrire mais porte un texte`);
-    }
   }
   //  LES SIX MAISONS ONT LE MÊME NOMBRE D'OBJECTIFS, et c'est une
   //  règle de jeu : une maison plus courte serait le chemin rapide.
@@ -186,9 +177,7 @@ export function plaintes(a: Arbre): string[] {
       if (n !== a.parPalier) {
         dits.push(`« ${b.clef} » a ${n} objectifs au palier ${palier}, pas ${a.parPalier}`);
       }
-      const missions = b.paliers[palier].filter(
-        (o) => o.genre === "mission" || o.genre === "a-ecrire",
-      ).length;
+      const missions = b.paliers[palier].filter((o) => o.genre === "mission").length;
       if (missions !== MISSIONS_PAR_PALIER) {
         dits.push(
           `« ${b.clef} » a ${missions} mission(s) au palier ${palier}, pas ${MISSIONS_PAR_PALIER}`,

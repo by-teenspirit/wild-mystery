@@ -11,7 +11,13 @@
 // ════════════════════════════════════════════════════════════════════
 
 export type Evenement =
-  | { readonly type: "croise"; readonly especeId: number }
+  | {
+    readonly type: "croise";
+    readonly especeId: number;
+    /** Écrite quand le Pokémon n'est pas commun : un objectif de palier
+     *  de Sérieux les compte (0185). */
+    readonly rarete?: "peu commun" | "rare";
+  }
   | {
     readonly type: "capture";
     readonly especeId: number;

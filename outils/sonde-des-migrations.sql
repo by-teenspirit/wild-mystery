@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0183 ».
+--  ligne, « la base porte les 0001 à 0185 ».
 --
---  485 repères, tirés de 183 migrations.
+--  493 repères, tirés de 184 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -18,7 +18,6 @@ with attendu (migration, genre, nom, detail) as (values
   ('0002', 'fonction', 'lier_compte', ''),
   ('0002', 'fonction', 'monter_niveaux', ''),
   ('0002', 'fonction', 'oublier_les_abandons', ''),
-  ('0002', 'fonction', 'paliers_a_revoir', ''),
   ('0002', 'fonction', 'pension_deux_max', ''),
   ('0002', 'fonction', 'ranger_pokedex', ''),
   ('0002', 'fonction', 'seuil', ''),
@@ -61,7 +60,6 @@ with attendu (migration, genre, nom, detail) as (values
   ('0017', 'fonction', 'analyses_a_annoncer', ''),
   ('0017', 'fonction', 'demander_une_analyse', ''),
   ('0018', 'fonction', 'menage_oublier_les_abandons', ''),
-  ('0018', 'fonction', 'palier_pour', ''),
   ('0018', 'fonction', 'paliers_appliquer', ''),
   ('0019', 'fonction', 'carnet', ''),
   ('0019', 'fonction', 'carnet_joueur', ''),
@@ -309,6 +307,12 @@ with attendu (migration, genre, nom, detail) as (values
   ('0183', 'fonction', 'nature_du_joueur', ''),
   ('0183', 'fonction', 'natures_du_sujet', ''),
   ('0183', 'fonction', 'noter_un_avantage', ''),
+  ('0185', 'fonction', 'mesures_de_palier', ''),
+  ('0185', 'fonction', 'missions_du_membre', ''),
+  ('0185', 'fonction', 'noter_les_reponses', ''),
+  ('0185', 'fonction', 'noter_une_mission', ''),
+  ('0185', 'fonction', 'palier_du_joueur', ''),
+  ('0185', 'fonction', 'rp_a_compter', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -410,6 +414,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0178', 'colonne', 'combat', 'format'),
   ('0178', 'colonne', 'defi', 'contre_id'),
   ('0179', 'colonne', 'joueur', 'messages_forum'),
+  ('0185', 'colonne', 'joueur', 'palier_depuis'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -496,7 +501,10 @@ with attendu (migration, genre, nom, detail) as (values
   ('0179', 'table', 'presence_a_un_evenement', ''),
   ('0180', 'table', 'breche', ''),
   ('0180', 'table', 'breche_entree', ''),
-  ('0183', 'table', 'avantage_joue', '')
+  ('0183', 'table', 'avantage_joue', ''),
+  ('0185', 'table', 'jalon', ''),
+  ('0185', 'table', 'objectif_de_palier', ''),
+  ('0185', 'table', 'reponse_de_rp', '')
 ),
 manquant as (
   select * from attendu a
@@ -520,5 +528,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0183 — rien ne manque'
+  'la base porte les 0001 à 0185 — rien ne manque'
 ) as "où en est la base";

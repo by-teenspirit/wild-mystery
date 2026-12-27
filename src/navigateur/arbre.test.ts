@@ -49,7 +49,7 @@ function arbre(): Arbre {
       maison("doux", o("doux-2m", { genre: "mission", mesure: undefined, seuil: undefined })),
       maison(
         "brave",
-        o("brave-2m", { genre: "a-ecrire", titre: "", mesure: undefined, seuil: undefined }),
+        o("brave-2m", { genre: "mission", mesure: undefined, seuil: undefined }),
       ),
     ],
   };
@@ -84,13 +84,11 @@ Deno.test("la porte s'ouvre quand tous sont faits, pas presque tous", () => {
   assertEquals(lireUnEtage(arbre(), { maison: "doux", faits: tout2 }, "2").ouverte, true);
 });
 
-Deno.test("une case à écrire ne bloque pas la porte", () => {
-  //  Tant que la mission n'est pas écrite, elle compte comme faite :
-  //  une porte fermée par un texte manquant serait un mur que
-  //  personne ne comprendrait.
+Deno.test("une mission pas encore notée ferme la porte", () => {
+  //  Le staff la donne et la note : la compter faite d'avance ouvrirait
+  //  le palier à neuf objectifs sur dix.
   const faits = new Set(["c2a", "c2b", "brave-2a", "brave-2b", "brave-2m2"]);
-  const e = lireUnEtage(arbre(), { maison: "brave", faits }, "2");
-  assertEquals(e.ouverte, true);
+  assertEquals(lireUnEtage(arbre(), { maison: "brave", faits }, "2").ouverte, false);
 });
 
 Deno.test("le palier suit les deux étages", () => {
@@ -190,29 +188,17 @@ Deno.test("l'arbre livré a dix objectifs par palier et par maison", async () =>
   }
 });
 
-Deno.test("l'arbre livré porte les missions de Callista, mot pour mot", async () => {
+Deno.test("aucune mission ne montre son texte, et celles de la V1 sont gardées", async () => {
+  //  « les missions, on ne les affiche pas parce que nous les écrivons
+  //  nous-mêmes » — 27 décembre.
   const a = JSON.parse(
     await Deno.readTextFile(new URL("../../data/arbre.json", import.meta.url)),
-  ) as Arbre;
-  const titres = a.branches.flatMap((b) => [...b.paliers["2"], ...b.paliers["3"]]).map((x) =>
-    x.titre
-  );
-  assert(titres.includes("Capturer un Pokémon Obscur pour le Prof. Syrus"));
-  assert(titres.includes("Trouver un pokemon chromatique."));
-});
-
-Deno.test("il manque exactement douze missions", async () => {
-  //  Vingt-quatre attendues, douze héritées de la V1.
-  //  Ce test est là pour que le nombre descende, pas pour qu'il se
-  //  cache.
-  const a = JSON.parse(
-    await Deno.readTextFile(new URL("../../data/arbre.json", import.meta.url)),
-  ) as Arbre;
-  const vides = a.branches.flatMap((b) => [...b.paliers["2"], ...b.paliers["3"]]).filter((x) =>
-    x.genre === "a-ecrire"
-  );
-  assertEquals(vides.length, 12);
-  assert(vides.every((x) => x.titre === ""));
+  ) as Arbre & { missionsV1: Record<string, string[]> };
+  const missions = a.branches.flatMap((b) => [...b.paliers["2"], ...b.paliers["3"]])
+    .filter((x) => x.genre === "mission");
+  assertEquals(missions.length, 24);
+  assert(missions.every((x) => x.titre === "Mission donnée par le staff"));
+  assertEquals(Object.values(a.missionsV1).flat().length, 12);
 });
 
 Deno.test("chaque fait de jeu nomme une mesure que la base devra compter", async () => {
@@ -229,9 +215,7 @@ Deno.test("chaque fait de jeu nomme une mesure que la base devra compter", async
   //  LE NOMBRE DE MESURES DISTINCTES EST LE COÛT DE LA MIGRATION.
   //  L'écrire ici le rend visible : chaque mesure de plus est une
   //  requête SQL de plus à écrire et à tenir.
-  //  SEIZE, ET C'EST UN BUDGET. Quarante-huit quêtes tiennent en douze
-  //  mesures parce que les maisons puisent dans un vivier commun ;
-  //  sans lui, ce serait quarante-huit requêtes SQL.
-  assert(mesures.size <= 16, `${mesures.size} mesures distinctes`);
+  //  VINGT, celles que rend `mesures_de_palier` (0185).
+  assert(mesures.size <= 20, `${mesures.size} mesures distinctes`);
   assert(!mesures.has(undefined));
 });

@@ -1,0 +1,55 @@
+/*  ══════════════════════════════════════════════════════════════════
+    66 · CE QU'IL RESTE AVANT LE PALIER SUIVANT (0185)
+
+    COUVERT PAR : outils/carnet.mjs.
+
+    Dans la colonne de droite du Dashboard, au-dessus de la prochaine
+    arène. Dix lignes : le titre, où il en est, et sa jauge.
+    ══════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-dash__palier {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#modernbb .wm-dash__palier p {
+  margin: 0;
+}
+
+#modernbb .wm-dash__palier .wm-dash__bouton {
+  align-self: flex-start;
+}
+
+#modernbb .wm-dash__objectifs-liste {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__objectif {
+  padding: 8px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__objectif-ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+}
+
+#modernbb .wm-dash__objectif-ligne b {
+  flex: none;
+  color: var(--wm-encre, #2e2018);
+  font-weight: 700;
+}
+
+#modernbb .wm-dash__objectif--fait .wm-dash__objectif-ligne b {
+  color: var(--wm-accent-fort, #1f5470);
+}

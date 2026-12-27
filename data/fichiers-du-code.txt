@@ -64,6 +64,7 @@ css/62-les-medailles.css
 css/63-les-breches.css
 css/64-l-atelier-d-ecriture.css
 css/65-les-avantages.css
+css/66-le-palier.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -475,6 +476,8 @@ src/adaptateurs/supabase/registre.test.ts
 src/adaptateurs/supabase/registre.ts
 src/adaptateurs/supabase/releve.test.ts
 src/adaptateurs/supabase/releve.ts
+src/adaptateurs/supabase/reponses-de-rp.test.ts
+src/adaptateurs/supabase/reponses-de-rp.ts
 src/adaptateurs/supabase/services.test.ts
 src/adaptateurs/supabase/services.ts
 src/adaptateurs/systeme/donnees-livrees.test.ts
@@ -493,6 +496,8 @@ src/application/cloturer-un-sujet.test.ts
 src/application/cloturer-un-sujet.ts
 src/application/compter-l-entraide.test.ts
 src/application/compter-l-entraide.ts
+src/application/compter-les-reponses.test.ts
+src/application/compter-les-reponses.ts
 src/application/decerner-les-medailles.test.ts
 src/application/decerner-les-medailles.ts
 src/application/fiche-de-combat.test.ts
@@ -673,6 +678,8 @@ src/domaine/refuge.test.ts
 src/domaine/refuge.ts
 src/domaine/rencontre.test.ts
 src/domaine/rencontre.ts
+src/domaine/reponse-de-rp.test.ts
+src/domaine/reponse-de-rp.ts
 src/domaine/revente.test.ts
 src/domaine/revente.ts
 src/domaine/soin.test.ts
@@ -775,6 +782,8 @@ src/navigateur/notifications.test.ts
 src/navigateur/notifications.ts
 src/navigateur/oeufs.test.ts
 src/navigateur/oeufs.ts
+src/navigateur/palier-du-carnet.test.ts
+src/navigateur/palier-du-carnet.ts
 src/navigateur/panneau-staff-onglets.test.ts
 src/navigateur/panneau-staff-onglets.ts
 src/navigateur/panneau-staff.test.ts
@@ -1038,6 +1047,7 @@ supabase/migrations/0181_les_badges_de_la_fiche_sur_onze.sql
 supabase/migrations/0182_le_maitre_du_jeu_n_est_pas_un_partenaire.sql
 supabase/migrations/0183_les_avantages_des_groupes.sql
 supabase/migrations/0184_les_objectifs_communs_se_comptent.sql
+supabase/migrations/0185_on_monte_en_remplissant_ses_objectifs.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1069,6 +1079,7 @@ supabase/tests/garanties-miracle.sql
 supabase/tests/garanties-naitre-avec-ses-attaques.sql
 supabase/tests/garanties-offrir.sql
 supabase/tests/garanties-origine-et-tri.sql
+supabase/tests/garanties-paliers.sql
 supabase/tests/garanties-pension-boites.sql
 supabase/tests/garanties-refuge.sql
 supabase/tests/garanties-releve-etat.sql

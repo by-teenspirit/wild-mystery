@@ -211,11 +211,10 @@ const couches = await onglet.evaluate(() => {
     commun: trait("commun"),
     maison: trait("maison"),
     mission: trait("mission"),
-    aEcrire: trait("a-ecrire"),
   };
 });
 const vues = new Set(Object.values(couches));
-dire("les quatre genres ont quatre aspects", vues.size === 4, JSON.stringify(couches));
+dire("les trois genres ont trois aspects", vues.size === 3, JSON.stringify(couches));
 
 console.log("\n── la liste dit la même chose ──");
 

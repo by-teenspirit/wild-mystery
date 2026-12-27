@@ -1,19 +1,16 @@
 // ════════════════════════════════════════════════════════════════════
 //  src/application/synchroniser-le-palier.ts
-//  Tâche 6 de la relève : le palier suit les badges.
+//  Tâche 6 de la relève : le palier suit les objectifs (0185).
 //
 //  ── CE QU'ELLE DÉBLOQUE, ET C'EST TOUT L'INTÉRÊT ────────────────────
 //
 //  Le palier n'est pas un ornement : **c'est lui qui ouvre les zones**.
-//  `data/zones.json` donne un palier minimum par zone — palier 2 à trois
-//  badges, palier 3 à sept (planche 39) — et c'est `joueur.palier` qui
-//  est comparé quand une action est tentée.
+//  `data/zones.json` donne un palier minimum par zone, et c'est
+//  `joueur.palier` qui est comparé quand une action est tentée.
 //
-//  Sans cette tâche, un badge posé en base ne change rien. La joueuse a
-//  gagné son troisième badge, elle le voit sur sa fiche, et les zones de
-//  palier 2 lui refusent toujours l'entrée. **Et rien, nulle part, ne le
-//  dirait** : il n'y a pas de message d'erreur pour « votre palier n'a
-//  pas été recalculé », il y a juste une action qui ne marche pas.
+//  Dix objectifs ouvrent chaque palier : quatre communs, quatre de
+//  groupe, deux missions notées par le staff. La base compte et décide
+//  (`paliers_appliquer`) ; ici on l'appelle, et on dit qui a monté.
 //
 //  ── LE RANG FORUMACTIF N'EST PAS ICI, ET CE N'EST PAS UN OUBLI ──────
 //
@@ -46,7 +43,7 @@ export const TACHE = "palier";
 
 export type PassageDuPalier = {
   /** Ce qui a changé, nominativement. La liste vide est la réponse
-   *  ordinaire : les badges ne tombent pas toutes les cinq minutes. */
+   *  ordinaire : on monte de palier deux fois dans sa vie. */
   readonly changements: readonly ChangementDePalier[];
   readonly erreurs: readonly string[];
 };

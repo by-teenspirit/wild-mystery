@@ -427,6 +427,29 @@ const RETOUR_MORT = "#error=access_denied&error_code=otp_expired";
 
 /** Ce que `mon_avancement` rend (0179), pour Eliott. */
 const AVANCEMENT = {
+  //  LE PALIER SUIVANT (0185), pour un Hardi du palier 1.
+  palier: {
+    palier: 1,
+    vers: 2,
+    groupe: "hardi",
+    auPlusTot: "2027-02-14T10:00:00+00:00",
+    coupDePouce: "2027-08-14T10:00:00+00:00",
+    faits: 3,
+    total: 10,
+    ouvre: false,
+    objectifs: [
+      ["c2-reponses", "Écrire 15 réponses de RP de 300 mots", "commun", 9, 15, false],
+      ["c2-especes", "Croiser 6 espèces différentes", "commun", 6, 6, true],
+      ["c2-lieux", "Écrire dans 4 lieux différents, zones ou villes", "commun", 3, 4, false],
+      ["c2-partenaires", "Jouer avec 3 personnes différentes", "commun", 3, 3, true],
+      ["hardi-2-q1", "Fouiller 5 fois", "groupe", 2, 5, false],
+      ["hardi-2-q2", "Revenir 2 fois dans la même zone", "groupe", 1, 2, false],
+      ["hardi-2-q3", "Croiser 4 espèces dans une même zone", "groupe", 3, 4, false],
+      ["hardi-2-q4", "Gagner un combat", "groupe", 0, 1, false],
+      ["mission-2-1", "Mission 1, donnée par le staff", "mission", null, null, true],
+      ["mission-2-2", "Mission 2, donnée par le staff", "mission", null, null, false],
+    ].map(([clef, titre, genre, vaut, seuil, fait]) => ({ clef, titre, genre, vaut, seuil, fait })),
+  },
   stats: {
     rpClotures: 8,
     rpAPlusieurs: 6,
@@ -11108,6 +11131,51 @@ console.log("\n── mes médailles ──");
     "et la fiche s'ouvre sous sa suite, pas en bas de la page",
     await q.locator('[data-wm-med-suite="collection"] .wm-med__fiche').count() === 1,
   );
+  await q.close();
+}
+{
+  //  ── CE QU'IL RESTE AVANT LE PALIER SUIVANT (0185) ───────────────
+  const { q } = await monter();
+  await q.waitForSelector("[data-wm-dash-objectif]");
+  const lire = () =>
+    q.evaluate(() => {
+      const b = document.querySelector("[data-wm-dash-palier]");
+      const cadre = b.getBoundingClientRect();
+      return {
+        titre: b.querySelector("h2").textContent,
+        compte: b.querySelector(".wm-dash__entete p").textContent,
+        lignes: [...b.querySelectorAll("[data-wm-dash-objectif]")].map((l) => [
+          l.dataset.wmDashObjectif,
+          l.querySelector("b").textContent,
+          l.querySelector(".wm-dash__jauge i")?.style.width ?? null,
+        ]),
+        deborde: [...b.querySelectorAll("*")].some((e) =>
+          e.getBoundingClientRect().right > cadre.right + 1
+        ),
+      };
+    });
+  const vu = await lire();
+  const de = (clef) => vu.lignes.find((l) => l[0] === clef);
+  dire(
+    "LE DASHBOARD DIT CE QU'IL RESTE AVANT LE PALIER 2, dix objectifs",
+    vu.titre === "Vers le palier 2" && vu.compte === "3 sur 10" && vu.lignes.length === 10,
+    JSON.stringify(vu),
+  );
+  dire(
+    "   et chacun où il en est : une jauge, « fait », ou « à faire »",
+    de("c2-reponses")[1] === "9 / 15" && de("c2-reponses")[2] === "60%" &&
+      de("c2-especes")[1] === "fait" && de("c2-especes")[2] === null &&
+      de("mission-2-2")[1] === "à faire",
+    JSON.stringify(vu.lignes),
+  );
+  if (process.env.PHOTO_PALIER) {
+    await q.locator("[data-wm-dash-palier]").screenshot({ path: "/tmp/palier-bureau.png" });
+  }
+  await q.setViewportSize({ width: 390, height: 900 });
+  dire("   et le bloc tient au téléphone", !(await lire()).deborde);
+  if (process.env.PHOTO_PALIER) {
+    await q.locator("[data-wm-dash-palier]").screenshot({ path: "/tmp/palier-tel.png" });
+  }
   await q.close();
 }
 {

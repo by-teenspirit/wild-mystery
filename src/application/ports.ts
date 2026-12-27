@@ -1743,7 +1743,30 @@ export type ChangementDePalier = {
   readonly apres: number;
 };
 
-/** Le palier d'un joueur, recalculé depuis ses badges.
+/** Un sujet de RP où il y a du neuf à compter. */
+export type RpACompter = {
+  readonly sujetId: number;
+  /** Le dernier message déjà compté, zéro si aucun. */
+  readonly depuis: number;
+  /** Le dernier message que le tableau des RP connaît. */
+  readonly dernier: number;
+};
+
+/** Les réponses de RP qui comptent pour les paliers (0185). */
+export interface ReponsesDeRp {
+  aCompter(auPlus: number): Promise<readonly RpACompter[]>;
+  /** Rend combien étaient nouvelles. */
+  noter(
+    sujetId: number,
+    messages: readonly {
+      readonly id: number;
+      readonly auteurId: number;
+      readonly mots: number;
+    }[],
+  ): Promise<number>;
+}
+
+/** Le palier d'un joueur, recalculé depuis ses objectifs (0185).
  *
  *  ── CE QUE CE PORT NE FAIT PAS ──────────────────────────────────────
  *
@@ -1753,8 +1776,8 @@ export type ChangementDePalier = {
  *
  *  Ce qui compte est quand même ici : **le palier de la base est ce qui
  *  ouvre les zones**. `data/zones.json` donne un palier minimum par
- *  zone, et c'est `joueur.palier` qui est comparé. Un troisième badge
- *  gagné sans recalcul laisse la joueuse enfermée hors des zones de
+ *  zone, et c'est `joueur.palier` qui est comparé. Un dixième objectif
+ *  atteint sans recalcul laisse la joueuse enfermée hors des zones de
  *  palier 2, et rien ne le dirait. */
 export interface Paliers {
   /** Recalcule et écrit, et rend ce qui a changé. La liste vide est la
