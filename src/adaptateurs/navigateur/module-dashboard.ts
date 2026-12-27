@@ -320,7 +320,11 @@ function leDashboard(doc: Document): HTMLElement[] {
       doc,
       "div",
       { class: "wm-dash__grille" },
-      h(doc, "div", { class: "wm-dash__colonne" }, attend, equipe),
+      //  LES STATISTIQUES SOUS L'ÉQUIPE (27 décembre) : « y'a un gros
+      //  vide dans le dashboard ». Posées sous la grille, elles laissaient
+      //  sous « Mon équipe » toute la hauteur de la prochaine arène et de
+      //  « Mon coin » vide. Dans la colonne, elles la remplissent.
+      h(doc, "div", { class: "wm-dash__colonne" }, attend, equipe, stats),
       h(
         doc,
         "div",
@@ -329,7 +333,6 @@ function leDashboard(doc: Document): HTMLElement[] {
         h(doc, "div", { "data-wm-dash-coin": true, hidden: true }),
       ),
     ),
-    stats,
   ];
 }
 

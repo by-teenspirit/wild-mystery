@@ -523,10 +523,12 @@
 
 /* ── les chiffres ─────────────────────────────────────────────────── */
 
+/*  SUR DEUX COLONNES : les statistiques vivent dans la colonne de
+    l'équipe (27 décembre), trop étroite pour quatre listes côte à côte. */
 #modernbb .wm-dash__stats {
   display: grid;
   gap: 18px 28px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 14px;
 }
 
