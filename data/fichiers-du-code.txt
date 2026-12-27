@@ -1037,6 +1037,7 @@ supabase/migrations/0180_les_breches.sql
 supabase/migrations/0181_les_badges_de_la_fiche_sur_onze.sql
 supabase/migrations/0182_le_maitre_du_jeu_n_est_pas_un_partenaire.sql
 supabase/migrations/0183_les_avantages_des_groupes.sql
+supabase/migrations/0184_les_objectifs_communs_se_comptent.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

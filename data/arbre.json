@@ -8,62 +8,62 @@
   "communs": {
     "2": [
       {
-        "clef": "c2-rp",
-        "titre": "Clôturer 3 RP",
+        "clef": "c2-jours",
+        "titre": "Clôturer des RP sur 10 jours différents",
         "genre": "commun",
-        "mesure": "cloture",
-        "seuil": 3
+        "mesure": "jours_de_rp",
+        "seuil": 10
       },
       {
-        "clef": "c2-pokedex",
-        "titre": "Croiser 20 espèces",
+        "clef": "c2-captures",
+        "titre": "Capturer 15 espèces différentes",
         "genre": "commun",
-        "mesure": "pokedex",
-        "seuil": 20
+        "mesure": "especes_attrapees",
+        "seuil": 15
+      },
+      {
+        "clef": "c2-niveau",
+        "titre": "Avoir un Pokémon niveau 25",
+        "genre": "commun",
+        "mesure": "niveau_max",
+        "seuil": 25
       },
       {
         "clef": "c2-zones",
-        "titre": "Visiter 4 zones",
+        "titre": "Visiter les 6 zones du palier 1",
         "genre": "commun",
         "mesure": "zones_visitees",
-        "seuil": 4
-      },
-      {
-        "clef": "c2-amis",
-        "titre": "Jouer avec 2 personnes différentes",
-        "genre": "commun",
-        "mesure": "partenaires",
-        "seuil": 2
+        "seuil": 6
       }
     ],
     "3": [
       {
-        "clef": "c3-rp",
-        "titre": "Clôturer 10 RP",
+        "clef": "c3-jours",
+        "titre": "Clôturer des RP sur 30 jours différents",
         "genre": "commun",
-        "mesure": "cloture",
-        "seuil": 10
+        "mesure": "jours_de_rp",
+        "seuil": 30
       },
       {
-        "clef": "c3-pokedex",
-        "titre": "Croiser 60 espèces",
+        "clef": "c3-captures",
+        "titre": "Capturer 50 espèces différentes",
         "genre": "commun",
-        "mesure": "pokedex",
-        "seuil": 60
+        "mesure": "especes_attrapees",
+        "seuil": 50
+      },
+      {
+        "clef": "c3-niveau",
+        "titre": "Avoir un Pokémon niveau 45",
+        "genre": "commun",
+        "mesure": "niveau_max",
+        "seuil": 45
       },
       {
         "clef": "c3-zones",
-        "titre": "Visiter 12 zones",
+        "titre": "Visiter les 12 zones des paliers 1 et 2",
         "genre": "commun",
         "mesure": "zones_visitees",
         "seuil": 12
-      },
-      {
-        "clef": "c3-amis",
-        "titre": "Jouer avec 6 personnes différentes",
-        "genre": "commun",
-        "mesure": "partenaires",
-        "seuil": 6
       }
     ]
   },
@@ -590,5 +590,6 @@
         ]
       }
     }
-  ]
+  ],
+  "_communs": "LES QUATRE COMMUNS, REVUS LE 27 DÉCEMBRE : « on trouve [les missions communes] bien trop simples. Monter d'un palier doit rester difficile », et des RP solos de 300 mots s'enchaînent à dix par jour. On compte donc des JOURS de clôture, des espèces CAPTURÉES (pas croisées), le plus haut niveau de ses Pokémon et les zones visitées. Les quatre mesures sont rendues par mesures_du_joueur (0184) ; les badges n'y sont pas, faute de quoi que ce soit qui les pose."
 }

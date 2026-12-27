@@ -327,7 +327,9 @@ essai("toute mesure du catalogue est calculée quelque part", async (url) => {
 essai("le contrôle voit une mesure orpheline", async (url) => {
   await psql(
     url,
-    `update medaille set mesure = 'zones_visitees', seuil = 4
+    //  Une mesure que la base ne compte pas. Ce n'est plus
+    //  `zones_visitees`, qu'elle compte depuis la 0184.
+    `update medaille set mesure = 'zones_inventees', seuil = 4
       where slug = 'voyageur-en-herbe'`,
   );
   const vu = await psql(url, `select medailles_sans_compteur()::text`);
@@ -336,7 +338,7 @@ essai("le contrôle voit une mesure orpheline", async (url) => {
     `update medaille set mesure = null, seuil = null
       where slug = 'voyageur-en-herbe'`,
   );
-  assertEquals(vu, "{zones_visitees}");
+  assertEquals(vu, "{zones_inventees}");
 });
 
 // ── la porte du staff ───────────────────────────────────────────────

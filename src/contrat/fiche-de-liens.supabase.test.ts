@@ -154,6 +154,42 @@ if (CIBLE === "postgres" && PGURL !== undefined) {
     }
   });
 
+  Deno.test("CHAQUE OBJECTIF COMMUN DES PALIERS SE COMPTE EN BASE (0184)", async () => {
+    //  « vérifie que tout soit vérifiable » — 27 décembre. Chaque mesure
+    //  des objectifs communs de data/arbre.json doit sortir de
+    //  mesures_du_joueur, et dix clôtures le même jour comptent pour un.
+    await decor(PGURL);
+    const arbre = JSON.parse(
+      await Deno.readTextFile(new URL("../../data/arbre.json", import.meta.url)),
+    );
+    const voulues = new Set<string>(
+      [...arbre.communs["2"], ...arbre.communs["3"]].map((o: { mesure: string }) => o.mesure),
+    );
+    await psql(
+      PGURL,
+      `insert into rp (joueur_id, sujet_id, titre, forum_id, etat, description, ordre) values
+         ('${MOI}', 91301, 'Un', 12, 'cloture', '', 3),
+         ('${MOI}', 91302, 'Deux', 12, 'cloture', '', 4),
+         ('${MOI}', 91303, 'Trois', 12, 'cloture', '', 5);
+       insert into cloture (sujet_id, clos_par, resultat, code, clos_le) values
+         (91301, '${MOI}', '{}', 'a', '2026-12-20 10:00+01'),
+         (91302, '${MOI}', '{}', 'b', '2026-12-20 22:00+01'),
+         (91303, '${MOI}', '{}', 'c', '2026-12-21 09:00+01');`,
+    );
+    try {
+      const m = JSON.parse(await psql(PGURL, `select mesures_du_joueur('${MOI}');`));
+      for (const k of voulues) assert(k in m, `la base ne compte pas « ${k} »`);
+      //  Trois clôtures sur deux jours de Paris.
+      assertEquals(m.jours_de_rp, 2);
+      assertEquals(typeof m.niveau_max, "number");
+      assertEquals(typeof m.zones_visitees, "number");
+    } finally {
+      //  Une clôture tient le joueur : sans ce ménage, le décor suivant
+      //  ne pourrait plus le retirer.
+      await psql(PGURL, `delete from cloture where sujet_id in (91301, 91302, 91303);`);
+    }
+  });
+
   Deno.test("SANS AUCUN BLOC, LA FICHE SE PUBLIE QUAND MÊME", async () => {
     //  Tous ceux qui ont rempli leur fiche avant la 0110 sont dans ce
     //  cas. Leur demander d'aller cliquer quelque part avant de
