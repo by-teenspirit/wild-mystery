@@ -7184,6 +7184,31 @@ body:has(#modernbb .wm-carnet) {
   color: var(--wm-encre, #2e2018);
 }
 
+#modernbb .wm-tirets--deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-24, 24px);
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-tirets--deux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#modernbb .wm-captures-duo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-14, 14px);
+  margin-top: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-captures-duo > .wm-cbt__capture {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+}
+
 #modernbb .wm-paras {
   display: flex;
   flex-direction: column;

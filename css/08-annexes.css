@@ -889,6 +889,36 @@ body:has(#modernbb .wm-carnet) {
   color: var(--wm-encre, #2e2018);
 }
 
+/*  SUR DEUX COLONNES (annexe 11, les onze fossiles) : une liste courte
+    d'éléments brefs, qui sur une seule colonne prenait toute la hauteur
+    de la carte. Elle repasse sur une colonne au téléphone. */
+#modernbb .wm-tirets--deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-24, 24px);
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-tirets--deux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*  DEUX CAPTURES CÔTE À CÔTE (annexe 11, les deux balles) : chacune
+    prend la moitié et se réduit, au lieu de déborder de la carte. */
+#modernbb .wm-captures-duo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-14, 14px);
+  margin-top: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-captures-duo > .wm-cbt__capture {
+  flex: 1 1 220px;
+  min-width: 0;
+  margin: 0;
+}
+
 /* ── 6 · brique « paras » ─────────────────────────────────────────── */
 
 #modernbb .wm-paras {
