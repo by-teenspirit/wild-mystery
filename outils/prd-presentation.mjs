@@ -68,7 +68,10 @@ dire(
 );
 
 await p.setContent(
-  `<body style="margin:0;background:#1a1210;padding:20px"><div style="width:760px">${message}</div></body>`,
+  //  LES LIENS DE PRD SONT MARRONS (27 décembre) : on rejoue une feuille
+  //  de forum qui force la couleur et le fond des <a>.
+  `<style>a, a:link, a:visited { color: #8a5a3c !important; background: transparent !important; }</style>` +
+    `<body style="margin:0;background:#1a1210;padding:20px"><div style="width:760px">${message}</div></body>`,
 );
 const m = await p.evaluate(() => {
   const racine = document.body.firstElementChild.firstElementChild;
@@ -86,8 +89,10 @@ const m = await p.evaluate(() => {
       )
     ),
     liens: [...racine.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+    textesDesLiens: [...racine.querySelectorAll("a")].filter((a) => /page 2/.test(a.textContent))
+      .map((a) => getComputedStyle(a.firstElementChild ?? a).color),
     pages2: [...racine.querySelectorAll("a")].filter((a) => /page 2/.test(a.textContent))
-      .map((a) => getComputedStyle(a).backgroundColor),
+      .map((a) => getComputedStyle(a.firstElementChild ?? a).backgroundColor),
     bleuDesPrevenus: (() => {
       const p = [...racine.querySelectorAll("p")].find((x) => x.textContent === "Les prévenus");
       return p ? getComputedStyle(p.parentElement).backgroundColor : null;
@@ -141,6 +146,12 @@ dire(
   JSON.stringify(m.liens) ===
     JSON.stringify([...d.annexes.liste.filter((a) => a.lien).map((a) => a.lien), d.discord.lien]),
   JSON.stringify(m.liens),
+);
+dire(
+  "même avec les liens marrons de PRD, les boutons gardent leur fond et leur texte crème",
+  m.pages2.length === 3 && m.pages2.every((c) => c === "rgb(79, 122, 82)") &&
+    m.textesDesLiens.every((c) => c === "rgb(255, 251, 247)"),
+  JSON.stringify({ fonds: m.pages2, textes: m.textesDesLiens }),
 );
 //  « les liens vers la page 2, tu peux les faire d'une autre couleur ? »
 //  — 27 décembre : plus le bleu des prévenus et des barres en cours.

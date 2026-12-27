@@ -207,9 +207,13 @@ def annexes(d) -> str:
             #  EN VERT (27 décembre) : « les liens vers la page 2, tu peux les
             #  faire d'une autre couleur ? » — le bleu est celui des barres en
             #  cours et des prévenus ; le vert dit « c'est sorti ».
-            etat = b("a", f"display:inline-block;padding:3px 12px;border-radius:14px;background:{VERT};"
-                          "color:#FFFBF7;font-size:11.5px;font-weight:700;text-decoration:none",
-                     e(a["etat"]) + " →", f' href="{e(a["lien"])}"')
+            #  LE STYLE EST SUR UN SPAN DANS LE LIEN (27 décembre) : PRD
+            #  impose sa couleur de lien (marron) aux balises <a> ; un span
+            #  garde la sienne.
+            etat = b("a", "text-decoration:none;background:none;border:0",
+                     b("span", f"display:inline-block;padding:3px 12px;border-radius:14px;"
+                               f"background:{VERT};color:#FFFBF7;font-size:11.5px;font-weight:700",
+                       e(a["etat"]) + " →"), f' href="{e(a["lien"])}"')
         else:
             etat = pastille(a["etat"], CARTE, DOUX)
         filet = "" if i == len(liste) - 1 else f";border-bottom:1px solid {FILET}"
@@ -319,18 +323,22 @@ def discord(d) -> str:
         return b("a", "display:block;margin:0 0 22px;text-decoration:none",
                  f'<img src="{e(x["image"])}" alt="{e(x["titre"])}" style="display:block;'
                  'max-width:100%;height:auto;margin:0 auto;border-radius:14px">', lien)
-    return b("a", f"box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;"
-                  f"flex-wrap:wrap;gap:12px;background:{NUIT};border-radius:14px;padding:20px 26px;"
-                  "margin:0 0 22px;color:#FFFBF7;text-decoration:none", "".join([
+    #  Même raison que les liens « page 2 » : le fond et les couleurs sont
+    #  portés par un span dans le lien, que la couleur de lien de PRD ne
+    #  touche pas.
+    return b("a", "display:block;margin:0 0 22px;text-decoration:none;background:none;border:0",
+             b("span", f"box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;"
+                       f"flex-wrap:wrap;gap:12px;background:{NUIT};border-radius:14px;padding:20px 26px;"
+                       "color:#FFFBF7", "".join([
         b("span", "", "".join([
             b("span", "display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;"
-                      "font-weight:700;opacity:.8", e(x["titre"])),
+                      "font-weight:700;color:#FFFBF7;opacity:.8", e(x["titre"])),
             b("span", f"display:block;font-family:{TITRE};font-size:19px;font-weight:600;"
                       "line-height:1.3;color:#FFFBF7", "discord.gg/" + e(x["lien"].rsplit("/", 1)[-1])),
         ])),
         b("span", f"display:inline-block;padding:6px 16px;border-radius:16px;background:{OR};"
                   f"color:{ENCRE};font-size:12px;font-weight:700", e(x["appel"]) + " →"),
-    ]), lien)
+    ])), lien)
 
 
 def credits(d) -> str:
