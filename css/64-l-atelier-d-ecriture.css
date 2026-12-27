@@ -1345,3 +1345,402 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
     position: static;
   }
 }
+
+/* ════════════════════════════════════════════════════════════════════
+   LE VOLET « OBJECTIFS ET STATS » (0187)
+   Trois cartes, les barres des jours, les objectifs et le total.
+   UNE SEULE SÉRIE, UNE SEULE TEINTE : la semaine en cours est la même
+   couleur plus foncée, pas une autre couleur.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#modernbb .wm-stats__cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+#modernbb .wm-stats__cartes[hidden],
+#modernbb .wm-stats__bas[hidden] {
+  display: none;
+}
+
+#modernbb .wm-stats__carte {
+  padding: 18px;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-stats__surtitre {
+  margin: 0 0 8px;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-stats__titre {
+  margin: 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-stats__chiffre {
+  margin: 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 36px;
+  line-height: 1.1;
+  color: var(--wm-texte-titre);
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-stats__chiffre-suite {
+  font-size: 16px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-stats__jauge {
+  height: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--wm-fond-douce);
+}
+
+#modernbb .wm-stats__jauge[hidden] {
+  display: none;
+}
+
+#modernbb .wm-stats__jauge-plein {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-stats__dit,
+#modernbb .wm-stats__vide {
+  margin: 8px 0 0;
+  font-size: var(--wm-taille-legende, 10.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-stats__sept {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+#modernbb .wm-stats__case {
+  flex: 1;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--wm-fond-douce);
+}
+
+#modernbb .wm-stats__case[data-wm-ecrit] {
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-stats__bas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 14px;
+}
+
+#modernbb .wm-stats__graphe {
+  flex: 2 1 520px;
+  min-width: 0;
+}
+
+#modernbb .wm-stats__cote {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#modernbb .wm-stats__graphe-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+#modernbb .wm-stats__vues {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-stats__zone {
+  position: relative;
+  padding-left: 0;
+}
+
+#modernbb .wm-stats__zone[hidden],
+#modernbb .wm-stats__axe[hidden],
+#modernbb .wm-stats__tableau[hidden] {
+  display: none;
+}
+
+#modernbb .wm-stats__echelle {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  font-size: 11px;
+  color: var(--wm-texte-doux);
+}
+
+/*  LES BARRES : fines, arrondies en haut, posées sur la ligne de base,
+    séparées par un vide de 2 px. Chaque barre est un bouton : la bulle
+    s'ouvre au survol ET au clavier. */
+#modernbb .wm-stats__barres {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 190px;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-stats__barre {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: default;
+}
+
+#modernbb .wm-stats__barre-plein {
+  display: block;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: color-mix(in srgb, var(--wm-accent-primaire) 35%, var(--wm-fond-surface-haute));
+}
+
+#modernbb .wm-stats__barre[data-wm-en-cours] .wm-stats__barre-plein {
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-stats__barre:hover .wm-stats__barre-plein,
+#modernbb .wm-stats__barre:focus-visible .wm-stats__barre-plein {
+  background: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-stats__barre:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+#modernbb .wm-stats__bulle {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 2;
+  display: none;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--wm-texte-inverse);
+  background: var(--wm-encre, #2e2018);
+  border-radius: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+#modernbb .wm-stats__barre:hover .wm-stats__bulle,
+#modernbb .wm-stats__barre:focus-visible .wm-stats__bulle {
+  display: block;
+}
+
+#modernbb .wm-stats__barre:first-child .wm-stats__bulle {
+  left: 0;
+  transform: none;
+}
+
+#modernbb .wm-stats__barre:last-child .wm-stats__bulle {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+#modernbb .wm-stats__axe {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-stats__tableau {
+  max-height: 260px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: var(--wm-taille-legende, 10.5px);
+}
+
+#modernbb .wm-stats__ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-stats__ligne-mots {
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-stats__objectif {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-stats__objectif-champ {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-stats__objectif input {
+  width: 6em;
+  min-height: 38px;
+  padding: 0 10px;
+  font: inherit;
+  background: var(--wm-fond-surface);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 10px;
+}
+
+#modernbb .wm-stats__trait {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-stats__total {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+}
+
+#modernbb .wm-stats__total dt {
+  font-size: 12px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-stats__total dd {
+  margin: 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 22px;
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-stats__total .wm-stats__chiffre-suite {
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 12px;
+}
+
+/* ── supprimer un brouillon : le bouton, la fenêtre de confirmation ─ */
+
+#modernbb .wm-ecrire__places > li {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+#modernbb .wm-ecrire__places > li > .wm-ecrire__place {
+  flex: 1;
+  min-width: 0;
+}
+
+#modernbb .wm-ecrire__place-retirer {
+  flex: none;
+  min-width: 44px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: #a33a2a;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-md, 8px);
+  cursor: pointer;
+}
+
+#modernbb .wm-ecrire__place-retirer:hover,
+#modernbb .wm-ecrire__place-retirer:focus-visible {
+  border-color: #a33a2a;
+}
+
+#modernbb .wm-ecrire__confirmer {
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 22px 24px;
+  color: var(--wm-texte-corps, #4e3b30);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  border: 1px solid var(--wm-fond-douce, #f3e1d2);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(46, 32, 24, 0.25);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+
+#modernbb .wm-ecrire__confirmer::backdrop {
+  background: rgba(31, 26, 23, 0.45);
+}
+
+#modernbb .wm-ecrire__confirmer h2 {
+  margin: 0 0 8px;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-ecrire__confirmer p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#modernbb .wm-ecrire__confirmer-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+#modernbb .wm-carnet__bouton--danger {
+  color: #fffbf7;
+  background: #a33a2a;
+  border-color: #a33a2a;
+}

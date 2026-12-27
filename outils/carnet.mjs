@@ -1069,6 +1069,25 @@ async function monter(
       const methode = route.request().method();
       if (methode === "GET") {
         appels.push({ ou: "lire-rp" });
+        //  LE DÉCOR REFUSE UNE COLONNE QUI N'EXISTE PAS, COMME POSTGREST :
+        //  le 27 décembre, Écrire triait sur `dernier_message_le` — la base
+        //  répondait 400, la liste restait vide, et le décor laissait
+        //  passer. Les colonnes sont celles des migrations de `rp`.
+        const COLONNES_RP = new Set([
+          "dernier_auteur", "dernier_le", "dernier_message", "description", "etat", "extrait",
+          "forum_id", "forum_nom", "joueur_id", "lieu_choisi", "ordre", "prevu", "releve_le",
+          "reponses", "sujet_id", "titre",
+        ]);
+        const demandees = [
+          ...(u.searchParams.get("select") ?? "").split(",").map((c) => c.split("(")[0].split(":")[0]),
+          ...(u.searchParams.get("order") ?? "").split(",").map((c) => c.split(".")[0]),
+        ].map((c) => c.trim()).filter((c) => c !== "" && c !== "*" && !c.includes("!"));
+        const inconnue = demandees.find((c) =>
+          /^[a-z_]+$/.test(c) && !COLONNES_RP.has(c) && !c.startsWith("rp_")
+        );
+        if (inconnue !== undefined) {
+          return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ code: "42703", message: `column rp.${inconnue} does not exist` }) });
+        }
         return route.fulfill({
           contentType: "application/json",
           body: JSON.stringify(lesRp),
@@ -1432,6 +1451,12 @@ async function monter(
     if (u.pathname.endsWith("/rest/v1/brouillon")) {
       const jeton = (entetes.authorization ?? "").replace("Bearer ", "");
       jetonsVus.push(jeton);
+      if (route.request().method() === "DELETE") {
+        const place = u.searchParams.get("place") ?? "";
+        appels.push({ ou: "effacer-brouillon", place });
+        brouillonsVus = brouillonsVus.filter((b) => `eq.${b.place}` !== place);
+        return route.fulfill({ status: 204, body: "" });
+      }
       if (route.request().method() === "POST") {
         const corps = JSON.parse(route.request().postData() ?? "{}");
         appels.push({ ou: "ecrire", jeton, corps });
@@ -1505,6 +1530,37 @@ async function monter(
         contentType: "application/json",
         body: JSON.stringify(ecritureVue),
       });
+    }
+
+    //  ── LES STATS ET LES SPRINTS (0187) ─────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/rpc/mes_stats_d_ecriture")) {
+      appels.push({ ou: "stats" });
+      const jours = Array.from({ length: 30 }, (_, i) => {
+        const d = new Date(Date.UTC(2026, 11, 27 - 29 + i));
+        return {
+          jour: d.toISOString().slice(0, 10),
+          mots: i % 3 === 0 ? 0 : 100 + ((i * 37) % 400),
+          envois: i % 3 === 0 ? 0 : 1,
+        };
+      });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          aujourdhui: "2026-12-27",
+          jours,
+          mois: Array.from({ length: 12 }, (_, i) => ({
+            mois: `${i < 1 ? 2025 : 2026}-${String(((i + 11) % 12) + 1).padStart(2, "0")}`,
+            mots: 1000 + i * 300,
+          })),
+          serie: 2,
+          semaine: ["2026-12-21", "2026-12-23", "2026-12-24", "2026-12-26", "2026-12-27"],
+          total: { mots: 41280, envois: 67, sprints: 23, meilleur: { mots: 840, minutes: 30 } },
+        }),
+      });
+    }
+    if (u.pathname.endsWith("/rest/v1/sprint_fait")) {
+      appels.push({ ou: "sprint-fait", corps: JSON.parse(route.request().postData() ?? "{}") });
+      return route.fulfill({ status: 201, body: "" });
     }
 
     if (u.pathname.endsWith("/rest/v1/objectif_de_mots")) {
@@ -2547,7 +2603,13 @@ const TROIS = [
   //  « Personnaliser les dialogues qu'on écrit » (27 décembre) : la
   //  réplique porte sa voix dans le code. Et un texte que la page ne
   //  sait pas montrer s'ouvre en code, intact.
-  const { q } = await monter({ brouillons: TROIS });
+  const { q } = await monter({
+    brouillons: TROIS,
+    lesRp: [
+      { sujet_id: 1003, titre: "Un café, deux silences", etat: "en_cours", forum_id: null, dernier_auteur: "Eliott Vanner" },
+      { sujet_id: 1002, titre: "La brume ne lève pas", etat: "en_cours", forum_id: 34, dernier_auteur: "Murphy" },
+    ],
+  });
   await q.click('[data-wm-carnet-onglet="ecrire"]');
   await q.waitForTimeout(250);
   await q.evaluate(() => {
@@ -2588,12 +2650,15 @@ const TROIS = [
   );
   const puces = await q.evaluate(() => ({
     puces: document.querySelectorAll("[data-wm-ecrire-puce]").length,
+    premiere: document.querySelector("[data-wm-ecrire-puce] .wm-ecrire__puce-dit")?.textContent ?? "",
+    rien: document.querySelector(".wm-ecrire__puce-rien") !== null,
     gestes: document.querySelectorAll("[data-wm-ecrire-pour-geste]").length,
     rail: document.querySelector(".wm-ecrire__rail [data-wm-ecrire-session]") !== null,
   }));
   dire(
-    "TU RÉPONDS À : LES RP EN PUCES, LE SPRINT DANS LA COLONNE",
-    puces.gestes === 2 && puces.rail,
+    "TU RÉPONDS À : LES RP EN PUCES, CEUX QUI ATTENDENT D'ABORD, LE SPRINT DANS LA COLONNE",
+    puces.gestes === 2 && puces.rail && puces.puces === 2 && !puces.rien &&
+      puces.premiere.startsWith("À répondre · Murphy a écrit"),
     JSON.stringify(puces),
   );
   await q.close();
@@ -2666,6 +2731,94 @@ const TROIS = [
     "À L'ENVOI, LE TEXTE PART HABILLÉ",
     /wm-rpm wm-rpm--nuit/.test(parti) && /wm-rpm__bulle/.test(parti),
     parti.slice(0, 200),
+  );
+  await q.close();
+}
+
+{
+  //  ── LES STATS : AUJOURD'HUI, LA SEMAINE, LA SÉRIE, LES BARRES ────
+  //
+  //  « On aime bien se donner des objectifs d'écriture aussi. Et avoir
+  //  des stats » (27 décembre). Rien n'est lu avant que le volet s'ouvre.
+  const { q, appels } = await monter({
+    brouillons: TROIS,
+    monEcriture: { mots: { jour: 486, semaine: 2140 }, rp: {}, objectifs: { jour: 500, semaine: 3000 } },
+  });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(300);
+  const avant = appels.filter((a) => a.ou === "stats").length;
+  await q.click('[data-wm-ecrire-onglet="stats"]');
+  await q.waitForTimeout(300);
+  const vu = await q.evaluate(() => ({
+    jour: document.querySelector('[data-wm-stats-carte="jour"] .wm-stats__chiffre')?.textContent ?? "",
+    reste: document.querySelector('[data-wm-stats-carte="jour"] .wm-stats__dit')?.textContent ?? "",
+    serie: document.querySelector('[data-wm-stats-carte="serie"] .wm-stats__chiffre')?.textContent ?? "",
+    cases: document.querySelectorAll(".wm-stats__case[data-wm-ecrit]").length,
+    barres: document.querySelectorAll("[data-wm-stats-barre]").length,
+    enCours: document.querySelectorAll("[data-wm-stats-barre][data-wm-en-cours]").length,
+    total: document.querySelector("[data-wm-stats-total]")?.textContent ?? "",
+    objJour: document.querySelector('[data-wm-stats-objectif="jour"]')?.value,
+  }));
+  dire(
+    "LES STATS SE LISENT À L'OUVERTURE DU VOLET, ET DISENT LE JOUR, LA SÉRIE, TRENTE BARRES",
+    avant === 0 && vu.jour.startsWith("486") && vu.jour.includes("/ 500") && vu.reste === "Encore 14 mots." &&
+      vu.serie.startsWith("2") && vu.cases === 5 && vu.barres === 30 && vu.enCours === 7 &&
+      /41\u202f280/.test(vu.total) && /840 en 30 min/.test(vu.total) && vu.objJour === "500",
+    JSON.stringify(vu),
+  );
+  await q.click('[data-wm-stats-vue="mois"]');
+  await q.click("[data-wm-stats-tableau]");
+  await q.waitForTimeout(100);
+  const tableau = await q.evaluate(() => ({
+    barres: document.querySelectorAll("[data-wm-stats-barre]").length,
+    lignes: document.querySelectorAll("[data-wm-stats-tableau-vu] li").length,
+    vu: !document.querySelector("[data-wm-stats-tableau-vu]").hidden,
+  }));
+  dire(
+    "   douze mois, et le même chiffre en tableau",
+    tableau.barres === 12 && tableau.lignes === 12 && tableau.vu,
+    JSON.stringify(tableau),
+  );
+  await q.fill('[data-wm-stats-objectif="reponses_semaine"]', "3");
+  await q.press('[data-wm-stats-objectif="reponses_semaine"]', "Tab");
+  await q.waitForTimeout(150);
+  const pose = appels.filter((a) => a.ou === "objectif-pose").pop();
+  dire(
+    "   et l'objectif de réponses par semaine part en base",
+    pose?.corps?.portee === "reponses_semaine" && pose?.corps?.mots === 3,
+    JSON.stringify(pose ?? null),
+  );
+  await q.close();
+}
+
+{
+  //  ── SUPPRIMER UN BROUILLON DEMANDE CONFIRMATION ──────────────────
+  const { q, appels } = await monter({ brouillons: TROIS });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-ecrire-onglet="brouillons"]');
+  await q.click('[data-wm-ecrire-supprimer="2"]');
+  await q.waitForTimeout(100);
+  const ouverte = await q.evaluate(() => ({
+    fenetre: document.querySelector("[data-wm-ecrire-confirmer]")?.open === true,
+    effaces: 0,
+  }));
+  await q.click("[data-wm-ecrire-confirmer-non]");
+  await q.waitForTimeout(100);
+  const garde = appels.filter((a) => a.ou === "effacer-brouillon").length;
+  await q.click('[data-wm-ecrire-supprimer="2"]');
+  await q.click("[data-wm-ecrire-confirmer-oui]");
+  await q.waitForTimeout(200);
+  const apres = await q.evaluate(() => ({
+    fenetre: document.querySelector("[data-wm-ecrire-confirmer]") !== null,
+    places: [...document.querySelectorAll(".wm-ecrire__place-nom")].map((e) => e.textContent.trim()),
+  }));
+  const efface = appels.filter((a) => a.ou === "effacer-brouillon");
+  dire(
+    "SUPPRIMER UN BROUILLON OUVRE UNE CONFIRMATION, « GARDER » NE TOUCHE À RIEN, « SUPPRIMER » EFFACE",
+    ouverte.fenetre && garde === 0 && efface.length === 1 && efface[0].place === "eq.2" &&
+      !apres.fenetre && apres.places[1] === "Place libre",
+    JSON.stringify({ ouverte, garde, efface, apres }),
   );
   await q.close();
 }
@@ -9210,8 +9363,8 @@ const DEUX_MODELES = [
       ?.dataset.wmEcrireOnglet,
   }));
   dire(
-    "QUATRE VOLETS, ET LE TEXTE EST CELUI QUI S'OUVRE",
-    volets.onglets.join("|") === "Le texte|Mise en page|Modèles|Brouillons" &&
+    "CINQ VOLETS, ET LE TEXTE EST CELUI QUI S'OUVRE",
+    volets.onglets.join("|") === "Le texte|Mise en page|Modèles|Brouillons|Objectifs et stats" &&
       volets.vus.join("|") === "texte" && volets.pris === "texte",
     JSON.stringify(volets),
   );

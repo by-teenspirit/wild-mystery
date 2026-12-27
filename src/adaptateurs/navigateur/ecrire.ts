@@ -32,6 +32,7 @@
 import type { ConfigSupabase } from "./registre.ts";
 import { atelierDe, poserLAtelier } from "./atelier.ts";
 import { poserLaMiseEnPage, type VoletDeMiseEnPage } from "./mise-en-page.ts";
+import { noterUnSprint, poserLesStats } from "./stats-d-ecriture.ts";
 import { habiller, lireUneMiseEnPage, type MiseEnPage } from "../../navigateur/mise-en-page.ts";
 import {
   adresseDuSujet,
@@ -170,6 +171,24 @@ export async function ecrireLeBrouillon(
   return true;
 }
 
+/** Efface un brouillon. La RLS de la 0032 borne à ses propres lignes. */
+export async function effacerLeBrouillon(
+  acces: ConfigSupabase,
+  jeton: string,
+  place: number,
+): Promise<boolean> {
+  const r = await fetch(`${acces.url}/rest/v1/brouillon?place=eq.${place}`, {
+    method: "DELETE",
+    credentials: "omit",
+    headers: {
+      apikey: acces.clePubliable,
+      Authorization: `Bearer ${jeton}`,
+      Prefer: "return=minimal",
+    },
+  }).catch(() => null);
+  return r !== null && r.ok;
+}
+
 // ── où ça part : les destinations et mes RP ────────────────────────
 
 /** Les endroits où un nouveau sujet peut aller, lus des deux fichiers
@@ -220,7 +239,7 @@ export async function lireMesRp(
 ): Promise<readonly MonRp[]> {
   const r = await fetch(
     `${acces.url}/rest/v1/rp?select=sujet_id,titre,etat,forum_id,dernier_auteur` +
-      `&etat=neq.cloture&order=dernier_message_le.desc.nullslast&limit=20`,
+      `&etat=neq.cloture&order=dernier_le.desc.nullslast&limit=20`,
     {
       credentials: "omit",
       headers: {
@@ -761,8 +780,82 @@ export function poserEcrire(r: Reglages): boolean {
         montrerLeVolet("texte");
       });
       li.append(bouton);
+      //  SUPPRIMER DEMANDE CONFIRMATION, dans une fenêtre du carnet et
+      //  pas une alerte du navigateur : un brouillon effacé ne revient pas.
+      if (b !== undefined) {
+        const retirer = r.doc.createElement("button");
+        retirer.type = "button";
+        retirer.className = "wm-ecrire__place-retirer";
+        retirer.textContent = "Supprimer";
+        retirer.dataset.wmEcrireSupprimer = String(place);
+        retirer.setAttribute("aria-label", `Supprimer le brouillon « ${ditDeLaPlace(b)} »`);
+        retirer.addEventListener("click", () => confirmerLaSuppression(place));
+        li.append(retirer);
+      }
       p.places.append(li);
     }
+  };
+
+  const confirmerLaSuppression = (place: number): void => {
+    const b = brouillons.find((x) => x.place === place);
+    if (b === undefined) return;
+    const fenetre = r.doc.createElement("dialog");
+    fenetre.className = "wm-ecrire__confirmer";
+    fenetre.dataset.wmEcrireConfirmer = "";
+    fenetre.setAttribute("aria-labelledby", "wm-ecrire-confirmer-titre");
+    const titre = r.doc.createElement("h2");
+    titre.id = "wm-ecrire-confirmer-titre";
+    titre.textContent = "Supprimer ce brouillon ?";
+    const dit = r.doc.createElement("p");
+    dit.textContent = `« ${
+      ditDeLaPlace(b)
+    } » et ses ${b.mots} mots seront effacés. Ça ne se rattrape pas.`;
+    const gestes = r.doc.createElement("div");
+    gestes.className = "wm-ecrire__confirmer-gestes";
+    const non = r.doc.createElement("button");
+    non.type = "button";
+    non.className = "wm-carnet__bouton";
+    non.textContent = "Garder le brouillon";
+    non.dataset.wmEcrireConfirmerNon = "";
+    const oui = r.doc.createElement("button");
+    oui.type = "button";
+    oui.className = "wm-carnet__bouton wm-carnet__bouton--danger";
+    oui.textContent = "Supprimer";
+    oui.dataset.wmEcrireConfirmerOui = "";
+    const fermer = () => {
+      fenetre.close();
+      fenetre.remove();
+    };
+    non.addEventListener("click", fermer);
+    fenetre.addEventListener("cancel", () => fenetre.remove());
+    oui.addEventListener("click", async () => {
+      oui.disabled = true;
+      const fait = await effacerLeBrouillon(r.acces, r.jeton, place);
+      if (!fait) {
+        dit.textContent = "Pas supprimé — réessaie dans un moment.";
+        oui.disabled = false;
+        return;
+      }
+      brouillons = brouillons.filter((x) => x.place !== place);
+      try {
+        const local = lireLeLocal();
+        if (local?.place === place) localStorage.removeItem(CLEF_LOCALE);
+      } catch { /* navigation privée */ }
+      fermer();
+      if (place === ouverte) {
+        if (minuteur !== undefined) clearTimeout(minuteur);
+        minuteur = undefined;
+        ouvrirLaPlace(place);
+      } else {
+        peindreLesPlaces();
+        peindreOu();
+      }
+    });
+    gestes.append(non, oui);
+    fenetre.append(titre, dit, gestes);
+    (r.doc.querySelector(".wm-ecrire") ?? r.doc.body).append(fenetre);
+    fenetre.showModal();
+    non.focus();
   };
 
   const peindreLaTete = () => {
@@ -1039,6 +1132,18 @@ export function poserEcrire(r: Reglages): boolean {
     "click",
     () => montrerLeVolet("mise-en-page"),
   );
+
+  //  LES STATS : leur volet se lit quand il se montre.
+  const hoteStats = r.doc.querySelector<HTMLElement>("[data-wm-stats]");
+  if (hoteStats !== null) {
+    poserLesStats({
+      doc: r.doc,
+      hote: hoteStats,
+      acces: r.acces,
+      jeton: r.jeton,
+      joueurId: r.joueurId,
+    });
+  }
 
   const peindreOu = (): void => {
     peindreLesPuces();
@@ -1469,6 +1574,15 @@ export function poserEcrire(r: Reglages): boolean {
     //  de l'onglet. Le bilan compte les mots DE LA SESSION, pas le
     //  total du message.
     const faits = motsDeLaSession(session, compterLesMots(p.corps.value));
+    //  LE SPRINT MENÉ AU BOUT EST NOTÉ (0187) : sa durée et ses mots,
+    //  pour les stats. Un sprint arrêté avant la fin ne l'est pas.
+    void noterUnSprint(
+      r.acces,
+      r.jeton,
+      r.joueurId,
+      Math.round((session.finLe - session.debutLe) / 60000),
+      faits,
+    );
     p.enCours.textContent = `Session terminée. ${faits} mots écrits pendant la session.`;
     p.chrono.hidden = false;
     p.chrono.dataset.wmFini = "oui";

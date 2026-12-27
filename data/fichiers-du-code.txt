@@ -436,6 +436,7 @@ src/adaptateurs/navigateur/rp.ts
 src/adaptateurs/navigateur/sac-du-joueur.test.ts
 src/adaptateurs/navigateur/sac-du-joueur.ts
 src/adaptateurs/navigateur/sous-onglets.ts
+src/adaptateurs/navigateur/stats-d-ecriture.ts
 src/adaptateurs/navigateur/stockage.ts
 src/adaptateurs/navigateur/sujets-par-compte.ts
 src/adaptateurs/navigateur/supabase.ts
@@ -838,6 +839,8 @@ src/navigateur/sprite-net.test.ts
 src/navigateur/sprite-net.ts
 src/navigateur/sprites.test.ts
 src/navigateur/sprites.ts
+src/navigateur/stats-d-ecriture.test.ts
+src/navigateur/stats-d-ecriture.ts
 src/navigateur/style-des-sprites.test.ts
 src/navigateur/style-des-sprites.ts
 src/navigateur/sujets.test.ts
@@ -1053,6 +1056,7 @@ supabase/migrations/0183_les_avantages_des_groupes.sql
 supabase/migrations/0184_les_objectifs_communs_se_comptent.sql
 supabase/migrations/0185_on_monte_en_remplissant_ses_objectifs.sql
 supabase/migrations/0186_la_mise_en_page_des_rp.sql
+supabase/migrations/0187_les_stats_d_ecriture.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1092,6 +1096,7 @@ supabase/tests/garanties-releve-etat.sql
 supabase/tests/garanties-reponses-aux-demandes.sql
 supabase/tests/garanties-rls.sql
 supabase/tests/garanties-seuls-les-rp.sql
+supabase/tests/garanties-stats-d-ecriture.sql
 supabase/tests/garanties-stats-de-carte.sql
 supabase/tests/garanties-surnom.sql
 supabase/tests/garanties-une-case-pour-chacun.sql
