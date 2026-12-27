@@ -919,6 +919,193 @@ body:has(#modernbb .wm-carnet) {
   margin: 0;
 }
 
+/* ── annexe 11 · trouver et capturer ───────────────────────────────
+    Le sommaire des six voies, les zones en photo, les fossiles en
+    planche et l'assemblage des trois morceaux. Les images gardent leur
+    taille : un sprite ou un fossile n'est jamais agrandi. */
+#modernbb .wm-voies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wm-espace-10, 10px);
+  margin-top: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-voie {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+#modernbb .wm-voie:hover {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-voie__image {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+}
+
+#modernbb .wm-voie__image img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#modernbb .wm-voie__numero {
+  display: block;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+@media (max-width: 700px) {
+  #modernbb .wm-voies {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#modernbb .wm-zones-photo {
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-zones-photo__palier {
+  margin: var(--wm-espace-14, 14px) 0 var(--wm-espace-8, 8px);
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-zones-photo__grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-zone-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 74px;
+  border-radius: var(--wm-rayon-md, 8px);
+  text-decoration: none;
+}
+
+#modernbb .wm-zone-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb .wm-zone-photo__nom {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--wm-espace-18, 18px) var(--wm-espace-10, 10px) var(--wm-espace-6, 6px);
+  background: linear-gradient(to bottom, rgba(46, 32, 24, 0), rgba(46, 32, 24, .82));
+  color: #fffbf7;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.25;
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-zones-photo__grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#modernbb .wm-assemblage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-assemblage__signe {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-fossiles-planche {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--wm-espace-8, 8px);
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-fossile-case {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  line-height: 1.3;
+}
+
+#modernbb .wm-fossile-case__image {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+#modernbb .wm-fossile-case__image img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#modernbb .wm-fossile-case__nom {
+  display: block;
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-fossile-case__espece {
+  display: block;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  UN SOUS-TITRE DANS UNE CARTE (« Un scientifique à Rhode ») : le titre
+    de carte ordinaire, détaché du paragraphe qui le précède. */
+#modernbb .wm-annexe__carte-titre--sous {
+  margin-top: var(--wm-espace-18, 18px);
+}
+
+#modernbb .wm-oeuf-vignette {
+  float: right;
+  width: 56px;
+  height: auto;
+  margin: 0 0 var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+}
+
 /* ── 6 · brique « paras » ─────────────────────────────────────────── */
 
 #modernbb .wm-paras {
