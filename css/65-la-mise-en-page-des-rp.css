@@ -1,0 +1,500 @@
+/* ════════════════════════════════════════════════════════════════════
+   65 · La mise en page des RP — ce que le sujet montre (27 décembre)
+
+   Le message habillé par l'onglet Écrire (`src/navigateur/mise-en-page.ts`)
+   ne porte que des classes `wm-rpm…` et quelques variables posées en
+   `style` : la typo (`--rp-titre`, `--rp-texte`, `--rp-dialogue`), la
+   taille, l'interligne, et la couleur de chaque voix (`--rp-voix`).
+   Tout le reste est ici, et l'aperçu du carnet est dessiné par cette
+   même feuille.
+
+   NEUF FORMES, SIX TEINTES. Une forme décide de la place de l'en-tête et
+   des visages ; une teinte, de la couleur de l'en-tête et des filets.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-rpm {
+  --rp-teinte: #275e7a;
+  --rp-fond: #fffbf7;
+  --rp-encre: #2e2018;
+  --rp-doux: #6b5648;
+  --rp-bord: #eadacd;
+  box-sizing: border-box;
+  max-width: 46rem;
+  margin: 0 auto;
+  overflow: hidden;
+  color: var(--rp-encre);
+  background: var(--rp-fond);
+  border: 1px solid var(--rp-bord);
+  border-radius: 16px;
+  font-family: var(--rp-texte, Georgia, serif);
+  font-size: var(--rp-taille, 16.5px);
+  line-height: var(--rp-interligne, 1.75);
+  text-align: left;
+}
+
+#modernbb .wm-rpm--lac {
+  --rp-teinte: #275e7a;
+}
+#modernbb .wm-rpm--brique {
+  --rp-teinte: #8b4725;
+}
+#modernbb .wm-rpm--mousse {
+  --rp-teinte: #316f44;
+}
+#modernbb .wm-rpm--ecorce {
+  --rp-teinte: #6e5749;
+}
+#modernbb .wm-rpm--braise {
+  --rp-teinte: #a64430;
+}
+#modernbb .wm-rpm--nuit {
+  --rp-teinte: #4b4f8a;
+}
+
+/* ── l'en-tête ────────────────────────────────────────────────────── */
+
+#modernbb .wm-rpm__tete {
+  display: flex;
+  align-items: flex-end;
+  min-height: 120px;
+  padding: 20px 22px 18px;
+  color: #fffbf7;
+  background-color: var(--rp-teinte);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--rp-teinte) 100%, #000 18%),
+    color-mix(in srgb, var(--rp-teinte) 55%, #fff));
+  background-size: cover;
+  background-position: center;
+}
+
+/*  UNE IMAGE EN FOND reçoit un voile sombre par-dessous le texte : un
+    ciel blanc derrière un titre blanc ne se lit pas. */
+#modernbb .wm-rpm__tete[style*="background-image"] {
+  position: relative;
+}
+
+#modernbb .wm-rpm__tete[style*="background-image"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(31, 26, 23, 0.7), rgba(31, 26, 23, 0.05) 85%);
+}
+
+#modernbb .wm-rpm__tete-mots {
+  position: relative;
+}
+
+#modernbb .wm-rpm__titre {
+  margin: 0;
+  font-family: var(--rp-titre, Fraunces, Georgia, serif);
+  font-size: 1.65em;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+#modernbb .wm-rpm__infos {
+  margin: 4px 0 0;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.95;
+}
+
+/* ── les visages ──────────────────────────────────────────────────── */
+
+#modernbb .wm-rpm__visages {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 18px;
+  padding: 12px 16px 0;
+}
+
+#modernbb .wm-rpm__tete + .wm-rpm__visages {
+  margin-top: -44px;
+}
+
+#modernbb .wm-rpm__visage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+#modernbb .wm-rpm__portrait {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border: 4px solid var(--rp-fond);
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(46, 32, 24, 0.18);
+  font-family: var(--rp-titre, Fraunces, Georgia, serif);
+  font-size: 26px;
+  color: #fffbf7;
+}
+
+#modernbb .wm-rpm__visages--carre .wm-rpm__portrait {
+  border-radius: 6px;
+}
+
+#modernbb .wm-rpm__visages--arrondi .wm-rpm__portrait {
+  border-radius: 20px;
+}
+
+#modernbb .wm-rpm__visages--portrait .wm-rpm__portrait {
+  width: 110px;
+  height: 160px;
+  border-radius: 12px;
+}
+
+#modernbb .wm-rpm__nom {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
+}
+
+/* ── le tour, les trigger warnings ────────────────────────────────── */
+
+#modernbb .wm-rpm__tour,
+#modernbb .wm-rpm__tw {
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 12px auto 0;
+  padding: 5px 14px;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: center;
+  border-radius: 999px;
+}
+
+#modernbb .wm-rpm__tour {
+  color: var(--rp-encre);
+  background: color-mix(in srgb, var(--rp-teinte) 10%, var(--rp-fond));
+}
+
+#modernbb .wm-rpm__tw {
+  font-weight: 700;
+  color: #8b4725;
+  background: #f8eae1;
+}
+
+/* ── le texte et ses répliques ────────────────────────────────────── */
+
+#modernbb .wm-rpm__corps {
+  padding: 18px 26px 24px;
+}
+
+#modernbb .wm-rpm__corps img {
+  max-width: 100%;
+  height: auto;
+}
+
+#modernbb .wm-rpm__voix {
+  font-family: var(--rp-dialogue, inherit);
+}
+
+#modernbb .wm-rpm__voix--gras {
+  font-weight: 700;
+}
+
+#modernbb .wm-rpm__voix--barre {
+  display: inline-block;
+  padding-left: 10px;
+  border-left: 3px solid currentColor;
+}
+
+#modernbb .wm-rpm__voix--italique {
+  font-style: italic;
+}
+
+#modernbb .wm-rpm__voix--tiret {
+  font-weight: 700;
+}
+
+#modernbb .wm-rpm__voix--tiret::before {
+  content: "— ";
+}
+
+#modernbb .wm-rpm__voix--aucune {
+  color: inherit;
+}
+
+#modernbb .wm-rpm__bulle {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+#modernbb .wm-rpm__bulle-visage {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fffbf7;
+}
+
+#modernbb .wm-rpm__voix--bulle {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 4px 14px 14px 14px;
+  background: color-mix(in srgb, currentColor 13%, var(--rp-fond));
+}
+
+#modernbb .wm-rpm__pensee {
+  font-style: italic;
+  color: var(--rp-doux);
+}
+
+#modernbb .wm-rpm__hrp {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 0.78em;
+  color: var(--rp-doux);
+}
+
+#modernbb .wm-rpm__scene {
+  text-align: center;
+  letter-spacing: 0.45em;
+  color: var(--rp-doux);
+}
+
+/* ── les formes ───────────────────────────────────────────────────── */
+
+/*  LE BANDEAU : l'en-tête haut, les visages qui le mordent. */
+#modernbb .wm-rpm--bandeau .wm-rpm__tete {
+  min-height: 150px;
+}
+
+/*  FACE À FACE : les deux visages écartés, de part et d'autre. */
+#modernbb .wm-rpm--face .wm-rpm__tete {
+  justify-content: center;
+  min-height: 110px;
+  text-align: center;
+  color: var(--rp-encre);
+  background-image: none;
+  background-color: color-mix(in srgb, var(--rp-teinte) 14%, var(--rp-fond));
+}
+
+#modernbb .wm-rpm--face .wm-rpm__tete + .wm-rpm__visages {
+  justify-content: space-between;
+  margin-top: -64px;
+  padding: 0 24px;
+}
+
+#modernbb .wm-rpm--face .wm-rpm__tete-mots {
+  padding: 0 96px;
+}
+
+/*  LE TRIO : les visages d'abord, en grandes vignettes carrées. */
+#modernbb .wm-rpm--trio {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .wm-rpm--trio .wm-rpm__visages {
+  order: -1;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+  padding: 14px 14px 0;
+  background: color-mix(in srgb, var(--rp-teinte) 100%, #000 35%);
+}
+
+#modernbb .wm-rpm--trio .wm-rpm__visage {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#modernbb .wm-rpm--trio .wm-rpm__portrait {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 0;
+  box-shadow: none;
+}
+
+#modernbb .wm-rpm--trio .wm-rpm__nom {
+  color: #fffbf7;
+}
+
+#modernbb .wm-rpm--trio .wm-rpm__tete {
+  justify-content: center;
+  min-height: 0;
+  text-align: center;
+  background-image: none;
+  background-color: color-mix(in srgb, var(--rp-teinte) 100%, #000 35%);
+}
+
+#modernbb .wm-rpm--trio .wm-rpm__tete + .wm-rpm__visages {
+  margin-top: 0;
+}
+
+/*  EN GROUPE : tout le monde en rang sous l'en-tête, plus petit. */
+#modernbb .wm-rpm--groupe .wm-rpm__tete {
+  justify-content: center;
+  text-align: center;
+}
+
+#modernbb .wm-rpm--groupe .wm-rpm__portrait {
+  width: 64px;
+  height: 64px;
+  font-size: 22px;
+}
+
+#modernbb .wm-rpm--groupe .wm-rpm__tete + .wm-rpm__visages {
+  margin-top: -36px;
+}
+
+/*  L'IMAGE À CÔTÉ : le premier visage en grand portrait, à gauche. */
+#modernbb .wm-rpm--image {
+  display: grid;
+  grid-template-columns: minmax(110px, 34%) minmax(0, 1fr);
+}
+
+#modernbb .wm-rpm--image > * {
+  grid-column: 2;
+}
+
+#modernbb .wm-rpm--image > .wm-rpm__visages {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+}
+
+#modernbb .wm-rpm--image .wm-rpm__visage {
+  flex: 1;
+}
+
+#modernbb .wm-rpm--image .wm-rpm__visage:not(:first-child),
+#modernbb .wm-rpm--image .wm-rpm__nom {
+  display: none;
+}
+
+#modernbb .wm-rpm--image .wm-rpm__portrait {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#modernbb .wm-rpm--image .wm-rpm__tete,
+#modernbb .wm-rpm--sobre .wm-rpm__tete,
+#modernbb .wm-rpm--lettre .wm-rpm__tete,
+#modernbb .wm-rpm--carnet .wm-rpm__tete {
+  min-height: 0;
+  padding-bottom: 4px;
+  color: var(--rp-encre);
+  background: none;
+}
+
+#modernbb .wm-rpm--image .wm-rpm__tete + .wm-rpm__visages,
+#modernbb .wm-rpm--sobre .wm-rpm__tete + .wm-rpm__visages,
+#modernbb .wm-rpm--lettre .wm-rpm__tete + .wm-rpm__visages,
+#modernbb .wm-rpm--carnet .wm-rpm__tete + .wm-rpm__visages {
+  margin-top: 0;
+}
+
+#modernbb .wm-rpm--image .wm-rpm__infos,
+#modernbb .wm-rpm--sobre .wm-rpm__infos,
+#modernbb .wm-rpm--lettre .wm-rpm__infos,
+#modernbb .wm-rpm--carnet .wm-rpm__infos {
+  color: var(--rp-doux);
+}
+
+/*  LE CARNET LIGNÉ : des lignes, une marge rouge, le titre à la main. */
+#modernbb .wm-rpm--carnet {
+  --rp-fond: #fdf6ec;
+  padding-left: 18px;
+  background:
+    linear-gradient(90deg, transparent 22px, #d99a8a 22px, #d99a8a 23px, transparent 23px),
+    repeating-linear-gradient(var(--rp-fond) 0, var(--rp-fond) calc(1em * var(--rp-interligne,
+    1.75) - 1px), #eadacd calc(1em * var(--rp-interligne, 1.75) - 1px), #eadacd calc(1em *
+    var(--rp-interligne, 1.75)));
+}
+
+#modernbb .wm-rpm--carnet .wm-rpm__titre {
+  color: var(--rp-teinte);
+}
+
+/*  LA LETTRE : du papier, un cadre fin de la teinte. */
+#modernbb .wm-rpm--lettre {
+  --rp-fond: #fdf6ec;
+  padding: 16px;
+  box-shadow: inset 0 0 0 14px var(--rp-fond), inset 0 0 0 15.5px var(--rp-teinte);
+}
+
+#modernbb .wm-rpm--lettre .wm-rpm__titre {
+  color: var(--rp-teinte);
+}
+
+/*  LA NUIT : fond sombre, l'en-tête dans la même nuit. */
+#modernbb .wm-rpm--nuit {
+  --rp-fond: #1f1a17;
+  --rp-encre: #efe4da;
+  --rp-doux: #b8a698;
+  --rp-bord: #3a2e27;
+}
+
+#modernbb .wm-rpm--nuit .wm-rpm__tete {
+  justify-content: center;
+  min-height: 90px;
+  text-align: center;
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--rp-teinte) 45%, #1f1a17),
+    #1f1a17);
+}
+
+#modernbb .wm-rpm--nuit .wm-rpm__tete + .wm-rpm__visages {
+  margin-top: -20px;
+}
+
+#modernbb .wm-rpm--nuit .wm-rpm__voix--bulle {
+  background: color-mix(in srgb, currentColor 18%, #1f1a17);
+}
+
+#modernbb .wm-rpm--nuit .wm-rpm__tw {
+  color: #f6d3c9;
+  background: #3a2a24;
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-rpm__corps {
+    padding: 14px 16px 18px;
+  }
+
+  #modernbb .wm-rpm__portrait {
+    width: 60px;
+    height: 60px;
+    font-size: 20px;
+  }
+
+  #modernbb .wm-rpm--face .wm-rpm__tete-mots {
+    padding: 0 64px;
+  }
+
+  #modernbb .wm-rpm--image {
+    display: block;
+  }
+
+  #modernbb .wm-rpm--image .wm-rpm__portrait {
+    min-height: 0;
+    height: 220px;
+  }
+}

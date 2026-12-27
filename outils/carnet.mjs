@@ -2600,6 +2600,77 @@ const TROIS = [
 }
 
 {
+  //  ── LA MISE EN PAGE : ALLUMER, UN MODÈLE DU FORUM, L'APERÇU, L'ENVOI
+  //
+  //  « Quand on a terminé, on aime bien s'occuper de la mise en page »
+  //  (27 décembre). Le brouillon garde le texte tel quel ; c'est l'envoi
+  //  qui habille.
+  const { q, appels } = await monter({ brouillons: TROIS });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(300);
+  await q.evaluate(() => {
+    document.querySelector("[data-wm-ecrire-corps]").value =
+      'Elle attend. <span data-wm-voix="moi">« Tu viens ? »</span>';
+  });
+  await q.click("[data-wm-ecrire-vers-mep]");
+  await q.waitForTimeout(300);
+  const eteint = await q.evaluate(() => ({
+    vu: !document.querySelector('[data-wm-ecrire-volet="mise-en-page"]').hidden,
+    allume: document.querySelector("[data-wm-mep-allume]").getAttribute("aria-checked"),
+    modeles: document.querySelectorAll("[data-wm-mep-modele]").length,
+  }));
+  dire(
+    "LA MISE EN PAGE S'OUVRE ÉTEINTE, AVEC LES HUIT MODÈLES DU FORUM",
+    eteint.vu && eteint.allume === "false" && eteint.modeles === 8,
+    JSON.stringify(eteint),
+  );
+  await q.click('[data-wm-mep-modele="forum:la-nuit"] .wm-mep__modele-choix');
+  await q.waitForTimeout(150);
+  await q.fill('[data-wm-mep-champ="lieu"]', "Le refuge");
+  await q.waitForTimeout(150);
+  const allume = await q.evaluate(() => ({
+    allume: document.querySelector("[data-wm-mep-allume]").getAttribute("aria-checked"),
+    forme: document.querySelector('[data-wm-mep-forme][aria-pressed="true"]')?.dataset.wmMepForme,
+    apercu: document.querySelector("[data-wm-mep-apercu] .wm-rpm")?.className ?? "",
+    lieu: document.querySelector("[data-wm-mep-apercu] .wm-rpm__infos")?.textContent ?? "",
+    bulle: document.querySelector("[data-wm-mep-apercu] .wm-rpm__bulle") !== null,
+    texte: document.querySelector("[data-wm-ecrire-corps]").value,
+  }));
+  dire(
+    "UN MODÈLE ALLUME LA MISE EN PAGE, ET L'APERÇU EST CELUI DU FORUM",
+    allume.allume === "true" && allume.forme === "nuit" && /wm-rpm--nuit/.test(allume.apercu) &&
+      allume.lieu.includes("Le refuge") && allume.bulle &&
+      allume.texte === 'Elle attend. <span data-wm-voix="moi">« Tu viens ? »</span>',
+    JSON.stringify(allume),
+  );
+  await q.waitForTimeout(2300);
+  const ecrit = appels.filter((a) => a.ou === "ecrire" && a.corps?.mise_en_page).pop();
+  dire(
+    "   et le brouillon la garde à côté du texte, qui ne change pas",
+    ecrit?.corps?.mise_en_page?.forme === "nuit" && ecrit?.corps?.mise_en_page?.tete?.lieu === "Le refuge" &&
+      ecrit?.corps?.corps === 'Elle attend. <span data-wm-voix="moi">« Tu viens ? »</span>',
+    JSON.stringify(ecrit?.corps ?? null).slice(0, 300),
+  );
+  await q.evaluate(() => {
+    globalThis.open = () => null;
+    document.querySelector('[data-wm-ecrire-onglet="texte"]').click();
+    document.querySelector("[data-wm-ecrire-envoyer]").click();
+  });
+  await q.waitForTimeout(150);
+  const parti = await q.evaluate(() => {
+    const brut = localStorage.getItem("wm.carnet.passation") ??
+      Object.keys(localStorage).map((k) => localStorage.getItem(k)).find((v) => v?.includes("wm-rpm")) ?? "";
+    return brut;
+  });
+  dire(
+    "À L'ENVOI, LE TEXTE PART HABILLÉ",
+    /wm-rpm wm-rpm--nuit/.test(parti) && /wm-rpm__bulle/.test(parti),
+    parti.slice(0, 200),
+  );
+  await q.close();
+}
+
+{
   //  LE FOCUS N'EST PAS UNE PAGE : l'adresse ne change pas, le texte ne
   //  bouge pas, et ce qui n'est pas le texte disparaît.
   const { q } = await monter({ brouillons: TROIS });
@@ -9139,8 +9210,8 @@ const DEUX_MODELES = [
       ?.dataset.wmEcrireOnglet,
   }));
   dire(
-    "TROIS VOLETS, ET LE TEXTE EST CELUI QUI S'OUVRE",
-    volets.onglets.join("|") === "Le texte|Modèles|Brouillons" &&
+    "QUATRE VOLETS, ET LE TEXTE EST CELUI QUI S'OUVRE",
+    volets.onglets.join("|") === "Le texte|Mise en page|Modèles|Brouillons" &&
       volets.vus.join("|") === "texte" && volets.pris === "texte",
     JSON.stringify(volets),
   );
@@ -9162,7 +9233,7 @@ const DEUX_MODELES = [
   });
   dire(
     "   et la flèche droite passe au volet suivant",
-    auClavier.focus === "modeles" && auClavier.vus.join("|") === "modeles",
+    auClavier.focus === "mise-en-page" && auClavier.vus.join("|") === "mise-en-page",
     JSON.stringify(auClavier),
   );
 

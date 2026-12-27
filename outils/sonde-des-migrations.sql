@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0185 ».
+--  ligne, « la base porte les 0001 à 0186 ».
 --
---  493 repères, tirés de 184 migrations.
+--  495 repères, tirés de 185 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -415,6 +415,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0178', 'colonne', 'defi', 'contre_id'),
   ('0179', 'colonne', 'joueur', 'messages_forum'),
   ('0185', 'colonne', 'joueur', 'palier_depuis'),
+  ('0186', 'colonne', 'brouillon', 'mise_en_page'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -504,7 +505,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0183', 'table', 'avantage_joue', ''),
   ('0185', 'table', 'jalon', ''),
   ('0185', 'table', 'objectif_de_palier', ''),
-  ('0185', 'table', 'reponse_de_rp', '')
+  ('0185', 'table', 'reponse_de_rp', ''),
+  ('0186', 'table', 'rp_mise_en_page', '')
 ),
 manquant as (
   select * from attendu a
@@ -528,5 +530,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0185 — rien ne manque'
+  'la base porte les 0001 à 0186 — rien ne manque'
 ) as "où en est la base";

@@ -108,6 +108,8 @@ export type Atelier = {
   enCode(): boolean;
   /** Le nom de l'interlocuteur, pour le bouton de sa réplique. */
   nommerLAutre(nom: string | null): void;
+  /** Les PNJ de la mise en page, un bouton chacun. */
+  nommerLesPnj(pnj: ReadonlyArray<{ cle: string; nom: string }>): void;
   /** Pose un code là où était le curseur de la page. Rend `false` en
    *  mode code : c'est alors au textarea de le recevoir. */
   inserer(code: string): boolean;
@@ -658,11 +660,17 @@ export function poserLAtelier(
   basculeCode.dataset.wmEcrireCode = "";
   basculeCode.setAttribute("aria-pressed", "false");
 
+  //  LES PNJ SONT CEUX DE LA MISE EN PAGE : un bouton par PNJ nommé,
+  //  ou « Un PNJ » quand il n'y en a pas encore.
+  const pnjs = doc.createElement("span");
+  pnjs.className = "wm-ecrire__pnjs";
+  pnjs.append(voix("pnj", "Un PNJ", "Une réplique d'un personnage non joueur"));
+
   rangee2.append(
     motDialogue,
     voix("moi", "Ma réplique", "Une réplique de ton personnage"),
     autre,
-    voix("pnj", "Un PNJ", "Une réplique d'un personnage non joueur"),
+    pnjs,
     trait(),
     bouton({
       mot: "Une pensée, en italique",
@@ -776,6 +784,19 @@ export function poserLAtelier(
       autre.textContent = `« ${n}`;
       autre.title = `Une réplique de ${n === "L'autre" ? "ton interlocuteur" : n}`;
       autre.setAttribute("aria-label", autre.title);
+    },
+    nommerLesPnj(lesPnj: ReadonlyArray<{ cle: string; nom: string }>): void {
+      pnjs.textContent = "";
+      if (lesPnj.length === 0) {
+        pnjs.append(voix("pnj", "Un PNJ", "Une réplique d'un personnage non joueur"));
+        return;
+      }
+      for (const x of lesPnj) {
+        const n = x.nom.trim() === "" ? "Un PNJ" : x.nom.trim();
+        const b = voix(x.cle, n, `Une réplique de ${n}`);
+        b.disabled = code;
+        pnjs.append(b);
+      }
     },
   };
   ATELIERS.set(corps, atelier);

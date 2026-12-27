@@ -31,6 +31,8 @@
 
 import type { ConfigSupabase } from "./registre.ts";
 import { atelierDe, poserLAtelier } from "./atelier.ts";
+import { poserLaMiseEnPage, type VoletDeMiseEnPage } from "./mise-en-page.ts";
+import { habiller, lireUneMiseEnPage, type MiseEnPage } from "../../navigateur/mise-en-page.ts";
 import {
   adresseDuSujet,
   FAMILLE_ZONE,
@@ -75,6 +77,10 @@ export type Brouillon = {
   corps: string;
   mots: number;
   modifie_le: string;
+  //  LA MISE EN PAGE DU BROUILLON (0186). `undefined` : la base n'a pas
+  //  encore la colonne, et on ne l'envoie pas — PostgREST refuserait
+  //  tout le corps pour une colonne inconnue.
+  mise_en_page?: MiseEnPage | null;
 };
 
 export const PLACES = [1, 2, 3] as const;
@@ -114,6 +120,7 @@ export async function lireLesBrouillons(
   return (brut as Partial<Brouillon>[]).map((b) => ({
     ...b,
     forum_id: typeof b.forum_id === "number" ? b.forum_id : null,
+    mise_en_page: "mise_en_page" in b ? lireUneMiseEnPage(b.mise_en_page) : undefined,
   })) as Brouillon[];
 }
 
@@ -149,6 +156,7 @@ export async function ecrireLeBrouillon(
       place: b.place,
       sujet_id: b.sujet_id,
       ...(b.forum_id === null ? {} : { forum_id: b.forum_id }),
+      ...(b.mise_en_page === undefined ? {} : { mise_en_page: b.mise_en_page }),
       titre: b.titre,
       corps: b.corps,
       mots: b.mots,
@@ -970,10 +978,6 @@ export function poserEcrire(r: Reglages): boolean {
       rien.textContent = "Aucun RP en cours dans « Mes RP ».";
       liste.append(rien);
     }
-    const choisi = mesRp.find((x) => x.sujetId === b.sujet_id);
-    atelier.nommerLAutre(
-      choisi !== undefined && aRepondre(choisi) ? choisi.dernierAuteur ?? null : null,
-    );
   };
 
   for (const bouton of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-pour-geste]")) {
@@ -988,8 +992,58 @@ export function poserEcrire(r: Reglages): boolean {
     });
   }
 
+  // ── LA MISE EN PAGE : son volet, ses voix ───────────────────────
+
+  /** Le titre à mettre en tête : celui du brouillon, ou celui du RP. */
+  const titreDuCourant = (): string => {
+    const b = courant();
+    if (b.titre.trim() !== "") return b.titre.trim();
+    return mesRp.find((x) => x.sujetId === b.sujet_id)?.titre ?? "";
+  };
+
+  const interlocuteur = (): string | null => {
+    const choisi = mesRp.find((x) => x.sujetId === courant().sujet_id);
+    return choisi !== undefined && aRepondre(choisi) ? choisi.dernierAuteur ?? null : null;
+  };
+
+  const nommerLesVoix = (): void => {
+    const mep = courant().mise_en_page ?? null;
+    const autre = mep?.voix.find((v) => v.cle === "autre")?.nom ?? "";
+    atelier.nommerLAutre(autre !== "" ? autre : interlocuteur());
+    atelier.nommerLesPnj(
+      (mep?.voix ?? []).filter((v) => v.cle.startsWith("pnj")).map((v) => ({
+        cle: v.cle,
+        nom: v.nom,
+      })),
+    );
+  };
+
+  const hoteMep = r.doc.querySelector<HTMLElement>("[data-wm-mep]");
+  const volet: VoletDeMiseEnPage | null = hoteMep === null ? null : poserLaMiseEnPage({
+    doc: r.doc,
+    hote: hoteMep,
+    acces: r.acces,
+    jeton: r.jeton,
+    joueurId: r.joueurId,
+    racine: r.racine,
+    lire: () => ({
+      corps: p.corps.value,
+      titre: titreDuCourant(),
+      mep: courant().mise_en_page ?? null,
+    }),
+    ecrire: (mep) => changer({ mise_en_page: mep }),
+    noms: () => ({ moi: r.pseudo ?? "", autre: interlocuteur() }),
+    surVoix: () => nommerLesVoix(),
+  });
+  r.doc.querySelector("[data-wm-ecrire-vers-mep]")?.addEventListener(
+    "click",
+    () => montrerLeVolet("mise-en-page"),
+  );
+
   const peindreOu = (): void => {
     peindreLesPuces();
+    nommerLesVoix();
+    volet?.repeindre();
     const b = courant();
     for (const bouton of r.doc.querySelectorAll("[data-wm-ecrire-ou-mode]")) {
       const quelle = bouton.getAttribute("data-wm-ecrire-ou-mode");
@@ -1265,7 +1319,13 @@ export function poserEcrire(r: Reglages): boolean {
     //  LE CORPS NE PART PAS DANS L'ADRESSE : un message de RP dépasse de
     //  loin ce qu'une URL supporte. Il passe par `localStorage` — même
     //  origine —, et `passation.ts` le pose là-bas.
-    const texte = p.corps.value;
+    //
+    //  LA MISE EN PAGE S'APPLIQUE ICI, À L'ENVOI, et seulement ici : le
+    //  brouillon garde le texte tel qu'il a été écrit (0186).
+    const mep = b.mise_en_page ?? null;
+    const texte = mep === null
+      ? p.corps.value
+      : habiller(p.corps.value, mep, { titre: titreDuCourant() });
     let passe = false;
     try {
       localStorage.setItem(
@@ -1305,7 +1365,7 @@ export function poserEcrire(r: Reglages): boolean {
           r.acces,
           r.jeton,
           r.joueurId,
-          compterLesMots(texte),
+          compterLesMots(p.corps.value),
           b.sujet_id,
         );
         if (fait) await objectifs.relire();

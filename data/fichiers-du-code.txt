@@ -63,6 +63,7 @@ css/61-le-dashboard.css
 css/62-les-medailles.css
 css/63-les-breches.css
 css/64-l-atelier-d-ecriture.css
+css/65-la-mise-en-page-des-rp.css
 css/65-les-avantages.css
 css/66-le-palier.css
 js/annexes.ts
@@ -345,6 +346,7 @@ src/adaptateurs/navigateur/liens.ts
 src/adaptateurs/navigateur/marqueurs.test.ts
 src/adaptateurs/navigateur/marqueurs.ts
 src/adaptateurs/navigateur/mes-onglets.ts
+src/adaptateurs/navigateur/mise-en-page.ts
 src/adaptateurs/navigateur/module-accueil.ts
 src/adaptateurs/navigateur/module-aide.test.ts
 src/adaptateurs/navigateur/module-aide.ts
@@ -774,6 +776,8 @@ src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
 src/navigateur/miracle.test.ts
 src/navigateur/miracle.ts
+src/navigateur/mise-en-page.test.ts
+src/navigateur/mise-en-page.ts
 src/navigateur/mon-coin.test.ts
 src/navigateur/mon-coin.ts
 src/navigateur/navigation.test.ts
@@ -1048,6 +1052,7 @@ supabase/migrations/0182_le_maitre_du_jeu_n_est_pas_un_partenaire.sql
 supabase/migrations/0183_les_avantages_des_groupes.sql
 supabase/migrations/0184_les_objectifs_communs_se_comptent.sql
 supabase/migrations/0185_on_monte_en_remplissant_ses_objectifs.sql
+supabase/migrations/0186_la_mise_en_page_des_rp.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1076,6 +1081,7 @@ supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql
+supabase/tests/garanties-mise-en-page.sql
 supabase/tests/garanties-naitre-avec-ses-attaques.sql
 supabase/tests/garanties-offrir.sql
 supabase/tests/garanties-origine-et-tri.sql

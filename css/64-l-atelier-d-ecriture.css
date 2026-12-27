@@ -232,7 +232,7 @@
   color: var(--wm-accent-primaire);
 }
 
-#modernbb .wm-ecrire__voix[data-wm-ecrire-voix="pnj"] {
+#modernbb .wm-ecrire__voix[data-wm-ecrire-voix^="pnj"] {
   color: #3d5523;
 }
 
@@ -894,4 +894,454 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   min-height: 32px;
   padding: 4px 8px;
   font-size: var(--wm-taille-legende, 10.5px);
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   LE VOLET « MISE EN PAGE » (0186)
+   À gauche les réglages, à droite l'aperçu — dessiné par la feuille 65,
+   celle du forum. Au-dessus, les modèles, en vrais petits rendus.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-mep {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-mep__tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-mep__allume-mot,
+#modernbb .wm-mep__eteint {
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-mep__eteint {
+  margin: 0;
+}
+
+#modernbb .wm-mep .wm-carnet__bloc {
+  margin: 0;
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-mep__bloc-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#modernbb .wm-mep__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-mep__liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+#modernbb .wm-mep__modele {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .wm-mep__modele-choix {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+#modernbb .wm-mep__modele-choix:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/*  LA VIGNETTE EST LE VRAI RENDU À 40 % : 500 px de large ramenés à 200. */
+#modernbb .wm-mep__vignette {
+  display: block;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--wm-fond-surface);
+  pointer-events: none;
+}
+
+#modernbb .wm-mep__vignette > .wm-rpm {
+  width: 500px;
+  max-width: none;
+  margin: 0;
+  transform: scale(0.4);
+  transform-origin: top left;
+}
+
+#modernbb .wm-mep__modele-nom {
+  margin-top: 4px;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 15px;
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-mep__modele-dit,
+#modernbb .wm-mep__modele-du-forum {
+  font-size: var(--wm-taille-legende, 10.5px);
+  line-height: 1.35;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-mep__modele-gestes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-mep__petit {
+  min-height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-corps);
+  background: var(--wm-fond-surface);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#modernbb .wm-mep__petit[aria-pressed="true"] {
+  color: var(--wm-texte-inverse);
+  background: var(--wm-accent-primaire);
+  border-color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-mep__corps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-mep__corps[hidden] {
+  display: none;
+}
+
+#modernbb .wm-mep__reglages {
+  flex: 1 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#modernbb .wm-mep__apercu {
+  position: sticky;
+  top: 16px;
+  flex: 1 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#modernbb .wm-mep__apercu-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#modernbb .wm-mep__apercu-titre {
+  margin: 0;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-mep__ecrans {
+  display: inline-flex;
+  gap: 6px;
+}
+
+#modernbb .wm-mep__rendu[data-wm-mep-ecran="telephone"] {
+  width: 360px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+#modernbb .wm-mep__garder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#modernbb .wm-mep__garder input {
+  flex: 1 1 200px;
+}
+
+/* ── les réglages ─────────────────────────────────────────────────── */
+
+#modernbb .wm-mep__formes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#modernbb .wm-mep__dessin {
+  position: relative;
+  display: block;
+  align-self: stretch;
+  width: 100%;
+  height: 46px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--wm-fond-douce);
+}
+
+#modernbb .wm-mep__dessin i {
+  position: absolute;
+  display: block;
+}
+
+#modernbb .wm-mep__dessin--bandeau i:nth-child(1),
+#modernbb .wm-mep__dessin--groupe i:nth-child(1),
+#modernbb .wm-mep__dessin--face i:nth-child(1) {
+  inset: 0 0 50% 0;
+  background: var(--wm-accent-primaire);
+  opacity: 0.55;
+}
+
+#modernbb .wm-mep__dessin--bandeau i:nth-child(2),
+#modernbb .wm-mep__dessin--face i:nth-child(2),
+#modernbb .wm-mep__dessin--face i:nth-child(3) {
+  top: 14px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--wm-fond-surface-haute);
+  border-radius: 50%;
+  background: var(--wm-accent-terre);
+}
+
+#modernbb .wm-mep__dessin--bandeau i:nth-child(2) {
+  left: calc(50% - 11px);
+}
+
+#modernbb .wm-mep__dessin--face i:nth-child(2) {
+  left: 10px;
+}
+
+#modernbb .wm-mep__dessin--face i:nth-child(3) {
+  right: 10px;
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-mep__dessin--groupe i:nth-child(2) {
+  top: 16px;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 14px;
+  background: radial-gradient(circle at 7px 7px, var(--wm-accent-terre) 6px, transparent 7px) 0
+    0 / 15px 14px repeat-x;
+}
+
+#modernbb .wm-mep__dessin--trio i:nth-child(1),
+#modernbb .wm-mep__dessin--trio i:nth-child(2),
+#modernbb .wm-mep__dessin--trio i:nth-child(3) {
+  top: 8px;
+  width: 26%;
+  height: 30px;
+  border-radius: 3px;
+  background: var(--wm-accent-terre);
+}
+
+#modernbb .wm-mep__dessin--trio i:nth-child(1) {
+  left: 6%;
+}
+#modernbb .wm-mep__dessin--trio i:nth-child(2) {
+  left: 37%;
+  background: var(--wm-accent-primaire);
+}
+#modernbb .wm-mep__dessin--trio i:nth-child(3) {
+  left: 68%;
+  background: #3d5523;
+}
+
+#modernbb .wm-mep__dessin--image i:nth-child(1) {
+  inset: 0 66% 0 0;
+  background: var(--wm-accent-primaire);
+  opacity: 0.6;
+}
+
+#modernbb .wm-mep__dessin--carnet {
+  background: repeating-linear-gradient(#fdf6ec 0 8px, #eadacd 8px 9px);
+}
+
+#modernbb .wm-mep__dessin--nuit {
+  background: #2e2018;
+}
+
+#modernbb .wm-mep__dessin--lettre {
+  background: #fdf6ec;
+  box-shadow: inset 0 0 0 4px #fdf6ec, inset 0 0 0 6px var(--wm-accent-terre);
+}
+
+#modernbb .wm-mep__dessin--sobre {
+  background: var(--wm-fond-surface);
+}
+
+#modernbb .wm-mep__typos,
+#modernbb .wm-mep__champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+#modernbb .wm-mep__champs {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+#modernbb .wm-mep__typo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/*  LE CHOIX GARDE SA HAUTEUR : la règle commune lui donne `flex: 1 1
+    14em`, pensée pour une rangée — dans une colonne, ce serait 14em de
+    haut. */
+#modernbb .wm-mep__typo select,
+#modernbb .wm-mep__ligne select {
+  flex: none;
+  min-height: 38px;
+}
+
+#modernbb .wm-mep__voix {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+#modernbb .wm-mep__ligne {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    "pastille qui qui retirer"
+    "pastille nom image image"
+    "pastille forme couleur couleur";
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px 12px;
+  background: var(--wm-fond-surface);
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .wm-mep__pastille {
+  grid-area: pastille;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: var(--wm-graisse-gras, 700);
+  color: #fffbf7;
+}
+
+#modernbb .wm-mep__pastille img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb .wm-mep__qui {
+  grid-area: qui;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-mep__nom {
+  grid-area: nom;
+}
+#modernbb .wm-mep__image {
+  grid-area: image;
+}
+#modernbb .wm-mep__forme-voix {
+  grid-area: forme;
+}
+#modernbb .wm-mep__ligne > .wm-mep__petit {
+  grid-area: retirer;
+}
+
+#modernbb .wm-mep__couleur {
+  grid-area: couleur;
+  justify-self: start;
+  width: 40px;
+  height: 36px;
+  padding: 2px;
+  background: none;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+#modernbb .wm-mep__tour {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+#modernbb .wm-mep__tour[hidden] {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-mep__formes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-mep__ligne {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    grid-template-areas: "pastille qui retirer" "nom nom couleur" "image image image"
+      "forme forme forme";
+  }
+
+  #modernbb .wm-mep__apercu {
+    position: static;
+  }
 }

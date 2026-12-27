@@ -878,10 +878,14 @@
                   les flèches y déplacent le focus, et un lecteur
                   d'écran annonce « onglet 2 sur 3 ».  -->
             <div class="wm-ecrire__onglets" role="tablist"
-              aria-label="Les trois volets de l'écriture">
+              aria-label="Les volets de l'écriture">
               <button type="button" class="wm-ecrire__onglet" role="tab"
                 id="wm-ecrire-tab-texte" aria-controls="wm-ecrire-volet-texte"
                 aria-selected="true" data-wm-ecrire-onglet="texte">Le texte</button>
+              <button type="button" class="wm-ecrire__onglet" role="tab"
+                id="wm-ecrire-tab-mise-en-page" aria-controls="wm-ecrire-volet-mise-en-page"
+                aria-selected="false" tabindex="-1"
+                data-wm-ecrire-onglet="mise-en-page">Mise en page</button>
               <button type="button" class="wm-ecrire__onglet" role="tab"
                 id="wm-ecrire-tab-modeles" aria-controls="wm-ecrire-volet-modeles"
                 aria-selected="false" tabindex="-1"
@@ -1039,6 +1043,9 @@
                       data-wm-ecrire-vers-modeles>
                 Ajouter un modèle
               </button>
+                    <button type="button" class="wm-carnet__bouton" data-wm-ecrire-vers-mep>
+                Mettre en page
+              </button>
                     <button type="button" class="wm-carnet__bouton" data-wm-ecrire-focus>
                 Mode focus
               </button>
@@ -1135,6 +1142,10 @@
                  menu déroulant de noms : on choisissait sans voir, et on
                  insérait pour découvrir. Ici chacun se lit en entier.
                  ══════════════════════════════════════════════════════════ -->
+            <div class="wm-ecrire__volet" id="wm-ecrire-volet-mise-en-page" role="tabpanel"
+              aria-labelledby="wm-ecrire-tab-mise-en-page" data-wm-ecrire-volet="mise-en-page" hidden>
+              <div class="wm-mep" data-wm-mep></div>
+            </div>
             <div class="wm-ecrire__volet" id="wm-ecrire-volet-modeles" role="tabpanel"
               aria-labelledby="wm-ecrire-tab-modeles" data-wm-ecrire-volet="modeles" hidden>
               <div class="wm-carnet__bloc">

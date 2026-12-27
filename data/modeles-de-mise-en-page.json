@@ -1,0 +1,336 @@
+{
+  "_lisezmoi": "Les modèles de mise en page du forum (onglet Écrire, 0186). Chaque réglage est relu par lireUneMiseEnPage : un champ inconnu est jeté, une valeur hors liste revient au départ. Le titre, le lieu, la date et les noms ne sont jamais dans un modèle — ils appartiennent à la scène.",
+  "modeles": [
+    {
+      "id": "plein-jour",
+      "nom": "Rhode, en plein jour",
+      "dit": "Le grand classique : un bandeau du lieu, ton visage, le texte.",
+      "filtres": [
+        "solo",
+        "a-deux"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "bandeau",
+        "teinte": "mousse",
+        "visages": {
+          "nombre": 1,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "face-a-face",
+      "nom": "Face à face",
+      "dit": "Deux personnages, un de chaque côté du titre.",
+      "filtres": [
+        "a-deux"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "face",
+        "teinte": "lac",
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "barre"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "bulle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trio",
+      "nom": "Trio",
+      "dit": "Trois gifs côte à côte, en tête du message.",
+      "filtres": [
+        "gifs",
+        "en-groupe"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "trio",
+        "teinte": "ecorce",
+        "visages": {
+          "nombre": 3,
+          "forme": "carre"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#3d5523",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#a33a2a",
+            "forme": "gras"
+          }
+        ]
+      }
+    },
+    {
+      "id": "la-troupe",
+      "nom": "La troupe",
+      "dit": "Pour les RP de groupe : tout le monde en tête, une couleur et une étiquette par personnage, le tour de parole.",
+      "filtres": [
+        "en-groupe"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "groupe",
+        "teinte": "lac",
+        "visages": {
+          "nombre": 9,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "tiret"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "tiret"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "tiret"
+          }
+        ]
+      }
+    },
+    {
+      "id": "le-portrait",
+      "nom": "Le portrait",
+      "dit": "Une grande image à gauche, le texte à droite.",
+      "filtres": [
+        "solo",
+        "gifs"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "image",
+        "teinte": "nuit",
+        "visages": {
+          "nombre": 1,
+          "forme": "portrait"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#4b4f8a",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "gras"
+          }
+        ]
+      }
+    },
+    {
+      "id": "la-lettre",
+      "nom": "La lettre",
+      "dit": "Pour un courrier, un message, une note retrouvée.",
+      "filtres": [
+        "solo"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "lettre",
+        "teinte": "brique",
+        "visages": {
+          "nombre": 0,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "manuscrite",
+          "texte": "cormorant",
+          "dialogues": "texte",
+          "taille": "grande",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "italique"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#6e5749",
+            "forme": "italique"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "la-nuit",
+      "nom": "La nuit",
+      "dit": "Fond sombre, chaque réplique dans une bulle.",
+      "filtres": [
+        "a-deux"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "nuit",
+        "teinte": "braise",
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#f0a97f",
+            "forme": "bulle"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#9cc3d8",
+            "forme": "bulle"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#b9d39a",
+            "forme": "bulle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "le-carnet",
+      "nom": "Le carnet ligné",
+      "dit": "Pour les RP solo, les journaux, les souvenirs.",
+      "filtres": [
+        "solo"
+      ],
+      "reglages": {
+        "v": 1,
+        "forme": "carnet",
+        "teinte": "mousse",
+        "visages": {
+          "nombre": 1,
+          "forme": "arrondi"
+        },
+        "typo": {
+          "titre": "manuscrite",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#3d5523",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#4b4f8a",
+            "forme": "gras"
+          }
+        ]
+      }
+    }
+  ]
+}
