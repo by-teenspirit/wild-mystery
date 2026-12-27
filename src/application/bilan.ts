@@ -17,6 +17,7 @@
  *  `especeId` EST LÀ POUR LE SPRITE, et pour rien d'autre : le texte
  *  n'en a pas besoin. Il vaut `null` quand l'espèce est hors Pokédex
  *  — l'espèce de test — et la fiche n'affiche alors pas d'image. */
+import { type Badge, ecrireLeBadge } from "./avantages.ts";
 import { echapper, joindre } from "./fiche-de-combat.ts";
 import { adresseDuSpriteFige } from "./sprite.ts";
 import {
@@ -88,6 +89,8 @@ export type LigneDeBilan = {
    *  FACULTATIF pour ne pas réécrire chaque ligne de bilan des essais :
    *  absent vaut zéro. */
   readonly oeufs?: number;
+  /** Les avantages de groupe comptés dans ces gains (0183). */
+  readonly badges?: readonly Badge[];
 };
 
 /** Les milliers séparés par une espace insécable fine, comme dans la
@@ -528,7 +531,7 @@ export function redigerLeBilan(
       }
       dedans.push("</div>");
     }
-    dedans.push("</div>", "</div>");
+    dedans.push("</div>", ...(l.badges ?? []).map(ecrireLeBadge), "</div>");
   }
 
   return joindre(['<div class="wm-bilanp">', ...dedans, "</div>"]);

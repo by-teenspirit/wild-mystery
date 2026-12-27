@@ -6,6 +6,7 @@
 //  lui, est déjà testé dans src/domaine/cloture.test.ts.
 // ════════════════════════════════════════════════════════════════════
 
+import { AvantagesEnMemoire } from "../adaptateurs/en-memoire/avantages.ts";
 import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
 import { composerLesAdresses } from "./vignette-objet.ts";
 import {
@@ -391,4 +392,43 @@ Deno.test("la carte seule marche encore, et un composeur qui tombe n'empêche pa
     assertEquals((await cas.executer(DEMANDE)).issue, "close");
     assert(!(cloture.bilan(SUJET) ?? "").includes("img/fossiles"));
   }
+});
+
+Deno.test("LA CLÔTURE VERSE LES BONUS DES GROUPES, et le bilan les nomme (0183)", async () => {
+  const registre = new RegistreEnMemoire();
+  const cloture = new ClotureEnMemoire();
+  const jeu = new EtatDuJeuEnMemoire();
+  jeu.poser(ANNA, sacAvec(0)).poser(BORIS, sacAvec(0));
+  const present = (joueurId: string, pseudo: string, nature: "hardi" | "doux") => ({
+    joueurId,
+    pseudo,
+    nature,
+    types: [],
+  });
+  const cas = new CloturerUnSujet(
+    registre,
+    jeu,
+    cloture,
+    new ForumEnMemoire(),
+    new CatalogueEnMemoire(),
+    new SignataireDeTest(),
+    "",
+    null,
+    //  BORIS N'A RIEN AU REGISTRE : son avantage profite quand même.
+    new AvantagesEnMemoire({}, [
+      present(ANNA, "Anna", "hardi"),
+      present(BORIS, "Boris", "doux"),
+    ]),
+  );
+  await registre.inscrire(
+    SUJET,
+    ANNA,
+    8001,
+    { type: "pokedollars", montant: 100 },
+    "WM-ACDE-FGH",
+  );
+  await cas.executer(DEMANDE);
+  assertEquals(cloture.verse(SUJET)?.[0].effets.pokedollars, 115);
+  assertStringIncludes(cloture.bilan(SUJET) ?? "", "Groupe Doux · Shaymin");
+  assertStringIncludes(cloture.bilan(SUJET) ?? "", "grâce à Boris");
 });

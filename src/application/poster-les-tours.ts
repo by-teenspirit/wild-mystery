@@ -24,6 +24,8 @@
 //  passe dans le MÊME passage que la résolution, juste après.
 // ════════════════════════════════════════════════════════════════════
 
+import { avecLesAvantages } from "./avantages.ts";
+import type { Avantages } from "./ports.ts";
 import type { JournalDeReleve, PosteurSurForum, Signataire, ToursEnAttente } from "./ports.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { redigerLeTour } from "./message-de-tour.ts";
@@ -62,6 +64,7 @@ export class PosterLesTours {
      *  qui la tient, du réglage `WM_RACINE_DONNEES`. */
     private readonly racine: string,
     private readonly combien = 10,
+    private readonly avantages: Avantages | null = null,
   ) {}
 
   async executer(): Promise<ToursDuPassage> {
@@ -85,7 +88,11 @@ export class PosterLesTours {
         const messageId = await this.forum.repondre(
           tour.sujetId,
           tour.mentionne,
-          redigerLeTour(tour, this.racine),
+          await avecLesAvantages(
+            redigerLeTour(tour, this.racine),
+            tour.messageId,
+            this.avantages,
+          ),
           code,
         );
         await this.file.poste(tour.tourId, messageId);

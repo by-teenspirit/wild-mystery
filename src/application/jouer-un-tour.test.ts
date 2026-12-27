@@ -21,6 +21,7 @@
 //  rien se passer.
 // ════════════════════════════════════════════════════════════════════
 
+import { AvantagesEnMemoire } from "../adaptateurs/en-memoire/avantages.ts";
 import { assert, assertEquals } from "@std/assert";
 import type { Action } from "../domaine/action.ts";
 import { type Tour, TOURS_MAX } from "../domaine/combat.ts";
@@ -1088,4 +1089,37 @@ Deno.test("ON NE REMPLACE PAS SON COMBATTANT PAR LUI-MÊME, DES DEUX CÔTÉS", a
   );
   assertEquals(sien.joues.length, 0);
   assert(e2[0].includes("se bat déjà"));
+});
+
+// ── Brave (0183) ────────────────────────────────────────────────────
+
+const FRAGILE = () => etat({ combattant: { ...etat().combattant!, pv: 1 } });
+
+Deno.test("BRAVE TIENT UN TOUR DE PLUS, une fois par sujet", async () => {
+  const a = new AvantagesEnMemoire({ [JOUEUR]: "brave" });
+  const jouer = async (id: number, avantages = a) => {
+    const combats = faux(FRAGILE());
+    const r = await new JouerUnTour(combats, TYPES, HEURES, null, avantages)
+      .executer(lue(id), ATTAQUER, JOUEUR, []);
+    return [r.tour?.pvJoueur, r.tour?.fin, combats.joues[0].pvJoueur];
+  };
+  assertEquals(await jouer(15601), [1, null, 1]);
+  assertEquals(a.notes[0].detail, { pokemon: "Salamèche" });
+  //  LA RELÈVE QUI RELIT LE MÊME MESSAGE retrouve le même tour.
+  assertEquals(await jouer(15601), [1, null, 1]);
+  assertEquals(await jouer(15602), [0, "defaite", 0]);
+  assertEquals(await jouer(15601, new AvantagesEnMemoire({ [JOUEUR]: "hardi" })), [
+    0,
+    "defaite",
+    0,
+  ]);
+});
+
+Deno.test("UN TOUR REFUSÉ NE DÉPENSE PAS L'AVANTAGE", async () => {
+  const a = new AvantagesEnMemoire({ [JOUEUR]: "brave" });
+  const combats = faux(FRAGILE());
+  combats.jouer = () => Promise.resolve({ tourId: null, joue: false, raison: "CLOS" });
+  await new JouerUnTour(combats, TYPES, HEURES, null, a)
+    .executer(lue(15601), ATTAQUER, JOUEUR, []);
+  assertEquals(a.notes, []);
 });

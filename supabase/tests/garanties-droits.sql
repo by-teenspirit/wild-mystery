@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(275);
+select plan(285);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -377,6 +377,22 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'arreter_un_duel' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'avantage_disponible reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'avantage_disponible' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'avantage_disponible reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'avantage_disponible' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'avantages_du_message reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'avantages_du_message' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'avantages_du_message reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'avantages_du_message' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'balayer_les_medailles reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'balayer_les_medailles' limit 1;
@@ -681,6 +697,22 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'miracle_echanger' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'nature_du_joueur reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'nature_du_joueur' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'nature_du_joueur reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'nature_du_joueur' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'natures_du_sujet reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'natures_du_sujet' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'natures_du_sujet reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'natures_du_sujet' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'noter_l_aide reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'noter_l_aide' limit 1;
@@ -712,6 +744,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'noter_les_messages reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'noter_les_messages' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'noter_un_avantage reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'noter_un_avantage' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'noter_un_avantage reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'noter_un_avantage' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'oeuf_du_joueur reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

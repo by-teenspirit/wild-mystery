@@ -1,3 +1,4 @@
+import { AvantagesEnMemoire } from "../adaptateurs/en-memoire/avantages.ts";
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import {
   type HeuresDesJoueurs,
@@ -190,6 +191,7 @@ function action(messageId: number, a: ActionLue["action"], auteurId = 3): Action
 }
 
 type Decor = {
+  readonly avantages?: AvantagesEnMemoire;
   readonly breches?: Breches;
   readonly catalogueDesBreches?: CatalogueDesBreches;
   faune?: Faune;
@@ -468,6 +470,7 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     d.duels,
     d.breches,
     d.catalogueDesBreches,
+    d.avantages,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -2006,4 +2009,48 @@ Deno.test("une entrée refusée se lit dans le sujet, et n'ouvre rien", async ()
     assertEquals(c.registre.ecrites.length, 0);
     assert(b.refus.inscrits[0].phrase.includes(mot), b.refus.inscrits[0].phrase);
   }
+});
+
+// ── les avantages des groupes (0183) ────────────────────────────────
+
+Deno.test("HARDI RELANCE UNE FOUILLE BREDOUILLE, une fois par sujet", async () => {
+  //  Des taux ordinaires : on cherche deux messages bredouilles dont la
+  //  relance du premier trouve quelque chose.
+  const vides: number[] = [];
+  for (let id = 1; vides.length < 6; id++) {
+    const c = monter([action(id, { type: "fouiller" })]);
+    await c.tache.executerSur(c.zone, 976, 0);
+    if (c.registre.ecrites.length === 0) vides.push(id);
+  }
+  const a = new AvantagesEnMemoire({ [JOUEUR]: "hardi" });
+  const c = monter(vides.map((id) => action(id, { type: "fouiller" })), { avantages: a });
+  await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals(a.notes.length, 1, "une seule relance dans le sujet");
+  assertEquals(a.notes[0].messageId, vides[0]);
+  assertEquals(c.registre.ecrites.length, a.notes[0].detail.trouve === true ? 1 : 0);
+});
+
+Deno.test("SÉRIEUX ET JOVIAL SONT NOTÉS, les autres tirent comme avant", async () => {
+  const noter = async (
+    nature: "serieux" | "jovial" | "doux",
+    quoi: "chercher" | "fouiller",
+  ) => {
+    const a = new AvantagesEnMemoire({ [JOUEUR]: nature });
+    const c = monter([action(15600, { type: quoi })], { avantages: a });
+    assertEquals((await c.tache.executerSur(c.zone, 976, 0)).erreurs, []);
+    return a.notes.map((n) => n.nature);
+  };
+  assertEquals(await noter("serieux", "chercher"), ["serieux"]);
+  assertEquals(await noter("serieux", "fouiller"), []);
+  assertEquals(await noter("jovial", "fouiller"), ["jovial"]);
+  assertEquals(await noter("doux", "fouiller"), []);
+});
+
+Deno.test("UN GROUPE ILLISIBLE NE COÛTE PAS LA FOUILLE", async () => {
+  const a = new AvantagesEnMemoire();
+  a.natureDe = () => Promise.reject(new Error("panne"));
+  const c = monter([action(15600, { type: "fouiller" })], { avantages: a });
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals(c.registre.ecrites.length, 1);
+  assert(bilan.erreurs[0].includes("groupe illisible"));
 });

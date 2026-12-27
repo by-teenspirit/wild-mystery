@@ -57,6 +57,11 @@ import { quelFossile } from "../domaine/fossile.ts";
 import { estUneDemandeDePension } from "../domaine/action.ts";
 import { fouiller } from "../domaine/fouille.ts";
 import {
+  fouillerSelonLaNature,
+  type Nature,
+  tirerUneRencontreSelonLaNature,
+} from "../domaine/nature.ts";
+import {
   eclore,
   especeQuiSort,
   lireLaDemandeDEclosion,
@@ -70,6 +75,7 @@ import type { Defis, TraitsDesEspeces } from "./ports.ts";
 import type { Action } from "../domaine/action.ts";
 import type {
   ActionLue,
+  Avantages,
   Breches,
   CatalogueDesBreches,
   Combats,
@@ -88,6 +94,7 @@ import type {
   OeufEnAttente,
   Oeufs,
   Pensions,
+  PriseDAvantage,
   RefusDuJeu,
   Registre,
   Signataire,
@@ -333,6 +340,9 @@ export class LireLesNouveauxMessages {
     /** Les brèches (0180). Absentes ou éteintes : le verbe ne dit rien. */
     private readonly breches: Breches | null = null,
     private readonly catalogueDesBreches: CatalogueDesBreches | null = null,
+    /** Les avantages des groupes (0183). Sans ce port, tout le monde
+     *  tire de la même façon. */
+    private readonly avantages: Avantages | null = null,
   ) {}
 
   /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
@@ -1203,13 +1213,35 @@ export class LireLesNouveauxMessages {
     //  et le fossile se tiraient séparément, donc une fouille pouvait
     //  donner les deux. La table de butin porte maintenant les cinq
     //  parts, et elles font 100.
-    const trouvaille = fouiller(
-      lue.messageId,
-      zone.palier,
-      await this.butin.taux(),
-      await this.butin.butinDe(zone.forumId),
-      await this.butin.ctDe(zone.palier),
-    );
+    //
+    //  LE GROUPE S'EN MÊLE (0183) : Hardi relance une fouille
+    //  bredouille, une fois par sujet, et Jovial a deux fois plus de
+    //  chances de fossile. Sans groupe, la fouille est ordinaire.
+    const nature = await this.natureDe(joueurId, lue, erreurs);
+    const relance = nature === "hardi" &&
+      await this.avantages!.disponible({ ...prise(lue, joueurId), nature }).catch(() => false);
+    const taux = await this.butin.taux();
+    const butin = await this.butin.butinDe(zone.forumId);
+    const cts = await this.butin.ctDe(zone.palier);
+    const { trouvaille, relanceUtilisee } = nature === null
+      ? {
+        trouvaille: fouiller(lue.messageId, zone.palier, taux, butin, cts),
+        relanceUtilisee: false,
+      }
+      : fouillerSelonLaNature(
+        lue.messageId,
+        zone.palier,
+        taux,
+        butin,
+        nature,
+        relance,
+        cts,
+      );
+    if (nature === "jovial" || (nature === "hardi" && relanceUtilisee)) {
+      await this.noterLAvantage(lue, joueurId, nature, {
+        trouve: trouvaille.genre !== "bredouille",
+      }, erreurs);
+    }
 
     //  CE QUI IDENTIFIE LA FOUILLE, quelle qu'en soit l'issue. La zone
     //  est désignée par son forum, parce que `zone.id` EST l'identifiant
@@ -1304,6 +1336,37 @@ export class LireLesNouveauxMessages {
     }
   }
 
+  /** Le groupe du joueur, ou `null` : pas encore validé, ou illisible.
+   *  UN GROUPE ILLISIBLE NE COÛTE PAS LE MESSAGE : on tire comme pour
+   *  tout le monde, et le journal le dit. */
+  private async natureDe(
+    joueurId: string,
+    lue: ActionLue,
+    erreurs: string[],
+  ): Promise<Nature | null> {
+    if (this.avantages === null) return null;
+    try {
+      return await this.avantages.natureDe(joueurId);
+    } catch (e) {
+      erreurs.push(`message ${lue.messageId} : groupe illisible, ${(e as Error).message}`);
+      return null;
+    }
+  }
+
+  private async noterLAvantage(
+    lue: ActionLue,
+    joueurId: string,
+    nature: Nature,
+    detail: Readonly<Record<string, unknown>>,
+    erreurs: string[],
+  ): Promise<void> {
+    try {
+      await this.avantages?.noter({ ...prise(lue, joueurId), nature }, detail);
+    } catch (e) {
+      erreurs.push(`message ${lue.messageId} : avantage non noté, ${(e as Error).message}`);
+    }
+  }
+
   private async resoudreUneRecherche(
     zone: ZoneSauvage,
     lue: ActionLue,
@@ -1391,7 +1454,18 @@ export class LireLesNouveauxMessages {
     //  synchrone. Les deux fichiers ne sont lus qu'une fois par passage.
     const lesTraits = this.traits === null ? undefined : await this.traits.pourLeTirage()
       .catch(() => undefined);
-    const rencontre = tirerUneRencontre(table, String(lue.messageId), lesTraits);
+    //  SÉRIEUX TIRE DEUX FOIS ET GARDE LA PLUS RARE (0183).
+    const nature = await this.natureDe(joueurId, lue, erreurs);
+    const graine = String(lue.messageId);
+    const ordinaire = tirerUneRencontre(table, graine, lesTraits);
+    const rencontre = nature === "serieux"
+      ? tirerUneRencontreSelonLaNature(table, graine, nature, lesTraits)
+      : ordinaire;
+    if (nature === "serieux") {
+      await this.noterLAvantage(lue, joueurId, nature, {
+        second: rencontre.rarete !== ordinaire.rarete,
+      }, erreurs);
+    }
 
     //  ── ET LE COMBAT S'OUVRE ICI, PAS AILLEURS ───────────────────────
     //
@@ -1482,6 +1556,10 @@ export class LireLesNouveauxMessages {
       ...(rencontre.chromatique ? { chromatique: true } : {}),
     };
   }
+}
+
+function prise(lue: ActionLue, joueurId: string): Omit<PriseDAvantage, "nature"> {
+  return { sujetId: lue.sujetId, joueurId, messageId: lue.messageId };
 }
 
 /** `AAAA-MM-JJ` en temps universel. La météo est tirée une fois par jour

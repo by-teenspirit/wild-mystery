@@ -129,6 +129,7 @@ import { SuivreLeStaff } from "../../../src/application/suivre-le-staff.ts";
 import { SynchroniserLePalier } from "../../../src/application/synchroniser-le-palier.ts";
 import { OublierLesAbandons } from "../../../src/application/oublier-les-abandons.ts";
 import { TenirLesBreches } from "../../../src/application/tenir-les-breches.ts";
+import { AvantagesSupabase } from "../../../src/adaptateurs/supabase/avantages.ts";
 import { BrechesSupabase } from "../../../src/adaptateurs/supabase/breches.ts";
 import { BrechesEnFichier } from "../../../src/adaptateurs/faune/breches.ts";
 import { CompterLEntraide } from "../../../src/application/compter-l-entraide.ts";
@@ -149,7 +150,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-27-les-breches-eteintes";
+const VERSION = "2026-12-27-les-avantages-des-groupes";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -174,7 +175,7 @@ const VERSION = "2026-12-27-les-breches-eteintes";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "a11d559d3b515071";
+const EMPREINTE = "0d75e43cce1dabdf";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -441,6 +442,7 @@ function assembler(reglages: Reglages): Montage {
   //  bon moment — avant la clôture, voir son en-tête.
   //  REFUSER, ARRÊTER, ET LE 2V2 (0178).
   const duels = new DuelsSupabase(appeler);
+  const avantages = new AvantagesSupabase(appeler);
   const breches = new BrechesSupabase(appeler);
   const catalogueDesBreches = new BrechesEnFichier(
     lecteurHttp(),
@@ -467,7 +469,7 @@ function assembler(reglages: Reglages): Montage {
     //  domaine le fait, elle orchestre et refuse ce qui n'a pas de
     //  sens — une capacité qui n'est pas des quatre, un combat qui
     //  n'est pas le sien.
-    new JouerUnTour(combats, typesDuJeu, new HeuresSupabase(appeler), duels),
+    new JouerUnTour(combats, typesDuJeu, new HeuresSupabase(appeler), duels, avantages),
     //  LES DÉFIS (0060). Un port à part parce qu'un défi n'a rien à
     //  jouer : il n'a pas encore d'adversaire, donc pas de second
     //  Pokémon. C'est son acceptation qui ouvre le duel, et le duel
@@ -511,6 +513,9 @@ function assembler(reglages: Reglages): Montage {
     //  le verbe se lit, et rien ne se passe.
     breches,
     catalogueDesBreches,
+    //  LES AVANTAGES DES GROUPES (0183). Sans ce port, ils restent des
+    //  phrases dans l'annexe : c'était l'état jusqu'au 27 décembre.
+    avantages,
   );
 
   const parcourir = new ParcourirLesZones(
@@ -539,6 +544,7 @@ function assembler(reglages: Reglages): Montage {
       //  LE COMPOSEUR, PLUS LA SEULE CARTE (22 décembre) : c'est lui
       //  qui connaît les images des fossiles et de leurs morceaux.
       adressesDObjets,
+      avantages,
     ),
     lecture,
     new JournalSupabase(appeler),
@@ -577,6 +583,8 @@ function assembler(reglages: Reglages): Montage {
     signataire,
     new JournalSupabase(appeler),
     reglages.WM_RACINE_DONNEES,
+    10,
+    avantages,
   );
 
   const rencontres = new PosterLesRencontres(
@@ -590,6 +598,7 @@ function assembler(reglages: Reglages): Montage {
     //  le tirage : l'adaptateur existait, personne ne le passait.
     traits,
     duels,
+    avantages,
   );
 
   //  LA RÉPONSE D'UNE FOUILLE (0095). La dernière des trois actions à
@@ -609,6 +618,7 @@ function assembler(reglages: Reglages): Montage {
     //  Composé une fois par passage, et son absence ne coûte qu'une
     //  image.
     adressesDObjets,
+    avantages,
   );
 
   //  L'ACCUSÉ DE RÉCEPTION DE LA PENSION (0108). « Le Maître du Jeu

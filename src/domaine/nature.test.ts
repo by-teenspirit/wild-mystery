@@ -16,6 +16,7 @@ import {
   NATURES,
   RANG_DE_RARETE,
   tauxSelonLaNature,
+  tenirBon,
   tirerUneRencontreSelonLaNature,
 } from "./nature.ts";
 import type { EntreeDeTable } from "./rencontre.ts";
@@ -276,4 +277,34 @@ Deno.test("ET IL DEMANDE QUELQU'UN À FAIRE PASSER DEVANT", () => {
   //  déguisé en le plus généreux.
   assertEquals(multiplicateurDePokedollars(["doux"]), 1);
   assertEquals(multiplicateurDePokedollars([]), 1);
+});
+
+// ── Brave tient (0183) ──────────────────────────────────────────────
+
+const TOUR_KO = {
+  numero: 2,
+  frappes: [{
+    qui: "sauvage" as const,
+    capacite: { id: 1, nom: "Charge", type: "normal", puissance: 40, precision: 100 },
+    touche: true,
+    degats: null,
+    pvRestants: 0,
+  }],
+  pvJoueur: 0,
+  pvSauvage: 12,
+  fin: "defaite" as const,
+};
+
+Deno.test("BRAVE : le K.O. devient un dernier PV, et le combat continue", () => {
+  const t = tenirBon(TOUR_KO, "joueur", 5)!;
+  assertEquals([t.pvJoueur, t.fin, t.frappes[0].pvRestants], [1, null, 1]);
+  assertEquals(tenirBon(TOUR_KO, "sauvage", null), null);
+  assertEquals(tenirBon({ ...TOUR_KO, frappes: [] }, "joueur", 5), null);
+  //  Au cinquième tour, un sauvage s'en va quand même.
+  assertEquals(tenirBon({ ...TOUR_KO, numero: 5 }, "joueur", 5)?.fin, "fuite");
+  assertEquals(
+    tenirBon({ ...TOUR_KO, pvJoueur: 9, pvSauvage: 0, fin: "victoire" }, "sauvage", null)
+      ?.pvSauvage,
+    1,
+  );
 });

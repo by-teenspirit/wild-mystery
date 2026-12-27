@@ -58,6 +58,7 @@ import { graineDepuis, suiteAleatoire } from "../domaine/alea.ts";
 import { experienceDeLEquipe, prime } from "../domaine/gains.ts";
 import type {
   ActionLue,
+  Avantages,
   CombatEnCours,
   Combats,
   Duels,
@@ -68,6 +69,8 @@ import type {
 //  dans `ports.ts` — c'est là qu'elle a été écrite le 2 octobre, avec
 //  la décision qu'elle porte : « le jour et la nuit suivent l'heure du
 //  JOUEUR ». On l'importe de là plutôt que d'en déclarer une seconde.
+import { tenirBon } from "../domaine/nature.ts";
+import { nomAffiche } from "./fiche-de-combat.ts";
 import { JouerUnDouble } from "./jouer-un-double.ts";
 import type { HeuresDesJoueurs } from "./lire-les-nouveaux-messages.ts";
 
@@ -162,7 +165,44 @@ export class JouerUnTour {
     private readonly heures: HeuresDesJoueurs,
     /** Le 2v2 (0178). Sans lui, un duel se joue en 1v1. */
     private readonly duels: Duels | null = null,
+    /** Brave (0183) : un Pokémon mis K.O. tient un tour, une fois par
+     *  sujet. */
+    private readonly avantages: Avantages | null = null,
   ) {}
+
+  /** Le tour, ou le même avec un Pokémon de Brave qui a tenu.
+   *
+   *  `noter` S'APPELLE APRÈS que la base a accepté le tour : un tour
+   *  refusé ne dépense rien. */
+  async #tenir(
+    tour: Tour,
+    cote: "joueur" | "sauvage",
+    qui: { readonly joueurId: string; readonly pokemon: string },
+    lue: ActionLue,
+    toursMax: number | null,
+  ): Promise<{ readonly tour: Tour; readonly noter: () => Promise<void> }> {
+    const rien = { tour, noter: () => Promise.resolve() };
+    if (this.avantages === null) return rien;
+    const tenu = tenirBon(tour, cote, toursMax);
+    if (tenu === null) return rien;
+    const q = {
+      sujetId: lue.sujetId,
+      joueurId: qui.joueurId,
+      messageId: lue.messageId,
+      nature: "brave" as const,
+    };
+    try {
+      if (await this.avantages.natureDe(qui.joueurId) !== "brave") return rien;
+      if (!await this.avantages.disponible(q)) return rien;
+    } catch {
+      return rien;
+    }
+    const a = this.avantages;
+    return {
+      tour: tenu,
+      noter: () => a.noter(q, { pokemon: qui.pokemon }).catch(() => {}),
+    };
+  }
 
   async executer(
     lue: ActionLue,
@@ -243,7 +283,7 @@ export class JouerUnTour {
         );
         return rien;
       }
-      const evenements = await new JouerUnDouble(this.duels, this.types)
+      const evenements = await new JouerUnDouble(this.duels, this.types, this.avantages)
         .executer(double, lue, action, joueurId, erreurs);
       return { evenements, tour: null };
     }
@@ -405,7 +445,7 @@ export class JouerUnTour {
     const numero = etat.tour + 1;
     //  L'ARRIVANT ENCAISSE, et c'est lui que la riposte vise : il entre
     //  sur le terrain au début du tour, pas à la fin.
-    const tour = resoudreUneRiposte(
+    const brut = resoudreUneRiposte(
       numero,
       combattantDe(vise),
       combattantDe(etat.sauvage),
@@ -413,6 +453,13 @@ export class JouerUnTour {
       await this.types.efficacite(),
       String(lue.messageId),
       "changer",
+    );
+    const { tour, noter } = await this.#tenir(
+      brut,
+      "joueur",
+      { joueurId: etat.joueurId, pokemon: vise.nom },
+      lue,
+      TOURS_MAX,
     );
 
     const joue = await this.combats.jouer({
@@ -438,6 +485,7 @@ export class JouerUnTour {
       }
       return rien;
     }
+    await noter();
     //  AUCUNE EXPÉRIENCE : personne n'a frappé de ce côté-ci.
     return { evenements: [], tour };
   }
@@ -610,7 +658,7 @@ export class JouerUnTour {
       );
       return rien;
     }
-    const tour = resoudreUneRiposte(
+    const brut = resoudreUneRiposte(
       numero,
       combattantDe(etat.combattant),
       combattantDe(etat.sauvage),
@@ -618,6 +666,16 @@ export class JouerUnTour {
       await this.types.efficacite(),
       String(lue.messageId),
       "ball",
+    );
+    const { tour, noter } = await this.#tenir(
+      brut,
+      "joueur",
+      {
+        joueurId: etat.joueurId,
+        pokemon: nomAffiche(etat.combattant.nom, etat.combattant.surnom),
+      },
+      lue,
+      TOURS_MAX,
     );
     const joue = await this.combats.jouer({
       combatId: etat.combatId,
@@ -638,6 +696,7 @@ export class JouerUnTour {
       }
       return rien;
     }
+    await noter();
     return { evenements, tour };
   }
 
@@ -708,7 +767,7 @@ export class JouerUnTour {
     //  ON SOIGNE D'ABORD, LE SAUVAGE FRAPPE ENSUITE. L'ordre compte :
     //  une Potion sur un Pokémon à 2 PV le sauve, et l'inverse le
     //  laisserait tomber avant d'avoir bu.
-    const tour = resoudreUneRiposte(
+    const brut = resoudreUneRiposte(
       numero,
       { ...combattantDe(etat.combattant), pv: guerison.pv },
       combattantDe(etat.sauvage),
@@ -716,6 +775,16 @@ export class JouerUnTour {
       await this.types.efficacite(),
       String(lue.messageId),
       "objet",
+    );
+    const { tour, noter } = await this.#tenir(
+      brut,
+      "joueur",
+      {
+        joueurId: etat.joueurId,
+        pokemon: nomAffiche(etat.combattant.nom, etat.combattant.surnom),
+      },
+      lue,
+      TOURS_MAX,
     );
 
     const joue = await this.combats.jouer({
@@ -737,6 +806,7 @@ export class JouerUnTour {
       }
       return rien;
     }
+    await noter();
     return {
       evenements: [{ type: "objet_utilise", objetId, quantite: 1 }],
       tour,
@@ -1039,7 +1109,7 @@ export class JouerUnTour {
     }
 
     const numero = etat.tour + 1;
-    const tour = resoudreUneFrappe(
+    const brut = resoudreUneFrappe(
       numero,
       combattantDe(attaquant),
       combattantDe(defenseur),
@@ -1052,6 +1122,17 @@ export class JouerUnTour {
       String(lue.messageId),
       qui,
     );
+    //  CELUI QUI ENCAISSE EST L'AUTRE : c'est son groupe qui compte.
+    const autre = monCote ? etat.adverseJoueurId : etat.joueurId;
+    const { tour, noter } = autre === null || autre === undefined
+      ? { tour: brut, noter: () => Promise.resolve() }
+      : await this.#tenir(
+        brut,
+        monCote ? "sauvage" : "joueur",
+        { joueurId: autre, pokemon: nomAffiche(defenseur.nom, defenseur.surnom ?? null) },
+        lue,
+        null,
+      );
     //  UN K.O. N'EST PAS TOUJOURS LA FIN (0159) : dans un duel à
     //  plusieurs, chaque Pokémon battu compte. On lit donc ses PV.
     const battu = (monCote ? tour.pvSauvage : tour.pvJoueur) === 0;
@@ -1080,6 +1161,7 @@ export class JouerUnTour {
       }
       return rien;
     }
+    await noter();
 
     //  ── L'EXPÉRIENCE VA À CELUI QUI A FRAPPÉ ───────────────────────
     //
@@ -1187,7 +1269,7 @@ export class JouerUnTour {
     }
 
     const numero = etat.tour + 1;
-    const tour = resoudreUnTour(
+    const brut = resoudreUnTour(
       numero,
       combattantDe(etat.combattant),
       combattantDe(etat.sauvage),
@@ -1198,6 +1280,16 @@ export class JouerUnTour {
       //  joueur poste, impossible à rejouer, refaisable à l'identique.
       //  Le numéro du tour s'y ajoute dans le domaine.
       String(lue.messageId),
+    );
+    const { tour, noter } = await this.#tenir(
+      brut,
+      "joueur",
+      {
+        joueurId: etat.joueurId,
+        pokemon: nomAffiche(etat.combattant.nom, etat.combattant.surnom),
+      },
+      lue,
+      TOURS_MAX,
     );
     const battu = tour.fin === "victoire";
 
@@ -1225,6 +1317,7 @@ export class JouerUnTour {
       }
       return rien;
     }
+    await noter();
 
     //  L'EXPÉRIENCE DES DÉGÂTS DONNÉS, et d'eux seuls : prendre des
     //  coups ne rapporte rien. Elle part au registre et se versera à la

@@ -13,12 +13,14 @@
 //  plusieurs ou pas du tout.
 // ════════════════════════════════════════════════════════════════════
 
+import { type Badge, gainsAvecAvantages } from "./avantages.ts";
 import { evaluerCloture, type Manque, type Verdict } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { type LigneDeBilan, redigerLeBilan, redigerLeRefus } from "./bilan.ts";
 import type { AdresseDUnObjet, CarteDesVignettes } from "./vignette-objet.ts";
 import type {
   AdressesDObjets,
+  Avantages,
   Catalogue,
   Cloture,
   EtatDuJeu,
@@ -97,6 +99,8 @@ export class CloturerUnSujet {
     //  pas `img/fossiles/`, et un morceau de fossile sortait sans image
     //  du bilan posté. La relève passe le composeur.
     private readonly vignettes: VignettesDObjets | AdressesDObjets | null = null,
+    /** Malin et Doux (0183) : ce qu'ils ajoutent aux gains. */
+    private readonly avantages: Avantages | null = null,
   ) {}
 
   async executer(demande: DemandeDeCloture): Promise<Resultat> {
@@ -153,12 +157,20 @@ export class CloturerUnSujet {
     }
 
     const versements: Versement[] = [];
+    //  LES AVANTAGES SE COMPTENT APRÈS LE VERDICT : un bonus ne doit
+    //  jamais rendre possible une clôture qui ne l'est pas. Un groupe
+    //  illisible n'arrête rien, chacun reçoit alors ses gains ordinaires.
+    const presents = await this.avantages?.duSujet(sujetId).catch(() => []) ?? [];
+    const badges = new Map<string, readonly Badge[]>();
     for (const [joueurId, v] of verdicts) {
-      if (v.possible) versements.push({ joueurId, effets: v.effets });
+      if (!v.possible) continue;
+      const g = gainsAvecAvantages(v.effets, joueurId, presents);
+      badges.set(joueurId, g.badges);
+      versements.push({ joueurId, effets: g.effets });
     }
 
     const bilan = redigerLeBilan(
-      await this.lignesDeBilan(versements, verdicts),
+      await this.lignesDeBilan(versements, badges),
       this.racine,
       //  DEMANDÉE ICI ET PAS AU MONTAGE : la lecture passe par le
       //  réseau, et un fichier d'images qui ne répond pas ne doit pas
@@ -202,7 +214,7 @@ export class CloturerUnSujet {
   /** Ce que chaque joueur emporte, avec des noms lisibles. */
   private async lignesDeBilan(
     versements: readonly Versement[],
-    verdicts: ReadonlyMap<string, Verdict>,
+    badges: ReadonlyMap<string, readonly Badge[]>,
   ): Promise<readonly LigneDeBilan[]> {
     const lignes: LigneDeBilan[] = [];
     for (const v of versements) {
@@ -267,9 +279,8 @@ export class CloturerUnSujet {
         pokedollarsAvant: avant.pokedollars,
         pokedollarsApres: avant.pokedollars + e.pokedollars,
         ...(e.oeufs.length > 0 ? { oeufs: e.oeufs.length } : {}),
+        badges: badges.get(v.joueurId) ?? [],
       });
-      // `verdicts` n'est pas lu ici : il l'est plus haut pour décider.
-      void verdicts;
     }
     return lignes;
   }

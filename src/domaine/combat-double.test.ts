@@ -99,3 +99,11 @@ Deno.test("seul debout, il joue seul et l'autre place n'a rien à dire", () => {
   const t = jouer({ miennes: ["a", null], gestes: [attaque(2), null] });
   assertEquals(t.faits.length, 1);
 });
+
+Deno.test("EN FACE D'UN BRAVE : le premier tombé tient à un PV, un seul", () => {
+  const siens = [bete("x", 1, 1), bete("y", 2, 1)];
+  const t = jouer({ siens, enFaceTient: true });
+  assertEquals([t.tenu, t.pv.get("x"), t.pv.get("y"), t.gagne], ["x", 1, 0, false]);
+  assertEquals(t.faits.map((f) => f.quoi === "attaque" && f.ko), [false, true]);
+  assertEquals(jouer({ siens }).tenu, null);
+});

@@ -1,3 +1,4 @@
+import { AvantagesEnMemoire } from "../adaptateurs/en-memoire/avantages.ts";
 import { assert, assertEquals } from "@std/assert";
 import type { Engage } from "../domaine/combat-double.ts";
 import type { ActionLue, DoubleEnCours, Duels, TableDesTypesEnJeu } from "./ports.ts";
@@ -159,4 +160,18 @@ Deno.test("UN REFUS SE DIT, ET NE DONNE RIEN", async () => {
   await new JouerUnDouble(monter("DEJA_JOUE").duels, TYPES)
     .executer(etat(), LUE, DEUX, "jake", erreurs);
   assertEquals(erreurs, []);
+});
+
+Deno.test("BRAVE EN 2V2 : c'est le groupe de celui qui encaisse, une fois par sujet", async () => {
+  const d = etat({
+    camps: { joueur: etat().camps.joueur, adverse: [bete("x", 1, 1), bete("y", 2, 1)] },
+  });
+  const a = new AvantagesEnMemoire({ erin: "brave", jake: "brave" });
+  const m = monter();
+  await new JouerUnDouble(m.duels, TYPES, a).executer(d, LUE, DEUX, "jake", []);
+  assertEquals(m.joues[0].fin, null);
+  assertEquals(a.notes.map((n) => [n.joueurId, n.detail]), [["erin", { pokemon: "X" }]]);
+  await new JouerUnDouble(m.duels, TYPES, a)
+    .executer(d, { ...LUE, messageId: 15700 }, DEUX, "jake", []);
+  assertEquals(m.joues[1].fin, "victoire");
 });

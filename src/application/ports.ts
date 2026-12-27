@@ -11,6 +11,7 @@
 //  pas à feindre de savoir poster.
 // ════════════════════════════════════════════════════════════════════
 
+import type { Nature } from "../domaine/nature.ts";
 import type { FormeDAilleurs, RegionDeBreche } from "../domaine/breche.ts";
 import type { Engage, ObjetEnMain, Places } from "../domaine/combat-double.ts";
 import type { Geste } from "../domaine/marche.ts";
@@ -2468,4 +2469,37 @@ export interface Breches {
     readonly zoneId: number;
     readonly entrees: number;
   }): Promise<EntreeDansLaBreche>;
+}
+
+// ── LES AVANTAGES DES GROUPES (0183) ────────────────────────────────
+
+export type AvantageJoue = {
+  readonly nature: Nature;
+  readonly detail: Readonly<Record<string, unknown>>;
+};
+
+/** L'avantage d'un joueur, à l'endroit où il joue. */
+export type PriseDAvantage = {
+  readonly sujetId: number;
+  readonly joueurId: string;
+  readonly messageId: number;
+  readonly nature: Nature;
+};
+
+export type PresentAuSujet = {
+  readonly joueurId: string;
+  readonly pseudo: string;
+  /** Nulle tant qu'il n'est pas validé. */
+  readonly nature: Nature | null;
+  /** Les types de son équipe, sans doublon. */
+  readonly types: readonly string[];
+};
+
+export interface Avantages {
+  natureDe(joueurId: string): Promise<Nature | null>;
+  /** Hardi et Brave : une fois par sujet. */
+  disponible(q: PriseDAvantage): Promise<boolean>;
+  noter(q: PriseDAvantage, detail: Readonly<Record<string, unknown>>): Promise<void>;
+  duMessage(messageId: number): Promise<readonly AvantageJoue[]>;
+  duSujet(sujetId: number): Promise<readonly PresentAuSujet[]>;
 }

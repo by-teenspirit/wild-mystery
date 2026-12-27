@@ -23,6 +23,7 @@ import { efficaciteEnMots } from "./message-de-tour.ts";
 import { nomDuCombattant } from "./carte-de-rencontre.ts";
 import type {
   ActionLue,
+  Avantages,
   DoubleEnCours,
   Duels,
   PlaceAffichee,
@@ -94,6 +95,7 @@ export class JouerUnDouble {
   constructor(
     private readonly duels: Duels,
     private readonly types: TableDesTypesEnJeu,
+    private readonly avantages: Avantages | null = null,
   ) {}
 
   async executer(
@@ -118,6 +120,18 @@ export class JouerUnDouble {
       : [d.places.adverse, d.places.joueur];
     const [moi, lui] = defieur ? [d.defieur, d.adverse] : [d.adverse, d.defieur];
 
+    //  BRAVE (0183) : c'est le groupe de celui qui encaisse.
+    const autre = defieur ? d.adverseJoueurId : d.joueurId;
+    const prise = {
+      sujetId: lue.sujetId,
+      joueurId: autre,
+      messageId: lue.messageId,
+      nature: "brave" as const,
+    };
+    const enFaceTient = this.avantages !== null &&
+      await this.avantages.natureDe(autre).catch(() => null) === "brave" &&
+      await this.avantages.disponible(prise).catch(() => false);
+
     let t: TourDouble;
     try {
       t = resoudreUnTourDouble({
@@ -131,6 +145,7 @@ export class JouerUnDouble {
         //  LE NUMÉRO DU MESSAGE EST LA GRAINE, comme partout : relire
         //  le même message rejoue les mêmes dés.
         graine: `${lue.messageId}|${d.tour + 1}`,
+        enFaceTient,
       });
     } catch (e) {
       if (e instanceof GesteRefuse) return refus(e.message);
@@ -188,6 +203,9 @@ export class JouerUnDouble {
       return joue.raison === "DEJA_JOUE"
         ? []
         : refus(`tour refusé (${joue.raison ?? "sans raison"})`);
+    }
+    if (t.tenu !== null) {
+      await this.avantages?.noter(prise, { pokemon: nom(t.tenu) }).catch(() => {});
     }
     return evenements;
   }

@@ -23,15 +23,13 @@
 //  contre les dix-sept zones réelles (`deno task natures`) au lieu de
 //  croire les chiffres du premier jet.
 //
-//  ── POURQUOI BRAVE N'EST PAS ICI ────────────────────────────────────
+//  ── BRAVE TIENT À UN PV (27 décembre) ───────────────────────────────
 //
-//  « Une fois par sujet, un pokémon mis K.O. tient un tour de plus. »
-//  La résolution d'un combat n'existe pas dans le domaine : il n'y a ni
-//  tour, ni PV, ni K.O. nulle part dans `src/domaine/`. Écrire l'avantage
-//  de Brave ici demanderait d'inventer d'abord le combat, c'est-à-dire
-//  les règles de la planche 78 § 08 — et les inventer depuis le code est
-//  exactement ce qu'on ne fait pas. Brave attend le combat ; l'absence
-//  est écrite ici pour qu'elle se lise, plutôt que de se deviner.
+//  « Une fois par sujet, un pokémon mis K.O. tient un tour de plus. » Il
+//  a attendu que le combat existe. `tenirBon` relit un tour déjà résolu
+//  et remplace son K.O. par un dernier point de vie : le combat continue,
+//  et le coup suivant l'achève. En 2v2, c'est `resoudreUnTourDouble` qui
+//  le fait, parce qu'un remplaçant y entre dans le même tour.
 //
 //  ── LES BUDGETS PAR SUJET NE SE COMPTENT PAS ICI ────────────────────
 //
@@ -45,6 +43,7 @@
 
 import { graineDepuis } from "./alea.ts";
 import { fouiller, type LigneDeButin, type TauxDeFouille, type Trouvaille } from "./fouille.ts";
+import type { Tour } from "./combat.ts";
 import { type Rarete, type Rencontre, tirerUneRencontre } from "./rencontre.ts";
 
 /** Les six natures, dans l'ordre de la planche 79. */
@@ -301,4 +300,29 @@ export const DOUX_BONUS = 0.15;
 export function multiplicateurDePokedollars(naturesDuSujet: readonly Nature[]): number {
   if (naturesDuSujet.length < 2) return 1;
   return naturesDuSujet.includes("doux") ? 1 + DOUX_BONUS : 1;
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  BRAVE · tenir un tour de plus
+// ════════════════════════════════════════════════════════════════════
+
+/** Le tour où le Pokémon d'un Brave aurait dû tomber, et tient.
+ *
+ *  `cote` est celui du Brave, dans le repère de la table. Rend `null`
+ *  s'il n'y a rien à tenir : personne n'est tombé de ce côté-là. */
+export function tenirBon(
+  tour: Tour,
+  cote: "joueur" | "sauvage",
+  toursMax: number | null,
+): Tour | null {
+  if ((cote === "joueur" ? tour.pvJoueur : tour.pvSauvage) !== 0) return null;
+  const derniere = tour.frappes.length - 1;
+  if (derniere < 0) return null;
+  return {
+    ...tour,
+    frappes: tour.frappes.map((f, i) => i === derniere ? { ...f, pvRestants: 1 } : f),
+    ...(cote === "joueur" ? { pvJoueur: 1 } : { pvSauvage: 1 }),
+    //  UN SAUVAGE S'EN VA TOUJOURS AU DERNIER TOUR, tenu ou pas.
+    fin: toursMax !== null && tour.numero >= toursMax ? "fuite" : null,
+  };
 }

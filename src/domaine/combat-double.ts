@@ -78,6 +78,8 @@ export type TourDouble = {
   readonly leurs: Places;
   /** Plus personne en face. */
   readonly gagne: boolean;
+  /** Le Pokémon d'un Brave qui aurait dû tomber (0183). */
+  readonly tenu: string | null;
 };
 
 /** Un geste que le jeu refuse, avec la phrase que le joueur lira. */
@@ -101,7 +103,11 @@ export function resoudreUnTourDouble(d: {
   readonly sac: readonly ObjetEnMain[];
   readonly table: TableDesTypes;
   readonly graine: string;
+  /** Le dresseur d'en face est Brave et n'a pas encore tenu dans ce
+   *  sujet : son premier Pokémon mis K.O. garde un PV. */
+  readonly enFaceTient?: boolean;
 }): TourDouble {
+  let tenu: string | null = null;
   const tous = new Map([...d.miens, ...d.siens].map((e) => [e.pokemonId, e]));
   const pv = new Map([...tous.values()].map((e) => [e.pokemonId, e.pv]));
   const debout = (id: string | null): id is string => id !== null && (pv.get(id) ?? 0) > 0;
@@ -139,7 +145,11 @@ export function resoudreUnTourDouble(d: {
       if (cible === null) continue;
       const touche = precision * 100 < capacite.precision;
       const degats = touche ? degatsDe(moi, de(cible), capacite, d.table, alea) : null;
-      const reste = Math.max(0, (pv.get(cible) ?? 0) - (degats?.points ?? 0));
+      let reste = Math.max(0, (pv.get(cible) ?? 0) - (degats?.points ?? 0));
+      if (reste === 0 && d.enFaceTient === true && tenu === null) {
+        tenu = cible;
+        reste = 1;
+      }
       pv.set(cible, reste);
       faits.push({
         quoi: "attaque",
@@ -202,5 +212,5 @@ export function resoudreUnTourDouble(d: {
     if (suivant !== undefined) faits.push({ quoi: "entree", entre: suivant.pokemonId });
   }
 
-  return { faits, pv, miennes, leurs, gagne: !leurs.some(debout) };
+  return { faits, pv, miennes, leurs, gagne: !leurs.some(debout), tenu };
 }

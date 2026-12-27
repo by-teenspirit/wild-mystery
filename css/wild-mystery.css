@@ -71,6 +71,7 @@
      · css/62-les-medailles.css
      · css/63-les-breches.css
      · css/64-l-atelier-d-ecriture.css
+     · css/65-les-avantages.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -47962,5 +47963,61 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   #modernbb .wm-ecrire__bascule-code {
     margin-left: 0;
   }
+}
+
+
+#modernbb p.wm-avantage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+#modernbb .wm-avantage__groupe {
+  flex: none;
+  font-weight: 800;
+}
+
+#modernbb .wm-avantage__mot {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+#modernbb p.wm-avantage--hardi {
+  background: var(--wm-groupe-hardi-fond, #d4e4ed);
+  color: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb p.wm-avantage--serieux {
+  background: var(--wm-groupe-serieux-fond, #ede6d4);
+  color: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb p.wm-avantage--malin {
+  background: var(--wm-groupe-malin-fond, #e1d4ed);
+  color: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb p.wm-avantage--doux {
+  background: var(--wm-groupe-doux-fond, #d4edd4);
+  color: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb p.wm-avantage--brave {
+  background: var(--wm-groupe-brave-fond, #edd4e0);
+  color: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb p.wm-avantage--jovial {
+  background: var(--wm-groupe-jovial-fond, #d4ede8);
+  color: var(--wm-groupe-jovial-texte, #1a705e);
 }
 

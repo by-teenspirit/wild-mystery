@@ -24,6 +24,8 @@
 //  marqueur.
 // ════════════════════════════════════════════════════════════════════
 
+import { avecLesAvantages } from "./avantages.ts";
+import type { Avantages } from "./ports.ts";
 import type {
   CartesDeRencontreEnAttente,
   Duels,
@@ -81,6 +83,7 @@ export class PosterLesRencontres {
     private readonly traits: TraitsDesEspeces | null = null,
     /** Le 2v2 (0178) : sa carte montre quatre Pokémon. */
     private readonly duels: Duels | null = null,
+    private readonly avantages: Avantages | null = null,
   ) {}
 
   /** Le nom du talent du sauvage, ou rien.
@@ -117,7 +120,12 @@ export class PosterLesRencontres {
           carte.sujetId,
           carte.mentionne,
           double === null
-            ? redigerLaCarte(carte, this.racine, await this.nomDuTalent(carte))
+            //  UN RAPPEL NE REDIT PAS L'AVANTAGE : le tirage est passé.
+            ? await avecLesAvantages(
+              redigerLaCarte(carte, this.racine, await this.nomDuTalent(carte)),
+              carte.messageId,
+              carte.rappel ? null : this.avantages,
+            )
             : redigerLaCarteDouble(carte, double, this.racine),
           code,
         );

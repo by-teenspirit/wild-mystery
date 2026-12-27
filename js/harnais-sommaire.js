@@ -1619,6 +1619,25 @@ ${ecrireLeGeste(g2)}`;
     };
   }
 
+  // src/domaine/rencontre.ts
+  var CHANCE_CHROMATIQUE = 1 / 512;
+
+  // src/domaine/nature.ts
+  var MASCOTTE = {
+    hardi: "Keldeo",
+    serieux: "Uxie",
+    malin: "Hoopa",
+    doux: "Shaymin",
+    brave: "Cresselia",
+    jovial: "Celebi"
+  };
+
+  // src/application/avantages.ts
+  var EMBLEME = {
+    ...MASCOTTE,
+    serieux: "Cr\xE9helf"
+  };
+
   // src/application/bilan.ts
   function pokedollars2(n) {
     const signe2 = n < 0 ? "-" : "";
@@ -4349,9 +4368,6 @@ ${texte6}`);
     form.before(bloc2);
     return true;
   }
-
-  // src/domaine/rencontre.ts
-  var CHANCE_CHROMATIQUE = 1 / 512;
 
   // src/domaine/oeuf.ts
   var DELAI_ENTRE_DEUX_ECLOSIONS = 7 * 24 * 60 * 60 * 1e3;

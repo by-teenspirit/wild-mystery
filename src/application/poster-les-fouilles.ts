@@ -20,6 +20,8 @@
 //  MESSAGE du joueur, donc un reposté porte le même marqueur.
 // ════════════════════════════════════════════════════════════════════
 
+import { avecLesAvantages } from "./avantages.ts";
+import type { Avantages } from "./ports.ts";
 import type {
   AdressesDObjets,
   FouillesEnAttente,
@@ -78,6 +80,8 @@ export class PosterLesFouilles {
      *  compilateur l'a dit tout de suite, ce qui vaut mieux qu'un
      *  nombre lu comme un composeur d'adresses à l'exécution. */
     private readonly adresses: AdressesDObjets | null = null,
+    /** Le badge du groupe (0183). */
+    private readonly avantages: Avantages | null = null,
   ) {}
 
   async executer(): Promise<FouillesDuPassage> {
@@ -144,7 +148,11 @@ export class PosterLesFouilles {
         const messageId = await this.forum.repondre(
           f.sujetId,
           f.mentionne,
-          redigerLaFouille(f, adresseDe, piece, oeuf),
+          await avecLesAvantages(
+            redigerLaFouille(f, adresseDe, piece, oeuf),
+            f.messageId,
+            this.avantages,
+          ),
           code,
         );
         await this.file.postee(f.messageId, messageId);
