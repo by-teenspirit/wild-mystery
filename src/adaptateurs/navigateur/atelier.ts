@@ -37,16 +37,53 @@ const CLEF_INTERLIGNE = "wm.ecrire.interligne";
 
 /** Les typos pour écrire. Celle du message, sur le forum, se choisit
  *  dans la mise en page. */
-export const TYPOS: ReadonlyArray<{ cle: string; nom: string; famille: string; groupe: string }> = [
+export const TYPOS: ReadonlyArray<
+  { cle: string; nom: string; famille: string; groupe: string }
+> = [
   //  LES POLICES DU DÉPÔT, ET CELLES DE TOUS LES ORDINATEURS : aucune
   //  feuille n'a le droit d'aller chercher une police ailleurs.
-  { cle: "georgia", nom: "Georgia", famille: "Georgia, 'Times New Roman', serif", groupe: "Avec empattements" },
-  { cle: "cormorant", nom: "Cormorant", famille: "'Cormorant Garamond', Garamond, Georgia, serif", groupe: "Avec empattements" },
-  { cle: "fraunces", nom: "Fraunces", famille: "Fraunces, Georgia, serif", groupe: "Avec empattements" },
-  { cle: "nunito", nom: "Nunito Sans", famille: "'Nunito Sans', system-ui, sans-serif", groupe: "Sans empattements" },
-  { cle: "dyslexie", nom: "OpenDyslexic", famille: "OpenDyslexic, 'Nunito Sans', sans-serif", groupe: "Sans empattements" },
-  { cle: "machine", nom: "Machine à écrire", famille: "'Courier New', Courier, monospace", groupe: "Pour l'ambiance" },
-  { cle: "manuscrite", nom: "Manuscrite", famille: "Caveat, 'Segoe Print', cursive", groupe: "Pour l'ambiance" },
+  {
+    cle: "georgia",
+    nom: "Georgia",
+    famille: "Georgia, 'Times New Roman', serif",
+    groupe: "Avec empattements",
+  },
+  {
+    cle: "cormorant",
+    nom: "Cormorant",
+    famille: "'Cormorant Garamond', Garamond, Georgia, serif",
+    groupe: "Avec empattements",
+  },
+  {
+    cle: "fraunces",
+    nom: "Fraunces",
+    famille: "Fraunces, Georgia, serif",
+    groupe: "Avec empattements",
+  },
+  {
+    cle: "nunito",
+    nom: "Nunito Sans",
+    famille: "'Nunito Sans', system-ui, sans-serif",
+    groupe: "Sans empattements",
+  },
+  {
+    cle: "dyslexie",
+    nom: "OpenDyslexic",
+    famille: "OpenDyslexic, 'Nunito Sans', sans-serif",
+    groupe: "Sans empattements",
+  },
+  {
+    cle: "machine",
+    nom: "Machine à écrire",
+    famille: "'Courier New', Courier, monospace",
+    groupe: "Pour l'ambiance",
+  },
+  {
+    cle: "manuscrite",
+    nom: "Manuscrite",
+    famille: "Caveat, 'Segoe Print', cursive",
+    groupe: "Pour l'ambiance",
+  },
 ];
 
 export const TAILLE_MIN = 14;
@@ -112,15 +149,20 @@ function icone(doc: Document, chemin: string): SVGElement {
 const DESSINS = {
   annuler: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
   retablir: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
-  surligner: '<path d="m9 11-6 6v3h3l6-6"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
-  lien: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
-  image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  surligner:
+    '<path d="m9 11-6 6v3h3l6-6"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>',
+  lien:
+    '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  image:
+    '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
   gauche: '<path d="M3 6h18M3 12h12M3 18h16"/>',
   centre: '<path d="M3 6h18M6 12h12M4 18h16"/>',
   droite: '<path d="M3 6h18M9 12h12M5 18h16"/>',
   justifie: '<path d="M3 6h18M3 12h18M3 18h18"/>',
-  puces: '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
-  numeros: '<path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
+  puces:
+    '<path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  numeros:
+    '<path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
   citation: '<path d="M3 21c3 0 7-1 7-8V5H3v7h4M14 21c3 0 7-1 7-8V5h-7v7h4"/>',
   effacer: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/><path d="m3 3 18 18"/>',
 } as const;
@@ -154,8 +196,11 @@ export function poserLAtelier(
   const repeindre = (): void => {
     const { html, propre } = versLaPage(lireCode());
     if (!propre && !code) {
-      basculerLeCode(true, "Ce texte contient du code que la page ne sait pas montrer : " +
-        "il s'ouvre en mode code, pour ne rien abîmer.");
+      basculerLeCode(
+        true,
+        "Ce texte contient du code que la page ne sait pas montrer : " +
+          "il s'ouvre en mode code, pour ne rien abîmer.",
+      );
       return;
     }
     if (page.innerHTML !== html) page.innerHTML = html;
@@ -165,7 +210,7 @@ export function poserLAtelier(
   Object.defineProperty(corps, "value", {
     configurable: true,
     get: lireCode,
-    set(v: string) {
+    set(v: string): void {
       ecrireCode(v);
       if (!depuisLaPage && !code) repeindre();
     },
@@ -251,7 +296,10 @@ export function poserLAtelier(
     const champ = doc.createElement("input");
     champ.type = "url";
     champ.placeholder = "https://…";
-    champ.setAttribute("aria-label", pourLImage ? "L'adresse de l'image ou du gif" : "L'adresse du lien");
+    champ.setAttribute(
+      "aria-label",
+      pourLImage ? "L'adresse de l'image ou du gif" : "L'adresse du lien",
+    );
     const poser = doc.createElement("button");
     poser.type = "button";
     poser.className = "wm-carnet__bouton";
@@ -278,8 +326,12 @@ export function poserLAtelier(
         s?.addRange(gardee);
       }
       if (pourLImage) cmd("insertImage", ou);
-      else if (gardee === null || gardee.collapsed) cmd("insertHTML", `<a href="${ou.replace(/"/g, "%22")}">${ou.replace(/</g, "&lt;")}</a>`);
-      else cmd("createLink", ou);
+      else if (gardee === null || gardee.collapsed) {
+        cmd(
+          "insertHTML",
+          `<a href="${ou.replace(/"/g, "%22")}">${ou.replace(/</g, "&lt;")}</a>`,
+        );
+      } else cmd("createLink", ou);
     };
     champ.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -373,20 +425,30 @@ export function poserLAtelier(
   rangee1.setAttribute("role", "toolbar");
   rangee1.setAttribute("aria-label", "Mise en forme");
 
-  const style = choix("Style du paragraphe", [
-    { v: "div", nom: "Texte normal" },
-    { v: "h3", nom: "Titre" },
-    { v: "h4", nom: "Sous-titre" },
-    { v: "blockquote", nom: "Citation" },
-  ], "div", (v) => {
-    cmd("formatBlock", v);
-    style.value = "div";
-  });
+  const style = choix(
+    "Style du paragraphe",
+    [
+      { v: "div", nom: "Texte normal" },
+      { v: "h3", nom: "Titre" },
+      { v: "h4", nom: "Sous-titre" },
+      { v: "blockquote", nom: "Citation" },
+    ],
+    "div",
+    (v) => {
+      cmd("formatBlock", v);
+      style.value = "div";
+    },
+  );
   style.dataset.wmEcrireStyle = "";
 
   const typoChoix = choix(
     "Typo pour écrire — celle du forum se règle dans la mise en page",
-    TYPOS.map((t) => ({ v: t.cle, nom: t.nom, groupe: t.groupe, style: `font-family:${t.famille}` })),
+    TYPOS.map((t) => ({
+      v: t.cle,
+      nom: t.nom,
+      groupe: t.groupe,
+      style: `font-family:${t.famille}`,
+    })),
     typo,
     (v) => {
       typo = v;
@@ -412,7 +474,12 @@ export function poserLAtelier(
     bouton({ mot: "Texte plus grand à l'écran", texte: "+", faire: () => changerTaille(1) }),
   );
 
-  const couleur = (mot: string, commande: string, dessin: string | null, defaut: string): HTMLElement => {
+  const couleur = (
+    mot: string,
+    commande: string,
+    dessin: string | null,
+    defaut: string,
+  ): HTMLElement => {
     const lab = doc.createElement("label");
     lab.className = "wm-ecrire__outil wm-ecrire__couleur";
     lab.title = mot;
@@ -467,24 +534,80 @@ export function poserLAtelier(
     typoChoix,
     tailleBloc,
     trait(),
-    bouton({ mot: "Gras", texte: "B", style: "font-weight:800", etat: "bold", faire: () => cmd("bold") }),
-    bouton({ mot: "Italique", texte: "I", style: "font-style:italic;font-family:Georgia,serif", etat: "italic", faire: () => cmd("italic") }),
-    bouton({ mot: "Souligné", texte: "U", style: "text-decoration:underline", etat: "underline", faire: () => cmd("underline") }),
-    bouton({ mot: "Barré", texte: "S", style: "text-decoration:line-through", etat: "strikeThrough", faire: () => cmd("strikeThrough") }),
+    bouton({
+      mot: "Gras",
+      texte: "B",
+      style: "font-weight:800",
+      etat: "bold",
+      faire: () => cmd("bold"),
+    }),
+    bouton({
+      mot: "Italique",
+      texte: "I",
+      style: "font-style:italic;font-family:Georgia,serif",
+      etat: "italic",
+      faire: () => cmd("italic"),
+    }),
+    bouton({
+      mot: "Souligné",
+      texte: "U",
+      style: "text-decoration:underline",
+      etat: "underline",
+      faire: () => cmd("underline"),
+    }),
+    bouton({
+      mot: "Barré",
+      texte: "S",
+      style: "text-decoration:line-through",
+      etat: "strikeThrough",
+      faire: () => cmd("strikeThrough"),
+    }),
     couleur("Couleur du texte", "foreColor", null, "#8b4725"),
     couleur("Surligner", "hiliteColor", DESSINS.surligner, "#fbe7a8"),
     trait(),
     bouton({ mot: "Lien", dessin: DESSINS.lien, faire: () => demanderUneAdresse(false) }),
-    bouton({ mot: "Image ou gif", dessin: DESSINS.image, faire: () => demanderUneAdresse(true) }),
+    bouton({
+      mot: "Image ou gif",
+      dessin: DESSINS.image,
+      faire: () => demanderUneAdresse(true),
+    }),
     trait(),
-    bouton({ mot: "Aligner à gauche", dessin: DESSINS.gauche, faire: () => cmd("justifyLeft", undefined, true) }),
-    bouton({ mot: "Centrer", dessin: DESSINS.centre, faire: () => cmd("justifyCenter", undefined, true) }),
-    bouton({ mot: "Aligner à droite", dessin: DESSINS.droite, faire: () => cmd("justifyRight", undefined, true) }),
-    bouton({ mot: "Justifier", dessin: DESSINS.justifie, faire: () => cmd("justifyFull", undefined, true) }),
+    bouton({
+      mot: "Aligner à gauche",
+      dessin: DESSINS.gauche,
+      faire: () => cmd("justifyLeft", undefined, true),
+    }),
+    bouton({
+      mot: "Centrer",
+      dessin: DESSINS.centre,
+      faire: () => cmd("justifyCenter", undefined, true),
+    }),
+    bouton({
+      mot: "Aligner à droite",
+      dessin: DESSINS.droite,
+      faire: () => cmd("justifyRight", undefined, true),
+    }),
+    bouton({
+      mot: "Justifier",
+      dessin: DESSINS.justifie,
+      faire: () => cmd("justifyFull", undefined, true),
+    }),
     trait(),
-    bouton({ mot: "Liste à puces", dessin: DESSINS.puces, faire: () => cmd("insertUnorderedList") }),
-    bouton({ mot: "Liste numérotée", dessin: DESSINS.numeros, faire: () => cmd("insertOrderedList") }),
-    bouton({ mot: "Citation", dessin: DESSINS.citation, faire: () => cmd("formatBlock", "blockquote") }),
+    bouton({
+      mot: "Liste à puces",
+      dessin: DESSINS.puces,
+      faire: () => cmd("insertUnorderedList"),
+    }),
+    bouton({
+      mot: "Liste numérotée",
+      dessin: DESSINS.numeros,
+      faire: () => cmd("insertOrderedList"),
+    }),
+    bouton({
+      mot: "Citation",
+      dessin: DESSINS.citation,
+      faire: () => cmd("formatBlock", "blockquote"),
+    }),
     interligne,
     bouton({
       mot: "Effacer la mise en forme",
@@ -584,7 +707,11 @@ export function poserLAtelier(
     for (const b of rangee2.querySelectorAll("button")) {
       if (b !== basculeCode) b.disabled = ouvert;
     }
-    for (const b of rangee1.querySelectorAll<HTMLButtonElement | HTMLSelectElement>("button, select")) {
+    for (
+      const b of rangee1.querySelectorAll<HTMLButtonElement | HTMLSelectElement>(
+        "button, select",
+      )
+    ) {
       b.disabled = ouvert;
     }
     dire.hidden = pourquoi === null;
@@ -644,7 +771,7 @@ export function poserLAtelier(
       return true;
     },
     enCode: () => code,
-    nommerLAutre(nom: string | null) {
+    nommerLAutre(nom: string | null): void {
       const n = nom === null || nom.trim() === "" ? "L'autre" : nom.trim();
       autre.textContent = `« ${n}`;
       autre.title = `Une réplique de ${n === "L'autre" ? "ton interlocuteur" : n}`;

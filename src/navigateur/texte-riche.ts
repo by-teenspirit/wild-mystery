@@ -91,7 +91,8 @@ type Jeton =
  *  n'ouvre pas de balise reste du texte. */
 export function decouper(code: string): Jeton[] {
   const sortie: Jeton[] = [];
-  const motif = /<!--[\s\S]*?-->|<!\w[^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<|[^<]+/g;
+  const motif =
+    /<!--[\s\S]*?-->|<!\w[^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<|[^<]+/g;
   for (const m of code.matchAll(motif)) {
     const tout = m[0];
     if (m[2] !== undefined) {
@@ -167,7 +168,9 @@ function trierLesAttributs(
       gardes.push(`src="${val.trim()}"`);
     } else if (cle === "alt" && nom === "img") {
       gardes.push(`alt="${val.replace(/"/g, "&quot;")}"`);
-    } else if ((cle === "width" || cle === "height") && nom === "img" && /^\d{1,4}$/.test(val)) {
+    } else if (
+      (cle === "width" || cle === "height") && nom === "img" && /^\d{1,4}$/.test(val)
+    ) {
       gardes.push(`${cle}="${val}"`);
     } else if (cle === "align" && nom === "div" && ALIGNS.has(val.toLowerCase())) {
       gardes.push(`style="text-align:${val.toLowerCase()}"`);
@@ -249,7 +252,10 @@ export function versLeForum(html: string): string {
         apresBloc = false;
         continue;
       }
-      if (nom === undefined || nom === "img" && !j.attrs.some(([c, v]) => c === "src" && adresseSure(v))) {
+      if (
+        nom === undefined ||
+        nom === "img" && !j.attrs.some(([c, v]) => c === "src" && adresseSure(v))
+      ) {
         if (nom === undefined && !VIDES.has(j.nom)) pile.push(null);
         continue;
       }

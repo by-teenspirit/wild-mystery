@@ -922,7 +922,9 @@ export function poserEcrire(r: Reglages): boolean {
     }
     const libre = placeLibre();
     if (libre === null) {
-      direPour("Tes trois brouillons sont pris : finis-en un, ou libère une place dans « Brouillons ».");
+      direPour(
+        "Tes trois brouillons sont pris : finis-en un, ou libère une place dans « Brouillons ».",
+      );
       return;
     }
     if (libre !== ouverte) ouvrirLaPlace(libre);
@@ -955,7 +957,9 @@ export function poserEcrire(r: Reglages): boolean {
       if (attend) dit.dataset.wmAttend = "";
       const brouillon = brouillons.find((x) => x.sujet_id === rp.sujetId);
       dit.textContent = (attend ? `À répondre · ${rp.dernierAuteur} a écrit` : "À jour") +
-        (brouillon !== undefined && brouillon.mots > 0 ? ` · brouillon ${brouillon.mots} mots` : "");
+        (brouillon !== undefined && brouillon.mots > 0
+          ? ` · brouillon ${brouillon.mots} mots`
+          : "");
       bouton.append(titre, dit);
       bouton.addEventListener("click", () => choisirLeRp(rp.sujetId));
       liste.append(bouton);
@@ -967,7 +971,9 @@ export function poserEcrire(r: Reglages): boolean {
       liste.append(rien);
     }
     const choisi = mesRp.find((x) => x.sujetId === b.sujet_id);
-    atelier.nommerLAutre(choisi !== undefined && aRepondre(choisi) ? choisi.dernierAuteur ?? null : null);
+    atelier.nommerLAutre(
+      choisi !== undefined && aRepondre(choisi) ? choisi.dernierAuteur ?? null : null,
+    );
   };
 
   for (const bouton of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-pour-geste]")) {
@@ -1214,7 +1220,10 @@ export function poserEcrire(r: Reglages): boolean {
       peindreLAmbiance(a);
     });
   }
-  r.doc.querySelector("[data-wm-ecrire-sortir]")?.addEventListener("click", () => basculerLeFocus(false));
+  r.doc.querySelector("[data-wm-ecrire-sortir]")?.addEventListener(
+    "click",
+    () => basculerLeFocus(false),
+  );
 
   //  ÉCHAP SORT DU PLEIN ÉCRAN TOUT SEUL : le navigateur s'en charge, et
   //  on écoute l'événement plutôt que la touche. Écouter la touche
