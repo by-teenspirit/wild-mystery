@@ -46115,7 +46115,6 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
 #modernbb .wm-dash__grille {
   display: grid;
-  align-items: start;
   gap: 20px;
   grid-template-columns: minmax(0, 1fr) 336px;
 }
@@ -49205,7 +49204,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 }
 
 
-#modernbb .wm-dash__palier {
+#modernbb .wm-dash__palier:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -49217,6 +49216,22 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 
 #modernbb .wm-dash__palier .wm-dash__bouton {
   align-self: flex-start;
+}
+
+#modernbb .wm-dash__objectifs-cote {
+  display: grid;
+  gap: 14px 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-dash__objectifs--mission {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-dash__objectifs--mission .wm-dash__objectifs-liste {
+  display: grid;
+  gap: 0 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 #modernbb .wm-dash__objectifs-liste {
@@ -49250,5 +49265,53 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 
 #modernbb .wm-dash__objectif--fait .wm-dash__objectif-ligne b {
   color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-dash__colonne > :is(.wm-dash__palier, [data-wm-dash-stats]) {
+  flex: 1 0 auto;
+}
+
+#modernbb .wm-dash__bloc--large {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-dash__bloc--large .wm-dash__stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#modernbb .wm-dash__colonne > .wm-moncoin--carnet:has(.wm-moncoin__corps:not([hidden])),
+#modernbb .wm-dash__colonne .wm-moncoin__corps:not([hidden]),
+#modernbb .wm-dash__colonne .wm-moncoin__corps > .wm-moncoin__note {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+#modernbb .wm-dash__colonne .wm-moncoin__corps > .wm-moncoin__favoris {
+  flex: none;
+}
+
+#modernbb .wm-dash__colonne .wm-moncoin__corps .wm-moncoin__champ {
+  height: 100px;
+  flex: 1 0 auto;
+}
+
+#modernbb .wm-dash__grille .wm-moncoin--carnet,
+#modernbb .wm-dash__grille [data-wm-dash-stats] {
+  margin: 0;
+}
+
+@container (width < 860px) {
+  #modernbb .wm-dash__bloc--large .wm-dash__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width < 560px) {
+  #modernbb .wm-dash__objectifs-cote,
+  #modernbb .wm-dash__objectifs--mission .wm-dash__objectifs-liste,
+  #modernbb .wm-dash__bloc--large .wm-dash__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 

@@ -10,6 +10,7 @@
       "gestes": [
         "« À faire » : les réponses à tes RP et à ta fiche de liens, les évolutions prêtes, les attaques à choisir. La croix écarte une ligne ; elle revient s'il y a du nouveau.",
         "« Mon équipe » : la barre sous chaque Pokémon dit où il en est vers le niveau suivant.",
+        "« Vers le palier 2 » : les dix objectifs à remplir pour monter de palier. Le jeu les compte tout seul.",
         "« Prochaine arène » : celle qui a le niveau le plus bas parmi celles qu'il te reste. Les onze badges, arènes et colosseums, ouvrent la Ligue.",
         "« Mes statistiques » : les mêmes chiffres que ta Trainer Card.",
         "Le crayon sur ton image permet de la changer."
@@ -22,9 +23,10 @@
             "Ton bandeau : ton image, ta nature, ton nom et tes chiffres.",
             "« À faire » : ce qui attend un geste de ta part. Quand il n'y a rien, le bloc disparaît.",
             "« Mon équipe » : tes six places.",
-            "« Mes statistiques » : les mêmes chiffres que ta Trainer Card.",
+            "« Vers le palier 2 », puis « Vers le palier 3 » : ce qu'il te reste à faire pour y monter.",
             "« Prochaine arène » et tes badges.",
-            "« Mon coin » : tes favoris et tes notes."
+            "« Mon coin » : tes favoris et tes notes.",
+            "« Mes statistiques » : les mêmes chiffres que ta Trainer Card."
           ]
         },
         {
@@ -58,6 +60,18 @@
           ]
         },
         {
+          "titre": "« Vers le palier 2 »",
+          "capture": "img/aide/dashboard-palier.png",
+          "points": [
+            "Combien d'objectifs tu as remplis, sur dix.",
+            "Quand le palier peut s'ouvrir. Si tout est fait avant cette date, il t'attend.",
+            "Les objectifs communs, les mêmes pour tout le monde. La barre dit où tu en es ; « fait » veut dire que c'est acquis.",
+            "Les objectifs de ton groupe.",
+            "Tes deux missions : le staff te les donne, et note ici quand elles sont faites.",
+            "« Comment on progresse » t'emmène à l'annexe qui explique les paliers."
+          ]
+        },
+        {
           "titre": "La prochaine arène et tes badges",
           "capture": "img/aide/dashboard-arene.png",
           "points": [
@@ -80,6 +94,7 @@
         }
       ],
       "precisions": [
+        "Le palier : un objectif rempli reste rempli, même si ton équipe change ensuite. Au palier 3, le bloc disparaît.",
         "Le reste ne se modifie pas ici : ça bouge quand tu écris, quand tu clôtures une scène, quand tu passes à la boutique ou à la pension.",
         "Un chiffre qui te semble faux se signale au staff."
       ]

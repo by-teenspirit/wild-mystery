@@ -139,7 +139,6 @@
 
 #modernbb .wm-dash__grille {
   display: grid;
-  align-items: start;
   gap: 20px;
   grid-template-columns: minmax(0, 1fr) 336px;
 }

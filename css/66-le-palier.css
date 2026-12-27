@@ -3,11 +3,11 @@
 
     COUVERT PAR : outils/carnet.mjs.
 
-    Dans la colonne de droite du Dashboard, au-dessus de la prochaine
-    arène. Dix lignes : le titre, où il en est, et sa jauge.
+    Sous « Mon équipe » : les communs et ceux du groupe côte à côte, les
+    missions dessous. Et les deux colonnes finissent à la même hauteur.
     ══════════════════════════════════════════════════════════════════ */
 
-#modernbb .wm-dash__palier {
+#modernbb .wm-dash__palier:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -19,6 +19,22 @@
 
 #modernbb .wm-dash__palier .wm-dash__bouton {
   align-self: flex-start;
+}
+
+#modernbb .wm-dash__objectifs-cote {
+  display: grid;
+  gap: 14px 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-dash__objectifs--mission {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-dash__objectifs--mission .wm-dash__objectifs-liste {
+  display: grid;
+  gap: 0 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 #modernbb .wm-dash__objectifs-liste {
@@ -52,4 +68,60 @@
 
 #modernbb .wm-dash__objectif--fait .wm-dash__objectif-ligne b {
   color: var(--wm-accent-fort, #1f5470);
+}
+
+/*  ── LES DEUX COLONNES FINISSENT ENSEMBLE ─────────────────────────────
+
+    « Fais en sorte que les 2 colonnes soient à peu près de la même
+    longueur » — 27 décembre. Le script range les blocs pour qu'elles se
+    valent ; ici, le dernier de la plus courte prend le peu qui reste :
+    à droite, c'est la note de « Mon coin » qui s'agrandit. */
+#modernbb .wm-dash__colonne > :is(.wm-dash__palier, [data-wm-dash-stats]) {
+  flex: 1 0 auto;
+}
+
+#modernbb .wm-dash__bloc--large {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-dash__bloc--large .wm-dash__stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#modernbb .wm-dash__colonne > .wm-moncoin--carnet:has(.wm-moncoin__corps:not([hidden])),
+#modernbb .wm-dash__colonne .wm-moncoin__corps:not([hidden]),
+#modernbb .wm-dash__colonne .wm-moncoin__corps > .wm-moncoin__note {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+#modernbb .wm-dash__colonne .wm-moncoin__corps > .wm-moncoin__favoris {
+  flex: none;
+}
+
+/*  Il part de cent pixels, et prend ce qui reste. */
+#modernbb .wm-dash__colonne .wm-moncoin__corps .wm-moncoin__champ {
+  height: 100px;
+  flex: 1 0 auto;
+}
+
+/*  L'écart entre deux blocs est celui de la colonne, et rien de plus. */
+#modernbb .wm-dash__grille .wm-moncoin--carnet,
+#modernbb .wm-dash__grille [data-wm-dash-stats] {
+  margin: 0;
+}
+
+@container (width < 860px) {
+  #modernbb .wm-dash__bloc--large .wm-dash__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (width < 560px) {
+  #modernbb .wm-dash__objectifs-cote,
+  #modernbb .wm-dash__objectifs--mission .wm-dash__objectifs-liste,
+  #modernbb .wm-dash__bloc--large .wm-dash__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

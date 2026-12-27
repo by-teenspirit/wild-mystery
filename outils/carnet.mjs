@@ -11205,6 +11205,45 @@ console.log("\n── mes médailles ──");
   await q.close();
 }
 {
+  //  ── LES DEUX COLONNES DU DASHBOARD FINISSENT ENSEMBLE ───────────
+  //
+  //  « fais en sorte que les 2 colonnes soient à peu près de la même
+  //  longueur » — 27 décembre. Dans les deux cas : avec le bloc du
+  //  palier, et sans (palier 3).
+  for (const avec of [true, false]) {
+    const { q } = await monter(
+      avec ? {} : { avancement: { ...AVANCEMENT, palier: null } },
+    );
+    await q.setViewportSize({ width: 1280, height: 1000 });
+    await q.waitForSelector(".wm-moncoin--carnet");
+    await q.waitForTimeout(500);
+    const vu = await q.evaluate(() => {
+      const b = (e) => e.getBoundingClientRect();
+      //  LE BAS DU DERNIER BLOC VISIBLE, et le contenu : une colonne
+      //  étirée sur du vide ne compte pas comme pleine.
+      const [g, d] = [...document.querySelectorAll(".wm-dash__colonne")].map((c) => {
+        const l = [...c.children].filter((e) => b(e).height > 0);
+        const f = l[l.length - 1];
+        const fin = Math.max(...[...f.children].map((e) => b(e).bottom));
+        return { bas: Math.round(b(f).bottom), vide: Math.round(b(f).bottom - fin) };
+      });
+      const s = document.querySelector("[data-wm-dash-stats]");
+      return { g, d, stats: s.parentElement.className, large: Math.round(b(s).width) };
+    });
+    dire(
+      `LES DEUX COLONNES FINISSENT ENSEMBLE, ${avec ? "avec" : "sans"} le palier`,
+      Math.abs(vu.g.bas - vu.d.bas) <= 2 && vu.g.vide <= 140 && vu.d.vide <= 60 &&
+        vu.stats === (avec ? "wm-dash__grille" : "wm-dash__colonne"),
+      JSON.stringify(vu),
+    );
+    if (process.env.PHOTO_DASH) {
+      await q.locator('[data-wm-carnet-page="mon-jeu"]')
+        .screenshot({ path: `/tmp/dash-${avec ? "avec" : "sans"}.png` });
+    }
+    await q.close();
+  }
+}
+{
   //  ── LES CASES DU POKÉDEX RESPIRENT (27 décembre) ────────────────
   //
   //  « les pokémons sont trop collés en haut. L'écart entre le numéro et

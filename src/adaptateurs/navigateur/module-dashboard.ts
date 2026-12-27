@@ -302,6 +302,11 @@ function leDashboard(doc: Document): HTMLElement[] {
     h(doc, "ul", { class: "wm-dash__equipe", "data-wm-carnet-equipe": true }),
     h(doc, "div", { "data-wm-dash-pension": true, hidden: true }),
   );
+  const palier = h(doc, "section", {
+    class: "wm-dash__bloc wm-dash__palier",
+    "data-wm-dash-palier": true,
+    hidden: true,
+  });
   const defi = h(doc, "section", {
     class: "wm-dash__bloc wm-dash__defi",
     "data-wm-dash-defi": true,
@@ -325,16 +330,11 @@ function leDashboard(doc: Document): HTMLElement[] {
       //  vide dans le dashboard ». Posées sous la grille, elles laissaient
       //  sous « Mon équipe » toute la hauteur de la prochaine arène et de
       //  « Mon coin » vide. Dans la colonne, elles la remplissent.
-      h(doc, "div", { class: "wm-dash__colonne" }, attend, equipe, stats),
+      h(doc, "div", { class: "wm-dash__colonne" }, attend, equipe, palier, stats),
       h(
         doc,
         "div",
         { class: "wm-dash__colonne" },
-        h(doc, "section", {
-          class: "wm-dash__bloc wm-dash__palier",
-          "data-wm-dash-palier": true,
-          hidden: true,
-        }),
         defi,
         h(doc, "div", { "data-wm-dash-coin": true, hidden: true }),
       ),
@@ -619,6 +619,20 @@ function pastille(doc: Document, onglet: ClefDOnglet, n: number): void {
 
 // ── les chiffres ────────────────────────────────────────────────────
 
+/** LES DEUX COLONNES À LA MÊME HAUTEUR (27 décembre) : « fais en sorte
+ *  que les 2 colonnes soient à peu près de la même longueur ». Le palier
+ *  et les statistiques ne tiennent pas ensemble sous l'équipe : quand le
+ *  palier est là, les statistiques passent dessous, sur toute la largeur.
+ *  Sinon elles reprennent sa place. */
+function placerLesStatistiques(doc: Document, dessous: boolean): void {
+  const stats = doc.querySelector("[data-wm-dash-stats]");
+  const grille = doc.querySelector(".wm-dash__grille");
+  const gauche = grille?.querySelector(".wm-dash__colonne");
+  if (!stats || !grille || !gauche) return;
+  stats.classList.toggle("wm-dash__bloc--large", dessous);
+  (dessous ? grille : gauche).append(stats);
+}
+
 /** Ce qu'il reste avant le palier suivant (0185). Le bloc reste caché au
  *  palier 3, et tant que la base ne sait pas répondre. */
 export function poserLePalier(doc: Document, a: Avancement, maintenant = new Date()): void {
@@ -626,6 +640,7 @@ export function poserLePalier(doc: Document, a: Avancement, maintenant = new Dat
   if (bloc === null) return;
   const p = a.palier;
   bloc.hidden = p === null;
+  placerLesStatistiques(doc, p !== null);
   if (p === null) return;
   const groupes = [
     { genre: "commun", mot: "Pour tout le monde" },
@@ -641,38 +656,43 @@ export function poserLePalier(doc: Document, a: Avancement, maintenant = new Dat
       h(doc, "p", { class: "wm-dash__dit" }, `${p.faits} sur ${p.objectifs.length}`),
     ),
     h(doc, "p", { class: "wm-dash__dit" }, motDuDelai(p, maintenant)),
-    ...groupes.map(({ genre, mot }) =>
-      h(
-        doc,
-        "div",
-        { class: "wm-dash__objectifs" },
-        h(doc, "h3", { class: "wm-dash__soustitre" }, mot),
+    h(
+      doc,
+      "div",
+      { class: "wm-dash__objectifs-cote" },
+      ...groupes.map(({ genre, mot }) =>
         h(
           doc,
-          "ul",
-          { class: "wm-dash__objectifs-liste" },
-          ...p.objectifs.filter((o) => o.genre === genre).map((o) =>
-            h(
-              doc,
-              "li",
-              {
-                class: `wm-dash__objectif${o.fait ? " wm-dash__objectif--fait" : ""}`,
-                "data-wm-dash-objectif": o.clef,
-              },
+          "div",
+          { class: `wm-dash__objectifs wm-dash__objectifs--${genre}` },
+          h(doc, "h3", { class: "wm-dash__soustitre" }, mot),
+          h(
+            doc,
+            "ul",
+            { class: "wm-dash__objectifs-liste" },
+            ...p.objectifs.filter((o) => o.genre === genre).map((o) =>
               h(
                 doc,
-                "p",
-                { class: "wm-dash__objectif-ligne" },
-                h(doc, "span", {}, o.titre),
-                h(doc, "b", {}, compteDe(o)),
-              ),
-              ...(o.fait || o.seuil === null
-                ? []
-                : [jauge(doc, partDe(o), `${partDe(o)} % de cet objectif`)]),
-            )
+                "li",
+                {
+                  class: `wm-dash__objectif${o.fait ? " wm-dash__objectif--fait" : ""}`,
+                  "data-wm-dash-objectif": o.clef,
+                },
+                h(
+                  doc,
+                  "p",
+                  { class: "wm-dash__objectif-ligne" },
+                  h(doc, "span", {}, o.titre),
+                  h(doc, "b", {}, compteDe(o)),
+                ),
+                ...(o.fait || o.seuil === null
+                  ? []
+                  : [jauge(doc, partDe(o), `${partDe(o)} % de cet objectif`)]),
+              )
+            ),
           ),
-        ),
-      )
+        )
+      ),
     ),
     h(doc, "a", {
       class: "wm-dash__bouton",
