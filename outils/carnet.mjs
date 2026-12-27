@@ -7342,7 +7342,7 @@ await p.close();
 if (Deno.args.includes("--captures")) {
   //  CELLES QUI N'ONT PAS LEUR PAS À PAS : les autres ont leurs propres
   //  captures d'étape, prises à part.
-  const PAGES = ["ecrire", "mon-jeu", "mes-medailles"];
+  const PAGES = ["ecrire", "mes-medailles"];
   const { q } = await monter({ brouillons: TROIS });
   //  UNE FENÊTRE LARGE : la capture sert à reconnaître la page d'un
   //  coup d'œil dans un panneau d'aide, pas à lire son texte. En

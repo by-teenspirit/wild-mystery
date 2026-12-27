@@ -14,11 +14,75 @@
         "« Mes statistiques » : les mêmes chiffres que ta Trainer Card.",
         "Le crayon sur ton image permet de la changer."
       ],
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/dashboard-ecran.png",
+          "points": [
+            "Ton bandeau : ton image, ta nature, ton nom et tes chiffres.",
+            "« À faire » : ce qui attend un geste de ta part. Quand il n'y a rien, le bloc disparaît.",
+            "« Mon équipe » : tes six places.",
+            "« Mes statistiques » : les mêmes chiffres que ta Trainer Card.",
+            "« Prochaine arène » et tes badges.",
+            "« Mon coin » : tes favoris et tes notes."
+          ]
+        },
+        {
+          "titre": "Ton bandeau",
+          "capture": "img/aide/dashboard-bandeau.png",
+          "points": [
+            "Le crayon change ton image : colle l'adresse d'une image. Elle s'affiche ici, dans la barre de gauche et sur ta fiche du répertoire.",
+            "Tes pokédollars, ton palier, tes badges sur onze, tes médailles sur cent dix, et les espèces attrapées de ton Pokédex.",
+            "« Ma Trainer Card » t'emmène à ta carte dresseur. Le Maître du Jeu la crée à ta validation, et elle se remplit toute seule."
+          ]
+        },
+        {
+          "titre": "« À faire »",
+          "capture": "img/aide/dashboard-a-faire.png",
+          "points": [
+            "Une ligne par chose qui t'attend : une réponse dans un de tes RP ou sur ta fiche de liens, un Pokémon prêt à évoluer, une attaque à choisir.",
+            "Le bouton t'emmène là où ça se fait : « Répondre », « Lire » ou « Choisir ».",
+            "La croix écarte la ligne. Elle revient s'il y a du nouveau."
+          ]
+        },
+        {
+          "titre": "« Mon équipe »",
+          "capture": "img/aide/dashboard-equipe.png",
+          "points": [
+            "Un Pokémon : son image, son nom et son niveau.",
+            "La barre : où il en est vers le niveau suivant.",
+            "« En pension » : il est confié à une pension.",
+            "Sous l'équipe, ce qu'il a déjà gagné en pension, et quand il passera le prochain niveau.",
+            "Une place libre : ton équipe compte six places.",
+            "« Mes boîtes » t'emmène à tes boîtes, pour changer ton équipe."
+          ]
+        },
+        {
+          "titre": "La prochaine arène et tes badges",
+          "capture": "img/aide/dashboard-arene.png",
+          "points": [
+            "La prochaine arène : la première, par niveau, dont tu n'as pas encore le badge. Le niveau est celui de l'équipe du champion.",
+            "« Aller à l'arène » t'emmène à son forum.",
+            "Un badge gris : à gagner. Dessous, le niveau de l'équipe du champion.",
+            "Un badge en couleur : gagné.",
+            "La Ligue s'ouvre quand tu as les onze badges, arènes et colosseums compris."
+          ]
+        },
+        {
+          "titre": "« Mon coin »",
+          "capture": "img/aide/dashboard-coin.png",
+          "points": [
+            "Personne d'autre ne le voit.",
+            "Tes favoris : un nom et l'adresse d'une page du forum, pour y revenir d'un clic. « Modifier » et « Retirer » sont sur chaque ligne.",
+            "Tes notes : elles s'enregistrent toutes seules pendant que tu écris.",
+            "« Replier » range le bloc ; un clic le rouvre."
+          ]
+        }
+      ],
       "precisions": [
         "Le reste ne se modifie pas ici : ça bouge quand tu écris, quand tu clôtures une scène, quand tu passes à la boutique ou à la pension.",
         "Un chiffre qui te semble faux se signale au staff."
-      ],
-      "capture": "img/aide/mon-jeu.png"
+      ]
     },
     "mes-rp": {
       "titre": "Mes RP",
