@@ -70,6 +70,7 @@
      · css/61-le-dashboard.css
      · css/62-les-medailles.css
      · css/63-les-breches.css
+     · css/64-l-atelier-d-ecriture.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -47387,6 +47388,579 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
   #modernbb .wm-breche__entrer {
     flex: 1 1 100%;
+  }
+}
+
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400;
+  src: url("../assets/polices/cormorant-garamond-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400;
+  src: url("../assets/polices/cormorant-garamond-latin-400-italic.woff2") format("woff2");
+  font-display: swap;
+}
+
+#modernbb .wm-ecrire__pour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
+  margin-bottom: var(--wm-espace-16, 16px);
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-ecrire__pour-mot {
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-titre);
+  margin-right: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-ecrire__pour-liste {
+  display: contents;
+}
+
+#modernbb .wm-ecrire__puce {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-height: 44px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.25;
+  text-align: left;
+  color: var(--wm-texte-titre);
+  background: var(--wm-fond-surface);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-md, 8px);
+  cursor: pointer;
+}
+
+#modernbb .wm-ecrire__puce:hover {
+  border-color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-ecrire__puce[aria-pressed="true"] {
+  border: 2px solid var(--wm-accent-primaire);
+  padding: 5px 13px;
+  background: color-mix(in srgb, var(--wm-accent-primaire) 9%, var(--wm-fond-surface-haute));
+}
+
+#modernbb .wm-ecrire__puce-dit {
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__puce-dit[data-wm-attend] {
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-ecrire__puce--geste {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--wm-texte-corps);
+  background: transparent;
+}
+
+#modernbb .wm-ecrire__puce-rien,
+#modernbb .wm-ecrire__pour-dit {
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__pour-dit {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__atelier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-ecrire__principal {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+#modernbb .wm-ecrire__rail {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-ecrire__rail .wm-carnet__bloc {
+  margin: 0;
+}
+
+#modernbb .wm-ecrire__cadre {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--wm-rayon-lg, 10px);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--wm-encre, #2e2018) 8%, transparent);
+}
+
+#modernbb .wm-ecrire__cadre > .wm-ecrire__tete,
+#modernbb .wm-ecrire__cadre > .wm-ecrire__pied,
+#modernbb .wm-ecrire__cadre > .wm-ecrire__tiroir {
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-ecrire__outils {
+  display: flex;
+  flex-direction: column;
+  border-block: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__rangee {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 6px var(--wm-espace-12, 12px);
+  background: var(--wm-fond-surface);
+}
+
+#modernbb .wm-ecrire__rangee--rp {
+  gap: 6px;
+  background: var(--wm-fond-surface-haute);
+  border-top: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__rangee-mot {
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-doux);
+  margin-right: 2px;
+}
+
+#modernbb .wm-ecrire__outil {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-titre);
+  background: transparent;
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  cursor: pointer;
+}
+
+#modernbb .wm-ecrire__outil:hover {
+  background: var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__outil[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--wm-accent-primaire) 14%, transparent);
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-ecrire__outil:focus-visible,
+#modernbb .wm-ecrire__choix:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire);
+  outline-offset: 1px;
+}
+
+#modernbb .wm-ecrire__outil:disabled,
+#modernbb .wm-ecrire__choix:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#modernbb .wm-ecrire__rangee--rp .wm-ecrire__outil {
+  height: 32px;
+  padding: 0 12px;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  background: var(--wm-fond-surface);
+  border: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__voix[data-wm-ecrire-voix="moi"] {
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-ecrire__voix[data-wm-ecrire-voix="autre"] {
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-ecrire__voix[data-wm-ecrire-voix="pnj"] {
+  color: #3d5523;
+}
+
+#modernbb .wm-ecrire__bascule-code {
+  margin-left: auto;
+}
+
+#modernbb .wm-ecrire__trait {
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__choix {
+  height: 34px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-texte-titre);
+  background-color: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-sm, 6px);
+}
+
+#modernbb .wm-ecrire__taille {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-sm, 6px);
+}
+
+#modernbb .wm-ecrire__taille .wm-ecrire__outil {
+  height: 32px;
+  min-width: 28px;
+}
+
+#modernbb .wm-ecrire__taille-mot {
+  min-width: 2ch;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: center;
+}
+
+#modernbb .wm-ecrire__couleur {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#modernbb .wm-ecrire__couleur input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#modernbb .wm-ecrire__lettre {
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-ecrire__pastille {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+#modernbb .wm-ecrire__adresse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px var(--wm-espace-12, 12px);
+  background: var(--wm-fond-surface);
+  border-top: 1px solid var(--wm-fond-douce);
+}
+
+#modernbb .wm-ecrire__adresse input {
+  flex: 1 1 240px;
+  min-height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  background: var(--wm-fond-surface-haute);
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-sm, 6px);
+}
+
+#modernbb .wm-ecrire__atelier-dit {
+  margin: 0;
+  padding: 8px var(--wm-espace-12, 12px);
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-accent-terre);
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-ecrire__page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  min-height: 340px;
+  margin: 0 auto;
+  padding: var(--wm-espace-24, 24px) clamp(16px, 5vw, 52px);
+  font-family: var(--ecrire-typo, Georgia, serif);
+  font-size: var(--ecrire-taille, 18px);
+  line-height: var(--ecrire-interligne, 1.75);
+  color: var(--wm-texte-corps);
+  overflow-wrap: anywhere;
+  outline: none;
+  cursor: text;
+}
+
+#modernbb .wm-ecrire__page[data-wm-vide]::before {
+  content: attr(data-placeholder);
+  color: var(--wm-texte-doux);
+  pointer-events: none;
+}
+
+#modernbb .wm-ecrire__page[data-wm-vide]:focus::before {
+  position: absolute;
+}
+
+#modernbb .wm-ecrire__page h3,
+#modernbb .wm-ecrire__page h4 {
+  margin: 0.6em 0 0.3em;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-ecrire__page blockquote {
+  margin: 0.6em 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--wm-fond-douce);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__page img {
+  max-width: 100%;
+  height: auto;
+}
+
+#modernbb .wm-ecrire__page [data-wm-voix="moi"] {
+  color: var(--wm-accent-terre);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-ecrire__page [data-wm-voix="autre"] {
+  color: var(--wm-accent-primaire);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-ecrire__page [data-wm-voix^="pnj"] {
+  color: #3d5523;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-ecrire__page [data-wm-pensee] {
+  font-style: italic;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__page [data-wm-hrp] {
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: 0.8em;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__page [data-wm-scene] {
+  text-align: center;
+  letter-spacing: 0.4em;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__corps.wm-ecrire__corps--code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  resize: none;
+}
+
+#modernbb .wm-ecrire__cadre[data-wm-code] .wm-ecrire__corps.wm-ecrire__corps--code {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 340px;
+  padding: var(--wm-espace-16, 16px);
+  overflow: auto;
+  clip-path: none;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 14px;
+  resize: vertical;
+}
+
+#modernbb .wm-ecrire__cadre[data-wm-code] .wm-ecrire__page {
+  display: none;
+}
+
+#modernbb .wm-ecrire__rangee[data-wm-eteinte] {
+  opacity: 0.6;
+}
+
+#modernbb .wm-ecrire__focus-reglages {
+  display: none;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: auto;
+  padding: var(--wm-espace-16, 16px);
+  background: var(--wm-fond-surface);
+}
+
+html[data-wm-ecrire-focus] #fa_toolbar,
+html[data-wm-ecrire-focus] #fa_toolbar_hidden,
+html[data-wm-ecrire-focus] #fa_notifications,
+html[data-wm-ecrire-focus] .wm-notifs,
+html[data-wm-ecrire-focus] #modernbb .wm-nav,
+html[data-wm-ecrire-focus] #modernbb .wm-panneau,
+html[data-wm-ecrire-focus] #modernbb .wm-retour {
+  display: none !important;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__pour,
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__rail,
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__onglets {
+  display: none;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__cadre {
+  max-width: 50rem;
+  box-shadow: none;
+  background: transparent;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__focus-reglages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px var(--wm-espace-16, 16px);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-ecrire__focus-coupe {
+  margin-right: auto;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-ecrire__focus-ambiances {
+  display: inline-flex;
+  gap: 6px;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__outils {
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__outils:hover,
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__outils:focus-within {
+  opacity: 1;
+}
+
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__page {
+  min-height: 62vh;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance="nuit"] {
+  --ambiance-fond: #1f1a17;
+  --ambiance-texte: #efe4da;
+  --ambiance-doux: #b8a698;
+  --ambiance-bord: #3a2e27;
+  background: var(--ambiance-fond);
+  color: var(--ambiance-texte);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance="papier"] {
+  --ambiance-fond: #fbf6ec;
+  --ambiance-texte: #2e2018;
+  --ambiance-doux: #6b5648;
+  --ambiance-bord: #e7dccb;
+  background: var(--ambiance-fond);
+  color: var(--ambiance-texte);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__page,
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__corps {
+  color: var(--ambiance-texte);
+  background: transparent;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__rangee,
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__pied,
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__tete {
+  background: transparent;
+  border-color: var(--ambiance-bord);
+  color: var(--ambiance-doux);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__tiroir {
+  color: var(--ambiance-texte);
+  background: color-mix(in srgb, var(--ambiance-texte) 7%, var(--ambiance-fond));
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__tiroir-tete {
+  color: var(--ambiance-doux);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__outils {
+  border-color: var(--ambiance-bord);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__outil,
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__focus-coupe,
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__compte {
+  color: var(--ambiance-doux);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance="nuit"] .wm-ecrire__page [data-wm-voix="moi"] {
+  color: #f0a97f;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance="nuit"] .wm-ecrire__page [data-wm-voix="autre"] {
+  color: #9cc3d8;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance="nuit"] .wm-ecrire__page [data-wm-voix^="pnj"] {
+  color: #b9d39a;
+}
+
+@media (max-width: 760px) {
+  #modernbb .wm-ecrire__page {
+    min-height: 50vh;
+    padding: var(--wm-espace-16, 16px);
+  }
+
+  #modernbb .wm-ecrire__rangee {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #modernbb .wm-ecrire__bascule-code {
+    margin-left: 0;
   }
 }
 

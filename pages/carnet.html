@@ -894,6 +894,17 @@
 
             <div class="wm-ecrire__volet" id="wm-ecrire-volet-texte" role="tabpanel"
               aria-labelledby="wm-ecrire-tab-texte" data-wm-ecrire-volet="texte">
+              <div class="wm-ecrire__pour" data-wm-ecrire-pour>
+                <span class="wm-ecrire__pour-mot">Tu réponds à</span>
+                <div class="wm-ecrire__pour-liste" data-wm-ecrire-pour-liste></div>
+                <button type="button" class="wm-ecrire__puce wm-ecrire__puce--geste"
+                  data-wm-ecrire-pour-geste="nouveau">+ un nouveau sujet, ou juste écrire</button>
+                <button type="button" class="wm-ecrire__puce wm-ecrire__puce--geste"
+                  data-wm-ecrire-pour-geste="lien">un autre RP, par son lien</button>
+                <p class="wm-ecrire__pour-dit" data-wm-ecrire-pour-dit role="status" hidden></p>
+              </div>
+              <div class="wm-ecrire__atelier">
+              <div class="wm-ecrire__principal">
               <!-- ══ OÙ ÇA PART ═══════════════════════════════════════════
 
                    « Pouvoir ajouter un titre au sujet si on veut. Pouvoir
@@ -988,8 +999,16 @@
                   </p>
                 </div>
 
-                <div class="wm-ecrire__outils" role="toolbar"
-                  aria-label="Mise en forme" data-wm-ecrire-outils></div>
+                <div class="wm-ecrire__focus-reglages" data-wm-ecrire-focus-reglages>
+                  <span class="wm-ecrire__focus-coupe">Notifications coupées</span>
+                  <span class="wm-ecrire__focus-ambiances" role="group" aria-label="L'ambiance du focus">
+                    <button type="button" class="wm-ecrire__duree" data-wm-ecrire-ambiance="theme" aria-pressed="true">Comme le thème</button>
+                    <button type="button" class="wm-ecrire__duree" data-wm-ecrire-ambiance="nuit" aria-pressed="false">Nuit</button>
+                    <button type="button" class="wm-ecrire__duree" data-wm-ecrire-ambiance="papier" aria-pressed="false">Papier</button>
+                  </span>
+                  <button type="button" class="wm-carnet__bouton" data-wm-ecrire-sortir>Sortir · Échap</button>
+                </div>
+                <div class="wm-ecrire__outils" data-wm-ecrire-outils></div>
 
                 <label class="wm-ecrire__invisible" for="wm-corps">Ton texte</label>
                 <textarea class="wm-ecrire__corps" id="wm-corps" data-wm-ecrire-corps
@@ -1036,15 +1055,13 @@
               </div>
 
               <!-- ── la session, qui ne sort pas du navigateur ──────────── -->
+              </div>
+              <aside class="wm-ecrire__rail" aria-label="Le sprint et les objectifs">
               <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
                 <div class="wm-carnet__bloc-tete">
-                  <h2 class="wm-carnet__bloc-titre">Une session d'écriture</h2>
+                  <h2 class="wm-carnet__bloc-titre">Un sprint</h2>
                 </div>
-                <p class="wm-carnet__bloc-dit">
-            Tu choisis la durée, et le temps restant s'affiche dans l'éditeur.
-            Rien n'est envoyé au serveur, rien ne sonne, et aucune session ne
-            rapporte quoi que ce soit : c'est un outil pour toi.
-          </p>
+                <p class="wm-carnet__bloc-dit">Le temps file, tu écris, rien d'autre. Le temps restant s'affiche au-dessus de ton texte, aussi en mode focus.</p>
                 <!--  ── QUAND ELLE COMMENCE ──────────────────────────────
 
                       « Ce serait bien de pouvoir programmer une session dans
@@ -1105,6 +1122,8 @@
             est le texte ouvert ici, pas ce qui est déjà parti.
           </p>
                 <ul class="wm-ecrire__jauges" data-wm-ecrire-jauges></ul>
+              </div>
+              </aside>
               </div>
             </div>
             <!-- /volet texte -->

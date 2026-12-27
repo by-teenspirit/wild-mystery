@@ -52,6 +52,10 @@ export function motsDe(texte: string): readonly string[] {
   //  `[quote]` et laisserait leur contenu dans le compte.
   const nu = sansCitations
     .replace(/\[\/?[a-z0-9*]+(?:=[^\]]*)?\]/gi, " ")
+    //  LES BALISES HTML AUSSI : la zone d'écriture met en forme (27
+    //  décembre), et un `<span data-wm-voix="moi">` n'est pas un mot.
+    .replace(/<(?:br|hr|\/?(?:div|p|li|ul|ol|h\d|blockquote|center))\b[^>]*>/gi, " ")
+    .replace(/<\/?[a-zA-Z][^>]*>/g, "")
     .replace(/&[a-z]+;|&#\d+;/gi, " ");
   return nu.split(/\s+/).filter((m) => m !== "");
 }
@@ -290,7 +294,7 @@ export function etatDeLaSession(s: Session, maintenant: number): EtatDeSession {
 }
 
 /** Les durées proposées, en minutes. Plus une saisie libre, côté page. */
-export const DUREES: readonly number[] = [15, 25, 45, 60];
+export const DUREES: readonly number[] = [15, 30, 45, 60];
 
 export const DUREE_MIN = 1;
 export const DUREE_MAX = 240;

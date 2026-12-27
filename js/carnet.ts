@@ -1242,6 +1242,7 @@ async function ouvrirLeCarnet(): Promise<void> {
         acces: config,
         jeton: laissez.jeton,
         joueurId: carnet.dresseur.joueurId,
+        pseudo: carnet.dresseur.pseudo,
         //  POUR LE MENU DES FORUMS : `carte.json` donne les vingt-six
         //  lieux de Rhode, `forums.json` ce qui n'en est pas un.
         racine: RACINE,

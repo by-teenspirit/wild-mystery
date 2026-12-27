@@ -30,7 +30,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { ConfigSupabase } from "./registre.ts";
-import { poserLaBarreDeBalises, zoneSimple } from "./barre-de-balises.ts";
+import { atelierDe, poserLAtelier } from "./atelier.ts";
 import {
   adresseDuSujet,
   FAMILLE_ZONE,
@@ -193,6 +193,9 @@ export type MonRp = {
   /** Le forum du sujet, quand la relève le connaît. Il décide si les
    *  options de zone ont un sens pour ce RP. */
   readonly forumId: number | null;
+  /** Qui a écrit en dernier, quand la relève l'a vu : « à répondre »
+   *  quand ce n'est pas moi. */
+  readonly dernierAuteur?: string | null;
 };
 
 /** Mes RP, les plus récents d'abord.
@@ -208,7 +211,7 @@ export async function lireMesRp(
   jeton: string,
 ): Promise<readonly MonRp[]> {
   const r = await fetch(
-    `${acces.url}/rest/v1/rp?select=sujet_id,titre,etat,forum_id` +
+    `${acces.url}/rest/v1/rp?select=sujet_id,titre,etat,forum_id,dernier_auteur` +
       `&etat=neq.cloture&order=dernier_message_le.desc.nullslast&limit=20`,
     {
       credentials: "omit",
@@ -226,12 +229,17 @@ export async function lireMesRp(
   const brut = await r.json().catch(() => null);
   if (!Array.isArray(brut)) return [];
   return brut
-    .filter((l): l is { sujet_id: number; titre: unknown; forum_id: unknown } =>
+    .filter((
+      l,
+    ): l is { sujet_id: number; titre: unknown; forum_id: unknown; dernier_auteur?: unknown } =>
       typeof (l as { sujet_id?: unknown }).sujet_id === "number"
     )
     .map((l) => ({
       sujetId: l.sujet_id,
       forumId: typeof l.forum_id === "number" ? l.forum_id : null,
+      dernierAuteur: typeof l.dernier_auteur === "string" && l.dernier_auteur !== ""
+        ? l.dernier_auteur
+        : null,
       //  UN TITRE VIDE EST UN CAS NORMAL : la relève n'a pas encore vu
       //  passer le sujet. On montre son numéro, qui est toujours vrai.
       titre: typeof l.titre === "string" && l.titre !== "" ? l.titre : `Sujet ${l.sujet_id}`,
@@ -670,6 +678,9 @@ export type Reglages = {
   //  de l'onglet marche.
   readonly racine?: string | null;
   readonly maintenant?: () => number;
+  /** Mon pseudo, pour dire « à répondre » quand le dernier message
+   *  n'est pas le mien. */
+  readonly pseudo?: string | null;
 };
 
 /** Monte l'onglet Écrire. Rend `false` si la page ne s'y prête pas. */
@@ -677,6 +688,7 @@ export function poserEcrire(r: Reglages): boolean {
   const p = pieces(r.doc);
   if (p === null) return false;
   const horloge = r.maintenant ?? (() => Date.now());
+  const atelier = poserLAtelier(r.doc, p.corps, p.outils);
 
   let brouillons: Brouillon[] = [];
   let ouverte = 1;
@@ -868,7 +880,110 @@ export function poserEcrire(r: Reglages): boolean {
       : "";
   };
 
+  // ── TU RÉPONDS À : les RP en puces, au-dessus de tout ────────────
+  //
+  //  « On choisit le rp pour lequel on va répondre, on a quelques idées
+  //  et hop, on se pose et on écrit. » — 27 décembre. Le menu « Un de
+  //  mes RP » reste plus bas pour les autres ; les puces montrent
+  //  d'abord ceux qui attendent une réponse.
+
+  const aRepondre = (rp: MonRp): boolean => {
+    const moi = (r.pseudo ?? "").trim().toLowerCase();
+    const dernier = (rp.dernierAuteur ?? "").trim().toLowerCase();
+    return dernier !== "" && dernier !== moi;
+  };
+
+  const direPour = (mot: string): void => {
+    const dit = r.doc.querySelector<HTMLElement>("[data-wm-ecrire-pour-dit]");
+    if (dit === null) return;
+    dit.textContent = mot;
+    dit.hidden = mot === "";
+  };
+
+  /** Une place libre pour un nouveau texte : l'ouverte si elle est
+   *  vide, sinon la première vide. `null` quand les trois sont prises. */
+  const placeLibre = (): number | null => {
+    const vide = (pl: number) => {
+      const b = brouillons.find((x) => x.place === pl);
+      return b === undefined || b.corps.trim() === "" && b.sujet_id === null;
+    };
+    if (vide(ouverte) && p.corps.value.trim() === "") return ouverte;
+    return PLACES.find((pl) => pl !== ouverte && vide(pl)) ?? null;
+  };
+
+  const choisirLeRp = (sujet: number | null): void => {
+    direPour("");
+    if (sujet !== null) {
+      const deja = brouillons.find((b) => b.sujet_id === sujet);
+      if (deja !== undefined) {
+        ouvrirLaPlace(deja.place);
+        return;
+      }
+    }
+    const libre = placeLibre();
+    if (libre === null) {
+      direPour("Tes trois brouillons sont pris : finis-en un, ou libère une place dans « Brouillons ».");
+      return;
+    }
+    if (libre !== ouverte) ouvrirLaPlace(libre);
+    voie = sujet === null ? "nouveau" : "reponse";
+    p.lien.value = "";
+    changer({ sujet_id: sujet, forum_id: sujet === null ? courant().forum_id : null });
+    atelier.page.focus();
+  };
+
+  const peindreLesPuces = (): void => {
+    const liste = r.doc.querySelector<HTMLElement>("[data-wm-ecrire-pour-liste]");
+    if (liste === null) return;
+    const b = courant();
+    liste.textContent = "";
+    const tries = [...mesRp]
+      .sort((x, y) => Number(aRepondre(y)) - Number(aRepondre(x)))
+      .slice(0, 6);
+    for (const rp of tries) {
+      const bouton = r.doc.createElement("button");
+      bouton.type = "button";
+      bouton.className = "wm-ecrire__puce";
+      bouton.dataset.wmEcrirePuce = String(rp.sujetId);
+      bouton.setAttribute("aria-pressed", String(b.sujet_id === rp.sujetId));
+      const titre = r.doc.createElement("span");
+      titre.className = "wm-ecrire__puce-titre";
+      titre.textContent = rp.titre;
+      const dit = r.doc.createElement("span");
+      dit.className = "wm-ecrire__puce-dit";
+      const attend = aRepondre(rp);
+      if (attend) dit.dataset.wmAttend = "";
+      const brouillon = brouillons.find((x) => x.sujet_id === rp.sujetId);
+      dit.textContent = (attend ? `À répondre · ${rp.dernierAuteur} a écrit` : "À jour") +
+        (brouillon !== undefined && brouillon.mots > 0 ? ` · brouillon ${brouillon.mots} mots` : "");
+      bouton.append(titre, dit);
+      bouton.addEventListener("click", () => choisirLeRp(rp.sujetId));
+      liste.append(bouton);
+    }
+    if (tries.length === 0) {
+      const rien = r.doc.createElement("span");
+      rien.className = "wm-ecrire__puce-rien";
+      rien.textContent = "Aucun RP en cours dans « Mes RP ».";
+      liste.append(rien);
+    }
+    const choisi = mesRp.find((x) => x.sujetId === b.sujet_id);
+    atelier.nommerLAutre(choisi !== undefined && aRepondre(choisi) ? choisi.dernierAuteur ?? null : null);
+  };
+
+  for (const bouton of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-pour-geste]")) {
+    bouton.addEventListener("click", () => {
+      if (bouton.dataset.wmEcrirePourGeste === "lien") {
+        voie = "reponse";
+        peindreOu();
+        p.lien.focus();
+        return;
+      }
+      choisirLeRp(null);
+    });
+  }
+
   const peindreOu = (): void => {
+    peindreLesPuces();
     const b = courant();
     for (const bouton of r.doc.querySelectorAll("[data-wm-ecrire-ou-mode]")) {
       const quelle = bouton.getAttribute("data-wm-ecrire-ou-mode");
@@ -1041,12 +1156,15 @@ export function poserEcrire(r: Reglages): boolean {
   //  garder deux dialectes aurait voulu dire écrire chaque balise deux
   //  fois, et la première oubliée aurait donné un bouton qui pose un
   //  code mort.
-  p.outils.replaceChildren(poserLaBarreDeBalises(r.doc, zoneSimple(p.corps)));
+  //  LA PAGE MISE EN FORME a pris la place de la barre de balises (27
+  //  décembre) : voir `atelier.ts`. Elle est posée en haut de
+  //  `poserEcrire`, avant que le premier brouillon s'ouvre.
 
   // ── le focus : la même page, moins le reste ──────────────────────
 
   const carnet = r.doc.querySelector<HTMLElement>(".wm-carnet");
   const basculerLeFocus = (ouvert: boolean) => {
+    r.doc.documentElement.toggleAttribute("data-wm-ecrire-focus", ouvert);
     if (ouvert) {
       p.section.setAttribute("data-wm-focus", "");
       carnet?.setAttribute("data-wm-focus", "");
@@ -1070,6 +1188,33 @@ export function poserEcrire(r: Reglages): boolean {
   p.focus.addEventListener("click", () => {
     basculerLeFocus(!p.section.hasAttribute("data-wm-focus"));
   });
+
+  //  L'AMBIANCE DU FOCUS : celle du thème par défaut (« un mode sombre
+  //  imposé à quelqu'un qui a choisi Aube, c'est une préférence qu'on
+  //  lui reprend »), ou la nuit, ou le papier, au choix — et retenue.
+  const CLEF_AMBIANCE = "wm.ecrire.ambiance";
+  const peindreLAmbiance = (a: string): void => {
+    if (a === "theme") delete p.section.dataset.wmAmbiance;
+    else p.section.dataset.wmAmbiance = a;
+    for (const b of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-ambiance]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.wmEcrireAmbiance === a));
+    }
+  };
+  let ambiance = "theme";
+  try {
+    ambiance = localStorage.getItem(CLEF_AMBIANCE) ?? "theme";
+  } catch { /* navigation privée */ }
+  peindreLAmbiance(ambiance);
+  for (const b of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-ambiance]")) {
+    b.addEventListener("click", () => {
+      const a = b.dataset.wmEcrireAmbiance ?? "theme";
+      try {
+        localStorage.setItem(CLEF_AMBIANCE, a);
+      } catch { /* tant pis */ }
+      peindreLAmbiance(a);
+    });
+  }
+  r.doc.querySelector("[data-wm-ecrire-sortir]")?.addEventListener("click", () => basculerLeFocus(false));
 
   //  ÉCHAP SORT DU PLEIN ÉCRAN TOUT SEUL : le navigateur s'en charge, et
   //  on écoute l'événement plutôt que la touche. Écouter la touche
@@ -1196,6 +1341,10 @@ export function poserEcrire(r: Reglages): boolean {
     try {
       const N = (globalThis as { Notification?: typeof Notification }).Notification;
       if (N === undefined || N.permission !== "granted") return;
+      //  EN FOCUS, AUCUNE NOTIFICATION : « on ne reçoit aucune notif
+      //  pour ne pas nous perturber » (27 décembre). Le chrono, dans le
+      //  cadre, dit la fin sans sonner.
+      if (p.section.hasAttribute("data-wm-focus")) return;
       new N(titre, { body: corps, tag: "wm-session" });
     } catch {
       //  Un navigateur qui a l'objet mais refuse l'appel : rien à
@@ -1593,6 +1742,17 @@ function brancherLesModeles(
   //  et un remplacement effacerait ce qu'on venait d'écrire.
   const poser = (m: Modele): void => {
     const champ = p.corps;
+    //  LA PAGE MISE EN FORME D'ABORD : elle pose le modèle là où était
+    //  son curseur. En mode code, c'est le textarea, comme avant.
+    //  Le volet du texte d'abord : une page cachée ne reçoit rien.
+    const atelier = atelierDe(champ);
+    if (atelier !== null && !atelier.enCode()) {
+      montrerLeVolet("texte");
+      if (atelier.inserer(m.corps)) {
+        dit.textContent = `« ${m.nom} » posé dans ton brouillon.`;
+        return;
+      }
+    }
     const debut = champ.selectionStart ?? champ.value.length;
     const fin = champ.selectionEnd ?? debut;
     champ.value = champ.value.slice(0, debut) + m.corps + champ.value.slice(fin);

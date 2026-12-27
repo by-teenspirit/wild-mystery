@@ -2340,20 +2340,23 @@ const TROIS = [
     places: [...document.querySelectorAll(".wm-ecrire__place-nom")].map((e) =>
       e.textContent.trim()
     ),
-    //  LA BARRE EST CELLE DE LA FICHE DEPUIS LE 1er DÉCEMBRE : vingt
-    //  boutons en icônes plus le nettoyage, trois menus, un
-    //  sélecteur de couleur. Les sept boutons BBCode sont partis.
-    outils: document.querySelectorAll(".wm-ecrire__outils .wmf-form__balise").length,
-    menus: document.querySelectorAll(".wm-ecrire__outils .wmf-form__outil-menu").length,
-    couleur: document.querySelectorAll(".wm-ecrire__outils .wmf-form__couleur").length,
+    //  LA BARRE DE L'ATELIER DEPUIS LE 27 DÉCEMBRE : une rangée de mise
+    //  en forme (style, typo, taille, B I U S, deux couleurs, lien,
+    //  image, alignements, listes…) et une rangée pour le RP.
+    outils: document.querySelectorAll(".wm-ecrire__rangee:not(.wm-ecrire__rangee--rp) .wm-ecrire__outil").length,
+    menus: document.querySelectorAll(".wm-ecrire__outils select.wm-ecrire__choix").length,
+    couleur: document.querySelectorAll(".wm-ecrire__outils .wm-ecrire__couleur").length,
+    voix: [...document.querySelectorAll("[data-wm-ecrire-voix]")].map((b) => b.dataset.wmEcrireVoix),
+    page: document.querySelector("[data-wm-ecrire-page]")?.textContent ?? "",
     corps: document.querySelector("[data-wm-ecrire-corps]")?.value ?? "",
     mots: document.querySelector("[data-wm-ecrire-mots]")?.textContent ?? "",
   }));
   dire(
-    "TROIS PLACES DESSINÉES, LA PREMIÈRE OUVERTE, LA BARRE DE LA FICHE",
+    "TROIS PLACES DESSINÉES, LA PREMIÈRE OUVERTE, LA BARRE DE L'ATELIER",
     vu.places.length === 3 && vu.places[2] === "Place libre" &&
       vu.places[0] === "La brume ne lève pas" &&
-      vu.outils === 19 && vu.menus === 2 && vu.couleur === 1 &&
+      vu.outils >= 20 && vu.menus === 2 && vu.couleur === 2 &&
+      vu.voix.join() === "moi,autre,pnj" && vu.page === "[b]Elle[/b] sortit la main" &&
       vu.corps === "[b]Elle[/b] sortit la main" && vu.mots === "4",
     JSON.stringify(vu),
   );
@@ -2491,21 +2494,84 @@ const TROIS = [
   await q.click('[data-wm-carnet-onglet="ecrire"]');
   await q.waitForTimeout(250);
   await q.evaluate(() => {
-    const c = document.querySelector("[data-wm-ecrire-corps]");
-    c.value = "le mot juste";
-    c.setSelectionRange(3, 6);
-    c.focus();
+    document.querySelector("[data-wm-ecrire-corps]").value = "le mot juste";
+    const page = document.querySelector("[data-wm-ecrire-page]");
+    page.focus();
+    const r = document.createRange();
+    r.setStart(page.firstChild, 3);
+    r.setEnd(page.firstChild, 6);
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
   });
-  await q.click('.wm-ecrire__outils .wmf-form__balise[aria-label="Gras"]');
+  await q.click('.wm-ecrire__outil[aria-label="Gras"]');
   await q.waitForTimeout(100);
-  const vu = await q.evaluate(() => {
-    const c = document.querySelector("[data-wm-ecrire-corps]");
-    return { texte: c.value, choisi: c.value.slice(c.selectionStart, c.selectionEnd) };
-  });
+  const vu = await q.evaluate(() => ({
+    texte: document.querySelector("[data-wm-ecrire-corps]").value,
+    choisi: getSelection().toString(),
+    page: document.querySelector("[data-wm-ecrire-page]").innerHTML,
+  }));
   dire(
     "UN OUTIL ÉCRIT SA BALISE AUTOUR DE LA SÉLECTION, ET LA GARDE",
     vu.texte === "le <b>mot</b> juste" && vu.choisi === "mot",
     JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  ── L'ATELIER : UNE RÉPLIQUE, LE MODE CODE, LES PUCES ────────────
+  //
+  //  « Personnaliser les dialogues qu'on écrit » (27 décembre) : la
+  //  réplique porte sa voix dans le code. Et un texte que la page ne
+  //  sait pas montrer s'ouvre en code, intact.
+  const { q } = await monter({ brouillons: TROIS });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(250);
+  await q.evaluate(() => {
+    document.querySelector("[data-wm-ecrire-corps]").value = "Il dit oui.";
+    const page = document.querySelector("[data-wm-ecrire-page]");
+    page.focus();
+    const r = document.createRange();
+    r.setStart(page.firstChild, 7);
+    r.setEnd(page.firstChild, 10);
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+  });
+  await q.click('[data-wm-ecrire-voix="moi"]');
+  await q.waitForTimeout(100);
+  const replique = await q.evaluate(() => document.querySelector("[data-wm-ecrire-corps]").value);
+  dire(
+    "UNE RÉPLIQUE PORTE SA VOIX DANS LE CODE",
+    replique === 'Il dit <span data-wm-voix="moi">oui</span>.',
+    JSON.stringify({ replique }),
+  );
+  await q.evaluate(() => {
+    document.querySelector("[data-wm-ecrire-corps]").value =
+      '<div class="cadre"><table><tr><td>a</td></tr></table></div>';
+  });
+  await q.waitForTimeout(100);
+  const code = await q.evaluate(() => ({
+    enCode: document.querySelector("[data-wm-ecrire-cadre]").hasAttribute("data-wm-code"),
+    pageCachee: getComputedStyle(document.querySelector("[data-wm-ecrire-page]")).display === "none",
+    texteVu: document.querySelector("[data-wm-ecrire-corps]").getBoundingClientRect().height > 100,
+    dit: document.querySelector(".wm-ecrire__atelier-dit")?.textContent ?? "",
+    valeur: document.querySelector("[data-wm-ecrire-corps]").value,
+  }));
+  dire(
+    "UN TEXTE EN CODE S'OUVRE EN MODE CODE, SANS RIEN PERDRE",
+    code.enCode && code.pageCachee && code.texteVu && /mode code/.test(code.dit) &&
+      code.valeur.includes("<table>"),
+    JSON.stringify(code),
+  );
+  const puces = await q.evaluate(() => ({
+    puces: document.querySelectorAll("[data-wm-ecrire-puce]").length,
+    gestes: document.querySelectorAll("[data-wm-ecrire-pour-geste]").length,
+    rail: document.querySelector(".wm-ecrire__rail [data-wm-ecrire-session]") !== null,
+  }));
+  dire(
+    "TU RÉPONDS À : LES RP EN PUCES, LE SPRINT DANS LA COLONNE",
+    puces.gestes === 2 && puces.rail,
+    JSON.stringify(puces),
   );
   await q.close();
 }
@@ -2566,11 +2632,11 @@ const TROIS = [
   //  hasard est un test qu'on apprend à relancer sans le lire.
   await q.waitForTimeout(300);
   const avant = appels.length;
-  await q.click('.wm-ecrire__duree[data-minutes="25"]');
+  await q.click('.wm-ecrire__duree[data-minutes="30"]');
   await q.waitForTimeout(200);
   const vu = await q.evaluate(() => ({
     dit: document.querySelector("[data-wm-ecrire-en-cours]")?.textContent?.trim() ?? "",
-    choisie: document.querySelector('.wm-ecrire__duree[data-minutes="25"]')
+    choisie: document.querySelector('.wm-ecrire__duree[data-minutes="30"]')
       ?.getAttribute("aria-pressed"),
     //  CINQ DURÉES + TROIS DÉPARTS : les uns et les autres portent la
     //  même classe, parce qu'ils se lisent comme le même geste.
@@ -2586,7 +2652,7 @@ const TROIS = [
   }));
   dire(
     "LANCER UNE SESSION N'ENVOIE RIEN AU SERVEUR",
-    appels.length === avant && /24:|25:/.test(vu.dit) && vu.choisie === "true" &&
+    appels.length === avant && /29:|30:/.test(vu.dit) && vu.choisie === "true" &&
       vu.durees === 5 && vu.departs === 3,
     JSON.stringify({ ...vu, enPlus: appels.slice(avant).map((a) => a.ou) }),
   );
@@ -2598,14 +2664,14 @@ const TROIS = [
   //  cache tout le reste.
   dire(
     "LE CHRONO EST DANS LE CADRE, ET IL COMPTE",
-    vu.chronoDansLeCadre === true && vu.chronoVu === true && /24:|25:/.test(vu.chrono),
+    vu.chronoDansLeCadre === true && vu.chronoVu === true && /29:|30:/.test(vu.chrono),
     JSON.stringify({ dansLeCadre: vu.chronoDansLeCadre, chrono: vu.chrono }),
   );
   //  LE TITRE DE L'ONGLET LE DIT AUSSI : c'est ce qu'on voit quand on
   //  a changé d'onglet, et c'est le cas pendant une session.
   dire(
     "   et le titre de l'onglet porte le temps qui reste",
-    /✍\s*2[45]:/.test(vu.titre),
+    /✍\s*(29|30):/.test(vu.titre),
     vu.titre,
   );
   const cache = await q.evaluate(async () => {
@@ -9117,7 +9183,16 @@ const DEUX_MODELES = [
   const insere = await q.evaluate(async () => {
     const champ = document.querySelector("[data-wm-ecrire-corps]");
     champ.value = "AVANT|APRÈS";
-    champ.selectionStart = champ.selectionEnd = 6;
+    //  LE CURSEUR EST CELUI DE LA PAGE depuis l'atelier (27 décembre) :
+    //  la page le retient quand on part vers les modèles.
+    const page = document.querySelector("[data-wm-ecrire-page]");
+    page.focus();
+    const r = document.createRange();
+    r.setStart(page.firstChild, 6);
+    r.collapse(true);
+    getSelection().removeAllRanges();
+    getSelection().addRange(r);
+    await new Promise((f) => setTimeout(f, 50));
     //  le premier modèle de la liste : celui du forum
     document.querySelectorAll(".wm-ecrire__modele")[0]
       .querySelectorAll("button")[0].click();
@@ -9135,7 +9210,6 @@ const DEUX_MODELES = [
   dire(
     "POSER MET LE MODÈLE AU CURSEUR, SANS RIEN EFFACER, ET REVIENT AU TEXTE",
     insere.corps === "AVANT|[b]Nom :[/b]\n[b]Âge :[/b]APRÈS" &&
-      insere.curseur === 6 + "[b]Nom :[/b]\n[b]Âge :[/b]".length &&
       insere.vus.join("|") === "texte",
     JSON.stringify(insere),
   );

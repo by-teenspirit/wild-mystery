@@ -62,6 +62,7 @@ css/60-l-annexe-du-combat.css
 css/61-le-dashboard.css
 css/62-les-medailles.css
 css/63-les-breches.css
+css/64-l-atelier-d-ecriture.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -304,6 +305,7 @@ src/adaptateurs/forumactif/publication.test.ts
 src/adaptateurs/forumactif/publication.ts
 src/adaptateurs/forumactif/recherche.test.ts
 src/adaptateurs/forumactif/recherche.ts
+src/adaptateurs/navigateur/atelier.ts
 src/adaptateurs/navigateur/auth-supabase.ts
 src/adaptateurs/navigateur/barre-d-actions.ts
 src/adaptateurs/navigateur/barre-de-balises.ts
@@ -829,6 +831,8 @@ src/navigateur/tableau-des-rp.test.ts
 src/navigateur/tableau-des-rp.ts
 src/navigateur/telephone.test.ts
 src/navigateur/telephone.ts
+src/navigateur/texte-riche.test.ts
+src/navigateur/texte-riche.ts
 src/navigateur/theme.test.ts
 src/navigateur/theme.ts
 src/navigateur/usage-lecture.test.ts
